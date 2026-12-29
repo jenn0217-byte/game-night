@@ -130,16 +130,14 @@
     return Object.assign({}, P.up || {}, { __eq: P.eq || {} });
   };
   window.dinerMergeEquipment = (S, u) => {
-    try {
+    attempt(() => {
       const r = (S.cfg && S.cfg.r) || 0,
         o = ((u && u.__eq) || {})[r] || {};
       S.eqs = S.eqs || [];
       (EQ[r] || []).forEach(e => {
         if (o[e[0]] && !S.eqs.includes(e[3])) S.eqs.push(e[3]);
       });
-    } catch (e) {
-      report(e);
-    }
+    });
   };
 
   window.dinerShopWants = () => {
@@ -239,11 +237,7 @@
           if (i >= 0) h = h.slice(0, i) + shop15();
         }
       } catch (e) {
-        try {
-          console.warn('dn15 shop', e);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => console.warn('dn15 shop', e));
       }
       return h;
     };
@@ -266,7 +260,7 @@
           up[u[0]] = lv + 1;
           const got = achGive(P);
           save(P);
-          gnSfx('ding');
+          playSound('ding');
           toast(u[1] + ' is now level ' + (lv + 1) + '!');
           setTimeout(() => achToast(got), 1600);
         }
@@ -282,7 +276,7 @@
           (P.sty = P.sty || {})[s] = 1;
           P.styOn = s;
           save(P);
-          gnSfx('ding');
+          playSound('ding');
         }
         render();
         return;
@@ -294,7 +288,7 @@
         P.rwN = (P.rwN || 0) + 1;
         P.sb = (P.sb || 0) + 2;
         save(P);
-        gnSfx('ding');
+        playSound('ding');
         toast('+2 stars to spend!');
         render();
         return;

@@ -334,9 +334,9 @@ G.fish = {
     const books = p => g.books[p].map((r, k) => fsStack(r, p, k, bkSeen && k >= bkSeen[p])).join('');
     if (bkSeen && (g.books.p1.length > bkSeen.p1 || g.books.p2.length > bkSeen.p2))
       setTimeout(() => {
-        gnFx('thwip');
-        gnFx('pop', { vol: 0.6 });
-        if (g.books[me].length > bkSeen[me]) gnImpact('light');
+        playEffect('thwip');
+        playEffect('pop', { vol: 0.6 });
+        if (g.books[me].length > bkSeen[me]) hitFeel('light');
       }, 300);
     const av = p =>
       `<div class="fav ${p}${g.status === 'active' && g.turn === p ? ' on' : ''}"><span class="fring"><b>${ava(p)}</b></span><span class="fnm">${p === me ? 'You' : nm(p)}</span><span class="fbooks ${p === me ? 'mine' : 'opp'}" aria-label="${g.books[p].length} books">${books(p) || '<i class="fnob">no books</i>'}</span></div>`;

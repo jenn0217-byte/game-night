@@ -40,7 +40,7 @@ window.KeptPictures = (() => {
       }
     },
     put(k, n, cv) {
-      try {
+      attempt(() => {
         const u = U(k, n);
         cv.toBlob(async b => {
           try {
@@ -56,9 +56,7 @@ window.KeptPictures = (() => {
             report(e);
           }
         }, 'image/png');
-      } catch (e) {
-        report(e);
-      }
+      });
     },
   };
 })();
@@ -94,16 +92,8 @@ window.DanceSteps = (() => {
     try {
       m.install(G, P);
     } finally {
-      try {
-        G.people.delete(P);
-      } catch (e) {
-        report(e);
-      }
-      try {
-        P.dispose();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => G.people.delete(P));
+      attempt(() => P.dispose());
     }
     return !!G.clip('dance_set');
   }
@@ -192,12 +182,7 @@ window.WinMoves = (() => {
       R = new T.WebGLRenderer({ antialias: true, alpha: true });
     G.people.delete(P); // only this stage moves it
     const off = () => {
-      for (const end of [() => P.dispose(), () => R.dispose(), () => R.forceContextLoss()])
-        try {
-          end();
-        } catch (e) {
-          report(e);
-        }
+      for (const end of [() => P.dispose(), () => R.dispose(), () => R.forceContextLoss()]) attempt(() => end());
     };
     try {
       m.install(G, P);
@@ -268,10 +253,13 @@ window.WinMoves = (() => {
     },
   };
 })();
+// the first frames of a dance can take a slow phone a second or two: it counts as seen after them
+const danceSeen = card =>
+  requestAnimationFrame(() => requestAnimationFrame(() => card.dispatchEvent(new Event('dancing'))));
+const winnerDances = looks => looks.length > 0 && !LESS_MOTION;
 /* the winner on the result card dances: the win move they picked, or our own dance when they have none */
-function wkWinDance(o, looks) {
-  if (!looks.length) return;
-  if (GN_RM) return;
+function winnerDance(o, looks) {
+  if (!winnerDances(looks)) return;
   const SEQ = ['a', 'b', 'a', 'b', 'l2', 'l1', 'l2', 'l1', 'l0', 'l3', 'l0', 'l3'],
     N = ['a2', 'a', 'b2', 'b', 'l22', 'l2', 'l12', 'l1', 'l02', 'l0', 'l32', 'l3'],
     BT = 430;
@@ -341,7 +329,7 @@ function wkWinDance(o, looks) {
       if ((!o.isConnected && tries > 5) || o.classList.contains('out')) return;
       const F = DanceSteps.get(ch, N);
       if (!F) {
-        if (++tries < 60) setTimeout(wait, 110);
+        if (++tries < 160) setTimeout(wait, 110);
         return;
       }
       go(F);
@@ -379,6 +367,7 @@ function wkWinDance(o, looks) {
         col.appendChild(c);
         sv.style.visibility = 'hidden';
         col.classList.add('wkdn');
+        danceSeen(o);
         const x = c.getContext('2d'),
           t0 = performance.now();
         (function f() {
@@ -458,6 +447,7 @@ function wkWinDance(o, looks) {
       col.appendChild(c);
       sv.style.visibility = 'hidden';
       col.classList.add('wkdn');
+      danceSeen(o);
       let last = performance.now();
       (function f() {
         if (!c.isConnected) return show.off();
@@ -488,6 +478,36 @@ function wkWinDance(o, looks) {
       );
     else setTimeout(wait, 250);
   });
+}
+/* The win card goes away after 10 seconds and stays once somebody touches it.
+   On a slow phone it waits a little longer, so the winner's dance is seen too. */
+const CARD_MS = 10000,
+  CARD_MAX_MS = 18000,
+  DANCE_MS = 4000;
+function closeByItself(card, dances) {
+  const shown = performance.now();
+  let timer;
+  const closeAt = ms => {
+    clearTimeout(timer);
+    timer = setTimeout(
+      () => {
+        if (card.isConnected) card.classList.add('out');
+        setTimeout(() => card.remove(), 400);
+      },
+      ms - (performance.now() - shown),
+    );
+  };
+  closeAt(dances ? CARD_MAX_MS : CARD_MS);
+  const dancing = () => closeAt(Math.max(CARD_MS, performance.now() - shown + DANCE_MS));
+  card.addEventListener('dancing', dancing, { once: true });
+  card.addEventListener(
+    'pointerdown',
+    () => {
+      clearTimeout(timer);
+      card.removeEventListener('dancing', dancing);
+    },
+    { once: true },
+  );
 }
 const LAUNCH = 1793386000000;
 const TOGETHER = /^xword$/; // a game you finish as a team: nobody wins or ties
@@ -522,12 +542,8 @@ function resultMoment(g) {
       mw = tie ? 'happy' : W.win || 'cheer',
       ml = tie ? 'happy' : L.lose || 'pout';
     let rline = '';
-    try {
-      rline = (G[g.type] && G[g.type].resLine && G[g.type].resLine(g)) || '';
-    } catch (e) {
-      report(e);
-    }
-    if (!GN_RM) (tie ? [W, L] : [W]).forEach(WinMoves.warm);
+    attempt(() => (rline = (G[g.type] && G[g.type].resLine && G[g.type].resLine(g)) || ''));
+    if (!LESS_MOTION) (tie ? [W, L] : [W]).forEach(WinMoves.warm);
     const o = document.createElement('div');
     o.className = 'chres';
     o.setAttribute('role', 'dialog');
@@ -552,7 +568,7 @@ function resultMoment(g) {
      * lay the card out once, unseen, while the end of the game is still playing
      */
     let pre = null;
-    try {
+    attempt(() => {
       pre = document.createElement('div');
       pre.className = 'gnkeep chrespre';
       pre.setAttribute('aria-hidden', 'true');
@@ -560,30 +576,20 @@ function resultMoment(g) {
       const c = o.cloneNode(true);
       c.style.animation = 'none';
       c.style.position = 'absolute';
-      try {
-        window.HeadExtras && HeadExtras.figs && HeadExtras.figs(c);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => window.HeadExtras?.figs?.(c));
       c.querySelectorAll('[data-act]').forEach(b => b.removeAttribute('data-act'));
       pre.appendChild(c);
       const put = () => {
         if (pre && !o.isConnected) document.body.appendChild(pre);
       };
       requestAnimationFrame(() => setTimeout(put, 0));
-    } catch (e) {
-      report(e);
-    }
+    });
     const nf = fn => {
       let d = 0;
       const go = () => {
         if (!d) {
           d = 1;
-          try {
-            fn();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => fn());
         }
       };
       requestAnimationFrame(() => setTimeout(go, 0));
@@ -600,62 +606,37 @@ function resultMoment(g) {
           pre = null;
           return;
         }
-        try {
-          window.syncCharacterRow && window.syncCharacterRow(o);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          window.C3D && C3D.fill && C3D.fill(o);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          window.HeadExtras && HeadExtras.figs && HeadExtras.figs(o);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => window.syncCharacterRow?.(o));
+        attempt(() => window.C3D?.fill?.(o));
+        attempt(() => window.HeadExtras?.figs?.(o));
         document.body.appendChild(o);
-        try {
-          wkWinDance(
-            o,
-            tie
-              ? [
-                  [get(w), 0],
-                  [get(l), 1],
-                ]
-              : [[get(w), 0]],
-          );
-        } catch (e) {
-          report(e);
-        }
+        const dancers = tie
+          ? [
+              [get(w), 0],
+              [get(l), 1],
+            ]
+          : [[get(w), 0]];
+        attempt(() => winnerDance(o, dancers));
         nf(() => {
           if (pre) pre.remove();
           pre = null;
-          try {
+          attempt(() => {
             if (tie) {
-              gnSfx('ding');
+              playSound('ding');
               setTimeout(() => {
-                gnFx('coin', { pitch: 0.84 });
+                playEffect('coin', { pitch: 0.84 });
               }, 200);
-            } else if (!gnResQuiet(g)) gnSfx(mineWon ? 'win' : 'lose');
-          } catch (e) {
-            report(e);
-          }
-          if ((mineWon || tie) && !gnResQuiet(g))
+            } else if (!quietResult(g)) playSound(mineWon ? 'win' : 'lose');
+          });
+          if ((mineWon || tie) && !quietResult(g))
             nf(() => {
-              gnImpact(tie ? 'soft' : 'win');
+              hitFeel(tie ? 'soft' : 'win');
               nf(() => {
-                gnConfetti(tie ? 50 : undefined);
+                throwConfetti(tie ? 50 : undefined);
               });
             });
         });
-        // goes away by itself after 10 seconds, but stays once somebody touches it
-        const bye = setTimeout(() => {
-          if (o.isConnected) o.classList.add('out');
-          setTimeout(() => o.remove(), 400);
-        }, 10000);
-        o.addEventListener('pointerdown', () => clearTimeout(bye), { once: true });
+        closeByItself(o, winnerDances(dancers));
       },
       G[g.type] && G[g.type].resBeat != null ? G[g.type].resBeat : 400,
     );
@@ -663,7 +644,7 @@ function resultMoment(g) {
     report(e);
   }
 }
-function gnResQuiet(g) {
+function quietResult(g) {
   try {
     const R = g && window.askForNewGame && window.askForNewGame[g.type];
     if (R) return !!R(g);

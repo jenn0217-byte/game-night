@@ -215,13 +215,11 @@
       R0();
       sprites(SPR);
     };
-    try {
+    attempt(() => {
       const M = window.KartModes && KartModes.MODES;
       if (M && !M.find(m => m.id === CUP.id)) M.push(CUP);
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       const P = window.KartPictureKit && (KartPictureKit.panos = KartPictureKit.panos || {});
       if (P)
         for (const t of NEW) {
@@ -241,9 +239,7 @@
             },
           });
         }
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   /* painted backdrop strip, wraps left to right; y0 = horizon */
   function back(c, id, W, y0, q) {

@@ -22,11 +22,7 @@
             return;
           }
           const k = Math.floor(Math.random() * 4);
-          try {
-            G.simon.flash(k, 260);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => G.simon.flash(k, 260));
           await store.update(gg.id, {
             seq: [...gg.seq, k],
             turn: other(me),
@@ -166,16 +162,8 @@ VB.next = lv => {
           }
         }
       });
-    try {
-      add(store.remote);
-    } catch (e) {
-      report(e);
-    }
-    try {
-      add(games);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => add(store.remote));
+    attempt(() => add(games));
     return out.slice(-12);
   };
   VB.realMe = () => {

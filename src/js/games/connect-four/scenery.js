@@ -30,7 +30,7 @@ window.connectFourClouds = function () {
     return h;
   };
   /* one buzz per moment: a second vibrate call within 40 ms cancels the first on Android, so drop it */
-  try {
+  attempt(() => {
     if (navigator.vibrate && !navigator.vibrate.patternsSoftened) {
       const v0 = navigator.vibrate.bind(navigator);
       let last = -1e9;
@@ -44,18 +44,12 @@ window.connectFourClouds = function () {
       v.patternsSoftened = 1;
       navigator.vibrate = v;
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   const T4 = G.c4;
   if (T4) {
     T4.ownSent = true;
     /* its own SENT pill in the HUD; no second white "Sent" pill on top */
-    try {
-      LAYOUT.c4 = {};
-    } catch (e) {
-      report(e);
-    } // the game fits itself; the shared fitter only forced an extra layout
+    attempt(() => (LAYOUT.c4 = {})); // the game fits itself; the shared fitter only forced an extra layout
     const win0 = {};
 
     T4.afterFit = function (g) {
@@ -64,7 +58,7 @@ window.connectFourClouds = function () {
       const rg = document.querySelector('#view .c4rig');
       if (rg)
         document.documentElement.style.setProperty('--c4Top', Math.round(rg.getBoundingClientRect().top + 6) + 'px');
-      try {
+      attempt(() => {
         const rig = document.querySelector('#view .c4rig');
         if (rig) {
           const cs = getComputedStyle(document.documentElement),
@@ -76,9 +70,7 @@ window.connectFourClouds = function () {
           const sc = rig.closest('.c4scene');
           if (sc) sc.classList.toggle('c4altbg', blue);
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       if (g && g.status === 'done' && !win0[g.id]) win0[g.id] = performance.now();
       return r;
     };
@@ -103,18 +95,18 @@ window.connectFourClouds = function () {
       const won = g.winner === me,
         tie = g.winner === 'tie';
       if (tie) {
-        gnFx('tok', { vol: 0.5 });
+        playEffect('tok', { vol: 0.5 });
       } else {
         [0, 90, 180].forEach((d, i) =>
           setTimeout(() => {
-            gnFx('plip', { vol: 0.55, pitch: won ? [1.2, 1.5, 1.8][i] : [1.1, 0.95, 0.8][i] });
+            playEffect('plip', { vol: 0.55, pitch: won ? [1.2, 1.5, 1.8][i] : [1.1, 0.95, 0.8][i] });
           }, d),
         );
       }
       navigator.vibrate(tie ? [15] : won ? [30, 40, 30] : [40]);
     };
     /* the character card waits until the last disc has landed and the winning four has been on screen ~1.4 s */
-    try {
+    attempt(() => {
       Reactions.hold('c4', g => {
         if (!g || g.status !== 'done' || route.screen !== 'game' || route.id !== g.id) return false;
         if (ui.g.c4anim) return true;
@@ -122,15 +114,13 @@ window.connectFourClouds = function () {
         return !t || performance.now() - t < 1400;
       });
       const tick = () => {
-        try {
+        attempt(() => {
           const g = cur();
           if (g && g.type === 'c4' && g.status === 'done' && win0[g.id] && performance.now() - win0[g.id] < 2600)
             setTimeout(() => {
-              window.syncCharacterRow && window.syncCharacterRow();
+              window.syncCharacterRow?.();
             }, 1450);
-        } catch (e) {
-          report(e);
-        }
+        });
       };
 
       T4.after = function (g) {
@@ -141,9 +131,7 @@ window.connectFourClouds = function () {
         }
         return r;
       };
-    } catch (e) {
-      report(e);
-    }
+    });
   }
 };
 setTimeout(() => {
@@ -178,12 +166,10 @@ window.connectFourClasses = function () {
   /* give the card a way to show once a hold ends */
   if (!window.syncCharacterRow)
     window.syncCharacterRow = () => {
-      try {
+      attempt(() => {
         const g = cur();
         if (g && route.screen === 'game' && route.id === g.id) CH.resultMoment(g);
-      } catch (e) {
-        report(e);
-      }
+      });
     };
 };
 setTimeout(() => {

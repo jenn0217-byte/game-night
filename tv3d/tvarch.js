@@ -11,7 +11,7 @@
 const { esc } = L;
 const K = SwingKit;
 const { paint, clamp, colOf } = K;
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { playerName } = L;
 const RING = 0.061,
   FACE = 0.61,
   TY = 1.3,
@@ -592,7 +592,7 @@ function build(el, T) {
   scene.add(sun, sun.target);
   if (!L.onePhone) {
     try {
-      window.finishLook && finishLook(T, R, scene, { ds: 1.4, env: 0.16, hm: 1, cast: 1 });
+      window.finishLook?.(T, R, scene, { ds: 1.4, env: 0.16, hm: 1, cast: 1 });
     } catch (e) {
       console.warn('gfin', e);
     }
@@ -631,8 +631,7 @@ function build(el, T) {
       new T.MeshStandardMaterial({ color: '#3ea04a', roughness: 0.9 }),
       new T.MeshStandardMaterial({ color: '#26743a', roughness: 0.9 }),
     ];
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rnd = L.randomFrom(7);
   const scT = [];
   for (let i = 0; i < 70; i++) {
     const side = i % 2 ? 1 : -1,
@@ -662,11 +661,7 @@ function build(el, T) {
     (scene.userData.gfB || (scene.userData.gfB = [])).push([x, z, h * 0.42]);
   }
   if (!L.onePhone) {
-    try {
-      window.finishLook && finishLook.blobs(T, scene, scene.userData.gfB, [0.8, -0.6], 0.5);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => window.finishLook?.blobs(T, scene, scene.userData.gfB, [0.8, -0.6], 0.5));
   }
   if (SCN1) {
     for (let i = 0; i < 46; i++) {
@@ -1080,11 +1075,9 @@ function loop(now) {
   }
   W.cam.position.copy(W.camP);
   W.cam.lookAt(W.camL);
-  try {
+  attempt(() => {
     if (window.GamePlayers3d && W.nrBow) nrBowFrame();
-  } catch (error) {
-    report(error);
-  }
+  });
   (window.batchDrawing && window.batchDrawing(W.T, W.scene), W.R.render(W.scene, W.cam));
   if (window.CrowdReactions) CrowdReactions.frame(W, performance.now());
 }
@@ -1099,7 +1092,7 @@ function camTo(p, l, snap) {
 
 // Archery: an arrow flies and hits
 function thud(ar) {
-  try {
+  attempt(() => {
     const a = L.ac && L.ac();
     if (a && !L.muted) {
       const now = a.currentTime,
@@ -1116,9 +1109,7 @@ function thud(ar) {
       s.connect(fl).connect(g).connect(a.destination);
       s.start(now);
     }
-  } catch (error) {
-    report(error);
-  }
+  });
   if (ar && ar.v >= 10) L.sfx('win');
   else if (ar && ar.v >= 8) L.sfx('ding');
   else if (ar && ar.v === 0) L.sfx('wrong');
@@ -1352,13 +1343,11 @@ function sync(S) {
   }
 }
 function dispose() {
-  try {
+  attempt(() => {
     cancelAnimationFrame(W.raf);
     W.R.dispose();
-    W.R.forceContextLoss && W.R.forceContextLoss();
-  } catch (error) {
-    report(error);
-  }
+    W.R.forceContextLoss?.();
+  });
   W = null;
 }
 const windTxt = w =>
@@ -1368,10 +1357,10 @@ function hud(S) {
     cur = p.P[p.cur];
   if (p.phase === 'setup')
     return `<div class="arsetup"><h1>Archery</h1><p>3 rounds of 3 arrows: 20&nbsp;m, 30&nbsp;m, then 40&nbsp;m. The wind gets stronger each round.</p>
-      <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill y">${nm(S, p.P[0])} presses Start</p></div>`;
-  const board = `<div class="arboard"><h3>${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
+      <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${playerName(S, s)}</div>`).join('')}</div><p class="pill y">${playerName(S, p.P[0])} presses Start</p></div>`;
+  const board = `<div class="arboard"><h3>${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
   const q = `<span class="arqv" style="--pc:${colOf(S, cur)}">${[0, 1, 2].map(i => `<i class="${i < p.arrows.length ? 'used' : ''}"></i>`).join('')}</span>`;
-  const ban = `<div class="arban">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.scores[cur]} points</span></div>${q}</div>`;
+  const ban = `<div class="arban">${L.av(cur)}<div><b>${playerName(S, cur)}</b><span>${p.scores[cur]} points</span></div>${q}</div>`;
   const SB = window.ScorePanel
     ? ScorePanel.turn(S, {
         title: 'Archery',
@@ -1429,7 +1418,7 @@ L.game('tvarch', {
   tv(el, S) {
     if (!el.querySelector('.artv')) {
       el.innerHTML = `<div class="artv"><canvas class="arcv"></canvas><div class="arhud"></div></div>`;
-      el.__hk = null;
+      el.drawnPage = null;
       if (W) dispose();
     }
     const h = el.querySelector('.arhud');
@@ -1445,7 +1434,7 @@ L.game('tvarch', {
             const S2 = L.state;
             if (S2 && S2.key === 'tvarch') {
               sync(S2);
-              h.__hk = null;
+              h.drawnPage = null;
               paint(h, hud(S2));
             }
           })
@@ -1504,7 +1493,7 @@ L.game('tvarch', {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="waitbox">${L.fig(me, 'happy')}<b>Archery</b><span>${nm(S, p.P[0])} starts the game.</span>${K.motionRow('aim', 'Slide your finger on the button to aim.')}</div>`,
+          `<div class="waitbox">${L.fig(me, 'happy')}<b>Archery</b><span>${playerName(S, p.P[0])} starts the game.</span>${K.motionRow('aim', 'Slide your finger on the button to aim.')}</div>`,
         );
       return paint(
         el,
@@ -1517,7 +1506,7 @@ L.game('tvarch', {
     const last = p.arrows.length ? p.arrows[p.arrows.length - 1] : null;
     const rank = [...p.P]
       .sort((a, b) => p.scores[b] - p.scores[a])
-      .map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`)
+      .map(s => `<div>${L.av(s)}<span>${playerName(S, s)}</span><b>${p.scores[s]}</b></div>`)
       .join('');
     if (mine && p.phase === 'turn')
       return paint(
@@ -1540,7 +1529,7 @@ L.game('tvarch', {
     if (mine && (p.phase === 'fly' || p.phase === 'tally')) {
       if (last && el.__ark !== last.k) {
         el.__ark = last.k;
-        if (last.v >= 10) L.buzz && L.buzz([40, 50, 40, 50, 120]);
+        if (last.v >= 10) L.buzz?.([40, 50, 40, 50, 120]);
       }
       const mood = !last ? 'happy' : last.v <= 4 ? 'sad' : last.v >= 9 ? 'cheer' : 'happy';
       return paint(
@@ -1550,7 +1539,7 @@ L.game('tvarch', {
     }
     return paint(
       el,
-      `<div class="waitbox"><b>${nm(S, cur)} is shooting</b><span>${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</span><div class="arlist">${rank}</div></div>`,
+      `<div class="waitbox"><b>${playerName(S, cur)} is shooting</b><span>${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</span><div class="arlist">${rank}</div></div>`,
     );
   },
   act(a) {
@@ -1583,18 +1572,16 @@ const feel = a => {
       : 'Clean shot';
 };
 K.on(() => {
-  try {
+  attempt(() => {
     const S = L.state;
     if (S && S.key === 'tvarch') {
       const gm = document.getElementById('gm');
       if (gm) {
-        gm.__hk = null;
+        gm.drawnPage = null;
         GameViews.tvarch.ph(gm, S);
       }
     }
-  } catch (error) {
-    report(error);
-  }
+  });
 });
 
 /* the phone: hold to draw, slide or tilt to aim, let go */
@@ -1604,7 +1591,7 @@ function controller(el, S) {
     key = p.round + ':' + p.cur + ':' + p.arrow;
   if (el.dataset.ar !== key || !el.querySelector('.arc')) {
     el.dataset.ar = key;
-    el.__hk = null;
+    el.drawnPage = null;
     el.innerHTML = `<div class="arc"><div class="arhd"><b>Arrow ${p.arrow + 1} of 3 · ${p.dist} m</b><span>${p.scores[me]} points</span></div>
         <div class="arsight"><canvas></canvas><small>Wind ${p.wind < -0.05 ? '◀' : p.wind > 0.05 ? '▶' : ''} ${Math.abs(p.wind).toFixed(1)} m/s</small></div>
         <div class="arpad"><div class="meter"><svg viewBox="-50 -50 100 100"><path d="M-12-38C4-44 8-40 14-26 24-8 24 8 14 26 8 40 4 44-12 38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><polyline class="string" fill="none" stroke="#fff" stroke-width="2.5"/><g class="bolt"><path d="M-6 0H36" stroke="#FFC1DA" stroke-width="5" stroke-linecap="round"/><path d="M44 0 32-7V7Z" fill="#fff"/></g></svg></div><b></b><span></span></div><div class="skfeel"></div><div class="armoh"></div></div>`;
@@ -1615,8 +1602,8 @@ function controller(el, S) {
   if (tip.textContent !== t) tip.textContent = t;
   const mh = el.querySelector('.armoh'),
     mr = K.motionRow('aim', 'Slide your finger on the button to aim.');
-  if (mh.__h !== mr) {
-    mh.__h = mr;
+  if (mh.drawnHtml !== mr) {
+    mh.drawnHtml = mr;
     mh.innerHTML = mr;
   }
 }
@@ -1724,7 +1711,7 @@ function bind(el, S, me) {
       hold.d = d;
       if (d >= 1 && !hold.full) {
         hold.full = true;
-        L.buzz && L.buzz(25);
+        L.buzz?.(25);
       }
       showDraw(d, true);
       // tilt to aim: turn the phone left/right or up/down (gyro), gentle so the sight is easy to steady
@@ -1749,6 +1736,8 @@ function bind(el, S, me) {
         hold.ds = now;
         L.g('draw', { on: 1, d: Math.round(d * 100) / 100 });
       }
+      hold.seen.push([now, aim.x, aim.y, sw]);
+      if (hold.seen.length > 60) hold.seen.shift();
       send();
     } else lastMo = now;
     draw();
@@ -1758,9 +1747,9 @@ function bind(el, S, me) {
     if (hold) return;
     L.holdPointer(pad, e.pointerId);
     if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion();
-    hold = { id: e.pointerId, t0: performance.now(), x: e.clientX, y: e.clientY, d: 0 };
+    hold = { id: e.pointerId, t0: performance.now(), x: e.clientX, y: e.clientY, d: 0, seen: [] };
     pad.classList.add('dn');
-    L.buzz && L.buzz(15);
+    L.buzz?.(15);
     L.g('draw', { on: 1, d: 0 });
   });
   pad.addEventListener('pointermove', e => {
@@ -1783,12 +1772,20 @@ function bind(el, S, me) {
       sw = { x: 0, y: 0 };
       if (!cancel) {
         fb.textContent = 'Hold a little longer to draw the bow';
-        L.toast && L.toast('Hold to draw, then let go', 1800);
+        L.toast?.('Hold to draw, then let go', 1800);
       }
       return;
     }
+    // lifting the thumb jerks the phone: shoot where the sight stood just before, which is what the big screen showed
+    const then = performance.now() - 90,
+      was = H.seen.filter(q => q[0] <= then).pop();
+    if (was) {
+      aim.x = was[1];
+      aim.y = was[2];
+      sw = was[3];
+    }
     send(true);
-    L.buzz && L.buzz([20, 30, 60]);
+    L.buzz?.([20, 30, 60]);
     fb.textContent = `Draw ${Math.round(H.d * 100)}%`;
     L.g('shoot', { draw: Math.round(H.d * 100) / 100, how: K.MO.ok && !H.moved ? 'tilt' : 'drag' });
     cancelAnimationFrame(raf);

@@ -13,14 +13,8 @@ const COL = ['#FF3B5C', '#FF9F1C', '#2BB673', '#1F8BFF', '#9B5CFF'],
   LET = 'BINGO';
 const letter = n => LET[Math.floor((n - 1) / 15)],
   colN = n => COL[Math.floor((n - 1) / 15)];
-const paint = (el, h) => {
-  const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_');
-  if (el.__hk === hk && el.firstChild) return false;
-  el.__hk = hk;
-  return L.paint(el, h);
-};
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const paint = (el, h) => L.paintOnce(el, h, L.withoutIds(h));
+const { playerColor, playerName } = L;
 const PATS = [
   ['line', 'Any line'],
   ['corners', 'Corners'],
@@ -949,7 +943,7 @@ function cardHTML(p, s, S, o) {
       return `<button class="bgsq${dab ? ' dabbed' : ''}${hot ? ' hot' : ''}${o.nr && o.nr.has(i) && !dab ? ' nr' : ''}${win.has(i) ? ' win' : ''}${n === 0 ? ' free' : ''}" ${o.act && !dab && n ? `data-a="${o.act}" data-i="${i}"` : 'disabled'}>${dab ? `<i class="dab"${win.has(i) ? ` style="--j:${[...win].indexOf(i)}"` : ''}></i>` : ''}<span>${n === 0 ? 'FREE' : n}</span></button>`;
     })
     .join('');
-  return `<div class="bgcard" style="--pc:${colOf(S, s)};${o.style || ''}"><div class="hd">${hd}</div><div class="gr">${sq}</div></div>`;
+  return `<div class="bgcard" style="--pc:${playerColor(S, s)};${o.style || ''}"><div class="hd">${hd}</div><div class="gr">${sq}</div></div>`;
 }
 
 function tvHTML(S) {
@@ -960,10 +954,10 @@ function tvHTML(S) {
     return `<div class="bgtv"><div class="bgset"><h1>${LET.split('')
       .map((x, i) => `<span style="color:${COL[i]}">${x}</span>`)
       .join('')}</h1><p>Everyone gets a card on their phone. I call the balls.</p>
-      <div class="ppl">${P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
+      <div class="ppl">${P.map(s => `<div style="--pc:${playerColor(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span></div>`).join('')}</div>
       <p>${pat} · first to ${p.W} bingo${p.W === 1 ? '' : 's'}</p>
       <div class="how"><div><b>Watch</b>A new ball every few seconds</div><div><b>Daub</b>Tap the called numbers on your card</div><div><b>Shout</b>Pattern done? Tap BINGO! first</div></div>
-      <p style="margin-top:20px;opacity:.85">${nm(S, P[0])} picks the pattern and starts on their phone</p></div></div>`;
+      <p style="margin-top:20px;opacity:.85">${playerName(S, P[0])} picks the pattern and starts on their phone</p></div></div>`;
   const b = p.balls,
     last = b[b.length - 1];
   const sub =
@@ -976,12 +970,12 @@ function tvHTML(S) {
     // a big moment when someone is one number away
     const o = p.phase === 'call' ? P.filter(s => p.need[s] === 1) : [];
     return o.length
-      ? `<div class="bgone" style="--pc:${colOf(S, o[0])}">${o
+      ? `<div class="bgone" style="--pc:${playerColor(S, o[0])}">${o
           .slice(0, 5)
           .map(s => L.av(s))
           .join(
             '',
-          )}<b>${o.length === 1 ? nm(S, o[0]) + ' needs one number!' : o.length === 2 ? nm(S, o[0]) + ' and ' + nm(S, o[1]) + ' need one number!' : o.length === P.length ? 'Everyone needs one number!' : o.length + ' players need one number!'}</b></div>`
+          )}<b>${o.length === 1 ? playerName(S, o[0]) + ' needs one number!' : o.length === 2 ? playerName(S, o[0]) + ' and ' + playerName(S, o[1]) + ' need one number!' : o.length === P.length ? 'Everyone needs one number!' : o.length + ' players need one number!'}</b></div>`
       : '';
   })()}`;
   const left = `<div class="bgleft">${
@@ -1026,7 +1020,7 @@ function tvHTML(S) {
           `<i class="${i === 12 || (d[i] === '1' && cl.has(n)) ? 'on' : nr.has(i) ? 'nr' : ''}">${n || '★'}</i>`,
       )
       .join('');
-    return `<div class="bgseat ${won ? 'won' : nd <= 1 ? 'hot' : ''}" style="--pc:${colOf(S, s)}"><div class="who">${L.av(s)}<b>${nm(S, s)}</b><span class="nd">${won || nd === 0 ? 'BINGO!' : nd + ' to go'}</span><span class="st">${'★'.repeat(p.wins[s] || 0)}${'☆'.repeat(Math.max(0, p.W - (p.wins[s] || 0)))}</span></div><div class="bgtiny">${heads}${squares}</div></div>`;
+    return `<div class="bgseat ${won ? 'won' : nd <= 1 ? 'hot' : ''}" style="--pc:${playerColor(S, s)}"><div class="who">${L.av(s)}<b>${playerName(S, s)}</b><span class="nd">${won || nd === 0 ? 'BINGO!' : nd + ' to go'}</span><span class="st">${'★'.repeat(p.wins[s] || 0)}${'☆'.repeat(Math.max(0, p.W - (p.wins[s] || 0)))}</span></div><div class="bgtiny">${heads}${squares}</div></div>`;
   }).join('')}</div>`;
   let over = '';
   if (p.phase === 'check' || p.phase === 'gend') {
@@ -1035,17 +1029,17 @@ function tvHTML(S) {
     const sc = W.length > 3 ? 0.5 : W.length > 2 ? 0.62 : W.length > 1 ? 0.8 : 0.9;
     const cards = W.map(
       s =>
-        `<div class="wc" style="--pc:${colOf(S, s)}"><b>${nm(S, s)}</b>${cardHTML(p, s, S, { win: p.phase === 'gend' ? wl[s] : [], style: `width:${Math.round(400 * sc)}px;--nf:${Math.round(40 * sc)}px;--hf:${Math.round(38 * sc)}px` })}</div>`,
+        `<div class="wc" style="--pc:${playerColor(S, s)}"><b>${playerName(S, s)}</b>${cardHTML(p, s, S, { win: p.phase === 'gend' ? wl[s] : [], style: `width:${Math.round(400 * sc)}px;--nf:${Math.round(40 * sc)}px;--hf:${Math.round(38 * sc)}px` })}</div>`,
     ).join('');
     const tbl =
       p.phase === 'gend'
-        ? `<div class="tbl">${P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}${nm(S, s)} <span style="color:#FFD447">${'★'.repeat(p.wins[s] || 0) || '–'}</span></div>`).join('')}</div>`
+        ? `<div class="tbl">${P.map(s => `<div style="--pc:${playerColor(S, s)}">${L.av(s)}${playerName(S, s)} <span style="color:#FFD447">${'★'.repeat(p.wins[s] || 0) || '–'}</span></div>`).join('')}</div>`
         : '';
     over = `<div class="bgover"><div class="shoutout">${LET.split('')
       .map((x, i) => `<span class="bgb" style="--c:${COL[i]};--j:${i}"><span>${x}</span></span>`)
       .join(
         '',
-      )}</div><h2>${W.length > 1 ? 'Shared! ' + L.andList(W.map(s => nm(S, s))) + (W.length > 2 ? ' all got it' : ' both got it') : W.length ? nm(S, W[0]) + ' got it on ball ' + b.length : ''}</h2><div class="cards">${W.length === 1 ? `<div class="cheer">${L.fig(W[0], 'cheer')}</div>` : ''}${cards}</div>${tbl}
+      )}</div><h2>${W.length > 1 ? 'Shared! ' + L.andList(W.map(s => playerName(S, s))) + (W.length > 2 ? ' all got it' : ' both got it') : W.length ? playerName(S, W[0]) + ' got it on ball ' + b.length : ''}</h2><div class="cards">${W.length === 1 ? `<div class="cheer">${L.fig(W[0], 'cheer')}</div>` : ''}${cards}</div>${tbl}
         <div class="nx">${p.phase === 'check' ? 'Anyone else? Tap BINGO now!' : p.last ? "And that's the match…" : 'New cards coming up…'}</div></div>`;
   }
   return { ban, left, board, ppl, over };
@@ -1055,7 +1049,7 @@ function tvPaint(el, S) {
   const h = tvHTML(S);
   if (typeof h === 'string') return paint(el, h);
   if (!el.querySelector('.bgtv.play')) {
-    el.__hk = null;
+    el.drawnPage = null;
     L.paint(
       el,
       '<div class="bgtv play"><div class="z-ban"></div><div class="z-left"></div><div class="z-board"></div><div class="z-ppl"></div><div class="z-over"></div></div>',
@@ -1083,18 +1077,12 @@ L.game('tvbingo', {
         el.__ball = k;
         if (!first && nb && p.phase === 'call') {
           const n = p.balls[nb - 1];
-          try {
+          attempt(() =>
             window.bingoRollSound && document.querySelector('#stage .bgcage.has3d')
               ? window.bingoRollSound()
-              : L.sfx('ding');
-          } catch (error) {
-            report(error);
-          }
-          try {
-            L.say(letter(n) + ' ' + n);
-          } catch (error) {
-            report(error);
-          }
+              : L.sfx('ding'),
+          );
+          attempt(() => L.say(letter(n) + ' ' + n));
         }
       }
       const ns = (p.shout || []).length + ':' + p.g;
@@ -1102,12 +1090,10 @@ L.game('tvbingo', {
         const first = el.__sh == null;
         el.__sh = ns;
         if (!first && p.shout && p.shout.length) {
-          try {
+          attempt(() => {
             L.sfx('win');
             L.confetti(140);
-          } catch (error) {
-            report(error);
-          }
+          });
         }
       }
       const sig = S2.v + ':' + (p.phase === 'call' ? '' : p.dl ? Math.ceil((p.dl - L.now()) / 1000) : '');
@@ -1143,7 +1129,7 @@ L.game('tvbingo', {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="bgwait">${L.fig(me, 'happy')}<b>Bingo</b><span>${nm(S, p.P[0])} picks the pattern and starts.</span></div>`,
+          `<div class="bgwait">${L.fig(me, 'happy')}<b>Bingo</b><span>${playerName(S, p.P[0])} picks the pattern and starts.</span></div>`,
         );
       const seg = (a, list, cur) =>
         `<div class="bgseg">${list.map(([v, t, x]) => `<button class="${v === cur ? 'on' : ''}" data-a="bg-opt" data-k="${a}" data-v="${v}">${x || ''}${t}</button>`).join('')}</div>`;
@@ -1186,7 +1172,7 @@ L.game('tvbingo', {
         mine = W.includes(me);
       return paint(
         el,
-        `<div class="bgwait">${L.fig(me, mine ? 'cheer' : 'happy')}<b>${mine ? (W.length > 1 ? 'Shared BINGO!' : 'BINGO! You got it!') : L.andList(W.map(s => nm(S, s))) + ' got BINGO'}</b><span>You have ${p.wins[me] || 0} of ${p.W} bingo${p.W === 1 ? '' : 's'}</span><span>${p.last ? "That's the match!" : 'New cards coming…'}</span></div>`,
+        `<div class="bgwait">${L.fig(me, mine ? 'cheer' : 'happy')}<b>${mine ? (W.length > 1 ? 'Shared BINGO!' : 'BINGO! You got it!') : L.andList(W.map(s => playerName(S, s))) + ' got BINGO'}</b><span>You have ${p.wins[me] || 0} of ${p.W} bingo${p.W === 1 ? '' : 's'}</span><span>${p.last ? "That's the match!" : 'New cards coming…'}</span></div>`,
       );
     }
     const top = `<div class="top">${p.phase === 'ready' ? `<span class="bgb empty"><span>…</span></span>` : ball(last)}<div class="info"><b>${p.phase === 'ready' ? 'New card!' : `Ball ${b.length} of 75`}</b><span>${esc(p.patName)} · ★ ${p.wins[me] || 0} of ${p.W}</span></div><span class="nd ${nd <= 1 ? 'h' : ''}">${nd === 0 ? 'BINGO!' : nd === 1 ? 'One to go!' : nd + ' to go'}</span></div>`;
@@ -1204,7 +1190,7 @@ L.game('tvbingo', {
     if (a === 'bg-auto') L.g('auto', { v: b && b.checked ? 1 : 0 });
     if (a === 'bg-bingo') {
       L.g('bingo');
-      L.buzz && L.buzz([30, 40, 80]);
+      L.buzz?.([30, 40, 80]);
     }
     if (a === 'bg-d') {
       const S = L.state,
@@ -1223,7 +1209,7 @@ L.game('tvbingo', {
         b.classList.remove('hot');
       }
       L.g('daub', { i: +d.i });
-      L.buzz && L.buzz(12);
+      L.buzz?.(12);
     }
   },
 });

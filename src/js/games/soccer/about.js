@@ -13,7 +13,7 @@
     S.msg = { t: S.t, k: 'lose', txt: why };
     S.dead = 1.3;
     S.car = null;
-    gnFx('clank', { vol: 0.5 });
-    gnImpact('light');
+    playEffect('clank', { vol: 0.5 });
+    hitFeel('light');
   };
 })();

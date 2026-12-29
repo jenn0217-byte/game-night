@@ -204,7 +204,7 @@ Q.cpuStep = function (S, dt) {
     S.res = { t: S.t, txt: P.txt, sub: P.sub, ok: 0 };
     S.cpuRes = 1;
     S.ph = 'res';
-    gnFx(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
+    playEffect(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
   }
 };
 /* the kickoff return */
@@ -242,5 +242,5 @@ Q.setupKR = function (S) {
   S.dlg = null;
   S.knee = null;
   S.lastF = null;
-  gnFx('thup');
+  playEffect('thup');
 };

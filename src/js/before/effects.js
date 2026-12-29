@@ -1,6 +1,6 @@
 /* Effects every game shares: the impact of a hit, confetti and sparkles */
 /* one impact recipe for every game: haptic + sound now, flash at +20ms, shake (or just the flash with Reduce Motion) */
-function gnImpact(kind, el) {
+function hitFeel(kind, el) {
   kind = kind || 'light';
   const host = el || document.querySelector('#view .cpstage') || document.getElementById('view');
   navigator.vibrate(kind === 'heavy' ? 40 : kind === 'win' ? [20, 40, 60] : 24);
@@ -16,7 +16,7 @@ function gnImpact(kind, el) {
     document.body.appendChild(f);
     setTimeout(() => f.remove(), 260);
   }, 20);
-  if (!GN_RM && kind !== 'soft') {
+  if (!LESS_MOTION && kind !== 'soft') {
     host.classList.remove('gnshake', 'gnshake2');
     void host.offsetWidth;
     host.classList.add(kind === 'heavy' || kind === 'win' ? 'gnshake2' : 'gnshake');
@@ -24,9 +24,9 @@ function gnImpact(kind, el) {
   }
 }
 /* confetti burst over the whole screen (skipped with Reduce Motion) */
-function gnConfetti(n) {
+function throwConfetti(n) {
   PhoneBuzz.play('win');
-  if (GN_RM) return;
+  if (LESS_MOTION) return;
   n = n || 90;
   const cv = document.createElement('canvas');
   cv.className = 'gnconf';
@@ -78,8 +78,8 @@ function gnConfetti(n) {
   };
   requestAnimationFrame(tick);
 }
-function gnSparkle(el, n) {
-  if (GN_RM || !el) return;
+function sparkleOver(el, n) {
+  if (LESS_MOTION || !el) return;
   const r = el.getBoundingClientRect(),
     cx = r.left + r.width / 2,
     cy = r.top + r.height / 2;

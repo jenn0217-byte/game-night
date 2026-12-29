@@ -45,7 +45,7 @@ arcDefine('bubble', {
     S.nxt = bubNext(S);
     S.shots--;
     S.gsh = S.t || 0;
-    gnFx('pop', { vol: 0.5 });
+    playEffect('pop', { vol: 0.5 });
   },
   stepBubbles(S, dt) {
     const R = bubR();
@@ -66,12 +66,12 @@ arcDefine('bubble', {
       if (b.x < R) {
         b.x = R;
         b.vx = Math.abs(b.vx);
-        gnFx('tick', { vol: 0.4 });
+        playEffect('tick', { vol: 0.4 });
       }
       if (b.x > 100 - R) {
         b.x = 100 - R;
         b.vx = -Math.abs(b.vx);
-        gnFx('tick', { vol: 0.4 });
+        playEffect('tick', { vol: 0.4 });
       }
       let hit = b.y <= S.top + R;
       if (!hit) {
@@ -156,7 +156,7 @@ arcDefine('bubble', {
       S.score += grp.length * 10;
       arcPop(S, '+' + grp.length * 10, b.x, b.y, '#FFD60A');
       S.miss = 0;
-      gnFx('pop');
+      playEffect('pop');
       navigator.vibrate(14);
       // anything not hanging from the ceiling falls
       const keep = new Set(),
@@ -195,17 +195,17 @@ arcDefine('bubble', {
       if (fell) {
         S.score += fell * 20;
         arcPop(S, `Drop +${fell * 20}`, 50, S.H * 0.45, '#7FE3FF', true);
-        gnFx('whoosh', { vol: 0.5 });
-        gnImpact('light');
+        playEffect('whoosh', { vol: 0.5 });
+        hitFeel('light');
       }
     } else {
       S.miss++;
-      gnFx('tick');
+      playEffect('tick');
     }
     if (!bubColors(S).length) {
       S.score += 500 + S.shots * 20;
       arcPop(S, 'CLEARED! +' + (500 + S.shots * 20), 50, S.H * 0.4, '#FFD60A', true);
-      gnConfetti(60);
+      throwConfetti(60);
       S.over = true;
       return;
     }

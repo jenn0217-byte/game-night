@@ -77,11 +77,7 @@
     const a0 = T.after;
     T.after = function () {
       const r = a0 ? a0.apply(this, arguments) : undefined;
-      try {
-        rkFit();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => rkFit());
       setTimeout(() => {
         rkFit();
       }, 300);
@@ -360,7 +356,7 @@ function navSnap(...args) {
 }
 function plainNavSnap() {
   const v = document.getElementById('view');
-  if (!v || GN_RM || !v.firstElementChild) return null;
+  if (!v || LESS_MOTION || !v.firstElementChild) return null;
   const r = v.getBoundingClientRect(),
     w = document.createElement('div');
   w.id = 'navsnap';
@@ -383,11 +379,7 @@ function plainNavSnap() {
       const ca = k.querySelectorAll('canvas'),
         cb = kc.querySelectorAll('canvas');
       ca.forEach((x, i) => {
-        try {
-          cb[i].getContext('2d').drawImage(x, 0, 0);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => cb[i].getContext('2d').drawImage(x, 0, 0));
       });
       Object.assign(kc.style, {
         position: 'absolute',
@@ -411,17 +403,13 @@ function plainNavSnap() {
     const src = v.querySelectorAll('canvas'),
       dst = c.querySelectorAll('canvas');
     src.forEach((x, i) => {
-      try {
-        dst[i].getContext('2d').drawImage(x, 0, 0);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => dst[i].getContext('2d').drawImage(x, 0, 0));
     });
   }
   w.appendChild(c);
   return w;
 }
-function gnSent() {
+function showSentTick() {
   if (route.screen !== 'game') return;
   const cap = document.querySelector('#view .tcap,#view .twcap,#view .pill-turn');
   const el = document.createElement('div');
@@ -438,7 +426,7 @@ function gnSent() {
   navigator.vibrate(10);
   setTimeout(() => el.remove(), 1100);
 }
-function gnColorOf(el) {
+function fillColorOf(el) {
   for (let k = 0; el && k < 3; k++, el = el.firstElementChild) {
     const cs = getComputedStyle(el);
     if (cs.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) return cs.backgroundColor;
@@ -480,7 +468,7 @@ function plainGbarTint() {
           getComputedStyle(nx).position === 'fixed')
       )
         nx = nx.nextElementSibling;
-      col = nx && gnColorOf(nx);
+      col = nx && fillColorOf(nx);
       gbarTint.__m = col ? { bar: bar, n0: n0, cl: cl, dk: dk, id: route.id, col: col } : null;
     }
   }
@@ -506,7 +494,7 @@ function navSlide(dir) {
   const v = document.getElementById('view');
   const zf = ui.zoomFrom;
   ui.zoomFrom = null;
-  if (!v || GN_RM) return;
+  if (!v || LESS_MOTION) return;
   if (v.classList.contains('slidein') || v.classList.contains('slideback') || v.classList.contains('zoomin')) {
     v.classList.remove('slidein', 'slideback', 'zoomin');
     void v.offsetWidth;
@@ -622,7 +610,7 @@ function viewSettings() {
   )}${row(
     'Fast moves',
     'Pawns hop faster in Sorry!, Candy Land and Chutes',
-    seg('set-fast', gnSpeed() > 1 ? 'on' : 'off', [
+    seg('set-fast', animationSpeed() > 1 ? 'on' : 'off', [
       ['off', 'Normal'],
       ['on', 'Fast'],
     ]),
@@ -656,11 +644,7 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
       b.id = 'updbar';
       b.innerHTML = '<span>New version ready</span><button type="button">Reload</button>';
       b.querySelector('button').onclick = () => {
-        try {
-          store.flushAll();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => store.flushAll());
         location.reload();
       };
       document.body.appendChild(b);
@@ -706,11 +690,7 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
     b.id = 'updbar';
     b.innerHTML = '<span>New version ready</span><button type="button">Reload</button>';
     b.querySelector('button').onclick = () => {
-      try {
-        store.flushAll();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => store.flushAll());
       location.reload();
     };
     document.body.appendChild(b);
@@ -724,11 +704,7 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
       let done = +Visit.get('gn-upd') || 0;
       if (safe() && done !== v) {
         Visit.set('gn-upd', String(v));
-        try {
-          store.flushAll();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => store.flushAll());
         location.reload();
       } else bar();
       return true;
@@ -752,22 +728,18 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    try {
-      fetch('./', { cache: 'no-cache' }).catch(() => {});
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => fetch('./', { cache: 'no-cache' }).catch(() => {}));
     tries = 0;
     poll();
   });
 })();
 
-function gnBadge() {
+function updateBadge() {
   try {
     if (!navigator.setAppBadge || !me || practice) return;
     const n = games.filter(g => G[g.type] && g.status !== 'done' && !g.archived && mmv(g)).length;
-    if (n !== gnBadge.n) {
-      gnBadge.n = n;
+    if (n !== updateBadge.n) {
+      updateBadge.n = n;
       n ? navigator.setAppBadge(n) : navigator.clearAppBadge();
     }
   } catch (e) {
@@ -776,11 +748,7 @@ function gnBadge() {
 }
 function homePrefs() {
   let f = { fav: [], hide: [] };
-  try {
-    f = JSON.parse(Saved.get('gn-home-prefs') || 'null') || f;
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (f = JSON.parse(Saved.get('gn-home-prefs') || 'null') || f));
   f.fav = f.fav || [];
   f.hide = f.hide || [];
   return f;
@@ -790,9 +758,9 @@ function homePrefsSet(f) {
 }
 function renderChips() {
   const c = $('#chips'),
-    h = me ? gnMenuHtml() : '';
-  if (c.__h === h && c.firstChild) return;
-  c.__h = h;
+    h = me ? homeMenuHtml() : '';
+  if (c.drawnHtml === h && c.firstChild) return;
+  c.drawnHtml = h;
   c.innerHTML = h;
 }
 let pracT = null;
@@ -817,19 +785,11 @@ function plainPracticeHandoff() {
     }
     let mine = false,
       theirs = false;
-    try {
-      mine = !!T.myMove(g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (mine = !!T.myMove(g)));
     if (mine) return;
     const keep = me;
     me = other(keep);
-    try {
-      theirs = !!T.myMove(g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (theirs = !!T.myMove(g)));
     me = keep;
     if (theirs) {
       me = other(keep);

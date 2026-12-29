@@ -78,7 +78,7 @@ window.dnSaveLevel = (g, dn, S) => {
   };
   DNUI.pick = dn.mode;
   netStop(S);
-  gnSfx(st ? 'win' : 'lose');
+  playSound(st ? 'win' : 'lose');
 };
 const stars3 = (n, sz) =>
   `<span style="letter-spacing:1px;font-size:${sz || '1em'}">${[0, 1, 2].map(k => `<span style="color:${k < n ? '#F5B800' : '#D8D5DF'}">★</span>`).join('')}</span>`;
@@ -150,7 +150,7 @@ const upCost = (lv, k) =>
         P.coins -= cost;
         up[u[0]] = lv + 1;
         Saved.set('gn-diner-prog', JSON.stringify(P));
-        gnSfx('ding');
+        playSound('ding');
       }
       render();
       return;

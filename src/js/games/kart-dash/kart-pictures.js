@@ -784,11 +784,7 @@ window.KartPictureKit = {
     }
     grp.remove(v);
     grp.remove(P.root);
-    try {
-      P.dispose();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => P.dispose());
     return out;
   }
   function pump() {

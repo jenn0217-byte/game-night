@@ -169,11 +169,9 @@
         L = [];
       for (let lv2 = 0; lv2 < t.length; lv2++)
         for (let i = 0; i < 3; i++) {
-          try {
+          attempt(() => {
             if (twCan(t, lv2, i)) L.push({ lv: lv2, i, r: twRiskOf(t, lv2, i, g.moves) });
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       if (!L.length) return null;
       L.sort((a, b) => a.r - b.r);

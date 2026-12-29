@@ -68,11 +68,7 @@ const livev = g => {
 const plur = s => String(s ?? '').replace(/\b1 ([a-z]*[a-rt-z])s\b/g, '1 $1');
 function lineOf(g) {
   let s = '';
-  try {
-    s = G[g.type].sub(g);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (s = G[g.type].sub(g)));
   if (me && mmv(g)) {
     const o = nameOf(other(me));
     const L =
@@ -144,7 +140,7 @@ function shellNotify() {
     const n = nw[0],
       c = cur();
     if ((n.k === 'new' || n.k === 'rematch') && !(c && n.g.rematchOf === c.id)) {
-      gnSentPop(n);
+      showSentPop(n);
       return;
     }
     toast(c && n.g.rematchOf === c.id ? `${nameOf(n.g.by)} wants to play again. Tap Join.` : n.t);

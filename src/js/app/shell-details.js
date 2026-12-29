@@ -9,7 +9,7 @@
 
   around(holApply, (next, ...args) => {
     const r = next(...args);
-    try {
+    attempt(() => {
       const fx = document.getElementById('holfx');
       if (fx && fx.dataset.h && fx.dataset.forGame !== fx.dataset.h) {
         const h = fx.dataset.h;
@@ -19,9 +19,7 @@
             `<i style="left:${l}%;animation-delay:${d}s;animation-duration:${t}s;font-size:${z}px">${HOL[h][1]}</i>`,
         ).join('');
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return r;
   });
   /* 42: the other player's colour is locked */
@@ -34,10 +32,10 @@
     }
   };
   const gcNope = el => {
-    gnFx('tok');
+    playEffect('tok');
     navigator.vibrate(12);
-    try {
-      if (el && el.animate && !GN_RM)
+    attempt(() => {
+      if (el && el.animate && !LESS_MOTION)
         el.animate(
           [
             { transform: 'translateX(0)' },
@@ -48,9 +46,7 @@
           ],
           { duration: 260, easing: 'ease-out' },
         );
-    } catch (e) {
-      report(e);
-    }
+    });
   };
 
   around(gcSet, async (next, ...args) => {
@@ -65,7 +61,7 @@
     return next(...args);
   });
   const gcMark = () => {
-    try {
+    attempt(() => {
       document.querySelectorAll('.gcsw').forEach(b => {
         const t = b.classList.contains('theirs');
         if (t !== (b.getAttribute('aria-disabled') === 'true'))
@@ -78,9 +74,7 @@
           t ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled');
         }
       });
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   document.addEventListener(
     'click',
@@ -101,11 +95,9 @@
 
   around(renderModal, (next, ...args) => {
     const r = next(...args);
-    try {
+    attempt(() => {
       if (document.querySelector('#modal .gcsw')) gcMark();
-    } catch (e) {
-      report(e);
-    }
+    });
     return r;
   });
   /* 43: a colour change from the other phone shows at once (Word Search's render wrapper may skip the shell render) */
@@ -113,7 +105,7 @@
 
   around(render, (next, ...args) => {
     let ch = false;
-    try {
+    attempt(() => {
       const k = gcIdx('p1') + '|' + gcIdx('p2');
       if (k !== gk74) {
         ch = gk74 !== null;
@@ -123,22 +115,16 @@
           if (ui.g) ui.g.wscHtml = null;
         }
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     const r = next(...args);
     if (ch) {
-      try {
+      attempt(() => {
         if (ui.modal && document.querySelector('#modal .gcsw')) renderModal();
-      } catch (e) {
-        report(e);
-      }
+      });
     }
-    try {
+    attempt(() => {
       if (document.querySelector('#modal .gcsw,[data-chk=gcol]')) gcMark();
-    } catch (e) {
-      report(e);
-    }
+    });
     return r;
   });
   /* 47: outside games the toast drops in under the header, not on it */
@@ -189,11 +175,7 @@
       const t0 = performance.now(),
         go = () => {
           if (SoundState.lastAt >= t0) return;
-          try {
-            gnFx(sn[0], sn[1]);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => playEffect(sn[0], sn[1]));
         };
       try {
         const c = new MessageChannel();

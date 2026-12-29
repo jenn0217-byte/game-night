@@ -42,7 +42,7 @@ const KartSetup = (() => {
     if (!b) return;
     if (name === 'wheel') KartExtras.pickWheel(v);
     else if (name !== 'open') KartArt.pick(name, +v);
-    gnFx('tick');
+    playEffect('tick');
     show();
   });
   return { button };

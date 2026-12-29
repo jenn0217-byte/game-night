@@ -5,7 +5,7 @@
  * slot; the tweezer tip touching the metal rim buzzes. Indexes/names unchanged (saved games keep
  * working).
  */
-const SGSH = {
+const SURGERY_SH = {
   cone: 'M-6 -3C-6 -10.5 6 -10.5 6 -3L0 9.5Z',
   apple:
     'M0 -5C3 -8.5 9.5 -7 9.5 0C9.5 6 4.5 9.5 2 8.8C1 8.4 -1 8.4 -2 8.8C-4.5 9.5 -9.5 6 -9.5 0C-9.5 -7 -3 -8.5 0 -5Z',
@@ -183,46 +183,47 @@ const ailDist = (A, x, y) => {
 };
 const drawCard = (left, special) =>
   special != null && left.includes(special) ? { i: special, special: 1 } : { i: left[rnd(left.length)], special: 0 };
-const SGP = {};
-const sgPath = k => SGP[k] || (SGP[k] = typeof Path2D !== 'undefined' ? new Path2D(SGSH[k]) : null);
-let sgHC = null;
-const sgHit = () => sgHC || (sgHC = document.createElement('canvas').getContext('2d'));
+const SURGERY_P = {};
+const surgeryPath = k =>
+  SURGERY_P[k] || (SURGERY_P[k] = typeof Path2D !== 'undefined' ? new Path2D(SURGERY_SH[k]) : null);
+let surgeryHC = null;
+const surgeryHit = () => surgeryHC || (surgeryHC = document.createElement('canvas').getContext('2d'));
 /* tweezer tip allowed: inside the object cavity (a bit inset) or inside the slot. tol = slot half-width in board units */
-function sgInside(A, x, y, tol) {
+function surgeryInside(A, x, y, tol) {
   const c = A.p[0],
     a = (-A.r * Math.PI) / 180,
     dx = x - c[0],
     dy = y - c[1],
     lx = (dx * Math.cos(a) - dy * Math.sin(a)) / A.s,
     ly = (dx * Math.sin(a) + dy * Math.cos(a)) / A.s;
-  const P = sgPath(A.sh),
-    h = sgHit();
+  const P = surgeryPath(A.sh),
+    h = surgeryHit();
   if (P && h && h.isPointInPath(P, lx / 0.86, ly / 0.86)) return true;
   return ailDist(A, x, y) <= tol;
 }
-const SGV = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, cache: null, ck: '' };
-const SGK = { top: 98, tray: 54 };
-const sgLS = (k, v) => {
+const SURGERY_V = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, cache: null, ck: '' };
+const SURGERY_K = { top: 98, tray: 54 };
+const surgeryLS = (k, v) => {
   if (v === undefined) return Saved.get(k);
   Saved.set(k, v);
   return null;
 };
-let sgAC = null;
-function sgSnd(kind) {
+let surgeryAC = null;
+function surgerySnd(kind) {
   if (SoundState.muted) return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    sgAC = sgAC || new AC();
-    const t = sgAC.currentTime,
-      g = sgAC.createGain();
-    g.connect(sgAC.destination);
+    surgeryAC = surgeryAC || new AC();
+    const t = surgeryAC.currentTime,
+      g = surgeryAC.createGain();
+    g.connect(surgeryAC.destination);
     if (kind === 'buzz') {
       [
         [196, 147],
         [147, 110],
       ].forEach(([f, f2]) => {
-        const o = sgAC.createOscillator();
+        const o = surgeryAC.createOscillator();
         o.type = 'triangle';
         o.frequency.setValueAtTime(f, t);
         o.frequency.exponentialRampToValueAtTime(f2, t + 0.32);
@@ -235,7 +236,7 @@ function sgSnd(kind) {
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
     } else {
       [880, 1320].forEach((f, i) => {
-        const o = sgAC.createOscillator();
+        const o = surgeryAC.createOscillator();
         o.type = 'sine';
         o.frequency.value = f;
         o.connect(g);
@@ -249,16 +250,16 @@ function sgSnd(kind) {
     report(e);
   }
 }
-function sgGeo() {
-  const o = sgGeo0(),
-    v = SGV.cam;
+function surgeryGeo() {
+  const o = surgeryGeo0(),
+    v = SURGERY_V.cam;
   return v && v.s > 1.001 ? { k: o.k * v.s, ox: o.ox * v.s + v.x, oy: o.oy * v.s + v.y } : o;
 }
-function sgCam(st, g, dt, tn) {
-  const V = SGV,
+function surgeryCam(st, g, dt, tn) {
+  const V = SURGERY_V,
     W = V.W,
     H = V.H,
-    o = sgGeo0(),
+    o = surgeryGeo0(),
     v = V.cam || (V.cam = { s: 1, x: 0, y: 0, q: 0, fx: 50, fy: 75 }),
     act = g.card && g.status === 'active' ? g.card.i : null,
     rp = st.rp,
@@ -281,13 +282,13 @@ function sgCam(st, g, dt, tn) {
   v.s = 1 + (W > 700 ? 0.4 : 0.62) * v.q;
   const bx = o.ox + v.fx * o.k,
     by = o.oy + v.fy * o.k,
-    cy = SGK.top + (H - SGK.top - SGK.tray) * 0.52,
+    cy = SURGERY_K.top + (H - SURGERY_K.top - SURGERY_K.tray) * 0.52,
     e = v.q;
   v.x = Math.max(W - W * v.s, Math.min(0, bx + (W / 2 - bx) * e - bx * v.s));
   v.y = Math.max(H - H * v.s, Math.min(0, by + (cy - by) * e - by * v.s));
 }
 /* the one open slot (dark channel with a light rim), it slides open when the card is drawn */
-function sgSlot(c, A, tol, q) {
+function surgerySlot(c, A, tol, q) {
   const P = A.p,
     go = (w, col) => {
       c.strokeStyle = col;
@@ -315,17 +316,17 @@ function sgSlot(c, A, tol, q) {
   go(2 * tol + 2.6, '#FFF4F9');
   c.save();
   c.translate(P[0][0], P[0][1]);
-  sgShape(c, A, 'rim');
+  surgeryShape(c, A, 'rim');
   c.restore();
   go(2 * tol + 0.2, '#4A2350');
   go(2 * tol - 1.2, '#5E2F66');
   c.save();
   c.translate(P[0][0], P[0][1]);
-  sgShape(c, A, 'hole');
+  surgeryShape(c, A, 'hole');
   c.restore();
 }
-function sgPlaster(c, A, i, x9) {
-  if (!x9 && A.s >= 0.56) sgPlaster(c, A, i + 1, 1);
+function surgeryPlaster(c, A, i, x9) {
+  if (!x9 && A.s >= 0.56) surgeryPlaster(c, A, i + 1, 1);
   c.save();
   c.translate(A.p[0][0], A.p[0][1]);
   c.rotate(i % 2 ? 0.7 : -0.6);
@@ -347,12 +348,12 @@ function sgPlaster(c, A, i, x9) {
   c.fillStyle = '#F2559A';
   c.save();
   c.scale(0.17, 0.17);
-  c.fill(sgPath('heart'));
+  c.fill(surgeryPath('heart'));
   c.restore();
   c.restore();
 }
 /* the bear looks at the tweezers, blinks, squeezes its eyes when it hurts and smiles when a piece is out */
-function sgFace(c, st, tip, tn) {
+function surgeryFace(c, st, tip, tn) {
   const zap = st.buzz > 0 && tn - st.buzz < 650,
     joy = st.joy && tn - st.joy < 1500,
     F = '#E2A062',
@@ -442,7 +443,7 @@ function sgFace(c, st, tip, tn) {
   c.restore();
 }
 /* the other player's turn just played: show their hands at work before mine starts */
-function sgReplay(st, g) {
+function surgeryReplay(st, g) {
   const L = g.log || [],
     l = L[0];
   if (!l) {
@@ -460,7 +461,7 @@ function sgReplay(st, g) {
   if (i < 0) return;
   st.rp = { i, ok, t0: performance.now(), T: 1500, by: l.by };
 }
-function sgAt(P, q) {
+function surgeryAt(P, q) {
   const S = P.slice(1).map((a, j) => Math.hypot(a[0] - P[j][0], a[1] - P[j][1])),
     L = S.reduce((a, b) => a + b, 0);
   let r = L * q;
@@ -473,16 +474,16 @@ function sgAt(P, q) {
   }
   return P[0];
 }
-function sgGeo0() {
-  const W = SGV.W,
-    H = SGV.H,
-    avail = H - SGK.top - SGK.tray - 6,
+function surgeryGeo0() {
+  const W = SURGERY_V.W,
+    H = SURGERY_V.H,
+    avail = H - SURGERY_K.top - SURGERY_K.tray - 6,
     k = Math.min((W - 10) / 114, avail / 164);
-  return { k, ox: (W - 100 * k) / 2, oy: SGK.top + 7 * k + (avail - 164 * k) / 2 };
+  return { k, ox: (W - 100 * k) / 2, oy: SURGERY_K.top + 7 * k + (avail - 164 * k) / 2 };
 }
 /* object piece (illustrated) or cavity, drawn in board units around its own centre */
-function sgShape(c, A, mode, sc) {
-  const P = sgPath(A.sh);
+function surgeryShape(c, A, mode, sc) {
+  const P = surgeryPath(A.sh);
   if (!P) return;
   c.save();
   c.rotate((A.r * Math.PI) / 180);
@@ -662,45 +663,41 @@ function sgShape(c, A, mode, sc) {
   c.restore();
 }
 /* the patient is a modelled teddy bear; the old drawing is used until (or if) the picture can't load */
-let sgBear = null,
-  sgBear0 = 0;
-const SGBEAR = () => {
+let surgeryBear = null,
+  surgeryBear0 = 0;
+const SURGERY_BEAR = () => {
   const u = (window.GameArt || {}).op_bear;
-  if (!u || sgBear0) return null;
-  if (!sgBear) {
+  if (!u || surgeryBear0) return null;
+  if (!surgeryBear) {
     const rd = () => {
-      SGV.ck = '';
-      try {
-        ui.g.sg.dirty = 3;
-      } catch (e) {
-        report(e);
-      }
+      SURGERY_V.ck = '';
+      attempt(() => (ui.g.sg.dirty = 3));
     };
-    sgBear = new Image();
-    sgBear.onload = rd;
-    sgBear.onerror = () => {
-      sgBear0 = 1;
+    surgeryBear = new Image();
+    surgeryBear.onload = rd;
+    surgeryBear.onerror = () => {
+      surgeryBear0 = 1;
       rd();
     };
-    sgBear.src = u;
+    surgeryBear.src = u;
   }
-  return sgBear;
+  return surgeryBear;
 };
-function sgPatient(c) {
-  const B = SGBEAR();
+function surgeryPatient(c) {
+  const B = SURGERY_BEAR();
   if (!B) {
-    sgPatient0(c);
+    surgeryPatient0(c);
     return;
   }
   if (!B.complete || !B.naturalWidth) return;
   c.save();
   c.shadowColor = 'rgba(70,30,90,.38)';
-  c.shadowBlur = 9 * SGV.dpr;
-  c.shadowOffsetY = 4 * SGV.dpr;
+  c.shadowBlur = 9 * SURGERY_V.dpr;
+  c.shadowOffsetY = 4 * SURGERY_V.dpr;
   c.drawImage(B, 0, 0, 100, 150);
   c.restore();
 }
-function sgPatient0(c) {
+function surgeryPatient0(c) {
   const O = '#3A1E10',
     SK = '#FFCFA6',
     SKD = '#F0AE82';
@@ -851,7 +848,7 @@ function sgPatient0(c) {
       c.save();
       c.translate(x, y);
       c.scale(0.17, 0.17);
-      c.fill(sgPath('heart'));
+      c.fill(surgeryPath('heart'));
       c.restore();
     }
   c.fillStyle = 'rgba(255,255,255,.55)';
@@ -983,13 +980,13 @@ function sgPatient0(c) {
   });
 }
 /* the static board: frame, yellow card, printing, patient, cavities with metal rims and slots. Cached per size. */
-function sgBoard(W, H, dpr) {
+function surgeryBoard(W, H, dpr) {
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
   const c = cv.getContext('2d');
   if (!c) return cv;
-  const { k, ox, oy } = sgGeo0();
+  const { k, ox, oy } = surgeryGeo0();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   /* room: cyan tiles behind */
   c.fillStyle = '#CFF1F1';
@@ -1009,7 +1006,7 @@ function sgBoard(W, H, dpr) {
     c.lineTo(W, y);
     c.stroke();
   }
-  const sh = c.createLinearGradient(0, H - SGK.tray - 30, 0, H);
+  const sh = c.createLinearGradient(0, H - SURGERY_K.tray - 30, 0, H);
   sh.addColorStop(0, 'rgba(0,80,100,0)');
   sh.addColorStop(1, 'rgba(0,80,100,.18)');
   c.fillStyle = sh;
@@ -1078,7 +1075,7 @@ function sgBoard(W, H, dpr) {
     c.lineTo(x + 5.5, y - 0.5);
     c.stroke();
   });
-  sgPatient(c);
+  surgeryPatient(c);
   /* printed logo */
   c.save();
   c.translate(4, 145);
@@ -1095,21 +1092,21 @@ function sgBoard(W, H, dpr) {
   AIL.forEach(A => {
     c.save();
     c.translate(A.p[0][0], A.p[0][1]);
-    sgShape(c, A, 'rim');
+    surgeryShape(c, A, 'rim');
     c.restore();
   });
   AIL.forEach(A => {
     c.save();
     c.translate(A.p[0][0], A.p[0][1]);
-    sgShape(c, A, 'hole');
+    surgeryShape(c, A, 'hole');
     c.restore();
   });
   return cv;
 }
 /* slot half-width in screen px (calibrated in work/surgeon/uxfix.md: ~80% clean for careful drags) */
 const SG = { tolPx: 5.4 };
-const sgTol = k => Math.max(1.4, SG.tolPx / k);
-function sgTweezers(c, x, y, ang, grip) {
+const surgeryTol = k => Math.max(1.4, SG.tolPx / k);
+function surgeryTweezers(c, x, y, ang, grip) {
   // board units; tip at x,y; prongs run toward ang
   c.save();
   c.translate(x, y);
@@ -1153,7 +1150,7 @@ function sgTweezers(c, x, y, ang, grip) {
   c.fill();
   c.restore();
 }
-function sgState(g) {
+function surgeryState(g) {
   let st = ui.g.sg;
   if (!st || st.id !== g.id)
     st = ui.g.sg = {
@@ -1171,7 +1168,7 @@ function sgState(g) {
     };
   return st;
 }
-function sgSync(st, g) {
+function surgerySync(st, g) {
   const key = g.card ? g.card.i + '-' + g.turn + '-' + g.left.length : '';
   if (key !== st.key) {
     st.key = key;
@@ -1181,12 +1178,12 @@ function sgSync(st, g) {
     st.back = null;
     st.buzz = 0;
     st.newT = performance.now();
-    sgReplay(st, g);
-  } else sgReplay(st, g);
+    surgeryReplay(st, g);
+  } else surgeryReplay(st, g);
   st.dirty = 3;
 }
-function sgFrame(st, g) {
-  const V = SGV,
+function surgeryFrame(st, g) {
+  const V = SURGERY_V,
     c = V.ctx,
     W = V.W,
     H = V.H,
@@ -1195,12 +1192,12 @@ function sgFrame(st, g) {
   if (!c || !W) return;
   const dt = Math.min(0.05, (tn - (st.lt || tn)) / 1000);
   st.lt = tn;
-  sgCam(st, g, dt, tn);
+  surgeryCam(st, g, dt, tn);
   const bz = st.buzz > 0 ? tn - st.buzz : -1;
   if (bz > 700) {
     st.buzz = 0;
   }
-  const { k, ox, oy } = sgGeo();
+  const { k, ox, oy } = surgeryGeo();
   /* a piece sliding back to its cavity (after a buzz, or a drag that let go early): 300ms ease-out */
   if (st.back) {
     const b = st.back,
@@ -1215,7 +1212,7 @@ function sgFrame(st, g) {
   }
   const ck = W + 'x' + H + 'x' + dpr + 'x' + SG.tolPx;
   if (V.ck !== ck) {
-    V.cache = sgBoard(W, H, Math.min(3, dpr * 1.5));
+    V.cache = surgeryBoard(W, H, Math.min(3, dpr * 1.5));
     V.ck = ck;
   }
   const v9 = V.cam;
@@ -1227,7 +1224,7 @@ function sgFrame(st, g) {
     mine = g.status === 'active' && g.turn === me;
   /* nose: lights up red on a buzz */
   const nb = bz >= 0 && bz < 700;
-  const BR = !!SGBEAR(),
+  const BR = !!SURGERY_BEAR(),
     NY = BR ? 24 : 28.5;
   if (nb) {
     const rg = c.createRadialGradient(50, NY, 1, 50, NY, 16);
@@ -1256,24 +1253,24 @@ function sgFrame(st, g) {
     c.fill();
   }
   /* pieces sitting in their cavities */
-  const T9 = sgTol(sgGeo0().k),
+  const T9 = surgeryTol(surgeryGeo0().k),
     rp = st.rp,
     rq = rp ? tn - rp.t0 : 0;
   let rt = null;
   AIL.forEach((A, i) => {
-    if (!left.includes(i) && !(rp && rp.i === i) && !(st.fly && st.fly.i === i)) sgPlaster(c, A, i);
+    if (!left.includes(i) && !(rp && rp.i === i) && !(st.fly && st.fly.i === i)) surgeryPlaster(c, A, i);
   });
   if (rp) {
-    sgSlot(c, AIL[rp.i], T9, Math.min(1, rq / 350));
+    surgerySlot(c, AIL[rp.i], T9, Math.min(1, rq / 350));
   } else if (act != null && (mine || st.fly))
-    sgSlot(c, AIL[act], T9, st.fly ? 1 : Math.max(0.02, Math.min(1, (tn - (st.newT || 0) - 300) / 420)));
+    surgerySlot(c, AIL[act], T9, st.fly ? 1 : Math.max(0.02, Math.min(1, (tn - (st.newT || 0) - 300) / 420)));
   AIL.forEach((A, i) => {
     if (rp && i === rp.i) return;
     if (!left.includes(i)) return;
     if (i === act && st.piece && (st.drag || st.fly || st.done)) return;
     c.save();
     c.translate(A.p[0][0], A.p[0][1]);
-    sgShape(c, A, 'piece', 0.86);
+    surgeryShape(c, A, 'piece', 0.86);
     c.restore();
     if (i === act && g.status === 'active' && !rp) {
       const pr = st.drag || st.back || bz >= 0 ? 1 : (Math.sin(tn / 300) + 1) / 2;
@@ -1295,25 +1292,25 @@ function sgFrame(st, g) {
     const A = AIL[rp.i],
       q0 = Math.max(0, Math.min(1, (rq - 520) / (rp.T - 560))),
       q = q0 * q0 * (3 - 2 * q0) * (rp.ok ? 1 : 0.62),
-      p = sgAt(A.p, q);
+      p = surgeryAt(A.p, q);
     p[0] += Math.sin(rq / 70) * 0.35;
     p[1] += Math.cos(rq / 90) * 0.35;
     rt = p;
     c.save();
     c.translate(p[0] - 0.4, p[1] - 0.8);
-    sgShape(c, A, 'piece', 0.86);
+    surgeryShape(c, A, 'piece', 0.86);
     c.restore();
     if (rq >= rp.T) {
       st.rp = null;
       st.newT = tn;
       if (rp.ok) {
         st.joy = tn;
-        const e = sgGeo();
+        const e = surgeryGeo();
         st.fly = { i: rp.i, t0: tn, x0: p[0], y0: p[1], sx: p[0] * e.k + e.ox, sy: p[1] * e.k + e.oy, cb() {} };
-        sgSnd('ok');
+        surgerySnd('ok');
       } else {
         st.buzz = tn;
-        sgSnd('buzz');
+        surgerySnd('buzz');
       }
     }
   }
@@ -1325,11 +1322,11 @@ function sgFrame(st, g) {
     c.translate(tip[0] + 0.8, tip[1] + 1.6);
     c.globalAlpha = 0.25;
     c.scale(1, 1);
-    sgShape(c, { ...A, col: ['#000'] }, 'piece', 0.86);
+    surgeryShape(c, { ...A, col: ['#000'] }, 'piece', 0.86);
     c.restore();
     c.save();
     c.translate(tip[0] - 0.4, tip[1] - 0.8);
-    sgShape(c, A, 'piece', 0.86);
+    surgeryShape(c, A, 'piece', 0.86);
     c.restore();
     if (st.drag && st.near) {
       const pulse = 0.55 + 0.45 * Math.sin(tn / 90);
@@ -1351,12 +1348,12 @@ function sgFrame(st, g) {
       q = Math.min(1, (tn - f.t0) / 450),
       e = 1 - Math.pow(1 - q, 3),
       sx = f.sx + (W / 2 - f.sx) * e,
-      sy = f.sy + (H - SGK.tray / 2 - f.sy) * e - Math.sin(q * Math.PI) * 70,
+      sy = f.sy + (H - SURGERY_K.tray / 2 - f.sy) * e - Math.sin(q * Math.PI) * 70,
       x = (sx - ox) / k,
       y = (sy - oy) / k;
     c.save();
     c.translate(x, y);
-    sgShape(c, AIL[f.i], 'piece', 0.86 * (1 + Math.sin(q * Math.PI) * 0.5) * (1 - 0.25 * e));
+    surgeryShape(c, AIL[f.i], 'piece', 0.86 * (1 + Math.sin(q * Math.PI) * 0.5) * (1 - 0.25 * e));
     c.restore();
     tip = [x, y];
     if (q >= 1) {
@@ -1365,7 +1362,7 @@ function sgFrame(st, g) {
       cb && cb();
     }
   }
-  sgFace(c, st, tip || (mine && act != null ? AIL[act].p[0] : null), tn);
+  surgeryFace(c, st, tip || (mine && act != null ? AIL[act].p[0] : null), tn);
   /* wire + tweezers */
   const rest = [104, 118],
     tp = tip || (mine && act != null && !rp ? [AIL[act].p[0][0] + 7, AIL[act].p[0][1] - 7] : rest),
@@ -1382,7 +1379,7 @@ function sgFrame(st, g) {
   c.strokeStyle = 'rgba(255,255,255,.35)';
   c.lineWidth = 0.3;
   c.stroke();
-  sgTweezers(c, tp[0], tp[1], ang, !!tip);
+  surgeryTweezers(c, tp[0], tp[1], ang, !!tip);
   /* first-time hint: a finger traces the slot until this phone has removed a piece */
   if (
     mine &&
@@ -1392,7 +1389,7 @@ function sgFrame(st, g) {
     !st.done &&
     !st.fly &&
     tn - (st.newT || 0) > 900 &&
-    sgLS('gn2-sg-ok') !== '1'
+    surgeryLS('gn2-sg-ok') !== '1'
   ) {
     const P = AIL[act].p,
       q = (tn / 1600) % 1,
@@ -1445,7 +1442,7 @@ function sgFrame(st, g) {
     c.drawImage(V.cache, (qx - sw / 2) * cd, (qy - sw / 2) * cd, sw * cd, sw * cd, lx - R, ly - R, 2 * R, 2 * R);
     c.setTransform(dpr * k * Z, 0, 0, dpr * k * Z, dpr * (lx - px * Z + ox * Z), dpr * (ly - py * Z + oy * Z));
     const A = AIL[act];
-    sgSlot(c, A, T9, 1);
+    surgerySlot(c, A, T9, 1);
     {
       const e9 = A.p[A.p.length - 1];
       c.fillStyle = '#34C759';
@@ -1456,13 +1453,13 @@ function sgFrame(st, g) {
     c.save();
     c.translate(st.piece[0] + 0.8, st.piece[1] + 1.6);
     c.globalAlpha = 0.25;
-    sgShape(c, { ...A, col: ['#000'] }, 'piece', 0.86);
+    surgeryShape(c, { ...A, col: ['#000'] }, 'piece', 0.86);
     c.restore();
     c.save();
     c.translate(st.piece[0] - 0.4, st.piece[1] - 0.8);
-    sgShape(c, A, 'piece', 0.86);
+    surgeryShape(c, A, 'piece', 0.86);
     c.restore();
-    sgTweezers(c, st.piece[0], st.piece[1], ang, true);
+    surgeryTweezers(c, st.piece[0], st.piece[1], ang, true);
     c.restore();
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.lineWidth = 3;
@@ -1496,10 +1493,10 @@ function sgFrame(st, g) {
   }
   /* tray: removed pieces */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const ty = H - SGK.tray + 4,
+  const ty = H - SURGERY_K.tray + 4,
     tx = 10,
     tw = W - 20,
-    th = SGK.tray - 12;
+    th = SURGERY_K.tray - 12;
   c.fillStyle = 'rgba(0,40,60,.22)';
   rrect(c, tx + 2, ty + 4, tw, th, 12);
   c.fill();
@@ -1538,7 +1535,7 @@ function sgFrame(st, g) {
       c.save();
       c.setTransform(dpr * pk, 0, 0, dpr * pk, dpr * (tx + 12 + step * (j + 0.5)), dpr * (ty + th / 2));
       c.rotate(j % 2 ? 0.2 : -0.15);
-      sgShape(c, { ...AIL[i], ol: 'rgba(122,44,82,.8)' }, 'piece', (0.78 / AIL[i].s) * 0.98);
+      surgeryShape(c, { ...AIL[i], ol: 'rgba(122,44,82,.8)' }, 'piece', (0.78 / AIL[i].s) * 0.98);
       c.restore();
     });
   }
@@ -1584,11 +1581,11 @@ function sgFrame(st, g) {
     const w2 = 70,
       x2 = (W - w2) / 2;
     c.fillStyle = 'rgba(52,199,89,.92)';
-    rrect(c, x2, SGK.top - 30, w2, 26, 13);
+    rrect(c, x2, SURGERY_K.top - 30, w2, 26, 13);
     c.fill();
     c.fillStyle = '#fff';
     c.textAlign = 'center';
-    c.fillText('Sent', W / 2, SGK.top - 12);
+    c.fillText('Sent', W / 2, SURGERY_K.top - 12);
     c.textAlign = 'left';
   }
   if (g.status === 'done' && !st.fly) {
@@ -1606,27 +1603,23 @@ function sgFrame(st, g) {
     c.restore();
   }
 }
-function sgPt(e) {
-  const r = SGV.rect || (SGV.rect = SGV.el.getBoundingClientRect()),
-    { k, ox, oy } = sgGeo();
+function surgeryPt(e) {
+  const r = SURGERY_V.rect || (SURGERY_V.rect = SURGERY_V.el.getBoundingClientRect()),
+    { k, ox, oy } = surgeryGeo();
   return { x: (e.clientX - r.left - ox) / k, y: (e.clientY - r.top - oy) / k, k };
 }
-function sgBind(cv) {
+function surgeryBind(cv) {
   cv.addEventListener('pointerdown', e => {
     const g = cur(),
       st = ui.g.sg;
     if (!g || g.type !== 'surgeon' || !st || st.id !== g.id) return;
     e.preventDefault();
     if (g.turn !== me || g.status !== 'active' || !st.piece || st.done || st.fly || st.rp || st.drag || st.back) return;
-    SGV.rect = cv.getBoundingClientRect();
-    const p = sgPt(e);
+    SURGERY_V.rect = cv.getBoundingClientRect();
+    const p = surgeryPt(e);
     if (Math.hypot(p.x - st.piece[0], p.y - st.piece[1]) * p.k < Math.max(30, AIL[g.card.i].s * 12 * p.k)) {
       st.drag = { id: e.pointerId, ox: st.piece[0] - p.x, oy: st.piece[1] - p.y };
-      try {
-        cv.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => cv.setPointerCapture(e.pointerId));
       drag = { sg: 1 };
       navigator.vibrate(6);
     }
@@ -1636,9 +1629,9 @@ function sgBind(cv) {
       st = ui.g.sg;
     if (!st || !st.drag || !g || !g.card || e.pointerId !== st.drag.id) return;
     e.preventDefault();
-    const p = sgPt(e),
+    const p = surgeryPt(e),
       A = AIL[g.card.i],
-      tol = sgTol(sgGeo0().k),
+      tol = surgeryTol(surgeryGeo0().k),
       x = p.x + st.drag.ox,
       y = p.y + st.drag.oy,
       end = A.p[A.p.length - 1],
@@ -1651,13 +1644,13 @@ function sgBind(cv) {
         st.piece = [ix, iy];
         st.drag = null;
         st.done = true;
-        sgSnd('ok');
-        gnFx('pop');
-        gnConfetti(40);
+        surgerySnd('ok');
+        playEffect('pop');
+        throwConfetti(40);
         navigator.vibrate(20);
-        sgLS('gn2-sg-ok', '1');
+        surgeryLS('gn2-sg-ok', '1');
         {
-          const e = sgGeo();
+          const e = surgeryGeo();
           st.fsx = ix * e.k + e.ox;
           st.fsy = iy * e.k + e.oy;
         }
@@ -1673,13 +1666,13 @@ function sgBind(cv) {
         };
         return;
       }
-      if (!sgInside(A, ix, iy, tol)) {
+      if (!surgeryInside(A, ix, iy, tol)) {
         /* touched the metal: one flash, nose lights, then the piece slides home and the turn passes */
         st.piece = [ix, iy];
         st.drag = null;
         st.buzz = performance.now();
         st.done = true;
-        sgSnd('buzz');
+        surgerySnd('buzz');
         navigator.vibrate([80, 40, 140]);
         const c0 = A.p[0];
         setTimeout(() => {
@@ -1698,7 +1691,7 @@ function sgBind(cv) {
     }
     st.piece = [x, y];
     // near the metal: the rim glows so a buzz never feels unfair
-    st.near = !sgInside(A, x, y, tol * 0.45);
+    st.near = !surgeryInside(A, x, y, tol * 0.45);
   });
   /* let go early (or the system cancels the touch): the piece slides back from the last point, no penalty */
   const up = e => {
@@ -1725,8 +1718,8 @@ function sgBind(cv) {
   cv.addEventListener('pointercancel', up);
   cv.addEventListener('lostpointercapture', up);
 }
-function sgLoop() {
-  const V = SGV,
+function surgeryLoop() {
+  const V = SURGERY_V,
     g = cur(),
     st = ui.g.sg;
   if (!V.el || !V.el.isConnected || !g || g.type !== 'surgeon' || !st || st.id !== g.id) {
@@ -1752,7 +1745,7 @@ function sgLoop() {
     if (st.dirty > 0) st.dirty--;
     const t0 = performance.now();
     try {
-      sgFrame(st, g);
+      surgeryFrame(st, g);
     } catch (err) {
       console.error(err);
     }
@@ -1760,14 +1753,14 @@ function sgLoop() {
     (V.ft || (V.ft = [])).push(ft);
     if (V.ft.length > 900) V.ft.shift();
   } else st.lt = tn;
-  requestAnimationFrame(sgLoop);
+  requestAnimationFrame(surgeryLoop);
 }
-function sgMount(g) {
+function surgeryMount(g) {
   const host = document.getElementById('sg-stage');
   if (!host) return;
-  const st = sgState(g),
-    V = SGV;
-  sgSync(st, g);
+  const st = surgeryState(g),
+    V = SURGERY_V;
+  surgerySync(st, g);
   const wrap = host.closest('.wrap'),
     h0 = host.getBoundingClientRect().height,
     bot = wrap ? wrap.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight;
@@ -1778,7 +1771,7 @@ function sgMount(g) {
     V.el.className = 'sgcv';
     V.el.setAttribute('aria-label', 'Patient board');
     V.ctx = V.el.getContext('2d');
-    sgBind(V.el);
+    surgeryBind(V.el);
   }
   if (V.el.parentNode !== host) host.insertBefore(V.el, host.firstChild);
   V.rect = null;
@@ -1795,7 +1788,7 @@ function sgMount(g) {
   }
   if (!V.run) {
     V.run = true;
-    requestAnimationFrame(sgLoop);
+    requestAnimationFrame(surgeryLoop);
   }
 }
 
@@ -1852,7 +1845,7 @@ G.surgeon = {
       }${done ? `<div class="actionbar sgbar">${doneRow(g)}</div>` : ''}`;
   },
   after(g) {
-    sgMount(g);
+    surgeryMount(g);
   },
   async result(g, ok) {
     if (!g || g.type !== 'surgeon' || !g.card) return;

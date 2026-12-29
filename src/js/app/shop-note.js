@@ -7,7 +7,7 @@
     window.shopFaceZoom = mq.matches ? 0.34 : 0.2;
   };
   z();
-  mq.addEventListener && mq.addEventListener('change', z);
+  mq.addEventListener?.('change', z);
   function fix() {
     const m = document.querySelector('.gnw-sbody>.gnw-sub.gnw-mk:not(.shop-note-short)');
     if (m) {

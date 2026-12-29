@@ -83,11 +83,7 @@ const hbSeen = (g, p) => {
   }
 };
 const hbSeenSet = (g, p, n) => {
-  try {
-    Saved.set(hbSeenK(g, p), String(n));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Saved.set(hbSeenK(g, p), String(n)));
 };
 /* deterministic shot -> ball. x0 spawn X, a target X at the rim plane, d target depth, T time to the rim plane */
 function hbBall(sh, t0, who) {
@@ -591,11 +587,11 @@ function hbCard(c, n) {
   c.restore();
 }
 /* baskets that feel good: a word at the rim, a streak that sets the ball on fire, sparks, last seconds */
-function wkMake(st, b) {
-  st.wkS = (st.wkS || 0) + 1;
-  b._wk = 1;
-  const n = st.wkS,
-    L = st.wkP || (st.wkP = []);
+function madeShot(st, b) {
+  st.shotStreak = (st.shotStreak || 0) + 1;
+  b.counted = 1;
+  const n = st.shotStreak,
+    L = st.shotWords || (st.shotWords = []);
   L.push({
     t: performance.now(),
     x: b.rimS ? 0 : 1,
@@ -604,25 +600,25 @@ function wkMake(st, b) {
   });
   if (L.length > 1) L.shift();
   if (n >= 3) {
-    gnFx('note', { pitch: 1 + Math.min(12, n) * 0.07, vol: 0.8 });
+    playEffect('note', { pitch: 1 + Math.min(12, n) * 0.07, vol: 0.8 });
   }
 }
-function wkMiss(st) {
+function missedShot(st) {
   for (const b of st.balls)
-    if (b.dec && !b._wk && !(b.sh && b.sh.m)) {
-      b._wk = 1;
-      st.wkS = 0;
+    if (b.dec && !b.counted && !(b.sh && b.sh.m)) {
+      b.counted = 1;
+      st.shotStreak = 0;
     }
 }
-function wkTrail(c, b, x, y, r) {
+function ballTrail(c, b, x, y, r) {
   const st = CV.cur && CV.cur.st;
   if (!st) return;
-  if (b._fire == null) b._fire = (st.wkS || 0) >= 3 ? 1 : 0;
+  if (b._fire == null) b._fire = (st.shotStreak || 0) >= 3 ? 1 : 0;
   if (!b._fire || b.a < 0.5) return;
   const Q = b._q || (b._q = []);
   Q.push([x, y, r]);
   if (Q.length > 10) Q.shift();
-  if (b.dec || b._wk) {
+  if (b.dec || b.counted) {
     Q.shift();
     Q.shift();
   }
@@ -694,14 +690,14 @@ function hoopSign(c, text, x, y, size, hot, font) {
   c.fillText(text, 0, size * 0.05);
   c.restore();
 }
-function wkHoop(c, st, dx) {
+function drawShotWords(c, st, dx) {
   const t = performance.now(),
     F = px => `700 ${px}px Fredoka,-apple-system,sans-serif`;
   c.save();
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.lineJoin = 'round';
-  for (const p of st.wkP || []) {
+  for (const p of st.shotWords || []) {
     const e = (t - p.t) / 850;
     if (e > 1 || e < 0) continue;
     const X = 50 + dx,
@@ -726,7 +722,7 @@ function wkHoop(c, st, dx) {
       c.fillText(String(n), 50, 100);
       if (st._wn !== n) {
         st._wn = n;
-        gnFx('tick');
+        playEffect('tick');
       }
     }
   }
@@ -792,23 +788,21 @@ function hbFit(g) {
 }
 /* Hoops: the TV's gym behind the hoop, white score cards with faces and names, brighter ball. */
 const W86 = { im: null, ok: false, x0: -25, w: 150, h: 240, src: 'gi/264d61826bfd6f.webp?v=1' };
-function wk86Im() {
+function hudPictures() {
   if (!W86.im) {
     const im = (W86.im = new Image());
     im.onload = () => {
       W86.ok = true;
-      try {
+      attempt(() => {
         const cv = CV.cur;
         if (cv && cv.st && 'bgW' in cv.st) cv.st.bg = null;
-      } catch (e) {
-        report(e);
-      }
+      });
     };
     im.src = W86.src;
   }
   return W86.ok ? W86.im : null;
 }
-const wk86F = (px, w) =>
+const panelFont = (px, w) =>
   `${w || 700} ${px}px Fredoka,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
 function hbBg(wp, hp, xL, xR, HD) {
   const k = wp / (xR - xL),
@@ -819,7 +813,7 @@ function hbBg(wp, hp, xL, xR, HD) {
   if (!c) return cv;
   c.scale(k, k);
   c.translate(-xL, 0);
-  const im = wk86Im();
+  const im = hudPictures();
   c.fillStyle = '#8E3324';
   c.fillRect(xL, 0, xR - xL, HB.seam);
   c.fillStyle = '#C23A2C';
@@ -943,7 +937,7 @@ function hbHudLayer(wp, hp, unk) {
     c.clip();
     if (!CH.drawHead(c, p, fx, 10.7, 5.3)) {
       c.fillStyle = PCOL[p];
-      c.font = wk86F(6);
+      c.font = panelFont(6);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(
@@ -963,11 +957,11 @@ function hbHudLayer(wp, hp, unk) {
     c.stroke();
     let f = 3.35;
     const n = p === me ? 'You' : String(nameOf(p)).replace(/^Bot (?=\S)/, '');
-    c.font = wk86F(f, 600);
+    c.font = panelFont(f, 600);
     const m = c.measureText(n).width;
     if (m > 16) {
       f *= 16 / m;
-      c.font = wk86F(f, 600);
+      c.font = panelFont(f, 600);
     }
     c.fillStyle = '#2A2D3A';
     c.textAlign = 'center';
@@ -984,14 +978,12 @@ function hbHudLayer(wp, hp, unk) {
   c.fill();
   return cv;
 }
-function wk86Hud(c, g, st, o) {
+function drawArcheryHud(c, g, st, o) {
   const t = performance.now();
-  try {
+  attempt(() => {
     const cv = CV.cur;
     if (cv && cv.canvas && window.arcadeGlow) window.arcadeGlow(cv.canvas, t);
-  } catch (e) {
-    report(e);
-  }
+  });
   const num = (v, x, p, key) => {
     const q = st[key] || (st[key] = { v, t: -1e9 });
     if (q.v !== v) {
@@ -1003,7 +995,7 @@ function wk86Hud(c, g, st, o) {
     c.save();
     c.translate(x, 13);
     c.scale(s, s);
-    c.font = wk86F(8.4);
+    c.font = panelFont(8.4);
     c.fillStyle = PCOL[p];
     c.fillText(String(v), 0, 0);
     c.restore();
@@ -1014,7 +1006,7 @@ function wk86Hud(c, g, st, o) {
   num(o.my, 25.4, me, '_w86a');
   if (o.wait) {
     c.fillStyle = '#5C6074';
-    c.font = wk86F(2.75, 500);
+    c.font = panelFont(2.75, 500);
     const [a, b] = o.hid ? ['Score hidden', 'until you finish'] : ['Shoots', 'after you'];
     c.fillText(a, 74.6, 11.2);
     c.fillText(b, 74.6, 14.4);
@@ -1022,13 +1014,13 @@ function wk86Hud(c, g, st, o) {
   const hot = o.live && o.tl <= 10 && o.tl > 0,
     s = hot ? 1 + Math.max(0, Math.sin(t / 160)) * 0.06 : 1;
   c.fillStyle = 'rgba(255,255,255,.92)';
-  c.font = wk86F(2.9, 600);
+  c.font = panelFont(2.9, 600);
   c.fillText(o.live ? 'Round ' + o.rd : g.status === 'done' ? 'Final' : 'Round ' + o.rd, 50, 6.6);
   c.save();
   c.translate(50, 13);
   c.scale(s, s);
   c.fillStyle = '#FFFFFF';
-  c.font = wk86F(7.6);
+  c.font = panelFont(7.6);
   c.fillText('0:' + String(o.tl).padStart(2, '0'), 0, 0);
   c.restore();
   if (st.ph === 'result' && g.winner && g.winner !== 'tie') {
@@ -1164,11 +1156,7 @@ const HB_CV = {
         if (!e.isPrimary && st.gest) return;
         e.preventDefault();
         rect = el.getBoundingClientRect();
-        try {
-          el.setPointerCapture(e.pointerId);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => el.setPointerCapture(e.pointerId));
         self.down(cv, pt(e), cur(), e.pointerId);
       },
       { passive: false },
@@ -1179,20 +1167,16 @@ const HB_CV = {
         const gs = cv.st.gest;
         if (!gs || e.pointerId !== gs.id) return;
         e.preventDefault();
-        try {
+        attempt(() => {
           if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
-        } catch (e) {
-          report(e);
-        }
+        });
         let list = null;
-        try {
+        attempt(() => {
           if (e.getCoalescedEvents) {
             list = e.getCoalescedEvents();
             if (!list || !list.length) list = null;
           }
-        } catch (e) {
-          report(e);
-        }
+        });
         if (list) for (const q of list) gs.pts.push(pt(q, q.timeStamp || e.timeStamp));
         else gs.pts.push(pt(e));
         if (gs.pts.length > 400) gs.pts.splice(0, gs.pts.length - 200);
@@ -1275,7 +1259,7 @@ const HB_CV = {
             if (!b.snd) {
               b.snd = 1;
               setTimeout(() => {
-                gnFx('swish');
+                playEffect('swish');
               }, 70);
               navigator.vibrate(14);
             }
@@ -1283,7 +1267,7 @@ const HB_CV = {
             st.rimK = 0;
             if (!b.rimS || b.t - b.rimS > 0.15) {
               b.rimS = b.t;
-              gnFx('clank', { vol: 0.6 });
+              playEffect('clank', { vol: 0.6 });
             }
           }
           n++;
@@ -1295,10 +1279,10 @@ const HB_CV = {
       runBalls(st.balls, Math.min(st.tr, HB.T + 4), b => {
         st.score++;
         b.sh.m = 1;
-        wkMake(st, b);
+        madeShot(st, b);
         navigator.vibrate([6, 20, 6]);
       });
-      wkMiss(st);
+      missedShot(st);
       st.balls = st.balls.filter(b => b.a > 0);
       if (st.rest.a < 1 && st.clock >= st.rest.at) st.rest.a = Math.min(1, (st.clock - st.rest.at) / HB.fade);
       if (st.ph === 'play') {
@@ -1468,7 +1452,7 @@ const HB_CV = {
         ? Math.max(0, Math.floor(HB.T - (st.tr || 0)))
         : 0;
     const opWait = !rp && (st.ph === 'play' || st.ph === 'end' || st.ph === 'card') && opS === 0;
-    wk86Hud(c, g, st, {
+    drawArcheryHud(c, g, st, {
       my: myS,
       op: opS,
       opp,
@@ -1486,7 +1470,7 @@ const HB_CV = {
       RL = st.rimL[Math.round(nk * 5)];
     const drawB = b => {
       const [x, y, s] = hbP(b.X, b.Y, b.D);
-      if (!rp) wkTrail(c, b, x, y, HB.R * s);
+      if (!rp) ballTrail(c, b, x, y, HB.R * s);
       hbDrawBall(c, x, y, HB.R * s, b.rot, b.a);
     };
     const behindBoard = b => b.D > HB.Db,
@@ -1512,7 +1496,7 @@ const HB_CV = {
       }
     } else if (st.ph === 'play') restBall(st.rest.x, st.rest.a, 0.3);
     else if (st.ph === 'idle' || st.ph === 'wait' || st.ph === 'sent') restBall(st.rest.x, 1, 0.3);
-    if (!rp) wkHoop(c, st, dx);
+    if (!rp) drawShotWords(c, st, dx);
     if (rp) hbSkip(c);
     if (st.ph === 'card') hbCard(c, st.rnd + 1);
     c.restore();

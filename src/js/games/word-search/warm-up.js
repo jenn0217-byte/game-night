@@ -98,11 +98,7 @@
           requestAnimationFrame(() =>
             setTimeout(() => {
               let r;
-              try {
-                r = act0.apply(self, args);
-              } catch (e) {
-                report(e);
-              }
+              attempt(() => (r = act0.apply(self, args)));
               Promise.resolve(r).then(
                 () => {
                   if (StagedOpen.pre && !StagedOpen.wait && !StagedOpen.run) StagedOpen.cancel();
@@ -123,23 +119,19 @@
     warmSheet: true,
     /* the rematch link on the old game */
     beforeGo(old, g2) {
-      try {
+      attempt(() => {
         const og = games.find(x => x.id === old);
         if (g2 && og && g2.rematchOf === old && g2.by === me && !(og.rematch && og.rematch.id))
           store.update(old, { rematch: { id: g2.id, by: me } });
-      } catch (e) {
-        report(e);
-      }
+      });
     },
     steps: [
       (g, R) => {
         if (R.aft) {
           R.aft = 0;
-          try {
+          attempt(() => {
             if (g && document.querySelector('#view>.wgw.ws')) G.ws.after(g);
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       },
     ],
@@ -156,11 +148,7 @@
           R.fitNow = 1;
           if (R.fit) {
             R.fit = 0;
-            try {
-              wsFit();
-            } catch (e) {
-              report(e);
-            }
+            attempt(() => wsFit());
           }
         },
       ],

@@ -1238,8 +1238,8 @@
     go.parentNode.insertBefore(WKH, go);
   }
   function paintIf(el, h) {
-    if (el.__h === h) return;
-    el.__h = h;
+    if (el.drawnHtml === h) return;
+    el.drawnHtml = h;
     el.innerHTML = h;
   }
   function place() {
@@ -1448,7 +1448,7 @@
             .join('')}</div>`
         : '';
     const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You won!' : tie ? "It's a tie!" : kid || w === 'cpu' ? 'The computer won!' : wseat ? L.esc(names[wseat] || '') + ' won!' : 'Good game'}</h1><p>${L.esc(L.past(over.summary).replace(/\bYou (score|lead)s\b/, 'You $1'))}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${qhas && QOK ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv"><svg data-wk28tv viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
-    if (phEl.__h === h) return;
+    if (phEl.drawnHtml === h) return;
     paintIf(phEl, h);
     const box = phEl.querySelector('.tvfig');
     if (!box) return;
@@ -1632,7 +1632,7 @@
   }
   function start(mode) {
     over = null;
-    phEl.__h = null;
+    phEl.drawnHtml = null;
     phEl.innerHTML = '';
     keep.start(
       { gid: Math.random().toString(36).slice(2, 10), saved: JSON.stringify(saved), lv: LV, q: Q.toString() },

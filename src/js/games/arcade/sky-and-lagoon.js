@@ -3,10 +3,10 @@
   if (window.skySkinReady) return;
   window.skySkinReady = 1;
   const RM = () => {
-    return GN_RM;
+    return LESS_MOTION;
   };
   const fx = (k, o) => {
-      gnFx(k, o);
+      playEffect(k, o);
     },
     buzz = m => {
       navigator.vibrate(m);
@@ -295,11 +295,9 @@
       g.view = function () {
         if (!done) {
           done = 1;
-          try {
+          attempt(() => {
             for (const n in window.GameArt || {}) if (L[k].test(n)) gamePicture(n);
-          } catch (e) {
-            report(e);
-          }
+          });
         }
         return v0.apply(this, arguments);
       };

@@ -1,20 +1,20 @@
 const TK = { G: 68.2, DT: 1 / 60, HP: 3, LO: 30, B: 2.5, CLOCK: 20 };
 /* how much bigger the tanks are drawn than their numbers: as wide as the spot where a shell hits them */
-const TK_SIZE = 1.5;
-const TK_MAPS = ['tower', 'wall', 'twin', 'mill', 'valley'];
-const TK_MAPN = {
+const TANK_SIZE = 1.5;
+const TANK_MAPS = ['tower', 'wall', 'twin', 'mill', 'valley'];
+const TANK_MAPN = {
   tower: 'The Tower',
   wall: 'Castle Wall',
   twin: 'Twin Towers',
   mill: 'Windmill Hill',
   valley: 'The Valley',
 };
-const TKC = {};
-const tkMapName = g => (TK_MAPS.includes(g.map) ? g.map : 'tower');
-function tkMap(g) {
-  const name = tkMapName(g),
+const TANK_C = {};
+const tankMapName = g => (TANK_MAPS.includes(g.map) ? g.map : 'tower');
+function tankMap(g) {
+  const name = tankMapName(g),
     key = (g.seed >>> 0) + name;
-  if (TKC[key]) return TKC[key];
+  if (TANK_C[key]) return TANK_C[key];
   const R = tcvRng((g.seed >>> 0) * 3 + 11),
     hiLeft = R() < 0.5,
     B = TK.B,
@@ -121,10 +121,10 @@ function tkMap(g) {
   M.by0 = Math.min(...M.cells.map(c => c.y0));
   M.by1 = Math.max(...M.cells.map(c => c.y1));
   M.top = M.by1 + (name === 'mill' ? 13 : 0);
-  return (TKC[key] = M);
+  return (TANK_C[key] = M);
 }
-function tkBlades(g) {
-  const M = tkMap(g);
+function tankBlades(g) {
+  const M = tankMap(g);
   if (M.name !== 'mill') return null;
   const hx = 50,
     hy = M.obs[0].y0 + M.obs[0].rows * TK.B + 0.5,
@@ -139,32 +139,32 @@ function tkBlades(g) {
     }),
   };
 }
-function tkWind(g) {
+function tankWind(g) {
   const R = tcvRng((g.seed >>> 0) * 7 + (g.n || 0) * 131 + 3);
   return Math.round((R() * 2 - 1) * 10);
 }
-const tkHp = (g, p) => {
+const tankHp = (g, p) => {
   const h = (g.hp || {})[p];
   return h == null ? 3 : h > 3 ? Math.max(1, Math.ceil(h / 34)) : h;
 };
-const tkSpeed = P => 1.142 * P + 23.5;
-function tkBarrel(g, p, ang) {
-  const M = tkMap(g),
+const tankSpeed = P => 1.142 * P + 23.5;
+function tankBarrel(g, p, ang) {
+  const M = tankMap(g),
     x = M.X[p],
     y = M.ground(x) + 2.6,
     a = (ang * Math.PI) / 180;
   return [x + Math.cos(a) * 4.2, y + Math.sin(a) * 4.2];
 }
-function tkFire(g, by, ang, pow) {
-  const wind = tkWind(g),
-    M = tkMap(g),
+function tankFire(g, by, ang, pow) {
+  const wind = tankWind(g),
+    M = tankMap(g),
     brk = new Set(g.br || []),
-    BL = tkBlades(g),
+    BL = tankBlades(g),
     a = (ang * Math.PI) / 180,
-    v = tkSpeed(pow),
+    v = tankSpeed(pow),
     vw = 0.939 * wind,
     o = other(by);
-  let [x, y] = tkBarrel(g, by, ang),
+  let [x, y] = tankBarrel(g, by, ang),
     vx = Math.cos(a) * v,
     vy = Math.sin(a) * v;
   const path = [[x, y]];
@@ -233,7 +233,7 @@ function tkFire(g, by, ang, pow) {
   return { shots: [path], dmg, imps: [imp], wind, br, hitObs };
 }
 /* sounds: a cannon thump, a falling whistle while the shell flies, the explosion (all respect the app's mute) */
-function tkSnd(k, dur) {
+function tankSnd(k, dur) {
   try {
     if (SoundState.muted) return null;
     const A = sharedAudio();
@@ -303,9 +303,9 @@ function tkSnd(k, dur) {
     return null;
   }
 }
-const tkNewGame = first => ({
+const tankNewGame = first => ({
   seed: Math.floor(Math.random() * 2147483646) + 1,
-  map: TK_MAPS[Math.floor(Math.random() * TK_MAPS.length)],
+  map: TANK_MAPS[Math.floor(Math.random() * TANK_MAPS.length)],
   hp: { p1: 3, p2: 3 },
   n: 0,
   turn: first,
@@ -318,17 +318,18 @@ G.tanks = {
   title: 'Tanks',
   blurb: 'Aim, set the power, Fire! Mind the wind, and knock the stone down.',
   async start() {
-    await create(base('tanks', tkNewGame(me)));
+    await create(base('tanks', tankNewGame(me)));
   },
   myMove: g => g.status === 'active' && g.turn === me,
-  sub: g => `${TK_MAPN[tkMapName(g)]} · ${nameOf('p1')} ${tkHp(g, 'p1')} · ${nameOf('p2')} ${tkHp(g, 'p2')} hits left`,
+  sub: g =>
+    `${TANK_MAPN[tankMapName(g)]} · ${nameOf('p1')} ${tankHp(g, 'p1')} · ${nameOf('p2')} ${tankHp(g, 'p2')} hits left`,
   view(g) {
     const can = g.status === 'active' && g.turn === me,
       opp = other(me);
     const cap = tcvCap(g, can ? 'Your shot' : null),
       note =
         g.status === 'done'
-          ? `${tkHp(g, me)} to ${tkHp(g, opp)} · ${TK_MAPN[tkMapName(g)]}`
+          ? `${tankHp(g, me)} to ${tankHp(g, opp)} · ${TANK_MAPN[tankMapName(g)]}`
           : can
             ? Saved.get('gn-tanks-aimed') === '1'
               ? 'Your shot'
@@ -344,7 +345,7 @@ G.tanks = {
     if (a === 'tanks-start') return this.start();
     if (!g) return;
     if (a === 'tanks-again') {
-      await wgRematch(g, () => create(base('tanks', tkNewGame(other(g.by)))));
+      await wgRematch(g, () => create(base('tanks', tankNewGame(other(g.by)))));
       return;
     }
     if (a === 'tanks-fire' && g.status === 'active' && g.turn === me) {
@@ -355,7 +356,7 @@ G.tanks = {
       const ang = Math.round(S.ang),
         pow = Math.round(S.pow);
       Saved.set('gn-tk-aim', JSON.stringify({ a: me === 'p2' ? 180 - ang : ang, p: pow }));
-      const { r, patch } = tkApply(g, me, ang, pow),
+      const { r, patch } = tankApply(g, me, ang, pow),
         k = patch.shot.k;
       S.play = {
         k,
@@ -377,9 +378,9 @@ G.tanks = {
   },
 };
 /* one shot: what changes in the game (the phone app and the TV both use this) */
-function tkApply(g, by, ang, pow) {
-  const r = tkFire(g, by, ang, pow),
-    hp = { p1: Math.max(0, tkHp(g, 'p1') - r.dmg.p1), p2: Math.max(0, tkHp(g, 'p2') - r.dmg.p2) },
+function tankApply(g, by, ang, pow) {
+  const r = tankFire(g, by, ang, pow),
+    hp = { p1: Math.max(0, tankHp(g, 'p1') - r.dmg.p1), p2: Math.max(0, tankHp(g, 'p2') - r.dmg.p2) },
     k = Date.now(),
     br0 = (g.br || []).length;
   const gh = [];
@@ -401,7 +402,7 @@ function tkApply(g, by, ang, pow) {
   return { r, patch };
 }
 /* the game as it was just before its last shot (for replays) */
-function tkPre(g) {
+function tankPre(g) {
   const sh = g.shot;
   if (!sh) return g;
   return {
@@ -409,8 +410,8 @@ function tkPre(g) {
     n: (g.n || 1) - 1,
     br: (g.br || []).slice(0, sh.br0 != null ? sh.br0 : (g.br || []).length),
     hp: {
-      p1: Math.min(3, tkHp(g, 'p1') + (sh.dmg ? sh.dmg.p1 : 0)),
-      p2: Math.min(3, tkHp(g, 'p2') + (sh.dmg ? sh.dmg.p2 : 0)),
+      p1: Math.min(3, tankHp(g, 'p1') + (sh.dmg ? sh.dmg.p1 : 0)),
+      p2: Math.min(3, tankHp(g, 'p2') + (sh.dmg ? sh.dmg.p2 : 0)),
     },
   };
 }
@@ -544,7 +545,7 @@ function hitPips(c, { XL, XR, COL, hpS, opp }) {
 // the wind bar in the middle
 function windBar(self, c, S, { g, P, PAL }) {
   {
-    const w = P ? tkWind(P.pre) : tkWind(g),
+    const w = P ? tankWind(P.pre) : tankWind(g),
       sw = me === 'p2' ? -w : w,
       bx = 35,
       bw = 30,
@@ -785,14 +786,14 @@ function shellAndBoom(self, c, S, { g, P, mx, Y, TV, N, PAL, M, COL }) {
       dur = path.length * TK.DT * 2;
     if (!P.snd) {
       P.snd = 1;
-      tkSnd('fire');
-      P.wh = tkSnd('whistle', dur);
+      tankSnd('fire');
+      P.wh = tankSnd('whistle', dur);
     }
     if (el < dur) {
       const fi = el / (TK.DT * 2),
         i = Math.min(path.length - 1, Math.floor(fi));
       c.lineCap = 'round';
-      const bS = TK_SIZE,
+      const bS = TANK_SIZE,
         bA = (self.scrAng(g.shot ? g.shot.ang : 45) * Math.PI) / 180,
         oX = mx(M.X[P.by]) + Math.cos(bA) * 4.2 * bS - mx(path[0][0]),
         oY = Y(M.ground(M.X[P.by])) - (2.6 + Math.sin(bA) * 4.2) * bS - Y(path[0][1]),
@@ -873,14 +874,12 @@ function shellAndBoom(self, c, S, { g, P, mx, Y, TV, N, PAL, M, COL }) {
         if (!P.boom) {
           P.boom = 1;
           P.boomT = S.boomT = performance.now();
-          try {
+          attempt(() => {
             if (P.wh) P.wh.stop();
-          } catch (e) {
-            report(e);
-          }
-          tkSnd('boom');
-          if (P.hitObs) tkSnd('stone');
-          gnImpact('medium');
+          });
+          tankSnd('boom');
+          if (P.hitObs) tankSnd('stone');
+          hitFeel('medium');
           if (!TV && P.dmg && P.dmg[me] && P.by !== me) {
             navigator.vibrate([40, 30, 70]);
           }
@@ -905,7 +904,7 @@ function shellAndBoom(self, c, S, { g, P, mx, Y, TV, N, PAL, M, COL }) {
             }
           if (g.status === 'done')
             for (const p of ['p1', 'p2'])
-              if (P.dmg[p] && !tkHp(g, p)) {
+              if (P.dmg[p] && !tankHp(g, p)) {
                 const tx = mx(M.X[p]),
                   ty = Y(M.ground(M.X[p])) - 1.2;
                 for (let k = 0; k < 14; k++) {
@@ -1008,8 +1007,8 @@ TCVD.tanks = {
   replay(S, g) {
     const sh = g.shot;
     if (!sh) return;
-    const pre = tkPre(g),
-      r = tkFire(pre, sh.by, sh.ang, sh.pow);
+    const pre = tankPre(g),
+      r = tankFire(pre, sh.by, sh.ang, sh.pow);
     S.play = {
       k: sh.k,
       by: sh.by,
@@ -1047,7 +1046,7 @@ TCVD.tanks = {
     const U = this.ui(S);
     if (g.shot && !S.play && this.hit(p, U.rep, 2)) {
       this.replay(S, g);
-      gnFx('tok');
+      playEffect('tok');
       return;
     }
     if (g.status !== 'active' || g.turn !== me || S.play) return;
@@ -1062,7 +1061,7 @@ TCVD.tanks = {
       if (Math.hypot(p.x - U[k].x, p.y - U[k].y) < 5.4) {
         S.pow = Math.max(0, Math.min(100, Math.round(S.pow) + d));
         S.drag = { k: 'rep', d, t: performance.now(), n: 0 };
-        gnFx('tick', { pitch: 1.2 });
+        playEffect('tick', { pitch: 1.2 });
         return;
       }
     if (p.y > U.sl.y - 7 && p.x > U.sl.x0 - 3 && p.x < U.sl.x1 + 3) {
@@ -1083,7 +1082,7 @@ TCVD.tanks = {
     }
     if (D.k === 'aim') {
       const g = S.g,
-        M = tkMap(g),
+        M = tankMap(g),
         wx = M.X[me],
         gy = M.ground(wx) + 2.6,
         sx = this.sx(wx),
@@ -1105,11 +1104,7 @@ TCVD.tanks = {
   },
   live(S, g) {
     let on = false;
-    try {
-      on = g.status === 'active' && typeof hereIn === 'function' && hereIn(g.id);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (on = g.status === 'active' && typeof hereIn === 'function' && hereIn(g.id)));
     if (on && !S.liveSince) S.liveSince = Date.now();
     if (!on) S.liveSince = 0;
     return on;
@@ -1417,20 +1412,20 @@ TCVD.tanks = {
             sl: '#5A626C',
             ink: '#FFFFFF',
           };
-    const M = tkMap(g),
-      TKK = p => {
+    const M = tankMap(g),
+      TANK_K = p => {
         try {
           return typeof wantsPink === 'function' ? wantsPink(p) : p === 'p2';
         } catch (_) {
           return p === 'p2';
         }
       },
-      TKP = ['#FF4F9A', '#B8256A', '#FF9CC6'],
-      TKB = ['#2B74C4', '#18477F', '#5FA4EA'],
-      COL = { p1: TKK('p1') ? TKP : TKB, p2: TKK('p1') ? TKB : TKP },
+      TANK_P = ['#FF4F9A', '#B8256A', '#FF9CC6'],
+      TANK_B = ['#2B74C4', '#18477F', '#5FA4EA'],
+      COL = { p1: TANK_K('p1') ? TANK_P : TANK_B, p2: TANK_K('p1') ? TANK_B : TANK_P },
       FIRE = {
-        p1: TKK('p1') ? ['#FF2D87', '#B8105F'] : ['#1F7FE0', '#155CA6'],
-        p2: TKK('p1') ? ['#1F7FE0', '#155CA6'] : ['#FF2D87', '#B8105F'],
+        p1: TANK_K('p1') ? ['#FF2D87', '#B8105F'] : ['#1F7FE0', '#155CA6'],
+        p2: TANK_K('p1') ? ['#1F7FE0', '#155CA6'] : ['#FF2D87', '#B8105F'],
       };
     /* sky */ const sk = c.createLinearGradient(0, 0, 0, H);
     sk.addColorStop(0, PAL.s0);
@@ -1509,7 +1504,7 @@ TCVD.tanks = {
     }
     // stone and windmill: before the shell lands, the stone as it was
     const brk = new Set((P && !P.boom ? P.pre.br : g.br) || []);
-    this.drawObs(c, S, M, brk, PAL, N, mx, Y, tkBlades(P && !P.boom ? P.pre : g), t);
+    this.drawObs(c, S, M, brk, PAL, N, mx, Y, tankBlades(P && !P.boom ? P.pre : g), t);
     // ghost of your last shot
     const myTurn = !TV && g.status === 'active' && g.turn === me && !P;
     const ghp = TV ? g.turn : me;
@@ -1532,14 +1527,14 @@ TCVD.tanks = {
     // tanks
     const landed = !P || (performance.now() - P.t0) / 1000 > P.shots[0].length * TK.DT * 2;
     for (const p of ['p1', 'p2']) {
-      if (g.status === 'done' && !tkHp(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
+      if (g.status === 'done' && !tankHp(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
       const wx = M.X[p],
         x0t = mx(wx),
         y0t = Y(M.ground(wx)),
         [cA, cD, cL] = COL[p];
       c.save();
       c.translate(x0t, y0t);
-      c.scale(TK_SIZE, TK_SIZE);
+      c.scale(TANK_SIZE, TANK_SIZE);
       const x = 0,
         y = 0,
         tnow = performance.now(),
@@ -1606,7 +1601,7 @@ TCVD.tanks = {
           c.fill();
         }
       }
-      if (g.status === 'active' && landed && tkHp(g, p) === 1)
+      if (g.status === 'active' && landed && tankHp(g, p) === 1)
         for (let k = 0; k < 3; k++) {
           const f = (tnow / 1700 + k / 3) % 1;
           c.fillStyle = `rgba(${N ? '150,152,165' : '70,70,78'},${Math.sin(f * Math.PI) * 0.42})`;
@@ -1646,7 +1641,7 @@ TCVD.tanks = {
       c.restore();
     }
     /* HUD: hit pips (you on the left), wind bar in the middle, replay */
-    const hpS = p => (landed ? tkHp(g, p) : Math.min(3, tkHp(g, p) + (P && P.dmg ? P.dmg[p] : 0))),
+    const hpS = p => (landed ? tankHp(g, p) : Math.min(3, tankHp(g, p) + (P && P.dmg ? P.dmg[p] : 0))),
       opp = other(me);
     hitPips(c, { XL, XR, COL, hpS, opp });
     const U = windBar(this, c, S, { g, P, PAL });

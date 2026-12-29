@@ -1113,8 +1113,7 @@ function yardLook(T, { scene, sun, ground, field, pond, capM, snowM, woodM, part
         ),
         geo = new T.CylinderGeometry(0.5, 0.62, 1, 6),
         tip = new T.ConeGeometry(0.5, 0.7, 6);
-      let sd = 5;
-      const R9 = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const R9 = L.randomFrom(5);
       const cl = (x, z, s) => {
         const g = new T.Group();
         for (let i = 0; i < 5; i++) {
@@ -1179,17 +1178,16 @@ function build(root, T) {
   sun.position.set(-10, 20, 12);
   scene.add(sun);
   try {
-    window.finishLook &&
-      finishLook(T, R, scene, {
-        ds: 1.6,
-        env: 0.12,
-        hm: 1,
-        cast: 1,
-        maxR: 9,
-        inten: 0.75,
-        fin: 0,
-        sun: { light: sun, w: 24, h: 20, at: [0, 0, -2], dist: 40, deep: 38, nb: 0.05 },
-      });
+    window.finishLook?.(T, R, scene, {
+      ds: 1.6,
+      env: 0.12,
+      hm: 1,
+      cast: 1,
+      maxR: 9,
+      inten: 0.75,
+      fin: 0,
+      sun: { light: sun, w: 24, h: 20, at: [0, 0, -2], dist: 40, deep: 38, nb: 0.05 },
+    });
   } catch (e) {
     console.warn('gfin', e);
   }
@@ -1596,11 +1594,7 @@ function dispose() {
   if (!W) return;
   cancelAnimationFrame(W.raf);
   removeEventListener('resize', W.resize);
-  try {
-    W.R.dispose();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => W.R.dispose());
   W = null;
 }
 
@@ -1813,20 +1807,12 @@ function snm(W, seat, o, out, duck, now) {
   if (!r) return null;
   if (out && !o.snmOut) {
     o.snmOut = 1;
-    try {
-      GamePlayers3d.act(W, seat, 'down', { then: 'stay' });
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => GamePlayers3d.act(W, seat, 'down', { then: 'stay' }));
   }
   if (!out) o.snmOut = 0;
   if (!out && o.hitT > now && o.snmHit !== o.hitT) {
     o.snmHit = o.hitT;
-    try {
-      GamePlayers3d.act(W, seat, 'hit_body', { then: duck ? 'sit' : 'idle' });
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => GamePlayers3d.act(W, seat, 'hit_body', { then: duck ? 'sit' : 'idle' }));
   }
   return r;
 }
@@ -1846,11 +1832,7 @@ function snmPose(ob, out, duck, y, now, o) {
 const SNB_HB = [0, 2, 4, 5, 6];
 function snbChar(k) {
   let base = {};
-  try {
-    base = window.CH && window.CH.get ? window.CH.get('p3') : {};
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => (base = window.CH && window.CH.get ? window.CH.get('p3') : {}));
   let h = 2166136261;
   for (const ch of String('snow' + k.id + (k.name || ''))) {
     h ^= ch.charCodeAt(0);
@@ -1910,11 +1892,9 @@ function snb3(k, o, x, y, z, out, walk, now) {
   if (mood !== o.mood || !o.snb) {
     o.mood = mood;
     let ob = null;
-    try {
-      ob = GN.fig(W, seat, mood, { h: KH, yaw: Math.PI / 2 - o.face, char: o.snbC || (o.snbC = snbChar(k)) });
-    } catch (error) {
-      report(error);
-    }
+    attempt(
+      () => (ob = GN.fig(W, seat, mood, { h: KH, yaw: Math.PI / 2 - o.face, char: o.snbC || (o.snbC = snbChar(k)) })),
+    );
     if (!ob) {
       if (o.snow) o.snow.visible = true;
       return false;
@@ -2203,7 +2183,7 @@ function draw() {
     W.cam.position.y += Math.cos(now / 13) * k;
   }
   W.cam.updateMatrixWorld();
-  window.batchDrawing && window.batchDrawing(W.T, W.scene);
+  window.batchDrawing?.(W.T, W.scene);
   W.R.render(W.scene, W.cam);
 }
 function label(S, k, o, out, duck, hold) {
@@ -2303,7 +2283,7 @@ function addBall(b) {
       }
     } else o.hop = performance.now() + 380;
   }
-  L.sfx && L.sfx('tap');
+  L.sfx?.('tap');
 }
 function removeBall(id) {
   const b = W && W.balls.get(id);
@@ -2458,7 +2438,7 @@ L.game('tvsnow', {
   tv(el, S) {
     if (!el.querySelector('.sntv')) {
       el.innerHTML = `<div class="sntv"><canvas class="sncv"></canvas><div class="snlabs"></div><div class="snhud"></div></div>`;
-      el.__hk = null;
+      el.drawnPage = null;
       if (W) dispose();
     }
     const h = el.querySelector('.snhud');
@@ -2469,7 +2449,7 @@ L.game('tvsnow', {
         K.libs(false).then(({ T }) => {
           el.__snLoading = 0;
           if (!el.isConnected) return;
-          h.__hk = null;
+          h.drawnPage = null;
           build(el.querySelector('.sntv'), T);
           const S2 = L.state;
           if (S2 && S2.key === 'tvsnow') {
@@ -2507,7 +2487,7 @@ L.game('tvsnow', {
     if (m.e === 'wall') {
       removeBall(m.id);
       puff(m.x, m.y, m.z, 10);
-      L.sfx && L.sfx('tick');
+      L.sfx?.('tick');
     }
     if (m.e === 'hit' || m.e === 'out') {
       const o = W.kids[m.v];
@@ -2528,7 +2508,7 @@ L.game('tvsnow', {
           m.e === 'out',
         );
       }
-      L.sfx && L.sfx(m.e === 'out' ? 'right' : 'hit');
+      L.sfx?.(m.e === 'out' ? 'right' : 'hit');
     }
   },
   ph(el, S) {
@@ -2623,13 +2603,13 @@ L.game('tvsnow', {
       el.classList.remove('hit');
       void el.offsetWidth;
       el.classList.add('hit');
-      L.buzz && L.buzz(m.out ? [120, 60, 200] : [70, 40, 70]);
+      L.buzz?.(m.out ? [120, 60, 200] : [70, 40, 70]);
       splatPhone(m.out ? 16 : 9);
       if (fb) fb.textContent = m.out ? "You're out!" : 'You got hit!';
     }
     if (fb) fb.dataset.k = m.t === 'sbgot' ? 'good' : m.t === 'sbhit' ? 'bad' : m.v === 'good' ? 'good' : 'soft';
     if (m.t === 'sbgot') {
-      L.buzz && L.buzz(m.out ? [30, 40, 30, 40, 120] : 25);
+      L.buzz?.(m.out ? [30, 40, 30, 40, 120] : 25);
       if (fb) fb.textContent = m.out ? 'Knockout!' : 'Hit!';
     }
   },
@@ -2646,18 +2626,16 @@ L.game('tvsnow', {
 
 // Snowball Fight: the phone: aim, throw and duck
 K.on(() => {
-  try {
+  attempt(() => {
     const S = L.state;
     if (S && S.key === 'tvsnow') {
       const gm = document.getElementById('gm');
       if (gm) {
-        gm.__hk = null;
+        gm.drawnPage = null;
         GameViews.tvsnow.ph(gm, S);
       }
     }
-  } catch (error) {
-    report(error);
-  }
+  });
 });
 
 /* snow on your own phone when a ball gets you: it lands, sticks for a moment and slides off */
@@ -2682,7 +2660,7 @@ function controller(el, S, k) {
     key = 'r' + p.round;
   if (el.dataset.sn !== key || !el.querySelector('.snc')) {
     el.dataset.sn = key;
-    el.__hk = null;
+    el.drawnPage = null;
     el.innerHTML = `<div class="snc" style="--pc:${colOf(S, me)}"><div class="snhd"><span class="ht"></span><span class="am"></span><small></small></div>
         <div class="sntg"></div>
         <div class="snmid"><div class="snstick"><em></em><span>Walk</span></div><button class="snduck"><span>Duck</span><small>In your fort: hide and make snowballs</small></button></div>
@@ -2691,8 +2669,8 @@ function controller(el, S, k) {
   }
   const hd = el.querySelector('.snhd');
   const hs = `<span class="ht">${HEART(3 - k.hits, 3)}</span><span class="am">${Array.from({ length: 5 }, (_, i) => `<i class="${i < k.ammo ? '' : 'e'}"></i>`).join('')}</span><small>Round ${p.round} · ${k.wins} of ${p.W} ★</small>`;
-  if (hd.__h !== hs) {
-    hd.__h = hs;
+  if (hd.drawnHtml !== hs) {
+    hd.drawnHtml = hs;
     hd.innerHTML = hs;
   }
   const tg = el.querySelector('.sntg'),
@@ -2704,8 +2682,8 @@ function controller(el, S, k) {
         `<button data-sntg="${o.id}" class="${o.id === cur ? 'on' : ''} ${o.out ? 'dn' : ''} ${o.id === k.tgt ? 'lock' : ''}" style="--pc:${kcol(S, o)}">${face(S, o)}${esc(o.name)}</button>`,
     )
     .join('')}`;
-  if (tg.__h !== ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, '')) {
-    tg.__h = ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, '');
+  if (tg.drawnHtml !== ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, '')) {
+    tg.drawnHtml = ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, '');
     tg.innerHTML = ts;
   }
   el.__sw = k.sw;
@@ -2741,8 +2719,8 @@ function controller(el, S, k) {
     : 'In your fort: hide and make snowballs';
   const mh = el.querySelector('.snmoh'),
     mr = K.motionRow('throw', 'Hold the big button and let go in the green.');
-  if (mh.__h !== mr) {
-    mh.__h = mr;
+  if (mh.drawnHtml !== mr) {
+    mh.drawnHtml = mr;
     mh.innerHTML = mr;
   }
 }
@@ -2759,7 +2737,7 @@ function bind(el, me) {
       k = kid(S, me),
       id = b.dataset.sntg;
     L.g('tgt', { v: k && k.tgt === id ? null : id });
-    L.buzz && L.buzz(10);
+    L.buzz?.(10);
   });
   // stick
   const st = el.querySelector('.snstick'),
@@ -2826,7 +2804,7 @@ function bind(el, me) {
     L.holdPointer(dk, did);
     dk.classList.add('dn');
     L.g('duck', { on: 1 });
-    L.buzz && L.buzz(12);
+    L.buzz?.(12);
   });
   const dup = e => {
     if (e.pointerId !== did) return;
@@ -2844,7 +2822,7 @@ function bind(el, me) {
   pad.addEventListener('pointerdown', e => {
     e.preventDefault();
     if (flying || pad.classList.contains('off')) {
-      L.buzz && L.buzz(8);
+      L.buzz?.(8);
       return;
     }
     L.holdPointer(pad, e.pointerId);
@@ -2852,7 +2830,7 @@ function bind(el, me) {
     H = { id: e.pointerId, t0: performance.now() };
     pad.classList.add('dn');
     L.g('hold', { on: 1 });
-    L.buzz && L.buzz(15);
+    L.buzz?.(15);
     const H0 = H;
     const anim = () => {
       if (H !== H0) return;
@@ -2876,7 +2854,7 @@ function bind(el, me) {
       if (!t || t.speed < 0.05) t = { speed: tri(now - H0.t0), how: 'hold' };
       bar.style.width = t.speed * 100 + '%';
       L.g('throw', { s: Math.round(t.speed * 100) / 100, how: t.how });
-      L.buzz && L.buzz([20, 30, 50]);
+      L.buzz?.([20, 30, 50]);
     };
     if (!K.MO.ok) return send(null);
     // the arm keeps going a moment after the thumb lifts, so that counts too

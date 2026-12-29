@@ -19,7 +19,7 @@ const LANE_W = 1.054,
 const xAt = x => x * 0.4,
   yawOf = a => a * 0.055,
   speedOf = s => 5.9 + s * 3.5; // shared by TV and phone preview
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { playerName } = L;
 const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (s === 'p2' ? '#FF2D87' : '#1F6BFF');
 
 /* the score sheet */
@@ -57,7 +57,7 @@ function cardRow(S, s, small) {
     c = (p.cards && p.cards[s]) || [],
     fr = (p.fr && p.fr[s]) || [],
     cur = p.P[p.cur] === s;
-  let h = `<div class="bwrow ${cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}"><div class="bwwho">${L.av(s)}<b>${nm(S, s)}</b></div>`;
+  let h = `<div class="bwrow ${cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}"><div class="bwwho">${L.av(s)}<b>${playerName(S, s)}</b></div>`;
   for (let i = 0; i < N; i++) {
     const last = i === N - 1,
       m = marks(fr[i], last),
@@ -74,7 +74,7 @@ function phoneSheet(S, only) {
     .map(s => {
       const c = (p.cards && p.cards[s]) || [],
         fr = (p.fr && p.fr[s]) || [];
-      return `<div class="bwsh ${p.P[p.cur] === s ? 'cur' : ''}" style="--pc:${colOf(S, s)}"><p>${L.av(s)}<b>${s === L.seat ? 'You' : nm(S, s)}</b><strong>${(p.scores && p.scores[s]) || 0}</strong></p><div>${Array.from(
+      return `<div class="bwsh ${p.P[p.cur] === s ? 'cur' : ''}" style="--pc:${colOf(S, s)}"><p>${L.av(s)}<b>${s === L.seat ? 'You' : playerName(S, s)}</b><strong>${(p.scores && p.scores[s]) || 0}</strong></p><div>${Array.from(
         { length: p.N },
         (_, i) => {
           const m = marks(fr[i], i === p.N - 1);
@@ -1380,7 +1380,7 @@ function build(el, T, C) {
   scene.add(sun, sun.target);
   if (!L.onePhone) {
     try {
-      window.finishLook && finishLook(T, R, scene, { ds: 1.2, env: 0, hm: 1, night: 1, inten: 0.75, fin: 0, bb: 1.1 });
+      window.finishLook?.(T, R, scene, { ds: 1.2, env: 0, hm: 1, night: 1, inten: 0.75, fin: 0, bb: 1.1 });
     } catch (e) {
       console.warn('gfin', e);
     }
@@ -1718,7 +1718,7 @@ function build(el, T, C) {
       if (!pp.kk) {
         pp.kk = { ball: e.body === W.ball };
         if (e.body === W.ball) {
-          window.PP && PP.hit('bowl');
+          window.PP?.hit('bowl');
         }
       }
     }); /* hit */ // kick on the first hit
@@ -2119,7 +2119,7 @@ function release() {
   b.velocity.set(Math.sin(r.yaw) * r.v, 0, -Math.cos(r.yaw) * r.v);
   b.angularVelocity.set((-r.v / BALL_R) * Math.cos(r.yaw), r.spin * 8, (-r.v / BALL_R) * Math.sin(r.yaw) * 0);
   b.wakeUp();
-  L.buzz && L.buzz(10);
+  L.buzz?.(10);
   rumble(true, 0.6);
 }
 function stepOn(s, on) {
@@ -2193,11 +2193,7 @@ function finishRoll() {
   rumble(false);
   const down = W.pins.filter(p => W.stand0[p.i] && isDown(p)).map(p => p.i);
   W.lastDown = down;
-  try {
-    L.g('res', { k: r.k, down, gutter: r.gutter ? 1 : 0 });
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => L.g('res', { k: r.k, down, gutter: r.gutter ? 1 : 0 }));
 }
 
 // Bowling: where the camera is
@@ -2470,14 +2466,12 @@ function loop(now) {
   W.raf = requestAnimationFrame(loop);
 }
 function dispose() {
-  try {
+  attempt(() => {
     cancelAnimationFrame(W.raf);
     rumble(false);
     W.R.dispose();
-    W.R.forceContextLoss && W.R.forceContextLoss();
-  } catch (error) {
-    report(error);
-  }
+    W.R.forceContextLoss?.();
+  });
   W = null;
 }
 
@@ -2667,13 +2661,13 @@ function hud(S) {
   if (p.phase === 'setup') {
     const first = esc((S.names || {})[p.P[0]] || 'Player 1');
     return `<div class="bwsetup"><h1>Bowling</h1><p>${p.P.length === 1 ? 'Bowl a game on your own.' : p.P.length + ' bowlers. Each of you bowls a whole frame, then the next one.'}</p>
-        <div class="bwppl">${p.P.map(s => `<div class="bwppl-one">${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div>
+        <div class="bwppl">${p.P.map(s => `<div class="bwppl-one">${L.fig(s, 'happy')}${playerName(S, s)}</div>`).join('')}</div>
         <p class="pill y">${N} frames · ${first} presses Start</p></div>`;
   }
   const f = p.f + 1,
     ball = p.ball + 1,
     ban = sm =>
-      `<div class="bwban ${sm ? 'sm' : ''}" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>Frame ${f} of ${N}${sm ? ` · Ball ${ball}` : ''}</span></div></div>`;
+      `<div class="bwban ${sm ? 'sm' : ''}" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${playerName(S, cur)}</b><span>Frame ${f} of ${N}${sm ? ` · Ball ${ball}` : ''}</span></div></div>`;
   const SB = window.ScorePanel
     ? ScorePanel.turn(S, {
         title: 'Bowling',
@@ -2694,7 +2688,7 @@ function hud(S) {
       (SB || ban(true)) +
       `<div class="bwpinbox">${pinDia(p.stand)}</div>` +
       mini +
-      `<div class="bwprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${hold ? 'go' : ''}"><span class="bwgrip">${GRIP.remote}</span>${hold ? 'Bowl it!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : 'Line up on your phone, then hold the big button, swing and let go'}</div>`
+      `<div class="bwprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${hold ? 'go' : ''}"><span class="bwgrip">${GRIP.remote}</span>${hold ? 'Bowl it!' : S.seats[cur] && S.seats[cur].bot ? `${playerName(S, cur)} is lining up` : 'Line up on your phone, then hold the big button, swing and let go'}</div>`
     );
   }
   if (p.phase === 'roll') {
@@ -2731,7 +2725,7 @@ L.game('tvbowl', {
   tv(el, S) {
     if (!el.querySelector('.bwtv')) {
       el.innerHTML = `<div class="bwtv"><canvas class="bwcv"></canvas><div class="bwhud"></div></div>`;
-      el.__hk = null;
+      el.drawnPage = null;
       if (W) dispose();
     }
     const h = el.querySelector('.bwhud');
@@ -2747,7 +2741,7 @@ L.game('tvbowl', {
             const S2 = L.state;
             if (S2 && S2.key === 'tvbowl') {
               sync(S2);
-              h.__hk = null;
+              h.drawnPage = null;
               paint(h, hud(S2));
             }
           })
@@ -2817,7 +2811,7 @@ L.game('tvbowl', {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="waitbox">${L.fig(me, 'happy')}<b>Bowling</b><span>${nm(S, p.P[0])} picks how many frames.</span>${moRow()}</div>`,
+          `<div class="waitbox">${L.fig(me, 'happy')}<b>Bowling</b><span>${playerName(S, p.P[0])} picks how many frames.</span>${moRow()}</div>`,
         );
       return paint(
         el,
@@ -2842,8 +2836,8 @@ L.game('tvbowl', {
     if (mine && p.phase === 'show') {
       if (el.__bwk !== r.k) {
         el.__bwk = r.k;
-        if (['strike', 'double', 'turkey'].includes(r.mark)) L.buzz && L.buzz([40, 50, 40, 50, 120]);
-        else if (r.mark === 'spare') L.buzz && L.buzz([40, 60, 80]);
+        if (['strike', 'double', 'turkey'].includes(r.mark)) L.buzz?.([40, 50, 40, 50, 120]);
+        else if (r.mark === 'spare') L.buzz?.([40, 60, 80]);
       }
       return paint(
         el,
@@ -2852,7 +2846,7 @@ L.game('tvbowl', {
     }
     return paint(
       el,
-      `<div class="waitbox bwwait"><b>${nm(S, cur)} is bowling</b>${pinDia(p.phase === 'show' && r ? r.left : p.stand)}<span>${p.phase === 'show' && r ? esc(resT) : `Frame ${p.f + 1} of ${p.N}`}</span>${phoneSheet(S)}</div>`,
+      `<div class="waitbox bwwait"><b>${playerName(S, cur)} is bowling</b>${pinDia(p.phase === 'show' && r ? r.left : p.stand)}<span>${p.phase === 'show' && r ? esc(resT) : `Frame ${p.f + 1} of ${p.N}`}</span>${phoneSheet(S)}</div>`,
     );
   },
   act(a, b) {
@@ -2872,18 +2866,16 @@ L.game('tvbowl', {
 // Bowling: the phone's motion sensors
 SwingKit.on(refresh);
 function refresh() {
-  try {
+  attempt(() => {
     const S = L.state;
     if (S && S.key === 'tvbowl') {
       const gm = document.getElementById('gm');
       if (gm) {
-        gm.__hk = null;
+        gm.drawnPage = null;
         GameViews.tvbowl.ph(gm, S);
       } // keeps the controller (and a hold in progress) as it is
     }
-  } catch (error) {
-    report(error);
-  }
+  });
 }
 const LAST = {};
 
@@ -2912,7 +2904,7 @@ function controller(el, S) {
     key = p.k + ':' + p.cur + ':' + p.f + ':' + p.ball;
   if (el.dataset.bw !== key || !el.querySelector('.bwc')) {
     el.dataset.bw = key;
-    el.__hk = null;
+    el.drawnPage = null;
     el.innerHTML = `<div class="bwc"><div class="bwhd"><b>Your turn</b><span>Frame ${p.f + 1} of ${p.N} · Ball ${p.ball + 1}</span></div>
         <div class="bwmid"><div class="bwlane"><canvas></canvas></div><div class="bwctl"><small>Move</small><div class="two"><button data-mv="-1" aria-label="move left">◀</button><button data-mv="1" aria-label="move right">▶</button></div>
         <small>Turn</small><div class="two"><button data-tn="-1" aria-label="turn left">↖</button><button data-tn="1" aria-label="turn right">↗</button></div>${mySheet(S, me)}</div></div>
@@ -2929,8 +2921,8 @@ function controller(el, S) {
   if (tip.textContent !== t) tip.textContent = t;
   const mh = el.querySelector('.bwmoh'),
     mr = motionRow();
-  if (mh.__h !== mr) {
-    mh.__h = mr;
+  if (mh.drawnHtml !== mr) {
+    mh.drawnHtml = mr;
     mh.innerHTML = mr;
   }
 }
@@ -3068,7 +3060,7 @@ function bind(el, S, me) {
     const v = clamp(Math.round((aim[k] + d) * 100) / 100, -1, 1);
     if (v !== aim[k]) {
       aim[k] = v;
-      L.buzz && L.buzz(5);
+      L.buzz?.(5);
       draw();
       send();
     }
@@ -3107,7 +3099,7 @@ function bind(el, S, me) {
     if (needPerm() && !MO.ok && !MO.asked) askMotion();
     hold = { id: e.pointerId, t0: performance.now(), pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
     pad.classList.add('dn');
-    L.buzz && L.buzz(15);
+    L.buzz?.(15);
     L.g('hold', { on: 1 });
     const H0 = hold;
     hold.iv = setInterval(() => {
@@ -3152,15 +3144,14 @@ function bind(el, S, me) {
         thrown = false;
         pad.classList.remove('off');
         L.g('hold', { on: 0 });
-        L.toast &&
-          L.toast(
-            MO.ok ? 'Swing your arm back, then forward, and let go at the bottom' : 'Hold and swipe up to throw',
-            2600,
-          );
+        L.toast?.(
+          MO.ok ? 'Swing your arm back, then forward, and let go at the bottom' : 'Hold and swipe up to throw',
+          2600,
+        );
         return;
       }
       LAST.bw = t;
-      try {
+      attempt(() => {
         if (t.how === 'swing')
           (d => setTimeout(() => L.g('dbg', d), 600))(
             // throw first, swing log after
@@ -3182,12 +3173,10 @@ function bind(el, S, me) {
               ua: navigator.userAgent.slice(0, 80),
             },
           );
-      } catch (error) {
-        report(error);
-      } // the raw swing (with the let-go time), to tune against real phones
+      }); // the raw swing (with the let-go time), to tune against real phones
       thrown = true;
       pad.classList.add('off');
-      L.buzz && L.buzz([20, 30, 60]);
+      L.buzz?.([20, 30, 60]);
       L.sfx('pop');
       L.g('throw', {
         speed: Math.round(t.speed * 100) / 100,

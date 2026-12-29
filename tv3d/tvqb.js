@@ -10,14 +10,7 @@
    * gained (they run after the catch until tackled), a touchdown scores 50. The TV runs the play (all
    * in yards) and reports the result to the server.
    */
-  const { esc } = L;
-  const paint = (el, h) => {
-    if (el.__hk === h && el.firstChild) return false;
-    el.__hk = h;
-    return L.paint(el, h);
-  };
-  const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const { esc, paintOnce, playerColor, playerName } = L;
   /*
    * field geometry: yards. X downfield from the line of scrimmage, Y across (0 = top sideline). Pixel
    * buffer 480x270, x4 on the TV
@@ -292,8 +285,8 @@
       sent: false,
       tl: 0,
       autoT: 1.8 + r() * 0.8,
-      pal: palFor(colOf(S0, p.kicker)),
-      pk: 'o' + colOf(S0, p.kicker),
+      pal: palFor(playerColor(S0, p.kicker)),
+      pk: 'o' + playerColor(S0, p.kicker),
       fx: [],
     };
   }
@@ -474,21 +467,21 @@
     FX1 = GZ + 12,
     GZ2 = GZ - 100; /* qbfull: whole 100-yard field + both end zones */ // field texture covers these yards
   function fieldTex(T, col, name) {
-    const PPY = 30,
-      w = Math.round((FX1 - FX0) * PPY),
+    const PIXELS_PER_YARD = 30,
+      w = Math.round((FX1 - FX0) * PIXELS_PER_YARD),
       mg = 4,
-      h = Math.round((FH + 2 * mg) * PPY),
+      h = Math.round((FH + 2 * mg) * PIXELS_PER_YARD),
       c0 = document.createElement('canvas');
     c0.width = w;
     c0.height = h;
     const c = c0.getContext('2d'),
-      XX = x => (x - FX0) * PPY,
-      YY = y => (y + mg) * PPY;
+      XX = x => (x - FX0) * PIXELS_PER_YARD,
+      YY = y => (y + mg) * PIXELS_PER_YARD;
     c.fillStyle = '#2f8a2a';
     c.fillRect(0, 0, w, h);
     for (let X = GZ2 - 10; X < GZ + 10; X += 5) {
       c.fillStyle = Math.round(X / 5) % 2 ? '#3d9c32' : '#47ab39';
-      c.fillRect(XX(X), YY(0), 5 * PPY + 1, FH * PPY);
+      c.fillRect(XX(X), YY(0), 5 * PIXELS_PER_YARD + 1, FH * PIXELS_PER_YARD);
     }
     // soft mowing grain
     let s = 11;
@@ -499,14 +492,14 @@
     }
     // end zone in the quarterback's colour, their name across it
     c.fillStyle = mix(col, '#000000', 0.12);
-    c.fillRect(XX(GZ), YY(0), 10 * PPY, FH * PPY);
+    c.fillRect(XX(GZ), YY(0), 10 * PIXELS_PER_YARD, FH * PIXELS_PER_YARD);
     {
       c.fillStyle = '#2b2f6b';
-      c.fillRect(XX(GZ2 - 10), YY(0), 10 * PPY, FH * PPY);
+      c.fillRect(XX(GZ2 - 10), YY(0), 10 * PIXELS_PER_YARD, FH * PIXELS_PER_YARD);
       c.save();
       c.translate(XX(GZ2 - 5), YY(MID));
       c.rotate(Math.PI / 2);
-      c.font = `${Math.round(PPY * 5.4)}px "Lavi Display",sans-serif`;
+      c.font = `${Math.round(PIXELS_PER_YARD * 5.4)}px "Lavi Display",sans-serif`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillStyle = '#FFD447';
@@ -516,17 +509,17 @@
     c.save();
     c.translate(XX(GZ + 5), YY(MID));
     c.rotate(-Math.PI / 2);
-    c.font = `${Math.round(PPY * 6.2)}px "Lavi Display",Lilita One,sans-serif`;
+    c.font = `${Math.round(PIXELS_PER_YARD * 6.2)}px "Lavi Display",Lilita One,sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const nmz = String(name || 'END ZONE')
       .toUpperCase()
       .slice(0, 10);
-    let fs = PPY * 6.2;
+    let fs = PIXELS_PER_YARD * 6.2;
     c.font = `${fs}px "Lavi Display",sans-serif`;
     const mw = c.measureText(nmz).width;
-    if (mw > FH * PPY * 0.86) {
-      fs *= (FH * PPY * 0.86) / mw;
+    if (mw > FH * PIXELS_PER_YARD * 0.86) {
+      fs *= (FH * PIXELS_PER_YARD * 0.86) / mw;
       c.font = `${fs}px "Lavi Display",sans-serif`;
     }
     c.lineWidth = fs * 0.12;
@@ -538,19 +531,19 @@
     c.restore();
     // lines
     c.fillStyle = 'rgba(255,255,255,.92)';
-    for (let X = GZ2; X <= GZ + 10; X += 5) c.fillRect(XX(X) - 2, YY(0), 4, FH * PPY);
+    for (let X = GZ2; X <= GZ + 10; X += 5) c.fillRect(XX(X) - 2, YY(0), 4, FH * PIXELS_PER_YARD);
     for (let X = GZ2; X < GZ; X++) {
       if (X % 5 === 0) continue;
       for (const y of [1, 18.5, 34.8, 52.3]) c.fillRect(XX(X) - 1.5, YY(y) - 7, 3, 14);
     }
-    c.fillRect(XX(GZ) - 4, YY(0), 8, FH * PPY);
+    c.fillRect(XX(GZ) - 4, YY(0), 8, FH * PIXELS_PER_YARD);
     c.fillRect(XX(FX0), YY(0) - 5, w, 10);
     c.fillRect(XX(FX0), YY(FH) - 5, w, 10);
-    c.fillRect(XX(GZ + 10) - 4, YY(0), 8, FH * PPY);
-    c.fillRect(XX(GZ2) - 4, YY(0), 8, FH * PPY);
-    c.fillRect(XX(GZ2 - 10) - 4, YY(0), 8, FH * PPY);
+    c.fillRect(XX(GZ + 10) - 4, YY(0), 8, FH * PIXELS_PER_YARD);
+    c.fillRect(XX(GZ2) - 4, YY(0), 8, FH * PIXELS_PER_YARD);
+    c.fillRect(XX(GZ2 - 10) - 4, YY(0), 8, FH * PIXELS_PER_YARD);
     // yard numbers, upright for the camera (near side) and upside down on the far side like a real field
-    c.font = `${Math.round(PPY * 3.6)}px "Lavi Display",sans-serif`;
+    c.font = `${Math.round(PIXELS_PER_YARD * 3.6)}px "Lavi Display",sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = 'rgba(255,255,255,.9)';
@@ -567,7 +560,7 @@
     {
       const x = XX(GZ - 50),
         y = YY(MID),
-        u = PPY * 1.5,
+        u = PIXELS_PER_YARD * 1.5,
         toe = (dx, dy, rx, ry, turn) => {
           c.beginPath();
           c.ellipse(x + dx * u, y + dy * u, rx * u, ry * u, turn, 0, 7);
@@ -582,7 +575,7 @@
     }
     // line of scrimmage
     c.fillStyle = '#3b8cff';
-    c.fillRect(XX(0) - 4, YY(0), 8, FH * PPY);
+    c.fillRect(XX(0) - 4, YY(0), 8, FH * PIXELS_PER_YARD);
     // a soft dark edge outside the sidelines (the painted border)
     c.fillStyle = '#2a6f25';
     c.fillRect(0, 0, w, YY(0) - 5);
@@ -644,7 +637,7 @@
     scene.add(sun, sun.target);
     if (!L.onePhone) {
       try {
-        window.finishLook && finishLook(T, Rr, scene, { ds: 3, hm: 1.04, env: 0.1, ao: 0.3 });
+        window.finishLook?.(T, Rr, scene, { ds: 3, hm: 1.04, env: 0.1, ao: 0.3 });
       } catch (e) {
         console.warn('gfin', e);
       }
@@ -1027,7 +1020,7 @@
   function cast(G, S0) {
     // (re)build the players for a new quarterback
     if (G.ppl) for (const g of G.ppl.all) G.scene.remove(g);
-    const col = colOf(S0, W.s),
+    const col = playerColor(S0, W.s),
       drk = mix(col, '#000000', 0.35);
     const off = () => G.player(col, col, '#f2f2f2', '#ffffff'),
       def = () => G.player('#2f3440', '#3a3f4b', '#c9ced4', '#E8C547');
@@ -1088,11 +1081,7 @@
   const QBP_HB = [0, 2, 4, 5, 6];
   function qbBotChar(key) {
     let base = {};
-    try {
-      base = window.CH && window.CH.get ? window.CH.get('p3') : {};
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => (base = window.CH && window.CH.get ? window.CH.get('p3') : {}));
     let h = 2166136261;
     for (const ch of String(key)) {
       h ^= ch.charCodeAt(0);
@@ -1131,7 +1120,7 @@
       }
       return;
     }
-    const col = colOf(S0, W.s),
+    const col = playerColor(S0, W.s),
       P = G.ppl,
       W3 = G.figW || (G.figW = { T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
     const KO = {
@@ -1171,16 +1160,15 @@
       let mood = m === 'run' ? 'walk' : m === 'up' ? 'win' : 'idle';
       if (td && kit === KO && m !== 'dn') mood = 'cheer';
       let o = null;
-      try {
-        o = GN.fig(W3, key, mood, {
-          h: H,
-          yaw: g.rotation.y + Math.PI / 2,
-          kit: Object.assign({ num }, kit),
-          char: qbBotChar(key),
-        });
-      } catch (error) {
-        report(error);
-      }
+      attempt(
+        () =>
+          (o = GN.fig(W3, key, mood, {
+            h: H,
+            yaw: g.rotation.y + Math.PI / 2,
+            kit: Object.assign({ num }, kit),
+            char: qbBotChar(key),
+          })),
+      );
       if (!o) {
         g.visible = true;
         return;
@@ -1197,11 +1185,7 @@
         r.p.mixer.timeScale = m === 'run' ? 1.9 : 1;
         if (!r.__ofs) {
           r.__ofs = 1;
-          try {
-            r.p.mixer.update(d * 0.7);
-          } catch (error) {
-            report(error);
-          }
+          attempt(() => r.p.mixer.update(d * 0.7));
         }
       }
       return key;
@@ -1385,7 +1369,7 @@
   function qbPeople2(G, S0, H, now) {
     const GN = window.GamePlayers3d;
     if (!GN || !GN.ready || !G.figs) return false;
-    const col = colOf(S0, W.s),
+    const col = playerColor(S0, W.s),
       P = G.ppl,
       W3 = G.figW || (G.figW = { T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
     const KO = {
@@ -1541,11 +1525,9 @@
       }
       if (mood !== st.mood || !st.o) {
         st.mood = mood;
-        try {
-          o = GN.fig(W3, key, mood, { h: H, yaw, kit: Object.assign({ num }, kit), char: qbBotChar(key) });
-        } catch (error) {
-          report(error);
-        }
+        attempt(
+          () => (o = GN.fig(W3, key, mood, { h: H, yaw, kit: Object.assign({ num }, kit), char: qbBotChar(key) })),
+        );
         st.o = o;
       } else o = st.o;
       if (!o) {
@@ -1562,11 +1544,7 @@
       } // hair loads late: keep it under the helmet
       if (act && st.act !== act) {
         st.act = act;
-        try {
-          GN.act(W3, key, act, { then: 'stay' });
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => GN.act(W3, key, act, { then: 'stay' }));
       }
       if (!act && st.act) {
         st.act = null;
@@ -1599,11 +1577,7 @@
         r.p.mixer.timeScale = ts;
         if (!r.__ofs) {
           r.__ofs = 1;
-          try {
-            r.p.mixer.update(d * 0.7);
-          } catch (error) {
-            report(error);
-          }
+          attempt(() => r.p.mixer.update(d * 0.7));
         }
       }
       return key;
@@ -1658,11 +1632,7 @@
       // 3D as soon as it is loaded
       QM.qbm = mood;
       let g9 = null;
-      try {
-        g9 = GN.fig(FW, W.s, mood, { h: 6.2, yaw, kit: qbKit(colOf(S0, W.s)) });
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => (g9 = GN.fig(FW, W.s, mood, { h: 6.2, yaw, kit: qbKit(playerColor(S0, W.s)) })));
       QM.qbo = g9 || G.figs.setFig(W.s, mood, { h: 6.2, yaw });
     } // straight from the 3D characters, also when they load after this game
     const sp = QM.qbo;
@@ -1680,12 +1650,10 @@
     if (W.ball && QM.qbAct !== 'throw' && !W.res) {
       QM.qbAct = 'throw';
       GN.act(FW, W.s, 'throw', { yaw: Math.PI / 2, then: 'idle' });
-      try {
+      attempt(() => {
         const r2 = GN.rec(FW, W.s);
         if (r2 && r2.p && r2.p.mixer) r2.p.mixer.update(0.4);
-      } catch (error) {
-        report(error);
-      }
+      });
     }
     if (W.sacked && QM.qbAct !== 'down') {
       QM.qbAct = 'down';
@@ -1702,7 +1670,7 @@
       now = performance.now(),
       t = now / 1000,
       T = G.T;
-    const fresh = G.key !== W.kid + '|' + colOf(S0, W.s);
+    const fresh = G.key !== W.kid + '|' + playerColor(S0, W.s);
     if (fresh) cast(G, S0);
     if (fresh && !G.qbpOn) return; // the players come with the next picture
     const P = G.ppl,
@@ -1784,7 +1752,7 @@
         ay = W.aim.y;
       G.ret.position.set(ax, 0.06, ay - MID);
       G.ret.scale.setScalar(1 + Math.sin(t * 8) * 0.08);
-      G.ret.userData.m.color.set(colOf(S0, W.s));
+      G.ret.userData.m.color.set(playerColor(S0, W.s));
       const d = Math.hypot(ax - W.qb.x, ay - W.qb.y);
       G.dots.forEach((dt, i) => {
         const e = (i + 1) / (G.dots.length + 1);
@@ -1902,19 +1870,11 @@
     if (QM.arms && QM.arms.length) {
       G.scene.updateMatrixWorld(true);
       for (const [key, kind, kk] of QM.arms) {
-        try {
-          qmArms(T, GamePlayers3d.rec(QM.W3, key), kind, kk);
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => qmArms(T, GamePlayers3d.rec(QM.W3, key), kind, kk));
       }
     }
-    try {
-      qbHold(G);
-    } catch (error) {
-      report(error);
-    }
-    window.batchDrawing && window.batchDrawing(T, G.scene);
+    attempt(() => qbHold(G));
+    window.batchDrawing?.(T, G.scene);
     G.R.render(G.scene, G.cam);
     // DOM banners: result, hike prompt
     const msg = el.querySelector('.qbmsg');
@@ -1925,8 +1885,8 @@
         note = resultNote(S0, R0);
       mh = `<div class="qbres ${good ? (R0.pts >= 50 ? 'td' : 'ok') : 'no'}"><b>${R0.txt === 'CATCH!' ? 'CATCH!' : esc(R0.txt)}</b>${good ? `<em>+${R0.pts}</em>` : ''}${note ? `<i>${note}</i>` : ''}</div>`;
     } else if (!W.hiked && p.phase === 'aim')
-      mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>${(S0.seats || {})[W.s] && S0.seats[W.s].bot ? 'gets ready to throw' : L.onePhone ? 'touch the field to hike' : 'touch your phone to hike'}${lastThrow(p) ? `<small>${lastThrow(p)}</small>` : ''}</span></div>`;
-    paint(msg, mh);
+      mh = `<div class="qbhike" style="--pc:${playerColor(S0, W.s)}">${L.av(W.s)}<span><b>${playerName(S0, W.s)}</b>${(S0.seats || {})[W.s] && S0.seats[W.s].bot ? 'gets ready to throw' : L.onePhone ? 'touch the field to hike' : 'touch your phone to hike'}${lastThrow(p) ? `<small>${lastThrow(p)}</small>` : ''}</span></div>`;
+    paintOnce(msg, mh);
   }
 
   // QB Toss: where the camera is
@@ -2015,10 +1975,10 @@
     if (!O || !O.on) return;
     const s = W.s,
       R0 = W.res,
-      nx = nm(S0, s);
+      nx = playerName(S0, s);
     if (h.__n !== nx) {
       h.__n = nx;
-      h.style.setProperty('--pc', colOf(S0, s));
+      h.style.setProperty('--pc', playerColor(S0, s));
       h.lastChild.innerHTML = nx;
     }
     const st = W.sacked
@@ -2041,7 +2001,7 @@
       const f = O.place(s, 0.47, 1.3, st === 'throw' || st === 'hit' ? 'darthold' : st, {
         h: 5.6,
         yaw,
-        kit: qbKit(colOf(S0, s)),
+        kit: qbKit(playerColor(S0, s)),
       });
       if (!f) {
         h.__k = 0;
@@ -2102,14 +2062,14 @@
       left = p.phase === 'aim' && p.dl ? Math.max(0, Math.ceil((p.dl - now) / 1000)) : null;
     const sub = p.sd ? `Sudden death${p.sd > 1 ? ' ' + p.sd : ''}` : `Throw ${p.round} of ${p.n}`;
     return `<div class="lsb-title"><b>QB Toss</b><span>${sub}</span></div>
-      <div class="lsb-row-list">${p.P.map(s => `<div class="lsb-chip${s === p.kicker ? ' up' : ''}${p.sd && !p.kickers.includes(s) ? ' out' : ''}" style="--pc:${colOf(S0, s)}">${L.av(s)}<span>${nm(S0, s)}</span><em>${p.scores[s]}</em>${s === p.kicker && left != null ? `<i class="${left <= 5 ? 'low' : ''}">⏱${left}</i>` : ''}</div>`).join('')}</div>`;
+      <div class="lsb-row-list">${p.P.map(s => `<div class="lsb-chip${s === p.kicker ? ' up' : ''}${p.sd && !p.kickers.includes(s) ? ' out' : ''}" style="--pc:${playerColor(S0, s)}">${L.av(s)}<span>${playerName(S0, s)}</span><em>${p.scores[s]}</em>${s === p.kicker && left != null ? `<i class="${left <= 5 ? 'low' : ''}">⏱${left}</i>` : ''}</div>`).join('')}</div>`;
   }
   function setupHTML(S0) {
     const p = S0.pub;
     return `<div class="qbset"><div class="qbset-ban">QB Toss</div><p>Take turns at quarterback. Hit your receivers in stride!</p>
-      <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S0, s)}">${L.av(s)}<span>${nm(S0, s)}</span></div>`).join('')}</div>
+      <div class="ppl">${p.P.map(s => `<div style="--pc:${playerColor(S0, s)}">${L.av(s)}<span>${playerName(S0, s)}</span></div>`).join('')}</div>
       <div class="how"><div><b>Your play</b>Touch your phone to snap the ball</div><div><b>Aim</b>Drag to move the target on the TV. Throw ahead of your receiver, then let go</div><div><b>Score</b>A catch scores the yards gained. A touchdown is 50</div></div>
-      <p class="qbset-go">${nm(S0, p.P[0])} ${L.onePhone ? 'starts the game on their phone' : 'presses Start'} · ${p.n} throws each</p></div>`;
+      <p class="qbset-go">${playerName(S0, p.P[0])} ${L.onePhone ? 'starts the game on their phone' : 'presses Start'} · ${p.n} throws each</p></div>`;
   }
   function frame(el, S0) {
     const p = S0.pub;
@@ -2120,16 +2080,12 @@
         V.G.R.dispose();
         V.G = null;
       }
-      return paint(el, `<div class="qbtv">${setupHTML(S0)}</div>`);
+      return paintOnce(el, `<div class="qbtv">${setupHTML(S0)}</div>`);
     }
     if (!el.querySelector('.qbtv.play')) {
-      el.__hk = null;
+      el.drawnPage = null;
       if (V.G) {
-        try {
-          V.G.R.dispose();
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => V.G.R.dispose());
         V.G = null;
       }
       L.paint(
@@ -2157,7 +2113,7 @@
         });
     }
     if (p.kicker && (!W || W.gid !== p.gid || W.kid !== p.kid)) W = linedUp(p, S0);
-    paint(el.querySelector('.qbhud'), hudHTML(S0));
+    paintOnce(el.querySelector('.qbhud'), hudHTML(S0));
     if (!W) return;
     const t = performance.now(),
       rdt = (t - (W.tl || t)) / 1000;
@@ -2712,7 +2668,7 @@ html.upr {
         pad.classList.add('hiked');
         const h = pad.querySelector('.hint');
         if (h) h.textContent = 'Drag to aim, let go to throw';
-        navigator.vibrate && navigator.vibrate(12);
+        navigator.vibrate?.(12);
       }
       PH.start = {
         x: e.clientX,
@@ -2785,19 +2741,19 @@ html.upr {
       const p = S.pub,
         me = L.seat;
       if (p.over)
-        return paint(
+        return paintOnce(
           el,
           `<div class="qbwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
         );
       if (!p.P.includes(me))
-        return paint(el, `<div class="qbwait"><b>Watch the TV</b><span>QB Toss is on</span></div>`);
+        return paintOnce(el, `<div class="qbwait"><b>Watch the TV</b><span>QB Toss is on</span></div>`);
       if (p.phase === 'setup') {
         if (me !== p.P[0])
-          return paint(
+          return paintOnce(
             el,
-            `<div class="qbwait">${L.fig(me, 'happy')}<b>QB Toss</b><span>${nm(S, p.P[0])} starts the game. On your turn: touch to hike, drag to aim, let go to throw.</span></div>`,
+            `<div class="qbwait">${L.fig(me, 'happy')}<b>QB Toss</b><span>${playerName(S, p.P[0])} starts the game. On your turn: touch to hike, drag to aim, let go to throw.</span></div>`,
           );
-        return paint(
+        return paintOnce(
           el,
           `<h1 class="h">QB Toss</h1><p class="hs">Take turns at quarterback on the TV. Tap to start, aim ahead of a receiver, let go to throw.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">How many throws?</div><div class="qbn">${p.throws.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="qb-n" data-v="${n}">${n} throws</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round((p.P.length * p.n * 13) / 60))} minutes.</p><button class="btn pink" data-a="qb-go" style="margin-top:12px">Start</button>`,
         );
@@ -2814,15 +2770,15 @@ html.upr {
         }
         const head = `<div class="qbt">Your throw! · ${p.scores[me]} points</div><div class="sub">${round} · ${p.phase === 'aim' ? 'The arrows show where they run' : PH.thrown === p.kid ? 'Watch the TV!' : 'Throw ahead of a receiver'}</div>`;
         if (el.querySelector('.qbpad') && el.__kid === p.kid) {
-          paint(el.querySelector('.qbhd2'), head);
+          paintOnce(el.querySelector('.qbhd2'), head);
           return;
         }
         el.__kid = p.kid;
-        paint(
+        paintOnce(
           el,
-          `<div class="qbp" style="--pc:${colOf(S, me)}"><div class="qbhd2">${head}</div><div class="qbpad${PH.hiked ? ' hiked' : ''}${PH.thrown === p.kid ? ' wait' : ''}"><div class="ez"></div><div class="hint">${PH.thrown === p.kid ? 'Watch the TV!' : PH.hiked ? 'Drag to aim, let go to throw' : 'Touch to hike the ball'}</div><div class="dot"></div></div></div>`,
+          `<div class="qbp" style="--pc:${playerColor(S, me)}"><div class="qbhd2">${head}</div><div class="qbpad${PH.hiked ? ' hiked' : ''}${PH.thrown === p.kid ? ' wait' : ''}"><div class="ez"></div><div class="hint">${PH.thrown === p.kid ? 'Watch the TV!' : PH.hiked ? 'Drag to aim, let go to throw' : 'Touch to hike the ball'}</div><div class="dot"></div></div></div>`,
         );
-        el.querySelector('.qbhd2').__hk = head;
+        el.querySelector('.qbhd2').drawnPage = head;
         playCard(el.querySelector('.qbpad'), S);
         wirePad(el.querySelector('.qbpad'));
         return;
@@ -2842,11 +2798,11 @@ html.upr {
                   ? 'Broken up!'
                   : 'Incomplete'
         : p.kicker
-          ? `${nm(S, p.kicker)} is throwing`
+          ? `${playerName(S, p.kicker)} is throwing`
           : 'Watch the TV';
       const ki = p.kickers.indexOf(p.kicker),
         mi = p.kickers.indexOf(me);
-      return paint(
+      return paintOnce(
         el,
         `<div class="qbwait">${L.fig(last ? me : p.kicker || me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${mi === ki + 1 ? ' · you are next!' : ''}</span></div>`,
       );

@@ -62,13 +62,13 @@ document.addEventListener('click', e => {
 });
 /* first-time hint capsule: shown once per phone, never again */
 let HGHINT = null;
-const hgHintOn = () => {
+const hintIsOn = () => {
   if (HGHINT == null) {
     HGHINT = Saved.get('gn-hint-hang') !== '1';
   }
   return HGHINT;
 };
-const hgHintDone = () => {
+const hintSeen = () => {
   if (HGHINT === false) return;
   HGHINT = false;
   Saved.set('gn-hint-hang', '1');
@@ -114,7 +114,7 @@ const hangSolved = g => [...new Set(g.word.replace(/[^A-Z]/g, ''))].every(L => (
  * body, arms, legs. m wrong guesses, prev how many were drawn before, state '' | 'lost' | 'won',
  * tight = a shorter picture for small spaces
  */
-function hgDraw(m, prev, state, cls) {
+function drawGallows(m, prev, state, cls) {
   prev = prev == null ? m : prev;
   const lost = state === 'lost',
     won = state === 'won',
@@ -197,7 +197,7 @@ const HGD_CSS = `
     }
   }
 `;
-const hangSvg = (m, prev, state) => hgDraw(m, prev, state, 'hang-svg hgscene');
+const hangSvg = (m, prev, state) => drawGallows(m, prev, state, 'hang-svg hgscene');
 {
   const e = document.createElement('style');
   e.textContent =
@@ -253,7 +253,7 @@ const hangSvg = (m, prev, state) => hgDraw(m, prev, state, 'hang-svg hgscene');
     `;
   document.head.appendChild(e);
 }
-const hgAv = (p, sub) =>
+const scoreFace = (p, sub) =>
   `<div class="wgav ${p}${p === me ? ' me' : ''}"><span class="ring"><i>${ava(p)}</i></span><em>${p === me ? 'You' : nm(p)}</em>${sub ? `<small>${sub}</small>` : ''}</div>`;
 /* fit by measurement: the scene takes the real height under the header; the keyboard keeps keys >= 40px tall
    and the chalkboard gets whatever is left (min 64px); long phrases shrink their tiles last */
@@ -293,15 +293,15 @@ function plainHangFit() {
   }
 }
 /* in-scene reaction line: the turn capsule says what the last guess did for a second, then goes back */
-function hgSay(txt, cls) {
+function laviSays(txt, cls) {
   const c = document.querySelector('.wgw.hang .wgmid .wgcap');
   if (!c) return;
   const old = c.className,
     oh = c.innerHTML;
   c.className = 'wgcap say ' + (cls || '');
   c.textContent = txt;
-  clearTimeout(ui.g.hgSayT);
-  ui.g.hgSayT = setTimeout(() => {
+  clearTimeout(ui.g.sayTimer);
+  ui.g.sayTimer = setTimeout(() => {
     const c2 = document.querySelector('.wgw.hang .wgmid .wgcap');
     if (c2 && c2.classList.contains('say')) {
       c2.className = old;
@@ -361,7 +361,7 @@ G.hang = {
       cap = iSet
         ? `<span class="wgcap">${(g.guesses || '').length ? nm(guesser) + ' is guessing...' : 'Waiting for ' + nm(guesser) + '...'}</span>`
         : `<span class="wgcap go">Your turn</span>`;
-    const hud = `<div class="wghud">${hgAv(me, me === g.setter ? '<u>WORD</u>' : '')}<div class="wgmid">${cap}<span class="hgmeter" aria-label="Misses ${miss.length} of 6">${Array.from({ length: 6 }, (_, i) => `<i class="${i < miss.length ? 'on' : ''}"></i>`).join('')}</span></div>${hgAv(op, op === g.setter ? '<u>WORD</u>' : '')}</div>`;
+    const hud = `<div class="wghud">${scoreFace(me, me === g.setter ? '<u>WORD</u>' : '')}<div class="wgmid">${cap}<span class="hgmeter" aria-label="Misses ${miss.length} of 6">${Array.from({ length: 6 }, (_, i) => `<i class="${i < miss.length ? 'on' : ''}"></i>`).join('')}</span></div>${scoreFace(op, op === g.setter ? '<u>WORD</u>' : '')}</div>`;
     const prevMiss = ui.g.hm;
     ui.g.hm = miss.length;
     const maxL = Math.max(...g.word.split(' ').map(w => w.length));
@@ -380,7 +380,7 @@ G.hang = {
       )
       .join('');
     const hint =
-      !iSet && !done && hgHintOn()
+      !iSet && !done && hintIsOn()
         ? `<span class="hghelp">Tap a letter. Six misses and ${nm(g.setter)} wins.</span>`
         : '';
     const board = `<div class="hgboard"><div class="hgslate">${hangSvg(miss.length, prevMiss, state)}
@@ -431,16 +431,16 @@ G.hang = {
     wgRmToast(g);
     if (g.setter === me) {
       const n = (g.guesses || '').length;
-      clearTimeout(ui.g.hgSeenT);
-      ui.g.hgSeenT = setTimeout(() => {
+      clearTimeout(ui.g.seenTimer);
+      ui.g.seenTimer = setTimeout(() => {
         Saved.set('gn2-hang-seen-' + g.id, String(n));
       }, 1500);
     }
     const gs = g.guesses || '',
       k = g.id;
-    if (ui.g.hgK === k && gs.length > ui.g.hgLen) {
+    if (ui.g.shownWord === k && gs.length > ui.g.shownGuesses) {
       const L = gs[gs.length - 1];
-      hgHintDone();
+      hintSeen();
       if (g.word.includes(L)) {
         const c = [...g.word].filter(x => x === L).length;
         let j = 0;
@@ -450,11 +450,11 @@ G.hang = {
             el.classList.add('fresh');
           }
         });
-        if (!(g.status === 'done')) hgSay(c > 1 ? `${c} × ${L}!` : `${L} · NICE`, 'hit');
-      } else if (g.status !== 'done') hgSay(`${L} · MISS`, 'bad');
+        if (!(g.status === 'done')) laviSays(c > 1 ? `${c} × ${L}!` : `${L} · NICE`, 'hit');
+      } else if (g.status !== 'done') laviSays(`${L} · MISS`, 'bad');
     }
-    ui.g.hgK = k;
-    ui.g.hgLen = gs.length;
+    ui.g.shownWord = k;
+    ui.g.shownGuesses = gs.length;
   },
   async act(a, t, g) {
     if (a === 'hang-start') return this.start();

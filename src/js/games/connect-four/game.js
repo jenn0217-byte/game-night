@@ -133,8 +133,8 @@ G.c4 = {
         const r = document.querySelector('#view .c4rig');
         if (r) {
           r.classList.add('drain');
-          gnFx('whoosh');
-          gnFx('clack', { pitch: 0.7 });
+          playEffect('whoosh');
+          playEffect('clack', { pitch: 0.7 });
         }
       }, 3200);
     }
@@ -146,20 +146,12 @@ G.c4 = {
     rig.style.width = Math.max(160, Math.min(r.width, (r.height * C4W) / C4H)) + 'px';
     /* time-based drop with gravity: ~0.5s to the bottom row, one small bounce (elapsed ms, dt clamped to 50) */
     const d = rig.querySelector('.c4d.drop');
-    if (d && !ui.g.c4anim && window.matchMedia && GN_RM) {
+    if (d && !ui.g.c4anim && window.matchMedia && LESS_MOTION) {
       d.classList.remove('drop');
-      try {
-        d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
-      } catch (e) {
-        report(e);
-      }
-      try {
-        window.connectFourHit && window.connectFourHit();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 }));
+      attempt(() => window.connectFourHit?.());
       navigator.vibrate(12);
-      gnFx('clack', { pitch: 1.15, vol: 0.55 });
+      playEffect('clack', { pitch: 1.15, vol: 0.55 });
     } else if (d && !ui.g.c4anim) {
       const row = +d.dataset.r,
         sc2 = rig.getBoundingClientRect().width / C4W,
@@ -191,7 +183,7 @@ G.c4 = {
         }
         if (!d.__hit) {
           navigator.vibrate(12);
-          gnFx('clack', { pitch: 1.15, vol: 0.55 });
+          playEffect('clack', { pitch: 1.15, vol: 0.55 });
         }
       };
       const tick = now => {
@@ -208,13 +200,9 @@ G.c4 = {
         else if (t < tot) {
           if (!d.__hit) {
             d.__hit = 1;
-            try {
-              window.connectFourHit && window.connectFourHit();
-            } catch (e) {
-              report(e);
-            }
+            attempt(() => window.connectFourHit?.());
             navigator.vibrate(12);
-            gnFx('clack', { pitch: 1.15, vol: 0.55 });
+            playEffect('clack', { pitch: 1.15, vol: 0.55 });
           }
           const u = t - tFall;
           y = yEnd - (vB * u - 0.5 * G * u * u);
@@ -255,7 +243,7 @@ G.c4 = {
       if (c == null) {
         ghost.classList.remove('on');
         glow.classList.remove('on');
-        land && land.classList.remove('on');
+        land?.classList.remove('on');
         return;
       }
       if (land) {
@@ -284,11 +272,7 @@ G.c4 = {
       pid = e.pointerId;
       rect = rig.getBoundingClientRect();
       off = false;
-      try {
-        st.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => st.setPointerCapture(e.pointerId));
       if (!drag) drag = { c4g: 1 };
       set(colAt(e.clientX));
     });
@@ -350,7 +334,7 @@ G.c4 = {
           void b.offsetWidth;
           b.classList.add('nope');
         }
-        gnFx('tick', { pitch: 0.6, vol: 0.6 });
+        playEffect('tick', { pitch: 0.6, vol: 0.6 });
         navigator.vibrate(20);
         return;
       }

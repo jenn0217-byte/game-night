@@ -334,13 +334,11 @@ Q.drawGame = function (c, S, t) {
     T(d, S.pop.txt, x + tw / 2, y + 16, 6, '#fff', 'center');
   }
   xtraDraw(d, S, W, t);
-  try {
+  attempt(() => {
     qbIcoDraw(d, S, W, t);
     qbFlash(d, S, W);
     qbSwDraw(d, S, W);
-  } catch (e) {
-    report(e);
-  }
+  });
   if (S.paused) {
     d.fillStyle = 'rgba(0,0,0,.55)';
     d.fillRect(0, 15, W, BH - 15);

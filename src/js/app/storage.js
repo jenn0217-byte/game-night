@@ -69,15 +69,13 @@ const ini = p => esc(nameOf(p).charAt(0).toUpperCase());
 /* avatar rings show the player's character; on a finished game, their win or lose face */
 const ava = p => {
   let m = '';
-  try {
+  attempt(() => {
     const g = cur();
     if (g && g.status === 'done' && (g.winner === 'p1' || g.winner === 'p2')) {
       const c = CH.get(p);
       m = g.winner === p ? c.win || 'cheer' : c.lose || 'pout';
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   return `<span class="chava">${CH.mini(p, m)}</span>`;
 };
 const fmt = ms => {
@@ -130,11 +128,7 @@ const GameOutbox = {
     return Saved.json(this.K, {});
   },
   wr(o) {
-    try {
-      Object.keys(o).length ? Saved.set(this.K, JSON.stringify(o)) : Saved.remove(this.K);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (Object.keys(o).length ? Saved.set(this.K, JSON.stringify(o)) : Saved.remove(this.K)));
   },
   put(k, op, x) {
     const o = this.rd();
@@ -173,7 +167,7 @@ const GameOutbox = {
   },
   /* no database yet (the app was opened without internet): keep it for later */
   later(id, x) {
-    if (window.GN_ROOM && x) this.put(window.GN_ROOM + '/' + id, 'set', x);
+    if (window.FAMILY_ROOM && x) this.put(window.FAMILY_ROOM + '/' + id, 'set', x);
   },
   busy: 0,
   async flush(all) {
@@ -223,7 +217,7 @@ setTimeout(() => GameOutbox.flush(1), 5000);
 setInterval(() => GameOutbox.flush(), 45000);
 addEventListener('online', () => setTimeout(() => GameOutbox.flush(), 13000));
 async function fbDb(rk) {
-  rk = rk || window.GN_ROOM || 'main';
+  rk = rk || window.FAMILY_ROOM || 'main';
   if (FBC[rk]) return FBC[rk];
   try {
     const v = 'https://www.gstatic.com/firebasejs/10.12.2/';

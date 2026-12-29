@@ -39,7 +39,7 @@ Z.penIn = function (S, t, b) {
     if (P.dv == null) {
       const w = this.toW(S, b);
       P.dv = w.Y < MID - 1.2 ? -1 : w.Y > MID + 1.2 ? 1 : 0;
-      gnFxS('tok');
+      playMatchEffect('tok');
     }
     return;
   }
@@ -80,7 +80,7 @@ Z.penKick = function (S, cy, p) {
   P.save = save;
   P.on = on;
   S.stat.sh[t]++;
-  gnFxS('tok');
+  playMatchEffect('tok');
   HAP('medium');
 };
 Z.penStep = function (S, dt) {

@@ -475,7 +475,7 @@ if (typeof document !== 'undefined') {
     v = Math.round(v / s) * s;
     v = +Math.min(mx, Math.max(a, v)).toFixed(3);
     setv(k, v);
-    gnSfx('tap');
+    playSound('tap');
   });
   const st = document.createElement('style');
   st.id = 'gn-mii-ed';

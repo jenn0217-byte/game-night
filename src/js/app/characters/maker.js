@@ -8,13 +8,11 @@ const ROSTER = {
 };
 const get = p => Object.assign({}, BASE, ROSTER[p] || BASE, (window.chars && window.chars[p]) || {});
 const seas = c => {
-  try {
+  attempt(() => {
     if (typeof holiday === 'function' && holiday() === 'xmas' && !c.hat) {
       c.hat = 3;
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   return c;
 };
 const mini = (p, mood) => svgBustImg(seas(get(p)), mood || '');
@@ -43,7 +41,7 @@ function panel() {
     if (pt.k) {
       h += `<div><p class="chlbl">${pt.n}</p><div class="chtiles">`;
       pt.names.forEach((nm2, i) => {
-        const lk = GNLK(pt.k, i, p);
+        const lk = isLockedLook(pt.k, i, p);
         if (lk === 2) return;
         const q = { ...p, [pt.k]: i };
         if (pt.k !== 'hat') q.hat = 0;
@@ -97,7 +95,7 @@ function panel() {
         `<div><p class="chlbl">${pt.n}</p><div class="chtogs">` +
         pt.opts
           .map((n, i) => {
-            const lk = GNLK(pt.chips, i, p);
+            const lk = isLockedLook(pt.chips, i, p);
             return lk === 2
               ? ''
               : `<button type="button" class="chchip ${(p[pt.chips] || 0) === i ? 'on' : ''}${lk ? ' chlk' : ''}" ${lk ? 'data-gnshop="1"' : `data-chk="${pt.chips}" data-chv="${i}"`}${lk ? ` aria-label="${n}, in the Shop"` : ''}>${lk ? '<svg class="ppic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> ' : ''}${n}</button>`;
@@ -132,11 +130,7 @@ function repaint() {
   const v = document.getElementById('chx');
   if (!v || v.classList.contains('maker-wait')) return;
   if (v.classList.contains('m3')) {
-    try {
-      CharacterModel.paint();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => CharacterModel.paint());
     const sv = document.querySelector('[data-act=ch-save]');
     if (sv) {
       sv.disabled = !E.dirty;
@@ -493,7 +487,7 @@ if (typeof document !== 'undefined') {
         mkFast();
         mkBuzz();
         if (h.n % 3 === 1) {
-          gnSfx('tap');
+          playSound('tap');
         }
       } else if (h.i) {
         clearInterval(h.i);
@@ -643,11 +637,7 @@ if (typeof document !== 'undefined') {
     if (!f) return;
     e.preventDefault();
     MK.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    try {
-      f.setPointerCapture(e.pointerId);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => f.setPointerCapture(e.pointerId));
     if (MK.g && MK.g.moved && pts().length > 1) {
       /* a second finger joins: restart from here as a pinch */
     }
@@ -670,7 +660,7 @@ if (typeof document !== 'undefined') {
       MK.g = null;
       MK.lim = false;
       if (moved) {
-        gnSfx('tap');
+        playSound('tap');
       }
       repaint();
     }
@@ -688,7 +678,7 @@ if (typeof document !== 'undefined') {
       ks.forEach(k => {
         E.d[k] = O[k];
       });
-      gnSfx('tap');
+      playSound('tap');
       if (JSON.stringify(E.d) !== s) {
         E.hist.push(s);
         E.dirty = true;
@@ -698,12 +688,12 @@ if (typeof document !== 'undefined') {
     }
     if (ds.chideas && t.closest('#chx')) {
       ideasPaint();
-      gnSfx('tap');
+      playSound('tap');
       return;
     }
     if (ds.chidmore) {
       ideasPaint();
-      gnSfx('tap');
+      playSound('tap');
       return;
     }
     if (ds.chidx) {
@@ -720,7 +710,7 @@ if (typeof document !== 'undefined') {
         E.dirty = true;
         ideasClose();
         repaint();
-        gnSfx('pop');
+        playSound('pop');
       }
       return;
     }
@@ -1197,7 +1187,7 @@ function view() {
       waitForModel();
       return s.replace(
         /<div id="chx">[\s\S]*$/,
-        `<div id="chx" class="maker-wait"><img src="${GN_LAVI_WAVE}" alt="Lavi"><p role="status">Getting your character ready…</p></div>`,
+        `<div id="chx" class="maker-wait"><img src="${LAVI_WAVE}" alt="Lavi"><p role="status">Getting your character ready…</p></div>`,
       );
     }
   } catch (e) {

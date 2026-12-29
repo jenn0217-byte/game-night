@@ -7,13 +7,7 @@
 (function () {
   const { esc } = L,
     TITLE = 'Doodle Duo';
-  const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-  const nm = (S, s) => esc((S.names || {})[s] || s);
-  const paint = (el, h) => {
-    if (el.__hk === h && el.firstChild) return false;
-    el.__hk = h;
-    return L.paint ? L.paint(el, h) : ((el.innerHTML = h), true);
-  };
+  const { playerColor, playerName, paintOnce } = L;
   const COL = [
       '#1E2233',
       '#FFFFFF',
@@ -656,13 +650,13 @@
     const p = S.pub;
     if (!p) return;
     if (p.phase === 'end' && p.gal) {
-      paint(
+      paintOnce(
         el,
         `<div class="ddtv"><div class="st"><div class="gal">${p.gal
           .slice(-8)
           .map(
             d =>
-              `<figure>${svgArt(d.a)}<figcaption>${esc(d.w.toUpperCase())}${d.ok ? ' ✓' : ''}<br><small>by ${nm(S, d.by)}</small></figcaption></figure>`,
+              `<figure>${svgArt(d.a)}<figcaption>${esc(d.w.toUpperCase())}${d.ok ? ' ✓' : ''}<br><small>by ${playerName(S, d.by)}</small></figcaption></figure>`,
           )
           .join('')}</div></div></div>`,
       );
@@ -674,14 +668,14 @@
       msg = '',
       cls = '';
     if (p.phase === 'pick') {
-      paper = doodling(`${nm(S, dr)} is picking a word`);
-      msg = `${nm(S, dr)}, pick a word on your phone`;
+      paper = doodling(`${playerName(S, dr)} is picking a word`);
+      msg = `${playerName(S, dr)}, pick a word on your phone`;
     } else if (p.phase === 'draw') {
-      paper = svgArt(p.ink) + (p.ink && p.ink.length ? '' : doodling(`${nm(S, dr)} is drawing`));
-      msg = `${nm(S, dr)} is drawing. No peeking at their phone!`;
+      paper = svgArt(p.ink) + (p.ink && p.ink.length ? '' : doodling(`${playerName(S, dr)} is drawing`));
+      msg = `${playerName(S, dr)} is drawing. No peeking at their phone!`;
     } else if (p.phase === 'guess') {
       paper = svgArt(p.ink);
-      msg = `${nm(S, gs)}, spell it on your phone${p.wrong ? `<small>${p.miss ? `Not ${esc(p.miss)}. Try again!` : `${p.wrong} wrong guess${p.wrong === 1 ? '' : 'es'}`}</small>` : ''}`;
+      msg = `${playerName(S, gs)}, spell it on your phone${p.wrong ? `<small>${p.miss ? `Not ${esc(p.miss)}. Try again!` : `${p.wrong} wrong guess${p.wrong === 1 ? '' : 'es'}`}</small>` : ''}`;
       if (p.miss && el.__miss !== p.k) {
         cls = 'miss';
         if (el.__missAt !== p.k) {
@@ -693,7 +687,7 @@
       paper = svgArt(p.ink);
       cls = p.last.ok ? 'ok' : 'no';
       msg = p.last.ok
-        ? `${nm(S, p.last.by)} got it: ${esc(p.last.word.toUpperCase())}!`
+        ? `${playerName(S, p.last.by)} got it: ${esc(p.last.word.toUpperCase())}!`
         : `It was ${esc(p.last.word.toUpperCase())}. Streak reset`;
     }
     let bl = '';
@@ -713,8 +707,8 @@
           }).join('')}</div>`
         : '';
     const row = (s, role) =>
-      `<div class="row ${((p.phase === 'draw' || p.phase === 'pick') && s === dr) || (p.phase === 'guess' && s === gs) ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${role}</span></div>`;
-    paint(
+      `<div class="row ${((p.phase === 'draw' || p.phase === 'pick') && s === dr) || (p.phase === 'guess' && s === gs) ? 'on' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<b>${playerName(S, s)}</b><span>${role}</span></div>`;
+    paintOnce(
       el,
       `<div class="ddtv${L.onePhone && (p.phase === 'guess' || p.phase === 'result') ? ' page' : ''}"><div class="st"><div class="paper ${cls}">${paper}</div><div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div>${marks}</div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div>${bl}<div class="msg ${cls}">${msg}</div></div></div></div>`,
     );
@@ -797,8 +791,8 @@
   } // the TV follows the pen while it moves
   function hookCanvas(el) {
     const cv = el.querySelector('canvas.dgcv');
-    if (!cv || cv.__h) return;
-    cv.__h = 1;
+    if (!cv || cv.drawnHtml) return;
+    cv.drawnHtml = 1;
     const box = cv.getBoundingClientRect();
     cv.width = Math.round(box.width * 2);
     cv.height = Math.round(box.height * 2);
@@ -809,7 +803,7 @@
     };
     cv.addEventListener('pointerdown', e => {
       e.preventDefault();
-      cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+      cv.setPointerCapture?.(e.pointerId);
       D.cur = { c: COL[D.c], w: SZ[D.s], p: pt(e) };
       cvDraw(cv);
     });
@@ -838,12 +832,12 @@
       v = S.priv || {};
     if (!p) return;
     if (!p.P.includes(me))
-      return paint(
+      return paintOnce(
         el,
         `<div class="ddph"><div class="wait"><b>Look at the TV</b><span>${TITLE} is on</span></div></div>`,
       );
     if (p.phase === 'end' || p.over)
-      return paint(
+      return paintOnce(
         el,
         `<div class="ddph"><div class="wait">${L.fig ? L.fig(me, 'cheer') : ''}<b>Good drawing!</b><span>${esc((p.over && p.over.summary) || '')}</span></div></div>`,
       );
@@ -860,14 +854,14 @@
     if (p.phase === 'pick')
       h = dr
         ? `${pill('Pick a word to draw', 1)}<div class="words">${(v.choices || []).map((w, i) => (w ? `<button data-a="dg" data-v='{"a":"word","i":${i}}'><b>${esc(w.toUpperCase())}</b><span>${['Easy', 'Medium', 'Hard'][i]}</span></button>` : '')).join('')}</div><div class="own"><input id="dgown" maxlength="20" placeholder="Or type your own" autocomplete="off"><button class="btn2" data-a="dgown">Draw it</button></div><button class="lnk" data-a="dg" data-v='{"a":"reroll"}'>New words</button>`
-        : `${pill(`${nm(S, p.drawer)} is picking a word`)}<div class="wait tall">${L.fig ? L.fig(p.drawer, 'happy') : ''}<b>Get ready to guess</b><span>🔥 Streak ${p.streak}</span></div>`;
+        : `${pill(`${playerName(S, p.drawer)} is picking a word`)}<div class="wait tall">${L.fig ? L.fig(p.drawer, 'happy') : ''}<b>Get ready to guess</b><span>🔥 Streak ${p.streak}</span></div>`;
     else if (p.phase === 'draw')
       h = dr
         ? `<div class="wd">Draw: <b>${esc(String(v.word || '').toUpperCase())}</b></div><div class="cvw"><canvas class="dgcv"></canvas></div><div class="tools">${COL.map((c, i) => `<button class="c ${D.c === i ? 'on' : ''}" style="--c:${c}" data-a="dgc" data-i="${i}" aria-label="Color ${i + 1}"></button>`).join('')}</div><div class="tools">${SZ.map((s, i) => `<button class="z ${D.s === i ? 'on' : ''}" data-a="dgz" data-i="${i}" aria-label="Brush ${i + 1}"><i style="width:${4 + i * 6}px;height:${4 + i * 6}px"></i></button>`).join('')}<button class="btn2 lt" data-a="dgundo">↶ Undo</button><button class="btn2 lt" data-a="dgclear">Clear</button><button class="btn2 pk" data-a="dgsend">Send</button></div>`
-        : `${pill(`${nm(S, p.drawer)} is drawing`)}<div class="dgsee">${svgArt(p.ink)}${p.ink && p.ink.length ? '' : '<span>Their drawing shows up here</span>'}</div><div class="dgsub">Get your guess ready</div>`;
+        : `${pill(`${playerName(S, p.drawer)} is drawing`)}<div class="dgsee">${svgArt(p.ink)}${p.ink && p.ink.length ? '' : '<span>Their drawing shows up here</span>'}</div><div class="dgsub">Get your guess ready</div>`;
     else if (p.phase === 'guess') {
       if (dr)
-        h = `${pill(`${nm(S, p.guesser)} is guessing`)}<div class="dgsee">${svgArt(p.ink)}</div><div class="wait"><b>${esc(String(v.word || '').toUpperCase())}</b><span>Fingers crossed${p.wrong ? ` · ${p.wrong} wrong` : ''}</span></div>`;
+        h = `${pill(`${playerName(S, p.guesser)} is guessing`)}<div class="dgsee">${svgArt(p.ink)}</div><div class="wait"><b>${esc(String(v.word || '').toUpperCase())}</b><span>Fingers crossed${p.wrong ? ` · ${p.wrong} wrong` : ''}</span></div>`;
       else {
         const bank = v.bank || [],
           w = String(v.word || '');
@@ -904,7 +898,7 @@
       (v.choices || []).join();
     if (el.__dgk !== key || !el.firstChild) {
       el.__dgk = key;
-      el.__hk = null;
+      el.drawnPage = null;
       el.innerHTML = `<div class="ddph">${h}</div>`;
     }
     hookCanvas(el);
@@ -912,7 +906,7 @@
   function act(a, b, S) {
     const p = S && S.pub,
       v = (S && S.priv) || {};
-    L.buzz && L.buzz(12);
+    L.buzz?.(12);
     const el = document.getElementById('gm'),
       rer = () => {
         el.__dgk = null;
@@ -920,11 +914,7 @@
       };
     if (a === 'dg') {
       let m = null;
-      try {
-        m = JSON.parse(b.dataset.v);
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => (m = JSON.parse(b.dataset.v)));
       if (!m) return;
       const x = m.a;
       delete m.a;
@@ -958,11 +948,11 @@
     }
     if (a === 'dgsend') {
       if (!D.strokes.length) {
-        L.sfx && L.sfx('buzz');
+        L.sfx?.('buzz');
         return;
       }
       L.g('art', { strokes: D.strokes });
-      L.sfx && L.sfx('pop');
+      L.sfx?.('pop');
       return;
     }
     if (a === 'dgt') {

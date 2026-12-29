@@ -434,11 +434,7 @@
       .map(s => s.trim())
       .filter(Boolean)) {
       let b = raw;
-      try {
-        b = raw.normalize('NFD').replace(/[̀-ͯ]/g, '');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (b = raw.normalize('NFD').replace(/[̀-ͯ]/g, '')));
       const w = b.toUpperCase().replace(/[^A-Z]/g, '');
       const d = b
         .toUpperCase()
@@ -476,12 +472,10 @@
   wsOnHtml((html, g) => (g.type === 'ws' ? dispHtml(html, g) : html));
 
   const msg0 = instead(wsMsg, function (html, cls, ms) {
-    try {
+    attempt(() => {
       if (typeof html === 'string' && html.indexOf('<b>') >= 0)
         html = html.replace(/<b>([A-Z]+)<\/b>/g, (m, w) => '<b>' + esc(J.disp(w)) + '</b>');
-    } catch (e) {
-      report(e);
-    }
+    });
     return msg0.call(this, html, cls, ms);
   });
   /* long names shrink, then wrap */
@@ -559,30 +553,25 @@
       d.style.left = `clamp(${hw}px,${(2.4 + 95.2 * cx).toFixed(2)}%,calc(100% - ${hw}px))`;
       d.style.top = '-6px';
       b.appendChild(d);
-      const rm = GN_RM;
+      const rm = LESS_MOTION;
       let a = null;
-      try {
-        a = d.animate(
-          rm
-            ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }]
-            : [
-                { opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' },
-                { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)', offset: 0.16, easing: 'ease-out' },
-                { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.28 },
-                { opacity: 1, transform: 'translate(-50%,-70%) scale(1)', offset: 0.75, easing: 'ease-in' },
-                { opacity: 0, transform: 'translate(-50%,-95%) scale(.96)' },
-              ],
-          { duration: 760, easing: 'linear', fill: 'both' },
-        );
-      } catch (e) {
-        report(e);
-      }
+      attempt(
+        () =>
+          (a = d.animate(
+            rm
+              ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }]
+              : [
+                  { opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' },
+                  { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)', offset: 0.16, easing: 'ease-out' },
+                  { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.28 },
+                  { opacity: 1, transform: 'translate(-50%,-70%) scale(1)', offset: 0.75, easing: 'ease-in' },
+                  { opacity: 0, transform: 'translate(-50%,-95%) scale(.96)' },
+                ],
+            { duration: 760, easing: 'linear', fill: 'both' },
+          )),
+      );
       const off = () => {
-        try {
-          d.remove();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => d.remove());
       };
       if (a) {
         a.onfinish = off;
@@ -633,7 +622,7 @@
       else run();
     }, 1500);
   }
-  try {
+  attempt(() => {
     if (G.ws.stage)
       G.ws.stage.scene = function () {
         const v = GJ && GJ[vk()];
@@ -643,9 +632,7 @@
         /* plain solid shapes only (a copy of the real felt / wood gradients in the sliding cover cost extra frames at 4x CPU) */
         return `<div style="position:absolute;left:${l}px;top:${t}px;width:${B}px;height:${B}px;border-radius:18px;background:#A8723C"><div style="position:absolute;left:8px;top:8px;right:8px;bottom:8px;border-radius:11px;background:#FFF8E8"></div></div><div style="position:absolute;left:${ul}px;top:${ut}px;width:${uw}px;height:${uh}px;border-radius:16px;background:rgba(0,0,0,.2)"></div>`;
       };
-  } catch (e) {
-    report(e);
-  }
+  });
   /* after every render */
   wsOnDraw((g, fresh) => {
     if (g && g.status === 'active')
@@ -667,7 +654,7 @@
   });
   /* Reduce Motion at GO, words straight in (never an empty pill) */
   function rmChips() {
-    if (!GN_RM) return;
+    if (!LESS_MOTION) return;
     const ul = document.getElementById('ws-chips');
     if (!ul) return;
     for (const li of ul.children) {

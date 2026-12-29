@@ -159,13 +159,11 @@
     if (window.GamePlayers3d && GamePlayers3d.ready !== false) {
       GamePlayers3d.hideAll(C);
       line.forEach((s, i) => {
-        try {
+        attempt(() => {
           const m = LOOK[C.mood],
             g = GamePlayers3d.fig(C, s, i ? m[2] : m[1], { h: i ? 1.42 : 1.55, yaw: -X[i] * 0.16, lite: true });
           if (g) g.position.set(X[i], 0, i ? (i > 2 ? 0.1 : 0.35) : 0.75);
-        } catch (error) {
-          report(error);
-        }
+        });
       });
     }
     clearTimeout(offT);
@@ -204,11 +202,7 @@
     W.crW = 1;
     const m = C.figures3D || {};
     for (const s in m) m[s].wrap.visible = true;
-    try {
-      W.R.compile(C.scene, C.cam);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => W.R.compile(C.scene, C.cam));
     for (const s in m) m[s].wrap.visible = false;
   }
   function frame(W, now) {

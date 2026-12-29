@@ -118,12 +118,10 @@ const TurnWait = {
       this.stop();
       return;
     }
-    try {
+    attempt(() => {
       const T = G[g.type];
       if (T.holdDing && T.holdDing(g)) this.ding = false;
-    } catch (e) {
-      report(e);
-    }
+    });
     document.body.classList.add('gntw');
     this.iv = setInterval(() => this.poll(), 100);
   },
@@ -156,7 +154,7 @@ const TurnWait = {
       setTimeout(
         () => {
           const c = cur();
-          if (c && c.id === was && c.turn === me && c.status === 'active') gnSfx('ding');
+          if (c && c.id === was && c.turn === me && c.status === 'active') playSound('ding');
         },
         quick ? 0 : 60,
       );
@@ -177,7 +175,7 @@ const TurnWait = {
       this.stop();
       setTimeout(() => {
         const c = cur();
-        if (c && c.id === id && c.turn === me && c.status === 'active') gnSfx('ding');
+        if (c && c.id === id && c.turn === me && c.status === 'active') playSound('ding');
       }, 0);
       return g;
     }
@@ -223,7 +221,7 @@ document.addEventListener(
 );
 window.TurnWait = TurnWait;
 
-const GNSTL = {
+const RunningAnimations = {
   q: '.tcap,.fpill,.fhelp,.dab,.fcard,.dcap,.fcap,.icap,.gp-sheet,.mtpiece.new,.fmsg small,.lp-pill',
   k(e) {
     const p = e.parentElement;
@@ -264,13 +262,11 @@ const GNSTL = {
       const t = o.m.get(this.k(e));
       if (t == null) continue;
       for (const a of this.a(e))
-        try {
+        attempt(() => {
           const d = a.effect.getComputedTiming().endTime;
           if (t >= d) a.finish();
           else a.currentTime = t;
-        } catch (e) {
-          report(e);
-        }
+        });
     }
   },
 };
@@ -279,11 +275,7 @@ function render(...args) {
 }
 function plainRender() {
   gcApply();
-  try {
-    pushWatch();
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => pushWatch());
   if (drag) {
     ui.needRender = true;
     return;
@@ -298,11 +290,7 @@ function plainRender() {
     pos = fid ? ae.selectionStart : null;
   const g = TurnWait.view(cur());
   let stl = null;
-  try {
-    stl = GNSTL.snap(v);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (stl = RunningAnimations.snap(v)));
   if (route.screen === 'settings' && me) {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
@@ -340,21 +328,17 @@ function plainRender() {
           throw e;
         }
         if (can) {
-          try {
+          attempt(() => {
             M(v, h, pp);
             ok = true;
-          } catch (e) {
-            report(e);
-          }
+          });
           if (!ok) {
             M.begin(false);
             h = T.view(g);
-            try {
+            attempt(() => {
               M(v, h, pp);
               ok = true;
-            } catch (e) {
-              report(e);
-            }
+            });
           }
         }
         if (!ok) v.innerHTML = h;
@@ -368,11 +352,7 @@ function plainRender() {
     else cvDestroy();
     if (G[g.type].after) G[g.type].after(g);
     shellGame(g);
-    try {
-      boardZoom(g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => boardZoom(g));
     if (!(g.status === 'done' && g.type === 'life')) CH.resultMoment(g);
   } else {
     document.body.classList.remove('ingame');
@@ -386,26 +366,13 @@ function plainRender() {
     const el = document.getElementById(fid);
     if (el) {
       el.focus();
-      try {
-        el.setSelectionRange(pos, pos);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => el.setSelectionRange(pos, pos));
     }
   }
-  if (stl)
-    try {
-      GNSTL.keep(v, stl);
-    } catch (e) {
-      report(e);
-    }
+  if (stl) attempt(() => RunningAnimations.keep(v, stl));
   if (route.screen === 'game') practiceHandoff();
   shellNotify();
-  try {
-    hereBeat();
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => hereBeat());
   {
     let ps = document.getElementById('profov');
     if (ui.prof && me) {
@@ -417,14 +384,12 @@ function plainRender() {
       ps.innerHTML = profSheet(ui.prof);
     } else if (ps) ps.remove();
   }
-  try {
+  attempt(() => {
     achCheck();
     holApply();
     netBar();
-    gnBadge();
-  } catch (e) {
-    report(e);
-  }
+    updateBadge();
+  });
   if (navSnapEl) {
     navSnapEl.classList.add(ui.navDir > 0 ? 'fwd' : 'back');
     document.body.appendChild(navSnapEl);
@@ -440,20 +405,14 @@ function plainRender() {
     navSlide(ui.navDir);
     ui.navDir = 0;
   }
-  try {
-    gbarTint();
-  } catch (e) {
-    report(e);
-  }
-  try {
+  attempt(() => gbarTint());
+  attempt(() => {
     if (ui.tour) {
       const tw = document.getElementById('tourwrap');
       if (tw) tw.hidden = route.screen === 'chars';
       else tourPaint();
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   if (ui.enter) {
     ui.enter = false;
     const gE = route.screen === 'game' ? cur() : null,
@@ -537,7 +496,7 @@ const TAPS = {
   'ch-back'() {
     const E = CH.editing();
     if (E.dirty && !window.skippedWelcome && !window.leaveWithoutAsking) {
-      gnKeepAsk();
+      askToKeepLook();
       return;
     }
     window.leaveWithoutAsking = 0;
@@ -546,7 +505,7 @@ const TAPS = {
       store.setChar(me, d);
       if (window.skippedWelcome) {
         window.skippedWelcome = 0;
-        gnSaved();
+        showSaved();
         return;
       }
       toast('Saved your character');
@@ -557,10 +516,10 @@ const TAPS = {
   },
   async 'ch-save'() {
     const d = CH.save();
-    await gnSoon(store.setChar(me, d));
+    await withinTime(store.setChar(me, d));
     if (window.skippedWelcome) {
       window.skippedWelcome = 0;
-      gnSaved();
+      showSaved();
       return;
     }
     toast('Saved your character');
@@ -573,7 +532,7 @@ const TAPS = {
   dark() {
     const on = !document.documentElement.classList.contains('dark');
     Saved.set('gn-dark', on ? 'on' : 'off');
-    gnDark();
+    isDark();
     render();
   },
   settings() {
@@ -636,27 +595,23 @@ const TAPS = {
     render();
   },
   'set-buzz'(t) {
-    gnBuzz(t.dataset.v === 'on');
+    setBuzz(t.dataset.v === 'on');
     if (t.dataset.v === 'on') {
       navigator.vibrate(30);
     }
     render();
   },
   'set-snd'(t) {
-    gnMute(t.dataset.v === 'off');
+    setMuted(t.dataset.v === 'off');
     render();
   },
   'set-mus'(t) {
-    try {
-      MenuMusic.set(t.dataset.v);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => MenuMusic.set(t.dataset.v));
     render();
   },
   'set-dark'(t) {
     Saved.set('gn-dark', t.dataset.v);
-    gnDark();
+    isDark();
     render();
   },
   'set-hol'(t) {
@@ -680,8 +635,8 @@ const TAPS = {
     render();
   },
   mute() {
-    gnMute(!SoundState.muted);
-    if (!SoundState.muted) gnSfx('ding');
+    setMuted(!SoundState.muted);
+    if (!SoundState.muted) playSound('ding');
     toast(SoundState.muted ? 'Sound and vibration off' : 'Sound and vibration on');
     renderChips();
   },
@@ -715,7 +670,7 @@ const TAPS = {
   },
   pface(t) {
     const k = t.dataset.k || null;
-    if (!k || k === window.GN_ROOM) {
+    if (!k || k === window.FAMILY_ROOM) {
       ui.roomF = k;
       Visit.set('gn-roomf', k || '');
       render();
@@ -794,20 +749,12 @@ const TAPS = {
     render();
   },
   'tour-done'() {
-    try {
-      Saved.set('gn-tour-' + ui.tour.pk, '1');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => Saved.set('gn-tour-' + ui.tour.pk, '1'));
     ui.tour = null;
     tourPaint();
   },
   async 'tour-game'(t) {
-    try {
-      Saved.set('gn-tour-' + ui.tour.pk, '1');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => Saved.set('gn-tour-' + ui.tour.pk, '1'));
     ui.tour = null;
     tourPaint();
     const k = t.dataset.k;
@@ -822,7 +769,7 @@ const TAPS = {
       r = t.dataset.k;
     closeModal();
     if (!k) return;
-    if (r === window.GN_ROOM) {
+    if (r === window.FAMILY_ROOM) {
       if (NOSHEET.has(k) && G[k]) {
         await G[k].start();
         return;
@@ -900,7 +847,7 @@ const TAPS = {
     scrollTo(0, ui.homeY || 0);
   },
   open(t) {
-    if (t.dataset.room && t.dataset.room !== window.GN_ROOM) {
+    if (t.dataset.room && t.dataset.room !== window.FAMILY_ROOM) {
       roomSwitch(t.dataset.room, { open: t.dataset.id });
       return;
     }
@@ -934,13 +881,11 @@ const TAPS = {
     closeModal();
     if (g && g.status === 'active') {
       const p = { status: 'done', winner: other(me), resigned: me, updatedAt: now(), finishedAt: now() };
-      try {
+      attempt(() => {
         clearTimeout((store.pend[g.id] || {}).t);
         delete store.pend[g.id];
         undoBar();
-      } catch (e) {
-        report(e);
-      }
+      });
       await store.run(
         db => db.doc('games/' + g.id).update(p),
         () => {
@@ -999,16 +944,14 @@ const TAPS = {
       return;
     }
     me = t.dataset.p;
-    try {
+    attempt(() => {
       Saved.set('gn2-me', me);
-      const rr = PPL.rooms.find(x => x.k === window.GN_ROOM);
+      const rr = PPL.rooms.find(x => x.k === window.FAMILY_ROOM);
       if (rr) {
         rr.seat = me;
         pplSave();
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     closeModal();
     ui.g = {};
     cvDestroy();

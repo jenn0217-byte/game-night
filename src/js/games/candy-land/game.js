@@ -632,7 +632,7 @@ function cdlPlan(mv) {
   const pts = [],
     a = mv.from == null ? -1 : mv.from,
     b = mv.to;
-  let per = CDL_HOP / gnSpeed(),
+  let per = CDL_HOP / animationSpeed(),
     kind = 'hop';
   if (mv.still || mv.over || mv.swap) return { pts: [cdlXY(a)], per, kind };
   if (mv.card[0] === 'p') {
@@ -889,7 +889,7 @@ function cdlRun(g, A) {
         lift = pl.kind === 'hop' ? Math.sin(u * Math.PI) * 7 : 2;
         if (A.hk !== k) {
           A.hk = k;
-          gnFx('note', { pitch: 1 + k * 0.06 });
+          playEffect('note', { pitch: 1 + k * 0.06 });
         }
       } else if (cut && t < T2) {
         const u = io((t - T1) / 1100);
@@ -898,7 +898,7 @@ function cdlRun(g, A) {
         if (!A.rb) {
           A.rb = 1;
           el.classList.add('cdlrbw');
-          gnFx('whoosh');
+          playEffect('whoosh');
           setTimeout(() => el.classList.remove('cdlrbw'), 1300);
         }
       } else {
@@ -933,8 +933,8 @@ function cdlRun(g, A) {
 function cdlLand(g, mv) {
   const sc = document.querySelector('.gp-cdl .gp-mid');
   if (!sc) return;
-  gnSparkle(document.getElementById('cdl-pw-' + mv.by), 12);
-  gnFx('pop');
+  sparkleOver(document.getElementById('cdl-pw-' + mv.by), 12);
+  playEffect('pop');
   if (g.status === 'done' && mv.to >= CDL_N) {
     const c = document.getElementById('cdl-cap');
     if (c) c.classList.add('show');

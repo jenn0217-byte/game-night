@@ -700,11 +700,7 @@ function youPlace(m, wrap, top, on) {
 const LIGHT_HB = [0, 2, 4, 5, 6];
 function botChar(key) {
   let base = {};
-  try {
-    base = window.CH && window.CH.get ? window.CH.get('p3') : {};
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => (base = window.CH && window.CH.get ? window.CH.get('p3') : {}));
   let h = 2166136261;
   for (const ch of String(key)) {
     h ^= ch.charCodeAt(0);
@@ -931,12 +927,7 @@ function botSwap(w, items, n, h) {
         if (!o) continue;
         o.userData.gfNow = 1;
         o.userData.fig = 1;
-        if (w.shine)
-          try {
-            w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) });
-          } catch (error) {
-            report(error);
-          }
+        if (w.shine) attempt(() => w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }));
         const r = GN.rec(w, it.seat);
         if (r && r.wrap) r.wrap.visible = false;
         else o.visible = false;
@@ -956,26 +947,20 @@ function botSwap(w, items, n, h) {
     const mv = tn - (u.mvT || -999) < 140;
     u.bp = { x: gp.x, z: gp.z };
     let o = null;
-    try {
-      o = GN.fig(w, it.seat, it.mv ? it.mv : it.mood && it.mood !== 'set' ? it.mood : mv ? 'walk' : 'idle', {
-        h,
-        yaw: it.yaw,
-        kit: it.kit,
-        char: botChar(it.seat),
-      });
-    } catch (error) {
-      report(error);
-    }
+    attempt(
+      () =>
+        (o = GN.fig(w, it.seat, it.mv ? it.mv : it.mood && it.mood !== 'set' ? it.mood : mv ? 'walk' : 'idle', {
+          h,
+          yaw: it.yaw,
+          kit: it.kit,
+          char: botChar(it.seat),
+        })),
+    );
     if (!o) continue;
     if (!o.userData.gfNow) {
       o.userData.gfNow = 1;
       o.userData.fig = 1;
-      if (w.shine)
-        try {
-          w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) });
-        } catch (error) {
-          report(error);
-        }
+      if (w.shine) attempt(() => w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }));
     }
     used.add(it.seat);
     it.g.visible = false;
@@ -991,11 +976,7 @@ function botSwap(w, items, n, h) {
       r.p.mixer.timeScale = mv ? 1.8 : 1;
       if (!r.__ofs) {
         r.__ofs = 1;
-        try {
-          r.p.mixer.update(Math.random() * 3);
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => r.p.mixer.update(Math.random() * 3));
       }
     }
   } // idles out of step, so the team doesn't move as one
@@ -1078,12 +1059,10 @@ function fansUp(w) {
     if (o.isInstancedMesh && o.geometry && o.geometry.type === 'CapsuleGeometry') list.push(o);
   });
   for (const im of list) {
-    try {
+    attempt(() => {
       const gp = im.geometry.parameters;
       if (gp && gp.capSegments > 2) im.geometry = new T.CapsuleGeometry(gp.radius, gp.length, 2, 6); // lighter crowd
-    } catch (error) {
-      report(error);
-    }
+    });
     const n = im.count,
       base = new Float32Array(n * 3),
       ph = new Float32Array(n);
@@ -1187,7 +1166,7 @@ function warmFx(w) {
   if (performance.now() - w.fxT0 < 2000) return;
   w.fxWarm = 1;
   const T = w.T;
-  try {
+  attempt(() => {
     cfPool(w, 'cf', new T.PlaneGeometry(0.32, 0.2), 1600);
     cfPool(w, 'cs', new T.PlaneGeometry(0.09, 1.1), 300);
     fwBurst(w, new T.Vector3(0, -400, 0), ['#ffffff'], 1, 0.01, 0.05);
@@ -1216,18 +1195,12 @@ function warmFx(w) {
       m.count = 0;
     });
     w.fxProg = w.R.info.programs.length;
-  } catch (error) {
-    report(error);
-  }
+  });
 }
 
 // The crowd cheers, and banners hang and wave
 function fansTick(w, now, hype) {
-  try {
-    warmFx(w);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => warmFx(w));
   if (!w.fans) return;
   w.fanF = (w.fanF || 0) + 1;
   if (!hype && w.fanF % 2) return;
@@ -1692,7 +1665,7 @@ function hitStop(w, host, now, key) {
     {
       w.hsT = now + 260;
       w.hsShake = 1;
-      try {
+      attempt(() => {
         let fl = host.querySelector(':scope>.lvflash');
         if (!fl) {
           fl = document.createElement('div');
@@ -1701,9 +1674,7 @@ function hitStop(w, host, now, key) {
           host.appendChild(fl);
         }
         fl.animate([{ opacity: 0.75 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
-      } catch (error) {
-        report(error);
-      }
+      });
     }
   }
   if (w.hsT && now < w.hsT) return true;
@@ -2818,11 +2789,7 @@ function draw(w, S, info, now, dt) {
       w.fans = w.fans || [];
       API.err.push('fans ' + e.message);
     }
-    try {
-      grassDetail(T, w.pitch.material, 0.9, 0.8);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => grassDetail(T, w.pitch.material, 0.9, 0.8));
   } // people-like fans, grass up close
   dressStadium(w, S, info, T);
   const celOn = S.cel && S.ph === 'after' && !S.rp && S.t - S.cel.t < 3.2,
@@ -2847,19 +2814,11 @@ function draw(w, S, info, now, dt) {
     w.cnT = S.cel.t;
     const C = S.P[S.cel.i],
       kt = info.KITS[S.cel.team ? S.M.op.kit : S.M.my.kit];
-    try {
-      party(w, { x: C.x, z: C.y }, [kt[0], kt[1], '#ffffff', '#ffd447', '#ff6fae']);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => party(w, { x: C.x, z: C.y }, [kt[0], kt[1], '#ffffff', '#ffd447', '#ff6fae']));
   }
   if (fin && w.finP && w.finT && now - w.finT > 1600 && (!w.cnF || now - w.cnF > 1800)) {
     w.cnF = now;
-    try {
-      party(w, { x: w.finP.x, z: w.finP.y }, ['#ffffff', '#ffd447', '#ff6fae', '#7ec8ff', '#9be37a'], 60);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => party(w, { x: w.finP.x, z: w.finP.y }, ['#ffffff', '#ffd447', '#ff6fae', '#7ec8ff', '#9be37a'], 60));
   }
   if (!fin) w.cnF = 0;
   if (celOn || fin) {
@@ -3002,7 +2961,7 @@ function draw(w, S, info, now, dt) {
     if (API.err.length < 8) API.err.push('kick ' + e.message);
   }
   if (w.closeOn || S.rp)
-    try {
+    attempt(() => {
       hideNear(
         w,
         S.rp ? 3 : 6.5,
@@ -3011,9 +2970,7 @@ function draw(w, S, info, now, dt) {
         w.closeOn ? 0.35 : 0.8,
         w.closeOn ? true : 'edge',
       ); /* replay: near players at the frame edge step out: anyone nearer than the ball steps out, so nobody is cut at the edge */ /* in a close-up anyone nearer the camera than the scorer steps out */
-    } catch (error) {
-      report(error);
-    } // nobody between the replay camera and the ball
+    }); // nobody between the replay camera and the ball
   // held upright the phone shows the middle of the picture, so the picture slides to keep the ball in view
   {
     const D9 = document.documentElement,
@@ -3029,7 +2986,7 @@ function draw(w, S, info, now, dt) {
     if (w.cv.style.transform !== t9) w.cv.style.transform = t9;
   }
   figCull(w);
-  window.batchDrawing && window.batchDrawing(w.T, w.sc);
+  window.batchDrawing?.(w.T, w.sc);
   // a long phone held sideways gets a wider picture, no dark strips
   if (document.documentElement.classList.contains('tv3d')) {
     const a9 = w.cv.clientHeight ? Math.max(16 / 9, w.cv.clientWidth / w.cv.clientHeight) : 0;
@@ -3059,8 +3016,8 @@ function hud(host, S, info, now) {
     k1 = K[M.op.kit],
     set = (sel, html) => {
       const e = h.querySelector(sel);
-      if (e.__h !== html) {
-        e.__h = html;
+      if (e.drawnHtml !== html) {
+        e.drawnHtml = html;
         e.innerHTML = html;
       }
       return e;
@@ -3131,7 +3088,7 @@ function hud(host, S, info, now) {
       M = S.M,
       wt = fin ? winT(S) : -1;
     const t = !fin ? '' : wt === -1 ? "It's a tie!" : (wt ? M.op.name : M.my.name) + ' won!';
-    try {
+    attempt(() =>
       winRibbon(
         h,
         !!fin && true,
@@ -3139,10 +3096,8 @@ function hud(host, S, info, now) {
         fin
           ? `${M.my.name} ${M.sc[0]} - ${M.sc[1]} ${M.op.name}${S.pens ? ` (pens ${S.pens.k[0]}-${S.pens.k[1]})` : ''}`
           : '',
-      );
-    } catch (error) {
-      report(error);
-    }
+      ),
+    );
     h.classList.toggle('won', !!fin);
   } // shared win ribbon
   {
@@ -3470,11 +3425,7 @@ API.frame = function (el, S, now, info) {
   }
   const dt = Math.min(0.05, (now - W.t) / 1000);
   W.t = now;
-  try {
-    info = teamKits(S, info);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => (info = teamKits(S, info)));
   try {
     if (hitStop(W, host, now, S.cel && S.cel.t)) {
       W.R.render(W.sc, W.cam);

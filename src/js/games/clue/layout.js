@@ -41,12 +41,10 @@ function clueAfter(g) {
   const key = 'gn-clue-tok-' + g.id;
   let prev = ui.g.tokPrev;
   if (!prev) {
-    try {
+    attempt(() => {
       const v = Saved.get(key);
       if (v) prev = JSON.parse(v);
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   const nowTok = { ...g.tok, ...(g.wpn || {}) },
     from = {},
@@ -155,7 +153,7 @@ const clueDie = (n, cls = '', g) => {
   const F = g ? kqFaces(g) : [n];
   return F.map((f, i) => `<span class="cdie ${cls}"${i ? '' : ' id="clue-die"'}>${pipsHtml(f)}</span>`).join('');
 };
-const gnMk = (k, h, i, z) => (window.markPiece ? window.markPiece(k, h, i, z) : h);
+const markedPiece = (k, h, i, z) => (window.markPiece ? window.markPiece(k, h, i, z) : h);
 /* the header drawer is closed almost always: its panels are only brought up to date while it is open */
 document.addEventListener(
   'toggle',

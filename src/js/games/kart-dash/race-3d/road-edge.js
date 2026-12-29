@@ -11,8 +11,7 @@ function buildEdge(G, X, TR, root, theme) {
   const grassy = /sunny|jungle|beach|volcano/.test(id),
     snowy = id === 'snow',
     sandy = id === 'desert';
-  let sd = 99;
-  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const r = randomFrom(99);
   const room = i => TR.room[Math.min(i, TR.N)] || 9;
   // tyre walls
   const tyreG = new T.TorusGeometry(0.32, 0.14, 8, 16).rotateX(Math.PI / 2),

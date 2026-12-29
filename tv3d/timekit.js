@@ -33,10 +33,10 @@
    * better shared clock. lib.js sets L.off from one ping every 10 s (half the round trip is guessed,
    * so one slow trip through the Funnel can shift the clock by 100+ ms). Here we listen to the same
    * pongs, keep the last ~24 with their round trips, and use the 3 fastest (NTP style): those were
-   * the least delayed, so their halves are the most honest.
+   * the least delayed, so their halves are the most honest. One that took much longer than the fastest is left out.
    */
   const CK = { s: [] };
-  function ckListen() {
+  function listenToClock() {
     const ws = L.ws;
     if (!ws || ws.__tmk) return;
     ws.__tmk = 1;
@@ -55,13 +55,14 @@
       CK.s.push({ at: t, rtt, off: m.now + rtt / 2 - t });
       if (CK.s.length > 24) CK.s.shift();
     });
+    setTimeout(() => sync(8), 200); // a good clock from the first ball on, not after half a minute
   }
-  function ckBest() {
+  function bestClock() {
     const t = Date.now(),
       r = CK.s
         .filter(x => t - x.at < 180000)
         .sort((a, b) => a.rtt - b.rtt)
-        .slice(0, 3);
+        .filter((x, i, l) => i < 3 && x.rtt <= l[0].rtt * 1.3 + 15);
     if (!r.length) return null;
     return { off: r.reduce((a, x) => a + x.off, 0) / r.length, rtt: r[0].rtt, n: CK.s.length };
   }
@@ -69,30 +70,25 @@
     if (L.__tmkOff) return;
     L.__tmkOff = 1;
     let raw = L.off || 0;
-    try {
+    attempt(() =>
       Object.defineProperty(L, 'off', {
         configurable: true,
         get() {
-          const b = ckBest();
+          const b = bestClock();
           return b && b.n >= 3 ? b.off : raw;
         },
         set(v) {
           raw = v;
-          try {
-            ckListen();
-          } catch (error) {
-            report(error);
-          }
+          attempt(() => listenToClock());
         },
-      });
-    } catch (error) {
-      report(error);
-    }
+      }),
+    );
+    listenToClock();
   })();
   /* a burst of pings (n, spaced 90 ms) so the clock is good before a timing game starts. Safe to call often. */
   function sync(n) {
     try {
-      ckListen();
+      listenToClock();
       const ws = L.ws;
       if (!ws || ws.readyState !== 1) return;
       for (let i = 0; i < (n || 6); i++)
@@ -126,6 +122,8 @@
       held = null,
       cool = 0,
       iv;
+    // o.load: { before (ms), under (deg/s) }: bringing the bat back while the ball is still far away is not a swing
+    const loading = s => !!o.load && s.pk < o.load.under && o.wait() > o.load.before;
     const tick = () => {
       if (!K.MO.ok) return;
       const S = K.MO.s,
@@ -154,7 +152,7 @@
             sw.pk = v;
             sw.tp = x.t;
           }
-          if (early && !sw.fired && v >= early) {
+          if (early && !sw.fired && v >= early && !loading(sw)) {
             sw.fired = true;
             sw.tf = x.t;
             held = null;
@@ -163,11 +161,14 @@
           if (v < sw.pk * 0.55 || x.t - sw.t0 > 420) {
             if (sw.fired) {
               try {
-                o.onPower && o.onPower(pw(sw.pk), sw);
+                o.onPower?.(pw(sw.pk), sw);
               } catch (e) {
                 console.error(e);
               }
               dbg(sw);
+            } else if (loading(sw)) {
+              sw = null;
+              continue;
             } else {
               const wait = (o.wait && o.wait()) || 0; // ms until the ball is there
               if (held && sw.pk < held.sw.pk) {
@@ -205,8 +206,8 @@
       }
     };
     const dbg = s => {
-      try {
-        const b = ckBest();
+      attempt(() => {
+        const b = bestClock();
         L.g('dbg', {
           r: {
             pk: Math.round(s.pk),
@@ -221,9 +222,7 @@
             .map(x => [Math.round(x.t - s.t0), Math.round(x.a), Math.round(x.b), Math.round(x.g)]),
           ua: navigator.userAgent.slice(0, 80),
         });
-      } catch (error) {
-        report(error);
-      }
+      });
     };
     const fire = s => {
       const at = L.now() - (now() - s.tp),
@@ -243,11 +242,7 @@
     };
     // read each motion sample the moment it lands (the 25 ms timer alone added up to 25 ms of lag)
     const onMo = () => {
-      try {
-        tick();
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => tick());
     };
     if (early) addEventListener('devicemotion', onMo);
     iv = setInterval(tick, 25);
@@ -267,7 +262,7 @@
       if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion();
       d = { id: e.pointerId, y: e.clientY, t: now(), at: L.now() };
       el.classList.add('dn');
-      L.buzz && L.buzz(12);
+      L.buzz?.(12);
       if (!o.swipe) {
         const x = d;
         d = null;
@@ -311,15 +306,17 @@
       return n > 1e-6 ? v.map(x => x / n) : null;
     };
   const PUNCH_LOOK = 90, // ms of a punch seen before its kind is decided
+    PUNCH_LONGEST = 1800, // ms
     PUNCH_TURN = 330; // deg/s
   function punchKind(t0) {
     // turning level = hook, turning up or pushing up = uppercut. Rolling the fist over is part of any punch.
     const near = AC.filter(x => x.t > t0 - 40),
-      still = AC.filter(x => x.t > t0 - 450 && x.t < t0 - 30 && x.gx != null),
-      mean = l => ['gx', 'gy', 'gz'].map(k => l.reduce((a, x) => a + x[k], 0) / l.length),
+      ready = AC.filter(x => x.t > t0 - 160 && x.t < t0 - 10 && x.gx != null && x.x != null),
+      // which way is up: the pull with the hand's own push taken out, so it also holds right after another punch
+      pull = ready.reduce((a, x) => [a[0] + x.gx - x.x, a[1] + x.gy - x.y, a[2] + x.gz - x.z], [0, 0, 0]),
       turn = K.MO.s.filter(x => x.t > t0 - 160),
       sign = window.PhoneMotion && PhoneMotion.ios ? -1 : 1,
-      up = still.length ? unit(mean(still).map(v => v * sign)) : null,
+      up = unit(pull.map(v => v * sign)),
       push = near.reduce((a, x) => (Math.hypot(x.x, x.y, x.z) > Math.hypot(...a) ? [x.x, x.y, x.z] : a), [0, 0, 0]),
       out = unit(push.map(v => v * sign));
     const most = f => turn.reduce((a, y) => Math.max(a, Math.abs(f([y.b, y.g, y.a]))), 0);
@@ -366,6 +363,7 @@
           const c = cross(w, u);
           return u.map((k, i) => k - c[i] * dt);
         };
+      if (hit && x.t - prev > 60) hit.rough = true; // the phone skipped a beat: its speed is a guess until the arm rests
       prev = x.t;
       v = spin(v).map((k, i) => k + a[i] * dt);
       if (hit && hit.dir) hit.dir = spin(hit.dir);
@@ -384,8 +382,9 @@
         }
         const along = hit.dir ? dot(v, hit.dir) : 0;
         if (along < -0.25 * hit.top) hit.home = true;
-        if (x.t - hit.t > 900 || (hit.home && calm && x.t - calm > 60)) hit = null;
-        else if (!(hit.home && along > 0.2 * hit.top && m > thr && x.t - hit.t > 300)) return;
+        // a slow puncher is still on the way back after a second: only a fist that came home ends the punch
+        if (x.t - hit.t > PUNCH_LONGEST || (hit.home && calm && x.t - calm > 60)) hit = null;
+        else if (!(hit.home && along > 0.2 * hit.top && m > thr && x.t - hit.t > (hit.rough ? 700 : 300))) return;
         else hit = null;
       }
       if (m > thr) hit = { t: x.t, m, top: 0, dir: null };
@@ -964,5 +963,5 @@
       return false;
     }
   };
-  window.TimingKit = { watch, tapPad, punchWatch, leanWatch, act3, MOVES, sync, clock: ckBest };
+  window.TimingKit = { watch, tapPad, punchWatch, leanWatch, act3, MOVES, sync, clock: bestClock };
 })();

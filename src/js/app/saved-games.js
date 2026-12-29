@@ -41,24 +41,20 @@ const store = {
   },
   loadLocal() {
     this.local = { games: {}, meta: null };
-    try {
+    attempt(() => {
       const s = Saved.get(this.key());
       if (s) {
         const d = JSON.parse(s);
         this.local.games = d.games || {};
         this.local.meta = d.meta || null;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
   },
   saveLocal() {
-    try {
+    attempt(() => {
       if (practice) this.tidy();
       Saved.set(this.key(), JSON.stringify(this.local));
-    } catch (e) {
-      report(e);
-    }
+    });
   },
   tidy() {
     const n = Date.now();
@@ -91,13 +87,11 @@ const store = {
     render();
   },
   async start() {
-    try {
+    attempt(() => {
       CH.preload();
       if (!practice) splashOn();
       else splashOff();
-    } catch (e) {
-      report(e);
-    }
+    });
     this.loadLocal();
     this.pushLocal();
     const landing = msg => {
@@ -125,7 +119,7 @@ const store = {
       let k = null,
         hp = null,
         hk = null;
-      try {
+      attempt(() => {
         const L = localStorage,
           T = 'gnTEST|';
         if (
@@ -139,9 +133,7 @@ const store = {
             if (v !== null) L.setItem(x, v);
           });
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       pplLoad();
       try {
         const m1 = /[#&]p=([A-Za-z0-9_-]{24,})/.exec(location.hash || '');
@@ -180,12 +172,12 @@ const store = {
             if (fresh.length) {
               let mn = '';
               try {
-                mn = await gnOpenMyName();
+                mn = await openMyName();
               } catch (e) {
                 report(e);
               }
               const N = v => (v || '').trim().toLowerCase();
-              if (mn && P.name && N(mn) !== N(P.name) && !(await gnOpenAsk(P.name, mn)))
+              if (mn && P.name && N(mn) !== N(P.name) && !(await openMergeQuestion(P.name, mn)))
                 use = use.filter(x => !fresh.includes(x));
             }
           }
@@ -198,8 +190,8 @@ const store = {
               PPL.person = P;
               PPL.reg = P.reg || null;
               if (!P.acct) {
-                gnJoinApp._new = 1;
-                gnJoinApp._by = P.by || '';
+                joinedApp._new = 1;
+                joinedApp._by = P.by || '';
               }
             }
             use.forEach(r => pplAddRoom(r.k, r.seat, r.with ? { with: r.with, pl: 1 } : { pl: 1 }));
@@ -210,17 +202,13 @@ const store = {
               carry:
                 old.length && fresh.length ? { from: old[0], to: fresh.map(r => ({ k: r.k, seat: r.seat })) } : null,
             };
-            try {
+            attempt(() => {
               if (fresh.length) Visit.set('gn-active', fresh[0].k);
-            } catch (e) {
-              report(e);
-            }
-            try {
+            });
+            attempt(() => {
               if (fresh.length && P.by && !Saved.get('gn-tour-' + hp))
                 ui.tourPending = { by: P.by, pk: hp, known: old.length > 0 };
-            } catch (e) {
-              report(e);
-            }
+            });
           }
         } else if (P && P.gone && !PPL.rooms.length) {
           splashOff();
@@ -256,7 +244,7 @@ const store = {
           if (!me) openModal('who');
         }, 250);
       else if (ui.modal === 'who') closeModal();
-      window.GN_ROOM = k;
+      window.FAMILY_ROOM = k;
       KnownPlayers.show(k);
       db = await fbDb();
       if (!db) {
@@ -291,15 +279,13 @@ const store = {
         if (!practice) {
           games = this.remote;
           let tw = false;
-          try {
+          attempt(() => {
             const nc = cur();
             if (pc && nc && nc.id === pc.id && pt !== me && nc.turn === me && nc.status === 'active') {
               tw = true;
               TurnWait.begin(nc, pt);
             } else if (TurnWait.id && (!nc || nc.id !== TurnWait.id)) TurnWait.stop();
-          } catch (e) {
-            report(e);
-          }
+          });
           try {
             render();
           } finally {
@@ -320,9 +306,9 @@ const store = {
         window.accountOwners = (d && d.acct) || {};
         if (d && d.names) {
           names = { ...names, ...d.names };
-          KnownPlayers.keep(window.GN_ROOM, { names: d.names });
+          KnownPlayers.keep(window.FAMILY_ROOM, { names: d.names });
           if (d.reg && !PPL.reg) PPL.reg = d.reg;
-          linkSame(window.GN_ROOM, d);
+          linkSame(window.FAMILY_ROOM, d);
           render();
         }
       },
@@ -332,20 +318,20 @@ const store = {
       setTimeout(() => {
         (async () => {
           try {
-            await gnOpenMergeRun();
+            await openMerge();
           } catch (e) {
             report(e);
           }
           try {
-            await gnOpenPin();
+            await openPinSheet();
           } catch (e) {
             report(e);
           }
           linkWatch();
         })();
         // join.js arrives after the page, so on a slow connection it may not be here yet
-        if (window.LaviJoin) LaviJoin.ready(gnJoinApp);
-        else addEventListener('DOMContentLoaded', () => LaviJoin.ready(gnJoinApp));
+        if (window.LaviJoin) LaviJoin.ready(joinedApp);
+        else addEventListener('DOMContentLoaded', () => LaviJoin.ready(joinedApp));
         pplWatch();
         pplThen();
         if (ui.tourPending && me) {
@@ -380,7 +366,7 @@ const store = {
         window.charactersLoaded = 1;
         const d = s.exists ? s.data() : null;
         if (d) {
-          KnownPlayers.keep(window.GN_ROOM, { chars: d });
+          KnownPlayers.keep(window.FAMILY_ROOM, { chars: d });
           window.chars = d;
           CH.preload();
           render();
@@ -442,7 +428,7 @@ const store = {
   },
   update(id, patch) {
     patch.updatedAt = now();
-    try {
+    attempt(() => {
       if (!practice && me) {
         const m = seenGet();
         if ((m.ids[id] || 0) < patch.updatedAt) {
@@ -450,10 +436,8 @@ const store = {
           seenSave();
         }
       }
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       const gs = games.find(x => x.id === id);
       if (
         gs &&
@@ -464,10 +448,8 @@ const store = {
         patch.turn !== me &&
         !(G[gs.type] && G[gs.type].ownSent)
       )
-        setTimeout(gnSent, 30);
-    } catch (e) {
-      report(e);
-    }
+        setTimeout(showSentTick, 30);
+    });
     /*
      * a 3-second undo for turn games. The move shows right away on this phone and is sent when the
      * bar runs out (or the app is closed).
@@ -562,32 +544,28 @@ const store = {
     d = this.keepOwn(d, (window.chars || {})[p]);
     const all = { ...(window.chars || {}), [p]: d };
     window.chars = all;
-    KnownPlayers.keep(window.GN_ROOM, { chars: all });
+    KnownPlayers.keep(window.FAMILY_ROOM, { chars: all });
     if (practice && this.db) {
       return this.putChar(this.db, p, d, 1).catch(() => {});
     }
     if (practice) {
-      try {
+      attempt(() => {
         const k = 'gn2-local',
           x = JSON.parse(Saved.get(k) || '{}');
         x.meta = { ...(x.meta || {}), chars: all };
         Saved.set(k, JSON.stringify(x));
-      } catch (e) {
-        report(e);
-      }
+      });
       render();
       return;
     }
     if (window.firebaseTools && p === me) {
-      try {
+      attempt(() =>
         PPL.rooms.forEach(async r => {
-          if (r.k === window.GN_ROOM || !r.seat) return;
+          if (r.k === window.FAMILY_ROOM || !r.seat) return;
           const d2 = await fbDb(r.k);
           if (d2) this.putChar(d2, r.seat, d).catch(() => {});
-        });
-      } catch (e) {
-        report(e);
-      }
+        }),
+      );
     }
     return this.run(
       db => this.putChar(db, p, d, 1),

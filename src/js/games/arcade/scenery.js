@@ -5,7 +5,7 @@
 (() => {
   const ON = { snake: 1, hopper: 1, piano: 1, paint: 1 };
   const RM = () => {
-      return GN_RM;
+      return LESS_MOTION;
     },
     Z = (window.ArcadeScenery = { on: ON });
   const lg = (g, x0, y0, x1, y1, ...s) => {
@@ -139,7 +139,7 @@
     if (S._zn !== id) {
       S._zn = id;
       arcPop(S, name, 50, y, '#fff', true);
-      gnFx('chime', { vol: 0.45, pitch: 1.1 });
+      playEffect('chime', { vol: 0.45, pitch: 1.1 });
     }
   };
   const px = () => ARS.k * ARS.dpr;

@@ -208,7 +208,7 @@ G.paint = {
       if (!pl.to) {
         if (pbReach(g, g.pos[me], 2).some(q => q[0] === c && q[1] === r)) {
           pl.to = [c, r];
-          gnFx('tick');
+          playEffect('tick');
         } else {
           toast('You can move up to 2 squares');
           return;
@@ -226,7 +226,7 @@ G.paint = {
           k = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8,
           map = [2, 3, 4, 5, 6, 7, 0, 1];
         pl.dir = PB.DIRS[map[k]];
-        gnFx('tick', { pitch: 1.3 });
+        playEffect('tick', { pitch: 1.3 });
       }
       render();
       return;
@@ -236,7 +236,7 @@ G.paint = {
       if (!pl || !pl.to || !pl.dir) return;
       const plan = { to: pl.to, dir: pl.dir };
       ui.g.pb = null;
-      gnFx('pop');
+      playEffect('pop');
       const ng = { ...g, ['a' + me]: plan },
         p = pbResolve(ng);
       await upd(g, p ? { ...p, ['a' + me]: null } : { ['a' + me]: plan });
@@ -824,11 +824,7 @@ TCVD.paint = {
       }
 
       let im = null;
-      try {
-        im = sfImgBB(p, mood || 'happy');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (im = sfImgBB(p, mood || 'happy')));
       const bb = im && window.figureBox ? figureBox(im) : null,
         iw = (cs * 1.45 * 200) / (bb ? bb[1] - bb[0] : 200),
         top = im ? cs * 1.3 : cs * 0.92;
@@ -987,7 +983,7 @@ TCVD.paint = {
         }
         if (!P.sh) {
           P.sh = 1;
-          gnFx('thwip');
+          playEffect('thwip');
         }
       }
       if (el > 1.1 && !P.done) {
@@ -1004,8 +1000,8 @@ TCVD.paint = {
                 p === me ? '#FF3B30' : '#fff',
                 true,
               );
-            gnFx('splash');
-            gnImpact(p === me ? 'heavy' : 'light');
+            playEffect('splash');
+            hitFeel(p === me ? 'heavy' : 'light');
           }
         if (!L.hit.p1 && !L.hit.p2) tcvPop(S, 'Missed!', 50, G0.oy + cs * PB.R * 0.5, '#fff', true);
         setTimeout(() => {

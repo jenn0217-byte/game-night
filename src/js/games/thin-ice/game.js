@@ -1042,31 +1042,25 @@ G.ice = {
     } else render();
     /* one mallet tap (250ms), then the block drops */
     setTimeout(() => {
-      gnFx('clack', { pitch: 1.9, vol: 0.55 });
-      gnImpact('light');
+      playEffect('clack', { pitch: 1.9, vol: 0.55 });
+      hitFeel('light');
     }, 210);
     await new Promise(r => setTimeout(r, 400));
     ui.g.iceHit = null;
     const r = iceTapSq(g.ice, k, Math.random),
       fell = r.fell;
-    try {
-      gnFx('crunch', { vol: fell.length > 1 ? 1 : 0.7 });
+    attempt(() => {
+      playEffect('crunch', { vol: fell.length > 1 ? 1 : 0.7 });
       const el = document.querySelector(`[data-act=ice-tap][data-k="${k}"]`);
-      gnSparkle(el, fell.length > 1 ? 16 : 9);
+      sparkleOver(el, fell.length > 1 ? 16 : 9);
       if (r.b.C !== 1) {
         setTimeout(() => {
-          gnFx('splash');
-          gnImpact('heavy');
+          playEffect('splash');
+          hitFeel('heavy');
         }, 450);
-      } else if (fell.length > 1) gnImpact('light');
-    } catch (e) {
-      report(e);
-    }
-    try {
-      navigator.vibrate(r.b.C !== 1 ? [40, 30, 90] : fell.length > 1 ? [15, 30, 15] : 12);
-    } catch (e) {
-      report(e);
-    }
+      } else if (fell.length > 1) hitFeel('light');
+    });
+    attempt(() => navigator.vibrate(r.b.C !== 1 ? [40, 30, 90] : fell.length > 1 ? [15, 30, 15] : 12));
     const patch = { ice: r.b, fell, lastFell: fell.length, taps: g.taps + 1, turn: other(me) };
     if (r.b.C !== 1) {
       patch.status = 'done';

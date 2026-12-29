@@ -896,8 +896,7 @@ function cpBg(wp, hp) {
   c.fillStyle = '#F1D4A0';
   c.fillRect(0, 0, 100, H);
   {
-    let sd = 11;
-    const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647,
+    const rn = window.L.randomFrom(11),
       PT = ['#F2D6A4', '#F0D19C', '#F3D8A8', '#EFCF99', '#F1D3A0', '#F4DAAC'];
     for (let r = 0, gy = 56; gy < H + SH + 8; gy += 7.2, r++) {
       const off = (r % 2 ? 5.5 : 0) + rn() * 3;
@@ -1192,8 +1191,7 @@ function cpRoom3(c) {
   c.fillStyle = '#F3D39F';
   c.fill();
   {
-    let sd = 7;
-    const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647,
+    const rn = window.L.randomFrom(7),
       PT = ['#F2D6A4', '#F0D19C', '#F3D8A8', '#EFCF99', '#F1D3A0', '#F4DAAC', '#F3D7A6'];
     for (let x = -77, col = 0; x < 77; x += 7, col++) {
       let z = z0 - rn() * 40;
@@ -1664,11 +1662,9 @@ const { esc } = L,
 const COL = { A: 'r', B: 'b' },
   HEX = { A: '#D42A22', B: '#2050C8' },
   TNAME = { A: 'Red team', B: 'Blue team' };
-const colOf = (S, s) =>
-  s === 'cpu' ? '#8C8C9E' : (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => (s === 'cpu' ? 'Computer' : esc((S.names || {})[s] || s));
+const { playerColor, playerName } = L;
 const av = (S, s) => (s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s));
-const isBot = (S, s) => s === 'cpu' || !!(S.seats && S.seats[s] && S.seats[s].bot);
+const { isComputer } = L;
 const other = t => (t === 'A' ? 'B' : 'A');
 const teamOf = (p, s) => (p.T.A.includes(s) ? 'A' : 'B');
 // the TV camera: further back, higher and wider than the phone's, so the target rack, the table and your own rack all fit
@@ -2029,11 +2025,7 @@ html.tv3d .pgtv :is(.pgrack, .pgstar) {
 }
 `);
 // Cup Pong: which camera is on
-const paint = (el, h) => {
-  if (el.__hk === h && el.firstChild) return false;
-  el.__hk = h;
-  return L.paint(el, h);
-};
+const { paintOnce: paint } = L;
 // one page is either the TV or a phone, so the kit's camera is set once for whichever this is
 let MODE = null;
 function camFor(phone, Hu) {
@@ -2137,7 +2129,7 @@ function mk(host, phone) {
       if (!V.can || V.anim) return;
       const a = K.cpAim(P);
       if (!a) {
-        L.toast && L.toast('Flick the ball up toward the cups');
+        L.toast?.('Flick the ball up toward the cups');
         return;
       }
       if (padOn(V)) {
@@ -2152,8 +2144,8 @@ function mk(host, phone) {
       const z = K.cpAssist(V.p.cups[other(V.p.team)], a.X, a.Z);
       V.can = false;
       L.send({ t: 'g', a: 'throw', X: +z.X.toFixed(2), d: +z.Z.toFixed(1) });
-      L.buzz && L.buzz(12);
-      L.sfx && L.sfx('tap');
+      L.buzz?.(12);
+      L.sfx?.('tap');
     };
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', () => {
@@ -2487,7 +2479,7 @@ function side(S, p, V) {
     ]
       .map(s => {
         const on = p.shooter === s && p.team === t && p.phase !== 'done';
-        return `<div class="pgrow ${on ? 'turn' : ''}" style="--pc:${colOf(S, s)}">${av(S, s)}<div class="n">${nm(S, s)}<small>${on ? 'throwing' : 'sunk ' + (p.by[s] || 0)}</small></div></div>`;
+        return `<div class="pgrow ${on ? 'turn' : ''}" style="--pc:${playerColor(S, s)}">${av(S, s)}<div class="n">${playerName(S, s)}<small>${on ? 'throwing' : 'sunk ' + (p.by[s] || 0)}</small></div></div>`;
       })
       .join('')}</div>`;
   const mood =
@@ -2506,10 +2498,10 @@ function side(S, p, V) {
         ? 'Watch the ball...'
         : p.phase === 'done'
           ? 'Good game!'
-          : isBot(S, p.shooter)
-            ? `${nm(S, p.shooter)} is lining up a throw...`
-            : `${nm(S, p.shooter)}, flick the ball on your phone`;
-  return `<div class="pgside"><div class="pgban"><div><b>Cup Pong</b><span>Round ${Math.max(1, Math.max(p.rd.A, p.rd.B))} of ${p.max}</span></div>${p.phase === 'aim' && p.dl ? `<span class="pgclock" data-dl="${p.dl}" data-tick="1"></span>` : ''}</div>${team('A')}${team('B')}${star && star !== 'cpu' ? `<div class="pgstar${p.P.length > 4 ? ' small' : ''}" style="--pc:${colOf(S, star)}">${L.fig(star, mood)}</div>` : ''}<div class="pghint">${hint}</div></div>`;
+          : isComputer(S, p.shooter)
+            ? `${playerName(S, p.shooter)} is lining up a throw...`
+            : `${playerName(S, p.shooter)}, flick the ball on your phone`;
+  return `<div class="pgside"><div class="pgban"><div><b>Cup Pong</b><span>Round ${Math.max(1, Math.max(p.rd.A, p.rd.B))} of ${p.max}</span></div>${p.phase === 'aim' && p.dl ? `<span class="pgclock" data-dl="${p.dl}" data-tick="1"></span>` : ''}</div>${team('A')}${team('B')}${star && star !== 'cpu' ? `<div class="pgstar${p.P.length > 4 ? ' small' : ''}" style="--pc:${playerColor(S, star)}">${L.fig(star, mood)}</div>` : ''}<div class="pghint">${hint}</div></div>`;
 }
 function tv(el, S) {
   const p = S.pub;
@@ -2522,13 +2514,7 @@ function tv(el, S) {
       `<div class="pgtv"><div class="pgworld"><div class="pgstage"></div></div><div class="pgcap"></div><div class="pgpopw"></div><div class="pgsw"></div></div>`,
     );
   }
-  const set = (sel, h) => {
-    const n = el.querySelector(sel);
-    if (n && n.__h !== h) {
-      n.__h = h;
-      n.innerHTML = h;
-    }
-  };
+  const set = (sel, h) => L.fill(el, sel, h);
   const Lb = p.last,
     sh = p.shooter,
     w9 = () => {
@@ -2551,7 +2537,7 @@ function tv(el, S) {
   const cap =
     p.phase === 'done'
       ? `<b>Game over</b>`
-      : `<b>${nm(S, sh)}'s throw</b><span>${TNAME[p.team]} · ${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'last ball'}</span>${balls(p.balls, 1)}`;
+      : `<b>${playerName(S, sh)}'s throw</b><span>${TNAME[p.team]} · ${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'last ball'}</span>${balls(p.balls, 1)}`;
   set('.pgcap', cap);
   const wait = w9(),
     flying = p.phase === 'fly' && (wait || !el.gameView || !!el.gameView.anim);
@@ -2612,13 +2598,13 @@ function ph(el, S) {
       mates = p.T[myT].filter(s => s !== me);
     return paint(
       el,
-      `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${nm(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + L.andList(mates.map(s => nm(S, s))) : ''}. Watch the TV.</span><div class="pgleft">${['A', 'B'].map(t => `<div><b>${TNAME[t]}</b>${rack(t === myT ? left : p.cups[t].filter(Boolean).length, t)}</div>`).join('')}</div></div>`,
+      `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${playerName(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + L.andList(mates.map(s => playerName(S, s))) : ''}. Watch the TV.</span><div class="pgleft">${['A', 'B'].map(t => `<div><b>${TNAME[t]}</b>${rack(t === myT ? left : p.cups[t].filter(Boolean).length, t)}</div>`).join('')}</div></div>`,
     );
   }
   const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];
   if (el.__ck !== key || !el.querySelector('.pgph')) {
     el.__ck = key;
-    el.__hk = null;
+    el.drawnPage = null;
     L.paint(
       el,
       `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div>${L.onePhone ? '<div class="pgpopw pgpp"></div>' : ''}<div class="pginfo"></div><p class="hs">Flick the ball toward a cup. A longer, faster flick goes further.</p></div>`,
@@ -2631,8 +2617,8 @@ function ph(el, S) {
   V.dirty = 1;
   const inf = el.querySelector('.pginfo'),
     ih = `${balls(p.balls)}<span>${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'Last ball'} · ${p.cups[other(myT)].filter(Boolean).length} cup${p.cups[other(myT)].filter(Boolean).length === 1 ? '' : 's'} to go</span>`;
-  if (inf && inf.__h !== ih) {
-    inf.__h = ih;
+  if (inf && inf.drawnHtml !== ih) {
+    inf.drawnHtml = ih;
     inf.innerHTML = ih;
   }
   {
@@ -2642,8 +2628,8 @@ function ph(el, S) {
       fl = Lb && p.phase === 'fly' && Lb.made >= 0;
     clearTimeout(el.startTimer);
     const say = h => {
-      if (w && w.isConnected && w.__h !== h) {
-        w.__h = h;
+      if (w && w.isConnected && w.drawnHtml !== h) {
+        w.drawnHtml = h;
         w.innerHTML = h;
       }
     };

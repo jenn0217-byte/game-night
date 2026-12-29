@@ -56,7 +56,7 @@ const toBoard = (x, y, z) => {
     dz = z - FZ;
   return { x, y: dy * Math.cos(SLOPE) + dz * Math.sin(SLOPE), z: -dy * Math.sin(SLOPE) + dz * Math.cos(SLOPE) };
 }; // zL 0 = front edge, -BL = back
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { playerName } = L;
 const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (s === 'p2' ? '#FF2D87' : '#1F6BFF');
 const sideOf = (p, id) => (p.sides || []).find(x => x.id === id);
 const sideCol = (S, id) => {
@@ -65,7 +65,7 @@ const sideCol = (S, id) => {
 };
 const sideName = (S, id) => {
   const x = sideOf(S.pub, id);
-  return x ? (x.col ? esc(x.name) : nm(S, x.members[0])) : '';
+  return x ? (x.col ? esc(x.name) : playerName(S, x.members[0])) : '';
 };
 const MARK = {
   cornhole: 'CORNHOLE! +3',
@@ -982,7 +982,7 @@ function build(el, T, C) {
   sun.shadow.bias = -0.0004;
   scene.add(sun, sun.target);
   try {
-    window.finishLook && finishLook(T, R, scene, { ds: 1.4, env: 0.16 });
+    window.finishLook?.(T, R, scene, { ds: 1.4, env: 0.16 });
   } catch (e) {
     console.warn('gfin', e);
   }
@@ -1422,11 +1422,7 @@ function makeBag(id, col, seat, S) {
     if (!B.touch) {
       B.touch = what;
       B.hitNow = what;
-      try {
-        window.PP && PP.hit('bag');
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => window.PP?.hit('bag'));
       /* hit */ if (what === 'ground') B.foul = true;
     }
     if (what === 'board') B.board = true;
@@ -1722,7 +1718,7 @@ function release() {
   f.rel = true;
   f.relT = performance.now();
   W.handBag.visible = false;
-  L.buzz && L.buzz(10);
+  L.buzz?.(10);
 }
 // the last stretch and the slide run at half speed, so everyone can watch where the bag ends up
 const landing = f => (f.rel && f.B.b.position.z < FZ + 1.4 && (!f.landSim || f.sim - f.landSim < 0.45) ? 0.5 : 1);
@@ -1901,11 +1897,7 @@ function finishFly() {
       q: [q.x, q.y, q.z, q.w].map(v => Math.round(v * 1000) / 1000),
     });
   }
-  try {
-    L.g('res', { k: f.k, bags: out });
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => L.g('res', { k: f.k, bags: out }));
 }
 
 // Cornhole: where the camera is
@@ -2155,13 +2147,11 @@ function loop(now) {
   W.raf = requestAnimationFrame(loop);
 }
 function dispose() {
-  try {
+  attempt(() => {
     cancelAnimationFrame(W.raf);
     W.R.dispose();
-    W.R.forceContextLoss && W.R.forceContextLoss();
-  } catch (error) {
-    report(error);
-  }
+    W.R.forceContextLoss?.();
+  });
   W = null;
 }
 
@@ -2346,7 +2336,7 @@ function board(S) {
     .sort((x, y) => (p.score[y.id] || 0) - (p.score[x.id] || 0))
     .map(
       x =>
-        `<div class="chrow ${x.id === p.curSide ? 'cur' : ''}" style="--pc:${sideCol(S, x.id)}">${L.av(x.members[0])}<span>${nm(S, x.members[0])}</span><em>${p.score[x.id] || 0}</em></div>`,
+        `<div class="chrow ${x.id === p.curSide ? 'cur' : ''}" style="--pc:${sideCol(S, x.id)}">${L.av(x.members[0])}<span>${playerName(S, x.members[0])}</span><em>${p.score[x.id] || 0}</em></div>`,
     )
     .join('');
   return `<div class="chlist">${rows}<small>${p.mode === 'solo' ? `Inning ${p.inn + 1} of ${p.soloInn}` : `Round ${(p.rnd || 0) + 1} · to ${p.target}`}</small></div>`;
@@ -2366,8 +2356,8 @@ function hud(S) {
             : `Everyone for themselves. Each player throws 4 bags. First to ${p.target}.`;
     const ppl =
       p.mode === 'teams'
-        ? `<div class="tms">${p.sides.map(x => `<div class="tm" style="--sc:${x.col}"><b>${esc(x.name)}</b><div class="ppl">${x.members.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div></div>`).join('')}</div>`
-        : `<div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div>`;
+        ? `<div class="tms">${p.sides.map(x => `<div class="tm" style="--sc:${x.col}"><b>${esc(x.name)}</b><div class="ppl">${x.members.map(s => `<div>${L.fig(s, 'happy')}${playerName(S, s)}</div>`).join('')}</div></div>`).join('')}</div>`
+        : `<div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${playerName(S, s)}</div>`).join('')}</div>`;
     return `<div class="chsetup"><h1>Cornhole</h1><p>${how}</p>${ppl}<p class="pill y">${first} presses Start</p></div>`;
   }
   if (p.phase === 'end') return board(S);
@@ -2383,7 +2373,7 @@ function hud(S) {
     : 0;
   const ban = sm =>
     cur && !window.ScorePanel
-      ? `<div class="chban ${sm ? 'sm' : ''}" style="--pc:${sideCol(S, p.curSide)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${sub}${sm ? ` · Bag ${Math.min(4, myBag)} of 4` : ''}</span></div></div>`
+      ? `<div class="chban ${sm ? 'sm' : ''}" style="--pc:${sideCol(S, p.curSide)}">${L.av(cur)}<div><b>${playerName(S, cur)}</b><span>${sub}${sm ? ` · Bag ${Math.min(4, myBag)} of 4` : ''}</span></div></div>`
       : '';
   if (p.phase === 'turn') return ban(false) + board(S);
   if (p.phase === 'aim') {
@@ -2391,7 +2381,7 @@ function hud(S) {
     return (
       ban(true) +
       board(S) +
-      `<div class="chprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${hold ? 'go' : ''}"><span class="ph"></span>${hold ? 'Toss it!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : `${nm(S, cur)}: line up on your phone, then hold the big button and toss`}</div>`
+      `<div class="chprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${hold ? 'go' : ''}"><span class="ph"></span>${hold ? 'Toss it!' : S.seats[cur] && S.seats[cur].bot ? `${playerName(S, cur)} is lining up` : `${playerName(S, cur)}: line up on your phone, then hold the big button and toss`}</div>`
     );
   }
   if (p.phase === 'fly') return ban(true) + board(S);
@@ -2430,7 +2420,7 @@ function hud(S) {
           ? `${sideName(S, g.side)} scores ${g.n}<small>${Math.max(t.raw[p.sides[0].id], t.raw[p.sides[1].id])} minus ${Math.min(t.raw[p.sides[0].id], t.raw[p.sides[1].id])}: only the difference counts</small>`
           : `No points<small>Same score cancels out</small>`
         : `${sideName(S, g.side)} scores ${g.n}`;
-    const four = (t.four || []).map(s => `<span class="four">${nm(S, s)}: FOUR BAGGER!</span>`).join('');
+    const four = (t.four || []).map(s => `<span class="four">${playerName(S, s)}: FOUR BAGGER!</span>`).join('');
     return (
       board(S) +
       `<div class="chtally">${two ? sd(ids[0]) : ''}<div class="mid">${mid}${four}</div>${two ? sd(ids[1]) : sd(ids[0])}</div>`
@@ -2448,7 +2438,7 @@ L.game('tvcorn', {
   tv(el, S) {
     if (!el.querySelector('.chtv')) {
       el.innerHTML = `<div class="chtv"><canvas class="chcv"></canvas><div class="chhud"></div></div>`;
-      el.__hk = null;
+      el.drawnPage = null;
       if (W) dispose();
     }
     const h = el.querySelector('.chhud');
@@ -2464,7 +2454,7 @@ L.game('tvcorn', {
             const S2 = L.state;
             if (S2 && S2.key === 'tvcorn') {
               sync(S2);
-              h.__hk = null;
+              h.drawnPage = null;
               paint(h, hud(S2));
             }
           })
@@ -2525,7 +2515,7 @@ L.game('tvcorn', {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="waitbox">${L.fig(me, 'happy')}<b>Cornhole</b><span>${nm(S, p.P[0])} is setting up the game.</span>${motionRow()}</div>`,
+          `<div class="waitbox">${L.fig(me, 'happy')}<b>Cornhole</b><span>${playerName(S, p.P[0])} is setting up the game.</span>${motionRow()}</div>`,
         );
       const modes =
         p.P.length >= 3
@@ -2541,7 +2531,7 @@ L.game('tvcorn', {
           : '';
       const teams =
         p.mode === 'teams'
-          ? `<div class="chteam">${p.sides.map(x => x.members.map(s => `<button data-a="ch-swap" data-seat="${esc(s)}" style="--sc:${x.col}">${L.av(s)}${nm(S, s)}<em>${esc(x.name)} · tap to switch</em></button>`).join('')).join('')}</div><button class="btn ghost" data-a="ch-shuf" style="margin-top:6px">Mix up teams</button>`
+          ? `<div class="chteam">${p.sides.map(x => x.members.map(s => `<button data-a="ch-swap" data-seat="${esc(s)}" style="--sc:${x.col}">${L.av(s)}${playerName(S, s)}<em>${esc(x.name)} · tap to switch</em></button>`).join('')).join('')}</div><button class="btn ghost" data-a="ch-shuf" style="margin-top:6px">Mix up teams</button>`
           : '';
       const tg =
         p.mode === 'solo'
@@ -2575,15 +2565,15 @@ L.game('tvcorn', {
     if (p.phase === 'show' && r && r.seat === me) {
       if (el.__chk !== r.k) {
         el.__chk = r.k;
-        if (r.mark === 'cornhole' || r.mark === 'airmail') L.buzz && L.buzz([40, 50, 40, 50, 120]);
-        else if (r.mark === 'on') L.buzz && L.buzz([40]);
+        if (r.mark === 'cornhole' || r.mark === 'airmail') L.buzz?.([40, 50, 40, 50, 120]);
+        else if (r.mark === 'on') L.buzz?.([40]);
       }
       return paint(
         el,
         `<div class="waitbox"><b>${esc(MARK[r.mark])}</b>${r.extra ? `<span>${esc(EXTRA[r.extra])}</span>` : `<span>${tip(r.mark, LAST.ch)}</span>`}</div>`,
       );
     }
-    const who = p.cur ? `${nm(S, p.cur)} is throwing` : 'Cornhole';
+    const who = p.cur ? `${playerName(S, p.cur)} is throwing` : 'Cornhole';
     return paint(
       el,
       `<div class="waitbox"><b>${p.phase === 'tally' ? 'End of the inning' : who}</b><span>${p.phase === 'show' && r ? esc(MARK[r.mark]) : `Inning ${p.inn + 1}`}</span><div class="chlist2">${rank}</div></div>`,
@@ -2609,18 +2599,16 @@ L.game('tvcorn', {
 // Cornhole: reads the swing of the arm
 SwingKit.on(refresh);
 function refresh() {
-  try {
+  attempt(() => {
     const S = L.state;
     if (S && S.key === 'tvcorn') {
       const gm = document.getElementById('gm');
       if (gm) {
-        gm.__hk = null;
+        gm.drawnPage = null;
         GameViews.tvcorn.ph(gm, S);
       }
     }
-  } catch (error) {
-    report(error);
-  }
+  });
 }
 /* No two tosses match. */
 const LAST = {};
@@ -2670,7 +2658,7 @@ function controller(el, S) {
     key = p.k + ':' + p.ti + ':' + p.inn;
   if (el.dataset.ch !== key || !el.querySelector('.chc')) {
     el.dataset.ch = key;
-    el.__hk = null;
+    el.drawnPage = null;
     const used = (p.bags || []).filter(b => b.seat === me).length;
     el.innerHTML = `<div class="chc"><div class="chhd"><b>Your throw</b><span>Inning ${p.inn + 1} · Bag ${used + 1} of 4</span></div>
         <div class="chbags" style="--sc:${sideCol(S, p.curSide)}">${[0, 1, 2, 3].map(i => `<i class="${i < used ? 'used' : ''}"></i>`).join('')}</div>
@@ -2689,8 +2677,8 @@ function controller(el, S) {
   if (tip.textContent !== t) tip.textContent = t;
   const mh = el.querySelector('.chmoh'),
     mr = motionRow();
-  if (mh.__h !== mr) {
-    mh.__h = mr;
+  if (mh.drawnHtml !== mr) {
+    mh.drawnHtml = mr;
     mh.innerHTML = mr;
   }
 }
@@ -2726,11 +2714,7 @@ function bind(el, S, me) {
     }
     sentAt = t;
     L.g('aim', { x: aim.x, ang: aim.ang, box: aim.box });
-    try {
-      Saved.set(K, JSON.stringify(Object.assign({ inn: p.inn + ':' + me }, aim)));
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => Saved.set(K, JSON.stringify(Object.assign({ inn: p.inn + ':' + me }, aim))));
   };
   const draw = () => {
     // the far board from above: the bags on it, and where a medium toss lands
@@ -2853,7 +2837,7 @@ function bind(el, S, me) {
     const v = clamp(Math.round((aim[kk] + d) * 100) / 100, -1, 1);
     if (v !== aim[kk]) {
       aim[kk] = v;
-      L.buzz && L.buzz(5);
+      L.buzz?.(5);
       draw();
       send();
     }
@@ -2903,7 +2887,7 @@ function bind(el, S, me) {
     aimD = e.pointerId;
     L.holdPointer(cv.parentElement, e.pointerId);
     aimAt(e);
-    L.buzz && L.buzz(5);
+    L.buzz?.(5);
   });
   cv.parentElement.addEventListener('pointermove', e => {
     if (aimD === e.pointerId) aimAt(e);
@@ -2916,7 +2900,7 @@ function bind(el, S, me) {
   el.querySelector('[data-bx]').addEventListener('click', () => {
     aim.box = aim.box ? 0 : 1;
     aim.ang = 0;
-    L.buzz && L.buzz(8);
+    L.buzz?.(8);
     draw();
     send();
   });
@@ -2928,7 +2912,7 @@ function bind(el, S, me) {
     if (needPerm() && !MO.ok && !MO.asked) askMotion();
     hold = { id: e.pointerId, t0: performance.now(), pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
     pad.classList.add('dn');
-    L.buzz && L.buzz(15);
+    L.buzz?.(15);
     L.g('hold', { on: 1 });
     const H0 = hold;
     hold.iv = setInterval(() => {
@@ -2968,7 +2952,7 @@ function bind(el, S, me) {
     let t = MO.ok && win.length > 4 ? readSwing(win, now, H) : null;
     if (t && t.power < 0.02) t = null;
     if (t)
-      try {
+      attempt(() =>
         (d => setTimeout(() => L.g('dbg', d), 600))(
           // throw first, swing log after
           {
@@ -2988,10 +2972,8 @@ function bind(el, S, me) {
               ]),
             ua: navigator.userAgent.slice(0, 80),
           },
-        );
-      } catch (error) {
-        report(error);
-      }
+        ),
+      );
     if (!t) {
       const P = fromRest(H.pts),
         a = P[0],
@@ -3013,17 +2995,16 @@ function bind(el, S, me) {
     }
     if (!t) {
       L.g('hold', { on: 0 });
-      L.toast &&
-        L.toast(
-          MO.ok ? 'Hold with the phone up, swing back, then forward, and let go' : 'Hold and swipe up to toss',
-          2600,
-        );
+      L.toast?.(
+        MO.ok ? 'Hold with the phone up, swing back, then forward, and let go' : 'Hold and swipe up to toss',
+        2600,
+      );
       return;
     }
     LAST.ch = t;
     thrown = true;
     pad.classList.add('off');
-    L.buzz && L.buzz([20, 30, 60]);
+    L.buzz?.([20, 30, 60]);
     L.sfx('pop');
     L.g('throw', {
       power: Math.round(t.power * 100) / 100,

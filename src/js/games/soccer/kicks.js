@@ -67,7 +67,7 @@ Z.kick = function (S, t, dx, dy, len, A0) {
   B.kp = c.i;
   B.lt = t;
   S.hint = Math.max(S.hint, 1);
-  gnFxS('tok');
+  playMatchEffect('tok');
   HAP('light');
   if (A.shot) return this.shoot(S, t, c, A.cy, A.p, 0);
   if (A.loft) {
@@ -113,7 +113,7 @@ Z.quickShot = function (S, t) {
   B.lt = t;
   const err = (6 - c.tec) * 0.9;
   this.shoot(S, t, c, MID + (S.rnd() - 0.5) * (GW + err * 2), 0.8, 1);
-  gnFxS('tok');
+  playMatchEffect('tok');
   HAP('medium');
 };
 Z.shoot = function (S, t, c, cy, p, quick) {
@@ -186,7 +186,7 @@ Z.dribble = function (S, t, dx, dy) {
   B.vy = uy * 9.5;
   B.vz = 0;
   c.drib = S.t;
-  gnFxS('tok', { pitch: 1.4 });
+  playMatchEffect('tok', { pitch: 1.4 });
 };
 Z.slide = function (S, t, dx, dy) {
   const p = S.P[S.sel[t]];
@@ -204,7 +204,7 @@ Z.slide = function (S, t, dx, dy) {
   p.sdx = ux;
   p.sdy = uy;
   p.fa = ux >= 0 ? 1 : -1;
-  gnFxS('thup', { pitch: 1.3 });
+  playMatchEffect('thup', { pitch: 1.3 });
   HAP('light');
 };
 /* the flow */

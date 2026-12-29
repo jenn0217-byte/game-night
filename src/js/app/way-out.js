@@ -42,11 +42,7 @@
   function tick() {
     X.style.pointerEvents = 'none';
     let n = false;
-    try {
-      n = need();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (n = need()));
     X.style.pointerEvents = '';
     if (X.hidden === n) X.hidden = !n;
   }
@@ -93,11 +89,7 @@
         o.remove();
       }
     }
-    try {
-      closeModal();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => closeModal());
     if (inGame()) {
       const b = document.createElement('button');
       b.dataset.act = 'home';
@@ -116,7 +108,7 @@
       e.stopPropagation();
       e.preventDefault();
       if (t.id === 'gnx') {
-        gnFx('tick', { pitch: 0.8 });
+        playEffect('tick', { pitch: 0.8 });
         ask();
         return;
       }
@@ -134,7 +126,7 @@
         return;
       }
       if (t.dataset.gx === 'leave') {
-        gnFx('tick', { pitch: 0.7 });
+        playEffect('tick', { pitch: 0.7 });
         leave();
       }
     },
@@ -154,7 +146,7 @@
   if (window.wayOutReady) return;
   window.wayOutReady = 1;
   const fx = (k, o) => {
-    gnFx(k, o);
+    playEffect(k, o);
   };
   /* 5 + 1. your turn: the status pill turns pink -> one soft turn sound + a light buzz + a pop */
   const CAP =

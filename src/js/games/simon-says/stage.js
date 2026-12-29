@@ -290,7 +290,7 @@
           );
       }
     } catch (e) {
-      console.warn('wk74', e);
+      report(e);
     }
     return h;
   };

@@ -8,7 +8,7 @@
 const WSB_PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
 const wsbRate = i => Math.min(1.5, 0.75 * Math.pow(2, WSB_PENT[Math.max(0, Math.min(i, WSB_PENT.length - 1))] / 12));
 function wsbNote(i, vol) {
-  gnFx('pop', { pitch: wsbRate(i), vol: vol == null ? 0.85 : vol });
+  playEffect('pop', { pitch: wsbRate(i), vol: vol == null ? 0.85 : vol });
 }
 function wsbBuzz(p) {
   navigator.vibrate(p);
@@ -108,7 +108,7 @@ function wsbProj(d, s, k, x, y) {
   };
 }
 function wsbPop(d, i) {
-  if (GN_RM) return;
+  if (LESS_MOTION) return;
   const ce = d.cells && d.cells[i];
   if (ce && ce.animate)
     ce.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], {
@@ -335,7 +335,7 @@ function plainWsbMiss(d, geo, r, txt) {
               : '';
   if (html) wsMsg(html, 'wsn wsb-bad', kind === 'miss' ? 800 : 1300);
   else wsbPvOff();
-  gnFx('tok', { pitch: kind === 'miss' ? 0.8 : kind === 'found' ? 1.2 : 1, vol: 1.25 });
+  playEffect('tok', { pitch: kind === 'miss' ? 0.8 : kind === 'found' ? 1.2 : 1, vol: 1.25 });
   wsbBuzz(kind === 'miss' ? [30, 40, 30] : [20, 30, 20]);
   ui.g.wsbMiss = { geo, kind, w, cells: r && r.cells, amp: 6 / d.pitch, t0: performance.now() };
   wsbMissApply();
@@ -348,11 +348,7 @@ function plainWsbMiss(d, geo, r, txt) {
 let wsbOnClaim = null;
 function wsbClaim(g, d, geo, r) {
   const ids = r.w.ids;
-  try {
-    wsbOnClaim && wsbOnClaim(g, r.w.p);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => wsbOnClaim && wsbOnClaim(g, r.w.p));
   ui.g.wsbSnap = { w: r.w.p.w, geo, t: performance.now() };
   wsMsg('<b>' + esc(r.w.p.w) + '</b>', 'wsb-pv hit', 900);
   wsTry(g, ids[0], ids[ids.length - 1], { silent: true });
@@ -368,11 +364,7 @@ function wsbRelease(g, d, s, e, geo, txt) {
   else wsbMiss(d, geo, r, txt);
 }
 function wsbDrop(d) {
-  try {
-    d.el.releasePointerCapture(d.id);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => d.el.releasePointerCapture(d.id));
   const l = wsDragLine();
   if (l) l.setAttribute('visibility', 'hidden');
   wsbPvOff();
@@ -420,11 +412,7 @@ document.addEventListener('pointerdown', e => {
   if (i < 0) return;
   e.preventDefault();
   if (drag) wsbDrop(drag);
-  try {
-    b.setPointerCapture(e.pointerId);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => b.setPointerCapture(e.pointerId));
   d.home = d.start = d.end = d.lastEnd = d.lastStart = i;
   d.lastSteps = 0;
   d.cells = b.querySelectorAll('#ws-grid .cell');
@@ -450,11 +438,7 @@ function endDrag(e) {
   if (!drag || (e && e.pointerId != null && e.pointerId !== drag.id)) return;
   const d = drag;
   drag = null;
-  try {
-    d.el.releasePointerCapture(d.id);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => d.el.releasePointerCapture(d.id));
   const g = cur();
   if (d.ws && g && g.type === 'ws' && g.status === 'active') {
     const l = wsDragLine(),
@@ -478,7 +462,7 @@ function endDrag(e) {
       if (d.end === d.start && !(r && r.kind === 'hit')) {
         wsFadeDrag();
         wsbPvOff();
-        gnFx('tick', { vol: 0.8 });
+        playEffect('tick', { vol: 0.8 });
       } else if (wsOver(g)) {
         wsbPvOff();
         wsTry(g, d.start, d.end);
@@ -499,7 +483,7 @@ function endDrag(e) {
         ui.g.wsStart = null;
         wsDot(null);
         wsbPvOff();
-        gnFx('tick', { vol: 0.8 });
+        playEffect('tick', { vol: 0.8 });
       } else {
         hide();
         ui.g.wsStart = null;

@@ -540,7 +540,7 @@
     return true;
   };
   /* the people playing, standing on their uniform's colours, instead of a tiny pixel picture */
-  const rvVs = (n, vs, c1, c2) =>
+  const versusLine = (n, vs, c1, c2) =>
     `<div class="rvvs">${[
       ['p1', c1],
       ['p2', c2],
@@ -550,7 +550,7 @@
           `${i ? `<b>${vs ? 'VS' : '+'}</b>` : ''}<div class="rvp" style="--a:${c[0]};--b:${c[1]}">${L.fig(s, 'happy')}<i></i><span>${esc(n[s])}</span></div>`,
       )
       .join('')}</div>`;
-  const rvTm = (p, n, vs) => {
+  const teamPanel = (p, n, vs) => {
     const T = vs ? [mem(p, 0), mem(p, 1)] : [Ps(p)];
     return `<div class="rvvs rvtm">${T.map((m, i) => {
       const k = (L.pcol && L.pcol[m[0]]) || (i ? '#2F6BFF' : '#F2559A');
@@ -573,7 +573,7 @@
             L.onePhone
               ? ''
               : big(p)
-                ? rvTm(p, n, vs)
+                ? teamPanel(p, n, vs)
                 : (() => {
                     const Q = (X() && X().KITS) || [],
                       g = (i, s) => {
@@ -582,7 +582,12 @@
                         const c = Q[i] || ['#F2559A', '#fff'];
                         return [c[0], c[1]];
                       };
-                    return rvVs(n, vs, g(vs ? p.kit.p1 : p.team, 'p1'), g(vs ? p.kit.p2 : p.team, vs ? 'p2' : 'p1'));
+                    return versusLine(
+                      n,
+                      vs,
+                      g(vs ? p.kit.p1 : p.team, 'p1'),
+                      g(vs ? p.kit.p2 : p.team, vs ? 'p2' : 'p1'),
+                    );
                   })()
           }<h1 class="h1">Retro Soccer</h1><p class="sub">${big(p) ? (vs ? `${esc(tname(p, n, 0))} vs ${esc(tname(p, n, 1))}. Teammates take turns: each chance goes to the next one.` : `${esc(tname(p, n, 0))} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. Everyone takes turns attacking and defending.`) : vs ? `${esc(n.p1)} vs ${esc(n.p2)}. Whoever has the ball attacks, the other defends.${'' /* rsball */}` : `${esc(n.p1)} and ${esc(n.p2)} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. ${esc(n[p.att])} attacks, ${esc(n[p.att === 'p1' ? 'p2' : 'p1'])} defends.`}</p><p class="pill y" style="margin-top:1.4rem">${p.phase === 'ready' ? 'Kick off...' : 'Pick your kit and weather on your phones'}</p>${recHTML(p, n)}</div>`,
         );
@@ -591,7 +596,7 @@
       }
       if (!el.querySelector('#arccv')) {
         el.innerHTML = `<div class="rbtv"><canvas id="arccv"></canvas><div class="rbroles"></div></div>`;
-        el.__h = null;
+        el.drawnHtml = null;
       }
       const cv = el.querySelector('#arccv');
       if (!G || G.gid !== p.gid) {
@@ -788,7 +793,7 @@
         mode = live ? rl : 'watch';
       el.classList.toggle('rbblu', t === 0);
       if (!el.querySelector('.nes')) {
-        el.__h = null;
+        el.drawnHtml = null;
         el.innerHTML = `<div class="nes"><div class="nesbar"><span class="rbt"><i class="rbdot a"></i><b class="rbna"></b><em class="rbpa"></em></span><span class="rbt"><i class="rbdot b"></i><b class="rbnb"></b><em class="rbpb"></em></span><span class="rbq"></span><span class="rbdd"></span></div>
           <div class="sn ii"><div class="iib"><i class="tabs"><b></b><b></b><b></b><b></b></i>
             <div class="snL"><canvas></canvas><div class="stk"><i class="ring"></i><i class="knob"></i></div><small class="dlab"></small></div>
@@ -924,7 +929,7 @@
       navigator.vibrate(pat);
       return;
     }
-    try {
+    attempt(() => {
       if (!hsw) {
         hsw = document.createElement('label');
         hsw.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
@@ -936,12 +941,10 @@
       }
       const n = kind === 'big' ? 3 : kind === 'mid' ? 2 : 1;
       for (let j = 0; j < n; j++) setTimeout(() => hsw.click(), j * 70);
-    } catch (error) {
-      report(error);
-    }
+    });
   }
   const keepAwake = () => {
-    try {
+    attempt(() => {
       if (navigator.wakeLock && !wake && document.visibilityState === 'visible')
         navigator.wakeLock
           .request('screen')
@@ -952,9 +955,7 @@
             });
           })
           .catch(() => {});
-    } catch (error) {
-      report(error);
-    }
+    });
   };
   document.addEventListener('visibilitychange', () => {
     if (document.querySelector('.nes')) keepAwake();

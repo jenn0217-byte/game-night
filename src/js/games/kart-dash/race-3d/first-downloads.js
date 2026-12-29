@@ -132,13 +132,7 @@ function holdPictures() {
 // the small faces in the list of places
 function drawFaces() {
   const maker = window.GNCH;
-  if (maker?.img && myId())
-    for (const mood of ['', 'shocked', 'cheer', 'pout'])
-      try {
-        maker.img(myId(), mood);
-      } catch (error) {
-        report(error);
-      }
+  if (maker?.img && myId()) for (const mood of ['', 'shocked', 'cheer', 'pout']) attempt(() => maker.img(myId(), mood));
   if (maker?.svgBust && maker.npc)
     for (const n of RIVALS) {
       const rival = maker.npc(n);

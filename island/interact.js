@@ -620,7 +620,7 @@ export function initIX(E) {
       b.ate = 1;
       sfx('pick');
       say(`${pl.name}: Yum! 🍎`, 1500, '#ff6b6b');
-      E.hearts && E.hearts(pl.x, pl.z);
+      E.hearts?.(pl.x, pl.z);
     }
     if (b.kind === 'sandwich' && b.t > 1.4 && !b.ate) {
       b.ate = 1;
@@ -647,7 +647,7 @@ export function initIX(E) {
   api.useEnd = pl => {
     const b = pl.busy;
     if (pl.prop) {
-      pl.prop.parent && pl.prop.parent.remove(pl.prop);
+      pl.prop.parent?.remove(pl.prop);
       pl.prop = null;
     }
     if (b && b.kind === 'laundry') {

@@ -1,18 +1,20 @@
 /* camera: the world is a 400x900 layer moved with one CSS transform; cars are HTML inside it */
-const LP_CAM = {};
-function lpCamOf(g) {
+const LIFE_CAM = {};
+function lifeCamOf(g) {
   const id = g.id;
-  return LP_CAM[id] || (LP_CAM[id] = { x: 200, y: 800, s: 1, tx: 200, ty: 800, ts: 1, map: false, raf: 0, last: 0 });
+  return (
+    LIFE_CAM[id] || (LIFE_CAM[id] = { x: 200, y: 800, s: 1, tx: 200, ty: 800, ts: 1, map: false, raf: 0, last: 0 })
+  );
 }
-function lpView() {
+function lifeView() {
   const mid = document.querySelector('.gp-life .gp-mid');
   if (!mid) return null;
   const r = mid.getBoundingClientRect();
   return { W: r.width, H: r.height };
 }
-function lpApply(C) {
+function lifeApply(C) {
   const w = document.querySelector('.gp-life .lpw'),
-    V = lpView();
+    V = lifeView();
   if (!w || !V) return;
   let cyv = V.H / 2;
   {
@@ -24,20 +26,20 @@ function lpApply(C) {
     }
   }
   const s = C.s,
-    tx = Math.max(V.W - LP_W * s, Math.min(0, V.W / 2 - C.x * s)),
-    ty = Math.max(cyv * 2 - LP_H * s, Math.min(0, cyv - C.y * s));
-  w.style.transform = `translate(${(C.map ? (V.W - LP_W * s) / 2 : tx).toFixed(1)}px,${(C.map ? (V.H - LP_H * s) / 2 : ty).toFixed(1)}px) scale(${s.toFixed(4)})`;
+    tx = Math.max(V.W - LIFE_W * s, Math.min(0, V.W / 2 - C.x * s)),
+    ty = Math.max(cyv * 2 - LIFE_H * s, Math.min(0, cyv - C.y * s));
+  w.style.transform = `translate(${(C.map ? (V.W - LIFE_W * s) / 2 : tx).toFixed(1)}px,${(C.map ? (V.H - LIFE_H * s) / 2 : ty).toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
-const lpZoom = V => V.W / 300;
-function lpTarget(C, x, y) {
+const lifeZoom = V => V.W / 300;
+function lifeTarget(C, x, y) {
   C.tx = x;
   C.ty = y;
-  const V = lpView();
+  const V = lifeView();
   if (!V) return;
-  C.ts = C.map ? Math.min(V.W / LP_W, V.H / LP_H) : lpZoom(V);
-  lpDrive(C);
+  C.ts = C.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
+  lifeDrive(C);
 }
-function lpDrive(C) {
+function lifeDrive(C) {
   if (C.raf) return;
   C.last = performance.now();
   const tick = now => {
@@ -47,45 +49,45 @@ function lpDrive(C) {
     C.x += (C.tx - C.x) * k;
     C.y += (C.ty - C.y) * k;
     C.s += (C.ts - C.s) * k;
-    lpApply(C);
+    lifeApply(C);
     if (Math.abs(C.tx - C.x) > 0.3 || Math.abs(C.ty - C.y) > 0.3 || Math.abs(C.ts - C.s) > 0.001)
       C.raf = requestAnimationFrame(tick);
     else {
       C.x = C.tx;
       C.y = C.ty;
       C.s = C.ts;
-      lpApply(C);
+      lifeApply(C);
       C.raf = 0;
     }
   };
   C.raf = requestAnimationFrame(tick);
 }
-function lpSnap(C, x, y) {
+function lifeSnap(C, x, y) {
   C.x = C.tx = x;
   C.y = C.ty = y;
-  const V = lpView();
-  C.s = C.ts = C.map ? Math.min(V.W / LP_W, V.H / LP_H) : lpZoom(V);
-  lpApply(C);
+  const V = lifeView();
+  C.s = C.ts = C.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
+  lifeApply(C);
 }
-const lpFocus = g => {
+const lifeFocus = g => {
   const p = g.status === 'active' ? (g.pl[g.turn].retired ? other(g.turn) : g.turn) : me;
-  const [x, y] = lpCarXY(g.pl[p]);
+  const [x, y] = lifeCarXY(g.pl[p]);
   return [x, y + 18];
 };
-function lpSetCar(p, x, y, a, lift) {
+function lifeSetCar(p, x, y, a, lift) {
   const el = document.getElementById('lpcar-' + p);
   if (el)
     el.style.transform = `translate(${x.toFixed(1)}px,${(y - (lift || 0)).toFixed(1)}px) translate(-50%,-50%) rotate(${((a * 180) / Math.PI).toFixed(1)}deg)`;
 }
-const LP_PARK = {};
-function lpParkSide(i) {
-  if (LP_PARK[i] != null) return LP_PARK[i];
-  const [x, y, a] = lpXY(i),
+const LIFE_PARK = {};
+function lifeParkSide(i) {
+  if (LIFE_PARK[i] != null) return LIFE_PARK[i];
+  const [x, y, a] = lifeXY(i),
     n = [Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2)];
   /* the side whose ground is farther from any other piece of road */
   const room = sg => {
     let best = 1e9;
-    for (const P of [LP_MAIN, LP_BR]) {
+    for (const P of [LIFE_MAIN, LIFE_BR]) {
       for (const q of P.pts) {
         const d = Math.hypot(q[0] - (x + n[0] * sg * 30), q[1] - (y + n[1] * sg * 30));
         const own = Math.hypot(q[0] - x, q[1] - y) < 40;
@@ -94,18 +96,18 @@ function lpParkSide(i) {
     }
     return best;
   };
-  return (LP_PARK[i] = room(1) >= room(-1) ? 1 : -1);
+  return (LIFE_PARK[i] = room(1) >= room(-1) ? 1 : -1);
 }
-function lpPlaceCars(g, slide) {
-  const A1 = lpCarXY(g.pl.p1),
-    A2 = lpCarXY(g.pl.p2),
+function lifePlaceCars(g, slide) {
+  const A1 = lifeCarXY(g.pl.p1),
+    A2 = lifeCarXY(g.pl.p2),
     same = Math.hypot(A1[0] - A2[0], A1[1] - A2[1]) < 6;
   P.forEach(p => {
     const v = g.pl[p],
-      [x, y, a] = lpCarXY(v);
+      [x, y, a] = lifeCarXY(v);
     const park = v.pos != null && v.pos >= 0 && !(v.pos === 9 && v.path === 'career');
     const bk = park && same ? 34 : 0,
-      o = park ? (same ? (p === 'p1' ? -17 : 17) : 17 * lpParkSide(v.pos)) : same ? (p === 'p1' ? -20 : 20) : 0;
+      o = park ? (same ? (p === 'p1' ? -17 : 17) : 17 * lifeParkSide(v.pos)) : same ? (p === 'p1' ? -20 : 20) : 0;
     const el = document.getElementById('lpcar-' + p);
     if (el && slide) {
       el.style.transition = 'transform .45s cubic-bezier(.3,.7,.3,1)';
@@ -113,10 +115,10 @@ function lpPlaceCars(g, slide) {
         el.style.transition = '';
       }, 500);
     }
-    lpSetCar(p, x + o * Math.sin(a) - bk * Math.cos(a), y - o * Math.cos(a) - bk * Math.sin(a), a);
+    lifeSetCar(p, x + o * Math.sin(a) - bk * Math.cos(a), y - o * Math.cos(a) - bk * Math.sin(a), a);
   });
 }
-function lpCall(sc, txt, cls) {
+function lifeCall(sc, txt, cls) {
   const mid = sc.querySelector('.gp-mid');
   if (!mid) return;
   const d = document.createElement('div');
@@ -125,59 +127,59 @@ function lpCall(sc, txt, cls) {
   mid.appendChild(d);
   setTimeout(() => d.remove(), 2100);
 }
-let LP_BUSY = 0;
-const LP_SCORED = {},
-  LP_SEEN = {},
-  LP_ANIM = {},
-  LP_SPIN_MS = 2400,
-  LP_TILE_MS = 330,
-  LP_CARD_MS = 3400;
-function lpDealJobs(v, o) {
-  const pool = (lpDegree(v) ? LP_DEGJOBS.concat(LP_JOBS) : LP_JOBS).filter(
+let LIFE_BUSY = 0;
+const LIFE_SCORED = {},
+  LIFE_SEEN = {},
+  LIFE_ANIM = {},
+  LIFE_SPIN_MS = 2400,
+  LIFE_TILE_MS = 330,
+  LIFE_CARD_MS = 3400;
+function lifeDealJobs(v, o) {
+  const pool = (lifeDegree(v) ? LIFE_DEGJOBS.concat(LIFE_JOBS) : LIFE_JOBS).filter(
     j => !(o.career && o.career[0] === j) && !(v.career && v.career[0] === j),
   );
   return shuffle(pool).slice(0, 3);
 }
-function lpDealDegJobs(v, o) {
-  return shuffle(LP_DEGJOBS.filter(j => !(o.career && o.career[0] === j) && !(v.career && v.career[0] === j))).slice(
+function lifeDealDegJobs(v, o) {
+  return shuffle(LIFE_DEGJOBS.filter(j => !(o.career && o.career[0] === j) && !(v.career && v.career[0] === j))).slice(
     0,
     3,
   );
 }
-function lpDealSal(v, o, job) {
-  const r = LP_PAY[job];
+function lifeDealSal(v, o, job) {
+  const r = LIFE_PAY[job];
   let deck = r
     ? Array.from({ length: Math.floor((r[1] - r[0]) / 5) + 1 }, (_, k) => r[0] + k * 5)
-    : lpDegree(v)
-      ? LP_SAL_DEG
-      : LP_SAL;
+    : lifeDegree(v)
+      ? LIFE_SAL_DEG
+      : LIFE_SAL;
   /* never the other player's salary, and a new career never repeats your old salary */
   deck = deck.filter(s => !(o.career && o.career[1] === s) && !(v.career && v.career[1] === s));
   return shuffle(deck)
     .slice(0, 3)
     .sort((a, b) => a - b);
 }
-const lpDealHouses = (v, o) =>
-  shuffle(LP_HOUSES.filter(h => !(o.house && o.house.n === h[0]) && !(v.house && v.house.n === h[0]))).slice(0, 2);
-const lpPaidOn = j =>
+const lifeDealHouses = (v, o) =>
+  shuffle(LIFE_HOUSES.filter(h => !(o.house && o.house.n === h[0]) && !(v.house && v.house.n === h[0]))).slice(0, 2);
+const lifePaidOn = j =>
   j === 'Accountant'
     ? 'Taxes due'
     : j === 'Police Officer'
       ? 'Parking ticket and speeding'
-      : (LP_SP.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
+      : (LIFE_SP.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
 /* the turn is only handed over on screen once the mover's spin, drive and event card have finished on this phone */
-function lpHold(g) {
+function lifeHold(g) {
   if (!g || g.status !== 'active' || g.turn !== me || !g.mv || g.mv.by === me || !g.mv.to || g.mv.to.pos == null)
     return false;
   const id = g.id || 'x',
     key = g.spinId || 0,
-    A = LP_ANIM[id],
-    S = LP_SEEN[id];
-  if (A && A.key === key) return !A.done || performance.now() < LP_BUSY;
+    A = LIFE_ANIM[id],
+    S = LIFE_SEEN[id];
+  if (A && A.key === key) return !A.done || performance.now() < LIFE_BUSY;
   if (!S || S.key < key) return true;
-  return performance.now() < LP_BUSY;
+  return performance.now() < LIFE_BUSY;
 }
-function lpHoldPoll(id) {
+function lifeHoldPoll(id) {
   if (window.lifeHoldTimer) return;
   const t0 = performance.now();
   window.lifeHoldTimer = setInterval(() => {
@@ -187,14 +189,14 @@ function lpHoldPoll(id) {
       window.lifeHoldTimer = 0;
       return;
     }
-    if (!lpHold(c)) {
+    if (!lifeHold(c)) {
       clearInterval(window.lifeHoldTimer);
       window.lifeHoldTimer = 0;
       render();
     }
   }, 200);
 }
-const LP_WHY = {
+const LIFE_WHY = {
   trade: 'Trade school! Pick a new career',
   start: 'Pick a career',
   grad: 'Graduation! Pick a career',
@@ -202,7 +204,7 @@ const LP_WHY = {
   crisis: 'Mid-life crisis! Pick a new career',
   night: 'Night school! Pick a career',
 };
-const lpOfferPill = o =>
+const lifeOfferPill = o =>
   !o
     ? ''
     : o.k === 'career'

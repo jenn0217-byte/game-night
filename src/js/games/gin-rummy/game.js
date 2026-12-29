@@ -219,8 +219,8 @@ G.gin = {
     }
     if (g.res && !g.res.draw && ui.g.grResSeen !== g.id + g.hn) {
       ui.g.grResSeen = g.id + g.hn;
-      gnFx(g.res.win === me ? 'clunk' : 'thunk');
-      if (g.res.win === me) gnImpact('light');
+      playEffect(g.res.win === me ? 'clunk' : 'thunk');
+      if (g.res.win === me) hitFeel('light');
     }
   },
   async act(a, t, g) {
@@ -250,7 +250,7 @@ G.gin = {
         c = g.disc[g.disc.length - 1];
         patch = { disc: g.disc.slice(0, -1) };
       }
-      gnFx('thwip');
+      playEffect('thwip');
       ui.g.grNew = { id: g.id, c };
       ui.g.grSel = null;
       await upd(g, { ...patch, [hk]: [...h, c], ph: 'discard', took: a === 'gin-disc' ? c : null });
@@ -277,7 +277,7 @@ G.gin = {
     ui.g.grSel = null;
     ui.g.grNew = null;
     if (a === 'gin-throw') {
-      gnFx('thwip', { pitch: 0.8 });
+      playEffect('thwip', { pitch: 0.8 });
       await upd(g, {
         [hk]: nh,
         disc: [...g.disc, sel],
@@ -336,8 +336,8 @@ G.gin = {
         patch.status = 'done';
         patch.winner = win;
       }
-      gnFx('clunk');
-      gnImpact(gin ? 'win' : 'light');
+      playEffect('clunk');
+      hitFeel(gin ? 'win' : 'light');
       await upd(g, patch);
     }
   },

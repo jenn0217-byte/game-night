@@ -82,7 +82,7 @@
       if (!(S.punch && S.t - S.punch.t < 0.24)) {
         S.punch = { side, hook: true, t: S.t };
         hit(S, false, true);
-        gnFx('whoosh', { vol: 0.3 });
+        playEffect('whoosh', { vol: 0.3 });
       }
     }
     if (!T.j && S.pause <= 0 && !S.kd && !S.over && S.t - T.t < 0.35) {
@@ -90,7 +90,7 @@
         T.j = 1;
         S.dodge = dx > 0 ? 1 : -1;
         S.dT = S.t;
-        gnFx('whoosh', { vol: 0.4 });
+        playEffect('whoosh', { vol: 0.4 });
       } else if (dy < -9 && -dy > Math.abs(dx)) {
         T.j = 1;
         const side = T.x < 50 ? -1 : 1;
@@ -113,7 +113,7 @@
     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
       S.dodge = dx > 0 ? 1 : -1;
       S.dT = S.t;
-      gnFx('whoosh', { vol: 0.4 });
+      playEffect('whoosh', { vol: 0.4 });
       return;
     }
     const up = dy < -10,
@@ -135,7 +135,7 @@
       dmg = up ? 24 : hook ? 18 : 13;
       txt = up ? 'UPPERCUT!' : hook ? 'HOOK!' : 'COUNTER!';
       col = '#FFD60A';
-      gnImpact('heavy');
+      hitFeel('heavy');
     } else if (f.st === 'block') {
       dmg = 1;
       txt = 'BLOCKED';
@@ -159,15 +159,15 @@
       };
     }
     say(S, txt, col, dmg > 10);
-    gnFx(dmg > 5 ? 'thunk' : 'tok', { pitch: dmg > 10 ? 0.7 : 1.2 });
+    playEffect(dmg > 5 ? 'thunk' : 'tok', { pitch: dmg > 10 ? 0.7 : 1.2 });
     if (f.hp <= 0 && !S.kd) {
       f.downs++;
       f.hp = 0;
       S.kd = { who: 'f', t: S.t };
       S.score += 300;
       say(S, 'DOWN!', '#FFD60A', true);
-      gnFx('clunk');
-      gnImpact('win');
+      playEffect('clunk');
+      hitFeel('win');
     }
   }
   X.step = function (S, dt) {
@@ -182,9 +182,9 @@
         S.banner = null;
         if (!S.ko) {
           say(S, 'FIGHT!', '#FFD60A', true);
-          gnFx('note', { pitch: 2.2, vol: 0.6 });
+          playEffect('note', { pitch: 2.2, vol: 0.6 });
           setTimeout(() => {
-            gnFx('note', { pitch: 2.2, vol: 0.6 });
+            playEffect('note', { pitch: 2.2, vol: 0.6 });
           }, 170);
         }
       }
@@ -248,7 +248,7 @@
         f.st = 'idle';
         f.t = 2;
         f.open = 0;
-        gnFx('note', { pitch: 1.6 });
+        playEffect('note', { pitch: 1.6 });
         return;
       }
       S.banner = 'TIME! ON POINTS';
@@ -283,21 +283,21 @@
         f.t = 1.3;
         S.slowT = S.t + 0.55;
         say(S, 'DODGED! HIT HIM!', '#7FE3FF', true);
-        gnFx('swish', { vol: 0.5 });
+        playEffect('swish', { vol: 0.5 });
       } else if (S.guard) {
         S.hp -= 1;
 
         S.cheerT = 0;
         say(S, 'BLOCKED!', '#7FE3FF');
-        gnFx('tok', { pitch: 0.8, vol: 0.5 });
+        playEffect('tok', { pitch: 0.8, vol: 0.5 });
       } else {
         const d = 5 + S.rd;
         S.hp -= d;
         S.hurt = S.t;
         S.cheerT = S.t;
         say(S, 'OUCH! -' + d, '#FF6B6B');
-        gnFx('crunch');
-        gnImpact('heavy');
+        playEffect('crunch');
+        hitFeel('heavy');
         if (S.hp <= 0) {
           S.hp = 0;
           S.myDowns++;

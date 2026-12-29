@@ -477,13 +477,11 @@
       for (const x of m) {
         let bad = 0;
         for (let n = 0; n < tries; n++) {
-          try {
+          attempt(() => {
             const r = iceTapSq(g.ice, x.ds.k, Math.random);
             if (r.b.C !== 1) bad += 100;
             bad += r.fell.length;
-          } catch (e) {
-            report(e);
-          }
+          });
         }
         if (bad < bv) {
           bv = bad;

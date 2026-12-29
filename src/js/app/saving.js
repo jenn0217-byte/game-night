@@ -42,11 +42,7 @@ window.createDocIfAbsent = function (fs, d, x) {
   /* probes read where this phone is */
   RoomPresence.dbg = () => {
     let g = null;
-    try {
-      g = cur();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (g = cur()));
     return { screen: route.screen, id: route.id, g: g ? JSON.parse(JSON.stringify(g)) : null, me, n: games.length };
   };
   store.createIfAbsent = async function (id, data) {
@@ -166,7 +162,7 @@ window.createDocIfAbsent = function (fs, d, x) {
     }
     if (games.length) stInit = 1;
     if (hit) {
-      gnSfx('ding');
+      playSound('ding');
     }
   }
   /* a result I have looked at (its done screen) never badges again, whatever is written to that game later (a rematch link) */
@@ -195,11 +191,7 @@ window.createDocIfAbsent = function (fs, d, x) {
   {
     around(shellGame, (next, ...args) => {
       const [g] = args;
-      try {
-        sdMark(g);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => sdMark(g));
       return next(...args);
     });
   }
@@ -217,11 +209,7 @@ window.createDocIfAbsent = function (fs, d, x) {
   };
   {
     around(render, (next, ...args) => {
-      try {
-        doneWatch();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => doneWatch());
       return next(...args);
     });
   }
@@ -233,7 +221,7 @@ window.createDocIfAbsent = function (fs, d, x) {
       e.stopPropagation();
       e.preventDefault();
       LIVE.length = 0;
-      gnFx('tick', { pitch: 0.9 });
+      playEffect('tick', { pitch: 0.9 });
       render();
     },
     true,
@@ -297,7 +285,7 @@ window.createDocIfAbsent = function (fs, d, x) {
         v0 = old.dataset.v;
       const run = () => {
         try {
-          if (GN_RM) return;
+          if (LESS_MOTION) return;
           const q = v =>
             [...document.querySelectorAll('#modal .opt[data-act=opt]')].find(
               x => x.dataset.k === k && x.dataset.f === f && x.dataset.v === v,

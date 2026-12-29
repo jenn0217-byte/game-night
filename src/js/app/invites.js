@@ -231,7 +231,7 @@ async function linkSame(k, d) {
     await pplPersonAddRoom(d.same, d.sameSeat);
   }
   await pplHide(k, 2);
-  if (k === window.GN_ROOM && PPL.rooms.some(r => r.k === d.same)) roomSwitch(d.same);
+  if (k === window.FAMILY_ROOM && PPL.rooms.some(r => r.k === d.same)) roomSwitch(d.same);
   else pplWatch();
 }
 /* off my list: scores and games are kept, and it can be brought back. on: 1 = I removed this person, 2 = the same person twice */
@@ -299,7 +299,7 @@ function personHtml(k) {
   const n = esc(p.name);
   if (ui.personOff)
     return `<h2>Remove ${n}?</h2><p class="mnote">${n} comes off your list. Your scores are kept, and you can bring ${n} back.</p><button class="play-btn wide" data-person="off" data-k="${k}">Remove</button><button class="line-btn wide" data-person="keep">Keep ${n}</button>`;
-  return `<h2>${n}</h2><p class="mnote">${pplScore(p)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${GNI.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
+  return `<h2>${n}</h2><p class="mnote">${pplScore(p)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${HOME_ICONS.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
 }
 function pplScore(p, extra) {
   const r = { w: 0, l: 0, t: 0 };
@@ -330,7 +330,7 @@ document.addEventListener('click', e => {
   }
   const k = t.dataset.k,
     a = t.dataset.person;
-  gnSfx('tap');
+  playSound('tap');
   if (a === 'play') {
     closeModal();
     const p = pplPeople().find(x => x.k === k);
@@ -355,7 +355,7 @@ document.addEventListener('click', e => {
 });
 
 function pplReg() {
-  return PPL.reg || (window.GN_ROOM ? 'reg-' + window.GN_ROOM : null);
+  return PPL.reg || (window.FAMILY_ROOM ? 'reg-' + window.FAMILY_ROOM : null);
 }
 async function pplRegAdd(k, a, b) {
   try {
@@ -409,17 +409,17 @@ window.LaviNav = {
 };
 
 /* What the join screens (join/join.js) may ask of the app */
-const gnJoinApp = {
-  name: () => (gnJoinApp._new && PPL.person && PPL.person.name) || names[me] || '',
-  by: () => gnJoinApp._by || '',
+const joinedApp = {
+  name: () => (joinedApp._new && PPL.person && PPL.person.name) || names[me] || '',
+  by: () => joinedApp._by || '',
   figure: () => CH.full(me, 'happy'),
   toast: text => toast(text),
-  isNew: () => !!gnJoinApp._new,
+  isNew: () => !!joinedApp._new,
   done() {
     linkDone();
-    gnJoinApp._new = 0;
+    joinedApp._new = 0;
     if (ui.tour) Saved.set('gn-tour-' + ui.tour.pk, '1');
-    Saved.set(gnWelKey(), '1');
+    Saved.set(welcomeKey(), '1');
     ui.tour = ui.tourPending = null;
     tourPaint();
     render();
@@ -555,7 +555,7 @@ async function pplPersonAddRoom(k, seat) {
 }
 async function pplLinkFor(k) {
   // their personal link for a room; made on demand for older rooms
-  const act = k === window.GN_ROOM,
+  const act = k === window.FAMILY_ROOM,
     S = act ? null : PPL.sum[k],
     seat = act ? me : S && S.seat,
     o = seat === 'p1' ? 'p2' : 'p1';
@@ -580,7 +580,7 @@ async function pplLinkFor(k) {
 async function pplResetLink(k) {
   const db = await fbDb(k);
   const P = (await docOnce(db, 'meta/players')) || {};
-  const act = k === window.GN_ROOM,
+  const act = k === window.FAMILY_ROOM,
     seat = act ? me : PPL.sum[k] && PPL.sum[k].seat,
     o = seat === 'p1' ? 'p2' : 'p1';
   const old = P.invite && P.invite[o];
@@ -658,7 +658,7 @@ function viewPeople() {
   if (window.LaviJoin) h += LaviJoin.people();
   h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(
     p =>
-      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${pplScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${GNI.play}Play</button></div>`,
+      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${pplScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${HOME_ICONS.play}Play</button></div>`,
   ).join('')}</div>`;
   const gone = PPL.rooms.filter(r => (PPL.off || {})[r.k] === 1 && !(PPL.sum[r.k] || {}).same);
   if (gone.length)
@@ -694,11 +694,7 @@ async function viewTestersLoad() {
           if (d) return;
           d = true;
           ok(s.docs.filter(x => x.exists).map(x => x.data()));
-          try {
-            typeof un === 'function' && un();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => typeof un === 'function' && un());
         },
         () => {
           d = true;

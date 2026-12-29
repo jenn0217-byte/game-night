@@ -2042,7 +2042,7 @@ let lastSfx = '';
 const sfxOnce = (key, k) => {
   if (lastSfx !== key) {
     lastSfx = key;
-    L.sfx && L.sfx(k);
+    L.sfx?.(k);
   }
 };
 function root(el) {
@@ -2097,8 +2097,8 @@ L.game('draw', {
     }
     const W = h => {
       const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bgm[0-9a-z]{1,8}_/g, 'gm_');
-      if (!fresh && C.__hk === hk) return;
-      C.__hk = hk;
+      if (!fresh && C.drawnPage === hk) return;
+      C.drawnPage = hk;
       C.classList.toggle('ystill', !fresh);
       paint(C, h);
       C.querySelectorAll('.ypbody[data-t0]').forEach(f => {
@@ -2359,22 +2359,22 @@ L.game('draw', {
       pad.total = 0;
       pad.redraw();
       pad.save();
-      L.sfx && L.sfx('whoosh');
+      L.sfx?.('whoosh');
     }
     if (a === 'dw-done') {
       if (!pad.strokes.length) {
-        L.sfx && L.sfx('buzz');
+        L.sfx?.('buzz');
         return;
       }
       pad.send(pad.key);
-      L.sfx && L.sfx('pop');
-      L.buzz && L.buzz(15);
+      L.sfx?.('pop');
+      L.buzz?.(15);
       GameViews.draw.ph(document.getElementById('gm'), S);
     }
     if (a === 'dw-pick') {
       L.g('pick', { i: +b.dataset.i });
-      L.buzz && L.buzz(15);
-      L.sfx && L.sfx('pop');
+      L.buzz?.(15);
+      L.sfx?.('pop');
       (S.priv = S.priv || {}).pick = +b.dataset.i;
       GameViews.draw.ph(document.getElementById('gm'), S);
     }
@@ -2383,7 +2383,7 @@ L.game('draw', {
         pv = (S.priv = S.priv || {});
       if ((pv.liked = pv.liked || []).includes(i)) return;
       L.g('like', { i });
-      L.buzz && L.buzz(10);
+      L.buzz?.(10);
       pv.liked.push(i);
       b.classList.add('on');
       b.querySelector('i').textContent = '👍';
@@ -2471,12 +2471,10 @@ const pad = {
     if (this.key !== key) {
       this.key = key;
       this.strokes = [];
-      try {
+      attempt(() => {
         const s = JSON.parse(Visit.get('dw-pad') || 'null');
         if (s && s.key === key) this.strokes = s.strokes;
-      } catch (error) {
-        report(error);
-      }
+      });
     }
     this.total = this.strokes.reduce((a, k) => a + k.p.length, 0);
     requestAnimationFrame(() => this.redraw());
@@ -2518,7 +2516,7 @@ const pad = {
       if (!down) return;
       down = false;
       this.save();
-      try {
+      attempt(() => {
         const n = this.strokes.length,
           t = Date.now();
         if (n !== this.inkN && t - (this.inkT || 0) > 450) {
@@ -2526,9 +2524,7 @@ const pad = {
           this.inkT = t;
           L.g('ink', { n });
         }
-      } catch (error) {
-        report(error);
-      }
+      });
     };
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', up);
@@ -2559,12 +2555,10 @@ const pad = {
     this.sent = key;
     let ks = this.key === key ? this.strokes : [];
     if (this.key !== key)
-      try {
+      attempt(() => {
         const s = JSON.parse(Visit.get('dw-pad') || 'null');
         if (s && s.key === key) ks = s.strokes;
-      } catch (error) {
-        report(error);
-      }
+      });
     L.g('art', { strokes: ks });
     Visit.remove('dw-pad');
   },
@@ -2576,8 +2570,8 @@ document.addEventListener('submit', e => {
   const i = f.querySelector('input');
   if (i.value.trim()) {
     L.g('fake', { text: i.value.trim() });
-    L.sfx && L.sfx('pop');
-    L.buzz && L.buzz(15);
+    L.sfx?.('pop');
+    L.buzz?.(15);
   }
 });
 

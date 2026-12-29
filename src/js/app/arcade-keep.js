@@ -213,7 +213,7 @@ const ArcadeKeep = (() => {
         return;
       }
       for (const x of covers()) x.innerHTML = `<i>${n}</i>`;
-      gnFx('tick', { pitch: 0.9 });
+      playEffect('tick', { pitch: 0.9 });
       n--;
       setTimeout(count, COUNT_MS);
     };

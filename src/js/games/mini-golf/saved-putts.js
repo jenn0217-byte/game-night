@@ -32,11 +32,7 @@ function mgSeenJ(g) {
 function mgSeenJ0(g) {
   const J = Math.min(mgDone(g, me), mgDone(g, other(me)));
   let v = null;
-  try {
-    v = Saved.get('gn-golf3-seenj-' + g.id + '-' + me);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (v = Saved.get('gn-golf3-seenj-' + g.id + '-' + me)));
   if (v != null && !isNaN(+v)) return Math.max(+v, J - 2);
   /* older game or new phone: only the latest finished hole can still be unseen */
   const pv = g.prev;
@@ -44,11 +40,7 @@ function mgSeenJ0(g) {
   return g.log ? J - 2 : J - 1;
 }
 const mgSeenJSet = (g, j) => {
-  try {
-    Saved.set('gn-golf3-seenj-' + g.id + '-' + me, String(j));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Saved.set('gn-golf3-seenj-' + g.id + '-' + me, String(j)));
 };
 /* badges: your strokes so far; theirs only for holes you have watched */
 const mgDisp = g => {

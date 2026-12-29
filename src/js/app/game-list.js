@@ -166,11 +166,11 @@ function m5Set(g) {
 }
 function viewHome() {
   {
-    const w = gnNeedWelcome();
-    gnWelStyle(w);
+    const w = needsWelcome();
+    welcomeLook(w);
     if (w) {
       homeTab = 'play';
-      return gnWelcome();
+      return openWelcome();
     }
   }
   const known = games.filter(g => G[g.type]);
@@ -225,7 +225,7 @@ function viewHome() {
       xh = [];
     if (ev)
       for (const r of PPL.rooms) {
-        if (r.k === window.GN_ROOM || (PPL.off || {})[r.k]) continue;
+        if (r.k === window.FAMILY_ROOM || (PPL.off || {})[r.k]) continue;
         const S = PPL.sum[r.k];
         if (!S || !S.seat) continue;
         withRoom(r.k, () => {
@@ -255,7 +255,7 @@ function viewHome() {
       (a, b) => b.t - a.t,
     );
     {
-      const nw = gnSentNew(allMine);
+      const nw = newSentGames(allMine);
       if (nw.length) {
         const rest = allMine.filter(x => !nw.includes(x));
         allMine.length = 0;
@@ -263,7 +263,7 @@ function viewHome() {
       }
     }
     try {
-      window.newlySentGames = gnSentNew(allMine).map(x => x.g.id);
+      window.newlySentGames = newSentGames(allMine).map(x => x.g.id);
     } catch (_) {
       window.newlySentGames = [];
     }
@@ -282,7 +282,7 @@ function viewHome() {
     });
   } else if (tab === 'new') {
     const ALL = m5All();
-    h += `<div class="srow menu-sr"><label class="sfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${GNI.dice}Surprise me</button></div>`;
+    h += `<div class="srow menu-sr"><label class="sfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${HOME_ICONS.dice}Surprise me</button></div>`;
     const sel = m5Sel(),
       lbl = (M5G.find(x => x[0] === sel) || [])[1];
     if (q) {
@@ -317,7 +317,7 @@ function viewHome() {
                 ? `<button class="t3" data-act="isl-open">${IslandGame.picture}<b>${hl('Lavi Island')}</b></button>`
                 : tile(k),
             )
-          : `<div class="menu-none"><img src="${GN_LAVI_WAVE}" alt=""><b>No game called “${esc(ui.q)}”</b><p class="sub">Try “cards”, “dice” or “pong”.</p></div>`);
+          : `<div class="menu-none"><img src="${LAVI_WAVE}" alt=""><b>No game called “${esc(ui.q)}”</b><p class="sub">Try “cards”, “dice” or “pong”.</p></div>`);
     } else if (ed) {
       h +=
         `<div class="hrow menu-h"><h2 class="hs">Your list</h2><button class="btn menu-done" data-act="home-edit">Done</button></div><p class="sub">Tap ★ to keep a game in For you, or Hide to take it off this phone.</p>` +
@@ -345,10 +345,10 @@ function viewHome() {
   } else if (tab === 'people' || ui.tstOn) {
     h += ui.tstOn ? viewTesters() : viewPeople();
   } else {
-    h += GNS.view();
-    if (window.Wallet && !GNS.S.k) h += Wallet.achView();
+    h += GameSearch.view();
+    if (window.Wallet && !GameSearch.S.k) h += Wallet.achView();
     // recent results are from this room: hide them when another person is picked
-    if (!GNS.S.k && (!GNS.S.f || GNS.S.f === (PlayerStats.rooms().find(r => r.act) || {}).k))
+    if (!GameSearch.S.k && (!GameSearch.S.f || GameSearch.S.f === (PlayerStats.rooms().find(r => r.act) || {}).k))
       if (res.length)
         h += `<h2 class="hs">Recent results</h2><div class="list">${res
           .slice(0, ui.resAll ? 24 : 6)
@@ -358,11 +358,9 @@ function viewHome() {
           )}</div>${res.length > 6 ? `<button class="link more" data-act="res-all">${ui.resAll ? 'Show fewer' : 'Show more'}</button>` : ''}`;
   }
   let nMine = mine.filter(g => !oldgOld(g)).length;
-  try {
+  attempt(() => {
     if (multi()) nMine = pplPeople().reduce((a, p) => a + p.turns, 0);
-  } catch (e) {
-    report(e);
-  }
+  });
   h += `<nav class="tabbar" aria-label="Sections">${[['play', 'Home', '<path d="M4 11.5L12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'], ['new', 'Games', '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'], ...(multi() ? [['people', 'People', '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 13.3c2.6-.4 4.6 1.4 5 4.7"/>']] : []), ...(window.Wallet && !practice && me ? [['shop', 'Shop', '<path d="M5 8h14l-1 11.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>']] : []), ['stats', 'Stats', '<path d="M6 19V11M12 19V5M18 19v-6"/>']].map(([t, l, ic]) => `<button class="tabb${(window.M5S ? 'shop' : tab) === t ? ' on' : ''}" ${t === 'shop' ? 'data-gnshop="1"' : `data-act="tab" data-t="${t}"`} aria-current="${(window.M5S ? 'shop' : tab) === t ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${t === 'play' && tab !== 'play' && nMine + finishedCount() ? `<em>${nMine + finishedCount()}</em>` : ''}</button>`).join('')}</nav>`;
   return h;
 }
@@ -428,11 +426,7 @@ document.addEventListener('input', e => {
       y0 = null;
       if (pulled > 110 && el) {
         el.classList.add('spin');
-        try {
-          store.flushAll && store.flushAll();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => store.flushAll?.());
         setTimeout(() => location.reload(), 350);
       } else if (el) {
         el.style.opacity = 0;
@@ -459,11 +453,7 @@ function plainCloseModal() {
   const m = $('#modal');
   m.hidden = true;
   m.innerHTML = '';
-  try {
-    window.GamePreload && GamePreload.closed && GamePreload.closed(m);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => window.GamePreload?.closed?.(m));
 }
 function renderModal(...args) {
   return throughSteps(renderModal, plainRenderModal, args);
@@ -477,7 +467,7 @@ function plainRenderModal() {
   let h = '';
   if (ui.modal === 'me' && me)
     h = `<h2>This phone plays as ${nm(me)}</h2><p class="mnote">Moves made here count as ${nm(me)}’s.</p><div class="row"><button class="btn ghost" data-act="names">Change names</button></div><p class="phoneinfo">Screen ${innerWidth}×${innerHeight} · ${Math.round(window.visualViewport ? visualViewport.height : innerHeight)}vv · ${devicePixelRatio}x · ${(navigator.userAgent.match(/iPhone OS [0-9_]+|Android [0-9.]+|Mac OS X [0-9_]+|Windows NT [0-9.]+/) || ['?'])[0].replace(/_/g, '.')} · v15</p><button class="btn" data-act="close">Done</button>`;
-  else if (ui.modal === 'who' && !me && (h = gnHelloHtml()));
+  else if (ui.modal === 'who' && !me && (h = helloHtml()));
   else if (ui.modal === 'who')
     h = `<h2>Who’s playing on this phone?</h2><div class="who"><button class="p1" data-act="who" data-p="p1">${nm('p1')}</button><button class="p2" data-act="who" data-p="p2">${nm('p2')}</button></div><button class="link" data-act="names" style="align-self:flex-start">Change names</button>`;
   else if (ui.modal === 'names' && me && !practice)

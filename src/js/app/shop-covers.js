@@ -58,10 +58,6 @@
     if (mq.matches) window.shopFaceZoom = 0.2;
   };
   set();
-  try {
-    mq.addEventListener('change', set);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => mq.addEventListener('change', set));
   setInterval(set, 1500);
 })();

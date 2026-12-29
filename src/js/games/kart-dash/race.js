@@ -441,11 +441,7 @@ function drawRace(c, S, t, { G, Z, VH, HY, dt, d, segs, N, FZ, FH, CZ, base, bp,
         inv: d.inv > 0,
         v: d.v / MAX,
       });
-    try {
-      KartItems.draw(c, G, d, VW / 2 + d.lean * 8, myY, mw, t);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => KartItems.draw(c, G, d, VW / 2 + d.lean * 8, myY, mw, t));
     if (d.item && d.roul <= 0 && KM.trail(d.item) && !G.fin) {
       const ty = myY + mw * 0.1 + Math.sin(t * 9) * 2;
       c.fillStyle = 'rgba(0,0,0,.25)';
@@ -467,7 +463,7 @@ function drawRace(c, S, t, { G, Z, VH, HY, dt, d, segs, N, FZ, FH, CZ, base, bp,
   }
 }
 // the score lines and buttons over the race
-function raceButtons(c, t, { G, Z, d, N, __hW, __hH }) {
+function raceButtons(c, t, { G, Z, d, N, hudWidth, hudHeight }) {
   if (!(G.intro > 0)) {
     const bs = 88,
       bx = 18,
@@ -546,12 +542,12 @@ function raceButtons(c, t, { G, Z, d, N, __hW, __hH }) {
     }
     if (!(window.kartWordsHidden && kartWordsHidden())) {
       c.fillStyle = 'rgba(28,27,84,.55)';
-      rr(c, __hW / 2 - 56, 22, 112, 48, 24);
+      rr(c, hudWidth / 2 - 56, 22, 112, 48, 24);
       c.fill();
       txt(
         c,
         `LAP ${Math.min(G.laps, Math.max(1, G.lap + 1))}/${G.laps}`,
-        __hW / 2,
+        hudWidth / 2,
         47,
         25,
         G.lap >= G.laps - 1 ? '#FF9AD0' : '#fff',
@@ -559,7 +555,7 @@ function raceButtons(c, t, { G, Z, d, N, __hW, __hH }) {
     }
     {
       const R = 58,
-        cx = __hW - 80,
+        cx = hudWidth - 80,
         cy = 92,
         [x0, x1, y0, y1] = G.mb,
         sk = (R * 1.7) / Math.max(x1 - x0, y1 - y0),
@@ -599,24 +595,24 @@ function raceButtons(c, t, { G, Z, d, N, __hW, __hH }) {
     }
     KX.list(c, G, d, t, Z, PZ);
     c.fillStyle = 'rgba(28,27,84,.55)';
-    rr(c, 20, __hH - 66, window.kartWordsHidden && kartWordsHidden() ? 262 : 130, 46, 14);
+    rr(c, 20, hudHeight - 66, window.kartWordsHidden && kartWordsHidden() ? 262 : 130, 46, 14);
     c.fill();
     if (window.kartWordsHidden && kartWordsHidden())
       txt(
         c,
         `LAP ${Math.min(G.laps, Math.max(1, G.lap + 1))}/${G.laps}`,
         152,
-        __hH - 43,
+        hudHeight - 43,
         26,
         G.lap >= G.laps - 1 ? '#FF9AD0' : '#fff',
         'left',
       );
-    coin(c, 46, __hH - 26, 11, t, 1e9);
+    coin(c, 46, hudHeight - 26, 11, t, 1e9);
     {
       const ca = G.t - (G.cbT || -9),
         cs = ca < 0.3 ? 1 + 0.3 * Math.sin((ca / 0.3) * Math.PI) : 1;
       c.save();
-      c.translate(62, __hH - 43);
+      c.translate(62, hudHeight - 43);
       c.scale(cs, cs);
       txt(c, `× ${d.coins}`, 0, 0, 28, d.coins >= 10 ? '#FFD24A' : '#fff', 'left');
       c.restore();
@@ -629,14 +625,14 @@ function raceButtons(c, t, { G, Z, d, N, __hW, __hH }) {
     const bz = G.t - (G.plT || -9) < 0.5 ? 1 + Math.sin(((G.t - G.plT) / 0.5) * Math.PI) * 0.35 : 1;
     const PI2 = placeImg(G.place);
     c.save();
-    c.translate(__hW - 10 - PI2.w * 0.36, __hH - 58);
+    c.translate(hudWidth - 10 - PI2.w * 0.36, hudHeight - 58);
     c.scale(bz * 0.72, bz * 0.72);
     c.drawImage(PI2.cv, -PI2.w / 2, -PI2.h + 70, PI2.w, PI2.h);
     c.restore();
   }
 }
 // little words that float up and fade
-function popUps(c, { G, dt, __hW, __hH }) {
+function popUps(c, { G, dt, hudWidth, hudHeight }) {
   for (let i = G.pops.length - 1; i >= 0; i--) {
     const p = G.pops[i];
     p.t += dt;
@@ -647,7 +643,7 @@ function popUps(c, { G, dt, __hW, __hH }) {
     const k = p.t < 0.32 ? KX.ease.el(p.t / 0.32) : 1;
     c.globalAlpha = Math.max(0, Math.min(1, (1.3 - p.t) / 0.14, p.t / 0.05));
     c.save();
-    c.translate(__hW / 2, __hH * 0.3 - Math.max(0, p.t - 0.5) * 30);
+    c.translate(hudWidth / 2, hudHeight * 0.3 - Math.max(0, p.t - 0.5) * 30);
     c.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k);
     c.rotate(-0.05);
     txt(c, p.s, 0, 0, p.size, p.col, 'center', '#1C1B3A');
@@ -656,31 +652,31 @@ function popUps(c, { G, dt, __hW, __hH }) {
   }
 }
 // the countdown and GO
-function startLights(c, G, HY, __hW) {
+function startLights(c, G, HY, hudWidth) {
   if (!(G.intro > 0) && (G.cd > 0 || G.goT > 0)) {
     const n = Math.ceil(G.cd),
       go = G.cd <= 0,
       fr = go ? 0 : 1 - (G.cd - (n - 1));
     c.save();
-    c.translate(__hW / 2, HY - 10);
+    c.translate(hudWidth / 2, HY - 10);
     const sc0 = go ? 1.15 : 1.5 - fr * 0.45;
     c.scale(sc0, sc0);
     c.globalAlpha = go ? Math.max(0, Math.min(1, G.goT / 0.5)) : 1;
     txt(c, go ? 'GO!' : String(n), 0, 0, 130, go ? '#3DD68C' : n === 1 ? '#FFD24A' : '#fff', 'center', '#1C1B3A');
     c.restore();
     c.globalAlpha = 1;
-    if (!go && n === 3) txt(c, 'Get ready', __hW / 2, HY + 78, 24, '#fff', 'center', '#1C1B3A');
+    if (!go && n === 3) txt(c, 'Get ready', hudWidth / 2, HY + 78, 24, '#fff', 'center', '#1C1B3A');
   }
 }
 // who hit whom
-function itemNews(c, t, { G, dt, __hW, __hH }) {
+function itemNews(c, t, { G, dt, hudWidth, hudHeight }) {
   if (G.cs && G.cs.length) {
     for (const q of G.cs) {
       q.t += dt;
       coin(
         c,
-        __hW / 2 + Math.cos(q.a) * q.t * 300,
-        __hH - 170 + Math.sin(q.a) * q.t * 300 + q.t * q.t * 520,
+        hudWidth / 2 + Math.cos(q.a) * q.t * 300,
+        hudHeight - 170 + Math.sin(q.a) * q.t * 300 + q.t * q.t * 520,
         12,
         t,
         1e9,
@@ -690,11 +686,11 @@ function itemNews(c, t, { G, dt, __hW, __hH }) {
   }
 }
 // a flashing sign when something is coming from behind
-function itemWarning(c, t, G, __hH) {
+function itemWarning(c, t, G, hudHeight) {
   if (G.inc && !G.fin) {
     const bl = Math.floor(t * 8) % 2;
     c.save();
-    c.translate(74, __hH - 150);
+    c.translate(74, hudHeight - 150);
     c.fillStyle = bl ? '#FF3B30' : '#FFD24A';
     c.strokeStyle = '#1C1B3A';
     c.lineWidth = 4;
@@ -707,8 +703,8 @@ function itemWarning(c, t, G, __hH) {
     c.fill();
     c.stroke();
     c.restore();
-    icon(c, 'red', 74, __hH - 140, 17);
-    txt(c, 'SHELL!', 74, __hH - 104, 17, '#fff', 'center', '#1C1B3A');
+    icon(c, 'red', 74, hudHeight - 140, 17);
+    txt(c, 'SHELL!', 74, hudHeight - 104, 17, '#fff', 'center', '#1C1B3A');
   }
 }
 /* Kart Dash: the race itself */
@@ -1018,11 +1014,7 @@ arcDefine('kart', {
         G.goT = 0.9;
         KA.sfx('go');
         KA.music(1);
-        try {
-          KA.mus.bpm = KartTracks.bpm();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (KA.mus.bpm = KartTracks.bpm()));
         if (G.rk || (S.dr && G.h0 != null && G.h0 <= 2.1 && G.h0 >= 1.05)) {
           d.boost = 1.6;
           d.v = MAX * 0.5;
@@ -1410,7 +1402,7 @@ arcDefine('kart', {
       const i0 = G.inc.t;
       G.inc.t -= dt;
       if (Math.floor(i0 * 5) !== Math.floor(G.inc.t * 5)) {
-        gnFx('tick', { vol: 0.3, pitch: 1.6 });
+        playEffect('tick', { vol: 0.3, pitch: 1.6 });
       }
       if (G.inc.t <= 0) {
         G.inc = null;
@@ -1423,7 +1415,7 @@ arcDefine('kart', {
             d.roul = 1.1;
           }
           pop(G, 'BLOCKED!', '#7CFF8A', 52);
-          gnFx('clack');
+          playEffect('clack');
         } else spinOut(G, d, 'RED SHELL!', 1);
       }
     }
@@ -1451,49 +1443,17 @@ arcDefine('kart', {
       this.__d(c, S, t);
     } finally {
       if (G.intro > 0 && window.Kart3D && Kart3D.on) {
-        try {
-          KT.tick();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => KT.tick());
       }
       if (!(G.intro > 0)) {
-        try {
-          KT.draw(c, S);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          KartArt.draw(c, S, VW, FONT);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          KartLive.draw(c, S, VW, FONT);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          KartTracks.draw(c, S, VW, FONT);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          KartModes.draw(c, S, VW, FONT);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          KartTeams.draw(c, S, VW, FONT);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => KT.draw(c, S));
+        attempt(() => KartArt.draw(c, S, VW, FONT));
+        attempt(() => KartLive.draw(c, S, VW, FONT));
+        attempt(() => KartTracks.draw(c, S, VW, FONT));
+        attempt(() => KartModes.draw(c, S, VW, FONT));
+        attempt(() => KartTeams.draw(c, S, VW, FONT));
       }
-      try {
-        KartExtras.draw(c, S, VW, FONT);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => KartExtras.draw(c, S, VW, FONT));
     }
   },
   __d(c, S, t) {
@@ -1531,28 +1491,28 @@ arcDefine('kart', {
       py = lerp(ps.p1.w.y, ps.p2.w.y, pp);
     drawRace(c, S, t, { G, Z, VH, HY, dt, d, segs, N, FZ, FH, CZ, base, bp, py });
     KX.touch(c, S, VW, VH);
-    const __hk = window.Kart3D && Kart3D.on && Kart3D.hudK ? Kart3D.hudK(VW, VH, S) : 1,
-      __hW = VW / __hk,
-      __hH = VH / __hk;
+    const hudScale = window.Kart3D && Kart3D.on && Kart3D.hudK ? Kart3D.hudK(VW, VH, S) : 1,
+      hudWidth = VW / hudScale,
+      hudHeight = VH / hudScale;
     c.save();
-    c.scale(__hk, __hk);
-    raceButtons(c, t, { G, Z, d, N, __hW, __hH });
-    popUps(c, { G, dt, __hW, __hH });
-    startLights(c, G, HY, __hW);
-    itemNews(c, t, { G, dt, __hW, __hH });
-    itemWarning(c, t, G, __hH);
+    c.scale(hudScale, hudScale);
+    raceButtons(c, t, { G, Z, d, N, hudWidth, hudHeight });
+    popUps(c, { G, dt, hudWidth, hudHeight });
+    startLights(c, G, HY, hudWidth);
+    itemNews(c, t, { G, dt, hudWidth, hudHeight });
+    itemWarning(c, t, G, hudHeight);
     if (G.flash > 0) {
       c.fillStyle = 'rgba(255,255,225,' + Math.min(0.85, G.flash * 2.2) + ')';
-      c.fillRect(0, 0, __hW, __hH);
+      c.fillRect(0, 0, hudWidth, hudHeight);
       G.flash -= dt;
     }
     if (G.fin) {
-      KX.fin(c, S, G, __hW, __hH, t, dt, Z);
+      KX.fin(c, S, G, hudWidth, hudHeight, t, dt, Z);
     }
     if (false) {
       const go = S.t > 0.8;
       c.globalAlpha = Math.min(1, (1.4 - S.t) * 3);
-      txt(c, go ? 'GO!' : 'READY', __hW / 2, HY - 20, go ? 96 : 64, go ? '#3DD68C' : '#fff', 'center', '#1C1B3A');
+      txt(c, go ? 'GO!' : 'READY', hudWidth / 2, HY - 20, go ? 96 : 64, go ? '#3DD68C' : '#fff', 'center', '#1C1B3A');
       c.globalAlpha = 1;
     }
 

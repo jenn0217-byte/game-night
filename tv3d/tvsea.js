@@ -126,14 +126,8 @@ const SB_GRADS = `<linearGradient id="sbHull" x1="0" y1="0" x2="0" y2="1"><stop 
 const sbFireSym = `<symbol id="sbFire" overflow="visible"><path d="M0 2.5C-2.4 2.5 -3 .4 -2.1 -1.2C-1.6 -.2 -.9 0 -.8 -.6C-1 -2.2 -.2 -3.6 .9 -4.4C.8 -3 1.7 -2.4 2.2 -1.4C2.6 -.6 3 .8 2.2 1.7C1.6 2.3 .8 2.5 0 2.5Z" fill="#FF4A1C"/><path d="M0 2.3C-1.5 2.3 -1.9 1 -1.3 -.1C-.9 .5 -.4 .5 -.3 0C-.4 -1.1 .2 -2 .9 -2.6C.9 -1.6 1.5 -1.1 1.7 -.4C2 .4 1.7 1.3 1.2 1.8C.8 2.1 .4 2.3 0 2.3Z" fill="#FFB21A"/><path d="M0 2.1C-.8 2.1 -1 1.3 -.6 .7C-.3 1 0 1 .1 .6C.1 0 .4 -.5 .8 -.8C.9 -.1 1.2 .3 1.2 .8C1.2 1.6 .6 2.1 0 2.1Z" fill="#FFF1A8"/></symbol>`;
 
 // Sea Battle: names, and what each player may see
-const paint = (el, h) => {
-  const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_');
-  if (el.__hk === hk && el.firstChild) return false;
-  el.__hk = hk;
-  return L.paint(el, h);
-};
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const paint = (el, h) => L.paintOnce(el, h, L.withoutIds(h));
+const { playerColor, playerName } = L;
 const COLS = 'ABCDEFGHIJ';
 const cellName = c => COLS[c % SN] + (Math.floor(c / SN) + 1);
 // what has been shown so far: shots of the volley being fired appear one by one, in step with the TV
@@ -905,10 +899,10 @@ function tvHTML(S) {
     n = P.length;
   if (p.phase === 'setup')
     return `<div class="setv"><div class="seset"><h1>Sea Battle</h1><p>Hide your fleet. Hunt everyone else's. Last fleet afloat wins.</p>
-      <div class="ppl">${P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
+      <div class="ppl">${P.map(s => `<div style="--pc:${playerColor(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span></div>`).join('')}</div>
       <p>${p.n}×${p.n} seas · ${p.sizes0.length} ships each</p>
       <div class="how"><div><b>Hide</b>Shuffle your fleet on your phone until you like it</div><div><b>Aim</b>Tap 3 cells on anyone's sea, then fire</div><div><b>Sink</b>A fleet with every ship sunk is out</div></div>
-      <p style="margin-top:20px;opacity:.85">${nm(S, P[0])} picks the sea size and starts on their phone</p></div></div>`;
+      <p style="margin-top:20px;opacity:.85">${playerName(S, P[0])} picks the sea size and starts on their phone</p></div></div>`;
   const V = shown(S),
     R = p.reveal,
     cur = R && V.cur >= 0 && V.t >= 0 ? R[V.cur] : null,
@@ -923,7 +917,7 @@ function tvHTML(S) {
             !w.length
               ? 'Everyone is ready!'
               : w.length < P.filter(s => !p.out[s]).length
-                ? `Waiting for ${L.andList(w.map(s => nm(S, s)))}`
+                ? `Waiting for ${L.andList(w.map(s => playerName(S, s)))}`
                 : `Pick ${p.spv} spots on your phone, then fire`)(P.filter(s => !p.out[s] && !p.locked[s]))
         : p.phase === 'reveal'
           ? 'Fire!'
@@ -957,7 +951,7 @@ function tvHTML(S) {
     if (isT) {
       SN = p.n;
       const [x, y] = sbXY(cur.c),
-        col = colOf(S, cur.by);
+        col = playerColor(S, cur.by);
       fx =
         shotT < p.shotMs * 0.5
           ? `<g class="se-aim"><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${x - 6} ${y}h3.5M${x + 2.5} ${y}h3.5M${x} ${y - 6}v3.5M${x} ${y + 2.5}v3.5" stroke="${col}" stroke-width="1.2"/></g>`
@@ -968,9 +962,9 @@ function tvHTML(S) {
         ? `<div class="sepop ${Math.floor(cur.c / p.n) < p.n / 2 ? 'low' : 'high'} ${cur.sunk ? 'sunk' : cur.r ? 'hit' : 'miss'}">${cur.out ? 'FLEET SUNK!' : cur.sunk ? 'SUNK!' : cur.r ? 'HIT!' : cur.dup ? 'ALREADY HIT' : 'SPLASH'}</div>`
         : '';
     const fire = isT
-      ? `<div class="sefire" style="--sc:${colOf(S, cur.by)}${shotT >= p.shotMs * 0.5 ? ';animation:none' : ''}">${L.av(cur.by)}${nm(S, cur.by)} fires at ${cellName(cur.c)}</div>`
+      ? `<div class="sefire" style="--sc:${playerColor(S, cur.by)}${shotT >= p.shotMs * 0.5 ? ';animation:none' : ''}">${L.av(cur.by)}${playerName(S, cur.by)} fires at ${cellName(cur.c)}</div>`
       : '';
-    return `<div class="secard${n < 3 ? ' wide' : ''} ${out ? 'out' : ''} ${isT ? 'tgt' : ''}" style="--pc:${colOf(S, s)};--sc:${cur ? colOf(S, cur.by) : '#FFD447'};--cw:${cw}px${n > 3 ? ';padding:12px 9px' : ''}" data-seat="${s}">${fire}<div class="sehd">${L.av(s)}<div class="meta"><b>${nm(S, s)}</b>${track(S, s)}</div>${n < 3 ? foot : ''}</div>${water(sea(S, s, { fx, labels: true }), true)}${n < 3 ? '' : foot}${out ? '<div class="seout">SUNK</div>' : ''}${pop}</div>`;
+    return `<div class="secard${n < 3 ? ' wide' : ''} ${out ? 'out' : ''} ${isT ? 'tgt' : ''}" style="--pc:${playerColor(S, s)};--sc:${cur ? playerColor(S, cur.by) : '#FFD447'};--cw:${cw}px${n > 3 ? ';padding:12px 9px' : ''}" data-seat="${s}">${fire}<div class="sehd">${L.av(s)}<div class="meta"><b>${playerName(S, s)}</b>${track(S, s)}</div>${n < 3 ? foot : ''}</div>${water(sea(S, s, { fx, labels: true }), true)}${n < 3 ? '' : foot}${out ? '<div class="seout">SUNK</div>' : ''}${pop}</div>`;
   }).join('');
   return `<div class="setv">${ban}<div class="serow">${cards}</div></div>`;
 }
@@ -1264,11 +1258,7 @@ function sxOff() {
   SX.raf = 0;
   SX.P = [];
   clearInterval(SX.iv);
-  try {
-    SX.el.remove();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => SX.el.remove());
   SX.el = null;
   SX.f = null;
 }
@@ -1907,17 +1897,15 @@ function sxOn() {
   SX.el = d;
   SX.k = -1;
   SX.seen = {};
-  try {
+  attempt(() =>
     ['pout', 'cheer', 'happy'].forEach(m =>
       SX.S.pub.P.slice(0, 3).forEach(s => {
         const i = new Image(),
           q = /src="([^"]+)"/.exec(L.fig(s, m));
         if (q) i.src = q[1].replace(/&amp;/g, '&');
       }),
-    );
-  } catch (error) {
-    report(error);
-  }
+    ),
+  );
   d.addEventListener('scroll', () => {
     if (d.scrollTop || d.scrollLeft) d.scrollTop = d.scrollLeft = 0;
   });
@@ -1934,7 +1922,7 @@ function sxOn() {
     if (!b || !b.dataset.g) return;
     e.stopPropagation();
     L.g(b.dataset.g);
-    L.buzz && L.buzz(b.dataset.g === 'fire' ? [20, 30, 60] : 15);
+    L.buzz?.(b.dataset.g === 'fire' ? [20, 30, 60] : 15);
   });
   const B = d.querySelector('.sxb');
   B.addEventListener('click', e => {
@@ -1942,7 +1930,7 @@ function sxOn() {
     if (!r) return;
     e.stopPropagation();
     L.g('pick', { tg: r.dataset.t, c: +r.dataset.c });
-    L.buzz && L.buzz(12);
+    L.buzz?.(12);
   });
   /* drag and turn your ships */
   const cell = e => {
@@ -1991,7 +1979,7 @@ function sxOn() {
       g: Math.max(0, Math.min(sh.length - 1, Math.floor(h ? q[1] - c0 : q[0] - r0))),
       ok: 1,
     };
-    L.buzz && L.buzz(8);
+    L.buzz?.(8);
     aimFrame(S);
   });
   B.addEventListener('pointermove', e => {
@@ -2031,17 +2019,17 @@ function sxOn() {
       }
       if (!to) {
         SX.say = ['No room to turn here', 'bad', Date.now() + 1300];
-        L.buzz && L.buzz([15, 40, 15]);
+        L.buzz?.([15, 40, 15]);
       }
     }
     if (to && (to[0] !== D.r0 || to[1] !== D.c0 || to[2] !== D.h)) {
       L.g('mv', { i: D.i, r: to[0], c: to[1], h: to[2] ? 1 : 0 });
-      L.buzz && L.buzz(14);
+      L.buzz?.(14);
     } else if (D.mv && !D.ok) {
       SX.say = ['Ships can’t touch', 'bad', Date.now() + 1300];
-      L.buzz && L.buzz([15, 40, 15]);
+      L.buzz?.([15, 40, 15]);
     }
-    B.__hk = null;
+    B.drawnPage = null;
     aimFrame(L.state);
   };
   B.addEventListener('pointerup', up);
@@ -2091,8 +2079,8 @@ function sxDrag() {
 }
 function sxPaint(q, h) {
   const e = SX.el.querySelector(q);
-  if (e.__hk !== h) {
-    e.__hk = h;
+  if (e.drawnPage !== h) {
+    e.drawnPage = h;
     L.paint(e, h);
   }
   return e;
@@ -2360,7 +2348,7 @@ function sxShots(S) {
           z.classList.remove(cl);
           void z.offsetWidth;
           z.classList.add(cl);
-          L.buzz && L.buzz(o.sunk ? [40, 40, 80] : 35);
+          L.buzz?.(o.sunk ? [40, 40, 80] : 35);
         } else {
           sxSplash(x, y, u);
           SX.P.push({
@@ -2372,7 +2360,7 @@ function sxShots(S) {
             r: w * 0.72,
             sc: '#1E6CB8',
           });
-          L.buzz && L.buzz(8);
+          L.buzz?.(8);
         }
         sxRun();
       }
@@ -2422,20 +2410,20 @@ function aimFrame(S) {
     z = sxB();
   el.style.setProperty('--b', z.b + 'px');
   el.style.setProperty('--d', z.d + 'px');
-  el.style.setProperty('--pc', colOf(S, me));
+  el.style.setProperty('--pc', playerColor(S, me));
   const secs = p.dl && p.phase !== 'reveal' ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : null;
   sxPaint(
     '.sxhud',
     E.map(
       s =>
-        `<button type="button" class="sxc${f === s && E.length > 1 ? ' t' : ''}${p.out[s] ? ' o' : ''}" style="--pc:${colOf(S, s)}" data-t="${s}">${L.av(s)}<div><b>${nm(S, s)}</b>${track(S, s)}</div></button>`,
+        `<button type="button" class="sxc${f === s && E.length > 1 ? ' t' : ''}${p.out[s] ? ' o' : ''}" style="--pc:${playerColor(S, s)}" data-t="${s}">${L.av(s)}<div><b>${playerName(S, s)}</b>${track(S, s)}</div></button>`,
     ).join('') +
       `<div class="sxt${secs != null && secs <= 5 && p.phase === 'aim' && !pv.locked ? ' hot' : ''}">${(p.phase === 'aim' && !pv.locked) || (p.phase === 'place' && !pv.ready) ? secs : p.volley || 1}<small>${(p.phase === 'aim' && !pv.locked) || (p.phase === 'place' && !pv.ready) ? 'secs' : 'round'}</small></div>`,
   ).classList.toggle('m', E.length > 2);
   const shp = el.querySelector('.sxshp'),
     sh = el.querySelector('.sxsky').clientHeight;
   shp.classList.toggle('no', sh < 116);
-  shp.style.setProperty('--pc', colOf(S, rival));
+  shp.style.setProperty('--pc', playerColor(S, rival));
   const wn = p.over && p.over.winner,
     lastHit = cur && half && cur.r,
     moodE = sxE(p)
@@ -2502,7 +2490,7 @@ function aimFrame(S) {
     mc = '';
   const left = p.spv - picks.length,
     by = cur && cur.by,
-    W = s => (s === me ? 'you' : nm(S, s));
+    W = s => (s === me ? 'you' : playerName(S, s));
   if (SX.say && SX.say[2] > Date.now() && p.phase === 'place') {
     m = SX.say[0];
     mc = SX.say[1];
@@ -2516,18 +2504,18 @@ function aimFrame(S) {
       : pv.locked
         ? 'Cannons ready...'
         : left === p.spv
-          ? `Tap ${p.spv} spots on ${E.length > 1 ? 'any sea' : nm(S, f) + '’s sea'}`
+          ? `Tap ${p.spv} spots on ${E.length > 1 ? 'any sea' : playerName(S, f) + '’s sea'}`
           : left
             ? `Tap ${left} more`
             : 'Ready to fire!';
   else if (cur) {
-    const who = by === me ? 'You' : nm(S, by);
+    const who = by === me ? 'You' : playerName(S, by);
     if (!half) m = by === me ? `You fire at ${cellName(cur.c)}` : `${who} fires at ${cellName(cur.c)}`;
     else {
       m = cur.sunk
         ? cur.t === me
           ? `${who} sank your ship!`
-          : `${who} sank ${W(cur.t) === 'you' ? 'your' : nm(S, cur.t) + '’s'} ship!`
+          : `${who} sank ${W(cur.t) === 'you' ? 'your' : playerName(S, cur.t) + '’s'} ship!`
         : cur.r
           ? cur.t === me
             ? `${who} hit your ship!`
@@ -2555,9 +2543,9 @@ function aimFrame(S) {
     const o2 = own ? rival : me;
     sxPaint(
       '.sxmap',
-      `${sea(S, o2, { ships: o2 === me ? pv.fleet || [] : p.fleetEnd ? p.fleetEnd[o2] : null })}<em>${o2 === me ? `Your fleet: ${afloat(S, me)}` : `${nm(S, o2)}: ${afloat(S, o2)}`}</em>`,
+      `${sea(S, o2, { ships: o2 === me ? pv.fleet || [] : p.fleetEnd ? p.fleetEnd[o2] : null })}<em>${o2 === me ? `Your fleet: ${afloat(S, me)}` : `${playerName(S, o2)}: ${afloat(S, o2)}`}</em>`,
     );
-    mp.style.setProperty('--pc', colOf(S, o2));
+    mp.style.setProperty('--pc', playerColor(S, o2));
   }
   sxPaint(
     '.sxbt',
@@ -2573,7 +2561,7 @@ function aimFrame(S) {
 }
 addEventListener('resize', () => {
   if (SX.S && L.state && L.state.key === 'tvsea') {
-    if (SX.el) SX.el.querySelector('.sxb').__hk = null;
+    if (SX.el) SX.el.querySelector('.sxb').drawnPage = null;
     aimFrame(L.state);
   }
 });
@@ -2589,10 +2577,10 @@ function volleyPage(S, me, pv) {
     seat = shot ? shot.t : me,
     how = o => (o.sunk ? 'Sunk!' : o.r ? 'Hit!' : o.dup ? 'Already hit' : 'Splash');
   const mine = R.map((o, i) => ({ o, done: V.t >= (i + 0.5) * p.shotMs })).filter(x => x.o.by === me);
-  return `<div class="sep sevol"><h1 class="h">${shot ? `${shot.by === me ? 'You fire' : nm(S, shot.by) + ' fires'} at ${seat === me ? 'you' : nm(S, seat)}` : 'Fire!'}</h1>
+  return `<div class="sep sevol"><h1 class="h">${shot ? `${shot.by === me ? 'You fire' : playerName(S, shot.by) + ' fires'} at ${seat === me ? 'you' : playerName(S, seat)}` : 'Fire!'}</h1>
       ${water(sea(S, seat, { labels: true, ships: seat === me ? pv.fleet : null, pins: shot && !landed ? [{ c: shot.c, col: '#fff' }] : [] }), true)}
       <div class="sesaid ${landed ? (shot.r ? 'hit' : 'miss') : ''}">${shot ? cellName(shot.c) : ''}${landed ? ` <b>${shot.out ? 'Fleet sunk!' : how(shot)}</b>` : ''}</div>
-      <div class="sepicks">${mine.map(({ o, done }) => `<span class="${done ? (o.r ? 'hit' : 'miss') : ''}" style="--pc:${colOf(S, o.t)}">${L.av(o.t)}<em>${cellName(o.c)}<small>${done ? how(o) : 'Flying'}</small></em></span>`).join('')}</div>
+      <div class="sepicks">${mine.map(({ o, done }) => `<span class="${done ? (o.r ? 'hit' : 'miss') : ''}" style="--pc:${playerColor(S, o.t)}">${L.av(o.t)}<em>${cellName(o.c)}<small>${done ? how(o) : 'Flying'}</small></em></span>`).join('')}</div>
       ${seat !== me && pv.fleet ? `<div class="semine">${sea(S, me, { ships: pv.fleet })}<span>Your fleet<br>${afloat(S, me)} of ${p.sizes0.length} ships afloat</span></div>` : ''}</div>`;
 }
 
@@ -2651,7 +2639,7 @@ L.game('tvsea', {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="sewait">${L.fig(me, 'happy')}<b>Sea Battle</b><span>${nm(S, p.P[0])} picks the sea size and starts.</span></div>`,
+          `<div class="sewait">${L.fig(me, 'happy')}<b>Sea Battle</b><span>${playerName(S, p.P[0])} picks the sea size and starts.</span></div>`,
         );
       return paint(
         el,
@@ -2691,8 +2679,8 @@ L.game('tvsea', {
         left = p.spv - picks.length;
       return paint(
         el,
-        `<div class="sep"><div class="sehd2" style="--pc:${colOf(S, me)}"><span>${left ? `Tap ${left} ${left < p.spv ? 'more ' : ''}spot${left === 1 ? '' : 's'}` : 'Ready to fire!'}</span><span class="dots">${Array.from({ length: p.spv }, (_, i) => `<i class="${i < picks.length ? 'on' : ''}"></i>`).join('')}</span></div>
-          <div class="setabs">${rivals.map(s => `<button class="${s === tab ? 'on' : ''}" style="--pc:${colOf(S, s)}" data-a="se-tab" data-t="${s}">${L.av(s)}${nm(S, s)} <em>${picks.filter(q => q.t === s).length ? '🎯' + picks.filter(q => q.t === s).length : afloat(S, s) + ' ship' + (afloat(S, s) === 1 ? '' : 's')}</em></button>`).join('')}</div>
+        `<div class="sep"><div class="sehd2" style="--pc:${playerColor(S, me)}"><span>${left ? `Tap ${left} ${left < p.spv ? 'more ' : ''}spot${left === 1 ? '' : 's'}` : 'Ready to fire!'}</span><span class="dots">${Array.from({ length: p.spv }, (_, i) => `<i class="${i < picks.length ? 'on' : ''}"></i>`).join('')}</span></div>
+          <div class="setabs">${rivals.map(s => `<button class="${s === tab ? 'on' : ''}" style="--pc:${playerColor(S, s)}" data-a="se-tab" data-t="${s}">${L.av(s)}${playerName(S, s)} <em>${picks.filter(q => q.t === s).length ? '🎯' + picks.filter(q => q.t === s).length : afloat(S, s) + ' ship' + (afloat(S, s) === 1 ? '' : 's')}</em></button>`).join('')}</div>
           ${water(sea(S, tab, { act: 'se-c', labels: true, pins: picks.filter(q => q.t === tab).map(q => ({ c: q.c, col: '#FFE14D' })) }), true)}
           <button class="btn pink" data-a="se-fire" ${picks.length ? '' : 'disabled'}>${!picks.length ? `Tap ${p.spv} spots on the water` : picks.length < p.spv ? `Fire ${picks.length} now, or tap ${left} more` : 'FIRE!'}</button>${mine}</div>`,
       );
@@ -2701,8 +2689,8 @@ L.game('tvsea', {
       const waiting = p.P.filter(s => !p.out[s] && !p.locked[s]);
       return paint(
         el,
-        `<div class="sep sevol"><h1 class="h">Shots locked in</h1><div class="sepicks">${(pv.picks || []).map(q => `<span style="--pc:${colOf(S, q.t)}">${L.av(q.t)}${cellName(q.c)}</span>`).join('')}</div>
-          <p class="hs">Waiting for ${L.andList(waiting.map(s => nm(S, s))) || 'the big guns'}</p>
+        `<div class="sep sevol"><h1 class="h">Shots locked in</h1><div class="sepicks">${(pv.picks || []).map(q => `<span style="--pc:${playerColor(S, q.t)}">${L.av(q.t)}${cellName(q.c)}</span>`).join('')}</div>
+          <p class="hs">Waiting for ${L.andList(waiting.map(s => playerName(S, s))) || 'the big guns'}</p>
           <h2>Your fleet <small>${afloat(S, me)} of ${p.sizes0.length} afloat</small></h2>${water(sea(S, me, { ships: pv.fleet, labels: true }), true)}</div>`,
       );
     }
@@ -2714,27 +2702,27 @@ L.game('tvsea', {
     if (a === 'se-go') L.g('go');
     if (a === 'se-shuf') {
       L.g('shuf');
-      L.buzz && L.buzz(10);
+      L.buzz?.(10);
     }
     if (a === 'se-ready') {
       L.g('ready');
-      L.buzz && L.buzz(20);
+      L.buzz?.(20);
     }
     if (a === 'se-tab') {
       const el = document.getElementById('gm');
       if (el) {
         el.__seTab = d.t;
-        el.__hk = null;
+        el.drawnPage = null;
         GameViews.tvsea.ph(el, L.state);
       }
     }
     if (a === 'se-c') {
       L.g('pick', { tg: d.t, c: +d.c });
-      L.buzz && L.buzz(12);
+      L.buzz?.(12);
     }
     if (a === 'se-fire') {
       L.g('fire');
-      L.buzz && L.buzz([20, 30, 60]);
+      L.buzz?.([20, 30, 60]);
     }
   },
 });

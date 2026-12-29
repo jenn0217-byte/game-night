@@ -90,7 +90,7 @@ const shop = () => {
         u = Math.min(NLV - 1, (P[m] || {}).u || 0);
       DNUI.shop = { lv: u, mode: m, at: performance.now() };
       DNUI.res = null;
-      gnFx('tick');
+      playEffect('tick');
       render();
       return;
     }
@@ -102,7 +102,7 @@ const shop = () => {
       window.dinerShopWants()
     ) {
       DNUI.shop = { lv: DNUI.res.lv + 1, mode: DNUI.res.mode, from: DNUI.res.lv, at: performance.now() };
-      gnFx('tick', { pitch: 1.2 });
+      playEffect('tick', { pitch: 1.2 });
       render();
       return;
     }
@@ -130,19 +130,17 @@ const shop = () => {
         }
       }
       save(P);
-      gnSfx('ding');
-      gnFx('coin');
-      try {
+      playSound('ding');
+      playEffect('coin');
+      attempt(() =>
         toast(
           (k.startsWith('tips')
             ? '+300 tips added to your jar'
             : k.startsWith('sty:')
               ? 'New style added and switched on'
               : (UPD[k] ? UPD[k][0] : 'Upgrade') + ' upgraded') + '!',
-        );
-      } catch (e) {
-        report(e);
-      }
+        ),
+      );
       render();
       return;
     }
@@ -154,7 +152,7 @@ const shop = () => {
         (P.sty = P.sty || {})[s] = 1;
         P.styOn = s;
         save(P);
-        gnSfx('ding');
+        playSound('ding');
       }
       render();
       return;
@@ -165,7 +163,7 @@ const shop = () => {
       if (!s || (P.sty || {})[s]) {
         P.styOn = s;
         save(P);
-        gnFx('pop');
+        playEffect('pop');
       }
       render();
       return;

@@ -3,19 +3,11 @@ function sfMenu(g) {
   const S = SnowballState;
   if (!S) return;
   if (S.unsub) {
-    try {
-      S.unsub();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => S.unsub());
     S.unsub = null;
   }
   if (S.myDoc) {
-    try {
-      S.myDoc.set({ gone: 1, at: Date.now() });
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => S.myDoc.set({ gone: 1, at: Date.now() }));
     S.myDoc = null;
   }
   S.mode = 'menu';
@@ -87,17 +79,16 @@ function sfLive(g) {
   sfRound();
   S.phase = 'lobby';
   S.myDoc = store.db.doc(sfLivePath(g.id, me));
-  try {
-    S.unsub = store.db.doc(sfLivePath(g.id, other(me))).onSnapshot(
-      s => {
-        const d = s.exists ? s.data() : null;
-        if (d && SnowballState === S) sfOnOpp(d);
-      },
-      () => {},
-    );
-  } catch (e) {
-    report(e);
-  }
+  attempt(
+    () =>
+      (S.unsub = store.db.doc(sfLivePath(g.id, other(me))).onSnapshot(
+        s => {
+          const d = s.exists ? s.data() : null;
+          if (d && SnowballState === S) sfOnOpp(d);
+        },
+        () => {},
+      )),
+  );
   sfSend(true);
   if (g.status === 'active' && !(g.bb && g.bb.in && g.bb.in[me])) upd(g, { bb: { in: { [me]: 1 } } });
   S.ui = null;
@@ -218,7 +209,7 @@ function sfRoundEnd(iWon) {
   S.ui = null;
   sfUI();
   if (iWon) {
-    gnImpact('light');
+    hitFeel('light');
   }
 }
 /* the game clock */

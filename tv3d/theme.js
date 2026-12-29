@@ -144,11 +144,7 @@
       for (const sh of document.styleSheets) {
         const mm = mine(sh);
         if (!mm) continue;
-        try {
-          walk(sh.cssRules, out, mm === true ? null : mm);
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => walk(sh.cssRules, out, mm === true ? null : mm));
       }
     if (DEEP[T.cur]) {
       const d = DEEP[T.cur];
@@ -323,12 +319,10 @@
   );
 })();
 /* the lettering is ready before the first game */
-try {
+attempt(() =>
   ['600 20px Fredoka', '600 20px "Lavi Text"', '400 20px "Lavi Display"', '400 20px "Lilita One"'].forEach(
     function (f) {
       document.fonts.load(f).catch(function () {});
     },
-  );
-} catch (error) {
-  report(error);
-}
+  ),
+);

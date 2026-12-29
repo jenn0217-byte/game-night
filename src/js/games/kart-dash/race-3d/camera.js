@@ -54,12 +54,7 @@ function followKart(X, { G, d, VW, VH, t, dt, SEG, TR, pz, myX, st, hopH, myPos,
   cam.up.set(0, 1, 0);
   cam.lookAt(look);
   cam.rotateZ(-myB * 0.35 - st.drift * 0.02);
-  if (W && W.snowP)
-    try {
-      updSnow(W.snowP, cam, Math.min(dt, 0.1), t);
-    } catch (error) {
-      report(error);
-    }
+  if (W && W.snowP) attempt(() => updSnow(W.snowP, cam, Math.min(dt, 0.1), t));
   // landing from a hop / ramp dips the camera; off-road rumbles it
   if ((st.hopB || 0) > 0.25 && hopH < 0.05) st.bump = Math.min(1, st.hopB * 1.4);
   st.hopB = hopH;

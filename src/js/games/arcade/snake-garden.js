@@ -455,14 +455,14 @@ if (N) {
       c.arc(q[0] + 0.5, q[1] + cs * 0.2, rad(q[2]) * 1.02, 0, 7);
       c.fill();
     }
-    const wkL = [
+    const LAMPS = [
       [1.04, 0.3, 0, 0.03],
       [0.94, 0.1, 0, 0],
       [0.78, -0.12, -0.1, -0.1],
       [0.56, -0.26, -0.18, -0.22],
       [0.32, -0.4, -0.26, -0.42],
     ];
-    for (const L of wkL) {
+    for (const L of LAMPS) {
       c.fillStyle = L[1] >= 0 ? mix(col, '#1B1233', L[1]) : mix(col, '#FFFFFF', -L[1]);
       for (let i = pts.length - 1; i >= 0; i--) {
         const q = pts[i],

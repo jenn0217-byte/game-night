@@ -30,11 +30,7 @@
     }
     if (!doc || doc.__nozoom) return;
     doc.__nozoom = 1;
-    try {
-      w.__nozoom = 1;
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (w.__nozoom = 1));
     vp(doc);
     try {
       var st = doc.createElement('style');
@@ -128,21 +124,15 @@
           f.addEventListener('load', function () {
             guard(this.contentWindow);
           });
-          try {
+          attempt(() => {
             if (f.contentDocument && f.contentDocument.readyState !== 'uninitialized') guard(f.contentWindow);
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       } catch (e) {
         report(e);
       }
     }
-    try {
-      new w.MutationObserver(frames).observe(doc.documentElement, { childList: true, subtree: true });
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => new w.MutationObserver(frames).observe(doc.documentElement, { childList: true, subtree: true }));
     frames();
   }
   guard(window);

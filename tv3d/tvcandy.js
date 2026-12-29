@@ -9,14 +9,7 @@
  * turn order. Phones: when it's your turn, tap the card pile to draw (and, once a game, drop a gum
  * trap in front of the leader).
  */
-const { esc } = L;
-const paint = (el, h) => {
-  if (el.__hk === h && el.firstChild) return false;
-  el.__hk = h;
-  return L.paint(el, h);
-};
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { esc, paintOnce, playerColor, playerName } = L;
 
 const CDL = (() => {
 // Candy Trail: the colours and the way of the trail
@@ -1188,7 +1181,7 @@ CDL_X.peachRing =
   c => `<ellipse cy="5" rx="5" ry="1" fill="#000" opacity=".12"/><circle r="4.4" fill="none" stroke="${c}" stroke-width="3.4"/><path d="M-4.4 0a4.4 4.4 0 0 0 8.8 0" fill="none" stroke="url(#cdl-ring)" stroke-width="3.4"/><circle r="4.4" fill="none" stroke="url(#cdl-sug)" stroke-width="3.4"/>
   <path d="M-3.6-2.6a4.4 4.4 0 0 1 4.6-1.8" stroke="#fff" stroke-width="1" fill="none" opacity=".75" stroke-linecap="round"/><circle r="6.1" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".4"/><circle r="2.7" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".4"/>`;
 /* Cookie Cottage: shaded cookie walls, chocolate roof shingled with cookies, icing drips, cookie-stack chimney */
-const ckTile = (x, y, r) =>
+const cakeTile = (x, y, r) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#cdl-ck)" stroke="#9A6224" stroke-width=".4"/>${[
     [-0.52, 0.08],
     [0.18, -0.48],
@@ -1226,7 +1219,7 @@ CDL_MOD.cookieHouse = () => `<ellipse cy="17.4" rx="24" ry="2.4" fill="#000" opa
     [-3.4, -15, 3],
     [3.4, -15, 3],
   ]
-    .map(([x, y, r]) => ckTile(x, y, r))
+    .map(([x, y, r]) => cakeTile(x, y, r))
     .join('')}
   <path d="M-23 1.4L0-20 23 1.4" stroke="#FFF6EA" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M-22 2.2q1.2 3.6 2.4.4t2.4 0 2.4.6 2.4-.2 2.4.8 2.4-.4 2.4.6 2.4-.6 2.4.8 2.4-.4 2.4.6 2.4-.4 2.4.8 2.4-.6 2.4.4 2.4-.6 2.4.6 2.4 0" stroke="#FFF6EA" stroke-width="1.8" fill="none" stroke-linecap="round"/>
@@ -1244,7 +1237,7 @@ CDL_MOD.cookieHouse = () => `<ellipse cy="17.4" rx="24" ry="2.4" fill="#000" opa
     .join(
       '',
     )}<path d="M0-5q-3-3 0-6t0-6" stroke="#fff" stroke-width="2.2" fill="none" opacity=".75" stroke-linecap="round"/></g>
-  ${[-31, -25, 25, 31].map(x => `<g transform="translate(${x},14.4)">${ckTile(0, 0, 3.3)}</g>`).join('')}`;
+  ${[-31, -25, 25, 31].map(x => `<g transform="translate(${x},14.4)">${cakeTile(0, 0, 3.3)}</g>`).join('')}`;
 /* the Sweet Swap card face */
 CDL_ICON.swap = `<circle r="11" fill="#FFE3F1"/><path d="M-7-3a7.6 7.6 0 0 1 13-2" stroke="#E0559A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M7.4-7.6l-1 4.4-4.2-1.4z" fill="#E0559A"/><path d="M7 3a7.6 7.6 0 0 1-13 2" stroke="#8E4CC9" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-7.4 7.6l1-4.4 4.2 1.4z" fill="#8E4CC9"/>
   <g transform="translate(-4,1) scale(.2)">${'<path d="M20 2.5a7.4 7.4 0 0 1 5.2 12.6c3.6.4 8.4 1 11 2.4 2.6 1.6 1.8 5-1.2 5.2l-7.6-.6 1.2 7.2 4.8 9.4c1.4 3-2.2 5.2-4.4 3L20 34.4l-9 7.3c-2.2 2.2-5.8 0-4.4-3l4.8-9.4 1.2-7.2-7.6.6c-3 -.2-3.8-3.6-1.2-5.2 2.6-1.4 7.4-2 11-2.4A7.4 7.4 0 0 1 20 2.5z" fill="#FF6FB5" transform="translate(-20,-22)"/>'}</g><g transform="translate(4,1) scale(.2)">${'<path d="M20 2.5a7.4 7.4 0 0 1 5.2 12.6c3.6.4 8.4 1 11 2.4 2.6 1.6 1.8 5-1.2 5.2l-7.6-.6 1.2 7.2 4.8 9.4c1.4 3-2.2 5.2-4.4 3L20 34.4l-9 7.3c-2.2 2.2-5.8 0-4.4-3l4.8-9.4 1.2-7.2-7.6.6c-3 -.2-3.8-3.6-1.2-5.2 2.6-1.4 7.4-2 11-2.4A7.4 7.4 0 0 1 20 2.5z" fill="#2F7FDB" transform="translate(-20,-22)"/>'}</g>`;
@@ -1444,13 +1437,13 @@ function moving(p, t) {
   return out;
 }
 function callText(S, mv) {
-  const who = nm(S, mv.by),
+  const who = playerName(S, mv.by),
     need = mv.need != null ? CDL.NAME[mv.need].toLowerCase() : '';
   switch (mv.call) {
     case 'castle':
       return [`${who} reached the Candy Castle!`, 'win'];
     case 'trap':
-      return [`Caught in ${mv.trap === mv.by ? 'their own' : nm(S, mv.trap) + "'s"} gum trap!`, 'bad'];
+      return [`Caught in ${mv.trap === mv.by ? 'their own' : playerName(S, mv.trap) + "'s"} gum trap!`, 'bad'];
     case 'gum':
       return [`Stuck in bubble gum! Needs ${need}`, 'bad'];
     case 'still':
@@ -1472,7 +1465,7 @@ function callText(S, mv) {
     case 'double':
       return ['Double hop!', 'good']; // no extra rx word pop
     case 'swap':
-      return [`Sweet Swap! ${who} and ${nm(S, mv.with)} trade places`, 'good'];
+      return [`Sweet Swap! ${who} and ${playerName(S, mv.with)} trade places`, 'good'];
     case 'lead':
       return [`Sweet Swap! ${who} is already in front`, 'good'];
   }
@@ -2180,7 +2173,7 @@ function trail(S, pos, face, now) {
       f = v == null || v < 0 ? 0 : Math.min(1, (v + 1) / N),
       slot = Math.round(f * 16),
       n = (seen[slot] = (seen[slot] || 0) + 1);
-    return `<b class="${s === now ? 'on' : ''}" style="left:calc(var(--a) + (100% - var(--a) - var(--z)) * ${f.toFixed(3)});--pc:${colOf(S, s)};--n:${n - 1}">${face(s)}</b>`;
+    return `<b class="${s === now ? 'on' : ''}" style="left:calc(var(--a) + (100% - var(--a) - var(--z)) * ${f.toFixed(3)});--pc:${playerColor(S, s)};--n:${n - 1}">${face(s)}</b>`;
   }).join(
     '',
   )}<span class="ca"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M4 34V15l5-9 5 9v5h3V12l3-9 3 9v8h3v-5l5-9 5 9v19z" fill="#FF8DC1" stroke="#C2337A" stroke-width="2" stroke-linejoin="round"/><path d="M16 34v-7a4 4 0 0 1 8 0v7z" fill="#8A3B12"/></svg></span>`;
@@ -2197,11 +2190,11 @@ function sideHTML(S, ms) {
   if (p.phase === 'turn') {
     const lt =
       p.lastTrap && L.now() - p.lastTrap.t0 < 3500 && p.lastTrap.by === p.turn
-        ? `${nm(S, p.turn)} dropped gum in front of ${nm(S, p.lastTrap.on)}!`
+        ? `${playerName(S, p.turn)} dropped gum in front of ${playerName(S, p.lastTrap.on)}!`
         : null;
-    m = `${lt || nm(S, p.turn) + "'s turn"}<small>${p.stuck[p.turn] != null ? `Stuck in gum: needs ${CDL.NAME[p.stuck[p.turn]].toLowerCase()}. ` : ''}Draw a card on your phone${secs <= 10 ? ` · ${secs}` : ''}</small>`;
+    m = `${lt || playerName(S, p.turn) + "'s turn"}<small>${p.stuck[p.turn] != null ? `Stuck in gum: needs ${CDL.NAME[p.stuck[p.turn]].toLowerCase()}. ` : ''}Draw a card on your phone${secs <= 10 ? ` · ${secs}` : ''}</small>`;
   } else if (mv)
-    m = `${nm(S, mv.by)} drew ${t < 700 ? '…' : cardName(mv.card)}${mv.boost && t >= 700 ? `<small>Comeback boost: a free ${mv.card[0] === 'p' ? 'picture card' : 'double'}</small>` : ''}${mv.auto && t >= 700 && !mv.boost ? '<small>Drawn automatically</small>' : ''}`;
+    m = `${playerName(S, mv.by)} drew ${t < 700 ? '…' : cardName(mv.card)}${mv.boost && t >= 700 ? `<small>Comeback boost: a free ${mv.card[0] === 'p' ? 'picture card' : 'double'}</small>` : ''}${mv.auto && t >= 700 && !mv.boost ? '<small>Drawn automatically</small>' : ''}`;
   else m = '';
   const cardBox = mv
     ? `<div class="cyflip go" data-n="${mv.n}">${card(null, 1)}${card(mv.card, 1)}</div>`
@@ -2214,7 +2207,7 @@ function sideHTML(S, ms) {
     msg: m,
     list: P.map(
       s =>
-        `<div class="cyrow ${s === turn ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}${me3(s) ? '' : `<span class="gb">${pawnSVG(colOf(S, s))}</span>`}<b>${nm(S, s)}</b>${p.stuck[s] != null && !(mv && mv.by === s && t < p.timing.card) ? '<span class="tag">Stuck</span>' : ''}<span class="sq">${sqTxt(shown[s])}</span></div>`,
+        `<div class="cyrow ${s === turn ? 'on' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}${me3(s) ? '' : `<span class="gb">${pawnSVG(playerColor(S, s))}</span>`}<b>${playerName(S, s)}</b>${p.stuck[s] != null && !(mv && mv.by === s && t < p.timing.card) ? '<span class="tag">Stuck</span>' : ''}<span class="sq">${sqTxt(shown[s])}</span></div>`,
     ).join(''),
   };
 }
@@ -2222,23 +2215,23 @@ function setupHTML(S) {
   const p = S.pub;
   if (p.phase === 'first') {
     return `<div class="cyset"><h1>Who goes first?</h1><p>Everyone draws a card. The card that goes farthest from START goes first.</p>
-        <div class="ppl">${p.P.map(s => `<div class="fd${s === p.first ? ' win' : ''}" style="--pc:${colOf(S, s)}"><div class="cyflip go">${card(null, 1)}${card(p.fd[s], 1)}</div>${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
-        <div class="first">${nm(S, p.first)} goes first!</div></div>`;
+        <div class="ppl">${p.P.map(s => `<div class="fd${s === p.first ? ' win' : ''}" style="--pc:${playerColor(S, s)}"><div class="cyflip go">${card(null, 1)}${card(p.fd[s], 1)}</div>${L.av(s)}<span>${playerName(S, s)}</span></div>`).join('')}</div>
+        <div class="first">${playerName(S, p.first)} goes first!</div></div>`;
   }
   return `<div class="cyset"><h1>Candy Land</h1><p>Draw a card on your phone and hop to the next square of that color.</p>
-      <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
+      <div class="ppl">${p.P.map(s => `<div style="--pc:${playerColor(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span></div>`).join('')}</div>
       <p>${p.extras ? 'With gum traps and comeback boosts' : 'Classic rules, no extras'} · first to the Candy Castle wins</p>
       <div class="how"><div><b>Draw</b>Hop to the next square of that color. Doubles hop twice</div><div><b>Pictures</b>Picture cards send you straight to that square, even backwards</div><div><b>Bubble gum</b>Stuck until you draw that square's color</div></div>
-      <p style="margin-top:20px;opacity:.85">${nm(S, p.P[0])} starts the game on their phone</p></div>`;
+      <p style="margin-top:20px;opacity:.85">${playerName(S, p.P[0])} starts the game on their phone</p></div>`;
 }
 function frame(el, S) {
   const p = S.pub;
   if (!p || !p.P) return;
   if (!el.querySelector('.cytv.play')) {
-    el.__hk = null;
+    el.drawnPage = null;
     L.paint(
       el,
-      `<div class="cytv play cy3 cywarm"><div class="cyboard"><svg class="art" viewBox="0 0 ${CDL.W} ${CDL.H}">${CDL.art()}</svg><svg class="dyn" viewBox="0 0 ${CDL.W} ${CDL.H}"></svg>${p.P.map(s => `<div class="cypw${me3(s) ? ' c3' : ''}" data-s="${s}" style="--pc:${colOf(S, s)}"><b></b>${me3(s) || pawnSVG(colOf(S, s))}</div>`).join('')}<div class="cycalls"></div></div><div class="cyside"><div class="cyban"></div><div class="cymid"><div class="cyc"></div><div class="cymsg"></div></div><div class="cylist"></div></div><div class="cyway"></div><div class="cyov"></div></div>`,
+      `<div class="cytv play cy3 cywarm"><div class="cyboard"><svg class="art" viewBox="0 0 ${CDL.W} ${CDL.H}">${CDL.art()}</svg><svg class="dyn" viewBox="0 0 ${CDL.W} ${CDL.H}"></svg>${p.P.map(s => `<div class="cypw${me3(s) ? ' c3' : ''}" data-s="${s}" style="--pc:${playerColor(S, s)}"><b></b>${me3(s) || pawnSVG(playerColor(S, s))}</div>`).join('')}<div class="cycalls"></div></div><div class="cyside"><div class="cyban"></div><div class="cymid"><div class="cyc"></div><div class="cymsg"></div></div><div class="cylist"></div></div><div class="cyway"></div><div class="cyov"></div></div>`,
     );
   }
   // a picture of the land until the 3D board stands; the flat board only if 3D can't run here
@@ -2256,7 +2249,7 @@ function frame(el, S) {
     }
   }
   const ov = el.querySelector('.cyov');
-  paint(ov, p.phase === 'setup' || p.phase === 'first' ? setupHTML(S) : '');
+  paintOnce(ov, p.phase === 'setup' || p.phase === 'first' ? setupHTML(S) : '');
   // gum traps on the board, ringed in the color of whoever dropped them
   const dyn = el.querySelector('svg.dyn'),
     th = JSON.stringify(p.traps);
@@ -2265,7 +2258,7 @@ function frame(el, S) {
     dyn.innerHTML = Object.keys(p.traps)
       .map(k => {
         const [x, y] = CDL.SQ[+k];
-        return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="7.8" fill="none" stroke="${colOf(S, p.traps[k])}" stroke-width="1.8"/><g transform="scale(.66)">${CDL.ICON.gumspot}</g></g>`;
+        return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="7.8" fill="none" stroke="${playerColor(S, p.traps[k])}" stroke-width="1.8"/><g transform="scale(.66)">${CDL.ICON.gumspot}</g></g>`;
       })
       .join('');
   }
@@ -2275,12 +2268,12 @@ function frame(el, S) {
   const side = el.querySelector('.cyside');
   side.classList.toggle('many', p.P.length > 3);
   const sh = sideHTML(S, ms);
-  paint(side.querySelector('.cyban'), sh.ban);
-  paint(side.querySelector('.cyc'), sh.card);
-  paint(side.querySelector('.cymsg'), sh.msg);
-  paint(side.querySelector('.cylist'), sh.list);
+  paintOnce(side.querySelector('.cyban'), sh.ban);
+  paintOnce(side.querySelector('.cyc'), sh.card);
+  paintOnce(side.querySelector('.cymsg'), sh.msg);
+  paintOnce(side.querySelector('.cylist'), sh.list);
   const base = ms && ms.pre ? Object.assign({}, p.pos, ms.pre) : p.pos;
-  paint(
+  paintOnce(
     el.querySelector('.cyway'),
     p.phase === 'turn' || p.phase === 'move' ? trail(S, base, s => L.av(s), mv ? mv.by : p.turn) : '',
   );
@@ -2302,13 +2295,11 @@ function frame(el, S) {
       const first = el.__st == null;
       el.__st = key;
       if (!first)
-        try {
+        attempt(() => {
           if (ms.st.startsWith('hop')) L.sfx('tick');
           else if (ms.st === 'cut' || ms.st === 'swap') L.sfx('right');
           else if (ms.st === 'glide') L.sfx('reveal');
-        } catch (error) {
-          report(error);
-        }
+        });
       if (ms.st === 'done') {
         const c = callText(S, mv);
         if (c && calls.__n !== mv.n) {
@@ -2723,7 +2714,7 @@ function cy3(el, S, p, ms, mv, base) {
       s,
       xy,
       lift,
-      col: colOf(S, s),
+      col: playerColor(S, s),
       moving,
       stuck: p.stuck[s] != null && !moving,
       mood,
@@ -2732,7 +2723,7 @@ function cy3(el, S, p, ms, mv, base) {
   });
   const traps = {};
   Object.keys(p.traps || {}).forEach(k => {
-    traps[k] = { col: colOf(S, p.traps[k]) };
+    traps[k] = { col: playerColor(S, p.traps[k]) };
   });
   try {
     window.CandyScene3d.frame(el, S, list, {
@@ -2745,7 +2736,7 @@ function cy3(el, S, p, ms, mv, base) {
         (p.over && p.over.winner) || p.won
           ? String((S.names || {})[(p.over && p.over.winner) || p.won] || (p.over && p.over.winner) || p.won)
           : '',
-      wc: (p.over && p.over.winner) || p.won ? colOf(S, (p.over && p.over.winner) || p.won) : '',
+      wc: (p.over && p.over.winner) || p.won ? playerColor(S, (p.over && p.over.winner) || p.won) : '',
       mv:
         ms && mv
           ? {
@@ -2809,19 +2800,19 @@ L.game('tvcandy', {
     const p = S.pub,
       me = L.seat;
     if (p.over)
-      return paint(
+      return paintOnce(
         el,
         `<div class="cywait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You reached the Candy Castle!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
       );
     if (!p.P.includes(me))
-      return paint(el, `<div class="cywait"><b>Watch the TV</b><span>Candy Land is on</span></div>`);
+      return paintOnce(el, `<div class="cywait"><b>Watch the TV</b><span>Candy Land is on</span></div>`);
     if (p.phase === 'setup') {
       if (me !== p.P[0])
-        return paint(
+        return paintOnce(
           el,
-          `<div class="cywait">${L.fig(me, 'happy')}<b>Candy Land</b><span>${nm(S, p.P[0])} starts the game.</span></div>`,
+          `<div class="cywait">${L.fig(me, 'happy')}<b>Candy Land</b><span>${playerName(S, p.P[0])} starts the game.</span></div>`,
         );
-      return paint(
+      return paintOnce(
         el,
         `<h1 class="h">Candy Land</h1><p class="hs">Draw cards on your phone and race to the Candy Castle on the TV.</p>
           <div class="cylbl">Rules</div><div class="cyseg">${[
@@ -2836,40 +2827,40 @@ L.game('tvcandy', {
           <p class="hs">${p.extras ? 'Extras: once a game you can drop a gum trap in front of the leader, and anyone 20 squares behind gets free catch-up cards.' : 'Classic: just the cards, the shortcuts, the gum squares and the Sweet Swap.'} About ${Math.round((p.P.length * 22 * 6) / 60)} minutes.</p><button class="btn pink" data-a="cy-go">Start</button>`,
       );
     }
-    const pc = colOf(S, me),
+    const pc = playerColor(S, me),
       sq = p.pos[me];
     if (p.phase === 'first')
-      return paint(
+      return paintOnce(
         el,
-        `<div class="cyp"><div class="cywho">${p.first === me ? 'You go first!' : nm(S, p.first) + ' goes first'}</div><div class="sub">You drew ${cardName(p.fd[me])}</div>${card(p.fd[me])}</div>`,
+        `<div class="cyp"><div class="cywho">${p.first === me ? 'You go first!' : playerName(S, p.first) + ' goes first'}</div><div class="sub">You drew ${cardName(p.fd[me])}</div>${card(p.fd[me])}</div>`,
       );
     const mine = p.phase === 'turn' && p.turn === me,
       stuck = p.stuck[me];
     if (mine)
-      return paint(
+      return paintOnce(
         el,
         `<div class="cyp cypt2"><div class="cymeb"><div class="cyfig sm">${L.fig(me, 'cheer')}</div><div class="cypos"><div class="cywho">Your turn!</div><div class="sub">${stuck != null ? `Stuck in gum: draw ${CDL.NAME[stuck].toLowerCase()} to get free` : sq < 0 ? "You're at the start" : `You're on square ${sq + 1} of ${N}`}</div></div></div>
         <button class="cypdraw go" data-a="cy-draw" aria-label="Draw a card">${card(null)}</button><div class="sub">Tap the cards to draw</div>
         <div class="cyway">${trail(S, p.pos, s => L.av(s), me)}</div>${mineNext(p, me)}
-        ${p.canTrap && (p.pos[p.canTrap] ?? -1) >= 0 ? `<button class="cyptrap" data-a="cy-trap">Drop gum in front of ${nm(S, p.canTrap)}</button><div class="sub" style="font-size:13px">Once a game. Whoever lands on it first gets stuck.</div>` : ''}</div>`,
+        ${p.canTrap && (p.pos[p.canTrap] ?? -1) >= 0 ? `<button class="cyptrap" data-a="cy-trap">Drop gum in front of ${playerName(S, p.canTrap)}</button><div class="sub" style="font-size:13px">Once a game. Whoever lands on it first gets stuck.</div>` : ''}</div>`,
       );
     const mv = p.mv,
       who = p.phase === 'move' && mv ? mv.by : p.turn;
     const trk = `<div class="cyway">${trail(S, p.pos, s => L.av(s), who)}</div>`;
-    return paint(
+    return paintOnce(
       el,
-      `<div class="cyp cypw2"><div class="cywho">${who === me ? 'Watch the TV!' : nm(S, who) + "'s turn"}</div>
+      `<div class="cyp cypw2"><div class="cywho">${who === me ? 'Watch the TV!' : playerName(S, who) + "'s turn"}</div>
         <div class="cymeb"><div class="cyfig">${L.fig(me, who === me ? 'cheer' : 'happy')}</div><div class="cypos"><span class="cysq2"><i style="--pc:${pc}"></i>${sqTxt(sq)}</span><div class="sub">${stuck != null ? `stuck in gum: you need ${CDL.NAME[stuck].toLowerCase()}` : sq >= 0 && sq < N ? `your square · ${N - 1 - sq} to the castle` : 'your square'}</div></div></div>
         ${trk}${
           mv && p.phase === 'move'
-            ? `<div class="cyld">${card(mv.card)}<div class="sub">${mv.by === me ? 'You' : nm(S, mv.by)} drew ${cardName(mv.card)}</div></div>`
+            ? `<div class="cyld">${card(mv.card)}<div class="sub">${mv.by === me ? 'You' : playerName(S, mv.by)} drew ${cardName(mv.card)}</div></div>`
             : `${(() => {
                 const i0 = Math.max(0, p.P.indexOf(p.turn)),
                   ord = p.P.slice(i0).concat(p.P.slice(0, i0));
                 return `<div class="cyord">${ord
                   .map((s, k) => {
                     const v = p.pos[s];
-                    return `<div class="cyorow${s === me ? ' me' : ''}"><i style="--pc:${colOf(S, s)}"></i><b>${s === me ? 'You' : esc(nm(S, s))}</b><span>${v == null || v < 0 ? 'Start' : v >= N ? 'Castle' : 'square ' + (v + 1)}</span>${k === 0 ? '<em>now</em>' : k === 1 ? '<em class="nx">next</em>' : ''}</div>`;
+                    return `<div class="cyorow${s === me ? ' me' : ''}"><i style="--pc:${playerColor(S, s)}"></i><b>${s === me ? 'You' : esc(playerName(S, s))}</b><span>${v == null || v < 0 ? 'Start' : v >= N ? 'Castle' : 'square ' + (v + 1)}</span>${k === 0 ? '<em>now</em>' : k === 1 ? '<em class="nx">next</em>' : ''}</div>`;
                   })
                   .join('')}</div>`;
               })()}<div class="sub" style="margin-top:6px">Your phone buzzes when it's your turn</div>`
@@ -2882,11 +2873,11 @@ L.game('tvcandy', {
     if (a === 'cy-go') L.g('go');
     if (a === 'cy-trap') {
       L.g('trap');
-      L.buzz && L.buzz(20);
+      L.buzz?.(20);
     }
     if (a === 'cy-draw') {
       L.g('draw');
-      L.buzz && L.buzz(25);
+      L.buzz?.(25);
       if (b) {
         b.classList.remove('go');
         b.disabled = true;

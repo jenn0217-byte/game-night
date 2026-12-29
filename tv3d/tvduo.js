@@ -15,14 +15,7 @@ var RPSI = {
  * Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors and Mancala on the TV. TV: the board
  * big on a wooden table, the two players at the side. Phones: the controls.
  */
-const { esc } = L;
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
-const paint = (el, h) => {
-  if (el.__hk === h && el.firstChild) return false;
-  el.__hk = h;
-  return L.paint(el, h);
-};
+const { esc, playerColor, playerName, paintOnce } = L;
 
 addStyles(`
 /* Two-player games: how the TV and the phones look */
@@ -1944,7 +1937,7 @@ const xo = (m, nw) =>
       : '';
 const sfx = (k, ms) =>
   setTimeout(() => {
-    L.sfx && L.sfx(k);
+    L.sfx?.(k);
   }, ms || 0);
 // plays a sound once per move on the TV: fn runs only when the move counter goes up in the same game
 function onMove(el, p, fn) {
@@ -2019,12 +2012,12 @@ function callOut(el, word, col, fy, delay, cells, fx = 0.5) {
   );
 }
 function side(S, p, key, sub, tok, sc, msg) {
-  return `<div class="duside"><div><div class="duttl">${TT[key]}</div><div class="dusub">${sub || ''}</div></div>${p.P.map(s => `<div class="durow ${p.phase === 'play' && p.turn === s && key !== 'tvrps' ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b>${tok ? `<span class="tok">${tok(s)}</span>` : ''}${sc ? `<span class="sc">${sc(s)}</span>` : ''}</div>`).join('')}${msg ? `<div class="dumsg">${msg}</div>` : ''}</div>`;
+  return `<div class="duside"><div><div class="duttl">${TT[key]}</div><div class="dusub">${sub || ''}</div></div>${p.P.map(s => `<div class="durow ${p.phase === 'play' && p.turn === s && key !== 'tvrps' ? 'on' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<b>${playerName(S, s)}</b>${tok ? `<span class="tok">${tok(s)}</span>` : ''}${sc ? `<span class="sc">${sc(s)}</span>` : ''}</div>`).join('')}${msg ? `<div class="dumsg">${msg}</div>` : ''}</div>`;
 }
-const wonMsg = (S, p, t) => (p.win === 'tie' ? 'It’s a tie!' : p.win ? `${nm(S, p.win)} ${t}` : '');
-const turnMsg = (S, p) => (p.phase === 'play' ? `${nm(S, p.turn)}’s turn` : '');
+const wonMsg = (S, p, t) => (p.win === 'tie' ? 'It’s a tie!' : p.win ? `${playerName(S, p.win)} ${t}` : '');
+const turnMsg = (S, p) => (p.phase === 'play' ? `${playerName(S, p.turn)}’s turn` : '');
 function wrap(el, inner) {
-  paint(el, `<div class="dutv"><div class="dust">${inner}</div></div>`);
+  paintOnce(el, `<div class="dutv"><div class="dust">${inner}</div></div>`);
   fit(el);
 }
 
@@ -2076,16 +2069,16 @@ const MC = (() => {
       own = i => (i < 7 ? a : z);
     wrap(
       el,
-      `<div class="dubd" style="left:24px;width:1300px"><div class="mcw"><div class="mclab" data-s="${z}" style="--pc:${colOf(S, z)}">${L.av(z)}<span>◀ ${nm(S, z)}’s side</span></div><div class="mc">${Array.from(
+      `<div class="dubd" style="left:24px;width:1300px"><div class="mcw"><div class="mclab" data-s="${z}" style="--pc:${playerColor(S, z)}">${L.av(z)}<span>◀ ${playerName(S, z)}’s side</span></div><div class="mc">${Array.from(
         { length: 14 },
         (_, i) => {
           const r = at(i),
             st = i === 6 || i === 13;
-          return `<i data-i="${i}" class="${st ? 'store' : ''}" style="--pc:${colOf(S, own(i))};left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></i><span class="n ${st ? 'st' : ''}" data-n="${i}" style="--pc:${colOf(S, own(i))};left:${r.x + r.w / 2}px;top:${st ? r.y + r.h - 6 : r.y + r.h - 8}px"></span>`;
+          return `<i data-i="${i}" class="${st ? 'store' : ''}" style="--pc:${playerColor(S, own(i))};left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></i><span class="n ${st ? 'st' : ''}" data-n="${i}" style="--pc:${playerColor(S, own(i))};left:${r.x + r.w / 2}px;top:${st ? r.y + r.h - 6 : r.y + r.h - 8}px"></span>`;
         },
       ).join(
         '',
-      )}${Array.from({ length: 48 }, (_, k) => `<u style="--sc:${SC[(k * 7 + Math.floor(k / 5)) % 6]}"></u>`).join('')}</div><div class="mclab r" data-s="${a}" style="--pc:${colOf(S, a)}">${L.av(a)}<span>${nm(S, a)}’s side ▶</span></div></div></div><div class="mcside"></div>`,
+      )}${Array.from({ length: 48 }, (_, k) => `<u style="--sc:${SC[(k * 7 + Math.floor(k / 5)) % 6]}"></u>`).join('')}</div><div class="mclab r" data-s="${a}" style="--pc:${playerColor(S, a)}">${L.av(a)}<span>${playerName(S, a)}’s side ▶</span></div></div></div><div class="mcside"></div>`,
     );
     const M = (el.__mc = {
       gid: p.gid,
@@ -2118,14 +2111,14 @@ const MC = (() => {
       L1 = p.last,
       show = moving || p;
     const msg = moving
-      ? `${nm(S, p.last.by)} is sowing ${p.last.n} seed${p.last.n === 1 ? '' : 's'}`
+      ? `${playerName(S, p.last.by)} is sowing ${p.last.n} seed${p.last.n === 1 ? '' : 's'}`
       : p.phase === 'won'
         ? wonMsg(S, p, 'won!')
         : p.phase === 'play'
           ? L1 && L1.again && p.turn === L1.by
-            ? `${nm(S, L1.by)} ended in their store. <span style="color:#FFC1DA">Go again!</span>`
+            ? `${playerName(S, L1.by)} ended in their store. <span style="color:#FFC1DA">Go again!</span>`
             : L1 && L1.cap
-              ? `${nm(S, L1.by)} captured ${L1.cap}!<br><small style="font-size:34px;opacity:.85">${turnMsg(S, p)}</small>`
+              ? `${playerName(S, L1.by)} captured ${L1.cap}!<br><small style="font-size:34px;opacity:.85">${turnMsg(S, p)}</small>`
               : turnMsg(S, p) + '<br><small style="font-size:32px;opacity:.8">Tap a pit on your phone</small>'
           : '';
     const h = side(
@@ -2138,8 +2131,8 @@ const MC = (() => {
         msg,
       ),
       w = el.querySelector('.mcside');
-    if (w && w.__h !== h) {
-      w.__h = h;
+    if (w && w.drawnHtml !== h) {
+      w.drawnHtml = h;
       w.innerHTML = h;
     }
     void show;
@@ -2163,7 +2156,7 @@ const MC = (() => {
       callOut(
         el,
         'Go again!',
-        colOf(S, p.last.by),
+        playerColor(S, p.last.by),
         L.onePhone ? storeAt(el, p) : 0.05,
         0,
         null,
@@ -2266,12 +2259,19 @@ const MC = (() => {
         toStore(lastI, own);
         toStore(12 - lastI, own);
         sfx('score');
-        callOut(el, `Captured ${L1.cap}!`, colOf(S, L1.by), L.onePhone ? 0.5 : 0.09, 0); // above the board, the counts stay readable
+        callOut(el, `Captured ${L1.cap}!`, playerColor(S, L1.by), L.onePhone ? 0.5 : 0.09, 0); // above the board, the counts stay readable
         const r = at(own);
         setTimeout(
           () =>
             alive() &&
-            bits(el.querySelector('.mc'), r.x + r.w / 2, r.y + 200, 26, [colOf(S, L1.by), '#fff', '#FFC1DA'], 260),
+            bits(
+              el.querySelector('.mc'),
+              r.x + r.w / 2,
+              r.y + 200,
+              26,
+              [playerColor(S, L1.by), '#fff', '#FFC1DA'],
+              260,
+            ),
           330,
         );
       }, t + 120);
@@ -2298,8 +2298,8 @@ const MC = (() => {
     tv(el, S, p) {
       let M = el.__mc;
       if (!M || M.gid !== p.gid || !el.contains(M.root)) {
-        el.__hk = null;
-        el.__h = null;
+        el.drawnPage = null;
+        el.drawnHtml = null;
         M = make(el, S, p);
       }
       step(el, S, p, M);
@@ -2320,7 +2320,7 @@ function hover(el, S, p, wait) {
       on = now.phase === 'play' && !now.over,
       c = now.aim == null ? 3 : now.aim;
     for (const x of [disc, lit]) x.style.setProperty('--c', c);
-    disc.style.setProperty('--pc', colOf(S, now.turn));
+    disc.style.setProperty('--pc', playerColor(S, now.turn));
     disc.firstElementChild.className = discLook(now.turn);
     disc.classList.toggle('on', on);
     lit.classList.toggle('on', on && now.aim != null);
@@ -2350,7 +2350,7 @@ const TV = {
     const cells = p.b
       .map(
         (s, i) =>
-          `<i>${s ? `<b class="${i === p.last && !win.has(i) ? 'new' : ''} ${win.has(i) ? 'win' : ''} ${discLook(s)}" style="--pc:${colOf(S, s)};--r:${Math.floor(i / 7)};--dt:${dt}s"></b>${i === p.last && !p.win ? '<em></em>' : ''}` : ''}</i>`,
+          `<i>${s ? `<b class="${i === p.last && !win.has(i) ? 'new' : ''} ${win.has(i) ? 'win' : ''} ${discLook(s)}" style="--pc:${playerColor(S, s)};--r:${Math.floor(i / 7)};--dt:${dt}s"></b>${i === p.last && !p.win ? '<em></em>' : ''}` : ''}</i>`,
       )
       .join('');
     wrap(
@@ -2362,7 +2362,7 @@ const TV = {
       callOut(
         el,
         'Four in a row!',
-        colOf(S, p.win),
+        playerColor(S, p.win),
         0.06,
         +dt * 1000 + 100,
         [...el.querySelectorAll('.c4d>i')].filter((e, i) => win.has(i)),
@@ -2380,7 +2380,7 @@ const TV = {
     const cells = p.b
       .map(
         (s, i) =>
-          `<i class="${win.has(i) ? 'win' : ''}" style="--pc:${s ? colOf(S, s) : '#000'}">${s ? xo(p.mark[s], i === p.last) : ''}</i>`,
+          `<i class="${win.has(i) ? 'win' : ''}" style="--pc:${s ? playerColor(S, s) : '#000'}">${s ? xo(p.mark[s], i === p.last) : ''}</i>`,
       )
       .join('');
     const msg =
@@ -2389,7 +2389,7 @@ const TV = {
         : p.res
           ? p.res === 'tie'
             ? 'A tie this game'
-            : `${nm(S, p.res)} won game ${p.g}`
+            : `${playerName(S, p.res)} won game ${p.g}`
           : turnMsg(S, p);
     wrap(
       el,
@@ -2411,7 +2411,7 @@ const TV = {
       callOut(
         el,
         p.phase === 'won' ? 'Won!' : 'Three in a row!',
-        colOf(S, p.res),
+        playerColor(S, p.res),
         p.line[0] > 2 || p.line[2] > 2 ? 0.17 : 0.5,
         520,
         [...el.querySelectorAll('.t3>i')].filter((e, i) => win.has(i)),
@@ -2420,7 +2420,7 @@ const TV = {
   tvuttt(el, S, p) {
     const win = new Set(p.line || []),
       psw = el.__usw && el.__usw.g === p.gid ? el.__usw.sw : p.sw;
-    const tc = p.turn ? colOf(S, p.turn) : '#FFB21A';
+    const tc = p.turn ? playerColor(S, p.turn) : '#FFB21A';
     let moved = false;
     onMove(el, p, () => {
       moved = true;
@@ -2435,11 +2435,11 @@ const TV = {
         (_, c) => {
           const s = p.b[b * 9 + c],
             nw = b * 9 + c === p.last;
-          return `<i class="${nw ? 'new' : ''}" style="--pc:${s ? colOf(S, s) : '#000'}">${s ? xo(p.mark[s], nw && moved) : ''}</i>`;
+          return `<i class="${nw ? 'new' : ''}" style="--pc:${s ? playerColor(S, s) : '#000'}">${s ? xo(p.mark[s], nw && moved) : ''}</i>`;
         },
       ).join(
         '',
-      )}${w && w !== 'tie' ? `<div class="big" style="--pc:${colOf(S, w)}">${xo(p.mark[w])}</div>` : w === 'tie' ? '<div class="big" style="--pc:#8C8C9E">–</div>' : ''}${p.phase === 'play' && p.nb === b && !w ? `<div class="uthere" style="--pc:${tc}">${L.av(p.turn)}<b>Here!</b></div>` : ''}</div>`;
+      )}${w && w !== 'tie' ? `<div class="big" style="--pc:${playerColor(S, w)}">${xo(p.mark[w])}</div>` : w === 'tie' ? '<div class="big" style="--pc:#8C8C9E">–</div>' : ''}${p.phase === 'play' && p.nb === b && !w ? `<div class="uthere" style="--pc:${tc}">${L.av(p.turn)}<b>Here!</b></div>` : ''}</div>`;
     }).join('');
     wrap(
       el,
@@ -2504,7 +2504,7 @@ const TV = {
       ]
         .map(
           k =>
-            `<div class="rpt-who ${k}"></div><div class="rpt-plate ${k}"><div class="rpt-slot">Picking…</div><div class="rpt-hand"></div><div class="rpt-lid">${RXLID}</div><div class="rpt-tag">Ready!</div></div>`,
+            `<div class="rpt-who ${k}"></div><div class="rpt-plate ${k}"><div class="rpt-slot">Picking…</div><div class="rpt-hand"></div><div class="rpt-lid">${LID_PICTURE}</div><div class="rpt-tag">Ready!</div></div>`,
         )
         .join(
           '',
@@ -2538,8 +2538,8 @@ function table(t, S, p) {
           f();
         }, ms),
       );
-  t.style.setProperty('--pa', colOf(S, p.P[0]));
-  t.style.setProperty('--pb', colOf(S, p.P[1]));
+  t.style.setProperty('--pa', playerColor(S, p.P[0]));
+  t.style.setProperty('--pb', playerColor(S, p.P[1]));
   if (T.round !== round) {
     T.timers.forEach(clearTimeout);
     T.timers = [];
@@ -2566,12 +2566,12 @@ function table(t, S, p) {
     for (const s of p.P) {
       const box = $('.rpt-who.' + side(s)),
         won = p.wins[s] - (p.show && p.show.w === s && T.done !== round ? 1 : 0),
-        key = nm(S, s) + won;
+        key = playerName(S, s) + won;
       if (box.__key === key) continue;
       const grew = box.__key && won > box.__won;
       box.__key = key;
       box.__won = won;
-      box.innerHTML = `${L.av(s)}<div><b>${nm(S, s)}</b><p>${[0, 1, 2].map(i => `<i class="${i < won ? 'on' : ''}${grew && i === won - 1 ? ' new' : ''}"></i>`).join('')}</p></div>`;
+      box.innerHTML = `${L.av(s)}<div><b>${playerName(S, s)}</b><p>${[0, 1, 2].map(i => `<i class="${i < won ? 'on' : ''}${grew && i === won - 1 ? ' new' : ''}"></i>`).join('')}</p></div>`;
     }
   }
   scores();
@@ -2600,7 +2600,7 @@ function table(t, S, p) {
       if (!p.locked[s] || e.classList.contains('ready')) continue;
       e.classList.remove('wait');
       e.classList.add('ready');
-      rxAn(
+      animate(
         e.querySelector('.rpt-lid'),
         [
           { transform: 'translateY(-900px) rotate(-14deg)' },
@@ -2629,7 +2629,9 @@ function table(t, S, p) {
       T.done = round;
       const w = show.w;
       say(
-        w ? `${nm(S, w)} won round ${p.rd}!<small>${RXW[show[w] + show[other(w)]]}</small>` : 'Same pick! Go again',
+        w
+          ? `${playerName(S, w)} won round ${p.rd}!<small>${WHY_IT_WINS[show[w] + show[other(w)]]}</small>`
+          : 'Same pick! Go again',
         w,
       );
       scores();
@@ -2643,7 +2645,7 @@ function table(t, S, p) {
     const e = $('.rpt-word');
     e.textContent = text;
     e.classList.toggle('shoot', !!last);
-    rxAn(
+    animate(
       e,
       [
         { opacity: 0, transform: 'scale(.35)' },
@@ -2665,7 +2667,7 @@ function table(t, S, p) {
       sfx('tok');
       if (!calm)
         for (const s of p.P)
-          rxAn(
+          animate(
             plate(s).querySelector('.rpt-lid'),
             [
               { transform: 'none' },
@@ -2678,18 +2680,18 @@ function table(t, S, p) {
   );
   later(3 * BEAT, () => {
     word('Shoot!', true);
-    say(`${RXN[show[p.P[0]]]} against ${RXN[show[p.P[1]]].toLowerCase()}`);
+    say(`${HAND_NAMES[show[p.P[0]]]} against ${HAND_NAMES[show[p.P[1]]].toLowerCase()}`);
     sfx('pop');
     hands();
     for (const s of p.P) {
       const e = plate(s),
         out = side(s) === 'a' ? -1 : 1;
-      rxAn(
+      animate(
         e.querySelector('.rpt-hand'),
         [{ transform: 'scale(.6)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'none' }],
         { duration: 380, fill: 'none' },
       );
-      const off = rxAn(
+      const off = animate(
         e.querySelector('.rpt-lid'),
         [{ transform: 'none' }, { transform: `translate(${out * 700}px,-1000px) rotate(${out * 130}deg)` }],
         { duration: calm ? 1 : 560, easing: 'cubic-bezier(.3,.1,.6,1)' },
@@ -2727,7 +2729,7 @@ function bits(t, x, y, n, colours, far) {
     e.className = 'rpt-bit';
     e.style.cssText = `left:${x}px;top:${y}px;width:${z}px;height:${z * (i % 2 ? 1 : 0.55)}px;border-radius:${i % 3 ? 6 : 50}px;background:${colours[i % colours.length]}`;
     t.appendChild(e);
-    rxAn(
+    animate(
       e,
       [
         { transform: 'none', opacity: 1 },
@@ -2753,7 +2755,7 @@ function clash(t, show, plate, side, other, later) {
     apart = Math.abs(middle(seats[0]) - middle(seats[1]));
   if (!w) {
     for (const s of seats)
-      rxAn(
+      animate(
         hand(s),
         [
           { transform: 'none' },
@@ -2778,7 +2780,7 @@ function clash(t, show, plate, side, other, later) {
       const h = Z.innerHTML;
       Z.innerHTML = `<div class="half" style="clip-path:polygon(${left})">${h}</div><div class="half" style="clip-path:polygon(${right})">${h}</div>`;
       [...Z.children].forEach((e, i) =>
-        rxAn(
+        animate(
           e,
           [
             { transform: 'none' },
@@ -2790,7 +2792,7 @@ function clash(t, show, plate, side, other, later) {
     };
   plate(w).style.zIndex = 5;
   if (show[w] === 'r') {
-    rxAn(
+    animate(
       W,
       [
         { transform: 'none' },
@@ -2804,7 +2806,7 @@ function clash(t, show, plate, side, other, later) {
     later(460, () => {
       sfx('thunk');
       bits(t, x, 520, 26, ['#FF7DB0', '#C9CEDB', '#fff', '#8E93A8'], 460);
-      rxAn(
+      animate(
         t,
         [
           { translate: '0 0' },
@@ -2818,7 +2820,7 @@ function clash(t, show, plate, side, other, later) {
       split('0 0,52% 0,46% 100%,0 100%', '52% 0,100% 0,100% 100%,46% 100%', 40, 32);
     });
   } else if (show[w] === 'p') {
-    rxAn(
+    animate(
       W,
       [
         { transform: 'none' },
@@ -2832,13 +2834,13 @@ function clash(t, show, plate, side, other, later) {
       ],
       { duration: 900, easing: 'ease-in-out' },
     );
-    rxAn(Z, [{ transform: 'none' }, { transform: 'scale(.74)' }], { duration: 300, delay: 600 });
+    animate(Z, [{ transform: 'none' }, { transform: 'scale(.74)' }], { duration: 300, delay: 600 });
     later(640, () => {
       sfx('swish');
       bits(t, x, 520, 16, ['#fff', '#FFC1DA', '#DCE6FF'], 400);
     });
   } else {
-    rxAn(
+    animate(
       W,
       [
         { transform: 'none' },
@@ -2920,7 +2922,7 @@ document.addEventListener('pointermove', e => {
   const c = columnAt(e.clientX);
   if (c !== AIM.c) {
     aimAt(c);
-    L.buzz && L.buzz(5);
+    L.buzz?.(5);
   }
 });
 const letGo = drop => e => {
@@ -2932,7 +2934,7 @@ const letGo = drop => e => {
   AIM.board = null;
   if (!drop || !live) return;
   L.g('drop', { c });
-  L.buzz && L.buzz(15);
+  L.buzz?.(15);
 };
 document.addEventListener('pointerup', letGo(true));
 document.addEventListener('pointercancel', letGo(false));
@@ -2940,10 +2942,10 @@ const PH = {
   tvc4(S, p, me, my) {
     const full = c => !!p.b[c],
       win = new Set(p.line || []);
-    return `<div class="c4c">${Array.from({ length: 7 }, (_, c) => `<button aria-label="Column ${c + 1}" style="--pc:${colOf(S, me)}" data-a="du" data-v='{"a":"drop","c":${c}}' ${!my || full(c) ? 'disabled' : ''}></button>`).join('')}<em class="${discLook(me)}" style="--c:3;--pc:${colOf(S, me)}"></em></div><div class="c4p ${my ? 'my' : ''} ${win.size ? 'won' : ''}" style="--mc:${colOf(S, me)}">${p.b
+    return `<div class="c4c">${Array.from({ length: 7 }, (_, c) => `<button aria-label="Column ${c + 1}" style="--pc:${playerColor(S, me)}" data-a="du" data-v='{"a":"drop","c":${c}}' ${!my || full(c) ? 'disabled' : ''}></button>`).join('')}<em class="${discLook(me)}" style="--c:3;--pc:${playerColor(S, me)}"></em></div><div class="c4p ${my ? 'my' : ''} ${win.size ? 'won' : ''}" style="--mc:${playerColor(S, me)}">${p.b
       .map(
         (s, i) =>
-          `<i>${s ? `<b class="${i === p.last ? 'lst new' : ''} ${win.has(i) ? 'win' : ''} ${discLook(s)}" style="--pc:${colOf(S, s)};--r:${Math.floor(i / 7)}"></b>` : ''}</i>`,
+          `<i>${s ? `<b class="${i === p.last ? 'lst new' : ''} ${win.has(i) ? 'win' : ''} ${discLook(s)}" style="--pc:${playerColor(S, s)};--r:${Math.floor(i / 7)}"></b>` : ''}</i>`,
       )
       .join(
         '',
@@ -2955,9 +2957,9 @@ const PH = {
       note = p.res
         ? p.res === 'tie'
           ? 'A tie, nobody scores'
-          : `${p.res === me ? 'You won' : nm(S, p.res) + ' won'} game ${p.g}`
+          : `${p.res === me ? 'You won' : playerName(S, p.res) + ' won'} game ${p.g}`
         : `Game ${p.g}, first to 3`;
-    return `<div class="utnote"><span>You are</span><i style="color:${colOf(S, me)}">${xo(p.mark[me])}</i><b>${note}</b></div><div class="tttray ${my ? 'yours' : ''} ${line.length ? 'done' : ''}">${p.b.map((s, i) => `<button aria-label="Square ${i + 1}" class="${line.includes(i) ? 'win' : ''}" style="--pc:${s ? colOf(S, s) : '#000'};color:${s ? colOf(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${!my || s || p.pause ? 'disabled' : ''}>${s ? xo(p.mark[s]) : ''}</button>`).join('')}</div><div class="ttpicnic" aria-hidden="true"></div>`;
+    return `<div class="utnote"><span>You are</span><i style="color:${playerColor(S, me)}">${xo(p.mark[me])}</i><b>${note}</b></div><div class="tttray ${my ? 'yours' : ''} ${line.length ? 'done' : ''}">${p.b.map((s, i) => `<button aria-label="Square ${i + 1}" class="${line.includes(i) ? 'win' : ''}" style="--pc:${s ? playerColor(S, s) : '#000'};color:${s ? playerColor(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${!my || s || p.pause ? 'disabled' : ''}>${s ? xo(p.mark[s]) : ''}</button>`).join('')}</div><div class="ttpicnic" aria-hidden="true"></div>`;
   },
   /*
    * Super Tic Tac Toe: the pink candy board of the big screen. Sent to one board, that board
@@ -2965,7 +2967,7 @@ const PH = {
    */
   tvuttt(S, p, me, my) {
     const zoomed = my && p.nb != null && !document.documentElement.classList.contains('once'),
-      tc = p.turn ? colOf(S, p.turn) : '#F2559A';
+      tc = p.turn ? playerColor(S, p.turn) : '#F2559A';
     const board = mini =>
       `<div class="uttray ${mini ? 'mini' : ''}" style="--tc:${tc}">${Array.from({ length: 9 }, (_, b) => {
         const w = p.sw[b],
@@ -2976,28 +2978,28 @@ const PH = {
             const i = b * 9 + c,
               s = p.b[i],
               ok = !mini && my && open && !s;
-            return `<button class="${i === p.last ? 'last' : ''}" style="color:${s ? colOf(S, s) : '#000'}" ${ok ? `data-a="du" data-v='{"a":"mark","i":${i}}'` : 'disabled'}>${s ? xo(p.mark[s]) : ''}</button>`;
+            return `<button class="${i === p.last ? 'last' : ''}" style="color:${s ? playerColor(S, s) : '#000'}" ${ok ? `data-a="du" data-v='{"a":"mark","i":${i}}'` : 'disabled'}>${s ? xo(p.mark[s]) : ''}</button>`;
           },
         ).join(
           '',
-        )}${w ? `<div class="big" style="--bc:${w === 'tie' ? '#8C8C9E' : colOf(S, w)}">${w === 'tie' ? '' : xo(p.mark[w])}</div>` : ''}</div>`;
+        )}${w ? `<div class="big" style="--bc:${w === 'tie' ? '#8C8C9E' : playerColor(S, w)}">${w === 'tie' ? '' : xo(p.mark[w])}</div>` : ''}</div>`;
       }).join('')}</div>`;
     const zoom = zoomed
       ? `<div class="uttray zoom" style="--tc:${tc}">${Array.from({ length: 9 }, (_, c) => {
           const i = p.nb * 9 + c,
             s = p.b[i];
-          return `<button style="color:${s ? colOf(S, s) : '#000'}" ${s ? 'disabled' : `data-a="du" data-v='{"a":"mark","i":${i}}'`}>${s ? xo(p.mark[s]) : ''}</button>`;
+          return `<button style="color:${s ? playerColor(S, s) : '#000'}" ${s ? 'disabled' : `data-a="du" data-v='{"a":"mark","i":${i}}'`}>${s ? xo(p.mark[s]) : ''}</button>`;
         }).join('')}</div>`
       : '';
     const place = p.nb == null ? '' : BOARD_NAMES[p.nb],
-      who = my ? 'Play' : `${nm(S, p.turn)} plays`,
+      who = my ? 'Play' : `${playerName(S, p.turn)} plays`,
       note =
         p.phase !== 'play'
           ? 'Three boards in a row wins'
           : p.nb == null
             ? `${who} on any open board`
             : `${who} on the ${place} board`;
-    return `<div class="utnote"><span>You are</span><i style="color:${colOf(S, me)}">${xo(p.mark[me])}</i><b>${note}</b></div>${zoom}${board(zoomed)}`;
+    return `<div class="utnote"><span>You are</span><i style="color:${playerColor(S, me)}">${xo(p.mark[me])}</i><b>${note}</b></div>${zoom}${board(zoomed)}`;
   },
   tvrps(S, p, me) {
     if (p.show && told(p) > L.now()) {
@@ -3008,7 +3010,7 @@ const PH = {
             el = document.querySelector('.duph');
           if (S2 && S2.key === 'tvrps' && el) {
             const h = el.parentNode;
-            h.__hk = null;
+            h.drawnPage = null;
             GameViews.tvrps.ph(h, S2);
           }
         },
@@ -3034,17 +3036,17 @@ const PH = {
           x = (k % 2 ? 7 : -7) + Math.sin(k * 7 + i) * 1.4;
         return `<u style="left:calc(50% + ${(x - 9).toFixed(1)}px);bottom:${(row * 15 + (k % 2) * 5).toFixed(1)}px;--sc:${SC[(k + i) % 6]}"></u>`;
       }).join('')}</span>`;
-    return `<div class="mcb"><div class="st" style="--pc:${colOf(S, op)}">${b[oStore]}<small style="line-height:1.05;text-align:center">${nm(S, op)}</small></div><div class="mcm"><div class="mcrow" style="--pc:${colOf(S, op)}">${[5, 4, 3, 2, 1, 0].map(k => `<i>${sd(b[oppBase + k], k)}${b[oppBase + k]}</i>`).join('')}</div><div class="mcarr">Your seeds go this way ▶</div><div class="mcp">${[
+    return `<div class="mcb"><div class="st" style="--pc:${playerColor(S, op)}">${b[oStore]}<small style="line-height:1.05;text-align:center">${playerName(S, op)}</small></div><div class="mcm"><div class="mcrow" style="--pc:${playerColor(S, op)}">${[5, 4, 3, 2, 1, 0].map(k => `<i>${sd(b[oppBase + k], k)}${b[oppBase + k]}</i>`).join('')}</div><div class="mcarr">Your seeds go this way ▶</div><div class="mcp">${[
       0, 1, 2, 3, 4, 5,
     ]
       .map(k => {
         const n = b[base + k],
           ok = my && n;
-        return `<button class="${ok ? 'can' : ''} ${ok && n % 13 === 6 - k ? 'again' : ''}" style="--pc:${colOf(S, me)}" ${ok ? `data-a="du" data-v='{"a":"sow","i":${k}}'` : 'disabled'}>${sd(n, k)}${n}</button>`;
+        return `<button class="${ok ? 'can' : ''} ${ok && n % 13 === 6 - k ? 'again' : ''}" style="--pc:${playerColor(S, me)}" ${ok ? `data-a="du" data-v='{"a":"sow","i":${k}}'` : 'disabled'}>${sd(n, k)}${n}</button>`;
       })
       .join(
         '',
-      )}</div></div><div class="st" style="--pc:${colOf(S, me)}">${b[myStore]}<small>You</small></div></div><div class="hs" style="text-align:center">${my ? 'Tap a pit to drop its seeds one by one. End in your store to go again.' : 'Watch the seeds on the TV'}</div>`;
+      )}</div></div><div class="st" style="--pc:${playerColor(S, me)}">${b[myStore]}<small>You</small></div></div><div class="hs" style="text-align:center">${my ? 'Tap a pit to drop its seeds one by one. End in your store to go again.' : 'Watch the seeds on the TV'}</div>`;
   },
 };
 
@@ -3064,7 +3066,7 @@ const two = (S, p, key, me) =>
                 : key === 'tvrps'
                   ? p.wins[s] - (p.show && p.show.w === s && told(p) > L.now() ? 1 : 0)
                   : p.b[i ? 13 : 6];
-      return `<div class="${key !== 'tvrps' && p.phase === 'play' && p.turn === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${s === me ? 'You' : nm(S, s)}</b><em>${v}</em></div>`;
+      return `<div class="${key !== 'tvrps' && p.phase === 'play' && p.turn === s ? 'on' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<b>${s === me ? 'You' : playerName(S, s)}</b><em>${v}</em></div>`;
     })
     .join('')}</div>`;
 /*
@@ -3073,7 +3075,7 @@ const two = (S, p, key, me) =>
  * crushes, covers or cuts. Rules untouched, no characters on the table.
  */
 const RX = { el: null, iv: 0, id: '', run: '', done: '', tm: [], v: '' };
-const rxOK = S => {
+const canDuel = S => {
   try {
     const p = S.pub,
       o = p.P.find(x => x !== L.seat);
@@ -3090,18 +3092,18 @@ const rxOK = S => {
     return false;
   }
 };
-const rxRM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const RXW = { rs: 'Rock crushes scissors', pr: 'Paper covers rock', sp: 'Scissors cut paper' },
-  RXN = { r: 'Rock', p: 'Paper', s: 'Scissors' };
-const RXLID = `<svg viewBox="0 0 200 150"><defs><linearGradient id="rpqg" x1="0" x2="1"><stop offset="0" stop-color="#AEB5CB"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#CDD3E4"/><stop offset="1" stop-color="#8F97B3"/></linearGradient></defs><circle cx="100" cy="16" r="12" fill="url(#rpqg)" stroke="#7D85A3" stroke-width="3"/><path d="M14 132C14 66 52 26 100 26s86 40 86 106z" fill="url(#rpqg)" stroke="#7D85A3" stroke-width="4"/><path d="M40 104c3-28 16-46 34-55" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/><rect x="4" y="128" width="192" height="17" rx="8.5" fill="url(#rpqg)" stroke="#7D85A3" stroke-width="4"/><text x="104" y="104" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="56" fill="#6E7694">?</text></svg>`;
-const rxAn = (e, k, o) => {
+const LESS_MOTION = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const WHY_IT_WINS = { rs: 'Rock crushes scissors', pr: 'Paper covers rock', sp: 'Scissors cut paper' },
+  HAND_NAMES = { r: 'Rock', p: 'Paper', s: 'Scissors' };
+const LID_PICTURE = `<svg viewBox="0 0 200 150"><defs><linearGradient id="rpqg" x1="0" x2="1"><stop offset="0" stop-color="#AEB5CB"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#CDD3E4"/><stop offset="1" stop-color="#8F97B3"/></linearGradient></defs><circle cx="100" cy="16" r="12" fill="url(#rpqg)" stroke="#7D85A3" stroke-width="3"/><path d="M14 132C14 66 52 26 100 26s86 40 86 106z" fill="url(#rpqg)" stroke="#7D85A3" stroke-width="4"/><path d="M40 104c3-28 16-46 34-55" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/><rect x="4" y="128" width="192" height="17" rx="8.5" fill="url(#rpqg)" stroke="#7D85A3" stroke-width="4"/><text x="104" y="104" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="56" fill="#6E7694">?</text></svg>`;
+const animate = (e, k, o) => {
   try {
     return e.animate(k, Object.assign({ fill: 'both' }, o));
   } catch (_) {
     return null;
   }
 };
-const rxT = (ms, f) =>
+const duelTimer = (ms, f) =>
   RX.tm.push(
     setTimeout(() => {
       if (RX.el)
@@ -3112,28 +3114,24 @@ const rxT = (ms, f) =>
         }
     }, ms),
   );
-function rxOff() {
+function closeDuel() {
   if (!RX.el) return;
   document.documentElement.classList.remove('hyxon', 'rpqon');
   clearInterval(RX.iv);
   RX.tm.forEach(clearTimeout);
   RX.tm = [];
-  try {
-    RX.el.remove();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => RX.el.remove());
   RX.el = null;
   RX.id = RX.run = RX.done = '';
 }
 
 // Two-player games: Rock Paper Scissors on the TV: words and flying bits
-const rxQ = q => RX.el.querySelector(q);
-function rxBig(t, w, ms) {
-  const b = rxQ('.rpqbig');
+const duelPart = q => RX.el.querySelector(q);
+function bigWord(t, w, ms) {
+  const b = duelPart('.rpqbig');
   b.textContent = t;
   b.classList.toggle('w', !!w);
-  rxAn(
+  animate(
     b,
     [
       { opacity: 0, transform: 'scale(.35)' },
@@ -3145,8 +3143,8 @@ function rxBig(t, w, ms) {
     { duration: ms, easing: 'ease-out' },
   );
 }
-function rxBits(y, n, cols, far) {
-  if (rxRM) return;
+function throwBits(y, n, cols, far) {
+  if (LESS_MOTION) return;
   const W = innerWidth;
   for (let i = 0; i < n; i++) {
     const e = document.createElement('i'),
@@ -3156,7 +3154,7 @@ function rxBits(y, n, cols, far) {
     e.className = 'rpqf';
     e.style.cssText = `left:${W / 2}px;top:${y}px;width:${z}px;height:${z * (i % 2 ? 1 : 0.55)}px;border-radius:${i % 3 ? 3 : 50}px;background:${cols[i % cols.length]};z-index:8`;
     RX.el.appendChild(e);
-    rxAn(
+    animate(
       e,
       [
         { transform: 'none', opacity: 1 },
@@ -3178,33 +3176,37 @@ function rxBits(y, n, cols, far) {
 }
 
 // Two-player games: Rock Paper Scissors on the TV: the hands meet
-const rxPut = (who, v) => {
-  const i = rxQ(`.rpqp.${who} .rpqi`);
+const putHand = (who, v) => {
+  const i = duelPart(`.rpqp.${who} .rpqi`);
   i.getAnimations().forEach(a => a.cancel());
   i.style.zIndex = '';
   i.innerHTML = v ? RPSI[v] : '';
-  rxQ('.rpqp.' + who).classList.toggle('has', !!v);
+  duelPart('.rpqp.' + who).classList.toggle('has', !!v);
   return i;
 };
-function rxClash(sh, me, op) {
-  const M = rxQ('.rpqp.m .rpqi'),
-    O = rxQ('.rpqp.o .rpqi'),
-    a = rxQ('.rpqp.m').getBoundingClientRect(),
-    b = rxQ('.rpqp.o').getBoundingClientRect(),
+function showClash(sh, me, op) {
+  const M = duelPart('.rpqp.m .rpqi'),
+    O = duelPart('.rpqp.o .rpqi'),
+    a = duelPart('.rpqp.m').getBoundingClientRect(),
+    b = duelPart('.rpqp.o').getBoundingClientRect(),
     D = a.top - b.top,
     mid = (a.top + b.top + a.height) / 2;
   if (!sh.w) {
-    rxAn(M, [{ transform: 'none' }, { transform: `translateY(${-D * 0.3}px)`, offset: 0.4 }, { transform: 'none' }], {
+    animate(
+      M,
+      [{ transform: 'none' }, { transform: `translateY(${-D * 0.3}px)`, offset: 0.4 }, { transform: 'none' }],
+      {
+        duration: 520,
+        easing: 'ease-in-out',
+      },
+    );
+    animate(O, [{ transform: 'none' }, { transform: `translateY(${D * 0.3}px)`, offset: 0.4 }, { transform: 'none' }], {
       duration: 520,
       easing: 'ease-in-out',
     });
-    rxAn(O, [{ transform: 'none' }, { transform: `translateY(${D * 0.3}px)`, offset: 0.4 }, { transform: 'none' }], {
-      duration: 520,
-      easing: 'ease-in-out',
-    });
-    rxT(200, () => {
+    duelTimer(200, () => {
       L.sfx('tok');
-      rxBits(mid, 8, ['#fff', '#FFC1DA'], 90);
+      throwBits(mid, 8, ['#fff', '#FFC1DA'], 90);
     });
     return;
   }
@@ -3215,10 +3217,10 @@ function rxClash(sh, me, op) {
     k = sh[sh.w],
     y = (iw ? b : a).top + a.height / 2,
     sg = iw ? 1 : -1;
-  (iw ? rxQ('.rpqp.m') : rxQ('.rpqp.o')).style.zIndex = 4;
-  (iw ? rxQ('.rpqp.o') : rxQ('.rpqp.m')).style.zIndex = 3;
+  (iw ? duelPart('.rpqp.m') : duelPart('.rpqp.o')).style.zIndex = 4;
+  (iw ? duelPart('.rpqp.o') : duelPart('.rpqp.m')).style.zIndex = 3;
   if (k === 'r') {
-    rxAn(
+    animate(
       W,
       [
         { transform: 'none' },
@@ -3229,11 +3231,11 @@ function rxClash(sh, me, op) {
       ],
       { duration: 900 },
     );
-    rxT(460, () => {
+    duelTimer(460, () => {
       L.sfx('thunk');
-      L.buzz && L.buzz([30, 30, 60]);
-      rxBits(y, 18, ['#FF7DB0', '#C9CEDB', '#fff', '#8E93A8'], 170);
-      rxAn(
+      L.buzz?.([30, 30, 60]);
+      throwBits(y, 18, ['#FF7DB0', '#C9CEDB', '#fff', '#8E93A8'], 170);
+      animate(
         RX.el,
         [
           { transform: 'none' },
@@ -3246,17 +3248,17 @@ function rxClash(sh, me, op) {
       const h = Z.innerHTML;
       Z.innerHTML = `<div class="hf" style="clip-path:polygon(0 0,52% 0,46% 100%,0 100%)">${h}</div><div class="hf" style="clip-path:polygon(52% 0,100% 0,100% 100%,46% 100%)">${h}</div>`;
       const q = Z.children;
-      rxAn(q[0], [{ transform: 'none' }, { transform: 'translate(-34%,12%) rotate(-38deg) scale(.82)' }], {
+      animate(q[0], [{ transform: 'none' }, { transform: 'translate(-34%,12%) rotate(-38deg) scale(.82)' }], {
         duration: 420,
         easing: 'cubic-bezier(.1,.8,.3,1)',
       });
-      rxAn(q[1], [{ transform: 'none' }, { transform: 'translate(34%,16%) rotate(42deg) scale(.82)' }], {
+      animate(q[1], [{ transform: 'none' }, { transform: 'translate(34%,16%) rotate(42deg) scale(.82)' }], {
         duration: 420,
         easing: 'cubic-bezier(.1,.8,.3,1)',
       });
     });
   } else if (k === 'p') {
-    rxAn(
+    animate(
       W,
       [
         { transform: 'none' },
@@ -3270,14 +3272,14 @@ function rxClash(sh, me, op) {
       ],
       { duration: 900, easing: 'ease-in-out' },
     );
-    rxAn(Z, [{ transform: 'none' }, { transform: 'scale(.72)' }], { duration: 300, delay: 600 });
-    rxT(640, () => {
+    animate(Z, [{ transform: 'none' }, { transform: 'scale(.72)' }], { duration: 300, delay: 600 });
+    duelTimer(640, () => {
       L.sfx('swish');
-      L.buzz && L.buzz(25);
-      rxBits(y, 12, ['#fff', '#FFC1DA', '#DCE6FF'], 150);
+      L.buzz?.(25);
+      throwBits(y, 12, ['#fff', '#FFC1DA', '#DCE6FF'], 150);
     });
   } else {
-    rxAn(
+    animate(
       W,
       [
         { transform: 'none' },
@@ -3289,19 +3291,19 @@ function rxClash(sh, me, op) {
       ],
       { duration: 950, easing: 'ease-in-out' },
     );
-    [250, 420, 570].forEach(t => rxT(t, () => L.sfx('tick')));
-    rxT(600, () => {
+    [250, 420, 570].forEach(t => duelTimer(t, () => L.sfx('tick')));
+    duelTimer(600, () => {
       L.sfx('swish');
-      L.buzz && L.buzz([15, 40, 15]);
-      rxBits(y, 14, ['#fff', '#F4F0E6', '#FFC1DA'], 150);
+      L.buzz?.([15, 40, 15]);
+      throwBits(y, 14, ['#fff', '#F4F0E6', '#FFC1DA'], 150);
       const h = Z.innerHTML;
       Z.innerHTML = `<div class="hf" style="clip-path:polygon(0 0,54% 0,48% 25%,55% 50%,47% 75%,52% 100%,0 100%)">${h}</div><div class="hf" style="clip-path:polygon(54% 0,100% 0,100% 100%,52% 100%,47% 75%,55% 50%,48% 25%)">${h}</div>`;
       const q = Z.children;
-      rxAn(q[0], [{ transform: 'none' }, { transform: 'translate(-26%,8%) rotate(-17deg)' }], {
+      animate(q[0], [{ transform: 'none' }, { transform: 'translate(-26%,8%) rotate(-17deg)' }], {
         duration: 480,
         easing: 'cubic-bezier(.1,.8,.3,1)',
       });
-      rxAn(q[1], [{ transform: 'none' }, { transform: 'translate(26%,8%) rotate(17deg)' }], {
+      animate(q[1], [{ transform: 'none' }, { transform: 'translate(26%,8%) rotate(17deg)' }], {
         duration: 480,
         easing: 'cubic-bezier(.1,.8,.3,1)',
       });
@@ -3310,41 +3312,41 @@ function rxClash(sh, me, op) {
 }
 
 // Two-player games: Rock Paper Scissors on the TV: shows the round
-function rxShow(S, p, id, fresh) {
+function showDuel(S, p, id, fresh) {
   const me = L.seat,
     op = p.P.find(x => x !== me),
     sh = p.show;
   RX.run = id;
-  rxPut('m', sh[me]);
-  const lid = rxQ('.rpqp.o .rpqlid'),
-    msg = rxQ('.rpqmsg');
-  rxQ('.rpqp.o').classList.remove('wait');
+  putHand('m', sh[me]);
+  const lid = duelPart('.rpqp.o .rpqlid'),
+    msg = duelPart('.rpqmsg');
+  duelPart('.rpqp.o').classList.remove('wait');
   const fin = () => {
     RX.done = id;
     const w = sh.w;
     msg.style.marginTop = w ? (w === me ? 30 : -34) + 'px' : '';
-    msg.innerHTML = `<span class="w2${w === me ? ' go' : ''}">${w ? (w === me ? 'You won' : nm(S, w) + ' won') + ' this one!' + `<small>${RXW[sh[w] + sh[w === me ? op : me]]}</small>` : 'Same pick! Go again'}</span>`;
-    rxHud(L.state);
+    msg.innerHTML = `<span class="w2${w === me ? ' go' : ''}">${w ? (w === me ? 'You won' : playerName(S, w) + ' won') + ' this one!' + `<small>${WHY_IT_WINS[sh[w] + sh[w === me ? op : me]]}</small>` : 'Same pick! Go again'}</span>`;
+    duelScore(L.state);
   };
   if (!fresh) {
-    rxPut('o', sh[op]);
+    putHand('o', sh[op]);
     lid.classList.add('off');
     return fin();
   }
   msg.innerHTML = '';
-  const M = rxQ('.rpqp.m .rpqi'),
+  const M = duelPart('.rpqp.m .rpqi'),
     O = lid,
     t0 = 460;
   ['Rock', 'Paper', 'Scissors'].forEach((w, i) =>
-    rxT(i * t0, () => {
-      rxBig(w, 0, 440);
+    duelTimer(i * t0, () => {
+      bigWord(w, 0, 440);
       L.sfx('tok');
-      L.buzz && L.buzz(10);
+      L.buzz?.(10);
       for (const [e, d] of [
         [M, -1],
         [O, 1],
       ])
-        rxAn(
+        animate(
           e,
           [
             { transform: 'none' },
@@ -3355,15 +3357,15 @@ function rxShow(S, p, id, fresh) {
         );
     }),
   );
-  rxT(3 * t0, () => {
-    rxBig('Shoot!', 1, 620);
+  duelTimer(3 * t0, () => {
+    bigWord('Shoot!', 1, 620);
     L.sfx('pop');
-    const o = rxPut('o', sh[op]);
+    const o = putHand('o', sh[op]);
     if (sh[op] === 's') o.firstElementChild.style.transform = 'rotate(180deg)';
-    rxAn(o, [{ transform: 'scale(.6)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'none' }], {
+    animate(o, [{ transform: 'scale(.6)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'none' }], {
       duration: 380,
     });
-    const q = rxAn(
+    const q = animate(
       lid,
       [
         { transform: 'none', opacity: 1 },
@@ -3378,38 +3380,38 @@ function rxShow(S, p, id, fresh) {
       };
     else lid.classList.add('off');
   });
-  rxT(3 * t0 + 620, () => {
-    if (rxRM) return;
-    rxClash(sh, me, op);
+  duelTimer(3 * t0 + 620, () => {
+    if (LESS_MOTION) return;
+    showClash(sh, me, op);
   });
-  rxT(3 * t0 + 1350, () => {
+  duelTimer(3 * t0 + 1350, () => {
     fin();
     if (sh.w) {
       L.sfx(sh.w === me ? 'score' : 'tok');
       if (sh.w === me)
-        rxBits(innerHeight * 0.45, 26, ['#F2559A', '#fff', '#7CC8FF', '#FFC1DA', '#8EE28E'], innerWidth * 0.55);
+        throwBits(innerHeight * 0.45, 26, ['#F2559A', '#fff', '#7CC8FF', '#FFC1DA', '#8EE28E'], innerWidth * 0.55);
     }
   });
 }
-function rxHud(S) {
+function duelScore(S) {
   const p = S.pub,
     me = L.seat,
     op = p.P.find(x => x !== me),
     id = p.gid + ':' + p.rd,
     el = RX.el;
-  el.style.setProperty('--mc', colOf(S, me));
-  el.style.setProperty('--oc', colOf(S, op));
+  el.style.setProperty('--mc', playerColor(S, me));
+  el.style.setProperty('--oc', playerColor(S, op));
   for (const [q, s] of [
     ['.rpqc.a', me],
     ['.rpqc.b', op],
   ]) {
-    const c = rxQ(q),
+    const c = duelPart(q),
       n = p.wins[s] - (p.show && p.show.w === s && RX.done !== id ? 1 : 0),
-      k = nm(S, s) + n;
+      k = playerName(S, s) + n;
     if (c.__k !== k) {
       c.__k = k;
-      c.style.setProperty('--pc', colOf(S, s));
-      c.innerHTML = `${L.av(s)}<div><b>${s === me ? 'You' : nm(S, s)}</b><p>${[0, 1, 2].map(i => `<i class="${i < n ? 'x' : ''}"></i>`).join('')}</p></div>`;
+      c.style.setProperty('--pc', playerColor(S, s));
+      c.innerHTML = `${L.av(s)}<div><b>${s === me ? 'You' : playerName(S, s)}</b><p>${[0, 1, 2].map(i => `<i class="${i < n ? 'x' : ''}"></i>`).join('')}</p></div>`;
     }
   }
   if (RX.id !== id) {
@@ -3418,37 +3420,37 @@ function rxHud(S) {
     RX.tm.forEach(clearTimeout);
     RX.tm = [];
     for (const w of ['m', 'o']) {
-      rxPut(w, '');
-      rxQ('.rpqp.' + w).style.zIndex = '';
+      putHand(w, '');
+      duelPart('.rpqp.' + w).style.zIndex = '';
     }
-    const l = rxQ('.rpqp.o .rpqlid');
+    const l = duelPart('.rpqp.o .rpqlid');
     l.getAnimations().forEach(a => a.cancel());
     l.classList.remove('off');
-    rxQ('.rpqp.o').classList.add('wait');
-    rxAn(l, [{ transform: 'translateY(-60vh)' }, { transform: 'none' }], {
+    duelPart('.rpqp.o').classList.add('wait');
+    animate(l, [{ transform: 'translateY(-60vh)' }, { transform: 'none' }], {
       duration: 420,
       easing: 'cubic-bezier(.3,1.3,.5,1)',
     });
-    rxQ('.rpqmsg').style.marginTop = '';
-    rxQ('.rpqmsg').innerHTML = `<span class="go">Round ${p.rd}. Pick one!</span>`;
+    duelPart('.rpqmsg').style.marginTop = '';
+    duelPart('.rpqmsg').innerHTML = `<span class="go">Round ${p.rd}. Pick one!</span>`;
     RX.seen = p.show ? '' : id;
   }
   const v = p.show ? p.show[me] : p.locked[me] ? RX.v || (RPK.id === id ? RPK.v : '') : '';
-  const d = rxQ('.rpqd');
+  const d = duelPart('.rpqd');
   d.classList.toggle('lk', !!(v || p.locked[me] || p.show));
   d.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === v));
-  if (v && !p.show && !rxQ('.rpqp.m').classList.contains('has')) rxPick(v, id);
-  const t = rxQ('.rpqt'),
+  if (v && !p.show && !duelPart('.rpqp.m').classList.contains('has')) pickHand(v, id);
+  const t = duelPart('.rpqt'),
     left = Math.max(0, (p.dl - L.now()) / 20000);
   t.style.opacity = p.show || p.locked[me] ? 0 : 1;
   t.classList.toggle('hot', left < 0.28);
   t.firstElementChild.style.transform = `scaleX(${Math.min(1, left)})`;
-  if (p.show && RX.run !== id) rxShow(S, p, id, RX.seen === id);
+  if (p.show && RX.run !== id) showDuel(S, p, id, RX.seen === id);
 }
-function rxPick(v, id) {
+function pickHand(v, id) {
   RX.v = v;
-  const i = rxPut('m', v);
-  rxAn(
+  const i = putHand('m', v);
+  animate(
     i,
     [
       { transform: `translate(${(['r', 'p', 's'].indexOf(v) - 1) * 32}vw,34vh) scale(.6)` },
@@ -3457,13 +3459,13 @@ function rxPick(v, id) {
     ],
     { duration: 360, easing: 'ease-out' },
   );
-  rxQ('.rpqmsg').innerHTML = '';
+  duelPart('.rpqmsg').innerHTML = '';
 }
 
 // Two-player games: Rock Paper Scissors on the TV: the table and its look
-function rxOn() {
+function openDuel() {
   if (RX.el && RX.el.isConnected) return;
-  rxOff();
+  closeDuel();
   addStyles(
     `
     html.rpqon #tvwrap,
@@ -3909,7 +3911,7 @@ function rxOn() {
   );
   const d = document.createElement('div');
   d.id = 'rpx';
-  d.innerHTML = `<div class="rpqs m"></div><div class="rpqs o"></div><div class="rpqhud"><div class="rpqc a"></div><div class="rpqc b"></div></div><div class="rpqp o"><div class="rpqi"></div><div class="rpqlid">${RXLID}</div></div><div class="rpqp m"><div class="rpqslot">Your pick</div><div class="rpqi"></div></div><div class="rpqmsg"></div><div class="rpqbig"></div><div class="rpqd"><div class="rpqt"><i></i></div>${['r', 'p', 's'].map(k => `<button data-k="${k}">${RPSI[k]}${RXN[k]}</button>`).join('')}</div>`;
+  d.innerHTML = `<div class="rpqs m"></div><div class="rpqs o"></div><div class="rpqhud"><div class="rpqc a"></div><div class="rpqc b"></div></div><div class="rpqp o"><div class="rpqi"></div><div class="rpqlid">${LID_PICTURE}</div></div><div class="rpqp m"><div class="rpqslot">Your pick</div><div class="rpqi"></div></div><div class="rpqmsg"></div><div class="rpqbig"></div><div class="rpqd"><div class="rpqt"><i></i></div>${['r', 'p', 's'].map(k => `<button data-k="${k}">${RPSI[k]}${HAND_NAMES[k]}</button>`).join('')}</div>`;
   document.body.appendChild(d);
   RX.el = d;
   document.documentElement.classList.add('hyxon', 'rpqon');
@@ -3921,9 +3923,9 @@ function rxOn() {
     const id = p.gid + ':' + p.rd;
     RPK.id = id;
     RPK.v = b.dataset.k;
-    rxPick(b.dataset.k, id);
+    pickHand(b.dataset.k, id);
     L.sfx('pop');
-    L.buzz && L.buzz(15);
+    L.buzz?.(15);
     d.querySelector('.rpqd').classList.add('lk');
     b.classList.add('on');
     L.g('pick', { v: b.dataset.k });
@@ -3932,12 +3934,12 @@ function rxOn() {
     try {
       const S = L.state;
       if (!RX.el) return;
-      if (!S || S.key !== 'tvrps' || !rxOK(S)) rxOff();
-      else rxHud(S);
+      if (!S || S.key !== 'tvrps' || !canDuel(S)) closeDuel();
+      else duelScore(S);
     } catch (e) {
       console.error('rpx', e);
       window.plainTables = 1;
-      rxOff();
+      closeDuel();
     }
   }, 150);
 }
@@ -3958,18 +3960,18 @@ function mk(key) {
         me = L.seat;
       if (!p) return;
       if (key === 'tvrps') {
-        if (rxOK(S)) {
-          rxOn();
-          rxHud(S);
+        if (canDuel(S)) {
+          openDuel();
+          duelScore(S);
           return;
         }
-        rxOff();
+        closeDuel();
       }
       if (!p.P.includes(me))
-        return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>${TT[key]} is on</span></div>`);
+        return paintOnce(el, `<div class="cxwait"><b>Watch the TV</b><span>${TT[key]} is on</span></div>`);
       if (p.phase === 'end' || p.over) {
         const w = p.over && p.over.winner;
-        return paint(
+        return paintOnce(
           el,
           `<div class="cxwait duend">${L.fig(me, w === me ? 'cheer' : 'happy')}<b>${w === me ? 'You won!' : w === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc((p.over && p.over.summary) || '')}</span></div>`,
         );
@@ -3982,21 +3984,21 @@ function mk(key) {
             ? 'You won!'
             : p.win === 'tie'
               ? 'It’s a tie!'
-              : `${nm(S, p.win)} won!`
+              : `${playerName(S, p.win)} won!`
           : key === 'tvrps'
             ? p.show
               ? told(p) > L.now()
                 ? 'Rock, paper, scissors… look at the TV!'
                 : p.show.w
-                  ? `${p.show.w === me ? 'You won' : nm(S, op) + ' won'} this round!<br>${RXW[p.show[p.show.w] + p.show[p.show.w === me ? op : me]]}`
-                  : `You both picked ${RXN[p.show[me]].toLowerCase()}. Go again!`
+                  ? `${p.show.w === me ? 'You won' : playerName(S, op) + ' won'} this round!<br>${WHY_IT_WINS[p.show[p.show.w] + p.show[p.show.w === me ? op : me]]}`
+                  : `You both picked ${HAND_NAMES[p.show[me]].toLowerCase()}. Go again!`
               : p.locked[me]
-                ? `Locked in. Waiting for ${nm(S, op)}`
+                ? `Locked in. Waiting for ${playerName(S, op)}`
                 : `Round ${p.rd}: pick your hand`
             : my
               ? 'Your turn'
-              : `${nm(S, op)}’s turn`;
-      paint(
+              : `${playerName(S, op)}’s turn`;
+      paintOnce(
         el,
         `<div class="duph ${key}"><h1 class="h" style="margin:0">${TT[key]}</h1>${pill ? `<div class="dupill ${my ? 'go' : ''}">${pill}</div>` : ''}<div class="dubox">${two(S, p, key, me)}${PH[key](S, p, me, my)}</div></div>`,
       );
@@ -4004,11 +4006,7 @@ function mk(key) {
     act(a, b) {
       if (a !== 'du') return;
       let v = null;
-      try {
-        v = JSON.parse(b.dataset.v);
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => (v = JSON.parse(b.dataset.v)));
       if (!v) return;
       const { a: x } = v;
       delete v.a;
@@ -4020,7 +4018,7 @@ function mk(key) {
         }
       }
       L.g(x, v);
-      L.buzz && L.buzz(15);
+      L.buzz?.(15);
     },
   };
 }

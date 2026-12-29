@@ -200,11 +200,7 @@ G.battle = {
     sbSet(g.n || 10);
     if (!window.seaBattleWarmed && g.status === 'active') {
       const gw = () => {
-        try {
-          sbWarm();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => sbWarm());
       };
       setTimeout(() => {
         if (window.requestIdleCallback) requestIdleCallback(gw, { timeout: 1200 });
@@ -401,9 +397,9 @@ G.battle = {
   const T = G.battle;
   if (!T) return;
   const shake = (el, amp, px) => {
-    if (!el || !el.animate || GN_RM) return;
+    if (!el || !el.animate || LESS_MOTION) return;
     const u = px ? 'px' : '';
-    try {
+    attempt(() =>
       el.animate(
         [
           { transform: 'translate(0,0)' },
@@ -413,13 +409,11 @@ G.battle = {
           { transform: 'translate(0,0)' },
         ],
         { duration: 360, easing: 'ease-out' },
-      );
-    } catch (e) {
-      report(e);
-    }
+      ),
+    );
   };
   const tok = () => {
-    gnFx('tok');
+    playEffect('tok');
     navigator.vibrate(8);
   };
   window.seaBattleToken = tok;
@@ -431,7 +425,7 @@ G.battle = {
     try {
       if (g && g.type === 'battle' && T.busy() && a === 'battle-aim' && g.turn === me && g.status === 'active') {
         ui.g.aimQ = +t.dataset.i;
-        gnFx('tick');
+        playEffect('tick');
         return;
       }
     } catch (e) {
@@ -455,15 +449,13 @@ G.battle = {
   const af = T.after;
   T.after = function (g) {
     const r = af.apply(this, arguments);
-    try {
+    attempt(() => {
       if (g.status === 'setup' && g.fleet && g.fleet.p1 && g.fleet.p2 && ui.g.sbGo !== g.id) {
         ui.g.sbGo = g.id;
         store.update(g.id, { status: 'active' });
       }
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       const q = ui.g.aimQ;
       if (q != null && !T.busy() && !ui.g.rp && g.status === 'active' && g.turn === me) {
         ui.g.aimQ = null;
@@ -473,9 +465,7 @@ G.battle = {
           if (!sbAimFast(q)) render();
         }
       } else if (q != null && (g.status !== 'active' || g.turn !== me)) ui.g.aimQ = null;
-    } catch (e) {
-      report(e);
-    }
+    });
     return r;
   };
   /* d: the result card waits for the last bomb (yours, or theirs in the replay) to land and the sinking to play out */
@@ -532,12 +522,10 @@ G.battle = {
       if (down && down.aim) {
         const d = down;
         d.cur = +d.aim.dataset.i;
-        try {
+        attempt(() => {
           const m = sv.getScreenCTM();
           d.m = m && m.inverse();
-        } catch (e) {
-          report(e);
-        }
+        });
         aimAt(d.aim);
       }
     },

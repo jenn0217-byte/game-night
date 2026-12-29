@@ -1,10 +1,10 @@
 /* CORNHOLE (swipe to toss; 4 bags each per round, cancel scoring, first to 21) */
 const CH_B = { d0: 100, d1: 132, w: 12, hd: 124, hr: 3.4 };
 /* a soft bean bag landing buzzes the phone, no screen flash or shake */
-function chBuzz(k) {
+function bagBuzz(k) {
   navigator.vibrate(k === 'win' ? [20, 40, 60] : 18);
 }
-function chThrow(pow, aim, rnd) {
+function bagThrow(pow, aim, rnd) {
   /* field: d = distance out, x = left/right. returns path keyframes and the resting spot */
   const land = 52 + pow * 84 + (rnd() - 0.5) * 1.6,
     lx = aim * 30 + (rnd() - 0.5) * 1.2;
@@ -46,7 +46,7 @@ function chThrow(pow, aim, rnd) {
 }
 
 /* bag physics. Bodies slide with friction; equal-mass bumps with restitution; hole and board edges. */
-function chPhys(r, bags, k) {
+function bagFlight(r, bags, k) {
   const onB = (d, x) => d >= CH_B.d0 && d <= CH_B.d1 && Math.abs(x) <= CH_B.w,
     L = r.land;
   if (!onB(L[0], L[1]) || !(r.sl > 0)) return { r, others: bags };
@@ -158,7 +158,7 @@ function chPhys(r, bags, k) {
     others,
   };
 }
-function chRound(bags) {
+function bagRoundScore(bags) {
   const pts = { p1: 0, p2: 0 };
   for (const b of bags) pts[b.p] += b.res === 'hole' ? 3 : b.res === 'board' ? 1 : 0;
   const n = Math.abs(pts.p1 - pts.p2);
@@ -224,15 +224,15 @@ G.cornhole = {
       S.tossOut = null;
       let seed = Date.now() % 2147483646;
       const rnd = tcvRng(seed),
-        r0 = chThrow(pow, aim, rnd),
+        r0 = bagThrow(pow, aim, rnd),
         k = Date.now(),
-        ph = chPhys(r0, g.bags, k),
+        ph = bagFlight(r0, g.bags, k),
         r = ph.r;
       const bag = { p: me, k, ...r },
         bags = [...ph.others, bag];
       let patch = { bags, turn: other(me) };
       if (bags.length >= 8) {
-        const R = chRound(bags),
+        const R = bagRoundScore(bags),
           sc = { ...g.sc };
         if (R.win) sc[R.win] += R.n;
         const nf = R.win || g.first;
@@ -436,7 +436,7 @@ TCVD.cornhole = {
         x = B.land[1] + (B.rest[1] - B.land[1]) * e;
         if (!P.th) {
           P.th = 1;
-          gnFx('thup');
+          playEffect('thup');
         }
       }
       if (!(B.res === 'hole' && el > fly + sl * 0.8)) bag(d, x, B.p, hgt, '');
@@ -452,8 +452,8 @@ TCVD.cornhole = {
           B.res === 'hole',
         );
         if (B.res === 'hole') {
-          gnFx('clunk');
-          chBuzz('win');
+          playEffect('clunk');
+          bagBuzz('win');
         }
         if (g.lastRd && !g.bags.length && g.lastRd.k && g.lastRd.bags.some(b => b.k === B.k)) {
           setTimeout(() => {
@@ -827,8 +827,8 @@ TCVD.cornhole = {
           xx = pu.from[1] + (b.rest[1] - pu.from[1]) * q;
         if (e > 0 && !pu._s) {
           pu._s = 1;
-          gnFx('thup', { vol: 0.6 });
-          chBuzz('light');
+          playEffect('thup', { vol: 0.6 });
+          bagBuzz('light');
         }
         if (!(b.res === 'hole' && e > 0.85)) bag(dd, xx, b.p, 0, '', (1 - e) * 0.4);
         if (e >= 1 && !pu._p) {
@@ -836,8 +836,8 @@ TCVD.cornhole = {
           const [X, Y] = this.P(S, b.rest[0], b.rest[1]);
           if (b.res === 'hole') {
             tcvPop(S, 'KNOCKED IN! +3', X, Y - 10, '#FFD60A', true);
-            gnFx('clunk');
-            chBuzz('win');
+            playEffect('clunk');
+            bagBuzz('win');
           } else if (b.res === 'ground') tcvPop(S, 'KNOCKED OFF', X, Y - 10, '#fff');
         }
         continue;
@@ -865,9 +865,9 @@ TCVD.cornhole = {
         x = B.land[1] + (B.rest[1] - B.land[1]) * e;
         if (!P.th) {
           P.th = 1;
-          gnFx('thup');
-          gnFx('thunk', { pitch: 0.55, vol: 0.45 });
-          chBuzz('light');
+          playEffect('thup');
+          playEffect('thunk', { pitch: 0.55, vol: 0.45 });
+          bagBuzz('light');
         }
         hgt = e < 0.18 ? Math.sin((e / 0.18) * Math.PI) * 1.6 : 0;
         d = B.land[0] + (B.rest[0] - B.land[0]) * (1 - Math.pow(1 - e, 3));
@@ -886,8 +886,8 @@ TCVD.cornhole = {
           B.res === 'hole',
         );
         if (B.res === 'hole') {
-          gnFx('clunk');
-          chBuzz('win');
+          playEffect('clunk');
+          bagBuzz('win');
         }
         if (g.lastRd && !g.bags.length && g.lastRd.k && g.lastRd.bags.some(b => b.k === B.k)) {
           setTimeout(() => {
@@ -970,11 +970,11 @@ TCVD.cornhole = {
     }
     S.sw = null;
     if (pl.pow < 0.12) {
-      gnFx('tok', { vol: 0.4 });
+      playEffect('tok', { vol: 0.4 });
       return;
     }
     S.tossOut = { pow: pl.pow, aim: pl.aim };
-    gnFx('whoosh', { vol: 0.45 });
+    playEffect('whoosh', { vol: 0.45 });
     G.cornhole.act('cornhole-toss', null, S.g);
   };
   D.aimDraw = function (c, S, t) {

@@ -141,11 +141,7 @@
     if (TH[T.cur])
       for (const sh of document.styleSheets) {
         if (!mine(sh)) continue;
-        try {
-          walk(sh.cssRules, out);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => walk(sh.cssRules, out));
       }
     if (DEEP[T.cur]) {
       const d = DEEP[T.cur];

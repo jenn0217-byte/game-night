@@ -12,8 +12,8 @@
   const { esc } = L;
   const paint = (el, h) => {
     const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_');
-    if (el.__hk === hk && el.firstChild) return false;
-    el.__hk = hk;
+    if (el.drawnPage === hk && el.firstChild) return false;
+    el.drawnPage = hk;
     return L.paint(el, lfi(h));
   };
   /*
@@ -77,7 +77,7 @@
     return { d, L, at, pts };
   }
 
-  const LP_SP = [
+  const SPACES = [
     '$-5|Buy textbooks',
     'L|Make the dean’s list',
     '$-10|Spring break trip',
@@ -175,11 +175,11 @@
   /* each Life tile is a life achievement; the name comes from its value and how many of that value you already hold */
 
   /* world: 400 x 900, start at the bottom, retire at the top */
-  const LP_W = 400,
-    LP_H = 900;
-  const LP_START = [44, 858, 0],
-    LP_OFFICE = [150, 800, 0];
-  const LP_BR = crPath([
+  const BOARD_W = 400,
+    BOARD_H = 900;
+  const START_AT = [44, 858, 0],
+    OFFICE_AT = [150, 800, 0];
+  const COLLEGE_ROAD = crPath([
     [44, 858],
     [100, 872],
     [190, 874],
@@ -187,12 +187,12 @@
     [340, 846],
     [372, 808],
   ]);
-  const LP_CR = crPath([
+  const OFFICE_ROAD = crPath([
     [150, 800],
     [260, 792],
     [372, 808],
   ]);
-  const LP_MAIN = crPath([
+  const MAIN_ROAD = crPath([
     [372, 808],
     [340, 776],
     [250, 766],
@@ -230,14 +230,14 @@
     [300, 62],
     [230, 60],
   ]);
-  const LP_STB = (LP_BR.L - 20) / 10,
-    LP_STM = (LP_MAIN.L - 28) / 70;
-  const LP_POS = Array.from({ length: 80 }, (_, i) =>
-    i < 10 ? LP_BR.at(16 + i * LP_STB) : LP_MAIN.at(18 + (i - 10) * LP_STM),
+  const COLLEGE_STEP = (COLLEGE_ROAD.L - 20) / 10,
+    MAIN_STEP = (MAIN_ROAD.L - 28) / 70;
+  const SPACE_PLACES = Array.from({ length: 80 }, (_, i) =>
+    i < 10 ? COLLEGE_ROAD.at(16 + i * COLLEGE_STEP) : MAIN_ROAD.at(18 + (i - 10) * MAIN_STEP),
   );
-  const lpXY = i => (i == null || i < 0 ? LP_START : LP_POS[Math.max(0, Math.min(79, i))]);
+  const spacePlace = i => (i == null || i < 0 ? START_AT : SPACE_PLACES[Math.max(0, Math.min(79, i))]);
 
-  const LP_WC = [
+  const WHEEL_COLORS = [
     '#8E44C9',
     '#E2399B',
     '#E8312F',
@@ -329,7 +329,7 @@
 }
 `);
   // Life: pictures and short names of the spaces
-  const LP_ICON = {
+  const SPACE_ICONS = {
     Doctor: '🩺',
     Lawyer: '⚖️',
     Engineer: '📐',
@@ -354,7 +354,7 @@
     'Beach House': '🏖️',
     Mansion: '🏛️',
   };
-  const LP_SHORT = {
+  const SHORT_WORDS = {
     'Computer Designer': 'Designer',
     'Police Officer': 'Police',
     'Hair Stylist': 'Stylist',
@@ -363,16 +363,16 @@
     Salesperson: 'Sales',
     Journalist: 'Reporter',
   };
-  const lpMoney = k => (k < 0 ? '−' : '') + '$' + (Math.abs(k) * 1000).toLocaleString('en-US');
+  const inDollars = k => (k < 0 ? '−' : '') + '$' + (Math.abs(k) * 1000).toLocaleString('en-US');
 
   /* the board, drawn once */
   /* distance to the nearest road, on a 6-unit grid (cheap scatter checks) */
-  const LP_DG = (() => {
+  const distanceToRoad = (() => {
     const S = 6,
-      cw = Math.ceil(LP_W / S) + 1,
-      ch = Math.ceil(LP_H / S) + 1,
+      cw = Math.ceil(BOARD_W / S) + 1,
+      ch = Math.ceil(BOARD_H / S) + 1,
       D = new Float32Array(cw * ch).fill(999);
-    for (const P of [LP_MAIN, LP_BR, LP_CR])
+    for (const P of [MAIN_ROAD, COLLEGE_ROAD, OFFICE_ROAD])
       for (const [px, py] of P.pts) {
         const x0 = Math.max(0, Math.floor((px - 72) / S)),
           x1 = Math.min(cw - 1, Math.ceil((px + 72) / S)),
@@ -392,47 +392,47 @@
       return D[gy * cw + gx];
     };
   })();
-  const lpRnd = (
+  const random = (
     s => () =>
       (s = (s * 16807) % 2147483647) / 2147483647
   )(11);
 
   // Life: trees and buildings beside the road
-  const LP_PLACED = [];
-  let LP_OCC = 0;
-  const LP_M = 64;
-  function lpFree(x, y, r, road, h) {
-    if (h && LP_OCC) {
+  const PLACED = [];
+  let keepRoadInView = 0;
+  const MARGIN = 64;
+  function isFree(x, y, r, road, h) {
+    if (h && keepRoadInView) {
       for (let t = 0; t <= h * 1.6; t += 5)
-        for (const q of [-0.8, 0, 0.8]) if (LP_DG(x + q * r, y - t) < 21) return false;
+        for (const q of [-0.8, 0, 0.8]) if (distanceToRoad(x + q * r, y - t) < 21) return false;
     }
-    if (x < r * 0.6 || x > LP_W - r * 0.6 || y < 52 + r || y > LP_H - 6) return false;
-    if (LP_DG(x, y) < r + (road || 25)) return false;
-    if (h && (LP_DG(x, y - h) < 22 || LP_DG(x, y - h * 0.55) < r + 18 || y - h < 46)) return false;
-    return LP_PLACED.every(([px, py, pr]) => Math.hypot(px - x, py - y) > pr + r + 3);
+    if (x < r * 0.6 || x > BOARD_W - r * 0.6 || y < 52 + r || y > BOARD_H - 6) return false;
+    if (distanceToRoad(x, y) < r + (road || 25)) return false;
+    if (h && (distanceToRoad(x, y - h) < 22 || distanceToRoad(x, y - h * 0.55) < r + 18 || y - h < 46)) return false;
+    return PLACED.every(([px, py, pr]) => Math.hypot(px - x, py - y) > pr + r + 3);
   }
-  function lpNear(x, y, r, road, h) {
+  function nearRoad(x, y, r, road, h) {
     for (let d = 24; d <= 150; d += 5)
       for (let k = 0; k < 24; k++) {
         const a = (k / 24) * Math.PI * 2 + d * 0.37,
           px = x + Math.cos(a) * d,
           py = y + Math.sin(a) * d;
-        if (lpFree(px, py, r, road, h)) return [px, py];
+        if (isFree(px, py, r, road, h)) return [px, py];
       }
     return null;
   }
-  const lpF = n => n.toFixed(1);
+  const oneDecimal = n => n.toFixed(1);
   /* props: origin at the base centre, drawn upright (3/4 view), each with a soft ground shadow */
-  const lpShadow = (w, h) => `<ellipse cx="2" cy="1" rx="${w}" ry="${h}" fill="#1E5A1A" opacity=".28"/>`;
-  const LP_PROP = {
+  const groundShadow = (w, h) => `<ellipse cx="2" cy="1" rx="${w}" ry="${h}" fill="#1E5A1A" opacity=".28"/>`;
+  const PROPS = {
     tree: (s, c) =>
-      `${lpShadow(9 * s, 3.4 * s)}<rect x="${-1.4 * s}" y="${-8 * s}" width="${2.8 * s}" height="${8 * s}" rx="${1 * s}" fill="#7A4A26"/><circle cy="${-13 * s}" r="${7.6 * s}" fill="${c || '#2E9A3E'}"/><circle cx="${-3.6 * s}" cy="${-10.6 * s}" r="${5.2 * s}" fill="${c || '#2E9A3E'}"/><circle cx="${3.8 * s}" cy="${-11 * s}" r="${5.4 * s}" fill="${c || '#2E9A3E'}"/><circle cx="${-2.4 * s}" cy="${-16 * s}" r="${3.6 * s}" fill="#fff" opacity=".22"/>`,
+      `${groundShadow(9 * s, 3.4 * s)}<rect x="${-1.4 * s}" y="${-8 * s}" width="${2.8 * s}" height="${8 * s}" rx="${1 * s}" fill="#7A4A26"/><circle cy="${-13 * s}" r="${7.6 * s}" fill="${c || '#2E9A3E'}"/><circle cx="${-3.6 * s}" cy="${-10.6 * s}" r="${5.2 * s}" fill="${c || '#2E9A3E'}"/><circle cx="${3.8 * s}" cy="${-11 * s}" r="${5.4 * s}" fill="${c || '#2E9A3E'}"/><circle cx="${-2.4 * s}" cy="${-16 * s}" r="${3.6 * s}" fill="#fff" opacity=".22"/>`,
     pine: s =>
-      `${lpShadow(7 * s, 2.8 * s)}<rect x="${-1.2 * s}" y="${-5 * s}" width="${2.4 * s}" height="${5 * s}" fill="#6B3F1F"/><path d="M0 ${-27 * s}L${7.5 * s} ${-11 * s}H${-7.5 * s}Z" fill="#1F7A3A"/><path d="M0 ${-21 * s}L${9 * s} ${-4.5 * s}H${-9 * s}Z" fill="#228A40"/><path d="M0 ${-27 * s}L${-7.5 * s} ${-11 * s}H${-2 * s}Z" fill="#fff" opacity=".14"/>`,
+      `${groundShadow(7 * s, 2.8 * s)}<rect x="${-1.2 * s}" y="${-5 * s}" width="${2.4 * s}" height="${5 * s}" fill="#6B3F1F"/><path d="M0 ${-27 * s}L${7.5 * s} ${-11 * s}H${-7.5 * s}Z" fill="#1F7A3A"/><path d="M0 ${-21 * s}L${9 * s} ${-4.5 * s}H${-9 * s}Z" fill="#228A40"/><path d="M0 ${-27 * s}L${-7.5 * s} ${-11 * s}H${-2 * s}Z" fill="#fff" opacity=".14"/>`,
     bush: s =>
-      `${lpShadow(8 * s, 2.6 * s)}<circle cx="${-4 * s}" cy="${-3.4 * s}" r="${4 * s}" fill="#3FAE47"/><circle cx="${3.6 * s}" cy="${-3.6 * s}" r="${4.4 * s}" fill="#3FAE47"/><circle cy="${-6 * s}" r="${4.6 * s}" fill="#4DBF52"/><circle cx="${-3 * s}" cy="${-7 * s}" r="1.1" fill="#FF6B9A"/><circle cx="${3 * s}" cy="${-5 * s}" r="1.1" fill="#FFE14A"/>`,
+      `${groundShadow(8 * s, 2.6 * s)}<circle cx="${-4 * s}" cy="${-3.4 * s}" r="${4 * s}" fill="#3FAE47"/><circle cx="${3.6 * s}" cy="${-3.6 * s}" r="${4.4 * s}" fill="#3FAE47"/><circle cy="${-6 * s}" r="${4.6 * s}" fill="#4DBF52"/><circle cx="${-3 * s}" cy="${-7 * s}" r="1.1" fill="#FF6B9A"/><circle cx="${3 * s}" cy="${-5 * s}" r="1.1" fill="#FFE14A"/>`,
     house: (s, c) =>
-      `${lpShadow(11 * s, 3.4 * s)}<rect x="${-9 * s}" y="${-11 * s}" width="${18 * s}" height="${11 * s}" fill="#FFF6E2"/><rect x="${-9 * s}" y="${-11 * s}" width="${18 * s}" height="${11 * s}" fill="none" stroke="#C9B48A" stroke-width=".6"/><path d="M${-11 * s} ${-10.5 * s}L0 ${-20 * s}L${11 * s} ${-10.5 * s}Z" fill="${c}"/><path d="M0 ${-20 * s}L${11 * s} ${-10.5 * s}H${4 * s}Z" fill="#000" opacity=".12"/><rect x="${-2 * s}" y="${-6.4 * s}" width="${4 * s}" height="${6.4 * s}" fill="#8A4E2A"/><rect x="${-7 * s}" y="${-8.6 * s}" width="${3.4 * s}" height="${3 * s}" fill="#9FD8FF"/><rect x="${3.6 * s}" y="${-8.6 * s}" width="${3.4 * s}" height="${3 * s}" fill="#9FD8FF"/>`,
+      `${groundShadow(11 * s, 3.4 * s)}<rect x="${-9 * s}" y="${-11 * s}" width="${18 * s}" height="${11 * s}" fill="#FFF6E2"/><rect x="${-9 * s}" y="${-11 * s}" width="${18 * s}" height="${11 * s}" fill="none" stroke="#C9B48A" stroke-width=".6"/><path d="M${-11 * s} ${-10.5 * s}L0 ${-20 * s}L${11 * s} ${-10.5 * s}Z" fill="${c}"/><path d="M0 ${-20 * s}L${11 * s} ${-10.5 * s}H${4 * s}Z" fill="#000" opacity=".12"/><rect x="${-2 * s}" y="${-6.4 * s}" width="${4 * s}" height="${6.4 * s}" fill="#8A4E2A"/><rect x="${-7 * s}" y="${-8.6 * s}" width="${3.4 * s}" height="${3 * s}" fill="#9FD8FF"/><rect x="${3.6 * s}" y="${-8.6 * s}" width="${3.4 * s}" height="${3 * s}" fill="#9FD8FF"/>`,
     pond: s =>
       `<ellipse cy="${-4 * s}" rx="${22 * s}" ry="${11 * s}" fill="#3FA2E0"/><ellipse cy="${-4 * s}" rx="${22 * s}" ry="${11 * s}" fill="none" stroke="#E8DDB0" stroke-width="2.4"/><ellipse cx="${-6 * s}" cy="${-7 * s}" rx="${8 * s}" ry="${2.6 * s}" fill="#fff" opacity=".35"/><circle cx="${9 * s}" cy="${-2 * s}" r="${2.6 * s}" fill="#4DBF52"/><circle cx="${12 * s}" cy="${-5 * s}" r="${1.8 * s}" fill="#4DBF52"/>`,
     mount: s =>
@@ -449,20 +449,20 @@
         .join(''),
   };
   /* landmark buildings */
-  const LP_BLD = {
+  const BUILDINGS = {
     college: () =>
-      `${lpShadow(30, 5)}<rect x="-26" y="-26" width="52" height="26" fill="#C8553D"/><path d="M-26-26h52v3h-52z" fill="#A9402D"/>${[-20, -12, -4, 4, 12, 20].map(x => `<rect x="${x - 2}" y="-20" width="4" height="6" fill="#FFE9A8"/>`).join('')}<path d="M-14-26L0-37L14-26Z" fill="#F4EEDD"/><rect x="-14" y="-26" width="28" height="26" fill="#F4EEDD"/>${[-11, -5.5, 0, 5.5, 11].map(x => `<rect x="${x - 1.4}" y="-24" width="2.8" height="22" fill="#fff"/><rect x="${x - 1.4}" y="-24" width="1" height="22" fill="#D9D0B8"/>`).join('')}<rect x="-15" y="-2" width="30" height="2" fill="#D9D0B8"/><circle cy="-31" r="2.4" fill="#C8553D"/><path d="M0-44V-37" stroke="#555" stroke-width=".8"/><path d="M0-44l7 2-7 2z" fill="#2A6BDB"/>`,
+      `${groundShadow(30, 5)}<rect x="-26" y="-26" width="52" height="26" fill="#C8553D"/><path d="M-26-26h52v3h-52z" fill="#A9402D"/>${[-20, -12, -4, 4, 12, 20].map(x => `<rect x="${x - 2}" y="-20" width="4" height="6" fill="#FFE9A8"/>`).join('')}<path d="M-14-26L0-37L14-26Z" fill="#F4EEDD"/><rect x="-14" y="-26" width="28" height="26" fill="#F4EEDD"/>${[-11, -5.5, 0, 5.5, 11].map(x => `<rect x="${x - 1.4}" y="-24" width="2.8" height="22" fill="#fff"/><rect x="${x - 1.4}" y="-24" width="1" height="22" fill="#D9D0B8"/>`).join('')}<rect x="-15" y="-2" width="30" height="2" fill="#D9D0B8"/><circle cy="-31" r="2.4" fill="#C8553D"/><path d="M0-44V-37" stroke="#555" stroke-width=".8"/><path d="M0-44l7 2-7 2z" fill="#2A6BDB"/>`,
     office: () =>
-      `${lpShadow(16, 4)}<rect x="-12" y="-58" width="24" height="58" fill="#5C8FD6"/><rect x="2" y="-58" width="10" height="58" fill="#3F6FB8"/>${Array.from({ length: 9 }, (_, r) => [-9, -4, 4, 8].map(x => `<rect x="${x}" y="${-54 + r * 6}" width="3" height="3.4" fill="#CFE8FF" opacity="${x > 0 ? 0.6 : 0.9}"/>`).join('')).join('')}<rect x="-14" y="-60" width="28" height="3" fill="#2E4F86"/><rect x="-4" y="-6" width="8" height="6" fill="#2E4F86"/>`,
+      `${groundShadow(16, 4)}<rect x="-12" y="-58" width="24" height="58" fill="#5C8FD6"/><rect x="2" y="-58" width="10" height="58" fill="#3F6FB8"/>${Array.from({ length: 9 }, (_, r) => [-9, -4, 4, 8].map(x => `<rect x="${x}" y="${-54 + r * 6}" width="3" height="3.4" fill="#CFE8FF" opacity="${x > 0 ? 0.6 : 0.9}"/>`).join('')).join('')}<rect x="-14" y="-60" width="28" height="3" fill="#2E4F86"/><rect x="-4" y="-6" width="8" height="6" fill="#2E4F86"/>`,
     chapel: () =>
-      `${lpShadow(18, 4)}<rect x="-15" y="-20" width="30" height="20" fill="#fff"/><path d="M-17-19L0-31L17-19Z" fill="#E36A8C"/><rect x="-5" y="-44" width="10" height="20" fill="#fff"/><path d="M-6-44L0-56L6-44Z" fill="#E36A8C"/><circle cy="-37" r="2.4" fill="#F7C51E"/><path d="M-4-10a4 4 0 0 1 8 0v10h-8z" fill="#8A4E2A"/><path d="M-12-14h5v4h-5zM7-14h5v4h-5z" fill="#BFE6FF"/><path d="M0 -62c-2-3-6-1-4 2l4 4 4-4c2-3-2-5-4-2z" fill="#FF4F7B"/>`,
+      `${groundShadow(18, 4)}<rect x="-15" y="-20" width="30" height="20" fill="#fff"/><path d="M-17-19L0-31L17-19Z" fill="#E36A8C"/><rect x="-5" y="-44" width="10" height="20" fill="#fff"/><path d="M-6-44L0-56L6-44Z" fill="#E36A8C"/><circle cy="-37" r="2.4" fill="#F7C51E"/><path d="M-4-10a4 4 0 0 1 8 0v10h-8z" fill="#8A4E2A"/><path d="M-12-14h5v4h-5zM7-14h5v4h-5z" fill="#BFE6FF"/><path d="M0 -62c-2-3-6-1-4 2l4 4 4-4c2-3-2-5-4-2z" fill="#FF4F7B"/>`,
     villa: () =>
-      `${lpShadow(30, 5)}<rect x="-26" y="-22" width="52" height="22" fill="#FFF3D6"/><path d="M-29-21L-14-32H14L29-21Z" fill="#E8833A"/><rect x="-22" y="-16" width="8" height="7" fill="#9FD8FF"/><rect x="14" y="-16" width="8" height="7" fill="#9FD8FF"/><rect x="-6" y="-14" width="12" height="14" fill="#8A4E2A"/><rect x="-26" y="-2" width="52" height="2" fill="#E0C9A0"/>`,
+      `${groundShadow(30, 5)}<rect x="-26" y="-22" width="52" height="22" fill="#FFF3D6"/><path d="M-29-21L-14-32H14L29-21Z" fill="#E8833A"/><rect x="-22" y="-16" width="8" height="7" fill="#9FD8FF"/><rect x="14" y="-16" width="8" height="7" fill="#9FD8FF"/><rect x="-6" y="-14" width="12" height="14" fill="#8A4E2A"/><rect x="-26" y="-2" width="52" height="2" fill="#E0C9A0"/>`,
     palm: () =>
       `<ellipse cx="3" cy="1" rx="9" ry="2.6" fill="#1E5A1A" opacity=".25"/><path d="M0 0Q-2-12 2-24" stroke="#9A6B3E" stroke-width="2.6" fill="none"/><path d="M2-24q-10-4-14 3M2-24q10-4 14 3M2-24q-6-8-13-7M2-24q6-8 13-7M2-24q0-8 1-11" stroke="#2EA84F" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
   };
   /* the space tile: colored, bevelled, white edge; label printed upright */
-  const LP_ICO = {
+  const ICON_SHAPES = {
     pay: '<rect x="-6.4" y="-4" width="12.8" height="8" rx="1.2" fill="#E9FBE6" stroke="#176B32" stroke-width=".7"/><circle r="2.3" fill="none" stroke="#176B32" stroke-width=".8"/><path d="M-4.8-2.4v4.8M4.8-2.4v4.8" stroke="#176B32" stroke-width=".6"/>',
     coin: '<circle r="4.6" fill="#FFE14A" stroke="#A86A00" stroke-width=".8"/><circle r="3" fill="none" stroke="#E0A400" stroke-width=".6"/><text y="1.9" text-anchor="middle" font-size="5" font-weight="900" fill="#A86A00" font-family="Lavi Text,sans-serif">$</text>',
     bill: '<rect x="-6" y="-4" width="12" height="8" rx="1.2" fill="#fff" stroke="#9A3412" stroke-width=".7"/><path d="M-4-1.4h8M-4 .6h5M-4 2.2h6" stroke="#F0A070" stroke-width=".6"/>',
@@ -472,8 +472,8 @@
   };
 
   // Life: a drawn space and the stop signs
-  function lpSquare(s, i) {
-    const [x, y, a] = lpXY(i),
+  function drawSquare(s, i) {
+    const [x, y, a] = spacePlace(i),
       deg = ((a * 180) / Math.PI).toFixed(1),
       stop = 'GMHR'.includes(s.t);
     const c = stop
@@ -494,20 +494,20 @@
                     ? '#8E44C9'
                     : '#F06FA8';
     let ico = stop
-      ? LP_ICO.stop
+      ? ICON_SHAPES.stop
       : s.t === 'P'
-        ? LP_ICO.pay
+        ? ICON_SHAPES.pay
         : s.t === '$'
           ? s.amt > 0
-            ? LP_ICO.coin
-            : LP_ICO.bill
+            ? ICON_SHAPES.coin
+            : ICON_SHAPES.bill
           : s.t === 'L'
-            ? LP_ICO.tile
+            ? ICON_SHAPES.tile
             : s.t === 'B' || s.t === 'T'
-              ? LP_ICO.baby
+              ? ICON_SHAPES.baby
               : '';
     const emo = {
-      J: LP_ICON[s.job] || '💼',
+      J: SPACE_ICONS[s.job] || '💼',
       D: '🧾',
       A: s.ins === 'car' ? '🚗' : '🏚️',
       F: '📦',
@@ -522,9 +522,9 @@
       : s.t === 'P'
         ? 'PAY DAY'
         : s.t === '$'
-          ? (s.amt > 0 ? '+' : '−') + lpMoney(Math.abs(s.amt))
+          ? (s.amt > 0 ? '+' : '−') + inDollars(Math.abs(s.amt))
           : s.t === 'J' || s.t === 'A'
-            ? '−' + lpMoney(s.amt)
+            ? '−' + inDollars(s.amt)
             : s.t === 'D'
               ? 'TAXES'
               : s.t === 'F'
@@ -545,31 +545,31 @@
       s.t === 'A'
         ? `<g transform="translate(9,-9)"><path d="M0-4.2L3.6-2.8V.4C3.6 2.6 1.8 4 0 4.6-1.8 4-3.6 2.6-3.6.4V-2.8Z" fill="#fff"/><path d="M0-3L2.5-2V.3C2.5 1.8 1.3 2.8 0 3.3-1.3 2.8-2.5 1.8-2.5.3V-2Z" fill="#2F86DE"/></g>`
         : '';
-    return `<g transform="translate(${lpF(x)},${lpF(y)}) rotate(${deg})"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="${c}"/><rect x="-15" y="-15" width="30" height="30" rx="4" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1"/><rect x="-13" y="-13" width="26" height="8" rx="3" fill="#fff" opacity=".18"/><g transform="rotate(${-deg})"><g transform="translate(0,-4) scale(1.15)">${ico}</g>${shield}<text y="10" text-anchor="middle" font-size="${lab.length > 6 ? 5.2 : 6.2}" font-weight="900" fill="${ink}" font-family="Lavi Text,sans-serif" letter-spacing=".2">${lab}</text></g></g>`;
+    return `<g transform="translate(${oneDecimal(x)},${oneDecimal(y)}) rotate(${deg})"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="${c}"/><rect x="-15" y="-15" width="30" height="30" rx="4" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1"/><rect x="-13" y="-13" width="26" height="8" rx="3" fill="#fff" opacity=".18"/><g transform="rotate(${-deg})"><g transform="translate(0,-4) scale(1.15)">${ico}</g>${shield}<text y="10" text-anchor="middle" font-size="${lab.length > 6 ? 5.2 : 6.2}" font-weight="900" fill="${ink}" font-family="Lavi Text,sans-serif" letter-spacing=".2">${lab}</text></g></g>`;
   }
   /* a STOP sign on a post beside the stop space, with a little banner */
-  function lpStopSign(i, lab) {
-    const [x, y, a] = lpXY(i);
+  function stopSign(i, lab) {
+    const [x, y, a] = spacePlace(i);
     let best = null,
       bd = -1;
     for (const sg of [1, -1]) {
       const nx = x + Math.cos(a + Math.PI / 2) * 34 * sg,
         ny = y + Math.sin(a + Math.PI / 2) * 34 * sg;
-      const d = LP_DG(nx, ny) - (LP_OCC && ny > y + 4 ? 60 : 0);
-      if (d > bd && nx > 24 && nx < LP_W - 24) {
+      const d = distanceToRoad(nx, ny) - (keepRoadInView && ny > y + 4 ? 60 : 0);
+      if (d > bd && nx > 24 && nx < BOARD_W - 24) {
         bd = d;
         best = [nx, ny];
       }
     }
     const [sx, sy] = best;
-    LP_PLACED.push([sx, sy - 8, 16]);
-    return `<g transform="translate(${lpF(sx)},${lpF(sy)})"><ellipse cx="1.5" cy="1" rx="6" ry="2" fill="#1E5A1A" opacity=".3"/><rect x="-1" y="-20" width="2" height="20" fill="#9AA0AA"/><g transform="translate(0,-25)"><path d="M-4.6-11h9.2L11-4.6v9.2L4.6 11h-9.2L-11 4.6v-9.2z" fill="#fff"/><path d="M-4-9.6h8L9.6-4v8L4 9.6h-8L-9.6 4v-8z" fill="#E0243A"/><text y="2.4" text-anchor="middle" font-size="6.2" font-weight="900" fill="#fff" font-family="Lavi Text,sans-serif">STOP</text></g><g transform="translate(0,6)"><rect x="-22" y="-5.6" width="44" height="11.2" rx="5.6" fill="#1B2A44"/><text y="2.2" text-anchor="middle" font-size="5.6" font-weight="900" fill="#FFD60A" font-family="Lavi Text,sans-serif" letter-spacing=".4">${lab}</text></g></g>`;
+    PLACED.push([sx, sy - 8, 16]);
+    return `<g transform="translate(${oneDecimal(sx)},${oneDecimal(sy)})"><ellipse cx="1.5" cy="1" rx="6" ry="2" fill="#1E5A1A" opacity=".3"/><rect x="-1" y="-20" width="2" height="20" fill="#9AA0AA"/><g transform="translate(0,-25)"><path d="M-4.6-11h9.2L11-4.6v9.2L4.6 11h-9.2L-11 4.6v-9.2z" fill="#fff"/><path d="M-4-9.6h8L9.6-4v8L4 9.6h-8L-9.6 4v-8z" fill="#E0243A"/><text y="2.4" text-anchor="middle" font-size="6.2" font-weight="900" fill="#fff" font-family="Lavi Text,sans-serif">STOP</text></g><g transform="translate(0,6)"><rect x="-22" y="-5.6" width="44" height="11.2" rx="5.6" fill="#1B2A44"/><text y="2.2" text-anchor="middle" font-size="5.6" font-weight="900" fill="#FFD60A" font-family="Lavi Text,sans-serif" letter-spacing=".4">${lab}</text></g></g>`;
   }
 
   // Life: the cars and the wheel
   /* a signpost at a fixed spot */
-  const lpSign = (x, y, lab, c, ink) => {
-    LP_PLACED.push([x, y - 12, 18]);
+  const roadSign = (x, y, lab, c, ink) => {
+    PLACED.push([x, y - 12, 18]);
     const w = lab.length * 4.6 + 12;
     return `<g transform="translate(${x},${y})"><ellipse cx="1.5" cy="1" rx="5" ry="1.8" fill="#1E5A1A" opacity=".3"/><rect x="-1.1" y="-14" width="2.2" height="14" fill="#7A4A26"/><rect x="${-w / 2}" y="-25" width="${w}" height="12" rx="3" fill="${c}"/><rect x="${-w / 2}" y="-25" width="${w}" height="12" rx="3" fill="none" stroke="#000" stroke-opacity=".2"/><text y="-16.6" text-anchor="middle" font-size="7" font-weight="900" fill="${ink || '#fff'}" font-family="Lavi Text,sans-serif" letter-spacing=".4">${lab}</text></g>`;
   };
@@ -579,18 +579,18 @@
   /* a message without the spin number or the pay days passed, for the one-line pill */
 
   /* plastic minivan seen from above, facing +x: six peg holes, people pegs with a highlight */
-  const lpShade = (c, t) => (whoMix ? whoMix(c, '#000000', t) : c);
+  const darker = (c, t) => (whoMix ? whoMix(c, '#000000', t) : c);
 
-  const lpLookDef = p => {
+  const carLook = p => {
     const kr = p === 'p2';
     return { car: PCOL[p], me: kr ? '#FF7DB8' : '#5C9BFF', sp: kr ? '#5C9BFF' : '#FF7DB8' };
   };
 
-  const lpCarSvg = (p, v, L) => {
-    L = L || lpLookDef(p);
+  const carPicture = (p, v, L) => {
+    L = L || carLook(p);
     const n = Math.min(6, 1 + v.married + v.kids),
       c = L.car,
-      cd = lpShade(c, 0.28),
+      cd = darker(c, 0.28),
       PK = '#FF7DB8',
       BL = '#5C9BFF',
       mine = L.me,
@@ -641,14 +641,14 @@
     );
   };
   /* the spinner: plastic base, ten wedges with posts on the rim, a fixed hub and a red flapper that ticks over the posts */
-  function lpWheel(can, ang) {
+  function drawWheel(can, ang) {
     const r = 52,
       W = Array.from({ length: 10 }, (_, k) => {
         const a0 = ((k * 36 - 108) * Math.PI) / 180,
           a1 = ((k * 36 - 72) * Math.PI) / 180,
           m = ((k * 36 - 90) * Math.PI) / 180;
         const Pt = (rr, aa) => `${(rr * Math.cos(aa)).toFixed(2)} ${(rr * Math.sin(aa)).toFixed(2)}`;
-        return `<path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, a1)}Z" fill="${LP_WC[k]}"/><path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, (a0 + a1) / 2)}Z" fill="#fff" opacity=".1"/><text x="${(37 * Math.cos(m)).toFixed(2)}" y="${(37 * Math.sin(m) + 4.6).toFixed(2)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Lavi Text,sans-serif" stroke="#000" stroke-opacity=".25" stroke-width=".8" paint-order="stroke" transform="rotate(${k * 36} ${(37 * Math.cos(m)).toFixed(2)} ${(37 * Math.sin(m)).toFixed(2)})">${k + 1}</text>`;
+        return `<path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, a1)}Z" fill="${WHEEL_COLORS[k]}"/><path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, (a0 + a1) / 2)}Z" fill="#fff" opacity=".1"/><text x="${(37 * Math.cos(m)).toFixed(2)}" y="${(37 * Math.sin(m) + 4.6).toFixed(2)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Lavi Text,sans-serif" stroke="#000" stroke-opacity=".25" stroke-width=".8" paint-order="stroke" transform="rotate(${k * 36} ${(37 * Math.cos(m)).toFixed(2)} ${(37 * Math.sin(m)).toFixed(2)})">${k + 1}</text>`;
       }).join('');
     const sep = Array.from({ length: 10 }, (_, k) => {
       const a = ((k * 36 - 108) * Math.PI) / 180;
@@ -664,7 +664,7 @@
 
   // Life: names, prices and what things are called
   /* the TV and phone for 2 to 6 players */
-  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const { playerName } = L;
   const colOf = (S, s) =>
     (S.chars && S.chars.cols && S.chars.cols[s]) ||
     { p1: '#1F6BFF', p2: '#FF2D87', p3: '#22A653', p4: '#F5821F', p5: '#8E44C9', p6: '#16B2C6' }[s] ||
@@ -715,12 +715,12 @@
   ];
 
   const tiles = v => (v.tiles || []).length;
-  const ico = j => LP_ICON[j] || '💼',
-    short = j => LP_SHORT[j] || j;
+  const ico = j => SPACE_ICONS[j] || '💼',
+    short = j => SHORT_WORDS[j] || j;
   const homeIns = h => (h ? Math.max(10, Math.round((h.buy * 0.15) / 5) * 5) : 0);
   const K = k => '$' + Math.round(k) + 'K';
   const mk0 = () => ({ pos: null, path: null });
-  const carXY = v => (v.pos == null ? LP_START : v.pos === 9 && v.path === 'career' ? LP_OFFICE : lpXY(v.pos));
+  const carXY = v => (v.pos == null ? START_AT : v.pos === 9 && v.path === 'career' ? OFFICE_AT : spacePlace(v.pos));
 
   // Life: the board as a drawing
   /*
@@ -733,56 +733,60 @@
    * the board once more, but split: a flat picture (grass, roads, spaces) for the table top, and a
    * list of things that stand up in 3D
    */
-  function lpBuild3D() {
-    LP_PLACED.length = 0;
-    LP_OCC = 1;
+  function buildBoard3D() {
+    PLACED.length = 0;
+    keepRoadInView = 1;
     let bg = '',
       props = [],
       top = '';
     const P3 = [];
-    bg += `<rect width="${LP_W}" height="${LP_H}" fill="#7CC657"/>`;
+    bg += `<rect width="${BOARD_W}" height="${BOARD_H}" fill="#7CC657"/>`;
     for (let k = 0; k < 26; k++) {
-      const x = lpRnd() * LP_W,
-        y = 60 + lpRnd() * (LP_H - 60),
-        r = 30 + lpRnd() * 60;
-      bg += `<ellipse cx="${lpF(x)}" cy="${lpF(y)}" rx="${lpF(r)}" ry="${lpF(r * 0.55)}" fill="${lpRnd() < 0.5 ? '#86CE60' : '#72BC4E'}"/>`;
+      const x = random() * BOARD_W,
+        y = 60 + random() * (BOARD_H - 60),
+        r = 30 + random() * 60;
+      bg += `<ellipse cx="${oneDecimal(x)}" cy="${oneDecimal(y)}" rx="${oneDecimal(r)}" ry="${oneDecimal(r * 0.55)}" fill="${random() < 0.5 ? '#86CE60' : '#72BC4E'}"/>`;
     }
     for (let k = 0; k < 160; k++) {
-      const x = lpRnd() * LP_W,
-        y = 60 + lpRnd() * (LP_H - 60);
-      bg += `<path d="M${lpF(x)} ${lpF(y)}l1.2-3 1.2 3" stroke="#5FA83F" stroke-width=".9" fill="none"/>`;
+      const x = random() * BOARD_W,
+        y = 60 + random() * (BOARD_H - 60);
+      bg += `<path d="M${oneDecimal(x)} ${oneDecimal(y)}l1.2-3 1.2 3" stroke="#5FA83F" stroke-width=".9" fill="none"/>`;
     }
-    bg += `<path d="M0 0H${LP_W}V46Q360 58 330 40T250 36 170 28 90 40 0 32Z" fill="#F3DFA2"/><path d="M0 0H${LP_W}V34Q360 46 330 28T250 24 170 16 90 28 0 20Z" fill="#43A8EC"/><path d="M0 28Q90 22 170 12" stroke="#fff" stroke-width="1.4" opacity=".55" fill="none"/>`;
+    bg += `<path d="M0 0H${BOARD_W}V46Q360 58 330 40T250 36 170 28 90 40 0 32Z" fill="#F3DFA2"/><path d="M0 0H${BOARD_W}V34Q360 46 330 28T250 24 170 16 90 28 0 20Z" fill="#43A8EC"/><path d="M0 28Q90 22 170 12" stroke="#fff" stroke-width="1.4" opacity=".55" fill="none"/>`;
     const road = (p, w) =>
       `<path d="${p.d}" stroke="#2D5A1F" stroke-opacity=".3" stroke-width="${w + 10}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,4)"/><path d="${p.d}" stroke="#FFFFFF" stroke-width="${w + 8}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${p.d}" stroke="#EADFC3" stroke-width="${w + 2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    let roads = road(LP_CR, 22) + road(LP_BR, 34) + road(LP_MAIN, 34);
-    for (let s = 14; s < LP_CR.L - 8; s += 17) {
-      const [x, y, a] = LP_CR.at(s);
-      roads += `<path d="M-3-4.4L2 0L-3 4.4" transform="translate(${lpF(x)},${lpF(y)}) rotate(${lpF((a * 180) / Math.PI)})" stroke="#D9479C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
+    let roads = road(OFFICE_ROAD, 22) + road(COLLEGE_ROAD, 34) + road(MAIN_ROAD, 34);
+    for (let s = 14; s < OFFICE_ROAD.L - 8; s += 17) {
+      const [x, y, a] = OFFICE_ROAD.at(s);
+      roads += `<path d="M-3-4.4L2 0L-3 4.4" transform="translate(${oneDecimal(x)},${oneDecimal(y)}) rotate(${oneDecimal((a * 180) / Math.PI)})" stroke="#D9479C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
     }
-    roads += `<g transform="translate(${LP_START[0]},${LP_START[1]})"><circle r="15" fill="#fff"/><circle r="12" fill="#27A85A"/><path d="M-5-6v12M-5-6h9l-2 3 2 3h-9" stroke="#fff" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/></g>`;
-    roads += LP_SP.map(lpSquare).join('');
+    roads += `<g transform="translate(${START_AT[0]},${START_AT[1]})"><circle r="15" fill="#fff"/><circle r="12" fill="#27A85A"/><path d="M-5-6v12M-5-6h9l-2 3 2 3h-9" stroke="#fff" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/></g>`;
+    roads += SPACES.map(drawSquare).join('');
     const put = (o, svg, y) => {
       P3.push(o);
       props.push([y, svg]);
     };
     const land = (k, i, r, h, dx, dy) => {
-      const [x, y] = lpXY(i);
-      const at = lpNear(x + (dx || 0), y + (dy || 0), r, 22, h);
+      const [x, y] = spacePlace(i);
+      const at = nearRoad(x + (dx || 0), y + (dy || 0), r, 22, h);
       if (!at) return;
-      LP_PLACED.push([at[0], at[1] - r * 0.7, r]);
-      put({ k, x: at[0], y: at[1] }, `<g transform="translate(${lpF(at[0])},${lpF(at[1])})">${LP_BLD[k]()}</g>`, at[1]);
+      PLACED.push([at[0], at[1] - r * 0.7, r]);
+      put(
+        { k, x: at[0], y: at[1] },
+        `<g transform="translate(${oneDecimal(at[0])},${oneDecimal(at[1])})">${BUILDINGS[k]()}</g>`,
+        at[1],
+      );
     };
-    LP_PLACED.push([LP_START[0], LP_START[1], 20]);
+    PLACED.push([START_AT[0], START_AT[1], 20]);
     [
       [9, 'GRADUATE'],
       [22, 'GET MARRIED'],
       [35, 'BUY A HOUSE'],
       [79, 'RETIRE'],
     ].forEach(([i, l]) => {
-      const n = LP_PLACED.length;
-      top += lpStopSign(i, l);
-      const q = LP_PLACED[n];
+      const n = PLACED.length;
+      top += stopSign(i, l);
+      const q = PLACED[n];
       if (q) P3.push({ k: 'stop', x: q[0], y: q[1] + 8, lab: l });
     });
     [
@@ -790,7 +794,7 @@
       [98, 848, 'COLLEGE ↓', '#2F86DE'],
       [196, 842, 'CAREER ↑', '#D9479C'],
     ].forEach(([x, y, l, c]) => {
-      top += lpSign(x, y, l, c);
+      top += roadSign(x, y, l, c);
       P3.push({
         k: 'sign',
         x: l[1] === 'O' ? x - 4 : x,
@@ -804,42 +808,42 @@
     land('chapel', 22, 18, 62, 0, -30);
     land('villa', 76, 30, 34, 0, 30);
     {
-      const [hx, hy] = lpXY(35);
+      const [hx, hy] = spacePlace(35);
       const cols = ['#E5322B', '#2F86DE', '#8E44C9', '#F28A2E'];
       for (let k = 0; k < 4; k++) {
-        const at = lpNear(hx + (k - 1.5) * 26, hy - 34, 12, 22, 22);
+        const at = nearRoad(hx + (k - 1.5) * 26, hy - 34, 12, 22, 22);
         if (at) {
-          LP_PLACED.push([at[0], at[1] - 8, 12]);
+          PLACED.push([at[0], at[1] - 8, 12]);
           put(
             { k: 'house', x: at[0], y: at[1], s: 1.05, c: cols[k] },
-            `<g transform="translate(${lpF(at[0])},${lpF(at[1])})">${LP_PROP.house(1.05, cols[k])}</g>`,
+            `<g transform="translate(${oneDecimal(at[0])},${oneDecimal(at[1])})">${PROPS.house(1.05, cols[k])}</g>`,
             at[1],
           );
         }
       }
     }
     for (const px of [40, 120, 210, 300, 370]) {
-      const at = [px + lpRnd() * 20 - 10, 58 + lpRnd() * 8];
-      if (lpFree(at[0], at[1], 8, 22)) {
-        LP_PLACED.push([at[0], at[1] - 8, 8]);
+      const at = [px + random() * 20 - 10, 58 + random() * 8];
+      if (isFree(at[0], at[1], 8, 22)) {
+        PLACED.push([at[0], at[1] - 8, 8]);
         put(
           { k: 'palm', x: at[0], y: at[1] },
-          `<g transform="translate(${lpF(at[0])},${lpF(at[1])})">${LP_BLD.palm()}</g>`,
+          `<g transform="translate(${oneDecimal(at[0])},${oneDecimal(at[1])})">${BUILDINGS.palm()}</g>`,
           at[1],
         );
       }
     }
     const scatter = (n, r, mk, tries, h) => {
       for (let k = 0, t = 0; k < n && t < (tries || n * 40); t++) {
-        const x = lpRnd() * LP_W,
-          y = 70 + lpRnd() * (LP_H - 70);
-        if (!lpFree(x, y, r, 0, h)) continue;
-        LP_PLACED.push([x, y - r * 0.6, r]);
+        const x = random() * BOARD_W,
+          y = 70 + random() * (BOARD_H - 70);
+        if (!isFree(x, y, r, 0, h)) continue;
+        PLACED.push([x, y - r * 0.6, r]);
         const o = mk();
         o.x = x;
         o.y = y;
-        if (o.flat) bg += `<g transform="translate(${lpF(x)},${lpF(y)})">${o.svg}</g>`;
-        else put(o, `<g transform="translate(${lpF(x)},${lpF(y)})">${o.svg}</g>`, y);
+        if (o.flat) bg += `<g transform="translate(${oneDecimal(x)},${oneDecimal(y)})">${o.svg}</g>`;
+        else put(o, `<g transform="translate(${oneDecimal(x)},${oneDecimal(y)})">${o.svg}</g>`, y);
         k++;
       }
     };
@@ -847,8 +851,8 @@
       3,
       30,
       () => {
-        const s = 0.9 + lpRnd() * 0.3;
-        return { k: 'mount', s, svg: LP_PROP.mount(s) };
+        const s = 0.9 + random() * 0.3;
+        return { k: 'mount', s, svg: PROPS.mount(s) };
       },
       400,
       36,
@@ -857,8 +861,8 @@
       4,
       24,
       () => {
-        const s = 0.9 + lpRnd() * 0.25;
-        return { flat: 1, svg: LP_PROP.pond(s) };
+        const s = 0.9 + random() * 0.25;
+        return { flat: 1, svg: PROPS.pond(s) };
       },
       400,
     );
@@ -867,9 +871,9 @@
       9,
       12,
       () => {
-        const s = 0.9 + lpRnd() * 0.2,
-          c = hc[Math.floor(lpRnd() * hc.length)];
-        return { k: 'house', s, c, svg: LP_PROP.house(s, c) };
+        const s = 0.9 + random() * 0.2,
+          c = hc[Math.floor(random() * hc.length)];
+        return { k: 'house', s, c, svg: PROPS.house(s, c) };
       },
       400,
       22,
@@ -879,13 +883,13 @@
       46,
       9,
       () => {
-        if (lpRnd() < 0.35) {
-          const s = 0.85 + lpRnd() * 0.3;
-          return { k: 'pine', s, svg: LP_PROP.pine(s) };
+        if (random() < 0.35) {
+          const s = 0.85 + random() * 0.3;
+          return { k: 'pine', s, svg: PROPS.pine(s) };
         }
-        const s = 0.8 + lpRnd() * 0.35,
-          c = tc[Math.floor(lpRnd() * tc.length)];
-        return { k: 'tree', s, c, svg: LP_PROP.tree(s, c) };
+        const s = 0.8 + random() * 0.35,
+          c = tc[Math.floor(random() * tc.length)];
+        return { k: 'tree', s, c, svg: PROPS.tree(s, c) };
       },
       2400,
       26,
@@ -894,21 +898,21 @@
       30,
       7,
       () => {
-        const s = 0.8 + lpRnd() * 0.3;
-        return { k: 'bush', s, svg: LP_PROP.bush(s) };
+        const s = 0.8 + random() * 0.3;
+        return { k: 'bush', s, svg: PROPS.bush(s) };
       },
       2000,
     );
-    scatter(50, 4, () => ({ flat: 1, svg: LP_PROP.flowers(1) }), 3000);
+    scatter(50, 4, () => ({ flat: 1, svg: PROPS.flowers(1) }), 3000);
     {
-      const M = LP_M,
+      const M = MARGIN,
         mg = [];
       const ok = (x, y, r) => mg.every(([a, b, c]) => Math.hypot(a - x, b - y) > c + r + 2);
       const side = (n, r, mk) => {
         for (let k = 0, t = 0; k < n && t < n * 60; t++) {
-          const L = lpRnd() < 0.5,
-            x = L ? -M + r * 0.7 + lpRnd() * (M - r * 1.4) : LP_W + r * 0.7 + lpRnd() * (M - r * 1.4),
-            y = 40 + lpRnd() * (LP_H + M - 50);
+          const L = random() < 0.5,
+            x = L ? -M + r * 0.7 + random() * (M - r * 1.4) : BOARD_W + r * 0.7 + random() * (M - r * 1.4),
+            y = 40 + random() * (BOARD_H + M - 50);
           if (!ok(x, y, r)) continue;
           mg.push([x, y, r]);
           P3.push(Object.assign(mk(), { x, y }));
@@ -917,42 +921,42 @@
       };
       const low = (n, r, mk) => {
         for (let k = 0, t = 0; k < n && t < n * 60; t++) {
-          const x = -M + lpRnd() * (LP_W + 2 * M),
-            y = LP_H + r * 0.6 + lpRnd() * (M - r * 1.2);
+          const x = -M + random() * (BOARD_W + 2 * M),
+            y = BOARD_H + r * 0.6 + random() * (M - r * 1.2);
           if (!ok(x, y, r)) continue;
           mg.push([x, y, r]);
           P3.push(Object.assign(mk(), { x, y }));
           k++;
         }
       };
-      side(4, 28, () => ({ k: 'mount', s: 0.85 + lpRnd() * 0.3 }));
+      side(4, 28, () => ({ k: 'mount', s: 0.85 + random() * 0.3 }));
       const tc = ['#2E9A3E', '#3BAA48', '#278A36', '#4DB34A'],
         hc = ['#E5322B', '#2F86DE', '#8E44C9', '#F28A2E', '#27A85A', '#D9479C'];
-      side(5, 12, () => ({ k: 'house', s: 0.95, c: hc[Math.floor(lpRnd() * hc.length)] }));
+      side(5, 12, () => ({ k: 'house', s: 0.95, c: hc[Math.floor(random() * hc.length)] }));
       side(70, 9, () =>
-        lpRnd() < 0.4
-          ? { k: 'pine', s: 0.85 + lpRnd() * 0.35 }
-          : { k: 'tree', s: 0.8 + lpRnd() * 0.4, c: tc[Math.floor(lpRnd() * tc.length)] },
+        random() < 0.4
+          ? { k: 'pine', s: 0.85 + random() * 0.35 }
+          : { k: 'tree', s: 0.8 + random() * 0.4, c: tc[Math.floor(random() * tc.length)] },
       );
-      low(16, 7, () => ({ k: 'bush', s: 0.8 + lpRnd() * 0.3 }));
-      side(24, 7, () => ({ k: 'bush', s: 0.8 + lpRnd() * 0.3 }));
+      low(16, 7, () => ({ k: 'bush', s: 0.8 + random() * 0.3 }));
+      side(24, 7, () => ({ k: 'bush', s: 0.8 + random() * 0.3 }));
     }
-    LP_OCC = 0;
+    keepRoadInView = 0;
     props.sort((a, b) => a[0] - b[0]);
     return { flat: bg + roads, full: bg + roads + props.map(p => p[1]).join('') + top, P3 };
   }
   let LB = null;
-  function lpMargin() {
-    const M = LP_M;
-    let s = `<rect x="${-M}" y="${-M}" width="${LP_W + 2 * M}" height="${LP_H + 2 * M}" fill="#74BF52"/>`;
+  function groundAround() {
+    const M = MARGIN;
+    let s = `<rect x="${-M}" y="${-M}" width="${BOARD_W + 2 * M}" height="${BOARD_H + 2 * M}" fill="#74BF52"/>`;
     for (let k = 0; k < 30; k++) {
       const L = k % 2,
-        x = L ? LP_W + lpRnd() * M : -M + lpRnd() * M,
-        y = 40 + lpRnd() * (LP_H + M),
-        r = 18 + lpRnd() * 30;
-      s += `<ellipse cx="${lpF(x)}" cy="${lpF(y)}" rx="${lpF(r)}" ry="${lpF(r * 0.55)}" fill="${lpRnd() < 0.5 ? '#80C95B' : '#6AB64A'}"/>`;
+        x = L ? BOARD_W + random() * M : -M + random() * M,
+        y = 40 + random() * (BOARD_H + M),
+        r = 18 + random() * 30;
+      s += `<ellipse cx="${oneDecimal(x)}" cy="${oneDecimal(y)}" rx="${oneDecimal(r)}" ry="${oneDecimal(r * 0.55)}" fill="${random() < 0.5 ? '#80C95B' : '#6AB64A'}"/>`;
     }
-    s += `<rect x="${-M}" y="${-M}" width="${LP_W + 2 * M}" height="${M + 30}" fill="#43A8EC"/><path d="M${-M} 30H0V46H${-M}Z M${LP_W} 30H${LP_W + M}V48H${LP_W}Z" fill="#F3DFA2"/><path d="M${-M} 30H0 M${LP_W} 30H${LP_W + M}" stroke="#fff" stroke-width="1.4" opacity=".5"/>`;
+    s += `<rect x="${-M}" y="${-M}" width="${BOARD_W + 2 * M}" height="${M + 30}" fill="#43A8EC"/><path d="M${-M} 30H0V46H${-M}Z M${BOARD_W} 30H${BOARD_W + M}V48H${BOARD_W}Z" fill="#F3DFA2"/><path d="M${-M} 30H0 M${BOARD_W} 30H${BOARD_W + M}" stroke="#fff" stroke-width="1.4" opacity=".5"/>`;
     return s;
   }
 
@@ -2156,8 +2160,8 @@ html.ph:has(.lfph) body {
   /* the 3D world */
   let T3 = null;
   const T3P = () => T3 || (T3 = import('../c3d/vendor/three.module.min.js'));
-  const WX = x => x - LP_W / 2,
-    WZ = y => y - LP_H / 2;
+  const WX = x => x - BOARD_W / 2,
+    WZ = y => y - BOARD_H / 2;
   function txtTex(T, lines, o) {
     // a small canvas picture of text, for signs and name tags
     o = o || {};
@@ -2606,7 +2610,7 @@ html.ph:has(.lfph) body {
     table.position.y = -6;
     table.receiveShadow = true;
     sc.add(table);
-    const edge = new T.Mesh(new T.BoxGeometry(LP_W + 2 * LP_M + 8, 6, LP_H + 2 * LP_M + 8), [
+    const edge = new T.Mesh(new T.BoxGeometry(BOARD_W + 2 * MARGIN + 8, 6, BOARD_H + 2 * MARGIN + 8), [
       mat(T, '#2E6B22'),
       mat(T, '#2E6B22'),
       mat(T, '#3d8a2c'),
@@ -2619,8 +2623,8 @@ html.ph:has(.lfph) body {
     sc.add(edge);
     const cv = document.createElement('canvas'),
       K2 = 4;
-    cv.width = (LP_W + 2 * LP_M) * K2;
-    cv.height = (LP_H + 2 * LP_M) * K2;
+    cv.width = (BOARD_W + 2 * MARGIN) * K2;
+    cv.height = (BOARD_H + 2 * MARGIN) * K2;
     const g = cv.getContext('2d');
     g.fillStyle = '#7CC657';
     g.fillRect(0, 0, cv.width, cv.height);
@@ -2628,7 +2632,7 @@ html.ph:has(.lfph) body {
     tex.colorSpace = T.SRGBColorSpace;
     tex.anisotropy = R.capabilities.getMaxAnisotropy();
     const top = new T.Mesh(
-      new T.PlaneGeometry(LP_W + 2 * LP_M, LP_H + 2 * LP_M),
+      new T.PlaneGeometry(BOARD_W + 2 * MARGIN, BOARD_H + 2 * MARGIN),
       new T.MeshLambertMaterial({ map: tex }),
     );
     top.rotation.x = -Math.PI / 2;
@@ -2643,7 +2647,7 @@ html.ph:has(.lfph) body {
     img.src =
       'data:image/svg+xml;charset=utf-8,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-LP_M} ${-LP_M} ${LP_W + 2 * LP_M} ${LP_H + 2 * LP_M}" width="${(LP_W + 2 * LP_M) * K2}" height="${(LP_H + 2 * LP_M) * K2}">${lpMargin()}${LB.flat}</svg>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-MARGIN} ${-MARGIN} ${BOARD_W + 2 * MARGIN} ${BOARD_H + 2 * MARGIN}" width="${(BOARD_W + 2 * MARGIN) * K2}" height="${(BOARD_H + 2 * MARGIN) * K2}">${groundAround()}${LB.flat}</svg>`,
       );
     {
       const PG = new T.Group();
@@ -2750,10 +2754,10 @@ html.ph:has(.lfph) body {
   let V = null;
 
   function build(el, S) {
-    if (!LB) LB = lpBuild3D();
+    if (!LB) LB = buildBoard3D();
     el.innerHTML = `<div class="lftv"><div class="lf3d"></div><div class="lftop"><div class="t">The Game of Life<small>Lavi Games</small></div><div class="pill" id="lfpill"></div><div class="chip" id="lfchip"></div></div>
-   <div class="lfmap"><h4>The whole road</h4><div class="mb"><svg viewBox="0 0 ${LP_W} ${LP_H}" preserveAspectRatio="none" aria-hidden="true">${LB.full}</svg><div class="dots"></div></div><div class="lg">College → Married → House → Retire</div></div>
-   <div class="lfside"><div class="lfwheel">${lpWheel(false, 0)}</div><div class="lfnow"></div><div class="lfnext"></div><div class="lflog"></div></div>
+   <div class="lfmap"><h4>The whole road</h4><div class="mb"><svg viewBox="0 0 ${BOARD_W} ${BOARD_H}" preserveAspectRatio="none" aria-hidden="true">${LB.full}</svg><div class="dots"></div></div><div class="lg">College → Married → House → Retire</div></div>
+   <div class="lfside"><div class="lfwheel">${drawWheel(false, 0)}</div><div class="lfnow"></div><div class="lfnext"></div><div class="lflog"></div></div>
    <div class="lfdash"></div><div class="lfs2"></div><div class="lfmo"></div></div>`;
     V = {
       el,
@@ -2778,12 +2782,7 @@ html.ph:has(.lfph) body {
     world(V).catch(e => console.warn('life 3d', e));
     const loop = now => {
       if (!V || !V.root.isConnected) {
-        if (V && V.t3)
-          try {
-            V.t3.R.dispose();
-          } catch (error) {
-            report(error);
-          }
+        if (V && V.t3) attempt(() => V.t3.R.dispose());
         V = null;
         return;
       }
@@ -2854,11 +2853,7 @@ html.ph:has(.lfph) body {
         else if (k !== to) o.scale.setScalar(to);
       }
     }
-    try {
-      tagsClear(t, now);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => tagsClear(t, now));
     (window.batchDrawing && window.batchDrawing(t.T, t.sc), t.R.render(t.sc, t.cam));
   }
   /* a name tag slides sideways to stay clear of the road map and the wheel, as long as its car can be seen */
@@ -3003,7 +2998,7 @@ html.ph:has(.lfph) body {
     } else if (ev.k === 'house') {
       k = '#F28A2E';
       h = 'NEW HOME';
-      ic = LP_ICON[ev.n] || '🏠';
+      ic = SPACE_ICONS[ev.n] || '🏠';
       t = ev.n;
       big = '−' + K(ev.buy);
       nt = 'Sells for more when you retire';
@@ -3019,21 +3014,21 @@ html.ph:has(.lfph) body {
       nt = ev.home2 === 'estates' ? 'Richest there gets 4 Life tiles' : 'Safe and sound: +1 Life tile';
       mood = 'cheer';
     } else if (ev.k === 'sq') {
-      const q = LP_SP[ev.i];
+      const q = SPACES[ev.i];
       if (!q) return '';
       if (q.t === '$') {
         k = q.amt > 0 ? '#F7B500' : '#F28A2E';
         h = q.amt > 0 ? 'LUCKY DAY' : 'BILL';
         ic = q.amt > 0 ? '💰' : '💸';
         t = q.txt;
-        big = (q.amt > 0 ? '+' : '−') + lpMoney(Math.abs(q.amt));
+        big = (q.amt > 0 ? '+' : '−') + inDollars(Math.abs(q.amt));
         mood = q.amt > 0 ? 'cheer' : 'lose';
       } else if (q.t === 'P') {
         k = '#27A85A';
         h = 'PAY DAY';
         ic = '💵';
         t = 'Pay Day!';
-        big = v.career ? '+' + lpMoney(v.career[1]) : '$0';
+        big = v.career ? '+' + inDollars(v.career[1]) : '$0';
         nt = v.career ? '' : 'No job yet';
         mood = 'cheer';
       } else if (q.t === 'L') {
@@ -3126,7 +3121,7 @@ html.ph:has(.lfph) body {
     return {
       k,
       mood,
-      html: `<div class="fig">${L.full(s, mood)}</div><div class="h">${h}</div><div class="ic">${ic}</div><div class="t">${esc(t)}</div>${big ? `<div class="big">${esc(big)}</div>` : ''}${nt ? `<div class="nt">${esc(nt)}</div>` : ''}<div class="nt">${nm(S, s)}</div>`,
+      html: `<div class="fig">${L.full(s, mood)}</div><div class="h">${h}</div><div class="ic">${ic}</div><div class="t">${esc(t)}</div>${big ? `<div class="big">${esc(big)}</div>` : ''}${nt ? `<div class="nt">${esc(nt)}</div>` : ''}<div class="nt">${playerName(S, s)}</div>`,
     };
   }
   function showCard(S, ev) {
@@ -3147,7 +3142,7 @@ html.ph:has(.lfph) body {
       nts = [...box.querySelectorAll('.nt')].map(e => e.textContent).filter(x => x && x !== who),
       ic = q('.ic');
     const title =
-      ev.k === 'sq' && LP_SP[ev.i] && LP_SP[ev.i].t === 'M'
+      ev.k === 'sq' && SPACES[ev.i] && SPACES[ev.i].t === 'M'
         ? `${who} is getting married!`
         : ev.k === 'retire'
           ? `${who} retired!`
@@ -3155,7 +3150,7 @@ html.ph:has(.lfph) body {
             ? `${who} wins $200,000!`
             : `${who}: ${t}`;
     let gifts = '';
-    if (ev.k === 'sq' && LP_SP[ev.i] && LP_SP[ev.i].t === 'M') {
+    if (ev.k === 'sq' && SPACES[ev.i] && SPACES[ev.i].t === 'M') {
       const others = S.pub.P.filter(o => o !== s);
       gifts = `<p>${others.map(o => esc((S.names || {})[o] || o)).join(', ')} each send a gift. The bank adds $10,000.</p>`;
     }
@@ -3166,11 +3161,7 @@ html.ph:has(.lfph) body {
     clearTimeout(V.cardT);
     V.cardT = setTimeout(() => V && V.mo.classList.remove('show'), CARD_MS - 150);
     V.cam.tz = 1.25;
-    try {
-      L.sfx(/−/.test(c.html) ? 'wrong' : 'ding');
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => L.sfx(/−/.test(c.html) ? 'wrong' : 'ding'));
   }
 
   // Life: Spin to Win
@@ -3197,11 +3188,11 @@ html.ph:has(.lfph) body {
     const nums = Array.from({ length: 10 }, (_, k) => {
       const n = k + 1,
         q = own[n];
-      return `<div class="n ${q ? 'own' : ''}" data-n="${n}" style="--pc:${q ? colOf(S, q) : '#ccc'}">${q ? L.av(q) : ''}<b>${n}</b>${q ? `<span class="who">${nm(S, q)}</span>` : ''}</div>`;
+      return `<div class="n ${q ? 'own' : ''}" data-n="${n}" style="--pc:${q ? colOf(S, q) : '#ccc'}">${q ? L.av(q) : ''}<b>${n}</b>${q ? `<span class="who">${playerName(S, q)}</span>` : ''}</div>`;
     }).join('');
     const ppl = p.P.map(
       q =>
-        `<div class="pp ${(picks[q] || []).length >= want(q) ? 'ok' : ''}" style="--pc:${colOf(S, q)}">${L.av(q)}${nm(S, q)}${want(q) === 2 ? ' ×2' : ''}</div>`,
+        `<div class="pp ${(picks[q] || []).length >= want(q) ? 'ok' : ''}" style="--pc:${colOf(S, q)}">${L.av(q)}${playerName(S, q)}${want(q) === 2 ? ' ×2' : ''}</div>`,
     ).join('');
     const h = `<div class="dim"></div><div class="band"><h1>Spin to Win! $200,000</h1></div><div class="strip"><i style="--left:${A ? 0 : Math.round((left / S2W_PICK_MS) * 100)}%"></i><span>${A ? 'SPINNING' : 'PICK A NUMBER ON YOUR PHONE'}</span></div>
    <div class="nums">${nums}</div><div class="ppl">${ppl}</div><div class="msg">${A ? '' : esc(`${N[by] || by} picks 2 numbers, everyone else picks 1. First number to come up wins.`)}</div>`;
@@ -3251,7 +3242,7 @@ html.ph:has(.lfph) body {
         V.hub.setAttribute('y', '5');
         V.hub.setAttribute('fill', '#fff');
       }
-      if (V.hubc) V.hubc.setAttribute('fill', LP_WC[n - 1]);
+      if (V.hubc) V.hubc.setAttribute('fill', WHEEL_COLORS[n - 1]);
       const tile = (V.s2n || [])[n - 1];
       if (tile) tile.classList.add(hit ? 'hit' : 'miss');
       const m = V.el.querySelector('.lfs2 .msg');
@@ -3283,11 +3274,11 @@ html.ph:has(.lfph) body {
       xsI = [null];
     const s0 = a.pos == null ? (b.path === 'career' ? 10 : 0) : a.pos + 1;
     if (a.pos == null && b.path === 'career' && b.pos === 9) {
-      xs.push(LP_OFFICE);
+      xs.push(OFFICE_AT);
       xsI.push(null);
     } else
       for (let i = s0; i <= b.pos; i++) {
-        xs.push(lpXY(i));
+        xs.push(spacePlace(i));
         xsI.push(i);
       }
     const spin = !!mv.spin,
@@ -3295,7 +3286,7 @@ html.ph:has(.lfph) body {
       T0 = t0 + (spin ? SPIN_MS + 400 : 150),
       n = xs.length - 1,
       ev = p.ev && p.ev.s === s && p.ev.k === 'sq' ? p.ev : null;
-    const nNew = ev ? (LP_SP[ev.i].t === 'T' ? 2 : 'BM'.includes(LP_SP[ev.i].t) ? 1 : 0) : 0;
+    const nNew = ev ? (SPACES[ev.i].t === 'T' ? 2 : 'BM'.includes(SPACES[ev.i].t) ? 1 : 0) : 0;
     let a1 = V.ang;
     if (spin) {
       const want = -(mv.spin - 1) * 36,
@@ -3378,7 +3369,7 @@ html.ph:has(.lfph) body {
             V.hub.setAttribute('y', '5');
             V.hub.setAttribute('fill', '#fff');
           }
-          if (V.hubc) V.hubc.setAttribute('fill', LP_WC[A.num - 1]);
+          if (V.hubc) V.hubc.setAttribute('fill', WHEEL_COLORS[A.num - 1]);
           A.sx.forEach((x, k) => setTimeout(() => V && call(x.t, x.c === 'pay' ? 'gold' : x.c), k * 900));
         }
       }
@@ -3408,7 +3399,7 @@ html.ph:has(.lfph) body {
           L.sfx('tick');
           const sq = A.xsI[at];
           if (sq != null && A.paid.includes(sq) && at < A.n) {
-            call('PAY DAY +' + lpMoney(A.sal), 'pay');
+            call('PAY DAY +' + inDollars(A.sal), 'pay');
             L.sfx('ding');
           }
         }
@@ -3474,8 +3465,8 @@ html.ph:has(.lfph) body {
       V.dots.forEach(([el, s]) => {
         const P0 = V.pos[s];
         if (P0) {
-          el.style.left = ((P0[0] / LP_W) * 100).toFixed(2) + '%';
-          el.style.top = ((P0[1] / LP_H) * 100).toFixed(2) + '%';
+          el.style.left = ((P0[0] / BOARD_W) * 100).toFixed(2) + '%';
+          el.style.top = ((P0[1] / BOARD_H) * 100).toFixed(2) + '%';
         }
       });
   }
@@ -3505,12 +3496,12 @@ html.ph:has(.lfph) body {
           ? `<span class="tg j">${five ? '' : ico(c[0]) + ' '}${esc(short(c[0]))} · ${K(c[1])}</span>`
           : `<span class="tg">${v.path === 'college' ? '🎓 In college' : 'Choosing a road'}</span>`,
       ];
-      if (v.house) bits.push(`<span class="tg h">${LP_ICON[v.house.n] || '🏠'} ${esc(v.house.n)}</span>`);
+      if (v.house) bits.push(`<span class="tg h">${SPACE_ICONS[v.house.n] || '🏠'} ${esc(v.house.n)}</span>`);
       if (tiles(v))
         bits.push(`<span class="tg l">★ ${tiles(v)}${five ? '' : ` Life tile${tiles(v) === 1 ? '' : 's'}`}</span>`);
       if (v.loans) bits.push(`<span class="tg i">IOU ${K(v.loans)}</span>`);
       if (v.stock) bits.push(`<span class="tg">📈 ${v.stock}</span>`);
-      return `<div class="lfp ${on ? 'on' : ''} ${v.retired ? 'ret' : ''}" style="--pc:${colOf(S, s)}">${on ? '<span class="flag">Turn</span>' : v.retired ? '<span class="flag">Retired</span>' : ''}${L.av(s)}<div class="nm">${nm(S, s).replace(/^Bot (?=.)/, '')}</div><div class="cash ${v.cash < 0 ? 'neg' : ''}">${lpMoney(v.cash)}</div><div class="row">${bits.join('')}</div><div class="mini">${lpCarSvg(s, v, lookOf(S, s))}</div></div>`;
+      return `<div class="lfp ${on ? 'on' : ''} ${v.retired ? 'ret' : ''}" style="--pc:${colOf(S, s)}">${on ? '<span class="flag">Turn</span>' : v.retired ? '<span class="flag">Retired</span>' : ''}${L.av(s)}<div class="nm">${playerName(S, s).replace(/^Bot (?=.)/, '')}</div><div class="cash ${v.cash < 0 ? 'neg' : ''}">${inDollars(v.cash)}</div><div class="row">${bits.join('')}</div><div class="mini">${carPicture(s, v, lookOf(S, s))}</div></div>`;
     }).join('');
     paint(el, h);
     const dk = p.P.join(',') + p.turn;
@@ -3585,11 +3576,11 @@ html.ph:has(.lfph) body {
         ? `<b>🎡 Spin to Win</b><span>First number to come up wins $200,000</span>`
         : hsp
           ? sp
-            ? `<b>${nm(S, sp.s)} spun</b><span class="num">${sp.n}</span>`
-            : `<b>${nm(S, s)}</b><span>Spinning the wheel…</span>`
+            ? `<b>${playerName(S, sp.s)} spun</b><span class="num">${sp.n}</span>`
+            : `<b>${playerName(S, s)}</b><span>Spinning the wheel…</span>`
           : sp
-            ? `<b>${nm(S, sp.s)} spun</b><span class="num">${sp.n}</span><span>${esc(String(p.msg || '').replace(/^\S+ spun (\d+)\. /, '') || 'Move ' + sp.n + ' spaces')}</span>`
-            : `<b>${nm(S, s).replace(/^Bot (?=.)/, '')}</b><span>${
+            ? `<b>${playerName(S, sp.s)} spun</b><span class="num">${sp.n}</span><span>${esc(String(p.msg || '').replace(/^\S+ spun (\d+)\. /, '') || 'Move ' + sp.n + ' spaces')}</span>`
+            : `<b>${playerName(S, s).replace(/^Bot (?=.)/, '')}</b><span>${
                 p.busy
                   ? esc(
                       String(p.msg || '')
@@ -3604,8 +3595,8 @@ html.ph:has(.lfph) body {
     let nx = '';
     if (p.phase === 'play' && !p.busy && tv && tv.path) {
       const from = tv.pos == null ? -1 : tv.pos;
-      for (let i = from + 1; i < LP_SP.length; i++) {
-        const q = LP_SP[i];
+      for (let i = from + 1; i < SPACES.length; i++) {
+        const q = SPACES[i];
         if (tv.path === 'career' && i < 10) continue;
         if ('GMHR'.includes(q.t)) {
           nx =
@@ -3630,9 +3621,9 @@ html.ph:has(.lfph) body {
       );
     paint(
       V.el.querySelector('.lflog'),
-    // only the last move that the card above doesn't tell already: a longer list covered the cars
-    (hsp || sp || p.busy ? (p.log || []).slice(0, -1) : p.log || [])
-      .slice(-1)
+      // only the last move that the card above doesn't tell already: a longer list covered the cars
+      (hsp || sp || p.busy ? (p.log || []).slice(0, -1) : p.log || [])
+        .slice(-1)
         .map(
           x =>
             `<p style="--pc:${colOf(S, x.s)}">${esc(
@@ -3676,10 +3667,10 @@ html.ph:has(.lfph) body {
     const brk = v => {
       const tv = (v.tiles || []).reduce((a, b) => a + b, 0);
       return [
-        `Cash ${lpMoney(v.cash)}`,
-        v.house ? `House sold ${lpMoney(v.house.sale)}` : '',
-        tiles(v) ? `${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'} ${lpMoney(tv)}` : '',
-        v.loans ? `Loans −${lpMoney(Math.round(v.loans * 1.25))}` : '',
+        `Cash ${inDollars(v.cash)}`,
+        v.house ? `House sold ${inDollars(v.house.sale)}` : '',
+        tiles(v) ? `${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'} ${inDollars(tv)}` : '',
+        v.loans ? `Loans −${inDollars(Math.round(v.loans * 1.25))}` : '',
       ]
         .filter(Boolean)
         .join(' · ');
@@ -3691,18 +3682,18 @@ html.ph:has(.lfph) body {
    <div class="podium">${order
      .map(i => {
        const s = rows[i];
-       return `<div class="lfpod" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="lfblk" style="height:${H[i]}rem;animation-delay:${(2 - i) * 0.35}s"><b>${MED[i]}</b><span>${nm(S, s)}</span><span class="tot" data-v="${p.final[s]}">$0</span><i>${esc(sub(p.pl[s]))}</i><em>${esc(brk(p.pl[s]))}</em></div></div>`;
+       return `<div class="lfpod" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="lfblk" style="height:${H[i]}rem;animation-delay:${(2 - i) * 0.35}s"><b>${MED[i]}</b><span>${playerName(S, s)}</span><span class="tot" data-v="${p.final[s]}">$0</span><i>${esc(sub(p.pl[s]))}</i><em>${esc(brk(p.pl[s]))}</em></div></div>`;
      })
      .join(
        '',
-     )}</div>${tie ? `<div class="tiebar"><span>It’s a tie! ${L.andList(tops.map(s => nm(S, s)))} share the win</span></div>` : ''}
+     )}</div>${tie ? `<div class="tiebar"><span>It’s a tie! ${L.andList(tops.map(s => playerName(S, s)))} share the win</span></div>` : ''}
    ${
      rows.length > 3
        ? `<div class="rest">${rows
            .slice(3)
            .map(
              (s, k) =>
-               `<div><span>${MED[k + 3]} ${nm(S, s)}</span><span class="tot" data-v="${p.final[s]}">$0</span></div>`,
+               `<div><span>${MED[k + 3]} ${playerName(S, s)}</span><span class="tot" data-v="${p.final[s]}">$0</span></div>`,
            )
            .join('')}</div>`
        : ''
@@ -3710,7 +3701,7 @@ html.ph:has(.lfph) body {
    <div class="tip">${rows
      .map(s =>
        p.fin && p.fin[s]
-         ? nm(S, s) +
+         ? playerName(S, s) +
            ': ' +
            esc(
              p.fin[s]
@@ -3729,7 +3720,7 @@ html.ph:has(.lfph) body {
       if (!e.isConnected) return;
       const u = Math.max(0, Math.min(1, (now - t0) / 2400)),
         k = 1 - Math.pow(1 - u, 3);
-      e.querySelectorAll('.tot').forEach(x => (x.textContent = lpMoney(Math.round(+x.dataset.v * k))));
+      e.querySelectorAll('.tot').forEach(x => (x.textContent = inDollars(Math.round(+x.dataset.v * k))));
       if (u < 1) requestAnimationFrame(up);
     };
     requestAnimationFrame(up);
@@ -3754,7 +3745,7 @@ html.ph:has(.lfph) body {
       when = q => (q === p.turn ? ' <b>Up now</b>' : q === next ? ' <b>Next</b>' : ''),
       along = q => (p.pl[q].retired ? 100 : Math.max(0, Math.min(97, (((p.pl[q].pos ?? -1) + 1) / 80) * 100)));
     return `<section class="life-so-far"><h3>Your life so far</h3>
-      <div class="life-top"><span class="life-car">${lpCarSvg(me, v, { ...lpLookDef(me), car: colOf(S, me) })}</span>
+      <div class="life-top"><span class="life-car">${carPicture(me, v, { ...carLook(me), car: colOf(S, me) })}</span>
       <dl>${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl></div>
       <div class="life-road"><span class="life-end">Retire</span>${p.P.map(
         q =>
@@ -3786,7 +3777,7 @@ html.ph:has(.lfph) body {
     if (bdr && ui.pl0 && ui.pl0[me]) v = ui.pl0[me];
     else ui.pl0 = JSON.parse(JSON.stringify(p.pl));
     const c = v.career;
-    const head = `<div class="lfme" style="--pc:${colOf(S, me)};--bl:${c ? c[0].length + 2 : 9}">${L.av(me)}<div><b>${c ? ico(c[0]) + ' ' + esc(c[0]) : v.path === 'college' ? '🎓 College' : esc(N[me] || '')}</b><small>${c ? K(c[1]) + ' pay · ' : ''}${tiles(v)} ${c ? '' : 'Life '}tile${tiles(v) === 1 ? '' : 's'}${v.loans ? ' · IOU ' + K(v.loans) : ''}${v.house && !v.loans && v.cash < 1000 ? ' · ' + esc(v.house.n).replace('Mobile Home', 'Mobile') : ''}</small></div><span class="cash${v.cash >= 1000 ? ' m' : ''}">${lpMoney(v.cash)}</span></div>`;
+    const head = `<div class="lfme" style="--pc:${colOf(S, me)};--bl:${c ? c[0].length + 2 : 9}">${L.av(me)}<div><b>${c ? ico(c[0]) + ' ' + esc(c[0]) : v.path === 'college' ? '🎓 College' : esc(N[me] || '')}</b><small>${c ? K(c[1]) + ' pay · ' : ''}${tiles(v)} ${c ? '' : 'Life '}tile${tiles(v) === 1 ? '' : 's'}${v.loans ? ' · IOU ' + K(v.loans) : ''}${v.house && !v.loans && v.cash < 1000 ? ' · ' + esc(v.house.n).replace('Mobile Home', 'Mobile') : ''}</small></div><span class="cash${v.cash >= 1000 ? ' m' : ''}">${inDollars(v.cash)}</span></div>`;
     let body = '';
     if (p.over && p.scores) {
       // who won and everyone's money, on the phone too
@@ -3794,7 +3785,7 @@ html.ph:has(.lfph) body {
         R = p.P.slice().sort((a, b) => sc[b] - sc[a]),
         n = R.filter(q => sc[q] > sc[me]).length + 1,
         w = p.over.winner;
-      body = `<div class="lfwait">${L.av(w === 'tie' || !p.pl[w] ? me : w)}<b>${w === me ? 'You won!' : w === 'tie' ? "It's a tie!" : esc(N[w] || '') + ' won!'}</b><span>${w === me ? 'You retired richest.' : 'You came ' + n + (['th', 'st', 'nd', 'rd'][n] || 'th') + '.'}</span><div class="player-rows">${R.map(q => `<div class="player-row${q === me ? ' me' : ''}">${L.av(q)}<span class="player-name">${q === me ? 'You' : esc(N[q] || q)}</span><b>${lpMoney(Math.round(sc[q] / 1000))}</b></div>`).join('')}</div></div>`;
+      body = `<div class="lfwait">${L.av(w === 'tie' || !p.pl[w] ? me : w)}<b>${w === me ? 'You won!' : w === 'tie' ? "It's a tie!" : esc(N[w] || '') + ' won!'}</b><span>${w === me ? 'You retired richest.' : 'You came ' + n + (['th', 'st', 'nd', 'rd'][n] || 'th') + '.'}</span><div class="player-rows">${R.map(q => `<div class="player-row${q === me ? ' me' : ''}">${L.av(q)}<span class="player-name">${q === me ? 'You' : esc(N[q] || q)}</span><b>${inDollars(Math.round(sc[q] / 1000))}</b></div>`).join('')}</div></div>`;
     } else if (p.phase !== 'play')
       body = `<div class="lfwait">${L.av(me)}<b>Retirement!</b><span>See who retired richest on the TV.</span></div>`;
     else if (p.offer && p.offer.k === 's2w' && !p.offer.done && p.busy)
@@ -3849,7 +3840,7 @@ html.ph:has(.lfph) body {
       else if (o.k === 'salary')
         body = `<p class="lfq">${ico(o.job)} ${esc(o.job)}: pick a salary</p><p class="lfhint">You get it on every Pay Day.</p><div class="lfopts">${o.o.map((x, i) => `<button class="lfopt" data-a="lf-pick" data-i="${i}"><i>💵</i><span><b>Salary card</b></span><span class="amt">${K(x)}</span></button>`).join('')}</div>`;
       else if (o.k === 'house')
-        body = `<p class="lfq">Buy a house?</p><p class="lfhint">You have ${lpMoney(v.cash)}. Short on cash? The bank lends it (IOU).</p><div class="lfopts">${o.o.map((h, i) => `<button class="lfopt" data-a="lf-pick" data-i="${i}"><i>${LP_ICON[h[0]] || '🏠'}</i><span><b>${esc(h[0])}</b><small>Sells for more when you retire</small></span><span class="amt">${K(h[1])}</span></button>`).join('')}<button class="lfopt ghost" data-a="lf-pick" data-i="-1"><i>🔑</i><span><b>Keep renting</b><small>Save your money</small></span></button></div>`;
+        body = `<p class="lfq">Buy a house?</p><p class="lfhint">You have ${inDollars(v.cash)}. Short on cash? The bank lends it (IOU).</p><div class="lfopts">${o.o.map((h, i) => `<button class="lfopt" data-a="lf-pick" data-i="${i}"><i>${SPACE_ICONS[h[0]] || '🏠'}</i><span><b>${esc(h[0])}</b><small>Sells for more when you retire</small></span><span class="amt">${K(h[1])}</span></button>`).join('')}<button class="lfopt ghost" data-a="lf-pick" data-i="-1"><i>🔑</i><span><b>Keep renting</b><small>Save your money</small></span></button></div>`;
       else if (o.k === 'night')
         body = `<p class="lfq">Night school?</p><div class="lfopts"><button class="lfopt" data-a="lf-pick" data-i="0"><i>🌙</i><span><b>Go to night school</b><small>Pay $20K, then pick a degree career</small></span></button><button class="lfopt ghost" data-a="lf-pick" data-i="1"><i>🛋️</i><span><b>Skip it</b><small>Keep your job</small></span></button></div>`;
       else if (o.k === 'retire')
@@ -3861,7 +3852,7 @@ html.ph:has(.lfph) body {
       body = `<p class="lfq">Before you spin</p>${v.stock ? `<p class="lfhint">Your lucky number is ${v.stock}. Anyone spins it, you get $10K.</p>` : `<p class="lfhint">Stock: $50K. Pick a lucky number. Every time anyone spins it, you get $10K.</p><div class="lfnums">${Array.from({ length: 10 }, (_, k) => `<button data-a="lf-num" data-n="${k + 1}" class="${ui.pick === k + 1 ? 'pk' : ''}" ${taken.includes(k + 1) ? 'disabled' : ''}>${k + 1}</button>`).join('')}</div>${ui.pick ? `<button class="lfopt" data-a="lf-stock"><i>📈</i><span><b>Buy stock on ${ui.pick}</b></span><span class="amt">$50K</span></button>` : ''}`}
       <div class="lfopts">${v.carIns ? '<p class="lfhint">🚗 Car insured</p>' : `<button class="lfopt" data-a="lf-ins" data-k="car"><i>🚗</i><span><b>Car insurance</b><small>Covers the flat tire and car accident</small></span><span class="amt">$10K</span></button>`}${v.house ? (v.homeIns ? '<p class="lfhint">🏠 Home insured</p>' : `<button class="lfopt" data-a="lf-ins" data-k="home"><i>🏠</i><span><b>Home insurance</b><small>Covers tornado and roof damage</small></span><span class="amt">${K(homeIns(v.house))}</span></button>`) : ''}<button class="lfopt ghost" data-a="lf-buyx"><i>↩️</i><span><b>Back to the wheel</b></span></button></div>`;
     } else
-      body = `<p class="lfq">${p.again ? 'Spin again!' : 'Your turn: spin!'}</p><button class="lfwheelb" data-a="lf-spin" aria-label="Spin the wheel">${lpWheel(true, ui.wang).replace(/id="lp-/g, 'id="ph-lp-')}</button><p class="lfhint">Flick or tap the wheel</p><div class="lfrow2"><button class="lfsmall" data-a="lf-buy">📈 Stock and insurance</button></div>`;
+      body = `<p class="lfq">${p.again ? 'Spin again!' : 'Your turn: spin!'}</p><button class="lfwheelb" data-a="lf-spin" aria-label="Spin the wheel">${drawWheel(true, ui.wang).replace(/id="lp-/g, 'id="ph-lp-')}</button><p class="lfhint">Flick or tap the wheel</p><div class="lfrow2"><button class="lfsmall" data-a="lf-buy">📈 Stock and insurance</button></div>`;
     paint(el, `<div class="lfph">${head}${body}</div>`);
     const wb = el.querySelector('.lfwheelb');
     if (wb && !wb.__f) {
@@ -3884,7 +3875,7 @@ html.ph:has(.lfph) body {
     ui.wang += 720 + Math.random() * 360;
     const g = el.querySelector('.lfwheelb .lp-wh');
     if (g) g.style.transform = `rotate(${ui.wang.toFixed(1)}deg)`;
-    L.buzz && L.buzz(25);
+    L.buzz?.(25);
     setTimeout(() => L.g('spin'), 250);
   }
 
@@ -3944,7 +3935,7 @@ html.ph:has(.lfph) body {
       if (a === 'lf-pick') L.g('pick', { i: +d.i });
       if (a === 'lf-s2w') {
         L.g('s2w', { n: +d.n });
-        L.buzz && L.buzz(15);
+        L.buzz?.(15);
       }
       if (a === 'lf-spin') doSpin(document.getElementById('gm'));
       if (a === 'lf-buy') {

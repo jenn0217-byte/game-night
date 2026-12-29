@@ -218,11 +218,7 @@ const MGCV = {
           return;
         st.ptr = e.pointerId;
         st.gest = true;
-        try {
-          el.setPointerCapture(e.pointerId);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => el.setPointerCapture(e.pointerId));
         st.aim = { x0: p.x, y0: p.y, x: p.x, y: p.y };
         st.ring = false;
         st.expand = false;
@@ -448,10 +444,10 @@ const MGCV = {
           st.pos = Q && mgHole(g.holes[st.hole]).cup.slice();
           st.camBall = st.pos;
           navigator.vibrate(25);
-          gnFx('clunk');
+          playEffect('clunk');
           if (st.simBy === me) {
-            gnImpact('light');
-            gnConfetti(36);
+            hitFeel('light');
+            throwConfetti(36);
           }
         } else st.cam.mode = st.rp ? 'follow' : 'over';
         const fn = st.onDone;

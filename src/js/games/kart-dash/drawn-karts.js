@@ -363,7 +363,7 @@ function kartPaint(T, dz, key) {
   o2.drawImage(T, 0, 0);
   /* paint only the body: the pixels that change colour when the kart is tinted (not tyres, driver or seat) */
   let M = T;
-  try {
+  attempt(() => {
     const T2 = key && window.tintedSprite && tintedSprite(key, '#00E0A0');
     if (T2 && T2 !== T) {
       const a = o2.getImageData(0, 0, T.width, T.height),
@@ -382,9 +382,7 @@ function kartPaint(T, dz, key) {
       qc.putImageData(b, 0, 0);
       M = q;
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   const cv = document.createElement('canvas');
   cv.width = T.width;
   cv.height = T.height;

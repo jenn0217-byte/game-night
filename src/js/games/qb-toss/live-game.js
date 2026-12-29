@@ -31,8 +31,8 @@ Q.uniCycle = function (S) {
   } while (p === S.M.op.pal);
   m.pal = p;
   CUR.o = p;
-  gnFx('tok');
-  try {
+  playEffect('tok');
+  attempt(() => {
     if (S.M.mode === 'season') {
       const SV = SVS.get();
       if (SV) {
@@ -42,9 +42,7 @@ Q.uniCycle = function (S) {
         SVS.set(SV);
       }
     } else UNI.set({ p });
-  } catch (e) {
-    report(e);
-  }
+  });
 };
 
 Q.initLive = function (S) {

@@ -641,8 +641,8 @@ G.xword = {
     }
     if (g.status === 'active' && Object.entries(P.sol).every(([i, l]) => (g['x' + i] || '')[0] === l) && !ui.g.xwFin) {
       ui.g.xwFin = 1;
-      gnConfetti(80);
-      gnSfx('win');
+      throwConfetti(80);
+      playSound('win');
       store.update(g.id, { status: 'done', winner: 'tie', t1: now() }).finally(() => {
         ui.g.xwFin = 0;
       });
@@ -692,7 +692,7 @@ G.xword = {
       const after = { ...g, ['x' + i]: t.dataset.l + me };
       if (cs.every(c => after['x' + c]) && !g['x' + i]) ui.g.xwSel = xwStep(after, words, cols, sel.w, 1);
       else sel.k = xwGap(after, cs, Math.min(cs.length - 1, sel.k + 1));
-      gnFx('tick', { pitch: 1.2, vol: 0.5 });
+      playEffect('tick', { pitch: 1.2, vol: 0.5 });
       await store.update(g.id, { ['x' + i]: t.dataset.l + me });
       return;
     }

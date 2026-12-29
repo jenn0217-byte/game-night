@@ -319,22 +319,14 @@ function wsIsOpening() {
 }
 function wsFinishHtml(g, html) {
   for (const part of wsHtmlParts) {
-    try {
-      html = part(html, g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (html = part(html, g)));
   }
   return html;
 }
 function wsFinishDraw(g, finds, opening) {
   for (const { part, whileOpening } of wsDrawParts) {
     if (opening && !whileOpening) continue;
-    try {
-      part(g, finds);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => part(g, finds));
   }
 }
 

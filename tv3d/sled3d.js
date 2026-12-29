@@ -3569,10 +3569,10 @@
       const ie = P0.emis ? new T.InstancedMesh(P0.emis, em, L.length) : null;
       const sgn = PROTO[k + 'S'],
         dsk = PROTO[k + 'D'];
-      let sgM = null,
+      let signModels = null,
         dkM = null;
       if (sgn)
-        sgM = new T.InstancedMesh(
+        signModels = new T.InstancedMesh(
           new T.PlaneGeometry(sgn.w, sgn.h),
           new T.MeshStandardMaterial({ map: sgn.tex, roughness: 0.5, side: T.DoubleSide }),
           L.length,
@@ -3601,10 +3601,10 @@
         M.compose(P.p, q, s);
         im.setMatrixAt(n, M);
         if (ie) ie.setMatrixAt(n, M);
-        if (sgM) {
+        if (signModels) {
           const m2 = new T.Matrix4().makeTranslation(0, sgn.y, sgn.z);
           if (sgn.flip) m2.multiply(new T.Matrix4().makeRotationZ(Math.PI));
-          sgM.setMatrixAt(n, M.clone().multiply(m2));
+          signModels.setMatrixAt(n, M.clone().multiply(m2));
         }
         if (dkM) {
           dkM.setMatrixAt(n, M.clone().multiply(new T.Matrix4().makeTranslation(0, dsk.y, 0.025)));
@@ -3613,7 +3613,7 @@
           W.near.push({
             p: P.p.clone(),
             r: sc * 0.6 + 0.4,
-            ms: [im, ie, sgM, dkM].filter(Boolean),
+            ms: [im, ie, signModels, dkM].filter(Boolean),
             n,
             hid: false,
             keep: [],
@@ -3626,7 +3626,7 @@
       });
       root.add(im);
       if (ie) root.add(ie);
-      if (sgM) root.add(sgM);
+      if (signModels) root.add(signModels);
       if (dkM) {
         dkM.castShadow = true;
         root.add(dkM);
@@ -3868,16 +3868,15 @@
         if (m && m.material && m.material.side === T.BackSide)
           m.visible = false; // no ink copy under the hat
         else
-          m &&
-            m.traverse(o => {
-              if (!o.material) return;
-              const cp = x => {
-                const y = x.clone();
-                y.clippingPlanes = [pl, pl2];
-                return y;
-              };
-              o.material = Array.isArray(o.material) ? o.material.map(cp) : cp(o.material);
-            });
+          m?.traverse(o => {
+            if (!o.material) return;
+            const cp = x => {
+              const y = x.clone();
+              y.clippingPlanes = [pl, pl2];
+              return y;
+            };
+            o.material = Array.isArray(o.material) ? o.material.map(cp) : cp(o.material);
+          });
       return { g, r, upd: tuckUpd };
     } catch (e) {
       console.warn('sl3 beanie', e && e.message);
@@ -4266,12 +4265,10 @@
           if (RIG.get(s) !== R) return;
           const P = G3.make(ch);
           if (em && !V.emoOk) {
-            try {
+            attempt(() => {
               em.install(G3, P);
               V.emoOk = 1;
-            } catch (error) {
-              report(error);
-            }
+            });
           }
           if (P.shadow) P.shadow.visible = false;
           P.play('drive', { fade: 0 });
@@ -4285,7 +4282,7 @@
           P.root.position.set(-hp.x, S.seatY + 0.085 * S.H - hp.y, -S.Ls * 0.1 - hp.z).add(P.root.position);
           R.hat = beanie(P, R.col);
           R.scarf = scarf(P, R.col);
-          try {
+          attempt(() => {
             const CB = P.bones.chest || P.bones.spine;
             if (CB) {
               const num = String(+String(s).replace(/\D/g, '') || 1);
@@ -4319,9 +4316,7 @@
               CB.attach(bib);
               R.bib = bib;
             }
-          } catch (error) {
-            report(error);
-          }
+          });
           // racing bib
           P.root.traverse(m => {
             if (!m.isMesh) return;
@@ -4343,11 +4338,7 @@
   }
   function disposeRig(R) {
     scene.remove(R.grp);
-    try {
-      R.person && R.person.dispose();
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => R.person?.dispose());
   }
 
   // Snow Sled: the things you pick up and throw, and falling snow
@@ -4701,13 +4692,11 @@
           want = st.mood || (Math.abs(st.lean) > 0.55 ? (st.lean > 0 ? 'driveR' : 'driveL') : 'drive');
         if (want !== R.anim) {
           R.anim = want;
-          try {
+          attempt(() =>
             P.play(want === 'cheer' ? 'sitcheer' : want === 'hit' ? 'hit' : want, {
               fade: want === 'hit' ? 0.08 : 0.22,
-            });
-          } catch (error) {
-            report(error);
-          }
+            }),
+          );
         }
         P.root.visible = true;
         faceE(
@@ -5171,28 +5160,18 @@
     }
     POSED = []; // undo last frame's offsets
     const nw = performance.now();
-    try {
-      G3.tick(Math.min(0.05, dt));
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => G3.tick(Math.min(0.05, dt)));
     V.lastTick = nw;
     for (const [s, R] of RIG) {
       if (!G.sides[s] || !R.person) continue;
       const d = G.sides[s];
-      try {
+      attempt(() => {
         poseRider(R, d, R.st, R.hd != null ? R.hd : R.h, dt);
         if (R.scarf) R.scarf.upd(G.t, clamp(d.v / X.MAX, 0, 1.3), -(R.st.lean || 0));
         if (R.hat) R.hat.upd();
-      } catch (error) {
-        report(error);
-      }
+      });
     }
-    try {
-      sound(G, X);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => sound(G, X));
     villageSledder(G, dt, SEG);
     villageTraffic(G, X, dt, SEG);
     balloons(dt, now);

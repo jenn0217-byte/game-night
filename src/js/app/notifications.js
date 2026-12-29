@@ -53,7 +53,7 @@ async function wpSave(sub) {
   }
   for (const r of rooms) {
     try {
-      const db = r.k === window.GN_ROOM ? store.db : await fbDb(r.k);
+      const db = r.k === window.FAMILY_ROOM ? store.db : await fbDb(r.k);
       if (db) await db.doc('meta/webpush').update({ [r.seat]: { [h]: v } });
     } catch (e) {
       report(e);
@@ -122,7 +122,7 @@ async function wpTurnOn() {
     Saved.set('gn-wp-on', '1');
     Saved.set('gn-wp-key', key);
     toast('Alerts are on 🎉');
-    gnSfx('ding');
+    playSound('ding');
     wpPost([sub.toJSON()], 'Lavi Games', 'Alerts are on. We’ll let you know when it’s your turn.', 'gn-hello', null);
     render();
   } catch (e) {
@@ -184,7 +184,7 @@ async function wpSend(p, title, msg, tag) {
   if (r && r.gone && r.gone.length) {
     try {
       const F = window.firebase,
-        ref = F.firestore().collection('gn').doc(window.GN_ROOM).collection('meta').doc('webpush'),
+        ref = F.firestore().collection('gn').doc(window.FAMILY_ROOM).collection('meta').doc('webpush'),
         u = {};
       r.gone.forEach(e => (u[p + '.' + wpH(e)] = F.firestore.FieldValue.delete()));
       await ref.update(u);
@@ -194,7 +194,7 @@ async function wpSend(p, title, msg, tag) {
   }
   return !!(r && r.ok);
 }
-function gnAlertCard() {
+function alertsCard() {
   try {
     if (practice || !me || !multi() || window !== window.top || wpOn()) return '';
     if (Saved.get('gn-wp-x') === '1') return '';
@@ -274,11 +274,7 @@ function pushWatch() {
     )
       continue;
     let mm = false;
-    try {
-      mm = g.status === 'active' && !!G[g.type].myMove(g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (mm = g.status === 'active' && !!G[g.type].myMove(g)));
     const was = PUSH.mm[g.id];
     PUSH.mm[g.id] = mm;
     if (was === undefined) continue;
@@ -290,11 +286,7 @@ function pushWatch() {
         const gg = games.find(x => x.id === g.id);
         if (!gg) return;
         let still = false;
-        try {
-          still = gg.status === 'active' && !!G[gg.type].myMove(gg);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (still = gg.status === 'active' && !!G[gg.type].myMove(gg)));
         if (still) return;
         if (HERE.opp && hereNow() && hereIn(gg.id)) return;
         if (Date.now() - (PUSH.last[gg.id] || 0) < 45000 && gg.status === 'active' && !PUSH.ch[gg.id]) return;

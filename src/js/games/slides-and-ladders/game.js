@@ -476,7 +476,7 @@ function slRun(g, A) {
     slSet(o, ox, oy);
   }
   const tick = now => {
-    const t = (now - A.t0) * gnSpeed();
+    const t = (now - A.t0) * animationSpeed();
     const el = document.getElementById('slpw-' + p);
     if (!el || !el.isConnected) {
       A.done = true;
@@ -488,7 +488,7 @@ function slRun(g, A) {
       disc.style.transform = `rotate(${ang}deg)`;
       const slot = Math.floor(ang / 60);
       if (A.rk != null && slot !== A.rk && u < 1) {
-        gnFx('ratchet');
+        playEffect('ratchet');
       }
       A.rk = slot;
     }
@@ -511,7 +511,7 @@ function slRun(g, A) {
       lift = Math.sin(u * Math.PI) * 5;
       if (A.hk !== k) {
         A.hk = k;
-        gnFx('note', { pitch: 1 + k * 0.07 });
+        playEffect('note', { pitch: 1 + k * 0.07 });
       }
     } else if (t < TP) {
       [x, y] = slAt(mv.land, p, {});
@@ -529,11 +529,11 @@ function slRun(g, A) {
         const r = Math.floor(io(u) * 7);
         if (A.rr !== r) {
           A.rr = r;
-          gnFx('tok', { pitch: 1 + r * 0.05 });
+          playEffect('tok', { pitch: 1 + r * 0.05 });
         }
       } else if (!A.wh) {
         A.wh = 1;
-        gnFx('whoosh');
+        playEffect('whoosh');
       }
       if (!popped) {
         popped = true;

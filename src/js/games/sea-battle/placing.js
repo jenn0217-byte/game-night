@@ -33,11 +33,7 @@ document.addEventListener('pointerdown', e => {
     lx: p.x,
     ly: p.y,
   };
-  try {
-    svg.setPointerCapture(e.pointerId);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => svg.setPointerCapture(e.pointerId));
   el.classList.add('lift');
 });
 function sbMove(e) {
@@ -78,11 +74,7 @@ function sbEnd(e) {
   const d = sbDrag;
   if (!d || (e && e.pointerId !== undefined && e.pointerId !== d.id)) return;
   sbDrag = null;
-  try {
-    d.svg.releasePointerCapture(d.id);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => d.svg.releasePointerCapture(d.id));
   const f = ui.g.fleet;
   if (!f) return;
   ui.g.sbFlipQ = { old: f.map(x => x.slice()), drop: d.moved ? { k: d.k, dx: d.lx - d.x0, dy: d.ly - d.y0 } : null };

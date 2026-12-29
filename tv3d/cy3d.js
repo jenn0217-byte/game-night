@@ -533,8 +533,7 @@ function world(w) {
         sqB = cvs(T, 256, 256, (q, S) => {
           q.fillStyle = '#808080';
           q.fillRect(0, 0, S, S);
-          let sd = 3;
-          const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+          const rn = window.L.randomFrom(3);
           for (let i = 0; i < 900; i++) {
             const v = rn() < 0.5 ? 210 : 60;
             q.fillStyle = `rgb(${v},${v},${v})`;
@@ -2044,8 +2043,7 @@ function candyShapes(T, toy) {
   const sugarBump = () =>
     sugarB0 ||
     (sugarB0 = (() => {
-      let sd = 7;
-      const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const rn = L.randomFrom(7);
       const x = cvs(T, 256, 256, q => {
         q.fillStyle = '#7a7a7a';
         q.fillRect(0, 0, 256, 256);
@@ -3528,7 +3526,7 @@ function place(w, list, focus, phase, traps, dt, mvI) {
       leap = null;
     if (MI) {
       p.hopD = 0;
-      const r = mvPose(w, o, p, MI, MI.by !== o.s, nx, nz, dt);
+      const r = poseMove(w, o, p, MI, MI.by !== o.s, nx, nz, dt);
       nx = r.x;
       nz = r.z;
       y = r.y;
@@ -3705,7 +3703,7 @@ function dip(w, i) {
   fm.userData.t = performance.now();
   fm.visible = true;
 }
-function mvTick(w, now) {
+function tickMoves(w, now) {
   (w.dips || []).forEach(d => {
     const e = (now - d.t) / 320;
     d.m.position.y = d.m.userData.y0 - (e < 1 ? Math.sin(e * Math.PI) * 0.11 : 0);
@@ -3723,7 +3721,7 @@ function mvTick(w, now) {
     m.scale.setScalar(0.8 + e * 0.5);
   });
 }
-function mvPose(w, o, p, m, other, nx, nz, dt) {
+function poseMove(w, o, p, m, other, nx, nz, dt) {
   const T = w.T,
     TOP = w.TOP,
     u = Math.max(0, Math.min(1, m.u || 0)),
@@ -4429,7 +4427,7 @@ API.frame = function (el, S, list, info) {
   W.t = now;
   W.winOn = !!info.win;
   place(W, list, info.focus, info.phase, info.traps, dt, info.mv);
-  mvTick(W, now);
+  tickMoves(W, now);
   const f = list.find(o => o.s === info.focus);
   const fp = f && W.people[f.s];
   const tgt = f
@@ -4459,12 +4457,7 @@ API.frame = function (el, S, list, info) {
       W.wasMv = null;
       W.landT = now;
       landMoment(W, tgt);
-      if (info.mv && info.mv.to != null)
-        try {
-          dip(W, Math.min(info.mv.to, W.tiles.length - 1));
-        } catch (error) {
-          report(error);
-        }
+      if (info.mv && info.mv.to != null) attempt(() => dip(W, Math.min(info.mv.to, W.tiles.length - 1)));
     } else if (W.wasMv) W.wasMv = null;
     if (!f.moving && W.landT && now - W.landT < 2400) mode = 'land';
   }
@@ -4492,11 +4485,9 @@ API.frame = function (el, S, list, info) {
   }
   el.querySelectorAll('.cy3big').forEach(x => x.remove()); // no card flip over the win
   host.classList.toggle('cy3won', !!info.win);
-  try {
-    winRibbon(host, !!info.win && true, (info.wn || 'Winner') + ' won!', 'Reached the Candy Castle', info.wc);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() =>
+    winRibbon(host, !!info.win && true, (info.wn || 'Winner') + ' won!', 'Reached the Candy Castle', info.wc),
+  );
   W.clouds.forEach((c, i) => {
     c.position.x += dt * (0.4 + (i % 3) * 0.15);
     if (c.position.x > 50) c.position.x = -50;
@@ -4510,7 +4501,7 @@ API.frame = function (el, S, list, info) {
     API.err.push('ub ' + e.message);
   }
   if (W.stSign)
-    try {
+    attempt(() => {
       const v = new W.T.Vector3();
       W.stSign[1].getWorldPosition(v);
       v.project(W.cam);
@@ -4518,14 +4509,8 @@ API.frame = function (el, S, list, info) {
       W.stSign.forEach(m => {
         m.visible = !under;
       });
-    } catch (error) {
-      report(error);
-    } // START sign never under the banner
-  try {
-    stepsLeft(W, host, info.mv, fp && Object.assign({ col: f.col }, fp));
-  } catch (error) {
-    report(error);
-  }
+    }); // START sign never under the banner
+  attempt(() => stepsLeft(W, host, info.mv, fp && Object.assign({ col: f.col }, fp)));
   if (window.softShadows) window.softShadows(W.R, W.sun, { len: 30, m: 0.1 });
   if (window.batchDrawing) window.batchDrawing(W.T, W.sc);
   W.R.render(W.sc, W.cam);

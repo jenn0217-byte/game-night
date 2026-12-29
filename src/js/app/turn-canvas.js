@@ -48,25 +48,21 @@ function tcvMount(g, d) {
   S.dpr = dpr;
   S.H = h / S.k;
   S.g = g;
-  d.sync && d.sync(S, g);
+  d.sync?.(S, g);
   const pt = e => {
     const r = cv.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * S.H };
   };
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
-    try {
-      cv.setPointerCapture(e.pointerId);
-    } catch (e) {
-      report(e);
-    }
-    d.down && d.down(TCV.S, pt(e));
+    attempt(() => cv.setPointerCapture(e.pointerId));
+    d.down?.(TCV.S, pt(e));
   });
   cv.addEventListener('pointermove', e => {
-    if (e.buttons || e.pointerType === 'touch') d.move && d.move(TCV.S, pt(e));
+    if (e.buttons || e.pointerType === 'touch') d.move?.(TCV.S, pt(e));
   });
   const up = e => {
-    d.up && d.up(TCV.S, pt(e));
+    d.up?.(TCV.S, pt(e));
   };
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', up);
@@ -89,7 +85,7 @@ function tcvMount(g, d) {
       last = t;
       S.t += dt;
       try {
-        dd.step && dd.step(S, dt);
+        dd.step?.(S, dt);
       } catch (e) {
         console.error('game step', e);
       }

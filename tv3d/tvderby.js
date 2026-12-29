@@ -12,7 +12,7 @@
   const K = SwingKit;
   const TM = TimingKit;
   const { paint, clamp, colOf } = K;
-  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const { playerName: nm } = L;
   const FT = 0.3048,
     MOUND = 18.44,
     PLATE = [0, 0.82, 0.25],
@@ -1000,15 +1000,14 @@ html.ph:root body .skpad .hdsign u {
     scene.add(sun);
     await turn();
     try {
-      window.finishLook &&
-        finishLook(T, R, scene, {
-          ds: 1.4,
-          env: 0.12,
-          hm: 0.95,
-          cast: 1,
-          maxR: 9,
-          sun: { light: sun, w: 26, h: 26, at: [0, 0, -14], dist: 70, deep: 60, nb: 0.05 },
-        });
+      window.finishLook?.(T, R, scene, {
+        ds: 1.4,
+        env: 0.12,
+        hm: 0.95,
+        cast: 1,
+        maxR: 9,
+        sun: { light: sun, w: 26, h: 26, at: [0, 0, -14], dist: 70, deep: 60, nb: 0.05 },
+      });
     } catch (e) {
       console.warn('gfin', e);
     }
@@ -2202,11 +2201,7 @@ html.ph:root body .skpad .hdsign u {
 
   // Home Run Derby: the ball flies away
   function startFly(c, p0) {
-    try {
-      window.PP && PP.hit('bat');
-    } catch (error) {
-      report(error);
-    } // hit
+    attempt(() => window.PP?.hit('bat')); // hit
     const d = dirV(c.dir),
       dist = c.dist * FT,
       apexBase =
@@ -2299,7 +2294,7 @@ html.ph:root body .skpad .hdsign u {
       sNow = L.now();
     if (!W.syncT || now - W.syncT > 20000) {
       W.syncT = now;
-      TM.sync && TM.sync(5);
+      TM.sync?.(5);
     }
     // the pitch in the air
     // a hit decided early waits here until the ball reaches the bat on this TV, then turns around
@@ -2731,11 +2726,7 @@ html.ph:root body .skpad .hdsign u {
                 ];
         if (!W.bx3) {
           W.bx3 = -0.7;
-          try {
-            camTo(BATCAM[0], BATCAM[1], true);
-          } catch (error) {
-            report(error);
-          } // snap
+          attempt(() => camTo(BATCAM[0], BATCAM[1], true)); // snap
         }
       }
       bt.position.set(W.bx3 || -0.95, 0, 0.3);
@@ -2822,13 +2813,11 @@ html.ph:root body .skpad .hdsign u {
     else if (!W.fly) camTo(BATCAM[0], BATCAM[1]);
   }
   function dispose() {
-    try {
+    attempt(() => {
       cancelAnimationFrame(W.raf);
       W.R.dispose();
-      W.R.forceContextLoss && W.R.forceContextLoss();
-    } catch (error) {
-      report(error);
-    }
+      W.R.forceContextLoss?.();
+    });
     W = null;
   }
 
@@ -2932,7 +2921,7 @@ html.ph:root body .skpad .hdsign u {
     tv(el, S) {
       if (!el.querySelector('.hdtv')) {
         el.innerHTML = `<div class="hdtv"><canvas class="hdcv"></canvas><div class="hdhud"></div></div>`;
-        el.__hk = null;
+        el.drawnPage = null;
         if (W) dispose();
       }
       const h = el.querySelector('.hdhud');
@@ -2948,7 +2937,7 @@ html.ph:root body .skpad .hdsign u {
               const S2 = L.state;
               if (S2 && S2.key === 'tvderby') {
                 sync(S2);
-                h.__hk = null;
+                h.drawnPage = null;
                 paint(h, board(S2));
               }
             })
@@ -3061,19 +3050,17 @@ html.ph:root body .skpad .hdsign u {
 
   // Home Run Derby: the ball that comes at you on the phone
   K.on(() => {
-    try {
+    attempt(() => {
       const S = L.state;
       if (S && S.key === 'tvderby') {
         const gm = document.getElementById('gm');
         if (gm) {
-          gm.__hk = null;
+          gm.drawnPage = null;
           gm.dataset.hd = '';
           GameViews.tvderby.ph(gm, S);
         }
       }
-    } catch (error) {
-      report(error);
-    }
+    });
   });
 
   /* the phone is the bat */
@@ -3172,7 +3159,7 @@ html.ph:root body .skpad .hdsign u {
       key = 'bat' + p.cur;
     if (el.dataset.hd !== key || !el.querySelector('.hdc')) {
       el.dataset.hd = key;
-      el.__hk = null;
+      el.drawnPage = null;
       el.innerHTML = `<div class="hdc"><div class="hdhd"><b></b><div class="hdballs"></div><span></span></div><div class="skpad"><div class="hdview">${FIELD}<div class="bt">${BAT}</div><div class="bl">${SEAMS}</div><div class="hdsign"></div></div><div class="hdcap"><b>Swing!</b><span></span></div></div><div class="hdres"></div><div class="hdmo"></div></div>`;
       // a swing only counts once the ball is well on its way (35%), so cocking the bat or a nervous wave during
       // the wind-up never uses the pitch up. The swing is caught as it STARTS (not after the follow-through) and sent at once.
@@ -3198,7 +3185,7 @@ html.ph:root body .skpad .hdsign u {
         el.__sk = s.pub.pitch.k;
         L.g('grip', { on: 1, sw: 1 });
         L.g('swing', { at: sw.at, pow: sw.pow, how: sw.how, early: sw.early ? 1 : 0, cal: cal() });
-        L.buzz && L.buzz([30, 20, 60]);
+        L.buzz?.([30, 20, 60]);
         swingBat(el);
         const r = el.querySelector('.hdres');
         if (r) r.textContent = L.onePhone ? 'Swing!' : '';
@@ -3214,7 +3201,7 @@ html.ph:root body .skpad .hdsign u {
           if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion();
           dn = { id: e.pointerId, t: performance.now(), at: L.now() };
           pad.classList.add('dn', 'ld');
-          L.buzz && L.buzz(12);
+          L.buzz?.(12);
           L.g('grip', { on: 1 });
         });
         const up = e => {
@@ -3245,9 +3232,10 @@ html.ph:root body .skpad .hdsign u {
         hi: 1800,
         thr: 300,
         early: 520,
+        load: { before: 300, under: 1000 },
         lead: 75,
       });
-      TM.sync && TM.sync(6);
+      TM.sync?.(6);
     }
     const hd = el.querySelector('.hdhd');
     hd.firstChild.textContent = `Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches}`;
@@ -3262,7 +3250,7 @@ html.ph:root body .skpad .hdsign u {
               ? chip(p.res[i])
               : `<i class="${i === p.n ? 'now' : ''}"></i>`,
           ).join('');
-    if (row.__h !== dots) row.innerHTML = row.__h = dots;
+    if (row.drawnHtml !== dots) row.innerHTML = row.drawnHtml = dots;
     const tip = el.querySelector('.hdcap span'),
       t = K.MO.ok
         ? 'Hold the button and bring the phone back by your shoulder to load up. Then swing it through like a real bat when the ball gets to you.'
@@ -3288,7 +3276,7 @@ html.ph:root body .skpad .hdsign u {
           c.kind === 'hr' ? 'hr' : '',
         );
         bat(el, L.state && L.state.key === 'tvderby' && L.state.pub.P[L.state.pub.cur] === me ? L.state : S);
-        if (c.kind === 'hr') L.buzz && L.buzz([40, 50, 40, 50, 150]);
+        if (c.kind === 'hr') L.buzz?.([40, 50, 40, 50, 150]);
       }, wait);
     }
     // the pad says what the pitcher is doing, and buzzes (Android) the moment the ball leaves the hand
@@ -3303,7 +3291,7 @@ html.ph:root body .skpad .hdsign u {
       clearTimeout(el.__bz);
       el.__bz = setTimeout(
         () => {
-          L.buzz && L.buzz(25);
+          L.buzz?.(25);
           const b = el.querySelector('.hdcap b');
           if (b) b.textContent = 'Swing!';
         },
@@ -3323,8 +3311,8 @@ html.ph:root body .skpad .hdsign u {
     }
     const mh = el.querySelector('.hdmo'),
       mr = K.motionRow('swing', 'Tap the big button to swing.');
-    if (mh.__h !== mr) {
-      mh.__h = mr;
+    if (mh.drawnHtml !== mr) {
+      mh.drawnHtml = mr;
       mh.innerHTML = mr;
     }
   }

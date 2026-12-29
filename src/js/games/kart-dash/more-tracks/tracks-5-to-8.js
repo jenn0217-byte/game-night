@@ -426,12 +426,10 @@
       sprites();
     };
     /* new cups in the MODE chip */
-    try {
+    attempt(() => {
       const M = window.KartModes && KartModes.MODES;
       if (M) for (const c of CUPS) if (!M.find(m => m.id === c.id)) M.push(c);
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   function sky(cv, HY, t) {
     const W = cv.width,
@@ -903,21 +901,15 @@
     const G = S.G;
     if (!G || !(G.intro > 0)) return false;
     G.intro = 0;
-    try {
-      E.KA.sfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => E.KA.sfx('tap'));
     return true;
   };
   K.step = (S, G, dt) => {
     if (G.fin && !G.k18fin) {
       G.k18fin = 1;
-      try {
+      attempt(() => {
         if (G.fin.place <= 3) E.KX.react('cheer', 2.2);
-      } catch (e) {
-        report(e);
-      }
+      });
     }
   };
   K.draw = (c, S, VW, FONT) => {

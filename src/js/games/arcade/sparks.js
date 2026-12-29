@@ -2,10 +2,10 @@
 if (window.snakeSkinReady) return;
 window.snakeSkinReady = 1;
 const RM = () => {
-  return GN_RM;
+  return LESS_MOTION;
 };
 const fx = (k, o) => {
-    gnFx(k, o);
+    playEffect(k, o);
   },
   buzz = m => {
     navigator.vibrate(m);

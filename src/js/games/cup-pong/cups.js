@@ -412,7 +412,7 @@ function cpCap(txt, bg, fg, big) {
     c.fillText(txt, w / 2, 1 + hh / 2 + 0.3);
   });
 }
-function wkAv() {
+function avatarKey() {
   try {
     return (
       '|' +
@@ -429,7 +429,7 @@ function wkAv() {
   }
 }
 function cpHud(g, hk, me, opp, noOpp, glow) {
-  return cpLayer(hk + wkAv(), 100, 25, cx => {
+  return cpLayer(hk + avatarKey(), 100, 25, cx => {
     cx.textAlign = 'center';
     cx.textBaseline = 'middle';
     if (glow) {

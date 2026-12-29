@@ -29,19 +29,17 @@ window.dominoTable = function () {
     const v0 = TM.view;
     TM.view = function (g) {
       if (!ui.g.mtAR) {
-        try {
+        attempt(() => {
           const v = +Saved.get(K());
           if (v > 0.2 && v < 5) ui.g.mtAR = v;
-        } catch (e) {
-          report(e);
-        }
+        });
       }
       let h = v0.apply(this, arguments);
       /*
        * write the size the game's own fit is about to set straight into the markup, so after finds
        * nothing to change and the page is laid out once, not three times
        */
-      try {
+      attempt(() => {
         if (!FH || FH.k !== K()) {
           /* first open on this screen: work the size out from the page as it is now (already laid out, so no extra layout) */
           const v = document.getElementById('view'),
@@ -57,24 +55,20 @@ window.dominoTable = function () {
             FH = { k: K(), h: Math.max(380, Math.floor(vh - top)) + 'px', pb: pb + 'px', guess: 1 };
           }
         }
-      } catch (e) {
-        report(e);
-      }
-      try {
+      });
+      attempt(() => {
         if (FH && FH.k === K())
           h = h
             .replace('<div class="mtwrap">', `<div class="mtwrap" style="height: ${FH.h}; --pb: ${FH.pb};">`)
             .replace('<div class="mttable">', '<div class="mttable" style="touch-action: none;">');
-      } catch (e) {
-        report(e);
-      }
+      });
       return h;
     };
     const a0 = TM.after;
     TM.after = function (g) {
       const r = a0.apply(this, arguments);
       requestAnimationFrame(fitTitle);
-      try {
+      attempt(() => {
         if (ui.g.mtAR) Saved.set(K(), String(ui.g.mtAR.toFixed(4)));
         const w = document.querySelector('#view .mtwrap');
         if (w && w.style.height && (!FH || FH.k !== K() || FH.h !== w.style.height)) {
@@ -89,9 +83,7 @@ window.dominoTable = function () {
               ),
             );
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     };
   }
@@ -109,10 +101,10 @@ window.mexicanTrainRails = function () {
   const TM = G.mtrain;
   if (!TM) return;
   const RM = () => {
-    return GN_RM;
+    return LESS_MOTION;
   };
   const fx = (k, o) => {
-    gnFx(k, o);
+    playEffect(k, o);
   };
   const tot = (g, p) => ((g.scores && g.scores[p]) || []).reduce((a, b) => a + b, 0);
   /* final totals on the result card */
@@ -192,15 +184,13 @@ window.mexicanTrainRails = function () {
     const h0 = holdG(g);
     let h = v1.call(this, h0 || g, ...[].slice.call(arguments, 1));
     if (h0) {
-      try {
+      attempt(() => {
         const tt = document.getElementById('toast');
         if (tt && !tt.hidden && !held['x' + g.id + h0.__fin.round]) {
           held['x' + g.id + h0.__fin.round] = 1;
           tt.hidden = true;
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       const R = h0.__fin,
         cap = R.out ? (R.out === me ? 'You went out!' : esc(nameOf(R.out)) + ' went out!') : 'BLOCKED!';
       h = h
@@ -437,11 +427,9 @@ window.mexicanTrainRails = function () {
     if (zw && Z.prev && !RM()) {
       const to = zw.style.transform;
       if (to && Z.prev !== to && Z.prev !== 'none') {
-        try {
-          zw.animate([{ transform: Z.prev }, { transform: to }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
-        } catch (e) {
-          report(e);
-        }
+        attempt(() =>
+          zw.animate([{ transform: Z.prev }, { transform: to }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }),
+        );
       }
     }
     Z.prev = null;
@@ -481,16 +469,14 @@ window.mexicanTrainRails = function () {
               const t = e.querySelector('.mtslotn');
               if (t) t.style.opacity = '';
               [...e.children].forEach(c => {
-                try {
+                attempt(() => {
                   c.style.transformBox = 'fill-box';
                   c.style.transformOrigin = 'center';
                   c.animate(
                     [{ transform: 'scale(.75)' }, { transform: 'scale(1.15)', offset: 0.6 }, { transform: 'none' }],
                     { duration: 180, easing: 'ease-out' },
                   );
-                } catch (e) {
-                  report(e);
-                }
+                });
               });
             });
           },
@@ -501,21 +487,17 @@ window.mexicanTrainRails = function () {
         const an = zw && zw.getAnimations ? zw.getAnimations() : [];
         const cur0 = an.map(a => a.currentTime);
         an.forEach(a => {
-          try {
+          attempt(() => {
             a.pause();
             a.currentTime = a.effect.getTiming().duration;
-          } catch (e) {
-            report(e);
-          }
+          });
         });
         return () =>
           an.forEach((a, i) => {
-            try {
+            attempt(() => {
               a.currentTime = cur0[i];
               a.play();
-            } catch (e) {
-              report(e);
-            }
+            });
           });
       };
       if (!doneNew[key]) {
@@ -566,7 +548,7 @@ window.mexicanTrainRails = function () {
                 p2.classList.remove('new');
                 p2.style.transformBox = 'fill-box';
                 p2.style.transformOrigin = 'center';
-                try {
+                attempt(() =>
                   p2.animate(
                     [
                       { transform: 'scale(1.14,.88)' },
@@ -574,10 +556,8 @@ window.mexicanTrainRails = function () {
                       { transform: 'none' },
                     ],
                     { duration: 180, easing: 'ease-out' },
-                  );
-                } catch (e) {
-                  report(e);
-                }
+                  ),
+                );
               }
             };
             an.onfinish = land;
@@ -594,7 +574,7 @@ window.mexicanTrainRails = function () {
         const el = now - OPP[key];
         last.classList.remove('new');
         if (el < 280) {
-          try {
+          attempt(() => {
             const av =
               document.querySelector('#view .mtside.' + L.by + ' .mtav') ||
               document.querySelector('#view .mthud .mtside:last-child .mtav');
@@ -619,9 +599,7 @@ window.mexicanTrainRails = function () {
               a.currentTime = el;
               hideChip(280 - el);
             }
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       } else if (pc) pc.addEventListener('animationend', () => pc.classList.remove('new'), { once: true });
     }
@@ -639,11 +617,9 @@ window.mexicanTrainRails = function () {
         if (tl) tl.replaceWith(ac);
         else if (rk) rk.before(ac);
         // the table changed size: refit the auto view so the pile label isn't cut
-        try {
+        attempt(() => {
           if (!mtZ(g).user) mtZAuto(g);
-        } catch (e) {
-          report(e);
-        }
+        });
       }
     }
     /* one-row rack on short phones: the tile you just picked up (or, on your turn, a playable tile) is scrolled into view */
@@ -676,7 +652,7 @@ window.mexicanTrainRails = function () {
       if (pile && !RM()) {
         const a = pile.getBoundingClientRect(),
           b = nt.getBoundingClientRect();
-        try {
+        attempt(() =>
           nt.animate(
             [
               {
@@ -686,10 +662,8 @@ window.mexicanTrainRails = function () {
               { transform: 'none', opacity: 1 },
             ],
             { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' },
-          );
-        } catch (e) {
-          report(e);
-        }
+          ),
+        );
       }
       fx('swish', { vol: 0.35 });
     }
@@ -730,12 +704,10 @@ window.mexicanTrainRails = function () {
     }
   };
   const ordSet = (g, a) => {
-    try {
+    attempt(() => {
       if (a) Saved.set(ordK(g), JSON.stringify(a));
       else Saved.remove(ordK(g));
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   /* the hand in your own order: tiles you placed stay put, anything new (a tile you picked up) goes on the end */
   window.dominoHandOrder = (g, sorted) => {
@@ -759,7 +731,7 @@ window.mexicanTrainRails = function () {
   const v2 = TM.view;
   TM.view = function (g) {
     let h = v2.apply(this, arguments);
-    try {
+    attempt(() => {
       h = h.replace(/ nextp(?=[ "])/g, '');
       h = h.replace(/<i class="mtpn">\d+<\/i>/g, '').replace(/ inplan(?=[ "])/g, '');
       if (g.status === 'active' && !g.__fin)
@@ -795,9 +767,7 @@ window.mexicanTrainRails = function () {
             .replace('<div class="mtwrap', '<div class="mtwrap mtshort');
         }
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return h;
   };
   let NOCLK = 0;
@@ -828,7 +798,7 @@ window.mexicanTrainRails = function () {
       if (t.getAttribute('aria-disabled') === 'true') {
         e.stopPropagation();
         e.preventDefault();
-        try {
+        attempt(() =>
           t.animate(
             [
               { transform: 'translateX(0)' },
@@ -838,10 +808,8 @@ window.mexicanTrainRails = function () {
               { transform: 'none' },
             ],
             { duration: 180 },
-          );
-        } catch (e) {
-          report(e);
-        }
+          ),
+        );
         fx('tick', { vol: 0.3, pitch: 0.6 });
         const now = Date.now();
         if (post.wt && now - post.wt < 2500) return;
@@ -1053,7 +1021,7 @@ window.mexicanTrainRails = function () {
     const sv = b && b.querySelector('svg');
     if (!sv || !from) return;
     const to = sv.getBoundingClientRect();
-    try {
+    attempt(() =>
       sv.animate(
         [
           {
@@ -1062,10 +1030,8 @@ window.mexicanTrainRails = function () {
           { transform: 'none' },
         ],
         { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' },
-      );
-    } catch (e) {
-      report(e);
-    }
+      ),
+    );
   };
   const end = e => {
     const d = DR;
@@ -1256,7 +1222,7 @@ window.mexicanTrainRails = function () {
           wr.setAttribute('class', 'mtlocoup');
           lc.parentNode.insertBefore(wr, lc);
           wr.appendChild(lc);
-          try {
+          attempt(() => {
             const a = wr.animate(
               [
                 { transform: 'translateY(18px) scale(.15)', opacity: 0 },
@@ -1267,9 +1233,7 @@ window.mexicanTrainRails = function () {
               { duration: 600, delay: 280, easing: 'cubic-bezier(.3,.9,.4,1)', fill: 'backwards' },
             );
             a.currentTime = el;
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       }
       /* playing on your own train again: its marker sinks back into the hub (kept going through re-renders) */
@@ -1281,7 +1245,7 @@ window.mexicanTrainRails = function () {
       if (se < 520 && !op) {
         const sp = w.querySelector('.mtspoke.' + (tr === me ? 'mine' : 'theirs'));
         if (sp && !sp.querySelector('.mtlocodown')) {
-          try {
+          attempt(() => {
             const [HX, HY] = MT_H,
               col = PCOL[tr];
             const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -1298,9 +1262,7 @@ window.mexicanTrainRails = function () {
             );
             a.currentTime = se;
             a.onfinish = () => tmp.remove();
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       }
       openSeen[k] = op;
@@ -1354,26 +1316,20 @@ window.dominoScores = function () {
   new MutationObserver(() => {
     const on = !!B.querySelector(':scope>.chres');
     if (on && !cOn) {
-      try {
+      attempt(() => {
         const g = cur();
         if (g && g.type === 'mtrain' && g.status === 'done' && g.winner !== me && g.winner !== 'tie') {
-          gnFx('tok', { vol: 0.5, pitch: 0.8 });
+          playEffect('tok', { vol: 0.5, pitch: 0.8 });
           setTimeout(() => {
-            gnFx('tok', { vol: 0.45, pitch: 0.62 });
+            playEffect('tok', { vol: 0.45, pitch: 0.62 });
           }, 160);
           navigator.vibrate(40);
         }
-      } catch (e) {
-        report(e);
-      }
+      });
     }
     cOn = on;
   }).observe(B, { childList: true });
-  try {
-    Reactions.hold('mtrain', g => !!(g && g.rend && mtSeen(g.id + '-r') !== String(g.rend.round)));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Reactions.hold('mtrain', g => !!(g && g.rend && mtSeen(g.id + '-r') !== String(g.rend.round))));
 };
 setTimeout(() => {
   try {

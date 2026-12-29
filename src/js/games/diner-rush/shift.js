@@ -31,7 +31,7 @@ const doAct = (S, a, pi) => {
     S.score += pts;
     S.tips[pi] += pts;
     dnPop(S, 'CAUGHT! +' + pts, r.x, r.y - 24, '#7CFF8A', true);
-    gnFx('coin');
+    playEffect('coin');
     return;
   }
   if (a.a === 'clr') {
@@ -70,7 +70,7 @@ D.tapFloor = function (S, p0) {
   if (S.phase === 'intro') {
     S.phase = 'play';
     S.t = 0;
-    gnFx('pop');
+    playEffect('pop');
     return;
   }
   if (S.phase !== 'play') return;
@@ -79,14 +79,14 @@ D.tapFloor = function (S, p0) {
     F = S.fl[S.meI],
     q = o => {
       sendAct(S, { a: 'q', o });
-      gnFx('tick', { vol: 0.4 });
+      playEffect('tick', { vol: 0.4 });
     };
   for (let i = 0; i < S.L.length && i < 6; i++) {
     const [x, y] = L.line[i];
     if (near(p, x, y - 8.5, 12, i < 5 ? 5.8 : 10)) {
       S.drag = { i, x: p.x, y: p.y, was: S.sel === i, moved: false };
       S.sel = i;
-      gnFx('tick');
+      playEffect('tick');
       return;
     }
   }
@@ -158,7 +158,7 @@ D.tapFloor = function (S, p0) {
       return;
     }
   }
-  gnFx('tok', { vol: 0.22, pitch: 0.7 });
+  playEffect('tok', { vol: 0.22, pitch: 0.7 });
   S.sel = -1;
 };
 D.move = function (S, p0) {
@@ -207,7 +207,7 @@ D.up = function (S, p0) {
   if (S._sd !== 1) {
     S._back = { id: c.id, x: p.x, y: p.y + 6, t: performance.now() };
     if (!S._sd) {
-      gnFx('thunk', { vol: 0.3, pitch: 1.4 });
+      playEffect('thunk', { vol: 0.3, pitch: 1.4 });
     }
   }
   S._sd = 0;
@@ -302,7 +302,7 @@ const waitStep = (S, L, F, pi, dt) => {
         T.t = tyOf(T.c).menu + S.rnd() * 1.2;
         love(S, T.c, 1, x, y - 22);
         dnPop(S, 'THANK YOU!', x, y - 30, '#7CFF8A');
-        gnFx('pop');
+        playEffect('pop');
       }
     } else if (T.st === 'order' && window.dinerLoad(F) >= window.dinerTrayRoom(S, F)) {
       window.dinerHandsFull(S, F);
@@ -311,7 +311,7 @@ const waitStep = (S, L, F, pi, dt) => {
       T.st = 'kitchen0';
       love(S, T.c, 0.5, x, y - 22);
       act(S, 'order', 20, x, y - 30);
-      gnFx('tick');
+      playEffect('tick');
     } else if ((T.st === 'wait' || T.st === 'kitchen0' || T.st === 'kitchen') && F.hand.some(h => h.i === task.i)) {
       F.hand.splice(
         F.hand.findIndex(h => h.i === task.i),
@@ -321,7 +321,7 @@ const waitStep = (S, L, F, pi, dt) => {
       T.t = tyOf(T.c).eat + S.rnd() * 1.5;
       love(S, T.c, 0.8 + dinerServeBonus(S, T), x, y - 22);
       act(S, 'serve', 30, x, y - 30);
-      gnFx('clunk');
+      playEffect('clunk');
       dnImpact('light');
     } else if (T.st === 'check') {
       const ty = tyOf(T.c),
@@ -343,7 +343,7 @@ const waitStep = (S, L, F, pi, dt) => {
       T.st = 'dirty';
       T.c = null;
       T.hc = 0;
-      gnFx('coin');
+      playEffect('coin');
     } else if (T.st === 'dirty' && window.dinerLoad(F) >= window.dinerTrayRoom(S, F)) {
       window.dinerHandsFull(S, F);
     } else if (T.st === 'dirty') {
@@ -351,7 +351,7 @@ const waitStep = (S, L, F, pi, dt) => {
         F.dish++;
         T.st = 'free';
         act(S, 'clear', 20, x, y - 24);
-        gnFx('clank', { vol: 0.35 });
+        playEffect('clank', { vol: 0.35 });
       }
     }
     if (T.c && F.drink && T.st !== 'baby') {
@@ -359,7 +359,7 @@ const waitStep = (S, L, F, pi, dt) => {
     }
     if (task.clr) dinerClearTable(S, F, T, task.i, x, y);
   } else if (task.k === 'clip') {
-    window.dinerFlipAll && dinerFlipAll(S, F);
+    window.dinerFlipAll?.(S, F);
     if (F.order.length) {
       F.order.forEach(o => {
         const T = S.tab[o.i];
@@ -373,27 +373,27 @@ const waitStep = (S, L, F, pi, dt) => {
         }
       });
       F.order = [];
-      gnFx('note', { pitch: 1.4 });
+      playEffect('note', { pitch: 1.4 });
     }
   } else if (task.k === 'tub') {
     if (F.dish) {
       F.dish = 0;
-      gnFx('clank', { vol: 0.4 });
+      playEffect('clank', { vol: 0.4 });
     }
   } else if (task.k === 'pod') {
-    window.dinerRelightTorch && dinerRelightTorch(S, F);
+    window.dinerRelightTorch?.(S, F);
     if (!(S.podCd > 0) && S.L.length) {
       S.podCd = 10 * dinerBonus(S, 'pod');
       S.L.forEach((c, i) => love(S, c, 1.5, L.line[Math.min(i, 5)][0], L.line[Math.min(i, 5)][1] - 20));
       dnPop(S, 'WELCOME!', L.pod[0], L.pod[1] - 16, '#FF8FB8');
-      gnFx('pop');
+      playEffect('pop');
     }
   } else if (task.k === 'hc') {
     if (!F.hc && window.dinerLoad(F) >= window.dinerTrayRoom(S, F)) {
       window.dinerHandsFull(S, F);
     } else if (!F.hc) {
       F.hc = 1;
-      gnFx('pop');
+      playEffect('pop');
     }
   } else if (task.k === 'mop') {
     const k = S.spill.findIndex(sp => sp.id === task.i);
@@ -403,14 +403,14 @@ const waitStep = (S, L, F, pi, dt) => {
       const b = Math.round(15 * (S.cfg.pay || 1));
       S.score += b;
       dnPop(S, 'MOPPED +' + b, F.x, F.y * S.H - 22, '#9BD8FF');
-      gnFx('pop');
+      playEffect('pop');
     }
   } else if (task.k === 'drink') {
     if (!(S.drinkCd > 0) && !F.drink && window.dinerLoad(F) >= window.dinerTrayRoom(S, F)) {
       window.dinerHandsFull(S, F);
     } else if (!(S.drinkCd > 0) && !F.drink) {
       F.drink = 1;
-      gnFx('pop');
+      playEffect('pop');
     }
   } else if (task.k === 'pass') {
     const o = S.pass[task.j];
@@ -421,7 +421,7 @@ const waitStep = (S, L, F, pi, dt) => {
       S.pass[task.j] = null;
       const T = S.tab[o.i];
       if (T.c && T.st === 'kitchen') T.st = 'wait';
-      gnFx('pop');
+      playEffect('pop');
     }
   }
 };
@@ -439,11 +439,7 @@ const sim = (S, dt) => {
       S.sel = -1;
       S.drag = null;
       S._home = S.t;
-      try {
-        dnPop(S, 'THE LINE WENT HOME', D.lay(S).W / 2, 50, '#fff', true);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => dnPop(S, 'THE LINE WENT HOME', D.lay(S).W / 2, 50, '#fff', true));
     }
     if (
       (!S.tab.some(T => T.c) &&
@@ -461,7 +457,7 @@ const sim = (S, dt) => {
     while (S.score >= GOAL + 750 * (S.lvl - 1)) {
       S.lvl++;
       dnPop(S, 'LEVEL ' + S.lvl + '!', L.W / 2, 52, '#FFE14A', true);
-      gnFx('coin');
+      playEffect('coin');
     }
   S.podCd -= dt;
   S.drinkCd -= dt;
@@ -523,7 +519,7 @@ const sim = (S, dt) => {
         L.line[Math.min(i, 5)][1] - (Math.abs(L.line[Math.min(i, 5)][1] - 12 - 68.6) < 6 ? 20 : 12),
         gh ? '#fff' : '#FF5A5A',
       );
-      gnFx('thunk', { pitch: 0.7 });
+      playEffect('thunk', { pitch: 0.7 });
     }
   S.tab.forEach((T, i) => {
     if (!T.c) return;
@@ -573,11 +569,11 @@ const sim = (S, dt) => {
       T.st = 'free';
       T.hc = 0;
       S.chs = [null, null];
-      gnFx('thunk', { pitch: 0.7 });
+      playEffect('thunk', { pitch: 0.7 });
     }
   });
   dnWorld(S, L, dt, closed);
-  window.dinerTick && dinerTick(S, L, dt);
+  window.dinerTick?.(S, L, dt);
   S.kit.forEach(k => (k.t -= dt * dinerBonus(S, 'kit', k)));
   for (let n = S.kit.length - 1; n >= 0; n--) {
     const k = S.kit[n];
@@ -585,9 +581,9 @@ const sim = (S, dt) => {
       const j = [0, 1, 2].find(j => !S.pass[j]);
       if (j !== undefined) {
         S.pass[j] = { i: k.i, f: k.f };
-        window.dinerPassed && dinerPassed(S, k);
+        window.dinerPassed?.(S, k);
         S.kit.splice(n, 1);
-        gnFx('beep', { vol: 0.4 });
+        playEffect('beep', { vol: 0.4 });
       }
     }
   }

@@ -42,7 +42,7 @@
       hvSync();
       return next(...args);
     });
-    try {
+    attempt(() => {
       const v = document.getElementById('view');
       const hit = n => n && n.nodeType === 1 && (n.matches(HVALL) || !!n.querySelector(HVALL));
       new MutationObserver(ms => {
@@ -63,12 +63,10 @@
           hvSync();
         }
       }).observe(v, { childList: true, subtree: true });
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   /* 2. vpKey: read the viewport once, then only after it changed */
-  try {
+  attempt(() => {
     let vpC = null;
     around(vpKey, next => {
       if (vpC == null) vpC = next();
@@ -84,9 +82,7 @@
       visualViewport.addEventListener('scroll', vpX);
     }
     H86.vpX = vpX;
-  } catch (e) {
-    report(e);
-  }
+  });
   /* 3. the slide clone keeps the look of the screen it was copied from */
   const OWN = [
     'display',
@@ -114,7 +110,7 @@
       bg = '';
     inG = document.body.classList.contains('ingame');
     const w = next(...args);
-    try {
+    attempt(() => {
       const c = w && w.firstElementChild;
       if (c && v) {
         const cs = getComputedStyle(v),
@@ -128,7 +124,7 @@
         }
         /* animations: the clone would replay every CSS animation from its start; each running one is copied at its current
        time and held there (CSS animations, transitions and script-made ones alike) */
-        try {
+        attempt(() => {
           const as = v.getAnimations ? v.getAnimations({ subtree: true }) : [];
           for (const an of as) {
             const ef = an.effect,
@@ -146,7 +142,7 @@
             let t2 = c;
             for (let i = path.length - 1; i >= 0 && t2; i--) t2 = t2.children[path[i]];
             if (!t2 || !t2.animate) continue;
-            try {
+            attempt(() => {
               const tm = ef.getTiming(),
                 o = {
                   duration: tm.duration,
@@ -167,13 +163,9 @@
               const b = t2.animate(kf, o);
               b.pause();
               b.currentTime = an.currentTime;
-            } catch (e) {
-              report(e);
-            }
+            });
           }
-        } catch (e) {
-          report(e);
-        }
+        });
         if (inG) c.classList.add('nvg');
         for (const x of HV) if (R.classList.contains(x[1])) c.classList.add(x[1]);
         /* the page colour the screen stood on (a game tints the page; Home is on the plain page) */
@@ -182,9 +174,7 @@
         bg = /rgba\(0, 0, 0, 0\)|transparent/.test(bb.backgroundColor) ? bh.backgroundColor : bb.backgroundColor;
         if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) w.style.background = bg;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return w;
   });
   /* 4. the tab bar lives outside #view */
@@ -205,9 +195,9 @@
       if (t) {
         const host = tabHost(1),
           h = t.outerHTML;
-        if (host.__h === h && host.firstChild) t.remove();
+        if (host.drawnHtml === h && host.firstChild) t.remove();
         else {
-          host.__h = h;
+          host.drawnHtml = h;
           host.textContent = '';
           host.appendChild(t);
         }
@@ -215,7 +205,7 @@
         const host = tabHost(0);
         if (host && host.firstChild && !document.body.classList.contains('ingame')) {
           host.textContent = '';
-          host.__h = null;
+          host.drawnHtml = null;
         }
       }
     } catch (e) {
@@ -230,7 +220,7 @@
     const out = next(...args);
     hvSync();
     tabSync();
-    try {
+    attempt(() => {
       if (route.screen === 'home' && homeTab === 'new') {
         const v = document.getElementById('view');
         if (v) {
@@ -238,19 +228,15 @@
           cvLater();
         }
       }
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       const k = route.screen + '|' + (route.id || '');
       if (window.GamePreload && k !== GamePreload.rk) {
         GamePreload.rk = k;
         if (GamePreload.kick) GamePreload.kick();
       }
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       if (dir) {
         const s = document.getElementById('navsnap'),
           host = tabHost(0);
@@ -263,9 +249,7 @@
           }
         }
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return out;
   });
   /* 5. idle work after launch: sound samples, the New game tab */
@@ -306,11 +290,7 @@
       return;
     }
     const j = jobs.shift();
-    try {
-      j();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => j());
     if (jobs.length) setTimeout(() => requestAnimationFrame(pump), 60);
   }
   H86.job = f => {
@@ -328,7 +308,7 @@
    *    little later
    */
   const fontWarm = () => {
-    try {
+    attempt(() => {
       const used = new Set();
       for (const f of document.fonts) if (f.status === 'loaded') used.add(String(f.family).replace(/["']/g, ''));
       let n = 0;
@@ -341,9 +321,7 @@
           continue;
         if (n++ < 8) f.load().catch(() => {});
       }
-    } catch (e) {
-      report(e);
-    }
+    });
   };
 
   /* the New game tab, built once at 1 % opacity (first-use costs: its pictures, fonts, the script that builds it) */
@@ -371,11 +349,7 @@
       });
       document.body.appendChild(d);
       const off = () => {
-        try {
-          d.remove();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => d.remove());
       };
       requestAnimationFrame(() =>
         setTimeout(() => {
@@ -461,14 +435,12 @@
   };
   let preT = 0;
   PRE.closed = function (m) {
-    try {
+    attempt(() => {
       m.__preShow = 0;
       m.classList.remove('gnprem');
       m.removeAttribute('aria-hidden');
       m.__preH = null;
-    } catch (e) {
-      report(e);
-    }
+    });
     clearTimeout(preT);
     preT = setTimeout(preTry, 500);
   };
@@ -578,7 +550,7 @@
     clearTimeout(preT);
     preT = setTimeout(preTry, 300);
   };
-  try {
+  attempt(() => {
     const m = document.getElementById('modal');
     /* another writer opened #modal (a sheet that sets its own markup): never leave the prebuilt state on it */
     new MutationObserver(() => {
@@ -589,9 +561,7 @@
         m.querySelectorAll('.gnpre0').forEach(c => c.classList.remove('gnpre0'));
       }
     }).observe(m, { attributes: true, attributeFilter: ['hidden'] });
-  } catch (e) {
-    report(e);
-  }
+  });
   /* 8. New game tab: 57 tiles, 2400 elements, 3600 px tall. Tile sections that are off screen are skipped by the browser
    (content-visibility:auto) once their real height is known, so the tab opens, repaints and commits a screenful, not the
    whole list. Heights are measured (never guessed): from the unseen copy built at idle, and again whenever the tab sits

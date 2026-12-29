@@ -60,19 +60,19 @@ arcDefine('salon', {
     }
     P.prog += d / (need === 3 ? 8 : need === 0 ? 140 : 110);
     if (Math.random() < 0.3) {
-      gnFx('plip', { pitch: 1 + P.prog, vol: 0.25 });
+      playEffect('plip', { pitch: 1 + P.prog, vol: 0.25 });
     }
     if (P.prog >= 1) {
       P.prog = 0;
       P.i++;
-      gnFx('pop');
+      playEffect('pop');
       if (P.i >= P.steps.length) {
         const tm = S.t - P.t0,
           tip = Math.round(20 + P.steps.length * 8 + Math.max(0, 30 - tm * 2.5));
         S.score += tip;
         S.done++;
         arcPop(S, '+$' + tip, 50, S.H * 0.3, '#FFD60A', true);
-        gnImpact('light');
+        hitFeel('light');
         S.leaving = { k: P, t: S.t };
         this.newPet(S);
       }
@@ -107,7 +107,7 @@ arcDefine('salon', {
   };
   /* tools, drawn about 10 units tall round 0,0 */
   const tool = (c, i, x, y, s, col) => {
-    if (D.wkTool && D.wkTool(c, i, x, y, s, col)) return;
+    if (D.paintTool && D.paintTool(c, i, x, y, s, col)) return;
     c.save();
     c.translate(x, y);
     c.scale(s, s);
@@ -207,7 +207,7 @@ arcDefine('salon', {
       const i = Math.max(0, Math.min(3, Math.floor(p.x / 25)));
       if (S.tool !== i) S.tpop = S.t;
       S.tool = i;
-      gnFx('tick');
+      playEffect('tick');
       return;
     }
     S.rub = p;
@@ -248,7 +248,7 @@ arcDefine('salon', {
     }
     {
       const wy = Math.max(31, cy - 51);
-      if (!(D.wkWall && D.wkWall(c, wy))) {
+      if (!(D.paintWall && D.paintWall(c, wy))) {
         // window
         rr(c, 8, wy, 30, 25, 3);
         c.fillStyle = '#fff';
@@ -291,10 +291,10 @@ arcDefine('salon', {
         });
       }
     }
-    if (D.wkRug) D.wkRug(c, S, t);
+    if (D.paintRug) D.paintRug(c, S, t);
     // table
     const ty = cy + 22;
-    if (!(D.wkTable && D.wkTable(c, cy))) {
+    if (!(D.paintTable && D.paintTable(c, cy))) {
       c.fillStyle = 'rgba(42,45,58,.12)';
       c.beginPath();
       c.ellipse(50, ty + 17, 34, 3.4, 0, 0, TAU);
@@ -432,7 +432,7 @@ arcDefine('salon', {
         c.strokeStyle = PK;
         c.stroke();
       }
-      if (on && D.wkTool) {
+      if (on && D.paintTool) {
         c.fillStyle = '#FFF1F7';
         rr(c, x - 9.4, y0 + 1.7, 18.8, 12.9, 4);
         c.fill();
@@ -787,21 +787,21 @@ arcDefine('salon', {
       need = P.steps[P.i],
       T = t / 1000,
       Lv = S.leaving;
-    if (S.wkP !== P) {
-      if (S.wkP) {
-        S.wkP._a = null;
-        (S.wkQ = S.wkQ || []).push({ p: S.wkP, t: S.t });
-        if (S.wkQ.length > 4) S.wkQ.shift();
+    if (S.petNow !== P) {
+      if (S.petNow) {
+        S.petNow._a = null;
+        (S.petsLeaving = S.petsLeaving || []).push({ p: S.petNow, t: S.t });
+        if (S.petsLeaving.length > 4) S.petsLeaving.shift();
       }
-      S.wkP = P;
-      S.wkI = P.i;
-      S.wkJ = -9;
+      S.petNow = P;
+      S.petIndex = P.i;
+      S.petJumpAt = -9;
       S.wkL = [0, 0];
       P._o = (S.done || 0) * 1.3;
     }
-    if (S.wkI !== P.i) {
-      S.wkI = P.i;
-      S.wkJ = S.t;
+    if (S.petIndex !== P.i) {
+      S.petIndex = P.i;
+      S.petJumpAt = S.t;
     }
     const on = S.rub && S.tool === need && Math.hypot(S.rub.x - 50, S.rub.y - cy) < 30,
       L = S.wkL,
@@ -809,17 +809,17 @@ arcDefine('salon', {
       gy = S.rub ? cl((S.rub.y - cy + 8) / 24, -1, 1) : 0;
     L[0] += (gx - L[0]) * 0.16;
     L[1] += (gy - L[1]) * 0.16;
-    const je = S.t - S.wkJ,
+    const je = S.t - S.petJumpAt,
       joy = je < 0.55 ? je / 0.55 : 0,
       wet = P.i > 0 && P.steps[P.i - 1] === 0 && need === 1,
-      cyc = (S.t - S.wkJ - 1) % 2.6;
+      cyc = (S.t - S.petJumpAt - 1) % 2.6;
     P._a = {
       t: T,
       lx: L[0],
       ly: L[1],
       hap: on || joy || je < 1 ? 1 : 0,
       wag: 1,
-      sh: wet && !on && S.t - S.wkJ > 1 && cyc >= 0 && cyc < 0.6 ? Math.sin((cyc / 0.6) * Math.PI) : 0,
+      sh: wet && !on && S.t - S.petJumpAt > 1 && cyc >= 0 && cyc < 0.6 ? Math.sin((cyc / 0.6) * Math.PI) : 0,
       joy,
       fl: P.steps.includes(2) && (P.steps.indexOf(2) < P.i || (need === 2 && P.prog > 0.5)) ? 1 : 0,
     };
@@ -829,7 +829,7 @@ arcDefine('salon', {
       Lv.k._bow = Lv.k.steps.includes(3);
     }
     D.drawRoom(c, S, t);
-    this.wkPets(c, S, t);
+    this.paintPets(c, S, t);
     if (on && need !== 1) {
       c.fillStyle = '#FF5C95';
       for (let i = 0; i < 3; i++) {
@@ -841,7 +841,7 @@ arcDefine('salon', {
     }
   };
   /* rug + the pets that are done, called by the room drawing between floor and table */
-  D.wkRug = function (c, S, t) {
+  D.paintRug = function (c, S, t) {
     const cy = S.H * 0.47,
       y = cy + 52,
       h = S.H - 25 - 14 - y;
@@ -862,11 +862,11 @@ arcDefine('salon', {
     c.stroke();
     c.setLineDash([]);
   };
-  D.wkPets = function (c, S, t) {
+  D.paintPets = function (c, S, t) {
     const cy = S.H * 0.47,
       y = cy + 52;
     if (S.H - 39 - y < 6) return;
-    (S.wkQ || []).forEach((o, i, a) => {
+    (S.petsLeaving || []).forEach((o, i, a) => {
       const age = S.t - o.t - 0.55 - (i < a.length - 1 ? -9 : 0);
       if (age < 0) return;
       const q = Math.min(1, age / 0.4),
@@ -1224,7 +1224,7 @@ arcDefine('salon', {
     c.drawImage(o.im, r[0], r[1], r[2], r[3], x - w / 2, y, w, h);
     return h;
   };
-  D.wkTool = (c, i, x, y, s, col) => {
+  D.paintTool = (c, i, x, y, s, col) => {
     if (i === 3) {
       const o = IM.bow;
       if (!o || !o.ok) return 0;
@@ -1240,7 +1240,7 @@ arcDefine('salon', {
       r = R.r[i];
     return pic(c, i, x, y - (w * r[3]) / r[2] / 2 - 0.3 * s, w);
   };
-  D.wkWall = (c, wy) => {
+  D.paintWall = (c, wy) => {
     const o = IM.room;
     if (!o || !o.ok) return 0;
     pic(c, 5, 23, wy - 3, 33);
@@ -1248,7 +1248,7 @@ arcDefine('salon', {
     pic(c, 3, 78, wy + 23.5 - h, 33);
     return 1;
   };
-  D.wkTable = (c, cy) => {
+  D.paintTable = (c, cy) => {
     const o = IM.room;
     if (!o || !o.ok) return 0;
     const w = 78,

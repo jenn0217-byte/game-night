@@ -52,9 +52,13 @@ function arcDefine(key, d) {
         msg = g.winner === 'tie' ? 'It’s a tie!' : g.winner === me ? 'You won!' : `${esc(nameOf(g.winner))} won!`;
       else if (r[me]) msg = `Waiting for ${esc(nameOf(o))} to play`;
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${r[o].score.toLocaleString()}. Beat it!`;
-      else msg = key === 'kart' ? 'Same track for both of you. The best race wins.' : 'You both get the same level. Higher score wins.';
+      else
+        msg =
+          key === 'kart'
+            ? 'Same track for both of you. The best race wins.'
+            : 'You both get the same level. Higher score wins.';
       return `${head(d.title)}<div class="tsc arcsc${g.status === 'active' && r[me] ? ' waiting' : ''}" style="--ac1:${d.c1};--ac2:${d.c2}"><div class="thud">${tttAv(me, 'You', '', !r[me] && g.status === 'active', '')}<div class="tmid"><span class="tcap${!r[me] && g.status === 'active' ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && g.status === 'active', '')}</div>
-        ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p>${esc(d.how)}</p>` : g.status === 'done' ? wkEnd(g, d, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p class="acblurb">${esc(d.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(d.how)}</p>`}`}
+        ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p>${esc(d.how)}</p>` : g.status === 'done' ? resultPanel(g, d, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p class="acblurb">${esc(d.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(d.how)}</p>`}`}
         <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(o)}</div></div>
         ${g.status === 'active' && !r[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}
         ${key === 'kart' && g.status === 'active' && !r[me] ? KartSetup.button : ''}${key === 'kart' && window.KartLive ? KartLive.btn(g) : ''}</div></div>`;
@@ -130,7 +134,7 @@ function arcDefine(key, d) {
     },
   };
 }
-function wkPod(t, o) {
+function podiumOf(t, o) {
   try {
     if (!CH.full || !t.winner) return '';
     const tie = 'tie' === t.winner,
@@ -143,22 +147,22 @@ function wkPod(t, o) {
     return '';
   }
 }
-function wkEnd(g, d, r, o, msg) {
+function resultPanel(g, d, r, o, msg) {
   const tie = g.winner === 'tie',
     f = p => `<i class="${tie ? '' : g.winner === p ? 'w' : 'l'}">${ava(p)}</i>`,
     a = r[me] && r[me].score,
     b = r[o] && r[o].score;
   const has = a != null && b != null,
     df = has ? Math.abs(a - b) : 0;
-  return `<div class="arccard ac2 wk6d"><div class="acburst"></div>${wkPod(g, o) || `<div class="wk6p">${f(me)}${f(o)}</div>`}<h3>${msg}</h3><p class="acblurb">${esc(d.title)}${df ? ` · by ${df.toLocaleString()}` : ''}</p>`;
+  return `<div class="arccard ac2 wk6d"><div class="acburst"></div>${podiumOf(g, o) || `<div class="wk6p">${f(me)}${f(o)}</div>`}<h3>${msg}</h3><p class="acblurb">${esc(d.title)}${df ? ` · by ${df.toLocaleString()}` : ''}</p>`;
 }
 /* a phone held sideways: board and card games have a layout for it (css/sideways-games.css) */
 window.heldSideways = () => innerWidth > innerHeight && innerHeight < 520 && matchMedia('(pointer:coarse)').matches;
 /* these only work with the phone standing up, so they ask for it */
-const WKUP = /^(pool|tower|surgeon|ice|hoops|pong|golf|cup|hockey|tanks)$/;
-function wkUp() {
+const UPRIGHT_GAMES = /^(pool|tower|surgeon|ice|hoops|pong|golf|cup|hockey|tanks)$/;
+function askForUpright() {
   const g = route.screen === 'game' ? cur() : null,
-    on = !!g && WKUP.test(g.type) && heldSideways();
+    on = !!g && UPRIGHT_GAMES.test(g.type) && heldSideways();
   let e = document.getElementById('wkside2');
   if (on && !e) {
     e = document.createElement('div');
@@ -168,9 +172,9 @@ function wkUp() {
     document.body.appendChild(e);
   } else if (!on && e) e.remove();
 }
-addEventListener('resize', () => setTimeout(wkUp, 60));
-setInterval(wkUp, 700);
-function wkSide() {
+addEventListener('resize', () => setTimeout(askForUpright, 60));
+setInterval(askForUpright, 700);
+function showTurnHint() {
   try {
     const on = !!ARS && !/^(kart|diner)$/.test(ARS.key) && heldSideways();
     let e = document.getElementById('wkside');
@@ -209,19 +213,13 @@ function arcMount(g) {
     h = Math.max(Math.round(w * 1.4), Math.round(vh - host.getBoundingClientRect().top));
   const dpr = Math.min(2, devicePixelRatio || 1);
   window.remountArcade = () => {
-    try {
+    attempt(() => {
       if (ARS && document.getElementById('arccv') === cv) arcMount(g);
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   {
     let F = null;
-    try {
-      F = ARS.key === 'kart' && window.kartFitScreen && kartFitScreen();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (F = ARS.key === 'kart' && window.kartFitScreen && kartFitScreen()));
     if (F) {
       w = F.w;
       h = F.h;
@@ -252,11 +250,7 @@ function arcMount(g) {
     cv._arc = 1;
     cv.addEventListener('pointerdown', e => {
       e.preventDefault();
-      try {
-        cv.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => cv.setPointerCapture(e.pointerId));
       if (ARS && ARS.S && !ARS.S.over && !ARS.hold && d.down) d.down(ARS.S, pt(e));
     });
     cv.addEventListener('pointermove', e => {
@@ -278,7 +272,7 @@ function arcMount(g) {
         if (e) e.remove();
         return;
       }
-      if (wkSide()) {
+      if (showTurnHint()) {
         last = t;
         requestAnimationFrame(tick);
         return;
@@ -342,8 +336,8 @@ function arcMount(g) {
             (g0 && o && ARS.counts
               ? `<div class="score-panel-card r" style="--c:${cl(o)}"><div class="score-panel-face">${ava(o)}</div><div class="score-panel-text"><b>${esc(String(nameOf(o)).replace(/^Bot\s+(?=\S)/, ''))}</b><small>${ro ? 'Beat ' + ro.score.toLocaleString() : /^Bot\s/.test(nameOf(o)) ? 'Bot' : 'Not yet'}</small></div><div class="score-panel-score${ro && ro.score > 99999 ? ' sx' : ''}">${ro ? ro.score.toLocaleString() : '–'}</div></div>`
               : '');
-          if (hud.__h !== h) {
-            hud.__h = h;
+          if (hud.drawnHtml !== h) {
+            hud.drawnHtml = h;
             hud.innerHTML = h;
             hud.classList.add('score-panel-phone');
           }
@@ -464,9 +458,9 @@ async function arcFinish(g) {
     patch.status = 'done';
     patch.winner = sc > r[o].score ? me : sc < r[o].score ? o : 'tie';
   } else patch.turn = o;
-  const rival = VB.on(g) && ARC[g.type].rival && ARC[g.type].rival(S);
+  const rival = VB.on(g) && ARC[g.type].rival?.(S);
   if (rival != null && rival !== false) patch.rival = rival; // how the computer player did in the same race
-  gnSfx(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
+  playSound(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
   await store.update(g.id, patch);
   render();
 }

@@ -9,7 +9,7 @@ async function liveDone(g, m, S) {
     guestWho = role === 'host' ? o : me;
   const win = r.h > r.g ? hostWho : guestWho,
     mine = win === me;
-  gnSfx(mine ? 'win' : 'lose');
+  playSound(mine ? 'win' : 'lose');
   if (role !== 'host') return;
   try {
     const gg = games.find(x => x.id === g.id) || g,

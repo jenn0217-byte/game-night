@@ -340,7 +340,7 @@ G.clue = {
     const top = `<div class="gp-top">${gpAv(me, 'You', mySub, accH ? acc.by === me : myTurn || (g.pending && g.pending.by !== me), mine ? kqAv(g, me, mine) : null)}<div class="gp-pill${accH ? '' : g.status === 'done' ? (g.winner === me ? ' kqwon' : ' kqlost') : (myTurn || (g.pending && g.pending.by !== me) || (setup && !g.who[me])) && !sent ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), isOut(g, opp) && !(accH && acc.by === opp) ? 'out' : oppSub, accH ? acc.by === opp : g.status === 'active' && !g.pending && g.turn === opp, op ? kqAv(g, opp, op) : null)}</div>`;
     const cap = '';
     const kqV = `<div class="gp gp-clue kq">${top}<div class="gp-mid"><div class="cbw">${clueBoard(g, reach)}${clueTokens(accH ? { ...g, status: 'active', pending: null, turn: acc.by, out: { ...(g.out || {}), [acc.by]: 0 } } : g)}</div>${cap}</div>${bot}<button class="gp-c l kqcb" data-act="clue-cards" aria-label="Your cards and notes">${KQ_CARDS_ICO}</button><button class="gp-c r" data-act="clue-help" aria-label="How to play">?</button></div>${pkx}${sheet}${over}`;
-    const kqD = `${gnMk('cardsp', `<div class="panel cardsp">${clueShownTo(g)}<span class="lbl">Your cards${mine ? ' · you are ' + cn(g, mine) : ''}</span><div class="cardset">${gnMk('hand', (g.hands[me] || []).map(c => cardHtml(g, c)).join(''), 0, !ui.drawerOpen)}</div>${g.v5 ? '<p class="sub kqwnote"><b>The Witness</b> holds the extra 6 cards and shows one when ' + nm(other(me)) + ' can’t.</p>' : ''}</div>`, 1, !ui.drawerOpen)}${gnMk('pad', pad, 1, !ui.drawerOpen)}${log ? gnMk('logp', `<div class="panel logp"><h3>Case log</h3><ul class="log">${log}</ul></div>`, 1, !ui.drawerOpen) : ''}`;
+    const kqD = `${markedPiece('cardsp', `<div class="panel cardsp">${clueShownTo(g)}<span class="lbl">Your cards${mine ? ' · you are ' + cn(g, mine) : ''}</span><div class="cardset">${markedPiece('hand', (g.hands[me] || []).map(c => cardHtml(g, c)).join(''), 0, !ui.drawerOpen)}</div>${g.v5 ? '<p class="sub kqwnote"><b>The Witness</b> holds the extra 6 cards and shows one when ' + nm(other(me)) + ' can’t.</p>' : ''}</div>`, 1, !ui.drawerOpen)}${markedPiece('pad', pad, 1, !ui.drawerOpen)}${log ? markedPiece('logp', `<div class="panel logp"><h3>Case log</h3><ul class="log">${log}</ul></div>`, 1, !ui.drawerOpen) : ''}`;
     return kqHead(kqD) + kqV;
   },
   async onTap(a, t, g) {
@@ -405,13 +405,11 @@ G.clue = {
     if (a === 'clue-acok') {
       const u = kqAccU(g);
       if (u && !kqAccRv(g, u)) {
-        try {
+        attempt(() => {
           const e = document.querySelector('#view .kq-envelope');
-          if (e && e.animate && !GN_RM)
+          if (e && e.animate && !LESS_MOTION)
             e.animate([{ scale: '1' }, { scale: '1.07' }, { scale: '1' }], { duration: 170, easing: 'ease-out' });
-        } catch (e) {
-          report(e);
-        }
+        });
         return;
       }
       kqAccSeen(g, +t.dataset.at);
@@ -488,16 +486,14 @@ G.clue = {
             ly = lastTap.y,
             wait = KQ_BUSY - 300 - performance.now();
           kqFx('tick', { pitch: 0.9, vol: 0.6 });
-          try {
+          attempt(() => {
             const rp = document.createElement('i');
             rp.className = 'kqrip';
             rp.style.left = lx + 'px';
             rp.style.top = ly + 'px';
             document.body.appendChild(rp);
             setTimeout(() => rp.remove(), 520);
-          } catch (e) {
-            report(e);
-          }
+          });
           clearTimeout(KQ_QT);
           KQ_QT = setTimeout(() => {
             const c = cur();
@@ -722,7 +718,7 @@ function kqHit(reach, row, col) {
 }
 function kqMiss(room) {
   kqFx('tok', { pitch: 0.6, vol: 0.3 });
-  try {
+  attempt(() => {
     const rp = document.createElement('i');
     rp.className = 'kqrip kqmiss';
     rp.style.left = lastTap.x + 'px';
@@ -730,11 +726,9 @@ function kqMiss(room) {
     document.body.appendChild(rp);
     setTimeout(() => rp.remove(), 420);
     const L = document.querySelector('#clue-svg .kqlitg');
-    if (L && L.animate && !GN_RM)
+    if (L && L.animate && !LESS_MOTION)
       L.animate([{ opacity: 1 }, { opacity: 0.3, offset: 0.4 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' });
-  } catch (e) {
-    report(e);
-  }
+  });
   if (room) toast('That room is too far this turn');
 }
 function kqPvClear() {

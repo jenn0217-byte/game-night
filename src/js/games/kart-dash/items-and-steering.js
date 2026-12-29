@@ -96,7 +96,7 @@ const KM = {
           p.bn++;
           const q = this.wrap(p.z - pz, L2);
           if (q > 0 && q < SEG * 40) {
-            gnFx('clack', { vol: 0.35, pitch: 1.3 });
+            playEffect('clack', { vol: 0.35, pitch: 1.3 });
           }
           if (p.bn > 5) p.ttl = 0;
         }
@@ -436,28 +436,18 @@ const KT = (function () {
         e.preventDefault();
         e.stopPropagation();
         brkId = e.pointerId;
-        try {
-          bb.setPointerCapture(e.pointerId);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => bb.setPointerCapture(e.pointerId));
         bb.classList.add('dn');
-        try {
-          KartArt.brk = 'kw';
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (KartArt.brk = 'kw'));
         navigator.vibrate(12);
       });
       const bu = e => {
         if (e.pointerId !== brkId) return;
         brkId = null;
         bb.classList.remove('dn');
-        try {
+        attempt(() => {
           if (KartArt.brk === 'kw') KartArt.brk = null;
-        } catch (e) {
-          report(e);
-        }
+        });
       };
       bb.addEventListener('pointerup', bu);
       bb.addEventListener('pointercancel', bu);
@@ -469,11 +459,7 @@ const KT = (function () {
         e.preventDefault();
         e.stopPropagation();
         did = e.pointerId;
-        try {
-          db.setPointerCapture(e.pointerId);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => db.setPointerCapture(e.pointerId));
         db.classList.add('dn');
         T.held = true;
         navigator.vibrate(12);
@@ -497,11 +483,9 @@ const KT = (function () {
         ib.classList.remove('dn');
         const y = T.rot ? e.clientX * (T.rot > 0 ? -1 : 1) : e.clientY,
           dy = y - iy;
-        try {
+        attempt(() => {
           if (racing()) ARC.kart.use(ARS.S, dy > 40 ? -1 : undefined);
-        } catch (e) {
-          report(e);
-        }
+        });
         navigator.vibrate(10);
       });
       ib.addEventListener('pointercancel', () => ib.classList.remove('dn'));
@@ -628,11 +612,7 @@ const KT = (function () {
         T.level();
         say('Wheel on: turn to steer');
       }
-      try {
-        window.remountArcade && window.remountArcade();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => window.remountArcade?.());
     }
     if (!mode) return;
     const stage = document.querySelector('.cpstage.arcstage');

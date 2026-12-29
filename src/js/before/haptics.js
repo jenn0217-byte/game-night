@@ -1,6 +1,6 @@
 /* Vibration that also works on iPhones, and the Reduce Motion setting */
 window.buzzOn = Saved.get('gn-buzz') !== '0';
-const GN_RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LESS_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /*
  * The only web haptic on an iPhone is the system tick when an <input type=checkbox switch> toggles
  * (iOS 18+). Path A, script: click hidden switch labels any time. Works on iOS 18 to 26.4; Apple
@@ -9,7 +9,7 @@ const GN_RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
  * still bubbles to the app. A switch dropped into it ticks on every iOS 18+ version, including 26.5+.
  * One tick per tap. LEVELS (use these names everywhere): light = UI and small taps; medium = a move
  * or hit; heavy = big hit, crash, strike; burst = a make or score; win = winning; lose = losing.
- * navigator.vibrate(ms|pattern) and gnImpact are mapped onto the levels. Android plays the levels with navigator.vibrate.
+ * navigator.vibrate(ms|pattern) and hitFeel are mapped onto the levels. Android plays the levels with navigator.vibrate.
  */
 const PhoneBuzz = (() => {
   const H = { tl: null, armed: 0, want: 0, rmT: 0, busyUntil: 0, busyRank: -1, lastLight: 0, timers: [] };
@@ -40,7 +40,7 @@ const PhoneBuzz = (() => {
   const sw = () => {
     if (SW.length === 4 && SW[0].isConnected) return SW;
     SW.length = 0;
-    try {
+    attempt(() => {
       for (let k = 0; k < 4; k++) {
         const l = document.createElement('label');
         l.className = 'gnhapsl';
@@ -50,18 +50,14 @@ const PhoneBuzz = (() => {
         document.body.appendChild(l);
         SW.push(l);
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return SW;
   };
   const hit = n => {
-    try {
+    attempt(() => {
       const s = sw();
       for (let k = 0; k < Math.min(n, s.length); k++) s[k].click();
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   /* each level: [time ms, switches] steps for iPhone, and a vibrate pattern for Android */
   const L = {
@@ -133,11 +129,7 @@ const PhoneBuzz = (() => {
     H.busyUntil = now + Math.max(60, dur + 20);
     H.busyRank = d.rank;
     if (native) {
-      try {
-        native(d.and);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => native(d.and));
       return true;
     }
     if (!iOS) return false;
@@ -152,13 +144,13 @@ const PhoneBuzz = (() => {
   /* real-tap path */
   const drop = () => {
     clearTimeout(H.rmT);
-    H.tl && H.tl.remove();
+    H.tl?.remove();
     H.tl = null;
     H.armed = 0;
   };
   const place = (host, x, y) => {
     drop();
-    try {
+    attempt(() => {
       const l = document.createElement('label');
       l.className = 'gnhaptap';
       l.setAttribute('aria-hidden', 'true');
@@ -171,9 +163,7 @@ const PhoneBuzz = (() => {
       }
       H.tl = l;
       H.rmT = setTimeout(drop, 700);
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   const okHost = h =>
     h &&
@@ -187,12 +177,10 @@ const PhoneBuzz = (() => {
   const arm = () => {
     if (!H.tl) return false;
     if (!H.armed) {
-      try {
+      attempt(() => {
         H.tl.appendChild(mkSw());
         H.armed = 1;
-      } catch (e) {
-        report(e);
-      }
+      });
     }
     return true;
   };
@@ -326,7 +314,7 @@ Object.defineProperty(navigator, 'vibrate', {
     return level ? PhoneBuzz.play(level) : false;
   },
 });
-function gnBuzz(on) {
+function setBuzz(on) {
   window.buzzOn = on;
   Saved.set('gn-buzz', on ? '1' : '0');
 }

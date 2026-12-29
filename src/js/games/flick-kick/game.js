@@ -583,7 +583,7 @@
             S.burst = { t: performance.now(), x: cx, y: G.gT + 7, c: ['#F2559A', '#FFFFFF'], n: 'x3' };
           }
           fkSnd(tg ? 'bull' : corner ? 'bins' : 'goal');
-          gnImpact(pts >= 30 ? 'win' : 'light');
+          hitFeel(pts >= 30 ? 'win' : 'light');
         } else if (gx > G.gL - 1 && gx < G.gR + 1 && gy > G.gT - 1.5 && gy < G.gT + 1) {
           txt = 'CROSSBAR!';
           fkSnd('bar');

@@ -6,7 +6,7 @@
   const P = () => performance.now(),
     q = s => document.querySelector(s),
     RM = () => {
-      return !!GN_RM;
+      return !!LESS_MOTION;
     };
   const scene = () => q('#view>.wgw.ws.wsc');
   const nf = fn => {
@@ -27,7 +27,7 @@
   };
 
   /* 1. getAnimations without a style flush, for the elements whose animations are all made by element.animate */
-  try {
+  attempt(() => {
     const AN = new WeakMap(),
       an0 = Element.prototype.animate,
       ga0 = Element.prototype.getAnimations;
@@ -36,18 +36,14 @@
       if (ps === 'idle') return false;
       if (ps === 'finished') {
         let f = 'none';
-        try {
-          f = x.effect.getTiming().fill;
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (f = x.effect.getTiming().fill));
         return f === 'forwards' || f === 'both';
       }
       return true;
     };
     Element.prototype.animate = function () {
       const a = an0.apply(this, arguments);
-      try {
+      attempt(() => {
         let s = AN.get(this);
         if (!s) {
           s = new Set();
@@ -55,9 +51,7 @@
         }
         s.add(a);
         if (s.size > 16) for (const x of s) if (x !== a && !live(x)) s.delete(x);
-      } catch (e) {
-        report(e);
-      }
+      });
       return a;
     };
     const fast = el => {
@@ -93,9 +87,7 @@
         return ga0.apply(this, arguments);
       };
     WordSearchHud.ga0 = ga0;
-  } catch (e) {
-    report(e);
-  }
+  });
 
   /* 2. GO in four frames */
   const goAt = g =>
@@ -132,11 +124,7 @@
       }
       const w = scene();
       let g = null;
-      try {
-        g = cur();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (g = cur()));
       if (!w || w.dataset.st !== 'cd' || !g || g.type !== 'ws') {
         cdW = 0;
         return;
@@ -150,7 +138,7 @@
       /* once, on a quiet frame: where the board sits around its paper (GO! is put inside the paper, sized to the board) */
       if (!boxed && P() - t0 > 500 && left > 400) {
         boxed = 1;
-        try {
+        attempt(() => {
           const pb = document.getElementById('ws-bpre'),
             pp = pb && pb.querySelector(':scope>.ws-paper');
           if (pp) {
@@ -183,17 +171,11 @@
                   : null;
             }
           }
-        } catch (e) {
-          report(e);
-        }
+        });
       }
       if (left <= 44) {
         cdW = 0;
-        try {
-          preHud(g, w);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => preHud(g, w));
         return;
       }
       requestAnimationFrame(loop);
@@ -260,7 +242,7 @@
       const C = ui.g.hCov;
       let faded = false;
       if (ui.g.hGoRel && C && paper.animate) {
-        try {
+        attempt(() => {
           const c2 = document.createElement('div');
           c2.className = 'hcov';
           c2.setAttribute('aria-hidden', 'true');
@@ -274,11 +256,7 @@
           });
           a.currentTime = el;
           const off = () => {
-            try {
-              c2.remove();
-            } catch (e) {
-              report(e);
-            }
+            attempt(() => c2.remove());
           };
           a.onfinish = off;
           setTimeout(off, 460);
@@ -287,9 +265,7 @@
             pc.__hrip = 0;
           }, 620);
           faded = true;
-        } catch (e) {
-          report(e);
-        }
+        });
       }
       if (!faded) {
         pc.classList.add('wsrip');
@@ -307,28 +283,18 @@
         if (ui.g !== G0 || !w.isConnected) return;
         let g2 = g,
           ok = false;
-        try {
-          g2 = cur() || g;
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (g2 = cur() || g));
         WordSearchHud.split = 1;
-        try {
-          ok = document.getElementById('ws-bpre') === pb && w.dataset.st !== 'play' && !!lift0(g2, w);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (ok = document.getElementById('ws-bpre') === pb && w.dataset.st !== 'play' && !!lift0(g2, w)));
         WordSearchHud.split = 0;
         cnt('go1');
         if (!ok) {
-          try {
+          attempt(() => {
             if (w.dataset.st !== 'play') {
               WordSearchLayout.force = 1;
               render();
             }
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       });
       return true;
@@ -347,20 +313,16 @@
     nf(() => {
       G0.hFlipHold = 0;
       if (ui.g !== G0) return;
-      try {
+      attempt(() => {
         chips.classList.remove('blank');
         chips.removeAttribute('aria-hidden');
-      } catch (e) {
-        report(e);
-      }
-      try {
+      });
+      attempt(() => {
         if (G0.wseGo) {
           G0.wseGo = P();
           if (WordSearchFaces.flip) WordSearchFaces.flip();
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       cnt('go2');
     });
     return true;
@@ -377,18 +339,12 @@
       const w = scene();
       if (!w || w.dataset.gid !== id || w.dataset.st !== 'play') return;
       let g = null;
-      try {
-        g = cur();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (g = cur()));
       if ((g && g.status === 'done') || ++n >= 8) {
-        try {
+        attempt(() => {
           if (drag) ui.needRender = true;
           else render();
-        } catch (e) {
-          report(e);
-        }
+        });
         return;
       }
       nf(chk);
@@ -400,7 +356,7 @@
   /* 4. a Word Search render carries the screen only: the shell's bookkeeping follows one frame later */
   const BK = {};
   let bkQ = null;
-  const bookkeeping = { achCheck, gnBadge, netBar, shellNotify, hereBeat, pushWatch };
+  const bookkeeping = { achCheck, updateBadge, netBar, shellNotify, hereBeat, pushWatch };
   for (const n in bookkeeping) {
     BK[n] = around(bookkeeping[n], next => {
       if (WordSearchHud.bk) {
@@ -413,11 +369,11 @@
 
   around(render, (next, ...args) => {
     let ws = false;
-    try {
-      ws = route.screen === 'game' && !ui.navDir && !ui.enter && !!scene() && !(window.StagedOpen && StagedOpen.run);
-    } catch (e) {
-      report(e);
-    }
+    attempt(
+      () =>
+        (ws =
+          route.screen === 'game' && !ui.navDir && !ui.enter && !!scene() && !(window.StagedOpen && StagedOpen.run)),
+    );
     if (!ws) return next(...args);
     WordSearchHud.hotT = P();
     WordSearchHud.bk = 1;
@@ -429,12 +385,7 @@
         const Q = bkQ;
         bkQ = null;
         nf(() => {
-          for (const n of Q)
-            try {
-              BK[n]();
-            } catch (e) {
-              report(e);
-            }
+          for (const n of Q) attempt(() => BK[n]());
         });
       }
     }
@@ -492,14 +443,12 @@
         html = it.value[1][0],
         m = it.value[1][1];
       FQ.delete(fc);
-      try {
+      attempt(() => {
         if (fc.isConnected && (fc.dataset.m || '') === m) {
           fc.innerHTML = html;
           WordSearchHud.faceT = P();
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       cnt('face');
     }
     if (FQ.size) {

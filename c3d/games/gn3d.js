@@ -619,13 +619,11 @@ function loadHair(style) {
   c.p = s
     ? Promise.all([Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)), tx && tx.userData.p])
         .then(([gl]) => {
-          try {
+          attempt(() => {
             hr4tuft(gl, style);
             hr4soft(gl, style);
             earGap(gl, style);
-          } catch (error) {
-            report(error);
-          }
+          });
           return (c.gl = gl);
         })
         .catch(() => null)
@@ -1781,12 +1779,7 @@ async function prep(g, hg, kept, bytes) {
   }
   const key = keptOn() && bytes ? keptKey(bytes) : '';
   let box = null;
-  if (key)
-    try {
-      box = useKept(root, kept, key);
-    } catch (error) {
-      report(error);
-    }
+  if (key) attempt(() => (box = useKept(root, kept, key)));
   if (box) {
     root.position.y -= box[0];
     root.updateMatrixWorld(true);
@@ -1798,11 +1791,7 @@ async function prep(g, hg, kept, bytes) {
     box = await tidy(root, headParts);
     if (key)
       setTimeout(() => {
-        try {
-          keepPrep(root, before, key, box);
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => keepPrep(root, before, key, box));
       }, 0);
   }
   const clips = {};
@@ -1812,11 +1801,7 @@ async function prep(g, hg, kept, bytes) {
 /* the tidying, one step at a time so that taps and drawing fit in between; returns the lowest and highest point of the default outfit */
 async function tidy(root, headParts) {
   const step = async f => {
-    try {
-      f(root);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => f(root));
     await breathe();
   };
   for (const f of [armUp, shoeTwin, seatPatch, skinSmooth]) await step(f);
@@ -5174,11 +5159,7 @@ class Person {
         this.meshes[mname(o).replace(/^GEO-/, '')] = o;
       }
     });
-    try {
-      sitHook(this.bones, this.meshes);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => sitHook(this.bones, this.meshes));
     const head = this.meshes['jen_head'];
     if (head) {
       head.geometry = ownShading(head.geometry);

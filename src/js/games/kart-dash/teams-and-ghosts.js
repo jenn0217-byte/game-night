@@ -94,40 +94,39 @@
     if (!ref) return;
     let un = null,
       done = 0;
-    try {
-      un = ref.onSnapshot(
-        s => {
-          if (done) return;
-          done = 1;
-          setTimeout(() => {
-            un && un();
-          }, 0);
-          const d = s.exists ? s.data() : null;
-          if (!d || !d.p || !(d.t > 0) || G !== S.G) return;
-          T.room = { t: +d.t, name: String(d.name || '?').slice(0, 12), by: d.by, p: dec(d.p) };
-          if (T.room.p.length < 20) return;
-          const C0 = G.cpu[0],
-            C = {
-              ...C0,
-              nid: 7,
-              gh: 1,
-              name: T.room.name + ' ★',
-              col: '#FFD24A',
-              hide: 0,
-              wraps: 0,
-              z: C0.z,
-              x: -0.35,
-              v: 0,
-              it: 1e9,
-              room: 1,
-            };
-          G.cpu.push(C);
-        },
-        () => {},
-      );
-    } catch (e) {
-      report(e);
-    }
+    attempt(
+      () =>
+        (un = ref.onSnapshot(
+          s => {
+            if (done) return;
+            done = 1;
+            setTimeout(() => {
+              un && un();
+            }, 0);
+            const d = s.exists ? s.data() : null;
+            if (!d || !d.p || !(d.t > 0) || G !== S.G) return;
+            T.room = { t: +d.t, name: String(d.name || '?').slice(0, 12), by: d.by, p: dec(d.p) };
+            if (T.room.p.length < 20) return;
+            const C0 = G.cpu[0],
+              C = {
+                ...C0,
+                nid: 7,
+                gh: 1,
+                name: T.room.name + ' ★',
+                col: '#FFD24A',
+                hide: 0,
+                wraps: 0,
+                z: C0.z,
+                x: -0.35,
+                v: 0,
+                it: 1e9,
+                room: 1,
+              };
+            G.cpu.push(C);
+          },
+          () => {},
+        )),
+    );
   };
   K.step = (S, G, dt) => {
     const T = G.tt;
@@ -158,7 +157,7 @@
       if (!R || tm < R.t - 0.005) {
         const ref = docOf(T.trk);
         if (ref && T.rec && T.rec.length > 20) {
-          try {
+          attempt(() =>
             ref.set({
               t: +tm.toFixed(2),
               by: E.me,
@@ -166,16 +165,10 @@
               trk: T.trk,
               p: enc(T.rec),
               at: Date.now(),
-            });
-          } catch (e) {
-            report(e);
-          }
+            }),
+          );
           T.roomNew = 1;
-          try {
-            E.pop(G, 'ROOM RECORD!', '#FFD24A', 60);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => E.pop(G, 'ROOM RECORD!', '#FFD24A', 60));
         }
       }
     }

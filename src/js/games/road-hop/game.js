@@ -531,7 +531,7 @@ arcDefine('roadhop', {
     if (S.mk) return S.mk;
     const M = (S.mk = {});
     if (S.top0 > 3) M[S.top0] = ['Your best ' + S.top0, '#F2559A'];
-    try {
+    attempt(() => {
       const g = games.find(x => x.id === ARS.gid),
         o = other(me),
         q = g && g.res && g.res[o];
@@ -541,9 +541,7 @@ arcDefine('roadhop', {
           .slice(0, 12);
         M[q.score] = [n + ' ' + q.score, '#3D7BFF'];
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return M;
   };
   const say80 = (S, word, note, opt) => arcSign(S, word, note, { rank: 1, y: 0.3, ...opt }),
@@ -575,7 +573,7 @@ arcDefine('roadhop', {
     S.face = 2;
     S.cb = Math.min(S.camY, S.pr);
     say80(S, 'Saved!', 'The bubble popped', { rank: 2 });
-    gnFx('pop', { pitch: 0.8 });
+    playEffect('pop', { pitch: 0.8 });
     navigator.vibrate?.(30);
   };
   function bub80(c, S, x, y, z, t) {
@@ -885,11 +883,7 @@ arcDefine('roadhop', {
   function rhLoad() {
     if (RHX) return null;
     let ch;
-    try {
-      ch = CH.get(me);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (ch = CH.get(me)));
     if (!ch) return null;
     const k = JSON.stringify(ch);
     if (k === RHK) return RHF && RHF.ok ? RHF : null;
@@ -1052,7 +1046,7 @@ arcDefine('roadhop', {
     S.hop = { x0, x1, r0: S.pr, r1, t: 0, d: 0.13 };
     S.idle = 0;
     S.started = 1;
-    gnFx('tick', { pitch: 1.4 });
+    playEffect('tick', { pitch: 1.4 });
   };
   R.land = function (S) {
     const H = S.hop;
@@ -1079,9 +1073,9 @@ arcDefine('roadhop', {
       if (S.coins % 5 === 0) {
         S.shield = 1;
         say80(S, 'Bubble!', 'It saves you once', { rank: 2 });
-        gnFx('ding', { pitch: 1.4 });
+        playEffect('ding', { pitch: 1.4 });
       } else {
-        gnFx('ding');
+        playEffect('ding');
       }
     }
     if (L.type === 'grass') S.lg = [Math.round(S.px), S.pr];
@@ -1091,10 +1085,10 @@ arcDefine('roadhop', {
         b1 = bi80(S.pr);
       if (b0 !== b1) {
         say80(S, B80[b1].n, `${S.pr} hops`);
-        gnFx('pop');
+        playEffect('pop');
       } else if (S.top0 > 3 && S.pr === S.top0 + 1) {
         say80(S, 'New best!', `${S.pr} hops`, { rank: 2 });
-        gnFx('ding', { pitch: 1.3 });
+        playEffect('ding', { pitch: 1.3 });
       }
       S.best = S.pr;
       S.score = S.best;
@@ -1128,9 +1122,9 @@ arcDefine('roadhop', {
     S.q = [];
     S.hop = null;
     if (k === 'car' || k === 'train') {
-      gnFx('thunk');
-      gnImpact('heavy');
-    } else gnFx('swish');
+      playEffect('thunk');
+      hitFeel('heavy');
+    } else playEffect('swish');
     if (k === 'water')
       for (let i = 0; i < 14; i++)
         S.parts.push({
@@ -1166,7 +1160,7 @@ arcDefine('roadhop', {
         L.warn = (!!L.train && (L.tdir > 0 ? L.train.x < -WD : L.train.x > WD)) || (!L.train && L.next < 1.3);
         if (L.warn && !L.dinged && Math.abs(r - S.pr) < 6) {
           L.dinged = 1;
-          gnFx('ding', { pitch: 0.7 });
+          playEffect('ding', { pitch: 0.7 });
         }
         if (!L.warn) L.dinged = 0;
       }

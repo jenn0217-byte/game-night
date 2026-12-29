@@ -6,7 +6,7 @@ document.addEventListener(
       e.target &&
       e.target.closest &&
       e.target.closest('[data-act=rematch],#modal .sheet>.row:last-child>.btn:not(.ghost)');
-    if (b && !b.disabled) gnFx('pop', { vol: 0.7 });
+    if (b && !b.disabled) playEffect('pop', { vol: 0.7 });
   },
   true,
 );

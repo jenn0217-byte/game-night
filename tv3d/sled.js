@@ -10,13 +10,11 @@ function SledRace(E) {
  */
 if (!window.Sled3D && !window.sled3DAsked) {
   window.sled3DAsked = 1;
-  try {
+  attempt(() => {
     const sc = document.createElement('script');
     sc.src = (E.sl3Src || './sled3d.js') + '?v=1';
     document.head.appendChild(sc);
-  } catch (error) {
-    report(error);
-  }
+  });
 } // real 3D view
 let { W, H } = E;
 const { headAt } = E,
@@ -67,11 +65,7 @@ const MAX = SEG * 60,
   LAPS = 3,
   LINE = 8;
 const sfx = (k, s) => {
-  try {
-    E.sfx && E.sfx(k, s);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => E.sfx?.(k, s));
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   lerp = (a, b, p) => a + (b - a) * p;
@@ -109,8 +103,7 @@ function rr(c, x, y, w, h, r) {
 
 // Snow Sled: trees, presents, signs and lights
 function pine(seed, lights) {
-  let s = seed;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const r = L.randomFrom(seed);
   return mk(200, 300, (c, w, h) => {
     c.fillStyle = '#5B3A22';
     c.fillRect(90, 250, 20, 46);
@@ -537,8 +530,7 @@ function wreath(c, x, y, r) {
 
 // Snow Sled: houses, the big tree and candy
 function townHouse(wall, trim, roof, seed, sign) {
-  let s = seed;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const r = L.randomFrom(seed);
   return mk(360, 380, (c, W2, H2) => {
     const L = 40,
       R = 320,
@@ -768,8 +760,7 @@ function bigTree() {
       c.quadraticCurveTo(160, 500 - k * 92, 160 + 110 - k * 22, 430 - k * 92);
       c.stroke();
     }
-    let s = 9;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const r = L.randomFrom(9);
     for (let i = 0; i < 46; i++) {
       const y = 80 + r() * 400,
         hw = 18 + (y - 60) * 0.3,
@@ -1749,11 +1740,7 @@ function init(S) {
   });
   stats(G);
 
-  try {
-    window.Sled3D && Sled3D.warm();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => window.Sled3D?.warm());
   return G;
 }
 const findSeg = (G, z) => G.segs[Math.floor(z / SEG) % G.N];
@@ -2192,8 +2179,7 @@ function skyArt() {
   g.addColorStop(1, '#8FA9D6');
   /* sky */ c.fillStyle = g;
   c.fillRect(0, 0, 1600, HY + 40);
-  let s = 5;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const r = L.randomFrom(5);
   for (let i = 0; i < 180; i++) {
     c.globalAlpha = 0.3 + r() * 0.7;
     c.fillStyle = '#fff';
@@ -2288,8 +2274,7 @@ function castle(c, x, by) {
   c.fill();
 }
 function townLine(c) {
-  let s = 77;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const r = L.randomFrom(77);
   for (let i = 0; i < 46; i++) {
     const x = r() * 1600,
       w = 14 + r() * 16,
@@ -2324,8 +2309,7 @@ function layer(h, f) {
 }
 function mountains() {
   return layer(260, (c, h) => {
-    let sd = 21;
-    const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const r = L.randomFrom(21);
     const peak = (x0, ph, wl, wr, lit, dark, capLit, capDark) => {
       for (const x of [x0 - 1600, x0, x0 + 1600]) {
         if (x + wr < 0 || x - wl > 1600) continue;
@@ -2413,8 +2397,7 @@ function mountains() {
 }
 function hills() {
   return layer(170, (c, h) => {
-    let s = 8;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const r = L.randomFrom(8);
     c.fillStyle = '#E8ECFA';
     c.beginPath();
     c.moveTo(0, h);

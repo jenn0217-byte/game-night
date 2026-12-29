@@ -95,7 +95,7 @@ function kqCardsSheet(g, pad, log) {
         ? log
           ? `<ul class="log">${log}</ul>`
           : '<p class="sub">No suggestions yet.</p>'
-        : `<span class="lbl">Your cards${mine ? ' · you are ' + cn(g, mine) : ''}</span><div class="cardset kqhand">${gnMk('shand', h.map(c => cardHtml(g, c)).join(''))}</div>${clueShownTo(g)}${g.v5 ? '<p class="sub kqwnote"><b>The Witness</b> holds the extra 6 cards and shows one when ' + nm(other(me)) + ' can’t.</p>' : ''}`;
+        : `<span class="lbl">Your cards${mine ? ' · you are ' + cn(g, mine) : ''}</span><div class="cardset kqhand">${markedPiece('shand', h.map(c => cardHtml(g, c)).join(''))}</div>${clueShownTo(g)}${g.v5 ? '<p class="sub kqwnote"><b>The Witness</b> holds the extra 6 cards and shows one when ' + nm(other(me)) + ' can’t.</p>' : ''}`;
   return `<div class="gp-sheet csheet kqsh kqcards"><div class="kqtabs">${T('cards', 'My cards')}${T('notes', 'Notes')}${T('log', 'Case log')}<button class="kqx" data-act="clue-cardsx" aria-label="Close">✕</button></div><div class="kqbody">${body}</div></div>`;
 }
 /* overlays */
@@ -142,7 +142,7 @@ function plainKqLite() {
     M.end(false);
     throw e;
   }
-  try {
+  attempt(() => {
     M(v, h, t => {
       layoutGame(g, t);
       if (T.mprep) T.mprep(t, v);
@@ -152,9 +152,7 @@ function plainKqLite() {
       });
     });
     ok = true;
-  } catch (e) {
-    report(e);
-  }
+  });
   M.end(ok);
   if (!ok) render();
 }

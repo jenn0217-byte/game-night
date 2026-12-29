@@ -12,7 +12,7 @@ const { esc } = L;
 const K = SwingKit;
 const TM = TimingKit;
 const { paint, clamp, colOf } = K;
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { playerName } = L;
 const GAP = 1.05; // each boxer stands this far from the middle of the ring
 let W = null;
 
@@ -1042,19 +1042,18 @@ function build(el, T) {
   key.position.set(3, 6, 4);
   scene.add(key);
   try {
-    window.finishLook &&
-      finishLook(T, R, scene, {
-        ds: 1,
-        env: 0.3,
-        night: 1,
-        cast: 1,
-        maxR: 6,
-        fin: 0,
-        once: 1,
-        bb: 0.3,
-        inten: 0.8,
-        sun: { light: key, w: 4.4, h: 4.4, at: [0, 0, 0], dist: 9, deep: 8, nb: 0.02 },
-      });
+    window.finishLook?.(T, R, scene, {
+      ds: 1,
+      env: 0.3,
+      night: 1,
+      cast: 1,
+      maxR: 6,
+      fin: 0,
+      once: 1,
+      bb: 0.3,
+      inten: 0.8,
+      sun: { light: key, w: 4.4, h: 4.4, at: [0, 0, 0], dist: 9, deep: 8, nb: 0.02 },
+    });
   } catch (e) {
     console.warn('gfin', e);
   }
@@ -1889,12 +1888,7 @@ function loop(now) {
 
 // Boxing: the punch and the bell
 function thump(v) {
-  if (v >= 0.5)
-    try {
-      window.PP && PP.hit('punch', v);
-    } catch (error) {
-      report(error);
-    }
+  if (v >= 0.5) attempt(() => window.PP?.hit('punch', v));
   /* hit */ try {
     const a = L.ac && L.ac();
     if (!a || L.muted) return;
@@ -2028,13 +2022,11 @@ function sync(S) {
   W.fx = W.fx.filter((x, i) => now - x.t < 900 && !W.fx.slice(i + 1).some(y => y.side === x.side)); // the newest word only
 }
 function dispose() {
-  try {
+  attempt(() => {
     cancelAnimationFrame(W.raf);
     W.R.dispose();
-    W.R.forceContextLoss && W.R.forceContextLoss();
-  } catch (error) {
-    report(error);
-  }
+    W.R.forceContextLoss?.();
+  });
   W = null;
 }
 
@@ -2047,9 +2039,9 @@ function bracket(S, p) {
   if (p.mode !== 'bracket') return '';
   const all = (p.pairs || []).map(
     (pr, i) =>
-      `<span class="${i === p.fi ? 'now' : i < p.fi ? 'done' : ''}">${pr.map(s => `<i style="--pc:${colOf(S, s)}">${L.av(s)}</i>${nm(S, s)}`).join(' vs ')}</span>`,
+      `<span class="${i === p.fi ? 'now' : i < p.fi ? 'done' : ''}">${pr.map(s => `<i style="--pc:${colOf(S, s)}">${L.av(s)}</i>${playerName(S, s)}`).join(' vs ')}</span>`,
   );
-  if (p.bye) all.push(`<span>${L.av(p.bye)} ${nm(S, p.bye)} waits for the next round</span>`);
+  if (p.bye) all.push(`<span>${L.av(p.bye)} ${playerName(S, p.bye)} waits for the next round</span>`);
   return `<h2>${p.pool.length === 2 && !p.bye ? 'The final' : 'Round ' + p.rnd}</h2><div class="bxbr">${all.join('')}</div>`;
 }
 function hud(S) {
@@ -2059,12 +2051,12 @@ function hud(S) {
     t = L.now();
   if (ph === 'setup')
     return `<div class="bxcard"><h1>Boxing</h1><p>${p.mode === 'fight' ? `${p.nRounds} round${p.nRounds > 1 ? 's' : ''}.` : `A knockout bracket of one-round fights for ${p.P.length}.`} Your phone is your gloves: tap left or right to jab, swipe up for an uppercut, sideways for a hook, hold both to guard. Tilt or tap the arrows to dodge, then punch right away for a counter.</p>
-      <div class="bxppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill">${nm(S, p.P[0])} presses Start</p></div>`;
+      <div class="bxppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${playerName(S, s)}</div>`).join('')}</div><p class="pill">${playerName(S, p.P[0])} presses Start</p></div>`;
   if (!f) return '';
   const bar = (s, c) => {
     const hp = f.hp[s],
       mx = f.max[s];
-    return `<div class="bxbar ${c}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="in"><div class="nm">${nm(S, s)}<i>${f.kd[s] ? `down ${f.kd[s]}` : ''}</i></div><div class="bxhp"><u style="width:${mx}%"></u><s style="width:${hp}%"></s><b class="${hp < 30 ? 'low' : hp < 60 ? 'mid' : ''}" style="width:${hp}%"></b></div></div></div>`;
+    return `<div class="bxbar ${c}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="in"><div class="nm">${playerName(S, s)}<i>${f.kd[s] ? `down ${f.kd[s]}` : ''}</i></div><div class="bxhp"><u style="width:${mx}%"></u><s style="width:${hp}%"></s><b class="${hp < 30 ? 'low' : hp < 60 ? 'mid' : ''}" style="width:${hp}%"></b></div></div></div>`;
   };
   const top =
     (ph === 'fight' || ph === 'bell' || ph === 'down' ? `<div class="bxmid"></div>` : '') +
@@ -2074,7 +2066,7 @@ function hud(S) {
   if (ph === 'intro')
     return (
       top +
-      `<div class="bxface"><div class="a" style="--pc:${colOf(S, f.a)}">${nm(S, f.a)}</div><em>VS</em><div class="b" style="--pc:${colOf(S, f.b)}">${nm(S, f.b)}</div></div>${p.mode === 'bracket' ? `<div class="bxnext">${bracket(S, p)}</div>` : ''}`
+      `<div class="bxface"><div class="a" style="--pc:${colOf(S, f.a)}">${playerName(S, f.a)}</div><em>VS</em><div class="b" style="--pc:${colOf(S, f.b)}">${playerName(S, f.b)}</div></div>${p.mode === 'bracket' ? `<div class="bxnext">${bracket(S, p)}</div>` : ''}`
     );
   if (ph === 'bell') return top + `<div class="bxbig"><b>ROUND ${f.round}</b><span>Get ready!</span></div>`;
   if (ph === 'down') {
@@ -2091,7 +2083,7 @@ function hud(S) {
       w = r.w === 'draw' ? null : r.w;
     return (
       top +
-      `<div class="bxcard bxwin"><h2>${r.how === 'KO' ? 'Knockout' : r.how === 'TKO' ? 'Three knockdowns' : w ? "Judges' decision" : 'Level on the cards'}</h2><h1>${w ? `${nm(S, w)} won!` : "It's a tie!"}</h1>${!w && r.adv && r.adv !== 'draw' ? `<p>The judges send ${nm(S, r.adv)} through</p>` : ''}<div class="bxsum"><b></b><b>${L.av(f.a)}</b><b>${L.av(f.b)}</b>${[
+      `<div class="bxcard bxwin"><h2>${r.how === 'KO' ? 'Knockout' : r.how === 'TKO' ? 'Three knockdowns' : w ? "Judges' decision" : 'Level on the cards'}</h2><h1>${w ? `${playerName(S, w)} won!` : "It's a tie!"}</h1>${!w && r.adv && r.adv !== 'draw' ? `<p>The judges send ${playerName(S, r.adv)} through</p>` : ''}<div class="bxsum"><b></b><b>${L.av(f.a)}</b><b>${L.av(f.b)}</b>${[
         ['Punches landed', f.landed],
         ['Counters', f.counters],
         ['Knockdowns', { [f.a]: f.kd[f.b], [f.b]: f.kd[f.a] }],
@@ -2118,7 +2110,7 @@ function hud(S) {
       (left > 0 && left <= 5 ? `<div class="bxlast">${left}</div>` : '') +
       fx +
       (f.round === 1 && t - (f.rEnd - (p.mode === 'fight' ? 60000 : 75000)) < 6000
-        ? `<div class="bxtip a">${nm(S, f.a)}: tap left or right to jab</div><div class="bxtip b">${nm(S, f.b)}: hold both sides to guard</div>`
+        ? `<div class="bxtip a">${playerName(S, f.a)}: tap left or right to jab</div><div class="bxtip b">${playerName(S, f.b)}: hold both sides to guard</div>`
         : '')
     );
   }
@@ -2134,7 +2126,7 @@ L.game('tvbox', {
   tv(el, S) {
     if (!el.querySelector('.bxtv')) {
       el.innerHTML = `<div class="bxtv"><canvas class="bxcv"></canvas><div class="bxhud"></div></div>`;
-      el.__hk = null;
+      el.drawnPage = null;
       if (W) dispose();
     }
     const h = el.querySelector('.bxhud');
@@ -2150,7 +2142,7 @@ L.game('tvbox', {
             const S2 = L.state;
             if (S2 && S2.key === 'tvbox') {
               sync(S2);
-              h.__hk = null;
+              h.drawnPage = null;
               paint(h, hud(S2));
             }
           })
@@ -2194,7 +2186,7 @@ L.game('tvbox', {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="waitbox">${L.fig(me, 'happy')}<b>Boxing</b><span>${nm(S, p.P[0])} starts the game.</span>${K.motionRow('punch', 'Tap the glove pads to punch.')}</div>`,
+          `<div class="waitbox">${L.fig(me, 'happy')}<b>Boxing</b><span>${playerName(S, p.P[0])} starts the game.</span>${K.motionRow('punch', 'Tap the glove pads to punch.')}</div>`,
         );
       return paint(
         el,
@@ -2214,13 +2206,14 @@ L.game('tvbox', {
     const rank = [...p.P]
       .sort((a, b) => (p.wins[b] || 0) - (p.wins[a] || 0))
       .map(
-        s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.wins[s] || 0} win${p.wins[s] === 1 ? '' : 's'}</b></div>`,
+        s =>
+          `<div>${L.av(s)}<span>${playerName(S, s)}</span><b>${p.wins[s] || 0} win${p.wins[s] === 1 ? '' : 's'}</b></div>`,
       )
       .join('');
     const out = (p.out || []).some(o => o.s === me);
     return paint(
       el,
-      `<div class="waitbox">${L.fig(me, out ? 'sad' : 'happy')}<b>${f && p.phase === 'result' && (f.a === me || f.b === me) ? (f.res && (f.res.w === me || f.res.adv === me) ? 'You won the fight!' : f.res && f.res.w === 'draw' && f.res.adv === 'draw' ? "It's a tie!" : 'Out of this one') : out ? 'Watch the rest' : 'Your fight is coming'}</b><span>${f ? `${nm(S, f.a)} vs ${nm(S, f.b)}` : ''}</span><div class="bxlist">${rank}</div></div>`,
+      `<div class="waitbox">${L.fig(me, out ? 'sad' : 'happy')}<b>${f && p.phase === 'result' && (f.a === me || f.b === me) ? (f.res && (f.res.w === me || f.res.adv === me) ? 'You won the fight!' : f.res && f.res.w === 'draw' && f.res.adv === 'draw' ? "It's a tie!" : 'Out of this one') : out ? 'Watch the rest' : 'Your fight is coming'}</b><span>${f ? `${playerName(S, f.a)} vs ${playerName(S, f.b)}` : ''}</span><div class="bxlist">${rank}</div></div>`,
     );
   },
   act(a, b) {
@@ -2235,19 +2228,17 @@ L.game('tvbox', {
 
 // Boxing: the phone: two gloves
 K.on(() => {
-  try {
+  attempt(() => {
     const S = L.state;
     if (S && S.key === 'tvbox') {
       const gm = document.getElementById('gm');
       if (gm) {
-        gm.__hk = null;
+        gm.drawnPage = null;
         gm.dataset.bx = '';
         GameViews.tvbox.ph(gm, S);
       }
     }
-  } catch (error) {
-    report(error);
-  }
+  });
 });
 
 const GLOVE = `<img class="bxglove" src="./art/box/glove.webp" alt="" draggable="false">`;
@@ -2296,7 +2287,7 @@ function gloves(el, S) {
     key = down ? 'down' : 'fight';
   if (el.dataset.bx !== key || !el.querySelector('.bxc')) {
     el.dataset.bx = key;
-    el.__hk = null;
+    el.drawnPage = null;
     if (PW) {
       PW.stop();
       PW = null;
@@ -2312,14 +2303,14 @@ function gloves(el, S) {
         e.preventDefault();
         m.classList.add('dn');
         L.g('mash');
-        L.buzz && L.buzz(12);
+        L.buzz?.(12);
       });
       m.addEventListener('pointerup', () => m.classList.remove('dn'));
       PW = TM.punchWatch({ can: () => true, thr: 11, shake: true, onPunch: () => L.g('mash') });
     } else {
       const foe = f.a === me ? f.b : f.a;
       el.innerHTML = `<div class="bxc" style="--pc:${colOf(S, me)};--foe:${colOf(S, foe)}">
-          <div class="bxvsbar"><span class="me">${L.av(me)}<b>You</b><div class="mhp"><i></i></div></span><em></em><span class="foe">${L.av(foe)}<b>${nm(S, foe)}</b><div class="mhp"><i></i></div></span></div>
+          <div class="bxvsbar"><span class="me">${L.av(me)}<b>You</b><div class="mhp"><i></i></div></span><em></em><span class="foe">${L.av(foe)}<b>${playerName(S, foe)}</b><div class="mhp"><i></i></div></span></div>
           <div class="bxdg"><button data-d="L">◀ Dodge</button><button data-d="B">▼ Duck</button><button data-d="R">Dodge ▶</button></div>
           <div class="bxpads"><div class="bxpad" data-h="L">${GLOVE}<b>Left</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div><div class="bxpad" data-h="R">${GLOVE}<b>Right</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div></div>
           <div class="bxinfo">Hold both to guard</div><div class="bxmo"></div></div>`;
@@ -2343,7 +2334,7 @@ function gloves(el, S) {
       const punch = (h, type, how) => {
         if (!fighting()) return;
         L.g('punch', { h, type, how });
-        L.buzz && L.buzz(type === 'jab' ? 20 : [20, 20, 40]);
+        L.buzz?.(type === 'jab' ? 20 : [20, 20, 40]);
         info.textContent =
           (h === 'L' ? 'Left ' : 'Right ') +
           (type === 'upper' ? 'uppercut!' : type) +
@@ -2393,7 +2384,7 @@ function gloves(el, S) {
           e.preventDefault();
           if (fighting()) {
             L.g('dodge', { d: b.dataset.d });
-            L.buzz && L.buzz(15);
+            L.buzz?.(15);
             info.textContent = 'Dodge! Punch now for a counter';
           }
         }),
@@ -2448,8 +2439,8 @@ function gloves(el, S) {
     feel(el, f, me);
     const mh = el.querySelector('.bxmo'),
       mr = K.motionRow('punch', 'Tap the glove pads to punch.');
-    if (mh && mh.__h !== mr) {
-      mh.__h = mr;
+    if (mh && mh.drawnHtml !== mr) {
+      mh.drawnHtml = mr;
       mh.innerHTML = mr;
     }
   }

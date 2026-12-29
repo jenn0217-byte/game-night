@@ -11,16 +11,14 @@ if (/[?&]arcparty=/.test(location.search)) {
     document.body.classList.add('ingame'); // the game measures the page once: it must be full width already
     me = 'p1';
     // the player on this phone plays as their own character, in their own colour
-    try {
+    attempt(() => {
       const { state, seat } = parent.L,
         own = state.chars && state.chars[seat];
       if (seat === 'p2') me = 'p2';
       if (own) window.chars = { [me]: own };
       const colour = state.chars && state.chars.cols && state.chars.cols[seat];
       if (colour) document.documentElement.style.setProperty(`--${me}c`, colour);
-    } catch (e) {
-      report(e);
-    }
+    });
     const g = {
       id: 'arcparty',
       type: k,
@@ -36,11 +34,7 @@ if (/[?&]arcparty=/.test(location.search)) {
     route = { screen: 'game', id: 'arcparty' };
     ARS = { gid: 'arcparty', key: k, on: true, counts: true, seed: sd };
     const post = o => {
-      try {
-        parent.postMessage(Object.assign({ ap: 1, k }, o), '*');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => parent.postMessage(Object.assign({ ap: 1, k }, o), '*'));
     };
     let last = -1,
       sent = 0;

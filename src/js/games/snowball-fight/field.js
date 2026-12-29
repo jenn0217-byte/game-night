@@ -156,11 +156,9 @@ const sfBest = {
     return +Saved.get('gn-snow-best') || 0;
   },
   set(v) {
-    try {
+    attempt(() => {
       if (v > sfBest.get()) Saved.set('gn-snow-best', String(v));
-    } catch (e) {
-      report(e);
-    }
+    });
   },
 };
 let SnowballState = null;
@@ -221,12 +219,7 @@ function sfLivePath(id, p) {
   return 'live/' + id + '_' + p;
 }
 function sfNew(g) {
-  if (SnowballState && SnowballState.unsub)
-    try {
-      SnowballState.unsub();
-    } catch (e) {
-      report(e);
-    }
+  if (SnowballState && SnowballState.unsub) attempt(() => SnowballState.unsub());
   SnowballState = {
     id: g.id,
     mode: 'menu',
@@ -253,7 +246,7 @@ function sfNew(g) {
     loop: 0,
   };
 }
-try {
+attempt(() => {
   const st = document.createElement('style');
   st.textContent =
     '@media (orientation:landscape){body.gn-sfwide .wrap{max-width:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}@media (orientation:landscape) and (max-height:480px){.sfov{padding-bottom:1%!important;gap:6px!important}}';
@@ -265,9 +258,7 @@ try {
     const g = cur && cur();
     if (g && g.type === 'bb' && document.getElementById('sfcv')) setTimeout(() => sfMount(g), 60);
   });
-} catch (e) {
-  report(e);
-}
+});
 function sfMount(g) {
   const cv = document.getElementById('sfcv');
   if (!cv) return;
@@ -328,11 +319,7 @@ function sfMount(g) {
       if (!document.getElementById('sfcv') || SnowballState !== S) {
         S.loop = 0;
         if (S.unsub && SnowballState !== S) {
-          try {
-            S.unsub();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => S.unsub());
           S.unsub = null;
         }
         return;
@@ -374,11 +361,7 @@ function sfInput(cv) {
     const S = SnowballState;
     if (!S || !['play', 'level', 'count'].includes(S.phase) || S.press) return;
     e.preventDefault();
-    try {
-      cv.setPointerCapture(e.pointerId);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => cv.setPointerCapture(e.pointerId));
     const [x, y] = sfToW(e);
     let on = -1,
       best = (S.gifts || []).some(g => Math.hypot(g.x - x, g.y - 2 - y) < 4) ? 0 : 7.5;
@@ -392,7 +375,7 @@ function sfInput(cv) {
     });
     if (on >= 0 && on !== S.sel) {
       S.sel = on;
-      gnSfx('tap');
+      playSound('tap');
     }
     S.press = { id: e.pointerId, x, y, t: performance.now(), on: on >= 0, chg: false };
   });
@@ -560,7 +543,7 @@ function sfHit(K, b, T, n) {
     if (K.mine) {
       S.shakeT = T;
       S.dirty = true;
-      gnImpact('light');
+      hitFeel('light');
     }
     if (K.hits >= (K.mh || SF.HITS)) {
       K.down = 1;
@@ -594,7 +577,7 @@ function sfSplash(b, x, y, T, skip) {
   }
 }
 function sfSnd(k) {
-  try {
+  attempt(() => {
     const A = window.gameAudio || (window.gameAudio = new (window.AudioContext || window.webkitAudioContext)()),
       t = A.currentTime;
     if (!A.__nz) {
@@ -649,7 +632,5 @@ function sfSnd(k) {
       tone(784, 784, 0.18, 0.07, 'sine');
       tone(1046, 1046, 0.3, 0.07, 'sine', 0.14);
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 }

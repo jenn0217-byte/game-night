@@ -473,7 +473,7 @@
     if (phEl.dataset.g === 'gp' && phEl.__key === key) return;
     phEl.dataset.g = 'gp';
     phEl.__key = key;
-    phEl.__h = null;
+    phEl.drawnHtml = null;
     const tipN = +(localStorage.gpTipN || 0);
     phEl.innerHTML = `<div class="gptip"${tipN >= 3 && humans.size < 2 ? ' style="display:none"' : ''}>${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Pull back anywhere, let go to putt</div><div class="gpring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><div class="gpfing"></div>`;
     AIM = { dir: p.aim != null ? p.aim : 0, seat: c, sent: 0, pend: 0 };
@@ -637,8 +637,8 @@
     });
   }
   function paintIf(el, h) {
-    if (el.__h === h) return;
-    el.__h = h;
+    if (el.drawnHtml === h) return;
+    el.drawnHtml = h;
     el.innerHTML = h;
   }
   function setupCard(s) {
@@ -675,7 +675,7 @@
                 ? 'You won!'
                 : L.esc(names[w]) + ' won!'
               : L.esc(names[w] || 'The computer') + ' won!';
-    const h0 = phEl.__h;
+    const h0 = phEl.drawnHtml;
     paintIf(
       phEl,
       `<div class="g3over">${window.GamePlayers3d && GamePlayers3d.overlay ? `<div class="g3fig${P.length > 2 ? ' lo' : ''}"></div>` : ''}<h1>${head}</h1><p>${L.esc(L.past ? L.past(over.summary) : over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`,
@@ -684,7 +684,7 @@
     document.body.dataset.ph = 'over';
     /* the winner celebrates, you stand beside them */
     const box = phEl.querySelector('.g3fig');
-    if (box && phEl.__h !== h0)
+    if (box && phEl.drawnHtml !== h0)
       try {
         const O = GamePlayers3d.overlay(box),
           k = { h: 4.3 };
@@ -798,7 +798,7 @@
   });
   function start(opts) {
     over = null;
-    phEl.__h = null;
+    phEl.drawnHtml = null;
     phEl.__key = null;
     keep.start(
       {

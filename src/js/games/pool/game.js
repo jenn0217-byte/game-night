@@ -332,7 +332,7 @@ function poolResolve(g, s, from) {
           : `${nameOf(me)} missed`;
   return patch;
 }
-function wk88Drop(st, d, g, now) {
+function noteBallIn(st, d, g, now) {
   if (!g) return;
   const by = g.turn,
     mine = by === me,
@@ -352,7 +352,7 @@ function wk88Drop(st, d, g, now) {
       t = k.__w === 1 ? (mine ? 'Nice shot!' : 'It’s in!') : k.__w === 2 ? 'Two in one!' : k.__w + ' in one!';
     } else t = 'Wrong ball';
   }
-  st.w88 = {
+  st.ballNote = {
     t,
     ok,
     x: Math.max(26, Math.min(74, d.px)),
@@ -362,22 +362,17 @@ function wk88Drop(st, d, g, now) {
     t0: now,
     c: bcol(d.n) || '#fff',
   };
-  if (ok && mine)
-    try {
-      gnFx('pop', { vol: 0.6, pitch: 1 + 0.12 * (k.__w || 1) });
-    } catch (e) {
-      report(e);
-    }
+  if (ok && mine) attempt(() => playEffect('pop', { vol: 0.6, pitch: 1 + 0.12 * (k.__w || 1) }));
 }
-function wk88Draw(c, st, now) {
-  const w = st.w88;
+function drawBallNote(c, st, now) {
+  const w = st.ballNote;
   if (!w) return;
   const a = (now - w.t0) / 1000;
   if (a > 1.7) {
-    st.w88 = null;
+    st.ballNote = null;
     return;
   }
-  let rm = GN_RM;
+  let rm = LESS_MOTION;
   c.save();
   if (w.ok && a < 0.75 && !rm) {
     const e = 1 - (1 - a / 0.75) * (1 - a / 0.75);
@@ -1309,11 +1304,7 @@ G.pool = {
           st.ptr = e.pointerId;
           st.last = toW(e);
           st.gest = true;
-          try {
-            el.setPointerCapture(e.pointerId);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => el.setPointerCapture(e.pointerId));
           G.pool.cv.down(cv, st.last, cur());
         },
         { passive: false },
@@ -1392,8 +1383,8 @@ G.pool = {
           const d = st.sim.drops.shift();
           d.t0 = now;
           st.drops.push(d);
-          wk88Drop(st, d, cur(), now);
-          setTimeout(() => gnFx('clunk', { vol: 0.9 }), 150);
+          noteBallIn(st, d, cur(), now);
+          setTimeout(() => playEffect('clunk', { vol: 0.9 }), 150);
           navigator.vibrate(d.n === 8 ? 40 : 22);
         }
         if (st.sim.done) {
@@ -1534,8 +1525,8 @@ G.pool = {
         const pw = st.power;
         if (pw > 0.04) {
           st.strike = { t0: performance.now(), pow: pw, from: pw };
-          gnFx('clack', { pitch: 0.8 + pw * 0.4, vol: 0.5 + pw * 0.6 });
-          if (pw > 0.8) setTimeout(() => gnImpact('light'), 110);
+          playEffect('clack', { pitch: 0.8 + pw * 0.4, vol: 0.5 + pw * 0.6 });
+          if (pw > 0.8) setTimeout(() => hitFeel('light'), 110);
         } else st.power = 0;
       } else if (m === 'gear') {
         const al = poolAimPref();
@@ -1579,7 +1570,7 @@ G.pool = {
           .join('.'),
       ].join('|');
       {
-        const k2 = key + wkAv();
+        const k2 = key + avatarKey();
         if (st.sceneKey !== k2) {
           st.scene = poolSceneLayer(cv, g, sc);
           st.sceneKey = k2;
@@ -1704,7 +1695,7 @@ G.pool = {
         poolCapsule(c, 50, 95, g.winner === me ? 'You won!' : `${nameOf(g.winner)} won!`, g.winner === me);
       else if (active && g.turn !== me && !sim)
         poolCapsule(c, 50, 28, String(nameOf(g.turn)).replace(/^Bot (?=\S)/, '') + ' is aiming', false);
-      else if (st.pending && !st.w88 && !(typeof VB !== 'undefined' && VB.BOTN && VB.BOTN.includes(nameOf(opp))))
+      else if (st.pending && !st.ballNote && !(typeof VB !== 'undefined' && VB.BOTN && VB.BOTN.includes(nameOf(opp))))
         poolCapsule(c, 50, 28, 'Sent', false);
       else if (active && g.turn === me && !sim) {
         const hand = G.pool.canPlace(g) && g.lastShot;
@@ -1722,10 +1713,10 @@ G.pool = {
           poolCapsule(c, 50, 118, 'Drag on the table to aim', false);
       }
       c.restore();
-      if (st.w88) {
+      if (st.ballNote) {
         c.save();
         c.translate(poolDim.dx + PTX, poolDim.dy + PTY);
-        wk88Draw(c, st, now);
+        drawBallNote(c, st, now);
         c.restore();
       }
       /* left: power meter fill (blue, bottom-up) + the cue inside it */
@@ -1831,11 +1822,7 @@ G.pool = {
   async act(a, t, g) {
     if (a === 'pool-start' || a === 'pool-again') return this.start();
     if (a === 'pool-aim') {
-      try {
-        Saved.set('gn2-pool-aim', t.dataset.v);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => Saved.set('gn2-pool-aim', t.dataset.v));
       closeModal();
       return;
     }

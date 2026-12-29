@@ -902,11 +902,7 @@
       r.p.play(MOOD[mood] || 'idle');
       if (opt && opt.part != null) r.p.seek(opt.part); // the game drives this move
     }
-    try {
-      react(r.p, mood);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => react(r.p, mood));
     r.wrap.visible = true;
     return r.wrap;
   }
@@ -1206,16 +1202,15 @@
       pt = bh.g.localToWorld(new T.Vector3(0, -bh.r * 0.27, 0));
     const pl = new T.Plane().setFromNormalAndCoplanarPoint(up.clone().negate(), pt);
     for (const m of p.hairM || [])
-      m &&
-        m.traverse(o => {
-          if (!o.material) return;
-          const cp = x => {
-            const y = x.clone();
-            y.clippingPlanes = [pl];
-            return y;
-          };
-          o.material = Array.isArray(o.material) ? o.material.map(cp) : cp(o.material);
-        });
+      m?.traverse(o => {
+        if (!o.material) return;
+        const cp = x => {
+          const y = x.clone();
+          y.clippingPlanes = [pl];
+          return y;
+        };
+        o.material = Array.isArray(o.material) ? o.material.map(cp) : cp(o.material);
+      });
   }
   function crop(cv) {
     const x = cv.getContext('2d'),
@@ -1391,11 +1386,7 @@
         const loop = now => {
           if (!cv.isConnected) {
             R.dispose();
-            try {
-              R.forceContextLoss();
-            } catch (error) {
-              report(error);
-            }
+            attempt(() => R.forceContextLoss());
             // overlay
             return;
           }

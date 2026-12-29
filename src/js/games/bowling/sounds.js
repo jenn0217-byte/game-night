@@ -8,8 +8,8 @@ const bwSnd = {
   },
   roll(TR, sp) {
     const A = this.ac();
-    gnFx('thunk', { pitch: 0.45, vol: 0.8 });
-    gnImpact('light');
+    playEffect('thunk', { pitch: 0.45, vol: 0.8 });
+    hitFeel('light');
     if (!A) return;
     const t = A.currentTime,
       len = TR + 0.15,
@@ -66,14 +66,14 @@ const bwSnd = {
       const k = Object.keys(pl.falls || {}).length;
       if (k) {
         this.crash(k);
-        gnFx('clank', { pitch: 0.7, vol: 0.5 });
+        playEffect('clank', { pitch: 0.7, vol: 0.5 });
       }
     }
     for (const i in pl.falls || {}) {
       const fl = pl.falls[i];
       if (!S.pins[i] && t1 >= fl.t0) {
         S.pins[i] = 1;
-        gnFx(Math.random() < 0.5 ? 'clack' : 'tok', { pitch: 0.8 + Math.random() * 0.6, vol: 0.45 });
+        playEffect(Math.random() < 0.5 ? 'clack' : 'tok', { pitch: 0.8 + Math.random() * 0.6, vol: 0.45 });
       }
     }
   },

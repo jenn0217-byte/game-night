@@ -3,10 +3,10 @@
   const N = ARC.snake;
   if (!N) return;
   const fx = (k, o) => {
-      gnFx(k, o);
+      playEffect(k, o);
     },
     RM = () => {
-      return GN_RM;
+      return LESS_MOTION;
     };
   const spot = S => {
     let p,

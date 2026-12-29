@@ -51,7 +51,7 @@ const qSpot = (S, L, q) =>
                     })()
                   : null;
 window.dinerGuestQueue = (c, S, L) => {
-  try {
+  attempt(() =>
     S.fl.forEach(F => {
       if (F.walk) return;
       const fy = F.y * S.H;
@@ -81,10 +81,8 @@ window.dinerGuestQueue = (c, S, L) => {
           c.restore();
         }
       });
-    });
-  } catch (e) {
-    report(e);
-  }
+    }),
+  );
   const F = S.fl[S.meI];
   if (!F) return;
   F.q.forEach((q, k) => {
@@ -346,13 +344,11 @@ window.dinerClockAndScore = (c, S, L, W, t) => {
 /* signs on the things you tap, a ripple where you tapped */
 
 D.tapWithRipple = function (S, p0) {
-  try {
+  attempt(() => {
     const p = toL(S, p0);
     (S.rip = S.rip || []).push({ x: p.x, y: p.y, t: performance.now() });
     if (S.rip.length > 6) S.rip.shift();
-  } catch (e) {
-    report(e);
-  }
+  });
   return D.tapFloor(S, p0);
 };
 
@@ -584,7 +580,7 @@ const UPICO = {
 };
 const tile = (act, ico, ttl, sub, extra) =>
   `<button data-act="${act}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #2A2035;border-radius:18px;background:#fff;padding:12px 14px;margin:0 0 8px;font:inherit;color:#2A2035;box-shadow:0 3px 0 #2A2035;cursor:pointer"><span style="font-size:1.7rem;line-height:1">${ico}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:1.05rem">${ttl}</b><small style="display:block;color:#6C6A78;font-weight:700">${sub}</small></span>${extra || ''}<span style="font-weight:900;font-size:1.2rem">›</span></button>`;
-const wkF5 = n => {
+const levelFlag = n => {
   if (typeof ava !== 'function') return n > 1 ? '👯' : '🍽️';
   const o = me === 'p2' ? 'p1' : 'p2';
   return `<span class="wk5f"><i>${ava(me)}</i>${n > 1 ? `<i>${ava(o)}</i>` : ''}</span>`;
@@ -594,7 +590,7 @@ const homeCard = () => {
     tot = m => Object.values((P[m] || {}).s || {}).reduce((a, b) => a + b, 0),
     pill = n =>
       `<span style="background:#FFF5CC;border-radius:99px;padding:3px 9px;font-weight:900;font-size:.8rem;white-space:nowrap">★ ${n}</span>`;
-  return `<div style="width:100%;margin:6px 0 4px">${tile('diner-solo', wkF5(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', wkF5(2), 'Together', 'One diner, two waitresses, live', pill(tot('co') + ' / 180'))}</div><div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">Or a quick match</div><p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`;
+  return `<div style="width:100%;margin:6px 0 4px">${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two waitresses, live', pill(tot('co') + ' / 180'))}</div><div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">Or a quick match</div><p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`;
 };
 const picker2 = mode => {
   const P = dnProg(),

@@ -3,7 +3,7 @@
   const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {});
   const P = () => performance.now();
   const fx = (k, o) => {
-    if (!document.hidden) gnFx(k, o);
+    if (!document.hidden) playEffect(k, o);
   };
   /*
    * no buzz before the first touch on this page (Chrome logs a blocked vibrate as an error, e.g.
@@ -45,7 +45,7 @@
     ENDAT = '';
   function punch(el) {
     try {
-      if (GN_RM || !el.animate) return;
+      if (LESS_MOTION || !el.animate) return;
       el.animate(
         [
           { transform: 'scale(1.75)', opacity: 0.35 },
@@ -71,11 +71,9 @@
       const g = cur();
       if (GO && g && GO.id === g.id) return false;
       GO = { id: g && g.id, t: P() };
-      try {
+      attempt(() => {
         if (window.WordSearchHud) WordSearchHud.go = GO;
-      } catch (e) {
-        report(e);
-      }
+      });
       fx('coin', { pitch: 1.25 });
       fx('whoosh', { vol: 0.5 });
       buzz([30, 40, 60]);
@@ -124,11 +122,9 @@
     WordSearchDraw.bell();
     setTimeout(() => WordSearchDraw.bell({ vol: 0.8 }), 190);
     buzz([40, 60, 40]);
-    try {
+    attempt(() => {
       if (document.getElementById('ws-mid')) wsMsg('TIME’S UP!', 'wsn', 1300);
-    } catch (e) {
-      report(e);
-    }
+    });
     setTimeout(() => {
       if (window.WordSearchHud && WordSearchHud.oneEndRender && window.WordSearchDraw && WordSearchDraw.inBeat) return;
       const c = cur();
@@ -143,7 +139,7 @@
 
   around(wsMsg, (next, ...args) => {
     const [, cls] = args;
-    try {
+    attempt(() => {
       if (typeof cls === 'string' && /^opp\b/.test(cls)) {
         if (/\blost\b/.test(cls)) {
           fx('thunk');
@@ -153,9 +149,7 @@
           buzz(20);
         }
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return next(...args);
   });
 
@@ -184,7 +178,7 @@
           );
         }
         const c = document.getElementById('ws-grid');
-        if (c && el < 500 && !GN_RM && !c.__hrip) {
+        if (c && el < 500 && !LESS_MOTION && !c.__hrip) {
           c.classList.add('wsrip');
           c.style.animationDelay = `-${Math.round(el)}ms`;
           setTimeout(() => {
@@ -254,7 +248,7 @@
           fx('coin', { pitch: 1.12 });
           setTimeout(() => fx('pop', { pitch: 1.5 }), 120);
           buzz([20, 40, 40]);
-          gnSparkle && gnSparkle(document.getElementById('ws-board'), 10);
+          sparkleOver && sparkleOver(document.getElementById('ws-board'), 10);
         }, 170);
       }
     }
@@ -293,7 +287,7 @@
 
   /* the line under the HUD pill (every screen without the status capsule) */
   function fit(el) {
-    try {
+    attempt(() => {
       el.style.fontSize = '';
       el.style.whiteSpace = '';
       let fs = parseFloat(getComputedStyle(el).fontSize);
@@ -302,9 +296,7 @@
         el.style.fontSize = fs + 'px';
       }
       if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   function line(g) {
     const mid = document.querySelector('#view .wgw.ws .wgmid');
@@ -383,27 +375,23 @@
 
   around(go, (next, ...args) => {
     const [id] = args;
-    try {
+    attempt(() => {
       const t = document.getElementById('toast');
       if (t && !t.hidden) {
         const info = window.lastToastAt || {},
           ng = games.find(x => x.id === id);
         if (info.gid || (ng && ng.type === 'ws')) t.hidden = true;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return next(...args);
   });
   /* a game you watched end on its own screen is not announced again from the next game */
 
   around(shellGame, (next, ...args) => {
     const [g] = args;
-    try {
+    attempt(() => {
       if (g && g.status === 'done') ANN.add(g.id + 'done');
-    } catch (e) {
-      report(e);
-    }
+    });
     return next(...args);
   });
 
@@ -431,7 +419,7 @@ window.sayAchievement = function (msg) {
       else if (!clear) clear = Date.now();
       if (clear && Date.now() - clear >= 600 && Date.now() - t0 >= 2600) {
         toast(msg);
-        gnSfx('ding');
+        playSound('ding');
         return;
       }
       if (Date.now() - t0 < 900000) setTimeout(tick, 300);

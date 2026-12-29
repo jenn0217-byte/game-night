@@ -37,7 +37,7 @@ const can = (() => {
   }
 })();
 // the phone app clicks softly on every choice; next to the big screen the phone stays quiet
-const tapSound = () => window.gnSfx && window.gnSfx('tap');
+const tapSound = () => window.playSound?.('tap');
 let off = false;
 function load() {
   if (!can) return Promise.resolve(null);
@@ -599,7 +599,7 @@ function randLook(L) {
 
 // Character maker: the figure waves, and changes clothes without being built again
 const hello = () => {
-  try {
+  attempt(() => {
     if (P && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const p = P;
       p.play('wave', {
@@ -608,9 +608,7 @@ const hello = () => {
         },
       });
     }
-  } catch (error) {
-    report(error);
-  }
+  });
 };
 /*
  * change the same figure instead of building a new one; new hair is put on once its file is here,
@@ -871,11 +869,7 @@ function liveSrc(kind, v) {
 const liveStop = () => {
   clearTimeout(liveT);
   if (S) {
-    try {
-      S.dispose();
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => S.dispose());
     S = null;
   }
   LIVE.clear();
@@ -1163,11 +1157,7 @@ function panel() {
     if (pt.skinrow) h += skinRow();
     if (pt.ready) h += readyTiles();
     if (pt.host) {
-      try {
-        h += window.makerPanel(pt.host);
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => (h += window.makerPanel(pt.host)));
     }
     if (pt.note) h += `<p class="chnote">${pt.note}</p>`;
     if (pt.shopt) {
@@ -1245,12 +1235,12 @@ const ICO = {
   rr: SV('<path d="M20 4v6h-6"/><path d="M19 15a8 8 0 1 1-1.5-8.5L20 10"/>'),
 };
 const PART = { eyes: 'eyes', brows: 'brows', nose: 'nose', mouth: 'mouth' };
-function mvKeys() {
+function moveKeys() {
   const pt = (TABS[tab].parts ? TABS[tab].parts() : []).find(x => x.mv);
   return pt ? pt.mv.map(x => x[0]) : null;
 }
 function pads() {
-  const K = G && mvKeys();
+  const K = G && moveKeys();
   if (!K) return '';
   const L = c3(),
     B = (k, d, ic, n) => {
@@ -1287,7 +1277,7 @@ function pads() {
   );
 }
 function hint() {
-  const K = G && mvKeys();
+  const K = G && moveKeys();
   return K
     ? 'Drag the ' + PART[tab] + ' to move' + (K.some(k => /Size$/.test(k)) ? ' · pinch to resize' : '')
     : 'Drag to turn';
@@ -1299,7 +1289,7 @@ function repads() {
   if (p) p.innerHTML = pads();
   const h = x.querySelector('.maker-hint');
   if (h) h.textContent = hint();
-  x.classList.toggle('maker-mvon', !!mvKeys());
+  x.classList.toggle('maker-mvon', !!moveKeys());
 }
 function step(k, d) {
   const L = c3(),
@@ -1369,7 +1359,7 @@ function rebuild() {
 }
 function frame(dt) {
   const H = G.height,
-    mv = !!mvKeys(),
+    mv = !!moveKeys(),
     want = TABS[tab].head ? (mv ? 1.32 : 1) : 0;
   zoom += (want - zoom) * Math.min(1, dt * 6);
   if (mv && !drag) yaw += (0 - yaw) * Math.min(1, dt * 8); // moving face parts: face the player
@@ -1443,12 +1433,7 @@ function stage() {
   if (!cv) return;
   const T = G.T;
   if (!R || R.domElement !== cv) {
-    if (R)
-      try {
-        R.dispose();
-      } catch (error) {
-        report(error);
-      }
+    if (R) attempt(() => R.dispose());
     R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     R.debug.checkShaderErrors = false;
     R.firstFrame = 1;
@@ -1481,7 +1466,7 @@ function stage() {
     cv.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      const K = mvKeys();
+      const K = moveKeys();
       if (pin && pts.size === 2 && K) {
         const kS = K.find(k => /Size$/.test(k));
         const [a, b] = [...pts.values()],
@@ -1707,16 +1692,8 @@ window.CharacterModel = {
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
     if (P) {
-      try {
-        P.dispose();
-      } catch (error) {
-        report(error);
-      }
-      try {
-        G.people.delete(P);
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => P.dispose());
+      attempt(() => G.people.delete(P));
     }
     P = null;
     pk = '';

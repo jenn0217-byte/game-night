@@ -64,7 +64,7 @@ async function gamePage(address) {
     paint();
   }
   async function load() {
-    const room = window.GN_ROOM;
+    const room = window.FAMILY_ROOM;
     if (!room || T.busy) return;
     if (T.room === room && Date.now() - T.at < 120000) {
       if (Date.now() - T.pingAt > 30000) ping();
@@ -109,7 +109,7 @@ async function gamePage(address) {
       u.searchParams.set('from', 'app');
       if (k && /^[a-z0-9]{2,20}$/.test(k)) u.searchParams.set('game', k);
       u.searchParams.set('app', location.origin + location.pathname);
-      gnSfx('start');
+      playSound('start');
       const leave = () => {
         location.href = u.href;
       };
@@ -156,11 +156,7 @@ window.IslandGame = {
   open: async function () {
     try {
       if (document.getElementById('gisl')) return;
-      try {
-        closeModal();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => closeModal());
       const o = document.createElement('div');
       o.id = 'gisl';
       o.innerHTML = '<div class="g3dload"><b>Lavi Island</b><span>Rowing over…</span></div>';
@@ -170,15 +166,13 @@ window.IslandGame = {
         cfg = {
           me: id,
           names: { p1: nm('p1'), p2: nm('p2') },
-          room: window.GN_ROOM || null,
+          room: window.FAMILY_ROOM || null,
           key: (window.firebaseTools || {}).apiKey || null,
         };
-      try {
+      attempt(() => {
         const c = CH.get(id);
         if (c && c.c3) cfg.ch = c;
-      } catch (e) {
-        report(e);
-      }
+      });
       const q = new URLSearchParams();
       q.set('cfg', JSON.stringify(cfg));
       q.set('root', window.models3dRoot || new URL('c3d/', location.href).href);
@@ -212,12 +206,10 @@ window.IslandGame = {
         const l = o.querySelector('.g3dload');
         if (l) setTimeout(() => l.remove(), 900);
       });
-      try {
+      attempt(() => {
         history.pushState({ gisl: 1 }, '');
         Visit.set('gn-on-island', '1');
-      } catch (e) {
-        report(e);
-      }
+      });
     } catch (e) {
       console.error('isl', e);
       IslandGame.close();
@@ -227,11 +219,7 @@ window.IslandGame = {
   close: function () {
     const o = document.getElementById('gisl');
     if (o) o.remove();
-    try {
-      render();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => render());
   },
 };
 addEventListener('message', e => {
@@ -252,7 +240,7 @@ document.addEventListener(
     if (!b) return;
     e.stopPropagation();
     e.preventDefault();
-    gnSfx('start');
+    playSound('start');
     IslandGame.open();
   },
   true,
@@ -261,24 +249,18 @@ window.GolfOnPhone = {
   open: async function (opt) {
     try {
       if (document.getElementById('g3d')) return;
-      try {
-        closeModal();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => closeModal());
       const o = document.createElement('div');
       o.id = 'g3d';
       o.innerHTML = '<div class="g3dload"><b>Mini Golf</b><span>Mowing the course…</span></div>';
       document.body.appendChild(o);
       let h = await gamePage('golf3d/page.html');
       const q = new URLSearchParams();
-      try {
+      attempt(() => {
         q.set('me', me || 'p1');
         q.set('name', (typeof nm === 'function' ? nm(me) : '') || '');
         if (opt && opt.keep) q.set('keep', '1');
-      } catch (e) {
-        report(e);
-      }
+      });
       const base = new URL('golf3d/', location.href).href;
       h = h.replace(
         '<head>',
@@ -293,11 +275,7 @@ window.GolfOnPhone = {
         const l = o.querySelector('.g3dload');
         if (l) setTimeout(() => l.remove(), 600);
       });
-      try {
-        history.pushState({ g3d: 1 }, '');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => history.pushState({ g3d: 1 }, ''));
     } catch (e) {
       console.error('g3d', e);
       GolfOnPhone.close();
@@ -307,11 +285,7 @@ window.GolfOnPhone = {
   close: function () {
     const o = document.getElementById('g3d');
     if (o) o.remove();
-    try {
-      render();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => render());
   },
 };
 addEventListener('message', e => {
@@ -332,7 +306,7 @@ document.addEventListener(
     if (!b) return;
     e.stopPropagation();
     e.preventDefault();
-    gnSfx('start');
+    playSound('start');
     GolfOnPhone.open();
   },
   true,
@@ -356,24 +330,18 @@ window.TennisOnPhone = {
   open: async function (opt) {
     try {
       if (document.getElementById('tn3d')) return;
-      try {
-        closeModal();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => closeModal());
       const o = document.createElement('div');
       o.id = 'tn3d';
       o.innerHTML = '<div class="g3dload"><b>Tennis</b><span>Rolling out the court…</span></div>';
       document.body.appendChild(o);
       let h = await gamePage('tennis3d/page.html');
       const q = new URLSearchParams();
-      try {
+      attempt(() => {
         q.set('me', me || 'p1');
         q.set('name', (typeof nm === 'function' ? nm(me) : '') || '');
         if (opt && opt.keep) q.set('keep', '1');
-      } catch (e) {
-        report(e);
-      }
+      });
       const base = new URL('tennis3d/', location.href).href;
       h = h.replace(
         '<head>',
@@ -388,16 +356,8 @@ window.TennisOnPhone = {
         const l = o.querySelector('.g3dload');
         if (l) setTimeout(() => l.remove(), 900);
       });
-      try {
-        history.pushState({ tn3d: 1 }, '');
-      } catch (e) {
-        report(e);
-      }
-      try {
-        window.TvLink && TvLink._load && TvLink._load();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => history.pushState({ tn3d: 1 }, ''));
+      attempt(() => window.TvLink?._load?.());
     } catch (e) {
       console.error('tn3d', e);
       TennisOnPhone.close();
@@ -407,11 +367,7 @@ window.TennisOnPhone = {
   close: function () {
     const o = document.getElementById('tn3d');
     if (o) o.remove();
-    try {
-      render();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => render());
   },
 };
 addEventListener('message', e => {
@@ -441,7 +397,7 @@ document.addEventListener(
     if (!b) return;
     e.stopPropagation();
     e.preventDefault();
-    gnSfx('start');
+    playSound('start');
     TennisOnPhone.open();
   },
   true,
@@ -519,11 +475,7 @@ document.addEventListener(
       if (document.getElementById('tv3d')) return;
       const tk = K[pk];
       if (!tk) return;
-      try {
-        closeModal();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => closeModal());
       const T = (G[pk] || {}).title || pk,
         o = document.createElement('div');
       o.id = 'tv3d';
@@ -539,12 +491,10 @@ document.addEventListener(
         q.set('solo', '1');
         q.set('duel', opt.duel);
       }
-      try {
+      attempt(() => {
         q.set('look', me || 'p1');
         q.set('name', nameOf(me) || 'You');
-      } catch (e) {
-        report(e);
-      }
+      });
       const base = new URL('tv3d/', location.href).href;
       h = h.replace(
         '<head>',
@@ -566,11 +516,7 @@ document.addEventListener(
         t: Date.now(),
         duel: opt.duel || null,
       };
-      try {
-        history.pushState({ tv3d: 1 }, '');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => history.pushState({ tv3d: 1 }, ''));
     } catch (e) {
       console.error('tv3d', e);
       close();
@@ -581,21 +527,13 @@ document.addEventListener(
     const o = document.getElementById('tv3d');
     if (o) o.remove();
     cur = null;
-    try {
-      render();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => render());
   }
   function pay(d) {
     if (!cur || cur.paid) return;
     const D = store && store.db;
     let sh = false;
-    try {
-      sh = !!shared;
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (sh = !!shared));
     const rs = realSeat(),
       g = cur,
       t = Date.now();
@@ -623,11 +561,7 @@ document.addEventListener(
 
     if (rs !== 'p1' && rs !== 'p2') return;
     if (!D || !sh) {
-      try {
-        GameOutbox.later('t3-' + id, doc);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => GameOutbox.later('t3-' + id, doc));
       return;
     }
     Promise.resolve()
@@ -649,7 +583,7 @@ document.addEventListener(
         if (!cur.dd) {
           cur.dd = 1;
           try {
-            window.TileDuel && TileDuel.done(cur.duel, d);
+            window.TileDuel?.done(cur.duel, d);
           } catch (e) {
             console.error(e);
           }
@@ -684,10 +618,10 @@ document.addEventListener(
       if (b.dataset.tileLv) {
         Saved.set(LVK, b.dataset.tileLv);
         b.parentNode.querySelectorAll('[data-tile-lv]').forEach(x => x.classList.toggle('on', x === b));
-        gnSfx('tap');
+        playSound('tap');
         return;
       }
-      gnSfx('start');
+      playSound('start');
       open(b.dataset.pk);
     },
     true,
@@ -724,7 +658,7 @@ document.addEventListener(
       if (!b) return;
       e.stopImmediatePropagation();
       e.preventDefault();
-      gnSfx('start');
+      playSound('start');
       open(b.dataset.k);
     },
     true,
@@ -762,22 +696,18 @@ document.addEventListener(
       patch.status = 'done';
       patch.winner = sc > r[o].score ? me : sc < r[o].score ? o : 'tie';
     } else patch.turn = o;
-    gnSfx(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
+    playSound(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
     try {
       await store.update(g.id, patch);
     } catch (e) {
       console.warn('duel', e && e.message);
     }
-    try {
-      render();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => render());
   }
   window.TileDuel = { done };
   const play = g => {
     if (!g || g.status !== 'active' || (g.res && g.res[me])) return false;
-    gnSfx('start');
+    playSound('start');
     OnePhoneGames.open(g.type, { duel: g.id });
     return true;
   };
@@ -789,11 +719,7 @@ document.addEventListener(
       if (!b) return;
       const a = b.dataset.act;
       let g = null;
-      try {
-        g = cur();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (g = cur()));
       if (!g) return;
       if ((a === 'tile-duel-play' && g.t3) || (ARCK.includes(g.type) && a === g.type + '-play' && K[g.type])) {
         if (play(g)) {
@@ -837,16 +763,12 @@ document.addEventListener(
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${Number(r[o].score).toLocaleString()}. Beat it!`;
       else msg = 'Same game for both of you. Higher score wins.';
       return `${head(T(k))}<div class="tsc arcsc${g.status === 'active' && r[me] ? ' waiting' : ''}" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${tttAv(me, 'You', '', !r[me] && act, '')}<div class="tmid"><span class="tcap${!r[me] && act ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && act, '')}</div>
-    ${g.status === 'done' ? wkEnd(g, { title: T(k) }, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(k, T(k)) : `<h3>${esc(T(k))}</h3>`}<p class="acblurb">${k === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.arcadeHowTo && arcadeHowTo(k)) || ''}`}
+    ${g.status === 'done' ? resultPanel(g, { title: T(k) }, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(k, T(k)) : `<h3>${esc(T(k))}</h3>`}<p class="acblurb">${k === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.arcadeHowTo && arcadeHowTo(k)) || ''}`}
     <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(r, me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(r, o)}</div></div>
     ${act && !r[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}</div></div>`;
     },
     after(g) {
-      try {
-        wgRmToast(g);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => wgRmToast(g));
       const sc = document.querySelector('#view .tsc.arcsc');
       if (sc) {
         const vv = window.visualViewport,
@@ -884,11 +806,7 @@ document.addEventListener(
     o.start = async function () {
       await create(base(k, { t3: 1, res: {}, turn: me }));
     };
-    try {
-      NOSHEET.add(k);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => NOSHEET.add(k));
   }
 })();
 
@@ -972,7 +890,7 @@ document.addEventListener(
   const ph = PhoneOrTv.phone;
   PhoneOrTv.phone = function (tk) {
     if (tk === 'draw') {
-      gnSfx('start');
+      playSound('start');
       OnePhoneGames.open('draw');
       return;
     }
@@ -996,11 +914,7 @@ document.addEventListener(
         d = document.createElement('div');
       d.className = 'bothsh';
       let who = '';
-      try {
-        who = nameOf(other(me || 'p1'));
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (who = nameOf(other(me || 'p1'))));
       d.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${T}</h3>
    <button class="g3dbig" data-dg="send"><span class="g3dic gic gic-send"></span><span class="g3dtx"><b>Send it${who ? ' to ' + esc(who) : ''}</b><small>Take turns on your own phones.</small></span><i>›</i></button>
    <button class="g3dbig" data-dg="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>You and a computer partner take turns drawing and guessing. Wins and losses earn coins.</small></span><i>›</i></button>
@@ -1016,7 +930,7 @@ document.addEventListener(
         const a = x.dataset.dg;
         d.remove();
         if (a === 'ph') {
-          gnSfx('start');
+          playSound('start');
           OnePhoneGames.open('dg');
         } else if (a === 'send') {
           pass = true;
@@ -1034,7 +948,7 @@ document.addEventListener(
         }
       });
       document.body.appendChild(d);
-      gnSfx('tap');
+      playSound('tap');
     },
     true,
   );
@@ -1055,7 +969,7 @@ document.addEventListener(
       return;
     }
     const out = next(...args);
-    try {
+    attempt(() => {
       if (VB.pend && ui.modal === 'new-' + VB.pend.k) {
         const h = document.querySelector('#modal .sheet h2');
         if (h && !h.querySelector('.vbtag'))
@@ -1064,9 +978,7 @@ document.addEventListener(
             ` <span class="vbtag">vs the computer${G[VB.pend.k] && VB.B[VB.pend.k] && VB.B[VB.pend.k].lv === false ? '' : ' · ' + VB.lvName(VB.pend.lvl)}</span>`,
           );
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return out;
   });
 }

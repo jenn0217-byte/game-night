@@ -291,12 +291,10 @@ function kqPickLoad(g) {
   return {};
 }
 function kqPickSave(g) {
-  try {
+  attempt(() => {
     const p = ui.g.pick || {};
     Visit.set('gn-clue-pick-' + g.id + '-' + me, JSON.stringify({ t: g.turns || 0, s: p.s || null, w: p.w || null }));
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 G.clue.resume = true;
 /*
@@ -361,7 +359,7 @@ function kqMoodTimer(g) {
 /* a locked control answers */
 function kqShake(el) {
   try {
-    if (!el || !el.animate || GN_RM) return;
+    if (!el || !el.animate || LESS_MOTION) return;
     el.animate(
       [
         { transform: 'translateX(0)' },
@@ -379,7 +377,7 @@ function kqShake(el) {
   }
 }
 function kqLocked(t, msg) {
-  gnFx('tok', { pitch: 0.55, vol: 0.5 });
+  playEffect('tok', { pitch: 0.55, vol: 0.5 });
   kqBuzz(12);
   kqShake(t);
   if (msg) toast(msg);
@@ -396,8 +394,8 @@ function kqSheetOut(sh, from, fin) {
     sh.remove(); /* the page drawn next must not reuse the one that just slid away */
     fin();
   };
-  gnFx('tick', { pitch: 0.7 });
-  if (!sh.animate || GN_RM) {
+  playEffect('tick', { pitch: 0.7 });
+  if (!sh.animate || LESS_MOTION) {
     done();
     return;
   }
@@ -463,7 +461,7 @@ G.clue.act = function (a, t, g) {
       if (a === 'clue-again') {
         const r = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
         if (r) {
-          gnFx('pop', { vol: 0.7 });
+          playEffect('pop', { vol: 0.7 });
           go(r.id);
           return;
         }
@@ -474,11 +472,9 @@ G.clue.act = function (a, t, g) {
     report(e);
   }
   const r = G.clue.onTap(...arguments);
-  try {
+  attempt(() => {
     if (a === 'clue-pick' && g) kqPickSave(g);
-  } catch (e) {
-    report(e);
-  }
+  });
   return r;
 };
 
@@ -547,7 +543,7 @@ G.clue.act = function (a, t, g) {
             });
           } else {
             s.sh.style.transform = '';
-            if (s.sh.animate && !GN_RM)
+            if (s.sh.animate && !LESS_MOTION)
               s.sh.animate([{ transform: `translateY(${s.dy}px)` }, { transform: 'translateY(0)' }], {
                 duration: 200,
                 easing: 'cubic-bezier(.2,.9,.3,1.2)',
@@ -611,9 +607,9 @@ function kqAccFire(g, a) {
     if (live())
       requestAnimationFrame(() => {
         const v = document.querySelector('#view .kq-env .kq-verdict');
-        if (v && !GN_RM) gnSparkle(v, 12);
+        if (v && !LESS_MOTION) sparkleOver(v, 12);
       });
-    gnSfx('win');
+    playSound('win');
     kqBuzz([20, 40, 20]);
     KQ_AT.push(
       setTimeout(() => {
@@ -625,7 +621,7 @@ function kqAccFire(g, a) {
       }, 900),
     );
   } else {
-    gnSfx('lose');
+    playSound('lose');
     kqBuzz(30);
   }
 }
@@ -657,14 +653,14 @@ function kqAccArm(g, a) {
       T(
         () => {
           if (KQ_AF) return;
-          gnFx('tick', { pitch: 0.7, vol: 0.35 });
+          playEffect('tick', { pitch: 0.7, vol: 0.35 });
         },
         KQ_OPEN + j * 200,
       );
       T(
         () => {
           if (KQ_AF) return;
-          gnFx('thwip', { vol: 0.7 });
+          playEffect('thwip', { vol: 0.7 });
         },
         KQ_OPEN + 450 + j * 200,
       );
@@ -827,11 +823,7 @@ const kqSoft = n =>
 {
   around(cluePickRow, (next, ...args) => {
     let h = next(...args);
-    try {
-      h = h.replace(/<small>([^<]*)<\/small>/g, (m, t) => '<small>' + kqSoft(t) + '</small>');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (h = h.replace(/<small>([^<]*)<\/small>/g, (m, t) => '<small>' + kqSoft(t) + '</small>')));
     return h;
   });
 }
@@ -840,16 +832,14 @@ const kqSoft = n =>
   const af = G.clue.after;
   G.clue.after = function (g) {
     const r = af.apply(this, arguments);
-    try {
+    attempt(() => {
       const rv = document.querySelector('#view>.creveal');
       if (rv && !rv.firstSeenAt) rv.firstSeenAt = performance.now();
       kqMoodTimer(g);
-      try {
+      attempt(() => {
         const sc = document.querySelector('#view .gp-clue');
         if (sc && sc.style.getPropertyValue('--kqpc') !== PCOL[me]) sc.style.setProperty('--kqpc', PCOL[me]);
-      } catch (e) {
-        report(e);
-      }
+      });
       const hp = document.querySelector('#view>.gp-sheet.kqhelp');
       if (hp) {
         const cue = () => {
@@ -862,9 +852,7 @@ const kqSoft = n =>
         }
         cue();
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return r;
   };
 }

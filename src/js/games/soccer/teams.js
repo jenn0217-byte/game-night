@@ -89,7 +89,7 @@ Z.init = function (S) {
   S.hint = 0;
   if (S.live) {
     S.ph = 'lobby';
-    this.liveInit && this.liveInit(S);
+    this.liveInit?.(S);
   }
 };
 Z.hud = null;

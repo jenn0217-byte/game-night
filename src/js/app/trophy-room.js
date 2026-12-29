@@ -72,16 +72,16 @@
     n0 = v => Number(v).toLocaleString('en-US');
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const RM = () => {
-    return GN_RM;
+    return LESS_MOTION;
   };
   const sfx = k => {
-      gnSfx(k);
+      playSound(k);
     },
     fx = (k, o) => {
-      gnFx(k, o);
+      playEffect(k, o);
     },
     conf = n => {
-      gnConfetti(n);
+      throwConfetti(n);
     };
   const ls = (k, v) => {
     try {
@@ -580,17 +580,11 @@
         acc = 0;
       const end = () => {
         L.dead = 1;
-        try {
-          P.dispose();
-        } catch (e) {
-          report(e);
-        }
-        try {
+        attempt(() => P.dispose());
+        attempt(() => {
           R.dispose();
           R.forceContextLoss();
-        } catch (e) {
-          report(e);
-        }
+        });
       };
       (function f(t) {
         if (!cv.isConnected) {
@@ -641,14 +635,12 @@
     if (!v) return;
     const s = $(v, '.gnw-wsp');
     if (s) s.hidden = true;
-    try {
+    attempt(() => {
       const d = document.createElement('div');
       d.className = 'trs-vw';
       d.innerHTML = window.GNCH ? GNCH.full(me(), 'happy') : '';
       v.appendChild(d);
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   function stage(moved) {
     const v = $(st.root, '.trs-view'),
@@ -661,11 +653,7 @@
           i.kind === 'cel' ||
           (i.kind === 'game' && i.look.g !== 'win'));
     if (st.v3) {
-      try {
-        st.v3.dispose && st.v3.dispose();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => st.v3.dispose?.());
       st.v3 = null;
     }
     v.querySelectorAll('.trs-vw').forEach(e => e.remove());
@@ -1150,7 +1138,7 @@
     rm.ov.remove();
     rm = null;
     document.querySelectorAll('.trs-card .nw').forEach(e => e.remove());
-    f && f.focus && f.focus({ preventScroll: true });
+    f?.focus?.({ preventScroll: true });
   }
   /* Stats card (the "Trophies" shelf) */
   function cardIn(d, fig) {
@@ -1164,11 +1152,7 @@
     d.setAttribute('tabindex', '0');
     d.setAttribute('aria-label', 'Open the Trophy Room');
     d.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${n ? ` <span class="nw">${n} new</span>` : ''}</h3><div class="trs-c4">${TI.map((k, i) => `<span>${ic(k, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">See all · ${a.list.filter(q => q.ok).length} of ${a.list.length}</div></div>`;
-    try {
-      C3D.fill && C3D.fill(d);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => C3D.fill?.(d));
     d.addEventListener('click', () => room());
     d.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -1282,11 +1266,7 @@
         st.ask = '';
         sfx('tap');
         paint(1);
-        try {
-          b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' });
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }));
         return;
       }
       if ((b = h('[data-ti]'))) {
@@ -1295,12 +1275,7 @@
       }
       if (h('.trs-view')) {
         const i = S().BY[st.sel];
-        if (i && i.kind === 'cel')
-          try {
-            W().rain(i.id);
-          } catch (e) {
-            report(e);
-          }
+        if (i && i.kind === 'cel') attempt(() => W().rain(i.id));
         else if (st.live && i && i.look && i.look.g === 'win') st.live.play(i.look.d);
         return;
       }

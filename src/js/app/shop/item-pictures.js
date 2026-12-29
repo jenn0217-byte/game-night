@@ -10,11 +10,7 @@ window.itemPicture = (id, c, f, o) => {
     en = (GI3IMG[key] = { img: im, ok: false });
   im.onload = () => {
     en.ok = true;
-    try {
-      (o.done || undefined || (() => {}))(id);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (o.done || undefined || (() => {}))(id));
   };
   itemPictures()
     .then(m => m.snapshot(id, { col: c, fin: f, size: o.size || 192, yaw: o.yaw, pitch: o.pitch, noTee: o.noTee }))
@@ -95,11 +91,7 @@ function freshIds() {
   return IT.filter(i => i.un && (req(i) || {}).ok && !seen.includes(i.id)).map(i => i.id);
 }
 function markSeen() {
-  try {
-    Saved.set(SK(), JSON.stringify(IT.filter(i => i.un && (req(i) || {}).ok).map(i => i.id)));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Saved.set(SK(), JSON.stringify(IT.filter(i => i.un && (req(i) || {}).ok).map(i => i.id))));
 }
 /* featured: 3 coin items that change each week; they stay in the shop after the week too */
 function featured() {
@@ -161,11 +153,7 @@ function gi3Pick(id) {
     h: k.h || '#202228',
   };
 }
-try {
-  window.GameItems && (GameItems.col2Of = id => gi3Pick(id).h);
-} catch (e) {
-  report(e);
-}
+attempt(() => window.GameItems && (GameItems.col2Of = id => gi3Pick(id).h));
 function gi3Wrap(i, h) {
   return `<span class="gnw-gi3" data-gni3="${i.id}" role="button" tabindex="0" aria-label="See ${esc2(i.name)} in 3D and pick its color">${h}<i class="gni3-b" aria-hidden="true">🎨</i></span>`;
 }
@@ -252,7 +240,7 @@ function gi3Set(c, f) {
         el.innerHTML = `<img class="gni3-im" src="${u}" alt="">`;
       })
       .catch(() => {});
-  gnSfx('tap');
+  playSound('tap');
 }
 function gi3Grip(h) {
   const s = load();
@@ -272,7 +260,7 @@ function gi3Grip(h) {
         el.innerHTML = `<img class="gni3-im" src="${u}" alt="">`;
       })
       .catch(() => {});
-  gnSfx('tap');
+  playSound('tap');
 }
 function prev(i) {
   if (i.kind === 'game' && i.look.g !== 'win' && !prev.raw) {
@@ -316,11 +304,7 @@ function prev(i) {
       }
       if (i.look.g === 'kart') {
         let T = null;
-        try {
-          T = window.tintedSprite && tintedSprite('kart0', pc);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (T = window.tintedSprite && tintedSprite('kart0', pc)));
         if (!T) {
           T = document.createElement('canvas');
           T.width = 160;

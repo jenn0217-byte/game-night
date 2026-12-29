@@ -1,5 +1,5 @@
 /* The character editor's back arrow asks before it changes your character */
-function gnKeepAsk() {
+function askToKeepLook() {
   const old = document.getElementById('chkeep');
   if (old) old.remove();
   const box = document.createElement('div');

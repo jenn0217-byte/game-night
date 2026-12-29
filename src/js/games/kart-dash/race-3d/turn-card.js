@@ -35,11 +35,7 @@ function makeCard() {
     <h2 class="t">Turn your phone sideways</h2><p class="t">Hold it like a steering wheel</p>
     <h2 class="l" style="display:none">Getting the karts ready</h2><p class="s">Slow internet: still loading your kart</p>
     <div class="bar"><b></b></div><button type="button">Ready</button>`;
-  try {
-    showTrack(el);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => showTrack(el));
   // touches on the card do not reach the race under it
   for (const kind of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'])
     el.addEventListener(kind, event => event.stopPropagation(), { passive: true });
@@ -99,12 +95,7 @@ function turnCard(G) {
   CARD.seen = performance.now();
   CARD.race = G;
   if (G.__kvAck) CARD.tapped = true;
-  if (!CARD.hasFace && V.ok && G3)
-    try {
-      showMyFace();
-    } catch (error) {
-      report(error);
-    }
+  if (!CARD.hasFace && V.ok && G3) attempt(() => showMyFace());
   const waited = (performance.now() - CARD.since) / 1000,
     busy = stillLoading(),
     sideways = innerWidth > innerHeight,

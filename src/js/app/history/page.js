@@ -2,7 +2,7 @@
 /* helpers for drawing */
 const fmt = n => Number(n).toLocaleString('en-US');
 const RM = () => {
-  return GN_RM;
+  return LESS_MOTION;
 };
 function spark(pts, w, h, opt) {
   opt = opt || {};
@@ -62,17 +62,15 @@ function strip(g) {
   const pills = [];
   if (L1.L > L0.L) pills.push(`<i class="gss-pill lv">⬆️ Level ${L1.L}!</i>`);
   else pills.push(`<i class="gss-pill">+${e.xpAfter - e.xpBefore} XP · Lv ${L1.L}</i>`);
-  try {
+  attempt(() => {
     const w = window.Wallet && Wallet.forEv(e);
     if (w)
       pills.unshift(
         `<i class="gss-pill gnw" title="${w.parts.map(p => p[0] + ' +' + p[1]).join(', ')}">${Wallet.COINSVG} +${w.n} · <b class="tot" data-fr="${w.before + Wallet.off()}" data-to="${w.after + Wallet.off()}">${(w.before + Wallet.off()).toLocaleString('en-US')}</b></i>`,
       );
-  } catch (e) {
-    report(e);
-  }
+  });
   if (e.S === 1 && e.run >= 2) pills.push(`<i class="gss-pill hot">🔥 ${e.run} in a row</i>`);
-  try {
+  attempt(() => {
     if (e.S === 1) {
       // crown state as of this game
       let prev = null;
@@ -83,16 +81,14 @@ function strip(g) {
       if (pills.length < 3)
         pills.push(`<i class="gss-pill cr">👑 ${prev && prev.S === 1 ? 'Crown kept' : 'Crown is yours'}</i>`);
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   return h + `<div class="gss-pills">${pills.join('')}</div>`;
 }
 function countUp(el) {
   const n = el.querySelector('.gss-rs-n');
   if (!n) return;
   try {
-    if (GN_RM) {
+    if (LESS_MOTION) {
       n.textContent = fmt(+n.dataset.to);
       return;
     }
@@ -143,7 +139,7 @@ new MutationObserver(ms => {
         const c = n.querySelector('.chres');
         if (c && !c.__gss) {
           c.__gss = 1;
-          try {
+          attempt(() => {
             const g = games.find(x => x.id === c.dataset.gid);
             const s = g && strip(g);
             if (s) {
@@ -151,11 +147,9 @@ new MutationObserver(ms => {
               box.className = 'gss-res';
               box.innerHTML = s;
               const b = c.querySelector('.chresbtns');
-              b && b.parentNode.insertBefore(box, b);
+              b?.parentNode.insertBefore(box, b);
             }
-          } catch (e) {
-            report(e);
-          }
+          });
         }
       }
     }
@@ -280,7 +274,7 @@ document.addEventListener(
     e.preventDefault();
     e.stopPropagation();
     const a = b.dataset.gss;
-    gnSfx('tap');
+    playSound('tap');
     if (a === 'f') {
       S.f = b.dataset.k || null;
       Visit.set('gss-f', S.f || '');

@@ -8,7 +8,7 @@ document.addEventListener(
       o = b.dataset.act === 'opt' ? { pitch: 1.1, vol: 0.8 } : { vol: 0.8 },
       go = () => {
         if (SoundState.lastAt >= t0) return;
-        gnFx('tick', o);
+        playEffect('tick', o);
       };
     try {
       const c = new MessageChannel();

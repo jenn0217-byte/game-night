@@ -15,7 +15,7 @@ const FXM = {
   swish: 'right',
   clank: 'buzz',
 };
-const gnFx = k => {
+const playEffect = k => {
     const n = FXM[k];
     if (n && window.L && L.sfx) L.sfx(n);
   },
@@ -123,21 +123,19 @@ const RSART = {
 };
 const RSIMG = {};
 Object.keys(RSART).forEach(k => {
-  try {
+  attempt(() => {
     const i = new Image();
     i.src = RSART[k];
     RSIMG[k] = i;
-  } catch (error) {
-    report(error);
-  }
+  });
 });
 const rsImg = k => {
   const i = RSIMG[k];
   return i && i.complete && i.naturalWidth ? i : null;
 };
 
-let gnFxS = (n, o) => {
-    gnFx(n, o);
+let playMatchEffect = (n, o) => {
+    playEffect(n, o);
   },
   HAP = k => {
     gnImpact && gnImpact(k);
@@ -147,12 +145,10 @@ let gnFxS = (n, o) => {
 const geo = S => {
   if (innerWidth > innerHeight) {
     let vis = S.H;
-    try {
+    attempt(() => {
       const cv = document.getElementById('arccv');
       vis = Math.min(S.H, (innerHeight - cv.getBoundingClientRect().top) / ARS.k);
-    } catch (error) {
-      report(error);
-    }
+    });
     const k = vis / 100;
     return { rot: 0, W: 100 / k, k };
   }
@@ -719,7 +715,7 @@ Z.kick = function (S, t, dx, dy, len, A0) {
   B.kp = c.i;
   B.lt = t;
   S.hint = Math.max(S.hint, 1);
-  gnFxS('tok');
+  playMatchEffect('tok');
   HAP('light');
   if (A.shot) return this.shoot(S, t, c, A.cy, A.p, 0);
   if (A.loft) {
@@ -750,7 +746,7 @@ Z.quickShot = function (S, t) {
   B.lt = t;
   const err = (6 - c.tec) * 0.9;
   this.shoot(S, t, c, MID + (S.rnd() - 0.5) * (GW + err * 2), 0.8, 1);
-  gnFxS('tok');
+  playMatchEffect('tok');
   HAP('medium');
 };
 Z.shoot = function (S, t, c, cy, p, quick) {
@@ -823,7 +819,7 @@ Z.dribble = function (S, t, dx, dy) {
   B.vy = uy * 9.5;
   B.vz = 0;
   c.drib = S.t;
-  gnFxS('tok', { pitch: 1.4 });
+  playMatchEffect('tok', { pitch: 1.4 });
 };
 Z.slide = function (S, t, dx, dy) {
   const p = S.P[S.sel[t]];
@@ -841,7 +837,7 @@ Z.slide = function (S, t, dx, dy) {
   p.sdx = ux;
   p.sdy = uy;
   p.fa = ux >= 0 ? 1 : -1;
-  gnFxS('thup', { pitch: 1.3 });
+  playMatchEffect('thup', { pitch: 1.3 });
   HAP('light');
 };
 
@@ -855,7 +851,7 @@ Z.nextChance = function (S) {
   const ch = S.list[S.ci++];
   if (S.half === 1 && S.ci > S.list.length / 2) {
     S.half = 2;
-    gnFxS('beep', { pitch: 1.6 });
+    playMatchEffect('beep', { pitch: 1.6 });
     S.ph = 'half';
     S.gr = S.t;
     S.ci--;
@@ -864,7 +860,7 @@ Z.nextChance = function (S) {
       'HALF TIME',
       `${S.M.my.name} ${S.M.sc[0]} - ${S.M.sc[1]} ${S.M.op.name} · shots ${S.stat.sh[0]}-${S.stat.sh[1]}`,
     );
-    gnFxS('beep', { pitch: 1.6 });
+    playMatchEffect('beep', { pitch: 1.6 });
     return;
   }
   S.ch = Object.assign({}, ch);
@@ -923,9 +919,9 @@ Z.goal = function (S, t, how) {
             : '');
   S.res = { txt: 'GOAL!', sub: `${sc.nm} ${S.min}'${line ? ' · ' + line : ''}`, t: S.t, ok: 1, goal: 1 };
   S.cel = { i: sc.i, t: S.t, team: t };
-  gnFxS('swish');
-  gnFxS('whoosh', { vol: 0.7 });
-  gnFxS('thunk');
+  playMatchEffect('swish');
+  playMatchEffect('whoosh', { vol: 0.7 });
+  playMatchEffect('thunk');
   HAP('heavy');
   const H0 = S.shot || S.lastShot;
   S.lastFar = H0 ? H0.dist : 0;
@@ -955,7 +951,7 @@ Z.fullTime = function (S) {
     fin: 1,
   };
   S.liveRes = { a, b, w: S.pens ? (S.pens.k[0] > S.pens.k[1] ? 0 : 1) : w };
-  gnFxS(w === S.me ? 'win' : w < 0 ? 'ding' : 'lose');
+  playMatchEffect(w === S.me ? 'win' : w < 0 ? 'ding' : 'lose');
 };
 
 // Soccer: penalties
@@ -1000,7 +996,7 @@ Z.penIn = function (S, t, b) {
     if (P.dv == null) {
       const w = this.toW(S, b);
       P.dv = w.Y < MID - 1.2 ? -1 : w.Y > MID + 1.2 ? 1 : 0;
-      gnFxS('tok');
+      playMatchEffect('tok');
     }
     return;
   }
@@ -1026,7 +1022,7 @@ Z.penKick = function (S, cy, p) {
   P.save = save;
   P.on = on;
   S.stat.sh[t]++;
-  gnFxS('tok');
+  playMatchEffect('tok');
   HAP('medium');
 };
 Z.penStep = function (S, dt) {
@@ -1038,14 +1034,14 @@ Z.penStep = function (S, dt) {
     gx = goalX(S, t),
     d = dirOf(S, t);
   if (!P.kick) {
-    mvP(tk, B.x - d * 0.8, B.y, 3, dt);
+    movePlayer(tk, B.x - d * 0.8, B.y, 3, dt);
     if (!S.hum[t] && S.t - S.gr > 2.2) this.penKick(S, MID + (S.rnd() - 0.5) * (GW + 2), 0.55 + S.rnd() * 0.3);
     if (S.hum[t] && S.t - S.gr > 9 && !S.in[t].pd) this.penKick(S, MID + (S.rnd() - 0.5) * 4, 0.5);
     if (!S.hum[1 - t] && P.dv == null && S.t - S.gr > 1) P.dv = null;
     return;
   }
   const e = S.t - P.kick.t0;
-  if (P.dv != null) mvP(K, gx + d * 0.2, MID + P.dv * 3, 8, dt);
+  if (P.dv != null) movePlayer(K, gx + d * 0.2, MID + P.dv * 3, 8, dt);
   if (e < 0.5) {
     B.x += B.vx * dt;
     B.y += B.vy * dt;
@@ -1097,7 +1093,7 @@ Z.soDone = function (S) {
 
 // Soccer: one step of the game
 /* simulation */
-function mvP(p, tx, ty, sp, dt) {
+function movePlayer(p, tx, ty, sp, dt) {
   const dx = tx - p.x,
     dy = ty - p.y,
     d = hyp(dx, dy);
@@ -1146,9 +1142,9 @@ Z.step = function (S, dt) {
     if (C) {
       const fx = C.x + (C.x < L / 2 ? 6 : -6),
         fy = C.y < MID ? C.y - 4 : C.y + 4;
-      mvP(C, clamp(fx, 2, L - 2), clamp(fy, 2, WD - 2), 5, dt);
+      movePlayer(C, clamp(fx, 2, L - 2), clamp(fy, 2, WD - 2), 5, dt);
       S.P.forEach(q => {
-        if (q.t === C.t && q !== C && q.r !== 'G' && hyp(q.x - C.x, q.y - C.y) < 25) mvP(q, C.x, C.y, 5.5, dt);
+        if (q.t === C.t && q !== C && q.r !== 'G' && hyp(q.x - C.x, q.y - C.y) < 25) movePlayer(q, C.x, C.y, 5.5, dt);
       });
     }
   }
@@ -1282,7 +1278,7 @@ Z.sim = function (S, dt) {
         const l = hyp(sk.x, sk.y);
         if (l > 0.15) {
           const [ux, uy] = wdir(sk.x, sk.y);
-          mvP(p, p.x + ux * 5, p.y + uy * 5, SPD(S, p) * Math.min(1, l), dt);
+          movePlayer(p, p.x + ux * 5, p.y + uy * 5, SPD(S, p) * Math.min(1, l), dt);
           return;
         }
       }
@@ -1294,12 +1290,12 @@ Z.sim = function (S, dt) {
         if (l > 6) {
           const [ux, uy] = wdir(dx, dy),
             f = Math.min(1, l / 40);
-          mvP(p, p.x + ux * 5, p.y + uy * 5, SPD(S, p) * f, dt);
+          movePlayer(p, p.x + ux * 5, p.y + uy * 5, SPD(S, p) * f, dt);
           return;
         }
       }
       const o = B.o >= 0 ? P[B.o] : null;
-      mvP(p, o ? o.x - dirOf(S, o.t) * 1.2 : B.x, o ? o.y : B.y, SPD(S, p) * 0.72, dt);
+      movePlayer(p, o ? o.x - dirOf(S, o.t) * 1.2 : B.x, o ? o.y : B.y, SPD(S, p) * 0.72, dt);
       return;
     }
     this.ai(S, p, dt);
@@ -1362,7 +1358,7 @@ Z.sim = function (S, dt) {
         S.tg = null;
         if (S.setp) S.setp = null;
         best.card = S.t;
-        gnFxS('tok', { pitch: 0.8 });
+        playMatchEffect('tok', { pitch: 0.8 });
       }
     }
   }
@@ -1438,7 +1434,7 @@ Z.header = function (S, p) {
   B.kt = S.t;
   B.lt = t;
   S.tg = null;
-  gnFxS('thup');
+  playMatchEffect('thup');
   p.jump = S.t;
 
   this.shoot(S, t, { x: p.x, y: p.y, tec: p.tec }, MID + (S.rnd() - 0.5) * (GW + 1.5), 0.55 + S.rnd() * 0.25, 1);
@@ -1475,7 +1471,7 @@ Z.shotCheck = function (S) {
       B.lt = 1 - t;
       B.kt = S.t;
       B.kp = K.i;
-      gnFxS('thup');
+      playMatchEffect('thup');
       HAP('medium');
       setTimeout(() => {}, 0);
       this.tick(S, 'SAVED! TIPPED AROUND THE POST');
@@ -1485,7 +1481,7 @@ Z.shotCheck = function (S) {
     B.o = K.i;
     B.vx = B.vy = B.vz = 0;
     B.z = 0;
-    gnFxS('thup');
+    playMatchEffect('thup');
     HAP('medium');
     return this.endChance(
       S,
@@ -1502,7 +1498,7 @@ Z.shotCheck = function (S) {
     B.vz = Math.max(2.5, B.vz * 0.3);
     B.lt = H.t;
     B.kt = S.t;
-    gnFxS('clank');
+    playMatchEffect('clank');
     HAP('heavy');
     this.tick(S, H.cz > 2.2 && Math.abs(H.cy - MID) < GW / 2 - 0.3 ? 'OFF THE BAR!' : 'OFF THE POST!');
     S.woodT = S.t;
@@ -1560,7 +1556,7 @@ Z.slideHit = function (S, p) {
     B.vx = p.sdx * 6;
     B.vy = p.sdy * 6;
     S.stat.tk[p.t]++;
-    gnFxS('thup', { pitch: 0.8 });
+    playMatchEffect('thup', { pitch: 0.8 });
     HAP('medium');
     return;
   }
@@ -1581,7 +1577,7 @@ Z.foul = function (S, p, o, behind) {
       S.cards[p.t]++;
     } else card = `YELLOW CARD FOR ${p.nm}`;
   }
-  gnFxS('beep', { pitch: 1.6 });
+  playMatchEffect('beep', { pitch: 1.6 });
   HAP('heavy');
   if (o.t !== S.ch.t) {
     return this.endChance(S, 'FOUL!', card || 'Free kick', o.t === S.me);
@@ -1629,7 +1625,7 @@ Z.carry = function (S, p, dt, hum) {
   if (hum) {
     if (S.in[t].d) sp *= 0.35;
     const ty = clamp(p.y + (MID - p.y) * 0.02, 2, WD - 2);
-    mvP(p, p.x + d * 4, ty, near < 2.4 ? sp * 0.45 : sp * 0.8, dt);
+    movePlayer(p, p.x + d * 4, ty, near < 2.4 ? sp * 0.45 : sp * 0.8, dt);
     return;
   }
   /* the computer carrier: run at goal, pass when pressed, shoot in range */
@@ -1642,7 +1638,7 @@ Z.carry = function (S, p, dt, hum) {
     const m = this.bestMate(S, p);
     if (m) return this.cpuPass(S, p, m);
   }
-  mvP(p, p.x + d * 4, p.y + (MID - p.y) * 0.08 + Math.sin(S.t * 1.7 + p.i) * 1.2, sp, dt);
+  movePlayer(p, p.x + d * 4, p.y + (MID - p.y) * 0.08 + Math.sin(S.t * 1.7 + p.i) * 1.2, sp, dt);
 };
 Z.bestMate = function (S, p) {
   const d = dirOf(S, p.t);
@@ -1681,7 +1677,7 @@ Z.cpuPass = function (S, p, m) {
   B.vy = Math.sin(a) * v;
   B.vz = dist > 26 ? 3.5 : 0;
   S.tg = { x: tx, y: ty, t: p.t, until: S.t + 2 };
-  gnFxS('tok');
+  playMatchEffect('tok');
 };
 Z.cpuShoot = function (S, p) {
   const B = S.ball;
@@ -1690,7 +1686,7 @@ Z.cpuShoot = function (S, p) {
   B.kp = p.i;
   B.lt = p.t;
   this.shoot(S, p.t, p, MID + (S.rnd() - 0.5) * (GW + 1.2), 0.55 + S.rnd() * 0.4, 0);
-  gnFxS('tok');
+  playMatchEffect('tok');
 };
 Z.cpuKick = function (S, p) {
   const B = S.ball,
@@ -1710,7 +1706,7 @@ Z.cpuKick = function (S, p) {
     B.vx = dx / T0;
     B.vy = dy / T0;
     S.tg = { x: tx, y: ty, t, until: S.t + 2 };
-    gnFxS('tok');
+    playMatchEffect('tok');
     return;
   }
   if (hyp(goalX(S, t) - p.x, MID - p.y) < 30) return this.cpuShoot(S, p);
@@ -1725,7 +1721,7 @@ Z.keeper = function (S, p, dt) {
   if (S.shot && S.shot.k === p.i) return;
   const ty = clamp(MID + (B.y - MID) * 0.25, G0 + 0.5, G1 - 0.5),
     tx = gx + s * (Math.abs(B.x - gx) < 25 ? 1.2 : 3);
-  mvP(p, tx, ty, 4.5, dt);
+  movePlayer(p, tx, ty, 4.5, dt);
   if (
     B.o < 0 &&
     B.z < 2.3 &&
@@ -1759,17 +1755,17 @@ Z.ai = function (S, p, dt) {
       ).reduce((a, q) => (hyp(q.x - S.tg.x, q.y - S.tg.y) < hyp(a.x - S.tg.x, a.y - S.tg.y) ? q : a));
       if (nr === p) {
         const near = hyp(B.x - S.tg.x, B.y - S.tg.y) < 12 || hyp(B.vx, B.vy) < 6;
-        return mvP(p, near ? B.x : S.tg.x, near ? B.y : S.tg.y, sp, dt);
+        return movePlayer(p, near ? B.x : S.tg.x, near ? B.y : S.tg.y, sp, dt);
       }
     }
     if (B.o < 0 && !S.shot) {
       const nr = S.P.filter(q => q.t === t && !q.off && q.r !== 'G' && !(q.i === B.kp && S.t - B.kt < 0.6)).reduce(
         (a, q) => (hyp(q.x - B.x, q.y - B.y) < hyp(a.x - B.x, a.y - B.y) ? q : a),
       );
-      if (nr === p) return mvP(p, B.x, B.y, sp, dt);
+      if (nr === p) return movePlayer(p, B.x, B.y, sp, dt);
     }
     if (p.r === 'F') hx = d > 0 ? Math.min(hx, L - 9) : Math.max(hx, 9);
-    mvP(p, clamp(hx, 2, L - 2), clamp(hy + Math.sin(S.t * 0.8 + p.i) * 3, 2, WD - 2), sp * 0.85, dt);
+    movePlayer(p, clamp(hx, 2, L - 2), clamp(hy + Math.sin(S.t * 0.8 + p.i) * 3, 2, WD - 2), sp * 0.85, dt);
     return;
   }
   /* defending: nearest presses (and tackles), the rest hold shape */
@@ -1777,7 +1773,7 @@ Z.ai = function (S, p, dt) {
     pr = cand.length ? cand.reduce((a, q) => (hyp(q.x - B.x, q.y - B.y) < hyp(a.x - B.x, a.y - B.y) ? q : a)) : null;
   if (pr === p && !S.setp && S.chT > 1.2) {
     const o = B.o >= 0 ? S.P[B.o] : null;
-    mvP(p, o ? o.x - d * 0.6 : B.x, o ? o.y : B.y, sp * (S.hum[t] ? 0.82 : 0.93), dt);
+    movePlayer(p, o ? o.x - d * 0.6 : B.x, o ? o.y : B.y, sp * (S.hum[t] ? 0.82 : 0.93), dt);
     if (
       o &&
       o.t !== t &&
@@ -1793,7 +1789,7 @@ Z.ai = function (S, p, dt) {
         B.lt = t;
         o.dn = 0.4;
         S.stat.tk[t]++;
-        gnFxS('thup', { pitch: 0.8 });
+        playMatchEffect('thup', { pitch: 0.8 });
         if (S.hum[o.t]) HAP('medium');
       }
     }
@@ -1805,7 +1801,7 @@ Z.ai = function (S, p, dt) {
   const nb = hyp(mk.x - B.x, mk.y - B.y) < 22;
   hx = hx * (nb ? 0.5 : 0.7) + (mk.x - d * 2.4) * (nb ? 0.5 : 0.3);
   hy = hy * (nb ? 0.5 : 0.7) + mk.y * (nb ? 0.5 : 0.3);
-  mvP(p, clamp(hx, 1, L - 1), clamp(hy, 1, WD - 1), sp * 0.8, dt);
+  movePlayer(p, clamp(hx, 1, L - 1), clamp(hy, 1, WD - 1), sp * 0.8, dt);
 };
 
 // Soccer: shows a goal again
@@ -2367,7 +2363,7 @@ Z.tvSwitch = function (S, t) {
   if (c[0]) {
     S.sel[t] = c[0].i;
     S.selT = S.t + 1.2;
-    gnFxS('tok');
+    playMatchEffect('tok');
   }
 };
 Z.tvSlide = function (S, t) {

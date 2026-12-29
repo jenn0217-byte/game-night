@@ -281,14 +281,12 @@ window.dinerTrayLoad = F =>
   (F.order ? F.order.length : 0) + (F.hand ? F.hand.length : 0) + (F.dish || 0) + (F.drink ? 1 : 0) + (F.hc ? 1 : 0);
 window.dinerTrayRoom = (S, F) => 2 + (((F && F.up) || S.up || {}).tray || 0);
 window.dinerHandsFull = (S, F) => {
-  try {
+  attempt(() => {
     if (!S.hfT || S.t - S.hfT > 0.8) {
       S.hfT = S.t;
       dnPop(S, 'HANDS FULL', F.x, F.y * S.H - 24, '#FFD60A');
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 };
 const mkF = (k, who) => ({
   x: 100 + k * 16,
@@ -322,16 +320,14 @@ D.initShift = function (S, seed, dn0) {
   S.fl = [mkF(0, co ? (guest ? other(me) : me) : me)];
   if (co) S.fl.push(mkF(1, guest ? me : other(me)));
   S.flo = S.fl[0];
-  try {
+  attempt(() => {
     const L0 = D.lay(S),
       H0 = S.H || 140;
     S.fl.forEach((F, k) => {
       F.x = L0.home[0] + k * 9;
       F.y = L0.home[1] / H0;
     });
-  } catch (e) {
-    report(e);
-  }
+  });
   S.meI = guest ? 1 : 0;
   S.q = S.fl[S.meI].q;
   S.pass = [];

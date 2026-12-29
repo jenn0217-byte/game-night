@@ -34,11 +34,7 @@ const dnPull = () => {
         const L = dnProg();
         if (!Object.keys(L).length || (R.at || 0) > (L.at || 0) + 2000) {
           Saved.set(K13, JSON.stringify(R));
-          try {
-            render();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => render());
         }
       })
       .catch(() => {
@@ -49,7 +45,7 @@ const dnPull = () => {
   }
 };
 /* every save keeps the one before it, and a damaged save falls back to that copy */
-try {
+attempt(() => {
   const SP = Storage.prototype;
   if (!SP.sheetsReady) {
     SP.sheetsReady = 1;
@@ -57,16 +53,14 @@ try {
       s0 = SP.setItem;
     SP.setItem = function (k, v) {
       if (k === K13 && this === window.localStorage) {
-        try {
+        attempt(() => {
           const o = g0.call(this, K13);
           if (o) {
             JSON.parse(o);
             s0.call(this, BAK, o);
           }
-        } catch (e) {
-          report(e);
-        }
-        try {
+        });
+        attempt(() => {
           const P = JSON.parse(v);
           if (P && typeof P === 'object') {
             P.v = 2;
@@ -74,9 +68,7 @@ try {
             v = JSON.stringify(P);
             dnPush(P);
           }
-        } catch (e) {
-          report(e);
-        }
+        });
       }
       return s0.call(this, k, v);
     };
@@ -84,12 +76,10 @@ try {
       const v = g0.call(this, k);
       if (k === K13 && this === window.localStorage) {
         let ok = false;
-        try {
+        attempt(() => {
           const P = JSON.parse(v);
           ok = !!P && typeof P === 'object';
-        } catch (e) {
-          report(e);
-        }
+        });
         if (!ok) {
           const b = g0.call(this, BAK);
           if (b) return b;
@@ -98,9 +88,7 @@ try {
       return v;
     };
   }
-} catch (e) {
-  report(e);
-}
+});
 
 /* six more upgrades (tips), 2 levels each */
 Object.assign(UPD, {
@@ -234,14 +222,12 @@ const MECH = [
   ['hot', 'Hot pizza!', 'Serve food within 8 seconds of it reaching the counter for a HOT! bonus tip'],
   ['spot', 'Spotlight!', 'Collect the check from the table in the spotlight for almost double tips'],
 ];
-try {
+attempt(() =>
   MECH.forEach((m, r) => {
     const n = r * 10 + 5;
     NEWS[n] = (NEWS[n] ? NEWS[n] + ' ' : '') + m[1] + ' ' + m[2] + '.';
-  });
-} catch (e) {
-  report(e);
-}
+  }),
+);
 window.dinerTick = (S, L, dt) => {
   try {
     const m = S.mech;
@@ -250,14 +236,14 @@ window.dinerTick = (S, L, dt) => {
       S.mi = 1;
       const d = MECH.find(x => x[0] === m);
       dnPop(S, 'NEW HERE: ' + d[1].toUpperCase(), L.W / 2, 34, '#FFE14A', true);
-      gnFx('chime');
+      playEffect('chime');
     }
     if (m === 'torch' && !S.torOut) {
       S.tor -= dt;
       if (S.tor <= 0) {
         S.torOut = 1;
         dnPop(S, 'TORCH OUT!', L.pod[0], L.pod[1] - 20, '#FF8A3D');
-        gnFx('thunk', { pitch: 1.2 });
+        playEffect('thunk', { pitch: 1.2 });
       }
     }
     if (m === 'flip')
@@ -299,26 +285,22 @@ window.dinerFlipAll = (S, F) => {
     }
   });
   if (n) {
-    try {
+    attempt(() => {
       const L = D.lay(S);
       dnPop(S, 'FLIPPED!', L.clip[0] + 4, L.clip[1] - 22, '#FFB347');
-      gnFx('pop', { pitch: 1.3 });
-    } catch (e) {
-      report(e);
-    }
+      playEffect('pop', { pitch: 1.3 });
+    });
   }
 };
 window.dinerRelightTorch = (S, F) => {
   if (S.mech !== 'torch' || !S.torOut) return;
   S.torOut = 0;
   S.tor = 12 + S.rnd() * 10;
-  try {
+  attempt(() => {
     const L = D.lay(S);
     dnPop(S, 'TORCH LIT!', L.pod[0], L.pod[1] - 20, '#FFB347');
-    gnFx('pop');
-  } catch (e) {
-    report(e);
-  }
+    playEffect('pop');
+  });
 };
 window.dinerPassed = (S, k) => {
   if (S.mech !== 'hot') return;
@@ -332,11 +314,7 @@ window.dinerCoffee = (S, F, T, x, y) => {
   window.dinerPourCoffee(S, F, T, x, y);
   if (want) {
     c.shook = 1;
-    try {
-      love(S, c, 1.5, x, y - 22);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => love(S, c, 1.5, x, y - 22));
     dnPop(S, 'MILKSHAKE!', x, y - 28, '#FF8FC4');
   }
 };
@@ -440,12 +418,10 @@ window.dinerBonus = (S, kind, x) => {
       if (c.shook) f *= 1.5;
       if (S.mech === 'spot' && S.spot != null && S.tab && S.tab[S.spot] && S.tab[S.spot].c === c) {
         f *= 1.8;
-        try {
+        attempt(() => {
           const L = D.lay(S);
           dnPop(S, 'SPOTLIGHT!', L.tab[S.spot][0], L.tab[S.spot][1] - 38, '#FFE14A');
-        } catch (e) {
-          report(e);
-        }
+        });
       }
       return f;
     }
@@ -464,7 +440,7 @@ window.dinerBonus = (S, kind, x) => {
 };
 window.dinerServeBonus = (S, T) => {
   let h = 0.4 * lvOf(S, 'serve');
-  try {
+  attempt(() => {
     if (S.mech === 'hot' && T && T.c && T.hotT != null && S.t - T.hotT < 8) {
       T.c.hot = 1;
       h += 0.5;
@@ -472,9 +448,7 @@ window.dinerServeBonus = (S, T) => {
         i = S.tab.indexOf(T);
       if (i >= 0) dnPop(S, 'HOT!', L.tab[i][0], L.tab[i][1] - 34, '#FF7A1A');
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   return h;
 };
 window.dinerDishRoom = (S, F) => 2 + (((F && F.up) || (S && S.up) || {}).clear || 0);
@@ -521,7 +495,7 @@ window.dinerGuestExtras = (S, g) => {
         setTimeout(() => {
           dnPop(S, d[4], L.W / 2, 44, '#fff');
         }, 900);
-        gnFx('chime');
+        playEffect('chime');
       }
     }
   } catch (e) {
@@ -570,7 +544,7 @@ D.init = function (S, seed, dn0) {
 
 window.dinerSigns = (c, S, L, t) => {
   window.dinerUpgradeSigns(c, S, L, t);
-  try {
+  attempt(() => {
     if (S.bg && S.phase === 'play') {
       const ok = !S.left;
       pill(
@@ -582,9 +556,7 @@ window.dinerSigns = (c, S, L, t) => {
         '#fff',
       );
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 };
 
 /* arcade achievements, each one gives one free pick */

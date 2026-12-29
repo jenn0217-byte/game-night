@@ -939,7 +939,7 @@ api.place = () => {
     fresh = pd.fresh;
   api.endPlace(pl);
   sfx('pick');
-  E.sparkle && E.sparkle(x, z);
+  E.sparkle?.(x, z);
   // paths, fences and hedges go down in a row: the next one is ready right beside it
   if (fresh && OUTGRID(it) === 0.5) {
     const nx = st().store.find(q => q.it === it);
@@ -2787,7 +2787,7 @@ api.outUse = (pl, n) => {
     lights[o.u] = !lightOn(o.u);
     sfx('pick');
     anim(pl, 'idle');
-    E.reachOnce && E.reachOnce(pl, [o.x, y0 + (o.it === 'lantern' ? 1.0 : 0.9), o.z], 0.8);
+    E.reachOnce?.(pl, [o.x, y0 + (o.it === 'lantern' ? 1.0 : 0.9), o.z], 0.8);
     return;
   }
   if (k === 'water') {
@@ -2800,12 +2800,11 @@ api.outUse = (pl, n) => {
   if (k === 'bird') {
     const g = outM.get(o.u) && outM.get(o.u).g;
     let b = null;
-    g &&
-      g.traverse(q => {
-        if (q.userData.bird) b = q;
-      });
+    g?.traverse(q => {
+      if (q.userData.bird) b = q;
+    });
     if (b) b.userData.splash = 1.6;
-    E.reachOnce && E.reachOnce(pl, [o.x, y0 + 0.7, o.z], 1.1);
+    E.reachOnce?.(pl, [o.x, y0 + 0.7, o.z], 1.1);
     for (let i = 0; i < 8; i++) {
       const d = el('iheart', '○');
       d.style.color = '#9fdcff';
@@ -2828,7 +2827,7 @@ api.outUse = (pl, n) => {
     return;
   }
   if (k === 'feed') {
-    E.reachOnce && E.reachOnce(pl, [o.x, y0 + 0.4, o.z], 1.0);
+    E.reachOnce?.(pl, [o.x, y0 + 0.4, o.z], 1.0);
     for (let i = 0; i < 10; i++) {
       const d = el('iheart', '·');
       d.style.color = '#d9a35a';
@@ -2978,7 +2977,7 @@ api.moveTick = (pl, dt) => {
       pl.view = null;
       anim(pl, 'idle');
       hint(pl, '');
-      E.teleView && E.teleView(false);
+      E.teleView?.(false);
     }
     return true;
   }
@@ -3003,7 +3002,7 @@ api.view = (pl, v) => {
     '#7cc3ee',
   );
   hint(pl, '<i>A</i> Back');
-  E.teleView && E.teleView(v === 'tele');
+  E.teleView?.(v === 'tele');
 };
 api.camView = () => {
   for (const pl of P.values()) if (pl.view) return pl.view;
@@ -3164,7 +3163,7 @@ function starParty(n) {
     '#ffd447',
   );
   sfx('buy');
-  E.buzzAll && E.buzzAll([40, 60, 40, 60, 120]);
+  E.buzzAll?.([40, 60, 40, 60, 120]);
   for (const pl of P.values()) {
     if (!pl.busy) {
       anim(pl, 'celebrate', {});

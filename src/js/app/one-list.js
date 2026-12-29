@@ -181,37 +181,19 @@
       },
     };
     ONE.add(k);
-    try {
-      GMETA[k] = [mode, mn];
-    } catch (e) {
-      report(e);
-    }
-    try {
-      ICON[k] = IC[k] ? img(k) : k === 'witty' ? emo('😼', '#9B5CFF') : emo('🎲', '#1F6BFF');
-    } catch (e) {
-      report(e);
-    }
-    try {
-      NOSHEET.add(k);
-    } catch (e) {
-      report(e);
-    }
-    try {
+    attempt(() => (GMETA[k] = [mode, mn]));
+    attempt(() => (ICON[k] = IC[k] ? img(k) : k === 'witty' ? emo('😼', '#9B5CFF') : emo('🎲', '#1F6BFF')));
+    attempt(() => NOSHEET.add(k));
+    attempt(() => {
       const c = CATS.find(c => c[0] === cat);
       if (c && !c[1].includes(k)) c[1].push(k);
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       if (!ORDER.includes(k)) ORDER.push(k);
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       if (cat === 'Party & skill' && CAT_KEYS.party && !CAT_KEYS.party.includes(k)) CAT_KEYS.party.push(k);
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   /* a game for the big screen only: what it is, what it needs, and games for right now */
   function needsTvSheet(k, title) {
@@ -232,7 +214,7 @@
       if (e.target === sheet || e.target.closest('button')) sheet.remove();
     });
     document.body.appendChild(sheet);
-    gnSfx('tap');
+    playSound('tap');
   }
   function go(k) {
     const t = (G[k] || {}).title || k;
@@ -317,7 +299,7 @@
       }
     });
     document.body.appendChild(d);
-    gnSfx('tap');
+    playSound('tap');
   }
   function openArc(k) {
     const S = T();
@@ -333,7 +315,7 @@
     u.searchParams.set('game', 'tvarcade');
     u.searchParams.set('arc', k);
     u.searchParams.set('app', location.origin + location.pathname);
-    gnSfx('start');
+    playSound('start');
     location.href = u.href;
   }
 })();
@@ -481,7 +463,7 @@ window.closeKeyboard = () => {
       const a = x.dataset.where;
       d.remove();
       if (a === 'ph') {
-        gnSfx('start');
+        playSound('start');
         OnePhoneGames.open(k);
       } else if (a === 'tv') {
         const TT = window.TvLink && TvLink._T;
@@ -492,6 +474,6 @@ window.closeKeyboard = () => {
       }
     });
     document.body.appendChild(d);
-    gnSfx('tap');
+    playSound('tap');
   }
 })();

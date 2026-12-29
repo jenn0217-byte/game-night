@@ -1111,7 +1111,7 @@ async function furnModel(it, col) {
   if (F[7] === 'rug') opt.w = it === 'ruground' ? 2.4 : 2.0;
   else opt.h = Math.max(0.15, F[4] * C_H);
   const g = await put('f:' + F[2], Object.assign(opt, { ink: F[7] !== 'rug' }));
-  g.parent && g.parent.remove(g);
+  g.parent?.remove(g);
   soften(g, it, col);
   if (F[7] === 'rug' && TEX.carpet)
     g.traverse(q => {
@@ -1883,7 +1883,7 @@ async function syncPlots(st, day) {
         ink: false,
         tint: null,
       });
-      fg.parent && fg.parent.remove(fg);
+      fg.parent?.remove(fg);
       const col = new T.Color(R.FCOL[S.col] || 0xffffff);
       fg.traverse(m => {
         if (m.isMesh && !/stem|leaf|green/i.test(m.material.name || '')) {
@@ -2206,7 +2206,7 @@ function shootTick(dt, night) {
       wishT = 4;
       for (const pl of P.values()) {
         hint(pl, '<i>A</i> Make a wish!');
-        o.buzz && o.buzz(pl.id, 12);
+        o.buzz?.(pl.id, 12);
       }
       say('✨ A shooting star! Press <i>A</i> to make a wish', 3000, '#ffd447');
     }
@@ -2409,7 +2409,7 @@ function startFish(pl, spot) {
   };
   anim(pl, 'toss', {});
   hint(pl, 'Wait for the splash…');
-  o.buzz && o.buzz(pl.id, 10);
+  o.buzz?.(pl.id, 10);
 }
 function endFish(pl) {
   const b = pl.busy;
@@ -2442,14 +2442,14 @@ function fishTick(pl, dt) {
   if (!b.bite && b.t > b.wait) {
     b.bite = b.t;
     ring(b.spot.x, b.wy + 0.01, b.spot.z, 1);
-    o.buzz && o.buzz(pl.id, [60, 40, 120]);
+    o.buzz?.(pl.id, [60, 40, 120]);
     hint(pl, '<i>A</i> NOW!');
     sfx('bite');
   } else if (!b.bite && b.t > b.nib + 1.2 && b.t > 1.2 && Math.random() < dt * 0.6) {
     b.nib = b.t;
     b.nibT = 0.18;
     ring(b.spot.x, b.wy + 0.01, b.spot.z, 0, 0.5);
-    o.buzz && o.buzz(pl.id, 8);
+    o.buzz?.(pl.id, 8);
   }
   if (b.bite && b.t - b.bite > (b.gold ? 1.0 : 0.75)) {
     say(`${pl.name}: it got away…`, 1800, '#7cc3ee');
@@ -2647,7 +2647,7 @@ function ambStart() {
   } catch (_) {}
   if (!A) return;
   try {
-    A.resume && A.resume();
+    A.resume?.();
   } catch (_) {}
   AMB.on = true;
   AMB.A = A;
@@ -3057,7 +3057,7 @@ function emote(pl, e) {
 }
 function openPanel(pl, name, data) {
   pl.panel = name;
-  o.panel && o.panel(pl.id, name, data || {});
+  o.panel?.(pl.id, name, data || {});
 }
 function closePanel(id) {
   const pl = P.get(id);
@@ -3680,7 +3680,7 @@ function pickMode(id) {
   const pl = P.get(id);
   if (!pl) return;
   closePanel(id);
-  o.unpanel && o.unpanel(id);
+  o.unpanel?.(id);
   pl.pick = true;
   say('Walk up to something and press A to pick it up · B when done', 2600, '#b98be0');
 }
@@ -3719,7 +3719,7 @@ function decoPick(id, u) {
   } // outdoor things are placed on the island
   if (!inside) {
     say('Go inside to place it', 1800, '#e7478f');
-    o.unpanel && o.unpanel(id);
+    o.unpanel?.(id);
     return;
   }
   let it = S.placed.find(x => x.u === u) || S.store.find(x => x.u === u);
@@ -3926,7 +3926,7 @@ function endDeco(pl) {
     hint(pl, '');
     if (pl.panel === 'moving' || pl.panel === 'decorate') {
       pl.panel = null;
-      o.unpanel && o.unpanel(pl.id);
+      o.unpanel?.(pl.id);
     }
   }
 }
@@ -3949,7 +3949,7 @@ function laviAct(id, a) {
     send(pl, { k: 'lavi', a: 'pet' });
     laviSay('💜 purr…', 2200);
     hearts();
-    o.buzz && o.buzz(id, [20, 30, 20, 30, 20, 30, 20]);
+    o.buzz?.(id, [20, 30, 20, 30, 20, 30, 20]);
     lavi.st = 'sit';
     lavi.t = 0;
     lavi.face = pl.id;
@@ -4736,7 +4736,7 @@ XB = initBuild({
   sparkle: (x, z) => sparkle(x, z),
   teleView: on => teleEl.classList.toggle('on', !!on),
   buzzAll: p => {
-    for (const q of P.values()) o.buzz && o.buzz(q.id, p);
+    for (const q of P.values()) o.buzz?.(q.id, p);
   },
 });
 XB.buildRoom(IN, fairy);
@@ -5460,7 +5460,7 @@ function frame() {
   if (PL) PL.tick(dt, t);
   camTick(dt);
   ambTick(dt, night);
-  Wd.tick && Wd.tick(dt, night);
+  Wd.tick?.(dt, night);
   occTick(dt);
   nightTick(dt, night);
   shootTick(dt, night);
@@ -5509,8 +5509,8 @@ function frame() {
     pl.tag.style.display = vis && TV ? '' : 'none';
     const h = pl.hint || (n && n.txt ? `<i>A</i>${n.txt}` : '');
     const sp = pl.tag.querySelector('span');
-    if (sp.__h !== h) {
-      sp.__h = h;
+    if (sp.drawnHtml !== h) {
+      sp.drawnHtml = h;
       sp.innerHTML = h;
     }
     pl.near = n;
@@ -5780,7 +5780,7 @@ return {
     const pl = P.get(id);
     if (pl && XB) {
       closePanel(id);
-      o.unpanel && o.unpanel(id);
+      o.unpanel?.(id);
       XB.buildAdd(pl, p);
     }
   },
@@ -5809,7 +5809,7 @@ return {
     if (pl && PL) {
       if (a !== 'map') {
         closePanel(id);
-        o.unpanel && o.unpanel(id);
+        o.unpanel?.(id);
       }
       PL.plAct(pl, a);
     }
@@ -5861,10 +5861,10 @@ return {
     dead = true;
     ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.removeEventListener(ev, ambStart));
     try {
-      AMB.src && AMB.src.stop();
+      AMB.src?.stop();
     } catch (_) {}
     try {
-      AMB.out && AMB.out.disconnect();
+      AMB.out?.disconnect();
     } catch (_) {}
     cancelAnimationFrame(raf);
     window.removeEventListener('resize', resize);

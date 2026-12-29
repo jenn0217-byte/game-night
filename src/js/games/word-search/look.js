@@ -3,10 +3,10 @@
     WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {}),
     WordSearchHud = (window.WordSearchHud = {});
   const RM = () => {
-    return !!GN_RM;
+    return !!LESS_MOTION;
   };
   const fx = (k, o) => {
-    if (!document.hidden) gnFx(k, o);
+    if (!document.hidden) playEffect(k, o);
   };
   const buzz = p => {
     const ua = navigator.userActivation;
@@ -16,12 +16,11 @@
   const scene = () => document.querySelector('#view>.wgw.ws.wsc');
 
   /* help */
-  try {
-    RULES.ws[5] =
-      'One hint per game. It rings a word’s first letter. Race: the other player is told you used it. Speed: adds 10 seconds.';
-  } catch (e) {
-    report(e);
-  }
+  attempt(
+    () =>
+      (RULES.ws[5] =
+        'One hint per game. It rings a word’s first letter. Race: the other player is told you used it. Speed: adds 10 seconds.'),
+  );
 
   let hcT = 0;
   function homeClock() {
@@ -36,11 +35,7 @@
       if (left <= 0) continue;
       const line = el.querySelector('.hline,.sb');
       let tx = '';
-      try {
-        tx = lineOf(g);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (tx = lineOf(g)));
       if (line && tx && line.textContent !== tx) line.textContent = tx;
       const n = left % 1000 || 1000;
       next = next ? Math.min(next, n) : n;
@@ -51,11 +46,9 @@
   {
     around(render, (next, ...args) => {
       const r = next(...args);
-      try {
+      attempt(() => {
         if (route.screen === 'home') homeClock();
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     });
   }
@@ -69,7 +62,7 @@
     const h0 = WordSearchLayout.head;
     WordSearchLayout.head = function () {
       let h = h0.apply(this, arguments);
-      try {
+      attempt(() => {
         if (me && !practice) {
           h = h.replace(/<span class="herepill"[^>]*>[\s\S]*?<\/span>/, '');
           const Q = '<button class="hq"',
@@ -84,9 +77,7 @@
             if (k >= 0) h = h.slice(0, k) + SLOT0 + h.slice(k);
           }
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       return h;
     };
   }
@@ -119,11 +110,7 @@
     }
     h = h.replace(/(<span class="wgcap">WAITING FOR [^<]*?)\.\.\.<\/span>/i, '$1' + DOTS + '</span>');
     let here = false;
-    try {
-      here = !practice && hereIn(g.id);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (here = !practice && hereIn(g.id)));
     if (here)
       h = h.replace(
         '<div class="wgav ' + op + '" data-p="' + op + '">',
@@ -146,11 +133,9 @@
     const p0 = WordSearchLayout.playHud;
     WordSearchLayout.playHud = function (g) {
       const H = p0.apply(this, arguments);
-      try {
+      attempt(() => {
         if (H && H.sub && /^of \d+$/.test(H.sub[me] || '')) H.sub[me] = '';
-      } catch (e) {
-        report(e);
-      }
+      });
       return H;
     };
   }
@@ -264,7 +249,7 @@
     around(wsFit, (next, ...args) => {
       let g = null,
         meas = false;
-      try {
+      attempt(() => {
         g = cur();
         if (g && g.type === 'ws') {
           const C = ui.g.wscFit;
@@ -275,32 +260,24 @@
             if (ul && ul.style.maxWidth) ul.style.maxWidth = '';
           }
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       const r = next(...args);
-      try {
+      attempt(() => {
         if (g && g.type === 'ws') balSoon(g);
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     });
   }
-  try {
+  attempt(() => {
     if (G.ws.stage && G.ws.stage.at) {
       (G.ws.stage.at[2] || (G.ws.stage.at[2] = [])).push((g, R) => {
-        try {
+        attempt(() => {
           balSoon(g);
           syncSmall(g);
-        } catch (e) {
-          report(e);
-        }
+        });
       });
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 
   /* the small-paper mark follows the fit even when no render follows it */
   function syncSmall(g) {
@@ -360,25 +337,21 @@
     else p.appendChild(el);
   }
   function syncRays() {
-    try {
+    attempt(() => {
       const g = cur(),
         s = ui.g ? ui.g.wsStart : null;
       if (g && g.type === 'ws' && route.screen === 'game' && g.status === 'active' && s != null && !drag) rays(s, g.n);
       else rays(null);
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   if (typeof wsDot === 'function') {
     around(wsDot, (next, ...args) => {
       const [i, n] = args;
       const r = next(...args);
-      try {
+      attempt(() => {
         if (i == null) rays(null);
         else rays(i, n);
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     });
   }
@@ -429,7 +402,7 @@
   function hintNo(b) {
     fx('tok', { pitch: 0.8, vol: 1.1 });
     buzz(12);
-    try {
+    attempt(() => {
       if (b && b.animate && !RM())
         b.animate(
           [
@@ -441,9 +414,7 @@
           ],
           { duration: 260, easing: 'ease-out' },
         );
-    } catch (e) {
-      report(e);
-    }
+    });
   }
 
   /* the HUD row waits while a result card is up */
@@ -453,11 +424,7 @@
     const on = !!document.querySelector('body>.chres');
     if (v.classList.contains('gnres') !== on) v.classList.toggle('gnres', on);
   };
-  try {
-    new MutationObserver(resSync).observe(document.body, { childList: true });
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => new MutationObserver(resSync).observe(document.body, { childList: true }));
 
   /* after-hook: keep the small pieces in step with the page (no layout reads unless a new game has to be measured) */
   {
@@ -480,11 +447,7 @@
     G.ws.act = function (a, t, g) {
       if (a === 'ws-hint' && g) {
         let st = '';
-        try {
-          st = WordSearchStart.hintState ? WordSearchStart.hintState(g) : '';
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (st = WordSearchStart.hintState ? WordSearchStart.hintState(g) : ''));
         if (st === 'spent' || (t && t.getAttribute && t.getAttribute('aria-disabled') === 'true')) {
           hintNo(t && t.closest ? t.closest('.wshint') : t);
           return;

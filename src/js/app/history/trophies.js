@@ -41,11 +41,7 @@ function trophies() {
   }
   games.sort((a, b) => b.got.filter(Boolean).length - a.got.filter(Boolean).length || b.w - a.w);
   let L = 1;
-  try {
-    L = S.level().L || 1;
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (L = S.level().L || 1));
   const ns = nights(),
     cups = ns.filter(s => s.won).length;
   const arc = [
@@ -83,9 +79,9 @@ function achCalc() {
     humble: 0,
     night: 0,
     gn: 0,
-    gnMax: 0,
-    gnW: 0,
-    gnW2: 0,
+    mostGamesInNight: 0,
+    nightsWon: 0,
+    nightsWonInRow: 0,
     tro: 0,
     catW: 0,
     catN: CATF.length,
@@ -96,22 +92,18 @@ function achCalc() {
   {
     const ns = nights();
     x.gn = ns.length;
-    ns.forEach(s => (x.gnMax = Math.max(x.gnMax, s.n)));
+    ns.forEach(s => (x.mostGamesInNight = Math.max(x.mostGamesInNight, s.n)));
     let run = 0;
     ns.filter(s => s.closed).forEach(s => {
       if (s.won) {
-        x.gnW++;
+        x.nightsWon++;
         run++;
-        x.gnW2 = Math.max(x.gnW2, run);
+        x.nightsWonInRow = Math.max(x.nightsWonInRow, run);
       } else run = 0;
     });
     const tr = trophies();
     x.tro = tr ? tr.n : 0;
-    try {
-      x.L = S.level().L || 1;
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (x.L = S.level().L || 1));
     const FW = famW(c);
     x.catW = CATF.filter(cf => cf[1].some(k => FW[k] > 0)).length;
     x.days = new Set(c.ev.filter(e => e.t).map(e => dayNo(e.t))).size;
@@ -149,12 +141,10 @@ function achCalc() {
     const r = c.R.find(q => q.k === e.room);
     let ms = null,
       os = null;
-    try {
+    attempt(() => {
       ms = e.g.res[r.seat].score;
       os = e.g.res[r.o].score;
-    } catch (e) {
-      report(e);
-    }
+    });
     if (e.S === 1) {
       x.w++;
       if (cl >= 3) x.cb3 = 1;
@@ -207,7 +197,7 @@ function achCalc() {
   });
   /* the 16 game badges from before pay 25 each */
   let old = 0;
-  try {
+  attempt(() => {
     const ok = new Set(
       achFor(me)
         .filter(a => a.ok)
@@ -219,16 +209,12 @@ function achCalc() {
           .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)),
         wn = all.filter(g => g.winner === r.seat);
       ACH.forEach(a => {
-        try {
+        attempt(() => {
           if (a[4](wn, all, r.seat)) ok.add(a[0]);
-        } catch (e) {
-          report(e);
-        }
+        });
       });
     }
     old = ok.size * 25;
-  } catch (e) {
-    report(e);
-  }
+  });
   return (c.memo.a2 = { list, coins: coins + old, x, at: Date.now() });
 }

@@ -23,11 +23,7 @@ document.addEventListener(
       const y = document.querySelector('.trs-tab[data-tt="' + t + '"]');
       if (y) {
         y.click();
-        try {
-          y.scrollIntoView({ inline: 'center', block: 'nearest' });
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => y.scrollIntoView({ inline: 'center', block: 'nearest' }));
       }
     })();
   },

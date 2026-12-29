@@ -9,14 +9,7 @@
  * table each, a goal in every side, lose a life per goal, last one standing wins. A seat that leaves
  * the TV is played by the computer.
  */
-const { esc } = L;
-const paint = (el, h) => {
-  if (el.__hk === h && el.firstChild) return false;
-  el.__hk = h;
-  return L.paint(el, h);
-};
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { esc, paintOnce, playerColor, playerName } = L;
 const MR = 7.2,
   PR = 4.4,
   FR = 0.9935,
@@ -126,12 +119,7 @@ function sfx(k, seat) {
   const n = performance.now();
   if (n - W.lastSfx < 70 && k !== 'goal') return;
   W.lastSfx = n;
-  if (k === 'hit')
-    try {
-      window.PP && PP.hit('puck');
-    } catch (error) {
-      report(error);
-    }
+  if (k === 'hit') attempt(() => window.PP?.hit('puck'));
   /* hit */ L.sfx(k === 'hit' ? 'hit' : k === 'wall' ? 'tok' : k === 'goal' ? 'score' : k, { seat });
 } // kit sounds; the mallet's player feels the hit
 
@@ -492,7 +480,7 @@ function draw(el, S, now) {
     c.lineTo(sd.b[0], sd.b[1]);
     c.lineWidth = 7;
     c.lineCap = 'round';
-    c.strokeStyle = sd.owner ? (alive(sd.owner) ? colOf(S, sd.owner) : '#B9B6C2') : '#F2A7C8';
+    c.strokeStyle = sd.owner ? (alive(sd.owner) ? playerColor(S, sd.owner) : '#B9B6C2') : '#F2A7C8';
     c.stroke();
     c.lineWidth = 2;
     c.strokeStyle = 'rgba(255,255,255,.6)';
@@ -532,7 +520,7 @@ function draw(el, S, now) {
   }
   for (const sd of T.sides) {
     if (!sd.owner) continue;
-    const col = alive(sd.owner) ? colOf(S, sd.owner) : '#9aa3ad';
+    const col = alive(sd.owner) ? playerColor(S, sd.owner) : '#9aa3ad';
     c.globalAlpha = 0.22;
     c.strokeStyle = col;
     c.lineWidth = 1;
@@ -575,7 +563,7 @@ function draw(el, S, now) {
     c.lineTo(sd.a[0] + sd.u[0] * b, sd.a[1] + sd.u[1] * b);
     c.lineWidth = 8.5;
     c.lineCap = 'butt';
-    c.strokeStyle = colOf(S, sd.owner);
+    c.strokeStyle = playerColor(S, sd.owner);
     c.stroke();
     c.strokeStyle = 'rgba(42,45,58,.4)';
     c.stroke();
@@ -591,7 +579,7 @@ function draw(el, S, now) {
       c.fillStyle = '#fff';
       c.fill();
       c.lineWidth = 1.2;
-      c.strokeStyle = colOf(S, sd.owner);
+      c.strokeStyle = playerColor(S, sd.owner);
       c.stroke();
     }
   }
@@ -599,7 +587,7 @@ function draw(el, S, now) {
   if (T.K > 2 && W.feet)
     for (const [s, fx, fy] of W.feet) {
       c.globalAlpha = alive(s) ? 0.5 : 0.15;
-      c.fillStyle = colOf(S, s);
+      c.fillStyle = playerColor(S, s);
       c.beginPath();
       c.ellipse((fx * 1920 - ox) / sc, (fy * 1080 - oy) / sc, 88 / sc, 26 / sc, 0, 0, 7);
       c.fill();
@@ -611,7 +599,7 @@ function draw(el, S, now) {
     W.ringAt = W.lastHit;
     const m = W.M[W.last];
     if (m && Math.hypot(W.pk.vx, W.pk.vy) > 45)
-      rings.push({ x: (W.pk.x + m.x) / 2, y: (W.pk.y + m.y) / 2, t: now, col: colOf(S, W.last) });
+      rings.push({ x: (W.pk.x + m.x) / 2, y: (W.pk.y + m.y) / 2, t: now, col: playerColor(S, W.last) });
   }
   for (const q of rings) {
     const k = (now - q.t) / 380;
@@ -632,7 +620,7 @@ function draw(el, S, now) {
     while (now - tail[0][2] > 220) tail.shift();
     if (sp > 60 && W.last) {
       c.lineCap = 'round';
-      c.strokeStyle = colOf(S, W.last);
+      c.strokeStyle = playerColor(S, W.last);
       for (let k = 1; k < tail.length; k++) {
         c.globalAlpha = ((0.45 * k) / tail.length) * Math.min(1, sp / 140);
         c.lineWidth = (PR * 1.9 * k) / tail.length;
@@ -661,9 +649,9 @@ function draw(el, S, now) {
   for (const s of p.P) {
     if (!alive(s)) continue;
     const m = W.M[s],
-      col = colOf(S, s);
+      col = playerColor(S, s);
     {
-      const gi = window.GameItems ? GameItems.forSeat(S, s, 'mallet', col, colOf) : null;
+      const gi = window.GameItems ? GameItems.forSeat(S, s, 'mallet', col, playerColor) : null;
       if (gi && gi.st && GameItems.mallet(c, m.x, m.y, MR, gi.col, gi.st)) continue;
     }
     c.fillStyle = 'rgba(0,0,0,.22)';
@@ -725,7 +713,7 @@ function draw(el, S, now) {
 function plateHTML(S, s) {
   const p = S.pub,
     left = p.left[s] || 0;
-  return `${L.av(s)}<div><b>${nm(S, s)}</b><span class="lv">${left ? Array.from({ length: p.lives }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('') : '<em>OUT</em>'}</span></div>`;
+  return `${L.av(s)}<div><b>${playerName(S, s)}</b><span class="lv">${left ? Array.from({ length: p.lives }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('') : '<em>OUT</em>'}</span></div>`;
 }
 addStyles(`
       html.ingame:has(.hytv) .tvtop,
@@ -1225,10 +1213,10 @@ function setupHTML(S) {
   const p = S.pub,
     K = p.P.length;
   return `<div class="hyset"><h1>Air Hockey</h1><p>Your phone is your mallet. Drag your finger to guard your goal and smack the puck.</p>
-      <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
+      <div class="ppl">${p.P.map(s => `<div style="--pc:${playerColor(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span></div>`).join('')}</div>
       <p>${K === 2 ? `First to ${p.lives} goals wins` : `${p.lives} lives each · every goal you let in costs a life · last one standing wins`}</p>
       <div class="how"><div><b>Drag</b>Move your finger on your phone to move your mallet</div><div><b>Guard</b>Keep the puck out of the goal on your side</div><div><b>Shoot</b>Hit the puck hard into someone else's goal</div></div>
-      <p style="margin-top:20px;opacity:.85">${nm(S, p.P[0])} starts the game on their phone</p></div>`;
+      <p style="margin-top:20px;opacity:.85">${playerName(S, p.P[0])} starts the game on their phone</p></div>`;
 }
 /*
  * each player's own 3D character stands behind their goal in a ready crouch, cheers when they
@@ -1311,11 +1299,7 @@ function hxOff() {
   if (!HX.on) return;
   HX.on = false;
   document.documentElement.classList.remove('hyxon');
-  try {
-    HX.el.remove();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => HX.el.remove());
   HX.el = null;
 }
 const hxP = (x, y) => [y, 170 - x]; // table spot to picture spot: P[0]'s goal is at the bottom
@@ -1449,7 +1433,7 @@ function hxBg(S) {
     c.fill();
   }
   p.P.forEach((s, i) => {
-    const col = colOf(S, s),
+    const col = playerColor(S, s),
       y = i ? 0 : 170;
     const q = c.createRadialGradient(50, y, 2, 50, y, 40);
     q.addColorStop(0, col);
@@ -1483,7 +1467,7 @@ function hxGoals(c, S, now) {
   const T = W.T;
   S.pub.P.forEach((s, i) => {
     const sd = T.side(s),
-      col = colOf(S, s),
+      col = playerColor(S, s),
       gw = sd.gw,
       y = i ? -7 : 170.2,
       f = W.fx.find(x => x.on === s && now - x.t < 900),
@@ -1510,14 +1494,14 @@ function hxGoals(c, S, now) {
 }
 function hxMal(c, S, s, m) {
   const [x, y] = hxP(m.x, m.y),
-    col = colOf(S, s),
+    col = playerColor(S, s),
     sq = HX.sq && HX.sq.s === s ? Math.max(0, 1 - (performance.now() - HX.sq.t) / 160) : 0,
     R = MR * (1 + 0.09 * sq);
   c.fillStyle = 'rgba(40,30,80,.26)';
   c.beginPath();
   c.ellipse(x + 0.8, y + 2.2, R * 1.02, R * 0.98, 0, 0, 7);
   c.fill();
-  const gi = window.GameItems ? GameItems.forSeat(S, s, 'mallet', col, colOf) : null;
+  const gi = window.GameItems ? GameItems.forSeat(S, s, 'mallet', col, playerColor) : null;
   if (gi && gi.st && GameItems.mallet(c, x, y, R, gi.col, gi.st)) return;
   c.fillStyle = '#2A2D3A';
   c.beginPath();
@@ -1559,12 +1543,12 @@ function hxHud(S) {
     [a, b] = p.P,
     sc = s => Math.max(0, p.lives - (p.left[s === a ? b : a] ?? p.lives));
   const H = HX.el.querySelector('.hxhud');
-  paint(
+  paintOnce(
     H,
     [a, b]
       .map(
         (s, i) =>
-          `<div class="hxc${i ? ' r' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<div><b>${i ? nm(S, s) : 'You'}</b><span>First to ${p.lives}</span></div><i>${sc(s)}</i></div>`,
+          `<div class="hxc${i ? ' r' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<div><b>${i ? playerName(S, s) : 'You'}</b><span>First to ${p.lives}</span></div><i>${sc(s)}</i></div>`,
       )
       .join(''),
   );
@@ -1579,11 +1563,11 @@ function hxMsg(S, now) {
   if (cd > 0)
     m = `<div class="n" data-k="${Math.ceil(cd / 1000)}">${Math.ceil(cd / 1000)}</div><p>Drag your mallet</p>`;
   else if (f)
-    m = `<div class="g" style="--c:${colOf(S, f.by || f.on)}">GOAL!</div><p>${f.on === opp ? 'You scored' : nm(S, opp) + ' scored'}</p>`;
+    m = `<div class="g" style="--c:${playerColor(S, f.by || f.on)}">GOAL!</div><p>${f.on === opp ? 'You scored' : playerName(S, opp) + ' scored'}</p>`;
   else if (W.grow > 0 && W.grow < 0.1 && W.pk.live) m = '<p class="s">Long rally! The goals are growing</p>';
-  paint(HX.el.querySelector('.hxmsg'), m);
+  paintOnce(HX.el.querySelector('.hxmsg'), m);
   const fg = HX.el.querySelector('.hxfig');
-  paint(fg, L.fig(opp, f ? (f.on === opp ? 'pout' : 'cheer') : 'happy'));
+  paintOnce(fg, L.fig(opp, f ? (f.on === opp ? 'pout' : 'cheer') : 'happy'));
   fg.classList.toggle('jump', !!(f && f.on === me));
 }
 function hxDraw(S, now) {
@@ -1613,7 +1597,7 @@ function hxDraw(S, now) {
         sp = Math.hypot(P.vx, P.vy);
       HX.sq = { s: W.last, t };
       if (!hxRM && sp > 40) {
-        Q.push({ r: 1, x, y, l: 0.28, m: 0.28, c: colOf(S, W.last) });
+        Q.push({ r: 1, x, y, l: 0.28, m: 0.28, c: playerColor(S, W.last) });
         for (let i = 0; i < Math.min(9, sp / 18); i++) {
           const a = Math.random() * 7,
             v = 20 + Math.random() * sp * 0.35;
@@ -1625,7 +1609,7 @@ function hxDraw(S, now) {
             l: 0.3,
             m: 0.3,
             z: 0.5 + Math.random() * 0.7,
-            c: i % 2 ? '#fff' : colOf(S, W.last),
+            c: i % 2 ? '#fff' : playerColor(S, W.last),
           });
         }
       }
@@ -1636,7 +1620,7 @@ function hxDraw(S, now) {
     if (!hxRM && ga < 500) {
       const y0 = f.on === p.P[0] ? 168 : 2,
         d = f.on === p.P[0] ? -1 : 1,
-        C = [colOf(S, f.by || f.on), '#fff', '#FFC1DA', '#FFD25E'];
+        C = [playerColor(S, f.by || f.on), '#fff', '#FFC1DA', '#FFD25E'];
       for (let i = 0; i < 46; i++) {
         const a = Math.random() * Math.PI,
           v = 30 + Math.random() * 95;
@@ -1666,7 +1650,7 @@ function hxDraw(S, now) {
       c.lineCap = 'round';
       for (let i = 1; i < tr.length; i++) {
         c.globalAlpha = ((0.34 * i) / tr.length) * Math.min(1, sp / 140);
-        c.strokeStyle = W.last ? colOf(S, W.last) : '#8FA6D8';
+        c.strokeStyle = W.last ? playerColor(S, W.last) : '#8FA6D8';
         c.lineWidth = (PR * 1.8 * i) / tr.length;
         c.beginPath();
         c.moveTo(...tr[i - 1]);
@@ -1702,7 +1686,7 @@ function hxDraw(S, now) {
     const m = W.M[p.P[0]],
       [x, y] = hxP(m.x, m.y),
       k = (t / 900) % 1;
-    c.strokeStyle = colOf(S, p.P[0]);
+    c.strokeStyle = playerColor(S, p.P[0]);
     c.lineWidth = 1;
     c.globalAlpha = 1 - k;
     c.beginPath();
@@ -1964,11 +1948,7 @@ function hxOn(S) {
     t: 0,
     key: '',
   });
-  try {
-    ['pout', 'cheer'].forEach(m => L.fig(S.pub.P[1], m));
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => ['pout', 'cheer'].forEach(m => L.fig(S.pub.P[1], m)));
   let id = null;
   const mv = e => {
     if (!W) return;
@@ -2050,14 +2030,14 @@ function frame(el, S) {
   if (p.phase === 'setup') {
     W = null;
     hxOff();
-    return paint(el, `<div class="hytv">${setupHTML(S)}</div>`);
+    return paintOnce(el, `<div class="hytv">${setupHTML(S)}</div>`);
   }
   if (!W || W.gid !== p.gid || !el.querySelector('.hytv.play')) {
     fresh(S);
-    el.__hk = null;
+    el.drawnPage = null;
     L.paint(
       el,
-      `<div class="hytv play"><canvas class="hytbl" width="1920" height="1080"></canvas>${p.P.map(s => `<div class="hymal" data-s="${s}" style="--pc:${colOf(S, s)}">${L.av(s)}</div>`).join('')}${p.P.map(s => `<div class="hyplate" data-s="${s}" style="--pc:${colOf(S, s)}"></div>`).join('')}<div class="hyban"><b>Air Hockey</b><span></span></div><div class="hymsg"></div></div>`,
+      `<div class="hytv play"><canvas class="hytbl" width="1920" height="1080"></canvas>${p.P.map(s => `<div class="hymal" data-s="${s}" style="--pc:${playerColor(S, s)}">${L.av(s)}</div>`).join('')}${p.P.map(s => `<div class="hyplate" data-s="${s}" style="--pc:${playerColor(S, s)}"></div>`).join('')}<div class="hyban"><b>Air Hockey</b><span></span></div><div class="hymsg"></div></div>`,
     );
   }
   const now = L.now(),
@@ -2087,10 +2067,10 @@ function frame(el, S) {
   }
   el.querySelectorAll('.hyplate').forEach(d => {
     const s = d.dataset.s;
-    paint(d, plateHTML(S, s));
+    paintOnce(d, plateHTML(S, s));
     d.classList.toggle('out', !(p.left[s] > 0));
   });
-  paint(
+  paintOnce(
     el.querySelector('.hyban span'),
     p.P.length === 2 ? `First to ${p.lives}` : `${p.P.filter(s => p.left[s] > 0).length} of ${p.P.length} still in`,
   );
@@ -2112,8 +2092,8 @@ function frame(el, S) {
           goal: `First to ${p.lives}`,
           players: [a, b].map(s => ({
             av: L.av(s),
-            name: nm(S, s),
-            col: colOf(S, s),
+            name: playerName(S, s),
+            col: playerColor(S, s),
             sub:
               sc(s) >= p.lives ? 'Won!' : sc(s) === p.lives - 1 ? 'One more to win!' : `${p.lives - sc(s)} more to win`,
             score: sc(s),
@@ -2136,7 +2116,7 @@ function frame(el, S) {
   else if (W.grow > 0 && W.pk.live)
     msg = L.onePhone ? `<div class="sub grow">Long rally! The goals are growing</div>` : '';
   if (f && !f.shown) goalSign(el, S, f);
-  paint(el.querySelector('.hymsg'), msg);
+  paintOnce(el.querySelector('.hymsg'), msg);
 }
 /* a goal is felt on the phones of the two it is about */
 function goalSaid(pad, p, me) {
@@ -2152,7 +2132,7 @@ function goalSaid(pad, p, me) {
   say.textContent = mine ? 'Goal!' : p.P.length > 2 ? 'You lost a life' : 'They scored';
   say.addEventListener('animationend', () => say.remove());
   pad.appendChild(say);
-  L.buzz && L.buzz(mine ? [20, 40, 20, 40, 60] : 90);
+  L.buzz?.(mine ? [20, 40, 20, 40, 60] : 90);
 }
 
 // Air Hockey: the game itself
@@ -2188,19 +2168,19 @@ L.game('tvhockey', {
     const p = S.pub,
       me = L.seat;
     if (p.over)
-      return paint(
+      return paintOnce(
         el,
         `<div class="hywait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
       );
     if (!p.P.includes(me))
-      return paint(el, `<div class="hywait"><b>Watch the TV</b><span>Air Hockey is on</span></div>`);
+      return paintOnce(el, `<div class="hywait"><b>Watch the TV</b><span>Air Hockey is on</span></div>`);
     if (p.phase === 'setup') {
       if (me !== p.P[0])
-        return paint(
+        return paintOnce(
           el,
-          `<div class="hywait">${L.fig(me, 'happy')}<b>Air Hockey</b><span>${nm(S, p.P[0])} starts the game.</span></div>`,
+          `<div class="hywait">${L.fig(me, 'happy')}<b>Air Hockey</b><span>${playerName(S, p.P[0])} starts the game.</span></div>`,
         );
-      return paint(
+      return paintOnce(
         el,
         `<h1 class="h">Air Hockey</h1><p class="hs">Your phone is the mallet. ${p.P.length === 2 ? 'First to the goal count wins.' : 'Lose a life for every goal you let in. Last one standing wins.'}</p>
           <div class="hylbl">${p.P.length === 2 ? 'Goals to win' : 'Lives'}</div><div class="hyseg">${[3, 5, 7].map(v => `<button class="${p.lives === v ? 'on' : ''}" data-a="hy-lives" data-v="${v}">${v}</button>`).join('')}</div>
@@ -2209,24 +2189,24 @@ L.game('tvhockey', {
     }
     const left = p.left[me] || 0;
     if (!left)
-      return paint(
+      return paintOnce(
         el,
         `<div class="hywait">${L.fig(me, 'pout')}<b>You're out</b><span>Watch the TV and cheer. ${p.P.filter(s => p.left[s] > 0).length} still playing.</span></div>`,
       );
     // the pad is built once and kept (a repaint mid-drag would drop the finger); only the score line above it updates
     const opp = p.P.find(x => x !== me),
-      head = `<div class="hyt">${p.P.length === 2 ? `You ${p.lives - (p.left[opp] || 0)} · ${nm(S, opp)} ${p.lives - left}` : 'Guard your goal!'}</div><div class="hylv">${Array.from({ length: p.lives }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</div>`;
+      head = `<div class="hyt">${p.P.length === 2 ? `You ${p.lives - (p.left[opp] || 0)} · ${playerName(S, opp)} ${p.lives - left}` : 'Guard your goal!'}</div><div class="hylv">${Array.from({ length: p.lives }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</div>`;
     if (el.querySelector('.hypad') && el.querySelector('.hyhd')) {
-      paint(el.querySelector('.hyhd'), head);
+      paintOnce(el.querySelector('.hyhd'), head);
       goalSaid(el.querySelector('.hypad'), p, me);
       return;
     }
-    paint(
+    paintOnce(
       el,
-      `<div class="hyp" style="--pc:${colOf(S, me)}"><div class="hyhd">${head}</div>
+      `<div class="hyp" style="--pc:${playerColor(S, me)}"><div class="hyhd">${head}</div>
         <div class="hypad"><div class="hint">Drag to move your mallet<small>Your goal is at the bottom.<br>Push up to go after the puck.</small></div><div class="dot">${L.av(me)}</div></div></div>`,
     );
-    el.querySelector('.hyhd').__hk = head;
+    el.querySelector('.hyhd').drawnPage = head;
     const pad = el.querySelector('.hypad');
     if (!pad || pad.__on) return;
     pad.__on = 1;

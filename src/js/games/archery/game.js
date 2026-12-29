@@ -569,11 +569,9 @@ function arAudio() {
   }
 }
 function arAudioResume() {
-  try {
+  attempt(() => {
     if (arAC && arAC.state === 'suspended') arAC.resume();
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 function arThud() {
   try {
@@ -782,7 +780,7 @@ function arHudLayer(cv, g, set, cs) {
       me,
       nameOf('p1'),
       nameOf('p2'),
-    ].join('|') + wkAv();
+    ].join('|') + avatarKey();
   if (st.hud && st.hudKey === key) return st.hud;
   let lc = st.hud;
   if (!lc || lc.width !== cv.canvas.width || lc.height !== cv.canvas.height) {
@@ -1146,11 +1144,7 @@ G.archery = {
           st.ptr = e.pointerId;
           st.lastP = toW(e);
           st.gest = true;
-          try {
-            el.setPointerCapture(e.pointerId);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => el.setPointerCapture(e.pointerId));
           arAudioResume();
           G.archery.cv.pdown(cv, st.lastP, cur());
         },
@@ -1321,14 +1315,12 @@ G.archery = {
           st.tLand = performance.now();
           st.land = { t: 0, shot: f.shot };
           if (f.shot.s) arThud();
-          try {
+          attempt(() => {
             if (f.shot.s >= 10) {
-              gnImpact('win');
-              if (f.mine) gnConfetti(30);
-            } else if (f.shot.s >= 9) gnImpact('light');
-          } catch (e) {
-            report(e);
-          }
+              hitFeel('win');
+              if (f.mine) throwConfetti(30);
+            } else if (f.shot.s >= 9) hitFeel('light');
+          });
           st.pop = { s: f.shot.s, t: 0, x: f.shot.x, y: f.shot.y, k: f.shot.k };
           st.ghost = f.mine ? f.shot : null;
           if (f.mine) st.hold = AR.HOLD;

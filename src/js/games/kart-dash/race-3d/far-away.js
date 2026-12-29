@@ -190,8 +190,7 @@ function buildFar(G, X, TR, root, theme) {
     cz = (z0 + z1) / 2,
     hx = (x1 - x0) / 2,
     hz = (z1 - z0) / 2;
-  let sd = 77;
-  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const r = randomFrom(77);
   const gy = W.ymin != null ? W.ymin : y0 - 3;
   const ring = (m, k) => {
     const a = k * TAU + (r() - 0.5) * 0.08,

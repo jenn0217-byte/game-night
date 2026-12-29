@@ -53,25 +53,21 @@
     if (!isMe || !(d.bub > 0)) return false;
     d.bub = 0;
     G.bubPop = G.t;
-    try {
+    attempt(() => {
       pop(G, 'BUBBLE POP!', '#9FE8FF', 50);
       KA.sfx('hit');
       KV(15);
-    } catch (e) {
-      report(e);
-    }
+    });
     return true;
   };
   K.use = (S, G, d, it) => {
     if (it === 'bubble') {
       d.bub = 12;
-      try {
+      attempt(() => {
         pop(G, 'BUBBLE!', '#9FE8FF', 52);
         KA.sfx('star', {});
         KV(12);
-      } catch (e) {
-        report(e);
-      }
+      });
       return true;
     }
     if (it === 'horn') {
@@ -96,14 +92,12 @@
       for (let i = G.haz.length - 1; i >= 0; i--) if (Math.abs(w(G.haz[i].z - pz)) < R) G.haz.splice(i, 1);
       if (G.inc) G.inc = null;
       d.shake = 0.35;
-      try {
+      attempt(() => {
         pop(G, n ? 'HONK! x' + n : 'HONK!', '#FFB84A', 60);
         KA.sfx('bolt');
         KV([20, 20, 40]);
         if (n) KX.react('cheer', 1);
-      } catch (e) {
-        report(e);
-      }
+      });
       return true;
     }
     return false;

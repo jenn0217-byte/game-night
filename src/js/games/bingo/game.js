@@ -185,17 +185,13 @@ G.bingo = {
     }
     const nb = document.querySelector('#view .bgball.big.new');
     if (nb) {
-      gnSfx('ding');
+      playSound('ding');
     }
   },
   async act(a, t, g) {
     if (a === 'bingo-start') return this.start();
     if (a === 'bingo-auto') {
-      try {
-        Saved.set('gn-bingo-auto', t.checked ? '1' : '0');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => Saved.set('gn-bingo-auto', t.checked ? '1' : '0'));
       render();
       return;
     }
@@ -227,12 +223,12 @@ G.bingo = {
         t.classList.remove('no');
         void t.offsetWidth;
         t.classList.add('no');
-        gnFx('tick', { pitch: 0.6 });
+        playEffect('tick', { pitch: 0.6 });
         toast(`${bgLetter(g.cards[me][i])} ${g.cards[me][i]} hasn't been called yet`);
         return;
       }
       s[i] = '1';
-      gnFx('thup');
+      playEffect('thup');
       navigator.vibrate(12);
       await store.update(g.id, { ['d' + me]: s.join('') });
       return;

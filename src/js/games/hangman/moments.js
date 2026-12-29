@@ -6,7 +6,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) HG10.vis = {};
 });
 /* sound: own tiny voices on the app's audio context (muted with the app) */
-function hgSnd(k, v) {
+function ropeSound(k, v) {
   try {
     if (SoundState.muted) return;
     const A = sharedAudio();
@@ -93,7 +93,7 @@ function hgSnd(k, v) {
     report(e);
   }
 }
-const hgBuzz = p => {
+const gallowsBuzz = p => {
   navigator.vibrate(p);
 };
 /* body classes from two observers (no CSS:has, it slows style recalcs in this app) */
@@ -149,7 +149,7 @@ const _hgView = G.hang.view;
 G.hang.view = function (g) {
   const k = g.id,
     gs = g.guesses || '',
-    was = ui.g.hgK === k ? ui.g.hgLen : null;
+    was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
   if (g.status !== 'done') HG10.live[k] = 1;
   else if (!HG10.end[k]) {
     const won = g.winner !== g.setter,
@@ -203,7 +203,7 @@ G.hang.view = function (g) {
  */
 HG10.fit = {};
 
-const hgKey = () => {
+const keyBoxSize = () => {
   const g = cur(),
     q = s => (document.querySelector(s) ? 1 : 0);
   if (!g) return '';
@@ -223,7 +223,7 @@ const hgKey = () => {
 instead(hangFit, function () {
   const w = document.querySelector('.wgw.hang');
   if (!w) return;
-  const k = hgKey(),
+  const k = keyBoxSize(),
     c = HG10.fit[k];
   HG10.fk = k;
   if (c) {
@@ -249,14 +249,14 @@ instead(hangFit, function () {
       setTimeout(() => {
         if (!document.querySelector('.wgw.hang') || HG10.fk !== k) return;
         HG10.hit = 0;
-        hgFitAll();
-        hgFitSave();
+        fitAll();
+        rememberFit();
       }, 0),
     );
     return;
   }
   HG10.hit = 0;
-  hgFitAll();
+  fitAll();
 });
 /* the original fit, minus the first forced layout: the header height and page padding are remembered per screen size */
 HG10.top = {};
@@ -270,7 +270,7 @@ addEventListener('resize', () => {
  *    The scene gets at least ~30% of the game height: tappable keys give up height first (>=42px),
  *    read-only keys (>=34px), then tiles (>=20px).
  */
-function hgFitAll() {
+function fitAll() {
   const w = document.querySelector('.wgw.hang');
   if (!w) return;
   const sk = innerWidth + 'x' + innerHeight;
@@ -326,7 +326,7 @@ function hgFitAll() {
   if (hfs && h1) h1.style.fontSize = Math.max(14, Math.floor((hfs * h1.clientWidth) / (h1.clientWidth + hOver))) + 'px';
   /* verify (second layout); rare: long phrases on the smallest phones */
   if (w.scrollHeight > w.clientHeight + 1) {
-    hgGuard();
+    fitSlots();
     return;
   }
   /* smaller tiles can wrap into fewer rows and leave room: give some back once */
@@ -341,7 +341,7 @@ function hgFitAll() {
   }
 }
 /* last guard: never let the game overflow the screen (long phrases on small phones) */
-function hgGuard() {
+function fitSlots() {
   const w = document.querySelector('.wgw.hang');
   if (!w) return;
   const sl = w.querySelector('.hgslots');
@@ -357,7 +357,7 @@ function hgGuard() {
     if (nt) nt.style.display = 'none';
   }
 }
-function hgFitSave() {
+function rememberFit() {
   if (HG10.hit || !HG10.fk) return;
   const w = document.querySelector('.wgw.hang');
   if (!w) return;
@@ -375,10 +375,10 @@ const _hgAfter = G.hang.after;
 G.hang.after = function (g) {
   const k = g.id,
     gs = g.guesses || '',
-    was = ui.g.hgK === k ? ui.g.hgLen : null;
+    was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
   if (HG10.vis[k] == null) HG10.vis[k] = gs.length;
   _hgAfter.call(this, g);
-  if (!HG10.hit) hgFitSave();
+  if (!HG10.hit) rememberFit();
   /* warm the sound voices once, off the tap (the first hit built them inside the tap: 60-80 ms at 4x) */
   if (!HG10.warm && SoundState.context) {
     HG10.warm = 1;
@@ -401,7 +401,7 @@ G.hang.after = function (g) {
     const L = gs[gs.length - 1],
       n = [...g.word].filter(x => x === L).length;
     if (n) {
-      hgSnd('hit', { n });
+      ropeSound('hit', { n });
       if (sc) {
         sc.classList.add('hghit');
       }
@@ -410,15 +410,15 @@ G.hang.after = function (g) {
         void slate.offsetWidth;
         slate.classList.add('hgcheer');
       }
-      if (guesser) hgBuzz(n >= 3 ? [10, 30, 10] : 10);
+      if (guesser) gallowsBuzz(n >= 3 ? [10, 30, 10] : 10);
     } else {
-      hgSnd('chalk', vol);
+      ropeSound('chalk', vol);
       if (slate) {
         slate.classList.remove('hgshake');
         void slate.offsetWidth;
         slate.classList.add('hgshake');
       }
-      if (guesser) hgBuzz(24);
+      if (guesser) gallowsBuzz(24);
     }
   }
   const E = HG10.end[k];
@@ -440,7 +440,7 @@ G.hang.after = function (g) {
           }, 260);
         }
         if (live) {
-          setTimeout(() => hgSnd('solve', vol), 180);
+          setTimeout(() => ropeSound('solve', vol), 180);
           if (slate) {
             const b = document.createElement('i');
             b.className = 'hgburst';
@@ -451,7 +451,7 @@ G.hang.after = function (g) {
         }
       } else if (live) {
         if (0) {
-          setTimeout(() => hgSnd('fall', vol), 60);
+          setTimeout(() => ropeSound('fall', vol), 60);
           setTimeout(() => {
             const s2 = document.querySelector('.wgw.hang .hgslate');
             if (s2) {
@@ -459,26 +459,22 @@ G.hang.after = function (g) {
               void s2.offsetWidth;
               s2.classList.add('hgshake', 'big');
             }
-            if (guesser) hgBuzz(40);
+            if (guesser) gallowsBuzz(40);
           }, 560);
         } else {
-          hgSnd('thud', vol);
-          if (guesser) hgBuzz(40);
+          ropeSound('thud', vol);
+          if (guesser) gallowsBuzz(40);
         }
       }
       /* one phone: no app card in practice, so the game plays its own ending */
       if (practice && live)
         setTimeout(() => {
           const mine = g.winner === me;
-          gnSfx(mine ? 'win' : 'lose');
-          if (mine) gnConfetti();
+          playSound(mine ? 'win' : 'lose');
+          if (mine) throwConfetti();
         }, ms - 300);
       const pre = () => {
-        try {
-          window.syncCharacterRow && window.syncCharacterRow();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => window.syncCharacterRow?.());
       };
       setTimeout(pre, ms - 430);
     });
@@ -516,7 +512,7 @@ document.addEventListener(
     const t = e.target.closest && e.target.closest('.wgw.hang [data-act=hang-key]');
     if (!t || t.disabled) return;
     t.classList.add('prs');
-    hgSnd('key', 0.8);
+    ropeSound('key', 0.8);
     setTimeout(() => t.classList.remove('prs'), 160);
   },
   true,

@@ -66,7 +66,7 @@
     el.__cl = 1;
     if (held === el) held = null;
     try {
-      if (GN_RM || !el.animate || !el.isConnected) {
+      if (LESS_MOTION || !el.animate || !el.isConnected) {
         rmP.call(el);
         return;
       }
@@ -111,15 +111,13 @@
   /* a Home render during the 5 s rebuilds the list: put the same bar (same Undo button and timer) back in its place */
   around(render, (next, ...args) => {
     const out = next(...args);
-    try {
+    attempt(() => {
       const el = held;
       if (el) {
         if (el.__cl || !A || performance.now() - A.t > 5600) held = null;
         else if (!el.isConnected && !place(el)) held = null;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return out;
   });
 })();

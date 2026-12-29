@@ -22,11 +22,7 @@ window.OrnamentToss = function (E) {
     text(c, n, x, y, w > max ? (z * max) / w : z, '#2A2D3A', 'left');
   };
   const sfx = k => {
-      try {
-        E.sfx(k);
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => E.sfx(k));
     },
     now = () => performance.now() / 1000;
   /* 2 to 6 throwers: two keep their old spots; more stand in a row on each side of the tree */
@@ -182,12 +178,10 @@ window.OrnamentToss = function (E) {
     if (G.ball && G.ball.s === s && O.tn !== G.n) {
       O.tn = G.n;
       O.act(s, 'throw', { yaw: sd * 1.1, then: 'idle' });
-      try {
+      attempt(() => {
         const r = GN.rec(O.W, s);
         r.p.mixer.update(0.34);
-      } catch (error) {
-        report(error);
-      }
+      });
     }
     return true;
   }

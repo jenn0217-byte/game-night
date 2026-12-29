@@ -3,7 +3,7 @@
   const D = TCVD.knock;
   if (!D) return;
   const RM = () => {
-      return GN_RM;
+      return LESS_MOTION;
     },
     now = () => performance.now();
   const d0 = D.draw;
@@ -60,14 +60,12 @@
   };
   const koPink = p => {
     let kr = p === 'p1';
-    try {
+    attempt(() => {
       const c = q => parseInt(PCOL[q].slice(1, 3), 16),
         a = c('p1'),
         b = c('p2');
       if (a !== b) kr = (p === 'p1') === a > b;
-    } catch (e) {
-      report(e);
-    }
+    });
     return kr;
   };
   D.pink = koPink;
@@ -195,7 +193,7 @@
         true,
       );
       S.kk = { t: now(), p: 0.7 };
-      gnFx('splash', { vol: 0.6 });
+      playEffect('splash', { vol: 0.6 });
     });
   };
   /* nothing gives the ending away while it still plays: the sign says CRASH! and the end buttons wait */
@@ -230,7 +228,7 @@
       const T = TCVD[k];
       if (!T) continue;
       const f = S => {
-          try {
+          attempt(() => {
             if (S.play) S.wkL = now();
             const el = document.querySelector('#view .tcvsc');
             if (el && TCV.S === S) {
@@ -238,9 +236,7 @@
               if (cl) el.classList.toggle(cl, true);
               if (el.classList.contains('wkwait') !== on) el.classList.toggle('wkwait', on);
             }
-          } catch (e) {
-            report(e);
-          }
+          });
         },
         s0 = T.sync,
         q0 = T.draw;
@@ -257,7 +253,7 @@
   }
   /* the winner card waits until the last slide (or the last paint shots) has played out */
   for (const k of ['knock', 'paint'])
-    try {
+    attempt(() => {
       let id = null,
         t0 = 0,
         busy = 0;
@@ -277,7 +273,5 @@
         }
         return !!busy && n - busy < 900;
       });
-    } catch (e) {
-      report(e);
-    }
+    });
 })();

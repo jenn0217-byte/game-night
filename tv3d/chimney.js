@@ -17,11 +17,7 @@ window.ChimneyDrop = function (E) {
     BON = PH ? 15 : 30,
     LAST = 10; // seconds left when the final rush starts
   const sfx = k => {
-    try {
-      E.sfx(k);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => E.sfx(k));
   };
   /* art */
   const ART = E.chimBase || 'games/chimart/',
@@ -99,8 +95,7 @@ window.ChimneyDrop = function (E) {
     g.addColorStop(0.85, '#A98FD0');
     q.fillStyle = g;
     q.fillRect(0, 0, full, H);
-    let sd = 11;
-    const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const rnd = L.randomFrom(11);
     q.fillStyle = '#fff';
     for (let i = 0; i < 210; i++) {
       const z = rnd();

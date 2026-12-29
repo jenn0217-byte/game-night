@@ -4,7 +4,7 @@
     WordSearchDraw = (window.WordSearchDraw = {});
   const P = () => performance.now();
   const fx = (k, o) => {
-    if (!document.hidden) gnFx(k, o);
+    if (!document.hidden) playEffect(k, o);
   };
   const buzz = p => {
     const ua = navigator.userActivation;
@@ -14,22 +14,13 @@
   const onWs = g => !!g && g.type === 'ws' && route.screen === 'game' && route.id === g.id;
 
   /* 8 / 49 / 52: words */
-  try {
-    WS_THEMES.custom.label = 'Your words';
-  } catch (e) {
-    report(e);
-  }
-  try {
-    GMETA.ws = ['Race', 3];
-  } catch (e) {
-    report(e);
-  }
-  try {
-    RULES.ws[5] =
-      'You get one hint per game. It rings a word’s first letter. Race: the other player sees it. Speed: it adds 10 seconds.';
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (WS_THEMES.custom.label = 'Your words'));
+  attempt(() => (GMETA.ws = ['Race', 3]));
+  attempt(
+    () =>
+      (RULES.ws[5] =
+        'You get one hint per game. It rings a word’s first letter. Race: the other player sees it. Speed: it adds 10 seconds.'),
+  );
 
   WordSearchDraw.bell = o => fx(Recordings.ready('bell') ? 'bell' : 'clank', o);
 
@@ -46,25 +37,19 @@
       const first = !!g && TU[g.id] == null;
       if (first) TU[g.id] = P();
       let r;
-      try {
-        r = tu0 && tu0.apply(this, arguments);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (r = tu0 && tu0.apply(this, arguments)));
       if (first) {
         ui.g.wscHtml = null;
         setTimeout(() => {
           const go = () => {
-            try {
+            attempt(() => {
               const c = cur();
               if (c && c.id === g.id && onWs(c)) {
                 ui.g.wscHtml = null;
                 if (drag) ui.needRender = true;
                 else render();
               }
-            } catch (e) {
-              report(e);
-            }
+            });
           };
           // not in the frame of a HUD face swap
           try {
@@ -97,14 +82,12 @@
     const h0 = WordSearchLayout.head;
     WordSearchLayout.head = function () {
       let h = h0.apply(this, arguments); // not beside the nudge button (waiting on the other player: nothing of mine left to give up, and the title needs the room)
-      try {
+      attempt(() => {
         if (canFlag(cur()) && h.indexOf('class="nudge"') < 0) {
           const k = h.indexOf('<button class="hq"');
           if (k >= 0) h = h.slice(0, k) + FLAG + h.slice(k);
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       return h;
     };
   }
@@ -175,11 +158,7 @@
         fx('tick', { pitch: 1.15, vol: 1.25 });
       }
     } else return;
-    try {
-      dispatchEvent(new CustomEvent('ws-lowtime', { detail: { left: s, gid: g.id } }));
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => dispatchEvent(new CustomEvent('ws-lowtime', { detail: { left: s, gid: g.id } })));
   }
   function paint() {
     let next = 0;
@@ -200,7 +179,7 @@
     const ring = document.getElementById('ws-ring');
     if (ring && ring.dataset.end) {
       /* the game is the truth for the end time (the ring element can be older than the last write) */
-      try {
+      attempt(() => {
         const g = cur();
         if (
           g &&
@@ -213,9 +192,7 @@
           ring.dataset.end = g.endsAt;
           ring.dataset.total = g.timer * 1000;
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       const T = +ring.dataset.total || 1,
         left = Math.min(T, Math.max(0, +ring.dataset.end - t)),
         s = Math.ceil(left / 1000),
@@ -241,11 +218,7 @@
     clearTimeout(TK);
     TK = 0;
     let n = 0;
-    try {
-      n = paint();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (n = paint()));
     if (n) TK = setTimeout(arm, Math.max(4, Math.ceil(n) + 2));
   }
   WordSearchDraw.clock = 1;
@@ -261,18 +234,14 @@
     const rd = !!(g.ready || {})[op],
       wait = g.status === 'active' && !!(WordSearchStart.waiting && WordSearchStart.waiting(g));
     if (G0.wsdInit && wait && rd && !G0.wsdRd && !(g.ready || {})[me]) {
-      gnSfx('ding');
+      playSound('ding');
     }
     G0.wsdRd = rd;
     let rm = null;
-    try {
-      rm = g.status === 'done' ? wgRematchOf(g) : null;
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (rm = g.status === 'done' ? wgRematchOf(g) : null));
     const rid = rm && rm.by !== me ? rm.id : '';
     if (G0.wsdInit && rid && G0.wsdRm !== rid) {
-      gnSfx('ding');
+      playSound('ding');
     }
     G0.wsdRm = rid;
     G0.wsdInit = 1;
@@ -368,11 +337,7 @@
       const t0 = performance.now(),
         go = () => {
           if (SoundState.lastAt >= t0) return;
-          try {
-            gnFx(sn[0], sn[1]);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => playEffect(sn[0], sn[1]));
         };
       try {
         const c = new MessageChannel();
@@ -408,7 +373,7 @@
     b.innerHTML = '<span>Game cleared</span><button type="button">Undo</button>';
     b.querySelector('button').addEventListener('click', () => {
       clrOff();
-      gnFx('tick', { pitch: 1.1 });
+      playEffect('tick', { pitch: 1.1 });
       store.update(id, { archived: false });
     });
     /* above the tab bar, never on it */

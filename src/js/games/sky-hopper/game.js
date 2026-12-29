@@ -116,7 +116,7 @@ arcDefine('hopper', {
     S.hold = null;
     if (h && !h.mv && S.t - h.t < 0.22 && !S.over) {
       S.shots.push({ x: S.p.x, y: S.p.y - PUP * 0.8 });
-      gnFx('pop', { pitch: 1.5, vol: 0.4 });
+      playEffect('pop', { pitch: 1.5, vol: 0.4 });
     }
   };
   D.stepClimb = function (S, dt) {
@@ -149,7 +149,7 @@ arcDefine('hopper', {
         if (py <= q.y && P.y >= q.y && Math.abs(P.x - q.x) < PW / 2 + 2) {
           if (q.k === 'r') {
             q.broke = 1;
-            gnFx('crunch', { vol: 0.4 });
+            playEffect('crunch', { vol: 0.4 });
             continue;
           }
           P.y = q.y;
@@ -157,14 +157,14 @@ arcDefine('hopper', {
           P.vy = onS ? -138 : q.k === 'c' ? -116 : -82;
           if (q.k === 'c') {
             q.tT = S.t;
-            gnFx('boing', { pitch: 0.85 });
+            playEffect('boing', { pitch: 0.85 });
           }
           if (q.k === 'v') q.gone = 1;
           if (onS) {
             q.sprT = S.t;
-            gnFx('boing', { pitch: 1.1 });
+            playEffect('boing', { pitch: 1.1 });
           } else {
-            gnFx('note', { pitch: 1.2 });
+            playEffect('note', { pitch: 1.2 });
           }
         }
       }
@@ -177,7 +177,7 @@ arcDefine('hopper', {
         P.fly = q.pu === 'dj_jet' ? 2.2 : 2.8;
         q.pu = null;
         arcPop(S, P.fk === 'dj_jet' ? 'JETPACK!' : 'PROPELLER!', P.x, P.y - S.top - 18, '#1F6BFF');
-        gnFx('whoosh');
+        playEffect('whoosh');
       }
     }
     for (const s of S.shots) s.y -= 230 * dt;
@@ -194,7 +194,7 @@ arcDefine('hopper', {
           m.dead = 1;
           S.score += 50;
           arcPop(S, '+50', m.x, m.y - S.top - 12, '#FFD21F');
-          gnFx('pop');
+          playEffect('pop');
         }
       if (m.dead) continue;
       if (Math.abs(P.x - m.x) < 8 && Math.abs(P.y - (m.y - 4)) < 8) {
@@ -203,13 +203,13 @@ arcDefine('hopper', {
           if (!P.fly) P.vy = -110;
           S.score += 50;
           arcPop(S, '+50', m.x, m.y - S.top - 12, '#FFD21F');
-          gnFx('pop');
+          playEffect('pop');
         } else if (window.hopperBubblePop && hopperBubblePop(S)) {
           m.dead = 1;
         } else {
           S.over = true;
           arcPop(S, 'GOT YOU!', 50, H * 0.4, '#E0202E', true);
-          gnFx('thunk');
+          playEffect('thunk');
         }
       }
     }
@@ -225,7 +225,7 @@ arcDefine('hopper', {
     gen(S);
     if (P.y > S.top + H + 8 && !S.over && !(window.hopperBubblePop && hopperBubblePop(S, 1))) {
       S.over = true;
-      gnFx('whoosh');
+      playEffect('whoosh');
     }
     if (S.over && S.hi > S.best) {
       Saved.set('gn-hop-best', String(S.hi));

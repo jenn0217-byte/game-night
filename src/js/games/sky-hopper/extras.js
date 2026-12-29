@@ -4,10 +4,10 @@
     NEED = 12;
   if (!P) return;
   const RM = () => {
-    return GN_RM;
+    return LESS_MOTION;
   };
   const fx = (k, o) => {
-      gnFx(k, o);
+      playEffect(k, o);
     },
     buzz = v => {
       navigator.vibrate(v);

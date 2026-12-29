@@ -201,20 +201,40 @@ test('the winner does the win move they picked in the shop', async () => {
     ['', undefined],
   ]) {
     const page = await app.open({ paint: true });
-    await page.evaluate(id => {
-      const { CH } = window.CupPongLink;
-      window.chars = { p1: { ...CH.get('p1'), shop: { wear: { 'g-win': id } } } };
-      CH.resultMoment({
-        id: 'win-' + id,
-        type: 'kart',
-        status: 'done',
-        winner: 'p1',
-        updatedAt: Date.now(),
-        res: { p1: { score: 9 }, p2: { score: 5 } },
-      });
-    }, picked);
-    await page.waitForSelector('.chres canvas.wkwd', { state: 'attached', timeout: 60000 });
-    assert.equal(await page.evaluate(() => document.querySelector('.chres canvas.wkwd').dataset.move), clip);
+    // the 3D characters load first: that can take a busy test machine longer than any card stays open
+    await page.evaluate(async () => {
+      const G = await window.Models3d();
+      await G.preload({ c3: G.look(window.CupPongLink.CH.get('p1') || {}) });
+    });
+    // timed inside the page, because a slow test machine answers late
+    const dance = await page.evaluate(
+      id =>
+        new Promise((done, fail) => {
+          let from, move;
+          new MutationObserver((changes, watch) => {
+            const c = document.querySelector('.chres canvas.wkwd');
+            if (c && !from) [from, move] = [performance.now(), c.dataset.move];
+            if (!c && from) {
+              watch.disconnect();
+              done({ move, ms: performance.now() - from });
+            }
+          }).observe(document.body, { childList: true, subtree: true });
+          setTimeout(() => fail(new Error(from ? 'the card never closed' : 'no dance on the card')), 90000);
+          const { CH } = window.CupPongLink;
+          window.chars = { p1: { ...CH.get('p1'), shop: { wear: { 'g-win': id } } } };
+          CH.resultMoment({
+            id: 'win-' + id,
+            type: 'kart',
+            status: 'done',
+            winner: 'p1',
+            updatedAt: Date.now(),
+            res: { p1: { score: 9 }, p2: { score: 5 } },
+          });
+        }),
+      picked,
+    );
+    assert.equal(dance.move, clip);
+    assert.ok(dance.ms > 3500, 'the card stays open long enough to see the dance: ' + dance.ms);
     assert.deepEqual(page.problems, []);
     await page.context().close();
   }

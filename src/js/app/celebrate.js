@@ -8,7 +8,7 @@
   const H = (window.CPH = { n: 0, log: [] }),
     GAP = 6000,
     MINE = 7000;
-  const still = GN_RM;
+  const still = LESS_MOTION;
   const BIG =
     /^(STRIKE|SPARE|TURKEY|DOUBLE|HOLE IN ONE|ALBATROSS|EAGLE|BIRDIE|BULLSEYE|TOP BINS|HOME RUN|HEATING UP|ON FIRE|PERFECT|TOUCHDOWN|NEW TOP|NEW BEST|NEW RECORD|GIN|MULTIBALL|JACKPOT|FULL COMBO|LEVEL COMPLETE|TETRIS|4 LINES|ALL CLEAR|KNOCKOUT|K\.?O\.?)(!+( .*)?| [\d+].*| X ?\d+.*)$/;
   let touch = 0,
@@ -123,11 +123,7 @@
       return `<i class="cphs" style="--a:${i * 40 - 160}deg;--d:${78 + (i % 3) * 16}px"><svg viewBox="0 0 24 24"><path d="M12 1.800l3 6.600 7.200.8-5.400 4.900 1.500 7.100-6.300-3.600-6.300 3.600 1.500-7.100-5.400-4.900 7.200-.8z" fill="${c}" stroke="#2A2D3A" stroke-width="1.6" stroke-linejoin="round"/></svg></i>`;
     };
     let nm = '';
-    try {
-      nm = X().nameOf(X().me);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (nm = X().nameOf(X().me)));
     o.innerHTML = `<div class="cphb"><div class="cphg"></div>${[...Array(9)].map((_, i) => star(i)).join('')}<div class="cphf">${fig}</div>${nm ? '<b class="cphn"></b>' : ''}</div>`;
     if (nm) o.querySelector('.cphn').textContent = nm;
     if (!base) o.className += ' side';
@@ -153,12 +149,7 @@
         requestAnimationFrame(d);
       };
       d();
-    } else if (!o.querySelector('[data-c3="1"],image'))
-      try {
-        C3D.fill(o);
-      } catch (e) {
-        report(e);
-      }
+    } else if (!o.querySelector('[data-c3="1"],image')) attempt(() => C3D.fill(o));
     H.n++;
     H.log.push([word, Date.now()]);
     document.body.appendChild(o);
@@ -170,7 +161,7 @@
     seen = new Map();
   P.fillText = function (t, x, y) {
     const r = ft.apply(this, arguments);
-    try {
+    attempt(() => {
       if (typeof t === 'string' && t.length > 3 && t.length < 34) {
         const c = t.charCodeAt(0);
         if (
@@ -182,9 +173,7 @@
         )
           hear(t);
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return r;
   };
   /* a word that stays on screen counts once: it must have been away for 1.2 s */
@@ -226,12 +215,10 @@
     }).observe(v, { childList: true, subtree: true });
     setInterval(() => {
       let s = '';
-      try {
+      attempt(() => {
         const r = X().route;
         s = r.screen + '/' + r.id + '/' + X().me;
-      } catch (e) {
-        report(e);
-      }
+      });
       if (s !== scr) {
         scr = s;
         if (playing()) setTimeout(warm, 2500);

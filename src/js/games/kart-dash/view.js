@@ -12,11 +12,7 @@ window.KartArt = (() => {
       Saved.set(k, v);
     };
   const set = { cam: 1, gas: 0, w: 1 };
-  try {
-    Object.assign(set, JSON.parse(get('gn-kart-set') || '{}'));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Object.assign(set, JSON.parse(get('gn-kart-set') || '{}')));
   const save = () => put('gn-kart-set', JSON.stringify(set));
   const CAMS = [
     { n: 'Near', h: 780, k: 1.12 },
@@ -120,11 +116,7 @@ window.KartArt = (() => {
       K[w] = e.pointerId;
       e.stopImmediatePropagation();
       e.preventDefault();
-      try {
-        e.target.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => e.target.setPointerCapture(e.pointerId));
       navigator.vibrate(w === 'brk' ? 14 : 6);
     },
     true,

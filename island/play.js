@@ -187,7 +187,7 @@ export function initPlay(E) {
             anim(p, 'celebrate', {});
             p.cheerT = 2.2;
           }
-          E.laviHop && E.laviHop();
+          E.laviHop?.();
           sfx('buy');
         }, 400);
       }
@@ -527,7 +527,7 @@ export function initPlay(E) {
     const r = rateRoom();
     tour = { t: 0, dur: 9, pl, r };
     E.closePanel(pl.id);
-    E.unpanel && E.unpanel(pl.id);
+    E.unpanel?.(pl.id);
     say('🏠 Room tour!', 1800, '#b98be0');
     sfx('pick');
   };
@@ -764,7 +764,7 @@ export function initPlay(E) {
   const SITE = { museum: [-0.8, 13.4, Math.PI], cafe: [6.4, 15.6, Math.PI], show: [17.2, 5.6, Math.PI] };
   const SB = {},
     stSign = {};
-  E.reserve && E.reserve(Object.values(SITE).map(s => [s[0], s[1], 2.2]));
+  E.reserve?.(Object.values(SITE).map(s => [s[0], s[1], 2.2]));
   function museum() {
     const g = new T.Group(),
       wall = M(0xfff1de),
@@ -1426,8 +1426,8 @@ export function initPlay(E) {
     bigT = now() + 5200;
     sfx('buy');
     for (const p of outside()) burst(p.x, p.y + 1.8, p.z, 22);
-    E.laviHop && E.laviHop();
-    E.laviSay && E.laviSay('🎉', 2000);
+    E.laviHop?.();
+    E.laviSay?.('🎉', 2000);
   };
 
   /* the frame */

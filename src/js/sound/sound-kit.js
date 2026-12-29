@@ -1,7 +1,7 @@
 /*
  * Lavi Sound Kit. ONE soft sound set for every game, on the phone app, the TV and the TV phone
  * controllers. API: SoundKit.play(name, {vol, pitch, at, ac}); SoundKit.lv[name] = haptic level for that sound
- * (light/medium/heavy/burst/win/lose) SoundKit.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto
+ * (light/medium/heavy/burst/win/lose) SoundKit.alias maps the old sound names (playEffect, playSound, L.sfx) onto
  * the kit. SoundKit.names lists every sound.
  */
 (function () {
@@ -358,7 +358,7 @@
     lose: 'lose',
     drum: 'light',
   };
-  /* old names -> kit (phone gnFx/gnSfx, TV L.sfx, own game synths) */
+  /* old names -> kit (phone playEffect/playSound, TV L.sfx, own game synths) */
   K.alias = {
     whoosh: 'throw',
     thwip: 'flick',
@@ -413,12 +413,7 @@
     }
     const A = o.ac || getAC();
     if (!A) return false;
-    if (A.state === 'suspended')
-      try {
-        A.resume();
-      } catch (e) {
-        report(e);
-      }
+    if (A.state === 'suspended') attempt(() => A.resume());
     const now = performance.now();
     if (n === lastK && now - lastT < 45) return false;
     lastK = n;

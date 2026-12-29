@@ -134,9 +134,9 @@ function qbThrowTo(S, R, hold) {
   S.thrown = S.t;
   S.qbKind = { k: kind, t: S.t };
   if (!S.tv) {
-    gnImpact('light');
+    hitFeel('light');
   }
-  gnFx('whoosh', { vol: kind === 'bullet' ? 0.6 : 0.45 });
+  playEffect('whoosh', { vol: kind === 'bullet' ? 0.6 : 0.45 });
 }
 
 Q.dW = function (S, w, role, e) {
@@ -151,7 +151,7 @@ Q.dW = function (S, w, role, e) {
       S.tdn = S.tdns[role] = { t: S.t, bx: w.bx, by: w.by };
       S.icp = { R, t: S.t, bx: w.bx, by: w.by };
       S.aim = { a: w, b: w };
-      gnFx('tok');
+      playEffect('tok');
       return;
     }
   }
@@ -259,8 +259,8 @@ function qbSwitch(S) {
   S.uD = S.D[pick];
   S.ufing = null;
   S.swT = S.t;
-  gnFx('tok');
-  gnImpact('light');
+  playEffect('tok');
+  hitFeel('light');
 }
 const qbSwDraw = (d, S, W) => {
   if (S.tv || S.ph !== 'live' || S.res || vRole(S) !== 'd' || !S.D) return;
@@ -281,14 +281,14 @@ const qbFlash = (d, S, W) => {
     box(d, vRole(S) === 'o' ? 'BLITZ! THROW QUICK' : 'BLITZ!', W / 2, BH * 0.22, 8, '#FF6B6B');
 };
 
-try {
+attempt(() => {
   const st = document.createElement('style');
   st.textContent = '@media (orientation:landscape){body.gn-qbwide .wrap{max-width:none}}';
   document.head.appendChild(st);
   let QWL = null;
   setInterval(() => {
     let on = !!(ARS && (ARS.key === 'qb' || ARS.key === 'soccer') && document.getElementById('arccv'));
-    try {
+    attempt(() => {
       if (on && !QWL && navigator.wakeLock && document.visibilityState === 'visible') {
         QWL = 1;
         navigator.wakeLock
@@ -306,9 +306,7 @@ try {
         QWL.release();
         QWL = null;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     const has = document.body.classList.contains('gn-qbwide');
     if (on !== has) {
       document.body.classList.toggle('gn-qbwide', on);
@@ -318,9 +316,7 @@ try {
         }, 30);
     }
   }, 400);
-} catch (e) {
-  report(e);
-}
+});
 /* SEASON vs the computer (saved on this phone) */
 const SVS = LSJ('gn-qb-season', () => null);
 const STAR = n => '★'.repeat(n) + '☆'.repeat(5 - n);

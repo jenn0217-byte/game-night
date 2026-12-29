@@ -89,15 +89,13 @@ function cpCol(p, g) {
   const k = g && g.col && g.col[p];
   if (CPCOLS[k]) return k;
   let kr = p === 'p2';
-  try {
+  attempt(() => {
     if (typeof wantsPink === 'function') {
       const a = wantsPink('p1'),
         b = wantsPink('p2');
       if (a || b) kr = wantsPink(p);
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   return kr ? 'p' : 'b';
 }
 function cpProj(X, Y, Z) {
@@ -149,23 +147,19 @@ function cpRerack(a) {
 }
 const cpSeen = new Set();
 function cpSeenLoad(id) {
-  try {
+  attempt(() => {
     const s = JSON.parse(Saved.get('gn-cup-seen-' + id) || '[]');
     s.forEach(x => cpSeen.add(x));
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 function cpSeenAdd(id, sid) {
   cpSeen.add(sid);
-  try {
+  attempt(() => {
     const k = 'gn-cup-seen-' + id,
       s = JSON.parse(Saved.get(k) || '[]');
     s.push(sid);
     Saved.set(k, JSON.stringify(s.slice(-16)));
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 /* the throw: a = X where it comes down at depth d. Deterministic fixed substeps, so both phones see the same arc.
    v>=4: high arc, 0.8-0.9s flight, one bounce and a quick roll-out. Older shots keep their flatter arc. */

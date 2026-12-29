@@ -13,7 +13,7 @@ function makeDriversEarly() {
     const racer = racers.shift(),
       key = JSON.stringify(racer);
     if (!readyDrivers.has(key))
-      try {
+      attempt(() => {
         const driver = G3.make(racer),
           move = driver.update;
         driver.isWaiting = true;
@@ -21,19 +21,12 @@ function makeDriversEarly() {
           return driver.isWaiting ? undefined : move.call(this, dt);
         };
         readyDrivers.set(key, driver);
-      } catch (error) {
-        report(error);
-      }
+      });
     setTimeout(makeNext, 250);
   };
   loadRacers(G3, racers).then(() => setTimeout(makeNext, 50));
   setTimeout(() => {
-    for (const driver of readyDrivers.values())
-      try {
-        driver.dispose();
-      } catch (error) {
-        report(error);
-      }
+    for (const driver of readyDrivers.values()) attempt(() => driver.dispose());
     readyDrivers.clear();
   }, 180000);
 }

@@ -103,15 +103,10 @@
     ];
   const img = ci => `./art/who/${CAST[ci][0]}.webp`,
     nmC = ci => esc(CAST[ci][1]);
-  const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const { playerColor, playerName } = L;
   const qL = x => (x && x.t ? esc(x.t) : esc(QS[x.q] || '')),
     qS = x => (x && x.t ? esc(x.t) : esc(SQ[x.q] || ''));
-  const paint = (el, h) => {
-    if (el.__hk === h && el.firstChild) return false;
-    el.__hk = h;
-    return L.paint(el, h);
-  };
+  const { paintOnce } = L;
   addStyles(`
     html.ingame:has(.gwtv) #stage {
       top: 0;
@@ -862,7 +857,7 @@
           const a = now - dt[k];
           return a < 520 ? ` fl" style="--fd:-${Math.round(a)}ms` : '';
         };
-      return `<div class="gwb ${side} ${p.phase === 'play' && p.turn === s ? 'on' : ''}" style="--pc:${colOf(S, s)}"><div class="gwfr"><div class="gwgrid">${Array.from({ length: 24 }, (_, i) => `<div class="gwt ${dn.has(i) ? 'dn' : ''}${fl(i)}"><i>?</i></div>`).join('')}</div></div><div class="gwwho">${L.av(s)}<b>${nm(S, s)}</b><span>${p.up[s]} left</span></div></div>`;
+      return `<div class="gwb ${side} ${p.phase === 'play' && p.turn === s ? 'on' : ''}" style="--pc:${playerColor(S, s)}"><div class="gwfr"><div class="gwgrid">${Array.from({ length: 24 }, (_, i) => `<div class="gwt ${dn.has(i) ? 'dn' : ''}${fl(i)}"><i>?</i></div>`).join('')}</div></div><div class="gwwho">${L.av(s)}<b>${playerName(S, s)}</b><span>${p.up[s]} left</span></div></div>`;
     };
     if (p.phase === 'end') {
       const sec = p.secrets || {},
@@ -875,30 +870,41 @@
       const card = (s, side, i) => {
         const oops = (p.slips || []).filter(x => x.by === s),
           c = p.cast[sec[s]];
-        return `<div class="gwend ${side}" style="--pc:${colOf(S, s)};--fd:${Math.round(i * 500 + 250 - (now - el.__endT)) / 1000}s"><div><img src="${img(c)}" alt=""><i>?</i></div><b>${nmC(c)}</b><small>${nm(S, s)}’s person</small>${oops.length ? `<u>Oops, ${nm(S, s)} said ${oops[0].a ? 'Yes' : 'No'} to “${esc(QS[oops[0].q])}”${oops.length > 1 ? ` and ${oops.length - 1} more` : ''}</u>` : ''}</div>`;
+        return `<div class="gwend ${side}" style="--pc:${playerColor(S, s)};--fd:${Math.round(i * 500 + 250 - (now - el.__endT)) / 1000}s"><div><img src="${img(c)}" alt=""><i>?</i></div><b>${nmC(c)}</b><small>${playerName(S, s)}’s person</small>${oops.length ? `<u>Oops, ${playerName(S, s)} said ${oops[0].a ? 'Yes' : 'No'} to “${esc(QS[oops[0].q])}”${oops.length > 1 ? ` and ${oops.length - 1} more` : ''}</u>` : ''}</div>`;
       };
       return fit(
         el,
-        paint(
+        paintOnce(
           el,
-          `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div>${card(a, 'l', 0)}${card(b, 'r', 1)}<div class="gwsum">${gs ? `${nm(S, gs.by)} guessed ${nmC(p.cast[gs.i])}${gs.ok ? '!' : '. Wrong!'}` : w ? nm(S, w) + ' won!' : 'Game over'}</div></div></div>`,
+          `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div>${card(a, 'l', 0)}${card(b, 'r', 1)}<div class="gwsum">${gs ? `${playerName(S, gs.by)} guessed ${nmC(p.cast[gs.i])}${gs.ok ? '!' : '. Wrong!'}` : w ? playerName(S, w) + ' won!' : 'Game over'}</div></div></div>`,
         ),
       );
     }
     let q = '';
     const op = s => p.P.find(x => x !== s),
       box = (s, small, big, next) =>
-        `<div class="gwq" style="--pc:${colOf(S, s)}">${L.av(s)}<p><small>${small}</small><b class="${big.replace(/<.*/, '').length > 22 ? 'lg' : ''}">${big}</b></p>${next ? `<span class="nx">${next}</span>` : ''}</div>`;
+        `<div class="gwq" style="--pc:${playerColor(S, s)}">${L.av(s)}<p><small>${small}</small><b class="${big.replace(/<.*/, '').length > 22 ? 'lg' : ''}">${big}</b></p>${next ? `<span class="nx">${next}</span>` : ''}</div>`;
     if (p.pend)
-      q = box(p.pend.by, `${nm(S, p.pend.by)} asks`, qL(p.pend), `${nm(S, op(p.pend.by))} answers on their phone`);
+      q = box(
+        p.pend.by,
+        `${playerName(S, p.pend.by)} asks`,
+        qL(p.pend),
+        `${playerName(S, op(p.pend.by))} answers on their phone`,
+      );
     else if (p.last)
       q = box(
         op(p.last.by),
-        `${nm(S, p.last.by)} asked “${qL(p.last)}”`,
-        `${nm(S, op(p.last.by))} says<span class="ans ${p.last.a ? 'y' : 'n'}"${now - (el.__ak !== 'a' + p.k ? now : el.__akT || 0) < 510 ? '' : ' style="animation:none"'}>${p.last.a ? 'Yes' : 'No'}</span>`,
-        `${nm(S, p.turn)}’s turn to ask or guess`,
+        `${playerName(S, p.last.by)} asked “${qL(p.last)}”`,
+        `${playerName(S, op(p.last.by))} says<span class="ans ${p.last.a ? 'y' : 'n'}"${now - (el.__ak !== 'a' + p.k ? now : el.__akT || 0) < 510 ? '' : ' style="animation:none"'}>${p.last.a ? 'Yes' : 'No'}</span>`,
+        `${playerName(S, p.turn)}’s turn to ask or guess`,
       );
-    else q = box(p.turn, `${nm(S, p.turn)} goes first`, `Who is ${nm(S, op(p.turn))}’s person?`, 'Ask on your phone');
+    else
+      q = box(
+        p.turn,
+        `${playerName(S, p.turn)} goes first`,
+        `Who is ${playerName(S, op(p.turn))}’s person?`,
+        'Ask on your phone',
+      );
     const ak = p.last ? 'a' + p.k : 0;
     if (el.__ak !== ak) el.__akT = now;
     const akE = now - (el.__akT || 0),
@@ -908,11 +914,7 @@
           ? `<div class="gwstamp ${p.last.a ? 'y' : 'n'}${akE < 560 ? ` new" style="animation-delay:-${Math.round(akE)}ms` : ''}" data-k="${ak}">${p.last.a ? 'Yes' : 'No'}</div>`
           : '';
     if (el.__ak !== undefined && ak && el.__ak !== ak) {
-      try {
-        L.sfx(p.last.a ? 'right' : 'wrong');
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => L.sfx(p.last.a ? 'right' : 'wrong'));
     }
     el.__ak = ak;
     const H = (p.asked || [])
@@ -920,10 +922,10 @@
       .slice(-5)
       .map(
         x =>
-          `<span style="--pc:${colOf(S, x.by)}">${qS(x)}<em class="${x.a ? '' : 'n'}">${x.a ? 'Yes' : 'No'}</em></span>`,
+          `<span style="--pc:${playerColor(S, x.by)}">${qS(x)}<em class="${x.a ? '' : 'n'}">${x.a ? 'Yes' : 'No'}</em></span>`,
       )
       .join('');
-    paint(
+    paintOnce(
       el,
       `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div>${board(a, 'l')}${board(b, 'r')}<div class="gwhist">${H}</div>${stamp}${q}</div></div>`,
     );
@@ -938,18 +940,18 @@
       me = L.seat,
       pv = S.priv || {};
     if (!p.P.includes(me))
-      return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Guess Who? is on</span></div>`);
+      return paintOnce(el, `<div class="cxwait"><b>Watch the TV</b><span>Guess Who? is on</span></div>`);
     const op = p.P.find(x => x !== me),
       dn = new Set(pv.down || []),
       mine = pv.secret;
     if (p.phase === 'end') {
       const w = p.over && p.over.winner;
-      return paint(
+      return paintOnce(
         el,
         `<div class="cxwait">${L.fig(me, w === me ? 'cheer' : 'happy')}<b>${w === me ? 'You won!' : 'Good game'}</b><span>${esc((p.over && p.over.summary) || '')}</span></div>`,
       );
     }
-    if (mine == null) return paint(el, `<div class="cxwait"><b>Getting your person…</b></div>`);
+    if (mine == null) return paintOnce(el, `<div class="cxwait"><b>Getting your person…</b></div>`);
     const my = p.turn === me && !p.pend,
       mustAns = p.pend && p.pend.by === op && p.turn === me;
     if (!my) {
@@ -963,10 +965,10 @@
       pc = '';
     if (mustAns) {
       pc = 'go';
-      pb = `${nm(S, op)} asks you`;
+      pb = `${playerName(S, op)} asks you`;
       ps = qL(p.pend);
     } else if (p.pend) {
-      pb = `Waiting for ${nm(S, op)} to answer`;
+      pb = `Waiting for ${playerName(S, op)} to answer`;
       ps = `You asked “${qL(p.pend)}”`;
     } else if (my) {
       pc = 'go';
@@ -976,7 +978,7 @@
       const heard = p.last && p.last.by === me;
       pb = heard
         ? `${qL(p.last)} <em class="${p.last.a ? '' : 'n'}">${p.last.a ? 'Yes' : 'No'}</em>`
-        : `${nm(S, op)}’s turn`;
+        : `${playerName(S, op)}’s turn`;
       ps = heard ? 'Now tap the faces it can’t be, to flip them down' : 'You can flip faces while you wait';
     }
     const faces = p.cast
@@ -999,10 +1001,10 @@
       dock = `<div class="gwdock"><button class="btn ghost" data-a="gw" data-v='{"a":"guessmode"}'>Guess</button><button class="btn pink" data-a="gw" data-v='{"a":"sheet"}'>Ask a question</button></div>`;
     let sh = '';
     if (mustAns)
-      sh = `<div class="gwsh"><div class="gwin"><h3>${nm(S, op)} asks</h3><div class="gwask">${qL(p.pend)}</div><div class="gwcard"><img src="${img(p.cast[mine])}" alt=""><div><small>Your person</small><br><b>${nmC(p.cast[mine])}</b></div></div><div class="gwyn"><button class="btn yes" data-a="gw" data-v='{"a":"ans","v":1}'>Yes</button><button class="btn no" data-a="gw" data-v='{"a":"ans","v":0}'>No</button></div></div></div>`;
+      sh = `<div class="gwsh"><div class="gwin"><h3>${playerName(S, op)} asks</h3><div class="gwask">${qL(p.pend)}</div><div class="gwcard"><img src="${img(p.cast[mine])}" alt=""><div><small>Your person</small><br><b>${nmC(p.cast[mine])}</b></div></div><div class="gwyn"><button class="btn yes" data-a="gw" data-v='{"a":"ans","v":1}'>Yes</button><button class="btn no" data-a="gw" data-v='{"a":"ans","v":0}'>No</button></div></div></div>`;
     else if (my && U.sheet) {
       const done = new Map(mq.filter(x => x.q >= 0).map(x => [x.q, x.a]));
-      sh = `<div class="gwsh"><button class="gwdim" data-a="gw" data-v='{"a":"sheetx"}' aria-label="Close"></button><div class="gwin"><h3>Ask ${nm(S, op)}</h3><p>${nm(S, op)} answers yes or no on their phone.</p>${SHEET.map(
+      sh = `<div class="gwsh"><button class="gwdim" data-a="gw" data-v='{"a":"sheetx"}' aria-label="Close"></button><div class="gwin"><h3>Ask ${playerName(S, op)}</h3><p>${playerName(S, op)} answers yes or no on their phone.</p>${SHEET.map(
         ([lab, qs]) =>
           `<div class="gwsec"><i>${lab}</i><div class="gwqs">${qs
             .map(([q, t]) => {
@@ -1017,9 +1019,9 @@
     const inp = document.getElementById('gwown'),
       keep = inp ? inp.value : U.own,
       foc = inp && document.activeElement === inp;
-    paint(
+    paintOnce(
       el,
-      `<div class="gwph"><div class="gwtop"><div class="gwme"><img src="${img(p.cast[mine])}" alt=""><div><small>Your person</small><b>${nmC(p.cast[mine])}</b></div></div><div class="gwopp">${nm(S, op)}<br>${p.up[op]} left</div></div><div class="gwpill ${pc}"><b>${pb}</b><small>${ps}</small></div>${log}<div class="gwfaces">${faces}</div>${dock}${sh}</div>`,
+      `<div class="gwph"><div class="gwtop"><div class="gwme"><img src="${img(p.cast[mine])}" alt=""><div><small>Your person</small><b>${nmC(p.cast[mine])}</b></div></div><div class="gwopp">${playerName(S, op)}<br>${p.up[op]} left</div></div><div class="gwpill ${pc}"><b>${pb}</b><small>${ps}</small></div>${log}<div class="gwfaces">${faces}</div>${dock}${sh}</div>`,
     );
     /* the face that was just tapped folds over; a redraw in the middle carries on where it was */
     const fc = U.fl && performance.now() - U.fl.t < 380 && el.querySelectorAll('.gwf')[U.fl.i];
@@ -1038,18 +1040,14 @@
   function act(a, b) {
     if (a !== 'gw') return;
     let v = null;
-    try {
-      v = JSON.parse(b.dataset.v);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => (v = JSON.parse(b.dataset.v)));
     if (!v) return;
     const S = L.state,
       el = document.querySelector('.gwph');
     const re = () => {
       const host = el && el.parentNode;
       if (host && S) {
-        host.__hk = null;
+        host.drawnPage = null;
         ph(host, S);
       }
     };
@@ -1082,13 +1080,13 @@
       U.sheet = false;
       U.own = '';
       L.g('ask', { txt: t });
-      L.buzz && L.buzz(15);
+      L.buzz?.(15);
       return;
     }
     if (v.a === 'ask') {
       U.sheet = false;
       L.g('ask', { q: v.q });
-      L.buzz && L.buzz(15);
+      L.buzz?.(15);
       return;
     }
     if (v.a === 'guess') {
@@ -1100,12 +1098,12 @@
       b.classList.toggle('dn');
       U.fl = { i: v.i, t: performance.now() };
       L.g('flip', { i: v.i });
-      L.buzz && L.buzz(8);
+      L.buzz?.(8);
       return;
     }
     if (v.a === 'ans') {
       L.g('ans', { v: v.v });
-      L.buzz && L.buzz(20);
+      L.buzz?.(20);
       return;
     }
   }

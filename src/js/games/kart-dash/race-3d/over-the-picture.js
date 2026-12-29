@@ -45,7 +45,7 @@ function rivalNames(c, { G, VW, VH, myPos }) {
     c.textBaseline = 'middle';
     c.lineJoin = 'round';
     for (const [id, R] of RIG) {
-      if (id.startsWith('me:') || !R.grp.visible || !R.lastPos || !R.name || !R.named) continue;
+      if (id.startsWith('me:') || !R.grp.visible || !R.lastPos || !R.name || !R.rem) continue;
       const dd = R.lastPos.distanceTo(myPos);
       if (dd > 18 || dd < 2.5) continue;
       pv.copy(R.lastPos);

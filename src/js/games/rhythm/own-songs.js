@@ -60,11 +60,7 @@
   })();
 
   const keepSafe = () => {
-    try {
-      navigator.storage && navigator.storage.persist && navigator.storage.persist();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => navigator.storage?.persist?.());
   };
   /* helpers */
   const pack = n => n.map(x => x.t.toFixed(2) + ',' + x.l + (x.q && x.q !== 16 ? ',' + x.q : '')).join(';');
@@ -78,11 +74,9 @@
       });
   const AC = () => {
     const A = sharedAudio();
-    try {
+    attempt(() => {
       if (A.state === 'suspended') A.resume();
-    } catch (e) {
-      report(e);
-    }
+    });
     return A;
   };
   function decode(blob) {
@@ -466,23 +460,17 @@
       if (live && !S.over) return;
       clearInterval(iv);
       if (!X) return;
-      try {
+      attempt(() => {
         const t = X.ctx.currentTime;
         for (const g of gains()) {
           g.cancelScheduledValues(t);
           g.setValueAtTime(g.value, t);
           g.linearRampToValueAtTime(0, t + (live && !S.failed ? 1.5 : 0.2));
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       setTimeout(() => {
-        try {
-          X.src && X.src.stop();
-        } catch (e) {
-          report(e);
-        }
-        X.m && X.m.disconnect();
+        attempt(() => X.src?.stop());
+        X.m?.disconnect();
         X.sg.disconnect();
       }, 2200);
     }, 150);
@@ -490,19 +478,17 @@
   const base = () => (muted() ? 0 : 0.9);
   function duck(X) {
     if (!X || !X.sg || muted()) return;
-    try {
+    attempt(() => {
       const t = X.ctx.currentTime,
         g = X.sg.gain;
       g.cancelScheduledValues(t);
       g.setTargetAtTime(0.35, t, 0.015);
       g.setTargetAtTime(base(), t + 0.22, 0.09);
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   function startSong(X, A0) {
     if (X.src) return;
-    try {
+    attempt(() => {
       const A = X.ctx,
         s = A.createBufferSource();
       s.buffer = X.song;
@@ -511,9 +497,7 @@
       if (A0 >= now) s.start(A0);
       else s.start(now, now - A0);
       X.src = s;
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   /* Rhythm Rock: playing your own song */
   if (ARC.rock && G.rock) {
@@ -568,11 +552,7 @@
       const mu = muted();
       if (mu !== S.mu) {
         S.mu = mu;
-        try {
-          X.sg.gain.setTargetAtTime(base(), X.ctx.currentTime, 0.03);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => X.sg.gain.setTargetAtTime(base(), X.ctx.currentTime, 0.03));
       }
       if (S.notes.filter(n => n.s === 2).length > missed) duck(X);
     };
@@ -640,11 +620,7 @@
       const mu = muted();
       if (mu !== S.mu) {
         S.mu = mu;
-        try {
-          X.sg.gain.setTargetAtTime(base(), X.ctx.currentTime, 0.03);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => X.sg.gain.setTargetAtTime(base(), X.ctx.currentTime, 0.03));
       }
       if (S.notes.filter(n => n.s === 2).length > missed) duck(X);
     };

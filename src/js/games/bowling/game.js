@@ -121,11 +121,7 @@ G.bowl = {
           if (!e.isPrimary && cv.st.gest) return;
           e.preventDefault();
           rect = el.getBoundingClientRect();
-          try {
-            el.setPointerCapture(e.pointerId);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => el.setPointerCapture(e.pointerId));
           self.onDown(cv, pt(e), cur(), e.pointerId);
         },
         { passive: false },
@@ -136,20 +132,16 @@ G.bowl = {
           const gs = cv.st.gest;
           if (!gs || e.pointerId !== gs.id) return;
           e.preventDefault();
-          try {
+          attempt(() => {
             if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
-          } catch (e) {
-            report(e);
-          }
+          });
           let list = null;
-          try {
+          attempt(() => {
             if (e.getCoalescedEvents) {
               list = e.getCoalescedEvents();
               if (!list || !list.length) list = null;
             }
-          } catch (e) {
-            report(e);
-          }
+          });
           if (list) for (const q of list) self.onMove(cv, pt(q, q.timeStamp || e.timeStamp));
           else self.onMove(cv, pt(e));
         },
@@ -196,11 +188,7 @@ G.bowl = {
     begin(st, s, by) {
       const run = bowlRun(s.pins, s.x, s.vx, s.vy, s.spin),
         TR = 2.05;
-      try {
-        bwSnd.roll(TR, Math.hypot(s.vx, s.vy));
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => bwSnd.roll(TR, Math.hypot(s.vx, s.vy)));
       const falls = {};
       let lastT = TR;
       for (const i in run.hit) {
@@ -280,9 +268,9 @@ G.bowl = {
       } else if (k === 0) t = '0 PINS';
       else t = `${k} PIN${k === 1 ? '' : 'S'}!`;
       if (kind === 'strike' || kind === 'double' || kind === 'turkey') {
-        gnImpact('heavy');
+        hitFeel('heavy');
         navigator.vibrate([30, 40, 60]);
-      } else if (kind === 'spare') gnImpact('light');
+      } else if (kind === 'spare') hitFeel('light');
       return {
         txt: t,
         col,
@@ -356,11 +344,7 @@ G.bowl = {
         const slow = pl.strk && pl.t > pl.TR - 0.05 && pl.t < pl.TR + 0.35 ? 0.32 : 1;
         const t0 = pl.t;
         pl.t += dt * slow;
-        try {
-          bwSnd.tick(pl, t0, pl.t);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => bwSnd.tick(pl, t0, pl.t));
         const [bx, by, gone] = this.ballAt(pl, pl.t);
         if (pl.lastY != null) st.rot += Math.max(0, pl.lastY - by) * 0.2;
         pl.lastY = by;

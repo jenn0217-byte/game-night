@@ -317,7 +317,7 @@
       h = new T.Sprite(
         new T.SpriteMaterial({ map: halo(T), transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
       );
-      mesh.geometry.computeBoundingSphere && mesh.geometry.computeBoundingSphere();
+      mesh.geometry.computeBoundingSphere?.();
       const r = (mesh.geometry.boundingSphere || { radius: 1 }).radius;
       h.scale.set(r * 4.6, r * 4.6, 1);
       mesh.add(h);
@@ -354,7 +354,7 @@
     if (o.glow) glowOn(T, mesh, o.glow);
     else glowOff(mesh);
     m.map = o.map;
-    m.color && m.color.set('#ffffff');
+    m.color?.set('#ffffff');
     m.metalness = o.metal;
     m.roughness = o.rough;
     m.bumpMap = o.bump || null;

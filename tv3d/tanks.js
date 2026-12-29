@@ -472,7 +472,7 @@ const REST = { x: 50, y: 0, z: 1.1 };
 function moveCamera(S, dt, now) {
   const T = X(),
     g = S.g,
-    M = T.tkMap(g),
+    M = T.mapOf(g),
     P = S.play,
     cam = S.cam || (S.cam = { ...REST });
   let to = REST;
@@ -492,7 +492,7 @@ function aimDots(c, S, H, mine, px) {
   const g = S.g;
   if (g.status !== 'active' || S.play || !S.tvAim) return;
   const s = g.turn,
-    M = X().tkMap(g),
+    M = X().mapOf(g),
     { ang, pow } = S.tvAim,
     a = (ang * Math.PI) / 180,
     x = M.X[s],
@@ -581,11 +581,7 @@ function preview(cv, p) {
 
 // Tanks: a new game, a shot and what it hits
 const say = (text, mood) => {
-  try {
-    L.g('say', { text, mood: mood || 'happy' });
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => L.g('say', { text, mood: mood || 'happy' }));
 };
 function sendRound(fly) {
   if (!G) return;
@@ -601,7 +597,7 @@ function newGame(S) {
     T = X();
   let g = p.g && p.g.id === p.gid ? JSON.parse(JSON.stringify(p.g)) : null;
   if (!g) {
-    g = T.tkNewGame(p.first || 'p1');
+    g = T.newTankGame(p.first || 'p1');
     Object.assign(g, {
       id: p.gid,
       seed: p.seed || g.seed,
@@ -613,11 +609,9 @@ function newGame(S) {
   } else g.tT = Date.now(); // a reloaded TV gives the shooter a fresh clock
   const St = { g, tv: 1, tvAim: p.aim && p.aim.s === g.turn ? { ang: p.aim.ang, pow: p.aim.pow } : null };
   T.D.init(St, g);
-  try {
+  attempt(() => {
     if (L.ac) window.soundContext = L.ac();
-  } catch (error) {
-    report(error);
-  }
+  });
   G = {
     gid: p.gid,
     g,
@@ -637,7 +631,7 @@ function fire(by, ang, pow) {
     S = G.S;
   if (!g || g.status !== 'active' || g.turn !== by || S.play || G.wait) return;
   const pre = { ...g },
-    { r, patch } = T.tkApply(g, by, ang, pow),
+    { r, patch } = T.applyShot(g, by, ang, pow),
     ng = { ...g, ...patch };
   G.last[by] = { ang, pow };
   G.st[by].n++;
@@ -672,7 +666,7 @@ function landed() {
     g.tT = Date.now();
     sendRound(0);
     if (w.r.dmg[o])
-      say(T.tkHp(g, o) === 1 ? `Direct hit! ${n[o]} has one hit left.` : `Direct hit on ${n[o]}!`, 'cheer');
+      say(T.healthOf(g, o) === 1 ? `Direct hit! ${n[o]} has one hit left.` : `Direct hit on ${n[o]}!`, 'cheer');
     return;
   }
   if (G.ended) return;
@@ -721,19 +715,19 @@ function overlay(el, S, F) {
   ]) {
     const card = el.querySelector(q),
       h = `${L.av(s)}<div><b>${esc(n[s])}</b><p>${tpPips(S, s)}</p></div>`;
-    if (card.__h !== h) {
-      card.__h = h;
+    if (card.drawnHtml !== h) {
+      card.drawnHtml = h;
       card.style.setProperty('--pc', COL[s][0]);
       card.innerHTML = h;
     }
     card.classList.toggle('t', g.status === 'active' && g.turn === s && !P);
   }
-  const wind = X().tkWind(P ? P.pre : g),
+  const wind = X().windOf(P ? P.pre : g),
     hard = Math.abs(wind),
     we = el.querySelector('.tkwd'),
     wh = `<b>${wind ? 'Wind ' + hard : 'No wind'}</b>${wind ? windArrow(hard) : ''}`;
-  if (we.__h !== wh) {
-    we.__h = wh;
+  if (we.drawnHtml !== wh) {
+    we.drawnHtml = wh;
     we.style.setProperty('--w', hard);
     we.classList.toggle('l', wind < 0);
     we.innerHTML = wh;
@@ -746,8 +740,8 @@ function overlay(el, S, F) {
     const left = Math.max(0, Math.ceil(T.D.clockLeft(G.S, g))),
       who = n[g.turn],
       h = `<span>${esc(String(who))}'s shot</span><i class="${left <= 5 ? 'low' : ''}">${left}s</i>`;
-    if (tb.__h !== h) {
-      tb.__h = h;
+    if (tb.drawnHtml !== h) {
+      tb.drawnHtml = h;
       tb.innerHTML = h;
       tb.style.background = COL[g.turn][0] + 'E6';
     }
@@ -766,7 +760,7 @@ function botAim(g) {
     o = me === 'p1' ? 'p2' : 'p1',
     key = g.n + ':' + me;
   if (B.key !== key) {
-    const M = T.tkMap(g),
+    const M = T.mapOf(g),
       tx = M.X[o],
       face = tx > M.X[me],
       L0 = [];
@@ -790,7 +784,7 @@ function botAim(g) {
     const [a, p] = B.L[B.i];
     let r;
     try {
-      r = T.tkFire(g, me, a, p);
+      r = T.fireShot(g, me, a, p);
     } catch (_) {
       continue;
     }
@@ -818,7 +812,7 @@ function botAim(g) {
         ang: Math.round(Math.max(0, Math.min(180, b[0] + gs() * k[0] * sh))),
         pow: Math.round(Math.max(0, Math.min(100, b[1] + gs() * k[1] * sh))),
       };
-      if (!T.tkFire(g, me, B.go.ang, B.go.pow).dmg[me]) break;
+      if (!T.fireShot(g, me, B.go.ang, B.go.pow).dmg[me]) break;
     }
   }
   const u = Math.min(1, (Date.now() - B.t0) / B.wait),
@@ -894,11 +888,7 @@ function tpOff() {
   TP.raf = 0;
   clearInterval(TP.iv);
   clearInterval(TP.rep);
-  try {
-    TP.el.remove();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => TP.el.remove());
   TP.el = null;
   if (G) {
     G.S.nohud = 0;
@@ -1036,7 +1026,7 @@ function tpLanded(w) {
   const g = G.g,
     T = X(),
     o = w.by === 'p1' ? 'p2' : 'p1',
-    M = T.tkMap(g),
+    M = T.mapOf(g),
     im = w.r.imps[0],
     mine = w.by === L.seat;
   if (w.r.dmg[o]) {
@@ -1060,7 +1050,7 @@ function tvLanded(w) {
   if (!el) return;
   const g = G.g,
     o = w.by === 'p1' ? 'p2' : 'p1',
-    M = X().tkMap(g),
+    M = X().mapOf(g),
     at = w.r.imps[0],
     far = at ? (at[0] - M.X[o]) * Math.sign(M.X[o] - M.X[w.by]) : 99;
   let word = Math.abs(far) < 11 ? 'So close!' : far > 0 ? 'Too far' : 'Too short',
@@ -1120,7 +1110,7 @@ function tpLoop(now) {
   const H = h / k,
     T = X(),
     g = S.g,
-    M = T.tkMap(g),
+    M = T.mapOf(g),
     P = S.play;
   S.H = H;
   S.ext = 3;
@@ -1176,7 +1166,7 @@ function tpLoop(now) {
   if (S === G?.S) aimDots(c, S, H, g.turn === L.seat, 1 / k);
 }
 const tpPips = (S, s) => {
-  const h = G ? X().tkHp(G.S.play && !G.S.play.boom ? G.S.play.pre : G.g, s) : 3;
+  const h = G ? X().healthOf(G.S.play && !G.S.play.boom ? G.S.play.pre : G.g, s) : 3;
   return [0, 1, 2].map(i => `<i${i < h ? '' : ' class="x"'}></i>`).join('');
 };
 function tpHud(S) {
@@ -1227,7 +1217,7 @@ function tpHud(S) {
     hap(8);
   }
   const pre = live && G.S.play ? G.S.play.pre : g,
-    w = pre ? T.tkWind(pre) : 0,
+    w = pre ? T.windOf(pre) : 0,
     wv = Math.abs(w),
     we = el.querySelector('.tkqw');
   we.style.setProperty('--w', wv);
@@ -1770,7 +1760,7 @@ function tpOn() {
   const at = e => {
     if (!tpMy()) return;
     const q = TP.map,
-      M = X().tkMap(G.g),
+      M = X().mapOf(G.g),
       x = M.X[L.seat],
       sx = ((x - q.cx) * q.z + 50) * q.k,
       sy = ((q.H - M.ground(x) - 4.6 - q.cy) * q.z + q.H / 2) * q.k,
@@ -1889,7 +1879,7 @@ L.game('tanks', {
     }
     if (!el.querySelector('.tktv')) {
       el.innerHTML = `<div class="tktv"><canvas></canvas><div class="tkh"><div class="tkcard a"></div><div class="tkwd"></div><div class="tkcard b"></div></div><div class="tkpop"></div><div class="tkturn"></div><div class="tkmapn"></div></div>`;
-      el.__h = null;
+      el.drawnHtml = null;
     }
     const cv = el.querySelector('.tktv canvas');
     if (!G || G.gid !== p.gid) {
@@ -1952,7 +1942,7 @@ L.game('tanks', {
     }
     const g = p.g,
       mine = g.status === 'active' && g.turn === me && !p.fly;
-    const pips = s => '●'.repeat(T.tkHp(g, s)) + '○'.repeat(3 - T.tkHp(g, s));
+    const pips = s => '●'.repeat(T.healthOf(g, s)) + '○'.repeat(3 - T.healthOf(g, s));
     const sh = g.shot,
       res =
         sh && !p.fly
@@ -1972,7 +1962,7 @@ L.game('tanks', {
     const hpRow = `<div class="player-rows">${[me, o]
       .map(
         s =>
-          `<div class="player-row${s === me ? ' me' : ''}" style="--pc:${COL[s][0]}">${L.av(s)}<span class="player-name">${s === me ? 'You' : esc(n[s])}</span><p aria-label="${T.tkHp(g, s)} of 3 left">${[0, 1, 2].map(i => `<i${i < T.tkHp(g, s) ? '' : ' class="x"'}></i>`).join('')}</p></div>`,
+          `<div class="player-row${s === me ? ' me' : ''}" style="--pc:${COL[s][0]}">${L.av(s)}<span class="player-name">${s === me ? 'You' : esc(n[s])}</span><p aria-label="${T.healthOf(g, s)} of 3 left">${[0, 1, 2].map(i => `<i${i < T.healthOf(g, s) ? '' : ' class="x"'}></i>`).join('')}</p></div>`,
       )
       .join('')}</div>`;
     if (!mine) {
@@ -1996,7 +1986,7 @@ L.game('tanks', {
     }
     if (el.dataset.tkm !== 'aim' || !el.querySelector('.tkc')) {
       el.dataset.tkm = 'aim';
-      el.__h = null;
+      el.drawnHtml = null;
       el.innerHTML = `<div class="tkc" style="--tkc:${COL[me][0]};--tkd:${COL[me][1]}"><div class="tkhead"><b>Your shot</b><span class="tkwind"></span><span class="tkclk" data-dl="${p.dl}" data-tick="1"></span></div>
           <div class="tkinfo"><span class="tkhpa"></span><em class="tkres"></em><span class="tkhpb"></span></div>
           <div class="tkdial"><canvas></canvas></div><div class="tkpw"></div>
@@ -2006,7 +1996,7 @@ L.game('tanks', {
     }
     const ck = el.querySelector('.tkclk');
     if (ck && ck.dataset.dl !== String(p.dl)) ck.dataset.dl = p.dl;
-    const w = T.tkWind(g),
+    const w = T.windOf(g),
       ws = el.querySelector('.tkwind'),
       wt = w ? `Wind ${w < 0 ? '←' : ''} ${Math.abs(w)} ${w > 0 ? '→' : ''}` : 'no wind';
     if (ws.textContent !== wt) ws.textContent = wt;
@@ -2029,7 +2019,7 @@ L.game('tanks', {
 
 // Tanks: the phone: aim, power and fire
 const hap = ms => {
-  navigator.vibrate && navigator.vibrate(ms);
+  navigator.vibrate?.(ms);
 };
 /* the phone cannon: drag the dial to aim (points the same way as on the TV), power slider with − / +, FIRE! */
 function bind(el, me, tod) {

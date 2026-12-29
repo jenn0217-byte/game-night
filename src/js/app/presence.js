@@ -8,19 +8,17 @@ function hereBeat() {
   if (k === HERE.last && HERE.sentAt && Date.now() - HERE.sentAt < 15000) return;
   HERE.last = k;
   HERE.sentAt = Date.now();
-  try {
+  attempt(() =>
     store.db
       .doc('here/' + me)
       .set(d)
-      .catch(() => {});
-  } catch (e) {
-    report(e);
-  }
+      .catch(() => {}),
+  );
 }
 function hereStart() {
   if (HERE.on || !store.db || !me) return;
   HERE.on = 1;
-  try {
+  attempt(() =>
     store.db.doc('here/' + other(me)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
@@ -32,10 +30,8 @@ function hereStart() {
         }
       },
       () => {},
-    );
-  } catch (e) {
-    report(e);
-  }
+    ),
+  );
   hereBeat();
   setInterval(() => {
     hereBeat();
@@ -59,7 +55,7 @@ const hereIn = gid => hereNow() && HERE.opp.gid === gid;
 const newId = () => 'g' + now().toString(36) + Math.random().toString(36).slice(2, 6);
 const cur = () => (route.screen === 'game' ? games.find(x => x.id === route.id) : null);
 const upd = (g, patch, { silent } = {}) => {
-  if (!silent) gnSfx('tap');
+  if (!silent) playSound('tap');
   return store.update(g.id, patch);
 };
 function base(type, extra) {
@@ -70,14 +66,12 @@ function go(...args) {
 }
 function plainGo(id) {
   if (route.screen === 'home') ui.homeY = scrollY;
-  try {
+  attempt(() => {
     if (homeTab === 'new') {
       setTab('play');
       ui.homeY = 0;
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   route = { screen: 'game', id };
   ui.g = {};
   ui.enter = true;
@@ -112,15 +106,11 @@ async function plainCreate(doc) {
       return;
     }
   } else await store.create(id, doc);
-  try {
+  attempt(() => {
     if (pushOn() && doc && G[doc.type]) {
       const t = pushTitle(doc);
       let mine = false;
-      try {
-        mine = doc.status === 'active' && !!G[doc.type].myMove(doc);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (mine = doc.status === 'active' && !!G[doc.type].myMove(doc)));
       PUSH.mm[id] = mine;
       if (mine) {
         PUSH.ch[id] = 1;
@@ -134,9 +124,7 @@ async function plainCreate(doc) {
         });
       if (!mine) PUSH.last[id] = Date.now();
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   if (from)
     store.run(
       db => db.doc('games/' + from).update({ rematchId: id, rematch: { id, by: me } }),

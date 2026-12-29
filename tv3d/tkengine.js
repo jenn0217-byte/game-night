@@ -28,9 +28,9 @@ const TK_MAPN = {
   valley: 'The Valley',
 };
 const TKC = {};
-const tkMapName = g => (TK_MAPS.includes(g.map) ? g.map : 'tower');
-function tkMap(g) {
-  const name = tkMapName(g),
+const mapName = g => (TK_MAPS.includes(g.map) ? g.map : 'tower');
+function mapOf(g) {
+  const name = mapName(g),
     key = (g.seed >>> 0) + name;
   if (TKC[key]) return TKC[key];
   const R = tcvRng((g.seed >>> 0) * 3 + 11),
@@ -143,8 +143,8 @@ function tkMap(g) {
 }
 
 // Tanks: how a shell flies, and what it hits
-function tkBlades(g) {
-  const M = tkMap(g);
+function bladesOf(g) {
+  const M = mapOf(g);
   if (M.name !== 'mill') return null;
   const hx = 50,
     hy = M.obs[0].y0 + M.obs[0].rows * TK.B + 0.5,
@@ -159,32 +159,32 @@ function tkBlades(g) {
     }),
   };
 }
-function tkWind(g) {
+function windOf(g) {
   const R = tcvRng((g.seed >>> 0) * 7 + (g.n || 0) * 131 + 3);
   return Math.round((R() * 2 - 1) * 10);
 }
-const tkHp = (g, p) => {
+const healthOf = (g, p) => {
   const h = (g.hp || {})[p];
   return h == null ? 3 : h > 3 ? Math.max(1, Math.ceil(h / 34)) : h;
 };
-const tkSpeed = P => 1.142 * P + 23.5;
-function tkBarrel(g, p, ang) {
-  const M = tkMap(g),
+const shotSpeed = P => 1.142 * P + 23.5;
+function barrelEnd(g, p, ang) {
+  const M = mapOf(g),
     x = M.X[p],
     y = M.ground(x) + 2.6,
     a = (ang * Math.PI) / 180;
   return [x + Math.cos(a) * 4.2, y + Math.sin(a) * 4.2];
 }
-function tkFire(g, by, ang, pow) {
-  const wind = tkWind(g),
-    M = tkMap(g),
+function fireShot(g, by, ang, pow) {
+  const wind = windOf(g),
+    M = mapOf(g),
     brk = new Set(g.br || []),
-    BL = tkBlades(g),
+    BL = bladesOf(g),
     a = (ang * Math.PI) / 180,
-    v = tkSpeed(pow),
+    v = shotSpeed(pow),
     vw = 0.939 * wind,
     o = other(by);
-  let [x, y] = tkBarrel(g, by, ang),
+  let [x, y] = barrelEnd(g, by, ang),
     vx = Math.cos(a) * v,
     vy = Math.sin(a) * v;
   const path = [[x, y]];
@@ -255,7 +255,7 @@ function tkFire(g, by, ang, pow) {
 
 // Tanks: the sounds
 /* sounds: a cannon thump, a falling whistle while the shell flies, the explosion (all respect the app's mute) */
-function tkSnd(k, dur) {
+function tankSound(k, dur) {
   try {
     if (window.L && L.muted) return null;
     const A = window.soundContext || (window.soundContext = new (window.AudioContext || window.webkitAudioContext)());
@@ -328,7 +328,7 @@ function tkSnd(k, dur) {
 }
 
 // Tanks: a new game, and what a shot changes
-const tkNewGame = first => ({
+const newTankGame = first => ({
   seed: Math.floor(Math.random() * 2147483646) + 1,
   map: TK_MAPS[Math.floor(Math.random() * TK_MAPS.length)],
   hp: { p1: 3, p2: 3 },
@@ -341,9 +341,9 @@ const tkNewGame = first => ({
 });
 
 /* one shot: what changes in the game (the phone app and the TV both use this) */
-function tkApply(g, by, ang, pow) {
-  const r = tkFire(g, by, ang, pow),
-    hp = { p1: Math.max(0, tkHp(g, 'p1') - r.dmg.p1), p2: Math.max(0, tkHp(g, 'p2') - r.dmg.p2) },
+function applyShot(g, by, ang, pow) {
+  const r = fireShot(g, by, ang, pow),
+    hp = { p1: Math.max(0, healthOf(g, 'p1') - r.dmg.p1), p2: Math.max(0, healthOf(g, 'p2') - r.dmg.p2) },
     k = Date.now(),
     br0 = (g.br || []).length;
   const gh = [];
@@ -365,7 +365,7 @@ function tkApply(g, by, ang, pow) {
   return { r, patch };
 }
 /* the game as it was just before its last shot (for replays) */
-function tkPre(g) {
+function beforeShot(g) {
   const sh = g.shot;
   if (!sh) return g;
   return {
@@ -373,8 +373,8 @@ function tkPre(g) {
     n: (g.n || 1) - 1,
     br: (g.br || []).slice(0, sh.br0 != null ? sh.br0 : (g.br || []).length),
     hp: {
-      p1: Math.min(3, tkHp(g, 'p1') + (sh.dmg ? sh.dmg.p1 : 0)),
-      p2: Math.min(3, tkHp(g, 'p2') + (sh.dmg ? sh.dmg.p2 : 0)),
+      p1: Math.min(3, healthOf(g, 'p1') + (sh.dmg ? sh.dmg.p1 : 0)),
+      p2: Math.min(3, healthOf(g, 'p2') + (sh.dmg ? sh.dmg.p2 : 0)),
     },
   };
 }
@@ -912,7 +912,7 @@ function drawLastShot(c, { g, P, Y, ghp }) {
 // both tanks
 function drawTanks(c, S, t, { g, P, Y, N, M, COL, landed }) {
   for (const p of ['p1', 'p2']) {
-    if (g.status === 'done' && !tkHp(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
+    if (g.status === 'done' && !healthOf(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
     const wx = M.X[p],
       x0t = wx,
       y0t = Y(M.ground(wx)),
@@ -982,7 +982,7 @@ function drawTanks(c, S, t, { g, P, Y, N, M, COL, landed }) {
         c.fill();
       }
     }
-    if (g.status === 'active' && landed && tkHp(g, p) === 1)
+    if (g.status === 'active' && landed && healthOf(g, p) === 1)
       for (let k = 0; k < 3; k++) {
         const f = (tnow / 1700 + k / 3) % 1;
         c.fillStyle = `rgba(${N ? '150,152,165' : '70,70,78'},${Math.sin(f * Math.PI) * 0.42})`;
@@ -1053,7 +1053,7 @@ function drawHitPips(c, S, { XL, XR, COL, hpS }) {
 // the wind
 function drawWind(c, S, { g, P, PAL }) {
   if (!S.nohud) {
-    const w = P ? tkWind(P.pre) : tkWind(g),
+    const w = P ? windOf(P.pre) : windOf(g),
       sw = w,
       bx = 35,
       bw = 30,
@@ -1158,8 +1158,8 @@ function drawShell(c, S, { g, P, Y, N, PAL, M, COL }) {
       dur = path.length * TK.DT * 2;
     if (!P.snd) {
       P.snd = 1;
-      tkSnd('fire');
-      P.wh = tkSnd('whistle', dur);
+      tankSound('fire');
+      P.wh = tankSound('whistle', dur);
     }
     if (el < dur) {
       const fi = el / (TK.DT * 2),
@@ -1246,13 +1246,11 @@ function drawShell(c, S, { g, P, Y, N, PAL, M, COL }) {
         if (!P.boom) {
           P.boom = 1;
           P.boomT = S.boomT = performance.now();
-          try {
+          attempt(() => {
             if (P.wh) P.wh.stop();
-          } catch (error) {
-            report(error);
-          }
-          tkSnd('boom');
-          if (P.hitObs) tkSnd('stone');
+          });
+          tankSound('boom');
+          if (P.hitObs) tankSound('stone');
           S.bits = [];
           const pb = new Set(P.pre.br || []);
           for (const k of g.br || [])
@@ -1274,7 +1272,7 @@ function drawShell(c, S, { g, P, Y, N, PAL, M, COL }) {
             }
           if (g.status === 'done')
             for (const p of ['p1', 'p2'])
-              if (P.dmg[p] && !tkHp(g, p)) {
+              if (P.dmg[p] && !healthOf(g, p)) {
                 const tx = M.X[p],
                   ty = Y(M.ground(M.X[p])) - 1.2;
                 for (let k = 0; k < 14; k++) {
@@ -1586,7 +1584,7 @@ const Battlefield = {
       XL = -(S.ext || 0),
       XR = 100 + (S.ext || 0);
     const { PAL, N, TH, SS } = skyAndGroundColors(g);
-    const M = tkMap(g),
+    const M = mapOf(g),
       pink = pinkSeat(),
       COL = { [pink]: ['#FF4F9A', '#B0235F', '#FF9CC6'], [other(pink)]: ['#2B74C4', '#18477F', '#5FA4EA'] };
     drawSky(c, t, { g, H, XL, XR, N, PAL });
@@ -1598,7 +1596,7 @@ const Battlefield = {
     darkenGround(c, { H, Y, XL, XR, N });
     // stone and windmill: before the shell lands, the stone as it was
     const brk = new Set((P && !P.boom ? P.pre.br : g.br) || []);
-    this.drawObs(c, S, M, brk, PAL, N, Y, tkBlades(P && !P.boom ? P.pre : g), t);
+    this.drawObs(c, S, M, brk, PAL, N, Y, bladesOf(P && !P.boom ? P.pre : g), t);
     /* ghost of your last shot */
     const ghp = g.turn;
     drawLastShot(c, { g, P, Y, ghp });
@@ -1606,7 +1604,7 @@ const Battlefield = {
     const landed = !P || (performance.now() - P.t0) / 1000 > P.shots[0].length * TK.DT * 2;
     drawTanks(c, S, t, { g, P, Y, N, M, COL, landed });
     /* HUD: hit pips (you on the left), wind bar in the middle, replay */
-    const hpS = p => (landed ? tkHp(g, p) : Math.min(3, tkHp(g, p) + (P && P.dmg ? P.dmg[p] : 0)));
+    const hpS = p => (landed ? healthOf(g, p) : Math.min(3, healthOf(g, p) + (P && P.dmg ? P.dmg[p] : 0)));
     drawHitPips(c, S, { XL, XR, COL, hpS });
     drawWind(c, S, { g, P, PAL });
     drawAim(c, S, { g, P, Y, M });
@@ -1622,15 +1620,15 @@ window.TanksEngine = {
   TK,
   TK_MAPS,
   TK_MAPN,
-  tkMap,
-  tkFire,
-  tkApply,
-  tkWind,
-  tkHp,
-  tkPre,
+  mapOf,
+  fireShot,
+  applyShot,
+  windOf,
+  healthOf,
+  beforeShot,
   pinkSeat,
-  tkNewGame,
-  tkSnd,
+  newTankGame,
+  tankSound,
   D: Battlefield,
 };
 

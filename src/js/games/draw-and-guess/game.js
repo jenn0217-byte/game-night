@@ -210,11 +210,7 @@ G.dg = {
       c.height = w * 2;
       c.style.height = w + 'px';
       let S = [];
-      try {
-        S = JSON.parse(d.s);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (S = JSON.parse(d.s)));
       dgPaint(c, S, 1);
     });
     const cv = document.getElementById('dgcv');
@@ -233,11 +229,7 @@ G.dg = {
       dgBind(cv, g);
     } else if (g.strokes) {
       let S = [];
-      try {
-        S = JSON.parse(g.strokes);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (S = JSON.parse(g.strokes)));
       const key = g.id + ':' + g.n;
       if (g.phase === 'guess' && g.turn === me && ui.g.dgPlayed !== key) {
         ui.g.dgPlayed = key;
@@ -346,11 +338,7 @@ G.dg = {
     if (a === 'dg-replay') {
       const cv = document.getElementById('dgcv');
       let S = [];
-      try {
-        S = JSON.parse(g.strokes);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (S = JSON.parse(g.strokes)));
       cv && dgReplay(cv, S);
       return;
     }
@@ -393,7 +381,7 @@ G.dg = {
         bank = dgBank(g);
       if (v.length >= w.length) return;
       v.push(+t.dataset.i);
-      gnSfx('tap');
+      playSound('tap');
       if (v.length === w.length) {
         const guess = v.map(i => bank[i]).join('');
         if (guess === w) {
@@ -403,7 +391,7 @@ G.dg = {
           pts[me] = (pts[me] || 0) + Math.max(0, tier - hn);
           pts[g.drawer] = (pts[g.drawer] || 0) + tier;
           const st = (g.streak || 0) + 1;
-          gnSfx('win');
+          playSound('win');
           ui.g.dgFill = null;
           await store.update(g.id, {
             pts,
@@ -468,11 +456,7 @@ function dgCap(g) {
   return mine ? 'WHAT IS IT?' : `${esc(nameOf(dgGuesser(g)))} is guessing`;
 }
 function dgSave(g) {
-  try {
-    Saved.set('gn-dg-' + g.id, JSON.stringify(DG.strokes));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Saved.set('gn-dg-' + g.id, JSON.stringify(DG.strokes)));
 }
 /* stroke = [color, size, x0, y0, x1, y1,...] in 0..1000 */
 function dgPaint(cv, S, upto) {
@@ -574,11 +558,7 @@ function dgBind(cv, g) {
   };
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
-    try {
-      cv.setPointerCapture(e.pointerId);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => cv.setPointerCapture(e.pointerId));
     const [x, y] = pt(e);
     cur = [DG.tool.c, DG.tool.s, x, y];
     DG.strokes.push(cur);

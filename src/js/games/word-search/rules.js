@@ -49,7 +49,7 @@
   wsCheckEnd = function (g) {
     if (!me || !g) return;
     /* keep the raw found map equal to the resolved owners (a slower claim may come in later) */
-    try {
+    attempt(() => {
       if (g.mode !== 'speed' && g.ft) {
         const f = wsF(g),
           raw = g.found || {},
@@ -73,9 +73,7 @@
           }, 0);
         }
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     const patch = wsEndPatch(g);
     if (!patch) {
       ui.g.endKey = null;
@@ -91,11 +89,7 @@
     }, 0);
   };
   wsFinish = async function (g) {
-    try {
-      WordSearchStart.timeUp && WordSearchStart.timeUp(g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => WordSearchStart.timeUp?.(g));
     const p = wsEndPatch(games.find(x => x.id === g.id) || g);
     if (p) return store.update(g.id, p);
   };
@@ -159,11 +153,7 @@
     ui.g.myHint = { id: g.id, w: p.w, at: patch.hints[me].at };
 
     ui.g.hintNew = 1;
-    try {
-      store.update(g.id, patch);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => store.update(g.id, patch));
     return p;
   };
 
@@ -469,11 +459,7 @@
       .map(s => s.trim())
       .filter(Boolean)) {
       let b = raw;
-      try {
-        b = raw.normalize('NFD').replace(/[̀-ͯ]/g, '');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (b = raw.normalize('NFD').replace(/[̀-ͯ]/g, '')));
       b = b
         .replace(/[ßẞ]/g, 'ss')
         .replace(/[æÆ]/g, 'ae')
@@ -488,11 +474,7 @@
       }
       const w = b.toUpperCase().replace(/[^A-Z]/g, '');
       let odd = false;
-      try {
-        odd = /[^\x00-\x7f]/.test(b) && /\p{L}/u.test(b.replace(/[\x00-\x7f]/g, ''));
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (odd = /[^\x00-\x7f]/.test(b) && /\p{L}/u.test(b.replace(/[\x00-\x7f]/g, ''))));
       if (odd) {
         skip.push([show, 'letters A to Z only']);
         continue;
@@ -552,12 +534,8 @@
       el.classList.remove('shake');
       void el.offsetWidth;
       el.classList.add('shake');
-      gnFx('tok', { pitch: 0.8 });
-      try {
-        el.scrollIntoView({ block: 'nearest' });
-      } catch (e) {
-        report(e);
-      }
+      playEffect('tok', { pitch: 0.8 });
+      attempt(() => el.scrollIntoView({ block: 'nearest' }));
     }
     return true;
   }
@@ -679,7 +657,7 @@
     }
     const pr = act0.call(this, a, t, g);
     if (a === 'ws-hint' && g) {
-      try {
+      attempt(() => {
         const h = document.getElementById('ws-hint');
         /*
          * the hint is saved to the game, and the render that follows would wipe the ring: keep the
@@ -698,9 +676,7 @@
           if (g.mode === 'speed' && window.WordSearchTimings && WordSearchTimings.once('gn-ws-hinttip2'))
             wsMsg('+10 seconds. Look for the ring', '', 2200);
         }
-      } catch (e) {
-        report(e);
-      }
+      });
     }
     return pr;
   };
@@ -727,7 +703,7 @@
     if (g.mode !== 'speed' && g.status === 'active') {
       if (oh && ui.g.ohInit && ui.g.ohSeen !== oh.at) {
         wsMsg(`${nm(op)} used a hint`, 'hintmsg ' + op, 2200);
-        gnFx('tick', { pitch: 0.9 });
+        playEffect('tick', { pitch: 0.9 });
       }
       ui.g.ohSeen = oh ? oh.at : 0;
       ui.g.ohInit = 1;
@@ -801,7 +777,7 @@
             F.firestore.FieldValue &&
             F.apps &&
             F.apps.length &&
-            window.GN_ROOM &&
+            window.FAMILY_ROOM &&
             me;
         if (!ok) {
           if (tries < 8) setTimeout(go, 2500);
@@ -809,7 +785,7 @@
         }
         const ref = F.firestore()
           .collection('gn')
-          .doc(window.GN_ROOM)
+          .doc(window.FAMILY_ROOM)
           .collection('here')
           .doc('clk-' + me);
         const t0 = Date.now();

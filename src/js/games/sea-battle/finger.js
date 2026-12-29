@@ -159,7 +159,7 @@
   };
   /* aim turns the pick pill into Fire in place */
   around(sbAimFast, (next, i) => {
-    try {
+    attempt(() => {
       const pills = document.querySelector('#sea-main .sb-pills'),
         p = pills && pills.querySelector('.sb-pill.pick');
       if (p && !pills.querySelector('.sb-pill.fire')) {
@@ -170,8 +170,8 @@
         p.removeAttribute('aria-disabled');
         p.removeAttribute('data-t');
         p.textContent = lab;
-        if (!GN_RM && p.animate)
-          try {
+        if (!LESS_MOTION && p.animate)
+          attempt(() =>
             p.animate(
               [
                 { backgroundColor: '#CC93AA', color: '#3A2030', transform: 'scale(.94)' },
@@ -179,14 +179,10 @@
                 { backgroundColor: '#C10D2F', color: '#fff', transform: 'scale(1)' },
               ],
               { duration: 230, easing: 'cubic-bezier(.2,.8,.3,1)' },
-            );
-          } catch (e) {
-            report(e);
-          }
+            ),
+          );
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return next(i);
   });
 
@@ -197,16 +193,16 @@
 
   /* at the impact */
   around(sbFxLand, (next, r, s, L) => {
-    if (s && s.ship && !GN_RM) {
+    if (s && s.ship && !LESS_MOTION) {
       const it = (r && r.q && r.q[r.k]) || {};
       if (!it.win) r.last = performance.now() + 70;
     }
     const pre = new Set(L && L.marks ? L.marks.querySelectorAll('.sb-miss.auto') : []);
     const x = next(r, s, L);
-    try {
+    attempt(() => {
       const sea = document.getElementById('sea-main'),
         fog = !!(sea && sea.classList.contains('fog'));
-      if (s && s.ship && s.shipEl && fog && s.shipEl.animate && !GN_RM)
+      if (s && s.ship && s.shipEl && fog && s.shipEl.animate && !LESS_MOTION)
         s.shipEl.animate([{ opacity: 1 }, { opacity: 0.42 }], {
           duration: 260,
           delay: 120,
@@ -218,47 +214,35 @@
         ds.forEach((e, k) => {
           e.__in = 1;
           if (e.animate)
-            try {
+            attempt(() =>
               e.animate([{ opacity: 0 }, { opacity: 1 }], {
-                duration: GN_RM ? 160 : 220,
-                delay: GN_RM ? 0 : 260 + k * 28,
+                duration: LESS_MOTION ? 160 : 220,
+                delay: LESS_MOTION ? 0 : 260 + k * 28,
                 easing: 'ease-out',
                 fill: 'backwards',
-              });
-            } catch (e) {
-              report(e);
-            }
+              }),
+            );
         });
       }
-      if (GN_RM) {
+      if (LESS_MOTION) {
         if (r && r.puffs) {
           r.puffs.forEach(p => {
-            try {
-              p.el.remove();
-            } catch (e) {
-              report(e);
-            }
+            attempt(() => p.el.remove());
           });
           r.puffs.length = 0;
         }
         const m = s && s.markEl;
         if (m && m.animate)
-          try {
-            m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }));
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return x;
   });
   /* Reduce Motion: no jet / bomb / debris / drops */
   around(sbFxBegin, (next, r) => {
     const x = next(r);
-    try {
-      if (GN_RM && r && r.shot && !r.shot.rm) {
+    attempt(() => {
+      if (LESS_MOTION && r && r.shot && !r.shot.rm) {
         const s = r.shot,
           tail = s.endAt - s.impactAt;
         s.rm = 1;
@@ -268,18 +252,14 @@
         s.endAt = 140 + tail;
         sbRmHide(s);
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return x;
   });
   around(sbFxFrame, (next, r) => {
     const x = next(r);
-    try {
-      if (GN_RM && r && r.shot) sbRmHide(r.shot);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => {
+      if (LESS_MOTION && r && r.shot) sbRmHide(r.shot);
+    });
     return x;
   });
   window.sbRmHide = s => {
@@ -330,7 +310,7 @@
             if (p.isConnected && p.classList.contains('sbpickw')) {
               p.classList.remove('sbpickw');
               p.classList.add('pick');
-              if (!GN_RM && p.animate)
+              if (!LESS_MOTION && p.animate)
                 p.animate(
                   [
                     { opacity: 0, transform: 'translateY(8px) scale(.94)' },
@@ -342,7 +322,7 @@
           }, 250);
         }
       }
-      if (g.status === 'setup' && !sbLS('gn-sb-hint') && ui.g.sbWig !== g.id && !GN_RM) {
+      if (g.status === 'setup' && !sbLS('gn-sb-hint') && ui.g.sbWig !== g.id && !LESS_MOTION) {
         ui.g.sbWig = g.id;
         setTimeout(() => {
           const f = ui.g.fleet;
@@ -366,7 +346,7 @@
             ],
             { duration: 760, delay: 0, easing: 'ease-in-out' },
           );
-          gnFx('tick', { pitch: 1.1, vol: 0.5 });
+          playEffect('tick', { pitch: 1.1, vol: 0.5 });
         }, 650);
       }
     } catch (e) {

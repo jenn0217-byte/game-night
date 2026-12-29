@@ -69,7 +69,7 @@ const dnAte = (S, T, i, L) => {
     T.st = 'dirty';
     T.hc = 0;
     dnPop(S, 'THIEF! TAP THEM!', x, y - 30, '#FF5A5A', true);
-    gnFx('thunk', { pitch: 1.3 });
+    playEffect('thunk', { pitch: 1.3 });
     return;
   }
   T.st = 'check';
@@ -319,7 +319,7 @@ const dnAfter = S => {
     const W = D.lay(S).W;
     dnPop(S, st === 1 ? 'GOAL REACHED!' : st === 2 ? '2 STARS!' : '3 STARS!', W / 2, 46, '#FFE14A', true);
     S.flash = performance.now();
-    gnFx('coin');
+    playEffect('coin');
   }
 };
 /* first two levels: tell a new player what to tap next */

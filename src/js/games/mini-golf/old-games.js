@@ -962,7 +962,7 @@ function golfHudLayer(cv, g, st) {
       me,
       nameOf('p1'),
       nameOf('p2'),
-    ].join('|') + wkAv();
+    ].join('|') + avatarKey();
   if (st.hud && st.hudKey === key) return st.hud;
   let lc = st.hud;
   if (!lc || lc.width !== cv.canvas.width || lc.height !== cv.canvas.height) {
@@ -1335,11 +1335,7 @@ const GOLF1 = {
           st.ptr = e.pointerId;
           st.last = toW(e);
           st.gest = true;
-          try {
-            el.setPointerCapture(e.pointerId);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => el.setPointerCapture(e.pointerId));
           GOLF1.cv.pdown(cv, st.last, cur());
         },
         { passive: false },

@@ -138,7 +138,7 @@ window.GameArt = A;
   if (!A[k]) return;
   const I = new Image();
   I.onload = () => {
-    try {
+    attempt(() => {
       const o = document.createElement('canvas');
       o.width = I.naturalWidth;
       o.height = I.naturalHeight;
@@ -227,14 +227,8 @@ window.GameArt = A;
       c.restore();
       const u = o.toDataURL();
       A[k] = u;
-      try {
-        im(k).src = u;
-      } catch (e) {
-        report(e);
-      }
-    } catch (e) {
-      report(e);
-    }
+      attempt(() => (im(k).src = u));
+    });
   };
   I.src = A[k];
 });
@@ -370,13 +364,13 @@ window.dinerPourCoffee = (S, F, T, x, y) => {
   S.drinkCd = S.drinkMax;
   love(S, T.c, 2 + 0.4 * lv, x, y - 22);
   dnPop(S, 'COFFEE!', x, y - 20, '#FFB347');
-  gnFx('pop', { pitch: 1.15 });
+  playEffect('pop', { pitch: 1.15 });
 };
 /* steam over the pot when it is ready, a filling ring while it brews */
 
 window.dinerCoffeeSigns = (c, S, L, t) => {
   window.dinerWallSigns(c, S, L, t);
-  try {
+  attempt(() => {
     const x = L.x1 - 6,
       y = L.K - 15;
     if (S.drinkCd > 0 && !(S.fl && S.fl.some(F => F.drink))) {
@@ -410,9 +404,7 @@ window.dinerCoffeeSigns = (c, S, L, t) => {
       }
       c.globalAlpha = 1;
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 };
 
 /* double tap: tip + dishes in one trip */
@@ -429,7 +421,7 @@ window.dinerDoubleTap = (S, F, o, pi) => {
   if (pi === S.meI) {
     const L = D.lay(S);
     dnPop(S, 'TIP + CLEAR', L.tab[o.i][0], L.tab[o.i][1] - 20, '#7CFF8A');
-    gnFx('tick', { pitch: 1.5 });
+    playEffect('tick', { pitch: 1.5 });
   }
   return true;
 };
@@ -443,7 +435,7 @@ window.dinerClearTable = (S, F, T, i, x, y) => {
   T.st = 'free';
   act(S, 'clear', 20, x, y - 24);
   setTimeout(() => {
-    gnFx('clank', { vol: 0.35 });
+    playEffect('clank', { vol: 0.35 });
   }, 140);
 };
 /* a little plate on your queue number when that stop will also clear the table */

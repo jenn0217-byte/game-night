@@ -29,8 +29,8 @@
         host.appendChild(w);
       }
       const h = html(o);
-      if (w.__h !== h) {
-        w.__h = h;
+      if (w.drawnHtml !== h) {
+        w.drawnHtml = h;
         w.innerHTML = h;
       }
     },
@@ -64,16 +64,12 @@
     /* turn games: S.pub.P players, p.cur index, score(s), sub(s) */
     turn(S, o) {
       let w9 = false;
-      try {
-        w9 = !!(window.resultDelay && window.resultDelay());
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => (w9 = !!(window.resultDelay && window.resultDelay())));
       const k9 = S.key + ':' + S.pub.gid;
-      if (w9 && ScorePanel.__h && ScorePanel.__k === k9) return ScorePanel.__h;
+      if (w9 && ScorePanel.drawnHtml && ScorePanel.__k === k9) return ScorePanel.drawnHtml;
       const h9 = ScorePanel.turn0(S, o);
       if (!w9) {
-        ScorePanel.__h = h9;
+        ScorePanel.drawnHtml = h9;
         ScorePanel.__k = k9;
       }
       return h9;

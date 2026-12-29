@@ -217,7 +217,7 @@ function sfDraw(T) {
       if (A.lock !== S.lockE) {
         S.lockE = A.lock;
         if (A.lock) {
-          gnSfx('tap');
+          playSound('tap');
         }
       }
       for (let i = 1; i < 14; i++) {

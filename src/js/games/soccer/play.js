@@ -286,7 +286,7 @@ Z.sim = function (S, dt) {
         S.tg = null;
         if (S.setp) S.setp = null;
         best.card = S.t;
-        gnFxS('tok', { pitch: 0.8 });
+        playMatchEffect('tok', { pitch: 0.8 });
       }
     }
   }
@@ -359,7 +359,7 @@ Z.header = function (S, p) {
   B.kt = S.t;
   B.lt = t;
   S.tg = null;
-  gnFxS('thup');
+  playMatchEffect('thup');
   p.jump = S.t;
 
   this.shoot(S, t, { x: p.x, y: p.y, tec: p.tec }, MID + (S.rnd() - 0.5) * (GW + 1.5), 0.55 + S.rnd() * 0.25, 1);
@@ -394,7 +394,7 @@ Z.shotCheck = function (S) {
       B.lt = 1 - t;
       B.kt = S.t;
       B.kp = K.i;
-      gnFxS('thup');
+      playMatchEffect('thup');
       HAP('medium');
       setTimeout(() => {}, 0);
       this.tick(S, 'SAVED! TIPPED AROUND THE POST');
@@ -404,7 +404,7 @@ Z.shotCheck = function (S) {
     B.o = K.i;
     B.vx = B.vy = B.vz = 0;
     B.z = 0;
-    gnFxS('thup');
+    playMatchEffect('thup');
     HAP('medium');
     return this.endChance(
       S,
@@ -421,7 +421,7 @@ Z.shotCheck = function (S) {
     B.vz = Math.max(2.5, B.vz * 0.3);
     B.lt = H.t;
     B.kt = S.t;
-    gnFxS('clank');
+    playMatchEffect('clank');
     HAP('heavy');
     this.tick(S, H.cz > 2.2 && Math.abs(H.cy - MID) < GW / 2 - 0.3 ? 'OFF THE BAR!' : 'OFF THE POST!');
     S.woodT = S.t;
@@ -479,7 +479,7 @@ Z.slideHit = function (S, p) {
     B.vx = p.sdx * 6;
     B.vy = p.sdy * 6;
     S.stat.tk[p.t]++;
-    gnFxS('thup', { pitch: 0.8 });
+    playMatchEffect('thup', { pitch: 0.8 });
     HAP('medium');
     return;
   }
@@ -500,7 +500,7 @@ Z.foul = function (S, p, o, behind) {
       S.cards[p.t]++;
     } else card = `YELLOW CARD FOR ${p.nm}`;
   }
-  gnFxS('beep', { pitch: 1.6 });
+  playMatchEffect('beep', { pitch: 1.6 });
   HAP('heavy');
   if (o.t !== S.ch.t) {
     return this.endChance(S, 'FOUL!', card || 'Free kick', o.t === S.me);
@@ -598,7 +598,7 @@ Z.cpuPass = function (S, p, m) {
   B.vy = Math.sin(a) * v;
   B.vz = dist > 26 ? 3.5 : 0;
   S.tg = { x: tx, y: ty, t: p.t, until: S.t + 2 };
-  gnFxS('tok');
+  playMatchEffect('tok');
 };
 Z.cpuShoot = function (S, p) {
   const B = S.ball;
@@ -607,7 +607,7 @@ Z.cpuShoot = function (S, p) {
   B.kp = p.i;
   B.lt = p.t;
   this.shoot(S, p.t, p, MID + (S.rnd() - 0.5) * (GW + 1.2), 0.55 + S.rnd() * 0.4, 0);
-  gnFxS('tok');
+  playMatchEffect('tok');
 };
 Z.cpuKick = function (S, p) {
   const B = S.ball,
@@ -627,7 +627,7 @@ Z.cpuKick = function (S, p) {
     B.vx = dx / T0;
     B.vy = dy / T0;
     S.tg = { x: tx, y: ty, t, until: S.t + 2 };
-    gnFxS('tok');
+    playMatchEffect('tok');
     return;
   }
   if (hyp(goalX(S, t) - p.x, MID - p.y) < 30) return this.cpuShoot(S, p);

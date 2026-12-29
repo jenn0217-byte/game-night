@@ -32,7 +32,7 @@ function hcItems(mine, wait, results) {
         id: g.id,
         tag: livev(g) ? 'Live now' : 'Your turn',
         hot: 1,
-        sub: `${(window.newlySentGames || []).includes(g.id) ? (g.rematchOf ? who + ' wants to play again' : who + ' sent you this') : 'Your turn with ' + who} · ${gnAgo(g.updatedAt)}`,
+        sub: `${(window.newlySentGames || []).includes(g.id) ? (g.rematchOf ? who + ' wants to play again' : who + ' sent you this') : 'Your turn with ' + who} · ${timeAgo(g.updatedAt)}`,
         at: `data-act="open" data-id="${g.id}"${room(x)}`,
       });
     });
@@ -42,7 +42,7 @@ function hcItems(mine, wait, results) {
     add(g.type, {
       id: g.id,
       tag: 'Keep going',
-      sub: `With the computer · ${gnAgo(g.updatedAt)}`,
+      sub: `With the computer · ${timeAgo(g.updatedAt)}`,
       at: `data-act="vb-open" data-id="${g.id}"`,
     });
   for (const x of wait)
@@ -50,7 +50,7 @@ function hcItems(mine, wait, results) {
       add(x.g.type, {
         id: x.g.id,
         tag: 'Waiting',
-        sub: `${esc(nameOf(other(me)))}’s turn · ${gnAgo(x.g.updatedAt)}`,
+        sub: `${esc(nameOf(other(me)))}’s turn · ${timeAgo(x.g.updatedAt)}`,
         at: `data-act="open" data-id="${x.g.id}"${room(x)}`,
         say: 'Open',
       }),
@@ -62,7 +62,7 @@ function hcItems(mine, wait, results) {
       id: g.id,
       tag:
         w === 'tie' ? 'It’s a tie!' : w === me ? 'You won!' : w === other(me) ? esc(nameOf(w)) + ' won!' : 'Finished',
-      sub: `Finished ${gnAgo(g.updatedAt)}`,
+      sub: `Finished ${timeAgo(g.updatedAt)}`,
       at: `data-act="open" data-id="${g.id}"`,
       go: nx ? `data-act="open" data-id="${nx.id}"` : `data-act="rematch" data-id="${g.id}"`,
       say: nx ? 'Next game' : 'Play again',
@@ -94,7 +94,7 @@ function hcBots() {
 }
 const hcKey = x => (x.id ? x.id : 'k-' + x.k);
 function hcBar(x) {
-  return `<span class="hc-now"><b>${titleOf(x.k)}</b><small>${x.sub}</small></span><button class="play-btn" ${x.go || x.at}>${GNI.play}${x.say || 'Play'}</button>`;
+  return `<span class="hc-now"><b>${titleOf(x.k)}</b><small>${x.sub}</small></span><button class="play-btn" ${x.go || x.at}>${HOME_ICONS.play}${x.say || 'Play'}</button>`;
 }
 function hcRow(L) {
   HC.L = L;
@@ -125,7 +125,7 @@ function hcDock(oldN) {
   const b = (at, pic, l, badge) =>
     `<button class="hc-d" ${at}><span class="hc-c">${pic}${badge ? `<em>${badge}</em>` : ''}</span><b>${l}</b></button>`;
   let h = window.TvLink ? TvLink.card() : '';
-  if (gnSt() && window.Wallet && Wallet.dayCount) {
+  if (homeStats() && window.Wallet && Wallet.dayCount) {
     const d = Wallet.dayCount();
     h += b('data-act="tab" data-t="stats" data-hcto=".gnw-dl"', HCI.cup, 'Challenges', `${d.got}/${d.of}`);
   }
@@ -138,22 +138,20 @@ function hcDock(oldN) {
     );
   if (window.IslandGame) h += b('data-act="isl-open"', IslandGame.picture, 'Lavi Island');
   h += b('data-act="surprise"', HCI.dice, 'Surprise me');
-  if (gnAlertCard()) h += b(`data-hcbell="1" aria-expanded="${!!ui.hcBell}"`, HCI.bell, 'Turn alerts', '!');
+  if (alertsCard()) h += b(`data-hcbell="1" aria-expanded="${!!ui.hcBell}"`, HCI.bell, 'Turn alerts', '!');
   if (oldN) h += b(`data-oldg="t" aria-expanded="${!!ui.oldgOpen}"`, HCI.old, 'Older games', oldN);
   return `<div class="hc-dock">${h}</div>`;
 }
 function hcTop() {
-  const S = gnSt();
+  const S = homeStats();
   let l = '';
-  try {
+  attempt(() => {
     const v = S && S.level();
     if (v && v.games) {
       const n = v.need ? Math.max(1, Math.ceil(Math.max(0, v.need - v.into) / 15)) : 0;
       l = `Level ${v.L}${n ? ` · ${n} ${n === 1 ? 'game' : 'games'} to level ${v.L + 1}` : ''}`;
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   const c = window.Wallet && !practice && me ? Wallet.chip() : '';
   return l || c ? `<div class="hc-top"><span>${l}</span>${c}</div>` : '';
 }
@@ -174,7 +172,7 @@ function hcGrid() {
 function hcHome({ mine, wait, old, hid, results, top }) {
   const bots = hcBots().filter(g => now() - (g.updatedAt || 0) >= hcDay),
     oldN = old.length + bots.length;
-  return `<section class="hc">${top}${hcTop()}${hcRow(hcItems(mine, wait, results))}${hcDock(oldN)}${ui.hcBell ? gnAlertCard() : ''}${oldgFold(old, hid, bots)}${hcGrid()}</section>`;
+  return `<section class="hc">${top}${hcTop()}${hcRow(hcItems(mine, wait, results))}${hcDock(oldN)}${ui.hcBell ? alertsCard() : ''}${oldgFold(old, hid, bots)}${hcGrid()}</section>`;
 }
 /* the tile in the middle of the row is the picked one: its name and Play button sit under the row */
 (() => {
@@ -224,7 +222,7 @@ function hcHome({ mine, wait, old, hid, results, top }) {
       const row = t.parentElement;
       HC.cx = Math.max(0, t.offsetLeft - row.offsetLeft - (row.clientWidth - t.offsetWidth) / 2);
     }
-    gnSfx('tap');
+    playSound('tap');
     render();
   });
 })();

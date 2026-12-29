@@ -6,10 +6,10 @@
   const P = () => performance.now(),
     q = s => document.querySelector(s),
     RM = () => {
-      return !!GN_RM;
+      return !!LESS_MOTION;
     };
   const fx = (k, o) => {
-    if (!document.hidden) gnFx(k, o);
+    if (!document.hidden) playEffect(k, o);
   };
   const buzz = p => {
     const ua = navigator.userActivation;
@@ -18,11 +18,7 @@
   };
   const scene = () => q('#view>.wgw.ws.wsc');
   const at = (an, el) => {
-    try {
-      an.currentTime = el;
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (an.currentTime = el));
   };
   /*
    * one frame loop for everything that starts a little later (letters of a wave, capsule pulses):
@@ -46,12 +42,7 @@
         SQ[k++] = e;
         continue;
       }
-      if (e.G === ui.g)
-        try {
-          e.fn();
-        } catch (e) {
-          report(e);
-        }
+      if (e.G === ui.g) attempt(() => e.fn());
     }
     SQ.length = k;
     if (k) requestAnimationFrame(stick);
@@ -126,17 +117,15 @@
   {
     around(wsFit, (next, ...args) => {
       let g = null;
-      try {
+      attempt(() => {
         g = cur();
         if (FOOT_OK && g && g.type === 'ws' && g.status === 'done') {
           const C0 = ui.g.wscFit;
           if (C0 && C0.est && !C0.chk) C0.chk = 1;
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       const r = next(...args);
-      try {
+      attempt(() => {
         const C = ui.g.wscFit;
         if (FOOT_OK && C && g && C.gid === g.id && C.csD !== C.cs) {
           C.csD = C.cs;
@@ -149,9 +138,7 @@
             }
           }
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     });
   }
@@ -232,16 +219,11 @@
     if (RM()) return;
     const r = ringOf(p),
       K = MOVE[k];
-    if (r && r.animate && K)
-      try {
-        r.animate(K[0], { duration: K[1], easing: 'ease-out' });
-      } catch (e) {
-        report(e);
-      }
+    if (r && r.animate && K) attempt(() => r.animate(K[0], { duration: K[1], easing: 'ease-out' }));
   }
   /* a short reaction: mood for ms, plus a move */
   function react(p, m, ms, mv) {
-    try {
+    attempt(() => {
       const M = ui.g.wsbMood || (ui.g.wsbMood = {}),
         t = P();
       if (m != null) {
@@ -253,9 +235,7 @@
         }, ms + 30);
       }
       if (mv) move(p, mv);
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   /* the mood a face rests in: startled for the last 10 s, win / lose at the end */
   function baseMood(g, p) {
@@ -321,11 +301,9 @@
   if (typeof wsbMiss === 'function') {
     around(wsbMiss, (next, ...args) => {
       const r = next(...args);
-      try {
+      attempt(() => {
         if (me) react(me, 'pout', 760, 'no');
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     });
   }
@@ -447,7 +425,7 @@
   }
 
   /* find: letter wave, score roll, capsule through white */
-  const WKF = [
+  const LETTER_POP = [
     { transform: 'translateY(0) scale(1)' },
     { transform: 'translateY(-24%) scale(1.26)', offset: 0.32, easing: 'ease-in-out' },
     { transform: 'translateY(5%) scale(.96)', offset: 0.7, easing: 'ease-out' },
@@ -466,7 +444,7 @@
       soon(34 + i * step, () => {
         const gr = document.getElementById('ws-grid'),
           c = gr && gr.children[id];
-        if (c && c.animate) c.animate(WKF, { duration: 300, easing: 'ease-out' });
+        if (c && c.animate) c.animate(LETTER_POP, { duration: 300, easing: 'ease-out' });
       });
     }
   }
@@ -553,7 +531,7 @@
       const a = st.amp,
         tr = x => `translate(${x.toFixed(3)}px,0px)`,
         S = SH / MS;
-      const kf = GN_RM
+      const kf = LESS_MOTION
         ? [
             { stroke: col, opacity: 1 },
             { stroke: col, opacity: 1, offset: S },
@@ -597,14 +575,14 @@
         if (fl && fl.animate) {
           const sw = parseFloat(getComputedStyle(fl).strokeWidth) || 0.84;
           const a2 = fl.animate(
-            GN_RM
+            LESS_MOTION
               ? [{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }]
               : [{ strokeWidth: sw }, { strokeWidth: sw * 1.16, offset: 0.3 }, { strokeWidth: sw }],
             { duration: 360, easing: 'ease-out' },
           );
           a2.currentTime = el;
         }
-        if (chip && chip.animate && !GN_RM) {
+        if (chip && chip.animate && !LESS_MOTION) {
           const a3 = chip.animate(
             [{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.3 }, { transform: 'scale(1)' }],
             { duration: 360, easing: 'ease-out' },
@@ -645,11 +623,7 @@
   }
   {
     const msg1 = instead(wsMsg, function (html, cls, ms) {
-      try {
-        cls = (cls || '') + fitCls(html, cls);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (cls = (cls || '') + fitCls(html, cls)));
       const r = msg1.call(this, html, cls, ms);
       const G0 = ui.g;
       setTimeout(
@@ -795,11 +769,7 @@
                 return;
               }
               armed = null;
-              try {
-                CH.resultMoment(c);
-              } catch (e) {
-                report(e);
-              }
+              attempt(() => CH.resultMoment(c));
             };
           setTimeout(tick, 16);
         }
@@ -842,16 +812,14 @@
     if (!RM()) {
       const ls = document.querySelectorAll('#ws-board .hl[data-w]');
       let sw = 0.84;
-      try {
+      attempt(() => {
         const F = ui.g.wsbF || {};
         for (const k in F)
           if (F[k].sw) {
             sw = F[k].sw;
             break;
           }
-      } catch (e) {
-        report(e);
-      }
+      });
       ls.forEach((ln, i) =>
         soon(90 + i * 42, () => {
           if (ln.isConnected && ln.animate)
@@ -867,7 +835,7 @@
       );
     }
     soon(170, () => {
-      gnSparkle(document.getElementById('ws-board'), 12);
+      sparkleOver(document.getElementById('ws-board'), 12);
     });
   }
   function endStart(g) {
@@ -920,12 +888,8 @@
     WordSearchStart.timeUp = function (g) {
       const first = !!g && !(ui.g.wseTup && ui.g.wseTup.id === g.id);
       let r;
-      try {
-        r = tu0 && tu0.apply(this, arguments);
-      } catch (e) {
-        report(e);
-      }
-      try {
+      attempt(() => (r = tu0 && tu0.apply(this, arguments)));
+      attempt(() => {
         if (first && scene()) {
           ui.g.wseTup = { id: g.id, t: P() };
           banner('TIME’S UP!', 'tup', 1850);
@@ -933,9 +897,7 @@
           react('p1', 'shocked', 1200, 'jolt');
           react('p2', 'shocked', 1200, 'jolt');
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     };
   }
@@ -1114,19 +1076,13 @@
     jt = 0;
     if (!jobs.length) return;
     let ok = false;
-    try {
+    attempt(() => {
       const w = document.querySelector('#view>.wgw.ws.wsc'),
         st = w && w.dataset.st;
       ok = !drag && !document.querySelector('body>.chres') && st !== 'cd' && P() - touchT > (st === 'play' ? 900 : 350);
-    } catch (e) {
-      report(e);
-    }
+    });
     if (ok) {
-      try {
-        jobs.shift()();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => jobs.shift()());
     }
     if (jobs.length) jt = setTimeout(pump, ok ? 200 : 300);
   }
@@ -1149,11 +1105,9 @@
 
   around(renderModal, (next, ...args) => {
     const r = next(...args);
-    try {
+    attempt(() => {
       if (ui.modal === 'new-ws') measureWarm();
-    } catch (e) {
-      report(e);
-    }
+    });
     return r;
   });
   let fw = null;

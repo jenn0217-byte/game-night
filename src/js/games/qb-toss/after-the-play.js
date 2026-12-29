@@ -50,8 +50,8 @@ Q.end = function (S, kind, x, extra) {
         if (g >= 20) this.achieve(S, 'run20');
       }
     }
-    gnFx('clunk');
-    gnImpact('win');
+    playEffect('clunk');
+    hitFeel('win');
   } else if (kind === 'kr' || kind === 'tb') {
     const nx = kind === 'tb' ? 85 : Math.round(clamp(x, 12, 105));
     S.los = nx;
@@ -72,13 +72,13 @@ Q.end = function (S, kind, x, extra) {
     txt = 'INTERCEPTED!';
     over = 1;
     endK = { kind: 'int', x: S.los };
-    gnFx('thunk', { pitch: 0.6 });
+    playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'fum') {
     txt = 'FUMBLE!';
     sub = 'Turnover';
     over = 1;
     endK = { kind: 'fum', x };
-    gnFx('thunk', { pitch: 0.6 });
+    playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'punt') {
     txt = 'PUNT';
     sub = S.puntD ? `${S.puntD} YARDS` : '';
@@ -145,7 +145,7 @@ Q.end = function (S, kind, x, extra) {
         endK = { kind: 'downs' };
       }
     }
-    gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
+    playEffect(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
   }
   if (kind === 'td') endK = { kind: 'td' };
   if (!over && S.clk <= 0 && !S.afterKR) {

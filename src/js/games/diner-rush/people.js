@@ -53,11 +53,7 @@ const DNP = (() => {
     const sc = new T.Scene();
     G.lights(sc);
     const p = G.make(ch);
-    try {
-      G.people.delete(p);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => G.people.delete(p));
     sc.add(p.root);
     if (p.shadow) p.shadow.visible = false;
     if (o.anim) p.play(o.anim);
@@ -78,11 +74,7 @@ const DNP = (() => {
     cv.width = w;
     cv.height = h;
     cv.getContext('2d').drawImage(R.domElement, 0, 0);
-    try {
-      p.dispose();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => p.dispose());
     return cv;
   };
   const uni = cs => {
@@ -114,11 +106,7 @@ const DNP = (() => {
       const c = { cv: cvs[j], x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 };
       GameArt[k] = pad(c, H, ar || c.w / c.h, top, fh).toDataURL('image/png');
       ver[k] = (ver[k] || 0) + 1;
-      try {
-        im(k);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => im(k));
     });
     tot++;
   };
@@ -241,11 +229,7 @@ const DNP = (() => {
     if (m[13] != null) {
       // chef at work
       let ch = null;
-      try {
-        ch = CH.npc(877, { hat: 0, gl: 0, hacc: 0, fh: 1, skin: 5, hb: 0, hc: 1 });
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (ch = CH.npc(877, { hat: 0, gl: 0, hacc: 0, fh: 1, skin: 5, hb: 0, hc: 1 })));
       if (!ch) return;
       ch.tcx = '#F7F5F0';
       ch.c3 = { top: 'sweater', wear: [{ id: 'chef_coat' }, { id: 'chef_hat' }] };
@@ -265,11 +249,7 @@ const DNP = (() => {
         o.getContext('2d').drawImage(c.cv, c.x, c.y, c.w, c.h, (170 - w) / 2, -187 * 0.08, w, h);
         GameArt['dn_chf_' + j] = o.toDataURL('image/png');
         ver['dn_chf_' + j] = (ver['dn_chf_' + j] || 0) + 1;
-        try {
-          im('dn_chf_' + j);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => im('dn_chf_' + j));
       }
       tot++;
       return;
@@ -311,21 +291,13 @@ const DNP = (() => {
       x.drawImage(c.cv, c.x, c.y, c.w, c.h, W * 0.1 - ((c0.x - c.x) * fw) / c.w, H - fh, fw, fh);
       GameArt[k] = o.toDataURL('image/png');
       ver[k] = (ver[k] || 0) + 1;
-      try {
-        im(k);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => im(k));
       tot++;
       return;
     }
     if (m[4]) {
       let ch = null;
-      try {
-        ch = JSON.parse(JSON.stringify(CH.get(m[4])));
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (ch = JSON.parse(JSON.stringify(CH.get(m[4])))));
       if (!ch) return;
       try {
         await G.preload(ch);
@@ -341,11 +313,7 @@ const DNP = (() => {
     }
     if (m[5]) {
       let ch = null;
-      try {
-        ch = CH.npc(877, { hat: 0, gl: 0, hacc: 0, fh: 1, skin: 5, hb: 0, hc: 1 });
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (ch = CH.npc(877, { hat: 0, gl: 0, hacc: 0, fh: 1, skin: 5, hb: 0, hc: 1 })));
       if (!ch) return;
       ch.tcx = '#F7F5F0';
       ch.c3 = { top: 'sweater', wear: [{ id: 'chef_coat' }, { id: 'chef_hat' }] };
@@ -436,11 +404,7 @@ const DNP = (() => {
         for (const j in o.p) {
           GameArt[j] = o.p[j];
           ver[j] = (ver[j] || 0) + 1;
-          try {
-            im(j);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => im(j));
         }
         tot++;
         return true;

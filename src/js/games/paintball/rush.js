@@ -43,11 +43,9 @@
   // moving frames for the other team
   const PRH = () => {
     let h = 7;
-    try {
+    attempt(() => {
       for (const ch of JSON.stringify(CH.get(me))) h = (h * 31 + ch.charCodeAt(0)) | 0;
-    } catch (e) {
-      report(e);
-    }
+    });
     return h >>> 0;
   };
   const PRM = (() => {
@@ -257,15 +255,13 @@
     if (!o.n || o.v !== v) {
       o.v = v;
       const e = new Image();
-      try {
+      attempt(() => {
         const vb = CH.vb(ch, mood);
         e._h = vb[1];
         e.src =
           'data:image/svg+xml;charset=utf-8,' +
           encodeURIComponent(CH.svgFull(ch, mood).replace('<svg ', '<svg width="200" height="' + e._h + '" '));
-      } catch (e) {
-        report(e);
-      }
+      });
       o.n = e;
     }
     if (ok(o.n)) o.c = o.n;
@@ -502,8 +498,8 @@
   const READY = 1.8;
   const moment = (S, word, note, opt) => {
     arcSign(S, word, note, opt);
-    gnFx('note', { pitch: 1.2, vol: 0.6 });
-    gnImpact('light');
+    playEffect('note', { pitch: 1.2, vol: 0.6 });
+    hitFeel('light');
   };
   const splatSign = (S, e, pts) => {
     if (e.cap) moment(S, 'Captain down!', `+${pts} and a power-up`, { rank: 2 });
@@ -1089,15 +1085,13 @@
       '<circle cx="14" cy="16" r="8" fill="#FF2D87"/><circle cx="24" cy="12" r="3" fill="#FF2D87"/><circle cx="9" cy="26" r="2.4" fill="#FF2D87"/><circle cx="26" cy="25" r="6" fill="#1F6BFF"/><circle cx="31" cy="17" r="2" fill="#1F6BFF"/>',
     ),
     init(S) {
-      try {
+      attempt(() => {
         PRM.get('me');
         for (let i = 0; i < 6; i++) {
           PRM.get(i);
           prImg(i, 'smug');
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       S.T = 75;
       S.lives = 3;
       S.B = BUNK(S.H);
@@ -1146,7 +1140,7 @@
           });
       }
       if (mine) o.cd = 0.3;
-      gnFx('thwip', { vol: mine ? 0.45 : 0.25, pitch: mine ? 1.2 : 0.8 });
+      playEffect('thwip', { vol: mine ? 0.45 : 0.25, pitch: mine ? 1.2 : 0.8 });
     },
     spawn(S) {
       const cap = !S.en.some(e => e.cap) && S.n % 3 === 0;
@@ -1346,8 +1340,8 @@
             S.tri = 7;
             arcSign(S, 'Triple shot!', '7 seconds');
           }
-          gnFx('note', { pitch: 1.4 });
-          gnImpact('light');
+          playEffect('note', { pitch: 1.4 });
+          hitFeel('light');
         }
       }
       S.pu = S.pu.filter(u => u.x > -9);
@@ -1400,11 +1394,11 @@
                   });
                 if (e.cap) S.pu.push({ x: cl(e.x, 8, 92), y: cl(e.y, 28, H - 12), k: PUS[S.pn++ % 3], t: 0 });
 
-                gnFx('pop');
-                gnImpact('light');
+                playEffect('pop');
+                hitFeel('light');
               } else {
                 ppop(S, 'ONE MORE!', e.x, e.y - 12, '#fff');
-                gnFx('tick');
+                playEffect('tick');
               }
               break;
             }
@@ -1416,7 +1410,7 @@
             P.inv = 1;
             S.shk = 0.2;
             ppop(S, 'BLOCKED!', P.x, P.y - 12, '#BFE4FF', true);
-            gnFx('clank', { vol: 0.5 });
+            playEffect('clank', { vol: 0.5 });
             continue;
           }
           S.shk = 0.35;
@@ -1426,8 +1420,8 @@
           S.flash = 0.4;
           S.sp.push({ x: P.x, y: P.y, r: 4, col, seed: P.x, t: 0 });
           if (S.lives > 0) arcSign(S, 'Splat!', S.lives === 1 ? 'Last life, take cover' : '2 lives left', { rank: 2 });
-          gnFx('clank');
-          gnImpact('heavy');
+          playEffect('clank');
+          hitFeel('heavy');
         }
       }
       S.balls = S.balls.filter(b => !b.dead);

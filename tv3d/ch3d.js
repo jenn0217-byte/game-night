@@ -30,11 +30,9 @@
    * on the phone (localStorage) so the next start (splash, home) shows them at once.
    */
   const PV = (() => {
-      try {
+      attempt(() => {
         for (const x of Object.keys(localStorage)) if (/^c3d[3-9]:/.test(x)) Saved.remove(x);
-      } catch (error) {
-        report(error);
-      }
+      });
       return 'c3d11:';
     })(),
     pre = (look, mood, kind) =>
@@ -133,12 +131,10 @@
       if (!CHg || !CHg.get) return;
       const seats = Object.keys(window.chars || {}).concat(['p1', 'p2']);
       for (const p of new Set(seats)) {
-        try {
+        attempt(() => {
           CHg.mini(p);
           CHg.full(p, 'happy');
-        } catch (error) {
-          report(error);
-        }
+        });
       }
     } catch (error) {
       report(error);
@@ -172,11 +168,7 @@
                 : j.fill();
             if (s) el.outerHTML = s;
           }
-          try {
-            window.dispatchEvent(new CustomEvent('ch3d', { detail: j.k }));
-          } catch (error) {
-            report(error);
-          }
+          attempt(() => window.dispatchEvent(new CustomEvent('ch3d', { detail: j.k })));
         })
         .catch(e => console.warn('3D picture', e && e.message));
     (window.requestIdleCallback && queue.length < 4

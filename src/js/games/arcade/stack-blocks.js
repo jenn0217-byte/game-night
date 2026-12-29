@@ -80,7 +80,7 @@ if (K) {
     const top = S.b[n - 1],
       [x, y] = P0(top.x + top.w / 2, n - 1, top.z + top.d / 2),
       h = 13 * (1 - Math.pow(1 - e, 3)),
-      wave = GN_RM ? 0 : Math.sin(t / 170);
+      wave = LESS_MOTION ? 0 : Math.sin(t / 170);
     c.save();
     c.strokeStyle = '#fff';
     c.lineWidth = 1.1;
@@ -218,7 +218,7 @@ if (K) {
       S.cam = S._c0 * (1 - k);
     }
     drawCity(c, H, S.cam * HT * SC * 0.8);
-    window.stackHeightMark && stackHeightMark(c, S, H, t);
+    window.stackHeightMark?.(c, S, H, t);
     c.save();
     shaken(c, S, dt);
     const base = H * 0.74,
@@ -287,7 +287,7 @@ if (K) {
           }
         }
     }
-    window.stackBestLine && stackBestLine(c, S, P0);
+    window.stackBestLine?.(c, S, P0);
     const lo = Math.max(0, Math.floor(S.cam) - 9);
     for (let i = lo; i < n; i++)
       box(S.b[i], i, {
@@ -684,7 +684,7 @@ if (K) {
       },
     };
     window.stackHeightMark = (c, S, H, t) => {
-      const rm = GN_RM,
+      const rm = LESS_MOTION,
         h = S.cam,
         T = rm ? 0 : t / 1000,
         n = cl((h - 9) / 14),

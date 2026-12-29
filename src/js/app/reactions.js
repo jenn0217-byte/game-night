@@ -61,19 +61,11 @@ const Reactions = {
   warm(r, ppu, moods) {
     for (const p of ['p1', 'p2']) {
       let cc = {};
-      try {
-        cc = CH.get(p) || {};
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (cc = CH.get(p) || {}));
       for (const m of moods || ['cheer', 'shocked', cc.win || 'cheer', cc.lose || 'cry']) {
         const e = this.img(p, m);
         if (!e) {
-          try {
-            CH.img(p, m);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => CH.img(p, m));
           continue;
         }
         let id = this.ids.get(e);
@@ -85,13 +77,13 @@ const Reactions = {
     }
   },
   winBeat(g) {
-    gnFx('thunk', { vol: 0.5 });
+    playEffect('thunk', { vol: 0.5 });
     if (!practice || !g || !g.winner || g.winner === 'tie') return;
     setTimeout(() => {
       const g2 = cur();
       if (!g2 || g2.id !== g.id) return;
-      gnSfx('win');
-      gnConfetti(70);
+      playSound('win');
+      throwConfetti(70);
     }, 120);
   },
   holds: {},

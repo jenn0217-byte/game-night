@@ -1,10 +1,6 @@
 /* The shop page */
 function open() {
-  try {
-    Models3d();
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Models3d());
   if (isPrac()) {
     toast('The shop opens in a real game room');
     return;
@@ -16,18 +12,16 @@ function open() {
   document.body.appendChild(ov);
   draw();
   markSeen();
-  try {
+  attempt(() => {
     if (route.screen === 'home') {
       window.M5S = 1;
       document.body.classList.add('menu-shop');
       render();
     }
-  } catch (e) {
-    report(e);
-  }
-  gnSfx('tap');
+  });
+  playSound('tap');
   const x = ov.querySelector('.gnw-x');
-  x && x.focus();
+  x?.focus();
 }
 function close() {
   if (gi3v) {
@@ -44,11 +38,7 @@ function close() {
   if (window.M5S) {
     window.M5S = 0;
     document.body.classList.remove('menu-shop');
-    try {
-      render();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => render());
   }
   deco();
 }
@@ -65,7 +55,7 @@ document.addEventListener(
 function rain(id) {
   const i = BY[id];
   if (!i) return;
-  let rm = GN_RM;
+  let rm = LESS_MOTION;
   if (rm) return;
   const em = [...i.look.matchAll(/\p{Extended_Pictographic}️?/gu)].map(m => m[0]);
   const box = document.createElement('div');
@@ -104,7 +94,7 @@ document.addEventListener(
       gi3dt = t.dataset.gni3;
       ask = '';
       draw();
-      gnSfx('tap');
+      playSound('tap');
       return;
     }
     if (t.matches('[data-gni3x]')) {
@@ -117,7 +107,7 @@ document.addEventListener(
       wyaw = null;
       ask = '';
       draw();
-      gnSfx('tap');
+      playSound('tap');
       return;
     }
     if (t.matches('[data-gnwx]')) {
@@ -160,11 +150,7 @@ document.addEventListener(
       if (!i || !i.price) return;
       if (req(i) && !req(i).ok) return;
       if (left() < i.price) {
-        try {
-          toast(`You need ${i.price - left()} more coins. Play a few games!`);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => toast(`You need ${i.price - left()} more coins. Play a few games!`));
         return;
       }
       if (ask !== i.id) {
@@ -187,19 +173,17 @@ document.addEventListener(
       } else if (i.kind !== 'bonus') s.wear[slotOf(i)] = i.id;
       save(s, ch);
       ask = '';
-      gnSfx('win');
-      gnConfetti(50);
-      try {
+      playSound('win');
+      throwConfetti(50);
+      attempt(() =>
         toast(
           i.kind === 'bonus'
             ? `${i.name} is yours! Find it in ${{ ws: 'Word Search' }[i.look.g] || 'the game'}.`
             : isCh(i) && !hasChar()
               ? `${i.name} is yours! Make your character to wear it.`
               : `${i.name} is yours! You’re wearing it now.`,
-        );
-      } catch (e) {
-        report(e);
-      }
+        ),
+      );
       if (i.kind === 'cel') setTimeout(() => rain(i.id), 300);
       draw();
       return;
@@ -215,7 +199,7 @@ document.addEventListener(
       const ch = onMe(i) ? takeOff(i, s) : putOn(i, s);
       save(s, ch);
       ask = '';
-      gnSfx('tap');
+      playSound('tap');
       draw();
       return;
     }

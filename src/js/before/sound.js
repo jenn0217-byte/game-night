@@ -1,8 +1,8 @@
 /*
  * Sound. One mute switch and one audio context for the whole app, and the two calls every game uses:
  *
- *   gnFx(name, { vol, pitch })   something happened in the game (the ball bounced, a card landed)
- *   gnSfx(name)                  a moment of the app itself (a tap, a game starting, a win)
+ *   playEffect(name, { vol, pitch })   something happened in the game (the ball bounced, a card landed)
+ *   playSound(name)                  a moment of the app itself (a tap, a game starting, a win)
  *
  * The names are those of the Lavi Sound Kit (sound/sound-kit.js). A few games have softer voices for
  * some of them (sound/soft-voices.js), and four sounds are recordings.
@@ -30,7 +30,7 @@ function sharedAudio() {
   return SoundState.context;
 }
 
-function gnMute(on) {
+function setMuted(on) {
   SoundState.muted = on;
   Saved.set('gn-mute', on ? '1' : '0');
   for (const context of SoundState.acs) if (context.state !== 'closed') on ? context.suspend() : context.resume();
@@ -64,7 +64,7 @@ const SFX_BUZZ = { tap: 8, ding: [12, 40, 12], win: [20, 40, 20, 40, 60] };
 const WIN_WAIT = 350; // ms: the result card's win tune gets this long to take the place of the short win sound
 const DING_GAP = 300;
 
-function gnFx(name, options = {}) {
+function playEffect(name, options = {}) {
   const buzz = FX_BUZZ[name],
     faint = buzz === 'light' && options.vol != null && options.vol < 0.5;
   if (buzz && !faint && !options.nohap) PhoneBuzz.play(buzz);
@@ -75,7 +75,7 @@ function gnFx(name, options = {}) {
   else SoundKit.play(name, options);
 }
 
-function gnSfx(name) {
+function playSound(name) {
   if (name !== 'win') return playSfx(name);
   if (WinTune.isPlaying()) return;
   setTimeout(() => {

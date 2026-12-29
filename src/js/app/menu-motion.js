@@ -170,11 +170,7 @@
       let g = '';
       const frame = t.querySelector('iframe');
       if (!frame) return null;
-      try {
-        g = new URLSearchParams(frame.contentWindow.TV3DQ).get('g');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (g = new URLSearchParams(frame.contentWindow.TV3DQ).get('g')));
       return M22[g] || (g ? 'board' : null);
     }
     if (id('g3d')) return 'golf';
@@ -182,11 +178,7 @@
     if (id('gisl')) return 'isle';
     if (document.body.classList.contains('ingame')) {
       let k = null;
-      try {
-        k = window.closeKeyboard && closeKeyboard();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (k = window.closeKeyboard && closeKeyboard()));
       return k ? cat(k) : null;
     }
     return 'menu';
@@ -226,17 +218,15 @@
     src = null;
     now = null;
     play = false;
-    try {
+    attempt(() => {
       const t = A.currentTime;
       s.g.gain.cancelScheduledValues(t);
       s.g.gain.setTargetAtTime(0, t, (d || 0.6) / 3);
       s.s.stop(t + (d || 0.6) * 2);
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   function start(c) {
-    try {
+    attempt(() => {
       ac();
       if (A.state === 'suspended') A.resume();
       const b = B[c],
@@ -255,9 +245,7 @@
       src = { s, g };
       now = c;
       play = true;
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   const DIP = {
     strike: [0.35, 700],
@@ -319,11 +307,7 @@
     'pointerdown',
     () => {
       if (!armed && on()) {
-        try {
-          ac().resume();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => ac().resume());
       }
       armed = true;
       setTimeout(tick, 50);
@@ -345,11 +329,7 @@
   window.GameMusic = {
     has: c => mode() === 'on' && (now === c || !!B[c] || (want === c && !(bad[c] > 2))),
     rate(r) {
-      try {
-        src.s.playbackRate.setTargetAtTime(r, A.currentTime, 0.3);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => src.s.playbackRate.setTargetAtTime(r, A.currentTime, 0.3));
     },
   };
 })();

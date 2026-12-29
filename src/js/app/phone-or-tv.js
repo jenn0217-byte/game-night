@@ -96,11 +96,7 @@
   }
   around(renderModal, (next, ...args) => {
     const o = next(...args);
-    try {
-      addTv();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => addTv());
     return o;
   });
   /* 2) the "On the TV" row: ask where */
@@ -130,11 +126,11 @@
       else if (a === 'ph') PhoneOrTv.phone(tk);
     });
     document.body.appendChild(d);
-    gnSfx('tap');
+    playSound('tap');
   }
   function phone(tk) {
     const pk = T2P[tk];
-    gnSfx('start');
+    playSound('start');
     if (tk === 'headsup' && window.HeadsUpSheet) {
       HeadsUpSheet.open();
       return;

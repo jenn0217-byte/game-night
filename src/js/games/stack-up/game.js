@@ -42,7 +42,7 @@ function drawCity(c, H, up) {
   c.arc(50, sy, 26, 0, 7);
   c.fill();
   const CP = window.arcadePicture && arcadePicture('wk_cloud'),
-    ct = GN_RM ? 0 : performance.now() / 1000;
+    ct = LESS_MOTION ? 0 : performance.now() / 1000;
   if (CP)
     for (const [x, y, w, a] of [
       [2, 0.42, 34, 0.95],

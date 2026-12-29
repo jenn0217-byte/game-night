@@ -612,12 +612,10 @@ function hoopDrawBall(c, x, y, r, rot, heat, a) {
 /* make the scene fill the space between the header and the bottom of the screen; measured, never cached */
 const hpVH = () => {
   let h = window.innerHeight || 0;
-  try {
+  attempt(() => {
     if (window.visualViewport && visualViewport.height)
       h = h ? Math.min(h, visualViewport.height) : visualViewport.height;
-  } catch (e) {
-    report(e);
-  }
+  });
   return h || 600;
 };
 function hoopFit(g) {
@@ -716,11 +714,7 @@ const HOOPS1 = {
           if (!e.isPrimary && cv.st.gest) return;
           e.preventDefault();
           rect = el.getBoundingClientRect();
-          try {
-            el.setPointerCapture(e.pointerId);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => el.setPointerCapture(e.pointerId));
           const p = pt(e);
           self.onDown(cv, p, cur(), e.pointerId);
         },
@@ -733,20 +727,16 @@ const HOOPS1 = {
           const gs = cv.st.gest;
           if (!gs || e.pointerId !== gs.id) return;
           e.preventDefault();
-          try {
+          attempt(() => {
             if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
-          } catch (e) {
-            report(e);
-          }
+          });
           let list = null;
-          try {
+          attempt(() => {
             if (e.getCoalescedEvents) {
               list = e.getCoalescedEvents();
               if (!list || !list.length) list = null;
             }
-          } catch (e) {
-            report(e);
-          }
+          });
           if (list) for (const q of list) gs.pts.push(pt(q, q.timeStamp || e.timeStamp));
           else gs.pts.push(pt(e));
           if (gs.pts.length > 400) gs.pts.splice(0, gs.pts.length - 200);
@@ -805,11 +795,7 @@ const HOOPS1 = {
       if (st.streak === 3) this.pop(st, 'HEATING UP!', '#FF9CC8', 1);
       if (st.streak === 6) this.pop(st, 'ON FIRE!', '#FF6A1A', 1);
       st.net = 0;
-      try {
-        navigator.vibrate(b.kind === 'swish' ? [8, 24, 8] : 12);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => navigator.vibrate(b.kind === 'swish' ? [8, 24, 8] : 12));
     },
     launch(st, sh) {
       const o = hoopOutcome(sh, st.streak);

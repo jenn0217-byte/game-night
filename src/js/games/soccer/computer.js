@@ -51,7 +51,7 @@ Z.ai = function (S, p, dt) {
         B.lt = t;
         o.dn = 0.4;
         S.stat.tk[t]++;
-        gnFxS('thup', { pitch: 0.8 });
+        playMatchEffect('thup', { pitch: 0.8 });
         if (S.hum[o.t]) HAP('medium');
       }
     }

@@ -6,7 +6,7 @@ let ARS = { k: 1 };
 const me = 'p1',
   nameOf = s => (window.L && L.names && L.names[s]) || s;
 const FXM = { tok: 'tick', whoosh: 'whoosh', thup: 'pop', clunk: 'ding', thunk: 'buzz', beep: 'tick' };
-const gnFx = k => {
+const playEffect = k => {
     const n = FXM[k];
     if (n && window.L && L.sfx) L.sfx(n);
   },
@@ -36,12 +36,10 @@ const C = { g1: '#306C08', g2: '#377C08', line: '#CDDEC1', side: '#377C08' };
 const geo = S => {
   if (innerWidth > innerHeight) {
     let vis = S.H;
-    try {
+    attempt(() => {
       const cv = document.getElementById('arccv');
       vis = Math.min(S.H, (innerHeight - cv.getBoundingClientRect().top) / ARS.k);
-    } catch (error) {
-      report(error);
-    }
+    });
     const k = vis / 100;
     return { rot: 0, W: 100 / k, k };
   }
@@ -694,7 +692,7 @@ Q.cpuStep = function (S, dt) {
     S.res = { t: S.t, txt: P.txt, sub: P.sub, ok: 0 };
     S.cpuRes = 1;
     S.ph = 'res';
-    gnFx(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
+    playEffect(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
   }
 };
 /* the kickoff return */
@@ -732,7 +730,7 @@ Q.setupKR = function (S) {
   S.dlg = null;
   S.knee = null;
   S.lastF = null;
-  gnFx('thup');
+  playEffect('thup');
 };
 
 // Football: lines the players up
@@ -861,7 +859,7 @@ Q.dW = function (S, w, role, e) {
       if (b != null) {
         S.uPick = b;
         S.uD = S.D[b];
-        gnFx('tok');
+        playEffect('tok');
       }
       return;
     }
@@ -904,12 +902,12 @@ Q.dW = function (S, w, role, e) {
       S.snap = S.t;
       S.hoff = S.t;
       S.run = 1;
-      gnFx('tok');
+      playEffect('tok');
       return;
     }
     S.ph = 'live';
     S.snap = S.t;
-    gnFx('tok');
+    playEffect('tok');
   }
   if (S.ph !== 'live' || S.car || S.kr) return;
   if (!S.ball && !S.hoff) S.aim = { a: w, b: w };
@@ -960,11 +958,11 @@ Q.uW = function (S, w, role) {
     if (Math.abs(dyb) > Math.abs(dxb) && Math.abs(dyb) > 9) {
       R.ss = { t: S.t, d: Math.sign(dyb) };
       R.go = 1;
-      gnFx('whoosh', { vol: 0.3 });
+      playEffect('whoosh', { vol: 0.3 });
     } else if (dxb < -9) {
       R.dive = S.t;
       R.go = 1;
-      gnFx('whoosh', { vol: 0.4 });
+      playEffect('whoosh', { vol: 0.4 });
     } else if (dxb > 9) {
       R.slow = S.t;
     }
@@ -989,7 +987,7 @@ Q.uW = function (S, w, role) {
     }
   });
   S.ball.who = bd < 8 ? best : null;
-  gnFx('whoosh', { vol: 0.5 });
+  playEffect('whoosh', { vol: 0.5 });
 };
 
 // Football: kick-offs, punts and field goals
@@ -1002,12 +1000,12 @@ Q.kTap = function (S, e) {
     K.off = e && e.ko != null ? e.ko : this.kOff(S);
     K.st = 'pow';
     K.t1 = S.t;
-    gnFx('tok');
+    playEffect('tok');
   } else if (K.st === 'pow') {
     K.p = e && e.kp != null ? e.kp : this.kPow(S);
     K.st = 'fly';
     K.t2 = S.t;
-    gnFx('thup');
+    playEffect('thup');
     if (K.kind === 'punt' || K.kind === 'ko') this.kFar(S);
     else this.kResolve(S);
   }
@@ -1143,7 +1141,7 @@ Q.end = function (S, kind, x, extra) {
         if (g >= 20) this.achieve(S, 'run20');
       }
     }
-    gnFx('clunk');
+    playEffect('clunk');
     gnImpact('win');
   } else if (kind === 'kr' || kind === 'tb') {
     const nx = kind === 'tb' ? 85 : Math.round(clamp(x, 12, 105));
@@ -1165,13 +1163,13 @@ Q.end = function (S, kind, x, extra) {
     txt = 'INTERCEPTED!';
     over = 1;
     endK = { kind: 'int', x: S.los };
-    gnFx('thunk', { pitch: 0.6 });
+    playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'fum') {
     txt = 'FUMBLE!';
     sub = 'Turnover';
     over = 1;
     endK = { kind: 'fum', x };
-    gnFx('thunk', { pitch: 0.6 });
+    playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'punt') {
     txt = 'PUNT';
     sub = S.puntD ? `${S.puntD} YARDS` : '';
@@ -1238,7 +1236,7 @@ Q.end = function (S, kind, x, extra) {
         endK = { kind: 'downs' };
       }
     }
-    gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
+    playEffect(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
   }
   if (kind === 'td') endK = { kind: 'td' };
   if (!over && S.clk <= 0 && !S.afterKR) {
@@ -1465,7 +1463,7 @@ Q.step = function (S, dt) {
       if (P.punt) return this.end(S, 'punt');
       S.ph = 'live';
       S.snap = S.t;
-      gnFx('tok');
+      playEffect('tok');
     }
     this.camStep(S, dt);
     return;
@@ -1531,7 +1529,7 @@ Q.step = function (S, dt) {
           S.knee = S.t;
           S.car.wait = 1;
         }
-        gnFx('thup');
+        playEffect('thup');
       }
     } else if (S.car) {
       this.blocks(S);
@@ -1693,7 +1691,7 @@ Q.step = function (S, dt) {
         if (!S.dpos) this.record(S, 'pass', air, 'Longest pass (air)');
         if (!S.dpos && air >= 30) this.achieve(S, 'pass30');
         if (!S.dpos && air >= 50) this.achieve(S, 'pass50');
-        gnFx('thup');
+        playEffect('thup');
         if (best.x <= 10) return this.end(S, 'td', 10);
       } else if (S.dpos) return this.end(S, 'inc', S.los, dd < 2.4 ? 'BROKEN UP!' : 'INCOMPLETE');
       else if (dd < 1 && S.rnd() < 0.28) return this.end(S, 'int', S.los);
@@ -1843,7 +1841,7 @@ Q.cpuBrain = function (S, dt, le) {
   const d = Math.hypot(tx - S.qb.x, ty - S.qb.y);
   S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25, who: best };
   S.thrown = S.t;
-  gnFx('whoosh', { vol: 0.45 });
+  playEffect('whoosh', { vol: 0.45 });
 };
 Q.endD = function (S, kind, x, extra) {
   const le = S.snap ? S.t - S.snap : 0;
@@ -1880,7 +1878,7 @@ Q.endD = function (S, kind, x, extra) {
     sub = xp ? '+7' : '+6, extra point missed';
     over = 1;
     endK = { kind: 'td' };
-    gnFx('thunk', { pitch: 0.6 });
+    playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'int') {
     txt = 'INTERCEPTED!';
     sub = 'Your ball';
@@ -1888,7 +1886,7 @@ Q.endD = function (S, kind, x, extra) {
     over = 1;
     endK = { kind: 'int', x: x || S.los };
     this.achieve(S, 'pick1');
-    gnFx('clunk');
+    playEffect('clunk');
     gnImpact('win');
   } else if (kind === 'fum') {
     txt = 'FUMBLE RECOVERED!';
@@ -1896,7 +1894,7 @@ Q.endD = function (S, kind, x, extra) {
     ok = 1;
     over = 1;
     endK = { kind: 'fum', x };
-    gnFx('clunk');
+    playEffect('clunk');
   } else if (kind === 'punt') {
     txt = `${OPN} PUNT`;
     sub = 'Your ball';
@@ -1923,7 +1921,7 @@ Q.endD = function (S, kind, x, extra) {
       sub = Math.round(-g) + ' YDS';
       ok = 1;
       this.achieve(S, 'sack1');
-      gnFx('clunk');
+      playEffect('clunk');
     } else if (kind === 'inc') {
       txt = extra || 'INCOMPLETE';
       ok = 1;
@@ -1949,7 +1947,7 @@ Q.endD = function (S, kind, x, extra) {
         this.achieve(S, 'stop4');
       }
     }
-    gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
+    playEffect(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
   }
   if (!over && S.clk <= 0) {
     over = 1;

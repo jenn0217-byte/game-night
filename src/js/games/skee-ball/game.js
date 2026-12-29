@@ -617,7 +617,7 @@
       const pw = Math.max(0.1, Math.min(1.12, v / 46)),
         ang = Math.max(-0.95, Math.min(0.95, ((b.x - a.x) / Math.max(4, a.y - b.y)) * 1.4));
       S.ball = { ph: 'roll', t: 0, pw, ang, j: (S.rnd() - 0.5) * 0.06, u: 0, v: 0, rot: 0 };
-      gnFx('whoosh', { vol: 0.45 });
+      playEffect('whoosh', { vol: 0.45 });
     },
     step(S, dt) {
       S.ret = Math.max(0, S.ret - dt);
@@ -659,7 +659,7 @@
         if (B.t >= 0.46) {
           B.ph = 'bounce';
           B.t = 0;
-          gnFx('clunk');
+          playEffect('clunk');
         }
       } else if (B.ph === 'bounce') {
         if (B.t >= 0.2) {
@@ -670,7 +670,7 @@
         if (B.t >= B.dT) {
           B.ph = 'drop';
           B.t = 0;
-          gnFx('thunk', { vol: 0.5, pitch: 1.2 });
+          playEffect('thunk', { vol: 0.5, pitch: 1.2 });
         }
       } else if (B.ph === 'drop') {
         if (B.t >= SKDT) this.land(S, B.pts, B.hx, B.hy);
@@ -680,8 +680,8 @@
       S.score += pts;
       S.hist.push(pts);
       arcPop(S, pts ? '+' + pts : '0', x / 5.4, (y / S.G.VH) * S.H - 6, pts >= 50 ? '#FF9CC8' : '#fff', pts >= 50);
-      if (pts >= 50) gnImpact(pts >= 100 ? 'win' : 'light');
-      if (!pts) gnFx('thunk');
+      if (pts >= 50) hitFeel(pts >= 100 ? 'win' : 'light');
+      if (!pts) playEffect('thunk');
       if (pts >= 30) S.tix.push({ t: 0, n: pts >= 100 ? 6 : pts >= 50 ? 3 : 1 });
       S.ball = null;
       S.n++;

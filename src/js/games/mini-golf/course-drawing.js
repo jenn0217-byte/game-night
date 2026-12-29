@@ -116,7 +116,7 @@ function mgFloorTheme(c, th, H, X, Y, s, hid) {
     }
     P = MGPAT[th] = { cv, pat: null };
   }
-  try {
+  attempt(() => {
     if (!P.pat) P.pat = c.createPattern(P.cv, 'repeat');
     if (P.pat && P.pat.setTransform && typeof DOMMatrix !== 'undefined') {
       const kk = (4 * s) / 512;
@@ -127,9 +127,7 @@ function mgFloorTheme(c, th, H, X, Y, s, hid) {
       c.fillRect(0, 0, 100, H);
       c.restore();
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   if (th === 'circus') {
     const g = c.createRadialGradient(50, H * 0.47, H * 0.25, 50, H * 0.47, H * 0.75);
     g.addColorStop(0, 'rgba(0,0,0,0)');

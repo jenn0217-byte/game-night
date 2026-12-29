@@ -93,12 +93,7 @@
       else delete r.dataset.tm;
       if (done) continue;
       const f = r.querySelector('.chava');
-      if (f)
-        try {
-          f.innerHTML = CH.mini(p, m);
-        } catch (e) {
-          report(e);
-        }
+      if (f) attempt(() => (f.innerHTML = CH.mini(p, m)));
     }
   }
   let q = 0;

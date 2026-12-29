@@ -271,11 +271,7 @@
     !(window.PhoneMotion && PhoneMotion.ok);
   const changed = () =>
     subs.forEach(f => {
-      try {
-        f();
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => f());
     });
   let lastAt = 0;
   function moListen() {
@@ -313,7 +309,7 @@
     if (needPerm()) {
       if (MO.asked && !force) return;
       MO.asked = true;
-      try {
+      attempt(() =>
         DeviceMotionEvent.requestPermission()
           .then(r => {
             if (r === 'granted') moListen();
@@ -323,19 +319,16 @@
           .catch(() => {
             MO.denied = true;
             changed();
-          });
-      } catch (error) {
-        report(error);
-      }
+          }),
+      );
     } else moListen();
   }
   if (document.documentElement.classList.contains('ph') && !needPerm() && window.isSecureContext) moListen();
-  window.PhoneMotion &&
-    PhoneMotion.on(() => {
-      MO.denied = false;
-      moListen();
-      changed();
-    });
+  window.PhoneMotion?.on(() => {
+    MO.denied = false;
+    moListen();
+    changed();
+  });
   const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2],
     nrm = v => {
       const n = Math.hypot(v[0], v[1], v[2]);
@@ -639,8 +632,8 @@
       if (needPerm() && !MO.ok && !MO.asked) askMotion();
       hold = { id: e.pointerId, t0: performance.now(), pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
       el.classList.add('dn');
-      L.buzz && L.buzz(15);
-      o.onHold && o.onHold(true);
+      L.buzz?.(15);
+      o.onHold?.(true);
       const H0 = hold;
       hold.iv = setInterval(() => {
         if (hold !== H0 && !H0.post) return clearInterval(H0.iv);
@@ -658,7 +651,7 @@
       el.classList.remove('dn');
       if (cancel) {
         clearInterval(H.iv);
-        o.onHold && o.onHold(false);
+        o.onHold?.(false);
         return;
       }
       const now = performance.now();
@@ -683,19 +676,18 @@
       if (!t) {
         used = false;
         el.classList.remove('off');
-        o.onHold && o.onHold(false);
-        L.toast &&
-          L.toast(
-            MO.ok
-              ? o.v2
-                ? o.hint || 'Hold with the phone up, swing back, then forward, and let go'
-                : 'Swing your arm forward while you hold, then let go'
-              : 'Hold and swipe up',
-            2600,
-          );
+        o.onHold?.(false);
+        L.toast?.(
+          MO.ok
+            ? o.v2
+              ? o.hint || 'Hold with the phone up, swing back, then forward, and let go'
+              : 'Swing your arm forward while you hold, then let go'
+            : 'Hold and swipe up',
+          2600,
+        );
         return;
       }
-      try {
+      attempt(() => {
         if (t.how === 'swing')
           (d => setTimeout(() => L.g('dbg', d), 600))(
             // throw first, swing log after
@@ -718,14 +710,12 @@
               ua: navigator.userAgent.slice(0, 80),
             },
           );
-      } catch (error) {
-        report(error);
-      }
+      });
       if (o.once !== false) {
         used = true;
         el.classList.add('off');
       }
-      L.buzz && L.buzz([20, 30, 60]);
+      L.buzz?.([20, 30, 60]);
       o.onThrow(t, H);
     };
     el.addEventListener('pointerup', e => end(e));
@@ -872,13 +862,8 @@
       },
     };
   }
-  const paint = (el, h) => {
-    const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_');
-    if (el.__hk === hk && el.firstChild) return false;
-    el.__hk = hk;
-    return L.paint(el, h);
-  };
-  const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
+  const paint = (el, h) => L.paintOnce(el, h, L.withoutIds(h));
+  const { playerColor } = L;
 
   /*
    * how the phone turned between two samples, however it is held: yaw = left (+) or right (-) about
@@ -1072,7 +1057,7 @@
     svgTex,
     figs,
     paint,
-    colOf,
+    colOf: playerColor,
     clamp,
   };
 })();

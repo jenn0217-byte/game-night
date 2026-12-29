@@ -168,7 +168,7 @@
     if (over) return showOver(s);
     if (s.pub && s.pub.phase === 'setup') return setupCard(s);
     try {
-      phEl.__h = null;
+      phEl.drawnHtml = null;
       GameViews.tvtennis.ph(phEl, s);
     } catch (e) {
       console.error('pad', e);
@@ -178,8 +178,8 @@
     if (st && !over) push();
   }, 250); // keeps the pad's words in step with the ball
   function paintIf(el, h) {
-    if (el.__h === h) return;
-    el.__h = h;
+    if (el.drawnHtml === h) return;
+    el.drawnHtml = h;
     el.innerHTML = h;
   }
   function setupCard(s) {
@@ -217,7 +217,7 @@
       t = teamOfMe(p),
       o = t === 'A' ? 'B' : 'A',
       won = p.games[t] > p.games[o];
-    const h0 = phEl.__h,
+    const h0 = phEl.drawnHtml,
       s4 = x => p.slots[x] && p.slots[x].s;
     paintIf(
       phEl,
@@ -226,7 +226,7 @@
     phEl.dataset.tn = 'over';
     /* you and your partner celebrate, or a winner beside you */
     const box = phEl.querySelector('.tnfig');
-    if (box && phEl.__h !== h0)
+    if (box && phEl.drawnHtml !== h0)
       try {
         const O = GamePlayers3d.overlay(box),
           k = { h: 4.3 },
@@ -337,7 +337,7 @@
   });
   function start(opts) {
     over = null;
-    phEl.__h = null;
+    phEl.drawnHtml = null;
     phEl.innerHTML = '';
     phEl.dataset.tn = '';
     keep.start(

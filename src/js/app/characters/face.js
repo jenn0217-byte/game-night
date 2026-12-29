@@ -275,7 +275,7 @@ const HAT_N = [
   'Halo',
 ]; // art: 10+ are shop items
 const PREM = { hat: 10, top: 8, shs: 1 };
-function GNLK(k, i, p) {
+function isLockedLook(k, i, p) {
   if (!(k in PREM) || i < PREM[k]) return 0;
   try {
     if (window.isLockedItem) return window.isLockedItem(k, i) ? 1 : 0;

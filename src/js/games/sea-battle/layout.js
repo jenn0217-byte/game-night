@@ -13,12 +13,12 @@ function sbSfx(k) {
     done: ['tick', { pitch: 0.8 }],
     skip: ['swish', { vol: 0.6, pitch: 1.2 }],
   }[k];
-  if (m) gnFx(m[0], m[1]);
+  if (m) playEffect(m[0], m[1]);
 }
 function sbNudge(el, px) {
-  if (!el || !el.animate || GN_RM) return;
+  if (!el || !el.animate || LESS_MOTION) return;
   const a = px || 3;
-  try {
+  attempt(() =>
     el.animate(
       [
         { transform: 'translate(0,0)' },
@@ -28,10 +28,8 @@ function sbNudge(el, px) {
         { transform: 'translate(0,0)' },
       ],
       { duration: 300, easing: 'ease-out' },
-    );
-  } catch (e) {
-    report(e);
-  }
+    ),
+  );
 }
 let sbHint; // see games/sea-battle/game.js
 function sbSay(msg) {
@@ -197,7 +195,7 @@ function sbFlipRun(Q) {
       sbNudge(el, 1.6);
       return;
     }
-    if (GN_RM) return;
+    if (LESS_MOTION) return;
     const A = bb(o),
       B = bb(s);
     let dx = A.cx - B.cx,
@@ -209,7 +207,7 @@ function sbFlipRun(Q) {
     }
     const rot = A.h !== B.h ? (A.h ? 90 : -90) : 0;
     if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05 && !rot) return;
-    try {
+    attempt(() => {
       el.style.transformOrigin = `${B.cx}px ${B.cy}px`;
       el.animate(
         [
@@ -221,9 +219,7 @@ function sbFlipRun(Q) {
           easing: dr ? 'cubic-bezier(.2,.9,.3,1.2)' : 'cubic-bezier(.25,.85,.3,1.08)',
         },
       );
-    } catch (e) {
-      report(e);
-    }
+    });
   });
 }
 (() => {
@@ -251,24 +247,18 @@ function sbFlipRun(Q) {
   /* shot start: mark the winning shot; a replay that hands me the turn dings when it ends (not when the move arrives) */
   around(sbFxStart, (next, g, q, o) => {
     o = o || {};
-    try {
-      sbMarkWin(g, q, o);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => sbMarkWin(g, q, o));
     if (o.by && o.by !== me) {
       const od = o.onDone;
       o.onDone = function () {
         const r = od ? od.apply(this, arguments) : undefined;
-        try {
+        attempt(() => {
           const gg = cur();
           if (gg && gg.id === g.id && gg.status === 'active' && gg.turn === me)
             setTimeout(() => {
-              gnSfx('ding');
+              playSound('ding');
             }, 60);
-        } catch (e) {
-          report(e);
-        }
+        });
         return r;
       };
     }
@@ -278,33 +268,24 @@ function sbFlipRun(Q) {
   around(sbFxLand, (next, r, s, L) => {
     const it = (r && r.q && r.q[r.k]) || {},
       win = !!it.win;
-    if (win && !GN_RM) r.last = performance.now() + 110;
+    if (win && !LESS_MOTION) r.last = performance.now() + 110;
     if (win)
-      try {
+      attempt(() => {
         const b = s.P && s.P.bx;
         if (b && b.g)
           b.g.setAttribute('transform', (b.g.getAttribute('transform') || '').replace(/scale\([^)]*\)/, 'scale(1.45)'));
-      } catch (e) {
-        report(e);
-      }
+      });
     const x = next(r, s, L);
-    if (s && s.ship)
-      try {
-        sbTrackNow(r);
-      } catch (e) {
-        report(e);
-      }
+    if (s && s.ship) attempt(() => sbTrackNow(r));
     if (win) {
-      try {
+      attempt(() => {
         const g = cur();
         ui.g.sbWinFx = g && g.id;
-      } catch (e) {
-        report(e);
-      }
+      });
       if (r.o.by === me) {
-        try {
+        attempt(() => {
           const fx = L && L.fx;
-          if (fx && !GN_RM) {
+          if (fx && !LESS_MOTION) {
             const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             c.setAttribute('cx', s.tx);
             c.setAttribute('cy', s.ty);
@@ -314,7 +295,7 @@ function sbFlipRun(Q) {
             c.style.transformBox = 'fill-box';
             c.style.transformOrigin = 'center';
             fx.appendChild(c);
-            try {
+            attempt(() =>
               c.animate(
                 [
                   { opacity: 0, transform: 'scale(.35)' },
@@ -322,18 +303,14 @@ function sbFlipRun(Q) {
                   { opacity: 0, transform: 'scale(1.2)' },
                 ],
                 { duration: 380, easing: 'ease-out' },
-              );
-            } catch (e) {
-              report(e);
-            }
+              ),
+            );
             setTimeout(() => c.remove(), 400);
           }
-        } catch (e) {
-          report(e);
-        }
+        });
         setTimeout(() => {
-          gnSfx('win');
-          gnConfetti();
+          playSound('win');
+          throwConfetti();
           const cs = document.querySelectorAll('body>canvas.gnconf');
           const c = cs[cs.length - 1];
           if (c) c.style.zIndex = '9980';
@@ -349,14 +326,12 @@ function sbFlipRun(Q) {
       wasFog = sea ? sea.classList.contains('fog') : null,
       same = sea && ui.g.sbVid === g.id && ui.g.sbVst !== 'setup';
     const h = v0.apply(this, arguments);
-    try {
-      if (same && g.status !== 'setup' && !GN_RM) {
+    attempt(() => {
+      if (same && g.status !== 'setup' && !LESS_MOTION) {
         const willFog = h.indexOf('class="sb-sea gp16 fog"') >= 0;
         if (willFog !== wasFog) ui.g.sbSlide = { dir: willFog ? 1 : -1, fog: wasFog };
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     ui.g.sbVid = g.id;
     ui.g.sbVst = g.status;
     return h;
@@ -422,20 +397,18 @@ function sbFlipRun(Q) {
       const pr = sea.querySelector('.sb-pills');
       if (pr) {
         const key = [...pr.children].map(b => (b.dataset.act || b.className) + ':' + b.textContent).join('|');
-        if (ui.g.sbPK != null && key !== ui.g.sbPK && key && !GN_RM && !pr.querySelector('.sb-pill.fire.in'))
+        if (ui.g.sbPK != null && key !== ui.g.sbPK && key && !LESS_MOTION && !pr.querySelector('.sb-pill.fire.in'))
           [...pr.children].forEach(b => {
             if (b.classList.contains('fire')) return;
-            try {
+            attempt(() =>
               b.animate(
                 [
                   { opacity: 0, transform: 'translateY(8px) scale(.94)' },
                   { opacity: 1, transform: 'none' },
                 ],
                 { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' },
-              );
-            } catch (e) {
-              report(e);
-            }
+              ),
+            );
           });
         ui.g.sbPK = key;
       }
@@ -451,9 +424,9 @@ function sbFlipRun(Q) {
       ui.g.sbSt = g.id + ':' + g.status;
       if (st === g.id + ':setup' && g.status === 'active') {
         if (g.turn === me) {
-          gnSfx('ding');
+          playSound('ding');
           const p = sea.querySelector('.sb-pill.pick');
-          if (p && p.animate && !GN_RM)
+          if (p && p.animate && !LESS_MOTION)
             p.animate(
               [
                 { transform: 'scale(.6)', opacity: 0 },
@@ -463,7 +436,7 @@ function sbFlipRun(Q) {
               { duration: 420, easing: 'ease-out' },
             );
         } else {
-          gnFx('pop', { vol: 0.7 });
+          playEffect('pop', { vol: 0.7 });
         }
       }
       /* the end: the card first, then the box + Rematch */
@@ -492,7 +465,7 @@ function sbFlipRun(Q) {
       /* reload or re-entry: the aimed square comes back */
       if (!ui.g.sbAimR && g.status === 'active') {
         ui.g.sbAimR = 1;
-        try {
+        attempt(() => {
           const v = JSON.parse(Visit.get('gn-sb-aim') || 'null');
           if (
             v &&
@@ -509,9 +482,7 @@ function sbFlipRun(Q) {
               if (!sbAimFast(v.i)) setTimeout(render, 0);
             }
           }
-        } catch (e) {
-          report(e);
-        }
+        });
       }
     } catch (e) {
       console.error(e);
@@ -529,32 +500,24 @@ function sbFlipRun(Q) {
     else if (a === 'battle-pref') sbSfx('tog');
     else if (a === 'battle-tab') {
       if (busy) {
-        try {
-          window.seaBattleToken && seaBattleToken();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => window.seaBattleToken?.());
         return;
       }
       if (t && t.dataset.t && !document.querySelector('#sea-main' + (t.dataset.t === 'them' ? '.fog' : ':not(.fog)')))
         sbSfx('sea');
     } else if (a === 'battle-ready') ui.g.sbReadyT = performance.now();
     else if (a === 'battle-fire' && busy) {
-      try {
-        window.seaBattleToken && seaBattleToken();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => window.seaBattleToken?.());
       sbNudge(t && t.closest ? t.closest('.sb-pill') : null, 5);
       return;
     }
-    if ((a === 'battle-helpx' || a === 'battle-gearx') && !GN_RM) {
+    if ((a === 'battle-helpx' || a === 'battle-gearx') && !LESS_MOTION) {
       const sh = document.querySelector('#view .sb-helpsh'),
         dm = document.querySelector('#view .sb-dim');
       if (sh && !sh.__out) {
         sh.__out = 1;
         if (a === 'battle-gearx') sbSfx('done');
-        try {
+        attempt(() => {
           const y = sh.__dy || 0;
           sh.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(105%)' }], {
             duration: 190,
@@ -562,9 +525,7 @@ function sbFlipRun(Q) {
             fill: 'forwards',
           });
           if (dm) dm.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, fill: 'forwards' });
-        } catch (e) {
-          report(e);
-        }
+        });
         await new Promise(res => setTimeout(res, 185));
       }
     } else if (a === 'battle-gearx') sbSfx('done');
@@ -574,8 +535,8 @@ function sbFlipRun(Q) {
     if (fire) {
       Visit.remove('gn-sb-aim');
       const fb = document.querySelector('#view .sb-pill.fire.fired');
-      if (fb && fb.animate && !GN_RM)
-        try {
+      if (fb && fb.animate && !LESS_MOTION)
+        attempt(() => {
           {
             const an = fb.animate(
               [
@@ -586,9 +547,7 @@ function sbFlipRun(Q) {
             );
             an.id = 'sbout';
           }
-        } catch (e) {
-          report(e);
-        }
+        });
     }
     return res;
   };
@@ -621,7 +580,7 @@ function sbFlipRun(Q) {
       if (!g || g.type !== 'battle' || route.screen !== 'game' || g.status === 'done') return;
       if (g.status === 'setup') {
         if (!d.ship && !sbDrag && d.sv.classList.contains('sb-place')) {
-          gnFx('tok', { vol: 0.6 });
+          playEffect('tok', { vol: 0.6 });
         }
         return;
       }
@@ -629,15 +588,11 @@ function sbFlipRun(Q) {
       if (d.aim) return;
       if (mine && d.fog) return;
       if (T.busy() && g.turn === me && d.fog && !ui.g.rp) return;
-      try {
-        window.seaBattleToken && seaBattleToken();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => window.seaBattleToken?.());
       sbNudge(d.sv, 2.5);
       if (mine && !d.fog) {
         const p = document.querySelector('#sea-main .sb-pill.pick');
-        if (p && p.animate && !GN_RM)
+        if (p && p.animate && !LESS_MOTION)
           p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], {
             duration: 260,
             easing: 'ease-out',
@@ -683,14 +638,12 @@ function sbFlipRun(Q) {
       const y = s.dy;
       s.sh.style.transform = '';
       s.sh.__dy = 0;
-      try {
+      attempt(() =>
         s.sh.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(0)' }], {
           duration: 180,
           easing: 'cubic-bezier(.2,.9,.3,1.2)',
-        });
-      } catch (e) {
-        report(e);
-      }
+        }),
+      );
     }
   };
   document.addEventListener('pointerup', swEnd);

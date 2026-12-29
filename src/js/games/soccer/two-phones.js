@@ -37,7 +37,7 @@ Z.liveInit = function (S) {
   const db = store.db,
     gid = ARS && ARS.gid;
   if (!db || !gid) return;
-  try {
+  attempt(() => {
     S.net.my = db.doc('live/' + gid + '_rs_' + me);
     S.net.unsub = db.doc('live/' + gid + '_rs_' + other(me)).onSnapshot(
       s => {
@@ -46,9 +46,7 @@ Z.liveInit = function (S) {
       },
       () => {},
     );
-  } catch (e) {
-    report(e);
-  }
+  });
   rsSend(S, true);
 };
 function rsSend(S, force) {
@@ -100,11 +98,7 @@ function rsSend(S, force) {
       s: JSON.stringify(Zs, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)),
     };
   } else body = { rs: 1, host: 0, at: Date.now(), kit: KITK.get().k, acts: JSON.stringify(N.out) };
-  try {
-    N.my.set(body).catch(() => {});
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => N.my.set(body).catch(() => {}));
 }
 function rsIn(S, d) {
   const N = S.net;
@@ -119,11 +113,7 @@ function rsIn(S, d) {
         S.wx = null;
         N.last = 0;
         rsSend(S, true);
-        try {
-          rsApply(S, JSON.parse(d.s));
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => rsApply(S, JSON.parse(d.s)));
       }
       return;
     }
@@ -143,11 +133,7 @@ function rsIn(S, d) {
       });
     }
     let acts = [];
-    try {
-      acts = JSON.parse(d.acts || '[]');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (acts = JSON.parse(d.acts || '[]')));
     if (S.ph === 'lobby' || S.ph === 'count') {
       acts.forEach(a => {
         if (a.n > N.seen) N.seen = a.n;
@@ -338,16 +324,8 @@ Z.aimInfo = function (S, t) {
 function rsStop(S) {
   const N = S && S.net;
   if (!N) return;
-  try {
-    N.unsub && N.unsub();
-  } catch (e) {
-    report(e);
-  }
-  try {
-    N.my && N.my.set({ rs: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {});
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => N.unsub?.());
+  attempt(() => N.my && N.my.set({ rs: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
   S.net = null;
 }
 /* lost connection */

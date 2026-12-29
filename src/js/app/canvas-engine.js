@@ -27,11 +27,7 @@ function cvMount(g, spec) {
     canvas.addEventListener('pointerdown', e => {
       if (!spec.down) return;
       e.preventDefault();
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => canvas.setPointerCapture(e.pointerId));
       spec.down(cv, toW(e), cur());
     });
     canvas.addEventListener('pointermove', e => {
@@ -174,7 +170,7 @@ function gcIdx(p) {
   return wantsPink(p) || (p === 'p2' && !wantsPink('p1')) ? 0 : 1;
 }
 function gcApply() {
-  try {
+  attempt(() => {
     let a = gcIdx('p1'),
       b = gcIdx('p2');
     if (a === b) {
@@ -195,9 +191,7 @@ function gcApply() {
       R.setProperty('--' + k + '-soft', `color-mix(in srgb,${c} 14%,var(--bg,#fff))`);
       R.setProperty('--' + k + '-hl', `color-mix(in srgb,${c} 24%,transparent)`);
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 /* colour is picked in the character maker and saved with the character */
 function gcEd(E) {
@@ -233,7 +227,7 @@ document.addEventListener(
     }
     E.d.gcol = +t.dataset.gced;
     E.dirty = true;
-    gnSfx('tap');
+    playSound('tap');
     navigator.vibrate(8);
     CH.paint();
   },
@@ -327,14 +321,10 @@ async function plainGcSet(v) {
   const p = me || 'p1';
   const cur = (window.chars || {})[p] || {};
   const ft = cur.tc == null || cur.tc === GCTC[gcIdx(p)] ? { tc: GCTC[+v] } : {};
-  await gnSoon(store.setChar(p, { ...cur, gcol: +v, ...ft }));
+  await withinTime(store.setChar(p, { ...cur, gcol: +v, ...ft }));
   gcApply();
   render();
-  try {
-    renderModal();
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => renderModal());
 }
 
 const shotId = () => Math.random().toString(36).slice(2, 10);

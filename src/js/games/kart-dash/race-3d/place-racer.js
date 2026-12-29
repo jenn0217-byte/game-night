@@ -82,11 +82,7 @@ function placeRacer(R, X, TR, z, x, o, now, dt, view) {
   } else R.trD = Math.random() < 0.5 ? -1 : 1; // a little trick off big ramps
   R.body.scale.set(1 + sq * 0.2, 1 - sq * 0.26, 1 + sq * 0.1);
   if (o.shr) R.body.scale.multiplyScalar(0.55);
-  try {
-    rideFeel(R, o, now);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => rideFeel(R, o, now));
   R.shadow.scale.setScalar(1 / (1 + hop * 0.8));
   R.shadow.material.opacity = (SUN.castShadow ? 0.7 : 0.9) / (1 + hop * 1.5);
   // wheels roll with speed and the front ones steer
@@ -147,7 +143,7 @@ function placeRacer(R, X, TR, z, x, o, now, dt, view) {
     const want = o.mood || '';
     if (want !== R.moodNow) {
       R.moodNow = want;
-      try {
+      attempt(() => {
         if (want === 'cheer')
           R.person.play('sitcheer', {
             fade: 0.15,
@@ -164,9 +160,7 @@ function placeRacer(R, X, TR, z, x, o, now, dt, view) {
               R.moodNow = '';
             },
           });
-      } catch (error) {
-        report(error);
-      }
+      });
     }
   }
   if (R.person) {
@@ -196,17 +190,12 @@ function placeRacer(R, X, TR, z, x, o, now, dt, view) {
     );
   }
   // star: rainbow; ghost: see-through
-  if (R.veh)
-    try {
-      boostFlames(R, !!o.boost && !o.fin, now);
-    } catch (error) {
-      report(error);
-    }
+  if (R.veh) attempt(() => boostFlames(R, !!o.boost && !o.fin, now));
   if (R.mats && R.mats.length) {
     if (o.inv) {
       for (const q of R.mats) {
         q.color.setHSL((now * 1.6) % 1, 0.9, 0.6);
-        q.emissive && q.emissive.setHSL((now * 1.6 + 0.5) % 1, 1, 0.35);
+        q.emissive?.setHSL((now * 1.6 + 0.5) % 1, 1, 0.35);
       }
       R.col = '';
     } else if (R.emOn) {

@@ -447,11 +447,7 @@ function rhSnapGet(g) {
   }
 }
 function rhSnapSet(g) {
-  try {
-    Saved.set(rhSnapKey(g), JSON.stringify({ id: g.id, p1: g.pawns.p1, p2: g.pawns.p2 }));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Saved.set(rhSnapKey(g), JSON.stringify({ id: g.id, p1: g.pawns.p1, p2: g.pawns.p2 })));
 }
 const RH_MOVE = { run: null };
 let RH_WARMED = 0;
@@ -475,15 +471,15 @@ function rhCardNow(n, c) {
   return true;
 }
 function rhCardSnd() {
-  gnFx('thwip');
+  playEffect('thwip');
   setTimeout(() => {
-    gnFx('tok', { pitch: 1.5, vol: 0.5 });
+    playEffect('tok', { pitch: 1.5, vol: 0.5 });
   }, 385);
 }
 function rhWarm(g) {
   if (RH_WARMED) return;
   RH_WARMED = 1;
-  try {
+  attempt(() => {
     const seat = rhSeat(g, me),
       os = seat === 'p1' ? 'p2' : 'p1',
       o = other(me),
@@ -542,11 +538,7 @@ function rhWarm(g) {
       m.setAttribute('aria-hidden', 'true');
       m.classList.add('gnkeep');
       ui.modal = 'rules-race';
-      try {
-        renderModal();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => renderModal());
       ui.modal = null;
       rhNF(() =>
         rhNF(() => {
@@ -566,17 +558,11 @@ function rhWarm(g) {
         setTimeout(step, 400);
         return;
       }
-      try {
-        jobs.shift()();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => jobs.shift()());
       setTimeout(step, 35);
     };
     setTimeout(step, 450);
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 /*
  * first-use drawing cost (measured: the first card flip, the first bump label and the first Home
@@ -624,11 +610,7 @@ function rhPaintWarm() {
   setTimeout(
     () =>
       els.forEach(e => {
-        try {
-          e.remove();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => e.remove());
       }),
     800,
   );
@@ -679,7 +661,7 @@ G.race = {
       ui.g.rhSplit = null;
       ui.g.rhCyc = null;
       if (fresh && can)
-        try {
+        attempt(() => {
           const sv = JSON.parse(Visit.get('gn-rh-ui') || 'null'),
             ok = v => v == null || (Number.isInteger(v) && v >= 0 && v < 4);
           if (sv && sv.id === g.id && sv.me === me && sv.sk === sk && ok(sv.sel) && ok(sv.first)) {
@@ -688,9 +670,7 @@ G.race = {
             ui.g.rhSplit = [4, 5, 6, 7].includes(sv.split) ? sv.split : null;
             ui.g.rhCyc = Number.isInteger(sv.cyc) ? sv.cyc : null;
           }
-        } catch (e) {
-          report(e);
-        }
+        });
     }
     const opts =
       can && g.card != null
@@ -954,8 +934,8 @@ G.race = {
           tg = pw.querySelector('.rhsq');
           kf = [0, -1.7, 1.7, -1, 0].map(x => ({ transform: `translateX(${x}px) scale(1.18)` }));
         }
-        gnFx('tok', { pitch: 0.6, vol: 0.45 });
-        if (tg && tg.animate && !GN_RM) tg.animate(kf, { duration: 240, easing: 'ease-out' });
+        playEffect('tok', { pitch: 0.6, vol: 0.45 });
+        if (tg && tg.animate && !LESS_MOTION) tg.animate(kf, { duration: 240, easing: 'ease-out' });
       });
     }
     if (bd && !bd._dz) {
@@ -970,12 +950,12 @@ G.race = {
     }
     if (sc.querySelector('.rhpile .rhcard.flip') && ui.g.rhFlipS !== ui.g.rhCK) {
       ui.g.rhFlipS = ui.g.rhCK;
-      gnFx('thwip');
+      playEffect('thwip');
       setTimeout(() => {
-        gnFx('tok', { pitch: 1.5, vol: 0.5 });
+        playEffect('tok', { pitch: 1.5, vol: 0.5 });
       }, 400);
     }
-    try {
+    attempt(() => {
       const k = JSON.stringify({
         id: g.id,
         me,
@@ -989,26 +969,16 @@ G.race = {
         ui.rhUiS = k;
         Visit.set('gn-rh-ui', k);
       }
-    } catch (e) {
-      report(e);
-    }
-    try {
-      rhFaceWarm(g);
-    } catch (e) {
-      report(e);
-    }
-    try {
-      rhWarm(g);
-    } catch (e) {
-      report(e);
-    }
+    });
+    attempt(() => rhFaceWarm(g));
+    attempt(() => rhWarm(g));
     if (!ui.g.rhDead) ui.g.rhAutoK = null;
     if (ui.g.rhDead && g.status === 'active' && g.turn === me && g.card != null) {
       const k = ui.g.rhDead;
       if (ui.g.rhAutoK !== k) {
         ui.g.rhAutoK = k;
         setTimeout(() => {
-          gnFx('thunk');
+          playEffect('thunk');
         }, 540);
         setTimeout(() => {
           const g2 = cur();
@@ -1070,7 +1040,7 @@ G.race = {
     if (ae && ae !== document.body && ae.blur && ae.closest && ae.closest('#view')) ae.blur();
     if (g && g.turn === me && g.status === 'active' && RH_MOVE.run && a === 'race-draw' && g.card == null) {
       ui.g.rhQ = g.id;
-      gnFx('tick');
+      playEffect('tick');
       return;
     }
     if (!g || g.turn !== me || g.status !== 'active' || RH_MOVE.run) return;
@@ -1081,7 +1051,7 @@ G.race = {
       ui.g.rhSel = +t.dataset.i;
       rhQuick();
       rhNF(() => {
-        gnFx('plip');
+        playEffect('plip');
       });
       return;
     }
@@ -1090,7 +1060,7 @@ G.race = {
       ui.g.rhFirst = +t.dataset.i;
       rhQuick();
       rhNF(() => {
-        gnFx('plip', { pitch: 1.15 });
+        playEffect('plip', { pitch: 1.15 });
       });
       return;
     }
@@ -1101,7 +1071,7 @@ G.race = {
       ui.g.rhSel = null;
       rhQuick();
       rhNF(() => {
-        gnFx('tok', { pitch: 1.2 });
+        playEffect('tok', { pitch: 1.2 });
       });
       return;
     }
@@ -1111,7 +1081,7 @@ G.race = {
       else ui.g.rhSel = null;
       rhQuick();
       rhNF(() => {
-        gnFx('tok', { pitch: 0.8 });
+        playEffect('tok', { pitch: 0.8 });
       });
       return;
     }
@@ -1127,7 +1097,7 @@ G.race = {
       if (g.card === 7) ui.g.rhSplit = o.moves && o.moves.length === 2 ? Math.max(o.parts[0], o.parts[1]) : 7;
       rhQuick();
       rhNF(() => {
-        gnFx('tok', { pitch: 1.1 });
+        playEffect('tok', { pitch: 1.1 });
       });
       return;
     }
@@ -1138,11 +1108,7 @@ G.race = {
       const c = deck.shift();
       ui.g.rhAgain = false;
       let now0 = false;
-      try {
-        now0 = rhCardNow(deck.length, c);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (now0 = rhCardNow(deck.length, c)));
       if (now0) {
         const hold = !drag,
           nf = () =>
@@ -1195,7 +1161,7 @@ G.race = {
       }
       const pr = store.update(g.id, patch);
       rhNF(() => {
-        gnSfx('tap');
+        playSound('tap');
         if (fxv) {
           navigator.vibrate(fxv);
         }
@@ -1297,7 +1263,7 @@ function rhAnimate(g, movers, bumped, settle) {
           return res();
         }
 
-        t += Math.min(50, Math.max(0, now - last)) * gnSpeed();
+        t += Math.min(50, Math.max(0, now - last)) * animationSpeed();
         last = now;
         const s = list[si];
         let u = Math.min(1, t / s.d);
@@ -1336,7 +1302,7 @@ function rhAnimate(g, movers, bumped, settle) {
         place(e, x, y, h, sx, sy);
 
         if (u >= 1) {
-          gnFx(s.k === 'step' ? 'tick' : 'clack', { pitch: s.k === 'step' ? 1 + si * 0.04 : 1 });
+          playEffect(s.k === 'step' ? 'tick' : 'clack', { pitch: s.k === 'step' ? 1 + si * 0.04 : 1 });
           si++;
           t = 0;
           if (si >= list.length) {
@@ -1346,7 +1312,7 @@ function rhAnimate(g, movers, bumped, settle) {
             return res();
           }
           if (list[si].k === 'glide') {
-            gnFx('whoosh');
+            playEffect('whoosh');
           }
         }
         requestAnimationFrame(tick);
@@ -1384,9 +1350,9 @@ function rhAnimate(g, movers, bumped, settle) {
       } else for (const m of movers) await run(el(m.p, m.i), segs(m), m.b);
       if (bumped.length && RH_MOVE.run === run0) {
         if (fx) rhFx(fx, 'SORRY!', 'bump');
-        gnFx('boing');
-        gnImpact('light');
-        try {
+        playEffect('boing');
+        hitFeel('light');
+        attempt(() => {
           const hitp = new Set(bumped.map(m => m.p)),
             mp = movers.length ? movers[0].p : other(bumped[0].p);
           let dl = 60;
@@ -1396,9 +1362,7 @@ function rhAnimate(g, movers, bumped, settle) {
             dl += 50;
           });
           if (!hitp.has(mp)) setTimeout(() => rhReact(mp, 'cheer', 570), 190);
-        } catch (e) {
-          report(e);
-        }
+        });
         navigator.vibrate([25, 40, 25]);
         bumped.forEach(m => {
           const [x, y] = rhPos(g, m.p, m.a, m.i);
@@ -1470,15 +1434,13 @@ function rhQuick() {
     render();
     return;
   }
-  try {
+  attempt(() => {
     M(v, h, t => {
       layoutGame(g, t);
       if (T['mpr' + 'ep']) T['mpr' + 'ep'](t, v);
     });
     ok = true;
-  } catch (e) {
-    report(e);
-  }
+  });
   M.end(ok);
   if (!ok) {
     render();
@@ -1491,11 +1453,7 @@ function rhNF(fn) {
   const go = () => {
       if (d) return;
       d = 1;
-      try {
-        fn();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => fn());
     },
     mc = () => {
       try {
@@ -1604,11 +1562,7 @@ function rhFaceWarm(g) {
       setTimeout(step, 400);
       return;
     }
-    try {
-      jobs.shift()();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => jobs.shift()());
     setTimeout(step, 260);
   };
   setTimeout(step, 1500);
@@ -1637,7 +1591,7 @@ function rhReact(p, kind, md) {
         if (p2) rhFaceSet(p2, p, '');
       }, 1300 + md);
     }
-    if (GN_RM) return;
+    if (LESS_MOTION) return;
     const K =
       kind === 'cheer'
         ? [
@@ -1699,30 +1653,28 @@ function rhTween(el, K, dur) {
   requestAnimationFrame(step);
 }
 function rhHomeFx(e) {
-  try {
+  attempt(() => {
     const hp = (e.id || '').split('-')[1],
       gg = cur();
     setTimeout(() => rhReact(hp, 'cheer'), 70);
     if (gg && gg.type === 'race' && gg.status === 'done' && gg.winner === hp && gg.pawns[hp].every(v => v === 105))
       setTimeout(() => rhReact(other(hp), 'droop'), 120);
-  } catch (e) {
-    report(e);
-  }
+  });
   RH_HOLD = performance.now() + 330;
   RH_HF = performance.now();
-  gnSparkle(e, 10);
+  sparkleOver(e, 10);
   rhNF(() => {
-    gnFx('note', { pitch: 1.5 });
+    playEffect('note', { pitch: 1.5 });
     setTimeout(() => {
-      gnFx('note', { pitch: 2 });
+      playEffect('note', { pitch: 2 });
     }, 90);
     navigator.vibrate(18);
     rhNF(() => {
-      try {
+      attempt(() => {
         const p = (e.id || '').split('-')[1],
           ds = document.querySelectorAll('#view .rhav.' + (p === me ? 'me' : 'opp') + ' .rhdots i.in'),
           d = ds[ds.length - 1];
-        if (d && !GN_RM)
+        if (d && !LESS_MOTION)
           rhTween(
             d,
             [
@@ -1732,9 +1684,7 @@ function rhHomeFx(e) {
             ],
             420,
           );
-      } catch (e) {
-        report(e);
-      }
+      });
     });
   });
 }

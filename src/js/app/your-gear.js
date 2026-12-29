@@ -91,7 +91,7 @@
         x.classList.toggle('on', on);
         x.setAttribute('aria-pressed', on);
       });
-      gnSfx('tap');
+      playSound('tap');
     },
     true,
   );

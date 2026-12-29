@@ -50,7 +50,7 @@
     S.rally = 0;
     S.wait = 0;
     S.buf = null;
-    gnFx('thwip', { pitch: 0.85 });
+    playEffect('thwip', { pitch: 0.85 });
   };
   T.hud = null; // one score bar
   const fsFor = tx => (tx < 30 ? -1 : 1),
@@ -62,8 +62,8 @@
     S.rally++;
     S.score += 10;
     const tx = cl(50 + aim * 36, 12, 88);
-    gnFx('thwip', { pitch: 1 + q * 0.3 });
-    gnImpact(q > 0.7 || pw > 0.75 ? 'medium' : 'light');
+    playEffect('thwip', { pitch: 1 + q * 0.3 });
+    hitFeel(q > 0.7 || pw > 0.75 ? 'medium' : 'light');
     if (q > 0.7) arcPop(S, 'PERFECT!', 50, S.H * 0.5, '#FFD60A', false);
     else if (q > 0.35) arcPop(S, 'NICE', 50, S.H * 0.5, '#fff', false);
     S.flash = { t: S.t, x: B.hx, y: B.hy };
@@ -178,7 +178,7 @@
       if (e >= (S.cnet && B.kind !== 'lob' ? 0.8 : 1)) {
         if (Math.abs(S.cpu - B.tx) < (S.cnet ? 7 : 5) && !(B.kind === 'lob' && S.cnet)) {
           S.cswing = S.t;
-          gnFx('thwip', { pitch: 0.9 });
+          playEffect('thwip', { pitch: 0.9 });
           const weak = B.kind === 'lob',
             wasNet = S.cnet;
           S.ball = {
@@ -197,8 +197,8 @@
           S.score += pts;
           S.lvl++;
           arcPop(S, `WINNER! +${pts}`, 50, S.H * 0.35, '#FFD60A', true);
-          gnFx('clunk');
-          gnImpact('win');
+          playEffect('clunk');
+          hitFeel('win');
           S.ball = null;
           S.wait = 1.2;
         }
@@ -215,7 +215,7 @@
         S.lives--;
         S.buf = null;
         arcPop(S, S.lives ? 'MISSED!' : 'GAME OVER', 50, S.H * 0.5, '#fff', true);
-        gnFx('thunk', { pitch: 0.6 });
+        playEffect('thunk', { pitch: 0.6 });
         S.ball = null;
         S.wait = 1.2;
       }

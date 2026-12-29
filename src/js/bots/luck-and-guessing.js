@@ -322,23 +322,19 @@
           bad = [...gs].filter(L => !W.includes(L));
         if (!VB.dict) {
           const set = new Set();
-          try {
+          attempt(() =>
             HANG_BANK.forEach(x =>
               String(x[0])
                 .toUpperCase()
                 .split(/[^A-Z]+/)
                 .forEach(w => w && set.add(w)),
-            );
-          } catch (e) {
-            report(e);
-          }
-          try {
+            ),
+          );
+          attempt(() =>
             (Array.isArray(WD_PICK) ? WD_PICK : String(WD_PICK).split(/[\s,]+/)).forEach(
               w => /^[A-Z]+$/.test(w) && set.add(w),
-            );
-          } catch (e) {
-            report(e);
-          }
+            ),
+          );
           VB.dict = [...set];
         }
         const f = {};

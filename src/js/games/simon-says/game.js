@@ -75,7 +75,7 @@ G.simon = {
   },
   lightPad(k, ms) {
     const el = document.querySelector(`#view .smp${k}`);
-    gnFx('note', { pitch: SM_P[k], vol: 0.8 });
+    playEffect('note', { pitch: SM_P[k], vol: 0.8 });
     if (!el) return;
     el.classList.add('lit');
     setTimeout(() => el.classList.remove('lit'), ms || 280);
@@ -125,22 +125,22 @@ G.simon = {
     this.flash(k, 200);
     if (!g.seq.length || (st && st.ph === 'add')) {
       ui.g.sm = null;
-      gnImpact('light');
+      hitFeel('light');
       await upd(g, { seq: [...g.seq, k], turn: other(me), best: Math.max(g.best || 0, g.seq.length + 1) });
       return;
     }
     if (!st || st.ph !== 'rep') return;
     if (g.seq[st.i] !== k) {
       ui.g.sm = null;
-      gnFx('clank');
-      gnImpact('heavy');
+      playEffect('clank');
+      hitFeel('heavy');
       await upd(g, { status: 'done', winner: other(me), slip: { by: me, at: st.i } });
       return;
     }
     st.i++;
     if (st.i >= g.seq.length) {
       st.ph = 'add';
-      gnFx('pop');
+      playEffect('pop');
     }
     render();
   },

@@ -100,7 +100,7 @@ window.GNXD =
       X.style.pointerEvents = 'none';
       const vis = X.style.visibility;
       X.style.visibility = 'hidden';
-      try {
+      attempt(() => {
         const S2 = spots();
         if (key(S2) !== key(SP)) {
           SP = S2;
@@ -117,9 +117,7 @@ window.GNXD =
             }
           }
         } else bad = 0;
-      } catch (e) {
-        report(e);
-      }
+      });
       X.style.pointerEvents = pe;
       X.style.visibility = vis;
     }

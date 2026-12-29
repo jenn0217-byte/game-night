@@ -27,7 +27,7 @@ function pplAddRoom(k, seat, extra) {
   pplSave();
   return r;
 }
-const multi = () => !!window.firebaseTools && !practice && !!window.GN_ROOM;
+const multi = () => !!window.firebaseTools && !practice && !!window.FAMILY_ROOM;
 const appLink = h => location.origin + location.pathname + '#' + h;
 function docOnce(db, path) {
   return new Promise(ok => {
@@ -37,11 +37,7 @@ function docOnce(db, path) {
       if (done) return;
       done = true;
       ok(v);
-      try {
-        typeof un === 'function' && un();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => typeof un === 'function' && un());
     };
     try {
       un = db.doc(path).onSnapshot(
@@ -57,7 +53,7 @@ function docOnce(db, path) {
 /* other rooms: a light listener each, so home can show every game with everyone */
 async function pplWatch() {
   for (const r of PPL.rooms) {
-    if (r.k === window.GN_ROOM || PPL.sum[r.k]) continue;
+    if (r.k === window.FAMILY_ROOM || PPL.sum[r.k]) continue;
     const S = (PPL.sum[r.k] = { games: [], names: {}, chars: null, ...KnownPlayers.load(r.k), seat: r.seat });
     const db = await fbDb(r.k);
     if (!db) continue;
@@ -109,7 +105,7 @@ function pplRender() {
 }
 /* run fn as if this phone were in another room (names, seat and characters swap for a moment) */
 function withRoom(k, fn) {
-  if (!k || k === window.GN_ROOM) return fn();
+  if (!k || k === window.FAMILY_ROOM) return fn();
   const S = PPL.sum[k];
   if (!S) return '';
   const keep = { names, me, chars: window.chars };
@@ -129,7 +125,7 @@ function pplPeople() {
   const out = [];
   for (const r of PPL.rooms) {
     if ((PPL.off || {})[r.k]) continue;
-    const act = r.k === window.GN_ROOM,
+    const act = r.k === window.FAMILY_ROOM,
       S = act ? { games, names, chars: window.chars, seat: me } : PPL.sum[r.k];
     if (!S) continue;
     const seat = act ? me : S.seat || r.seat;
@@ -180,12 +176,10 @@ function roomSwitch(k, then) {
 }
 function pplThen() {
   let t = null;
-  try {
+  attempt(() => {
     t = JSON.parse(Visit.get('gn-then') || 'null');
     Visit.remove('gn-then');
-  } catch (e) {
-    report(e);
-  }
+  });
   if (!t) return;
   if (t.open) {
     const go2 = () => {
@@ -207,7 +201,7 @@ function pplThen() {
   }
 }
 /* this phone's own name (its person record, else its first room) */
-async function gnOpenMyName() {
+async function openMyName() {
   if (PPL.pkey) {
     const d = await fbDb(PPL.pkey);
     const P = d && (await docOnce(d, 'meta/me'));
@@ -220,7 +214,7 @@ async function gnOpenMyName() {
   return (P && P.names && P.names[r.seat]) || '';
 }
 /* a link made for a different name asks before adding those games to this phone's person */
-function gnOpenAsk(their, mine) {
+function openMergeQuestion(their, mine) {
   return new Promise(ok => {
     const w = document.createElement('div');
     w.id = 'gnask';
@@ -241,7 +235,7 @@ function gnOpenAsk(their, mine) {
   });
 }
 /* 1+2: write the merged rooms to the person record, carry my name + character into the new room */
-async function gnOpenPin() {
+async function openPinSheet() {
   if (!multi() || !me) return;
   try {
     const pk = await pplMine();
@@ -251,7 +245,7 @@ async function gnOpenPin() {
     report(e);
   }
 }
-async function gnOpenMergeRun() {
+async function openMerge() {
   const M = window.openSeatMerge;
   if (!M) return;
   window.openSeatMerge = null;

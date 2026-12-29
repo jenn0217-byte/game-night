@@ -33,12 +33,10 @@
     );
     while (cups.length < 8) cups.push('<span class="home-cup lk">🏆</span>');
     let fig = '';
-    try {
+    attempt(() => {
       const id = Saved.get('gn2-me');
       fig = window.GNCH && id ? GNCH.full(id, 'happy') : '';
-    } catch (e) {
-      report(e);
-    }
+    });
     const d = document.createElement('section');
     d.className = 'home-shelf';
     d.setAttribute('role', 'button');
@@ -70,11 +68,7 @@
       if (SoundState.muted) return;
       if (!AC) {
         AC = new (window.AudioContext || window.webkitAudioContext)();
-        try {
-          SoundState.acs.push(AC);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => SoundState.acs.push(AC));
         const n = (AC.sampleRate * 0.3) | 0;
         NB = AC.createBuffer(1, n, AC.sampleRate);
         const d = NB.getChannelData(0);

@@ -12,7 +12,7 @@
   const { esc } = L;
   const K = SwingKit;
   const { paint, clamp, colOf } = K;
-  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const { playerName } = L;
   const BALLR = 0.038,
     A = (50 * Math.PI) / 180,
     O = [0, 1.32, -0.42],
@@ -1476,7 +1476,7 @@
     scene.add(key);
     if (!L.onePhone) {
       try {
-        window.finishLook && finishLook(T, R, scene, { ds: 1, env: 0, hm: 1, night: 1, inten: 0.75 });
+        window.finishLook?.(T, R, scene, { ds: 1, env: 0, hm: 1, night: 1, inten: 0.75 });
       } catch (e) {
         console.warn('gfin', e);
       }
@@ -1899,11 +1899,7 @@
           }
           holeFlash(f.b, now);
           clack(0.25);
-          try {
-            L.sfx(f.b.v >= 50 ? 'win' : f.b.v >= 30 ? 'ding' : 'pop');
-          } catch (error) {
-            report(error);
-          }
+          attempt(() => L.sfx(f.b.v >= 50 ? 'win' : f.b.v >= 30 ? 'ding' : 'pop'));
         }
         if (sink >= 1) {
           W.ball.visible = false;
@@ -1971,7 +1967,7 @@
 
   // Skee-Ball: the ball rolls and falls into a hole
   function clack(vol) {
-    try {
+    attempt(() => {
       const a = L.ac && L.ac();
       if (a && !L.muted) {
         const now = a.currentTime,
@@ -1988,9 +1984,7 @@
         s.connect(fl).connect(g).connect(a.destination);
         s.start(now);
       }
-    } catch (error) {
-      report(error);
-    }
+    });
   }
   /* the way the ball goes once it lands: round inside its ring to the hole at the bottom (or straight into a cup) */
   function pathOf(b) {
@@ -2021,13 +2015,11 @@
   }
   function startRoll(S, b) {
     const h3 = W.ball.visible ? W.ball.position.clone() : null;
-    try {
+    attempt(() => {
       const s3 = S.pub.P[S.pub.cur];
       if (window.GamePlayers3d && GamePlayers3d.ready && GamePlayers3d.rec(W, s3))
         GamePlayers3d.act(W, s3, 'roll', { from: 0.42, then: 'stay', yaw: Math.PI });
-    } catch (error) {
-      report(error);
-    }
+    });
     const T = W.T,
       s = S.pub.P[S.pub.cur],
       a = startPos(T, b.th && b.th.lane);
@@ -2134,13 +2126,11 @@
     }
   }
   function dispose() {
-    try {
+    attempt(() => {
       cancelAnimationFrame(W.raf);
       W.R.dispose();
-      W.R.forceContextLoss && W.R.forceContextLoss();
-    } catch (error) {
-      report(error);
-    }
+      W.R.forceContextLoss?.();
+    });
     W = null;
   }
 
@@ -2157,10 +2147,10 @@
       cur = p.P[p.cur];
     if (p.phase === 'setup')
       return `<div class="sbsetup"><h1>Skee-Ball</h1><p>3 turns of 3 balls. Roll up the lane into the rings. The corner cups score 100.</p>
-      <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill y">${nm(S, p.P[0])} presses Start</p></div>`;
-    const board = `<div class="sbboard"><h3>Skee-Ball · Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
+      <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${playerName(S, s)}</div>`).join('')}</div><p class="pill y">${playerName(S, p.P[0])} presses Start</p></div>`;
+    const board = `<div class="sbboard"><h3>Skee-Ball · Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
     const balls = `<span class="sbballs" style="--pc:${colOf(S, cur)}">${[0, 1, 2].map(i => `<i class="${i < p.balls.length ? 'used' : ''}"></i>`).join('')}</span>`;
-    const ban = `<div class="sbban">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.scores[cur]} points</span></div>${balls}</div>`;
+    const ban = `<div class="sbban">${L.av(cur)}<div><b>${playerName(S, cur)}</b><span>${p.scores[cur]} points</span></div>${balls}</div>`;
     const SB = window.ScorePanel
       ? ScorePanel.turn(S, {
           title: 'Skee-Ball',
@@ -2202,7 +2192,7 @@
         card +
         (p.frame + p.ball > 0 && !(W && W.hold) && !(S.seats[cur] && S.seats[cur].bot)
           ? ''
-          : `<div class="sbprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : 'Hold the big button and roll the ball'}</div>`)
+          : `<div class="sbprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : S.seats[cur] && S.seats[cur].bot ? `${playerName(S, cur)} is lining up` : 'Hold the big button and roll the ball'}</div>`)
       );
     if (p.phase === 'roll' && last)
       return (
@@ -2242,7 +2232,7 @@
     tv(el, S) {
       if (!el.querySelector('.sbtv')) {
         el.innerHTML = `<div class="sbtv"><canvas class="sbcv"></canvas><div class="sbhud"></div></div>`;
-        el.__hk = null;
+        el.drawnPage = null;
         if (W) dispose();
       }
       const h = el.querySelector('.sbhud');
@@ -2258,7 +2248,7 @@
               const S2 = L.state;
               if (S2 && S2.key === 'tvskee') {
                 sync(S2);
-                h.__hk = null;
+                h.drawnPage = null;
                 paint(h, hud(S2));
               }
             })
@@ -2316,7 +2306,7 @@
         if (me !== p.P[0])
           return paint(
             el,
-            `<div class="waitbox">${L.fig(me, 'happy')}<b>Skee-Ball</b><span>${nm(S, p.P[0])} starts the game.</span>${K.motionRow('roll')}</div>`,
+            `<div class="waitbox">${L.fig(me, 'happy')}<b>Skee-Ball</b><span>${playerName(S, p.P[0])} starts the game.</span>${K.motionRow('roll')}</div>`,
           );
         return paint(
           el,
@@ -2329,7 +2319,7 @@
       const last = p.balls.length ? p.balls[p.balls.length - 1] : null;
       const rank = [...p.P]
         .sort((a, b) => p.scores[b] - p.scores[a])
-        .map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`)
+        .map(s => `<div>${L.av(s)}<span>${playerName(S, s)}</span><b>${p.scores[s]}</b></div>`)
         .join('');
       if (mine && p.phase === 'turn')
         return paint(
@@ -2352,7 +2342,7 @@
       if (mine && (p.phase === 'roll' || p.phase === 'tally')) {
         if (last && el.__sbk !== last.k) {
           el.__sbk = last.k;
-          if (last.v >= 50) L.buzz && L.buzz([40, 50, 40, 50, 120]);
+          if (last.v >= 50) L.buzz?.([40, 50, 40, 50, 120]);
         }
         return paint(
           el,
@@ -2361,7 +2351,7 @@
       }
       return paint(
         el,
-        `<div class="waitbox"><b>${nm(S, cur)} is rolling</b><span>Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</span>${L.onePhone ? '' : `<div class="sbgap">${targetPic(p.phase === 'roll' && last && Date.now() - el.callShownAt < 2300 ? p.balls.slice(0, -1) : p.balls, colOf(S, cur))}</div>`}<div class="sblist">${rank}</div></div>`,
+        `<div class="waitbox"><b>${playerName(S, cur)} is rolling</b><span>Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</span>${L.onePhone ? '' : `<div class="sbgap">${targetPic(p.phase === 'roll' && last && Date.now() - el.callShownAt < 2300 ? p.balls.slice(0, -1) : p.balls, colOf(S, cur))}</div>`}<div class="sblist">${rank}</div></div>`,
       );
     },
     act(a, b) {
@@ -2391,18 +2381,16 @@
             : 'Good power';
   };
   K.on(() => {
-    try {
+    attempt(() => {
       const S = L.state;
       if (S && S.key === 'tvskee') {
         const gm = document.getElementById('gm');
         if (gm) {
-          gm.__hk = null;
+          gm.drawnPage = null;
           GameViews.tvskee.ph(gm, S);
         }
       }
-    } catch (error) {
-      report(error);
-    }
+    });
   });
 
   /* the phone: pick your spot, then swing underhand */
@@ -2413,7 +2401,7 @@
       key = p.frame + ':' + p.cur + ':' + p.ball;
     if (el.dataset.sb !== key || !el.querySelector('.sbc')) {
       el.dataset.sb = key;
-      el.__hk = null;
+      el.drawnPage = null;
       el.innerHTML = `<div class="sbc" style="--pc:${colOf(S, me)}"><div class="sbhd"><b>Ball ${p.ball + 1} of 3</b><span>${p.scores[me]} points</span></div>
         <div class="sblane"><button data-sbl="-1" aria-label="Move left">◀</button><div class="sbstrip">${[-2, -1, 0, 1, 2].map(v => `<i style="left:${50 + v * 20}%"></i>`).join('')}<em></em></div><button data-sbl="1" aria-label="Move right">▶</button></div>
         <div class="skpad g2${L.onePhone ? ' sbflat' : ''}"><div class="sbart"><div class="sbway"></div>${targetPic(p.balls, colOf(S, me))}<em></em></div><i class="skgrip">${K.GRIP ? K.GRIP.remote : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="sbmoh"></div></div>`;
@@ -2429,8 +2417,8 @@
     if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.sbmoh'),
       mr = K.motionRow('roll');
-    if (mh.__h !== mr) {
-      mh.__h = mr;
+    if (mh.drawnHtml !== mr) {
+      mh.drawnHtml = mr;
       mh.innerHTML = mr;
     }
   }
@@ -2450,7 +2438,7 @@
       show();
       L.g('lane', { v: lane });
       Saved.set(LANEK, String(lane));
-      L.buzz && L.buzz(10);
+      L.buzz?.(10);
     };
     el.querySelectorAll('[data-sbl]').forEach(b => b.addEventListener('click', () => set(lane + +b.dataset.sbl)));
     show();

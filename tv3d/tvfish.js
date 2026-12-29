@@ -4,11 +4,7 @@
  * books per player. Phones: your own hand. On your turn tap a card, pick who to ask, tap Ask.
  */
 (function () {
-  const { esc } = L;
-  const colOf = (S, s) =>
-    s === 'cpu' ? '#8C8C9E' : (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-  const nm = (S, s) => (s === 'cpu' ? 'Computer' : esc((S.names || {})[s] || s));
-  const isBot = (S, s) => s === 'cpu' || !!(S.seats && S.seats[s] && S.seats[s].bot);
+  const { esc, playerColor, playerName, isComputer } = L;
   const SY = { S: '♠', H: '♥', D: '♦', C: '♣' },
     RED = { H: 1, D: 1 };
   const plural = r =>
@@ -774,11 +770,7 @@
       border: 3px solid #2a2035;
     }
   `);
-  const paint = (el, h) => {
-    if (el.__hk === h && el.firstChild) return false;
-    el.__hk = h;
-    return L.paint(el, h);
-  };
+  const { paintOnce } = L;
   const R = (i, k) => {
     const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
     return x - Math.floor(x);
@@ -788,8 +780,8 @@
     // the latest ask, as a headline and a line
     const l = p.last;
     if (!l) return null;
-    const a = nm(S, l.by),
-      b = nm(S, l.to),
+    const a = playerName(S, l.by),
+      b = playerName(S, l.to),
       r = plural(l.r);
     const head = `${a} asks ${b} for ${r}`;
     const res = l.got
@@ -811,16 +803,16 @@
   function side(S, p) {
     const rows = p.P.map(
       s =>
-        `<div class="gqrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''} ${p.last && p.last.to === s && p.busy ? 'hit' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s)}<div class="n">${nm(S, s)}${p.books[s].length ? '' : '<small>No books yet</small>' /* counts sit under the hands */}<div class="gqbooks">${p.books[s].map(r => `<u><q>${r}</q></u>`).join('')}</div></div><div class="bk">${p.books[s].length}<small>books</small></div></div>`,
+        `<div class="gqrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''} ${p.last && p.last.to === s && p.busy ? 'hit' : ''}" style="--pc:${playerColor(S, s)}">${s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s)}<div class="n">${playerName(S, s)}${p.books[s].length ? '' : '<small>No books yet</small>' /* counts sit under the hands */}<div class="gqbooks">${p.books[s].map(r => `<u><q>${r}</q></u>`).join('')}</div></div><div class="bk">${p.books[s].length}<small>books</small></div></div>`,
     ).join('');
     const hint =
       p.phase !== 'play'
         ? 'All the books are made!'
         : p.busy
-          ? `${nm(S, p.turn)} is asking...` /* */
-          : isBot(S, p.turn)
-            ? `${nm(S, p.turn)} is thinking...`
-            : `${nm(S, p.turn)}, ask someone on your phone`;
+          ? `${playerName(S, p.turn)} is asking...` /* */
+          : isComputer(S, p.turn)
+            ? `${playerName(S, p.turn)} is thinking...`
+            : `${playerName(S, p.turn)}, ask someone on your phone`;
     return `<div class="gqside"><div class="gqban"><b>Go Fish</b><span>${p.P.reduce((a, s) => a + p.books[s].length, 0)} of 13 books made</span></div>${rows}<div class="gqhint">${hint}</div></div>`;
   }
   /* cards travel. A layer inside the TV picture, so it scales with it; the next repaint clears it */
@@ -967,7 +959,7 @@
   const talk = (S, p, l) => {
     if (!l || !p.busy || !document.documentElement.classList.contains('has-players-strip')) return '';
     const n = p.P.length,
-      x = s => `left:${(30 + ((p.P.indexOf(s) + 0.5) / n) * 1212).toFixed(0)}px;--pc:${colOf(S, s)}`;
+      x = s => `left:${(30 + ((p.P.indexOf(s) + 0.5) / n) * 1212).toFixed(0)}px;--pc:${playerColor(S, s)}`;
     return `<div class="gqsay" style="${x(l.by)}">Got any ${plural(l.r)}?</div><div class="gqsay ${l.got ? '' : 'no'}" style="${x(l.to)};--d:.45s${Math.abs(p.P.indexOf(l.to) - p.P.indexOf(l.by)) === 1 && n > 3 ? ';bottom:262px' : ''}">${l.got ? 'Here you go!' : 'Go Fish!' + '\u200b'.repeat(7) /* longer than the game's name, or uni5 turns it into the logo */}</div>`;
   };
   /* koi swim round the pond. Their clock is the page's own, so a redraw never makes them jump */
@@ -1039,7 +1031,7 @@
     const d = 900 - (now - bkT);
     if (d < -3000) return '';
     const b = l.book[l.book.length - 1];
-    return `<div class="gqbook" data-n style="--pc:${colOf(S, l.by)};--d:${Math.round((d / 1000) * 100) / 100}s">${['S', 'H', 'C', 'D'].map((u, i) => card(b + u).replace('class="gqc', `style="--r:${(i - 1.5) * 15}deg" class="gqc`)).join('')}<b>${nm(S, l.by)} made a book of ${plural(b)}!</b></div>`;
+    return `<div class="gqbook" data-n style="--pc:${playerColor(S, l.by)};--d:${Math.round((d / 1000) * 100) / 100}s">${['S', 'H', 'C', 'D'].map((u, i) => card(b + u).replace('class="gqc', `style="--r:${(i - 1.5) * 15}deg" class="gqc`)).join('')}<b>${playerName(S, l.by)} made a book of ${plural(b)}!</b></div>`;
   };
   function tv(el, S) {
     const p = S.pub;
@@ -1064,11 +1056,11 @@
       p.phase === 'done'
         ? `<b>All 13 books made!</b>`
         : w && !p.busy && l && l.by !== p.turn
-          ? `<b class="fish-turn">${nm(S, p.turn)}’s turn</b><span>Last: ${w.head.replace(/ asks? /, ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>`
+          ? `<b class="fish-turn">${playerName(S, p.turn)}’s turn</b><span>Last: ${w.head.replace(/ asks? /, ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>`
           : w
             ? `<b>${w.head}</b><span>${w.res}</span>`
-            : `<b class="fish-turn">${nm(S, p.turn)} goes first</b><span>Ask anyone for a card like one of yours. Four alike make a book.</span>`;
-    paint(
+            : `<b class="fish-turn">${playerName(S, p.turn)} goes first</b><span>Ask anyone for a card like one of yours. Four alike make a book.</span>`;
+    paintOnce(
       el,
       `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}${splash(S, p, l)}${talk(S, p, l)}${bookUp(S, p, l)}</div>${side(S, p)}</div>`,
     );
@@ -1098,11 +1090,12 @@
       hand = (S.priv || {}).hand || [],
       nw = new29(p.gid || 0, hand);
     if (p.over)
-      return paint(
+      return paintOnce(
         el,
         `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
       );
-    if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Go Fish is on</span></div>`);
+    if (!p.P.includes(me))
+      return paintOnce(el, `<div class="cxwait"><b>Watch the TV</b><span>Go Fish is on</span></div>`);
     const mine = p.phase === 'play' && p.turn === me && !p.busy,
       opp = p.P.filter(s => s !== me && p.n[s]);
     if (pick.k !== p.k) pick = { r: null, to: null, k: p.k };
@@ -1113,14 +1106,14 @@
     const head = mine
       ? pick.r
         ? pick.to
-          ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}?`
+          ? `Ask ${playerName(S, pick.to)} for ${plural(pick.r)}?`
           : `Who has ${plural(pick.r)}?`
         : opp.length > 1
           ? 'Your turn: pick a card'
           : 'Your turn: tap a card'
       : p.turn === me
         ? 'Asking...'
-        : `${nm(S, p.turn)}'s turn`;
+        : `${playerName(S, p.turn)}'s turn`;
     const cards =
       hand
         .map(c => {
@@ -1130,15 +1123,15 @@
         .join('') || '<p class="hs">No cards right now</p>';
     const who =
       mine && opp.length > 1
-        ? `<div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}<b>${nm(S, s)}</b><small>${p.n[s]} card${p.n[s] === 1 ? '' : 's'}</small></button>`).join('')}</div>`
+        ? `<div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${playerColor(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}<b>${playerName(S, s)}</b><small>${p.n[s]} card${p.n[s] === 1 ? '' : 's'}</small></button>`).join('')}</div>`
         : '';
     const go = mine
-      ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : pick.r ? 'Now tap who to ask' : pick.to ? 'Now tap a card' : 'Tap a card, then a player'}</button>`
+      ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${playerName(S, pick.to)} for ${plural(pick.r)}` : pick.r ? 'Now tap who to ask' : pick.to ? 'Now tap a card' : 'Tap a card, then a player'}</button>`
       : '';
     void ranks;
-    return paint(
+    return paintOnce(
       el,
-      `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast" style="--pc:${colOf(S, p.last.by)}">${p.last.by === 'cpu' ? '<i>🤖</i>' : L.av(p.last.by)}<span><b>${w.head.replace(/ asks? /, ' asked ')}</b>${w.res}</span></div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<div class="gqset"><b>Books<small>Four of a kind. Most books wins.</small></b><div>${[
+      `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast" style="--pc:${playerColor(S, p.last.by)}">${p.last.by === 'cpu' ? '<i>🤖</i>' : L.av(p.last.by)}<span><b>${w.head.replace(/ asks? /, ' asked ')}</b>${w.res}</span></div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<div class="gqset"><b>Books<small>Four of a kind. Most books wins.</small></b><div>${[
         'A',
         '2',
         '3',
@@ -1155,35 +1148,35 @@
       ]
         .map(r => {
           const o = p.P.find(s => p.books[s].includes(r));
-          return `<u class="${o ? 'got' : ''}" style="--pc:${o ? colOf(S, o) : '#fff'}">${r}</u>`;
+          return `<u class="${o ? 'got' : ''}" style="--pc:${o ? playerColor(S, o) : '#fff'}">${r}</u>`;
         })
         .join(
           '',
-        )}</div><span>${p.P.map(s => `<span class="fish-player" style="white-space:nowrap;margin:0"><i style="--pc:${colOf(S, s)}"></i>${s === me ? 'You' : nm(S, s)} ${p.books[s].length}</span>`).join(' ') /* dot and name stay together */}</span></div></div>`,
+        )}</div><span>${p.P.map(s => `<span class="fish-player" style="white-space:nowrap;margin:0"><i style="--pc:${playerColor(S, s)}"></i>${s === me ? 'You' : playerName(S, s)} ${p.books[s].length}</span>`).join(' ') /* dot and name stay together */}</span></div></div>`,
     );
   }
   function rerender() {
     const S = L.state;
     const el = document.querySelector('.gqph') && document.querySelector('.gqph').parentNode;
     if (S && el) {
-      el.__hk = null;
+      el.drawnPage = null;
       ph(el, S);
     }
   }
   function act(a, b) {
     if (a === 'gfr') {
       pick.r = b.dataset.r;
-      L.buzz && L.buzz(8);
+      L.buzz?.(8);
       return rerender();
     }
     if (a === 'gft') {
       pick.to = b.dataset.s;
-      L.buzz && L.buzz(8);
+      L.buzz?.(8);
       return rerender();
     }
     if (a === 'gfgo' && pick.r && pick.to) {
       L.send({ t: 'g', a: 'ask', to: pick.to, r: pick.r });
-      L.buzz && L.buzz(20);
+      L.buzz?.(20);
       pick.r = null;
     }
   }

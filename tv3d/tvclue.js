@@ -10,12 +10,7 @@
  * (server/games/tvclue.js) keeps the rules and the secrets.
  */
 const { esc } = L;
-const paint = (el, h) => {
-  const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_');
-  if (el.__hk === hk && el.firstChild) return false;
-  el.__hk = hk;
-  return L.paint(el, h);
-};
+const paint = (el, h) => L.paintOnce(el, h, L.withoutIds(h));
 /* Clue board geometry + move finder, the same as on the phone */
 const CLUE_THEMES = {
   manor: {
@@ -475,7 +470,7 @@ function kqRoomPic(g, i) {
 // Clue: the board as a drawing
 /* the TV and the phones */
 const G0 = { theme: 'manor', cats: { s: CLUE_THEMES.manor.s, w: CLUE_THEMES.manor.w, r: CLUE_THEMES.manor.r } };
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { playerName: nm } = L;
 const colOf = (S, s) =>
   (S.chars && S.chars.cols && S.chars.cols[s]) ||
   { p1: '#1F6BFF', p2: '#FF2D87', p3: '#22A653', p4: '#F5821F', p5: '#8E44C9', p6: '#16B2C6' }[s] ||
@@ -2910,12 +2905,10 @@ function build(el) {
   const loop = now => {
     if (!V || !V.root.isConnected) {
       if (V && V.t3)
-        try {
+        attempt(() => {
           V.t3.R.dispose();
           V.t3.R.forceContextLoss();
-        } catch (error) {
-          report(error);
-        }
+        });
       V = null;
       return;
     }
@@ -3744,10 +3737,10 @@ function showMo(h, key) {
   if (V.moK !== key) {
     V.moK = key;
     V.mo.innerHTML = h;
-    V.mo.__h = h;
+    V.mo.drawnHtml = h;
     V.mo.classList.remove('show');
     void V.mo.offsetWidth;
-  } else if (V.mo.__h !== h) {
+  } else if (V.mo.drawnHtml !== h) {
     patchMo(h);
   }
   V.mo.classList.add('show');
@@ -3768,7 +3761,7 @@ function patchMo(h) {
     const a = V.mo.querySelectorAll('.cqcc')[i];
     if (a && a.querySelector('.stamp') == null && b.querySelector('.stamp')) a.appendChild(b.querySelector('.stamp'));
   });
-  V.mo.__h = h;
+  V.mo.drawnHtml = h;
 }
 function hideMo() {
   V.mo.classList.remove('show');
@@ -4121,7 +4114,7 @@ L.game('tvclue', {
     if (a === 'cq-pick') L.g('pick', { s: d.c });
     if (a === 'cq-roll') {
       L.g('roll');
-      L.buzz && L.buzz(25);
+      L.buzz?.(25);
     }
     if (a === 'cq-passage') L.g('passage');
     if (a === 'cq-stay') L.g('stay');

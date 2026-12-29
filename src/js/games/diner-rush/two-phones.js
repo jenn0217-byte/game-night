@@ -6,7 +6,7 @@ const netStart = (S, role) => {
   const db = store.db,
     gid = ARS.gid;
   if (!db) return;
-  try {
+  attempt(() => {
     S.net.my = db.doc('live/' + gid + '_' + me);
     S.net.unsub = db.doc('live/' + gid + '_' + other(me)).onSnapshot(
       s => {
@@ -15,9 +15,7 @@ const netStart = (S, role) => {
       },
       () => {},
     );
-  } catch (e) {
-    report(e);
-  }
+  });
   netSend(S, true);
 };
 const snapOf = S =>
@@ -65,7 +63,7 @@ const netSend = (S, force) => {
     host = N.role === 'host';
   if (!force && n - N.last < (host ? 150 : 900)) return;
   N.last = n;
-  try {
+  attempt(() =>
     N.my
       .set(
         host
@@ -78,10 +76,8 @@ const netSend = (S, force) => {
               up: JSON.stringify(window.dinerSharedUpgrades ? dinerSharedUpgrades() : dnProg().up || {}),
             },
       )
-      .catch(() => {});
-  } catch (e) {
-    report(e);
-  }
+      .catch(() => {}),
+  );
 };
 const netIn = (S, d) => {
   const N = S.net,
@@ -104,24 +100,18 @@ const netIn = (S, d) => {
     N.ot = performance.now();
     if (d.up && !N.gup) {
       N.gup = 1;
-      try {
+      attempt(() => {
         const u = JSON.parse(d.up);
         S.fl[1].up = u;
         (window.dinerRestaurantUpgrades || ['oven', 'snack', 'coffee', 'sign', 'menu']).forEach(
           k => (S.up[k] = Math.max(S.up[k] || 0, u[k] || 0)),
         );
-        window.dinerMergeEquipment && dinerMergeEquipment(S, u);
-      } catch (e) {
-        report(e);
-      }
+        window.dinerMergeEquipment?.(S, u);
+      });
     }
     if (S.phase !== 'play') return;
     let acts = [];
-    try {
-      acts = JSON.parse(d.acts || '[]');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (acts = JSON.parse(d.acts || '[]')));
     acts.forEach(a => {
       if (a.n > N.seen) {
         N.seen = a.n;
@@ -240,16 +230,8 @@ const netStep = (S, dt) => {
 const netStop = S => {
   const N = S && S.net;
   if (!N) return;
-  try {
-    N.unsub && N.unsub();
-  } catch (e) {
-    report(e);
-  }
-  try {
-    N.my && N.my.set({ dn: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {});
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => N.unsub?.());
+  attempt(() => N.my && N.my.set({ dn: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
   S.net = null;
 };
 

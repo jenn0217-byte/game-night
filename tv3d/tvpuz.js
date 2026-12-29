@@ -3,14 +3,7 @@
 (() => {
 // Puzzles: colors and names
 /* Word Search and Crossword on the TV. TV: the puzzle big. Phones: your own grid / the clues. */
-const { esc } = L;
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
-const paint = (el, h) => {
-  if (el.__hk === h && el.firstChild) return false;
-  el.__hk = h;
-  return L.paint(el, h);
-};
+const { esc, playerColor, playerName, paintOnce } = L;
 
 addStyles(`
 /* Puzzles: how the TV and the phones look */
@@ -963,7 +956,7 @@ const pzTk = () => {
 };
 setInterval(pzTk, 250);
 // a redrawn clock is filled in the same frame, it blinked before
-try {
+attempt(() =>
   new MutationObserver(() => {
     let u = 0;
     for (const e of document.querySelectorAll('[data-pzdl]'))
@@ -974,12 +967,10 @@ try {
     if (u) {
       pzTk();
     }
-  }).observe(document.documentElement, { childList: true, subtree: true });
-} catch (error) {
-  report(error);
-}
+  }).observe(document.documentElement, { childList: true, subtree: true }),
+);
 const players = (S, p) =>
-  `<div class="pzpl n${p.P.length}">${p.P.map(s => `<div class="pzp" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${p.scores[s]}</span></div>`).join('')}</div>`;
+  `<div class="pzpl n${p.P.length}">${p.P.map(s => `<div class="pzp" style="--pc:${playerColor(S, s)}">${L.av(s)}<b>${playerName(S, s)}</b><span>${p.scores[s]}</span></div>`).join('')}</div>`;
 
 // Puzzles: the found words
 /* one picture for each puzzle, by its theme */
@@ -1025,7 +1016,7 @@ const foundStrokes = (S, p) =>
         w.cells[0],
         w.cells[w.cells.length - 1],
         p.n,
-        colOf(S, p.found[w.w]),
+        playerColor(S, p.found[w.w]),
         p.last && p.last.w === w.w ? 'new' : '',
       ),
     )
@@ -1083,14 +1074,13 @@ setInterval(() => {
   document.querySelectorAll('.pztv .pzclock,.pzph .pzclock').forEach(e => e.classList.toggle('low', ms < 30000));
   if (ms < 30000 && ms > 25000 && !seen.low && seen.gid === p.gid && document.querySelector('.pztv')) {
     seen.low = true;
-    L.moment &&
-      L.moment({
-        key: `${p.gid}:low`,
-        word: '30 seconds left!',
-        tone: 'plain',
-        ...(L.onePhone ? { x: 50, y: 40 } : { spot: '.pztv.ws .pzmsg' }),
-        ms: 1700,
-      });
+    L.moment?.({
+      key: `${p.gid}:low`,
+      word: '30 seconds left!',
+      tone: 'plain',
+      ...(L.onePhone ? { x: 50, y: 40 } : { spot: '.pztv.ws .pzmsg' }),
+      ms: 1700,
+    });
   }
 }, 500);
 
@@ -1109,7 +1099,7 @@ function tvWs(el, S, p) {
     foundStrokes(S, p) +
     (playing
       ? Object.keys(p.at || {})
-          .map(s => stroke(p.at[s].s, p.at[s].e, n, colOf(S, s), 'at'))
+          .map(s => stroke(p.at[s].s, p.at[s].e, n, playerColor(S, s), 'at'))
           .join('')
       : '') +
     (hint ? `<circle class="wshint" cx="${hint[0]}" cy="${hint[1]}" r=".45"/>` : '');
@@ -1122,17 +1112,17 @@ function tvWs(el, S, p) {
   const msg = p.hint
     ? `<div class="pzmsg">Hint: <b>${p.hint.w}</b> starts at the circle</div>`
     : p.last
-      ? `<div class="pzmsg xwok">${L.av(p.last.by)}<b>${p.last.w}</b><span>${nm(S, p.last.by)} found it!</span></div>`
+      ? `<div class="pzmsg xwok">${L.av(p.last.by)}<b>${p.last.w}</b><span>${playerName(S, p.last.by)} found it!</span></div>`
       : '<div class="pzmsg">Drag across a word on your phone</div>';
   const people = p.P.map(
     s =>
-      `<div class="pzp${p.P.length > 1 && most && p.scores[s] === most ? ' most' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${p.scores[s]}</span></div>`,
+      `<div class="pzp${p.P.length > 1 && most && p.scores[s] === most ? ' most' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<b>${playerName(S, s)}</b><span>${p.scores[s]}</span></div>`,
   ).join('');
-  paint(
+  paintOnce(
     el,
     `<div class="pztv ws"><div class="pzst"><div class="pzbd"><div class="wsg${p.phase === 'solved' ? ' done' : ''}">${cells}<svg viewBox="0 0 ${n} ${n}">${lines}</svg></div></div>
       <div class="pzside"><div class="wshead"><em>${ART[p.about] || '🔎'}</em><div><div class="pzttl">${esc(p.theme)}</div><div class="wsbar"><i style="--f:${nf / p.words.length}"></i><span>${nf} of ${p.words.length} found</span></div></div>${playing ? `<b class="pzclock" data-pzdl="${p.dl}">${left(p.dl)}</b>` : ''}</div><div class="pzpl n${p.P.length}">${people}</div>
-      <div class="wsw">${p.words.map(w => `<div class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#fff'}">${w.w}${p.found[w.w] ? L.av(p.found[w.w]) : ''}</div>`).join('')}</div>${playing || p.phase === 'solved' ? msg : ''}</div></div></div>`,
+      <div class="wsw">${p.words.map(w => `<div class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? playerColor(S, p.found[w.w]) : '#fff'}">${w.w}${p.found[w.w] ? L.av(p.found[w.w]) : ''}</div>`).join('')}</div>${playing || p.phase === 'solved' ? msg : ''}</div></div></div>`,
   );
   fit(el);
   wsMoments(S, p);
@@ -1155,7 +1145,7 @@ function tvXw(el, S, p) {
         const dot = !p.fill[c] && typed-- > 0;
         mark[c] =
           (mark[c] || '') +
-          `<u style="--oc:${colOf(S, s)}"></u>${dot ? `<em style="--oc:${colOf(S, s)}"></em>` : ''}${j ? '' : L.av(s)}`;
+          `<u style="--oc:${playerColor(S, s)}"></u>${dot ? `<em style="--oc:${playerColor(S, s)}"></em>` : ''}${j ? '' : L.av(s)}`;
       });
     }
   const lw = p.last && p.words.find(w => w.id === p.last.id),
@@ -1165,11 +1155,11 @@ function tvXw(el, S, p) {
   const cells = Array.from({ length: p.R * p.C }, (_, i) =>
     p.block.includes(i)
       ? '<i class="blk"></i>'
-      : `<i class="${lastCells.has(i) ? 'new' : ''}" style="--n:${Math.floor(i / p.C) + (i % p.C)};--pc:${p.cellBy[i] ? colOf(S, p.cellBy[i]) : '#1E2233'}">${mark[i] || ''}${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || ''}</i>`,
+      : `<i class="${lastCells.has(i) ? 'new' : ''}" style="--n:${Math.floor(i / p.C) + (i % p.C)};--pc:${p.cellBy[i] ? playerColor(S, p.cellBy[i]) : '#1E2233'}">${mark[i] || ''}${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || ''}</i>`,
   ).join('');
   const clue = w => {
     const on = busy[w.id];
-    return `<div class="c ${w.by ? 's' : on ? 'w' : ''}" style="--pc:${w.by ? colOf(S, w.by) : on ? colOf(S, on[0]) : '#fff'}"><b>${w.n}</b><span>${esc(w.cl)}</span>${(
+    return `<div class="c ${w.by ? 's' : on ? 'w' : ''}" style="--pc:${w.by ? playerColor(S, w.by) : on ? playerColor(S, on[0]) : '#fff'}"><b>${w.n}</b><span>${esc(w.cl)}</span>${(
       on || []
     )
       .slice(0, 2)
@@ -1181,11 +1171,11 @@ function tvXw(el, S, p) {
   else if (p.phase === 'play') {
     if (!p.last) msg = '<div class="pzmsg">Type your answer on your phone</div>';
     else if (p.last.ok)
-      msg = `<div class="pzmsg xwok">${L.av(p.last.by)}<b>${esc(p.last.ans)}</b><span>${nm(S, p.last.by)} got it!</span></div>`;
-    else msg = `<div class="pzmsg">Not quite, ${nm(S, p.last.by)}. Try ${lab} again</div>`;
+      msg = `<div class="pzmsg xwok">${L.av(p.last.by)}<b>${esc(p.last.ans)}</b><span>${playerName(S, p.last.by)} got it!</span></div>`;
+    else msg = `<div class="pzmsg">Not quite, ${playerName(S, p.last.by)}. Try ${lab} again</div>`;
   }
   const solved = p.words.filter(w => w.by).length;
-  paint(
+  paintOnce(
     el,
     `<div class="pztv xw"><div class="pzst"><div class="pzbd"><div class="xwg${done ? ' done' : ''}" style="grid-template-columns:repeat(${p.C},160px)">${cells}</div></div>
       <div class="pzside"><div><div class="pzttl">Crossword</div><div class="pzsub"><span>Solve it together · ${solved} of ${p.words.length}</span>${p.phase === 'play' ? `<b data-pzdl="${p.dl}">${left(p.dl)}</b>` : ''}</div></div>${players(S, p)}
@@ -1214,7 +1204,7 @@ function phWs(S, p, me) {
     : p.hint
       ? `<b>Hint: ${p.hint.w} starts at the ring</b>`
       : p.last && p.last.k === p.k
-        ? `<b class="yes" style="--pc:${colOf(S, p.last.by)}">${p.last.by === me ? 'You' : nm(S, p.last.by)} found ${p.last.w}!</b>`
+        ? `<b class="yes" style="--pc:${playerColor(S, p.last.by)}">${p.last.by === me ? 'You' : playerName(S, p.last.by)} found ${p.last.w}!</b>`
         : 'Drag across a word: across, down or slanted';
   return `<div class="wstop"><em>${ART[p.about] || '🔎'}</em><div><b>${esc(p.theme)}</b><span>${nf} of ${p.words.length} found</span></div><i class="pzclock" data-pzdl="${p.dl}">${left(p.dl)}</i></div>
       <div class="wsp${missed ? ' no' : ''}" data-pzg="1">${p.grid
@@ -1222,9 +1212,9 @@ function phWs(S, p, me) {
         .map((c, i) => `<i data-ci="${i}">${c}</i>`)
         .join(
           '',
-        )}<svg viewBox="0 0 ${p.n} ${p.n}">${foundStrokes(S, p)}${hint ? `<circle class="wshint" cx="${hint[0]}" cy="${hint[1]}" r=".44"/>` : ''}</svg><svg class="mine" viewBox="0 0 ${p.n} ${p.n}" style="--pc:${colOf(S, me)}"></svg></div>
+        )}<svg viewBox="0 0 ${p.n} ${p.n}">${foundStrokes(S, p)}${hint ? `<circle class="wshint" cx="${hint[0]}" cy="${hint[1]}" r=".44"/>` : ''}</svg><svg class="mine" viewBox="0 0 ${p.n} ${p.n}" style="--pc:${playerColor(S, me)}"></svg></div>
       <div class="wsline">${line}</div>
-      <div class="wsl">${p.words.map(w => `<span class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#eee'}">${w.w}</span>`).join('')}</div>
+      <div class="wsl">${p.words.map(w => `<span class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? playerColor(S, p.found[w.w]) : '#eee'}">${w.w}</span>`).join('')}</div>
       <div class="wsme"><b>${mine}</b><span>${mine === 1 ? 'word' : 'words'} for you</span>${p.P.length > 1 && nf ? `<em>${place}${['', 'st', 'nd', 'rd'][place] || 'th'} place</em>` : ''}</div>`;
 }
 
@@ -1255,7 +1245,7 @@ function xwSync(p, me) {
       X.typed = {};
       X.bad = true;
       X.told = X.pick + ':0'; // the TV cleared them too
-      L.buzz && L.buzz([30, 40, 30]);
+      L.buzz?.([30, 40, 30]);
     }
   }
   const w = xwWord(p);
@@ -1302,7 +1292,7 @@ function xwDo(v) {
     if (blanks.every(i => X.typed[i]))
       L.g('solve', { id: w.id, txt: w.cells.map(i => p.fill[i] || X.typed[i]).join('') });
   }
-  L.buzz && L.buzz(8);
+  L.buzz?.(8);
   G_XW.ph(el.parentNode, S);
 }
 const press = e => e.target.closest && e.target.closest('.pzph.xw [data-xw]');
@@ -1339,7 +1329,7 @@ function phXw(S, p, me) {
   p.words.forEach(w => (nums[w.cells[0]] = w.n));
   for (const s of p.P) {
     const w = s !== me && p.at[s] && p.words.find(x => x.id === p.at[s].id && !x.by);
-    if (w) w.cells.forEach(c => (others[c] = colOf(S, s)));
+    if (w) w.cells.forEach(c => (others[c] = playerColor(S, s)));
   }
   const w = xwWord(p);
   if (!w) return `<div class="cxwait">${L.fig(me, 'cheer')}<b>Solved!</b></div>`;
@@ -1347,7 +1337,7 @@ function phXw(S, p, me) {
   const grid = Array.from({ length: p.R * p.C }, (_, i) => {
     if (p.block.includes(i)) return '<i></i>';
     const cls = [w.cells.includes(i) && 'hi', i === now && 'now', others[i] && 'oth'].filter(Boolean).join(' '),
-      col = p.cellBy[i] ? `--pc:color-mix(in srgb,${colOf(S, p.cellBy[i])} 75%,#000);` : '';
+      col = p.cellBy[i] ? `--pc:color-mix(in srgb,${playerColor(S, p.cellBy[i])} 75%,#000);` : '';
     return xwBtn(
       { cell: i },
       `${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || X.typed[i] || ''}`,
@@ -1406,7 +1396,7 @@ function showSel(cells) {
   over.innerHTML = cells && cells.length ? stroke(cells[0], cells[cells.length - 1], 12, 'var(--pc)') : '';
   (cells || []).forEach(i => {
     const e = document.querySelector(`.wsp [data-ci="${i}"]`);
-    e && e.classList.add('sel');
+    e?.classList.add('sel');
   });
 }
 /* the big screen draws along with the finger, five times a second at most */
@@ -1436,7 +1426,7 @@ document.addEventListener('pointermove', e => {
   drag.cells = now;
   showSel(now);
   tellDrag();
-  L.buzz && L.buzz(5);
+  L.buzz?.(5);
 });
 const up = () => {
   if (!drag) return;
@@ -1444,7 +1434,7 @@ const up = () => {
   drag = null;
   if (d.cells.length > 1) {
     L.g('find', { s: d.cells[0], e: d.cells[d.cells.length - 1] });
-    L.buzz && L.buzz(12);
+    L.buzz?.(12);
   } else if (told) L.g('at', {}); // let go without a word
   setTimeout(() => showSel(null), 250);
 };
@@ -1476,7 +1466,7 @@ function mk(key) {
         if (k && g && el0 < 700 + wd.cells.length * 85 && el.__hg !== g) {
           el.__hg = g;
           const is = el.querySelectorAll(key === 'tvws' ? '.wsg i' : '.xwg i'),
-            col = colOf(S, l.by);
+            col = playerColor(S, l.by);
           if (is.length >= wd.cells.length)
             wd.cells.forEach((c, j) => {
               const e = is[c];
@@ -1502,21 +1492,21 @@ function mk(key) {
         me = L.seat;
       if (!p) return;
       if (!p.P.includes(me))
-        return paint(el, `<div class="cxwait pzend"><b>Watch the TV</b><span>${TT[key]} is on</span></div>`);
+        return paintOnce(el, `<div class="cxwait pzend"><b>Watch the TV</b><span>${TT[key]} is on</span></div>`);
       if (key === 'tvws' && p.phase === 'solved')
-        return paint(
+        return paintOnce(
           el,
           `<div class="cxwait pzend">${L.fig(me, 'cheer')}<b>Every word found!</b><span>You found ${p.scores[me] || 0}</span></div>`,
         );
       if (p.phase === 'end' || p.over) {
         const w = p.over && p.over.winner;
-        return paint(
+        return paintOnce(
           el,
           `<div class="cxwait pzend">${L.fig(me, w === me ? 'cheer' : 'happy')}<b>${w === me ? 'You won!' : w === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc((p.over && p.over.summary) || '')}</span></div>`,
         );
       }
       const h = `<div class="pzph${key === 'tvxw' ? ' xw' : ''}">${key === 'tvws' ? '' : `<h1 class="h" style="margin:0">${TT[key]}</h1>`}${key === 'tvws' ? phWs(S, p, me) : phXw(S, p, me)}</div>`;
-      paint(el, h);
+      paintOnce(el, h);
       if (drag) showSel(drag.cells);
     },
   };

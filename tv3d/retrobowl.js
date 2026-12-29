@@ -3052,7 +3052,7 @@ L.game('retrobowl', {
     }
     if (!el.querySelector('#arccv')) {
       el.innerHTML = `<div class="rbtv"><canvas id="arccv"></canvas><div class="rbroles"></div></div>`;
-      el.__h = null;
+      el.drawnHtml = null;
     }
     const cv = el.querySelector('#arccv');
     if (!G || G.gid !== p.gid) {
@@ -3249,7 +3249,7 @@ L.game('retrobowl', {
       mc = accent(col(myPal == null ? 0 : myPal));
     el.classList.toggle('rbblu', me === 'p1');
     if (!el.querySelector('.nes')) {
-      el.__h = null;
+      el.drawnHtml = null;
       el.innerHTML = `<div class="nes"><div class="nesbar"><span class="rbt"><i class="rbdot a"></i><b class="rbna"></b><em class="rbpa"></em></span><span class="rbt"><i class="rbdot b"></i><b class="rbnb"></b><em class="rbpb"></em></span><span class="rbq"></span><span class="rbdd"></span></div>
           <div class="sn ii"><div class="iib"><i class="tabs"><b></b><b></b><b></b><b></b></i>
             <div class="snL"><canvas></canvas><div class="stk"><i class="ring"></i><i class="knob"></i></div><small class="dlab"></small></div>
@@ -3431,7 +3431,7 @@ function hap(kind) {
     navigator.vibrate(pat);
     return;
   }
-  try {
+  attempt(() => {
     if (!hsw) {
       hsw = document.createElement('label');
       hsw.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
@@ -3443,9 +3443,7 @@ function hap(kind) {
     }
     const n = kind === 'big' ? 3 : kind === 'mid' ? 2 : 1;
     for (let j = 0; j < n; j++) setTimeout(() => hsw.click(), j * 70);
-  } catch (error) {
-    report(error);
-  }
+  });
 }
 /* the play, drawn for the passer: downfield is to the left, like the TV */
 function drawPlay(cv, rt) {
@@ -3544,7 +3542,7 @@ function helpHTML(m) {
 // Football: what the phone's buttons do
 let wake = null;
 const keepAwake = () => {
-  try {
+  attempt(() => {
     if (navigator.wakeLock && !wake && document.visibilityState === 'visible')
       navigator.wakeLock
         .request('screen')
@@ -3555,9 +3553,7 @@ const keepAwake = () => {
           });
         })
         .catch(() => {});
-  } catch (error) {
-    report(error);
-  }
+  });
 };
 document.addEventListener('visibilitychange', () => {
   if (document.querySelector('.nes')) keepAwake();

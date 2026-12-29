@@ -142,12 +142,11 @@ export function panel(el, name, data, ctx) {
     if (x === 'buy') {
       const F0 = R.byId(R.FURN, S.sel);
       ctx.op({ k: 'buy', it: S.sel, col: S.col || undefined });
-      ctx.toast &&
-        ctx.toast(
-          F0 && F0[7] === 'out'
-            ? 'Bought! Place it outside with Build.'
-            : 'Bought! It is in our storage. Place it with Decorate.',
-        );
+      ctx.toast?.(
+        F0 && F0[7] === 'out'
+          ? 'Bought! Place it outside with Build.'
+          : 'Bought! It is in our storage. Place it with Decorate.',
+      );
       return;
     }
     if (x === 'build') {
@@ -160,7 +159,7 @@ export function panel(el, name, data, ctx) {
     }
     if (x === 'unlock') {
       ctx.op({ k: 'unlock', it: d.v });
-      ctx.toast && ctx.toast('Unlocked!');
+      ctx.toast?.('Unlocked!');
       return;
     }
     if (x === 'wall' || x === 'floor') {
@@ -192,7 +191,7 @@ export function panel(el, name, data, ctx) {
     }
     if (x === 'wgoal') {
       ctx.op({ k: 'wgoal', i: +d.v });
-      ctx.toast && ctx.toast('Weekly goal done! Tokens added.');
+      ctx.toast?.('Weekly goal done! Tokens added.');
       setTimeout(redraw, 250);
       return;
     }
@@ -236,7 +235,7 @@ export function panel(el, name, data, ctx) {
       ctx.op({ k: 'mail', u: S.gift || null, to, note: note.trim(), stamp: S.stamp || 'heart' });
       S.gift = null;
       S.tab = 'in';
-      ctx.toast && ctx.toast('Sent! It is in the mailbox.');
+      ctx.toast?.('Sent! It is in the mailbox.');
       redraw();
       return;
     }

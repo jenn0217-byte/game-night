@@ -1494,8 +1494,7 @@ html.tn3d .tnpad {
         c => new T.MeshStandardMaterial({ color: c, roughness: 0.8 }),
       ),
       trunk = new T.MeshStandardMaterial({ color: 0x7a5236 });
-    let rs = 7;
-    const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+    const rnd = L.randomFrom(7);
     const tree = (x, z, s) => {
       const g = new T.Group();
       const t = new T.Mesh(new T.CylinderGeometry(0.25 * s, 0.35 * s, 2.2 * s, 8), trunk);
@@ -2373,13 +2372,11 @@ html.tn3d .tnpad {
     }
   }
   function dispose() {
-    try {
+    attempt(() => {
       cancelAnimationFrame(W.raf);
       W.R.dispose();
-      W.R.forceContextLoss && W.R.forceContextLoss();
-    } catch (error) {
-      report(error);
-    }
+      W.R.forceContextLoss?.();
+    });
     W = null;
   }
 
@@ -2555,7 +2552,7 @@ html.tn3d .tnpad {
     tv(el, S) {
       if (!el.querySelector('.tntv')) {
         el.innerHTML = `<div class="tntv"><canvas class="tncv"></canvas><div class="tnhud"></div></div>`;
-        el.__hk = null;
+        el.drawnPage = null;
         if (W) dispose();
       }
       const h = el.querySelector('.tnhud');
@@ -2572,7 +2569,7 @@ html.tn3d .tnpad {
               const S2 = L.state;
               if (S2 && S2.key === 'tvtennis') {
                 sync(S2);
-                h.__hk = null;
+                h.drawnPage = null;
                 paint(h, hud(S2));
               }
             })
@@ -2659,19 +2656,17 @@ html.tn3d .tnpad {
 
   // Tennis: the court on the phone
   K.on(() => {
-    try {
+    attempt(() => {
       const S = L.state;
       if (S && S.key === 'tvtennis') {
         const gm = document.getElementById('gm');
         if (gm) {
-          gm.__hk = null;
+          gm.drawnPage = null;
           gm.dataset.tn = '';
           GameViews.tvtennis.ph(gm, S);
         }
       }
-    } catch (error) {
-      report(error);
-    }
+    });
   });
 
   /* the phone is the racket: hold the button and swing (no motion: swipe, ) */
@@ -2884,7 +2879,7 @@ html.tn3d .tnpad {
       mySrv = q => q.ctrl && q.ctrl[q.server] === me;
     if (el.dataset.tn !== 'rk' || !el.querySelector('.tnc')) {
       el.dataset.tn = 'rk';
-      el.__hk = null;
+      el.drawnPage = null;
       el.innerHTML = `<div class="tnc"><div class="tnhd"></div><div class="tnpad"><canvas></canvas><b></b><span></span></div><div class="tnres"></div><div class="tnmo"></div></div>`;
       const pad = el.querySelector('.tnpad'),
         res = el.querySelector('.tnres');
@@ -2906,7 +2901,7 @@ html.tn3d .tnpad {
         if (q.phase === 'serve') el.__sv = q.toss;
         else el.__k = q.ball.k;
         L.g('swing', { at: sw.at, pow: sw.pow, how: sw.how, aim: sw.aim });
-        L.buzz && L.buzz([25, 20, 50]);
+        L.buzz?.([25, 20, 50]);
         res.textContent =
           sw.how === 'top'
             ? 'Topspin!'
@@ -2922,7 +2917,7 @@ html.tn3d .tnpad {
       const SWD = 26,
         cl = (v, a, b) => Math.max(a, Math.min(b, v));
       const streak = (dx, dy) => {
-        try {
+        attempt(() => {
           const r = pad.getBoundingClientRect(),
             k = document.createElement('i');
           k.className = 'tnstreak';
@@ -2930,13 +2925,11 @@ html.tn3d .tnpad {
           k.style.cssText = `left:${dn.x - r.left}px;top:${dn.y - r.top}px;width:${ln}px;transform:rotate(${Math.atan2(dy, dx)}rad)`;
           pad.appendChild(k);
           setTimeout(() => k.remove(), 420);
-        } catch (error) {
-          report(error);
-        }
+        });
       };
       const toss = () => {
         L.g('toss', { at: L.now() });
-        L.buzz && L.buzz(15);
+        L.buzz?.(15);
         res.textContent = 'Ball up! Swipe up as it drops';
       };
       const fire = e => {
@@ -3100,7 +3093,7 @@ html.tn3d .tnpad {
         const q = L.state && L.state.pub;
         if (q && q.phase === 'serve' && mySrv(q) && !q.toss) {
           L.g('toss', { at: L.now() });
-          L.buzz && L.buzz(15);
+          L.buzz?.(15);
           el.querySelector('.tnres').textContent = 'Ball up! Swing as it drops';
         }
       }, 900);
@@ -3112,12 +3105,12 @@ html.tn3d .tnpad {
     // buzz when the ball is coming to you, and again just before it arrives
     if (mine && !serve && p.ball && el.__bz !== p.ball.k) {
       el.__bz = p.ball.k;
-      L.buzz && L.buzz(15);
+      L.buzz?.(15);
       const w = p.ball.at - L.now() - 220;
       if (w > 0)
         setTimeout(() => {
           const q = L.state && L.state.pub;
-          if (q && q.ball && q.ball.k === el.__bz) L.buzz && L.buzz(35);
+          if (q && q.ball && q.ball.k === el.__bz) L.buzz?.(35);
         }, w);
     }
     const hd = el.querySelector('.tnhd'),
@@ -3133,7 +3126,7 @@ html.tn3d .tnpad {
       return `<div class="${p.server && tOf(p.server) === t ? 'sv' : ''}" style="--pc:${colS(S, p.slots[lead].s)}">${avS(S, p.slots[lead].s)}<p><b>${names}</b><small>${sub}</small></p><em>${ptsOf(p, t)}</em></div>`;
     };
     const hh = half(myT, true) + half(oT, false);
-    if (hd.__h !== hh) hd.innerHTML = hd.__h = hh;
+    if (hd.drawnHtml !== hh) hd.innerHTML = hd.drawnHtml = hh;
     if (p.phase === 'fault' && p.lastFault && el.__fk !== p.lastFault.k && mySrv(p)) {
       el.__fk = p.lastFault.k;
       el.querySelector('.tnres').textContent =
@@ -3157,12 +3150,12 @@ html.tn3d .tnpad {
                   : p.last.why === 'late'
                     ? 'Too late'
                     : 'Missed it';
-      if (won) L.buzz && L.buzz([40, 40, 80]);
+      if (won) L.buzz?.([40, 40, 80]);
     }
     const mh = el.querySelector('.tnmo'),
       mr = K.motionRow('swing', 'Swipe up when the ball reaches you.');
-    if (mh.__h !== mr) {
-      mh.__h = mr;
+    if (mh.drawnHtml !== mr) {
+      mh.drawnHtml = mr;
       mh.innerHTML = mr;
     }
   }

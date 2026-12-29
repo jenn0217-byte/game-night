@@ -68,7 +68,7 @@ const otherS = p => (p === 'p1' ? 'p2' : 'p1');
 const ME = () => {
   try {
     if (typeof practice !== 'undefined' && practice) {
-      const r = (PPL.rooms || []).find(x => x.k === window.GN_ROOM);
+      const r = (PPL.rooms || []).find(x => x.k === window.FAMILY_ROOM);
       if (r && r.seat) return r.seat;
       const s = Saved.get('gn2-real-me');
       if (s === 'p1' || s === 'p2') return s;
@@ -88,9 +88,9 @@ const fin = g =>
 function rooms() {
   const out = [],
     seen = new Set();
-  try {
+  attempt(() => {
     for (const r of PPL.rooms || []) {
-      const act = r.k === window.GN_ROOM,
+      const act = r.k === window.FAMILY_ROOM,
         S = act ? null : PPL.sum[r.k];
       if (seen.has(r.k)) continue;
       // practice solo swaps games/me for bot games: use the room's real games and seat
@@ -103,41 +103,38 @@ function rooms() {
       out.push({ k: r.k, act, seat, o, name, games: gs });
       seen.add(r.k);
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   if (!out.some(r => r.act) && me)
-    out.unshift({ k: window.GN_ROOM || 'here', act: true, seat: me, o: otherS(me), name: nameOf(otherS(me)), games });
+    out.unshift({
+      k: window.FAMILY_ROOM || 'here',
+      act: true,
+      seat: me,
+      o: otherS(me),
+      name: nameOf(otherS(me)),
+      games,
+    });
   return out;
 }
 let C = null,
   CK = '';
 /* history order every phone agrees on: finishedAt (written when a game ends, below), else createdAt; ties broken by id */
 const ftOf = (k, g) => g.finishedAt || g.createdAt || g.updatedAt || 0;
-try {
+attempt(() => {
   const u0 = store.update;
   store.update = function (id, patch) {
-    try {
+    attempt(() => {
       if (patch && patch.status === 'done' && patch.finishedAt == null) {
         const g = games.find(x => x.id === id);
         if (!g || g.status !== 'done') patch = Object.assign({}, patch, { finishedAt: now() });
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return u0.apply(this, arguments.length > 1 ? [id, patch, ...[].slice.call(arguments, 2)] : arguments);
   };
-} catch (e) {
-  report(e);
-}
+});
 /* cache key: names plus finished games only (count, winners and ids), so moves in live games don't force a recompute */
 function sig(R) {
   let h = me + '|';
-  try {
-    h += nameOf(ME()) + '|';
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (h += nameOf(ME()) + '|'));
   for (const r of R) {
     let n = 0,
       x = 0;

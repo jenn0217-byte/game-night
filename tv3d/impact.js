@@ -196,30 +196,25 @@
     I.burst(px, py, tier);
     const st = document.getElementById('stage'),
       a = tier === 2 ? 12 : 5;
-    try {
-      st &&
-        st.animate(
-          [
-            { transform: 'translate(0,0)' },
-            { transform: `translate(${a}px,${-a * 0.6}px)` },
-            { transform: `translate(${-a * 0.8}px,${a * 0.5}px)` },
-            { transform: `translate(${a * 0.5}px,${a * 0.3}px)` },
-            { transform: 'translate(0,0)' },
-          ],
-          { duration: tier === 2 ? 320 : 200, composite: 'add', easing: 'ease-out' },
-        );
-    } catch (error) {
-      report(error);
-    }
+    attempt(() =>
+      st?.animate(
+        [
+          { transform: 'translate(0,0)' },
+          { transform: `translate(${a}px,${-a * 0.6}px)` },
+          { transform: `translate(${-a * 0.8}px,${a * 0.5}px)` },
+          { transform: `translate(${a * 0.5}px,${a * 0.3}px)` },
+          { transform: 'translate(0,0)' },
+        ],
+        { duration: tier === 2 ? 320 : 200, composite: 'add', easing: 'ease-out' },
+      ),
+    );
     if (tier === 2) {
-      try {
-        cv.animate([{ background: 'rgba(255,255,255,.18)' }, { background: 'rgba(255,255,255,0)' }], { duration: 220 });
-      } catch (error) {
-        report(error);
-      }
+      attempt(() =>
+        cv.animate([{ background: 'rgba(255,255,255,.18)' }, { background: 'rgba(255,255,255,0)' }], { duration: 220 }),
+      );
     }
     if (el && el.animate)
-      try {
+      attempt(() =>
         el.animate(
           [
             { transform: 'scale(1.7)', filter: 'brightness(1.25)' },
@@ -227,10 +222,8 @@
             { transform: 'scale(1)', filter: 'none' },
           ],
           { duration: 380, composite: 'add', easing: 'cubic-bezier(.2,1.4,.4,1)' },
-        );
-      } catch (error) {
-        report(error);
-      }
+        ),
+      );
   };
   /* DOM callouts: a word that was not on screen a moment ago */
   const seen = new Map();
@@ -280,11 +273,7 @@
   const wrap = P => {
     const o = P.fillText;
     P.fillText = function (t, a, b) {
-      try {
-        canvasWord(this, t, a, b);
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => canvasWord(this, t, a, b));
       return o.apply(this, arguments);
     };
   };
@@ -303,20 +292,14 @@
     const r = c.getBoundingClientRect();
     if (!r.width) return;
     let m = null;
-    try {
-      m = ctx.getTransform();
-    } catch (error) {
-      report(error);
-    }
-    try {
+    attempt(() => (m = ctx.getTransform()));
+    attempt(() => {
       const tw = ctx.measureText(t).width,
         al = ctx.textAlign;
       a += al === 'center' ? 0 : al === 'right' || al === 'end' ? -tw / 2 : tw / 2;
       const bl = ctx.textBaseline;
       b += bl === 'top' || bl === 'hanging' ? 30 : bl === 'middle' ? 0 : -30;
-    } catch (error) {
-      report(error);
-    }
+    });
     const ux = m ? m.a * a + m.c * b + m.e : a,
       uy = m ? m.b * a + m.d * b + m.f : b;
     I.hit(r.left + (ux * r.width) / c.width, r.top + (uy * r.height) / c.height, tr);

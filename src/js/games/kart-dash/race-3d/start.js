@@ -17,6 +17,8 @@
  */
 'use strict';
 if (window.Kart3D) return;
+// the same row of random numbers every time for the same seed, so a track always looks the same
+const randomFrom = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const V = (window.Kart3D = { on: true, ok: false, err: '' });
 const LOOK = (V.look = {
   // the camera: how far back, how high, how wide (the big screen, a phone upright, a phone sideways)

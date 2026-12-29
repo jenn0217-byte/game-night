@@ -3,14 +3,14 @@
  * is heading toward decides hit or miss and sends the new ball.
  */
 const PP = { W: 100, H: 160, PY: 148, PW: 22, PH: 3.2, BR: 2.2, V0: 62, UP: 1.06, VMAX: 150, WIN: 7 };
-let PPS = null;
-const ppFlip = () => me === 'p2';
-function ppPath(id, p) {
+let PONG_S = null;
+const pongFlip = () => me === 'p2';
+function pongPath(id, p) {
   return 'live/' + id + '_' + p;
 }
-function ppSnd(k, pm) {
+function pongSnd(k, pm) {
   if (SoundState.muted) return;
-  try {
+  attempt(() => {
     const A = window.gameAudio || (window.gameAudio = new (window.AudioContext || window.webkitAudioContext)()),
       t = A.currentTime,
       o = A.createOscillator(),
@@ -23,14 +23,12 @@ function ppSnd(k, pm) {
     o.connect(g).connect(A.destination);
     o.start(t);
     o.stop(t + f[1] + 0.02);
-  } catch (e) {
-    report(e);
-  }
+  });
   navigator.vibrate(k === 'miss' ? 60 : 12);
 }
 /* my paddle is at y=PY in my own view; in p1's frame p2's paddle is at H-PY */
-const ppMyY = () => (me === 'p1' ? PP.PY : PP.H - PP.PY);
-function ppMount(g) {
+const pongMyY = () => (me === 'p1' ? PP.PY : PP.H - PP.PY);
+function pongMount(g) {
   const cv = document.getElementById('ppcv');
   if (!cv) return;
   const host = cv.parentElement,
@@ -51,14 +49,9 @@ function ppMount(g) {
   cv.style.width = w + 'px';
   cv.style.height = h + 'px';
   const live = !practice && !!store.db;
-  if (!PPS || PPS.id !== g.id) {
-    if (PPS && PPS.unsub)
-      try {
-        PPS.unsub();
-      } catch (e) {
-        report(e);
-      }
-    PPS = {
+  if (!PONG_S || PONG_S.id !== g.id) {
+    if (PONG_S && PONG_S.unsub) attempt(() => PONG_S.unsub());
+    PONG_S = {
       id: g.id,
       live,
       mx: 50,
@@ -85,82 +78,73 @@ function ppMount(g) {
       bot: { x: 50 },
     };
     if (live) {
-      PPS.myDoc = store.db.doc(ppPath(g.id, me));
-      try {
-        PPS.unsub = store.db.doc(ppPath(g.id, other(me))).onSnapshot(
-          s => {
-            const d = s.exists ? s.data() : null;
-            if (d) ppOnOpp(d);
-          },
-          () => {},
-        );
-      } catch (e) {
-        report(e);
-      }
-      ppSend(true);
+      PONG_S.myDoc = store.db.doc(pongPath(g.id, me));
+      attempt(
+        () =>
+          (PONG_S.unsub = store.db.doc(pongPath(g.id, other(me))).onSnapshot(
+            s => {
+              const d = s.exists ? s.data() : null;
+              if (d) pongOnOpp(d);
+            },
+            () => {},
+          )),
+      );
+      pongSend(true);
     }
     if (g.status === 'active' && !(g.pp && g.pp.in && g.pp.in[me])) upd(g, { pp: { in: { [me]: 1 } } });
   }
-  PPS.cv = cv;
-  PPS.k = w / PP.W;
-  PPS.dpr = dpr;
-  PPS.VH = h / PPS.k;
+  PONG_S.cv = cv;
+  PONG_S.k = w / PP.W;
+  PONG_S.dpr = dpr;
+  PONG_S.VH = h / PONG_S.k;
   if (!cv._pp) {
     cv._pp = 1;
     const mv = e => {
       const r = cv.getBoundingClientRect();
       let x = ((e.clientX - r.left) / r.width) * PP.W;
-      if (ppFlip()) x = PP.W - x;
+      if (pongFlip()) x = PP.W - x;
       const nx = Math.max(PP.PW / 2, Math.min(PP.W - PP.PW / 2, x)),
         tn = performance.now();
-      if (PPS.mt) {
-        const d = (tn - PPS.mt) / 1000;
-        if (d > 0) PPS.pv = PPS.pv * 0.5 + (0.5 * (nx - PPS.mx)) / d;
+      if (PONG_S.mt) {
+        const d = (tn - PONG_S.mt) / 1000;
+        if (d > 0) PONG_S.pv = PONG_S.pv * 0.5 + (0.5 * (nx - PONG_S.mx)) / d;
       }
-      PPS.mt = tn;
-      PPS.mx = nx;
-      PPS.dirty = true;
+      PONG_S.mt = tn;
+      PONG_S.mx = nx;
+      PONG_S.dirty = true;
     };
     cv.addEventListener('pointerdown', e => {
       e.preventDefault();
-      try {
-        cv.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => cv.setPointerCapture(e.pointerId));
       mv(e);
     });
     cv.addEventListener('pointermove', e => {
       if (e.buttons || e.pointerType === 'touch') mv(e);
     });
   }
-  if (!PPS.loop) {
-    PPS.loop = 1;
+  if (!PONG_S.loop) {
+    PONG_S.loop = 1;
     let last = performance.now();
     const tick = t => {
       if (!document.getElementById('ppcv')) {
-        PPS.loop = 0;
-        if (PPS.unsub) {
-          try {
-            PPS.unsub();
-          } catch (e) {
-            report(e);
-          }
-          PPS.unsub = null;
+        PONG_S.loop = 0;
+        if (PONG_S.unsub) {
+          attempt(() => PONG_S.unsub());
+          PONG_S.unsub = null;
         }
         return;
       }
       const dt = Math.min(0.04, (t - last) / 1000);
       last = t;
-      ppStep(dt, t);
-      ppDraw(t);
+      pongStep(dt, t);
+      pongDraw(t);
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
 }
-function ppSend(force) {
-  const S = PPS;
+function pongSend(force) {
+  const S = PONG_S;
   if (!S || !S.myDoc) return;
   const n = performance.now();
   if (!force && (!S.dirty || n - S.last < 80)) return;
@@ -168,8 +152,8 @@ function ppSend(force) {
   S.dirty = false;
   S.myDoc.set({ x: +S.mx.toFixed(1), ev: S.ev || null, taken: S.taken, ready: 1, at: Date.now() }).catch(() => {});
 }
-function ppOnOpp(d) {
-  const S = PPS;
+function pongOnOpp(d) {
+  const S = PONG_S;
   S.otx = d.x;
   if (!S.ohere) S.ox = d.x;
   S.ohere = true;
@@ -189,28 +173,28 @@ function ppOnOpp(d) {
     S.ball = { x: d.ev.x, y: d.ev.y, vx: d.ev.vx, vy: d.ev.vy, mine: false };
     S.serveAt = 0;
     S.rally = (S.rally || 0) + 1;
-    ppSnd('hit', Math.pow(2, Math.min(12, S.rally) / 12));
+    pongSnd('hit', Math.pow(2, Math.min(12, S.rally) / 12));
   }
 }
 /* I launch a ball (serve or hit): it heads away from me */
-function ppLaunch(x, y, vx, vy) {
-  const S = PPS;
+function pongLaunch(x, y, vx, vy) {
+  const S = PONG_S;
   S.seq++;
   S.ev = { s: S.seq, x: +x.toFixed(2), y: +y.toFixed(2), vx: +vx.toFixed(2), vy: +vy.toFixed(2) };
   S.ball = { x, y, vx, vy, mine: true };
   S.dirty = true;
-  ppSend(true);
+  pongSend(true);
 }
-function ppServe() {
-  const S = PPS,
+function pongServe() {
+  const S = PONG_S,
     dir = me === 'p1' ? -1 : 1,
     ang = (Math.random() - 0.5) * 0.7,
     v = PP.V0;
-  ppLaunch(S.mx, ppMyY() + dir * 4, Math.sin(ang) * v, Math.cos(ang) * v * dir);
-  ppSnd('go');
+  pongLaunch(S.mx, pongMyY() + dir * 4, Math.sin(ang) * v, Math.cos(ang) * v * dir);
+  pongSnd('go');
 }
-function ppStep(dt, T) {
-  const S = PPS,
+function pongStep(dt, T) {
+  const S = PONG_S,
     g = cur();
   if (!S || !g || g.type !== 'pong') return;
   if (g.status === 'done') S.phase = 'over';
@@ -226,12 +210,12 @@ function ppStep(dt, T) {
     S.server = 'p1';
   }
   S.ox += (S.otx - S.ox) * Math.min(1, dt * 14);
-  if (!S.live && S.phase === 'play') ppBot(dt);
+  if (!S.live && S.phase === 'play') pongBot(dt);
   if (S.phase === 'play' && S.serveAt && T >= S.serveAt && !S.ball) {
     S.serveAt = 0;
-    if (S.server === me) ppServe();
+    if (S.server === me) pongServe();
     else if (!S.live) {
-      ppBotServe();
+      pongBotServe();
     }
   }
   const b = S.ball;
@@ -241,18 +225,18 @@ function ppStep(dt, T) {
     if (b.x < PP.BR) {
       b.x = PP.BR;
       b.vx = Math.abs(b.vx);
-      ppSnd('wall');
+      pongSnd('wall');
       S.fx.push({ k: 'wall', t: T, x: b.x, y: b.y });
     }
     if (b.x > PP.W - PP.BR) {
       b.x = PP.W - PP.BR;
       b.vx = -Math.abs(b.vx);
-      ppSnd('wall');
+      pongSnd('wall');
       S.fx.push({ k: 'wall', t: T, x: b.x, y: b.y });
     }
     S.trail.push([b.x, b.y, T]);
     if (S.trail.length > 12) S.trail.shift();
-    const myY = ppMyY(),
+    const myY = pongMyY(),
       toMe = me === 'p1' ? b.vy > 0 : b.vy < 0,
       past = me === 'p1' ? b.y >= myY - PP.BR - PP.PH / 2 : b.y <= myY + PP.BR + PP.PH / 2;
     if (toMe && past && !b.missed) {
@@ -264,8 +248,8 @@ function ppStep(dt, T) {
           dir = me === 'p1' ? -1 : 1;
         S.hits++;
         S.rally = (S.rally || 0) + 1;
-        ppLaunch(b.x, myY + dir * (PP.PH / 2 + PP.BR + 0.2), Math.sin(ang) * sp, Math.cos(ang) * sp * dir);
-        ppSnd('hit', Math.pow(2, Math.min(12, S.rally) / 12));
+        pongLaunch(b.x, myY + dir * (PP.PH / 2 + PP.BR + 0.2), Math.sin(ang) * sp, Math.cos(ang) * sp * dir);
+        pongSnd('hit', Math.pow(2, Math.min(12, S.rally) / 12));
         S.fx.push({ k: 'hit', t: T, x: b.x, y: myY });
       } else b.missed = 1;
     }
@@ -276,8 +260,8 @@ function ppStep(dt, T) {
       S.taken++;
       S.dirty = true;
       S.ev = null;
-      ppSend(true);
-      ppSnd('miss');
+      pongSend(true);
+      pongSnd('miss');
       S.fx.push({ k: 'pt', t: T, who: other(me), out: 1, x: b.x, y: me === 'p1' ? PP.H : 0 });
       if (S.taken >= PP.WIN && !S.ended) {
         S.ended = true;
@@ -289,7 +273,7 @@ function ppStep(dt, T) {
     }
     /* practice: the bot side */
     if (!S.live) {
-      const oy = PP.H - ppMyY(),
+      const oy = PP.H - pongMyY(),
         toO = me === 'p1' ? b.vy < 0 : b.vy > 0,
         pastO = me === 'p1' ? b.y <= oy + PP.BR + PP.PH / 2 : b.y >= oy - PP.BR - PP.PH / 2;
       if (toO && pastO && !b.missed && !b.omiss) {
@@ -302,14 +286,14 @@ function ppStep(dt, T) {
           b.y = oy + dir * (PP.PH / 2 + PP.BR + 0.2);
           S.rally = (S.rally || 0) + 1;
           S.fx.push({ k: 'hit', t: T, x: b.x, y: oy });
-          ppSnd('hit', Math.pow(2, Math.min(12, S.rally) / 12));
+          pongSnd('hit', Math.pow(2, Math.min(12, S.rally) / 12));
         } else b.omiss = 1;
       }
       if (b.omiss && (me === 'p1' ? b.y < -6 : b.y > PP.H + 6)) {
         S.ball = null;
         S.otaken++;
         S.rally = 0;
-        ppSnd('miss');
+        pongSnd('miss');
         S.fx.push({ k: 'pt', t: T, who: me, out: 1, x: b.x, y: me === 'p1' ? 0 : PP.H });
         if (S.otaken >= PP.WIN && !S.ended) {
           S.ended = true;
@@ -321,28 +305,28 @@ function ppStep(dt, T) {
       }
     }
   }
-  ppSend(false);
+  pongSend(false);
 }
-function ppBot(...args) {
-  return throughSteps(ppBot, plainPpBot, args);
+function pongBot(...args) {
+  return throughSteps(pongBot, plainPpBot, args);
 }
 function plainPpBot(dt) {
-  const S = PPS,
+  const S = PONG_S,
     b = S.ball;
   const goal = b ? b.x + (Math.random() - 0.5) * 6 : 50;
   S.otx += (goal - S.otx) * Math.min(1, dt * 4.2);
   S.otx = Math.max(PP.PW / 2, Math.min(PP.W - PP.PW / 2, S.otx));
 }
-function ppBotServe() {
-  const S = PPS,
+function pongBotServe() {
+  const S = PONG_S,
     dir = me === 'p1' ? 1 : -1,
     ang = (Math.random() - 0.5) * 0.7,
-    oy = PP.H - ppMyY();
+    oy = PP.H - pongMyY();
   S.ball = { x: S.ox, y: oy + dir * 4, vx: Math.sin(ang) * PP.V0, vy: Math.cos(ang) * PP.V0 * dir, mine: false };
-  ppSnd('go');
+  pongSnd('go');
 }
-function ppDraw(T) {
-  const S = PPS,
+function pongDraw(T) {
+  const S = PONG_S,
     g = cur(),
     cv = S.cv;
   if (!cv || !g) return;
@@ -357,8 +341,8 @@ function ppDraw(T) {
     ox = (PP.W - PP.W * sc) / 2,
     oy = (VH - PP.H * sc) / 2;
   c.setTransform(k * sc, 0, 0, k * sc, ox * k, oy * k);
-  const F = y => (ppFlip() ? PP.H - y : y),
-    FX = x => (ppFlip() ? PP.W - x : x);
+  const F = y => (pongFlip() ? PP.H - y : y),
+    FX = x => (pongFlip() ? PP.W - x : x);
   /* scanlines + border + dotted net */
   c.fillStyle = '#000';
   c.fillRect(0, 0, PP.W, PP.H);
@@ -437,8 +421,8 @@ function ppDraw(T) {
     c.fillStyle = '#fff';
     c.fillRect(x - PP.PW / 2, y - PP.PH / 2, PP.PW, PP.PH);
   };
-  pad(FX(S.mx), F(ppMyY()), PCOL[me]);
-  pad(FX(S.ox), F(PP.H - ppMyY()), PCOL[other(me)]);
+  pad(FX(S.mx), F(pongMyY()), PCOL[me]);
+  pad(FX(S.ox), F(PP.H - pongMyY()), PCOL[other(me)]);
   for (const f of S.fx) {
     const e = (T - f.t) / 600;
     if (e > 1) continue;
@@ -509,7 +493,7 @@ G.pong = {
     return `<div class="cpstage ppstage"><div class="cvwrap ppwrap" id="pphost"><canvas id="ppcv"></canvas></div><button class="cpmenu" data-act="home" aria-label="Back to Lavi Games"><i></i></button><button class="cpq" data-act="rules" aria-label="How to play">?</button>${g.status === 'done' ? `<div class="cpdone">${doneRow(g)}</div>` : ''}</div>`;
   },
   after(g) {
-    ppMount(g);
+    pongMount(g);
   },
   async act(a, t, g) {
     if (a === 'pong-start' || a === 'pong-again') return this.start();

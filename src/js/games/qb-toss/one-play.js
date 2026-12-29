@@ -119,7 +119,7 @@ Q.pressField = function (S, w, role, e) {
     if (inB(w, BTN(V.W, 1)) || (S.t - S.gr > 0.6 && w.by > 60)) {
       S.ph = 'toss';
       S.toss = { st: 'call', t: S.t };
-      gnFx('tok');
+      playEffect('tok');
     }
     return;
   }
@@ -133,7 +133,7 @@ Q.pressField = function (S, w, role, e) {
       T.res = S.rnd() < 0.5 ? 'H' : 'T';
       T.st = 'flip';
       T.t = S.t;
-      gnFx('tok');
+      playEffect('tok');
     } else if (T.st === 'won') {
       this.afterToss(S, i === 0 ? 0 : 1);
     }
@@ -156,7 +156,7 @@ Q.pressField = function (S, w, role, e) {
       if (i >= 0) {
         S.cov = ['man', 'zone', 'blitz'][i];
         Q.applyCov(S);
-        gnFx('tok');
+        playEffect('tok');
         return;
       }
     }
@@ -173,7 +173,7 @@ Q.pressField = function (S, w, role, e) {
       if (b != null) {
         S.uPick = b;
         S.uD = S.D[b];
-        gnFx('tok');
+        playEffect('tok');
       }
       return;
     }
@@ -194,7 +194,7 @@ Q.pressField = function (S, w, role, e) {
     const i = ptHit(w, V.W, 3);
     if (i >= 0) {
       this.applyPlay(S, i);
-      gnFx('tok');
+      playEffect('tok');
       return;
     }
   }
@@ -224,12 +224,12 @@ Q.pressField = function (S, w, role, e) {
       S.snap = S.t;
       S.hoff = S.t;
       S.run = 1;
-      gnFx('tok');
+      playEffect('tok');
       return;
     }
     S.ph = 'live';
     S.snap = S.t;
-    gnFx('tok');
+    playEffect('tok');
   }
   if (S.ph !== 'live' || S.car || S.kr) return;
   if (!S.ball && !S.hoff) S.aim = { a: w, b: w };
@@ -284,11 +284,11 @@ Q.releaseField = function (S, w, role) {
     if (Math.abs(dyb) > Math.abs(dxb) && Math.abs(dyb) > 9) {
       R.ss = { t: S.t, d: Math.sign(dyb) };
       R.go = 1;
-      gnFx('whoosh', { vol: 0.3 });
+      playEffect('whoosh', { vol: 0.3 });
     } else if (dxb < -9) {
       R.dive = S.t;
       R.go = 1;
-      gnFx('whoosh', { vol: 0.4 });
+      playEffect('whoosh', { vol: 0.4 });
     } else if (dxb > 9) {
       R.slow = S.t;
     }
@@ -304,7 +304,7 @@ Q.releaseField = function (S, w, role) {
   S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25 };
   S.thrown = S.t;
   if (!S.tv) {
-    gnImpact('light');
+    hitFeel('light');
   }
   let best = null,
     bd = 1e9;
@@ -316,7 +316,7 @@ Q.releaseField = function (S, w, role) {
     }
   });
   S.ball.who = bd < 8 ? best : null;
-  gnFx('whoosh', { vol: 0.5 });
+  playEffect('whoosh', { vol: 0.5 });
 };
 /* kicking: tap for direction, tap for power */
 Q.kTap = function (S, e) {
@@ -327,12 +327,12 @@ Q.kTap = function (S, e) {
     K.off = e && e.ko != null ? e.ko : this.kOff(S);
     K.st = 'pow';
     K.t1 = S.t;
-    gnFx('tok');
+    playEffect('tok');
   } else if (K.st === 'pow') {
     K.p = e && e.kp != null ? e.kp : this.kPow(S);
     K.st = 'fly';
     K.t2 = S.t;
-    gnFx('thup');
+    playEffect('thup');
     if (K.kind === 'punt' || K.kind === 'ko') this.kFar(S);
     else this.kResolve(S);
   }

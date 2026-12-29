@@ -109,7 +109,7 @@ function wSet(c) {
   if (c) s.gcol[wdt] = { c };
   else delete s.gcol[wdt];
   save(s);
-  gnSfx('tap');
+  playSound('tap');
   draw();
 }
 const WSO = ['head', 'hair', 'face', 'cheek', 'ears', 'neck', 'back', 'body', 'legs', 'feet']; // 3D section grouped head to feet

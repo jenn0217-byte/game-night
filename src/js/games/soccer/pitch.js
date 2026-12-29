@@ -95,13 +95,11 @@ const RSART = {
 };
 const RSIMG = {};
 Object.keys(RSART).forEach(k => {
-  try {
+  attempt(() => {
     const i = new Image();
     i.src = RSART[k];
     RSIMG[k] = i;
-  } catch (e) {
-    report(e);
-  }
+  });
 });
 const rsImg = k => {
   const i = RSIMG[k];
@@ -117,21 +115,19 @@ const wxPick = w => {
   const r = rnd0();
   return r < 0.5 ? 'clear' : r < 0.67 ? 'rain' : r < 0.84 ? 'snow' : 'night';
 };
-let gnFxS = (n, o) => {
-    gnFx(n, o);
+let playMatchEffect = (n, o) => {
+    playEffect(n, o);
   },
   HAP = k => {
-    gnImpact && gnImpact(k);
+    hitFeel && hitFeel(k);
   };
 const geo = S => {
   if (innerWidth > innerHeight) {
     let vis = S.H;
-    try {
+    attempt(() => {
       const cv = document.getElementById('arccv');
       vis = Math.min(S.H, (innerHeight - cv.getBoundingClientRect().top) / ARS.k);
-    } catch (e) {
-      report(e);
-    }
+    });
     const k = vis / 100;
     return { rot: 0, W: 100 / k, k };
   }

@@ -80,7 +80,7 @@
     if (!P || P.swung || P.wu > 0 || S.hit) return;
     P.swung = 1;
     S.swingT = S.t;
-    gnFx('whoosh', { vol: 0.5 });
+    playEffect('whoosh', { vol: 0.5 });
     const e = P.t - back + 0.09 - P.dur,
       W = (S.n < 3 ? 0.46 : S.n < 6 ? 0.38 : 0.34) * (P.t - back + 0.09 - P.dur > 0 ? 1.15 : 1),
       q = Math.abs(e) / W,
@@ -152,9 +152,9 @@
         S.shk = { t: S.t, a: (pd.shk ? pd.shk.a : 0.5) * 1.8 };
         S.fb = Object.assign({ t: S.t }, pd.fb);
         S.cfx = { t: S.t, q: pd.q, kind: h.kind, xy: S.bxy };
-        gnFx('clack', { pitch: 0.85 + (1 - pd.q) * 0.4 });
-        if (h.kind !== 'foul') gnFx('thunk', { pitch: 1.7, vol: 0.55 });
-        gnImpact(h.kind === 'hr' ? 'win' : 'heavy');
+        playEffect('clack', { pitch: 0.85 + (1 - pd.q) * 0.4 });
+        if (h.kind !== 'foul') playEffect('thunk', { pitch: 1.7, vol: 0.55 });
+        hitFeel(h.kind === 'hr' ? 'win' : 'heavy');
         if (h.kind === 'hr') roar(3.2, 0.26);
         else if (h.kind !== 'foul') roar(1.4, 0.1);
       } else {
@@ -205,7 +205,7 @@
     P.t += dt;
     if (P.t > P.dur + 0.45) {
       S.react = { k: 'strike', t: S.t };
-      gnFx('thup', { vol: 0.7 });
+      playEffect('thup', { vol: 0.7 });
       S.log[S.n] = 'out';
       S.pitch = null;
       S.n++;
@@ -260,12 +260,10 @@
   function wiiBatter(c, S, bx, base, U, sw0, sw, R, lerp, RUN) {
     let D = null,
       hb = 3;
-    try {
+    attempt(() => {
       D = Figures.data(me);
       hb = CH.get(me).hb || 0;
-    } catch (e) {
-      report(e);
-    }
+    });
     if (!D) return;
     /* units: 100 = shoes to hair top. shoes 0-8, legs 8-37, pinstripe pants 36-43, jersey 42-66, hair 63-100 (36 wide) */
     const jer = PCx(me),
@@ -626,11 +624,7 @@
   /* Set, leg kick, stride, over-the-top throw, follow-through. */
   function wiiPitcher(c, S, x, base, U, P) {
     let D = null;
-    try {
-      D = Figures.data(other(me));
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (D = Figures.data(other(me))));
     if (!D) return;
     const jer = PCx(other(me)),
       pin = wiiShade(jer, -0.6),

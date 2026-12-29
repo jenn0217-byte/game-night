@@ -26,14 +26,12 @@ function load() {
 function save(s, ch) {
   Saved.set(LK(), JSON.stringify(s));
   /* only onto a character that already exists, so the welcome / make-your-character steps still run for new players */
-  try {
+  attempt(() => {
     const c = (window.chars || {})[meId()];
     if (c && !isPrac()) store.setChar(meId(), { ...c, ...(ch || {}), shop: s });
-  } catch (e) {
-    report(e);
-  }
+  });
   /* the character maker is open: keep its copy in step so its Save can't undo a purchase */
-  try {
+  attempt(() => {
     const E = CH.editing();
     if (E && E.d && document.getElementById('chx')) {
       E.d.shop = s;
@@ -43,9 +41,7 @@ function save(s, ch) {
       }
       CH.paint();
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 function hasChar() {
   return !!(window.chars || {})[meId()];

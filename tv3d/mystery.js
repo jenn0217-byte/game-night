@@ -326,7 +326,7 @@
       }
       if (a === 'my-roll') {
         L.g('roll');
-        L.buzz && L.buzz(25);
+        L.buzz?.(25);
       }
       if (a === 'my-move') L.g('move', { p: d.id });
       if (a === 'my-walk') L.g('move', { d: +d.d });
@@ -356,7 +356,7 @@
       }
       if (a === 'my-accgo' && ui.as && ui.ap && ui.ah) {
         L.g('accuse', { s: ui.as, p: ui.ap, h: ui.ah });
-        L.buzz && L.buzz(30);
+        L.buzz?.(30);
       }
     },
   });

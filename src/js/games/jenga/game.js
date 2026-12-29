@@ -112,11 +112,7 @@ function twBind(cv) {
       e0: st.e,
       lastT: e.timeStamp || performance.now(),
     };
-    try {
-      cv.setPointerCapture(e.pointerId);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => cv.setPointerCapture(e.pointerId));
     drag = { tw: 1 };
     const had = st.sel ? st.sel.lv + ',' + st.sel.i : '',
       picked = twDown(st, g, p);
@@ -293,8 +289,8 @@ function twMount(g) {
   }
 }
 /* Jenga: both players on screen, how wobbly the tower is, and a word when a block comes out. */
-const wk89N = p => (p === me ? 'You' : String(nameOf(p)).replace(/^Bot (?=\S)/, ''));
-function wk89W(st) {
+const shortName = p => (p === me ? 'You' : String(nameOf(p)).replace(/^Bot (?=\S)/, ''));
+function towerWobble(st) {
   const t = st.tower,
     top = Math.max(1, twTop(t));
   let gaps = 0;
@@ -307,19 +303,19 @@ function wk89W(st) {
     ),
   );
 }
-function wk89Hud(g, st) {
+function drawTowerHud(g, st) {
   st = st || { tower: g.tower, moves: g.moves, phase: 'idle' };
   const done = g.status === 'done' || st.status === 'done',
     turn = st.remote ? other(me) : g.turn,
-    w = wk89W(st),
+    w = towerWobble(st),
     n = (st.next ? st.next.nt : st.tower).length;
   const plate = p => {
     const on = !done && turn === p;
-    return `<div class="jenga-p ${p}${on ? ' on' : ''}" style="--pc:${PCOL[p]}"><span class="jenga-f">${ava(p)}</span><span class="jenga-n"><b>${esc(wk89N(p))}</b><i>${done ? (g.winner === p ? 'Winner' : g.winner ? 'Next time' : '') : on ? (p === me ? 'Your turn' : 'Pulling') : 'Waiting'}</i></span></div>`;
+    return `<div class="jenga-p ${p}${on ? ' on' : ''}" style="--pc:${PCOL[p]}"><span class="jenga-f">${ava(p)}</span><span class="jenga-n"><b>${esc(shortName(p))}</b><i>${done ? (g.winner === p ? 'Winner' : g.winner ? 'Next time' : '') : on ? (p === me ? 'Your turn' : 'Pulling') : 'Waiting'}</i></span></div>`;
   };
   return `<div class="jenga-turn${st.phase === 'collapse' ? ' fall' : ''}"><div class="jenga-r">${plate(me)}<div class="jenga-c"><b>${n}</b><i>layers</i></div>${plate(other(me))}</div><div class="jenga-w"${done ? ' hidden' : ''} role="img" aria-label="Tower: ${w < 0.34 ? 'steady' : w < 0.67 ? 'wobbly' : 'very wobbly'}"><span>${w < 0.34 ? 'Steady' : w < 0.67 ? 'Wobbly' : 'Very wobbly'}</span><u><s style="transform:scaleX(${(0.06 + 0.94 * w).toFixed(3)});background:${w < 0.34 ? '#2FBF71' : w < 0.67 ? '#FF9F43' : '#F0436A'}"></s></u></div></div>`;
 }
-function wk89Pop(t, k) {
+function showPop(t, k) {
   try {
     document.querySelectorAll('.jenga-pop').forEach(e => e.remove());
     const h = document.getElementById('tw-stage');
@@ -342,8 +338,8 @@ function wk89Pop(t, k) {
       r = st.r89 || 0;
     next(st);
     if (!was) {
-      wk89Pop(r >= 0.4 ? 'Phew!' : ['Smooth!', 'Nice pull!', 'Steady hands!'][st.moves % 3], r >= 0.4 ? 'risk' : 'ok');
-      gnFx('pop', { vol: 0.55 });
+      showPop(r >= 0.4 ? 'Phew!' : ['Smooth!', 'Nice pull!', 'Steady hands!'][st.moves % 3], r >= 0.4 ? 'risk' : 'ok');
+      playEffect('pop', { vol: 0.55 });
     }
   });
   around(twOut, (next, st) => {
@@ -353,23 +349,23 @@ function wk89Pop(t, k) {
   around(twSnap, (next, st) => {
     next(st);
 
-    let rm = GN_RM;
-    if (!rm) twSwayStart(st, Math.min(1, wk89W(st) * 1.1));
+    let rm = LESS_MOTION;
+    if (!rm) twSwayStart(st, Math.min(1, towerWobble(st) * 1.1));
   });
   around(twFall, (next, st, pulled) => {
     next(st, pulled);
 
     window.tiltSpinGame = st && st.id;
     document.querySelectorAll('.jenga-turn').forEach(e => e.classList.add('fall'));
-    gnFx('clunk', { vol: 0.9 });
-    setTimeout(() => gnFx('clunk', { vol: 0.7, pitch: 0.8 }), 260);
-    setTimeout(() => gnFx('clunk', { vol: 0.5, pitch: 1.2 }), 520);
-    wk89Pop('Timber!', 'fall');
+    playEffect('clunk', { vol: 0.9 });
+    setTimeout(() => playEffect('clunk', { vol: 0.7, pitch: 0.8 }), 260);
+    setTimeout(() => playEffect('clunk', { vol: 0.5, pitch: 1.2 }), 520);
+    showPop('Timber!', 'fall');
   });
 }
 /* the winner card waits until the blocks have landed */
 setTimeout(() => {
-  try {
+  attempt(() =>
     Reactions.hold('tower', g => {
       const st = ui.g.tw;
       if (!st || st.id !== g.id || route.screen !== 'game' || route.id !== g.id) return false;
@@ -377,10 +373,8 @@ setTimeout(() => {
       return st.phase === 'collapse'
         ? performance.now() - st.ct0 < 3200
         : ['sel', 'auto', 'rpull', 'out', 'place', 'snap', 'check'].includes(st.phase);
-    });
-  } catch (e) {
-    console.error('wk89', e);
-  }
+    }),
+  );
 }, 0);
 G.tower = {
   title: 'Jenga',
@@ -415,7 +409,7 @@ G.tower = {
     const panel = showPanel
       ? `<div class="panel twend"><div class="twcap ${g.winner === me ? 'win' : 'lose'}">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div><span class="lbl">The tower fell at</span><div class="twh"><b>${g.tower.length}</b><span>levels</span><em>${g.moves} clean pull${g.moves === 1 ? '' : 's'}</em></div><p class="sub">${g.last && g.last.by ? `${nm(g.last.by)} pulled the last block.` : ''}</p>${doneRow(g)}</div>`
       : '';
-    return `${head('Jenga')}<div class="twstage" id="tw-stage">${wk89Hud(g, st)}${panel}</div>`;
+    return `${head('Jenga')}<div class="twstage" id="tw-stage">${drawTowerHud(g, st)}${panel}</div>`;
   },
   after(g) {
     twMount(g);

@@ -5,17 +5,13 @@ window.mancalaPolish = function () {
   T.mancalaPolish = 1;
   T.ownSent = true;
   T.fastRes = true;
-  try {
-    LAYOUT.mancala = {};
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (LAYOUT.mancala = {}));
   const ST = i => i === 6 || i === 13,
     OWN = i => (i <= 6 ? 'p1' : 'p2'),
     STO = p => (p === 'p1' ? 6 : 13),
     P = () => performance.now();
   const RM = () => {
-    return GN_RM;
+    return LESS_MOTION;
   };
   T.resLine = g => {
     const m = me === 'p1' || me === 'p2' ? me : 'p1',
@@ -335,11 +331,7 @@ window.mancalaPolish = function () {
     <div class="mxbw"><div class="mxbd${can ? ' myturn' : ''}${anim ? ' anim' : ''}">${store(opS, esc(nameOf(opp)) + '’s store')}${rows}${store(myS, 'Your store')}</div></div>${foot}</div>`;
   };
   T.after = function (g) {
-    try {
-      wgRmToast(g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => wgRmToast(g));
     const sc = document.querySelector('#view .mxsc');
     if (!sc) return;
     const fit = () => {
@@ -638,18 +630,10 @@ window.mancalaPolish = function () {
       );
     }
     MX = null;
-    try {
-      render();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => render());
     if (nx && nx.mv && nx.mv.k > seenK(id)) {
       queue(nx);
-      try {
-        render();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => render());
     }
   }
   function step() {
@@ -738,21 +722,18 @@ window.mancalaPolish = function () {
           const ms = Math.round(380 * fast);
           fly(c1, R[s.o], R[s.to], ms, 40);
           fly(c2, R[s.i], R[s.to], ms - 40, 30);
-          try {
+          attempt(() => {
             const bd = document.querySelector('#view .mxbd');
-            bd &&
-              bd.animate(
-                [
-                  { transform: 'translateX(0)' },
-                  { transform: 'translateX(-4px)' },
-                  { transform: 'translateX(4px)' },
-                  { transform: 'translateX(0)' },
-                ],
-                { duration: 220 },
-              );
-          } catch (e) {
-            report(e);
-          }
+            bd?.animate(
+              [
+                { transform: 'translateX(0)' },
+                { transform: 'translateX(-4px)' },
+                { transform: 'translateX(4px)' },
+                { transform: 'translateX(0)' },
+              ],
+              { duration: 220 },
+            );
+          });
           setTimeout(() => {
             c1.remove();
             c2.remove();
@@ -770,7 +751,7 @@ window.mancalaPolish = function () {
     }
     if (s.t === 'again') {
       const e = el(s.to);
-      e && e.classList.add('again');
+      e?.classList.add('again');
       SND.again();
       pop(R[s.to].x, R[s.to].y - R[s.to].h * 0.6, 'Go again!', 'again');
       react(MX.by, 'cheer', 1000);
@@ -832,7 +813,7 @@ window.mancalaPolish = function () {
       }
       if (practice) {
         tie ? SND.tie() : SND.win();
-        if (!tie && typeof gnConfetti === 'function') gnConfetti();
+        if (!tie && typeof throwConfetti === 'function') throwConfetti();
         buzz(tie ? [15] : [20, 40, 20, 40, 60]);
       } else {
         tie ? SND.tie() : SND.store();
@@ -858,7 +839,7 @@ window.mancalaPolish = function () {
   inst();
   setInterval(inst, 2000);
   /* one Play again: the board's own row waits while the card is up */
-  try {
+  attempt(() => {
     const V = document.getElementById('view');
     const f = () => {
       const on = !!(V && V.querySelector('.mxsc'));
@@ -869,16 +850,12 @@ window.mancalaPolish = function () {
       new MutationObserver(f).observe(V, { childList: true });
       f();
     }
-  } catch (e) {
-    report(e);
-  }
-  try {
+  });
+  attempt(() =>
     new MutationObserver(() => {
       document.body.classList.toggle('mxcard', !!document.querySelector('body>.chres:not(.chgone)'));
-    }).observe(document.body, { childList: true });
-  } catch (e) {
-    report(e);
-  }
+    }).observe(document.body, { childList: true }),
+  );
 };
 setTimeout(() => {
   try {

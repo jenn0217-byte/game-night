@@ -315,7 +315,7 @@ Z.tvSwitch = function (S, t) {
   if (c[0]) {
     S.sel[t] = c[0].i;
     S.selT = S.t + 1.2;
-    gnFxS('tok');
+    playMatchEffect('tok');
   }
 };
 Z.tvSlide = function (S, t) {

@@ -112,16 +112,8 @@ window.StageGuitarist = (() => {
     try {
       m.install(G, P);
     } finally {
-      try {
-        G.people.delete(P);
-      } catch (e) {
-        report(e);
-      }
-      try {
-        P.dispose();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => G.people.delete(P));
+      attempt(() => P.dispose());
     }
     return !!G.clip('rock_set');
   }
@@ -191,7 +183,7 @@ window.StageGuitarist = (() => {
   let set = null,
     sk = '';
   const RM = () => {
-    return GN_RM;
+    return LESS_MOTION;
   };
   const amp = (g, x, y, w, h) => {
     g.fillStyle = '#120A24';

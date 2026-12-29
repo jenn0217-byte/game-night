@@ -76,9 +76,9 @@ const dnFits = (S, T) => {
 };
 const dnTooBig = (S, T, i, x, y) => {
   T.no = performance.now();
-  gnFx('thunk', { vol: 0.34, pitch: 0.75 });
+  playEffect('thunk', { vol: 0.34, pitch: 0.75 });
   setTimeout(() => {
-    gnFx('thunk', { vol: 0.3, pitch: 0.6 });
+    playEffect('thunk', { vol: 0.3, pitch: 0.6 });
   }, 110);
   dnPop(S, T.ctr ? 'SINGLES ONLY' : (T.cap || 4) + ' SEATS', x, T.ctr ? y + 6 : y - 26 * (S._ts || 1), '#FF8A80');
 };
@@ -409,7 +409,7 @@ const seatAt = (S, i, x, y, pick) => {
     love(S, c, 0.4 * m, x + 4, y - 24);
   }
   arr.forEach((cl, k) => (T.sc[k] = cl));
-  gnFx('pop');
+  playEffect('pop');
 };
 const heart = (c, hx, hy, on, s) => {
   c.fillStyle = on ? '#F0303C' : '#fff';
@@ -425,9 +425,7 @@ const heart = (c, hx, hy, on, s) => {
 
 /* tiny bitmap cache for things drawn many times a frame that look the same each time (hearts rows, table numbers) */
 const __bmC = new Map();
-document.fonts &&
-  document.fonts.addEventListener &&
-  document.fonts.addEventListener('loadingdone', () => __bmC.clear());
+document.fonts?.addEventListener?.('loadingdone', () => __bmC.clear());
 const bmDraw = (c, key, ox, oy, w, h, x, y, draw) => {
   const m = c.getTransform(),
     q = Math.max(1, Math.round(Math.hypot(m.a, m.b) * 2) / 2),

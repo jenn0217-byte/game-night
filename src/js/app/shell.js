@@ -2,11 +2,11 @@
 document.addEventListener('click', e => {
   if (e.target && e.target.id === 'modal' && ui.modal && ui.modal.startsWith('rules-')) {
     closeModal();
-    gnFx('tick', { pitch: 0.7 });
+    playEffect('tick', { pitch: 0.7 });
   }
 });
 /* classes on <html> that stand in for the old body-level:has rules */
-const gnHsSync = (() => {
+const syncHomeState = (() => {
   const R = document.documentElement,
     IDS = [
       ['tw-stage', 'hs-tw'],
@@ -44,23 +44,21 @@ const gnHsSync = (() => {
 {
   around(render, (next, ...args) => {
     const x = next(...args);
-    gnHsSync();
+    syncHomeState();
     return x;
   });
 
   around(layoutGame, (next, ...args) => {
-    gnHsSync();
+    syncHomeState();
     return next(...args);
   });
-  try {
-    new MutationObserver(gnHsSync).observe(document.body, { childList: true });
+  attempt(() => {
+    new MutationObserver(syncHomeState).observe(document.body, { childList: true });
     const t = document.getElementById('toast');
-    if (t) new MutationObserver(gnHsSync).observe(t, { attributes: true, attributeFilter: ['hidden'] });
+    if (t) new MutationObserver(syncHomeState).observe(t, { attributes: true, attributeFilter: ['hidden'] });
     const v = document.getElementById('view');
-    if (v) new MutationObserver(gnHsSync).observe(v, { childList: true });
-  } catch (e) {
-    report(e);
-  }
+    if (v) new MutationObserver(syncHomeState).observe(v, { childList: true });
+  });
 }
 /* a refresh in the middle of a game comes back to that game; a game against the computer goes back to playing the computer */
 {
@@ -148,11 +146,7 @@ document.addEventListener(
     const t0 = performance.now(),
       go = () => {
         if (SoundState.lastAt >= t0) return;
-        try {
-          gnFx(sn[0], sn[1]);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => playEffect(sn[0], sn[1]));
       };
     try {
       const c = new MessageChannel();

@@ -71,16 +71,12 @@ function cpFit(g) {
 G.cup = {
   resQuiet: g => !practice,
   _rq: (() => {
-    try {
-      window.askForNewGame = Object.assign(window.askForNewGame || {}, { cup: g => !practice });
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (window.askForNewGame = Object.assign(window.askForNewGame || {}, { cup: g => !practice })));
     return 1;
   })(),
   holdDing: nc => route.screen === 'game' && route.id === nc.id,
   _cro: (() => {
-    try {
+    attempt(() => {
       const nv = navigator,
         v0 = nv.vibrate && nv.vibrate.bind(nv);
       if (v0 && !nv.__gnv) {
@@ -93,17 +89,13 @@ G.cup = {
         };
         nv.__gnv = 1;
       }
-    } catch (e) {
-      report(e);
-    }
-    try {
+    });
+    attempt(() => {
       const B = document.body,
         f = () => B.classList.toggle('chres-on', !!B.querySelector(':scope>.chres'));
       new MutationObserver(f).observe(B, { childList: true });
       f();
-    } catch (e) {
-      report(e);
-    }
+    });
     return 1;
   })(),
   ownSent: true,
@@ -348,9 +340,9 @@ G.cup = {
     },
     banner(cv, txt, col, ink, dur) {
       cv.st.ban = { txt, t: 0, col: col || '#FFFFFF', ink: ink || 'rgba(17,17,20,.9)', dur: dur || 1.25 };
-      if (txt === 'Balls Back') gnFx('note', { pitch: 1.25, vol: 0.6 });
-      else if (txt === 'OVERTIME') gnFx('boing');
-      else if (txt === 'REDEMPTION') gnFx('swish', { vol: 0.55 });
+      if (txt === 'Balls Back') playEffect('note', { pitch: 1.25, vol: 0.6 });
+      else if (txt === 'OVERTIME') playEffect('boing');
+      else if (txt === 'REDEMPTION') playEffect('swish', { vol: 0.55 });
     },
     sync(cv, g) {
       if (cv.stMe !== me && !cv.st.sim && !cv.st.busy) this.init(cv, g);
@@ -443,7 +435,7 @@ G.cup = {
         if (st.rest <= 0 && st.pendingSim) {
           st.sim = st.pendingSim;
           st.pendingSim = null;
-          gnFx('whoosh', { vol: 0.3 });
+          playEffect('whoosh', { vol: 0.3 });
         }
       }
       if (st.slide) {
@@ -458,7 +450,7 @@ G.cup = {
         const t0 = st.trans.t;
         st.trans.t += dt;
         if (t0 < 0 && st.trans.t >= 0 && !practice) {
-          gnSfx('ding');
+          playSound('ding');
         }
         if (t0 < 0 && st.trans.t >= 0 && st.trans.ban) this.banner(cv, st.trans.ban[0], null, null, st.trans.ban[1]);
         if (st.trans.t >= 0.8) {
@@ -470,7 +462,7 @@ G.cup = {
         const s0 = st.sink.t;
         st.sink.t += dt;
         if (s0 < CPK.f && st.sink.t >= CPK.f) {
-          gnFx('swish', { vol: 0.28 });
+          playEffect('swish', { vol: 0.28 });
         }
         if (st.sink.t > CPK.end) {
           if (st.cups && st.sink.n === st.cups.length) st.cups[st.sink.i] = 0;
@@ -502,8 +494,8 @@ G.cup = {
               if (!practice && g.winner && g.winner !== 'tie') {
                 const w = g.winner === me;
                 setTimeout(() => {
-                  gnSfx(w ? 'win' : 'lose');
-                  if (w) gnConfetti(70);
+                  playSound(w ? 'win' : 'lose');
+                  if (w) throwConfetti(70);
                 }, 120);
               }
             }
@@ -524,22 +516,22 @@ G.cup = {
         if (n) sim.step(n / 240);
       }
       if ((sim.rims || 0) > r0) {
-        gnFx('tick', { pitch: 1.3 });
-        gnFx('plip', { vol: 0.5 });
+        playEffect('tick', { pitch: 1.3 });
+        playEffect('plip', { vol: 0.5 });
       }
       if ((sim.bounces || 0) > bb0) {
-        gnFx('tok', { pitch: 0.72, vol: 0.45 });
+        playEffect('tok', { pitch: 0.72, vol: 0.45 });
       }
       if (sim.done) {
         st.sim = null;
         const ok = sim.made >= 0;
         if (!ok) {
-          gnFx('tok', { pitch: 0.55, vol: 0.3 });
+          playEffect('tok', { pitch: 0.55, vol: 0.3 });
           st.react = { p: st.play && st.play.by ? st.play.by : me, t: 0, miss: 1 };
         }
         if (ok) {
-          try {
-            if (!GN_RM && cv.canvas.animate)
+          attempt(() => {
+            if (!LESS_MOTION && cv.canvas.animate)
               cv.canvas.animate(
                 [
                   { transform: 'translate(0,0)' },
@@ -551,15 +543,13 @@ G.cup = {
                 { duration: 180, easing: 'ease-out' },
               );
             setTimeout(() => {
-              gnFx('coin', { pitch: 1.25, vol: 0.28 });
+              playEffect('coin', { pitch: 1.25, vol: 0.28 });
             }, 60);
-          } catch (e) {
-            report(e);
-          }
+          });
           st.react = { p: st.play && st.play.by ? st.play.by : me, t: 0 };
           st.sink = { i: sim.made, t: 0, n: sim.cups.length };
           if (!st.play) navigator.vibrate(24);
-          gnFx('splash');
+          playEffect('splash');
         }
         /* a make: the cup is picked up and thrown off in ~1.2s, then the turn moves on */
         const wait = ok
@@ -578,7 +568,7 @@ G.cup = {
               setTimeout(() => {
                 if (CV.cur === cv && st.sent == null && st.sentE) {
                   st.sent = 0;
-                  gnFx('pop', { pitch: 1.15, vol: 0.35 });
+                  playEffect('pop', { pitch: 1.15, vol: 0.35 });
                   navigator.vibrate(10);
                 }
               }, 500);
@@ -588,15 +578,13 @@ G.cup = {
         if (st.play) {
           st.busy = true;
           let bbR = false;
-          try {
+          attempt(() => {
             const gx = cur(),
               sh = (gx && gx.replay && gx.replay.shots) || [],
               k = sh.findIndex(x => x.id === st.play.id);
             if (ok && k > 0 && sh[k].n === 1 && sh[k].mk && sh[k - 1].mk && sh[k - 1].n === 2)
               bbR = cpLeft(st.cups.map((v, i) => (i === sim.made ? 0 : v))) > 0;
-          } catch (e) {
-            report(e);
-          }
+          });
           setTimeout(
             () => {
               st.busy = false;
@@ -639,7 +627,7 @@ G.cup = {
               else {
                 st.sentE = 0;
                 st.sent = 0;
-                gnFx('pop', { pitch: 1.15, vol: 0.35 });
+                playEffect('pop', { pitch: 1.15, vol: 0.35 });
                 navigator.vibrate(10);
               }
               const g3 = cur();
@@ -731,17 +719,15 @@ G.cup = {
         if (gq && gq.id === st.gid) {
           const tn = gq.tn || 1,
             pv = gq.replay && gq.replay.by === me && gq.replay.tn === tn ? gq.replay.shots || [] : [];
-          try {
+          attempt(() => {
             const pr = store.update(gq.id, {
               replay: { by: me, tn, shots: [...pv.filter(x => x.id !== st.myShot.id), st.myShot].slice(-8) },
             });
-            pr && pr.catch && pr.catch(() => {});
-          } catch (e) {
-            report(e);
-          }
+            pr?.catch?.(() => {});
+          });
         }
       }
-      gnFx('whoosh', { vol: 0.3 });
+      playEffect('whoosh', { vol: 0.3 });
       navigator.vibrate(6);
       st.sim = cpSim(st.cups, X, d, 9);
     },
@@ -1215,11 +1201,7 @@ G.cup = {
         Reactions.warm(6.2, cv.s * cv.dpr, ['pout']);
         if (st.bw !== cv.s) {
           st.bw = cv.s;
-          try {
-            ['Balls Back', 'REDEMPTION', 'OVERTIME'].forEach(cpBan);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => ['Balls Back', 'REDEMPTION', 'OVERTIME'].forEach(cpBan));
         }
       }
       const cap = (txt, y, bg, fg, big) => {
@@ -1427,11 +1409,7 @@ function cpFaces(c, st, g, me, opp, over, noOpp, ppu) {
   ]) {
     if (p === opp && noOpp) continue;
     let cc = {};
-    try {
-      cc = CH.get(p) || {};
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (cc = CH.get(p) || {}));
     const mood = done
       ? g.winner === p
         ? cc.win || 'cheer'

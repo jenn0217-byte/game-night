@@ -21,7 +21,7 @@ keepFewScenes(
     const R = W.R;
     W = null;
     loading = null;
-    window.helmetModels && window.helmetModels.clear();
+    window.helmetModels?.clear();
     return R;
   },
 );
@@ -726,11 +726,7 @@ function youPlace(m, wrap, top, on) {
 const LIGHT_HB = [0, 2, 4, 5, 6];
 function botChar(key) {
   let base = {};
-  try {
-    base = window.CH && window.CH.get ? window.CH.get('p3') : {};
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => (base = window.CH && window.CH.get ? window.CH.get('p3') : {}));
   let h = 2166136261;
   for (const ch of String(key)) {
     h ^= ch.charCodeAt(0);
@@ -957,12 +953,7 @@ function botSwap(w, items, n, h) {
         if (!o) continue;
         o.userData.gfNow = 1;
         o.userData.fig = 1;
-        if (w.shine)
-          try {
-            w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) });
-          } catch (error) {
-            report(error);
-          }
+        if (w.shine) attempt(() => w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }));
         const r = GN.rec(w, it.seat);
         if (r && r.wrap) r.wrap.visible = false;
         else o.visible = false;
@@ -982,26 +973,20 @@ function botSwap(w, items, n, h) {
     const mv = tn - (u.mvT || -999) < 140;
     u.bp = { x: gp.x, z: gp.z };
     let o = null;
-    try {
-      o = GN.fig(w, it.seat, it.mv ? it.mv : it.mood && it.mood !== 'set' ? it.mood : mv ? 'walk' : 'idle', {
-        h,
-        yaw: it.yaw,
-        kit: it.kit,
-        char: botChar(it.seat),
-      });
-    } catch (error) {
-      report(error);
-    }
+    attempt(
+      () =>
+        (o = GN.fig(w, it.seat, it.mv ? it.mv : it.mood && it.mood !== 'set' ? it.mood : mv ? 'walk' : 'idle', {
+          h,
+          yaw: it.yaw,
+          kit: it.kit,
+          char: botChar(it.seat),
+        })),
+    );
     if (!o) continue;
     if (!o.userData.gfNow) {
       o.userData.gfNow = 1;
       o.userData.fig = 1;
-      if (w.shine)
-        try {
-          w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) });
-        } catch (error) {
-          report(error);
-        }
+      if (w.shine) attempt(() => w.shine.dress({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }));
     }
     used.add(it.seat);
     it.g.visible = false;
@@ -1017,11 +1002,7 @@ function botSwap(w, items, n, h) {
       r.p.mixer.timeScale = mv ? 1.8 : 1;
       if (!r.__ofs) {
         r.__ofs = 1;
-        try {
-          r.p.mixer.update(Math.random() * 3);
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => r.p.mixer.update(Math.random() * 3));
       }
     }
   } // idles out of step, so the team doesn't move as one
@@ -1104,12 +1085,10 @@ function fansUp(w) {
     if (o.isInstancedMesh && o.geometry && o.geometry.type === 'CapsuleGeometry') list.push(o);
   });
   for (const im of list) {
-    try {
+    attempt(() => {
       const gp = im.geometry.parameters;
       if (gp && gp.capSegments > 2) im.geometry = new T.CapsuleGeometry(gp.radius, gp.length, 2, 6); // lighter crowd
-    } catch (error) {
-      report(error);
-    }
+    });
     const n = im.count,
       base = new Float32Array(n * 3),
       ph = new Float32Array(n);
@@ -1213,7 +1192,7 @@ function warmFx(w) {
   if (performance.now() - w.fxT0 < 2000) return;
   w.fxWarm = 1;
   const T = w.T;
-  try {
+  attempt(() => {
     cfPool(w, 'cf', new T.PlaneGeometry(0.32, 0.2), 1600);
     cfPool(w, 'cs', new T.PlaneGeometry(0.09, 1.1), 300);
     fwBurst(w, new T.Vector3(0, -400, 0), ['#ffffff'], 1, 0.01, 0.05);
@@ -1242,18 +1221,12 @@ function warmFx(w) {
       m.count = 0;
     });
     w.fxProg = w.R.info.programs.length;
-  } catch (error) {
-    report(error);
-  }
+  });
 }
 
 // The crowd cheers, and banners hang and wave
 function fansTick(w, now, hype) {
-  try {
-    warmFx(w);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => warmFx(w));
   if (!w.fans) return;
   w.fanF = (w.fanF || 0) + 1;
   if (!hype && w.fanF % 2) return;
@@ -1828,7 +1801,7 @@ function hitStop(w, host, now, key) {
     {
       w.hsT = now + 260;
       w.hsShake = 1;
-      try {
+      attempt(() => {
         let fl = host.querySelector(':scope>.lvflash');
         if (!fl) {
           fl = document.createElement('div');
@@ -1837,9 +1810,7 @@ function hitStop(w, host, now, key) {
           host.appendChild(fl);
         }
         fl.animate([{ opacity: 0.75 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
-      } catch (error) {
-        report(error);
-      }
+      });
     }
   }
   if (w.hsT && now < w.hsT) return true;
@@ -2311,12 +2282,7 @@ function tackles(w, S, lv) {
     if (p.fell) {
       if (!FS.has(p)) {
         FS.add(p);
-        if (lv || S.ph === 'res')
-          try {
-            hitFx(w, p.x, p.y, PH);
-          } catch (error) {
-            report(error);
-          }
+        if (lv || S.ph === 'res') attempt(() => hitFx(w, p.x, p.y, PH));
       }
     } else FS.delete(p);
   });
@@ -2464,12 +2430,10 @@ function draw(w, S, info, now, dt) {
     return o;
   };
   const hideOwn = seat => {
-    try {
+    attempt(() => {
       const r = GN && GN.rec(w, seat);
       if (r) r.wrap.visible = false;
-    } catch (error) {
-      report(error);
-    }
+    });
   };
   const oSeat = info.roles.o,
     dSeat = info.roles.d;
@@ -2744,12 +2708,10 @@ function draw(w, S, info, now, dt) {
       );
       oUsed = true;
       if (S.aim) {
-        try {
+        attempt(() => {
           const r = GN.rec(w, oSeat);
           if (r && r.p && r.p.play) r.p.play('throw');
-        } catch (error) {
-          report(error);
-        }
+        });
       }
     } else {
       f.g.visible = true;
@@ -2831,12 +2793,10 @@ function draw(w, S, info, now, dt) {
       w.fans = w.fans || [];
       API.err.push('fans ' + e.message);
     }
-    try {
+    attempt(() => {
       grassDetail(T, w.field.material, 0.9, 0.5);
       grassDetail(T, w.apron.material, 0.9, 0.5);
-    } catch (error) {
-      report(error);
-    }
+    });
   }
   {
     const myP = S.dpos ? PD : PO,
@@ -2887,20 +2847,12 @@ function draw(w, S, info, now, dt) {
   // confetti cannons
   if (td && w.tdC && w.cnT !== w.tdT && S.t - w.tdT > 0.5) {
     w.cnT = w.tdT;
-    try {
-      party(w, w.tdC, [PO.J, '#ffffff', '#ffd447', '#ff6fae', '#7ec8ff']);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => party(w, w.tdC, [PO.J, '#ffffff', '#ffd447', '#ff6fae', '#7ec8ff']));
   }
   if (fin && w.finT && now - w.finT > 1200 && (w.cnC || 0) < 2 && (!w.cnF || now - w.cnF > 2600)) {
     w.cnF = now;
     w.cnC = (w.cnC || 0) + 1;
-    try {
-      party(w, { x: 60, z: MID }, [(S.dpos ? PD : PO).J, '#ffffff', '#ffd447', '#ff6fae', '#7ec8ff'], 28);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => party(w, { x: 60, z: MID }, [(S.dpos ? PD : PO).J, '#ffffff', '#ffd447', '#ff6fae', '#7ec8ff'], 28));
   }
   if (!fin) {
     w.cnF = 0;
@@ -3076,12 +3028,7 @@ function cam(w, P, Lk, dt, kb) {
   } catch (e) {
     if (API.err.length < 8) API.err.push('act ' + e.message);
   }
-  if (w.closeOn)
-    try {
-      hideNear(w, 3.2, w.closeOn, w.closeSkip);
-    } catch (error) {
-      report(error);
-    }
+  if (w.closeOn) attempt(() => hideNear(w, 3.2, w.closeOn, w.closeSkip));
   w.closeSkip = 0;
   if (!w.camP) {
     w.camP = P.clone();
@@ -3092,11 +3039,7 @@ function cam(w, P, Lk, dt, kb) {
   w.camL.lerp(Lk, k);
   w.cam.position.copy(w.camP);
   w.cam.lookAt(w.camL);
-  try {
-    shakeCam(w);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => shakeCam(w));
   w.sun.position.set(w.camL.x - 30, 60, w.camL.z + 25);
   if (w.fill && w.fill.intensity) {
     const d = w.camL.clone().sub(w.camP);
@@ -3107,7 +3050,7 @@ function cam(w, P, Lk, dt, kb) {
   }
   w.sun.target.position.copy(w.camL);
   figCull(w);
-  window.batchDrawing && window.batchDrawing(w.T, w.sc);
+  window.batchDrawing?.(w.T, w.sc);
   // a long phone held sideways gets a wider picture, no dark strips
   if (document.documentElement.classList.contains('tv3d')) {
     const a9 = w.cv.clientHeight ? Math.max(16 / 9, w.cv.clientWidth / w.cv.clientHeight) : 0;
@@ -3196,8 +3139,8 @@ function hud(host, S, info, now) {
   }
   const set = (sel, html) => {
       const e = h.querySelector(sel);
-      if (e.__h !== html) {
-        e.__h = html;
+      if (e.drawnHtml !== html) {
+        e.drawnHtml = html;
         e.innerHTML = html;
       }
       return e;
@@ -3259,11 +3202,7 @@ function hud(host, S, info, now) {
             : ((M.op && M.op.name) || 'They') + ' won!';
     }
     h.classList.toggle('won', !!R);
-    try {
-      winRibbon(h, !!R && true, t, R ? R.sub : '');
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => winRibbon(h, !!R && true, t, R ? R.sub : ''));
   } // shared win ribbon
   set('.boxes', bx.map(m => `<span class="${m.col ? 'y' : ''}">${esc(nice(m.s))}</span>`).join(''));
   const de = set(
@@ -3704,12 +3643,10 @@ API.frame = function (host, S, now, info) {
   }
   const dt = Math.min(0.05, (now - W.t) / 1000);
   W.t = now;
-  try {
+  attempt(() => {
     info = Object.assign({}, info, { PAL: palFix(info.PAL, S) });
     API.pal = info.PAL; // the phones use the same colours
-  } catch (error) {
-    report(error);
-  }
+  });
   try {
     if (hitStop(W, host, now, W.tdT)) {
       W.R.render(W.sc, W.cam);

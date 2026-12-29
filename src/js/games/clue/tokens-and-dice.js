@@ -49,7 +49,7 @@ function clueBoard(g, reach) {
       y = CPAD + R.r * CU;
     mine = `<rect x="${x + 1.2}" y="${y + 1.2}" width="${R.w * CU - 2.4}" height="${R.h * CU - 2.4}" rx="2" fill="none" stroke="${PCOL[me]}" stroke-width="1.6" stroke-dasharray="4 2.4" opacity=".95"/>`;
   }
-  return `<svg class="cb" id="clue-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${reach ? 'data-act="clue-tap"' : ''} role="img" aria-label="Game board">${gnMk('art', kqArt(g))}${mine}${lit}${reach ? `<rect class="kqhit" x="0" y="0" width="${W}" height="${H}" fill="none" pointer-events="all"/>` : ''}</svg>`;
+  return `<svg class="cb" id="clue-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${reach ? 'data-act="clue-tap"' : ''} role="img" aria-label="Game board">${markedPiece('art', kqArt(g))}${mine}${lit}${reach ? `<rect class="kqhit" x="0" y="0" width="${W}" height="${H}" fill="none" pointer-events="all"/>` : ''}</svg>`;
 }
 /* token spots in board units: pawns sit low in a room, weapons sit just under the name plaque */
 function clueTokens(g) {
@@ -59,10 +59,10 @@ function clueTokens(g) {
     .map(s => {
       const o = owner(s),
         i = +s.slice(1);
-      return `<div class="cpw k${i}${o ? ' own' : ''}${o && g.chm ? ' chown' : ''}${s === goP ? ' go' : ''}${o && isOut(g, o) ? ' out' : ''}" id="ctk-${s}" style="--c:${SUS_COL[i]}${o ? ';--pc:' + PCOL[o] : ''}"><i>${gnMk('tk-' + s, o ? (g.chm ? `<span class="chava">${CH.mini(o)}</span>` : ini(o)) : kqPawn(SUS_COL[i]))}</i></div>`;
+      return `<div class="cpw k${i}${o ? ' own' : ''}${o && g.chm ? ' chown' : ''}${s === goP ? ' go' : ''}${o && isOut(g, o) ? ' out' : ''}" id="ctk-${s}" style="--c:${SUS_COL[i]}${o ? ';--pc:' + PCOL[o] : ''}"><i>${markedPiece('tk-' + s, o ? (g.chm ? `<span class="chava">${CH.mini(o)}</span>` : ini(o)) : kqPawn(SUS_COL[i]))}</i></div>`;
     })
     .join('')}${Object.keys(g.wpn || {})
-    .map(w => `<div class="cwp" id="ctk-${w}">${gnMk('wp-' + w, wGlyph(+w.slice(1), g))}</div>`)
+    .map(w => `<div class="cwp" id="ctk-${w}">${markedPiece('wp-' + w, wGlyph(+w.slice(1), g))}</div>`)
     .join('')}</div>`;
 }
 /* walks and slides survive re-renders: each one remembers when it started */
@@ -77,11 +77,11 @@ const kqFx = (k, o, at) => {
   if (at > 0) {
     KQ_ST.push(
       setTimeout(() => {
-        gnFx(k, o);
+        playEffect(k, o);
       }, at),
     );
   } else {
-    gnFx(k, o);
+    playEffect(k, o);
   }
 };
 const kqBuzz = p => {
@@ -182,7 +182,7 @@ function cluePlace(g, from, hold) {
       () => {
         el.classList.remove('moving');
         const q = el.firstElementChild;
-        if (q && q.animate && !GN_RM)
+        if (q && q.animate && !LESS_MOTION)
           q.animate(
             [{ transform: 'scale(1.16,.84)' }, { transform: 'scale(.94,1.07)', offset: 0.55 }, { transform: 'none' }],
             { duration: 260, easing: 'ease-out' },

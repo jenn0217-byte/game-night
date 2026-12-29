@@ -142,7 +142,7 @@ Q.stepPlay = function (S, dt) {
       if (P.punt) return this.end(S, 'punt');
       S.ph = 'live';
       S.snap = S.t;
-      gnFx('tok');
+      playEffect('tok');
     }
     this.camStep(S, dt);
     return;
@@ -208,7 +208,7 @@ Q.stepPlay = function (S, dt) {
           S.knee = S.t;
           S.car.wait = 1;
         }
-        gnFx('thup');
+        playEffect('thup');
       }
     } else if (S.car) {
       this.blocks(S);
@@ -386,7 +386,7 @@ Q.stepPlay = function (S, dt) {
         if (!S.dpos) this.record(S, 'pass', air, 'Longest pass (air)');
         if (!S.dpos && air >= 30) this.achieve(S, 'pass30');
         if (!S.dpos && air >= 50) this.achieve(S, 'pass50');
-        gnFx('thup');
+        playEffect('thup');
         if (best.x <= 10) return this.end(S, 'td', 10);
       } else if (S.dpos) return this.end(S, 'inc', S.los, dd < 2.4 ? 'BROKEN UP!' : 'INCOMPLETE');
       else if (dd < 1 && S.rnd() < 0.28) return this.end(S, 'int', S.los);

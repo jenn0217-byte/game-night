@@ -22,14 +22,14 @@
    * misses by a level-sized wobble
    */
   let CH_BEST = null;
-  const chBest = () => {
+  const bestBagPower = () => {
     if (CH_BEST) return CH_BEST;
     let bp = 0.6,
       bv = -1;
     for (let p = 0.3; p <= 1; p += 0.01) {
       let v = 0;
       for (let n = 0; n < 40; n++) {
-        const r = chThrow(p, 0, tcvRng(1 + n * 7919));
+        const r = bagThrow(p, 0, tcvRng(1 + n * 7919));
         v += r.res === 'hole' ? 3 : r.res === 'board' ? 1 : 0;
       }
       if (v > bv) {
@@ -48,21 +48,21 @@
     },
     pick(g, c, lv) {
       const sd = { easy: [0.11, 0.3], med: [0.055, 0.14], hard: [0.03, 0.07] }[lv] || [0.035, 0.09];
-      const pow = Math.max(0.05, Math.min(1, chBest() + gauss() * sd[0])),
+      const pow = Math.max(0.05, Math.min(1, bestBagPower() + gauss() * sd[0])),
         aim = Math.max(-1, Math.min(1, gauss() * sd[1]));
       return {
         fn: async gg => {
           if (gg.status !== 'active' || gg.turn !== me) return;
           const seed = Date.now() % 2147483646,
-            r0 = chThrow(pow, aim, tcvRng(seed)),
+            r0 = bagThrow(pow, aim, tcvRng(seed)),
             k = Date.now(),
-            ph = chPhys(r0, gg.bags, k),
+            ph = bagFlight(r0, gg.bags, k),
             r = ph.r;
           const bag = { p: me, k, ...r },
             bags = [...ph.others, bag];
           let patch = { bags, turn: other(me) };
           if (bags.length >= 8) {
-            const R = chRound(bags),
+            const R = bagRoundScore(bags),
               sc = { ...gg.sc };
             if (R.win) sc[R.win] += R.n;
             const nf = R.win || gg.first;
@@ -82,7 +82,7 @@
    then adds aim wobble that shrinks each shot as it "finds the range" (Hard tightens fastest) */
   const tkPlan = (g, lv, memo) => {
     const o = other(me),
-      M = tkMap(g),
+      M = tankMap(g),
       tx = M.X[o],
       face = tx > M.X[me];
     let best = null,
@@ -93,7 +93,7 @@
         const a = face ? up : 180 - up;
         let r;
         try {
-          r = tkFire(g, me, a, p);
+          r = tankFire(g, me, a, p);
         } catch (_) {
           continue;
         }
@@ -114,7 +114,7 @@
       p: Math.round(Math.max(0, Math.min(100, best.p + gauss() * k[1] * sh))),
     });
     let shot = wobbled();
-    for (let again = 0; again < 6 && tkFire(g, me, shot.a, shot.p).dmg[me]; again++) shot = wobbled(); // it may miss, but not hit itself
+    for (let again = 0; again < 6 && tankFire(g, me, shot.a, shot.p).dmg[me]; again++) shot = wobbled(); // it may miss, but not hit itself
     return shot;
   };
   B.tanks = {
@@ -129,7 +129,7 @@
       return {
         fn: async gg => {
           if (gg.status !== 'active' || gg.turn !== me) return;
-          const { patch } = tkApply(gg, me, s.a, s.p);
+          const { patch } = tankApply(gg, me, s.a, s.p);
           await upd(gg, patch);
         },
       };
@@ -138,13 +138,13 @@
 
   /* live games: in a bot game the game's own computer player takes the other paddle / mallet / kids. Level sets its speed. */
   B.tanks.plan = tkPlan;
-  B.tanks.fire = tkFire;
+  B.tanks.fire = tankFire;
   B.pong = { noCands: true, pick: () => null };
   B.hockey = { noCands: true, pick: () => null };
   B.bb = { lv: false, noCands: true, pick: () => null };
-  around(ppBot, (next, dt) => {
+  around(pongBot, (next, dt) => {
     const L = lvOf(),
-      S = PPS,
+      S = PONG_S,
       b = S.ball;
     if (L === 'med') return next(dt);
     const sp = L === 'easy' ? 2.5 : 7.5,

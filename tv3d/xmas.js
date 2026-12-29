@@ -88,7 +88,7 @@ if (window.L && !L.motion)
     // look again once the picture is ready
     if (!e) {
       e = FIG[k] = new Image();
-      try {
+      attempt(() => {
         const svg = CH.full(s, mood || '');
         e.__bl = /data-c3[wk]=/.test(svg) && window.C3D ? C3D.ver : null;
         const m = /viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/.exec(svg);
@@ -96,9 +96,7 @@ if (window.L && !L.motion)
         const sv = svg.replace('<svg ', '<svg width="400" height="' + Math.round(400 / (e.ar || 0.75)) + '" ');
         if (window.embedPictures) embedPictures(e, sv);
         else e.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv);
-      } catch (error) {
-        report(error);
-      }
+      });
     }
     return e;
   }
@@ -109,11 +107,7 @@ if (window.L && !L.motion)
     c.drawImage(e, x - w / 2, footY - h, w, h);
   }
   function headAt(c, s, x, y, r) {
-    try {
-      CH.drawHead(c, s, x, y, r);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => CH.drawHead(c, s, x, y, r));
     c.save();
     c.lineWidth = r * 0.14;
     c.strokeStyle = COL[s];
@@ -796,7 +790,7 @@ if (window.L && !L.motion)
   function run(el, S, key) {
     if (!el.querySelector('.xcv')) {
       el.innerHTML = `<canvas class="xcv"></canvas><div class="xhud"></div>`;
-      el.__h = null;
+      el.drawnHtml = null;
     }
     const cv = el.querySelector('canvas');
     if (!sim || sim.gid !== S.pub.gid) {
@@ -805,7 +799,7 @@ if (window.L && !L.motion)
       sim.G.report = true;
       const kept = placeOf(key).back(sim.gid, sim.G);
       if (kept && def.again) def.again(sim.G, kept.clock);
-      try {
+      attempt(() => {
         // a reloaded TV keeps the points so far
         const ps = S.pub.scores || {},
           st0 = S.pub.stats || {},
@@ -817,9 +811,7 @@ if (window.L && !L.motion)
             for (const k of Object.keys(G0.left)) if (st0.left[k] != null) G0.left[k] = +st0.left[k];
           }
         }
-      } catch (error) {
-        report(error);
-      }
+      });
       const loop = now => {
         if (!sim || sim.gid !== S.pub.gid || !cv.isConnected) return;
         const st = L.state,
@@ -975,9 +967,11 @@ if (window.L && !L.motion)
     if (key === 'sled') {
       let zero = null,
         sm = 0;
+      L.motion.newGrip();
       mOff = L.motion.sub(() => {
         const raw = (L.motion.steer() * 5) / 3.8;
-        if (zero === null) zero = raw;
+        // how it is held at GO is "straight", but never more than a little tilted, or the sled would pull to one side all race
+        if (zero === null) zero = Math.max(-0.45, Math.min(0.45, raw));
         let flip = Saved.get('lavi-tilt-flip2') === '1' ? -1 : 1;
         sm += ((raw - zero) * flip - sm) * 0.35;
         const a = Math.abs(sm),
@@ -1336,16 +1330,15 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a=motion-on]');
   if (!b || !L.state || !['ornament', 'chimney', 'snowman', 'sled'].includes(L.state.key)) return;
   L.motion.ask().then(ok => {
-    L.toast &&
-      L.toast(
-        ok
-          ? 'Motion is on'
-          : 'Motion did not turn on. ' +
-              (L.state.key === 'ornament' ? 'Swipe' : L.state.key === 'sled' ? 'Use the arrows' : 'Tap') +
-              ' on the screen instead.',
-      );
+    L.toast?.(
+      ok
+        ? 'Motion is on'
+        : 'Motion did not turn on. ' +
+            (L.state.key === 'ornament' ? 'Swipe' : L.state.key === 'sled' ? 'Use the arrows' : 'Tap') +
+            ' on the screen instead.',
+    );
     const gm = document.getElementById('gm');
-    gm.__h = null;
+    gm.drawnHtml = null;
     GameViews[L.state.key].ph(gm, L.state);
   });
 });
@@ -1355,5 +1348,5 @@ document.addEventListener('click', e => {
   if (!b) return;
   const f = Saved.get('lavi-tilt-flip2') === '1';
   Saved.set('lavi-tilt-flip2', f ? '0' : '1');
-  L.toast && L.toast(f ? 'Tilt set back to normal' : 'Tilt flipped');
+  L.toast?.(f ? 'Tilt set back to normal' : 'Tilt flipped');
 });

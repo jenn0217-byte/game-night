@@ -182,7 +182,7 @@ G.knock = {
           A[i] ? [Math.round(A[i][0] * 100) / 100, Math.round(A[i][1] * 100) / 100] : [0, 0],
         );
       if (!Object.keys(A).length && !confirm2('knock')) return;
-      gnFx('pop');
+      playEffect('pop');
       const ng = { ...g, ['a' + me]: arr },
         p = koResolve(ng);
       if (S) S.aims = {};
@@ -260,7 +260,7 @@ TCVD.knock = {
     }
     const k = (Math.min(1, len / 28) * KO.VMAX) / len;
     S.aims[D.i] = [dx * k, dy * k];
-    gnFx('tick');
+    playEffect('tick');
   },
   draw(c, S, t) {
     const g = S.g,
@@ -303,14 +303,12 @@ TCVD.knock = {
       const im = pgImg(
         (() => {
           let kr = p === 'p1';
-          try {
+          attempt(() => {
             const c = q => parseInt(PCOL[q].slice(1, 3), 16),
               a = c('p1'),
               b = c('p2');
             if (a !== b) kr = (p === 'p1') === a > b;
-          } catch (e) {
-            report(e);
-          }
+          });
           return kr;
         })()
           ? 'pg_stand_p'
@@ -440,7 +438,7 @@ TCVD.knock = {
       if (hs > P.hits) {
         P.hits = hs;
         if (window.knockoutCrash) knockoutCrash(S, P, f, F[Math.max(0, Math.min(NF, fi) - 2)]);
-        gnFx('clack', { vol: 0.7 });
+        playEffect('clack', { vol: 0.7 });
       }
       P.r.order.forEach(([p, i], k) => {
         let q = f[k];
@@ -481,7 +479,7 @@ TCVD.knock = {
       if (fi >= F.length + 24) {
         S.play = null;
         if (P.R > g.R) S.br = { t: performance.now(), R0: P.R, R1: g.R };
-        gnFx('swish', { vol: 0.5 });
+        playEffect('swish', { vol: 0.5 });
       }
       return;
     }

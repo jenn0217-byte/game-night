@@ -13,12 +13,10 @@ const C = { g1: '#306C08', g2: '#377C08', line: '#CDDEC1', side: '#377C08' };
 const geo = S => {
   if (innerWidth > innerHeight) {
     let vis = S.H;
-    try {
+    attempt(() => {
       const cv = document.getElementById('arccv');
       vis = Math.min(S.H, (innerHeight - cv.getBoundingClientRect().top) / ARS.k);
-    } catch (e) {
-      report(e);
-    }
+    });
     const k = vis / 100;
     return { rot: 0, W: 100 / k, k };
   }

@@ -143,7 +143,7 @@ function qbNet(S, role) {
   const db = store.db,
     gid = ARS && ARS.gid;
   if (!db || !gid) return;
-  try {
+  attempt(() => {
     S.net.my = db.doc('live/' + gid + '_' + me);
     S.net.unsub = db.doc('live/' + gid + '_' + other(me)).onSnapshot(
       s => {
@@ -152,9 +152,7 @@ function qbNet(S, role) {
       },
       () => {},
     );
-  } catch (e) {
-    report(e);
-  }
+  });
   qbSend(S, true);
 }
 function qbSend(S, force) {
@@ -177,17 +175,15 @@ function qbSend(S, force) {
   N.last = n;
   N.dirty = 0;
   if (!host) N.sentM = 1;
-  try {
+  attempt(() =>
     N.my
       .set(
         host
           ? { qb: 1, host: 1, at: Date.now(), pal: N.pal, s: qbSnap(S) }
           : { qb: 1, host: 0, at: Date.now(), pal: N.pal, acts: JSON.stringify(N.out) },
       )
-      .catch(() => {});
-  } catch (e) {
-    report(e);
-  }
+      .catch(() => {}),
+  );
 }
 function qbIn(S, d) {
   const N = S.net;
@@ -203,11 +199,7 @@ function qbIn(S, d) {
         S.M.op = { name: nameOf(me), pal: N.pal, off: 3, def: 3 };
         N.last = 0;
         qbSend(S, true);
-        try {
-          qbApply(S, JSON.parse(d.s));
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => qbApply(S, JSON.parse(d.s)));
       }
       return;
     }
@@ -225,11 +217,7 @@ function qbIn(S, d) {
       S.M.op.pal = gp;
     }
     let acts = [];
-    try {
-      acts = JSON.parse(d.acts || '[]');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (acts = JSON.parse(d.acts || '[]')));
     if (S.ph === 'lobby' || S.ph === 'count') {
       acts.forEach(a => {
         if (a.n > N.seen) N.seen = a.n;
@@ -268,15 +256,7 @@ function qbIn(S, d) {
 function qbStop(S) {
   const N = S && S.net;
   if (!N) return;
-  try {
-    N.unsub && N.unsub();
-  } catch (e) {
-    report(e);
-  }
-  try {
-    N.my && N.my.set({ qb: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {});
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => N.unsub?.());
+  attempt(() => N.my && N.my.set({ qb: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
   S.net = null;
 }

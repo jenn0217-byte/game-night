@@ -1,21 +1,21 @@
 /* pieces */
 /* a message without the spin number or the pay days passed, for the one-line pill */
-function lpPillFade() {
+function lifePillFade() {
   const pl = document.getElementById('lp-pill');
   if (!pl) return;
   pl.classList.remove('dim');
-  clearTimeout(lpPillFade.t);
-  lpPillFade.t = setTimeout(() => {
+  clearTimeout(lifePillFade.t);
+  lifePillFade.t = setTimeout(() => {
     if (pl.isConnected) pl.classList.add('dim');
   }, 3600);
 }
-const lpShort = m =>
+const lifeShort = m =>
   String(m || '')
     .replace(/^\S+ spun \d+\. /, '')
     .replace(/ \(.*\)$/, '');
 /* plastic minivan seen from above, facing +x: six peg holes, people pegs with a highlight */
-const lpShade = (c, t) => (whoMix ? whoMix(c, '#000000', t) : c);
-const LP_VANS = [
+const lifeShade = (c, t) => (whoMix ? whoMix(c, '#000000', t) : c);
+const LIFE_VANS = [
   ['Pink', '#FF2D87'],
   ['Blue', '#1F6BFF'],
   ['Red', '#E5322B'],
@@ -27,7 +27,7 @@ const LP_VANS = [
   ['Black', '#34363F'],
   ['White', '#F4F4F7'],
 ];
-const LP_PEGS = [
+const LIFE_PEGS = [
   ['Pink', '#FF7DB8'],
   ['Blue', '#5C9BFF'],
   ['Purple', '#B07CFF'],
@@ -38,21 +38,19 @@ const LP_PEGS = [
   ['Teal', '#3FD6E0'],
   ['White', '#FFFFFF'],
 ];
-const lpLookDef = p => {
+const lifeLookDef = p => {
   let kr = p === 'p2';
-  try {
+  attempt(() => {
     if (typeof wantsPink === 'function') {
       const a = wantsPink('p1'),
         b = wantsPink('p2');
       if (a || b) kr = wantsPink(p);
     }
-  } catch (e) {
-    report(e);
-  }
+  });
   return { car: PCOL[p], me: kr ? '#FF7DB8' : '#5C9BFF', sp: kr ? '#5C9BFF' : '#FF7DB8' };
 };
-const lpLook = (g, p) => Object.assign(lpLookDef(p), (g && g['look_' + p]) || {});
-const lpSaved = () => {
+const lifeLook = (g, p) => Object.assign(lifeLookDef(p), (g && g['look_' + p]) || {});
+const lifeSaved = () => {
   try {
     const v = JSON.parse(Saved.get('gn-lp-look') || 'null');
     if (v && v.car && v.me && v.sp) return v;
@@ -61,11 +59,11 @@ const lpSaved = () => {
   }
   return null;
 };
-const lpCarSvg = (p, v, L) => {
-  L = L || lpLookDef(p);
+const lifeCarSvg = (p, v, L) => {
+  L = L || lifeLookDef(p);
   const n = Math.min(6, 1 + v.married + v.kids),
     c = L.car,
-    cd = lpShade(c, 0.28),
+    cd = lifeShade(c, 0.28),
     PK = '#FF7DB8',
     BL = '#5C9BFF',
     mine = L.me,
@@ -116,14 +114,14 @@ const lpCarSvg = (p, v, L) => {
   );
 };
 /* the spinner: plastic base, ten wedges with posts on the rim, a fixed hub and a red flapper that ticks over the posts */
-function lpWheel(can, ang) {
+function lifeWheel(can, ang) {
   const r = 52,
     W = Array.from({ length: 10 }, (_, k) => {
       const a0 = ((k * 36 - 108) * Math.PI) / 180,
         a1 = ((k * 36 - 72) * Math.PI) / 180,
         m = ((k * 36 - 90) * Math.PI) / 180;
       const Pt = (rr, aa) => `${(rr * Math.cos(aa)).toFixed(2)} ${(rr * Math.sin(aa)).toFixed(2)}`;
-      return `<path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, a1)}Z" fill="${LP_WC[k]}"/><path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, (a0 + a1) / 2)}Z" fill="#fff" opacity=".1"/><text x="${(37 * Math.cos(m)).toFixed(2)}" y="${(37 * Math.sin(m) + 4.6).toFixed(2)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Nunito,sans-serif" stroke="#000" stroke-opacity=".25" stroke-width=".8" paint-order="stroke" transform="rotate(${k * 36} ${(37 * Math.cos(m)).toFixed(2)} ${(37 * Math.sin(m)).toFixed(2)})">${k + 1}</text>`;
+      return `<path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, a1)}Z" fill="${LIFE_WC[k]}"/><path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, (a0 + a1) / 2)}Z" fill="#fff" opacity=".1"/><text x="${(37 * Math.cos(m)).toFixed(2)}" y="${(37 * Math.sin(m) + 4.6).toFixed(2)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Nunito,sans-serif" stroke="#000" stroke-opacity=".25" stroke-width=".8" paint-order="stroke" transform="rotate(${k * 36} ${(37 * Math.cos(m)).toFixed(2)} ${(37 * Math.sin(m)).toFixed(2)})">${k + 1}</text>`;
     }).join('');
   const sep = Array.from({ length: 10 }, (_, k) => {
     const a = ((k * 36 - 108) * Math.PI) / 180;
@@ -137,11 +135,11 @@ function lpWheel(can, ang) {
   );
 }
 /* a player's bar: car with pegs, name, cash, what they have */
-function lpPlate(g, p, lab) {
+function lifePlate(g, p, lab) {
   const v = g.pl[p],
     on = g.status === 'active' && (window.LifeMover.u > performance.now() ? window.LifeMover.p === p : g.turn === p),
     n = (v.tiles || []).length;
-  const job = v.career ? LP_SHORT[v.career[0]] || v.career[0] : v.path === 'college' ? 'Student' : '';
+  const job = v.career ? LIFE_SHORT[v.career[0]] || v.career[0] : v.path === 'college' ? 'Student' : '';
   const chips = [
     v.house ? `<i title="${esc(v.house.n)}">🏠</i>` : '',
     n ? `<i class="lt">${n}</i>` : '',
@@ -150,14 +148,14 @@ function lpPlate(g, p, lab) {
     v.loans ? `<i class="ln">IOU $${v.loans}K</i>` : '',
     v.retired ? '<i>🏖️</i>' : '',
   ].join('');
-  return `<div class="lpp ${p}${on ? ' on' : ''}">${p === me && g.status === 'active' ? `<button class="lpp-car mine" data-act="life-garage" aria-label="Change your van">${lpCarSvg(p, v, lpLook(g, p))}<i>🎨</i></button>` : `<span class="lpp-car">${lpCarSvg(p, v, lpLook(g, p))}</span>`}<button class="lpp-t" data-act="life-tiles" data-p="${p}" aria-label="See ${lab === 'You' ? 'your' : esc(lab) + '’s'} Life tiles"><b>${lab}${job ? `<span class="lpjb"> · ${esc(job)}</span>` : ''}</b><em>${lpMoney(g.status === 'done' && EndMoments['c' + g.id] ? lpNet(v) : v.cash)}</em><small>${chips || (v.path ? '' : '<s>Not started</s>')}</small></button></div>`;
+  return `<div class="lpp ${p}${on ? ' on' : ''}">${p === me && g.status === 'active' ? `<button class="lpp-car mine" data-act="life-garage" aria-label="Change your van">${lifeCarSvg(p, v, lifeLook(g, p))}<i>🎨</i></button>` : `<span class="lpp-car">${lifeCarSvg(p, v, lifeLook(g, p))}</span>`}<button class="lpp-t" data-act="life-tiles" data-p="${p}" aria-label="See ${lab === 'You' ? 'your' : esc(lab) + '’s'} Life tiles"><b>${lab}${job ? `<span class="lpjb"> · ${esc(job)}</span>` : ''}</b><em>${lifeMoney(g.status === 'done' && EndMoments['c' + g.id] ? lifeNet(v) : v.cash)}</em><small>${chips || (v.path ? '' : '<s>Not started</s>')}</small></button></div>`;
 }
 /* a dealt card (career, house, path choice) */
-const lpCard = (k, i, ico, name, lines, flip, act, val) =>
+const lifeCard = (k, i, ico, name, lines, flip, act, val) =>
   `<button class="lpkard ${k}${flip ? ' flip' : ''}" style="--d:${0.12 + i * 0.16}s" data-act="${act || 'life-pick'}" ${val != null ? `data-v="${val}"` : `data-i="${i}"`}><span class="lpcf"><span class="lph">${{ career: 'CAREER', house: 'HOUSE', college: 'COLLEGE', job: 'CAREER', salary: 'SALARY', estate: 'RETIRE', acres: 'RETIRE' }[k]}</span><span class="lpart"><i>${ico}</i></span><b>${esc(name)}</b>${lines}</span><span class="lpcb"><i>LIFE<br>PATH</i></span></button>`;
 /* one event card after the car stops */
-function lpEvent(sc, g, p, i, done) {
-  const s = LP_SP[i],
+function lifeEvent(sc, g, p, i, done) {
+  const s = LIFE_SP[i],
     v = g.pl[p],
     mid = sc.querySelector('.gp-mid');
   if (!s || !mid) return 0;
@@ -173,13 +171,13 @@ function lpEvent(sc, g, p, i, done) {
     h = 'ACTION';
     ico = s.amt > 0 ? '💰' : '💸';
     t = esc(s.txt);
-    big = (s.amt > 0 ? '+' : '−') + lpMoney(Math.abs(s.amt));
+    big = (s.amt > 0 ? '+' : '−') + lifeMoney(Math.abs(s.amt));
   } else if (s.t === 'P') {
     k = 'pay';
     h = 'PAY DAY';
     ico = '💵';
     t = v.career ? `${esc(v.career[0])} salary` : 'No job yet';
-    big = v.career ? '+' + lpMoney(v.career[1]) : '';
+    big = v.career ? '+' + lifeMoney(v.career[1]) : '';
   } else if (s.t === 'L') {
     k = 'life';
     h = 'LIFE TILE';
@@ -201,7 +199,7 @@ function lpEvent(sc, g, p, i, done) {
     big = m ? '+$' + m[1] : '';
     note =
       '+1 Life tile' +
-      (g.wg && g.wg.amt ? ` · ${g.wg.by === me ? 'You' : esc(nameOf(g.wg.by))} gave ${lpMoney(g.wg.amt)}` : '');
+      (g.wg && g.wg.amt ? ` · ${g.wg.by === me ? 'You' : esc(nameOf(g.wg.by))} gave ${lifeMoney(g.wg.amt)}` : '');
   } else if (s.t === 'G') {
     k = 'stop';
     h = 'STOP';
@@ -219,7 +217,7 @@ function lpEvent(sc, g, p, i, done) {
     h = 'RETIRED';
     ico = '🏖️';
     t = 'Cash';
-    big = lpMoney(v.cash);
+    big = lifeMoney(v.cash);
     note =
       v.home2 === 'estates'
         ? 'Millionaire Estates'
@@ -230,7 +228,7 @@ function lpEvent(sc, g, p, i, done) {
     const e = g.ev && g.ev.i === i ? g.ev : { big: '', note: '' };
     k = e.big === 'Free' || e.big === 'Covered' || e.big === '$0' ? 'gain' : 'loss';
     h = s.t === 'D' ? 'TAXES DUE' : s.t === 'A' ? (s.ins === 'car' ? 'CAR TROUBLE' : 'HOUSE DAMAGE') : 'PAY UP';
-    ico = s.t === 'J' ? LP_ICON[s.job] || '💼' : s.t === 'D' ? '🧾' : s.ins === 'car' ? '🚗' : '🏚️';
+    ico = s.t === 'J' ? LIFE_ICON[s.job] || '💼' : s.t === 'D' ? '🧾' : s.ins === 'car' ? '🚗' : '🏚️';
     t = esc(s.txt);
     big = e.big;
     note = esc(e.note);
@@ -279,6 +277,6 @@ function lpEvent(sc, g, p, i, done) {
     const _cf = CH.get(p);
     lgEv(k, s.t, p, _md, _md ? CH.mini(p, _md === 'cheer' ? _cf.win || 'cheer' : _cf.lose || 'pout') : '');
   }
-  setTimeout(() => close(false), LP_CARD_MS);
-  return LP_CARD_MS;
+  setTimeout(() => close(false), LIFE_CARD_MS);
+  return LIFE_CARD_MS;
 }

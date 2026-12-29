@@ -17,12 +17,10 @@ const MM_SIZES = {
 function mmOpt() {
   if (!ui.opt.memory) {
     let o = { n: '8', peek: '1' };
-    try {
+    attempt(() => {
       const v = JSON.parse(Saved.get('gn-mm-opt') || 'null');
       if (v && MM_SIZES[v.n]) o = { n: String(v.n), peek: v.peek === '0' ? '0' : '1' };
-    } catch (e) {
-      report(e);
-    }
+    });
     ui.opt.memory = o;
   }
   return ui.opt.memory;
@@ -47,11 +45,7 @@ function mmPeekOn(g) {
     else {
       t = Date.now() + MM_PEEK_MS;
       a.push(g.id);
-      try {
-        Saved.set('gn-mm-peeked', JSON.stringify(a.slice(-40)));
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => Saved.set('gn-mm-peeked', JSON.stringify(a.slice(-40))));
     }
     MM_PEEKED.set(g.id, t);
   }
@@ -165,9 +159,9 @@ G.memory = {
       gr = sc.querySelector('.mmgrid');
     if (bw && gr) {
       const r = bw.getBoundingClientRect(),
-        wkC = g.cards.length === 12 ? 3 : 4,
-        rows = Math.ceil(g.cards.length / wkC),
-        ar = (rows * 1.25) / wkC,
+        columns = g.cards.length === 12 ? 3 : 4,
+        rows = Math.ceil(g.cards.length / columns),
+        ar = (rows * 1.25) / columns,
         w = Math.min(
           r.width - 24,
           (r.height - 18 - 8 * rows) / ar + 30,
@@ -210,7 +204,7 @@ G.memory = {
       up = g.up || [],
       got = g.got || {};
     if (got[i] || up.includes(i) || up.length >= 2) return;
-    gnFx('thwip', { vol: 0.6 });
+    playEffect('thwip', { vol: 0.6 });
     if (!up.length) {
       ui.g.mmMiss = null;
       await upd(g, { up: [i], miss: null });
@@ -220,8 +214,8 @@ G.memory = {
     if (g.cards[i] === g.cards[j]) {
       const ng = { ...got, [i]: me, [j]: me },
         patch = { got: ng, up: [], miss: null, lastPair: { by: me, k: Date.now() } };
-      gnFx('pop');
-      gnImpact('light');
+      playEffect('pop');
+      hitFeel('light');
       if (Object.keys(ng).length === g.cards.length) {
         const c = p => Object.values(ng).filter(x => x === p).length;
         patch.status = 'done';

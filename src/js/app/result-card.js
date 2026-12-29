@@ -25,7 +25,7 @@
           o.__gone = 1;
           let hold = false,
             old = null;
-          try {
+          attempt(() => {
             const c = cur();
             old = c && c.id;
             hold =
@@ -33,9 +33,7 @@
               !!c &&
               c.type === 'ws' &&
               !!document.querySelector('#view>.wgw.ws.wsc');
-          } catch (e) {
-            report(e);
-          }
+          });
           o.classList.add('chgone');
           o.style.animation = 'none';
           o.style.pointerEvents = 'none';
@@ -44,7 +42,7 @@
           const t0 = P(),
             out = () => {
               try {
-                if (!o.animate || GN_RM) {
+                if (!o.animate || LESS_MOTION) {
                   o.remove();
                   return;
                 }
@@ -91,14 +89,12 @@
       if (sh.__out) return;
       sh.__out = 1;
     }
-    gnFx('tick', { pitch: 0.7 });
+    playEffect('tick', { pitch: 0.7 });
     const fin = () => {
-      try {
+      attempt(() => {
         if (closable()) closeModal();
-      } catch (e) {
-        report(e);
-      }
-      try {
+      });
+      attempt(() => {
         const m = document.getElementById('modal');
         if (m) m.style.pointerEvents = '';
         if (sh && sh.__mA) {
@@ -106,11 +102,9 @@
           sh.__mA = null;
           x.cancel();
         }
-      } catch (e) {
-        report(e);
-      }
+      });
     };
-    if (!sh || !sh.animate || GN_RM) {
+    if (!sh || !sh.animate || LESS_MOTION) {
       fin();
       return;
     }
@@ -120,7 +114,7 @@
       easing: 'cubic-bezier(.4,0,1,1)',
       fill: 'forwards',
     });
-    try {
+    attempt(() => {
       const m = document.getElementById('modal');
       if (m && m.animate) {
         m.style.pointerEvents = 'none';
@@ -129,9 +123,7 @@
           { duration: 190, easing: 'linear', fill: 'forwards' },
         );
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     a.onfinish = fin;
     setTimeout(fin, 260);
   }
@@ -205,7 +197,7 @@
       slideOut(s.sh, s.dy);
     } else {
       s.sh.style.transform = '';
-      if (s.sh.animate && !GN_RM)
+      if (s.sh.animate && !LESS_MOTION)
         s.sh.animate([{ transform: `translateY(${s.dy}px)` }, { transform: 'translateY(0)' }], {
           duration: 200,
           easing: 'cubic-bezier(.2,.9,.3,1.2)',

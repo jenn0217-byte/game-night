@@ -484,11 +484,7 @@ VB.look = g => {
   g = g || VB.cur();
   const W = VB.LOOKS[VB.nameFor(g).replace(/^Bot /, '')];
   if (W) return { ...W };
-  try {
-    L = CH.npc(500 + (VB.hash(g) % 997), { hat: 0, paint: 0 });
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (L = CH.npc(500 + (VB.hash(g) % 997), { hat: 0, paint: 0 })));
   return L;
 };
 /* the bot seat shows as "Bot" with its own look while a bot game is open; the real name/look come back everywhere else */
@@ -618,11 +614,9 @@ VB.doAs = async function (g, mv, seat) {
     ui.g = u0;
     VB.quiet--;
   }
-  try {
+  attempt(() => {
     if (route.screen === 'game') render();
-  } catch (e) {
-    report(e);
-  }
+  });
 };
 VB.delay = g => {
   const B = VB.B[g.type] || {};
@@ -659,11 +653,7 @@ VB.run = async function (g, seat, lv) {
     }
   };
   let mine = false;
-  try {
-    mine = as(() => !!T.myMove(g) || !!(B.also && B.also(g)));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (mine = as(() => !!T.myMove(g) || !!(B.also && B.also(g)))));
   if (!mine) return false;
   let mv = null;
   try {
@@ -747,17 +737,11 @@ VB.memo = (g, seat) => {
 {
   around(render, next => {
     if (VB.quiet) return;
-    try {
-      VB.sync();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => VB.sync());
     const out = next();
-    try {
+    attempt(() => {
       if (!VB.tPend && !VB.busy && VB.cur()) VB.tick();
-    } catch (e) {
-      report(e);
-    }
+    });
     return out;
   });
 }
@@ -766,16 +750,14 @@ VB.memo = (g, seat) => {
 {
   around(create, async (next, ...args) => {
     const [doc] = args;
-    try {
+    attempt(() => {
       const c = cur();
       if (VB.pend && doc && doc.type === VB.pend.k) {
         doc.bot = { seat: other(me), lvl: VB.pend.lvl };
         VB.pend = null;
         VB.enter();
       } else if (practice && VB.on(c) && doc && doc.type === c.type && !doc.bot) doc.bot = { ...c.bot };
-    } catch (e) {
-      report(e);
-    }
+    });
     return next(...args);
   });
 }

@@ -320,11 +320,7 @@ function mtPlan(g) {
   return { list: out, end: cur };
 }
 const mtPlanSet = (g, arr) => {
-  try {
-    Saved.set(mtPlanK(g), JSON.stringify(arr));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => Saved.set(mtPlanK(g), JSON.stringify(arr)));
 };
 function mtAutoPlan(hand, e) {
   let best = [],
@@ -977,11 +973,7 @@ setTimeout(() => {
       z.x = 0;
       z.y = 0;
       z.user = false;
-      try {
-        Saved.remove('gn-mt-z-' + g.id);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => Saved.remove('gn-mt-z-' + g.id));
       mtZApply(g);
       mtZAuto(g);
     }
@@ -1020,7 +1012,7 @@ async function mtPass(g, extra) {
 /* soft tile-on-table clack (WebAudio, made on the tap so iOS allows it) */
 let MT_AC = null;
 function mtClack(dbl) {
-  try {
+  attempt(() => {
     MT_AC = MT_AC || new (window.AudioContext || window.webkitAudioContext)();
     const a = MT_AC,
       t0 = a.currentTime;
@@ -1040,9 +1032,7 @@ function mtClack(dbl) {
       n.connect(f).connect(gn).connect(a.destination);
       n.start(t0 + dt);
     });
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 async function mtPlay(g, m) {
   mtClack(m.s.split('-')[0] === m.s.split('-')[1]);
@@ -1085,13 +1075,11 @@ async function mtRoundEnd(g, patch, hands, out) {
   const scores = { p1: [...(g.scores.p1 || []), pips.p1], p2: [...(g.scores.p2 || []), pips.p2] },
     round = g.round || 0;
   const rend = { round, out, pips };
-  try {
+  attempt(() => {
     const ft = { ...g.trains };
     for (const k in patch.trains || {}) ft[k] = { ...(g.trains[k] || {}), ...patch.trains[k] };
     rend.fin = JSON.stringify({ trains: ft, hands, last: patch.last || null, nb: (patch.bone || g.bone || []).length });
-  } catch (e) {
-    report(e);
-  }
+  });
   const done = round + 1 >= (g.R || 3);
   let p2 = { ...patch, scores, rend };
   if (done) {

@@ -3,15 +3,13 @@
 {
   around(kqWarmJobs, (next, ...args) => {
     const W = next(...args);
-    try {
+    attempt(() => {
       if (W.length === 11) {
         const on = f => g2 => String(f(g2) || '').replace(/class="cpk2 /g, 'class="cpk2 on ');
         W[1] = on(W[1]);
         W[2] = on(W[2]);
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return W;
   });
 }
@@ -118,7 +116,7 @@ let KQ_SWAP = null,
   around(shellGame, (next, ...args) => {
     const [g] = args;
     const r0 = next(...args);
-    try {
+    attempt(() => {
       if (g && g.status === 'done' && g.rematchId && g.type !== 'ws' && me) {
         const r = games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
         if (r && r.by && r.by !== me && !ANN9.has(r.id)) {
@@ -126,7 +124,7 @@ let KQ_SWAP = null,
           let seen = Visit.get('gn-rmo-' + r.id) === '1';
           Visit.set('gn-rmo-' + r.id, '1');
           if (!seen) {
-            gnSfx('ding');
+            playSound('ding');
             requestAnimationFrame(() => {
               document
                 .querySelectorAll(`#view [data-act="${g.type}-again"],body>.chres [data-act=rematch]`)
@@ -139,9 +137,7 @@ let KQ_SWAP = null,
           }
         }
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return r0;
   });
 })();
@@ -179,11 +175,7 @@ let KQ9_RAF = 0,
       return next(...args);
     } finally {
       KQ9_REND = performance.now();
-      try {
-        clueWake();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => clueWake());
     }
   });
 }
@@ -286,11 +278,7 @@ function kqWarmStep() {
       return;
     }
     let h = '';
-    try {
-      h = KQ_WQ.shift()(g2) || '';
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (h = KQ_WQ.shift()(g2) || ''));
     h = String(h).replace(/ (?:data-act|data-at|id)="[^"]*"/g, '');
     if (!h) {
       KQ_WT = setTimeout(kqWarmStep, 0);
@@ -338,15 +326,13 @@ function kqWarmStep() {
 /* rematch in place: the bar colour cached for the old game id is the colour of the same table */
 {
   const t9 = instead(gbarTint, function () {
-    try {
+    attempt(() => {
       const m = gbarTint.__m || t9.__m;
       if (m && route.screen === 'game' && m.id !== route.id && KQ_SWAPID && route.id === KQ_SWAPID) {
         m.id = route.id;
         gbarTint.__m = m;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return t9.apply(this, arguments);
   });
 }

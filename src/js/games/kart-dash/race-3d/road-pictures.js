@@ -25,8 +25,7 @@ function roadTex(theme) {
       g.addColorStop(1, 'rgba(0,0,0,.14)');
       c.fillStyle = g;
       c.fillRect(0, 0, W, H);
-      let s = 7;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const r = randomFrom(7);
       for (let i = 0; i < 26; i++) {
         const x = r() * W,
           y = r() * H,
@@ -129,8 +128,7 @@ function roadTex(theme) {
 }
 // each track's own road: dust on the beach, sand drifts in the desert, ice on snow, moss in the jungle, wet neon city, glowing cracks on the volcano, glitter on Starlight
 function roadTheme(c, W, H, id, glow) {
-  let s = 31;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const r = randomFrom(31);
   const blob = (x, y, rr, col) => {
     const g = c.createRadialGradient(x, y, 1, x, y, rr);
     g.addColorStop(0, col);
@@ -171,8 +169,7 @@ function roadTheme(c, W, H, id, glow) {
     c.strokeStyle = glow ? 'rgba(255,120,40,1)' : 'rgba(20,8,8,.7)';
     c.lineWidth = glow ? 3 : 6;
     c.lineCap = 'round';
-    let s2 = 77;
-    const q = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+    const q = randomFrom(77);
     for (let i = 0; i < 9; i++) {
       let x = W * (0.1 + q() * 0.8),
         y = q() * H;
@@ -201,8 +198,7 @@ function roadTheme(c, W, H, id, glow) {
     }
   } else if (id === 'star') {
     if (glow) {
-      let s3 = 5;
-      const q = () => (s3 = (s3 * 16807) % 2147483647) / 2147483647;
+      const q = randomFrom(5);
       for (let i = 0; i < 260; i++) {
         c.fillStyle = ['#FFFFFF', '#FFE36B', '#B98CFF', '#7FD8FF'][i % 4];
         const z = 1 + q() * 2.5;
@@ -231,8 +227,7 @@ function grassTex() {
     mkCanvas(256, 256, (c, w, h) => {
       c.fillStyle = '#f2f2f2';
       c.fillRect(0, 0, w, h);
-      let s = 11;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const r = randomFrom(11);
       for (let i = 0; i < 18; i++) {
         const x = r() * w,
           y = r() * h,
@@ -366,8 +361,7 @@ function arrowTex() {
       c.closePath();
       c.fill();
       c.globalCompositeOperation = 'destination-out';
-      let s = 5;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const r = randomFrom(5);
       for (let i = 0; i < 900; i++) {
         c.fillStyle = 'rgba(0,0,0,' + (0.2 + r() * 0.5) + ')';
         c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3);
@@ -506,8 +500,7 @@ function crowdTex() {
     mkCanvas(256, 128, (c, w, h) => {
       c.fillStyle = '#3A4A6A';
       c.fillRect(0, 0, w, h);
-      let s = 3;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const r = randomFrom(3);
       for (let row = 0; row < 6; row++)
         for (let i = 0; i < 26; i++) {
           c.fillStyle = ['#FF4F7B', '#FFD24A', '#4FA3FF', '#3DD68C', '#fff', '#FF9A3D'][Math.floor(r() * 6)];
@@ -530,8 +523,7 @@ function winTex(seed, night) {
     mkCanvas(128, 256, (c, w, h) => {
       c.fillStyle = ['#3B3F78', '#4B3A72', '#2F4A6E'][seed % 3];
       c.fillRect(0, 0, w, h);
-      let s = seed * 7 + 3;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const r = randomFrom(seed * 7 + 3);
       for (let y = 12; y < h - 10; y += 22)
         for (let x = 10; x < w - 12; x += 20) {
           c.fillStyle = r() < (night ? 0.6 : 0.3) ? '#FFD66B' : '#22244A';

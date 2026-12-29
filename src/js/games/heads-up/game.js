@@ -867,7 +867,7 @@
     ROUND = 60;
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const sfx = k => {
-    gnSfx(k);
+    playSound(k);
   };
   const myName = () => {
     try {
@@ -885,11 +885,7 @@
     return Saved.json(KEY, {});
   }
   function save(o) {
-    try {
-      Saved.set(KEY, JSON.stringify(Object.assign(load(), o)));
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => Saved.set(KEY, JSON.stringify(Object.assign(load(), o))));
   }
   function close() {
     stopTilt();

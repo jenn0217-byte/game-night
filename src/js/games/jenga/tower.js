@@ -13,15 +13,13 @@ function twSeen(id) {
   }
 }
 function twSeenSet(id, v) {
-  try {
+  attempt(() => {
     const m = JSON.parse(twLS('gn2-tw-seen') || '{}');
     m[id] = v;
     const ks = Object.keys(m);
     if (ks.length > 30) delete m[ks[0]];
     twLS('gn2-tw-seen', JSON.stringify(m));
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 const twSeenKey = g => g.moves + ':' + g.status;
 /* the tower as it was before the last move (undo the pull and the block placed on top) */
@@ -347,7 +345,7 @@ function twStep(st, tn) {
       const ck = Math.floor(st.e * 7);
       if (st.ck != null && ck > st.ck && st.sel) {
         const rk = twRisky(st.sel.r || 0);
-        gnFx('tok', { pitch: rk ? 0.42 : 0.6, vol: 0.8 });
+        playEffect('tok', { pitch: rk ? 0.42 : 0.6, vol: 0.8 });
         if (rk) navigator.vibrate(22);
       }
       st.ck = ck;

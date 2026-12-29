@@ -131,11 +131,7 @@
       const C = G.cpu[6];
       C.rem = 1;
       C.it = 1e9;
-      try {
-        E.pop(G, C.name + ' is back!', '#7CFF8A', 46);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => E.pop(G, C.name + ' is back!', '#7CFF8A', 46));
     }
     if (N.wait) {
       if (N.role === 'host' && !N.goAt) {
@@ -190,11 +186,7 @@
         .slice(0, 6)
         .map(C => [Math.round(C.wraps * L2 + C.z), +C.x.toFixed(3), Math.round(C.v), C.spin > 0 ? 1 : 0]);
     const doc = N.my[N.docI++ % 3];
-    try {
-      doc.set(o);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => doc.set(o));
   };
   /* my items go to the other phone */
   K.used = (S, G, d, it, dir) => {
@@ -255,11 +247,7 @@
           N.solo = 1;
           G.cpu[6].rem = 0;
           G.cpu[6].it = 5;
-          try {
-            E.pop(G, 'Racing the computer', '#fff', 44);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => E.pop(G, 'Racing the computer', '#fff', 44));
         }
       }
       K.send(S, G, t - N.sendT > 900);
@@ -273,12 +261,7 @@
       const C = G.cpu[6];
       C.rem = 0;
       C.it = 6;
-      if (!G.fin)
-        try {
-          E.pop(G, C.name + ' dropped out, computer drives', '#FFB84A', 40);
-        } catch (e) {
-          report(e);
-        }
+      if (!G.fin) attempt(() => E.pop(G, C.name + ' dropped out, computer drives', '#FFB84A', 40));
     }
     if (N.lost) return;
     const o = N.other,
@@ -377,16 +360,8 @@
   K.stop = G => {
     const N = G && G.kl;
     if (!N) return;
-    try {
-      N.un.forEach(u => u && u());
-    } catch (e) {
-      report(e);
-    }
-    try {
-      N.my[0].set({ kl: 1, bye: 1, at: nowMs(), seq: ++N.seq });
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => N.un.forEach(u => u && u()));
+    attempt(() => N.my[0].set({ kl: 1, bye: 1, at: nowMs(), seq: ++N.seq }));
     G.kl = null;
   };
 })();

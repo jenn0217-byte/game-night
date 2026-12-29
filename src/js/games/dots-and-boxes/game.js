@@ -233,7 +233,7 @@ G.dots = {
       const el = document.querySelector(`#view .ln[data-k="${sides[0][0]}"]`);
       if (!el) return;
       el.classList.add('pv');
-      gnFx('tick');
+      playEffect('tick');
       setTimeout(() => {
         el.classList.remove('pv');
         el.click();

@@ -688,7 +688,7 @@ const HAT_N = [
   'Halo',
 ]; // art: 10+ are shop items
 const PREM = { hat: 10, top: 8, shs: 1 };
-function GNLK(k, i, p) {
+function isLockedLook(k, i, p) {
   if (!(k in PREM) || i < PREM[k]) return 0;
   try {
     if (window.isLockedItem) return window.isLockedItem(k, i) ? 1 : 0;
@@ -1655,13 +1655,11 @@ const get = p => {
 }; // a saved friend's own character
 const look = d => Object.assign({}, BASE, GUEST.p3, { win: 'cheer', lose: 'pout' }, d || {});
 const seas = c => {
-  try {
+  attempt(() => {
     if (typeof holiday === 'function' && holiday() === 'xmas' && !c.hat) {
       c.hat = 3;
     }
-  } catch (error) {
-    report(error);
-  }
+  });
   return c;
 };
 const mini = (p, mood) => svgBustImg(seas(get(p)), mood || '');
@@ -1692,7 +1690,7 @@ function panel() {
     if (pt.k) {
       h += `<div><p class="chlbl">${pt.n}</p><div class="chtiles">`;
       pt.names.forEach((nm2, i) => {
-        const lk = GNLK(pt.k, i, p);
+        const lk = isLockedLook(pt.k, i, p);
         if (lk === 2) return;
         const q = { ...p, [pt.k]: i };
         if (pt.k !== 'hat') q.hat = 0;
@@ -1746,7 +1744,7 @@ function panel() {
         `<div><p class="chlbl">${pt.n}</p><div class="chtogs">` +
         pt.opts
           .map((n, i) => {
-            const lk = GNLK(pt.chips, i, p);
+            const lk = isLockedLook(pt.chips, i, p);
             return lk === 2
               ? ''
               : `<button type="button" class="chchip ${(p[pt.chips] || 0) === i ? 'on' : ''}${lk ? ' chlk' : ''}" ${lk ? 'data-gnshop="1"' : `data-chk="${pt.chips}" data-chv="${i}"`}${lk ? ` aria-label="${n}, in the Arcade Shop"` : ''}>${lk ? '🔒 ' : ''}${n}</button>`;
@@ -1780,11 +1778,7 @@ function repaint() {
   const v = document.getElementById('chx');
   if (!v) return;
   if (v.classList.contains('m3')) {
-    try {
-      CharacterModel.paint();
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => CharacterModel.paint());
     const sv = document.querySelector('[data-act=ch-save]');
     if (sv) {
       sv.disabled = !E.dirty;

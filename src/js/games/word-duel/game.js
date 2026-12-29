@@ -352,7 +352,7 @@ G.wordle = {
         setTimeout(
           () => {
             el.classList.add(el.style.getPropertyValue('--fb'));
-            gnFx('tick', { pitch: 0.7 + j * 0.08, vol: 0.6 });
+            playEffect('tick', { pitch: 0.7 + j * 0.08, vol: 0.6 });
           },
           230 + j * 240,
         ),

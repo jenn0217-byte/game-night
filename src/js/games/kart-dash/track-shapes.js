@@ -125,11 +125,9 @@ function build(r) {
 const ART = {};
 function pano(HY) {
   const c0 = pano0(HY);
-  try {
+  attempt(() => {
     if (window.KartPictures) KartPictures.pano(c0, HY);
-  } catch (e) {
-    report(e);
-  }
+  });
   return c0;
 }
 function pano0(HY) {

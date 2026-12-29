@@ -9,14 +9,8 @@
  * Move.
  */
 const { esc } = L;
-const paint = (el, h) => {
-  const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_');
-  if (el.__hk === hk && el.firstChild) return false;
-  el.__hk = hk;
-  return L.paint(el, h);
-};
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const paint = (el, h) => L.paintOnce(el, h, L.withoutIds(h));
+const { playerColor, playerName } = L;
 const sxUp = a => 0; // words read straight across on the TV
 const HOME = 105,
   SPL = 15,
@@ -161,7 +155,7 @@ function path(p, st) {
 // Sorry!: draws the board
 const sideCol = (S, p, sd) => {
   const who = p.P.find(s => p.side[s] === sd);
-  return who ? colOf(S, who) : NEUTRAL[sd % NEUTRAL.length];
+  return who ? playerColor(S, who) : NEUTRAL[sd % NEUTRAL.length];
 };
 function boardSVG(S) {
   const p = S.pub,
@@ -1108,7 +1102,7 @@ const cardHTML = (c, cls) => {
 };
 function optText(S, p, s, o) {
   const pw = n => `pawn ${n + 1}`,
-    who = q => (q === L.seat ? 'your' : nm(S, q) + "'s");
+    who = q => (q === L.seat ? 'your' : playerName(S, q) + "'s");
   const where = v => (v === HOME ? ' (home!)' : v >= 100 ? ' (safety zone)' : '');
   if (o.sorry) return `Sorry! Bump ${who(o.sorry[0])} pawn ${o.sorry[1] + 1}`;
   if (o.swap) return `Swap ${pw(o.swap[0])} with ${who(o.swap[1])} pawn ${o.swap[2] + 1}`;
@@ -1131,7 +1125,7 @@ function mapHTML(S, o) {
     dot = (s, i, v, cls) => {
       const [x, y] = xy(p, s, v, i),
         m = s === me;
-      return `<g class="${cls || ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${m ? `<circle r="${(r * 1.32).toFixed(1)}" fill="#2A2D3A"/>` : ''}<circle r="${(r * (m ? 1.16 : 1)).toFixed(1)}" fill="${colOf(S, s)}" stroke="#fff" stroke-width="${m ? 7 : 5}"/>${m ? `<text y="${(r * 0.42).toFixed(1)}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${(r * 1.2).toFixed(1)}" fill="#fff">${i + 1}</text>` : ''}</g>`;
+      return `<g class="${cls || ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${m ? `<circle r="${(r * 1.32).toFixed(1)}" fill="#2A2D3A"/>` : ''}<circle r="${(r * (m ? 1.16 : 1)).toFixed(1)}" fill="${playerColor(S, s)}" stroke="#fff" stroke-width="${m ? 7 : 5}"/>${m ? `<text y="${(r * 0.42).toFixed(1)}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${(r * 1.2).toFixed(1)}" fill="#fff">${i + 1}</text>` : ''}</g>`;
     };
   const V = geo(p.K).V,
     xs = V.map(v => v[0]),
@@ -1170,13 +1164,13 @@ function sideHTML(S) {
     lt = p.last;
   let m = '';
   if (p.phase === 'draw')
-    m = `${nm(S, who)}${p.again ? ' draws again' : "'s turn"}<small>${S.seats && S.seats[who] && S.seats[who].bot ? 'Drawing a card' : 'Draw a card on your phone'}${secs <= 10 ? ' · ' + secs : ''}</small>`;
+    m = `${playerName(S, who)}${p.again ? ' draws again' : "'s turn"}<small>${S.seats && S.seats[who] && S.seats[who].bot ? 'Drawing a card' : 'Draw a card on your phone'}${secs <= 10 ? ' · ' + secs : ''}</small>`;
   else if (p.phase === 'pick')
-    m = `${nm(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : (/^(8|11)$/.test(String(p.card)) ? 'an ' : 'a ') + p.card}<small class="sxdoes">${esc((CARD[p.card] || [])[1] || 'Picking a move')}</small>`;
+    m = `${playerName(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : (/^(8|11)$/.test(String(p.card)) ? 'an ' : 'a ') + p.card}<small class="sxdoes">${esc((CARD[p.card] || [])[1] || 'Picking a move')}</small>`;
   else if (p.phase === 'none' && lt)
-    m = `${nm(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : (/^(8|11)$/.test(String(lt.card)) ? 'an ' : 'a ') + lt.card}<small>No move with that card${lt.card === 2 ? '. Draws again' : ''}</small>`;
+    m = `${playerName(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : (/^(8|11)$/.test(String(lt.card)) ? 'an ' : 'a ') + lt.card}<small>No move with that card${lt.card === 2 ? '. Draws again' : ''}</small>`;
   else if (lt)
-    m = `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}<small>${lt.bumped && lt.bumped.length ? lt.bumped.map(b => nm(S, b.p)).join(', ') + ' back to Start!' : lt.slide ? 'Down the slide!' : esc((lt.t || '').replace(/^./, c => c.toUpperCase()))}</small>`;
+    m = `${playerName(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}<small>${lt.bumped && lt.bumped.length ? lt.bumped.map(b => playerName(S, b.p)).join(', ') + ' back to Start!' : lt.slide ? 'Down the slide!' : esc((lt.t || '').replace(/^./, c => c.toUpperCase()))}</small>`;
   const c = p.phase === 'draw' ? null : p.card,
     fk = p.gid + ':' + p.left + ':' + c;
   if (fk !== fK) {
@@ -1186,7 +1180,7 @@ function sideHTML(S) {
   const fE = performance.now() - fT;
   return `<div class="lsb-title"><b>Sorry!</b><span>${p.np} pawns each · ${p.left} cards left</span></div>
       <div class="sxmid"${c != null && fE < 510 ? ` style="--fd:-${Math.round(fE)}ms"` : ''}>${cardHTML(c, c != null && fE < 510 ? 'flip' : '')}<div class="sxmsg">${m}</div></div>
-      <div class="lsb-col-list">${P.map(s => `<div class="lsb-chip ${(s === who && p.phase !== 'anim') || (p.phase === 'anim' && lt && lt.by === s) ? 'up' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><span class="pz">${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</span><em>${p.pawns[s].filter(v => v === HOME).length}</em></div>`).join('')}</div>`;
+      <div class="lsb-col-list">${P.map(s => `<div class="lsb-chip ${(s === who && p.phase !== 'anim') || (p.phase === 'anim' && lt && lt.by === s) ? 'up' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span><span class="pz">${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</span><em>${p.pawns[s].filter(v => v === HOME).length}</em></div>`).join('')}</div>`;
 }
 
 // Sorry!: the board in 3D
@@ -1561,12 +1555,7 @@ function build3(el, T, S) {
     ring.visible = !!ghost;
     g.add(ring);
     g.userData.ring = ring;
-    if (st && !ghost && window.GameItems)
-      try {
-        GameItems.pawnDeco(T, g, col, st, toon, outl);
-      } catch (error) {
-        report(error);
-      }
+    if (st && !ghost && window.GameItems) attempt(() => GameItems.pawnDeco(T, g, col, st, toon, outl));
     scene.add(g);
     return g;
   }
@@ -1574,7 +1563,9 @@ function build3(el, T, S) {
   p.P.forEach(s =>
     p.pawns[s].forEach((v, i) => {
       pw[s + i] = (g => pawn(g.col, i, false, g.st))(
-        window.GameItems ? GameItems.forSeat(S, s, 'pawn', colOf(S, s), colOf, true) : { col: colOf(S, s), st: '' },
+        window.GameItems
+          ? GameItems.forSeat(S, s, 'pawn', playerColor(S, s), playerColor, true)
+          : { col: playerColor(S, s), st: '' },
       );
     }),
   );
@@ -1615,32 +1606,24 @@ function frame(el, S) {
   if (!p || !p.P) return;
   if (p.phase === 'setup') {
     if (el.__G) {
-      try {
-        el.__G.R.dispose();
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => el.__G.R.dispose());
       el.__G = null;
     }
     return paint(
       el,
       `<div class="sxtv"><div class="sxset"><div class="sxset-ban">Sorry!</div><p>Draw a card, move a pawn, bump them back to Start.</p>
-      <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
+      <div class="ppl">${p.P.map(s => `<div style="--pc:${playerColor(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span></div>`).join('')}</div>
       <p>${p.K === 5 ? 'Five players: the five-sided board' : 'The classic board'} · ${p.np} pawns each</p>
       <div class="how"><div><b>Draw</b>Tap Draw on your phone when it's your turn</div><div><b>Move</b>Pick a move on your phone, then tap Move</div><div><b>Home</b>First to get every pawn home wins</div></div>
-      <p class="sxset-go">${nm(S, p.P[0])} picks how many pawns and starts on their phone</p></div></div>`,
+      <p class="sxset-go">${playerName(S, p.P[0])} picks how many pawns and starts on their phone</p></div></div>`,
     );
   }
-  const key = p.K + ':' + p.P.join(',') + ':' + p.np + ':' + p.P.map(s => colOf(S, s)).join(',');
+  const key = p.K + ':' + p.P.join(',') + ':' + p.np + ':' + p.P.map(s => playerColor(S, s)).join(',');
   if (!el.querySelector('.sxtv.play') || el.__key !== key) {
     el.__key = key;
-    el.__hk = null;
+    el.drawnPage = null;
     if (el.__G) {
-      try {
-        el.__G.R.dispose();
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => el.__G.R.dispose());
       el.__G = null;
     }
     L.paint(
@@ -1784,9 +1767,9 @@ function frame(el, S) {
         const [X, Z] = P3(a[0], a[1]);
         g.position.set(X, 0, Z);
         g.children.forEach(m => {
-          if (m.material && m.material.color && m !== g.userData.ring) m.material.color.set(colOf(S, p.turn));
+          if (m.material && m.material.color && m !== g.userData.ring) m.material.color.set(playerColor(S, p.turn));
         });
-        g.userData.ring.material.color.set(colOf(S, p.turn));
+        g.userData.ring.material.color.set(playerColor(S, p.turn));
         g.userData.ring.scale.setScalar(1 + Math.sin(now * 6) * 0.12);
       }
     });
@@ -1813,7 +1796,7 @@ function frame(el, S) {
       if (!at) return;
       const [X, Z] = P3(at[0], at[1]);
       m.position.set(X, 0.04, Z);
-      m.material.color.set(colOf(S, p.turn));
+      m.material.color.set(playerColor(S, p.turn));
       m.scale.setScalar(1 + 0.45 * Math.max(0, Math.sin(now * 6 - k * 0.7)));
     });
     G.R.render(G.scene, G.cam);
@@ -1862,7 +1845,7 @@ function frame(el, S) {
             if (sl) {
               L.paint(
                 sl,
-                `<div class="sxslam-in">${lt.bumped.map(b => `<span style="--pc:${colOf(S, b.p)}">${L.av(b.p)}</span>`).join('')}<div><b>SORRY!${'\u200b'.repeat(7)}</b><em>${L.andList(lt.bumped.map(b => nm(S, b.p)))} back to Start</em></div></div>`,
+                `<div class="sxslam-in">${lt.bumped.map(b => `<span style="--pc:${playerColor(S, b.p)}">${L.av(b.p)}</span>`).join('')}<div><b>SORRY!${'\u200b'.repeat(7)}</b><em>${L.andList(lt.bumped.map(b => playerName(S, b.p)))} back to Start</em></div></div>`,
               );
               clearTimeout(el.__slT);
               el.__slT = setTimeout(() => {
@@ -1916,11 +1899,7 @@ L.game('tvsorry', {
         const g = el.__G;
         el.__G = null;
         el.__key = null;
-        try {
-          g && g.R.dispose();
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => g?.R.dispose());
         return;
       }
       el.__rt = performance.now();
@@ -1940,13 +1919,13 @@ L.game('tvsorry', {
         `<div class="sxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'All your pawns are home!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
       );
     if (!p.P.includes(me)) return paint(el, `<div class="sxwait"><b>Watch the TV</b><span>Sorry! is on</span></div>`);
-    const col = colOf(S, me),
+    const col = playerColor(S, me),
       mine = `<div class="sxmine" style="--pc:${col}">${p.pawns[me].map((v, i) => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}">${i + 1}</i>`).join('')}</div>`;
     if (p.phase === 'setup') {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="sxwait">${L.fig(me, 'happy')}<b>Sorry!</b><span>${nm(S, p.P[0])} picks how many pawns and starts.</span></div>`,
+          `<div class="sxwait">${L.fig(me, 'happy')}<b>Sorry!</b><span>${playerName(S, p.P[0])} picks how many pawns and starts.</span></div>`,
         );
       return paint(
         el,
@@ -1983,15 +1962,15 @@ L.game('tvsorry', {
     const lt = p.last,
       txt =
         p.phase === 'draw' || p.phase === 'pick'
-          ? `${nm(S, p.turn)}'s turn`
+          ? `${playerName(S, p.turn)}'s turn`
           : lt
-            ? `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}`
+            ? `${playerName(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}`
             : '';
     const home = p.pawns[me].filter(v => v === HOME).length,
       line =
         p.phase === 'anim' && lt
           ? lt.bumped && lt.bumped.length
-            ? `${L.andList(lt.bumped.map(b => (b.p === me ? 'You' : nm(S, b.p))))} back to Start!`
+            ? `${L.andList(lt.bumped.map(b => (b.p === me ? 'You' : playerName(S, b.p))))} back to Start!`
             : esc((lt.t || '').replace(/^./, c => c.toUpperCase()))
           : p.phase === 'draw'
             ? 'Drawing a card'
@@ -2002,7 +1981,7 @@ L.game('tvsorry', {
       return paint(
         el,
         `<div class="sxwatch"><div class="sxnow">${cardHTML(p.phase === 'draw' ? null : p.card)}<div><b>${txt}</b><span>${line}</span></div></div>
-          <div class="sxrace">${p.P.map(s => `<div class="${s === p.turn ? 'up' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${s === me ? 'You' : nm(S, s)}</span><em>${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</em></div>`).join('')}</div></div>`,
+          <div class="sxrace">${p.P.map(s => `<div class="${s === p.turn ? 'up' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<span>${s === me ? 'You' : playerName(S, s)}</span><em>${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</em></div>`).join('')}</div></div>`,
       );
     return paint(
       el,
@@ -2015,7 +1994,7 @@ L.game('tvsorry', {
     if (a === 'sx-go') L.g('go');
     if (a === 'sx-draw') {
       L.g('draw');
-      L.buzz && L.buzz(20);
+      L.buzz?.(20);
     }
     if (a === 'sx-sel') {
       const el = document.getElementById('gm'),
@@ -2023,14 +2002,14 @@ L.game('tvsorry', {
       if (el) {
         el.__sxSel = +d.i;
         el.__sxSelK = S.pub.dl;
-        el.__hk = null;
+        el.drawnPage = null;
         GameViews.tvsorry.ph(el, S);
       }
       L.g('sel', { i: +d.i });
     }
     if (a === 'sx-go2') {
       L.g('go', { i: +d.i });
-      L.buzz && L.buzz([20, 30, 40]);
+      L.buzz?.([20, 30, 40]);
     }
   },
 });

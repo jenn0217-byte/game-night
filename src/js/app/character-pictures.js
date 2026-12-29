@@ -166,12 +166,10 @@
           setTimeout(t, 1000);
           return;
         }
-        try {
+        attempt(() => {
           const V = window.BotGames;
           if (V && V.face) V.face();
-        } catch (e) {
-          report(e);
-        }
+        });
         setTimeout(t2, 1000);
       },
       t2 = () => {
@@ -219,12 +217,10 @@
       if (!CHg || !CHg.get) return;
       const seats = Object.keys(window.chars || {}).concat(['p1', 'p2']);
       for (const p of new Set(seats)) {
-        try {
+        attempt(() => {
           CHg.mini(p);
           CHg.full(p, 'happy');
-        } catch (e) {
-          report(e);
-        }
+        });
       }
     } catch (e) {
       report(e);
@@ -263,11 +259,7 @@
             const s = j.fill();
             if (s) el.outerHTML = s;
           }
-          try {
-            window.dispatchEvent(new CustomEvent('ch3d', { detail: j.k }));
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => window.dispatchEvent(new CustomEvent('ch3d', { detail: j.k })));
         })
         .catch(e => console.warn('3D picture', e && e.message));
     (window.requestIdleCallback && queue.length < 4

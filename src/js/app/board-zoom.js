@@ -41,7 +41,7 @@ function boardZoom(g) {
   };
   /* buttons and double-tap ease (time-based CSS transition), not under Reduce Motion */
   const BZTR = 'transform .22s cubic-bezier(.22,.8,.3,1)';
-  let rm = GN_RM;
+  let rm = LESS_MOTION;
   if (!rm && !el._bzI) {
     el._bzI = 1;
     el.style.transition = BZTR;

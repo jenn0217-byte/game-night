@@ -114,17 +114,9 @@
       const tm = G.fin.time;
       if (!T.best || tm < T.best.t) {
         T.rec.push([Math.round(d.tot + E.PZ), +d.x.toFixed(2)]);
-        try {
-          Saved.set(GH + T.trk, JSON.stringify({ t: +tm.toFixed(2), p: T.rec }));
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => Saved.set(GH + T.trk, JSON.stringify({ t: +tm.toFixed(2), p: T.rec })));
 
-        try {
-          E.pop(G, 'NEW RECORD!', '#FFD24A', 64);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => E.pop(G, 'NEW RECORD!', '#FFD24A', 64));
       }
     }
   };
@@ -166,11 +158,7 @@
       }
       P.done = 1;
       P.t0 = G.fin.t;
-      try {
-        E.KA.sfx('fin', { place: K.rank(P) });
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => E.KA.sfx('fin', { place: K.rank(P) }));
       return true;
     }
     return G.fin.t - P.t0 < 1.5;

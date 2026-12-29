@@ -105,11 +105,7 @@ const dnPickF = (S, k, f) => {
 };
 function dnMe2(c, S, t, h, y, al) {
   let im = null;
-  try {
-    im = DanceSteps.get(CH.get(me));
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (im = DanceSteps.get(CH.get(me))));
   if (!im) return 0;
   const b = S.res ? 0 : S.t > 0 && !S.pick ? S.t / S.b : t / 520,
     k = Math.floor(b),
@@ -200,7 +196,7 @@ D.tapLane = function (S, p) {
     }
   }
   if (!audio()) {
-    r ? gnFx('pop', { vol: 0.4, pitch: 1 + l * 0.12 }) : gnFx('tick', { vol: 0.25 });
+    r ? playEffect('pop', { vol: 0.4, pitch: 1 + l * 0.12 }) : playEffect('tick', { vol: 0.25 });
   }
 };
 D.up = function (S, p) {
@@ -259,7 +255,7 @@ D.stepArrows = function (S, dt) {
   if (bi !== S.bi && S.t > 0) {
     S.bi = bi;
     if (!A) {
-      gnFx(bi % 2 ? 'tok' : 'thunk', { vol: 0.35, pitch: bi % 4 === 0 ? 0.8 : 1 });
+      playEffect(bi % 2 ? 'tok' : 'thunk', { vol: 0.35, pitch: bi % 4 === 0 ? 0.8 : 1 });
     }
   }
   for (const n of S.notes) {
@@ -319,7 +315,7 @@ function results(S, clear) {
                 ? 'C'
                 : 'D';
   S.res = { at: performance.now(), clear, gr, pct, fc: clear && !S.jc.MISS && !S.jc.NG };
-  gnFx(clear ? 'win' : 'lose');
+  playEffect(clear ? 'win' : 'lose');
 }
 D.hud = S => (S.pick ? 'Get ready' : S.combo > 2 ? `${S.combo} combo` : `${Math.max(0, Math.ceil(S.len - S.t))}s`);
 
@@ -347,7 +343,7 @@ D.hud = S => (S.pick ? 'Get ready' : S.combo > 2 ? `${S.combo} combo` : `${Math.
     'Long combos score more. Missing too many ends the song early.',
   ];
   let RM85 = null;
-  const rm = () => RM85 ?? (RM85 = GN_RM);
+  const rm = () => RM85 ?? (RM85 = LESS_MOTION);
   const O = (w, h, f) => {
     const k = ARS.k * ARS.dpr,
       q = document.createElement('canvas');

@@ -231,7 +231,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
     const R = R0 || S.endRes,
       g = g0 || S.endG;
     if (!R || !g || !ARS || ARS.S !== S) return;
-    gnFx('pop', { pitch: k === 'next' ? 1.15 : 1 });
+    playEffect('pop', { pitch: k === 'next' ? 1.15 : 1 });
     ARS.done = 1;
     S.over = true;
     ARS = null;
@@ -261,7 +261,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
       S.endHit = { k: b.k, t: performance.now() };
       if (b.k === 'resume') {
         S.phase = 'play';
-        gnFx('pop');
+        playEffect('pop');
         return;
       }
       const g = cur(),
@@ -271,7 +271,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
         go(S, 'retry', { lv: dn.lv, mode: dn.mode }, g);
         return;
       }
-      gnFx('pop', { pitch: 0.8 });
+      playEffect('pop', { pitch: 0.8 });
       S.phase = 'play';
       const t = document.createElement('button');
       t.dataset.force = '1';
@@ -346,7 +346,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
         });
         if (!FX.conf) {
           FX.conf = 1;
-          gnFx('win');
+          playEffect('win');
         }
       }
     }
@@ -399,7 +399,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
       if (on) {
         if (!FX['s' + k]) {
           FX['s' + k] = 1;
-          gnFx('ding', { pitch: 1 + k * 0.14 });
+          playEffect('ding', { pitch: 1 + k * 0.14 });
           navigator.vibrate(18);
         }
         c.save();
@@ -428,7 +428,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
       shown = Math.round(S.score * ce2);
     if (e > 250 && e < 900 && (!FX.tk || now - FX.tk > 90)) {
       FX.tk = now;
-      gnFx('tick', { vol: 0.25, pitch: 1.2 + ce2 * 0.5 });
+      playEffect('tick', { vol: 0.25, pitch: 1.2 + ce2 * 0.5 });
     }
     c.font = dnF(8, 900);
     c.fillStyle = HUDT.ink;
@@ -592,7 +592,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
     GD.act = async function (a, t, g) {
       const S = ARS && ARS.dn && ARS.S;
       if (/^diner-(go|lvl|rest|levels|back|solo|co|buy)$/.test(a)) {
-        gnFx('tick', { pitch: a === 'diner-go' ? 1.2 : 1 });
+        playEffect('tick', { pitch: a === 'diner-go' ? 1.2 : 1 });
       }
       if ((a === 'diner-solo' || a === 'diner-co') && !window.dinerWarmed) {
         window.dinerWarmed = 1;
@@ -623,7 +623,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
         S.phase = 'pause';
         S.pauseAt = performance.now();
         S.drag = null;
-        gnFx('tick');
+        playEffect('tick');
         return;
       }
       return a0.call(this, a, t, g);
@@ -680,7 +680,7 @@ window.dinerHudByPause = (c, S, L, W, t) => {
 /* screen shake: shake the game itself when it fills the screen, so the picture never jumps to the side */
 const dnImpact = k => {
   const cv = document.getElementById('arccv');
-  gnImpact(k, cv && cv.style.position === 'fixed' ? cv : undefined);
+  hitFeel(k, cv && cv.style.position === 'fixed' ? cv : undefined);
 };
 /* level select: every control at least 44 px tall */
 (() => {
@@ -717,7 +717,7 @@ const dnImpact = k => {
     e => {
       const b = e.target && e.target.closest && e.target.closest('#view button[disabled][data-act^="diner-"]');
       if (!b) return;
-      gnFx('tok', { vol: 0.3, pitch: 0.6 });
+      playEffect('tok', { vol: 0.3, pitch: 0.6 });
       b.classList.remove('dnno');
       void b.offsetWidth;
       b.classList.add('dnno');

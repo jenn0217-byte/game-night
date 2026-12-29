@@ -13,11 +13,9 @@
     setTimeout(go, 140);
   };
   const mark = s => {
-    try {
+    attempt(() => {
       if (STG.log.length < 200) STG.log.push([s, Math.round(P())]);
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   let touchT = 0;
   const NCLS = ['gnstg', 'gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6'];
@@ -78,29 +76,24 @@
     const poll = () => {
       if (STG.wait !== id) return;
       let g = null;
-      try {
-        g = games.find(x => x.id === id);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (g = games.find(x => x.id === id)));
       if (!g && P() - t0 < 2500) {
         setTimeout(poll, 8);
         return;
       }
       STG.wait = null;
       let ok = false;
-      try {
-        ok =
-          !!g &&
-          g.type === W.k &&
-          (W.inGame
-            ? route.screen === 'game' && route.id === W.from
-            : W.home
-              ? route.screen === 'home' && !ui.modal
-              : route.screen === 'home' && ui.modal === 'new-' + W.k);
-      } catch (e) {
-        report(e);
-      }
+      attempt(
+        () =>
+          (ok =
+            !!g &&
+            g.type === W.k &&
+            (W.inGame
+              ? route.screen === 'game' && route.id === W.from
+              : W.home
+                ? route.screen === 'home' && !ui.modal
+                : route.screen === 'home' && ui.modal === 'new-' + W.k)),
+      );
       if (!ok) {
         if (STG.pre) STG.cancel();
         goP.apply(self, args);
@@ -109,11 +102,7 @@
       try {
         run(id, g, W, self, args);
       } catch (e) {
-        try {
-          console.error(e);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => console.error(e));
         bail();
         goP.apply(self, args);
       }
@@ -123,12 +112,10 @@
   function bail() {
     const c = document.getElementById('gnstgc');
     if (c) c.remove();
-    try {
+    attempt(() => {
       const v = document.getElementById('view');
       if (v) v.classList.remove(...NCLS);
-    } catch (e) {
-      report(e);
-    }
+    });
     STG.run = null;
     STG.pre = null;
   }
@@ -136,32 +123,29 @@
    * the cover: the game's table slides in over everything like any screen change (compositor only);
    * Reduce Motion: a short fade
    */
-  const FIN = () => (GN_RM ? 100 : 250);
+  const FIN = () => (LESS_MOTION ? 100 : 250);
   function cover(st) {
     const c = document.createElement('div');
     c.id = 'gnstgc';
     c.setAttribute('aria-hidden', 'true');
     c.style.background = st.bg || 'var(--bg,#fff)';
-    try {
+    attempt(() => {
       if (st.scene) {
         const h = st.scene();
         if (h) c.innerHTML = h;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     document.body.appendChild(c);
-    try {
-      if (GN_RM) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FIN(), easing: 'ease-out', fill: 'both' });
+    attempt(() => {
+      if (LESS_MOTION)
+        c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FIN(), easing: 'ease-out', fill: 'both' });
       else
         c.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], {
           duration: FIN(),
           easing: 'cubic-bezier(.2,.8,.2,1)',
           fill: 'both',
         });
-    } catch (e) {
-      report(e);
-    }
+    });
     return { c, t0: P(), k: null };
   }
   /*
@@ -241,7 +225,7 @@
    * watch) also waits for that frame
    */
   const EXTRA = {};
-  const bookkeeping = { achCheck, gnBadge, netBar, shellNotify, hereBeat, pushWatch };
+  const bookkeeping = { achCheck, updateBadge, netBar, shellNotify, hereBeat, pushWatch };
   for (const n in bookkeeping) {
     EXTRA[n] = around(bookkeeping[n], next => {
       const R = STG.run;
@@ -264,18 +248,14 @@
     STG.runs++;
     mark('cover');
     const fin = FIN(),
-      fout = GN_RM ? 120 : 180,
+      fout = LESS_MOTION ? 120 : 180,
       c = pr.c;
     const steps = [];
     /* Home goes, the page takes the game's chrome */
     /* the sheet (or the result card) goes, then Home, each in its own frame */
     steps.push(() => {
       mark('sheet off');
-      try {
-        closeModal();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => closeModal());
       document.querySelectorAll('body>.chres').forEach(e => e.remove());
     });
     steps.push(() => {
@@ -290,11 +270,9 @@
     /* the game view, heavy blocks not displayed yet */
     steps.push(() => {
       mark('go');
-      try {
+      attempt(() => {
         if (R.from && st.beforeGo) st.beforeGo(R.from, g);
-      } catch (e) {
-        report(e);
-      }
+      });
       R.inGo = 1;
       const t0 = P();
       try {
@@ -309,43 +287,26 @@
       steps.push(() => {
         mark('step');
         let g2 = g;
-        try {
-          g2 = cur() || g;
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (g2 = cur() || g));
         f(g2, R);
       });
     steps.push(() => {
       mark('tint');
       if (R.tint) {
         R.tint = 0;
-        try {
-          tintP();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => tintP());
       }
       if (R.ex) {
         const ex = R.ex;
         R.ex = null;
-        for (const n of ex)
-          try {
-            EXTRA[n]();
-          } catch (e) {
-            report(e);
-          }
+        for (const n of ex) attempt(() => EXTRA[n]());
       }
     });
     /* blocks on one per frame; st.at[i] = work that needs blocks 1..i on the page (a measured fit), run right after block i */
     const runF = f => () => {
       mark('at');
       let g2 = g;
-      try {
-        g2 = cur() || g;
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (g2 = cur() || g));
       f(g2, R);
     };
     for (let i = 1; i <= n; i++) {
@@ -360,40 +321,27 @@
       if (ended) return;
       ended = 1;
       mark('end');
-      try {
-        c.remove();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => c.remove());
       if (STG.run === R) STG.run = null;
-      try {
-        v.classList.remove(...NCLS);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => v.classList.remove(...NCLS));
       if (R.pend) {
         R.pend = 0;
         nf(() => {
-          try {
-            render();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => render());
         });
       }
     };
     steps.push(() => {
       mark('uncover');
       let a = null;
-      try {
-        a = c.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: fout,
-          easing: 'cubic-bezier(.4,0,.6,1)',
-          fill: 'both',
-        });
-      } catch (e) {
-        report(e);
-      }
+      attempt(
+        () =>
+          (a = c.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: fout,
+            easing: 'cubic-bezier(.4,0,.6,1)',
+            fill: 'both',
+          })),
+      );
       if (a) {
         a.onfinish = end;
         a.oncancel = end;
@@ -405,11 +353,9 @@
       lastT = 0,
       fast = 0;
     R.flush = () => {
-      try {
+      attempt(() => {
         if (STG.run === R) next();
-      } catch (e) {
-        report(e);
-      }
+      });
     };
     const one = () => {
       const f = steps[i++];
@@ -417,13 +363,9 @@
         f();
         return true;
       } catch (e) {
-        try {
-          console.error(e);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => console.error(e));
         i = steps.length;
-        try {
+        attempt(() => {
           if (route.screen !== 'game' || route.id !== id) {
             R.inGo = 1;
             try {
@@ -432,14 +374,8 @@
               R.inGo = 0;
             }
           }
-        } catch (e) {
-          report(e);
-        }
-        try {
-          v.classList.add('gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6');
-        } catch (e) {
-          report(e);
-        }
+        });
+        attempt(() => v.classList.add('gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6'));
         end();
         return false;
       }
@@ -455,7 +391,7 @@
         end();
         return;
       }
-      if (i === 0 && t - R.t0 < (GN_RM ? fin + 8 : fin * 0.62)) {
+      if (i === 0 && t - R.t0 < (LESS_MOTION ? fin + 8 : fin * 0.62)) {
         nf(next);
         return;
       } // the cover must be (all but a few px) in place before anything under it changes
@@ -486,7 +422,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && STG.run) {
       const R = STG.run;
-      R.flush && R.flush();
+      R.flush?.();
     }
   });
 
@@ -526,24 +462,18 @@
       return;
     }
     const j = jobs.shift();
-    try {
-      j();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => j());
     if (jobs.length) pumpT = setTimeout(() => nf(pump), 0);
   }
   function warmEnd(tok) {
     if (!STG.warmOn || (tok && STG.warmOn !== tok)) return;
     const k = STG.warmOn.k;
     STG.warmOn = null;
-    try {
+    attempt(() => {
       const m = document.getElementById('modal');
       if (ui.modal === 'new-' + k && m && m.classList.contains('gnwarmm')) closeModal();
       if (m) m.classList.remove('gnwarmm');
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   function sheetJob(k) {
     return () => {
@@ -575,11 +505,7 @@
     const out = [
       () => {
         let h = '';
-        try {
-          h = st.warm();
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => (h = st.warm()));
         if (!h) return;
         d = document.createElement('div');
         d.id = 'gnwarmv';
@@ -600,11 +526,7 @@
       if (d) {
         const x = d;
         setTimeout(() => {
-          try {
-            x.remove();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => x.remove());
           if (STG.warmV === x) STG.warmV = null;
           STG.warmed = (STG.warmed || 0) + 1;
           mark('warm done ' + k);
@@ -614,16 +536,14 @@
     return out;
   }
   function warmBoot() {
-    try {
+    attempt(() => {
       for (const k of Object.keys(G)) {
         const st = G[k] && G[k].stage;
         if (!st || st.off) continue;
         if (st.warmSheet) jobs.push(sheetJob(k));
         if (st.warm) for (const j of sceneJobs(k)) jobs.push(j);
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     if (jobs.length && !pumpT) pumpT = setTimeout(pump, 20);
   }
   /* anything the player does ends a warm-up at once */
@@ -646,11 +566,9 @@
   );
 
   around(openModal, (next, ...args) => {
-    try {
+    attempt(() => {
       if (STG.warmOn) warmEnd();
-    } catch (e) {
-      report(e);
-    }
+    });
     return next(...args);
   });
   STG.boot = () => {

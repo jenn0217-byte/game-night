@@ -16,11 +16,7 @@ window.SnowmanStack = function (E) {
     GND = PH ? H - 128 : 810,
     LY = PH ? 158 : 145;
   const sfx = k => {
-    try {
-      E.sfx(k);
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => E.sfx(k));
   };
   /* art */
   const ART = E.snowBase || 'games/snowart/',
@@ -159,8 +155,7 @@ window.SnowmanStack = function (E) {
       q.fillStyle = '#dfe8f8';
       q.fillRect(0, GND - 30, W, H - GND + 30);
     }
-    let sd = 11;
-    const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const rn = L.randomFrom(11);
     for (let i = 0; i < 130; i++) {
       const x = rn() * W,
         y = rn() * 440,

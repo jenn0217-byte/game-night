@@ -1,6 +1,6 @@
 // 140 labels ask for Nunito, which was never loaded (Arial showed). Same name, app font.
 (() => {
-  try {
+  attempt(() => {
     let t = '';
     for (const s of document.styleSheets) {
       let R;
@@ -20,7 +20,5 @@
       document.head.appendChild(e);
       ['800 12px Nunito', '600 12px Nunito'].forEach(f => document.fonts.load(f));
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 })();

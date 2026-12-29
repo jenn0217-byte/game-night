@@ -12,7 +12,7 @@
  *    covers (txt|car/home|amt),
  *    F you're fired, K mid-life crisis, N night school (optional)
  */
-const LP_SP = [
+const LIFE_SP = [
   '$-5|Buy textbooks',
   'L|Make the dean’s list',
   '$-10|Spring break trip',
@@ -104,7 +104,7 @@ const LP_SP = [
     txt: f[1] || (t === 'P' ? 'Pay Day' : t === 'D' ? 'Taxes due' : ''),
   };
 });
-const LP_COLLEGE = [
+const LIFE_COLLEGE = [
   ['Doctor', 100],
   ['Lawyer', 90],
   ['Engineer', 80],
@@ -114,7 +114,7 @@ const LP_COLLEGE = [
   ['Teacher', 50],
   ['Journalist', 60],
 ];
-const LP_CAREER = [
+const LIFE_CAREER = [
   ['Salesperson', 50],
   ['Hair Stylist', 40],
   ['Mechanic', 45],
@@ -124,12 +124,12 @@ const LP_CAREER = [
   ['Chef', 45],
   ['Pilot', 65],
 ];
-const LP_DEGJOBS = LP_COLLEGE.map(c => c[0]),
-  LP_JOBS = LP_CAREER.map(c => c[0]);
-const LP_SAL_DEG = [50, 60, 70, 80, 90, 100, 110, 120],
-  LP_SAL = [30, 40, 50, 60, 70, 80, 90];
+const LIFE_DEGJOBS = LIFE_COLLEGE.map(c => c[0]),
+  LIFE_JOBS = LIFE_CAREER.map(c => c[0]);
+const LIFE_SAL_DEG = [50, 60, 70, 80, 90, 100, 110, 120],
+  LIFE_SAL = [30, 40, 50, 60, 70, 80, 90];
 /* each career pays in its own real-world range (thousands a year); 3 salary cards are dealt from it, in $5K steps */
-const LP_PAY = {
+const LIFE_PAY = {
   Doctor: [95, 120],
   Lawyer: [85, 115],
   Engineer: [75, 100],
@@ -147,10 +147,10 @@ const LP_PAY = {
   Chef: [35, 55],
   Pilot: [55, 85],
 };
-const lpDegree = v => v.path === 'college';
-const lpTax = v => (v.career ? Math.max(5, Math.round((v.career[1] * 0.2) / 5) * 5) : 0);
-const lpHomeIns = h => (h ? Math.max(10, Math.round((h.buy * 0.15) / 5) * 5) : 0);
-const LP_HOUSES = [
+const lifeDegree = v => v.path === 'college';
+const lifeTax = v => (v.career ? Math.max(5, Math.round((v.career[1] * 0.2) / 5) * 5) : 0);
+const lifeHomeIns = h => (h ? Math.max(10, Math.round((h.buy * 0.15) / 5) * 5) : 0);
+const LIFE_HOUSES = [
   ['Mobile Home', 40],
   ['Starter Home', 60],
   ['Condo', 75],
@@ -161,9 +161,9 @@ const LP_HOUSES = [
   ['Beach House', 200],
   ['Mansion', 300],
 ];
-const LP_TILES = [50, 100, 100, 150, 150, 200, 250, 50, 100, 200, 250, 150, 100, 50, 200];
+const LIFE_TILES = [50, 100, 100, 150, 150, 200, 250, 50, 100, 200, 250, 150, 100, 50, 200];
 /* each Life tile is a life achievement; the name comes from its value and how many of that value you already hold */
-const LP_TILE_NAMES = {
+const LIFE_TILE_NAMES = {
   50: ['Learned to bake bread', 'Ran a 5K', 'Planted a tree', 'Read 100 books', 'Learned to knit'],
   100: [
     'Adopted a rescue dog',
@@ -176,15 +176,15 @@ const LP_TILE_NAMES = {
   200: ['Wrote a novel', 'Opened a bakery', 'Won a science prize', 'Coached a winning team', 'Built a school'],
   250: ['Won the Nobel Prize', 'Cured a disease', 'Saved the rainforest', 'Became an astronaut', 'Won an Olympic gold'],
 };
-const lpTileNames = tiles => {
+const lifeTileNames = tiles => {
   const seen = {};
   return (tiles || []).map(v => {
-    const L = LP_TILE_NAMES[v] || ['Life achievement'],
+    const L = LIFE_TILE_NAMES[v] || ['Life achievement'],
       k = (seen[v] = (seen[v] || 0) + 1);
     return L[(k - 1) % L.length];
   });
 };
-const lpNet = pl =>
+const lifeNet = pl =>
   pl.cash + (pl.house ? pl.house.sale : 0) + (pl.tiles || []).reduce((a, b) => a + b, 0) - Math.round(pl.loans * 1.25);
 setTimeout(() => {
   const W = g => (g.winner === 'p1' || g.winner === 'p2' ? g.winner : me || 'p1'),
@@ -192,13 +192,15 @@ setTimeout(() => {
   G.life.resLine = g => {
     const w = W(g),
       l = other(w),
-      a = lpNet(g.pl[w]),
-      b = lpNet(g.pl[l]);
-    return g.winner === 'tie' ? 'Both ' + lpMoney(a) : lb(w) + ' ' + lpMoney(a) + ' · ' + lb(l) + ' ' + lpMoney(b);
+      a = lifeNet(g.pl[w]),
+      b = lifeNet(g.pl[l]);
+    return g.winner === 'tie'
+      ? 'Both ' + lifeMoney(a)
+      : lb(w) + ' ' + lifeMoney(a) + ' · ' + lb(l) + ' ' + lifeMoney(b);
   };
 }, 0);
-const lpK = v => lpMoney(v);
-const lpRepay = pl => {
+const lifeK = v => lifeMoney(v);
+const lifeRepay = pl => {
   if (!pl.loans || !pl.career) return 0;
   const r = Math.min(
     pl.loans,
@@ -211,7 +213,7 @@ const lpRepay = pl => {
   }
   return r;
 };
-const lpFix = pl => {
+const lifeFix = pl => {
   while (pl.cash < 0) {
     pl.cash += 20;
     pl.loans += 20;

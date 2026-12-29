@@ -729,7 +729,7 @@ G.who = {
       const i = +t.dataset.i,
         mine = { ...((g.down && g.down[me]) || {}) },
         d = !!mine[i];
-      gnFx('clack', { pitch: d ? 1.15 : 1 });
+      playEffect('clack', { pitch: d ? 1.15 : 1 });
       /* flip it right away under the finger, then save */
       mine[i] = d ? 0 : 1;
       t.classList.toggle('down', !d);

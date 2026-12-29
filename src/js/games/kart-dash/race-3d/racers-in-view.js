@@ -72,7 +72,7 @@ function drawRivals(X, { G, d, t, dt, SEG, TR, st, cpuL, VPRE, live }) {
     R.lastPos = A1.p.clone();
     R.name = C.name;
     R.colr = C.col;
-    R.named = !!(C.rem || C.toBeat);
+    R.rem = !!C.rem;
   }
 }
 
@@ -158,11 +158,7 @@ function lookBack(me, t, st) {
 function moveDrivers() {
   const nw = performance.now();
   if (nw - (V.lastTick || 0) > 6) {
-    try {
-      G3.tick(Math.min(0.05, (nw - (V.lastTick || nw - 16)) / 1000));
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => G3.tick(Math.min(0.05, (nw - (V.lastTick || nw - 16)) / 1000)));
     V.lastTick = nw;
   }
 }

@@ -7,10 +7,7 @@
  * gallows (a wrong guess draws the next part), the letters tried, and everyone's points. Phones: on
  * your turn pick a letter or solve.
  */
-const { esc } = L;
-const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-const nm = (S, s) => esc((S.names || {})[s] || s);
-const isBot = (S, s) => !!(S.seats && S.seats[s] && S.seats[s].bot);
+const { esc, playerColor, playerName, isComputer } = L;
 
 addStyles(`
 /* Hangman: how the TV and the phones look */
@@ -265,11 +262,7 @@ html.ingame:has(.hgtv) #bubble {
 }
 `);
 // Hangman: the gallows and the figure
-const paint = (el, h) => {
-  if (el.__hk === h && el.firstChild) return false;
-  el.__hk = h;
-  return L.paint(el, h);
-};
+const { paintOnce } = L;
 /*
  * Hangman: the real drawing. Chalk gallows and a stick figure, one part for each wrong guess: head,
  * body, arms, legs. m wrong guesses, prev how many were drawn before, state '' | 'lost' | 'won',
@@ -739,11 +732,7 @@ const gxRM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function gxOff() {
   if (!GX.el) return;
   document.documentElement.classList.remove('hyxon', 'hgxon');
-  try {
-    GX.el.remove();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => GX.el.remove());
   GX.el = null;
 }
 function gxOn() {
@@ -778,7 +767,7 @@ function gxOn() {
     }
     if (b.dataset.c && !p.used.includes(b.dataset.c)) {
       L.g('letter', { v: b.dataset.c });
-      L.buzz && L.buzz(15);
+      L.buzz?.(15);
     }
   });
   f.addEventListener('click', e => {
@@ -791,14 +780,10 @@ function gxOn() {
     if (!v) return;
     shut();
     L.g('solve', { v });
-    L.buzz && L.buzz(15);
+    L.buzz?.(15);
   });
   GX.shut = shut;
-  try {
-    ['pout', 'cheer', 'happy'].forEach(m => GX.S.pub.P.slice(0, 2).forEach(s => L.fig(s, m)));
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => ['pout', 'cheer', 'happy'].forEach(m => GX.S.pub.P.slice(0, 2).forEach(s => L.fig(s, m))));
 }
 
 // Hangman: the page for one phone
@@ -808,8 +793,8 @@ function gxBal(p, l) {
 }
 function gxPaint(q, h) {
   const e = GX.el.querySelector(q);
-  if (e.__hk !== h) {
-    e.__hk = h;
+  if (e.drawnPage !== h) {
+    e.drawnPage = h;
     L.paint(e, h);
   }
   return e;
@@ -857,7 +842,7 @@ function hgx(S) {
     '.gxhud',
     p.P.map(
       s =>
-        `<div class="gxc${p.phase === 'play' && p.turn === s ? ' t' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<div><b>${s === me ? 'You' : nm(S, s)}</b><span>${s === me ? `Round ${p.round}/${p.rounds}` : p.turn === s && p.phase === 'play' ? 'Thinking...' : 'Points'}</span></div><i>${p.scores[s]}</i></div>`,
+        `<div class="gxc${p.phase === 'play' && p.turn === s ? ' t' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<div><b>${s === me ? 'You' : playerName(S, s)}</b><span>${s === me ? `Round ${p.round}/${p.rounds}` : p.turn === s && p.phase === 'play' ? 'Thinking...' : 'Points'}</span></div><i>${p.scores[s]}</i></div>`,
     ).join(''),
   ).classList.toggle('m', many);
   gxPaint('.gxbal', gxBal(p, fresh ? l : GX.l || l));
@@ -923,7 +908,7 @@ function hgx(S) {
   );
   b.style.setProperty('--t', t + 'px');
   b.setAttribute('aria-label', p.board.replace(/_/g, ' blank '));
-  const who = s => (s === me ? 'You' : nm(S, s));
+  const who = s => (s === me ? 'You' : playerName(S, s));
   let m = '',
     mc = '';
   if (l.kind === 'solved' || l.kind === 'done') {
@@ -938,13 +923,13 @@ function hgx(S) {
       : `${who(l.by)}: ${l.n} ${l.c}${l.n > 1 ? '’s' : ''}! +${l.pts}`;
     mc = 'good';
   } else if (l.kind === 'miss') {
-    m = `No ${l.c}. ${mine ? 'Your turn' : nm(S, p.turn) + '’s turn'}`;
+    m = `No ${l.c}. ${mine ? 'Your turn' : playerName(S, p.turn) + '’s turn'}`;
     mc = 'bad';
   } else if (l.kind === 'wrong') {
-    m = `Not “${esc(l.guess)}”. ${mine ? 'Your turn' : nm(S, p.turn) + '’s turn'}`;
+    m = `Not “${esc(l.guess)}”. ${mine ? 'Your turn' : playerName(S, p.turn) + '’s turn'}`;
     mc = 'bad';
   } else {
-    m = mine ? 'Tap a letter' : `${nm(S, p.turn)} is thinking...`;
+    m = mine ? 'Tap a letter' : `${playerName(S, p.turn)} is thinking...`;
     mc = 'me';
   }
   gxPaint('.gxm', m).className = 'gxm ' + mc;
@@ -984,12 +969,14 @@ addEventListener('resize', () => {
 function msg(S, p) {
   const l = p.last || {};
   if (p.phase === 'intro') return 'Get ready...';
-  if (l.kind === 'hit') return `${nm(S, l.by)}: ${l.n} ${l.c}${l.n > 1 ? "'s" : ''}! +${l.pts}`;
-  if (l.kind === 'miss') return `${nm(S, l.by)}: no ${l.c}.`;
-  if (l.kind === 'wrong') return `${nm(S, l.by)} guessed "${esc(l.guess)}".`;
-  if (l.kind === 'solved' || l.kind === 'done') return `${nm(S, l.by)} got it! +${l.pts}`;
+  if (l.kind === 'hit') return `${playerName(S, l.by)}: ${l.n} ${l.c}${l.n > 1 ? "'s" : ''}! +${l.pts}`;
+  if (l.kind === 'miss') return `${playerName(S, l.by)}: no ${l.c}.`;
+  if (l.kind === 'wrong') return `${playerName(S, l.by)} guessed "${esc(l.guess)}".`;
+  if (l.kind === 'solved' || l.kind === 'done') return `${playerName(S, l.by)} got it! +${l.pts}`;
   if (l.kind === 'lost') return 'Out of guesses!';
-  return isBot(S, p.turn) ? `${nm(S, p.turn)} is thinking...` : `${nm(S, p.turn)}, pick a letter on your phone`;
+  return isComputer(S, p.turn)
+    ? `${playerName(S, p.turn)} is thinking...`
+    : `${playerName(S, p.turn)}, pick a letter on your phone`;
 }
 function tv(el, S) {
   const p = S.pub;
@@ -1027,9 +1014,9 @@ function tv(el, S) {
     .join('');
   const rows = p.P.map(
     s =>
-      `<div class="hgrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="n">${nm(S, s)}<small>${p.turn === s && p.phase === 'play' ? 'Turn' : isBot(S, s) ? 'computer' : ''}</small></div><div class="p">${p.scores[s]}</div></div>`,
+      `<div class="hgrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<div class="n">${playerName(S, s)}<small>${p.turn === s && p.phase === 'play' ? 'Turn' : isComputer(S, s) ? 'computer' : ''}</small></div><div class="p">${p.scores[s]}</div></div>`,
   ).join('');
-  paint(
+  paintOnce(
     el,
     `<div class="hgtv"><div class="hgsky">${drawing(p)}</div>${guessesLeft(p)}
       <div class="hgmain"><div class="hgcat">${esc(p.cat || '')}</div><div class="hgword" style="--t:${tileSize(words)}px">${tiles}</div><div class="hgmsg">${msg(S, p)}</div>${alphabet(p)}</div>
@@ -1041,11 +1028,12 @@ function ph(el, S) {
   const p = S.pub,
     me = L.seat;
   if (p.over)
-    return paint(
+    return paintOnce(
       el,
       `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
     );
-  if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Hangman is on</span></div>`);
+  if (!p.P.includes(me))
+    return paintOnce(el, `<div class="cxwait"><b>Watch the TV</b><span>Hangman is on</span></div>`);
   const board = `<div class="pw hgpw">${p.board
     .split(' ')
     .filter(Boolean)
@@ -1054,7 +1042,7 @@ function ph(el, S) {
   const onBoard = `<div class="hgboard">${drawing(p)}<p>${esc(p.cat || '')} · <b>${p.pops < p.POPS ? `${p.POPS - p.pops} wrong guess${p.POPS - p.pops === 1 ? '' : 'es'} left` : 'Out of guesses'}</b></p>${board}${L.onePhone ? `<div class="hgmsg">${msg(S, p)}</div>` : ''}</div>`;
   // one phone shows no big screen beside it, so the points and the last guess stand here
   const score = L.onePhone
-    ? `<div class="hgscore">${p.P.map(s => `<span class="${s === p.turn && p.phase === 'play' ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><i>${p.scores[s]}</i></span>`).join('')}</div>`
+    ? `<div class="hgscore">${p.P.map(s => `<span class="${s === p.turn && p.phase === 'play' ? 'on' : ''}" style="--pc:${playerColor(S, s)}">${L.av(s)}<b>${playerName(S, s)}</b><i>${p.scores[s]}</i></span>`).join('')}</div>`
     : '';
   const keys = live =>
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -1065,12 +1053,12 @@ function ph(el, S) {
       })
       .join(''); // the letters stay in view while you wait
   if (p.phase !== 'play' || p.turn !== me)
-    return paint(
+    return paintOnce(
       el,
-      `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1>${score}${L.onePhone && p.phase !== 'play' ? '' : onBoard}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`,
+      `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${playerName(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1>${score}${L.onePhone && p.phase !== 'play' ? '' : onBoard}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`,
     );
   const kb = keys(true);
-  paint(
+  paintOnce(
     el,
     `<div class="hgph"><h1 class="h">Your turn!</h1>${score}${onBoard}<div class="kb">${kb}</div>
       <form data-form="hg" class="dgform"><input class="field" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Know it? Type the whole thing" enterkeyhint="send"><div class="row"><button class="btn pink">Solve it</button></div></form></div>`,
@@ -1081,7 +1069,7 @@ function ph(el, S) {
 function act(a, b) {
   if (a !== 'hg') return;
   L.g('letter', { v: b.dataset.c });
-  L.buzz && L.buzz(15);
+  L.buzz?.(15);
 }
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-form=hg]');
@@ -1091,7 +1079,7 @@ document.addEventListener('submit', e => {
   if (i.value.trim()) {
     L.g('solve', { v: i.value.trim() });
     i.value = '';
-    L.buzz && L.buzz(15);
+    L.buzz?.(15);
   }
 });
 L.game('tvhang', { title: 'Hangman', hideHost: true, noBubble: true, noLeadBan: true, tv, ph, act });

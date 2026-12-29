@@ -51,11 +51,9 @@
     S.X = null;
     const A = ac();
     if (A) {
-      try {
+      attempt(() => {
         if (A.state === 'suspended') A.resume();
-      } catch (e) {
-        report(e);
-      }
+      });
       try {
         const X = E.mixer(A, null, P.spb0);
         X.B = E.bufs(A, P.keys, { drive: song.drive });
@@ -72,15 +70,13 @@
       clearInterval(iv);
       const X = S.X;
       if (!X) return;
-      try {
+      attempt(() => {
         const t = X.ctx.currentTime,
           g = X.m.gain;
         g.cancelScheduledValues(t);
         g.setValueAtTime(g.value, t);
         g.linearRampToValueAtTime(0, t + (live && !S.failed ? 1.2 : 0.15));
-      } catch (e) {
-        report(e);
-      }
+      });
       setTimeout(() => {
         X.m.disconnect();
       }, 2500);
@@ -117,43 +113,27 @@
         const d = S.notes[e.dep];
         if (!d || d.s !== 1) continue;
       }
-      try {
-        E.evPlay(X, e, S.A0 + e.t);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => E.evPlay(X, e, S.A0 + e.t));
     }
   }
   function lead(S, n) {
     const X = S.X;
     if (!X || S.A0 == null || muted()) {
-      try {
-        gnFx('note', { pitch: Math.pow(2, (n.m - 69) / 12), vol: 0.7 });
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => playEffect('note', { pitch: Math.pow(2, (n.m - 69) / 12), vol: 0.7 }));
       return;
     }
     const A = X.ctx,
       when = Math.max(A.currentTime, S.A0 + n.t),
       dur = Math.max(0.12, S.A0 + n.t + n.d - when);
-    try {
-      E.play(X, 'L' + n.m, when, 0.85 * (S.song.lv || 1), 'ld', dur, 1);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => E.play(X, 'L' + n.m, when, 0.85 * (S.song.lv || 1), 'ld', dur, 1));
   }
   function buzz(S) {
     const X = S.X;
     if (!X || muted()) {
-      gnFx('clank', { vol: 0.2 });
+      playEffect('clank', { vol: 0.2 });
       return;
     }
-    try {
-      E.play(X, 'buzz', X.ctx.currentTime, 0.45, 'gl', 0.2);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => E.play(X, 'buzz', X.ctx.currentTime, 0.45, 'gl', 0.2));
   }
   R.tapFret = function (S, p) {
     let best = 0,
@@ -187,11 +167,7 @@
       const mu = muted();
       if (mu !== S.mu) {
         S.mu = mu;
-        try {
-          S.X.m.gain.setTargetAtTime(mu ? 0 : VOL, S.X.ctx.currentTime, 0.03);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => S.X.m.gain.setTargetAtTime(mu ? 0 : VOL, S.X.ctx.currentTime, 0.03));
       }
     }
     for (const n of S.notes) {
@@ -214,7 +190,7 @@
       if (S.t > 25) {
         S.over = true;
         S.failed = 1;
-        gnFx('thunk', { vol: 0.5 });
+        playEffect('thunk', { vol: 0.5 });
       }
     }
     if (S.t > S.len) S.over = true;
@@ -517,22 +493,16 @@
         S.mu = muted();
         const iv = setInterval(() => {
           let live = false;
-          try {
-            live = ARS && ARS.S === S && !!document.getElementById('arccv') && !S.over;
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => (live = ARS && ARS.S === S && !!document.getElementById('arccv') && !S.over));
           if (live && !S.res) return;
           clearInterval(iv);
-          try {
+          attempt(() => {
             const t = X.ctx.currentTime,
               g = X.m.gain;
             g.cancelScheduledValues(t);
             g.setValueAtTime(g.value, t);
             g.linearRampToValueAtTime(0, t + 1.2);
-          } catch (e) {
-            report(e);
-          }
+          });
           setTimeout(() => {
             X.m.disconnect();
           }, 2500);
@@ -546,11 +516,7 @@
     const mu = muted();
     if (mu !== S.mu) {
       S.mu = mu;
-      try {
-        X.m.gain.setTargetAtTime(mu ? 0 : 0.62, X.ctx.currentTime, 0.03);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => X.m.gain.setTargetAtTime(mu ? 0 : 0.62, X.ctx.currentTime, 0.03));
     }
     const ev = K.P.ev;
     while (S.rkE < ev.length && ev[S.rkE].t < S.t + 0.2) {
@@ -564,11 +530,7 @@
         }
         if (!pv || pv.s !== 1) continue;
       }
-      try {
-        E.evPlay(X, e, S.A0 + e.t);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => E.evPlay(X, e, S.A0 + e.t));
     }
   };
 
@@ -586,11 +548,7 @@
           const A = X.ctx,
             when = Math.max(A.currentTime, S.A0 + n.t),
             dur = Math.max(0.12, S.A0 + n.t + n.d - when);
-          try {
-            E.play(X, 'L' + n.m, when, 0.85 * (K.song.lv || 1), 'ld', dur, 1);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => E.play(X, 'L' + n.m, when, 0.85 * (K.song.lv || 1), 'ld', dur, 1));
         }
       }
     }
@@ -637,7 +595,7 @@
       b.closest('.opts')
         .querySelectorAll('.opt')
         .forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      gnFx('pop');
+      playEffect('pop');
       try {
         await store.update(g.id, { song: i });
       } catch (e) {

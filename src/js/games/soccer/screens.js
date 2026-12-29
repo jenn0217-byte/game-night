@@ -198,7 +198,7 @@ window.rsDone = async (g, m, S) => {
       if (!r || role !== 'host') return;
       const o = other(me),
         win = r.w === 0 ? me : o;
-      gnSfx(win === me ? 'win' : 'lose');
+      playSound(win === me ? 'win' : 'lose');
       const gg = games.find(x => x.id === g.id) || g,
         Lw = JSON.parse(JSON.stringify(gg.rsl || { w: {} }));
       Lw.w = Lw.w || {};

@@ -12,7 +12,7 @@
 const { esc } = L;
 const K = SwingKit;
 const { paint, clamp, colOf } = K;
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { playerName } = L;
 const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 const BR = { bull: 6.35, obull: 15.9, t0: 99, t1: 107, d0: 162, d1: 170, num: 196, edge: 225 },
   MM = 0.001,
@@ -1011,7 +1011,7 @@ function build(el, T) {
   scene.userData.spot = spot;
   if (!L.onePhone) {
     try {
-      window.finishLook && finishLook(T, R, scene, { ds: 0.3, ao: 0.35, env: 0.16, hm: 1, night: 1, inten: 0.75 });
+      window.finishLook?.(T, R, scene, { ds: 0.3, ao: 0.35, env: 0.16, hm: 1, night: 1, inten: 0.75 });
     } catch (e) {
       console.warn('gfin', e);
     }
@@ -1407,7 +1407,7 @@ function camTo(px, py, pz, lx, ly, lz, snap) {
   }
 }
 function thunk(d) {
-  try {
+  attempt(() => {
     const a = L.ac && L.ac();
     if (a && !L.muted) {
       const now = a.currentTime,
@@ -1424,14 +1424,8 @@ function thunk(d) {
       s.connect(fl).connect(g).connect(a.destination);
       s.start(now);
     }
-  } catch (error) {
-    report(error);
-  }
-  try {
-    window.PP && PP.hit('dart');
-  } catch (error) {
-    report(error);
-  }
+  });
+  attempt(() => window.PP?.hit('dart'));
   /* hit */ if (d && (d.ring === 'bull' || d.ring === 'treble')) L.sfx('win');
   else if (d && d.ring === 'double') L.sfx('ding');
   else if (d && (d.ring === 'out' || d.bust)) L.sfx('wrong');
@@ -1496,7 +1490,7 @@ function sync(S) {
   W.mode = ph === 'aim' ? 'aim' : ph;
   if (ph !== 'fly') {
     W.camQ = 0;
-    window.CrowdReactions && CrowdReactions.stop(W);
+    window.CrowdReactions?.stop(W);
   }
   if (p.aim && !W.liveAim) {
     W.aim = { x: p.aim.x, y: p.aim.y };
@@ -1565,13 +1559,11 @@ function sync(S) {
   } // step up to the oche
 }
 function dispose() {
-  try {
+  attempt(() => {
     cancelAnimationFrame(W.raf);
     W.R.dispose();
-    W.R.forceContextLoss && W.R.forceContextLoss();
-  } catch (error) {
-    report(error);
-  }
+    W.R.forceContextLoss?.();
+  });
   W = null;
 }
 
@@ -1582,10 +1574,10 @@ function hud(S) {
     cur = p.P[p.cur];
   if (p.phase === 'setup')
     return `<div class="dtsetup"><h1>Darts</h1><p>${p.label === '301' ? 'Race from 301 down to exactly zero. Go under and your turn is a bust.' : `Count-Up: ${p.rounds} rounds of 3 darts. Highest total wins.`}</p>
-      <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill y">${nm(S, p.P[0])} presses Start</p></div>`;
-  const board = `<div class="dtboard"><h3>${esc(p.label)} · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${valOf(p, s)}</b></div>`).join('')}</div>`;
+      <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${playerName(S, s)}</div>`).join('')}</div><p class="pill y">${playerName(S, p.P[0])} presses Start</p></div>`;
+  const board = `<div class="dtboard"><h3>${esc(p.label)} · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${playerName(S, s)}</span><b>${valOf(p, s)}</b></div>`).join('')}</div>`;
   const darts = `<span class="dtdarts">${[0, 1, 2].map(i => `<i class="${i < p.darts.length ? 'used' : ''}"></i>`).join('')}</span>`;
-  const ban = `<div class="dtban" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.mode === '301' ? `${p.left[cur]} to go` : `${p.scores[cur]} point${p.scores[cur] === 1 ? '' : 's'}`}</span></div>${darts}</div>`;
+  const ban = `<div class="dtban" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${playerName(S, cur)}</b><span>${p.mode === '301' ? `${p.left[cur]} to go` : `${p.scores[cur]} point${p.scores[cur] === 1 ? '' : 's'}`}</span></div>${darts}</div>`;
   const SB = window.ScorePanel
     ? ScorePanel.turn(S, {
         title: 'Darts',
@@ -1609,7 +1601,7 @@ function hud(S) {
     return (
       (SB || ban + board) +
       fig +
-      `<div class="dtprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Throw!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : 'Aim on your phone, then hold the big button and throw'}</div>`
+      `<div class="dtprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Throw!' : S.seats[cur] && S.seats[cur].bot ? `${playerName(S, cur)} is lining up` : 'Aim on your phone, then hold the big button and throw'}</div>`
     );
   if (p.phase === 'fly' && last)
     return (
@@ -1641,7 +1633,7 @@ L.game('tvdarts', {
   tv(el, S) {
     if (!el.querySelector('.dttv')) {
       el.innerHTML = `<div class="dttv"><canvas class="dtcv"></canvas><div class="dthud"></div></div>`;
-      el.__hk = null;
+      el.drawnPage = null;
       if (W) dispose();
     }
     const h = el.querySelector('.dthud');
@@ -1657,7 +1649,7 @@ L.game('tvdarts', {
             const S2 = L.state;
             if (S2 && S2.key === 'tvdarts') {
               sync(S2);
-              h.__hk = null;
+              h.drawnPage = null;
               paint(h, hud(S2));
             }
           })
@@ -1716,7 +1708,7 @@ L.game('tvdarts', {
       if (me !== p.P[0])
         return paint(
           el,
-          `<div class="waitbox">${L.fig(me, 'happy')}<b>Darts</b><span>${nm(S, p.P[0])} picks the game.</span>${K.motionRow('throw')}</div>`,
+          `<div class="waitbox">${L.fig(me, 'happy')}<b>Darts</b><span>${playerName(S, p.P[0])} picks the game.</span>${K.motionRow('throw')}</div>`,
         );
       return paint(
         el,
@@ -1731,7 +1723,7 @@ L.game('tvdarts', {
     const last = p.darts.length ? p.darts[p.darts.length - 1] : null;
     const rank = [...p.P]
       .sort((a, b) => (p.mode === '301' ? p.left[a] - p.left[b] : p.scores[b] - p.scores[a]))
-      .map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${valOf(p, s)}</b></div>`)
+      .map(s => `<div>${L.av(s)}<span>${playerName(S, s)}</span><b>${valOf(p, s)}</b></div>`)
       .join('');
     if (mine && p.phase === 'turn')
       return paint(
@@ -1751,7 +1743,7 @@ L.game('tvdarts', {
     if (mine && (p.phase === 'fly' || p.phase === 'tally')) {
       if (last && el.__dtk !== last.k) {
         el.__dtk = last.k;
-        if (last.ring === 'bull' || last.ring === 'treble') L.buzz && L.buzz([40, 50, 40, 50, 120]);
+        if (last.ring === 'bull' || last.ring === 'treble') L.buzz?.([40, 50, 40, 50, 120]);
       }
       const good =
         last && (last.ring === 'bull' || last.ring === 'treble' || last.ring === 'double' || last.ring === 'obull');
@@ -1762,7 +1754,7 @@ L.game('tvdarts', {
     }
     return paint(
       el,
-      `<div class="waitbox"><b>${nm(S, cur)} is throwing</b><span>${p.phase === 'fly' && last ? esc(say(last)) : `Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`}</span>${throwChips(p.darts)}<div class="dtlist">${rank}</div></div>`,
+      `<div class="waitbox"><b>${playerName(S, cur)} is throwing</b><span>${p.phase === 'fly' && last ? esc(say(last)) : `Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`}</span>${throwChips(p.darts)}<div class="dtlist">${rank}</div></div>`,
     );
   },
   act(a, b) {
@@ -1786,18 +1778,16 @@ const feel = d => {
   return `${p < 0.3 ? 'Too soft, it dropped' : p > 0.8 ? 'Too hard, it flew high' : 'Good power'}${Math.abs(t.line) > 0.2 ? (t.line > 0 ? ' · pulled right' : ' · pulled left') : ''}`;
 };
 K.on(() => {
-  try {
+  attempt(() => {
     const S = L.state;
     if (S && S.key === 'tvdarts') {
       const gm = document.getElementById('gm');
       if (gm) {
-        gm.__hk = null;
+        gm.drawnPage = null;
         GameViews.tvdarts.ph(gm, S);
       }
     }
-  } catch (error) {
-    report(error);
-  }
+  });
 });
 
 /* the phone: aim on a little board, then flick */
@@ -1807,7 +1797,7 @@ function controller(el, S) {
     key = p.round + ':' + p.cur + ':' + p.dart;
   if (el.dataset.dt !== key || !el.querySelector('.dtc')) {
     el.dataset.dt = key;
-    el.__hk = null;
+    el.drawnPage = null;
     el.innerHTML = `<div class="dtc"><div class="dthd"><b>Dart ${p.dart + 1} of 3</b><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${p.scores[me] === 1 ? '' : 's'}`}</span></div>
         <div class="dtaim"><canvas></canvas><small></small></div><div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.dart : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="dtmoh"></div></div>`;
     bind(el, S, me);
@@ -1822,8 +1812,8 @@ function controller(el, S) {
   if (tip.textContent !== t) tip.textContent = t;
   const mh = el.querySelector('.dtmoh'),
     mr = K.motionRow('throw');
-  if (mh.__h !== mr) {
-    mh.__h = mr;
+  if (mh.drawnHtml !== mr) {
+    mh.drawnHtml = mr;
     mh.innerHTML = mr;
   }
 }

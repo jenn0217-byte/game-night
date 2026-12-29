@@ -14,7 +14,7 @@ function deco() {
     const old = el.parentNode.querySelector(':scope>.gnw-ttl.mine');
     const want = t ? t.name : '';
     if (old && old.textContent === want) return;
-    old && old.remove();
+    old?.remove();
     if (want) {
       const x = document.createElement('i');
       x.className = 'gnw-ttl mine';

@@ -10,7 +10,7 @@
  */
 const esc = L.esc,
   paint = L.paint;
-const nm = (S, s) => esc((S.names || {})[s] || s);
+const { playerName } = L;
 const col = s => (s === 'mx' ? '#F2A900' : (L.pcol && L.pcol[s]) || '#888');
 const T = s => s.split('-').map(Number);
 
@@ -94,7 +94,8 @@ const endOf = (p, tr) => {
   const t = (p.trains[tr] || {}).t || [];
   return t.length ? t[t.length - 1][1] : p.eng;
 };
-const trName = (S, tr, me) => (tr === 'mx' ? 'Mexican Train' : tr === me ? 'Your train' : nm(S, tr) + '’s train');
+const trName = (S, tr, me) =>
+  tr === 'mx' ? 'Mexican Train' : tr === me ? 'Your train' : playerName(S, tr) + '’s train';
 
 // Mexican Train: a tile clicks, a train toots
 /* sounds (the TV is the main speaker): soft clack, train toot */
@@ -1206,17 +1207,17 @@ function banner(S, ev) {
   const p = S.pub,
     l = p.last;
   if (p.phase === 'setup') return 'Get ready';
-  if (p.phase === 'rend') return p.rend.out ? `${nm(S, p.rend.out)} went out!` : 'Blocked! Nobody can play';
+  if (p.phase === 'rend') return p.rend.out ? `${playerName(S, p.rend.out)} went out!` : 'Blocked! Nobody can play';
   if (p.phase === 'end') return 'Game over';
   if (ev && p.pend) return `Cover the double ${p.pend.v}`;
   if (ev && l && p.phase === 'play') {
     if (l.kind === 'play' && !l.closed)
-      return `${nm(S, l.by)} played on ${l.tr === l.by ? 'their own train' : l.tr === 'mx' ? 'the Mexican train' : nm(S, l.tr) + '’s train'}`;
-    if (l.kind === 'pass') return `${nm(S, l.by)}’s train is open!`;
-    if (l.kind === 'draw') return `${nm(S, l.by)} picked up a tile`;
-    if (l.kind === 'play' && l.closed) return `${nm(S, l.by)} closed their train`;
+      return `${playerName(S, l.by)} played on ${l.tr === l.by ? 'their own train' : l.tr === 'mx' ? 'the Mexican train' : playerName(S, l.tr) + '’s train'}`;
+    if (l.kind === 'pass') return `${playerName(S, l.by)}’s train is open!`;
+    if (l.kind === 'draw') return `${playerName(S, l.by)} picked up a tile`;
+    if (l.kind === 'play' && l.closed) return `${playerName(S, l.by)} closed their train`;
   }
-  return ev ? '' : `${nm(S, p.turn)}’s turn`;
+  return ev ? '' : `${playerName(S, p.turn)}’s turn`;
 }
 
 // Mexican Train: the trains on the table
@@ -1277,7 +1278,7 @@ function trainRow(S, tr, G, i, can, fz) {
   const who =
     tr === 'mx'
       ? `<span class="dmface">🚂</span><span class="dmnm">${L.onePhone ? 'Mexican<small>Train · everyone</small>' : 'Mexican Train<small>Open to everyone</small>'}</span>`
-      : `<span class="dmface">${L.head(tr)}</span><span class="dmnm">${nm(S, tr)}${p.counts[tr] <= 3 ? `<small>${p.counts[tr]} tile${p.counts[tr] === 1 ? '' : 's'} left!</small>` : ''}</span>`;
+      : `<span class="dmface">${L.head(tr)}</span><span class="dmnm">${playerName(S, tr)}${p.counts[tr] <= 3 ? `<small>${p.counts[tr]} tile${p.counts[tr] === 1 ? '' : 's'} left!</small>` : ''}</span>`;
   const lup =
     open && tr !== 'mx'
       ? `<span class="dmlocow${lastOpen[tr] === false || fresh(l && l.kind === 'pass' && l.by === tr ? l.id : null) ? ' up' : ''}">${locoSVG(c, fs * 0.9)}</span>`
@@ -1324,7 +1325,7 @@ function tvBottom(S) {
   const p = S.pub;
   return p.P.map(
     s =>
-      `<div class="dmp${p.turn === s && p.phase === 'play' ? ' turn' : ''}${S.seats && S.seats[s] && !S.seats[s].on && !S.seats[s].bot /* a computer player is not away */ ? ' off' : ''}" style="--c:${col(s)}"><span class="dmpf">${L.head(s)}</span><span><b>${nm(S, s)}</b><em>${p.counts[s] != null && p.phase !== 'setup' ? p.counts[s] + (p.P.length > 6 ? ' left' : ' in hand') : 'Ready'}</em></span><span class="dmsc">${p.totals[s] || 0}</span></div>`,
+      `<div class="dmp${p.turn === s && p.phase === 'play' ? ' turn' : ''}${S.seats && S.seats[s] && !S.seats[s].on && !S.seats[s].bot /* a computer player is not away */ ? ' off' : ''}" style="--c:${col(s)}"><span class="dmpf">${L.head(s)}</span><span><b>${playerName(S, s)}</b><em>${p.counts[s] != null && p.phase !== 'setup' ? p.counts[s] + (p.P.length > 6 ? ' left' : ' in hand') : 'Ready'}</em></span><span class="dmsc">${p.totals[s] || 0}</span></div>`,
   ).join('');
 }
 
@@ -1342,10 +1343,10 @@ function rendCard(S) {
             .slice(0, 8)
             .map(x => tileSVG(x, 40, { v: false }))
             .join('') + (hl.length > 8 ? `<em>+${hl.length - 8}</em>` : '');
-      return `<span class="f" style="--c:${col(s)}">${L.head(s)}</span><span class="n">${nm(S, s)}<span>${R.out === s ? '<b class="out">Out!</b>' : h}</span></span><span class="r">${R.pips[s]}</span><span class="t">${p.totals[s]}</span>`;
+      return `<span class="f" style="--c:${col(s)}">${L.head(s)}</span><span class="n">${playerName(S, s)}<span>${R.out === s ? '<b class="out">Out!</b>' : h}</span></span><span class="r">${R.pips[s]}</span><span class="t">${p.totals[s]}</span>`;
     })
     .join('');
-  return `<div class="dmov"><div class="dmcard"><h2>Round ${R.round + 1} of ${p.R} done</h2><p class="sub">${R.out ? nm(S, R.out) + ' went out. Everyone else scores the pips left in their hand.' : 'Blocked. Everyone scores the pips left in their hand.'} Lowest total wins.</p>
+  return `<div class="dmov"><div class="dmcard"><h2>Round ${R.round + 1} of ${p.R} done</h2><p class="sub">${R.out ? playerName(S, R.out) + ' went out. Everyone else scores the pips left in their hand.' : 'Blocked. Everyone scores the pips left in their hand.'} Lowest total wins.</p>
       <div class="dmres"><span></span><span class="h">Player</span><span class="h" style="text-align:right">Round</span><span class="h" style="text-align:right">Total</span>${rows}</div>
       ${R.until ? `<div class="dmbar"><i data-bar="${R.until - 14000},${R.until}"></i></div>` : ''}</div></div>`;
 }
@@ -1500,7 +1501,7 @@ function tvView(el, S) {
     window.addEventListener('resize', () => {
       const t = el.querySelector('.dmtable');
       if (t) {
-        t.__h = null;
+        t.drawnHtml = null;
         L.state && L.state.key === 'tvdom' && tvView(el, L.state);
       }
     });
@@ -1512,7 +1513,7 @@ function tvView(el, S) {
     who = p.phase === 'play' ? `<i class="dmav" style="--c:${col(p.turn)}">${L.head(p.turn)}</i>` : '';
   if (paint(bEl, `<b><span>${who}${ban}</span></b><em>${evs || '&nbsp;'}</em>`) && ban !== lastBan) {
     const b = bEl.querySelector('b');
-    b && b.classList.add('pop');
+    b?.classList.add('pop');
   }
   lastBan = ban;
   paint(
@@ -1526,7 +1527,7 @@ function tvView(el, S) {
   if (p.phase === 'setup')
     paint(
       tb,
-      `<div class="dmsetup"><h1>Mexican Train</h1><div class="dmbig">${locoSVG('#F2559A', 190)}${['12-12', '12-7', '7-7', '7-3', '3-9'].map(t => tileSVG(t, 170, { v: T(t)[0] === T(t)[1] })).join('')}</div><p>${nm(S, p.P[0])} is picking how many rounds on their phone.<br>Your tiles show up on your own phone. Keep them secret!</p></div>`,
+      `<div class="dmsetup"><h1>Mexican Train</h1><div class="dmbig">${locoSVG('#F2559A', 190)}${['12-12', '12-7', '7-7', '7-3', '3-9'].map(t => tileSVG(t, 170, { v: T(t)[0] === T(t)[1] })).join('')}</div><p>${playerName(S, p.P[0])} is picking how many rounds on their phone.<br>Your tiles show up on your own phone. Keep them secret!</p></div>`,
     );
   else paint(tb, tvTable(tb, S));
   paint(el.querySelector('.dmovw'), p.phase === 'rend' && cardIsDue(el, S) ? rendCard(S) : '');
@@ -1568,11 +1569,7 @@ function getOrd(S) {
   return Saved.json(ordKey(S), null);
 }
 function setOrd(S, a) {
-  try {
-    Saved.set(ordKey(S), JSON.stringify(a));
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => Saved.set(ordKey(S), JSON.stringify(a)));
 }
 function sorted(hand) {
   const pip = s => {
@@ -1624,7 +1621,7 @@ function phView(el, S) {
     if (me !== p.P[0])
       return paint(
         el,
-        `<div class="waitbox">${L.fig(me, 'happy')}<b>Dominos</b><span>${nm(S, p.P[0])} is picking how many rounds.</span></div>`,
+        `<div class="waitbox">${L.fig(me, 'happy')}<b>Dominos</b><span>${playerName(S, p.P[0])} is picking how many rounds.</span></div>`,
       );
     return paint(
       el,
@@ -1643,13 +1640,13 @@ function phView(el, S) {
         .sort((a, b) => p.totals[a] - p.totals[b])
         .map(
           s =>
-            `<tr class="${s === me ? 'me' : ''}"><td>${s === me ? 'You' : nm(S, s)}</td><td>${R.pips[s]}</td><td><b>${p.totals[s]}</b></td></tr>`,
+            `<tr class="${s === me ? 'me' : ''}"><td>${s === me ? 'You' : playerName(S, s)}</td><td>${R.pips[s]}</td><td><b>${p.totals[s]}</b></td></tr>`,
         )
         .join('');
     const ok = R.ok && R.ok[me];
     return paint(
       el,
-      `<div class="dmph"><div class="dmrs"><h3>Round ${R.round + 1} done</h3><p class="hs" style="text-align:center">${R.out === me ? 'You went out!' : R.out ? nm(S, R.out) + ' went out.' : 'Blocked: nobody could play.'}</p><table><tr><th></th><th>Round</th><th>Total</th></tr>${rows}</table></div>
+      `<div class="dmph"><div class="dmrs"><h3>Round ${R.round + 1} done</h3><p class="hs" style="text-align:center">${R.out === me ? 'You went out!' : R.out ? playerName(S, R.out) + ' went out.' : 'Blocked: nobody could play.'}</p><table><tr><th></th><th>Round</th><th>Total</th></tr>${rows}</table></div>
         <div class="dmact"><button class="btn${ok ? ' ghost' : ''}" data-a="dm-next">${me === p.P[0] ? (R.last ? 'See result' : 'Next round') : ok ? 'Ready ✓' : 'Ready'}</button></div></div>`,
     );
   }
@@ -1667,10 +1664,10 @@ function phView(el, S) {
     ? p.pend
       ? `<span class="dmpill warn">Cover the double ${p.pend.v}</span>`
       : `<span class="dmpill go">Your turn</span>`
-    : `<span class="dmpill">${nm(S, p.turn)}’s turn</span>`; // sentence case like every other game
+    : `<span class="dmpill">${playerName(S, p.turn)}’s turn</span>`; // sentence case like every other game
   const hint = !myTurn
     ? p.pend
-      ? `${nm(S, p.turn)} must cover the double ${p.pend.v}`
+      ? `${playerName(S, p.turn)} must cover the double ${p.pend.v}`
       : 'Drag tiles to plan your train'
     : noPlay
       ? p.bone && !p.drew
@@ -1686,7 +1683,7 @@ function phView(el, S) {
         open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open),
         can = selTr.has(tr),
         avail = tr === me || tr === 'mx' || open;
-      return `<button class="dmchip${tr === 'mx' ? ' mx' : ''}${can ? ' can' : ''}${!avail && !can ? ' dim' : ''}" style="--c:${c}" data-a="dm-tr" data-tr="${esc(tr)}" aria-label="${esc(trName(S, tr, me))} ends on ${endOf(p, tr)}"><span class="dmcn">${tr === me ? 'You' : tr === 'mx' ? 'Mexican' : nm(S, tr)}<small>${tr === 'mx' ? 'everyone' : open ? 'open' : tr === me ? 'your train' : 'closed'}</small></span><span class="dmce">${endOf(p, tr)}</span>${open && tr !== 'mx' ? locoSVG(c, 26) : ''}</button>`;
+      return `<button class="dmchip${tr === 'mx' ? ' mx' : ''}${can ? ' can' : ''}${!avail && !can ? ' dim' : ''}" style="--c:${c}" data-a="dm-tr" data-tr="${esc(tr)}" aria-label="${esc(trName(S, tr, me))} ends on ${endOf(p, tr)}"><span class="dmcn">${tr === me ? 'You' : tr === 'mx' ? 'Mexican' : playerName(S, tr)}<small>${tr === 'mx' ? 'everyone' : open ? 'open' : tr === me ? 'your train' : 'closed'}</small></span><span class="dmce">${endOf(p, tr)}</span>${open && tr !== 'mx' ? locoSVG(c, 26) : ''}</button>`;
     })
     .join('');
   const W25 = Math.min(innerWidth, 430) - 34,
@@ -1757,7 +1754,7 @@ function pick(S, s, btn) {
     return;
   }
   PH.sel = PH.sel && PH.sel.s === s ? null : { s, g: p.gid };
-  L.buzz && L.buzz(8);
+  L.buzz?.(8);
   L.g('sel', { s: PH.sel ? s : null });
   phView(document.getElementById('gm'), S);
 }
@@ -1768,7 +1765,7 @@ function playOn(S, tr) {
   const m = (pv.legal || []).find(x => x.s === s && x.tr === tr);
   if (!m) return false;
   PH.sel = null;
-  L.buzz && L.buzz(T(s)[0] === T(s)[1] ? [12, 30, 12] : 10);
+  L.buzz?.(T(s)[0] === T(s)[1] ? [12, 30, 12] : 10);
   L.g('play', { s, tr });
   return true;
 }
@@ -1930,12 +1927,10 @@ L.game('tvdom', {
     }
     if (a === 'dm-sort') {
       PH.sort = PH.sort === 'num' ? 'tot' : 'num';
-      try {
+      attempt(() => {
         Saved.set('gn-dm-sort', PH.sort);
         Saved.remove(ordKey(S));
-      } catch (error) {
-        report(error);
-      }
+      });
       phView(document.getElementById('gm'), S);
     }
     if (a === 'dm-t') {

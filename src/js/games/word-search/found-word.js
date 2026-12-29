@@ -4,21 +4,17 @@
   const T = () => performance.now(),
     PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19],
     RM = () => {
-      return GN_RM;
+      return LESS_MOTION;
     };
   const fx = (k, o) => {
-      gnFx(k, o);
+      playEffect(k, o);
     },
     buzz = p => {
       navigator.vibrate(p);
     };
   const q = s => document.querySelector(s);
   const at = (an, el) => {
-      try {
-        an.currentTime = el;
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (an.currentTime = el));
     },
     mk = an => {
       an.__wsb = 1;
@@ -62,8 +58,8 @@
               mi = Math.floor((L - 1) / 2),
               mid = q(`#ws-grid .cell[data-i="${(p.r + p.dr * mi) * n + p.c + p.dc * mi}"]`),
               chip = q(`#ws-chips li[data-w="${p.w}"]`);
-            gnSparkle(mid, 8);
-            gnSparkle(chip, 5);
+            sparkleOver(mid, 8);
+            sparkleOver(chip, 5);
           }, 0),
         );
     }

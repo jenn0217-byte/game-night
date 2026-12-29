@@ -88,12 +88,10 @@ const achGive = P => {
 };
 const achToast = got => {
   if (got.length)
-    try {
+    attempt(() => {
       toast(got.join(', ') + '! Free upgrade pick waiting.');
-      gnSfx('ding');
-    } catch (e) {
-      report(e);
-    }
+      playSound('ding');
+    });
 };
 
 /* after each shift */
@@ -138,11 +136,7 @@ window.dnSaveAchievements = (g, dn, S) => {
     }
     setTimeout(() => achToast(got), bonus ? 2200 : 0);
   } catch (e) {
-    try {
-      console.warn('dn13', e);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => console.warn('dn13', e));
   }
 };
 
@@ -208,14 +202,12 @@ const eqRows = () => {
     a1 = GD.act;
   GD.view = function (g) {
     let h = v1.call(this, g);
-    try {
+    attempt(() => {
       if (DNUI.shop && typeof h === 'string' && h.includes('dnshopo')) {
         const i = h.lastIndexOf(MARK13);
         if (i > 0) h = h.slice(0, i) + eqRows() + h.slice(i);
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return h;
   };
   GD.act = async function (a, t, g) {
@@ -234,12 +226,8 @@ const eqRows = () => {
           P.ssp = (P.ssp || 0) + c;
           const got = achGive(P);
           save(P);
-          gnSfx('ding');
-          try {
-            toast(list[i][1] + ' added to ' + REST[+r].name + '!');
-          } catch (e) {
-            report(e);
-          }
+          playSound('ding');
+          attempt(() => toast(list[i][1] + ' added to ' + REST[+r].name + '!'));
           setTimeout(() => achToast(got), 1600);
         }
       }
@@ -248,7 +236,7 @@ const eqRows = () => {
     }
     if (a === 'diner-buy' || a === 'diner-free') {
       const r = await a1.call(this, a, t, g);
-      try {
+      attempt(() => {
         const P = dnProg(),
           got = achGive(P);
         if (got.length) {
@@ -256,9 +244,7 @@ const eqRows = () => {
           achToast(got);
           render();
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       return r;
     }
     /* a locked restaurant can't be started from the results card either */
@@ -268,11 +254,7 @@ const eqRows = () => {
       const M = P.solo || {};
       if ((DNUI.pick || 'solo') === 'solo' && l > (M.u || 0) && M.wait) {
         const need = GATE[M.wait] - earned(P, 'solo');
-        try {
-          toast('Earn ' + need + ' more star' + (need === 1 ? '' : 's') + ' to open ' + REST[M.wait].name);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => toast('Earn ' + need + ' more star' + (need === 1 ? '' : 's') + ' to open ' + REST[M.wait].name));
         DNUI.res = null;
         DNUI.shop = null;
         render();

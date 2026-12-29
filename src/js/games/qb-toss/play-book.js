@@ -142,7 +142,7 @@ Q.step = function (S, dt) {
           q.sp = (q.sp || 6) * 1.14;
         });
         S.readT = S.t;
-        gnFx('clunk');
+        playEffect('clunk');
       }
     }
   }

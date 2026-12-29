@@ -140,7 +140,7 @@
     const H = im._h | 0;
     let t = 0,
       b = H;
-    try {
+    attempt(() => {
       const v = document.createElement('canvas');
       v.width = 50;
       v.height = Math.ceil(H / 4);
@@ -159,9 +159,7 @@
         t = y0 * 4;
         b = y1 * 4 + 4;
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     return (im._bx = [t, b]);
   };
   window.arcadeHowTo = k =>

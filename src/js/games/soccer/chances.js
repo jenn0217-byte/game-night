@@ -4,7 +4,7 @@ Z.nextChance = function (S) {
   const ch = S.list[S.ci++];
   if (S.half === 1 && S.ci > S.list.length / 2) {
     S.half = 2;
-    gnFxS('beep', { pitch: 1.6 });
+    playMatchEffect('beep', { pitch: 1.6 });
     S.ph = 'half';
     S.gr = S.t;
     S.ci--;
@@ -13,7 +13,7 @@ Z.nextChance = function (S) {
       'HALF TIME',
       `${S.M.my.name} ${S.M.sc[0]} - ${S.M.sc[1]} ${S.M.op.name} · shots ${S.stat.sh[0]}-${S.stat.sh[1]}`,
     );
-    gnFxS('beep', { pitch: 1.6 });
+    playMatchEffect('beep', { pitch: 1.6 });
     return;
   }
   S.ch = Object.assign({}, ch);
@@ -71,9 +71,9 @@ Z.goal = function (S, t, how) {
             : '');
   S.res = { txt: 'GOAL!', sub: `${sc.nm} ${S.min}'${line ? ' · ' + line : ''}`, t: S.t, ok: 1, goal: 1 };
   S.cel = { i: sc.i, t: S.t, team: t };
-  gnFxS('swish');
-  gnFxS('whoosh', { vol: 0.7 });
-  gnFxS('thunk');
+  playMatchEffect('swish');
+  playMatchEffect('whoosh', { vol: 0.7 });
+  playMatchEffect('thunk');
   HAP('heavy');
   const H0 = S.shot || S.lastShot;
   S.lastFar = H0 ? H0.dist : 0;
@@ -111,7 +111,7 @@ Z.endMatch = function (S) {
     fin: 1,
   };
   S.liveRes = { a, b, w: S.pens ? (S.pens.k[0] > S.pens.k[1] ? 0 : 1) : w };
-  gnFxS(w === S.me ? 'win' : w < 0 ? 'ding' : 'lose');
+  playMatchEffect(w === S.me ? 'win' : w < 0 ? 'ding' : 'lose');
   if (!S.live && !S.tv) {
     const R = RECK.get();
     if (a - b > (R.win || 0)) {

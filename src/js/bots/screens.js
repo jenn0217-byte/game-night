@@ -97,11 +97,7 @@ if (VB.ls('gn-vb-auto') === '1' && practice) {
 /* home: bot games still going (they live in practice storage) */
 VB.list = function () {
   let d = null;
-  try {
-    d = JSON.parse(VB.ls('gn2-practice') || 'null');
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (d = JSON.parse(VB.ls('gn2-practice') || 'null')));
   const gs = d && d.games ? Object.entries(d.games).map(([id, x]) => ({ id, ...x })) : [];
   return gs
     .filter(x => x.bot && x.status !== 'done' && !x.archived && G[x.type])

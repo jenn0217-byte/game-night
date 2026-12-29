@@ -26,14 +26,7 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
 
 (() => {
   // Flick Kick: names, icons and sounds
-  const { esc } = L;
-  const paint = (el, h) => {
-    if (el.__hk === h && el.firstChild) return false;
-    el.__hk = h;
-    return L.paint(el, h);
-  };
-  const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const { esc, paintOnce, playerColor, playerName } = L;
   /* what the phone game's code expects around it */
   const mgFont = (px, w) =>
     `${w || 800} ${px}px "Lavi Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif`;
@@ -933,7 +926,7 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
         };
         S.kfx = { t: performance.now(), x: S.bx, y: G.bY, pw: S.ball.pw };
         fkSnd('kick', S.ball.pw);
-        navigator.vibrate && navigator.vibrate(14);
+        navigator.vibrate?.(14);
       },
       /* keeper: decides once, dives so his glove meets the ball (save) or stretches and just misses */
       plan(S, B) {
@@ -2332,38 +2325,38 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
     const rows = p.P.map(s => {
       const h = p.hist[s] || [],
         n = Math.max(p.n, h.length);
-      return `<div class="fkrow${s === p.kicker && p.phase !== 'end' ? ' up' : ''}${p.sd && !p.kickers.includes(s) ? ' out' : ''}" style="--pc:${colOf(S0, s)}">${L.av(s)}<div class="mid"><b>${nm(S0, s)}</b><div class="pips">${Array.from({ length: n }, (_, i) => (i === p.n ? '<span class="sdl">SD</span>' : '') + pip(h[i])).join('')}</div></div><em>${p.scores[s]}</em></div>`;
+      return `<div class="fkrow${s === p.kicker && p.phase !== 'end' ? ' up' : ''}${p.sd && !p.kickers.includes(s) ? ' out' : ''}" style="--pc:${playerColor(S0, s)}">${L.av(s)}<div class="mid"><b>${playerName(S0, s)}</b><div class="pips">${Array.from({ length: n }, (_, i) => (i === p.n ? '<span class="sdl">SD</span>' : '') + pip(h[i])).join('')}</div></div><em>${p.scores[s]}</em></div>`;
     }).join('');
     const sub = p.sd ? `Sudden death${p.sd > 1 ? ' ' + p.sd : ''}` : `Round ${p.round} of ${p.n}`;
     const who = p.kicker
-      ? `<div class="fkup" style="--pc:${colOf(S0, p.kicker)}"><span>${p.phase === 'aim' ? 'Up now' : 'Kicking'}</span><b>${nm(S0, p.kicker)}</b>${left != null ? `<em class="${left <= 5 ? 'low' : ''}">${left}s</em>` : ''}</div>`
+      ? `<div class="fkup" style="--pc:${playerColor(S0, p.kicker)}"><span>${p.phase === 'aim' ? 'Up now' : 'Kicking'}</span><b>${playerName(S0, p.kicker)}</b>${left != null ? `<em class="${left <= 5 ? 'low' : ''}">${left}s</em>` : ''}</div>`
       : '';
     return `<div class="fkhd"><b>Flick Kick</b><span>${sub}</span></div>${who}<div class="fkrows">${rows}</div><div class="fkkey"><span><i class="g g10">10</i>Goal</span><span><i class="g g30">30</i>Pink corners</span><span class="${p.level >= 1 ? '' : 'soon'}"><i class="g g50">50</i>${p.level >= 1 ? 'Gold target' : 'Gold target, from round 2'}</span></div>`;
   }
   function msgHTML(S0) {
     const p = S0.pub;
     if (p.phase === 'aim')
-      return `<div class="fkcall" style="--pc:${colOf(S0, p.kicker)}">${nm(S0, p.kicker)}${S0.seats[p.kicker] && S0.seats[p.kicker].bot ? ' is lining up' : ': swipe up on your phone'}</div>`;
+      return `<div class="fkcall" style="--pc:${playerColor(S0, p.kicker)}">${playerName(S0, p.kicker)}${S0.seats[p.kicker] && S0.seats[p.kicker].bot ? ' is lining up' : ': swipe up on your phone'}</div>`;
     if (p.phase === 'after' && p.last && p.last.auto)
-      return `<div class="fkcall" style="--pc:${colOf(S0, p.last.s)}">Kicked for ${nm(S0, p.last.s)}</div>`;
+      return `<div class="fkcall" style="--pc:${playerColor(S0, p.last.s)}">Kicked for ${playerName(S0, p.last.s)}</div>`;
     return '';
   }
   function setupHTML(S0) {
     const p = S0.pub;
     return `<div class="fkset"><h1>Flick Kick</h1><p>A penalty shootout. Take turns swiping up on your phone to shoot. Bend it past the keeper!</p>
-      <div class="nfwho">${p.P.map(s => `<span>${L.fig(s, 'cheer')}<em>${nm(S0, s)}</em></span>`).join('')}</div>
+      <div class="nfwho">${p.P.map(s => `<span>${L.fig(s, 'cheer')}<em>${playerName(S0, s)}</em></span>`).join('')}</div>
       <div class="how"><div><b>Swipe</b>Swipe up from the ball on your phone. Faster goes higher, curve it to bend it</div><div><b>Score</b>Goal 10, top corner 30, through the gold target 50</div><div><b>${p.n} kicks each</b>The keeper gets quicker every round. A tie goes to sudden death</div></div>
-      <p style="margin-top:20px;opacity:.85">${nm(S0, p.P[0])} starts the game on their phone</p></div>`;
+      <p style="margin-top:20px;opacity:.85">${playerName(S0, p.P[0])} starts the game on their phone</p></div>`;
   }
   function frame(el, S0) {
     const p = S0.pub;
     if (!p || !p.P) return;
     if (p.phase === 'setup') {
       W = null;
-      return paint(el, `<div class="fktv">${setupHTML(S0)}</div>`);
+      return paintOnce(el, `<div class="fktv">${setupHTML(S0)}</div>`);
     }
     if (!el.querySelector('.fktv.play')) {
-      el.__hk = null;
+      el.drawnPage = null;
       L.paint(
         el,
         `<div class="fktv play"><canvas class="fkc" width="${SW}" height="1080"></canvas><div class="fkfw"></div><div class="fkmsg"></div><div class="fkside"></div></div>`,
@@ -2371,24 +2364,24 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
     }
     if (p.kicker && (!W || W.gid !== p.gid || W.kid !== p.kid)) {
       fresh(p);
-      el.querySelector('.fkfw').__hk = null;
+      el.querySelector('.fkfw').drawnPage = null;
     }
-    if (!W) return paint(el.querySelector('.fkside'), boardHTML(S0));
+    if (!W) return paintOnce(el.querySelector('.fkside'), boardHTML(S0));
     const t = performance.now(),
       dt = Math.min(0.033, (t - (W.tl || t)) / 1000);
     W.tl = t;
     step(S0, dt);
     draw(el, S0);
     const mood = W.res ? (W.res.pts ? 'cheer' : 'pout') : '';
-    paint(
+    paintOnce(
       el.querySelector('.fkfw'),
       W.s && !(window.FlickKick3d && FlickKick3d.kickOn)
-        ? `<div class="fkfig" style="--pc:${colOf(S0, W.s)}">${L.fig(W.s, mood, 'fkf')}</div>`
+        ? `<div class="fkfig" style="--pc:${playerColor(S0, W.s)}">${L.fig(W.s, mood, 'fkf')}</div>`
         : '',
     );
     figPos(el, S0);
-    paint(el.querySelector('.fkmsg'), msgHTML(S0));
-    paint(el.querySelector('.fkside'), boardHTML(S0));
+    paintOnce(el.querySelector('.fkmsg'), msgHTML(S0));
+    paintOnce(el.querySelector('.fkside'), boardHTML(S0));
   }
 
   // Flick Kick: how the TV and the phones look
@@ -3027,7 +3020,7 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
     );
   }
   function padHTML(S0, me, demo) {
-    return `<div class="fkpad ${demo || ''}" style="--pc:${colOf(S0, me)}"><canvas class="pitch"></canvas><div class="fkarrow"></div><canvas class="ball"></canvas>${demo ? '' : '<div class="hint">Swipe up from the ball</div>'}<svg><polyline points="" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg></div>`;
+    return `<div class="fkpad ${demo || ''}" style="--pc:${playerColor(S0, me)}"><canvas class="pitch"></canvas><div class="fkarrow"></div><canvas class="ball"></canvas>${demo ? '' : '<div class="hint">Swipe up from the ball</div>'}<svg><polyline points="" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg></div>`;
   }
   function wirePad(pad) {
     const pt = e => {
@@ -3072,7 +3065,7 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
           .slice(-40)
           .map(q => ({ x: +q.x.toFixed(2), y: +q.y.toFixed(2), t: Math.round(q.t - t0) }));
       L.g('kick', { w: out });
-      navigator.vibrate && navigator.vibrate(14);
+      navigator.vibrate?.(14);
       pad.classList.add('wait');
       flyBall(pad, w);
       const h = pad.querySelector('.hint');
@@ -3128,19 +3121,19 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
       const p = S.pub,
         me = L.seat;
       if (p.over)
-        return paint(
+        return paintOnce(
           el,
           `<div class="fkwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
         );
       if (!p.P.includes(me))
-        return paint(el, `<div class="fkwait"><b>Watch the TV</b><span>Flick Kick is on</span></div>`);
+        return paintOnce(el, `<div class="fkwait"><b>Watch the TV</b><span>Flick Kick is on</span></div>`);
       if (p.phase === 'setup') {
         if (me !== p.P[0])
-          return paint(
+          return paintOnce(
             el,
-            `<div class="fkwait">${L.fig(me, 'happy')}<b>Flick Kick</b><span>${nm(S, p.P[0])} starts the game. When it is your turn, swipe up from the ball to shoot.</span></div>`,
+            `<div class="fkwait">${L.fig(me, 'happy')}<b>Flick Kick</b><span>${playerName(S, p.P[0])} starts the game. When it is your turn, swipe up from the ball to shoot.</span></div>`,
           );
-        paint(
+        paintOnce(
           el,
           `<h1 class="h">Flick Kick</h1><p class="hs">A penalty shootout on the TV. Take turns swiping up to shoot past the keeper.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">How many kicks?</div><div class="fkkicks">${p.kicks.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="fk-n" data-v="${n}">${n} kicks</button>`).join('')}</div><p class="hs">About ${minutes(p)}.</p>${document.documentElement.classList.contains('focus') ? '' : padHTML(S, me, 'demo')}<button class="btn pink" data-a="fk-go" style="margin-top:12px">Start</button>`,
         );
@@ -3158,16 +3151,16 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
       if (mine && (p.phase === 'aim' || p.phase === 'shot')) {
         const head = `<div class="fkt">Your kick! · ${p.scores[me]} ${p.scores[me] === 1 ? 'point' : 'points'}</div><div class="sub">${round} · ${p.phase === 'aim' ? 'swipe faster to go higher' : 'Watch the TV!'}</div>`;
         if (el.querySelector('.fkpad') && el.__kid === p.kid) {
-          paint(el.querySelector('.fkhd2'), head);
+          paintOnce(el.querySelector('.fkhd2'), head);
           return;
         }
         el.__kid = p.kid;
         PH.sw = null;
-        paint(
+        paintOnce(
           el,
-          `<div class="fkp" style="--pc:${colOf(S, me)}"><div class="fkhd2">${head}</div>${padHTML(S, me)}</div>`,
+          `<div class="fkp" style="--pc:${playerColor(S, me)}"><div class="fkhd2">${head}</div>${padHTML(S, me)}</div>`,
         );
-        el.querySelector('.fkhd2').__hk = head;
+        el.querySelector('.fkhd2').drawnPage = head;
         const pad = el.querySelector('.fkpad');
         if (PH.sent === p.kid || p.phase !== 'aim') {
           pad.classList.add('wait');
@@ -3191,11 +3184,11 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
               ? 'Off the bar!'
               : 'Missed'
         : p.kicker
-          ? `${nm(S, p.kicker)} is kicking`
+          ? `${playerName(S, p.kicker)} is kicking`
           : 'Watch the TV';
       const myIdx = p.kickers.indexOf(me),
         upIn = p.kicker && myIdx > p.kickers.indexOf(p.kicker) ? myIdx - p.kickers.indexOf(p.kicker) : 0;
-      return paint(
+      return paintOnce(
         el,
         `<div class="fkwait">${L.fig(last ? me : p.kicker || me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${upIn === 1 ? ' · you are next!' : ''}</span><span class="fkpips">${hist.map(v => pip(v)).join('')}</span></div>`,
       );
@@ -3295,15 +3288,13 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
   function fkKeeper() {
     const ks = fkKeeperSeat();
     let ch = null;
-    try {
+    attempt(() => {
       if (ks) ch = CH.get(ks);
       else {
         const k = (FlickKick3d.W && FlickKick3d.W.s) || 'p1';
         ch = fkBot(CH.get(k) || {}, 'fkkeep' + ((window.L && L.state && L.state.pub && L.state.pub.k) || 1));
       }
-    } catch (error) {
-      report(error);
-    }
+    });
     if (!ch) return { key: 'old', ch: GOALIE };
     const L0 = G.look(ch),
       c3 = Object.assign({}, L0, {
@@ -3821,11 +3812,7 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
         flatFoot(Rs);
       }
     }
-    try {
-      cur.p.applyFix && cur.p.applyFix();
-    } catch (error) {
-      report(error);
-    }
+    attempt(() => cur.p.applyFix?.());
     cur.p.root.updateMatrixWorld(true);
   }
 
@@ -4312,11 +4299,11 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
         dt = Math.min(0.05, (now - K.tl) / 1000);
       K.tl = now;
       const RUN = W.run || (W.kt ? 0 : 0.72) /* wait where the run starts */,
-        kt0 = W.kt ? (now - W.kt) / 1000 : -1,
-        kt = kt0 >= 0 ? kt0 - RUN : -1,
+        kickTime = W.kt ? (now - W.kt) / 1000 : -1,
+        kt = kickTime >= 0 ? kickTime - RUN : -1,
         res = W.res; // kt = time since the foot met the ball
       const SW = 0.275,
-        runup = kt0 >= 0 && kt0 < RUN - SW + 0.19; // the backswing (.19 s) starts while the last step lands
+        runup = kickTime >= 0 && kickTime < RUN - SW + 0.19; // the backswing (.19 s) starts while the last step lands
       let want = 'idle';
       if (res && kt > 0.8) want = res.pts ? 'cheer' : 'sulk';
       const WO = res && res.pts ? 2.9 : 2.0;
@@ -4330,12 +4317,12 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
                 : Math.PI / 2
               : want === 'cheer'
                 ? 2.75
-                : kt0 >= 0 && kt < 0.45
+                : kickTime >= 0 && kt < 0.45
                   ? -0.5
-                  : kt0 < 0
+                  : kickTime < 0
                     ? -0.3
                     : 0,
-          d = kt0 >= 0 && kt < 0.45 ? 16 : 8;
+          d = kickTime >= 0 && kt < 0.45 ? 16 : 8;
         K.yw = K.yw == null || K.w0 !== W.kid ? ty : K.yw + (ty - K.yw) * Math.min(1, dt * d);
         K.w0 = W.kid;
         K.p.root.rotation.y = K.yw;
@@ -4352,28 +4339,24 @@ window.flickShadow = function (c, x, y, rx, ry, op) {
         // jog: lean in, arms pumping from the walk
         K.p.root.rotation.x = 0.12;
         K.p.root.updateMatrixWorld(true);
-        kmix(K.p, 0.6 * sm(0, 0.15, kt0), () => {
+        kmix(K.p, 0.6 * sm(0, 0.15, kickTime), () => {
           const f = new T.Vector3(Math.sin(K.yw), 0.25, Math.cos(K.yw));
           for (const q of ['L', 'R']) kaim(K.p, 'forearm' + q, 'hand' + q, f);
         });
       } else K.p.root.rotation.x = 0;
-      const KU = kt0 >= 0 ? Math.max(0, (kt + SW) / 0.55) : -1,
+      const KU = kickTime >= 0 ? Math.max(0, (kt + SW) / 0.55) : -1,
         kw = KU < 0 ? 0 : sm(0, 0.16, KU) * (1 - sm(1.0, 1.75, KU)),
         hop = KU > 0.45 && KU < 1.05 ? Math.sin(((KU - 0.45) / 0.6) * Math.PI) : 0;
       if (want === 'idle' && kw > 0.002) kmix(K.p, kw, () => kpose(K, KU));
       if (want === 'idle' && kt > 0.3 && kt < 1.1) krot(K.p, 'head', -0.16 * sm(0.3, 0.5, kt), 0, 0); // watches it fly
-      try {
-        K.p.applyFix && K.p.applyFix();
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => K.p.applyFix?.());
       R.render(K.sc, K.cam);
       if (readySoon(K.sc, 'kicker')) {
         if (drawnOnce.kicker) FlickKick3d.kickOn = true;
         return !!drawnOnce.kicker;
       }
       /* a step behind and left of the ball; on the kick they step in so the plant foot lands beside the ball */
-      const ru = RUN ? (kt0 >= 0 ? Math.min(1, kt0 / RUN) : 0) : kt >= 0 ? sm(0, 0.3, kt / 0.55) : 0,
+      const ru = RUN ? (kickTime >= 0 ? Math.min(1, kickTime / RUN) : 0) : kt >= 0 ? sm(0, 0.3, kt / 0.55) : 0,
         go = RUN ? ru * (2 - ru) * 0.55 + 0.45 * ru : ru,
         back0 = RUN ? 1 - ru : 0,
         off = res && kt > WO ? sm(WO, WO + 1.8, kt) : 0,

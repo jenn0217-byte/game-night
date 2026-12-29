@@ -228,7 +228,7 @@ function SVup(k) {
   SV.cc -= cost;
   p.s++;
   SVS.set(SV);
-  gnSfx('ding');
+  playSound('ding');
 }
 /* menus */
 const QBUI = { pick: null, tab: 'home', col: 0 };

@@ -128,11 +128,7 @@ const kqPvUp = (e, cancel) => {
   KQ_PVAT = performance.now();
   window.boardTouchedAt = KQ_PVAT;
   lastTap = { x: e.clientX, y: e.clientY };
-  try {
-    G.clue.act('clue-tap', { __pv: 1, k: P.k, dataset: {} }, g);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => G.clue.act('clue-tap', { __pv: 1, k: P.k, dataset: {} }, g));
 };
 document.addEventListener('pointerup', e => kqPvUp(e, false), true);
 document.addEventListener('pointercancel', e => kqPvUp(e, true), true);
@@ -145,13 +141,13 @@ function kqPkWrap(g, sheet) {
   const inner = sheet.slice(KQ_PKP.length, -6);
   KQ_PK = { id: g.id, me: me, inner: inner, gone: 0 };
   clearTimeout(KQ_PKT);
-  return KQ_PKP + gnMk('pks', inner) + '</div>';
+  return KQ_PKP + markedPiece('pks', inner) + '</div>';
 }
 function kqPkHid(g, shown) {
   const K = KQ_PK;
   if (!K || K.gone || K.id !== g.id || K.me !== me || shown) return '';
   if (!(g.status === 'setup' && !g.who[me])) kqPkSweep();
-  return '<div class="gp-sheet csheet kqsh kqpkx" aria-hidden="true">' + gnMk('pks', K.inner) + '</div>';
+  return '<div class="gp-sheet csheet kqsh kqpkx" aria-hidden="true">' + markedPiece('pks', K.inner) + '</div>';
 }
 /* the header drawer (cards, notes, case log) is part of the view's own markup */
 function kqHead(dr) {
@@ -374,7 +370,7 @@ function kqPwJobs(g) {
      * connected or started
      */
     g2 => {
-      try {
+      attempt(() => {
         if (!SoundState.muted) {
           const C = window.AudioContext || window.webkitAudioContext;
           if (C) {
@@ -386,9 +382,7 @@ function kqPwJobs(g) {
             A.createBuffer(1, 256, A.sampleRate);
           }
         }
-      } catch (e) {
-        report(e);
-      }
+      });
       return '';
     },
   ];
@@ -413,11 +407,7 @@ setTimeout(() => {
   const a1 = G.clue.after;
   G.clue.after = g => {
     a1(g);
-    try {
-      kqWarm(g);
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => kqWarm(g));
   };
 }, 0);
 document.addEventListener(

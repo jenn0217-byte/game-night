@@ -84,7 +84,7 @@
     };
   }
   /* harsh wave shapes become soft ones on every page (the TV page already does this in buttons.js) */
-  try {
+  attempt(() => {
     const d = Object.getOwnPropertyDescriptor(OscillatorNode.prototype, 'type');
     if (d && d.set && !OscillatorNode.prototype.softened) {
       OscillatorNode.prototype.softened = 1;
@@ -97,9 +97,7 @@
         },
       });
     }
-  } catch (error) {
-    report(error);
-  }
+  });
   /* 3. winner music + clapping */
   const MP = window.HTMLMediaElement && HTMLMediaElement.prototype;
   if (MP) {

@@ -176,7 +176,7 @@ window.tiltPhysics =
         n = performance.now();
       if (sp > 22 && n - (S.knk || 0) > 80) {
         S.knk = n;
-        gnFx('tok', { vol: Math.min(1, sp / 110), pitch: 0.8 + Math.random() * 0.25 });
+        playEffect('tok', { vol: Math.min(1, sp / 110), pitch: 0.8 + Math.random() * 0.25 });
         if (sp > 70) {
           navigator.vibrate(8);
         }
@@ -292,12 +292,8 @@ window.tiltPhysics =
       S.cb = TM.b;
       S.cg = TM.g;
     }
-    gnFx('pop');
-    try {
-      sharedAudio();
-    } catch (e) {
-      report(e);
-    }
+    playEffect('pop');
+    attempt(() => sharedAudio());
     arcPop(S, 'GO!', 50, S.H * 0.42, '#FFD60A', true);
   }
   const inR = (p, r) => r && p.x >= r[0] && p.x <= r[0] + r[2] && p.y >= r[1] && p.y <= r[1] + r[3];
@@ -313,7 +309,7 @@ window.tiltPhysics =
         S.cb = TM.b;
         S.cg = TM.g;
         arcPop(S, 'LEVEL', 50, S.H * 0.42, '#fff');
-        gnFx('tick');
+        playEffect('tick');
       }
       return;
     }
@@ -402,7 +398,7 @@ window.tiltPhysics =
       if (hit) {
         S.score += 50;
         arcPop(S, '+50', b.x, b.y - 6, '#FFD60A');
-        gnFx('pop');
+        playEffect('pop');
       }
       return !hit;
     });
@@ -434,8 +430,8 @@ window.tiltPhysics =
         const pts = Math.max(50, 500 - Math.round(S.lt * 10));
         S.score += pts;
         arcPop(S, '+' + pts, 50, S.H * 0.4, '#FFD60A', true);
-        gnFx('clunk');
-        gnImpact('light');
+        playEffect('clunk');
+        hitFeel('light');
         S.lv++;
         if (S.lv >= 3) {
           S.over = true;
@@ -592,7 +588,7 @@ window.tiltPhysics =
         this.maze(S);
         S.lt = 0;
         S.wait = 1.35;
-        gnFx('pop');
+        playEffect('pop');
       }
       return;
     }
@@ -616,7 +612,7 @@ window.tiltPhysics =
         S.pb.setTransform(planck.Vec2(S.b.x * SC, S.b.y * SC), 0);
         S.pb.setLinearVelocity(planck.Vec2(0, 0));
         S.back = performance.now();
-        gnFx('pop', { pitch: 0.8 });
+        playEffect('pop', { pitch: 0.8 });
       }
       return;
     }
@@ -637,7 +633,7 @@ window.tiltPhysics =
       if (Math.hypot(S.b.x - x, S.b.y - y) < cs * 0.27) {
         S.fall = { t: 0, x: S.b.x, y: S.b.y, hx: x, hy: y };
         arcPop(S, 'Oops!', Math.max(16, Math.min(84, x)), y - 8, '#fff');
-        gnFx('clunk', { pitch: 0.7 });
+        playEffect('clunk', { pitch: 0.7 });
         navigator.vibrate(40);
         break;
       }
@@ -809,11 +805,7 @@ window.tiltPhysics =
     c.fillRect(x - r, y - r, r * 2, r * 2);
     c.globalAlpha = 1;
     let im = null;
-    try {
-      im = Reactions.img(me, mood) || Reactions.img(me, '');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (im = Reactions.img(me, mood) || Reactions.img(me, '')));
     if (im) {
       const z = r * 2.02,
         wb = Math.max(-0.3, Math.min(0.3, (b.vx || 0) * 0.004));

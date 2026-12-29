@@ -152,11 +152,7 @@ const KA = {
         T(1046, 0, 0.28, 'triangle', 0.07, 0.11);
         break;
       case 'final':
-        try {
-          window.GameMusic && GameMusic.rate(1.07);
-        } catch (e) {
-          report(e);
-        }
+        attempt(() => window.GameMusic?.rate(1.07));
         this.seq(A, [72, 76, 79, 84, null, 84], 0.09, 'square', 0.035, 0.12);
         this.seq(A, [60, 64, 67, 72, null, 72], 0.09, 'triangle', 0.06, 0.12);
         break;
@@ -271,15 +267,13 @@ const KA = {
     const E = this.eng;
     if (!E) return;
     this.eng = null;
-    try {
+    attempt(() => {
       const t = E.A.currentTime;
       E.out.gain.cancelScheduledValues(t);
       E.out.gain.setTargetAtTime(0, t, 0.06);
       E.sg.gain.setTargetAtTime(0, t, 0.04);
       for (const o of [E.o1, E.o2, E.lfo, E.sq]) o.stop(t + 0.4);
-    } catch (e) {
-      report(e);
-    }
+    });
   },
   /* music: a light original loop (C Am F G), faster on the final lap */
   music(on) {
@@ -288,11 +282,7 @@ const KA = {
     // the recorded song plays instead of this one
     if (window.GameMusic && GameMusic.has('kart')) {
       M.on = 0;
-      try {
-        GameMusic.rate(1);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => GameMusic.rate(1));
       return;
     }
     if (!on) {
@@ -404,13 +394,11 @@ const KX = {
         lp = 520 + pct * 1300 + (d.boost > 0 ? 500 : 0);
       }
       if (window.Kart3D && Kart3D.on && Kart3D.ok && G.cd <= 0) {
-        try {
+        attempt(() => {
           const r = Kart3D.eng(G, d, pct, off, dt);
           f = r[0];
           lp = r[1];
-        } catch (e) {
-          report(e);
-        }
+        });
       }
       const tt = d.drift ? d.drift.t : 0;
       KA.engSet(
@@ -664,11 +652,7 @@ const KX = {
       rr(c, px, py, pw, ph, 26);
       c.stroke();
       let lz = 'pout';
-      try {
-        lz = CH.get(me).lose || 'pout';
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (lz = CH.get(me).lose || 'pout'));
       const M = F.place <= 3 ? 'cheer' : F.place <= 6 ? '' : lz,
         ft = F.t - 0.7;
       c.fillStyle = '#fff';
@@ -856,15 +840,13 @@ KX.rme = {};
 KX.rider3 = function (c, o) {
   if (!window.KartPictures || !KartPictures.rider) return false;
   let ch = null;
-  try {
+  attempt(() => {
     if (o.me) {
       let R = this.rme[me];
       if (!R || ++R.n > 90) R = this.rme[me] = { c: CH.get(me), n: 0 };
       ch = R.c;
     } else if (o.npc != null) ch = (this.npcD(o.npc) || {}).ch;
-  } catch (e) {
-    report(e);
-  }
+  });
   return !!(ch && KartPictures.rider(c, o, ch));
 };
 KX.drv = null;
@@ -1115,11 +1097,7 @@ KX.npcD = function (i) {
     return im;
   };
   D = { ch, face: {} };
-  try {
-    D.B = mk2(CH.pupData(ch).back, 172, 194);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (D.B = mk2(CH.pupData(ch).back, 172, 194)));
   D.img = m => {
     if (!D.face[m]) {
       try {
@@ -1301,13 +1279,11 @@ function __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
     },
     vehOf: C => {
       let v = '';
-      try {
+      attempt(() => {
         if (!C) {
           v = window.KartPictures && window.wornGlove ? wornGlove(me, 'kart') || '' : '';
         } else v = window.KartPictures && KartPictures.npcVeh ? KartPictures.npcVeh(C.nid) : '';
-      } catch (e) {
-        report(e);
-      }
+      });
       v = String(v || '').replace(/^\|/, '');
       return /^(car|truck|moto|buggy|hotdog|scooter)$/.test(v) ? v : 'kart';
     },
@@ -1316,11 +1292,7 @@ function __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
 function __kvPost(c, S, G, d, VW, VH, t, dt) {
   const myY = G.myY || VH * 0.7,
     mx = G.myX || VW / 2;
-  try {
-    KartItems.draw(c, G, d, mx, myY, ((((0.36 * RW * VW) / 2) * camD) / PZ) * KartArt.camK(), t);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => KartItems.draw(c, G, d, mx, myY, ((((0.36 * RW * VW) / 2) * camD) / PZ) * KartArt.camK(), t));
 }
 function pop(G, txt0, col, size) {
   if (window.kartWordsHidden && kartWordsHidden()) return;

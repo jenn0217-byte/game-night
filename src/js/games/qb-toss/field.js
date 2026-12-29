@@ -70,8 +70,8 @@
       S.score += pts;
     }
     S.res = { t: S.t, txt: td ? 'TOUCHDOWN!' : txt, ok, pts };
-    gnFx(td ? 'clunk' : ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
-    if (td) gnImpact('win');
+    playEffect(td ? 'clunk' : ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
+    if (td) hitFeel('win');
     if (td) {
       S.nlos = 35;
       S.nfd = 45;

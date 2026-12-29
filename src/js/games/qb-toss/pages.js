@@ -28,14 +28,12 @@ function seasonHTML(g) {
       const C = teamOf(SV, SV.champ);
       h += `<div class="qbbox"><small>Season over</small><b>${SV.champ === 0 ? '🏆 You won the Retro Bowl!' : esc(C.name) + ' won the Retro Bowl'}</b><span>Your record: ${r0.w}-${r0.l}${r0.t ? '-' + r0.t : ''}${SV.po && !SV.po.seeds[0].includes(0) ? ' · missed the playoffs' : ''}</span><button class="btn" data-act="qb-nextyr">Start year ${SV.yr + 1}</button></div>`;
     }
-    try {
+    attempt(() => {
       const o = other(me),
         k = g && g.qbs && g.qbs[o];
       if (k)
         h += `<div class="qbbox"><small>${esc(nameOf(o))}'s season</small><span>${esc(k.team)} · Year ${k.yr} · ${esc(k.rec)}${k.note ? ' · ' + esc(k.note) : ''}</span></div>`;
-    } catch (e) {
-      report(e);
-    }
+    });
   }
   if (tab === 'table') {
     [0, 1].forEach(cf => {
@@ -413,7 +411,7 @@ window.qbDone = async (g, m, S) => {
       SVS.set(SV);
       QBUI.pick = 'season';
       QBUI.tab = 'home';
-      gnSfx(my > op ? 'win' : 'lose');
+      playSound(my > op ? 'win' : 'lose');
       try {
         const r0 = SV.rec[0],
           note =
@@ -470,7 +468,7 @@ window.qbDone = async (g, m, S) => {
         }
       }
       await store.update(g.id, patch);
-      gnSfx(done ? (a > b ? 'win' : 'lose') : 'ding');
+      playSound(done ? (a > b ? 'win' : 'lose') : 'ding');
     }
   } catch (e) {
     console.error(e);

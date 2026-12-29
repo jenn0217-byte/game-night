@@ -112,11 +112,11 @@ G.rps = {
       }
     }
     if (document.querySelector('.rpshand.shoot')) {
-      gnFx('whoosh', { vol: 0.5 });
+      playEffect('whoosh', { vol: 0.5 });
       setTimeout(() => {
-        gnFx('clack');
+        playEffect('clack');
         const h = (g.hist || []).slice(-1)[0];
-        if (h && h.w === me) gnImpact('light');
+        if (h && h.w === me) hitFeel('light');
       }, 420);
     }
   },
@@ -130,7 +130,7 @@ G.rps = {
     }
     if (!g || g.status !== 'active') return;
     if (a === 'rps-pick' && !g['pk' + me]) {
-      gnFx('pop');
+      playEffect('pop');
       await store.update(g.id, { ['pk' + me]: t.dataset.k });
     }
   },

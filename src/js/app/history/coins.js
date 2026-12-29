@@ -17,7 +17,7 @@ const scoreOf = (e, seat) => {
  */
 const DAY0 = Math.round(Date.UTC(2026, 11, 1) / 864e5),
   GAP = 2 * 3600e3,
-  GN_N = 5;
+  NIGHT_GAMES = 5;
 const dayNo = t => {
   const d = new Date(t);
   return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
@@ -214,8 +214,8 @@ function calc() {
   const per = {},
     best = {},
     days = {},
-    gnS = [],
-    gnOpen = {},
+    playedNights = [],
+    openNights = {},
     quick = {};
   for (const e of c.ev) {
     const r = c.R.find(x => x.k === e.room),
@@ -278,17 +278,17 @@ function calc() {
        * Game Night: one evening with the same person, games no more than 2 hours apart; done at 5
        * games of 2+ different games
        */
-      let s = gnOpen[e.room];
+      let s = openNights[e.room];
       if (!s || e.t - s.end > GAP) {
-        if (s) gnS.push(s);
-        s = gnOpen[e.room] = { room: e.room, start: e.t, end: e.t, n: 0, w: 0, l: 0, ty: new Set(), done: false };
+        if (s) playedNights.push(s);
+        s = openNights[e.room] = { room: e.room, start: e.t, end: e.t, n: 0, w: 0, l: 0, ty: new Set(), done: false };
       }
       s.end = e.t;
       s.n++;
       s.ty.add(e.type);
       if (e.S === 1) s.w++;
       else if (e.S === 0) s.l++;
-      if (!s.done && s.n >= GN_N && s.ty.size >= 2) {
+      if (!s.done && s.n >= NIGHT_GAMES && s.ty.size >= 2) {
         s.done = e.room + '/' + e.id;
         n += COIN.night;
         parts.push(['Game Night', COIN.night]);
@@ -298,16 +298,16 @@ function calc() {
     total += n;
     per[e.room + '/' + e.id] = { n, parts, before, after: total };
   }
-  Object.values(gnOpen).forEach(s => gnS.push(s));
-  gnS.sort((a, b) => a.end - b.end);
-  return (c.memo.wal = { total, per, best, days, gn: gnS });
+  Object.values(openNights).forEach(s => playedNights.push(s));
+  playedNights.sort((a, b) => a.end - b.end);
+  return (c.memo.wal = { total, per, best, days, gn: playedNights });
 }
 /* a Game Night is over once 2 hours pass with no game; only then is there a winner */
-const gnClosed = s => Date.now() - s.end > GAP;
+const nightOver = s => Date.now() - s.end > GAP;
 function nights() {
   const w = calc();
   const L = ((w && w.gn) || []).filter(s => s.done);
-  const out = L.map(s => ({ ...s, closed: gnClosed(s), won: gnClosed(s) && s.w > s.l }));
+  const out = L.map(s => ({ ...s, closed: nightOver(s), won: nightOver(s) && s.w > s.l }));
   return out;
 }
 function today() {
@@ -332,8 +332,16 @@ const A2 = [
   ['star100', '🌟', 'Superstar', 'Win 100 games', 150, 'B', c => [c.w, 100]],
   ['record', '📈', 'Record Breaker', 'Beat your own best score', 25, 'B', c => [c.recs, 1]],
   ['comeback', '💪', 'Comeback Kid', 'Win right after losing 3 in a row', 30, 'B', c => [c.cb3, 1]],
-  ['gnwin', '👑', 'Family Champion', 'Win a Game Night (more wins than the other player)', 50, 'B', c => [c.gnW, 1]],
-  ['gnwin2', '✌️', 'Double Trouble', 'Win 2 Game Nights in a row', 75, 'B', c => [c.gnW2, 2]],
+  [
+    'gnwin',
+    '👑',
+    'Family Champion',
+    'Win a Game Night (more wins than the other player)',
+    50,
+    'B',
+    c => [c.nightsWon, 1],
+  ],
+  ['gnwin2', '✌️', 'Double Trouble', 'Win 2 Game Nights in a row', 75, 'B', c => [c.nightsWonInRow, 2]],
   ['rival10', '🤝', 'Friendly Rivalry', 'Play 10 games against the same person', 40, 'C', c => [c.maxRoom, 10]],
   [
     'gnight',
@@ -344,7 +352,7 @@ const A2 = [
     'C',
     c => [c.gn, 1],
   ],
-  ['party10', '🥳', 'Party Animal', 'Play 10 games in one Game Night', 75, 'C', c => [c.gnMax, 10]],
+  ['party10', '🥳', 'Party Animal', 'Play 10 games in one Game Night', 75, 'C', c => [c.mostGamesInNight, 10]],
   ['loser5', '🙃', 'Professional Loser', 'Lose 5 in a row', 20, 'D', c => [c.bestL, 5]],
   ['stop10', '🫣', 'Please Stop', 'Lose 10 in a row', 40, 'D', c => [c.bestL, 10]],
   ['embar', '😳', 'It’s Getting Embarrassing', 'Lose 25 games to the same person', 75, 'D', c => [c.maxRoomL, 25]],

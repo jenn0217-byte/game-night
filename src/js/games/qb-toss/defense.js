@@ -139,7 +139,7 @@ Q.cpuBrain = function (S, dt, le) {
   const d = Math.hypot(tx - S.qb.x, ty - S.qb.y);
   S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25, who: best };
   S.thrown = S.t;
-  gnFx('whoosh', { vol: 0.45 });
+  playEffect('whoosh', { vol: 0.45 });
 };
 Q.endD = function (S, kind, x, extra) {
   const le = S.snap ? S.t - S.snap : 0;
@@ -176,7 +176,7 @@ Q.endD = function (S, kind, x, extra) {
     sub = xp ? '+7' : '+6, extra point missed';
     over = 1;
     endK = { kind: 'td' };
-    gnFx('thunk', { pitch: 0.6 });
+    playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'int') {
     txt = 'INTERCEPTED!';
     sub = 'Your ball';
@@ -184,15 +184,15 @@ Q.endD = function (S, kind, x, extra) {
     over = 1;
     endK = { kind: 'int', x: x || S.los };
     this.achieve(S, 'pick1');
-    gnFx('clunk');
-    gnImpact('win');
+    playEffect('clunk');
+    hitFeel('win');
   } else if (kind === 'fum') {
     txt = 'FUMBLE RECOVERED!';
     sub = 'Your ball';
     ok = 1;
     over = 1;
     endK = { kind: 'fum', x };
-    gnFx('clunk');
+    playEffect('clunk');
   } else if (kind === 'punt') {
     txt = `${OPN} PUNT`;
     sub = 'Your ball';
@@ -219,7 +219,7 @@ Q.endD = function (S, kind, x, extra) {
       sub = Math.round(-g) + ' YDS';
       ok = 1;
       this.achieve(S, 'sack1');
-      gnFx('clunk');
+      playEffect('clunk');
     } else if (kind === 'inc') {
       txt = extra || 'INCOMPLETE';
       ok = 1;
@@ -245,7 +245,7 @@ Q.endD = function (S, kind, x, extra) {
         this.achieve(S, 'stop4');
       }
     }
-    gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
+    playEffect(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
   }
   if (!over && S.clk <= 0) {
     over = 1;

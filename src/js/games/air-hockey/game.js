@@ -55,12 +55,7 @@ function ahMount(g) {
   const live = !practice && !!store.db,
     myY = me === 'p1' ? 140 : 20;
   if (!AHS || AHS.id !== g.id) {
-    if (AHS && AHS.unsub)
-      try {
-        AHS.unsub();
-      } catch (e) {
-        report(e);
-      }
+    if (AHS && AHS.unsub) attempt(() => AHS.unsub());
     AHS = {
       id: g.id,
       live,
@@ -103,7 +98,7 @@ function ahMount(g) {
       AHS.myDoc = AHS.myDocs[0];
       /* a reload must not wipe my conceded count: read my own live docs once */
       [0, 1, 2].forEach(i => {
-        try {
+        attempt(() => {
           let un = null;
           un = store.db.doc(path(me, i)).onSnapshot(
             s => {
@@ -116,13 +111,11 @@ function ahMount(g) {
             },
             () => {},
           );
-        } catch (e) {
-          report(e);
-        }
+        });
       });
       const uns = [];
       [0, 1, 2].forEach(i => {
-        try {
+        attempt(() =>
           uns.push(
             store.db.doc(path(other(me), i)).onSnapshot(
               s => {
@@ -131,18 +124,12 @@ function ahMount(g) {
               },
               () => {},
             ),
-          );
-        } catch (e) {
-          report(e);
-        }
+          ),
+        );
       });
       AHS.unsub = () =>
         uns.forEach(u => {
-          try {
-            u && u();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => u && u());
         });
       ahSend(true);
     } else {
@@ -193,11 +180,7 @@ function ahMount(g) {
     };
     cv.addEventListener('pointerdown', e => {
       e.preventDefault();
-      try {
-        cv.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => cv.setPointerCapture(e.pointerId));
       AHS.press = performance.now();
       AHS.down = 1;
       mv(e);
@@ -219,11 +202,7 @@ function ahMount(g) {
       if (!document.getElementById('ahcv')) {
         AHS.loop = 0;
         if (AHS.unsub) {
-          try {
-            AHS.unsub();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => AHS.unsub());
           AHS.unsub = null;
         }
         return;
@@ -382,12 +361,7 @@ function ahOnOpp(d) {
 /* sound: own little synth on the app's audio context */
 function ahAC() {
   const A = sharedAudio();
-  if (A.state === 'suspended')
-    try {
-      A.resume();
-    } catch (e) {
-      report(e);
-    }
+  if (A.state === 'suspended') attempt(() => A.resume());
   return A;
 }
 function ahNoise(A) {
@@ -429,7 +403,7 @@ function ahHiss(A, t, f, q, dur, vol) {
 }
 function ahSnd(k, v) {
   if (SoundState.muted) return;
-  try {
+  attempt(() => {
     const A = ahAC(),
       t = A.currentTime + 0.005;
     v = v == null ? 0.6 : Math.max(0.12, Math.min(1, v));
@@ -458,9 +432,7 @@ function ahSnd(k, v) {
     } else if (k === 'win') {
       [523, 659, 784, 1047, 1319].forEach((f, i) => ahTone(A, t + i * 0.09, f, f, 0.16, 'square', 0.06));
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 function ahBuzz(p) {
   navigator.vibrate(p);
@@ -866,11 +838,7 @@ function plainAhBot(dt) {
 /* drawing */
 function ahFace(c, p, mood, x, y, r, t, ppu) {
   let ok = false;
-  try {
-    ok = Reactions.face(c, p, mood, x, y, r, t, ppu);
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => (ok = Reactions.face(c, p, mood, x, y, r, t, ppu)));
   if (!ok) {
     c.fillStyle = 'rgba(255,255,255,.9)';
     c.beginPath();
@@ -1029,7 +997,7 @@ function ahDraw(T) {
     sy = 0;
   {
     const e = (T - S.shk) / 320;
-    if (e >= 0 && e < 1 && !GN_RM) {
+    if (e >= 0 && e < 1 && !LESS_MOTION) {
       const a = 1.3 * (1 - e);
       sx = Math.sin(T * 0.09) * a;
       sy = Math.cos(T * 0.11) * a;
@@ -1061,7 +1029,7 @@ function ahDraw(T) {
     pys = P.y + S.pe.y,
     spd = Math.hypot(P.vx, P.vy);
   if (S.phase !== 'lobby' && pys > -AH.PR && pys < AH.H + AH.PR) {
-    if (spd > 70 && !GN_RM) {
+    if (spd > 70 && !LESS_MOTION) {
       for (let i = 0; i < S.tr.length - 1; i++) {
         const q = S.tr[i],
           a = ((i + 1) / S.tr.length) * 0.22 * Math.min(1, (spd - 70) / 80);
@@ -1097,7 +1065,7 @@ function ahDraw(T) {
       c.beginPath();
       c.arc(X - r * 0.3, Y - r * 0.35, r * 0.32, 0, 7);
       c.fill();
-      if (spd > 120 && !GN_RM) {
+      if (spd > 120 && !LESS_MOTION) {
         c.strokeStyle = 'rgba(255,214,10,' + (Math.min(1, (spd - 120) / 70) * 0.7).toFixed(2) + ')';
         c.lineWidth = 0.8;
         c.beginPath();
@@ -1296,23 +1264,14 @@ function ahDraw(T) {
     }
     if (!S.beat && T >= S.res0 + 350) {
       S.beat = 1;
-      try {
-        Reactions.winBeat(g);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => Reactions.winBeat(g));
       if (S.endT > -1e8) {
         const W = g.winner;
         S.mood[W] = { m: (CH.get(W) || {}).win || 'cheer', t: T };
         S.mood[W === 'p1' ? 'p2' : 'p1'] = { m: (CH.get(W === 'p1' ? 'p2' : 'p1') || {}).lose || 'pout', t: T };
       }
     }
-  } else if (S.phase === 'play' && T % 1000 < 17)
-    try {
-      Reactions.warm(AH.MR * 0.47, ppu);
-    } catch (e) {
-      report(e);
-    }
+  } else if (S.phase === 'play' && T % 1000 < 17) attempt(() => Reactions.warm(AH.MR * 0.47, ppu));
 }
 G.hockey = {
   title: 'Air Hockey',
@@ -1361,9 +1320,5 @@ Reactions.hold('hockey', g => {
   const f = () => {
     document.body.classList.toggle('ahcard', !!document.querySelector('body>.chres'));
   };
-  try {
-    new MutationObserver(f).observe(document.body, { childList: true });
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => new MutationObserver(f).observe(document.body, { childList: true }));
 })();

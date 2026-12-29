@@ -1,51 +1,51 @@
 /* spin (1.9s, decelerating, the flapper ticks over each post), then the car drives space by space with the camera following;
    pay days passed show a small green slip, the space it lands on deals one event card, then any choice sheet slides up */
-function lpRun(g, A, C) {
+function lifeRun(g, A, C) {
   const { p, a, b } = A.mover,
     sc = document.querySelector('.gp-life'),
     wh = document.getElementById('lp-wh'),
     ptr = document.getElementById('lp-ptr'),
     pill = document.getElementById('lp-pill');
-  const xs = [lpCarXY(a)],
+  const xs = [lifeCarXY(a)],
     xsI = [null];
   const s0 = a.pos == null ? (b.path === 'career' ? 10 : 0) : a.pos + 1;
   for (let i = s0; i <= b.pos; i++) {
-    xs.push(lpXY(i));
+    xs.push(lifeXY(i));
     xsI.push(i);
   }
   if (a.pos == null && b.path === 'career' && b.pos === 9) {
     xs.length = 0;
-    xs.push(LP_START, LP_OFFICE);
+    xs.push(LIFE_START, LIFE_OFFICE);
     xsI.length = 0;
     xsI.push(null, null);
   }
   const n = xs.length - 1,
     spin = g.spin && a.pos != null,
-    T0 = A.t0 + (spin ? LP_SPIN_MS + 400 : 150),
-    T1 = T0 + n * LP_TILE_MS,
+    T0 = A.t0 + (spin ? LIFE_SPIN_MS + 400 : 150),
+    T1 = T0 + n * LIFE_TILE_MS,
     END = T1 + 220,
     fired = {},
     v = g.pl[p];
-  window.LifeMover = { p, u: END + LP_CARD_MS + 900 };
+  window.LifeMover = { p, u: END + LIFE_CARD_MS + 900 };
   document.querySelectorAll('#view .gp-life .lpp').forEach(e => e.classList.toggle('on', e.classList.contains(p)));
   const o = other(p);
   {
-    const [ox, oy, oa] = lpCarXY(g.pl[o]);
-    lpSetCar(o, ox, oy, oa);
+    const [ox, oy, oa] = lifeCarXY(g.pl[o]);
+    lifeSetCar(o, ox, oy, oa);
   }
   if (pill && spin) {
     pill.classList.remove('go');
     pill.textContent = (p === me ? 'You spun ' : nameOf(p) + ' spun ') + g.spin;
-    lpPillFade();
+    lifePillFade();
   }
   const [x0, y0, r0] = xs[0];
-  lpPillFade();
-  lpSetCar(p, x0, y0, r0);
+  lifePillFade();
+  lifeSetCar(p, x0, y0, r0);
   if (!C.init) {
     C.init = 1;
-    lpSnap(C, x0, y0 + 18);
-  } else lpTarget(C, x0, y0 + 18);
-  const ev = b.pos != null && LP_SP[b.pos] ? LP_SP[b.pos].t : '',
+    lifeSnap(C, x0, y0 + 18);
+  } else lifeTarget(C, x0, y0 + 18);
+  const ev = b.pos != null && LIFE_SP[b.pos] ? LIFE_SP[b.pos].t : '',
     nNew = ev === 'T' ? 2 : ev === 'B' || ev === 'M' ? 1 : 0,
     nAll = Math.min(6, 1 + v.married + v.kids);
   const newPegs = () =>
@@ -59,14 +59,14 @@ function lpRun(g, A, C) {
       return;
     }
     if (spin && wh) {
-      const u = Math.max(0, Math.min(1, (now - A.t0) / LP_SPIN_MS));
+      const u = Math.max(0, Math.min(1, (now - A.t0) / LIFE_SPIN_MS));
       const ang = A.a0 + (A.a1 - A.a0) * ease(u);
       wh.style.transform = `rotate(${ang.toFixed(1)}deg)`;
       ui.g.wAng = ang;
       {
         const slot = Math.floor(ang / 36);
         if (A.rk != null && slot !== A.rk) {
-          gnFx('ratchet');
+          playEffect('ratchet');
         }
         A.rk = slot;
       }
@@ -79,13 +79,13 @@ function lpRun(g, A, C) {
         lgFx('hub');
         (g.sx || []).forEach((x, k) =>
           setTimeout(() => {
-            if (sc.isConnected) lpCall(sc, x.t, x.c + ' hi');
+            if (sc.isConnected) lifeCall(sc, x.t, x.c + ' hi');
           }, k * 1300),
         );
         const ht = document.getElementById('lp-hub'),
           hc = document.getElementById('lp-hubc');
         if (ht && hc) {
-          hc.setAttribute('fill', LP_WC[(g.spin || 1) - 1]);
+          hc.setAttribute('fill', LIFE_WC[(g.spin || 1) - 1]);
           ht.setAttribute('fill', '#fff');
           ht.setAttribute('font-size', '14');
           ht.setAttribute('y', '5');
@@ -95,7 +95,7 @@ function lpRun(g, A, C) {
       }
     }
     if (now >= T0 && n > 0) {
-      const f = Math.max(0, Math.min(1, (now - T0) / (n * LP_TILE_MS))),
+      const f = Math.max(0, Math.min(1, (now - T0) / (n * LIFE_TILE_MS))),
         s = f * n,
         k = Math.min(n - 1, Math.floor(s)),
         u = s - k,
@@ -107,18 +107,18 @@ function lpRun(g, A, C) {
       const e = k === n - 1 ? 1 - Math.pow(1 - u, 2) : u;
       const X = P0[0] + (P1[0] - P0[0]) * e,
         Y = P0[1] + (P1[1] - P0[1]) * e;
-      lpSetCar(p, X, Y, P0[2] + da * e, Math.sin(u * Math.PI) * 2.4);
+      lifeSetCar(p, X, Y, P0[2] + da * e, Math.sin(u * Math.PI) * 2.4);
       C.tx = X;
       C.ty = Y + 18;
-      if (!C.raf) lpDrive(C);
+      if (!C.raf) lifeDrive(C);
       const at = Math.round(s);
       if (at > 0 && at < n && !fired[at]) {
         fired[at] = 1;
         lgFx('step', { pitch: 1 + Math.min(at, 10) * 0.025 });
         const sq = xsI[at];
-        if (sq != null && LP_SP[sq] && LP_SP[sq].t === 'P' && v.career) {
+        if (sq != null && LIFE_SP[sq] && LIFE_SP[sq].t === 'P' && v.career) {
           lgFx('pay');
-          lpCall(sc, (p === me ? 'You' : nm(p)) + ' · PAY DAY +' + lpMoney(v.career[1]), 'pay');
+          lifeCall(sc, (p === me ? 'You' : nm(p)) + ' · PAY DAY +' + lifeMoney(v.career[1]), 'pay');
         }
       }
     }
@@ -126,12 +126,12 @@ function lpRun(g, A, C) {
     else {
       A.done = true;
       if (ptr) ptr.style.transform = '';
-      lpPlaceCars(g, true);
+      lifePlaceCars(g, true);
       if (!A.ld) {
         A.ld = 1;
         lgFx('land');
       }
-      const f = lpFocus(g);
+      const f = lifeFocus(g);
       let popped = false;
       const pop = () => {
         if (popped || !nNew) return;
@@ -152,51 +152,53 @@ function lpRun(g, A, C) {
               .forEach(e => e.classList.toggle('on', g2.status === 'active' && e.classList.contains(g2.turn)));
         }
         pop();
-        LP_BUSY = performance.now() + (nNew ? nNew * 450 + 500 : 300);
-        if (sc.isConnected) lpTarget(C, f[0], f[1]);
+        LIFE_BUSY = performance.now() + (nNew ? nNew * 450 + 500 : 300);
+        if (sc.isConnected) lifeTarget(C, f[0], f[1]);
         const sh = document.querySelector('#view .lpsheet.hold');
         if (sh) sh.classList.remove('hold');
         const c = g.status === 'done' && sc.querySelector('.gp-msg.win,.gp-msg.lose');
         if (c) c.classList.add('show');
       };
       const hold =
-        b.pos != null && LP_SP[b.pos] && !(a.pos == null && b.path === 'career') ? lpEvent(sc, g, p, b.pos, finish) : 0;
+        b.pos != null && LIFE_SP[b.pos] && !(a.pos == null && b.path === 'career')
+          ? lifeEvent(sc, g, p, b.pos, finish)
+          : 0;
       if (hold) {
-        LP_BUSY = performance.now() + hold + 600;
+        LIFE_BUSY = performance.now() + hold + 600;
         if (nNew) setTimeout(pop, 1100);
       } else {
         setTimeout(finish, 600);
       }
       if (pill && g.status === 'active') {
-        const txt = nameOf(p) + ': ' + lpShort(g.msg);
+        const txt = nameOf(p) + ': ' + lifeShort(g.msg);
         if (g.turn === me) {
           pill.classList.add('go');
           pill.textContent = !g.pl[me].path
             ? 'Choose your road'
             : p === me
               ? g.offer
-                ? lpOfferPill(g.offer)
+                ? lifeOfferPill(g.offer)
                 : g.again
                   ? 'Spin again'
                   : 'Your turn: spin'
               : txt.length > 34
                 ? txt.slice(0, 33) + '…'
                 : txt;
-          lpPillFade();
+          lifePillFade();
         } else if (p === me) {
           pill.textContent = 'Sent';
-          lpPillFade();
+          lifePillFade();
           setTimeout(() => {
             if (pill.isConnected) {
               pill.textContent = nameOf(other(me)) + '’s turn';
-              lpPillFade();
+              lifePillFade();
             }
           }, 900);
         }
       }
     }
   };
-  lpPillFade();
+  lifePillFade();
   {
     const c = sc.querySelector('.gp-msg.win,.gp-msg.lose');
     if (c) c.classList.remove('show');
@@ -204,13 +206,13 @@ function lpRun(g, A, C) {
   requestAnimationFrame(tick);
 }
 /* what the other player just did (shown on choice sheets), and the final score explained */
-function lpRecap(g) {
+function lifeRecap(g) {
   const o = other(me),
     lm = g.lastBy && g.lastBy[o],
     mine = g.msg && g.msg.startsWith(nameOf(me)) ? g.msg : '';
   return `<p class="lprecap">${lm ? `<span class="${o}">${esc(lm)}</span>` : ''}${mine && mine !== lm ? `<span class="${me}">${esc(mine)}</span>` : ''}</p>`;
 }
-function lpBreak(g) {
+function lifeBreak(g) {
   const row = (lab, f, cls = '') =>
     `<tr class="${cls}"><th>${lab}</th>${P.map(p => `<td class="${p}">${f(g.pl[p])}</td>`).join('')}</tr>`;
   const fn = g.fin
@@ -221,7 +223,7 @@ function lpBreak(g) {
   return (
     fn +
     `<table class="lpbreak"><thead><tr><th></th>${P.map(p => `<th class="${p}">${p === me ? 'You' : nm(p)}</th>`).join('')}</tr></thead><tbody>
-    ${row('Cash', v => lpK(v.cash))}${row('House sold', v => (v.house ? '+' + lpK(v.house.sale) : '—'))}${row('Life tiles', v => `<span class="lptl">${(v.tiles || []).map(t => `<i>${lpMoney(t)}</i>`).join('') || '—'}</span>`)}${row('', v => ((v.tiles || []).length ? '+' + lpK((v.tiles || []).reduce((a, b) => a + b, 0)) : ''))}${row('Retired to', v => (v.home2 === 'estates' ? 'Estates' : v.home2 === 'acres' ? 'Acres' : '—'))}${row('Loans +25%', v => (v.loans ? '−' + lpK(Math.round(v.loans * 1.25)) : '—'))}${row('Total', v => `<b>${lpK(lpNet(v))}</b>`, 'tot')}</tbody></table>`
+    ${row('Cash', v => lifeK(v.cash))}${row('House sold', v => (v.house ? '+' + lifeK(v.house.sale) : '—'))}${row('Life tiles', v => `<span class="lptl">${(v.tiles || []).map(t => `<i>${lifeMoney(t)}</i>`).join('') || '—'}</span>`)}${row('', v => ((v.tiles || []).length ? '+' + lifeK((v.tiles || []).reduce((a, b) => a + b, 0)) : ''))}${row('Retired to', v => (v.home2 === 'estates' ? 'Estates' : v.home2 === 'acres' ? 'Acres' : '—'))}${row('Loans +25%', v => (v.loans ? '−' + lifeK(Math.round(v.loans * 1.25)) : '—'))}${row('Total', v => `<b>${lifeK(lifeNet(v))}</b>`, 'tot')}</tbody></table>`
   );
 }
 

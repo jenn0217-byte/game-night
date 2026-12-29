@@ -71,7 +71,7 @@ games/sea-battle/screen
 games/sea-battle/layout
 games/sea-battle/finger
 app/reactions
-GNS = (
+GameSearch = (
 app/history/results
 app/history/levels
 (

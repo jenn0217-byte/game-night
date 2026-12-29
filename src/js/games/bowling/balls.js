@@ -197,12 +197,10 @@ function bowlBallS(c, x, y, r, col, rot) {
 }
 const bwVH = () => {
   let h = window.innerHeight || 0;
-  try {
+  attempt(() => {
     if (window.visualViewport && visualViewport.height)
       h = h ? Math.min(h, visualViewport.height) : visualViewport.height;
-  } catch (e) {
-    report(e);
-  }
+  });
   return h || 600;
 };
 function bowlFit(g) {

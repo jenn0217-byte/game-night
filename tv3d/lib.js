@@ -7,6 +7,15 @@ L.esc = x =>
     /[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
+// the name of the player in this seat, ready for a page
+L.playerName = (S, seat) => L.esc((S.names || {})[seat] || (seat === 'cpu' ? 'Computer' : seat));
+L.playerColor = (S, seat) => {
+  if (seat === 'cpu') return '#8C8C9E';
+  return S.chars?.cols?.[seat] || L.pcol?.[seat] || '#4FA3FF';
+};
+L.isComputer = (S, seat) => seat === 'cpu' || !!S.seats?.[seat]?.bot;
+// the same row of random numbers every time for the same seed, so a pattern or a crowd never changes
+L.randomFrom = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 L.STK = {
   tvsnack: 'svg',
   tvparty: 'svg',
@@ -297,11 +306,7 @@ L.connect = function (role, onState, onOther) {
     if (ws && ws.readyState < 2) {
       ws.onclose = null;
       ws.onmessage = null;
-      try {
-        ws.close();
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => ws.close());
     } // one live connection only
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     L.ws = ws;
@@ -332,11 +337,7 @@ L.connect = function (role, onState, onOther) {
         L.__pw = setTimeout(() => {
           if (L.ws !== me || me.readyState !== 1) return;
           me.onclose = null;
-          try {
-            me.close();
-          } catch (error) {
-            report(error);
-          }
+          attempt(() => me.close());
           L.online = false;
           document.documentElement.classList.add('offline');
           clearInterval(pingT);
@@ -364,19 +365,11 @@ L.connect = function (role, onState, onOther) {
         return;
       }
       if (m.t === 'apscr') {
-        try {
-          window.arcadePartyScreen && arcadePartyScreen(m);
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => window.arcadePartyScreen?.(m));
         return;
       }
       if (m.t === 'rx') {
-        try {
-          window.CrowdMoments && CrowdMoments.in && CrowdMoments.in(m);
-        } catch (error) {
-          report(error);
-        }
+        attempt(() => window.CrowdMoments?.in?.(m));
         return;
       } // character reactions
       if (m.t === 'pong') {
@@ -393,7 +386,7 @@ L.connect = function (role, onState, onOther) {
       if (m.t === 'wait') {
         L.waiting = true;
         L.waitAt = Date.now();
-        if (m.code || L.solo) window.ScreenCode && ScreenCode.show(m.code);
+        if (m.code || L.solo) window.ScreenCode?.show(m.code);
         return;
       } // the host has not allowed this screen yet
       if (m.t === 'allowed') {
@@ -403,7 +396,7 @@ L.connect = function (role, onState, onOther) {
       }
       if (m.t === 'state') {
         L.waiting = false;
-        window.ScreenCode && ScreenCode.hide();
+        window.ScreenCode?.hide();
       }
       if (m.t === 'state' && m.same) {
         const o = L.state || {};
@@ -479,12 +472,12 @@ L.connect = function (role, onState, onOther) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && ws) {
       if (ws.readyState > 1) open();
-      else L.__ping && L.__ping();
+      else L.__ping?.();
     }
   }); // recheck on unlock
   addEventListener('online', () => {
     if (ws && ws.readyState > 1) open();
-    else L.__ping && L.__ping();
+    else L.__ping?.();
   });
 };
 L.send = m => {
@@ -493,12 +486,27 @@ L.send = m => {
 L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
 L.live = (a, x) => L.send(Object.assign({ t: 'live', a }, x || {}));
 
+// draws a page only when it is another one; what has moved on it since then stays (key: what counts as "the same")
+L.paintOnce = (el, html, key = html) => {
+  if (el.drawnPage === key && el.firstChild) return false;
+  el.drawnPage = key;
+  return L.paint(el, html);
+};
+// faces get new ids and a new color note on every draw: that alone is no reason to draw again
+L.withoutIds = html => html.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_');
+// one part of a page, only when its content changed
+L.fill = (el, part, html) => {
+  const box = el.querySelector(part);
+  if (!box || box.drawnHtml === html) return;
+  box.drawnHtml = html;
+  box.innerHTML = html;
+};
 /* painting: only replace HTML that changed, keep what you are typing */
 /* only the width of a timer strip changed: move the strip, leave the rest of the page alone */
 const STRIP = / style="width:([\d.]+%)"/g;
 function moveStrips(el, html) {
-  if (!el.__h || Math.abs(el.__h.length - html.length) > 12 || !el.firstChild) return false;
-  if (el.__h.replace(STRIP, ' style=""') !== html.replace(STRIP, ' style=""')) return false;
+  if (!el.drawnHtml || Math.abs(el.drawnHtml.length - html.length) > 12 || !el.firstChild) return false;
+  if (el.drawnHtml.replace(STRIP, ' style=""') !== html.replace(STRIP, ' style=""')) return false;
   const widths = [...html.matchAll(STRIP)].map(m => m[1]),
     strips = [...el.querySelectorAll('[style^="width:"]')].filter(e =>
       /^width: ?[\d.]+%;?$/.test(e.getAttribute('style')),
@@ -507,20 +515,20 @@ function moveStrips(el, html) {
   strips.forEach((e, i) => {
     if (e.style.width !== widths[i]) e.style.width = widths[i];
   });
-  el.__h = html;
+  el.drawnHtml = html;
   return true;
 }
 
 /* painting: only replace HTML that changed, keep what you are typing */
 L.paint = function (el, html) {
   if (!el) return false;
-  if (el.__h === html) return false;
+  if (el.drawnHtml === html) return false;
   if (moveStrips(el, html)) return false;
   /* TV menu, only the highlighted tile moved -> swap the top card, move the 'on' class, keep every tile */
-  if (el.__h && el.id === 'stage') {
+  if (el.drawnHtml && el.id === 'stage') {
     try {
       const SP = '<div class="mstrip">',
-        i0 = el.__h.indexOf(SP),
+        i0 = el.drawnHtml.indexOf(SP),
         i1 = html.indexOf(SP);
       if (i0 > 0 && i1 > 0) {
         const nz = x =>
@@ -534,7 +542,7 @@ L.paint = function (el, html) {
                   .join(' ') +
                 '"',
             ),
-          sa = el.__h.slice(i0),
+          sa = el.drawnHtml.slice(i0),
           sb = html.slice(i1);
         if (nz(sa) === nz(sb)) {
           const ons = x => {
@@ -552,14 +560,14 @@ L.paint = function (el, html) {
             els = el.querySelectorAll('.mstrip .mt2'),
             m2 = el.querySelector('.menu2'),
             hero = m2 && m2.firstElementChild,
-            ha = el.__h.slice(0, i0),
+            ha = el.drawnHtml.slice(0, i0),
             hb = html.slice(0, i1),
             P0 = '<div class="menu2">';
           if (na === nb && els.length === nb && hb.startsWith(P0) && hero && hero.classList.contains('hero')) {
             if (ha !== hb) hero.outerHTML = hb.slice(P0.length);
             ra.forEach(k => els[k].classList.remove('on'));
             rb.forEach(k => els[k].classList.add('on'));
-            el.__h = html;
+            el.drawnHtml = html;
             L.__fastN = (L.__fastN || 0) + 1;
             return true;
           }
@@ -580,7 +588,7 @@ L.paint = function (el, html) {
     }
   });
   el.innerHTML = html;
-  el.__h = html;
+  el.drawnHtml = html;
   for (const [id, v] of Object.entries(keep)) {
     const i = el.querySelector('#' + CSS.escape(id));
     if (i && !i.hasAttribute('data-fresh')) i.value = v;
@@ -589,11 +597,7 @@ L.paint = function (el, html) {
     const i = el.querySelector('#' + CSS.escape(focus));
     if (i) {
       i.focus({ preventScroll: true });
-      try {
-        sel && i.setSelectionRange(sel[0], sel[1]);
-      } catch (error) {
-        report(error);
-      }
+      attempt(() => sel && i.setSelectionRange(sel[0], sel[1]));
     }
   }
   return true;
@@ -725,12 +729,7 @@ L.laviSVG = function (mood, hat) {
 let AC = null;
 L.muted = Saved.get('lavi-mute') === '1';
 const ac = () => {
-  if (!AC)
-    try {
-      AC = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (error) {
-      report(error);
-    }
+  if (!AC) attempt(() => (AC = new (window.AudioContext || window.webkitAudioContext)()));
   if (AC && AC.state === 'suspended') AC.resume();
   return AC;
 };
@@ -816,11 +815,7 @@ L.fxIn = m => {
  */
 L.say = function (text, onStart, onEnd) {
   if (!text) return;
-  try {
-    speechSynthesis.cancel();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => speechSynthesis.cancel());
   if (onEnd) setTimeout(onEnd, 2500 + String(text).length * 45);
 };
 
@@ -863,11 +858,7 @@ L.confetti = function (n) {
 };
 /* a drag keeps its finger when it slides off the element; a finger that is already up can't be kept */
 L.holdPointer = (el, id) => {
-  try {
-    el.setPointerCapture(id);
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => el.setPointerCapture(id));
 };
 L.buzz = ms => {
   navigator.vibrate?.(ms || 20);

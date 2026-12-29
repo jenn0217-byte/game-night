@@ -80,8 +80,7 @@ function proto(k, theme) {
     h = 0.8;
   } else if (k === 'flw') {
     add(new S(0.5, 10, 6), M4(0, 0, 0, 1, 0.22, 0.4), '#2F8F3A');
-    let s = 5;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const r = randomFrom(5);
     for (let i = 0; i < 14; i++)
       add(
         new S(0.05, 6, 4),

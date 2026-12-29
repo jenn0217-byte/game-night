@@ -3,11 +3,7 @@
   let on = [];
   const clr = () => {
     on.forEach(e => {
-      try {
-        e.classList.remove('rhpr');
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => e.classList.remove('rhpr'));
     });
     on = [];
   };

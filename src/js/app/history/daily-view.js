@@ -68,16 +68,16 @@ function dayView() {
 function nightView() {
   const ns = nights();
   const w = calc();
-  const op = ((w && w.gn) || []).find(s => !gnClosed(s) && !s.done);
-  const now = ((w && w.gn) || []).find(s => !gnClosed(s) && s.done);
+  const op = ((w && w.gn) || []).find(s => !nightOver(s) && !s.done);
+  const now = ((w && w.gn) || []).find(s => !nightOver(s) && s.done);
   const won = ns.filter(s => s.won).length;
   let h = `<h2 class="hs gnw-ah">Game Nights <small>${ns.length} played · ${won} won</small></h2><div class="gnw-gn">`;
   if (now)
     h += `<p><b>🎉 Game Night is on!</b> ${now.n} games so far tonight, ${now.w} wins for you. Keep going, it ends after 2 hours with no game.</p>`;
   else if (op)
-    h += `<p><b>Tonight: ${op.n} of ${GN_N} games</b> <span class="gnw-pb"><span style="width:${Math.round((op.n / GN_N) * 100)}%"></span></span>Play ${GN_N - op.n} more${op.ty.size < 2 ? ' (at least 2 different games)' : ''} for a Game Night and ${COINSVG}${COIN.night}.</p>`;
+    h += `<p><b>Tonight: ${op.n} of ${NIGHT_GAMES} games</b> <span class="gnw-pb"><span style="width:${Math.round((op.n / NIGHT_GAMES) * 100)}%"></span></span>Play ${NIGHT_GAMES - op.n} more${op.ty.size < 2 ? ' (at least 2 different games)' : ''} for a Game Night and ${COINSVG}${COIN.night}.</p>`;
   else
-    h += `<p>Play ${GN_N} games with the same person in one evening (at least 2 different games) to finish a Game Night and earn ${COINSVG}${COIN.night}. Whoever wins more takes the Game Night Cup.</p>`;
+    h += `<p>Play ${NIGHT_GAMES} games with the same person in one evening (at least 2 different games) to finish a Game Night and earn ${COINSVG}${COIN.night}. Whoever wins more takes the Game Night Cup.</p>`;
   return h + '</div>';
 }
 function trophyView() {
@@ -168,7 +168,7 @@ new MutationObserver(() => {
     if (!b) return;
     const to = +b.dataset.to,
       fr = +b.dataset.fr;
-    let reduce = GN_RM;
+    let reduce = LESS_MOTION;
     if (reduce || to === fr) {
       b.textContent = to.toLocaleString('en-US');
       return;

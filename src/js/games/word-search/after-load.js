@@ -5,18 +5,14 @@ function oneBigMoment() {
    * one big moment at a time. When the result card arrives, the ALL FOUND! / TIME'S UP banner hands
    * over at once (a quick 120 ms fade) instead of fading slowly through the card.
    */
-  try {
+  attempt(() =>
     new MutationObserver(ms => {
       for (const m of ms)
         for (const n of m.addedNodes) {
           if (n && n.nodeType === 1 && n.classList && n.classList.contains('chres') && n.parentNode === document.body) {
             const el = document.querySelector('#view .wse-ban.on');
             if (!el) continue;
-            try {
-              el.getAnimations().forEach(a => a.cancel());
-            } catch (e) {
-              report(e);
-            }
+            attempt(() => el.getAnimations().forEach(a => a.cancel()));
             try {
               const a = el.animate([{ opacity: 1 }, { opacity: 0 }], {
                 duration: 120,
@@ -25,11 +21,7 @@ function oneBigMoment() {
               });
               a.onfinish = () => {
                 el.className = 'wse-ban';
-                try {
-                  a.cancel();
-                } catch (e) {
-                  report(e);
-                }
+                attempt(() => a.cancel());
               };
             } catch (_) {
               el.className = 'wse-ban';
@@ -37,20 +29,18 @@ function oneBigMoment() {
             if (ui.g && ui.g.wseBan) ui.g.wseBan.ms = 0;
           }
         }
-    }).observe(document.body, { childList: true });
-  } catch (e) {
-    report(e);
-  }
+    }).observe(document.body, { childList: true }),
+  );
 }
 // the result card lands with a short spring
 function cardSpring() {
   /* the Word Search result card lands with a short spring (the dim still fades), instead of dissolving over the letters */
-  try {
+  attempt(() =>
     new MutationObserver(ms => {
       for (const m of ms)
         for (const n of m.addedNodes) {
           if (n && n.nodeType === 1 && n.classList && n.classList.contains('chres') && n.parentNode === document.body) {
-            try {
+            attempt(() => {
               const c = cur && cur();
               if (c && c.type === 'ws' && n.dataset.gid === c.id) {
                 n.classList.add('wsres');
@@ -74,15 +64,11 @@ function cardSpring() {
                   requestAnimationFrame(chk);
                 }
               }
-            } catch (e) {
-              report(e);
-            }
+            });
           }
         }
-    }).observe(document.body, { childList: true });
-  } catch (e) {
-    report(e);
-  }
+    }).observe(document.body, { childList: true }),
+  );
 }
 // speed round: no Resign flag while you wait for the other player
 function noResignWhileWaiting() {
@@ -144,12 +130,10 @@ function firstTable() {
   let LOB = Saved.json(LK, {});
   let OPENMODE = null;
   const om = e => {
-    try {
+    attempt(() => {
       const b = e.target && e.target.closest && e.target.closest('[data-act=ws-play]');
       if (b) OPENMODE = b.dataset.v === 'speed' ? 'speed' : 'race';
-    } catch (e) {
-      report(e);
-    }
+    });
   };
   document.addEventListener('pointerdown', om, { capture: true, passive: true });
   document.addEventListener('click', om, { capture: true, passive: true });
@@ -200,11 +184,7 @@ function firstTable() {
   const lobby = h => {
     try {
       let g = null;
-      try {
-        g = cur();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => (g = cur()));
       if (!g || g.type !== 'ws') g = {};
       const m = h.match(/left:(\d+)px;top:(\d+)px;width:(\d+)px;height:\d+px;border-radius:18px/),
         u = h.match(/left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px;border-radius:16px/);
@@ -218,14 +198,12 @@ function firstTable() {
       const box = (x, y, w, hh, r, bg, ex) =>
         `<div style="position:absolute;left:${Math.round(x)}px;top:${Math.round(y)}px;width:${Math.round(w)}px;height:${Math.round(hh)}px;border-radius:${r};background:${bg};${ex || ''}"></div>`;
       let mode = 'race';
-      try {
+      attempt(() => {
         const c = cur();
         if (OPENMODE && route.screen !== 'game') mode = OPENMODE;
         else if (c && c.type === 'ws') mode = c.mode === 'speed' ? 'speed' : 'race';
         else if (OPENMODE) mode = OPENMODE;
-      } catch (e) {
-        report(e);
-      }
+      });
       let C = LOB[innerWidth + 'x' + innerHeight + (mode === 'speed' ? 's' : 'r')];
       /* no recorded card at this size yet (a phone's very first game): the same markup the game writes, built here */
       if (!C || C.B !== B) {
@@ -234,11 +212,7 @@ function firstTable() {
             one = p =>
               `<span class="wsrd ${p}"><i class="chface">${CH.mini(p, '')}</i><em>${p === me ? 'You' : esc(nm(p))}</em><b>${mode === 'speed' ? 'Not started' : 'Not yet'}</b></span>`;
           let cv = '';
-          try {
-            cv = WordSearchLayout.colVars();
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => (cv = WordSearchLayout.colVars()));
           C = {
             B,
             ws: `--B:${B}px;${cv}`,
@@ -273,13 +247,11 @@ function firstTable() {
         box(mid + 38, cy + 55, 60, 60, '50%', '#F1E6D0') +
         box(cx + 17, cy + 178, cw - 34, 49, '99px', '#FFD60A') +
         `<div style="position:absolute;left:${cx}px;top:${cy + 193}px;width:${cw}px;text-align:center;font:900 15px/19px var(--body,system-ui);color:#3A2E00">I’m ready</div>`;
-      try {
+      attempt(() => {
         const lab = (x, tx) =>
           `<div style="position:absolute;left:${Math.round(x - 48)}px;top:${cy + 121}px;width:96px;text-align:center;font:800 12px system-ui;color:#3A2410">${esc(tx)}</div>`;
         o += lab(mid - 68, 'You') + lab(mid + 68, nm(other(me)));
-      } catch (e) {
-        report(e);
-      }
+      });
       if (0 && u) {
         const [ul, ut, uw, uh] = [u[1], u[2], u[3], u[4]].map(Number),
           ph = uh < 100 ? 26 : 40,
@@ -302,7 +274,7 @@ function firstTable() {
       return '';
     }
   };
-  try {
+  attempt(() => {
     const S = G.ws.stage;
     if (S) {
       let inner = S.scene;
@@ -315,20 +287,14 @@ function firstTable() {
         get() {
           return function () {
             let h = '';
-            try {
-              h = inner ? inner.apply(this, arguments) : '';
-            } catch (e) {
-              report(e);
-            }
+            attempt(() => (h = inner ? inner.apply(this, arguments) : ''));
             h = h || fb();
             return h + lobby(h) + chrome();
           };
         },
       });
     }
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 
 // speed round: Start my clock runs the same 3-2-1 as the race
@@ -344,7 +310,7 @@ function startMyClock() {
   };
   const punch = el => {
     try {
-      if (GN_RM || !el.animate) return;
+      if (LESS_MOTION || !el.animate) return;
       el.animate(
         [
           { transform: 'scale(1.75)', opacity: 0.35 },
@@ -381,14 +347,10 @@ function startMyClock() {
     if (left <= 0) {
       const c = CD;
       CD = null;
-      gnFx('coin', { pitch: 1.25 });
-      gnFx('whoosh', { vol: 0.5 });
+      playEffect('coin', { pitch: 1.25 });
+      playEffect('whoosh', { vol: 0.5 });
       vib([30, 40, 60]);
-      try {
-        c.go();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => c.go());
       return;
     }
     const k = String(Math.ceil(left / 1000));
@@ -397,8 +359,8 @@ function startMyClock() {
       el.textContent = k;
       punch(el);
       const pt = k === '3' ? 1 : k === '2' ? 1.12 : 1.26;
-      gnFx('tok', { pitch: pt });
-      gnFx('tick', { pitch: pt });
+      playEffect('tok', { pitch: pt });
+      playEffect('tick', { pitch: pt });
       vib(20);
     }
     requestAnimationFrame(loop);
@@ -411,7 +373,7 @@ function startMyClock() {
         args = arguments;
       CD = { id: g.id, at: performance.now() + 3000, go: () => act0.apply(self, args) };
       requestAnimationFrame(loop);
-      gnFx('tap');
+      playEffect('tap');
       vib(20);
       return;
     }
@@ -453,13 +415,9 @@ function loneTap() {
       if (!g || g.type !== 'ws' || route.screen !== 'game') return;
       ui.g.wsStart = null;
       last = null;
-      try {
-        wsDot(null);
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => wsDot(null));
       wsbPvOff();
-      gnFx('tick', { vol: 0.45, pitch: 0.8 });
+      playEffect('tick', { vol: 0.45, pitch: 0.8 });
     }
   }, 250);
 }
@@ -495,7 +453,7 @@ function pageMarks() {
     tagCard();
     requestAnimationFrame(loop);
   };
-  try {
+  attempt(() =>
     new MutationObserver(ms => {
       for (const m of ms) {
         for (const n of m.addedNodes)
@@ -511,10 +469,8 @@ function pageMarks() {
             offAt = performance.now();
           }
       }
-    }).observe(document.body, { childList: true });
-  } catch (e) {
-    report(e);
-  }
+    }).observe(document.body, { childList: true }),
+  );
   /* a card first drawn just after the cover left (the open builds it a piece per frame) does not fade in either */
   wsOnDraw(() => {
     if (coverOn || performance.now() - offAt < 900) tagCard();
@@ -533,7 +489,7 @@ function hintTaken() {
       HS[g.id] = st;
       if (pv && pv !== 'new' && st === 'new') {
         wsMsg('Your hint is back', 'say', 2000);
-        gnFx('ding', { vol: 0.7, pitch: 1.2 });
+        playEffect('ding', { vol: 0.7, pitch: 1.2 });
       }
     }
   });

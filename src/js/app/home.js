@@ -147,9 +147,9 @@ const agoS = ts => {
 function homeTiles(keys, tile) {
   return `<div class="tiles3">${keys.map(tile).join('')}</div>`;
 }
-const GN_LAVI_WAVE = 'gi/0591ca44139707.webp?v=1'; // the 3D Lavi on the home screen. Cat model by JonasDichelle (Blend Swap 18519), CC-BY
+const LAVI_WAVE = 'gi/0591ca44139707.webp?v=1'; // the 3D Lavi on the home screen. Cat model by JonasDichelle (Blend Swap 18519), CC-BY
 /* helpers: new home layout, avatar menu, new-player welcome. No partner names on home. */
-const GNI = {
+const HOME_ICONS = {
   play: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8 5.5v13l10.5-6.5z"/></svg>',
   plus: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   dice: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle class="f" cx="9" cy="9" r="1.3"/><circle class="f" cx="15" cy="15" r="1.3"/><circle class="f" cx="15" cy="9" r="1.3"/><circle class="f" cx="9" cy="15" r="1.3"/></svg>',
@@ -163,16 +163,16 @@ const GNI = {
   people:
     '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M16 13.6c2.4 0 4 1.5 4.6 4.4"/></svg>',
 };
-const gnAgo = ts => {
+const timeAgo = ts => {
   const a = agoS(ts);
   return a ? (a === 'just now' ? a : a + ' ago') : '';
 };
-function gnRow(g, room, mine) {
+function homeGameRow(g, room, mine) {
   const dr = room ? ` data-room="${room}"` : '';
-  return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g) || ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine ? (oldgSentTxt(g) || (livev(g) ? 'Live now' : 'Your move')) + (g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : '') : `Sent to ${esc(nameOf(other(me)))} ✓` + (g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : '')}</small></span>${mine ? '<span class="go">Play</span>' : `<span class="wt">${GNI.clock}</span>`}</button>`;
+  return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g) || ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine ? (oldgSentTxt(g) || (livev(g) ? 'Live now' : 'Your move')) + (g.updatedAt ? ' · ' + timeAgo(g.updatedAt) : '') : `Sent to ${esc(nameOf(other(me)))} ✓` + (g.updatedAt ? ' · ' + timeAgo(g.updatedAt) : '')}</small></span>${mine ? '<span class="go">Play</span>' : `<span class="wt">${HOME_ICONS.clock}</span>`}</button>`;
 }
 /* banner for games someone sent you that you have not opened yet */
-function gnSentNew(list) {
+function newSentGames(list) {
   const m = seenGet();
   return list.filter(
     x =>
@@ -183,8 +183,8 @@ function gnSentNew(list) {
   );
 }
 /* card that slides down when someone sends you a game while you are in another one */
-function gnSentPop(n) {
-  try {
+function showSentPop(n) {
+  attempt(() => {
     const old = document.querySelector('.alert-pop');
     if (old) old.remove();
     const g = n.g,
@@ -202,34 +202,32 @@ function gnSentPop(n) {
       if (e.target.closest('.g4px') || e.target.closest('.g4pp')) bye();
     });
     document.body.appendChild(d);
-    gnSfx('ding');
+    playSound('ding');
     setTimeout(() => {
       if (d.isConnected) bye();
     }, 10000);
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 /* new-player welcome: shows once, before the character exists */
-const gnWelKey = () => 'gn-welcomed-' + (me || '');
-function gnNeedWelcome() {
+const welcomeKey = () => 'gn-welcomed-' + (me || '');
+function needsWelcome() {
   if (!me || practice) return false;
   if (!window.charactersLoaded) return false;
   if (window.chars && window.chars[me]) return false;
-  return Saved.get(gnWelKey()) !== '1';
+  return Saved.get(welcomeKey()) !== '1';
 }
-function gnWelcome() {
+function openWelcome() {
   const st = [
-    [GNI.play, 'Pick a game', 'Over 50 board, card, sports and word games.'],
-    [GNI.clock, 'Play at your pace', 'Take your turn now or later. We let you know when it is your move.'],
-    [GNI.star, 'Play again anytime', 'Every game keeps score, so there is always a next round.'],
+    [HOME_ICONS.play, 'Pick a game', 'Over 50 board, card, sports and word games.'],
+    [HOME_ICONS.clock, 'Play at your pace', 'Take your turn now or later. We let you know when it is your move.'],
+    [HOME_ICONS.star, 'Play again anytime', 'Every game keeps score, so there is always a next round.'],
   ];
-  return `<section class="gnwel"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Games for the whole family, on your phones and the TV.</p>
+  return `<section class="gnwel"><img class="wl" src="${LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Games for the whole family, on your phones and the TV.</p>
   <ul>${st.map(([i, a, b]) => `<li><span class="si">${i}</span><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ul>
   <div class="wb"><button class="gncta" data-act="chars" data-gnw="1">Make my player</button><small>Pick your color, look and name. Takes a minute.</small><button class="wskip" data-gnwskip="1">Not now</button></div></section>`;
 }
-function gnSaved() {
-  Saved.set(gnWelKey(), '1');
+function showSaved() {
+  Saved.set(welcomeKey(), '1');
   const o = document.createElement('div');
   o.className = 'gnsaved';
   o.setAttribute('role', 'status');
@@ -245,11 +243,11 @@ function gnSaved() {
   }, 1700);
 }
 /* avatar menu in the header */
-function gnMenuHtml() {
+function homeMenuHtml() {
   const open = !!window.homeMenuOpen;
-  return `<button class="gnme" data-gnm="1" aria-label="Menu" aria-expanded="${open}">${ava(me)}${gnRing()}${practice ? '<i class="gnprac" title="Against the computer"></i>' : ''}</button>
+  return `<button class="gnme" data-gnm="1" aria-label="Menu" aria-expanded="${open}">${ava(me)}${levelRing()}${practice ? '<i class="gnprac" title="Against the computer"></i>' : ''}</button>
   <div class="gnmenu" ${open ? '' : 'hidden'}><div class="gnmh">${practice ? 'Playing against the computer' : shared ? 'Playing as ' + esc(nm(me)) : 'Playing as ' + esc(nm(me)) + ' · this phone only'}</div>
-  <button data-act="chars">${GNI.people}Your character</button><button data-act="mute">${SoundState.muted ? GNI.mute + 'Sound is off' : GNI.snd + 'Sound is on'}</button>${practice ? `<button data-act="switch">${GNI.swap}Switch player</button>` : ''}<button data-act="settings">${GNI.gear}Settings</button></div>`;
+  <button data-act="chars">${HOME_ICONS.people}Your character</button><button data-act="mute">${SoundState.muted ? HOME_ICONS.mute + 'Sound is off' : HOME_ICONS.snd + 'Sound is on'}</button>${practice ? `<button data-act="switch">${HOME_ICONS.swap}Switch player</button>` : ''}<button data-act="settings">${HOME_ICONS.gear}Settings</button></div>`;
 }
 document.addEventListener(
   'click',
@@ -272,7 +270,7 @@ document.addEventListener(
     }
     if (e.target.closest('[data-gnw]')) window.skippedWelcome = 1;
     if (e.target.closest('[data-gnwskip]')) {
-      Saved.set(gnWelKey(), '1');
+      Saved.set(welcomeKey(), '1');
       render();
       scrollTo(0, 0);
     }
@@ -280,7 +278,7 @@ document.addEventListener(
   true,
 );
 /* hide the header, tab bar and leaves while the welcome shows (html/body classes get rewritten by other code) */
-function gnWelStyle(on) {
+function welcomeLook(on) {
   {
     const l = document.getElementById('gnlandst');
     if (l && me) l.remove();
@@ -299,50 +297,50 @@ function gnWelStyle(on) {
  * the character maker, then home. The seat is the first one in this room without a character. If both
  * already have characters (a player on a new phone), the normal picker shows their real names.
  */
-const GNH = { seat: null, col: null };
-function gnHelloHtml() {
+const seatWatch = { seat: null, col: null };
+function helloHtml() {
   window.welcomeShowing = 0;
   if (me || practice) return '';
   if (!window.charactersLoaded) {
-    clearTimeout(GNH.t);
-    GNH.t = setTimeout(() => {
+    clearTimeout(seatWatch.t);
+    seatWatch.t = setTimeout(() => {
       if (ui.modal === 'who' && !me) renderModal();
     }, 400);
     window.welcomeShowing = 1;
-    return `<div class="gnhello"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><p class="gnhwait">Getting things ready…</p></div>`;
+    return `<div class="gnhello"><img class="wl" src="${LAVI_WAVE}" alt="Lavi"><p class="gnhwait">Getting things ready…</p></div>`;
   }
   const C = window.chars || {},
     f = ['p1', 'p2'].find(p => !C[p]);
   if (!f) return '';
   const o = other(f),
     taken = C[o] ? gcIdx(o) : -1;
-  if (GNH.seat !== f || GNH.col === null || GNH.col === taken) {
-    GNH.seat = f;
+  if (seatWatch.seat !== f || seatWatch.col === null || seatWatch.col === taken) {
+    seatWatch.seat = f;
     let d = gcIdx(f);
     if (d === taken) d = GCOLS.findIndex((_, i) => i !== taken);
-    GNH.col = d;
+    seatWatch.col = d;
   }
   const on = esc(String(nameOf(o) || '')),
     oi = (on[0] || '?').toUpperCase(),
-    v = esc(GNH.name || '');
+    v = esc(seatWatch.name || '');
   const sw = GCOLS.map((c, i) => {
     const t = i === taken,
-      sel = i === GNH.col;
+      sel = i === seatWatch.col;
     return `<button type="button" class="gnhsw${sel ? ' on' : ''}${t ? ' tk' : ''}" style="--c:${c}" data-gnhc="${i}" aria-label="${GCOLN[i]}${t ? ', taken by ' + on : ''}" aria-pressed="${sel}"${t ? ' disabled' : ''}>${t ? `<i>${oi}</i>` : ''}</button>`;
   }).join('');
   window.welcomeShowing = 1;
-  return `<div class="gnhello"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Games for the whole family.</p>
+  return `<div class="gnhello"><img class="wl" src="${LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Games for the whole family.</p>
  <label class="gnhl" for="gnhn">Your name</label><input id="gnhn" class="gnhin" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Type your name" value="${v}">
- <p class="gnhl">Your color</p><div class="gnhsws">${sw}</div><p class="gnhnote">${GCOLN[GNH.col]} shows on your pieces and scores in every game.${taken >= 0 ? ` ${GCOLN[taken]} is taken by ${on}.` : ''}</p>
- <button type="button" class="gncta gnhgo" data-gnhgo="1"${(GNH.name || '').trim() ? '' : ' disabled'}>Next: make your character</button></div>`;
+ <p class="gnhl">Your color</p><div class="gnhsws">${sw}</div><p class="gnhnote">${GCOLN[seatWatch.col]} shows on your pieces and scores in every game.${taken >= 0 ? ` ${GCOLN[taken]} is taken by ${on}.` : ''}</p>
+ <button type="button" class="gncta gnhgo" data-gnhgo="1"${(seatWatch.name || '').trim() ? '' : ' disabled'}>Next: make your character</button></div>`;
 }
 document.addEventListener(
   'input',
   e => {
     if (e.target && e.target.id === 'gnhn') {
-      GNH.name = e.target.value;
+      seatWatch.name = e.target.value;
       const b = document.querySelector('[data-gnhgo]');
-      if (b) b.disabled = !GNH.name.trim();
+      if (b) b.disabled = !seatWatch.name.trim();
     }
   },
   true,
@@ -367,46 +365,40 @@ document.addEventListener(
     e.preventDefault();
     if (t.disabled) return;
     if (t.dataset.gnhc != null) {
-      GNH.col = +t.dataset.gnhc;
-      gnSfx('tap');
+      seatWatch.col = +t.dataset.gnhc;
+      playSound('tap');
       renderModal();
       const i = document.getElementById('gnhn');
-      if (i && !GNH.name) i.focus();
+      if (i && !seatWatch.name) i.focus();
       return;
     }
-    const nmv = (GNH.name || '').trim().slice(0, 16);
-    if (!nmv || !GNH.seat) return;
-    me = GNH.seat;
-    try {
+    const nmv = (seatWatch.name || '').trim().slice(0, 16);
+    if (!nmv || !seatWatch.seat) return;
+    me = seatWatch.seat;
+    attempt(() => {
       Saved.set('gn2-me', me);
       Saved.set('gn-welcomed-' + me, '1');
-      const rr = PPL.rooms.find(x => x.k === window.GN_ROOM);
+      const rr = PPL.rooms.find(x => x.k === window.FAMILY_ROOM);
       if (rr) {
         rr.seat = me;
         pplSave();
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     names = { ...names, [me]: nmv };
     try {
-      await gnSoon(store.setNames(names));
+      await withinTime(store.setNames(names));
     } catch (e) {
       report(e);
     }
     closeModal();
     ui.g = {};
-    try {
-      cvDestroy();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => cvDestroy());
     window.skippedWelcome = 1;
     CH.open(me);
     const E = CH.editing();
     if (E && E.d) {
-      E.d.gcol = GNH.col;
-      E.d.tc = GCTC[GNH.col] ?? E.d.tc;
+      E.d.gcol = seatWatch.col;
+      E.d.tc = GCTC[seatWatch.col] ?? E.d.tc;
       E.tab = 'hair';
       E.dirty = true;
     }
@@ -422,13 +414,13 @@ document.addEventListener(
  * level ring on your own avatar, level line, this week's race, crowns on game icons. Needs stats step
  * 1 (window.PlayerStats); without it nothing shows. Phone home shows only you.
  */
-const GNCRW =
+const CROWN_BADGE =
   '<svg class="gncrown" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6.5l5 4.2L12 2l5 8.7 5-4.2-2.2 10.8H4.2z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/><circle cx="2" cy="6.3" r="1.7" fill="#FFC21A"/><circle cx="12" cy="1.9" r="1.7" fill="#FFC21A"/><circle cx="22" cy="6.3" r="1.7" fill="#FFC21A"/></svg>';
-function gnSt() {
+function homeStats() {
   return (!practice && me && window.PlayerStats) || null;
 }
-function gnRing() {
-  const S = gnSt();
+function levelRing() {
+  const S = homeStats();
   if (!S) return '';
   let v;
   try {
@@ -442,8 +434,8 @@ function gnRing() {
   return `<svg class="gnring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" class="tr"/><circle cx="27" cy="27" r="24" class="fl" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/></svg><i class="gnlv" aria-label="Level ${v.L}">${v.L}</i>`;
 }
 /* crowns: drawn after each render on the icons of games you hold the crown in */
-function gnCrowns() {
-  const S = gnSt(),
+function addCrowns() {
+  const S = homeStats(),
     v = document.getElementById('view');
   if (!v) return;
   v.querySelectorAll('.gncrown').forEach(e => e.remove());
@@ -456,13 +448,13 @@ function gnCrowns() {
   }
   const mine = k => cr[k] && cr[k].who === 'me';
   v.querySelectorAll('.t3[data-k],.hc-t[data-k]').forEach(b => {
-    if (mine(b.dataset.k)) b.insertAdjacentHTML('afterbegin', GNCRW);
+    if (mine(b.dataset.k)) b.insertAdjacentHTML('afterbegin', CROWN_BADGE);
   });
   v.querySelectorAll('.gnrow[data-id]').forEach(b => {
     const id = b.dataset.id || ((b.querySelector('[data-id]') || {}).dataset || {}).id;
     const g = id && games.find(x => x.id === id);
     if (g && mine(g.type)) {
-      b.insertAdjacentHTML('afterbegin', GNCRW);
+      b.insertAdjacentHTML('afterbegin', CROWN_BADGE);
     }
   });
 }
@@ -470,11 +462,7 @@ function gnCrowns() {
   let q = 0;
   const run = () => {
     q = 0;
-    try {
-      gnCrowns();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => addCrowns());
   };
   const go = () => {
     const v = document.getElementById('view');
@@ -503,14 +491,12 @@ function oldgHid() {
   return Saved.json('gn-oldhide', {});
 }
 function oldgSetHid(id, on) {
-  try {
+  attempt(() => {
     const m = oldgHid();
     if (on) m[id] = now();
     else delete m[id];
     Saved.set('gn-oldhide', JSON.stringify(m));
-  } catch (e) {
-    report(e);
-  }
+  });
 }
 function oldgIsHid(g) {
   const t = g && oldgHid()[g.id];
@@ -538,7 +524,10 @@ function oldgResNew(g) {
   return now() - (g.finishedAt || g.updatedAt || 0) < 864e5;
 }
 function oldgRow(x, btn) {
-  return withRoom(x.k, () => `<div class="gnrw oldgr">${gnRow(x.g, x.k, !!(mmv(x.g) || livev(x.g)))}${btn}</div>`);
+  return withRoom(
+    x.k,
+    () => `<div class="gnrw oldgr">${homeGameRow(x.g, x.k, !!(mmv(x.g) || livev(x.g)))}${btn}</div>`,
+  );
 }
 /* the list behind the Older games button */
 function oldgFold(L, H, bots) {
@@ -550,7 +539,7 @@ function oldgFold(L, H, bots) {
     h += `<div class="gnlist oldgl">${bots
       .map(
         g =>
-          `<button class="gnrow" data-act="vb-open" data-id="${g.id}">${ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>With the computer · ${gnAgo(g.updatedAt)}</small></span><span class="go">Play</span></button>`,
+          `<button class="gnrow" data-act="vb-open" data-id="${g.id}">${ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>With the computer · ${timeAgo(g.updatedAt)}</small></span><span class="go">Play</span></button>`,
       )
       .join('')}</div>`;
   if (H.length) {
@@ -571,7 +560,7 @@ document.addEventListener(
     else if (t.dataset.oldg === 's') ui.oldgShow = !ui.oldgShow;
     else if (t.dataset.oldgh) oldgSetHid(t.dataset.oldgh, 1);
     else if (t.dataset.oldgu) oldgSetHid(t.dataset.oldgu, 0);
-    gnSfx('tap');
+    playSound('tap');
     render();
   },
   true,

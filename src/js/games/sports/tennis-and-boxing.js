@@ -117,11 +117,7 @@ const WII = (() => {
   };
   const col = p => {
     let c = {};
-    try {
-      c = CH.get(p) || {};
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (c = CH.get(p) || {}));
     return {
       skin: SKIN[c.skin ?? 4] || SKIN[4],
       hair: HAIRC[c.hc ?? 3] || HAIRC[3],

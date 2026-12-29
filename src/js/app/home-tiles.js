@@ -39,11 +39,7 @@
   function run() {
     if (busy) return;
     busy = 1;
-    try {
-      done();
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => done());
     busy = 0;
   }
   function hook() {

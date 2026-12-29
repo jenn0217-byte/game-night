@@ -687,11 +687,7 @@ const emoMod = () =>
 function disposeRig(R) {
   scene.remove(R.grp);
   if (R.kjG) for (const g of R.kjG) g.dispose();
-  try {
-    R.person && R.person.dispose();
-  } catch (error) {
-    report(error);
-  }
+  attempt(() => R.person?.dispose());
   R.grp.traverse(o => {
     if (o.isMesh && o !== R.shadow && o.material && !o.isSkinnedMesh) {
       const ms = Array.isArray(o.material) ? o.material : [o.material];

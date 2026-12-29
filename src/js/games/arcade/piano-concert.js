@@ -2,7 +2,7 @@
 /* Piano Tiles: concert stage, kinder taps, streak lights, the missed tile is shown */
 const P = ARC.piano;
 if (P) {
-  const GND = [
+  const CONCERTS = [
     ['#5B3FA8', '#C45BB0', '#FFB3CC'],
     ['#234E9E', '#4F8FE0', '#B9E2FF'],
     ['#7A2E6E', '#F0628F', '#FFD0A8'],
@@ -158,7 +158,7 @@ if (P) {
       else
         c.drawImage(
           still(S, 'pianoB' + lv, g => {
-            const G = GND[lv],
+            const G = CONCERTS[lv],
               q = g.createLinearGradient(0, 0, 0, H);
             q.addColorStop(0, G[0]);
             q.addColorStop(0.62, G[1]);

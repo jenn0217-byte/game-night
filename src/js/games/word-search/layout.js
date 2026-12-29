@@ -208,11 +208,7 @@
   });
   WordSearchLayout.baseOf = (g, own) => {
     let firstTip = false;
-    try {
-      firstTip = WordSearchLayout.activeOf(g) && !Object.keys(own).length && !Saved.get('gn2-ws-guide');
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (firstTip = WordSearchLayout.activeOf(g) && !Object.keys(own).length && !Saved.get('gn2-ws-guide')));
     if (firstTip) return 'Drag across a word';
     if (g.mode === 'speed') return `${Object.keys(own).length} of ${g.words.length} found`;
     const c = wsCountsView(g);
@@ -384,11 +380,7 @@
   };
 
   /* fit: measured once per game and screen size; after that the view writes the numbers itself */
-  try {
-    delete LAYOUT.ws;
-  } catch (e) {
-    report(e);
-  }
+  attempt(() => delete LAYOUT.ws);
   const SIZES = [1.7, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1],
     FOOT = 46,
     TPAD = 12;
@@ -615,18 +607,14 @@
           if (wsLocked(el.value)) {
             el.value = 'auto';
             ui.opt.ws.theme = 'auto';
-            try {
-              window.Wallet && Wallet.shopOpen && Wallet.shopOpen();
-            } catch (e) {
-              report(e);
-            }
+            attempt(() => window.Wallet?.shopOpen?.());
             return;
           }
           ui.opt.ws.theme = el.value;
           if ((el.value === 'custom') !== ui.wsCustomShown) renderModal();
         });
       }
-      WordSearchStart.cnote && WordSearchStart.cnote();
+      WordSearchStart.cnote?.();
     }, 0);
     ui.wsCustomShown = o.theme === 'custom';
     return `<div class="wsxh"><h2>Word Search</h2><button class="wsx" data-act="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
@@ -674,35 +662,19 @@
   function settle() {
     clearTimeout(setT);
     setT = setTimeout(() => {
-      try {
-        pushWatch();
-      } catch (e) {
-        report(e);
-      }
-      try {
+      attempt(() => pushWatch());
+      attempt(() => {
         const g = cur();
         if (g && route.screen === 'game') shellGame(g);
-      } catch (e) {
-        report(e);
-      }
-      try {
+      });
+      attempt(() => {
         if (route.screen === 'game') practiceHandoff();
-      } catch (e) {
-        report(e);
-      }
-      try {
-        shellNotify();
-      } catch (e) {
-        report(e);
-      }
-      try {
-        hereBeat();
-      } catch (e) {
-        report(e);
-      }
+      });
+      attempt(() => shellNotify());
+      attempt(() => hereBeat());
       achCheck();
       netBar();
-      gnBadge();
+      updateBadge();
     }, 260);
   }
 
@@ -930,19 +902,11 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', onRsz);
   function decide(sync) {
     if (WordSearchLayout.swap) {
-      try {
-        swapPrep();
-      } catch (e) {
-        report(e);
-      }
+      attempt(() => swapPrep());
       return full();
     }
     let g = null;
-    try {
-      g = route.screen === 'game' && me ? cur() : null;
-    } catch (e) {
-      report(e);
-    }
+    attempt(() => (g = route.screen === 'game' && me ? cur() : null));
     if (!g || g.type !== 'ws' || drag || ui.enter || ui.navDir) return render0();
     const w = scene(g);
     if (!w) return render0();
@@ -1015,11 +979,7 @@
           });
           WordSearchLayout.sameN = (WordSearchLayout.sameN || 0) + 1;
           G.ws.after(g);
-          try {
-            CH.resultMoment(g);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => CH.resultMoment(g));
           settle();
           return;
         }
@@ -1044,7 +1004,7 @@
     const [id] = args;
     let c = null,
       fromWs = false;
-    try {
+    attempt(() => {
       c = cur();
       fromWs =
         route.screen === 'game' &&
@@ -1053,9 +1013,7 @@
         c.id !== id &&
         !drag &&
         !!document.querySelector('#view>.wgw.ws.wsc');
-    } catch (e) {
-      report(e);
-    }
+    });
     if (!fromWs || WordSearchLayout.swapGo === id) {
       WordSearchLayout.swap = fromWs && WordSearchLayout.swapGo === id ? id : null;
       WordSearchLayout.swapGo = null;
@@ -1083,13 +1041,11 @@
         if (WordSearchLayout.wait !== w) return;
         WordSearchLayout.wait = null;
         if (!(route.screen === 'game' && route.id === old)) return;
-        try {
+        attempt(() => {
           const og = games.find(x => x.id === old);
           if (g2 && g2.type === 'ws' && og && g2.rematchOf === old && g2.by === me && !(og.rematch && og.rematch.id))
             store.update(old, { rematch: { id, by: me } });
-        } catch (e) {
-          report(e);
-        }
+        });
         if (g2 && g2.type === 'ws') WordSearchLayout.swapGo = id;
         go(id);
       });
@@ -1100,7 +1056,7 @@
   /* after: my own capsule settles from the drag capsule's full strength; warm-up once */
   wsOnDraw((g, fresh) => {
     for (const { p, f, prev } of fresh) {
-      if (f !== me || prev || GN_RM) continue;
+      if (f !== me || prev || LESS_MOTION) continue;
       const ln = document.querySelector(`#ws-board .hl[data-w="${p.w}"]`);
       if (ln && ln.animate && !ln.__wscO) {
         ln.__wscO = 1;
@@ -1151,7 +1107,7 @@
       w.appendChild(d);
       /* the same kinds of animation the game runs (each makes its own layer the first time) */
       nextFrame(() => {
-        try {
+        attempt(() => {
           const q = s => d.querySelector(s),
             A = (el, k, ms) => {
               if (el && el.animate) el.animate(k, { duration: ms || 200, easing: 'ease-out' });
@@ -1257,9 +1213,7 @@
               } else dl.style.opacity = '';
             }, 300);
           }
-        } catch (e) {
-          report(e);
-        }
+        });
       });
       setTimeout(() => {
         d.remove();
@@ -1307,26 +1261,20 @@
       return new Promise(res =>
         nextFrame(() => {
           let r;
-          try {
-            r = act0.apply(self, args);
-          } catch (e) {
-            report(e);
-          }
+          attempt(() => (r = act0.apply(self, args)));
           Promise.resolve(r).then(res, res);
         }),
       );
     }
     if (a !== 'ws-hint') return act0.apply(this, arguments);
     let was = false;
-    try {
+    attempt(() => {
       const h = document.getElementById('ws-hint');
       was = !!ui.g.wsbHint && !!h && h.getAttribute('visibility') === 'visible';
-    } catch (e) {
-      report(e);
-    }
+    });
     const r = act0.apply(this, arguments);
     if (was)
-      try {
+      attempt(() => {
         const st = ui.g.wsbHint,
           h = document.getElementById('ws-hint'),
           gl = document.getElementById('wsb-glow');
@@ -1335,16 +1283,12 @@
           for (const el of [h, gl])
             if (el && el.getAnimations)
               el.getAnimations().forEach(x => {
-                try {
+                attempt(() => {
                   if (x.currentTime < 100) x.currentTime = 100;
-                } catch (e) {
-                  report(e);
-                }
+                });
               });
         }
-      } catch (e) {
-        report(e);
-      }
+      });
     return r;
   };
 })();

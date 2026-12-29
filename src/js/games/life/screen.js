@@ -1,10 +1,10 @@
 /* The Game of Life: the screen and its buttons */
 G.life = {
   title: 'The Game of Life',
-  holdTurn: g => lpHold(g),
+  holdTurn: g => lifeHold(g),
   busy: g => {
-    const A = LP_ANIM[g.id];
-    return (A && !A.done) || performance.now() < LP_BUSY;
+    const A = LIFE_ANIM[g.id];
+    return (A && !A.done) || performance.now() < LIFE_BUSY;
   },
   blurb: 'Spin the wheel through college, careers, family, and retirement.',
   modal() {
@@ -41,21 +41,21 @@ G.life = {
       o = other(me),
       lm = g.lastBy && g.lastBy[o];
     if (g.status === 'active' && g.turn === me && lm) return lm.length > 46 ? lm.slice(0, 45) + '…' : lm;
-    return pl.career ? `${pl.career[0]} · ${lpMoney(pl.cash)}` : 'Choosing a path';
+    return pl.career ? `${pl.career[0]} · ${lifeMoney(pl.cash)}` : 'Choosing a path';
   },
   view(g) {
-    const hold = lpHold(g);
-    if (hold) lpHoldPoll(g.id);
+    const hold = lifeHold(g);
+    if (hold) lifeHoldPoll(g.id);
     const act = g.status === 'active',
       can = act && g.turn === me && !hold,
       pl = g.pl[me],
       opp = other(me),
       ov = g.pl[opp],
       canSpin = can && pl.path && !g.offer,
-      C = lpCamOf(g);
-    const world = `<div class="lpw">${P.map(p => `<div class="lpcar ${p}" id="lpcar-${p}">${lpCarSvg(p, g.pl[p], lpLook(g, p))}</div>`).join('')}</div>`;
+      C = lifeCamOf(g);
+    const world = `<div class="lpw">${P.map(p => `<div class="lpcar ${p}" id="lpcar-${p}">${lifeCarSvg(p, g.pl[p], lifeLook(g, p))}</div>`).join('')}</div>`;
     const lm = g.lastBy && g.lastBy[opp];
-    const ls = lpShort(lm),
+    const ls = lifeShort(lm),
       pill = !act
         ? ''
         : can
@@ -66,12 +66,12 @@ G.life = {
                 ? 'Spin again'
                 : 'Your turn: spin'
             : g.offer
-              ? lpOfferPill(g.offer)
+              ? lifeOfferPill(g.offer)
               : 'Choose your road'
           : `${nm(opp)}’s turn`;
-    const top = `<div class="lptop">${lpPlate(g, me, 'You')}${lpPlate(g, opp, nm(opp))}</div>`;
+    const top = `<div class="lptop">${lifePlate(g, me, 'You')}${lifePlate(g, opp, nm(opp))}</div>`;
     const solo = can && ov.retired && pl.path;
-    const wheel = `<button class="lpwheel${canSpin ? '' : ' idle'}" ${canSpin ? 'data-act="life-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}>${lpWheel(canSpin, ui.g.wAng)}</button>`;
+    const wheel = `<button class="lpwheel${canSpin ? '' : ' idle'}" ${canSpin ? 'data-act="life-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}>${lifeWheel(canSpin, ui.g.wAng)}</button>`;
     const bot = !act
       ? `<div class="lpdk fin"><button class="gp-btn" data-act="life-score">See the score</button><button class="gp-x${EndMoments[g.id] === 2 ? '' : ' lgwait'}" data-act="life-again">Play again</button></div>`
       : `<div class="lpdk">${wheel}${canSpin && !pl.retired ? `<button class="lpshopb" data-act="life-shop" aria-label="Buy stock or insurance"><i>🛍️</i><b>Shop</b></button>` : ''}${solo ? `<button class="gp-btn ghost lpauto${ui.g.lpAuto ? ' on' : ''}" data-act="life-auto">${ui.g.lpAuto ? 'Stop' : 'Auto'}</button>` : ''}</div>`;
@@ -83,13 +83,13 @@ G.life = {
           : '',
       flip = okey && ui.g.lpFlip !== okey;
     const money = (lab, v, cls) =>
-      `<span class="lpval ${cls || ''}"><small>${lab}</small><em>${lpMoney(v)}</em></span>`;
+      `<span class="lpval ${cls || ''}"><small>${lab}</small><em>${lifeMoney(v)}</em></span>`;
     const firstLook = can && !pl.path && !g['look_' + me] && !ui.g.lpGarageDone;
     if (act && (ui.g.lpGarage || firstLook)) {
-      const L = ui.g.lpDraft || (ui.g.lpDraft = !g['look_' + me] && lpSaved() ? { ...lpSaved() } : lpLook(g, me));
+      const L = ui.g.lpDraft || (ui.g.lpDraft = !g['look_' + me] && lifeSaved() ? { ...lifeSaved() } : lifeLook(g, me));
       const prev = { ...pl, married: 1, kids: 2 };
-      const taken = lpLook(g, opp).car;
-      if (L.car === taken) L.car = LP_VANS.map(x => x[1]).find(c => c !== taken);
+      const taken = lifeLook(g, opp).car;
+      if (L.car === taken) L.car = LIFE_VANS.map(x => x[1]).find(c => c !== taken);
       const sw = (k, list) =>
         `<div class="lpsw" style="--n:${list.length}" role="radiogroup">${list
           .map(([n, c]) => {
@@ -97,15 +97,15 @@ G.life = {
             return `<button class="${L[k] === c ? 'on' : ''}${tk ? ' taken' : ''}" style="--c:${c}" ${tk ? `disabled aria-label="${n}, ${nm(opp)}’s van"` : `data-act="life-look" data-k="${k}" data-c="${c}" aria-label="${n}"`} role="radio" aria-checked="${L[k] === c}">${tk ? ini(opp) : ''}</button>`;
           })
           .join('')}</div>`;
-      sheet = `<div class="gp-sheet lpsheet lpgar${innerHeight < 640 ? ' tight' : ''}"><h3>Your van</h3><div class="lpgprev" id="lp-gprev">${lpCarSvg(me, prev, L)}</div><p class="lpgl">Van</p>${sw('car', LP_VANS)}<p class="lpgl">You</p>${sw('me', LP_PEGS)}<p class="lpgl">Your spouse</p>${sw('sp', LP_PEGS)}<button class="btn" data-act="life-look-done">${firstLook ? 'Let’s go' : 'Done'}</button></div>`;
+      sheet = `<div class="gp-sheet lpsheet lpgar${innerHeight < 640 ? ' tight' : ''}"><h3>Your van</h3><div class="lpgprev" id="lp-gprev">${lifeCarSvg(me, prev, L)}</div><p class="lpgl">Van</p>${sw('car', LIFE_VANS)}<p class="lpgl">You</p>${sw('me', LIFE_PEGS)}<p class="lpgl">Your spouse</p>${sw('sp', LIFE_PEGS)}<button class="btn" data-act="life-look-done">${firstLook ? 'Let’s go' : 'Done'}</button></div>`;
     } else if (!act && ui.g.lpScore)
-      sheet = `<div class="gp-sheet lpsheet"><h3>${g.winner === 'tie' ? 'It’s a tie!' : g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</h3>${lpBreak(g)}<div class="row"><button class="btn" data-act="life-again">Play again</button><button class="btn ghost" data-act="life-score-x">See the board</button></div><button class="lpclr" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
+      sheet = `<div class="gp-sheet lpsheet"><h3>${g.winner === 'tie' ? 'It’s a tie!' : g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</h3>${lifeBreak(g)}<div class="row"><button class="btn" data-act="life-again">Play again</button><button class="btn ghost" data-act="life-score-x">See the board</button></div><button class="lpclr" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
     else if (can && !pl.path)
-      sheet = `<div class="gp-sheet lpsheet"><h3>Choose your road</h3>${lpRecap(g)}<div class="lpkards2">${lpCard('college', 0, '🎓', 'College', `<span class="lpln">Bigger salaries after you graduate</span>${money('Loan', 100, 'neg')}`, flip, 'life-path', 'college')}${lpCard('job', 1, '💼', 'Career', `<span class="lpln">Start working and earning now</span>${money('Loan', 0)}`, flip, 'life-path', 'career')}</div></div>`;
-    else if (can && g.offer) sheet = lpOfferSheet(g, flip);
-    else if (canSpin && ui.g.lpShop) sheet = lpShopSheet(g);
+      sheet = `<div class="gp-sheet lpsheet"><h3>Choose your road</h3>${lifeRecap(g)}<div class="lpkards2">${lifeCard('college', 0, '🎓', 'College', `<span class="lpln">Bigger salaries after you graduate</span>${money('Loan', 100, 'neg')}`, flip, 'life-path', 'college')}${lifeCard('job', 1, '💼', 'Career', `<span class="lpln">Start working and earning now</span>${money('Loan', 0)}`, flip, 'life-path', 'career')}</div></div>`;
+    else if (can && g.offer) sheet = lifeOfferSheet(g, flip);
+    else if (canSpin && ui.g.lpShop) sheet = lifeShopSheet(g);
     if (ui.g.lpTiles && !(can && g.offer) && !(act && (ui.g.lpGarage || firstLook)))
-      sheet = lpTilesSheet(g, ui.g.lpTiles);
+      sheet = lifeTilesSheet(g, ui.g.lpTiles);
     if (okey) ui.g.lpFlip = okey;
     const cap = !act
       ? `<div class="gp-msg ${g.winner === me ? 'win' : g.winner === 'tie' ? '' : 'lose'}">${g.winner === me ? 'You won!' : g.winner === 'tie' ? 'It’s a tie!' : String(nm(g.winner)) + ' won!'}</div>`
@@ -117,15 +117,13 @@ G.life = {
     if (!sc) return;
     lgFitTitle();
     lgPillSwap();
-    try {
-      const C0 = lpCamOf(g);
+    attempt(() => {
+      const C0 = lifeCamOf(g);
       if (document.querySelector('#view .lpsheet:not(.hold)') || C0.sh) {
         C0.sh = !!document.querySelector('#view .lpsheet:not(.hold)');
-        requestAnimationFrame(() => lpApply(C0));
+        requestAnimationFrame(() => lifeApply(C0));
       }
-    } catch (e) {
-      report(e);
-    }
+    });
     {
       const fk = document.querySelector('#view .lpkard.flip');
       if (fk && ui.g.lgDeal !== ui.g.lpFlip) {
@@ -137,19 +135,19 @@ G.life = {
       const pl = document.getElementById('lp-pill');
       if (pl && pl.textContent !== ui.g.lpPillTxt) {
         ui.g.lpPillTxt = pl.textContent;
-        lpPillFade();
+        lifePillFade();
       }
     }
     const hh = gpFit(sc);
     sc.classList.toggle('tight', hh < 560);
-    const C = lpCamOf(g);
+    const C = lifeCamOf(g);
     {
       const w = sc.querySelector('.lpw');
       if (w && !w.querySelector('.lpworld')) {
         if (!window.lifeNode) {
-          if (!LP_STATIC) LP_STATIC = lpBuildBoard();
+          if (!LIFE_STATIC) LIFE_STATIC = lifeBuildBoard();
           const d = document.createElement('div');
-          d.innerHTML = `<svg class="lpworld" viewBox="0 0 ${LP_W} ${LP_H}" width="${LP_W}" height="${LP_H}" aria-hidden="true">${LP_STATIC}</svg>`;
+          d.innerHTML = `<svg class="lpworld" viewBox="0 0 ${LIFE_W} ${LIFE_H}" width="${LIFE_W}" height="${LIFE_H}" aria-hidden="true">${LIFE_STATIC}</svg>`;
           window.lifeNode = d.firstElementChild;
         }
         w.insertBefore(window.lifeNode, w.firstChild);
@@ -181,14 +179,12 @@ G.life = {
       key = g.spinId || 0;
     const wh = document.getElementById('lp-wh');
     /* what this phone last saw (kept per game, so opening after their spin replays it) */
-    let seen = LP_SEEN[id];
+    let seen = LIFE_SEEN[id];
     if (!seen) {
-      try {
+      attempt(() => {
         const v = Saved.get('gn-lp-seen-' + id);
         if (v) seen = JSON.parse(v);
-      } catch (e) {
-        report(e);
-      }
+      });
     }
     const snap = {
       key,
@@ -207,9 +203,9 @@ G.life = {
           mover = { p, a, b };
       });
     }
-    const A = LP_ANIM[id];
+    const A = LIFE_ANIM[id];
     if (mover && !(A && A.key === key)) {
-      LP_ANIM[id] = {
+      LIFE_ANIM[id] = {
         key,
         t0: performance.now(),
         mover,
@@ -218,21 +214,21 @@ G.life = {
         done: false,
       };
     }
-    LP_SEEN[id] = snap;
+    LIFE_SEEN[id] = snap;
     Saved.set('gn-lp-seen-' + id, JSON.stringify(snap));
-    const B = LP_ANIM[id];
+    const B = LIFE_ANIM[id];
     if (B && B.key === key && !B.done) {
       const sh = document.querySelector('#view .lpsheet');
       if (sh) sh.classList.add('hold');
-      lpRun(g, B, C);
+      lifeRun(g, B, C);
     } else {
       if (wh) wh.style.transform = `rotate(${(ui.g.wAng || 0).toFixed(1)}deg)`;
-      lpPlaceCars(g);
-      const f = lpFocus(g);
+      lifePlaceCars(g);
+      const f = lifeFocus(g);
       if (!C.init) {
         C.init = 1;
-        lpSnap(C, f[0], f[1]);
-      } else lpTarget(C, f[0], f[1]);
+        lifeSnap(C, f[0], f[1]);
+      } else lifeTarget(C, f[0], f[1]);
     }
     if (g.status === 'done') {
       const cap = sc.querySelector('.gp-msg.win,.gp-msg.lose,.gp-msg:not(.sub)');
@@ -241,10 +237,10 @@ G.life = {
       } else if (!EndMoments[id]) {
         EndMoments[id] = 1;
         const busy = () => {
-          const A2 = LP_ANIM[id];
+          const A2 = LIFE_ANIM[id];
           return (
             (A2 && !A2.done) ||
-            performance.now() < LP_BUSY ||
+            performance.now() < LIFE_BUSY ||
             (!!document.querySelector('#view .lpev:not(.out)') && (go.w = (go.w || 0) + 1) < 40)
           );
         };
@@ -255,14 +251,14 @@ G.life = {
           if (!EndMoments['c' + id]) {
             EndMoments['c' + id] = 1;
             return lgCount(
-              P.map(q => [q, g2.pl[q].cash, lpNet(g2.pl[q])]),
+              P.map(q => [q, g2.pl[q].cash, lifeNet(g2.pl[q])]),
               go,
             );
           }
           if (
             P.some(q => {
               const e = document.querySelector('#view .gp-life .lpp.' + q + ' em');
-              return e && e.textContent !== lpMoney(lpNet(g2.pl[q]));
+              return e && e.textContent !== lifeMoney(lifeNet(g2.pl[q]));
             }) &&
             (go.f = (go.f || 0) + 1) < 40
           ) {
@@ -274,7 +270,7 @@ G.life = {
                 return /−/.test(t) ? -n : n;
               };
               return lgCount(
-                P.map(q => [q, rd(q), lpNet(g2.pl[q])]),
+                P.map(q => [q, rd(q), lifeNet(g2.pl[q])]),
                 go,
               );
             }
@@ -301,7 +297,7 @@ G.life = {
             const g3 = cur();
             if (g3 && g3.id === id) CH.resultMoment(g3);
             setTimeout(() => {
-              if (w && !document.querySelector('.chres')) gnConfetti(120);
+              if (w && !document.querySelector('.chres')) throwConfetti(120);
             }, 650);
           }, 1500);
           if (g2.winner !== 'tie')
@@ -317,9 +313,9 @@ G.life = {
         setTimeout(go, 1000);
       }
     }
-    if (g.status === 'done' && !LP_SCORED[id]) {
-      LP_SCORED[id] = 1;
-      const wait = B && !B.done ? LP_SPIN_MS + 7600 : 3200;
+    if (g.status === 'done' && !LIFE_SCORED[id]) {
+      LIFE_SCORED[id] = 1;
+      const wait = B && !B.done ? LIFE_SPIN_MS + 7600 : 3200;
       const _sc = () => {
         const c = cur();
         if (!c || c.id !== g.id || ui.g.lpScore) return;
@@ -340,7 +336,7 @@ G.life = {
       if (g.status !== 'active' || g.turn !== me || g.offer || !pl0.path || pl0.retired || !g.pl[other(me)].retired) {
         if (g.offer || g.status !== 'active' || pl0.retired) ui.g.lpAuto = false;
       } else {
-        const wait = B && !B.done ? LP_SPIN_MS + 5000 : 900,
+        const wait = B && !B.done ? LIFE_SPIN_MS + 5000 : 900,
           sid = key;
         clearTimeout(ui.g.lpAutoT);
         ui.g.lpAutoT = setTimeout(() => {
@@ -355,7 +351,7 @@ G.life = {
       const pl = document.getElementById('lp-pill');
       if (pl) {
         pl.textContent = 'Tap or swipe the spinner';
-        lpPillFade();
+        lifePillFade();
       }
     }
   },
@@ -377,13 +373,13 @@ G.life = {
     }
     if (a === 'life-garage') {
       ui.g.lpGarage = true;
-      ui.g.lpDraft = lpLook(g, me);
+      ui.g.lpDraft = lifeLook(g, me);
       render();
       return;
     }
     if (a === 'life-look') {
-      if (t.dataset.k === 'car' && t.dataset.c === lpLook(g, other(me)).car) return;
-      const L = ui.g.lpDraft || (ui.g.lpDraft = lpLook(g, me));
+      if (t.dataset.k === 'car' && t.dataset.c === lifeLook(g, other(me)).car) return;
+      const L = ui.g.lpDraft || (ui.g.lpDraft = lifeLook(g, me));
       L[t.dataset.k] = t.dataset.c;
       document.querySelectorAll(`.lpgar [data-k="${t.dataset.k}"]`).forEach(b => {
         const on = b.dataset.c === t.dataset.c;
@@ -391,13 +387,13 @@ G.life = {
         b.setAttribute('aria-checked', on);
       });
       const pv = document.getElementById('lp-gprev');
-      if (pv) pv.innerHTML = lpCarSvg(me, { ...g.pl[me], married: 1, kids: 2 }, L);
+      if (pv) pv.innerHTML = lifeCarSvg(me, { ...g.pl[me], married: 1, kids: 2 }, L);
       return;
     }
     if (a === 'life-look-done') {
-      const L = { ...(ui.g.lpDraft || lpLook(g, me)) },
-        tk = lpLook(g, other(me)).car;
-      if (L.car === tk) L.car = LP_VANS.map(x => x[1]).find(c => c !== tk);
+      const L = { ...(ui.g.lpDraft || lifeLook(g, me)) },
+        tk = lifeLook(g, other(me)).car;
+      if (L.car === tk) L.car = LIFE_VANS.map(x => x[1]).find(c => c !== tk);
       ui.g.lpGarage = false;
       ui.g.lpGarageDone = true;
       ui.g.lpDraft = null;
@@ -422,15 +418,15 @@ G.life = {
       return;
     }
     if (a === 'life-map') {
-      const C = lpCamOf(g);
+      const C = lifeCamOf(g);
       C.map = !C.map;
       const b = document.querySelector('.gp-life .gp-c.l');
       if (b) b.classList.toggle('on', C.map);
-      const f = lpFocus(g);
-      lpTarget(C, f[0], f[1]);
+      const f = lifeFocus(g);
+      lifeTarget(C, f[0], f[1]);
       return;
     }
-    if (!g || g.turn !== me || g.status !== 'active' || lpHold(g)) return;
+    if (!g || g.turn !== me || g.status !== 'active' || lifeHold(g)) return;
     const pl = clone(g.pl),
       me_ = pl[me],
       opp = other(me);
@@ -439,15 +435,15 @@ G.life = {
         if (patch && patch.msg) patch.lastBy = { [me]: patch.msg };
         return upd0(gg, rplc(gg, patch, ['offer', 'ev', 'wg', 'mv', 'fin']));
       };
-    let lpFin = null;
+    let lifeFin = null;
     const pass = patch => {
       patch.again = 0;
       if (!pl[opp].retired) patch.turn = opp;
       if (pl.p1.retired && pl.p2.retired && !(patch.offer && patch.offer.k === 'retire')) {
-        lpFin = lpFinish(pl);
-        patch.fin = lpFin;
-        const a1 = lpNet(pl.p1),
-          b1 = lpNet(pl.p2);
+        lifeFin = lifeFinish(pl);
+        patch.fin = lifeFin;
+        const a1 = lifeNet(pl.p1),
+          b1 = lifeNet(pl.p2);
         patch.status = 'done';
         patch.winner = a1 === b1 ? 'tie' : a1 > b1 ? 'p1' : 'p2';
       }
@@ -455,9 +451,9 @@ G.life = {
     };
     if (a === 'life-path') {
       me_.path = t.dataset.v;
-      let sv = !g['look_' + me] && lpSaved();
-      if (sv && sv.car === lpLook(g, opp).car)
-        sv = { ...sv, car: LP_VANS.map(x => x[1]).find(c => c !== lpLook(g, opp).car) };
+      let sv = !g['look_' + me] && lifeSaved();
+      if (sv && sv.car === lifeLook(g, opp).car)
+        sv = { ...sv, car: LIFE_VANS.map(x => x[1]).find(c => c !== lifeLook(g, opp).car) };
       const lk = sv ? { ['look_' + me]: sv } : {};
       if (me_.path === 'college') {
         me_.loans += 100;
@@ -468,7 +464,7 @@ G.life = {
         await upd2(g, {
           pl,
           ...lk,
-          offer: { k: 'career', o: lpDealJobs(me_, pl[opp]), why: 'start' },
+          offer: { k: 'career', o: lifeDealJobs(me_, pl[opp]), why: 'start' },
           msg: `${nameOf(me)} starts a career`,
         });
       }
@@ -495,7 +491,7 @@ G.life = {
       if (!n || me_.stock || pl[opp].stock === n || g.offer) return;
       me_.stock = n;
       me_.cash -= 50;
-      lpFix(me_);
+      lifeFix(me_);
       ui.g.lpStockPick = null;
       await upd2(g, { pl, msg: `${nameOf(me)} bought stock: lucky number ${n}` });
       return;
@@ -508,9 +504,9 @@ G.life = {
         me_.cash -= 10;
       } else if (k === 'home' && me_.house && !me_.homeIns) {
         me_.homeIns = 1;
-        me_.cash -= lpHomeIns(me_.house);
+        me_.cash -= lifeHomeIns(me_.house);
       } else return;
-      lpFix(me_);
+      lifeFix(me_);
       await upd2(g, { pl, msg: `${nameOf(me)} bought ${k} insurance` });
       return;
     }
@@ -531,20 +527,20 @@ G.life = {
         const job = o.o[i];
         if (pl[opp].career && pl[opp].career[0] === job) {
           toast(`${nameOf(opp)} already has that career`);
-          await upd2(g, { pl, offer: { ...o, o: lpDealJobs(me_, pl[opp]) } });
+          await upd2(g, { pl, offer: { ...o, o: lifeDealJobs(me_, pl[opp]) } });
           return;
         }
-        await upd2(g, { pl, offer: { k: 'salary', o: lpDealSal(me_, pl[opp], job), job, why: o.why } });
+        await upd2(g, { pl, offer: { k: 'salary', o: lifeDealSal(me_, pl[opp], job), job, why: o.why } });
         return;
       }
       if (o.k === 'salary') {
         if (pl[opp].career && (pl[opp].career[1] === o.o[i] || pl[opp].career[0] === o.job)) {
           toast('Taken. Here are new cards');
-          await upd2(g, { pl, offer: { ...o, o: lpDealSal(me_, pl[opp], o.job) } });
+          await upd2(g, { pl, offer: { ...o, o: lifeDealSal(me_, pl[opp], o.job) } });
           return;
         }
         me_.career = [o.job, o.o[i]];
-        msg = `${nameOf(me)} became a ${o.job} (${lpMoney(o.o[i])} salary)`;
+        msg = `${nameOf(me)} became a ${o.job} (${lifeMoney(o.o[i])} salary)`;
         if (o.why === 'start' || o.why === 'grad')
           await upd2(g, { pl, offer: null, again: o.why === 'grad' ? 1 : 0, msg });
         else await upd2(g, pass({ pl, offer: null, again: 0, msg }));
@@ -553,14 +549,14 @@ G.life = {
       if (o.k === 'house') {
         if (i >= 0 && pl[opp].house && pl[opp].house.n === o.o[i][0]) {
           toast(`${nameOf(opp)} already owns that house`);
-          await upd2(g, { pl, offer: { k: 'house', o: lpDealHouses(me_, pl[opp]) } });
+          await upd2(g, { pl, offer: { k: 'house', o: lifeDealHouses(me_, pl[opp]) } });
           return;
         }
         if (i >= 0) {
           const h = o.o[i];
           me_.cash -= h[1];
           me_.house = { n: h[0], buy: h[1], sale: Math.round(h[1] * (1.15 + Math.random() * 0.4)) };
-          lpFix(me_);
+          lifeFix(me_);
           msg = `${nameOf(me)} bought a ${h[0]}`;
         } else msg = `${nameOf(me)} keeps renting`;
         await upd2(g, { pl, offer: null, again: 1, msg });
@@ -570,12 +566,12 @@ G.life = {
         if (i === 0) {
           const col = me_.path === 'college';
           me_.cash -= 20;
-          lpFix(me_);
+          lifeFix(me_);
           await upd2(g, {
             pl,
             offer: {
               k: 'career',
-              o: col ? lpDealDegJobs(me_, pl[opp]) : lpDealJobs(me_, pl[opp]),
+              o: col ? lifeDealDegJobs(me_, pl[opp]) : lifeDealJobs(me_, pl[opp]),
               why: col ? 'night' : 'trade',
             },
             msg: `${nameOf(me)} ${col ? 'goes to night school' : 'goes to trade school'}`,
@@ -589,10 +585,10 @@ G.life = {
       }
       if (o.k === 'retire') {
         me_.home2 = i === 0 ? 'estates' : 'acres';
-        if (i === 1) me_.tiles = [...(me_.tiles || []), LP_TILES[rnd(LP_TILES.length)]];
+        if (i === 1) me_.tiles = [...(me_.tiles || []), LIFE_TILES[rnd(LIFE_TILES.length)]];
         msg = `${nameOf(me)} retires to ${i === 0 ? 'Millionaire Estates' : 'Countryside Acres'}`;
         const patch = pass({ pl, offer: null, again: 0, msg });
-        if (patch.status === 'done') patch.fin = lpFin;
+        if (patch.status === 'done') patch.fin = lifeFin;
         await upd2(g, patch);
         return;
       }
@@ -600,8 +596,8 @@ G.life = {
     }
     if (a === 'life-spin' && me_.path && !g.offer) {
       window.LifeMover = { p: me, u: performance.now() + 1500 };
-      gnImpact('light');
-      const A = LP_ANIM[g.id];
+      hitFeel('light');
+      const A = LIFE_ANIM[g.id];
       if (A && !A.done) return;
       if (ui.g.lpLock === (g.spinId || 0)) return;
       ui.g.lpLock = g.spinId || 0;
@@ -625,40 +621,40 @@ G.life = {
       }
       for (let k = 0; k < n; k++) {
         pos++;
-        const s = LP_SP[pos];
+        const s = LIFE_SP[pos];
         if (s.t === 'P' && me_.career) {
           me_.cash += me_.career[1];
-          const r = lpRepay(me_);
-          if (k < n - 1) msgs.push(`Pay Day +${lpMoney(me_.career[1])}${r ? `, repaid ${lpMoney(r)} loan` : ''}`);
-          else if (r) msgs.push(`repaid ${lpMoney(r)} loan`);
+          const r = lifeRepay(me_);
+          if (k < n - 1) msgs.push(`Pay Day +${lifeMoney(me_.career[1])}${r ? `, repaid ${lifeMoney(r)} loan` : ''}`);
+          else if (r) msgs.push(`repaid ${lifeMoney(r)} loan`);
         }
         if ('GMHR'.includes(s.t) && !(s.t === 'G' && me_.path !== 'college')) break;
         if (pos >= 79) break;
       }
       me_.pos = pos;
-      const s = LP_SP[pos];
+      const s = LIFE_SP[pos];
       let offer = null,
         wg = null,
         again = 0,
         ev = null,
         msg = `${nameOf(me)} spun ${n}. `;
       const tile = () => {
-        me_.tiles = [...(me_.tiles || []), LP_TILES[rnd(LP_TILES.length)]];
+        me_.tiles = [...(me_.tiles || []), LIFE_TILES[rnd(LIFE_TILES.length)]];
       };
       const payTo = (amt, job) => {
         if (isJob(me_, job)) return { big: 'Free', note: `You’re the ${job}` };
         me_.cash -= amt;
         if (isJob(pl[opp], job)) {
           pl[opp].cash += amt;
-          return { big: '−' + lpMoney(amt), note: `Paid to ${nameOf(opp)}, the ${job}` };
+          return { big: '−' + lifeMoney(amt), note: `Paid to ${nameOf(opp)}, the ${job}` };
         }
-        return { big: '−' + lpMoney(amt), note: 'Paid to the bank' };
+        return { big: '−' + lifeMoney(amt), note: 'Paid to the bank' };
       };
       if (s.t === '$') {
         me_.cash += s.amt;
-        msg += `${s.txt}: ${s.amt > 0 ? '+' : '-'}${lpMoney(Math.abs(s.amt))}`;
+        msg += `${s.txt}: ${s.amt > 0 ? '+' : '-'}${lifeMoney(Math.abs(s.amt))}`;
       } else if (s.t === 'P') {
-        msg += me_.career ? `Pay Day! +${lpMoney(me_.career[1])}` : 'Pay Day, but no job yet';
+        msg += me_.career ? `Pay Day! +${lifeMoney(me_.career[1])}` : 'Pay Day, but no job yet';
       } else if (s.t === 'L') {
         tile();
         msg += `${s.txt}. Collect a Life tile`;
@@ -671,7 +667,7 @@ G.life = {
         tile();
         msg += `${s.txt} +1 Life tile`;
       } else if (s.t === 'G') {
-        offer = { k: 'career', o: lpDealJobs(me_, pl[opp]), why: 'grad' };
+        offer = { k: 'career', o: lifeDealJobs(me_, pl[opp]), why: 'grad' };
         msg += 'Graduation! Job search';
       } else if (s.t === 'M') {
         me_.married = 1;
@@ -680,20 +676,20 @@ G.life = {
         me_.cash += gift + 10;
         tile();
         again = 1;
-        msg += `Got married! Wedding gifts +${lpMoney(gift + 10)}`;
+        msg += `Got married! Wedding gifts +${lifeMoney(gift + 10)}`;
         wg = { by: opp, amt: gift };
       } else if (s.t === 'H') {
-        offer = { k: 'house', o: lpDealHouses(me_, pl[opp]) };
+        offer = { k: 'house', o: lifeDealHouses(me_, pl[opp]) };
         msg += 'Time to buy a house';
       } else if (s.t === 'R') {
         me_.retired = 1;
         offer = { k: 'retire' };
-        msg += `Retired with ${lpK(me_.cash)} cash`;
+        msg += `Retired with ${lifeK(me_.cash)} cash`;
       } else if (s.t === 'J') {
         ev = payTo(s.amt, s.job);
-        msg += `${s.txt}: ${ev.big === 'Free' ? 'free' : '-' + lpMoney(s.amt)}`;
+        msg += `${s.txt}: ${ev.big === 'Free' ? 'free' : '-' + lifeMoney(s.amt)}`;
       } else if (s.t === 'D') {
-        const tx = lpTax(me_);
+        const tx = lifeTax(me_);
         if (!tx) ev = { big: '$0', note: 'No salary, no taxes' };
         else ev = payTo(tx, 'Accountant');
         msg += `Taxes due: ${ev.big}`;
@@ -705,11 +701,11 @@ G.life = {
           ev = { big: 'Covered', note: `Your ${s.ins} insurance paid` };
         } else {
           me_.cash -= s.amt;
-          ev = { big: '−' + lpMoney(s.amt), note: `No ${s.ins} insurance` };
+          ev = { big: '−' + lifeMoney(s.amt), note: `No ${s.ins} insurance` };
         }
         msg += `${s.txt}: ${ev.big}`;
       } else if (s.t === 'F' || s.t === 'K') {
-        offer = { k: 'career', o: lpDealJobs(me_, pl[opp]), why: s.t === 'F' ? 'fired' : 'crisis' };
+        offer = { k: 'career', o: lifeDealJobs(me_, pl[opp]), why: s.t === 'F' ? 'fired' : 'crisis' };
         msg += s.t === 'F' ? 'You’re fired!' : 'Mid-life crisis!';
       } else if (s.t === 'N') {
         offer = { k: 'night' };
@@ -717,7 +713,7 @@ G.life = {
       }
       if (ev) ev.i = pos;
       if (msgs.length) msg += ` (${msgs.join(', ')})`;
-      lpFix(me_);
+      lifeFix(me_);
       const patch = {
         pl,
         spin: n,
