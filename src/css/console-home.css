@@ -1127,7 +1127,7 @@ html body #view .t3[data-act='isl-open'] > svg {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: repeat(5, auto) 1fr;
     column-gap: 24px;
-    & > * {
+    & > :is(h2, p, button, div) {
       grid-column: 1;
       margin-block: 0 10px;
     }

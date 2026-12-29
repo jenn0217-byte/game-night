@@ -724,7 +724,8 @@ const TAPS = {
     await pplCode();
   },
   async 'code-go'() {
-    await pplUseCode((document.getElementById('codein') || {}).value);
+    const wrong = await pplUseCode((document.getElementById('codein') || {}).value);
+    if (wrong) toast(wrong);
   },
   testers() {
     ui.tstOn = 1;

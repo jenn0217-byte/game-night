@@ -265,3 +265,22 @@ test('a player without a character gets the welcome page, and the menu back afte
     LaviNav.home();
   });
 });
+
+test('the page for new phones takes the code that "Get code" gives, and says when it is wrong', async () => {
+  const say = async () => {
+    await page.click('.lj-go');
+    await page.waitForFunction(() => document.querySelector('.lj-err').textContent);
+    return page.evaluate(() => document.querySelector('.lj-err').textContent);
+  };
+  await page.evaluate(() => LaviJoin.welcome(''));
+  await page.click('#lj [data-lj=login]');
+  await page.click('#lj [data-lj=code]');
+  await page.fill('#lj-code', '12');
+  assert.match(await say(), /6 numbers/);
+  await page.fill('#lj-code', '999 999');
+  assert.match(await say(), /new one/);
+  await page.evaluate(() => {
+    document.getElementById('lj').remove();
+    document.documentElement.classList.remove('lj-on');
+  });
+});

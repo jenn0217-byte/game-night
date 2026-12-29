@@ -97,8 +97,7 @@ test('a character that arrives during a game against the computer is not lost', 
   });
   await page.waitForFunction(() => window.LaviNav.at().screen === 'game');
   await save(page, MINE);
-  await page.waitForTimeout(500);
-  assert.equal(await beard(page, 'p1'), 'full');
+  await until(async () => (await beard(page, 'p1')) === 'full', 'the character that arrived');
   assert.notEqual(await beard(page, 'p2'), 'goatee'); // the computer sits there now
   await page.evaluate(() => {
     const b = [...document.querySelectorAll('[data-act=home]')].pop();

@@ -400,6 +400,7 @@ async function pplMine() {
 window.LaviNav = {
   at: () => ({ screen: route.screen, tab: homeTab, modal: $('#modal').hidden ? null : ui.modal }),
   closeSheet: () => closeModal(),
+  useCode: code => pplUseCode(code),
   home() {
     route = { screen: 'home', id: null };
     setTab('play');
@@ -625,18 +626,14 @@ async function pplCode() {
   ui.code = { c, exp: now() + 15 * 60000 };
   render();
 }
+/* signs in with a code; gives back what went wrong in plain words */
 async function pplUseCode(c) {
   c = (c || '').replace(/\D/g, '');
-  if (c.length !== 6) {
-    toast('Codes are 6 numbers');
-    return;
-  }
+  if (c.length !== 6) return 'Codes are 6 numbers.';
   const db = await fbDb(codeDoc(c));
   const d = db && (await docOnce(db, 'meta/me'));
-  if (!d || !d.pkey || (d.exp || 0) < now()) {
-    toast('That code didn’t work or has run out. Make a new one.');
-    return;
-  }
+  if (!d || !d.pkey || (d.exp || 0) < now())
+    return 'That code didn’t work or has run out. Get a new one on your other phone.';
   try {
     await db.doc('meta/me').set({ used: 1, exp: 0 });
   } catch (e) {
@@ -645,6 +642,7 @@ async function pplUseCode(c) {
   // 4 one-use
   location.hash = 'p=' + d.pkey;
   location.reload();
+  return '';
 }
 function viewPeople() {
   if (!multi())
@@ -668,7 +666,7 @@ function viewPeople() {
   if (window.LaviJoin && LaviJoin.signedIn())
     h += `<h2 class="hs">Your phones</h2><div class="pcode"><div><b>Play on another phone</b><small>Open Lavi Games there and log in as ${esc(LaviJoin.loginName())}.</small></div></div>`;
   else
-    h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="line-btn" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Opens Lavi Games as you, in any browser. Keep it to yourself.</small></div><button class="line-btn" data-act="pmylink">Save link</button></div>`;
+    h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games, tap Log in, then “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code to type in there.</small></div><button class="line-btn" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Opens Lavi Games as you, in any browser. Keep it to yourself.</small></div><button class="line-btn" data-act="pmylink">Save link</button></div>`;
   if (isAdmin())
     h += `<button class="pinv tst" data-act="testers"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></span><div><b>Who joined</b><small>Everyone you invited and what they play. Only you see this.</small></div></button>`;
   return h;
