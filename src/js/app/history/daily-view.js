@@ -127,6 +127,7 @@ new MutationObserver(() => {
   evT = setTimeout(evToast, 1300);
 }).observe(document.body, { childList: true });
 const api = {
+  fam,
   COIN,
   COIN_RATES,
   dayPic,

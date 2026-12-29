@@ -1004,14 +1004,14 @@
       .slice(0, 6);
     if (nx.length)
       h += `<h4>Next cups</h4><div class="trs-row">${nx.map(x => `<div class="trs-nx">${ic(TI[x.n.i])}<span class="t"><b>${esc(x.g.title)}</b><small>${x.n.txt} for ${TN[x.n.i]}</small><span class="trs-pb"><i style="width:${(x.n.cur / x.n.max) * 100}%"></i></span></span></div>`).join('')}</div>`;
-    const L = rm.all ? t.games : t.games.slice(0, 8);
+    const L = rm.all || t.games.length <= 10 ? t.games : t.games.slice(0, 8);
     h +=
       `<h4>Every game <small>1, 10 and 25 wins, then Pro skill</small></h4>` +
       L.map(g => {
         const n = nextOf(g);
-        return `<div class="trs-tg"><div class="r"><b>${esc(g.title)}${rm.fr.some(k => k.startsWith('t:' + g.type + ':')) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${TI.map((k, i) => ic(k, g.got[i] ? '' : 'no')).join('')}</div><small><span>${g.w} ${g.w === 1 ? 'win' : 'wins'}</span><span>${n ? (n.i === 3 ? 'Pro skill for Diamond' : n.txt + ' for ' + TN[n.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${n ? (n.max ? (n.cur / n.max) * 100 : Math.min(100, (skill(g.type) || 0) / 10)) : 100}%"></i></span></div>`;
+        return `<div class="trs-tg"><div class="r"><span class="trs-gi">${g.icon}</span><b>${esc(g.title)}${rm.fr.some(k => k.startsWith('t:' + g.type + ':')) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${TI.map((k, i) => ic(k, g.got[i] ? '' : 'no')).join('')}</div><small><span>${g.w} ${g.w === 1 ? 'win' : 'wins'}</span><span>${n ? (n.i === 3 ? 'Pro skill for Diamond' : n.txt + ' for ' + TN[n.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${n ? (n.max ? (n.cur / n.max) * 100 : Math.min(100, (skill(g.type) || 0) / 10)) : 100}%"></i></span></div>`;
       }).join('');
-    if (!rm.all && t.games.length > 8)
+    if (!rm.all && t.games.length > 10)
       h += `<button class="trs-more" data-tall>Show all ${t.games.length} games</button>`;
     return h;
   }

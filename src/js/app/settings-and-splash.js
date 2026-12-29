@@ -616,8 +616,8 @@ function viewSettings() {
     'Color-blind colors',
     'Word Duel uses orange and blue instead of green and yellow',
     seg('set-hc', document.documentElement.classList.contains('hc') ? 'on' : 'off', [
-      ['off', 'Off'],
       ['on', 'On'],
+      ['off', 'Off'],
     ]),
   )}${row(
     'Fast moves',

@@ -72,3 +72,12 @@ test('the shop makes the character’s stage lower while looking down the list',
   assert.equal(await low(), false, 'the picked thing is shown on the full stage');
   assert.deepEqual(page.problems, []);
 });
+
+test('"The Whole Collection" asks for exactly the games in the list', async () => {
+  const [whole, listed] = await page.evaluate(() => [
+    window.Wallet.achCalc().list.find(q => q.id === 'whole'),
+    Number(document.querySelector('.hc-all span').textContent),
+  ]);
+  assert.equal(whole.max, listed);
+  assert.equal(whole.cur, 1, 'the finished Connect 4 counts');
+});

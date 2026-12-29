@@ -26,7 +26,7 @@ const face = (k, p) => {
 };
 const icon = t =>
   ICON[t] ||
-  (/^tv-vb-/.test(t) ? ICON[t.slice(6)] : '') ||
+  (window.Wallet && ICON[Wallet.fam(t).replace(/^tv-/, '')]) ||
   (/^tv-/.test(t) ? '<span class="gss-tvic gic gic-tv" aria-hidden="true"></span>' : '');
 window.titleOfGame = t =>
   (G[t] && G[t].title) ||

@@ -37,7 +37,7 @@ function trophies() {
     // the game's own row counts its TV and vs Bot wins too
     const got = TRO.map(t => !!t[4](p, k));
     n += got.filter(Boolean).length;
-    games.push({ type: k, title: gTitle(k), w: p.w, n: p.n, got });
+    games.push({ type: k, title: gTitle(k), icon: icon(k), w: p.w, n: p.n, got });
   }
   games.sort((a, b) => b.got.filter(Boolean).length - a.got.filter(Boolean).length || b.w - a.w);
   let L = 1;
@@ -69,6 +69,7 @@ function achCalc() {
     l: 0,
     types: 0,
     all: 0,
+    tried: 0,
     bestW: 0,
     bestL: 0,
     recs: 0,
@@ -116,9 +117,13 @@ function achCalc() {
     x.days = new Set(c.ev.filter(e => e.t).map(e => dayNo(e.t))).size;
   }
   try {
-    x.all = Object.keys(G).filter(k => G[k] && G[k].title).length;
+    // only the games people can find in the list; a game counts on the phone, on the TV or against the computer
+    const played = new Set(c.ev.map(e => fam(e.type).replace(/^tv-/, ''))),
+      list = m5All();
+    x.all = list.length;
+    x.tried = list.filter(k => played.has(k)).length;
   } catch (_) {
-    x.all = 60;
+    x.all = 80;
   }
   const ty = new Set(),
     room = {},
