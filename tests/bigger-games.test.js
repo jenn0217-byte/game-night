@@ -150,3 +150,25 @@ test('"Text size: Larger" reaches the words in every game, not the picture on to
   assert.deepEqual(sizes, ['114%', '114%', '100%']);
   await page.context().close();
 });
+
+test('Crossword with larger text: the last row of keys is on the screen of small phones', { skip: noTextSize }, async () => {
+  for (const [width, height] of [
+    [375, 667],
+    [375, 553],
+    [360, 640],
+  ]) {
+    const page = await app.open({ viewport: { width, height } });
+    await page.evaluate(() => {
+      Saved.set('gn-bigtext', '1');
+      document.documentElement.classList.add('gnbig');
+      window.BotGames.start('xword', 'med');
+    });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector('#modal [data-act="xword-start"]')?.click());
+    const key = await page.waitForSelector('[data-act="xword-check"]');
+    await page.waitForTimeout(600);
+    const box = await key.boundingBox();
+    assert.ok(box.y + box.height <= height, `${width} x ${height}: the keys end at ${box.y + box.height}`);
+    await page.context().close();
+  }
+});

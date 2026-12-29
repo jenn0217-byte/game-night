@@ -199,3 +199,20 @@ html.ingame.tall-game body {
     line-height: 1.2;
   }
 }
+/* Crossword with larger text: the grid gives the last row of keys its place */
+@media (orientation: portrait) and (max-height: 740px) {
+  html.gnbig #view > .xwsc {
+    & > .xwgrid {
+      width: min(100% - 144px, 33dvh) !important;
+      margin-block: -30px 4px;
+    }
+    & .xwkb .key.wide {
+      font-size: 0.6rem !important;
+    }
+  }
+}
+@media (orientation: portrait) and (max-height: 620px) {
+  html.gnbig #view > .xwsc > .xwgrid {
+    width: min(100% - 144px, 33dvh - 26px) !important;
+  }
+}

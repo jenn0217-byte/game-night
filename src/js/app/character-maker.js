@@ -28,7 +28,6 @@ let openD = null,
   zoom = 0,
   last = 0;
 const can = (() => {
-  if ('canDraw3d' in window) return window.canDraw3d; // the phone app knows already
   try {
     if (/[?&]no3d/.test(location.search)) return false;
     const canvas = document.createElement('canvas');
