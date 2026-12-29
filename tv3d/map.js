@@ -291,7 +291,8 @@ Object.assign(window.TV3D_CFG, {
   C.tvcup = Object.assign({}, C.tvcup, { focus: [150, 0, 1090, 1300], pad: 0.44 });
 })(window.TV3D_CFG);
 (C => {
-  C.tvmanc = Object.assign({}, C.tvmanc, { pad: 0.27, cap: 0.72 });
+  const small = Math.max(innerHeight, innerWidth) < 720; // the board leaves room for the line that says what to do
+  C.tvmanc = Object.assign({}, C.tvmanc, small ? { pad: 0.34, cap: 0.65 } : { pad: 0.27, cap: 0.72 });
 })(window.TV3D_CFG);
 (C => {
   C.tvhang = Object.assign({}, C.tvhang, { slim: ['play'] });

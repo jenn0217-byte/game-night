@@ -1958,7 +1958,7 @@ L.game('tvsorry', {
           ]
             .map(([v, t]) => `<button class="${p.np === v ? 'on' : ''}" data-a="sx-np" data-v="${v}">${t}</button>`)
             .join('')}</div>
-          <p class="hs">About ${Math.round({ 2: 5, 3: 9, 4: 13 }[p.np] * p.P.length * 0.6 + 3)} minutes with ${p.P.length} players.${p.P.length === 5 ? ' Five players play on a five-sided board.' : ''}</p><button class="btn pink" data-a="sx-go">Start</button>`,
+          <p class="hs">About ${Math.round(({ 2: 5, 3: 9, 4: 13 }[p.np] * p.P.length * 0.6 + 3) / 5) * 5} minutes with ${p.P.length} players.${p.P.length === 5 ? ' Five players play on a five-sided board.' : ''}</p><button class="btn pink" data-a="sx-go">Start</button>`,
       );
     }
     const myTurn = p.turn === me;

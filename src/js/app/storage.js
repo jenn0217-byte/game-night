@@ -107,7 +107,7 @@ function plainToast(m) {
     t.style.animation = '';
   }
   clearTimeout(toastT);
-  toastT = setTimeout(() => (t.hidden = true), 2600);
+  toastT = setTimeout(() => (t.hidden = true), Math.max(2600, String(m).length * 75)); // time to read it
 }
 
 /* storage: shared db when available, this device otherwise */

@@ -546,7 +546,7 @@ function hbDrawBall(c, x, y, r, rot, a) {
 
 /* the round card */
 function hbCard(c, n) {
-  // brand card: white sheet, pink tag, ink Start
+  // brand card: white sheet, pink tag, pink Start
   c.fillStyle = 'rgba(42,45,58,.5)';
   c.fillRect(-60, -10, 220, 400);
   const F = (w, px) =>
@@ -579,10 +579,10 @@ function hbCard(c, n) {
   c.save();
   c.translate(50, 109);
   c.scale(p, p);
-  c.fillStyle = '#14161F';
+  c.fillStyle = '#9C2560';
   rrect(c, -24, -4.6, 48, 11.4, 5.7);
   c.fill();
-  c.fillStyle = '#2A2D3A';
+  c.fillStyle = '#C93A80';
   rrect(c, -24, -5.6, 48, 11.4, 5.7);
   c.fill();
   c.fillStyle = '#FFFFFF';

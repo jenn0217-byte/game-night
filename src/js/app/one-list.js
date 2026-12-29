@@ -213,6 +213,27 @@
       report(e);
     }
   }
+  /* a game for the big screen only: what it is, what it needs, and games for right now */
+  function needsTvSheet(k, title) {
+    document.querySelector('.bothsh')?.remove();
+    const now = m5Keys(m5Of(k))
+        .filter(other => !needsTv(other))
+        .slice(0, 3),
+      sheet = document.createElement('div');
+    sheet.className = 'bothsh tv-first';
+    sheet.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${title}</h3>
+   <p>${G[k].blurb}</p>
+   <p><b>You play this one on the TV.</b> Open Lavi Games on the TV first, then pick ${title} again. Everyone uses their own phone.</p>
+   <h4>Play now on this phone</h4>
+   <div class="tv-first-now">${now.map(other => `<button class="hc-t" data-act="new" data-k="${other}">${ICON[other] || ''}<b>${G[other].title}</b></button>`).join('')}</div>
+   <button class="link" data-close>Cancel</button></div>`;
+    // the tap on a game goes on to its own sheet
+    sheet.addEventListener('click', e => {
+      if (e.target === sheet || e.target.closest('button')) sheet.remove();
+    });
+    document.body.appendChild(sheet);
+    gnSfx('tap');
+  }
   function go(k) {
     const t = (G[k] || {}).title || k;
     if (window.OnePhoneGames && OnePhoneGames.K[k] && T().st !== 'on') {
@@ -221,7 +242,7 @@
       return;
     }
     if (k !== 'headsup' && !T().url) {
-      toast(t + ' plays on the TV. Turn the TV on, then pick it again.');
+      needsTvSheet(k, t);
       return;
     }
     PhoneOrTv.ask(k, t);

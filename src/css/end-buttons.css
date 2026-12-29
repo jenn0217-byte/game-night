@@ -99,6 +99,7 @@ html body :is(#view, .navclone) .wsc[data-e] .wgmid > .wgcap.res {
 /* the main button is pink in every game */
 html body #view :is(.gp-res, .wi-bot.fin, .lpdk.fin) > .gp-btn,
 html body #view .wsc[data-e] .wgrow > .wgbtn,
+html body :is(#view, .navclone) .wsc .wsover .btn.wgbtn,
 html body #view .wgw.hang .btn[data-act^='hang-']:is([data-act$='solo'], [data-act$='again']) {
   background: #c93a80 !important;
   color: #fff !important;

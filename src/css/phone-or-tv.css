@@ -35,3 +35,38 @@
 .bothtv {
   margin-top: 4px;
 }
+/* a game for the big screen only: what it needs, and three games for right now */
+.tv-first .bsin {
+  max-height: 100%;
+  overflow-y: auto;
+}
+.tv-first p {
+  margin: 0 0 12px;
+  color: var(--hc-text);
+  font: 500 16px/1.45 var(--body);
+}
+.tv-first h4 {
+  margin: 18px 0 10px;
+  color: var(--hc-text);
+  font: 700 16px var(--body);
+}
+.tv-first-now {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 96px));
+  gap: 14px;
+}
+@media (max-height: 480px) {
+  .tv-first .bsin {
+    padding-top: 12px;
+  }
+  .tv-first p {
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+  .tv-first h4 {
+    margin: 8px 0;
+  }
+  .tv-first-now {
+    grid-template-columns: repeat(3, 64px);
+  }
+}

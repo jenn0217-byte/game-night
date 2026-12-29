@@ -119,3 +119,21 @@ test('the picked group stays in sight on Home, and the search finds Lavi Island'
   await page.fill('#hsearch', '');
   assert.deepEqual(page.problems, []);
 });
+
+test('a game for the big screen only says what it needs and offers games for this phone', async () => {
+  await page.evaluate(() => {
+    const tile = Object.assign(document.createElement('button'), { hidden: true });
+    Object.assign(tile.dataset, { act: 'new', k: 'cats' });
+    document.querySelector('#view').append(tile);
+    tile.click();
+    tile.remove();
+  });
+  const sheet = await page.evaluate(() => ({
+    text: document.querySelector('.tv-first').innerText,
+    needTv: [...document.querySelectorAll('.tv-first-now [data-k]')].map(b => needsTv(b.dataset.k)),
+  }));
+  assert.match(sheet.text, /You play this one on the TV/);
+  assert.deepEqual(sheet.needTv, [false, false, false]);
+  await page.evaluate(() => document.querySelector('.tv-first [data-close]').click());
+  assert.equal(await page.evaluate(() => document.querySelector('.tv-first')), null);
+});
