@@ -550,6 +550,15 @@ export function canWebGL() {
   }
 }
 
+const hairList = () => fetch(HAIRD + 'hair.json?v=4').then(r => r.json());
+async function loadHairList(asked) {
+  try {
+    HAIRS = (await (asked || hairList())).styles || [];
+    OPT.hairstyles = HAIRS.map(s => s.name);
+  } catch (_) {
+    HAIRS = [];
+  }
+}
 export async function init(opt) {
   if (ready) return ready;
   ready = (async () => {
@@ -571,7 +580,7 @@ export async function init(opt) {
       headU = m => dir + m.head.file + '?v=1',
       headQ = hush(metaQ.then(m => (m.head ? buf(headU(m)) : null))),
       keptQ = keptPrep(),
-      hairQ = hush(fetch(HAIRD + 'hair.json?v=4').then(r => r.json())),
+      hairQ = hush(hairList()),
       wearQ = hush(import(new URL('./gnwear.js', import.meta.url).href));
     const [three, gl, mo, sk] = await Promise.all(
       [
@@ -590,13 +599,7 @@ export async function init(opt) {
     meta = m;
     const hg = meta.head ? await open(headU(meta), headQ) : null;
     A = await prep(g, hg, await keptQ, (await bodyQ.catch(() => null))?.byteLength || 0);
-    try {
-      const hj = await hairQ;
-      HAIRS = hj.styles || [];
-      OPT.hairstyles = HAIRS.map(s => s.name);
-    } catch (_) {
-      HAIRS = [];
-    }
+    await loadHairList(hairQ);
     try {
       const W = await wearQ;
       await W.initWear(API);
@@ -608,6 +611,8 @@ export async function init(opt) {
   })();
   return ready;
 }
+/* on weak internet a file often comes the second time */
+const onceMore = get => get().catch(() => new Promise(done => setTimeout(done, 1200)).then(get));
 function loadHair(style) {
   // one small GLB per style; cached, shared by every person wearing it
   let c = hairGl.get(style);
@@ -616,8 +621,9 @@ function loadHair(style) {
   c = { gl: null };
   hairGl.set(style, c);
   const tx = h3tex(s);
+  const file = s && HAIRD + s.file + '?v=' + (s.v || 1);
   c.p = s
-    ? Promise.all([Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)), tx && tx.userData.p])
+    ? Promise.all([onceMore(() => Loader.loadAsync(file)), tx && tx.userData.p])
         .then(([gl]) => {
           attempt(() => {
             hr4tuft(gl, style);
@@ -626,17 +632,23 @@ function loadHair(style) {
           });
           return (c.gl = gl);
         })
-        .catch(() => null)
+        .catch(() => {
+          hairGl.delete(style); // the next one to ask tries again
+          return null;
+        })
     : Promise.resolve(null);
   return c.p;
 }
+/* loads what this character wears; true when all of it is there, so a picture of it may be kept */
 export async function preload(ch) {
-  if (!ready) return;
+  if (!ready) return false;
   await ready;
+  if (!HAIRS.length) await loadHairList();
   const L = look(ch),
     s = HAIRS.find(x => x.name === L.hairstyle) ? L.hairstyle : HAIRS[0] && HAIRS[0].name;
-  if (s) await loadHair(s);
-  if (WEAR && L.wear) await WEAR.preload(L.wear);
+  const hair = s ? await loadHair(s) : null,
+    clothes = !L.wear || !L.wear.length || (WEAR && (await WEAR.preload(L.wear)));
+  return !!(hair && clothes);
 }
 
 // The 3D characters: no gap at the shoulder when an arm goes up
@@ -5785,6 +5797,12 @@ class Person {
     loadHair(style).then(gl => {
       done(gl);
       this.body.visible = true;
+      if (gl || this.hairK !== style || (this.hairTries = (this.hairTries || 0) + 1) > 6) return;
+      setTimeout(() => {
+        if (this.hairK !== style) return;
+        this.hairK = null;
+        this.wantHair(style);
+      }, 4000);
     });
   }
   tuckEars() {

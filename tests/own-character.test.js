@@ -105,3 +105,20 @@ test('a character that arrives during a game against the computer is not lost', 
   });
   await until(async () => (await beard(page, 'p2')) === 'goatee', 'the other player back in their seat');
 });
+
+test('a character whose hair did not load is not kept as a picture, it is drawn when the hair comes', async () => {
+  let offline = true,
+    asked = 0;
+  const page = await app.open({
+    ready: page =>
+      page.route(/char\/hair\/[^/]*\.glb/, route => {
+        asked++;
+        return offline ? route.abort() : route.continue();
+      }),
+  });
+  const kept = () => page.evaluate(() => Object.keys(localStorage).filter(key => /^c3d\d+:/.test(key)).length);
+  await until(async () => asked > 3, 'the hair asked for more than once');
+  assert.equal(await kept(), 0);
+  offline = false;
+  await until(async () => (await kept()) > 0, 'the pictures, once the hair is there', 40000);
+});

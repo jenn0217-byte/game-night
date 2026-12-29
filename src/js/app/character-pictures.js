@@ -30,12 +30,7 @@
    * never show the old 2D art. Until a 3D picture is ready the spot stays empty; pictures are saved
    * on the phone (localStorage) so the next start (splash, home) shows them at once.
    */
-  const PV = (() => {
-      try {
-        for (const t of Object.keys(localStorage)) /^c3d[3-9]:/.test(t) && Saved.remove(t);
-      } catch (t) {}
-      return 'c3d11:';
-    })(),
+  const PV = 'c3d12:',
     pre = (look, mood, kind) =>
       PV +
       hash(
@@ -46,6 +41,10 @@
           '|' +
           kind,
       );
+  attempt(() => {
+    // pictures of older versions make room
+    for (const key of Object.keys(localStorage)) if (/^c3d\d+:/.test(key) && !key.startsWith(PV)) Saved.remove(key);
+  });
   const saved = k => {
     return Saved.get(k);
   };
@@ -226,6 +225,17 @@
       report(e);
     }
   }
+  /* a character whose hair or clothes did not load is not kept as a picture; it is drawn a little later */
+  function again(j) {
+    j.tries = (j.tries || 0) + 1;
+    if (j.tries > 6) return;
+    setTimeout(() => {
+      if (want.has(j.k) || done.has(j.k)) return;
+      want.add(j.k);
+      queue.push(j);
+      pump();
+    }, 3000 * j.tries);
+  }
   function pump() {
     if (busy || !G || !queue.length) return;
     if (window.race3dShownAt && performance.now() - window.race3dShownAt < 1500) {
@@ -237,7 +247,11 @@
     const j = queue.shift();
     const run = () =>
       G.preload({ c3: j.L })
-        .then(() => {
+        .then(whole => {
+          if (!whole) {
+            again(j);
+            throw new Error('some of this character did not load');
+          }
           const ch = { c3: j.L },
             w = j.kind === 'full' ? 220 : 264,
             h = j.kind === 'full' ? 360 : 264; // one picture per look: every viewBox fits it

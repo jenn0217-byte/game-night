@@ -133,6 +133,7 @@ export function captureRest(P) {
   if (P.head) R.head = rootM(P, P.head);
   return (P.wearRest = R);
 }
+const MISSED = new Set(); // pieces that did not load, on weak internet
 function loadItem(id) {
   if (CFG[id] && CFG[id].none) {
     READY.set(id, []);
@@ -153,10 +154,13 @@ function loadItem(id) {
             }
           });
           READY.set(id, L);
+          MISSED.delete(id);
           return L;
         })
         .catch(() => {
           READY.set(id, []);
+          MISSED.add(id);
+          cache.delete(id); // the next one to ask tries again
           return [];
         }),
     );
@@ -1059,8 +1063,10 @@ export function afterLook(P) {
   outfitFx(P);
 }
 // public: put items on a person (call right after G.make), re-fits by itself when the hair changes
+/* true when every piece is there */
 export function preload(items) {
-  return Promise.all((items || []).filter(it => CFG[it.id]).map(it => loadItem(it.id)));
+  const ids = (items || []).filter(it => CFG[it.id]).map(it => it.id);
+  return Promise.all(ids.map(loadItem)).then(() => !ids.some(id => MISSED.has(id)));
 }
 export function wear(P, items) {
   if (!REF) return Promise.resolve(P);
@@ -1068,7 +1074,7 @@ export function wear(P, items) {
   items = (items || []).filter(it => CFG[it.id]);
   P.wearItems = items;
   P.onHair = () => refit(P);
-  if (items.every(it => READY.has(it.id))) {
+  if (items.every(it => READY.has(it.id) && !MISSED.has(it.id))) {
     P.wearLoaded = items.map(it => READY.get(it.id));
     refit(P);
     return Promise.resolve(P);
