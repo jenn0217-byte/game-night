@@ -158,3 +158,29 @@ test('the phone takes the 3D picture away while a game loads: the game goes on w
   assert.equal(end, 'ready');
   await page.context().close();
 });
+
+test('the character maker held sideways: every button shows and the choices have room', async () => {
+  const page = await apps[0].open({ viewport: SIDEWAYS });
+  await page.evaluate(() => document.querySelector('[data-act=tab][data-t=people]').click());
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelector('.pphead [data-act=chars]').click());
+  await page.waitForSelector('.maker-panel .maker-skins button');
+  await page.waitForTimeout(800);
+  const { covered, room } = await page.evaluate(() => {
+    const onTop = button => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(x + width / 2, y + height - 6));
+    };
+    const buttons = document.querySelectorAll(
+      '.maker-done, .maker-stage .chbtns button:enabled, .maker-back, .maker-tabs button',
+    );
+    const skins = document.querySelector('.maker-skins').getBoundingClientRect();
+    return {
+      covered: [...buttons].filter(b => b.offsetWidth && !onTop(b)).map(b => b.textContent.trim() || b.className),
+      room: innerHeight - skins.bottom,
+    };
+  });
+  assert.deepEqual(covered, []);
+  assert.ok(room >= 0, `the skins end ${-room} px below the screen`);
+  await page.context().close();
+});
