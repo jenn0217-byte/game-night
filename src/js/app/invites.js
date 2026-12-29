@@ -327,8 +327,10 @@ setTimeout(linksGoOn, 3000);
 setInterval(linksGoOn, 10000);
 addEventListener('online', linksGoOn);
 /* an invite opened where the app is open already only changes the end of the address: start again with it */
-addEventListener('hashchange', () => {
-  if (/[#&]j=/.test(location.hash)) location.reload();
+addEventListener('hashchange', event => {
+  if (!/[#&]j=/.test(event.newURL)) return;
+  history.replaceState(null, '', event.newURL); // the player's own address may stand there again already
+  location.reload();
 });
 /* a room that turned out to be someone I already play with: go back to our old one */
 async function linkSame(k, d) {
