@@ -806,6 +806,68 @@
     padding-inline: 8px;
   }
 }
+/* Pages that slide up over a game: everything in one look */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  /* Gin Rummy: the discard and knock buttons left of the deck, so the hand keeps its place */
+  #view > .grsc .grbtns {
+    position: absolute;
+    right: calc(50% + 92px);
+    top: 128px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+  }
+  #view > .grsc .grhand {
+    transform: translateY(12px);
+  }
+  #modal .sheet.shrules {
+    max-height: calc(100% - 10px);
+  }
+  #modal .sheet.shrules > .rules > ol {
+    gap: 4px;
+  }
+  /* Sea Battle: each word under its picture */
+  .sb-legend {
+    justify-content: center;
+    grid-template-columns: repeat(3, 88px);
+  }
+  /* Clue: all six people, and all six of your cards, side by side */
+  .gp-sheet.kqsh .cprow.big {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .kq-deal > .kq-dl-in {
+    width: min(560px, 100vw - 128px);
+    max-width: none;
+    gap: 8px;
+    padding-block: 10px 14px;
+  }
+  .kq-dl-in > .kq-dl-cards {
+    grid-template-columns: repeat(6, 76px);
+    gap: 6px;
+  }
+  .gp-sheet.csheet {
+    max-height: calc(100vh - 14px) !important;
+    max-height: calc(100dvh - 14px) !important;
+  }
+  .gp-sheet.kqcards .cardset.kqhand {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    max-width: none;
+  }
+  .gp-sheet.kqcards .kqhand .ccard {
+    width: 100%;
+    height: 116px;
+  }
+  .gp-sheet.kqcards .kqhand .ccard b,
+  .kq-dl-cards .ccard b {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .kq-dl-in > p {
+    max-width: none;
+  }
+}
 /* Heads Up: this game is held sideways, so its own pages stand in two columns */
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
   .hu1 .hu1in {

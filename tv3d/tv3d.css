@@ -4933,4 +4933,54 @@ html.tv3d body .sxp .hd .sxcard b {
     grid-template-columns: repeat(auto-fill, minmax(min(30%, 64px), 1fr));
     min-width: 0;
   }
+  html.tv3d.land:not(.big) #gm .xchim .snow-zone {
+    gap: 4px;
+  }
+  html.tv3d.land:not(.big) #gm .xchim .snow-zone > i {
+    width: 17px;
+    height: 17px;
+  }
+  html.tv3d.land:not(.big) #gm .xchim .snow-count {
+    padding-inline: 10px;
+  }
+  html.tv3d.land:not(.big) #gm .tvuttt .dutwo > div {
+    gap: 5px;
+    padding-right: 7px;
+  }
+  html.tv3d.land:not(.big) #gm .tvuttt .dutwo b {
+    font-size: 14px;
+  }
+  /* Boxing: names over their health, the clock small between them */
+  html.tv3d.land:not(.big) #gm .bxvsbar {
+    gap: 4px;
+  }
+  html.tv3d.land:not(.big) #gm .bxvsbar > :is(.me, .foe) {
+    column-gap: 3px;
+  }
+  html.tv3d.land:not(.big) #gm .bxvsbar > :is(.me, .foe) > .av {
+    width: 28px;
+    height: 28px;
+  }
+  html.tv3d.land:not(.big) #gm .bxvsbar b {
+    font-size: 13px;
+    overflow: visible;
+  }
+  html.tv3d.land:not(.big) #gm .bxvsbar .foe b {
+    margin-left: -7px;
+  }
+  html.tv3d.land:not(.big) #gm .bxvsbar > :not(.me, .foe) {
+    font-size: 16px;
+  }
+  /* Scribble Party: the longest thing to draw still leaves room for I'm done */
+  html.tv3d.land:not(.big) #gm .dwph .ypt {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  html.tv3d.land:not(.big) #gm .dwph .ypt > b {
+    font-size: 15px;
+    line-height: 1.15;
+  }
+  html.tv3d.land:not(.big) #gm .dwph .ypt > small {
+    font-size: 13px;
+  }
 }

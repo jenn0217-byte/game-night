@@ -19,8 +19,8 @@ before(async () => {
 });
 after(() => Promise.all(apps.map(app => app.close())));
 
-async function open(app, key) {
-  const page = await app.open({ viewport: { width: 667, height: 375 } });
+async function open(app, key, viewport = { width: 667, height: 375 }) {
+  const page = await app.open({ viewport });
   await page.evaluate(k => window.BotGames.start(k, 'easy'), key);
   await page.waitForTimeout(500);
   await page.evaluate(
@@ -124,6 +124,12 @@ test('one big board in one-phone games', { concurrency: LANES }, async t => {
         await t.test(key, async () => {
           const page = await onePhone(app, key);
           await page.waitForSelector('#gm ' + BOARDS[key]);
+          if (key === 'draw')
+            await page.evaluate(() => {
+              // the longest thing the game can ask for
+              document.querySelector('#gm .ypt > b').textContent =
+                "a monster under a toddler's bed who is scared of the dark";
+            });
           const board = await page.evaluate(q => {
             const r = document.querySelector('#gm ' + q).getBoundingClientRect();
             return { height: r.height, bottom: r.bottom, right: r.right };
@@ -177,4 +183,70 @@ test('the end card of a one-phone game', { skip: !!ONLY.length && !ONLY.includes
   const off = await page.evaluate(offScreen);
   await page.context().close();
   assert.deepEqual(off, []);
+});
+
+/* Clue's pages over the board: the way on is on the screen, and closing "My cards" never takes the next page with it */
+test('the pages of Clue', { concurrency: LANES, skip: ONLY.length > 0 && !ONLY.includes('clue') }, async t => {
+  const tap = (page, act) => page.evaluate(a => document.querySelector(`#view [data-act="${a}"]`).click(), act);
+  const seen = (page, act) =>
+    page.waitForFunction(
+      a => {
+        const b = document.querySelector(`#view [data-act="${a}"]`);
+        if (!b) return false;
+        const r = b.getBoundingClientRect(),
+          top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return r.top >= 0 && r.bottom <= innerHeight && !!top && b.contains(top);
+      },
+      act,
+      { timeout: 20000 },
+    );
+  const seated = async (app, viewport) => {
+    const page = await open(app, 'clue', viewport);
+    await page.evaluate(() => {
+      for (const b of document.querySelectorAll('button')) if (/^Got it$/i.test(b.textContent.trim())) b.click();
+    });
+    await seen(page, 'clue-pickpawn');
+    /* the computer may have taken the first person already */
+    await page.evaluate(() =>
+      document.querySelector('#view [data-act="clue-pickpawn"]:not([aria-disabled="true"], [disabled], .dim)').click(),
+    );
+    await seen(page, 'clue-dealok');
+    /* both have picked: from here on the computer sits still */
+    await page.evaluate(() => (window.BotGames.step = async () => {}));
+    await tap(page, 'clue-dealok');
+    await seen(page, 'clue-cards');
+    return page;
+  };
+  const lookAtCards = async page => {
+    await tap(page, 'clue-cards');
+    await seen(page, 'clue-cardsx');
+    await tap(page, 'clue-cardsx');
+  };
+  const now = (page, what) =>
+    page.evaluate(w => {
+      const g = window.BotGames.cur();
+      if (w === 'show') Object.assign(g, { turn: 'p2', pending: { by: 'p2', ask: g.hands.p1.slice(0, 3) } });
+      else {
+        Object.assign(g, { phase: 'suggest', turn: 'p1' });
+        g.tok[g.who.p1] = 'r1';
+      }
+    }, what);
+  const cases = [
+    ['show a card, held sideways', 'show', 'clue-show', { width: 667, height: 375 }],
+    ['show a card, held upright', 'show', 'clue-show', { width: 390, height: 844 }],
+    ['suggest, held sideways', 'suggest', 'clue-ask', { width: 667, height: 375 }],
+  ];
+  await Promise.all(
+    cases.map(([name, what, act, viewport], i) =>
+      t.test(name, async () => {
+        const page = await seated(apps[i % apps.length], viewport);
+        await now(page, what);
+        await lookAtCards(page);
+        await seen(page, act);
+        if (process.env.SHOTS)
+          await page.screenshot({ path: `${process.env.SHOTS}/clue-${what}-${viewport.width}.png` });
+        await page.context().close();
+      }),
+    ),
+  );
 });

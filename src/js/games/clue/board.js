@@ -393,6 +393,7 @@ function kqSheetOut(sh, from, fin) {
   const done = () => {
     if (sh.__done) return;
     sh.__done = 1;
+    sh.remove(); /* the page drawn next must not reuse the one that just slid away */
     fin();
   };
   gnFx('tick', { pitch: 0.7 });
