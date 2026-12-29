@@ -4068,6 +4068,10 @@ function pjCull(P) {
     o.boundingSphere = new T.Sphere(c.clone(), 2 / (M.getMaxScaleOnAxis() || 1));
     o.frustumCulled = true;
   });
+  /* the whole player outside the picture: src/three/fewer-switches.js passes over head, hair and joints at once */
+  I.copy(P.body.matrix).invert();
+  c.set(0, 0.8, 0).applyMatrix4(I);
+  P.body.wholeBall = new T.Sphere(c.clone(), 2.2 / (P.body.matrix.getMaxScaleOnAxis() || 1));
 }
 /*
  * pjhid: a hidden character needs no bone work in the scene's own pass (a direct updateMatrixWorld on

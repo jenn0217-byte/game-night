@@ -55,3 +55,45 @@ for (const game of GAMES) {
     await page.context().close();
   });
 }
+
+test('the loading page goes as soon as the game shows something, also when a file is still on its way', async () => {
+  const page = await app.open();
+  await page.route('**/tv3d/look/set-up-pictures/**', () => {}); // never answers, so the page never finishes loading
+  await page.route('**/c3d/char/**', () => {});
+  await page.evaluate(() => window.OnePhoneGames.open('cornhole'));
+  await until(() => page.evaluate(() => !document.querySelector('#tv3d .g3dload')), 'the loading page to go', 20000);
+  const frame = page.frames().find(f => f.url() === 'about:srcdoc');
+  assert.ok(await frame.evaluate(() => document.querySelector('#gm').childElementCount), 'the game is there');
+  await page.context().close();
+});
+
+test('a game loads behind its sheet, starts when it is picked, and is thrown away with the sheet', async () => {
+  const page = await app.open(),
+    game = () => page.frames().find(f => f.url() === 'about:srcdoc'),
+    phase = async () => {
+      const read = () => window.tvGame && String(document.body.dataset.ph || 'none');
+      return game()
+        ?.evaluate(read)
+        .catch(() => '');
+    };
+  await page.evaluate(() => window.openOneList('tvdarts'));
+  await until(async () => (await phase()) === 'none', 'the game to stand ready', 30000);
+  assert.equal(await page.evaluate(() => !!document.querySelector('#tv3d')), false, 'nothing covers the sheet');
+  await page.click('.bothsh [data-where="x"]');
+  await until(() => page.evaluate(() => !document.querySelector('#tv3d-early')), 'the unused game to go');
+
+  await page.evaluate(() => window.openOneList('tvdarts'));
+  await until(async () => (await phase()) === 'none', 'the game to stand ready again', 30000);
+  await page.click('.bothsh [data-tile-lv="hard"]');
+  await page.click('.bothsh [data-where="ph"]');
+  await until(async () => (await phase()) !== 'none', 'the game to start', 5000);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('iframe').length), 1);
+  const level = () => {
+    dispatchEvent(new Event('pagehide')); // the game is written down now
+    return JSON.parse(localStorage.getItem('lavi-keep')).head.lv;
+  };
+  assert.equal(await game().evaluate(level), 'hard');
+  await page.goBack();
+  await until(() => page.evaluate(() => !document.querySelector('#tv3d')), 'Back to close it');
+  await page.context().close();
+});

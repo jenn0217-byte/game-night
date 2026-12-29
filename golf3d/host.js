@@ -819,6 +819,7 @@
   window.Golf3D.kept = !!kept && keep.resume(KEPT);
   if (window.Golf3D.kept) push();
   else start();
+  window.FirstPicture.shown();
   addEventListener('resize', fit);
   fit();
   function fit() {

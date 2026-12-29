@@ -1575,7 +1575,7 @@
   let qset = null,
     qmem = {},
     qhas = false,
-    qtm = 0;
+    stopCount = () => {};
   try {
     const q = JSON.parse(localStorage.getItem(QK) || 'null');
     if (q && typeof q === 'object') {
@@ -1603,7 +1603,7 @@
     }
   }
   function qoff() {
-    clearTimeout(qtm);
+    stopCount();
     document.body.classList.remove('qs');
     const b = document.getElementById('t3qs');
     if (b) b.remove();
@@ -1638,7 +1638,10 @@
         }
         push();
       });
-    qtm = setTimeout(qgo, qhas ? 2600 : 1500);
+    // long enough to reach for the button, and never shorter than the game needs to load
+    const [least, most] = qhas ? [1300, 2100] : [500, 1500];
+    b.querySelector('u').style.animationDuration = least + 'ms';
+    stopCount = window.FirstPicture.whenReady(least, most, qgo);
   }
   function start(mode) {
     over = null;
@@ -1664,11 +1667,23 @@
   };
   addEventListener('resize', fit);
   fit();
-  window.tvGame.kept = !!KEPT0 && keep.resume(KEPT);
-  if (window.tvGame.kept) {
-    render();
-    window.WaitingRoom && window.WaitingRoom.welcome();
-  } else start();
+  function begin() {
+    window.tvGame.kept = !!KEPT0 && keep.resume(KEPT);
+    if (window.tvGame.kept) {
+      render();
+      window.WaitingRoom && window.WaitingRoom.welcome();
+    } else start();
+    window.FirstPicture.shown();
+  }
+  /* loaded behind the app's "this phone or the TV" sheet: everything is ready, the game starts when it is picked */
+  if (Q.get('wait') === '1')
+    addEventListener('message', function picked(e) {
+      if (!e.data?.beginGame) return;
+      removeEventListener('message', picked);
+      saved.settings.level = LV = e.data.level || LV;
+      begin();
+    });
+  else begin();
   function fit() {
     // the TV picture is laid out for 1920 wide: scale it to the phone
     const C = (window.TV3D_CFG || {})[KEY] || {},

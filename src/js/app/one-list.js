@@ -475,5 +475,6 @@ window.closeKeyboard = () => {
     });
     document.body.appendChild(d);
     playSound('tap');
+    setTimeout(() => d.isConnected && OnePhoneGames.prepare(k, d), 350); // once the sheet stands
   }
 })();

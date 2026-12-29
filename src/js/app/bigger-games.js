@@ -19,6 +19,18 @@ async function gamePage(address) {
   return page;
 }
 
+/* the loading page goes when the game says its first page is there (tv3d/first-picture.js), or soon after it has loaded */
+function hideLoadingPage(overlay, frame) {
+  const hide = () => overlay.querySelector('.g3dload')?.remove();
+  frame.addEventListener('load', () => setTimeout(hide, 900));
+  addEventListener('message', function heard(e) {
+    if (!overlay.isConnected) removeEventListener('message', heard);
+    if (e.source !== frame.contentWindow || !e.data?.gameShown) return;
+    removeEventListener('message', heard);
+    hide();
+  });
+}
+
 /* Shop card on the home screen */
 /*
  * Play on the TV: one place for phone games and TV games. The TV server writes its join address to
@@ -201,10 +213,7 @@ window.IslandGame = {
       f.setAttribute('allow', 'autoplay; fullscreen; vibrate');
       f.srcdoc = h;
       o.appendChild(f);
-      f.addEventListener('load', () => {
-        const l = o.querySelector('.g3dload');
-        if (l) setTimeout(() => l.remove(), 900);
-      });
+      hideLoadingPage(o, f);
       attempt(() => {
         history.pushState({ gisl: 1 }, '');
         Visit.set('gn-on-island', '1');
@@ -270,10 +279,7 @@ window.GolfOnPhone = {
       f.setAttribute('allow', 'autoplay; fullscreen');
       f.srcdoc = h;
       o.appendChild(f);
-      f.addEventListener('load', () => {
-        const l = o.querySelector('.g3dload');
-        if (l) setTimeout(() => l.remove(), 600);
-      });
+      hideLoadingPage(o, f);
       attempt(() => history.pushState({ g3d: 1 }, ''));
     } catch (e) {
       console.error('g3d', e);
@@ -351,10 +357,7 @@ window.TennisOnPhone = {
       f.setAttribute('allow', 'autoplay; fullscreen');
       f.srcdoc = h;
       o.appendChild(f);
-      f.addEventListener('load', () => {
-        const l = o.querySelector('.g3dload');
-        if (l) setTimeout(() => l.remove(), 900);
-      });
+      hideLoadingPage(o, f);
       attempt(() => history.pushState({ tn3d: 1 }, ''));
       attempt(() => window.TvLink?._load?.());
     } catch (e) {
@@ -468,49 +471,94 @@ document.addEventListener(
     if (practice && (s === 'p1' || s === 'p2')) return s;
     return me === 'p1' || me === 'p2' ? me : s;
   };
+  /* the page a game is played on, over the whole app */
+  function overlay(pk, id = 'tv3d') {
+    const o = document.createElement('div');
+    o.id = id;
+    o.innerHTML = '<div class="g3dload"><b>' + esc(titleOf(pk)) + '</b><span>Getting the game ready…</span></div>';
+    document.body.appendChild(o);
+    return o;
+  }
+  const titleOf = pk => (G[pk] || {}).title || pk;
+
+  async function fill(o, pk, opt) {
+    const page = await gamePage('tv3d/page.html');
+    if (!o.isConnected) return;
+    const q = new URLSearchParams();
+    q.set('g', K[pk]);
+    q.set('lv', opt.duel ? 'normal' : lv());
+    q.set('me', 'p1');
+    if (opt.keep) q.set('keep', '1');
+    if (opt.wait) q.set('wait', '1');
+    if (opt.duel) {
+      q.set('solo', '1');
+      q.set('duel', opt.duel);
+    }
+    attempt(() => {
+      q.set('look', me || 'p1');
+      q.set('name', nameOf(me) || 'You');
+    });
+    const base = new URL('tv3d/', location.href).href,
+      f = document.createElement('iframe');
+    f.title = titleOf(pk);
+    f.setAttribute('allow', 'autoplay; fullscreen');
+    f.srcdoc = page.replace(
+      '<head>',
+      '<head><base href="' + base + '"><script>window.TV3DQ=' + JSON.stringify(q.toString()) + '<\/script>',
+    );
+    o.appendChild(f);
+    hideLoadingPage(o, f);
+  }
+
+  /*
+   * A game whose "this phone or the TV" sheet is open loads behind it already. It starts when it is picked, and is
+   * thrown away when the sheet goes for another reason.
+   */
+  let early = null;
+  function prepare(pk, sheet) {
+    if (early || !K[pk] || document.getElementById('tv3d')) return;
+    const o = overlay(pk, 'tv3d-early');
+    early = { pk, o };
+    fill(o, pk, { wait: true }).catch(() => drop());
+    early.watch = setInterval(() => {
+      if (!sheet.isConnected) drop();
+    }, 1000);
+  }
+  function drop() {
+    if (!early) return;
+    clearInterval(early.watch);
+    early.o.remove();
+    early = null;
+  }
+  function takeEarly(pk) {
+    const was = early && early.pk === pk && early.o.querySelector('iframe') ? early : null;
+    if (!was) {
+      drop();
+      return false;
+    }
+    clearInterval(was.watch);
+    early = null;
+    was.o.id = 'tv3d';
+    const frame = was.o.querySelector('iframe'),
+      begin = () => frame.contentWindow.postMessage({ beginGame: true, level: lv() }, '*');
+    begin();
+    frame.addEventListener('load', begin); // it wasn't listening yet
+    return true;
+  }
+
   async function open(pk, opt) {
     opt = opt || {};
+    if (!K[pk]) return;
     try {
-      if (document.getElementById('tv3d')) return;
-      const tk = K[pk];
-      if (!tk) return;
       attempt(() => closeModal());
-      const T = (G[pk] || {}).title || pk,
-        o = document.createElement('div');
-      o.id = 'tv3d';
-      o.innerHTML = '<div class="g3dload"><b>' + esc(T) + '</b><span>Getting the game ready…</span></div>';
-      document.body.appendChild(o);
-      let h = await gamePage('tv3d/page.html');
-      const q = new URLSearchParams();
-      q.set('g', tk);
-      q.set('lv', opt.duel ? 'normal' : lv());
-      q.set('me', 'p1');
-      if (opt.keep) q.set('keep', '1');
-      if (opt.duel) {
-        q.set('solo', '1');
-        q.set('duel', opt.duel);
+      if (opt.duel || opt.keep) drop();
+      if (!takeEarly(pk)) {
+        if (document.getElementById('tv3d')) return;
+        await fill(overlay(pk), pk, opt);
       }
-      attempt(() => {
-        q.set('look', me || 'p1');
-        q.set('name', nameOf(me) || 'You');
-      });
-      const base = new URL('tv3d/', location.href).href;
-      h = h.replace(
-        '<head>',
-        '<head><base href="' + base + '"><script>window.TV3DQ=' + JSON.stringify(q.toString()) + '<\/script>',
-      );
-      const f = document.createElement('iframe');
-      f.title = T;
-      f.setAttribute('allow', 'autoplay; fullscreen');
-      f.srcdoc = h;
-      o.appendChild(f);
-      f.addEventListener('load', () => {
-        const l = o.querySelector('.g3dload');
-        if (l) setTimeout(() => l.remove(), 900);
-      });
       cur = {
         pk,
-        tk,
+        tk: K[pk],
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         t: Date.now(),
         duel: opt.duel || null,
@@ -673,7 +721,7 @@ document.addEventListener(
     if (a < 0 || c < a) return h;
     return h.slice(0, a) + tv + h.slice(c);
   };
-  window.OnePhoneGames = { open, close, K };
+  window.OnePhoneGames = { open, close, prepare, K };
 })();
 
 /* "Send it" plays the new 3D sports games: each plays alone on their own phone, higher score wins */

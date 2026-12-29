@@ -15,6 +15,14 @@
   z-index: 99999;
   background: #fce7f0;
 }
+/* a game that loads behind its "this phone or the TV" sheet */
+#tv3d-early {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#tv3d-early iframe,
 #tv3d iframe {
   position: absolute;
   inset: 0;

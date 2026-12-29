@@ -373,6 +373,7 @@
     render();
     window.WaitingRoom && window.WaitingRoom.welcome();
   } else start();
+  window.FirstPicture.shown();
   function fit() {
     // the TV view is laid out for 1920 wide: scale it to the phone and keep the real pixel count low
     const w = innerWidth,
