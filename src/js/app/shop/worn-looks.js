@@ -84,7 +84,7 @@ W.items = IT;
 W.shopOpen = open;
 W.rain = rain;
 W.chip = cls =>
-  `<span class="gnw-chip ${cls || ''}" data-gnshop="1" role="button" tabindex="0" aria-label="${left()} coins, open the shop">${W.COINSVG}<b>${left().toLocaleString('en-US')}</b><small>coins</small></span>`;
+  `<span class="gnw-chip ${cls || ''}" data-gnshop="1" role="button" tabindex="0" aria-label="${left()} coins, open the shop">${W.COINSVG}<b>${window.withCommas(left())}</b><small>coins</small></span>`;
 document.addEventListener('keydown', event => {
   if ((event.key === 'Enter' || event.key === ' ') && event.target.matches && event.target.matches('[data-gnshop]')) {
     event.preventDefault();

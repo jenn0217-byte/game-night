@@ -1,6 +1,6 @@
 /* The Stats tab and the strip on the result card */
 /* helpers for drawing */
-const formatTime = n => Number(n).toLocaleString('en-US');
+const formatTime = n => window.withCommas(n);
 const RM = () => {
   return LESS_MOTION;
 };
@@ -84,7 +84,7 @@ function strip(game) {
     const w = window.Wallet && Wallet.forEv(earned);
     if (w)
       pills.unshift(
-        `<i class="gss-pill gnw" title="${w.parts.map(part => part[0] + ' +' + part[1]).join(', ')}">${Wallet.COINSVG} +${w.n} · <b class="tot" data-fr="${w.before + Wallet.off()}" data-to="${w.after + Wallet.off()}">${(w.before + Wallet.off()).toLocaleString('en-US')}</b></i>`,
+        `<i class="gss-pill gnw" title="${w.parts.map(part => part[0] + ' +' + part[1]).join(', ')}">${Wallet.COINSVG} +${w.n} · <b class="tot" data-fr="${w.before + Wallet.off()}" data-to="${w.after + Wallet.off()}">${window.withCommas(w.before + Wallet.off())}</b></i>`,
       );
   });
   if (earned.S === 1 && earned.run >= 2 && !cup) pills.push(`<i class="gss-pill hot">🔥 ${earned.run} in a row</i>`);

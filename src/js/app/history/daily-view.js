@@ -180,7 +180,7 @@ const api = {
     return w && earned ? w.per[earned.room + '/' + earned.id] || null : null;
   },
   chip(cls) {
-    return `<span class="gnw-chip ${cls || ''}">${COIN_SVG}<b>${api.coins().toLocaleString('en-US')}</b><small>coins</small></span>`;
+    return `<span class="gnw-chip ${cls || ''}">${COIN_SVG}<b>${window.withCommas(api.coins())}</b><small>coins</small></span>`;
   },
 };
 window.Wallet = api;
@@ -194,7 +194,7 @@ new MutationObserver(() => {
       frame = +box.dataset.fr;
     let reduce = LESS_MOTION;
     if (reduce || to === frame) {
-      box.textContent = to.toLocaleString('en-US');
+      box.textContent = window.withCommas(to);
       return;
     }
     const startTime = performance.now() + 500,
@@ -202,7 +202,7 @@ new MutationObserver(() => {
     const st = t => {
       const progress = Math.max(0, Math.min(1, (t - startTime) / D)),
         k = 1 - Math.pow(1 - progress, 3);
-      box.textContent = Math.round(frame + (to - frame) * k).toLocaleString('en-US');
+      box.textContent = window.withCommas(Math.round(frame + (to - frame) * k));
       if (progress < 1) requestAnimationFrame(st);
       else element.classList.add('pop');
     };

@@ -133,7 +133,7 @@ function card(i, s, fr) {
 function view() {
   const saved = load(),
     fr = freshIds();
-  let h = `<div class="gnw-sh" role="dialog" aria-modal="true" aria-label="Shop"><div class="gnw-shd"><h2>Shop</h2><span class="gnw-chip">${W.COINSVG}<b>${left().toLocaleString('en-US')}</b><small>coins</small></span><button class="gnw-x" data-gnshx="1" aria-label="Close">✕</button></div><div class="gnw-sbody">`;
+  let h = `<div class="gnw-sh" role="dialog" aria-modal="true" aria-label="Shop"><div class="gnw-shd"><h2>Shop</h2><span class="gnw-chip">${W.COINSVG}<b>${window.withCommas(left())}</b><small>coins</small></span><button class="gnw-x" data-gnshx="1" aria-label="Close">✕</button></div><div class="gnw-sbody">`;
   if (!hasChar())
     h += `<p class="gnw-sub gnw-mk">Make your character first (tap your picture on the home screen) to try on hats, glasses, shoes and outfits.</p>`;
   h += `<h3>Featured this week</h3><p class="gnw-sub">Everything stays in the shop, no rush.</p><div class="gnw-row">${featured()

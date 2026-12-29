@@ -69,7 +69,7 @@
     $ = (element, q) => element.querySelector(q),
     esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const iconHtml = (k, c) => `<img src="${A[k] || A['i-q']}" alt=""${c ? ` class="${c}"` : ''}>`,
-    withCommas = v => Number(v).toLocaleString('en-US');
+    withCommas = v => window.withCommas(v);
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const reducedMotion = () => {
     return LESS_MOTION;
