@@ -5333,3 +5333,19 @@ html.land #gm .gwph .gwdock .btn {
     font-size: 19px;
   }
 }
+/* Bingo held sideways: the X stands in the corner at the right, so "4 to go" ends before it */
+@media (orientation: landscape) and (max-height: 560px) {
+  html.land #gm .bgp > .top {
+    box-sizing: border-box;
+    padding-right: 54px;
+  }
+}
+/* the word FREE was wider than its round mark there */
+@media (orientation: landscape) and (max-height: 350px) {
+  html.land #gm .bgsq.free .dab {
+    scale: 1.32;
+  }
+  html.land #gm .bgsq.free span {
+    font-size: 9px;
+  }
+}

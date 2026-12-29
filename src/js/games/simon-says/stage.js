@@ -218,10 +218,10 @@
       font-size: calc(var(--wb, 300px) * 0.1) !important;
     }
     .wks .smhub small {
-      font-size: calc(var(--wb, 300px) * 0.036) !important;
+      font-size: max(11px, calc(var(--wb, 300px) * 0.036)) !important;
     }
     .wks .smhub::before {
-      font-size: calc(var(--wb, 300px) * 0.034) !important;
+      font-size: max(11px, calc(var(--wb, 300px) * 0.034)) !important;
     }
     @media (min-width: 600px) {
       #view .wks .wkst {
