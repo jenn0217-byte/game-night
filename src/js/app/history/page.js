@@ -35,6 +35,19 @@ window.titleOfGame = t =>
   'Game';
 const proTag = '<i class="gss-pro">PRO</i>';
 
+/* what a game just won did for the cups: one won with it, or only a few wins to go */
+function cupLine(earned) {
+  const row = byGame()[gameOf(earned.type)],
+    shelf = window.Wallet && Wallet.trophies();
+  if (earned.S !== 1 || !shelf || row.items.at(-1) !== earned) return null;
+  const has = tier => shelf.games.some(game => row.types.includes(game.type) && game.got[tier]),
+    name = tier => `${shelf.TRO[tier][1]} ${shelf.TRO[tier][2]}`,
+    won = row.cups.find(cup => cup.t === earned.t && has(cup.tier));
+  if (won) return { won: name(won.tier) + ' cup!' };
+  const next = CUP_WINS.findIndex((wins, tier) => row.w < wins && !has(tier)),
+    left = CUP_WINS[next] - row.w;
+  return left <= 3 ? { near: `${name(next)} in ${left} ${left === 1 ? 'win' : 'wins'}` } : null;
+}
 /* result card strip */
 function strip(game) {
   const earned = api.gameEv(game.id);
@@ -60,8 +73,13 @@ function strip(game) {
     h = `<div class="gss-rs"><div class="gss-rs-top"><span class="gss-rs-l">${ttl} skill${pro ? ' ' + proTag : ''}</span><span class="gss-rs-n" data-from="${earned.before}" data-to="${earned.after}">${formatTime(RM() ? earned.after : earned.before)}</span><i class="gss-chip ${d >= 0 ? 'up' : 'dn'}">${earned.n === RATED_AFTER ? 'NEW' : (d >= 0 ? '+' : '−') + Math.abs(d)}</i></div>${pts.length > 1 ? spark(pts, 280, 46) : ''}<small>${newPro ? '⭐ You went Pro!' : pro ? 'Pro level' : formatTime(PRO - earned.after) + ' to Pro'}</small></div>`;
   }
   const pills = [];
+  let cup = null;
+  attempt(() => (cup = cupLine(earned)));
+  // one row, also on a small phone: news of a cup stands in for the XP, the row of wins and the crown
+  if (cup && cup.won) pills.push(`<i class="gss-pill cr">${cup.won}</i>`);
   if (L1.L > L0.L) pills.push(`<i class="gss-pill lv">⬆️ Level ${L1.L}!</i>`);
-  else pills.push(`<i class="gss-pill">+${earned.xpAfter - earned.xpBefore} XP · Lv ${L1.L}</i>`);
+  else if (cup && cup.near) pills.push(`<i class="gss-pill cr">${cup.near}</i>`);
+  else if (!cup) pills.push(`<i class="gss-pill">+${earned.xpAfter - earned.xpBefore} XP · Lv ${L1.L}</i>`);
   attempt(() => {
     const w = window.Wallet && Wallet.forEv(earned);
     if (w)
@@ -69,7 +87,7 @@ function strip(game) {
         `<i class="gss-pill gnw" title="${w.parts.map(part => part[0] + ' +' + part[1]).join(', ')}">${Wallet.COINSVG} +${w.n} · <b class="tot" data-fr="${w.before + Wallet.off()}" data-to="${w.after + Wallet.off()}">${(w.before + Wallet.off()).toLocaleString('en-US')}</b></i>`,
       );
   });
-  if (earned.S === 1 && earned.run >= 2) pills.push(`<i class="gss-pill hot">🔥 ${earned.run} in a row</i>`);
+  if (earned.S === 1 && earned.run >= 2 && !cup) pills.push(`<i class="gss-pill hot">🔥 ${earned.run} in a row</i>`);
   attempt(() => {
     if (earned.S === 1) {
       // crown state as of this game
@@ -78,7 +96,7 @@ function strip(game) {
         if (x === earned) break;
         if (x.type === type && x.S !== 0.5) prev = x;
       }
-      if (pills.length < 3)
+      if (pills.length < 3 && !cup)
         pills.push(`<i class="gss-pill cr">👑 ${prev && prev.S === 1 ? 'Crown kept' : 'Crown is yours'}</i>`);
     }
   });

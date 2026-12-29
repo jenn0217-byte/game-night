@@ -316,6 +316,31 @@ test('Stats and the Trophy Room show every game once, and no cup is lost', async
   assert.equal(await page.evaluate(() => document.querySelector('.trs-room')), null);
   assert.deepEqual(page.problems, []);
 });
+test('the result card says which cup was won, or that one is close', async () => {
+  const card = async wins => {
+    const page = await phone(
+      Object.fromEntries(
+        Array.from({ length: wins }, (_, i) => [
+          'w' + i,
+          game('hoops', 'p1', {
+            createdAt: Date.now() - (wins - i) * DAY,
+            finishedAt: Date.now() - 2 * MINUTE - (wins - 1 - i) * DAY,
+          }),
+        ]),
+      ),
+    );
+    await page.evaluate(() => document.querySelector('.tabbar [data-t=stats]').click());
+    await page.waitForSelector('.rmain');
+    await page.evaluate(() => document.querySelector('.rmain').click());
+    await page.waitForSelector('.chres .gss-pills');
+    const text = await page.locator('.chres .gss-pills').innerText();
+    assert.deepEqual(page.problems, []);
+    return text;
+  };
+  assert.match(await card(10), /Silver cup!/);
+  assert.match(await card(7), /Silver in 3 wins/);
+  assert.doesNotMatch(await card(4), /Silver/);
+});
 test('Darts on one phone and on the big screen share their cups from now on, never with less than before', async () => {
   const wins = (type, more, from) =>
     Object.fromEntries(
