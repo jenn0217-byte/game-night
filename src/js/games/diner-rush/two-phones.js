@@ -1,13 +1,11 @@
 /* Diner Rush: the shift that two phones share */
 /* live link */
 const netStart = (S, role) => {
-  S.net = { role, seq: 0, out: [], seen: 0, ot: 0, popn: 0, pn: 0, pl: [], last: 0, goAt: 0 };
+  S.net = { ...LiveLink.start(role), popn: 0, pn: 0, pl: [] };
   S.phase = 'lobby';
-  const db = store.db,
-    gid = ARS.gid;
-  if (!db) return;
-  attempt(() => {
-    S.net.my = db.doc('live/' + gid + '_' + me);
+  const gid = ARS.gid;
+  LiveLink.open(S, db => {
+    S.net.my = LiveLink.doc(db.doc('live/' + gid + '_' + me));
     S.net.unsub = db.doc('live/' + gid + '_' + other(me)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
@@ -16,7 +14,7 @@ const netStart = (S, role) => {
       () => {},
     );
   });
-  netSend(S, true);
+  if (!ARS.kept) netSend(S, true); // a shift that goes on speaks once it is itself again
 };
 const snapOf = S =>
   JSON.stringify({
@@ -67,10 +65,11 @@ const netSend = (S, force) => {
     N.my
       .set(
         host
-          ? { dn: 1, host: 1, lv: S.cfg.lv, at: now(), s: snapOf(S) }
+          ? { dn: 1, host: 1, on: S.phase === 'lobby' ? 0 : 1, lv: S.cfg.lv, at: now(), s: snapOf(S) }
           : {
               dn: 1,
               host: 0,
+              sid: N.sid,
               at: now(),
               acts: JSON.stringify(N.out),
               up: JSON.stringify(window.dinerSharedUpgrades ? dinerSharedUpgrades() : dnProg().up || {}),
@@ -85,7 +84,7 @@ const netIn = (S, d) => {
   if (N.role === 'host') {
     if (d.host) {
       // we both started one: p2 gives way and joins p1
-      if (fresh && S.phase === 'lobby' && me === 'p2') {
+      if (fresh && LiveLink.givesWay(S.phase === 'lobby', d)) {
         N.role = 'guest';
         if (ARS.dn) ARS.dn.role = 'guest';
         S.meI = 1;
@@ -109,9 +108,10 @@ const netIn = (S, d) => {
         window.dinerMergeEquipment?.(S, u);
       });
     }
-    if (S.phase !== 'play') return;
     let acts = [];
     attempt(() => (acts = JSON.parse(d.acts || '[]')));
+    LiveLink.meet(N, d, acts);
+    if (S.phase !== 'play') return;
     acts.forEach(a => {
       if (a.n > N.seen) {
         N.seen = a.n;
@@ -121,10 +121,8 @@ const netIn = (S, d) => {
     return;
   }
   if (!d.host || !d.s) return;
-  if (d.bye) {
-    N.gone = 1;
-    return;
-  }
+  if (d.bye) N.gone = 1;
+  else N.gone = 0;
   N.ot = performance.now();
   let z;
   try {
@@ -231,7 +229,7 @@ const netStop = S => {
   const N = S && S.net;
   if (!N) return;
   attempt(() => N.unsub?.());
-  attempt(() => N.my && N.my.set({ dn: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
+  attempt(() => N.my && N.my.bye({ dn: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
   S.net = null;
 };
 

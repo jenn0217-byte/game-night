@@ -71,7 +71,7 @@ function pongMount(g) {
     if (score) Object.assign(PONG_S, { otaken: score[me] || 0, taken: score[other(me)] || 0 });
     else if (kept) Object.assign(PONG_S, kept, { back: true });
     if (live) {
-      PONG_S.myDoc = store.db.doc(pongPath(g.id, me));
+      PONG_S.myDoc = LiveLink.doc(store.db.doc(pongPath(g.id, me)));
       pongSend(true);
     }
     if (g.status === 'active' && !(g.pp && g.pp.in && g.pp.in[me])) upd(g, { pp: { in: { [me]: 1 } } });

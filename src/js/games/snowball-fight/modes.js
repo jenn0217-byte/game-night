@@ -78,7 +78,7 @@ function sfLive(g) {
   S.th = [];
   sfRound();
   S.phase = 'lobby';
-  S.myDoc = store.db.doc(sfLivePath(g.id, me));
+  S.myDoc = LiveLink.doc(store.db.doc(sfLivePath(g.id, me)));
   attempt(
     () =>
       (S.unsub = store.db.doc(sfLivePath(g.id, other(me))).onSnapshot(

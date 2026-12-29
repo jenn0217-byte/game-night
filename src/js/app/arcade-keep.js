@@ -40,7 +40,9 @@ const ArcadeKeep = (() => {
       else if (plain)
         all[id] = [
           'o',
-          Object.fromEntries(Object.entries(v).map(([k, x]) => [k, !id && isKit(x) ? LEFT_OUT : one(x)])),
+          Object.fromEntries(
+            Object.entries(v).map(([k, x]) => [k, !id && (k === 'net' || isKit(x)) ? LEFT_OUT : one(x)]),
+          ),
         ];
       else all[id] = [v.constructor.name, Array.from(v)];
       return { o: id };
@@ -96,14 +98,22 @@ const ArcadeKeep = (() => {
 
   /* ---- keeping ---- */
   const EXTRAS = ['rsm', 'qbm', 'dn']; // a season match, a restaurant's level
-  const twoPhones = run => !!run.kl || EXTRAS.some(k => run[k] && (run[k].role || run[k].mode === 'live'));
+  const twoPhones = run => EXTRAS.some(k => run[k] && (run[k].role || run[k].mode === 'live')),
+    LIVE_MS = 6e5; // the other player does not wait longer than this
+  /* On two phones the host runs the match, so it is kept there. A race goes on without the phone that left. */
+  const isKept = run => {
+    if (run.kl) return false;
+    if (!twoPhones(run)) return true;
+    const { net, ph, phase } = run.S;
+    return !!net && net.role === 'host' && !['lobby', 'count'].includes(ph || phase);
+  };
   /* does this run keep the round menu button? The others stop from the X */
   const ownMenu = run =>
     run.key === 'diner' || run.gid === 'arcparty' || !!run.kl || EXTRAS.some(k => run[k]) || !!(run.S && run.S.own);
   function save() {
     const run = ARS;
     if (!run || !run.on || !run.S || run.S.over || run.done || run.gid === 'arcparty') return;
-    if (twoPhones(run)) return; // the other phone went on without us
+    if (!isKept(run)) return;
     const began = clock.now(),
       { gid, key, counts, seed } = run,
       kept = { gid, key, counts, seed };
@@ -145,6 +155,7 @@ const ArcadeKeep = (() => {
   function open(g) {
     const kept = Saved.json(SLOT, null);
     if (!kept || kept.run.gid !== g.id || kept.run.key !== g.type || ARS) return;
+    if (twoPhones(kept.run) && Date.now() - kept.at > LIVE_MS) return forget();
     if (kept.run.counts && (g.status !== 'active' || (g.res && g.res[me]))) return forget(); // it was finished elsewhere
     if (g.own && !OwnSongs.here(g)) {
       // a song of your own is still on this phone, but it has to be read again first

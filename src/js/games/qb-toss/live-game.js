@@ -181,7 +181,7 @@ Q.stepLive = function (S, dt) {
     qbSend(S);
     return;
   }
-  Q.stepPlay(S, dt);
+  if (!LiveLink.silent(N) || S.final) Q.stepPlay(S, dt);
   qbSend(S, !!S.over);
 };
 

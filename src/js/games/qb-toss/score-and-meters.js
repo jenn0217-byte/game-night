@@ -66,7 +66,7 @@ function hud(d, S, W) {
       gn = S.persp ? S.M.my.name : S.M.op.name;
     T(d, `${abbr(hn)} ${a}  ${abbr(gn)} ${b}`, 30, 8, 8, '#fff');
   } else T(d, `${abbr(S.M.my.name)} ${myPts(S)}  ${abbr(S.M.op.name)} ${opPts(S)}`, 30, 8, 8, '#fff');
-  if (S.live && S.net && !S.final && (S.net.gone || (S.net.ot && performance.now() - S.net.ot > 8000)))
+  if (S.live && S.net && !S.final && (S.net.gone || (S.net.ot && performance.now() - S.net.ot > LiveLink.SILENT_MS)))
     box(d, `${String(nameOf(other(me))).toUpperCase()} LOST CONNECTION`, W / 2, 26, 7, '#FF8A8A');
   const q = qtr(S);
   T(d, `${q > 4 ? 'OT' : qn[q - 1] + ' Qtr'} ${mmss(S.clk)}`, W * 0.5 - 8, 8, 8, '#fff', 'center');

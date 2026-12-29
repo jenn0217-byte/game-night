@@ -102,7 +102,7 @@
     C.col = (E && E.PCOL && E.PCOL[other(me)]) || '#1F6BFF';
     C.hair = '#5A3A22';
     C.it = 1e9;
-    N.my = [0, 1, 2].map(i => db.doc(path(N.gid, me, i)));
+    N.my = [0, 1, 2].map(i => window.LiveLink.doc(db.doc(path(N.gid, me, i))));
     N.un = [0, 1, 2].map(i =>
       db.doc(path(N.gid, other(me), i)).onSnapshot(
         s => {
@@ -254,6 +254,8 @@
       return;
     }
     if (N.solo) return;
+    // the lights go by the clock both phones share, a slow phone does not count slower
+    if (G.cd > 0 && N.goAt) G.cd = Math.min(G.cd, Math.max(0.01, (N.goAt - t) / 1000));
     K.send(S, G, 0);
     /* dropped out? the computer drives their kart */
     if (!N.lost && t - N.lastIn > 4000) {

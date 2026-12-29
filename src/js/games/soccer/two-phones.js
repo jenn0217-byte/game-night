@@ -33,12 +33,11 @@ const SNK = [
 ];
 Z.liveInit = function (S) {
   const role = S.cfg.role;
-  S.net = { role, seq: 0, out: [], seen: 0, last: 0, ot: 0, goAt: 0 };
-  const db = store.db,
-    gid = ARS && ARS.gid;
-  if (!db || !gid) return;
-  attempt(() => {
-    S.net.my = db.doc('live/' + gid + '_rs_' + me);
+  S.net = LiveLink.start(role);
+  const gid = ARS && ARS.gid;
+  if (!gid) return;
+  LiveLink.open(S, db => {
+    S.net.my = LiveLink.doc(db.doc('live/' + gid + '_rs_' + me));
     S.net.unsub = db.doc('live/' + gid + '_rs_' + other(me)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
@@ -47,7 +46,7 @@ Z.liveInit = function (S) {
       () => {},
     );
   });
-  rsSend(S, true);
+  if (!ARS.kept) rsSend(S, true); // a match that goes on speaks once it is itself again
 };
 function rsSend(S, force) {
   const N = S.net;
@@ -93,11 +92,12 @@ function rsSend(S, force) {
     body = {
       rs: 1,
       host: 1,
+      on: S.ph === 'lobby' ? 0 : 1,
       at: now(),
       kit: S.M.my.kit,
       s: JSON.stringify(Zs, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)),
     };
-  } else body = { rs: 1, host: 0, at: now(), kit: KITK.get().k, acts: JSON.stringify(N.out) };
+  } else body = { rs: 1, host: 0, sid: N.sid, at: now(), kit: KITK.get().k, acts: JSON.stringify(N.out) };
   attempt(() => N.my.set(body).catch(() => {}));
 }
 function rsIn(S, d) {
@@ -106,7 +106,7 @@ function rsIn(S, d) {
   const fresh = !d.bye && Math.abs(now() - d.at) < 8000;
   if (N.role === 'host') {
     if (d.host) {
-      if (fresh && S.ph === 'lobby' && me === 'p2') {
+      if (fresh && LiveLink.givesWay(S.ph === 'lobby', d)) {
         N.role = 'guest';
         S.cfg.role = 'guest';
         S.me = 1;
@@ -134,6 +134,7 @@ function rsIn(S, d) {
     }
     let acts = [];
     attempt(() => (acts = JSON.parse(d.acts || '[]')));
+    LiveLink.meet(N, d, acts);
     if (S.ph === 'lobby' || S.ph === 'count') {
       acts.forEach(a => {
         if (a.n > N.seen) N.seen = a.n;
@@ -162,6 +163,8 @@ function rsIn(S, d) {
   }
   if (!d.host) return;
   if (d.bye) {
+    if (d.s && !S.final) attempt(() => rsApply(S, JSON.parse(d.s)));
+    LiveLink.finish(S);
     N.gone = 1;
     return;
   }
@@ -285,7 +288,7 @@ Z.step = function (S, dt) {
     rsSend(S);
     return;
   }
-  if (N.gone && !S.final) {
+  if (LiveLink.silent(N) && !S.final) {
     rsSend(S);
     return;
   }
@@ -325,7 +328,7 @@ function rsStop(S) {
   const N = S && S.net;
   if (!N) return;
   attempt(() => N.unsub?.());
-  attempt(() => N.my && N.my.set({ rs: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
+  attempt(() => N.my && N.my.bye({ rs: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
   S.net = null;
 }
 /* lost connection */
@@ -335,7 +338,7 @@ Z.draw = function (c, S, t) {
   const N = S.net;
   if (!S.live || !N || S.final) return;
   const n = performance.now();
-  if ((N.gone || (N.ot && n - N.ot > 6000)) && S.ph !== 'lobby') {
+  if ((N.gone || (N.ot && n - N.ot > LiveLink.SILENT_MS)) && S.ph !== 'lobby') {
     const G = geo(S);
     c.save();
     if (G.rot) {

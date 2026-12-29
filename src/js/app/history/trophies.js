@@ -153,8 +153,8 @@ function achCalc() {
     let ms = null,
       os = null;
     attempt(() => {
-      ms = e.g.res[r.seat].score;
-      os = e.g.res[r.o].score;
+      ms = e.g.res?.[r.seat]?.score;
+      os = e.g.res?.[r.o]?.score;
     });
     if (e.S === 1) {
       x.w++;

@@ -107,7 +107,7 @@ function ahMount(g) {
        * my state rotates over 3 docs so no single doc gets more than ~4 writes a second (one hot doc
        * throttles and queues: that was the lag)
        */
-      AHS.myDocs = [0, 1, 2].map(i => store.db.doc(ahPath(g.id, me, i)));
+      AHS.myDocs = [0, 1, 2].map(i => LiveLink.doc(store.db.doc(ahPath(g.id, me, i))));
       AHS.myDoc = AHS.myDocs[0];
       const kept = LiveScore.read(g.id);
       if (kept) AHS.taken = kept.taken;

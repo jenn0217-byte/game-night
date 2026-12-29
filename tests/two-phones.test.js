@@ -157,3 +157,32 @@ test('a live match goes on with the same score after the app was closed, and end
   assert.deepEqual(end.ah.score, { p1: 7, p2: 3 });
   assert.deepEqual(page.problems, []);
 });
+
+test('the line of a live match: only the newest waits, the last word keeps the result, taps count again after a return', async () => {
+  const page = await app.open();
+  const got = await page.evaluate(async () => {
+    const { LiveLink } = window,
+      sent = [],
+      open = [];
+    const slow = how => body => {
+      sent.push([how, body.n]);
+      return new Promise(done => open.push(done));
+    };
+    const line = LiveLink.doc({ set: slow('set'), update: slow('update') });
+    for (let n = 1; n <= 20; n++) line.set({ n });
+    const first = sent.length;
+    open[0]();
+    await new Promise(done => setTimeout(done));
+    line.bye({ bye: 1 });
+
+    const net = LiveLink.start('host');
+    LiveLink.meet(net, { sid: 1 }, [{ n: 4 }]); // this phone was opened again: tap 4 was already played
+    const reopened = net.seen;
+    LiveLink.meet(net, { sid: 1 }, [{ n: 5 }]);
+    const same = net.seen;
+    LiveLink.meet(net, { sid: 2 }, [{ n: 1 }]); // the other phone was opened again and starts from 1
+    return { first, newest: sent[first], last: sent.at(-1)[0], reopened, same, returned: net.seen };
+  });
+  assert.deepEqual(got, { first: 4, newest: ['set', 20], last: 'update', reopened: 4, same: 4, returned: 0 });
+  assert.deepEqual(page.problems, []);
+});

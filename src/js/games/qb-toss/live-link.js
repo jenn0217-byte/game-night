@@ -139,12 +139,11 @@ function qbApply(S, z) {
 }
 /* link */
 function qbNet(S, role) {
-  S.net = { role, seq: 0, out: [], seen: 0, last: 0, ot: 0, goAt: 0, pal: S.cfg.myPal || 0 };
-  const db = store.db,
-    gid = ARS && ARS.gid;
-  if (!db || !gid) return;
-  attempt(() => {
-    S.net.my = db.doc('live/' + gid + '_' + me);
+  S.net = { ...LiveLink.start(role), pal: S.cfg.myPal || 0 };
+  const gid = ARS && ARS.gid;
+  if (!gid) return;
+  LiveLink.open(S, db => {
+    S.net.my = LiveLink.doc(db.doc('live/' + gid + '_' + me));
     S.net.unsub = db.doc('live/' + gid + '_' + other(me)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
@@ -153,7 +152,7 @@ function qbNet(S, role) {
       () => {},
     );
   });
-  qbSend(S, true);
+  if (!ARS.kept) qbSend(S, true); // a match that goes on speaks once it is itself again
 }
 function qbSend(S, force) {
   const N = S.net;
@@ -179,8 +178,8 @@ function qbSend(S, force) {
     N.my
       .set(
         host
-          ? { qb: 1, host: 1, at: now(), pal: N.pal, s: qbSnap(S) }
-          : { qb: 1, host: 0, at: now(), pal: N.pal, acts: JSON.stringify(N.out) },
+          ? { qb: 1, host: 1, on: S.ph === 'lobby' ? 0 : 1, at: now(), pal: N.pal, s: qbSnap(S) }
+          : { qb: 1, host: 0, sid: N.sid, at: now(), pal: N.pal, acts: JSON.stringify(N.out) },
       )
       .catch(() => {}),
   );
@@ -191,7 +190,7 @@ function qbIn(S, d) {
   const fresh = !d.bye && Math.abs(now() - d.at) < 8000;
   if (N.role === 'host') {
     if (d.host) {
-      if (fresh && S.ph === 'lobby' && me === 'p2') {
+      if (fresh && LiveLink.givesWay(S.ph === 'lobby', d)) {
         N.role = 'guest';
         if (ARS && ARS.qbm) ARS.qbm.role = 'guest';
         const o = other(me);
@@ -218,6 +217,7 @@ function qbIn(S, d) {
     }
     let acts = [];
     attempt(() => (acts = JSON.parse(d.acts || '[]')));
+    LiveLink.meet(N, d, acts);
     if (S.ph === 'lobby' || S.ph === 'count') {
       acts.forEach(a => {
         if (a.n > N.seen) N.seen = a.n;
@@ -239,6 +239,8 @@ function qbIn(S, d) {
   }
   if (!d.host) return;
   if (d.bye) {
+    if (d.s && !S.final) attempt(() => qbApply(S, JSON.parse(d.s)));
+    LiveLink.finish(S);
     N.gone = 1;
     return;
   }
@@ -257,6 +259,6 @@ function qbStop(S) {
   const N = S && S.net;
   if (!N) return;
   attempt(() => N.unsub?.());
-  attempt(() => N.my && N.my.set({ qb: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
+  attempt(() => N.my && N.my.bye({ qb: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
   S.net = null;
 }

@@ -761,49 +761,4 @@
     'Speed: you each solve your own copy whenever you like. The fastest time wins.',
     'You get one hint per game. It rings the first letter of a word. In Speed a hint adds 10 seconds to your time.',
   ];
-
-  /* shared clock: both phones stamp claims and the race clock with server time (item 16) */
-  (() => {
-    let tries = 0;
-    const go = async () => {
-      tries++;
-      try {
-        const F = window.firebase,
-          ok =
-            window.firebaseTools &&
-            !window.firebaseTools.mock &&
-            F &&
-            F.firestore &&
-            F.firestore.FieldValue &&
-            F.apps &&
-            F.apps.length &&
-            window.FAMILY_ROOM &&
-            me;
-        if (!ok) {
-          if (tries < 8) setTimeout(go, 2500);
-          return;
-        }
-        const ref = F.firestore()
-          .collection('gn')
-          .doc(window.FAMILY_ROOM)
-          .collection('here')
-          .doc('clk-' + me);
-        const t0 = Date.now();
-        await ref.set({ t: F.firestore.FieldValue.serverTimestamp() });
-        const t1 = Date.now();
-        const s = await ref.get({ source: 'server' }),
-          ts = s && s.get ? s.get('t') : null,
-          ms = ts && ts.toMillis ? ts.toMillis() : 0;
-        if (!ms || t1 - t0 > 4000) {
-          if (tries < 8) setTimeout(go, 4000);
-          return;
-        }
-        const off = Math.round(ms - (t0 + t1) / 2);
-        if (Math.abs(off) < 864e5) window.clockOffset = Math.abs(off) < 150 ? 0 : off;
-      } catch (_) {
-        if (tries < 3) setTimeout(go, 5000);
-      }
-    };
-    setTimeout(go, 1500);
-  })();
 })();
