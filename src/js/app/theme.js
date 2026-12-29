@@ -130,11 +130,14 @@
       const own = [],
         names = new Set(rule.style);
       // with a var() inside, only the short form ("background") has the value
-      for (const short of ['background', 'border'])
-        if ([...names].some(name => name.startsWith(short) && !rule.style.getPropertyValue(name))) names.add(short);
+      for (const [short, long] of [
+        ['background', 'background-color'],
+        ['border', 'border-top-color'],
+      ])
+        if (names.has(long) && !rule.style.getPropertyValue(long)) names.add(short);
       for (const name of names) {
-        const value = rule.style.getPropertyValue(name);
         if (/^--p[12]/.test(name)) continue; // the players' own colours
+        const value = rule.style.getPropertyValue(name);
         if (value && /#|rgb/i.test(value) && T.color(value, 'blue') !== value)
           own.push([name, value, rule.style.getPropertyPriority(name)]);
       }
