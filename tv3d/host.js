@@ -2206,4 +2206,5 @@
       });
     });
   })();
+  if (PAR && PAR.answerTaps) PAR.answerTaps(document);
 })();

@@ -297,6 +297,7 @@ games/simon-says/stage
 games/dominos/table
 app/arcade-party
 app/way-out
+app/not-now
 app/missing-pictures
 app/never-empty
 app/phone-or-tv
