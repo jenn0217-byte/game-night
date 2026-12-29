@@ -440,7 +440,10 @@ window.sayAchievement = (() => {
           game = cur(),
           card = !!document.querySelector('body>.chres'),
           hold = card || !!(game && game.status === 'done' && window.holdResultCard && window.holdResultCard(game)),
-          busy = !!ui.modal || (route.screen === 'game' && game && game.status !== 'done');
+          busy =
+            !!ui.modal ||
+            !!document.querySelector('#tv3d,#g3d,#tn3d,#gisl') || // a one-phone game lies over the whole page
+            (route.screen === 'game' && game && game.status !== 'done');
         if (hold || busy) clear = 0;
         else if (!clear) clear = now;
         if (line[0] === mine && clear && now - clear >= 600 && now - startTime >= 2600 && now >= free) {

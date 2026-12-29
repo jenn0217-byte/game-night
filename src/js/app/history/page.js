@@ -376,6 +376,19 @@ document.addEventListener(
   },
   true,
 );
+/* what a finished game brought, for the end page of a one-phone game */
+api.newsOf = id => {
+  const earned = api.gameEv(id);
+  if (!earned) return null;
+  const cup = cupLine(earned) || {},
+    level = levelFromPoints(earned.xpAfter).L;
+  return {
+    coins: Wallet.forEv(earned).n,
+    more: [cup.won, level > levelFromPoints(earned.xpBefore).L && `Level ${level}!`, cup.near]
+      .filter(Boolean)
+      .slice(0, 2),
+  };
+};
 /* from the Trophy Room: this game's page in Stats, among everyone */
 api.openGame = key => {
   document.querySelector('.tabbar [data-t=stats]').click();

@@ -270,6 +270,7 @@ function saveOnePhoneGame(id, type, d, began) {
   if (typeof d.score === 'number' && d.score > 0)
     Object.assign(doc, { points: { [seat]: d.score } }, d.low && { low: true });
   const name = 't3-' + id;
+  showWhatItPaid(name);
   if (!store.db || !shared) {
     attempt(() => GameOutbox.later(name, doc));
     return;
@@ -277,6 +278,37 @@ function saveOnePhoneGame(id, type, d, began) {
   Promise.resolve()
     .then(() => store.db.collection('games').doc(name).set(doc))
     .catch(e => console.warn('one-phone result', e && e.message));
+}
+/* the coins and the cup, above "Play again" on the game's end page, as soon as both the page and the result are there */
+function showWhatItPaid(name) {
+  const until = Date.now() + 15000,
+    pill = words =>
+      `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:#ffe3f0;color:#8a1c55;font:600 14px Fredoka,sans-serif">${words}</span>`;
+  const look = setInterval(() => {
+    if (Date.now() > until) return clearInterval(look);
+    const frame = document.querySelector('#tv3d iframe,#g3d iframe,#tn3d iframe'),
+      page = frame?.contentDocument?.querySelector('.tvover,.g3over,.tnover'),
+      news = page && window.PlayerStats.newsOf(name);
+    if (!news) return;
+    clearInterval(look);
+    page.querySelector('.paid')?.remove();
+    const line = page.ownerDocument.createElement('div');
+    line.className = 'paid';
+    line.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 4px';
+    line.innerHTML =
+      pill(Wallet.COINSVG.replace('<svg ', '<svg width="17" height="17" ') + `+${news.coins} coins`) +
+      news.more.map(pill).join('');
+    const button = page.querySelector('.btn.big');
+    (button.closest('.g3row') || button).before(line);
+    // no room left on a short phone: over the picture of the players
+    const figures = page.querySelector('.tvfig,.g3fig,.tnfig'),
+      { top, bottom } = page.getBoundingClientRect();
+    if (figures && (top < 0 || bottom > frame.clientHeight)) {
+      line.style.cssText += ';position:absolute;top:8px;left:8px;right:8px;z-index:1';
+      figures.style.position = 'relative';
+      figures.append(line);
+    }
+  }, 120);
 }
 window.GolfOnPhone = {
   /* builds its page in an overlay called `id`; with `wait` the game starts when it is picked */

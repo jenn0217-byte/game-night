@@ -146,6 +146,15 @@ test('Mini Golf and Tennis on one phone are saved and paid once', async () => {
     ],
   );
   await until(() => page.evaluate(() => window.PlayerStats.compute().games === 3), 'the games in Stats');
+  // the end page of the game says what it paid
+  await page.evaluate(() => {
+    const overlay = Object.assign(document.createElement('div'), { id: 'tn3d' });
+    overlay.innerHTML = `<iframe srcdoc='<div class="tnover"><button class="btn big">Play again</button></div>'></iframe>`;
+    document.body.append(overlay);
+    window.postMessage({ tn3d: 'over', win: true, ms: 5 * 60000 }, '*');
+  });
+  await page.frameLocator('#tn3d iframe').locator('.paid').waitFor();
+  assert.match(await page.frameLocator('#tn3d iframe').locator('.paid').innerText(), /\+\d+ coins[^]*Bronze cup!/);
   assert.deepEqual(page.problems, []);
   await page.context().close();
 });
