@@ -1061,6 +1061,14 @@ html.dark .gss .gss-wl small {
   font-size: 13px;
   color: var(--muted, #666);
 }
+/* small phones: the coins go below the result, not under "Play again" */
+.rcard .won {
+  flex-wrap: wrap;
+  gap: 0 5px;
+}
+.rcard .rpaid {
+  margin-left: 0;
+}
 .gss .trs-tg.gss-card {
   margin: 0;
   padding: 10px 14px 14px;

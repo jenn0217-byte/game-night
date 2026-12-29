@@ -360,5 +360,10 @@ test('cups won since the last look are said one after the other, and only once',
   await page.evaluate(() => document.body.append(document.createElement('i')));
   await page.waitForTimeout(6000);
   assert.equal((await cups()).length, 2);
+  // a tap on such a message opens the Trophy Room
+  await page.evaluate(() => sayAchievement('Gold cup in Clue!', 'tro'));
+  await until(() => page.evaluate(() => said.at(-1) === 'Gold cup in Clue!'), 'the message');
+  await page.click('#toast');
+  await until(() => page.evaluate(() => !!document.querySelector('.trs-room')), 'the Trophy Room');
   assert.deepEqual(page.problems, []);
 });

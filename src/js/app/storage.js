@@ -98,6 +98,8 @@ function toast(...args) {
 function plainToast(m) {
   const element = $('#toast');
   element.textContent = m;
+  element.style.pointerEvents = ''; // touches go through a message, except openOnTap
+  element.onclick = null;
   if (element.hidden) element.hidden = false;
   else {
     element.style.animation = 'none';

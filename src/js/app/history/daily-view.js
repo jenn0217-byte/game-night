@@ -30,7 +30,7 @@ function achToast() {
     fresh.forEach((q, i) =>
       setTimeout(
         () => {
-          sayAchievement(`${q.ic} Achievement: ${q.t}! +${q.coins} coins`);
+          sayAchievement(`${q.ic} Achievement: ${q.t}! +${q.coins} coins`, 'ach');
         },
         2600 + i * 2600,
       ),
@@ -127,7 +127,8 @@ function showEventToast() {
   const k = 'gn-ev2-' + me;
   const seen = Saved.json(k, now);
   Saved.set(k, JSON.stringify(now.slice(-60)));
-  const say = newCupLines();
+  const say = [],
+    cups = newCupLines();
   t.list.forEach(q => {
     if (q.ok && !seen.includes('d' + q.id)) say.push(`🎯 Daily challenge done: ${q.txt}! +${q.coins} coins`);
   });
@@ -135,10 +136,10 @@ function showEventToast() {
     if (!seen.includes('n' + s.done)) say.push(`🎉 Game Night finished! +${COIN.night} coins`);
     if (s.won && !seen.includes('w' + s.done)) say.push('🏆 You won the Game Night Cup!');
   });
-  say.forEach((m, i) =>
+  [...cups, ...say].forEach((m, i) =>
     setTimeout(
       () => {
-        sayAchievement(m);
+        sayAchievement(m, i < cups.length ? 'tro' : '');
       },
       1300 + i * 2600,
     ),

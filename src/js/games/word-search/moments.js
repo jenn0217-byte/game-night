@@ -415,11 +415,20 @@
   });
 })();
 /* achievements and cups: after the result card, never on top of it, not over another running game, and one after the
-   other when a game brought several */
+   other when a game brought several. tab = the page of the Trophy Room that a tap on the message opens */
 window.sayAchievement = (() => {
   const line = [];
   let free = 0; // when the one before has been read
-  return function (msg) {
+  const openOnTap = tab => {
+    if (!tab) return;
+    const sign = document.querySelector('#toast');
+    sign.style.pointerEvents = 'auto';
+    sign.onclick = () => {
+      sign.hidden = true;
+      TrophyRoom.room(tab);
+    };
+  };
+  return function (msg, tab) {
     const startTime = Date.now(),
       mine = { msg };
     let clear = 0;
@@ -438,6 +447,7 @@ window.sayAchievement = (() => {
           free = now + Math.max(2900, msg.length * 75 + 300);
           leave();
           toast(msg);
+          openOnTap(tab);
           playSound('ding');
           return;
         }
