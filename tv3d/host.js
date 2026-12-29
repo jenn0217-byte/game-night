@@ -651,14 +651,13 @@
   /* your own 3D character leaps up beside the picture when YOU score big (drawn by the phone app, CPH.celebrate), and the final play stays in view for a beat before the end card. Off: __cphOff on the app. */
   const HOLD = 1700,
     COIN_WINS = { tvbowl: 1, tvqb: 1, retrosoccer: 1 },
-    COIN_MINIMUMS = { tvcandy: 12, tvmanc: 4, tvhang: 30 },
+    COIN_MINIMUMS = { tvskee: 50, tvcandy: 12, tvmanc: 4, tvhang: 30 },
     C0 = {
       tanks: 1,
       tvrps: 1,
       sled: 1,
       // here you already stand in the picture and react there: a second you jumped in front of the others
       ornament: 1,
-      tvskee: 1,
       tvcorn: 1,
       tvdarts: 1,
       tvarch: 1,
