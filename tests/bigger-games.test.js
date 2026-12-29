@@ -127,3 +127,24 @@ for (const { name, sheet, button, id } of [
     await page.context().close();
   });
 }
+
+test('"Text size: Larger" reaches the words in every game, not the picture on top', async () => {
+  const page = await app.open();
+  const sizes = await page.evaluate(async () => {
+    Saved.set('gn-bigtext', '1');
+    document.documentElement.classList.add('gnbig');
+    document.body.classList.add('ingame');
+    const grow = element => getComputedStyle(element).textSizeAdjust;
+    const here = grow(document.querySelector('#view'));
+    window.GolfOnPhone.open();
+    for (let i = 0; i < 100; i++) {
+      const golf = document.querySelector('#g3d iframe')?.contentDocument;
+      if (golf?.querySelector('#gm'))
+        return [here, grow(golf.querySelector('#gm')), grow(golf.querySelector('#tvwrap'))];
+      await new Promise(done => setTimeout(done, 100));
+    }
+    return [here];
+  });
+  assert.deepEqual(sizes, ['114%', '114%', '100%']);
+  await page.context().close();
+});

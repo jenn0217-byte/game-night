@@ -36,13 +36,19 @@ function gameOverlay(id, title, line) {
   return overlay;
 }
 
+/* "Text size: Larger" for a game with a page of its own: its words grow, the big picture on top stays as it is */
+const largerWords = () =>
+  Saved.get('gn-bigtext') === '1'
+    ? '<style>body{-webkit-text-size-adjust:114%;text-size-adjust:114%}#tvwrap{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>'
+    : '';
+
 /* `folder` holds the game's page.html; the page finds what it was asked for in window[settingsName] */
 async function fillGameOverlay(overlay, { folder, title, settingsName, settings }) {
   const page = await gamePage(folder + 'page.html');
   if (!overlay.isConnected) return;
   const asked = new URLSearchParams();
   for (const [name, value] of Object.entries(settings())) if (value) asked.set(name, value);
-  const start = `<head><base href="${new URL(folder, location.href).href}"><script>window.${settingsName}=${JSON.stringify(asked.toString())}<\/script>`,
+  const start = `<head>${largerWords()}<base href="${new URL(folder, location.href).href}"><script>window.${settingsName}=${JSON.stringify(asked.toString())}<\/script>`,
     frame = document.createElement('iframe');
   frame.title = title;
   frame.setAttribute('allow', 'autoplay; fullscreen');
