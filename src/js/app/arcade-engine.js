@@ -462,6 +462,8 @@ async function arcFinish(g) {
     patch.status = 'done';
     patch.winner = sc > r[o].score ? me : sc < r[o].score ? o : 'tie';
   } else patch.turn = o;
+  const rival = VB.on(g) && ARC[g.type].rival && ARC[g.type].rival(S);
+  if (rival != null && rival !== false) patch.rival = rival; // how the computer player did in the same race
   gnSfx(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
   await store.update(g.id, patch);
   render();

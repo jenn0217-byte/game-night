@@ -223,6 +223,8 @@ VB.next = lv => {
          * your own usual score decides the computer's score, not the run you just made; with
          * little history it may land under, on or over it
          */
+        if (typeof g.rival === 'number') return { fn: gg => post(gg, g.rival) }; // it was in your race
+        if (ARC[k].rival && !r[o]) return null; // it waits for that race
         if (r[o] && typeof r[o].score === 'number') {
           const mine = r[o].score;
           const old = H.slice();

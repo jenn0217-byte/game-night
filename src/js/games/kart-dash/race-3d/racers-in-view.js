@@ -72,7 +72,7 @@ function drawRivals(X, { G, d, t, dt, SEG, TR, st, cpuL, VPRE, live }) {
     R.lastPos = A1.p.clone();
     R.name = C.name;
     R.colr = C.col;
-    R.rem = !!C.rem;
+    R.named = !!(C.rem || C.toBeat);
   }
 }
 

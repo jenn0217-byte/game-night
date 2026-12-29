@@ -874,6 +874,7 @@ arcDefine('kart', {
     }
     try {
       KartExtras.init(S, G);
+      KartAgainst.init(G);
     } catch (e) {
       console.warn('k18', e);
     }
@@ -887,6 +888,7 @@ arcDefine('kart', {
     if (h) h.style.visibility = 'hidden';
   },
   hud: S => `${Math.max(0, Math.ceil(S.T - S.t))}s`,
+  rival: S => KartAgainst.score(S),
   down(S, p) {
     const G = S.G;
     if (!G) return;

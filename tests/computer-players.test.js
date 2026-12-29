@@ -94,3 +94,63 @@ for (const key of Object.keys(RULES))
     assert.ok(hard > easy * 2, `Hard won ${hard}, Easy won ${easy}`);
     assert.ok(easy > 0, 'Hard never lost');
   });
+
+/* Word Search against the clock: the computer looks for its words like a person, from the moment the race starts */
+const wordRace = (level, diff, yourSeconds) => {
+  const words = Array.from({ length: { easy: 6, med: 8, expert: 12 }[diff] }, (_, i) => ({
+    w: 'W' + i,
+    dr: i % 3 === 0 ? 1 : 0,
+    dc: 1,
+  }));
+  const game = { status: 'active', mode: 'race', diff, words },
+    memory = {},
+    found = {},
+    mark = {};
+  Object.assign(page, { wsF: () => found, wsOver: () => false, wsTimed: () => false, me: 'p2' });
+  Object.assign(page, { now: () => 0, games: [], wsEndPatch: () => null, upd: async (g, p) => Object.assign(mark, p) });
+  const yours = () => yourSeconds * 1000 * (0.4 + Math.random() * 1.2);
+  let computerAt = 1500,
+    youAt = yours(),
+    first = null,
+    score = { you: 0, computer: 0 };
+  while (score.you + score.computer < words.length) {
+    if (youAt < computerAt) {
+      found[pickOne(words.filter(p => !found[p.w])).w] = 'p1';
+      score.you++;
+      youAt += yours();
+      continue;
+    }
+    const move = page.VB.B.ws.pick(game, [], level, memory);
+    mark.found = null;
+    move.fn(game);
+    if (mark.found) {
+      Object.assign(found, mark.found);
+      score.computer++;
+      if (first == null) first = computerAt;
+    }
+    computerAt += page.VB.B.ws.think;
+  }
+  return { ...score, first };
+};
+test('Word Search: the computer needs time for its first word, and its level counts', () => {
+  vm.runInContext(read('bots/words.js'), page);
+  const wins = (level, diff, seconds) => {
+    let n = 0;
+    for (let i = 0; i < 400; i++) {
+      const race = wordRace(level, diff, seconds);
+      assert.ok(race.first == null || race.first > 5000, `first word after ${race.first} ms`);
+      if (race.you > race.computer) n++;
+    }
+    return n / 400;
+  };
+  for (const [diff, seconds] of [
+    ['easy', 9],
+    ['med', 13],
+    ['expert', 17],
+  ]) {
+    const [easy, medium, hard] = ['easy', 'med', 'hard'].map(level => wins(level, diff, seconds));
+    if (process.env.SHOW) console.log(diff, seconds, easy, medium, hard);
+    assert.ok(easy > medium && medium > hard, `${diff}: you win ${easy}, ${medium}, ${hard}`);
+    assert.ok(easy < 0.995 && hard > 0.05, `${diff}: never a sure thing (${easy}, ${hard})`);
+  }
+});

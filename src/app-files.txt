@@ -204,6 +204,7 @@ games/kart-dash/drawn-karts
 games/kart-dash/track-shapes
 games/kart-dash/sounds-and-effects
 games/kart-dash/items-and-steering
+games/kart-dash/against-computer
 games/kart-dash/race
 )
 games/sports/tennis-and-boxing

@@ -86,9 +86,12 @@
 (() => {
   const B = VB.B,
     pk = VB.pickR;
-  /* Word Search. Race: the bot finds one word every so often (Easy ~22s, Medium ~14s, Hard ~9s), on its own steady clock.
+  /* Word Search. Race: the bot looks for one word at a time (Easy ~16s, Medium ~14s, Hard ~11s), on its own steady clock.
+   Like you it is quicker on a small grid and slower on a slanted word, and it starts looking when the race starts.
    Speed: the bot waits for your time, then posts its own (Easy mostly slower, Medium half and half, Hard mostly faster). */
-  const WSI = { easy: [19000, 8000], med: [12000, 5000], hard: [8500, 5000] };
+  const WSI = { easy: [12500, 6500], med: [11000, 5000], hard: [8500, 5000] },
+    GRID = { easy: 0.7, med: 1, hard: 1.05, expert: 1.3 },
+    SLANTED = { easy: 1.3, med: 1.2, hard: 1.1 };
   B.ws = {
     steady: true,
     noCands: true,
@@ -101,10 +104,9 @@
         return false;
       }
     },
-    pick(g, c, lv) {
-      const op = other(me),
-        I = WSI[lv] || WSI.med;
-      B.ws.think = I[0] + Math.random() * I[1];
+    pick(g, c, lv, mem) {
+      const op = other(me);
+      B.ws.think = 1500;
       if (g.mode === 'speed') {
         const t = g.times || {},
           o = t[op] || {},
@@ -125,7 +127,19 @@
       const f = wsF(g),
         left = g.words.filter(p => !f[p.w]);
       if (!left.length) return null;
-      const w = pk(left).w;
+      const looking = left.find(p => p.w === mem.word),
+        next = pk(left.filter(p => p !== looking)),
+        [least, more] = WSI[lv] || WSI.med,
+        taken = mem.word && !looking; // you found that one first: it already knows the grid a little
+      if (next)
+        B.ws.think =
+          (least + Math.random() * more) *
+          (GRID[g.diff] || 1) *
+          (next.dr && next.dc ? SLANTED[lv] || 1.3 : 1) *
+          (taken ? 0.5 : 1);
+      mem.word = next && next.w;
+      if (!looking) return { fn: () => {} };
+      const w = looking.w;
       return {
         fn: async gg => {
           const f2 = wsF(gg);
