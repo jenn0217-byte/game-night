@@ -201,3 +201,29 @@ test('held sideways, "Send my link" is on the screen as soon as Invite people op
   await page.setViewportSize(size);
   assert.ok(below <= 0, `the button ends ${Math.round(below)} pixels below the screen`);
 });
+
+test('in Edit list the star and Hide stay on their card with larger words on a small phone', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await tab('new');
+  await page.evaluate(() => {
+    document.documentElement.classList.add('gnbig');
+    document.querySelector('[data-act=home-edit]').click();
+  });
+  await page.waitForSelector('#view .t3.edit');
+  const out = await page.evaluate(() => {
+    const names = [];
+    for (const card of document.querySelectorAll('#view .t3.edit')) {
+      const c = card.getBoundingClientRect();
+      for (const b of card.querySelectorAll('.tile-ed button')) {
+        const r = b.getBoundingClientRect();
+        if (r.left < c.left || r.right > c.right || r.bottom > c.bottom) names.push(card.innerText.split('\n')[0]);
+      }
+    }
+    document.querySelector('.menu-done').click();
+    document.documentElement.classList.remove('gnbig');
+    return names;
+  });
+  await page.setViewportSize(size);
+  assert.deepEqual(out, []);
+});

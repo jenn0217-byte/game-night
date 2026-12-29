@@ -1161,3 +1161,23 @@ html body #view .t3[data-act='isl-open'] > svg {
     flex-basis: 100%;
   }
 }
+/* Edit list: the star and Hide stand at the bottom of every card, one below the other when words are larger */
+html body #view .t3.edit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.t3.edit > .tile-ed {
+  margin-top: auto;
+  padding-top: 6px;
+}
+@media (max-width: 370px) {
+  html.gnbig .t3.edit > .tile-ed {
+    flex-direction: column;
+    align-self: stretch;
+  }
+}
+/* the skill number is white on its coloured bar, in dark mode too */
+html.dark body #view .gss-tiles .gss-t .gss-n.gss-n {
+  color: #fff !important;
+}

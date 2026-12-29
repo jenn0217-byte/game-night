@@ -266,6 +266,14 @@
     padding: 18px 24px;
     justify-content: center;
   }
+  /* a long form scrolls beside the picture, which stays whole on the screen */
+  #lj:not(:has(.lj-bar)) .lj-top {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    box-sizing: border-box;
+    height: 100dvh;
+  }
 }
 .lj-bar.lj-in {
   padding-left: 24px;
