@@ -15,7 +15,7 @@ const FXM = {
 };
 const playEffect = (k, options) => {
     const n = FXM[k];
-    if (n && window.L && L.sfx) L.sfx(n, options);
+    if (n) window.L?.sfx?.(n, options); // plain L is the length of the pitch in this game
   },
   gnImpact = k => {};
 
