@@ -312,13 +312,20 @@ addEventListener('offline', () => {
   NET.off = true;
   netBar();
 });
+/* a move that has not reached the shared room after 6 seconds */
+function moveIsSlow() {
+  const first = !practice && MoveNotes.oldest();
+  return !!first && now() - first > 6000;
+}
 function netBar() {
   let b = document.getElementById('netbar');
   const msg = NET.off
     ? 'Offline · your moves will send when you’re back'
-    : !shared && !practice && window.firebaseTools && !store.db && NET.tried
-      ? 'Reconnecting…'
-      : '';
+    : moveIsSlow()
+      ? 'Slow connection · your move is on its way'
+      : !shared && !practice && window.firebaseTools && !store.db && NET.tried
+        ? 'Reconnecting…'
+        : '';
   if (!msg) {
     if (b) b.remove();
     return;

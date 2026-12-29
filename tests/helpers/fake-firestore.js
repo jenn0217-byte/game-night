@@ -7,6 +7,8 @@
   const copy = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
   const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
   const changed = () => setTimeout(() => watchers.forEach(w => w()), 5);
+  // window.connectionLost = true: the connection is gone, nothing arrives and nothing answers
+  const line = () => (window.connectionLost ? new Promise(() => {}) : null);
 
   function merge(into, from) {
     for (const [k, v] of Object.entries(from)) {
@@ -46,14 +48,17 @@
       path,
       collection: name => collection(path + '/' + name),
       async set(v, o) {
+        await line();
         docs[path] = merge(o && (o.merge || o.mergeFields) ? docs[path] || {} : {}, v);
         changed();
       },
       async update(v) {
+        await line();
         docs[path] = merge(docs[path] || {}, v);
         changed();
       },
       async delete() {
+        await line();
         delete docs[path];
         changed();
       },

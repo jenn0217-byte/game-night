@@ -491,14 +491,14 @@ const joinedApp = {
   /* a new secret key for this player: the old invite link stops working once the account exists */
   async newKey(login) {
     const mine = await pplMine(),
-      person = (await docOnce(await fbDb(mine), 'meta/me')) || {},
+      person = (await docAnswer(await fbDb(mine), 'meta/me')) || {},
       key = rkey();
     await (await fbDb(key)).doc('meta/me').set({ ...person, name: nameOf(me), acct: login, at: now() });
     return key;
   },
   async retire(key, login) {
     const old = PPL.pkey,
-      person = (await docOnce(await fbDb(key), 'meta/me')) || {};
+      person = (await docAnswer(await fbDb(key), 'meta/me')) || {};
     PPL.pkey = key;
     PPL.person = { name: nameOf(me), rooms: person.rooms || [] };
     pplSave();
@@ -520,7 +520,7 @@ const joinedApp = {
     const invite = PPL.pkey;
     if (!invite || invite === key) return;
     const db = await fbDb(key),
-      person = (await docOnce(db, 'meta/me')) || {},
+      person = (await docAnswer(db, 'meta/me')) || {},
       rooms = (person.rooms || []).slice();
     const moving = PPL.rooms.filter(r => r.seat && !rooms.some(x => x.k === r.k));
     if (moving.length)
@@ -546,7 +546,7 @@ async function pplPersonAddRoom(k, seat) {
   if (!PPL.pkey) return;
   try {
     const db = await fbDb(PPL.pkey);
-    const P = await docOnce(db, 'meta/me');
+    const P = await docAnswer(db, 'meta/me');
     const rooms = ((P && P.rooms) || []).filter(x => x.k !== k);
     rooms.push({ k, seat });
     await db.doc('meta/me').update({ rooms });

@@ -121,101 +121,28 @@ function fbLoad(src) {
 }
 const FBC = {};
 let FBL = null;
-/* finished games wait on this phone (localStorage) until the shared history has them */
-const GameOutbox = {
-  K: 'gn-outbox',
-  rd() {
-    return Saved.json(this.K, {});
-  },
-  wr(o) {
-    attempt(() => (Object.keys(o).length ? Saved.set(this.K, JSON.stringify(o)) : Saved.remove(this.K)));
-  },
-  put(k, op, x) {
-    const o = this.rd();
-    const p = o[k];
-    if (p && op === 'up') {
-      o[k] = { op: p.op, x: Object.assign({}, p.x, x), at: Date.now() };
-    } else o[k] = { op, x, at: Date.now() };
-    this.wr(o);
-  },
-  drop(k) {
-    const o = this.rd();
-    if (k in o) {
-      delete o[k];
-      this.wr(o);
-    }
-  },
-  dead: e => /permission-denied|invalid-argument|not-found/.test((e && e.code) || ''),
-  watch(d, op, x, go) {
-    const m = /^gn\/([^/]+)\/games\/([^/]+)$/.exec(d.path || '');
-    if (!m || !x || x.status !== 'done') return go();
-    const k = m[1] + '/' + m[2];
-    this.put(k, op, x);
-
-    return Promise.resolve()
-      .then(go)
-      .then(
-        v => {
-          this.drop(k);
-          return v;
-        },
-        e => {
-          if (this.dead(e)) this.drop(k);
-          throw e;
-        },
-      );
-  },
-  /* no database yet (the app was opened without internet): keep it for later */
-  later(id, x) {
-    if (window.FAMILY_ROOM && x) this.put(window.FAMILY_ROOM + '/' + id, 'set', x);
-  },
-  busy: 0,
-  async flush(all) {
-    if (this.busy) return;
-    const o = this.rd(),
-      L = Object.keys(o).filter(k => all || Date.now() - o[k].at > 12000);
-    if (!L.length || !window.firebaseTools) return;
-    this.busy = 1;
-    try {
-      for (const k of L) {
-        const [rk, id] = k.split('/'),
-          db = await fbDb(rk);
-        if (!db || !db.raw) break;
-        const d = db.raw('games/' + id),
-          p = this.rd()[k];
-        if (!p) continue;
-        let s = null;
-        try {
-          s = await d.get({ source: 'server' });
-        } catch (e) {
-          if (this.dead(e)) {
-            this.drop(k);
-            continue;
-          }
-          break;
-        }
-        const cur = s.exists ? s.data() || {} : null;
-        if (cur ? cur.status === 'done' || (+cur.updatedAt || 0) > (+p.x.updatedAt || 0) + 3e5 : p.op === 'up') {
-          this.drop(k);
-          continue;
-        }
-        try {
-          await (p.op === 'up' ? d.set(p.x, { merge: true }) : d.set(p.x));
-          this.drop(k);
-        } catch (e) {
-          if (this.dead(e)) this.drop(k);
-          else break;
-        }
-      }
-    } finally {
-      this.busy = 0;
-    }
-  },
-};
-window.GameOutbox = GameOutbox;
-setTimeout(() => GameOutbox.flush(1), 5000);
-setInterval(() => GameOutbox.flush(), 45000);
-addEventListener('online', () => setTimeout(() => GameOutbox.flush(), 13000));
+/*
+ * The shared room has no arrays inside arrays and no undefined: inner arrays are wrapped as {_a:[...]} on the
+ * way in, unwrapped on the way out
+ */
+const toRoom = (v, inA) =>
+  v === undefined
+    ? null
+    : Array.isArray(v)
+      ? inA
+        ? { _a: v.map(x => toRoom(x, true)) }
+        : v.map(x => toRoom(x, true))
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, toRoom(x, false)]))
+        : v;
+const fromRoom = v =>
+  Array.isArray(v)
+    ? v.map(fromRoom)
+    : v && typeof v === 'object'
+      ? Object.keys(v).length === 1 && Array.isArray(v._a)
+        ? v._a.map(fromRoom)
+        : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fromRoom(x)]))
+      : v;
 async function fbDb(rk) {
   rk = rk || window.FAMILY_ROOM || 'main';
   if (FBC[rk]) return FBC[rk];
@@ -234,47 +161,22 @@ async function fbDb(rk) {
       const k = p.split('/');
       return k.length % 2 ? root.collection(k[0]) : root.collection(k[0]).doc(k[1]);
     };
-    /*
-     * Firestore has no arrays inside arrays and no undefined: wrap inner arrays as {_a:[...]} on the
-     * way in, unwrap on the way out
-     */
-    const enc = (v, inA) =>
-      v === undefined
-        ? null
-        : Array.isArray(v)
-          ? inA
-            ? { _a: v.map(x => enc(x, true)) }
-            : v.map(x => enc(x, true))
-          : v && typeof v === 'object'
-            ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x, false)]))
-            : v;
-    const dec = v =>
-      Array.isArray(v)
-        ? v.map(dec)
-        : v && typeof v === 'object'
-          ? Object.keys(v).length === 1 && Array.isArray(v._a)
-            ? v._a.map(dec)
-            : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))
-          : v;
+    /* unsure: the server has not answered yet, this is only what this phone knows */
+    const unsure = s => !!(s.metadata && s.metadata.fromCache);
     const wrapSnap = s => ({
       id: s.id,
       exists: s.exists,
+      unsure: unsure(s),
       data: () => {
         const x = s.data();
-        return x === undefined ? x : dec(x);
+        return x === undefined ? x : fromRoom(x);
       },
     });
     const wrapDoc = d => ({
-      create: x => createDocIfAbsent(fs, d, enc(x, false)),
-      set: x => {
-        const v = enc(x, false);
-        return GameOutbox.watch(d, 'set', v, () => d.set(v));
-      },
-      update: x => {
-        const v = enc(x, false);
-        return GameOutbox.watch(d, 'up', v, () => d.set(v, { merge: true }));
-      },
-      seat: (p, x) => d.set({ [p]: enc(x, false) }, { mergeFields: [p] }),
+      create: x => MoveNotes.write(d.path, 'new', toRoom(x), v => createDocIfAbsent(fs, d, v)),
+      set: x => MoveNotes.write(d.path, 'set', toRoom(x), v => d.set(v)),
+      update: x => MoveNotes.write(d.path, 'up', toRoom(x), v => d.set(v, { merge: true })),
+      seat: (p, x) => d.set({ [p]: toRoom(x) }, { mergeFields: [p] }),
       onSnapshot: (f, e) => d.onSnapshot(s => f(wrapSnap(s)), e),
     });
 
@@ -283,13 +185,34 @@ async function fbDb(rk) {
         const c = ref(n);
         return {
           doc: id => wrapDoc(c.doc(id)),
-          onSnapshot: (f, e) => c.onSnapshot(s => f({ docs: s.docs.map(wrapSnap) }), e),
+          onSnapshot: (f, e) => c.onSnapshot(s => f({ docs: s.docs.map(wrapSnap), unsure: unsure(s) }), e),
         };
       },
       doc: p => wrapDoc(ref(p)),
       raw: p => ref(p),
+      /* f() each time the server has shown this phone what it wrote there itself: proof that news still comes in */
+      hears: (p, f) =>
+        ref(p).onSnapshot(
+          { includeMetadataChanges: true },
+          s => !(s.metadata.fromCache || s.metadata.hasPendingWrites) && f(),
+          () => {},
+        ),
+      /* a fresh connection, for when the old one hangs: after a lock, or on Wi-Fi that comes and goes */
+      async reconnect() {
+        if (!fs.disableNetwork) return;
+        await fs.disableNetwork();
+        await fs.enableNetwork();
+      },
+      /* looks at what the server has and writes what decide() makes of it, as one step */
+      change: (p, decide) =>
+        fs.runTransaction(async tx => {
+          const s = await tx.get(ref(p)),
+            to = decide(s.exists ? s.data() : null);
+          if (to) tx.set(ref(p), to.x, to.whole ? {} : { merge: true });
+        }),
     });
   } catch (e) {
+    FBL = null; // the next one to ask tries again
     return null;
   }
 }

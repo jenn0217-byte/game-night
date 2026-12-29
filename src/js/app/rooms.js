@@ -29,10 +29,19 @@ function pplAddRoom(k, seat, extra) {
 }
 const multi = () => !!window.firebaseTools && !practice && !!window.FAMILY_ROOM;
 const appLink = h => location.origin + location.pathname + '#' + h;
-function docOnce(db, path) {
-  return new Promise(ok => {
+/* null: there is no such record, or no answer in 9 seconds */
+const docOnce = (db, path) => docAnswer(db, path).catch(() => null);
+/* for a record that is changed and saved again: without an answer from the server it stops there, or what was in it would be lost */
+function docAnswer(db, path) {
+  return new Promise((ok, no) => {
     let done = false,
       un = null;
+    const none = () => {
+      if (done) return;
+      done = true;
+      no(new Error('No answer about ' + path));
+      attempt(() => typeof un === 'function' && un());
+    };
     const fin = v => {
       if (done) return;
       done = true;
@@ -40,14 +49,11 @@ function docOnce(db, path) {
       attempt(() => typeof un === 'function' && un());
     };
     try {
-      un = db.doc(path).onSnapshot(
-        s => fin(s.exists ? s.data() : null),
-        () => fin(null),
-      );
+      un = db.doc(path).onSnapshot(s => (s.exists || !s.unsure) && fin(s.exists ? s.data() : null), none);
     } catch (_) {
-      fin(null);
+      none();
     }
-    setTimeout(() => fin(null), 9000);
+    setTimeout(none, 9000);
   });
 }
 /* other rooms: a light listener each, so home can show every game with everyone */
@@ -59,6 +65,7 @@ async function pplWatch() {
     if (!db) continue;
     db.collection('games').onSnapshot(
       s => {
+        if (s.unsure && !s.docs.length) return; // no answer yet, which is not the same as no games
         S.games = s.docs
           .filter(d => d.exists)
           .map(d => isArchived({ id: d.id, ...d.data(), _room: r.k }, S.seat || r.seat));
@@ -252,7 +259,7 @@ async function openMerge() {
   try {
     if (M.add.length) {
       const db = await fbDb(M.into);
-      const P = await docOnce(db, 'meta/me');
+      const P = await docAnswer(db, 'meta/me');
       const rooms = ((P && P.rooms) || []).filter(x => !M.add.some(a => a.k === x.k));
       M.add.forEach(a => rooms.push(a));
       await db.doc('meta/me').update({ rooms });

@@ -2,7 +2,7 @@
  * Lock-screen notifications through the free ntfy app (no accounts). Each phone owner gets a private
  * code (topic) saved in the room.
  */
-const PUSH = { t: {}, mm: {}, last: {}, q: {}, ch: {} };
+const PUSH = { t: {}, mm: {}, last: {}, ch: {} };
 function pushOn() {
   return !!(window.firebaseTools && store.db && !practice);
 }
@@ -71,6 +71,7 @@ async function wpReg() {
 function wpPost(subs, title, body, tag, badge) {
   return fetch(WP_BASE + '/api/push', {
     method: 'POST',
+    keepalive: true, // it still goes out when the phone is locked right after a move
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ subs, title, body, tag, badge }),
   })
@@ -239,6 +240,7 @@ function pushSend(p, title, msg, test) {
     wb,
     fetch('https://ntfy.sh/', {
       method: 'POST',
+      keepalive: true,
       body: JSON.stringify({
         topic: tp,
         title,
@@ -257,11 +259,9 @@ function pushTitle(g) {
 }
 /*
  * after each render: did a game just stop being my move? then tell the other phone it's their turn
- * (after the 3-second undo window)
  */
 function pushWatch() {
   if (!pushOn() || !me) return;
-  const op = other(me);
   for (const g of games) {
     if (
       !g ||
@@ -281,31 +281,8 @@ function pushWatch() {
     const ended = was && g.status === 'done' && PUSH.mm[g.id + ':s'] === 'active';
     PUSH.mm[g.id + ':s'] = g.status;
     if ((was && !mm && g.status === 'active') || ended) {
-      clearTimeout(PUSH.q[g.id]);
-      PUSH.q[g.id] = setTimeout(() => {
-        const gg = games.find(x => x.id === g.id);
-        if (!gg) return;
-        let still = false;
-        attempt(() => (still = gg.status === 'active' && !!G[gg.type].myMove(gg)));
-        if (still) return;
-        if (HERE.opp && hereNow() && hereIn(gg.id)) return;
-        if (Date.now() - (PUSH.last[gg.id] || 0) < 45000 && gg.status === 'active' && !PUSH.ch[gg.id]) return;
-        PUSH.last[gg.id] = Date.now();
-        const nm1 = nameOf(me),
-          t = pushTitle(gg);
-        if (gg.status === 'done')
-          pushSend(
-            op,
-            t,
-            gg.winner === op ? `You won ${t}! 🎉` : gg.winner === me ? `${nm1} won ${t}. Play again?` : `${t} is over.`,
-          );
-        else if (PUSH.ch[gg.id]) {
-          delete PUSH.ch[gg.id];
-          pushSend(op, `${nm1} sent you ${t}!`, `${nm1} went first. Your move!`).then(ok => {
-            if (ok) toast(`Sent! ${nameOf(op)} gets a notification.`);
-          });
-        } else pushSend(op, `Your turn: ${t}`, `${nm1} made a move. Tap to play.`);
-      }, 3600);
+      Alerts.add(g.id, PUSH.ch[g.id] ? 'first' : 'turn');
+      delete PUSH.ch[g.id];
     }
   }
 }

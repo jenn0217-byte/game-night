@@ -1,23 +1,25 @@
-/* Each phone beats here/<me> every 20 s while open; the other phone listens. */
+/* Each phone beats here/<me> every 20 s while open, every 10 s in a game; the other phone listens. */
 const HERE = { opp: null, t: null, last: '' };
 function hereBeat() {
   if (!store.db || practice || !me) return;
   const g = cur();
   const d = { at: document.hidden ? 0 : Date.now(), gid: route.screen === 'game' && g ? g.id : null };
   const k = d.gid + '|' + (d.at ? 1 : 0);
-  if (k === HERE.last && HERE.sentAt && Date.now() - HERE.sentAt < 15000) return;
+  if (k === HERE.last && HERE.sentAt && Date.now() - HERE.sentAt < (d.gid ? 9000 : 19000)) return;
   HERE.last = k;
   HERE.sentAt = Date.now();
+  if (!Line.beatAt) Line.beatAt = Date.now();
   attempt(() =>
     store.db
       .doc('here/' + me)
       .set(d)
-      .catch(() => {}),
+      .catch(() => (Line.beatAt = 0)),
   );
 }
 function hereStart() {
   if (HERE.on || !store.db || !me) return;
   HERE.on = 1;
+  attempt(() => store.db.hears('here/' + me, () => (Line.beatAt = 0)));
   attempt(() =>
     store.db.doc('here/' + other(me)).onSnapshot(
       s => {
@@ -41,7 +43,7 @@ function hereStart() {
       HERE.was = now;
       render();
     }
-  }, 20000);
+  }, 10000);
   document.addEventListener('visibilitychange', () => {
     HERE.sentAt = 0;
     hereBeat();
@@ -108,21 +110,11 @@ async function plainCreate(doc) {
   } else await store.create(id, doc);
   attempt(() => {
     if (pushOn() && doc && G[doc.type]) {
-      const t = pushTitle(doc);
       let mine = false;
       attempt(() => (mine = doc.status === 'active' && !!G[doc.type].myMove(doc)));
       PUSH.mm[id] = mine;
-      if (mine) {
-        PUSH.ch[id] = 1;
-      } else
-        pushSend(
-          other(me),
-          from ? `${nameOf(me)} wants to play again` : `${nameOf(me)} sent you ${t}!`,
-          from ? `${t}. Your move, tap to play.` : 'Your move. Tap to play.',
-        ).then(ok => {
-          if (ok) toast(`Sent! ${nameOf(other(me))} gets a notification.`);
-        });
-      if (!mine) PUSH.last[id] = Date.now();
+      if (mine) PUSH.ch[id] = 1;
+      else Alerts.add(id, from ? 'again' : 'new', 300);
     }
   });
   if (from)

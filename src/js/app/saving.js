@@ -1,13 +1,24 @@
 /* create-if-absent on one doc (called from fbDb's doc wrapper) */
 window.createDocIfAbsent = function (fs, d, x) {
   if (fs && typeof fs.runTransaction === 'function')
-    return fs.runTransaction(tx =>
-      tx.get(d).then(s => {
-        if (s.exists) return false;
-        tx.set(d, x);
-        return true;
-      }),
-    );
+    return new Promise((ok, no) => {
+      let late = false;
+      setTimeout(
+        () => {
+          late = true;
+          no(new Error('no answer from the shared room'));
+        },
+        navigator.onLine ? 9000 : 1500,
+      );
+      fs.runTransaction(tx =>
+        tx.get(d).then(s => {
+          if (s.exists) return false;
+          if (late) throw new Error('too late');
+          tx.set(d, x);
+          return true;
+        }),
+      ).then(ok, no);
+    });
   return new Promise((ok, no) => {
     let done = false,
       un = null;
@@ -47,6 +58,7 @@ window.createDocIfAbsent = function (fs, d, x) {
   };
   store.createIfAbsent = async function (id, data) {
     const have = () => games.some(x => x.id === id);
+    if (!this.db && this.noAnswer && !practice) return null;
     if (!this.db || practice) {
       if (this.local.games[id]) return false;
       await this.create(id, data);
@@ -59,7 +71,9 @@ window.createDocIfAbsent = function (fs, d, x) {
         return r !== false;
       }
     } catch (e) {
+      // no answer: the other phone may have started this one already, so mine becomes a game of its own
       report(e);
+      return null;
     }
     if (have()) return false;
     await this.create(id, data);
@@ -78,10 +92,12 @@ window.createDocIfAbsent = function (fs, d, x) {
   RoomPresence.make = async function (from, doc) {
     const s = RoomPresence.idFor(from);
     if (s.open) return { id: s.id, made: false };
-    let made = true;
-    try {
-      made = await store.createIfAbsent(s.id, doc);
-    } catch (e) {
+    const slow = setTimeout(() => toast('Slow connection. Your next game is coming.'), 1800);
+    let made = await store.createIfAbsent(s.id, doc);
+    clearTimeout(slow);
+    if (made === null) {
+      s.id += me + Date.now().toString(36);
+      await store.create(s.id, doc);
       made = true;
     }
     RoomPresence.last = { id: s.id, made, from, t: Date.now() };

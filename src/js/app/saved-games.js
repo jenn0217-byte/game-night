@@ -299,9 +299,11 @@ const store = {
       window.FAMILY_ROOM = k;
       KnownPlayers.show(k);
       const link = fbDb(),
-        last = !practice && route.screen !== 'game' && (await LastGames.load(k));
+        known = await LastGames.load(k),
+        last = !practice && route.screen !== 'game' && known;
+      this.asLastTime = known || [];
       if (last) {
-        LastGames.wait(() => this.db);
+        LastGames.wait(() => this.db || this.noAnswer);
         games = last;
         this.drawnLater = true;
         const splash = document.getElementById('splash');
@@ -309,13 +311,24 @@ const store = {
       }
       this.drawNow();
       db = await link;
-      if (!db) {
-        if (window.gamesOnTheWay) this.pushLocal();
-        LastGames.arrived();
-        toast('Couldn’t reach the game server. Check your connection and reload.');
-      }
     }
     NET.tried = 1;
+    if (!db && window.firebaseTools && !practice) {
+      // no internet yet: what this phone knows stays on the screen, moves wait on this phone, and it keeps trying
+      this.noAnswer = true;
+      this.room = this.asLastTime;
+      this.showGames();
+      splashOff();
+      netBar();
+      while (!db) {
+        await new Promise(done => {
+          setTimeout(done, 4000);
+          addEventListener('online', done, { once: true });
+        });
+        db = await fbDb();
+      }
+      netBar();
+    }
     if (!db) {
       window.charactersLoaded = 1;
       shared = false;
@@ -326,47 +339,12 @@ const store = {
     }
     this.db = db;
     shared = true;
-    if (!practice && !window.gamesOnTheWay) {
+    if (!practice && !window.gamesOnTheWay && !this.noAnswer) {
       games = [];
       render();
     }
-    db.collection('games').onSnapshot(
-      s => {
-        splashOff();
-        const pc = cur(),
-          pt = pc && pc.turn;
-        this.remote = s.docs.filter(d => d.exists).map(d => isArchived({ id: d.id, ...d.data() }));
-        Object.entries(this.pend).forEach(([id, P]) => {
-          const d = this.remote.find(x => x.id === id);
-          if (d) deepMerge(d, clone(P.patch));
-        });
-        const fresh = !window.FAMILY_ROOM || LastGames.keep(window.FAMILY_ROOM, this.remote);
-        if (!practice && !fresh) games = this.remote;
-        else if (!practice) {
-          games = this.remote;
-          let tw = false;
-          attempt(() => {
-            const nc = cur();
-            if (pc && nc && nc.id === pc.id && pt !== me && nc.turn === me && nc.status === 'active') {
-              tw = true;
-              TurnWait.begin(nc, pt);
-            } else if (TurnWait.id && (!nc || nc.id !== TurnWait.id)) TurnWait.stop();
-          });
-          try {
-            render();
-          } finally {
-            if (tw)
-              try {
-                TurnWait.after();
-              } catch (_) {
-                TurnWait.stop();
-              }
-          }
-        }
-        LastGames.arrived();
-      },
-      () => toast('Lost the connection. Reload to reconnect.'),
-    );
+    netBar();
+    this.watchGames(db);
     db.doc('meta/players').onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
@@ -431,6 +409,7 @@ const store = {
     );
     db.doc('meta/chars').onSnapshot(
       s => {
+        if (s.unsure && !s.exists) return;
         const first = !window.charactersLoaded;
         window.charactersLoaded = 1;
         const d = s.exists ? s.data() : null;
@@ -449,6 +428,81 @@ const store = {
       () => {},
     );
     hereStart();
+  },
+  /* true once the server itself has said which games there are */
+  synced: false,
+  /* true once the shared room could not be reached at all when the app was opened */
+  noAnswer: false,
+  /* what it said last */
+  room: [],
+  asLastTime: [],
+  watchGames(db) {
+    db.collection('games').onSnapshot(
+      s => {
+        splashOff();
+        const list = s.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }));
+        if (!s.unsure) this.synced = true;
+        if (this.synced) this.room = list;
+        else {
+          // no answer yet: the games of last time, with what was done on this phone since
+          if (!list.length && !this.asLastTime.length) return;
+          this.room = clone(this.asLastTime);
+          for (const g of list) {
+            const known = this.room.find(x => x.id === g.id);
+            if (known) MoveNotes.merge(known, g);
+            else this.room.push(g);
+          }
+        }
+        this.showGames();
+      },
+      e => {
+        report(e);
+        setTimeout(() => this.watchGames(db), 5000);
+      },
+    );
+  },
+  showGames() {
+    const pc = cur(),
+      pt = pc && pc.turn;
+    this.remote = MoveNotes.onTop(this.room.map(g => ({ ...g }))).map(g => isArchived(g));
+    Object.entries(this.pend).forEach(([id, P]) => {
+      const d = this.remote.find(x => x.id === id);
+      if (d) deepMerge(d, clone(P.patch));
+    });
+    const fresh = !window.FAMILY_ROOM || !this.synced || LastGames.keep(window.FAMILY_ROOM, this.remote);
+    if (!practice && !fresh) games = this.remote;
+    else if (!practice) {
+      games = this.remote;
+      let tw = false;
+      attempt(() => {
+        const nc = cur();
+        if (pc && nc && nc.id === pc.id && pt !== me && nc.turn === me && nc.status === 'active') {
+          tw = true;
+          TurnWait.begin(nc, pt);
+        } else if (TurnWait.id && (!nc || nc.id !== TurnWait.id)) TurnWait.stop();
+      });
+      try {
+        render();
+      } finally {
+        if (tw)
+          try {
+            TurnWait.after();
+          } catch (_) {
+            TurnWait.stop();
+          }
+      }
+    }
+    LastGames.arrived();
+  },
+  /* a move shows on this phone at once, also before the server has answered for the first time */
+  showBefore(id, change) {
+    if (!this.db || this.synced || practice) return;
+    const known = this.room.find(g => g.id === id);
+    if (known) MoveNotes.merge(known, clone(change));
+    else if (change.type) this.room.push({ id, ...clone(change) });
+    else return;
+    this.asLastTime = this.room;
+    this.showGames();
   },
   setPractice(on) {
     practice = on;
@@ -471,21 +525,27 @@ const store = {
     } else this.pushLocal();
     if (!on) toast('Back to real games with ' + nameOf(other(me || 'p1')) + '.');
   },
+  /* the app was opened without internet: games are kept on this phone until the shared room can be reached */
+  onThisPhone: {
+    collection: name => ({ doc: id => store.onThisPhone.doc(name + '/' + id) }),
+    doc(path) {
+      const [kind, id] = path.split('/');
+      const keep = op => async x => {
+        if (kind !== 'games') throw new Error('No connection for ' + path);
+        MoveNotes.forLater(id, op, x);
+        store.showGames();
+      };
+      return { create: keep('new'), set: keep('set'), update: keep('up') };
+    },
+  },
   async run(fn, localFn) {
     while (window.gamesOnTheWay && !this.db && !practice) await new Promise(done => setTimeout(done, 50));
-    if (this.db && !practice) {
+    if ((this.db || this.noAnswer) && !practice) {
       try {
-        await fn(this.db);
+        const work = Promise.resolve(fn(this.db || this.onThisPhone));
+        await notForLong(work.catch(e => this.notSaved(e)));
       } catch (e) {
-        toast(
-          window.firebaseTools
-            ? e && e.code === 'permission-denied'
-              ? 'This link’s key is wrong. Open your invite link again.'
-              : 'Couldn’t save that move. Try again.'
-            : e && e.code === 'invalid_argument'
-              ? 'Couldn’t save that move. Open your invite link again, then try once more.'
-              : 'Couldn’t save that move. Try again.',
-        );
+        this.notSaved(e);
       }
       return;
     }
@@ -493,9 +553,23 @@ const store = {
     this.saveLocal();
     this.pushLocal();
   },
+  notSaved(e) {
+    toast(
+      window.firebaseTools
+        ? e && e.code === 'permission-denied'
+          ? 'This link’s key is wrong. Open your invite link again.'
+          : 'Couldn’t save that move. Try again.'
+        : e && e.code === 'invalid_argument'
+          ? 'Couldn’t save that move. Open your invite link again, then try once more.'
+          : 'Couldn’t save that move. Try again.',
+    );
+  },
   create(id, data) {
     return this.run(
-      db => db.collection('games').doc(id).set(data),
+      db => {
+        this.showBefore(id, data);
+        return db.collection('games').doc(id).set(data);
+      },
       () => {
         this.local.games[id] = clone(data);
       },
@@ -549,7 +623,10 @@ const store = {
       return Promise.resolve();
     }
     return this.run(
-      db => db.doc('games/' + id).update(patch),
+      db => {
+        this.showBefore(id, patch);
+        return db.doc('games/' + id).update(patch);
+      },
       () => {
         if (this.local.games[id]) deepMerge(this.local.games[id], patch);
       },
@@ -609,7 +686,7 @@ const store = {
   },
   async putChar(db, p, d, fresh) {
     if (!fresh || !window.charactersLoaded) {
-      const c = await docOnce(db, 'meta/chars');
+      const c = await docAnswer(db, 'meta/chars');
       if (c) d = this.keepOwn(d, c[p]);
     }
     const r = db.doc('meta/chars');

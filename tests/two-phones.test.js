@@ -1,0 +1,122 @@
+// A move is never lost: the connection drops, the app is closed or opened without internet, and it still arrives, once.
+'use strict';
+const { test, before, after } = require('node:test'),
+  assert = require('node:assert'),
+  fs = require('node:fs'),
+  path = require('node:path');
+const { start, until } = require('./helpers/app');
+
+const FAKE_DB = fs.readFileSync(path.join(__dirname, 'helpers/fake-firestore.js'), 'utf8');
+const ROOM = 'gn/testroom1234/',
+  GAME = ROOM + 'games/one';
+const names = { [ROOM + 'meta/players']: { names: { p1: 'Nico', p2: 'Ziggy' } } };
+const game = {
+  type: 'ttt',
+  by: 'p2',
+  b: '....O....',
+  x: 'p1',
+  turn: 'p1',
+  series: { n: 1, w: { p1: 0, p2: 0 } },
+  status: 'active',
+  createdAt: Date.now() - 6e5,
+  updatedAt: Date.now() - 5e5,
+};
+
+let app;
+before(async () => {
+  app = await start();
+});
+after(() => app.close());
+
+const inRoom = page => page.evaluate(at => window.__db[at], GAME);
+const kept = page => page.evaluate(() => JSON.parse(localStorage.getItem('gn-outbox') || '{}'));
+const square = (page, i) => page.locator(`#view [data-act=ttt-go][data-i="${i}"]`);
+
+/* the app with one game of tic tac toe where it is this phone's turn */
+async function openApp() {
+  const page = await app.open();
+  await page.evaluate(
+    docs => Promise.all(Object.entries(docs).map(([at, doc]) => window.firebase.firestore().doc(at).set(doc))),
+    { [GAME]: game, ...names },
+  );
+  await page.locator('#view [data-act=open][data-id=one]').first().waitFor();
+  // the games of last time are kept a moment later
+  await page.evaluate(async () => {
+    for (;;) {
+      const list = await (await caches.open('gn-last')).match('last-games/testroom1234');
+      if (list && (await list.json()).length === 1) return;
+      await new Promise(done => setTimeout(done, 100));
+    }
+  });
+  return page;
+}
+
+async function play(page, i) {
+  await page.evaluate(() => document.querySelector('#view [data-act=open][data-id=one]').click());
+  await page.waitForFunction(() => document.body.classList.contains('ingame'));
+  await square(page, i).waitFor();
+  await page.evaluate(n => document.querySelector(`#view [data-act=ttt-go][data-i="${n}"]`).click(), i);
+}
+
+/* the same phone opens the app again, with this in the shared room, or without internet */
+async function openAgain(page, room) {
+  const context = page.context();
+  await context.unroute(/firebase-app-compat/);
+  await context.route(/firebase-app-compat/, route =>
+    room
+      ? route.fulfill({
+          contentType: 'text/javascript',
+          body: `${FAKE_DB};Object.assign(window.__db,${JSON.stringify({ ...names, ...room })})`,
+        })
+      : route.abort(),
+  );
+  await page.reload({ waitUntil: 'commit' });
+  await page.waitForFunction(() => window.LaviNav && document.querySelector('.tabbar'));
+}
+
+test('a move made while the connection was gone arrives when the app is opened again', async () => {
+  const page = await openApp();
+  await page.evaluate(() => (window.connectionLost = true));
+  await play(page, 0);
+  await until(async () => (await kept(page))['testroom1234/one'], 'the move is noted on this phone');
+  assert.equal((await inRoom(page)).b, '....O....', 'it did not reach the room');
+
+  await openAgain(page, { [GAME]: game });
+  await until(async () => (await inRoom(page)).turn === 'p2', 'the move is in the room');
+  assert.equal((await inRoom(page)).b, 'X...O....');
+  await until(async () => !Object.keys(await kept(page)).length, 'nothing is left to send');
+  assert.deepEqual(page.problems, []);
+});
+
+test('a move that did arrive is not made again over what the other player did since', async () => {
+  const page = await openApp();
+  await page.evaluate(() => (window.connectionLost = true));
+  await play(page, 0);
+  const note = await until(async () => (await kept(page))['testroom1234/one'], 'the move is noted on this phone');
+
+  const since = { ...game, b: 'X.O.O....', turn: 'p1', sent: { p1: note.moves[note.moves.length - 1].at, p2: 1 } };
+  await openAgain(page, { [GAME]: since });
+  await until(async () => !Object.keys(await kept(page)).length, 'nothing is left to send');
+  await page.waitForTimeout(300);
+  assert.equal((await inRoom(page)).b, 'X.O.O....');
+  assert.equal((await inRoom(page)).turn, 'p1');
+  assert.deepEqual(page.problems, []);
+});
+
+test('opened without internet the games are there, and a move made then arrives later', async () => {
+  const page = await openApp();
+  await openAgain(page, null);
+  await page.locator('#view [data-act=open][data-id=one]').first().waitFor();
+  await until(
+    async () => {
+      await play(page, 0).catch(() => {});
+      return (await kept(page))['testroom1234/one'];
+    },
+    'the move is noted on this phone',
+    40000,
+  );
+
+  await openAgain(page, { [GAME]: game });
+  await until(async () => (await inRoom(page)).b === 'X...O....', 'the move is in the room');
+  assert.deepEqual(page.problems, []);
+});
