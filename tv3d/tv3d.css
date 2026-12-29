@@ -5270,3 +5270,66 @@ html.land #gm .gwph .gwdock .btn {
     width: calc(var(--left) * 0.32);
   }
 }
+/* Short phones: these pages are made smaller until they fit, and their smallest words came out 6 to 9 pixels high. The words
+   use the room their rows have, and lines that repeat a mark or a score in sight step back. */
+@media (orientation: portrait) and (max-height: 700px) {
+  #gm .tabs.my3 button {
+    font-size: 19px;
+  }
+  #gm .tabs.my3:has(~ .mynbs) ~ .hs,
+  #gm .mynb small,
+  #gm .gqset > b > small {
+    display: none;
+  }
+  #gm .mynb {
+    align-items: center;
+  }
+  #gm .mynb span {
+    font-size: 20px;
+    align-self: center;
+  }
+  html.tv3d:not(.land) #gm:has(> .my3) > .mylab2 {
+    font-size: 18px;
+  }
+  #gm .gqask {
+    font-size: 21px;
+  }
+  #gm .gqset > b,
+  #gm .gqset .fish-player {
+    font-size: 18px;
+  }
+  #gm .bxc .bxvsbar b,
+  #gm .bxc .bxdg button {
+    font-size: 18.5px;
+  }
+  html:root.ph body #gm#gm .dmph .dmchip .dmcn small {
+    font-size: 15.5px !important;
+  }
+  #gm .dmhandh button {
+    font-size: 16px;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  html:root.ph body #gm#gm .dmph .dmchip .dmcn small {
+    font-size: 15.5px !important;
+  }
+  #gm .dmhint,
+  #gm .dmhandh b,
+  #gm .dmhandh button {
+    font-size: 18px;
+  }
+  #gm .hgph .hgscore b,
+  #gm .duph.tvrps .dutwo b {
+    font-size: 20px;
+  }
+  #gm .hgph .hgboard .hgmsg {
+    font-size: 19px;
+  }
+  #gm .gqset > b > small {
+    display: none;
+  }
+  #gm .gqset .fish-player,
+  #gm .gqset > b {
+    font-size: 19px;
+  }
+}

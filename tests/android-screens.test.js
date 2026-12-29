@@ -266,3 +266,18 @@ test('Super Tic Tac Toe and Sea Battle: boards big enough for a finger on a low 
   assert.ok((await board('tvuttt', SHORT, '.uttray.zoom, .uttray:not(.mini)')) > 200);
   assert.ok((await board('tvsea', SIDEWAYS, '.sep .se-sea')) > 200);
 });
+
+test('the notebook of Who Stole Christmas can be read on a short phone', async () => {
+  const page = await apps[0].game('mystery', { viewport: SHORT });
+  await page.waitForFunction(() => window.tvGame?.st());
+  await page.evaluate(() => document.querySelector('#gm [data-a$="go"], #t3qs')?.click());
+  await page.getByRole('button', { name: 'Notebook' }).click();
+  await page.waitForSelector('.mynb span');
+  await page.waitForTimeout(600);
+  const size = await page.evaluate(() => {
+    const word = document.querySelector('.mynb span');
+    return parseFloat(getComputedStyle(word).fontSize) * word.currentCSSZoom;
+  });
+  assert.ok(size > 10, `the words are ${size.toFixed(1)} pixels`);
+  await page.context().close();
+});
