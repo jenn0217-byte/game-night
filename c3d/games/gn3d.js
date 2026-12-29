@@ -2707,7 +2707,7 @@ function hr3(mat, tex) {
     if (ob) ob.call(mat, sh, r);
     sh.uniforms.uHn = h3noise();
     if (tex) sh.uniforms.uHt = { value: tex };
-    const solid = !r || !r.getContextAttributes || r.getContextAttributes().alpha; // a see-through page: hard edges only, or the page would show through the hair
+    const solid = !r || !r.getContextAttributes || r.getContextAttributes()?.alpha; // a see-through page: hard edges only, or the page would show through the hair
     sh.vertexShader =
       'attribute vec3 aHr; varying vec3 vFl3, vBn3, vHr; varying vec2 vHuv;\n' +
       sh.vertexShader.replace(

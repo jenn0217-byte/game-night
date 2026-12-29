@@ -2149,7 +2149,7 @@ L.game('tvbox', {
           .catch(e => {
             el.isLoading = 0;
             console.error(e);
-            paint(h, '<div class="bxload">This TV could not draw 3D</div>');
+            paint(h, '<div class="bxload">The 3D picture could not start</div>');
           });
       }
       return;

@@ -165,6 +165,7 @@
       console.error('tv', e);
     }
     document.body.dataset.ph = over ? 'over' : s.pub ? s.pub.phase : '';
+    if (window.frameElement) frameElement.parentElement.dataset.ph = document.body.dataset.ph; // places the round X
     if (over) return showOver(s);
     if (s.pub && s.pub.phase === 'setup') return setupCard(s);
     try {

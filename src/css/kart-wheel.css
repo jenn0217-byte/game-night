@@ -43,7 +43,7 @@ body:has(#kwL) .cpstage.arcstage .cpmenu {
   margin-right: 5px;
 }
 @media (orientation: portrait) {
-  body:has(#tn3d) #gnx {
+  body:has(#tn3d:not([data-ph='setup'], [data-ph='over'])) #gnx {
     top: calc(66px + env(safe-area-inset-top, 0px)) !important;
   }
 }

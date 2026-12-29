@@ -1656,7 +1656,7 @@ L.game('tvdarts', {
           .catch(e => {
             el.isLoading = 0;
             console.error(e);
-            paint(h, '<div class="dtload">This TV could not draw 3D</div>');
+            paint(h, '<div class="dtload">The 3D picture could not start</div>');
           });
       }
       return;

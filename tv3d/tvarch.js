@@ -1441,7 +1441,7 @@ L.game('tvarch', {
           .catch(e => {
             el.isLoading = 0;
             console.error(e);
-            paint(h, '<div class="arload">This TV could not draw 3D</div>');
+            paint(h, '<div class="arload">The 3D picture could not start</div>');
           });
       }
       return;

@@ -117,3 +117,44 @@ test('a screen with room for half a game only: the page scrolls', async () => {
   });
   assert.ok(end <= 436, `the Bingo button ends at ${end}`);
 });
+
+test('Tennis: the round X covers no words on a short phone', async () => {
+  const page = await apps[0].open({ viewport: { width: 360, height: 570 } });
+  await page.evaluate(() => window.TennisOnPhone.open());
+  await page.waitForSelector('#tn3d[data-ph="setup"]', { state: 'attached', timeout: 60000 });
+  const { button, words } = await page.evaluate(() => {
+    const card = document.querySelector('#tn3d iframe').contentDocument.querySelector('.tnsub');
+    return {
+      button: document.getElementById('gnx').getBoundingClientRect().bottom,
+      words: card.getBoundingClientRect().top,
+    };
+  });
+  assert.ok(button <= words + 2, `the X ends at ${button}, the words start at ${words}`);
+  await page.context().close();
+});
+
+test('the phone takes the 3D picture away while a game loads: the game goes on without an error', async () => {
+  const page = await apps[0].open({ viewport: { width: 360, height: 660 } });
+  const end = await page.evaluate(async () => {
+    const T = await import('./c3d/vendor/three.module.min.js');
+    const canvas = document.createElement('canvas'),
+      context = canvas.getContext('webgl2');
+    // a slow graphics card: its shaders are never done
+    const COMPLETION_STATUS_KHR = 0x91b1,
+      { getExtension, getProgramParameter } = WebGL2RenderingContext.prototype;
+    context.getExtension = name =>
+      name === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR } : getExtension.call(context, name);
+    context.getProgramParameter = (program, what) =>
+      what === COMPLETION_STATUS_KHR ? false : getProgramParameter.call(context, program, what);
+    const renderer = new T.WebGLRenderer({ canvas, context }),
+      scene = new T.Scene().add(new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial()));
+    const ready = renderer.compileAsync(scene, new T.PerspectiveCamera());
+    renderer.forceContextLoss();
+    await new Promise(done => setTimeout(done, 100));
+    renderer.forceContextRestore();
+    const late = new Promise(done => setTimeout(done, 5000, 'still waiting'));
+    return Promise.race([ready.then(() => 'ready'), late]);
+  });
+  assert.equal(end, 'ready');
+  await page.context().close();
+});

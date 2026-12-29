@@ -486,6 +486,10 @@ html body .tncard.tncard em {
     linear-gradient(#fff4fa, #ffe3f0);
 }
 @media (max-height: 520px) {
+  .tnph .tnpad > b {
+    font-size: 24px;
+    white-space: nowrap;
+  }
   .tnover .tnfig {
     display: none;
   }
