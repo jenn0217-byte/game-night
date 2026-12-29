@@ -4,6 +4,7 @@
   const LAST_RESORT_MARK = 'data-b="__BUILD__"',
     waiting = {};
   let next = 0,
+    menuHere = false,
     complete = false,
     note = null,
     heldTap = null,
@@ -87,10 +88,12 @@
     return (scope[id] = scope(waiting[id].split('\x02').join('')));
   };
 
-  /* taps wait while the games' code or the newest games are still on their way */
+  /* Taps wait while the games' code or the newest games are still on their way. The menu's own pages only wait until
+     all scripts of the menu have run. */
   const lastMenu = () => document.getElementById('last-menu'),
     turnsPage = button => /^(tab|nav)/.test(button.dataset.act || ''),
-    mayTap = button => !lastMenu() && ((button && turnsPage(button)) || (complete && !window.gamesOnTheWay));
+    mayTap = button =>
+      menuHere && !lastMenu() && ((button && turnsPage(button)) || (complete && !window.gamesOnTheWay));
   window.releaseTap = function () {
     if (!mayTap(heldTap)) return;
     if (note) {
@@ -109,6 +112,11 @@
           : [...document.querySelectorAll(tapped.localName)].find(same);
       if (button && button.isConnected) button.click();
     }, 0);
+  };
+
+  window.menuArrived = function () {
+    menuHere = true;
+    window.releaseTap();
   };
 
   window.restArrived = function () {
@@ -148,6 +156,12 @@
       e.stopImmediatePropagation();
       e.preventDefault();
       heldTap = button;
+      if (lastMenu() && button.matches('.tabb')) {
+        // shown as pressed at once, its page follows
+        lastMenu().querySelector('.tabb.on')?.classList.remove('on');
+        button.classList.add('on');
+        return;
+      }
       if (note) return;
       note = document.createElement('div');
       note.setAttribute('role', 'status');

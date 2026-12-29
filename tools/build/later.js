@@ -248,7 +248,7 @@ async function sendGamesLater(page, waiting) {
   );
   /* inside a template they are not part of the page: their arrival gives the phone nothing to lay out again */
   const tail =
-    `<template id="gnlz"><script type="text/plain" id="gnlzs" data-b="${id}">${styles.full.join(BETWEEN)}</script>` +
+    `<script>menuArrived()</script><template id="gnlz"><script type="text/plain" id="gnlzs" data-b="${id}">${styles.full.join(BETWEEN)}</script>` +
     packs.map((text, i) => `<script type="text/plain" id="gnlz${i}">${text}</script>`).join('') +
     `</template><style>${styles.laterFonts}</style><script>restArrived()</script>`;
   page = page.replace('<head>', () => `<head><script>${loader}</script><style>${styles.menuFonts}</style>`);

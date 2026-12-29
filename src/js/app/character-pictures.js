@@ -7,15 +7,7 @@
  */
 (function () {
   'use strict';
-  const off = (() => {
-    try {
-      if (/[?&]no3d\b/.test(location.search)) return true;
-      const canvas = document.createElement('canvas');
-      return !(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-    } catch (_) {
-      return true;
-    }
-  })();
+  const off = !window.canDraw3d;
   let gamePlayers = null,
     loading = null;
   const done = new Map(),
@@ -279,7 +271,10 @@
           }
           attempt(() => window.dispatchEvent(new CustomEvent('ch3d', { detail: j.k })));
         })
-        .catch(e => console.warn('3D picture', e && e.message));
+        .catch(e => {
+          console.warn('3D picture', e && e.message);
+          if (/WebGL/i.test(e && e.message)) Saved.remove('gn-3d');
+        });
     (window.requestIdleCallback && queue.length < 4
       ? new Promise(r => requestIdleCallback(r, { timeout: 200 }))
       : Promise.resolve()

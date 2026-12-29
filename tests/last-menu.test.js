@@ -3,6 +3,7 @@
 const { test, before, after } = require('node:test'),
   assert = require('node:assert');
 const { start, until } = require('./helpers/app');
+const version = require('node:fs').readFileSync(`${__dirname}/../src/version.txt`, 'utf8').trim();
 
 let app;
 before(async () => {
@@ -59,6 +60,18 @@ test('the menu of last time stands there before the app has started, then the re
   await page.context().close();
 });
 
+test('an update shows it too: the app opens again by itself then', async () => {
+  const page = await visited();
+  await page.route(/index\.html|\/(#.*)?$/, async route => {
+    const answer = await route.fetch(),
+      text = await answer.text();
+    await route.fulfill({ response: answer, body: text.replaceAll(`'${version}'`, "'9999'") });
+  });
+  await again(page);
+  assert.ok((await page.evaluate(() => window.stood)).length, 'the menu of the version before was shown');
+  await page.context().close();
+});
+
 test('a tap on it opens the page once the app is here', async () => {
   const page = await visited();
   await page.context().addInitScript(() => {
@@ -72,6 +85,31 @@ test('a tap on it opens the page once the app is here', async () => {
   await page.reload();
   await page.waitForFunction(() => document.querySelector('.tabb.on')?.dataset.t === 'new');
   assert.deepEqual(page.problems, []);
+  await page.context().close();
+});
+
+test('every page of the menu opens with the code that comes first', async () => {
+  const page = await visited();
+  await page.context().addInitScript(() => {
+    localStorage.setItem('gn-left-at-menu', '1');
+    localStorage.setItem('gn2-tab', 'play');
+    const tab = sessionStorage.getItem('tap');
+    const wait = setInterval(() => {
+      const button = document.querySelector(`#last-menu .tabb[data-act="tab"][data-t="${tab}"]`);
+      if (!button) return;
+      clearInterval(wait);
+      button.click();
+    }, 1);
+  });
+  for (const tab of ['new', 'people', 'stats', 'play']) {
+    await page.evaluate(t => sessionStorage.setItem('tap', t), tab);
+    await page.reload();
+    await page.waitForFunction(
+      t => window.restOfApp?.complete && document.querySelector('body > #gntab .tabb.on')?.dataset.t === t,
+      tab,
+    );
+    assert.equal(await page.evaluate(() => window.restOfApp.miss), 0, `${tab} did not load the app a second time`);
+  }
   await page.context().close();
 });
 

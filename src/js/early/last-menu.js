@@ -3,16 +3,17 @@
  * still starting, and goes as soon as the real one is drawn beneath it. Taps on it wait (tools/build/loader.js).
  */
 const LAST_MENU_STYLE = `<style>
-  body > :not(#last-menu) { visibility: hidden }
-  #last-menu { position: fixed; inset: 0; z-index: 10000; overflow: hidden }
+  body > :not(#last-menu, [role='status']) { visibility: hidden }
+  #last-menu { position: fixed; inset: 0; z-index: 9998; overflow: hidden }
   #last-menu * { animation: none !important; transition: none !important }
 </style>`;
 const LastMenu = {
   address: 'last-menu',
-  /* a menu of another version, player, room, screen size or colour setting is not shown */
+  /* A menu of another player, room, screen size or colour setting is not shown. One of the version before is: an
+     update opens the app again, and that should not take longer. After renaming the menu's classes raise this number. */
   belongsTo: () =>
     [
-      '__VERSION__',
+      'look 1',
       Saved.get('gn2-me'),
       (/[#&]p=([\w-]+)/.exec(location.hash) || [])[1] || Saved.get('gn-person'),
       window.FAMILY_ROOM || LastGames.room,

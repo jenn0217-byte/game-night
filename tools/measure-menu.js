@@ -93,7 +93,7 @@ async function walkTheMenu(page, look) {
   await fullRoom(page);
   await page.waitForTimeout(4500); // long enough for the phone to keep the games
   await look();
-  for (const tab of ['new', 'stats', 'play']) await tap(`[data-act=tab][data-t=${tab}]:visible`);
+  for (const tab of ['new', 'people', 'shop', 'stats', 'play']) await tap(`[data-act=tab][data-t=${tab}]:visible`);
   await tap('[data-act=tab][data-t=new]:visible');
   await tap('.t3:visible');
   await close();
