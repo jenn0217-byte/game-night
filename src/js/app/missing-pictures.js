@@ -19,6 +19,10 @@ document.addEventListener(
 );
 addEventListener('online', () =>
   setTimeout(() => {
-    for (const picture of document.querySelectorAll('img[data-missing]')) picture.src = picture.getAttribute('src');
+    for (const picture of document.querySelectorAll('img[data-missing]')) {
+      const address = picture.getAttribute('src');
+      picture.removeAttribute('src'); // Safari doesn't ask again for an address the picture has already
+      picture.src = address;
+    }
   }, 1000),
 );

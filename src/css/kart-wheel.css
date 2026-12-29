@@ -32,6 +32,10 @@ body:has(#kwL) .cpstage.arcstage .cpmenu {
   line-height: 1.1;
   opacity: 1;
 }
+#kwL .kwb.it span {
+  font-size: clamp(16px, 2.7vw, 26px);
+  letter-spacing: 0.01em;
+}
 #kwR .kwb.drf b {
   font-size: clamp(17px, 2.7vw, 24px);
   letter-spacing: 0.01em;

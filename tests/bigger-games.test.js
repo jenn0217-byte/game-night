@@ -128,7 +128,9 @@ for (const { name, sheet, button, id } of [
   });
 }
 
-test('"Text size: Larger" reaches the words in every game, not the picture on top', async () => {
+// Safari's engine on a computer doesn't know this style, only the one on an iPhone
+const noTextSize = process.env.BROWSER === 'webkit';
+test('"Text size: Larger" reaches the words in every game, not the picture on top', { skip: noTextSize }, async () => {
   const page = await app.open();
   const sizes = await page.evaluate(async () => {
     Saved.set('gn-bigtext', '1');
