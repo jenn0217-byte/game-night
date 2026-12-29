@@ -42,6 +42,18 @@
 #nrpile b {
   font-size: 17px;
 }
+/* a short phone: the sign ends before the middle of the board */
+@media (max-height: 640px) and (orientation: portrait) {
+  #nrpile {
+    left: 8px;
+    gap: 5px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  #nrpile i {
+    display: none;
+  }
+}
 /* item 21 Gin: the number on the deck is how many cards are left: say so */
 .grstock {
   position: relative;
