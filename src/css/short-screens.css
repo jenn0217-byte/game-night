@@ -157,3 +157,36 @@ html.ingame.tall-game body {
     display: none;
   }
 }
+/* games held sideways in Android's Chrome, whose bars leave about 290 px of height */
+@media (orientation: landscape) and (max-height: 312px) and (pointer: coarse) {
+  /* the players stand beside the Back and ? buttons, so what is said below them stays in sight */
+  html.ingame #view > :is(.bgsc, .rpssc) > .thud > .tav.tav.tav {
+    top: 16px !important;
+  }
+  html.ingame #view > .rpssc > .thud > .tmid.tmid.tmid.tmid {
+    top: 98px !important;
+  }
+  html.ingame #view > .bgsc > .thud > .tmid.tmid.tmid.tmid {
+    top: 126px !important;
+  }
+  html.ingame #view > .wsc > .wghud > .wgav.wgav.wgav {
+    top: 22px !important;
+  }
+  html.ingame #view > .wsc > .wghud > .wgmid.wgmid.wgmid {
+    top: 112px !important;
+  }
+  html.ingame #view > .wsc > .wstray {
+    top: 104px;
+  }
+  /* Clue: your cards with Got it below them */
+  .kq-deal.kq-deal > .kq-dl-in > p:not(.kqwline) {
+    display: none;
+  }
+}
+/* Guess Who? held sideways: three rows of eight, so the faces are not cut down to their hair */
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  html.ingame #view > .gp-who.gp-who .wi-tray {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+}

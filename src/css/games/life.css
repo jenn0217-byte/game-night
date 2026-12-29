@@ -47,7 +47,7 @@
 /* player bars */
 .lptop {
   flex: none;
-  height: 70px;
+  height: 74px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -633,7 +633,7 @@
   height: 118px;
 }
 .gp-life.tight .lptop {
-  height: 64px;
+  height: 74px;
 }
 @media (prefers-reduced-motion: reduce) {
   .lpkard.flip .lpcf,

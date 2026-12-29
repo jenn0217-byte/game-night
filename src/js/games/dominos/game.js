@@ -432,17 +432,40 @@ function mtLocoG(col, x, y, s, dir) {
   <rect x="3" y="-15" width="6" height="5" rx="1" fill="rgba(0,0,0,.35)"/><rect x="-11" y="-10" width="13" height="3" rx="1.5" fill="#fff" opacity=".45"/><rect x="2" y="-16.5" width="2" height="12" rx="1" fill="#fff" opacity=".5"/><rect x="-8.5" y="-18.5" width="1.2" height="6" fill="#fff" opacity=".5"/></g>`;
 }
 const MT_MX = '#F2A900';
-/* the table: one SVG, 360 x 440, hub at (180,212). Each train follows its own path out of the hub and turns a corner
+/* the table: one SVG, 440 units high, hub in the middle. Each train follows its own path out of the hub and turns a corner
    (like the photos), so 5-6 tiles show before older ones fold into a +N count by the hub. */
 let MT_VB = [400, 440],
   MT_H = [200, 220];
 const MT_HR = 44,
   MT_L = 50;
-/* the table fills its box: width follows the box's shape (height fixed at 440 units) */
-function mtSetVB(ar) {
-  const VW = Math.round(Math.max(340, Math.min(560, 440 * (ar || 0.9))));
-  MT_VB = [VW, 440];
-  MT_H = [VW / 2, 220];
+/* smallest tile before older ones fold into a +N count, in table units (0 = table.js decides) */
+let MT_FOLD = 0;
+/* the table fills its box: width follows the box's shape, 440 units high */
+function mtSetVB(game) {
+  const shape = ui.g.mtAR || 0.9;
+  MT_FOLD = 0;
+  if (shape > 1.6) return mtLowTable(game, shape);
+  mtTableSize(Math.round(Math.max(340, 440 * shape)), 440);
+}
+function mtTableSize(width, height) {
+  MT_VB = [width, height];
+  MT_H = [width / 2, height / 2];
+}
+/* phone held sideways: a low, wide table. It is only as high as the trains need, so the tiles stay big */
+function mtLowTable(game, shape) {
+  const onScreen = ui.g.mtTall || 150,
+    opponent = other(me);
+  let best = null;
+  for (const height of [200, 240, 290, 350, 440]) {
+    mtTableSize(Math.round(height * shape), height);
+    MT_FOLD = Math.min(MT_L, Math.ceil((18 * height) / onScreen));
+    const fit = mtFit(game, opponent),
+      folded = Object.values(fit.hid).some(Boolean),
+      size = (fit.L * onScreen) / height - (folded ? 100 : 0);
+    if (!best || size > best.size + 0.5) best = { size, height, fold: MT_FOLD };
+  }
+  mtTableSize(Math.round(best.height * shape), best.height);
+  MT_FOLD = best.fold;
 }
 /*
  * table: every train snakes through its own area, tiles touch end to end and turn corners against the
@@ -463,8 +486,8 @@ function mtAreas(opponent, dominoSmallestTile) {
     R = hubX + A - 12;
   return {
     [opponent]: { x: hubX, y: hubY - A, s: [0, -1], d: [-1, 0], t: [0, -1], r: [6, 6, R, hubY - A + 0.5] },
-    mx: { x: hubX + A, y: hubY, s: [1, 0], d: [0, -1], t: [1, 0], r: [hubX + A - 0.5, 6, VW - 6, 434] },
-    [me]: { x: hubX, y: hubY + A, s: [0, 1], d: [-1, 0], t: [0, 1], r: [6, hubY + A - 0.5, R, 434] },
+    mx: { x: hubX + A, y: hubY, s: [1, 0], d: [0, -1], t: [1, 0], r: [hubX + A - 0.5, 6, VW - 6, MT_VB[1] - 6] },
+    [me]: { x: hubX, y: hubY + A, s: [0, 1], d: [-1, 0], t: [0, 1], r: [6, hubY + A - 0.5, R, MT_VB[1] - 6] },
   };
 }
 function mtSnake(t, train, dominoSmallestTile) {
@@ -537,7 +560,7 @@ function mtSnake(t, train, dominoSmallestTile) {
 function mtFit(game, opponent) {
   const trs = [opponent, 'mx', me],
     T = tr => (game.trains[tr] || {}).t || [];
-  for (let L = MT_L; L >= (window.dominoSmallestTile || 40); L -= 2) {
+  for (let L = MT_L; L >= (MT_FOLD || window.dominoSmallestTile || 40); L -= 2) {
     const A = mtAreas(opponent, L),
       lays = {};
     let ok = true;
@@ -550,7 +573,7 @@ function mtFit(game, opponent) {
     }
     if (ok) return { L, lays, hid: {} };
   }
-  const dominoSmallestTile = window.dominoSmallestTile || 40,
+  const dominoSmallestTile = MT_FOLD || window.dominoSmallestTile || 40,
     A = mtAreas(opponent, dominoSmallestTile),
     lays = {},
     hid = {};
@@ -779,7 +802,7 @@ G.mtrain = {
         : '';
     const round = `Round ${(game.round || 0) + 1} of ${game.R} · ${eg}${game.pend && !can && game.status === 'active' ? ` · ${esc(nm(game.turn))} must cover the double` : ''}`;
     return `${head('Dominos')}<div class="mtwrap"><div class="mthud">${side(me)}<div class="mtmid">${cap}<small>${lm ? `Round ${(game.round || 0) + 1} of ${game.R} · <b class="mtlast">${lm}</b>` : round}</small></div>${side(opponent)}</div>
-      <div class="mttable"><div class="mtzw" style="${mtZoomCss(game)}">${(mtSetVB(ui.g.mtAR), mtTable(game, sel, legal, fresh))}</div></div>
+      <div class="mttable"><div class="mtzw" style="${mtZoomCss(game)}">${(mtSetVB(game), mtTable(game, sel, legal, fresh))}</div></div>
       ${planning ? mtPlanPanel(game, plan) : game.status === 'active' ? `<div class="mttools"><button class="mtplanbtn" data-act="mtrain-plan">${plan.list.length ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="8" height="8" rx="1.6"/><rect x="13" y="8" width="8" height="8" rx="1.6"/><path d="M7 4v4M17 16v4"/></svg>Train plan · ${plan.list.length} · next ${plan.list[0].s}` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="8" height="8" rx="1.6"/><rect x="13" y="8" width="8" height="8" rx="1.6"/><path d="M7 4v4M17 16v4"/></svg>Plan my train'}</button><button class="mtsortbtn" data-act="mtrain-sort" aria-label="Change how your tiles are sorted">${byNum ? 'Sort: number' : 'Sort: total'}</button><span class="mtpts">${mtPips(game.hands[me])} pts</span><span class="mtzb"><button data-act="mtrain-zout" aria-label="Zoom out">−</button><button data-act="mtrain-zin" aria-label="Zoom in">+</button>${mtZ(game).user ? '<button data-act="mtrain-z0" aria-label="Back to auto view" class="fit">⤢</button>' : ''}</span></div>` : ''}<div class="mtrack${can || planning ? ' can' : ''}" style="--tw:${tw}px">${rows}<i class="mtlip"></i></div>${act ? `<div class="mtact">${act}</div>` : ''}</div>${rsheet}${seeSheet}`;
   },
   after(game) {
@@ -797,9 +820,11 @@ G.mtrain = {
     if (tb) {
       const box = tb.getBoundingClientRect();
       if (box.height > 40) {
-        const ar = box.width / box.height;
-        if (!ui.g.mtAR || Math.abs(ar - ui.g.mtAR) > 0.04) {
+        const ar = box.width / box.height,
+          resized = Math.abs(box.height - (ui.g.mtTall || 0)) > 8 && ar > 1.6;
+        if (!ui.g.mtAR || Math.abs(ar - ui.g.mtAR) > 0.04 || resized) {
           ui.g.mtAR = ar;
+          ui.g.mtTall = box.height;
           render();
         }
       }

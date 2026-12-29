@@ -197,3 +197,41 @@ test('the character maker held sideways: every button shows and the choices have
   assert.ok(room >= 0, `the skins end ${-room} px below the screen`);
   await page.context().close();
 });
+
+/* starts a game against the computer in the app */
+async function playing(viewport, key, start = `${key}-start`) {
+  const page = await apps[0].open({ viewport });
+  await page.evaluate(k => window.BotGames.start(k, 'easy'), key);
+  await page.waitForTimeout(500);
+  await page.evaluate(act => document.querySelector(`#modal [data-act="${act}"]`)?.click(), start);
+  await page.waitForFunction(() => window.LaviNav.at().screen === 'game');
+  await page.waitForTimeout(2200);
+  return page;
+}
+
+test('Guess Who held sideways: the faces are tall enough to know them', async () => {
+  const page = await playing(SIDEWAYS, 'who');
+  const height = await page.evaluate(() => document.querySelector('.wi-tray .wi-pic').getBoundingClientRect().height);
+  assert.ok(height >= 26, `a face is ${height} px tall`);
+  await page.context().close();
+});
+
+test('Dominos held sideways: the tiles in the middle use the height of the table', async () => {
+  const page = await playing(SIDEWAYS, 'mtrain');
+  const share = await page.evaluate(() => {
+    const height = part => document.querySelector(part).getBoundingClientRect().height;
+    return height('.mttable .mtg.eng') / height('.mttable');
+  });
+  assert.ok(share > 0.12, `the first tile is ${share.toFixed(2)} of the table's height`);
+  await page.context().close();
+});
+
+test('Rock Paper Scissors held sideways: the round stands above the three throws', async () => {
+  const page = await playing(SIDEWAYS, 'rps');
+  const { note, throws } = await page.evaluate(() => ({
+    note: document.querySelector('.rpssc .tnote').getBoundingClientRect().bottom,
+    throws: document.querySelector('.rpsb').getBoundingClientRect().top,
+  }));
+  assert.ok(note <= throws, `the words end at ${note}, the throws start at ${throws}`);
+  await page.context().close();
+});

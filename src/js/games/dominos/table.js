@@ -31,7 +31,7 @@ window.dominoTable = function () {
       if (!ui.g.mtAR) {
         attempt(() => {
           const v = +Saved.get(savedKey());
-          if (v > 0.2 && v < 5) ui.g.mtAR = v;
+          if (v > 0.2 && v < 12) ui.g.mtAR = v;
         });
       }
       let h = view.apply(this, arguments);
