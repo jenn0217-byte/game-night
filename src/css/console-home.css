@@ -1369,3 +1369,17 @@ html.dark body.menu-shop > .gnw-ov {
     display: none;
   }
 }
+/* the welcome page on a tablet: one block in the middle, not spread over the whole screen */
+@media (min-width: 560px) and (min-height: 700px) {
+  html body #view > .gnwel {
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+    justify-content: center;
+    gap: 28px;
+    & > * {
+      flex: 0 0 auto;
+      margin-block: 0;
+    }
+  }
+}
