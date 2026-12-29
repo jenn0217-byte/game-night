@@ -1120,3 +1120,44 @@ html body #view .t3[data-act='isl-open'] > svg {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* "Invite people" on a phone held sideways: the code beside the buttons, so Send my link is on the screen */
+@media (orientation: landscape) and (max-height: 520px) {
+  #modal .sheet:has(> .link-qr) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: 24px;
+    & > * {
+      grid-column: 1;
+      margin-block: 0 10px;
+    }
+    & > .link-qr {
+      grid-area: 1 / 2 / 7 / 3;
+      align-self: start;
+      margin: 0;
+      box-sizing: border-box;
+      width: min(220px, 100dvh - 110px);
+      min-height: 0;
+    }
+    & > .link-qr :is(div, svg) {
+      width: 100%;
+      height: auto;
+    }
+    & > .mnote.mid {
+      order: 1;
+      text-align: start;
+    }
+    & > .link {
+      order: 2;
+    }
+  }
+}
+/* larger text on a small phone: the level choices stand below their name */
+@media (max-width: 350px) {
+  html.gnbig body .tile-lv.tile-lv {
+    flex-wrap: wrap;
+  }
+  html.gnbig body .tile-lv.tile-lv > span {
+    flex-basis: 100%;
+  }
+}

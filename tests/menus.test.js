@@ -184,3 +184,20 @@ test('no menu page can be dragged sideways', async () => {
   }
   await page.evaluate(() => document.documentElement.classList.remove('gnbig'));
 });
+
+test('held sideways, "Send my link" is on the screen as soon as Invite people opens', async () => {
+  await tab('people');
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 667, height: 331 });
+  await page.evaluate(() =>
+    [...document.querySelectorAll('#view button')].find(b => /Invite people/.test(b.innerText)).click(),
+  );
+  await page.waitForSelector('#modal [data-act=link-share]:not([disabled])');
+  await page.waitForTimeout(600);
+  const below = await page.evaluate(
+    () => document.querySelector('#modal [data-act=link-share]').getBoundingClientRect().bottom - innerHeight,
+  );
+  await page.evaluate(() => document.querySelector('#modal [data-act=close]').click());
+  await page.setViewportSize(size);
+  assert.ok(below <= 0, `the button ends ${Math.round(below)} pixels below the screen`);
+});
