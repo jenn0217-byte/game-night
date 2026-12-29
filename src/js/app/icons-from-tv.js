@@ -17,6 +17,7 @@
     soccer: 'retrosoccer',
     tvdarts: 'tvdarts',
     bb: 'tvsnow',
+    tennis: 'tvtennis',
   };
   window.arcadeBest = (k, n) => {
     const e = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');

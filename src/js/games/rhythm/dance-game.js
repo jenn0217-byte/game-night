@@ -716,13 +716,14 @@ D.hud = S => (S.pick ? 'Get ready' : S.combo > 2 ? `${S.combo} combo` : `${Math.
     c.fill();
   };
   const pick85 = (c, S, t) => {
-    const H = S.H;
-    pill(c, S.title, 50, H * 0.125, 6.4, PK, '#fff', 80);
+    const H = S.H,
+      top = Math.max(H * 0.125, 20.5); /* below the scores, also on a short phone */
+    pill(c, S.title, 50, top, 6.4, PK, '#fff', 80);
     c.font = mgFont(3.5, 600);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = '#fff';
-    c.fillText('How do you want to dance?', 50, H * 0.125 + 10.5);
+    c.fillText('How do you want to dance?', 50, Math.min(top + 10.5, H * 0.215 - 3.2));
     let pref = Saved.get('gn-dance-diff') || 'BEGINNER';
     [
       ['BEGINNER', 'One arrow at a time.|You can’t fail.', [1]],
