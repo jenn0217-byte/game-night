@@ -907,13 +907,15 @@
       e = w.earned.call(w),
       t = w.today(),
       em = n => `<em>${w.COINSVG}+${n}</em>`,
+      paid = k => w.COIN_RATES.map(r => r[k]),
+      range = k => Math.min(...paid(k)) + ' to ' + Math.max(...paid(k)),
       d = document.createElement('div');
     d.className = 'trs-cs';
     d.innerHTML = `<div class="trs-hd"><h2>Your coins</h2><button class="trs-x" data-tkx aria-label="Close">${X}</button></div><div class="trs-body"><div class="trs-bal">${w.COINSVG}<span><b>${n0(l)}</b><small>to spend</small><small>${n0(e)} earned, ${n0(Math.max(0, e - l))} spent so far</small></span></div>
    <h4>Today’s challenges</h4><ul class="trs-l">${t.list.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.ok ? CK : w.dayPic(q)}<span>${esc(q.txt)}<small>${q.ok ? 'Done' : q.cur + ' of ' + q.need}</small></span>${em(q.coins)}</li>`).join('')}</ul>
    <h4>How to earn coins</h4><ul class="trs-l">${[
-     ['i-start10', 'Finish any game', 'Win or lose, phone or TV', C.done],
-     ['i-victory', 'Win it', 'On top of the 10', C.win],
+     ['i-start10', 'Finish any game', 'Win or lose. Longer games pay more', range('done')],
+     ['i-victory', 'Win it', 'On top of that', range('win')],
      ['i-record', 'Beat your own best score', 'In games with a score', C.rec],
      ['i-gnight', 'Finish a Game Night', '5 games in one evening', C.night],
    ]

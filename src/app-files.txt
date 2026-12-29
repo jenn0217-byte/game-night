@@ -75,6 +75,7 @@ GNS = (
 app/history/results
 app/history/levels
 (
+app/history/coin-rates
 app/history/coins
 app/history/trophies
 app/history/daily-view

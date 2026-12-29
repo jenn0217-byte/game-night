@@ -1118,6 +1118,7 @@
     for (let r = 0; r < S.rounds; r++) S.order.push(...P);
     S.turn = 0;
     S.score = nm.map(() => 0);
+    S.began = Date.now();
     S.seen = new Set(load().seen || []);
     S.deck = deck();
     S.phase = 'pass';
@@ -1305,7 +1306,7 @@
         winner: w,
         pl: [rs],
         n: S.names.length,
-        createdAt: t,
+        createdAt: S.began || t,
         finishedAt: t,
         updatedAt: t,
         res: { [rs]: { score: S.score[0] } },

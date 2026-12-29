@@ -128,6 +128,7 @@ new MutationObserver(() => {
 }).observe(document.body, { childList: true });
 const api = {
   COIN,
+  COIN_RATES,
   dayPic,
   COINSVG,
   achCalc,

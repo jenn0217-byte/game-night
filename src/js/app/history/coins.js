@@ -1,5 +1,5 @@
-/* Coins: what each game pays, daily challenges and Game Night */
-const COIN = { done: 10, win: 5, rec: 15, day: 20, night: 50 };
+/* Coins: what each game paid (the rates are in coin-rates.js), daily challenges and Game Night */
+const COIN = { rec: 15, day: 20, night: 50 };
 const COINSVG =
   '<svg class="gnw-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#FFC21A" stroke="#B9800A" stroke-width="1.6"/><circle cx="12" cy="12" r="7.4" fill="#FFD95A" stroke="#E0A417" stroke-width="1.1"/><path d="M12 7.3l1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="#fff" stroke="#E0A417" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="8.6" cy="7.6" rx="2.2" ry="1.1" fill="#fff" opacity=".55" transform="rotate(-35 8.6 7.6)"/></svg>';
 const scoreOf = (e, seat) => {
@@ -215,20 +215,30 @@ function calc() {
     best = {},
     days = {},
     gnS = [],
-    gnOpen = {};
+    gnOpen = {},
+    quick = {};
   for (const e of c.ev) {
     const r = c.R.find(x => x.k === e.room),
       seat = r && r.seat;
-    let n = COIN.done,
-      parts = [['Played', COIN.done]];
+    let n = 0,
+      parts = [];
     const lpP = e.g && e.g.lpPay && seat != null ? +e.g.lpPay[seat] : NaN;
     // Lavi Party pays by place
     if (e.type === 'tv-tvparty' && isFinite(lpP) && lpP > 0) {
       n = lpP;
       parts = [['Lavi Party', lpP]];
-    } else if (e.S === 1) {
-      n += COIN.win;
-      parts.push(['Win', COIN.win]);
+    } else if (seat && e.g.coins && e.g.coins[seat] > 0) {
+      // the big screen paid it and showed it
+      n = +e.g.coins[seat];
+      parts = [['Played', n]];
+    } else {
+      const rate = onBigScreen(e.g) ? FIRST_RATE : rateOf(e, quick);
+      n = rate.done;
+      parts = [['Played', rate.done]];
+      if (e.S === 1) {
+        n += rate.win;
+        parts.push(['Win', rate.win]);
+      }
     }
     const adP = e.type === 'tv-tvadv' && e.g && e.g.advPay && seat != null ? +e.g.advPay[seat] : 0;
     // what the TV showed
