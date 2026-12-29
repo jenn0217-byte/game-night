@@ -64,6 +64,20 @@ function outOfReach() {
   return bad;
 }
 
+test('games held sideways in Safari, under its address bar', { concurrency: LANES }, async t => {
+  const waiting = [...GAMES];
+  await Promise.all(
+    apps.map(async app => {
+      for (let key; (key = waiting.shift());)
+        await t.test(key, async () => {
+          const page = await open(app, key, { width: 667, height: 331 });
+          assert.deepStrictEqual(await page.evaluate(outOfReach), []);
+          await page.context().close();
+        });
+    }),
+  );
+});
+
 test('games held sideways', { concurrency: LANES }, async t => {
   const waiting = [...GAMES];
   await Promise.all(
@@ -105,8 +119,8 @@ const offScreen = () =>
     .filter(({ r }) => r.x < -2 || r.y < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2)
     .map(({ text }) => text);
 
-async function onePhone(app, key) {
-  const page = await app.game(key, { viewport: { width: 667, height: 375 } });
+async function onePhone(app, key, viewport = { width: 667, height: 375 }) {
+  const page = await app.game(key, { viewport });
   await page.waitForFunction(() => window.__tv3d && window.__tv3d.st());
   await page.waitForTimeout(3000);
   await page.evaluate(() => {
@@ -165,6 +179,14 @@ test(
     assert.ok(moved < 1, `moved ${moved} pixels`);
   },
 );
+
+test('Hangman on one phone, under the address bar', { skip: !!ONLY.length && !ONLY.includes('tvhang') }, async () => {
+  const page = await onePhone(apps[0], 'tvhang', { width: 667, height: 331 });
+  await page.waitForSelector('#gm form.dgform');
+  const off = await page.evaluate(offScreen);
+  await page.context().close();
+  assert.deepEqual(off, []);
+});
 
 test('the end card of a one-phone game', { skip: !!ONLY.length && !ONLY.includes('tvc4') }, async () => {
   const page = await onePhone(apps[0], 'tvc4');

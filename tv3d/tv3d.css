@@ -5028,3 +5028,20 @@ html.tv3d body .sxp .hd .sxcard b {
     opacity: 0.25;
   }
 }
+
+/* Hangman: the whole word on one line with its button, so both fit under Safari's address bar */
+@media (orientation: landscape) and (max-height: 350px) {
+  form[data-form='hg'].dgform {
+    flex-direction: row;
+    gap: 6px;
+  }
+  form[data-form='hg'].dgform > .field {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  form[data-form='hg'].dgform > .row {
+    flex: none;
+    margin: 0;
+  }
+}

@@ -1011,6 +1011,23 @@
     height: 14px;
     margin: 0;
   }
+  /* the cards you pick from fit whole */
+  .gp-sheet.lpsheet:not(.lpgar) {
+    gap: 6px;
+    padding-top: 10px;
+    & .lpart {
+      height: 44px;
+    }
+    & .lpart i {
+      font-size: 1.7rem;
+    }
+    & :is(.lpkard, .lpcf) {
+      min-height: 0;
+    }
+    & .lpln {
+      padding-block: 3px 6px;
+    }
+  }
   /* Sorry!: the whole message */
   html.ingame #view > .rhscene .rhbar > .rhmsg {
     display: block;
@@ -1052,17 +1069,24 @@
     visibility: hidden;
   }
   /* Sea Battle: who fires, above Skip */
-  #view > #sea-main > .sb-pills {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  #view > #sea-main > .sb-pills > .sb-pill {
-    flex: 0 1 auto;
-    min-width: min-content;
+  #view > #sea-main > .sb-pills:has(> .sb-cap) {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
     height: auto;
-    line-height: 1.15;
+  }
+  #view > #sea-main > .sb-pills > .sb-cap {
+    max-width: 100%;
+    padding: 8px 10px;
+    border-radius: 14px;
+    box-sizing: border-box;
+    line-height: 1.2;
     white-space: normal;
     text-align: center;
+  }
+  /* Mexican Train: the pick-up button right of the trains */
+  #view > .mtwrap .mttable > .mtact.mtfloat {
+    justify-content: flex-end;
   }
   /* Go Fish: a long hand lies flat */
   #view > .fsc .fcard {
@@ -1076,6 +1100,68 @@
   .kq-deal.kq-deal .kq-dl-cards .ccard b {
     font-size: 10.8px;
     text-transform: none;
+  }
+}
+/* in Safari the address bar takes some of the height */
+@media (orientation: landscape) and (max-height: 350px) and (pointer: coarse) {
+  /* Clue: your cards, with the button on the screen */
+  .kq-deal > .kq-dl-in {
+    gap: 5px;
+    padding-block: 6px 8px;
+  }
+  .kq-dl-in > p {
+    line-height: 1.2;
+  }
+  .kq-dl-in > .kq-dl-cards ~ p {
+    display: none;
+  }
+  /* Candy Land: who goes first */
+  .cdl-fd-in > p:first-of-type {
+    display: none;
+  }
+  .cdl-fd-in {
+    padding-block: 10px;
+    gap: 6px;
+  }
+  .cdl-fd-c .cdl-flip {
+    width: 92px;
+    height: 125px;
+  }
+  /* Bingo: the last ball, and a card map that leaves room for the buttons */
+  #view > .bgsc .bgmini {
+    display: none;
+  }
+  #view > .bgsc .bgball:not(.big) {
+    display: none;
+  }
+  #view > .bgsc .tmid {
+    transform: translateY(-14px);
+  }
+  #view > .bgsc .bgrail {
+    bottom: 4px;
+    height: 50px;
+  }
+  #view > .grsc .grhand {
+    height: 106px !important;
+    transform: none;
+  }
+  #view > .grsc .grc {
+    top: 6px !important;
+  }
+  #view > .grsc .gropp {
+    margin-bottom: -22px;
+    transform: scale(0.6);
+    transform-origin: top;
+  }
+  #view > .grsc .grstock::after {
+    display: none;
+  }
+  .grres.grres:has(.grrow) {
+    padding: 8px 14px;
+    & > .grrow {
+      padding: 4px 6px;
+      gap: 3px;
+    }
   }
 }
 /* Heads Up: this game is held sideways, so its own pages stand in two columns */
