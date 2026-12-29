@@ -1,7 +1,7 @@
 var KQ_SY = 1,
   KQ_KS = { k: 1.5, sy: 1 },
   KQ_TIPT = 0;
-const KQ_SYMAX = 1.32;
+const KQ_SYMAX = 1.62;
 /*
  * first guess before any layout (header 62 + player row 76 above the board, bottom bar 96 below), so
  * the board art is built once
@@ -792,13 +792,12 @@ function kqPlq(game, i) {
   };
 }
 /* always fill, never pin left; the "+" is gone (pinch / double tap zoom) */
-var KQ_SYMAX_ = 1.62;
 function kqFitCalc(iw, ih) {
   const W = BC * CU + CPAD * 2,
     H = BR * CU + CPAD * 2;
   const k = Math.min((iw - 8) / W, (ih - 4) / H);
   const sf = Math.floor(((ih - 6) / (H * k)) * 50) / 50;
-  return { k, sy: Math.max(1, Math.min(KQ_SYMAX_, sf)), m: 'f' };
+  return { k, sy: Math.max(1, Math.min(KQ_SYMAX, sf)), m: 'f' };
 }
 {
   around(clueFit, (next, ...args) => {
