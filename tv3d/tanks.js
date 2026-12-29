@@ -400,6 +400,27 @@ addStyles(`
   border: 7px solid #f2559a;
   box-shadow: 0 3px 7px rgba(90, 10, 55, 0.4);
 }
+.tkpow input::-moz-range-track {
+  box-sizing: border-box;
+  height: 16px;
+  border-radius: 9px;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(90, 10, 55, 0.28);
+  background: #ebd3df;
+}
+.tkpow input::-moz-range-progress {
+  height: 12px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #ff9cc6, #c2337a);
+}
+.tkpow input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  border: 7px solid #f2559a;
+}
 .tkpw {
   font: 900 18px system-ui;
   text-align: center;

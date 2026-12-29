@@ -1,0 +1,119 @@
+// Small Android phones, folding phones and tablets: nothing a player needs lies past the edge of the screen.
+'use strict';
+const { test, before, after } = require('node:test'),
+  assert = require('node:assert');
+const { start } = require('./helpers/app');
+
+const LANES = 3;
+const SHORT = { width: 360, height: 570 }, // Android's own bars and the browser's take the rest
+  SMALL = { width: 320, height: 540 },
+  SIDEWAYS = { width: 740, height: 290 },
+  FOLD = { width: 690, height: 720 },
+  TABLET = { width: 800, height: 1130 };
+
+const APP = [
+  ...['bingo', 'gin', 'xword'].flatMap(key => [
+    [key, SHORT],
+    [key, SMALL],
+  ]),
+  ...['bingo', 'gin', 'archery', 'cornhole', 'tennis', 'kart'].map(key => [key, SIDEWAYS]),
+];
+const ONE_PHONE = [
+  ...[SHORT, FOLD, TABLET, SIDEWAYS].map(size => ['tvbingo', size]),
+  ...[SHORT, FOLD].map(size => ['tvmanc', size]),
+  ['tvhang', SIDEWAYS],
+];
+
+let apps;
+before(async () => {
+  apps = await Promise.all(Array.from({ length: LANES }, start));
+});
+after(() => Promise.all(apps.map(app => app.close())));
+
+/* what sticks out at the bottom or the sides; parts nobody can see don't count */
+function sticksOut(root) {
+  const parts = document.querySelectorAll(
+    `${root} button, ${root} input, ${root} .grc, ${root} .wksteps > li, ${root} .hs`,
+  );
+  return [...parts]
+    .filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+    .map(e => [e, e.getBoundingClientRect()])
+    .filter(([, r]) => r.width > 8 && r.height > 8)
+    .filter(([, r]) => r.left < -6 || r.right > innerWidth + 6 || r.top < -6 || r.bottom > innerHeight + 6)
+    .map(
+      ([e, r]) => `${e.className || e.tagName} "${e.textContent.trim().slice(0, 20)}" ends at ${Math.round(r.bottom)}`,
+    );
+}
+
+async function side(jobs, t, check) {
+  const waiting = [...jobs];
+  await Promise.all(
+    apps.map(async app => {
+      for (let job; (job = waiting.shift());) {
+        const [key, viewport] = job;
+        await t.test(`${key} at ${viewport.width}x${viewport.height}`, () => check(app, key, viewport));
+      }
+    }),
+  );
+}
+
+async function openOnePhone(app, key, viewport) {
+  const page = await app.game(key, { viewport });
+  await page.waitForFunction(() => window.tvGame && window.tvGame.st());
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    const go = [...document.querySelectorAll('#gm [data-a], #t3qs')].find(b => /go$/.test(b.dataset.a || ''));
+    if (go) go.click();
+  });
+  await page.waitForTimeout(2500);
+  return page;
+}
+
+test('games on a small Android phone', { concurrency: LANES }, t =>
+  side(APP, t, async (app, key, viewport) => {
+    const page = await app.open({ viewport });
+    await page.evaluate(k => window.BotGames.start(k, 'easy'), key);
+    await page.waitForTimeout(500);
+    await page.evaluate(k => document.querySelector(`#modal [data-act="${k}-start"]`)?.click(), key);
+    await page.waitForFunction(() => window.LaviNav.at().screen === 'game');
+    await page.waitForTimeout(2200);
+    assert.deepStrictEqual(await page.evaluate(sticksOut, '#view'), []);
+    await page.context().close();
+  }),
+);
+
+test('one-phone games on folding phones, tablets and sideways', { concurrency: LANES }, t =>
+  side(ONE_PHONE, t, async (app, key, viewport) => {
+    const page = await openOnePhone(app, key, viewport);
+    assert.deepStrictEqual(await page.evaluate(sticksOut, '#gm'), []);
+    await page.context().close();
+  }),
+);
+
+test('Guess Who: the last face can be scrolled clear of the buttons', async () => {
+  const page = await openOnePhone(apps[0], 'tvwho', SIDEWAYS);
+  const { face, dock } = await page.evaluate(() => {
+    const pad = document.getElementById('gm');
+    pad.scrollTop = pad.scrollHeight;
+    const bottomOf = e => e.getBoundingClientRect().bottom;
+    return {
+      face: bottomOf([...document.querySelectorAll('.gwfaces .gwf')].pop()),
+      dock: document.querySelector('.gwdock')?.getBoundingClientRect().top ?? innerHeight,
+    };
+  });
+  assert.ok(face <= dock + 2, `the last face ends at ${face}, the buttons start at ${dock}`);
+  await page.context().close();
+});
+
+test('a screen with room for half a game only: the page scrolls', async () => {
+  const page = await apps[0].open({ viewport: { width: 320, height: 430 } });
+  await page.evaluate(() => window.BotGames.start('bingo', 'easy'));
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelector('#modal [data-act="bingo-start"]').click());
+  await page.waitForFunction(() => document.documentElement.classList.contains('tall-game'));
+  const end = await page.evaluate(() => {
+    scrollTo(0, 9999);
+    return document.querySelector('.bgshout').getBoundingClientRect().bottom;
+  });
+  assert.ok(end <= 436, `the Bingo button ends at ${end}`);
+});

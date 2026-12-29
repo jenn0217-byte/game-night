@@ -25,7 +25,7 @@
   --display: 'Fredoka', 'Arial Black', system-ui, sans-serif;
   --body: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --r: 18px;
-  color-scheme: light;
+  color-scheme: only light;
 }
 body {
   background: var(--bg);

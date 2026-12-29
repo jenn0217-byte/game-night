@@ -5054,3 +5054,125 @@ body > .toast {
   font-size: 17px;
   pointer-events: none;
 }
+
+/* Folding phones, tablets and short phones: every part of these pads stays on the screen */
+@media (orientation: portrait) {
+  /* Bingo: the card is only as wide as its height allows */
+  #gm > .bgp {
+    zoom: 1;
+  }
+  #gm .bgp .bgcard {
+    box-sizing: border-box;
+    width: min(100%, calc(var(--tvpad) - 285px));
+    margin-inline: auto;
+  }
+}
+@media (orientation: portrait) and (max-height: 835px) {
+  #gm .bgp .bgcard {
+    width: min(90%, calc(var(--tvpad) - 255px));
+  }
+}
+@media (orientation: portrait) and (max-height: 750px) {
+  #gm .bgp .bgcard {
+    width: min(76%, calc(var(--tvpad) - 234px));
+  }
+  #gm .bgp .top {
+    padding-block: 4px;
+  }
+  #gm .bgp .bgshout {
+    padding-block: 6px;
+  }
+  #gm .duph.tvmanc > h1 {
+    display: none;
+  }
+}
+/* Guess Who: all 24 faces can be reached, and a wide screen shows them in three rows */
+#gm:has(.gwph) {
+  overflow-y: auto;
+}
+#gm > .gwph {
+  flex: none;
+  zoom: 1;
+  padding-bottom: 72px;
+}
+@media (min-width: 600px) and (orientation: portrait) {
+  #gm .gwph .gwfaces {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+html.land #gm .gwph .gwdock {
+  left: auto;
+  right: 0;
+  width: min(38vw, 320px);
+}
+html.land #gm .gwph .gwdock .btn {
+  padding-inline: 6px;
+  font-size: 14px;
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  html.land #gm .hgph > h1 {
+    display: none;
+  }
+  /* Bingo: the button and the automatic marks share one line */
+  html.land #gm > .bgp {
+    zoom: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 3px 8px;
+  }
+  html.land #gm .bgp > * {
+    grid-column: 1 / -1;
+    margin: 0 auto;
+  }
+  html.land #gm .bgp > .top {
+    width: 100%;
+    height: 34px;
+    min-height: 0;
+    padding: 0;
+  }
+  html.land #gm .bgp > .top .bgb {
+    --s: 34px;
+  }
+  html.land #gm .bgp > .top .info b {
+    font-size: 15px;
+  }
+  html.land #gm .bgp > .top .info span {
+    font-size: 11px;
+  }
+  /* Guess Who: a lower bar on top leaves more faces in sight */
+  html.land #gm .gwph .gwpill {
+    padding: 4px 8px;
+  }
+  html.land #gm .gwph .gwdock {
+    padding-block: 5px;
+  }
+  html.land #gm .bgp > .bgcard {
+    width: min(100%, calc(100dvh - 130px));
+  }
+  html.land #gm .bgp .bgsq {
+    --nf: 20px;
+    min-width: 0;
+  }
+  html.land #gm .bgp > .top .nd {
+    margin-right: 0;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  html.land #gm .bgp > .bgshout {
+    grid-column: 1;
+    width: 100%;
+    min-height: 36px;
+    padding: 2px 4px;
+    font-size: 17px;
+    letter-spacing: 0;
+  }
+  html.land #gm .bgp > .bgauto {
+    grid-column: 2;
+    align-self: center;
+    padding: 0;
+    gap: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}

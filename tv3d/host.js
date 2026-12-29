@@ -1683,6 +1683,11 @@
         (C.slim || []).includes(document.body.dataset.ph) &&
         (!C.slimMe || document.body.dataset.mine === '1');
     R.classList.toggle('slim', SLIM);
+    /* on an almost square screen (an open folding phone) the board alone would show half of the side panel:
+       the whole picture fits there */
+    const nearPad = Math.round(h * (document.body.dataset.wait || document.body.dataset.idle ? 0.22 : C.pad || 0.34)),
+      nearOk = C.focus && !land && !(C.wide && w / C.focus[2] > ((h - nearPad) / C.focus[3]) * 1.15),
+      near = nearOk && !['setup', 'over'].includes(document.body.dataset.ph);
     let sc,
       W,
       H,
@@ -1727,9 +1732,9 @@
       left = Math.round(w / 2 - (OB.x + OB.w / 2) * sc);
       top = Math.round((h - pad - OB.h * sc) / 2 - OB.y * sc);
     } /* small board games show the board once, big, and you tap it */
-    else if (C.focus && !land && !['setup', 'over'].includes(document.body.dataset.ph)) {
+    else if (near) {
       const [fx, fy, fw, fh] = C.focus;
-      pad = Math.round(h * (document.body.dataset.wait || document.body.dataset.idle ? 0.22 : C.pad || 0.34));
+      pad = nearPad;
       sc = Math.min(w / fw, (h - pad) / fh);
       W = 1920;
       H = 1080;
@@ -1789,7 +1794,7 @@
     /* how much of the TV picture is cut off left and right */ R.classList.toggle('turnme', false);
     R.classList.toggle('tvwide', !!(C.wide && !land) && !(C.once && OB));
     R.classList.toggle('once', !!(C.once && OB && !land && !big));
-    R.classList.toggle('focus', !!(C.focus && !land && !big));
+    R.classList.toggle('focus', !!(nearOk && !big));
     R.classList.toggle('land', land);
     R.style.setProperty('--tvpad', pad + 'px');
     tvEl.style.top = top + 'px';

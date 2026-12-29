@@ -1,0 +1,125 @@
+/* games held upright on a phone with little height: small Androids, and browsers with bars at the top and at the bottom */
+@media (orientation: portrait) and (max-height: 620px) {
+  /* Crossword: the grid stands higher, the keys take what is left */
+  #view > .xwsc {
+    & > .xwgrid {
+      width: min(100% - 144px, 33dvh) !important;
+      margin-block: -30px 4px;
+    }
+    & > .xwclue {
+      padding-block: 0;
+      min-height: 48px;
+    }
+    & > .xwall {
+      margin-block: 2px;
+    }
+  }
+}
+@media (orientation: portrait) and (max-height: 560px) {
+  #view > .bgsc {
+    & .bgcard {
+      padding: 6px;
+    }
+    & .bghd b {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+    & .bggrid {
+      gap: 4px;
+      margin-top: 4px;
+    }
+    & .bgsq {
+      min-height: 0;
+      height: 38px;
+    }
+  }
+  #view > .bgsc .bgctl > button {
+    min-height: 42px;
+  }
+  #view > .xwsc .xwkb.xwkb .key {
+    height: 37px !important;
+  }
+}
+/* still too tall (two apps on one screen, very large text): the page scrolls instead of hiding its lower half */
+html.ingame.tall-game {
+  height: auto;
+  overflow-y: auto;
+}
+html.ingame.tall-game body {
+  height: auto;
+  overflow: visible;
+}
+/* and held sideways: Android browsers leave under 300 pixels there */
+@media (orientation: landscape) and (max-height: 310px) and (pointer: coarse) {
+  #view > .bgsc {
+    & > .bgcard {
+      padding: 6px 10px;
+    }
+    & .bghd b {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+    & .bggrid {
+      gap: 4px;
+      margin-top: 4px;
+    }
+    & .bgsq {
+      min-height: 0;
+      height: calc((100dvh - 78px) / 5);
+    }
+  }
+  #view > .grsc {
+    & :is(.grstock, .grpile) {
+      width: 57px;
+      height: 80px;
+    }
+    & .grhand {
+      height: 100px !important;
+      flex: none;
+      margin-top: -2px !important;
+    }
+    & .grc {
+      top: 0 !important;
+    }
+    & .grtable {
+      gap: 4px;
+      padding-block: 0;
+    }
+  }
+  #view > .fsc {
+    & > .fpond {
+      height: 56px;
+      min-height: 0;
+      margin-block: 4px 2px;
+    }
+    & > .fhand {
+      margin-top: -4px;
+    }
+  }
+  /* the page before a duel: Play and all three lines of how it works */
+  #view > .tsc:has(> .arccard) {
+    & > .thud {
+      min-height: 0;
+      margin-block: 0;
+      padding-block: 0;
+    }
+    & > .thud :is(.tav, .tnote),
+    & > .arccard > h3 {
+      display: none;
+    }
+    & > .arccard {
+      align-content: start;
+      row-gap: 5px;
+      margin-top: 0;
+      padding-top: 0;
+    }
+    & .kart-setup-open {
+      min-height: 40px;
+      margin-top: 0;
+      padding-block: 6px;
+    }
+    & .wksteps > li {
+      padding-block: 3px;
+    }
+  }
+}
