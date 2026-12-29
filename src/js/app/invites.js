@@ -303,11 +303,10 @@ function personHtml(k) {
 }
 function pplScore(p, extra) {
   const r = { w: 0, l: 0, t: 0 };
-  for (const g of p.games)
-    if (g.status === 'done') {
-      if (g.winner === p.seat) r.w++;
-      else if (g.winner === p.o) r.l++;
-      else if (g.winner === 'tie') r.t++;
+  for (const g of p.all)
+    if (window.PlayerStats.fin(g)) {
+      const how = window.PlayerStats.between(g, p.seat); // the same count as in Stats
+      if (how != null) r[{ 1: 'w', 0: 'l', 0.5: 't' }[how]]++;
     }
   const more = [r.t && r.w + r.l ? `${r.t} ${r.t > 1 ? 'ties' : 'tie'}` : '', extra].filter(Boolean).join(' · '),
     first = !(r.w + r.l + r.t)

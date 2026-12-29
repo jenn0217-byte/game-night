@@ -718,6 +718,7 @@
       bots: NB,
       aces: (st.aces || {})[ME] || 0,
       summary: over.summary,
+      ms: keep.played(),
     };
     try {
       PAR && PAR.postMessage(msg, '*');

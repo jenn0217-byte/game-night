@@ -266,6 +266,7 @@ function calc() {
         if (parts.some(p => p[0] === 'New best')) d.rec++;
         d.ty.add(e.type);
         d.fy.add(fam(e.type));
+        if (e.type === 'tv-tvdg' && e.t >= ALL_GAMES_SINCE) d.fy.add('dg'); // Draw & Guess on the big screen
         d.ch.forEach((q, i) => {
           if (!d.done[i] && dayCur(q, d) >= q.need) {
             d.done[i] = e.room + '/' + e.id;

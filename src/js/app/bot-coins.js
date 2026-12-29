@@ -6,23 +6,20 @@
   if (!window.BotGames) return;
   const VB = window.BotGames,
     KEY = 'gn-vbpaid',
-    seen = {};
+    seen = {},
+    endedAt = g => g.finishedAt || g.updatedAt || 0;
   let paid = Saved.json(KEY, {});
-  const realSeat = () => {
-    let s = Saved.get('gn2-real-me');
-    if (practice && (s === 'p1' || s === 'p2')) return s;
-    return me === 'p1' || me === 'p2' ? me : s;
-  };
+  /* gives true while the game still has to be saved */
   function rec(g) {
     if (!g || !VB.on(g) || g.status !== 'done' || !g.winner || paid[g.id]) return;
     const D = store.db;
-    if (!D || !shared) return;
+    if (!D || !shared) return true;
     const t = Date.now();
     if (!seen[g.id]) {
       seen[g.id] = t;
-      return;
+      return true;
     }
-    if (t - seen[g.id] < 2500) return; // let a late winner fix land first
+    if (t - seen[g.id] < 2500) return true; // let a late winner fix land first
     const rs = realSeat();
     if (rs !== 'p1' && rs !== 'p2') return;
     const bs = g.bot.seat,
@@ -41,7 +38,7 @@
       bots: 1,
       lvl: String(g.bot.lvl || 'med'),
       createdAt: g.createdAt || t,
-      finishedAt: g.finishedAt || t,
+      finishedAt: endedAt(g) || t,
       updatedAt: t,
     };
     const r = g.res && g.res[hs];
@@ -67,4 +64,15 @@
     if (!practice) return;
     for (const g of games) if (VB.on(g) && g.status === 'done') rec(g);
   }, 1500);
+  /* someone who left right after the end, or closed the app, still gets the game: it waits in this phone's own list */
+  let looked = '';
+  setInterval(() => {
+    if (practice || !shared) return;
+    const list = Saved.get('gn2-practice') || '';
+    if (list === looked) return;
+    const left = Object.entries((Saved.json('gn2-practice', null) || {}).games || {}).filter(
+      ([id, g]) => g && endedAt(g) >= ALL_GAMES_SINCE && rec({ id, ...g }),
+    );
+    if (!left.length) looked = list;
+  }, 3000);
 })();

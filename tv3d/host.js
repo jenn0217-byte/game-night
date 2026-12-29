@@ -1425,13 +1425,7 @@
     }
     const C = (window.TV3D_CFG || {})[KEY] || {},
       w = over.winner,
-      won = w === ME || (Array.isArray(w) && w.includes(ME)),
-      kid =
-        w === 'tie' &&
-        /\(computer\) won the most rounds/.test(
-          over.summary || '',
-        ) /* sp57-kid Snowball Fight: a computer kid won, so no "A tie!" with a gold medal */,
-      tie = w === 'tie' && !kid;
+      { won, kid, tie } = outcome();
     const pb = (st && (G.pub ? G.pub(st) : st.pub)) || {},
       sc = pb.scores,
       pl = place(),
@@ -1486,14 +1480,22 @@
       );
     }
   }
-  function sendResult() {
+  /* how it ended for you; the end card and the saved result both say this */
+  function outcome() {
     const w = over.winner,
+      won = w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME)),
+      // Snowball Fight: a computer kid won, so no "A tie!" with a gold medal
+      kid = w === 'tie' && /\(computer\) won the most rounds/.test(over.summary || '');
+    return { won, kid, tie: w === 'tie' && !kid };
+  }
+  function sendResult() {
+    const { won, tie } = outcome(),
       msg = {
         tv3d: 'over',
         g: KEY,
         me: ME,
-        win: w === ME || (Array.isArray(w) && w.includes(ME)),
-        tie: w === 'tie',
+        win: won,
+        tie,
         place: place(),
         n: SEATS.length,
         level: LV,
@@ -1510,6 +1512,7 @@
           }
         })(),
         duel: Q.get('duel') || null,
+        ms: keep.played(),
       };
     try {
       PAR && PAR.postMessage(msg, '*');

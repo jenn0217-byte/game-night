@@ -99,6 +99,11 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', re);
 })();
 const GN_VER = '__VERSION__';
+/*
+ * From here on every way to play a game counts for the badges and trophies below: on this phone, on the big screen and
+ * against the computer. What people had before stays exactly as it was.
+ */
+const ALL_GAMES_SINCE = Date.UTC(2026, 11, 29, 19);
 /* achievements, worked out from finished games (nothing extra stored) */
 const ACH = [
   ['first', '🏆', 'First win', 'Win any game', (w, all, p) => w.length >= 1],
@@ -139,15 +144,29 @@ const ACH = [
     'Win a game after midnight',
     w =>
       w.some(g => {
-        const h = new Date(g.updatedAt || 0).getHours();
+        const h = new Date(g.endedAt || g.updatedAt || 0).getHours();
         return h < 4;
       }),
   ],
-  ['marathon', '🎮', 'Game night', 'Finish 25 games together', (w, all) => all.length >= 25],
-  ['century', '💞', 'Century', 'Finish 100 games together', (w, all) => all.length >= 100],
+  ['marathon', '🎮', 'Game night', 'Finish 25 games together', (w, all) => all.filter(g => !g.vb).length >= 25],
+  ['century', '💞', 'Century', 'Finish 100 games together', (w, all) => all.filter(g => !g.vb).length >= 100],
 ];
-function achDone() {
-  return games.filter(g => G[g.type] && g.status === 'done').sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+const byDate = list => list.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+const achDone = list => byDate(list.filter(g => G[g.type] && g.status === 'done'));
+/* the same list with the games from the big screen and against the computer, each under the name of the phone's game */
+function everyGame(list, p, since) {
+  const S = window.PlayerStats,
+    end = g => g.finishedAt || g.createdAt || g.updatedAt || 0,
+    at = g => (end(g) >= since ? end(g) : g.updatedAt || 0);
+  return list
+    .filter(g => S.fin(g) && !(g.tv && Array.isArray(g.pl) && !g.pl.includes(p)) && (!g.tv || end(g) >= since))
+    .map(g => ({
+      type: Wallet.fam(g.type),
+      winner: S.wonBy(g, p) ? p : g.winner === 'tie' && !g.coop ? 'tie' : other(p),
+      vb: g.vb,
+      endedAt: at(g),
+    }))
+    .sort((a, b) => a.endedAt - b.endedAt);
 }
 function achStreak(all, p) {
   let cur = 0,
@@ -160,10 +179,12 @@ function achStreak(all, p) {
   }
   return { cur, best };
 }
-function achFor(p) {
-  const all = achDone(),
-    w = all.filter(g => g.winner === p);
-  return ACH.map(a => ({ id: a[0], ic: a[1], t: a[2], d: a[3], ok: !!a[4](w, all, p) }));
+function achFor(p, list = games) {
+  const counts = [achDone(list), everyGame(list, p, ALL_GAMES_SINCE)].map(all => [
+    all.filter(g => g.winner === p),
+    all,
+  ]);
+  return ACH.map(a => ({ id: a[0], ic: a[1], t: a[2], d: a[3], ok: counts.some(([w, all]) => a[4](w, all, p)) }));
 }
 /* toast once when you earn one on this phone */
 function achCheck() {
@@ -211,13 +232,14 @@ function achCheck() {
 }
 /* profile card */
 function profSheet(p) {
-  const all = achDone(),
+  // the same games as in Stats
+  const all = everyGame(games, p, 0),
     w = all.filter(g => g.winner === p),
     o = other(p),
     lw = all.filter(g => g.winner === o).length,
     st = achStreak(all, p);
   const cnt = {};
-  games.filter(g => G[g.type]).forEach(g => (cnt[g.type] = (cnt[g.type] || 0) + 1));
+  all.forEach(g => (cnt[g.type] = (cnt[g.type] || 0) + 1));
   const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   const wins = {};
   w.forEach(g => (wins[g.type] = (wins[g.type] || 0) + 1));
@@ -226,7 +248,7 @@ function profSheet(p) {
     got = A.filter(a => a.ok).length;
   return `<div class="cpdim" data-act="prof-x"></div><div class="gp-sheet profsheet"><div class="proftop"><div class="proffig">${CH.full(p, 'happy')}</div><div><h3>${esc(nameOf(p))}</h3><p class="sub">${p === me ? 'You' : 'Your opponent'} · ${got} of ${ACH.length} badges</p></div></div>
    <div class="profstats"><div><b>${w.length}</b><span>wins</span></div><div><b>${lw}</b><span>losses</span></div><div><b>${st.cur}</b><span>streak now</span></div><div><b>${st.best}</b><span>best streak</span></div></div>
-   ${p === me && window.Wallet && !practice ? `<div class="profcoins">${Wallet.chip()}</div>` : ''}<p class="proffacts">${fav ? `Most played: <b>${titleOf(fav[0])}</b>` : ''}${best ? ` · Best game: <b>${titleOf(best[0])}</b> (${best[1]} win${best[1] === 1 ? '' : 's'})` : ''}</p>
+   ${p === me && window.Wallet && !practice ? `<div class="profcoins">${Wallet.chip()}</div>` : ''}<p class="proffacts">${fav ? `Most played: <b>${esc(titleOfGame(fav[0]))}</b>` : ''}${best ? ` · Best game: <b>${esc(titleOfGame(best[0]))}</b> (${best[1]} win${best[1] === 1 ? '' : 's'})` : ''}</p>
    <div class="achgrid">${A.map(a => `<div class="ach${a.ok ? ' ok' : ''}" title="${esc(a.d)}"><i>${a.ic}</i><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>
    <div class="row">${p === me ? '<button class="btn ghost" data-act="chars">Edit my character</button>' : ''}<button class="btn" data-act="prof-x">Done</button></div></div>`;
 }

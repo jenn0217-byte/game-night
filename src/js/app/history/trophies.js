@@ -1,5 +1,15 @@
 /* Trophies for each game and for the whole arcade */
 /* trophies: per game bronze/silver/gold/diamond, plus arcade trophies. Never spent, never lost. */
+/* skill goes down again after a loss, a Diamond stays */
+const wasPro = k =>
+  (window.PlayerStats.compute().hist[k] || []).some(
+    e => e.t >= ALL_GAMES_SINCE && ((e.n >= RATE_N && e.after >= PRO) || (e.n > RATE_N && e.before >= PRO)),
+  );
+/* "The Whole Collection" is about these 80 games, so a new game never takes it away again */
+const WHOLE =
+  'clue race life trail slides battle who mtrain tanks knock paint paintrush simon dg bb pong hockey rps bubble ice surgeon bingo pinball diner dance rock stack snake hopper roadhop piano flick skee tilt gin memory fish derby qb soccer kart tennis boxing cornhole pool golf bowl hoops cup archery ws xword hang wordle mancala ttt uttt dots c4 tvparty headsup witty bluff trivia judges madlibs codenames tvdance tvlaser cats tvadv jigsaw spooky tvdarts retrobowl mystery ornament chimney snowman sled'.split(
+    ' ',
+  );
 const TRO = [
   ['b', '🥉', 'Bronze', 'Win 1 game', p => p.w >= 1],
   ['s', '🥈', 'Silver', 'Win 10 games', p => p.w >= 10],
@@ -11,7 +21,7 @@ const TRO = [
     'Reach Pro skill (1000)',
     (p, k) => {
       try {
-        return (window.PlayerStats.skillOf(k) || 0) >= 1000;
+        return (window.PlayerStats.skillOf(k) || 0) >= 1000 || wasPro(k);
       } catch (_) {
         return false;
       }
@@ -110,8 +120,9 @@ function achCalc() {
   }
   try {
     // only the games people can find in the list; a game counts on the phone, on the TV or against the computer
-    const played = new Set(c.ev.map(e => fam(e.type).replace(/^tv-/, ''))),
-      list = m5All();
+    const played = new Set(c.ev.map(e => fam(e.type).replace(/^tv-(tvdg$)?/, (_, dg) => (dg ? 'dg' : '')))),
+      now = m5All(),
+      list = WHOLE.filter(k => now.includes(k));
     x.all = list.length;
     x.tried = list.filter(k => played.has(k)).length;
   } catch (_) {
@@ -198,22 +209,9 @@ function achCalc() {
   /* the 16 game badges from before pay 25 each */
   let old = 0;
   attempt(() => {
-    const ok = new Set(
-      achFor(me)
-        .filter(a => a.ok)
-        .map(a => a.id),
-    );
-    for (const r of c.R) {
-      const all = r.games
-          .filter(g => G[g.type] && g.status === 'done')
-          .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)),
-        wn = all.filter(g => g.winner === r.seat);
-      ACH.forEach(a => {
-        attempt(() => {
-          if (a[4](wn, all, r.seat)) ok.add(a[0]);
-        });
-      });
-    }
+    const ok = new Set();
+    for (const [seat, list] of [[me, games], ...c.R.map(r => [r.seat, r.games])])
+      attempt(() => achFor(seat, list).forEach(a => a.ok && ok.add(a.id)));
     old = ok.size * 25;
   });
   return (c.memo.a2 = { list, coins: coins + old, x, at: Date.now() });

@@ -152,6 +152,7 @@ function pplPeople() {
       u: ((act ? window.accountOwners : S.acct) || {})[o] || '',
       turns,
       games: gs,
+      all: act ? games : S.games, // for the score: also what was played on the big screen
     });
   }
   /* the same person invited twice: the empty copy stays off the list */

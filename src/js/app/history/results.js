@@ -115,6 +115,19 @@ function rooms() {
     });
   return out;
 }
+/*
+ * How a game ended between the two people of a room, seen from one seat: 1 won, 0 lost, 0.5 a tie. Nothing (null) when
+ * they did not play against each other: against the computer, as one team, only one of them there, or someone else won.
+ */
+function between(g, seat) {
+  const o = otherS(seat);
+  if (g.vb || g.hu1 || g.coop || /^tv-vb-/.test(g.type)) return null;
+  if (g.tv && Array.isArray(g.pl) && !(g.pl.includes(seat) && g.pl.includes(o))) return null;
+  return { [seat]: 1, [o]: 0, tie: 0.5 }[g.winner] ?? null;
+}
+/* did this seat win? A game won as one team is a win for both */
+const wonBy = (g, seat) =>
+  !(g.tv && Array.isArray(g.pl) && !g.pl.includes(seat)) && (g.coop ? g.coop === 'win' : g.winner === seat);
 let C = null,
   CK = '';
 /* history order every phone agrees on: finishedAt (written when a game ends, below), else createdAt; ties broken by id */
@@ -225,18 +238,18 @@ function compute() {
       P.t++;
       P.cur = 0;
     }
-    const PO = P.opp[e.room] || (P.opp[e.room] = { w: 0, l: 0, t: 0 });
-    if (e.S === 1) PO.w++;
-    else if (e.S === 0) PO.l++;
-    else PO.t++;
-    const RT = roomT[e.room] || (roomT[e.room] = { w: 0, l: 0, t: 0, last: [], types: {} });
-    if (e.S === 1) RT.w++;
-    else if (e.S === 0) RT.l++;
-    else RT.t++;
-    RT.last.push(e.S);
-    const TT = RT.types[e.type] || (RT.types[e.type] = { w: 0, l: 0 });
-    if (e.S === 1) TT.w++;
-    else if (e.S === 0) TT.l++;
+    /* against the other person of that room */
+    e.duel = between(e.g, R.find(r => r.k === e.room).seat);
+    if (e.duel != null) {
+      const how = { 1: 'w', 0: 'l', 0.5: 't' }[e.duel],
+        PO = P.opp[e.room] || (P.opp[e.room] = { w: 0, l: 0, t: 0 }),
+        RT = roomT[e.room] || (roomT[e.room] = { w: 0, l: 0, t: 0, last: [], types: {} }),
+        TT = RT.types[e.type] || (RT.types[e.type] = { w: 0, l: 0, t: 0 });
+      PO[how]++;
+      RT[how]++;
+      TT[how]++;
+      RT.last.push(e.duel);
+    }
     e.xpBefore = xp;
     xp += 10 + (e.S === 1 ? 10 : e.S === 0.5 ? 5 : 0);
     e.xpAfter = xp;

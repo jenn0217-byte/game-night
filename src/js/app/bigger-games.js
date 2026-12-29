@@ -253,6 +253,45 @@ document.addEventListener(
   },
   true,
 );
+/*
+ * A finished game against the computer on one phone goes into the shared history once, for the person whose phone it
+ * is. d = what the game's host.js sent, began = when the game was opened (used when it did not say how long it took).
+ */
+function realSeat() {
+  const s = Saved.get('gn2-real-me');
+  if (practice && (s === 'p1' || s === 'p2')) return s;
+  return me === 'p1' || me === 'p2' ? me : s;
+}
+function saveOnePhoneGame(id, type, d, began) {
+  const seat = realSeat(),
+    end = Date.now(),
+    players = d.n || 2;
+  if (seat !== 'p1' && seat !== 'p2') return;
+  const doc = {
+    type: 'tv-vb-' + type,
+    tv: true,
+    vb: true,
+    tv3d: true,
+    title: ((G[type] || {}).title || type) + ' vs the computer',
+    status: 'done',
+    winner: d.tie ? 'tie' : d.win ? seat : 'other',
+    pl: [seat],
+    n: players,
+    bots: Math.max(1, players - 1),
+    lvl: String(d.level || 'normal'),
+    createdAt: d.ms > 0 ? end - Math.round(d.ms) : began,
+    finishedAt: end,
+    updatedAt: end,
+  };
+  const name = 't3-' + id;
+  if (!store.db || !shared) {
+    attempt(() => GameOutbox.later(name, doc));
+    return;
+  }
+  Promise.resolve()
+    .then(() => store.db.collection('games').doc(name).set(doc))
+    .catch(e => console.warn('one-phone result', e && e.message));
+}
 window.GolfOnPhone = {
   open: async function (opt) {
     try {
@@ -296,6 +335,7 @@ window.GolfOnPhone = {
 addEventListener('message', e => {
   const d = e.data;
   if (!d || !d.g3d) return;
+  if (d.g3d === 'over') saveOnePhoneGame(newId(), 'golf', { ...d, n: d.players, level: d.course }, Date.now());
   if (d.g3d === 'close') {
     if (history.state && history.state.g3d) history.back();
     else GolfOnPhone.close();
@@ -375,6 +415,7 @@ window.TennisOnPhone = {
 addEventListener('message', e => {
   const d = e.data;
   if (!d || !d.tn3d) return;
+  if (d.tn3d === 'over') saveOnePhoneGame(newId(), 'tennis', { ...d, n: 4 }, Date.now());
   if (d.tn3d === 'close') {
     if (history.state && history.state.tn3d) history.back();
     else TennisOnPhone.close();
@@ -466,11 +507,6 @@ document.addEventListener(
   const lv = () => {
     return Saved.get(LVK) || 'normal';
   };
-  const realSeat = () => {
-    let s = Saved.get('gn2-real-me');
-    if (practice && (s === 'p1' || s === 'p2')) return s;
-    return me === 'p1' || me === 'p2' ? me : s;
-  };
   /* the page a game is played on, over the whole app */
   function overlay(pk, id = 'tv3d') {
     const o = document.createElement('div');
@@ -559,7 +595,7 @@ document.addEventListener(
       cur = {
         pk,
         tk: K[pk],
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        id: newId(),
         t: Date.now(),
         duel: opt.duel || null,
       };
@@ -577,50 +613,11 @@ document.addEventListener(
     attempt(() => render());
   }
   function pay(d) {
-    if (!cur || cur.paid) return;
-    const D = store && store.db;
-    let sh = false;
-    attempt(() => (sh = !!shared));
-    const rs = realSeat(),
-      g = cur,
-      t = Date.now();
-    g.paid = 1;
-    const id = g.id;
-    g.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    g.paid = 0; // next round = new record
-    const doc = {
-      type: 'tv-vb-' + g.pk,
-      tv: true,
-      vb: true,
-      tv3d: true,
-      title: ((G[g.pk] || {}).title || g.pk) + ' vs the computer',
-      status: 'done',
-      winner: d.tie ? 'tie' : d.win ? rs : 'other',
-      pl: [rs],
-      n: d.n || 2,
-      bots: Math.max(1, (d.n || 2) - 1),
-      lvl: String(d.level || 'normal'),
-      createdAt: g.t,
-      finishedAt: t,
-      updatedAt: t,
-    };
-    g.t = t;
-
-    if (rs !== 'p1' && rs !== 'p2') return;
-    if (!D || !sh) {
-      attempt(() => GameOutbox.later('t3-' + id, doc));
-      return;
-    }
-    Promise.resolve()
-      .then(() =>
-        D.collection('games')
-          .doc('t3-' + id)
-          .set(doc),
-      )
-      .then(
-        () => {},
-        e => console.warn('tv3d pay', e && e.message),
-      );
+    if (!cur) return;
+    const id = cur.id;
+    cur.id = newId(); // the next round is a new record
+    saveOnePhoneGame(id, cur.pk, d, cur.t);
+    cur.t = Date.now();
   }
   addEventListener('message', e => {
     const d = e.data;

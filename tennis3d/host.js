@@ -258,6 +258,7 @@
       bestOf: st.bestOf,
       level: LV,
       summary: over.summary,
+      ms: keep.played(),
     };
     try {
       PAR && PAR.postMessage(msg, '*');

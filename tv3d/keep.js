@@ -270,6 +270,8 @@
         real.st(save, 4000);
         return true;
       },
+      /* how long this game has been played, without the time it was away */
+      played: () => (head ? Math.max(0, clock() - head.t0) : 0),
       done() {
         done = true;
         drop();

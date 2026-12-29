@@ -23,8 +23,10 @@ function crowns() {
   for (const e of c.ev) {
     if (e.S === 0.5) continue;
     const mine = e.S === 1,
-      r = c.R.find(x => x.k === e.room);
-    const who = mine ? 'me' : e.room;
+      r = c.R.find(x => x.k === e.room),
+      // lost to the computer or to someone else at the big screen: the other person of the room did not win it
+      theirs = r && wonBy(e.g, r.o);
+    const who = mine ? 'me' : theirs ? e.room : 'other';
     const cur = out[e.type];
     if (cur && cur.who === who) {
       cur.def++;
@@ -32,7 +34,7 @@ function crowns() {
     } else
       out[e.type] = {
         who,
-        name: mine ? nameOf(ME()) : r ? r.name : 'Friend',
+        name: mine ? nameOf(ME()) : theirs ? r.name : e.g.vb ? 'The computer' : 'Another player',
         room: e.room,
         since: e.t,
         last: e.t,
@@ -57,8 +59,9 @@ function week() {
   for (const e of c.ev) {
     if (e.t < t0) continue;
     if (e.S === 1) rows['#me'].w++;
-    else if (e.S === 0 && rows['r:' + e.room]) rows['r:' + e.room].w++;
   }
+  // everyone's own wins, also the ones without me, so both phones show the same numbers
+  for (const r of c.R) for (const g of r.games) if (fin(g) && ftOf(r.k, g) >= t0 && wonBy(g, r.o)) rows['r:' + r.k].w++;
   const list = Object.values(rows).sort((a, b) => b.w - a.w || (a.who === 'me' ? -1 : 1));
   let rank = 1;
   list.forEach((x, i) => {
@@ -100,6 +103,9 @@ const api = {
   crowns,
   week,
   rivalry,
+  between,
+  wonBy,
+  fin,
   rooms,
   PRO,
   RATE_N,
