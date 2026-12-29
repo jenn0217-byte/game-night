@@ -284,3 +284,57 @@ test('the page for new phones takes the code that "Get code" gives, and says whe
     document.documentElement.classList.remove('lj-on');
   });
 });
+
+test('a picture that does not load leaves an empty place, and comes back with the internet', async () => {
+  const becomes = how =>
+    page.waitForFunction(want => getComputedStyle(document.getElementById('lost-picture')).visibility === want, how);
+  let there = false;
+  await page.route('**/lost-picture.svg', route =>
+    there
+      ? route.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>',
+        })
+      : route.abort(),
+  );
+  await page.evaluate(() => {
+    const picture = new Image();
+    picture.id = 'lost-picture';
+    picture.src = 'lost-picture.svg';
+    document.body.append(picture);
+  });
+  await becomes('hidden');
+  there = true;
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  await becomes('visible');
+  await page.evaluate(() => document.getElementById('lost-picture').remove());
+});
+
+test('the character maker on a small phone shows its choices at once, with whole words on its tabs', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => {
+    document.documentElement.classList.add('gnbig');
+    LaviNav.home();
+  });
+  await tab('people');
+  await page.click('.pphead [data-act=chars]');
+  await page.waitForSelector('.maker-panel button');
+  const { choice, buttons, cut } = await page.evaluate(() => {
+    scrollTo(0, 0);
+    return {
+      choice: document.querySelector('.maker-panel').getBoundingClientRect().top,
+      buttons: document.querySelector('.maker-next').getBoundingClientRect().top,
+      cut: [...document.querySelectorAll('.chtab span')]
+        .filter(t => t.scrollWidth > t.clientWidth)
+        .map(t => t.innerText),
+    };
+  });
+  await page.evaluate(() => {
+    document.documentElement.classList.remove('gnbig');
+    LaviNav.home();
+  });
+  await page.setViewportSize(size);
+  assert.ok(choice < buttons - 80, `the choices start at ${choice}, the buttons at ${buttons}`);
+  assert.deepEqual(cut, []);
+});

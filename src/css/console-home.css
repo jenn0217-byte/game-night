@@ -1257,3 +1257,25 @@ html.dark body #view .gss-tiles .gss-t .gss-n.gss-n {
     margin: 0;
   }
 }
+/* the character maker on a small phone: the choices show at once, not only after a scroll */
+@media (orientation: portrait) and (max-height: 620px) {
+  .wrap:has(#chx) > .top:not(#view) {
+    display: none;
+  }
+  html body #chx.m3 .maker-stage {
+    height: 186px;
+  }
+}
+@media (max-width: 380px) {
+  html body #chx.m3 .maker-tabs {
+    gap: 4px;
+    margin-inline: -8px;
+  }
+  html body #chx.m3 .maker-tabs .chtab span {
+    font-size: 11.5px !important;
+    letter-spacing: -0.02em;
+  }
+  html body .maker-next {
+    font-size: 16px !important;
+  }
+}
