@@ -53,7 +53,7 @@ const USUAL_MINUTES = {
   wordle: 5,
   xword: 8,
   'tv-headsup': 10,
-  'tv-mystery': 15,
+  mystery: 15,
 };
 /* the same quick game over and over: from the 11th round in a day it pays half */
 const QUICK_ROUNDS = 10;
