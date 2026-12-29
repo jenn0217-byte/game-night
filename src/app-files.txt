@@ -301,6 +301,7 @@ games/dominos/table
 app/arcade-party
 app/way-out
 app/not-now
+app/long-press
 app/missing-pictures
 app/never-empty
 app/phone-or-tv

@@ -235,3 +235,15 @@ test('Rock Paper Scissors held sideways: the round stands above the three throws
   assert.ok(note <= throws, `the words end at ${note}, the throws start at ${throws}`);
   await page.context().close();
 });
+
+test('a finger resting on a picture opens no menu, a text field keeps its own', async () => {
+  const page = await apps[0].open({ viewport: SHORT });
+  const stopped = await page.evaluate(() =>
+    ['img', 'input'].map(kind => {
+      const part = document.body.appendChild(document.createElement(kind));
+      return !part.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    }),
+  );
+  assert.deepEqual(stopped, [true, false]);
+  await page.context().close();
+});

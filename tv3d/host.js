@@ -2207,4 +2207,5 @@
     });
   })();
   if (PAR && PAR.answerTaps) PAR.answerTaps(document);
+  if (PAR && PAR.holdIsPlaying) PAR.holdIsPlaying(document);
 })();
