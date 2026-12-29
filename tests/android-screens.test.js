@@ -247,3 +247,22 @@ test('a finger resting on a picture opens no menu, a text field keeps its own', 
   assert.deepEqual(stopped, [true, false]);
   await page.context().close();
 });
+
+test('Super Tic Tac Toe and Sea Battle: boards big enough for a finger on a low screen', async () => {
+  const board = async (key, viewport, part) => {
+    const page = await apps[0].game(key, { viewport });
+    await page.waitForFunction(() => window.tvGame?.st());
+    await page.evaluate(() => document.querySelector('#gm [data-a$="go"], #t3qs')?.click());
+    const { width, bottom } = await (
+      await page.waitForSelector(part)
+    ).evaluate(e => {
+      const { width, height, bottom } = e.getBoundingClientRect();
+      return { width: Math.min(width, height), bottom };
+    });
+    await page.context().close();
+    assert.ok(bottom <= viewport.height, `${key} ends at ${bottom}`);
+    return width;
+  };
+  assert.ok((await board('tvuttt', SHORT, '.uttray.zoom, .uttray:not(.mini)')) > 200);
+  assert.ok((await board('tvsea', SIDEWAYS, '.sep .se-sea')) > 200);
+});

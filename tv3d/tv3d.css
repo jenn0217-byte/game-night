@@ -4773,9 +4773,9 @@ html.tv3d body .sxp .hd .sxcard b {
     }
   }
 }
-/* Your turn to draw, or to fire in Sea Battle, phone held sideways: the pad or the sea gets the whole height, the picture comes back after */
+/* Your turn to draw, to hide your ships or to fire in Sea Battle, phone held sideways: the pad or the sea gets the whole height, the picture comes back after */
 @media (orientation: landscape) and (max-height: 560px) {
-  html.tv3d.land:not(.big):has(#gm :is(.dwph .ypad, .ddph .cvw, .sep [data-a='se-fire'])) {
+  html.tv3d.land:not(.big):has(#gm :is(.dwph .ypad, .ddph .cvw, .sep [data-a='se-fire'], .sebtns)) {
     & #tvwrap {
       visibility: hidden;
     }
@@ -4815,7 +4815,10 @@ html.tv3d body .sxp .hd .sxcard b {
       & > :is(.ypt, .wd, .sehd2, .setabs) {
         margin-left: 54px;
       }
-      & > :is(.ypad, .cvw, .sewrap) {
+      &.sep > :is(.h, .hs) {
+        padding-left: 54px;
+      }
+      & > :is(.ypad, .cvw, .sewrap, .se-sea) {
         grid-area: 1 / 2 / 9 / 3;
         align-self: start;
         box-sizing: border-box;
@@ -5249,4 +5252,21 @@ html.land #gm .gwph .gwdock .btn {
 /* Boxing: the faces beside the health bars keep to their circle when it is small (it had a column of 38 pixels) */
 #gm .bxvsbar .av {
   grid-template-columns: 100% !important;
+}
+/* Super Tic Tac Toe on a short phone: the board you tap gets two thirds of the height that is left, the small map of all
+   nine a third (a fixed size for the map left the board 90 pixels, a third of a finger for each square) */
+@media (orientation: portrait) and (max-height: 720px) {
+  html #gm .duph {
+    --left: calc(100dvh - 226px);
+  }
+  html #gm .duph .uttray {
+    width: min(100%, var(--left));
+  }
+  html #gm .duph .uttray.zoom {
+    width: min(100%, var(--left) * 0.66);
+    margin-bottom: 0;
+  }
+  html #gm .duph .uttray.mini {
+    width: calc(var(--left) * 0.32);
+  }
 }
