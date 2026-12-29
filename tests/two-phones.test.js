@@ -1,12 +1,9 @@
 // A move is never lost: the connection drops, the app is closed or opened without internet, and it still arrives, once.
 'use strict';
 const { test, before, after } = require('node:test'),
-  assert = require('node:assert'),
-  fs = require('node:fs'),
-  path = require('node:path');
-const { start, until } = require('./helpers/app');
+  assert = require('node:assert');
+const { start, until, onServer } = require('./helpers/app');
 
-const FAKE_DB = fs.readFileSync(path.join(__dirname, 'helpers/fake-firestore.js'), 'utf8');
 const ROOM = 'gn/testroom1234/',
   GAME = ROOM + 'games/one';
 const names = { [ROOM + 'meta/players']: { names: { p1: 'Nico', p2: 'Ziggy' } } };
@@ -28,7 +25,7 @@ before(async () => {
 });
 after(() => app.close());
 
-const inRoom = page => page.evaluate(at => window.__db[at], GAME);
+const inRoom = page => page.evaluate(at => (window.__db && window.__db[at]) || {}, GAME); // empty while the page still opens
 const kept = page => page.evaluate(() => JSON.parse(localStorage.getItem('gn-outbox') || '{}'));
 const square = (page, i) => page.locator(`#view [data-act=ttt-go][data-i="${i}"]`);
 
@@ -61,16 +58,7 @@ async function play(page, i) {
 /* the same phone opens the app again, with this in the shared room, or without internet.
    It opens on the menu, or right in the game that was open last. */
 async function openAgain(page, room) {
-  const context = page.context();
-  await context.unroute(/firebase-app-compat/);
-  await context.route(/firebase-app-compat/, route =>
-    room
-      ? route.fulfill({
-          contentType: 'text/javascript',
-          body: `${FAKE_DB};Object.assign(window.__db,${JSON.stringify({ ...names, ...room })})`,
-        })
-      : route.abort(),
-  );
+  await onServer(page, room && { ...names, ...room });
   await page.reload({ waitUntil: 'commit' });
   await page.waitForFunction(() => window.LaviNav && document.querySelector('.tabbar, body.ingame'));
 }

@@ -1,12 +1,9 @@
 // An invite is never lost: the connection drops or the app closes half way, and both players still find each other.
 'use strict';
 const { test, before, after } = require('node:test'),
-  assert = require('node:assert'),
-  fs = require('node:fs'),
-  path = require('node:path');
-const { start, until } = require('./helpers/app');
+  assert = require('node:assert');
+const { start, until, onServer } = require('./helpers/app');
 
-const FAKE_DB = fs.readFileSync(path.join(__dirname, 'helpers/fake-firestore.js'), 'utf8');
 const KEY = 'linkofnico1234567890abcdef',
   LINK = `gn/${KEY}/meta/link`,
   JOINS = `gn/${KEY}/meta/joins`;
@@ -24,14 +21,7 @@ const inDb = (page, at) => page.evaluate(at => window.__db && window.__db[at], a
 
 /* the phone opens this address, with these records in the shared room, or without a connection */
 async function openLink(page, docs, lost) {
-  const context = page.context();
-  await context.unroute(/firebase-app-compat/);
-  await context.route(/firebase-app-compat/, route =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `${FAKE_DB};Object.assign(window.__db,${JSON.stringify(docs)});window.connectionLost=${!!lost};`,
-    }),
-  );
+  await onServer(page, docs, { lost });
   await page.evaluate(key => {
     window.before = true;
     location.hash = 'j=' + key; // the app starts again by itself

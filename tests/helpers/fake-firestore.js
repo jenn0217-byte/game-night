@@ -1,7 +1,11 @@
 // Stands in for the real database inside the page: same calls, everything kept in memory (window.__db shows it to a test).
 (function () {
   'use strict';
-  const docs = (window.__db = {}),
+  // what onServer() in app.js wants to be in the room, or no server at all
+  const { docs: given, lost, gone } = window.serverHas || {};
+  if (gone) return;
+  if (lost) window.connectionLost = true;
+  const docs = (window.__db = { ...given }),
     watchers = new Set(),
     DELETE = { __delete: true };
   const copy = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)));

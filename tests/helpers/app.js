@@ -64,7 +64,11 @@ async function start() {
     page.problems = []; // anything the page reports as broken
     page.on('pageerror', e => page.problems.push(e.message));
     // a mistake in the code that the game caught by itself, as when a 3D picture stays black
-    page.on('console', m => /(Type|Reference)Error: (?!Failed to fetch|Load failed)|\bNaN\b/.test(m.text()) && page.problems.push(m.text()));
+    page.on(
+      'console',
+      m =>
+        /(Type|Reference)Error: (?!Failed to fetch|Load failed)|\bNaN\b/.test(m.text()) && page.problems.push(m.text()),
+    );
     await context.route(LOCAL_ONLY, route => {
       const address = route.request().url();
       if (address.includes('firebase-app-compat'))
@@ -112,6 +116,12 @@ async function start() {
   };
 }
 
+/* From the next opening on, the server has these records; none: no way to reach it; lost: nothing gets through.
+   They travel with the page: Safari's engine keeps the first answer it got from an address, a second one is never asked for. */
+async function onServer(page, docs, { lost = false } = {}) {
+  await page.addInitScript(has => (window.serverHas = has), { docs, lost, gone: !docs });
+}
+
 /* tries again until check() gives something true */
 async function until(check, what, ms = 15000) {
   const end = Date.now() + ms;
@@ -122,4 +132,4 @@ async function until(check, what, ms = 15000) {
     await new Promise(r => setTimeout(r, 150));
   }
 }
-module.exports = { start, until };
+module.exports = { start, until, onServer };

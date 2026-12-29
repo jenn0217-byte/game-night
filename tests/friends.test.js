@@ -1,12 +1,9 @@
 // Friends: what a new friend gets from an invite link, the game that waits for you, and a tap on an alert. No real alert is sent.
 'use strict';
 const { test, before, after } = require('node:test'),
-  assert = require('node:assert'),
-  fs = require('node:fs'),
-  path = require('node:path');
-const { start, until } = require('./helpers/app');
+  assert = require('node:assert');
+const { start, until, onServer } = require('./helpers/app');
 
-const FAKE_DB = fs.readFileSync(path.join(__dirname, 'helpers/fake-firestore.js'), 'utf8');
 const KEY = 'friendslinkfriendslink12',
   HOME = 'gn/testroom1234/',
   FAR = 'gn/otherroom1234/';
@@ -32,12 +29,7 @@ after(() => app.close());
 async function openWith(docs, { hash, kept } = {}) {
   const page = await app.open({
     ready: async page => {
-      await page.context().route(/firebase-app-compat/, route =>
-        route.fulfill({
-          contentType: 'text/javascript',
-          body: `${FAKE_DB};Object.assign(window.__db,${JSON.stringify(docs)})`,
-        }),
-      );
+      await onServer(page, docs);
       if (kept) await page.addInitScript(all => Object.assign(localStorage, all), kept);
     },
   });
@@ -86,12 +78,7 @@ test('a link gives the new friend the sender’s character and where alerts go, 
     const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
     return JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey));
   });
-  await page.context().route(/firebase-app-compat/, route =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `${FAKE_DB};Object.assign(window.__db,${JSON.stringify({ ...two, [`gn/${KEY}/meta/link`]: link })})`,
-    }),
-  );
+  await onServer(page, { ...two, [`gn/${KEY}/meta/link`]: link });
   await page.evaluate(key => {
     localStorage.setItem('gn-rooms', JSON.stringify([{ k: 'testroom1234', seat: 'p1' }]));
     window.before = true;
