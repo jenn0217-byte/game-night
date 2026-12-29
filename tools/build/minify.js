@@ -2,6 +2,7 @@
 'use strict';
 const terser = require('terser'),
   lightningcss = require('lightningcss');
+const { quickSelectors } = require('./quick-selectors');
 
 async function minifyScript(code, name) {
   try {
@@ -13,7 +14,13 @@ async function minifyScript(code, name) {
 }
 
 function minifyStyle(code, name) {
-  const out = lightningcss.transform({ filename: name, code: Buffer.from(code), minify: true, errorRecovery: true });
+  const out = lightningcss.transform({
+    filename: name,
+    code: Buffer.from(code),
+    minify: true,
+    errorRecovery: true,
+    visitor: quickSelectors,
+  });
   return out.code.toString();
 }
 module.exports = { minifyScript, minifyStyle };

@@ -106,7 +106,7 @@ html.dark .home-buttons.home-grid > button:not(:nth-child(1)) b {
   .wrap:has(#chx) {
     max-width: min(100%, 980px) !important;
   }
-  .wrap:has(#chx) > :first-child:not(#view) {
+  .wrap:has(#chx) > .top:not(#view) {
     display: none !important;
   }
   #chx.m3 {

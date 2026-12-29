@@ -300,7 +300,7 @@ document.addEventListener(
   true,
 );
 /* keep the picked person chip in view */
-new MutationObserver(() => {
+function showPickedPerson() {
   const c = document.querySelector('.gss-chips .gss-c.on');
   if (c) {
     const row = c.parentNode,
@@ -309,5 +309,9 @@ new MutationObserver(() => {
     else if (cl + c.offsetWidth > row.scrollLeft + row.clientWidth - 28 || cl < row.scrollLeft)
       row.scrollLeft = Math.max(0, cl - 4);
   }
-}).observe(document.getElementById('view') || document.body, { childList: true, subtree: false });
+}
+new MutationObserver(() => requestAnimationFrame(showPickedPerson)).observe(
+  document.getElementById('view') || document.body,
+  { childList: true, subtree: false },
+);
 return { view, strip, S };

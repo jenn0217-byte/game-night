@@ -366,7 +366,8 @@ window.lgCount = function (rows, then) {
       box-shadow: 0 -8px 12px -8px rgba(0, 0, 0, 0.18);
       z-index: 2;
     }
-    .lpsheet:has([data-act="life-again"]) .lpbreak tr.tot > * {
+    .lpsheet:has([data-act="life-again"]) .lpbreak tr.tot > th,
+    .lpsheet:has([data-act="life-again"]) .lpbreak tr.tot > td {
       position: sticky;
       bottom: 48px;
       background: #fff;

@@ -31,13 +31,20 @@ function deco() {
     if (c) setTimeout(() => rain(c.id), 900);
   }
 }
-new MutationObserver(() => {
+/* a new page is done at once, before it is measured and painted; smaller changes with the next picture */
+const lookWatch = new MutationObserver(changes => {
+  if (changes.some(change => change.target.id === 'view')) {
+    deco();
+    lookWatch.takeRecords();
+    return;
+  }
   if (dT) return;
   dT = requestAnimationFrame(() => {
     dT = 0;
     deco();
   });
-}).observe(document.body, { childList: true, subtree: true });
+});
+lookWatch.observe(document.body, { childList: true, subtree: true });
 /* the coin count you see is coins left to spend; tap it to open the shop */
 W.earned = W.coins;
 W.left = left;

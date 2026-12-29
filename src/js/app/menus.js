@@ -1,15 +1,14 @@
 (function () {
   const V = () => document.getElementById('view');
   let last = null,
-    first = true,
-    pend = false;
+    first = true;
   function foc(r) {
     const R = r.getBoundingClientRect(),
       c = R.left + R.width / 2;
     let best = null,
       bd = 1e9;
-    for (const t of r.children) {
-      const b = t.getBoundingClientRect();
+    const boxes = [...r.children].map(t => [t, t.getBoundingClientRect()]);
+    for (const [t, b] of boxes) {
       const d = Math.abs(b.left + b.width / 2 - c);
       const k = Math.min(d / (b.width || 1), 1.2);
       t.style.setProperty('--home-s', (1.05 - k * 0.13).toFixed(3));
@@ -67,8 +66,7 @@
     try {
       if (SoundState.muted) return;
       if (!AC) {
-        AC = new (window.AudioContext || window.webkitAudioContext)();
-        attempt(() => SoundState.acs.push(AC));
+        AC = sharedAudio();
         const n = (AC.sampleRate * 0.3) | 0;
         NB = AC.createBuffer(1, n, AC.sampleRate);
         const d = NB.getChannelData(0);
@@ -130,7 +128,7 @@
             { passive: true },
           );
         }
-        foc(r);
+        requestAnimationFrame(() => foc(r));
       });
     const home = !!v.querySelector(':scope>.hc');
     if (home) {
@@ -159,7 +157,7 @@
           ? 'stats'
           : ((v.firstElementChild && v.firstElementChild.className) || 'x').toString().split(' ')[0];
     if (!first && key !== last) {
-      whoosh();
+      requestAnimationFrame(() => setTimeout(whoosh)); // the page first, then its sound
       if (home) setTimeout(() => wave(v), 260);
     }
     first = false;
@@ -171,12 +169,12 @@
       setTimeout(arm, 300);
       return;
     }
-    new MutationObserver(() => {
-      if (!pend) {
-        pend = true;
-        requestAnimationFrame(deco);
-      }
-    }).observe(v, { childList: true });
+    /* at once, before the new page is measured and painted, so that the phone works its styles out only once */
+    const watch = new MutationObserver(() => {
+      deco();
+      watch.takeRecords();
+    });
+    watch.observe(v, { childList: true });
     deco();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);

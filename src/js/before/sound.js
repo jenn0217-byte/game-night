@@ -30,6 +30,9 @@ function sharedAudio() {
   return SoundState.context;
 }
 
+/* it takes a moment to make, so it is made as the finger comes down, before the tap that wants a sound */
+addEventListener('pointerdown', () => SoundState.muted || attempt(sharedAudio), { once: true, capture: true });
+
 function setMuted(on) {
   SoundState.muted = on;
   Saved.set('gn-mute', on ? '1' : '0');

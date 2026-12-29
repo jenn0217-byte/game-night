@@ -248,7 +248,7 @@ h2.sign-phone > .vbtag {
     transform: translateX(-50%);
     animation: none !important;
   }
-  html:root .arcsc:has(.arcadeFirst):not(:has(.rksong)) .thud > :not(.tmid) {
+  html:root .arcsc:has(.arcadeFirst):not(:has(.rksong)) .thud > .tav {
     display: none;
   }
 }
