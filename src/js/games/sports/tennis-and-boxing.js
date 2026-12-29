@@ -9,11 +9,11 @@ arcDefine('tennis', {
     '<path d="M8 4h22l6 30H2z" fill="#4A9E3F"/><path d="M19 4v30M5 19h28" stroke="#fff" stroke-width=".8"/><circle cx="26" cy="12" r="2.6" fill="#E9FF70"/><ellipse cx="12" cy="27" rx="4" ry="5" fill="none" stroke="#FF2D87" stroke-width="1.4"/>',
   ),
 
-  geo(S, u) {
+  geo(state, u) {
     // u 0 far baseline, 1 near
-    const H = S.H,
-      top = H * 0.2,
-      bot = H * 0.86,
+    const height = state.H,
+      top = height * 0.2,
+      bot = height * 0.86,
       y = top + (bot - top) * u,
       w = 0.55 + 0.45 * u;
     return { y, w };
@@ -30,14 +30,14 @@ arcDefine('boxing', {
     '#D00000',
     '<circle cx="19" cy="14" r="8" fill="#FFE0B8"/><circle cx="16" cy="13" r="1" fill="#333"/><circle cx="22" cy="13" r="1" fill="#333"/><ellipse cx="9" cy="27" rx="6" ry="5" fill="#FF2D87"/><ellipse cx="29" cy="27" rx="6" ry="5" fill="#3D7BFF"/>',
   ),
-  foe(S) {
-    S.f = {
-      hp: 60 + S.lvl * 25,
+  foe(state) {
+    state.f = {
+      hp: 60 + state.lvl * 25,
       st: 'idle',
       t: 1.2,
       side: 0,
       open: 0,
-      col: ['#3D7BFF', '#2BB673', '#9D4EDD', '#FF9F1C', '#1E2233'][S.lvl % 5],
+      col: ['#3D7BFF', '#2BB673', '#9D4EDD', '#FF9F1C', '#1E2233'][state.lvl % 5],
     };
   },
 });
@@ -125,7 +125,7 @@ const WII = (() => {
       pants: PANTS[c.pc ?? 0] || PANTS[0],
     };
   };
-  const sh = (hex, f) => {
+  const shade = (hex, f) => {
     const n = parseInt(hex.slice(1), 16);
     let r = n >> 16,
       g = (n >> 8) & 255,
@@ -133,68 +133,68 @@ const WII = (() => {
     const m = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
     return 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')';
   };
-  const ball = (c, x, y, r, hex) => {
-    const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-    g.addColorStop(0, sh(hex, 0.45));
-    g.addColorStop(0.6, hex);
-    g.addColorStop(1, sh(hex, -0.28));
-    c.fillStyle = g;
-    c.beginPath();
-    c.arc(x, y, r, 0, 7);
-    c.fill();
+  const ball = (ctx, x, y, r, hex) => {
+    const gradient = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    gradient.addColorStop(0, shade(hex, 0.45));
+    gradient.addColorStop(0.6, hex);
+    gradient.addColorStop(1, shade(hex, -0.28));
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 7);
+    ctx.fill();
   };
-  const capsule = (c, x, y, w, h, hex) => {
-    const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-    g.addColorStop(0, sh(hex, 0.25));
-    g.addColorStop(0.5, hex);
-    g.addColorStop(1, sh(hex, -0.25));
-    c.fillStyle = g;
-    c.beginPath();
-    c.roundRect(x - w / 2, y, w, h, Math.min(w, h) * 0.45);
-    c.fill();
+  const capsule = (ctx, x, y, w, h, hex) => {
+    const gradient = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    gradient.addColorStop(0, shade(hex, 0.25));
+    gradient.addColorStop(0.5, hex);
+    gradient.addColorStop(1, shade(hex, -0.25));
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y, w, h, Math.min(w, h) * 0.45);
+    ctx.fill();
   };
   /* h = height. hands: [[dx,dy],...] relative to shoulders (units of h) */
-  function back(c, x, y, h, p, o = {}) {
-    const C = col(p),
-      a = o.alpha ?? 1;
-    c.save();
-    c.globalAlpha = a;
-    c.fillStyle = 'rgba(0,0,0,.22)';
-    c.beginPath();
-    c.ellipse(x, y, h * 0.2, h * 0.04, 0, 0, 7);
-    c.fill();
-    const lean = o.lean || 0;
-    c.translate(x, y);
-    c.rotate(lean);
-    c.translate(-x, -y);
-    capsule(c, x - h * 0.07, y - h * 0.27, h * 0.1, h * 0.27, C.pants);
-    capsule(c, x + h * 0.07, y - h * 0.27, h * 0.1, h * 0.27, C.pants);
-    ball(c, x - h * 0.075, y - h * 0.01, h * 0.055, '#3A3A46');
-    ball(c, x + h * 0.075, y - h * 0.01, h * 0.055, '#3A3A46');
-    capsule(c, x, y - h * 0.6, h * 0.34, h * 0.36, C.shirt);
-    const hx = x + (o.headX || 0) * h,
+  function back(ctx, x, y, h, p, options = {}) {
+    const colors = col(p),
+      alpha = options.alpha ?? 1;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, h * 0.2, h * 0.04, 0, 0, 7);
+    ctx.fill();
+    const lean = options.lean || 0;
+    ctx.translate(x, y);
+    ctx.rotate(lean);
+    ctx.translate(-x, -y);
+    capsule(ctx, x - h * 0.07, y - h * 0.27, h * 0.1, h * 0.27, colors.pants);
+    capsule(ctx, x + h * 0.07, y - h * 0.27, h * 0.1, h * 0.27, colors.pants);
+    ball(ctx, x - h * 0.075, y - h * 0.01, h * 0.055, '#3A3A46');
+    ball(ctx, x + h * 0.075, y - h * 0.01, h * 0.055, '#3A3A46');
+    capsule(ctx, x, y - h * 0.6, h * 0.34, h * 0.36, colors.shirt);
+    const hx = x + (options.headX || 0) * h,
       hy = y - h * 0.78;
-    ball(c, hx - h * 0.2, hy + h * 0.01, h * 0.05, C.skin);
-    ball(c, hx + h * 0.2, hy + h * 0.01, h * 0.05, C.skin);
-    ball(c, hx, hy, h * 0.2, C.skin);
-    c.save();
-    c.beginPath();
-    c.arc(hx, hy, h * 0.205, 0, 7);
-    c.clip();
-    ball(c, hx, hy - h * 0.04, h * 0.215, C.hair);
-    c.restore();
+    ball(ctx, hx - h * 0.2, hy + h * 0.01, h * 0.05, colors.skin);
+    ball(ctx, hx + h * 0.2, hy + h * 0.01, h * 0.05, colors.skin);
+    ball(ctx, hx, hy, h * 0.2, colors.skin);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(hx, hy, h * 0.205, 0, 7);
+    ctx.clip();
+    ball(ctx, hx, hy - h * 0.04, h * 0.215, colors.hair);
+    ctx.restore();
     (
-      o.hands || [
+      options.hands || [
         [-0.22, 0.1],
         [0.22, 0.1],
       ]
     ).forEach(([dx, dy], k) => {
       const gx = x + dx * h,
         gy = y - h * 0.58 + dy * h;
-      if (o.gloves) ball(c, gx, gy, h * 0.12, k ? '#2E7BFF' : '#E0202E');
-      else ball(c, gx, gy, h * 0.06, C.skin);
+      if (options.gloves) ball(ctx, gx, gy, h * 0.12, k ? '#2E7BFF' : '#E0202E');
+      else ball(ctx, gx, gy, h * 0.06, colors.skin);
     });
-    c.restore();
+    ctx.restore();
   }
   function face(c, p, x, y, w, mood) {
     const im = sfImgBB(p, mood || 'happy');
@@ -202,53 +202,53 @@ const WII = (() => {
     const h = (w * im._h) / 200;
     c.drawImage(im, x - w / 2, y - h, w, h);
   }
-  function bg(c, H, k, fill) {
+  function bg(ctx, H, k, fill) {
     const i = img(k);
     if (!i) {
-      c.fillStyle = fill || '#5BB0F0';
-      c.fillRect(0, 0, 100, H);
+      ctx.fillStyle = fill || '#5BB0F0';
+      ctx.fillRect(0, 0, 100, H);
       return { Y: f => f * H };
     }
     const h = (100 * i.naturalHeight) / i.naturalWidth;
-    c.drawImage(i, 0, H - h, 100, h);
+    ctx.drawImage(i, 0, H - h, 100, h);
     return { Y: f => H - h + f * h, h };
   }
-  function bigText(c, t, x, y, s, c1, c2) {
+  function bigText(ctx, t, x, y, s, c1, c2) {
     if (/^#(FFD60A|FFE14A|FFB21F)$/i.test(c1) && /^#F0(8A12|5A12)$/i.test(c2)) {
       c1 = '#FF9CC8';
       c2 = '#E0317D';
     }
-    c.save();
-    c.font = mgFont(s, 900);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.lineJoin = 'round';
-    c.lineWidth = s * 0.34;
-    c.strokeStyle = '#fff';
-    c.strokeText(t, x, y);
-    c.lineWidth = s * 0.14;
-    c.strokeStyle = sh(c2, -0.35);
-    c.strokeText(t, x, y);
-    const g = c.createLinearGradient(0, y - s / 2, 0, y + s / 2);
-    g.addColorStop(0, c1);
-    g.addColorStop(1, c2);
-    c.fillStyle = g;
-    c.fillText(t, x, y);
-    c.restore();
+    ctx.save();
+    ctx.font = mgFont(s, 900);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = s * 0.34;
+    ctx.strokeStyle = '#fff';
+    ctx.strokeText(t, x, y);
+    ctx.lineWidth = s * 0.14;
+    ctx.strokeStyle = shade(c2, -0.35);
+    ctx.strokeText(t, x, y);
+    const gradient = ctx.createLinearGradient(0, y - s / 2, 0, y + s / 2);
+    gradient.addColorStop(0, c1);
+    gradient.addColorStop(1, c2);
+    ctx.fillStyle = gradient;
+    ctx.fillText(t, x, y);
+    ctx.restore();
   }
-  function panel(c, x, y, w, h) {
-    c.fillStyle = 'rgba(255,255,255,.92)';
-    c.strokeStyle = 'rgba(30,100,200,.55)';
-    c.lineWidth = 0.5;
-    c.beginPath();
-    c.roundRect(x, y, w, h, h * 0.4);
-    c.fill();
-    c.stroke();
+  function panel(ctx, x, y, w, h) {
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.strokeStyle = 'rgba(30,100,200,.55)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, h * 0.4);
+    ctx.fill();
+    ctx.stroke();
   }
   return { back, face, bg, bigText, panel, ball, col, img };
 })();
 
 (() => {
-  const D = ARC.derby;
-  if (!D) return;
+  const derby = ARC.derby;
+  if (!derby) return;
 })();

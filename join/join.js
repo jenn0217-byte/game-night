@@ -56,29 +56,29 @@
   const $ = s => box.querySelector(s),
     val = id => ($('#lj-' + id) || {}).value || '';
   function hint(id, text, bad) {
-    const h = $('#lj-' + id + '-h');
-    if (h) {
-      h.textContent = text;
-      h.className = 'lj-h' + (bad ? ' bad' : text && id === 'user' ? ' good' : '');
+    const element = $('#lj-' + id + '-h');
+    if (element) {
+      element.textContent = text;
+      element.className = 'lj-h' + (bad ? ' bad' : text && id === 'user' ? ' good' : '');
     }
   }
 
   /* Runs one button at a time and shows what went wrong in plain words */
   async function submit(work) {
-    const b = $('.lj-go'),
+    const element = $('.lj-go'),
       e = $('.lj-err'),
-      label = b.textContent;
-    if (b.disabled) return;
-    b.disabled = true;
-    b.textContent = 'One moment…';
+      label = element.textContent;
+    if (element.disabled) return;
+    element.disabled = true;
+    element.textContent = 'One moment…';
     e.textContent = '';
     try {
       await work();
-    } catch (x) {
-      if (box && box.contains(b)) {
-        b.disabled = false;
-        b.textContent = label;
-        e.textContent = x.message || 'That didn’t work. Try again.';
+    } catch (error) {
+      if (box && box.contains(element)) {
+        element.disabled = false;
+        element.textContent = label;
+        e.textContent = error.message || 'That didn’t work. Try again.';
       }
     }
   }
@@ -86,8 +86,8 @@
     $('form').addEventListener('input', () => {
       $('.lj-err').textContent = '';
     });
-    $('form').addEventListener('submit', e => {
-      e.preventDefault();
+    $('form').addEventListener('submit', event => {
+      event.preventDefault();
       submit(f);
     });
   };
@@ -113,7 +113,7 @@
       }
       if (app) await app.moveInvite(s.pkey);
       MINE.forEach(k => localStorage.removeItem(k));
-    forgetGames();
+      forgetGames();
       try {
         sessionStorage.removeItem('gn-active');
       } catch (error) {
@@ -199,10 +199,10 @@
     show(`<div class="lj-bar lj-in"><h1>Hi ${esc(app.name())}, pick a look</h1></div><div class="lj-look"><div class="lj-big"><img src="${PIC}look${n + 1}.webp" alt=""></div><div class="lj-four" role="group" aria-label="Looks">${LOOKS.map((_, i) => `<button data-ljlook="${i}" aria-label="Look ${i + 1}" aria-pressed="${i === n}"><img src="${PIC}look${i + 1}.webp" alt=""></button>`).join('')}</div>
       <button class="lj-b plain" data-ljgo="edit">Change hair, face and clothes</button><span class="lj-gap"></span><button class="lj-b" data-ljgo="play">Start playing</button></div>`);
     box.onclick = e => {
-      const p = e.target.closest('[data-ljlook]'),
+      const element = e.target.closest('[data-ljlook]'),
         g = e.target.closest('[data-ljgo]');
-      if (p) {
-        const i = +p.dataset.ljlook;
+      if (element) {
+        const i = +element.dataset.ljlook;
         look(i);
         $(`[data-ljlook="${i}"]`).focus();
       } else if (g) {
@@ -248,8 +248,8 @@
   };
   document.addEventListener(
     'click',
-    e => {
-      const eye = e.target.closest && e.target.closest('[data-ljeye]');
+    event => {
+      const eye = event.target.closest && event.target.closest('[data-ljeye]');
       if (eye) {
         const i = $('#lj-' + eye.dataset.ljeye),
           on = i.type === 'password';
@@ -258,11 +258,11 @@
         eye.setAttribute('aria-pressed', on);
         return;
       }
-      const b = e.target.closest && e.target.closest('[data-lj]');
-      if (!b) return;
-      e.preventDefault();
-      e.stopPropagation();
-      GO[b.dataset.lj]();
+      const button = event.target.closest && event.target.closest('[data-lj]');
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      GO[button.dataset.lj]();
     },
     true,
   );
@@ -298,10 +298,10 @@
         app.toast('You and ' + a.name + ' can play now.');
       }
       await A.dropAsk(id);
-    } catch (x) {
+    } catch (error) {
       inbox.push(a);
       app.redraw();
-      app.toast(x.message);
+      app.toast(error.message);
     }
   }
   function addFriend() {
@@ -335,12 +335,12 @@
   }
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target.closest && e.target.closest('[data-ljask]');
-      if (b) {
-        e.preventDefault();
-        e.stopPropagation();
-        answer(b.dataset.ljask, !!b.dataset.yes);
+    event => {
+      const button = event.target.closest && event.target.closest('[data-ljask]');
+      if (button) {
+        event.preventDefault();
+        event.stopPropagation();
+        answer(button.dataset.ljask, !!button.dataset.yes);
       }
     },
     true,

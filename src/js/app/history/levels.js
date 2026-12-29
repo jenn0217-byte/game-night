@@ -11,57 +11,58 @@ function lvl(x) {
   return { L, into: L < 50 ? left : 0, need: L < 50 ? need : 0, title: TITLES.find(t => L >= t[0])[1] };
 }
 const skillOf = t => {
-  const c = compute(),
-    m = c.my[t];
+  const stats = compute(),
+    m = stats.my[t];
   if (!m || m.n < RATE_N) return null;
   return Math.round(m.r);
 };
 function crowns() {
-  const c = compute();
-  if (c.memo.cr) return c.memo.cr;
-  const out = (c.memo.cr = {});
-  for (const e of c.ev) {
-    if (e.S === 0.5) continue;
-    const mine = e.S === 1,
-      r = c.R.find(x => x.k === e.room),
+  const stats = compute();
+  if (stats.memo.cr) return stats.memo.cr;
+  const out = (stats.memo.cr = {});
+  for (const item of stats.ev) {
+    if (item.S === 0.5) continue;
+    const mine = item.S === 1,
+      r = stats.R.find(x => x.k === item.room),
       // lost to the computer or to someone else at the big screen: the other person of the room did not win it
-      theirs = r && wonBy(e.g, r.o);
-    const who = mine ? 'me' : theirs ? e.room : 'other';
-    const cur = out[e.type];
+      theirs = r && wonBy(item.g, r.o);
+    const who = mine ? 'me' : theirs ? item.room : 'other';
+    const cur = out[item.type];
     if (cur && cur.who === who) {
       cur.def++;
-      cur.last = e.t;
+      cur.last = item.t;
     } else
-      out[e.type] = {
+      out[item.type] = {
         who,
-        name: mine ? nameOf(ME()) : theirs ? r.name : e.g.vb ? 'The computer' : 'Another player',
-        room: e.room,
-        since: e.t,
-        last: e.t,
+        name: mine ? nameOf(ME()) : theirs ? r.name : item.g.vb ? 'The computer' : 'Another player',
+        room: item.room,
+        since: item.t,
+        last: item.t,
         def: 0,
       };
   }
   return out;
 }
 function weekStart() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  const wd = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - wd);
-  return d.getTime();
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  const wd = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - wd);
+  return date.getTime();
 }
 function week() {
-  const c = compute(),
-    t0 = weekStart();
-  if (c.memo.wk && c.memo.wk.t0 === t0) return c.memo.wk.v;
+  const stats = compute(),
+    startTime = weekStart();
+  if (stats.memo.wk && stats.memo.wk.t0 === startTime) return stats.memo.wk.v;
   const rows = { '#me': { who: 'me', name: nameOf(ME()), w: 0 } };
-  for (const r of c.R) rows['r:' + r.k] = { who: r.k, name: r.name, w: 0 };
-  for (const e of c.ev) {
-    if (e.t < t0) continue;
-    if (e.S === 1) rows['#me'].w++;
+  for (const r of stats.R) rows['r:' + r.k] = { who: r.k, name: r.name, w: 0 };
+  for (const item of stats.ev) {
+    if (item.t < startTime) continue;
+    if (item.S === 1) rows['#me'].w++;
   }
   // everyone's own wins, also the ones without me, so both phones show the same numbers
-  for (const r of c.R) for (const g of r.games) if (fin(g) && ftOf(r.k, g) >= t0 && wonBy(g, r.o)) rows['r:' + r.k].w++;
+  for (const r of stats.R)
+    for (const game of r.games) if (fin(game) && ftOf(r.k, game) >= startTime && wonBy(game, r.o)) rows['r:' + r.k].w++;
   const list = Object.values(rows).sort((a, b) => b.w - a.w || (a.who === 'me' ? -1 : 1));
   let rank = 1;
   list.forEach((x, i) => {
@@ -74,15 +75,15 @@ function week() {
     rank: mine.rank,
     wins: mine.w,
     toFirst: mine.rank === 1 ? 0 : Math.max(1, list[0].w - mine.w),
-    ends: t0 + 7 * 864e5,
+    ends: startTime + 7 * 864e5,
   };
-  c.memo.wk = { t0, v };
+  stats.memo.wk = { t0: startTime, v };
   return v;
 }
 function rivalry(k) {
-  const c = compute(),
-    T = c.roomT[k] || { w: 0, l: 0, t: 0, last: [], types: {} },
-    r = c.R.find(x => x.k === k) || { name: 'Friend' };
+  const stats = compute(),
+    T = stats.roomT[k] || { w: 0, l: 0, t: 0, last: [], types: {} },
+    r = stats.R.find(x => x.k === k) || { name: 'Friend' };
   const n = T.w + T.l + T.t,
     d = T.w - T.l,
     last5 = T.last.slice(-5);
@@ -110,18 +111,20 @@ const api = {
   PRO,
   RATE_N,
   level() {
-    const c = compute();
-    return Object.assign(lvl(c.xp), {
-      xp: c.xp,
-      games: c.games,
-      wins: c.wins,
-      pro: Object.keys(c.my).filter(t => c.my[t].n >= RATE_N && Math.round(c.my[t].r) >= PRO).length,
+    const stats = compute();
+    return Object.assign(lvl(stats.xp), {
+      xp: stats.xp,
+      games: stats.games,
+      wins: stats.wins,
+      pro: Object.keys(stats.my).filter(t => stats.my[t].n >= RATE_N && Math.round(stats.my[t].r) >= PRO).length,
     });
   },
   gameEv(id) {
-    const c = compute();
+    const stats = compute();
     return (
-      c.ev.find(e => e.id === id && e.room === (c.R.find(r => r.act) || {}).k) || c.ev.find(e => e.id === id) || null
+      stats.ev.find(e => e.id === id && e.room === (stats.R.find(r => r.act) || {}).k) ||
+      stats.ev.find(e => e.id === id) ||
+      null
     );
   },
   col,

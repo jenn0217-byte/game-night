@@ -5,8 +5,8 @@
     let st = 0,
       had = null;
     {
-      const m = document.getElementById('modal'),
-        sh = m && !m.hidden ? m.querySelector('.sheet') : null;
+      const modal = document.getElementById('modal'),
+        sh = modal && !modal.hidden ? modal.querySelector('.sheet') : null;
       if (sh && ui.modal && ui.modal === last) {
         had = 1;
         st = sh.scrollTop;
@@ -15,10 +15,10 @@
     const r = next(...args);
     last = ui.modal || null;
     if (had && ui.modal) {
-      const sh = document.querySelector('#modal .sheet');
-      if (sh) {
-        sh.classList.add('gnstay');
-        if (st) sh.scrollTop = st;
+      const element = document.querySelector('#modal .sheet');
+      if (element) {
+        element.classList.add('gnstay');
+        if (st) element.scrollTop = st;
       }
     }
     return r;
@@ -39,21 +39,21 @@
     try {
       const h = holiday(),
         want = h ? HOL[h][2] : null,
-        cl = document.documentElement.classList,
-        fx = document.getElementById('holfx');
-      if (Object.values(HOL).every(x => cl.contains(x[2]) === (x[2] === want))) {
+        classList = document.documentElement.classList,
+        element = document.getElementById('holfx');
+      if (Object.values(HOL).every(x => classList.contains(x[2]) === (x[2] === want))) {
         if (!h) {
-          if (fx) fx.remove();
+          if (element) element.remove();
           return;
         }
-        if (fx && fx.dataset.h === h) {
+        if (element && element.dataset.h === h) {
           const hid = !(route.screen === 'home' && (typeof homeTab === 'undefined' || homeTab === 'play') && !ui.prof);
-          if (fx.hidden !== hid) fx.hidden = hid;
+          if (element.hidden !== hid) element.hidden = hid;
           return;
         }
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return next(...args);
   });

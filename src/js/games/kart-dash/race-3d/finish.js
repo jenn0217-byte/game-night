@@ -7,35 +7,36 @@
  * Levels: 0 off, 1 light (phone, 3-4 racers on TV), 2 full (TV 1-2 racers). Rim light
  * on drivers + karts, shiny toy karts.
  */
-function mkFin(R, T) {
-  if (!R.capabilities.isWebGL2) return null;
-  const HF = T.HalfFloatType,
-    sz = new T.Vector2(),
-    F = { err: 0 };
-  const mk = (w, h, o) => new T.WebGLRenderTarget(w, h, Object.assign({ type: HF, depthBuffer: false }, o || {}));
+function mkFin(renderer, THREE) {
+  if (!renderer.capabilities.isWebGL2) return null;
+  const halfFloatType = THREE.HalfFloatType,
+    sz = new THREE.Vector2(),
+    finish = { err: 0 };
+  const makeTarget = (w, h, o) =>
+    new THREE.WebGLRenderTarget(w, h, Object.assign({ type: halfFloatType, depthBuffer: false }, o || {}));
   let main = null,
     aoT = null,
-    b1 = null,
-    b2 = null,
+    blurA = null,
+    blurB = null,
     b3 = null,
-    c1 = null,
+    composed = null,
     c2 = null,
-    W0 = 0,
-    H0 = 0;
-  const quad = new T.Mesh(new T.PlaneGeometry(2, 2)),
-    qs = new T.Scene(),
-    qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    lastWidth = 0,
+    lastHeight = 0;
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)),
+    scene = new THREE.Scene(),
+    orthographicCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   quad.frustumCulled = false;
-  qs.add(quad);
+  scene.add(quad);
   const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
-  const sh = (u, f) =>
-    new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, depthTest: false, depthWrite: false });
-  const aoM = sh(
+  const makeShader = (u, f) =>
+    new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, depthTest: false, depthWrite: false });
+  const aoM = makeShader(
     {
       tD: { value: null },
-      uPI: { value: new T.Matrix4() },
-      uP: { value: new T.Matrix4() },
-      uTx: { value: new T.Vector2() },
+      uPI: { value: new THREE.Matrix4() },
+      uP: { value: new THREE.Matrix4() },
+      uTx: { value: new THREE.Vector2() },
       uR: { value: 0.3 },
       uK: { value: 1.0 },
     },
@@ -55,41 +56,41 @@ function mkFin(R, T) {
           occ += max(0., dot(N, Q) - .012 * -P.z - .004) / (q2 + .002) * max(0., 1. - q2 / (uR * uR * 4.)); }
         occ = clamp(1. - occ * uK * 1.2 / 10., 0., 1.); occ = mix(1., occ, smoothstep(40., 14., -P.z)); gl_FragColor = vec4(occ, occ, occ, 1.); }`,
   );
-  const brM = sh(
+  const brM = makeShader(
     { t: { value: null }, uTh: { value: 0.72 } },
     `varying vec2 vUv; uniform sampler2D t; uniform float uTh;
       void main(){ vec3 c = texture2D(t, vUv).rgb; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor = vec4(c * smoothstep(uTh, 1., l), 1.); }`,
   );
-  const cpM = sh(
+  const cpM = makeShader(
     { t: { value: null } },
     `varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.); }`,
   );
-  const blM = sh(
-    { t: { value: null }, uD: { value: new T.Vector2() } },
+  const blM = makeShader(
+    { t: { value: null }, uD: { value: new THREE.Vector2() } },
     `varying vec2 vUv; uniform sampler2D t; uniform vec2 uD;
       void main(){ vec3 c = texture2D(t, vUv).rgb * .2270270;
         c += (texture2D(t, vUv + uD * 1.3846153).rgb + texture2D(t, vUv - uD * 1.3846153).rgb) * .3162162;
         c += (texture2D(t, vUv + uD * 3.2307692).rgb + texture2D(t, vUv - uD * 3.2307692).rgb) * .0702703; gl_FragColor = vec4(c, 1.); }`,
   );
-  const coM = sh(
+  const coM = makeShader(
     {
       t: { value: null },
       tA: { value: null },
       tB: { value: null },
       tC: { value: null },
       tD: { value: null },
-      uPI: { value: new T.Matrix4() },
+      uPI: { value: new THREE.Matrix4() },
       uAO: { value: 0 },
       uBl: { value: 0.3 },
       uSat: { value: 1.08 },
-      uWm: { value: new T.Vector3(1.015, 1, 0.985) },
-      uTx: { value: new T.Vector2() },
-      uHz: { value: new T.Color('#eaf4ff') },
+      uWm: { value: new THREE.Vector3(1.015, 1, 0.985) },
+      uTx: { value: new THREE.Vector2() },
+      uHz: { value: new THREE.Color('#eaf4ff') },
       uHa: { value: 0.2 },
       uDof: { value: 0.6 },
       uD0: { value: 30 },
       uD1: { value: 80 },
-      uTint: { value: new T.Color('#7d88b8') },
+      uTint: { value: new THREE.Color('#7d88b8') },
     },
     `
       precision highp float; varying vec2 vUv; uniform sampler2D t, tA, tB, tC, tD; uniform mat4 uPI; uniform vec3 uHz, uTint; uniform float uHa, uDof, uD0, uD1, uAO, uBl, uSat; uniform vec3 uWm; uniform vec2 uTx;
@@ -109,37 +110,37 @@ function mkFin(R, T) {
   );
   const pass = (m, tgt) => {
     quad.material = m;
-    R.setRenderTarget(tgt);
-    R.render(qs, qc);
+    renderer.setRenderTarget(tgt);
+    renderer.render(scene, orthographicCamera);
   };
   const size = () => {
-    R.getDrawingBufferSize(sz);
+    renderer.getDrawingBufferSize(sz);
     const w = sz.x | 0,
       h = sz.y | 0;
-    if (w === W0 && h === H0 && main) return;
-    W0 = w;
-    H0 = h;
-    [main, aoT, b1, b2, b3, c1, c2].forEach(x => x && x.dispose());
-    main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true });
-    main.depthTexture = new T.DepthTexture(w, h);
-    main.depthTexture.type = T.FloatType;
+    if (w === lastWidth && h === lastHeight && main) return;
+    lastWidth = w;
+    lastHeight = h;
+    [main, aoT, blurA, blurB, b3, composed, c2].forEach(x => x && x.dispose());
+    main = new THREE.WebGLRenderTarget(w, h, { type: halfFloatType, samples: 4, depthBuffer: true });
+    main.depthTexture = new THREE.DepthTexture(w, h);
+    main.depthTexture.type = THREE.FloatType;
     main.isXRRenderTarget = true;
-    main.texture.colorSpace = T.SRGBColorSpace;
-    aoT = mk(w >> 1, h >> 1, { type: T.UnsignedByteType });
-    b1 = mk(w >> 2, h >> 2);
-    b2 = mk(w >> 2, h >> 2);
-    b3 = mk(w >> 3, h >> 3);
-    c1 = mk(w >> 2, h >> 2);
-    c2 = mk(w >> 2, h >> 2);
+    main.texture.colorSpace = THREE.SRGBColorSpace;
+    aoT = makeTarget(w >> 1, h >> 1, { type: THREE.UnsignedByteType });
+    blurA = makeTarget(w >> 2, h >> 2);
+    blurB = makeTarget(w >> 2, h >> 2);
+    b3 = makeTarget(w >> 3, h >> 3);
+    composed = makeTarget(w >> 2, h >> 2);
+    c2 = makeTarget(w >> 2, h >> 2);
   };
   // soft rim of light on drivers + karts; skips hair, brows, lashes, eyes, see-through parts
   const RIM = '#include <opaque_fragment>';
-  F.rim = m => {
+  finish.rim = m => {
     if (
       !m ||
       m.userData.kfRim ||
       /hair|brow|lash|eye|liner/i.test(m.name || '') ||
-      m.side === T.BackSide ||
+      m.side === THREE.BackSide ||
       m.transparent ||
       m.alphaTest > 0 ||
       m.alphaMap ||
@@ -147,9 +148,9 @@ function mkFin(R, T) {
     )
       return;
     m.userData.kfRim = 1;
-    const ob = m.onBeforeCompile;
+    const compileBefore = m.onBeforeCompile;
     m.onBeforeCompile = function (p, r) {
-      if (ob) ob.call(this, p, r);
+      if (compileBefore) compileBefore.call(this, p, r);
       if (p.fragmentShader.indexOf(RIM) < 0) return;
       p.fragmentShader = p.fragmentShader.replace(
         RIM,
@@ -157,80 +158,80 @@ function mkFin(R, T) {
           RIM,
       );
     };
-    const ck = m.customProgramCacheKey;
+    const cacheKey = m.customProgramCacheKey;
     m.customProgramCacheKey = function () {
-      return (ck ? ck.call(this) : '') + 'kfrim1';
+      return (cacheKey ? cacheKey.call(this) : '') + 'kfrim1';
     };
     m.needsUpdate = true;
   };
-  F.render = function (sc, cam, L, night) {
-    if (!L || F.err) return R.render(sc, cam);
+  finish.render = function (scene, cam, L, night) {
+    if (!L || finish.err) return renderer.render(scene, cam);
     try {
       size();
-      R.setRenderTarget(main);
-      R.render(sc, cam);
-      F.calls = R.info.render.calls;
-      F.tris = R.info.render.triangles;
+      renderer.setRenderTarget(main);
+      renderer.render(scene, cam);
+      finish.calls = renderer.info.render.calls;
+      finish.tris = renderer.info.render.triangles;
       if (L >= 2) {
         aoM.uniforms.tD.value = main.depthTexture;
         aoM.uniforms.uPI.value.copy(cam.projectionMatrixInverse);
         aoM.uniforms.uP.value.copy(cam.projectionMatrix);
-        aoM.uniforms.uTx.value.set(1 / W0, 1 / H0);
+        aoM.uniforms.uTx.value.set(1 / lastWidth, 1 / lastHeight);
         pass(aoM, aoT);
       }
       brM.uniforms.t.value = main.texture;
-      pass(brM, b1);
-      blM.uniforms.t.value = b1.texture;
-      blM.uniforms.uD.value.set(4 / W0, 0);
-      pass(blM, b2);
-      blM.uniforms.t.value = b2.texture;
-      blM.uniforms.uD.value.set(0, 4 / H0);
-      pass(blM, b1);
-      blM.uniforms.t.value = b1.texture;
-      blM.uniforms.uD.value.set(8 / W0, 0);
+      pass(brM, blurA);
+      blM.uniforms.t.value = blurA.texture;
+      blM.uniforms.uD.value.set(4 / lastWidth, 0);
+      pass(blM, blurB);
+      blM.uniforms.t.value = blurB.texture;
+      blM.uniforms.uD.value.set(0, 4 / lastHeight);
+      pass(blM, blurA);
+      blM.uniforms.t.value = blurA.texture;
+      blM.uniforms.uD.value.set(8 / lastWidth, 0);
       pass(blM, b3);
       blM.uniforms.t.value = b3.texture;
-      blM.uniforms.uD.value.set(0, 8 / H0);
-      pass(blM, b2);
+      blM.uniforms.uD.value.set(0, 8 / lastHeight);
+      pass(blM, blurB);
       cpM.uniforms.t.value = main.texture;
-      pass(cpM, c1);
-      blM.uniforms.t.value = c1.texture;
-      blM.uniforms.uD.value.set(3 / W0, 0);
+      pass(cpM, composed);
+      blM.uniforms.t.value = composed.texture;
+      blM.uniforms.uD.value.set(3 / lastWidth, 0);
       pass(blM, c2);
       blM.uniforms.t.value = c2.texture;
-      blM.uniforms.uD.value.set(0, 3 / H0);
-      pass(blM, c1);
-      const u = coM.uniforms;
-      u.t.value = main.texture;
-      u.tA.value = aoT.texture;
-      u.tB.value = b2.texture;
-      u.tC.value = c1.texture;
-      u.tD.value = main.depthTexture;
-      u.uPI.value.copy(cam.projectionMatrixInverse);
-      u.uTx.value.set(2 / W0, 2 / H0);
-      u.uAO.value = L >= 2 ? 0.5 : 0;
-      u.uHa.value = 0;
-      if (sc.fog && sc.fog.color)
-        u.uHz.value.copy(sc.fog.color).lerp(new T.Color(night ? '#000' : '#fff'), night ? 0 : 0.35);
-      u.uDof.value = 0;
-      u.uD0.value = LOOK.blurFrom;
-      u.uD1.value = LOOK.blurFull;
-      u.uBl.value = night ? 0.3 : 0.14;
-      u.uSat.value = night ? 1.08 : 1.14;
+      blM.uniforms.uD.value.set(0, 3 / lastHeight);
+      pass(blM, composed);
+      const uniforms = coM.uniforms;
+      uniforms.t.value = main.texture;
+      uniforms.tA.value = aoT.texture;
+      uniforms.tB.value = blurB.texture;
+      uniforms.tC.value = composed.texture;
+      uniforms.tD.value = main.depthTexture;
+      uniforms.uPI.value.copy(cam.projectionMatrixInverse);
+      uniforms.uTx.value.set(2 / lastWidth, 2 / lastHeight);
+      uniforms.uAO.value = L >= 2 ? 0.5 : 0;
+      uniforms.uHa.value = 0;
+      if (scene.fog && scene.fog.color)
+        uniforms.uHz.value.copy(scene.fog.color).lerp(new THREE.Color(night ? '#000' : '#fff'), night ? 0 : 0.35);
+      uniforms.uDof.value = 0;
+      uniforms.uD0.value = LOOK.blurFrom;
+      uniforms.uD1.value = LOOK.blurFull;
+      uniforms.uBl.value = night ? 0.3 : 0.14;
+      uniforms.uSat.value = night ? 1.08 : 1.14;
       {
         const w = night ? [1.015, 1, 0.985] : [1.045, 1, 0.93],
           lw = 0.2126 * w[0] + 0.7152 * w[1] + 0.0722 * w[2];
-        u.uWm.value.set(w[0] / lw, w[1] / lw, w[2] / lw);
+        uniforms.uWm.value.set(w[0] / lw, w[1] / lw, w[2] / lw);
       }
       // warmer, richer, same brightness
-      u.uTint.value.set(night ? '#5a4f8a' : '#7d88b8');
+      uniforms.uTint.value.set(night ? '#5a4f8a' : '#7d88b8');
       pass(coM, null);
-    } catch (e) {
-      F.err = 1;
-      console.warn('kv3 finish off', e);
-      R.setRenderTarget(null);
-      R.render(sc, cam);
+    } catch (error) {
+      finish.err = 1;
+      console.warn('kv3 finish off', error);
+      renderer.setRenderTarget(null);
+      renderer.render(scene, cam);
     }
   };
-  return F;
+  return finish;
 }

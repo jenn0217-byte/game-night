@@ -1,125 +1,125 @@
 /* Retro Soccer: chances, goals and full time */
-Z.nextChance = function (S) {
-  if (S.ci >= S.list.length) return this.fullTime(S);
-  const ch = S.list[S.ci++];
-  if (S.half === 1 && S.ci > S.list.length / 2) {
-    S.half = 2;
+Z.nextChance = function (state) {
+  if (state.ci >= state.list.length) return this.fullTime(state);
+  const chance = state.list[state.ci++];
+  if (state.half === 1 && state.ci > state.list.length / 2) {
+    state.half = 2;
     playMatchEffect('beep', { pitch: 1.6 });
-    S.ph = 'half';
-    S.gr = S.t;
-    S.ci--;
+    state.ph = 'half';
+    state.gr = state.t;
+    state.ci--;
     this.tick(
-      S,
+      state,
       'HALF TIME',
-      `${S.M.my.name} ${S.M.sc[0]} - ${S.M.sc[1]} ${S.M.op.name} · shots ${S.stat.sh[0]}-${S.stat.sh[1]}`,
+      `${state.M.my.name} ${state.M.sc[0]} - ${state.M.sc[1]} ${state.M.op.name} · shots ${state.stat.sh[0]}-${state.stat.sh[1]}`,
     );
     playMatchEffect('beep', { pitch: 1.6 });
     return;
   }
-  S.ch = Object.assign({}, ch);
-  S.min = ch.min;
-  this.place(S);
-  const nmT = ch.t ? S.M.op.name : S.M.my.name,
-    U = String(nmT).toUpperCase();
-  if (S.ci === S.list.length && Math.abs(S.M.sc[0] - S.M.sc[1]) <= 1) {
+  state.ch = Object.assign({}, chance);
+  state.min = chance.min;
+  this.place(state);
+  const nmT = chance.t ? state.M.op.name : state.M.my.name,
+    teamName = String(nmT).toUpperCase();
+  if (state.ci === state.list.length && Math.abs(state.M.sc[0] - state.M.sc[1]) <= 1) {
     this.tick(
-      S,
-      `LAST CHANCE! ${U} ${ch.k === 'fk' ? 'WIN A FREE KICK' : ch.k === 'corner' ? 'WIN A CORNER' : 'GO FOR IT'}`,
+      state,
+      `LAST CHANCE! ${teamName} ${chance.k === 'fk' ? 'WIN A FREE KICK' : chance.k === 'corner' ? 'WIN A CORNER' : 'GO FOR IT'}`,
     );
-    S.ph = 'pre';
-    S.gr = S.t;
-    S.last = 1;
+    state.ph = 'pre';
+    state.gr = state.t;
+    state.last = 1;
     return;
   }
   this.tick(
-    S,
-    ch.k === 'fk'
-      ? `${U} WIN A FREE KICK`
-      : ch.k === 'corner'
-        ? `${U} WIN A CORNER`
-        : S.rnd() < 0.5
-          ? `${U} HAVE IT IN MIDFIELD`
-          : `${U} BREAK FORWARD`,
+    state,
+    chance.k === 'fk'
+      ? `${teamName} WIN A FREE KICK`
+      : chance.k === 'corner'
+        ? `${teamName} WIN A CORNER`
+        : state.rnd() < 0.5
+          ? `${teamName} HAVE IT IN MIDFIELD`
+          : `${teamName} BREAK FORWARD`,
   );
-  S.ph = 'pre';
-  S.gr = S.t;
+  state.ph = 'pre';
+  state.gr = state.t;
 };
-Z.endChance = function (S, txt, sub, ok) {
-  if (S.ph !== 'play' && S.ph !== 'pen') return;
-  S.ph = 'after';
-  S.gr = S.t;
-  S.res = { txt, sub: sub || '', t: S.t, ok: !!ok };
-  S.tg = null;
-  S.shot = null;
-  S.in = [{}, {}];
+Z.endChance = function (state, txt, sub, ok) {
+  if (state.ph !== 'play' && state.ph !== 'pen') return;
+  state.ph = 'after';
+  state.gr = state.t;
+  state.res = { txt, sub: sub || '', t: state.t, ok: !!ok };
+  state.tg = null;
+  state.shot = null;
+  state.in = [{}, {}];
 };
-Z.goal = function (S, t, how) {
-  S.M.sc[t]++;
-  const sc = S.P[S.ball.kp] || { nm: '?' };
-  S.ph = 'after';
-  S.gr = S.t;
-  const H1 = S.shot || S.lastShot,
-    dd = H1 ? H1.dist : 0,
+Z.goal = function (state, t, how) {
+  state.M.sc[t]++;
+  const sc = state.P[state.ball.kp] || { nm: '?' };
+  state.ph = 'after';
+  state.gr = state.t;
+  const shot = state.shot || state.lastShot,
+    dd = shot ? shot.dist : 0,
     line =
       how ||
       (dd >= 24
         ? 'what a strike!'
         : dd && dd < 9
           ? 'tap in'
-          : S.woodT && S.t - S.woodT < 3
+          : state.woodT && state.t - state.woodT < 3
             ? 'in off the rebound'
             : '');
-  S.res = { txt: 'GOAL!', sub: `${sc.nm} ${S.min}'${line ? ' · ' + line : ''}`, t: S.t, ok: 1, goal: 1 };
-  S.cel = { i: sc.i, t: S.t, team: t };
+  state.res = { txt: 'GOAL!', sub: `${sc.nm} ${state.min}'${line ? ' · ' + line : ''}`, t: state.t, ok: 1, goal: 1 };
+  state.cel = { i: sc.i, t: state.t, team: t };
   playMatchEffect('swish');
   playMatchEffect('whoosh', { vol: 0.7 });
   playMatchEffect('thunk');
   HAP('heavy');
-  const H0 = S.shot || S.lastShot;
-  S.lastFar = H0 ? H0.dist : 0;
-  if (!S.live && !S.tv && t === 0) {
+  const lastShot = state.shot || state.lastShot;
+  state.lastFar = lastShot ? lastShot.dist : 0;
+  if (!state.live && !state.tv && t === 0) {
     const R = RECK.get();
-    if (H0 && H0.dist > (R.far || 0) && H0.dist >= 12) {
-      R.far = H0.dist;
+    if (lastShot && lastShot.dist > (R.far || 0) && lastShot.dist >= 12) {
+      R.far = lastShot.dist;
       RECK.set(R);
-      S.pop = { t: S.t, txt: `Longest goal: ${H0.dist} m` };
+      state.pop = { t: state.t, txt: `Longest goal: ${lastShot.dist} m` };
     }
   }
-  S._rw = 1;
-  S.shot = null;
-  S.tg = null;
+  state._rw = 1;
+  state.shot = null;
+  state.tg = null;
 };
-Z.endMatch = function (S) {
-  const a = S.M.sc[0],
-    b = S.M.sc[1];
-  if (a === b && (S.live || S.tv || S.cfg.ko) && !S.pens) {
-    S.pens = { n: [0, 0], k: [0, 0], i: 0 };
-    S.ph = 'half';
-    S.gr = S.t;
-    this.tick(S, 'PENALTIES!', 'Five each, then sudden death');
+Z.endMatch = function (state) {
+  const homeGoals = state.M.sc[0],
+    awayGoals = state.M.sc[1];
+  if (homeGoals === awayGoals && (state.live || state.tv || state.cfg.ko) && !state.pens) {
+    state.pens = { n: [0, 0], k: [0, 0], i: 0 };
+    state.ph = 'half';
+    state.gr = state.t;
+    this.tick(state, 'PENALTIES!', 'Five each, then sudden death');
     return;
   }
-  S.ph = 'ft';
-  S.gr = S.t;
-  S.final = 1;
-  const w = a > b ? 0 : b > a ? 1 : -1;
-  S.res = {
+  state.ph = 'ft';
+  state.gr = state.t;
+  state.final = 1;
+  const w = homeGoals > awayGoals ? 0 : awayGoals > homeGoals ? 1 : -1;
+  state.res = {
     txt: 'FULL TIME',
-    sub: `${S.M.my.name} ${a} - ${b} ${S.M.op.name}${S.pens ? ` (pens ${S.pens.k[0]}-${S.pens.k[1]})` : ` · shots ${S.stat.sh[0]}-${S.stat.sh[1]}`}`,
-    t: S.t,
-    ok: w === S.me,
+    sub: `${state.M.my.name} ${homeGoals} - ${awayGoals} ${state.M.op.name}${state.pens ? ` (pens ${state.pens.k[0]}-${state.pens.k[1]})` : ` · shots ${state.stat.sh[0]}-${state.stat.sh[1]}`}`,
+    t: state.t,
+    ok: w === state.me,
     fin: 1,
   };
-  S.liveRes = { a, b, w: S.pens ? (S.pens.k[0] > S.pens.k[1] ? 0 : 1) : w };
-  playMatchEffect(w === S.me ? 'win' : w < 0 ? 'ding' : 'lose');
-  if (!S.live && !S.tv) {
+  state.liveRes = { a: homeGoals, b: awayGoals, w: state.pens ? (state.pens.k[0] > state.pens.k[1] ? 0 : 1) : w };
+  playMatchEffect(w === state.me ? 'win' : w < 0 ? 'ding' : 'lose');
+  if (!state.live && !state.tv) {
     const R = RECK.get();
-    if (a - b > (R.win || 0)) {
-      R.win = a - b;
-      S.pop = { t: S.t, txt: `Biggest win: ${a}-${b}` };
+    if (homeGoals - awayGoals > (R.win || 0)) {
+      R.win = homeGoals - awayGoals;
+      state.pop = { t: state.t, txt: `Biggest win: ${homeGoals}-${awayGoals}` };
     }
-    if (a > (R.gf || 0)) R.gf = a;
-    if (!b) R.cs = (R.cs || 0) + 1;
+    if (homeGoals > (R.gf || 0)) R.gf = homeGoals;
+    if (!awayGoals) R.cs = (R.cs || 0) + 1;
     RECK.set(R);
   }
 };

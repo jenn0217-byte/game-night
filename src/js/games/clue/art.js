@@ -51,7 +51,7 @@ Object.assign(WPN, {
     ['M0-.8v-1.2M0-2.4c-.9-.8-.2-1.8 0-2.2c.2.4.9 1.4 0 2.2', 0.8],
   ],
 });
-const wGlyph = (i, g) => kqWpnArt(i, g);
+const wGlyph = (i, game) => kqWpnArt(i, game);
 /* a glossy pawn, side view, for cards, pickers and avatars */
 function kqPawn(col) {
   const o = 'stroke="#000" stroke-opacity=".32" stroke-width=".8"';
@@ -61,14 +61,14 @@ const CKIND = {
   manor: ['desk', 'hall', 'lounge', 'library', 'dining', 'billiard', 'plants', 'ballroom', 'kitchen'],
   apt: ['a_office', 'a_living', 'a_balcony', 'a_closet', 'a_kitchen', 'a_lavi', 'a_bath', 'a_gothic', 'a_retro'],
 };
-const ckind = (g, i) => (CKIND[g && g.theme] || CKIND.manor)[i];
+const ckind = (game, i) => (CKIND[game && game.theme] || CKIND.manor)[i];
 const f1 = v => +(+v).toFixed(1);
 /*
  * saved-state fix: the store merges nested objects, so an object we mean to replace (a move, an
  * offer, an event card) keeps old keys unless they are cleared. rplc sets every old key that the new
  * object leaves out to null, recursively.
  */
-function rplc(g, patch, keys) {
+function rplc(game, patch, keys) {
   const fill = (o, n) => {
     if (!o || !n || typeof o !== 'object' || typeof n !== 'object' || Array.isArray(o) || Array.isArray(n)) return;
     Object.keys(o).forEach(k => {
@@ -77,7 +77,7 @@ function rplc(g, patch, keys) {
     });
   };
   (keys || []).forEach(k => {
-    if (patch && k in patch) fill(g && g[k], patch[k]);
+    if (patch && k in patch) fill(game && game[k], patch[k]);
   });
   return patch;
 }
@@ -213,11 +213,11 @@ let KQ_ART = {};
 function kqArt(...args) {
   return throughSteps(kqArt, plainKqArt, args);
 }
-function plainKqArt(g) {
-  const th = g.theme || 'manor',
+function plainKqArt(game) {
+  const theme = game.theme || 'manor',
     SY = kqSYq(),
     ISY = (1 / SY).toFixed(4),
-    key = 'v4:' + th + ':' + SY + ':' + g.cats.r.join('|');
+    key = 'v4:' + theme + ':' + SY + ':' + game.cats.r.join('|');
   if (!KQ_ART[key] && Object.keys(KQ_ART).length > 3) KQ_ART = {};
   if (KQ_ART[key]) return KQ_ART[key];
   const W = BC * CU + CPAD * 2,
@@ -240,30 +240,30 @@ function plainKqArt(g) {
           ? `<ellipse cx="${x + CU / 2}" cy="${y + CU / 2}" rx="2.6" ry="${f1(2.6 / SY)}" fill="#fff" opacity=".55"/>`
           : '');
     }
-  ROOMS.forEach((R, i) => {
-    const x = CPAD + R.c * CU,
-      y = CPAD + R.r * CU,
-      w = R.w * CU,
-      h = R.h * CU,
-      kd = ckind(g, i);
+  ROOMS.forEach((room, i) => {
+    const x = CPAD + room.c * CU,
+      y = CPAD + room.r * CU,
+      w = room.w * CU,
+      h = room.h * CU,
+      cardKind = ckind(game, i);
 
     rooms +=
       `<g transform="translate(${x},${y})">` +
-      ((window.GameArt || {})['cr_' + kd]
-        ? `<rect width="${w}" height="${h}" fill="#3A2416"/><g transform="translate(0,-3) scale(1,${ISY})"><image href="${GameArt['cr_' + kd]}" x="-3" y="0" width="${w + 6}" height="${f1((h + 6) * SY)}" preserveAspectRatio="xMidYMid slice"/></g>`
-        : `<rect width="${w}" height="${h}" fill="url(#kqp-${kd})"/><rect width="${w}" height="${h}" fill="url(#kq-wall)"/>${kqFurn(kd, w, h)}`);
+      ((window.GameArt || {})['cr_' + cardKind]
+        ? `<rect width="${w}" height="${h}" fill="#3A2416"/><g transform="translate(0,-3) scale(1,${ISY})"><image href="${GameArt['cr_' + cardKind]}" x="-3" y="0" width="${w + 6}" height="${f1((h + 6) * SY)}" preserveAspectRatio="xMidYMid slice"/></g>`
+        : `<rect width="${w}" height="${h}" fill="url(#kqp-${cardKind})"/><rect width="${w}" height="${h}" fill="url(#kq-wall)"/>${kqFurn(cardKind, w, h)}`);
     if (PASSAGE[i] != null) {
-      const px = R.c === 0 ? 2 : w - 14,
+      const px = room.c === 0 ? 2 : w - 14,
         py = h - 12;
       rooms += `<g transform="translate(${px},${py})"><rect width="12" height="10" rx="1" fill="#2A1A10"/>${[0, 1, 2, 3].map(s => `<rect x="${1 + s * 0.6}" y="${1.4 + s * 2}" width="${f1(10 - s * 1.2)}" height="1.4" fill="#C9A86A" opacity="${(1 - s * 0.2).toFixed(2)}"/>`).join('')}</g>`;
     }
     {
-      const Q = kqPlq(g, i);
+      const Q = kqPlq(game, i);
       rooms += `<g class="kqplq" data-r="${i}" data-box="${w},${h}" transform="translate(${f1(w / 2)},${Q.y0}) scale(1,${ISY})"><rect x="${f1(-Q.pw / 2)}" y="0" width="${f1(Q.pw)}" height="${f1(Q.ph)}" rx="2" fill="#140E0A" opacity=".9"/><rect x="${f1(-Q.pw / 2 + 0.7)}" y=".7" width="${f1(Q.pw - 1.4)}" height="${f1(Q.ph - 1.4)}" rx="1.5" fill="none" stroke="#E2B84A" stroke-width=".6"/>${Q.ln.map((t, k) => `<text y="${f1(Q.pad + Q.lh * k + Q.fs * 0.8)}" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${f1(Q.fs)}"${Q.tl(t) ? ` textLength="${Q.tl(t)}" lengthAdjust="spacingAndGlyphs"` : ''} fill="#FFF1C4">${t}</text>`).join('')}</g></g>`;
     }
     walls += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#2A1A10" stroke-width="2.2"/>`;
-    R.doors.forEach(([r, c]) => {
-      const side = r < R.r ? 't' : r >= R.r + R.h ? 'b' : c < R.c ? 'l' : 'r';
+    room.doors.forEach(([r, c]) => {
+      const side = r < room.r ? 't' : r >= room.r + room.h ? 'b' : c < room.c ? 'l' : 'r';
       const dx = CPAD + c * CU,
         dy = CPAD + r * CU;
       const [gx, gy, gw, gh] =
@@ -274,7 +274,7 @@ function plainKqArt(g) {
             : side === 'l'
               ? [dx + CU - 1.4, dy + 1.4, 2.8, CU - 2.8]
               : [dx - 1.4, dy + 1.4, 2.8, CU - 2.8];
-      walls += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="${kqFloor(kd)[0]}"/>`;
+      walls += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="${kqFloor(cardKind)[0]}"/>`;
       mats += `<rect x="${dx + 1.6}" y="${dy + 1.6}" width="${CU - 3.2}" height="${CU - 3.2}" rx="1" fill="#8C3A2A" opacity=".85"/><rect x="${dx + 2.6}" y="${dy + 2.6}" width="${CU - 5.2}" height="${CU - 5.2}" rx=".6" fill="none" stroke="#E2B84A" stroke-width=".4"/>`;
     });
   });
@@ -291,8 +291,8 @@ function plainKqArt(g) {
   return KQ_ART[key];
 }
 /* flat texture for card pictures (no shared ids, so cards render anywhere) */
-function kqTex(kd, w, h) {
-  const [, b, t] = kqFloor(kd);
+function kqTex(cardKind, w, h) {
+  const [, b, t] = kqFloor(cardKind);
   let o = '';
   if (t === 'plank')
     for (let y = 5; y < h; y += 5) o += `<path d="M0 ${y - 0.4}H${w}" stroke="${b}" stroke-width=".5"/>`;
@@ -307,10 +307,10 @@ function kqTex(kd, w, h) {
   return o;
 }
 /* a single room as a picture (cards, scene) */
-function kqRoomPic(g, i) {
+function kqRoomPic(game, i) {
   const R = ROOMS[i],
     w = R.w * CU,
     h = R.h * CU,
-    kd = ckind(g, i);
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" class="kq-rpic" aria-hidden="true">${(window.GameArt || {})['cr_' + kd] ? `<image href="${GameArt['cr_' + kd]}" x="-2" y="-2" width="${w + 4}" height="${h + 4}" preserveAspectRatio="xMidYMid slice"/>` : `<rect width="${w}" height="${h}" fill="${kqFloor(kd)[0]}"/>${kqTex(kd, w, h)}<rect width="${w}" height="${h}" fill="url(#kq-wall)"/>${kqFurn(kd, w, h)}`}</svg>`;
+    cardKind = ckind(game, i);
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" class="kq-rpic" aria-hidden="true">${(window.GameArt || {})['cr_' + cardKind] ? `<image href="${GameArt['cr_' + cardKind]}" x="-2" y="-2" width="${w + 4}" height="${h + 4}" preserveAspectRatio="xMidYMid slice"/>` : `<rect width="${w}" height="${h}" fill="${kqFloor(cardKind)[0]}"/>${kqTex(cardKind, w, h)}<rect width="${w}" height="${h}" fill="url(#kq-wall)"/>${kqFurn(cardKind, w, h)}`}</svg>`;
 }

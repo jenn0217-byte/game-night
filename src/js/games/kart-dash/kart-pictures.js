@@ -613,9 +613,9 @@ window.KartPictureKit = {
  * vehicle-frame pixels (640x550 render space) or null while it is made.
  */
 (function () {
-  const R = (window.KartRides = {});
-  const S = 0.6,
-    RS = 0.5,
+  const rides = (window.KartRides = {});
+  const fit = 0.6,
+    smallScale = 0.5,
     PT = 200,
     W0 = 640,
     H0 = Math.floor(640 * 0.86);
@@ -630,7 +630,7 @@ window.KartPictureKit = {
   };
   const YAWS = [-28, -21, -14, -7, 0, 7, 14, 21, 28];
   const root = () => window.models3dRoot || '/';
-  let G = null,
+  let kit = null,
     T = null,
     ready = null,
     ren = null,
@@ -645,24 +645,24 @@ window.KartPictureKit = {
   function boot() {
     if (ready) return ready;
     ready = (async () => {
-      G = window.Models3d
+      kit = window.Models3d
         ? await window.Models3d()
         : await import('/games/gn3d.js').then(m => (m.canWebGL() ? m.init() : null));
-      if (!G) throw new Error('no 3D');
-      T = G.T;
-      const cv = document.createElement('canvas');
-      ren = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      if (!kit) throw new Error('no 3D');
+      T = kit.T;
+      const canvas = document.createElement('canvas');
+      ren = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
       ren.outputColorSpace = T.SRGBColorSpace;
       ren.setPixelRatio(1);
-      ren.setSize(Math.round(W0 * RS), Math.round((H0 + PT) * RS), false);
+      ren.setSize(Math.round(W0 * smallScale), Math.round((H0 + PT) * smallScale), false);
       ren.setClearColor(0, 0);
       scene = new T.Scene();
-      G.lights(scene);
+      kit.lights(scene);
       grp = new T.Group();
       scene.add(grp);
       const el = (17 * Math.PI) / 180,
-        sz = 3.35 * S,
-        tz = 0.55 * S;
+        sz = 3.35 * fit,
+        tz = 0.55 * fit;
       cam = new T.OrthographicCamera(
         -sz / 2,
         sz / 2,
@@ -684,25 +684,25 @@ window.KartPictureKit = {
   }
   async function vehicle(k) {
     if (!glb[k])
-      glb[k] = G.Loader.loadAsync(root() + 'veh/' + k + '.glb?v=1').then(g => {
-        const o = g.scene;
-        o.scale.setScalar(S);
-        o.rotation.y = Math.PI;
-        o.traverse(m => {
+      glb[k] = kit.Loader.loadAsync(root() + 'veh/' + k + '.glb?v=1').then(game => {
+        const scene = game.scene;
+        scene.scale.setScalar(fit);
+        scene.rotation.y = Math.PI;
+        scene.traverse(m => {
           if (!m.isMesh) return;
           const ms = Array.isArray(m.material) ? m.material : [m.material];
           for (const q of ms) q.colorWrite = false;
           m.renderOrder = -10;
         });
-        return o;
+        return scene;
       });
     return glb[k];
   }
   let emo = null;
-  async function emotes(P) {
+  async function emotes(figure) {
     if (!emo)
       emo = import(root() + 'games/gnemote.js?v=3').then(m => {
-        m.install(G, P);
+        m.install(kit, figure);
         return m;
       });
     return emo;
@@ -710,26 +710,26 @@ window.KartPictureKit = {
   // one racer x one vehicle: all 9 angles, cropped tight
   async function build(ch, k) {
     const cfg = VEH[k] || VEH.kart;
-    await G.preload(ch);
-    const P = G.make(ch);
-    await emotes(P);
+    await kit.preload(ch);
+    const figure = kit.make(ch);
+    await emotes(figure);
     const v = await vehicle(k);
     grp.add(v);
-    if (P.shadow) P.shadow.visible = false;
-    grp.add(P.root);
-    P.play(cfg.clip, { fade: 0 });
-    P.update(0.5);
-    P.root.position.set(0, 0, 0);
-    P.root.rotation.set(0, 0, 0);
+    if (figure.shadow) figure.shadow.visible = false;
+    grp.add(figure.root);
+    figure.play(cfg.clip, { fade: 0 });
+    figure.update(0.5);
+    figure.root.position.set(0, 0, 0);
+    figure.root.rotation.set(0, 0, 0);
     grp.rotation.set(0, 0, 0);
     grp.updateMatrixWorld(true);
-    const hp = P.bones.hips.getWorldPosition(new T.Vector3());
-    P.root.position.add(new T.Vector3(0, S * cfg.seat[0] + 0.06, S * cfg.seat[1]).sub(hp));
+    const position = figure.bones.hips.getWorldPosition(new T.Vector3());
+    figure.root.position.add(new T.Vector3(0, fit * cfg.seat[0] + 0.06, fit * cfg.seat[1]).sub(position));
     const base = {};
-    for (const n of ['spine', 'chest', 'head']) if (P.bones[n]) base[n] = P.bones[n].quaternion.clone();
+    for (const n of ['spine', 'chest', 'head']) if (figure.bones[n]) base[n] = figure.bones[n].quaternion.clone();
     const out = {};
     for (const yaw of YAWS) {
-      for (const n in base) P.bones[n].quaternion.copy(base[n]);
+      for (const n in base) figure.bones[n].quaternion.copy(base[n]);
       grp.rotation.y = (yaw * Math.PI) / 180;
       grp.updateMatrixWorld(true);
       const L = yaw / 28,
@@ -743,28 +743,28 @@ window.KartPictureKit = {
         b.quaternion.premultiply(pq.clone().invert().multiply(r).multiply(pq));
         b.updateMatrixWorld(true);
       };
-      rotW(P.bones.spine, fw, -L * 10 * rad * 0.6);
-      rotW(P.bones.chest, fw, -L * 10 * rad * 0.4);
-      rotW(P.bones.head, up, L * 16 * rad);
-      rotW(P.bones.head, fw, L * 10 * rad * 0.3);
+      rotW(figure.bones.spine, fw, -L * 10 * rad * 0.6);
+      rotW(figure.bones.chest, fw, -L * 10 * rad * 0.4);
+      rotW(figure.bones.head, up, L * 16 * rad);
+      rotW(figure.bones.head, fw, L * 10 * rad * 0.3);
       grp.updateMatrixWorld(true);
       ren.render(scene, cam);
       const src = ren.domElement,
-        w = src.width,
-        h = src.height,
-        c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const x = c.getContext('2d', { willReadFrequently: true });
-      x.drawImage(src, 0, 0);
-      const d = x.getImageData(0, 0, w, h).data;
-      let x0 = w,
-        y0 = h,
+        width = src.width,
+        height = src.height,
+        canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(src, 0, 0);
+      const d = ctx.getImageData(0, 0, width, height).data;
+      let x0 = width,
+        y0 = height,
         x1 = -1,
         y1 = -1;
-      for (let yy = 0; yy < h; yy++)
-        for (let xx = 0; xx < w; xx++)
-          if (d[(yy * w + xx) * 4 + 3] > 8) {
+      for (let yy = 0; yy < height; yy++)
+        for (let xx = 0; xx < width; xx++)
+          if (d[(yy * width + xx) * 4 + 3] > 8) {
             if (xx < x0) x0 = xx;
             if (xx > x1) x1 = xx;
             if (yy < y0) y0 = yy;
@@ -779,12 +779,12 @@ window.KartPictureKit = {
         q = document.createElement('canvas');
       q.width = cw;
       q.height = chh;
-      q.getContext('2d').drawImage(c, x0, y0, cw, chh, 0, 0, cw, chh);
-      out[yaw] = { cv: q, x: x0 / RS, y: y0 / RS - PT, w: cw / RS, h: chh / RS };
+      q.getContext('2d').drawImage(canvas, x0, y0, cw, chh, 0, 0, cw, chh);
+      out[yaw] = { cv: q, x: x0 / smallScale, y: y0 / smallScale - PT, w: cw / smallScale, h: chh / smallScale };
     }
     grp.remove(v);
-    grp.remove(P.root);
-    attempt(() => P.dispose());
+    grp.remove(figure.root);
+    attempt(() => figure.dispose());
     return out;
   }
   function pump() {
@@ -806,22 +806,22 @@ window.KartPictureKit = {
       });
   }
   const KC = new WeakMap();
-  R.key = (ch, k) => {
-    let b = G && KC.get(ch);
+  rides.key = (ch, k) => {
+    let b = kit && KC.get(ch);
     if (!b) {
       try {
-        b = JSON.stringify(G ? G.look(ch) : ch);
+        b = JSON.stringify(kit ? kit.look(ch) : ch);
       } catch (_) {
         b = '?';
       }
-      if (G) KC.set(ch, b);
+      if (kit) KC.set(ch, b);
     }
     return k + '|' + b;
   };
-  R.get = function (ch, k, yaw) {
+  rides.get = function (ch, k, yaw) {
     if (failed || !ch) return null;
     k = VEH[k] ? k : 'kart';
-    const id = R.key(ch, k);
+    const id = rides.key(ch, k);
     let e = cache.get(id);
     if (!e) {
       if (cache.size > 40) cache.clear();
@@ -833,7 +833,7 @@ window.KartPictureKit = {
     const v = e.v;
     return v ? v[yaw] || null : null;
   };
-  R.warm = (ch, k) => R.get(ch, k, 0);
+  rides.warm = (ch, k) => rides.get(ch, k, 0);
 })();
 /*
  * Blender-rendered premium karts, track objects and Sunny Circuit backdrop. - Karts: 9 turning angles
@@ -844,84 +844,84 @@ window.KartPictureKit = {
  * wraps seamlessly. ?k3d=0 turns it all off (old art) for comparison.
  */
 (function () {
-  const K = window.KartPictureKit;
-  if (!K) return;
-  const E = {};
-  window.KartPictures = E;
-  const im = u => {
-    const i = new Image();
-    i.decoding = 'async';
-    i.src = u;
-    return i;
+  const kartPictureKit = window.KartPictureKit;
+  if (!kartPictureKit) return;
+  const rideArt = {};
+  window.KartPictures = rideArt;
+  const image = u => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = u;
+    return image;
   };
   /* a "set" = one vehicle's frames: the kart (K itself) or a shop vehicle K.v.car/truck/moto (same camera, same pixel scale) */
-  const SETS = { kart: K };
-  if (K.v) for (const t in K.v) SETS[t] = K.v[t];
+  const SETS = { kart: kartPictureKit };
+  if (kartPictureKit.v) for (const t in kartPictureKit.v) SETS[t] = kartPictureKit.v[t];
   const lazy = src =>
     typeof Proxy === 'undefined'
-      ? Object.fromEntries(Object.entries(src || {}).map(([k, u]) => [k, im(u)]))
+      ? Object.fromEntries(Object.entries(src || {}).map(([k, u]) => [k, image(u)]))
       : new Proxy(
           {},
           {
             get: (o, k) => {
-              if (typeof k === 'string' && !(k in o) && src && src[k]) o[k] = im(src[k]);
+              if (typeof k === 'string' && !(k in o) && src && src[k]) o[k] = image(src[k]);
               return o[k];
             },
           },
         );
   for (const t in SETS) {
-    const S = SETS[t];
-    S.MD = {};
-    S.id = t;
-    S.SH = lazy(S.sh);
-    S.IM = lazy(S.f);
-    S.MK = lazy(S.m);
+    const state = SETS[t];
+    state.MD = {};
+    state.id = t;
+    state.SH = lazy(state.sh);
+    state.IM = lazy(state.f);
+    state.MK = lazy(state.m);
   }
   const ok = i => i && i.complete && i.naturalWidth > 0;
-  const P1 = document.createElement('canvas');
-  P1.width = P1.height = 1;
-  const p1 = P1.getContext('2d', { willReadFrequently: true });
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const rgb = col => {
-    p1.clearRect(0, 0, 1, 1);
-    p1.fillStyle = '#000';
-    p1.fillStyle = col;
-    p1.fillRect(0, 0, 1, 1);
-    const d = p1.getImageData(0, 0, 1, 1).data;
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000';
+    ctx.fillStyle = col;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
     return [d[0], d[1], d[2]];
   };
-  function maskData(S, yk) {
-    if (S.MD[yk]) return S.MD[yk];
-    const m = S.MK[yk];
+  function maskData(state, yk) {
+    if (state.MD[yk]) return state.MD[yk];
+    const m = state.MK[yk];
     if (!ok(m)) return null;
-    const q = document.createElement('canvas');
-    q.width = S.W;
-    q.height = S.H;
-    const x = q.getContext('2d', { willReadFrequently: true });
-    x.drawImage(m, 0, 0, S.W, S.H);
-    return (S.MD[yk] = x.getImageData(0, 0, S.W, S.H).data);
+    const canvas = document.createElement('canvas');
+    canvas.width = state.W;
+    canvas.height = state.H;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(m, 0, 0, state.W, state.H);
+    return (state.MD[yk] = ctx.getImageData(0, 0, state.W, state.H).data);
   }
   const TC = new Map();
-  function tint(S, key, yk, col) {
-    const id = S.id + '|' + key + '|' + col;
-    let c = TC.get(id);
-    if (c) return c;
-    const a = S.IM[key];
-    const md = maskData(S, yk);
+  function tint(state, key, yk, col) {
+    const id = state.id + '|' + key + '|' + col;
+    let canvas = TC.get(id);
+    if (canvas) return canvas;
+    const a = state.IM[key];
+    const md = maskData(state, yk);
     if (!ok(a) || !md) return null;
-    c = document.createElement('canvas');
-    c.width = S.W;
-    c.height = S.H;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(a, 0, 0, S.W, S.H);
-    const id2 = x.getImageData(0, 0, S.W, S.H),
-      d = id2.data,
+    canvas = document.createElement('canvas');
+    canvas.width = state.W;
+    canvas.height = state.H;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(a, 0, 0, state.W, state.H);
+    const id2 = ctx.getImageData(0, 0, state.W, state.H),
+      byteCount = id2.data,
       [cr, cg, cb] = rgb(col);
-    for (let i = 0; i < d.length; i += 4) {
+    for (let i = 0; i < byteCount.length; i += 4) {
       const t = md[i + 3] / 255;
       if (t <= 0) continue;
-      const R = d[i],
-        G = d[i + 1],
-        B = d[i + 2],
+      const R = byteCount[i],
+        G = byteCount[i + 1],
+        B = byteCount[i + 2],
         l = (R + G + B) / 765;
       let h = (l - 0.86) / 0.14;
       h = h < 0 ? 0 : h > 1 ? 1 : h;
@@ -930,29 +930,29 @@ window.KartPictureKit = {
         nr = cr * sh,
         ng = cg * sh,
         nb = cb * sh; // the white body's shading x the player colour, full strength
-      d[i] = R + (nr + (255 - nr) * h - R) * t;
-      d[i + 1] = G + (ng + (255 - ng) * h - G) * t;
-      d[i + 2] = B + (nb + (255 - nb) * h - B) * t;
+      byteCount[i] = R + (nr + (255 - nr) * h - R) * t;
+      byteCount[i + 1] = G + (ng + (255 - ng) * h - G) * t;
+      byteCount[i + 2] = B + (nb + (255 - nb) * h - B) * t;
     }
-    x.putImageData(id2, 0, 0);
+    ctx.putImageData(id2, 0, 0);
     if (TC.size > 200) TC.clear();
-    TC.set(id, c);
-    return c;
+    TC.set(id, canvas);
+    return canvas;
   }
-  E.SGN = 1;
+  rideArt.SGN = 1;
   /*
    * which set this racer drives: o.veh ('' kart, 'car', 'truck', 'moto'; a leading '|' from wornGlove is
    * fine). any other paint job returns null so the old painted renderer keeps drawing it. Computer
    * racers get a fixed vehicle each (E.npcVeh), so the field is a mix of karts and cars.
    */
   const NPCV = ['moto', 'car', '', 'car', 'moto', '', 'car', 'moto']; // 3 kinds: less to download + build
-  E.npcVeh = i => {
+  rideArt.npcVeh = i => {
     const v = NPCV[(((i | 0) % NPCV.length) + NPCV.length) % NPCV.length];
     return SETS[v || 'kart'] ? v : '';
   };
-  E.pick = function (o) {
-    let v = o.veh;
-    if (v == null && o.npc != null) v = E.npcVeh(o.npc);
+  rideArt.pick = function (options) {
+    let v = options.veh;
+    if (v == null && options.npc != null) v = rideArt.npcVeh(options.npc);
     v = String(v || '').replace(/^\|/, '');
     if (!v) return SETS.kart;
     return SETS[v] || null;
@@ -965,104 +965,111 @@ window.KartPictureKit = {
    *    Computer racers' small lane-change wobble is ignored, so they hold the straight frame on
    *    straights.
    */
-  E.VF = 0.9; // focal length as a share of the canvas width
+  rideArt.VF = 0.9; // focal length as a share of the canvas width
   const view = c => {
     try {
-      const T = c.getTransform(),
-        W = c.canvas.width;
-      if (!W) return 0;
-      return (Math.atan((T.e - W / 2) / (W * E.VF)) * 180) / Math.PI / 28;
+      const transform = c.getTransform(),
+        width = c.canvas.width;
+      if (!width) return 0;
+      return (Math.atan((transform.e - width / 2) / (width * rideArt.VF)) * 180) / Math.PI / 28;
     } catch (_) {
       return 0;
     }
   };
-  const yawOf = (S, o, c) => {
-    let l = o.lean || 0;
-    if (o.npc != null && Math.abs(l) < 0.3) l = 0;
-    if (o.spin) l = 0;
-    const L = Math.max(-1, Math.min(1, l + (c ? view(c) : 0))),
-      ys = S.yaws,
-      n = ys.length;
-    return ys[Math.max(0, Math.min(n - 1, Math.round(((L * E.SGN + 1) / 2) * (n - 1))))];
+  const yawOf = (state, options, ctx) => {
+    let lean = options.lean || 0;
+    if (options.npc != null && Math.abs(lean) < 0.3) lean = 0;
+    if (options.spin) lean = 0;
+    const L = Math.max(-1, Math.min(1, lean + (ctx ? view(ctx) : 0))),
+      yaws = state.yaws,
+      count = yaws.length;
+    return yaws[Math.max(0, Math.min(count - 1, Math.round(((L * rideArt.SGN + 1) / 2) * (count - 1))))];
   };
   /* ground shadow, drawn on the road before any hop/squash, shaped from the vehicle's own tyres (thin under a motorcycle) */
-  E.shadow = function (c, o) {
+  rideArt.shadow = function (ctx, o) {
     try {
-      const S = E.pick(o);
-      if (!S) return false;
-      const y = yawOf(S, o, c);
-      let Z = S,
-        I = S.SH[String(y)];
+      const state = rideArt.pick(o);
+      if (!state) return false;
+      const yaw = yawOf(state, o, ctx);
+      let Z = state,
+        I = state.SH[String(yaw)];
       if (!ok(I)) {
-        Z = K;
-        I = K.SH[String(y)];
+        Z = kartPictureKit;
+        I = kartPictureKit.SH[String(yaw)];
       }
       if (!ok(I)) return false;
-      const s = 146 / K.kw,
+      const s = 146 / kartPictureKit.kw,
         up = Math.min(1, (o.hop || 0) * 1.6);
-      c.save();
+      ctx.save();
       if (up > 0) {
-        c.globalAlpha = 1 - 0.55 * up;
+        ctx.globalAlpha = 1 - 0.55 * up;
       }
-      c.drawImage(I, -Z.cx * s, 6 - Z.by * s, Z.W * s, (Z.H + (Z.shp || 0)) * s);
-      c.restore();
+      ctx.drawImage(I, -Z.cx * s, 6 - Z.by * s, Z.W * s, (Z.H + (Z.shp || 0)) * s);
+      ctx.restore();
       return true;
-    } catch (e) {
+    } catch (error) {
       return false;
     }
   };
-  E.draw = function (c, o, col) {
+  rideArt.draw = function (c, o, col) {
     try {
-      const S = E.pick(o);
-      if (!S) return false;
-      const y = yawOf(S, o, c);
+      const state = rideArt.pick(o);
+      if (!state) return false;
+      const yaw = yawOf(state, o, c);
       const sp = o.v == null ? 1 : o.v;
-      const ph = sp <= 0.02 ? 0 : Math.floor((o.t || 0) * (8 + 26 * sp)) % S.ph.length;
+      const ph = sp <= 0.02 ? 0 : Math.floor((o.t || 0) * (8 + 26 * sp)) % state.ph.length;
       let cc = col;
       if (o.inv) cc = `hsl(${Math.round((((o.t || 0) * 400) % 360) / 30) * 30},90%,62%)`;
-      let T = tint(S, y + '_' + S.ph[ph], String(y), cc) || tint(S, y + '_' + S.ph[0], String(y), cc);
-      let Z = S;
-      if (!T && S !== K) {
-        Z = K;
-        T = tint(K, y + '_' + K.ph[0], String(y), cc);
+      let T =
+        tint(state, yaw + '_' + state.ph[ph], String(yaw), cc) || tint(state, yaw + '_' + state.ph[0], String(yaw), cc);
+      let Z = state;
+      if (!T && state !== kartPictureKit) {
+        Z = kartPictureKit;
+        T = tint(kartPictureKit, yaw + '_' + kartPictureKit.ph[0], String(yaw), cc);
       }
       if (!T) return false; // vehicle still loading: kart for a frame
-      const s = 146 / K.kw;
+      const s = 146 / kartPictureKit.kw;
       c.drawImage(T, -Z.cx * s, 6 - Z.by * s, Z.W * s, Z.H * s);
       return true;
-    } catch (e) {
+    } catch (error) {
       return false;
     }
   };
-  E.sets = () => Object.keys(SETS);
+  rideArt.sets = () => Object.keys(SETS);
   /* draw this racer's own 3D character in the seat (KartRides renders it from the vehicle art's camera) */
-  E.rider = function (c, o, ch) {
+  rideArt.rider = function (ctx, options, ch) {
     try {
       if (!window.KartRides || !ch) return false;
-      const S = E.pick(o);
-      if (!S || !S.vb) return false;
-      let v = o.veh;
-      if (v == null && o.npc != null) v = E.npcVeh(o.npc);
+      const state = rideArt.pick(options);
+      if (!state || !state.vb) return false;
+      let v = options.veh;
+      if (v == null && options.npc != null) v = rideArt.npcVeh(options.npc);
       v = String(v || '').replace(/^\|/, '') || 'kart';
       if (!SETS[v]) return false;
-      if (!ok(S.IM[yawOf(S, o, c) + '_' + S.ph[0]])) return false;
-      const r = KartRides.get(ch, v, yawOf(S, o, c));
+      if (!ok(state.IM[yawOf(state, options, ctx) + '_' + state.ph[0]])) return false;
+      const r = KartRides.get(ch, v, yawOf(state, options, ctx));
       if (!r) return false;
-      const k = 146 / K.kw,
-        s = S.s * k;
-      c.drawImage(r.cv, -S.cx * k + (r.x - S.vb[0]) * s, 6 - S.by * k + (r.y - S.vb[1]) * s, r.w * s, r.h * s);
+      const k = 146 / kartPictureKit.kw,
+        s = state.s * k;
+      ctx.drawImage(
+        r.cv,
+        -state.cx * k + (r.x - state.vb[0]) * s,
+        6 - state.by * k + (r.y - state.vb[1]) * s,
+        r.w * s,
+        r.h * s,
+      );
       return true;
-    } catch (e) {
+    } catch (error) {
       return false;
     }
   };
   /* 3D backdrops, one per track (KartPictureKit.panos[id]); the sky gradient comes from the track's own colours */
-  const PANOS = K.panos || (K.pano ? { sunny: K.pano } : {}),
-    PI = new Proxy(
+  const PANOS = kartPictureKit.panos || (kartPictureKit.pano ? { sunny: kartPictureKit.pano } : {}),
+    proxy = new Proxy(
       {},
       {
         get: (o, k) => {
-          if (typeof k === 'string' && !(k in o) && PANOS[k]) o[k] = im(PANOS[k]);
+          if (typeof k === 'string' && !(k in o) && PANOS[k]) o[k] = image(PANOS[k]);
           return o[k];
         },
         has: (o, k) => k in PANOS,
@@ -1084,54 +1091,54 @@ window.KartPictureKit = {
       return 'sunny';
     }
   };
-  E.cur = () => {
+  rideArt.cur = () => {
     const id = tid();
-    return ok(PI[id]) ? id : undefined;
+    return ok(proxy[id]) ? id : undefined;
   };
-  E.pano = function (c0, HY) {
+  rideArt.pano = function (canvas, HY) {
     const id = tid(),
-      I = PI[id];
+      I = proxy[id];
     if (!ok(I)) return false;
-    const c = c0.getContext('2d');
-    const W = c0.width,
-      H = c0.height;
-    const T = (window.KartTracks && KartTracks.cur) || {},
-      sk = T.sky || SKY0;
-    c.clearRect(0, 0, W, H);
-    let g = c.createLinearGradient(0, 0, 0, HY + 40);
-    g.addColorStop(0, sk[0]);
-    g.addColorStop(0.6, sk[1]);
-    g.addColorStop(1, sk[2]);
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-    const gl = GLOW[id];
-    if (gl) {
-      const sg = c.createRadialGradient(gl[0], HY * gl[1], 10, gl[0], HY * gl[1], HY * 0.55);
-      sg.addColorStop(0, `rgba(${gl[2]},.9)`);
-      sg.addColorStop(0.2, `rgba(${gl[2]},.45)`);
-      sg.addColorStop(1, `rgba(${gl[2]},0)`);
-      c.fillStyle = sg;
-      c.fillRect(0, 0, W, H);
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width,
+      height = canvas.height;
+    const current = (window.KartTracks && KartTracks.cur) || {},
+      sky = current.sky || SKY0;
+    ctx.clearRect(0, 0, width, height);
+    let gradient = ctx.createLinearGradient(0, 0, 0, HY + 40);
+    gradient.addColorStop(0, sky[0]);
+    gradient.addColorStop(0.6, sky[1]);
+    gradient.addColorStop(1, sky[2]);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+    const glow = GLOW[id];
+    if (glow) {
+      const gradient = ctx.createRadialGradient(glow[0], HY * glow[1], 10, glow[0], HY * glow[1], HY * 0.55);
+      gradient.addColorStop(0, `rgba(${glow[2]},.9)`);
+      gradient.addColorStop(0.2, `rgba(${glow[2]},.45)`);
+      gradient.addColorStop(1, `rgba(${glow[2]},0)`);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
     }
     if (id === 'star') {
       let s = 3;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 7; i++) {
-        const x = r() * W,
-          y = HY * (0.15 + r() * 0.6),
-          R = 120 + r() * 160,
+        const x = random() * width,
+          y = HY * (0.15 + random() * 0.6),
+          R = 120 + random() * 160,
           cl = ['120,70,230', '190,80,220', '70,110,230'][i % 3];
-        const ng = c.createRadialGradient(x, y, 4, x, y, R);
-        ng.addColorStop(0, `rgba(${cl},.32)`);
-        ng.addColorStop(1, `rgba(${cl},0)`);
-        c.fillStyle = ng;
-        c.fillRect(x - R, y - R, 2 * R, 2 * R);
+        const gradient = ctx.createRadialGradient(x, y, 4, x, y, R);
+        gradient.addColorStop(0, `rgba(${cl},.32)`);
+        gradient.addColorStop(1, `rgba(${cl},0)`);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
       }
     }
-    const h = Math.min(I.naturalHeight, H);
-    c.drawImage(I, 0, H - h, 1600, h);
-    c0.k3d = id;
+    const h = Math.min(I.naturalHeight, height);
+    ctx.drawImage(I, 0, height - h, 1600, h);
+    canvas.k3d = id;
     return true;
   };
-  E.ready = () => !!E.cur();
+  rideArt.ready = () => !!rideArt.cur();
 })();

@@ -19,8 +19,8 @@ const DAY0 = Math.round(Date.UTC(2026, 11, 1) / 864e5),
   GAP = 2 * 3600e3,
   NIGHT_GAMES = 5;
 const dayNo = t => {
-  const d = new Date(t);
-  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  const date = new Date(t);
+  return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5);
 };
 const POOL = [
   'ttt',
@@ -177,39 +177,39 @@ const fam = t => {
   } else return t;
   return TVF[t] || t;
 };
-const famW = c => {
+const famW = stats => {
   const o = {};
-  for (const k of Object.keys(c.per)) {
+  for (const k of Object.keys(stats.per)) {
     const f = fam(k);
-    o[f] = (o[f] || 0) + c.per[k].w;
+    o[f] = (o[f] || 0) + stats.per[k].w;
   }
   return o;
 };
-function dayCur(q, d) {
-  const F = d.fy || d.ty;
+function dayCur(q, day) {
+  const F = day.fy || day.ty;
   return q.k === 'g'
-    ? d.ty.has(q.type) || F.has(q.type)
+    ? day.ty.has(q.type) || F.has(q.type)
       ? 1
       : 0
     : q.k === 'cat'
-      ? q.cat.some(t => d.ty.has(t) || F.has(t))
+      ? q.cat.some(t => day.ty.has(t) || F.has(t))
         ? 1
         : 0
       : q.k === 'n'
-        ? d.n
+        ? day.n
         : q.k === 'w'
-          ? d.w
+          ? day.w
           : q.k === 'rec'
-            ? d.rec
+            ? day.rec
             : q.k === 'ty'
-              ? d.ty.size
+              ? day.ty.size
               : 0;
 }
 function calc() {
-  const S = window.PlayerStats;
-  if (!S) return null;
-  const c = S.compute();
-  if (c.memo.wal) return c.memo.wal;
+  const playerStats = window.PlayerStats;
+  if (!playerStats) return null;
+  const stats = playerStats.compute();
+  if (stats.memo.wal) return stats.memo.wal;
   let total = 0;
   const per = {},
     best = {},
@@ -217,59 +217,59 @@ function calc() {
     playedNights = [],
     openNights = {},
     quick = {};
-  for (const e of c.ev) {
-    const r = c.R.find(x => x.k === e.room),
+  for (const item of stats.ev) {
+    const r = stats.R.find(x => x.k === item.room),
       seat = r && r.seat;
     let n = 0,
       parts = [];
-    const lpP = e.g && e.g.lpPay && seat != null ? +e.g.lpPay[seat] : NaN;
+    const lpP = item.g && item.g.lpPay && seat != null ? +item.g.lpPay[seat] : NaN;
     // Lavi Party pays by place
-    if (e.type === 'tv-tvparty' && isFinite(lpP) && lpP > 0) {
+    if (item.type === 'tv-tvparty' && isFinite(lpP) && lpP > 0) {
       n = lpP;
       parts = [['Lavi Party', lpP]];
-    } else if (seat && e.g.coins && e.g.coins[seat] > 0) {
+    } else if (seat && item.g.coins && item.g.coins[seat] > 0) {
       // the big screen paid it and showed it
-      n = +e.g.coins[seat];
+      n = +item.g.coins[seat];
       parts = [['Played', n]];
     } else {
-      const rate = onBigScreen(e.g) ? FIRST_RATE : rateOf(e, quick);
+      const rate = onBigScreen(item.g) ? FIRST_RATE : rateOf(item, quick);
       n = rate.done;
       parts = [['Played', rate.done]];
-      if (e.S === 1) {
+      if (item.S === 1) {
         n += rate.win;
         parts.push(['Win', rate.win]);
       }
     }
-    const adP = e.type === 'tv-tvadv' && e.g && e.g.advPay && seat != null ? +e.g.advPay[seat] : 0;
+    const adP = item.type === 'tv-tvadv' && item.g && item.g.advPay && seat != null ? +item.g.advPay[seat] : 0;
     // what the TV showed
     if (adP > n) {
       parts.push(['Adventure', adP - n]);
       n = adP;
     }
-    const sc = seat ? scoreOf(e, seat) : null;
+    const sc = seat ? scoreOf(item, seat) : null;
     if (sc != null) {
-      const b = best[e.type];
+      const b = best[item.type];
       if (b != null && sc > b) {
         n += COIN.rec;
         parts.push(['New best', COIN.rec]);
       }
-      if (b == null || sc > b) best[e.type] = sc;
+      if (b == null || sc > b) best[item.type] = sc;
     }
-    if (e.t) {
+    if (item.t) {
       // daily challenges
-      const dn = dayNo(e.t);
+      const dn = dayNo(item.t);
       if (dn >= DAY0) {
-        const d =
+        const day =
           days[dn] || (days[dn] = { ch: dayCh(dn), n: 0, w: 0, rec: 0, ty: new Set(), fy: new Set(), done: [] });
-        d.n++;
-        if (e.S === 1) d.w++;
-        if (parts.some(p => p[0] === 'New best')) d.rec++;
-        d.ty.add(e.type);
-        d.fy.add(fam(e.type));
-        if (e.type === 'tv-tvdg' && e.t >= ALL_GAMES_SINCE) d.fy.add('dg'); // Draw & Guess on the big screen
-        d.ch.forEach((q, i) => {
-          if (!d.done[i] && dayCur(q, d) >= q.need) {
-            d.done[i] = e.room + '/' + e.id;
+        day.n++;
+        if (item.S === 1) day.w++;
+        if (parts.some(part => part[0] === 'New best')) day.rec++;
+        day.ty.add(item.type);
+        day.fy.add(fam(item.type));
+        if (item.type === 'tv-tvdg' && item.t >= ALL_GAMES_SINCE) day.fy.add('dg'); // Draw & Guess on the big screen
+        day.ch.forEach((q, i) => {
+          if (!day.done[i] && dayCur(q, day) >= q.need) {
+            day.done[i] = item.room + '/' + item.id;
             n += q.coins;
             parts.push(['Daily challenge', q.coins]);
           }
@@ -279,29 +279,38 @@ function calc() {
        * Game Night: one evening with the same person, games no more than 2 hours apart; done at 5
        * games of 2+ different games
        */
-      let s = openNights[e.room];
-      if (!s || e.t - s.end > GAP) {
-        if (s) playedNights.push(s);
-        s = openNights[e.room] = { room: e.room, start: e.t, end: e.t, n: 0, w: 0, l: 0, ty: new Set(), done: false };
+      let openNight = openNights[item.room];
+      if (!openNight || item.t - openNight.end > GAP) {
+        if (openNight) playedNights.push(openNight);
+        openNight = openNights[item.room] = {
+          room: item.room,
+          start: item.t,
+          end: item.t,
+          n: 0,
+          w: 0,
+          l: 0,
+          ty: new Set(),
+          done: false,
+        };
       }
-      s.end = e.t;
-      s.n++;
-      s.ty.add(e.type);
-      if (e.S === 1) s.w++;
-      else if (e.S === 0) s.l++;
-      if (!s.done && s.n >= NIGHT_GAMES && s.ty.size >= 2) {
-        s.done = e.room + '/' + e.id;
+      openNight.end = item.t;
+      openNight.n++;
+      openNight.ty.add(item.type);
+      if (item.S === 1) openNight.w++;
+      else if (item.S === 0) openNight.l++;
+      if (!openNight.done && openNight.n >= NIGHT_GAMES && openNight.ty.size >= 2) {
+        openNight.done = item.room + '/' + item.id;
         n += COIN.night;
         parts.push(['Game Night', COIN.night]);
       }
     }
     const before = total;
     total += n;
-    per[e.room + '/' + e.id] = { n, parts, before, after: total };
+    per[item.room + '/' + item.id] = { n, parts, before, after: total };
   }
-  Object.values(openNights).forEach(s => playedNights.push(s));
+  Object.values(openNights).forEach(openNight => playedNights.push(openNight));
   playedNights.sort((a, b) => a.end - b.end);
-  return (c.memo.wal = { total, per, best, days, gn: playedNights });
+  return (stats.memo.wal = { total, per, best, days, gn: playedNights });
 }
 /* a Game Night is over once 2 hours pass with no game; only then is there a winner */
 const nightOver = s => Date.now() - s.end > GAP;
@@ -314,8 +323,8 @@ function nights() {
 function today() {
   const w = calc(),
     dn = dayNo(Date.now());
-  const d = (w && w.days[dn]) || { ch: dayCh(dn), n: 0, w: 0, rec: 0, ty: new Set(), done: [] };
-  return { dn, list: d.ch.map((q, i) => ({ ...q, cur: Math.min(q.need, dayCur(q, d)), ok: !!d.done[i] })) };
+  const day = (w && w.days[dn]) || { ch: dayCh(dn), n: 0, w: 0, rec: 0, ty: new Set(), done: [] };
+  return { dn, list: day.ch.map((q, i) => ({ ...q, cur: Math.min(q.need, dayCur(q, day)), ok: !!day.done[i] })) };
 }
 /* arcade achievements (spec categories A-D), worked out from the same history, each pays once */
 const A2 = [

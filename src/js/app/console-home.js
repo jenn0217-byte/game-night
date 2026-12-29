@@ -17,7 +17,7 @@ const hcDay = 864e5;
 function hcItems(mine, wait, results) {
   const out = [],
     used = new Set(),
-    FV = homePrefs(),
+    favorites = homePrefs(),
     add = (k, o) => {
       if (!G[k]) return;
       out.push({ k, ...o });
@@ -26,24 +26,24 @@ function hcItems(mine, wait, results) {
     room = x => (x.k ? ` data-room="${x.k}"` : '');
   for (const x of mine)
     withRoom(x.k, () => {
-      const g = x.g,
+      const game = x.g,
         who = esc(nameOf(other(me)));
-      add(g.type, {
-        id: g.id,
-        tag: livev(g) ? 'Live now' : 'Your turn',
+      add(game.type, {
+        id: game.id,
+        tag: livev(game) ? 'Live now' : 'Your turn',
         hot: 1,
-        sub: `${(window.newlySentGames || []).includes(g.id) ? (g.rematchOf ? who + ' wants to play again' : who + ' sent you this') : 'Your turn with ' + who} · ${timeAgo(g.updatedAt)}`,
-        at: `data-act="open" data-id="${g.id}"${room(x)}`,
+        sub: `${(window.newlySentGames || []).includes(game.id) ? (game.rematchOf ? who + ' wants to play again' : who + ' sent you this') : 'Your turn with ' + who} · ${timeAgo(game.updatedAt)}`,
+        at: `data-act="open" data-id="${game.id}"${room(x)}`,
       });
     });
-  for (const g of hcBots()
-    .filter(g => now() - (g.updatedAt || 0) < hcDay)
+  for (const game of hcBots()
+    .filter(game => now() - (game.updatedAt || 0) < hcDay)
     .slice(0, 3))
-    add(g.type, {
-      id: g.id,
+    add(game.type, {
+      id: game.id,
       tag: 'Keep going',
-      sub: `With the computer · ${timeAgo(g.updatedAt)}`,
-      at: `data-act="vb-open" data-id="${g.id}"`,
+      sub: `With the computer · ${timeAgo(game.updatedAt)}`,
+      at: `data-act="vb-open" data-id="${game.id}"`,
     });
   for (const x of wait)
     withRoom(x.k, () =>
@@ -55,25 +55,33 @@ function hcItems(mine, wait, results) {
         say: 'Open',
       }),
     );
-  for (const g of results.filter(g => !used.has(g.type)).slice(0, 2)) {
-    const w = g.winner,
-      nx = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
-    add(g.type, {
-      id: g.id,
+  for (const result of results.filter(result => !used.has(result.type)).slice(0, 2)) {
+    const winner = result.winner,
+      game =
+        result.rematchId &&
+        games.find(game => game.id === result.rematchId && game.status !== 'done' && !game.archived);
+    add(result.type, {
+      id: result.id,
       tag:
-        w === 'tie' ? 'It’s a tie!' : w === me ? 'You won!' : w === other(me) ? esc(nameOf(w)) + ' won!' : 'Finished',
-      sub: `Finished ${timeAgo(g.updatedAt)}`,
-      at: `data-act="open" data-id="${g.id}"`,
-      go: nx ? `data-act="open" data-id="${nx.id}"` : `data-act="rematch" data-id="${g.id}"`,
-      say: nx ? 'Next game' : 'Play again',
+        winner === 'tie'
+          ? 'It’s a tie!'
+          : winner === me
+            ? 'You won!'
+            : winner === other(me)
+              ? esc(nameOf(winner)) + ' won!'
+              : 'Finished',
+      sub: `Finished ${timeAgo(result.updatedAt)}`,
+      at: `data-act="open" data-id="${result.id}"`,
+      go: game ? `data-act="open" data-id="${game.id}"` : `data-act="rematch" data-id="${result.id}"`,
+      say: game ? 'Next game' : 'Play again',
     });
   }
   const start = ['c4', 'golf', 'kart', 'ws', 'bowl', 'cup', 'life', 'mancala', 'memory', 'headsup'],
     lately = m5Lately(8),
     min = Math.max(12, out.length + 4);
-  for (const k of [...lately, ...FV.fav, ...start]) {
+  for (const k of [...lately, ...favorites.fav, ...start]) {
     if (out.length >= min) break;
-    if (used.has(k) || FV.hide.includes(k) || !G[k]) continue;
+    if (used.has(k) || favorites.hide.includes(k) || !G[k]) continue;
     const r = h2h(k),
       a = me === 'p2' ? r.p2 : r.p1,
       b = me === 'p2' ? r.p1 : r.p2;
@@ -87,8 +95,8 @@ function hcItems(mine, wait, results) {
 function hcBots() {
   try {
     return (!practice && VB.list()) || [];
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
     return [];
   }
 }
@@ -143,34 +151,34 @@ function hcDock(oldN) {
   return `<div class="hc-dock">${h}</div>`;
 }
 function hcTop() {
-  const S = homeStats();
+  const state = homeStats();
   let l = '';
   attempt(() => {
-    const v = S && S.level();
-    if (v && v.games) {
-      const n = v.need ? Math.max(1, Math.ceil(Math.max(0, v.need - v.into) / 15)) : 0;
-      l = `Level ${v.L}${n ? ` · ${n} ${n === 1 ? 'game' : 'games'} to level ${v.L + 1}` : ''}`;
+    const level = state && state.level();
+    if (level && level.games) {
+      const n = level.need ? Math.max(1, Math.ceil(Math.max(0, level.need - level.into) / 15)) : 0;
+      l = `Level ${level.L}${n ? ` · ${n} ${n === 1 ? 'game' : 'games'} to level ${level.L + 1}` : ''}`;
     }
   });
   const c = window.Wallet && !practice && me ? Wallet.chip() : '';
   return l || c ? `<div class="hc-top"><span>${l}</span>${c}</div>` : '';
 }
 function hcGrid() {
-  const FV = homePrefs(),
-    cats = [['all', 'All'], ...m5Groups().filter(([g]) => g !== 'you' && g !== 'all')];
-  if (!cats.some(c => c[0] === HC.g)) HC.g = 'all';
-  const L = m5Keys(HC.g).filter(k => !FV.hide.includes(k));
+  const favorites = homePrefs(),
+    cats = [['all', 'All'], ...m5Groups().filter(([game]) => game !== 'you' && game !== 'all')];
+  if (!cats.some(cat => cat[0] === HC.g)) HC.g = 'all';
+  const L = m5Keys(HC.g).filter(k => !favorites.hide.includes(k));
   return `<div class="hc-chips" role="group" aria-label="Kinds of games">${cats
     .map(
-      ([g, l]) =>
-        `<button class="${g === HC.g ? 'on' : ''}" data-hcg="${g}" aria-pressed="${g === HC.g}">${l}</button>`,
+      ([game, l]) =>
+        `<button class="${game === HC.g ? 'on' : ''}" data-hcg="${game}" aria-pressed="${game === HC.g}">${l}</button>`,
     )
     .join('')}</div><div class="hc-grid">${L.map(
     k => `<button class="hc-t" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${titleOf(k)}</b>${tvTag(k)}</button>`,
   ).join('')}</div>`;
 }
 function hcHome({ mine, wait, old, hid, results, top }) {
-  const bots = hcBots().filter(g => now() - (g.updatedAt || 0) >= hcDay),
+  const bots = hcBots().filter(game => now() - (game.updatedAt || 0) >= hcDay),
     oldN = old.length + bots.length;
   return `<section class="hc">${top}${hcTop()}${hcRow(hcItems(mine, wait, results))}${hcDock(oldN)}${ui.hcBell ? alertsCard() : ''}${oldgFold(old, hid, bots)}${hcGrid()}</section>`;
 }
@@ -187,44 +195,44 @@ function hcHome({ mine, wait, old, hid, results, top }) {
     if (!first) return;
     const step = T[1] ? T[1].offsetLeft - first.offsetLeft : first.offsetWidth,
       end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4,
-      t = end ? T[T.length - 1] : T[Math.min(T.length - 1, Math.round(row.scrollLeft / step))];
-    if (t.dataset.hk === HC.key) return;
-    HC.key = t.dataset.hk;
-    T.forEach(x => x.classList.toggle('on', x === t));
+      element = end ? T[T.length - 1] : T[Math.min(T.length - 1, Math.round(row.scrollLeft / step))];
+    if (element.dataset.hk === HC.key) return;
+    HC.key = element.dataset.hk;
+    T.forEach(x => x.classList.toggle('on', x === element));
     const x = HC.L.find(i => hcKey(i) === HC.key),
       bar = row.parentElement.querySelector('.hc-bar');
     if (x && bar) bar.innerHTML = hcBar(x);
   };
   const arm = () => {
-    const r = document.querySelector('.hc-row');
-    if (!r || r === row) return;
-    row = r;
-    if (HC.x) r.scrollLeft = HC.x;
-    r.addEventListener(
+    const element = document.querySelector('.hc-row');
+    if (!element || element === row) return;
+    row = element;
+    if (HC.x) element.scrollLeft = HC.x;
+    element.addEventListener(
       'scroll',
       () => {
         if (!q) q = requestAnimationFrame(pick);
       },
       { passive: true },
     );
-    const c = document.querySelector('.hc-chips');
-    if (c && HC.cx) c.scrollLeft = HC.cx;
-    if (c) c.addEventListener('scroll', () => (HC.cx = c.scrollLeft), { passive: true });
+    const box = document.querySelector('.hc-chips');
+    if (box && HC.cx) box.scrollLeft = HC.cx;
+    if (box) box.addEventListener('scroll', () => (HC.cx = box.scrollLeft), { passive: true });
   };
   new MutationObserver(arm).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('[data-hcg],[data-hcbell]');
-    if (!t) return;
-    if (t.dataset.hcbell) ui.hcBell = !ui.hcBell;
+  document.addEventListener('click', event => {
+    const target = event.target.closest && event.target.closest('[data-hcg],[data-hcbell]');
+    if (!target) return;
+    if (target.dataset.hcbell) ui.hcBell = !ui.hcBell;
     else {
-      HC.g = t.dataset.hcg;
+      HC.g = target.dataset.hcg;
       /* the picked group stays in sight, with a bit of its neighbors */
-      const row = t.parentElement;
-      HC.cx = Math.max(0, t.offsetLeft - row.offsetLeft - (row.clientWidth - t.offsetWidth) / 2);
+      const row = target.parentElement;
+      HC.cx = Math.max(0, target.offsetLeft - row.offsetLeft - (row.clientWidth - target.offsetWidth) / 2);
     }
     playSound('tap');
     render();
-    if (t.dataset.hcbell && ui.hcBell) hcBring('.alert-list');
+    if (target.dataset.hcbell && ui.hcBell) hcBring('.alert-list');
   });
 })();
 /* what a round button just opened may be below the edge of a small phone: glide to it */

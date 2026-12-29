@@ -3,9 +3,9 @@
  * saves nothing, and posts the score to the TV page
  */
 if (/[?&]arcparty=/.test(location.search)) {
-  const q = new URLSearchParams(location.search),
-    k = q.get('arcparty'),
-    sd = +q.get('seed') | 0 || 1;
+  const params = new URLSearchParams(location.search),
+    k = params.get('arcparty'),
+    sd = +params.get('seed') | 0 || 1;
   if (ARC[k]) {
     document.documentElement.classList.add('arcparty', 'ingame');
     document.body.classList.add('ingame'); // the game measures the page once: it must be full width already
@@ -40,16 +40,16 @@ if (/[?&]arcparty=/.test(location.search)) {
       sent = 0;
     setInterval(() => {
       if (sent) return;
-      const S = ARS && ARS.S;
-      if (!S) {
+      const state = ARS && ARS.S;
+      if (!state) {
         if (last >= 0 || !ARS) {
           sent = 1;
           post({ t: 'end', v: Math.max(0, last) });
         }
         return;
       }
-      const v = Math.round(S.score || 0);
-      if (S.over) {
+      const v = Math.round(state.score || 0);
+      if (state.over) {
         sent = 1;
         post({ t: 'end', v });
       } else if (v !== last) {
@@ -61,9 +61,9 @@ if (/[?&]arcparty=/.test(location.search)) {
     render();
     // the page settles in steps after the first drawing: the game must fill it, not the size it had at first
     const fit = () => {
-      const cv = document.getElementById('arccv'),
-        host = cv && cv.parentElement;
-      if (host && window.remountArcade && Math.abs(host.clientWidth - cv.clientWidth) > 1) remountArcade();
+      const canvas = document.getElementById('arccv'),
+        host = canvas && canvas.parentElement;
+      if (host && window.remountArcade && Math.abs(host.clientWidth - canvas.clientWidth) > 1) remountArcade();
     };
     for (const ms of [60, 300, 900, 2000]) setTimeout(fit, ms);
     return;

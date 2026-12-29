@@ -2,34 +2,34 @@
   if (window.homeTilesReady) return;
   window.homeTilesReady = 1;
   function done() {
-    const sv = document.querySelector('#view .chsave');
-    let d = document.querySelector('.maker-done');
-    if (!sv) {
-      if (d) d.remove();
+    const element = document.querySelector('#view .chsave');
+    let makerDone = document.querySelector('.maker-done');
+    if (!element) {
+      if (makerDone) makerDone.remove();
       return;
     }
-    if (!d) {
-      d = document.createElement('button');
-      d.type = 'button';
-      d.className = 'maker-done';
-      d.textContent = 'All done!';
-      document.body.appendChild(d);
-      d.addEventListener('click', () => {
-        const s = document.querySelector('#view .chsave');
+    if (!makerDone) {
+      makerDone = document.createElement('button');
+      makerDone.type = 'button';
+      makerDone.className = 'maker-done';
+      makerDone.textContent = 'All done!';
+      document.body.appendChild(makerDone);
+      makerDone.addEventListener('click', () => {
+        const element = document.querySelector('#view .chsave');
         const back = () => {
-          const b = document.querySelector('#view .bar .back');
-          if (b) b.click();
+          const element = document.querySelector('#view .bar .back');
+          if (element) element.click();
           else {
-            const h = document.createElement('button');
-            h.dataset.act = 'home';
-            document.body.appendChild(h);
-            h.click();
-            h.remove();
+            const button = document.createElement('button');
+            button.dataset.act = 'home';
+            document.body.appendChild(button);
+            button.click();
+            button.remove();
           }
         };
         navigator.vibrate(12);
-        if (s && !s.disabled) {
-          s.click();
+        if (element && !element.disabled) {
+          element.click();
           setTimeout(back, 450);
         } else back();
       });
@@ -43,9 +43,9 @@
     busy = 0;
   }
   function hook() {
-    const v = document.getElementById('view');
-    if (!v) return setTimeout(hook, 300);
-    new MutationObserver(run).observe(v, { childList: true });
+    const view = document.getElementById('view');
+    if (!view) return setTimeout(hook, 300);
+    new MutationObserver(run).observe(view, { childList: true });
     run();
   }
   hook();

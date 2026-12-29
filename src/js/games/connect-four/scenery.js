@@ -2,21 +2,21 @@
 window.connectFourClouds = function () {
   /* shared: shrink a game-bar title until it fits (min 14 px) instead of cutting it to "Connec..." */
   const fitTitle = () => {
-    const h = document.querySelector('#view .bar.gbar h1, #view .bar h1');
-    if (!h) return;
-    h.style.fontSize = '';
-    let fs = parseFloat(getComputedStyle(h).fontSize) || 18;
-    for (let i = 0; i < 8 && h.scrollWidth > h.clientWidth + 1 && fs > 14; i++) {
+    const element = document.querySelector('#view .bar.gbar h1, #view .bar h1');
+    if (!element) return;
+    element.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(element).fontSize) || 18;
+    for (let i = 0; i < 8 && element.scrollWidth > element.clientWidth + 1 && fs > 14; i++) {
       fs = Math.max(14, fs - 1.5);
-      h.style.fontSize = fs + 'px';
+      element.style.fontSize = fs + 'px';
     }
   };
   const hueOf = c => {
-    const m = String(c)
+    const match = String(c)
       .trim()
       .match(/^#?([0-9a-f]{6})$/i);
-    if (!m) return null;
-    const n = parseInt(m[1], 16),
+    if (!match) return null;
+    const n = parseInt(match[1], 16),
       r = ((n >> 16) & 255) / 255,
       g = ((n >> 8) & 255) / 255,
       b = (n & 255) / 255,
@@ -35,65 +35,68 @@ window.connectFourClouds = function () {
       const v0 = navigator.vibrate.bind(navigator);
       let last = -1e9;
       const v = function (p) {
-        const n = performance.now(),
+        const now = performance.now(),
           on = Array.isArray(p) ? p.some(x => x > 0) : p > 0;
-        if (on && n - last < 40) return true;
-        if (on) last = n;
+        if (on && now - last < 40) return true;
+        if (on) last = now;
         return v0(p);
       };
       v.patternsSoftened = 1;
       navigator.vibrate = v;
     }
   });
-  const T4 = G.c4;
-  if (T4) {
-    T4.ownSent = true;
+  const boardState = G.c4;
+  if (boardState) {
+    boardState.ownSent = true;
     /* its own SENT pill in the HUD; no second white "Sent" pill on top */
     attempt(() => (LAYOUT.c4 = {})); // the game fits itself; the shared fitter only forced an extra layout
     const win0 = {};
 
-    T4.afterFit = function (g) {
-      const r = T4.afterView(...arguments);
+    boardState.afterFit = function (game) {
+      const r = boardState.afterView(...arguments);
       requestAnimationFrame(fitTitle);
-      const rg = document.querySelector('#view .c4rig');
-      if (rg)
-        document.documentElement.style.setProperty('--c4Top', Math.round(rg.getBoundingClientRect().top + 6) + 'px');
+      const element = document.querySelector('#view .c4rig');
+      if (element)
+        document.documentElement.style.setProperty(
+          '--c4Top',
+          Math.round(element.getBoundingClientRect().top + 6) + 'px',
+        );
       attempt(() => {
         const rig = document.querySelector('#view .c4rig');
         if (rig) {
-          const cs = getComputedStyle(document.documentElement),
+          const style = getComputedStyle(document.documentElement),
             blue = ['--p1c', '--p2c'].some(v => {
-              const h = hueOf(cs.getPropertyValue(v) || getComputedStyle(rig).getPropertyValue(v));
-              return h != null && h >= 195 && h <= 255;
+              const hue = hueOf(style.getPropertyValue(v) || getComputedStyle(rig).getPropertyValue(v));
+              return hue != null && hue >= 195 && hue <= 255;
             });
           rig.classList.toggle('c4alt', blue);
-          const sc = rig.closest('.c4scene');
-          if (sc) sc.classList.toggle('c4altbg', blue);
+          const element = rig.closest('.c4scene');
+          if (element) element.classList.toggle('c4altbg', blue);
         }
       });
-      if (g && g.status === 'done' && !win0[g.id]) win0[g.id] = performance.now();
+      if (game && game.status === 'done' && !win0[game.id]) win0[game.id] = performance.now();
       return r;
     };
     /* (r3 #1, #4) the result pill waits for the winning disc to land; the landing frame gets its own "connect" sting and buzz */
 
-    T4.afterWin = function (g) {
-      const r = T4.afterFit(...arguments);
-      if (g && g.status === 'done' && ui.g.c4anim) {
-        const c = document.querySelector('#view .c4-cap');
-        if (c) c.classList.add('c4wait');
+    boardState.afterWin = function (game) {
+      const r = boardState.afterFit(...arguments);
+      if (game && game.status === 'done' && ui.g.c4anim) {
+        const element = document.querySelector('#view .c4-cap');
+        if (element) element.classList.add('c4wait');
       }
       return r;
     };
     window.connectFourHit = () => {
-      const c = document.querySelector('#view .c4-cap.c4wait');
-      if (c) {
-        c.classList.remove('c4wait');
-        c.classList.add('c4show');
+      const element = document.querySelector('#view .c4-cap.c4wait');
+      if (element) {
+        element.classList.remove('c4wait');
+        element.classList.add('c4show');
       }
-      const g = cur();
-      if (!g || g.type !== 'c4' || g.status !== 'done') return;
-      const won = g.winner === me,
-        tie = g.winner === 'tie';
+      const game = cur();
+      if (!game || game.type !== 'c4' || game.status !== 'done') return;
+      const won = game.winner === me,
+        tie = game.winner === 'tie';
       if (tie) {
         playEffect('tok', { vol: 0.5 });
       } else {
@@ -107,26 +110,32 @@ window.connectFourClouds = function () {
     };
     /* the character card waits until the last disc has landed and the winning four has been on screen ~1.4 s */
     attempt(() => {
-      Reactions.hold('c4', g => {
-        if (!g || g.status !== 'done' || route.screen !== 'game' || route.id !== g.id) return false;
+      Reactions.hold('c4', game => {
+        if (!game || game.status !== 'done' || route.screen !== 'game' || route.id !== game.id) return false;
         if (ui.g.c4anim) return true;
-        const t = win0[g.id];
+        const t = win0[game.id];
         return !t || performance.now() - t < 1400;
       });
       const tick = () => {
         attempt(() => {
-          const g = cur();
-          if (g && g.type === 'c4' && g.status === 'done' && win0[g.id] && performance.now() - win0[g.id] < 2600)
+          const game = cur();
+          if (
+            game &&
+            game.type === 'c4' &&
+            game.status === 'done' &&
+            win0[game.id] &&
+            performance.now() - win0[game.id] < 2600
+          )
             setTimeout(() => {
               window.syncCharacterRow?.();
             }, 1450);
         });
       };
 
-      T4.after = function (g) {
-        const r = T4.afterWin(...arguments);
-        if (g && g.status === 'done' && !T4['_t' + g.id]) {
-          T4['_t' + g.id] = 1;
+      boardState.after = function (game) {
+        const r = boardState.afterWin(...arguments);
+        if (game && game.status === 'done' && !boardState['_t' + game.id]) {
+          boardState['_t' + game.id] = 1;
           tick();
         }
         return r;
@@ -137,31 +146,31 @@ window.connectFourClouds = function () {
 setTimeout(() => {
   try {
     window.connectFourClouds();
-  } catch (e) {
-    console.error('c4dom', e);
+  } catch (error) {
+    console.error('c4dom', error);
   }
 }, 0);
 
 /* scene classes for the CSS (instead of:has, which re-checks on every DOM change) */
 window.connectFourClasses = function () {
-  const v = document.getElementById('view');
-  if (!v || v.classesAdded) return;
-  v.classesAdded = 1;
-  const B = document.body;
+  const view = document.getElementById('view');
+  if (!view || view.classesAdded) return;
+  view.classesAdded = 1;
+  const body = document.body;
   const sync = () => {
-    const c4 = v.querySelector('.c4scene');
-    B.classList.toggle('gn-c4', !!c4);
-    if (c4) {
-      c4.classList.toggle('norow', !c4.querySelector(':scope>.row'));
-      c4.classList.toggle('c4altbg', !!c4.querySelector('.c4rig.c4alt'));
+    const element = view.querySelector('.c4scene');
+    body.classList.toggle('gn-c4', !!element);
+    if (element) {
+      element.classList.toggle('norow', !element.querySelector(':scope>.row'));
+      element.classList.toggle('c4altbg', !!element.querySelector('.c4rig.c4alt'));
     }
   };
-  new MutationObserver(sync).observe(v, { childList: true });
+  new MutationObserver(sync).observe(view, { childList: true });
   sync();
   const cs = () => {
-    B.classList.toggle('gn-chres', !!B.querySelector(':scope>.chres'));
+    body.classList.toggle('gn-chres', !!body.querySelector(':scope>.chres'));
   };
-  new MutationObserver(cs).observe(B, { childList: true });
+  new MutationObserver(cs).observe(body, { childList: true });
   cs();
   /* give the card a way to show once a hold ends */
   if (!window.syncCharacterRow)
@@ -175,7 +184,7 @@ window.connectFourClasses = function () {
 setTimeout(() => {
   try {
     window.connectFourClasses();
-  } catch (e) {
-    console.error('c4cls', e);
+  } catch (error) {
+    console.error('c4cls', error);
   }
 }, 0);

@@ -17,8 +17,8 @@ const KartSetup = (() => {
     ${row(
       'Wheels',
       '',
-      KartExtras.wheels().map(w =>
-        choice('wheel', w.id, WHEELS[w.id], w.id === KartExtras.wheel().id, w.locked ? w.lv : 0),
+      KartExtras.wheels().map(wheel =>
+        choice('wheel', wheel.id, WHEELS[wheel.id], wheel.id === KartExtras.wheel().id, wheel.locked ? wheel.lv : 0),
       ),
     )}
     ${row('View', '', pickOne('cam', ['Near', 'Normal', 'Far']))}
@@ -35,11 +35,11 @@ const KartSetup = (() => {
     }
     sheet.innerHTML = card();
   }
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-kart-set]'),
-      { kartSet: name, v } = b ? b.dataset : {};
-    if (e.target.id === 'kart-setup' || name === 'done') return document.getElementById('kart-setup').remove();
-    if (!b) return;
+  document.addEventListener('click', event => {
+    const button = event.target.closest && event.target.closest('[data-kart-set]'),
+      { kartSet: name, v } = button ? button.dataset : {};
+    if (event.target.id === 'kart-setup' || name === 'done') return document.getElementById('kart-setup').remove();
+    if (!button) return;
     if (name === 'wheel') KartExtras.pickWheel(v);
     else if (name !== 'open') KartArt.pick(name, +v);
     playEffect('tick');

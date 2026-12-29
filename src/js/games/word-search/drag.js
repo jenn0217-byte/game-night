@@ -13,21 +13,21 @@ function wsbNote(i, vol) {
 function wsbBuzz(p) {
   navigator.vibrate(p);
 }
-function wsCellAt(d, x, y) {
-  const n = d.n,
-    fx = (x - d.x0) / d.pitch,
-    fy = (y - d.y0) / d.pitch;
+function wsCellAt(dragNow, clientX, clientY) {
+  const n = dragNow.n,
+    fx = (clientX - dragNow.x0) / dragNow.pitch,
+    fy = (clientY - dragNow.y0) / dragNow.pitch;
   if (fx < -0.5 || fy < -0.5 || fx > n + 0.5 || fy > n + 0.5) return -1;
   return Math.max(0, Math.min(n - 1, Math.floor(fy))) * n + Math.max(0, Math.min(n - 1, Math.floor(fx)));
 }
 /* every word with its cells and who owns it on screen right now */
-function wsbWords(g) {
-  const own = wsOwn(g),
-    n = g.n;
-  return g.words.map(p => ({
-    p,
-    own: own[p.w] || null,
-    ids: Array.from({ length: p.w.length }, (_, i) => (p.r + p.dr * i) * n + p.c + p.dc * i),
+function wsbWords(game) {
+  const own = wsOwn(game),
+    n = game.n;
+  return game.words.map(word => ({
+    p: word,
+    own: own[word.w] || null,
+    ids: Array.from({ length: word.w.length }, (_, i) => (word.r + word.dr * i) * n + word.c + word.dc * i),
   }));
 }
 const wsbDir = k => [Math.round(Math.sin((k * Math.PI) / 4)), Math.round(Math.cos((k * Math.PI) / 4))];
@@ -35,12 +35,12 @@ const wsbDir = k => [Math.round(Math.sin((k * Math.PI) / 4)), Math.round(Math.co
  * 2: an unfound word starts (or ends, read backwards) on this cell and runs in this direction. 1
  * (soft): it does one cell further on or back
  */
-function wsbAl(d, cell, dr, dc, soft) {
-  const n = d.n,
+function wsbAl(drag, cell, dr, dc, soft) {
+  const n = drag.n,
     r = Math.floor(cell / n),
     c = cell % n;
   let best = 0;
-  for (const w of d.W) {
+  for (const w of drag.W) {
     if (w.own) continue;
     const p = w.p,
       fwd = p.dr === dr && p.dc === dc,
@@ -56,12 +56,12 @@ function wsbAl(d, cell, dr, dc, soft) {
   }
   return best;
 }
-function wsbCands(d) {
-  const n = d.n,
-    r0 = Math.floor(d.home / n),
-    c0 = d.home % n,
-    fx = (d.tx - d.x0) / d.pitch,
-    fy = (d.ty - d.y0) / d.pitch,
+function wsbCands(dragNow) {
+  const n = dragNow.n,
+    r0 = Math.floor(dragNow.home / n),
+    c0 = dragNow.home % n,
+    fx = (dragNow.tx - dragNow.x0) / dragNow.pitch,
+    fy = (dragNow.ty - dragNow.y0) / dragNow.pitch,
     out = [];
   for (let dr = -1; dr <= 1; dr++)
     for (let dc = -1; dc <= 1; dc++) {
@@ -69,159 +69,159 @@ function wsbCands(d) {
       const r = r0 + dr,
         c = c0 + dc;
       if (r < 0 || c < 0 || r >= n || c >= n) continue;
-      const q = Math.hypot(c + 0.5 - fx, r + 0.5 - fy);
-      if (q <= 0.85) out.push([q, r * n + c]);
+      const distance = Math.hypot(c + 0.5 - fx, r + 0.5 - fy);
+      if (distance <= 0.85) out.push([distance, r * n + c]);
     }
   return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 /* the start cell moves to a neighbour only when the touched cell starts nothing in this direction and the neighbour does */
-function wsbPull(d) {
-  const [dr, dc] = wsbDir(d.k);
-  let best = d.home;
-  if (!wsbAl(d, d.home, dr, dc, true))
-    for (const c of d.cands)
-      if (wsbAl(d, c, dr, dc, false) === 2) {
+function wsbPull(drag) {
+  const [dr, dc] = wsbDir(drag.k);
+  let best = drag.home;
+  if (!wsbAl(drag, drag.home, dr, dc, true))
+    for (const c of drag.cands)
+      if (wsbAl(drag, c, dr, dc, false) === 2) {
         best = c;
         break;
       }
-  d.start = best;
+  drag.start = best;
 }
 /* where a line from cell s in direction k ends for a finger at x,y: the capsule tip (continuous) and the cell under it */
-function wsbProj(d, s, k, x, y) {
-  const n = d.n,
-    r0 = Math.floor(s / n),
-    c0 = s % n,
+function wsbProj(drag, start, k, clientX, clientY) {
+  const n = drag.n,
+    r0 = Math.floor(start / n),
+    c0 = start % n,
     [dr, dc] = wsbDir(k),
-    L = Math.hypot(dr, dc);
-  const fx = (x - d.x0) / d.pitch - (c0 + 0.5),
-    fy = (y - d.y0) / d.pitch - (r0 + 0.5);
+    distance = Math.hypot(dr, dc);
+  const fx = (clientX - drag.x0) / drag.pitch - (c0 + 0.5),
+    fy = (clientY - drag.y0) / drag.pitch - (r0 + 0.5);
   const mr = dr > 0 ? n - 1 - r0 : dr < 0 ? r0 : n,
     mc = dc > 0 ? n - 1 - c0 : dc < 0 ? c0 : n,
     max = Math.min(mr, mc);
-  const t = Math.max(0, Math.min((fx * dc + fy * dr) / L, max * L)),
-    steps = Math.round(t / L);
+  const t = Math.max(0, Math.min((fx * dc + fy * dr) / distance, max * distance)),
+    steps = Math.round(t / distance);
   return {
-    x2: c0 + 0.5 + (dc / L) * t,
-    y2: r0 + 0.5 + (dr / L) * t,
+    x2: c0 + 0.5 + (dc / distance) * t,
+    y2: r0 + 0.5 + (dr / distance) * t,
     steps,
     end: (r0 + dr * steps) * n + c0 + dc * steps,
   };
 }
-function wsbPop(d, i) {
+function wsbPop(drag, end) {
   if (LESS_MOTION) return;
-  const ce = d.cells && d.cells[i];
-  if (ce && ce.animate)
-    ce.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], {
+  const cell = drag.cells && drag.cells[end];
+  if (cell && cell.animate)
+    cell.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], {
       duration: 160,
       easing: 'ease-out',
     });
 }
 /* the status pill carries the traced letters; green when they spell a hidden word */
-function wsbPv(d) {
-  const el = d.mid || (d.mid = document.getElementById('ws-mid'));
-  if (!el) return;
-  const path = linePath(d.start, d.end, d.n) || [d.start];
+function wsbPv(drag) {
+  const mid = drag.mid || (drag.mid = document.getElementById('ws-mid'));
+  if (!mid) return;
+  const path = linePath(drag.start, drag.end, drag.n) || [drag.start];
   let s = '';
-  for (const i of path) s += d.L[i];
-  const hit = d.W.find(
+  for (const i of path) s += drag.L[i];
+  const hit = drag.W.find(
     w =>
       !w.own &&
-      ((w.ids[0] === d.start && w.ids[w.ids.length - 1] === d.end) ||
-        (w.ids[0] === d.end && w.ids[w.ids.length - 1] === d.start)),
+      ((w.ids[0] === drag.start && w.ids[w.ids.length - 1] === drag.end) ||
+        (w.ids[0] === drag.end && w.ids[w.ids.length - 1] === drag.start)),
   );
   if (hit) s = hit.p.w;
-  if (hit && d.hit !== hit.p.w) wsbBuzz(20);
-  d.hit = hit ? hit.p.w : null;
-  d.txt = s;
+  if (hit && drag.hit !== hit.p.w) wsbBuzz(20);
+  drag.hit = hit ? hit.p.w : null;
+  drag.txt = s;
   const cls = 'wsmid wsb-pv' + (hit ? ' hit' : '');
-  if (el.className !== cls) el.className = cls;
-  el.style.animationDelay = '';
-  el.textContent = s;
+  if (mid.className !== cls) mid.className = cls;
+  mid.style.animationDelay = '';
+  mid.textContent = s;
 }
 function wsbPvOff() {
-  const el = document.getElementById('ws-mid');
-  if (!el) return;
-  const om = ui.g.oppMsg && ui.g.oppMsg.until > now() ? ui.g.oppMsg : null;
-  if (om) {
-    el.className = 'wsmid ' + (om.cls || '');
-    el.innerHTML = om.html;
+  const element = document.getElementById('ws-mid');
+  if (!element) return;
+  const message = ui.g.oppMsg && ui.g.oppMsg.until > now() ? ui.g.oppMsg : null;
+  if (message) {
+    element.className = 'wsmid ' + (message.cls || '');
+    element.innerHTML = message.html;
   } else {
-    el.className = 'wsmid';
-    el.textContent = el.dataset.base || '';
+    element.className = 'wsmid';
+    element.textContent = element.dataset.base || '';
   }
 }
-function wsDrawDrag(d, x, y, ts) {
-  const l = d.line || (d.line = wsDragLine());
-  if (!l) return;
-  const n = d.n,
-    vx = (x - d.tx) / d.pitch,
-    vy = (y - d.ty) / d.pitch,
+function wsDrawDrag(drag, clientX, clientY, timeStamp) {
+  const line = drag.line || (drag.line = wsDragLine());
+  if (!line) return;
+  const n = drag.n,
+    vx = (clientX - drag.tx) / drag.pitch,
+    vy = (clientY - drag.ty) / drag.pitch,
     dist = Math.hypot(vx, vy);
-  d.lx = x;
-  d.ly = y;
-  if (!d.moved && dist >= 0.45) d.moved = true;
-  if (d.moved && dist >= 0.45) {
+  drag.lx = clientX;
+  drag.ly = clientY;
+  if (!drag.moved && dist >= 0.45) drag.moved = true;
+  if (drag.moved && dist >= 0.45) {
     const ang = Math.atan2(vy, vx),
       near = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
     /* inside the first cell the direction is simply the nearest of the eight; from one cell on it is locked and only a
        stroke that stays more than 30 degrees off for two move events (12 ms apart) changes it */
-    if (!d.lock) {
-      if (near !== d.k) {
-        d.k = near;
-        wsbPull(d);
+    if (!drag.lock) {
+      if (near !== drag.k) {
+        drag.k = near;
+        wsbPull(drag);
       }
-      d.dev = 0;
-      if (dist >= 1) d.lock = true;
-    } else if (near !== d.k) {
-      let df = Math.abs(ang - (d.k * Math.PI) / 4) % (2 * Math.PI);
+      drag.dev = 0;
+      if (dist >= 1) drag.lock = true;
+    } else if (near !== drag.k) {
+      let df = Math.abs(ang - (drag.k * Math.PI) / 4) % (2 * Math.PI);
       if (df > Math.PI) df = 2 * Math.PI - df;
-      const tm = ts || performance.now();
-      if (df <= Math.PI / 6) d.dev = 0;
-      else if (!d.dev) d.dev = tm;
-      else if (tm - d.dev >= 12) {
-        d.k = near;
-        d.dev = 0;
-        wsbPull(d);
+      const tm = timeStamp || performance.now();
+      if (df <= Math.PI / 6) drag.dev = 0;
+      else if (!drag.dev) drag.dev = tm;
+      else if (tm - drag.dev >= 12) {
+        drag.k = near;
+        drag.dev = 0;
+        wsbPull(drag);
       }
-    } else d.dev = 0;
+    } else drag.dev = 0;
   }
-  const r0 = Math.floor(d.start / n),
-    c0 = d.start % n;
+  const r0 = Math.floor(drag.start / n),
+    c0 = drag.start % n;
   let x2 = c0 + 0.5,
     y2 = r0 + 0.5,
-    end = d.start,
+    end = drag.start,
     steps = 0;
-  if (d.moved && d.k != null) {
-    const q = wsbProj(d, d.start, d.k, x, y);
+  if (drag.moved && drag.k != null) {
+    const q = wsbProj(drag, drag.start, drag.k, clientX, clientY);
     x2 = q.x2;
     y2 = q.y2;
     end = q.end;
     steps = q.steps;
   }
-  d.end = end;
-  if (d.lastEnd !== end || d.lastStart !== d.start) {
-    if (steps !== d.lastSteps) {
-      d.lastSteps = steps;
+  drag.end = end;
+  if (drag.lastEnd !== end || drag.lastStart !== drag.start) {
+    if (steps !== drag.lastSteps) {
+      drag.lastSteps = steps;
       wsbNote(steps);
     }
-    d.lastEnd = end;
-    d.lastStart = d.start;
-    wsbPop(d, end);
-    wsbPv(d);
+    drag.lastEnd = end;
+    drag.lastStart = drag.start;
+    wsbPop(drag, end);
+    wsbPv(drag);
   }
-  l.setAttribute('x1', c0 + 0.5);
-  l.setAttribute('y1', r0 + 0.5);
-  l.setAttribute('x2', x2 === c0 + 0.5 && y2 === r0 + 0.5 ? x2 + 0.001 : x2);
-  l.setAttribute('y2', y2);
-  if (!d.shown) {
-    d.shown = true;
-    if (l.getAnimations)
-      l.getAnimations().forEach(a => {
-        a.onfinish = a.oncancel = null;
-        a.cancel();
+  line.setAttribute('x1', c0 + 0.5);
+  line.setAttribute('y1', r0 + 0.5);
+  line.setAttribute('x2', x2 === c0 + 0.5 && y2 === r0 + 0.5 ? x2 + 0.001 : x2);
+  line.setAttribute('y2', y2);
+  if (!drag.shown) {
+    drag.shown = true;
+    if (line.getAnimations)
+      line.getAnimations().forEach(animation => {
+        animation.onfinish = animation.oncancel = null;
+        animation.cancel();
       });
     ui.g.wsbMiss = null;
-    l.setAttribute('visibility', 'visible');
+    line.setAttribute('visibility', 'visible');
   }
 }
 /*
@@ -229,22 +229,22 @@ function wsDrawDrag(d, x, y, ts) {
  * word minus one end letter 70,
  *    an already found word 40, a much too long / too short run from a word's first letter 20
  */
-function wsbEval(d, s, e) {
-  const path = linePath(s, e, d.n);
+function wsbEval(d, start, end) {
+  const path = linePath(start, end, d.n);
   if (!path || path.length < 2) return null;
-  const PL = path.length;
+  const count = path.length;
   let best = null;
   const take = (sc, kind, w, cells) => {
-    if (!best || sc > best.sc) best = { sc, kind, w, cells: cells || null, s, e };
+    if (!best || sc > best.sc) best = { sc, kind, w, cells: cells || null, s: start, e: end };
   };
   for (const w of d.W) {
     const L = w.ids.length;
     for (let o = 0; o < 2; o++) {
       const ids = o ? w.ids.slice().reverse() : w.ids;
-      if (PL >= L) {
+      if (count >= L) {
         const a = path.indexOf(ids[0]);
-        if (a < 0 || a + L > PL || path[a + 1] !== ids[1] || path[a + L - 1] !== ids[L - 1]) continue;
-        const b = PL - L - a;
+        if (a < 0 || a + L > count || path[a + 1] !== ids[1] || path[a + L - 1] !== ids[L - 1]) continue;
+        const b = count - L - a;
         if (!a && !b) take(w.own ? 40 : 100, w.own ? 'found' : 'hit', w);
         else if (!w.own) {
           if (a <= 1 && b <= 1) take(80 - a - b, 'hit', w);
@@ -252,20 +252,20 @@ function wsbEval(d, s, e) {
         }
       } else if (!w.own) {
         const a = ids.indexOf(path[0]);
-        if (a < 0 || a + PL > L || ids[a + 1] !== path[1] || ids[a + PL - 1] !== path[PL - 1]) continue;
-        const b = L - PL - a;
+        if (a < 0 || a + count > L || ids[a + 1] !== path[1] || ids[a + count - 1] !== path[count - 1]) continue;
+        const b = L - count - a;
         if (a + b === 1) take(70, 'hit', w);
-        else if (!a) take(20, 'short', w, ids.slice(PL));
+        else if (!a) take(20, 'short', w, ids.slice(count));
       }
     }
   }
   return best;
 }
-function wsbOff(d, ev) {
+function wsbOff(d, best) {
   try {
-    if (!ev || !ev.w || d.lx == null) return 0;
+    if (!best || !best.w || d.lx == null) return 0;
     const n = d.n,
-      ids = ev.w.ids,
+      ids = best.w.ids,
       a = ids[0],
       b = ids[ids.length - 1],
       ax = (a % n) + 0.5,
@@ -276,19 +276,19 @@ function wsbOff(d, ev) {
       py = (d.ly - d.y0) / d.pitch,
       dx = bx - ax,
       dy = by - ay,
-      L = Math.hypot(dx, dy) || 1;
-    return Math.abs((px - ax) * dy - (py - ay) * dx) / L;
+      distance = Math.hypot(dx, dy) || 1;
+    return Math.abs((px - ax) * dy - (py - ay) * dx) / distance;
   } catch (_) {
     return 0;
   }
 }
-function wsbResolve(g, d) {
-  const r = wsbResolve0(g, d);
-  if (r && r.kind === 'hit' && wsbOff(d, r) > 0.8) return null;
+function wsbResolve(game, dragNow) {
+  const r = wsbResolve0(game, dragNow);
+  if (r && r.kind === 'hit' && wsbOff(dragNow, r) > 0.8) return null;
   return r;
 }
-function wsbResolve0(g, d) {
-  d.W = wsbWords(g);
+function wsbResolve0(game, d) {
+  d.W = wsbWords(game);
   let best = wsbEval(d, d.start, d.end);
   if (best) best.sc += 5 - (wsbOff(d, best) > 0.6 ? 40 : 0);
   if (best && best.kind === 'hit' && best.sc >= 105) return best;
@@ -346,139 +346,144 @@ function plainWsbMiss(d, geo, r, txt) {
  * itself
  */
 let wsbOnClaim = null;
-function wsbClaim(g, d, geo, r) {
+function wsbClaim(game, dragNow, geo, r) {
   const ids = r.w.ids;
-  attempt(() => wsbOnClaim && wsbOnClaim(g, r.w.p));
+  attempt(() => wsbOnClaim && wsbOnClaim(game, r.w.p));
   ui.g.wsbSnap = { w: r.w.p.w, geo, t: performance.now() };
   wsMsg('<b>' + esc(r.w.p.w) + '</b>', 'wsb-pv hit', 900);
-  wsTry(g, ids[0], ids[ids.length - 1], { silent: true });
+  wsTry(game, ids[0], ids[ids.length - 1], { silent: true });
 }
-function wsbRelease(g, d, s, e, geo, txt) {
-  if (wsOver(g)) {
+function wsbRelease(game, dragNow, s, start, geo, txt) {
+  if (wsOver(game)) {
     wsbPvOff();
-    wsTry(g, s, e);
+    wsTry(game, s, start);
     return;
   }
-  const r = d.moved ? wsbResolve(g, d) : ((d.W = wsbWords(g)), wsbEval(d, s, e));
-  if (r && r.kind === 'hit') wsbClaim(g, d, geo, r);
-  else wsbMiss(d, geo, r, txt);
+  const r = dragNow.moved ? wsbResolve(game, dragNow) : ((dragNow.W = wsbWords(game)), wsbEval(dragNow, s, start));
+  if (r && r.kind === 'hit') wsbClaim(game, dragNow, geo, r);
+  else wsbMiss(dragNow, geo, r, txt);
 }
-function wsbDrop(d) {
-  attempt(() => d.el.releasePointerCapture(d.id));
+function wsbDrop(drag) {
+  attempt(() => drag.el.releasePointerCapture(drag.id));
   const l = wsDragLine();
   if (l) l.setAttribute('visibility', 'hidden');
   wsbPvOff();
 }
-document.addEventListener('pointerdown', e => {
+document.addEventListener('pointerdown', event => {
   /* the board, its wooden frame and the felt right beside it (never the HUD, the chips or a button) */
-  const scene = e.target.closest && e.target.closest('.wgw.ws');
-  if (!scene || e.target.closest('button,a,[data-act],.wghud,.wschips,.wgrow')) return;
-  const b = scene.querySelector('#ws-board');
-  if (!b) return;
+  const scene = event.target.closest && event.target.closest('.wgw.ws');
+  if (!scene || event.target.closest('button,a,[data-act],.wghud,.wschips,.wgrow')) return;
+  const element = scene.querySelector('#ws-board');
+  if (!element) return;
   /* a second finger: ignored while the first is dragging, takes over when the first only rests on the board */
-  if (drag && !(drag.ws && !drag.moved && e.pointerId !== drag.id)) return;
-  const g = cur();
-  if (!g || g.type !== 'ws' || g.status !== 'active') return;
-  if (g.mode === 'speed' && !(g.times && g.times[me] && g.times[me].start && !g.times[me].end)) return;
-  if (wsOver(g) || (wsTimed(g) && (!g.endsAt || wsCountdown(g)))) return;
+  if (drag && !(drag.ws && !drag.moved && event.pointerId !== drag.id)) return;
+  const game = cur();
+  if (!game || game.type !== 'ws' || game.status !== 'active') return;
+  if (game.mode === 'speed' && !(game.times && game.times[me] && game.times[me].start && !game.times[me].end)) return;
+  if (wsOver(game) || (wsTimed(game) && (!game.endsAt || wsCountdown(game)))) return;
   if (!me) {
     openModal('who');
     return;
   }
-  const paper = b.querySelector('.ws-paper');
+  const paper = element.querySelector('.ws-paper');
   if (!paper) return;
-  const r = paper.getBoundingClientRect(),
-    pitch = r.width / g.n;
-  const d = {
+  const rect = paper.getBoundingClientRect(),
+    pitch = rect.width / game.n;
+  const dragNow = {
     ws: 1,
-    id: e.pointerId,
-    el: b,
-    n: g.n,
-    x0: r.left,
-    y0: r.top,
+    id: event.pointerId,
+    el: element,
+    n: game.n,
+    x0: rect.left,
+    y0: rect.top,
     pitch,
-    tx: e.clientX,
-    ty: e.clientY,
+    tx: event.clientX,
+    ty: event.clientY,
     moved: false,
     shown: false,
     line: null,
     k: null,
     lock: false,
     dev: 0,
-    L: g.letters,
+    L: game.letters,
     hit: null,
   };
-  const i = wsCellAt(d, e.clientX, e.clientY);
+  const i = wsCellAt(dragNow, event.clientX, event.clientY);
   if (i < 0) return;
-  e.preventDefault();
+  event.preventDefault();
   if (drag) wsbDrop(drag);
-  attempt(() => b.setPointerCapture(e.pointerId));
-  d.home = d.start = d.end = d.lastEnd = d.lastStart = i;
-  d.lastSteps = 0;
-  d.cells = b.querySelectorAll('#ws-grid .cell');
-  d.W = wsbWords(g);
-  d.cands = wsbCands(d);
-  drag = d;
+  attempt(() => element.setPointerCapture(event.pointerId));
+  dragNow.home = dragNow.start = dragNow.end = dragNow.lastEnd = dragNow.lastStart = i;
+  dragNow.lastSteps = 0;
+  dragNow.cells = element.querySelectorAll('#ws-grid .cell');
+  dragNow.W = wsbWords(game);
+  dragNow.cands = wsbCands(dragNow);
+  drag = dragNow;
   wsbNote(0);
-  wsbPop(d, i);
-  wsbPv(d);
-  wsDrawDrag(d, e.clientX, e.clientY, e.timeStamp);
+  wsbPop(dragNow, i);
+  wsbPv(dragNow);
+  wsDrawDrag(dragNow, event.clientX, event.clientY, event.timeStamp);
 });
 document.addEventListener(
   'pointermove',
-  e => {
-    if (!drag || !drag.ws || e.pointerId !== drag.id) return;
-    if (e.cancelable) e.preventDefault();
-    wsDrawDrag(drag, e.clientX, e.clientY, e.timeStamp);
+  event => {
+    if (!drag || !drag.ws || event.pointerId !== drag.id) return;
+    if (event.cancelable) event.preventDefault();
+    wsDrawDrag(drag, event.clientX, event.clientY, event.timeStamp);
   },
   { passive: false },
 );
 /* pointerup, pointercancel and a lost capture all finish the selection with the last known point (never abort) */
-function endDrag(e) {
-  if (!drag || (e && e.pointerId != null && e.pointerId !== drag.id)) return;
-  const d = drag;
+function endDrag(event) {
+  if (!drag || (event && event.pointerId != null && event.pointerId !== drag.id)) return;
+  const dragNow = drag;
   drag = null;
-  attempt(() => d.el.releasePointerCapture(d.id));
-  const g = cur();
-  if (d.ws && g && g.type === 'ws' && g.status === 'active') {
-    const l = wsDragLine(),
+  attempt(() => dragNow.el.releasePointerCapture(dragNow.id));
+  const game = cur();
+  if (dragNow.ws && game && game.type === 'ws' && game.status === 'active') {
+    const element = wsDragLine(),
       hide = () => {
-        if (l) l.setAttribute('visibility', 'hidden');
+        if (element) element.setAttribute('visibility', 'hidden');
       },
-      n = g.n;
-    const cg = (a, b) => ({
-      x1: (a % n) + 0.5,
-      y1: Math.floor(a / n) + 0.5,
+      n = game.n;
+    const cg = (start, b) => ({
+      x1: (start % n) + 0.5,
+      y1: Math.floor(start / n) + 0.5,
       x2: (b % n) + 0.5,
       y2: Math.floor(b / n) + 0.5,
     });
-    if (d.moved) {
+    if (dragNow.moved) {
       ui.g.wsStart = null;
       wsDot(null);
-      const geo = l
-        ? { x1: +l.getAttribute('x1'), y1: +l.getAttribute('y1'), x2: +l.getAttribute('x2'), y2: +l.getAttribute('y2') }
-        : cg(d.start, d.end);
-      const r = wsbResolve(g, d);
-      if (d.end === d.start && !(r && r.kind === 'hit')) {
+      const geo = element
+        ? {
+            x1: +element.getAttribute('x1'),
+            y1: +element.getAttribute('y1'),
+            x2: +element.getAttribute('x2'),
+            y2: +element.getAttribute('y2'),
+          }
+        : cg(dragNow.start, dragNow.end);
+      const r = wsbResolve(game, dragNow);
+      if (dragNow.end === dragNow.start && !(r && r.kind === 'hit')) {
         wsFadeDrag();
         wsbPvOff();
         playEffect('tick', { vol: 0.8 });
-      } else if (wsOver(g)) {
+      } else if (wsOver(game)) {
         wsbPvOff();
-        wsTry(g, d.start, d.end);
-      } else if (r && r.kind === 'hit') wsbClaim(g, d, geo, r);
-      else wsbMiss(d, geo, r, d.txt);
+        wsTry(game, dragNow.start, dragNow.end);
+      } else if (r && r.kind === 'hit') wsbClaim(game, dragNow, geo, r);
+      else wsbMiss(dragNow, geo, r, dragNow.txt);
     } else {
       const s = ui.g.wsStart;
       /*
        * tap, tap: first tap marks the start, a second tap in line with it ends the word; a tap
        * anywhere else starts over there
        */
-      if (s == null || !linePath(s, d.start, n) || linePath(s, d.start, n).length < 3) {
+      if (s == null || !linePath(s, dragNow.start, n) || linePath(s, dragNow.start, n).length < 3) {
         hide();
-        ui.g.wsStart = d.start;
-        wsDot(d.start, n);
-      } else if (s === d.start) {
+        ui.g.wsStart = dragNow.start;
+        wsDot(dragNow.start, n);
+      } else if (s === dragNow.start) {
         hide();
         ui.g.wsStart = null;
         wsDot(null);
@@ -488,10 +493,10 @@ function endDrag(e) {
         hide();
         ui.g.wsStart = null;
         wsDot(null);
-        const path = linePath(s, d.start, n);
+        const path = linePath(s, dragNow.start, n);
         let txt = '';
-        for (const i of path) txt += g.letters[i];
-        wsbRelease(g, d, s, d.start, cg(s, d.start), txt);
+        for (const i of path) txt += game.letters[i];
+        wsbRelease(game, dragNow, s, dragNow.start, cg(s, dragNow.start), txt);
       }
     }
   } else wsFadeDrag();

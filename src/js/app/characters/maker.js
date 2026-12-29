@@ -34,88 +34,91 @@ function setv(k, v) {
   repaint();
 }
 function panel() {
-  const p = mkView(E.d),
+  const preview = mkView(E.d),
     t = TABS[E.tab];
   let h = '';
-  for (const pt of t.parts) {
-    if (pt.k) {
-      h += `<div><p class="chlbl">${pt.n}</p><div class="chtiles">`;
-      pt.names.forEach((nm2, i) => {
-        const lk = isLockedLook(pt.k, i, p);
+  for (const part of t.parts) {
+    if (part.k) {
+      h += `<div><p class="chlbl">${part.n}</p><div class="chtiles">`;
+      part.names.forEach((nm2, i) => {
+        const lk = isLockedLook(part.k, i, preview);
         if (lk === 2) return;
-        const q = { ...p, [pt.k]: i };
-        if (pt.k !== 'hat') q.hat = 0;
-        if (pt.hairOnly) q.hacc = 0;
-        if (pt.bald) {
+        const q = { ...preview, [part.k]: i };
+        if (part.k !== 'hat') q.hat = 0;
+        if (part.hairOnly) q.hacc = 0;
+        if (part.bald) {
           q.hb = 0;
           q.hf = 8;
           q.hacc = 0;
           q.ear = 0;
         }
-        const inner = pt.none === i ? `<span class="chnone">None</span>` : svgHead(q, '', tileVB(pt, p));
-        h += `<button type="button" class="chtile ${p[pt.k] === i ? 'on' : ''}${lk ? ' chlk' : ''}" ${lk ? 'data-gnshop="1"' : `data-chk="${pt.k}" data-chv="${i}"`} aria-label="${pt.n}: ${nm2}${lk ? ', in the Shop' : ''}">${inner}${lk ? '<i class="chlkb" aria-hidden="true"><svg class="ppic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i>' : ''}</button>`;
+        const inner = part.none === i ? `<span class="chnone">None</span>` : svgHead(q, '', tileVB(part, preview));
+        h += `<button type="button" class="chtile ${preview[part.k] === i ? 'on' : ''}${lk ? ' chlk' : ''}" ${lk ? 'data-gnshop="1"' : `data-chk="${part.k}" data-chv="${i}"`} aria-label="${part.n}: ${nm2}${lk ? ', in the Shop' : ''}">${inner}${lk ? '<i class="chlkb" aria-hidden="true"><svg class="ppic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i>' : ''}</button>`;
       });
       h += '</div></div>';
     }
-    if (pt.sw) {
+    if (part.sw) {
       h +=
-        `<div><p class="chlbl">${pt.n}</p><div class="chsws">` +
-        pt.cols
+        `<div><p class="chlbl">${part.n}</p><div class="chsws">` +
+        part.cols
           .map((c, i) => {
-            const v = pt.off ? i - 1 : i;
+            const v = part.off ? i - 1 : i;
             return c
-              ? `<button type="button" class="chsw ${p[pt.sw] === v ? 'on' : ''}" style="background:${c}" data-chk="${pt.sw}" data-chv="${v}" aria-label="${pt.n} ${i + 1}"></button>`
-              : `<button type="button" class="chsw ${p[pt.sw] === v ? 'on' : ''}" style="background:linear-gradient(135deg,#fff 45%,#E0303A 45% 55%,#fff 55%)" data-chk="${pt.sw}" data-chv="${v}" aria-label="${pt.off ? 'Match hair' : 'None'}"></button>`;
+              ? `<button type="button" class="chsw ${preview[part.sw] === v ? 'on' : ''}" style="background:${c}" data-chk="${part.sw}" data-chv="${v}" aria-label="${part.n} ${i + 1}"></button>`
+              : `<button type="button" class="chsw ${preview[part.sw] === v ? 'on' : ''}" style="background:linear-gradient(135deg,#fff 45%,#E0303A 45% 55%,#fff 55%)" data-chk="${part.sw}" data-chv="${v}" aria-label="${part.off ? 'Match hair' : 'None'}"></button>`;
           })
           .join('') +
         '</div></div>';
     }
-    if (pt.sl) h += moveCard(p, pt.sl);
-    if (0 && pt.sl) {
+    if (part.sl) h += moveCard(preview, part.sl);
+    if (0 && part.sl) {
       h +=
         '<div class="chsls">' +
-        pt.sl
+        part.sl
           .map(
             ([k, n, a, b, s]) =>
-              `<label class="chsl" for="chsl-${k}">${n}<input id="chsl-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${p[k]}" data-chsl="${k}"></label>`,
+              `<label class="chsl" for="chsl-${k}">${n}<input id="chsl-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${preview[k]}" data-chsl="${k}"></label>`,
           )
           .join('') +
         '</div>';
     }
-    if (pt.tog) {
+    if (part.tog) {
       h +=
         '<div class="chtogs">' +
-        pt.tog
-          .map(([k, n]) => `<button type="button" class="chchip ${p[k] ? 'on' : ''}" data-chtog="${k}">${n}</button>`)
+        part.tog
+          .map(
+            ([k, n]) =>
+              `<button type="button" class="chchip ${preview[k] ? 'on' : ''}" data-chtog="${k}">${n}</button>`,
+          )
           .join('') +
         '</div>';
     }
-    if (pt.chips) {
+    if (part.chips) {
       h +=
-        `<div><p class="chlbl">${pt.n}</p><div class="chtogs">` +
-        pt.opts
+        `<div><p class="chlbl">${part.n}</p><div class="chtogs">` +
+        part.opts
           .map((n, i) => {
-            const lk = isLockedLook(pt.chips, i, p);
+            const lk = isLockedLook(part.chips, i, preview);
             return lk === 2
               ? ''
-              : `<button type="button" class="chchip ${(p[pt.chips] || 0) === i ? 'on' : ''}${lk ? ' chlk' : ''}" ${lk ? 'data-gnshop="1"' : `data-chk="${pt.chips}" data-chv="${i}"`}${lk ? ` aria-label="${n}, in the Shop"` : ''}>${lk ? '<svg class="ppic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> ' : ''}${n}</button>`;
+              : `<button type="button" class="chchip ${(preview[part.chips] || 0) === i ? 'on' : ''}${lk ? ' chlk' : ''}" ${lk ? 'data-gnshop="1"' : `data-chk="${part.chips}" data-chv="${i}"`}${lk ? ` aria-label="${n}, in the Shop"` : ''}>${lk ? '<svg class="ppic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> ' : ''}${n}</button>`;
           })
           .join('') +
         '</div></div>';
     }
-    if (pt.moodpick) {
+    if (part.moodpick) {
       h +=
-        `<div><p class="chlbl">${pt.n}</p><div class="chtiles">` +
-        pt.opts
+        `<div><p class="chlbl">${part.n}</p><div class="chtiles">` +
+        part.opts
           .map(
             m =>
-              `<button type="button" class="chtile ${p[pt.moodpick] === m ? 'on' : ''}" data-chmp="${pt.moodpick}" data-chv="${m}" aria-label="${m}">${svgHead({ ...p, hat: 0 }, m, '-6 0 212 200')}</button>`,
+              `<button type="button" class="chtile ${preview[part.moodpick] === m ? 'on' : ''}" data-chmp="${part.moodpick}" data-chv="${m}" aria-label="${m}">${svgHead({ ...preview, hat: 0 }, m, '-6 0 212 200')}</button>`,
           )
           .join('') +
         '</div></div>';
     }
-    if (pt.gcolpick) h += gcEd(E);
-    if (pt.note) h += `<p class="chnote">${pt.note}</p>`;
+    if (part.gcolpick) h += gcEd(E);
+    if (part.note) h += `<p class="chnote">${part.note}</p>`;
   }
   return h;
 }
@@ -127,29 +130,29 @@ function stage0() {
   );
 }
 function repaint() {
-  const v = document.getElementById('chx');
-  if (!v || v.classList.contains('maker-wait')) return;
-  if (v.classList.contains('m3')) {
+  const element = document.getElementById('chx');
+  if (!element || element.classList.contains('maker-wait')) return;
+  if (element.classList.contains('m3')) {
     attempt(() => CharacterModel.paint());
-    const sv = document.querySelector('[data-act=ch-save]');
-    if (sv) {
-      sv.disabled = !E.dirty;
-      if (E.dirty) sv.textContent = 'Save';
+    const element = document.querySelector('[data-act=ch-save]');
+    if (element) {
+      element.disabled = !E.dirty;
+      if (E.dirty) element.textContent = 'Save';
     }
     return;
   }
   E.snap = JSON.stringify(E.d);
-  v.querySelector('.chstage .chfig').innerHTML = stage();
-  v.querySelector('.chmoods').innerHTML = MOODS.map(
+  element.querySelector('.chstage .chfig').innerHTML = stage();
+  element.querySelector('.chmoods').innerHTML = MOODS.map(
     ([k, n]) => `<button type="button" class="chchip ${E.mood === k ? 'on' : ''}" data-chmood="${k}">${n}</button>`,
   ).join('');
-  v.querySelector('.chtabs').innerHTML = tabsHtml();
-  v.querySelector('.chpanel').innerHTML = panel();
-  railPaint(v);
-  const sv = document.querySelector('[data-act=ch-save]');
-  if (sv) {
-    sv.disabled = !E.dirty;
-    if (E.dirty) sv.textContent = 'Save';
+  element.querySelector('.chtabs').innerHTML = tabsHtml();
+  element.querySelector('.chpanel').innerHTML = panel();
+  railPaint(element);
+  const box = document.querySelector('[data-act=ch-save]');
+  if (box) {
+    box.disabled = !E.dirty;
+    if (E.dirty) box.textContent = 'Save';
   }
 }
 const MK = { tab: null, hold: null, ptr: new Map(), g: null, raf: 0, ideas: null };
@@ -248,37 +251,37 @@ function mkStep(k, dir) {
   return true;
 }
 function mkFast() {
-  const v = document.getElementById('chx');
-  if (!v) return;
-  const f = v.querySelector('.chfig');
+  const element = document.getElementById('chx');
+  if (!element) return;
+  const f = element.querySelector('.chfig');
   if (f) f.innerHTML = stage();
-  mkState(v);
-  const sv = document.querySelector('[data-act=ch-save]');
-  if (sv && E.dirty) {
-    sv.disabled = false;
-    sv.textContent = 'Save';
+  mkState(element);
+  const box = document.querySelector('[data-act=ch-save]');
+  if (box && E.dirty) {
+    box.disabled = false;
+    box.textContent = 'Save';
   }
 }
-function mkState(v) {
-  v.querySelectorAll('[data-chrs]').forEach(b => {
-    const q = stepDef(b.dataset.chrs);
+function mkState(element) {
+  element.querySelectorAll('[data-chrs]').forEach(element => {
+    const q = stepDef(element.dataset.chrs);
     if (!q) return;
     const x = +E.d[q[0]],
-      d = +b.dataset.d;
-    b.disabled = d < 0 ? x <= q[2] + 1e-9 : x >= q[3] - 1e-9;
+      d = +element.dataset.d;
+    element.disabled = d < 0 ? x <= q[2] + 1e-9 : x >= q[3] - 1e-9;
   });
-  const ub = v.querySelector('[data-chundo]');
-  if (ub) ub.disabled = !E.hist.length;
-  v.querySelectorAll('[data-chmt]').forEach(m => {
-    const q = stepDef(m.dataset.chmt);
+  const box = element.querySelector('[data-chundo]');
+  if (box) box.disabled = !E.hist.length;
+  element.querySelectorAll('[data-chmt]').forEach(element => {
+    const q = stepDef(element.dataset.chmt);
     if (!q) return;
-    m.style.width = (100 * Math.max(0, Math.min(1, (+E.d[q[0]] - q[2]) / (q[3] - q[2])))).toFixed(1) + '%';
+    element.style.width = (100 * Math.max(0, Math.min(1, (+E.d[q[0]] - q[2]) / (q[3] - q[2])))).toFixed(1) + '%';
   });
-  const rb = v.querySelector('[data-chreset]');
+  const rb = element.querySelector('[data-chreset]');
   if (rb) {
-    const ks = rb.dataset.chreset.split(','),
+    const parts = rb.dataset.chreset.split(','),
       O = MK.orig || BASE,
-      at = ks.every(k => +E.d[k] === +O[k]);
+      at = parts.every(part => +E.d[part] === +O[part]);
     rb.disabled = at;
     rb.setAttribute('aria-label', 'Reset ' + (MKN[E.tab] || 'part') + ' to how it was');
   }
@@ -288,119 +291,119 @@ function mkRow(k) {
     ic = MKI[k] || ['sm', 'bg'];
   return `<div class="chrow"><span>${L[0]}</span><i class="chmt" aria-hidden="true"><b data-chmt="${k}"></b></i><div><button type="button" class="chrb" data-chrs="${k}" data-d="-1" aria-label="${L[1]} (${MKN[E.tab] || 'part'})">${ARW[ic[0]]}</button><button type="button" class="chrb" data-chrs="${k}" data-d="1" aria-label="${L[2]} (${MKN[E.tab] || 'part'})">${ARW[ic[1]]}</button></div></div>`;
 }
-function railPaint(v) {
+function railPaint(element) {
   if (!E.hist.length && MK.origD !== E.d) {
     MK.orig = { ...E.d };
 
     MK.origD = E.d;
   }
-  const P = mkP(),
-    st = v.querySelector('.chstage');
+  const pupils = mkP(),
+    st = element.querySelector('.chstage');
   if (!st) return;
-  st.classList.toggle('chrails', !!P);
-  const tk = E.tab + (P ? '+' : '-');
+  st.classList.toggle('chrails', !!pupils);
+  const tk = E.tab + (pupils ? '+' : '-');
   if (MK.tab !== tk) {
     MK.tab = tk;
-    const l = v.querySelector('.chrl'),
-      r = v.querySelector('.chrr');
+    const l = element.querySelector('.chrl'),
+      r = element.querySelector('.chrr');
     if (l)
-      l.innerHTML = P
-        ? P.L.map(mkRow).join('') +
-          `<div class="chrow"><div><button type="button" class="chrb chrst" data-chreset="${P.L.concat(P.R).join(',')}">Reset</button></div></div>`
+      l.innerHTML = pupils
+        ? pupils.L.map(mkRow).join('') +
+          `<div class="chrow"><div><button type="button" class="chrb chrst" data-chreset="${pupils.L.concat(pupils.R).join(',')}">Reset</button></div></div>`
         : '';
-    if (r) r.innerHTML = P ? P.R.map(mkRow).join('') : '';
+    if (r) r.innerHTML = pupils ? pupils.R.map(mkRow).join('') : '';
   }
   const D = mkD(),
-    t = E.tab;
+    tab = E.tab;
   st.classList.toggle('chtouch', !!D);
-  st.classList.toggle('chmoodtab', t === 'moods');
-  const hn = v.querySelector('.chhint');
+  st.classList.toggle('chmoodtab', tab === 'moods');
+  const hn = element.querySelector('.chhint');
   if (hn) {
     const tx =
-      t === 'face'
+      tab === 'face'
         ? '<b>Pinch</b> to change width'
-        : t === 'outfit'
+        : tab === 'outfit'
           ? '<b>Drag</b> or <b>pinch</b> me'
           : D
             ? D.r
               ? '<b>Drag</b>, <b>pinch</b> or <b>twist</b>'
               : '<b>Drag</b> or <b>pinch</b> it'
-            : t === 'color'
+            : tab === 'color'
               ? 'Your game color'
-              : t === 'moods'
+              : tab === 'moods'
                 ? 'Win and lose faces'
-                : t === 'extras'
+                : tab === 'extras'
                   ? 'Pick glasses first'
                   : 'Tap a style below';
     hn.innerHTML = tx ? `<span>${tx}</span>` : '';
     hn.hidden = !tx;
   }
-  const hb = v.querySelector('.chhid');
+  const hb = element.querySelector('.chhid');
   if (hb) {
-    const h = mkHid(t);
+    const h = mkHid(tab);
     hb.textContent = h ? (h === 'Glasses and hat' ? 'Glasses + hat hidden' : h + ' hidden') : '';
     hb.hidden = !h;
   }
-  mkState(v);
+  mkState(element);
 }
 /* the panel: one short card */
-function moveCard(p, sl) {
+function moveCard(preview, sl) {
   return '';
 }
 function selRect(svg) {
-  const p = E.d,
-    t = E.tab;
-  if (!/^(eyes|brows|nose|mouth|extras)$/.test(t) || !/chzoom/.test(svg)) return svg;
+  const parts = E.d,
+    tab = E.tab;
+  if (!/^(eyes|brows|nose|mouth|extras)$/.test(tab) || !/chzoom/.test(svg)) return svg;
   let x, y, w, h;
-  if (t === 'eyes') {
-    const k = p.es * 0.86;
-    w = 2 * p.eg + 30 * k * (p.ew || 1);
+  if (tab === 'eyes') {
+    const k = parts.es * 0.86;
+    w = 2 * parts.eg + 30 * k * (parts.ew || 1);
     h = 26 * k;
     x = 100 - w / 2;
-    y = 124 + p.ey - h / 2;
-  } else if (t === 'brows') {
-    const k = p.bs || 1;
-    w = 2 * (p.eg + (p.bg || 0)) + 28 * k;
+    y = 124 + parts.ey - h / 2;
+  } else if (tab === 'brows') {
+    const k = parts.bs || 1;
+    w = 2 * (parts.eg + (parts.bg || 0)) + 28 * k;
     h = 18 * k;
     x = 100 - w / 2;
-    y = 103 + p.ey + p.by - h / 2;
-  } else if (t === 'extras') {
-    if (!p.gl) return svg;
-    const k = p.gs || 1;
-    w = (2 * p.eg + 44) * k;
+    y = 103 + parts.ey + parts.by - h / 2;
+  } else if (tab === 'extras') {
+    if (!parts.gl) return svg;
+    const k = parts.gs || 1;
+    w = (2 * parts.eg + 44) * k;
     h = 34 * k;
     x = 100 - w / 2;
-    y = 124 + p.ey + (p.gy || 0) - h / 2;
-  } else if (t === 'nose') {
-    w = 26 * p.ns;
-    h = 24 * p.ns;
+    y = 124 + parts.ey + (parts.gy || 0) - h / 2;
+  } else if (tab === 'nose') {
+    w = 26 * parts.ns;
+    h = 24 * parts.ns;
     x = 100 - w / 2;
-    y = 143 + p.ny - h / 2;
+    y = 143 + parts.ny - h / 2;
   } else {
-    w = 36 * p.ms * (p.mw || 1);
-    h = 24 * p.ms;
+    w = 36 * parts.ms * (parts.mw || 1);
+    h = 24 * parts.ms;
     x = 100 - w / 2;
-    y = 163 + p.my - h / 2;
+    y = 163 + parts.my - h / 2;
   }
   const r = `<rect class="chsel${MK.g ? ' on' : ''}${MK.lim ? ' lim' : ''}" x="${(x - 5).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="${(w + 10).toFixed(1)}" height="${(h + 10).toFixed(1)}" rx="9"/>`;
-  const i = svg.lastIndexOf('</svg>');
-  return svg.slice(0, i) + r + svg.slice(i);
+  const lastIndex = svg.lastIndexOf('</svg>');
+  return svg.slice(0, lastIndex) + r + svg.slice(lastIndex);
 }
 function stage() {
   return selRect(stage0());
 }
-function mkHid(t) {
+function mkHid(tab) {
   const p = E.d || {};
-  const g = (t === 'eyes' || t === 'brows') && p.gl,
-    h = /^(face|eyes|brows|nose|mouth|extras)$/.test(t) && p.hat;
-  return g && h ? 'Glasses and hat' : g ? 'Glasses' : h ? 'Hat' : '';
+  const g = (tab === 'eyes' || tab === 'brows') && p.gl,
+    hat = /^(face|eyes|brows|nose|mouth|extras)$/.test(tab) && p.hat;
+  return g && hat ? 'Glasses and hat' : g ? 'Glasses' : hat ? 'Hat' : '';
 }
 function mkView(p) {
-  const t = E.tab;
+  const tab = E.tab;
   if (!p) return p;
   const q = { ...p };
-  if (t === 'eyes' || t === 'brows') q.gl = 0;
-  if (/^(face|eyes|brows|nose|mouth|extras)$/.test(t)) q.hat = 0;
+  if (tab === 'eyes' || tab === 'brows') q.gl = 0;
+  if (/^(face|eyes|brows|nose|mouth|extras)$/.test(tab)) q.hat = 0;
   return q;
 }
 /* tab icons (all tabs on screen at once, two rows) */
@@ -427,28 +430,28 @@ function tabsHtml() {
     .join('');
 }
 function ideasPaint() {
-  let o = document.querySelector('.chideas');
-  if (!o) {
-    o = document.createElement('div');
-    o.className = 'chideas';
-    o.setAttribute('role', 'dialog');
-    o.setAttribute('aria-label', 'Pick a look');
-    document.body.appendChild(o);
+  let element = document.querySelector('.chideas');
+  if (!element) {
+    element = document.createElement('div');
+    element.className = 'chideas';
+    element.setAttribute('role', 'dialog');
+    element.setAttribute('aria-label', 'Pick a look');
+    document.body.appendChild(element);
   }
   MK.ideas = Array.from({ length: 9 }, () => rlook(E.d));
-  o.innerHTML = `<div class="chidc"><div class="chidh"><b>Pick a look</b><span>Then change anything you like.</span></div><div class="chidg">${MK.ideas.map((d, i) => `<button type="button" class="chtile" data-chidea="${i}" aria-label="Look ${i + 1}">${svgHead(d, '', '6 -10 188 206')}</button>`).join('')}</div><div class="chidb"><button type="button" class="btn" data-chidmore="1">${DIE}More looks</button><button type="button" class="btn ghost" data-chidx="1">Close</button></div></div>`;
+  element.innerHTML = `<div class="chidc"><div class="chidh"><b>Pick a look</b><span>Then change anything you like.</span></div><div class="chidg">${MK.ideas.map((idea, i) => `<button type="button" class="chtile" data-chidea="${i}" aria-label="Look ${i + 1}">${svgHead(idea, '', '6 -10 188 206')}</button>`).join('')}</div><div class="chidb"><button type="button" class="btn" data-chidmore="1">${DIE}More looks</button><button type="button" class="btn ghost" data-chidx="1">Close</button></div></div>`;
   requestAnimationFrame(() => {
-    o.classList.add('on');
-    const f = o.querySelector('.chidc');
+    element.classList.add('on');
+    const f = element.querySelector('.chidc');
     f.setAttribute('tabindex', '-1');
     f.focus({ preventScroll: true });
   });
 }
 function ideasClose() {
-  const o = document.querySelector('.chideas');
-  if (o) {
-    o.classList.remove('on');
-    setTimeout(() => o.remove(), 220);
+  const element = document.querySelector('.chideas');
+  if (element) {
+    element.classList.remove('on');
+    setTimeout(() => element.remove(), 220);
   }
   MK.ideas = null;
 }
@@ -460,22 +463,22 @@ function mkBuzz() {
 if (typeof document !== 'undefined') {
   /* press and hold a side button: one step at once, then repeats while held */
   const stop = () => {
-    const h = MK.hold;
-    if (!h) return;
-    clearTimeout(h.t);
-    clearInterval(h.i);
+    const hold = MK.hold;
+    if (!hold) return;
+    clearTimeout(hold.t);
+    clearInterval(hold.i);
     MK.hold = null;
-    if (h.moved) repaint();
+    if (hold.moved) repaint();
   };
-  document.addEventListener('pointerdown', e => {
-    const b = e.target.closest && e.target.closest('#chx [data-chrs]');
-    if (!b || b.disabled) return;
-    e.preventDefault();
+  document.addEventListener('pointerdown', event => {
+    const button = event.target.closest && event.target.closest('#chx [data-chrs]');
+    if (!button || button.disabled) return;
+    event.preventDefault();
     stop();
-    const k = b.dataset.chrs,
-      d = +b.dataset.d,
+    const k = button.dataset.chrs,
+      d = +button.dataset.d,
       snap = JSON.stringify(E.d),
-      h = (MK.hold = { b, moved: false, t: 0, i: 0 });
+      h = (MK.hold = { b: button, moved: false, t: 0, i: 0 });
     const go = () => {
       if (mkStep(k, d)) {
         if (!h.moved) {
@@ -498,28 +501,33 @@ if (typeof document !== 'undefined') {
     h.t = setTimeout(() => {
       h.i = setInterval(go, 85);
     }, 380);
-    b.setPointerCapture(e.pointerId);
+    button.setPointerCapture(event.pointerId);
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => document.addEventListener(n, stop));
-  document.addEventListener('pointermove', e => {
-    const h = MK.hold;
-    if (!h) return;
-    const r = h.b.getBoundingClientRect();
-    if (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12)
+  document.addEventListener('pointermove', event => {
+    const hold = MK.hold;
+    if (!hold) return;
+    const rect = hold.b.getBoundingClientRect();
+    if (
+      event.clientX < rect.left - 12 ||
+      event.clientX > rect.right + 12 ||
+      event.clientY < rect.top - 12 ||
+      event.clientY > rect.bottom + 12
+    )
       stop();
   });
   /* back to a calm face when leaving the Moods tab; Undo jumps to the tab it changes */
   const keyTab = k => {
     for (const [tk, t] of Object.entries(TABS))
-      for (const pt of t.parts) {
+      for (const part of t.parts) {
         if (
-          pt.k === k ||
-          pt.sw === k ||
-          pt.chips === k ||
-          pt.moodpick === k ||
-          (pt.gcolpick && k === 'gcol') ||
-          (pt.sl && pt.sl.some(q => q[0] === k)) ||
-          (pt.tog && pt.tog.some(q => q[0] === k))
+          part.k === k ||
+          part.sw === k ||
+          part.chips === k ||
+          part.moodpick === k ||
+          (part.gcolpick && k === 'gcol') ||
+          (part.sl && part.sl.some(q => q[0] === k)) ||
+          (part.tog && part.tog.some(q => q[0] === k))
         )
           return tk;
       }
@@ -527,11 +535,11 @@ if (typeof document !== 'undefined') {
   };
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target.closest && e.target.closest('#chx button');
-      if (!b) return;
-      if (b.dataset.chtab && b.dataset.chtab !== 'moods') E.mood = 'happy';
-      if (b.dataset.chundo && E.hist.length) {
+    event => {
+      const button = event.target.closest && event.target.closest('#chx button');
+      if (!button) return;
+      if (button.dataset.chtab && button.dataset.chtab !== 'moods') E.mood = 'happy';
+      if (button.dataset.chundo && E.hist.length) {
         const before = E.d;
         setTimeout(() => {
           if (E.d === before) return;
@@ -549,11 +557,11 @@ if (typeof document !== 'undefined') {
     true,
   );
   /* keyboard / TV remote: Enter or Space still works on a side button */
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('#chx [data-chrs]');
-    if (!b || b.disabled || e.detail) return;
+  document.addEventListener('click', event => {
+    const button = event.target.closest && event.target.closest('#chx [data-chrs]');
+    if (!button || button.disabled || event.detail) return;
     const s = JSON.stringify(E.d);
-    if (mkStep(b.dataset.chrs, +b.dataset.d)) {
+    if (mkStep(button.dataset.chrs, +button.dataset.d)) {
       E.hist.push(s);
       repaint();
     }
@@ -561,25 +569,25 @@ if (typeof document !== 'undefined') {
   /* drag, pinch and twist the part on the face */
   const pts = () => [...MK.ptr.values()];
   const begin = () => {
-    const f = document.querySelector('#chx .chfig svg'),
+    const element = document.querySelector('#chx .chfig svg'),
       D = mkD();
-    if (!f || !D) return null;
-    const r = f.getBoundingClientRect(),
-      vb = (f.getAttribute('viewBox') || '0 0 168 190').split(/[ ,]+/).map(Number);
-    const P = pts(),
+    if (!element || !D) return null;
+    const rect = element.getBoundingClientRect(),
+      vb = (element.getAttribute('viewBox') || '0 0 168 190').split(/[ ,]+/).map(Number);
+    const points = pts(),
       g = {
         D,
-        u: vb[2] / r.width,
-        cx: r.left + r.width / 2,
+        u: vb[2] / rect.width,
+        cx: rect.left + rect.width / 2,
         d0: { ...E.d },
         snap: JSON.stringify(E.d),
-        p0: P.map(q => ({ ...q })),
+        p0: points.map(point => ({ ...point })),
         moved: false,
       };
-    if (P.length > 1) {
-      g.dist = Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y) || 1;
-      g.ang = Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x);
-    } else g.side = P[0].x < g.cx ? -1 : 1;
+    if (points.length > 1) {
+      g.dist = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y) || 1;
+      g.ang = Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x);
+    } else g.side = points[0].x < g.cx ? -1 : 1;
     return g;
   };
   const setK = (k, v) => {
@@ -591,67 +599,67 @@ if (typeof document !== 'undefined') {
   };
   const move = () => {
     MK.raf = 0;
-    const g = MK.g;
-    if (!g) return;
-    const P = pts(),
-      D = g.D;
+    const orbit = MK.g;
+    if (!orbit) return;
+    const points = pts(),
+      drag = orbit.D;
     MK.hit = 0;
-    if (P.length > 1 && g.dist) {
-      const dist = Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y),
-        ang = Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x);
-      let ra = dist / g.dist;
+    if (points.length > 1 && orbit.dist) {
+      const dist = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y),
+        ang = Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x);
+      let ra = dist / orbit.dist;
       ra = Math.abs(ra - 1) < 0.03 ? 1 : ra > 1 ? ra - 0.03 : ra + 0.03;
-      if (D.s) setK(D.s, g.d0[D.s] * ra);
-      if (D.r) {
-        let da = ((ang - g.ang) * 180) / Math.PI;
+      if (drag.s) setK(drag.s, orbit.d0[drag.s] * ra);
+      if (drag.r) {
+        let da = ((ang - orbit.ang) * 180) / Math.PI;
         if (da > 180) da -= 360;
         if (da < -180) da += 360;
         da = Math.abs(da) < 6 ? 0 : da - Math.sign(da) * 6;
-        setK(D.r, g.d0[D.r] + da * 0.6);
+        setK(drag.r, orbit.d0[drag.r] + da * 0.6);
       }
-    } else if (P.length === 1 && g.p0.length === 1) {
-      const rx = P[0].x - g.p0[0].x,
-        ry = P[0].y - g.p0[0].y;
-      if (!g.ax && Math.hypot(rx, ry) > 8) g.ax = D.x && Math.abs(rx) > Math.abs(ry) * 1.2 ? 'x' : 'y';
-      const dx = rx * g.u,
-        dy = ry * g.u;
-      if (g.ax === 'y' && D.y) setK(D.y, g.d0[D.y] + dy * (D.yf || 1));
-      if (g.ax === 'x' && D.x) setK(D.x, g.d0[D.x] + dx * g.side);
+    } else if (points.length === 1 && orbit.p0.length === 1) {
+      const rx = points[0].x - orbit.p0[0].x,
+        ry = points[0].y - orbit.p0[0].y;
+      if (!orbit.ax && Math.hypot(rx, ry) > 8) orbit.ax = drag.x && Math.abs(rx) > Math.abs(ry) * 1.2 ? 'x' : 'y';
+      const dx = rx * orbit.u,
+        dy = ry * orbit.u;
+      if (orbit.ax === 'y' && drag.y) setK(drag.y, orbit.d0[drag.y] + dy * (drag.yf || 1));
+      if (orbit.ax === 'x' && drag.x) setK(drag.x, orbit.d0[drag.x] + dx * orbit.side);
     }
-    if (MK.hit && !g.hit) {
-      g.hit = 1;
+    if (MK.hit && !orbit.hit) {
+      orbit.hit = 1;
       navigator.vibrate([10, 40, 10]);
     }
     MK.lim = !!MK.hit;
-    const ch = JSON.stringify(E.d) !== g.snap;
-    if (ch && !g.moved) {
-      g.moved = true;
-      E.hist.push(g.snap);
+    const ch = JSON.stringify(E.d) !== orbit.snap;
+    if (ch && !orbit.moved) {
+      orbit.moved = true;
+      E.hist.push(orbit.snap);
       if (E.hist.length > 80) E.hist.shift();
     }
     if (ch) E.dirty = true;
     mkFast();
   };
-  document.addEventListener('pointerdown', e => {
-    const f = e.target.closest && e.target.closest('#chx .chstage.chtouch .chfig');
+  document.addEventListener('pointerdown', event => {
+    const f = event.target.closest && event.target.closest('#chx .chstage.chtouch .chfig');
     if (!f) return;
-    e.preventDefault();
-    MK.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    attempt(() => f.setPointerCapture(e.pointerId));
+    event.preventDefault();
+    MK.ptr.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    attempt(() => f.setPointerCapture(event.pointerId));
     if (MK.g && MK.g.moved && pts().length > 1) {
       /* a second finger joins: restart from here as a pinch */
     }
     MK.g = begin();
     mkFast();
   });
-  document.addEventListener('pointermove', e => {
-    if (!MK.ptr.has(e.pointerId)) return;
-    MK.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  document.addEventListener('pointermove', event => {
+    if (!MK.ptr.has(event.pointerId)) return;
+    MK.ptr.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (!MK.raf) MK.raf = requestAnimationFrame(move);
   });
-  const up = e => {
-    if (!MK.ptr.has(e.pointerId)) return;
-    MK.ptr.delete(e.pointerId);
+  const onRelease = event => {
+    if (!MK.ptr.has(event.pointerId)) return;
+    MK.ptr.delete(event.pointerId);
     const moved = MK.g && MK.g.moved;
     if (MK.ptr.size) {
       MK.g = begin();
@@ -665,18 +673,18 @@ if (typeof document !== 'undefined') {
       repaint();
     }
   };
-  document.addEventListener('pointerup', up);
-  document.addEventListener('pointercancel', up);
-  document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('button');
-    if (!t) return;
-    const ds = t.dataset;
-    if (ds.chreset && t.closest('#chx')) {
+  document.addEventListener('pointerup', onRelease);
+  document.addEventListener('pointercancel', onRelease);
+  document.addEventListener('click', event => {
+    const target = event.target.closest && event.target.closest('button');
+    if (!target) return;
+    const dataset = target.dataset;
+    if (dataset.chreset && target.closest('#chx')) {
       const s = JSON.stringify(E.d),
         O = MK.orig || BASE,
-        ks = ds.chreset.split(',');
-      ks.forEach(k => {
-        E.d[k] = O[k];
+        parts = dataset.chreset.split(',');
+      parts.forEach(part => {
+        E.d[part] = O[part];
       });
       playSound('tap');
       if (JSON.stringify(E.d) !== s) {
@@ -686,26 +694,26 @@ if (typeof document !== 'undefined') {
       repaint();
       return;
     }
-    if (ds.chideas && t.closest('#chx')) {
+    if (dataset.chideas && target.closest('#chx')) {
       ideasPaint();
       playSound('tap');
       return;
     }
-    if (ds.chidmore) {
+    if (dataset.chidmore) {
       ideasPaint();
       playSound('tap');
       return;
     }
-    if (ds.chidx) {
+    if (dataset.chidx) {
       ideasClose();
       return;
     }
-    if (ds.chidea && MK.ideas) {
-      const d = MK.ideas[+ds.chidea];
-      if (d) {
+    if (dataset.chidea && MK.ideas) {
+      const idea = MK.ideas[+dataset.chidea];
+      if (idea) {
         E.hist.push(JSON.stringify(E.d));
-        E.d = { ...d };
-        MK.orig = { ...d };
+        E.d = { ...idea };
+        MK.orig = { ...idea };
         MK.origD = E.d;
         E.dirty = true;
         ideasClose();
@@ -715,12 +723,12 @@ if (typeof document !== 'undefined') {
       return;
     }
   });
-  document.addEventListener('click', e => {
-    const o = document.querySelector('.chideas');
-    if (o && e.target === o) ideasClose();
+  document.addEventListener('click', event => {
+    const element = document.querySelector('.chideas');
+    if (element && event.target === element) ideasClose();
   });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && document.querySelector('.chideas')) ideasClose();
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.querySelector('.chideas')) ideasClose();
   });
   const st2 = document.createElement('style');
   st2.id = 'gn-mii-ed2';
@@ -1169,13 +1177,13 @@ function view() {
   try {
     window.makerEditor = () => E;
     window.makerPanel = t => {
-      const o = E.tab;
+      const tab = E.tab;
       E.tab = t;
       let h = '';
       try {
         h = panel();
       } finally {
-        E.tab = o;
+        E.tab = tab;
       }
       return h;
     };
@@ -1190,8 +1198,8 @@ function view() {
         `<div id="chx" class="maker-wait"><img src="${LAVI_WAVE}" alt="Lavi"><p role="status">Getting your character ready…</p></div>`,
       );
     }
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
   return s;
 }
@@ -1210,17 +1218,17 @@ function rand() {
 }
 function rlook(old) {
   const r = n => Math.floor(Math.random() * n),
-    f = (a, c) => +(a + Math.random() * (c - a)).toFixed(2);
+    randomBetween = (a, c) => +(a + Math.random() * (c - a)).toFixed(2);
   return {
     ...old,
-    ew: f(0.9, 1.12),
-    bs: f(0.9, 1.12),
+    ew: randomBetween(0.9, 1.12),
+    bs: randomBetween(0.9, 1.12),
     bg: 0,
     bt: r(7) - 3,
-    mw: f(0.9, 1.12),
+    mw: randomBetween(0.9, 1.12),
     skin: r(SKIN.length),
     face: r(6),
-    fw: f(0.92, 1.08),
+    fw: randomBetween(0.92, 1.08),
     blush: r(2),
     blc: r(4),
     freck: r(3) === 0 ? 1 : 0,
@@ -1236,20 +1244,20 @@ function rlook(old) {
     haccc: r(8),
     eye: r(8),
     ec: r(EYEC.length),
-    es: f(0.85, 1.2),
+    es: randomBetween(0.85, 1.2),
     ey: r(11) - 5,
     eg: 20 + r(10),
     et: r(13) - 6,
     shadow: r(3) === 0 ? 1 + r(6) : 0,
     brow: r(6),
-    bw: f(0.8, 1.3),
+    bw: randomBetween(0.8, 1.3),
     by: r(7) - 3,
     nose: r(6),
-    ns: f(0.8, 1.3),
+    ns: randomBetween(0.8, 1.3),
     ny: r(5) - 2,
     mouth: r(8),
     lc: r(LIPC.length),
-    ms: f(0.85, 1.2),
+    ms: randomBetween(0.85, 1.2),
     my: r(9) - 4,
     fh: r(6) === 0 ? 1 + r(4) : 0,
     gl: r(3) === 0 ? 1 + r(6) : 0,
@@ -1262,45 +1270,45 @@ function rlook(old) {
     bot: r(3),
     pc: r(PANTS.length),
     shoe: r(CLOTH.length),
-    h: f(0.88, 1.12),
-    b: f(0.85, 1.2),
+    h: randomBetween(0.88, 1.12),
+    b: randomBetween(0.85, 1.2),
     hat: r(3) === 0 ? 1 + r(9) : 0,
     hatc: r(CLOTH.length),
   };
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('#chx button');
-  if (!b) return;
-  const ds = b.dataset;
-  if (ds.chmood) {
-    E.mood = ds.chmood;
+document.addEventListener('click', event => {
+  const button = event.target.closest('#chx button');
+  if (!button) return;
+  const dataset = button.dataset;
+  if (dataset.chmood) {
+    E.mood = dataset.chmood;
     repaint();
     return;
   }
-  if (ds.chtab) {
-    E.tab = ds.chtab;
+  if (dataset.chtab) {
+    E.tab = dataset.chtab;
     repaint();
     return;
   }
-  if (ds.chtog) {
-    setv(ds.chtog, E.d[ds.chtog] ? 0 : 1);
+  if (dataset.chtog) {
+    setv(dataset.chtog, E.d[dataset.chtog] ? 0 : 1);
     return;
   }
-  if (ds.chmp) {
-    setv(ds.chmp, ds.chv);
-    E.mood = ds.chv;
+  if (dataset.chmp) {
+    setv(dataset.chmp, dataset.chv);
+    E.mood = dataset.chv;
     repaint();
     return;
   }
-  if (ds.chk) {
-    setv(ds.chk, +ds.chv);
+  if (dataset.chk) {
+    setv(dataset.chk, +dataset.chv);
     return;
   }
-  if (ds.chrand) {
+  if (dataset.chrand) {
     rand();
     return;
   }
-  if (ds.chundo) {
+  if (dataset.chundo) {
     const s = E.hist.pop();
     if (s) {
       E.d = JSON.parse(s);
@@ -1309,20 +1317,20 @@ document.addEventListener('click', e => {
     }
   }
 });
-document.addEventListener('input', e => {
-  const k = e.target.dataset && e.target.dataset.chsl;
+document.addEventListener('input', event => {
+  const k = event.target.dataset && event.target.dataset.chsl;
   if (!k) return;
   if (!E.drag) {
     E.hist.push(E.snap);
     E.drag = true;
   }
-  E.d[k] = +e.target.value;
+  E.d[k] = +event.target.value;
   E.dirty = true;
-  const f = document.querySelector('#chx .chfig');
-  if (f) f.innerHTML = stage();
+  const element = document.querySelector('#chx .chfig');
+  if (element) element.innerHTML = stage();
 });
-document.addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.chsl;
+document.addEventListener('change', event => {
+  const k = event.target.dataset && event.target.dataset.chsl;
   if (k) {
     E.drag = false;
     repaint();

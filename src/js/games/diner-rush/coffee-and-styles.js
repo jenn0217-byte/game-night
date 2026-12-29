@@ -1,60 +1,60 @@
 /* Diner Rush: coffee, cake and the styles you buy */
 /* our own little sprites, drawn once: a coffee cup to carry, fries and a cake slice for the menu */
 const mk = (w, h, f) => {
-  const o = document.createElement('canvas');
-  o.width = w;
-  o.height = h;
-  const c = o.getContext('2d');
-  c.lineJoin = 'round';
-  c.lineCap = 'round';
-  f(c);
-  return o.toDataURL();
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  f(ctx);
+  return canvas.toDataURL();
 };
 const A = window.GameArt || {};
-A.dn_cup = mk(96, 96, c => {
-  c.lineWidth = 5;
-  c.strokeStyle = OL;
-  c.fillStyle = '#E9E4DA';
-  c.beginPath();
-  c.ellipse(46, 84, 38, 9, 0, 0, 7);
-  c.fill();
-  c.stroke();
-  c.beginPath();
-  c.arc(74, 52, 13, -1.3, 1.3);
-  c.lineWidth = 9;
-  c.stroke();
-  c.lineWidth = 4;
-  c.strokeStyle = '#fff';
-  c.beginPath();
-  c.arc(74, 52, 13, -1.2, 1.2);
-  c.stroke();
-  c.strokeStyle = OL;
-  c.lineWidth = 5;
-  c.fillStyle = '#FFFFFF';
-  c.beginPath();
-  c.moveTo(16, 30);
-  c.lineTo(76, 30);
-  c.lineTo(70, 74);
-  c.quadraticCurveTo(46, 84, 22, 74);
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.fillStyle = '#E0457B';
-  c.fillRect(19, 46, 55, 9);
-  c.strokeRect(19, 46, 55, 9);
-  c.fillStyle = '#6B3A1E';
-  c.beginPath();
-  c.ellipse(46, 30, 30, 7, 0, 0, 7);
-  c.fill();
-  c.stroke();
-  c.fillStyle = '#A0623A';
-  c.beginPath();
-  c.ellipse(40, 29, 11, 2.6, 0, 0, 7);
-  c.fill();
+A.dn_cup = mk(96, 96, ctx => {
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = OL;
+  ctx.fillStyle = '#E9E4DA';
+  ctx.beginPath();
+  ctx.ellipse(46, 84, 38, 9, 0, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(74, 52, 13, -1.3, 1.3);
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(74, 52, 13, -1.2, 1.2);
+  ctx.stroke();
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 5;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.moveTo(16, 30);
+  ctx.lineTo(76, 30);
+  ctx.lineTo(70, 74);
+  ctx.quadraticCurveTo(46, 84, 22, 74);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#E0457B';
+  ctx.fillRect(19, 46, 55, 9);
+  ctx.strokeRect(19, 46, 55, 9);
+  ctx.fillStyle = '#6B3A1E';
+  ctx.beginPath();
+  ctx.ellipse(46, 30, 30, 7, 0, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#A0623A';
+  ctx.beginPath();
+  ctx.ellipse(40, 29, 11, 2.6, 0, 0, 7);
+  ctx.fill();
 });
-A.dn_fries = mk(96, 96, c => {
-  c.lineWidth = 5;
-  c.strokeStyle = OL;
+A.dn_fries = mk(96, 96, ctx => {
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = OL;
   [
     [30, 8, -0.18],
     [42, 2, -0.06],
@@ -64,173 +64,173 @@ A.dn_fries = mk(96, 96, c => {
     [60, 15, 0.12],
     [48, 10, 0],
   ].forEach(([x, y, r]) => {
-    c.save();
-    c.translate(x, y + 40);
-    c.rotate(r);
-    c.fillStyle = '#FFD34D';
-    c.beginPath();
-    c.roundRect(-5, -34, 10, 44, 3);
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#F5A300';
-    c.fillRect(-1, -30, 3, 36);
-    c.restore();
+    ctx.save();
+    ctx.translate(x, y + 40);
+    ctx.rotate(r);
+    ctx.fillStyle = '#FFD34D';
+    ctx.beginPath();
+    ctx.roundRect(-5, -34, 10, 44, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F5A300';
+    ctx.fillRect(-1, -30, 3, 36);
+    ctx.restore();
   });
-  c.fillStyle = '#E5322B';
-  c.beginPath();
-  c.moveTo(14, 42);
-  c.lineTo(82, 42);
-  c.lineTo(74, 92);
-  c.lineTo(22, 92);
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.fillStyle = '#fff';
-  c.beginPath();
-  c.arc(48, 66, 10, 0, 7);
-  c.fill();
-  c.fillStyle = '#E5322B';
-  c.font = '900 15px Arial';
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText('★', 48, 67);
+  ctx.fillStyle = '#E5322B';
+  ctx.beginPath();
+  ctx.moveTo(14, 42);
+  ctx.lineTo(82, 42);
+  ctx.lineTo(74, 92);
+  ctx.lineTo(22, 92);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(48, 66, 10, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#E5322B';
+  ctx.font = '900 15px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('★', 48, 67);
 });
-A.dn_cake = mk(96, 96, c => {
-  c.lineWidth = 5;
-  c.strokeStyle = OL;
-  c.fillStyle = '#F6EFE6';
-  c.beginPath();
-  c.ellipse(48, 84, 42, 9, 0, 0, 7);
-  c.fill();
-  c.stroke();
-  c.fillStyle = '#F7D9A8';
-  c.beginPath();
-  c.moveTo(12, 50);
-  c.lineTo(84, 34);
-  c.lineTo(84, 74);
-  c.lineTo(12, 84);
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.fillStyle = '#FF8FB8';
-  c.beginPath();
-  c.moveTo(12, 50);
-  c.lineTo(84, 34);
-  c.lineTo(84, 46);
-  c.lineTo(12, 62);
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.fillStyle = '#E5322B';
-  c.beginPath();
-  c.arc(50, 30, 9, 0, 7);
-  c.fill();
-  c.stroke();
-  c.beginPath();
-  c.moveTo(50, 22);
-  c.quadraticCurveTo(54, 12, 62, 10);
-  c.stroke();
+A.dn_cake = mk(96, 96, ctx => {
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = OL;
+  ctx.fillStyle = '#F6EFE6';
+  ctx.beginPath();
+  ctx.ellipse(48, 84, 42, 9, 0, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#F7D9A8';
+  ctx.beginPath();
+  ctx.moveTo(12, 50);
+  ctx.lineTo(84, 34);
+  ctx.lineTo(84, 74);
+  ctx.lineTo(12, 84);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#FF8FB8';
+  ctx.beginPath();
+  ctx.moveTo(12, 50);
+  ctx.lineTo(84, 34);
+  ctx.lineTo(84, 46);
+  ctx.lineTo(12, 62);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#E5322B';
+  ctx.beginPath();
+  ctx.arc(50, 30, 9, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(50, 22);
+  ctx.quadraticCurveTo(54, 12, 62, 10);
+  ctx.stroke();
 });
 window.GameArt = A;
 /* the teen's seated picture had a milkshake: take it out and give him a hot cocoa mug instead */
 ['p', 'g', 'y', 'b'].forEach(cl => {
   const k = 'dn_s8' + cl;
   if (!A[k]) return;
-  const I = new Image();
-  I.onload = () => {
+  const image = new Image();
+  image.onload = () => {
     attempt(() => {
-      const o = document.createElement('canvas');
-      o.width = I.naturalWidth;
-      o.height = I.naturalHeight;
-      const c = o.getContext('2d');
-      c.drawImage(I, 0, 0);
-      const sx = o.width / 150,
-        sy = o.height / 201;
-      c.clearRect(95 * sx, 84 * sy, 30 * sx, 45 * sy);
-      const d = c.getImageData(90 * sx, 70 * sy, 32 * sx, 16 * sy),
-        px = d.data;
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      const sx = canvas.width / 150,
+        sy = canvas.height / 201;
+      ctx.clearRect(95 * sx, 84 * sy, 30 * sx, 45 * sy);
+      const imageData = ctx.getImageData(90 * sx, 70 * sy, 32 * sx, 16 * sy),
+        px = imageData.data;
       for (let q = 0; q < px.length; q += 4) {
         const r = px[q],
           g = px[q + 1],
           b = px[q + 2];
         if (r > 190 && b > 150 && g < 200 && r - g > 25) px[q + 3] = 0;
       }
-      c.putImageData(d, 90 * sx, 70 * sy);
+      ctx.putImageData(imageData, 90 * sx, 70 * sy);
       {
-        const e = c.getImageData(86 * sx, 76 * sy, 10 * sx, 14 * sy),
-          q = e.data;
+        const imageData = ctx.getImageData(86 * sx, 76 * sy, 10 * sx, 14 * sy),
+          q = imageData.data;
         for (let n = 0; n < q.length; n += 4) {
           if (q[n] > 150 && q[n + 1] < 90 && q[n + 2] < 90) q[n + 3] = 0;
         }
-        c.putImageData(e, 86 * sx, 76 * sy);
+        ctx.putImageData(imageData, 86 * sx, 76 * sy);
       }
-      c.save();
-      c.scale(sx, sy);
-      c.lineJoin = 'round';
-      c.lineCap = 'round';
-      c.strokeStyle = OL;
+      ctx.save();
+      ctx.scale(sx, sy);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = OL;
       /* iced coffee to go: clear cup, coffee with a milk swirl, dome lid, and the straw he is already sipping */
-      c.lineWidth = 2;
-      c.fillStyle = 'rgba(225,240,250,.95)';
-      c.beginPath();
-      c.moveTo(98, 92);
-      c.lineTo(121, 92);
-      c.lineTo(118, 126);
-      c.lineTo(101, 126);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#8A5230';
-      c.beginPath();
-      c.moveTo(99.3, 98);
-      c.lineTo(119.7, 98);
-      c.lineTo(117.6, 124.6);
-      c.lineTo(101.4, 124.6);
-      c.closePath();
-      c.fill();
-      c.strokeStyle = '#E9C9A8';
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.moveTo(101, 104);
-      c.quadraticCurveTo(110, 99, 118, 105);
-      c.stroke();
-      c.beginPath();
-      c.moveTo(102, 111);
-      c.quadraticCurveTo(110, 107, 117, 112);
-      c.stroke();
-      c.fillStyle = '#4C8DF0';
-      c.fillRect(100.5, 114, 18, 4.2);
-      c.strokeStyle = OL;
-      c.lineWidth = 2;
-      c.strokeRect(100.5, 114, 18, 4.2);
-      c.fillStyle = 'rgba(255,255,255,.9)';
-      c.beginPath();
-      c.moveTo(96.5, 92);
-      c.lineTo(122.5, 92);
-      c.quadraticCurveTo(122, 85, 109.5, 84);
-      c.quadraticCurveTo(97, 85, 96.5, 92);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.strokeStyle = OL;
-      c.lineWidth = 3.4;
-      c.beginPath();
-      c.moveTo(97, 83);
-      c.lineTo(104, 90);
-      c.stroke();
-      c.strokeStyle = '#F3B6C4';
-      c.lineWidth = 1.8;
-      c.beginPath();
-      c.moveTo(97, 83);
-      c.lineTo(104, 90);
-      c.stroke();
-      c.restore();
-      const u = o.toDataURL();
+      ctx.lineWidth = 2;
+      ctx.fillStyle = 'rgba(225,240,250,.95)';
+      ctx.beginPath();
+      ctx.moveTo(98, 92);
+      ctx.lineTo(121, 92);
+      ctx.lineTo(118, 126);
+      ctx.lineTo(101, 126);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#8A5230';
+      ctx.beginPath();
+      ctx.moveTo(99.3, 98);
+      ctx.lineTo(119.7, 98);
+      ctx.lineTo(117.6, 124.6);
+      ctx.lineTo(101.4, 124.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#E9C9A8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(101, 104);
+      ctx.quadraticCurveTo(110, 99, 118, 105);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(102, 111);
+      ctx.quadraticCurveTo(110, 107, 117, 112);
+      ctx.stroke();
+      ctx.fillStyle = '#4C8DF0';
+      ctx.fillRect(100.5, 114, 18, 4.2);
+      ctx.strokeStyle = OL;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(100.5, 114, 18, 4.2);
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.beginPath();
+      ctx.moveTo(96.5, 92);
+      ctx.lineTo(122.5, 92);
+      ctx.quadraticCurveTo(122, 85, 109.5, 84);
+      ctx.quadraticCurveTo(97, 85, 96.5, 92);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = OL;
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(97, 83);
+      ctx.lineTo(104, 90);
+      ctx.stroke();
+      ctx.strokeStyle = '#F3B6C4';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(97, 83);
+      ctx.lineTo(104, 90);
+      ctx.stroke();
+      ctx.restore();
+      const u = canvas.toDataURL();
       A[k] = u;
       attempt(() => (im(k).src = u));
     });
   };
-  I.src = A[k];
+  image.src = A[k];
 });
 /* menu: fries take the milkshake's place; dessert is pie or cake */
 FOOD[5] = 'fries';
@@ -334,198 +334,198 @@ const STY = [
     ],
   ],
   STYC = 1000;
-const owned = P => Object.keys((P && P.sty) || {}).filter(k => STY.some(s => s[0] === k)).length;
+const owned = progress => Object.keys((progress && progress.sty) || {}).filter(k => STY.some(s => s[0] === k)).length;
 
-window.dinerRestaurant = S => {
-  const b = window.dinerPlainRestaurant(S),
-    s = S && S.sty && STY.find(x => x[0] === S.sty);
+window.dinerRestaurant = state => {
+  const b = window.dinerPlainRestaurant(state),
+    s = state && state.sty && STY.find(x => x[0] === state.sty);
   return s ? Object.assign({}, b, s[2]) : b;
 };
 
-const lvOf = (S, k) => (S && S.up && S.up[k]) || 0;
+const lvOf = (state, k) => (state && state.up && state.up[k]) || 0;
 
-D.initStyles = function (S, seed, dn0) {
-  D.initShift(S, seed, dn0);
-  const P = dnProg(),
-    dn = dn0 || (ARS && ARS.dn) || null;
-  S.sty = dn && P.styOn && (P.sty || {})[P.styOn] ? P.styOn : '';
-  S.decor = dn ? owned(P) : 0;
-  S.drinkMax = 12;
+D.initStyles = function (state, seed, dn0) {
+  D.initShift(state, seed, dn0);
+  const progress = dnProg(),
+    dinerGame = dn0 || (ARS && ARS.dn) || null;
+  state.sty = dinerGame && progress.styOn && (progress.sty || {})[progress.styOn] ? progress.styOn : '';
+  state.decor = dinerGame ? owned(progress) : 0;
+  state.drinkMax = 12;
 };
 
 /* decor patience: a slower heart drain for every style owned (4% each) */
-window.dinerPatienceDrain = S => 1 - 0.03 * ((S && S.decor) || 0);
+window.dinerPatienceDrain = state => 1 - 0.03 * ((state && state.decor) || 0);
 
 /* coffee */
-window.dinerPourCoffee = (S, F, T, x, y) => {
-  const lv = lvOf(S, 'coffee');
+window.dinerPourCoffee = (state, F, T, x, y) => {
+  const lv = lvOf(state, 'coffee');
   F.drink = 0;
-  S.drinkMax = 12 * (1 - 0.14 * lv) * dinerBonus(S, 'pod');
-  S.drinkCd = S.drinkMax;
-  love(S, T.c, 2 + 0.4 * lv, x, y - 22);
-  dnPop(S, 'COFFEE!', x, y - 20, '#FFB347');
+  state.drinkMax = 12 * (1 - 0.14 * lv) * dinerBonus(state, 'pod');
+  state.drinkCd = state.drinkMax;
+  love(state, T.c, 2 + 0.4 * lv, x, y - 22);
+  dnPop(state, 'COFFEE!', x, y - 20, '#FFB347');
   playEffect('pop', { pitch: 1.15 });
 };
 /* steam over the pot when it is ready, a filling ring while it brews */
 
-window.dinerCoffeeSigns = (c, S, L, t) => {
-  window.dinerWallSigns(c, S, L, t);
+window.dinerCoffeeSigns = (ctx, state, L, t) => {
+  window.dinerWallSigns(ctx, state, L, t);
   attempt(() => {
     const x = L.x1 - 6,
       y = L.K - 15;
-    if (S.drinkCd > 0 && !(S.fl && S.fl.some(F => F.drink))) {
-      const f = S.net && S.net.role === 'guest' ? 0.5 : 1 - Math.max(0, S.drinkCd) / (S.drinkMax || 12);
-      c.fillStyle = 'rgba(255,255,255,.92)';
-      c.strokeStyle = OL;
-      c.lineWidth = 0.3;
-      c.beginPath();
-      c.arc(x + 5.6, y - 3.6, 2.3, 0, 7);
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#8A4B2A';
-      c.beginPath();
-      c.moveTo(x + 5.6, y - 3.6);
-      c.arc(x + 5.6, y - 3.6, 2.3, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
-      c.closePath();
-      c.fill();
+    if (state.drinkCd > 0 && !(state.fl && state.fl.some(F => F.drink))) {
+      const f = state.net && state.net.role === 'guest' ? 0.5 : 1 - Math.max(0, state.drinkCd) / (state.drinkMax || 12);
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.strokeStyle = OL;
+      ctx.lineWidth = 0.3;
+      ctx.beginPath();
+      ctx.arc(x + 5.6, y - 3.6, 2.3, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#8A4B2A';
+      ctx.beginPath();
+      ctx.moveTo(x + 5.6, y - 3.6);
+      ctx.arc(x + 5.6, y - 3.6, 2.3, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
     } else {
-      c.strokeStyle = 'rgba(255,255,255,.95)';
-      c.lineWidth = 0.8;
+      ctx.strokeStyle = 'rgba(255,255,255,.95)';
+      ctx.lineWidth = 0.8;
       for (let k = 0; k < 2; k++) {
         const ph = (t / 900 + k * 0.5) % 1;
-        c.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
-        c.beginPath();
+        ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
+        ctx.beginPath();
         const bx = x - 1 + k * 2,
           by = y - 3 - ph * 5;
-        c.moveTo(bx, by + 2);
-        c.quadraticCurveTo(bx - 1, by + 1, bx, by);
-        c.quadraticCurveTo(bx + 1, by - 1, bx, by - 2);
-        c.stroke();
+        ctx.moveTo(bx, by + 2);
+        ctx.quadraticCurveTo(bx - 1, by + 1, bx, by);
+        ctx.quadraticCurveTo(bx + 1, by - 1, bx, by - 2);
+        ctx.stroke();
       }
-      c.globalAlpha = 1;
+      ctx.globalAlpha = 1;
     }
   });
 };
 
 /* double tap: tip + dishes in one trip */
-window.dinerDoubleTap = (S, F, o, pi) => {
+window.dinerDoubleTap = (state, server, o, index) => {
   if (o.k !== 'tab') return false;
-  const ex = F.q.find(q => q.k === 'tab' && q.i === o.i);
-  const T = S.tab[o.i];
+  const ex = server.q.find(q => q.k === 'tab' && q.i === o.i);
+  const T = state.tab[o.i];
   if (!ex || !T || ex.clr || T.st !== 'check') return false;
-  if (window.dinerLoad(F) >= window.dinerTrayRoom(S, F) || F.dish >= dinerDishRoom(S, F)) {
-    window.dinerHandsFull(S, F);
+  if (window.dinerLoad(server) >= window.dinerTrayRoom(state, server) || server.dish >= dinerDishRoom(state, server)) {
+    window.dinerHandsFull(state, server);
     return true;
   }
   ex.clr = 1;
-  if (pi === S.meI) {
-    const L = D.lay(S);
-    dnPop(S, 'TIP + CLEAR', L.tab[o.i][0], L.tab[o.i][1] - 20, '#7CFF8A');
+  if (index === state.meI) {
+    const layout = D.lay(state);
+    dnPop(state, 'TIP + CLEAR', layout.tab[o.i][0], layout.tab[o.i][1] - 20, '#7CFF8A');
     playEffect('tick', { pitch: 1.5 });
   }
   return true;
 };
-window.dinerClearTable = (S, F, T, i, x, y) => {
+window.dinerClearTable = (state, server, T, i, x, y) => {
   if (T.st !== 'dirty' || T.c) return;
-  if (window.dinerLoad(F) >= window.dinerTrayRoom(S, F) || F.dish >= dinerDishRoom(S, F)) {
-    window.dinerHandsFull(S, F);
+  if (window.dinerLoad(server) >= window.dinerTrayRoom(state, server) || server.dish >= dinerDishRoom(state, server)) {
+    window.dinerHandsFull(state, server);
     return;
   }
-  F.dish++;
+  server.dish++;
   T.st = 'free';
-  act(S, 'clear', 20, x, y - 24);
+  act(state, 'clear', 20, x, y - 24);
   setTimeout(() => {
     playEffect('clank', { vol: 0.35 });
   }, 140);
 };
 /* a little plate on your queue number when that stop will also clear the table */
 
-window.dinerQueue = (c, S, L) => {
-  window.dinerGuestQueue(c, S, L);
+window.dinerQueue = (ctx, state, layout) => {
+  window.dinerGuestQueue(ctx, state, layout);
   try {
-    const F = S.fl[S.meI];
-    if (!F) return;
-    F.q.forEach((q, k) => {
+    const server = state.fl[state.meI];
+    if (!server) return;
+    server.q.forEach((q, k) => {
       if (!q.clr) return;
-      const p = qSpot(S, L, q);
+      const p = qSpot(state, layout, q);
       if (!p) return;
       const x = p[0] + 3.6,
         y = p[1] - 2.6;
-      c.fillStyle = '#fff';
-      c.strokeStyle = HUDT.ink;
-      c.lineWidth = 0.45;
-      c.beginPath();
-      c.ellipse(x, y, 2.9, 1.9, 0, 0, 7);
-      c.fill();
-      c.stroke();
-      c.strokeStyle = '#9AA6B0';
-      c.lineWidth = 0.35;
-      c.beginPath();
-      c.ellipse(x, y, 1.7, 1.05, 0, 0, 7);
-      c.stroke();
-      c.fillStyle = '#3DB65A';
-      c.beginPath();
-      c.arc(x + 2.6, y - 1.5, 1.05, 0, 7);
-      c.fill();
-      c.strokeStyle = '#fff';
-      c.lineWidth = 0.3;
-      c.beginPath();
-      c.moveTo(x + 2.1, y - 1.5);
-      c.lineTo(x + 2.5, y - 1.1);
-      c.lineTo(x + 3.1, y - 1.9);
-      c.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = HUDT.ink;
+      ctx.lineWidth = 0.45;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 2.9, 1.9, 0, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#9AA6B0';
+      ctx.lineWidth = 0.35;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 1.7, 1.05, 0, 0, 7);
+      ctx.stroke();
+      ctx.fillStyle = '#3DB65A';
+      ctx.beginPath();
+      ctx.arc(x + 2.6, y - 1.5, 1.05, 0, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 0.3;
+      ctx.beginPath();
+      ctx.moveTo(x + 2.1, y - 1.5);
+      ctx.lineTo(x + 2.5, y - 1.1);
+      ctx.lineTo(x + 3.1, y - 1.9);
+      ctx.stroke();
     });
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 };
 
 /* the chef wears a star for every Better cook level */
 
-window.dinerOvenSigns = (c, S, L, t) => {
-  window.dinerCoffeeSigns(c, S, L, t);
-  const n = lvOf(S, 'oven');
+window.dinerOvenSigns = (ctx, state, layout, t) => {
+  window.dinerCoffeeSigns(ctx, state, layout, t);
+  const n = lvOf(state, 'oven');
   if (!n) return;
-  const cx = L.chef[0] + Math.sin(t / 1100) * 8,
-    y = L.K - 25.5;
+  const cx = layout.chef[0] + Math.sin(t / 1100) * 8,
+    y = layout.K - 25.5;
   for (let k = 0; k < n; k++) {
     const x = cx + (k - (n - 1) / 2) * 2.6;
-    c.fillStyle = '#FFD21F';
-    c.strokeStyle = OL;
-    c.lineWidth = 0.25;
-    c.beginPath();
+    ctx.fillStyle = '#FFD21F';
+    ctx.strokeStyle = OL;
+    ctx.lineWidth = 0.25;
+    ctx.beginPath();
     for (let j = 0; j < 10; j++) {
       const r = j % 2 ? 0.55 : 1.25,
         a = -Math.PI / 2 + (j * Math.PI) / 5;
-      c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
     }
-    c.closePath();
-    c.fill();
-    c.stroke();
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 };
 
 /* rewards: first clear of levels 2, 4, 6, 8 in each restaurant gives a free pick */
 /* menus scroll inside their card (the page itself is locked while a game is open) */
 const dnFit = () => {
-  document.querySelectorAll('#view .dnscr2').forEach(el => {
-    if (!el.TiltState) {
-      el.TiltState = 1;
-      el.addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
+  document.querySelectorAll('#view .dnscr2').forEach(element => {
+    if (!element.TiltState) {
+      element.TiltState = 1;
+      element.addEventListener('touchmove', event => event.stopPropagation(), { passive: true });
     }
   });
-  document.querySelectorAll('#view .dnscr').forEach(el => {
-    const r = el.getBoundingClientRect(),
-      h = Math.max(160, Math.floor(innerHeight - Math.max(0, r.top) - 10));
-    el.style.maxHeight = h + 'px';
-    el.style.overflowY = 'auto';
-    el.style.overscrollBehavior = 'contain';
-    el.style.webkitOverflowScrolling = 'touch';
-    el.style.width = '100%';
-    el.style.paddingBottom = '6px';
-    if (!el.TiltState) {
-      el.TiltState = 1;
-      el.addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
+  document.querySelectorAll('#view .dnscr').forEach(element => {
+    const rect = element.getBoundingClientRect(),
+      h = Math.max(160, Math.floor(innerHeight - Math.max(0, rect.top) - 10));
+    element.style.maxHeight = h + 'px';
+    element.style.overflowY = 'auto';
+    element.style.overscrollBehavior = 'contain';
+    element.style.webkitOverflowScrolling = 'touch';
+    element.style.width = '100%';
+    element.style.paddingBottom = '6px';
+    if (!element.TiltState) {
+      element.TiltState = 1;
+      element.addEventListener('touchmove', event => event.stopPropagation(), { passive: true });
     }
   });
 };
@@ -540,9 +540,9 @@ addEventListener('resize', () => {
 });
 document.addEventListener(
   'click',
-  e => {
-    const b = e.target && e.target.closest && e.target.closest('[data-act]');
-    if (b && b.dataset.act === 'home') {
+  event => {
+    const button = event.target && event.target.closest && event.target.closest('[data-act]');
+    if (button && button.dataset.act === 'home') {
       DNUI.shop = null;
     }
   },
@@ -552,25 +552,25 @@ const save = P => {
   Saved.set('gn-diner-prog', JSON.stringify(P));
 };
 
-window.dnSaveStyles = (g, dn, S) => {
-  const lv = S.cfg.lv,
-    b = ((dnProg()[dn.mode] || {}).s || {})[lv] || 0;
-  window.dnSaveLevel(g, dn, S);
-  const st = starsOf(S.cfg, S.score);
-  if (!b && st > 0 && lv < 50 && [1, 3, 5, 7].includes(lv % 10)) {
-    const P = dnProg();
-    P.rw = (P.rw || 0) + 1;
-    save(P);
+window.dnSaveStyles = (game, dn, state) => {
+  const level = state.cfg.lv,
+    b = ((dnProg()[dn.mode] || {}).s || {})[level] || 0;
+  window.dnSaveLevel(game, dn, state);
+  const stars = starsOf(state.cfg, state.score);
+  if (!b && stars > 0 && level < 50 && [1, 3, 5, 7].includes(level % 10)) {
+    const progress = dnProg();
+    progress.rw = (progress.rw || 0) + 1;
+    save(progress);
     if (DNUI.res) DNUI.res.rw = 1;
   }
 };
 
-const opts = P => {
-  const up = P.up || {},
-    n = P.rwN || 0,
+const opts = progress => {
+  const up = progress.up || {},
+    n = progress.rwN || 0,
     c = UPS.filter(u => (up[u[0]] || 0) < u[3]).map(u => u[0]);
   STY.forEach(s => {
-    if (!(P.sty || {})[s[0]]) c.push('sty:' + s[0]);
+    if (!(progress.sty || {})[s[0]]) c.push('sty:' + s[0]);
   });
   const h = k => {
     let x = 0;
@@ -584,23 +584,23 @@ const opts = P => {
 };
 const can = P => {
   const up = P.up || {},
-    co = P.coins || 0;
-  return UPS.some(u => (up[u[0]] || 0) < u[3] && co >= upCost(up[u[0]] || 0, u[0]));
+    coins = P.coins || 0;
+  return UPS.some(u => (up[u[0]] || 0) < u[3] && coins >= upCost(up[u[0]] || 0, u[0]));
 };
 window.dinerShopWants = () => {
-  const P = dnProg();
-  return (P.rw || 0) > 0 || can(P);
+  const progress = dnProg();
+  return (progress.rw || 0) > 0 || can(progress);
 };
 const btnS = (on, y) =>
   `border:2px solid ${on ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${on ? y || '#FFD400' : '#F6F5F9'};color:${on ? '#2A2035' : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;min-height:44px;cursor:${on ? 'pointer' : 'default'}`;
-const optCard = (k, P) => {
+const optCard = (k, progress) => {
   if (k.startsWith('tips')) return { ic: JAR, nm: '300 tips', ds: 'Straight into your tip jar' };
   if (k.startsWith('sty:')) {
     const s = STY.find(x => x[0] === k.slice(4));
     return { ic: sw(s), nm: s[1] + ' style', ds: 'A new look for your diner' };
   }
   const u = UPD[k],
-    lv = (P.up || {})[k] || 0;
+    lv = (progress.up || {})[k] || 0;
   return { ic: UPICO[k], nm: u[0] + (u[2] > 1 ? ' ' + (lv + 1) : ''), ds: u[1] };
 };
 const sw = s =>

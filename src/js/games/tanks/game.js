@@ -10,69 +10,69 @@ const TANK_MAPN = {
   valley: 'The Valley',
 };
 const TANK_C = {};
-const tankMapName = g => (TANK_MAPS.includes(g.map) ? g.map : 'tower');
-function tankMap(g) {
-  const name = tankMapName(g),
-    key = (g.seed >>> 0) + name;
+const tankMapName = game => (TANK_MAPS.includes(game.map) ? game.map : 'tower');
+function tankMap(game) {
+  const name = tankMapName(game),
+    key = (game.seed >>> 0) + name;
   if (TANK_C[key]) return TANK_C[key];
-  const R = tcvRng((g.seed >>> 0) * 3 + 11),
-    hiLeft = R() < 0.5,
-    B = TK.B,
-    lo = TK.LO,
-    M = { name, hiLeft, obs: [], cells: [] };
+  const random = tcvRng((game.seed >>> 0) * 3 + 11),
+    hiLeft = random() < 0.5,
+    blockSize = TK.B,
+    floor = TK.LO,
+    map = { name, hiLeft, obs: [], cells: [] };
   if (name === 'tower') {
-    const hi = lo + 15.5,
+    const hi = floor + 15.5,
       xs = hiLeft ? 58.75 : 41.25;
-    M.X = hiLeft ? { p1: 18, p2: 86 } : { p1: 14, p2: 82 };
-    M.ground = x => {
+    map.X = hiLeft ? { p1: 18, p2: 86 } : { p1: 14, p2: 82 };
+    map.ground = x => {
       const d = hiLeft ? x - xs : xs - x;
       if (d <= 0) return hi;
       if (d < 1.5) return hi - 1.5 + Math.sqrt(2.25 - d * d);
-      if (d >= 5) return lo;
+      if (d >= 5) return floor;
       const e = 5 - d;
-      return lo + 3.5 - Math.sqrt(Math.max(0, 12.25 - e * e));
+      return floor + 3.5 - Math.sqrt(Math.max(0, 12.25 - e * e));
     };
   } else if (name === 'wall' || name === 'twin') {
-    M.X = { p1: 15, p2: 85 };
-    M.ground = () => lo + 5;
+    map.X = { p1: 15, p2: 85 };
+    map.ground = () => floor + 5;
   } else if (name === 'mill') {
-    M.X = { p1: 14, p2: 86 };
-    M.ground = x => {
+    map.X = { p1: 14, p2: 86 };
+    map.ground = x => {
       const d = Math.abs(x - 50);
-      return lo + 3 + (d < 24 ? 14 * Math.pow(Math.cos(((d / 24) * Math.PI) / 2), 2) : 0);
+      return floor + 3 + (d < 24 ? 14 * Math.pow(Math.cos(((d / 24) * Math.PI) / 2), 2) : 0);
     };
   } else {
-    M.X = { p1: 14, p2: 86 };
-    M.ground = x => {
+    map.X = { p1: 14, p2: 86 };
+    map.ground = x => {
       const d = Math.abs(x - 50);
-      if (d <= 14) return lo;
-      if (d >= 22) return lo + 18;
-      return lo + (18 * (1 - Math.cos(((d - 14) / 8) * Math.PI))) / 2;
+      if (d <= 14) return floor;
+      if (d >= 22) return floor + 18;
+      return floor + (18 * (1 - Math.cos(((d - 14) / 8) * Math.PI))) / 2;
     };
   }
-  const add = o => {
-    o.ci = [];
-    for (let cx = 0; cx < o.cols; cx++)
-      for (let cy = 0; cy < o.rows + (o.teeth ? 1 : 0); cy++) {
-        if (cy === o.rows && cx % 2) continue;
-        o.ci.push(M.cells.length);
-        M.cells.push({
-          x0: o.x0 + cx * B,
-          x1: o.x0 + (cx + 1) * B,
-          y0: o.y0 + cy * B,
-          y1: o.y0 + (cy + 1) * B,
-          o: M.obs.length,
+  const add = options => {
+    options.ci = [];
+    for (let cx = 0; cx < options.cols; cx++)
+      for (let cy = 0; cy < options.rows + (options.teeth ? 1 : 0); cy++) {
+        if (cy === options.rows && cx % 2) continue;
+        options.ci.push(map.cells.length);
+        map.cells.push({
+          x0: options.x0 + cx * blockSize,
+          x1: options.x0 + (cx + 1) * blockSize,
+          y0: options.y0 + cy * blockSize,
+          y1: options.y0 + (cy + 1) * blockSize,
+          o: map.obs.length,
         });
       }
-    o.x1 = o.x0 + o.cols * B;
-    o.y1 = o.y0 + (o.rows + (o.teeth ? 1 : 0)) * B;
-    M.obs.push(o);
+    options.x1 = options.x0 + options.cols * blockSize;
+    options.y1 = options.y0 + (options.rows + (options.teeth ? 1 : 0)) * blockSize;
+    map.obs.push(options);
   };
   if (name === 'tower')
     add({
       st: 'stone',
       x0: 41.25,
-      y0: lo + 15.5,
+      y0: floor + 15.5,
       cols: 7,
       rows: 13,
       teeth: 1,
@@ -83,12 +83,12 @@ function tankMap(g) {
         [0.66, 0.6, 0.9],
       ],
     });
-  if (name === 'wall') add({ st: 'wall', x0: 40, y0: lo + 5, cols: 8, rows: 8, teeth: 1, win: [] });
+  if (name === 'wall') add({ st: 'wall', x0: 40, y0: floor + 5, cols: 8, rows: 8, teeth: 1, win: [] });
   if (name === 'twin') {
     add({
       st: 'stone',
       x0: 31,
-      y0: lo + 5,
+      y0: floor + 5,
       cols: 4,
       rows: 10,
       teeth: 1,
@@ -100,7 +100,7 @@ function tankMap(g) {
     add({
       st: 'stone',
       x0: 59,
-      y0: lo + 5,
+      y0: floor + 5,
       cols: 4,
       rows: 10,
       teeth: 1,
@@ -110,25 +110,25 @@ function tankMap(g) {
       ],
     });
   }
-  if (name === 'mill') add({ st: 'mill', x0: 46.25, y0: lo + 16.5, cols: 3, rows: 8, teeth: 0, win: [] });
+  if (name === 'mill') add({ st: 'mill', x0: 46.25, y0: floor + 16.5, cols: 3, rows: 8, teeth: 0, win: [] });
   if (name === 'valley') {
-    add({ st: 'rock', x0: 43.75, y0: lo, cols: 5, rows: 2 });
-    add({ st: 'rock', x0: 46.25, y0: lo + 2 * B, cols: 3, rows: 7 });
-    add({ st: 'rock', x0: 48.75, y0: lo + 9 * B, cols: 1, rows: 3 });
+    add({ st: 'rock', x0: 43.75, y0: floor, cols: 5, rows: 2 });
+    add({ st: 'rock', x0: 46.25, y0: floor + 2 * blockSize, cols: 3, rows: 7 });
+    add({ st: 'rock', x0: 48.75, y0: floor + 9 * blockSize, cols: 1, rows: 3 });
   }
-  M.bx0 = Math.min(...M.cells.map(c => c.x0));
-  M.bx1 = Math.max(...M.cells.map(c => c.x1));
-  M.by0 = Math.min(...M.cells.map(c => c.y0));
-  M.by1 = Math.max(...M.cells.map(c => c.y1));
-  M.top = M.by1 + (name === 'mill' ? 13 : 0);
-  return (TANK_C[key] = M);
+  map.bx0 = Math.min(...map.cells.map(cell => cell.x0));
+  map.bx1 = Math.max(...map.cells.map(cell => cell.x1));
+  map.by0 = Math.min(...map.cells.map(cell => cell.y0));
+  map.by1 = Math.max(...map.cells.map(cell => cell.y1));
+  map.top = map.by1 + (name === 'mill' ? 13 : 0);
+  return (TANK_C[key] = map);
 }
-function tankBlades(g) {
-  const M = tankMap(g);
-  if (M.name !== 'mill') return null;
+function tankBlades(game) {
+  const map = tankMap(game);
+  if (map.name !== 'mill') return null;
   const hx = 50,
-    hy = M.obs[0].y0 + M.obs[0].rows * TK.B + 0.5,
-    a0 = ((((g.n || 0) * 37) % 90) * Math.PI) / 180;
+    hy = map.obs[0].y0 + map.obs[0].rows * TK.B + 0.5,
+    a0 = ((((game.n || 0) * 37) % 90) * Math.PI) / 180;
   return {
     hx,
     hy,
@@ -139,32 +139,32 @@ function tankBlades(g) {
     }),
   };
 }
-function tankWind(g) {
-  const R = tcvRng((g.seed >>> 0) * 7 + (g.n || 0) * 131 + 3);
-  return Math.round((R() * 2 - 1) * 10);
+function tankWind(game) {
+  const random = tcvRng((game.seed >>> 0) * 7 + (game.n || 0) * 131 + 3);
+  return Math.round((random() * 2 - 1) * 10);
 }
-const tankHp = (g, p) => {
-  const h = (g.hp || {})[p];
+const tankHp = (game, p) => {
+  const h = (game.hp || {})[p];
   return h == null ? 3 : h > 3 ? Math.max(1, Math.ceil(h / 34)) : h;
 };
-const tankSpeed = P => 1.142 * P + 23.5;
-function tankBarrel(g, p, ang) {
-  const M = tankMap(g),
-    x = M.X[p],
-    y = M.ground(x) + 2.6,
+const tankSpeed = pow => 1.142 * pow + 23.5;
+function tankBarrel(game, p, ang) {
+  const map = tankMap(game),
+    x = map.X[p],
+    y = map.ground(x) + 2.6,
     a = (ang * Math.PI) / 180;
   return [x + Math.cos(a) * 4.2, y + Math.sin(a) * 4.2];
 }
-function tankFire(g, by, ang, pow) {
-  const wind = tankWind(g),
-    M = tankMap(g),
-    brk = new Set(g.br || []),
-    BL = tankBlades(g),
+function tankFire(game, by, ang, pow) {
+  const wind = tankWind(game),
+    map = tankMap(game),
+    brk = new Set(game.br || []),
+    BL = tankBlades(game),
     a = (ang * Math.PI) / 180,
     v = tankSpeed(pow),
     vw = 0.939 * wind,
-    o = other(by);
-  let [x, y] = tankBarrel(g, by, ang),
+    opponent = other(by);
+  let [x, y] = tankBarrel(game, by, ang),
     vx = Math.cos(a) * v,
     vy = Math.sin(a) * v;
   const path = [[x, y]];
@@ -177,27 +177,27 @@ function tankFire(g, by, ang, pow) {
     y += vy * TK.DT;
     if (i % 2 === 0) path.push([x, y]);
     if (x < -80 || x > 180 || y < -20) break;
-    for (const p of [o, by]) {
+    for (const p of [opponent, by]) {
       if (p === by && i < 12) continue;
-      const tx = M.X[p],
-        ty = M.ground(tx);
-      if (Math.abs(x - tx) < 3.6 && y > ty - 0.5 && y < ty + 3.6) {
+      const tx = map.X[p],
+        ground = map.ground(tx);
+      if (Math.abs(x - tx) < 3.6 && y > ground - 0.5 && y < ground + 3.6) {
         imp = [x, y];
         direct = p;
         break;
       }
     }
     if (imp) break;
-    if (y <= M.ground(x)) {
+    if (y <= map.ground(x)) {
       imp = [x, y];
       break;
     }
     if (
-      x > M.bx0 &&
-      x < M.bx1 &&
-      y > M.by0 &&
-      y < M.by1 &&
-      M.cells.some((c, k) => !brk.has(k) && x >= c.x0 && x < c.x1 && y >= c.y0 && y < c.y1)
+      x > map.bx0 &&
+      x < map.bx1 &&
+      y > map.by0 &&
+      y < map.by1 &&
+      map.cells.some((cell, k) => !brk.has(k) && x >= cell.x0 && x < cell.x1 && y >= cell.y0 && y < cell.y1)
     ) {
       imp = [x, y];
       hitObs = 1;
@@ -208,8 +208,8 @@ function tankFire(g, by, ang, pow) {
       BL.segs.some(([x0, y0, x1, y1]) => {
         const dx = x1 - x0,
           dy = y1 - y0,
-          u = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)));
-        return Math.hypot(x - x0 - u * dx, y - y0 - u * dy) < 1;
+          progress = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)));
+        return Math.hypot(x - x0 - progress * dx, y - y0 - progress * dy) < 1;
       })
     ) {
       imp = [x, y];
@@ -221,13 +221,14 @@ function tankFire(g, by, ang, pow) {
   const dmg = { p1: 0, p2: 0 },
     br = [];
   if (imp) {
-    for (const p of ['p1', 'p2']) {
-      const tx = M.X[p],
-        ty = M.ground(tx) + 1.5;
-      if (direct === p || Math.hypot(imp[0] - tx, imp[1] - ty) < 6) dmg[p] = 1;
+    for (const seat of ['p1', 'p2']) {
+      const tx = map.X[seat],
+        ty = map.ground(tx) + 1.5;
+      if (direct === seat || Math.hypot(imp[0] - tx, imp[1] - ty) < 6) dmg[seat] = 1;
     }
-    M.cells.forEach((c, k) => {
-      if (!brk.has(k) && Math.hypot((c.x0 + c.x1) / 2 - imp[0], (c.y0 + c.y1) / 2 - imp[1]) < 3.6) br.push(k);
+    map.cells.forEach((cell, k) => {
+      if (!brk.has(k) && Math.hypot((cell.x0 + cell.x1) / 2 - imp[0], (cell.y0 + cell.y1) / 2 - imp[1]) < 3.6)
+        br.push(k);
     });
   }
   return { shots: [path], dmg, imps: [imp], wind, br, hitObs };
@@ -236,39 +237,39 @@ function tankFire(g, by, ang, pow) {
 function tankSnd(k, dur) {
   try {
     if (SoundState.muted) return null;
-    const A = sharedAudio();
-    const t = A.currentTime;
+    const audio = sharedAudio();
+    const t = audio.currentTime;
     const noise = (len, f0, f1, gain) => {
-      const n = Math.floor(A.sampleRate * len),
-        b = A.createBuffer(1, n, A.sampleRate),
-        d = b.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
-      const s = A.createBufferSource();
-      s.buffer = b;
-      const f = A.createBiquadFilter();
-      f.type = 'lowpass';
-      f.frequency.setValueAtTime(f0, t);
-      f.frequency.exponentialRampToValueAtTime(f1, t + len);
-      const gg = A.createGain();
+      const n = Math.floor(audio.sampleRate * len),
+        buffer = audio.createBuffer(1, n, audio.sampleRate),
+        samples = buffer.getChannelData(0);
+      for (let i = 0; i < n; i++) samples[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+      const source = audio.createBufferSource();
+      source.buffer = buffer;
+      const filter = audio.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(f0, t);
+      filter.frequency.exponentialRampToValueAtTime(f1, t + len);
+      const gg = audio.createGain();
       gg.gain.value = gain;
-      s.connect(f);
-      f.connect(gg);
-      gg.connect(A.destination);
-      s.start(t);
+      source.connect(filter);
+      filter.connect(gg);
+      gg.connect(audio.destination);
+      source.start(t);
     };
     const tone = (type, f0, f1, len, gain) => {
-      const o = A.createOscillator(),
-        gg = A.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f0, t);
-      o.frequency.exponentialRampToValueAtTime(f1, t + len);
+      const oscillator = audio.createOscillator(),
+        gg = audio.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(f0, t);
+      oscillator.frequency.exponentialRampToValueAtTime(f1, t + len);
       gg.gain.setValueAtTime(gain, t);
       gg.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(gg);
-      gg.connect(A.destination);
-      o.start(t);
-      o.stop(t + len + 0.02);
-      return o;
+      oscillator.connect(gg);
+      gg.connect(audio.destination);
+      oscillator.start(t);
+      oscillator.stop(t + len + 0.02);
+      return oscillator;
     };
     if (k === 'fire') {
       noise(0.28, 900, 120, 0.55);
@@ -283,20 +284,20 @@ function tankSnd(k, dur) {
     }
     if (k === 'whistle') {
       const L = Math.max(0.3, dur || 1);
-      const o = A.createOscillator(),
-        gg = A.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(1500, t + 0.15);
-      o.frequency.exponentialRampToValueAtTime(520, t + L);
-      gg.gain.setValueAtTime(0, t);
-      gg.gain.linearRampToValueAtTime(0.045, t + 0.3);
-      gg.gain.setValueAtTime(0.045, t + L - 0.05);
-      gg.gain.linearRampToValueAtTime(0, t + L);
-      o.connect(gg);
-      gg.connect(A.destination);
-      o.start(t);
-      o.stop(t + L + 0.05);
-      return o;
+      const oscillator = audio.createOscillator(),
+        gain = audio.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(1500, t + 0.15);
+      oscillator.frequency.exponentialRampToValueAtTime(520, t + L);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.045, t + 0.3);
+      gain.gain.setValueAtTime(0.045, t + L - 0.05);
+      gain.gain.linearRampToValueAtTime(0, t + L);
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start(t);
+      oscillator.stop(t + L + 0.05);
+      return oscillator;
     }
     return null;
   } catch (_) {
@@ -320,45 +321,54 @@ G.tanks = {
   async start() {
     await create(base('tanks', tankNewGame(me)));
   },
-  myMove: g => g.status === 'active' && g.turn === me,
-  sub: g =>
-    `${TANK_MAPN[tankMapName(g)]} · ${nameOf('p1')} ${tankHp(g, 'p1')} · ${nameOf('p2')} ${tankHp(g, 'p2')} hits left`,
-  view(g) {
-    const can = g.status === 'active' && g.turn === me,
+  myMove: game => game.status === 'active' && game.turn === me,
+  sub: game =>
+    `${TANK_MAPN[tankMapName(game)]} · ${nameOf('p1')} ${tankHp(game, 'p1')} · ${nameOf('p2')} ${tankHp(game, 'p2')} hits left`,
+  view(game) {
+    const can = game.status === 'active' && game.turn === me,
       opp = other(me);
-    const cap = tcvCap(g, can ? 'Your shot' : null),
+    const cap = tcvCap(game, can ? 'Your shot' : null),
       note =
-        g.status === 'done'
-          ? `${tankHp(g, me)} to ${tankHp(g, opp)} · ${TANK_MAPN[tankMapName(g)]}`
+        game.status === 'done'
+          ? `${tankHp(game, me)} to ${tankHp(game, opp)} · ${TANK_MAPN[tankMapName(game)]}`
           : can
             ? Saved.get('gn-tanks-aimed') === '1'
               ? 'Your shot'
               : 'Drag to aim, set the power, tap Fire!'
             : `${nm(opp)} is aiming…`;
-    return tcvShell(g, 'Tanks', 'tksc', cap, note, can, g.status === 'active' && g.turn === opp, tcvFoot(g, 'tanks'));
+    return tcvShell(
+      game,
+      'Tanks',
+      'tksc',
+      cap,
+      note,
+      can,
+      game.status === 'active' && game.turn === opp,
+      tcvFoot(game, 'tanks'),
+    );
   },
-  after(g) {
-    wgRmToast(g);
-    tcvMount(g, TCVD.tanks);
+  after(game) {
+    wgRmToast(game);
+    tcvMount(game, TCVD.tanks);
   },
-  async act(a, t, g) {
+  async act(a, t, game) {
     if (a === 'tanks-start') return this.start();
-    if (!g) return;
+    if (!game) return;
     if (a === 'tanks-again') {
-      await wgRematch(g, () => create(base('tanks', tankNewGame(other(g.by)))));
+      await wgRematch(game, () => create(base('tanks', tankNewGame(other(game.by)))));
       return;
     }
-    if (a === 'tanks-fire' && g.status === 'active' && g.turn === me) {
+    if (a === 'tanks-fire' && game.status === 'active' && game.turn === me) {
       Saved.set('gn-tanks-aimed', '1');
-      const S = TCV.S;
-      if (!S || S.play || S.firing) return;
-      S.firing = 1;
-      const ang = Math.round(S.ang),
-        pow = Math.round(S.pow);
+      const state = TCV.S;
+      if (!state || state.play || state.firing) return;
+      state.firing = 1;
+      const ang = Math.round(state.ang),
+        pow = Math.round(state.pow);
       Saved.set('gn-tk-aim', JSON.stringify({ a: me === 'p2' ? 180 - ang : ang, p: pow }));
-      const { r, patch } = tankApply(g, me, ang, pow),
+      const { r, patch } = tankApply(game, me, ang, pow),
         k = patch.shot.k;
-      S.play = {
+      state.play = {
         k,
         by: me,
         shots: r.shots,
@@ -366,34 +376,34 @@ G.tanks = {
         imps: r.imps,
         hitObs: r.hitObs,
         t0: performance.now(),
-        pre: { ...g },
+        pre: { ...game },
       };
-      S.seenK = k;
+      state.seenK = k;
       try {
-        await upd(g, patch);
+        await upd(game, patch);
       } finally {
-        S.firing = 0;
+        state.firing = 0;
       }
     }
   },
 };
 /* one shot: what changes in the game (the phone app and the TV both use this) */
-function tankApply(g, by, ang, pow) {
-  const r = tankFire(g, by, ang, pow),
-    hp = { p1: Math.max(0, tankHp(g, 'p1') - r.dmg.p1), p2: Math.max(0, tankHp(g, 'p2') - r.dmg.p2) },
-    k = Date.now(),
-    br0 = (g.br || []).length;
+function tankApply(game, by, ang, pow) {
+  const r = tankFire(game, by, ang, pow),
+    hp = { p1: Math.max(0, tankHp(game, 'p1') - r.dmg.p1), p2: Math.max(0, tankHp(game, 'p2') - r.dmg.p2) },
+    time = Date.now(),
+    br0 = (game.br || []).length;
   const gh = [];
   r.shots[0].forEach((q, i) => {
     if (i % 3 === 0) gh.push(Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10);
   });
   const patch = {
     hp,
-    n: (g.n || 0) + 1,
-    shot: { k, by, ang, pow, wind: r.wind, dmg: r.dmg, br0 },
-    br: (g.br || []).concat(r.br),
-    gh: { ...(g.gh || {}), [by]: gh },
-    tT: k,
+    n: (game.n || 0) + 1,
+    shot: { k: time, by, ang, pow, wind: r.wind, dmg: r.dmg, br0 },
+    br: (game.br || []).concat(r.br),
+    gh: { ...(game.gh || {}), [by]: gh },
+    tT: time,
   };
   if (!hp.p1 || !hp.p2) {
     patch.status = 'done';
@@ -402,165 +412,173 @@ function tankApply(g, by, ang, pow) {
   return { r, patch };
 }
 /* the game as it was just before its last shot (for replays) */
-function tankPre(g) {
-  const sh = g.shot;
-  if (!sh) return g;
+function tankPre(game) {
+  const shot = game.shot;
+  if (!shot) return game;
   return {
-    ...g,
-    n: (g.n || 1) - 1,
-    br: (g.br || []).slice(0, sh.br0 != null ? sh.br0 : (g.br || []).length),
+    ...game,
+    n: (game.n || 1) - 1,
+    br: (game.br || []).slice(0, shot.br0 != null ? shot.br0 : (game.br || []).length),
     hp: {
-      p1: Math.min(3, tankHp(g, 'p1') + (sh.dmg ? sh.dmg.p1 : 0)),
-      p2: Math.min(3, tankHp(g, 'p2') + (sh.dmg ? sh.dmg.p2 : 0)),
+      p1: Math.min(3, tankHp(game, 'p1') + (shot.dmg ? shot.dmg.p1 : 0)),
+      p2: Math.min(3, tankHp(game, 'p2') + (shot.dmg ? shot.dmg.p2 : 0)),
     },
   };
 }
 // the sun, or the moon at night
-function sunOrMoon(c, { H, N, SS, PAL }) {
+function sunOrMoon(ctx, { H, N, SS, PAL }) {
   if (N) {
-    c.fillStyle = '#E9E6D2';
-    c.beginPath();
-    c.arc(18, 32, 6, 0, 7);
-    c.fill();
-    c.fillStyle = PAL.s0;
-    c.beginPath();
-    c.arc(20.8, 30.2, 5.4, 0, 7);
-    c.fill();
+    ctx.fillStyle = '#E9E6D2';
+    ctx.beginPath();
+    ctx.arc(18, 32, 6, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = PAL.s0;
+    ctx.beginPath();
+    ctx.arc(20.8, 30.2, 5.4, 0, 7);
+    ctx.fill();
   } else {
     const sy = SS ? H * 0.36 : 30,
       sx = SS ? 72 : 80,
-      gr = c.createRadialGradient(sx, sy, 0, sx, sy, 26);
-    gr.addColorStop(0, SS ? 'rgba(255,214,150,.95)' : 'rgba(255,250,215,.95)');
-    gr.addColorStop(0.35, SS ? 'rgba(255,170,90,.55)' : 'rgba(255,240,170,.45)');
-    gr.addColorStop(1, 'rgba(255,200,120,0)');
-    c.fillStyle = gr;
-    c.fillRect(sx - 26, sy - 26, 52, 52);
-    c.fillStyle = SS ? '#FFC27A' : '#FFF4C2';
-    c.beginPath();
-    c.arc(sx, sy, 7, 0, 7);
-    c.fill();
+      gradient = ctx.createRadialGradient(sx, sy, 0, sx, sy, 26);
+    gradient.addColorStop(0, SS ? 'rgba(255,214,150,.95)' : 'rgba(255,250,215,.95)');
+    gradient.addColorStop(0.35, SS ? 'rgba(255,170,90,.55)' : 'rgba(255,240,170,.45)');
+    gradient.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(sx - 26, sy - 26, 52, 52);
+    ctx.fillStyle = SS ? '#FFC27A' : '#FFF4C2';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 7, 0, 7);
+    ctx.fill();
   }
 }
 // the clouds
-function clouds(c, S, N, SS) {
-  (S.clouds || []).forEach(k => {
-    if (N) {
+function clouds(ctx, state, night, sunset) {
+  (state.clouds || []).forEach(cloud => {
+    if (night) {
       [
         [0, 0, 14],
         [12, -3, 12],
         [22, 2, 10],
       ].forEach(([dx, dy, r]) => {
-        const x = k.x + dx * k.s,
-          y = k.y + dy * k.s,
-          R0 = r * k.s,
-          gr = c.createRadialGradient(x, y, 0, x, y, R0);
-        gr.addColorStop(0, 'rgba(70,80,150,.22)');
-        gr.addColorStop(1, 'rgba(70,80,150,0)');
-        c.fillStyle = gr;
-        c.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
+        const x = cloud.x + dx * cloud.s,
+          y = cloud.y + dy * cloud.s,
+          R0 = r * cloud.s,
+          gradient = ctx.createRadialGradient(x, y, 0, x, y, R0);
+        gradient.addColorStop(0, 'rgba(70,80,150,.22)');
+        gradient.addColorStop(1, 'rgba(70,80,150,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
       });
       return;
     }
-    c.drawImage(TankPicture.cloudPicture(SS), k.x - 9 * k.s, k.y - 11 * k.s, 34 * k.s, 18 * k.s);
+    ctx.drawImage(
+      TankPicture.cloudPicture(sunset),
+      cloud.x - 9 * cloud.s,
+      cloud.y - 11 * cloud.s,
+      34 * cloud.s,
+      18 * cloud.s,
+    );
   });
 }
 // hit pips, you on the left
-function hitPips(c, { XL, XR, COL, hpS, opp }) {
+function hitPips(ctx, { XL, XR, COL, hpS, opp }) {
   [
     [me, XL + 4],
     [opp, XR - 19.6],
   ].forEach(([p, x0]) => {
     const n = hpS(p),
       [cA, cD] = COL[p];
-    c.fillStyle = 'rgba(10,12,30,.8)';
-    c.strokeStyle = cD;
-    c.lineWidth = 0.35;
-    c.beginPath();
-    c.roundRect ? c.roundRect(x0 - 0.5, 3.3, 15.6, 2.6, 1.3) : c.rect(x0 - 0.5, 3.3, 15.6, 2.6);
-    c.fill();
-    c.stroke();
+    ctx.fillStyle = 'rgba(10,12,30,.8)';
+    ctx.strokeStyle = cD;
+    ctx.lineWidth = 0.35;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x0 - 0.5, 3.3, 15.6, 2.6, 1.3) : ctx.rect(x0 - 0.5, 3.3, 15.6, 2.6);
+    ctx.fill();
+    ctx.stroke();
     for (let k = 0; k < 3; k++) {
-      c.fillStyle = k < n ? cA : 'rgba(40,44,70,.9)';
-      c.beginPath();
-      c.roundRect ? c.roundRect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4, 0.7) : c.rect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4);
-      c.fill();
+      ctx.fillStyle = k < n ? cA : 'rgba(40,44,70,.9)';
+      ctx.beginPath();
+      ctx.roundRect
+        ? ctx.roundRect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4, 0.7)
+        : ctx.rect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4);
+      ctx.fill();
     }
   });
 }
 // the wind bar in the middle
-function windBar(self, c, S, { g, P, PAL }) {
+function windBar(self, ctx, state, { g: game, P, PAL }) {
   {
-    const w = P ? tankWind(P.pre) : tankWind(g),
+    const w = P ? tankWind(P.pre) : tankWind(game),
       sw = me === 'p2' ? -w : w,
       bx = 35,
       bw = 30,
       by = 6.8;
-    c.fillStyle = PAL.ink;
-    c.globalAlpha = 0.75;
-    c.font = mgFont(3, 700);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText('Wind', 50, 2.7);
-    c.globalAlpha = 1;
-    c.fillStyle = '#1B2552';
-    c.strokeStyle = '#8ABBDC';
-    c.lineWidth = 0.35;
-    c.beginPath();
-    c.roundRect ? c.roundRect(bx, by - 1.8, bw, 3.6, 1.8) : c.rect(bx, by - 1.8, bw, 3.6);
-    c.fill();
-    c.stroke();
+    ctx.fillStyle = PAL.ink;
+    ctx.globalAlpha = 0.75;
+    ctx.font = mgFont(3, 700);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Wind', 50, 2.7);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#1B2552';
+    ctx.strokeStyle = '#8ABBDC';
+    ctx.lineWidth = 0.35;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(bx, by - 1.8, bw, 3.6, 1.8) : ctx.rect(bx, by - 1.8, bw, 3.6);
+    ctx.fill();
+    ctx.stroke();
     const n = Math.ceil(Math.abs(sw) / 2),
-      d = Math.sign(sw);
+      side = Math.sign(sw);
     if (n) {
       const L = (Math.abs(sw) / 10) * (bw / 2 - 0.6);
-      c.fillStyle = '#8ABBDC';
-      c.beginPath();
-      c.roundRect
-        ? c.roundRect(d > 0 ? 50 : 50 - L, by - 1.1, L, 2.2, 1.1)
-        : c.rect(d > 0 ? 50 : 50 - L, by - 1.1, L, 2.2);
-      c.fill();
-      c.strokeStyle = '#2A3A67';
-      c.lineWidth = 0.42;
+      ctx.fillStyle = '#8ABBDC';
+      ctx.beginPath();
+      ctx.roundRect
+        ? ctx.roundRect(side > 0 ? 50 : 50 - L, by - 1.1, L, 2.2, 1.1)
+        : ctx.rect(side > 0 ? 50 : 50 - L, by - 1.1, L, 2.2);
+      ctx.fill();
+      ctx.strokeStyle = '#2A3A67';
+      ctx.lineWidth = 0.42;
       for (let k = 0; k < n * 2; k++) {
-        const x = 50 + d * (k * 1.25 + 1);
+        const x = 50 + side * (k * 1.25 + 1);
         if (Math.abs(x - 50) > L - 0.3) break;
-        c.beginPath();
-        c.moveTo(x - d * 0.55, by - 0.75);
-        c.lineTo(x + d * 0.35, by);
-        c.lineTo(x - d * 0.55, by + 0.75);
-        c.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - side * 0.55, by - 0.75);
+        ctx.lineTo(x + side * 0.35, by);
+        ctx.lineTo(x - side * 0.55, by + 0.75);
+        ctx.stroke();
       }
     }
   }
-  const U = self.ui(S);
+  const U = self.ui(state);
   return U;
 }
 // the Replay button
-function replayButton(c, { g, P, TV, PAL, U }) {
-  if (g.shot && !P && !TV) {
-    const B = U.rep;
-    c.fillStyle = 'rgba(10,12,30,.65)';
-    c.strokeStyle = 'rgba(138,187,220,.7)';
-    c.lineWidth = 0.3;
-    c.beginPath();
-    c.roundRect ? c.roundRect(B.x, B.y, B.w, B.h, 2.3) : c.rect(B.x, B.y, B.w, B.h);
-    c.fill();
-    c.stroke();
-    c.fillStyle = PAL.ink;
-    c.font = mgFont(3, 800);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText('Replay', B.x + B.w / 2, B.y + B.h / 2 + 0.15);
+function replayButton(ctx, { g: game, P, TV, PAL, U }) {
+  if (game.shot && !P && !TV) {
+    const rep = U.rep;
+    ctx.fillStyle = 'rgba(10,12,30,.65)';
+    ctx.strokeStyle = 'rgba(138,187,220,.7)';
+    ctx.lineWidth = 0.3;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(rep.x, rep.y, rep.w, rep.h, 2.3) : ctx.rect(rep.x, rep.y, rep.w, rep.h);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = PAL.ink;
+    ctx.font = mgFont(3, 800);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Replay', rep.x + rep.w / 2, rep.y + rep.h / 2 + 0.15);
   }
 }
 // your controls: the glowing aim line with its angle, the power slider and Fire!
-function aimControls(self, c, S, t, { g, H, P, mx, Y, TV, M, FIRE, myTurn, opp, U, left }) {
+function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, myTurn, opp, U: controls, left }) {
   /* your controls: glowing aim line with the angle, power slider with − and +, Fire! */
   if (myTurn) {
     const wx = M.X[me],
       x = mx(wx),
       y = Y(M.ground(wx)) - 2.3,
-      sa = (self.scrAng(S.ang) * Math.PI) / 180,
+      sa = (self.scrAng(state.ang) * Math.PI) / 180,
       L = 27,
       ux = Math.cos(sa),
       uy = -Math.sin(sa),
@@ -570,105 +588,105 @@ function aimControls(self, c, S, t, { g, H, P, mx, Y, TV, M, FIRE, myTurn, opp, 
       by = y + uy * 4,
       ex = x + ux * L,
       ey = y + uy * L;
-    const lg = c.createLinearGradient(bx, by, ex, ey);
-    lg.addColorStop(0, 'rgba(255,255,255,0)');
-    lg.addColorStop(0.6, 'rgba(255,255,255,.55)');
-    lg.addColorStop(1, 'rgba(255,255,255,1)');
-    c.fillStyle = lg;
-    c.beginPath();
-    c.moveTo(bx, by);
-    c.lineTo(ex + nx * 0.75, ey + ny * 0.75);
-    c.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
-    c.lineTo(bx, by);
-    c.closePath();
-    c.fill();
-    c.fillStyle = 'rgba(255,255,255,.25)';
-    c.beginPath();
-    c.arc(ex, ey, 1.6, 0, 7);
-    c.fill();
-    c.fillStyle = '#fff';
-    c.font = mgFont(3.6, 800);
-    c.textAlign = 'left';
-    c.textBaseline = 'middle';
-    c.fillText(Math.round(S.ang > 90 ? 180 - S.ang : S.ang) + '°', ex + 2, ey);
-    const kx = U.sl.x0 + ((U.sl.x1 - U.sl.x0) * S.pow) / 100;
-    c.fillStyle = '#fff';
-    c.font = mgFont(3.6, 800);
-    c.textAlign = 'center';
-    c.fillText('Power ' + Math.round(S.pow), (U.sl.x0 + U.sl.x1) / 2, U.sl.y - 6.4);
-    c.lineCap = 'round';
+    const gradient = ctx.createLinearGradient(bx, by, ex, ey);
+    gradient.addColorStop(0, 'rgba(255,255,255,0)');
+    gradient.addColorStop(0.6, 'rgba(255,255,255,.55)');
+    gradient.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(ex + nx * 0.75, ey + ny * 0.75);
+    ctx.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+    ctx.lineTo(bx, by);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 1.6, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = mgFont(3.6, 800);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(Math.round(state.ang > 90 ? 180 - state.ang : state.ang) + '°', ex + 2, ey);
+    const kx = controls.sl.x0 + ((controls.sl.x1 - controls.sl.x0) * state.pow) / 100;
+    ctx.fillStyle = '#fff';
+    ctx.font = mgFont(3.6, 800);
+    ctx.textAlign = 'center';
+    ctx.fillText('Power ' + Math.round(state.pow), (controls.sl.x0 + controls.sl.x1) / 2, controls.sl.y - 6.4);
+    ctx.lineCap = 'round';
     for (const [end, col] of [
-      [U.sl.x1, 'rgba(0,0,0,.4)'],
+      [controls.sl.x1, 'rgba(0,0,0,.4)'],
       [kx, FIRE[me][0]],
     ]) {
-      c.strokeStyle = col;
-      c.lineWidth = 2.4;
-      c.beginPath();
-      c.moveTo(U.sl.x0, U.sl.y);
-      c.lineTo(end, U.sl.y);
-      c.stroke();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(controls.sl.x0, controls.sl.y);
+      ctx.lineTo(end, controls.sl.y);
+      ctx.stroke();
     }
-    c.fillStyle = '#fff';
-    c.strokeStyle = 'rgba(0,0,0,.25)';
-    c.lineWidth = 0.4;
-    c.beginPath();
-    c.arc(kx, U.sl.y, 3.1, 0, 7);
-    c.fill();
-    c.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = 'rgba(0,0,0,.25)';
+    ctx.lineWidth = 0.4;
+    ctx.beginPath();
+    ctx.arc(kx, controls.sl.y, 3.1, 0, 7);
+    ctx.fill();
+    ctx.stroke();
     for (const [k, s] of [
       ['minus', '−'],
       ['plus', '+'],
     ]) {
-      const B = U[k],
-        on = S.drag && S.drag.k === 'rep' && S.drag.d < 0 === (k === 'minus');
-      c.fillStyle = on ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.14)';
-      c.strokeStyle = 'rgba(255,255,255,.6)';
-      c.lineWidth = 0.35;
-      c.beginPath();
-      c.arc(B.x, B.y, 4.1, 0, 7);
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#fff';
-      c.font = mgFont(5, 900);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(s, B.x, B.y + 0.2);
+      const control = controls[k],
+        on = state.drag && state.drag.k === 'rep' && state.drag.d < 0 === (k === 'minus');
+      ctx.fillStyle = on ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.14)';
+      ctx.strokeStyle = 'rgba(255,255,255,.6)';
+      ctx.lineWidth = 0.35;
+      ctx.beginPath();
+      ctx.arc(control.x, control.y, 4.1, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = mgFont(5, 900);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s, control.x, control.y + 0.2);
     }
-    const F = U.fire,
+    const fire = controls.fire,
       [fA, fD] = FIRE[me];
-    c.fillStyle = S.drag && S.drag.k === 'fire' ? fD : fA;
-    c.strokeStyle = fD;
-    c.lineWidth = 0.5;
-    c.beginPath();
-    c.roundRect ? c.roundRect(F.x, F.y, F.w, F.h, 4) : c.rect(F.x, F.y, F.w, F.h);
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#fff';
-    c.font = mgFont(5.4, 900);
-    c.fillText('Fire!', F.x + F.w / 2, F.y + F.h / 2 + 0.2);
+    ctx.fillStyle = state.drag && state.drag.k === 'fire' ? fD : fA;
+    ctx.strokeStyle = fD;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(fire.x, fire.y, fire.w, fire.h, 4) : ctx.rect(fire.x, fire.y, fire.w, fire.h);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = mgFont(5.4, 900);
+    ctx.fillText('Fire!', fire.x + fire.w / 2, fire.y + fire.h / 2 + 0.2);
     if (left != null) {
       const f = Math.max(0, left) / TK.CLOCK,
-        cx = F.x + F.w - 4,
-        cy = F.y - 5;
-      c.strokeStyle = 'rgba(255,255,255,.25)';
-      c.lineWidth = 0.8;
-      c.beginPath();
-      c.arc(cx, cy, 2.8, 0, 7);
-      c.stroke();
-      c.strokeStyle = left < 5 ? '#FF5A4A' : '#fff';
-      c.beginPath();
-      c.arc(cx, cy, 2.8, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
-      c.stroke();
-      c.fillStyle = left < 5 ? '#FF5A4A' : '#fff';
-      c.font = mgFont(2.3, 900);
-      c.fillText(String(Math.max(0, Math.ceil(left))), cx, cy + 0.15);
+        cx = fire.x + fire.w - 4,
+        cy = fire.y - 5;
+      ctx.strokeStyle = 'rgba(255,255,255,.25)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.8, 0, 7);
+      ctx.stroke();
+      ctx.strokeStyle = left < 5 ? '#FF5A4A' : '#fff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.8, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = left < 5 ? '#FF5A4A' : '#fff';
+      ctx.font = mgFont(2.3, 900);
+      ctx.fillText(String(Math.max(0, Math.ceil(left))), cx, cy + 0.15);
     }
-  } else if (TV && g.status === 'active' && !P && S.tvAim) {
-    const p = g.turn,
-      wx = M.X[p],
+  } else if (TV && game.status === 'active' && !P && state.tvAim) {
+    const turn = game.turn,
+      wx = M.X[turn],
       x = mx(wx),
       y = Y(M.ground(wx)) - 2.3,
-      sa = (self.scrAng(S.tvAim.ang) * Math.PI) / 180,
+      sa = (self.scrAng(state.tvAim.ang) * Math.PI) / 180,
       L = 27,
       ux = Math.cos(sa),
       uy = -Math.sin(sa),
@@ -678,40 +696,40 @@ function aimControls(self, c, S, t, { g, H, P, mx, Y, TV, M, FIRE, myTurn, opp, 
       by = y + uy * 4,
       ex = x + ux * L,
       ey = y + uy * L;
-    const lg = c.createLinearGradient(bx, by, ex, ey);
-    lg.addColorStop(0, 'rgba(255,255,255,0)');
-    lg.addColorStop(0.6, 'rgba(255,255,255,.55)');
-    lg.addColorStop(1, 'rgba(255,255,255,1)');
-    c.fillStyle = lg;
-    c.beginPath();
-    c.moveTo(bx, by);
-    c.lineTo(ex + nx * 0.75, ey + ny * 0.75);
-    c.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
-    c.lineTo(bx, by);
-    c.closePath();
-    c.fill();
-    const a = Math.round(S.tvAim.ang),
+    const gradient = ctx.createLinearGradient(bx, by, ex, ey);
+    gradient.addColorStop(0, 'rgba(255,255,255,0)');
+    gradient.addColorStop(0.6, 'rgba(255,255,255,.55)');
+    gradient.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(ex + nx * 0.75, ey + ny * 0.75);
+    ctx.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+    ctx.lineTo(bx, by);
+    ctx.closePath();
+    ctx.fill();
+    const a = Math.round(state.tvAim.ang),
       al = a > 90 ? 180 - a : a;
-    c.fillStyle = '#fff';
-    c.font = mgFont(2.4, 800);
-    c.textAlign = ex > x ? 'left' : 'right';
-    c.textBaseline = 'middle';
-    c.fillText(al + '°', ex + (ex > x ? 2 : -2), ey);
-    c.textAlign = 'center';
-    c.font = mgFont(2.3, 800);
-    c.fillText('Power ' + Math.round(S.tvAim.pow), x, y - 5.2);
-  } else if (!TV && g.status === 'active' && g.turn !== me && (!P || P.by === me)) {
+    ctx.fillStyle = '#fff';
+    ctx.font = mgFont(2.4, 800);
+    ctx.textAlign = ex > x ? 'left' : 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(al + '°', ex + (ex > x ? 2 : -2), ey);
+    ctx.textAlign = 'center';
+    ctx.font = mgFont(2.3, 800);
+    ctx.fillText('Power ' + Math.round(state.tvAim.pow), x, y - 5.2);
+  } else if (!TV && game.status === 'active' && game.turn !== me && (!P || P.by === me)) {
     const sent = P && P.by === me,
       half = sent ? 12 : 32;
-    c.fillStyle = 'rgba(0,0,0,.6)';
-    c.beginPath();
-    c.roundRect(50 - half, H * 0.42 - 4.4, half * 2, 8.8, 4.4);
-    c.fill();
-    c.fillStyle = '#fff';
-    c.font = mgFont(3.6, 900);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(
+    ctx.fillStyle = 'rgba(0,0,0,.6)';
+    ctx.beginPath();
+    ctx.roundRect(50 - half, H * 0.42 - 4.4, half * 2, 8.8, 4.4);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = mgFont(3.6, 900);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
       sent
         ? 'Sent!'
         : left != null
@@ -723,123 +741,123 @@ function aimControls(self, c, S, t, { g, H, P, mx, Y, TV, M, FIRE, myTurn, opp, 
   }
 }
 // the shell in the air and the explosion
-function shellAndBoom(self, c, S, { g, P, mx, Y, TV, N, PAL, M, COL }) {
+function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, PAL, M: map, COL }) {
   // shell and explosion
-  if (P) {
-    const el = (performance.now() - P.t0) / 1000,
-      path = P.shots[0],
+  if (play) {
+    const el = (performance.now() - play.t0) / 1000,
+      path = play.shots[0],
       dur = path.length * TK.DT * 2;
-    if (!P.snd) {
-      P.snd = 1;
+    if (!play.snd) {
+      play.snd = 1;
       tankSnd('fire');
-      P.wh = tankSnd('whistle', dur);
+      play.wh = tankSnd('whistle', dur);
     }
     if (el < dur) {
       const fi = el / (TK.DT * 2),
         i = Math.min(path.length - 1, Math.floor(fi));
-      c.lineCap = 'round';
+      ctx.lineCap = 'round';
       const bS = TANK_SIZE,
-        bA = (self.scrAng(g.shot ? g.shot.ang : 45) * Math.PI) / 180,
-        oX = mx(M.X[P.by]) + Math.cos(bA) * 4.2 * bS - mx(path[0][0]),
-        oY = Y(M.ground(M.X[P.by])) - (2.6 + Math.sin(bA) * 4.2) * bS - Y(path[0][1]),
+        bA = (self.scrAng(game.shot ? game.shot.ang : 45) * Math.PI) / 180,
+        oX = mx(map.X[play.by]) + Math.cos(bA) * 4.2 * bS - mx(path[0][0]),
+        oY = toY(map.ground(map.X[play.by])) - (2.6 + Math.sin(bA) * 4.2) * bS - toY(path[0][1]),
         pw = j => Math.max(0, 1 - j / 14),
         px = (v, j) => mx(v) + oX * pw(j),
-        py = (v, j) => Y(v) + oY * pw(j);
+        py = (v, j) => toY(v) + oY * pw(j);
       for (let k = Math.max(1, i - 16); k <= i; k++) {
         const f = (k - (i - 16)) / 16,
           [x0, y0] = path[k - 1],
           [x1, y1] = path[k];
-        c.strokeStyle = `rgba(255,255,255,${Math.max(0, f) * 0.95})`;
-        c.lineWidth = 0.25 + f * 0.55;
-        c.beginPath();
-        c.moveTo(px(x0, k - 1), py(y0, k - 1));
-        c.lineTo(px(x1, k), py(y1, k));
-        c.stroke();
+        ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, f) * 0.95})`;
+        ctx.lineWidth = 0.25 + f * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(px(x0, k - 1), py(y0, k - 1));
+        ctx.lineTo(px(x1, k), py(y1, k));
+        ctx.stroke();
       }
       const q1 = path[Math.min(path.length - 1, i + 1)],
         fr = Math.max(0, Math.min(1, fi - i)),
         x = path[i][0] + (q1[0] - path[i][0]) * fr,
         y = path[i][1] + (q1[1] - path[i][1]) * fr;
-      c.strokeStyle = 'rgba(255,255,255,.95)';
-      c.lineWidth = 0.8;
-      c.beginPath();
+      ctx.strokeStyle = 'rgba(255,255,255,.95)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
       const hX = px(x, i + fr),
         hY = py(y, i + fr);
-      c.moveTo(px(path[i][0], i), py(path[i][1], i));
-      c.lineTo(hX, hY);
-      c.stroke();
+      ctx.moveTo(px(path[i][0], i), py(path[i][1], i));
+      ctx.lineTo(hX, hY);
+      ctx.stroke();
       {
         const r = 1.05;
-        c.fillStyle = '#26262E';
-        c.beginPath();
-        c.arc(hX, hY, r, 0, 7);
-        c.fill();
-        c.strokeStyle = '#fff';
-        c.lineWidth = 0.22;
-        c.stroke();
-        c.fillStyle = 'rgba(255,255,255,.75)';
-        c.beginPath();
-        c.arc(hX - r * 0.3, hY - r * 0.35, r * 0.28, 0, 7);
-        c.fill();
+        ctx.fillStyle = '#26262E';
+        ctx.beginPath();
+        ctx.arc(hX, hY, r, 0, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 0.22;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.75)';
+        ctx.beginPath();
+        ctx.arc(hX - r * 0.3, hY - r * 0.35, r * 0.28, 0, 7);
+        ctx.fill();
       }
-      if (Y(y) < 0) {
-        c.fillStyle = '#fff';
-        c.beginPath();
-        c.moveTo(mx(x), 1.5);
-        c.lineTo(mx(x) - 1.2, 3.8);
-        c.lineTo(mx(x) + 1.2, 3.8);
-        c.fill();
+      if (toY(y) < 0) {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.moveTo(mx(x), 1.5);
+        ctx.lineTo(mx(x) - 1.2, 3.8);
+        ctx.lineTo(mx(x) + 1.2, 3.8);
+        ctx.fill();
       }
     } else {
-      const e = (el - dur) / 1,
-        I = P.imps[0];
-      if (I && e < 1) {
-        const x = mx(I[0]),
-          y = Y(I[1]);
-        if (e < 0.2) {
-          const fl = c.createRadialGradient(x, y, 0, x, y, 6);
-          fl.addColorStop(0, `rgba(255,250,170,${1 - e * 4})`);
-          fl.addColorStop(0.35, `rgba(240,230,40,${0.85 - e * 3.5})`);
-          fl.addColorStop(1, 'rgba(240,230,40,0)');
-          c.fillStyle = fl;
-          c.fillRect(x - 6, y - 6, 12, 12);
+      const smoke = (el - dur) / 1,
+        impact = play.imps[0];
+      if (impact && smoke < 1) {
+        const x = mx(impact[0]),
+          y = toY(impact[1]);
+        if (smoke < 0.2) {
+          const gradient = ctx.createRadialGradient(x, y, 0, x, y, 6);
+          gradient.addColorStop(0, `rgba(255,250,170,${1 - smoke * 4})`);
+          gradient.addColorStop(0.35, `rgba(240,230,40,${0.85 - smoke * 3.5})`);
+          gradient.addColorStop(1, 'rgba(240,230,40,0)');
+          ctx.fillStyle = gradient;
+          ctx.fillRect(x - 6, y - 6, 12, 12);
         }
-        if (e > 0.08)
+        if (smoke > 0.08)
           [
             [-0.8, 0],
             [0.7, -0.4],
             [0, -1],
           ].forEach(([ox, oy], k) => {
-            const r = 1.3 + e * 1.6 + k * 0.2;
-            c.fillStyle = `rgba(${N ? '205,208,220' : '235,235,235'},${(1 - e) * 0.85})`;
-            c.beginPath();
-            c.arc(x + ox + e * 0.8, y + oy - e * 3.2, r, 0, 7);
-            c.fill();
+            const r = 1.3 + smoke * 1.6 + k * 0.2;
+            ctx.fillStyle = `rgba(${N ? '205,208,220' : '235,235,235'},${(1 - smoke) * 0.85})`;
+            ctx.beginPath();
+            ctx.arc(x + ox + smoke * 0.8, y + oy - smoke * 3.2, r, 0, 7);
+            ctx.fill();
           });
-        if (!P.boom) {
-          P.boom = 1;
-          P.boomT = S.boomT = performance.now();
+        if (!play.boom) {
+          play.boom = 1;
+          play.boomT = state.boomT = performance.now();
           attempt(() => {
-            if (P.wh) P.wh.stop();
+            if (play.wh) play.wh.stop();
           });
           tankSnd('boom');
-          if (P.hitObs) tankSnd('stone');
+          if (play.hitObs) tankSnd('stone');
           hitFeel('medium');
-          if (!TV && P.dmg && P.dmg[me] && P.by !== me) {
+          if (!TV && play.dmg && play.dmg[me] && play.by !== me) {
             navigator.vibrate([40, 30, 70]);
           }
-          S.bits = [];
-          const pb = new Set(P.pre.br || []);
-          for (const k of g.br || [])
+          state.bits = [];
+          const pb = new Set(play.pre.br || []);
+          for (const k of game.br || [])
             if (!pb.has(k)) {
-              const q = M.cells[k];
-              if (!q) continue;
+              const cell = map.cells[k];
+              if (!cell) continue;
               for (let j = 0; j < 2; j++) {
                 const a = -Math.PI * Math.random(),
                   v = 6 + Math.random() * 10;
-                S.bits.push({
-                  x: mx((q.x0 + q.x1) / 2),
-                  y: Y((q.y0 + q.y1) / 2),
+                state.bits.push({
+                  x: mx((cell.x0 + cell.x1) / 2),
+                  y: toY((cell.y0 + cell.y1) / 2),
                   vx: Math.cos(a) * v,
                   vy: Math.sin(a) * v - 4,
                   c: j ? PAL.st : PAL.sd,
@@ -847,33 +865,33 @@ function shellAndBoom(self, c, S, { g, P, mx, Y, TV, N, PAL, M, COL }) {
                 });
               }
             }
-          if (g.status === 'done')
-            for (const p of ['p1', 'p2'])
-              if (P.dmg[p] && !tankHp(g, p)) {
-                const tx = mx(M.X[p]),
-                  ty = Y(M.ground(M.X[p])) - 1.2;
+          if (game.status === 'done')
+            for (const seat of ['p1', 'p2'])
+              if (play.dmg[seat] && !tankHp(game, seat)) {
+                const tx = mx(map.X[seat]),
+                  ty = toY(map.ground(map.X[seat])) - 1.2;
                 for (let k = 0; k < 14; k++) {
                   const a = -Math.PI * (k / 13),
                     v = 8 + Math.random() * 12;
-                  S.bits.push({
+                  state.bits.push({
                     x: tx,
                     y: ty,
                     vx: Math.cos(a) * v,
                     vy: Math.sin(a) * v - 6,
-                    c: k % 3 === 0 ? '#2A2A30' : k % 3 === 1 ? COL[p][0] : N ? '#C9CCDA' : '#EFEFEF',
+                    c: k % 3 === 0 ? '#2A2A30' : k % 3 === 1 ? COL[seat][0] : N ? '#C9CCDA' : '#EFEFEF',
                     r: k % 3 === 2 ? 2.2 : 1.3,
                   });
                 }
               }
-          if (!S.bits.length) S.bits = null;
+          if (!state.bits.length) state.bits = null;
         }
       }
-      if (e > 1.1 && !P.done) {
-        P.done = 1;
-        S.landT = performance.now();
+      if (smoke > 1.1 && !play.done) {
+        play.done = 1;
+        state.landT = performance.now();
         setTimeout(() => {
-          if (S.play === P) {
-            S.play = null;
+          if (state.play === play) {
+            state.play = null;
           }
         }, 300);
       }
@@ -881,84 +899,88 @@ function shellAndBoom(self, c, S, { g, P, mx, Y, TV, N, PAL, M, COL }) {
   }
 }
 // bits of dirt and metal
-function flyingBits(c, S) {
-  if (S.bits) {
+function flyingBits(ctx, state) {
+  if (state.bits) {
     const now = performance.now(),
-      dt = Math.min(0.05, (now - (S.bitsT || now)) / 1000);
-    S.bitsT = now;
+      dt = Math.min(0.05, (now - (state.bitsT || now)) / 1000);
+    state.bitsT = now;
     let alive = 0;
-    for (const b of S.bits) {
-      b.vy += 40 * dt;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      const a = 1 - (now - S.boomT) / 1400;
+    for (const bit of state.bits) {
+      bit.vy += 40 * dt;
+      bit.x += bit.vx * dt;
+      bit.y += bit.vy * dt;
+      const a = 1 - (now - state.boomT) / 1400;
       if (a > 0) {
         alive++;
-        c.globalAlpha = a;
-        c.fillStyle = b.c;
-        if (b.r > 2) {
-          c.globalAlpha = a * 0.7;
-          c.beginPath();
-          c.arc(b.x, b.y, b.r * (1.6 - a * 0.6), 0, 7);
-          c.fill();
-        } else c.fillRect(b.x - b.r / 2, b.y - b.r / 2, b.r, b.r);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = bit.c;
+        if (bit.r > 2) {
+          ctx.globalAlpha = a * 0.7;
+          ctx.beginPath();
+          ctx.arc(bit.x, bit.y, bit.r * (1.6 - a * 0.6), 0, 7);
+          ctx.fill();
+        } else ctx.fillRect(bit.x - bit.r / 2, bit.y - bit.r / 2, bit.r, bit.r);
       }
     }
-    c.globalAlpha = 1;
-    if (!alive) S.bits = null;
+    ctx.globalAlpha = 1;
+    if (!alive) state.bits = null;
   }
 }
 // the winner at the end
-function gameOver(c, S, { g, H, P, Y, TV, XL, XR, M }) {
+function gameOver(ctx, state, { g: game, H, P, Y, TV, XL, XR, M }) {
   // game over
-  if (g.status === 'done' && !P && (!S.boomT || performance.now() - S.boomT > 1300)) {
-    const won = TV || g.winner === me,
-      gl = c.createLinearGradient(0, H, 0, H * 0.35);
-    gl.addColorStop(0, won ? 'rgba(242,85,154,.75)' : 'rgba(0,0,0,.5)');
-    gl.addColorStop(1, won ? 'rgba(242,85,154,0)' : 'rgba(0,0,0,0)');
-    c.fillStyle = gl;
-    c.fillRect(XL, 0, XR - XL, H);
+  if (game.status === 'done' && !P && (!state.boomT || performance.now() - state.boomT > 1300)) {
+    const won = TV || game.winner === me,
+      gradient = ctx.createLinearGradient(0, H, 0, H * 0.35);
+    gradient.addColorStop(0, won ? 'rgba(242,85,154,.75)' : 'rgba(0,0,0,.5)');
+    gradient.addColorStop(1, won ? 'rgba(242,85,154,0)' : 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(XL, 0, XR - XL, H);
     const by = Math.max(16, Y(M.top) - 12.4);
-    c.fillStyle = won ? '#C93A80' : '#2A2D3A';
-    c.beginPath();
-    c.roundRect ? c.roundRect(32, by, 36, 7.2, 0.8) : c.rect(32, by, 36, 7.2);
-    c.fill();
-    c.fillStyle = '#FFFFFF';
-    c.font = mgFont(3, 900);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(g.winner === 'tie' ? 'It’s a tie!' : !TV && won ? 'You won!' : nameOf(g.winner) + ' won!', 50, by + 3.8);
+    ctx.fillStyle = won ? '#C93A80' : '#2A2D3A';
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(32, by, 36, 7.2, 0.8) : ctx.rect(32, by, 36, 7.2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = mgFont(3, 900);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      game.winner === 'tie' ? 'It’s a tie!' : !TV && won ? 'You won!' : nameOf(game.winner) + ' won!',
+      50,
+      by + 3.8,
+    );
   }
-  c.restore();
+  ctx.restore();
 }
 TCVD.tanks = {
-  init(S, g) {
-    S.seenK = g.shot ? g.shot.k : 0;
+  init(state, game) {
+    state.seenK = game.shot ? game.shot.k : 0;
     let L = Saved.json('gn-tk-aim', null);
     const sa = L ? L.a : 55;
-    S.ang = me === 'p2' ? 180 - sa : sa;
-    S.pow = L ? L.p : 50;
-    S.drag = null;
-    S.bladeA = null;
-    S.birds = [0, 1, 2].map(i => ({ x: -10 - i * 7, y: 18 + i * 4, v: 6 + i, ph: i }));
-    S.clouds = [0, 1].map(i => ({ x: i * 60 + 10, y: 22 + i * 16, s: 1 + i * 0.4 }));
+    state.ang = me === 'p2' ? 180 - sa : sa;
+    state.pow = L ? L.p : 50;
+    state.drag = null;
+    state.bladeA = null;
+    state.birds = [0, 1, 2].map(i => ({ x: -10 - i * 7, y: 18 + i * 4, v: 6 + i, ph: i }));
+    state.clouds = [0, 1].map(i => ({ x: i * 60 + 10, y: 22 + i * 16, s: 1 + i * 0.4 }));
   },
-  sync(S, g) {
-    if (g.shot && g.shot.k !== S.seenK) {
-      S.seenK = g.shot.k;
-      this.replay(S, g);
+  sync(state, game) {
+    if (game.shot && game.shot.k !== state.seenK) {
+      state.seenK = game.shot.k;
+      this.replay(state, game);
     }
   },
-  replay(S, g) {
-    const sh = g.shot;
-    if (!sh) return;
-    const pre = tankPre(g),
-      r = tankFire(pre, sh.by, sh.ang, sh.pow);
-    S.play = {
-      k: sh.k,
-      by: sh.by,
+  replay(state, game) {
+    const shot = game.shot;
+    if (!shot) return;
+    const pre = tankPre(game),
+      r = tankFire(pre, shot.by, shot.ang, shot.pow);
+    state.play = {
+      k: shot.k,
+      by: shot.by,
       shots: r.shots,
-      dmg: sh.dmg || r.dmg,
+      dmg: shot.dmg || r.dmg,
       imps: r.imps,
       hitObs: r.hitObs,
       t0: performance.now(),
@@ -972,212 +994,215 @@ TCVD.tanks = {
   scrAng(a) {
     return me === 'p2' ? 180 - a : a;
   },
-  ui(S) {
-    const H = S.H;
+  ui(state) {
+    const height = state.H;
     return {
-      sl: { x0: 14, x1: 50, y: H - 9 },
-      minus: { x: 6.5, y: H - 9 },
-      plus: { x: 57.5, y: H - 9 },
-      fire: { x: 65, y: H - 15.5, w: 31, h: 13 },
+      sl: { x0: 14, x1: 50, y: height - 9 },
+      minus: { x: 6.5, y: height - 9 },
+      plus: { x: 57.5, y: height - 9 },
+      fire: { x: 65, y: height - 15.5, w: 31, h: 13 },
       rep: { x: 77, y: 12, w: 19, h: 6 },
     };
   },
   hit(p, B, pad) {
     return p.x > B.x - pad && p.x < B.x + B.w + pad && p.y > B.y - pad && p.y < B.y + B.h + pad;
   },
-  down(S, p) {
-    const g = S.g;
-    if (!g) return;
-    const U = this.ui(S);
-    if (g.shot && !S.play && this.hit(p, U.rep, 2)) {
-      this.replay(S, g);
+  down(state, point) {
+    const game = state.g;
+    if (!game) return;
+    const controls = this.ui(state);
+    if (game.shot && !state.play && this.hit(point, controls.rep, 2)) {
+      this.replay(state, game);
       playEffect('tok');
       return;
     }
-    if (g.status !== 'active' || g.turn !== me || S.play) return;
-    if (this.hit(p, U.fire, 2.5)) {
-      S.drag = { k: 'fire' };
+    if (game.status !== 'active' || game.turn !== me || state.play) return;
+    if (this.hit(point, controls.fire, 2.5)) {
+      state.drag = { k: 'fire' };
       return;
     }
     for (const [k, d] of [
       ['minus', -1],
       ['plus', 1],
     ])
-      if (Math.hypot(p.x - U[k].x, p.y - U[k].y) < 5.4) {
-        S.pow = Math.max(0, Math.min(100, Math.round(S.pow) + d));
-        S.drag = { k: 'rep', d, t: performance.now(), n: 0 };
+      if (Math.hypot(point.x - controls[k].x, point.y - controls[k].y) < 5.4) {
+        state.pow = Math.max(0, Math.min(100, Math.round(state.pow) + d));
+        state.drag = { k: 'rep', d, t: performance.now(), n: 0 };
         playEffect('tick', { pitch: 1.2 });
         return;
       }
-    if (p.y > U.sl.y - 7 && p.x > U.sl.x0 - 3 && p.x < U.sl.x1 + 3) {
-      S.drag = { k: 'pow' };
-      this.move(S, p);
+    if (point.y > controls.sl.y - 7 && point.x > controls.sl.x0 - 3 && point.x < controls.sl.x1 + 3) {
+      state.drag = { k: 'pow' };
+      this.move(state, point);
       return;
     }
-    S.drag = { k: 'aim' };
-    this.move(S, p);
+    state.drag = { k: 'aim' };
+    this.move(state, point);
   },
-  move(S, p) {
-    const D = S.drag;
-    if (!D) return;
-    const U = this.ui(S);
-    if (D.k === 'pow') {
-      S.pow = Math.max(0, Math.min(100, Math.round(((p.x - U.sl.x0) / (U.sl.x1 - U.sl.x0)) * 100)));
+  move(state, p) {
+    const drag = state.drag;
+    if (!drag) return;
+    const controls = this.ui(state);
+    if (drag.k === 'pow') {
+      state.pow = Math.max(
+        0,
+        Math.min(100, Math.round(((p.x - controls.sl.x0) / (controls.sl.x1 - controls.sl.x0)) * 100)),
+      );
       return;
     }
-    if (D.k === 'aim') {
-      const g = S.g,
+    if (drag.k === 'aim') {
+      const g = state.g,
         M = tankMap(g),
         wx = M.X[me],
         gy = M.ground(wx) + 2.6,
         sx = this.sx(wx),
-        sy = S.H - gy;
+        sy = state.H - gy;
       let dx = p.x - sx,
         dy = sy - p.y;
       if (dy < 0) dy = 0;
       if (Math.hypot(dx, dy) < 2) return;
       const sa = Math.max(0, Math.min(180, (Math.atan2(dy, dx) * 180) / Math.PI));
-      S.ang = this.scrAng(Math.round(sa));
+      state.ang = this.scrAng(Math.round(sa));
     }
   },
-  up(S, p) {
-    const D = S.drag;
-    S.drag = null;
-    if (!D) return;
-    const U = this.ui(S);
-    if (D.k === 'fire' && this.hit(p, U.fire, 2.5)) G.tanks.act('tanks-fire', null, S.g);
+  up(state, p) {
+    const drag = state.drag;
+    state.drag = null;
+    if (!drag) return;
+    const controls = this.ui(state);
+    if (drag.k === 'fire' && this.hit(p, controls.fire, 2.5)) G.tanks.act('tanks-fire', null, state.g);
   },
-  live(S, g) {
+  live(state, game) {
     let on = false;
-    attempt(() => (on = g.status === 'active' && typeof hereIn === 'function' && hereIn(g.id)));
-    if (on && !S.liveSince) S.liveSince = Date.now();
-    if (!on) S.liveSince = 0;
+    attempt(() => (on = game.status === 'active' && typeof hereIn === 'function' && hereIn(game.id)));
+    if (on && !state.liveSince) state.liveSince = Date.now();
+    if (!on) state.liveSince = 0;
     return on;
   },
-  clockLeft(S, g) {
-    if (S.tv) return g.status === 'active' ? TK.CLOCK - (Date.now() - (g.tT || 0)) / 1000 : null;
-    if (!this.live(S, g)) return null;
-    const st = Math.max(g.tT || 0, S.liveSince || 0);
+  clockLeft(state, game) {
+    if (state.tv) return game.status === 'active' ? TK.CLOCK - (Date.now() - (game.tT || 0)) / 1000 : null;
+    if (!this.live(state, game)) return null;
+    const st = Math.max(game.tT || 0, state.liveSince || 0);
     return TK.CLOCK - (Date.now() - st) / 1000;
   },
-  step(S, dt) {
-    (S.birds || []).forEach(b => {
-      b.x += b.v * dt;
-      if (b.x > 115) {
-        b.x = -15;
-        b.y = 12 + Math.random() * 22;
+  step(state, dt) {
+    (state.birds || []).forEach(bird => {
+      bird.x += bird.v * dt;
+      if (bird.x > 115) {
+        bird.x = -15;
+        bird.y = 12 + Math.random() * 22;
       }
     });
-    (S.clouds || []).forEach(c => {
-      c.x += dt * 1.6 * c.s;
-      if (c.x > 135) c.x = -45;
+    (state.clouds || []).forEach(cloud => {
+      cloud.x += dt * 1.6 * cloud.s;
+      if (cloud.x > 135) cloud.x = -45;
     });
-    const D = S.drag;
-    if (D && D.k === 'rep') {
-      const e = performance.now() - D.t;
+    const drag = state.drag;
+    if (drag && drag.k === 'rep') {
+      const e = performance.now() - drag.t;
       if (e > 420) {
         const n = Math.floor((e - 420) / 70);
-        if (n > D.n) {
-          D.n = n;
-          S.pow = Math.max(0, Math.min(100, Math.round(S.pow) + D.d));
+        if (n > drag.n) {
+          drag.n = n;
+          state.pow = Math.max(0, Math.min(100, Math.round(state.pow) + drag.d));
         }
       }
     }
-    const g = S.g;
-    if (g && !S.tv && g.status === 'active' && g.turn === me && !S.play && !S.firing) {
-      const L = this.clockLeft(S, g);
-      if (L != null && L <= 0 && S.autoK !== g.n) {
-        S.autoK = g.n;
-        G.tanks.act('tanks-fire', null, g);
+    const game = state.g;
+    if (game && !state.tv && game.status === 'active' && game.turn === me && !state.play && !state.firing) {
+      const L = this.clockLeft(state, game);
+      if (L != null && L <= 0 && state.autoK !== game.n) {
+        state.autoK = game.n;
+        G.tanks.act('tanks-fire', null, game);
       }
     }
   },
-  drawBlades(c, S, M, N, mx, Y, BL) {
+  drawBlades(ctx, state, M, night, mx, toY, BL) {
     if (BL) {
-      if (S.bladeA == null) S.bladeA = BL.a0;
-      let d = BL.a0 - S.bladeA;
-      while (d > Math.PI / 4) d -= Math.PI / 2;
-      while (d < -Math.PI / 4) d += Math.PI / 2;
-      S.bladeA += d * 0.08;
+      if (state.bladeA == null) state.bladeA = BL.a0;
+      let bladeTurn = BL.a0 - state.bladeA;
+      while (bladeTurn > Math.PI / 4) bladeTurn -= Math.PI / 2;
+      while (bladeTurn < -Math.PI / 4) bladeTurn += Math.PI / 2;
+      state.bladeA += bladeTurn * 0.08;
       const hx = mx(BL.hx),
-        hy = Y(BL.hy),
+        hy = toY(BL.hy),
         sgn = me === 'p2' ? -1 : 1,
-        wood = N ? '#3E3530' : '#7A5A3A',
-        sail = N ? 'rgba(200,205,225,.55)' : 'rgba(255,250,235,.9)';
+        wood = night ? '#3E3530' : '#7A5A3A',
+        sail = night ? 'rgba(200,205,225,.55)' : 'rgba(255,250,235,.9)';
       for (let k = 0; k < 4; k++) {
-        const a = S.bladeA + (k * Math.PI) / 2,
+        const a = state.bladeA + (k * Math.PI) / 2,
           ux = Math.cos(a) * sgn,
           uy = -Math.sin(a),
           nx = -uy,
           ny = ux;
-        c.strokeStyle = wood;
-        c.lineWidth = 0.6;
-        c.beginPath();
-        c.moveTo(hx, hy);
-        c.lineTo(hx + ux * 13, hy + uy * 13);
-        c.stroke();
-        c.fillStyle = sail;
-        c.beginPath();
-        c.moveTo(hx + ux * 3, hy + uy * 3);
-        c.lineTo(hx + ux * 13, hy + uy * 13);
-        c.lineTo(hx + ux * 13 + nx * 2.2, hy + uy * 13 + ny * 2.2);
-        c.lineTo(hx + ux * 3 + nx * 2.2, hy + uy * 3 + ny * 2.2);
-        c.closePath();
-        c.fill();
-        c.strokeStyle = wood;
-        c.lineWidth = 0.25;
+        ctx.strokeStyle = wood;
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(hx + ux * 13, hy + uy * 13);
+        ctx.stroke();
+        ctx.fillStyle = sail;
+        ctx.beginPath();
+        ctx.moveTo(hx + ux * 3, hy + uy * 3);
+        ctx.lineTo(hx + ux * 13, hy + uy * 13);
+        ctx.lineTo(hx + ux * 13 + nx * 2.2, hy + uy * 13 + ny * 2.2);
+        ctx.lineTo(hx + ux * 3 + nx * 2.2, hy + uy * 3 + ny * 2.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = wood;
+        ctx.lineWidth = 0.25;
         for (let s = 4; s < 13; s += 1.8) {
-          c.beginPath();
-          c.moveTo(hx + ux * s, hy + uy * s);
-          c.lineTo(hx + ux * s + nx * 2.2, hy + uy * s + ny * 2.2);
-          c.stroke();
+          ctx.beginPath();
+          ctx.moveTo(hx + ux * s, hy + uy * s);
+          ctx.lineTo(hx + ux * s + nx * 2.2, hy + uy * s + ny * 2.2);
+          ctx.stroke();
         }
       }
-      c.fillStyle = N ? '#2A2430' : '#4A3A2A';
-      c.beginPath();
-      c.arc(hx, hy, 1.2, 0, 7);
-      c.fill();
-      const ob = M.obs[0],
-        X0 = Math.min(mx(ob.x0), mx(ob.x1)),
-        W = Math.abs(mx(ob.x1) - mx(ob.x0)),
-        rt = Y(ob.y1);
-      c.fillStyle = N ? '#3A2E36' : '#8C3B2E';
-      c.beginPath();
-      c.moveTo(X0 - 1, rt + 0.3);
-      c.lineTo(X0 + W / 2, rt - 3.4);
-      c.lineTo(X0 + W + 1, rt + 0.3);
-      c.closePath();
-      c.fill();
+      ctx.fillStyle = night ? '#2A2430' : '#4A3A2A';
+      ctx.beginPath();
+      ctx.arc(hx, hy, 1.2, 0, 7);
+      ctx.fill();
+      const obstacle = M.obs[0],
+        X0 = Math.min(mx(obstacle.x0), mx(obstacle.x1)),
+        W = Math.abs(mx(obstacle.x1) - mx(obstacle.x0)),
+        rt = toY(obstacle.y1);
+      ctx.fillStyle = night ? '#3A2E36' : '#8C3B2E';
+      ctx.beginPath();
+      ctx.moveTo(X0 - 1, rt + 0.3);
+      ctx.lineTo(X0 + W / 2, rt - 3.4);
+      ctx.lineTo(X0 + W + 1, rt + 0.3);
+      ctx.closePath();
+      ctx.fill();
     }
   },
-  draw(c, S, t) {
-    c.save();
-    if (S.boomT) {
-      const e = (performance.now() - S.boomT) / 1000;
+  draw(ctx, state, t) {
+    ctx.save();
+    if (state.boomT) {
+      const e = (performance.now() - state.boomT) / 1000;
       if (e < 0.35) {
         const a = (1 - e / 0.35) * 0.9;
-        c.translate((Math.random() - 0.5) * 2 * a, (Math.random() - 0.5) * 2 * a);
+        ctx.translate((Math.random() - 0.5) * 2 * a, (Math.random() - 0.5) * 2 * a);
       }
     }
-    const g = S.g,
-      H = S.H,
-      P = S.play,
+    const game = state.g,
+      height = state.H,
+      play = state.play,
       mx = x => this.sx(x),
-      Y = y => H - y,
-      TV = !!S.tv,
-      XL = -(S.ext || 0),
-      XR = 100 + (S.ext || 0);
+      toY = y => height - y,
+      onTv = !!state.tv,
+      leftNow = -(state.ext || 0),
+      right = 100 + (state.ext || 0);
     const TOD = (() => {
-        if (g.tod) return g.tod;
+        if (game.tod) return game.tod;
         const f = Saved.get('gn-tk-tod');
         if (f) return f;
         let h = 0;
-        for (const ch of String(g.id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        for (const ch of String(game.id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
         return ['night', 'day', 'sunset'][h % 3];
       })(),
-      N = TOD === 'night',
-      SS = TOD === 'sunset';
-    const PAL = N
+      night = TOD === 'night',
+      sunset = TOD === 'sunset';
+    const PAL = night
       ? {
           s0: '#020124',
           s1: '#07083A',
@@ -1192,7 +1217,7 @@ TCVD.tanks = {
           sl: '#18212C',
           ink: '#E8ECF6',
         }
-      : SS
+      : sunset
         ? {
             s0: '#2B1E5C',
             s1: '#B4567A',
@@ -1221,7 +1246,7 @@ TCVD.tanks = {
             sl: '#5A626C',
             ink: '#FFFFFF',
           };
-    const M = tankMap(g),
+    const map = tankMap(game),
       TANK_K = p => {
         try {
           return typeof wantsPink === 'function' ? wantsPink(p) : p === 'p2';
@@ -1237,203 +1262,236 @@ TCVD.tanks = {
         p2: TANK_K('p1') ? ['#1F7FE0', '#155CA6'] : ['#FF2D87', '#B8105F'],
       };
     // what stands still is painted once and kept: the sky, the land, the stones
-    const V = TankPicture.fromMySide(M),
+    const V = TankPicture.fromMySide(map),
       still = (name, what, paint) =>
-        TankPicture.paintedOnce(c, S, name, [TOD, g.seed, g.map, me, what].join(), { XL, XR, H }, paint);
-    still('sky', '', c => {
-      const sk = c.createLinearGradient(0, 0, 0, H);
-      sk.addColorStop(0, PAL.s0);
-      sk.addColorStop(0.55, PAL.s1);
-      sk.addColorStop(1, PAL.s2);
-      c.fillStyle = sk;
-      c.fillRect(XL, 0, XR - XL, H);
+        TankPicture.paintedOnce(
+          ctx,
+          state,
+          name,
+          [TOD, game.seed, game.map, me, what].join(),
+          { XL: leftNow, XR: right, H: height },
+          paint,
+        );
+    still('sky', '', ctx => {
+      const gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, PAL.s0);
+      gradient.addColorStop(0.55, PAL.s1);
+      gradient.addColorStop(1, PAL.s2);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(leftNow, 0, right - leftNow, height);
       {
-        const R = tcvRng((g.seed >>> 0) + 5);
+        const random = tcvRng((game.seed >>> 0) + 5);
         for (let i = 0; i < 14; i++) {
-          const x = R() * 110 - 5,
-            y = R() * H * 0.7,
-            r = 10 + R() * 18,
-            gr = c.createRadialGradient(x, y, 0, x, y, r);
-          gr.addColorStop(0, PAL.blot);
-          gr.addColorStop(1, PAL.blot.replace(/[^,]+\)$/, '0)'));
-          c.fillStyle = gr;
-          c.fillRect(x - r, y - r, r * 2, r * 2);
+          const x = random() * 110 - 5,
+            y = random() * height * 0.7,
+            r = 10 + random() * 18,
+            gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
+          gradient.addColorStop(0, PAL.blot);
+          gradient.addColorStop(1, PAL.blot.replace(/[^,]+\)$/, '0)'));
+          ctx.fillStyle = gradient;
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
         }
       }
-      if (N) TankPicture.drawStars(c, 0, { g, H, XL, XR, twinkling: false });
+      if (night) TankPicture.drawStars(ctx, 0, { g: game, H: height, XL: leftNow, XR: right, twinkling: false });
     });
-    if (N) TankPicture.drawStars(c, t, { g, H, XL, XR, twinkling: true });
-    sunOrMoon(c, { H, N, SS, PAL });
-    clouds(c, S, N, SS);
+    if (night) TankPicture.drawStars(ctx, t, { g: game, H: height, XL: leftNow, XR: right, twinkling: true });
+    sunOrMoon(ctx, { H: height, N: night, SS: sunset, PAL });
+    clouds(ctx, state, night, sunset);
     // little birds
-    c.strokeStyle = N ? 'rgba(210,215,240,.55)' : SS ? 'rgba(40,24,50,.75)' : 'rgba(30,40,60,.7)';
-    c.lineWidth = 0.45;
-    c.lineCap = 'round';
-    (S.birds || []).forEach(b => {
-      const f = Math.sin(t / 120 + b.ph * 2) * 0.9;
-      c.beginPath();
-      c.moveTo(b.x - 1.6, b.y - f);
-      c.lineTo(b.x, b.y);
-      c.lineTo(b.x + 1.6, b.y - f);
-      c.stroke();
+    ctx.strokeStyle = night ? 'rgba(210,215,240,.55)' : sunset ? 'rgba(40,24,50,.75)' : 'rgba(30,40,60,.7)';
+    ctx.lineWidth = 0.45;
+    ctx.lineCap = 'round';
+    (state.birds || []).forEach(bird => {
+      const f = Math.sin(t / 120 + bird.ph * 2) * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(bird.x - 1.6, bird.y - f);
+      ctx.lineTo(bird.x, bird.y);
+      ctx.lineTo(bird.x + 1.6, bird.y - f);
+      ctx.stroke();
     });
     still('land', '', c => {
-      TankPicture.drawHills(c, { H, Y, XL, XR, N, SS, M: V });
-      TankPicture.drawGround(c, { H, Y, XL, XR, PAL, M: V });
-      TankPicture.drawSoil(c, { g, H, Y, XL, XR, N, SS, M: V, PAL });
+      TankPicture.drawHills(c, { H: height, Y: toY, XL: leftNow, XR: right, N: night, SS: sunset, M: V });
+      TankPicture.drawGround(c, { H: height, Y: toY, XL: leftNow, XR: right, PAL, M: V });
+      TankPicture.drawSoil(c, { g: game, H: height, Y: toY, XL: leftNow, XR: right, N: night, SS: sunset, M: V, PAL });
     });
     // stone and windmill: before the shell lands, the stone as it was
-    const brk = new Set((P && !P.boom ? P.pre.br : g.br) || []);
-    still('stones', [...brk].join('.'), c => TankPicture.drawStoneworks(c, { M: V, brk, PAL, N, Y }));
-    this.drawBlades(c, S, M, N, mx, Y, tankBlades(P && !P.boom ? P.pre : g));
+    const brk = new Set((play && !play.boom ? play.pre.br : game.br) || []);
+    still('stones', [...brk].join('.'), c => TankPicture.drawStoneworks(c, { M: V, brk, PAL, N: night, Y: toY }));
+    this.drawBlades(ctx, state, map, night, mx, toY, tankBlades(play && !play.boom ? play.pre : game));
     // ghost of your last shot
-    const myTurn = !TV && g.status === 'active' && g.turn === me && !P;
-    const ghp = TV ? g.turn : me;
-    if ((myTurn || (TV && g.status === 'active' && !P)) && g.gh && g.gh[ghp] && g.gh[ghp].length > 3) {
-      const q = g.gh[ghp];
-      c.fillStyle = 'rgba(255,255,255,.6)';
+    const myTurn = !onTv && game.status === 'active' && game.turn === me && !play;
+    const ghp = onTv ? game.turn : me;
+    if ((myTurn || (onTv && game.status === 'active' && !play)) && game.gh && game.gh[ghp] && game.gh[ghp].length > 3) {
+      const q = game.gh[ghp];
+      ctx.fillStyle = 'rgba(255,255,255,.6)';
       for (let i = 0; i < q.length; i += 2) {
         if (i % 4) continue;
-        c.beginPath();
-        c.arc(mx(q[i]), Y(q[i + 1]), 0.5, 0, 7);
-        c.fill();
+        ctx.beginPath();
+        ctx.arc(mx(q[i]), toY(q[i + 1]), 0.5, 0, 7);
+        ctx.fill();
       }
-      const n = q.length;
-      c.strokeStyle = 'rgba(255,255,255,.5)';
-      c.lineWidth = 0.3;
-      c.beginPath();
-      c.arc(mx(q[n - 2]), Y(q[n - 1]), 1.3, 0, 7);
-      c.stroke();
+      const count = q.length;
+      ctx.strokeStyle = 'rgba(255,255,255,.5)';
+      ctx.lineWidth = 0.3;
+      ctx.beginPath();
+      ctx.arc(mx(q[count - 2]), toY(q[count - 1]), 1.3, 0, 7);
+      ctx.stroke();
     }
     // tanks
-    const landed = !P || (performance.now() - P.t0) / 1000 > P.shots[0].length * TK.DT * 2;
-    for (const p of ['p1', 'p2']) {
-      if (g.status === 'done' && !tankHp(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
-      const wx = M.X[p],
+    const landed = !play || (performance.now() - play.t0) / 1000 > play.shots[0].length * TK.DT * 2;
+    for (const seat of ['p1', 'p2']) {
+      if (
+        game.status === 'done' &&
+        !tankHp(game, seat) &&
+        (!play || (play.boomT && performance.now() - play.boomT > 120))
+      )
+        continue;
+      const wx = map.X[seat],
         x0t = mx(wx),
-        y0t = Y(M.ground(wx));
-      c.save();
-      c.translate(x0t, y0t);
+        y0t = toY(map.ground(wx));
+      ctx.save();
+      ctx.translate(x0t, y0t);
       // the shadow it stands on
-      c.fillStyle = 'rgba(10,6,24,.3)';
-      c.beginPath();
-      c.ellipse(0.5, 0.3, 4.6 * TANK_SIZE, 0.55 * TANK_SIZE, 0, 0, 7);
-      c.fill();
-      c.scale(TANK_SIZE, TANK_SIZE);
+      ctx.fillStyle = 'rgba(10,6,24,.3)';
+      ctx.beginPath();
+      ctx.ellipse(0.5, 0.3, 4.6 * TANK_SIZE, 0.55 * TANK_SIZE, 0, 0, 7);
+      ctx.fill();
+      ctx.scale(TANK_SIZE, TANK_SIZE);
       const x = 0,
         y = 0,
         tnow = performance.now(),
-        tf = P && P.by === p ? (tnow - P.t0) / 1000 : 9,
-        kick = tf < 0.05 ? tf / 0.05 : tf < 0.55 ? Math.pow(1 - (tf - 0.05) / 0.5, 2) : 0,
-        th = P && P.boomT && P.dmg && P.dmg[p] ? (tnow - P.boomT) / 1000 : 9,
-        jolt = th < 0.9 ? Math.exp(-th * 5) * Math.cos(th * 22) : 0;
-      let ang = p === 'p1' ? 50 : 130;
+        sinceShot = play && play.by === seat ? (tnow - play.t0) / 1000 : 9,
+        kick = sinceShot < 0.05 ? sinceShot / 0.05 : sinceShot < 0.55 ? Math.pow(1 - (sinceShot - 0.05) / 0.5, 2) : 0,
+        sinceHit = play && play.boomT && play.dmg && play.dmg[seat] ? (tnow - play.boomT) / 1000 : 9,
+        jolt = sinceHit < 0.9 ? Math.exp(-sinceHit * 5) * Math.cos(sinceHit * 22) : 0;
+      let ang = seat === 'p1' ? 50 : 130;
       if (
-        TV
-          ? p === g.turn && g.status === 'active' && !P && S.tvAim
-          : p === me && g.status === 'active' && g.turn === me && !P
+        onTv
+          ? seat === game.turn && game.status === 'active' && !play && state.tvAim
+          : seat === me && game.status === 'active' && game.turn === me && !play
       )
-        ang = TV ? S.tvAim.ang : S.ang;
-      else if (P && P.by === p) ang = g.shot ? g.shot.ang : ang;
-      else if (g.shot && g.shot.by === p) ang = g.shot.ang;
-      const sa = (this.scrAng(ang) * Math.PI) / 180,
+        ang = onTv ? state.tvAim.ang : state.ang;
+      else if (play && play.by === seat) ang = game.shot ? game.shot.ang : ang;
+      else if (game.shot && game.shot.by === seat) ang = game.shot.ang;
+      const aimAngle = (this.scrAng(ang) * Math.PI) / 180,
         bl = 4.2 - 1.5 * kick,
-        bx = x + Math.cos(sa) * bl,
-        by = y - 2.6 - Math.sin(sa) * bl;
+        bx = x + Math.cos(aimAngle) * bl,
+        by = y - 2.6 - Math.sin(aimAngle) * bl;
       if (kick || jolt) {
-        const sd = Math.cos(sa) < 0 ? -1 : 1,
-          im = P.imps && P.imps[0],
-          hd = im && mx(im[0]) > x0t ? -1 : 1;
-        c.translate(
-          -sd * 0.55 * kick + hd * 0.7 * (th < 0.9 ? Math.exp(-th * 5) * Math.min(1, th * 12) : 0),
+        const sd = Math.cos(aimAngle) < 0 ? -1 : 1,
+          impact = play.imps && play.imps[0],
+          hd = impact && mx(impact[0]) > x0t ? -1 : 1;
+        ctx.translate(
+          -sd * 0.55 * kick + hd * 0.7 * (sinceHit < 0.9 ? Math.exp(-sinceHit * 5) * Math.min(1, sinceHit * 12) : 0),
           -Math.abs(jolt) * 0.5,
         );
-        c.rotate(-sd * 0.07 * kick + hd * 0.13 * jolt);
+        ctx.rotate(-sd * 0.07 * kick + hd * 0.13 * jolt);
       }
-      TankPicture.drawBarrel(c, x, y - 2.6, bx, by, sa, COL[p]);
-      if (tf < 0.7) {
-        const ux = Math.cos(sa),
-          uy = -Math.sin(sa),
+      TankPicture.drawBarrel(ctx, x, y - 2.6, bx, by, aimAngle, COL[seat]);
+      if (sinceShot < 0.7) {
+        const ux = Math.cos(aimAngle),
+          uy = -Math.sin(aimAngle),
           mX = ux * 4.4,
           mY = -2.6 + uy * 4.4;
         for (let k = 0; k < 4; k++) {
-          const f = Math.min(1, tf / 0.7),
+          const f = Math.min(1, sinceShot / 0.7),
             d = (0.6 + k * 0.8) * Math.sqrt(f) * 1.6,
             r = 0.45 + f * (1.1 - k * 0.12);
-          c.fillStyle = `rgba(235,235,240,${(1 - f) * 0.6})`;
-          c.beginPath();
-          c.arc(mX + ux * d, mY + uy * d - f * f * 1.4, r, 0, 7);
-          c.fill();
+          ctx.fillStyle = `rgba(235,235,240,${(1 - f) * 0.6})`;
+          ctx.beginPath();
+          ctx.arc(mX + ux * d, mY + uy * d - f * f * 1.4, r, 0, 7);
+          ctx.fill();
         }
-        if (tf < 0.1) {
-          const q = 1 - tf / 0.1;
-          c.fillStyle = `rgba(255,214,90,${q})`;
-          c.beginPath();
-          c.moveTo(mX - uy * 0.7, mY + ux * 0.7);
-          c.lineTo(mX + ux * 3.4, mY + uy * 3.4);
-          c.lineTo(mX + uy * 0.7, mY - ux * 0.7);
-          c.closePath();
-          c.fill();
-          c.fillStyle = `rgba(255,250,215,${q})`;
-          c.beginPath();
-          c.arc(mX + ux * 0.5, mY + uy * 0.5, 0.8, 0, 7);
-          c.fill();
+        if (sinceShot < 0.1) {
+          const q = 1 - sinceShot / 0.1;
+          ctx.fillStyle = `rgba(255,214,90,${q})`;
+          ctx.beginPath();
+          ctx.moveTo(mX - uy * 0.7, mY + ux * 0.7);
+          ctx.lineTo(mX + ux * 3.4, mY + uy * 3.4);
+          ctx.lineTo(mX + uy * 0.7, mY - ux * 0.7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = `rgba(255,250,215,${q})`;
+          ctx.beginPath();
+          ctx.arc(mX + ux * 0.5, mY + uy * 0.5, 0.8, 0, 7);
+          ctx.fill();
         }
       }
-      if (g.status === 'active' && landed && tankHp(g, p) === 1)
+      if (game.status === 'active' && landed && tankHp(game, seat) === 1)
         for (let k = 0; k < 3; k++) {
           const f = (tnow / 1700 + k / 3) % 1;
-          c.fillStyle = `rgba(${N ? '150,152,165' : '70,70,78'},${Math.sin(f * Math.PI) * 0.42})`;
-          c.beginPath();
-          c.arc(x - 1.4 + Math.sin(f * 4 + k * 2) * 0.4 + f * 0.6, y - 2.6 - f * 4.2, 0.4 + f * 0.9, 0, 7);
-          c.fill();
+          ctx.fillStyle = `rgba(${night ? '150,152,165' : '70,70,78'},${Math.sin(f * Math.PI) * 0.42})`;
+          ctx.beginPath();
+          ctx.arc(x - 1.4 + Math.sin(f * 4 + k * 2) * 0.4 + f * 0.6, y - 2.6 - f * 4.2, 0.4 + f * 0.9, 0, 7);
+          ctx.fill();
         }
-      TankPicture.drawHull(c, COL[p]);
-      if (P && landed && P.dmg && P.dmg[p] && (performance.now() - P.t0) / 1000 < P.shots[0].length * TK.DT * 2 + 0.5) {
-        c.fillStyle = 'rgba(255,255,255,.55)';
-        c.beginPath();
-        c.arc(x, y - 1.6, 4.5, 0, 7);
-        c.fill();
+      TankPicture.drawHull(ctx, COL[seat]);
+      if (
+        play &&
+        landed &&
+        play.dmg &&
+        play.dmg[seat] &&
+        (performance.now() - play.t0) / 1000 < play.shots[0].length * TK.DT * 2 + 0.5
+      ) {
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        ctx.beginPath();
+        ctx.arc(x, y - 1.6, 4.5, 0, 7);
+        ctx.fill();
       }
-      c.restore();
+      ctx.restore();
     }
     /* HUD: hit pips (you on the left), wind bar in the middle, replay */
-    const hpS = p => (landed ? tankHp(g, p) : Math.min(3, tankHp(g, p) + (P && P.dmg ? P.dmg[p] : 0))),
+    const hpS = p => (landed ? tankHp(game, p) : Math.min(3, tankHp(game, p) + (play && play.dmg ? play.dmg[p] : 0))),
       opp = other(me);
-    hitPips(c, { XL, XR, COL, hpS, opp });
-    const U = windBar(this, c, S, { g, P, PAL });
-    replayButton(c, { g, P, TV, PAL, U });
+    hitPips(ctx, { XL: leftNow, XR: right, COL, hpS, opp });
+    const U = windBar(this, ctx, state, { g: game, P: play, PAL });
+    replayButton(ctx, { g: game, P: play, TV: onTv, PAL, U });
     // live: both of you in the game, a shot clock
-    const left = this.clockLeft(S, g);
-    if (left != null && !P && !TV) {
-      c.fillStyle = '#E5352B';
-      c.beginPath();
-      c.roundRect ? c.roundRect(4, 10.2, 10.5, 4.2, 2.1) : c.rect(4, 10.2, 10.5, 4.2);
-      c.fill();
-      c.fillStyle = '#fff';
-      c.font = mgFont(2.2, 900);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText('● LIVE', 9.25, 12.4);
+    const left = this.clockLeft(state, game);
+    if (left != null && !play && !onTv) {
+      ctx.fillStyle = '#E5352B';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(4, 10.2, 10.5, 4.2, 2.1) : ctx.rect(4, 10.2, 10.5, 4.2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = mgFont(2.2, 900);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('● LIVE', 9.25, 12.4);
     }
-    aimControls(this, c, S, t, { g, H, P, mx, Y, TV, M, FIRE, myTurn, opp, U, left });
-    shellAndBoom(this, c, S, { g, P, mx, Y, TV, N, PAL, M, COL });
-    flyingBits(c, S);
-    gameOver(c, S, { g, H, P, Y, TV, XL, XR, M });
+    aimControls(this, ctx, state, t, {
+      g: game,
+      H: height,
+      P: play,
+      mx,
+      Y: toY,
+      TV: onTv,
+      M: map,
+      FIRE,
+      myTurn,
+      opp,
+      U,
+      left,
+    });
+    shellAndBoom(this, ctx, state, { g: game, P: play, mx, Y: toY, TV: onTv, N: night, PAL, M: map, COL });
+    flyingBits(ctx, state);
+    gameOver(ctx, state, { g: game, H: height, P: play, Y: toY, TV: onTv, XL: leftNow, XR: right, M: map });
   },
 };
 
 /* end of the shared Tanks engine (tools/build_tk.py in the TV server cuts here) */
 /* let the shot land and the YOU WON! banner show before the app's result card */
-window.holdResultCard = g => {
+window.holdResultCard = game => {
   try {
-    const S = TCV.S;
+    const state = TCV.S;
     return (
-      g &&
-      g.type === 'tanks' &&
-      S &&
-      TCV.id === g.id &&
-      (!!S.play || (S.landT && performance.now() - S.landT < 1800) || (S.boomT && performance.now() - S.boomT < 3000))
+      game &&
+      game.type === 'tanks' &&
+      state &&
+      TCV.id === game.id &&
+      (!!state.play ||
+        (state.landT && performance.now() - state.landT < 1800) ||
+        (state.boomT && performance.now() - state.boomT < 3000))
     );
   } catch (_) {
     return false;

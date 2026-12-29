@@ -19,42 +19,42 @@ const bwInv = (sx, sy) => {
 };
 const bwEase = u => 1 - (1 - u) * (1 - u) * (1 - u);
 function bwLayer(wp, hp, units) {
-  const cv = document.createElement('canvas');
-  cv.width = Math.max(1, wp);
-  cv.height = Math.max(1, hp);
-  const c = cv.getContext('2d');
-  if (c) c.scale(wp / units, wp / units);
-  return [cv, c];
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, wp);
+  canvas.height = Math.max(1, hp);
+  const ctx = canvas.getContext('2d');
+  if (ctx) ctx.scale(wp / units, wp / units);
+  return [canvas, ctx];
 }
 /* flat lane texture, y from -70 (pit) to 200, 1 unit = TX px */
-function bowlTex(TX, dim) {
+function bowlTex(pixels, dim) {
   const W = 60,
     Y0 = -70,
     HH = 270,
-    cv = document.createElement('canvas');
-  cv.width = W * TX;
-  cv.height = HH * TX;
-  const c = cv.getContext('2d');
-  if (!c) return cv;
-  c.scale(TX, TX);
-  c.translate(0, -Y0);
+    canvas = document.createElement('canvas');
+  canvas.width = W * pixels;
+  canvas.height = HH * pixels;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  ctx.scale(pixels, pixels);
+  ctx.translate(0, -Y0);
   let sd = dim ? 29 : 11;
   const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  let g = c.createLinearGradient(0, 0, 3, 0);
-  g.addColorStop(0, '#2B1A10');
-  g.addColorStop(1, '#5A3820');
-  c.fillStyle = g;
-  c.fillRect(0, 0, 3, 200);
-  g = c.createLinearGradient(57, 0, 60, 0);
-  g.addColorStop(0, '#5A3820');
-  g.addColorStop(1, '#2B1A10');
-  c.fillStyle = g;
-  c.fillRect(57, 0, 3, 200);
+  let gradient = ctx.createLinearGradient(0, 0, 3, 0);
+  gradient.addColorStop(0, '#2B1A10');
+  gradient.addColorStop(1, '#5A3820');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 3, 200);
+  gradient = ctx.createLinearGradient(57, 0, 60, 0);
+  gradient.addColorStop(0, '#5A3820');
+  gradient.addColorStop(1, '#2B1A10');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(57, 0, 3, 200);
   for (const [x0, flip] of [
     [3, 0],
     [50, 1],
   ]) {
-    g = c.createLinearGradient(x0, 0, x0 + 7, 0);
+    gradient = ctx.createLinearGradient(x0, 0, x0 + 7, 0);
     const st = flip
       ? [
           [0, '#D9DCE2'],
@@ -70,105 +70,105 @@ function bowlTex(TX, dim) {
           [0.8, '#9A9EA8'],
           [1, '#D9DCE2'],
         ];
-    st.forEach(([o, col]) => g.addColorStop(o, col));
-    c.fillStyle = g;
-    c.fillRect(x0, 0, 7, 200);
-    c.fillStyle = 'rgba(255,255,255,.35)';
-    c.fillRect(x0 + (flip ? 4.8 : 1.9), 0, 0.3, 200);
+    st.forEach(([o, col]) => gradient.addColorStop(o, col));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x0, 0, 7, 200);
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    ctx.fillRect(x0 + (flip ? 4.8 : 1.9), 0, 0.3, 200);
   }
   for (let i = 0; i < 39; i++) {
     const x = BOARD(i),
       w = 40 / 39,
       tone = rnd();
-    c.fillStyle = `hsl(${31 + tone * 7},${58 + tone * 12}%,${66 + tone * 10}%)`;
-    c.fillRect(x, 0, w + 0.02, 200);
+    ctx.fillStyle = `hsl(${31 + tone * 7},${58 + tone * 12}%,${66 + tone * 10}%)`;
+    ctx.fillRect(x, 0, w + 0.02, 200);
     for (let k = 0; k < 10; k++) {
       const gx = x + rnd() * w,
         y0 = rnd() * 200,
         len = 14 + rnd() * 60;
-      c.strokeStyle =
+      ctx.strokeStyle =
         rnd() < 0.6 ? `rgba(140,80,30,${0.12 + rnd() * 0.14})` : `rgba(255,245,220,${0.1 + rnd() * 0.14})`;
-      c.lineWidth = 0.06 + rnd() * 0.12;
-      c.beginPath();
-      c.moveTo(gx, y0);
-      for (let y = y0; y < y0 + len; y += 4) c.lineTo(gx + Math.sin(y * 0.15 + k) * 0.1, y);
-      c.stroke();
+      ctx.lineWidth = 0.06 + rnd() * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(gx, y0);
+      for (let y = y0; y < y0 + len; y += 4) ctx.lineTo(gx + Math.sin(y * 0.15 + k) * 0.1, y);
+      ctx.stroke();
     }
     let y = rnd() * 30;
     while (y < 200) {
       y += 25 + rnd() * 55;
-      c.fillStyle = 'rgba(90,50,20,.25)';
-      c.fillRect(x, y, w, 0.08);
+      ctx.fillStyle = 'rgba(90,50,20,.25)';
+      ctx.fillRect(x, y, w, 0.08);
     }
-    c.fillStyle = 'rgba(90,50,20,.3)';
-    c.fillRect(x, 0, 0.06, 200);
+    ctx.fillStyle = 'rgba(90,50,20,.3)';
+    ctx.fillRect(x, 0, 0.06, 200);
   }
-  c.fillStyle = 'rgba(255,250,235,.25)';
-  c.fillRect(10, 0, 40, 50);
-  c.fillStyle = 'rgba(70,35,10,.45)';
-  c.fillRect(10, 50, 40, 0.3);
+  ctx.fillStyle = 'rgba(255,250,235,.25)';
+  ctx.fillRect(10, 0, 40, 50);
+  ctx.fillStyle = 'rgba(70,35,10,.45)';
+  ctx.fillRect(10, 50, 40, 0.3);
   for (const [x, y] of PINS) {
-    c.fillStyle = 'rgba(120,60,20,.35)';
-    c.beginPath();
-    c.arc(x, y, 1.1, 0, 7);
-    c.fill();
+    ctx.fillStyle = 'rgba(120,60,20,.35)';
+    ctx.beginPath();
+    ctx.arc(x, y, 1.1, 0, 7);
+    ctx.fill();
   }
   [5, 10, 15, 20, 25, 30, 35].forEach((b, i) => {
     const x = BOARD(b) + 20 / 39,
       y = 132 + Math.abs(i - 3) * 3.6;
-    c.fillStyle = '#3E1C0A';
-    c.beginPath();
-    c.moveTo(x, y - 4);
-    c.lineTo(x - 1.05, y + 1.6);
-    c.lineTo(x, y + 0.6);
-    c.lineTo(x + 1.05, y + 1.6);
-    c.closePath();
-    c.fill();
+    ctx.fillStyle = '#3E1C0A';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 4);
+    ctx.lineTo(x - 1.05, y + 1.6);
+    ctx.lineTo(x, y + 0.6);
+    ctx.lineTo(x + 1.05, y + 1.6);
+    ctx.closePath();
+    ctx.fill();
   });
   [3, 5, 8, 11, 14, 24, 27, 30, 33, 35].forEach(b => {
-    circ(c, BOARD(b) + 20 / 39, 162, 0.42, '#3E1C0A');
+    circ(ctx, BOARD(b) + 20 / 39, 162, 0.42, '#3E1C0A');
   });
   [3, 5, 8, 11, 14, 24, 27, 30, 33, 35].forEach(b => {
-    circ(c, BOARD(b) + 20 / 39, 100, 0.38, '#3E1C0A');
+    circ(ctx, BOARD(b) + 20 / 39, 100, 0.38, '#3E1C0A');
   });
-  c.fillStyle = '#B3261E';
-  c.fillRect(10, 177.6, 40, 0.7);
-  c.fillStyle = 'rgba(255,255,255,.4)';
-  c.fillRect(10, 177.6, 40, 0.16);
-  c.fillStyle = 'rgba(255,255,255,.06)';
-  c.fillRect(10, 178.3, 40, 22);
-  [5, 10, 15, 20, 25, 30, 35].forEach(b => circ(c, BOARD(b) + 20 / 39, 193, 0.42, '#3E1C0A'));
-  g = c.createLinearGradient(10, 0, 50, 0);
-  g.addColorStop(0, 'rgba(255,255,255,0)');
-  g.addColorStop(0.3, 'rgba(255,255,255,.18)');
-  g.addColorStop(0.42, 'rgba(255,255,255,.04)');
-  g.addColorStop(0.6, 'rgba(255,255,255,.14)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = g;
-  c.fillRect(10, 0, 40, 178);
-  g = c.createLinearGradient(0, -70, 0, 0);
-  g.addColorStop(0, '#050506');
-  g.addColorStop(0.8, '#15100C');
-  g.addColorStop(1, '#2A1C12');
-  c.fillStyle = g;
-  c.fillRect(0, -70, 60, 70.2);
-  c.fillStyle = '#3A2A1E';
-  c.fillRect(0, -1.2, 60, 1.2);
+  ctx.fillStyle = '#B3261E';
+  ctx.fillRect(10, 177.6, 40, 0.7);
+  ctx.fillStyle = 'rgba(255,255,255,.4)';
+  ctx.fillRect(10, 177.6, 40, 0.16);
+  ctx.fillStyle = 'rgba(255,255,255,.06)';
+  ctx.fillRect(10, 178.3, 40, 22);
+  [5, 10, 15, 20, 25, 30, 35].forEach(b => circ(ctx, BOARD(b) + 20 / 39, 193, 0.42, '#3E1C0A'));
+  gradient = ctx.createLinearGradient(10, 0, 50, 0);
+  gradient.addColorStop(0, 'rgba(255,255,255,0)');
+  gradient.addColorStop(0.3, 'rgba(255,255,255,.18)');
+  gradient.addColorStop(0.42, 'rgba(255,255,255,.04)');
+  gradient.addColorStop(0.6, 'rgba(255,255,255,.14)');
+  gradient.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(10, 0, 40, 178);
+  gradient = ctx.createLinearGradient(0, -70, 0, 0);
+  gradient.addColorStop(0, '#050506');
+  gradient.addColorStop(0.8, '#15100C');
+  gradient.addColorStop(1, '#2A1C12');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, -70, 60, 70.2);
+  ctx.fillStyle = '#3A2A1E';
+  ctx.fillRect(0, -1.2, 60, 1.2);
   if (dim) {
-    c.fillStyle = 'rgba(8,6,12,.55)';
-    c.fillRect(0, -70, 60, 270);
+    ctx.fillStyle = 'rgba(8,6,12,.55)';
+    ctx.fillRect(0, -70, 60, 270);
   }
-  return cv;
+  return canvas;
 }
 /* the whole static scene, painted once per size */
 function bowlScene(wp, hp) {
-  const [cv, c] = bwLayer(wp, hp, 100);
-  if (!c) return cv;
+  const [cv, ctx] = bwLayer(wp, hp, 100);
+  if (!ctx) return cv;
   const k = wp / 100,
-    H = BW.H,
-    TX = Math.min(12, Math.max(4, Math.round(k * 1.4)));
-  c.fillStyle = '#17121A';
-  c.fillRect(0, 0, 100, H);
+    height = BW.H,
+    pixels = Math.min(12, Math.max(4, Math.round(k * 1.4)));
+  ctx.fillStyle = '#17121A';
+  ctx.fillRect(0, 0, 100, height);
   const draw = (tex, off) => {
     const N = 240;
     for (let i = 0; i < N; i++) {
@@ -180,92 +180,92 @@ function bowlScene(wp, hp) {
         w = 60 * BW.A * sm;
       const x = 50 + (off - 60) * BW.A * sm;
       if (x > 100 || x + w < 0 || b[1] < 0) continue;
-      c.drawImage(tex, 0, (y0 + 70) * TX, 60 * TX, (y1 - y0) * TX, x, a[1], w, b[1] - a[1] + 0.06);
+      ctx.drawImage(tex, 0, (y0 + 70) * pixels, 60 * pixels, (y1 - y0) * pixels, x, a[1], w, b[1] - a[1] + 0.06);
     }
   };
-  const dim = bowlTex(TX, 1),
-    main = bowlTex(TX, 0);
+  const dim = bowlTex(pixels, 1),
+    main = bowlTex(pixels, 0);
   for (const off of [-30, 90]) draw(dim, off);
   draw(main, 30);
-  let g = c.createLinearGradient(0, 0, 100, 0);
-  g.addColorStop(0, 'rgba(10,6,14,.55)');
-  g.addColorStop(0.2, 'rgba(10,6,14,0)');
-  g.addColorStop(0.8, 'rgba(10,6,14,0)');
-  g.addColorStop(1, 'rgba(10,6,14,.55)');
-  c.fillStyle = g;
-  c.fillRect(0, 0, 100, H);
+  let gradient = ctx.createLinearGradient(0, 0, 100, 0);
+  gradient.addColorStop(0, 'rgba(10,6,14,.55)');
+  gradient.addColorStop(0.2, 'rgba(10,6,14,0)');
+  gradient.addColorStop(0.8, 'rgba(10,6,14,0)');
+  gradient.addColorStop(1, 'rgba(10,6,14,.55)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 100, height);
   /* overhead light reflections on the polished lane */
-  c.save();
+  ctx.save();
   const L0 = bwP(10, 0),
     L1 = bwP(50, 0),
     R0 = bwP(10, 200),
     R1 = bwP(50, 200);
-  c.beginPath();
-  c.moveTo(L0[0], L0[1]);
-  c.lineTo(L1[0], L1[1]);
-  c.lineTo(R1[0], R1[1]);
-  c.lineTo(R0[0], R0[1]);
-  c.closePath();
-  c.clip();
+  ctx.beginPath();
+  ctx.moveTo(L0[0], L0[1]);
+  ctx.lineTo(L1[0], L1[1]);
+  ctx.lineTo(R1[0], R1[1]);
+  ctx.lineTo(R0[0], R0[1]);
+  ctx.closePath();
+  ctx.clip();
   for (const y of [40, 80, 125, 170]) {
     const p = bwP(30, y),
       r = 12 * BW.A * p[2];
-    const rg = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 1.8);
-    rg.addColorStop(0, 'rgba(255,250,235,.2)');
-    rg.addColorStop(1, 'rgba(255,250,235,0)');
-    c.fillStyle = rg;
-    c.fillRect(p[0] - r * 2, p[1] - r * 2, r * 4, r * 4);
+    const gradient = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 1.8);
+    gradient.addColorStop(0, 'rgba(255,250,235,.2)');
+    gradient.addColorStop(1, 'rgba(255,250,235,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(p[0] - r * 2, p[1] - r * 2, r * 4, r * 4);
   }
-  g = c.createLinearGradient(0, bwP(30, 0)[1], 0, bwP(30, 90)[1]);
-  g.addColorStop(0, 'rgba(30,18,10,.35)');
-  g.addColorStop(1, 'rgba(30,18,10,0)');
-  c.fillStyle = g;
-  c.fillRect(0, 0, 100, H);
-  c.restore();
+  gradient = ctx.createLinearGradient(0, bwP(30, 0)[1], 0, bwP(30, 90)[1]);
+  gradient.addColorStop(0, 'rgba(30,18,10,.35)');
+  gradient.addColorStop(1, 'rgba(30,18,10,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 100, height);
+  ctx.restore();
   /* masking unit / pinsetter above the pins */
-  const mt = 12.4,
-    mb = Math.max(bwP(30, -70)[1] - 1, mt + 9);
-  g = c.createLinearGradient(0, mt, 0, mb);
-  g.addColorStop(0, '#2C2338');
-  g.addColorStop(1, '#120E18');
-  c.fillStyle = g;
-  c.fillRect(0, mt, 100, mb - mt);
+  const top = 12.4,
+    bottom = Math.max(bwP(30, -70)[1] - 1, top + 9);
+  gradient = ctx.createLinearGradient(0, top, 0, bottom);
+  gradient.addColorStop(0, '#2C2338');
+  gradient.addColorStop(1, '#120E18');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, top, 100, bottom - top);
   for (const off of [-30, 30, 90]) {
     const a = bwP(off - 30 + 3, -70),
       b = bwP(off + 30 - 3, -70);
     const x0 = a[0],
       x1 = b[0];
     if (x1 < 0 || x0 > 100) continue;
-    const pg = c.createLinearGradient(0, mt, 0, mb);
-    pg.addColorStop(0, off === 30 ? '#3B2E52' : '#2A2238');
-    pg.addColorStop(1, off === 30 ? '#1E1830' : '#17121F');
-    c.fillStyle = pg;
-    rrect(c, x0 + 0.3, mt + 1, x1 - x0 - 0.6, mb - mt - 1.5, 1.4);
-    c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.1)';
-    c.lineWidth = 0.3;
-    c.stroke();
+    const gradient = ctx.createLinearGradient(0, top, 0, bottom);
+    gradient.addColorStop(0, off === 30 ? '#3B2E52' : '#2A2238');
+    gradient.addColorStop(1, off === 30 ? '#1E1830' : '#17121F');
+    ctx.fillStyle = gradient;
+    rrect(ctx, x0 + 0.3, top + 1, x1 - x0 - 0.6, bottom - top - 1.5, 1.4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.1)';
+    ctx.lineWidth = 0.3;
+    ctx.stroke();
     if (off === 30) {
-      c.save();
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.font = '900 3.4px Nunito,"Arial Black",sans-serif';
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 3.4px Nunito,"Arial Black",sans-serif';
       const cx = (x0 + x1) / 2,
-        cy = (mt + mb) / 2;
+        cy = (top + bottom) / 2;
       for (let i = 0; i < 5; i++) {
         const lx = x0 + 3 + ((x1 - x0 - 6) * i) / 4;
-        circ(c, lx, mt + 2.4, 0.5, i % 2 ? '#FFD60A' : '#FF2D87');
+        circ(ctx, lx, top + 2.4, 0.5, i % 2 ? '#FFD60A' : '#FF2D87');
       }
-      c.fillStyle = '#FFD60A';
-      c.fillText('LANE 7', cx, cy + 1);
-      c.restore();
+      ctx.fillStyle = '#FFD60A';
+      ctx.fillText('LANE 7', cx, cy + 1);
+      ctx.restore();
     }
   }
-  g = c.createLinearGradient(0, mb, 0, mb + 3);
-  g.addColorStop(0, 'rgba(0,0,0,.6)');
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = g;
-  c.fillRect(0, mb, 100, 3);
+  gradient = ctx.createLinearGradient(0, bottom, 0, bottom + 3);
+  gradient.addColorStop(0, 'rgba(0,0,0,.6)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, bottom, 100, 3);
   /* kickbacks: dark side walls of the pin deck */
   for (const sg of [-1, 1]) {
     const a = bwP(30 + sg * 30, -70),
@@ -273,20 +273,20 @@ function bowlScene(wp, hp) {
       hh = 11;
     const p1 = bwP(30 + sg * 30, -70, hh),
       p2 = bwP(30 + sg * 30, 50, hh);
-    c.fillStyle = '#24192C';
-    c.beginPath();
-    c.moveTo(a[0], a[1]);
-    c.lineTo(b[0], b[1]);
-    c.lineTo(p2[0], p2[1]);
-    c.lineTo(p1[0], p1[1]);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = 'rgba(255,214,10,.45)';
-    c.lineWidth = 0.3;
-    c.beginPath();
-    c.moveTo(p1[0], p1[1]);
-    c.lineTo(p2[0], p2[1]);
-    c.stroke();
+    ctx.fillStyle = '#24192C';
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.lineTo(p1[0], p1[1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,214,10,.45)';
+    ctx.lineWidth = 0.3;
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.stroke();
   }
   return cv;
 }
@@ -294,85 +294,85 @@ function bowlScene(wp, hp) {
 let BWPIN = null;
 function bowlPinSprites() {
   if (BWPIN) return BWPIN;
-  const U = 14,
-    W = 6 * U,
-    Hh = 15.6 * U,
+  const unit = 14,
+    W = 6 * unit,
+    Hh = 15.6 * unit,
     mk = refl => {
-      const cv = document.createElement('canvas');
-      cv.width = W;
-      cv.height = Hh;
-      const c = cv.getContext('2d');
-      if (!c) return cv;
-      c.translate(W / 2, refl ? 0 : Hh);
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = Hh;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return canvas;
+      ctx.translate(W / 2, refl ? 0 : Hh);
       if (refl) {
-        c.scale(U, -U * 0.7);
-        c.translate(0, 0);
-        c.globalAlpha = 0.24;
-      } else c.scale(U, U);
+        ctx.scale(unit, -unit * 0.7);
+        ctx.translate(0, 0);
+        ctx.globalAlpha = 0.24;
+      } else ctx.scale(unit, unit);
       const body = () => {
-        c.beginPath();
-        c.moveTo(-1.05, 0);
-        c.bezierCurveTo(-1.9, -1.4, -2.5, -3.4, -2.35, -5.2);
-        c.bezierCurveTo(-2.2, -7.2, -1.05, -8.6, -0.82, -10);
-        c.bezierCurveTo(-0.75, -11, -1.35, -12, -1.3, -13.2);
-        c.bezierCurveTo(-1.25, -14.5, -0.6, -15, 0, -15);
-        c.bezierCurveTo(0.6, -15, 1.25, -14.5, 1.3, -13.2);
-        c.bezierCurveTo(1.35, -12, 0.75, -11, 0.82, -10);
-        c.bezierCurveTo(1.05, -8.6, 2.2, -7.2, 2.35, -5.2);
-        c.bezierCurveTo(2.5, -3.4, 1.9, -1.4, 1.05, 0);
-        c.closePath();
+        ctx.beginPath();
+        ctx.moveTo(-1.05, 0);
+        ctx.bezierCurveTo(-1.9, -1.4, -2.5, -3.4, -2.35, -5.2);
+        ctx.bezierCurveTo(-2.2, -7.2, -1.05, -8.6, -0.82, -10);
+        ctx.bezierCurveTo(-0.75, -11, -1.35, -12, -1.3, -13.2);
+        ctx.bezierCurveTo(-1.25, -14.5, -0.6, -15, 0, -15);
+        ctx.bezierCurveTo(0.6, -15, 1.25, -14.5, 1.3, -13.2);
+        ctx.bezierCurveTo(1.35, -12, 0.75, -11, 0.82, -10);
+        ctx.bezierCurveTo(1.05, -8.6, 2.2, -7.2, 2.35, -5.2);
+        ctx.bezierCurveTo(2.5, -3.4, 1.9, -1.4, 1.05, 0);
+        ctx.closePath();
       };
       body();
-      const g = c.createLinearGradient(-2.4, 0, 2.4, 0);
-      g.addColorStop(0, '#B9BCC4');
-      g.addColorStop(0.25, '#FFFFFF');
-      g.addColorStop(0.45, '#FFFFFF');
-      g.addColorStop(0.8, '#E0E2E8');
-      g.addColorStop(1, '#A8ABB4');
-      c.fillStyle = g;
-      c.fill();
-      c.lineWidth = 0.12;
-      c.strokeStyle = 'rgba(60,60,70,.35)';
-      c.stroke();
-      c.save();
+      const gradient = ctx.createLinearGradient(-2.4, 0, 2.4, 0);
+      gradient.addColorStop(0, '#B9BCC4');
+      gradient.addColorStop(0.25, '#FFFFFF');
+      gradient.addColorStop(0.45, '#FFFFFF');
+      gradient.addColorStop(0.8, '#E0E2E8');
+      gradient.addColorStop(1, '#A8ABB4');
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      ctx.lineWidth = 0.12;
+      ctx.strokeStyle = 'rgba(60,60,70,.35)';
+      ctx.stroke();
+      ctx.save();
       body();
-      c.clip();
-      c.fillStyle = '#D3142A';
-      c.fillRect(-3, -10.75, 6, 0.55);
-      c.fillRect(-3, -9.75, 6, 0.55);
-      c.fillStyle = 'rgba(255,255,255,.45)';
-      c.fillRect(-1.6, -14.4, 0.5, 13);
-      c.restore();
-      return cv;
+      ctx.clip();
+      ctx.fillStyle = '#D3142A';
+      ctx.fillRect(-3, -10.75, 6, 0.55);
+      ctx.fillRect(-3, -9.75, 6, 0.55);
+      ctx.fillStyle = 'rgba(255,255,255,.45)';
+      ctx.fillRect(-1.6, -14.4, 0.5, 13);
+      ctx.restore();
+      return canvas;
     };
-  BWPIN = { up: mk(false), refl: mk(true), U };
+  BWPIN = { up: mk(false), refl: mk(true), U: unit };
   return BWPIN;
 }
 /*
  * upright pin, base at (x,y) screen, sc = screen units per lane unit; tilt rotates about the base, k
  * = how far it has fallen (foreshortens)
  */
-function bowlPinS(c, x, y, sc, tilt, a, k) {
-  const S = bowlPinSprites(),
+function bowlPinS(ctx, x, y, sc, tilt, a, k) {
+  const state = bowlPinSprites(),
     w = 6 * sc,
     h = 15.6 * sc;
-  c.save();
-  if (a != null && a < 1) c.globalAlpha *= a;
-  c.translate(x, y);
-  if (tilt) c.rotate(tilt);
-  if (k) c.scale(1, 1 - 0.45 * k);
-  c.drawImage(S.up, -w / 2, -h, w, h);
-  c.restore();
+  ctx.save();
+  if (a != null && a < 1) ctx.globalAlpha *= a;
+  ctx.translate(x, y);
+  if (tilt) ctx.rotate(tilt);
+  if (k) ctx.scale(1, 1 - 0.45 * k);
+  ctx.drawImage(state.up, -w / 2, -h, w, h);
+  ctx.restore();
 }
-function bowlPinRefl(c, x, y, sc, tilt, a, k) {
-  const S = bowlPinSprites(),
+function bowlPinRefl(ctx, x, y, sc, tilt, a, k) {
+  const state = bowlPinSprites(),
     w = 6 * sc,
     h = 15.6 * sc * 0.7;
-  c.save();
-  if (a != null && a < 1) c.globalAlpha *= a;
-  c.translate(x, y);
-  if (tilt) c.rotate(-tilt);
-  if (k) c.scale(1, 1 - 0.45 * k);
-  c.drawImage(S.refl, -w / 2, 0, w, h);
-  c.restore();
+  ctx.save();
+  if (a != null && a < 1) ctx.globalAlpha *= a;
+  ctx.translate(x, y);
+  if (tilt) ctx.rotate(-tilt);
+  if (k) ctx.scale(1, 1 - 0.45 * k);
+  ctx.drawImage(state.refl, -w / 2, 0, w, h);
+  ctx.restore();
 }

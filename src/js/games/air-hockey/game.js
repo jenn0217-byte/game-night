@@ -10,25 +10,25 @@ const AH = { W: 100, H: 160, MR: 7.2, PR: 4.4, GW: 34, WIN: 7, FR: 0.9935, VMAX:
 let AHS = null;
 const ahFlip = () => (me === 'p1' ? false : true);
 const ahMine = y => (me === 'p1' ? y >= AH.H / 2 : y < AH.H / 2);
-const ahEase = u => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+const ahEase = sinceDrop => 1 - Math.pow(1 - Math.max(0, Math.min(1, sinceDrop)), 3);
 const ahBack = u => {
   u = Math.max(0, Math.min(1, u));
   const c1 = 1.70158,
     c3 = c1 + 1;
   return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
 };
-function ahLayout(S) {
+function ahLayout(state) {
   /* units: 1 = canvas width / 100. Bands above and below the table hold the score HUD */
-  const VH = S.VH,
-    band = Math.max(15.5, Math.min(19, (VH - AH.H) / 2)),
-    sc = Math.min(0.94, (VH - 2 * band) / AH.H),
+  const viewHeight = state.VH,
+    band = Math.max(15.5, Math.min(19, (viewHeight - AH.H) / 2)),
+    sc = Math.min(0.94, (viewHeight - 2 * band) / AH.H),
     th = AH.H * sc,
-    top = (VH - th) / 2;
-  S.sc = sc;
-  S.ox = (AH.W - AH.W * sc) / 2;
-  S.oy = top;
-  S.bandT = top;
-  S.bandB = VH - top - th;
+    top = (viewHeight - th) / 2;
+  state.sc = sc;
+  state.ox = (AH.W - AH.W * sc) / 2;
+  state.oy = top;
+  state.bandT = top;
+  state.bandB = viewHeight - top - th;
 }
 const AH_SILENT = 2500; // ms without a word from the other phone
 const ahPath = (id, p, i) => 'live/' + id + '_' + p + (i ? '_' + i : '');
@@ -44,10 +44,10 @@ function ahListen(id) {
   );
   AHS.unsub = () => stop.forEach(f => attempt(f));
 }
-function ahMount(g) {
-  const cv = document.getElementById('ahcv');
-  if (!cv) return;
-  const host = cv.parentElement,
+function ahMount(game) {
+  const element = document.getElementById('ahcv');
+  if (!element) return;
+  const host = element.parentElement,
     wrap = document.querySelector('.wrap'),
     stage = host.closest('.cpstage');
   const vh = Math.min(window.innerHeight, window.visualViewport ? window.visualViewport.height : 1e9);
@@ -57,21 +57,21 @@ function ahMount(g) {
       (parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0);
     stage.style.marginBottom = -pad + 'px';
   }
-  const w = host.clientWidth || 360,
-    h = Math.max(Math.round(w * 1.3), Math.round(vh - host.getBoundingClientRect().top)),
+  const width = host.clientWidth || 360,
+    h = Math.max(Math.round(width * 1.3), Math.round(vh - host.getBoundingClientRect().top)),
     dpr = Math.min(2, devicePixelRatio || 1);
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
+  if (element.width !== Math.round(width * dpr) || element.height !== Math.round(h * dpr)) {
+    element.width = Math.round(width * dpr);
+    element.height = Math.round(h * dpr);
   }
-  cv.style.width = w + 'px';
-  cv.style.height = h + 'px';
+  element.style.width = width + 'px';
+  element.style.height = h + 'px';
   const live = !practice && !!store.db,
     myY = me === 'p1' ? 140 : 20;
-  if (!AHS || AHS.id !== g.id) {
+  if (!AHS || AHS.id !== game.id) {
     if (AHS && AHS.unsub) attempt(() => AHS.unsub());
     AHS = {
-      id: g.id,
+      id: game.id,
       live,
       m: { x: 50, y: myY, vx: 0, vy: 0, tx: 50, ty: myY, px: 50, py: myY },
       o: { x: 50, y: AH.H - myY, tx: 50, ty: AH.H - myY, vx: 0, vy: 0, px: 50, py: AH.H - myY },
@@ -107,47 +107,48 @@ function ahMount(g) {
        * my state rotates over 3 docs so no single doc gets more than ~4 writes a second (one hot doc
        * throttles and queues: that was the lag)
        */
-      AHS.myDocs = [0, 1, 2].map(i => LiveLink.doc(store.db.doc(ahPath(g.id, me, i))));
+      AHS.myDocs = [0, 1, 2].map(i => LiveLink.doc(store.db.doc(ahPath(game.id, me, i))));
       AHS.myDoc = AHS.myDocs[0];
-      const kept = LiveScore.read(g.id);
+      const kept = LiveScore.read(game.id);
       if (kept) AHS.taken = kept.taken;
       ahSend(true);
     } else {
-      const sc = g.ah && g.ah.score;
-      if (g.status === 'done' && sc) {
-        AHS.otaken = sc[me] || 0;
-        AHS.taken = sc[other(me)] || 0;
+      const score = game.ah && game.ah.score;
+      if (game.status === 'done' && score) {
+        AHS.otaken = score[me] || 0;
+        AHS.taken = score[other(me)] || 0;
       }
     }
-    if (g.status === 'done') {
+    if (game.status === 'done') {
       AHS.phase = 'over';
       AHS.endT = -1e9;
       AHS.res0 = -1e9;
-      const sc = g.ah && g.ah.score;
-      if (sc) {
-        AHS.otaken = sc[me] || 0;
-        AHS.taken = sc[other(me)] || 0;
+      const score = game.ah && game.ah.score;
+      if (score) {
+        AHS.otaken = score[me] || 0;
+        AHS.taken = score[other(me)] || 0;
       }
     }
-    if (g.status === 'active' && !(g.ah && g.ah.in && g.ah.in[me])) store.update(g.id, { ah: { in: { [me]: 1 } } });
+    if (game.status === 'active' && !(game.ah && game.ah.in && game.ah.in[me]))
+      store.update(game.id, { ah: { in: { [me]: 1 } } });
   }
-  if (live && !AHS.unsub) attempt(() => ahListen(g.id));
+  if (live && !AHS.unsub) attempt(() => ahListen(game.id));
 
-  AHS.cv = cv;
-  AHS.k = w / AH.W;
+  AHS.cv = element;
+  AHS.k = width / AH.W;
   AHS.dpr = dpr;
   AHS.VH = h / AHS.k;
   ahLayout(AHS);
-  if (!cv._ah) {
-    cv._ah = 1;
-    const mv = e => {
-      const S = AHS,
-        r = cv.getBoundingClientRect(),
-        sc = S.sc || 1,
-        ox = S.ox || 0,
-        oy = S.oy || 0;
-      let x = (((e.clientX - r.left) / r.width) * AH.W - ox) / sc,
-        y = (((e.clientY - r.top) / r.height) * S.VH - oy) / sc;
+  if (!element._ah) {
+    element._ah = 1;
+    const onMove = event => {
+      const state = AHS,
+        rect = element.getBoundingClientRect(),
+        score = state.sc || 1,
+        ox = state.ox || 0,
+        oy = state.oy || 0;
+      let x = (((event.clientX - rect.left) / rect.width) * AH.W - ox) / score,
+        y = (((event.clientY - rect.top) / rect.height) * state.VH - oy) / score;
       // the mallet sits a little above the finger so the thumb doesn't hide it
       y -= 6.5;
       if (ahFlip()) {
@@ -156,25 +157,25 @@ function ahMount(g) {
       }
       const lo = me === 'p1' ? AH.H / 2 + AH.MR : AH.MR,
         hi = me === 'p1' ? AH.H - AH.MR : AH.H / 2 - AH.MR;
-      S.m.tx = Math.max(AH.MR, Math.min(AH.W - AH.MR, x));
-      S.m.ty = Math.max(lo, Math.min(hi, y));
+      state.m.tx = Math.max(AH.MR, Math.min(AH.W - AH.MR, x));
+      state.m.ty = Math.max(lo, Math.min(hi, y));
     };
-    cv.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      attempt(() => cv.setPointerCapture(e.pointerId));
+    element.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      attempt(() => element.setPointerCapture(event.pointerId));
       AHS.press = performance.now();
       AHS.down = 1;
-      mv(e);
+      onMove(event);
       ahSnd('grab');
     });
-    cv.addEventListener('pointermove', e => {
-      if (e.buttons || e.pointerType === 'touch') mv(e);
+    element.addEventListener('pointermove', event => {
+      if (event.buttons || event.pointerType === 'touch') onMove(event);
     });
     const up = () => {
       if (AHS) AHS.down = 0;
     };
-    cv.addEventListener('pointerup', up);
-    cv.addEventListener('pointercancel', up);
+    element.addEventListener('pointerup', up);
+    element.addEventListener('pointercancel', up);
   }
   if (!AHS.loop) {
     AHS.loop = 1;
@@ -198,43 +199,43 @@ function ahMount(g) {
   }
 }
 function ahSend(force, hit) {
-  const S = AHS;
-  if (!S || !S.myDoc) return;
-  const n = performance.now(),
-    own0 = ahMine(S.puck.y),
-    handoff = S.lastOwn && !own0;
+  const state = AHS;
+  if (!state || !state.myDoc) return;
+  const time = performance.now(),
+    own0 = ahMine(state.puck.y),
+    handoff = state.lastOwn && !own0;
   /* send only as often as needed: 12/s while my puck moves, 9/s while my mallet moves, a heartbeat otherwise */
-  const moving = own0 && Math.hypot(S.puck.vx, S.puck.vy) > 2 && S.phase === 'play',
-    mm = Math.hypot(S.m.x - (S.sx || 0), S.m.y - (S.sy || 0)) > 0.4,
+  const moving = own0 && Math.hypot(state.puck.vx, state.puck.vy) > 2 && state.phase === 'play',
+    mm = Math.hypot(state.m.x - (state.sx || 0), state.m.y - (state.sy || 0)) > 0.4,
     gap = moving ? 80 : mm ? 110 : 350;
-  if (!force && !handoff && n - S.last < gap) return;
-  S.last = n;
-  S.sx = S.m.x;
-  S.sy = S.m.y;
-  S.wn = (S.wn || 0) + 1;
+  if (!force && !handoff && time - state.last < gap) return;
+  state.last = time;
+  state.sx = state.m.x;
+  state.sy = state.m.y;
+  state.wn = (state.wn || 0) + 1;
   // the moment the puck leaves my half I send its exact state once more, so their phone can take over from it
   const own = own0 || handoff || hit;
-  S.lastOwn = own0;
-  (S.myDocs || [S.myDoc])[S.wn % (S.myDocs || [1]).length]
+  state.lastOwn = own0;
+  (state.myDocs || [state.myDoc])[state.wn % (state.myDocs || [1]).length]
     .set({
-      n: S.wn,
-      mx: +S.m.x.toFixed(1),
-      my: +S.m.y.toFixed(1),
-      mvx: +Math.max(-300, Math.min(300, S.m.vx)).toFixed(0),
-      mvy: +Math.max(-300, Math.min(300, S.m.vy)).toFixed(0),
+      n: state.wn,
+      mx: +state.m.x.toFixed(1),
+      my: +state.m.y.toFixed(1),
+      mvx: +Math.max(-300, Math.min(300, state.m.vx)).toFixed(0),
+      mvy: +Math.max(-300, Math.min(300, state.m.vy)).toFixed(0),
       pk: own
         ? {
             h: hit ? 1 : 0,
-            s: ++S.pseq,
-            x: +S.puck.x.toFixed(2),
-            y: +S.puck.y.toFixed(2),
-            vx: +S.puck.vx.toFixed(1),
-            vy: +S.puck.vy.toFixed(1),
+            s: ++state.pseq,
+            x: +state.puck.x.toFixed(2),
+            y: +state.puck.y.toFixed(2),
+            vx: +state.puck.vx.toFixed(1),
+            vy: +state.puck.vy.toFixed(1),
           }
         : null,
-      taken: S.taken,
+      taken: state.taken,
       rd: ui.modal ? 0 : 1,
-      sid: S.sid,
+      sid: state.sid,
       at: now(),
     })
     .catch(() => {});
@@ -268,76 +269,76 @@ function ahFly(P, t) {
   return P;
 }
 function ahAdopt(pk, lagMs) {
-  const S = AHS,
-    P = S.puck,
-    ox = P.x + S.pe.x,
-    oy = P.y + S.pe.y;
+  const state = AHS,
+    puck = state.puck,
+    ox = puck.x + state.pe.x,
+    oy = puck.y + state.pe.y;
   const Q = ahFly({ x: pk.x, y: pk.y, vx: pk.vx, vy: pk.vy }, Math.max(0, Math.min(0.16, lagMs / 1000)));
-  Object.assign(P, Q);
-  S.tr = [];
+  Object.assign(puck, Q);
+  state.tr = [];
   // show the jump as a quick slide, not a teleport
-  const ex = ox - P.x,
-    ey = oy - P.y;
-  if (P.y > -AH.PR && P.y < AH.H + AH.PR && Math.hypot(ex, ey) < 100) {
-    S.pe.x = ex;
-    S.pe.y = ey;
+  const ex = ox - puck.x,
+    ey = oy - puck.y;
+  if (puck.y > -AH.PR && puck.y < AH.H + AH.PR && Math.hypot(ex, ey) < 100) {
+    state.pe.x = ex;
+    state.pe.y = ey;
   } else {
-    S.pe.x = 0;
-    S.pe.y = 0;
+    state.pe.x = 0;
+    state.pe.y = 0;
   }
 }
-function ahOnOpp(d) {
-  const S = AHS;
-  if (!S || S.phase === 'over') return;
-  const age = d.at ? now() - d.at : 0,
-    fresh = !d.at || Math.abs(age) < 4000;
-  if (!fresh && !S.ohere) return;
+function ahOnOpp(update) {
+  const state = AHS;
+  if (!state || state.phase === 'over') return;
+  const age = update.at ? now() - update.at : 0,
+    fresh = !update.at || Math.abs(age) < 4000;
+  if (!fresh && !state.ohere) return;
   // three docs arrive in any order: keep only the newest message of the current session
-  if (fresh && d.sid !== S.osid) {
-    S.osid = d.sid;
-    S.oseq = 0;
-    S.on = 0;
+  if (fresh && update.sid !== state.osid) {
+    state.osid = update.sid;
+    state.oseq = 0;
+    state.on = 0;
   }
-  if (d.sid !== S.osid) return;
-  if (d.n != null) {
-    if (d.n <= (S.on || 0)) return;
-    S.on = d.n;
+  if (update.sid !== state.osid) return;
+  if (update.n != null) {
+    if (update.n <= (state.on || 0)) return;
+    state.on = update.n;
   }
-  S.ord = d.rd !== 0;
+  state.ord = update.rd !== 0;
   {
     const la = Math.max(0, Math.min(0.1, age / 1000));
-    S.o.tx = Math.max(AH.MR, Math.min(AH.W - AH.MR, d.mx + (d.mvx || 0) * la));
+    state.o.tx = Math.max(AH.MR, Math.min(AH.W - AH.MR, update.mx + (update.mvx || 0) * la));
     const lo = me === 'p1' ? AH.MR : AH.H / 2 + AH.MR,
       hi = me === 'p1' ? AH.H / 2 - AH.MR : AH.H - AH.MR;
-    S.o.ty = Math.max(lo, Math.min(hi, d.my + (d.mvy || 0) * la));
+    state.o.ty = Math.max(lo, Math.min(hi, update.my + (update.mvy || 0) * la));
   }
-  if (!S.ohere) {
-    S.o.x = d.mx;
-    S.o.y = d.my;
+  if (!state.ohere) {
+    state.o.x = update.mx;
+    state.o.y = update.my;
   }
-  S.ohere = true;
-  if (fresh) S.ot = Math.max(S.ot || 0, performance.now() - Math.max(0, Math.min(3000, age)));
-  const lag = d.at ? Math.max(0, now() - d.at) : 80;
+  state.ohere = true;
+  if (fresh) state.ot = Math.max(state.ot || 0, performance.now() - Math.max(0, Math.min(3000, age)));
+  const lag = update.at ? Math.max(0, now() - update.at) : 80;
 
-  S.theyHaveIt = !!d.pk;
-  if ((d.taken || 0) > S.otaken) {
-    const first = S.otaken === 0 && S.phase === 'lobby';
-    S.otaken = d.taken;
+  state.theyHaveIt = !!update.pk;
+  if ((update.taken || 0) > state.otaken) {
+    const first = state.otaken === 0 && state.phase === 'lobby';
+    state.otaken = update.taken;
     if (!first) {
       ahGoal(me, performance.now());
-      S.puck.vx = 0;
-      S.puck.vy = 0;
-      S.puck.y = me === 'p1' ? -AH.PR * 3 : AH.H + AH.PR * 3;
+      state.puck.vx = 0;
+      state.puck.vy = 0;
+      state.puck.y = me === 'p1' ? -AH.PR * 3 : AH.H + AH.PR * 3;
     }
   }
   /* they own the puck (it is on their side): take their copy */
-  if (d.pk && d.pk.s > S.oseq && (!ahMine(S.puck.y) || d.pk.h)) {
-    S.oseq = d.pk.s;
-    ahAdopt(d.pk, lag);
-  } else if (d.pk && d.pk.s > S.oseq && ahMine(d.pk.y) === false && ahMine(S.puck.y)) {
+  if (update.pk && update.pk.s > state.oseq && (!ahMine(state.puck.y) || update.pk.h)) {
+    state.oseq = update.pk.s;
+    ahAdopt(update.pk, lag);
+  } else if (update.pk && update.pk.s > state.oseq && ahMine(update.pk.y) === false && ahMine(state.puck.y)) {
     // my copy thinks it's mine but theirs says it's on their side: trust theirs
-    S.oseq = d.pk.s;
-    ahAdopt(d.pk, lag);
+    state.oseq = update.pk.s;
+    ahAdopt(update.pk, lag);
   }
 }
 /* [name in the sound kit, pitch, volume]; a harder hit is louder and a little higher */
@@ -351,76 +352,83 @@ const AH_SOUNDS = {
   goal: () => ['score', 1, 0.9],
   ouch: () => ['miss', 1, 0.9],
 };
-function ahSnd(k, v) {
-  const [name, pitch, vol] = AH_SOUNDS[k](v == null ? 0.6 : Math.max(0.12, Math.min(1, v)));
+function ahSnd(k, volume) {
+  const [name, pitch, vol] = AH_SOUNDS[k](volume == null ? 0.6 : Math.max(0.12, Math.min(1, volume)));
   playEffect(name, { pitch, vol, nohap: 1 });
 }
 function ahBuzz(p) {
   navigator.vibrate(p);
 }
 /* physics */
-function ahHit(P, M, mine, quiet) {
-  const dx = P.x - M.x,
-    dy = P.y - M.y,
-    d = Math.hypot(dx, dy),
+function ahHit(puck, mallet, mine, quiet) {
+  const dx = puck.x - mallet.x,
+    dy = puck.y - mallet.y,
+    distance = Math.hypot(dx, dy),
     R = AH.MR + AH.PR;
-  if (d >= R) return false;
-  const nx = d < 1e-6 ? 0 : dx / d,
-    ny = d < 1e-6 ? (M === AHS.m ? (me === 'p1' ? -1 : 1) : me === 'p1' ? 1 : -1) : dy / d;
-  P.x = M.x + nx * R;
-  P.y = M.y + ny * R;
-  const rvx = P.vx - M.vx,
-    rvy = P.vy - M.vy,
+  if (distance >= R) return false;
+  const nx = distance < 1e-6 ? 0 : dx / distance,
+    ny = distance < 1e-6 ? (mallet === AHS.m ? (me === 'p1' ? -1 : 1) : me === 'p1' ? 1 : -1) : dy / distance;
+  puck.x = mallet.x + nx * R;
+  puck.y = mallet.y + ny * R;
+  const rvx = puck.vx - mallet.vx,
+    rvy = puck.vy - mallet.vy,
     vn = rvx * nx + rvy * ny;
   if (vn < 0) {
-    P.vx -= 1.8 * vn * nx;
-    P.vy -= 1.8 * vn * ny;
+    puck.vx -= 1.8 * vn * nx;
+    puck.vy -= 1.8 * vn * ny;
   }
-  const sp = Math.hypot(P.vx, P.vy);
-  if (sp > 1) {
+  const speed = Math.hypot(puck.vx, puck.vy);
+  if (speed > 1) {
     // soft cap: a gentle push stays gentle, a real flick goes near top speed
-    const sp2 = AH.VMAX * Math.tanh(sp / (AH.VMAX * 1.15));
-    P.vx *= sp2 / sp;
-    P.vy *= sp2 / sp;
+    const sp2 = AH.VMAX * Math.tanh(speed / (AH.VMAX * 1.15));
+    puck.vx *= sp2 / speed;
+    puck.vy *= sp2 / speed;
   }
-  const S = AHS,
-    T = performance.now();
-  if (T - (S.lastHit || 0) > 90) {
-    S.lastHit = T;
-    const v = Math.min(1, Math.hypot(P.vx, P.vy) / AH.VMAX);
-    if (!quiet) ahSnd('hit', 0.35 + 0.65 * v);
-    if (mine) ahBuzz(v > 0.6 ? 22 : 12);
-    S.sq[M === S.m ? 'm' : 'o'] = T;
-    const cx = M.x + nx * AH.MR,
-      cy = M.y + ny * AH.MR;
-    for (let i = 0; i < (v > 0.5 ? 9 : 5); i++) {
-      const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * 2.2,
-        s = 20 + 60 * v * Math.random() + 15;
-      S.sp.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: T, l: 200 + 160 * Math.random() });
+  const state = AHS,
+    now = performance.now();
+  if (now - (state.lastHit || 0) > 90) {
+    state.lastHit = now;
+    const speed = Math.min(1, Math.hypot(puck.vx, puck.vy) / AH.VMAX);
+    if (!quiet) ahSnd('hit', 0.35 + 0.65 * speed);
+    if (mine) ahBuzz(speed > 0.6 ? 22 : 12);
+    state.sq[mallet === state.m ? 'm' : 'o'] = now;
+    const cx = mallet.x + nx * AH.MR,
+      cy = mallet.y + ny * AH.MR;
+    for (let i = 0; i < (speed > 0.5 ? 9 : 5); i++) {
+      const angle = Math.atan2(ny, nx) + (Math.random() - 0.5) * 2.2,
+        s = 20 + 60 * speed * Math.random() + 15;
+      state.sp.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * s,
+        vy: Math.sin(angle) * s,
+        t: now,
+        l: 200 + 160 * Math.random(),
+      });
     }
   }
   return true;
 }
-function ahGoal(scorer, T) {
-  const S = AHS,
+function ahGoal(scorer, THREE) {
+  const state = AHS,
     conc = scorer === 'p1' ? 'p2' : 'p1';
-  S.fx.push({ k: 'goal', t: T, who: scorer });
-  S.pop[scorer] = T;
-  S.mood[scorer] = { m: 'cheer', t: T };
-  S.mood[conc] = { m: 'shocked', t: T };
-  S.shk = T;
-  S.drop = T + 650;
+  state.fx.push({ k: 'goal', t: THREE, who: scorer });
+  state.pop[scorer] = THREE;
+  state.mood[scorer] = { m: 'cheer', t: THREE };
+  state.mood[conc] = { m: 'shocked', t: THREE };
+  state.shk = THREE;
+  state.drop = THREE + 650;
   // burst from the goal mouth the puck went into (in my screen frame: their goal is at the top)
   const intoTop = scorer === me;
   for (let i = 0; i < 26; i++) {
     const a = (intoTop ? Math.PI / 2 : -Math.PI / 2) + (Math.random() - 0.5) * 2.4,
       s = 30 + 70 * Math.random();
-    S.sp.push({
+    state.sp.push({
       x: 50 + (Math.random() - 0.5) * AH.GW * 0.8,
       y: intoTop ? 0 : AH.H,
       vx: Math.cos(a) * s,
       vy: Math.sin(a) * s,
-      t: T,
+      t: THREE,
       l: 500 + 400 * Math.random(),
       c: PCOL[scorer],
       scr: 1,
@@ -434,253 +442,269 @@ function ahGoal(scorer, T) {
     ahBuzz(40);
   }
 }
-function ahStep(dt, T) {
-  const S = AHS,
-    g = cur();
-  if (!S || !g || g.type !== 'hockey') return;
-  if (g.status === 'done') {
-    if (S.phase !== 'over') {
-      S.phase = 'over';
-      if (!S.endT) S.endT = T;
+function ahStep(dt, THREE) {
+  const state = AHS,
+    game = cur();
+  if (!state || !game || game.type !== 'hockey') return;
+  if (game.status === 'done') {
+    if (state.phase !== 'over') {
+      state.phase = 'over';
+      if (!state.endT) state.endT = THREE;
       // the final score comes from the game record (the last live message can arrive after it)
-      const sc = g.ah && g.ah.score;
-      if (sc) {
-        if ((sc[me] || 0) > S.otaken) {
-          S.otaken = sc[me];
-          ahGoal(me, T);
+      const score = game.ah && game.ah.score;
+      if (score) {
+        if ((score[me] || 0) > state.otaken) {
+          state.otaken = score[me];
+          ahGoal(me, THREE);
         }
-        S.taken = Math.max(S.taken, sc[other(me)] || 0);
-        if (S.live) LiveScore.correct(g, 'ah', S.taken);
+        state.taken = Math.max(state.taken, score[other(me)] || 0);
+        if (state.live) LiveScore.correct(game, 'ah', state.taken);
       }
     }
-  } else if (S.phase === 'lobby') {
+  } else if (state.phase === 'lobby') {
     // both phones must be here with no sheet open (first-time How to play)
-    if (!ui.modal && (S.live ? S.ohere && S.ord !== false && T - S.ot < 4000 : true)) {
-      S.phase = 'count';
-      S.goAt = T + 3000;
-      S.beep = -1;
+    if (!ui.modal && (state.live ? state.ohere && state.ord !== false && THREE - state.ot < 4000 : true)) {
+      state.phase = 'count';
+      state.goAt = THREE + 3000;
+      state.beep = -1;
     }
-  } else if (S.phase === 'count' && (ui.modal || (S.live && S.ord === false))) {
-    S.phase = 'lobby';
-  } else if (S.phase === 'count') {
-    const n = Math.ceil((S.goAt - T) / 1000);
-    if (n !== S.beep && n > 0) {
-      S.beep = n;
+  } else if (state.phase === 'count' && (ui.modal || (state.live && state.ord === false))) {
+    state.phase = 'lobby';
+  } else if (state.phase === 'count') {
+    const n = Math.ceil((state.goAt - THREE) / 1000);
+    if (n !== state.beep && n > 0) {
+      state.beep = n;
       ahSnd('count');
     }
-    if (T >= S.goAt) {
-      S.phase = 'play';
+    if (THREE >= state.goAt) {
+      state.phase = 'play';
       ahSnd('go');
     }
   }
   /* my mallet chases the finger (fast spring), velocity remembered for hits */
-  const M = S.m;
-  M.px = M.x;
-  M.py = M.y;
+  const mine = state.m;
+  mine.px = mine.x;
+  mine.py = mine.y;
   const k = Math.min(1, dt * 75);
-  M.x += (M.tx - M.x) * k;
-  M.y += (M.ty - M.y) * k;
-  M.vx = (M.x - M.px) / Math.max(dt, 1e-3);
-  M.vy = (M.y - M.py) / Math.max(dt, 1e-3);
-  const O = S.o;
-  O.px = O.x;
-  O.py = O.y;
-  if (S.live) {
-    O.x += (O.tx - O.x) * Math.min(1, dt * 18);
-    O.y += (O.ty - O.y) * Math.min(1, dt * 18);
+  mine.x += (mine.tx - mine.x) * k;
+  mine.y += (mine.ty - mine.y) * k;
+  mine.vx = (mine.x - mine.px) / Math.max(dt, 1e-3);
+  mine.vy = (mine.y - mine.py) / Math.max(dt, 1e-3);
+  const theirs = state.o;
+  theirs.px = theirs.x;
+  theirs.py = theirs.y;
+  if (state.live) {
+    theirs.x += (theirs.tx - theirs.x) * Math.min(1, dt * 18);
+    theirs.y += (theirs.ty - theirs.y) * Math.min(1, dt * 18);
   }
-  if (!S.live && S.phase === 'play') ahBot(dt);
-  O.vx = (O.x - O.px) / Math.max(dt, 1e-3);
-  O.vy = (O.y - O.py) / Math.max(dt, 1e-3);
+  if (!state.live && state.phase === 'play') ahBot(dt);
+  theirs.vx = (theirs.x - theirs.px) / Math.max(dt, 1e-3);
+  theirs.vy = (theirs.y - theirs.py) / Math.max(dt, 1e-3);
   {
     const d = Math.exp(-dt * 12);
-    S.pe.x *= d;
-    S.pe.y *= d;
+    state.pe.x *= d;
+    state.pe.y *= d;
   }
-  if (S.phase !== 'play') {
+  if (state.phase !== 'play') {
     ahSend(false);
     return;
   }
   /* after a lost connection each phone can think the other one has the puck: then it is player 1's */
-  if (S.live && !ahMine(S.puck.y) && !S.theyHaveIt && T - S.ot < 1000) {
-    S.nobodyAt = S.nobodyAt || T;
-    if (me === 'p1' && T - S.nobodyAt > 1500) Object.assign(S.puck, { x: 50, y: 112, vx: 0, vy: 0 });
-  } else S.nobodyAt = 0;
-  if (S.live && S.otaken >= AH.WIN)
-    LiveScore.settle(S, g, { status: 'done', winner: me, ah: { score: { [me]: S.otaken, [other(me)]: S.taken } } });
+  if (state.live && !ahMine(state.puck.y) && !state.theyHaveIt && THREE - state.ot < 1000) {
+    state.nobodyAt = state.nobodyAt || THREE;
+    if (me === 'p1' && THREE - state.nobodyAt > 1500) Object.assign(state.puck, { x: 50, y: 112, vx: 0, vy: 0 });
+  } else state.nobodyAt = 0;
+  if (state.live && state.otaken >= AH.WIN)
+    LiveScore.settle(state, game, {
+      status: 'done',
+      winner: me,
+      ah: { score: { [me]: state.otaken, [other(me)]: state.taken } },
+    });
   /* the other phone is silent: the puck waits for it, or both phones would count goals on their own */
-  if (S.live && T - S.ot > AH_SILENT) {
+  if (state.live && THREE - state.ot > AH_SILENT) {
     ahSend(false);
     return;
   }
-  const P = S.puck,
-    trav = Math.max(Math.hypot(M.x - M.px, M.y - M.py), Math.hypot(O.x - O.px, O.y - O.py)),
+  const puck = state.puck,
+    trav = Math.max(
+      Math.hypot(mine.x - mine.px, mine.y - mine.py),
+      Math.hypot(theirs.x - theirs.px, theirs.y - theirs.py),
+    ),
     n = Math.max(1, Math.ceil(dt / 0.004), Math.ceil(trav / 3)),
     h = dt / n;
   let wall = 0;
   for (let i = 0; i < n; i++) {
     const u = (i + 1) / n;
-    P.x += P.vx * h;
-    P.y += P.vy * h;
-    if (P.x < AH.PR) {
-      P.x = AH.PR;
-      wall = Math.max(wall, Math.abs(P.vx));
-      P.vx = Math.abs(P.vx) * 0.92;
+    puck.x += puck.vx * h;
+    puck.y += puck.vy * h;
+    if (puck.x < AH.PR) {
+      puck.x = AH.PR;
+      wall = Math.max(wall, Math.abs(puck.vx));
+      puck.vx = Math.abs(puck.vx) * 0.92;
     }
-    if (P.x > AH.W - AH.PR) {
-      P.x = AH.W - AH.PR;
-      wall = Math.max(wall, Math.abs(P.vx));
-      P.vx = -Math.abs(P.vx) * 0.92;
+    if (puck.x > AH.W - AH.PR) {
+      puck.x = AH.W - AH.PR;
+      wall = Math.max(wall, Math.abs(puck.vx));
+      puck.vx = -Math.abs(puck.vx) * 0.92;
     }
-    const inMouth = Math.abs(P.x - 50) < AH.GW / 2 - AH.PR * 0.3;
+    const inMouth = Math.abs(puck.x - 50) < AH.GW / 2 - AH.PR * 0.3;
     if (!inMouth) {
-      if (P.y < AH.PR && P.y > -AH.PR) {
-        P.y = AH.PR;
-        wall = Math.max(wall, Math.abs(P.vy));
-        P.vy = Math.abs(P.vy) * 0.92;
+      if (puck.y < AH.PR && puck.y > -AH.PR) {
+        puck.y = AH.PR;
+        wall = Math.max(wall, Math.abs(puck.vy));
+        puck.vy = Math.abs(puck.vy) * 0.92;
       }
-      if (P.y > AH.H - AH.PR && P.y < AH.H + AH.PR) {
-        P.y = AH.H - AH.PR;
-        wall = Math.max(wall, Math.abs(P.vy));
-        P.vy = -Math.abs(P.vy) * 0.92;
+      if (puck.y > AH.H - AH.PR && puck.y < AH.H + AH.PR) {
+        puck.y = AH.H - AH.PR;
+        wall = Math.max(wall, Math.abs(puck.vy));
+        puck.vy = -Math.abs(puck.vy) * 0.92;
       }
     }
     /* swept mallets: test against where each mallet is part-way through this frame, so a fast swipe can't jump over the puck */
-    const mm = { x: M.px + (M.x - M.px) * u, y: M.py + (M.y - M.py) * u, vx: M.vx, vy: M.vy },
-      oo = { x: O.px + (O.x - O.px) * u, y: O.py + (O.y - O.py) * u, vx: O.vx, vy: O.vy };
-    if (ahMine(P.y)) {
-      if (ahHitS(P, mm, M, true)) S.hitNow = 1;
-    } else if (!S.live) ahHitS(P, oo, O, false);
-    else if (S.phase === 'play' && S.ohere) ahHitS(P, oo, O, false, 1);
+    const mm = { x: mine.px + (mine.x - mine.px) * u, y: mine.py + (mine.y - mine.py) * u, vx: mine.vx, vy: mine.vy },
+      oo = {
+        x: theirs.px + (theirs.x - theirs.px) * u,
+        y: theirs.py + (theirs.y - theirs.py) * u,
+        vx: theirs.vx,
+        vy: theirs.vy,
+      };
+    if (ahMine(puck.y)) {
+      if (ahHitS(puck, mm, mine, true)) state.hitNow = 1;
+    } else if (!state.live) ahHitS(puck, oo, theirs, false);
+    else if (state.phase === 'play' && state.ohere) ahHitS(puck, oo, theirs, false, 1);
   }
-  if (wall > 6 && T - S.wallT > 70) {
-    S.wallT = T;
+  if (wall > 6 && THREE - state.wallT > 70) {
+    state.wallT = THREE;
     ahSnd('wall', (wall / AH.VMAX) * 1.4);
   }
-  if (S.hitNow) {
-    S.hitNow = 0;
+  if (state.hitNow) {
+    state.hitNow = 0;
     ahSend(true, true);
   }
-  P.vx *= Math.pow(AH.FR, dt * 60);
-  P.vy *= Math.pow(AH.FR, dt * 60);
+  puck.vx *= Math.pow(AH.FR, dt * 60);
+  puck.vy *= Math.pow(AH.FR, dt * 60);
   // the table's air drifts a dead puck out of a corner so play never stalls
   if (
-    Math.hypot(P.vx, P.vy) < 6 &&
-    (P.x < AH.PR + 7 || P.x > AH.W - AH.PR - 7) &&
-    (P.y < AH.PR + 7 || P.y > AH.H - AH.PR - 7) &&
-    (ahMine(P.y) || !S.live)
+    Math.hypot(puck.vx, puck.vy) < 6 &&
+    (puck.x < AH.PR + 7 || puck.x > AH.W - AH.PR - 7) &&
+    (puck.y < AH.PR + 7 || puck.y > AH.H - AH.PR - 7) &&
+    (ahMine(puck.y) || !state.live)
   ) {
-    P.vx += (P.x < 50 ? 1 : -1) * 22 * dt;
-    P.vy += (P.y < 80 ? 1 : -1) * 10 * dt;
+    puck.vx += (puck.x < 50 ? 1 : -1) * 22 * dt;
+    puck.vy += (puck.y < 80 ? 1 : -1) * 10 * dt;
   }
   /* corner rescue: a puck stuck in a corner for 1 s (pinned or rattling) is blown out toward the centre and the bot backs off */
   {
-    const cz = (P.x < AH.PR + 9 || P.x > AH.W - AH.PR - 9) && (P.y < AH.PR + 9 || P.y > AH.H - AH.PR - 9);
-    if (cz && (ahMine(P.y) || !S.live)) {
-      S.czT = S.czT || T;
-      if (T - S.czT > 1000) {
-        const dx = 50 - P.x,
-          dy = AH.H / 2 - P.y,
-          l = Math.hypot(dx, dy) || 1;
-        P.vx = (dx / l) * 60;
-        P.vy = (dy / l) * 60;
-        S.botBack = T + 900;
-        S.czT = 0;
-        if (S.live) ahSend(true, true);
+    const cz = (puck.x < AH.PR + 9 || puck.x > AH.W - AH.PR - 9) && (puck.y < AH.PR + 9 || puck.y > AH.H - AH.PR - 9);
+    if (cz && (ahMine(puck.y) || !state.live)) {
+      state.czT = state.czT || THREE;
+      if (THREE - state.czT > 1000) {
+        const dx = 50 - puck.x,
+          dy = AH.H / 2 - puck.y,
+          distance = Math.hypot(dx, dy) || 1;
+        puck.vx = (dx / distance) * 60;
+        puck.vy = (dy / distance) * 60;
+        state.botBack = THREE + 900;
+        state.czT = 0;
+        if (state.live) ahSend(true, true);
       }
-    } else S.czT = 0;
+    } else state.czT = 0;
   }
   // trail for fast pucks
-  S.tr.push({ x: P.x, y: P.y, t: T });
-  if (S.tr.length > 7) S.tr.shift();
+  state.tr.push({ x: puck.x, y: puck.y, t: THREE });
+  if (state.tr.length > 7) state.tr.shift();
   /* goal: the puck left the table through a goal mouth. The phone on that end counts it against itself. */
-  const intoMine = me === 'p1' ? P.y > AH.H + AH.PR : P.y < -AH.PR,
-    intoTheirs = me === 'p1' ? P.y < -AH.PR : P.y > AH.H + AH.PR;
+  const intoMine = me === 'p1' ? puck.y > AH.H + AH.PR : puck.y < -AH.PR,
+    intoTheirs = me === 'p1' ? puck.y < -AH.PR : puck.y > AH.H + AH.PR;
   if (intoMine) {
-    S.taken++;
-    if (S.live) LiveScore.keep(S.id, { taken: S.taken });
-    ahGoal(other(me), T);
+    state.taken++;
+    if (state.live) LiveScore.keep(state.id, { taken: state.taken });
+    ahGoal(other(me), THREE);
     // I conceded: the puck comes back to my side, standing still
-    Object.assign(P, {
+    Object.assign(puck, {
       x: 50,
       y: me === 'p1' ? 112 : 48,
       vx: 0,
       vy: 0,
     });
-    S.pe.x = 0;
-    S.pe.y = 0;
-    S.tr = [];
+    state.pe.x = 0;
+    state.pe.y = 0;
+    state.tr = [];
     ahSend(true);
-    if (S.taken >= AH.WIN && !S.ended) {
-      S.ended = true;
-      S.endT = T;
-      store.update(g.id, {
+    if (state.taken >= AH.WIN && !state.ended) {
+      state.ended = true;
+      state.endT = THREE;
+      store.update(game.id, {
         status: 'done',
         winner: other(me),
-        ah: { score: { [me]: S.otaken, [other(me)]: S.taken } },
+        ah: { score: { [me]: state.otaken, [other(me)]: state.taken } },
       });
     }
   } else if (intoTheirs) {
-    if (!S.live) {
-      S.otaken++;
-      ahGoal(me, T);
-      Object.assign(P, { x: 50, y: me === 'p1' ? 48 : 112, vx: 0, vy: 0 });
-      S.tr = [];
-      if (S.otaken >= AH.WIN && !S.ended) {
-        S.ended = true;
-        S.endT = T;
-        store.update(g.id, { status: 'done', winner: me, ah: { score: { [me]: S.otaken, [other(me)]: S.taken } } });
+    if (!state.live) {
+      state.otaken++;
+      ahGoal(me, THREE);
+      Object.assign(puck, { x: 50, y: me === 'p1' ? 48 : 112, vx: 0, vy: 0 });
+      state.tr = [];
+      if (state.otaken >= AH.WIN && !state.ended) {
+        state.ended = true;
+        state.endT = THREE;
+        store.update(game.id, {
+          status: 'done',
+          winner: me,
+          ah: { score: { [me]: state.otaken, [other(me)]: state.taken } },
+        });
       }
     } else {
-      if (!S.slotT || T - S.slotT > 800) {
-        S.slotT = T;
+      if (!state.slotT || THREE - state.slotT > 800) {
+        state.slotT = THREE;
         ahSnd('slot');
       }
-      Object.assign(P, { vx: 0, vy: 0, y: me === 'p1' ? -AH.PR * 3 : AH.H + AH.PR * 3 });
-      S.tr = [];
+      Object.assign(puck, { vx: 0, vy: 0, y: me === 'p1' ? -AH.PR * 3 : AH.H + AH.PR * 3 });
+      state.tr = [];
     }
   }
   ahSend(false);
 }
-function ahHitS(P, mm, M, mine, quiet) {
+function ahHitS(puck, mm, mallet, mine, quiet) {
   // hit against a swept copy, then hand the squash/spark state to the real mallet
-  const r = ahHit(P, mm, mine, quiet);
-  if (r && mm.x !== M.x) {
+  const r = ahHit(puck, mm, mine, quiet);
+  if (r && mm.x !== mallet.x) {
     // keep the puck outside the real mallet too
-    const dx = P.x - M.x,
-      dy = P.y - M.y,
-      d = Math.hypot(dx, dy),
+    const dx = puck.x - mallet.x,
+      dy = puck.y - mallet.y,
+      distance = Math.hypot(dx, dy),
       R = AH.MR + AH.PR;
-    if (d < R && d > 1e-6) {
-      P.x = M.x + (dx / d) * R;
-      P.y = M.y + (dy / d) * R;
+    if (distance < R && distance > 1e-6) {
+      puck.x = mallet.x + (dx / distance) * R;
+      puck.y = mallet.y + (dy / distance) * R;
     }
   }
   if (r) {
-    AHS.sq[M === AHS.m ? 'm' : 'o'] = performance.now(); // never push the puck through a rail; if it is squeezed between mallet and rail, squirt it out along the rail
-    const x0 = P.x,
-      y0 = P.y,
-      inMouth = Math.abs(P.x - 50) < AH.GW / 2 - AH.PR * 0.3;
-    P.x = Math.max(AH.PR, Math.min(AH.W - AH.PR, P.x));
-    if (!inMouth && P.y > -AH.PR && P.y < AH.H + AH.PR) P.y = Math.max(AH.PR, Math.min(AH.H - AH.PR, P.y));
-    if (P.x !== x0 || P.y !== y0) {
+    AHS.sq[mallet === AHS.m ? 'm' : 'o'] = performance.now(); // never push the puck through a rail; if it is squeezed between mallet and rail, squirt it out along the rail
+    const x0 = puck.x,
+      y0 = puck.y,
+      inMouth = Math.abs(puck.x - 50) < AH.GW / 2 - AH.PR * 0.3;
+    puck.x = Math.max(AH.PR, Math.min(AH.W - AH.PR, puck.x));
+    if (!inMouth && puck.y > -AH.PR && puck.y < AH.H + AH.PR) puck.y = Math.max(AH.PR, Math.min(AH.H - AH.PR, puck.y));
+    if (puck.x !== x0 || puck.y !== y0) {
       // the puck is pinned on a rail: the mallet can't go through it, so it stops at the puck's edge
-      const dx = M.x - P.x,
-        dy = M.y - P.y,
-        d = Math.hypot(dx, dy) || 1,
+      const dx = mallet.x - puck.x,
+        dy = mallet.y - puck.y,
+        distance = Math.hypot(dx, dy) || 1,
         R = AH.MR + AH.PR;
-      if (d < R) {
-        M.x = P.x + (dx / d) * R;
-        M.y = P.y + (dy / d) * R;
-        mm.x = M.x;
-        mm.y = M.y;
+      if (distance < R) {
+        mallet.x = puck.x + (dx / distance) * R;
+        mallet.y = puck.y + (dy / distance) * R;
+        mm.x = mallet.x;
+        mm.y = mallet.y;
       }
-      if (P.x !== x0) P.vx = -P.vx * 0.5;
-      if (P.y !== y0) P.vy = -P.vy * 0.5;
-      const sp = Math.hypot(P.vx, P.vy);
-      if (sp > AH.VMAX * 0.6) {
-        P.vx *= (AH.VMAX * 0.6) / sp;
-        P.vy *= (AH.VMAX * 0.6) / sp;
+      if (puck.x !== x0) puck.vx = -puck.vx * 0.5;
+      if (puck.y !== y0) puck.vy = -puck.vy * 0.5;
+      const speed = Math.hypot(puck.vx, puck.vy);
+      if (speed > AH.VMAX * 0.6) {
+        puck.vx *= (AH.VMAX * 0.6) / speed;
+        puck.vy *= (AH.VMAX * 0.6) / speed;
       }
     }
   }
@@ -694,15 +718,15 @@ function ahBot(...args) {
   return throughSteps(ahBot, plainAhBot, args);
 }
 function plainAhBot(dt) {
-  const S = AHS,
-    P = S.puck,
-    O = S.o,
+  const state = AHS,
+    puck = state.puck,
+    theirs = state.o,
     top = me === 'p1',
     home = top ? 18 : AH.H - 18,
     dir = top ? 1 : -1,
-    onBot = top ? P.y < AH.H / 2 : P.y >= AH.H / 2;
-  const coming = dir * P.vy < -8,
-    slow = Math.hypot(P.vx, P.vy) < 55;
+    onBot = top ? puck.y < AH.H / 2 : puck.y >= AH.H / 2;
+  const coming = dir * puck.vy < -8,
+    slow = Math.hypot(puck.vx, puck.vy) < 55;
   let tx,
     ty,
     vmax = 95;
@@ -710,47 +734,47 @@ function plainAhBot(dt) {
     // line up behind the puck and push it toward my goal
     const gx = 50 + Math.sin(performance.now() / 900) * 10,
       gy = top ? AH.H : 0,
-      ax = gx - P.x,
-      ay = gy - P.y,
-      al = Math.hypot(ax, ay) || 1;
+      ax = gx - puck.x,
+      ay = gy - puck.y,
+      distance = Math.hypot(ax, ay) || 1;
     const behind = AH.MR + AH.PR - 1.5;
-    const bx = P.x - (ax / al) * behind,
-      by = P.y - (ay / al) * behind;
-    const close = Math.hypot(O.x - bx, O.y - by) < 3;
-    tx = close ? P.x + (ax / al) * 6 : bx;
-    ty = close ? P.y + (ay / al) * 6 : by;
+    const bx = puck.x - (ax / distance) * behind,
+      by = puck.y - (ay / distance) * behind;
+    const close = Math.hypot(theirs.x - bx, theirs.y - by) < 3;
+    tx = close ? puck.x + (ax / distance) * 6 : bx;
+    ty = close ? puck.y + (ay / distance) * 6 : by;
     vmax = close ? 120 : 90;
     // puck against a rail where I can't get behind it: wait in front of it instead of jamming it
     if (bx < AH.MR - 1 || bx > AH.W - AH.MR + 1 || (top ? by < AH.MR - 1 : by > AH.H - AH.MR + 1)) {
-      const cx = 50 - P.x,
-        cy = AH.H / 2 - P.y,
-        cl = Math.hypot(cx, cy) || 1;
-      S.bw = S.bw || performance.now();
-      const wt = performance.now() - S.bw;
+      const cx = 50 - puck.x,
+        cy = AH.H / 2 - puck.y,
+        distance = Math.hypot(cx, cy) || 1;
+      state.bw = state.bw || performance.now();
+      const wt = performance.now() - state.bw;
       if (wt < 700) {
-        tx = P.x + (cx / cl) * (behind + 4);
-        ty = P.y + (cy / cl) * (behind + 4);
+        tx = puck.x + (cx / distance) * (behind + 4);
+        ty = puck.y + (cy / distance) * (behind + 4);
         vmax = 70;
       } else {
-        tx = P.x;
-        ty = P.y;
+        tx = puck.x;
+        ty = puck.y;
         vmax = 120;
-        if (wt > 1600) S.bw = 0;
+        if (wt > 1600) state.bw = 0;
       }
-    } else S.bw = 0;
+    } else state.bw = 0;
   } else if (coming) {
     // defend: slide between the puck and the goal
-    const t = Math.abs((home - P.y) / (P.vy || 1));
-    let px = P.x + P.vx * Math.min(t, 0.6);
+    const t = Math.abs((home - puck.y) / (puck.vy || 1));
+    let px = puck.x + puck.vx * Math.min(t, 0.6);
     px = Math.max(AH.PR, Math.min(AH.W - AH.PR, px));
     tx = 50 + (px - 50) * 0.75;
     ty = home;
     vmax = 78;
   } else {
-    tx = 50 + (P.x - 50) * 0.4;
+    tx = 50 + (puck.x - 50) * 0.4;
     ty = home;
   }
-  if (performance.now() < (S.botBack || 0)) {
+  if (performance.now() < (state.botBack || 0)) {
     tx = 50;
     ty = home;
     vmax = 110;
@@ -759,32 +783,32 @@ function plainAhBot(dt) {
     hi = top ? AH.H / 2 - AH.MR : AH.H - AH.MR;
   ty = Math.max(lo, Math.min(hi, ty));
   tx = Math.max(AH.MR, Math.min(AH.W - AH.MR, tx));
-  const dx = tx - O.x,
-    dy = ty - O.y,
-    dd = Math.hypot(dx, dy),
-    step = Math.min(dd, vmax * dt);
-  if (dd > 1e-6) {
-    O.x += (dx / dd) * step;
-    O.y += (dy / dd) * step;
+  const dx = tx - theirs.x,
+    dy = ty - theirs.y,
+    distance = Math.hypot(dx, dy),
+    step = Math.min(distance, vmax * dt);
+  if (distance > 1e-6) {
+    theirs.x += (dx / distance) * step;
+    theirs.y += (dy / distance) * step;
   }
-  O.tx = O.x;
-  O.ty = O.y;
+  theirs.tx = theirs.x;
+  theirs.ty = theirs.y;
 }
 /* drawing */
-function ahFace(c, p, mood, x, y, r, t, ppu) {
+function ahFace(ctx, seat, mood, x, y, r, t, ppu) {
   let ok = false;
-  attempt(() => (ok = Reactions.face(c, p, mood, x, y, r, t, ppu)));
+  attempt(() => (ok = Reactions.face(ctx, seat, mood, x, y, r, t, ppu)));
   if (!ok) {
-    c.fillStyle = 'rgba(255,255,255,.9)';
-    c.beginPath();
-    c.arc(x, y, r * 0.9, 0, 7);
-    c.fill();
-    c.fillStyle = PCOL[p];
-    c.font = mgFont(r * 1.1, 900);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(
-      String(nameOf(p) || '?')
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.9, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = PCOL[seat];
+    ctx.font = mgFont(r * 1.1, 900);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      String(nameOf(seat) || '?')
         .slice(0, 1)
         .toUpperCase(),
       x,
@@ -792,445 +816,448 @@ function ahFace(c, p, mood, x, y, r, t, ppu) {
     );
   }
 }
-function ahArt(S) {
+function ahArt(state) {
   // the static picture: arena, bands, table. Cached per pixel size and player colours
-  const cv = S.cv,
-    key = [cv.width, cv.height, S.sc.toFixed(4), PCOL.p1, PCOL.p2, me].join('|');
+  const canvas = state.cv,
+    key = [canvas.width, canvas.height, state.sc.toFixed(4), PCOL.p1, PCOL.p2, me].join('|');
   if (AH.art && AH.art.key === key) return AH.art.c;
-  const L = document.createElement('canvas');
-  L.width = cv.width;
-  L.height = cv.height;
-  const c = L.getContext('2d'),
-    k = S.k * S.dpr,
-    VH = S.VH,
+  const layer = document.createElement('canvas');
+  layer.width = canvas.width;
+  layer.height = canvas.height;
+  const ctx = layer.getContext('2d'),
+    k = state.k * state.dpr,
+    viewHeight = state.VH,
     mine = PCOL[me],
     their = PCOL[other(me)];
-  c.setTransform(k, 0, 0, k, 0, 0);
-  const bg = c.createLinearGradient(0, 0, 0, VH);
-  bg.addColorStop(0, '#FDEFF5');
-  bg.addColorStop(0.5, '#FBE2EE');
-  bg.addColorStop(1, '#FDEFF5');
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  const gradient = ctx.createLinearGradient(0, 0, 0, viewHeight);
+  gradient.addColorStop(0, '#FDEFF5');
+  gradient.addColorStop(0.5, '#FBE2EE');
+  gradient.addColorStop(1, '#FDEFF5');
   // TV pink
-  c.fillStyle = bg;
-  c.fillRect(0, 0, AH.W, VH);
-  c.fillStyle = 'rgba(242,85,154,.04)';
-  for (let x = -VH; x < AH.W; x += 7) {
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.lineTo(x + 3, 0);
-    c.lineTo(x + 3 + VH, VH);
-    c.lineTo(x + VH, VH);
-    c.fill();
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, AH.W, viewHeight);
+  ctx.fillStyle = 'rgba(242,85,154,.04)';
+  for (let x = -viewHeight; x < AH.W; x += 7) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 3, 0);
+    ctx.lineTo(x + 3 + viewHeight, viewHeight);
+    ctx.lineTo(x + viewHeight, viewHeight);
+    ctx.fill();
   }
   // band tints: their colour on top, mine at the bottom
   const tint = (y0, y1, col, up) => {
-    const gg = c.createLinearGradient(0, y0, 0, y1);
-    gg.addColorStop(up ? 0 : 1, col + '55');
-    gg.addColorStop(up ? 1 : 0, col + '00');
-    c.fillStyle = gg;
-    c.fillRect(0, y0, AH.W, y1 - y0);
+    const gradient = ctx.createLinearGradient(0, y0, 0, y1);
+    gradient.addColorStop(up ? 0 : 1, col + '55');
+    gradient.addColorStop(up ? 1 : 0, col + '00');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, y0, AH.W, y1 - y0);
   };
-  tint(0, S.bandT, their, true);
-  tint(VH - S.bandB, VH, mine, false);
-  c.setTransform(k * S.sc, 0, 0, k * S.sc, S.ox * k, S.oy * k);
+  tint(0, state.bandT, their, true);
+  tint(viewHeight - state.bandB, viewHeight, mine, false);
+  ctx.setTransform(k * state.sc, 0, 0, k * state.sc, state.ox * k, state.oy * k);
   // rails: outer shadow, dark rim, bright face
-  c.fillStyle = 'rgba(150,40,90,.22)';
-  rrect(c, -3, -2, AH.W + 6, AH.H + 6, 8);
-  c.fill();
-  rrect(c, -3, -3, AH.W + 6, AH.H + 6, 8);
-  const rg = c.createLinearGradient(-3, 0, AH.W + 3, 0);
+  ctx.fillStyle = 'rgba(150,40,90,.22)';
+  rrect(ctx, -3, -2, AH.W + 6, AH.H + 6, 8);
+  ctx.fill();
+  rrect(ctx, -3, -3, AH.W + 6, AH.H + 6, 8);
+  const rg = ctx.createLinearGradient(-3, 0, AH.W + 3, 0);
   rg.addColorStop(0, '#FFFFFF');
   rg.addColorStop(0.5, '#FFF6FA');
   rg.addColorStop(1, '#F6DDE9');
-  c.fillStyle = rg;
-  c.fill();
-  c.strokeStyle = '#F2A7C8';
-  c.lineWidth = 1.2;
-  rrect(c, -2.2, -2.2, AH.W + 4.4, AH.H + 4.4, 7.2);
-  c.stroke();
-  rrect(c, 0, 0, AH.W, AH.H, 5);
-  const tg = c.createLinearGradient(0, 0, 0, AH.H);
+  ctx.fillStyle = rg;
+  ctx.fill();
+  ctx.strokeStyle = '#F2A7C8';
+  ctx.lineWidth = 1.2;
+  rrect(ctx, -2.2, -2.2, AH.W + 4.4, AH.H + 4.4, 7.2);
+  ctx.stroke();
+  rrect(ctx, 0, 0, AH.W, AH.H, 5);
+  const tg = ctx.createLinearGradient(0, 0, 0, AH.H);
   tg.addColorStop(0, '#FAFDFF');
   tg.addColorStop(0.5, '#DCEBFA');
   tg.addColorStop(1, '#FAFDFF');
-  c.fillStyle = tg;
-  c.fill();
-  c.save();
-  rrect(c, 0, 0, AH.W, AH.H, 5);
-  c.clip();
+  ctx.fillStyle = tg;
+  ctx.fill();
+  ctx.save();
+  rrect(ctx, 0, 0, AH.W, AH.H, 5);
+  ctx.clip();
   // each end tinted by its owner
   const et = (y0, y1, col) => {
-    const gg = c.createLinearGradient(0, y0, 0, y1);
-    gg.addColorStop(0, col + '26');
-    gg.addColorStop(1, col + '00');
-    c.fillStyle = gg;
-    c.fillRect(0, Math.min(y0, y1), AH.W, Math.abs(y1 - y0));
+    const gradient = ctx.createLinearGradient(0, y0, 0, y1);
+    gradient.addColorStop(0, col + '26');
+    gradient.addColorStop(1, col + '00');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, Math.min(y0, y1), AH.W, Math.abs(y1 - y0));
   };
   et(0, 40, their);
   et(AH.H, AH.H - 40, mine);
-  c.fillStyle = 'rgba(31,80,160,.13)';
+  ctx.fillStyle = 'rgba(31,80,160,.13)';
   for (let x = 5; x < AH.W; x += 6)
     for (let y = 5; y < AH.H; y += 6) {
-      c.beginPath();
-      c.arc(x, y, 0.42, 0, 7);
-      c.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, 0.42, 0, 7);
+      ctx.fill();
     }
   // lamps mirrored in the ice: two slanted bands of light and a soft shine
   for (const [x, wide, strength] of [
     [-6, 20, 0.5],
     [22, 7, 0.38],
   ]) {
-    const shine = c.createLinearGradient(0, 0, 0, AH.H);
+    const shine = ctx.createLinearGradient(0, 0, 0, AH.H);
     shine.addColorStop(0, `rgba(255,255,255,${strength})`);
     shine.addColorStop(0.55, `rgba(255,255,255,${strength / 2})`);
     shine.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = shine;
-    c.beginPath();
-    c.moveTo(x + 62, 0);
-    c.lineTo(x + 62 + wide, 0);
-    c.lineTo(x + wide, AH.H);
-    c.lineTo(x, AH.H);
-    c.fill();
+    ctx.fillStyle = shine;
+    ctx.beginPath();
+    ctx.moveTo(x + 62, 0);
+    ctx.lineTo(x + 62 + wide, 0);
+    ctx.lineTo(x + wide, AH.H);
+    ctx.lineTo(x, AH.H);
+    ctx.fill();
   }
   // the rail throws a soft shadow on the table
   for (let i = 0; i < 6; i++) {
-    c.strokeStyle = 'rgba(40,80,150,.05)';
-    c.lineWidth = 2 + i * 1.6;
-    rrect(c, 0, 0, AH.W, AH.H, 5);
-    c.stroke();
+    ctx.strokeStyle = 'rgba(40,80,150,.05)';
+    ctx.lineWidth = 2 + i * 1.6;
+    rrect(ctx, 0, 0, AH.W, AH.H, 5);
+    ctx.stroke();
   }
   // inner edge shade
-  c.strokeStyle = 'rgba(10,40,90,.18)';
-  c.lineWidth = 2.2;
-  rrect(c, 0, 0, AH.W, AH.H, 5);
-  c.stroke();
-  c.restore();
-  c.strokeStyle = 'rgba(229,50,43,.6)';
-  c.lineWidth = 0.9;
-  c.beginPath();
-  c.moveTo(0, AH.H / 2);
-  c.lineTo(AH.W, AH.H / 2);
-  c.stroke();
-  c.beginPath();
-  c.arc(50, AH.H / 2, 12, 0, 7);
-  c.stroke();
-  c.fillStyle = 'rgba(229,50,43,.6)';
-  c.beginPath();
-  c.arc(50, AH.H / 2, 1.4, 0, 7);
-  c.fill();
-  c.lineWidth = 0.8;
-  c.strokeStyle = their + '88';
-  c.beginPath();
-  c.arc(50, 0, AH.GW / 2 + 4, 0, Math.PI);
-  c.stroke();
-  c.strokeStyle = mine + '88';
-  c.beginPath();
-  c.arc(50, AH.H, AH.GW / 2 + 4, Math.PI, 2 * Math.PI);
-  c.stroke();
+  ctx.strokeStyle = 'rgba(10,40,90,.18)';
+  ctx.lineWidth = 2.2;
+  rrect(ctx, 0, 0, AH.W, AH.H, 5);
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(229,50,43,.6)';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(0, AH.H / 2);
+  ctx.lineTo(AH.W, AH.H / 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(50, AH.H / 2, 12, 0, 7);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(229,50,43,.6)';
+  ctx.beginPath();
+  ctx.arc(50, AH.H / 2, 1.4, 0, 7);
+  ctx.fill();
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = their + '88';
+  ctx.beginPath();
+  ctx.arc(50, 0, AH.GW / 2 + 4, 0, Math.PI);
+  ctx.stroke();
+  ctx.strokeStyle = mine + '88';
+  ctx.beginPath();
+  ctx.arc(50, AH.H, AH.GW / 2 + 4, Math.PI, 2 * Math.PI);
+  ctx.stroke();
   // goal slots
   const slot = y => {
-    rrect(c, 50 - AH.GW / 2, y, AH.GW, 3.4, 1.4);
-    c.fillStyle = '#07132A';
-    c.fill();
-    c.fillStyle = 'rgba(255,255,255,.12)';
-    c.fillRect(50 - AH.GW / 2 + 1.5, y + (y < 0 ? 2.6 : 0.3), AH.GW - 3, 0.4);
+    rrect(ctx, 50 - AH.GW / 2, y, AH.GW, 3.4, 1.4);
+    ctx.fillStyle = '#07132A';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    ctx.fillRect(50 - AH.GW / 2 + 1.5, y + (y < 0 ? 2.6 : 0.3), AH.GW - 3, 0.4);
   };
   slot(-3.2);
   slot(AH.H - 0.2);
-  AH.art = { key, c: L };
-  return L;
+  AH.art = { key, c: layer };
+  return layer;
 }
-function ahDraw(T) {
-  const S = AHS,
-    g = cur(),
-    cv = S.cv;
-  if (!cv || !g) return;
-  const c = cv.getContext('2d'),
-    k = S.k * S.dpr,
-    VH = S.VH;
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  ahLayout(S);
-  const art = ahArt(S);
+function ahDraw(THREE) {
+  const state = AHS,
+    game = cur(),
+    canvas = state.cv;
+  if (!canvas || !game) return;
+  const ctx = canvas.getContext('2d'),
+    k = state.k * state.dpr,
+    viewHeight = state.VH;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ahLayout(state);
+  const art = ahArt(state);
   // light canvas shake on a goal (the canvas content moves, never the page)
   let sx = 0,
     sy = 0;
   {
-    const e = (T - S.shk) / 320;
+    const e = (THREE - state.shk) / 320;
     if (e >= 0 && e < 1 && !LESS_MOTION) {
       const a = 1.3 * (1 - e);
-      sx = Math.sin(T * 0.09) * a;
-      sy = Math.cos(T * 0.11) * a;
+      sx = Math.sin(THREE * 0.09) * a;
+      sy = Math.cos(THREE * 0.11) * a;
     }
   }
-  c.drawImage(art, sx * k, sy * k);
-  const sc = S.sc,
-    ppu = k * sc;
-  c.setTransform(k * sc, 0, 0, k * sc, (S.ox + sx) * k, (S.oy + sy) * k);
+  ctx.drawImage(art, sx * k, sy * k);
+  const scene = state.sc,
+    ppu = k * scene;
+  ctx.setTransform(k * scene, 0, 0, k * scene, (state.ox + sx) * k, (state.oy + sy) * k);
   const F = y => (ahFlip() ? AH.H - y : y),
     FX = x => (ahFlip() ? AH.W - x : x);
   // goal flash on the end that was scored on
-  for (const f of S.fx) {
-    const e = (T - f.t) / 700;
+  for (const f of state.fx) {
+    const e = (THREE - f.t) / 700;
     if (e < 0 || e > 1) continue;
     const top = f.who === me,
       y0 = top ? 0 : AH.H,
-      gg = c.createLinearGradient(0, y0, 0, top ? 45 : AH.H - 45);
-    gg.addColorStop(0, PCOL[f.who] + 'aa');
-    gg.addColorStop(1, PCOL[f.who] + '00');
-    c.globalAlpha = 1 - e;
-    c.fillStyle = gg;
-    c.fillRect(0, top ? 0 : AH.H - 45, AH.W, 45);
-    c.globalAlpha = 1;
+      gradient = ctx.createLinearGradient(0, y0, 0, top ? 45 : AH.H - 45);
+    gradient.addColorStop(0, PCOL[f.who] + 'aa');
+    gradient.addColorStop(1, PCOL[f.who] + '00');
+    ctx.globalAlpha = 1 - e;
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, top ? 0 : AH.H - 45, AH.W, 45);
+    ctx.globalAlpha = 1;
   }
   /* puck: trail, shadow, body, rim. Drawn with its smoothing offset; drops back in after a goal */
-  const P = S.puck,
-    pxs = P.x + S.pe.x,
-    pys = P.y + S.pe.y,
-    spd = Math.hypot(P.vx, P.vy);
-  if (S.phase !== 'lobby' && pys > -AH.PR && pys < AH.H + AH.PR) {
+  const puck = state.puck,
+    pxs = puck.x + state.pe.x,
+    pys = puck.y + state.pe.y,
+    spd = Math.hypot(puck.vx, puck.vy);
+  if (state.phase !== 'lobby' && pys > -AH.PR && pys < AH.H + AH.PR) {
     if (spd > 70 && !LESS_MOTION) {
-      for (let i = 0; i < S.tr.length - 1; i++) {
-        const q = S.tr[i],
-          a = ((i + 1) / S.tr.length) * 0.22 * Math.min(1, (spd - 70) / 80);
-        c.globalAlpha = a;
-        c.fillStyle = '#3A6FD8';
-        c.beginPath();
-        c.arc(FX(q.x + S.pe.x), F(q.y + S.pe.y), AH.PR * (0.6 + (0.4 * i) / S.tr.length), 0, 7);
-        c.fill();
+      for (let i = 0; i < state.tr.length - 1; i++) {
+        const q = state.tr[i],
+          a = ((i + 1) / state.tr.length) * 0.22 * Math.min(1, (spd - 70) / 80);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = '#3A6FD8';
+        ctx.beginPath();
+        ctx.arc(FX(q.x + state.pe.x), F(q.y + state.pe.y), AH.PR * (0.6 + (0.4 * i) / state.tr.length), 0, 7);
+        ctx.fill();
       }
-      c.globalAlpha = 1;
+      ctx.globalAlpha = 1;
     }
-    const de = (T - S.drop) / 260,
-      ds = de < 0 ? 0 : de < 1 ? 1.5 - 0.5 * ahEase(de) : 1;
+    const sinceDrop = (THREE - state.drop) / 260,
+      ds = sinceDrop < 0 ? 0 : sinceDrop < 1 ? 1.5 - 0.5 * ahEase(sinceDrop) : 1;
     if (ds > 0) {
-      const X = FX(pxs),
-        Y = F(pys),
+      const puckX = FX(pxs),
+        puckY = F(pys),
         r = AH.PR * ds;
-      c.globalAlpha = de < 1 ? Math.min(1, de * 2.5) : 1;
-      c.fillStyle = 'rgba(0,20,60,.2)';
-      c.beginPath();
-      c.ellipse(X + 0.7, Y + 1.1, r, r * 0.9, 0, 0, 7);
-      c.fill();
-      c.fillStyle = '#1E2233';
-      c.beginPath();
-      c.arc(X, Y, r, 0, 7);
-      c.fill();
-      c.strokeStyle = '#4A5070';
-      c.lineWidth = 0.7;
-      c.beginPath();
-      c.arc(X, Y, r * 0.62, 0, 7);
-      c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.16)';
-      c.beginPath();
-      c.arc(X - r * 0.3, Y - r * 0.35, r * 0.32, 0, 7);
-      c.fill();
+      ctx.globalAlpha = sinceDrop < 1 ? Math.min(1, sinceDrop * 2.5) : 1;
+      ctx.fillStyle = 'rgba(0,20,60,.2)';
+      ctx.beginPath();
+      ctx.ellipse(puckX + 0.7, puckY + 1.1, r, r * 0.9, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#1E2233';
+      ctx.beginPath();
+      ctx.arc(puckX, puckY, r, 0, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#4A5070';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.arc(puckX, puckY, r * 0.62, 0, 7);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.16)';
+      ctx.beginPath();
+      ctx.arc(puckX - r * 0.3, puckY - r * 0.35, r * 0.32, 0, 7);
+      ctx.fill();
       if (spd > 120 && !LESS_MOTION) {
-        c.strokeStyle = 'rgba(255,214,10,' + (Math.min(1, (spd - 120) / 70) * 0.7).toFixed(2) + ')';
-        c.lineWidth = 0.8;
-        c.beginPath();
-        c.arc(X, Y, r + 0.9, 0, 7);
-        c.stroke();
+        ctx.strokeStyle = 'rgba(255,214,10,' + (Math.min(1, (spd - 120) / 70) * 0.7).toFixed(2) + ')';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(puckX, puckY, r + 0.9, 0, 7);
+        ctx.stroke();
       }
-      c.globalAlpha = 1;
+      ctx.globalAlpha = 1;
     }
   }
   /* mallets with the player's face on the knob */
   const mal = (M, p, who) => {
     const x = FX(M.x),
       y = F(M.y),
-      sq = (T - S.sq[who]) / 160,
-      pr = who === 'm' && S.down ? 1.1 : 1,
+      sq = (THREE - state.sq[who]) / 160,
+      pr = who === 'm' && state.down ? 1.1 : 1,
       s = pr * (sq >= 0 && sq < 1 ? 1 + 0.1 * Math.sin(sq * Math.PI) : 1),
-      R = AH.MR * s,
-      ghost = who === 'o' && S.live && !S.ohere;
-    if (ghost) c.globalAlpha = 0.4;
-    c.fillStyle = 'rgba(0,20,60,.22)';
-    c.beginPath();
-    c.ellipse(x + 0.9, y + 1.6, R, R * 0.92, 0, 0, 7);
-    c.fill();
-    c.fillStyle = PCOL[p];
-    c.beginPath();
-    c.arc(x, y, R, 0, 7);
-    c.fill();
-    c.fillStyle = 'rgba(0,0,0,.18)';
-    c.beginPath();
-    c.arc(x, y, R, 0, 7);
-    c.arc(x, y, R * 0.86, 0, 7, true);
-    c.fill();
-    c.fillStyle = 'rgba(255,255,255,.38)';
-    c.beginPath();
-    c.arc(x, y, R * 0.78, 0, 7);
-    c.fill();
-    c.fillStyle = PCOL[p];
-    c.beginPath();
-    c.arc(x, y, R * 0.66, 0, 7);
-    c.fill();
-    c.fillStyle = 'rgba(255,255,255,.92)';
-    c.beginPath();
-    c.arc(x, y, R * 0.56, 0, 7);
-    c.fill();
-    const md = S.mood[p],
-      mt = (T - md.t) / 1000,
-      mood = mt < 1.4 ? md.m : S.phase === 'over' ? md.m : '';
-    ahFace(c, p, mood, x, y + R * 0.02, R * 0.47, mt, ppu * 1);
-    c.globalAlpha = 1;
+      radius = AH.MR * s,
+      ghost = who === 'o' && state.live && !state.ohere;
+    if (ghost) ctx.globalAlpha = 0.4;
+    ctx.fillStyle = 'rgba(0,20,60,.22)';
+    ctx.beginPath();
+    ctx.ellipse(x + 0.9, y + 1.6, radius, radius * 0.92, 0, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = PCOL[p];
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 7);
+    ctx.arc(x, y, radius * 0.86, 0, 7, true);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.38)';
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.78, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = PCOL[p];
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.66, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.56, 0, 7);
+    ctx.fill();
+    const md = state.mood[p],
+      mt = (THREE - md.t) / 1000,
+      mood = mt < 1.4 ? md.m : state.phase === 'over' ? md.m : '';
+    ahFace(ctx, p, mood, x, y + radius * 0.02, radius * 0.47, mt, ppu * 1);
+    ctx.globalAlpha = 1;
   };
-  mal(S.o, other(me), 'o');
-  mal(S.m, me, 'm');
+  mal(state.o, other(me), 'o');
+  mal(state.m, me, 'm');
   // sparks
-  S.sp = S.sp.filter(q => T - q.t < q.l);
-  for (const q of S.sp) {
-    const e = (T - q.t) / q.l,
-      dt = (T - q.t) / 1000,
+  state.sp = state.sp.filter(q => THREE - q.t < q.l);
+  for (const q of state.sp) {
+    const e = (THREE - q.t) / q.l,
+      dt = (THREE - q.t) / 1000,
       x = q.x + q.vx * dt * (1 - e * 0.5),
       y = q.y + q.vy * dt * (1 - e * 0.5);
-    c.globalAlpha = 1 - e;
-    c.fillStyle = q.c || '#FFD60A';
+    ctx.globalAlpha = 1 - e;
+    ctx.fillStyle = q.c || '#FFD60A';
     if (q.scr) {
-      c.fillRect(x - 0.7, y - 0.7, 1.5, 1.5);
+      ctx.fillRect(x - 0.7, y - 0.7, 1.5, 1.5);
     } else {
-      c.beginPath();
-      c.arc(FX(x), F(y), 0.55 * (1 - e) + 0.2, 0, 7);
-      c.fill();
+      ctx.beginPath();
+      ctx.arc(FX(x), F(y), 0.55 * (1 - e) + 0.2, 0, 7);
+      ctx.fill();
     }
-    c.globalAlpha = 1;
+    ctx.globalAlpha = 1;
   }
   // GOAL! pop
-  for (const f of S.fx) {
-    const e = (T - f.t) / 1000;
+  for (const f of state.fx) {
+    const e = (THREE - f.t) / 1000;
     if (e < 0 || e > 1.1) continue;
     const s = ahBack(e / 0.28) * (e > 0.85 ? 1 - ((e - 0.85) / 0.25) * 0.3 : 1);
-    c.save();
-    c.translate(50, AH.H / 2);
-    c.scale(s, s);
-    c.globalAlpha = e > 0.85 ? Math.max(0, 1 - (e - 0.85) / 0.25) : 1;
-    c.font = mgFont(15, 900);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.lineJoin = 'round';
-    c.lineWidth = 3.2;
-    c.strokeStyle = '#fff';
-    c.strokeText('GOAL!', 0, 0);
-    c.fillStyle = PCOL[f.who];
-    c.fillText('GOAL!', 0, 0);
-    c.restore();
-    c.globalAlpha = 1;
+    ctx.save();
+    ctx.translate(50, AH.H / 2);
+    ctx.scale(s, s);
+    ctx.globalAlpha = e > 0.85 ? Math.max(0, 1 - (e - 0.85) / 0.25) : 1;
+    ctx.font = mgFont(15, 900);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = '#fff';
+    ctx.strokeText('GOAL!', 0, 0);
+    ctx.fillStyle = PCOL[f.who];
+    ctx.fillText('GOAL!', 0, 0);
+    ctx.restore();
+    ctx.globalAlpha = 1;
   }
-  S.fx = S.fx.filter(f => T - f.t < 1200);
+  state.fx = state.fx.filter(f => THREE - f.t < 1200);
   /* HUD bands (full-width units) */
-  c.setTransform(k, 0, 0, k, sx * k, sy * k);
-  const op = other(me),
-    hud = (p, yc, isMe) => {
-      const ft = (T - S.pop[p]) / 450,
+  ctx.setTransform(k, 0, 0, k, sx * k, sy * k);
+  const opponent = other(me),
+    hud = (seat, yc, isMe) => {
+      const ft = (THREE - state.pop[seat]) / 450,
         ps = ft >= 0 && ft < 1 ? 1 + 0.45 * Math.sin(Math.PI * Math.min(1, ft * 1.4)) * (1 - ft) : 1,
-        md = S.mood[p],
-        mt = (T - md.t) / 1000,
-        mood = mt < 1.4 ? md.m : S.phase === 'over' ? md.m : '';
+        md = state.mood[seat],
+        mt = (THREE - md.t) / 1000,
+        mood = mt < 1.4 ? md.m : state.phase === 'over' ? md.m : '';
       const fx = isMe ? 24 : 24,
-        fr = Math.min(5.2, (isMe ? S.bandB : S.bandT) * 0.36);
-      c.fillStyle = 'rgba(255,255,255,.95)';
-      c.beginPath();
-      c.arc(fx, yc, fr + 0.7, 0, 7);
-      c.fill();
-      c.fillStyle = PCOL[p];
-      c.beginPath();
-      c.arc(fx, yc, fr, 0, 7);
-      c.fill();
-      ahFace(c, p, mood, fx, yc + fr * 0.05, fr * 0.92, mt, k);
-      c.font = mgFont(3.7, 900);
-      c.textAlign = 'left';
-      c.textBaseline = 'middle';
-      c.fillStyle = '#2A2D3A';
-      c.fillText(isMe ? 'You' : String(nameOf(p)).slice(0, 12), fx + fr + 2.6, yc);
-      const sv = isMe ? S.otaken : S.taken;
-      c.save();
-      c.translate(76, yc);
-      c.scale(ps, ps);
-      rrect(c, -6.5, -4.6, 13, 9.2, 4.6);
-      c.fillStyle = PCOL[p];
-      c.fill();
-      c.font = mgFont(6.6, 900);
-      c.textAlign = 'center';
-      c.fillStyle = '#fff';
-      c.fillText(String(sv), 0, 0.4);
-      c.restore();
+        flameRadius = Math.min(5.2, (isMe ? state.bandB : state.bandT) * 0.36);
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath();
+      ctx.arc(fx, yc, flameRadius + 0.7, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = PCOL[seat];
+      ctx.beginPath();
+      ctx.arc(fx, yc, flameRadius, 0, 7);
+      ctx.fill();
+      ahFace(ctx, seat, mood, fx, yc + flameRadius * 0.05, flameRadius * 0.92, mt, k);
+      ctx.font = mgFont(3.7, 900);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#2A2D3A';
+      ctx.fillText(isMe ? 'You' : String(nameOf(seat)).slice(0, 12), fx + flameRadius + 2.6, yc);
+      const sv = isMe ? state.otaken : state.taken;
+      ctx.save();
+      ctx.translate(76, yc);
+      ctx.scale(ps, ps);
+      rrect(ctx, -6.5, -4.6, 13, 9.2, 4.6);
+      ctx.fillStyle = PCOL[seat];
+      ctx.fill();
+      ctx.font = mgFont(6.6, 900);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(String(sv), 0, 0.4);
+      ctx.restore();
     };
-  hud(op, Math.max(5.5, (S.bandT - 3 * S.sc) / 2 + 0.8), false);
-  hud(me, VH - (S.bandB - 3 * S.sc) / 2, true);
+  hud(opponent, Math.max(5.5, (state.bandT - 3 * state.sc) / 2 + 0.8), false);
+  hud(me, viewHeight - (state.bandB - 3 * state.sc) / 2, true);
   // centre captions
-  const mid = S.oy + (AH.H * S.sc) / 2,
+  const mid = state.oy + (AH.H * state.sc) / 2,
     cap = (txt, y, f, col) => {
-      c.font = mgFont(f || 4, 900);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.lineJoin = 'round';
-      c.lineWidth = f > 8 ? 2.4 : 1.3;
-      c.strokeStyle = 'rgba(255,255,255,.95)';
-      c.strokeText(txt, 50, y);
-      c.fillStyle = col || '#1E2233';
-      c.fillText(txt, 50, y);
+      ctx.font = mgFont(f || 4, 900);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = f > 8 ? 2.4 : 1.3;
+      ctx.strokeStyle = 'rgba(255,255,255,.95)';
+      ctx.strokeText(txt, 50, y);
+      ctx.fillStyle = col || '#1E2233';
+      ctx.fillText(txt, 50, y);
     };
   const pill = (txt, y, col) => {
-    c.font = mgFont(3.4, 900);
-    const w = c.measureText(txt).width + 8;
-    rrect(c, 50 - w / 2, y - 4, w, 8, 4);
-    c.fillStyle = col || 'rgba(14,30,60,.88)';
-    c.fill();
-    c.fillStyle = '#fff';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(txt, 50, y + 0.2);
+    ctx.font = mgFont(3.4, 900);
+    const textWidth = ctx.measureText(txt).width + 8;
+    rrect(ctx, 50 - textWidth / 2, y - 4, textWidth, 8, 4);
+    ctx.fillStyle = col || 'rgba(14,30,60,.88)';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, 50, y + 0.2);
   };
-  if (S.phase === 'lobby') {
-    const dots = '.'.repeat(1 + (Math.floor(T / 400) % 3));
+  if (state.phase === 'lobby') {
+    const dots = '.'.repeat(1 + (Math.floor(THREE / 400) % 3));
     pill(
-      S.live && S.ohere && T - S.ot < 4000 && S.ord === false
-        ? `${String(nameOf(op))} is reading How to play` + dots
-        : `Waiting for ${String(nameOf(op))} to open it` + dots,
+      state.live && state.ohere && THREE - state.ot < 4000 && state.ord === false
+        ? `${String(nameOf(opponent))} is reading How to play` + dots
+        : `Waiting for ${String(nameOf(opponent))} to open it` + dots,
       mid - 20,
     );
-  } else if (S.phase === 'count') {
-    const rem = (S.goAt - T) / 1000,
+  } else if (state.phase === 'count') {
+    const rem = (state.goAt - THREE) / 1000,
       n = Math.ceil(rem),
       fr = 1 - (rem - Math.floor(rem)),
       s = ahBack(Math.min(1, fr / 0.25));
-    c.save();
-    c.translate(50, mid - 22);
-    c.scale(s, s);
-    c.translate(-50, -(mid - 22));
+    ctx.save();
+    ctx.translate(50, mid - 22);
+    ctx.scale(s, s);
+    ctx.translate(-50, -(mid - 22));
     cap(String(n), mid - 22, 20, PCOL[me]);
-    c.restore();
-    if (S.otaken + S.taken === 0) pill('Drag to move your mallet', mid + 14);
-  } else if (S.phase === 'play' && T - S.goAt < 500) {
-    const e = (T - S.goAt) / 500;
-    c.globalAlpha = 1 - e;
-    c.save();
-    c.translate(50, mid - 22);
+    ctx.restore();
+    if (state.otaken + state.taken === 0) pill('Drag to move your mallet', mid + 14);
+  } else if (state.phase === 'play' && THREE - state.goAt < 500) {
+    const e = (THREE - state.goAt) / 500;
+    ctx.globalAlpha = 1 - e;
+    ctx.save();
+    ctx.translate(50, mid - 22);
     const s = 1 + 0.3 * e;
-    c.scale(s, s);
-    c.translate(-50, -(mid - 22));
+    ctx.scale(s, s);
+    ctx.translate(-50, -(mid - 22));
     cap('GO!', mid - 22, 16, PCOL[me]);
-    c.restore();
-    c.globalAlpha = 1;
+    ctx.restore();
+    ctx.globalAlpha = 1;
   }
-  if (S.live && (S.phase === 'play' || S.phase === 'count') && S.ot && T - S.ot > AH_SILENT)
-    pill(`${String(nameOf(op))} lost connection…`, mid + 14, 'rgba(229,50,43,.92)');
-  if (g.status === 'done') {
-    if (!S.res0) S.res0 = T + 700;
-    if (T >= S.res0) {
-      c.setTransform(k, 0, 0, k, 0, 0);
-      bwOverlay(c, VH, { k: 'res', t: (T - S.res0) / 1000, w: g.winner === me ? 'win' : 'lose' });
+  if (state.live && (state.phase === 'play' || state.phase === 'count') && state.ot && THREE - state.ot > AH_SILENT)
+    pill(`${String(nameOf(opponent))} lost connection…`, mid + 14, 'rgba(229,50,43,.92)');
+  if (game.status === 'done') {
+    if (!state.res0) state.res0 = THREE + 700;
+    if (THREE >= state.res0) {
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      bwOverlay(ctx, viewHeight, { k: 'res', t: (THREE - state.res0) / 1000, w: game.winner === me ? 'win' : 'lose' });
     }
-    if (!S.beat && T >= S.res0 + 350) {
-      S.beat = 1;
-      attempt(() => Reactions.winBeat(g));
-      if (S.endT > -1e8) {
-        const W = g.winner;
-        S.mood[W] = { m: (CH.get(W) || {}).win || 'cheer', t: T };
-        S.mood[W === 'p1' ? 'p2' : 'p1'] = { m: (CH.get(W === 'p1' ? 'p2' : 'p1') || {}).lose || 'pout', t: T };
+    if (!state.beat && THREE >= state.res0 + 350) {
+      state.beat = 1;
+      attempt(() => Reactions.winBeat(game));
+      if (state.endT > -1e8) {
+        const winner = game.winner;
+        state.mood[winner] = { m: (CH.get(winner) || {}).win || 'cheer', t: THREE };
+        state.mood[winner === 'p1' ? 'p2' : 'p1'] = {
+          m: (CH.get(winner === 'p1' ? 'p2' : 'p1') || {}).lose || 'pout',
+          t: THREE,
+        };
       }
     }
-  } else if (S.phase === 'play' && T % 1000 < 17) attempt(() => Reactions.warm(AH.MR * 0.47, ppu));
+  } else if (state.phase === 'play' && THREE % 1000 < 17) attempt(() => Reactions.warm(AH.MR * 0.47, ppu));
 }
 G.hockey = {
   title: 'Air Hockey',
@@ -1243,36 +1270,36 @@ G.hockey = {
     await create(base('hockey', { ah: { in: { [me]: 1 } } }));
   },
   /* practice: one phone vs the bot, never hand the phone to the other seat */
-  myMove: g => !practice && g.status === 'active' && !(g.ah && g.ah.in && g.ah.in[me]),
-  sub: g =>
-    g.status !== 'active'
+  myMove: game => !practice && game.status === 'active' && !(game.ah && game.ah.in && game.ah.in[me]),
+  sub: game =>
+    game.status !== 'active'
       ? 'Air Hockey'
-      : g.ah && g.ah.in && g.ah.in[other(me)] && !g.ah.in[me]
+      : game.ah && game.ah.in && game.ah.in[other(me)] && !game.ah.in[me]
         ? `${nameOf(other(me))} is waiting for you · live`
         : 'Live game · open it together',
-  resLine: g => {
-    const s = g.ah && g.ah.score;
-    if (!s) return '';
-    const w = g.winner,
-      l = w === 'p1' ? 'p2' : 'p1';
-    return `${s[w] || 0} – ${s[l] || 0}`;
+  resLine: game => {
+    const score = game.ah && game.ah.score;
+    if (!score) return '';
+    const winner = game.winner,
+      l = winner === 'p1' ? 'p2' : 'p1';
+    return `${score[winner] || 0} – ${score[l] || 0}`;
   },
-  view(g) {
-    return `<div class="cpstage ahstage"><div class="cvwrap ahwrap" id="ahhost"><canvas id="ahcv"></canvas></div><button class="cpmenu" data-act="home" aria-label="Back to Lavi Games"><i></i></button><button class="cpq" data-act="rules" aria-label="How to play">?</button>${g.status === 'done' ? `<div class="cpdone">${doneRow(g)}</div>` : ''}</div>`;
+  view(game) {
+    return `<div class="cpstage ahstage"><div class="cvwrap ahwrap" id="ahhost"><canvas id="ahcv"></canvas></div><button class="cpmenu" data-act="home" aria-label="Back to Lavi Games"><i></i></button><button class="cpq" data-act="rules" aria-label="How to play">?</button>${game.status === 'done' ? `<div class="cpdone">${doneRow(game)}</div>` : ''}</div>`;
   },
-  after(g) {
-    ahMount(g);
+  after(game) {
+    ahMount(game);
   },
-  async act(a, t, g) {
+  async act(a, t, game) {
     if (a === 'hockey-start' || a === 'hockey-again') return this.start();
   },
 };
 /* the character card waits for the final goal beat (GOAL!, then YOU WON/LOST box) */
-Reactions.hold('hockey', g => {
-  const S = AHS;
-  if (!S || S.id !== g.id || !document.getElementById('ahcv')) return false;
-  if (!S.endT) return true;
-  return performance.now() - S.endT < 1500;
+Reactions.hold('hockey', game => {
+  const state = AHS;
+  if (!state || state.id !== game.id || !document.getElementById('ahcv')) return false;
+  if (!state.endT) return true;
+  return performance.now() - state.endT < 1500;
 });
 /* hide the done row while the character card is up (class, not:has) */
 (() => {

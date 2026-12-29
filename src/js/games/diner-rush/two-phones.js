@@ -1,48 +1,48 @@
 /* Diner Rush: the shift that two phones share */
 /* live link */
-const netStart = (S, role) => {
-  S.net = { ...LiveLink.start(role), popn: 0, pn: 0, pl: [] };
-  S.phase = 'lobby';
+const netStart = (state, role) => {
+  state.net = { ...LiveLink.start(role), popn: 0, pn: 0, pl: [] };
+  state.phase = 'lobby';
   const gid = ARS.gid;
-  LiveLink.open(S, db => {
-    S.net.my = LiveLink.doc(db.doc('live/' + gid + '_' + me));
-    S.net.unsub = db.doc('live/' + gid + '_' + other(me)).onSnapshot(
+  LiveLink.open(state, db => {
+    state.net.my = LiveLink.doc(db.doc('live/' + gid + '_' + me));
+    state.net.unsub = db.doc('live/' + gid + '_' + other(me)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
-        if (d && d.dn && ARS && ARS.S === S) netIn(S, d);
+        if (d && d.dn && ARS && ARS.S === state) netIn(state, d);
       },
       () => {},
     );
   });
-  if (!ARS.kept) netSend(S, true); // a shift that goes on speaks once it is itself again
+  if (!ARS.kept) netSend(state, true); // a shift that goes on speaks once it is itself again
 };
-const snapOf = S =>
+const snapOf = state =>
   JSON.stringify({
-    W: D.lay(S).W,
-    t: +S.t.toFixed(2),
-    T: S.T,
-    sc: S.score,
-    st: S.stars,
-    lv: S.lvl,
-    lf: S.left,
-    sv: S.served,
-    L: S.L,
-    tab: S.tab,
-    pass: [0, 1, 2].map(j => S.pass[j] || null),
-    kit: S.kit.length,
-    pc: S.podCd > 0 ? 1 : 0,
-    dc: S.drinkCd > 0 ? 1 : 0,
-    tips: S.tips,
-    run: S.run,
-    sp: S.spill,
-    ph: S.phase,
-    go: S.net.goAt ? Math.max(0, S.net.goAt - performance.now()) : 0,
-    over: S.over ? 1 : 0,
-    cfg: S.cfg,
-    pops: S.net.pl,
-    fl: S.fl.map(F => ({
+    W: D.lay(state).W,
+    t: +state.t.toFixed(2),
+    T: state.T,
+    sc: state.score,
+    st: state.stars,
+    lv: state.lvl,
+    lf: state.left,
+    sv: state.served,
+    L: state.L,
+    tab: state.tab,
+    pass: [0, 1, 2].map(j => state.pass[j] || null),
+    kit: state.kit.length,
+    pc: state.podCd > 0 ? 1 : 0,
+    dc: state.drinkCd > 0 ? 1 : 0,
+    tips: state.tips,
+    run: state.run,
+    sp: state.spill,
+    ph: state.phase,
+    go: state.net.goAt ? Math.max(0, state.net.goAt - performance.now()) : 0,
+    over: state.over ? 1 : 0,
+    cfg: state.cfg,
+    pops: state.net.pl,
+    fl: state.fl.map(F => ({
       x: +F.x.toFixed(1),
-      y: +(F.y * S.H).toFixed(1),
+      y: +(F.y * state.H).toFixed(1),
       hand: F.hand,
       dish: F.dish,
       drink: F.drink,
@@ -54,112 +54,116 @@ const snapOf = S =>
       q: F.q.map(q => ({ k: q.k, i: q.i == null ? -1 : q.i, j: q.j == null ? -1 : q.j, clr: q.clr ? 1 : 0 })),
     })),
   });
-const netSend = (S, force) => {
-  const N = S.net;
-  if (!N || !N.my) return;
-  const n = performance.now(),
-    host = N.role === 'host';
-  if (!force && n - N.last < (host ? 150 : 900)) return;
-  N.last = n;
+const netSend = (state, force) => {
+  const net = state.net;
+  if (!net || !net.my) return;
+  const time = performance.now(),
+    host = net.role === 'host';
+  if (!force && time - net.last < (host ? 150 : 900)) return;
+  net.last = time;
   attempt(() =>
-    N.my
+    net.my
       .set(
         host
-          ? { dn: 1, host: 1, on: S.phase === 'lobby' ? 0 : 1, lv: S.cfg.lv, at: now(), s: snapOf(S) }
+          ? { dn: 1, host: 1, on: state.phase === 'lobby' ? 0 : 1, lv: state.cfg.lv, at: now(), s: snapOf(state) }
           : {
               dn: 1,
               host: 0,
-              sid: N.sid,
+              sid: net.sid,
               at: now(),
-              acts: JSON.stringify(N.out),
+              acts: JSON.stringify(net.out),
               up: JSON.stringify(window.dinerSharedUpgrades ? dinerSharedUpgrades() : dnProg().up || {}),
             },
       )
       .catch(() => {}),
   );
 };
-const netIn = (S, d) => {
-  const N = S.net,
-    fresh = !d.bye && Math.abs(now() - d.at) < 8000;
-  if (N.role === 'host') {
-    if (d.host) {
+const netIn = (state, packet) => {
+  const net = state.net,
+    fresh = !packet.bye && Math.abs(now() - packet.at) < 8000;
+  if (net.role === 'host') {
+    if (packet.host) {
       // we both started one: p2 gives way and joins p1
-      if (fresh && LiveLink.givesWay(S.phase === 'lobby', d)) {
-        N.role = 'guest';
+      if (fresh && LiveLink.givesWay(state.phase === 'lobby', packet)) {
+        net.role = 'guest';
         if (ARS.dn) ARS.dn.role = 'guest';
-        S.meI = 1;
-        S.fl[0].who = other(me);
-        S.fl[1].who = me;
-        S.q = S.fl[1].q;
-        netSend(S, true);
+        state.meI = 1;
+        state.fl[0].who = other(me);
+        state.fl[1].who = me;
+        state.q = state.fl[1].q;
+        netSend(state, true);
       }
       return;
     }
     if (!fresh) return;
-    N.ot = performance.now();
-    if (d.up && !N.gup) {
-      N.gup = 1;
+    net.ot = performance.now();
+    if (packet.up && !net.gup) {
+      net.gup = 1;
       attempt(() => {
-        const u = JSON.parse(d.up);
-        S.fl[1].up = u;
+        const u = JSON.parse(packet.up);
+        state.fl[1].up = u;
         (window.dinerRestaurantUpgrades || ['oven', 'snack', 'coffee', 'sign', 'menu']).forEach(
-          k => (S.up[k] = Math.max(S.up[k] || 0, u[k] || 0)),
+          dinerRestaurantUpgrade =>
+            (state.up[dinerRestaurantUpgrade] = Math.max(
+              state.up[dinerRestaurantUpgrade] || 0,
+              u[dinerRestaurantUpgrade] || 0,
+            )),
         );
-        window.dinerMergeEquipment?.(S, u);
+        window.dinerMergeEquipment?.(state, u);
       });
     }
     let acts = [];
-    attempt(() => (acts = JSON.parse(d.acts || '[]')));
-    LiveLink.meet(N, d, acts);
-    if (S.phase !== 'play') return;
-    acts.forEach(a => {
-      if (a.n > N.seen) {
-        N.seen = a.n;
-        doAct(S, a, 1);
+    attempt(() => (acts = JSON.parse(packet.acts || '[]')));
+    LiveLink.meet(net, packet, acts);
+    if (state.phase !== 'play') return;
+    acts.forEach(act => {
+      if (act.n > net.seen) {
+        net.seen = act.n;
+        doAct(state, act, 1);
       }
     });
     return;
   }
-  if (!d.host || !d.s) return;
-  if (d.bye) N.gone = 1;
-  else N.gone = 0;
-  N.ot = performance.now();
+  if (!packet.host || !packet.s) return;
+  if (packet.bye) net.gone = 1;
+  else net.gone = 0;
+  net.ot = performance.now();
   let z;
   try {
-    z = JSON.parse(d.s);
+    z = JSON.parse(packet.s);
   } catch (_) {
     return;
   }
-  const selId = S.sel >= 0 && S.L[S.sel] ? S.L[S.sel].id : null;
-  if (!S.cfg || S.cfg.lv !== z.cfg.lv || S.tab.length !== z.tab.length) S.cfg = z.cfg;
-  const sx = D.lay(S).W / z.W;
-  S.t = z.t;
-  S.T = z.T;
-  S.score = z.sc;
-  S.stars = z.st;
-  S.lvl = z.lv;
-  S.left = z.lf;
-  S.served = z.sv;
-  S.L = z.L;
-  S.tab = z.tab;
-  S.pass = z.pass;
-  S.kit = Array(z.kit).fill(0);
-  S.podCd = z.pc;
-  S.drinkCd = z.dc;
-  S.tips = z.tips;
-  S.run = (z.run || []).map(r => Object.assign(r, { x: r.x * sx }));
-  S.spill = (z.sp || []).map(r => Object.assign(r, { x: r.x * sx }));
-  S.phase = z.ph;
-  N.go = z.go;
+  const selId = state.sel >= 0 && state.L[state.sel] ? state.L[state.sel].id : null;
+  if (!state.cfg || state.cfg.lv !== z.cfg.lv || state.tab.length !== z.tab.length) state.cfg = z.cfg;
+  const sx = D.lay(state).W / z.W;
+  state.t = z.t;
+  state.T = z.T;
+  state.score = z.sc;
+  state.stars = z.st;
+  state.lvl = z.lv;
+  state.left = z.lf;
+  state.served = z.sv;
+  state.L = z.L;
+  state.tab = z.tab;
+  state.pass = z.pass;
+  state.kit = Array(z.kit).fill(0);
+  state.podCd = z.pc;
+  state.drinkCd = z.dc;
+  state.tips = z.tips;
+  state.run = (z.run || []).map(r => Object.assign(r, { x: r.x * sx }));
+  state.spill = (z.sp || []).map(r => Object.assign(r, { x: r.x * sx }));
+  state.phase = z.ph;
+  net.go = z.go;
   z.fl.forEach((f, k) => {
-    let F = S.fl[k];
+    let F = state.fl[k];
     if (!F) {
-      F = S.fl[k] = mkF(k, f.who);
+      F = state.fl[k] = mkF(k, f.who);
       F.x = f.x * sx;
-      F.y = f.y / S.H;
+      F.y = f.y / state.H;
     }
     F.tx = f.x * sx;
-    F.ty = f.y / S.H;
+    F.ty = f.y / state.H;
     if (Math.abs(F.tx - F.x) > 40) {
       F.x = F.tx;
       F.y = F.ty;
@@ -174,70 +178,77 @@ const netIn = (S, d) => {
     F.who = f.who;
     F.q = f.q;
   });
-  S.flo = S.fl[0];
-  S.q = S.fl[1] ? S.fl[1].q : [];
-  S.sel = selId != null ? S.L.findIndex(c => c.id === selId) : -1;
-  if (S.drag) {
-    if (S.sel < 0) S.drag = null;
-    else S.drag.i = S.sel;
+  state.flo = state.fl[0];
+  state.q = state.fl[1] ? state.fl[1].q : [];
+  state.sel = selId != null ? state.L.findIndex(c => c.id === selId) : -1;
+  if (state.drag) {
+    if (state.sel < 0) state.drag = null;
+    else state.drag.i = state.sel;
   }
-  (z.pops || []).forEach(p => {
-    if (p.n > N.popn) {
-      N.popn = p.n;
-      (S.dp = S.dp || []).push({ s: p.s, x: p.x * sx, y: p.y, col: p.col, big: p.big, t: performance.now() });
+  (z.pops || []).forEach(pop => {
+    if (pop.n > net.popn) {
+      net.popn = pop.n;
+      (state.dp = state.dp || []).push({
+        s: pop.s,
+        x: pop.x * sx,
+        y: pop.y,
+        col: pop.col,
+        big: pop.big,
+        t: performance.now(),
+      });
     }
   });
-  if (z.over) S.over = true;
+  if (z.over) state.over = true;
 };
 /* returns true when this phone should run the game itself */
-const netStep = (S, dt) => {
-  const N = S.net,
-    n = performance.now();
-  if (N.role === 'guest') {
-    if (S.phase !== 'play') S.t = 0;
-    S.fl.forEach(F => {
-      if (F.tx == null) return;
+const netStep = (state, dt) => {
+  const net = state.net,
+    now = performance.now();
+  if (net.role === 'guest') {
+    if (state.phase !== 'play') state.t = 0;
+    state.fl.forEach(server => {
+      if (server.tx == null) return;
       const k = Math.min(1, dt * 12);
-      F.x += (F.tx - F.x) * k;
-      F.y += (F.ty - F.y) * k;
+      server.x += (server.tx - server.x) * k;
+      server.y += (server.ty - server.y) * k;
     });
-    netSend(S);
+    netSend(state);
     return false;
   }
-  if (S.phase === 'lobby') {
-    S.t = 0;
-    if (N.ot && n - N.ot < 4000) {
-      S.phase = 'count';
-      N.goAt = n + 3000;
+  if (state.phase === 'lobby') {
+    state.t = 0;
+    if (net.ot && now - net.ot < 4000) {
+      state.phase = 'count';
+      net.goAt = now + 3000;
     }
-    netSend(S);
+    netSend(state);
     return false;
   }
-  if (S.phase === 'count') {
-    S.t = 0;
-    if (n >= N.goAt) {
-      S.phase = 'play';
-      N.goAt = 0;
+  if (state.phase === 'count') {
+    state.t = 0;
+    if (now >= net.goAt) {
+      state.phase = 'play';
+      net.goAt = 0;
     }
-    netSend(S);
+    netSend(state);
     return false;
   }
-  netSend(S);
+  netSend(state);
   return true;
 };
-const netStop = S => {
-  const N = S && S.net;
-  if (!N) return;
-  attempt(() => N.unsub?.());
-  attempt(() => N.my && N.my.bye({ dn: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
-  S.net = null;
+const netStop = state => {
+  const net = state && state.net;
+  if (!net) return;
+  attempt(() => net.unsub?.());
+  attempt(() => net.my && net.my.bye({ dn: 1, host: net.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
+  state.net = null;
 };
 
-window.dnPopForBoth = (S, s, x, y, col, big) => {
-  window.dnPopOne(S, s, x, y, col, big);
-  const N = S.net;
-  if (N && N.role === 'host') {
-    N.pl.push({ n: ++N.pn, s, x, y, col: col || null, big: big ? 1 : 0 });
-    if (N.pl.length > 10) N.pl.shift();
+window.dnPopForBoth = (state, s, x, y, col, big) => {
+  window.dnPopOne(state, s, x, y, col, big);
+  const net = state.net;
+  if (net && net.role === 'host') {
+    net.pl.push({ n: ++net.pn, s, x, y, col: col || null, big: big ? 1 : 0 });
+    if (net.pl.length > 10) net.pl.shift();
   }
 };

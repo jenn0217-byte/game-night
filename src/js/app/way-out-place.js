@@ -4,7 +4,7 @@
  */
 window.GNXD =
   window.GNXD ||
-  function (X, spotsFn) {
+  function (element, spotsFn) {
     const SP0 = [
       { l: 10, t: 10 },
       { l: 10, t: 64 },
@@ -14,53 +14,53 @@ window.GNXD =
     ];
     const TXT =
       /^(IMG|SVG|svg|BUTTON|INPUT|A|LABEL|B|I|SPAN|SMALL|P|H1|H2|H3|H4|STRONG|EM|path|circle|rect|text|use|g)$/;
-    function faint(el, w) {
-      for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
-        const s = w.getComputedStyle(e);
-        if (s.visibility === 'hidden' || +s.opacity < 0.15 || s.display === 'none') return true;
+    function faint(element, defaultView) {
+      for (let e = element; e && e.nodeType === 1; e = e.parentElement) {
+        const style = defaultView.getComputedStyle(e);
+        if (style.visibility === 'hidden' || +style.opacity < 0.15 || style.display === 'none') return true;
       }
       return false;
     }
     function hit(doc, x, y, d) {
-      const w = doc.defaultView,
-        A = w.innerWidth * w.innerHeight;
-      for (const el of doc.elementsFromPoint(x, y)) {
-        if (faint(el, w)) continue;
-        if (el.tagName === 'IFRAME') {
+      const defaultView = doc.defaultView,
+        A = defaultView.innerWidth * defaultView.innerHeight;
+      for (const element of doc.elementsFromPoint(x, y)) {
+        if (faint(element, defaultView)) continue;
+        if (element.tagName === 'IFRAME') {
           if (d < 2)
             try {
-              const r = el.getBoundingClientRect(),
-                cd = el.contentDocument;
-              if (cd) return hit(cd, x - r.left, y - r.top, d + 1);
-            } catch (e) {
-              report(e);
+              const rect = element.getBoundingClientRect(),
+                contentDocument = element.contentDocument;
+              if (contentDocument) return hit(contentDocument, x - rect.left, y - rect.top, d + 1);
+            } catch (error) {
+              report(error);
             }
           return false;
         }
-        if (/^(CANVAS|HTML|BODY|VIDEO)$/.test(el.tagName)) return false;
-        if (TXT.test(el.tagName)) return true;
-        for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) return true;
-        const s = w.getComputedStyle(el),
-          r = el.getBoundingClientRect();
-        if (r.width * r.height > 0.25 * A) {
-          if (s.backgroundImage !== 'none' || !/rgba\(.*, 0\)$/.test(s.backgroundColor)) return false;
+        if (/^(CANVAS|HTML|BODY|VIDEO)$/.test(element.tagName)) return false;
+        if (TXT.test(element.tagName)) return true;
+        for (const node of element.childNodes) if (node.nodeType === 3 && node.textContent.trim()) return true;
+        const style = defaultView.getComputedStyle(element),
+          rect = element.getBoundingClientRect();
+        if (rect.width * rect.height > 0.25 * A) {
+          if (style.backgroundImage !== 'none' || !/rgba\(.*, 0\)$/.test(style.backgroundColor)) return false;
           continue;
         } // a stage or a big panel: fine to sit on
-        if (s.backgroundImage !== 'none') return true;
-        const m = /rgba?\(([^)]+)\)/.exec(s.backgroundColor);
-        if (m) {
-          const a = m[1].split(',')[3];
+        if (style.backgroundImage !== 'none') return true;
+        const match = /rgba?\(([^)]+)\)/.exec(style.backgroundColor);
+        if (match) {
+          const a = match[1].split(',')[3];
           if (a === undefined || +a > 0.3) return true;
         }
       }
       return false;
     }
     function busy(sp) {
-      const W = innerWidth,
-        H = innerHeight,
+      const screenWidth = innerWidth,
+        screenHeight = innerHeight,
         z = 44,
-        x0 = sp.l != null ? sp.l : W - sp.r - z,
-        y0 = sp.t != null ? sp.t : H - sp.b - z;
+        x0 = sp.l != null ? sp.l : screenWidth - sp.r - z,
+        y0 = sp.t != null ? sp.t : screenHeight - sp.b - z;
       for (const [fx, fy] of [
         [0.5, 0.5],
         [-0.1, -0.1],
@@ -73,44 +73,44 @@ window.GNXD =
         if (hit(document, x0 + fx * z, y0 + fy * z, 0)) return true;
       return false;
     }
-    let SP = SP0;
+    let startPage = SP0;
     const key = sp => JSON.stringify(sp);
     function spots() {
       try {
         const a = spotsFn && spotsFn();
         if (a && a.length) return a;
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
       return SP0;
     }
     function put(sp) {
-      X.style.left = sp.l != null ? `calc(${sp.l}px + env(safe-area-inset-left,0px))` : 'auto';
-      X.style.right = sp.r != null ? `calc(${sp.r}px + env(safe-area-inset-right,0px))` : 'auto';
-      X.style.top = sp.t != null ? `calc(${sp.t}px + env(safe-area-inset-top,0px))` : 'auto';
-      X.style.bottom = sp.b != null ? `calc(${sp.b}px + env(safe-area-inset-bottom,0px))` : 'auto';
-      X.dataset.nrx = key(sp);
+      element.style.left = sp.l != null ? `calc(${sp.l}px + env(safe-area-inset-left,0px))` : 'auto';
+      element.style.right = sp.r != null ? `calc(${sp.r}px + env(safe-area-inset-right,0px))` : 'auto';
+      element.style.top = sp.t != null ? `calc(${sp.t}px + env(safe-area-inset-top,0px))` : 'auto';
+      element.style.bottom = sp.b != null ? `calc(${sp.b}px + env(safe-area-inset-bottom,0px))` : 'auto';
+      element.dataset.nrx = key(sp);
     }
-    SP = spots();
-    let cur = SP[0],
+    startPage = spots();
+    let cur = startPage[0],
       bad = 0;
     function check() {
-      if (X.hidden || (X.offsetParent === null && getComputedStyle(X).position !== 'fixed')) return;
-      const pe = X.style.pointerEvents;
-      X.style.pointerEvents = 'none';
-      const vis = X.style.visibility;
-      X.style.visibility = 'hidden';
+      if (element.hidden || (element.offsetParent === null && getComputedStyle(element).position !== 'fixed')) return;
+      const pointerEvents = element.style.pointerEvents;
+      element.style.pointerEvents = 'none';
+      const vis = element.style.visibility;
+      element.style.visibility = 'hidden';
       attempt(() => {
         const S2 = spots();
-        if (key(S2) !== key(SP)) {
-          SP = S2;
-          cur = SP.find(s => !busy(s)) || SP[0];
+        if (key(S2) !== key(startPage)) {
+          startPage = S2;
+          cur = startPage.find(s => !busy(s)) || startPage[0];
           put(cur);
           bad = 0;
         } else if (busy(cur)) {
           if (++bad >= 2) {
             bad = 0;
-            const f = SP.find(s => !busy(s));
+            const f = startPage.find(s => !busy(s));
             if (f && f !== cur) {
               cur = f;
               put(f);
@@ -118,41 +118,47 @@ window.GNXD =
           }
         } else bad = 0;
       });
-      X.style.pointerEvents = pe;
-      X.style.visibility = vis;
+      element.style.pointerEvents = pointerEvents;
+      element.style.visibility = vis;
     }
     put(cur);
     setInterval(check, 600);
-    return { check, spots: SP };
+    return { check, spots: startPage };
   };
 (function () {
-  const X = document.getElementById('gnx');
-  if (X && window.GNXD)
-    GNXD(X, () => {
-      /* canvas games draw "You" and faces at the top, out of reach of a page check: sit just above the round menu button, bottom-left */ /* a TV game on one phone: the names sit at the top of its picture, so use its bottom corners */ for (const f of document.querySelectorAll(
+  const element = document.getElementById('gnx');
+  if (element && window.GNXD)
+    GNXD(element, () => {
+      /* canvas games draw "You" and faces at the top, out of reach of a page check: sit just above the round menu button, bottom-left */ /* a TV game on one phone: the names sit at the top of its picture, so use its bottom corners */ for (const element of document.querySelectorAll(
         'iframe',
       )) {
         try {
-          const w = f.contentDocument && f.contentDocument.getElementById('tvwrap');
+          const w = element.contentDocument && element.contentDocument.getElementById('tvwrap');
           if (!w) continue;
-          const a = f.getBoundingClientRect(),
-            r = w.getBoundingClientRect(),
-            y = a.top + r.bottom;
-          if (a.height < 200 || r.height < 60 || f.contentDocument.body.dataset.ph === 'setup' || y > innerHeight - 80)
+          const rect = element.getBoundingClientRect(),
+            bounds = w.getBoundingClientRect(),
+            y = rect.top + bounds.bottom;
+          if (
+            rect.height < 200 ||
+            bounds.height < 60 ||
+            element.contentDocument.body.dataset.ph === 'setup' ||
+            y > innerHeight - 80
+          )
             continue;
           const t = Math.round(y - 54),
-            D = f.contentDocument;
+            contentDocument = element.contentDocument;
           // a board with a corner kept free for it
-          if (D.querySelector('html.foc :is(.hgtv,.setv)')) return [{ l: 8, t: Math.round(a.top + 8) }];
-          if (D.querySelector('html.foc .pzpl')) return [{ r: 8, t: Math.round(a.top + 8) }];
+          if (contentDocument.querySelector('html.foc :is(.hgtv,.setv)'))
+            return [{ l: 8, t: Math.round(rect.top + 8) }];
+          if (contentDocument.querySelector('html.foc .pzpl')) return [{ r: 8, t: Math.round(rect.top + 8) }];
           return [
             { l: 10, t },
             { r: 10, t },
             { l: 10, t: 64 },
             { l: 10, t: 10 },
           ];
-        } catch (e) {
-          report(e);
+        } catch (error) {
+          report(error);
         }
       }
       if (!document.querySelector('.cpstage canvas,#g3d')) return;
@@ -163,16 +169,16 @@ window.GNXD =
           { l: 10, b: 10 },
           { l: 10, b: 64 },
         ];
-      let b = 0;
-      for (const e of document.querySelectorAll('.cpstage button,#g3d button')) {
-        const r = e.getBoundingClientRect();
-        if (r.width > 20 && r.left < 80 && r.bottom > innerHeight - 120)
-          b = Math.max(b, Math.round(innerHeight - r.top + 10));
+      let bottom = 0;
+      for (const element of document.querySelectorAll('.cpstage button,#g3d button')) {
+        const rect = element.getBoundingClientRect();
+        if (rect.width > 20 && rect.left < 80 && rect.bottom > innerHeight - 120)
+          bottom = Math.max(bottom, Math.round(innerHeight - rect.top + 10));
       }
-      if (!b) return;
+      if (!bottom) return;
       return [
-        { l: 10, b },
-        { r: 10, b },
+        { l: 10, b: bottom },
+        { r: 10, b: bottom },
         { l: 10, t: 10 },
       ];
     });

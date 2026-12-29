@@ -35,10 +35,10 @@ function sbFleet() {
           r = rnd(h ? SB_N : SB_N - s + 1),
           c = rnd(h ? SB_N - s + 1 : SB_N);
         const cells = Array.from({ length: s }, (_, k) => (h ? r * SB_N + c + k : (r + k) * SB_N + c));
-        if (cells.some(x => block.has(x))) continue;
-        cells.forEach(x => {
-          const rr = Math.floor(x / SB_N),
-            cc = x % SB_N;
+        if (cells.some(cell => block.has(cell))) continue;
+        cells.forEach(cell => {
+          const rr = Math.floor(cell / SB_N),
+            cc = cell % SB_N;
           for (let a = -1; a <= 1; a++)
             for (let b = -1; b <= 1; b++) {
               const r2 = rr + a,
@@ -57,12 +57,12 @@ function sbFleet() {
     if (ok) return ships;
   }
 }
-const sbSunk = (ships, shots) => ships.map(s => s.every(c => shots[c] === 1));
+const sbSunk = (ships, shots) => ships.map(ship => ship.every(c => shots[c] === 1));
 const sbAround = cells => {
   const out = new Set();
-  cells.forEach(x => {
-    const rr = Math.floor(x / SB_N),
-      cc = x % SB_N;
+  cells.forEach(cell => {
+    const rr = Math.floor(cell / SB_N),
+      cc = cell % SB_N;
     for (let a = -1; a <= 1; a++)
       for (let b = -1; b <= 1; b++) {
         const r2 = rr + a,
@@ -70,20 +70,20 @@ const sbAround = cells => {
         if (r2 >= 0 && r2 < SB_N && c2 >= 0 && c2 < SB_N) out.add(r2 * SB_N + c2);
       }
   });
-  cells.forEach(x => out.delete(x));
+  cells.forEach(cell => out.delete(cell));
   return out;
 };
 const sbCells = (r, c, L, h) => Array.from({ length: L }, (_, k) => (h ? r * SB_N + c + k : (r + k) * SB_N + c));
 const sbHoriz = cells => cells.length < 2 || cells[1] - cells[0] === 1;
 function sbFits(ships, k, cells) {
-  if (cells.some(x => x < 0 || x >= SB_C)) return false;
+  if (cells.some(cell => cell < 0 || cell >= SB_C)) return false;
   const block = new Set();
-  ships.forEach((s, j) => {
+  ships.forEach((ship, j) => {
     if (j === k) return;
-    s.forEach(x => block.add(x));
-    sbAround(s).forEach(x => block.add(x));
+    ship.forEach(x => block.add(x));
+    sbAround(ship).forEach(x => block.add(x));
   });
-  return !cells.some(x => block.has(x));
+  return !cells.some(cell => block.has(cell));
 }
 function sbPlaceAt(L, h, r, c) {
   if (r < 0 || c < 0 || (h ? r >= SB_N || c + L > SB_N : c >= SB_N || r + L > SB_N)) return null;
@@ -99,100 +99,100 @@ const SB_HL = { 1: 8.2, 2: 15.9, 3: 28.5, 4: 37.2 },
 function sbSprite(...args) {
   return throughSteps(sbSprite, drawSeaShip, args);
 }
-function drawSeaShip(L, o = {}) {
-  L = Math.min(L, 4);
-  const W = L * 10,
-    hy = SB_HW[L],
-    bt = L === 1 ? 3.2 : L === 2 ? 4.5 : 5.5,
-    s = (W - SB_HL[L]) / 2,
+function drawSeaShip(length, options = {}) {
+  length = Math.min(length, 4);
+  const deckWidth = length * 10,
+    hy = SB_HW[length],
+    bt = length === 1 ? 3.2 : length === 2 ? 4.5 : 5.5,
+    inset = (deckWidth - SB_HL[length]) / 2,
     cy = 5;
   const hull = (k = 1) => {
     const h = hy * k,
-      a = s + (1 - k) * 2,
-      b = W - s - (1 - k) * 2.6,
+      a = inset + (1 - k) * 2,
+      b = deckWidth - inset - (1 - k) * 2.6,
       t = bt * k;
-    if (L >= 3) {
+    if (length >= 3) {
       const st = t * 0.85;
       return `M${a} ${cy}Q${a + st * 0.35} ${cy - h} ${a + st} ${cy - h}L${b - t} ${cy - h}Q${b - 1.2} ${cy - h * 0.72} ${b} ${cy}Q${b - 1.2} ${cy + h * 0.72} ${b - t} ${cy + h}L${a + st} ${cy + h}Q${a + st * 0.35} ${cy + h} ${a} ${cy}Z`;
     }
     return `M${a} ${cy - h + 1.4}Q${a} ${cy - h} ${a + 1.8} ${cy - h}L${b - t} ${cy - h}Q${b - 1.2} ${cy - h * 0.72} ${b} ${cy}Q${b - 1.2} ${cy + h * 0.72} ${b - t} ${cy + h}L${a + 1.8} ${cy + h}Q${a} ${cy + h} ${a} ${cy + h - 1.4}Z`;
   };
-  if (o.sil)
+  if (options.sil)
     return `<path d="${hull()}" fill="rgba(255,255,255,.9)" stroke="rgba(0,30,90,.35)" stroke-width=".5"/><path d="${hull(0.78)}" fill="none" stroke="rgba(0,40,110,.28)" stroke-width=".45"/>`;
-  const dk = o.sunk ? '#06140F' : '#1A332F',
-    mid = o.sunk ? '#0E241F' : '#245549',
-    lt = o.sunk ? '#173A32' : '#3D8C7D';
+  const dark = options.sunk ? '#06140F' : '#1A332F',
+    mid = options.sunk ? '#0E241F' : '#245549',
+    lt = options.sunk ? '#173A32' : '#3D8C7D';
   const tur = (x, d = 1, r = 1.35) =>
-    `<g transform="translate(${x} ${cy})"><path d="M0 -.62h${2.3 * d}M0 .62h${2.3 * d}" stroke="${dk}" stroke-width=".5" stroke-linecap="round"/><circle r="${r}" fill="${mid}" stroke="${dk}" stroke-width=".32"/><circle r="${r * 0.55}" cx="${-0.25 * d}" fill="${lt}"/><circle r=".22" cx="${0.5 * d}" fill="${dk}"/></g>`;
+    `<g transform="translate(${x} ${cy})"><path d="M0 -.62h${2.3 * d}M0 .62h${2.3 * d}" stroke="${dark}" stroke-width=".5" stroke-linecap="round"/><circle r="${r}" fill="${mid}" stroke="${dark}" stroke-width=".32"/><circle r="${r * 0.55}" cx="${-0.25 * d}" fill="${lt}"/><circle r=".22" cx="${0.5 * d}" fill="${dark}"/></g>`;
   const bridge = (x, w, h = 3.4) =>
-    `<rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx=".7" fill="${lt}" stroke="${dk}" stroke-width=".3"/><rect x="${x + 0.6}" y="${cy - h / 2 + 0.6}" width="${w - 1.4}" height="${h - 1.2}" rx=".4" fill="${mid}"/><g fill="#0E1C18">${Array.from({ length: Math.max(2, Math.round(h / 0.9)) }, (_, i) => `<rect x="${x + w - 0.95}" y="${cy - h / 2 + 0.45 + (i * (h - 0.9)) / Math.max(2, Math.round(h / 0.9))}" width=".5" height=".45"/>`).join('')}</g><circle cx="${x + w * 0.4}" cy="${cy}" r=".55" fill="${dk}"/><path d="M${x + w * 0.4} ${cy - 1.5}v3" stroke="${dk}" stroke-width=".22"/>`;
+    `<rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx=".7" fill="${lt}" stroke="${dark}" stroke-width=".3"/><rect x="${x + 0.6}" y="${cy - h / 2 + 0.6}" width="${w - 1.4}" height="${h - 1.2}" rx=".4" fill="${mid}"/><g fill="#0E1C18">${Array.from({ length: Math.max(2, Math.round(h / 0.9)) }, (_, i) => `<rect x="${x + w - 0.95}" y="${cy - h / 2 + 0.45 + (i * (h - 0.9)) / Math.max(2, Math.round(h / 0.9))}" width=".5" height=".45"/>`).join('')}</g><circle cx="${x + w * 0.4}" cy="${cy}" r=".55" fill="${dark}"/><path d="M${x + w * 0.4} ${cy - 1.5}v3" stroke="${dark}" stroke-width=".22"/>`;
   const funnel = x =>
-    `<ellipse cx="${x}" cy="${cy}" rx="1.25" ry="1" fill="#2C3331" stroke="${dk}" stroke-width=".25"/><ellipse cx="${x + 0.1}" cy="${cy}" rx=".75" ry=".55" fill="#0B0D0C"/>`;
+    `<ellipse cx="${x}" cy="${cy}" rx="1.25" ry="1" fill="#2C3331" stroke="${dark}" stroke-width=".25"/><ellipse cx="${x + 0.1}" cy="${cy}" rx=".75" ry=".55" fill="#0B0D0C"/>`;
   const boats = (x0, x1) => {
     let r = '';
     for (let x = x0; x < x1; x += 2.6)
-      r += `<rect x="${x}" y="${cy - hy + 0.55}" width="1.9" height=".6" rx=".3" fill="${o.sunk ? '#173A32' : '#8FC3B4'}"/><rect x="${x}" y="${cy + hy - 1.15}" width="1.9" height=".6" rx=".3" fill="${o.sunk ? '#173A32' : '#8FC3B4'}"/>`;
+      r += `<rect x="${x}" y="${cy - hy + 0.55}" width="1.9" height=".6" rx=".3" fill="${options.sunk ? '#173A32' : '#8FC3B4'}"/><rect x="${x}" y="${cy + hy - 1.15}" width="1.9" height=".6" rx=".3" fill="${options.sunk ? '#173A32' : '#8FC3B4'}"/>`;
     return r;
   };
   const hatch = (x, y, w = 1.2, h = 0.9) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${dk}" stroke-width=".18" opacity=".7"/>`;
-  const aa = (x, y) =>
-    `<circle cx="${x}" cy="${y}" r=".45" fill="${dk}"/><path d="M${x} ${y}h1" stroke="${dk}" stroke-width=".22"/>`;
-  const X = f => s + f * (W - 2 * s);
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${dark}" stroke-width=".18" opacity=".7"/>`;
+  const gunDot = (x, y) =>
+    `<circle cx="${x}" cy="${y}" r=".45" fill="${dark}"/><path d="M${x} ${y}h1" stroke="${dark}" stroke-width=".22"/>`;
+  const alongX = f => inset + f * (deckWidth - 2 * inset);
   let det = '';
-  if (L === 1)
+  if (length === 1)
     det =
       bridge(2.2, 3.4, 2.6) +
-      `<circle cx="7.3" cy="${cy}" r=".8" fill="${mid}" stroke="${dk}" stroke-width=".25"/><path d="M7.3 ${cy}h1.5" stroke="${dk}" stroke-width=".35"/>` +
+      `<circle cx="7.3" cy="${cy}" r=".8" fill="${mid}" stroke="${dark}" stroke-width=".25"/><path d="M7.3 ${cy}h1.5" stroke="${dark}" stroke-width=".35"/>` +
       hatch(1.2, cy - 0.45, 0.8);
-  else if (L === 2)
+  else if (length === 2)
     det =
-      tur(X(0.77), 1, 1.15) +
-      bridge(X(0.4), 4.2) +
-      funnel(X(0.3)) +
-      tur(X(0.16), -1, 0.95) +
-      hatch(X(0.62), cy - 1.4) +
-      hatch(X(0.62), cy + 0.5) +
-      aa(X(0.52), cy - 1.8) +
-      aa(X(0.52), cy + 1.8);
-  else if (L === 3)
+      tur(alongX(0.77), 1, 1.15) +
+      bridge(alongX(0.4), 4.2) +
+      funnel(alongX(0.3)) +
+      tur(alongX(0.16), -1, 0.95) +
+      hatch(alongX(0.62), cy - 1.4) +
+      hatch(alongX(0.62), cy + 0.5) +
+      gunDot(alongX(0.52), cy - 1.8) +
+      gunDot(alongX(0.52), cy + 1.8);
+  else if (length === 3)
     det =
-      tur(X(0.86), 1) +
-      tur(X(0.73), 1, 1.25) +
-      bridge(X(0.47), 6.2, 4) +
-      funnel(X(0.38)) +
-      funnel(X(0.3)) +
-      tur(X(0.1), -1) +
-      boats(X(0.22), X(0.36)) +
-      aa(X(0.62), cy - 2) +
-      aa(X(0.62), cy + 2) +
-      hatch(X(0.17), cy - 0.45);
+      tur(alongX(0.86), 1) +
+      tur(alongX(0.73), 1, 1.25) +
+      bridge(alongX(0.47), 6.2, 4) +
+      funnel(alongX(0.38)) +
+      funnel(alongX(0.3)) +
+      tur(alongX(0.1), -1) +
+      boats(alongX(0.22), alongX(0.36)) +
+      gunDot(alongX(0.62), cy - 2) +
+      gunDot(alongX(0.62), cy + 2) +
+      hatch(alongX(0.17), cy - 0.45);
   else
     det =
-      tur(X(0.88), 1, 1.5) +
-      tur(X(0.78), 1, 1.55) +
-      bridge(X(0.54), 8, 4.4) +
-      funnel(X(0.44)) +
-      funnel(X(0.385)) +
-      tur(X(0.22), -1, 1.55) +
-      tur(X(0.12), -1, 1.5) +
-      boats(X(0.3), X(0.5)) +
-      aa(X(0.69), cy - 2.3) +
-      aa(X(0.69), cy + 2.3) +
-      aa(X(0.33), cy) +
-      `<circle cx="${X(0.035) + 1.3}" cy="${cy}" r="1.3" fill="none" stroke="#C9D6D0" stroke-width=".22" opacity=".8"/>`;
-  return `<path d="${hull()}" transform="translate(.5 .8)" fill="rgba(0,30,80,.28)"/><path d="${hull()}" fill="url(#sbHull${o.sunk ? 'S' : ''})" stroke="${o.sunk ? '#16352E' : '#4A8A7C'}" stroke-width=".55"/><path d="${hull(0.8)}" fill="${mid}" opacity=".55"/><path d="M${s + 2} ${cy}H${W - s - bt}" stroke="${dk}" stroke-width=".15" opacity=".5"/><path d="${Array.from({ length: Math.floor((W - 2 * s - bt - 1.5) / 1.6) }, (_, k) => `M${(s + 2 + k * 1.6).toFixed(1)} ${(cy - hy * 0.78).toFixed(2)}v${(hy * 1.56).toFixed(2)}`).join('')}" stroke="${dk}" stroke-width=".07" opacity=".55"/><path d="${hull(0.93)}" fill="none" stroke="#5E9D8F" stroke-width=".22" opacity="${o.sunk ? 0.15 : 0.8}"/><path d="${hull()}" fill="url(#sbDeck)" opacity=".8"/>${det}${o.sunk ? `<path d="${hull()}" fill="rgba(4,14,11,.35)"/>` : ''}`;
+      tur(alongX(0.88), 1, 1.5) +
+      tur(alongX(0.78), 1, 1.55) +
+      bridge(alongX(0.54), 8, 4.4) +
+      funnel(alongX(0.44)) +
+      funnel(alongX(0.385)) +
+      tur(alongX(0.22), -1, 1.55) +
+      tur(alongX(0.12), -1, 1.5) +
+      boats(alongX(0.3), alongX(0.5)) +
+      gunDot(alongX(0.69), cy - 2.3) +
+      gunDot(alongX(0.69), cy + 2.3) +
+      gunDot(alongX(0.33), cy) +
+      `<circle cx="${alongX(0.035) + 1.3}" cy="${cy}" r="1.3" fill="none" stroke="#C9D6D0" stroke-width=".22" opacity=".8"/>`;
+  return `<path d="${hull()}" transform="translate(.5 .8)" fill="rgba(0,30,80,.28)"/><path d="${hull()}" fill="url(#sbHull${options.sunk ? 'S' : ''})" stroke="${options.sunk ? '#16352E' : '#4A8A7C'}" stroke-width=".55"/><path d="${hull(0.8)}" fill="${mid}" opacity=".55"/><path d="M${inset + 2} ${cy}H${deckWidth - inset - bt}" stroke="${dark}" stroke-width=".15" opacity=".5"/><path d="${Array.from({ length: Math.floor((deckWidth - 2 * inset - bt - 1.5) / 1.6) }, (_, k) => `M${(inset + 2 + k * 1.6).toFixed(1)} ${(cy - hy * 0.78).toFixed(2)}v${(hy * 1.56).toFixed(2)}`).join('')}" stroke="${dark}" stroke-width=".07" opacity=".55"/><path d="${hull(0.93)}" fill="none" stroke="#5E9D8F" stroke-width=".22" opacity="${options.sunk ? 0.15 : 0.8}"/><path d="${hull()}" fill="url(#sbDeck)" opacity=".8"/>${det}${options.sunk ? `<path d="${hull()}" fill="rgba(4,14,11,.35)"/>` : ''}`;
 }
 function sbShip(cells, o = {}) {
-  const L = cells.length,
+  const cellCount = cells.length,
     h = sbHoriz(cells),
     r = Math.floor(cells[0] / SB_N),
     c = cells[0] % SB_N;
-  const tr = h ? `translate(${c * 10} ${r * 10})` : `translate(${c * 10} ${(r + L) * 10}) rotate(-90)`;
-  return `<g transform="${tr}">${sbSprite(L, o)}</g>`;
+  const tr = h ? `translate(${c * 10} ${r * 10})` : `translate(${c * 10} ${(r + cellCount) * 10}) rotate(-90)`;
+  return `<g transform="${tr}">${sbSprite(cellCount, o)}</g>`;
 }
 /* marks (static: nothing loops on the board) */
-const sbXY = i => [(i % SB_N) * 10 + 5, Math.floor(i / SB_N) * 10 + 5];
+const sbXY = aim => [(aim % SB_N) * 10 + 5, Math.floor(aim / SB_N) * 10 + 5];
 /* a hit on a ship that is still afloat burns (static flame + smoke wisp, nothing loops); a sunk ship's cells are charred */
 function sbHitMark(i, burn) {
   const [x, y] = sbXY(i);
@@ -229,31 +229,31 @@ function sbOcean(opts) {
   for (let i = 0; i <= SB_N; i++) dots += `M${i * 10} 0V${W}M0 ${i * 10}H${W}`;
   const lab = sbPref('coords');
   const shipG = ships
-    .map((s, k) =>
+    .map((ship, k) =>
       place
-        ? `<g class="sb-ship" data-sbship="${k}" id="sbship-${k}"><rect x="${(s[0] % SB_N) * 10}" y="${Math.floor(s[0] / SB_N) * 10}" width="${sbHoriz(s) ? s.length * 10 : 10}" height="${sbHoriz(s) ? 10 : s.length * 10}" fill="transparent"/>${sbShip(s)}</g>`
+        ? `<g class="sb-ship" data-sbship="${k}" id="sbship-${k}"><rect x="${(ship[0] % SB_N) * 10}" y="${Math.floor(ship[0] / SB_N) * 10}" width="${sbHoriz(ship) ? ship.length * 10 : 10}" height="${sbHoriz(ship) ? 10 : ship.length * 10}" fill="transparent"/>${sbShip(ship)}</g>`
         : fade && fade[k]
-          ? `<g opacity=".5">${sbShip(s)}</g>`
+          ? `<g opacity=".5">${sbShip(ship)}</g>`
           : sunk[k]
-            ? `<g class="sb-dead">${sbShip(s, { sunk: true })}</g>`
-            : sbShip(s),
+            ? `<g class="sb-dead">${sbShip(ship, { sunk: true })}</g>`
+            : sbShip(ship),
     )
     .join('');
   const around = new Set(),
     dead = new Set();
-  ships.forEach((s, k) => {
+  ships.forEach((ship, k) => {
     if (sunk[k]) {
-      s.forEach(x => dead.add(x));
-      if (opts.autoDots) sbAround(s).forEach(x => around.add(x));
+      ship.forEach(x => dead.add(x));
+      if (opts.autoDots) sbAround(ship).forEach(x => around.add(x));
     }
   });
   let marks = '';
   for (let i = 0; i < SB_C; i++) {
     if (hide && hide.has(i)) continue;
-    const v = shots[i];
-    if (v === 1) marks += dead.has(i) ? sbDeadMark(i) : sbHitMark(i, true);
-    else if (v === 0) marks += sbMissMark(i);
-    else if (v == null && around.has(i)) marks += sbMissMark(i, true);
+    const shot = shots[i];
+    if (shot === 1) marks += dead.has(i) ? sbDeadMark(i) : sbHitMark(i, true);
+    else if (shot === 0) marks += sbMissMark(i);
+    else if (shot == null && around.has(i)) marks += sbMissMark(i, true);
   }
   let hits = '';
   if (act)
@@ -275,17 +275,17 @@ ${sbJetSym}${sbBombSym}${sbFireSym}</defs>
    enemy: ships still afloat are plain white silhouettes (it shows how many are left, never where) */
 function sbTrack(ships, sunk, enemy, label) {
   if (!ships || !ships.length) return '';
-  const idx = ships.map((s, k) => k).sort((a, b) => ships[b].length - ships[a].length || a - b);
+  const idx = ships.map((ship, k) => k).sort((a, b) => ships[b].length - ships[a].length || a - b);
   let x = 0,
     prev = 0,
     out = '';
   idx.forEach((k, n) => {
-    const L = ships[k].length;
-    if (n) x += L !== prev ? 6 : 2.6;
-    prev = L;
+    const count = ships[k].length;
+    if (n) x += count !== prev ? 6 : 2.6;
+    prev = count;
     const dn = !!sunk[k];
-    out += `<g transform="translate(${x.toFixed(1)} 0)"${dn ? ' opacity=".92"' : ''}>${enemy && !dn ? `<g opacity=".5">${sbSprite(L)}</g>` : sbSprite(L, { sunk: dn })}${dn ? `<path d="M1 8.6L${L * 10 - 1} 1.4" stroke="#FF3B30" stroke-width="1.3" stroke-linecap="round"/>` : ''}</g>`;
-    x += L * 10;
+    out += `<g transform="translate(${x.toFixed(1)} 0)"${dn ? ' opacity=".92"' : ''}>${enemy && !dn ? `<g opacity=".5">${sbSprite(count)}</g>` : sbSprite(count, { sunk: dn })}${dn ? `<path d="M1 8.6L${count * 10 - 1} 1.4" stroke="#FF3B30" stroke-width="1.3" stroke-linecap="round"/>` : ''}</g>`;
+    x += count * 10;
   });
   const left = sunk.filter(v => !v).length;
   return `<div class="sb-track${sbLS('gn-sb-track') == null ? ' auto' : ''}"><small>${label}</small><svg viewBox="-.5 -.5 ${(x + 1).toFixed(1)} 11" preserveAspectRatio="xMidYMid meet" aria-label="${left} of ${ships.length} ships afloat"><defs>${SB_GRADS}</defs>${out}</svg></div>`;
@@ -294,32 +294,39 @@ function sbTrack(ships, sunk, enemy, label) {
  * a glass handle on the grid's edge switches seas; actions are small pills inside the sea; status
  * sits in a navy box on the grid
  */
-function sbSea(svg, o = {}) {
-  const p = o.owner || me,
-    lab = p === me ? 'Your sea' : esc(nm(p)) + '’s sea';
-  const big = o.title
-    ? `<b class="sb-title">${o.title}</b>`
-    : `<span class="sb-big${o.on ? ' on' : ''}" data-p="${p}" style="--c:${PCOL[p]}">${lab ? `<small>${lab}</small>` : ''}<i class="sb-face" aria-label="${nm(p)}">${sbFaceHtml(
-        p,
+function sbSea(svg, options = {}) {
+  const owner = options.owner || me,
+    lab = owner === me ? 'Your sea' : esc(nm(owner)) + '’s sea';
+  const big = options.title
+    ? `<b class="sb-title">${options.title}</b>`
+    : `<span class="sb-big${options.on ? ' on' : ''}" data-p="${owner}" style="--c:${PCOL[owner]}">${lab ? `<small>${lab}</small>` : ''}<i class="sb-face" aria-label="${nm(owner)}">${sbFaceHtml(
+        owner,
         (() => {
           try {
-            const g = cur();
-            if (g && g.type === 'battle' && g.status === 'done' && (g.winner === 'p1' || g.winner === 'p2')) {
-              const c = CH.get(p);
-              return g.winner === p ? c.win || 'cheer' : c.lose || 'pout';
+            const game = cur();
+            if (
+              game &&
+              game.type === 'battle' &&
+              game.status === 'done' &&
+              (game.winner === 'p1' || game.winner === 'p2')
+            ) {
+              const c = CH.get(owner);
+              return game.winner === owner ? c.win || 'cheer' : c.lose || 'pout';
             }
-          } catch (e) {
-            report(e);
+          } catch (error) {
+            report(error);
           }
           return '';
         })(),
       )}</i></span>`;
-  const hd = o.switchTo
-    ? `<button class="sb-switch sb-handle ${p === me ? 'l' : 'r'}" data-act="battle-tab" data-t="${o.switchTo}" aria-label="${esc(o.switchLabel || '')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${p === me ? 'M14.5 5.5L8 12l6.5 6.5' : 'M9.5 5.5L16 12l-6.5 6.5'}"/></svg></button>`
+  const hd = options.switchTo
+    ? `<button class="sb-switch sb-handle ${owner === me ? 'l' : 'r'}" data-act="battle-tab" data-t="${options.switchTo}" aria-label="${esc(options.switchLabel || '')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${owner === me ? 'M14.5 5.5L8 12l6.5 6.5' : 'M9.5 5.5L16 12l-6.5 6.5'}"/></svg></button>`
     : '';
-  const box = o.box ? `<div class="sb-box${o.boxCls ? ' ' + o.boxCls : ''}" id="sb-box">${o.box}</div>` : '';
-  const cap = o.cap ? `<div class="sb-cap ${o.capCls || ''}" id="sb-cap">${o.cap}</div>` : '';
-  return `<div id="sea-main" class="sb-sea gp16${o.fog ? ' fog' : ''}">${o.fog ? '<div class="sb-fog" aria-hidden="true"></div>' : ''}<button class="sb-rb l" data-act="battle-help" aria-label="How to play">?</button><button class="sb-rb r" data-act="battle-gear" aria-label="Settings">${GP_GEAR}</button><div class="sb-top">${big}${hd}</div><div class="sb-gridwrap">${svg}${box}</div>${o.msg ? `<div class="sb-msg">${esc(o.msg)}</div>` : ''}${sbPref('track') ? o.track || '' : ''}<div class="sb-pills">${cap}${o.pills || ''}</div></div>`;
+  const box = options.box
+    ? `<div class="sb-box${options.boxCls ? ' ' + options.boxCls : ''}" id="sb-box">${options.box}</div>`
+    : '';
+  const cap = options.cap ? `<div class="sb-cap ${options.capCls || ''}" id="sb-cap">${options.cap}</div>` : '';
+  return `<div id="sea-main" class="sb-sea gp16${options.fog ? ' fog' : ''}">${options.fog ? '<div class="sb-fog" aria-hidden="true"></div>' : ''}<button class="sb-rb l" data-act="battle-help" aria-label="How to play">?</button><button class="sb-rb r" data-act="battle-gear" aria-label="Settings">${GP_GEAR}</button><div class="sb-top">${big}${hd}</div><div class="sb-gridwrap">${svg}${box}</div>${options.msg ? `<div class="sb-msg">${esc(options.msg)}</div>` : ''}${sbPref('track') ? options.track || '' : ''}<div class="sb-pills">${cap}${options.pills || ''}</div></div>`;
 }
 const SB_SHUF =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8c1.1 1.7 2.3 2.6 4.3 2.6H21"/><path d="M3 17h3.5c1.5 0 2.5-.5 3.4-1.4M21 7h-3.5c-1.5 0-2.5.5-3.4 1.4"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';

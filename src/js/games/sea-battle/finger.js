@@ -1,121 +1,122 @@
 /* Sea Battle: look, fit and speed */
 (() => {
-  const T = G.battle;
-  if (!T) return;
+  const battle = G.battle;
+  if (!battle) return;
   const sbSprM = {};
-  around(sbSprite, (next, L, o) => {
-    o = o || {};
-    const k = L + '|' + (o.sunk ? 1 : 0) + (o.sil ? 1 : 0);
-    return sbSprM[k] || (sbSprM[k] = next(L, o));
+  around(sbSprite, (next, L, options) => {
+    options = options || {};
+    const k = L + '|' + (options.sunk ? 1 : 0) + (options.sil ? 1 : 0);
+    return sbSprM[k] || (sbSprM[k] = next(L, options));
   });
   /* tall screens: the fleet strip is on unless switched off in Settings */
   window.sbTall = () => {
     return innerHeight >= innerWidth * 2;
   };
   /* the fit: bigger rows on tall screens, a 24 px gap above the pills (measured once per viewport) */
-  around(sbFit2, (next, sea, w, sv) => {
-    const r = next(sea, w, sv);
+  around(sbFit2, (next, sea, element, sv) => {
+    const r = next(sea, element, sv);
     try {
-      const M = window.seaBattleFit;
-      if (!M || !sea || !w || !sv) return r;
+      const seaBattleFit = window.seaBattleFit;
+      if (!seaBattleFit || !sea || !element || !sv) return r;
       const vb = sv.viewBox.baseVal,
         k = vb.height / vb.width,
-        cs = sea.style;
-      if (sbTall() && !M.t2) {
-        M.t2 = 1;
-        const r2 = w.getBoundingClientRect(),
-          spare = r2.height - r2.width * k;
+        style = sea.style;
+      if (sbTall() && !seaBattleFit.t2) {
+        seaBattleFit.t2 = 1;
+        const rect = element.getBoundingClientRect(),
+          spare = rect.height - rect.width * k;
         if (spare > 40) {
-          const f = parseFloat(cs.getPropertyValue('--sbf')) || 64,
-            p = parseFloat(cs.getPropertyValue('--sbph')) || 68,
-            l = parseFloat(cs.getPropertyValue('--sbpl')) || 52;
+          const f = parseFloat(style.getPropertyValue('--sbf')) || 64,
+            p = parseFloat(style.getPropertyValue('--sbph')) || 68,
+            l = parseFloat(style.getPropertyValue('--sbpl')) || 52;
           const af = Math.min(Math.max(0, 120 - f), Math.round(spare * 0.3)),
             ap = Math.min(Math.max(0, 100 - p), Math.round(spare * 0.3));
-          M.ef += af;
-          M.ep += ap;
-          M.pl = Math.min(68, l + Math.round(ap * 0.35));
-          cs.setProperty('--sbf', f + af + 'px');
-          cs.setProperty('--sbph', p + ap + 'px');
-          cs.setProperty('--sbpl', M.pl + 'px');
-          const r3 = w.getBoundingClientRect(),
-            zw = Math.max(120, Math.min(r3.width, r3.height / k));
+          seaBattleFit.ef += af;
+          seaBattleFit.ep += ap;
+          seaBattleFit.pl = Math.min(68, l + Math.round(ap * 0.35));
+          style.setProperty('--sbf', f + af + 'px');
+          style.setProperty('--sbph', p + ap + 'px');
+          style.setProperty('--sbpl', seaBattleFit.pl + 'px');
+          const rect = element.getBoundingClientRect(),
+            zw = Math.max(120, Math.min(rect.width, rect.height / k));
           sv.style.width = zw + 'px';
           sv.style.height = zw * k + 'px';
         }
       }
-      if (M.pl && cs.getPropertyValue('--sbpl') !== M.pl + 'px') cs.setProperty('--sbpl', M.pl + 'px');
-      if (M.gapD == null) {
+      if (seaBattleFit.pl && style.getPropertyValue('--sbpl') !== seaBattleFit.pl + 'px')
+        style.setProperty('--sbpl', seaBattleFit.pl + 'px');
+      if (seaBattleFit.gapD == null) {
         sv.style.marginBottom = '';
-        const pr = sea.querySelector('.sb-pills');
+        const element = sea.querySelector('.sb-pills');
         /* held sideways the buttons stand beside the sea, not under it */
-        M.gapD =
-          pr && !heldSideways()
-            ? Math.max(0, Math.ceil(24 - (pr.getBoundingClientRect().top - sv.getBoundingClientRect().bottom)))
+        seaBattleFit.gapD =
+          element && !heldSideways()
+            ? Math.max(0, Math.ceil(24 - (element.getBoundingClientRect().top - sv.getBoundingClientRect().bottom)))
             : 0;
       }
-      if (M.gapD > 0) {
+      if (seaBattleFit.gapD > 0) {
         const zh = parseFloat(sv.style.height);
         if (zh && sv.heightSet !== sv.style.height) {
-          const h2 = zh - M.gapD;
+          const h2 = zh - seaBattleFit.gapD;
           sv.style.height = h2 + 'px';
           sv.style.width = h2 / k + 'px';
           sv.heightSet = sv.style.height;
         }
-        sv.style.marginBottom = M.gapD + 'px';
+        sv.style.marginBottom = seaBattleFit.gapD + 'px';
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return r;
   });
   /* staged open from Home too */
   setTimeout(() => {
-    if (T.stage) T.stage.home = true;
+    if (battle.stage) battle.stage.home = true;
   }, 0);
 })();
 /* Sea Battle */
 (() => {
-  const T = G.battle;
-  if (!T) return;
+  const battle = G.battle;
+  if (!battle) return;
   /* where the finger is on the sea in its final place (the sea may still be sliding in) */
-  window.sbFinalPt = (sv, x, y) => {
-    const w = sv.parentNode.getBoundingClientRect(),
-      vb = sv.viewBox.baseVal,
-      zw = parseFloat(sv.style.width) || sv.clientWidth,
-      zh = parseFloat(sv.style.height) || sv.clientHeight;
-    const mb = parseFloat(sv.style.marginBottom) || 0;
-    let l = w.left + (w.width - zw) / 2,
-      t = w.top + (w.height - zh - mb) / 2;
-    if (!(sv.getAnimations && sv.getAnimations().length)) {
-      const q = sv.getBoundingClientRect();
-      l = q.left;
-      t = q.top;
+  window.sbFinalPt = (element, clientX, clientY) => {
+    const rect = element.parentNode.getBoundingClientRect(),
+      vb = element.viewBox.baseVal,
+      zw = parseFloat(element.style.width) || element.clientWidth,
+      zh = parseFloat(element.style.height) || element.clientHeight;
+    const mb = parseFloat(element.style.marginBottom) || 0;
+    let l = rect.left + (rect.width - zw) / 2,
+      t = rect.top + (rect.height - zh - mb) / 2;
+    if (!(element.getAnimations && element.getAnimations().length)) {
+      const rect = element.getBoundingClientRect();
+      l = rect.left;
+      t = rect.top;
     }
     return {
-      x: vb.x + ((x - l) / zw) * vb.width,
-      y: vb.y + ((y - t) / zh) * vb.height,
-      inside: x >= l && x <= l + zw && y >= t && y <= t + zh,
+      x: vb.x + ((clientX - l) / zw) * vb.width,
+      y: vb.y + ((clientY - t) / zh) * vb.height,
+      inside: clientX >= l && clientX <= l + zw && clientY >= t && clientY <= t + zh,
     };
   };
-  window.sbDownSv = e => {
+  window.sbDownSv = event => {
     try {
       const sea = document.querySelector('#sea-main.fog'),
-        sv = sea && sea.querySelector('svg.sb-svg:not(.sb-ghost)');
-      if (!sv) return null;
-      if (e.target && sv.contains(e.target)) return sv;
-      const p = sbFinalPt(sv, e.clientX, e.clientY);
-      return p.inside && sea.contains(e.target) ? sv : null;
+        element = sea && sea.querySelector('svg.sb-svg:not(.sb-ghost)');
+      if (!element) return null;
+      if (event.target && element.contains(event.target)) return element;
+      const p = sbFinalPt(element, event.clientX, event.clientY);
+      return p.inside && sea.contains(event.target) ? element : null;
     } catch (_) {
       return null;
     }
   };
-  window.sbAimUnder = (sv, x, y) => {
+  window.sbAimUnder = (element, clientX, clientY) => {
     try {
-      const p = sbFinalPt(sv, x, y),
+      const p = sbFinalPt(element, clientX, clientY),
         c = Math.floor(p.x / 10),
         r = Math.floor(p.y / 10);
       if (c < 0 || r < 0 || c >= SB_N || r >= SB_N) return null;
-      return sv.querySelector('[data-act=battle-aim][data-i="' + (r * SB_N + c) + '"]');
+      return element.querySelector('[data-act=battle-aim][data-i="' + (r * SB_N + c) + '"]');
     } catch (_) {
       return null;
     }
@@ -125,9 +126,13 @@
   let dn0 = { sea: false, t: 0 };
   window.addEventListener(
     'pointerdown',
-    e => {
+    event => {
       dn0 = {
-        sea: !!(e.target && e.target.closest && e.target.closest('#sea-main svg.sb-svg,#sea-main .sb-gridwrap')),
+        sea: !!(
+          event.target &&
+          event.target.closest &&
+          event.target.closest('#sea-main svg.sb-svg,#sea-main .sb-gridwrap')
+        ),
         t: performance.now(),
       };
     },
@@ -135,12 +140,12 @@
   );
   window.addEventListener(
     'click',
-    e => {
-      const b = e.target && e.target.closest && e.target.closest('#sea-main [data-act=battle-fire]');
-      if (!b) return;
+    event => {
+      const button = event.target && event.target.closest && event.target.closest('#sea-main [data-act=battle-fire]');
+      if (!button) return;
       if (dn0.sea && performance.now() - dn0.t < 1200) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
+        event.stopImmediatePropagation();
+        event.preventDefault();
       }
     },
     true,
@@ -151,28 +156,28 @@
    * (squares never move under a finger)
    */
 
-  T.act = async function (a) {
+  battle.act = async function (a) {
     if (a === 'battle-tab') {
       ui.g.sbUserTab = performance.now();
     }
-    return T.onShuffle(...arguments);
+    return battle.onShuffle(...arguments);
   };
   /* aim turns the pick pill into Fire in place */
   around(sbAimFast, (next, i) => {
     attempt(() => {
       const pills = document.querySelector('#sea-main .sb-pills'),
-        p = pills && pills.querySelector('.sb-pill.pick');
-      if (p && !pills.querySelector('.sb-pill.fire')) {
+        element = pills && pills.querySelector('.sb-pill.pick');
+      if (element && !pills.querySelector('.sb-pill.fire')) {
         const lab = sbPref('coords') ? `Fire at ${sbCoord(i)}!` : 'Fire!';
-        (p.getAnimations ? p.getAnimations() : []).forEach(a => a.cancel());
-        p.className = 'sb-pill fire';
-        p.dataset.act = 'battle-fire';
-        p.removeAttribute('aria-disabled');
-        p.removeAttribute('data-t');
-        p.textContent = lab;
-        if (!LESS_MOTION && p.animate)
+        (element.getAnimations ? element.getAnimations() : []).forEach(a => a.cancel());
+        element.className = 'sb-pill fire';
+        element.dataset.act = 'battle-fire';
+        element.removeAttribute('aria-disabled');
+        element.removeAttribute('data-t');
+        element.textContent = lab;
+        if (!LESS_MOTION && element.animate)
           attempt(() =>
-            p.animate(
+            element.animate(
               [
                 { backgroundColor: '#CC93AA', color: '#3A2030', transform: 'scale(.94)' },
                 { backgroundColor: '#C10D2F', color: '#fff', transform: 'scale(1.04)', offset: 0.6 },
@@ -192,25 +197,25 @@
   };
 
   /* at the impact */
-  around(sbFxLand, (next, r, s, L) => {
-    if (s && s.ship && !LESS_MOTION) {
+  around(sbFxLand, (next, r, shot, grid) => {
+    if (shot && shot.ship && !LESS_MOTION) {
       const it = (r && r.q && r.q[r.k]) || {};
       if (!it.win) r.last = performance.now() + 70;
     }
-    const pre = new Set(L && L.marks ? L.marks.querySelectorAll('.sb-miss.auto') : []);
-    const x = next(r, s, L);
+    const pre = new Set(grid && grid.marks ? grid.marks.querySelectorAll('.sb-miss.auto') : []);
+    const x = next(r, shot, grid);
     attempt(() => {
       const sea = document.getElementById('sea-main'),
         fog = !!(sea && sea.classList.contains('fog'));
-      if (s && s.ship && s.shipEl && fog && s.shipEl.animate && !LESS_MOTION)
-        s.shipEl.animate([{ opacity: 1 }, { opacity: 0.42 }], {
+      if (shot && shot.ship && shot.shipEl && fog && shot.shipEl.animate && !LESS_MOTION)
+        shot.shipEl.animate([{ opacity: 1 }, { opacity: 0.42 }], {
           duration: 260,
           delay: 120,
           easing: 'ease-out',
           fill: 'backwards',
         });
-      if (s && s.ship && L && L.marks) {
-        const ds = [...L.marks.querySelectorAll('.sb-miss.auto')].filter(e => !pre.has(e) && !e.cameIn);
+      if (shot && shot.ship && grid && grid.marks) {
+        const ds = [...grid.marks.querySelectorAll('.sb-miss.auto')].filter(e => !pre.has(e) && !e.cameIn);
         ds.forEach((e, k) => {
           e.cameIn = 1;
           if (e.animate)
@@ -226,14 +231,14 @@
       }
       if (LESS_MOTION) {
         if (r && r.puffs) {
-          r.puffs.forEach(p => {
-            attempt(() => p.el.remove());
+          r.puffs.forEach(puff => {
+            attempt(() => puff.el.remove());
           });
           r.puffs.length = 0;
         }
-        const m = s && s.markEl;
-        if (m && m.animate)
-          attempt(() => m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }));
+        const markEl = shot && shot.markEl;
+        if (markEl && markEl.animate)
+          attempt(() => markEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }));
       }
     });
     return x;
@@ -243,14 +248,14 @@
     const x = next(r);
     attempt(() => {
       if (LESS_MOTION && r && r.shot && !r.shot.rm) {
-        const s = r.shot,
-          tail = s.endAt - s.impactAt;
-        s.rm = 1;
-        s.tA = 0;
-        s.dropAt = 0;
-        s.impactAt = 140;
-        s.endAt = 140 + tail;
-        sbRmHide(s);
+        const shot = r.shot,
+          tail = shot.endAt - shot.impactAt;
+        shot.rm = 1;
+        shot.tA = 0;
+        shot.dropAt = 0;
+        shot.impactAt = 140;
+        shot.endAt = 140 + tail;
+        sbRmHide(shot);
       }
     });
     return x;
@@ -262,37 +267,37 @@
     });
     return x;
   });
-  window.sbRmHide = s => {
-    const P = s && s.P;
-    if (!P) return;
-    if (P.jet) P.jet.setAttribute('visibility', 'hidden');
-    if (P.bomb) P.bomb.setAttribute('visibility', 'hidden');
-    if (P.sh) P.sh.setAttribute('opacity', '0');
+  window.sbRmHide = shot => {
+    const players = shot && shot.P;
+    if (!players) return;
+    if (players.jet) players.jet.setAttribute('visibility', 'hidden');
+    if (players.bomb) players.bomb.setAttribute('visibility', 'hidden');
+    if (players.sh) players.sh.setAttribute('opacity', '0');
     const hideAll = B => {
       if (!B) return;
       (B.dbs || []).forEach(d => d.el.setAttribute('opacity', '0'));
       if (B.ring) B.ring.setAttribute('opacity', '0');
       (B.fbs || []).forEach(el => el.setAttribute('transform', 'scale(1)'));
     };
-    hideAll(P.bx);
-    (P.ch || []).forEach(hideAll);
-    if (P.sp) {
-      (P.sp.drops || []).forEach(d => d.el.setAttribute('opacity', '0'));
-      (P.sp.rings || []).forEach(el => el.setAttribute('opacity', '0'));
-      if (P.sp.col) P.sp.col.setAttribute('transform', 'scale(1)');
+    hideAll(players.bx);
+    (players.ch || []).forEach(hideAll);
+    if (players.sp) {
+      (players.sp.drops || []).forEach(drop => drop.el.setAttribute('opacity', '0'));
+      (players.sp.rings || []).forEach(ring => ring.setAttribute('opacity', '0'));
+      if (players.sp.col) players.sp.col.setAttribute('transform', 'scale(1)');
     }
   };
 
   /* the after: D1 pill reset, D20 wiggle */
-  const af1 = T.after;
-  T.after = function (g) {
+  const af1 = battle.after;
+  battle.after = function (game) {
     const r = af1.apply(this, arguments);
     try {
       const sea = document.getElementById('sea-main');
       if (!sea) return r;
-      sea.querySelectorAll('.sb-pills>*').forEach(b => {
-        if (b.classList.contains('fired')) return;
-        (b.getAnimations ? b.getAnimations() : []).forEach(a => {
+      sea.querySelectorAll('.sb-pills>*').forEach(element => {
+        if (element.classList.contains('fired')) return;
+        (element.getAnimations ? element.getAnimations() : []).forEach(a => {
           if (a.id === 'sbout') a.cancel();
         });
       });
@@ -301,17 +306,22 @@
        * the slide go to the square under the finger in the sea's final place)
        */
       {
-        const sv = sea.querySelector('svg.sb-svg'),
-          p = sea.querySelector('.sb-pills .sb-pill.pick');
-        if (sv && p && sv.getAnimations && sv.getAnimations().some(a => a.playState === 'running')) {
-          p.classList.remove('pick');
-          p.classList.add('sbpickw');
+        const element = sea.querySelector('svg.sb-svg'),
+          box = sea.querySelector('.sb-pills .sb-pill.pick');
+        if (
+          element &&
+          box &&
+          element.getAnimations &&
+          element.getAnimations().some(animation => animation.playState === 'running')
+        ) {
+          box.classList.remove('pick');
+          box.classList.add('sbpickw');
           setTimeout(() => {
-            if (p.isConnected && p.classList.contains('sbpickw')) {
-              p.classList.remove('sbpickw');
-              p.classList.add('pick');
-              if (!LESS_MOTION && p.animate)
-                p.animate(
+            if (box.isConnected && box.classList.contains('sbpickw')) {
+              box.classList.remove('sbpickw');
+              box.classList.add('pick');
+              if (!LESS_MOTION && box.animate)
+                box.animate(
                   [
                     { opacity: 0, transform: 'translateY(8px) scale(.94)' },
                     { opacity: 1, transform: 'none' },
@@ -322,16 +332,16 @@
           }, 250);
         }
       }
-      if (g.status === 'setup' && !sbLS('gn-sb-hint') && ui.g.sbWig !== g.id && !LESS_MOTION) {
-        ui.g.sbWig = g.id;
+      if (game.status === 'setup' && !sbLS('gn-sb-hint') && ui.g.sbWig !== game.id && !LESS_MOTION) {
+        ui.g.sbWig = game.id;
         setTimeout(() => {
-          const f = ui.g.fleet;
-          if (!f) return;
-          let k = f.findIndex(s => s.length === 4);
+          const fleet = ui.g.fleet;
+          if (!fleet) return;
+          let k = fleet.findIndex(s => s.length === 4);
           if (k < 0) k = 0;
           const host = document.getElementById('sbship-' + k);
           if (!host || !host.animate || sbDrag) return;
-          const s = f[k],
+          const s = fleet[k],
             h = sbHoriz(s),
             cx = (s[0] % SB_N) * 10 + (h ? s.length * 5 : 5),
             cy = Math.floor(s[0] / SB_N) * 10 + (h ? 5 : s.length * 5);
@@ -349,8 +359,8 @@
           playEffect('tick', { pitch: 1.1, vol: 0.5 });
         }, 650);
       }
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
     }
     return r;
   };

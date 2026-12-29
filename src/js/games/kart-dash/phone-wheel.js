@@ -55,10 +55,10 @@
 
   // How long a new grip must last before it counts. A hard turn can look like a new grip, so a wheel that is held
   // sideways keeps its grip for long; picking the phone up into the wheel position counts at once.
-  function patience(from, to, now) {
+  function patience(from, seen, now) {
     if (now < followUntil) return 150;
-    if (sideways(to) && !sideways(from)) return 350;
-    if (sideways(to)) return 600;
+    if (sideways(seen) && !sideways(from)) return 350;
+    if (sideways(seen)) return 600;
     return 3000;
   }
 

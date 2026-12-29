@@ -31,51 +31,51 @@ function seenGet() {
   seenSave();
   return m;
 }
-function markSeen(g) {
-  if (practice || !g) return;
+function markSeen(game) {
+  if (practice || !game) return;
   const m = seenGet(),
-    u = g.updatedAt || 0;
-  if ((m.ids[g.id] || 0) < u) {
-    m.ids[g.id] = u;
+    updatedAt = game.updatedAt || 0;
+  if ((m.ids[game.id] || 0) < updatedAt) {
+    m.ids[game.id] = updatedAt;
     const ks = Object.keys(m.ids);
     if (ks.length > 150)
       ks.forEach(k => {
-        if (!games.some(x => x.id === k)) delete m.ids[k];
+        if (!games.some(game => game.id === k)) delete m.ids[k];
       });
     seenSave();
   }
 }
-function isFresh(g) {
-  if (practice || !me || !g) return false;
+function isFresh(game) {
+  if (practice || !me || !game) return false;
   const m = seenGet(),
-    u = g.updatedAt || 0;
-  return u > m.since && u > (m.ids[g.id] || 0);
+    updatedAt = game.updatedAt || 0;
+  return updatedAt > m.since && updatedAt > (m.ids[game.id] || 0);
 }
-const mmv = g => {
+const mmv = game => {
   try {
-    return !!G[g.type].myMove(g);
-  } catch (e) {
+    return !!G[game.type].myMove(game);
+  } catch (error) {
     return false;
   }
 };
-const livev = g => {
+const livev = game => {
   try {
-    return !!(G[g.type].live && G[g.type].live(g));
-  } catch (e) {
+    return !!(G[game.type].live && G[game.type].live(game));
+  } catch (error) {
     return false;
   }
 };
 const plur = s => String(s ?? '').replace(/\b1 ([a-z]*[a-rt-z])s\b/g, '1 $1');
-function lineOf(g) {
+function lineOf(game) {
   let s = '';
-  attempt(() => (s = G[g.type].sub(g)));
-  if (me && mmv(g)) {
+  attempt(() => (s = G[game.type].sub(game)));
+  if (me && mmv(game)) {
     const o = nameOf(other(me));
     const L =
-      g.last && g.last.by && g.last.by !== me && typeof g.last.msg === 'string'
-        ? g.last.msg
-        : typeof g.msg === 'string'
-          ? g.msg
+      game.last && game.last.by && game.last.by !== me && typeof game.last.msg === 'string'
+        ? game.last.msg
+        : typeof game.msg === 'string'
+          ? game.msg
           : '';
     if (L && L.startsWith(o)) return L;
   }
@@ -86,31 +86,31 @@ function notices() {
   const o = nameOf(other(me)),
     m = seenGet();
   return games
-    .filter(g => G[g.type] && !g.archived && g.id !== route.id && isFresh(g))
-    .map(g => {
-      const t = G[g.type].title;
-      if (g.status === 'done') {
-        const w = g.winner;
+    .filter(game => G[game.type] && !game.archived && game.id !== route.id && isFresh(game))
+    .map(game => {
+      const title = G[game.type].title;
+      if (game.status === 'done') {
+        const winner = game.winner;
         return {
-          g,
+          g: game,
           k: 'done',
-          w: w === 'p1' || w === 'p2' ? w : 'tie',
+          w: winner === 'p1' || winner === 'p2' ? winner : 'tie',
           t:
-            w === 'tie'
-              ? `${t} ended in a tie`
-              : w === me
-                ? `You won ${t}!`
-                : w
-                  ? `${nameOf(w)} won ${t}`
-                  : `${t} is over`,
+            winner === 'tie'
+              ? `${title} ended in a tie`
+              : winner === me
+                ? `You won ${title}!`
+                : winner
+                  ? `${nameOf(winner)} won ${title}`
+                  : `${title} is over`,
         };
       }
-      if (g.by && g.by !== me && !m.ids[g.id])
+      if (game.by && game.by !== me && !m.ids[game.id])
         return {
-          g,
-          k: g.rematchOf ? 'rematch' : 'new',
-          t: g.rematchOf ? `${o} wants to play again: ${t}` : `${o} started ${t}`,
-          b: g.rematchOf ? `${o} wants to play again` : null,
+          g: game,
+          k: game.rematchOf ? 'rematch' : 'new',
+          t: game.rematchOf ? `${o} wants to play again: ${title}` : `${o} started ${title}`,
+          b: game.rematchOf ? `${o} wants to play again` : null,
         };
       return null;
     })
@@ -121,7 +121,7 @@ const NK = { rematch: 0, done: 1, new: 2 };
 function homeBadge() {
   try {
     return notices().length;
-  } catch (e) {
+  } catch (error) {
     return 0;
   }
 }
@@ -131,7 +131,7 @@ function shellNotify() {
   let ns = [];
   try {
     ns = notices();
-  } catch (e) {
+  } catch (error) {
     return;
   }
   const nw = ns.filter(n => !ANN.has(n.g.id + n.k));
@@ -149,27 +149,27 @@ function shellNotify() {
 /* the result card's own button joins a rematch the other player already started */
 window.syncCharacterRow = o => {
   try {
-    const b = (o || document).querySelector(o ? '[data-act=rematch]' : 'body>.chres [data-act=rematch]');
-    if (!b || b.closest('.chgone')) return;
-    const og = games.find(x => x.id === b.dataset.id),
-      r = og && og.rematchId && games.find(x => x.id === og.rematchId && x.status !== 'done' && !x.archived),
+    const element = (o || document).querySelector(o ? '[data-act=rematch]' : 'body>.chres [data-act=rematch]');
+    if (!element || element.closest('.chgone')) return;
+    const game = games.find(game => game.id === element.dataset.id),
+      r = game && game.rematchId && games.find(x => x.id === game.rematchId && x.status !== 'done' && !x.archived),
       tx = r ? (r.by === me ? 'Open next game' : 'Join next game') : 'Play again';
-    if (b.textContent !== tx) b.textContent = tx;
-  } catch (e) {
-    report(e);
+    if (element.textContent !== tx) element.textContent = tx;
+  } catch (error) {
+    report(error);
   }
 };
 function shellGame(...args) {
   return throughSteps(shellGame, plainShellGame, args);
 }
-function plainShellGame(g) {
-  markSeen(g);
+function plainShellGame(game) {
+  markSeen(game);
   window.syncCharacterRow();
-  if (g.status !== 'done' || !g.rematchId) return;
-  const r = games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
+  if (game.status !== 'done' || !game.rematchId) return;
+  const r = games.find(x => x.id === game.rematchId && x.status !== 'done' && !x.archived);
   if (!r) return;
-  document.querySelectorAll(`#view [data-act="${g.type}-again"]`).forEach(b => {
-    b.textContent = r.by === me ? 'Open next game' : 'Join next game';
-    b.classList.add('rejoin');
+  document.querySelectorAll(`#view [data-act="${game.type}-again"]`).forEach(element => {
+    element.textContent = r.by === me ? 'Open next game' : 'Join next game';
+    element.classList.add('rejoin');
   });
 }

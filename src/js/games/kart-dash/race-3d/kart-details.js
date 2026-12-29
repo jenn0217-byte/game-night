@@ -3,164 +3,170 @@
 let KENV = null;
 function kartEnv() {
   if (KENV) return KENV;
-  const cv = mkCanvas(512, 256, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#9FCBFF');
-    g.addColorStop(0.46, '#F4FAFF');
-    g.addColorStop(0.52, '#8EA27A');
-    g.addColorStop(1, '#3E4A36');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = 'rgba(255,255,255,.95)';
+  const cv = mkCanvas(512, 256, (ctx, w, h) => {
+    const gradient = ctx.createLinearGradient(0, 0, 0, h);
+    gradient.addColorStop(0, '#9FCBFF');
+    gradient.addColorStop(0.46, '#F4FAFF');
+    gradient.addColorStop(0.52, '#8EA27A');
+    gradient.addColorStop(1, '#3E4A36');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
     for (const [x, y, ww, hh] of [
       [60, 40, 90, 26],
       [260, 30, 140, 22],
       [420, 70, 60, 30],
     ])
-      c.fillRect(x, y, ww, hh);
-    const sg = c.createRadialGradient(330, 60, 2, 330, 60, 40);
+      ctx.fillRect(x, y, ww, hh);
+    const sg = ctx.createRadialGradient(330, 60, 2, 330, 60, 40);
     sg.addColorStop(0, 'rgba(255,250,230,1)');
     sg.addColorStop(1, 'rgba(255,250,230,0)');
-    c.fillStyle = sg;
-    c.fillRect(280, 10, 100, 100);
+    ctx.fillStyle = sg;
+    ctx.fillRect(280, 10, 100, 100);
   });
-  const t = new T.CanvasTexture(cv);
-  t.mapping = T.EquirectangularReflectionMapping;
-  t.colorSpace = T.SRGBColorSpace;
-  const pm = new T.PMREMGenerator(ren);
-  KENV = pm.fromEquirectangular(t).texture;
-  pm.dispose();
-  t.dispose();
+  const texture = new T.CanvasTexture(cv);
+  texture.mapping = T.EquirectangularReflectionMapping;
+  texture.colorSpace = T.SRGBColorSpace;
+  const generator = new T.PMREMGenerator(ren);
+  KENV = generator.fromEquirectangular(texture).texture;
+  generator.dispose();
+  texture.dispose();
   return KENV;
 }
 // driver faces react: grin on boost, gritted in a drift, shocked when hit, happy at the finish
 const FACE = { boost: ['grin', 'wide'], drift: ['straight', 'sleepy'], hit: ['oh', 'wide'], win: ['happy', ''] };
-function faceE(R, e, dt, now) {
-  const P = R.person,
-    h = P && P.head;
-  if (!h || !h.geometry || !h.morphTargetDictionary) return;
-  if (!R.fB) {
-    const g = h.geometry,
+function faceE(rider, face, dt, now) {
+  const person = rider.person,
+    head = person && person.head;
+  if (!head || !head.geometry || !head.morphTargetDictionary) return;
+  if (!rider.fB) {
+    const geometry = head.geometry,
       A = {};
-    for (const k of ['mk_lips', 'mk_line', 'mk_fill', 'mk_teeth']) A[k] = g.attributes[k];
+    for (const k of ['mk_lips', 'mk_line', 'mk_fill', 'mk_teeth']) A[k] = geometry.attributes[k];
     const eyes = [];
     for (const s2 of ['L', 'R'])
       for (const q of ['jen_eye', 'jen_liner', 'jen_lashes']) {
-        const m = P.meshes && P.meshes[q + s2];
-        if (m && m.morphTargetInfluences) eyes.push([m, m.morphTargetInfluences.slice()]);
+        const mesh = person.meshes && person.meshes[q + s2];
+        if (mesh && mesh.morphTargetInfluences) eyes.push([mesh, mesh.morphTargetInfluences.slice()]);
       }
-    R.fB = { A, inf: h.morphTargetInfluences.slice(), eyes };
-    R.fCur = '';
-    R.fT = -9;
+    rider.fB = { A, inf: head.morphTargetInfluences.slice(), eyes };
+    rider.fCur = '';
+    rider.fT = -9;
   }
-  if (!FACE[e]) e = '';
-  if (e === R.fCur || (now - R.fT < 0.45 && e === '')) return;
-  R.fCur = e;
-  R.fT = now;
-  const g = h.geometry,
-    B = R.fB,
-    d = h.morphTargetDictionary,
-    inf = h.morphTargetInfluences;
-  for (const k in d) if (/^(MOUTH|EYES)_/.test(k)) inf[d[k]] = B.inf[d[k]];
-  for (const [m, b] of B.eyes) for (let i = 0; i < b.length; i++) m.morphTargetInfluences[i] = b[i];
-  for (const k in B.A) if (B.A[k]) g.setAttribute(k, B.A[k]);
-  if (!e) return;
-  const [mt, ey] = FACE[e];
-  if (d['MOUTH_' + mt] != null) {
-    for (const k in d) if (/^MOUTH_/.test(k)) inf[d[k]] = 0;
-    inf[d['MOUTH_' + mt]] = 1;
+  if (!FACE[face]) face = '';
+  if (face === rider.fCur || (now - rider.fT < 0.45 && face === '')) return;
+  rider.fCur = face;
+  rider.fT = now;
+  const geometry = head.geometry,
+    faceParts = rider.fB,
+    morphs = head.morphTargetDictionary,
+    inf = head.morphTargetInfluences;
+  for (const k in morphs) if (/^(MOUTH|EYES)_/.test(k)) inf[morphs[k]] = faceParts.inf[morphs[k]];
+  for (const [m, b] of faceParts.eyes) for (let i = 0; i < b.length; i++) m.morphTargetInfluences[i] = b[i];
+  for (const k in faceParts.A) if (faceParts.A[k]) geometry.setAttribute(k, faceParts.A[k]);
+  if (!face) return;
+  const [mt, ey] = FACE[face];
+  if (morphs['MOUTH_' + mt] != null) {
+    for (const k in morphs) if (/^MOUTH_/.test(k)) inf[morphs[k]] = 0;
+    inf[morphs['MOUTH_' + mt]] = 1;
     for (const [dst, src] of [
       ['mk_lips', '_lips_'],
       ['mk_line', '_mline_'],
       ['mk_fill', '_mfill_'],
       ['mk_teeth', '_teeth_'],
     ]) {
-      const a = g.attributes[src + mt];
-      if (a) g.setAttribute(dst, a);
+      const attribute = geometry.attributes[src + mt];
+      if (attribute) geometry.setAttribute(dst, attribute);
     }
   }
   if (ey) {
-    for (const [m] of B.eyes) {
-      const dd = m.morphTargetDictionary;
-      if (!dd || dd['EYE_' + ey] == null) continue;
-      for (const k in dd) if (/^EYE_/.test(k)) m.morphTargetInfluences[dd[k]] = 0;
-      m.morphTargetInfluences[dd['EYE_' + ey]] = 1;
+    for (const [m] of faceParts.eyes) {
+      const morphs = m.morphTargetDictionary;
+      if (!morphs || morphs['EYE_' + ey] == null) continue;
+      for (const k in morphs) if (/^EYE_/.test(k)) m.morphTargetInfluences[morphs[k]] = 0;
+      m.morphTargetInfluences[morphs['EYE_' + ey]] = 1;
     }
-    if (d['EYES_' + ey] != null) {
-      for (const k in d) if (/^EYES_/.test(k)) inf[d[k]] = 0;
-      inf[d['EYES_' + ey]] = 1;
+    if (morphs['EYES_' + ey] != null) {
+      for (const k in morphs) if (/^EYES_/.test(k)) inf[morphs[k]] = 0;
+      inf[morphs['EYES_' + ey]] = 1;
     }
   }
 }
 // wheel blur: a soft streaky disc on the outside of each tyre that shows at speed
 function blurTex() {
   if (TX.wbl) return TX.wbl;
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  g.translate(64, 64);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(64, 64);
   for (let r = 20; r < 62; r += 3) {
-    g.strokeStyle = `rgba(${r > 46 ? '30,30,38' : '150,150,160'},${0.35 + Math.random() * 0.4})`;
-    g.lineWidth = 2.2;
-    const a = Math.random() * TAU;
-    g.beginPath();
-    g.arc(0, 0, r, a, a + 1.4 + Math.random() * 2.2);
-    g.stroke();
+    ctx.strokeStyle = `rgba(${r > 46 ? '30,30,38' : '150,150,160'},${0.35 + Math.random() * 0.4})`;
+    ctx.lineWidth = 2.2;
+    const angle = Math.random() * TAU;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, angle, angle + 1.4 + Math.random() * 2.2);
+    ctx.stroke();
   }
-  const t = new T.CanvasTexture(c);
-  t.colorSpace = T.SRGBColorSpace;
-  return (TX.wbl = t);
+  const texture = new T.CanvasTexture(canvas);
+  texture.colorSpace = T.SRGBColorSpace;
+  return (TX.wbl = texture);
 }
 /* lift the kart (and its driver) so the lowest tyre point sits on the road */
-function wheelLift(R) {
-  R.body.position.y = 0;
-  R.body.rotation.set(0, 0, 0);
-  R.body.scale.set(1, 1, 1);
-  R.grp.updateMatrixWorld(true);
-  const inv = new T.Matrix4().copy(R.body.matrixWorld).invert(),
-    M = new T.Matrix4(),
-    p = new T.Vector3();
+function wheelLift(rider) {
+  rider.body.position.y = 0;
+  rider.body.rotation.set(0, 0, 0);
+  rider.body.scale.set(1, 1, 1);
+  rider.grp.updateMatrixWorld(true);
+  const inv = new T.Matrix4().copy(rider.body.matrixWorld).invert(),
+    matrix = new T.Matrix4(),
+    vector = new T.Vector3();
   let minY = Infinity;
   const scan = o =>
     o.traverse(m => {
       if (!m.isMesh || !m.geometry || /blur|shadow/i.test(m.name)) return;
-      const g = m.geometry;
-      if (!g.boundingBox) g.computeBoundingBox();
-      const b = g.boundingBox;
-      M.multiplyMatrices(inv, m.matrixWorld);
+      const geometry = m.geometry;
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox;
+      matrix.multiplyMatrices(inv, m.matrixWorld);
       for (let i = 0; i < 8; i++) {
-        p.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(M);
-        if (p.y < minY) minY = p.y;
+        vector
+          .set(
+            i & 1 ? bounds.max.x : bounds.min.x,
+            i & 2 ? bounds.max.y : bounds.min.y,
+            i & 4 ? bounds.max.z : bounds.min.z,
+          )
+          .applyMatrix4(matrix);
+        if (vector.y < minY) minY = vector.y;
       }
     });
-  if (R.wheels.length) for (const w of R.wheels) scan(w);
-  else scan(R.veh);
-  R.lift = isFinite(minY) ? Math.min(0.35, Math.max(0, -minY + 0.005)) : 0;
+  if (rider.wheels.length) for (const wheel of rider.wheels) scan(wheel);
+  else scan(rider.veh);
+  rider.lift = isFinite(minY) ? Math.min(0.35, Math.max(0, -minY + 0.005)) : 0;
 }
-function addBlur(R) {
-  R.blurD = [];
-  if (!R.wheels.length) return;
-  R.body.updateMatrixWorld(true);
+function addBlur(rider) {
+  rider.blurD = [];
+  if (!rider.wheels.length) return;
+  rider.body.updateMatrixWorld(true);
   const bx = new T.Box3();
-  for (const w of R.wheels) {
-    if (!w.isMesh && !w.children.length) continue;
-    let up = w.parent,
+  for (const wheel of rider.wheels) {
+    if (!wheel.isMesh && !wheel.children.length) continue;
+    let up = wheel.parent,
       dup = 0;
     while (up) {
-      if (R.wheels.includes(up)) dup = 1;
+      if (rider.wheels.includes(up)) dup = 1;
       up = up.parent;
     }
     if (dup) continue;
-    bx.setFromObject(w);
+    bx.setFromObject(wheel);
     if (bx.isEmpty()) continue;
-    const c = bx.getCenter(tv3()),
-      sz = bx.getSize(tv3());
-    R.body.worldToLocal(c);
-    const sc = R.body.getWorldScale(tv3()).x || 1,
-      rad = Math.max(sz.y, sz.z) / 2 / sc,
-      wid = sz.x / 2 / sc;
+    const center = bx.getCenter(tv3()),
+      size = bx.getSize(tv3());
+    rider.body.worldToLocal(center);
+    const sc = rider.body.getWorldScale(tv3()).x || 1,
+      rad = Math.max(size.y, size.z) / 2 / sc,
+      wid = size.x / 2 / sc;
     if (!(rad > 0.02)) continue;
-    const m = new T.Mesh(
+    const mesh = new T.Mesh(
       new T.CircleGeometry(rad * 1.02, 28).rotateY(Math.PI / 2),
       new T.MeshBasicMaterial({
         map: blurTex(),
@@ -170,11 +176,11 @@ function addBlur(R) {
         side: T.DoubleSide,
       }),
     );
-    const sd = Math.sign(c.x) || 1;
-    m.position.set(c.x + sd * (wid + 0.004), c.y, c.z);
-    m.renderOrder = 3;
-    R.body.add(m);
-    R.blurD.push(m);
+    const sd = Math.sign(center.x) || 1;
+    mesh.position.set(center.x + sd * (wid + 0.004), center.y, center.z);
+    mesh.renderOrder = 3;
+    rider.body.add(mesh);
+    rider.blurD.push(mesh);
   }
 }
 /* every ride is white and takes the colour picked in the shop; the tint part of each model */
@@ -182,67 +188,67 @@ const TINT = { kart: 'p15', car: 'p16', truck: 'p16', buggy: 'p16', hotdog: 'p18
 let glitTex = null;
 const glitterTex = () => {
   if (glitTex) return glitTex;
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#c9c9c9';
-  g.fillRect(0, 0, 256, 256);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#c9c9c9';
+  ctx.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2600; i++) {
     const v = (150 + Math.random() * 105) | 0;
-    g.fillStyle = `rgb(${v},${v},${v})`;
-    g.fillRect(Math.random() * 256, Math.random() * 256, 1.6, 1.6);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 1.6, 1.6);
   }
   for (let i = 0; i < 260; i++) {
-    g.fillStyle = '#fff';
-    g.fillRect(Math.random() * 256, Math.random() * 256, 2.2, 2.2);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2.2, 2.2);
   }
-  glitTex = new T.CanvasTexture(c);
+  glitTex = new T.CanvasTexture(canvas);
   glitTex.wrapS = glitTex.wrapT = T.RepeatWrapping;
   glitTex.repeat.set(3, 3);
   glitTex.colorSpace = T.SRGBColorSpace;
   return glitTex;
 };
 // the finish picked in the shop: glossy (toy shine, as before), matte, metallic, glitter, glow
-function finKart(R, f) {
-  for (const q of R.mats) {
-    if (!q) continue;
-    if (!q.userData.fin0)
-      q.userData.fin0 = {
-        r: q.roughness,
-        m: q.metalness,
-        cc: q.clearcoat || 0,
-        e: q.envMapIntensity == null ? 1 : q.envMapIntensity,
-        map: q.map || null,
+function finKart(rider, fin) {
+  for (const mat of rider.mats) {
+    if (!mat) continue;
+    if (!mat.userData.fin0)
+      mat.userData.fin0 = {
+        r: mat.roughness,
+        m: mat.metalness,
+        cc: mat.clearcoat || 0,
+        e: mat.envMapIntensity == null ? 1 : mat.envMapIntensity,
+        map: mat.map || null,
       };
-    const b = q.userData.fin0;
-    q.roughness = b.r;
-    q.metalness = b.m;
-    if ('clearcoat' in q) q.clearcoat = b.cc;
-    q.envMapIntensity = b.e;
-    q.map = b.map;
-    if (q.emissive) q.emissive.set(0);
-    q.emissiveIntensity = 1;
-    if (f === 'matte') {
-      q.roughness = 0.82;
-      q.metalness = 0;
-      if ('clearcoat' in q) q.clearcoat = 0;
-      q.envMapIntensity = 0.25;
-    } else if (f === 'metallic') {
-      q.roughness = 0.24;
-      q.metalness = 0.85;
-      if ('clearcoat' in q) q.clearcoat = 0.6;
-      q.envMapIntensity = 1.3;
-    } else if (f === 'glitter') {
-      q.roughness = 0.3;
-      q.metalness = 0.6;
-      if ('clearcoat' in q) q.clearcoat = 1;
-      q.envMapIntensity = 1.3;
-      q.map = glitterTex();
-    } else if (f === 'glow') {
-      if (q.emissive) q.emissive.copy(q.color);
-      q.emissiveIntensity = 0.55;
+    const finishStart = mat.userData.fin0;
+    mat.roughness = finishStart.r;
+    mat.metalness = finishStart.m;
+    if ('clearcoat' in mat) mat.clearcoat = finishStart.cc;
+    mat.envMapIntensity = finishStart.e;
+    mat.map = finishStart.map;
+    if (mat.emissive) mat.emissive.set(0);
+    mat.emissiveIntensity = 1;
+    if (fin === 'matte') {
+      mat.roughness = 0.82;
+      mat.metalness = 0;
+      if ('clearcoat' in mat) mat.clearcoat = 0;
+      mat.envMapIntensity = 0.25;
+    } else if (fin === 'metallic') {
+      mat.roughness = 0.24;
+      mat.metalness = 0.85;
+      if ('clearcoat' in mat) mat.clearcoat = 0.6;
+      mat.envMapIntensity = 1.3;
+    } else if (fin === 'glitter') {
+      mat.roughness = 0.3;
+      mat.metalness = 0.6;
+      if ('clearcoat' in mat) mat.clearcoat = 1;
+      mat.envMapIntensity = 1.3;
+      mat.map = glitterTex();
+    } else if (fin === 'glow') {
+      if (mat.emissive) mat.emissive.copy(mat.color);
+      mat.emissiveIntensity = 0.55;
     }
-    q.needsUpdate = true;
+    mat.needsUpdate = true;
   }
 }
 /*
@@ -305,41 +311,41 @@ const DETS = {
     ['mirror', 0.3, 1.55, -1],
   ],
 };
-function detailVeh(R, vk, P) {
-  const list = DETS[vk];
+function detailVeh(rider, vehicle, P) {
+  const list = DETS[vehicle];
   if (!list) return;
-  if (!DETC[vk]) {
+  if (!DETC[vehicle]) {
     P.updateMatrixWorld(true);
     const ms = [];
     P.traverse(m => {
       if (m.isMesh) ms.push(m);
     });
-    const rc = new T.Raycaster(),
+    const raycaster = new T.Raycaster(),
       box = new T.Box3().setFromObject(P),
       out = [];
     for (const [k, x, y, dz] of list) {
       let hit = null;
       if (dz) {
-        rc.set(tv3(x, y, dz * 6), tv3(0, 0, -dz));
-        const h = rc.intersectObjects(ms, false)[0];
-        if (h) hit = h.point.clone();
+        raycaster.set(tv3(x, y, dz * 6), tv3(0, 0, -dz));
+        const intersectObject = raycaster.intersectObjects(ms, false)[0];
+        if (intersectObject) hit = intersectObject.point.clone();
       } else if (k === 'roof') {
-        rc.set(tv3(0, 6, -0.2), tv3(0, -1, 0));
-        const h = rc.intersectObjects(ms, false)[0];
-        if (h) hit = h.point.clone();
+        raycaster.set(tv3(0, 6, -0.2), tv3(0, -1, 0));
+        const intersectObject = raycaster.intersectObjects(ms, false)[0];
+        if (intersectObject) hit = intersectObject.point.clone();
       } else if (k === 'stack') {
-        rc.set(tv3(x * 3, y, 0.55), tv3(-Math.sign(x), 0, 0));
-        const h = rc.intersectObjects(ms, false)[0];
-        if (h) hit = h.point.clone();
+        raycaster.set(tv3(x * 3, y, 0.55), tv3(-Math.sign(x), 0, 0));
+        const intersectObject = raycaster.intersectObjects(ms, false)[0];
+        if (intersectObject) hit = intersectObject.point.clone();
       }
       if (hit) out.push([k, hit, dz, x]);
     }
-    DETC[vk] = { out, box };
+    DETC[vehicle] = { out, box };
   }
   const env = kartEnv(),
-    D = DETC[vk],
-    g = new T.Group();
-  g.name = 'kdet';
+    D = DETC[vehicle],
+    group = new T.Group();
+  group.name = 'kdet';
   const chrome = new T.MeshStandardMaterial({
       color: 0xeef2f8,
       metalness: 1,
@@ -368,122 +374,131 @@ function detailVeh(R, vk, P) {
     }),
     rubber = new T.MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.85 });
   for (const m of [chrome, dark, red, lamp, amber, rubber]) m.userData.kfToy = 1;
-  const paint = R.mats[0] || chrome,
+  const paint = rider.mats[0] || chrome,
     add = (geo, mat, pos, rot) => {
-      const m = new T.Mesh(geo, mat);
-      m.position.copy(pos);
-      if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
-      m.castShadow = true;
-      g.add(m);
-      return m;
+      const mesh = new T.Mesh(geo, mat);
+      mesh.position.copy(pos);
+      if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
+      mesh.castShadow = true;
+      group.add(mesh);
+      return mesh;
     };
   for (const [k, h, dz, x0] of D.out) {
-    const p = h.clone();
+    const handle = h.clone();
     if (k === 'pipe' || k === 'pipeS') {
       const r = k === 'pipeS' ? 0.07 : 0.075,
         L = k === 'pipeS' ? 0.5 : 0.32;
-      const c = p.clone();
+      const c = handle.clone();
       c.z += dz * (L / 2 - 0.1);
       if (k === 'pipeS') c.x += 0.06;
       add(new T.CylinderGeometry(r, r * 1.1, L, 16).rotateX(Math.PI / 2), chrome, c);
-      const e = p.clone();
+      const e = handle.clone();
       e.z += dz * (L - 0.1) + dz * 0.002;
       if (k === 'pipeS') e.x += 0.06;
       add(new T.CircleGeometry(r * 0.7, 16), dark, e, [0, dz > 0 ? 0 : Math.PI, 0]);
-      (g.userData.ex = g.userData.ex || []).push(e.clone());
+      (group.userData.ex = group.userData.ex || []).push(e.clone());
     } else if (k === 'tail') {
-      p.z += dz * 0.03;
-      add(new T.BoxGeometry(0.22, 0.1, 0.06, 1, 1, 1), red, p);
+      handle.z += dz * 0.03;
+      add(new T.BoxGeometry(0.22, 0.1, 0.06, 1, 1, 1), red, handle);
     } else if (k === 'head') {
-      p.z += dz * 0.04;
-      add(new T.CylinderGeometry(0.11, 0.12, 0.08, 20).rotateX(Math.PI / 2), chrome, p);
-      add(new T.CircleGeometry(0.09, 20), lamp, p.clone().add(tv3(0, 0, dz * 0.041)), [0, Math.PI, 0]);
+      handle.z += dz * 0.04;
+      add(new T.CylinderGeometry(0.11, 0.12, 0.08, 20).rotateX(Math.PI / 2), chrome, handle);
+      add(new T.CircleGeometry(0.09, 20), lamp, handle.clone().add(tv3(0, 0, dz * 0.041)), [0, Math.PI, 0]);
     } else if (k === 'headB') {
-      p.z += dz * 0.05;
-      add(new T.SphereGeometry(0.13, 18, 12, 0, TAU, 0, Math.PI / 2).rotateX(-Math.PI / 2), chrome, p);
-      add(new T.CircleGeometry(0.1, 20), lamp, p.clone().add(tv3(0, 0, -0.135)), [0, Math.PI, 0]);
+      handle.z += dz * 0.05;
+      add(new T.SphereGeometry(0.13, 18, 12, 0, TAU, 0, Math.PI / 2).rotateX(-Math.PI / 2), chrome, handle);
+      add(new T.CircleGeometry(0.1, 20), lamp, handle.clone().add(tv3(0, 0, -0.135)), [0, Math.PI, 0]);
     } else if (k === 'wing') {
-      p.z += 0.05;
-      const y = D.box.max.y * 0.0 + p.y + 0.22;
-      for (const sx of [-0.45, 0.45]) add(new T.BoxGeometry(0.06, 0.26, 0.08), dark, tv3(sx, p.y + 0.1, p.z));
-      add(new T.BoxGeometry(1.35, 0.06, 0.32), paint, tv3(0, y, p.z + 0.02));
-      for (const sx of [-0.69, 0.69]) add(new T.BoxGeometry(0.04, 0.18, 0.36), paint, tv3(sx, y + 0.05, p.z + 0.02));
+      handle.z += 0.05;
+      const y = D.box.max.y * 0.0 + handle.y + 0.22;
+      for (const sx of [-0.45, 0.45]) add(new T.BoxGeometry(0.06, 0.26, 0.08), dark, tv3(sx, handle.y + 0.1, handle.z));
+      add(new T.BoxGeometry(1.35, 0.06, 0.32), paint, tv3(0, y, handle.z + 0.02));
+      for (const sx of [-0.69, 0.69])
+        add(new T.BoxGeometry(0.04, 0.18, 0.36), paint, tv3(sx, y + 0.05, handle.z + 0.02));
     } else if (k === 'mirror') {
       const sx = Math.sign(x0);
       add(
         new T.CylinderGeometry(0.015, 0.015, 0.18, 8).rotateZ(sx * 0.9),
         dark,
-        p.clone().add(tv3(sx * 0.06, 0.05, 0)),
+        handle.clone().add(tv3(sx * 0.06, 0.05, 0)),
       );
-      add(new T.BoxGeometry(0.16, 0.1, 0.04), paint, p.clone().add(tv3(sx * 0.14, 0.11, 0)));
-      add(new T.PlaneGeometry(0.13, 0.07), chrome, p.clone().add(tv3(sx * 0.14, 0.11, 0.022)));
+      add(new T.BoxGeometry(0.16, 0.1, 0.04), paint, handle.clone().add(tv3(sx * 0.14, 0.11, 0)));
+      add(new T.PlaneGeometry(0.13, 0.07), chrome, handle.clone().add(tv3(sx * 0.14, 0.11, 0.022)));
     } else if (k === 'roof') {
-      const y = p.y + 0.06;
-      add(new T.BoxGeometry(1.15, 0.07, 0.14), dark, tv3(0, y, p.z));
+      const y = handle.y + 0.06;
+      add(new T.BoxGeometry(1.15, 0.07, 0.14), dark, tv3(0, y, handle.z));
       for (let i = 0; i < 4; i++) {
         const lx = -0.42 + i * 0.28;
-        add(new T.CylinderGeometry(0.065, 0.07, 0.09, 14).rotateX(Math.PI / 2), chrome, tv3(lx, y + 0.08, p.z - 0.02));
-        add(new T.CircleGeometry(0.052, 14), i % 3 ? lamp : amber, tv3(lx, y + 0.08, p.z - 0.068), [0, Math.PI, 0]);
+        add(
+          new T.CylinderGeometry(0.065, 0.07, 0.09, 14).rotateX(Math.PI / 2),
+          chrome,
+          tv3(lx, y + 0.08, handle.z - 0.02),
+        );
+        add(new T.CircleGeometry(0.052, 14), i % 3 ? lamp : amber, tv3(lx, y + 0.08, handle.z - 0.068), [
+          0,
+          Math.PI,
+          0,
+        ]);
       }
     } else if (k === 'stack') {
       const sx = Math.sign(x0);
-      const base = tv3(p.x + sx * 0.07, p.y - 0.15, p.z);
+      const base = tv3(handle.x + sx * 0.07, handle.y - 0.15, handle.z);
       add(new T.CylinderGeometry(0.055, 0.055, 0.5, 14), chrome, base.clone().add(tv3(0, 0.2, 0)));
       add(new T.CylinderGeometry(0.07, 0.055, 0.08, 14), chrome, base.clone().add(tv3(0, 0.48, 0)));
     } else if (k === 'flap') {
-      p.z += 0.05;
-      add(new T.BoxGeometry(0.36, 0.34, 0.03), rubber, p.clone().add(tv3(0, -0.24, 0)));
-      add(new T.BoxGeometry(0.2, 0.05, 0.032), chrome, p.clone().add(tv3(0, -0.12, 0.002)));
+      handle.z += 0.05;
+      add(new T.BoxGeometry(0.36, 0.34, 0.03), rubber, handle.clone().add(tv3(0, -0.24, 0)));
+      add(new T.BoxGeometry(0.2, 0.05, 0.032), chrome, handle.clone().add(tv3(0, -0.12, 0.002)));
     } else if (k === 'spare') {
       continue;
     }
   }
-  R.veh.add(g);
-  R.det = g;
-  R.exM = g.userData.ex || null;
+  rider.veh.add(group);
+  rider.det = group;
+  rider.exM = group.userData.ex || null;
 }
 /* boost flames: short orange flame cones out of each exhaust, not big white balls between the camera and the kart */
 let flameTx = null;
 const flameTex = () =>
   flameTx ||
   (flameTx = tex(
-    mkCanvas(32, 128, (c, w, h) => {
-      const g = c.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(1, 'rgba(255,250,210,1)');
-      g.addColorStop(0.75, 'rgba(255,190,60,1)');
-      g.addColorStop(0.4, 'rgba(255,90,30,.85)');
-      g.addColorStop(0, 'rgba(255,40,20,0)');
-      c.fillStyle = g;
-      c.fillRect(0, 0, w, h);
+    mkCanvas(32, 128, (ctx, w, h) => {
+      const gradient = ctx.createLinearGradient(0, 0, 0, h);
+      gradient.addColorStop(1, 'rgba(255,250,210,1)');
+      gradient.addColorStop(0.75, 'rgba(255,190,60,1)');
+      gradient.addColorStop(0.4, 'rgba(255,90,30,.85)');
+      gradient.addColorStop(0, 'rgba(255,40,20,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
     }),
   ));
-function exhaustPts(R) {
-  if (R.exP) return R.exP;
-  const v = R.veh,
+function exhaustPts(rider) {
+  if (rider.exP) return rider.exP;
+  const v = rider.veh,
     out = [];
-  R.body.updateMatrixWorld(true);
-  if (R.exM && R.exM.length)
-    for (const e of R.exM) {
+  rider.body.updateMatrixWorld(true);
+  if (rider.exM && rider.exM.length)
+    for (const e of rider.exM) {
       const w = v.localToWorld(e.clone());
-      out.push(R.body.worldToLocal(w));
+      out.push(rider.body.worldToLocal(w));
     }
   else
     v.traverse(n => {
       if (/^tip/.test(n.name)) {
-        const w = n.getWorldPosition(tv3());
-        const l = R.body.worldToLocal(w);
+        const position = n.getWorldPosition(tv3());
+        const l = rider.body.worldToLocal(position);
         l.z -= 0.06;
         out.push(l);
       }
     });
   if (!out.length) out.push(tv3(-0.12, 0.37, -0.8), tv3(0.12, 0.37, -0.8));
-  return (R.exP = out);
+  return (rider.exP = out);
 }
-function boostFlames(R, on, now) {
-  if (!R.flm && !on) return;
-  if (!R.flm) {
-    R.flm = [];
-    const m = new T.MeshBasicMaterial({
+function boostFlames(rider, on, now) {
+  if (!rider.flm && !on) return;
+  if (!rider.flm) {
+    rider.flm = [];
+    const material = new T.MeshBasicMaterial({
       map: flameTex(),
       transparent: true,
       depthWrite: false,
@@ -491,21 +506,24 @@ function boostFlames(R, on, now) {
       side: T.DoubleSide,
       toneMapped: false,
     });
-    for (const p of exhaustPts(R)) {
-      const c = new T.Mesh(new T.ConeGeometry(0.075, 0.5, 12, 1, true).translate(0, 0.25, 0).rotateX(-Math.PI / 2), m);
-      c.position.copy(p);
-      c.renderOrder = 3;
+    for (const p of exhaustPts(rider)) {
+      const mesh = new T.Mesh(
+        new T.ConeGeometry(0.075, 0.5, 12, 1, true).translate(0, 0.25, 0).rotateX(-Math.PI / 2),
+        material,
+      );
+      mesh.position.copy(p);
+      mesh.renderOrder = 3;
       const inner = new T.Mesh(
         new T.ConeGeometry(0.04, 0.3, 10, 1, true).translate(0, 0.15, 0).rotateX(-Math.PI / 2),
-        m,
+        material,
       );
-      c.add(inner);
-      R.body.add(c);
-      R.flm.push(c);
+      mesh.add(inner);
+      rider.body.add(mesh);
+      rider.flm.push(mesh);
     }
   }
-  for (let i = 0; i < R.flm.length; i++) {
-    const c = R.flm[i];
+  for (let i = 0; i < rider.flm.length; i++) {
+    const c = rider.flm[i];
     c.visible = on;
     if (on) {
       const f = 0.85 + 0.3 * Math.sin(now * 47 + i * 2.1) + 0.15 * Math.sin(now * 83 + i);
@@ -528,93 +546,103 @@ const paintTex = n =>
     return t;
   })());
 const PMODE = { flame: 1, stripe: 2, check: 3, star: 4, gold: 5 };
-function paintKart(R, pn) {
-  const m = PMODE[pn];
-  if (!m || !R.mats.length) return;
-  const A = m === 1 ? paintTex('flame_side') : m === 4 ? paintTex('star_side') : m === 5 ? paintTex('gold_side') : null,
-    B = m === 1 ? paintTex('flame_top') : m === 4 ? paintTex('star_top') : null;
-  for (const q of R.mats) {
-    const prev = q.onBeforeCompile,
-      pk = q.customProgramCacheKey;
-    if (m === 5) {
-      q.color.setRGB(0.8, 0.5, 0.1, T.LinearSRGBColorSpace);
-      q.metalness = 1;
-      q.roughness = 0.24;
-      R.fixCol = 1;
+function paintKart(rider, paint) {
+  const paintMode = PMODE[paint];
+  if (!paintMode || !rider.mats.length) return;
+  const A =
+      paintMode === 1
+        ? paintTex('flame_side')
+        : paintMode === 4
+          ? paintTex('star_side')
+          : paintMode === 5
+            ? paintTex('gold_side')
+            : null,
+    B = paintMode === 1 ? paintTex('flame_top') : paintMode === 4 ? paintTex('star_top') : null;
+  for (const mat of rider.mats) {
+    const prev = mat.onBeforeCompile,
+      cacheKey = mat.customProgramCacheKey;
+    if (paintMode === 5) {
+      mat.color.setRGB(0.8, 0.5, 0.1, T.LinearSRGBColorSpace);
+      mat.metalness = 1;
+      mat.roughness = 0.24;
+      rider.fixCol = 1;
     }
-    q.onBeforeCompile = (sh, rr) => {
-      if (prev) prev.call(q, sh, rr);
-      sh.uniforms.kpA = { value: A };
-      sh.uniforms.kpB = { value: B };
-      sh.vertexShader =
+    mat.onBeforeCompile = (shader, rr) => {
+      if (prev) prev.call(mat, shader, rr);
+      shader.uniforms.kpA = { value: A };
+      shader.uniforms.kpB = { value: B };
+      shader.vertexShader =
         'varying vec3 kpP; varying vec3 kpN;\n' +
-        sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nkpP = position; kpN = normal;');
-      sh.fragmentShader =
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nkpP = position; kpN = normal;',
+        );
+      shader.fragmentShader =
         `varying vec3 kpP; varying vec3 kpN; uniform sampler2D kpA; uniform sampler2D kpB;
 float kmr(float v, float a, float b, float c, float d) { return c + (d - c) * clamp((v - a) / (b - a), 0., 1.); }
 float kmu(float v, float a, float b, float c, float d) { return c + (d - c) * (v - a) / (b - a); }
 vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) return vec4(0.); return texture2D(t, u); }
 ` +
-        sh.fragmentShader.replace(
+        shader.fragmentShader.replace(
           '#include <color_fragment>',
           `#include <color_fragment>
 { vec3 N = normalize(kpN); float X = kpP.x, Y = -kpP.z, Z = kpP.y, nx = N.x, nY = -N.z, nZ = N.y, ax = abs(X), anx = abs(nx);
   float side = kmr(anx, .3, .55, 0., 1.), top = kmr(nZ, .35, .6, 0., 1.), rear = kmr(nY, -.35, -.6, 0., 1.);
   float u1 = kmr(Y, -1.02, 1.48, 0., 1.), z1 = kmr(Z, .142, .709, 0., 1.), x1 = kmr(ax, 0., .84, 0., 1.), xr = kmr(X, -.84, .84, 0., 1.);
   vec3 c = diffuseColor.rgb;
-  #if ${m} == 1
+  #if ${paintMode} == 1
   vec4 a = kclip(kpA, vec2(u1, z1)), b = kclip(kpB, vec2(u1, x1)); c = mix(c, a.rgb, a.a * side); c = mix(c, b.rgb, b.a * top);
-  #elif ${m} == 2
+  #elif ${paintMode} == 2
   float axs = ax * kmr(Y, .15, .55, 1., 2.1), ck = kmr(Y, -.62, -.56, 0., 1.) * kmr(Y, .12, .18, 1., 0.);
   float band = kmr(axs, .075, .085, 0., 1.) * kmr(axs, .215, .205, 0., 1.) * (1. - ck);
   float pin = kmr(Z, .36, .375, 0., 1.) * kmr(Z, .43, .415, 0., 1.) * kmr(anx, .75, .9, 0., 1.) * kmr(ax, .72, .76, 0., 1.);
   c = mix(c, vec3(1.), max(band * max(max(top, rear), kmr(nY, .35, .6, 0., 1.)), pin));
-  #elif ${m} == 3
+  #elif ${paintMode} == 3
   vec3 cp = vec3(X, Y, Z) / .095; float par = mod(floor(cp.x) + floor(cp.y) + floor(cp.z), 2.);
   vec3 cc = par < .5 ? vec3(1.) : vec3(.0242, .0203, .0331);
   float zone = kmr(Y, -.30, -.40, 0., 1.), strip = kmr(Z, .285, .295, 0., 1.) * kmr(Z, .48, .47, 0., 1.) * side;
   c = mix(c, cc, max(zone * max(max(top, rear), side), strip));
-  #elif ${m} == 4
+  #elif ${paintMode} == 4
   vec4 a = kclip(kpA, vec2(u1, z1)), b = kclip(kpB, vec2(u1, x1)), r2 = kclip(kpA, vec2(xr, z1)); c = mix(c, a.rgb, a.a * side); c = mix(c, b.rgb, b.a * top); c = mix(c, r2.rgb, r2.a * rear);
-  #elif ${m} == 5
+  #elif ${paintMode} == 5
   float u = kmu(Y, -1.02, 1.48, .103, .935), vz = kmu(Z, .142, .709, .227, .882), vx = kmu(ax, 0., .84, .227, .882);
   vec4 a = kclip(kpA, vec2(u, vz)), b = kclip(kpA, vec2(u, vx)); c = mix(c, vec3(1., .9, .6), max(a.a * side, b.a * top));
   #endif
   diffuseColor.rgb = c; }`,
         );
     };
-    q.customProgramCacheKey = () => (pk ? pk.call(q) : '') + '|kpaint' + m;
-    q.needsUpdate = true;
+    mat.customProgramCacheKey = () => (cacheKey ? cacheKey.call(mat) : '') + '|kpaint' + paintMode;
+    mat.needsUpdate = true;
   }
 }
 /*
  * each ride feels a little different (looks only, same speed and handling): bikes lean into turns,
  * the truck and buggy bounce
  */
-function rideFeel(R, o, now) {
-  const F = LOOK.rideFeel[R.vk];
+function rideFeel(rider, options, now) {
+  const F = LOOK.rideFeel[rider.vk];
   if (!F) return;
-  R.ph = R.ph || Math.random() * 9;
-  R.body.rotation.z += (o.lean || 0) * F.lean;
-  const b = Math.sin(now * F.f + R.ph);
-  R.body.position.y += F.bob * (b * 0.5 + 0.5);
-  R.body.rotation.x += F.pit * Math.sin(now * F.f * 0.63 + R.ph);
+  rider.ph = rider.ph || Math.random() * 9;
+  rider.body.rotation.z += (options.lean || 0) * F.lean;
+  const b = Math.sin(now * F.f + rider.ph);
+  rider.body.position.y += F.bob * (b * 0.5 + 0.5);
+  rider.body.rotation.x += F.pit * Math.sin(now * F.f * 0.63 + rider.ph);
 }
-function shineKart(R, vk) {
+function shineKart(rider, vehicle) {
   const env = kartEnv(),
     swap = new Map();
-  R.veh.traverse(m => {
+  rider.veh.traverse(m => {
     if (!m.isMesh) return;
-    const ms = [].concat(m.material).map(q => {
-      if (!q || !q.isMeshStandardMaterial) return q;
-      if (swap.has(q)) return swap.get(q);
-      let n = q;
-      const hsl = q.color.getHSL({});
-      const paint = R.mats.includes(q);
+    const ms = [].concat(m.material).map(material => {
+      if (!material || !material.isMeshStandardMaterial) return material;
+      if (swap.has(material)) return swap.get(material);
+      let n = material;
+      const hsl = material.color.getHSL({});
+      const paint = rider.mats.includes(material);
       if (paint) {
         n = new T.MeshPhysicalMaterial({
-          color: q.color.clone(),
-          map: q.map,
+          color: material.color.clone(),
+          map: material.map,
           roughness: 0.26,
           metalness: 0.12,
           clearcoat: 1,
@@ -622,20 +650,20 @@ function shineKart(R, vk) {
           envMap: env,
           envMapIntensity: 1.0,
         });
-        R.mats[R.mats.indexOf(q)] = n;
+        rider.mats[rider.mats.indexOf(material)] = n;
       } else if (hsl.s < 0.2 && hsl.l > 0.32) {
-        q.metalness = 0.92;
-        q.roughness = 0.16;
-        q.envMap = env;
-        q.envMapIntensity = 1.1;
-        q.color.multiplyScalar(1.15);
+        material.metalness = 0.92;
+        material.roughness = 0.16;
+        material.envMap = env;
+        material.envMapIntensity = 1.1;
+        material.color.multiplyScalar(1.15);
       } else {
-        q.envMap = env;
-        q.envMapIntensity = hsl.l < 0.08 ? 0.25 : 0.55;
-        q.roughness = Math.min(q.roughness, hsl.l < 0.08 ? 0.55 : 0.35);
+        material.envMap = env;
+        material.envMapIntensity = hsl.l < 0.08 ? 0.25 : 0.55;
+        material.roughness = Math.min(material.roughness, hsl.l < 0.08 ? 0.55 : 0.35);
       }
       n.userData.kfToy = 1;
-      swap.set(q, n);
+      swap.set(material, n);
       return n;
     });
     m.material = Array.isArray(m.material) ? ms : ms[0];
@@ -648,30 +676,30 @@ function shineKart(R, vk) {
     envMapIntensity: 1.2,
   });
   chrome.userData.kfToy = 1;
-  const paintM = R.mats[0] || chrome;
+  const paintM = rider.mats[0] || chrome;
   // hubcaps: both faces of every tyre mesh (they roll with it)
-  R.veh.traverse(n => {
+  rider.veh.traverse(n => {
     if (!/^tyre/.test(n.name) || !n.isMesh || !n.geometry) return;
-    const g = n.geometry;
-    if (!g.boundingBox) g.computeBoundingBox();
+    const geometry = n.geometry;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
     const sz = new T.Vector3();
-    g.boundingBox.getSize(sz);
+    geometry.boundingBox.getSize(sz);
     const ctr = new T.Vector3();
-    g.boundingBox.getCenter(ctr);
+    geometry.boundingBox.getCenter(ctr);
     const ax = sz.x <= sz.y && sz.x <= sz.z ? 'x' : sz.y <= sz.z ? 'y' : 'z',
       rad = Math.min(...['x', 'y', 'z'].filter(k => k !== ax).map(k => sz[k])) / 2,
       half = sz[ax] / 2;
-    for (const sd of [-1, 1]) {
+    for (const side of [-1, 1]) {
       for (const [rr, th, mat, off] of [
         [rad * 0.56, 0.03 * rad, chrome, 0.01],
         [rad * 0.22, 0.05 * rad, paintM, 0.03 * rad],
       ]) {
-        const c = new T.Mesh(new T.CylinderGeometry(rr, rr, th, 20), mat);
-        if (ax === 'x') c.rotation.z = Math.PI / 2;
-        else if (ax === 'z') c.rotation.x = Math.PI / 2;
-        c.position.copy(ctr);
-        c.position[ax] += sd * (half + off);
-        n.add(c);
+        const mesh = new T.Mesh(new T.CylinderGeometry(rr, rr, th, 20), mat);
+        if (ax === 'x') mesh.rotation.z = Math.PI / 2;
+        else if (ax === 'z') mesh.rotation.x = Math.PI / 2;
+        mesh.position.copy(ctr);
+        mesh.position[ax] += side * (half + off);
+        n.add(mesh);
       }
     }
   });
@@ -688,9 +716,9 @@ function disposeRig(R) {
   scene.remove(R.grp);
   if (R.kjG) for (const g of R.kjG) g.dispose();
   attempt(() => R.person?.dispose());
-  R.grp.traverse(o => {
-    if (o.isMesh && o !== R.shadow && o.material && !o.isSkinnedMesh) {
-      const ms = Array.isArray(o.material) ? o.material : [o.material];
+  R.grp.traverse(options => {
+    if (options.isMesh && options !== R.shadow && options.material && !options.isSkinnedMesh) {
+      const ms = Array.isArray(options.material) ? options.material : [options.material];
       for (const m of ms) m.dispose();
     }
   });

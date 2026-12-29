@@ -7,39 +7,39 @@ G.simon = {
   async start() {
     await create(base('simon', { seq: [], turn: me, best: 0 }));
   },
-  myMove: g => g.status === 'active' && g.turn === me,
-  sub: g => `Pattern is ${g.seq.length} long`,
-  view(g) {
+  myMove: game => game.status === 'active' && game.turn === me,
+  sub: game => `Pattern is ${game.seq.length} long`,
+  view(game) {
     const opp = other(me),
-      can = g.status === 'active' && g.turn === me,
-      st = ui.g.sm && ui.g.sm.id === g.id && ui.g.sm.n === g.seq.length ? ui.g.sm : null,
-      ph = st ? st.ph : 'ready';
+      can = game.status === 'active' && game.turn === me,
+      state = ui.g.sm && ui.g.sm.id === game.id && ui.g.sm.n === game.seq.length ? ui.g.sm : null,
+      phase = state ? state.ph : 'ready';
     let cap, note;
-    if (g.status === 'done') {
+    if (game.status === 'done') {
       cap =
-        g.winner === me
+        game.winner === me
           ? '<span class="tcap win">You won!</span>'
-          : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
-      note = g.slip
-        ? `${g.slip.by === me ? 'You' : esc(nameOf(g.slip.by))} slipped at step ${g.slip.at + 1} of ${g.seq.length}`
+          : `<span class="tcap lose">${esc(nameOf(game.winner))} won!</span>`;
+      note = game.slip
+        ? `${game.slip.by === me ? 'You' : esc(nameOf(game.slip.by))} slipped at step ${game.slip.at + 1} of ${game.seq.length}`
         : '';
     } else if (!can) {
       cap = `<span class="tcap">${esc(nameOf(opp))}'s turn...</span>`;
-      note = `Pattern is ${g.seq.length} long`;
-    } else if (!g.seq.length || ph === 'add') {
-      cap = `<span class="tcap go">${g.seq.length ? 'Add a color' : 'You start'}</span>`;
-      note = g.seq.length ? 'Perfect! Now add one more color' : 'Tap any color to start the pattern';
-    } else if (ph === 'ready') {
+      note = `Pattern is ${game.seq.length} long`;
+    } else if (!game.seq.length || phase === 'add') {
+      cap = `<span class="tcap go">${game.seq.length ? 'Add a color' : 'You start'}</span>`;
+      note = game.seq.length ? 'Perfect! Now add one more color' : 'Tap any color to start the pattern';
+    } else if (phase === 'ready') {
       cap = '<span class="tcap go">Your turn</span>';
-      note = `${nm(opp)} made it ${g.seq.length} long. Watch, then repeat`;
-    } else if (ph === 'watch') {
+      note = `${nm(opp)} made it ${game.seq.length} long. Watch, then repeat`;
+    } else if (phase === 'watch') {
       cap = '<span class="tcap">Watch...</span>';
-      note = `${g.seq.length} ${g.seq.length === 1 ? 'step' : 'steps'}`;
+      note = `${game.seq.length} ${game.seq.length === 1 ? 'step' : 'steps'}`;
     } else {
       cap = '<span class="tcap go">Repeat it</span>';
-      note = `${st.i} of ${g.seq.length}`;
+      note = `${state.i} of ${game.seq.length}`;
     }
-    const live = can && (ph === 'add' || ph === 'rep' || !g.seq.length);
+    const live = can && (phase === 'add' || phase === 'rep' || !game.seq.length);
     const pads = [0, 1, 2, 3]
       .map(
         k =>
@@ -47,60 +47,60 @@ G.simon = {
       )
       .join('');
     const foot =
-      g.status === 'done'
-        ? `<div class="tfoot">${wgAgain(g, '<button class="btn" data-act="simon-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
-        : can && g.seq.length && ph === 'ready'
+      game.status === 'done'
+        ? `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="simon-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
+        : can && game.seq.length && phase === 'ready'
           ? '<div class="tfoot"><button class="btn" data-act="simon-watch">Show me the pattern</button></div>'
           : '';
-    return `${head('Simon Says')}<div class="tsc smsc"><div class="thud">${tttAv(me, 'You', '', can, '')}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), '', g.status === 'active' && g.turn === opp, '')}</div>
-      <div class="smdots" aria-hidden="true">${g.seq.length ? g.seq.map((k, i) => `<i class="${g.status === 'done' || (can && (ph === 'add' || (ph === 'rep' && i < st.i))) ? 'on' : ''}" style="--d:${SM_C[k]}"></i>`).join('') + (ph === 'add' && can ? '<i class="plus">+</i>' : '') : ''}</div>
-      <div class="smw"><div class="smb${live ? ' live' : ''}">${pads}<div class="smhub"><b>${g.seq.length}</b><small>${g.seq.length === 1 ? 'step' : 'steps'}</small></div></div></div>${foot}</div>`;
+    return `${head('Simon Says')}<div class="tsc smsc"><div class="thud">${tttAv(me, 'You', '', can, '')}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), '', game.status === 'active' && game.turn === opp, '')}</div>
+      <div class="smdots" aria-hidden="true">${game.seq.length ? game.seq.map((k, i) => `<i class="${game.status === 'done' || (can && (phase === 'add' || (phase === 'rep' && i < state.i))) ? 'on' : ''}" style="--d:${SM_C[k]}"></i>`).join('') + (phase === 'add' && can ? '<i class="plus">+</i>' : '') : ''}</div>
+      <div class="smw"><div class="smb${live ? ' live' : ''}">${pads}<div class="smhub"><b>${game.seq.length}</b><small>${game.seq.length === 1 ? 'step' : 'steps'}</small></div></div></div>${foot}</div>`;
   },
-  after(g) {
-    wgRmToast(g);
-    const sc = document.querySelector('#view .smsc');
-    if (!sc) return;
-    const vv = window.visualViewport,
-      vh = vv ? vv.height : innerHeight,
-      top = sc.getBoundingClientRect().top,
+  after(game) {
+    wgRmToast(game);
+    const element = document.querySelector('#view .smsc');
+    if (!element) return;
+    const viewport = window.visualViewport,
+      vh = viewport ? viewport.height : innerHeight,
+      top = element.getBoundingClientRect().top,
       pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-    sc.style.height = Math.max(380, Math.floor(vh - top - pb)) + 'px';
-    const w = sc.querySelector('.smw'),
-      b = sc.querySelector('.smb');
+    element.style.height = Math.max(380, Math.floor(vh - top - pb)) + 'px';
+    const w = element.querySelector('.smw'),
+      b = element.querySelector('.smb');
     if (w && b) {
-      const r = w.getBoundingClientRect(),
-        k = Math.floor(Math.min(r.width - 24, r.height - 16, 420));
+      const rect = w.getBoundingClientRect(),
+        k = Math.floor(Math.min(rect.width - 24, rect.height - 16, 420));
       b.style.width = b.style.height = k + 'px';
     }
   },
   lightPad(k, ms) {
-    const el = document.querySelector(`#view .smp${k}`);
+    const element = document.querySelector(`#view .smp${k}`);
     playEffect('note', { pitch: SM_P[k], vol: 0.8 });
-    if (!el) return;
-    el.classList.add('lit');
-    setTimeout(() => el.classList.remove('lit'), ms || 280);
+    if (!element) return;
+    element.classList.add('lit');
+    setTimeout(() => element.classList.remove('lit'), ms || 280);
   },
-  async act(a, t, g) {
+  async act(a, element, game) {
     if (a === 'simon-start') return this.start();
-    if (!g) return;
+    if (!game) return;
     if (a === 'simon-again') {
-      await wgRematch(g, () => create(base('simon', { seq: [], turn: other(g.by), best: 0 })));
+      await wgRematch(game, () => create(base('simon', { seq: [], turn: other(game.by), best: 0 })));
       return;
     }
-    if (g.status !== 'active' || g.turn !== me) return;
+    if (game.status !== 'active' || game.turn !== me) return;
     if (a === 'simon-watch') {
-      ui.g.sm = { id: g.id, n: g.seq.length, ph: 'watch', i: 0 };
+      ui.g.sm = { id: game.id, n: game.seq.length, ph: 'watch', i: 0 };
       render();
-      const gap = Math.max(330, 620 - g.seq.length * 18),
+      const gap = Math.max(330, 620 - game.seq.length * 18),
         run = ui.g.sm;
       const here = () => {
         if (ui.g.sm !== run) return false;
         const c = cur();
-        if (c && c.id === g.id && document.querySelector('#view .smsc')) return true;
+        if (c && c.id === game.id && document.querySelector('#view .smsc')) return true;
         ui.g.sm = null;
         return false;
       };
-      g.seq.forEach((k, i) =>
+      game.seq.forEach((k, i) =>
         setTimeout(
           () => {
             if (here()) this.flash(k, gap * 0.6);
@@ -115,31 +115,31 @@ G.simon = {
             render();
           }
         },
-        500 + g.seq.length * gap + 150,
+        500 + game.seq.length * gap + 150,
       );
       return;
     }
     if (a !== 'simon-pad') return;
-    const k = +t.dataset.k,
-      st = ui.g.sm && ui.g.sm.id === g.id && ui.g.sm.n === g.seq.length ? ui.g.sm : null;
+    const k = +element.dataset.k,
+      state = ui.g.sm && ui.g.sm.id === game.id && ui.g.sm.n === game.seq.length ? ui.g.sm : null;
     this.flash(k, 200);
-    if (!g.seq.length || (st && st.ph === 'add')) {
+    if (!game.seq.length || (state && state.ph === 'add')) {
       ui.g.sm = null;
       hitFeel('light');
-      await upd(g, { seq: [...g.seq, k], turn: other(me), best: Math.max(g.best || 0, g.seq.length + 1) });
+      await upd(game, { seq: [...game.seq, k], turn: other(me), best: Math.max(game.best || 0, game.seq.length + 1) });
       return;
     }
-    if (!st || st.ph !== 'rep') return;
-    if (g.seq[st.i] !== k) {
+    if (!state || state.ph !== 'rep') return;
+    if (game.seq[state.i] !== k) {
       ui.g.sm = null;
       playEffect('clank');
       hitFeel('heavy');
-      await upd(g, { status: 'done', winner: other(me), slip: { by: me, at: st.i } });
+      await upd(game, { status: 'done', winner: other(me), slip: { by: me, at: state.i } });
       return;
     }
-    st.i++;
-    if (st.i >= g.seq.length) {
-      st.ph = 'add';
+    state.i++;
+    if (state.i >= game.seq.length) {
+      state.ph = 'add';
       playEffect('pop');
     }
     render();

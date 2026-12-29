@@ -1,19 +1,19 @@
 // soft tones: square/sawtooth play as triangle
 (function () {
   try {
-    var P = window.OscillatorNode && OscillatorNode.prototype,
-      d = P && Object.getOwnPropertyDescriptor(P, 'type');
-    if (d && d.set && !P.isUnified)
-      Object.defineProperty(P, 'type', {
+    var model = window.OscillatorNode && OscillatorNode.prototype,
+      ownPropertyDescriptor = model && Object.getOwnPropertyDescriptor(model, 'type');
+    if (ownPropertyDescriptor && ownPropertyDescriptor.set && !model.isUnified)
+      Object.defineProperty(model, 'type', {
         configurable: true,
-        enumerable: d.enumerable,
-        get: d.get,
+        enumerable: ownPropertyDescriptor.enumerable,
+        get: ownPropertyDescriptor.get,
         set: function (v) {
-          d.set.call(this, v === 'square' || v === 'sawtooth' ? 'triangle' : v);
+          ownPropertyDescriptor.set.call(this, v === 'square' || v === 'sawtooth' ? 'triangle' : v);
         },
       });
-    P.isUnified = 1;
-  } catch (e) {
-    report(e);
+    model.isUnified = 1;
+  } catch (error) {
+    report(error);
   }
 })();

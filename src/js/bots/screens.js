@@ -6,8 +6,8 @@
     names = { ...names, [s2]: 'the computer' };
     try {
       const r = next(...args);
-      const w = document.createTreeWalker($('#modal'), 4);
-      for (let t; (t = w.nextNode());)
+      const walker = document.createTreeWalker($('#modal'), 4);
+      for (let t; (t = walker.nextNode());)
         if (/[.!?]\s+the computer/.test(t.data)) t.data = t.data.replace(/([.!?]\s+)the computer/g, '$1The computer');
       return r;
     } finally {
@@ -17,26 +17,26 @@
 }
 document.addEventListener(
   'click',
-  async e => {
-    const t = e.target.closest && e.target.closest('[data-act]');
-    if (!t || t.disabled) return;
-    const a = t.dataset.act;
-    if (a === 'new' && VB.can(t.dataset.k) && me && !ui.roomF) {
-      e.stopPropagation();
-      e.preventDefault();
+  async event => {
+    const target = event.target.closest && event.target.closest('[data-act]');
+    if (!target || target.disabled) return;
+    const act = target.dataset.act;
+    if (act === 'new' && VB.can(target.dataset.k) && me && !ui.roomF) {
+      event.stopPropagation();
+      event.preventDefault();
       ui.rematchFrom = null;
-      ui.pendingNew = t.dataset.k;
-      openModal('vb-with-' + t.dataset.k);
+      ui.pendingNew = target.dataset.k;
+      openModal('vb-with-' + target.dataset.k);
       return;
     }
-    if (a === 'vb-go') {
-      e.stopPropagation();
-      await VB.start(t.dataset.k, t.dataset.l || 'med');
+    if (act === 'vb-go') {
+      event.stopPropagation();
+      await VB.start(target.dataset.k, target.dataset.l || 'med');
       return;
     }
-    if (a === 'vb-human') {
-      e.stopPropagation();
-      const k = t.dataset.k;
+    if (act === 'vb-human') {
+      event.stopPropagation();
+      const k = target.dataset.k;
       closeModal();
       if (NOSHEET.has(k) && G[k]) {
         await G[k].start();
@@ -45,36 +45,36 @@ document.addEventListener(
       openModal('new-' + k);
       return;
     }
-    if (a === 'vb-open') {
-      e.stopPropagation();
+    if (act === 'vb-open') {
+      event.stopPropagation();
       VB.enter();
-      const id = t.dataset.id;
+      const id = target.dataset.id;
       setTimeout(() => {
-        if (games.some(x => x.id === id)) go(id);
+        if (games.some(game => game.id === id)) go(id);
       }, 30);
       return;
     }
-    if (a === 'close' && VB.pend) {
+    if (act === 'close' && VB.pend) {
       VB.pend = null;
     }
-    if (a === 'vb-x') {
-      e.stopPropagation();
+    if (act === 'vb-x') {
+      event.stopPropagation();
       VB.ls('gn-vb-strip-x', String(Date.now()));
       render();
       return;
     }
     const g = VB.cur();
     if (!g) return;
-    if (a === 'switch') {
-      e.stopPropagation();
-      e.preventDefault();
+    if (act === 'switch') {
+      event.stopPropagation();
+      event.preventDefault();
       toast('You’re playing the computer');
       return;
     }
-    if (a === 'home' || a === 'set-back') {
+    if (act === 'home' || act === 'set-back') {
       if (VB.ls('gn-vb-auto') === '1') {
-        e.stopPropagation();
-        e.preventDefault();
+        event.stopPropagation();
+        event.preventDefault();
         VB.leave();
         return;
       }
@@ -100,6 +100,6 @@ VB.list = function () {
   attempt(() => (d = JSON.parse(VB.ls('gn2-practice') || 'null')));
   const gs = d && d.games ? Object.entries(d.games).map(([id, x]) => ({ id, ...x })) : [];
   return gs
-    .filter(x => x.bot && x.status !== 'done' && !x.archived && G[x.type])
+    .filter(game => game.bot && game.status !== 'done' && !game.archived && G[game.type])
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 };

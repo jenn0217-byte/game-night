@@ -1082,6 +1082,10 @@
   font-size: 3.8vmin;
   top: 12vmin;
 }
+/* on the big screen a message is taller: the first day bar stands below it */
+.ihud.itv .ipill.itut:not(.mini) {
+  top: 24vmin;
+}
 .ihud.itv .itag {
   margin: -7vmin 0 0 -26vmin;
   width: 52vmin;

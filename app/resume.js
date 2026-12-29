@@ -16,14 +16,14 @@
     if (!s || !(Date.now() - s.at < MAX_AGE)) return null;
     if (s.game === 'tvtennis') return () => window.TennisOnPhone.open({ keep: 1 });
     if (s.game === 'golf') return () => window.GolfOnPhone.open({ keep: 1 });
-    const pk = Object.keys(window.OnePhoneGames.K).find(k => window.OnePhoneGames.K[k] === s.game);
-    return pk ? () => window.OnePhoneGames.open(pk, { keep: 1 }) : null;
+    const key = Object.keys(window.OnePhoneGames.K).find(k => window.OnePhoneGames.K[k] === s.game);
+    return key ? () => window.OnePhoneGames.open(key, { keep: 1 }) : null;
   }
   // leaving a game on purpose forgets it
   new MutationObserver(list => {
     for (const m of list)
-      for (const n of m.removedNodes)
-        if (n.matches && n.matches(HOSTS))
+      for (const removedNode of m.removedNodes)
+        if (removedNode.matches && removedNode.matches(HOSTS))
           try {
             localStorage.removeItem(SLOT);
             Visit.remove(ISLAND);

@@ -133,9 +133,9 @@ function setTab(t) {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && route.screen === 'home') render();
 });
-const agoS = ts => {
-  if (!ts) return '';
-  const s = Math.max(0, (now() - ts) / 1000);
+const agoS = last => {
+  if (!last) return '';
+  const s = Math.max(0, (now() - last) / 1000);
   return s < 60
     ? 'just now'
     : s < 3600
@@ -163,13 +163,13 @@ const HOME_ICONS = {
   people:
     '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M16 13.6c2.4 0 4 1.5 4.6 4.4"/></svg>',
 };
-const timeAgo = ts => {
-  const a = agoS(ts);
+const timeAgo = updatedAt => {
+  const a = agoS(updatedAt);
   return a ? (a === 'just now' ? a : a + ' ago') : '';
 };
-function homeGameRow(g, room, mine) {
+function homeGameRow(game, room, mine) {
   const dr = room ? ` data-room="${room}"` : '';
-  return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g) || ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine ? (oldgSentTxt(g) || (livev(g) ? 'Live now' : 'Your move')) + (g.updatedAt ? ' · ' + timeAgo(g.updatedAt) : '') : `Sent to ${esc(nameOf(other(me)))} ✓` + (g.updatedAt ? ' · ' + timeAgo(g.updatedAt) : '')}</small></span>${mine ? '<span class="go">Play</span>' : `<span class="wt">${HOME_ICONS.clock}</span>`}</button>`;
+  return `<button class="gnrow" data-act="open" data-id="${game.id}"${dr}>${miniBoard(game) || ICON[game.type] || ''}<span class="rt"><b>${titleOf(game.type)}</b><small>${mine ? (oldgSentTxt(game) || (livev(game) ? 'Live now' : 'Your move')) + (game.updatedAt ? ' · ' + timeAgo(game.updatedAt) : '') : `Sent to ${esc(nameOf(other(me)))} ✓` + (game.updatedAt ? ' · ' + timeAgo(game.updatedAt) : '')}</small></span>${mine ? '<span class="go">Play</span>' : `<span class="wt">${HOME_ICONS.clock}</span>`}</button>`;
 }
 /* banner for games someone sent you that you have not opened yet */
 function newSentGames(list) {
@@ -187,24 +187,24 @@ function showSentPop(n) {
   attempt(() => {
     const old = document.querySelector('.alert-pop');
     if (old) old.remove();
-    const g = n.g,
-      o = esc(nameOf(g.by)),
-      t = esc(titleOf(g.type));
-    const d = document.createElement('div');
-    d.className = 'alert-pop';
-    d.setAttribute('role', 'status');
-    d.innerHTML = `<span class="g4pi">${ICON[g.type] || ''}</span><span class="g4pt"><b>${n.k === 'rematch' ? `${o} wants to play again` : `${o} sent you ${t}!`}</b><small>${n.k === 'rematch' ? t : 'Your move'}</small></span><button class="g4pp" data-act="open" data-id="${g.id}">Play</button><button class="g4px" type="button">Later</button>`;
+    const game = n.g,
+      o = esc(nameOf(game.by)),
+      t = esc(titleOf(game.type));
+    const element = document.createElement('div');
+    element.className = 'alert-pop';
+    element.setAttribute('role', 'status');
+    element.innerHTML = `<span class="g4pi">${ICON[game.type] || ''}</span><span class="g4pt"><b>${n.k === 'rematch' ? `${o} wants to play again` : `${o} sent you ${t}!`}</b><small>${n.k === 'rematch' ? t : 'Your move'}</small></span><button class="g4pp" data-act="open" data-id="${game.id}">Play</button><button class="g4px" type="button">Later</button>`;
     const bye = () => {
-      d.classList.add('out');
-      setTimeout(() => d.remove(), 300);
+      element.classList.add('out');
+      setTimeout(() => element.remove(), 300);
     };
-    d.addEventListener('click', e => {
-      if (e.target.closest('.g4px') || e.target.closest('.g4pp')) bye();
+    element.addEventListener('click', event => {
+      if (event.target.closest('.g4px') || event.target.closest('.g4pp')) bye();
     });
-    document.body.appendChild(d);
+    document.body.appendChild(element);
     playSound('ding');
     setTimeout(() => {
-      if (d.isConnected) bye();
+      if (element.isConnected) bye();
     }, 10000);
   });
 }
@@ -228,18 +228,18 @@ function openWelcome() {
 }
 function showSaved() {
   Saved.set(welcomeKey(), '1');
-  const o = document.createElement('div');
-  o.className = 'gnsaved';
-  o.setAttribute('role', 'status');
-  o.innerHTML = `<div class="sc">${CH.full(me, 'happy')}</div><h1>Looking good, ${esc(nm(me))}!</h1><p>You're all set. Taking you to Lavi Games…</p><svg class="ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>`;
-  document.body.appendChild(o);
+  const element = document.createElement('div');
+  element.className = 'gnsaved';
+  element.setAttribute('role', 'status');
+  element.innerHTML = `<div class="sc">${CH.full(me, 'happy')}</div><h1>Looking good, ${esc(nm(me))}!</h1><p>You're all set. Taking you to Lavi Games…</p><svg class="ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>`;
+  document.body.appendChild(element);
   setTimeout(() => {
     route = { screen: 'home', id: null };
     homeTab = 'play';
     render();
     scrollTo(0, 0);
-    o.classList.add('out');
-    setTimeout(() => o.remove(), 200);
+    element.classList.add('out');
+    setTimeout(() => element.remove(), 200);
   }, 1700);
 }
 /* avatar menu in the header */
@@ -251,25 +251,25 @@ function homeMenuHtml() {
 }
 document.addEventListener(
   'click',
-  e => {
-    const m = e.target.closest('[data-gnm]');
-    const inMenu = e.target.closest('.gnmenu');
+  event => {
+    const m = event.target.closest('[data-gnm]');
+    const inMenu = event.target.closest('.gnmenu');
     if (m) {
       window.homeMenuOpen = !window.homeMenuOpen;
-      const mm = document.querySelector('.gnmenu');
-      if (mm) mm.hidden = !window.homeMenuOpen;
+      const element = document.querySelector('.gnmenu');
+      if (element) element.hidden = !window.homeMenuOpen;
       m.setAttribute('aria-expanded', window.homeMenuOpen);
       return;
     }
-    if (window.homeMenuOpen && (!inMenu || e.target.closest('[data-act]'))) {
+    if (window.homeMenuOpen && (!inMenu || event.target.closest('[data-act]'))) {
       window.homeMenuOpen = false;
-      const mm = document.querySelector('.gnmenu');
-      if (mm) mm.hidden = true;
+      const element = document.querySelector('.gnmenu');
+      if (element) element.hidden = true;
       const mb = document.querySelector('.gnme');
       if (mb) mb.setAttribute('aria-expanded', 'false');
     }
-    if (e.target.closest('[data-gnw]')) window.skippedWelcome = 1;
-    if (e.target.closest('[data-gnwskip]')) {
+    if (event.target.closest('[data-gnw]')) window.skippedWelcome = 1;
+    if (event.target.closest('[data-gnwskip]')) {
       Saved.set(welcomeKey(), '1');
       render();
       scrollTo(0, 0);
@@ -280,16 +280,16 @@ document.addEventListener(
 /* hide the header, tab bar and leaves while the welcome shows (html/body classes get rewritten by other code) */
 function welcomeLook(on) {
   {
-    const l = document.getElementById('gnlandst');
-    if (l && me) l.remove();
+    const element = document.getElementById('gnlandst');
+    if (element && me) element.remove();
   }
-  let st = document.getElementById('gnwelst');
-  if (on && !st) {
-    st = document.createElement('style');
-    st.id = 'gnwelst';
-    st.textContent = '.top,.tabbar,#holfx{display:none!important}';
-    document.head.appendChild(st);
-  } else if (!on && st) st.remove();
+  let element = document.getElementById('gnwelst');
+  if (on && !element) {
+    element = document.createElement('style');
+    element.id = 'gnwelst';
+    element.textContent = '.top,.tabbar,#holfx{display:none!important}';
+    document.head.appendChild(element);
+  } else if (!on && element) element.remove();
 }
 
 /*
@@ -309,18 +309,18 @@ function helloHtml() {
     window.welcomeShowing = 1;
     return `<div class="gnhello"><img class="wl" src="${LAVI_WAVE}" alt="Lavi"><p class="gnhwait">Getting things ready…</p></div>`;
   }
-  const C = window.chars || {},
-    f = ['p1', 'p2'].find(p => !C[p]);
-  if (!f) return '';
-  const o = other(f),
-    taken = C[o] ? gcIdx(o) : -1;
-  if (seatWatch.seat !== f || seatWatch.col === null || seatWatch.col === taken) {
-    seatWatch.seat = f;
-    let d = gcIdx(f);
+  const chars = window.chars || {},
+    free = ['p1', 'p2'].find(p => !chars[p]);
+  if (!free) return '';
+  const opponent = other(free),
+    taken = chars[opponent] ? gcIdx(opponent) : -1;
+  if (seatWatch.seat !== free || seatWatch.col === null || seatWatch.col === taken) {
+    seatWatch.seat = free;
+    let d = gcIdx(free);
     if (d === taken) d = GCOLS.findIndex((_, i) => i !== taken);
     seatWatch.col = d;
   }
-  const on = esc(String(nameOf(o) || '')),
+  const on = esc(String(nameOf(opponent) || '')),
     oi = (on[0] || '?').toUpperCase(),
     v = esc(seatWatch.name || '');
   const sw = GCOLS.map((c, i) => {
@@ -336,40 +336,40 @@ function helloHtml() {
 }
 document.addEventListener(
   'input',
-  e => {
-    if (e.target && e.target.id === 'gnhn') {
-      seatWatch.name = e.target.value;
-      const b = document.querySelector('[data-gnhgo]');
-      if (b) b.disabled = !seatWatch.name.trim();
+  event => {
+    if (event.target && event.target.id === 'gnhn') {
+      seatWatch.name = event.target.value;
+      const element = document.querySelector('[data-gnhgo]');
+      if (element) element.disabled = !seatWatch.name.trim();
     }
   },
   true,
 );
 document.addEventListener(
   'keydown',
-  e => {
-    if (e.target && e.target.id === 'gnhn' && e.key === 'Enter') {
-      e.preventDefault();
-      const b = document.querySelector('[data-gnhgo]');
-      if (b && !b.disabled) b.click();
+  event => {
+    if (event.target && event.target.id === 'gnhn' && event.key === 'Enter') {
+      event.preventDefault();
+      const element = document.querySelector('[data-gnhgo]');
+      if (element && !element.disabled) element.click();
     }
   },
   true,
 );
 document.addEventListener(
   'click',
-  async e => {
-    const t = e.target.closest && e.target.closest('[data-gnhc],[data-gnhgo]');
-    if (!t) return;
-    e.stopPropagation();
-    e.preventDefault();
-    if (t.disabled) return;
-    if (t.dataset.gnhc != null) {
-      seatWatch.col = +t.dataset.gnhc;
+  async event => {
+    const target = event.target.closest && event.target.closest('[data-gnhc],[data-gnhgo]');
+    if (!target) return;
+    event.stopPropagation();
+    event.preventDefault();
+    if (target.disabled) return;
+    if (target.dataset.gnhc != null) {
+      seatWatch.col = +target.dataset.gnhc;
       playSound('tap');
       renderModal();
-      const i = document.getElementById('gnhn');
-      if (i && !seatWatch.name) i.focus();
+      const element = document.getElementById('gnhn');
+      if (element && !seatWatch.name) element.focus();
       return;
     }
     const nmv = (seatWatch.name || '').trim().slice(0, 16);
@@ -378,29 +378,29 @@ document.addEventListener(
     attempt(() => {
       Saved.set('gn2-me', me);
       Saved.set('gn-welcomed-' + me, '1');
-      const rr = PPL.rooms.find(x => x.k === window.FAMILY_ROOM);
-      if (rr) {
-        rr.seat = me;
+      const room = PPL.rooms.find(room => room.k === window.FAMILY_ROOM);
+      if (room) {
+        room.seat = me;
         pplSave();
       }
     });
     names = { ...names, [me]: nmv };
     try {
       await withinTime(store.setNames(names));
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     closeModal();
     ui.g = {};
     attempt(() => cvDestroy());
     window.skippedWelcome = 1;
     CH.open(me);
-    const E = CH.editing();
-    if (E && E.d) {
-      E.d.gcol = seatWatch.col;
-      E.d.tc = GCTC[seatWatch.col] ?? E.d.tc;
-      E.tab = 'hair';
-      E.dirty = true;
+    const editor = CH.editing();
+    if (editor && editor.d) {
+      editor.d.gcol = seatWatch.col;
+      editor.d.tc = GCTC[seatWatch.col] ?? editor.d.tc;
+      editor.tab = 'hair';
+      editor.dirty = true;
     }
     route = { screen: 'chars', id: null };
     $('#view').innerHTML = '';
@@ -420,11 +420,11 @@ function homeStats() {
   return (!practice && me && window.PlayerStats) || null;
 }
 function levelRing() {
-  const S = homeStats();
-  if (!S) return '';
+  const state = homeStats();
+  if (!state) return '';
   let v;
   try {
-    v = S.level();
+    v = state.level();
   } catch (_) {
     return '';
   }
@@ -435,26 +435,26 @@ function levelRing() {
 }
 /* crowns: drawn after each render on the icons of games you hold the crown in */
 function addCrowns() {
-  const S = homeStats(),
-    v = document.getElementById('view');
-  if (!v) return;
-  v.querySelectorAll('.gncrown').forEach(e => e.remove());
-  if (!S) return;
+  const state = homeStats(),
+    view = document.getElementById('view');
+  if (!view) return;
+  view.querySelectorAll('.gncrown').forEach(element => element.remove());
+  if (!state) return;
   let cr;
   try {
-    cr = S.crowns() || {};
+    cr = state.crowns() || {};
   } catch (_) {
     return;
   }
   const mine = k => cr[k] && cr[k].who === 'me';
-  v.querySelectorAll('.t3[data-k],.hc-t[data-k]').forEach(b => {
-    if (mine(b.dataset.k)) b.insertAdjacentHTML('afterbegin', CROWN_BADGE);
+  view.querySelectorAll('.t3[data-k],.hc-t[data-k]').forEach(element => {
+    if (mine(element.dataset.k)) element.insertAdjacentHTML('afterbegin', CROWN_BADGE);
   });
-  v.querySelectorAll('.gnrow[data-id]').forEach(b => {
-    const id = b.dataset.id || ((b.querySelector('[data-id]') || {}).dataset || {}).id;
-    const g = id && games.find(x => x.id === id);
-    if (g && mine(g.type)) {
-      b.insertAdjacentHTML('afterbegin', CROWN_BADGE);
+  view.querySelectorAll('.gnrow[data-id]').forEach(element => {
+    const id = element.dataset.id || ((element.querySelector('[data-id]') || {}).dataset || {}).id;
+    const game = id && games.find(game => game.id === id);
+    if (game && mine(game.type)) {
+      element.insertAdjacentHTML('afterbegin', CROWN_BADGE);
     }
   });
 }
@@ -465,20 +465,22 @@ function addCrowns() {
     attempt(() => addCrowns());
   };
   const go = () => {
-    const v = document.getElementById('view');
-    if (!v) {
+    const view = document.getElementById('view');
+    if (!view) {
       setTimeout(go, 300);
       return;
     }
     new MutationObserver(m => {
       if (
         m.some(r =>
-          [...r.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('gncrown'))),
+          [...r.addedNodes].some(
+            node => node.nodeType === 1 && !(node.classList && node.classList.contains('gncrown')),
+          ),
         ) &&
         !q
       )
         q = requestAnimationFrame(run);
-    }).observe(v, { childList: true, subtree: true });
+    }).observe(view, { childList: true, subtree: true });
     run();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
@@ -498,30 +500,30 @@ function oldgSetHid(id, on) {
     Saved.set('gn-oldhide', JSON.stringify(m));
   });
 }
-function oldgIsHid(g) {
-  const t = g && oldgHid()[g.id];
-  return !!t && t >= (g.updatedAt || g.createdAt || 0);
+function oldgIsHid(game) {
+  const t = game && oldgHid()[game.id];
+  return !!t && t >= (game.updatedAt || game.createdAt || 0);
 }
-function oldgOld(g) {
-  if (!g || practice) return false;
-  return now() - (g.updatedAt || g.createdAt || 0) > OLDG_MS;
+function oldgOld(game) {
+  if (!game || practice) return false;
+  return now() - (game.updatedAt || game.createdAt || 0) > OLDG_MS;
 }
-function oldgSentTxt(g) {
+function oldgSentTxt(game) {
   try {
-    if (!(window.newlySentGames || []).includes(g.id)) return '';
-    return `<b class="oldgnew">${esc(nameOf(g.by))} ${g.rematchOf ? 'wants to play again' : 'sent you this'}</b>`;
+    if (!(window.newlySentGames || []).includes(game.id)) return '';
+    return `<b class="oldgnew">${esc(nameOf(game.by))} ${game.rematchOf ? 'wants to play again' : 'sent you this'}</b>`;
   } catch (_) {
     return '';
   }
 }
-function oldgResNew(g) {
+function oldgResNew(game) {
   if (practice) return true;
   try {
-    if (window.finishedSeen && finishedSeen()[g.id]) return false;
-  } catch (e) {
-    report(e);
+    if (window.finishedSeen && finishedSeen()[game.id]) return false;
+  } catch (error) {
+    report(error);
   }
-  return now() - (g.finishedAt || g.updatedAt || 0) < 864e5;
+  return now() - (game.finishedAt || game.updatedAt || 0) < 864e5;
 }
 function oldgRow(x, btn) {
   return withRoom(
@@ -530,46 +532,46 @@ function oldgRow(x, btn) {
   );
 }
 /* the list behind the Older games button */
-function oldgFold(L, H, bots) {
-  if (practice || !ui.oldgOpen || !(L.length + H.length + bots.length)) return '';
+function oldgFold(old, hid, bots) {
+  if (practice || !ui.oldgOpen || !(old.length + hid.length + bots.length)) return '';
   let h = `<section class="hc-old"><h2>Older games</h2><p>Not played in over a day.</p>`;
-  if (L.length)
-    h += `<div class="gnlist oldgl">${L.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
+  if (old.length)
+    h += `<div class="gnlist oldgl">${old.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
   if (bots.length)
     h += `<div class="gnlist oldgl">${bots
       .map(
-        g =>
-          `<button class="gnrow" data-act="vb-open" data-id="${g.id}">${ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>With the computer · ${timeAgo(g.updatedAt)}</small></span><span class="go">Play</span></button>`,
+        bot =>
+          `<button class="gnrow" data-act="vb-open" data-id="${bot.id}">${ICON[bot.type] || ''}<span class="rt"><b>${titleOf(bot.type)}</b><small>With the computer · ${timeAgo(bot.updatedAt)}</small></span><span class="go">Play</span></button>`,
       )
       .join('')}</div>`;
-  if (H.length) {
-    h += `<button class="link oldgsh" data-oldg="s">${ui.oldgShow ? 'Close hidden games' : `Hidden games (${H.length})`}</button>`;
+  if (hid.length) {
+    h += `<button class="link oldgsh" data-oldg="s">${ui.oldgShow ? 'Close hidden games' : `Hidden games (${hid.length})`}</button>`;
     if (ui.oldgShow)
-      h += `<div class="gnlist oldgl">${H.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgu="${x.g.id}">Show</button>`)).join('')}</div>`;
+      h += `<div class="gnlist oldgl">${hid.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgu="${x.g.id}">Show</button>`)).join('')}</div>`;
   }
   return h + '</section>';
 }
 document.addEventListener(
   'click',
-  e => {
-    const t = e.target.closest && e.target.closest('[data-oldg],[data-oldgh],[data-oldgu]');
-    if (!t) return;
-    e.stopPropagation();
-    e.preventDefault();
-    if (t.dataset.oldg === 't') ui.oldgOpen = !ui.oldgOpen;
-    else if (t.dataset.oldg === 's') ui.oldgShow = !ui.oldgShow;
-    else if (t.dataset.oldgh) oldgSetHid(t.dataset.oldgh, 1);
-    else if (t.dataset.oldgu) oldgSetHid(t.dataset.oldgu, 0);
+  event => {
+    const target = event.target.closest && event.target.closest('[data-oldg],[data-oldgh],[data-oldgu]');
+    if (!target) return;
+    event.stopPropagation();
+    event.preventDefault();
+    if (target.dataset.oldg === 't') ui.oldgOpen = !ui.oldgOpen;
+    else if (target.dataset.oldg === 's') ui.oldgShow = !ui.oldgShow;
+    else if (target.dataset.oldgh) oldgSetHid(target.dataset.oldgh, 1);
+    else if (target.dataset.oldgu) oldgSetHid(target.dataset.oldgu, 0);
     playSound('tap');
     render();
-    if (t.dataset.oldg === 't' && ui.oldgOpen) hcBring('.hc-old h2');
+    if (target.dataset.oldg === 't' && ui.oldgOpen) hcBring('.hc-old h2');
   },
   true,
 );
 (() => {
-  const st = document.createElement('style');
-  st.id = 'oldg-css';
-  st.textContent = `
+  const style = document.createElement('style');
+  style.id = 'oldg-css';
+  style.textContent = `
       .oldgnew {
         color: #e83e8c;
         font-weight: 900;
@@ -626,5 +628,5 @@ document.addEventListener(
         margin: 10px auto 0;
       }
     `;
-  (document.head || document.documentElement).appendChild(st);
+  (document.head || document.documentElement).appendChild(style);
 })();

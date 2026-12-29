@@ -11,8 +11,8 @@ arcDefine('hopper', {
 });
 
 (() => {
-  const D = ARC.hopper;
-  if (!D) return;
+  const hopper = ARC.hopper;
+  if (!hopper) return;
 })();
 /*
  * Sky Hopper: fewer pads that never overlap, spacing widens slowly but always reachable, bigger
@@ -21,8 +21,8 @@ arcDefine('hopper', {
  * jetpack, stomp or shoot monsters (tap to shoot).
  */
 (() => {
-  const D = ARC.hopper;
-  if (!D) return;
+  const hopper = ARC.hopper;
+  if (!hopper) return;
   const IC = {},
     im = k => {
       if (!IC[k]) {
@@ -41,373 +41,379 @@ arcDefine('hopper', {
     c.drawImage(i, -w / 2, -h, w, h);
     c.restore();
   };
-  const PW = 20,
+  const platformWidth = 20,
     PUP = 17;
 
-  const free = (S, x, y) => !S.cl.some(q => Math.abs(q.y - y) < 8 && Math.abs(q.x - x) < PW + 3);
-  function gen(S) {
-    while (S.lastY > S.top - 30) {
-      const lvl = -S.lastY,
-        gap = 11.5 + Math.min(6, lvl / 400) + S.rnd() * 3;
-      S.lastY -= gap;
-      const y = S.lastY;
-      let x = 12 + S.rnd() * 76;
-      for (let k = 0; k < 8 && !free(S, x, y); k++) x = 12 + S.rnd() * 76;
-      const r = S.rnd();
+  const free = (state, x, y) => !state.cl.some(q => Math.abs(q.y - y) < 8 && Math.abs(q.x - x) < platformWidth + 3);
+  function gen(state) {
+    while (state.lastY > state.top - 30) {
+      const lvl = -state.lastY,
+        gap = 11.5 + Math.min(6, lvl / 400) + state.rnd() * 3;
+      state.lastY -= gap;
+      const lastY = state.lastY;
+      let x = 12 + state.rnd() * 76;
+      for (let k = 0; k < 8 && !free(state, x, lastY); k++) x = 12 + state.rnd() * 76;
+      const r = state.rnd();
       let k = 'g';
       if (lvl > 300 && r < Math.min(0.3, 0.08 + lvl / 8000)) k = 'b';
       else if (lvl > 900 && r < Math.min(0.45, 0.3 + lvl / 20000)) k = 'v';
-      const q = { x, y, k };
-      if (k === 'b') q.vx = (S.rnd() < 0.5 ? -1 : 1) * (9 + Math.min(14, lvl / 180));
-      const r2 = S.rnd();
+      const platform = { x, y: lastY, k };
+      if (k === 'b') platform.vx = (state.rnd() < 0.5 ? -1 : 1) * (9 + Math.min(14, lvl / 180));
+      const r2 = state.rnd();
       if (k !== 'v') {
-        if (lvl > 40 && r2 < 0.13) q.spr = 1;
-        else if (lvl > 350 && r2 < 0.16) q.pu = 'dj_hat';
-        else if (lvl > 1400 && r2 < 0.18) q.pu = 'dj_jet';
+        if (lvl > 40 && r2 < 0.13) platform.spr = 1;
+        else if (lvl > 350 && r2 < 0.16) platform.pu = 'dj_hat';
+        else if (lvl > 1400 && r2 < 0.18) platform.pu = 'dj_jet';
       }
-      if (window.hopperNewLedge) hopperNewLedge(S, q, gap, lvl);
-      S.cl.push(q);
-      if (lvl > 500 && S.rnd() < 0.22) {
-        const bx = x + (x < 50 ? 1 : -1) * (32 + S.rnd() * 12),
-          by = y + gap * 0.5;
-        if (bx > 11 && bx < 89 && free(S, bx, by)) S.cl.push({ x: bx, y: by, k: 'r' });
+      if (window.hopperNewLedge) hopperNewLedge(state, platform, gap, lvl);
+      state.cl.push(platform);
+      if (lvl > 500 && state.rnd() < 0.22) {
+        const bx = x + (x < 50 ? 1 : -1) * (32 + state.rnd() * 12),
+          by = lastY + gap * 0.5;
+        if (bx > 11 && bx < 89 && free(state, bx, by)) state.cl.push({ x: bx, y: by, k: 'r' });
       }
-      if (lvl > 600 && S.rnd() < 0.06) {
-        const mx = 15 + S.rnd() * 70,
-          my = y - gap * 0.5;
-        if (!S.cl.some(q => Math.abs(q.y - my) < 9 && Math.abs(q.x - mx) < 20))
-          S.mon.push({ x: mx, y: my, k: 'dj_m' + (1 + Math.floor(S.rnd() * 4)), ph: S.rnd() * 6 });
+      if (lvl > 600 && state.rnd() < 0.06) {
+        const mx = 15 + state.rnd() * 70,
+          my = lastY - gap * 0.5;
+        if (!state.cl.some(q => Math.abs(q.y - my) < 9 && Math.abs(q.x - mx) < 20))
+          state.mon.push({ x: mx, y: my, k: 'dj_m' + (1 + Math.floor(state.rnd() * 4)), ph: state.rnd() * 6 });
       }
     }
   }
-  D.initClimb = function (S) {
-    S.p = { x: 50, y: 0, vy: -82, face: 1, fly: 0, fk: null };
-    S.top0 = -(S.H || 170) * 0.8;
-    S.top = S.top0;
-    S.cl = [{ x: 50, y: 6, k: 'g' }];
-    S.lastY = 6;
-    S.hi = 0;
-    S.tx = 50;
-    S.mon = [];
-    S.shots = [];
-    S.hold = null;
-    S.best = +Saved.get('gn-hop-best') || 0;
+  hopper.initClimb = function (state) {
+    state.p = { x: 50, y: 0, vy: -82, face: 1, fly: 0, fk: null };
+    state.top0 = -(state.H || 170) * 0.8;
+    state.top = state.top0;
+    state.cl = [{ x: 50, y: 6, k: 'g' }];
+    state.lastY = 6;
+    state.hi = 0;
+    state.tx = 50;
+    state.mon = [];
+    state.shots = [];
+    state.hold = null;
+    state.best = +Saved.get('gn-hop-best') || 0;
     try {
-      const g = games.find(x => x.id === ARS.gid),
-        o = g && g.res && g.res[other(me)];
-      S.obest = o ? o.score : 0;
-      S.oname = nameOf(other(me));
+      const game = games.find(game => game.id === ARS.gid),
+        o = game && game.res && game.res[other(me)];
+      state.obest = o ? o.score : 0;
+      state.oname = nameOf(other(me));
     } catch (_) {
-      S.obest = 0;
+      state.obest = 0;
     }
-    gen(S);
+    gen(state);
   };
-  D.down = function (S, p) {
-    S.hold = { t: S.t, x: p.x, y: p.y, mv: 0 };
+  hopper.down = function (state, p) {
+    state.hold = { t: state.t, x: p.x, y: p.y, mv: 0 };
   };
-  D.move = function (S, p) {
-    const h = S.hold;
-    if (h && Math.abs(p.x - h.x) > 3) h.mv = 1;
-    S.tx = p.x;
-    if (h) h.x2 = p.x;
+  hopper.move = function (state, p) {
+    const hold = state.hold;
+    if (hold && Math.abs(p.x - hold.x) > 3) hold.mv = 1;
+    state.tx = p.x;
+    if (hold) hold.x2 = p.x;
   };
-  D.up = function (S, p) {
-    const h = S.hold;
-    S.hold = null;
-    if (h && !h.mv && S.t - h.t < 0.22 && !S.over) {
-      S.shots.push({ x: S.p.x, y: S.p.y - PUP * 0.8 });
+  hopper.up = function (state, p) {
+    const hold = state.hold;
+    state.hold = null;
+    if (hold && !hold.mv && state.t - hold.t < 0.22 && !state.over) {
+      state.shots.push({ x: state.p.x, y: state.p.y - PUP * 0.8 });
       playEffect('pop', { pitch: 1.5, vol: 0.4 });
     }
   };
-  D.stepClimb = function (S, dt) {
-    const P = S.p,
-      H = S.H;
-    if (S.hold && !S.hold.mv && S.t - S.hold.t > 0.15) S.tx = S.hold.x;
-    const dx = S.tx - P.x;
-    P.face = dx < -1 ? -1 : dx > 1 ? 1 : P.face;
-    P.x += dx * Math.min(1, dt * 7);
-    if (P.x < 0) P.x += 100;
-    if (P.x > 100) P.x -= 100;
-    if (P.fly > 0) {
-      P.fly -= dt;
-      P.vy = P.fk === 'dj_jet' ? -160 : -85;
-      if (P.fly <= 0) P.fk = null;
-    } else P.vy += 150 * dt;
-    const py = P.y;
-    P.y += P.vy * dt;
-    for (const q of S.cl) {
-      if (q.k === 'b' && q.vx) {
-        q.x += q.vx * dt;
-        if (q.x < 11 || q.x > 89) q.vx *= -1;
+  hopper.stepClimb = function (state, dt) {
+    const player = state.p,
+      height = state.H;
+    if (state.hold && !state.hold.mv && state.t - state.hold.t > 0.15) state.tx = state.hold.x;
+    const dx = state.tx - player.x;
+    player.face = dx < -1 ? -1 : dx > 1 ? 1 : player.face;
+    player.x += dx * Math.min(1, dt * 7);
+    if (player.x < 0) player.x += 100;
+    if (player.x > 100) player.x -= 100;
+    if (player.fly > 0) {
+      player.fly -= dt;
+      player.vy = player.fk === 'dj_jet' ? -160 : -85;
+      if (player.fly <= 0) player.fk = null;
+    } else player.vy += 150 * dt;
+    const py = player.y;
+    player.y += player.vy * dt;
+    for (const cloud of state.cl) {
+      if (cloud.k === 'b' && cloud.vx) {
+        cloud.x += cloud.vx * dt;
+        if (cloud.x < 11 || cloud.x > 89) cloud.vx *= -1;
       }
-      if (q.broke) q.fy = (q.fy || 0) + dt * 60;
-      if (q.gone) q.ga = Math.max(0, (q.ga ?? 1) - dt * 3);
+      if (cloud.broke) cloud.fy = (cloud.fy || 0) + dt * 60;
+      if (cloud.gone) cloud.ga = Math.max(0, (cloud.ga ?? 1) - dt * 3);
     }
-    if (P.vy > 0 && !P.fly)
-      for (const q of S.cl) {
-        if (q.broke || q.gone) continue;
-        if (py <= q.y && P.y >= q.y && Math.abs(P.x - q.x) < PW / 2 + 2) {
-          if (q.k === 'r') {
-            q.broke = 1;
+    if (player.vy > 0 && !player.fly)
+      for (const cloud of state.cl) {
+        if (cloud.broke || cloud.gone) continue;
+        if (py <= cloud.y && player.y >= cloud.y && Math.abs(player.x - cloud.x) < platformWidth / 2 + 2) {
+          if (cloud.k === 'r') {
+            cloud.broke = 1;
             playEffect('crunch', { vol: 0.4 });
             continue;
           }
-          P.y = q.y;
-          const onS = q.spr && Math.abs(P.x - (q.x + 5)) < 5.5;
-          P.vy = onS ? -138 : q.k === 'c' ? -116 : -82;
-          if (q.k === 'c') {
-            q.tT = S.t;
+          player.y = cloud.y;
+          const onS = cloud.spr && Math.abs(player.x - (cloud.x + 5)) < 5.5;
+          player.vy = onS ? -138 : cloud.k === 'c' ? -116 : -82;
+          if (cloud.k === 'c') {
+            cloud.tT = state.t;
             playEffect('boing', { pitch: 0.85 });
           }
-          if (q.k === 'v') q.gone = 1;
+          if (cloud.k === 'v') cloud.gone = 1;
           if (onS) {
-            q.sprT = S.t;
+            cloud.sprT = state.t;
             playEffect('boing', { pitch: 1.1 });
           } else {
             playEffect('note', { pitch: 1.2 });
           }
         }
       }
-    for (const q of S.cl) {
-      if (!q.pu) continue;
-      const ux = q.x - 4,
-        uy = q.y - 5;
-      if (Math.abs(P.x - ux) < 8 && Math.abs(P.y - PUP * 0.4 - uy) < 10) {
-        P.fk = q.pu;
-        P.fly = q.pu === 'dj_jet' ? 2.2 : 2.8;
-        q.pu = null;
-        arcPop(S, P.fk === 'dj_jet' ? 'JETPACK!' : 'PROPELLER!', P.x, P.y - S.top - 18, '#1F6BFF');
+    for (const cloud of state.cl) {
+      if (!cloud.pu) continue;
+      const ux = cloud.x - 4,
+        uy = cloud.y - 5;
+      if (Math.abs(player.x - ux) < 8 && Math.abs(player.y - PUP * 0.4 - uy) < 10) {
+        player.fk = cloud.pu;
+        player.fly = cloud.pu === 'dj_jet' ? 2.2 : 2.8;
+        cloud.pu = null;
+        arcPop(
+          state,
+          player.fk === 'dj_jet' ? 'JETPACK!' : 'PROPELLER!',
+          player.x,
+          player.y - state.top - 18,
+          '#1F6BFF',
+        );
         playEffect('whoosh');
       }
     }
-    for (const s of S.shots) s.y -= 230 * dt;
-    S.shots = S.shots.filter(s => s.y > S.top - 10 && !s.hit);
-    for (const m of S.mon) {
-      if (m.dead) {
-        m.y += dt * 80;
+    for (const shot of state.shots) shot.y -= 230 * dt;
+    state.shots = state.shots.filter(shot => shot.y > state.top - 10 && !shot.hit);
+    for (const monster of state.mon) {
+      if (monster.dead) {
+        monster.y += dt * 80;
         continue;
       }
-      m.x += Math.sin(S.t * 2 + m.ph) * dt * 8;
-      for (const s of S.shots)
-        if (Math.abs(s.x - m.x) < 7 && Math.abs(s.y - (m.y - 6)) < 8) {
-          s.hit = 1;
-          m.dead = 1;
-          S.score += 50;
-          arcPop(S, '+50', m.x, m.y - S.top - 12, '#FFD21F');
+      monster.x += Math.sin(state.t * 2 + monster.ph) * dt * 8;
+      for (const shot of state.shots)
+        if (Math.abs(shot.x - monster.x) < 7 && Math.abs(shot.y - (monster.y - 6)) < 8) {
+          shot.hit = 1;
+          monster.dead = 1;
+          state.score += 50;
+          arcPop(state, '+50', monster.x, monster.y - state.top - 12, '#FFD21F');
           playEffect('pop');
         }
-      if (m.dead) continue;
-      if (Math.abs(P.x - m.x) < 8 && Math.abs(P.y - (m.y - 4)) < 8) {
-        if (P.fly > 0 || (P.vy > 0 && py < m.y - 6)) {
-          m.dead = 1;
-          if (!P.fly) P.vy = -110;
-          S.score += 50;
-          arcPop(S, '+50', m.x, m.y - S.top - 12, '#FFD21F');
+      if (monster.dead) continue;
+      if (Math.abs(player.x - monster.x) < 8 && Math.abs(player.y - (monster.y - 4)) < 8) {
+        if (player.fly > 0 || (player.vy > 0 && py < monster.y - 6)) {
+          monster.dead = 1;
+          if (!player.fly) player.vy = -110;
+          state.score += 50;
+          arcPop(state, '+50', monster.x, monster.y - state.top - 12, '#FFD21F');
           playEffect('pop');
-        } else if (window.hopperBubblePop && hopperBubblePop(S)) {
-          m.dead = 1;
+        } else if (window.hopperBubblePop && hopperBubblePop(state)) {
+          monster.dead = 1;
         } else {
-          S.over = true;
-          arcPop(S, 'GOT YOU!', 50, H * 0.4, '#E0202E', true);
+          state.over = true;
+          arcPop(state, 'GOT YOU!', 50, height * 0.4, '#E0202E', true);
           playEffect('thunk');
         }
       }
     }
-    const want = P.y - H * 0.5;
-    if (want < S.top) S.top = want;
-    const h = Math.max(0, Math.round(S.top0 - S.top));
-    if (h > S.hi) {
-      S.score += h - S.hi;
-      S.hi = h;
+    const want = player.y - height * 0.5;
+    if (want < state.top) state.top = want;
+    const h = Math.max(0, Math.round(state.top0 - state.top));
+    if (h > state.hi) {
+      state.score += h - state.hi;
+      state.hi = h;
     }
-    S.cl = S.cl.filter(q => q.y < S.top + H + 12);
-    S.mon = S.mon.filter(m => m.y < S.top + H + 20);
-    gen(S);
-    if (P.y > S.top + H + 8 && !S.over && !(window.hopperBubblePop && hopperBubblePop(S, 1))) {
-      S.over = true;
+    state.cl = state.cl.filter(q => q.y < state.top + height + 12);
+    state.mon = state.mon.filter(m => m.y < state.top + height + 20);
+    gen(state);
+    if (player.y > state.top + height + 8 && !state.over && !(window.hopperBubblePop && hopperBubblePop(state, 1))) {
+      state.over = true;
       playEffect('whoosh');
     }
-    if (S.over && S.hi > S.best) {
-      Saved.set('gn-hop-best', String(S.hi));
+    if (state.over && state.hi > state.best) {
+      Saved.set('gn-hop-best', String(state.hi));
     }
   };
-  D.draw = function (c, S, t) {
-    const H = S.H,
-      WK = !!window.hopperSky,
-      off = -S.top % 6;
-    if (WK) hopperSky(c, S, t);
+  hopper.draw = function (ctx, state, t) {
+    const height = state.H,
+      newSky = !!window.hopperSky,
+      off = -state.top % 6;
+    if (newSky) hopperSky(ctx, state, t);
     else {
-      c.fillStyle = '#FBF6E6';
-      c.fillRect(0, 0, 100, H);
-      c.strokeStyle = 'rgba(120,160,220,.35)';
-      c.lineWidth = 0.25;
-      for (let y = off; y < H; y += 6) {
-        c.beginPath();
-        c.moveTo(0, y);
-        c.lineTo(100, y);
-        c.stroke();
+      ctx.fillStyle = '#FBF6E6';
+      ctx.fillRect(0, 0, 100, height);
+      ctx.strokeStyle = 'rgba(120,160,220,.35)';
+      ctx.lineWidth = 0.25;
+      for (let y = off; y < height; y += 6) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(100, y);
+        ctx.stroke();
       }
-      c.strokeStyle = 'rgba(230,90,90,.45)';
-      c.lineWidth = 0.35;
-      c.beginPath();
-      c.moveTo(9, 0);
-      c.lineTo(9, H);
-      c.stroke();
+      ctx.strokeStyle = 'rgba(230,90,90,.45)';
+      ctx.lineWidth = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(9, height);
+      ctx.stroke();
     }
     /* best-height lines */
     const line = (hv, lab, col) => {
       if (!hv) return;
-      const y = S.top0 - hv + H * 0.5 - S.top;
-      if (y < 23 || y > H) return;
-      c.save();
-      c.strokeStyle = col;
-      c.lineWidth = 0.6;
-      c.setLineDash([2, 1.4]);
-      c.beginPath();
-      c.moveTo(0, y);
-      c.lineTo(100, y);
-      c.stroke();
-      c.setLineDash([]);
-      c.font = mgFont(2.8, 900);
-      c.textAlign = 'right';
-      c.textBaseline = 'bottom';
-      c.fillStyle = col;
-      c.fillText(lab + ' ' + hv.toLocaleString(), 98, y - 0.6);
-      c.restore();
+      const y = state.top0 - hv + height * 0.5 - state.top;
+      if (y < 23 || y > height) return;
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 0.6;
+      ctx.setLineDash([2, 1.4]);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(100, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = mgFont(2.8, 900);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = col;
+      ctx.fillText(lab + ' ' + hv.toLocaleString(), 98, y - 0.6);
+      ctx.restore();
     };
-    line(S.best, 'YOUR BEST', '#1F6BFF');
-    line(S.obest, (S.oname || 'THEIR').toUpperCase() + '’S BEST', '#FF2D87');
-    for (const q of S.cl) {
-      const y = q.y - S.top + (q.fy || 0);
-      if (y < -10 || y > H + 10) continue;
-      if (q.k === 'c') {
-        hopperTrampoline(c, S, q, y);
+    line(state.best, 'YOUR BEST', '#1F6BFF');
+    line(state.obest, (state.oname || 'THEIR').toUpperCase() + '’S BEST', '#FF2D87');
+    for (const cloud of state.cl) {
+      const y = cloud.y - state.top + (cloud.fy || 0);
+      if (y < -10 || y > height + 10) continue;
+      if (cloud.k === 'c') {
+        hopperTrampoline(ctx, state, cloud, y);
         continue;
       }
-      const pi = im(q.k === 'b' ? 'dj_blue' : q.k === 'r' ? 'dj_brown' : 'dj_green');
+      const pi = im(cloud.k === 'b' ? 'dj_blue' : cloud.k === 'r' ? 'dj_brown' : 'dj_green');
       if (pi) {
-        const ph = (PW * pi.naturalHeight) / pi.naturalWidth;
-        c.save();
-        if (q.k === 'v') {
-          c.globalAlpha = 0.5 * (q.ga ?? 1);
+        const ph = (platformWidth * pi.naturalHeight) / pi.naturalWidth;
+        ctx.save();
+        if (cloud.k === 'v') {
+          ctx.globalAlpha = 0.5 * (cloud.ga ?? 1);
         }
-        c.drawImage(pi, q.x - PW / 2, y - 1.6, PW, ph);
-        c.restore();
-        if (q.k === 'v' && !q.gone) {
-          c.save();
-          c.strokeStyle = 'rgba(60,60,80,.6)';
-          c.lineWidth = 0.35;
-          c.setLineDash([1.2, 1]);
-          c.strokeStyle = 'rgba(255,255,255,.95)';
-          c.lineWidth = 0.5;
-          c.beginPath();
-          c.roundRect(q.x - PW / 2 - 0.6, y - 2.2, PW + 1.2, ph + 1.2, 2.6);
-          c.stroke();
-          c.restore();
+        ctx.drawImage(pi, cloud.x - platformWidth / 2, y - 1.6, platformWidth, ph);
+        ctx.restore();
+        if (cloud.k === 'v' && !cloud.gone) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(60,60,80,.6)';
+          ctx.lineWidth = 0.35;
+          ctx.setLineDash([1.2, 1]);
+          ctx.strokeStyle = 'rgba(255,255,255,.95)';
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.roundRect(cloud.x - platformWidth / 2 - 0.6, y - 2.2, platformWidth + 1.2, ph + 1.2, 2.6);
+          ctx.stroke();
+          ctx.restore();
         }
       }
-      if (q.spr) {
-        const sq = q.sprT && S.t - q.sprT < 0.2;
-        spr(c, 'dj_spring', q.x + 5, y + 0.6, sq ? 7.5 : 6.5);
+      if (cloud.spr) {
+        const sq = cloud.sprT && state.t - cloud.sprT < 0.2;
+        spr(ctx, 'dj_spring', cloud.x + 5, y + 0.6, sq ? 7.5 : 6.5);
       }
-      if (q.pu) {
-        const b = Math.sin(t / 200 + q.x) * 0.8;
-        c.save();
-        const g = c.createRadialGradient(q.x - 4, y - 6 + b, 0, q.x - 4, y - 6 + b, 7);
-        g.addColorStop(0, 'rgba(255,230,90,.7)');
-        g.addColorStop(1, 'rgba(255,230,90,0)');
-        c.fillStyle = g;
-        c.beginPath();
-        c.arc(q.x - 4, y - 6 + b, 7, 0, 7);
-        c.fill();
-        c.restore();
-        spr(c, q.pu, q.x - 4, y - 1 + b, 8);
+      if (cloud.pu) {
+        const b = Math.sin(t / 200 + cloud.x) * 0.8;
+        ctx.save();
+        const gradient = ctx.createRadialGradient(cloud.x - 4, y - 6 + b, 0, cloud.x - 4, y - 6 + b, 7);
+        gradient.addColorStop(0, 'rgba(255,230,90,.7)');
+        gradient.addColorStop(1, 'rgba(255,230,90,0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(cloud.x - 4, y - 6 + b, 7, 0, 7);
+        ctx.fill();
+        ctx.restore();
+        spr(ctx, cloud.pu, cloud.x - 4, y - 1 + b, 8);
       }
     }
-    if (window.hopperStars) hopperStars(c, S);
-    for (const m of S.mon) {
-      const y = m.y - S.top;
-      if (y < -20 || y > H + 20) continue;
-      c.save();
-      if (m.dead) c.globalAlpha = 0.6;
-      spr(c, m.k, m.x, y, 14);
-      c.restore();
+    if (window.hopperStars) hopperStars(ctx, state);
+    for (const monster of state.mon) {
+      const y = monster.y - state.top;
+      if (y < -20 || y > height + 20) continue;
+      ctx.save();
+      if (monster.dead) ctx.globalAlpha = 0.6;
+      spr(ctx, monster.k, monster.x, y, 14);
+      ctx.restore();
     }
-    c.fillStyle = WK ? '#FF2D87' : '#3A2A1A';
-    for (const s of S.shots) {
-      c.beginPath();
-      c.arc(s.x, s.y - S.top, 1.3, 0, 7);
-      c.fill();
+    ctx.fillStyle = newSky ? '#FF2D87' : '#3A2A1A';
+    for (const shot of state.shots) {
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y - state.top, 1.3, 0, 7);
+      ctx.fill();
     }
-    const P = S.p,
-      px = P.x,
-      py = P.y - S.top + 1;
-    if (WK) hopperEffects(c, S);
-    if (WK) {
-      const q = hopperSquash(S) * 0.2;
-      c.save();
-      c.translate(px, py);
-      c.scale(1 + q, 1 - q);
-      c.translate(-px, -py);
+    const player = state.p,
+      px = player.x,
+      py = player.y - state.top + 1;
+    if (newSky) hopperEffects(ctx, state);
+    if (newSky) {
+      const q = hopperSquash(state) * 0.2;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(1 + q, 1 - q);
+      ctx.translate(-px, -py);
     }
-    if (!WK) {
-      const g = c.createRadialGradient(px, py - PUP * 0.42, 0, px, py - PUP * 0.42, PUP * 0.75);
-      g.addColorStop(0, 'rgba(255,255,255,.95)');
-      g.addColorStop(0.7, 'rgba(255,240,200,.55)');
-      g.addColorStop(1, 'rgba(255,240,200,0)');
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(px, py - PUP * 0.42, PUP * 0.75, 0, 7);
-      c.fill();
+    if (!newSky) {
+      const gradient = ctx.createRadialGradient(px, py - PUP * 0.42, 0, px, py - PUP * 0.42, PUP * 0.75);
+      gradient.addColorStop(0, 'rgba(255,255,255,.95)');
+      gradient.addColorStop(0.7, 'rgba(255,240,200,.55)');
+      gradient.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(px, py - PUP * 0.42, PUP * 0.75, 0, 7);
+      ctx.fill();
     }
     spr(
-      c,
-      P.fly > 0 ? 'dj_jump' : P.vy < -40 ? 'dj_jump' : P.vy > 40 ? 'dj_fall' : 'dj_stand',
+      ctx,
+      player.fly > 0 ? 'dj_jump' : player.vy < -40 ? 'dj_jump' : player.vy > 40 ? 'dj_fall' : 'dj_stand',
       px,
       py,
       PUP,
-      P.face < 0,
+      player.face < 0,
     );
-    if (P.fly > 0)
+    if (player.fly > 0)
       spr(
-        c,
-        P.fk,
-        px + (P.fk === 'dj_jet' ? -PUP * 0.35 * P.face : 0),
-        py - (P.fk === 'dj_jet' ? PUP * 0.25 : PUP * 1.0),
-        P.fk === 'dj_jet' ? 9 : 10,
+        ctx,
+        player.fk,
+        px + (player.fk === 'dj_jet' ? -PUP * 0.35 * player.face : 0),
+        py - (player.fk === 'dj_jet' ? PUP * 0.25 : PUP * 1.0),
+        player.fk === 'dj_jet' ? 9 : 10,
       );
-    if (WK) {
-      c.restore();
-      if (window.hopperTopLayer) hopperTopLayer(c, S, px, py);
-      if (S.hi < 30 && !S.over) scorePill(c, 'Hold and slide to steer · tap to shoot', H * 0.92);
+    if (newSky) {
+      ctx.restore();
+      if (window.hopperTopLayer) hopperTopLayer(ctx, state, px, py);
+      if (state.hi < 30 && !state.over) scorePill(ctx, 'Hold and slide to steer · tap to shoot', height * 0.92);
       return;
     }
     /* clean top bar with a big height number */
-    c.fillStyle = '#FBF6E6';
-    c.fillRect(0, 0, 100, 24);
-    c.strokeStyle = 'rgba(60,60,80,.55)';
-    c.lineWidth = 0.4;
-    c.beginPath();
-    c.moveTo(0, 24);
-    for (let x = 0; x <= 100; x += 4) c.lineTo(x, 24 + Math.sin(x) * 0.5);
-    c.stroke();
-    c.save();
-    c.textAlign = 'left';
-    c.textBaseline = 'middle';
-    c.font = mgFont(2.4, 900);
-    c.fillStyle = 'rgba(42,32,53,.6)';
-    c.fillText('HEIGHT', 4, 19.2);
-    c.font = mgFont(5.6, 900);
-    c.fillStyle = '#2A2035';
-    c.fillText(S.hi.toLocaleString(), 15, 19);
-    c.restore();
-    if (S.hi < 30 && !S.over) {
-      c.save();
-      c.font = mgFont(3.2, 900);
-      c.textAlign = 'center';
-      c.fillStyle = '#2A2035';
-      c.fillText('Hold and slide to steer · quick tap to shoot', 50, H * 0.92);
-      c.restore();
+    ctx.fillStyle = '#FBF6E6';
+    ctx.fillRect(0, 0, 100, 24);
+    ctx.strokeStyle = 'rgba(60,60,80,.55)';
+    ctx.lineWidth = 0.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 24);
+    for (let x = 0; x <= 100; x += 4) ctx.lineTo(x, 24 + Math.sin(x) * 0.5);
+    ctx.stroke();
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = mgFont(2.4, 900);
+    ctx.fillStyle = 'rgba(42,32,53,.6)';
+    ctx.fillText('HEIGHT', 4, 19.2);
+    ctx.font = mgFont(5.6, 900);
+    ctx.fillStyle = '#2A2035';
+    ctx.fillText(state.hi.toLocaleString(), 15, 19);
+    ctx.restore();
+    if (state.hi < 30 && !state.over) {
+      ctx.save();
+      ctx.font = mgFont(3.2, 900);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2A2035';
+      ctx.fillText('Hold and slide to steer · quick tap to shoot', 50, height * 0.92);
+      ctx.restore();
     }
   };
 })();

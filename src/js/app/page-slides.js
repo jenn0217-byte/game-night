@@ -1,7 +1,7 @@
 /* shell::has classes, vpKey cache, faithful slide clone, tab bar host, idle warm-ups */
 (() => {
-  const P = () => performance.now(),
-    R = document.documentElement;
+  const clock = () => performance.now(),
+    root = document.documentElement;
   const H86 = (window.HeadExtras = {});
   /* 1. classes on <html> that stand in for `#view:has(X)` */
   const HV = [
@@ -23,17 +23,17 @@
   let hvWas = '';
   function hvSync() {
     try {
-      const v = document.getElementById('view');
+      const view = document.getElementById('view');
       let k = '';
-      if (v && HVALL && v.querySelector(HVALL)) for (const x of HV) if (v.querySelector(x[0])) k += x[1] + ' ';
+      if (view && HVALL && view.querySelector(HVALL)) for (const x of HV) if (view.querySelector(x[0])) k += x[1] + ' ';
       if (k === hvWas) return;
       const a = new Set(k.split(' ')),
         b = new Set(hvWas.split(' '));
       hvWas = k;
-      for (const c of b) if (c && !a.has(c)) R.classList.remove(c);
-      for (const c of a) if (c && !b.has(c)) R.classList.add(c);
-    } catch (e) {
-      report(e);
+      for (const c of b) if (c && !a.has(c)) root.classList.remove(c);
+      for (const c of a) if (c && !b.has(c)) root.classList.add(c);
+    } catch (error) {
+      report(error);
     }
   }
   H86.hvSync = hvSync;
@@ -43,18 +43,19 @@
       return next(...args);
     });
     attempt(() => {
-      const v = document.getElementById('view');
-      const hit = n => n && n.nodeType === 1 && (n.matches(HVALL) || !!n.querySelector(HVALL));
+      const view = document.getElementById('view');
+      const hit = element =>
+        element && element.nodeType === 1 && (element.matches(HVALL) || !!element.querySelector(HVALL));
       new MutationObserver(ms => {
         try {
           for (const m of ms) {
-            for (const n of m.addedNodes)
-              if (hit(n)) {
+            for (const node of m.addedNodes)
+              if (hit(node)) {
                 hvSync();
                 return;
               }
-            for (const n of m.removedNodes)
-              if (hit(n)) {
+            for (const removedNode of m.removedNodes)
+              if (hit(removedNode)) {
                 hvSync();
                 return;
               }
@@ -62,7 +63,7 @@
         } catch (_) {
           hvSync();
         }
-      }).observe(v, { childList: true, subtree: true });
+      }).observe(view, { childList: true, subtree: true });
     });
   }
   /* 2. vpKey: read the viewport once, then only after it changed */
@@ -105,57 +106,57 @@
     'userSelect',
   ];
   around(navSnap, (next, ...args) => {
-    const v = document.getElementById('view');
+    const view = document.getElementById('view');
     let inG = false,
       bg = '';
     inG = document.body.classList.contains('ingame');
-    const w = next(...args);
+    const element = next(...args);
     attempt(() => {
-      const c = w && w.firstElementChild;
-      if (c && v) {
-        const cs = getComputedStyle(v),
-          r = v.getBoundingClientRect();
-        for (const p of OWN) c.style[p] = cs[p];
-        c.style.height = r.height + 'px';
-        c.style.minHeight = '0';
-        for (let i = 0; i < v.style.length; i++) {
-          const p = v.style[i];
-          if (p.indexOf('--') === 0) c.style.setProperty(p, v.style.getPropertyValue(p));
+      const child = element && element.firstElementChild;
+      if (child && view) {
+        const style = getComputedStyle(view),
+          rect = view.getBoundingClientRect();
+        for (const p of OWN) child.style[p] = style[p];
+        child.style.height = rect.height + 'px';
+        child.style.minHeight = '0';
+        for (let i = 0; i < view.style.length; i++) {
+          const p = view.style[i];
+          if (p.indexOf('--') === 0) child.style.setProperty(p, view.style.getPropertyValue(p));
         }
         /* animations: the clone would replay every CSS animation from its start; each running one is copied at its current
        time and held there (CSS animations, transitions and script-made ones alike) */
         attempt(() => {
-          const as = v.getAnimations ? v.getAnimations({ subtree: true }) : [];
+          const as = view.getAnimations ? view.getAnimations({ subtree: true }) : [];
           for (const an of as) {
-            const ef = an.effect,
-              t = ef && ef.target;
-            if (!t || !v.contains(t) || an.playState === 'idle') continue;
+            const effect = an.effect,
+              target = effect && effect.target;
+            if (!target || !view.contains(target) || an.playState === 'idle') continue;
             const path = [];
-            let n = t;
-            while (n && n !== v) {
+            let n = target;
+            while (n && n !== view) {
               let i = 0,
                 p = n;
               while ((p = p.previousElementSibling)) i++;
               path.push(i);
               n = n.parentElement;
             }
-            let t2 = c;
+            let t2 = child;
             for (let i = path.length - 1; i >= 0 && t2; i--) t2 = t2.children[path[i]];
             if (!t2 || !t2.animate) continue;
             attempt(() => {
-              const tm = ef.getTiming(),
+              const timing = effect.getTiming(),
                 o = {
-                  duration: tm.duration,
-                  delay: tm.delay,
-                  endDelay: tm.endDelay,
-                  iterations: tm.iterations,
-                  iterationStart: tm.iterationStart,
-                  direction: tm.direction,
-                  easing: tm.easing,
+                  duration: timing.duration,
+                  delay: timing.delay,
+                  endDelay: timing.endDelay,
+                  iterations: timing.iterations,
+                  iterationStart: timing.iterationStart,
+                  direction: timing.direction,
+                  easing: timing.easing,
                   fill: 'both',
                 };
-              if (ef.pseudoElement) o.pseudoElement = ef.pseudoElement;
-              const kf = ef.getKeyframes().map(k => {
+              if (effect.pseudoElement) o.pseudoElement = effect.pseudoElement;
+              const kf = effect.getKeyframes().map(k => {
                 const x = {};
                 for (const q in k) if (q !== 'computedOffset') x[q] = k[q];
                 return x;
@@ -166,40 +167,40 @@
             });
           }
         });
-        if (inG) c.classList.add('nvg');
-        for (const x of HV) if (R.classList.contains(x[1])) c.classList.add(x[1]);
+        if (inG) child.classList.add('nvg');
+        for (const x of HV) if (root.classList.contains(x[1])) child.classList.add(x[1]);
         /* the page colour the screen stood on (a game tints the page; Home is on the plain page) */
         const bb = getComputedStyle(document.body),
-          bh = getComputedStyle(R);
+          bh = getComputedStyle(root);
         bg = /rgba\(0, 0, 0, 0\)|transparent/.test(bb.backgroundColor) ? bh.backgroundColor : bb.backgroundColor;
-        if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) w.style.background = bg;
+        if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) element.style.background = bg;
       }
     });
-    return w;
+    return element;
   });
   /* 4. the tab bar lives outside #view */
   function tabHost(mk) {
-    let h = document.getElementById('gntab');
-    if (!h && mk) {
-      h = document.createElement('div');
-      h.id = 'gntab';
-      document.body.appendChild(h);
+    let element = document.getElementById('gntab');
+    if (!element && mk) {
+      element = document.createElement('div');
+      element.id = 'gntab';
+      document.body.appendChild(element);
     }
-    return h;
+    return element;
   }
   function tabSync() {
     try {
-      const v = document.getElementById('view');
-      if (!v) return;
-      const t = v.querySelector('.tabbar');
-      if (t) {
+      const view = document.getElementById('view');
+      if (!view) return;
+      const element = view.querySelector('.tabbar');
+      if (element) {
         const host = tabHost(1),
-          h = t.outerHTML;
-        if (host.drawnHtml === h && host.firstChild) t.remove();
+          html = element.outerHTML;
+        if (host.drawnHtml === html && host.firstChild) element.remove();
         else {
-          host.drawnHtml = h;
+          host.drawnHtml = html;
           host.textContent = '';
-          host.appendChild(t);
+          host.appendChild(element);
         }
       } else {
         const host = tabHost(0);
@@ -208,8 +209,8 @@
           host.drawnHtml = null;
         }
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   H86.tabSync = tabSync;
@@ -222,9 +223,9 @@
     tabSync();
     attempt(() => {
       if (route.screen === 'home' && homeTab === 'new') {
-        const v = document.getElementById('view');
-        if (v) {
-          cvApply(v);
+        const view = document.getElementById('view');
+        if (view) {
+          cvApply(view);
           cvLater();
         }
       }
@@ -238,12 +239,12 @@
     });
     attempt(() => {
       if (dir) {
-        const s = document.getElementById('navsnap'),
+        const element = document.getElementById('navsnap'),
           host = tabHost(0);
         if (host) {
           host.classList.remove('under', 'fwd');
           clearTimeout(tabT);
-          if (s && s.isConnected) {
+          if (element && element.isConnected) {
             host.classList.add(dir < 0 ? 'under' : 'fwd');
             tabT = setTimeout(() => host.classList.remove('under', 'fwd'), 470);
           }
@@ -258,7 +259,7 @@
     addEventListener(
       ty,
       () => {
-        touchT = P();
+        touchT = clock();
       },
       true,
     );
@@ -272,7 +273,7 @@
         !ui.prof &&
         !drag &&
         !document.hidden &&
-        P() - touchT > 300 &&
+        clock() - touchT > 300 &&
         !document.getElementById('splash') &&
         !(window.StagedOpen && (StagedOpen.run || StagedOpen.wait || StagedOpen.pre || StagedOpen.warmOn))
       );
@@ -289,8 +290,8 @@
       if (++tries < 600) setTimeout(pump, 250);
       return;
     }
-    const j = jobs.shift();
-    attempt(() => j());
+    const job = jobs.shift();
+    attempt(() => job());
     if (jobs.length) setTimeout(() => requestAnimationFrame(pump), 60);
   }
   H86.job = f => {
@@ -310,16 +311,17 @@
   const fontWarm = () => {
     attempt(() => {
       const used = new Set();
-      for (const f of document.fonts) if (f.status === 'loaded') used.add(String(f.family).replace(/["']/g, ''));
+      for (const font of document.fonts)
+        if (font.status === 'loaded') used.add(String(font.family).replace(/["']/g, ''));
       let n = 0;
-      for (const f of document.fonts) {
+      for (const font of document.fonts) {
         if (
-          f.status !== 'unloaded' ||
-          !used.has(String(f.family).replace(/["']/g, '')) ||
-          !/^U\+0+-0*FF(?![0-9A-F])/i.test(String(f.unicodeRange || ''))
+          font.status !== 'unloaded' ||
+          !used.has(String(font.family).replace(/["']/g, '')) ||
+          !/^U\+0+-0*FF(?![0-9A-F])/i.test(String(font.unicodeRange || ''))
         )
           continue;
-        if (n++ < 8) f.load().catch(() => {});
+        if (n++ < 8) font.load().catch(() => {});
       }
     });
   };
@@ -338,61 +340,61 @@
         homeTab = keep;
       }
       if (!h) return;
-      const d = document.createElement('div');
-      d.id = 'gnwarmt';
-      d.setAttribute('aria-hidden', 'true');
-      d.innerHTML = h;
-      d.querySelectorAll('.tabbar').forEach(e => e.remove());
-      d.querySelectorAll('[data-act]').forEach(e => e.removeAttribute('data-act'));
-      d.querySelectorAll('[id]').forEach(e => {
-        if (!(e.closest && e.closest('svg'))) e.removeAttribute('id');
+      const element = document.createElement('div');
+      element.id = 'gnwarmt';
+      element.setAttribute('aria-hidden', 'true');
+      element.innerHTML = h;
+      element.querySelectorAll('.tabbar').forEach(element => element.remove());
+      element.querySelectorAll('[data-act]').forEach(e => e.removeAttribute('data-act'));
+      element.querySelectorAll('[id]').forEach(element => {
+        if (!(element.closest && element.closest('svg'))) element.removeAttribute('id');
       });
-      document.body.appendChild(d);
+      document.body.appendChild(element);
       const off = () => {
-        attempt(() => d.remove());
+        attempt(() => element.remove());
       };
       requestAnimationFrame(() =>
         setTimeout(() => {
-          if (d.isConnected) cvMeasure(d);
+          if (element.isConnected) cvMeasure(element);
         }, 0),
       );
       for (const ty of ['pointerdown', 'keydown']) addEventListener(ty, off, { capture: true, once: true });
       setTimeout(off, 420);
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   });
   /* 6. the result card: each of its two characters is about 100 SVG shapes. They are laid out in frames of their own (the
    card's own frame carries the card), on the unseen copy q53 lays out first and on the card itself */
-  H86.figs = function (n) {
+  H86.figs = function (element) {
     try {
-      const svgs = [...n.querySelectorAll('.chrespair svg')];
+      const svgs = [...element.querySelectorAll('.chrespair svg')];
       if (!svgs.length) return;
-      for (const sv of svgs)
-        for (const k of sv.children) {
-          k.wasCached = 1;
-          k.style.display = 'none';
+      for (const svg of svgs)
+        for (const child of svg.children) {
+          child.wasCached = 1;
+          child.style.display = 'none';
         }
       let i = 0,
         tries = 0;
       const step = () => {
-        if (!n.isConnected) {
+        if (!element.isConnected) {
           if (++tries < 40) requestAnimationFrame(step);
           return;
         }
-        const sv = svgs[i++];
-        if (sv)
-          for (const k of sv.children)
-            if (k.wasCached) {
-              k.wasCached = 0;
-              k.style.display = '';
-              if (!k.getAttribute('style')) k.removeAttribute('style');
+        const svg = svgs[i++];
+        if (svg)
+          for (const child of svg.children)
+            if (child.wasCached) {
+              child.wasCached = 0;
+              child.style.display = '';
+              if (!child.getAttribute('style')) child.removeAttribute('style');
             }
         if (i < svgs.length) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   };
   /*
@@ -404,28 +406,31 @@
    *    same content only shows it: no parse, no first layout, no first paint in the tap frame.
    */
   const PRE = (window.GamePreload = { n: 0, hits: 0 });
-  PRE.show = function (m, html) {
+  PRE.show = function (element, html) {
     try {
       if (PRE.building) {
-        m.innerHTML = html;
-        m.previewHtml = html;
+        element.innerHTML = html;
+        element.previewHtml = html;
         return true;
       }
       const hit =
-        m.previewHtml === html && m.classList.contains('gnprem') && !!m.firstChild && !m.querySelector('.gnpre0');
-      m.removeAttribute('aria-hidden');
-      m.previewHtml = null;
+        element.previewHtml === html &&
+        element.classList.contains('gnprem') &&
+        !!element.firstChild &&
+        !element.querySelector('.gnpre0');
+      element.removeAttribute('aria-hidden');
+      element.previewHtml = null;
       if (!hit) {
-        m.classList.remove('gnprem');
+        element.classList.remove('gnprem');
         return false;
       }
       /* the tap's own frame carries the tap (hit test, pressed look, the click); the sheet starts in the next one */
       PRE.hits++;
-      m.previewShown = 1;
+      element.previewShown = 1;
       const go = () => {
-        if (!m.previewShown) return;
-        m.previewShown = 0;
-        m.classList.remove('gnprem');
+        if (!element.previewShown) return;
+        element.previewShown = 0;
+        element.classList.remove('gnprem');
       };
       requestAnimationFrame(go);
       setTimeout(go, 120);
@@ -435,12 +440,12 @@
     }
   };
   let preT = 0;
-  PRE.closed = function (m) {
+  PRE.closed = function (element) {
     attempt(() => {
-      m.previewShown = 0;
-      m.classList.remove('gnprem');
-      m.removeAttribute('aria-hidden');
-      m.previewHtml = null;
+      element.previewShown = 0;
+      element.classList.remove('gnprem');
+      element.removeAttribute('aria-hidden');
+      element.previewHtml = null;
     });
     clearTimeout(preT);
     preT = setTimeout(preTry, 500);
@@ -456,15 +461,15 @@
         const g = cur();
         if (g && G[g.type] && G[g.type].prerules && rulesOf(g.type)) return 'rules-' + g.type;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return null;
   }
   function preQuiet() {
     try {
       if (
-        P() - touchT < 450 ||
+        clock() - touchT < 450 ||
         (window.StagedOpen && (StagedOpen.run || StagedOpen.wait || StagedOpen.pre || StagedOpen.warmOn)) ||
         document.getElementById('splash') ||
         document.querySelector('body>.chres')
@@ -482,14 +487,14 @@
   }
   function preTry() {
     clearTimeout(preT);
-    const m = document.getElementById('modal');
-    if (!m) return;
+    const modal = document.getElementById('modal');
+    if (!modal) return;
     const kind = preKind();
     if (!kind) {
       preT = setTimeout(preTry, 1500);
       return;
     }
-    if (m.classList.contains('gnprem') && m.previewKind === kind) return;
+    if (modal.classList.contains('gnprem') && modal.previewKind === kind) return;
     if (!preQuiet()) {
       preT = setTimeout(preTry, 350);
       return;
@@ -507,35 +512,39 @@
       PRE.building = 0;
       ui.modal = keep;
     }
-    m.hidden = true;
-    if (!ok || !m.firstChild) {
-      m.innerHTML = '';
-      m.previewHtml = null;
+    modal.hidden = true;
+    if (!ok || !modal.firstChild) {
+      modal.innerHTML = '';
+      modal.previewHtml = null;
       return;
     }
-    m.classList.add('gnprem');
-    m.setAttribute('aria-hidden', 'true');
-    m.previewKind = kind;
+    modal.classList.add('gnprem');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.previewKind = kind;
     PRE.n++;
-    const sh = m.querySelector('.sheet'),
+    const sheet = modal.querySelector('.sheet'),
       parts = [];
-    if (sh) {
+    if (sheet) {
       const walk = el => {
-        for (const c of el.children) {
-          if (c.tagName === 'OL' || c.tagName === 'UL' || (c.children.length > 2 && c.classList.contains('rules')))
-            walk(c);
-          else parts.push(c);
+        for (const child of el.children) {
+          if (
+            child.tagName === 'OL' ||
+            child.tagName === 'UL' ||
+            (child.children.length > 2 && child.classList.contains('rules'))
+          )
+            walk(child);
+          else parts.push(child);
         }
       };
-      walk(sh);
-      for (const c of parts) c.classList.add('gnpre0');
+      walk(sheet);
+      for (const part of parts) part.classList.add('gnpre0');
     }
-    const t0 = touchT,
+    const startTime = touchT,
       step = () => {
-        if (!m.classList.contains('gnprem') || m.previewKind !== kind) return;
-        if (touchT !== t0 || ui.modal) {
+        if (!modal.classList.contains('gnprem') || modal.previewKind !== kind) return;
+        if (touchT !== startTime || ui.modal) {
           // interrupted: finish at once so the sheet is whole if it is the one being opened
-          for (const c of parts) c.classList.remove('gnpre0');
+          for (const part of parts) part.classList.remove('gnpre0');
           return;
         }
         let n = 0;
@@ -552,16 +561,16 @@
     preT = setTimeout(preTry, 300);
   };
   attempt(() => {
-    const m = document.getElementById('modal');
+    const modal = document.getElementById('modal');
     /* another writer opened #modal (a sheet that sets its own markup): never leave the prebuilt state on it */
     new MutationObserver(() => {
-      if (!m.hidden && !m.previewShown && m.classList.contains('gnprem')) {
-        m.classList.remove('gnprem');
-        m.removeAttribute('aria-hidden');
-        m.previewHtml = null;
-        m.querySelectorAll('.gnpre0').forEach(c => c.classList.remove('gnpre0'));
+      if (!modal.hidden && !modal.previewShown && modal.classList.contains('gnprem')) {
+        modal.classList.remove('gnprem');
+        modal.removeAttribute('aria-hidden');
+        modal.previewHtml = null;
+        modal.querySelectorAll('.gnpre0').forEach(element => element.classList.remove('gnpre0'));
       }
-    }).observe(m, { attributes: true, attributeFilter: ['hidden'] });
+    }).observe(modal, { attributes: true, attributeFilter: ['hidden'] });
   });
   /* 8. New game tab: 57 tiles, 2400 elements, 3600 px tall. Tile sections that are off screen are skipped by the browser
    (content-visibility:auto) once their real height is known, so the tab opens, repaints and commits a screenful, not the
@@ -602,8 +611,8 @@
           sec.style.containIntrinsicSize = 'auto ' + h + 'px';
         }
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   function cvMeasure(root) {
@@ -614,12 +623,12 @@
       let ch = false,
         n = 0;
       for (const sec of root.querySelectorAll(':scope>.tiles3')) {
-        const r = sec.getBoundingClientRect();
+        const rect = sec.getBoundingClientRect();
         /* a skipped section reports the height it was told: only a section that is really laid out is a measurement */
-        if (sec.style.contentVisibility && !(r.bottom > -200 && r.top < innerHeight + 200)) continue;
+        if (sec.style.contentVisibility && !(rect.bottom > -200 && rect.top < innerHeight + 200)) continue;
         /* the row's own room around it (for shadows) is not part of the height the browser asks for */
-        const cs = getComputedStyle(sec),
-          h = Math.round((r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * 100) / 100,
+        const style = getComputedStyle(sec),
+          h = Math.round((rect.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) * 100) / 100,
           k = cvKey(sec, w);
         if (h > 0 && H[k] !== h) {
           H[k] = h;
@@ -646,12 +655,12 @@
     clearTimeout(cvT);
     cvT = setTimeout(() => {
       if (route.screen === 'home' && homeTab === 'new' && !ui.modal && !document.hidden) {
-        if (P() - touchT < 400) {
+        if (clock() - touchT < 400) {
           cvLater();
           return;
         }
-        const v = document.getElementById('view');
-        if (v) cvMeasure(v);
+        const view = document.getElementById('view');
+        if (view) cvMeasure(view);
       }
     }, 700);
   };

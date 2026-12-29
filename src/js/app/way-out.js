@@ -5,28 +5,28 @@
  */
 (() => {
   if (window.top !== window) return; // Arcade Party on the TV runs the app in a frame: the TV controls that
-  const X = document.createElement('button');
-  X.id = 'gnx';
-  X.type = 'button';
-  X.hidden = true;
-  X.setAttribute('aria-label', 'Leave this game');
-  X.innerHTML =
+  const button = document.createElement('button');
+  button.id = 'gnx';
+  button.type = 'button';
+  button.hidden = true;
+  button.setAttribute('aria-label', 'Leave this game');
+  button.innerHTML =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
-  document.body.appendChild(X);
+  document.body.appendChild(button);
   const ov = () => document.getElementById('g3d') || document.getElementById('gisl') || document.getElementById('tn3d');
   const inGame = () => {
     return route && route.screen === 'game' && !!cur();
   };
-  const seen = e => {
-    const r = e.getBoundingClientRect();
-    if (r.width < 8 || r.height < 8) return false;
-    const cx = r.left + r.width / 2,
-      cy = r.top + r.height / 2;
+  const seen = element => {
+    const rect = element.getBoundingClientRect();
+    if (rect.width < 8 || rect.height < 8) return false;
+    const cx = rect.left + rect.width / 2,
+      cy = rect.top + rect.height / 2;
     if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) return false;
-    const s = getComputedStyle(e);
-    if (s.visibility === 'hidden' || +s.opacity < 0.3) return false;
+    const style = getComputedStyle(element);
+    if (style.visibility === 'hidden' || +style.opacity < 0.3) return false;
     const t = document.elementFromPoint(cx, cy);
-    return !!t && (t === e || e.contains(t));
+    return !!t && (t === element || element.contains(t));
   };
   function need() {
     if (document.querySelector('.bottom-sheet, #gnxs')) return false;
@@ -40,11 +40,11 @@
     return true;
   }
   function tick() {
-    X.style.pointerEvents = 'none';
+    button.style.pointerEvents = 'none';
     let n = false;
     attempt(() => (n = need()));
-    X.style.pointerEvents = '';
-    if (X.hidden === n) X.hidden = !n;
+    button.style.pointerEvents = '';
+    if (button.hidden === n) button.hidden = !n;
   }
   setInterval(tick, 400);
   /* the rules of the game that is on: Mini Golf and Tennis run in their own page and have no entry of their own */
@@ -69,26 +69,26 @@
   }
   function ask() {
     if (document.getElementById('gnxs')) return;
-    const d = document.createElement('div');
-    d.id = 'gnxs';
+    const element = document.createElement('div');
+    element.id = 'gnxs';
     const pause = ArcadeKeep.canPause();
     if (pause) ArcadeKeep.pause();
-    d.innerHTML = `<div class="gnxc" role="dialog" aria-label="${pause ? 'Paused' : 'Leave this game'}"><b>${pause ? 'Paused' : 'Leave this game?'}</b><p>${pause ? 'If you leave, your game waits for you.' : 'You’ll go back to home.'}</p>${pause ? `<button class="btn" data-gx="stop">${ARS.counts ? 'Stop and count my score' : 'Stop this game'}</button>` : ''}${rulesNow() ? '<button class="btn" data-gx="how">How to play</button>' : ''}<button class="btn" data-gx="leave">Leave game</button><button class="btn ghost" data-gx="stay">Keep playing</button></div>`;
-    document.body.appendChild(d);
-    X.hidden = true;
+    element.innerHTML = `<div class="gnxc" role="dialog" aria-label="${pause ? 'Paused' : 'Leave this game'}"><b>${pause ? 'Paused' : 'Leave this game?'}</b><p>${pause ? 'If you leave, your game waits for you.' : 'You’ll go back to home.'}</p>${pause ? `<button class="btn" data-gx="stop">${ARS.counts ? 'Stop and count my score' : 'Stop this game'}</button>` : ''}${rulesNow() ? '<button class="btn" data-gx="how">How to play</button>' : ''}<button class="btn" data-gx="leave">Leave game</button><button class="btn ghost" data-gx="stay">Keep playing</button></div>`;
+    document.body.appendChild(element);
+    button.hidden = true;
   }
   /* the same as the round menu button, which has nothing left to ask */
   function stop() {
-    const b = document.querySelector('.arcstage .cpmenu');
-    if (!ARS || !b) return;
+    const element = document.querySelector('.arcstage .cpmenu');
+    if (!ARS || !element) return;
     sharedAudio();
     ARS.hold = 0;
     ARS.quitAsk = 1;
-    b.click();
+    element.click();
   }
   function leave() {
-    const s = document.getElementById('gnxs');
-    if (s) s.remove();
+    const element = document.getElementById('gnxs');
+    if (element) element.remove();
     setTimeout(() => {
       if (window.Kart3D && Kart3D.turnOff) Kart3D.turnOff();
     }, 60);
@@ -111,46 +111,46 @@
     }
     attempt(() => closeModal());
     if (inGame()) {
-      const b = document.createElement('button');
-      b.dataset.act = 'home';
-      b.hidden = true;
-      (document.getElementById('view') || document.body).appendChild(b);
-      b.click();
-      b.remove();
+      const button = document.createElement('button');
+      button.dataset.act = 'home';
+      button.hidden = true;
+      (document.getElementById('view') || document.body).appendChild(button);
+      button.click();
+      button.remove();
     }
-    X.hidden = true;
+    button.hidden = true;
   }
   document.addEventListener(
     'click',
-    e => {
-      const t = e.target && e.target.closest && e.target.closest('#gnx,[data-gx],#gnxs');
-      if (!t) return;
-      e.stopPropagation();
-      e.preventDefault();
-      if (t.id === 'gnx') {
+    event => {
+      const target = event.target && event.target.closest && event.target.closest('#gnx,[data-gx],#gnxs');
+      if (!target) return;
+      event.stopPropagation();
+      event.preventDefault();
+      if (target.id === 'gnx') {
         playEffect('tick', { pitch: 0.8 });
         ask();
         return;
       }
-      if (t.id === 'gnxs' || t.dataset.gx === 'stay') {
-        const s = document.getElementById('gnxs');
-        if (s) s.remove();
+      if (target.id === 'gnxs' || target.dataset.gx === 'stay') {
+        const element = document.getElementById('gnxs');
+        if (element) element.remove();
         if (ArcadeKeep.canPause()) ArcadeKeep.goOn();
         tick();
         return;
       }
-      if (t.dataset.gx === 'stop') {
+      if (target.dataset.gx === 'stop') {
         document.getElementById('gnxs').remove();
         stop();
         tick();
         return;
       }
-      if (t.dataset.gx === 'how') {
+      if (target.dataset.gx === 'how') {
         playEffect('tick');
         showRules();
         return;
       }
-      if (t.dataset.gx === 'leave') {
+      if (target.dataset.gx === 'leave') {
         playEffect('tick', { pitch: 0.7 });
         leave();
       }
@@ -160,10 +160,10 @@
 })();
 /* the your-turn pop kept the pill off centre, over the other player's picture (Chutes, Candy Land, Clue) */
 (() => {
-  const s = document.createElement('style');
-  s.textContent =
+  const style = document.createElement('style');
+  style.textContent =
     '@keyframes coins-popc{0%{transform:translateX(-50%) scale(.82)}55%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}#view .gp-pill.coins-pop{animation-name:coins-popc!important}';
-  document.head.appendChild(s);
+  document.head.appendChild(style);
 })();
 
 /* phone app: your-turn ping and the one screen transition. Additive, works from the DOM only. */
@@ -178,38 +178,38 @@
     '.tcap,.wgcap,.c4-cap,.rhcap,.mtcap,.dcap,.sgcap,.kcap,.icap,.fcap,.kqcap,.twcap,.sb-cap,.gp-pill,.wi-pill';
   let wasGo = false;
   function turnCheck() {
-    const v = document.getElementById('view');
-    if (!v || !document.body.classList.contains('ingame')) {
+    const view = document.getElementById('view');
+    if (!view || !document.body.classList.contains('ingame')) {
       wasGo = false;
       return;
     }
-    const g = [...v.querySelectorAll(CAP)].find(e => e.classList.contains('go'));
-    if (g && !wasGo) {
+    const element = [...view.querySelectorAll(CAP)].find(element => element.classList.contains('go'));
+    if (element && !wasGo) {
       fx('turn');
       navigator.vibrate(18);
-      if (g.classList.contains('coins-pop')) {
-        g.classList.remove('coins-pop');
-        void g.offsetWidth;
+      if (element.classList.contains('coins-pop')) {
+        element.classList.remove('coins-pop');
+        void element.offsetWidth;
       }
-      g.classList.add('coins-pop');
+      element.classList.add('coins-pop');
     }
-    wasGo = !!g;
+    wasGo = !!element;
   }
   /* 9. the pink logo panel sweeps when a game opens or closes */
-  const W = document.createElement('div');
-  W.id = 'coins-wipe';
-  W.innerHTML = '<i></i>';
-  document.body.appendChild(W);
+  const element = document.createElement('div');
+  element.id = 'coins-wipe';
+  element.innerHTML = '<i></i>';
+  document.body.appendChild(element);
   let inG = document.body.classList.contains('ingame'),
     wT = 0;
   function sweep() {
-    if (W.classList.contains('go')) {
-      W.classList.remove('go');
-      void W.offsetWidth;
+    if (element.classList.contains('go')) {
+      element.classList.remove('go');
+      void element.offsetWidth;
     }
-    W.classList.add('go');
+    element.classList.add('go');
     clearTimeout(wT);
-    wT = setTimeout(() => W.classList.remove('go'), 700);
+    wT = setTimeout(() => element.classList.remove('go'), 700);
   }
   new MutationObserver(() => {
     const n = document.body.classList.contains('ingame');

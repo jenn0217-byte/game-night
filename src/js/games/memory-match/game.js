@@ -3,7 +3,7 @@ const MM_FACES = ['🍓', '🐙', '🌵', '🦊', '🍩', '🚀', '🌈', '🐢'
 const MM_PICS = Array.from({ length: 24 }, (_, i) => 'mm' + String(i).padStart(2, '0')).filter(
   k => (window.GameArt || {})[k],
 );
-const mmFace = f => ((window.GameArt || {})[f] ? `<img src="${GameArt[f]}" alt="" draggable="false">` : f);
+const mmFace = card => ((window.GameArt || {})[card] ? `<img src="${GameArt[card]}" alt="" draggable="false">` : card);
 function mmDeal(n) {
   n = [6, 8, 10].includes(+n) ? +n : 10;
   const picks = shuffle((MM_PICS.length >= n ? MM_PICS : MM_FACES).slice()).slice(0, n);
@@ -27,27 +27,27 @@ function mmOpt() {
 }
 const MM_PEEKED = new Map();
 const MM_TRAY = new Set(); // the won pictures already on a side of the tray: only a new one pops in
-function mmTrayPic(g, f) {
-  const k = g.id + f,
+function mmTrayPic(game, f) {
+  const k = game.id + f,
     fresh = !MM_TRAY.has(k);
   MM_TRAY.add(k);
   return `<i${fresh ? ' class="new"' : ''}>${mmFace(f)}</i>`;
 }
 const MM_PEEK_MS = 3000;
-function mmPeekOn(g) {
-  if (!g.peek || g.status !== 'active') return false;
-  let t = MM_PEEKED.get(g.id);
+function mmPeekOn(game) {
+  if (!game.peek || game.status !== 'active') return false;
+  let t = MM_PEEKED.get(game.id);
   if (t == null) {
     // one peek per game, also after a reload
     let a = Saved.json('gn-mm-peeked', []);
     if (!Array.isArray(a)) a = [];
-    if (a.includes(g.id)) t = 0;
+    if (a.includes(game.id)) t = 0;
     else {
       t = Date.now() + MM_PEEK_MS;
-      a.push(g.id);
+      a.push(game.id);
       attempt(() => Saved.set('gn-mm-peeked', JSON.stringify(a.slice(-40))));
     }
-    MM_PEEKED.set(g.id, t);
+    MM_PEEKED.set(game.id, t);
   }
   return Date.now() < t;
 }
@@ -80,97 +80,97 @@ G.memory = {
     if (o.peek === '1') x.peek = 1;
     await create(base('memory', x));
   },
-  myMove: g => g.status === 'active' && g.turn === me,
-  sub: g => {
-    const c = p => Object.values(g.got || {}).filter(x => x === p).length / 2;
+  myMove: game => game.status === 'active' && game.turn === me,
+  sub: game => {
+    const c = p => Object.values(game.got || {}).filter(x => x === p).length / 2;
     return `${nameOf('p1')} ${c('p1')} · ${nameOf('p2')} ${c('p2')}`;
   },
-  view(g) {
+  view(game) {
     const opp = other(me),
-      can = g.status === 'active' && g.turn === me,
-      got = g.got || {},
-      up = g.up || [],
+      can = game.status === 'active' && game.turn === me,
+      got = game.got || {},
+      up = game.up || [],
       cnt = p => Object.values(got).filter(x => x === p).length / 2;
-    const mk = g.miss ? g.miss.k : 0;
-    if (g.miss && (!ui.g.mmMiss || ui.g.mmMiss.k !== mk)) {
+    const mk = game.miss ? game.miss.k : 0;
+    if (game.miss && (!ui.g.mmMiss || ui.g.mmMiss.k !== mk)) {
       ui.g.mmMiss = { k: mk, until: Date.now() + (ui.g.mmMiss ? 1500 : 0) };
     }
-    const showMiss = g.miss && ui.g.mmMiss && Date.now() < ui.g.mmMiss.until ? g.miss.c : [];
-    const pk = mmPeekOn(g);
-    const cards = g.cards
-      .map((f, i) => {
-        const open = got[i] || up.includes(i) || showMiss.includes(i) || pk,
+    const showMiss = game.miss && ui.g.mmMiss && Date.now() < ui.g.mmMiss.until ? game.miss.c : [];
+    const peeking = mmPeekOn(game);
+    const cards = game.cards
+      .map((card, i) => {
+        const open = got[i] || up.includes(i) || showMiss.includes(i) || peeking,
           ok = can && !open && up.length < 2;
-        return `<button class="mmc${open ? ' open' : ''}${got[i] ? ' got ' + got[i] : ''}${showMiss.includes(i) ? ' miss' : ''}" ${ok ? `data-act="memory-flip" data-i="${i}"` : 'disabled'} aria-label="${open ? (f.startsWith('mm') ? 'Picture' : f) : 'Card'}"><span class="mmin"><span class="mmb"></span><span class="mmf">${mmFace(f)}</span></span></button>`;
+        return `<button class="mmc${open ? ' open' : ''}${got[i] ? ' got ' + got[i] : ''}${showMiss.includes(i) ? ' miss' : ''}" ${ok ? `data-act="memory-flip" data-i="${i}"` : 'disabled'} aria-label="${open ? (card.startsWith('mm') ? 'Picture' : card) : 'Card'}"><span class="mmin"><span class="mmb"></span><span class="mmf">${mmFace(card)}</span></span></button>`;
       })
       .join('');
     let cap;
-    if (g.status === 'done')
+    if (game.status === 'done')
       cap =
-        g.winner === 'tie'
+        game.winner === 'tie'
           ? '<span class="tcap">It’s a tie!</span>'
-          : g.winner === me
+          : game.winner === me
             ? '<span class="tcap win">You won!</span>'
-            : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
+            : `<span class="tcap lose">${esc(nameOf(game.winner))} won!</span>`;
     else
       cap = can
         ? `<span class="tcap go">${up.length === 1 ? 'Flip one more' : 'Your turn'}</span>`
         : `<span class="tcap">${esc(nameOf(opp))} is flipping...</span>`;
-    if (pk) cap = '<span class="tcap go">Look closely...</span>';
-    const note = pk
+    if (peeking) cap = '<span class="tcap go">Look closely...</span>';
+    const note = peeking
       ? 'Remember where the pairs are'
-      : g.status === 'done'
+      : game.status === 'done'
         ? `${cnt(me)} pairs to ${cnt(opp)}`
-        : g.lastPair && g.lastPair.by === me && can
+        : game.lastPair && game.lastPair.by === me && can
           ? 'A match! Go again'
-          : g.miss && g.miss.by === opp && can
+          : game.miss && game.miss.by === opp && can
             ? 'No match for them. Your turn'
             : can
               ? 'Flip two cards to find a pair'
               : '';
     const foot =
-      g.status === 'done'
-        ? `<div class="tfoot">${wgAgain(g, '<button class="btn" data-act="memory-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
+      game.status === 'done'
+        ? `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="memory-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : '';
     const won = p =>
       `<div class="mmwon ${p}">${[
         ...new Set(
           Object.keys(got)
             .filter(i => got[i] === p)
-            .map(i => g.cards[i]),
+            .map(i => game.cards[i]),
         ),
       ]
-        .map(f => mmTrayPic(g, f))
+        .map(f => mmTrayPic(game, f))
         .join('')}</div>`;
-    return `${head('Memory Match')}<div class="tsc mmsc"><div class="thud">${tttAv(me, 'You', '', can, `<span class="mcsc1">${cnt(me)}</span>`)}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), '', g.status === 'active' && g.turn === opp, `<span class="mcsc1">${cnt(opp)}</span>`)}</div>
+    return `${head('Memory Match')}<div class="tsc mmsc"><div class="thud">${tttAv(me, 'You', '', can, `<span class="mcsc1">${cnt(me)}</span>`)}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), '', game.status === 'active' && game.turn === opp, `<span class="mcsc1">${cnt(opp)}</span>`)}</div>
       <div class="mmtray">${won(me)}${won(opp)}</div>
-      <div class="mmbw"><div class="mmgrid mmn${g.cards.length}${pk ? ' mmpeek' : ''}${up.length || showMiss.length ? ' two' : ''}">${cards}</div>${pk ? '<div class="mmpeekbar"><i></i></div>' : ''}</div>${foot}</div>`;
+      <div class="mmbw"><div class="mmgrid mmn${game.cards.length}${peeking ? ' mmpeek' : ''}${up.length || showMiss.length ? ' two' : ''}">${cards}</div>${peeking ? '<div class="mmpeekbar"><i></i></div>' : ''}</div>${foot}</div>`;
   },
-  after(g) {
-    wgRmToast(g);
-    const sc = document.querySelector('#view .mmsc');
-    if (!sc) return;
-    const vv = window.visualViewport,
-      vh = vv ? vv.height : innerHeight,
-      top = sc.getBoundingClientRect().top,
+  after(game) {
+    wgRmToast(game);
+    const element = document.querySelector('#view .mmsc');
+    if (!element) return;
+    const viewport = window.visualViewport,
+      vh = viewport ? viewport.height : innerHeight,
+      top = element.getBoundingClientRect().top,
       pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-    sc.style.height = Math.max(380, Math.floor(vh - top - pb)) + 'px';
-    const bw = sc.querySelector('.mmbw'),
-      gr = sc.querySelector('.mmgrid');
+    element.style.height = Math.max(380, Math.floor(vh - top - pb)) + 'px';
+    const bw = element.querySelector('.mmbw'),
+      gr = element.querySelector('.mmgrid');
     if (bw && gr) {
-      const r = bw.getBoundingClientRect(),
-        columns = g.cards.length === 12 ? 3 : 4,
-        rows = Math.ceil(g.cards.length / columns),
+      const rect = bw.getBoundingClientRect(),
+        columns = game.cards.length === 12 ? 3 : 4,
+        rows = Math.ceil(game.cards.length / columns),
         ar = (rows * 1.25) / columns,
         w = Math.min(
-          r.width - 24,
-          (r.height - 18 - 8 * rows) / ar + 30,
-          g.cards.length < 20 ? Math.max(300, r.width * 0.97) : 1e9,
+          rect.width - 24,
+          (rect.height - 18 - 8 * rows) / ar + 30,
+          game.cards.length < 20 ? Math.max(300, rect.width * 0.97) : 1e9,
         );
       gr.style.width = w + 'px';
     }
-    if (g.peek && !ui.g.mmPkT) {
-      const t = MM_PEEKED.get(g.id);
+    if (game.peek && !ui.g.mmPkT) {
+      const t = MM_PEEKED.get(game.id);
       if (t && Date.now() < t)
         ui.g.mmPkT = setTimeout(
           () => {
@@ -190,43 +190,43 @@ G.memory = {
       );
     }
   },
-  async act(a, t, g) {
+  async act(a, element, game) {
     if (a === 'memory-start') return this.start();
-    if (!g) return;
+    if (!game) return;
     if (a === 'memory-again') {
-      const x = { cards: mmDeal(g.cards.length / 2), got: {}, up: [], turn: other(g.by), miss: null };
-      if (g.peek) x.peek = 1;
-      await wgRematch(g, () => create(base('memory', x)));
+      const x = { cards: mmDeal(game.cards.length / 2), got: {}, up: [], turn: other(game.by), miss: null };
+      if (game.peek) x.peek = 1;
+      await wgRematch(game, () => create(base('memory', x)));
       return;
     }
-    if (a !== 'memory-flip' || g.status !== 'active' || g.turn !== me || mmPeekOn(g)) return;
-    const i = +t.dataset.i,
-      up = g.up || [],
-      got = g.got || {};
+    if (a !== 'memory-flip' || game.status !== 'active' || game.turn !== me || mmPeekOn(game)) return;
+    const i = +element.dataset.i,
+      up = game.up || [],
+      got = game.got || {};
     if (got[i] || up.includes(i) || up.length >= 2) return;
     playEffect('thwip', { vol: 0.6 });
     if (!up.length) {
       ui.g.mmMiss = null;
-      await upd(g, { up: [i], miss: null });
+      await upd(game, { up: [i], miss: null });
       return;
     }
     const j = up[0];
-    if (g.cards[i] === g.cards[j]) {
+    if (game.cards[i] === game.cards[j]) {
       const ng = { ...got, [i]: me, [j]: me },
         patch = { got: ng, up: [], miss: null, lastPair: { by: me, k: Date.now() } };
       playEffect('pop');
       hitFeel('light');
-      if (Object.keys(ng).length === g.cards.length) {
+      if (Object.keys(ng).length === game.cards.length) {
         const c = p => Object.values(ng).filter(x => x === p).length;
         patch.status = 'done';
         patch.winner = c('p1') > c('p2') ? 'p1' : c('p1') < c('p2') ? 'p2' : 'tie';
       }
-      await upd(g, patch);
+      await upd(game, patch);
     } else {
       ui.g.mmMiss = { k: -1, until: Date.now() + 1500 };
-      const k = Date.now();
-      ui.g.mmMiss.k = k;
-      await upd(g, { up: [], miss: { k, by: me, c: [j, i] }, turn: other(me), lastPair: null });
+      const time = Date.now();
+      ui.g.mmMiss.k = time;
+      await upd(game, { up: [], miss: { k: time, by: me, c: [j, i] }, turn: other(me), lastPair: null });
     }
   },
 };

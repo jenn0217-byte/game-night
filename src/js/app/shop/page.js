@@ -20,8 +20,8 @@ function open() {
     }
   });
   playSound('tap');
-  const x = ov.querySelector('.gnw-x');
-  x?.focus();
+  const element = ov.querySelector('.gnw-x');
+  element?.focus();
 }
 function close() {
   if (gi3v) {
@@ -44,10 +44,10 @@ function close() {
 }
 document.addEventListener(
   'click',
-  e => {
-    if (window.M5S && e.target.closest) {
-      const b = e.target.closest('.tabbar .tabb');
-      if (b && !b.matches('[data-gnshop]')) close();
+  event => {
+    if (window.M5S && event.target.closest) {
+      const button = event.target.closest('.tabbar .tabb');
+      if (button && !button.matches('[data-gnshop]')) close();
     }
   },
   true,
@@ -55,98 +55,98 @@ document.addEventListener(
 function rain(id) {
   const i = BY[id];
   if (!i) return;
-  let rm = LESS_MOTION;
-  if (rm) return;
+  let reducedMotion = LESS_MOTION;
+  if (reducedMotion) return;
   const em = [...i.look.matchAll(/\p{Extended_Pictographic}️?/gu)].map(m => m[0]);
   const box = document.createElement('div');
   box.className = 'gnw-rain';
   box.setAttribute('aria-hidden', 'true');
   for (let n = 0; n < 34; n++) {
-    const e = document.createElement('i');
-    e.textContent = em[n % em.length];
-    e.style.left = Math.random() * 100 + '%';
-    e.style.animationDelay = Math.random() * 1.4 + 's';
-    e.style.animationDuration = 2.2 + Math.random() * 1.6 + 's';
-    e.style.fontSize = 20 + Math.random() * 18 + 'px';
-    box.appendChild(e);
+    const element = document.createElement('i');
+    element.textContent = em[n % em.length];
+    element.style.left = Math.random() * 100 + '%';
+    element.style.animationDelay = Math.random() * 1.4 + 's';
+    element.style.animationDuration = 2.2 + Math.random() * 1.6 + 's';
+    element.style.fontSize = 20 + Math.random() * 18 + 'px';
+    box.appendChild(element);
   }
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 5600);
 }
 document.addEventListener(
   'click',
-  ev => {
-    const t =
-      ev.target.closest &&
-      ev.target.closest(
+  event => {
+    const target =
+      event.target.closest &&
+      event.target.closest(
         '[data-gnshop],[data-gnshx],[data-gnbuy],[data-gnsw],[data-gncel],[data-gni3],[data-gni3x],[data-gni3c],[data-gni3f],[data-gni3h],[data-gnwo],[data-gnwx],[data-gnwc],[data-gnwy],.gni3-dt,.gnw-ov',
       );
-    if (!t) return;
-    if (t.matches('[data-gnshop]')) {
-      ev.preventDefault();
-      ev.stopPropagation();
+    if (!target) return;
+    if (target.matches('[data-gnshop]')) {
+      event.preventDefault();
+      event.stopPropagation();
       open();
       return;
     }
-    if (!ov || !ov.contains(t)) return;
-    ev.stopPropagation();
-    if (t.matches('[data-gni3]')) {
-      gi3dt = t.dataset.gni3;
+    if (!ov || !ov.contains(target)) return;
+    event.stopPropagation();
+    if (target.matches('[data-gni3]')) {
+      gi3dt = target.dataset.gni3;
       ask = '';
       draw();
       playSound('tap');
       return;
     }
-    if (t.matches('[data-gni3x]')) {
+    if (target.matches('[data-gni3x]')) {
       gi3dt = null;
       draw();
       return;
     }
-    if (t.matches('[data-gnwo]')) {
-      wdt = t.dataset.gnwo;
+    if (target.matches('[data-gnwo]')) {
+      wdt = target.dataset.gnwo;
       wyaw = null;
       ask = '';
       draw();
       playSound('tap');
       return;
     }
-    if (t.matches('[data-gnwx]')) {
+    if (target.matches('[data-gnwx]')) {
       wdt = null;
       draw();
       return;
     }
-    if (t.matches('[data-gnwc]')) {
-      wSet(t.dataset.gnwc);
+    if (target.matches('[data-gnwc]')) {
+      wSet(target.dataset.gnwc);
       return;
     }
-    if (t.matches('[data-gnwy]')) {
-      wyaw = +t.dataset.gnwy;
+    if (target.matches('[data-gnwy]')) {
+      wyaw = +target.dataset.gnwy;
       draw();
       return;
     }
-    if (t.matches('[data-gni3c]')) {
-      gi3Set(t.dataset.gni3c, null);
+    if (target.matches('[data-gni3c]')) {
+      gi3Set(target.dataset.gni3c, null);
       return;
     }
-    if (t.matches('[data-gni3f]')) {
-      gi3Set(null, t.dataset.gni3f);
+    if (target.matches('[data-gni3f]')) {
+      gi3Set(null, target.dataset.gni3f);
       return;
     }
-    if (t.matches('[data-gni3h]')) {
-      gi3Grip(t.dataset.gni3h);
+    if (target.matches('[data-gni3h]')) {
+      gi3Grip(target.dataset.gni3h);
       return;
     }
-    if (t.matches('.gni3-dt')) return;
-    if (t.matches('[data-gnshx]') || (t === ov && ev.target === ov)) {
+    if (target.matches('.gni3-dt')) return;
+    if (target.matches('[data-gnshx]') || (target === ov && event.target === ov)) {
       close();
       return;
     }
-    if (t.matches('[data-gncel]')) {
-      rain(t.dataset.gncel);
+    if (target.matches('[data-gncel]')) {
+      rain(target.dataset.gncel);
       return;
     }
-    if (t.matches('[data-gnbuy]')) {
-      const i = BY[t.dataset.gnbuy];
+    if (target.matches('[data-gnbuy]')) {
+      const i = BY[target.dataset.gnbuy];
       if (!i || !i.price) return;
       if (req(i) && !req(i).ok) return;
       if (left() < i.price) {
@@ -158,20 +158,20 @@ document.addEventListener(
         draw();
         return;
       }
-      const s = load();
-      if (s.own.includes(i.id)) {
+      const saved = load();
+      if (saved.own.includes(i.id)) {
         ask = '';
         draw();
         return;
       }
-      s.own.push(i.id);
+      saved.own.push(i.id);
       let ch = null;
       if (isCh(i)) {
         if (hasChar()) {
-          ch = putOn(i, s);
+          ch = putOn(i, saved);
         }
-      } else if (i.kind !== 'bonus') s.wear[slotOf(i)] = i.id;
-      save(s, ch);
+      } else if (i.kind !== 'bonus') saved.wear[slotOf(i)] = i.id;
+      save(saved, ch);
       ask = '';
       playSound('win');
       throwConfetti(50);
@@ -188,28 +188,28 @@ document.addEventListener(
       draw();
       return;
     }
-    if (t.matches('[data-gnsw]') && BY[t.dataset.gnsw] && isCh(BY[t.dataset.gnsw])) {
-      const i = BY[t.dataset.gnsw];
-      const s = load();
-      if (!i || !has(i, s)) return;
+    if (target.matches('[data-gnsw]') && BY[target.dataset.gnsw] && isCh(BY[target.dataset.gnsw])) {
+      const i = BY[target.dataset.gnsw];
+      const saved = load();
+      if (!i || !has(i, saved)) return;
       if (!hasChar()) {
         toast('Make your character first, then wear it');
         return;
       }
-      const ch = onMe(i) ? takeOff(i, s) : putOn(i, s);
-      save(s, ch);
+      const ch = onMe(i) ? takeOff(i, saved) : putOn(i, saved);
+      save(saved, ch);
       ask = '';
       playSound('tap');
       draw();
       return;
     }
-    if (t.matches('[data-gnsw]')) {
-      const i = BY[t.dataset.gnsw];
-      const s = load();
-      if (!i || !has(i, s)) return;
-      const sl = slotOf(i);
-      s.wear[sl] = s.wear[sl] === i.id ? '' : i.id;
-      save(s);
+    if (target.matches('[data-gnsw]')) {
+      const i = BY[target.dataset.gnsw];
+      const saved = load();
+      if (!i || !has(i, saved)) return;
+      const slot = slotOf(i);
+      saved.wear[slot] = saved.wear[slot] === i.id ? '' : i.id;
+      save(saved);
       ask = '';
       draw();
       return;
@@ -221,17 +221,22 @@ document.addEventListener(
   },
   true,
 );
-document.addEventListener('keydown', e => {
-  if (ov && e.key === 'Escape') {
+document.addEventListener('keydown', event => {
+  if (ov && event.key === 'Escape') {
     if (gi3dt || wdt) {
       gi3dt = null;
       wdt = null;
       draw();
     } else close();
   }
-  if (ov && (e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-gni3],[data-gnwo]')) {
-    e.preventDefault();
-    e.target.click();
+  if (
+    ov &&
+    (event.key === 'Enter' || event.key === ' ') &&
+    event.target.matches &&
+    event.target.matches('[data-gni3],[data-gnwo]')
+  ) {
+    event.preventDefault();
+    event.target.click();
   }
 });
 /* put what you wear on screen: frame on your picture, title under your name, rain when you win */

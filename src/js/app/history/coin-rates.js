@@ -60,7 +60,7 @@ const QUICK_ROUNDS = 10;
 const HALF_RATE = { done: 5, win: 3 };
 
 const FIRST_RATE = { done: 10, win: 5 }; // what every game paid before this table
-const onBigScreen = g => g.tv && !g.vb && !g.hu1;
+const onBigScreen = game => game.tv && !game.vb && !game.hu1;
 const minutesOf = e => Math.min((e.t - (e.g.createdAt || e.t)) / 60000, USUAL_MINUTES[fam(e.type)] || 2);
 /* what this game pays; quick = how many quick rounds each game had each day so far */
 function rateOf(e, quick) {

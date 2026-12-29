@@ -11,69 +11,69 @@ const VEH = {
   scooter: { seat: [1.0, -0.2], clip: 'drive_scooter' },
 };
 const vglb = {};
-function vehicleProto(k) {
-  if (!vglb[k]) {
-    vglb[k] = { o: null };
-    G3.Loader.loadAsync((window.models3dRoot || '/') + SCREEN.vehicles + k + '.glb?v=1')
+function vehicleProto(vehicle) {
+  if (!vglb[vehicle]) {
+    vglb[vehicle] = { o: null };
+    G3.Loader.loadAsync((window.models3dRoot || '/') + SCREEN.vehicles + vehicle + '.glb?v=1')
       .then(g => {
         if (LOOK.seatBackHeight)
           try {
-            lowSeat(k, g.scene);
-          } catch (e) {
-            console.warn('kv3 lowseat', e);
+            lowSeat(vehicle, g.scene);
+          } catch (error) {
+            console.warn('kv3 lowseat', error);
           }
-        vglb[k].o = g.scene;
+        vglb[vehicle].o = g.scene;
       })
       .catch(e => {
-        console.warn('kv3 veh', k, e && e.message);
-        vglb[k].bad = 1;
+        console.warn('kv3 veh', vehicle, e && e.message);
+        vglb[vehicle].bad = 1;
       });
   }
-  return vglb[k].o;
+  return vglb[vehicle].o;
 }
 
 /* the tall dark seat back hid the driver from the chase camera (only hair showed above it). */
-function lowSeat(k, sc) {
+function lowSeat(k, scene) {
   if (k === 'moto' || k === 'scooter') return;
   const near = (c, r, g, b) => c && Math.abs(c.r - r) < 0.02 && Math.abs(c.g - g) < 0.02 && Math.abs(c.b - b) < 0.03;
   let back = null,
     rims = [];
-  sc.traverse(m => {
+  scene.traverse(m => {
     if (!m.isMesh || !m.material || Array.isArray(m.material)) return;
-    const c = m.material.color;
-    if (!c) return;
-    const L = new T.Color().copy(c).convertLinearToSRGB();
-    if (near(L, 0.03, 0.03, 0.07) || near(c, 0.03, 0.03, 0.07)) back = back || m;
-    if (near(L, 1, 0.11, 0.36) || near(c, 1, 0.11, 0.36)) rims.push(m);
+    const color = m.material.color;
+    if (!color) return;
+    const L = new T.Color().copy(color).convertLinearToSRGB();
+    if (near(L, 0.03, 0.03, 0.07) || near(color, 0.03, 0.03, 0.07)) back = back || m;
+    if (near(L, 1, 0.11, 0.36) || near(color, 1, 0.11, 0.36)) rims.push(m);
   });
   if (!back) return;
-  const g = (back.geometry = back.geometry.clone());
-  g.computeBoundingBox();
-  const bb = g.boundingBox,
-    y0 = bb.min.y,
-    h = bb.max.y - y0,
-    f = LOOK.seatBackHeight,
-    drop = h * (1 - f);
-  const pa = g.attributes.position;
-  for (let i = 0; i < pa.count; i++) pa.setY(i, y0 + (pa.getY(i) - y0) * f);
-  pa.needsUpdate = true;
-  const na = g.attributes.normal;
-  if (na) {
-    const v = new T.Vector3();
-    for (let i = 0; i < na.count; i++) {
-      v.set(na.getX(i), na.getY(i) / f, na.getZ(i)).normalize();
-      na.setXYZ(i, v.x, v.y, v.z);
+  const geometry = (back.geometry = back.geometry.clone());
+  geometry.computeBoundingBox();
+  const bounds = geometry.boundingBox,
+    y0 = bounds.min.y,
+    h = bounds.max.y - y0,
+    seatBackHeight = LOOK.seatBackHeight,
+    drop = h * (1 - seatBackHeight);
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) position.setY(i, y0 + (position.getY(i) - y0) * seatBackHeight);
+  position.needsUpdate = true;
+  const normal = geometry.attributes.normal;
+  if (normal) {
+    const vector = new T.Vector3();
+    for (let i = 0; i < normal.count; i++) {
+      vector.set(normal.getX(i), normal.getY(i) / seatBackHeight, normal.getZ(i)).normalize();
+      normal.setXYZ(i, vector.x, vector.y, vector.z);
     }
-    na.needsUpdate = true;
+    normal.needsUpdate = true;
   }
-  g.computeBoundingBox();
-  g.computeBoundingSphere();
-  for (const r of rims) {
-    const rg = r.geometry;
-    rg.computeBoundingBox();
-    const rb = rg.boundingBox;
-    if (rb.min.y < y0 + h * 0.6 || rb.max.z < bb.min.z - 0.05 || rb.min.z > bb.max.z + 0.05) continue;
-    const ng = (r.geometry = rg.clone());
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  for (const rim of rims) {
+    const geometry = rim.geometry;
+    geometry.computeBoundingBox();
+    const rb = geometry.boundingBox;
+    if (rb.min.y < y0 + h * 0.6 || rb.max.z < bounds.min.z - 0.05 || rb.min.z > bounds.max.z + 0.05) continue;
+    const ng = (rim.geometry = geometry.clone());
     ng.translate(0, -drop, 0);
     ng.computeBoundingBox();
     ng.computeBoundingSphere();
@@ -90,79 +90,79 @@ V.face = C => {
     if (!V.ok || SCREEN.waiting()) return null;
     const id = C === 'me' ? V._meKey : (V._pre || '') + 'c' + C.nid + (C.rem ? 'r' + C.hj : '');
     if (!id) return null;
-    const R = RIG.get(id);
-    if (!R || !R.person || !R.person.bones || !R.person.bones.head) return FACEI.get(id) || null;
-    const key = id + '|' + (R.want || '');
+    const rider = RIG.get(id);
+    if (!rider || !rider.person || !rider.person.bones || !rider.person.bones.head) return FACEI.get(id) || null;
+    const key = id + '|' + (rider.want || '');
     if (FACEI.has(key)) return FACEI.get(key);
     if ((V._faceT || 0) > performance.now() - 120) return null;
     V._faceT = performance.now();
-    const S = 96;
+    const size = 96;
     if (!faceRT) {
-      faceRT = new T.WebGLRenderTarget(S, S, { samples: 4 });
+      faceRT = new T.WebGLRenderTarget(size, size, { samples: 4 });
       faceRT.texture.colorSpace = T.SRGBColorSpace;
       SCREEN.faceTarget(faceRT);
       faceSc = new T.Scene();
       faceSc.add(new T.HemisphereLight(0xffffff, 0xb8a6c8, 2.5));
-      const dl = new T.DirectionalLight(0xfff2e0, 1.6);
-      dl.position.set(0.6, 1, 1.4);
-      faceSc.add(dl, dl.target);
+      const light = new T.DirectionalLight(0xfff2e0, 1.6);
+      light.position.set(0.6, 1, 1.4);
+      faceSc.add(light, light.target);
       faceCam = new T.PerspectiveCamera(26, 1, 0.02, 10);
     }
-    const root = R.person.root,
+    const root = rider.person.root,
       par = root.parent,
       vis = root.visible,
-      gv = R.grp.visible;
-    root.visible = R.grp.visible = true;
+      visible = rider.grp.visible;
+    root.visible = rider.grp.visible = true;
     par.updateMatrixWorld(true);
-    const hp = R.person.bones.head.getWorldPosition(new T.Vector3()),
-      q = R.body.getWorldQuaternion(new T.Quaternion()),
+    const position = rider.person.bones.head.getWorldPosition(new T.Vector3()),
+      q = rider.body.getWorldQuaternion(new T.Quaternion()),
       fw = new T.Vector3(0, 0, 1).applyQuaternion(q),
       up = new T.Vector3(0, 1, 0).applyQuaternion(q);
-    const c0 = hp.clone().addScaledVector(up, LOOK.faceCamUp);
-    faceCam.position.copy(c0).addScaledVector(fw, LOOK.faceCamBack);
+    const scaledVector = position.clone().addScaledVector(up, LOOK.faceCamUp);
+    faceCam.position.copy(scaledVector).addScaledVector(fw, LOOK.faceCamBack);
     faceCam.up.copy(up);
-    faceCam.lookAt(c0);
+    faceCam.lookAt(scaledVector);
     faceCam.updateMatrixWorld();
-    const lc = ren.localClippingEnabled,
-      tm = ren.toneMapping,
-      bg = scene.background,
+    const localClippingEnabled = ren.localClippingEnabled,
+      toneMapping = ren.toneMapping,
+      background = scene.background,
       skipped = scene.skipUnready;
     ren.localClippingEnabled = false;
     scene.skipUnready = false;
     const kids = scene.children.slice();
     const hidden = [];
-    for (const k of kids)
-      if (k !== R.grp && k.visible && !k.isLight) {
-        k.visible = false;
-        hidden.push(k);
+    for (const kid of kids)
+      if (kid !== rider.grp && kid.visible && !kid.isLight) {
+        kid.visible = false;
+        hidden.push(kid);
       }
     const others = [];
-    R.grp.traverse(o => {
-      if (o.isMesh && o.visible && !isUnder(o, root)) {
-        o.visible = false;
-        others.push(o);
+    rider.grp.traverse(options => {
+      if (options.isMesh && options.visible && !isUnder(options, root)) {
+        options.visible = false;
+        others.push(options);
       }
     });
     scene.background = null;
-    const cc = new T.Color();
-    ren.getClearColor(cc);
-    const ca = ren.getClearAlpha();
+    const color = new T.Color();
+    ren.getClearColor(color);
+    const clearAlpha = ren.getClearAlpha();
     ren.setClearColor(0x000000, 0);
     ren.setRenderTarget(faceRT);
     ren.clear();
     ren.render(scene, faceCam);
     ren.setRenderTarget(null);
-    ren.setClearColor(cc, ca);
-    scene.background = bg;
+    ren.setClearColor(color, clearAlpha);
+    scene.background = background;
     for (const k of hidden) k.visible = true;
-    for (const o of others) o.visible = true;
-    ren.localClippingEnabled = lc;
-    ren.toneMapping = tm;
+    for (const other of others) other.visible = true;
+    ren.localClippingEnabled = localClippingEnabled;
+    ren.toneMapping = toneMapping;
     root.visible = vis;
     scene.skipUnready = skipped;
-    R.grp.visible = gv;
-    const px = new Uint8Array(S * S * 4);
-    ren.readRenderTargetPixels(faceRT, 0, 0, S, S, px);
+    rider.grp.visible = visible;
+    const px = new Uint8Array(size * size * 4);
+    ren.readRenderTargetPixels(faceRT, 0, 0, size, size, px);
     // an empty picture is not kept: tried again a little later
     let drawn = 0;
     for (let i = 3; i < px.length; i += 16) if (px[i] > 40) drawn++;
@@ -170,38 +170,39 @@ V.face = C => {
       V._faceT += 700;
       return FACEI.get(id) || null;
     }
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    const cx = cv.getContext('2d'),
-      im = cx.createImageData(S, S);
-    for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
-    cx.putImageData(im, 0, 0);
-    FACEI.set(key, cv);
-    FACEI.set(id, cv);
-    return cv;
-  } catch (e) {
-    console.warn('kv3 face', e);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d'),
+      imageData = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++)
+      imageData.data.set(px.subarray((size - 1 - y) * size * 4, (size - y) * size * 4), y * size * 4);
+    ctx.putImageData(imageData, 0, 0);
+    FACEI.set(key, canvas);
+    FACEI.set(id, canvas);
+    return canvas;
+  } catch (error) {
+    console.warn('kv3 face', error);
     return null;
   }
 };
-function isUnder(o, root) {
-  for (let p = o; p; p = p.parent) if (p === root) return true;
+function isUnder(options, root) {
+  for (let p = options; p; p = p.parent) if (p === root) return true;
   return false;
 }
 // id -> {grp, veh, vk, person, ch key, col}
 V.RIG = RIG;
-function racerRig(id, vk, ch, col, chKey, hair, fin, paint) {
-  let R = RIG.get(id);
-  if (R && (R.vk !== vk || R.chKey !== chKey || (R.paint || '') !== (paint || ''))) {
-    disposeRig(R);
+function racerRig(id, vehicle, ch, col, chKey, hair, fin, paint) {
+  let rider = RIG.get(id);
+  if (rider && (rider.vk !== vehicle || rider.chKey !== chKey || (rider.paint || '') !== (paint || ''))) {
+    disposeRig(rider);
     RIG.delete(id);
-    R = null;
+    rider = null;
   }
-  if (!R) {
-    R = {
+  if (!rider) {
+    rider = {
       key: id,
       grp: new T.Group(),
-      vk,
+      vk: vehicle,
       chKey,
       paint: paint || '',
       col: '',
@@ -210,31 +211,31 @@ function racerRig(id, vk, ch, col, chKey, hair, fin, paint) {
       wheels: [],
       want: ch,
     };
-    RIG.set(id, R);
-    scene.add(R.grp);
-    const sh = new T.Mesh(
+    RIG.set(id, rider);
+    scene.add(rider.grp);
+    const mesh = new T.Mesh(
       new T.PlaneGeometry(1.7, 2.5),
       new T.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false }),
     );
-    sh.rotation.x = -Math.PI / 2;
-    sh.position.y = 0.02;
-    R.grp.add(sh);
-    R.shadow = sh;
-    R.body = new T.Group();
-    R.grp.add(R.body);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = 0.02;
+    rider.grp.add(mesh);
+    rider.shadow = mesh;
+    rider.body = new T.Group();
+    rider.grp.add(rider.body);
     const lite = new T.Group(),
-      sc = LOOK.kartSize;
+      kartSize = LOOK.kartSize;
     const tor = new T.Mesh(
-      new T.CapsuleGeometry(0.36 * sc, 0.5 * sc, 4, 8),
+      new T.CapsuleGeometry(0.36 * kartSize, 0.5 * kartSize, 4, 8),
       std(C3(col || '#888'), { roughness: 0.6 }),
     );
-    tor.position.set(0, 1.05 * sc, -0.3 * sc);
+    tor.position.set(0, 1.05 * kartSize, -0.3 * kartSize);
     lite.add(tor);
-    const hd = new T.Mesh(new T.SphereGeometry(0.42 * sc, 12, 9), std(C3('#F2C3A0'), { roughness: 0.7 }));
-    hd.position.set(0, 1.75 * sc, -0.32 * sc);
+    const hd = new T.Mesh(new T.SphereGeometry(0.42 * kartSize, 12, 9), std(C3('#F2C3A0'), { roughness: 0.7 }));
+    hd.position.set(0, 1.75 * kartSize, -0.32 * kartSize);
     lite.add(hd);
     const hr = new T.Mesh(
-      new T.SphereGeometry(0.47 * sc, 12, 9, 0, TAU, 0, Math.PI * 0.62),
+      new T.SphereGeometry(0.47 * kartSize, 12, 9, 0, TAU, 0, Math.PI * 0.62),
       std(C3(hair || '#3A2418'), { roughness: 0.8 }),
     );
     hr.position.copy(hd.position);
@@ -250,46 +251,46 @@ function racerRig(id, vk, ch, col, chKey, hair, fin, paint) {
     const shirt = std(C3(col || '#888'), { roughness: 0.55 }),
       skin = std(C3('#F2C3A0'), { roughness: 0.7 }),
       hm = std(C3(hair || '#3A2418'), { roughness: 0.75 });
-    const t2 = new T.Mesh(new T.CapsuleGeometry(0.3 * sc, 0.34 * sc, 4, 10).scale(1.18, 1, 0.85), shirt);
-    t2.position.set(0, 0.98 * sc, -0.32 * sc);
+    const t2 = new T.Mesh(new T.CapsuleGeometry(0.3 * kartSize, 0.34 * kartSize, 4, 10).scale(1.18, 1, 0.85), shirt);
+    t2.position.set(0, 0.98 * kartSize, -0.32 * kartSize);
     t2.rotation.x = 0.18;
     lite.add(t2);
     for (const sx of [-1, 1]) {
-      const a = new T.Mesh(new T.CapsuleGeometry(0.085 * sc, 0.42 * sc, 3, 8), shirt);
-      a.position.set(sx * 0.3 * sc, 1.08 * sc, -0.08 * sc);
-      a.rotation.set(1.15, 0, -sx * 0.25);
-      lite.add(a);
-      const h = new T.Mesh(new T.SphereGeometry(0.08 * sc, 8, 6), skin);
-      h.position.set(sx * 0.2 * sc, 1.0 * sc, 0.18 * sc);
+      const mesh = new T.Mesh(new T.CapsuleGeometry(0.085 * kartSize, 0.42 * kartSize, 3, 8), shirt);
+      mesh.position.set(sx * 0.3 * kartSize, 1.08 * kartSize, -0.08 * kartSize);
+      mesh.rotation.set(1.15, 0, -sx * 0.25);
+      lite.add(mesh);
+      const h = new T.Mesh(new T.SphereGeometry(0.08 * kartSize, 8, 6), skin);
+      h.position.set(sx * 0.2 * kartSize, 1.0 * kartSize, 0.18 * kartSize);
       lite.add(h);
     }
-    const wh = new T.Mesh(new T.TorusGeometry(0.2 * sc, 0.035 * sc, 6, 16), std(C3('#2B2B35')));
-    wh.position.set(0, 1.0 * sc, 0.2 * sc);
+    const wh = new T.Mesh(new T.TorusGeometry(0.2 * kartSize, 0.035 * kartSize, 6, 16), std(C3('#2B2B35')));
+    wh.position.set(0, 1.0 * kartSize, 0.2 * kartSize);
     wh.rotation.x = -0.9;
     lite.add(wh);
-    const nk = new T.Mesh(new T.CylinderGeometry(0.09 * sc, 0.1 * sc, 0.14 * sc, 8), skin);
-    nk.position.set(0, 1.36 * sc, -0.33 * sc);
+    const nk = new T.Mesh(new T.CylinderGeometry(0.09 * kartSize, 0.1 * kartSize, 0.14 * kartSize, 8), skin);
+    nk.position.set(0, 1.36 * kartSize, -0.33 * kartSize);
     lite.add(nk);
-    const h2 = new T.Mesh(new T.SphereGeometry(0.32 * sc, 14, 10), skin);
-    h2.position.set(0, 1.62 * sc, -0.3 * sc);
+    const h2 = new T.Mesh(new T.SphereGeometry(0.32 * kartSize, 14, 10), skin);
+    h2.position.set(0, 1.62 * kartSize, -0.3 * kartSize);
     lite.add(h2);
-    const hr2 = new T.Mesh(new T.SphereGeometry(0.355 * sc, 14, 10, 0, TAU, 0, Math.PI * 0.7), hm);
+    const hr2 = new T.Mesh(new T.SphereGeometry(0.355 * kartSize, 14, 10, 0, TAU, 0, Math.PI * 0.7), hm);
     hr2.position.copy(h2.position);
-    hr2.position.y += 0.02 * sc;
+    hr2.position.y += 0.02 * kartSize;
     hr2.rotation.x = -0.5;
     lite.add(hr2);
-    const pt = new T.Mesh(new T.CapsuleGeometry(0.11 * sc, 0.3 * sc, 3, 8), hm);
-    pt.position.set(0, 1.45 * sc, -0.66 * sc);
+    const pt = new T.Mesh(new T.CapsuleGeometry(0.11 * kartSize, 0.3 * kartSize, 3, 8), hm);
+    pt.position.set(0, 1.45 * kartSize, -0.66 * kartSize);
     pt.rotation.x = 0.5;
     lite.add(pt);
     for (const sx of [-1, 1]) {
-      const e = new T.Mesh(new T.SphereGeometry(0.04 * sc, 6, 5), std(C3('#1C1B2A')));
-      e.position.set(sx * 0.11 * sc, 1.65 * sc, -0.01 * sc);
-      lite.add(e);
+      const mesh = new T.Mesh(new T.SphereGeometry(0.04 * kartSize, 6, 5), std(C3('#1C1B2A')));
+      mesh.position.set(sx * 0.11 * kartSize, 1.65 * kartSize, -0.01 * kartSize);
+      lite.add(mesh);
     }
 
-    R.lite = lite;
-    R.body.add(lite);
+    rider.lite = lite;
+    rider.body.add(lite);
 
     const cs = new T.Mesh(
       new T.PlaneGeometry(1.5, 2.1),
@@ -303,286 +304,290 @@ function racerRig(id, vk, ch, col, chKey, hair, fin, paint) {
     );
     cs.rotation.x = -Math.PI / 2;
     cs.position.y = 0.025;
-    R.grp.add(cs);
+    rider.grp.add(cs);
   }
-  if (!R.veh) {
-    const P = vehicleProto(vk);
+  if (!rider.veh) {
+    const P = vehicleProto(vehicle);
     if (P) {
-      const v = P.clone(true);
-      v.userData.kshine = 1;
-      v.scale.setScalar(LOOK.kartSize);
-      v.rotation.y = Math.PI;
-      R.mats = [];
-      v.traverse(m => {
+      const vehicleModel = P.clone(true);
+      vehicleModel.userData.kshine = 1;
+      vehicleModel.scale.setScalar(LOOK.kartSize);
+      vehicleModel.rotation.y = Math.PI;
+      rider.mats = [];
+      vehicleModel.traverse(m => {
         if (!m.isMesh) return;
         m.material = Array.isArray(m.material) ? m.material.map(q => q.clone()) : m.material.clone();
         const ms = Array.isArray(m.material) ? m.material : [m.material];
         for (const q of ms) {
-          if (q.name === (TINT[vk] || 'p15')) R.mats.push(q);
+          if (q.name === (TINT[vehicle] || 'p15')) rider.mats.push(q);
         }
-        if (/^tyre/.test(m.name) || /^tyre/.test((m.parent && m.parent.name) || '')) R.wheels.push(m);
+        if (/^tyre/.test(m.name) || /^tyre/.test((m.parent && m.parent.name) || '')) rider.wheels.push(m);
       });
-      v.traverse(n => {
-        if (/^tyre/.test(n.name) && !R.wheels.includes(n)) R.wheels.push(n);
+      vehicleModel.traverse(n => {
+        if (/^tyre/.test(n.name) && !rider.wheels.includes(n)) rider.wheels.push(n);
       });
-      R.body.add(v);
-      R.veh = v;
-      R.col = '';
+      rider.body.add(vehicleModel);
+      rider.veh = vehicleModel;
+      rider.col = '';
       try {
-        shineKart(R, vk);
-      } catch (e) {
-        console.warn('kv3 shine', e);
+        shineKart(rider, vehicle);
+      } catch (error) {
+        console.warn('kv3 shine', error);
       }
       try {
-        detailVeh(R, vk, P);
-      } catch (e) {
-        console.warn('kv3 det', e);
+        detailVeh(rider, vehicle, P);
+      } catch (error) {
+        console.warn('kv3 det', error);
       }
-      if (vk === 'kart' && paint)
+      if (vehicle === 'kart' && paint)
         try {
-          paintKart(R, paint);
-        } catch (e) {
-          console.warn('kv3 paint', e);
+          paintKart(rider, paint);
+        } catch (error) {
+          console.warn('kv3 paint', error);
         }
-      R.fin = '';
+      rider.fin = '';
       try {
-        wheelLift(R);
-      } catch (e) {
-        console.warn('kv3 lift', e);
+        wheelLift(rider);
+      } catch (error) {
+        console.warn('kv3 lift', error);
       }
     }
   }
-  if (R.veh && R.fin !== (fin || 'glossy')) {
-    R.fin = fin || 'glossy';
+  if (rider.veh && rider.fin !== (fin || 'glossy')) {
+    rider.fin = fin || 'glossy';
     try {
-      finKart(R, R.fin);
-    } catch (e) {
-      console.warn('kv3 fin', e);
+      finKart(rider, rider.fin);
+    } catch (error) {
+      console.warn('kv3 fin', error);
     }
   }
-  if (R.veh && R.fixCol) R.col = col;
-  if (R.veh && R.col !== col) {
-    for (const q of R.mats) {
-      q.color.set(col);
-      if (R.fin === 'glow' && q.emissive) q.emissive.set(col);
+  if (rider.veh && rider.fixCol) rider.col = col;
+  if (rider.veh && rider.col !== col) {
+    for (const mat of rider.mats) {
+      mat.color.set(col);
+      if (rider.fin === 'glow' && mat.emissive) mat.emissive.set(col);
     }
-    R.col = col;
+    rider.col = col;
   }
-  if (!R.person && ch && !R.pBusy && G3) {
-    R.pBusy = 1;
+  if (!rider.person && ch && !rider.pBusy && G3) {
+    rider.pBusy = 1;
     Promise.all([G3.preload(ch), emoMod()])
       .then(SCREEN.myTurn)
       .then(([, em]) => {
-        if (!RIG.has(id) || RIG.get(id) !== R) return;
-        const P = SCREEN.makeDriver(ch);
+        if (!RIG.has(id) || RIG.get(id) !== rider) return;
+        const driver = SCREEN.makeDriver(ch);
 
         // a driver hidden right now (another screen's racer, or a far stand-in) is not animated; the skipped time catches up when it shows again
-        const up0 = P.update;
-        P.update = function (dt) {
-          if (performance.now() - (R.fullT || 0) > 250) {
-            P.timeLeft = Math.min(0.25, (P.timeLeft || 0) + dt);
+        const up0 = driver.update;
+        driver.update = function (dt) {
+          if (performance.now() - (rider.fullT || 0) > 250) {
+            driver.timeLeft = Math.min(0.25, (driver.timeLeft || 0) + dt);
             return;
           }
-          const a = P.timeLeft || 0;
-          P.timeLeft = 0;
-          return up0.call(P, dt + a);
+          const timeLeft = driver.timeLeft || 0;
+          driver.timeLeft = 0;
+          return up0.call(driver, dt + timeLeft);
         };
 
         if (em && !V.emoOk) {
           try {
-            em.install(G3, P);
+            em.install(G3, driver);
             V.emoOk = 1;
-          } catch (e) {
-            console.warn('kv3 emotes', e);
+          } catch (error) {
+            console.warn('kv3 emotes', error);
           }
         }
-        if (P.shadow) P.shadow.visible = false;
-        const cfg = VEH[vk] || VEH.kart;
-        P.play(cfg.clip || 'drive_kart', { fade: 0 });
-        P.update(0.4);
-        R.body.add(P.root);
-        R.body.updateMatrixWorld(true);
-        P.root.updateMatrixWorld(true);
-        const hp = P.bones.hips.getWorldPosition(new T.Vector3());
-        R.body.worldToLocal(hp);
-        P.root.position
+        if (driver.shadow) driver.shadow.visible = false;
+        const cfg = VEH[vehicle] || VEH.kart;
+        driver.play(cfg.clip || 'drive_kart', { fade: 0 });
+        driver.update(0.4);
+        rider.body.add(driver.root);
+        rider.body.updateMatrixWorld(true);
+        driver.root.updateMatrixWorld(true);
+        const position = driver.bones.hips.getWorldPosition(new T.Vector3());
+        rider.body.worldToLocal(position);
+        driver.root.position
           .set(0, LOOK.kartSize * cfg.seat[0] + 0.06, LOOK.kartSize * cfg.seat[1] * LOOK.seatBack)
-          .sub(new T.Vector3(hp.x, hp.y, hp.z))
-          .add(P.root.position);
-        R.pyH = P.root.position.y;
-        R.pzH = P.root.position.z - LOOK.kartSize * cfg.seat[1] * LOOK.seatBack;
-        R.pS1 = LOOK.kartSize * cfg.seat[1];
-        R.person = P;
+          .sub(new T.Vector3(position.x, position.y, position.z))
+          .add(driver.root.position);
+        rider.pyH = driver.root.position.y;
+        rider.pzH = driver.root.position.z - LOOK.kartSize * cfg.seat[1] * LOOK.seatBack;
+        rider.pS1 = LOOK.kartSize * cfg.seat[1];
+        rider.person = driver;
       })
       .catch(e => {
         console.warn('kv3 rider', e && e.message);
       })
       .finally(() => {
-        R.pBusy = 0;
+        rider.pBusy = 0;
       });
   }
-  return R;
+  return rider;
 }
 const wheelGeo = () => {
   if (TX.wg) return TX.wg;
-  const L = [];
-  const M = new T.Matrix4();
-  L.push([new T.TorusGeometry(0.13, 0.022, 8, 24), new T.Matrix4(), '#2B2B35']);
+  const list = [];
+  const matrix = new T.Matrix4();
+  list.push([new T.TorusGeometry(0.13, 0.022, 8, 24), new T.Matrix4(), '#2B2B35']);
   for (const a of [0, 2.2, -2.2])
-    L.push([new T.BoxGeometry(0.02, 0.12, 0.02).translate(0, 0.06, 0), new T.Matrix4().makeRotationZ(a), '#3A3A48']);
-  L.push([new T.CylinderGeometry(0.04, 0.04, 0.03, 12).rotateX(Math.PI / 2), new T.Matrix4(), '#E8E8EE']);
-  L.push([new T.CylinderGeometry(0.018, 0.018, 0.22, 8).translate(0, -0.11, 0).rotateX(Math.PI / 2), M, '#2B2B35']);
-  return (TX.wg = mergeGeos(L));
+    list.push([new T.BoxGeometry(0.02, 0.12, 0.02).translate(0, 0.06, 0), new T.Matrix4().makeRotationZ(a), '#3A3A48']);
+  list.push([new T.CylinderGeometry(0.04, 0.04, 0.03, 12).rotateX(Math.PI / 2), new T.Matrix4(), '#E8E8EE']);
+  list.push([
+    new T.CylinderGeometry(0.018, 0.018, 0.22, 8).translate(0, -0.11, 0).rotateX(Math.PI / 2),
+    matrix,
+    '#2B2B35',
+  ]);
+  return (TX.wg = mergeGeos(list));
 };
-function armsPose(R, o) {
-  if (R.pzH != null) {
-    const pr = R.person.root;
-    const va = (LOOK.driverShift && LOOK.driverShift[R.vk]) || [0, 0];
-    pr.position.z = R.pzH + R.pS1 * LOOK.seatBack + va[1];
-    pr.position.y = R.pyH + va[0];
-    if (pr.scale.x !== R.pSc0 * LOOK.driverSize) {
-      R.pSc0 = R.pSc0 || pr.scale.x;
-      pr.scale.setScalar(R.pSc0 * LOOK.driverSize);
+function armsPose(rider, options) {
+  if (rider.pzH != null) {
+    const root = rider.person.root;
+    const va = (LOOK.driverShift && LOOK.driverShift[rider.vk]) || [0, 0];
+    root.position.z = rider.pzH + rider.pS1 * LOOK.seatBack + va[1];
+    root.position.y = rider.pyH + va[0];
+    if (root.scale.x !== rider.pSc0 * LOOK.driverSize) {
+      rider.pSc0 = rider.pSc0 || root.scale.x;
+      root.scale.setScalar(rider.pSc0 * LOOK.driverSize);
     }
   }
-  const P = R.person,
-    on = !/moto|scoot/.test(R.vk || '') && !R.moodNow;
-  const s = clamp((o.lean || 0) * 1.2, -1, 1);
-  const ov = Object.assign({}, R.lookOv || {});
-  const trick = o.trick >= 0 && o.trick < 1 ? Math.sin(Math.PI * o.trick) : 0;
-  const th = o.thr != null && o.thr < 0.5 ? Math.sin((Math.PI * o.thr) / 0.5) : 0;
+  const person = rider.person,
+    on = !/moto|scoot/.test(rider.vk || '') && !rider.moodNow;
+  const steer = clamp((options.lean || 0) * 1.2, -1, 1);
+  const poses = Object.assign({}, rider.lookOv || {});
+  const trick = options.trick >= 0 && options.trick < 1 ? Math.sin(Math.PI * options.trick) : 0;
+  const th = options.thr != null && options.thr < 0.5 ? Math.sin((Math.PI * options.thr) / 0.5) : 0;
   if (on && th > 0.05) {
-    ov.upper_armR = [
+    poses.upper_armR = [
       ['x', -40 - 120 * th],
       ['z', -20],
     ];
-    ov.forearmR = [['x', -30 * th]];
-    ov.upper_armL = [
+    poses.forearmR = [['x', -30 * th]];
+    poses.upper_armL = [
       ['x', LOOK.armX],
       ['z', LOOK.armZ],
     ];
-    ov.forearmL = [
+    poses.forearmL = [
       ['x', LOOK.forearmX],
       ['y', -LOOK.forearmY],
     ];
-    ov.spine = [['y', -18 * th]];
+    poses.spine = [['y', -18 * th]];
   } else if (on && trick > 0.25) {
-    ov.upper_armL = [
+    poses.upper_armL = [
       ['x', -150],
       ['z', 25],
     ];
-    ov.upper_armR = [
+    poses.upper_armR = [
       ['x', -150],
       ['z', -25],
     ];
-    ov.forearmL = [['x', -20]];
-    ov.forearmR = [['x', -20]];
-    ov.spine = [['x', 10]];
+    poses.forearmL = [['x', -20]];
+    poses.forearmR = [['x', -20]];
+    poses.spine = [['x', 10]];
   } else if (on) {
-    const tw = s * 22,
-      aX = LOOK.rideArms && LOOK.rideArms[R.vk] != null ? LOOK.rideArms[R.vk] : LOOK.armX,
-      aZ = LOOK.armsOut;
-    ov.upper_armL = [
+    const tw = steer * 22,
+      aX = LOOK.rideArms && LOOK.rideArms[rider.vk] != null ? LOOK.rideArms[rider.vk] : LOOK.armX,
+      armsOut = LOOK.armsOut;
+    poses.upper_armL = [
       ['x', aX],
-      ['z', aZ],
+      ['z', armsOut],
       ['y', -tw * 0.3],
     ];
-    ov.upper_armR = [
+    poses.upper_armR = [
       ['x', aX],
-      ['z', -aZ],
+      ['z', -armsOut],
       ['y', -tw * 0.3],
     ];
-    ov.forearmL = [
+    poses.forearmL = [
       ['x', LOOK.forearmX + tw],
       ['y', -LOOK.forearmY],
     ];
-    ov.forearmR = [
+    poses.forearmR = [
       ['x', LOOK.forearmX - tw],
       ['y', LOOK.forearmY],
     ];
-    ov.spine = [
-      ['x', -6 - (R.gkP || 0) * 150],
-      ['z', -s * 14],
+    poses.spine = [
+      ['x', -6 - (rider.gkP || 0) * 150],
+      ['z', -steer * 14],
     ];
     {
-      ov.neck = [
-        ['z', -s * 8],
-        ['y', s * 10],
-      ].concat((R.lookOv && R.lookOv.neck) || []);
-      ov.head = [
-        ['z', -s * 8],
-        ['y', s * 24],
-      ].concat((R.lookOv && R.lookOv.head) || []);
+      poses.neck = [
+        ['z', -steer * 8],
+        ['y', steer * 10],
+      ].concat((rider.lookOv && rider.lookOv.neck) || []);
+      poses.head = [
+        ['z', -steer * 8],
+        ['y', steer * 24],
+      ].concat((rider.lookOv && rider.lookOv.head) || []);
     }
   }
   /* riders sit astride the Motorcycle / Scooter, hands on the grips, feet on the rests, lean into turns */
-  if (/moto|scoot/.test(R.vk || '') && !R.moodNow && !(trick > 0.25)) {
-    const B = LOOK.bikePose[R.vk] || LOOK.bikePose.moto,
-      ln = s * B.lean;
-    ov.thighL = [
-      ['x', B.th],
-      ['z', B.tz],
+  if (/moto|scoot/.test(rider.vk || '') && !rider.moodNow && !(trick > 0.25)) {
+    const bikePose = LOOK.bikePose[rider.vk] || LOOK.bikePose.moto,
+      ln = steer * bikePose.lean;
+    poses.thighL = [
+      ['x', bikePose.th],
+      ['z', bikePose.tz],
     ];
-    ov.thighR = [
-      ['x', B.th],
-      ['z', -B.tz],
+    poses.thighR = [
+      ['x', bikePose.th],
+      ['z', -bikePose.tz],
     ];
-    ov.shinL = [['x', B.sh]];
-    ov.shinR = [['x', B.sh]];
-    ov.footL = [['x', B.ft]];
-    ov.footR = [['x', B.ft]];
-    ov.upper_armL = [
-      ['x', B.ux],
-      ['z', B.uz],
+    poses.shinL = [['x', bikePose.sh]];
+    poses.shinR = [['x', bikePose.sh]];
+    poses.footL = [['x', bikePose.ft]];
+    poses.footR = [['x', bikePose.ft]];
+    poses.upper_armL = [
+      ['x', bikePose.ux],
+      ['z', bikePose.uz],
     ];
-    ov.upper_armR = [
-      ['x', B.ux],
-      ['z', -B.uz],
+    poses.upper_armR = [
+      ['x', bikePose.ux],
+      ['z', -bikePose.uz],
     ];
-    ov.forearmL = [
-      ['x', B.fx],
-      ['y', -B.fy],
+    poses.forearmL = [
+      ['x', bikePose.fx],
+      ['y', -bikePose.fy],
     ];
-    ov.forearmR = [
-      ['x', B.fx],
-      ['y', B.fy],
+    poses.forearmR = [
+      ['x', bikePose.fx],
+      ['y', bikePose.fy],
     ];
-    ov.spine = [
-      ['x', B.sp],
+    poses.spine = [
+      ['x', bikePose.sp],
       ['z', -ln],
     ];
-    ov.chest = [['x', B.ch]];
+    poses.chest = [['x', bikePose.ch]];
     {
-      ov.neck = [
-        ['x', -B.sp * 0.6],
-        ['z', -s * 6],
+      poses.neck = [
+        ['x', -bikePose.sp * 0.6],
+        ['z', -steer * 6],
       ];
-      ov.head = [
-        ['x', -B.sp * 0.5],
-        ['y', s * 20],
+      poses.head = [
+        ['x', -bikePose.sp * 0.5],
+        ['y', steer * 20],
       ];
     }
   }
-  P.over = Object.keys(ov).length ? ov : null;
-  if (!R.wheelM && on) {
-    R.wheelM = new T.Mesh(wheelGeo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }));
-    R.body.add(R.wheelM);
+  person.over = Object.keys(poses).length ? poses : null;
+  if (!rider.wheelM && on) {
+    rider.wheelM = new T.Mesh(wheelGeo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }));
+    rider.body.add(rider.wheelM);
   }
-  if (R.wheelM) {
-    R.wheelM.visible = !!on && P.root.visible && !(trick > 0.25);
+  if (rider.wheelM) {
+    rider.wheelM.visible = !!on && person.root.visible && !(trick > 0.25);
     if (on) {
-      const a = P.bones.handL,
-        b = P.bones.handR;
+      const a = person.bones.handL,
+        b = person.bones.handR;
       if (a && b) {
-        R.body.updateMatrixWorld(true);
-        const va = a.getWorldPosition(tv3()),
+        rider.body.updateMatrixWorld(true);
+        const position = a.getWorldPosition(tv3()),
           vb = b.getWorldPosition(tv3());
-        R.body.worldToLocal(va);
-        R.body.worldToLocal(vb);
-        R.wheelM.position.copy(va).add(vb).multiplyScalar(0.5);
-        R.wheelM.scale.setScalar(clamp((va.distanceTo(vb) * 0.5) / 0.13, 0.9, 1.9));
-        R.wheelM.rotation.set(LOOK.steeringTilt, 0, 0);
-        R.wheelM.rotateZ(-s * 0.9);
+        rider.body.worldToLocal(position);
+        rider.body.worldToLocal(vb);
+        rider.wheelM.position.copy(position).add(vb).multiplyScalar(0.5);
+        rider.wheelM.scale.setScalar(clamp((position.distanceTo(vb) * 0.5) / 0.13, 0.9, 1.9));
+        rider.wheelM.rotation.set(LOOK.steeringTilt, 0, 0);
+        rider.wheelM.rotateZ(-steer * 0.9);
       }
     }
   }

@@ -12,21 +12,21 @@ const KartAgainst = {
     const g = cur();
     if (!VB.on(g) || g.type !== 'kart' || G.kl || G.tt) return;
     const level = KART_LEVEL[g.bot.lvl] || KART_LEVEL.med;
-    for (const C of G.cpu) C.top *= level.pace;
+    for (const rival of G.cpu) rival.top *= level.pace;
     const rival = [...G.cpu].sort((a, b) => b.top - a.top)[level.from];
     rival.name = String(nameOf(other(me)) || 'Computer').slice(0, 10);
     rival.toBeat = true;
   },
   /* its score, worked out like yours: the place first, then the time. A race you leave counts as it stands. */
-  score(S) {
-    const G = S.G,
-      far = C => C.wraps * G.LEN + C.z,
-      rival = G && G.cpu.find(C => C.toBeat);
+  score(state) {
+    const race = state.G,
+      far = rival => rival.wraps * race.LEN + rival.z,
+      rival = race && race.cpu.find(C => C.toBeat);
     if (!rival) return null;
-    const ahead = G.cpu.filter(C => far(C) > far(rival)).length,
-      yours = G.fin ? G.fin.place : 8,
+    const ahead = race.cpu.filter(C => far(C) > far(rival)).length,
+      yours = race.fin ? race.fin.place : 8,
       place = ahead + 1 + (ahead + 1 >= yours ? 1 : 0),
-      gap = (far(rival) - G.me.tot - PZ) / MAX;
-    return (9 - place) * 1000 + clamp(Math.round((100 - G.rt + (G.fin ? gap : 0)) * 10), 0, 999);
+      gap = (far(rival) - race.me.tot - PZ) / MAX;
+    return (9 - place) * 1000 + clamp(Math.round((100 - race.rt + (race.fin ? gap : 0)) * 10), 0, 999);
   },
 };

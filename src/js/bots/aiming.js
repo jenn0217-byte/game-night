@@ -4,7 +4,7 @@
  * Hard a little.
  */
 (() => {
-  const B = VB.B,
+  const bots = VB.B,
     gauss = () => {
       let u = 0,
         v = 0;
@@ -19,23 +19,24 @@
   const golfDist = hid => {
     if (GEO[hid]) return GEO[hid];
     const h = mgHole(hid),
-      Q = mgGeo(h),
-      S = 4,
-      W = Q.cols * S,
-      Hh = Q.rows * S,
-      D = new Float32Array(W * Hh).fill(1e9),
+      grid = mgGeo(h),
+      scale = 4,
+      gridWidth = grid.cols * scale,
+      gridHeight = grid.rows * scale,
+      distances = new Float32Array(gridWidth * gridHeight).fill(1e9),
       bad = new Set(['.', 'x', 'W']);
-    const ok = new Uint8Array(W * Hh);
-    for (let j = 0; j < Hh; j++)
-      for (let i = 0; i < W; i++) ok[j * W + i] = bad.has(mgTile(Q, (i + 0.5) / S, (j + 0.5) / S)) ? 0 : 1;
-    const ci = Math.min(W - 1, Math.floor(h.cup[0] * S)),
-      cj = Math.min(Hh - 1, Math.floor(h.cup[1] * S)),
-      q = [cj * W + ci];
-    D[q[0]] = 0;
+    const ok = new Uint8Array(gridWidth * gridHeight);
+    for (let j = 0; j < gridHeight; j++)
+      for (let i = 0; i < gridWidth; i++)
+        ok[j * gridWidth + i] = bad.has(mgTile(grid, (i + 0.5) / scale, (j + 0.5) / scale)) ? 0 : 1;
+    const ci = Math.min(gridWidth - 1, Math.floor(h.cup[0] * scale)),
+      cj = Math.min(gridHeight - 1, Math.floor(h.cup[1] * scale)),
+      q = [cj * gridWidth + ci];
+    distances[q[0]] = 0;
     while (q.length) {
       const k = q.shift(),
-        i = k % W,
-        j = (k / W) | 0;
+        i = k % gridWidth,
+        j = (k / gridWidth) | 0;
       for (const [a, b, c] of [
         [1, 0, 1],
         [-1, 0, 1],
@@ -48,25 +49,25 @@
       ]) {
         const ii = i + a,
           jj = j + b;
-        if (ii < 0 || jj < 0 || ii >= W || jj >= Hh) continue;
-        const kk = jj * W + ii;
+        if (ii < 0 || jj < 0 || ii >= gridWidth || jj >= gridHeight) continue;
+        const kk = jj * gridWidth + ii;
         if (!ok[kk]) continue;
-        const nd = D[k] + c / S;
-        if (nd < D[kk]) {
-          D[kk] = nd;
+        const nd = distances[k] + c / scale;
+        if (nd < distances[kk]) {
+          distances[kk] = nd;
           q.push(kk);
         }
       }
     }
     return (GEO[hid] = (x, y) => {
-      const i = Math.floor(x * S),
-        j = Math.floor(y * S),
-        v = i >= 0 && j >= 0 && i < W && j < Hh ? D[j * W + i] : 1e9;
+      const i = Math.floor(x * scale),
+        j = Math.floor(y * scale),
+        v = i >= 0 && j >= 0 && i < gridWidth && j < gridHeight ? distances[j * gridWidth + i] : 1e9;
       return v < 1e8 ? v : Math.hypot(x - h.cup[0], y - h.cup[1]) * 2.5;
     });
   };
-  const golfRun = (hid, from, vx, vy, ma, ph) => {
-    const s = mgSim(hid, from, vx, vy, ma, ph);
+  const golfRun = (hid, from, vx, vy, ma, phase) => {
+    const s = mgSim(hid, from, vx, vy, ma, phase);
     let k = 0;
     while (!s.done && k < 4000) {
       s.step(0.05);
@@ -74,37 +75,37 @@
     }
     return s;
   };
-  const golfState = g => {
-    const D = mgDone(g, me),
-      hid = g.holes[D],
+  const golfState = game => {
+    const D = mgDone(game, me),
+      hid = game.holes[D],
       h = mgHole(hid),
-      Q = mgGeo(h),
-      run = mgRun(g, me);
+      grid = mgGeo(h),
+      run = mgRun(game, me);
     return {
       D,
       hid,
       run,
       from: run && run.pos ? run.pos.slice() : h.tee.slice(),
-      ma: run && run.ma ? run.ma.slice() : Q.mills.map(m => +(+m.a0 || 0).toFixed(4)),
+      ma: run && run.ma ? run.ma.slice() : grid.mills.map(mill => +(+mill.a0 || 0).toFixed(4)),
     };
   };
-  const golfPlan = (g, lv) => {
-    const S0 = golfState(g),
+  const golfPlan = (game, lv) => {
+    const S0 = golfState(game),
       dist = golfDist(S0.hid),
       ph = +((Date.now() / 1000) % 1000).toFixed(3);
     let best = null,
-      bv = 1e9;
+      bestScore = 1e9;
     const tryShot = (a, sp) => {
       const s = golfRun(S0.hid, S0.from, Math.cos(a) * sp, Math.sin(a) * sp, S0.ma, ph);
       const val = s.inCup ? -1 : s.splash ? 500 : dist(s.b.x, s.b.y);
-      if (val < bv) {
-        bv = val;
+      if (val < bestScore) {
+        bestScore = val;
         best = { a, sp };
       }
     };
     for (let i = 0; i < 64; i++)
       for (const f of [0.13, 0.22, 0.34, 0.5, 0.7, 0.92]) tryShot((i / 64) * Math.PI * 2, f * MG.MAXV);
-    if (best && bv > -1) {
+    if (best && bestScore > -1) {
       const a0 = best.a,
         p0 = best.sp;
       for (let da = -5; da <= 5; da++)
@@ -117,109 +118,109 @@
       ph,
     };
   };
-  const golfPlanA = async (g, lv) => {
-    const S0 = golfState(g),
+  const golfPlanA = async (game, level) => {
+    const S0 = golfState(game),
       dist = golfDist(S0.hid),
       ph = +((Date.now() / 1000) % 1000).toFixed(3);
     let best = null,
-      bv = 1e9,
-      t = performance.now();
+      bestScore = 1e9,
+      now = performance.now();
     const tryShot = async (a, sp) => {
-      if (bv <= -1) return;
+      if (bestScore <= -1) return;
       const s = golfRun(S0.hid, S0.from, Math.cos(a) * sp, Math.sin(a) * sp, S0.ma, ph);
       const val = s.inCup ? -1 : s.splash ? 500 : dist(s.b.x, s.b.y);
-      if (val < bv) {
-        bv = val;
+      if (val < bestScore) {
+        bestScore = val;
         best = { a, sp };
       }
-      if (performance.now() - t > 14) {
+      if (performance.now() - now > 14) {
         await new Promise(r => setTimeout(r, 0));
-        t = performance.now();
+        now = performance.now();
       }
     };
-    for (let i = 0; i < 48 && bv > -1; i++)
+    for (let i = 0; i < 48 && bestScore > -1; i++)
       for (const f of [0.13, 0.22, 0.34, 0.5, 0.7, 0.92]) await tryShot((i / 48) * Math.PI * 2, f * MG.MAXV);
-    if (best && bv > -1) {
+    if (best && bestScore > -1) {
       const a0 = best.a,
         p0 = best.sp;
       for (let da = -5; da <= 5; da++)
         for (const dp of [0.88, 0.94, 1, 1.06, 1.12])
           await tryShot(a0 + (da * Math.PI) / 192, Math.min(MG.MAXV, p0 * dp));
     }
-    const w = WOB[lv] || 0.5;
+    const w = WOB[level] || 0.5;
     return {
       a: best.a + gauss() * 0.06 * w,
       sp: Math.max(0.3, Math.min(MG.MAXV, best.sp * (1 + gauss() * 0.13 * w))),
       ph,
     };
   };
-  B.golf = {
+  bots.golf = {
     think: 1600,
     noCands: true,
-    pick(g, c, lv) {
-      if (!g.gv || !mgCan(g, me)) return null;
-      const PP = golfPlanA(g, lv);
+    pick(game, choices, level) {
+      if (!game.gv || !mgCan(game, me)) return null;
+      const PP = golfPlanA(game, level);
       return {
-        fn: async gg => {
-          const P = await PP;
-          if (!mgCan(gg, me)) return;
-          const S0 = golfState(gg),
-            vx = +(Math.cos(P.a) * P.sp).toFixed(4),
-            vy = +(Math.sin(P.a) * P.sp).toFixed(4),
-            from = S0.from.map(v => +(+v).toFixed(4)),
-            ma = S0.ma,
-            ph = P.ph,
+        fn: async round => {
+          const plan = await PP;
+          if (!mgCan(round, me)) return;
+          const golf = golfState(round),
+            vx = +(Math.cos(plan.a) * plan.sp).toFixed(4),
+            vy = +(Math.sin(plan.a) * plan.sp).toFixed(4),
+            from = golf.from.map(v => +(+v).toFixed(4)),
+            ma = golf.ma,
+            phase = plan.ph,
             id = shotId(),
-            hole = S0.D,
-            run = S0.run || { n: 0, shots: [] },
+            hole = golf.D,
+            run = golf.run || { n: 0, shots: [] },
             n = (run.n || 0) + 1,
             rk = 'r_' + me,
-            s = golfRun(S0.hid, from, vx, vy, ma, ph);
-          const pos = [+s.b.x.toFixed(4), +s.b.y.toFixed(4)],
-            mills = s.mills.map(M => +(((M.a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)).toFixed(4)),
-            shot = { id, from, vx, vy, ma, ph, v: 2 },
+            rolled = golfRun(golf.hid, from, vx, vy, ma, phase);
+          const pos = [+rolled.b.x.toFixed(4), +rolled.b.y.toFixed(4)],
+            mills = rolled.mills.map(mill => +(((mill.a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)).toFixed(4)),
+            shot = { id, from, vx, vy, ma, ph: phase, v: 2 },
             shots = [...(run.shots || []), shot],
-            o = other(me),
-            N = mgN(gg);
-          if (s.inCup || n >= MG.MAXN) {
-            const mine = [...((gg.card || {})[me] || []), n],
-              pl = { n, shots, pick: s.inCup ? 0 : 1 },
+            opponent = other(me),
+            N = mgN(round);
+          if (rolled.inCup || n >= MG.MAXN) {
+            const mine = [...((round.card || {})[me] || []), n],
+              pl = { n, shots, pick: rolled.inCup ? 0 : 1 },
               D2 = hole + 1,
-              O = mgDone(gg, o);
+              O = mgDone(round, opponent);
             const patch = {
               card: { [me]: mine },
               log: { [me]: { [hole]: pl } },
               [rk]: null,
               hole: Math.min(D2, O),
-              turn: D2 <= O ? me : o,
+              turn: D2 <= O ? me : opponent,
             };
-            if (gg.run && gg.run.by === me) patch.run = null;
+            if (round.run && round.run.by === me) patch.run = null;
             if (D2 >= N && O >= N) {
-              const t = { card: { ...gg.card, [me]: mine } },
+              const t = { card: { ...round.card, [me]: mine } },
                 x = mgTot(t, 'p1'),
                 y = mgTot(t, 'p2');
               patch.status = 'done';
               patch.winner = x === y ? 'tie' : x < y ? 'p1' : 'p2';
             }
-            await upd(gg, rplc(gg, patch, [rk, 'run']));
-          } else await upd(gg, rplc(gg, { [rk]: { hole, n, pos, ma: mills, shots } }, [rk]));
+            await upd(round, rplc(round, patch, [rk, 'run']));
+          } else await upd(round, rplc(round, { [rk]: { hole, n, pos, ma: mills, shots } }, [rk]));
         },
       };
     },
   };
-  B.golf.plan = golfPlan;
+  bots.golf.plan = golfPlan;
 
   /* Bowling */
-  const bowlKnock = (up, x, vx, vy, spin) => {
-    const r = bowlRun(up, x, vx, vy, spin);
+  const bowlKnock = (pins, x, vx, vy, spin) => {
+    const r = bowlRun(pins, x, vx, vy, spin);
     return {
       r,
-      k: up.reduce((a, b) => a + b, 0) - r.pins.map(q => (q.up && !q.moved ? 1 : 0)).reduce((a, b) => a + b, 0),
+      k: pins.reduce((a, b) => a + b, 0) - r.pins.map(pin => (pin.up && !pin.moved ? 1 : 0)).reduce((a, b) => a + b, 0),
     };
   };
-  const bowlPlan = (g, lv) => {
-    const up = g.pins,
-      key = (up || []).join('');
+  const bowlPlan = (game, level) => {
+    const pins = game.pins,
+      key = (pins || []).join('');
     const M = bowlPlan.m || (bowlPlan.m = {});
     if (M[key]) return M[key];
     const C = [];
@@ -229,10 +230,10 @@
           for (let tx = 22; tx <= 38; tx += 2) {
             const dx = (tx - x) * 0.5,
               dy = PINS[0][1] - 186,
-              dl = Math.hypot(dx, dy),
-              vx = (dx / dl) * sp,
-              vy = (dy / dl) * sp;
-            C.push({ x, vx, vy, spin, sp, v: bowlKnock(up, x, vx, vy, spin).k });
+              distance = Math.hypot(dx, dy),
+              vx = (dx / distance) * sp,
+              vy = (dy / distance) * sp;
+            C.push({ x, vx, vy, spin, sp, v: bowlKnock(pins, x, vx, vy, spin).k });
           }
     C.sort((p, q) => q.v - p.v);
     let best = null,
@@ -243,7 +244,7 @@
         const a = j * 0.004,
           ca = Math.cos(a),
           sa = Math.sin(a);
-        v += bowlKnock(up, c.x, c.vx * ca - c.vy * sa, c.vx * sa + c.vy * ca, c.spin).k;
+        v += bowlKnock(pins, c.x, c.vx * ca - c.vy * sa, c.vx * sa + c.vy * ca, c.spin).k;
       }
       if (v > bv) {
         bv = v;
@@ -254,38 +255,38 @@
     (bowlPlan.m || M)[key] = best;
     return best;
   };
-  B.bowl = {
+  bots.bowl = {
     think: 1700,
     noCands: true,
-    wait: g => {
-      const cv = CV && CV.cur,
-        st = cv && cv.st;
-      return !!(st && (st.play || (st.queue && st.queue.length) || st.rest > 0));
+    wait: game => {
+      const current = CV && CV.cur,
+        state = current && current.st;
+      return !!(state && (state.play || (state.queue && state.queue.length) || state.rest > 0));
     },
-    pick(g, c, lv) {
-      if (!g.pins) return null; // the 3D lane has players of its own
-      const P = bowlPlan(g, lv);
-      if (!P) return null;
-      const w = WOB[lv] || 0.5,
-        sp = Math.max(95, Math.min(230, P.sp + gauss() * 10 * w)),
+    pick(game, choices, level) {
+      if (!game.pins) return null; // the 3D lane has players of its own
+      const plan = bowlPlan(game, level);
+      if (!plan) return null;
+      const w = WOB[level] || 0.5,
+        sp = Math.max(95, Math.min(230, plan.sp + gauss() * 10 * w)),
         wob = (((0.4 + (0.8 * (sp - 95)) / 135) * Math.PI) / 180) * gauss() + gauss() * 0.03 * w,
-        a0 = Math.atan2(P.vx, -P.vy) + wob,
+        a0 = Math.atan2(plan.vx, -plan.vy) + wob,
         vx = Math.sin(a0) * sp,
         vy = -Math.cos(a0) * sp,
-        x = Math.max(14, Math.min(46, P.x + gauss() * 2.5 * w)),
-        spin = Math.max(-1, Math.min(1, P.spin + gauss() * 0.25 * w));
+        x = Math.max(14, Math.min(46, plan.x + gauss() * 2.5 * w)),
+        spin = Math.max(-1, Math.min(1, plan.spin + gauss() * 0.25 * w));
       return {
-        fn: async gg => {
-          if (gg.status !== 'active' || gg.turn !== me) return;
-          const before = gg.pins.slice(),
+        fn: async game => {
+          if (game.status !== 'active' || game.turn !== me) return;
+          const before = game.pins.slice(),
             id = shotId(),
             run = bowlRun(before, x, vx, vy, spin),
-            after = run.pins.map(q => (q.up && !q.moved ? 1 : 0)),
+            after = run.pins.map(pin => (pin.up && !pin.moved ? 1 : 0)),
             k = before.reduce((a, b) => a + b, 0) - after.reduce((a, b) => a + b, 0);
-          const rolls = [...(gg.rolls[me] || []), k],
-            pos = bowlPos(rolls, gg.n),
-            prev = bowlPos(gg.rolls[me] || [], gg.n);
-          const fm = bowlScore(rolls, gg.n).mk[prev.f] || [],
+          const rolls = [...(game.rolls[me] || []), k],
+            pos = bowlPos(rolls, game.n),
+            prev = bowlPos(game.rolls[me] || [], game.n);
+          const fm = bowlScore(rolls, game.n).mk[prev.f] || [],
             fresh = before.every(v => v),
             strike = k === 10 && fresh && fm[fm.length - 1] === 'X',
             clear = after.every(v => !v);
@@ -298,7 +299,7 @@
                   ? 'Gutter ball'
                   : 'Miss'
                 : `${k} pin${k === 1 ? '' : 's'}`;
-          const ls0 = gg.lastShot,
+          const ls0 = game.lastShot,
             prevShot =
               prev.ball > 1 && ls0 && ls0.by === me
                 ? { id: ls0.id, x: ls0.x, vx: ls0.vx, vy: ls0.vy, spin: ls0.spin, pins: ls0.pins }
@@ -319,15 +320,15 @@
           };
           if (pos.done || pos.ball === 1) {
             patch.pins = Array(10).fill(1);
-            const oDone = bowlPos(gg.rolls[other(me)] || [], gg.n).done;
+            const oDone = bowlPos(game.rolls[other(me)] || [], game.n).done;
             if (pos.done && oDone) {
-              const a2 = bowlScore(rolls, gg.n).tot,
-                b2 = bowlScore(gg.rolls[other(me)] || [], gg.n).tot;
+              const a2 = bowlScore(rolls, game.n).tot,
+                b2 = bowlScore(game.rolls[other(me)] || [], game.n).tot;
               patch.status = 'done';
               patch.winner = a2 === b2 ? 'tie' : a2 > b2 ? me : other(me);
             } else patch.turn = oDone ? me : other(me);
           } else patch.pins = pos.fresh ? Array(10).fill(1) : after;
-          await upd(gg, patch);
+          await upd(game, patch);
         },
       };
     },
@@ -343,80 +344,80 @@
     }
     return s;
   };
-  const poolTargets = g => {
-    const myG = (g.groups || {})[me],
-      live = g.balls.filter(o => o.n && !o.in);
+  const poolTargets = game => {
+    const myG = (game.groups || {})[me],
+      live = game.balls.filter(options => options.n && !options.in);
     const mine = myG ? live.filter(o => o.n !== 8 && ptype(o.n) === myG) : live.filter(o => o.n !== 8);
     return mine.length ? mine : live.filter(o => o.n === 8);
   };
-  const poolPlan = (g, lv) => {
-    const cue = g.balls.find(o => o.n === 0);
+  const poolPlan = (game, level) => {
+    const cue = game.balls.find(ball => ball.n === 0);
     if (!cue || cue.in) return null;
     const R = PL.r,
       C = [];
-    for (const o of poolTargets(g))
+    for (const poolTarget of poolTargets(game))
       for (const [px, py] of POCKETS) {
-        const ux = px - o.x,
-          uy = py - o.y,
-          ul = Math.hypot(ux, uy) || 1,
-          gx = o.x - (ux / ul) * 2 * R,
-          gy = o.y - (uy / ul) * 2 * R,
+        const ux = px - poolTarget.x,
+          uy = py - poolTarget.y,
+          distance = Math.hypot(ux, uy) || 1,
+          gx = poolTarget.x - (ux / distance) * 2 * R,
+          gy = poolTarget.y - (uy / distance) * 2 * R,
           cx = gx - cue.x,
           cy = gy - cue.y,
           cl = Math.hypot(cx, cy) || 1;
-        const cut = (cx * ux + cy * uy) / (cl * ul);
+        const cut = (cx * ux + cy * uy) / (cl * distance);
         if (cut < 0.25) continue;
-        C.push({ a: Math.atan2(cy, cx), e: cut * 2 - ul / 120 - cl / 200 });
+        C.push({ a: Math.atan2(cy, cx), e: cut * 2 - distance / 120 - cl / 200 });
       }
     C.sort((a, b) => b.e - a.e);
-    const tries = C.slice(0, lv === 'easy' ? 4 : lv === 'med' ? 8 : 12);
+    const tries = C.slice(0, level === 'easy' ? 4 : level === 'med' ? 8 : 12);
     if (!tries.length) {
-      const t = VB.pickR(poolTargets(g)) || g.balls.find(o => o.n && !o.in);
+      const t = VB.pickR(poolTargets(game)) || game.balls.find(options => options.n && !options.in);
       if (!t) return null;
       tries.push({ a: Math.atan2(t.y - cue.y, t.x - cue.x) });
     }
     let best = null,
-      bv = -1e9;
+      bestScore = -1e9;
     for (const t of tries)
       for (const p of [0.38, 0.6]) {
-        const s = poolRun(g.balls, t.a, p),
-          P = poolResolve(g, s, g.balls);
+        const s = poolRun(game.balls, t.a, p),
+          P = poolResolve(game, s, game.balls);
         const v =
           P.status === 'done'
             ? P.winner === me
               ? 100
               : -100
             : (P.turn === me ? 10 + s.pk.length : P.hand ? -6 : 0) + Math.random() * 0.1;
-        if (v > bv) {
-          bv = v;
+        if (v > bestScore) {
+          bestScore = v;
           best = { a: t.a, p };
         }
       }
     return best;
   };
-  B.pool = {
+  bots.pool = {
     think: 1800,
     noCands: true,
-    wait: g => {
-      const cv = CV && CV.cur,
-        st = cv && cv.st;
-      return !!(st && (st.sim || st.pending));
+    wait: game => {
+      const current = CV && CV.cur,
+        state = current && current.st;
+      return !!(state && (state.sim || state.pending));
     },
-    pick(g, c, lv) {
-      const P = poolPlan(g, lv);
+    pick(game, choices, level) {
+      const P = poolPlan(game, level);
       if (!P) return null;
-      const w = WOB[lv] || 0.5,
+      const w = WOB[level] || 0.5,
         a = +(P.a + gauss() * 0.035 * w).toFixed(4),
         p = +Math.max(0.1, Math.min(1, P.p * (1 + gauss() * 0.1 * w))).toFixed(3);
       return {
-        fn: async gg => {
-          if (gg.status !== 'active' || gg.turn !== me) return;
-          const from = clone(gg.balls),
+        fn: async game => {
+          if (game.status !== 'active' || game.turn !== me) return;
+          const from = clone(game.balls),
             id = shotId(),
             s = poolRun(from, a, p),
-            patch = poolResolve(gg, s, from);
+            patch = poolResolve(game, s, from);
           patch.lastShot = { id, by: me, from, a, p };
-          await upd(gg, patch);
+          await upd(game, patch);
         },
       };
     },
@@ -425,7 +426,7 @@
 
 /* bots, Archery, Cup Pong, Hoops */
 (() => {
-  const B = VB.B,
+  const bots = VB.B,
     gauss = () => {
       let u = 0,
         v = 0;
@@ -435,11 +436,18 @@
     };
   const busyCV = () => {
     try {
-      const cv = CV.cur,
-        st = cv && cv.st;
+      const current = CV.cur,
+        state = current && current.st;
       return !!(
-        st &&
-        (st.fly || st.land || st.rp || st.sim || st.play || st.busy || st.sink || (st.queue && st.queue.length))
+        state &&
+        (state.fly ||
+          state.land ||
+          state.rp ||
+          state.sim ||
+          state.play ||
+          state.busy ||
+          state.sink ||
+          (state.queue && state.queue.length))
       );
     } catch (_) {
       return false;
@@ -451,35 +459,35 @@
    * all), with a steady-hand spread per level
    */
   const ARL = { easy: { sd: 0.3, wind: 0.5 }, med: { sd: 0.19, wind: 0.8 }, hard: { sd: 0.115, wind: 0.94 } };
-  B.archery = {
+  bots.archery = {
     think: 1500,
     noCands: true,
     wait: () => busyCV(),
-    pick(g, c, lv) {
-      const L = ARL[lv] || ARL.med;
+    pick(game, choices, level) {
+      const L = ARL[level] || ARL.med;
       return {
-        fn: async gg => {
-          if (gg.status !== 'active' || gg.turn !== me) return;
-          const sets = clone(gg.sets || []),
+        fn: async game => {
+          if (game.status !== 'active' || game.turn !== me) return;
+          const sets = clone(game.sets || []),
             k = sets.length - 1,
             set = sets[k],
-            i = (set[me] || []).length;
-          if (i >= 3) return;
+            count = (set[me] || []).length;
+          if (count >= 3) return;
           const di = arDi(set.n),
-            w = (set.w || [])[i] || { v: 0, a: 0 },
+            w = (set.w || [])[count] || { v: 0, a: 0 },
             drift = arDrift(w, di),
             left = 1 - L.wind;
           const x = +(gauss() * L.sd + Math.cos(w.a) * drift * left * (Math.random() < 0.5 ? 1 : 0.6)).toFixed(3),
             y = +(gauss() * L.sd + Math.sin(w.a) * drift * left * (Math.random() < 0.5 ? 1 : 0.6)).toFixed(3),
-            sc = arScore(x, y);
-          const shot = { id: shotId(), by: me, k, i, x, y, s: sc, w };
-          set[me] = [...(set[me] || []), { x, y, s: sc }];
+            points = arScore(x, y);
+          const shot = { id: shotId(), by: me, k, i: count, x, y, s: points, w };
+          set[me] = [...(set[me] || []), { x, y, s: points }];
           const opp = other(me),
-            pts = { ...(gg.pts || { p1: 0, p2: 0 }) };
+            pts = { ...(game.pts || { p1: 0, p2: 0 }) };
           const patch = {
             sets,
             lastShot: shot,
-            msg: `${nameOf(me)} shot ${sc === 10 ? 'a perfect 10' : sc ? 'a ' + sc : 'a miss'}`,
+            msg: `${nameOf(me)} shot ${points === 10 ? 'a perfect 10' : points ? 'a ' + points : 'a miss'}`,
           };
           if (set[me].length < 3) patch.turn = me;
           else if ((set[opp] || []).length < 3) patch.turn = opp;
@@ -503,7 +511,7 @@
               patch.turn = me;
             }
           }
-          await upd(gg, patch);
+          await upd(game, patch);
         },
       };
     },
@@ -527,34 +535,34 @@
     return hits;
   };
   const CPL = { easy: [7, 6], med: [3.6, 3], hard: [1.8, 1.5] };
-  B.cup = {
+  bots.cup = {
     think: 1700,
     noCands: true,
-    wait: g => {
+    wait: game => {
       try {
-        return !!G.cup.busy(g);
+        return !!G.cup.busy(game);
       } catch (_) {
         return false;
       }
     },
-    pick(g, c, lv) {
-      const cups = (g.cups || {})[other(me)] || cpRack(),
+    pick(game, choices, level) {
+      const cups = (game.cups || {})[other(me)] || cpRack(),
         H = cpFind(cups),
-        L = CPL[lv] || CPL.med;
+        L = CPL[level] || CPL.med;
       const t = H.length ? H[Math.floor(Math.random() * H.length)] : { X: gauss() * 15, d: CP.Z0 + 40 };
       const X = +Math.max(-60, Math.min(60, t.X + gauss() * L[0])).toFixed(2),
         d = +Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, t.d + gauss() * L[1])).toFixed(1);
       return {
-        fn: async gg => {
-          if (gg.status !== 'active' || gg.turn !== me) return;
-          const cups2 = (gg.cups || {})[other(me)] || cpRack(),
+        fn: async game => {
+          if (game.status !== 'active' || game.turn !== me) return;
+          const cups2 = (game.cups || {})[other(me)] || cpRack(),
             shot = { id: shotId(), a: X, d, v: 9, from: cups2.slice() };
           const s = cpSim(cups2, X, d, 9);
           let n = 0;
           while (!s.done && n++ < 4000) s.sub(1 / 240);
           shot.mk = s.made >= 0 ? 1 : 0;
-          shot.n = gg.throws != null ? gg.throws : 2;
-          await G.cup.resolve(gg, shot, s);
+          shot.n = game.throws != null ? game.throws : 2;
+          await G.cup.resolve(game, shot, s);
         },
       };
     },
@@ -566,20 +574,20 @@
    *    shots with the game's ball physics, so the side-by-side replay shows it shooting and the score
    *    matches the swishes.
    */
-  const hbMakes = (g, sh) => {
+  const hbMakes = (game, sh) => {
     try {
       const b = hbBall(sh, sh.t / 1000, me);
       for (let i = 0; i < 960; i++) {
-        const ev = hbStep(b, 1 / 240, hbHX(g, sh.t / 1000 + b.t));
+        const ev = hbStep(b, 1 / 240, hbHX(game, sh.t / 1000 + b.t));
         if (ev === 'make' || b.made) return true;
         if (b.Y < -40) break;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return false;
   };
-  const hbRound = (g, want) => {
+  const hbRound = (game, want) => {
     const sh = [];
     let t = 900,
       made = 0;
@@ -594,48 +602,48 @@
       for (let k = 0; k < 14 && !s; k++) {
         const a =
             Math.round(
-              (hbHX(g, (t + 1000) / 1000) +
+              (hbHX(game, (t + 1000) / 1000) +
                 (go ? (Math.random() - 0.5) * 6 : (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 30))) *
                 10,
             ) / 10,
           d = Math.round((HB.Dr + (go ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 40)) * 10) / 10;
         const c = { t: Math.round(t), x, a, d, T: 1 };
-        if (hbMakes(g, c) === go) s = c;
+        if (hbMakes(game, c) === go) s = c;
       }
       if (!s) s = { t: Math.round(t), x, a: x + 40, d: HB.Dr - 60, T: 1 };
-      if (hbMakes(g, s)) made++;
+      if (hbMakes(game, s)) made++;
       sh.push(s);
       t += gap * (0.8 + Math.random() * 0.4);
     }
     return { sh, s: made };
   };
-  B.hoops = {
+  bots.hoops = {
     think: 1500,
     noCands: true,
-    also: g => !!g.hv && hbCan(g, me),
-    pick(g, c, lv, S) {
-      if (!g.hv || !hbCan(g, me)) return null;
-      const o = other(me),
-        k = hbDone(g, me),
-        theirs = (hbR(g)[o] || [])[k];
+    also: game => !!game.hv && hbCan(game, me),
+    pick(game, choices, level, state) {
+      if (!game.hv || !hbCan(game, me)) return null;
+      const opponent = other(me),
+        k = hbDone(game, me),
+        theirs = (hbR(game)[opponent] || [])[k];
       if (!theirs) return null;
-      S.day = S.day || VB.next(lv);
-      const x = theirs.s * S.day * (0.96 + Math.random() * 0.08),
-        want = Math.max(0, S.day < 1 ? Math.floor(x) : Math.ceil(x)),
-        R = hbRound(g, want);
+      state.day = state.day || VB.next(level);
+      const x = theirs.s * state.day * (0.96 + Math.random() * 0.08),
+        want = Math.max(0, state.day < 1 ? Math.floor(x) : Math.ceil(x)),
+        R = hbRound(game, want);
       return {
-        fn: async gg => {
-          if (!hbCan(gg, me)) return;
-          const mine = (hbR(gg)[me] || []).concat([{ s: R.s, sh: R.sh }]),
-            R2 = { ...hbR(gg), [me]: mine },
+        fn: async round => {
+          if (!hbCan(round, me)) return;
+          const mine = (hbR(round)[me] || []).concat([{ s: R.s, sh: R.sh }]),
+            R2 = { ...hbR(round), [me]: mine },
             patch = { r: { [me]: mine }, live: { [me]: null } };
-          if (R2.p1.length >= (gg.nr || HB.NR) && R2.p2.length >= (gg.nr || HB.NR)) {
+          if (R2.p1.length >= (round.nr || HB.NR) && R2.p2.length >= (round.nr || HB.NR)) {
             const a = hbTot({ r: R2 }, 'p1'),
               b = hbTot({ r: R2 }, 'p2');
             patch.status = 'done';
             patch.winner = a === b ? 'tie' : a > b ? 'p1' : 'p2';
-          } else patch.turn = o;
-          await upd(gg, patch);
+          } else patch.turn = opponent;
+          await upd(round, patch);
         },
       };
     },

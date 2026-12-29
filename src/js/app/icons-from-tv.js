@@ -23,10 +23,10 @@
     const e = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
     return `<img class="arcadeBest" src="gl/${TV[k] || k}.svg" alt="${e(n)}" onerror="const h=document.createElement('h3');h.textContent=this.alt;this.replaceWith(h)">`;
   };
-  window.arcadeFirst = p => {
+  window.arcadeFirst = opponent => {
     try {
       const C = window.GNCH;
-      return C && C.full ? `<b class="arcadeFirst">${C.full(p, 'happy')}</b>` : '';
+      return C && C.full ? `<b class="arcadeFirst">${C.full(opponent, 'happy')}</b>` : '';
     } catch (_) {
       return '';
     }

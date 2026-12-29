@@ -37,34 +37,34 @@ window.lgBuzz = function (ms) {
 /* a player's plate (Life) hops or droops, and their face pops out with the matching look */
 window.lgReact = function (p, mood, face, ms) {
   try {
-    const pl = document.querySelector('#view .gp-life .lpp.' + p);
-    if (!pl) return;
-    pl.classList.remove('lgjoy', 'lgsad');
-    void pl.offsetWidth;
-    pl.classList.add(mood === 'pout' ? 'lgsad' : 'lgjoy');
+    const element = document.querySelector('#view .gp-life .lpp.' + p);
+    if (!element) return;
+    element.classList.remove('lgjoy', 'lgsad');
+    void element.offsetWidth;
+    element.classList.add(mood === 'pout' ? 'lgsad' : 'lgjoy');
     if (face) {
-      const old = pl.querySelector('.lgface');
+      const old = element.querySelector('.lgface');
       if (old) old.remove();
-      const f = document.createElement('span');
-      f.className = 'lgface ' + (mood === 'pout' ? 'sad' : 'joy');
-      f.innerHTML = face;
-      const host = pl.querySelector('.lpp-car') || pl;
-      host.appendChild(f);
+      const box = document.createElement('span');
+      box.className = 'lgface ' + (mood === 'pout' ? 'sad' : 'joy');
+      box.innerHTML = face;
+      const host = element.querySelector('.lpp-car') || element;
+      host.appendChild(box);
       host.classList.add('lgfhost');
       setTimeout(() => {
-        f.classList.add('out');
+        box.classList.add('out');
         setTimeout(() => {
-          f.remove();
+          box.remove();
           if (!host.querySelector('.lgface')) host.classList.remove('lgfhost');
         }, 260);
       }, ms || 1500);
     }
-    setTimeout(() => pl.classList.remove('lgjoy', 'lgsad'), 760);
-  } catch (e) {
-    report(e);
+    setTimeout(() => element.classList.remove('lgjoy', 'lgsad'), 760);
+  } catch (error) {
+    report(error);
   }
 };
-window.lgEv = function (k, t, p, mood, face) {
+window.lgEv = function (k, t, seat, mood, face) {
   const snd =
     k === 'pay'
       ? 'pay'
@@ -87,63 +87,63 @@ window.lgEv = function (k, t, p, mood, face) {
                       : 'stop';
   setTimeout(() => lgFx(snd), 60);
   if (k === 'loss' || t === 'F') lgBuzz(24);
-  if (mood) lgReact(p, mood, face, 1500);
+  if (mood) lgReact(seat, mood, face, 1500);
 };
 /* shrink a long game title to fit beside the header buttons instead of cutting it off */
 window.lgPillSwap = function () {
   try {
-    const pl = document.querySelector('#view .lp-pill');
-    if (!pl) return;
+    const element = document.querySelector('#view .lp-pill');
+    if (!element) return;
     if (window.LifeMover && LifeMover.p && LifeMover.u > performance.now()) {
-      pl.classList.add('dim');
+      element.classList.add('dim');
       clearTimeout(lgPillSwap.mv);
       lgPillSwap.mv = setTimeout(
         () => {
-          const q = document.querySelector('#view .lp-pill');
-          if (q && !(LifeMover.u > performance.now() && LifeMover.p)) {
-            q.classList.remove('dim');
-            lgPillSwap.t = q.textContent;
+          const element = document.querySelector('#view .lp-pill');
+          if (element && !(LifeMover.u > performance.now() && LifeMover.p)) {
+            element.classList.remove('dim');
+            lgPillSwap.t = element.textContent;
           } else lgPillSwap();
         },
         Math.max(60, LifeMover.u - performance.now() + 40),
       );
     }
-    const t = pl.textContent;
-    if (lgPillSwap.t !== undefined && lgPillSwap.t !== t) {
-      pl.classList.remove('lgswap');
-      void pl.offsetWidth;
-      pl.classList.add('lgswap');
+    const textContent = element.textContent;
+    if (lgPillSwap.t !== undefined && lgPillSwap.t !== textContent) {
+      element.classList.remove('lgswap');
+      void element.offsetWidth;
+      element.classList.add('lgswap');
     }
-    lgPillSwap.t = t;
-  } catch (e) {
-    report(e);
+    lgPillSwap.t = textContent;
+  } catch (error) {
+    report(error);
   }
 };
 window.lgFitTitle = function () {
   try {
-    const h = document.querySelector('#view .gbar h1');
-    if (!h) return;
-    const key = innerWidth + '|' + h.textContent;
+    const element = document.querySelector('#view .gbar h1');
+    if (!element) return;
+    const key = innerWidth + '|' + element.textContent;
     window.lifeFaces = window.lifeFaces || {};
-    const c = lifeFaces[key];
-    if (c != null) {
-      if (c) h.style.fontSize = c + 'px';
+    const lifeFace = lifeFaces[key];
+    if (lifeFace != null) {
+      if (lifeFace) element.style.fontSize = lifeFace + 'px';
       return;
     }
-    if (h.scrollWidth <= h.clientWidth + 1) {
+    if (element.scrollWidth <= element.clientWidth + 1) {
       lifeFaces[key] = 0;
       return;
     }
-    let fs = parseFloat(getComputedStyle(h).fontSize),
+    let fs = parseFloat(getComputedStyle(element).fontSize),
       n = 0;
-    while (h.scrollWidth > h.clientWidth + 1 && fs > 14 && n < 12) {
+    while (element.scrollWidth > element.clientWidth + 1 && fs > 14 && n < 12) {
       fs -= 1;
-      h.style.fontSize = fs + 'px';
+      element.style.fontSize = fs + 'px';
       n++;
     }
     lifeFaces[key] = fs;
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 };
 /* Life end: count each plate up from cash to the final total, then carry on */
@@ -151,27 +151,27 @@ window.lgCount = function (rows, then) {
   try {
     const els = rows
       .map(([q, a, b]) => {
-        const pl = document.querySelector('#view .gp-life .lpp.' + q);
-        return { e: pl && pl.querySelector('em'), pl, a, b };
+        const element = document.querySelector('#view .gp-life .lpp.' + q);
+        return { e: element && element.querySelector('em'), pl: element, a, b };
       })
       .filter(r => r.e);
-    if (!els.length || rows.every(r => r[1] === r[2])) return then();
+    if (!els.length || rows.every(row => row[1] === row[2])) return then();
     const T = 1500,
-      t0 = performance.now(),
+      startTime = performance.now(),
       f = n => (n < 0 ? '−$' : '$') + (Math.abs(Math.round(n)) * 1000).toLocaleString('en-US');
     let lt = 0;
     els.forEach(r => {
       r.e.classList.add('lgcount');
     });
     const step = () => {
-      const k = Math.min(1, (performance.now() - t0) / T),
-        e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, (performance.now() - startTime) / T),
+        eased = 1 - Math.pow(1 - k, 3);
       els.forEach(r => {
-        if (r.e.isConnected) r.e.textContent = f(r.a + (r.b - r.a) * e);
+        if (r.e.isConnected) r.e.textContent = f(r.a + (r.b - r.a) * eased);
       });
       if (performance.now() - lt > 90 && k < 1) {
         lt = performance.now();
-        lgFx('step', { pitch: 1 + e * 0.8 });
+        lgFx('step', { pitch: 1 + eased * 0.8 });
       }
       if (k < 1) requestAnimationFrame(step);
       else {
@@ -488,8 +488,8 @@ window.lgCount = function (rows, then) {
       }
     }
   `;
-  const s = document.createElement('style');
-  s.id = 'gn-life-golf-css';
-  s.textContent = css;
-  (document.head || document.documentElement).appendChild(s);
+  const style = document.createElement('style');
+  style.id = 'gn-life-golf-css';
+  style.textContent = css;
+  (document.head || document.documentElement).appendChild(style);
 })();

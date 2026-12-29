@@ -34,7 +34,9 @@ const BIG_SCREEN = ['CH', 'L', 'PP', 'BallMaker', 'ScreenCode', 'CrowdMoments', 
 /* Folders whose scripts are used as they are. tv3d/srv/ is left out: a tool writes it. */
 const FOLDERS = ['app', 'join', 'c3d/games', 'golf3d', 'tennis3d', 'island', 'tv3d', 'tv3d/ui'];
 const ROOT = path.join(__dirname, '..');
-const isModule = code => /^\s*(import|export)\s/m.test(code);
+const isModule = code => /(^|;|\})\s*(import|export)[\s{*]/m.test(code);
+/* A script that a tool of the big screen wrote, made small. It is checked over there, where it is written. */
+const isSmallCopy = ({ code }) => code.split('\n').some(line => line.length > 5000);
 
 /* One script and, for each of its lines, the file and line that it came from */
 function join(lines, open = '', close = '') {
@@ -103,7 +105,7 @@ async function lint() {
   const script = checker('script'),
     module = checker('module');
   const problems = [];
-  for (const { code, from } of scripts)
+  for (const { code, from } of scripts.filter(s => !isSmallCopy(s)))
     for (const { messages } of await (isModule(code) ? module : script).lintText(code))
       for (const m of messages) {
         const [file, line] = from[m.line - 1];

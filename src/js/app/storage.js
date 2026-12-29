@@ -70,10 +70,10 @@ const ini = p => esc(nameOf(p).charAt(0).toUpperCase());
 const ava = p => {
   let m = '';
   attempt(() => {
-    const g = cur();
-    if (g && g.status === 'done' && (g.winner === 'p1' || g.winner === 'p2')) {
+    const game = cur();
+    if (game && game.status === 'done' && (game.winner === 'p1' || game.winner === 'p2')) {
       const c = CH.get(p);
-      m = g.winner === p ? c.win || 'cheer' : c.lose || 'pout';
+      m = game.winner === p ? c.win || 'cheer' : c.lose || 'pout';
     }
   });
   return `<span class="chava">${CH.mini(p, m)}</span>`;
@@ -96,27 +96,27 @@ function toast(...args) {
   return throughSteps(toast, plainToast, args);
 }
 function plainToast(m) {
-  const t = $('#toast');
-  t.textContent = m;
-  if (t.hidden) t.hidden = false;
+  const element = $('#toast');
+  element.textContent = m;
+  if (element.hidden) element.hidden = false;
   else {
-    t.style.animation = 'none';
-    void t.offsetWidth;
-    t.style.animation = '';
+    element.style.animation = 'none';
+    void element.offsetWidth;
+    element.style.animation = '';
   }
   clearTimeout(toastT);
-  toastT = setTimeout(() => (t.hidden = true), Math.max(2600, String(m).length * 75)); // time to read it
+  toastT = setTimeout(() => (element.hidden = true), Math.max(2600, String(m).length * 75)); // time to read it
 }
 
 /* storage: shared db when available, this device otherwise */
 /* update = deep merge. */
 function fbLoad(src) {
   return new Promise((ok, no) => {
-    const e = document.createElement('script');
-    e.src = src;
-    e.onload = ok;
-    e.onerror = no;
-    document.head.appendChild(e);
+    const element = document.createElement('script');
+    element.src = src;
+    element.onload = ok;
+    element.onerror = no;
+    document.head.appendChild(element);
   });
 }
 const FBC = {};
@@ -143,9 +143,9 @@ const fromRoom = v =>
         ? v._a.map(fromRoom)
         : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fromRoom(x)]))
       : v;
-async function fbDb(rk) {
-  rk = rk || window.FAMILY_ROOM || 'main';
-  if (FBC[rk]) return FBC[rk];
+async function fbDb(room) {
+  room = room || window.FAMILY_ROOM || 'main';
+  if (FBC[room]) return FBC[room];
   try {
     const v = 'https://www.gstatic.com/firebasejs/10.12.2/';
     if (!FBL)
@@ -156,10 +156,10 @@ async function fbDb(rk) {
     await FBL;
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.firebaseTools),
       fs = firebase.firestore(app),
-      root = fs.collection('gn').doc(rk);
+      root = fs.collection('gn').doc(room);
     const ref = p => {
-      const k = p.split('/');
-      return k.length % 2 ? root.collection(k[0]) : root.collection(k[0]).doc(k[1]);
+      const parts = p.split('/');
+      return parts.length % 2 ? root.collection(parts[0]) : root.collection(parts[0]).doc(parts[1]);
     };
     /* unsure: the server has not answered yet, this is only what this phone knows */
     const unsure = s => !!(s.metadata && s.metadata.fromCache);
@@ -180,7 +180,7 @@ async function fbDb(rk) {
       onSnapshot: (f, e) => d.onSnapshot(s => f(wrapSnap(s)), e),
     });
 
-    return (FBC[rk] = {
+    return (FBC[room] = {
       collection: n => {
         const c = ref(n);
         return {
@@ -211,7 +211,7 @@ async function fbDb(rk) {
           if (to) tx.set(ref(p), to.x, to.whole ? {} : { merge: true });
         }),
     });
-  } catch (e) {
+  } catch (error) {
     FBL = null; // the next one to ask tries again
     return null;
   }

@@ -127,9 +127,9 @@ function lifeMeasureRoads() {
         y1 = Math.min(ch - 1, Math.ceil((py + 72) / S));
       for (let gy = y0; gy <= y1; gy++)
         for (let gx = x0; gx <= x1; gx++) {
-          const d = Math.hypot(gx * S - px, gy * S - py),
+          const distance = Math.hypot(gx * S - px, gy * S - py),
             k = gy * cw + gx;
-          if (d < D[k]) D[k] = d;
+          if (distance < D[k]) D[k] = distance;
         }
     }
   return (x, y) => {
@@ -209,67 +209,72 @@ const LIFE_ICO = {
   baby: '<circle cx="-2.6" cy="-.6" r="2.3" fill="#FF7DB8" stroke="#9A2950" stroke-width=".5"/><rect x="-3.8" y="1.4" width="2.4" height="3" rx=".8" fill="#FF7DB8"/><circle cx="2.8" cy="-.6" r="2.3" fill="#5C9BFF" stroke="#1E4F9A" stroke-width=".5"/><rect x="1.6" y="1.4" width="2.4" height="3" rx=".8" fill="#5C9BFF"/>',
   stop: '<path d="M-2.4-6h4.8L6-2.4v4.8L2.4 6h-4.8L-6 2.4v-4.8z" fill="#fff"/><path d="M-1.9-4.8h3.8L4.8-1.9v3.8L1.9 4.8h-3.8L-4.8 1.9v-3.8z" fill="#E0243A"/>',
 };
-function lifeSquare(s, i) {
+function lifeSquare(square, i) {
   const [x, y, a] = lifeXY(i),
     deg = ((a * 180) / Math.PI).toFixed(1),
-    stop = 'GMHR'.includes(s.t);
+    stop = 'GMHR'.includes(square.t);
   const c = stop
     ? '#E5322B'
-    : s.t === 'P'
+    : square.t === 'P'
       ? '#27A85A'
-      : s.t === 'L'
+      : square.t === 'L'
         ? '#2F86DE'
-        : s.t === '$' && s.amt > 0
+        : square.t === '$' && square.amt > 0
           ? '#F7C531'
-          : s.t === '$' || s.t === 'J' || s.t === 'D' || s.t === 'A'
+          : square.t === '$' || square.t === 'J' || square.t === 'D' || square.t === 'A'
             ? '#F28A2E'
-            : s.t === 'N'
+            : square.t === 'N'
               ? '#2F86DE'
-              : s.t === 'F' || s.t === 'K'
+              : square.t === 'F' || square.t === 'K'
                 ? '#8E44C9'
                 : '#F06FA8';
   let ico = stop
     ? LIFE_ICO.stop
-    : s.t === 'P'
+    : square.t === 'P'
       ? LIFE_ICO.pay
-      : s.t === '$'
-        ? s.amt > 0
+      : square.t === '$'
+        ? square.amt > 0
           ? LIFE_ICO.coin
           : LIFE_ICO.bill
-        : s.t === 'L'
+        : square.t === 'L'
           ? LIFE_ICO.tile
-          : s.t === 'B' || s.t === 'T'
+          : square.t === 'B' || square.t === 'T'
             ? LIFE_ICO.baby
             : '';
-  const emo = { J: LIFE_ICON[s.job] || '💼', D: '🧾', A: s.ins === 'car' ? '🚗' : '🏚️', F: '📦', K: '🏍️', N: '🌙' }[
-    s.t
-  ];
+  const emo = {
+    J: LIFE_ICON[square.job] || '💼',
+    D: '🧾',
+    A: square.ins === 'car' ? '🚗' : '🏚️',
+    F: '📦',
+    K: '🏍️',
+    N: '🌙',
+  }[square.t];
   if (emo)
     ico = `<text y="4" text-anchor="middle" font-size="11" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${emo}</text>`;
   const lab = stop
-    ? { G: 'GRADUATE', M: 'MARRY', H: 'HOUSE', R: 'RETIRE' }[s.t]
-    : s.t === 'P'
+    ? { G: 'GRADUATE', M: 'MARRY', H: 'HOUSE', R: 'RETIRE' }[square.t]
+    : square.t === 'P'
       ? 'PAY DAY'
-      : s.t === '$'
-        ? (s.amt > 0 ? '+' : '−') + '$' + Math.abs(s.amt) + 'K'
-        : s.t === 'J' || s.t === 'A'
-          ? '−$' + s.amt + 'K'
-          : s.t === 'D'
+      : square.t === '$'
+        ? (square.amt > 0 ? '+' : '−') + '$' + Math.abs(square.amt) + 'K'
+        : square.t === 'J' || square.t === 'A'
+          ? '−$' + square.amt + 'K'
+          : square.t === 'D'
             ? 'TAXES'
-            : s.t === 'F'
+            : square.t === 'F'
               ? 'FIRED'
-              : s.t === 'K'
+              : square.t === 'K'
                 ? 'CRISIS'
-                : s.t === 'N'
+                : square.t === 'N'
                   ? 'SCHOOL'
-                  : s.t === 'L'
+                  : square.t === 'L'
                     ? 'LIFE'
-                    : s.t === 'T'
+                    : square.t === 'T'
                       ? 'TWINS'
                       : 'BABY';
-  const ink = s.t === '$' && s.amt > 0 ? '#6B4300' : '#fff';
+  const ink = square.t === '$' && square.amt > 0 ? '#6B4300' : '#fff';
   const shield =
-    s.t === 'A'
+    square.t === 'A'
       ? `<g transform="translate(9,-9)"><path d="M0-4.2L3.6-2.8V.4C3.6 2.6 1.8 4 0 4.6-1.8 4-3.6 2.6-3.6.4V-2.8Z" fill="#fff"/><path d="M0-3L2.5-2V.3C2.5 1.8 1.3 2.8 0 3.3-1.3 2.8-2.5 1.8-2.5.3V-2Z" fill="#2F86DE"/></g>`
       : '';
   return `<g transform="translate(${lifeF(x)},${lifeF(y)}) rotate(${deg})"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="${c}"/><rect x="-15" y="-15" width="30" height="30" rx="4" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1"/><rect x="-13" y="-13" width="26" height="8" rx="3" fill="#fff" opacity=".18"/><g transform="rotate(${-deg})"><g transform="translate(0,-4) scale(1.15)">${ico}</g>${shield}<text y="10" text-anchor="middle" font-size="${lab.length > 7 ? 5.4 : lab.length > 6 ? 6.2 : lab.length > 5 ? 6.9 : 7.6}" font-weight="900" fill="${ink}" font-family="Nunito,sans-serif" letter-spacing=".2">${lab}</text></g></g>`;
@@ -300,24 +305,24 @@ const lifeSign = (x, y, lab, c, ink) => {
 };
 function lifeBuildBoard() {
   LIFE_PLACED.length = 0;
-  let bg = '',
+  let background = '',
     props = [],
     top = '';
   /* ground: grass with soft hills */
-  bg += `<rect width="${LIFE_W}" height="${LIFE_H}" fill="#7CC657"/>`;
+  background += `<rect width="${LIFE_W}" height="${LIFE_H}" fill="#7CC657"/>`;
   for (let k = 0; k < 26; k++) {
     const x = lifeRnd() * LIFE_W,
       y = 60 + lifeRnd() * (LIFE_H - 60),
       r = 30 + lifeRnd() * 60;
-    bg += `<ellipse cx="${lifeF(x)}" cy="${lifeF(y)}" rx="${lifeF(r)}" ry="${lifeF(r * 0.55)}" fill="${lifeRnd() < 0.5 ? '#86CE60' : '#72BC4E'}"/>`;
+    background += `<ellipse cx="${lifeF(x)}" cy="${lifeF(y)}" rx="${lifeF(r)}" ry="${lifeF(r * 0.55)}" fill="${lifeRnd() < 0.5 ? '#86CE60' : '#72BC4E'}"/>`;
   }
   for (let k = 0; k < 160; k++) {
     const x = lifeRnd() * LIFE_W,
       y = 60 + lifeRnd() * (LIFE_H - 60);
-    bg += `<path d="M${lifeF(x)} ${lifeF(y)}l1.2-3 1.2 3" stroke="#5FA83F" stroke-width=".9" fill="none"/>`;
+    background += `<path d="M${lifeF(x)} ${lifeF(y)}l1.2-3 1.2 3" stroke="#5FA83F" stroke-width=".9" fill="none"/>`;
   }
   /* the sea and beach at the top (retirement coast) */
-  bg += `<path d="M0 0H${LIFE_W}V46Q360 58 330 40T250 36 170 28 90 40 0 32Z" fill="#F3DFA2"/><path d="M0 0H${LIFE_W}V34Q360 46 330 28T250 24 170 16 90 28 0 20Z" fill="#43A8EC"/><path d="M0 28Q90 22 170 12" stroke="#fff" stroke-width="1.4" opacity=".55" fill="none"/>`;
+  background += `<path d="M0 0H${LIFE_W}V46Q360 58 330 40T250 36 170 28 90 40 0 32Z" fill="#F3DFA2"/><path d="M0 0H${LIFE_W}V34Q360 46 330 28T250 24 170 16 90 28 0 20Z" fill="#43A8EC"/><path d="M0 28Q90 22 170 12" stroke="#fff" stroke-width="1.4" opacity=".55" fill="none"/>`;
   /* road beds: shadow, white curb, cream plastic */
   const road = (p, w) =>
     `<path d="${p.d}" stroke="#2D5A1F" stroke-opacity=".3" stroke-width="${w + 10}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,4)"/><path d="${p.d}" stroke="#FFFFFF" stroke-width="${w + 8}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${p.d}" stroke="#EADFC3" stroke-width="${w + 2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -404,6 +409,6 @@ function lifeBuildBoard() {
   scatter(30, 7, () => LIFE_PROP.bush(0.8 + lifeRnd() * 0.3), 2000);
   scatter(50, 4, () => LIFE_PROP.flowers(1), 3000);
   props.sort((a, b) => a[0] - b[0]);
-  return bg + roads + props.map(p => p[1]).join('') + top;
+  return background + roads + props.map(prop => prop[1]).join('') + top;
 }
 let LIFE_STATIC = null;

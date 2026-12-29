@@ -1,37 +1,46 @@
 /* The shop: the picture of each item */
 const GI3IMG = {};
 /* ready <img> of item id in colour c + finish f (null while it loads); playerItemPicture: same for what player p uses in game g */
-window.itemPicture = (id, c, f, o) => {
-  o = o || {};
-  const key = [id, c, f, o.size || 192, o.yaw, o.pitch, !!o.noTee].join('|');
+window.itemPicture = (id, c, f, options) => {
+  options = options || {};
+  const key = [id, c, f, options.size || 192, options.yaw, options.pitch, !!options.noTee].join('|');
   const e = GI3IMG[key];
   if (e) return e.ok ? e.img : null;
-  const im = new Image(),
-    en = (GI3IMG[key] = { img: im, ok: false });
-  im.onload = () => {
+  const image = new Image(),
+    en = (GI3IMG[key] = { img: image, ok: false });
+  image.onload = () => {
     en.ok = true;
-    attempt(() => (o.done || undefined || (() => {}))(id));
+    attempt(() => (options.done || undefined || (() => {}))(id));
   };
   itemPictures()
-    .then(m => m.snapshot(id, { col: c, fin: f, size: o.size || 192, yaw: o.yaw, pitch: o.pitch, noTee: o.noTee }))
+    .then(m =>
+      m.snapshot(id, {
+        col: c,
+        fin: f,
+        size: options.size || 192,
+        yaw: options.yaw,
+        pitch: options.pitch,
+        noTee: options.noTee,
+      }),
+    )
     .then(u => fetch(u))
     .then(r => r.blob())
     .then(b => {
-      im.src = URL.createObjectURL(b);
+      image.src = URL.createObjectURL(b);
     })
     .catch(e => console.warn('items3d', e));
   return null;
 };
-window.playerItemPicture = (p, g, o) => {
+window.playerItemPicture = (p, game, o) => {
   try {
-    const k = wornGlove3d(p, g);
+    const k = wornGlove3d(p, game);
     if (!k) return null;
     let c = k.c;
     /*
      * both players' pieces share the screen here: a pick too close to the other player's colour
      * falls back to your own colour
      */
-    if (g !== 'kart' && !GI3FX.has(k.id)) {
+    if (game !== 'kart' && !GI3FX.has(k.id)) {
       const q = p === 'p1' ? 'p2' : 'p1',
         h = x => {
           x = String(x || '').replace('#', '');
@@ -74,16 +83,16 @@ window.wornGlove3d = (p, g) => {
   }
 };
 
-window.isLockedItem = (k, v) => {
-  const i = IT.find(x => isCh(x) && x.look.k === k && x.look.v === v);
+window.isLockedItem = (chips, v) => {
+  const i = IT.find(x => isCh(x) && x.look.k === chips && x.look.v === v);
   if (!i) return false;
   return !has(i, load());
 };
 function worn(kind) {
-  const s = load();
-  const id = s.wear[SLOT[kind]];
+  const saved = load();
+  const id = saved.wear[SLOT[kind]];
   const i = id && BY[id];
-  return i && has(i, s) ? i : null;
+  return i && has(i, saved) ? i : null;
 }
 /* new free unlocks get a NEW tag until you open the shop */
 function freshIds() {
@@ -154,17 +163,17 @@ function gi3Pick(id) {
   };
 }
 attempt(() => window.GameItems && (GameItems.col2Of = id => gi3Pick(id).h));
-function gi3Wrap(i, h) {
-  return `<span class="gnw-gi3" data-gni3="${i.id}" role="button" tabindex="0" aria-label="See ${esc2(i.name)} in 3D and pick its color">${h}<i class="gni3-b" aria-hidden="true">🎨</i></span>`;
+function gi3Wrap(game, h) {
+  return `<span class="gnw-gi3" data-gni3="${game.id}" role="button" tabindex="0" aria-label="See ${esc2(game.name)} in 3D and pick its color">${h}<i class="gni3-b" aria-hidden="true">🎨</i></span>`;
 }
 let gi3dt = null,
   gi3v = null;
 function gi3Sheet() {
   const i = BY[gi3dt];
   if (!i) return '';
-  const s = load(),
+  const saved = load(),
     k = gi3Pick(i.id),
-    own = has(i, s),
+    own = has(i, saved),
     fx = GI3FX.has(i.id);
   const me = PCOL[meId()] || '#FF4F8B';
   const pal = [me, ...GI3PAL.filter(c => c.toLowerCase() !== me.toLowerCase())];
@@ -173,7 +182,7 @@ function gi3Sheet() {
       ${fx ? '' : `<h4>${i.look && i.look.g === 'putt' ? 'Head color' : 'Color'}</h4><div class="gni3-sw">${pal.map((c, n) => `<button class="gni3-c${c.toLowerCase() === k.c.toLowerCase() ? ' on' : ''}" data-gni3c="${c}" style="--c:${c}" aria-label="${n ? 'Color ' + c : 'Your color'}">${n ? '' : '<i>you</i>'}</button>`).join('')}</div>`}
       ${window.GameItems && GameItems.IDS[i.id] ? (i.look.g === 'putt' ? `<h4>Grip color</h4><div class="gni3-sw">${['#202228', ...pal].map((c, n) => `<button class="gni3-c${c.toLowerCase() === k.h.toLowerCase() ? ' on' : ''}" data-gni3h="${c}" style="--c:${c}" aria-label="Grip color ${c}"></button>`).join('')}</div>` : '') : `<h4>Finish</h4><div class="gni3-fn">${GI3FIN.map(([f, n]) => `<button class="gni3-f${f === k.f ? ' on' : ''}" data-gni3f="${f}">${n}</button>`).join('')}</div>`}
       <p class="gnw-sub">${own ? 'Colors and finishes are free. Your pick shows in the game.' : 'Try any color. Once it’s yours, every color and finish is free.'}</p>
-      <div class="gni3-card">${card(i, s, [])}</div></div>`;
+      <div class="gni3-card">${card(i, saved, [])}</div></div>`;
 }
 function gi3After() {
   if (!ov) return;
@@ -183,20 +192,20 @@ function gi3After() {
     gi3v = null;
   }
   if (gi3dt) {
-    const w = document.createElement('div');
-    w.className = 'gni3-wrap';
-    w.innerHTML = gi3Sheet();
-    ov.querySelector('.gnw-sh').appendChild(w);
-    const cv = w.querySelector('.gni3-cv'),
+    const element = document.createElement('div');
+    element.className = 'gni3-wrap';
+    element.innerHTML = gi3Sheet();
+    ov.querySelector('.gnw-sh').appendChild(element);
+    const box = element.querySelector('.gni3-cv'),
       k = gi3Pick(gi3dt);
     itemPictures()
       .then(m => {
-        if (!cv.isConnected) return;
-        gi3v = m.view(cv, gi3dt, { col: k.c, fin: k.f });
+        if (!box.isConnected) return;
+        gi3v = m.view(box, gi3dt, { col: k.c, fin: k.f });
       })
       .catch(e => {
         console.warn('items3d', e);
-        cv.replaceWith(
+        box.replaceWith(
           Object.assign(document.createElement('div'), { className: 'gni3-fb', innerHTML: prev(BY[gi3dt]) }),
         );
       });
@@ -205,37 +214,41 @@ function gi3After() {
   if (!els.length) return;
   itemPictures()
     .then(async m => {
-      for (const el of els) {
-        if (!el.isConnected) continue;
-        const id = el.dataset.gni3,
+      for (const element of els) {
+        if (!element.isConnected) continue;
+        const id = element.dataset.gni3,
           k = gi3Pick(id);
         try {
           const u = await m.snapshot(id, { col: k.c, fin: k.f, size: 144 });
-          const g = el.querySelector('.gnw-gp');
-          if (g) g.innerHTML = `<img class="gni3-im" src="${u}" alt="">`;
-        } catch (e) {
-          console.warn('items3d', id, e);
+          const box = element.querySelector('.gnw-gp');
+          if (box) box.innerHTML = `<img class="gni3-im" src="${u}" alt="">`;
+        } catch (error) {
+          console.warn('items3d', id, error);
         }
       }
     })
     .catch(e => console.warn('items3d', e));
 }
 function gi3Set(c, f) {
-  const s = load();
-  s.gcol = s.gcol || {};
+  const saved = load();
+  saved.gcol = saved.gcol || {};
   const k = gi3Pick(gi3dt);
-  s.gcol[gi3dt] = Object.assign({}, s.gcol[gi3dt] || {}, { c: c || k.c, f: f || k.f });
-  save(s);
-  if (gi3v) gi3v.set(s.gcol[gi3dt].c, s.gcol[gi3dt].f);
-  const dt = ov && ov.querySelector('.gni3-dt');
-  if (!dt) return;
-  dt.querySelectorAll('[data-gni3c]').forEach(b => b.classList.toggle('on', b.dataset.gni3c === s.gcol[gi3dt].c));
-  dt.querySelectorAll('[data-gni3f]').forEach(b => b.classList.toggle('on', b.dataset.gni3f === s.gcol[gi3dt].f));
+  saved.gcol[gi3dt] = Object.assign({}, saved.gcol[gi3dt] || {}, { c: c || k.c, f: f || k.f });
+  save(saved);
+  if (gi3v) gi3v.set(saved.gcol[gi3dt].c, saved.gcol[gi3dt].f);
+  const element = ov && ov.querySelector('.gni3-dt');
+  if (!element) return;
+  element
+    .querySelectorAll('[data-gni3c]')
+    .forEach(element => element.classList.toggle('on', element.dataset.gni3c === saved.gcol[gi3dt].c));
+  element
+    .querySelectorAll('[data-gni3f]')
+    .forEach(element => element.classList.toggle('on', element.dataset.gni3f === saved.gcol[gi3dt].f));
   const el = ov.querySelector(`.gnw-sbody [data-gni3="${gi3dt}"] .gnw-gp`);
   const id = gi3dt;
   if (el)
     itemPictures()
-      .then(m => m.snapshot(id, { col: s.gcol[id].c, fin: s.gcol[id].f, size: 144 }))
+      .then(m => m.snapshot(id, { col: saved.gcol[id].c, fin: saved.gcol[id].f, size: 144 }))
       .then(u => {
         el.innerHTML = `<img class="gni3-im" src="${u}" alt="">`;
       })
@@ -243,121 +256,124 @@ function gi3Set(c, f) {
   playSound('tap');
 }
 function gi3Grip(h) {
-  const s = load();
-  s.gcol = s.gcol || {};
+  const saved = load();
+  saved.gcol = saved.gcol || {};
   const k = gi3Pick(gi3dt);
-  s.gcol[gi3dt] = Object.assign({ c: k.c, f: k.f }, s.gcol[gi3dt] || {}, { h });
-  save(s);
+  saved.gcol[gi3dt] = Object.assign({ c: k.c, f: k.f }, saved.gcol[gi3dt] || {}, { h });
+  save(saved);
   if (gi3v) gi3v.set(null, null, h);
-  const dt = ov && ov.querySelector('.gni3-dt');
-  if (dt) dt.querySelectorAll('[data-gni3h]').forEach(b => b.classList.toggle('on', b.dataset.gni3h === h));
+  const element = ov && ov.querySelector('.gni3-dt');
+  if (element)
+    element
+      .querySelectorAll('[data-gni3h]')
+      .forEach(element => element.classList.toggle('on', element.dataset.gni3h === h));
   const el = ov && ov.querySelector(`.gnw-sbody [data-gni3="${gi3dt}"] .gnw-gp`);
   const id = gi3dt;
   if (el)
     itemPictures()
-      .then(m => m.snapshot(id, { col: s.gcol[id].c, col2: h, size: 144 }))
+      .then(m => m.snapshot(id, { col: saved.gcol[id].c, col2: h, size: 144 }))
       .then(u => {
         el.innerHTML = `<img class="gni3-im" src="${u}" alt="">`;
       })
       .catch(() => {});
   playSound('tap');
 }
-function prev(i) {
-  if (i.kind === 'game' && i.look.g !== 'win' && !prev.raw) {
+function prev(game) {
+  if (game.kind === 'game' && game.look.g !== 'win' && !prev.raw) {
     prev.raw = 1;
     try {
-      return gi3Wrap(i, prev(i));
+      return gi3Wrap(game, prev(game));
     } finally {
       prev.raw = 0;
     }
   }
-  if (i.kind === 'frame')
-    return `<span class="gnw-fp" data-gnfr="${i.look}"><span class="chava">${(() => {
+  if (game.kind === 'frame')
+    return `<span class="gnw-fp" data-gnfr="${game.look}"><span class="chava">${(() => {
       try {
         return CH.mini(meId(), '');
       } catch (_) {
         return '';
       }
     })()}</span></span>`;
-  if (i.kind === 'wear')
-    return `<span class="gnw-wp" data-gnwo="${i.id}" role="button" tabindex="0" aria-label="See ${esc2(i.name)} and pick its color"><span class="gnw-wpi" data-gnwp="${i.id}"><i class="gnw-wsp" aria-hidden="true"></i></span><i class="gni3-b" aria-hidden="true">🎨</i></span>`;
-  if (i.kind === 'cel') return `<span class="gnw-cp" data-gncel="${i.id}">${i.look}</span>`;
-  if (i.kind === 'bonus')
-    return `<span class="gnw-bp" title="${esc2(i.look.txt)}">${i.look.ic}</span><small class="gnw-bt">${esc2(i.look.txt)}</small>`;
-  if (i.kind === 'game') {
+  if (game.kind === 'wear')
+    return `<span class="gnw-wp" data-gnwo="${game.id}" role="button" tabindex="0" aria-label="See ${esc2(game.name)} and pick its color"><span class="gnw-wpi" data-gnwp="${game.id}"><i class="gnw-wsp" aria-hidden="true"></i></span><i class="gni3-b" aria-hidden="true">🎨</i></span>`;
+  if (game.kind === 'cel') return `<span class="gnw-cp" data-gncel="${game.id}">${game.look}</span>`;
+  if (game.kind === 'bonus')
+    return `<span class="gnw-bp" title="${esc2(game.look.txt)}">${game.look.ic}</span><small class="gnw-bt">${esc2(game.look.txt)}</small>`;
+  if (game.kind === 'game') {
     try {
-      if (i.look.g === 'win')
-        return `<span class="gnw-gp gnw-mv"><img src="items3d/moves/${i.look.d}.gif" alt="${esc2(i.name)}" loading="lazy" style="width:84px;height:84px;border-radius:14px"></span>`;
-      if (window.GameItems && GameItems.IDS[i.id]) return '<span class="gnw-gp"></span>';
-      if (i.look.g === 'bowl') {
-        const u = bowlBallSprite((PCOL[meId()] || '#FF4F8B') + '|' + i.look.d).toDataURL();
+      if (game.look.g === 'win')
+        return `<span class="gnw-gp gnw-mv"><img src="items3d/moves/${game.look.d}.gif" alt="${esc2(game.name)}" loading="lazy" style="width:84px;height:84px;border-radius:14px"></span>`;
+      if (window.GameItems && GameItems.IDS[game.id]) return '<span class="gnw-gp"></span>';
+      if (game.look.g === 'bowl') {
+        const u = bowlBallSprite((PCOL[meId()] || '#FF4F8B') + '|' + game.look.d).toDataURL();
         return `<span class="gnw-gp"><img src="${u}" alt=""></span>`;
       }
       const pc = PCOL[meId()] || '#FF4F8B';
-      if (i.look.g === 'golf') {
-        const cv = document.createElement('canvas');
-        cv.width = cv.height = 120;
-        const c = cv.getContext('2d');
-        c.scale(120 / (GOLF_BR * 2.6), 120 / (GOLF_BR * 2.6));
-        golfBall(c, GOLF_BR * 1.3, GOLF_BR * 1.25, meId(), 1, null, i.look.d);
-        return `<span class="gnw-gp"><img src="${cv.toDataURL()}" alt=""></span>`;
+      if (game.look.g === 'golf') {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 120;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(120 / (GOLF_BR * 2.6), 120 / (GOLF_BR * 2.6));
+        golfBall(ctx, GOLF_BR * 1.3, GOLF_BR * 1.25, meId(), 1, null, game.look.d);
+        return `<span class="gnw-gp"><img src="${canvas.toDataURL()}" alt=""></span>`;
       }
-      if (i.look.g === 'kart') {
-        let T = null;
-        attempt(() => (T = window.tintedSprite && tintedSprite('kart0', pc)));
-        if (!T) {
-          T = document.createElement('canvas');
-          T.width = 160;
-          T.height = 100;
-          const q = T.getContext('2d');
-          q.fillStyle = '#1A1A20';
-          q.beginPath();
-          q.roundRect(4, 58, 34, 40, 8);
-          q.roundRect(122, 58, 34, 40, 8);
-          q.fill();
-          q.fillStyle = pc;
-          q.beginPath();
-          q.moveTo(20, 84);
-          q.lineTo(14, 40);
-          q.quadraticCurveTo(80, 18, 146, 40);
-          q.lineTo(140, 84);
-          q.quadraticCurveTo(80, 96, 20, 84);
-          q.fill();
-          q.beginPath();
-          q.moveTo(50, 40);
-          q.quadraticCurveTo(44, 6, 66, 2);
-          q.lineTo(94, 2);
-          q.quadraticCurveTo(116, 6, 110, 40);
-          q.fill();
+      if (game.look.g === 'kart') {
+        let canvas = null;
+        attempt(() => (canvas = window.tintedSprite && tintedSprite('kart0', pc)));
+        if (!canvas) {
+          canvas = document.createElement('canvas');
+          canvas.width = 160;
+          canvas.height = 100;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#1A1A20';
+          ctx.beginPath();
+          ctx.roundRect(4, 58, 34, 40, 8);
+          ctx.roundRect(122, 58, 34, 40, 8);
+          ctx.fill();
+          ctx.fillStyle = pc;
+          ctx.beginPath();
+          ctx.moveTo(20, 84);
+          ctx.lineTo(14, 40);
+          ctx.quadraticCurveTo(80, 18, 146, 40);
+          ctx.lineTo(140, 84);
+          ctx.quadraticCurveTo(80, 96, 20, 84);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(50, 40);
+          ctx.quadraticCurveTo(44, 6, 66, 2);
+          ctx.lineTo(94, 2);
+          ctx.quadraticCurveTo(116, 6, 110, 40);
+          ctx.fill();
         }
         {
-          const P = window.paintKartInto(T, i.look.d, 'kart0');
+          const P = window.paintKartInto(canvas, game.look.d, 'kart0');
           return `<span class="gnw-gp"><img src="${P.toDataURL()}" alt="" style="width:72px;height:auto"></span>`;
         }
       }
-      if (i.look.g === 'c4')
-        return `<span class="gnw-gp"><i class="c4d p1 gl-${i.look.d} gnw-c4" style="--p1c:${pc}"></i></span>`;
-    } catch (e) {
-      report(e);
+      if (game.look.g === 'c4')
+        return `<span class="gnw-gp"><i class="c4d p1 gl-${game.look.d} gnw-c4" style="--p1c:${pc}"></i></span>`;
+    } catch (error) {
+      report(error);
     }
     return '<span class="gnw-gp"></span>';
   }
-  if (isCh(i)) {
-    const c = myLook();
-    if (!c) return '<span class="gnw-chp"></span>';
-    const q = { ...c, [i.look.k]: i.look.v };
+  if (isCh(game)) {
+    const look = myLook();
+    if (!look) return '<span class="gnw-chp"></span>';
+    const q = { ...look, [game.look.k]: game.look.v };
     try {
-      if (i.kind === 'hat') return `<span class="gnw-chp hat">${CH.svgHead(q, '', '6 -8 188 200')}</span>`;
+      if (game.kind === 'hat') return `<span class="gnw-chp hat">${CH.svgHead(q, '', '6 -8 188 200')}</span>`;
       let sv = CH.svgFull(q, 'happy');
-      if (i.kind === 'outfit') sv = sv.replace(/viewBox="[^"]*"/, 'viewBox="15 14 170 300"');
-      if (i.kind === 'shoes') {
+      if (game.kind === 'outfit') sv = sv.replace(/viewBox="[^"]*"/, 'viewBox="15 14 170 300"');
+      if (game.kind === 'shoes') {
         const H = CH.vb(q, 'happy')[1] + CH.vb(q, 'happy')[0];
         sv = sv.replace(/viewBox="[^"]*"/, `viewBox="52 ${H - 44} 96 44"`);
       }
-      return `<span class="gnw-chp ${i.kind}">${sv.replace(/ data-ch="live"/, ' data-ch="shop"')}</span>`;
+      return `<span class="gnw-chp ${game.kind}">${sv.replace(/ data-ch="live"/, ' data-ch="shop"')}</span>`;
     } catch (_) {
       return '<span class="gnw-chp"></span>';
     }
   }
-  return `<span class="gnw-tp"><i class="gnw-ttl">${esc2(i.name)}</i></span>`;
+  return `<span class="gnw-tp"><i class="gnw-ttl">${esc2(game.name)}</i></span>`;
 }

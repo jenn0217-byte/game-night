@@ -1,15 +1,15 @@
 /* a tap outside an own help sheet (.gp-sheet with a "-helpx" Got it) closes it instead of reaching what is underneath */
 document.addEventListener(
   'click',
-  e => {
-    const hx = document.querySelector('#view .gp-sheet>.row.gphf>[data-act$="-helpx"]');
+  event => {
+    const element = document.querySelector('#view .gp-sheet>.row.gphf>[data-act$="-helpx"]');
     // the attribute keeps hidden warm-up copies (no data-act) out
-    if (!hx || !hx.getClientRects().length) return;
-    const t = e.target;
-    if (t && t.closest && (t.closest('.gp-sheet') || t.closest('#modal'))) return;
-    e.stopPropagation();
-    e.preventDefault();
-    hx.click();
+    if (!element || !element.getClientRects().length) return;
+    const target = event.target;
+    if (target && target.closest && (target.closest('.gp-sheet') || target.closest('#modal'))) return;
+    event.stopPropagation();
+    event.preventDefault();
+    element.click();
   },
   true,
 );

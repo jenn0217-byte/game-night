@@ -9,55 +9,57 @@ if (P) {
     ['#17665F', '#3DB59C', '#D5F5C9'],
   ];
 
-  const topOf = (S, i) => S.H - S.TH * (i + 1) + S.y - S.TH * 1.2;
-  P.hud = S => (S.score >= 150 ? '3 stars' : S.score >= 100 ? '2 stars' : S.score >= 50 ? '1 star' : 'Star at 50');
-  P.tapTile = function (S, p) {
-    const lane = Math.max(0, Math.min(3, Math.floor(p.x / 25))),
-      i = S.next,
-      ty = topOf(S, i),
-      pad = S.started ? S.TH * 0.3 : 0;
-    if (p.y >= ty - pad && p.y <= ty + S.TH + pad && lane === S.rows[i % S.rows.length]) {
-      S.hit[i] = performance.now();
-      S.next++;
-      S.score++;
-      S.started = true;
-      const n = PT_SONG[i % PT_SONG.length];
+  const topOf = (state, i) => state.H - state.TH * (i + 1) + state.y - state.TH * 1.2;
+  P.hud = state =>
+    state.score >= 150 ? '3 stars' : state.score >= 100 ? '2 stars' : state.score >= 50 ? '1 star' : 'Star at 50';
+  P.tapTile = function (state, touch) {
+    const lane = Math.max(0, Math.min(3, Math.floor(touch.x / 25))),
+      next = state.next,
+      ty = topOf(state, next),
+      pad = state.started ? state.TH * 0.3 : 0;
+    if (touch.y >= ty - pad && touch.y <= ty + state.TH + pad && lane === state.rows[next % state.rows.length]) {
+      state.hit[next] = performance.now();
+      state.next++;
+      state.score++;
+      state.started = true;
+      const n = PT_SONG[next % PT_SONG.length];
       fx('note', { pitch: Math.pow(2, [0, 2, 4, 5, 7, 9, 11][n] / 12) });
       buzz(8);
       const cx = lane * 25 + 12.5;
-      burst(S, cx, p.y, 6, ['#fff', '#FFD3E4', '#FF7DB0'], 30, { up: 1, r: 0.8, l: 0.5 });
-      (S.note || (S.note = [])).push({
+      burst(state, cx, touch.y, 6, ['#fff', '#FFD3E4', '#FF7DB0'], 30, { up: 1, r: 0.8, l: 0.5 });
+      (state.note || (state.note = [])).push({
         x: cx + (Math.random() - 0.5) * 8,
-        y: p.y - 4,
+        y: touch.y - 4,
         t: performance.now(),
-        k: i % 2,
+        k: next % 2,
       });
-      if (S.score === 50 || S.score === 100 || S.score === 150) {
-        S.starT = performance.now();
-        arcPop(S, '★ ' + S.score + ' tiles!', 50, S.H * 0.36, '#FFD25E', true);
-        burst(S, 50, S.H * 0.36, 26, ['#FFD25E', '#fff', '#FF7DB0'], 46, { s: 1, l: 0.9 });
+      if (state.score === 50 || state.score === 100 || state.score === 150) {
+        state.starT = performance.now();
+        arcPop(state, '★ ' + state.score + ' tiles!', 50, state.H * 0.36, '#FFD25E', true);
+        burst(state, 50, state.H * 0.36, 26, ['#FFD25E', '#fff', '#FF7DB0'], 46, { s: 1, l: 0.9 });
         fx('note', { pitch: 2 });
         buzz([15, 30, 15]);
       }
-      if (S.next >= S.rows.length - 6) for (let k = 0; k < 20; k++) S.rows.push(Math.floor(S.rnd() * 4));
-    } else if (!S.started)
+      if (state.next >= state.rows.length - 6)
+        for (let k = 0; k < 20; k++) state.rows.push(Math.floor(state.rnd() * 4));
+    } else if (!state.started)
       return; // nothing is lost before the first tile
     else {
-      S.over = true;
-      S.miss = { lane, y: p.y, t: performance.now() };
-      shake(S, 4);
+      state.over = true;
+      state.miss = { lane, y: touch.y, t: performance.now() };
+      shake(state, 4);
       fx('clank');
       buzz(40);
     }
   };
-  P.stepTiles = function (S, dt) {
-    if (!S.started) return;
-    S.sp = Math.min(S.H * 2.4, S.sp + dt * S.H * 0.04);
-    S.y += S.sp * dt;
-    if (topOf(S, S.next) > S.H) {
-      S.over = true;
-      S.late = { t: performance.now(), y: S.y };
-      shake(S, 4);
+  P.stepTiles = function (state, dt) {
+    if (!state.started) return;
+    state.sp = Math.min(state.H * 2.4, state.sp + dt * state.H * 0.04);
+    state.y += state.sp * dt;
+    if (topOf(state, state.next) > state.H) {
+      state.over = true;
+      state.late = { t: performance.now(), y: state.y };
+      shake(state, 4);
       fx('clank');
       buzz(40);
     }
@@ -77,382 +79,382 @@ if (P) {
 
     P.how =
       'Dark tiles slide down four lanes. Tap each one before it reaches the bottom. Hold the long ones. It speeds up.';
-    const KB = 17,
-      LEN = (S, i) => {
-        const L = S.lg || (S.lg = []);
-        for (let k = L.length; k < S.rows.length - 1; k++) {
+    const keyboardTop = 17,
+      LEN = (state, i) => {
+        const L = state.lg || (state.lg = []);
+        for (let count = L.length; count < state.rows.length - 1; count++) {
           const on =
-            k > 7 &&
-            !L[k - 1] &&
-            !L[k - 2] &&
-            (k * 7919 + S.rows[k] * 31 + S.rows[k + 1] * 17 + S.rows[k - 1] * 5) % 6 === 0;
-          if (on) S.rows[k + 1] = S.rows[k];
-          L[k] = on ? 1 : 0;
+            count > 7 &&
+            !L[count - 1] &&
+            !L[count - 2] &&
+            (count * 7919 + state.rows[count] * 31 + state.rows[count + 1] * 17 + state.rows[count - 1] * 5) % 6 === 0;
+          if (on) state.rows[count + 1] = state.rows[count];
+          L[count] = on ? 1 : 0;
         }
         return L[i];
       },
-      key = (S, l) => {
-        (S.pr || (S.pr = [0, 0, 0, 0]))[l] = performance.now();
-        S.bop = performance.now();
-        S.bl = l;
+      key = (state, l) => {
+        (state.pr || (state.pr = [0, 0, 0, 0]))[l] = performance.now();
+        state.bop = performance.now();
+        state.bl = l;
       },
-      star5 = (c, x, y, r) => {
-        c.beginPath();
+      star5 = (ctx, x, y, r) => {
+        ctx.beginPath();
         for (let j = 0; j < 10; j++) {
           const q = j % 2 ? r * 0.45 : r,
             a = -Math.PI / 2 + (j * Math.PI) / 5;
-          c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+          ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
         }
-        c.closePath();
-        c.fill();
+        ctx.closePath();
+        ctx.fill();
       };
 
-    P.down = function (S, p) {
-      LEN(S, 0);
-      const i = S.next,
-        sc = S.score,
+    P.down = function (state, p) {
+      LEN(state, 0);
+      const next = state.next,
+        score = state.score,
         lane = Math.max(0, Math.min(3, Math.floor(p.x / 25)));
-      P.tapTile(S, p);
-      if (S.score > sc) {
-        key(S, lane);
-        if (LEN(S, i) && S.next === i + 1) S.hd = { i: i + 1, l: lane, y: p.y };
+      P.tapTile(state, p);
+      if (state.score > score) {
+        key(state, lane);
+        if (LEN(state, next) && state.next === next + 1) state.hd = { i: next + 1, l: lane, y: p.y };
       }
     };
-    P.move = function (S, p) {
-      if (S.hd) {
-        if (Math.abs(p.x - (S.hd.l * 25 + 12.5)) > 20) S.hd = null;
-        else S.hd.y = p.y;
+    P.move = function (state, p) {
+      if (state.hd) {
+        if (Math.abs(p.x - (state.hd.l * 25 + 12.5)) > 20) state.hd = null;
+        else state.hd.y = p.y;
       }
     };
-    P.up = function (S) {
-      S.hd = null;
+    P.up = function (state) {
+      state.hd = null;
     };
-    P.step = function (S, dt) {
-      LEN(S, 0);
-      const h = S.hd;
-      if (h && S.started && !S.over && S.next === h.i) {
-        const y = topOf(S, h.i) + S.TH * 0.5;
-        if (y >= Math.min(h.y, S.H - KB - 4)) {
-          S.hd = null;
-          const sc = S.score;
-          P.tapTile(S, { x: h.l * 25 + 12.5, y: topOf(S, h.i) + S.TH * 0.5 });
-          if (S.score > sc) {
-            key(S, h.l);
-            S.lhit = S.lhit || {};
-            S.lhit[h.i] = 1;
-            arcPop(S, 'Held!', h.l * 25 + 12.5, Math.max(34, topOf(S, h.i)), '#fff');
+    P.step = function (state, dt) {
+      LEN(state, 0);
+      const head = state.hd;
+      if (head && state.started && !state.over && state.next === head.i) {
+        const y = topOf(state, head.i) + state.TH * 0.5;
+        if (y >= Math.min(head.y, state.H - keyboardTop - 4)) {
+          state.hd = null;
+          const score = state.score;
+          P.tapTile(state, { x: head.l * 25 + 12.5, y: topOf(state, head.i) + state.TH * 0.5 });
+          if (state.score > score) {
+            key(state, head.l);
+            state.lhit = state.lhit || {};
+            state.lhit[head.i] = 1;
+            arcPop(state, 'Held!', head.l * 25 + 12.5, Math.max(34, topOf(state, head.i)), '#fff');
           }
         }
       }
-      P.stepTiles(S, dt);
+      P.stepTiles(state, dt);
     };
-    P.draw = function (c, S, t) {
-      const H = S.H,
-        TH = S.TH,
-        dt = tick(S, t),
+    P.draw = function (ctx, state, t) {
+      const height = state.H,
+        tileHeight = state.TH,
+        dt = tick(state, t),
         T = t / 1000,
-        lv = Math.floor(S.score / 50) % 4,
-        FY = H * 0.74;
-      LEN(S, 0);
-      if (window.ArcadeScenery && ArcadeScenery.on.piano) ArcadeScenery.piano(c, S, t, FY);
+        lv = Math.floor(state.score / 50) % 4,
+        lineY = height * 0.74;
+      LEN(state, 0);
+      if (window.ArcadeScenery && ArcadeScenery.on.piano) ArcadeScenery.piano(ctx, state, t, lineY);
       else
-        c.drawImage(
-          still(S, 'pianoB' + lv, g => {
+        ctx.drawImage(
+          still(state, 'pianoB' + lv, game => {
             const G = CONCERTS[lv],
-              q = g.createLinearGradient(0, 0, 0, H);
-            q.addColorStop(0, G[0]);
-            q.addColorStop(0.62, G[1]);
-            q.addColorStop(1, G[2]);
-            g.fillStyle = q;
-            g.fillRect(0, 0, 100, H);
+              gradient = game.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, G[0]);
+            gradient.addColorStop(0.62, G[1]);
+            gradient.addColorStop(1, G[2]);
+            game.fillStyle = gradient;
+            game.fillRect(0, 0, 100, height);
             for (const [x, a] of [
               [12, 0.22],
               [50, 0],
               [88, -0.22],
             ]) {
-              const s = g.createLinearGradient(0, 0, 0, H * 0.8);
-              s.addColorStop(0, 'rgba(255,255,255,.3)');
-              s.addColorStop(1, 'rgba(255,255,255,0)');
-              g.fillStyle = s;
-              g.beginPath();
-              g.moveTo(x - 3, 0);
-              g.lineTo(x + 3, 0);
-              g.lineTo(x + 17 + a * 110, H * 0.8);
-              g.lineTo(x - 17 + a * 110, H * 0.8);
-              g.fill();
+              const gradient = game.createLinearGradient(0, 0, 0, height * 0.8);
+              gradient.addColorStop(0, 'rgba(255,255,255,.3)');
+              gradient.addColorStop(1, 'rgba(255,255,255,0)');
+              game.fillStyle = gradient;
+              game.beginPath();
+              game.moveTo(x - 3, 0);
+              game.lineTo(x + 3, 0);
+              game.lineTo(x + 17 + a * 110, height * 0.8);
+              game.lineTo(x - 17 + a * 110, height * 0.8);
+              game.fill();
             }
-            g.fillStyle = 'rgba(255,255,255,.5)';
+            game.fillStyle = 'rgba(255,255,255,.5)';
             for (let i = 0; i < 34; i++) {
-              g.globalAlpha = 0.2 + ((i * 7) % 5) * 0.12;
-              g.beginPath();
-              g.arc((i * 37.3) % 100, ((i * 61.7) % H) * 0.7, 0.3 + (i % 3) * 0.22, 0, 7);
-              g.fill();
+              game.globalAlpha = 0.2 + ((i * 7) % 5) * 0.12;
+              game.beginPath();
+              game.arc((i * 37.3) % 100, ((i * 61.7) % height) * 0.7, 0.3 + (i % 3) * 0.22, 0, 7);
+              game.fill();
             }
-            g.globalAlpha = 1;
+            game.globalAlpha = 1;
             // the round stage
-            g.fillStyle = 'rgba(40,14,70,.28)';
-            g.beginPath();
-            g.ellipse(50, FY + 5, 47, 11, 0, 0, 7);
-            g.fill();
-            const f = g.createLinearGradient(0, FY - 9, 0, FY + 9);
+            game.fillStyle = 'rgba(40,14,70,.28)';
+            game.beginPath();
+            game.ellipse(50, lineY + 5, 47, 11, 0, 0, 7);
+            game.fill();
+            const f = game.createLinearGradient(0, lineY - 9, 0, lineY + 9);
             f.addColorStop(0, 'rgba(255,255,255,.78)');
             f.addColorStop(1, 'rgba(255,255,255,.34)');
-            g.fillStyle = f;
-            g.beginPath();
-            g.ellipse(50, FY, 45, 9.5, 0, 0, 7);
-            g.fill();
+            game.fillStyle = f;
+            game.beginPath();
+            game.ellipse(50, lineY, 45, 9.5, 0, 0, 7);
+            game.fill();
           }),
           0,
           0,
           100,
-          H,
+          height,
         );
       /* your character keeps the beat, leaning to the key you hit */
       {
-        const b = S.bop ? Math.min(1, (t - S.bop) / 260) : 1,
+        const b = state.bop ? Math.min(1, (t - state.bop) / 260) : 1,
           k = 1 - b,
-          sw = S.started ? (S.bl == null ? 1.5 : S.bl) - 1.5 : Math.sin(T * 2),
-          up = S.started ? Math.sin(b * Math.PI) * 7 : Math.abs(Math.sin(T * 3)) * 2,
+          sw = state.started ? (state.bl == null ? 1.5 : state.bl) - 1.5 : Math.sin(T * 2),
+          up = state.started ? Math.sin(b * Math.PI) * 7 : Math.abs(Math.sin(T * 3)) * 2,
           w = 86,
-          i9 = sfImgBB(me, S.over ? 'pout' : S.started ? 'cheer' : 'happy'),
-          im = i9 && i9._h ? (S.im9 = i9) : S.im9;
-        if (!S.pl9) {
-          S.pl9 = 1;
+          i9 = sfImgBB(me, state.over ? 'pout' : state.started ? 'cheer' : 'happy'),
+          im = i9 && i9._h ? (state.im9 = i9) : state.im9;
+        if (!state.pl9) {
+          state.pl9 = 1;
           sfImgBB(me, 'cheer');
           sfImgBB(me, 'pout');
         }
         if (im && im._h) {
           const h = (w * im._h) / 200;
-          c.save();
-          c.globalAlpha = 0.22;
-          c.fillStyle = '#28104A';
-          c.beginPath();
-          c.ellipse(50 + sw * 3, FY, 14 - up * 0.5, 3, 0, 0, 7);
-          c.fill();
-          c.globalAlpha = 1;
-          c.translate(50 + sw * 3, FY - up);
-          c.rotate(sw * 0.07 * (0.4 + k));
-          c.scale(1 + k * 0.05, 1 - k * 0.06);
-          c.drawImage(im, -w / 2, -h * 0.775, w, h);
-          c.restore();
+          ctx.save();
+          ctx.globalAlpha = 0.22;
+          ctx.fillStyle = '#28104A';
+          ctx.beginPath();
+          ctx.ellipse(50 + sw * 3, lineY, 14 - up * 0.5, 3, 0, 0, 7);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.translate(50 + sw * 3, lineY - up);
+          ctx.rotate(sw * 0.07 * (0.4 + k));
+          ctx.scale(1 + k * 0.05, 1 - k * 0.06);
+          ctx.drawImage(im, -w / 2, -h * 0.775, w, h);
+          ctx.restore();
         }
       }
       /* lanes: a light veil so the dark tiles read first */
       for (let l = 0; l < 4; l++) {
-        const a = S.pr ? Math.max(0, 1 - (t - S.pr[l]) / 260) : 0;
-        c.fillStyle = l % 2 ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.3)';
-        c.fillRect(l * 25, 0, 25, H);
+        const a = state.pr ? Math.max(0, 1 - (t - state.pr[l]) / 260) : 0;
+        ctx.fillStyle = l % 2 ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.3)';
+        ctx.fillRect(l * 25, 0, 25, height);
         if (a > 0) {
-          const g = c.createLinearGradient(0, H * 0.35, 0, H);
-          g.addColorStop(0, 'rgba(255,125,176,0)');
-          g.addColorStop(1, `rgba(255,125,176,${0.75 * a})`);
-          c.fillStyle = g;
-          c.fillRect(l * 25, H * 0.35, 25, H * 0.65);
+          const gradient = ctx.createLinearGradient(0, height * 0.35, 0, height);
+          gradient.addColorStop(0, 'rgba(255,125,176,0)');
+          gradient.addColorStop(1, `rgba(255,125,176,${0.75 * a})`);
+          ctx.fillStyle = gradient;
+          ctx.fillRect(l * 25, height * 0.35, 25, height * 0.65);
         }
       }
-      c.fillStyle = 'rgba(255,255,255,.55)';
-      for (let x = 25; x < 100; x += 25) c.fillRect(x - 0.15, 0, 0.3, H);
-      c.save();
-      shaken(c, S, dt);
-      if (S.late) {
-        const e = Math.min(1, (t - S.late.t) / 320);
-        S.y = S.late.y - TH * 1.25 * (1 - Math.pow(1 - e, 3));
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      for (let x = 25; x < 100; x += 25) ctx.fillRect(x - 0.15, 0, 0.3, height);
+      ctx.save();
+      shaken(ctx, state, dt);
+      if (state.late) {
+        const e = Math.min(1, (t - state.late.t) / 320);
+        state.y = state.late.y - tileHeight * 1.25 * (1 - Math.pow(1 - e, 3));
       }
       const dark = (x, y, w, h, bad, next) => {
-        c.fillStyle = 'rgba(30,14,60,.3)';
-        c.beginPath();
-        c.roundRect(x + 0.4, y + 1.8, w, h, 3);
-        c.fill();
-        const g = c.createLinearGradient(0, y, 0, y + h);
-        g.addColorStop(0, bad ? '#FF7C86' : '#565B78');
-        g.addColorStop(Math.min(0.2, 8 / h), bad ? '#EF4056' : '#2A2D3A');
-        g.addColorStop(1, bad ? '#C91F3D' : '#141620');
-        c.fillStyle = g;
-        c.beginPath();
-        c.roundRect(x, y, w, h, 3);
-        c.fill();
-        c.strokeStyle = next ? '#FF7DB0' : 'rgba(255,255,255,.55)';
-        c.lineWidth = next ? 1.1 : 0.45;
-        c.stroke();
-        c.fillStyle = 'rgba(255,255,255,.2)';
-        c.beginPath();
-        c.roundRect(x + 1.5, y + 1.2, w - 3, 2.2, 1.1);
-        c.fill();
+        ctx.fillStyle = 'rgba(30,14,60,.3)';
+        ctx.beginPath();
+        ctx.roundRect(x + 0.4, y + 1.8, w, h, 3);
+        ctx.fill();
+        const gradient = ctx.createLinearGradient(0, y, 0, y + h);
+        gradient.addColorStop(0, bad ? '#FF7C86' : '#565B78');
+        gradient.addColorStop(Math.min(0.2, 8 / h), bad ? '#EF4056' : '#2A2D3A');
+        gradient.addColorStop(1, bad ? '#C91F3D' : '#141620');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 3);
+        ctx.fill();
+        ctx.strokeStyle = next ? '#FF7DB0' : 'rgba(255,255,255,.55)';
+        ctx.lineWidth = next ? 1.1 : 0.45;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.2)';
+        ctx.beginPath();
+        ctx.roundRect(x + 1.5, y + 1.2, w - 3, 2.2, 1.1);
+        ctx.fill();
       };
-      for (let i = Math.max(0, S.next - 6); i < S.next + 8; i++) {
-        const y = topOf(S, i);
-        if (y > H || y + TH < 0) continue;
-        const l = S.rows[i % S.rows.length],
-          x = l * 25 + 0.9,
+      for (let i = Math.max(0, state.next - 6); i < state.next + 8; i++) {
+        const y = topOf(state, i);
+        if (y > height || y + tileHeight < 0) continue;
+        const row = state.rows[i % state.rows.length],
+          x = row * 25 + 0.9,
           w = 23.2,
-          h = TH - 1.3,
-          hit = S.hit[i],
-          lg = LEN(S, i),
-          tail = i > 0 && LEN(S, i - 1);
+          h = tileHeight - 1.3,
+          hit = state.hit[i],
+          lg = LEN(state, i),
+          tail = i > 0 && LEN(state, i - 1);
         if (hit) {
           if (tail || lg) continue;
           const e = Math.min(1, (t - hit) / 260);
-          c.globalAlpha = (1 - e) * 0.9;
-          c.fillStyle = '#fff';
-          c.beginPath();
-          c.roundRect(x + e * 1.2, y + 0.6 + e * 1.2, w - e * 2.4, h - e * 2.4, 3);
-          c.fill();
+          ctx.globalAlpha = (1 - e) * 0.9;
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.roundRect(x + e * 1.2, y + 0.6 + e * 1.2, w - e * 2.4, h - e * 2.4, 3);
+          ctx.fill();
           if (e < 1) {
-            c.strokeStyle = `rgba(255,255,255,${1 - e})`;
-            c.lineWidth = 1;
-            c.beginPath();
-            c.roundRect(x - e * 3, y + 0.6 - e * 3, w + e * 6, h + e * 6, 4);
-            c.stroke();
+            ctx.strokeStyle = `rgba(255,255,255,${1 - e})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(x - e * 3, y + 0.6 - e * 3, w + e * 6, h + e * 6, 4);
+            ctx.stroke();
           }
-          c.globalAlpha = 1;
+          ctx.globalAlpha = 1;
           continue;
         }
-        const bad = S.late && i === S.next && Math.floor((t - S.late.t) / 130) % 2 === 0;
-        if (tail && !S.hit[i - 1]) continue; // drawn with its first half
+        const bad = state.late && i === state.next && Math.floor((t - state.late.t) / 130) % 2 === 0;
+        if (tail && !state.hit[i - 1]) continue; // drawn with its first half
         if (lg) {
-          const y2 = topOf(S, i + 1);
-          dark(x, y2 + 0.6, w, TH * 2 - 1.3, bad, i === S.next);
-          c.fillStyle = '#FF9CC6';
-          c.beginPath();
-          c.roundRect(x + w / 2 - 0.8, y2 + TH * 0.42, 1.6, TH * 1.05, 0.8);
-          c.fill();
-          c.beginPath();
-          c.arc(x + w / 2, y2 + TH * 1.5, 3.1, 0, 7);
-          c.fill();
-          c.fillStyle = '#fff';
-          star5(c, x + w / 2, y2 + TH * 0.36, 3);
+          const y2 = topOf(state, i + 1);
+          dark(x, y2 + 0.6, w, tileHeight * 2 - 1.3, bad, i === state.next);
+          ctx.fillStyle = '#FF9CC6';
+          ctx.beginPath();
+          ctx.roundRect(x + w / 2 - 0.8, y2 + tileHeight * 0.42, 1.6, tileHeight * 1.05, 0.8);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x + w / 2, y2 + tileHeight * 1.5, 3.1, 0, 7);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          star5(ctx, x + w / 2, y2 + tileHeight * 0.36, 3);
           continue;
         }
         if (tail) {
-          const on = S.hd && S.hd.i === i;
-          dark(x, y + 0.6, w, on ? h + TH * 0.5 : h, bad, i === S.next);
+          const on = state.hd && state.hd.i === i;
+          dark(x, y + 0.6, w, on ? h + tileHeight * 0.5 : h, bad, i === state.next);
           if (on) {
-            const g = c.createLinearGradient(0, y, 0, y + h + TH * 0.5);
-            g.addColorStop(0, 'rgba(255,125,176,.15)');
-            g.addColorStop(1, 'rgba(255,125,176,.95)');
-            c.fillStyle = g;
-            c.beginPath();
-            c.roundRect(x, y + 0.6, w, h + TH * 0.5, 3);
-            c.fill();
+            const gradient = ctx.createLinearGradient(0, y, 0, y + h + tileHeight * 0.5);
+            gradient.addColorStop(0, 'rgba(255,125,176,.15)');
+            gradient.addColorStop(1, 'rgba(255,125,176,.95)');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(x, y + 0.6, w, h + tileHeight * 0.5, 3);
+            ctx.fill();
             if (Math.random() < 0.4)
-              burst(S, l * 25 + 12.5, Math.min(S.hd.y, H - KB), 1, ['#fff', '#FFD3E4'], 26, {
+              burst(state, row * 25 + 12.5, Math.min(state.hd.y, height - keyboardTop), 1, ['#fff', '#FFD3E4'], 26, {
                 up: 1,
                 r: 0.7,
                 l: 0.4,
               });
           }
-          c.fillStyle = '#fff';
-          star5(c, x + w / 2, y + TH * 0.36, 3 * (on ? 1.25 + Math.sin(T * 14) * 0.12 : 1));
+          ctx.fillStyle = '#fff';
+          star5(ctx, x + w / 2, y + tileHeight * 0.36, 3 * (on ? 1.25 + Math.sin(T * 14) * 0.12 : 1));
           continue;
         }
-        dark(x, y + 0.6, w, h, bad, i === S.next);
-        if (i === S.next && !S.started)
-          arcTxt(c, 'START', l * 25 + 12.5, y + TH / 2, 4.6 * (1 + Math.sin(T * 5) * 0.05), '#fff');
+        dark(x, y + 0.6, w, h, bad, i === state.next);
+        if (i === state.next && !state.started)
+          arcTxt(ctx, 'START', row * 25 + 12.5, y + tileHeight / 2, 4.6 * (1 + Math.sin(T * 5) * 0.05), '#fff');
       }
-      if (S.miss) {
-        const e = (t - S.miss.t) / 1000;
-        c.fillStyle = `rgba(239,64,86,${Math.floor(e * 8) % 2 ? 0.35 : 0.7})`;
-        c.beginPath();
-        c.roundRect(S.miss.lane * 25 + 0.9, S.miss.y - TH / 2, 23.2, TH, 2.8);
-        c.fill();
-        c.strokeStyle = '#fff';
-        c.lineWidth = 1.6;
-        c.lineCap = 'round';
-        const X = S.miss.lane * 25 + 12.5;
-        c.beginPath();
-        c.moveTo(X - 4, S.miss.y - 4);
-        c.lineTo(X + 4, S.miss.y + 4);
-        c.moveTo(X + 4, S.miss.y - 4);
-        c.lineTo(X - 4, S.miss.y + 4);
-        c.stroke();
+      if (state.miss) {
+        const e = (t - state.miss.t) / 1000;
+        ctx.fillStyle = `rgba(239,64,86,${Math.floor(e * 8) % 2 ? 0.35 : 0.7})`;
+        ctx.beginPath();
+        ctx.roundRect(state.miss.lane * 25 + 0.9, state.miss.y - tileHeight / 2, 23.2, tileHeight, 2.8);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        const X = state.miss.lane * 25 + 12.5;
+        ctx.beginPath();
+        ctx.moveTo(X - 4, state.miss.y - 4);
+        ctx.lineTo(X + 4, state.miss.y + 4);
+        ctx.moveTo(X + 4, state.miss.y - 4);
+        ctx.lineTo(X - 4, state.miss.y + 4);
+        ctx.stroke();
       }
       /* the keys */
       {
-        const y = H - KB;
-        c.fillStyle = 'rgba(30,10,50,.35)';
-        c.fillRect(0, y - 2.4, 100, 3);
-        c.fillStyle = '#E2468A';
-        c.fillRect(0, y - 1.4, 100, KB + 1.4);
-        c.fillStyle = '#FF9CC6';
-        c.fillRect(0, y - 1.4, 100, 0.6);
+        const y = height - keyboardTop;
+        ctx.fillStyle = 'rgba(30,10,50,.35)';
+        ctx.fillRect(0, y - 2.4, 100, 3);
+        ctx.fillStyle = '#E2468A';
+        ctx.fillRect(0, y - 1.4, 100, keyboardTop + 1.4);
+        ctx.fillStyle = '#FF9CC6';
+        ctx.fillRect(0, y - 1.4, 100, 0.6);
         for (let l = 0; l < 4; l++) {
-          const a = S.pr ? Math.max(0, 1 - (t - S.pr[l]) / 220) : 0,
-            on = S.hd && S.hd.l === l ? 1 : a,
+          const a = state.pr ? Math.max(0, 1 - (t - state.pr[l]) / 220) : 0,
+            on = state.hd && state.hd.l === l ? 1 : a,
             d = on * 1.8;
-          c.fillStyle = '#B9A9C9';
-          c.beginPath();
-          c.roundRect(l * 25 + 0.4, y, 24.2, KB + 4, [0, 0, 2.4, 2.4]);
-          c.fill();
-          const g = c.createLinearGradient(0, y, 0, H);
-          g.addColorStop(0, on > 0.05 ? '#FFD3E4' : '#FFFFFF');
-          g.addColorStop(1, on > 0.05 ? '#FF9CC6' : '#F1EAF6');
-          c.fillStyle = g;
-          c.beginPath();
-          c.roundRect(l * 25 + 0.4, y, 24.2, KB - 3.2 + d, [0, 0, 2.4, 2.4]);
-          c.fill();
+          ctx.fillStyle = '#B9A9C9';
+          ctx.beginPath();
+          ctx.roundRect(l * 25 + 0.4, y, 24.2, keyboardTop + 4, [0, 0, 2.4, 2.4]);
+          ctx.fill();
+          const gradient = ctx.createLinearGradient(0, y, 0, height);
+          gradient.addColorStop(0, on > 0.05 ? '#FFD3E4' : '#FFFFFF');
+          gradient.addColorStop(1, on > 0.05 ? '#FF9CC6' : '#F1EAF6');
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.roundRect(l * 25 + 0.4, y, 24.2, keyboardTop - 3.2 + d, [0, 0, 2.4, 2.4]);
+          ctx.fill();
         }
         for (const x of [25, 50, 75]) {
-          const g = c.createLinearGradient(0, y, 0, y + 9);
-          g.addColorStop(0, '#4A4E66');
-          g.addColorStop(1, '#171923');
-          c.fillStyle = 'rgba(30,14,60,.25)';
-          c.beginPath();
-          c.roundRect(x - 3.6, y, 8, 9.6, [0, 0, 1.6, 1.6]);
-          c.fill();
-          c.fillStyle = g;
-          c.beginPath();
-          c.roundRect(x - 4, y, 8, 8.8, [0, 0, 1.6, 1.6]);
-          c.fill();
-          c.fillStyle = 'rgba(255,255,255,.22)';
-          c.fillRect(x - 2.8, y + 0.6, 1.2, 6.4);
+          const gradient = ctx.createLinearGradient(0, y, 0, y + 9);
+          gradient.addColorStop(0, '#4A4E66');
+          gradient.addColorStop(1, '#171923');
+          ctx.fillStyle = 'rgba(30,14,60,.25)';
+          ctx.beginPath();
+          ctx.roundRect(x - 3.6, y, 8, 9.6, [0, 0, 1.6, 1.6]);
+          ctx.fill();
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.roundRect(x - 4, y, 8, 8.8, [0, 0, 1.6, 1.6]);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.22)';
+          ctx.fillRect(x - 2.8, y + 0.6, 1.2, 6.4);
         }
       }
-      if (S.note) {
-        for (const n of S.note) {
+      if (state.note) {
+        for (const n of state.note) {
           const e = (t - n.t) / 800;
           if (e > 1) continue;
-          c.globalAlpha = 1 - e;
-          c.fillStyle = '#fff';
+          ctx.globalAlpha = 1 - e;
+          ctx.fillStyle = '#fff';
           const x = n.x + Math.sin(e * 6) * 2,
             y = n.y - e * 22;
-          c.beginPath();
-          c.ellipse(x, y, 1.7, 1.25, -0.4, 0, 7);
-          c.fill();
-          c.fillRect(x + 1.2, y - 6.4, 0.6, 6.4);
-          c.beginPath();
-          c.moveTo(x + 1.2, y - 6.4);
-          c.quadraticCurveTo(x + 4.4, y - 5, x + 3.8, y - 2.6);
-          c.quadraticCurveTo(x + 3.4, y - 4.4, x + 1.2, y - 4.4);
-          c.fill();
+          ctx.beginPath();
+          ctx.ellipse(x, y, 1.7, 1.25, -0.4, 0, 7);
+          ctx.fill();
+          ctx.fillRect(x + 1.2, y - 6.4, 0.6, 6.4);
+          ctx.beginPath();
+          ctx.moveTo(x + 1.2, y - 6.4);
+          ctx.quadraticCurveTo(x + 4.4, y - 5, x + 3.8, y - 2.6);
+          ctx.quadraticCurveTo(x + 3.4, y - 4.4, x + 1.2, y - 4.4);
+          ctx.fill();
         }
-        c.globalAlpha = 1;
-        S.note = S.note.filter(n => t - n.t < 800);
+        ctx.globalAlpha = 1;
+        state.note = state.note.filter(n => t - n.t < 800);
       }
-      parts(c, S, dt);
-      c.restore();
+      parts(ctx, state, dt);
+      ctx.restore();
       const BY = 20,
-        pr = Math.min(1, S.score / 150);
-      c.fillStyle = 'rgba(42,45,58,.4)';
-      c.beginPath();
-      c.roundRect(14, BY, 72, 2.8, 1.4);
-      c.fill();
+        pr = Math.min(1, state.score / 150);
+      ctx.fillStyle = 'rgba(42,45,58,.4)';
+      ctx.beginPath();
+      ctx.roundRect(14, BY, 72, 2.8, 1.4);
+      ctx.fill();
       if (pr > 0) {
-        c.fillStyle = '#FF2D87';
-        c.beginPath();
-        c.roundRect(14, BY, Math.max(2.8, 72 * pr), 2.8, 1.4);
-        c.fill();
+        ctx.fillStyle = '#FF2D87';
+        ctx.beginPath();
+        ctx.roundRect(14, BY, Math.max(2.8, 72 * pr), 2.8, 1.4);
+        ctx.fill();
       }
       [50, 100, 150].forEach(v => {
         const x = 14 + (72 * v) / 150,
-          on = S.score >= v,
+          on = state.score >= v,
           pp =
-            on && S.starT && t - S.starT < 400 && v === Math.floor(S.score / 50) * 50
-              ? 1 + Math.sin(((t - S.starT) / 400) * Math.PI) * 0.7
+            on && state.starT && t - state.starT < 400 && v === Math.floor(state.score / 50) * 50
+              ? 1 + Math.sin(((t - state.starT) / 400) * Math.PI) * 0.7
               : 1;
-        c.fillStyle = 'rgba(42,45,58,.4)';
-        star(c, x, BY + 1.9, 3.4 * pp);
-        c.fillStyle = on ? '#FFD25E' : '#fff';
-        star(c, x, BY + 1.4, 3 * pp);
+        ctx.fillStyle = 'rgba(42,45,58,.4)';
+        star(ctx, x, BY + 1.9, 3.4 * pp);
+        ctx.fillStyle = on ? '#FFD25E' : '#fff';
+        star(ctx, x, BY + 1.4, 3 * pp);
       });
     };
   }

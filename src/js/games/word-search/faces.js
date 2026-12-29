@@ -3,96 +3,102 @@
   const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {}),
     WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {}),
     WordSearchFaces = (window.WordSearchFaces = window.WordSearchFaces || {});
-  const P = () => performance.now(),
-    q = s => document.querySelector(s),
-    RM = () => {
+  const clock = () => performance.now(),
+    find = s => document.querySelector(s),
+    reducedMotion = () => {
       return !!LESS_MOTION;
     };
   const fx = (k, o) => {
     if (!document.hidden) playEffect(k, o);
   };
   const buzz = p => {
-    const ua = navigator.userActivation;
-    if (ua && !ua.hasBeenActive) return;
+    const userActivation = navigator.userActivation;
+    if (userActivation && !userActivation.hasBeenActive) return;
     if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
   };
-  const scene = () => q('#view>.wgw.ws.wsc');
-  const at = (an, el) => {
+  const scene = () => find('#view>.wgw.ws.wsc');
+  const seekTo = (an, el) => {
     attempt(() => (an.currentTime = el));
   };
   /*
    * one frame loop for everything that starts a little later (letters of a wave, capsule pulses):
    * each start is its own small job
    */
-  const SQ = [];
+  const queue = [];
   let sraf = 0;
   function soon(ms, fn) {
-    SQ.push({ t: P() + ms, fn, G: ui.g });
+    queue.push({ t: clock() + ms, fn, G: ui.g });
     if (!sraf) {
       sraf = 1;
       requestAnimationFrame(stick);
     }
   }
   function stick() {
-    const t = P();
+    const t = clock();
     let k = 0;
-    for (let i = 0; i < SQ.length; i++) {
-      const e = SQ[i];
+    for (let i = 0; i < queue.length; i++) {
+      const e = queue[i];
       if (e.t > t) {
-        SQ[k++] = e;
+        queue[k++] = e;
         continue;
       }
       if (e.G === ui.g) attempt(() => e.fn());
     }
-    SQ.length = k;
+    queue.length = k;
     if (k) requestAnimationFrame(stick);
     else sraf = 0;
   }
 
   /* the view: end-of-game row in the HUD, tray untouched */
   let FOOT_OK = true;
-  const btnOn = g => ui.g.wseLive !== g.id || !!ui.g.wseBtn;
-  function doneFix(g, h) {
+  const btnOn = game => ui.g.wseLive !== game.id || !!ui.g.wseBtn;
+  function doneFix(game, html) {
     const A = '<div class="row wgrow">',
-      i = h.indexOf(A),
-      k = h.indexOf('<div class="wgmid">');
+      i = html.indexOf(A),
+      k = html.indexOf('<div class="wgmid">');
     let moved = false;
     if (i >= 0 && k >= 0 && k < i) {
-      const j = h.indexOf('</div>', i),
-        k2 = h.indexOf('</div><div class="wgav', k);
+      const j = html.indexOf('</div>', i),
+        k2 = html.indexOf('</div><div class="wgav', k);
       if (j > 0 && k2 > 0 && k2 < i) {
-        const foot = h.slice(i, j + 6);
-        h = h.slice(0, k2) + foot + h.slice(k2, i) + h.slice(j + 6);
+        const foot = html.slice(i, j + 6);
+        html = html.slice(0, k2) + foot + html.slice(k2, i) + html.slice(j + 6);
         moved = true;
       }
     }
     if (i >= 0 && !moved) {
       FOOT_OK = false;
-      return h;
+      return html;
     }
     FOOT_OK = true;
     const C = ui.g.wscFit;
-    if (C && C.gid === g.id) {
+    if (C && C.gid === game.id) {
       C.csD = C.cs;
-      h = h.replace(/--cs:[\d.]+;/, '--cs:' + C.cs + ';');
+      html = html.replace(/--cs:[\d.]+;/, '--cs:' + C.cs + ';');
     }
-    h = h
+    html = html
       .replace(' data-nc="1"', '')
-      .replace('data-st="done"', 'data-st="done" data-e="1"' + (btnOn(g) ? ' data-btn="1"' : ''));
-    if (g.resigned)
-      h = h.replace(
-        new RegExp('(<div class="wgav[^"]*" data-p="' + g.resigned + '">[\\s\\S]*?<small>)[^<]*(</small>)'),
+      .replace('data-st="done"', 'data-st="done" data-e="1"' + (btnOn(game) ? ' data-btn="1"' : ''));
+    if (game.resigned)
+      html = html.replace(
+        new RegExp('(<div class="wgav[^"]*" data-p="' + game.resigned + '">[\\s\\S]*?<small>)[^<]*(</small>)'),
         '$1resigned$2',
       );
-    ui.g.wscHtml = h;
-    return h;
+    ui.g.wscHtml = html;
+    return html;
   }
   /* the ready card is about to be replaced by the countdown: keep a copy to ease out */
-  function grabReady(g) {
+  function grabReady(game) {
     if (ui.g.wseGhost != null) return;
-    const w = scene();
-    if (!w || w.dataset.gid !== g.id || w.dataset.st !== 'ready' || WordSearchLayout.stOf(g) !== 'cd') return;
-    const o = w.querySelector('.wsover');
+    const element = scene();
+    if (
+      !element ||
+      element.dataset.gid !== game.id ||
+      element.dataset.st !== 'ready' ||
+      WordSearchLayout.stOf(game) !== 'cd'
+    )
+      return;
+    const o = element.querySelector('.wsover');
     if (!o) return;
     const c = o.cloneNode(true);
     c.querySelectorAll('[data-act]').forEach(b => {
@@ -103,23 +109,23 @@
     c.setAttribute('aria-hidden', 'true');
     ui.g.wseGhost = c;
   }
-  WordSearchStart.settleFit = g => {
-    if (g.status !== 'done' || !FOOT_OK) return;
+  WordSearchStart.settleFit = game => {
+    if (game.status !== 'done' || !FOOT_OK) return;
     const fit = ui.g.wscFit;
-    if (fit && fit.gid === g.id) fit.csD = fit.cs;
+    if (fit && fit.gid === game.id) fit.csD = fit.cs;
   };
-  wsOnHtml((html, g) => {
-    if (g.status === 'done') return doneFix(g, html);
-    grabReady(g);
+  wsOnHtml((html, game) => {
+    if (game.status === 'done') return doneFix(game, html);
+    grabReady(game);
     return html;
   });
   /* the fit keeps one chip size for the whole game */
   {
     around(wsFit, (next, ...args) => {
-      let g = null;
+      let game = null;
       attempt(() => {
-        g = cur();
-        if (FOOT_OK && g && g.type === 'ws' && g.status === 'done') {
+        game = cur();
+        if (FOOT_OK && game && game.type === 'ws' && game.status === 'done') {
           const C0 = ui.g.wscFit;
           if (C0 && C0.est && !C0.chk) C0.chk = 1;
         }
@@ -127,14 +133,14 @@
       const r = next(...args);
       attempt(() => {
         const C = ui.g.wscFit;
-        if (FOOT_OK && C && g && C.gid === g.id && C.csD !== C.cs) {
+        if (FOOT_OK && C && game && C.gid === game.id && C.csD !== C.cs) {
           C.csD = C.cs;
-          if (g.status === 'done') {
-            const w = scene();
-            if (w) {
-              w.style.setProperty('--cs', C.cs);
-              w.removeAttribute('data-nc');
-              w.styleSet = null;
+          if (game.status === 'done') {
+            const element = scene();
+            if (element) {
+              element.style.setProperty('--cs', C.cs);
+              element.removeAttribute('data-nc');
+              element.styleSet = null;
             }
           }
         }
@@ -144,23 +150,23 @@
   }
 
   /* faces */
-  const faceHtml = (p, m) => {
+  const faceHtml = (seat, m) => {
     const C = ui.g.wsbFace || (ui.g.wsbFace = {}),
-      k = p + '|' + (m || '');
-    return C[k] || (C[k] = CH.mini(p, m || ''));
+      k = seat + '|' + (m || '');
+    return C[k] || (C[k] = CH.mini(seat, m || ''));
   };
-  const ringOf = p => q(`.wgw.ws .wgav[data-p="${p}"] .ring`);
-  function putFace(p) {
+  const ringOf = p => find(`.wgw.ws .wgav[data-p="${p}"] .ring`);
+  function putFace(seat) {
     const M = ui.g.wsbMood || {},
-      s = M[p],
-      t = P(),
+      s = M[seat],
+      t = clock(),
       m = s && t >= s.t0 && t < s.until ? s.m : '',
-      av = q(`.wgw.ws .wgav[data-p="${p}"]`),
-      fc = av && av.querySelector('.chface');
+      element = find(`.wgw.ws .wgav[data-p="${seat}"]`),
+      fc = element && element.querySelector('.chface');
     if (!fc) return;
     if ((fc.dataset.m || '') !== m) {
-      if (window.WordSearchHud && WordSearchHud.face) WordSearchHud.face(fc, faceHtml(p, m), m);
-      else fc.innerHTML = faceHtml(p, m);
+      if (window.WordSearchHud && WordSearchHud.face) WordSearchHud.face(fc, faceHtml(seat, m), m);
+      else fc.innerHTML = faceHtml(seat, m);
       if (m) fc.dataset.m = m;
       else delete fc.dataset.m;
     }
@@ -216,55 +222,56 @@
     ],
   };
   function move(p, k) {
-    if (RM()) return;
-    const r = ringOf(p),
+    if (reducedMotion()) return;
+    const ring = ringOf(p),
       K = MOVE[k];
-    if (r && r.animate && K) attempt(() => r.animate(K[0], { duration: K[1], easing: 'ease-out' }));
+    if (ring && ring.animate && K) attempt(() => ring.animate(K[0], { duration: K[1], easing: 'ease-out' }));
   }
   /* a short reaction: mood for ms, plus a move */
   function react(p, m, ms, mv) {
     attempt(() => {
       const M = ui.g.wsbMood || (ui.g.wsbMood = {}),
-        t = P();
+        t = clock();
       if (m != null) {
         M[p] = { m, t0: t, until: t + ms };
         putFace(p);
-        const G0 = ui.g;
+        const game = ui.g;
         setTimeout(() => {
-          if (ui.g === G0) base(cur());
+          if (ui.g === game) base(cur());
         }, ms + 30);
       }
       if (mv) move(p, mv);
     });
   }
   /* the mood a face rests in: startled for the last 10 s, win / lose at the end */
-  function baseMood(g, p) {
-    if (!g) return '';
-    if (g.status === 'done') {
-      if (g.winner === 'tie') return '';
-      if (g.winner !== 'p1' && g.winner !== 'p2') return '';
-      const c = CH.get(p);
-      return g.winner === p ? c.win || 'cheer' : c.lose || 'pout';
+  function baseMood(game, seat) {
+    if (!game) return '';
+    if (game.status === 'done') {
+      if (game.winner === 'tie') return '';
+      if (game.winner !== 'p1' && game.winner !== 'p2') return '';
+      const c = CH.get(seat);
+      return game.winner === seat ? c.win || 'cheer' : c.lose || 'pout';
     }
-    if (ui.g.wseLow && g.status === 'active' && g.mode !== 'speed' && g.timer > 0 && !wsOver(g)) return 'shocked';
+    if (ui.g.wseLow && game.status === 'active' && game.mode !== 'speed' && game.timer > 0 && !wsOver(game))
+      return 'shocked';
     return '';
   }
-  function base(g) {
+  function base(game) {
     try {
-      if (!g || g.type !== 'ws' || !scene()) return;
+      if (!game || game.type !== 'ws' || !scene()) return;
       const M = ui.g.wsbMood || (ui.g.wsbMood = {}),
-        t = P();
-      for (const p of ['p1', 'p2']) {
-        const want = baseMood(g, p),
-          s = M[p];
+        t = clock();
+      for (const seat of ['p1', 'p2']) {
+        const want = baseMood(game, seat),
+          s = M[seat];
         if (s && !s.base && t < s.until) continue;
         if (want) {
-          if (!s || !s.base || s.m !== want) M[p] = { m: want, t0: 0, until: Infinity, base: 1 };
-        } else if (s) delete M[p];
-        putFace(p);
+          if (!s || !s.base || s.m !== want) M[seat] = { m: want, t0: 0, until: Infinity, base: 1 };
+        } else if (s) delete M[seat];
+        putFace(seat);
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   /* D's clock: `ws-lowtime` fires at 30 and at 10..1 whole seconds left */
@@ -283,15 +290,23 @@
   /* the same from this side, in case the event is missed (reload in the last seconds): a look every half second */
   setInterval(() => {
     if (route.screen !== 'game') return;
-    const g = cur();
-    if (!g || g.type !== 'ws' || g.status !== 'active' || g.mode === 'speed' || !(g.timer > 0) || !g.endsAt) return;
-    const left = g.endsAt - now();
+    const game = cur();
+    if (
+      !game ||
+      game.type !== 'ws' ||
+      game.status !== 'active' ||
+      game.mode === 'speed' ||
+      !(game.timer > 0) ||
+      !game.endsAt
+    )
+      return;
+    const left = game.endsAt - now();
     if (left > 0 && left <= 10000) {
-      const r = document.getElementById('ws-ring');
-      if (r && !r.classList.contains('low10')) r.classList.add('low10');
+      const element = document.getElementById('ws-ring');
+      if (element && !element.classList.contains('low10')) element.classList.add('low10');
       if (!ui.g.wseLow) {
         ui.g.wseLow = 1;
-        base(g);
+        base(game);
         move('p1', 'jolt');
         move('p2', 'jolt');
       }
@@ -310,28 +325,28 @@
 
   /* the board's own effects layer (banner, shade, flash) */
   function fxNode() {
-    const b = document.getElementById('ws-board') || document.getElementById('ws-bpre');
-    if (!b) return null;
-    let n = b.querySelector(':scope>.wse-fx');
-    if (!n) {
-      n = document.createElement('div');
-      n.className = 'wse-fx gnkeep';
-      n.setAttribute('aria-hidden', 'true');
-      n.innerHTML = '<i class="wse-shade"></i><i class="wse-flash"></i><div class="wse-ban"><b></b></div>';
-      b.appendChild(n);
+    const element = document.getElementById('ws-board') || document.getElementById('ws-bpre');
+    if (!element) return null;
+    let box = element.querySelector(':scope>.wse-fx');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'wse-fx gnkeep';
+      box.setAttribute('aria-hidden', 'true');
+      box.innerHTML = '<i class="wse-shade"></i><i class="wse-flash"></i><div class="wse-ban"><b></b></div>';
+      element.appendChild(box);
     }
-    return n;
+    return box;
   }
   function banApply() {
     const B = ui.g.wseBan,
-      n = B || q('#view .wse-fx .wse-ban.on') ? fxNode() : null;
-    if (!n) return;
-    const el = n.querySelector('.wse-ban');
-    const t = B ? P() - B.t0 : 1e9;
+      element = B || find('#view .wse-fx .wse-ban.on') ? fxNode() : null;
+    if (!element) return;
+    const el = element.querySelector('.wse-ban');
+    const t = B ? clock() - B.t0 : 1e9;
     if (!B || t >= B.ms + 220) {
       if (el.classList.contains('on')) {
         el.className = 'wse-ban';
-        el.getAnimations && el.getAnimations().forEach(a => a.cancel());
+        el.getAnimations && el.getAnimations().forEach(animation => animation.cancel());
       }
       if (B) ui.g.wseBan = null;
       return;
@@ -341,9 +356,9 @@
     el.className = 'wse-ban on ' + B.kind;
     el.firstChild.textContent = B.text;
     if (!el.animate) return;
-    el.getAnimations().forEach(a => a.cancel());
-    const rm = RM();
-    at(
+    el.getAnimations().forEach(animation => animation.cancel());
+    const rm = reducedMotion();
+    seekTo(
       el.animate(
         rm
           ? [{ opacity: 0 }, { opacity: 1 }]
@@ -356,7 +371,7 @@
       ),
       t,
     );
-    at(
+    seekTo(
       el.animate(
         rm
           ? [{ opacity: 1 }, { opacity: 0 }]
@@ -368,39 +383,39 @@
       ),
       t,
     );
-    const G0 = ui.g;
+    const game = ui.g;
     setTimeout(
       () => {
-        if (ui.g === G0) banApply();
+        if (ui.g === game) banApply();
       },
       Math.max(0, B.ms + 230 - t),
     );
   }
   function banner(text, kind, ms) {
-    ui.g.wseBan = { text, kind, ms, t0: P() };
+    ui.g.wseBan = { text, kind, ms, t0: clock() };
     banApply();
   }
   function shadeApply() {
-    const S = ui.g.wseShade,
-      on = !!S && P() < S.until,
-      n = on || q('#view .wse-fx .wse-shade.on') ? fxNode() : null;
-    if (!n) return;
-    const el = n.querySelector('.wse-shade');
+    const state = ui.g.wseShade,
+      on = !!state && clock() < state.until,
+      element = on || find('#view .wse-fx .wse-shade.on') ? fxNode() : null;
+    if (!element) return;
+    const el = element.querySelector('.wse-shade');
     if (on !== el.classList.contains('on')) el.classList.toggle('on', on);
-    if (!on && S) ui.g.wseShade = null;
+    if (!on && state) ui.g.wseShade = null;
   }
   function shade(ms) {
-    ui.g.wseShade = { until: P() + ms };
+    ui.g.wseShade = { until: clock() + ms };
     shadeApply();
-    const G0 = ui.g;
+    const game = ui.g;
     setTimeout(() => {
-      if (ui.g === G0) shadeApply();
+      if (ui.g === game) shadeApply();
     }, ms + 20);
   }
   function flash() {
-    const n = fxNode();
-    if (!n) return;
-    const el = n.querySelector('.wse-flash');
+    const element = fxNode();
+    if (!element) return;
+    const el = element.querySelector('.wse-flash');
     if (el.animate)
       el.animate([{ opacity: 0 }, { opacity: 0.4, offset: 0.25, easing: 'ease-out' }, { opacity: 0 }], {
         duration: 320,
@@ -408,8 +423,8 @@
       });
   }
   function shake() {
-    if (RM()) return;
-    const a = q('#view .wsc .wsarea');
+    if (reducedMotion()) return;
+    const a = find('#view .wsc .wsarea');
     if (a && a.animate)
       a.animate(
         [
@@ -431,62 +446,62 @@
     { transform: 'translateY(5%) scale(.96)', offset: 0.7, easing: 'ease-out' },
     { transform: 'translateY(0) scale(1)' },
   ];
-  function wave(g, p) {
-    if (RM()) return;
+  function wave(game, p) {
+    if (reducedMotion()) return;
     const W = ui.g.wseW || (ui.g.wseW = {});
     if (W[p.w]) return;
     W[p.w] = 1;
-    const n = g.n,
-      L = p.w.length,
-      step = Math.min(44, 16 + 300 / L);
-    for (let i = 0; i < L; i++) {
+    const n = game.n,
+      count = p.w.length,
+      step = Math.min(44, 16 + 300 / count);
+    for (let i = 0; i < count; i++) {
       const id = (p.r + p.dr * i) * n + p.c + p.dc * i;
       soon(34 + i * step, () => {
-        const gr = document.getElementById('ws-grid'),
-          c = gr && gr.children[id];
-        if (c && c.animate) c.animate(LETTER_POP, { duration: 300, easing: 'ease-out' });
+        const element = document.getElementById('ws-grid'),
+          child = element && element.children[id];
+        if (child && child.animate) child.animate(LETTER_POP, { duration: 300, easing: 'ease-out' });
       });
     }
   }
   function rollApply() {
     const R = ui.g.wseRoll;
     if (!R) return;
-    const t = P();
+    const t = clock();
     for (const p in R) {
       const s = R[p],
         el = t - s.t0,
-        sc = q(`.wgw.ws .wgav[data-p="${p}"] .sc`);
-      if (el >= 450 || !sc) {
-        if (sc && (sc.classList.contains('wse-roll') || sc.classList.contains('wse-roll2'))) {
-          sc.classList.remove('wse-roll', 'wse-roll2');
-          sc.style.removeProperty('--rd');
-          if (!sc.getAttribute('style')) sc.removeAttribute('style');
+        element = find(`.wgw.ws .wgav[data-p="${p}"] .sc`);
+      if (el >= 450 || !element) {
+        if (element && (element.classList.contains('wse-roll') || element.classList.contains('wse-roll2'))) {
+          element.classList.remove('wse-roll', 'wse-roll2');
+          element.style.removeProperty('--rd');
+          if (!element.getAttribute('style')) element.removeAttribute('style');
         }
-        if (sc) {
-          sc.removeAttribute('data-o');
-          sc.removeAttribute('data-n');
+        if (element) {
+          element.removeAttribute('data-o');
+          element.removeAttribute('data-n');
         }
         delete R[p];
         continue;
       }
-      if (!sc.classList.contains(s.cls)) {
-        sc.classList.remove('wse-roll', 'wse-roll2');
-        sc.dataset.o = s.o;
-        sc.dataset.n = s.n;
-        sc.style.setProperty('--rd', -Math.round(el) + 'ms');
-        sc.classList.add(s.cls);
+      if (!element.classList.contains(s.cls)) {
+        element.classList.remove('wse-roll', 'wse-roll2');
+        element.dataset.o = s.o;
+        element.dataset.n = s.n;
+        element.style.setProperty('--rd', -Math.round(el) + 'ms');
+        element.classList.add(s.cls);
       }
     }
   }
-  function roll(g, f) {
-    if (RM()) return;
-    const sc = q(`.wgw.ws .wgav[data-p="${f}"] .sc`);
-    if (!sc) return;
-    const nv = (sc.textContent || '').trim();
+  function roll(game, f) {
+    if (reducedMotion()) return;
+    const element = find(`.wgw.ws .wgav[data-p="${f}"] .sc`);
+    if (!element) return;
+    const nv = (element.textContent || '').trim();
     if (!/^\d+$/.test(nv) || +nv < 1) return;
     const R = ui.g.wseRoll || (ui.g.wseRoll = {}),
       prev = R[f];
-    R[f] = { t0: P(), o: String(+nv - 1), n: nv, cls: prev && prev.cls === 'wse-roll' ? 'wse-roll2' : 'wse-roll' };
+    R[f] = { t0: clock(), o: String(+nv - 1), n: nv, cls: prev && prev.cls === 'wse-roll' ? 'wse-roll2' : 'wse-roll' };
     rollApply();
     const G0 = ui.g;
     setTimeout(() => {
@@ -499,60 +514,60 @@
     const MS = 600,
       SH = 360;
     wsbMissApply = function () {
-      const st = ui.g && ui.g.wsbMiss;
-      if (!st) return;
-      const el = performance.now() - st.t0;
+      const state = ui.g && ui.g.wsbMiss;
+      if (!state) return;
+      const el = performance.now() - state.t0;
       if (el >= MS) {
         ui.g.wsbMiss = null;
         return;
       }
-      const l = wsDragLine();
-      if (!l) return;
-      const G0 = st.geo;
-      if (l.getAnimations)
-        l.getAnimations().forEach(a => {
-          a.onfinish = a.oncancel = null;
-          a.cancel();
+      const element = wsDragLine();
+      if (!element) return;
+      const geometry = state.geo;
+      if (element.getAnimations)
+        element.getAnimations().forEach(animation => {
+          animation.onfinish = animation.oncancel = null;
+          animation.cancel();
         });
-      l.setAttribute('x1', G0.x1);
-      l.setAttribute('y1', G0.y1);
-      l.setAttribute('x2', G0.x2);
-      l.setAttribute('y2', G0.y2);
-      l.setAttribute('visibility', 'visible');
-      const col = st.kind === 'miss' ? '#FF9C8C' : '#FFC078',
+      element.setAttribute('x1', geometry.x1);
+      element.setAttribute('y1', geometry.y1);
+      element.setAttribute('x2', geometry.x2);
+      element.setAttribute('y2', geometry.y2);
+      element.setAttribute('visibility', 'visible');
+      const col = state.kind === 'miss' ? '#FF9C8C' : '#FFC078',
         done = () => {
-          if (l.isConnected) l.setAttribute('visibility', 'hidden');
-          if (ui.g.wsbMiss === st) ui.g.wsbMiss = null;
+          if (element.isConnected) element.setAttribute('visibility', 'hidden');
+          if (ui.g.wsbMiss === state) ui.g.wsbMiss = null;
         };
-      if (!l.animate) {
+      if (!element.animate) {
         setTimeout(done, MS - el);
         return;
       }
-      const a = st.amp,
-        tr = x => `translate(${x.toFixed(3)}px,0px)`,
-        S = SH / MS;
+      const amp = state.amp,
+        shiftX = x => `translate(${x.toFixed(3)}px,0px)`,
+        step = SH / MS;
       const kf = LESS_MOTION
         ? [
             { stroke: col, opacity: 1 },
-            { stroke: col, opacity: 1, offset: S },
+            { stroke: col, opacity: 1, offset: step },
             { stroke: col, opacity: 0 },
           ]
         : [
-            { stroke: col, opacity: 1, transform: tr(0), easing: 'ease-out' },
-            { transform: tr(a), offset: S * 0.1, easing: 'ease-in-out' },
-            { transform: tr(-a * 0.78), offset: S * 0.3, easing: 'ease-in-out' },
-            { transform: tr(a * 0.52), offset: S * 0.5, easing: 'ease-in-out' },
-            { transform: tr(-a * 0.3), offset: S * 0.7, easing: 'ease-in-out' },
-            { transform: tr(a * 0.12), offset: S * 0.88, easing: 'ease-in-out' },
-            { stroke: col, opacity: 1, transform: tr(0), offset: S, easing: 'ease-in' },
-            { stroke: col, opacity: 0, transform: tr(0) },
+            { stroke: col, opacity: 1, transform: shiftX(0), easing: 'ease-out' },
+            { transform: shiftX(amp), offset: step * 0.1, easing: 'ease-in-out' },
+            { transform: shiftX(-amp * 0.78), offset: step * 0.3, easing: 'ease-in-out' },
+            { transform: shiftX(amp * 0.52), offset: step * 0.5, easing: 'ease-in-out' },
+            { transform: shiftX(-amp * 0.3), offset: step * 0.7, easing: 'ease-in-out' },
+            { transform: shiftX(amp * 0.12), offset: step * 0.88, easing: 'ease-in-out' },
+            { stroke: col, opacity: 1, transform: shiftX(0), offset: step, easing: 'ease-in' },
+            { stroke: col, opacity: 0, transform: shiftX(0) },
           ];
-      const an = l.animate(kf, { duration: MS, easing: 'linear' });
+      const an = element.animate(kf, { duration: MS, easing: 'linear' });
       an.currentTime = el;
       an.onfinish = done;
-      if (st.cells && el < 620)
-        for (const i of st.cells) {
-          const ce = document.querySelector(`#ws-grid .cell[data-i="${i}"]`);
+      if (state.cells && el < 620)
+        for (const cell of state.cells) {
+          const ce = document.querySelector(`#ws-grid .cell[data-i="${cell}"]`);
           if (ce && ce.animate) {
             const O = 'rgba(255,138,0,0)',
               I = 'rgba(255,138,0,.6)';
@@ -569,9 +584,9 @@
             c2.currentTime = el;
           }
         }
-      if (st.kind === 'found' && st.w && el < 360) {
-        const fl = document.querySelector(`#ws-board .hl[data-w="${st.w}"]`),
-          chip = document.querySelector(`#ws-chips li[data-w="${st.w}"]`);
+      if (state.kind === 'found' && state.w && el < 360) {
+        const fl = document.querySelector(`#ws-board .hl[data-w="${state.w}"]`),
+          chip = document.querySelector(`#ws-chips li[data-w="${state.w}"]`);
         if (fl && fl.animate) {
           const sw = parseFloat(getComputedStyle(fl).strokeWidth) || 0.84;
           const a2 = fl.animate(
@@ -599,7 +614,7 @@
   function midW() {
     const k = String(ui.vpKey || '');
     if (MIDW.k === k && MIDW.w) return MIDW;
-    const m = q('#view .wsc .wgmid');
+    const m = find('#view .wsc .wgmid');
     if (!m) return { w: Math.max(150, Math.min(innerWidth, 520) - 168), ff: MIDW.ff || 'system-ui' };
     MIDW = { k, w: m.clientWidth, ff: getComputedStyle(m).fontFamily };
     return MIDW;
@@ -615,20 +630,20 @@
       fs = /\b(opp|hintmsg)\b|\bwsn p[12]\b/.test(cls || '') ? 13 : 14;
     if (!mcx) mcx = document.createElement('canvas').getContext('2d');
     mcx.font = `900 ${fs}px ${M.ff}`;
-    const w = mcx.measureText(txt).width * 1.04;
-    if (w + 28 <= M.w) return '';
-    if ((w * 12.5) / fs + 20 <= M.w) return ' wse-f1';
-    if ((w * 11.5) / fs + 16 <= M.w) return ' wse-f2';
+    const textWidth = mcx.measureText(txt).width * 1.04;
+    if (textWidth + 28 <= M.w) return '';
+    if ((textWidth * 12.5) / fs + 20 <= M.w) return ' wse-f1';
+    if ((textWidth * 11.5) / fs + 16 <= M.w) return ' wse-f2';
     return ' wse-two';
   }
   {
     const msg1 = instead(wsMsg, function (html, cls, ms) {
       attempt(() => (cls = (cls || '') + fitCls(html, cls)));
       const r = msg1.call(this, html, cls, ms);
-      const G0 = ui.g;
+      const game = ui.g;
       setTimeout(
         () => {
-          if (ui.g === G0) waitSync();
+          if (ui.g === game) waitSync();
         },
         (ms || 0) + 50,
       );
@@ -642,10 +657,10 @@
       const mid = document.getElementById('ws-mid');
       if (!mid || drag) return;
       const s = ui.g.wsStart,
-        g = cur();
-      if (s != null && g && g.type === 'ws' && g.status === 'active' && !wsOver(g)) {
+        game = cur();
+      if (s != null && game && game.type === 'ws' && game.status === 'active' && !wsOver(game)) {
         if (ui.g.oppMsg && ui.g.oppMsg.until > now()) return;
-        const L = String(g.letters[s] || '');
+        const L = String(game.letters[s] || '');
         if (mid.className !== 'wsmid wsb-pv wse-wait' || mid.textContent !== L) {
           mid.className = 'wsmid wsb-pv wse-wait';
           mid.style.animationDelay = '';
@@ -655,8 +670,8 @@
         mid.className = 'wsmid';
         mid.textContent = mid.dataset.base || '';
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   document.addEventListener('pointerup', () => {
@@ -669,55 +684,55 @@
       { transform: 'perspective(260px) rotateX(89deg)', offset: 0.5, easing: 'ease-out' },
       { transform: 'perspective(260px) rotateX(0deg)' },
     ],
-    FD = 260;
+    fadeTime = 260;
   function flipApply() {
-    const t0 = ui.g.wseGo;
-    if (!t0) return;
-    const ul = document.getElementById('ws-chips');
-    if (!ul) return;
-    const lis = ul.children,
-      n = lis.length,
-      step = Math.min(30, 440 / Math.max(1, n)),
-      el = P() - t0;
-    if (RM() || el > (n - 1) * step + FD) {
+    const startTime = ui.g.wseGo;
+    if (!startTime) return;
+    const element = document.getElementById('ws-chips');
+    if (!element) return;
+    const lis = element.children,
+      count = lis.length,
+      step = Math.min(30, 440 / Math.max(1, count)),
+      el = clock() - startTime;
+    if (reducedMotion() || el > (count - 1) * step + fadeTime) {
       ui.g.wseGo = 0;
-      for (let i = 0; i < n; i++) if (lis[i].classList.contains('wse-fd')) lis[i].classList.remove('wse-fd');
+      for (let i = 0; i < count; i++) if (lis[i].classList.contains('wse-fd')) lis[i].classList.remove('wse-fd');
       return;
     }
-    for (let i = 0; i < n; i++) {
-      const li = lis[i],
+    for (let i = 0; i < count; i++) {
+      const element = lis[i],
         d = i * step;
-      if (el < d + FD / 2 && !li.classList.contains('wse-fd')) li.classList.add('wse-fd');
-      if (li.flashFor !== t0 && li.animate && el < d + FD) {
-        li.flashFor = t0;
-        at(li.animate(FKF, { duration: FD, delay: d, easing: 'linear', fill: 'backwards' }), el);
+      if (el < d + fadeTime / 2 && !element.classList.contains('wse-fd')) element.classList.add('wse-fd');
+      if (element.flashFor !== startTime && element.animate && el < d + fadeTime) {
+        element.flashFor = startTime;
+        seekTo(element.animate(FKF, { duration: fadeTime, delay: d, easing: 'linear', fill: 'backwards' }), el);
       }
     }
     if (!ui.g.wseFlipRaf) {
       ui.g.wseFlipRaf = 1;
-      const G0 = ui.g,
+      const game = ui.g,
         loop = () => {
-          if (ui.g !== G0 || G0.wseGo !== t0) {
-            G0.wseFlipRaf = 0;
+          if (ui.g !== game || game.wseGo !== startTime) {
+            game.wseFlipRaf = 0;
             return;
           }
-          const e = P() - t0,
-            u2 = document.getElementById('ws-chips');
+          const e = clock() - startTime,
+            element = document.getElementById('ws-chips');
           let left = 0;
-          if (u2) {
-            const ls = u2.children;
-            for (let i = 0; i < ls.length; i++) {
-              if (e >= i * step + FD / 2) {
-                if (ls[i].classList.contains('wse-fd')) ls[i].classList.remove('wse-fd');
+          if (element) {
+            const children = element.children;
+            for (let i = 0; i < children.length; i++) {
+              if (e >= i * step + fadeTime / 2) {
+                if (children[i].classList.contains('wse-fd')) children[i].classList.remove('wse-fd');
               } else left++;
             }
           }
           if (left) requestAnimationFrame(loop);
           else {
-            G0.wseFlipRaf = 0;
+            game.wseFlipRaf = 0;
             setTimeout(() => {
-              if (G0.wseGo === t0) G0.wseGo = 0;
-            }, FD);
+              if (game.wseGo === startTime) game.wseGo = 0;
+            }, fadeTime);
           }
         };
       requestAnimationFrame(loop);
@@ -729,12 +744,12 @@
    * the last word: is the result still open? Only when I claimed that word a moment ago and losing it
    * to the other phone would change who wins
    */
-  WordSearchFaces.steady = g => {
+  WordSearchFaces.steady = game => {
     try {
-      if (!g || g.mode === 'speed' || g.resigned) return 200;
+      if (!game || game.mode === 'speed' || game.resigned) return 200;
       const sd = ui.g.wsbSnd;
-      if (!sd || P() - sd.t > 1500) return 200;
-      const c = wsCounts(g),
+      if (!sd || clock() - sd.t > 1500) return 200;
+      const c = wsCounts(game),
         m = c[me] - c[other(me)];
       return m >= 0 && m <= 2 ? 800 : 200;
     } catch (_) {
@@ -746,21 +761,21 @@
     const hold0 = WordSearchStart.hold;
     let armed = null;
     if (hold0)
-      WordSearchStart.hold = function (g) {
+      WordSearchStart.hold = function (game) {
         const r = hold0.apply(this, arguments);
-        if (r && g && g.id && armed !== g.id) {
-          armed = g.id;
-          const id = g.id,
+        if (r && game && game.id && armed !== game.id) {
+          armed = game.id;
+          const id = game.id,
             tick = () => {
               if (armed !== id) return;
-              const c = games.find(x => x.id === id);
-              if (!c || c.status !== 'done' || route.screen !== 'game' || route.id !== id) {
+              const game = games.find(game => game.id === id);
+              if (!game || game.status !== 'done' || route.screen !== 'game' || route.id !== id) {
                 armed = null;
                 return;
               }
               let h = true;
               try {
-                h = hold0(c);
+                h = hold0(game);
               } catch (_) {
                 h = false;
               }
@@ -769,7 +784,7 @@
                 return;
               }
               armed = null;
-              attempt(() => CH.resultMoment(c));
+              attempt(() => CH.resultMoment(game));
             };
           setTimeout(tick, 16);
         }
@@ -777,23 +792,23 @@
       };
   }
   /* the button row comes once the card is up (or is not coming) */
-  function btnWatch(g) {
-    const id = g.id,
+  function btnWatch(game) {
+    const id = game.id,
       G0 = ui.g,
-      t0 = P();
+      startTime = clock();
     let seenAt = 0;
     const tick = () => {
       if (ui.g !== G0 || G0.wseBtn) return;
-      const card = !!q('body>.chres'),
-        el = P() - t0;
+      const card = !!find('body>.chres'),
+        el = clock() - startTime;
       let seen = !!Saved.get('gn-chres-' + id) || !!Saved.get('gn-chres-' + me + id);
-      if (seen && !seenAt) seenAt = P();
-      if ((card && el > 150) || (practice && el > 650) || (seenAt && !card && P() - seenAt > 650) || el > 3200) {
+      if (seen && !seenAt) seenAt = clock();
+      if ((card && el > 150) || (practice && el > 650) || (seenAt && !card && clock() - seenAt > 650) || el > 3200) {
         G0.wseBtn = 1;
-        const w = scene();
-        if (w && w.dataset.gid === id && w.dataset.e) {
-          w.dataset.btn = '1';
-          w.styleSet = null;
+        const element = scene();
+        if (element && element.dataset.gid === id && element.dataset.e) {
+          element.dataset.btn = '1';
+          element.styleSet = null;
           G0.wscHtml = null;
         }
         return;
@@ -802,15 +817,15 @@
     };
     setTimeout(tick, 120);
   }
-  function celebrate(g, win) {
+  function celebrate(game, win) {
     if (win) {
       soon(34, () => {
         shake();
         flash();
       });
     }
-    if (!RM()) {
-      const ls = document.querySelectorAll('#ws-board .hl[data-w]');
+    if (!reducedMotion()) {
+      const elements = document.querySelectorAll('#ws-board .hl[data-w]');
       let sw = 0.84;
       attempt(() => {
         const F = ui.g.wsbF || {};
@@ -820,10 +835,10 @@
             break;
           }
       });
-      ls.forEach((ln, i) =>
+      elements.forEach((element, i) =>
         soon(90 + i * 42, () => {
-          if (ln.isConnected && ln.animate)
-            ln.animate(
+          if (element.isConnected && element.animate)
+            element.animate(
               [
                 { strokeWidth: sw },
                 { strokeWidth: sw * 1.24, offset: 0.4, easing: 'ease-in-out' },
@@ -838,28 +853,28 @@
       sparkleOver(document.getElementById('ws-board'), 12);
     });
   }
-  function endStart(g) {
-    const tup = ui.g.wseTup && ui.g.wseTup.id === g.id,
-      E = (ui.g.wseEnd = { id: g.id, t: P(), kind: tup ? 'tup' : g.resigned ? 'resign' : 'all' });
-    const tie = g.winner === 'tie',
-      mine = g.winner === me;
+  function endStart(game) {
+    const tup = ui.g.wseTup && ui.g.wseTup.id === game.id,
+      E = (ui.g.wseEnd = { id: game.id, t: clock(), kind: tup ? 'tup' : game.resigned ? 'resign' : 'all' });
+    const tie = game.winner === 'tie',
+      mine = game.winner === me;
     if (E.kind === 'all') {
       banner('ALL FOUND!', 'all', 900);
-      if (g.mode !== 'speed') {
+      if (game.mode !== 'speed') {
         setTimeout(() => fx('coin', { pitch: 1.33, vol: 0.9 }), 110);
         setTimeout(() => fx('coin', { pitch: 1.78, vol: 0.8 }), 235);
         buzz([30, 50, 30, 50, 60]);
       }
-      celebrate(g, mine || tie);
+      celebrate(game, mine || tie);
     }
     /* faces: win / lose right away (60 ms after the lift, in a frame of their own) */
     const M = ui.g.wsbMood || (ui.g.wsbMood = {}),
       d = E.kind === 'tup' ? 1180 : 0;
     if (d) {
-      const t = P();
-      for (const p of ['p1', 'p2']) {
-        M[p] = { m: 'shocked', t0: t, until: t + d + 80 };
-        putFace(p);
+      const t = clock();
+      for (const seat of ['p1', 'p2']) {
+        M[seat] = { m: 'shocked', t0: t, until: t + d + 80 };
+        putFace(seat);
       }
     } else {
       delete M.p1;
@@ -868,7 +883,7 @@
     const G0 = ui.g;
     setTimeout(() => {
       if (ui.g !== G0) return;
-      const c2 = cur() || g;
+      const c2 = cur() || game;
       delete M.p1;
       delete M.p2;
       base(c2);
@@ -880,18 +895,18 @@
         move(other(c2.winner), 'droop');
       }
     }, 62 + d);
-    btnWatch(g);
+    btnWatch(game);
   }
   /* time's up: banner across the board, the grid dims, both faces are startled, then the result */
   {
     const tu0 = WordSearchStart.timeUp;
-    WordSearchStart.timeUp = function (g) {
-      const first = !!g && !(ui.g.wseTup && ui.g.wseTup.id === g.id);
+    WordSearchStart.timeUp = function (game) {
+      const first = !!game && !(ui.g.wseTup && ui.g.wseTup.id === game.id);
       let r;
       attempt(() => (r = tu0 && tu0.apply(this, arguments)));
       attempt(() => {
         if (first && scene()) {
-          ui.g.wseTup = { id: g.id, t: P() };
+          ui.g.wseTup = { id: game.id, t: clock() };
           banner('TIME’S UP!', 'tup', 1850);
           shade(1300);
           react('p1', 'shocked', 1200, 'jolt');
@@ -903,42 +918,42 @@
   }
 
   /* after every render */
-  wsOnDraw((g, fresh) => {
-    post(g, fresh);
+  wsOnDraw((game, fresh) => {
+    post(game, fresh);
   });
-  function post(g, fresh) {
-    const w = scene();
-    if (!w || w.dataset.gid !== g.id) return;
-    const st = w.dataset.st,
+  function post(game, fresh) {
+    const element = scene();
+    if (!element || element.dataset.gid !== game.id) return;
+    const state = element.dataset.st,
       prev = ui.g.wseSt;
-    ui.g.wseSt = st;
+    ui.g.wseSt = state;
     /* the ready card eases out over the first digit's lead-in */
     const gh = ui.g.wseGhost;
     if (gh && gh.nodeType) {
-      if (st === 'cd' && !w.querySelector('.wsover:not(.wse-out)')) {
-        const b = document.getElementById('ws-bpre');
+      if (state === 'cd' && !element.querySelector('.wsover:not(.wse-out)')) {
+        const element = document.getElementById('ws-bpre');
         ui.g.wseGhost = 0;
-        if (b) {
-          b.appendChild(gh);
+        if (element) {
+          element.appendChild(gh);
           setTimeout(() => {
             gh.remove();
           }, 240);
         }
-      } else if (st !== 'ready' && st !== 'cd') ui.g.wseGhost = 0;
+      } else if (state !== 'ready' && state !== 'cd') ui.g.wseGhost = 0;
     }
     /* countdown: a crouch on every digit */
-    if (st === 'cd' && !ui.g.wseCd) {
+    if (state === 'cd' && !ui.g.wseCd) {
       ui.g.wseCd = 1;
-      const G0 = ui.g;
+      const game = ui.g;
       let k0 = null;
       const loop = () => {
-        if (ui.g !== G0) return;
-        const el = document.getElementById('ws-cd2');
-        if (!el) {
-          G0.wseCd = 0;
+        if (ui.g !== game) return;
+        const element = document.getElementById('ws-cd2');
+        if (!element) {
+          game.wseCd = 0;
           return;
         }
-        const k = el.dataset.k || '';
+        const k = element.dataset.k || '';
         if (k !== k0) {
           if (k0 !== null && k) {
             move('p1', 'crouch');
@@ -950,9 +965,9 @@
       };
       requestAnimationFrame(loop);
     }
-    const active = st === 'play' && WordSearchLayout.activeOf && WordSearchLayout.activeOf(g);
+    const active = state === 'play' && WordSearchLayout.activeOf && WordSearchLayout.activeOf(game);
     if (active && prev && prev !== 'play' && (prev === 'cd' || prev === 'ready' || prev === 'spre')) {
-      ui.g.wseGo = P();
+      ui.g.wseGo = clock();
       soon(120, () => {
         react('p1', 'cheer', 760, 'hop');
       });
@@ -960,34 +975,35 @@
         react('p2', 'cheer', 760, 'hop');
       });
     }
-    if (active) ui.g.wseLive = g.id;
+    if (active) ui.g.wseLive = game.id;
     if (!ui.g.hFlipHold) flipApply();
     for (const f of fresh) {
       if (f.prev) continue;
-      wave(g, f.p);
-      roll(g, f.f);
+      wave(game, f.p);
+      roll(game, f.f);
     }
     rollApply();
 
     if (fresh.length) {
-      const G0 = ui.g;
+      const game = ui.g;
       setTimeout(() => {
-        if (ui.g === G0) base(cur());
+        if (ui.g === game) base(cur());
       }, 1240);
     }
     /* my own Speed copy finished while the other player is still going */
-    if (g.mode === 'speed' && g.status === 'active' && ui.g.wseLive === g.id && !ui.g.wseFin) {
-      const mt = (g.times || {})[me] || {};
-      if (mt.end) {
+    if (game.mode === 'speed' && game.status === 'active' && ui.g.wseLive === game.id && !ui.g.wseFin) {
+      const time = (game.times || {})[me] || {};
+      if (time.end) {
         ui.g.wseFin = 1;
         banner('ALL FOUND!', 'all', 900);
-        celebrate(g, false);
+        celebrate(game, false);
       }
     }
-    if (g.status === 'done' && ui.g.wseLive === g.id && !(ui.g.wseEnd && ui.g.wseEnd.id === g.id)) endStart(g);
+    if (game.status === 'done' && ui.g.wseLive === game.id && !(ui.g.wseEnd && ui.g.wseEnd.id === game.id))
+      endStart(game);
     banApply();
     shadeApply();
-    base(g);
+    base(game);
     waitSync();
   }
 })();
@@ -995,20 +1011,20 @@
 /* Word Search: no Home render between the start sheet and the game, warm-ups moved out of interactions */
 (() => {
   const WordSearchFaces = (window.WordSearchFaces = window.WordSearchFaces || {});
-  const P = () => performance.now();
+  const clock = () => performance.now();
   /* 1. wait for the new game before leaving Home */
 
   const go2 = instead(go, function (id) {
     try {
-      if (route.screen === 'home' && !games.find(x => x.id === id) && ui.modal === 'new-ws') {
+      if (route.screen === 'home' && !games.find(game => game.id === id) && ui.modal === 'new-ws') {
         if (WordSearchFaces.goWait === id) return;
         WordSearchFaces.goWait = id;
-        const t0 = P(),
+        const startTime = clock(),
           self = this,
           args = arguments;
         const poll = () => {
           if (WordSearchFaces.goWait !== id) return;
-          if (!games.find(x => x.id === id) && P() - t0 < 2500) {
+          if (!games.find(game => game.id === id) && clock() - startTime < 2500) {
             setTimeout(poll, 8);
             return;
           }
@@ -1018,8 +1034,8 @@
         setTimeout(poll, 0);
         return;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return go2.apply(this, arguments);
   });
@@ -1028,8 +1044,8 @@
   around(render, (next, ...args) => {
     try {
       if (WordSearchFaces.goWait && route.screen === 'home') return;
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return next(...args);
   });
@@ -1038,31 +1054,31 @@
   addEventListener(
     'pointerdown',
     () => {
-      touchT = P();
+      touchT = clock();
     },
     true,
   );
   addEventListener(
     'pointerup',
     () => {
-      touchT = P();
+      touchT = clock();
     },
     true,
   );
   WordSearchFaces.quiet = () => {
     try {
       if (drag || ui.modal) return false;
-      const w = document.querySelector('#view>.wgw.ws.wsc');
-      if (!w) return false;
-      const st = w.dataset.st;
-      if (st !== WordSearchFaces.qSt) {
-        WordSearchFaces.qSt = st;
-        WordSearchFaces.qT = P();
+      const element = document.querySelector('#view>.wgw.ws.wsc');
+      if (!element) return false;
+      const state = element.dataset.st;
+      if (state !== WordSearchFaces.qSt) {
+        WordSearchFaces.qSt = state;
+        WordSearchFaces.qT = clock();
       }
       return (
-        P() - touchT > 400 &&
-        P() - (WordSearchFaces.qT || 0) > (st === 'play' ? 2500 : 700) &&
-        (st === 'ready' || st === 'spre' || st === 'play') &&
+        clock() - touchT > 400 &&
+        clock() - (WordSearchFaces.qT || 0) > (state === 'play' ? 2500 : 700) &&
+        (state === 'ready' || state === 'spre' || state === 'play') &&
         !document.querySelector('body>.chres')
       );
     } catch (_) {
@@ -1077,9 +1093,13 @@
     if (!jobs.length) return;
     let ok = false;
     attempt(() => {
-      const w = document.querySelector('#view>.wgw.ws.wsc'),
-        st = w && w.dataset.st;
-      ok = !drag && !document.querySelector('body>.chres') && st !== 'cd' && P() - touchT > (st === 'play' ? 900 : 350);
+      const element = document.querySelector('#view>.wgw.ws.wsc'),
+        state = element && element.dataset.st;
+      ok =
+        !drag &&
+        !document.querySelector('body>.chres') &&
+        state !== 'cd' &&
+        clock() - touchT > (state === 'play' ? 900 : 350);
     });
     if (ok) {
       attempt(() => jobs.shift()());
@@ -1095,11 +1115,11 @@
     if (mwarm) return;
     mwarm = 1;
     WordSearchFaces.job(() => {
-      const c = document.createElement('canvas').getContext('2d');
-      c.font = '800 12px Fredoka, system-ui, sans-serif';
-      c.measureText('WARM');
-      c.font = '900 13px Nunito, system-ui, sans-serif';
-      c.measureText('WARM');
+      const canvas = document.createElement('canvas').getContext('2d');
+      canvas.font = '800 12px Fredoka, system-ui, sans-serif';
+      canvas.measureText('WARM');
+      canvas.font = '900 13px Nunito, system-ui, sans-serif';
+      canvas.measureText('WARM');
     });
   }
 
@@ -1112,35 +1132,35 @@
   });
   let fw = null;
   wsOnDraw(() => {
-    const w = document.querySelector('#view>.wgw.ws.wsc'),
-      st = w && w.dataset.st;
-    if (st && st !== WordSearchFaces.qSt) {
-      WordSearchFaces.qSt = st;
-      WordSearchFaces.qT = P();
+    const element = document.querySelector('#view>.wgw.ws.wsc'),
+      state = element && element.dataset.st;
+    if (state && state !== WordSearchFaces.qSt) {
+      WordSearchFaces.qSt = state;
+      WordSearchFaces.qT = clock();
     }
   });
   wsOnDraw(() => {
-    const pc = document.getElementById('ws-pre');
-    if (pc && !pc.isWaving && pc.firstElementChild && pc.firstElementChild.animate) {
-      pc.isWaving = 1;
-      pc.firstElementChild.animate(
+    const element = document.getElementById('ws-pre');
+    if (element && !element.isWaving && element.firstElementChild && element.firstElementChild.animate) {
+      element.isWaving = 1;
+      element.firstElementChild.animate(
         [{ transform: 'translateX(0px)' }, { transform: 'translateX(.02px)' }, { transform: 'translateX(0px)' }],
         { duration: 220, easing: 'ease-out' },
       );
     }
   });
-  wsOnDraw(g => {
+  wsOnDraw(game => {
     if (fw !== ui.g) {
       fw = ui.g;
-      const G0 = ui.g,
-        C = () => G0.wsbFace || (G0.wsbFace = {});
-      for (const p of ['p1', 'p2'])
-        for (const m of ['cheer', 'shocked', 'pout', CH.get(p).win || 'cheer', CH.get(p).lose || 'pout'])
+      const game = ui.g,
+        C = () => game.wsbFace || (game.wsbFace = {});
+      for (const seat of ['p1', 'p2'])
+        for (const m of ['cheer', 'shocked', 'pout', CH.get(seat).win || 'cheer', CH.get(seat).lose || 'pout'])
           WordSearchFaces.job(() => {
-            if (ui.g !== G0) return;
-            const k = p + '|' + m,
+            if (ui.g !== game) return;
+            const k = seat + '|' + m,
               c = C();
-            if (!c[k]) c[k] = CH.mini(p, m);
+            if (!c[k]) c[k] = CH.mini(seat, m);
           });
     }
   });

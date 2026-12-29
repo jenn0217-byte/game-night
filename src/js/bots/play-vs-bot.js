@@ -28,7 +28,7 @@ VB.ls = (k, v) => {
 VB.can = k => !!VB.B[k];
 VB.rnd = n => Math.floor(Math.random() * n);
 VB.pickR = a => (a && a.length ? a[VB.rnd(a.length)] : null);
-VB.on = g => !!(g && g.bot && g.bot.seat);
+VB.on = game => !!(game && game.bot && game.bot.seat);
 VB.cur = () => {
   try {
     const g = cur();
@@ -40,23 +40,23 @@ VB.cur = () => {
 window.GNCH = CH;
 VB.face = () => {
   try {
-    const c = window.chars || (window.chars = {});
-    c.isBot = VB.look();
+    const chars = window.chars || (window.chars = {});
+    chars.isBot = VB.look();
     return CH.mini('isBot', 'happy');
   } catch (_) {
     return '';
   }
 };
 VB.BOTN = ['Mochi', 'Pickles', 'Waffles', 'Noodle', 'Biscuit', 'Pepper', 'Ziggy'];
-VB.hash = g => {
+VB.hash = game => {
   let h = 2166136261;
-  for (const ch of String((g && g.id) || 'x')) {
+  for (const ch of String((game && game.id) || 'x')) {
     h ^= ch.charCodeAt(0);
     h = Math.imul(h, 16777619) >>> 0;
   }
   return h;
 };
-VB.nameFor = g => VB.BOTN[VB.hash(g) % VB.BOTN.length];
+VB.nameFor = game => VB.BOTN[VB.hash(game) % VB.BOTN.length];
 VB.LOOKS = {
   Mochi: {
     skin: 3,
@@ -479,66 +479,67 @@ VB.LOOKS = {
     gy: 0,
   },
 };
-VB.look = g => {
+VB.look = game => {
   let L = null;
-  g = g || VB.cur();
-  const W = VB.LOOKS[VB.nameFor(g).replace(/^Bot /, '')];
+  game = game || VB.cur();
+  const W = VB.LOOKS[VB.nameFor(game).replace(/^Bot /, '')];
   if (W) return { ...W };
-  attempt(() => (L = CH.npc(500 + (VB.hash(g) % 997), { hat: 0, paint: 0 })));
+  attempt(() => (L = CH.npc(500 + (VB.hash(game) % 997), { hat: 0, paint: 0 })));
   return L;
 };
 /* the bot seat shows as "Bot" with its own look while a bot game is open; the real name/look come back everywhere else */
 VB.sync = function () {
   const g = VB.cur();
   if (g) {
-    const s = g.bot.seat,
-      now = (window.chars || {})[s];
-    if (VB.real && VB.real.seat === s) {
+    const seat = g.bot.seat,
+      now = (window.chars || {})[seat];
+    if (VB.real && VB.real.seat === seat) {
       // the player's real name or character arrived while the computer has their seat: that is the one to give back
       if (now && !now.isBot) VB.real.char = now;
-      if (names[s] !== VB.NAME) VB.real.name = names[s];
+      if (names[seat] !== VB.NAME) VB.real.name = names[seat];
     } else {
       VB.unsync();
-      VB.real = { seat: s, name: names[s], char: now };
+      VB.real = { seat: seat, name: names[seat], char: now };
     }
     VB.NAME = VB.nameFor(g);
-    if (names[s] !== VB.NAME) names = { ...names, [s]: VB.NAME };
+    if (names[seat] !== VB.NAME) names = { ...names, [seat]: VB.NAME };
     const L = VB.look(g);
     if (L) {
-      const c = window.chars || (window.chars = {});
+      const chars = window.chars || (window.chars = {});
       const keep = VB.real.char && VB.real.char.gcol != null ? { gcol: VB.real.char.gcol } : {};
-      if (!c[s] || !c[s].isBot || c[s].botGame !== g.id) c[s] = { ...L, ...keep, isBot: 1, botGame: g.id };
+      if (!chars[seat] || !chars[seat].isBot || chars[seat].botGame !== g.id)
+        chars[seat] = { ...L, ...keep, isBot: 1, botGame: g.id };
     }
     document.body.classList.add('vbon');
   } else VB.unsync();
 };
 VB.unsync = function () {
-  const R = VB.real;
-  if (R) {
+  const real = VB.real;
+  if (real) {
     VB.real = null;
     const n = { ...names };
-    if (R.name == null) delete n[R.seat];
-    else n[R.seat] = R.name;
+    if (real.name == null) delete n[real.seat];
+    else n[real.seat] = real.name;
     names = n;
-    const c = window.chars || {};
-    if (c[R.seat] && c[R.seat].isBot) {
-      if (R.char) c[R.seat] = R.char;
-      else delete c[R.seat];
+    const chars = window.chars || {};
+    if (chars[real.seat] && chars[real.seat].isBot) {
+      if (real.char) chars[real.seat] = real.char;
+      else delete chars[real.seat];
     }
   }
   document.body.classList.remove('vbon');
 };
 {
-  const sn = store.setNames,
-    sc = store.setChar;
+  const setNames = store.setNames,
+    setChar = store.setChar;
   store.setNames = function (n) {
     VB.unsync();
     if (n) n = { ...n, ...names, ...n };
-    return sn.apply(this, arguments);
+    return setNames.apply(this, arguments);
   };
   store.setChar = function () {
     VB.unsync();
-    return sc.apply(this, arguments);
+    return setChar.apply(this, arguments);
   };
 }
 
@@ -576,39 +577,39 @@ VB.fakeT = ds => ({
 /* every enabled button the bot seat could tap right now, read from the game's own view for that seat */
 VB.SKIP =
   /-(start|again|help|helpx|menu|menux|rules|resign|resign2|gear|gearx|pref|tab|cards|cardsx|sheet|sheetx|peek|map|score|score-x|shop|shop-x|look|look-done|tiles|tiles-x|garage|stock|seex|see|zin|zout|z0|sort|undo|replay|gal|galx|fdok|list|back|col|style|rand|auto|skip|case|casex|note|mark|clear)$/;
-VB.cands = function (g) {
-  const T = G[g.type];
+VB.cands = function (game) {
+  const T = G[game.type];
   let h = '';
   try {
-    h = T.view(g);
-  } catch (e) {
+    h = T.view(game);
+  } catch (error) {
     return [];
   }
-  const d = document.createElement('template');
-  d.innerHTML = h;
+  const element = document.createElement('template');
+  element.innerHTML = h;
   const out = [];
-  d.content.querySelectorAll('[data-act]').forEach(el => {
-    if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
-    const a = el.dataset.act;
-    const AL = (VB.B[g.type] || {}).allow;
-    if (!a.startsWith(g.type + '-') || (AL ? !AL.test(a) : VB.SKIP.test(a))) return;
-    out.push({ a, ds: { ...el.dataset } });
+  element.content.querySelectorAll('[data-act]').forEach(element => {
+    if (element.disabled || element.getAttribute('aria-disabled') === 'true') return;
+    const act = element.dataset.act;
+    const allow = (VB.B[game.type] || {}).allow;
+    if (!act.startsWith(game.type + '-') || (allow ? !allow.test(act) : VB.SKIP.test(act))) return;
+    out.push({ a: act, ds: { ...element.dataset } });
   });
   return out;
 };
-VB.doAs = async function (g, mv, seat) {
-  seat = seat || g.bot.seat;
+VB.doAs = async function (game, choice, seat) {
+  seat = seat || game.bot.seat;
   const m0 = me,
     u0 = ui.g;
   me = seat;
-  ui.g = VB.ug(g.id + (seat === g.bot.seat ? '' : '#' + seat));
+  ui.g = VB.ug(game.id + (seat === game.bot.seat ? '' : '#' + seat));
   VB.quiet++;
   try {
-    const gg = games.find(x => x.id === g.id) || g;
-    if (mv.fn) await mv.fn(gg);
-    else await G[mv.k || g.type].act(mv.a, VB.fakeT(mv.ds || {}), gg);
-  } catch (e) {
-    console.error('vsbot act', e);
+    const gg = games.find(x => x.id === game.id) || game;
+    if (choice.fn) await choice.fn(gg);
+    else await G[choice.k || game.type].act(choice.a, VB.fakeT(choice.ds || {}), gg);
+  } catch (error) {
+    console.error('vsbot act', error);
   } finally {
     me = m0;
     ui.g = u0;
@@ -618,28 +619,28 @@ VB.doAs = async function (g, mv, seat) {
     if (route.screen === 'game') render();
   });
 };
-VB.delay = g => {
-  const B = VB.B[g.type] || {};
+VB.delay = game => {
+  const B = VB.B[game.type] || {};
   return (B.think || 900) + VB.rnd(B.jitter == null ? 500 : B.jitter);
 };
 VB.tick = function () {
-  const g = VB.cur();
-  if (g && g.status !== 'done' && (VB.B[g.type] || {}).steady && VB.tPend) return;
+  const game = VB.cur();
+  if (game && game.status !== 'done' && (VB.B[game.type] || {}).steady && VB.tPend) return;
   clearTimeout(VB.t);
   VB.tPend = 0;
-  if (!g || g.status === 'done') return;
+  if (!game || game.status === 'done') return;
   VB.tPend = 1;
   VB.t = setTimeout(() => {
     VB.tPend = 0;
     VB.step();
-  }, VB.delay(g));
+  }, VB.delay(game));
 };
 /* one move for a seat (the bot's, or any seat in tests); false when that seat has nothing to do */
-VB.run = async function (g, seat, lv) {
-  const T = G[g.type],
-    B = VB.B[g.type];
-  if (!T || !B || g.status === 'done') return false;
-  const key = g.id + (seat === g.bot.seat ? '' : '#' + seat);
+VB.run = async function (game, seat, lv) {
+  const T = G[game.type],
+    brains = VB.B[game.type];
+  if (!T || !brains || game.status === 'done') return false;
+  const key = game.id + (seat === game.bot.seat ? '' : '#' + seat);
   const as = fn => {
     const m0 = me,
       u0 = ui.g;
@@ -653,69 +654,74 @@ VB.run = async function (g, seat, lv) {
     }
   };
   let mine = false;
-  attempt(() => (mine = as(() => !!T.myMove(g) || !!(B.also && B.also(g)))));
+  attempt(() => (mine = as(() => !!T.myMove(game) || !!(brains.also && brains.also(game)))));
   if (!mine) return false;
-  let mv = null;
+  let choice = null;
   try {
-    mv = as(() => {
-      const c = B.noCands ? [] : VB.cands(g);
-      return B.pick ? B.pick(g, c, lv, VB.memo(g, seat)) : VB.pickR(c);
+    choice = as(() => {
+      const c = brains.noCands ? [] : VB.cands(game);
+      return brains.pick ? brains.pick(game, c, lv, VB.memo(game, seat)) : VB.pickR(c);
     });
-  } catch (e) {
-    console.error('vsbot pick', e);
+  } catch (error) {
+    console.error('vsbot pick', error);
   }
-  if (!mv) return false;
-  if (Array.isArray(mv)) {
-    for (const m of mv) {
-      await VB.doAs(games.find(x => x.id === g.id) || g, m, seat);
+  if (!choice) return false;
+  if (Array.isArray(choice)) {
+    for (const m of choice) {
+      await VB.doAs(games.find(x => x.id === game.id) || game, m, seat);
       await new Promise(r => setTimeout(r, m.gap || 350));
     }
-  } else await VB.doAs(g, mv, seat);
+  } else await VB.doAs(game, choice, seat);
   return true;
 };
 VB.step = async function () {
-  const g = VB.cur();
-  if (!g || g.status === 'done' || VB.busy) return;
+  const game = VB.cur();
+  if (!game || game.status === 'done' || VB.busy) return;
   if (ui.modal || drag) {
     VB.tick();
     return;
   }
-  const T = G[g.type],
-    B = VB.B[g.type];
-  if (!T || !B) return;
+  const T = G[game.type],
+    brains = VB.B[game.type];
+  if (!T || !brains) return;
   try {
-    if ((T.busy && T.busy(g)) || (B.wait && B.wait(g)) || document.querySelector('body>.chres')) {
+    if ((T.busy && T.busy(game)) || (brains.wait && brains.wait(game)) || document.querySelector('body>.chres')) {
       VB.tick();
       return;
     }
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
   VB.busy = true;
   document.body.classList.add('vbthink');
   let did = false;
   try {
-    did = await VB.run(g, g.bot.seat, g.bot.lvl || 'med');
+    did = await VB.run(game, game.bot.seat, game.bot.lvl || 'med');
   } finally {
     VB.busy = false;
     document.body.classList.remove('vbthink');
   }
   if (did) VB.tick();
 };
-VB.memo = (g, seat) => {
-  const k = g.id + '|' + (seat || me);
+VB.memo = (game, seat) => {
+  const k = game.id + '|' + (seat || me);
   return VB.mem[k] || (VB.mem[k] = {});
 };
 /* while the bot is moving, taps on the board wait */
 ['click', 'pointerdown', 'touchstart'].forEach(ev =>
   document.addEventListener(
     ev,
-    e => {
+    event => {
       if (!VB.busy) return;
-      const v = document.getElementById('view');
-      if (v && e.target && v.contains(e.target) && !(e.target.closest && e.target.closest('.gbar'))) {
-        e.stopPropagation();
-        if (e.cancelable && ev !== 'touchstart') e.preventDefault();
+      const view = document.getElementById('view');
+      if (
+        view &&
+        event.target &&
+        view.contains(event.target) &&
+        !(event.target.closest && event.target.closest('.gbar'))
+      ) {
+        event.stopPropagation();
+        if (event.cancelable && ev !== 'touchstart') event.preventDefault();
       }
     },
     { capture: true, passive: false },

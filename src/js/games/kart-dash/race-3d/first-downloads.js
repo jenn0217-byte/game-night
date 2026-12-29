@@ -197,8 +197,11 @@ function downloadWhenQuiet() {
     { capture: true, passive: true },
   );
   const slow = () => {
-    const c = navigator.connection;
-    return !!c && (c.saveData || c.type === 'cellular' || /(^|-)(2g|3g)$/.test(c.effectiveType || ''));
+    const connection = navigator.connection;
+    return (
+      !!connection &&
+      (connection.saveData || connection.type === 'cellular' || /(^|-)(2g|3g)$/.test(connection.effectiveType || ''))
+    );
   };
   const timer = setInterval(() => {
     if (kartReady || kartLoading) {

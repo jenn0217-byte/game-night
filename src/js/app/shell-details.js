@@ -10,13 +10,13 @@
   around(holApply, (next, ...args) => {
     const r = next(...args);
     attempt(() => {
-      const fx = document.getElementById('holfx');
-      if (fx && fx.dataset.h && fx.dataset.forGame !== fx.dataset.h) {
-        const h = fx.dataset.h;
-        fx.dataset.forGame = h;
-        fx.innerHTML = Q74H.map(
+      const element = document.getElementById('holfx');
+      if (element && element.dataset.h && element.dataset.forGame !== element.dataset.h) {
+        const height = element.dataset.h;
+        element.dataset.forGame = height;
+        element.innerHTML = Q74H.map(
           ([l, d, t, z]) =>
-            `<i style="left:${l}%;animation-delay:${d}s;animation-duration:${t}s;font-size:${z}px">${HOL[h][1]}</i>`,
+            `<i style="left:${l}%;animation-delay:${d}s;animation-duration:${t}s;font-size:${z}px">${HOL[height][1]}</i>`,
         ).join('');
       }
     });
@@ -62,32 +62,32 @@
   });
   const gcMark = () => {
     attempt(() => {
-      document.querySelectorAll('.gcsw').forEach(b => {
-        const t = b.classList.contains('theirs');
-        if (t !== (b.getAttribute('aria-disabled') === 'true'))
-          t ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled');
+      document.querySelectorAll('.gcsw').forEach(element => {
+        const t = element.classList.contains('theirs');
+        if (t !== (element.getAttribute('aria-disabled') === 'true'))
+          t ? element.setAttribute('aria-disabled', 'true') : element.removeAttribute('aria-disabled');
       });
-      document.querySelectorAll('[data-chk=gcol]').forEach(b => {
-        const t = gcTheirs(b.dataset.chv);
-        if (t !== b.classList.contains('theirs')) {
-          b.classList.toggle('theirs', t);
-          t ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled');
+      document.querySelectorAll('[data-chk=gcol]').forEach(element => {
+        const t = gcTheirs(element.dataset.chv);
+        if (t !== element.classList.contains('theirs')) {
+          element.classList.toggle('theirs', t);
+          t ? element.setAttribute('aria-disabled', 'true') : element.removeAttribute('aria-disabled');
         }
       });
     });
   };
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target && e.target.closest && e.target.closest('[data-chk=gcol]');
-      if (b && gcTheirs(b.dataset.chv)) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        b.classList.add('theirs');
-        gcNope(b);
+    event => {
+      const button = event.target && event.target.closest && event.target.closest('[data-chk=gcol]');
+      if (button && gcTheirs(button.dataset.chv)) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        button.classList.add('theirs');
+        gcNope(button);
         return;
       }
-      if (e.target.closest && e.target.closest('.chsw,.chtile,.gcsw,[data-act=chars],[data-act=rules]'))
+      if (event.target.closest && event.target.closest('.chsw,.chtile,.gcsw,[data-act=chars],[data-act=rules]'))
         setTimeout(gcMark, 0);
     },
     true,
@@ -133,20 +133,20 @@
   around(toast, (next, ...args) => {
     const r = next(...args);
     requestAnimationFrame(() => {
-      const t = document.getElementById('toast');
-      if (t && !t.hidden) {
-        if (document.body.classList.contains('ingame')) t.style.top = '';
+      const toast = document.getElementById('toast');
+      if (toast && !toast.hidden) {
+        if (document.body.classList.contains('ingame')) toast.style.top = '';
         else {
-          let b = 0;
-          for (const e of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
-            const q = e.getBoundingClientRect();
-            if (q.height > 0 && q.bottom > b && q.bottom < innerHeight * 0.4) b = q.bottom;
+          let bottom = 0;
+          for (const element of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
+            const rect = element.getBoundingClientRect();
+            if (rect.height > 0 && rect.bottom > bottom && rect.bottom < innerHeight * 0.4) bottom = rect.bottom;
           }
-          t.style.top = b > 0 ? Math.round(b + 6) + 'px' : '';
+          toast.style.top = bottom > 0 ? Math.round(bottom + 6) + 'px' : '';
         }
         clearTimeout(tt74);
         tt74 = setTimeout(() => {
-          if (t.hidden) t.style.top = '';
+          if (toast.hidden) toast.style.top = '';
         }, 2700);
       }
     });
@@ -155,35 +155,36 @@
   /* 46: menu-screen controls and the face in a game header answer with a light sound */
   document.addEventListener(
     'click',
-    e => {
-      const t = e.target;
-      if (!t || !t.closest) return;
-      const b = t.closest('[data-act],button'),
-        a = b && !b.disabled ? b.dataset.act || 'btn' : '';
-      let sn = null;
+    event => {
+      const target = event.target;
+      if (!target || !target.closest) return;
+      const element = target.closest('[data-act],button'),
+        action = element && !element.disabled ? element.dataset.act || 'btn' : '';
+      let sound = null;
       const inGame = document.body.classList.contains('ingame'),
-        face = !b && t.closest('.chava');
-      if (face) sn = ['tick', { pitch: 1.2, vol: 0.8 }];
-      else if (!a) return;
-      else if (a === 'tab') sn = ['tick', { pitch: b.classList.contains('on') ? 0.9 : 1.05, vol: 0.85 }];
-      else if (a === 'open') sn = ['pop', { vol: 0.65 }];
-      else if (a === 'prof-x' || a === 'prof') sn = ['tick', { pitch: 0.8 }];
-      else if (a === 'switch') sn = ['tick', { vol: 0.8 }];
-      else if (inGame && t.closest('#modal') && /^(who|me-|names|cancel)/.test(a)) sn = ['tick', { pitch: 0.8 }];
-      else if (!inGame && !t.closest('#modal') && t.closest('.wrap')) sn = ['tick', { vol: 0.8 }];
-      if (!sn) return;
-      const t0 = performance.now(),
+        face = !element && target.closest('.chava');
+      if (face) sound = ['tick', { pitch: 1.2, vol: 0.8 }];
+      else if (!action) return;
+      else if (action === 'tab') sound = ['tick', { pitch: element.classList.contains('on') ? 0.9 : 1.05, vol: 0.85 }];
+      else if (action === 'open') sound = ['pop', { vol: 0.65 }];
+      else if (action === 'prof-x' || action === 'prof') sound = ['tick', { pitch: 0.8 }];
+      else if (action === 'switch') sound = ['tick', { vol: 0.8 }];
+      else if (inGame && target.closest('#modal') && /^(who|me-|names|cancel)/.test(action))
+        sound = ['tick', { pitch: 0.8 }];
+      else if (!inGame && !target.closest('#modal') && target.closest('.wrap')) sound = ['tick', { vol: 0.8 }];
+      if (!sound) return;
+      const startTime = performance.now(),
         go = () => {
-          if (SoundState.lastAt >= t0) return;
-          attempt(() => playEffect(sn[0], sn[1]));
+          if (SoundState.lastAt >= startTime) return;
+          attempt(() => playEffect(sound[0], sound[1]));
         };
       try {
-        const c = new MessageChannel();
-        c.port1.onmessage = () => {
-          c.port1.close();
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.close();
           go();
         };
-        c.port2.postMessage(0);
+        channel.port2.postMessage(0);
       } catch (_) {
         setTimeout(go, 0);
       }

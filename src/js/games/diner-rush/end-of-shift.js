@@ -1,46 +1,46 @@
 /* Diner Rush: the chalkboard, the pop-ups and the end of the shift */
 /* Diner Dash: chalkboard level card, thieves use the aisles, calmer pop-ups, stop button by the level tag */
 
-window.dinerCard = (c, S, W, t, hint) => {
-  const G = window.GameArt || {};
-  if (!G.dn_board) return window.dinerPlainCard(c, S, W, t, hint);
-  const cf = S.cfg || {},
-    R = REST[cf.r || 0],
-    nw = NEWS[cf.lv],
-    cx = W / 2 + 7,
+window.dinerCard = (ctx, state, width, t, hint) => {
+  const gameArt = window.GameArt || {};
+  if (!gameArt.dn_board) return window.dinerPlainCard(ctx, state, width, t, hint);
+  const settings = state.cfg || {},
+    R = REST[settings.r || 0],
+    nw = NEWS[settings.lv],
+    cx = width / 2 + 7,
     bw = 80,
     bh = (bw * 507) / 432,
     top = 99 - bh;
-  c.fillStyle = 'rgba(20,14,26,.62)';
-  c.fillRect(-60, 0, W + 120, 100);
-  spr(c, 'dn_board', cx, 99, bw);
-  c.save();
-  c.translate(cx - 2.2, top + bh * 0.455);
-  c.transform(1, 0.05, -0.1, 1, 0, 0);
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.font = dnF(2.5, 900);
-  c.fillStyle = '#F6D98A';
-  c.fillText(R.name.toUpperCase() + (cf.co ? ' · TOGETHER' : ''), 0, -25.5);
-  c.font = dnF(7.4, 900);
-  c.fillStyle = '#fff';
-  c.fillText('LEVEL ' + ((cf.k || 0) + 1), 0, -18);
-  c.strokeStyle = 'rgba(255,255,255,.45)';
-  c.lineWidth = 0.35;
-  c.setLineDash([1.4, 1]);
-  c.beginPath();
-  c.moveTo(-17, -12.6);
-  c.lineTo(17, -12.6);
-  c.stroke();
-  c.setLineDash([]);
+  ctx.fillStyle = 'rgba(20,14,26,.62)';
+  ctx.fillRect(-60, 0, width + 120, 100);
+  spr(ctx, 'dn_board', cx, 99, bw);
+  ctx.save();
+  ctx.translate(cx - 2.2, top + bh * 0.455);
+  ctx.transform(1, 0.05, -0.1, 1, 0, 0);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = dnF(2.5, 900);
+  ctx.fillStyle = '#F6D98A';
+  ctx.fillText(R.name.toUpperCase() + (settings.co ? ' · TOGETHER' : ''), 0, -25.5);
+  ctx.font = dnF(7.4, 900);
+  ctx.fillStyle = '#fff';
+  ctx.fillText('LEVEL ' + ((settings.k || 0) + 1), 0, -18);
+  ctx.strokeStyle = 'rgba(255,255,255,.45)';
+  ctx.lineWidth = 0.35;
+  ctx.setLineDash([1.4, 1]);
+  ctx.beginPath();
+  ctx.moveTo(-17, -12.6);
+  ctx.lineTo(17, -12.6);
+  ctx.stroke();
+  ctx.setLineDash([]);
   let y = -8.4;
-  if (cf.kind) {
-    c.font = dnF(2.3, 900);
-    c.fillStyle = cf.kind === 'rush' ? '#FF8A7A' : '#C9A6FF';
-    c.fillText(
-      cf.kind === 'fin'
+  if (settings.kind) {
+    ctx.font = dnF(2.3, 900);
+    ctx.fillStyle = settings.kind === 'rush' ? '#FF8A7A' : '#C9A6FF';
+    ctx.fillText(
+      settings.kind === 'fin'
         ? 'FINALE · THE BIGGEST SHIFT'
-        : cf.kind === 'rush'
+        : settings.kind === 'rush'
           ? 'RUSH HOUR · SHORT AND BUSY'
           : 'GRAND NIGHT · A LONG SHIFT',
       0,
@@ -48,102 +48,102 @@ window.dinerCard = (c, S, W, t, hint) => {
     );
     y += 4.6;
   }
-  [cf.goal, cf.g2, cf.expert].forEach((g, k) => {
+  [settings.goal, settings.g2, settings.expert].forEach((game, k) => {
     for (let j = 0; j < 3; j++)
-      star5(c, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUDT.gold : 'rgba(255,255,255,.16)', null, 0);
-    c.font = dnF(4, 900);
-    c.fillStyle = '#fff';
-    c.textAlign = 'right';
-    c.fillText(g.toLocaleString(), 17, y + 0.2);
-    c.textAlign = 'center';
+      star5(ctx, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUDT.gold : 'rgba(255,255,255,.16)', null, 0);
+    ctx.font = dnF(4, 900);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'right';
+    ctx.fillText(game.toLocaleString(), 17, y + 0.2);
+    ctx.textAlign = 'center';
     y += 6.3;
   });
   if (nw) {
     y += 0.6;
-    c.font = dnF(2, 900);
-    c.fillStyle = '#FFD21F';
-    c.fillText('NEW', 0, y);
+    ctx.font = dnF(2, 900);
+    ctx.fillStyle = '#FFD21F';
+    ctx.fillText('NEW', 0, y);
     y += 3.6;
-    c.font = dnF(2.5, 900);
-    c.fillStyle = '#FFF1B8';
-    const ws = nw.split(' '),
+    ctx.font = dnF(2.5, 900);
+    ctx.fillStyle = '#FFF1B8';
+    const parts = nw.split(' '),
       lines = [];
     let ln = '';
-    ws.forEach(w => {
-      const q = ln ? ln + ' ' + w : w;
-      if (c.measureText(q).width > 35 && ln) {
+    parts.forEach(part => {
+      const q = ln ? ln + ' ' + part : part;
+      if (ctx.measureText(q).width > 35 && ln) {
         lines.push(ln);
-        ln = w;
+        ln = part;
       } else ln = q;
     });
     if (ln) lines.push(ln);
-    lines.slice(0, 4).forEach((l, i) => c.fillText(l, 0, y + i * 3.4));
+    lines.slice(0, 4).forEach((line, i) => ctx.fillText(line, 0, y + i * 3.4));
   }
-  c.restore();
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.font = dnF(hint.length > 26 ? 2.7 : 3.4, 900);
-  const w = Math.min(W - 30, c.measureText(hint).width + 12),
+  ctx.restore();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = dnF(hint.length > 26 ? 2.7 : 3.4, 900);
+  const textWidth = Math.min(width - 30, ctx.measureText(hint).width + 12),
     p = 1 + 0.025 * Math.sin(t / 240);
-  c.save();
-  c.translate(cx - 3, 91.5);
-  c.scale(p, p);
-  c.fillStyle = '#C99A00';
-  c.beginPath();
-  c.roundRect(-w / 2, -3.3, w, 8.4, 4.2);
-  c.fill();
-  c.fillStyle = '#FFD400';
-  c.strokeStyle = HUDT.ink;
-  c.lineWidth = 0.6;
-  c.beginPath();
-  c.roundRect(-w / 2, -4.2, w, 8.4, 4.2);
-  c.fill();
-  c.stroke();
-  c.fillStyle = HUDT.ink;
-  c.fillText(hint, 0, 0.1);
-  c.restore();
-  hostAt(c, 'wave', cx - bw / 2 - 9, 99, 30);
+  ctx.save();
+  ctx.translate(cx - 3, 91.5);
+  ctx.scale(p, p);
+  ctx.fillStyle = '#C99A00';
+  ctx.beginPath();
+  ctx.roundRect(-textWidth / 2, -3.3, textWidth, 8.4, 4.2);
+  ctx.fill();
+  ctx.fillStyle = '#FFD400';
+  ctx.strokeStyle = HUDT.ink;
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  ctx.roundRect(-textWidth / 2, -4.2, textWidth, 8.4, 4.2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = HUDT.ink;
+  ctx.fillText(hint, 0, 0.1);
+  ctx.restore();
+  hostAt(ctx, 'wave', cx - bw / 2 - 9, 99, 30);
 };
 
 /* pop-ups: ones that would land on top of each other stack upward */
 
-window.dnPop = (S, s, x, y, col, big) => {
-  const n = performance.now();
-  (S.dp || []).forEach(f => {
-    if (n - f.t < 700 && Math.abs(f.x - x) < 30 && Math.abs(f.y - y) < 6) y = Math.min(y, f.y - 7);
+window.dnPop = (state, s, x, y, col, big) => {
+  const now = performance.now();
+  (state.dp || []).forEach(f => {
+    if (now - f.t < 700 && Math.abs(f.x - x) < 30 && Math.abs(f.y - y) < 6) y = Math.min(y, f.y - 7);
   });
-  window.dnPopForBoth(S, s, x, y, col, big);
+  window.dnPopForBoth(state, s, x, y, col, big);
 };
 
 /* stop button sits under the level tag, clear of the line */
 
-window.dinerHudByPause = (c, S, L, W, t) => {
-  window.dinerClockAndScore(c, S, L, W, t);
-  const b = document.querySelector('.cpmenu');
-  if (!b) return;
-  const G = geo(S),
-    cv = c.canvas;
-  if (G.full) {
+window.dinerHudByPause = (ctx, state, layout, width, t) => {
+  window.dinerClockAndScore(ctx, state, layout, width, t);
+  const element = document.querySelector('.cpmenu');
+  if (!element) return;
+  const geometry = geo(state),
+    canvas = ctx.canvas;
+  if (geometry.full) {
     const u = innerHeight / 100,
-      k = 'f' + Math.round(u * 10) + '_' + Math.round(G.ox);
-    if (b.dataset.dish !== k) {
-      b.dataset.dish = k;
-      b.style.position = 'fixed';
-      b.style.zIndex = '60';
-      b.style.transform = 'none';
-      b.style.right = 'auto';
-      b.style.left = ((G.ox || 0) + 2.4) * u + 'px';
-      b.style.top = 15 * u + 'px';
+      k = 'f' + Math.round(u * 10) + '_' + Math.round(geometry.ox);
+    if (element.dataset.dish !== k) {
+      element.dataset.dish = k;
+      element.style.position = 'fixed';
+      element.style.zIndex = '60';
+      element.style.transform = 'none';
+      element.style.right = 'auto';
+      element.style.left = ((geometry.ox || 0) + 2.4) * u + 'px';
+      element.style.top = 15 * u + 'px';
     }
   } else {
-    const u = cv.clientWidth / 100,
+    const u = canvas.clientWidth / 100,
       k = 'r' + Math.round(u * 10);
-    if (b.dataset.dish !== k) {
-      b.dataset.dish = k;
-      b.style.transform = 'rotate(90deg)';
-      b.style.left = 'auto';
-      b.style.right = 15 * u + 'px';
-      b.style.top = 2.6 * u + 'px';
+    if (element.dataset.dish !== k) {
+      element.dataset.dish = k;
+      element.style.transform = 'rotate(90deg)';
+      element.style.left = 'auto';
+      element.style.right = 15 * u + 'px';
+      element.style.top = 2.6 * u + 'px';
     }
   }
 };
@@ -158,85 +158,85 @@ window.dinerHudByPause = (c, S, L, W, t) => {
     },
     easeO = e => 1 - Math.pow(1 - Math.max(0, Math.min(1, e)), 3);
   /* a solo level that just finished: save it now, then show the card with real buttons instead of jumping to a menu */
-  D.step = function (S, dt) {
-    if (S.phase === 'end' || S.phase === 'pause') {
-      S.t -= dt;
+  D.step = function (state, dt) {
+    if (state.phase === 'end' || state.phase === 'pause') {
+      state.t -= dt;
       return;
     }
-    D.stepShift(S, dt);
+    D.stepShift(state, dt);
     if (
-      S.over &&
-      !S.net &&
-      S.cfg &&
-      S.cfg.goal != null &&
+      state.over &&
+      !state.net &&
+      state.cfg &&
+      state.cfg.goal != null &&
       ARS &&
       ARS.dn &&
-      ARS.S === S &&
+      ARS.S === state &&
       !ARS.done &&
       ARS.dn.mode !== 'co'
     ) {
       const dn = ARS.dn,
         g = cur();
       if (!g) return;
-      S.endBest = ((dnProg()[dn.mode] || {}).b || {})[S.cfg.lv] || 0;
-      S.dp = [];
-      S.over = false;
-      S.finQ = 1;
-      S.phase = 'end';
-      S.endAt = performance.now();
-      S.endFx = {};
-      S.endSt = starsOf(S.cfg, S.score);
-      S.endG = g;
+      state.endBest = ((dnProg()[dn.mode] || {}).b || {})[state.cfg.lv] || 0;
+      state.dp = [];
+      state.over = false;
+      state.finQ = 1;
+      state.phase = 'end';
+      state.endAt = performance.now();
+      state.endFx = {};
+      state.endSt = starsOf(state.cfg, state.score);
+      state.endG = g;
       try {
-        dnDone(g, dn, S);
-      } catch (e) {
-        console.warn(e);
+        dnDone(g, dn, state);
+      } catch (error) {
+        console.warn(error);
       }
-      S.endRes = DNUI.res;
+      state.endRes = DNUI.res;
     }
   };
-  const upx = S => {
+  const upx = state => {
       try {
-        const G = geo(S),
-          cv = document.getElementById('arccv');
-        return G.rot ? (cv ? cv.clientWidth / 100 : 4) : (innerHeight / 100) * (G.k || 1);
+        const geometry = geo(state),
+          canvas = document.getElementById('arccv');
+        return geometry.rot ? (canvas ? canvas.clientWidth / 100 : 4) : (innerHeight / 100) * (geometry.k || 1);
       } catch (_) {
         return 4;
       }
     },
-    bh = S => Math.max(11.5, 48 / upx(S)),
-    fz = (S, f) => Math.max(f, 10 / upx(S));
+    buttonHeight = state => Math.max(11.5, 48 / upx(state)),
+    fz = (state, f) => Math.max(f, 10 / upx(state));
   /* the main button follows the Colours setting */
   const mainColor = hex => (window.LaviColors ? LaviColors.color(hex) : hex);
-  const btns = (S, W) => {
-    const R = S.endRes,
-      cw = Math.min(W - 16, 128),
-      cx = W / 2,
-      h = bh(S),
+  const btns = (state, width) => {
+    const endRes = state.endRes,
+      cw = Math.min(width - 16, 128),
+      cx = width / 2,
+      h = buttonHeight(state),
       y = 6 + 79 + (h - 11.5) / 2;
-    if (!R) return [];
-    const nx = dinerNextLevel(R.lv) != null && dinerOpen(R.mode, dinerNextLevel(R.lv));
+    if (!endRes) return [];
+    const nx = dinerNextLevel(endRes.lv) != null && dinerOpen(endRes.mode, dinerNextLevel(endRes.lv));
     return nx
       ? [
           { k: 'retry', s: 'RETRY', x: cx - cw / 2 + 16, y, w: 26, h },
-          { k: 'next', s: R.rw ? 'GET REWARD' : 'NEXT LEVEL', x: cx, y, w: cw - 72, h, big: 1 },
+          { k: 'next', s: endRes.rw ? 'GET REWARD' : 'NEXT LEVEL', x: cx, y, w: cw - 72, h, big: 1 },
           { k: 'levels', s: 'LEVELS', x: cx + cw / 2 - 16, y, w: 26, h },
         ]
       : [
-          { k: 'retry', s: R.st ? 'PLAY AGAIN' : 'TRY AGAIN', x: cx - 14, y, w: cw - 44, h, big: 1 },
+          { k: 'retry', s: endRes.st ? 'PLAY AGAIN' : 'TRY AGAIN', x: cx - 14, y, w: cw - 44, h, big: 1 },
           { k: 'levels', s: 'LEVELS', x: cx + cw / 2 - 17, y, w: 28, h },
         ];
   };
-  const go = (S, k, R0, g0) => {
-    const R = R0 || S.endRes,
-      g = g0 || S.endG;
-    if (!R || !g || !ARS || ARS.S !== S) return;
+  const go = (state, k, R0, g0) => {
+    const R = R0 || state.endRes,
+      g = g0 || state.endG;
+    if (!R || !g || !ARS || ARS.S !== state) return;
     playEffect('pop', { pitch: k === 'next' ? 1.15 : 1 });
     ARS.done = 1;
-    S.over = true;
+    state.over = true;
     ARS = null;
-    const cv = document.getElementById('arccv');
-    if (cv) cv.id = 'arccv_old';
+    const canvas = document.getElementById('arccv');
+    if (canvas) canvas.id = 'arccv_old';
     /* let the old frame loop see the canvas is gone before the next level mounts */
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -252,15 +252,17 @@ window.dinerHudByPause = (c, S, L, W, t) => {
       }),
     );
   };
-  D.down = function (S, p0) {
-    if (S.phase === 'pause') {
-      const p = toL(S, p0),
-        W = D.lay(S).W,
-        b = pbtns(S, W).find(b => Math.abs(p.x - b.x) < b.w / 2 + 1.5 && Math.abs(p.y - b.y) < b.h / 2 + 1.5);
+  D.down = function (state, p0) {
+    if (state.phase === 'pause') {
+      const point = toL(state, p0),
+        width = D.lay(state).W,
+        b = pbtns(state, width).find(
+          b => Math.abs(point.x - b.x) < b.w / 2 + 1.5 && Math.abs(point.y - b.y) < b.h / 2 + 1.5,
+        );
       if (!b) return;
-      S.endHit = { k: b.k, t: performance.now() };
+      state.endHit = { k: b.k, t: performance.now() };
       if (b.k === 'resume') {
-        S.phase = 'play';
+        state.phase = 'play';
         playEffect('pop');
         return;
       }
@@ -268,60 +270,62 @@ window.dinerHudByPause = (c, S, L, W, t) => {
         dn = ARS && ARS.dn;
       if (!g || !dn) return;
       if (b.k === 'restart') {
-        go(S, 'retry', { lv: dn.lv, mode: dn.mode }, g);
+        go(state, 'retry', { lv: dn.lv, mode: dn.mode }, g);
         return;
       }
       playEffect('pop', { pitch: 0.8 });
-      S.phase = 'play';
-      const t = document.createElement('button');
-      t.dataset.force = '1';
-      G.diner.act('diner-quit', t, g);
+      state.phase = 'play';
+      const button = document.createElement('button');
+      button.dataset.force = '1';
+      G.diner.act('diner-quit', button, g);
       return;
     }
-    if (S.phase !== 'end') return D.tapWithRipple(S, p0);
-    const e = performance.now() - S.endAt;
+    if (state.phase !== 'end') return D.tapWithRipple(state, p0);
+    const e = performance.now() - state.endAt;
     if (e < AEND) {
-      S.endAt = performance.now() - AEND;
+      state.endAt = performance.now() - AEND;
       return;
     }
-    const p = toL(S, p0),
-      W = D.lay(S).W,
-      b = btns(S, W).find(b => Math.abs(p.x - b.x) < b.w / 2 + 1.5 && Math.abs(p.y - b.y) < b.h / 2 + 1.5);
+    const point = toL(state, p0),
+      width = D.lay(state).W,
+      b = btns(state, width).find(
+        b => Math.abs(point.x - b.x) < b.w / 2 + 1.5 && Math.abs(point.y - b.y) < b.h / 2 + 1.5,
+      );
     if (b) {
-      S.endHit = { k: b.k, t: performance.now() };
-      go(S, b.k);
+      state.endHit = { k: b.k, t: performance.now() };
+      go(state, b.k);
     }
   };
-  const card = (c, S, W, t) => {
-    const R = S.endRes || {},
-      cf = S.cfg,
-      st = S.endSt,
+  const card = (ctx, state, viewWidth, t) => {
+    const endRes = state.endRes || {},
+      settings = state.cfg,
+      endSt = state.endSt,
       now = performance.now(),
-      e = now - S.endAt,
-      cw = Math.min(W - 16, 128),
-      ch = 88 + (bh(S) - 11.5),
-      cx = W / 2,
-      x0 = cx - cw / 2,
-      y0 = 6 - (bh(S) - 11.5) / 2,
-      TH = REST[cf.r || 0],
+      elapsed = now - state.endAt,
+      cardWidth = Math.min(viewWidth - 16, 128),
+      ch = 88 + (buttonHeight(state) - 11.5),
+      cx = viewWidth / 2,
+      x0 = cx - cardWidth / 2,
+      y0 = 6 - (buttonHeight(state) - 11.5) / 2,
+      TH = REST[settings.r || 0],
       band = TH.pat === 'diamond' ? TH.cf : TH.stripe || '#D7262E',
-      FX = S.endFx;
-    c.fillStyle = 'rgba(20,14,26,' + 0.62 * easeO(e / 250) + ')';
-    c.fillRect(-60, 0, W + 120, 100);
-    const ce = easeB(e / 380);
-    c.save();
-    c.translate(cx, y0 + ch / 2);
-    c.scale(0.86 + 0.14 * ce, 0.86 + 0.14 * ce);
-    c.globalAlpha = Math.min(1, e / 160);
-    c.translate(-cx, -(y0 + ch / 2));
-    if (st === 3) {
-      const ce0 = e - (340 + 2 * 220 + 120);
+      FX = state.endFx;
+    ctx.fillStyle = 'rgba(20,14,26,' + 0.62 * easeO(elapsed / 250) + ')';
+    ctx.fillRect(-60, 0, viewWidth + 120, 100);
+    const ce = easeB(elapsed / 380);
+    ctx.save();
+    ctx.translate(cx, y0 + ch / 2);
+    ctx.scale(0.86 + 0.14 * ce, 0.86 + 0.14 * ce);
+    ctx.globalAlpha = Math.min(1, elapsed / 160);
+    ctx.translate(-cx, -(y0 + ch / 2));
+    if (endSt === 3) {
+      const ce0 = elapsed - (340 + 2 * 220 + 120);
       if (ce0 > 0) {
-        if (!S.cf) {
+        if (!state.cf) {
           let sd = 7;
           const r = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
-          S.cf = Array.from({ length: 90 }, () => ({
-            x: r() * (W + 40) - 20,
+          state.cf = Array.from({ length: 90 }, () => ({
+            x: r() * (viewWidth + 40) - 20,
             v: 14 + r() * 22,
             d: r() * 1.2,
             w: 1.4 + r() * 1.4,
@@ -331,18 +335,18 @@ window.dinerHudByPause = (c, S, L, W, t) => {
           }));
         }
         const T = ce0 / 1000;
-        S.cf.forEach(p => {
+        state.cf.forEach(p => {
           const tt = T - p.d;
           if (tt < 0) return;
           const y = -6 + p.v * tt + 4 * tt * tt;
           if (y > 106) return;
-          c.save();
-          c.translate(p.x + Math.sin(tt * 3 + p.a) * 3, y);
-          c.rotate(p.a + p.s * tt);
-          c.scale(1, Math.cos(tt * 6 + p.a));
-          c.fillStyle = p.col;
-          c.fillRect(-p.w / 2, -p.w * 0.35, p.w, p.w * 0.7);
-          c.restore();
+          ctx.save();
+          ctx.translate(p.x + Math.sin(tt * 3 + p.a) * 3, y);
+          ctx.rotate(p.a + p.s * tt);
+          ctx.scale(1, Math.cos(tt * 6 + p.a));
+          ctx.fillStyle = p.col;
+          ctx.fillRect(-p.w / 2, -p.w * 0.35, p.w, p.w * 0.7);
+          ctx.restore();
         });
         if (!FX.conf) {
           FX.conf = 1;
@@ -350,165 +354,170 @@ window.dinerHudByPause = (c, S, L, W, t) => {
         }
       }
     }
-    panel(c, x0, y0, cw, ch, 5);
-    c.save();
-    c.beginPath();
-    c.roundRect(x0, y0, cw, ch, 5);
-    c.clip();
-    c.fillStyle = band;
-    c.fillRect(x0, y0, cw, 10.5);
-    c.fillStyle = 'rgba(255,255,255,.14)';
-    for (let x = x0; x < x0 + cw; x += 6) c.fillRect(x, y0, 3, 10.5);
-    c.restore();
-    c.strokeStyle = HUDT.ink;
-    c.lineWidth = 0.5;
-    c.beginPath();
-    c.moveTo(x0, y0 + 10.5);
-    c.lineTo(x0 + cw, y0 + 10.5);
-    c.stroke();
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = dnF(3.2, 900);
-    c.fillStyle = '#fff';
-    c.fillText(TH.name.toUpperCase() + '  ·  LEVEL ' + ((cf.k || 0) + 1), cx, y0 + 5.5);
+    panel(ctx, x0, y0, cardWidth, ch, 5);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, cardWidth, ch, 5);
+    ctx.clip();
+    ctx.fillStyle = band;
+    ctx.fillRect(x0, y0, cardWidth, 10.5);
+    ctx.fillStyle = 'rgba(255,255,255,.14)';
+    for (let x = x0; x < x0 + cardWidth; x += 6) ctx.fillRect(x, y0, 3, 10.5);
+    ctx.restore();
+    ctx.strokeStyle = HUDT.ink;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + 10.5);
+    ctx.lineTo(x0 + cardWidth, y0 + 10.5);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = dnF(3.2, 900);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(TH.name.toUpperCase() + '  ·  LEVEL ' + ((settings.k || 0) + 1), cx, y0 + 5.5);
     const ttl =
-        st === 3
-          ? S.left
+        endSt === 3
+          ? state.left
             ? 'THREE STARS!'
             : 'PERFECT SHIFT!'
-          : st
+          : endSt
             ? 'LEVEL COMPLETE!'
-            : S.score >= ((S.cfg && S.cfg.goal) || 0) * 0.75
+            : state.score >= ((state.cfg && state.cfg.goal) || 0) * 0.75
               ? 'SO CLOSE!'
               : 'SHIFT OVER',
-      te = easeB((e - (st ? dnStarAt(S, st - 1) + 240 : 420)) / 360);
-    c.save();
-    c.translate(cx, y0 + 18.5);
-    c.scale(Math.max(0.01, te), Math.max(0.01, te));
-    c.font = dnF(7, 900);
-    c.fillStyle = st ? '#1F8A3B' : HUDT.red;
-    c.fillText(ttl, 0, 0);
-    c.restore();
+      te = easeB((elapsed - (endSt ? dnStarAt(state, endSt - 1) + 240 : 420)) / 360);
+    ctx.save();
+    ctx.translate(cx, y0 + 18.5);
+    ctx.scale(Math.max(0.01, te), Math.max(0.01, te));
+    ctx.font = dnF(7, 900);
+    ctx.fillStyle = endSt ? '#1F8A3B' : HUDT.red;
+    ctx.fillText(ttl, 0, 0);
+    ctx.restore();
     for (let k = 0; k < 3; k++) {
       const sx = cx + (k - 1) * 17,
         sy = y0 + 31,
-        at = dnStarAt(S, k),
-        on = k < st && e >= at,
-        se = on ? easeB((e - at) / 320) : 0;
-      star5(c, sx, sy, 6.3, '#E6E0D0', HUDT.ink, 0.45);
+        at = dnStarAt(state, k),
+        on = k < endSt && elapsed >= at,
+        se = on ? easeB((elapsed - at) / 320) : 0;
+      star5(ctx, sx, sy, 6.3, '#E6E0D0', HUDT.ink, 0.45);
       if (on) {
         if (!FX['s' + k]) {
           FX['s' + k] = 1;
           playEffect('ding', { pitch: 1 + k * 0.14 });
           navigator.vibrate(18);
         }
-        c.save();
-        c.translate(sx, sy);
-        c.scale(se * 1.0, se * 1.0);
-        star5(c, 0, 0, 6.3, HUDT.gold, HUDT.ink, 0.5);
-        c.restore();
-        const pe = (e - at) / 520;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(se * 1.0, se * 1.0);
+        star5(ctx, 0, 0, 6.3, HUDT.gold, HUDT.ink, 0.5);
+        ctx.restore();
+        const pe = (elapsed - at) / 520;
         if (pe < 1) {
-          c.strokeStyle = 'rgba(255,210,31,' + (1 - pe) + ')';
-          c.lineWidth = 0.8;
+          ctx.strokeStyle = 'rgba(255,210,31,' + (1 - pe) + ')';
+          ctx.lineWidth = 0.8;
           for (let j = 0; j < 8; j++) {
             const a = (j * Math.PI) / 4,
               r0 = 7 + pe * 6,
               r1 = 8.5 + pe * 8;
-            c.beginPath();
-            c.moveTo(sx + Math.cos(a) * r0, sy + Math.sin(a) * r0);
-            c.lineTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1);
-            c.stroke();
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(a) * r0, sy + Math.sin(a) * r0);
+            ctx.lineTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1);
+            ctx.stroke();
           }
         }
       }
     }
 
-    const ce2 = easeO((e - 250) / 650),
-      shown = Math.round(S.score * ce2);
-    if (e > 250 && e < 900 && (!FX.tk || now - FX.tk > 90)) {
+    const ce2 = easeO((elapsed - 250) / 650),
+      shown = Math.round(state.score * ce2);
+    if (elapsed > 250 && elapsed < 900 && (!FX.tk || now - FX.tk > 90)) {
       FX.tk = now;
       playEffect('tick', { vol: 0.25, pitch: 1.2 + ce2 * 0.5 });
     }
-    c.font = dnF(8, 900);
-    c.fillStyle = HUDT.ink;
-    c.fillText(shown.toLocaleString(), cx, y0 + 45.5);
-    if (R.best && S.score > R.best && e > 1100) {
+    ctx.font = dnF(8, 900);
+    ctx.fillStyle = HUDT.ink;
+    ctx.fillText(shown.toLocaleString(), cx, y0 + 45.5);
+    if (endRes.best && state.score > endRes.best && elapsed > 1100) {
       const s = 'NEW BEST';
-      c.font = dnF(2.4, 900);
-      const w = c.measureText(s).width + 4;
-      c.fillStyle = '#E6F8EA';
-      c.beginPath();
-      c.roundRect(cx + 20, y0 + 42.6, w, 5, 2.5);
-      c.fill();
-      c.fillStyle = '#1F8A3B';
-      c.fillText(s, cx + 20 + w / 2, y0 + 45.2);
+      ctx.font = dnF(2.4, 900);
+      const textWidth = ctx.measureText(s).width + 4;
+      ctx.fillStyle = '#E6F8EA';
+      ctx.beginPath();
+      ctx.roundRect(cx + 20, y0 + 42.6, textWidth, 5, 2.5);
+      ctx.fill();
+      ctx.fillStyle = '#1F8A3B';
+      ctx.fillText(s, cx + 20 + textWidth / 2, y0 + 45.2);
     }
-    c.font = dnF(fz(S, 2.9), 900);
-    c.fillStyle = '#4A4658';
-    const tips = ((S.tips || [0])[0] + ((S.tips || [0, 0])[1] || 0)).toLocaleString();
-    c.fillText('Served ' + (S.served || 0) + '   ·   Walked out ' + (S.left || 0) + '   ·   Tips ' + tips, cx, y0 + 53);
-    const need = st === 0 ? cf.goal : st === 1 ? cf.g2 : st === 2 ? cf.expert : null;
-    c.font = dnF(fz(S, 2.6), 800);
-    c.fillStyle = '#7A7688';
-    if (e > (st ? dnStarAt(S, st - 1) + 260 : 900))
-      c.fillText(
+    ctx.font = dnF(fz(state, 2.9), 900);
+    ctx.fillStyle = '#4A4658';
+    const tips = ((state.tips || [0])[0] + ((state.tips || [0, 0])[1] || 0)).toLocaleString();
+    ctx.fillText(
+      'Served ' + (state.served || 0) + '   ·   Walked out ' + (state.left || 0) + '   ·   Tips ' + tips,
+      cx,
+      y0 + 53,
+    );
+    const need = endSt === 0 ? settings.goal : endSt === 1 ? settings.g2 : endSt === 2 ? settings.expert : null;
+    ctx.font = dnF(fz(state, 2.6), 800);
+    ctx.fillStyle = '#7A7688';
+    if (elapsed > (endSt ? dnStarAt(state, endSt - 1) + 260 : 900))
+      ctx.fillText(
         need
-          ? (need - S.score).toLocaleString() + ' more for ' + (st ? 'the next star' : 'the first star')
+          ? (need - state.score).toLocaleString() + ' more for ' + (endSt ? 'the next star' : 'the first star')
           : 'All three stars!',
         cx,
         y0 + 58.6,
       );
-    if (e > 700 && (R.coins || R.perfect)) {
-      const pe = easeB((e - 700) / 300),
-        s = (R.perfect ? 'NO WALK-OUTS!   ' : '') + '+' + (R.coins || 0).toLocaleString() + ' TO YOUR TIP JAR';
-      c.save();
-      c.translate(cx, y0 + 65);
-      c.scale(pe, pe);
-      c.font = dnF(fz(S, 2.8), 900);
-      const w = c.measureText(s).width + 6,
-        hh = fz(S, 2.8) + 2.4;
-      c.fillStyle = R.perfect ? '#E6F8EA' : '#FFF5CC';
-      c.beginPath();
-      c.roundRect(-w / 2, -hh / 2, w, hh, hh / 2);
-      c.fill();
-      c.fillStyle = R.perfect ? '#1F8A3B' : '#8A6400';
-      c.fillText(s, 0, 0.2);
-      c.restore();
+    if (elapsed > 700 && (endRes.coins || endRes.perfect)) {
+      const pe = easeB((elapsed - 700) / 300),
+        s =
+          (endRes.perfect ? 'NO WALK-OUTS!   ' : '') + '+' + (endRes.coins || 0).toLocaleString() + ' TO YOUR TIP JAR';
+      ctx.save();
+      ctx.translate(cx, y0 + 65);
+      ctx.scale(pe, pe);
+      ctx.font = dnF(fz(state, 2.8), 900);
+      const textWidth = ctx.measureText(s).width + 6,
+        hh = fz(state, 2.8) + 2.4;
+      ctx.fillStyle = endRes.perfect ? '#E6F8EA' : '#FFF5CC';
+      ctx.beginPath();
+      ctx.roundRect(-textWidth / 2, -hh / 2, textWidth, hh, hh / 2);
+      ctx.fill();
+      ctx.fillStyle = endRes.perfect ? '#1F8A3B' : '#8A6400';
+      ctx.fillText(s, 0, 0.2);
+      ctx.restore();
     }
-    const be = easeB((e - AEND + 250) / 300);
+    const be = easeB((elapsed - AEND + 250) / 300);
     if (be > 0) {
-      btns(S, W).forEach(b => {
-        const hit = S.endHit && S.endHit.k === b.k && now - S.endHit.t < 200,
+      btns(state, viewWidth).forEach(b => {
+        const hit = state.endHit && state.endHit.k === b.k && now - state.endHit.t < 200,
           sq = hit ? 0.94 : 1,
           yy = b.y + (1 - Math.min(1, be)) * 6;
-        c.save();
-        c.translate(b.x, yy);
-        c.scale(sq, sq * Math.min(1.05, be));
-        c.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
-        c.beginPath();
-        c.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
-        c.fill();
-        c.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
-        c.strokeStyle = HUDT.ink;
-        c.lineWidth = 0.6;
-        c.beginPath();
-        c.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
-        c.fill();
-        c.stroke();
-        c.font = dnF(b.big ? 3.8 : 2.9, 900);
-        c.fillStyle = b.big ? '#fff' : HUDT.ink;
-        c.fillText(b.s + (b.k === 'next' ? '  ▶' : ''), 0, 0.2);
-        c.restore();
+        ctx.save();
+        ctx.translate(b.x, yy);
+        ctx.scale(sq, sq * Math.min(1.05, be));
+        ctx.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
+        ctx.beginPath();
+        ctx.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
+        ctx.fill();
+        ctx.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
+        ctx.strokeStyle = HUDT.ink;
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = dnF(b.big ? 3.8 : 2.9, 900);
+        ctx.fillStyle = b.big ? '#fff' : HUDT.ink;
+        ctx.fillText(b.s + (b.k === 'next' ? '  ▶' : ''), 0, 0.2);
+        ctx.restore();
       });
     }
-    c.restore();
-    if (window.GameArt && GameArt.dn_host_wave && W - cw > 60)
-      hostAt(c, st ? 'cash' : 'worry', x0 - 14, 98, st ? 30 : 24);
+    ctx.restore();
+    if (window.GameArt && GameArt.dn_host_wave && viewWidth - cardWidth > 60)
+      hostAt(ctx, endSt ? 'cash' : 'worry', x0 - 14, 98, endSt ? 30 : 24);
   };
-  const pbtns = (S, W) => {
-    const cx = W / 2,
-      h = bh(S),
+  const pbtns = (state, width) => {
+    const cx = width / 2,
+      h = buttonHeight(state),
       g = h - 11.5;
     return [
       { k: 'resume', s: 'RESUME', x: cx, y: 43, w: 60, h, big: 1 },
@@ -516,85 +525,85 @@ window.dinerHudByPause = (c, S, L, W, t) => {
       { k: 'quit', s: 'QUIT', x: cx + 17, y: 59 + g, w: 30, h },
     ];
   };
-  const pcard = (c, S, W, t) => {
-    const e = performance.now() - S.pauseAt,
+  const pcard = (ctx, state, width, t) => {
+    const e = performance.now() - state.pauseAt,
       now = performance.now();
-    c.fillStyle = 'rgba(20,14,26,' + 0.6 * easeO(e / 200) + ')';
-    c.fillRect(-60, 0, W + 120, 100);
+    ctx.fillStyle = 'rgba(20,14,26,' + 0.6 * easeO(e / 200) + ')';
+    ctx.fillRect(-60, 0, width + 120, 100);
     const ce = easeB(e / 300);
-    c.save();
-    c.translate(W / 2, 48);
-    c.scale(0.85 + 0.15 * ce, 0.85 + 0.15 * ce);
-    c.translate(-W / 2, -48);
-    panel(c, W / 2 - 40, 18, 80, 52 + (bh(S) - 11.5) * 1.6, 5);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = dnF(6, 900);
-    c.fillStyle = HUDT.ink;
-    c.fillText('PAUSED', W / 2, 28);
-    pbtns(S, W).forEach(b => {
-      const hit = S.endHit && S.endHit.k === b.k && now - S.endHit.t < 200,
+    ctx.save();
+    ctx.translate(width / 2, 48);
+    ctx.scale(0.85 + 0.15 * ce, 0.85 + 0.15 * ce);
+    ctx.translate(-width / 2, -48);
+    panel(ctx, width / 2 - 40, 18, 80, 52 + (buttonHeight(state) - 11.5) * 1.6, 5);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = dnF(6, 900);
+    ctx.fillStyle = HUDT.ink;
+    ctx.fillText('PAUSED', width / 2, 28);
+    pbtns(state, width).forEach(b => {
+      const hit = state.endHit && state.endHit.k === b.k && now - state.endHit.t < 200,
         sq = hit ? 0.94 : 1;
-      c.save();
-      c.translate(b.x, b.y);
-      c.scale(sq, sq);
-      c.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
-      c.beginPath();
-      c.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
-      c.fill();
-      c.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
-      c.strokeStyle = HUDT.ink;
-      c.lineWidth = 0.6;
-      c.beginPath();
-      c.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
-      c.fill();
-      c.stroke();
-      c.font = dnF(b.big ? 3.8 : 3, 900);
-      c.fillStyle = b.big ? '#fff' : HUDT.ink;
-      c.fillText(b.s, 0, 0.2);
-      c.restore();
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(sq, sq);
+      ctx.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
+      ctx.beginPath();
+      ctx.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
+      ctx.fill();
+      ctx.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
+      ctx.strokeStyle = HUDT.ink;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = dnF(b.big ? 3.8 : 3, 900);
+      ctx.fillStyle = b.big ? '#fff' : HUDT.ink;
+      ctx.fillText(b.s, 0, 0.2);
+      ctx.restore();
     });
-    c.restore();
+    ctx.restore();
   };
-  window.dinerOverlay = (c, S, W, t) => {
-    if (S.exH && (S.phase !== 'play' || S.over)) {
-      c.fillStyle = 'rgba(20,14,26,.6)';
-      c.fillRect(-60, 100, W + 120, S.exH + 1);
+  window.dinerOverlay = (ctx, state, width, t) => {
+    if (state.exH && (state.phase !== 'play' || state.over)) {
+      ctx.fillStyle = 'rgba(20,14,26,.6)';
+      ctx.fillRect(-60, 100, width + 120, state.exH + 1);
     }
-    const mb = document.querySelector('.cpmenu');
-    if (mb) {
-      const hide = S.phase === 'end' || S.phase === 'pause' || S.phase === 'intro';
-      if (mb.style.visibility !== (hide ? 'hidden' : '')) mb.style.visibility = hide ? 'hidden' : '';
+    const element = document.querySelector('.cpmenu');
+    if (element) {
+      const hide = state.phase === 'end' || state.phase === 'pause' || state.phase === 'intro';
+      if (element.style.visibility !== (hide ? 'hidden' : '')) element.style.visibility = hide ? 'hidden' : '';
     }
-    if (S.phase === 'end') return card(c, S, W, t);
-    if (S.phase === 'pause') return pcard(c, S, W, t);
-    if (S.phase === 'intro') {
-      S.cardAt = S.cardAt || performance.now();
-      const e = performance.now() - S.cardAt;
+    if (state.phase === 'end') return card(ctx, state, width, t);
+    if (state.phase === 'pause') return pcard(ctx, state, width, t);
+    if (state.phase === 'intro') {
+      state.cardAt = state.cardAt || performance.now();
+      const e = performance.now() - state.cardAt;
       if (e < 420) {
         const k = 0.9 + 0.1 * easeB(e / 380);
-        c.save();
-        c.globalAlpha = Math.min(1, 0.3 + e / 150);
-        c.translate(W / 2, 50);
-        c.scale(k, k);
-        c.translate(-W / 2, -50);
-        window.dinerRushSigns(c, S, W, t);
-        c.restore();
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, 0.3 + e / 150);
+        ctx.translate(width / 2, 50);
+        ctx.scale(k, k);
+        ctx.translate(-width / 2, -50);
+        window.dinerRushSigns(ctx, state, width, t);
+        ctx.restore();
         return;
       }
     }
-    return window.dinerRushSigns(c, S, W, t);
+    return window.dinerRushSigns(ctx, state, width, t);
   };
   /* the menu button pauses the shift instead of throwing it away */
   {
-    const GD = G.diner,
-      a0 = GD.act;
-    GD.act = async function (a, t, g) {
-      const S = ARS && ARS.dn && ARS.S;
-      if (/^diner-(go|lvl|rest|levels|back|solo|co|buy)$/.test(a)) {
-        playEffect('tick', { pitch: a === 'diner-go' ? 1.2 : 1 });
+    const diner = G.diner,
+      act = diner.act;
+    diner.act = async function (action, element, game) {
+      const state = ARS && ARS.dn && ARS.S;
+      if (/^diner-(go|lvl|rest|levels|back|solo|co|buy)$/.test(action)) {
+        playEffect('tick', { pitch: action === 'diner-go' ? 1.2 : 1 });
       }
-      if ((a === 'diner-solo' || a === 'diner-co') && !window.dinerWarmed) {
+      if ((action === 'diner-solo' || action === 'diner-co') && !window.dinerWarmed) {
         window.dinerWarmed = 1;
         const wf = () => {
           try {
@@ -602,54 +611,61 @@ window.dinerHudByPause = (c, S, L, W, t) => {
             const w = innerWidth,
               h = innerHeight,
               k = w / 100,
-              cv = document.createElement('canvas');
-            cv.width = w;
-            cv.height = h;
-            const c = cv.getContext('2d'),
+              canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d'),
               S0 = { W: 100, H: h / k, rnd: () => 0.5, score: 0, t: 0, over: false, fx: [] };
             D.init(S0, 1, { mode: 'solo', role: 'host', lv: 0 });
             S0.t0 = performance.now();
             for (let i = 0; i < 2; i++) {
-              c.setTransform(k, 0, 0, k, 0, 0);
-              D.draw(c, S0, performance.now());
+              ctx.setTransform(k, 0, 0, k, 0, 0);
+              D.draw(ctx, S0, performance.now());
             }
-          } catch (e) {
-            report(e);
+          } catch (error) {
+            report(error);
           }
         };
         (window.requestIdleCallback || (f => setTimeout(f, 300)))(wf, { timeout: 900 });
       }
-      if (a === 'diner-quit' && S && S.phase === 'play' && !S.over && !S.net && !(t && t.dataset && t.dataset.force)) {
-        S.phase = 'pause';
-        S.pauseAt = performance.now();
-        S.drag = null;
+      if (
+        action === 'diner-quit' &&
+        state &&
+        state.phase === 'play' &&
+        !state.over &&
+        !state.net &&
+        !(element && element.dataset && element.dataset.force)
+      ) {
+        state.phase = 'pause';
+        state.pauseAt = performance.now();
+        state.drag = null;
         playEffect('tick');
         return;
       }
-      return a0.call(this, a, t, g);
+      return act.call(this, action, element, game);
     };
   }
   /* a bigger menu button (44 px) */
 
-  window.dinerHud = (c, S, L, W, t) => {
-    window.dinerHudByPause(c, S, L, W, t);
-    const b = document.querySelector('.cpmenu');
-    if (b && b.style.width !== '44px') {
-      b.style.width = '44px';
-      b.style.height = '44px';
+  window.dinerHud = (ctx, state, layout, width, t) => {
+    window.dinerHudByPause(ctx, state, layout, width, t);
+    const element = document.querySelector('.cpmenu');
+    if (element && element.style.width !== '44px') {
+      element.style.width = '44px';
+      element.style.height = '44px';
     }
   };
 
   /* groups walk from the line to their table instead of popping into the chairs */
-  window.dinerWalkIn = (c, S, T, i, x, y, t, draw0) => {
+  window.dinerWalkIn = (ctx, state, T, i, x, y, t, draw0) => {
     const ne = T.no ? (performance.now() - T.no) / 260 : 2,
       draw =
         ne < 1
           ? T2 => {
-              c.save();
-              c.translate(Math.sin(ne * Math.PI * 5) * 1.3 * (1 - ne), 0);
+              ctx.save();
+              ctx.translate(Math.sin(ne * Math.PI * 5) * 1.3 * (1 - ne), 0);
               draw0(T2);
-              c.restore();
+              ctx.restore();
             }
           : draw0;
     const w = T.wi,
@@ -659,17 +675,17 @@ window.dinerHudByPause = (c, S, L, W, t) => {
       return draw(T);
     }
     draw(Object.assign({}, T, { c: null, st: 'free' }));
-    const cu = T.c,
-      ty = tyOf(cu),
+    const customer = T.c,
+      ty = tyOf(customer),
       k = easeO(e),
       px = w.x + (x - w.x) * k,
       py = w.y + (y + 3.5 - w.y) * k,
       bob = Math.abs(Math.sin(e * Math.PI * 3)) * 1.2;
-    for (let j = cu.n - 1; j >= 0; j--)
+    for (let j = customer.n - 1; j >= 0; j--)
       spr(
-        c,
-        'dn_t' + ty.stand + cu.cols[j],
-        px + (j - (cu.n - 1) / 2) * 4.4 * (1 - k * 0.4),
+        ctx,
+        'dn_t' + ty.stand + customer.cols[j],
+        px + (j - (customer.n - 1) / 2) * 4.4 * (1 - k * 0.4),
         py - bob - (j % 2) * 1.1,
         6.6,
         0,
@@ -679,15 +695,15 @@ window.dinerHudByPause = (c, S, L, W, t) => {
 }
 /* screen shake: shake the game itself when it fills the screen, so the picture never jumps to the side */
 const dnImpact = k => {
-  const cv = document.getElementById('arccv');
-  hitFeel(k, cv && cv.style.position === 'fixed' ? cv : undefined);
+  const canvas = document.getElementById('arccv');
+  hitFeel(k, canvas && canvas.style.position === 'fixed' ? canvas : undefined);
 };
 /* level select: every control at least 44 px tall */
 (() => {
   if (document.getElementById('dn44')) return;
-  const st = document.createElement('style');
-  st.id = 'dn44';
-  st.textContent = `
+  const style = document.createElement('style');
+  style.id = 'dn44';
+  style.textContent = `
       #view [data-act="diner-back"],
       #view [data-act="diner-buy"],
       #view [data-act="diner-rest"],
@@ -711,27 +727,28 @@ const dnImpact = k => {
         animation: dnNo 0.18s ease-out 2;
       }
     `;
-  (document.head || document.documentElement).appendChild(st);
+  (document.head || document.documentElement).appendChild(style);
   document.addEventListener(
     'pointerdown',
-    e => {
-      const b = e.target && e.target.closest && e.target.closest('#view button[disabled][data-act^="diner-"]');
-      if (!b) return;
+    event => {
+      const button =
+        event.target && event.target.closest && event.target.closest('#view button[disabled][data-act^="diner-"]');
+      if (!button) return;
       playEffect('tok', { vol: 0.3, pitch: 0.6 });
-      b.classList.remove('dnno');
-      void b.offsetWidth;
-      b.classList.add('dnno');
-      setTimeout(() => b.classList.remove('dnno'), 400);
+      button.classList.remove('dnno');
+      void button.offsetWidth;
+      button.classList.add('dnno');
+      setTimeout(() => button.classList.remove('dnno'), 400);
     },
     true,
   );
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) return;
-    const S = ARS && ARS.dn && ARS.S;
-    if (S && S.phase === 'play' && !S.over && !S.net) {
-      S.phase = 'pause';
-      S.pauseAt = performance.now();
-      S.drag = null;
+    const state = ARS && ARS.dn && ARS.S;
+    if (state && state.phase === 'play' && !state.over && !state.net) {
+      state.phase = 'pause';
+      state.pauseAt = performance.now();
+      state.drag = null;
     }
   });
 })();

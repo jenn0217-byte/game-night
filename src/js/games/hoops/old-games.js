@@ -3,28 +3,28 @@
 /* Scene: W=100 wide, H set to fill the screen. Floor perspective: screen scale s=1/Z (Z=1 at the ball, ~3.03 at the rim).
    y on the floor = HPy0 + HPc*s; a point h units above the floor is drawn h*s higher; x = 50 + X*s. */
 const HP = { T: 45, r: 7.2, Zr: 3.03, Zb: 3.2, Zp: 3.3, Zw: 3.4, rimRx: 5.6, rimRy: 1.45, boardW: 23, win: 80 };
-const hoopDur = g => (g && g.dur) || 30;
-const hoopStarted = g => ((g && g.started) || {})[me] || null;
-const hoopLive = g => ((g && g.live) || {})[me] || 0;
-const hoopLeft = g => {
-  const s0 = hoopStarted(g);
-  return s0 ? hoopDur(g) - (now() - s0) / 1000 : hoopDur(g);
+const hoopDur = game => (game && game.dur) || 30;
+const hoopStarted = game => ((game && game.started) || {})[me] || null;
+const hoopLive = game => ((game && game.live) || {})[me] || 0;
+const hoopLeft = game => {
+  const s0 = hoopStarted(game);
+  return s0 ? hoopDur(game) - (now() - s0) / 1000 : hoopDur(game);
 };
-function hoopGeo(H) {
-  const c = (0.225 * H + HP.r) / (1 - 1 / HP.Zw),
-    y0 = 0.635 * H - c / HP.Zw,
+function hoopGeo(height) {
+  const c = (0.225 * height + HP.r) / (1 - 1 / HP.Zw),
+    y0 = 0.635 * height - c / HP.Zw,
     fy = s => y0 + c * s,
-    rimY = 0.36 * H,
+    rimY = 0.36 * height,
     hr = (fy(1 / HP.Zr) - rimY) * HP.Zr;
   return {
-    H,
+    H: height,
     c,
     y0,
     fy,
     rimY,
     hr,
-    ballY: 0.855 * H,
-    seam: 0.635 * H,
+    ballY: 0.855 * height,
+    seam: 0.635 * height,
     P: (X, h, Z) => {
       const s = 1 / Z;
       return [50 + X * s, fy(s) - h * s, s];
@@ -37,28 +37,28 @@ function hoopGeo(H) {
  *    speed over the LAST ~80ms of the gesture, so a slow wind-up or a laggy first event never weakens
  *    the throw. Null for a tap.
  */
-function hoopShotOf(pts, H) {
+function hoopShotOf(pts, height) {
   if (!pts || pts.length < 2) return null;
   const a = pts[0],
     z = pts[pts.length - 1],
     dy = a.y - z.y;
-  if (dy < 0.06 * H) return null;
+  if (dy < 0.06 * height) return null;
   let i = 0;
   while (i < pts.length - 1 && a.y - pts[i].y < dy * 0.25) i++;
   const b = pts[Math.max(0, i - 1)];
   const ang = Math.atan2(z.x - b.x, Math.max(1, b.y - z.y));
-  const t0 = z.t - HP.win;
+  const startTime = z.t - HP.win;
   let j = pts.length - 1;
-  while (j > 0 && pts[j].t > t0) j--;
+  while (j > 0 && pts[j].t > startTime) j--;
   let p0 = pts[j];
-  if (pts[j].t < t0 && j < pts.length - 1) {
+  if (pts[j].t < startTime && j < pts.length - 1) {
     const q = pts[j + 1],
-      f = (t0 - p0.t) / Math.max(1, q.t - p0.t);
-    p0 = { x: p0.x + (q.x - p0.x) * f, y: p0.y + (q.y - p0.y) * f, t: t0 };
+      f = (startTime - p0.t) / Math.max(1, q.t - p0.t);
+    p0 = { x: p0.x + (q.x - p0.x) * f, y: p0.y + (q.y - p0.y) * f, t: startTime };
   }
   const dt = Math.max(0.016, (z.t - p0.t) / 1000),
-    vf = Math.max(0, (p0.y - z.y) / dt) / H,
-    L = dy / H,
+    vf = Math.max(0, (p0.y - z.y) / dt) / height,
+    L = dy / height,
     p = 0.5 * (L / 0.32) + 0.5 * (vf / 2.3);
   return { ang, p, L, v: vf, dur: (z.t - a.t) / 1000 };
 }
@@ -98,7 +98,7 @@ const hoopHintDone = () => {
   HPHINT = false;
   Saved.set('gn-hint-hoops', '1');
 };
-const hoopPts = k => (k >= 6 ? 3 : k >= 3 ? 2 : 1);
+const hoopPts = streak => (streak >= 6 ? 3 : streak >= 3 ? 2 : 1);
 const hpEase = u => 1 - (1 - u) * (1 - u) * (1 - u);
 /* seven-segment digits */
 const HP7 = {
@@ -143,8 +143,8 @@ function hp7polys(x, y, w, h) {
   return { a: Hs(L, T, R), g: Hs(L, M, R), d: Hs(L, B, R), f: V(L, T, M), b: V(R, T, M), e: V(L, M, B), c: V(R, M, B) };
 }
 const hp7w = (str, w, gap) => [...str].reduce((a, ch) => a + (ch === ':' ? w * 0.5 : w) + gap, 0) - gap;
-function hp7(c, str, x, y, w, h, gap, on, off) {
-  c.save();
+function hp7(ctx, str, x, y, w, h, gap, on, off) {
+  ctx.save();
   const glow =
     on === '#FF2A1F' ? 'rgba(255,42,31,.3)' : on === '#FFD60A' ? 'rgba(255,214,10,.3)' : 'rgba(255,90,42,.3)';
   let cx = x;
@@ -152,356 +152,357 @@ function hp7(c, str, x, y, w, h, gap, on, off) {
     const ch = str[i];
     if (i) cx += (str[i - 1] === ':' ? w * 0.5 : w) + gap;
     if (ch === ':') {
-      c.fillStyle = on;
-      c.beginPath();
-      c.arc(cx + w * 0.25, y + h * 0.3, w * 0.12, 0, 7);
-      c.arc(cx + w * 0.25, y + h * 0.72, w * 0.12, 0, 7);
-      c.fill();
+      ctx.fillStyle = on;
+      ctx.beginPath();
+      ctx.arc(cx + w * 0.25, y + h * 0.3, w * 0.12, 0, 7);
+      ctx.arc(cx + w * 0.25, y + h * 0.72, w * 0.12, 0, 7);
+      ctx.fill();
       continue;
     }
     const P = hp7polys(cx, y, w, h),
       lit = HP7[ch] || '';
     for (const k of 'abcdefg') {
       const p = P[k].map(([px, py]) => [px - (py - y - h / 2) * 0.09, py]);
-      c.beginPath();
-      p.forEach(([px, py], j) => (j ? c.lineTo(px, py) : c.moveTo(px, py)));
-      c.closePath();
+      ctx.beginPath();
+      p.forEach(([px, py], j) => (j ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+      ctx.closePath();
       if (lit.includes(k)) {
-        c.strokeStyle = glow;
-        c.lineWidth = w * 0.42;
-        c.lineJoin = 'round';
-        c.stroke();
-        c.fillStyle = on;
-        c.fill();
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = w * 0.42;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.fillStyle = on;
+        ctx.fill();
       } else {
-        c.fillStyle = off;
-        c.fill();
+        ctx.fillStyle = off;
+        ctx.fill();
       }
     }
   }
-  c.restore();
+  ctx.restore();
 }
 function hpLayer(wp, hp, units) {
-  const cv = document.createElement('canvas');
-  cv.width = Math.max(1, wp);
-  cv.height = Math.max(1, hp);
-  const c = cv.getContext('2d');
-  if (c) c.scale(wp / units, wp / units);
-  return [cv, c];
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, wp);
+  canvas.height = Math.max(1, hp);
+  const ctx = canvas.getContext('2d');
+  if (ctx) ctx.scale(wp / units, wp / units);
+  return [canvas, ctx];
 }
-function hoopBoardPath(c, rx, top, i) {
+function hoopBoardPath(ctx, rx, top, i) {
   const w = HP.boardW / 2,
     L = rx - w + i,
     R = rx + w - i,
     T = top + i,
     B = top + 14.6 - i,
     k = i * 0.6;
-  c.beginPath();
-  c.moveTo(L + 2.6, T);
-  c.lineTo(rx - 4.6 + k, T);
-  c.lineTo(rx - 3.4 + k, T + 1.5);
-  c.lineTo(rx + 3.4 - k, T + 1.5);
-  c.lineTo(rx + 4.6 - k, T);
-  c.lineTo(R - 2.6, T);
-  c.quadraticCurveTo(R, T, R, T + 2.6);
-  c.lineTo(R, B - 3.6);
-  c.lineTo(R - 3.8, B);
-  c.lineTo(rx + 4.4 - k, B);
-  c.lineTo(rx + 3.2 - k, B - 1.6);
-  c.lineTo(rx - 3.2 + k, B - 1.6);
-  c.lineTo(rx - 4.4 + k, B);
-  c.lineTo(L + 3.8, B);
-  c.lineTo(L, B - 3.6);
-  c.lineTo(L, T + 2.6);
-  c.quadraticCurveTo(L, T, L + 2.6, T);
-  c.closePath();
+  ctx.beginPath();
+  ctx.moveTo(L + 2.6, T);
+  ctx.lineTo(rx - 4.6 + k, T);
+  ctx.lineTo(rx - 3.4 + k, T + 1.5);
+  ctx.lineTo(rx + 3.4 - k, T + 1.5);
+  ctx.lineTo(rx + 4.6 - k, T);
+  ctx.lineTo(R - 2.6, T);
+  ctx.quadraticCurveTo(R, T, R, T + 2.6);
+  ctx.lineTo(R, B - 3.6);
+  ctx.lineTo(R - 3.8, B);
+  ctx.lineTo(rx + 4.4 - k, B);
+  ctx.lineTo(rx + 3.2 - k, B - 1.6);
+  ctx.lineTo(rx - 3.2 + k, B - 1.6);
+  ctx.lineTo(rx - 4.4 + k, B);
+  ctx.lineTo(L + 3.8, B);
+  ctx.lineTo(L, B - 3.6);
+  ctx.lineTo(L, T + 2.6);
+  ctx.quadraticCurveTo(L, T, L + 2.6, T);
+  ctx.closePath();
 }
 /* wall + court + pole + backboard, painted once per size (everything that never moves) */
-function hoopBg(wp, hp, H) {
-  const [cv, c] = hpLayer(wp, hp, 100);
-  if (!c) return cv;
-  const G0 = hoopGeo(H),
-    WB = G0.seam;
+function hoopBg(wp, hp, height) {
+  const [cv, ctx] = hpLayer(wp, hp, 100);
+  if (!ctx) return cv;
+  const geometry = hoopGeo(height),
+    seam = geometry.seam;
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   /* brick wall */
-  c.fillStyle = '#6E2A1C';
-  c.fillRect(0, 0, 100, WB);
-  const bh = 3.3,
-    bw = 8.4,
+  ctx.fillStyle = '#6E2A1C';
+  ctx.fillRect(0, 0, 100, seam);
+  const brickHeight = 3.3,
+    brickWidth = 8.4,
     mo = 0.5;
-  for (let r = 0; r * bh < WB + bh; r++) {
-    const y = r * bh,
-      off = r % 2 ? -bw / 2 : 0;
-    for (let x = off - bw; x < 100 + bw; x += bw) {
+  for (let r = 0; r * brickHeight < seam + brickHeight; r++) {
+    const y = r * brickHeight,
+      off = r % 2 ? -brickWidth / 2 : 0;
+    for (let x = off - brickWidth; x < 100 + brickWidth; x += brickWidth) {
       const hue = 6 + rnd() * 9,
         sat = 46 + rnd() * 16,
         lit = 31 + rnd() * 11;
-      c.fillStyle = `hsl(${hue},${sat}%,${lit}%)`;
+      ctx.fillStyle = `hsl(${hue},${sat}%,${lit}%)`;
       const bx = x + mo / 2,
         by = y + mo / 2,
-        ww = bw - mo,
-        hh = bh - mo;
-      c.fillRect(bx, by, ww, hh);
-      const gr = c.createLinearGradient(0, by, 0, by + hh);
-      gr.addColorStop(0, 'rgba(255,215,185,.18)');
-      gr.addColorStop(0.3, 'rgba(255,215,185,0)');
-      gr.addColorStop(0.75, 'rgba(40,0,0,0)');
-      gr.addColorStop(1, 'rgba(40,0,0,.32)');
-      c.fillStyle = gr;
-      c.fillRect(bx, by, ww, hh);
+        ww = brickWidth - mo,
+        hh = brickHeight - mo;
+      ctx.fillRect(bx, by, ww, hh);
+      const gradient = ctx.createLinearGradient(0, by, 0, by + hh);
+      gradient.addColorStop(0, 'rgba(255,215,185,.18)');
+      gradient.addColorStop(0.3, 'rgba(255,215,185,0)');
+      gradient.addColorStop(0.75, 'rgba(40,0,0,0)');
+      gradient.addColorStop(1, 'rgba(40,0,0,.32)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(bx, by, ww, hh);
       for (let k = 0; k < 12; k++) {
-        c.fillStyle = rnd() < 0.55 ? `rgba(30,5,0,${0.12 + rnd() * 0.2})` : `rgba(255,200,170,${0.06 + rnd() * 0.12})`;
-        c.fillRect(bx + rnd() * ww, by + rnd() * hh, 0.2 + rnd() * 0.5, 0.15 + rnd() * 0.3);
+        ctx.fillStyle =
+          rnd() < 0.55 ? `rgba(30,5,0,${0.12 + rnd() * 0.2})` : `rgba(255,200,170,${0.06 + rnd() * 0.12})`;
+        ctx.fillRect(bx + rnd() * ww, by + rnd() * hh, 0.2 + rnd() * 0.5, 0.15 + rnd() * 0.3);
       }
       if (rnd() < 0.15) {
-        c.fillStyle = 'rgba(20,0,0,.2)';
-        c.beginPath();
-        c.ellipse(bx + rnd() * ww, by + rnd() * hh, 0.8 + rnd() * 1.6, 0.4 + rnd() * 0.7, 0, 0, 7);
-        c.fill();
+        ctx.fillStyle = 'rgba(20,0,0,.2)';
+        ctx.beginPath();
+        ctx.ellipse(bx + rnd() * ww, by + rnd() * hh, 0.8 + rnd() * 1.6, 0.4 + rnd() * 0.7, 0, 0, 7);
+        ctx.fill();
       }
     }
-    c.fillStyle = 'rgba(205,180,160,.35)';
-    c.fillRect(0, y + bh - 0.22, 100, 0.22);
-    c.fillStyle = 'rgba(0,0,0,.2)';
-    c.fillRect(0, y + bh - 0.05, 100, 0.12);
+    ctx.fillStyle = 'rgba(205,180,160,.35)';
+    ctx.fillRect(0, y + brickHeight - 0.22, 100, 0.22);
+    ctx.fillStyle = 'rgba(0,0,0,.2)';
+    ctx.fillRect(0, y + brickHeight - 0.05, 100, 0.12);
   }
-  let vg = c.createRadialGradient(50, G0.rimY, 8, 50, G0.rimY, 85);
-  vg.addColorStop(0, 'rgba(255,220,190,.08)');
-  vg.addColorStop(1, 'rgba(20,0,0,.45)');
-  c.fillStyle = vg;
-  c.fillRect(0, 0, 100, WB);
-  vg = c.createLinearGradient(0, WB - 12, 0, WB);
-  vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(10,0,0,.45)');
-  c.fillStyle = vg;
-  c.fillRect(0, WB - 12, 100, 12);
+  let gradient = ctx.createRadialGradient(50, geometry.rimY, 8, 50, geometry.rimY, 85);
+  gradient.addColorStop(0, 'rgba(255,220,190,.08)');
+  gradient.addColorStop(1, 'rgba(20,0,0,.45)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 100, seam);
+  gradient = ctx.createLinearGradient(0, seam - 12, 0, seam);
+  gradient.addColorStop(0, 'rgba(0,0,0,0)');
+  gradient.addColorStop(1, 'rgba(10,0,0,.45)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, seam - 12, 100, 12);
   /* floor */
-  const sB = (H - G0.y0) / G0.c + 0.05,
-    sT = 1 / HP.Zw,
-    F = (X, s) => [50 + X * s, G0.fy(s)];
+  const floorEnd = (height - geometry.y0) / geometry.c + 0.05,
+    floorStart = 1 / HP.Zw,
+    floorPoint = (X, s) => [50 + X * s, geometry.fy(s)];
   const quad = (x0, x1, s0, s1) => {
-    const a = F(x0, s0),
-      b = F(x1, s0),
-      d = F(x1, s1),
-      e = F(x0, s1);
-    c.beginPath();
-    c.moveTo(a[0], a[1]);
-    c.lineTo(b[0], b[1]);
-    c.lineTo(d[0], d[1]);
-    c.lineTo(e[0], e[1]);
-    c.closePath();
+    const a = floorPoint(x0, s0),
+      b = floorPoint(x1, s0),
+      d = floorPoint(x1, s1),
+      e = floorPoint(x0, s1);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.lineTo(d[0], d[1]);
+    ctx.lineTo(e[0], e[1]);
+    ctx.closePath();
   };
-  const SL = 118,
+  const span = 118,
     PW = 7.2;
   const planks = stain => {
     for (let i = -60; i < 60; i++) {
       const x0 = i * PW;
       const tone = rnd();
-      quad(x0, x0 + PW, sT, sB);
-      c.fillStyle = stain
+      quad(x0, x0 + PW, floorStart, floorEnd);
+      ctx.fillStyle = stain
         ? `hsl(${5 + tone * 6},${56 + tone * 12}%,${44 + tone * 8}%)`
         : `hsl(${24 + tone * 8},${40 + tone * 10}%,${77 + tone * 7}%)`;
-      c.fill();
-      let s = sT + rnd() * 0.05;
-      while (s < sB) {
-        const s2 = Math.min(sB, s + 0.1 + rnd() * 0.22);
-        quad(x0, x0 + PW, s, s2);
-        const a = F(0, s)[1],
-          b = F(0, s2)[1],
-          g2 = c.createLinearGradient(0, a, 0, b);
-        g2.addColorStop(0, stain ? 'rgba(255,170,140,.10)' : 'rgba(255,255,255,.12)');
-        g2.addColorStop(1, stain ? 'rgba(80,10,0,.12)' : 'rgba(120,70,40,.08)');
-        c.fillStyle = g2;
-        c.fill();
-        const p0 = F(x0, s2),
-          p1 = F(x0 + PW, s2);
-        c.strokeStyle = stain ? 'rgba(70,10,0,.35)' : 'rgba(120,70,45,.3)';
-        c.lineWidth = 0.14;
-        c.beginPath();
-        c.moveTo(p0[0], p0[1]);
-        c.lineTo(p1[0], p1[1]);
-        c.stroke();
-        s = s2;
+      ctx.fill();
+      let depth = floorStart + rnd() * 0.05;
+      while (depth < floorEnd) {
+        const s2 = Math.min(floorEnd, depth + 0.1 + rnd() * 0.22);
+        quad(x0, x0 + PW, depth, s2);
+        const a = floorPoint(0, depth)[1],
+          b = floorPoint(0, s2)[1],
+          gradient = ctx.createLinearGradient(0, a, 0, b);
+        gradient.addColorStop(0, stain ? 'rgba(255,170,140,.10)' : 'rgba(255,255,255,.12)');
+        gradient.addColorStop(1, stain ? 'rgba(80,10,0,.12)' : 'rgba(120,70,40,.08)');
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        const p0 = floorPoint(x0, s2),
+          p1 = floorPoint(x0 + PW, s2);
+        ctx.strokeStyle = stain ? 'rgba(70,10,0,.35)' : 'rgba(120,70,45,.3)';
+        ctx.lineWidth = 0.14;
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.lineTo(p1[0], p1[1]);
+        ctx.stroke();
+        depth = s2;
       }
-      const p0 = F(x0, sT),
-        p1 = F(x0, sB);
-      c.strokeStyle = stain ? 'rgba(60,8,0,.42)' : 'rgba(120,75,50,.32)';
-      c.lineWidth = 0.14;
-      c.beginPath();
-      c.moveTo(p0[0], p0[1]);
-      c.lineTo(p1[0], p1[1]);
-      c.stroke();
+      const p0 = floorPoint(x0, floorStart),
+        p1 = floorPoint(x0, floorEnd);
+      ctx.strokeStyle = stain ? 'rgba(60,8,0,.42)' : 'rgba(120,75,50,.32)';
+      ctx.lineWidth = 0.14;
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.stroke();
     }
   };
-  c.save();
-  c.beginPath();
-  c.rect(0, WB, 100, H - WB + 2);
-  c.clip();
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, seam, 100, height - seam + 2);
+  ctx.clip();
   planks(false);
-  quad(-SL, SL, sT, sB);
-  c.clip();
+  quad(-span, span, floorStart, floorEnd);
+  ctx.clip();
   planks(true);
-  const cg = c.createLinearGradient(0, WB, 0, H);
+  const cg = ctx.createLinearGradient(0, seam, 0, height);
   cg.addColorStop(0, 'rgba(90,10,0,.35)');
   cg.addColorStop(0.5, 'rgba(150,20,0,.04)');
   cg.addColorStop(1, 'rgba(255,120,90,.05)');
-  c.fillStyle = cg;
-  c.fillRect(0, WB, 100, H);
-  c.restore();
+  ctx.fillStyle = cg;
+  ctx.fillRect(0, seam, 100, height);
+  ctx.restore();
   /* gloss: overhead bloom and reflections of the pole + board */
-  c.save();
-  c.beginPath();
-  c.rect(0, WB, 100, H);
-  c.clip();
-  let gl = c.createRadialGradient(50, G0.fy(0.62), 1, 50, G0.fy(0.62), 48);
-  gl.addColorStop(0, 'rgba(255,235,225,.26)');
-  gl.addColorStop(0.6, 'rgba(255,235,225,.05)');
-  gl.addColorStop(1, 'rgba(255,235,225,0)');
-  c.fillStyle = gl;
-  c.fillRect(0, WB, 100, H);
-  gl = c.createLinearGradient(0, WB, 0, WB + 0.22 * H);
-  gl.addColorStop(0, 'rgba(255,255,255,.24)');
-  gl.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = gl;
-  c.fillRect(48.7, WB, 2.6, 0.22 * H);
-  c.globalAlpha = 0.09;
-  c.fillStyle = '#fff';
-  c.fillRect(39, WB + 1, 22, 0.05 * H);
-  c.globalAlpha = 1;
-  c.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, seam, 100, height);
+  ctx.clip();
+  let glow = ctx.createRadialGradient(50, geometry.fy(0.62), 1, 50, geometry.fy(0.62), 48);
+  glow.addColorStop(0, 'rgba(255,235,225,.26)');
+  glow.addColorStop(0.6, 'rgba(255,235,225,.05)');
+  glow.addColorStop(1, 'rgba(255,235,225,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, seam, 100, height);
+  glow = ctx.createLinearGradient(0, seam, 0, seam + 0.22 * height);
+  glow.addColorStop(0, 'rgba(255,255,255,.24)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(48.7, seam, 2.6, 0.22 * height);
+  ctx.globalAlpha = 0.09;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(39, seam + 1, 22, 0.05 * height);
+  ctx.globalAlpha = 1;
+  ctx.restore();
   /* court lines */
   const ring = (R, Zc, a0, a1, dash, col, lw) => {
-    c.strokeStyle = col;
-    c.lineWidth = lw;
-    c.setLineDash(dash || []);
-    c.beginPath();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
     let first = 1;
     for (let k = 0; k <= 64; k++) {
       const th = a0 + ((a1 - a0) * k) / 64,
         X = R * Math.sin(th),
         Z = Zc - (R * Math.cos(th)) / 110;
       if (Z <= 0.7) continue;
-      const p = F(X, 1 / Z);
+      const p = floorPoint(X, 1 / Z);
       if (first) {
-        c.moveTo(p[0], p[1]);
+        ctx.moveTo(p[0], p[1]);
         first = 0;
-      } else c.lineTo(p[0], p[1]);
+      } else ctx.lineTo(p[0], p[1]);
     }
-    c.stroke();
-    c.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
   };
-  c.lineCap = 'round';
-  let a = F(-SL, sT),
-    b = F(-SL, sB);
-  c.strokeStyle = 'rgba(255,255,255,.92)';
-  c.lineWidth = 0.6;
-  c.beginPath();
-  c.moveTo(a[0], a[1]);
-  c.lineTo(b[0], b[1]);
-  a = F(SL, sT);
-  b = F(SL, sB);
-  c.moveTo(a[0], a[1]);
-  c.lineTo(b[0], b[1]);
-  c.stroke();
-  a = F(-34, 1 / 3.32);
-  b = F(34, 1 / 3.32);
-  c.lineWidth = 0.45;
-  c.beginPath();
-  c.moveTo(a[0], a[1]);
-  c.lineTo(b[0], b[1]);
-  c.stroke();
+  ctx.lineCap = 'round';
+  let cornerA = floorPoint(-span, floorStart),
+    cornerB = floorPoint(-span, floorEnd);
+  ctx.strokeStyle = 'rgba(255,255,255,.92)';
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  ctx.moveTo(cornerA[0], cornerA[1]);
+  ctx.lineTo(cornerB[0], cornerB[1]);
+  cornerA = floorPoint(span, floorStart);
+  cornerB = floorPoint(span, floorEnd);
+  ctx.moveTo(cornerA[0], cornerA[1]);
+  ctx.lineTo(cornerB[0], cornerB[1]);
+  ctx.stroke();
+  cornerA = floorPoint(-34, 1 / 3.32);
+  cornerB = floorPoint(34, 1 / 3.32);
+  ctx.lineWidth = 0.45;
+  ctx.beginPath();
+  ctx.moveTo(cornerA[0], cornerA[1]);
+  ctx.lineTo(cornerB[0], cornerB[1]);
+  ctx.stroke();
   ring(17, 3.12, -Math.PI, Math.PI, null, 'rgba(255,255,255,.9)', 0.45);
   ring(150, 3.3, -1.45, 1.45, [2.6, 2.2], '#2A1712', 0.5);
-  a = F(-200, 1 / 1.75);
-  b = F(200, 1 / 1.75);
-  c.strokeStyle = '#2A1712';
-  c.lineWidth = 0.45;
-  c.beginPath();
-  c.moveTo(a[0], a[1]);
-  c.lineTo(b[0], b[1]);
-  c.stroke();
+  cornerA = floorPoint(-200, 1 / 1.75);
+  cornerB = floorPoint(200, 1 / 1.75);
+  ctx.strokeStyle = '#2A1712';
+  ctx.lineWidth = 0.45;
+  ctx.beginPath();
+  ctx.moveTo(cornerA[0], cornerA[1]);
+  ctx.lineTo(cornerB[0], cornerB[1]);
+  ctx.stroke();
   ring(205, 3.3, -1.5, 1.5, null, '#3A2018', 0.75);
-  a = F(0, 1 / 3.2);
-  b = F(0, sB);
-  const ln = c.createLinearGradient(0, a[1], 0, b[1]);
+  cornerA = floorPoint(0, 1 / 3.2);
+  cornerB = floorPoint(0, floorEnd);
+  const ln = ctx.createLinearGradient(0, cornerA[1], 0, cornerB[1]);
   ln.addColorStop(0, 'rgba(255,255,255,.8)');
   ln.addColorStop(1, 'rgba(255,255,255,.35)');
-  c.strokeStyle = ln;
-  c.lineWidth = 0.8;
-  c.beginPath();
-  c.moveTo(a[0], a[1]);
-  c.lineTo(b[0], b[1]);
-  c.stroke();
-  const sm = c.createLinearGradient(0, WB, 0, WB + 4);
+  ctx.strokeStyle = ln;
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(cornerA[0], cornerA[1]);
+  ctx.lineTo(cornerB[0], cornerB[1]);
+  ctx.stroke();
+  const sm = ctx.createLinearGradient(0, seam, 0, seam + 4);
   sm.addColorStop(0, 'rgba(0,0,0,.38)');
   sm.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = sm;
-  c.fillRect(0, WB, 100, 4);
-  c.fillStyle = '#2E1A14';
-  c.fillRect(0, WB - 0.3, 100, 0.45);
+  ctx.fillStyle = sm;
+  ctx.fillRect(0, seam, 100, 4);
+  ctx.fillStyle = '#2E1A14';
+  ctx.fillRect(0, seam - 0.3, 100, 0.45);
   /* pole + its wall shadow */
-  const RY = G0.rimY,
-    bb = RY + 3.2;
-  c.fillStyle = 'rgba(20,0,0,.25)';
-  c.fillRect(51.8, bb, 1.9, WB - bb);
-  const pg = c.createLinearGradient(48.9, 0, 51.1, 0);
+  const rimY = geometry.rimY,
+    bb = rimY + 3.2;
+  ctx.fillStyle = 'rgba(20,0,0,.25)';
+  ctx.fillRect(51.8, bb, 1.9, seam - bb);
+  const pg = ctx.createLinearGradient(48.9, 0, 51.1, 0);
   pg.addColorStop(0, '#BFC1C8');
   pg.addColorStop(0.38, '#FFFFFF');
   pg.addColorStop(1, '#9EA1A9');
-  c.fillStyle = pg;
-  c.fillRect(48.9, bb, 2.2, G0.fy(1 / HP.Zp) - bb);
-  c.fillStyle = 'rgba(0,0,0,.28)';
-  c.beginPath();
-  c.ellipse(50.6, G0.fy(1 / HP.Zp) + 0.2, 3.4, 0.7, 0, 0, 7);
-  c.fill();
+  ctx.fillStyle = pg;
+  ctx.fillRect(48.9, bb, 2.2, geometry.fy(1 / HP.Zp) - bb);
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.beginPath();
+  ctx.ellipse(50.6, geometry.fy(1 / HP.Zp) + 0.2, 3.4, 0.7, 0, 0, 7);
+  ctx.fill();
   /* backboard (static; a hit only flashes a tint over it) */
   const rx = 50,
-    top = RY - 11.4;
-  c.save();
-  c.translate(1.6, 1.8);
-  hoopBoardPath(c, rx, top, 0);
-  c.fillStyle = 'rgba(25,0,0,.3)';
-  c.fill();
-  c.restore();
-  c.save();
-  c.translate(0.45, 0.55);
-  hoopBoardPath(c, rx, top, 0);
-  c.fillStyle = '#8E9098';
-  c.fill();
-  c.restore();
-  hoopBoardPath(c, rx, top, 0);
-  const bgr = c.createLinearGradient(rx - 11, top, rx + 11, top + 15);
+    top = rimY - 11.4;
+  ctx.save();
+  ctx.translate(1.6, 1.8);
+  hoopBoardPath(ctx, rx, top, 0);
+  ctx.fillStyle = 'rgba(25,0,0,.3)';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(0.45, 0.55);
+  hoopBoardPath(ctx, rx, top, 0);
+  ctx.fillStyle = '#8E9098';
+  ctx.fill();
+  ctx.restore();
+  hoopBoardPath(ctx, rx, top, 0);
+  const bgr = ctx.createLinearGradient(rx - 11, top, rx + 11, top + 15);
   bgr.addColorStop(0, '#FFFFFF');
   bgr.addColorStop(0.6, '#F3F4F7');
   bgr.addColorStop(1, '#DDE0E6');
-  c.fillStyle = bgr;
-  c.fill();
-  c.strokeStyle = '#C8262A';
-  c.lineWidth = 0.62;
-  hoopBoardPath(c, rx, top, 1.05);
-  c.stroke();
-  c.strokeStyle = 'rgba(120,0,0,.3)';
-  c.lineWidth = 0.18;
-  hoopBoardPath(c, rx, top, 1.5);
-  c.stroke();
-  c.strokeStyle = '#C8262A';
-  c.lineWidth = 0.65;
-  c.strokeRect(rx - 4.3, RY - 6.9, 8.6, 6.4);
-  const gl2 = c.createLinearGradient(rx - 11, top, rx - 2, top + 9);
+  ctx.fillStyle = bgr;
+  ctx.fill();
+  ctx.strokeStyle = '#C8262A';
+  ctx.lineWidth = 0.62;
+  hoopBoardPath(ctx, rx, top, 1.05);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,0,0,.3)';
+  ctx.lineWidth = 0.18;
+  hoopBoardPath(ctx, rx, top, 1.5);
+  ctx.stroke();
+  ctx.strokeStyle = '#C8262A';
+  ctx.lineWidth = 0.65;
+  ctx.strokeRect(rx - 4.3, rimY - 6.9, 8.6, 6.4);
+  const gl2 = ctx.createLinearGradient(rx - 11, top, rx - 2, top + 9);
   gl2.addColorStop(0, 'rgba(255,255,255,.75)');
   gl2.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = gl2;
-  c.beginPath();
-  c.moveTo(rx - 10, top + 0.9);
-  c.lineTo(rx - 5, top + 0.9);
-  c.lineTo(rx - 9.6, top + 8.5);
-  c.closePath();
-  c.fill();
-  c.fillStyle = '#7E8088';
-  c.fillRect(rx - 1.7, RY - 1.9, 3.4, 1.6);
-  c.fillStyle = '#C9CBD0';
-  c.fillRect(rx - 1.7, RY - 1.9, 3.4, 0.5);
+  ctx.fillStyle = gl2;
+  ctx.beginPath();
+  ctx.moveTo(rx - 10, top + 0.9);
+  ctx.lineTo(rx - 5, top + 0.9);
+  ctx.lineTo(rx - 9.6, top + 8.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7E8088';
+  ctx.fillRect(rx - 1.7, rimY - 1.9, 3.4, 1.6);
+  ctx.fillStyle = '#C9CBD0';
+  ctx.fillRect(rx - 1.7, rimY - 1.9, 3.4, 0.5);
   return cv;
 }
 /* ball sprite (texture + seams) and a separate shading sprite so the highlight stays put while the ball spins */
@@ -511,127 +512,127 @@ let HPBALL = null,
   HPGLOW2 = null;
 function hoopBallSprite() {
   if (HPBALL) return HPBALL;
-  const N = 160,
-    cv = document.createElement('canvas');
-  cv.width = cv.height = N;
-  const c = cv.getContext('2d');
-  if (!c) return cv;
-  const R = N / 2;
-  c.beginPath();
-  c.arc(R, R, R, 0, 7);
-  c.clip();
-  c.fillStyle = '#E06A1A';
-  c.fillRect(0, 0, N, N);
+  const size = 160,
+    canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const half = size / 2;
+  ctx.beginPath();
+  ctx.arc(half, half, half, 0, 7);
+  ctx.clip();
+  ctx.fillStyle = '#E06A1A';
+  ctx.fillRect(0, 0, size, size);
   let sd = 3;
   const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 1600; i++) {
-    c.fillStyle = rnd() < 0.6 ? 'rgba(110,40,0,.22)' : 'rgba(255,190,120,.18)';
-    c.beginPath();
-    c.arc(rnd() * N, rnd() * N, 0.6 + rnd() * 0.8, 0, 7);
-    c.fill();
+    ctx.fillStyle = rnd() < 0.6 ? 'rgba(110,40,0,.22)' : 'rgba(255,190,120,.18)';
+    ctx.beginPath();
+    ctx.arc(rnd() * size, rnd() * size, 0.6 + rnd() * 0.8, 0, 7);
+    ctx.fill();
   }
-  c.strokeStyle = '#140903';
-  c.lineWidth = N * 0.032;
-  c.lineCap = 'round';
-  c.beginPath();
-  c.moveTo(0, R * 0.92);
-  c.quadraticCurveTo(R, R * 1.22, N, R * 0.92);
-  c.stroke();
-  c.beginPath();
-  c.moveTo(R * 1.08, 0);
-  c.quadraticCurveTo(R * 0.86, R, R * 1.08, N);
-  c.stroke();
-  c.beginPath();
-  c.arc(-R * 0.52, R, R * 1.02, -1.15, 1.15);
-  c.stroke();
-  c.beginPath();
-  c.arc(N + R * 0.52, R, R * 1.02, Math.PI - 1.15, Math.PI + 1.15);
-  c.stroke();
-  HPBALL = cv;
-  return cv;
+  ctx.strokeStyle = '#140903';
+  ctx.lineWidth = size * 0.032;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, half * 0.92);
+  ctx.quadraticCurveTo(half, half * 1.22, size, half * 0.92);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(half * 1.08, 0);
+  ctx.quadraticCurveTo(half * 0.86, half, half * 1.08, size);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-half * 0.52, half, half * 1.02, -1.15, 1.15);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(size + half * 0.52, half, half * 1.02, Math.PI - 1.15, Math.PI + 1.15);
+  ctx.stroke();
+  HPBALL = canvas;
+  return canvas;
 }
 function hoopShadeSprite() {
   if (HPSHADE) return HPSHADE;
-  const N = 160,
-    cv = document.createElement('canvas');
-  cv.width = cv.height = N;
-  const c = cv.getContext('2d');
-  if (!c) return cv;
-  const R = N / 2;
-  const sh = c.createRadialGradient(R - R * 0.35, R - R * 0.42, R * 0.04, R, R, R);
-  sh.addColorStop(0, 'rgba(255,230,180,.6)');
-  sh.addColorStop(0.3, 'rgba(255,160,80,.1)');
-  sh.addColorStop(0.78, 'rgba(70,20,0,.22)');
-  sh.addColorStop(1, 'rgba(30,8,0,.7)');
-  c.fillStyle = sh;
-  c.beginPath();
-  c.arc(R, R, R, 0, 7);
-  c.fill();
-  HPSHADE = cv;
-  return cv;
+  const size = 160,
+    canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const half = size / 2;
+  const gradient = ctx.createRadialGradient(half - half * 0.35, half - half * 0.42, half * 0.04, half, half, half);
+  gradient.addColorStop(0, 'rgba(255,230,180,.6)');
+  gradient.addColorStop(0.3, 'rgba(255,160,80,.1)');
+  gradient.addColorStop(0.78, 'rgba(70,20,0,.22)');
+  gradient.addColorStop(1, 'rgba(30,8,0,.7)');
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(half, half, half, 0, 7);
+  ctx.fill();
+  HPSHADE = canvas;
+  return canvas;
 }
 function hoopGlowSprite(soft) {
   const have = soft ? HPGLOW2 : HPGLOW;
   if (have) return have;
-  const N = 128,
-    cv = document.createElement('canvas');
-  cv.width = cv.height = N;
-  const c = cv.getContext('2d');
-  if (!c) return cv;
-  const R = N / 2,
+  const size = 128,
+    canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const half = size / 2,
     a = soft ? 0.5 : 1;
-  const fg = c.createRadialGradient(R, R, R * 0.5, R, R, R);
-  fg.addColorStop(0, `rgba(255,170,40,${0.8 * a})`);
-  fg.addColorStop(0.5, `rgba(255,120,20,${0.35 * a})`);
-  fg.addColorStop(1, 'rgba(255,60,0,0)');
-  c.fillStyle = fg;
-  c.fillRect(0, 0, N, N);
-  if (soft) HPGLOW2 = cv;
-  else HPGLOW = cv;
-  return cv;
+  const gradient = ctx.createRadialGradient(half, half, half * 0.5, half, half, half);
+  gradient.addColorStop(0, `rgba(255,170,40,${0.8 * a})`);
+  gradient.addColorStop(0.5, `rgba(255,120,20,${0.35 * a})`);
+  gradient.addColorStop(1, 'rgba(255,60,0,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  if (soft) HPGLOW2 = canvas;
+  else HPGLOW = canvas;
+  return canvas;
 }
-function hoopDrawBall(c, x, y, r, rot, heat, a) {
-  c.save();
-  if (a != null) c.globalAlpha = a;
+function hoopDrawBall(ctx, x, y, r, rot, heat, a) {
+  ctx.save();
+  if (a != null) ctx.globalAlpha = a;
   if (heat) {
-    c.drawImage(heat > 1 ? hoopGlowSprite() : hoopGlowSprite(1), x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8);
+    ctx.drawImage(heat > 1 ? hoopGlowSprite() : hoopGlowSprite(1), x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8);
   }
-  c.translate(x, y);
-  c.rotate(rot);
-  c.drawImage(hoopBallSprite(), -r, -r, 2 * r, 2 * r);
-  c.rotate(-rot);
-  c.drawImage(hoopShadeSprite(), -r, -r, 2 * r, 2 * r);
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.drawImage(hoopBallSprite(), -r, -r, 2 * r, 2 * r);
+  ctx.rotate(-rot);
+  ctx.drawImage(hoopShadeSprite(), -r, -r, 2 * r, 2 * r);
   if (heat > 1) {
-    c.fillStyle = 'rgba(255,90,0,.2)';
-    c.beginPath();
-    c.arc(0, 0, r, 0, 7);
-    c.fill();
+    ctx.fillStyle = 'rgba(255,90,0,.2)';
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, 7);
+    ctx.fill();
   }
-  c.restore();
+  ctx.restore();
 }
 /* make the scene fill the space between the header and the bottom of the screen; measured, never cached */
 const hpVH = () => {
-  let h = window.innerHeight || 0;
+  let height = window.innerHeight || 0;
   attempt(() => {
     if (window.visualViewport && visualViewport.height)
-      h = h ? Math.min(h, visualViewport.height) : visualViewport.height;
+      height = height ? Math.min(height, visualViewport.height) : visualViewport.height;
   });
-  return h || 600;
+  return height || 600;
 };
-function hoopFit(g) {
+function hoopFit(game) {
   const host = document.getElementById('cv-host'),
     wrap = document.querySelector('.wrap'),
     spec = HOOPS1.cv;
   if (!host || !wrap) return;
   host.style.maxWidth = '';
-  const w = host.clientWidth || 340,
+  const width = host.clientWidth || 340,
     other = wrap.offsetHeight - host.offsetHeight,
     avail = hpVH() - other - 1,
-    H = Math.max(118, Math.min(190, Math.floor((avail / w) * 100 * 4) / 4));
+    H = Math.max(118, Math.min(190, Math.floor((avail / width) * 100 * 4) / 4));
   if (Math.abs(H - spec.H) > 0.3) {
     spec.H = H;
     host.style.aspectRatio = `100 / ${H}`;
-    if (CV.cur) cvMount(g, spec);
+    if (CV.cur) cvMount(game, spec);
   }
 }
 const HOOPS1 = {
@@ -643,33 +644,33 @@ const HOOPS1 = {
   async start() {
     await create(base('hoops', { scores: { p1: null, p2: null }, dur: HP.T }));
   },
-  myMove: g => g.status === 'active' && (g.scores || {})[me] == null,
-  sub(g) {
-    const s = g.scores || {};
-    return s[me] == null ? 'Your round is waiting' : `You scored ${s[me]}`;
+  myMove: game => game.status === 'active' && (game.scores || {})[me] == null,
+  sub(game) {
+    const scores = game.scores || {};
+    return scores[me] == null ? 'Your round is waiting' : `You scored ${scores[me]}`;
   },
-  view(g) {
-    return `${head('Hoops')}<div class="cvwrap hpwrap" id="cv-host"></div>${g.status === 'done' ? doneRow(g) : ''}`;
+  view(game) {
+    return `${head('Hoops')}<div class="cvwrap hpwrap" id="cv-host"></div>${game.status === 'done' ? doneRow(game) : ''}`;
   },
-  mode(g) {
-    if (!g) return 'pre';
-    const s = g.scores || {};
-    if (g.status === 'done') return 'done';
-    if (s[me] != null) return 'wait';
-    return ui.g.bbPlay || hoopStarted(g) ? 'play' : 'pre';
+  mode(game) {
+    if (!game) return 'pre';
+    const scores = game.scores || {};
+    if (game.status === 'done') return 'done';
+    if (scores[me] != null) return 'wait';
+    return ui.g.bbPlay || hoopStarted(game) ? 'play' : 'pre';
   },
   cv: {
     W: 100,
     H: 160,
-    init(cv, g) {
-      this._cv = cv;
-      cv.stMe = me;
-      const T = hoopDur(g),
-        s0 = hoopStarted(g),
-        sc = hoopLive(g);
-      cv.st = {
+    init(view, game) {
+      this._cv = view;
+      view.stMe = me;
+      const T = hoopDur(game),
+        s0 = hoopStarted(game),
+        sc = hoopLive(game);
+      view.st = {
         T,
-        t: s0 ? Math.max(0, hoopLeft(g)) : T,
+        t: s0 ? Math.max(0, hoopLeft(game)) : T,
         t0: s0 || now(),
         score: sc,
         saved: sc,
@@ -681,7 +682,7 @@ const HOOPS1 = {
         pops: [],
         over: false,
         clock: 0,
-        gid: g.id,
+        gid: game.id,
         net: 9,
         rimK: 9,
         board: 9,
@@ -691,66 +692,66 @@ const HOOPS1 = {
         makes: 0,
         fitT: 0,
       };
-      this.bind(cv);
+      this.bind(view);
     },
     /*
      * own pointer handling: capture on the canvas, no layout reads during the move, pointercancel
      * finishes the flick with the last point
      */
-    bind(cv) {
-      if (cv.hpBound) return;
-      cv.hpBound = true;
-      const el = cv.canvas,
+    bind(view) {
+      if (view.hpBound) return;
+      view.hpBound = true;
+      const canvas = view.canvas,
         self = this;
       let rect = null;
-      const pt = (e, t) => ({
-        x: (e.clientX - rect.left) / cv.s,
-        y: (e.clientY - rect.top) / cv.s,
-        t: t || e.timeStamp || performance.now(),
+      const pt = (event, t) => ({
+        x: (event.clientX - rect.left) / view.s,
+        y: (event.clientY - rect.top) / view.s,
+        t: t || event.timeStamp || performance.now(),
       });
-      el.addEventListener(
+      canvas.addEventListener(
         'pointerdown',
-        e => {
-          if (!e.isPrimary && cv.st.gest) return;
-          e.preventDefault();
-          rect = el.getBoundingClientRect();
-          attempt(() => el.setPointerCapture(e.pointerId));
-          const p = pt(e);
-          self.onDown(cv, p, cur(), e.pointerId);
+        event => {
+          if (!event.isPrimary && view.st.gest) return;
+          event.preventDefault();
+          rect = canvas.getBoundingClientRect();
+          attempt(() => canvas.setPointerCapture(event.pointerId));
+          const p = pt(event);
+          self.onDown(view, p, cur(), event.pointerId);
         },
         { passive: false },
       );
       /* a render mid-flick re-parents the canvas and drops capture; the touch keeps targeting it, so re-capture and carry on */
-      el.addEventListener(
+      canvas.addEventListener(
         'pointermove',
-        e => {
-          const gs = cv.st.gest;
-          if (!gs || e.pointerId !== gs.id) return;
-          e.preventDefault();
+        event => {
+          const gs = view.st.gest;
+          if (!gs || event.pointerId !== gs.id) return;
+          event.preventDefault();
           attempt(() => {
-            if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
+            if (!canvas.hasPointerCapture(event.pointerId)) canvas.setPointerCapture(event.pointerId);
           });
           let list = null;
           attempt(() => {
-            if (e.getCoalescedEvents) {
-              list = e.getCoalescedEvents();
+            if (event.getCoalescedEvents) {
+              list = event.getCoalescedEvents();
               if (!list || !list.length) list = null;
             }
           });
-          if (list) for (const q of list) gs.pts.push(pt(q, q.timeStamp || e.timeStamp));
-          else gs.pts.push(pt(e));
+          if (list) for (const q of list) gs.pts.push(pt(q, q.timeStamp || event.timeStamp));
+          else gs.pts.push(pt(event));
           if (gs.pts.length > 400) gs.pts.splice(0, gs.pts.length - 200);
         },
         { passive: false },
       );
-      const end = e => {
-        const gs = cv.st.gest;
-        if (!gs || e.pointerId !== gs.id) return;
-        if (e.type === 'pointerup' && rect && e.clientX + e.clientY > 0) gs.pts.push(pt(e));
-        self.onUp(cv, cur());
+      const end = event => {
+        const gs = view.st.gest;
+        if (!gs || event.pointerId !== gs.id) return;
+        if (event.type === 'pointerup' && rect && event.clientX + event.clientY > 0) gs.pts.push(pt(event));
+        self.onUp(view, cur());
       };
-      el.addEventListener('pointerup', end);
-      el.addEventListener('pointercancel', end);
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
       if (!HOOPS1.docEnd) {
         HOOPS1.docEnd = true;
         const dend = e => {
@@ -761,51 +762,51 @@ const HOOPS1 = {
         document.addEventListener('pointercancel', dend);
       }
     },
-    sync(cv, g) {
-      if (cv.stMe !== me || cv.st.gid !== g.id) {
-        this.init(cv, g);
-        cv.st.gid = g.id;
+    sync(view, game) {
+      if (view.stMe !== me || view.st.gid !== game.id) {
+        this.init(view, game);
+        view.st.gid = game.id;
       }
-      const st = cv.st;
-      if (!st.playing && HOOPS1.mode(g) === 'play') {
-        st.playing = true;
-        st.t0 = hoopStarted(g) || now();
-        st.T = hoopDur(g);
-        st.t = st.T;
+      const state = view.st;
+      if (!state.playing && HOOPS1.mode(game) === 'play') {
+        state.playing = true;
+        state.t0 = hoopStarted(game) || now();
+        state.T = hoopDur(game);
+        state.t = state.T;
       }
     },
-    save(st, force) {
-      const g = cur();
-      if (!g || g.type !== 'hoops' || st.score === st.saved) return;
-      if (!force && (st.gest || st.clock - st.lastSave < 3)) return;
-      st.saved = st.score;
-      st.lastSave = st.clock;
-      upd(g, { live: { [me]: st.score } });
+    save(state, force) {
+      const game = cur();
+      if (!game || game.type !== 'hoops' || state.score === state.saved) return;
+      if (!force && (state.gest || state.clock - state.lastSave < 3)) return;
+      state.saved = state.score;
+      state.lastSave = state.clock;
+      upd(game, { live: { [me]: state.score } });
     },
     pop(st, txt, col, big) {
       if (st.pops.length > 1) st.pops.shift();
       st.pops.push({ txt, col, big, t: 0 });
     },
-    score(st, b) {
-      st.streak++;
-      st.makes++;
-      const pts = hoopPts(st.streak);
-      st.score += pts;
-      this.pop(st, '+' + pts, pts === 3 ? '#F2559A' : pts === 2 ? '#FF9CC8' : '#FFFFFF', pts > 1);
-      if (st.streak === 3) this.pop(st, 'HEATING UP!', '#FF9CC8', 1);
-      if (st.streak === 6) this.pop(st, 'ON FIRE!', '#FF6A1A', 1);
-      st.net = 0;
+    score(state, b) {
+      state.streak++;
+      state.makes++;
+      const pts = hoopPts(state.streak);
+      state.score += pts;
+      this.pop(state, '+' + pts, pts === 3 ? '#F2559A' : pts === 2 ? '#FF9CC8' : '#FFFFFF', pts > 1);
+      if (state.streak === 3) this.pop(state, 'HEATING UP!', '#FF9CC8', 1);
+      if (state.streak === 6) this.pop(state, 'ON FIRE!', '#FF6A1A', 1);
+      state.net = 0;
       attempt(() => navigator.vibrate(b.kind === 'swish' ? [8, 24, 8] : 12));
     },
-    launch(st, sh) {
-      const o = hoopOutcome(sh, st.streak);
+    launch(state, sh) {
+      const outcome = hoopOutcome(sh, state.streak);
 
-      o.p = sh.p;
-      o.aX = Math.abs(o.X);
+      outcome.p = sh.p;
+      outcome.aX = Math.abs(outcome.X);
 
       hoopHintDone();
       const T = Math.max(1, Math.min(1.2, 1.2 - (0.2 * (sh.p - 0.8)) / 0.7));
-      st.shots++;
+      state.shots++;
       const end = {
         swish: [HP.Zr, 0],
         make: [HP.Zr, 0],
@@ -814,14 +815,14 @@ const HOOPS1 = {
         short: [2.86, -13],
         board: [HP.Zb - 0.02, 18 + Math.min(14, (sh.p - 1.6) * 30)],
         wide: [HP.Zr, 4],
-      }[o.kind];
-      st.balls.push({
+      }[outcome.kind];
+      state.balls.push({
         ph: 'fly',
         u: 0,
         T,
-        kind: o.kind,
-        why: o.why,
-        X1: o.X,
+        kind: outcome.kind,
+        why: outcome.why,
+        X1: outcome.X,
         Z1: end[0],
         dh: end[1],
         X: 0,
@@ -829,298 +830,309 @@ const HOOPS1 = {
         h: HP.r,
         rot: 0,
         spin: -(6 + sh.p * 3),
-        heat: st.streak >= 6 ? 2 : st.streak >= 3 ? 1 : 0,
+        heat: state.streak >= 6 ? 2 : state.streak >= 3 ? 1 : 0,
         a: 1,
         life: 0,
       });
-      st.spawn = 0.25;
+      state.spawn = 0.25;
     },
-    step(cv, dt) {
-      const st = cv.st,
-        g = cur();
-      if (!g || g.type !== 'hoops') return;
+    step(view, dt) {
+      const state = view.st,
+        game = cur();
+      if (!game || game.type !== 'hoops') return;
       const Gm = hoopGeo(this.H);
-      st.clock += dt;
-      st.pops.forEach(p => (p.t += dt));
-      st.pops = st.pops.filter(p => p.t < 0.9);
-      st.net += dt;
-      st.rimK += dt;
-      st.board += dt;
-      if (st.spawn > 0) st.spawn = Math.max(0, st.spawn - dt);
-      if (st.sent > 0) st.sent = Math.max(0, st.sent - dt);
+      state.clock += dt;
+      state.pops.forEach(pop => (pop.t += dt));
+      state.pops = state.pops.filter(pop => pop.t < 0.9);
+      state.net += dt;
+      state.rimK += dt;
+      state.board += dt;
+      if (state.spawn > 0) state.spawn = Math.max(0, state.spawn - dt);
+      if (state.sent > 0) state.sent = Math.max(0, state.sent - dt);
       /* a viewport that settled without firing an event (the app sheet) still gets a re-fit */
-      st.fitT += dt;
-      if (st.fitT > 0.5 && !st.gest) {
-        st.fitT = 0;
+      state.fitT += dt;
+      if (state.fitT > 0.5 && !state.gest) {
+        state.fitT = 0;
         const vh = hpVH(),
-          host = cv.canvas.parentNode;
-        if (host && (st.vh !== vh || st.vw !== host.clientWidth)) {
-          st.vh = vh;
-          st.vw = host.clientWidth;
-          hoopFit(g);
+          host = view.canvas.parentNode;
+        if (host && (state.vh !== vh || state.vw !== host.clientWidth)) {
+          state.vh = vh;
+          state.vw = host.clientWidth;
+          hoopFit(game);
         }
       }
-      if (st.playing && !st.over) {
-        st.t = Math.min(st.t - dt, st.T - (now() - st.t0) / 1000);
-        this.save(st, false);
-        if (st.t <= 0 && !st.balls.some(b => b.ph !== 'loose')) {
-          st.over = true;
-          st.saved = st.score;
-          st.sent = 1.4;
-          HOOPS1.finish(st.score);
+      if (state.playing && !state.over) {
+        state.t = Math.min(state.t - dt, state.T - (now() - state.t0) / 1000);
+        this.save(state, false);
+        if (state.t <= 0 && !state.balls.some(ball => ball.ph !== 'loose')) {
+          state.over = true;
+          state.saved = state.score;
+          state.sent = 1.4;
+          HOOPS1.finish(state.score);
         }
       }
       const g0 = 900,
         hr = Gm.hr;
-      for (const b of st.balls) {
-        b.u += dt;
-        b.rot += dt * b.spin;
-        if (b.ph === 'fly') {
-          const t = Math.min(1, b.u / b.T),
-            s = 1 + (1 / b.Z1 - 1) * t;
-          b.X = b.X1 * t;
-          b.Z = 1 / s;
+      for (const ball of state.balls) {
+        ball.u += dt;
+        ball.rot += dt * ball.spin;
+        if (ball.ph === 'fly') {
+          const t = Math.min(1, ball.u / ball.T),
+            s = 1 + (1 / ball.Z1 - 1) * t;
+          ball.X = ball.X1 * t;
+          ball.Z = 1 / s;
           /* screen-space arc: even shrink, one parabola that peaks just above the rim, lands exactly on the world end point */
-          const y0 = Gm.ballY,
-            y1 = Gm.fy(1 / b.Z1) - (hr + b.dh) / b.Z1,
-            y = y0 + (y1 - y0) * t - 4 * (0.27 * this.H) * t * (1 - t);
-          b.h = (Gm.fy(s) - y) / s;
+          const ballY = Gm.ballY,
+            y1 = Gm.fy(1 / ball.Z1) - (hr + ball.dh) / ball.Z1,
+            y = ballY + (y1 - ballY) * t - 4 * (0.27 * this.H) * t * (1 - t);
+          ball.h = (Gm.fy(s) - y) / s;
           if (t >= 1) {
-            b.u = 0;
-            const k = b.kind;
-            if (k === 'swish' || k === 'make') {
-              b.ph = 'net';
-              b.X0 = b.X;
-            } else if (k === 'rimin') {
-              b.ph = 'rattle';
-              b.X0 = b.X;
-              st.rimK = 0;
+            ball.u = 0;
+            const kind = ball.kind;
+            if (kind === 'swish' || kind === 'make') {
+              ball.ph = 'net';
+              ball.X0 = ball.X;
+            } else if (kind === 'rimin') {
+              ball.ph = 'rattle';
+              ball.X0 = ball.X;
+              state.rimK = 0;
             } else {
-              b.ph = 'loose';
-              const sg = Math.sign(b.X || (Math.random() < 0.5 ? -1 : 1));
-              st.streak = 0;
-              if (b.why) this.pop(st, b.why, '#9FD8FF', 0);
-              if (k === 'rimout') {
-                st.rimK = 0;
-                b.vX = sg * (45 + Math.random() * 25);
-                b.vh = 95;
-                b.vZ = -0.55;
-              } else if (k === 'board') {
-                st.board = 0;
-                b.vX = (Math.random() - 0.5) * 30 + b.X;
-                b.vh = 20;
-                b.vZ = -0.9;
-              } else if (k === 'short') {
-                if (b.h > hr - 18) {
-                  st.rimK = 0;
-                  b.vh = 80;
-                } else b.vh = -20;
-                b.vX = (Math.random() - 0.5) * 30;
-                b.vZ = -0.6;
+              ball.ph = 'loose';
+              const sg = Math.sign(ball.X || (Math.random() < 0.5 ? -1 : 1));
+              state.streak = 0;
+              if (ball.why) this.pop(state, ball.why, '#9FD8FF', 0);
+              if (kind === 'rimout') {
+                state.rimK = 0;
+                ball.vX = sg * (45 + Math.random() * 25);
+                ball.vh = 95;
+                ball.vZ = -0.55;
+              } else if (kind === 'board') {
+                state.board = 0;
+                ball.vX = (Math.random() - 0.5) * 30 + ball.X;
+                ball.vh = 20;
+                ball.vZ = -0.9;
+              } else if (kind === 'short') {
+                if (ball.h > hr - 18) {
+                  state.rimK = 0;
+                  ball.vh = 80;
+                } else ball.vh = -20;
+                ball.vX = (Math.random() - 0.5) * 30;
+                ball.vZ = -0.6;
               } else {
-                b.vX = Math.sign(b.X) * 30;
-                b.vh = -30;
-                b.vZ = 0.2;
+                ball.vX = Math.sign(ball.X) * 30;
+                ball.vh = -30;
+                ball.vZ = 0.2;
               }
-              b.spin = b.vX > 0 ? 5 : -5;
+              ball.spin = ball.vX > 0 ? 5 : -5;
             }
           }
-        } else if (b.ph === 'rattle') {
-          const k = Math.min(1, b.u / 0.36);
-          b.X = b.X0 * (1 - k) * Math.cos(k * Math.PI);
-          b.h = hr + 1.2 + 4 * Math.sin(k * Math.PI) * (1 - k * 0.5);
+        } else if (ball.ph === 'rattle') {
+          const k = Math.min(1, ball.u / 0.36);
+          ball.X = ball.X0 * (1 - k) * Math.cos(k * Math.PI);
+          ball.h = hr + 1.2 + 4 * Math.sin(k * Math.PI) * (1 - k * 0.5);
           if (k >= 1) {
-            b.ph = 'net';
-            b.u = 0;
-            b.X0 = b.X;
+            ball.ph = 'net';
+            ball.u = 0;
+            ball.X0 = ball.X;
           }
-        } else if (b.ph === 'net') {
-          if (!b.scored) {
-            b.scored = 1;
-            this.score(st, b);
+        } else if (ball.ph === 'net') {
+          if (!ball.scored) {
+            ball.scored = 1;
+            this.score(state, ball);
           }
-          const k = Math.min(1, b.u / 0.34);
-          b.X = b.X0 * (1 - k);
-          b.h = hr - k * k * 22;
-          b.Z = HP.Zr;
+          const k = Math.min(1, ball.u / 0.34);
+          ball.X = ball.X0 * (1 - k);
+          ball.h = hr - k * k * 22;
+          ball.Z = HP.Zr;
           if (k >= 1) {
-            b.ph = 'loose';
-            b.vX = (Math.random() - 0.5) * 24;
-            b.vh = -60;
-            b.vZ = -(0.2 + Math.random() * 0.3);
-            b.u = 0;
+            ball.ph = 'loose';
+            ball.vX = (Math.random() - 0.5) * 24;
+            ball.vh = -60;
+            ball.vZ = -(0.2 + Math.random() * 0.3);
+            ball.u = 0;
           }
         } else {
-          b.vh -= g0 * dt;
-          b.X += b.vX * dt;
-          b.h += b.vh * dt;
-          b.Z += b.vZ * dt;
-          b.life += dt;
-          if (b.h < HP.r && b.vh < 0) {
-            b.h = HP.r;
-            b.vh = -b.vh * 0.42;
-            b.vX *= 0.8;
-            b.vZ *= 0.8;
-            b.bounces = (b.bounces || 0) + 1;
-            if (b.vh < 30) b.vh = 0;
+          ball.vh -= g0 * dt;
+          ball.X += ball.vX * dt;
+          ball.h += ball.vh * dt;
+          ball.Z += ball.vZ * dt;
+          ball.life += dt;
+          if (ball.h < HP.r && ball.vh < 0) {
+            ball.h = HP.r;
+            ball.vh = -ball.vh * 0.42;
+            ball.vX *= 0.8;
+            ball.vZ *= 0.8;
+            ball.bounces = (ball.bounces || 0) + 1;
+            if (ball.vh < 30) ball.vh = 0;
           }
-          if (b.Z > HP.Zw - 0.03) {
-            b.Z = HP.Zw - 0.03;
-            b.vZ = -Math.abs(b.vZ) * 0.5;
+          if (ball.Z > HP.Zw - 0.03) {
+            ball.Z = HP.Zw - 0.03;
+            ball.vZ = -Math.abs(ball.vZ) * 0.5;
           }
-          if (b.Z < 1.35 || b.life > 0.9 || b.bounces >= 2) b.a = Math.max(0, b.a - dt / 0.35);
+          if (ball.Z < 1.35 || ball.life > 0.9 || ball.bounces >= 2) ball.a = Math.max(0, ball.a - dt / 0.35);
         }
       }
-      st.balls = st.balls.filter(b => b.a > 0);
+      state.balls = state.balls.filter(ball => ball.a > 0);
     },
     /* one gesture: the first flick starts the clock (no tap-to-start step) */
-    onDown(cv, p, g, id) {
-      const st = cv.st,
-        m = HOOPS1.mode(g);
-      st.gest = null;
-      if (!(m === 'play' || (m === 'pre' && g && g.status === 'active')) || st.over || st.t <= 0) return;
-      if (p.y > this.H * 0.3) st.gest = { id, pts: [p] };
+    onDown(view, p, game, id) {
+      const state = view.st,
+        mode = HOOPS1.mode(game);
+      state.gest = null;
+      if (!(mode === 'play' || (mode === 'pre' && game && game.status === 'active')) || state.over || state.t <= 0)
+        return;
+      if (p.y > this.H * 0.3) state.gest = { id, pts: [p] };
     },
-    onUp(cv, g) {
-      const st = cv.st,
-        gs = st.gest;
-      st.gest = null;
-      if (!gs || st.over || st.t <= 0 || !g) return;
-      const sh = hoopShotOf(gs.pts, this.H);
-      if (!sh) return;
-      if (HOOPS1.mode(g) === 'pre') {
-        if (hoopStarted(g) || (g.scores || {})[me] != null) return;
-        st.playing = true;
-        st.t0 = now();
-        st.T = hoopDur(g);
-        st.t = st.T;
-        HOOPS1.act('hoops-go', null, g);
+    onUp(view, game) {
+      const state = view.st,
+        gs = state.gest;
+      state.gest = null;
+      if (!gs || state.over || state.t <= 0 || !game) return;
+      const hoopShot = hoopShotOf(gs.pts, this.H);
+      if (!hoopShot) return;
+      if (HOOPS1.mode(game) === 'pre') {
+        if (hoopStarted(game) || (game.scores || {})[me] != null) return;
+        state.playing = true;
+        state.t0 = now();
+        state.T = hoopDur(game);
+        state.t = state.T;
+        HOOPS1.act('hoops-go', null, game);
       }
-      st.lastIn = sh;
-      this.launch(st, sh);
+      state.lastIn = hoopShot;
+      this.launch(state, hoopShot);
     },
     /* scoreboard: frame + avatars cached once; each LED panel is redrawn only when its own text changes */
-    hud(cv, g, m, st, add) {
-      const sc = g.scores || {},
-        os = sc[other(me)],
-        myv = m === 'play' || m === 'pre' ? st.score : sc[me],
+    hud(view, game, m, state, add) {
+      const scores = game.scores || {},
+        score = scores[other(me)],
+        myv = m === 'play' || m === 'pre' ? state.score : scores[me],
         my = myv == null ? '--' : String(myv).padStart(2, '0'),
-        op = os == null ? '--' : String(os).padStart(2, '0');
-      const tl = m === 'play' ? Math.max(0, Math.ceil(st.t)) : m === 'pre' ? hoopDur(g) : 0,
+        op = score == null ? '--' : String(score).padStart(2, '0');
+      const tl = m === 'play' ? Math.max(0, Math.ceil(state.t)) : m === 'pre' ? hoopDur(game) : 0,
         tm = `00:${String(Math.min(99, tl)).padStart(2, '0')}`,
-        lowT = m === 'play' && tl <= 5 && Math.floor(st.clock * 4) % 2,
+        lowT = m === 'play' && tl <= 5 && Math.floor(state.clock * 4) % 2,
         on = nameOf(other(me));
-      const wp = Math.round(100 * cv.s * cv.dpr),
+      const wp = Math.round(100 * view.s * view.dpr),
         fkey = on + '|' + me + '|' + wp;
-      if (!st.hudF || st.hudFK !== fkey) {
-        st.hudFK = fkey;
-        const [cvF, hF] = hpLayer(wp, Math.round(20 * cv.s * cv.dpr), 100);
-        st.hudF = cvF;
+      if (!state.hudF || state.hudFK !== fkey) {
+        state.hudFK = fkey;
+        const [cvF, hF] = hpLayer(wp, Math.round(20 * view.s * view.dpr), 100);
+        state.hudF = cvF;
         if (hF) this.hudFrame(hF, on);
         add(0, 0, 100, 20.5);
       }
-      if (st.kMy !== my) {
-        st.kMy = my;
+      if (state.kMy !== my) {
+        state.kMy = my;
         add(25, 4.6, 14.2, 8.2);
       }
-      if (st.kOp !== op) {
-        st.kOp = op;
+      if (state.kOp !== op) {
+        state.kOp = op;
         add(60.8, 4.6, 14.2, 8.2);
       }
       const tk = tm + (lowT ? '!' : '');
-      if (st.kTm !== tk) {
-        st.kTm = tk;
+      if (state.kTm !== tk) {
+        state.kTm = tk;
         add(41.2, 2.4, 17.6, 10.6);
       }
-      st.hudV = { my, op, tm, lowT };
+      state.hudV = { my, op, tm, lowT };
     },
-    hudDraw(c, st) {
-      if (!st.hudF || !st.hudV) return;
-      c.drawImage(st.hudF, 0, 0, 100, 20);
-      const { my, op, tm, lowT } = st.hudV,
+    hudDraw(c, state) {
+      if (!state.hudF || !state.hudV) return;
+      c.drawImage(state.hudF, 0, 0, 100, 20);
+      const { my, op: opponent, tm: team, lowT } = state.hudV,
         dW = 2.7,
         dG = 0.9,
-        wid = t => t.length * (dW + dG) - dG;
+        wid = opponent => opponent.length * (dW + dG) - dG;
       hp7(c, my, 32.1 - wid(my) / 2, 6, dW, 5.6, dG, '#FF2A1F', 'rgba(255,40,30,.12)');
-      hp7(c, op, 67.9 - wid(op) / 2, 6, dW, 5.6, dG, '#FF2A1F', 'rgba(255,40,30,.12)');
-      hp7(c, tm, 50 - hp7w(tm, 2.8, 0.6) / 2, 4.4, 2.8, 6.6, 0.6, lowT ? '#FF5A2A' : '#FFD60A', 'rgba(255,214,10,.1)');
+      hp7(c, opponent, 67.9 - wid(opponent) / 2, 6, dW, 5.6, dG, '#FF2A1F', 'rgba(255,40,30,.12)');
+      hp7(
+        c,
+        team,
+        50 - hp7w(team, 2.8, 0.6) / 2,
+        4.4,
+        2.8,
+        6.6,
+        0.6,
+        lowT ? '#FF5A2A' : '#FFD60A',
+        'rgba(255,214,10,.1)',
+      );
     },
-    hudFrame(h, on) {
-      h.textAlign = 'center';
-      h.textBaseline = 'middle';
-      h.save();
-      h.beginPath();
-      h.moveTo(20, 0);
-      h.lineTo(80, 0);
-      h.lineTo(77, 13.2);
-      h.quadraticCurveTo(76.5, 15, 74.6, 15);
-      h.lineTo(25.4, 15);
-      h.quadraticCurveTo(23.5, 15, 23, 13.2);
-      h.closePath();
-      h.fillStyle = '#0B0B0D';
-      h.fill();
-      h.restore();
-      h.fillStyle = 'rgba(0,0,0,.28)';
-      h.fillRect(22.4, 13.6, 55.2, 1.1);
-      h.strokeStyle = '#3A3A40';
-      h.lineWidth = 0.4;
-      h.beginPath();
-      h.moveTo(22.6, 13);
-      h.lineTo(77.4, 13);
-      h.stroke();
-      const panel = (x, y, w, hh) => {
-        const pg2 = h.createLinearGradient(0, y, 0, y + hh);
+    hudFrame(ctx, on) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(20, 0);
+      ctx.lineTo(80, 0);
+      ctx.lineTo(77, 13.2);
+      ctx.quadraticCurveTo(76.5, 15, 74.6, 15);
+      ctx.lineTo(25.4, 15);
+      ctx.quadraticCurveTo(23.5, 15, 23, 13.2);
+      ctx.closePath();
+      ctx.fillStyle = '#0B0B0D';
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = 'rgba(0,0,0,.28)';
+      ctx.fillRect(22.4, 13.6, 55.2, 1.1);
+      ctx.strokeStyle = '#3A3A40';
+      ctx.lineWidth = 0.4;
+      ctx.beginPath();
+      ctx.moveTo(22.6, 13);
+      ctx.lineTo(77.4, 13);
+      ctx.stroke();
+      const panel = (x, y, w, height) => {
+        const pg2 = ctx.createLinearGradient(0, y, 0, y + height);
         pg2.addColorStop(0, '#F2F2F6');
         pg2.addColorStop(1, '#8E8E96');
-        h.fillStyle = pg2;
-        rrect(h, x, y, w, hh, 0.7);
-        h.fill();
-        h.fillStyle = '#120606';
-        rrect(h, x + 0.5, y + 0.5, w - 1, hh - 1, 0.35);
-        h.fill();
+        ctx.fillStyle = pg2;
+        rrect(ctx, x, y, w, height, 0.7);
+        ctx.fill();
+        ctx.fillStyle = '#120606';
+        rrect(ctx, x + 0.5, y + 0.5, w - 1, height - 1, 0.35);
+        ctx.fill();
       };
       panel(25, 4.6, 14.2, 8.2);
       panel(41.2, 2.4, 17.6, 10.6);
       panel(60.8, 4.6, 14.2, 8.2);
-      h.font = '900 2.5px Nunito,"Arial Black",sans-serif';
-      h.fillStyle = '#fff';
-      h.fillText('YOU', 32.1, 2.6);
-      h.fillText('OPPONENT', 67.9, 2.6);
+      ctx.font = '900 2.5px Nunito,"Arial Black",sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.fillText('YOU', 32.1, 2.6);
+      ctx.fillText('OPPONENT', 67.9, 2.6);
       const av = (x, p, label) => {
-        h.save();
-        h.fillStyle = 'rgba(0,0,0,.3)';
-        h.beginPath();
-        h.arc(x, 8.6, 5.9, 0, 7);
-        h.fill();
-        h.beginPath();
-        h.arc(x, 8, 5.5, 0, 7);
-        const ag = h.createRadialGradient(x - 2, 6, 1, x, 8, 5.5);
-        ag.addColorStop(0, '#fff');
-        ag.addColorStop(1, PCOL[p]);
-        h.fillStyle = ag;
-        h.fill();
-        h.clip();
-        if (!CH.drawHead(h, p, x, 8, 5.5)) {
-          h.fillStyle = 'rgba(20,20,30,.82)';
-          h.beginPath();
-          h.arc(x, 6.8, 2.3, 0, 7);
-          h.fill();
-          h.beginPath();
-          h.ellipse(x, 13.6, 4.4, 3.8, 0, 0, 7);
-          h.fill();
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,.3)';
+        ctx.beginPath();
+        ctx.arc(x, 8.6, 5.9, 0, 7);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, 8, 5.5, 0, 7);
+        const gradient = ctx.createRadialGradient(x - 2, 6, 1, x, 8, 5.5);
+        gradient.addColorStop(0, '#fff');
+        gradient.addColorStop(1, PCOL[p]);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        ctx.clip();
+        if (!CH.drawHead(ctx, p, x, 8, 5.5)) {
+          ctx.fillStyle = 'rgba(20,20,30,.82)';
+          ctx.beginPath();
+          ctx.arc(x, 6.8, 2.3, 0, 7);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(x, 13.6, 4.4, 3.8, 0, 0, 7);
+          ctx.fill();
         }
-        h.restore();
-        h.lineWidth = 0.6;
-        h.strokeStyle = '#fff';
-        h.beginPath();
-        h.arc(x, 8, 5.5, 0, 7);
-        h.stroke();
-        h.font = '900 3px Nunito,"Arial Black",sans-serif';
-        h.lineWidth = 0.7;
-        h.strokeStyle = 'rgba(0,0,0,.6)';
-        h.strokeText(label, x, 17.2);
-        h.fillStyle = '#fff';
-        h.fillText(label, x, 17.2);
+        ctx.restore();
+        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(x, 8, 5.5, 0, 7);
+        ctx.stroke();
+        ctx.font = '900 3px Nunito,"Arial Black",sans-serif';
+        ctx.lineWidth = 0.7;
+        ctx.strokeStyle = 'rgba(0,0,0,.6)';
+        ctx.strokeText(label, x, 17.2);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(label, x, 17.2);
       };
       av(9.5, me, 'You');
       av(90.5, other(me), on.length > 8 ? on.slice(0, 7) + '…' : on);
@@ -1129,53 +1141,57 @@ const HOOPS1 = {
      * dirty-rect drawing: only the box around what moved (plus what changed last frame) is re-blitted
      * from the static scene and redrawn
      */
-    draw(cv, c0) {
-      let c = c0;
-      const st = cv.st,
-        H = this.H,
-        g = cur();
-      if (!g || g.type !== 'hoops') return;
-      const Gm = hoopGeo(H),
-        m = HOOPS1.mode(g),
-        bw = Math.round(100 * cv.s * cv.dpr);
+    draw(view, c0) {
+      let ctx = c0;
+      const state = view.st,
+        height = this.H,
+        game = cur();
+      if (!game || game.type !== 'hoops') return;
+      const geometry = hoopGeo(height),
+        mode = HOOPS1.mode(game),
+        bw = Math.round(100 * view.s * view.dpr);
       let full = false;
-      if (!st.bg || st.bgW !== bw || st.bgH !== H) {
-        st.bg = hoopBg(bw, Math.round(H * cv.s * cv.dpr), H);
-        st.bgW = bw;
-        st.bgH = H;
+      if (!state.bg || state.bgW !== bw || state.bgH !== height) {
+        state.bg = hoopBg(bw, Math.round(height * view.s * view.dpr), height);
+        state.bgW = bw;
+        state.bgH = height;
         full = true;
       }
-      if (st.cw !== cv.canvas.width || st.ch !== cv.canvas.height) {
-        st.cw = cv.canvas.width;
-        st.ch = cv.canvas.height;
+      if (state.cw !== view.canvas.width || state.ch !== view.canvas.height) {
+        state.cw = view.canvas.width;
+        state.ch = view.canvas.height;
         full = true;
       }
       const rx = 50,
-        RY = Gm.rimY,
+        rimY = geometry.rimY,
         RR = HP.rimRx,
         ry = HP.rimRy,
-        ru = Math.min(1, st.rimK / 0.35),
+        ru = Math.min(1, state.rimK / 0.35),
         shake = ru < 1 ? Math.sin(ru * Math.PI) * (1 - ru) * 0.5 : 0,
-        bu = Math.min(1, st.board / 0.3),
-        nu = Math.min(1, st.net / 0.45),
+        bu = Math.min(1, state.board / 0.3),
+        nu = Math.min(1, state.net / 0.45),
         nk = nu < 1 ? Math.sin(nu * Math.PI) : 0,
-        top = RY - 11.4;
-      const heat = st.streak >= 6 ? 2 : st.streak >= 3 ? 1 : 0,
-        sc = g.scores || {};
+        top = rimY - 11.4;
+      const heat = state.streak >= 6 ? 2 : state.streak >= 3 ? 1 : 0,
+        scores = game.scores || {};
       /* 1. what is dirty this frame */
       const RS = [],
         add = (x, y, w, h) => {
           RS.push([x, y, x + w, y + h]);
         };
-      const hoopBox = [rx - RR * 1.75, top - 2, RR * 3.5, RY + 10.5 - (top - 2)],
-        hits = (r, b) => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1];
+      const hoopBox = [rx - RR * 1.75, top - 2, RR * 3.5, rimY + 10.5 - (top - 2)],
+        hits = (r, hoopBox) =>
+          r[0] < hoopBox[0] + hoopBox[2] &&
+          r[0] + r[2] > hoopBox[0] &&
+          r[1] < hoopBox[1] + hoopBox[3] &&
+          r[1] + r[3] > hoopBox[1];
       let hoopDirty = ru < 1 || nu < 1 || bu < 1;
-      for (const b of st.balls) {
-        const s = 1 / b.Z,
-          x = 50 + b.X * s,
-          y = Gm.fy(s) - b.h * s,
-          r = HP.r * s * (b.heat ? 1.45 : 1.05),
-          fy = Gm.fy(s),
+      for (const ball of state.balls) {
+        const s = 1 / ball.Z,
+          x = 50 + ball.X * s,
+          y = geometry.fy(s) - ball.h * s,
+          r = HP.r * s * (ball.heat ? 1.45 : 1.05),
+          fy = geometry.fy(s),
           r0 = HP.r * s;
         const bx = [x - r, y - r, 2 * r, 2 * r];
         add(...bx);
@@ -1183,57 +1199,62 @@ const HOOPS1 = {
         if (hits(bx, hoopBox)) hoopDirty = true;
       }
       if (hoopDirty) add(...hoopBox);
-      if (st.spawn > 0 || st.heatK !== heat || st.showK !== ((m === 'play' && !st.over) || m === 'pre')) {
-        st.heatK = heat;
-        st.showK = (m === 'play' && !st.over) || m === 'pre';
-        add(50 - HP.r * 2, Gm.ballY - HP.r * 2.1, HP.r * 4, HP.r * 4.3);
+      if (
+        state.spawn > 0 ||
+        state.heatK !== heat ||
+        state.showK !== ((mode === 'play' && !state.over) || mode === 'pre')
+      ) {
+        state.heatK = heat;
+        state.showK = (mode === 'play' && !state.over) || mode === 'pre';
+        add(50 - HP.r * 2, geometry.ballY - HP.r * 2.1, HP.r * 4, HP.r * 4.3);
       }
-      if (st.pops.length || st.hadPops) {
-        st.hadPops = st.pops.length > 0;
-        add(15, RY - 38, 70, 30);
+      if (state.pops.length || state.hadPops) {
+        state.hadPops = state.pops.length > 0;
+        add(15, rimY - 38, 70, 30);
       }
-      this.hud(cv, g, m, st, add);
-      const capY = Gm.seam + (Gm.ballY - Gm.seam) * 0.42;
+      this.hud(view, game, mode, state, add);
+      const capY = geometry.seam + (geometry.ballY - geometry.seam) * 0.42;
       let caps = [];
-      if (m === 'pre') {
+      if (mode === 'pre') {
         caps.push(['Your turn: flick the ball up', capY, '#DB3A85', '#fff', 1]);
-        const so = sc[other(me)];
+        const score = scores[other(me)];
         caps.push([
-          so != null
-            ? `${nameOf(other(me))} scored ${so}. Beat it!`
-            : `${hoopDur(g)} seconds. The clock starts on your first flick.`,
+          score != null
+            ? `${nameOf(other(me))} scored ${score}. Beat it!`
+            : `${hoopDur(game)} seconds. The clock starts on your first flick.`,
           capY + 8.5,
           'rgba(17,17,20,.72)',
           '#fff',
         ]);
-      } else if (m === 'play') {
-        if (!st.shots && hoopHintOn()) caps.push(['Flick up from the ball', capY, 'rgba(17,17,20,.72)', '#fff']);
-        if (st.streak >= 6) caps.push(['ON FIRE  +3', Gm.seam - 4, 'rgba(255,90,0,.85)', '#fff']);
-        else if (st.streak >= 3) caps.push(['HEATING UP  +2', Gm.seam - 4, 'rgba(255,170,0,.85)', '#111']);
-      } else if (m === 'wait') {
-        if (st.sent > 0 || (st.over && st.clock < 1)) caps.push(['Sent', capY, 'rgba(17,17,20,.8)', '#fff', 1]);
+      } else if (mode === 'play') {
+        if (!state.shots && hoopHintOn()) caps.push(['Flick up from the ball', capY, 'rgba(17,17,20,.72)', '#fff']);
+        if (state.streak >= 6) caps.push(['ON FIRE  +3', geometry.seam - 4, 'rgba(255,90,0,.85)', '#fff']);
+        else if (state.streak >= 3) caps.push(['HEATING UP  +2', geometry.seam - 4, 'rgba(255,170,0,.85)', '#111']);
+      } else if (mode === 'wait') {
+        if (state.sent > 0 || (state.over && state.clock < 1))
+          caps.push(['Sent', capY, 'rgba(17,17,20,.8)', '#fff', 1]);
         else caps.push(['Waiting for opponent...', capY, 'rgba(17,17,20,.72)', '#fff']);
       } else {
-        const w = g.winner;
-        if (w === 'tie') caps.push(['It’s a tie!', capY, '#FFFFFF', '#111', 1]);
-        else if (w === me) caps.push(['You won!', capY, '#DB3A85', '#fff', 1]);
-        else caps.push([nameOf(g.winner) + ' won!', capY, '#FF3B30', '#fff', 1]);
+        const winner = game.winner;
+        if (winner === 'tie') caps.push(['It’s a tie!', capY, '#FFFFFF', '#111', 1]);
+        else if (winner === me) caps.push(['You won!', capY, '#DB3A85', '#fff', 1]);
+        else caps.push([nameOf(game.winner) + ' won!', capY, '#FF3B30', '#fff', 1]);
       }
-      const capKey = caps.map(k => k[0]).join('|');
-      if (capKey !== st.capKey) {
-        st.capKey = capKey;
-        add(0, Gm.seam - 9, 100, capY + 14 - (Gm.seam - 9));
+      const capKey = caps.map(cap => cap[0]).join('|');
+      if (capKey !== state.capKey) {
+        state.capKey = capKey;
+        add(0, geometry.seam - 9, 100, capY + 14 - (geometry.seam - 9));
       }
-      const prev = st.prevR || [];
-      st.prevR = RS.map(r => r.slice());
+      const prev = state.prevR || [];
+      state.prevR = RS.map(r => r.slice());
       let list = full
-        ? [[0, 0, 100, H]]
+        ? [[0, 0, 100, height]]
         : RS.concat(prev)
             .map(r => [
               Math.max(0, r[0] - 0.6),
               Math.max(0, r[1] - 0.6),
               Math.min(100, r[2] + 0.6),
-              Math.min(H, r[3] + 0.6),
+              Math.min(height, r[3] + 0.6),
             ])
             .filter(r => r[2] > r[0] && r[3] > r[1]);
       /* merge touching boxes until stable (separate boxes stay separate: three balls far apart do not blit the whole scene) */
@@ -1254,41 +1275,41 @@ const HOOPS1 = {
       if (!list.length) return;
       /* 2. redraw inside each box */
       const k = bw / 100;
-      for (const D of list) {
-        c.save();
-        c.beginPath();
-        c.rect(D[0], D[1], D[2] - D[0], D[3] - D[1]);
-        c.clip();
-        c.drawImage(
-          st.bg,
-          D[0] * k,
-          D[1] * k,
-          (D[2] - D[0]) * k,
-          (D[3] - D[1]) * k,
-          D[0],
-          D[1],
-          D[2] - D[0],
-          D[3] - D[1],
+      for (const dirtyRect of list) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(dirtyRect[0], dirtyRect[1], dirtyRect[2] - dirtyRect[0], dirtyRect[3] - dirtyRect[1]);
+        ctx.clip();
+        ctx.drawImage(
+          state.bg,
+          dirtyRect[0] * k,
+          dirtyRect[1] * k,
+          (dirtyRect[2] - dirtyRect[0]) * k,
+          (dirtyRect[3] - dirtyRect[1]) * k,
+          dirtyRect[0],
+          dirtyRect[1],
+          dirtyRect[2] - dirtyRect[0],
+          dirtyRect[3] - dirtyRect[1],
         );
         /* ball shadows on the floor */
-        for (const b of st.balls) {
-          const s = 1 / b.Z,
-            x = 50 + b.X * s,
-            y = Gm.fy(s),
+        for (const ball of state.balls) {
+          const s = 1 / ball.Z,
+            x = 50 + ball.X * s,
+            y = geometry.fy(s),
             r = HP.r * s,
-            kk = Math.max(0.1, 1 - (b.h - HP.r) / 140);
-          c.fillStyle = `rgba(0,0,0,${0.32 * kk * b.a})`;
-          c.beginPath();
-          c.ellipse(x, y, r * (1.1 - 0.3 * kk), r * 0.3, 0, 0, 7);
-          c.fill();
+            kk = Math.max(0.1, 1 - (ball.h - HP.r) / 140);
+          ctx.fillStyle = `rgba(0,0,0,${0.32 * kk * ball.a})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * (1.1 - 0.3 * kk), r * 0.3, 0, 0, 7);
+          ctx.fill();
         }
         if (bu < 1) {
-          hoopBoardPath(c, rx, top, 0);
-          c.fillStyle = `rgba(255,240,180,${(1 - bu) * 0.45})`;
-          c.fill();
+          hoopBoardPath(ctx, rx, top, 0);
+          ctx.fillStyle = `rgba(255,240,180,${(1 - bu) * 0.45})`;
+          ctx.fill();
         }
         /* net: one swing on a make, otherwise still */
-        const N = 14,
+        const pointCount = 14,
           Lv = 5;
         let pts = [];
         const netPts = (nk2, sh2) => {
@@ -1298,10 +1319,10 @@ const HOOPS1 = {
             const f = kq / Lv,
               row = [];
             const rad = RR * (1 - 0.4 * f) * (1 - nk2 * 0.1 * f),
-              dyk = RY + 0.4 + f * 7.6 * stretch,
+              dyk = rimY + 0.4 + f * 7.6 * stretch,
               wob = sh2 * f;
-            for (let i = 0; i < N; i++) {
-              const th = (2 * Math.PI * (i + (kq % 2) * 0.5)) / N;
+            for (let i = 0; i < pointCount; i++) {
+              const th = (2 * Math.PI * (i + (kq % 2) * 0.5)) / pointCount;
               row.push([
                 rx + sh2 * (1 - f) + wob + Math.cos(th) * rad,
                 dyk + Math.sin(th) * ry * (1 - 0.35 * f),
@@ -1313,79 +1334,79 @@ const HOOPS1 = {
         };
         const net = front => {
           for (const pass of [0, 1]) {
-            c.strokeStyle = pass ? 'rgba(255,255,255,.97)' : 'rgba(70,40,40,.35)';
-            c.lineWidth = pass ? 0.24 : 0.32;
-            c.beginPath();
+            ctx.strokeStyle = pass ? 'rgba(255,255,255,.97)' : 'rgba(70,40,40,.35)';
+            ctx.lineWidth = pass ? 0.24 : 0.32;
+            ctx.beginPath();
             for (let kq = 0; kq < Lv; kq++)
-              for (let i = 0; i < N; i++) {
+              for (let i = 0; i < pointCount; i++) {
                 const p = pts[kq][i],
                   o = kq % 2 ? 1 : 0,
-                  q1 = pts[kq + 1][(i + o) % N],
-                  q2 = pts[kq + 1][(i + o - 1 + N) % N];
+                  q1 = pts[kq + 1][(i + o) % pointCount],
+                  q2 = pts[kq + 1][(i + o - 1 + pointCount) % pointCount];
                 for (const q of [q1, q2]) {
                   if (p[2] + q[2] > 0 !== front) continue;
                   const ox = pass ? 0 : 0.18,
                     oy = pass ? 0 : 0.22;
-                  c.moveTo(p[0] + ox, p[1] + oy);
-                  c.lineTo(q[0] + ox, q[1] + oy);
+                  ctx.moveTo(p[0] + ox, p[1] + oy);
+                  ctx.lineTo(q[0] + ox, q[1] + oy);
                 }
               }
-            c.stroke();
+            ctx.stroke();
           }
         };
         const rim = (back, shake) => {
-          c.lineCap = 'round';
-          c.strokeStyle = '#8E1E0C';
-          c.lineWidth = 1.05;
-          c.beginPath();
-          c.ellipse(rx + shake, RY + 0.2, RR, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
-          c.stroke();
-          c.strokeStyle = back ? '#CF3E1A' : '#F2582B';
-          c.lineWidth = 0.8;
-          c.beginPath();
-          c.ellipse(rx + shake, RY, RR, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
-          c.stroke();
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#8E1E0C';
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.ellipse(rx + shake, rimY + 0.2, RR, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
+          ctx.stroke();
+          ctx.strokeStyle = back ? '#CF3E1A' : '#F2582B';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.ellipse(rx + shake, rimY, RR, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
+          ctx.stroke();
           if (!back) {
-            c.strokeStyle = 'rgba(255,205,165,.9)';
-            c.lineWidth = 0.22;
-            c.beginPath();
-            c.ellipse(rx + shake, RY - 0.25, RR * 0.98, ry, 0, 0.35, Math.PI - 0.35);
-            c.stroke();
-            c.fillStyle = '#fff';
+            ctx.strokeStyle = 'rgba(255,205,165,.9)';
+            ctx.lineWidth = 0.22;
+            ctx.beginPath();
+            ctx.ellipse(rx + shake, rimY - 0.25, RR * 0.98, ry, 0, 0.35, Math.PI - 0.35);
+            ctx.stroke();
+            ctx.fillStyle = '#fff';
             for (let i = 1; i < 8; i++) {
               const th = (Math.PI * i) / 8;
-              c.fillRect(rx + shake + Math.cos(th) * RR - 0.16, RY + Math.sin(th) * ry + 0.35, 0.32, 0.4);
+              ctx.fillRect(rx + shake + Math.cos(th) * RR - 0.16, rimY + Math.sin(th) * ry + 0.35, 0.32, 0.4);
             }
           }
-          c.lineCap = 'butt';
+          ctx.lineCap = 'butt';
         };
         const drawB = b => {
           const s = 1 / b.Z,
             x = 50 + b.X * s,
-            y = Gm.fy(s) - b.h * s,
+            y = geometry.fy(s) - b.h * s,
             r = HP.r * s;
-          hoopDrawBall(c, x, y, r, b.rot, b.heat, b.a);
+          hoopDrawBall(ctx, x, y, r, b.rot, b.heat, b.a);
         };
         const inHoop = b =>
           b.ph === 'net' ||
-          (b.ph === 'rattle' && b.h < Gm.hr + 2.5) ||
-          (b.ph === 'loose' && b.Z >= HP.Zr - 0.05 && b.h > Gm.hr - 26 && Math.abs(b.X) < RR * 3);
+          (b.ph === 'rattle' && b.h < geometry.hr + 2.5) ||
+          (b.ph === 'loose' && b.Z >= HP.Zr - 0.05 && b.h > geometry.hr - 26 && Math.abs(b.X) < RR * 3);
         const behind = b => b.Z > HP.Zr + 0.02 && !inHoop(b);
         /* rim + net pre-rendered at 6 swing phases; a make picks the phase, the rim swing shifts the sprite */
-        const hb = hoopBox,
-          hk = Math.round(hb[2] * k) | 0;
-        if (!st.hoopL || st.hoopLW !== hk) {
-          st.hoopLW = hk;
-          st.hoopL = [];
-          for (let ph = 0; ph <= 5; ph++) {
-            netPts(ph / 5, 0);
-            st.hoopL.push(
+        const box = hoopBox,
+          hk = Math.round(box[2] * k) | 0;
+        if (!state.hoopL || state.hoopLW !== hk) {
+          state.hoopLW = hk;
+          state.hoopL = [];
+          for (let phase = 0; phase <= 5; phase++) {
+            netPts(phase / 5, 0);
+            state.hoopL.push(
               [0, 1].map(f => {
-                const [cv2, c2] = hpLayer(hk, Math.round(hb[3] * k), hb[2]);
+                const [cv2, c2] = hpLayer(hk, Math.round(box[3] * k), box[2]);
                 if (!c2) return cv2;
-                c2.translate(-hb[0], -hb[1]);
-                const sv = c;
-                c = c2;
+                c2.translate(-box[0], -box[1]);
+                const sv = ctx;
+                ctx = c2;
                 if (f) {
                   net(true);
                   rim(false, 0);
@@ -1393,145 +1414,146 @@ const HOOPS1 = {
                   rim(true, 0);
                   net(false);
                 }
-                c = sv;
+                ctx = sv;
                 return cv2;
               }),
             );
           }
         }
-        const L = st.hoopL[Math.round(nk * 5)],
-          sx = hb[0] + shake;
-        st.balls.filter(behind).forEach(drawB);
-        c.drawImage(L[0], sx, hb[1], hb[2], hb[3]);
-        st.balls.filter(inHoop).forEach(drawB);
-        c.drawImage(L[1], sx, hb[1], hb[2], hb[3]);
-        st.balls
-          .filter(b => !behind(b) && !inHoop(b))
+        const L = state.hoopL[Math.round(nk * 5)],
+          sx = box[0] + shake;
+        state.balls.filter(behind).forEach(drawB);
+        ctx.drawImage(L[0], sx, box[1], box[2], box[3]);
+        state.balls.filter(inHoop).forEach(drawB);
+        ctx.drawImage(L[1], sx, box[1], box[2], box[3]);
+        state.balls
+          .filter(ball => !behind(ball) && !inHoop(ball))
           .sort((a, b) => b.Z - a.Z)
           .forEach(drawB);
         /* the next ball at the bottom (pops in over 0.25s, nothing moves on it while you aim) */
-        if (st.showK) {
-          const pk = st.spawn > 0 ? hpEase(1 - st.spawn / 0.25) : 1,
+        if (state.showK) {
+          const pk = state.spawn > 0 ? hpEase(1 - state.spawn / 0.25) : 1,
             r = HP.r * (0.6 + 0.4 * pk);
-          c.fillStyle = 'rgba(0,0,0,.3)';
-          c.beginPath();
-          c.ellipse(50, Gm.fy(1), r * 1.05, r * 0.3, 0, 0, 7);
-          c.fill();
-          hoopDrawBall(c, 50, Gm.ballY + (HP.r - r), r, 0, heat);
+          ctx.fillStyle = 'rgba(0,0,0,.3)';
+          ctx.beginPath();
+          ctx.ellipse(50, geometry.fy(1), r * 1.05, r * 0.3, 0, 0, 7);
+          ctx.fill();
+          hoopDrawBall(ctx, 50, geometry.ballY + (HP.r - r), r, 0, heat);
         }
         /* popups at the rim: rise and fade, 0.9s */
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         let stack = 0;
-        for (const p of st.pops) {
-          const kk = p.t / 0.9,
-            y = RY - 14 - hpEase(kk) * 9 - stack * 7.5,
-            scl = p.t < 0.15 ? 0.7 + 0.3 * hpEase(p.t / 0.15) : 1;
-          c.save();
-          c.globalAlpha = Math.min(1, (1 - kk) * 3);
-          c.translate(rx, y);
-          c.scale(scl, scl);
-          c.font = `900 ${p.big ? 6.2 : 5.4}px Nunito,"Arial Black",sans-serif`;
-          c.lineJoin = 'round';
-          c.lineWidth = 1.3;
-          c.strokeStyle = '#2A0A00';
-          c.strokeText(p.txt, 0, 0);
-          c.fillStyle = p.col;
-          c.fillText(p.txt, 0, 0);
-          c.restore();
-          if (p.txt.length > 3) stack++;
+        for (const pop of state.pops) {
+          const kk = pop.t / 0.9,
+            y = rimY - 14 - hpEase(kk) * 9 - stack * 7.5,
+            scl = pop.t < 0.15 ? 0.7 + 0.3 * hpEase(pop.t / 0.15) : 1;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (1 - kk) * 3);
+          ctx.translate(rx, y);
+          ctx.scale(scl, scl);
+          ctx.font = `900 ${pop.big ? 6.2 : 5.4}px Nunito,"Arial Black",sans-serif`;
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 1.3;
+          ctx.strokeStyle = '#2A0A00';
+          ctx.strokeText(pop.txt, 0, 0);
+          ctx.fillStyle = pop.col;
+          ctx.fillText(pop.txt, 0, 0);
+          ctx.restore();
+          if (pop.txt.length > 3) stack++;
         }
-        if (D[1] < 20.5) this.hudDraw(c, st);
+        if (dirtyRect[1] < 20.5) this.hudDraw(ctx, state);
         /* center capsules */
         const cap = (txt, y, bg, fg, big) => {
-          c.font = `900 ${big ? 5.4 : 3.4}px Nunito,"Arial Black",sans-serif`;
-          const w = c.measureText(txt).width + (big ? 10 : 7),
+          ctx.font = `900 ${big ? 5.4 : 3.4}px Nunito,"Arial Black",sans-serif`;
+          const textWidth = ctx.measureText(txt).width + (big ? 10 : 7),
             hh = big ? 9.5 : 6;
-          c.fillStyle = 'rgba(0,0,0,.25)';
-          rrect(c, 50 - w / 2, y - hh / 2 + 0.7, w, hh, hh / 2);
-          c.fill();
-          rrect(c, 50 - w / 2, y - hh / 2, w, hh, hh / 2);
-          c.fillStyle = bg;
-          c.fill();
+          ctx.fillStyle = 'rgba(0,0,0,.25)';
+          rrect(ctx, 50 - textWidth / 2, y - hh / 2 + 0.7, textWidth, hh, hh / 2);
+          ctx.fill();
+          rrect(ctx, 50 - textWidth / 2, y - hh / 2, textWidth, hh, hh / 2);
+          ctx.fillStyle = bg;
+          ctx.fill();
           if (big) {
-            c.lineWidth = 0.5;
-            c.strokeStyle = 'rgba(0,0,0,.18)';
-            c.stroke();
+            ctx.lineWidth = 0.5;
+            ctx.strokeStyle = 'rgba(0,0,0,.18)';
+            ctx.stroke();
           }
-          c.fillStyle = fg;
-          c.fillText(txt, 50, y + 0.3);
+          ctx.fillStyle = fg;
+          ctx.fillText(txt, 50, y + 0.3);
         };
         for (const k2 of caps) cap(...k2);
-        c.textAlign = 'left';
-        c.textBaseline = 'alphabetic';
-        c.restore();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.restore();
       }
     },
   },
   async finish(score) {
-    const g = cur();
+    const game = cur();
     ui.g.bbPlay = false;
-    if (g && g.type === 'hoops' && (g.scores || {})[me] != null) {
+    if (game && game.type === 'hoops' && (game.scores || {})[me] != null) {
       render();
       return;
     }
-    if (!g || g.type !== 'hoops') {
+    if (!game || game.type !== 'hoops') {
       render();
       return;
     }
-    const s = { ...(g.scores || {}), [me]: score };
+    const s = { ...(game.scores || {}), [me]: score };
     const patch = { scores: { [me]: score } };
     if (s[other(me)] != null) {
       patch.status = 'done';
       patch.winner = s.p1 === s.p2 ? 'tie' : s.p1 > s.p2 ? 'p1' : 'p2';
     }
-    await upd(g, patch);
+    await upd(game, patch);
     render();
   },
   /* a round left open past its time (phone closed) is closed out with its last saved score, by either phone */
-  after(g) {
-    hoopFit(g);
-    if (g.status !== 'active') return;
-    const sc = g.scores || {},
-      st = g.started || {},
-      lv = g.live || {};
+  after(game) {
+    hoopFit(game);
+    if (game.status !== 'active') return;
+    const scores = game.scores || {},
+      started = game.started || {},
+      live = game.live || {};
     for (const p of P) {
-      if (sc[p] != null || !st[p]) continue;
-      if ((now() - st[p]) / 1000 < hoopDur(g) + (p === me ? 0 : 6)) continue;
-      if (p === me && CV.cur && CV.cur.id === g.id && !CV.cur.st.over) continue;
-      const s2 = { ...sc, [p]: lv[p] || 0 },
-        patch = { scores: { [p]: lv[p] || 0 } };
+      if (scores[p] != null || !started[p]) continue;
+      if ((now() - started[p]) / 1000 < hoopDur(game) + (p === me ? 0 : 6)) continue;
+      if (p === me && CV.cur && CV.cur.id === game.id && !CV.cur.st.over) continue;
+      const s2 = { ...scores, [p]: live[p] || 0 },
+        patch = { scores: { [p]: live[p] || 0 } };
       if (s2[other(p)] != null) {
         patch.status = 'done';
         patch.winner = s2.p1 === s2.p2 ? 'tie' : s2.p1 > s2.p2 ? 'p1' : 'p2';
       }
       clearTimeout(ui.hpAfterT);
       ui.hpAfterT = setTimeout(() => {
-        const gg = cur();
-        if (gg && gg.id === g.id && (gg.scores || {})[p] == null) upd(gg, patch);
+        const currentGame = cur();
+        if (currentGame && currentGame.id === game.id && (currentGame.scores || {})[p] == null) upd(currentGame, patch);
       }, 50);
       return;
     }
   },
   _fn: { hoopDrawBall: (...a) => hoopDrawBall(...a), hoopShotOf, hoopOutcome },
-  async act(a, t, g) {
-    if (a === 'hoops-start' || a === 'hoops-again') return this.start();
-    if (a === 'hoops-go' && g) {
-      if (hoopStarted(g) || (g.scores || {})[me] != null) return;
+  async act(action, t, game) {
+    if (action === 'hoops-start' || action === 'hoops-again') return this.start();
+    if (action === 'hoops-go' && game) {
+      if (hoopStarted(game) || (game.scores || {})[me] != null) return;
       ui.g.bbPlay = true;
       if (!HOOPS1.saveHook) {
         HOOPS1.saveHook = true;
         const fl = () => {
-          const cv = CV.cur,
-            gg = cur();
-          if (cv && gg && gg.type === 'hoops' && cv.st && cv.st.score != null) HOOPS1.cv.save(cv.st, true);
+          const current = CV.cur,
+            game = cur();
+          if (current && game && game.type === 'hoops' && current.st && current.st.score != null)
+            HOOPS1.cv.save(current.st, true);
         };
         addEventListener('pagehide', fl);
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) fl();
         });
       }
-      await upd(g, { started: { [me]: now() }, live: { [me]: 0 } });
+      await upd(game, { started: { [me]: now() }, live: { [me]: 0 } });
       render();
     }
   },

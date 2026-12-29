@@ -299,8 +299,8 @@ window.GameArt = {
   dn_t13b: 'gi/bfdfed76f976dd.webp?v=1',
 };
 (function () {
-  var d = document.documentElement.style,
-    A = window.GameArt;
+  var style = document.documentElement.style,
+    gameArt = window.GameArt;
   [
     ['cardback', '--cardback'],
     ['wood_mid', '--woodmid'],
@@ -308,6 +308,6 @@ window.GameArt = {
     ['wood_dark', '--wooddark'],
     ['bingo_cage', '--bgcage'],
   ].forEach(function (p) {
-    if (A[p[0]]) d.setProperty(p[1], 'url(' + A[p[0]] + ')');
+    if (gameArt[p[0]]) style.setProperty(p[1], 'url(' + gameArt[p[0]] + ')');
   });
 })();

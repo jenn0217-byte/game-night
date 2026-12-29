@@ -1,14 +1,16 @@
 /* QB Toss: sets up one play and reads the finger */
 /* one offensive play */
-Q.setupPlayers = function (S) {
-  const r = S.rnd,
-    L = S.los,
-    pk = a => a[Math.floor(r() * a.length)],
-    R0 = S.dpos ? Object.fromEntries(Object.keys(ONAMES).map(k => [k, { n: ONAMES[k], s: S.M.op.off || 3 }])) : S.ros;
+Q.setupPlayers = function (state) {
+  const random = state.rnd,
+    los = state.los,
+    pickOne = a => a[Math.floor(random() * a.length)],
+    R0 = state.dpos
+      ? Object.fromEntries(Object.keys(ONAMES).map(k => [k, { n: ONAMES[k], s: state.M.op.off || 3 }]))
+      : state.ros;
   const STQ = k => R0[k].s;
-  const O = [];
-  [-3.2, -1.6, 0, 1.6, 3.2].forEach((dy, i) => O.push({ r: 'OL', x: L + 0.8, y: MID + dy, sk: i + 1 }));
-  const mk = (k, r0, x, y, rt, sp, star) => ({
+  const list = [];
+  [-3.2, -1.6, 0, 1.6, 3.2].forEach((dy, i) => list.push({ r: 'OL', x: los + 0.8, y: MID + dy, sk: i + 1 }));
+  const makePlayer = (k, r0, x, y, rt, sp, star) => ({
     r: r0,
     k,
     x,
@@ -22,396 +24,398 @@ Q.setupPlayers = function (S) {
     tg: tagOf(R0[k].n),
     star,
     st: R0[k].s,
-    sk: Math.floor(r() * 5),
+    sk: Math.floor(random() * 5),
   });
-  O.push(
-    mk('WR1', 'WR', L + 0.8, 5, pk(WRR), 6.9 + STQ('WR1') * 0.22 + r() * 0.3, STQ('WR1') >= 4),
-    mk('WR2', 'WR', L + 0.8, 48.3, pk(WRR), 6.9 + STQ('WR2') * 0.22 + r() * 0.3, STQ('WR2') >= 4),
-    mk('WR3', 'WR', L + 1.8, 14, pk(WRR), 6.8 + STQ('WR3') * 0.2 + r() * 0.3, STQ('WR3') >= 4),
-    mk('TE', 'TE', L + 1, MID - 5, pk(TER), 6.0 + STQ('TE') * 0.2, STQ('TE') >= 4),
-    mk('RB', 'RB', L + 5, MID + 3.6, pk(RBR), 6.4 + STQ('RB') * 0.2, STQ('RB') >= 4),
+  list.push(
+    makePlayer('WR1', 'WR', los + 0.8, 5, pickOne(WRR), 6.9 + STQ('WR1') * 0.22 + random() * 0.3, STQ('WR1') >= 4),
+    makePlayer('WR2', 'WR', los + 0.8, 48.3, pickOne(WRR), 6.9 + STQ('WR2') * 0.22 + random() * 0.3, STQ('WR2') >= 4),
+    makePlayer('WR3', 'WR', los + 1.8, 14, pickOne(WRR), 6.8 + STQ('WR3') * 0.2 + random() * 0.3, STQ('WR3') >= 4),
+    makePlayer('TE', 'TE', los + 1, MID - 5, pickOne(TER), 6.0 + STQ('TE') * 0.2, STQ('TE') >= 4),
+    makePlayer('RB', 'RB', los + 5, MID + 3.6, pickOne(RBR), 6.4 + STQ('RB') * 0.2, STQ('RB') >= 4),
   );
-  S.qb = { r: 'QB', x: L + 4.5, y: MID, sk: 0 };
-  const df = S.dpos ? 0.95 + 0.03 * ST(S, 'DEF') : 0.94 + 0.025 * (S.M.op.def || 3),
-    E = O.filter(p => p.rt),
-    D = [];
-  [-4.5, -1.5, 1.5, 4.5].forEach((dy, i) => D.push({ r: 'DL', x: L - 1.2, y: MID + dy, sp: 3, sk: (i + 2) % 5 }));
-  D.push(
-    { r: 'LB', x: L - 5, y: MID - 6, sp: 6.4 * df, man: E[3], sk: 1 },
-    { r: 'LB', x: L - 5.5, y: MID, sp: 6.4 * df, man: E[4], sk: 3 },
-    { r: 'LB', x: L - 5, y: MID + 6, sp: 6.5 * df, man: E[2], sk: 2 },
+  state.qb = { r: 'QB', x: los + 4.5, y: MID, sk: 0 };
+  const defenseSpeed = state.dpos ? 0.95 + 0.03 * ST(state, 'DEF') : 0.94 + 0.025 * (state.M.op.def || 3),
+    eligible = list.filter(p => p.rt),
+    defenders = [];
+  [-4.5, -1.5, 1.5, 4.5].forEach((dy, i) =>
+    defenders.push({ r: 'DL', x: los - 1.2, y: MID + dy, sp: 3, sk: (i + 2) % 5 }),
   );
-  D.push(
-    { r: 'CB', x: L - 6, y: 5.5, sp: 7.15 * df, man: E[0], sk: 3 },
-    { r: 'CB', x: L - 6, y: 47.8, sp: 7.05 * df, man: E[1], sk: 2 },
-    { r: 'S', x: L - 14, y: 16, sp: 7.2 * df, sk: 4 },
-    { r: 'S', x: L - 14, y: 37, sp: 7.1 * df, sk: 0 },
+  defenders.push(
+    { r: 'LB', x: los - 5, y: MID - 6, sp: 6.4 * defenseSpeed, man: eligible[3], sk: 1 },
+    { r: 'LB', x: los - 5.5, y: MID, sp: 6.4 * defenseSpeed, man: eligible[4], sk: 3 },
+    { r: 'LB', x: los - 5, y: MID + 6, sp: 6.5 * defenseSpeed, man: eligible[2], sk: 2 },
   );
-  D[Math.floor(r() * 4)].win = 1;
-  S.O = O;
-  S.E = E;
-  S.D = D;
-  S.RB = E[4];
-  S.ph = 'pre';
-  S.ball = null;
-  S.car = null;
-  S.aim = null;
-  S.res = null;
-  S.snap = 0;
-  S.thrown = 0;
-  S.hoff = 0;
-  S.kk = null;
-  S.run = 0;
-  S.kr = 0;
-  S.knee = null;
-  S.dlg = S.down === 4 && !S.dpos ? (S.los <= 47 ? 'fg' : 'punt') : null;
-  if (S.dpos || S.live) {
-    D.forEach((p, i) => {
-      p.nm = DNAMES[i];
-      p.tg = tagOf(DNAMES[i]);
+  defenders.push(
+    { r: 'CB', x: los - 6, y: 5.5, sp: 7.15 * defenseSpeed, man: eligible[0], sk: 3 },
+    { r: 'CB', x: los - 6, y: 47.8, sp: 7.05 * defenseSpeed, man: eligible[1], sk: 2 },
+    { r: 'S', x: los - 14, y: 16, sp: 7.2 * defenseSpeed, sk: 4 },
+    { r: 'S', x: los - 14, y: 37, sp: 7.1 * defenseSpeed, sk: 0 },
+  );
+  defenders[Math.floor(random() * 4)].win = 1;
+  state.O = list;
+  state.E = eligible;
+  state.D = defenders;
+  state.RB = eligible[4];
+  state.ph = 'pre';
+  state.ball = null;
+  state.car = null;
+  state.aim = null;
+  state.res = null;
+  state.snap = 0;
+  state.thrown = 0;
+  state.hoff = 0;
+  state.kk = null;
+  state.run = 0;
+  state.kr = 0;
+  state.knee = null;
+  state.dlg = state.down === 4 && !state.dpos ? (state.los <= 47 ? 'fg' : 'punt') : null;
+  if (state.dpos || state.live) {
+    defenders.forEach((defender, i) => {
+      defender.nm = DNAMES[i];
+      defender.tg = tagOf(DNAMES[i]);
     });
-    if (!S.uD || !D.includes(S.uD)) S.uD = D[S.uPick != null ? S.uPick : 5];
-    S.cplan = this.planD(S);
-    S.ufing = null;
-    S.ujump = 0;
+    if (!state.uD || !defenders.includes(state.uD)) state.uD = defenders[state.uPick != null ? state.uPick : 5];
+    state.cplan = this.planD(state);
+    state.ufing = null;
+    state.ujump = 0;
   }
 };
-Q.view = function (S) {
-  const W = Math.round(geo(S).W * PX),
-    z = S.cam.z;
+Q.view = function (state) {
+  const W = Math.round(geo(state).W * PX),
+    z = state.cam.z;
   return { W, VW: Math.ceil(W / z), VH: Math.ceil(BH / z), z };
 };
-Q.toWorld = function (S, p) {
-  const l = toL(S, p),
+Q.toWorld = function (state, p) {
+  const l = toL(state, p),
     bx = l.x * PX,
     by = l.y * PX,
-    z = S.cam.z;
-  const wx = Math.round(S.cam.x * XP) + bx / z,
-    wy = Math.round(S.cam.y) + by / z;
+    z = state.cam.z;
+  const wx = Math.round(state.cam.x * XP) + bx / z,
+    wy = Math.round(state.cam.y) + by / z;
   return { bx, by, X: wx / XP, Y: (wy - FT) / YP, wx, wy };
 };
 const PAUSE_X = W => Math.round(W * 0.5) + 64;
-const BTN = (W, i) => ({ x: Math.round(W * (i ? 0.68 : 0.32)), y: BH - 34, w: 78, h: 20 });
+const BTN = (width, i) => ({ x: Math.round(width * (i ? 0.68 : 0.32)), y: BH - 34, w: 78, h: 20 });
 const inB = (w, B) => Math.abs(w.bx - B.x) < B.w / 2 + 4 && Math.abs(w.by - B.y) < B.h / 2 + 4;
-Q.down = function (S, p) {
-  if (isG(S)) return this.gDown(S, p);
-  return this.dW(S, this.toWorld(S, p), vRole(S));
+Q.down = function (state, p) {
+  if (isG(state)) return this.gDown(state, p);
+  return this.dW(state, this.toWorld(state, p), vRole(state));
 };
-Q.pressField = function (S, w, role, e) {
-  const V = this.view(S);
-  if (S.ph === 'lobby' || S.ph === 'count') return;
-  S.tdns = S.tdns || {};
-  S.tdn = S.tdns[role] = { t: S.t, bx: w.bx, by: w.by };
-  if (S.paused) {
-    S.paused = 0;
+Q.pressField = function (state, w, role, act) {
+  const view = this.view(state);
+  if (state.ph === 'lobby' || state.ph === 'count') return;
+  state.tdns = state.tdns || {};
+  state.tdn = state.tdns[role] = { t: state.t, bx: w.bx, by: w.by };
+  if (state.paused) {
+    state.paused = 0;
     return;
   }
-  if (!S.live && !S.tv && w.by < 17 && Math.abs(w.bx - PAUSE_X(V.W)) < 14 && !S.final) {
-    S.paused = 1;
-    S.aim = null;
+  if (!state.live && !state.tv && w.by < 17 && Math.abs(w.bx - PAUSE_X(view.W)) < 14 && !state.final) {
+    state.paused = 1;
+    state.aim = null;
     return;
   }
-  if (S.ph === 'intro' && inB(w, UB(V.W))) {
-    this.uniCycle(S);
+  if (state.ph === 'intro' && inB(w, UB(view.W))) {
+    this.uniCycle(state);
     return;
   }
-  if (S.ph === 'intro') {
-    if (inB(w, BTN(V.W, 1)) || (S.t - S.gr > 0.6 && w.by > 60)) {
-      S.ph = 'toss';
-      S.toss = { st: 'call', t: S.t };
+  if (state.ph === 'intro') {
+    if (inB(w, BTN(view.W, 1)) || (state.t - state.gr > 0.6 && w.by > 60)) {
+      state.ph = 'toss';
+      state.toss = { st: 'call', t: state.t };
       playEffect('tok');
     }
     return;
   }
-  if (S.ph === 'toss') {
-    const T = S.toss;
-    if (!T) return;
-    const i = inB(w, BTN(V.W, 0)) ? 0 : inB(w, BTN(V.W, 1)) ? 1 : -1;
+  if (state.ph === 'toss') {
+    const toss = state.toss;
+    if (!toss) return;
+    const i = inB(w, BTN(view.W, 0)) ? 0 : inB(w, BTN(view.W, 1)) ? 1 : -1;
     if (i < 0) return;
-    if (T.st === 'call') {
-      T.call = i ? 'T' : 'H';
-      T.res = S.rnd() < 0.5 ? 'H' : 'T';
-      T.st = 'flip';
-      T.t = S.t;
+    if (toss.st === 'call') {
+      toss.call = i ? 'T' : 'H';
+      toss.res = state.rnd() < 0.5 ? 'H' : 'T';
+      toss.st = 'flip';
+      toss.t = state.t;
       playEffect('tok');
-    } else if (T.st === 'won') {
-      this.afterToss(S, i === 0 ? 0 : 1);
+    } else if (toss.st === 'won') {
+      this.afterToss(state, i === 0 ? 0 : 1);
     }
     return;
   }
-  if (S.rp && S._rp) {
-    rpSet(S, S._rp.end);
-    S._rp = null;
-    S.rp = 0;
+  if (state.rp && state._rp) {
+    rpSet(state, state._rp.end);
+    state._rp = null;
+    state.rp = 0;
     return;
   }
-  if (S.res) return;
+  if (state.res) return;
   if (role === 'd') {
-    if (S.ph === 'kick') {
-      if (S.kk && S.kk.kind === 'ko') this.kTap(S, e);
+    if (state.ph === 'kick') {
+      if (state.kk && state.kk.kind === 'ko') this.kTap(state, act);
       return;
     }
-    if (S.ph === 'pre' && !S.tv && !S.res) {
-      const i = ptHit(w, V.W, 3);
+    if (state.ph === 'pre' && !state.tv && !state.res) {
+      const i = ptHit(w, view.W, 3);
       if (i >= 0) {
-        S.cov = ['man', 'zone', 'blitz'][i];
-        Q.applyCov(S);
+        state.cov = ['man', 'zone', 'blitz'][i];
+        Q.applyCov(state);
         playEffect('tok');
         return;
       }
     }
-    if (S.ph === 'pre') {
+    if (state.ph === 'pre') {
       let b = null,
         bd = 24;
-      S.D.forEach((D, i) => {
-        const k = Math.hypot((w.X - D.x) * XP, (w.Y - D.y) * YP + 8);
-        if (k < bd) {
-          bd = k;
+      state.D.forEach((defender, i) => {
+        const distance = Math.hypot((w.X - defender.x) * XP, (w.Y - defender.y) * YP + 8);
+        if (distance < bd) {
+          bd = distance;
           b = i;
         }
       });
       if (b != null) {
-        S.uPick = b;
-        S.uD = S.D[b];
+        state.uPick = b;
+        state.uD = state.D[b];
         playEffect('tok');
       }
       return;
     }
-    if (S.ph === 'live') {
-      S.ufing = { X: w.X, Y: w.Y };
+    if (state.ph === 'live') {
+      state.ufing = { X: w.X, Y: w.Y };
     }
     return;
   }
-  if (S.ph === 'kick') {
-    if (S.kk.kind !== 'ko') this.kTap(S, e);
+  if (state.ph === 'kick') {
+    if (state.kk.kind !== 'ko') this.kTap(state, act);
     return;
   }
-  if (S.kr && S.knee && S.t - S.knee < 1.3 && S.car && !S.car.go) {
-    S.lastF = [S.car.x, S.car.y];
-    return this.end(S, 'tb', 85);
+  if (state.kr && state.knee && state.t - state.knee < 1.3 && state.car && !state.car.go) {
+    state.lastF = [state.car.x, state.car.y];
+    return this.end(state, 'tb', 85);
   }
-  if (S.ph === 'pre' && !S.tv && S.pk && !S.dlg && !S.res) {
-    const i = ptHit(w, V.W, 3);
+  if (state.ph === 'pre' && !state.tv && state.pk && !state.dlg && !state.res) {
+    const i = ptHit(w, view.W, 3);
     if (i >= 0) {
-      this.applyPlay(S, i);
+      this.applyPlay(state, i);
       playEffect('tok');
       return;
     }
   }
-  if (S.ph === 'pre') {
-    if (S.t - S.gr < 1.1) return;
-    if (S.dlg) {
-      if (inB(w, BTN(V.W, 0))) {
-        S.dlg = null;
+  if (state.ph === 'pre') {
+    if (state.t - state.gr < 1.1) return;
+    if (state.dlg) {
+      if (inB(w, BTN(view.W, 0))) {
+        state.dlg = null;
         return;
       }
-      if (inB(w, BTN(V.W, 1))) {
-        if (S.dlg === 'fg') {
-          S.dlg = null;
-          this.kickStart(S, 'fg');
+      if (inB(w, BTN(view.W, 1))) {
+        if (state.dlg === 'fg') {
+          state.dlg = null;
+          this.kickStart(state, 'fg');
         } else {
-          S.dlg = null;
-          this.puntStart(S);
+          state.dlg = null;
+          this.puntStart(state);
         }
       }
       return;
     }
-    const R = S.RB,
+    const R = state.RB,
       dx = (w.X - R.x) * XP,
       dy = (w.Y - R.y) * YP + 8;
     if (Math.hypot(dx, dy) < 18) {
-      S.ph = 'live';
-      S.snap = S.t;
-      S.hoff = S.t;
-      S.run = 1;
+      state.ph = 'live';
+      state.snap = state.t;
+      state.hoff = state.t;
+      state.run = 1;
       playEffect('tok');
       return;
     }
-    S.ph = 'live';
-    S.snap = S.t;
+    state.ph = 'live';
+    state.snap = state.t;
     playEffect('tok');
   }
-  if (S.ph !== 'live' || S.car || S.kr) return;
-  if (!S.ball && !S.hoff) S.aim = { a: w, b: w };
+  if (state.ph !== 'live' || state.car || state.kr) return;
+  if (!state.ball && !state.hoff) state.aim = { a: w, b: w };
 };
-Q.move = function (S, p) {
-  if (isG(S)) return this.gMove(S, p);
-  this.mW(S, this.toWorld(S, p), vRole(S));
+Q.move = function (state, p) {
+  if (isG(state)) return this.gMove(state, p);
+  this.mW(state, this.toWorld(state, p), vRole(state));
 };
-Q.mW = function (S, w, role) {
+Q.mW = function (state, w, role) {
   if (role === 'd') {
-    if (S.ufing) S.ufing = { X: w.X, Y: w.Y };
+    if (state.ufing) state.ufing = { X: w.X, Y: w.Y };
     return;
   }
-  if (S.aim) S.aim.b = w;
+  if (state.aim) state.aim.b = w;
 };
-Q.tgt = function (S) {
-  const A = S.aim;
-  if (!A) return null;
-  const z = S.cam.z,
-    dx = (A.b.bx - A.a.bx) / z,
-    dy = (A.b.by - A.a.by) / z;
+Q.tgt = function (state) {
+  const aim = state.aim;
+  if (!aim) return null;
+  const z = state.cam.z,
+    dx = (aim.b.bx - aim.a.bx) / z,
+    dy = (aim.b.by - aim.a.by) / z;
   let fx = (dx / XP) * 2.4,
     fy = (dy / YP) * 1.25;
   if (Math.hypot(fx, fy * 0.5) < 3) return null;
-  const mx = 25 + ST(S, 'QB') * 7,
-    d = Math.hypot(fx, fy);
-  if (d > mx) {
-    fx *= mx / d;
-    fy *= mx / d;
+  const mx = 25 + ST(state, 'QB') * 7,
+    distance = Math.hypot(fx, fy);
+  if (distance > mx) {
+    fx *= mx / distance;
+    fy *= mx / distance;
   }
-  return [Math.max(0.5, S.qb.x - fx), Math.max(0.5, Math.min(FH - 0.5, S.qb.y - fy))];
+  return [Math.max(0.5, state.qb.x - fx), Math.max(0.5, Math.min(FH - 0.5, state.qb.y - fy))];
 };
-Q.up = function (S, p) {
-  if (isG(S)) return this.gUp(S, p);
-  this.uW(S, this.toWorld(S, p), vRole(S));
+Q.up = function (state, p) {
+  if (isG(state)) return this.gUp(state, p);
+  this.uW(state, this.toWorld(state, p), vRole(state));
 };
-Q.releaseField = function (S, w, role) {
-  const td = S.tdns && S.tdns[role];
+Q.releaseField = function (state, w, role) {
+  const td = state.tdns && state.tdns[role];
   if (!td) return;
-  S.tdn = td;
-  S.tdns[role] = null;
+  state.tdn = td;
+  state.tdns[role] = null;
   const dxb = w.bx - td.bx,
     dyb = w.by - td.by;
   if (role === 'd') {
-    if (S.t - S.tdn.t < 0.25 && Math.hypot(dxb, dyb) < 10) S.ujump = S.t;
-    S.ufing = null;
+    if (state.t - state.tdn.t < 0.25 && Math.hypot(dxb, dyb) < 10) state.ujump = state.t;
+    state.ufing = null;
     return;
   }
-  if (S.car && S.ph === 'live') {
-    const R = S.car;
-    if (R.dive) return;
+  if (state.car && state.ph === 'live') {
+    const car = state.car;
+    if (car.dive) return;
     if (Math.abs(dyb) > Math.abs(dxb) && Math.abs(dyb) > 9) {
-      R.ss = { t: S.t, d: Math.sign(dyb) };
-      R.go = 1;
+      car.ss = { t: state.t, d: Math.sign(dyb) };
+      car.go = 1;
       playEffect('whoosh', { vol: 0.3 });
     } else if (dxb < -9) {
-      R.dive = S.t;
-      R.go = 1;
+      car.dive = state.t;
+      car.go = 1;
       playEffect('whoosh', { vol: 0.4 });
     } else if (dxb > 9) {
-      R.slow = S.t;
+      car.slow = state.t;
     }
     return;
   }
-  const T = this.tgt(S);
-  S.aim = null;
-  if (!T || S.ball || S.ph !== 'live' || S.hoff || S.kr) return;
-  const er = Math.max(0, 0.9 - 0.15 * ST(S, 'QB')),
-    tx = T[0] + (S.rnd() - 0.5) * 2 * er,
-    ty = clamp(T[1] + (S.rnd() - 0.5) * 2 * er, 0.5, FH - 0.5);
-  const d = Math.hypot(tx - S.qb.x, ty - S.qb.y);
-  S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25 };
-  S.thrown = S.t;
-  if (!S.tv) {
+  const T = this.tgt(state);
+  state.aim = null;
+  if (!T || state.ball || state.ph !== 'live' || state.hoff || state.kr) return;
+  const er = Math.max(0, 0.9 - 0.15 * ST(state, 'QB')),
+    tx = T[0] + (state.rnd() - 0.5) * 2 * er,
+    ty = clamp(T[1] + (state.rnd() - 0.5) * 2 * er, 0.5, FH - 0.5);
+  const distance = Math.hypot(tx - state.qb.x, ty - state.qb.y);
+  state.ball = { x0: state.qb.x, y0: state.qb.y, tx, ty, t: 0, dur: 0.34 + distance / 25 };
+  state.thrown = state.t;
+  if (!state.tv) {
     hitFeel('light');
   }
   let best = null,
-    bd = 1e9;
-  S.E.forEach(R => {
-    const dd = Math.hypot(R.x - tx, R.y - ty);
-    if (dd < bd) {
-      bd = dd;
+    nearest = 1e9;
+  state.E.forEach(R => {
+    const distance = Math.hypot(R.x - tx, R.y - ty);
+    if (distance < nearest) {
+      nearest = distance;
       best = R;
     }
   });
-  S.ball.who = bd < 8 ? best : null;
+  state.ball.who = nearest < 8 ? best : null;
   playEffect('whoosh', { vol: 0.5 });
 };
 /* kicking: tap for direction, tap for power */
-Q.kTap = function (S, e) {
-  const K = S.kk;
-  if (!K) return;
-  if (e && ((K.st === 'aim' && e.kp != null) || (K.st === 'pow' && e.ko != null))) return;
-  if (K.st === 'aim') {
-    K.off = e && e.ko != null ? e.ko : this.kOff(S);
-    K.st = 'pow';
-    K.t1 = S.t;
+Q.kTap = function (state, act) {
+  const kick = state.kk;
+  if (!kick) return;
+  if (act && ((kick.st === 'aim' && act.kp != null) || (kick.st === 'pow' && act.ko != null))) return;
+  if (kick.st === 'aim') {
+    kick.off = act && act.ko != null ? act.ko : this.kOff(state);
+    kick.st = 'pow';
+    kick.t1 = state.t;
     playEffect('tok');
-  } else if (K.st === 'pow') {
-    K.p = e && e.kp != null ? e.kp : this.kPow(S);
-    K.st = 'fly';
-    K.t2 = S.t;
+  } else if (kick.st === 'pow') {
+    kick.p = act && act.kp != null ? act.kp : this.kPow(state);
+    kick.st = 'fly';
+    kick.t2 = state.t;
     playEffect('thup');
-    if (K.kind === 'punt' || K.kind === 'ko') this.kFar(S);
-    else this.kResolve(S);
+    if (kick.kind === 'punt' || kick.kind === 'ko') this.kFar(state);
+    else this.kResolve(state);
   }
 };
 /* punts and kickoffs: power sets the distance (past the green zone = shanked), direction off-center costs distance */
-Q.kFar = function (S) {
-  const K = S.kk,
-    [, g1] = this.kZone(S),
-    q = clamp(1 - Math.abs(K.off || 0) / 7, 0, 1),
-    over = K.p > g1 + 0.02;
+Q.kFar = function (state) {
+  const kick = state.kk,
+    [, g1] = this.kZone(state),
+    progress = clamp(1 - Math.abs(kick.off || 0) / 7, 0, 1),
+    over = kick.p > g1 + 0.02;
   let d;
-  if (K.kind === 'punt') {
+  if (kick.kind === 'punt') {
     d = over
-      ? Math.round(24 + S.rnd() * 8)
-      : Math.round((24 + 30 * clamp(K.p / g1, 0, 1)) * (0.78 + 0.22 * q) + ST(S, 'K') - 3);
-    S.puntD = clamp(d, 15, 60);
-    K.res = S.puntD;
+      ? Math.round(24 + state.rnd() * 8)
+      : Math.round((24 + 30 * clamp(kick.p / g1, 0, 1)) * (0.78 + 0.22 * progress) + ST(state, 'K') - 3);
+    state.puntD = clamp(d, 15, 60);
+    kick.res = state.puntD;
   } else {
     d = over
-      ? Math.round(42 + S.rnd() * 6)
-      : Math.round((48 + 24 * clamp(K.p / g1, 0, 1)) * (0.82 + 0.18 * q) + ST(S, 'K') - 3);
-    S.koD = clamp(d, 38, 76);
-    S.koY = clamp((K.off || 0) * 2.2, -20, 20);
-    K.res = S.koD;
+      ? Math.round(42 + state.rnd() * 6)
+      : Math.round((48 + 24 * clamp(kick.p / g1, 0, 1)) * (0.82 + 0.18 * progress) + ST(state, 'K') - 3);
+    state.koD = clamp(d, 38, 76);
+    state.koY = clamp((kick.off || 0) * 2.2, -20, 20);
+    kick.res = state.koD;
   }
-  K.done = S.t;
+  kick.done = state.t;
 };
-Q.puntStart = function (S) {
-  S.kk = { kind: 'punt', dist: 30, x: S.los, st: 'aim', t0: S.t };
-  S.ph = 'kick';
-  S.res = null;
-  S.aim = null;
-  S.car = null;
-  S.ball = null;
-  S.dlg = null;
+Q.puntStart = function (state) {
+  state.kk = { kind: 'punt', dist: 30, x: state.los, st: 'aim', t0: state.t };
+  state.ph = 'kick';
+  state.res = null;
+  state.aim = null;
+  state.car = null;
+  state.ball = null;
+  state.dlg = null;
 };
-Q.koStart = function (S, then) {
-  S.kk = { kind: 'ko', dist: 40, x: S.los, st: 'aim', t0: S.t, then };
-  S.ph = 'kick';
-  S.res = null;
-  S.aim = null;
-  S.car = null;
-  S.ball = null;
-  S.dlg = null;
+Q.koStart = function (state, then) {
+  state.kk = { kind: 'ko', dist: 40, x: state.los, st: 'aim', t0: state.t, then };
+  state.ph = 'kick';
+  state.res = null;
+  state.aim = null;
+  state.car = null;
+  state.ball = null;
+  state.dlg = null;
 };
-Q.kickStart = function (S, kind) {
-  const dist = kind === 'xp' ? 33 : Math.round(S.los + 7);
-  S.kk = { kind, dist, x: dist, st: 'aim', t0: S.t };
-  S.ph = 'kick';
-  S.res = null;
-  S.aim = null;
-  S.car = null;
-  S.ball = null;
-  S.kr = 0;
+Q.kickStart = function (state, kind) {
+  const dist = kind === 'xp' ? 33 : Math.round(state.los + 7);
+  state.kk = { kind, dist, x: dist, st: 'aim', t0: state.t };
+  state.ph = 'kick';
+  state.res = null;
+  state.aim = null;
+  state.car = null;
+  state.ball = null;
+  state.kr = 0;
 };
-Q.kOff = function (S) {
-  const K = S.kk;
-  return Math.sin((S.t - K.t0) * 2.3 * (1.15 - 0.05 * ST(S, 'K'))) * (4.6 + K.dist / 12);
+Q.kOff = function (state) {
+  const kick = state.kk;
+  return Math.sin((state.t - kick.t0) * 2.3 * (1.15 - 0.05 * ST(state, 'K'))) * (4.6 + kick.dist / 12);
 };
-Q.kPow = function (S) {
-  const K = S.kk,
-    u = ((S.t - K.t1) * 0.95) % 2;
+Q.kPow = function (state) {
+  const kick = state.kk,
+    u = ((state.t - kick.t1) * 0.95) % 2;
   return u < 1 ? u : 2 - u;
 };
-Q.kZone = function (S) {
-  if (S.kk && (S.kk.kind === 'punt' || S.kk.kind === 'ko')) return [0.5, 0.86];
-  const d = S.kk.dist,
-    g0 = 0.24 + d / 140,
-    w = Math.max(0.08, (0.44 - d / 140) * (0.8 + 0.07 * ST(S, 'K')));
+Q.kZone = function (state) {
+  if (state.kk && (state.kk.kind === 'punt' || state.kk.kind === 'ko')) return [0.5, 0.86];
+  const dist = state.kk.dist,
+    g0 = 0.24 + dist / 140,
+    w = Math.max(0.08, (0.44 - dist / 140) * (0.8 + 0.07 * ST(state, 'K')));
   return [g0, Math.min(0.97, g0 + w)];
 };
-Q.kResolve = function (S) {
-  const K = S.kk,
-    [g0, g1] = this.kZone(S);
-  let off = K.off,
+Q.kResolve = function (state) {
+  const kick = state.kk,
+    [g0, g1] = this.kZone(state);
+  let off = kick.off,
     short = 0;
-  if (K.p < g0) short = 1;
-  else if (K.p > g1) off = off * 1.6 + (off >= 0 ? 1.8 : -1.8);
-  K.fin = off;
-  K.short = short;
-  K.ok = !short && Math.abs(off) <= POST;
+  if (kick.p < g0) short = 1;
+  else if (kick.p > g1) off = off * 1.6 + (off >= 0 ? 1.8 : -1.8);
+  kick.fin = off;
+  kick.short = short;
+  kick.ok = !short && Math.abs(off) <= POST;
 };

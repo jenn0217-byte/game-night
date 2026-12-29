@@ -8,95 +8,96 @@
   };
   const PIC = {};
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  function row(g, lbl) {
-    const G = window.GearRow;
-    if (!G) return '';
-    const L = G.list(g);
+  function row(game, lbl) {
+    const gearRow = window.GearRow;
+    if (!gearRow) return '';
+    const L = gearRow.list(game);
     if (!L.length) return '';
-    const cur = G.cur(g);
+    const cur = gearRow.cur(game);
     return (
-      `<div class="gear" data-gearg="${g}"><p class="gearl">${esc(lbl)}</p><div class="gearr">` +
+      `<div class="gear" data-gearg="${game}"><p class="gearl">${esc(lbl)}</p><div class="gearr">` +
       [{ id: '', name: 'Standard' }]
         .concat(L)
         .map(
           i =>
-            `<button type="button" class="gearc${cur === i.id ? ' on' : ''}" data-gear="${g}" data-gid="${i.id}" aria-pressed="${cur === i.id}">${i.id ? `<img alt=""${PIC[i.id] ? ` src="${PIC[i.id]}"` : ''} data-gearpic="${i.id}">` : '<span class="gears">⭐</span>'}<b>${esc(i.name)}</b></button>`,
+            `<button type="button" class="gearc${cur === i.id ? ' on' : ''}" data-gear="${game}" data-gid="${i.id}" aria-pressed="${cur === i.id}">${i.id ? `<img alt=""${PIC[i.id] ? ` src="${PIC[i.id]}"` : ''} data-gearpic="${i.id}">` : '<span class="gears">⭐</span>'}<b>${esc(i.name)}</b></button>`,
         )
         .join('') +
       '</div></div>'
     );
   }
   function fill(root) {
-    for (const im of root.querySelectorAll('img[data-gearpic]:not([src])')) {
-      const id = im.dataset.gearpic;
+    for (const element of root.querySelectorAll('img[data-gearpic]:not([src])')) {
+      const id = element.dataset.gearpic;
       (PIC[id] ? Promise.resolve(PIC[id]) : window.GearRow.pic(id).then(u => (PIC[id] = u)))
         .then(u => {
-          im.src = u;
+          element.src = u;
         })
         .catch(() => {
-          im.replaceWith(Object.assign(document.createElement('span'), { className: 'gears', textContent: '🎁' }));
+          element.replaceWith(Object.assign(document.createElement('span'), { className: 'gears', textContent: '🎁' }));
         });
     }
   }
   function inject() {
     try {
-      const sh = document.querySelector('#modal .sheet');
-      if (!sh || sh.querySelector('.gearbox')) return;
-      const k = sh.dataset.gk || '';
+      const element = document.querySelector('#modal .sheet');
+      if (!element || element.querySelector('.gearbox')) return;
+      const k = element.dataset.gk || '';
       const key =
         k ||
         (() => {
-          const b = sh.querySelector('[data-act="vb-go"][data-k],[data-act="vb-human"][data-k]');
-          if (b) return b.dataset.k;
-          const t = (sh.querySelector('h2') || {}).textContent || '';
-          return /Kart Dash/.test(t)
+          const box = element.querySelector('[data-act="vb-go"][data-k],[data-act="vb-human"][data-k]');
+          if (box) return box.dataset.k;
+          const textContent = (element.querySelector('h2') || {}).textContent || '';
+          return /Kart Dash/.test(textContent)
             ? 'kart'
-            : /Bowling/.test(t)
+            : /Bowling/.test(textContent)
               ? 'bowl'
-              : /Connect 4/.test(t)
+              : /Connect 4/.test(textContent)
                 ? 'c4'
-                : /Mini Golf/.test(t)
+                : /Mini Golf/.test(textContent)
                   ? 'golf'
                   : '';
         })();
       const M = MAP[key];
       if (!M) return;
-      const h = M.map(([g, l]) => row(g, l)).join('');
+      const h = M.map(([game, l]) => row(game, l)).join('');
       if (!h) return;
       const box = document.createElement('div');
       box.className = 'gearbox';
       box.innerHTML = `<p class="gearh">Your gear</p>${h}<p class="gearn">Bought in the Shop. Colors are in the shop.</p>`;
-      const h2 = sh.querySelector('h2');
-      if (h2 && h2.nextElementSibling && h2.nextElementSibling.matches('p')) h2.nextElementSibling.after(box);
-      else if (h2) h2.after(box);
-      else sh.prepend(box);
+      const heading = element.querySelector('h2');
+      if (heading && heading.nextElementSibling && heading.nextElementSibling.matches('p'))
+        heading.nextElementSibling.after(box);
+      else if (heading) heading.after(box);
+      else element.prepend(box);
       fill(box);
-    } catch (e) {
-      console.warn('gear', e);
+    } catch (error) {
+      console.warn('gear', error);
     }
   }
   new MutationObserver(() => inject()).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target.closest && e.target.closest('[data-gear]');
-      if (!b) return;
-      e.stopPropagation();
-      e.preventDefault();
-      const g = b.dataset.gear,
-        id = b.dataset.gid;
-      window.GearRow.set(g, id);
-      b.parentNode.querySelectorAll('[data-gear]').forEach(x => {
-        const on = x === b;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-pressed', on);
+    event => {
+      const button = event.target.closest && event.target.closest('[data-gear]');
+      if (!button) return;
+      event.stopPropagation();
+      event.preventDefault();
+      const gear = button.dataset.gear,
+        gid = button.dataset.gid;
+      window.GearRow.set(gear, gid);
+      button.parentNode.querySelectorAll('[data-gear]').forEach(element => {
+        const on = element === button;
+        element.classList.toggle('on', on);
+        element.setAttribute('aria-pressed', on);
       });
       playSound('tap');
     },
     true,
   );
-  const st = document.createElement('style');
-  st.textContent = `
+  const style = document.createElement('style');
+  style.textContent = `
     .gearbox {
       margin: 10px 0 6px;
       padding: 10px 12px;
@@ -171,5 +172,5 @@
       background: #3a2030;
     }
   `;
-  document.head.appendChild(st);
+  document.head.appendChild(style);
 })();

@@ -1424,6 +1424,28 @@ html.ingame #soundon span {
 html.ingame #soundon {
   font-size: 1.4rem;
 }
+/* a game in play: after a few seconds only the small sign stays, off the names and headings */
+html.ingame #soundon.small > span {
+  display: none;
+}
+html.tv.ingame:root:root:root body #soundon.small {
+  inset: auto auto 0.7rem 0.7rem !important;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0;
+  border-radius: 50%;
+}
+/* a name stands in that corner: the sign goes to an empty one */
+html.tv.ingame:root:root:root:has(.tktv) body #soundon.small {
+  inset: auto 0.7rem 0.7rem auto !important;
+}
+html.tv.ingame:is(.playing-jigsaw, .playing-tvdance, .playing-tvrock):root:root:root body #soundon.small {
+  inset: 0.7rem 0.7rem auto auto !important;
+}
+html.tv.ingame:root:root:root:has(.cqtv) body #soundon.small {
+  inset: auto 0.7rem 30% auto !important;
+}
 .over.pod .nextup {
   font-size: 2rem;
   opacity: 0.85;

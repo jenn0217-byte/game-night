@@ -64,50 +64,50 @@ const tagOf = n => {
     .filter(Boolean);
   return p.length > 1 ? (p[0][0] + '.' + p[p.length - 1][0]).toUpperCase() : String(n).slice(0, 3).toUpperCase();
 };
-const pathOf = p => {
-  const sg = p.y0 < MID ? 1 : -1;
-  let x = p.x0,
-    y = p.y0;
+const pathOf = best => {
+  const sg = best.y0 < MID ? 1 : -1;
+  let x = best.x0,
+    y = best.y0;
   const pts = [[x, y]];
-  for (const [f, i] of p.rt) {
+  for (const [f, i] of best.rt) {
     x -= f;
     y += i * sg;
     pts.push([x, y]);
   }
   return pts;
 };
-function posOn(p, d) {
-  const pts = pathOf(p);
+function posOn(best, d) {
+  const pts = pathOf(best);
   let x = pts[0][0],
     y = pts[0][1];
   for (let k = 1; k < pts.length; k++) {
     const dx = pts[k][0] - x,
       dy = pts[k][1] - y,
-      L = Math.hypot(dx, dy) || 1;
-    if (d <= L) return [x + (dx * d) / L, y + (dy * d) / L];
-    d -= L;
+      distance = Math.hypot(dx, dy) || 1;
+    if (d <= distance) return [x + (dx * d) / distance, y + (dy * d) / distance];
+    d -= distance;
     x = pts[k][0];
     y = pts[k][1];
   }
-  const n = pts.length,
-    dx = pts[n - 1][0] - pts[n - 2][0],
-    dy = pts[n - 1][1] - pts[n - 2][1],
-    L = Math.hypot(dx, dy) || 1;
-  return [x + (dx / L) * d * 0.7, y + (dy / L) * d * 0.7];
+  const count = pts.length,
+    dx = pts[count - 1][0] - pts[count - 2][0],
+    dy = pts[count - 1][1] - pts[count - 2][1],
+    distance = Math.hypot(dx, dy) || 1;
+  return [x + (dx / distance) * d * 0.7, y + (dy / distance) * d * 0.7];
 }
 const mv = (p, tx, ty, sp, dt) => {
   const dx = tx - p.x,
     dy = ty - p.y,
-    d = Math.hypot(dx, dy);
-  if (d < 0.05) {
+    distance = Math.hypot(dx, dy);
+  if (distance < 0.05) {
     p.vx = 0;
     return 0;
   }
-  const s = Math.min(d, sp * dt);
-  p.x += (dx / d) * s;
-  p.y += (dy / d) * s;
-  p.vx = dx / d;
-  return d;
+  const s = Math.min(distance, sp * dt);
+  p.x += (dx / distance) * s;
+  p.y += (dy / distance) * s;
+  p.vx = dx / distance;
+  return distance;
 };
 /* achievements */
 const ACH = [
@@ -144,4 +144,5 @@ Q.rules = [
 ];
 Q.hud = undefined;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ST = (S, k) => (S.dpos && k !== 'DEF' ? (S.M && S.M.op.off) || 3 : (S.ros && S.ros[k] && S.ros[k].s) || 3);
+const ST = (state, k) =>
+  state.dpos && k !== 'DEF' ? (state.M && state.M.op.off) || 3 : (state.ros && state.ros[k] && state.ros[k].s) || 3;

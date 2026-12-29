@@ -17,10 +17,10 @@ const loadingParts = () => {
 };
 const stillLoading = () => !V.ok || !W || loadingParts().includes(false);
 
-function showTrack(el) {
+function showTrack(element) {
   const track = window.KartTracks?.cur,
     picture = track && window.KartPictureKit?.panos?.[track.id],
-    top = el.querySelector('.tk');
+    top = element.querySelector('.tk');
   if (picture) {
     top.style.backgroundImage = `url("${picture}")`;
     top.style.backgroundColor =
@@ -29,23 +29,23 @@ function showTrack(el) {
   top.querySelector('b').textContent = track?.n || 'Kart Dash';
 }
 function makeCard() {
-  const el = document.createElement('div');
-  el.id = 'kvturn';
-  el.innerHTML = `<div class="tk"><b></b></div><img class="mp" alt=""><div class="ph"><i></i></div>
+  const element = document.createElement('div');
+  element.id = 'kvturn';
+  element.innerHTML = `<div class="tk"><b></b></div><img class="mp" alt=""><div class="ph"><i></i></div>
     <h2 class="t">Turn your phone sideways</h2><p class="t">Hold it like a steering wheel</p>
     <h2 class="l" style="display:none">Getting the karts ready</h2><p class="s">Slow internet: still loading your kart</p>
     <div class="bar"><b></b></div><button type="button">Ready</button>`;
-  attempt(() => showTrack(el));
+  attempt(() => showTrack(element));
   // touches on the card do not reach the race under it
   for (const kind of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'])
-    el.addEventListener(kind, event => event.stopPropagation(), { passive: true });
-  el.querySelector('button').addEventListener('click', event => {
+    element.addEventListener(kind, event => event.stopPropagation(), { passive: true });
+  element.querySelector('button').addEventListener('click', event => {
     CARD.tapped = true;
     if (CARD.race) CARD.race.cardTapped = 1;
     event.target.textContent = 'Loading…';
   });
-  document.body.append(el);
-  CARD = { el, tapped: false, since: performance.now(), seen: 0, frames: 0, hasFace: false, timer: 0 };
+  document.body.append(element);
+  CARD = { el: element, tapped: false, since: performance.now(), seen: 0, frames: 0, hasFace: false, timer: 0 };
   // the race stopped asking for it: gone
   CARD.timer = setInterval(() => {
     if (CARD && performance.now() - CARD.seen > 3000) closeTurn();
@@ -66,14 +66,14 @@ function showMyFace() {
     .catch(() => {});
 }
 function showProgress(waited, busy, sideways) {
-  const { el } = CARD,
+  const { el: element } = CARD,
     parts = loadingParts(),
     loaded = parts.length ? parts.filter(Boolean).length / parts.length : 0,
     percent = !V.ok ? 8 : !W ? 20 : Math.round(25 + 75 * loaded);
-  el.classList.toggle('land', sideways);
-  el.querySelector('h2.l').style.display = sideways ? '' : 'none';
-  el.querySelector('.bar b').style.width = Math.min(100, percent) + '%';
-  el.querySelector('p.s').classList.toggle('on', busy && waited > 8);
+  element.classList.toggle('land', sideways);
+  element.querySelector('h2.l').style.display = sideways ? '' : 'none';
+  element.querySelector('.bar b').style.width = Math.min(100, percent) + '%';
+  element.querySelector('p.s').classList.toggle('on', busy && waited > 8);
 }
 // true when the race was made ready and drawn twice behind the card
 function drawnBehindCard() {

@@ -2,13 +2,13 @@
 window.dominoTable = function () {
   /* shared: shrink a game-bar title until it fits (min 14 px) instead of cutting it to "Connec..." */
   const fitTitle = () => {
-    const h = document.querySelector('#view .bar.gbar h1, #view .bar h1');
-    if (!h) return;
-    h.style.fontSize = '';
-    let fs = parseFloat(getComputedStyle(h).fontSize) || 18;
-    for (let i = 0; i < 8 && h.scrollWidth > h.clientWidth + 1 && fs > 14; i++) {
+    const element = document.querySelector('#view .bar.gbar h1, #view .bar h1');
+    if (!element) return;
+    element.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(element).fontSize) || 18;
+    for (let i = 0; i < 8 && element.scrollWidth > element.clientWidth + 1 && fs > 14; i++) {
       fs = Math.max(14, fs - 1.5);
-      h.style.fontSize = fs + 'px';
+      element.style.fontSize = fs + 'px';
     }
   };
   const TM = G.mtrain;
@@ -18,68 +18,77 @@ window.dominoTable = function () {
      * remember the table's shape per screen size, so opening a game doesn't render twice (first
      * render measured, then re-rendered)
      */
-    const K = () => {
+    const savedKey = () => {
       try {
         return 'gn-mt-ar-' + vpKey();
       } catch (_) {
         return 'gn-mt-ar';
       }
     };
-    let FH = Saved.json('gn-mt-fh', null); // last fitted height + bottom padding of the table area, per screen size
-    const v0 = TM.view;
-    TM.view = function (g) {
+    let fitHeight = Saved.json('gn-mt-fh', null); // last fitted height + bottom padding of the table area, per screen size
+    const view = TM.view;
+    TM.view = function (game) {
       if (!ui.g.mtAR) {
         attempt(() => {
-          const v = +Saved.get(K());
+          const v = +Saved.get(savedKey());
           if (v > 0.2 && v < 5) ui.g.mtAR = v;
         });
       }
-      let h = v0.apply(this, arguments);
+      let h = view.apply(this, arguments);
       /*
        * write the size the game's own fit is about to set straight into the markup, so after finds
        * nothing to change and the page is laid out once, not three times
        */
       attempt(() => {
-        if (!FH || FH.k !== K()) {
+        if (!fitHeight || fitHeight.k !== savedKey()) {
           /* first open on this screen: work the size out from the page as it is now (already laid out, so no extra layout) */
-          const v = document.getElementById('view'),
+          const view = document.getElementById('view'),
             vh = Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight),
             pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-          if (v) {
-            const bar = v.querySelector('.bar');
+          if (view) {
+            const bar = view.querySelector('.bar');
             const top =
-              v.getBoundingClientRect().top +
+              view.getBoundingClientRect().top +
               (bar && document.body.classList.contains('ingame')
                 ? bar.getBoundingClientRect().height
                 : +(Saved.get('gn-mt-bar') || 54));
-            FH = { k: K(), h: Math.max(380, Math.floor(vh - top)) + 'px', pb: pb + 'px', guess: 1 };
+            fitHeight = { k: savedKey(), h: Math.max(380, Math.floor(vh - top)) + 'px', pb: pb + 'px', guess: 1 };
           }
         }
       });
       attempt(() => {
-        if (FH && FH.k === K())
+        if (fitHeight && fitHeight.k === savedKey())
           h = h
-            .replace('<div class="mtwrap">', `<div class="mtwrap" style="height: ${FH.h}; --pb: ${FH.pb};">`)
+            .replace(
+              '<div class="mtwrap">',
+              `<div class="mtwrap" style="height: ${fitHeight.h}; --pb: ${fitHeight.pb};">`,
+            )
             .replace('<div class="mttable">', '<div class="mttable" style="touch-action: none;">');
       });
       return h;
     };
-    const a0 = TM.after;
-    TM.after = function (g) {
-      const r = a0.apply(this, arguments);
+    const after = TM.after;
+    TM.after = function (game) {
+      const r = after.apply(this, arguments);
       requestAnimationFrame(fitTitle);
       attempt(() => {
-        if (ui.g.mtAR) Saved.set(K(), String(ui.g.mtAR.toFixed(4)));
-        const w = document.querySelector('#view .mtwrap');
-        if (w && w.style.height && (!FH || FH.k !== K() || FH.h !== w.style.height)) {
-          FH = { k: K(), h: w.style.height, pb: w.style.getPropertyValue('--pb') };
-          Saved.set('gn-mt-fh', JSON.stringify(FH));
-          const b2 = document.querySelector('#view .bar');
-          if (b2)
+        if (ui.g.mtAR) Saved.set(savedKey(), String(ui.g.mtAR.toFixed(4)));
+        const element = document.querySelector('#view .mtwrap');
+        if (
+          element &&
+          element.style.height &&
+          (!fitHeight || fitHeight.k !== savedKey() || fitHeight.h !== element.style.height)
+        ) {
+          fitHeight = { k: savedKey(), h: element.style.height, pb: element.style.getPropertyValue('--pb') };
+          Saved.set('gn-mt-fh', JSON.stringify(fitHeight));
+          const box = document.querySelector('#view .bar');
+          if (box)
             Saved.set(
               'gn-mt-bar',
               String(
-                Math.round(w.getBoundingClientRect().top - document.getElementById('view').getBoundingClientRect().top),
+                Math.round(
+                  element.getBoundingClientRect().top - document.getElementById('view').getBoundingClientRect().top,
+                ),
               ),
             );
         }
@@ -91,8 +100,8 @@ window.dominoTable = function () {
 setTimeout(() => {
   try {
     window.dominoTable();
-  } catch (e) {
-    console.error('dom28a', e);
+  } catch (error) {
+    console.error('dom28a', error);
   }
 }, 0);
 window.mexicanTrainRails = function () {
@@ -100,31 +109,31 @@ window.mexicanTrainRails = function () {
   window.mexicanTrainRailsReady = 1;
   const TM = G.mtrain;
   if (!TM) return;
-  const RM = () => {
+  const reducedMotion = () => {
     return LESS_MOTION;
   };
   const fx = (k, o) => {
     playEffect(k, o);
   };
-  const tot = (g, p) => ((g.scores && g.scores[p]) || []).reduce((a, b) => a + b, 0);
+  const tot = (game, p) => ((game.scores && game.scores[p]) || []).reduce((a, b) => a + b, 0);
   /* final totals on the result card */
-  TM.resLine = g => {
-    const o = other(me);
-    if (g.resigned) return g.resigned === me ? 'You resigned' : `${nameOf(g.resigned)} resigned`;
-    return `You ${tot(g, me)} · ${nameOf(o)} ${tot(g, o)} (lowest wins)`;
+  TM.resLine = game => {
+    const opponent = other(me);
+    if (game.resigned) return game.resigned === me ? 'You resigned' : `${nameOf(game.resigned)} resigned`;
+    return `You ${tot(game, me)} · ${nameOf(opponent)} ${tot(game, opponent)} (lowest wins)`;
   };
   /* hold the board that ended the round ~1.2 s (last tile highlighted) before the round sheet */
   const HOLD = 1200,
     held = {};
-  const holdG = g => {
-    const R = g && g.rend;
-    if (!R || !R.fin) return null;
+  const holdG = game => {
+    const renderer = game && game.rend;
+    if (!renderer || !renderer.fin) return null;
     try {
-      if (mtSeen(g.id + '-r') === String(R.round)) return null;
+      if (mtSeen(game.id + '-r') === String(renderer.round)) return null;
     } catch (_) {
       return null;
     }
-    const k = g.id + '-' + R.round;
+    const k = game.id + '-' + renderer.round;
     if (!held[k]) held[k] = performance.now();
     const left = HOLD - (performance.now() - held[k]),
       beat = left > 0;
@@ -132,105 +141,109 @@ window.mexicanTrainRails = function () {
       held[k + 't'] = 1;
       setTimeout(() => {
         const c = cur();
-        if (c && c.id === g.id && route.screen === 'game') render();
+        if (c && c.id === game.id && route.screen === 'game') render();
       }, left + 20);
     }
     let F;
     try {
-      F = JSON.parse(R.fin);
+      F = JSON.parse(renderer.fin);
     } catch (_) {
       return null;
     }
     return {
-      ...g,
+      ...game,
       trains: F.trains,
       hands: F.hands,
       last: F.last,
       bone: new Array(F.nb || 0).fill('0-0'),
       pend: null,
-      rend: beat ? null : R,
-      round: R.round,
-      status: beat ? 'active' : g.status,
+      rend: beat ? null : renderer,
+      round: renderer.round,
+      status: beat ? 'active' : game.status,
       turn: '_',
       drew: 0,
-      lastRound: R,
+      lastRound: renderer,
     };
   };
-  const v1 = TM.view;
-  TM.view = function (g) {
+  const view = TM.view;
+  TM.view = function (game) {
     try {
       return vw.apply(this, arguments);
     } finally {
     }
   };
-  const vw = function (g) {
+  const vw = function (game) {
     /* remember where the camera was, so the new view can ease from there */
     try {
-      const el = document.querySelector('#view .mtzw');
+      const element = document.querySelector('#view .mtzw');
       {
-        const rw = document.querySelector('#view .mtrow');
-        Z.rsl = rw && Z.id === g.id ? rw.scrollLeft : 0;
+        const element = document.querySelector('#view .mtrow');
+        zoom.rsl = element && zoom.id === game.id ? element.scrollLeft : 0;
       }
-      Z.prev =
-        el && Z.id === g.id
-          ? el.getAnimations && el.getAnimations().length
-            ? getComputedStyle(el).transform
-            : el.style.transform
+      zoom.prev =
+        element && zoom.id === game.id
+          ? element.getAnimations && element.getAnimations().length
+            ? getComputedStyle(element).transform
+            : element.style.transform
           : null;
-      Z.id = g.id;
+      zoom.id = game.id;
     } catch (_) {
-      Z.prev = null;
+      zoom.prev = null;
     }
-    const h0 = holdG(g);
-    let h = v1.call(this, h0 || g, ...[].slice.call(arguments, 1));
-    if (h0) {
+    const heldNow = holdG(game);
+    let h = view.call(this, heldNow || game, ...[].slice.call(arguments, 1));
+    if (heldNow) {
       attempt(() => {
-        const tt = document.getElementById('toast');
-        if (tt && !tt.hidden && !held['x' + g.id + h0.lastRound.round]) {
-          held['x' + g.id + h0.lastRound.round] = 1;
-          tt.hidden = true;
+        const toast = document.getElementById('toast');
+        if (toast && !toast.hidden && !held['x' + game.id + heldNow.lastRound.round]) {
+          held['x' + game.id + heldNow.lastRound.round] = 1;
+          toast.hidden = true;
         }
       });
-      const R = h0.lastRound,
-        cap = R.out ? (R.out === me ? 'You went out!' : esc(nameOf(R.out)) + ' went out!') : 'BLOCKED!';
+      const lastRound = heldNow.lastRound,
+        cap = lastRound.out
+          ? lastRound.out === me
+            ? 'You went out!'
+            : esc(nameOf(lastRound.out)) + ' went out!'
+          : 'BLOCKED!';
       h = h
         .replace(/<span class="mtcap[^"]*">[^<]*<\/span>/, `<span class="mtcap go mtfin">${cap}</span>`)
         .replace('<div class="mtwrap"', '<div class="mtwrap mtholding"');
     }
-    if (g.status === 'done' && g.resigned) {
-      const t = g.resigned === me ? 'You resigned' : esc(nameOf(g.resigned)) + ' resigned';
+    if (game.status === 'done' && game.resigned) {
+      const t = game.resigned === me ? 'You resigned' : esc(nameOf(game.resigned)) + ' resigned';
       h = h.replace(/(<div class="mtmid">[\s\S]*?<small>)[\s\S]*?(<\/small><\/div>)/, '$1' + t + '$2');
     }
     return h;
   };
-  const Z = { id: null, prev: null };
+  const zoom = { id: null, prev: null };
   /* sounds on taps that were silent */
   document.addEventListener(
     'click',
-    e => {
-      const t = e.target.closest && e.target.closest('[data-act]');
-      if (!t) return;
-      const a = t.dataset.act;
-      if (a === 'mtrain-zin' || a === 'mtrain-zout' || a === 'mtrain-z0')
-        fx('tick', { vol: 0.5, pitch: a === 'mtrain-zout' ? 0.85 : 1.1 });
-      else if (a === 'mtrain-rok') fx('tick', { vol: 0.5 });
-      else if (a === 'mtrain-pick' || a === 'mtrain-play') {
-        if (a === 'mtrain-play' || document.querySelectorAll('#view .mtspoke').length) {
-          const ts = document.getElementById('toast');
+    event => {
+      const target = event.target.closest && event.target.closest('[data-act]');
+      if (!target) return;
+      const act = target.dataset.act;
+      if (act === 'mtrain-zin' || act === 'mtrain-zout' || act === 'mtrain-z0')
+        fx('tick', { vol: 0.5, pitch: act === 'mtrain-zout' ? 0.85 : 1.1 });
+      else if (act === 'mtrain-rok') fx('tick', { vol: 0.5 });
+      else if (act === 'mtrain-pick' || act === 'mtrain-play') {
+        if (act === 'mtrain-play' || document.querySelectorAll('#view .mtspoke').length) {
+          const toast = document.getElementById('toast');
           if (
-            ts &&
-            !ts.hidden &&
-            /picked up|fit|cover the double|pick up a tile|PASS|Waiting|glowing/i.test(ts.textContent)
+            toast &&
+            !toast.hidden &&
+            /picked up|fit|cover the double|pick up a tile|PASS|Waiting|glowing/i.test(toast.textContent)
           )
-            ts.hidden = true;
+            toast.hidden = true;
         } // remember the rack tile so it can fly to the train
-        const b = a === 'mtrain-pick' ? t : document.querySelector('#view .mth.sel');
-        if (b) {
-          const sv = b.querySelector('svg');
+        const element = act === 'mtrain-pick' ? target : document.querySelector('#view .mth.sel');
+        if (element) {
+          const svg = element.querySelector('svg');
           FLY = {
-            s: b.dataset.s || (ui.g.mtSel && ui.g.mtSel.s),
-            r: (sv || b).getBoundingClientRect(),
-            html: sv ? sv.outerHTML : '',
+            s: element.dataset.s || (ui.g.mtSel && ui.g.mtSel.s),
+            r: (svg || element).getBoundingClientRect(),
+            html: svg ? svg.outerHTML : '',
             t: performance.now(),
           };
         }
@@ -244,16 +257,16 @@ window.mexicanTrainRails = function () {
     OPP = {};
   document.addEventListener(
     'click',
-    e => {
-      const w = document.querySelector('#view .mtwrap');
-      if (!w || !ui.g.mtSel) return;
-      const g = cur();
-      if (!g || g.type !== 'mtrain') return;
-      const pk = e.target.closest && e.target.closest('[data-act=mtrain-pick]');
-      const onTable = e.target.closest && e.target.closest('.mttable') && !e.target.closest('[data-act]');
+    event => {
+      const element = document.querySelector('#view .mtwrap');
+      if (!element || !ui.g.mtSel) return;
+      const game = cur();
+      if (!game || game.type !== 'mtrain') return;
+      const pk = event.target.closest && event.target.closest('[data-act=mtrain-pick]');
+      const onTable = event.target.closest && event.target.closest('.mttable') && !event.target.closest('[data-act]');
       if ((pk && pk.classList.contains('sel')) || onTable) {
-        e.stopPropagation();
-        e.preventDefault();
+        event.stopPropagation();
+        event.preventDefault();
         ui.g.mtSel = null;
         fx('tick', { vol: 0.35, pitch: 0.8 });
         render();
@@ -261,28 +274,28 @@ window.mexicanTrainRails = function () {
     },
     true,
   );
-  const a1 = TM.after;
-  TM.after = function (g) {
-    const r = a1.apply(this, arguments);
+  const after = TM.after;
+  TM.after = function (game) {
+    const r = after.apply(this, arguments);
 
     try {
-      post(g);
-    } catch (e) {
-      console.error('mtR1', e);
+      post(game);
+    } catch (error) {
+      console.error('mtR1', error);
     }
 
     return r;
   };
-  function post(g) {
-    const w = document.querySelector('#view .mtwrap');
-    if (!w) return;
+  function post(game) {
+    const element = document.querySelector('#view .mtwrap');
+    if (!element) return;
     // rows too wide for the screen scroll sideways (class set first, so the scroll-into-view below works)
-    w.querySelectorAll('.mtrow').forEach(r => {
-      r.classList.remove('mtscroll');
-      if (r.scrollWidth > r.clientWidth + 2) r.classList.add('mtscroll');
+    element.querySelectorAll('.mtrow').forEach(element => {
+      element.classList.remove('mtscroll');
+      if (element.scrollWidth > element.clientWidth + 2) element.classList.add('mtscroll');
     });
-    const tb = w.querySelector('.mttable'),
-      sv = tb && tb.querySelector('svg.mtsvg'),
+    const tb = element.querySelector('.mttable'),
+      box = tb && tb.querySelector('svg.mtsvg'),
       zw = tb && tb.querySelector('.mtzw');
     /*
      * live: its floating zoom buttons sit on the table; while you pick a train they step aside so
@@ -292,23 +305,23 @@ window.mexicanTrainRails = function () {
     /* toasts sit on the top edge of the table, clear of the title and header buttons */
     {
       // toasts sit over the status line between the two players, never on the board
-      const md = w.querySelector('.mthud .mtmid'),
-        tr = (md || tb) && (md || tb).getBoundingClientRect();
-      if (tr) {
-        const ds = document.documentElement.style;
-        ds.setProperty('--mtTop', Math.round(md ? tr.top : tr.top + 6) + 'px');
-        if (md) {
-          ds.setProperty('--mtW', Math.round(tr.width + 4) + 'px');
-          ds.setProperty('--mtH', Math.round(tr.height) + 'px');
+      const box = element.querySelector('.mthud .mtmid'),
+        rect = (box || tb) && (box || tb).getBoundingClientRect();
+      if (rect) {
+        const style = document.documentElement.style;
+        style.setProperty('--mtTop', Math.round(box ? rect.top : rect.top + 6) + 'px');
+        if (box) {
+          style.setProperty('--mtW', Math.round(rect.width + 4) + 'px');
+          style.setProperty('--mtH', Math.round(rect.height) + 'px');
         }
       }
     }
     /* labels never under 11 px on screen however small the table gets */
-    if (sv) {
-      const vb = (sv.getAttribute('viewBox') || '').split(/\s+/).map(Number),
-        br = sv.getBoundingClientRect(),
-        z = mtZ(g).s || 1,
-        k = Math.min(br.width / z / vb[2], br.height / z / vb[3]) * z;
+    if (box) {
+      const vb = (box.getAttribute('viewBox') || '').split(/\s+/).map(Number),
+        rect = box.getBoundingClientRect(),
+        z = mtZ(game).s || 1,
+        k = Math.min(rect.width / z / vb[2], rect.height / z / vb[3]) * z;
       if (k > 0) {
         const need = 12 / k;
         {
@@ -322,56 +335,56 @@ window.mexicanTrainRails = function () {
               setTimeout(() => {
                 post.rr = 0;
                 const c = cur();
-                if (c && c.id === g.id && route.screen === 'game') render();
+                if (c && c.id === game.id && route.screen === 'game') render();
               }, 0);
             }
           }
         }
-        sv.querySelectorAll('.mtbonel,.mtmore,.mtbonen').forEach(t => {
-          const base = parseFloat(getComputedStyle(t).fontSize) || 8;
-          if (t.classList.contains('mtbonel') && need > base * 1.35) {
-            t.style.display = 'none';
+        box.querySelectorAll('.mtbonel,.mtmore,.mtbonen').forEach(element => {
+          const base = parseFloat(getComputedStyle(element).fontSize) || 8;
+          if (element.classList.contains('mtbonel') && need > base * 1.35) {
+            element.style.display = 'none';
             return;
           }
-          if (base < need * (t.classList.contains('mtbonen') ? 1.3 : 1))
-            t.style.setProperty(
+          if (base < need * (element.classList.contains('mtbonen') ? 1.3 : 1))
+            element.style.setProperty(
               'font-size',
-              (need * (t.classList.contains('mtbonen') ? 1.3 : 1)).toFixed(1) + 'px',
+              (need * (element.classList.contains('mtbonen') ? 1.3 : 1)).toFixed(1) + 'px',
               'important',
             );
         });
         /* every glowing open end gets an invisible tap circle of 48 px on screen */
-        sv.querySelectorAll('.mtspoke[data-act]').forEach(sp => {
-          const rc = sp.querySelector('.mtslot rect');
-          if (!rc || sp.querySelector('.mthitc')) return;
-          const cx = +rc.getAttribute('x') + +rc.getAttribute('width') / 2,
-            cy = +rc.getAttribute('y') + +rc.getAttribute('height') / 2;
+        box.querySelectorAll('.mtspoke[data-act]').forEach(element => {
+          const box = element.querySelector('.mtslot rect');
+          if (!box || element.querySelector('.mthitc')) return;
+          const cx = +box.getAttribute('x') + +box.getAttribute('width') / 2,
+            cy = +box.getAttribute('y') + +box.getAttribute('height') / 2;
           const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           c.setAttribute('class', 'mthitc');
           c.setAttribute('cx', cx.toFixed(1));
           c.setAttribute('cy', cy.toFixed(1));
           c.setAttribute('r', (24 / k).toFixed(1));
           c.setAttribute('fill', 'transparent');
-          sp.appendChild(c);
+          element.appendChild(c);
         });
-        sv.querySelectorAll('.mtslot').forEach(s => {
-          const t = s.querySelector('.mtslotn'),
-            rc = s.querySelector('rect');
-          if (!t || !rc) return;
+        box.querySelectorAll('.mtslot').forEach(element => {
+          const t = element.querySelector('.mtslotn'),
+            rect = element.querySelector('rect');
+          if (!t || !rect) return;
           const base = parseFloat(t.style.fontSize) || 8;
           if (base >= need) return;
           const f = Math.min(2.6, need / base),
-            cx = +rc.getAttribute('x') + +rc.getAttribute('width') / 2,
-            cy = +rc.getAttribute('y') + +rc.getAttribute('height') / 2;
-          s.setAttribute(
+            cx = +rect.getAttribute('x') + +rect.getAttribute('width') / 2,
+            cy = +rect.getAttribute('y') + +rect.getAttribute('height') / 2;
+          element.setAttribute(
             'transform',
             `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${f.toFixed(2)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`,
           );
         });
       }
     }
-    if (sv)
-      sv.querySelectorAll('.mtmore').forEach(t => {
+    if (box)
+      box.querySelectorAll('.mtmore').forEach(t => {
         if (t.previousSibling && t.previousSibling.classList && t.previousSibling.classList.contains('mtmorebg'))
           return;
         let b;
@@ -381,40 +394,46 @@ window.mexicanTrainRails = function () {
           return;
         }
         if (!b || !b.width) return;
-        const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'),
+        const element = document.createElementNS('http://www.w3.org/2000/svg', 'rect'),
           p = b.height * 0.25;
-        r.setAttribute('class', 'mtmorebg');
-        r.setAttribute('x', (b.x - p * 1.4).toFixed(1));
-        r.setAttribute('y', (b.y - p * 0.6).toFixed(1));
-        r.setAttribute('width', (b.width + p * 2.8).toFixed(1));
-        r.setAttribute('height', (b.height + p * 1.2).toFixed(1));
-        r.setAttribute('rx', ((b.height + p * 1.2) / 2).toFixed(1));
-        r.setAttribute('fill', 'rgba(20,12,6,.82)');
-        t.parentNode.insertBefore(r, t);
-        t.parentNode.appendChild(r);
+        element.setAttribute('class', 'mtmorebg');
+        element.setAttribute('x', (b.x - p * 1.4).toFixed(1));
+        element.setAttribute('y', (b.y - p * 0.6).toFixed(1));
+        element.setAttribute('width', (b.width + p * 2.8).toFixed(1));
+        element.setAttribute('height', (b.height + p * 1.2).toFixed(1));
+        element.setAttribute('rx', ((b.height + p * 1.2) / 2).toFixed(1));
+        element.setAttribute('fill', 'rgba(20,12,6,.82)');
+        t.parentNode.insertBefore(element, t);
+        t.parentNode.appendChild(element);
         t.parentNode.appendChild(t);
       });
-    if (sv && !sv.querySelector('.mtslottop')) {
+    if (box && !box.querySelector('.mtslottop')) {
       const top = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       top.setAttribute('class', 'mtslottop');
       top.setAttribute('aria-hidden', 'true');
-      sv.querySelectorAll('.mtslot').forEach(s => top.appendChild(s.cloneNode(true)));
-      sv.appendChild(top);
+      box.querySelectorAll('.mtslot').forEach(s => top.appendChild(s.cloneNode(true)));
+      box.appendChild(top);
     }
     /* the camera eases to its new framing instead of jumping */
     /*
      * short phones: the auto view keeps the board's tiles and end numbers clear of the floating Sort
      * and zoom buttons (shrinks a little only when they would meet)
      */
-    if (tb && zw && sv && w.classList.contains('mtshort') && !mtZ(g).user) {
-      const fl = [...tb.querySelectorAll('.mtfloat button')].map(b => b.getBoundingClientRect()).filter(f => f.width);
+    if (tb && zw && box && element.classList.contains('mtshort') && !mtZ(game).user) {
+      const fl = [...tb.querySelectorAll('.mtfloat button')]
+        .map(element => element.getBoundingClientRect())
+        .filter(f => f.width);
       if (fl.length) {
-        const z = mtZ(g);
+        const z = mtZ(game);
         for (let i = 0; i < 6; i++) {
-          const hitb = [...sv.querySelectorAll('.mtpiece,.mtslot rect,.mtloco')].some(e => {
-            const r = e.getBoundingClientRect();
+          const hitb = [...box.querySelectorAll('.mtpiece,.mtslot rect,.mtloco')].some(element => {
+            const rect = element.getBoundingClientRect();
             return fl.some(
-              f => r.left < f.right + 3 && r.right > f.left - 3 && r.top < f.bottom + 3 && r.bottom > f.top - 3,
+              f =>
+                rect.left < f.right + 3 &&
+                rect.right > f.left - 3 &&
+                rect.top < f.bottom + 3 &&
+                rect.bottom > f.top - 3,
             );
           });
           if (!hitb) break;
@@ -424,55 +443,60 @@ window.mexicanTrainRails = function () {
         }
       }
     }
-    if (zw && Z.prev && !RM()) {
-      const to = zw.style.transform;
-      if (to && Z.prev !== to && Z.prev !== 'none') {
+    if (zw && zoom.prev && !reducedMotion()) {
+      const transform = zw.style.transform;
+      if (transform && zoom.prev !== transform && zoom.prev !== 'none') {
         attempt(() =>
-          zw.animate([{ transform: Z.prev }, { transform: to }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }),
+          zw.animate([{ transform: zoom.prev }, { transform: transform }], {
+            duration: 260,
+            easing: 'cubic-bezier(.2,.8,.2,1)',
+          }),
         );
       }
     }
-    Z.prev = null;
+    zoom.prev = null;
     /*
      * played tiles fly in (mine from the rack, theirs from their picture). Both
      * survive a re-render mid-flight,
      *     land at the board's final size (measured at the camera's end framing), and the open-end
      *     number changes when the tile lands.
      */
-    const L = g.last,
-      pc = w.querySelector('.mtpiece.new');
-    if (L && L.kind === 'play' && sv) {
-      const key = g.id + L.id,
+    const lastMove = game.last,
+      pc = element.querySelector('.mtpiece.new');
+    if (lastMove && lastMove.kind === 'play' && box) {
+      const key = game.id + lastMove.id,
         now = performance.now();
-      const spk = sv.querySelector('.mtspoke.' + (L.tr === 'mx' ? 'mx' : L.tr === me ? 'mine' : 'theirs'));
+      const spk = box.querySelector(
+        '.mtspoke.' + (lastMove.tr === 'mx' ? 'mx' : lastMove.tr === me ? 'mine' : 'theirs'),
+      );
       const last = spk && [...spk.querySelectorAll('.mtpiece')].pop();
       const slots = () => {
-        const sp = [...sv.querySelectorAll('.mtspoke')],
+        const sp = [...box.querySelectorAll('.mtspoke')],
           i = sp.indexOf(spk),
-          tp = sv.querySelector('.mtslottop');
-        return [spk && spk.querySelector('.mtslot'), tp && i >= 0 ? tp.children[i] : null].filter(Boolean);
+          element = box.querySelector('.mtslottop');
+        return [spk && spk.querySelector('.mtslot'), element && i >= 0 ? element.children[i] : null].filter(Boolean);
       };
       const hideChip = rem => {
         // only the number hides; the pill stays put, then pulses in place when the tile lands
-        slots().forEach(e => {
-          const t = e.querySelector('.mtslotn');
-          if (t) t.style.opacity = '0';
-          e.classList.add('mtwait');
+        slots().forEach(slot => {
+          const element = slot.querySelector('.mtslotn');
+          if (element) element.style.opacity = '0';
+          slot.classList.add('mtwait');
         });
         clearTimeout(post.chipT);
         post.chipT = setTimeout(
           () => {
-            const s2 = document.querySelector('#view svg.mtsvg');
-            if (!s2) return;
-            s2.querySelectorAll('.mtslot.mtwait').forEach(e => {
-              e.classList.remove('mtwait');
-              const t = e.querySelector('.mtslotn');
+            const element = document.querySelector('#view svg.mtsvg');
+            if (!element) return;
+            element.querySelectorAll('.mtslot.mtwait').forEach(element => {
+              element.classList.remove('mtwait');
+              const t = element.querySelector('.mtslotn');
               if (t) t.style.opacity = '';
-              [...e.children].forEach(c => {
+              [...element.children].forEach(child => {
                 attempt(() => {
-                  c.style.transformBox = 'fill-box';
-                  c.style.transformOrigin = 'center';
-                  c.animate(
+                  child.style.transformBox = 'fill-box';
+                  child.style.transformOrigin = 'center';
+                  child.animate(
                     [{ transform: 'scale(.75)' }, { transform: 'scale(1.15)', offset: 0.6 }, { transform: 'none' }],
                     { duration: 180, easing: 'ease-out' },
                   );
@@ -502,7 +526,15 @@ window.mexicanTrainRails = function () {
       };
       if (!doneNew[key]) {
         doneNew[key] = now;
-        if (L.by === me && FLY && L.s === FLY.s && now - FLY.t < 2500 && FLY.html && !RM() && last) {
+        if (
+          lastMove.by === me &&
+          FLY &&
+          lastMove.s === FLY.s &&
+          now - FLY.t < 2500 &&
+          FLY.html &&
+          !reducedMotion() &&
+          last
+        ) {
           const src = FLY.r,
             fh = FLY.html.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ');
           FLY = null;
@@ -516,14 +548,14 @@ window.mexicanTrainRails = function () {
               dl = Math.max(dst.width, dst.height),
               sl = Math.max(src.width, src.height),
               sc = dl / sl;
-            const c = document.createElement('div');
-            c.className = 'mtfly';
-            c.style.cssText = `position:fixed;left:${src.left}px;top:${src.top}px;width:${src.width}px;height:${src.height}px;z-index:40;pointer-events:none`;
-            c.innerHTML = fh;
-            document.body.appendChild(c);
+            const element = document.createElement('div');
+            element.className = 'mtfly';
+            element.style.cssText = `position:fixed;left:${src.left}px;top:${src.top}px;width:${src.width}px;height:${src.height}px;z-index:40;pointer-events:none`;
+            element.innerHTML = fh;
+            document.body.appendChild(element);
             const dx = dst.left + dst.width / 2 - (src.left + src.width / 2),
               dy = dst.top + dst.height / 2 - (src.top + src.height / 2);
-            const an = c.animate(
+            const an = element.animate(
               [
                 { transform: 'translate(0,-4px) scale(1.06)' },
                 {
@@ -534,14 +566,15 @@ window.mexicanTrainRails = function () {
               ],
               { duration: 300, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' },
             );
-            MYF = { key, c, t0: now };
+            MYF = { key, c: element, t0: now };
             const land = () => {
-              if (!c.isConnected) return;
-              c.remove();
+              if (!element.isConnected) return;
+              element.remove();
               MYF = null;
-              const s2 = document.querySelector('#view svg.mtsvg');
+              const box = document.querySelector('#view svg.mtsvg');
               const sp2 =
-                s2 && s2.querySelector('.mtspoke.' + (L.tr === 'mx' ? 'mx' : L.tr === me ? 'mine' : 'theirs'));
+                box &&
+                box.querySelector('.mtspoke.' + (lastMove.tr === 'mx' ? 'mx' : lastMove.tr === me ? 'mine' : 'theirs'));
               const p2 = sp2 && [...sp2.querySelectorAll('.mtpiece')].pop();
               if (p2) {
                 p2.style.opacity = '';
@@ -563,7 +596,7 @@ window.mexicanTrainRails = function () {
             an.onfinish = land;
             setTimeout(land, 700);
           }
-        } else if (L.by !== me && !RM()) OPP[key] = now;
+        } else if (lastMove.by !== me && !reducedMotion()) OPP[key] = now;
         else FLY = null;
       }
       if (MYF && MYF.key === key && MYF.c.isConnected && last) {
@@ -575,17 +608,17 @@ window.mexicanTrainRails = function () {
         last.classList.remove('new');
         if (el < 280) {
           attempt(() => {
-            const av =
-              document.querySelector('#view .mtside.' + L.by + ' .mtav') ||
+            const element =
+              document.querySelector('#view .mtside.' + lastMove.by + ' .mtav') ||
               document.querySelector('#view .mthud .mtside:last-child .mtav');
             const back = endCam();
-            const pr = last.getBoundingClientRect(),
-              kk = sv.getBoundingClientRect().width / sv.viewBox.baseVal.width;
+            const rect = last.getBoundingClientRect(),
+              kk = box.getBoundingClientRect().width / box.viewBox.baseVal.width;
             back();
-            const ar = av && av.getBoundingClientRect();
-            if (ar && pr.width > 1) {
-              const dx = (ar.left + ar.width / 2 - pr.left - pr.width / 2) / kk,
-                dy = (ar.top + ar.height / 2 - pr.top - pr.height / 2) / kk;
+            const bounds = element && element.getBoundingClientRect();
+            if (bounds && rect.width > 1) {
+              const dx = (bounds.left + bounds.width / 2 - rect.left - rect.width / 2) / kk,
+                dy = (bounds.top + bounds.height / 2 - rect.top - rect.height / 2) / kk;
               last.style.transformBox = 'fill-box';
               last.style.transformOrigin = 'center';
               const a = last.animate(
@@ -605,58 +638,60 @@ window.mexicanTrainRails = function () {
     }
     /* short phones: PICK UP A TILE / PASS must never sit below the screen; it takes the tools row's place */
     {
-      const ac = w.querySelector('.mtact');
+      const ac = element.querySelector('.mtact');
       if (
         ac &&
         ac.getBoundingClientRect().bottom >
           Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight) - 2
       ) {
-        const tl = w.querySelector('.mttools'),
-          rk = w.querySelector('.mtrack');
+        const tl = element.querySelector('.mttools'),
+          rk = element.querySelector('.mtrack');
         ac.classList.add('mtact-up');
         if (tl) tl.replaceWith(ac);
         else if (rk) rk.before(ac);
         // the table changed size: refit the auto view so the pile label isn't cut
         attempt(() => {
-          if (!mtZ(g).user) mtZAuto(g);
+          if (!mtZ(game).user) mtZAuto(game);
         });
       }
     }
     /* one-row rack on short phones: the tile you just picked up (or, on your turn, a playable tile) is scrolled into view */
     {
-      const row0 = w.querySelector('.mtrow');
-      if (row0 && Z.rsl && row0.scrollWidth > row0.clientWidth + 2) row0.scrollLeft = Z.rsl;
-      const tg = w.querySelector('.mth.newt') || (w.querySelector('.mtrack.can') && w.querySelector('.mth.ok'));
-      const row = tg && tg.parentNode;
+      const row0 = element.querySelector('.mtrow');
+      if (row0 && zoom.rsl && row0.scrollWidth > row0.clientWidth + 2) row0.scrollLeft = zoom.rsl;
+      const box =
+        element.querySelector('.mth.newt') ||
+        (element.querySelector('.mtrack.can') && element.querySelector('.mth.ok'));
+      const row = box && box.parentNode;
       if (row && row.scrollWidth > row.clientWidth + 2) {
-        const rr = row.getBoundingClientRect(),
-          tr = tg.getBoundingClientRect();
-        if (tr.left < rr.left || tr.right > rr.right) {
-          const vis = [...row.querySelectorAll('.mth.ok')].some(e => {
-            const q = e.getBoundingClientRect();
-            return q.left >= rr.left && q.right <= rr.right;
+        const rect = row.getBoundingClientRect(),
+          bounds = box.getBoundingClientRect();
+        if (bounds.left < rect.left || bounds.right > rect.right) {
+          const vis = [...row.querySelectorAll('.mth.ok')].some(element => {
+            const bounds = element.getBoundingClientRect();
+            return bounds.left >= rect.left && bounds.right <= rect.right;
           });
-          if (tg.classList.contains('newt') || !vis)
+          if (box.classList.contains('newt') || !vis)
             row.scrollBy({
-              left: tr.left < rr.left ? tr.left - rr.left - 12 : tr.right - rr.right + 12,
-              behavior: RM() ? 'auto' : 'smooth',
+              left: bounds.left < rect.left ? bounds.left - rect.left - 12 : bounds.right - rect.right + 12,
+              behavior: reducedMotion() ? 'auto' : 'smooth',
             });
         }
       }
     }
     /* a tile I just picked up slides in from the pick up pile */
-    const nt = w.querySelector('.mth.newt');
-    if (nt && ui.g.mtNew && !doneNew['d' + g.id + ui.g.mtNew.s]) {
-      doneNew['d' + g.id + ui.g.mtNew.s] = 1;
-      const pile = w.querySelector('.mtbonepile') || w.querySelector('.mttable');
-      if (pile && !RM()) {
-        const a = pile.getBoundingClientRect(),
-          b = nt.getBoundingClientRect();
+    const nt = element.querySelector('.mth.newt');
+    if (nt && ui.g.mtNew && !doneNew['d' + game.id + ui.g.mtNew.s]) {
+      doneNew['d' + game.id + ui.g.mtNew.s] = 1;
+      const pile = element.querySelector('.mtbonepile') || element.querySelector('.mttable');
+      if (pile && !reducedMotion()) {
+        const rect = pile.getBoundingClientRect(),
+          box = nt.getBoundingClientRect();
         attempt(() =>
           nt.animate(
             [
               {
-                transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(.55)`,
+                transform: `translate(${rect.left + rect.width / 2 - box.left - box.width / 2}px,${rect.top + rect.height / 2 - box.top - box.height / 2}px) scale(.55)`,
                 opacity: 0.4,
               },
               { transform: 'none', opacity: 1 },
@@ -667,51 +702,51 @@ window.mexicanTrainRails = function () {
       }
       fx('swish', { vol: 0.35 });
     }
-    w.classList.toggle('mtplanning', !!w.querySelector('.mtplan'));
+    element.classList.toggle('mtplanning', !!element.querySelector('.mtplan'));
     {
-      const pr = w.querySelector('.mtprow');
+      const pr = element.querySelector('.mtprow');
       if (pr) pr.classList.toggle('mtfade', pr.scrollWidth > pr.clientWidth + 4);
     }
     /* a tile that fits two trains: a tick when it lifts */
-    const sel = w.querySelector('.mth.sel');
-    const sk = sel ? g.id + sel.dataset.s : '';
+    const sel = element.querySelector('.mth.sel');
+    const sk = sel ? game.id + sel.dataset.s : '';
     if (sk && post.sel !== sk) fx('tick', { vol: 0.45, pitch: 1.2 });
     post.sel = sk;
     /* round end: a short sting when the round sheet comes up */
-    const rs = w.parentNode && document.querySelector('#view .mtrs');
-    const rk = rs && g.rend ? g.id + '-' + g.rend.round : '';
+    const rs = element.parentNode && document.querySelector('#view .mtrs');
+    const rk = rs && game.rend ? game.id + '-' + game.rend.round : '';
     if (rk && !doneNew['s' + rk]) {
       doneNew['s' + rk] = 1;
-      const up = g.rend.out === me || (!g.rend.out && g.rend.pips[me] <= g.rend.pips[other(me)]);
+      const up = game.rend.out === me || (!game.rend.out && game.rend.pips[me] <= game.rend.pips[other(me)]);
       [0, 110, 220].forEach((d, i) =>
         setTimeout(() => fx('plip', { vol: 0.5, pitch: up ? [1, 1.26, 1.5][i] : [1.2, 1, 0.84][i] }), d),
       );
       navigator.vibrate([14, 40, 14]);
     }
     try {
-      post28(g, w);
-    } catch (e) {
-      console.error('dom28', e);
+      post28(game, element);
+    } catch (error) {
+      console.error('dom28', error);
     }
   }
-  const ordK = g => 'gn-mt-ord-' + g.id + '-' + me + '-' + (g.round || 0);
-  const ordGet = g => {
+  const ordK = game => 'gn-mt-ord-' + game.id + '-' + me + '-' + (game.round || 0);
+  const ordGet = game => {
     try {
-      const a = JSON.parse(Saved.get(ordK(g)) || 'null');
+      const a = JSON.parse(Saved.get(ordK(game)) || 'null');
       return Array.isArray(a) ? a : null;
     } catch (_) {
       return null;
     }
   };
-  const ordSet = (g, a) => {
+  const ordSet = (game, a) => {
     attempt(() => {
-      if (a) Saved.set(ordK(g), JSON.stringify(a));
-      else Saved.remove(ordK(g));
+      if (a) Saved.set(ordK(game), JSON.stringify(a));
+      else Saved.remove(ordK(game));
     });
   };
   /* the hand in your own order: tiles you placed stay put, anything new (a tile you picked up) goes on the end */
-  window.dominoHandOrder = (g, sorted) => {
-    const a = g && g.id ? ordGet(g) : null;
+  window.dominoHandOrder = (game, sorted) => {
+    const a = game && game.id ? ordGet(game) : null;
     if (!a || !a.length) return sorted;
     const inH = new Set(sorted),
       seen = new Set(),
@@ -729,12 +764,12 @@ window.mexicanTrainRails = function () {
    * your own order back to sorted
    */
   const v2 = TM.view;
-  TM.view = function (g) {
+  TM.view = function (game) {
     let h = v2.apply(this, arguments);
     attempt(() => {
       h = h.replace(/ nextp(?=[ "])/g, '');
       h = h.replace(/<i class="mtpn">\d+<\/i>/g, '').replace(/ inplan(?=[ "])/g, '');
-      if (g.status === 'active' && !g.lastRound)
+      if (game.status === 'active' && !game.lastRound)
         h = h.replace(
           /<button class="mtplanbtn"[\s\S]*?<\/button>/,
           '<span class="mthint" aria-live="polite">Drag tiles to plan</span>',
@@ -745,18 +780,18 @@ window.mexicanTrainRails = function () {
           oth = md === 'number' ? 'total' : 'number';
         h = h.replace(
           /(<button class="mtsortbtn"[^>]*>)[^<]*(<\/button>)/,
-          '$1' + (ordGet(g) ? 'Sort by ' + md : 'Sort by ' + oth) + '$2',
+          '$1' + (ordGet(game) ? 'Sort by ' + md : 'Sort by ' + oth) + '$2',
         );
       }
       /* PICK UP A TILE / PASS takes the tools row's place, so the board keeps its size when you have no play */
-      if (g.status === 'active' && !g.lastRound) {
-        const tm = h.match(/<div class="mttools">[\s\S]*?<\/div>/),
-          am = h.match(/<div class="mtact">[\s\S]*?<\/div>/);
-        let row = tm && tm[0];
-        if (tm && am) {
-          h = h.replace(am[0], '');
-          row = am[0].replace('class="mtact"', 'class="mtact mtact-up"');
-          h = h.replace(tm[0], row);
+      if (game.status === 'active' && !game.lastRound) {
+        const match = h.match(/<div class="mttools">[\s\S]*?<\/div>/),
+          found = h.match(/<div class="mtact">[\s\S]*?<\/div>/);
+        let row = match && match[0];
+        if (match && found) {
+          h = h.replace(found[0], '');
+          row = found[0].replace('class="mtact"', 'class="mtact mtact-up"');
+          h = h.replace(match[0], row);
         }
         /* short phones: that row floats on the bottom edge of the table instead of taking a band of its own */
         if (row && innerHeight < 620) {
@@ -773,21 +808,22 @@ window.mexicanTrainRails = function () {
   let NOCLK = 0;
   document.addEventListener(
     'click',
-    e => {
-      const t = e.target.closest && e.target.closest('#view .mtwrap .mth, #view .mtwrap [data-act=mtrain-sort]');
-      if (!t) return;
+    event => {
+      const target =
+        event.target.closest && event.target.closest('#view .mtwrap .mth, #view .mtwrap [data-act=mtrain-sort]');
+      if (!target) return;
       if (performance.now() - NOCLK < 450) {
-        e.stopPropagation();
-        e.preventDefault();
+        event.stopPropagation();
+        event.preventDefault();
         return;
       }
-      const g = cur();
-      if (!g || g.type !== 'mtrain') return;
-      if (t.dataset.act === 'mtrain-sort') {
-        if (ordGet(g)) {
-          e.stopPropagation();
-          e.preventDefault();
-          ordSet(g, null);
+      const game = cur();
+      if (!game || game.type !== 'mtrain') return;
+      if (target.dataset.act === 'mtrain-sort') {
+        if (ordGet(game)) {
+          event.stopPropagation();
+          event.preventDefault();
+          ordSet(game, null);
           fx('tick', { vol: 0.45, pitch: 1.05 });
           render();
           toast('Sorted by ' + (ui.g.mtSort === 'num' ? 'number' : 'total'));
@@ -795,11 +831,11 @@ window.mexicanTrainRails = function () {
         return;
       }
       /* a tile that can't go anywhere right now: a small shake and why */
-      if (t.getAttribute('aria-disabled') === 'true') {
-        e.stopPropagation();
-        e.preventDefault();
+      if (target.getAttribute('aria-disabled') === 'true') {
+        event.stopPropagation();
+        event.preventDefault();
         attempt(() =>
-          t.animate(
+          target.animate(
             [
               { transform: 'translateX(0)' },
               { transform: 'translateX(-4px)' },
@@ -814,18 +850,18 @@ window.mexicanTrainRails = function () {
         const now = Date.now();
         if (post.wt && now - post.wt < 2500) return;
         post.wt = now;
-        if (g.status !== 'active') return;
-        if (g.turn !== me) {
+        if (game.status !== 'active') return;
+        if (game.turn !== me) {
           toast('Waiting for ' + nameOf(other(me)));
           return;
         }
-        const lg = mtLegal(g, me);
+        const lg = mtLegal(game, me);
         toast(
           lg.length
-            ? g.pend
+            ? game.pend
               ? 'Cover the double first'
               : 'That one doesn’t fit an open train'
-            : g.bone.length && !g.drew
+            : game.bone.length && !game.drew
               ? 'No tile fits. Pick up a tile'
               : 'No tile fits. Tap PASS',
         );
@@ -835,197 +871,210 @@ window.mexicanTrainRails = function () {
   );
 
   /* drag: move a tile anywhere in your hand, or drop it on a glowing train to play it */
-  let DR = null;
+  let drag = null;
   const rackTiles = () => [...document.querySelectorAll('#view .mtrack .mth')];
-  const dropTr = (x, y) => {
+  const dropTr = (clientX, clientY) => {
     const sp = [...document.querySelectorAll('#view .mtspoke.can')];
     let best = null,
-      bd = 1e9;
-    for (const s of sp) {
-      const rc = s.querySelector('.mtslot rect');
-      if (!rc) continue;
-      const b = rc.getBoundingClientRect(),
-        cx = b.left + b.width / 2,
-        cy = b.top + b.height / 2,
-        d = Math.hypot(x - cx, y - cy);
-      if (d < bd) {
-        bd = d;
-        best = s;
+      nearest = 1e9;
+    for (const element of sp) {
+      const box = element.querySelector('.mtslot rect');
+      if (!box) continue;
+      const rect = box.getBoundingClientRect(),
+        cx = rect.left + rect.width / 2,
+        cy = rect.top + rect.height / 2,
+        distance = Math.hypot(clientX - cx, clientY - cy);
+      if (distance < nearest) {
+        nearest = distance;
+        best = element;
       }
     }
-    const tb = document.querySelector('#view .mttable');
-    const r = tb && tb.getBoundingClientRect();
-    const onTb = r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-    if (best && (bd < 64 || (onTb && sp.length === 1))) return best;
+    const element = document.querySelector('#view .mttable');
+    const rect = element && element.getBoundingClientRect();
+    const onTb = rect && clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+    if (best && (nearest < 64 || (onTb && sp.length === 1))) return best;
     return null;
   };
-  const insAt = (x, y) => {
-    const rk = document.querySelector('#view .mtrack');
-    if (!rk) return null;
-    const R = rk.getBoundingClientRect();
-    if (y < R.top - 36 || y > R.bottom + 30) return null;
-    const rows = [...rk.querySelectorAll('.mtrow')]
-      .map(rw => ({
-        rw,
-        b: rw.getBoundingClientRect(),
-        t: [...rw.querySelectorAll('.mth')].filter(b => b.dataset.s !== DR.s),
+  const insAt = (clientX, clientY) => {
+    const element = document.querySelector('#view .mtrack');
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    if (clientY < rect.top - 36 || clientY > rect.bottom + 30) return null;
+    const rows = [...element.querySelectorAll('.mtrow')]
+      .map(element => ({
+        rw: element,
+        b: element.getBoundingClientRect(),
+        t: [...element.querySelectorAll('.mth')].filter(element => element.dataset.s !== drag.s),
       }))
       .filter(r => r.t.length || r.rw.querySelector('.mth'));
     if (!rows.length) return null;
     let row = rows[0],
-      bd = 1e9;
+      nearest = 1e9;
     for (const r of rows) {
       const c = (r.b.top + r.b.bottom) / 2,
-        d = Math.abs(y - c);
-      if (d < bd) {
-        bd = d;
+        d = Math.abs(clientY - c);
+      if (d < nearest) {
+        nearest = d;
         row = r;
       }
     }
-    const flat = rackTiles().filter(b => b.dataset.s !== DR.s);
-    let k = row.t.length,
+    const flat = rackTiles().filter(rackTile => rackTile.dataset.s !== drag.s);
+    let count = row.t.length,
       bar;
     for (let i = 0; i < row.t.length; i++) {
-      const b = row.t[i].getBoundingClientRect();
-      if (x < b.left + b.width / 2) {
-        k = i;
+      const box = row.t[i].getBoundingClientRect();
+      if (clientX < box.left + box.width / 2) {
+        count = i;
         break;
       }
     }
-    const tiles = row.t.map(b => b.getBoundingClientRect());
+    const tiles = row.t.map(element => element.getBoundingClientRect());
     if (!tiles.length) {
       bar = { x: row.b.left + row.b.width / 2, t: row.b.top, h: row.b.height };
-    } else if (k === 0) bar = { x: tiles[0].left - 3, t: tiles[0].top, h: tiles[0].height };
-    else if (k >= tiles.length)
+    } else if (count === 0) bar = { x: tiles[0].left - 3, t: tiles[0].top, h: tiles[0].height };
+    else if (count >= tiles.length)
       bar = { x: tiles[tiles.length - 1].right + 3, t: tiles[tiles.length - 1].top, h: tiles[tiles.length - 1].height };
-    else bar = { x: (tiles[k - 1].right + tiles[k].left) / 2, t: tiles[k].top, h: tiles[k].height };
+    else bar = { x: (tiles[count - 1].right + tiles[count].left) / 2, t: tiles[count].top, h: tiles[count].height };
     const gi = row.t.length
-      ? k < row.t.length
-        ? flat.indexOf(row.t[k])
+      ? count < row.t.length
+        ? flat.indexOf(row.t[count])
         : flat.indexOf(row.t[row.t.length - 1]) + 1
       : 0;
     return { i: gi, bar };
   };
   const dragOff = () => {
-    if (!DR) return;
-    if (DR.c) DR.c.remove();
-    if (DR.bar) DR.bar.remove();
-    document.querySelectorAll('#view .mtdragsrc').forEach(b => b.classList.remove('mtdragsrc'));
-    document.querySelectorAll('#view .mtspoke.mtdrop').forEach(s => s.classList.remove('mtdrop'));
+    if (!drag) return;
+    if (drag.c) drag.c.remove();
+    if (drag.bar) drag.bar.remove();
+    document.querySelectorAll('#view .mtdragsrc').forEach(element => element.classList.remove('mtdragsrc'));
+    document.querySelectorAll('#view .mtspoke.mtdrop').forEach(element => element.classList.remove('mtdrop'));
     document.body.classList.remove('mtdragging');
   };
   document.addEventListener(
     'pointerdown',
-    e => {
+    event => {
       try {
-        if (DR && DR.on) return;
-        const b = e.target.closest && e.target.closest('#view .mtrack .mth');
-        if (!b || (e.button || 0) > 0 || !b.dataset.s) return;
-        const g = cur();
-        if (!g || g.type !== 'mtrain' || g.status !== 'active' || document.querySelector('#view .mtwrap.mtholding'))
+        if (drag && drag.on) return;
+        const button = event.target.closest && event.target.closest('#view .mtrack .mth');
+        if (!button || (event.button || 0) > 0 || !button.dataset.s) return;
+        const game = cur();
+        if (
+          !game ||
+          game.type !== 'mtrain' ||
+          game.status !== 'active' ||
+          document.querySelector('#view .mtwrap.mtholding')
+        )
           return;
-        DR = { s: b.dataset.s, x0: e.clientX, y0: e.clientY, pid: e.pointerId, on: false, b, id: g.id };
+        drag = {
+          s: button.dataset.s,
+          x0: event.clientX,
+          y0: event.clientY,
+          pid: event.pointerId,
+          on: false,
+          b: button,
+          id: game.id,
+        };
       } catch (_) {
-        DR = null;
+        drag = null;
       }
     },
     true,
   );
-  const start = e => {
-    const g = cur();
-    if (!g || g.id !== DR.id) {
-      DR = null;
+  const start = event => {
+    const game = cur();
+    if (!game || game.id !== drag.id) {
+      drag = null;
       return;
     }
-    const sv = DR.b.querySelector('svg'),
-      r = (sv || DR.b).getBoundingClientRect();
-    DR.on = true;
-    DR.off = [e.clientX - r.left, e.clientY - r.top + 30];
-    const c = document.createElement('div');
-    c.className = 'mtdrag';
-    c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    c.innerHTML = sv ? sv.outerHTML.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') : '';
-    document.body.appendChild(c);
-    DR.c = c;
+    const svg = drag.b.querySelector('svg'),
+      rect = (svg || drag.b).getBoundingClientRect();
+    drag.on = true;
+    drag.off = [event.clientX - rect.left, event.clientY - rect.top + 30];
+    const element = document.createElement('div');
+    element.className = 'mtdrag';
+    element.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px`;
+    element.innerHTML = svg ? svg.outerHTML.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') : '';
+    document.body.appendChild(element);
+    drag.c = element;
     const bar = document.createElement('div');
     bar.className = 'mtins';
     bar.style.display = 'none';
     document.body.appendChild(bar);
-    DR.bar = bar;
+    drag.bar = bar;
     document.body.classList.add('mtdragging');
-    DR.sel0 = ui.g.mtSel;
-    const can = g.turn === me && mtLegal(g, me).some(m => m.s === DR.s);
-    DR.can = can;
+    drag.sel0 = ui.g.mtSel;
+    const can = game.turn === me && mtLegal(game, me).some(m => m.s === drag.s);
+    drag.can = can;
     navigator.vibrate(8);
     fx('tick', { vol: 0.35, pitch: 1.15 });
-    if (can && !(ui.g.mtSel && ui.g.mtSel.id === g.id && ui.g.mtSel.s === DR.s)) {
-      ui.g.mtSel = { id: g.id, s: DR.s };
+    if (can && !(ui.g.mtSel && ui.g.mtSel.id === game.id && ui.g.mtSel.s === drag.s)) {
+      ui.g.mtSel = { id: game.id, s: drag.s };
       render();
     }
     srcMark();
   };
   const srcMark = () => {
-    if (!DR || !DR.on) return;
-    rackTiles().forEach(b => b.classList.toggle('mtdragsrc', b.dataset.s === DR.s));
+    if (!drag || !drag.on) return;
+    rackTiles().forEach(rackTile => rackTile.classList.toggle('mtdragsrc', rackTile.dataset.s === drag.s));
   };
-  const move = e => {
-    const x = e.clientX,
-      y = e.clientY;
-    DR.c.style.transform = `translate(${(x - DR.off[0] - parseFloat(DR.c.style.left)).toFixed(1)}px,${(y - DR.off[1] - parseFloat(DR.c.style.top)).toFixed(1)}px) scale(1.1)`;
-    const sp = DR.can ? dropTr(x, y) : null;
-    DR.c.classList.toggle('snap', !!sp);
+  const move = event => {
+    const clientX = event.clientX,
+      clientY = event.clientY;
+    drag.c.style.transform = `translate(${(clientX - drag.off[0] - parseFloat(drag.c.style.left)).toFixed(1)}px,${(clientY - drag.off[1] - parseFloat(drag.c.style.top)).toFixed(1)}px) scale(1.1)`;
+    const element = drag.can ? dropTr(clientX, clientY) : null;
+    drag.c.classList.toggle('snap', !!element);
     document.querySelectorAll('#view .mtspoke.mtdrop').forEach(s => {
-      if (s !== sp) s.classList.remove('mtdrop');
+      if (s !== element) s.classList.remove('mtdrop');
     });
-    if (sp) {
-      if (!sp.classList.contains('mtdrop')) {
-        sp.classList.add('mtdrop');
+    if (element) {
+      if (!element.classList.contains('mtdrop')) {
+        element.classList.add('mtdrop');
         fx('tick', { vol: 0.3, pitch: 1.3 });
         navigator.vibrate(6);
       }
       {
         // the tile snaps toward the open end it will land on, so you can see where it goes
-        const rc = sp.querySelector('.mtslot rect');
-        if (rc) {
-          const q = rc.getBoundingClientRect(),
-            cw = parseFloat(DR.c.style.width),
-            ch = parseFloat(DR.c.style.height),
-            tx = q.left + q.width / 2 - cw / 2 - parseFloat(DR.c.style.left),
-            ty = q.top + q.height / 2 - ch / 2 - parseFloat(DR.c.style.top) - ch * 0.35;
-          DR.c.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(.9)`;
+        const box = element.querySelector('.mtslot rect');
+        if (box) {
+          const rect = box.getBoundingClientRect(),
+            cw = parseFloat(drag.c.style.width),
+            ch = parseFloat(drag.c.style.height),
+            tx = rect.left + rect.width / 2 - cw / 2 - parseFloat(drag.c.style.left),
+            ty = rect.top + rect.height / 2 - ch / 2 - parseFloat(drag.c.style.top) - ch * 0.35;
+          drag.c.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(.9)`;
         }
       }
-      DR.tr = sp.dataset.tr;
-      DR.ins = null;
-      DR.bar.style.display = 'none';
+      drag.tr = element.dataset.tr;
+      drag.ins = null;
+      drag.bar.style.display = 'none';
       return;
     }
-    DR.tr = null;
-    const ia = insAt(x, y);
-    DR.ins = ia;
-    if (ia) {
-      const B = DR.bar;
-      B.style.display = 'block';
-      B.style.left = (ia.bar.x - 2).toFixed(1) + 'px';
-      B.style.top = ia.bar.t.toFixed(1) + 'px';
-      B.style.height = ia.bar.h.toFixed(1) + 'px';
-      if (DR.lastI !== ia.i) {
-        DR.lastI = ia.i;
+    drag.tr = null;
+    const ins = insAt(clientX, clientY);
+    drag.ins = ins;
+    if (ins) {
+      const bar = drag.bar;
+      bar.style.display = 'block';
+      bar.style.left = (ins.bar.x - 2).toFixed(1) + 'px';
+      bar.style.top = ins.bar.t.toFixed(1) + 'px';
+      bar.style.height = ins.bar.h.toFixed(1) + 'px';
+      if (drag.lastI !== ins.i) {
+        drag.lastI = ins.i;
         fx('tick', { vol: 0.18, pitch: 1.5 });
       }
-    } else DR.bar.style.display = 'none';
+    } else drag.bar.style.display = 'none';
   };
   const settle = (from, s) => {
-    if (RM()) return;
-    const b = document.querySelector(`#view .mtrack .mth[data-s="${s}"]`);
-    const sv = b && b.querySelector('svg');
-    if (!sv || !from) return;
-    const to = sv.getBoundingClientRect();
+    if (reducedMotion()) return;
+    const element = document.querySelector(`#view .mtrack .mth[data-s="${s}"]`);
+    const svg = element && element.querySelector('svg');
+    if (!svg || !from) return;
+    const rect = svg.getBoundingClientRect();
     attempt(() =>
-      sv.animate(
+      svg.animate(
         [
           {
-            transform: `translate(${(from.left - to.left).toFixed(1)}px,${(from.top - to.top).toFixed(1)}px) scale(1.1)`,
+            transform: `translate(${(from.left - rect.left).toFixed(1)}px,${(from.top - rect.top).toFixed(1)}px) scale(1.1)`,
           },
           { transform: 'none' },
         ],
@@ -1034,48 +1083,48 @@ window.mexicanTrainRails = function () {
     );
   };
   const end = e => {
-    const d = DR;
-    DR = null;
+    const dragNow = drag;
+    drag = null;
     NOCLK = performance.now();
-    const g = cur();
-    const from = d.c ? d.c.getBoundingClientRect() : null,
-      html = d.c ? d.c.innerHTML : '';
+    const game = cur();
+    const from = dragNow.c ? dragNow.c.getBoundingClientRect() : null,
+      html = dragNow.c ? dragNow.c.innerHTML : '';
     const off = () => {
-      const D0 = DR;
-      DR = d;
+      const D0 = drag;
+      drag = dragNow;
       dragOff();
-      DR = D0;
+      drag = D0;
     };
-    if (!g || g.id !== d.id || g.status !== 'active') {
+    if (!game || game.id !== dragNow.id || game.status !== 'active') {
       off();
       render();
       return;
     }
-    if (d.tr && d.can && g.turn === me) {
-      const m = mtLegal(g, me).find(x => x.s === d.s && x.tr === d.tr);
+    if (dragNow.tr && dragNow.can && game.turn === me) {
+      const m = mtLegal(game, me).find(x => x.s === dragNow.s && x.tr === dragNow.tr);
       off();
       if (m) {
-        ui.g.mtSel = { id: g.id, s: d.s };
-        FLY = { s: d.s, r: from, html, t: performance.now() };
-        const tt = document.getElementById('toast');
-        if (tt && !tt.hidden && /picked up/i.test(tt.textContent)) tt.hidden = true;
-        return TM.act.call(TM, 'mtrain-play', { dataset: { tr: d.tr } }, g);
+        ui.g.mtSel = { id: game.id, s: dragNow.s };
+        FLY = { s: dragNow.s, r: from, html, t: performance.now() };
+        const toast = document.getElementById('toast');
+        if (toast && !toast.hidden && /picked up/i.test(toast.textContent)) toast.hidden = true;
+        return TM.act.call(TM, 'mtrain-play', { dataset: { tr: dragNow.tr } }, game);
       }
       render();
       return;
     }
-    if (d.ins) {
+    if (dragNow.ins) {
       const ord = rackTiles()
-        .map(b => b.dataset.s)
-        .filter(s => s && s !== d.s);
-      ord.splice(Math.max(0, Math.min(ord.length, d.ins.i)), 0, d.s);
+        .map(rackTile => rackTile.dataset.s)
+        .filter(s => s && s !== dragNow.s);
+      ord.splice(Math.max(0, Math.min(ord.length, dragNow.ins.i)), 0, dragNow.s);
       const was = rackTiles()
-        .map(b => b.dataset.s)
+        .map(rackTile => rackTile.dataset.s)
         .join();
       off();
-      ui.g.mtSel = d.sel0 && d.sel0.id === g.id ? d.sel0 : null;
+      ui.g.mtSel = dragNow.sel0 && dragNow.sel0.id === game.id ? dragNow.sel0 : null;
       if (ord.join() !== was) {
-        ordSet(g, ord);
+        ordSet(game, ord);
         fx('tok', { vol: 0.4, pitch: 1.1 });
         navigator.vibrate(6);
         if (!post.hint) {
@@ -1083,81 +1132,81 @@ window.mexicanTrainRails = function () {
         }
       }
       render();
-      settle(from, d.s);
+      settle(from, dragNow.s);
       return;
     }
     /* dropped somewhere else: back to the hand */
     off();
-    ui.g.mtSel = d.sel0 && d.sel0.id === g.id ? d.sel0 : null;
+    ui.g.mtSel = dragNow.sel0 && dragNow.sel0.id === game.id ? dragNow.sel0 : null;
     render();
-    settle(from, d.s);
+    settle(from, dragNow.s);
   };
   window.addEventListener(
     'pointermove',
-    e => {
-      if (!DR || e.pointerId !== DR.pid) return;
-      if (!DR.on) {
-        if (Math.hypot(e.clientX - DR.x0, e.clientY - DR.y0) < 8) return;
-        if (scrollSwipe(e)) {
-          DR = null;
+    event => {
+      if (!drag || event.pointerId !== drag.pid) return;
+      if (!drag.on) {
+        if (Math.hypot(event.clientX - drag.x0, event.clientY - drag.y0) < 8) return;
+        if (scrollSwipe(event)) {
+          drag = null;
           return;
         }
-        start(e);
-        if (!DR) return;
+        start(event);
+        if (!drag) return;
       }
-      move(e);
-      if (e.cancelable) e.preventDefault();
+      move(event);
+      if (event.cancelable) event.preventDefault();
     },
     { passive: false, capture: true },
   );
   window.addEventListener(
     'pointerup',
-    e => {
-      if (!DR || e.pointerId !== DR.pid) return;
-      if (DR.on) end(e);
-      else DR = null;
+    event => {
+      if (!drag || event.pointerId !== drag.pid) return;
+      if (drag.on) end(event);
+      else drag = null;
     },
     true,
   );
   window.addEventListener(
     'pointercancel',
-    e => {
-      if (!DR || e.pointerId !== DR.pid) return;
-      if (DR.on) {
-        const d = DR;
-        DR = null;
-        const D0 = DR;
-        DR = d;
+    event => {
+      if (!drag || event.pointerId !== drag.pid) return;
+      if (drag.on) {
+        const dragNow = drag;
+        drag = null;
+        const D0 = drag;
+        drag = dragNow;
         dragOff();
-        DR = D0;
+        drag = D0;
         NOCLK = performance.now();
-        ui.g.mtSel = d.sel0 || null;
+        ui.g.mtSel = dragNow.sel0 || null;
         render();
-      } else DR = null;
+      } else drag = null;
     },
     true,
   );
   /* the rack's own touch-action decides scrolling; the app's page-wide touchmove blocker stays out of a tile drag */
   window.addEventListener(
     'touchmove',
-    e => {
-      const t = e.target;
-      if (!(t && t.closest && t.closest('#view .mtrack .mth'))) return;
-      e.stopPropagation();
-      if (DR && DR.on && e.cancelable) e.preventDefault();
+    event => {
+      const target = event.target;
+      if (!(target && target.closest && target.closest('#view .mtrack .mth'))) return;
+      event.stopPropagation();
+      if (drag && drag.on && event.cancelable) event.preventDefault();
     },
     { passive: false, capture: true },
   );
   /* a sideways swipe on a rack row that scrolls is a scroll, not a drag */
-  const scrollSwipe = e => {
-    const rw = DR && DR.b && DR.b.closest('.mtrow.mtscroll');
-    return rw && Math.abs(e.clientX - DR.x0) > Math.abs(e.clientY - DR.y0);
+  const scrollSwipe = event => {
+    const rw = drag && drag.b && drag.b.closest('.mtrow.mtscroll');
+    return rw && Math.abs(event.clientX - drag.x0) > Math.abs(event.clientY - drag.y0);
   };
   /* no long-press menu or text pick on tiles while dragging */
   document.addEventListener(
     'contextmenu',
-    e => {
-      if (e.target.closest && e.target.closest('#view .mtrack .mth')) e.preventDefault();
+    event => {
+      if (event.target.closest && event.target.closest('#view .mtrack .mth')) event.preventDefault();
     },
     true,
   );
@@ -1166,39 +1215,39 @@ window.mexicanTrainRails = function () {
   const openSeen = {},
     LOCO = {},
     SINK = {};
-  function post28(g, w) {
-    if (DR && DR.on) srcMark();
+  function post28(game, element) {
+    if (drag && drag.on) srcMark();
     /* rows that scroll sideways keep sideways swipes for scrolling; you lift a tile up to move it */
     /* the plan: tiles at the start of your hand that link up from your train's open end get numbered (1, 2, 3...) */
-    const hint = w.querySelector('.mthint');
-    if (g.status === 'active' && !g.lastRound && !(g.pend && g.pend.tr && g.pend.tr !== me)) {
-      const tl = rackTiles();
-      let e = mtEnd(g, me),
+    const hint = element.querySelector('.mthint');
+    if (game.status === 'active' && !game.lastRound && !(game.pend && game.pend.tr && game.pend.tr !== me)) {
+      const tile = rackTiles();
+      let e = mtEnd(game, me),
         n = 0;
-      for (const b of tl) {
-        const s = b.dataset.s;
+      for (const element of tile) {
+        const s = element.dataset.s;
         if (!s) break;
         const [x, y] = mtT(s);
         if (x !== e && y !== e) break;
-        b.classList.toggle('mtflip', x !== e);
+        element.classList.toggle('mtflip', x !== e);
         e = x === e ? y : x;
         n++;
-        b.classList.add('mtch');
-        const i = document.createElement('i');
-        i.className = 'mtpn mtchn';
-        i.textContent = n;
-        b.appendChild(i);
+        element.classList.add('mtch');
+        const box = document.createElement('i');
+        box.className = 'mtpn mtchn';
+        box.textContent = n;
+        element.appendChild(box);
       }
       if (hint) {
         hint.textContent = n ? `Your plan: ${n} in a row` : 'Drag tiles to plan';
         hint.classList.toggle('on', n > 0);
       }
     }
-    const o = other(me);
-    for (const tr of [me, o]) {
-      const k = g.id + '-' + (g.round || 0) + '-' + tr,
-        op = !!(g.trains && g.trains[tr] && g.trains[tr].open);
-      if (openSeen[k] === false && op && !g.lastRound) {
+    const opponent = other(me);
+    for (const owner of [me, opponent]) {
+      const k = game.id + '-' + (game.round || 0) + '-' + owner,
+        isOpen = !!(game.trains && game.trains[owner] && game.trains[owner].open);
+      if (openSeen[k] === false && isOpen && !game.lastRound) {
         LOCO[k] = performance.now();
         [0, 190].forEach(d =>
           setTimeout(() => {
@@ -1206,24 +1255,24 @@ window.mexicanTrainRails = function () {
             fx('note', { vol: 0.22, pitch: 1.5 });
           }, d + 300),
         );
-        if (tr === me) {
-          const tt = document.getElementById('toast');
-          if (!(tt && !tt.hidden && /train is open/.test(tt.textContent)))
+        if (owner === me) {
+          const toastBox = document.getElementById('toast');
+          if (!(toastBox && !toastBox.hidden && /train is open/.test(toastBox.textContent)))
             toast('Your train is open. Play on it to close it');
-        } else if (g.status === 'active') toast(nameOf(tr) + '’s train is open. You can play on it');
+        } else if (game.status === 'active') toast(nameOf(owner) + '’s train is open. You can play on it');
       }
       /* the marker rises after the camera settles (280 ms), and keeps rising through any re-render */
       const el = LOCO[k] != null ? performance.now() - LOCO[k] : 1e9;
-      if (el < 900 && op && !RM()) {
-        const sp = w.querySelector('.mtspoke.' + (tr === me ? 'mine' : 'theirs'));
+      if (el < 900 && isOpen && !reducedMotion()) {
+        const sp = element.querySelector('.mtspoke.' + (owner === me ? 'mine' : 'theirs'));
         const lc = sp && sp.querySelector('.mtloco');
         if (lc) {
-          const wr = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          wr.setAttribute('class', 'mtlocoup');
-          lc.parentNode.insertBefore(wr, lc);
-          wr.appendChild(lc);
+          const element = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          element.setAttribute('class', 'mtlocoup');
+          lc.parentNode.insertBefore(element, lc);
+          element.appendChild(lc);
           attempt(() => {
-            const a = wr.animate(
+            const a = element.animate(
               [
                 { transform: 'translateY(18px) scale(.15)', opacity: 0 },
                 { transform: 'translateY(-12px) scale(1.25)', opacity: 1, offset: 0.55 },
@@ -1237,20 +1286,21 @@ window.mexicanTrainRails = function () {
         }
       }
       /* playing on your own train again: its marker sinks back into the hub (kept going through re-renders) */
-      if (openSeen[k] === true && !op && !g.lastRound && !RM()) {
+      if (openSeen[k] === true && !isOpen && !game.lastRound && !reducedMotion()) {
         SINK[k] = performance.now();
         fx('note', { vol: 0.2, pitch: 0.9 });
       }
       const se = SINK[k] != null ? performance.now() - SINK[k] : 1e9;
-      if (se < 520 && !op) {
-        const sp = w.querySelector('.mtspoke.' + (tr === me ? 'mine' : 'theirs'));
+      if (se < 520 && !isOpen) {
+        const sp = element.querySelector('.mtspoke.' + (owner === me ? 'mine' : 'theirs'));
         if (sp && !sp.querySelector('.mtlocodown')) {
           attempt(() => {
-            const [HX, HY] = MT_H,
-              col = PCOL[tr];
+            const [hubX, hubY] = MT_H,
+              col = PCOL[owner];
             const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
             tmp.setAttribute('class', 'mtlocodown');
-            tmp.innerHTML = tr === me ? mtLocoG(col, HX - 27, HY + 30, 1.05, 1) : mtLocoG(col, HX, HY - 15, 1.25, 1);
+            tmp.innerHTML =
+              owner === me ? mtLocoG(col, hubX - 27, hubY + 30, 1.05, 1) : mtLocoG(col, hubX, hubY - 15, 1.25, 1);
             sp.appendChild(tmp);
             const a = tmp.animate(
               [
@@ -1265,7 +1315,7 @@ window.mexicanTrainRails = function () {
           });
         }
       }
-      openSeen[k] = op;
+      openSeen[k] = isOpen;
     }
   }
   /*
@@ -1274,23 +1324,23 @@ window.mexicanTrainRails = function () {
    */
   const vbHook = () => {
     try {
-      const V = window.BotGames;
-      if (!V || !V.B || !V.B.mtrain || V.B.mtrain.trainPolished) return;
-      V.B.mtrain.trainPolished = 1;
+      const botGames = window.BotGames;
+      if (!botGames || !botGames.B || !botGames.B.mtrain || botGames.B.mtrain.trainPolished) return;
+      botGames.B.mtrain.trainPolished = 1;
       const r = a => a[Math.floor(Math.random() * a.length)];
-      V.B.mtrain.pick = (g, c) => {
-        const ok = c.find(m => m.a === 'mtrain-rok');
-        if (ok) return ok;
+      botGames.B.mtrain.pick = (game, choices) => {
+        const choice = choices.find(choice => choice.a === 'mtrain-rok');
+        if (choice) return choice;
         // close its own round sheet first
-        const pl = c.filter(m => m.a === 'mtrain-play');
+        const pl = choices.filter(choice => choice.a === 'mtrain-play');
         if (pl.length) return r(pl);
-        const dp = c.find(m => m.a === 'mtrain-draw' || m.a === 'mtrain-pass');
+        const dp = choices.find(choice => choice.a === 'mtrain-draw' || choice.a === 'mtrain-pass');
         if (dp) return dp;
-        const pk = c.filter(m => m.a === 'mtrain-pick');
+        const pk = choices.filter(choice => choice.a === 'mtrain-pick');
         return pk.length ? r(pk) : null;
       };
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   };
   vbHook();
@@ -1299,26 +1349,26 @@ window.mexicanTrainRails = function () {
 setTimeout(() => {
   try {
     window.mexicanTrainRails();
-  } catch (e) {
-    console.error('mtR1', e);
+  } catch (error) {
+    console.error('mtR1', error);
   }
 }, 0);
 /* scene class for the CSS (no:has), the loser sting, and the character card waits for the last round sheet */
 window.dominoScores = function () {
-  const v = document.getElementById('view');
-  if (!v || v.dominoScores) return;
-  v.dominoScores = 1;
-  const B = document.body;
-  const sync = () => B.classList.toggle('gn-mt', !!v.querySelector('.mtwrap'));
-  new MutationObserver(sync).observe(v, { childList: true });
+  const view = document.getElementById('view');
+  if (!view || view.dominoScores) return;
+  view.dominoScores = 1;
+  const body = document.body;
+  const sync = () => body.classList.toggle('gn-mt', !!view.querySelector('.mtwrap'));
+  new MutationObserver(sync).observe(view, { childList: true });
   sync();
   let cOn = false;
   new MutationObserver(() => {
-    const on = !!B.querySelector(':scope>.chres');
+    const on = !!body.querySelector(':scope>.chres');
     if (on && !cOn) {
       attempt(() => {
-        const g = cur();
-        if (g && g.type === 'mtrain' && g.status === 'done' && g.winner !== me && g.winner !== 'tie') {
+        const game = cur();
+        if (game && game.type === 'mtrain' && game.status === 'done' && game.winner !== me && game.winner !== 'tie') {
           playEffect('tok', { vol: 0.5, pitch: 0.8 });
           setTimeout(() => {
             playEffect('tok', { vol: 0.45, pitch: 0.62 });
@@ -1328,13 +1378,15 @@ window.dominoScores = function () {
       });
     }
     cOn = on;
-  }).observe(B, { childList: true });
-  attempt(() => Reactions.hold('mtrain', g => !!(g && g.rend && mtSeen(g.id + '-r') !== String(g.rend.round))));
+  }).observe(body, { childList: true });
+  attempt(() =>
+    Reactions.hold('mtrain', game => !!(game && game.rend && mtSeen(game.id + '-r') !== String(game.rend.round))),
+  );
 };
 setTimeout(() => {
   try {
     window.dominoScores();
-  } catch (e) {
-    console.error('dom28c', e);
+  } catch (error) {
+    console.error('dom28c', error);
   }
 }, 0);

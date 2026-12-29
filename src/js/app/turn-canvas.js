@@ -1,129 +1,132 @@
 /* TURN CANVAS helper (a full-height canvas in the usual game header; world is 100 wide, y grows down, H from the screen) */
 const TCV = { id: null, S: null, loop: 0 };
-function tcvShell(g, title, cls, cap, note, av1, av2, foot) {
+function tcvShell(game, title, cls, cap, note, av1, av2, foot) {
   const opp = other(me);
   return `${head(title)}<div class="tsc tcvsc ${cls}"><div class="thud">${tttAv(me, 'You', '', av1, '')}<div class="tmid">${cap}<small class="tnote" id="tcvnote">${note}</small></div>${tttAv(opp, nm(opp), '', av2, '')}</div><div class="tcvhost" id="tcvhost"><canvas id="tcvcv"></canvas></div>${foot || ''}</div>`;
 }
-function tcvCap(g, yourCap, waitCap) {
+function tcvCap(game, yourCap, waitCap) {
   const opp = other(me);
-  if (g.status === 'done')
-    return g.winner === 'tie'
+  if (game.status === 'done')
+    return game.winner === 'tie'
       ? '<span class="tcap">It’s a tie!</span>'
-      : g.winner === me
+      : game.winner === me
         ? '<span class="tcap win">You won!</span>'
-        : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
+        : `<span class="tcap lose">${esc(nameOf(game.winner))} won!</span>`;
   return yourCap
     ? `<span class="tcap go">${yourCap}</span>`
     : `<span class="tcap">${waitCap || 'Waiting for ' + esc(nameOf(opp)) + '...'}</span>`;
 }
-function tcvFoot(g, key) {
-  return g.status === 'done'
-    ? `<div class="tfoot tcvfoot">${wgAgain(g, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
+function tcvFoot(game, key) {
+  return game.status === 'done'
+    ? `<div class="tfoot tcvfoot">${wgAgain(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
     : '';
 }
-function tcvMount(g, d) {
-  const cv = document.getElementById('tcvcv'),
+function tcvMount(game, d) {
+  const element = document.getElementById('tcvcv'),
     host = document.getElementById('tcvhost'),
     sc = host && host.closest('.tsc');
-  if (!cv || !sc) return;
-  const vv = window.visualViewport,
-    vh = vv ? vv.height : innerHeight,
+  if (!element || !sc) return;
+  const viewport = window.visualViewport,
+    vh = viewport ? viewport.height : innerHeight,
     top = sc.getBoundingClientRect().top,
     pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
   sc.style.height = Math.max(420, Math.floor(vh - top - pb)) + 'px';
-  const w = host.clientWidth || 360,
-    h = host.clientHeight || 500,
+  const width = host.clientWidth || 360,
+    height = host.clientHeight || 500,
     dpr = Math.min(2, devicePixelRatio || 1);
-  cv.width = Math.round(w * dpr);
-  cv.height = Math.round(h * dpr);
-  cv.style.width = w + 'px';
-  cv.style.height = h + 'px';
-  if (TCV.id !== g.id || !TCV.S || TCV.S.key !== g.type) {
-    TCV.id = g.id;
-    TCV.S = { key: g.type, fx: [], t: 0 };
-    d.init(TCV.S, g);
+  element.width = Math.round(width * dpr);
+  element.height = Math.round(height * dpr);
+  element.style.width = width + 'px';
+  element.style.height = height + 'px';
+  if (TCV.id !== game.id || !TCV.S || TCV.S.key !== game.type) {
+    TCV.id = game.id;
+    TCV.S = { key: game.type, fx: [], t: 0 };
+    d.init(TCV.S, game);
   }
-  const S = TCV.S;
-  S.k = w / 100;
-  S.dpr = dpr;
-  S.H = h / S.k;
-  S.g = g;
-  d.sync?.(S, g);
-  const pt = e => {
-    const r = cv.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * S.H };
+  const state = TCV.S;
+  state.k = width / 100;
+  state.dpr = dpr;
+  state.H = height / state.k;
+  state.g = game;
+  d.sync?.(state, game);
+  const pt = event => {
+    const rect = element.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * 100,
+      y: ((event.clientY - rect.top) / rect.height) * state.H,
+    };
   };
-  cv.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    attempt(() => cv.setPointerCapture(e.pointerId));
-    d.down?.(TCV.S, pt(e));
+  element.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    attempt(() => element.setPointerCapture(event.pointerId));
+    d.down?.(TCV.S, pt(event));
   });
-  cv.addEventListener('pointermove', e => {
-    if (e.buttons || e.pointerType === 'touch') d.move?.(TCV.S, pt(e));
+  element.addEventListener('pointermove', event => {
+    if (event.buttons || event.pointerType === 'touch') d.move?.(TCV.S, pt(event));
   });
-  const up = e => {
+  const onRelease = e => {
     d.up?.(TCV.S, pt(e));
   };
-  cv.addEventListener('pointerup', up);
-  cv.addEventListener('pointercancel', up);
+  element.addEventListener('pointerup', onRelease);
+  element.addEventListener('pointercancel', onRelease);
   if (!TCV.loop) {
     TCV.loop = 1;
     let last = performance.now();
     const tick = t => {
-      const c0 = document.getElementById('tcvcv');
-      if (!c0 || !TCV.S) {
+      const element = document.getElementById('tcvcv');
+      if (!element || !TCV.S) {
         TCV.loop = 0;
         return;
       }
-      const S = TCV.S,
-        dd = TCVD[S.key];
+      const state = TCV.S,
+        dd = TCVD[state.key];
       if (!dd) {
         TCV.loop = 0;
         return;
       }
       const dt = Math.min(0.033, (t - last) / 1000);
       last = t;
-      S.t += dt;
+      state.t += dt;
       try {
-        dd.step?.(S, dt);
-      } catch (e) {
-        console.error('game step', e);
+        dd.step?.(state, dt);
+      } catch (error) {
+        console.error('game step', error);
       }
-      const c = c0.getContext('2d');
-      c.setTransform(S.k * S.dpr, 0, 0, S.k * S.dpr, 0, 0);
+      const ctx = element.getContext('2d');
+      ctx.setTransform(state.k * state.dpr, 0, 0, state.k * state.dpr, 0, 0);
       try {
-        dd.draw(c, S, t);
-      } catch (e) {
-        for (let i = 0; i < 20; i++) c.restore();
-        c.setTransform(S.k * S.dpr, 0, 0, S.k * S.dpr, 0, 0);
-        c.globalAlpha = 1;
-        c.setLineDash([]);
-        console.error('game draw', e);
+        dd.draw(ctx, state, t);
+      } catch (error) {
+        for (let i = 0; i < 20; i++) ctx.restore();
+        ctx.setTransform(state.k * state.dpr, 0, 0, state.k * state.dpr, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([]);
+        console.error('game draw', error);
       }
-      if (window.arcadeGlow) arcadeGlow(c.canvas, t);
-      for (const f of S.fx) {
+      if (window.arcadeGlow) arcadeGlow(ctx.canvas, t);
+      for (const f of state.fx) {
         const e = (t - f.t) / 900;
         if (e > 1) continue;
-        c.globalAlpha = Math.min(1, 2 - 2 * e);
-        c.font = mgFont(f.big ? 6 : 3.8, 900);
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.lineWidth = 0.8;
-        c.strokeStyle = 'rgba(0,0,0,.5)';
-        c.strokeText(f.txt, f.x, f.y - e * 8);
-        c.fillStyle = f.col || '#fff';
-        c.fillText(f.txt, f.x, f.y - e * 8);
-        c.globalAlpha = 1;
+        ctx.globalAlpha = Math.min(1, 2 - 2 * e);
+        ctx.font = mgFont(f.big ? 6 : 3.8, 900);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = 'rgba(0,0,0,.5)';
+        ctx.strokeText(f.txt, f.x, f.y - e * 8);
+        ctx.fillStyle = f.col || '#fff';
+        ctx.fillText(f.txt, f.x, f.y - e * 8);
+        ctx.globalAlpha = 1;
       }
-      S.fx = S.fx.filter(f => t - f.t < 900);
+      state.fx = state.fx.filter(f => t - f.t < 900);
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
 }
 const TCVD = {};
-function tcvPop(S, txt, x, y, col, big) {
-  S.fx.push({ txt, x, y, col, big, t: performance.now() });
+function tcvPop(state, txt, x, y, col, big) {
+  state.fx.push({ txt, x, y, col, big, t: performance.now() });
 }
 function tcvRng(seed) {
   let s = seed >>> 0 || 1;

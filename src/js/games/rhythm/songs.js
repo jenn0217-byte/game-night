@@ -1,15 +1,15 @@
 /* Rhythm Rock: real songs with a band; your hits play the melody */
 (() => {
-  const R = ARC.rock,
-    E = window.RhythmEngine;
-  if (!R || !E) return;
-  const BG = new Image();
-  if ((window.GameArt || {}).bg_rock) BG.src = GameArt.bg_rock;
-  const CO = ['#2BD94A', '#FF2E2E', '#FFD21F', '#2E7BFF', '#FF8A1F'],
+  const rock = ARC.rock,
+    rhythmEngine = window.RhythmEngine;
+  if (!rock || !rhythmEngine) return;
+  const image = new Image();
+  if ((window.GameArt || {}).bg_rock) image.src = GameArt.bg_rock;
+  const laneColors = ['#2BD94A', '#FF2E2E', '#FFD21F', '#2E7BFF', '#FF8A1F'],
     CD = ['#0E7A22', '#9A0A0A', '#A87F00', '#0A3E9A', '#A84800'];
-  R.how =
+  rock.how =
     'A real song plays with a full band. Tap the colored fret as each note crosses the line and your guitar plays the tune. Miss and your guitar goes quiet. You both get the same song.';
-  R.rules = [
+  rock.rules = [
     'Highest score wins',
     'A song plays. Tap the colored fret when its note reaches the line, and your guitar plays that note of the tune.',
     'PERFECT 300, GREAT 150, GOOD 50, times your multiplier.',
@@ -17,7 +17,7 @@
     'Miss too many and the crowd boos you off stage.',
   ];
   const muted = () => SoundState.muted;
-  const ac = () => {
+  const audio = () => {
     try {
       return sharedAudio();
     } catch (_) {
@@ -25,452 +25,454 @@
     }
   };
   const VOL = 0.62;
-  R.initSong = function (S, seed) {
+  rock.initSong = function (state, seed) {
     const pk = (() => {
         try {
-          const g = cur();
-          return g && g.song != null && ARS && ARS.gid === g.id ? +g.song : null;
+          const game = cur();
+          return game && game.song != null && ARS && ARS.gid === game.id ? +game.song : null;
         } catch (_) {
           return null;
         }
       })(),
-      song = E.SONGS[pk != null && E.SONGS[pk] ? pk : (seed >>> 0) % E.SONGS.length],
-      P = E.build(song);
-    S.song = song;
-    S.P = P;
-    S.notes = P.notes.map(n => Object.assign({}, n));
-    S.len = P.len;
-    S.bpm = 60 / P.spb0;
-    S.combo = 0;
-    S.t = -0.9;
-    S.bi = -1;
-    S.rockm = 60;
-    S.ei = 0;
-    S.A0 = null;
-    S.first = P.notes[0].t;
-    S.X = null;
-    const A = ac();
-    if (A) {
+      song = rhythmEngine.SONGS[pk != null && rhythmEngine.SONGS[pk] ? pk : (seed >>> 0) % rhythmEngine.SONGS.length],
+      built = rhythmEngine.build(song);
+    state.song = song;
+    state.P = built;
+    state.notes = built.notes.map(note => Object.assign({}, note));
+    state.len = built.len;
+    state.bpm = 60 / built.spb0;
+    state.combo = 0;
+    state.t = -0.9;
+    state.bi = -1;
+    state.rockm = 60;
+    state.ei = 0;
+    state.A0 = null;
+    state.first = built.notes[0].t;
+    state.X = null;
+    const audioNow = audio();
+    if (audioNow) {
       attempt(() => {
-        if (A.state !== 'running') A.resume();
+        if (audioNow.state !== 'running') audioNow.resume();
       });
       try {
-        const X = E.mixer(A, null, P.spb0);
-        X.B = E.bufs(A, P.keys, { drive: song.drive });
+        const X = rhythmEngine.mixer(audioNow, null, built.spb0);
+        X.B = rhythmEngine.bufs(audioNow, built.keys, { drive: song.drive });
         X.m.gain.value = muted() ? 0 : VOL;
-        S.mu = muted();
-        S.X = X;
+        state.mu = muted();
+        state.X = X;
       } catch (_) {
-        S.X = null;
+        state.X = null;
       }
     }
-    const iv = setInterval(() => {
-      let live = ARS && ARS.S === S && !!document.getElementById('arccv');
-      if (live && !S.over) return;
-      clearInterval(iv);
-      const X = S.X;
+    const timer = setInterval(() => {
+      let live = ARS && ARS.S === state && !!document.getElementById('arccv');
+      if (live && !state.over) return;
+      clearInterval(timer);
+      const X = state.X;
       if (!X) return;
       attempt(() => {
         const t = X.ctx.currentTime,
-          g = X.m.gain;
-        g.cancelScheduledValues(t);
-        g.setValueAtTime(g.value, t);
-        g.linearRampToValueAtTime(0, t + (live && !S.failed ? 1.2 : 0.15));
+          gain = X.m.gain;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(gain.value, t);
+        gain.linearRampToValueAtTime(0, t + (live && !state.failed ? 1.2 : 0.15));
       });
       setTimeout(() => {
         X.m.disconnect();
       }, 2500);
     }, 150);
   };
-  function clock(S, dt) {
-    const X = S.X,
-      A = X && X.ctx;
-    if (!A || A.state !== 'running') {
-      S.A0 = null;
+  function clock(state, dt) {
+    const X = state.X,
+      ctx = X && X.ctx;
+    if (!ctx || ctx.state !== 'running') {
+      state.A0 = null;
       return;
     }
-    const now = A.currentTime;
-    if (S.A0 == null) {
-      S.lat = Math.min(0.25, A.outputLatency || A.baseLatency || 0);
-      S.A0 = now - S.t - S.lat;
-      S.lastAt = now;
+    const now = ctx.currentTime;
+    if (state.A0 == null) {
+      state.lat = Math.min(0.25, ctx.outputLatency || ctx.baseLatency || 0);
+      state.A0 = now - state.t - state.lat;
+      state.lastAt = now;
       return;
     }
-    const gap = now - S.lastAt;
-    if (gap > 0.25) S.A0 += gap - dt;
-    S.lastAt = now;
-    S.t = now - S.A0 - S.lat;
+    const gap = now - state.lastAt;
+    if (gap > 0.25) state.A0 += gap - dt;
+    state.lastAt = now;
+    state.t = now - state.A0 - state.lat;
   }
-  function sched(S) {
-    const X = S.X;
-    if (!X || S.A0 == null) return;
-    const ev = S.P.ev,
-      nowT = S.t + S.lat;
-    while (S.ei < ev.length && ev[S.ei].t < nowT + 0.2) {
-      const e = ev[S.ei++];
-      if (e.t < nowT - 0.03) continue;
-      if (e.dep != null) {
-        const d = S.notes[e.dep];
-        if (!d || d.s !== 1) continue;
+  function sched(state) {
+    const X = state.X;
+    if (!X || state.A0 == null) return;
+    const events = state.P.ev,
+      nowT = state.t + state.lat;
+    while (state.ei < events.length && events[state.ei].t < nowT + 0.2) {
+      const event = events[state.ei++];
+      if (event.t < nowT - 0.03) continue;
+      if (event.dep != null) {
+        const note = state.notes[event.dep];
+        if (!note || note.s !== 1) continue;
       }
-      attempt(() => E.evPlay(X, e, S.A0 + e.t));
+      attempt(() => rhythmEngine.evPlay(X, event, state.A0 + event.t));
     }
   }
-  function lead(S, n) {
-    const X = S.X;
-    if (!X || S.A0 == null || muted()) {
+  function lead(state, n) {
+    const X = state.X;
+    if (!X || state.A0 == null || muted()) {
       attempt(() => playEffect('note', { pitch: Math.pow(2, (n.m - 69) / 12), vol: 0.7 }));
       return;
     }
-    const A = X.ctx,
-      when = Math.max(A.currentTime, S.A0 + n.t),
-      dur = Math.max(0.12, S.A0 + n.t + n.d - when);
-    attempt(() => E.play(X, 'L' + n.m, when, 0.85 * (S.song.lv || 1), 'ld', dur, 1));
+    const ctx = X.ctx,
+      when = Math.max(ctx.currentTime, state.A0 + n.t),
+      dur = Math.max(0.12, state.A0 + n.t + n.d - when);
+    attempt(() => rhythmEngine.play(X, 'L' + n.m, when, 0.85 * (state.song.lv || 1), 'ld', dur, 1));
   }
-  function buzz(S) {
-    const X = S.X;
+  function buzz(state) {
+    const X = state.X;
     if (!X || muted()) {
       playEffect('clank', { vol: 0.2 });
       return;
     }
-    attempt(() => E.play(X, 'buzz', X.ctx.currentTime, 0.45, 'gl', 0.2));
+    attempt(() => rhythmEngine.play(X, 'buzz', X.ctx.currentTime, 0.45, 'gl', 0.2));
   }
-  R.tapFret = function (S, p) {
+  rock.tapFret = function (state, p) {
     let best = 0,
-      bd = 99;
-    for (let l = 0; l < 5; l++) {
-      const [x] = this.geo(S, 0, l),
+      nearest = 99;
+    for (let lane = 0; lane < 5; lane++) {
+      const [x] = this.geo(state, 0, lane),
         d = Math.abs(p.x - x);
-      if (d < bd) {
-        bd = d;
-        best = l;
+      if (d < nearest) {
+        nearest = d;
+        best = lane;
       }
     }
-    S.press = [best, S.t];
-    if (S.t < S.first - 0.3) return;
-    const s0 = S.score,
-      n = rhJudge(S, best);
+    state.press = [best, state.t];
+    if (state.t < state.first - 0.3) return;
+    const score = state.score,
+      n = rhJudge(state, best);
     if (n) {
-      const m = this.mult(S);
-      if (m > 1) S.score = s0 + Math.round(((S.score - s0) * m) / Math.min(2, 1 + S.combo / 20));
-      S.rockm = Math.min(100, S.rockm + 4);
-      S.flash = [best, S.t];
-      lead(S, n);
-    } else buzz(S);
+      const m = this.mult(state);
+      if (m > 1) state.score = score + Math.round(((state.score - score) * m) / Math.min(2, 1 + state.combo / 20));
+      state.rockm = Math.min(100, state.rockm + 4);
+      state.flash = [best, state.t];
+      lead(state, n);
+    } else buzz(state);
   };
-  R.lead = lead;
-  R.buzz = buzz;
-  R.stepSong = function (S, dt) {
-    clock(S, dt);
-    sched(S);
-    if (S.X) {
+  rock.lead = lead;
+  rock.buzz = buzz;
+  rock.stepSong = function (state, dt) {
+    clock(state, dt);
+    sched(state);
+    if (state.X) {
       const mu = muted();
-      if (mu !== S.mu) {
-        S.mu = mu;
-        attempt(() => S.X.m.gain.setTargetAtTime(mu ? 0 : VOL, S.X.ctx.currentTime, 0.03));
+      if (mu !== state.mu) {
+        state.mu = mu;
+        attempt(() => state.X.m.gain.setTargetAtTime(mu ? 0 : VOL, state.X.ctx.currentTime, 0.03));
       }
     }
-    for (const n of S.notes) {
-      if (n.s) continue;
-      if (S.t - n.t > 0.22) {
-        n.s = 2;
-        S.combo = 0;
-        S.bad = S.t;
-      } else if (n.t > S.t) break;
+    for (const note of state.notes) {
+      if (note.s) continue;
+      if (state.t - note.t > 0.22) {
+        note.s = 2;
+        state.combo = 0;
+        state.bad = state.t;
+      } else if (note.t > state.t) break;
     }
-    for (const n of S.notes) {
-      if (n.s === 2 && !n.m) {
-        n.m = 1;
-        S.rockm -= 3;
-        S.lastG = { g: 'MISS', col: '#FF3B30', t: S.t };
+    for (const note of state.notes) {
+      if (note.s === 2 && !note.m) {
+        note.m = 1;
+        state.rockm -= 3;
+        state.lastG = { g: 'MISS', col: '#FF3B30', t: state.t };
       }
     }
-    if (S.rockm <= 0 && S.t > 0 && !S.nofail) {
-      S.rockm = 0;
-      if (S.t > 25) {
-        S.over = true;
-        S.failed = 1;
+    if (state.rockm <= 0 && state.t > 0 && !state.nofail) {
+      state.rockm = 0;
+      if (state.t > 25) {
+        state.over = true;
+        state.failed = 1;
         playEffect('thunk', { vol: 0.5 });
       }
     }
-    if (S.t > S.len) S.over = true;
+    if (state.t > state.len) state.over = true;
   };
-  R.drawStage = function (c, S, t) {
-    const H = S.H,
+  rock.drawStage = function (ctx, state, t) {
+    const height = state.H,
       look = 1.35;
     {
       // the TV stage glow
-      const g = c.createRadialGradient(50, 0, 0, 50, 0, Math.max(120, H * 0.95));
-      g.addColorStop(0, '#5A189A');
-      g.addColorStop(0.45, '#240046');
-      g.addColorStop(1, '#10002B');
-      c.fillStyle = g;
-      c.fillRect(0, 0, 100, H);
-      if (window.rockStageLights) rockStageLights(c, S);
+      const gradient = ctx.createRadialGradient(50, 0, 0, 50, 0, Math.max(120, height * 0.95));
+      gradient.addColorStop(0, '#5A189A');
+      gradient.addColorStop(0.45, '#240046');
+      gradient.addColorStop(1, '#10002B');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 100, height);
+      if (window.rockStageLights) rockStageLights(ctx, state);
     }
     /* highway */
-    const tl = this.geo(S, 1, -0.62),
-      tr = this.geo(S, 1, 4.62),
-      bl = this.geo(S, -0.12, -0.62),
-      br = this.geo(S, -0.12, 4.62);
-    c.save();
-    c.beginPath();
-    c.moveTo(tl[0], tl[1]);
-    c.lineTo(tr[0], tr[1]);
-    c.lineTo(br[0], br[1]);
-    c.lineTo(bl[0], bl[1]);
-    c.closePath();
-    const hg = c.createLinearGradient(0, tl[1], 0, bl[1]);
-    hg.addColorStop(0, 'rgba(18,14,30,.2)');
-    hg.addColorStop(0.25, 'rgba(22,18,36,.92)');
-    hg.addColorStop(1, '#1A1626');
-    c.fillStyle = hg;
-    c.fill();
-    c.clip();
-    for (const bt of S.P.beats) {
-      const u = (bt[0] - S.t) / look;
+    const tl = this.geo(state, 1, -0.62),
+      tr = this.geo(state, 1, 4.62),
+      bl = this.geo(state, -0.12, -0.62),
+      br = this.geo(state, -0.12, 4.62);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(tl[0], tl[1]);
+    ctx.lineTo(tr[0], tr[1]);
+    ctx.lineTo(br[0], br[1]);
+    ctx.lineTo(bl[0], bl[1]);
+    ctx.closePath();
+    const gradient = ctx.createLinearGradient(0, tl[1], 0, bl[1]);
+    gradient.addColorStop(0, 'rgba(18,14,30,.2)');
+    gradient.addColorStop(0.25, 'rgba(22,18,36,.92)');
+    gradient.addColorStop(1, '#1A1626');
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    ctx.clip();
+    for (const beat of state.P.beats) {
+      const u = (beat[0] - state.t) / look;
       if (u < -0.12) continue;
       if (u > 1) break;
-      const k = bt[1] ? 0 : 1,
-        a = this.geo(S, u, -0.62),
-        b = this.geo(S, u, 4.62);
-      c.strokeStyle = k % 4 === 0 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.1)';
-      c.lineWidth = k % 4 === 0 ? 0.5 : 0.3;
-      c.beginPath();
-      c.moveTo(a[0], a[1]);
-      c.lineTo(b[0], b[1]);
-      c.stroke();
+      const k = beat[1] ? 0 : 1,
+        a = this.geo(state, u, -0.62),
+        b = this.geo(state, u, 4.62);
+      ctx.strokeStyle = k % 4 === 0 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.1)';
+      ctx.lineWidth = k % 4 === 0 ? 0.5 : 0.3;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
     }
-    for (let l = 0; l < 5; l++) {
-      const a = this.geo(S, 1, l),
-        b = this.geo(S, -0.12, l);
-      c.strokeStyle = 'rgba(210,210,230,.35)';
-      c.lineWidth = 0.35;
-      c.beginPath();
-      c.moveTo(a[0], a[1]);
-      c.lineTo(b[0], b[1]);
-      c.stroke();
+    for (let lane = 0; lane < 5; lane++) {
+      const a = this.geo(state, 1, lane),
+        b = this.geo(state, -0.12, lane);
+      ctx.strokeStyle = 'rgba(210,210,230,.35)';
+      ctx.lineWidth = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
     }
-    c.restore();
+    ctx.restore();
     for (const s of [-0.62, 4.62]) {
-      const a = this.geo(S, 1, s),
-        b = this.geo(S, -0.12, s);
-      const g = c.createLinearGradient(0, a[1], 0, b[1]);
-      g.addColorStop(0, 'rgba(200,200,220,.2)');
-      g.addColorStop(1, '#D9DCE8');
-      c.strokeStyle = g;
-      c.lineWidth = 1.1;
-      c.beginPath();
-      c.moveTo(a[0], a[1]);
-      c.lineTo(b[0], b[1]);
-      c.stroke();
+      const a = this.geo(state, 1, s),
+        b = this.geo(state, -0.12, s);
+      const gradient = ctx.createLinearGradient(0, a[1], 0, b[1]);
+      gradient.addColorStop(0, 'rgba(200,200,220,.2)');
+      gradient.addColorStop(1, '#D9DCE8');
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
     }
     /* strum line + frets */
-    const sl = this.geo(S, 0, -0.62),
-      sr = this.geo(S, 0, 4.62);
-    c.strokeStyle = 'rgba(255,255,255,.85)';
-    c.lineWidth = 0.6;
-    c.beginPath();
-    c.moveTo(sl[0], sl[1]);
-    c.lineTo(sr[0], sr[1]);
-    c.stroke();
-    for (let l = 0; l < 5; l++) {
-      const [x, y] = this.geo(S, 0, l),
-        pr = S.press && S.press[0] === l && S.t - S.press[1] < 0.12,
-        fl = S.flash && S.flash[0] === l && S.t - S.flash[1] < 0.16;
-      const FR = window.arcadePicture && arcadePicture('wk_fret' + l);
+    const sl = this.geo(state, 0, -0.62),
+      sr = this.geo(state, 0, 4.62);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(sl[0], sl[1]);
+    ctx.lineTo(sr[0], sr[1]);
+    ctx.stroke();
+    for (let lane = 0; lane < 5; lane++) {
+      const [x, y] = this.geo(state, 0, lane),
+        pr = state.press && state.press[0] === lane && state.t - state.press[1] < 0.12,
+        fl = state.flash && state.flash[0] === lane && state.t - state.flash[1] < 0.16;
+      const FR = window.arcadePicture && arcadePicture('wk_fret' + lane);
       if (FR) {
         const u2 = 4.45;
-        c.drawImage(FR, x - 1.85 * u2, y - 1.05 * u2 + (pr ? 0.35 : 0), 3.7 * u2, 2.1 * u2);
+        ctx.drawImage(FR, x - 1.85 * u2, y - 1.05 * u2 + (pr ? 0.35 : 0), 3.7 * u2, 2.1 * u2);
         if (pr) {
-          c.fillStyle = CO[l];
-          c.beginPath();
-          c.ellipse(x, y + 0.35, 4.4, 2, 0, 0, 7);
-          c.fill();
+          ctx.fillStyle = laneColors[lane];
+          ctx.beginPath();
+          ctx.ellipse(x, y + 0.35, 4.4, 2, 0, 0, 7);
+          ctx.fill();
         }
       } else {
-        c.fillStyle = 'rgba(0,0,0,.5)';
-        c.beginPath();
-        c.ellipse(x, y + 1.2, 7.6, 3.6, 0, 0, 7);
-        c.fill();
-        c.fillStyle = CD[l];
-        c.beginPath();
-        c.ellipse(x, y, 7.4, 3.5, 0, 0, 7);
-        c.fill();
-        c.fillStyle = pr ? CO[l] : '#1A1626';
-        c.beginPath();
-        c.ellipse(x, y - 0.3, 5.4, 2.4, 0, 0, 7);
-        c.fill();
-        c.strokeStyle = '#E8E8F0';
-        c.lineWidth = 0.5;
-        c.beginPath();
-        c.ellipse(x, y, 7.4, 3.5, 0, 0, 7);
-        c.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,.5)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 1.2, 7.6, 3.6, 0, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = CD[lane];
+        ctx.beginPath();
+        ctx.ellipse(x, y, 7.4, 3.5, 0, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = pr ? laneColors[lane] : '#1A1626';
+        ctx.beginPath();
+        ctx.ellipse(x, y - 0.3, 5.4, 2.4, 0, 0, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#E8E8F0';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 7.4, 3.5, 0, 0, 7);
+        ctx.stroke();
       }
       if (fl) {
-        c.globalAlpha = 1 - (S.t - S.flash[1]) / 0.16;
-        const g = c.createRadialGradient(x, y, 0, x, y, 12);
-        g.addColorStop(0, '#fff');
-        g.addColorStop(0.4, CO[l]);
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        c.fillStyle = g;
-        c.beginPath();
-        c.ellipse(x, y - 2, 12, 8, 0, 0, 7);
-        c.fill();
-        c.globalAlpha = 1;
+        ctx.globalAlpha = 1 - (state.t - state.flash[1]) / 0.16;
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, 12);
+        gradient.addColorStop(0, '#fff');
+        gradient.addColorStop(0.4, laneColors[lane]);
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.ellipse(x, y - 2, 12, 8, 0, 0, 7);
+        ctx.fill();
+        ctx.globalAlpha = 1;
       }
     }
     /* gems */
-    for (let i = S.notes.length - 1; i >= 0; i--) {
-      const n = S.notes[i],
-        u = (n.t - S.t) / look;
-      if (u > 1 || u < -0.12 || n.s === 1) continue;
-      const [x, y, w0] = this.geo(S, Math.max(-0.12, u), n.l),
-        miss = n.s === 2,
+    for (let i = state.notes.length - 1; i >= 0; i--) {
+      const note = state.notes[i],
+        u = (note.t - state.t) / look;
+      if (u > 1 || u < -0.12 || note.s === 1) continue;
+      const [x, y, w0] = this.geo(state, Math.max(-0.12, u), note.l),
+        miss = note.s === 2,
         w = window.rockStageLights ? w0 * 1.2 : w0;
-      c.fillStyle = 'rgba(0,0,0,.45)';
-      c.beginPath();
-      c.ellipse(x, y + 1.1 * w, 6.6 * w, 3 * w, 0, 0, 7);
-      c.fill();
-      const GP = !miss && window.arcadePicture && arcadePicture('wk_gem' + n.l);
+      ctx.fillStyle = 'rgba(0,0,0,.45)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 1.1 * w, 6.6 * w, 3 * w, 0, 0, 7);
+      ctx.fill();
+      const GP = !miss && window.arcadePicture && arcadePicture('wk_gem' + note.l);
       if (GP) {
         const u2 = 4.75 * w;
-        c.drawImage(GP, x - 1.5 * u2, y - 1.02 * u2, 3 * u2, 1.9 * u2);
+        ctx.drawImage(GP, x - 1.5 * u2, y - 1.02 * u2, 3 * u2, 1.9 * u2);
         continue;
       }
-      c.fillStyle = miss ? '#555' : CD[n.l];
-      c.beginPath();
-      c.ellipse(x, y + 0.5 * w, 6.6 * w, 3 * w, 0, 0, 7);
-      c.fill();
-      c.fillStyle = miss ? '#777' : CO[n.l];
-      c.beginPath();
-      c.ellipse(x, y, 6.6 * w, 3 * w, 0, 0, 7);
-      c.fill();
-      c.fillStyle = '#F4F4F8';
-      c.beginPath();
-      c.ellipse(x, y - 0.2 * w, 3.4 * w, 1.5 * w, 0, 0, 7);
-      c.fill();
-      c.fillStyle = '#2A2035';
-      c.beginPath();
-      c.ellipse(x, y - 0.1 * w, 1.6 * w, 0.7 * w, 0, 0, 7);
-      c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.6)';
-      c.lineWidth = 0.3 * w;
-      c.beginPath();
-      c.ellipse(x, y, 6.6 * w, 3 * w, 0, Math.PI * 1.1, Math.PI * 1.9);
-      c.stroke();
+      ctx.fillStyle = miss ? '#555' : CD[note.l];
+      ctx.beginPath();
+      ctx.ellipse(x, y + 0.5 * w, 6.6 * w, 3 * w, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = miss ? '#777' : laneColors[note.l];
+      ctx.beginPath();
+      ctx.ellipse(x, y, 6.6 * w, 3 * w, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#F4F4F8';
+      ctx.beginPath();
+      ctx.ellipse(x, y - 0.2 * w, 3.4 * w, 1.5 * w, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#2A2035';
+      ctx.beginPath();
+      ctx.ellipse(x, y - 0.1 * w, 1.6 * w, 0.7 * w, 0, 0, 7);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)';
+      ctx.lineWidth = 0.3 * w;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 6.6 * w, 3 * w, 0, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
     }
-    if (window.rockStageEffects) rockStageEffects(c, S, R, CO, t);
+    if (window.rockStageEffects) rockStageEffects(ctx, state, rock, laneColors, t);
     /* rock meter */
     const mx = 10.5,
-      my = H * 0.42,
+      my = height * 0.42,
       mr = 6;
-    c.fillStyle = 'rgba(10,8,20,.75)';
-    c.beginPath();
-    c.arc(mx, my, mr + 1.6, Math.PI, 0);
-    c.fill();
+    ctx.fillStyle = 'rgba(10,8,20,.75)';
+    ctx.beginPath();
+    ctx.arc(mx, my, mr + 1.6, Math.PI, 0);
+    ctx.fill();
     [
       ['#E0202E', Math.PI, Math.PI * 1.33],
       ['#FFD21F', Math.PI * 1.33, Math.PI * 1.66],
       ['#2BD94A', Math.PI * 1.66, Math.PI * 2],
     ].forEach(([col, a, b]) => {
-      c.strokeStyle = col;
-      c.lineWidth = 1.8;
-      c.beginPath();
-      c.arc(mx, my, mr, a, b);
-      c.stroke();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, a, b);
+      ctx.stroke();
     });
-    const na = Math.PI + (Math.PI * Math.max(0, Math.min(100, S.rockm))) / 100;
-    c.strokeStyle = '#fff';
-    c.lineWidth = 0.6;
-    c.beginPath();
-    c.moveTo(mx, my);
-    c.lineTo(mx + Math.cos(na) * (mr + 0.5), my + Math.sin(na) * (mr + 0.5));
-    c.stroke();
+    const na = Math.PI + (Math.PI * Math.max(0, Math.min(100, state.rockm))) / 100;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx + Math.cos(na) * (mr + 0.5), my + Math.sin(na) * (mr + 0.5));
+    ctx.stroke();
     /* multiplier */
-    const m = this.mult(S),
+    const m = this.mult(state),
       fx = 90,
-      fy = H * 0.42;
-    c.fillStyle = 'rgba(10,8,20,.75)';
-    c.beginPath();
-    c.arc(fx, fy, 6, 0, 7);
-    c.fill();
-    const prog = (S.combo % 10) / 10;
-    c.strokeStyle = 'rgba(255,255,255,.2)';
-    c.lineWidth = 1;
-    c.beginPath();
-    c.arc(fx, fy, 5, 0, 7);
-    c.stroke();
-    c.strokeStyle = ['#fff', '#FF8A1F', '#2BD94A', '#C77DFF'][m - 1];
-    c.beginPath();
-    c.arc(fx, fy, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (m === 4 ? 1 : prog));
-    c.stroke();
-    arcTxt(c, m + 'x', fx, fy + 0.2, 4.2, '#fff');
-    if (S.lastG && S.t - S.lastG.t < 0.5) arcTxt(c, S.lastG.g, 50, H * 0.425, 5, S.lastG.col);
-    if (S.combo >= 10 && S.combo % 10 < 3) arcTxt(c, S.combo + ' NOTE STREAK!', 50, H * 0.475, 4, '#FF9CC8');
+      fy = height * 0.42;
+    ctx.fillStyle = 'rgba(10,8,20,.75)';
+    ctx.beginPath();
+    ctx.arc(fx, fy, 6, 0, 7);
+    ctx.fill();
+    const prog = (state.combo % 10) / 10;
+    ctx.strokeStyle = 'rgba(255,255,255,.2)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 5, 0, 7);
+    ctx.stroke();
+    ctx.strokeStyle = ['#fff', '#FF8A1F', '#2BD94A', '#C77DFF'][m - 1];
+    ctx.beginPath();
+    ctx.arc(fx, fy, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (m === 4 ? 1 : prog));
+    ctx.stroke();
+    arcTxt(ctx, m + 'x', fx, fy + 0.2, 4.2, '#fff');
+    if (state.lastG && state.t - state.lastG.t < 0.5)
+      arcTxt(ctx, state.lastG.g, 50, height * 0.425, 5, state.lastG.col);
+    if (state.combo >= 10 && state.combo % 10 < 3)
+      arcTxt(ctx, state.combo + ' NOTE STREAK!', 50, height * 0.475, 4, '#FF9CC8');
   };
 
-  R.draw = function (c, S, t) {
-    R.drawStage(c, S, t);
-    const H = S.H;
-    if (S.t < S.first - 0.1) {
-      const a = Math.max(0, Math.min(1, (S.first - 0.1 - S.t) / 0.35));
-      c.globalAlpha = a;
-      c.fillStyle = 'rgba(12,6,24,.72)';
-      c.beginPath();
-      if (c.roundRect) c.roundRect(8, H * 0.45, 84, H * 0.17, 4);
-      else c.rect(8, H * 0.45, 84, H * 0.17);
-      c.fill();
-      arcTxt(c, 'NOW PLAYING', 50, H * 0.485, 3, '#FF9CC8');
-      const ti = S.song.title;
-      arcTxt(c, ti, 50, H * 0.53, Math.min(6, 80 / (ti.length * 0.56)), '#fff');
-      arcTxt(c, S.song.by, 50, H * 0.575, 2.4, 'rgba(255,255,255,.75)');
-      if (S.t >= 0 && S.t < S.P.intro) {
-        const k = Math.floor(S.t / S.P.spb0) + 1,
-          f = (S.t / S.P.spb0) % 1;
-        arcTxt(c, k + '', 50, H * 0.7, 12 + 4 * (1 - f), '#fff');
+  rock.draw = function (ctx, state, t) {
+    rock.drawStage(ctx, state, t);
+    const height = state.H;
+    if (state.t < state.first - 0.1) {
+      const progress = Math.max(0, Math.min(1, (state.first - 0.1 - state.t) / 0.35));
+      ctx.globalAlpha = progress;
+      ctx.fillStyle = 'rgba(12,6,24,.72)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(8, height * 0.45, 84, height * 0.17, 4);
+      else ctx.rect(8, height * 0.45, 84, height * 0.17);
+      ctx.fill();
+      arcTxt(ctx, 'NOW PLAYING', 50, height * 0.485, 3, '#FF9CC8');
+      const title = state.song.title;
+      arcTxt(ctx, title, 50, height * 0.53, Math.min(6, 80 / (title.length * 0.56)), '#fff');
+      arcTxt(ctx, state.song.by, 50, height * 0.575, 2.4, 'rgba(255,255,255,.75)');
+      if (state.t >= 0 && state.t < state.P.intro) {
+        const k = Math.floor(state.t / state.P.spb0) + 1,
+          f = (state.t / state.P.spb0) % 1;
+        arcTxt(ctx, k + '', 50, height * 0.7, 12 + 4 * (1 - f), '#fff');
       }
-      c.globalAlpha = 1;
+      ctx.globalAlpha = 1;
     }
   };
 })();
 
 /* Arrow Dance on the Rhythm Rock songs + song picker on both cards */
 (() => {
-  const E = window.RhythmEngine,
-    RK = ARC.rock,
-    D = ARC.dance;
-  if (!E || !RK || !D) return;
+  const rhythmEngine = window.RhythmEngine,
+    rock = ARC.rock,
+    dance = ARC.dance;
+  if (!rhythmEngine || !rock || !dance) return;
 
   /* the Arrow Dance engine builds its chart in makeSong; drawBandRow swaps in the chosen Rhythm Rock song */
-  const pickIdx = S => {
+  const pickIdx = state => {
     try {
-      const g = cur();
-      if (g && g.song != null && ARS && ARS.gid === g.id && E.SONGS[g.song]) return +g.song;
-      if (g && g.type === 'dance' && g.seed != null) return (g.seed >>> 0) % E.SONGS.length;
-    } catch (e) {
-      report(e);
+      const game = cur();
+      if (game && game.song != null && ARS && ARS.gid === game.id && rhythmEngine.SONGS[game.song]) return +game.song;
+      if (game && game.type === 'dance' && game.seed != null) return (game.seed >>> 0) % rhythmEngine.SONGS.length;
+    } catch (error) {
+      report(error);
     }
-    return Math.floor(S.rnd() * E.SONGS.length);
+    return Math.floor(state.rnd() * rhythmEngine.SONGS.length);
   };
-  window.drawBandRow = function (S) {
+  window.drawBandRow = function (state) {
     try {
-      const song = E.SONGS[pickIdx(S)],
-        P = E.build(song),
-        b = P.spb0;
-      S.rk = { song, P };
-      S.bpm = Math.round(60 / b);
-      S.title = song.title;
-      S.diff = 'BASIC';
-      S.len = P.len + 0.5;
-      S.b = b;
-      S.ev = [];
-      S.ei = 0;
-      S.rkE = 0;
-      S.notes = P.notes.map(n => {
-        const ph = (n.t / b) % 1,
+      const song = rhythmEngine.SONGS[pickIdx(state)],
+        built = rhythmEngine.build(song),
+        b = built.spb0;
+      state.rk = { song, P: built };
+      state.bpm = Math.round(60 / b);
+      state.title = song.title;
+      state.diff = 'BASIC';
+      state.len = built.len + 0.5;
+      state.b = b;
+      state.ev = [];
+      state.ei = 0;
+      state.rkE = 0;
+      state.notes = built.notes.map(note => {
+        const ph = (note.t / b) % 1,
           q = ph < 0.08 || ph > 0.92 ? 4 : Math.abs(ph - 0.5) < 0.08 ? 8 : 16;
-        return { t: n.t, l: Math.round((n.l * 3) / 4), m: n.m, d: n.d, q };
+        return { t: note.t, l: Math.round((note.l * 3) / 4), m: note.m, d: note.d, q };
       });
       return true;
     } catch (_) {
@@ -479,102 +481,102 @@
   };
   const muted = () => SoundState.muted;
 
-  D.stepMelody = function (S, dt) {
-    D.stepArrows(S, dt);
-    const K = S.rk;
-    if (!K || S.pick) return;
-    const A = SoundState.context;
-    if (!S.X && A && S.A0 != null) {
+  dance.stepMelody = function (state, dt) {
+    dance.stepArrows(state, dt);
+    const rock = state.rk;
+    if (!rock || state.pick) return;
+    const context = SoundState.context;
+    if (!state.X && context && state.A0 != null) {
       try {
-        const X = E.mixer(A, null, K.P.spb0);
-        X.B = E.bufs(A, K.P.keys, { drive: K.song.drive });
+        const X = rhythmEngine.mixer(context, null, rock.P.spb0);
+        X.B = rhythmEngine.bufs(context, rock.P.keys, { drive: rock.song.drive });
         X.m.gain.value = muted() ? 0 : 0.62;
-        S.X = X;
-        S.mu = muted();
-        const iv = setInterval(() => {
+        state.X = X;
+        state.mu = muted();
+        const timer = setInterval(() => {
           let live = false;
-          attempt(() => (live = ARS && ARS.S === S && !!document.getElementById('arccv') && !S.over));
-          if (live && !S.res) return;
-          clearInterval(iv);
+          attempt(() => (live = ARS && ARS.S === state && !!document.getElementById('arccv') && !state.over));
+          if (live && !state.res) return;
+          clearInterval(timer);
           attempt(() => {
             const t = X.ctx.currentTime,
-              g = X.m.gain;
-            g.cancelScheduledValues(t);
-            g.setValueAtTime(g.value, t);
-            g.linearRampToValueAtTime(0, t + 1.2);
+              gain = X.m.gain;
+            gain.cancelScheduledValues(t);
+            gain.setValueAtTime(gain.value, t);
+            gain.linearRampToValueAtTime(0, t + 1.2);
           });
           setTimeout(() => {
             X.m.disconnect();
           }, 2500);
         }, 150);
       } catch (_) {
-        S.X = null;
+        state.X = null;
       }
     }
-    const X = S.X;
-    if (!X || S.A0 == null) return;
+    const X = state.X;
+    if (!X || state.A0 == null) return;
     const mu = muted();
-    if (mu !== S.mu) {
-      S.mu = mu;
+    if (mu !== state.mu) {
+      state.mu = mu;
       attempt(() => X.m.gain.setTargetAtTime(mu ? 0 : 0.62, X.ctx.currentTime, 0.03));
     }
-    const ev = K.P.ev;
-    while (S.rkE < ev.length && ev[S.rkE].t < S.t + 0.2) {
-      const e = ev[S.rkE++];
-      if (e.t < S.t - 0.03) continue;
-      if (e.dep != null) {
+    const events = rock.P.ev;
+    while (state.rkE < events.length && events[state.rkE].t < state.t + 0.2) {
+      const event = events[state.rkE++];
+      if (event.t < state.t - 0.03) continue;
+      if (event.dep != null) {
         let pv = null;
-        for (const n of S.notes) {
-          if (n.t > e.t + 1e-4) break;
-          pv = n;
+        for (const note of state.notes) {
+          if (note.t > event.t + 1e-4) break;
+          pv = note;
         }
         if (!pv || pv.s !== 1) continue;
       }
-      attempt(() => E.evPlay(X, e, S.A0 + e.t));
+      attempt(() => rhythmEngine.evPlay(X, event, state.A0 + event.t));
     }
   };
 
-  D.tapMelody = function (S, p) {
-    const was = S.pick;
-    D.tapLane(S, p);
-    const K = S.rk,
-      X = S.X;
-    if (!K || was || S.res) return;
-    for (const n of S.notes) {
-      if (n.t > S.t + 0.4) break;
-      if (n.s === 1 && !n.pl && Math.abs(n.t - S.t) < 0.4) {
-        n.pl = 1;
+  dance.tapMelody = function (state, p) {
+    const was = state.pick;
+    dance.tapLane(state, p);
+    const rock = state.rk,
+      X = state.X;
+    if (!rock || was || state.res) return;
+    for (const note of state.notes) {
+      if (note.t > state.t + 0.4) break;
+      if (note.s === 1 && !note.pl && Math.abs(note.t - state.t) < 0.4) {
+        note.pl = 1;
         if (X && !muted()) {
-          const A = X.ctx,
-            when = Math.max(A.currentTime, S.A0 + n.t),
-            dur = Math.max(0.12, S.A0 + n.t + n.d - when);
-          attempt(() => E.play(X, 'L' + n.m, when, 0.85 * (K.song.lv || 1), 'ld', dur, 1));
+          const ctx = X.ctx,
+            when = Math.max(ctx.currentTime, state.A0 + note.t),
+            dur = Math.max(0.12, state.A0 + note.t + note.d - when);
+          attempt(() => rhythmEngine.play(X, 'L' + note.m, when, 0.85 * (rock.song.lv || 1), 'ld', dur, 1));
         }
       }
     }
   };
   /* song picker on the game card */
-  const pick = (g, key) => {
-    const r = g.res || {},
-      played = Object.keys(r).length > 0,
-      has = g.song != null && E.SONGS[g.song];
-    if (g.status !== 'active')
-      return has ? `<p class="achow rksong">Song: <b>${esc(E.SONGS[g.song].title)}</b></p>` : '';
+  const pick = (game, key) => {
+    const result = game.res || {},
+      played = Object.keys(result).length > 0,
+      has = game.song != null && rhythmEngine.SONGS[game.song];
+    if (game.status !== 'active')
+      return has ? `<p class="achow rksong">Song: <b>${esc(rhythmEngine.SONGS[game.song].title)}</b></p>` : '';
     if (has || played) {
-      const so = E.SONGS[has ? g.song : (g.seed >>> 0) % E.SONGS.length];
+      const so = rhythmEngine.SONGS[has ? game.song : (game.seed >>> 0) % rhythmEngine.SONGS.length];
       return `<p class="achow rksong">Song: <b>${esc(so.title)}</b></p>`;
     }
-    return `<div class="field rksong"><span class="lbl">Pick a song</span><div class="opts">${E.SONGS.map((so, i) => `<button class="opt" data-act="rk-song" data-i="${i}" aria-pressed="false">${esc(so.title)}</button>`).join('')}</div></div>`;
+    return `<div class="field rksong"><span class="lbl">Pick a song</span><div class="opts">${rhythmEngine.SONGS.map((so, i) => `<button class="opt" data-act="rk-song" data-i="${i}" aria-pressed="false">${esc(so.title)}</button>`).join('')}</div></div>`;
   };
   for (const key of ['rock', 'dance']) {
     const T = G[key];
     if (!T || T.isSplit) continue;
     T.isSplit = 1;
-    const v0 = T.view;
-    T.view = function (g) {
-      const h = v0.call(this, g);
-      if (ARS && ARS.gid === g.id && ARS.on) return h;
-      const p = pick(g, key),
+    const view = T.view;
+    T.view = function (game) {
+      const h = view.call(this, game);
+      if (ARS && ARS.gid === game.id && ARS.on) return h;
+      const p = pick(game, key),
         i = h.indexOf(`<button class="btn arcplay"`);
       if (i >= 0) return h.slice(0, i) + p + h.slice(i);
       const j = h.indexOf('<div class="arcsc2">');
@@ -583,23 +585,24 @@
   }
   window.addEventListener(
     'click',
-    async e => {
-      const b = e.target && e.target.closest && e.target.closest('[data-act="rk-song"]');
-      if (!b) return;
-      e.stopPropagation();
-      e.preventDefault();
-      const g = cur();
-      if (!g || (g.type !== 'rock' && g.type !== 'dance') || g.song != null) return;
-      const i = +b.dataset.i;
-      g.song = i;
-      b.closest('.opts')
+    async event => {
+      const button = event.target && event.target.closest && event.target.closest('[data-act="rk-song"]');
+      if (!button) return;
+      event.stopPropagation();
+      event.preventDefault();
+      const game = cur();
+      if (!game || (game.type !== 'rock' && game.type !== 'dance') || game.song != null) return;
+      const i = +button.dataset.i;
+      game.song = i;
+      button
+        .closest('.opts')
         .querySelectorAll('.opt')
-        .forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        .forEach(x => x.setAttribute('aria-pressed', String(x === button)));
       playEffect('pop');
       try {
-        await store.update(g.id, { song: i });
-      } catch (e) {
-        report(e);
+        await store.update(game.id, { song: i });
+      } catch (error) {
+        report(error);
       }
       render();
     },

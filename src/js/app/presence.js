@@ -55,10 +55,10 @@ function hereStart() {
 const hereNow = () => !!(HERE.opp && HERE.opp.at && Date.now() - HERE.opp.at < 50000 && !practice);
 const hereIn = gid => hereNow() && HERE.opp.gid === gid;
 const newId = () => 'g' + now().toString(36) + Math.random().toString(36).slice(2, 6);
-const cur = () => (route.screen === 'game' ? games.find(x => x.id === route.id) : null);
-const upd = (g, patch, { silent } = {}) => {
+const cur = () => (route.screen === 'game' ? games.find(game => game.id === route.id) : null);
+const upd = (game, patch, { silent } = {}) => {
   if (!silent) playSound('tap');
-  return store.update(g.id, patch);
+  return store.update(game.id, patch);
 };
 function base(type, extra) {
   return Object.assign({ type, status: 'active', winner: null, by: me, createdAt: now(), updatedAt: now() }, extra);
@@ -92,12 +92,12 @@ async function plainCreate(doc) {
   let from = ui.rematchFrom || null;
   ui.rematchFrom = null;
   if (!from) {
-    const c = cur();
-    if (c && c.status === 'done' && doc && c.type === doc.type) from = c.id;
+    const game = cur();
+    if (game && game.status === 'done' && doc && game.type === doc.type) from = game.id;
   }
   if (from) {
-    const og = games.find(x => x.id === from);
-    if (og && doc && og.type === doc.type) doc.rematchOf = from;
+    const game = games.find(game => game.id === from);
+    if (game && doc && game.type === doc.type) doc.rematchOf = from;
     else from = null;
   }
   if (from && window.RoomPresence) {

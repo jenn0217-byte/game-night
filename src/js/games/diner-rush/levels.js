@@ -52,24 +52,24 @@ const REST = [
   },
 ];
 const NLV = 60;
-window.dinerPlainRestaurant = S => REST[(S.cfg && S.cfg.r) || 0];
+window.dinerPlainRestaurant = state => REST[(state.cfg && state.cfg.r) || 0];
 /* sideways phone: stretch the canvas over the whole screen; upright phone: put it back the way the app made it */
-window.dinerFitScreen = (c, G) => {
-  const cv = c.canvas,
+window.dinerFitScreen = (ctx, geometry) => {
+  const canvas = ctx.canvas,
     dpr = (ARS && ARS.dpr) || 1,
     btn = document.querySelector('.cpmenu');
-  if (G.full) {
+  if (geometry.full) {
     const w = Math.round(innerWidth * dpr),
       h = Math.round(innerHeight * dpr);
-    if (cv.width !== w || cv.height !== h || cv.style.position !== 'fixed') {
-      cv.width = w;
-      cv.height = h;
-      cv.style.position = 'fixed';
-      cv.style.left = '0';
-      cv.style.top = '0';
-      cv.style.width = '100vw';
-      cv.style.height = '100vh';
-      cv.style.zIndex = '50';
+    if (canvas.width !== w || canvas.height !== h || canvas.style.position !== 'fixed') {
+      canvas.width = w;
+      canvas.height = h;
+      canvas.style.position = 'fixed';
+      canvas.style.left = '0';
+      canvas.style.top = '0';
+      canvas.style.width = '100vw';
+      canvas.style.height = '100vh';
+      canvas.style.zIndex = '50';
       if (btn) {
         btn.style.position = 'fixed';
         btn.style.zIndex = '60';
@@ -80,19 +80,19 @@ window.dinerFitScreen = (c, G) => {
         btn.dataset.dn = '';
       }
     }
-    c.setTransform((dpr * innerHeight) / 100, 0, 0, (dpr * innerHeight) / 100, 0, 0);
-  } else if (cv.style.position === 'fixed') {
-    cv.style.position = '';
-    cv.style.left = '';
-    cv.style.top = '';
-    cv.style.zIndex = '';
-    const w = cv.parentElement.clientWidth || 360,
-      k = w / 100;
+    ctx.setTransform((dpr * innerHeight) / 100, 0, 0, (dpr * innerHeight) / 100, 0, 0);
+  } else if (canvas.style.position === 'fixed') {
+    canvas.style.position = '';
+    canvas.style.left = '';
+    canvas.style.top = '';
+    canvas.style.zIndex = '';
+    const width = canvas.parentElement.clientWidth || 360,
+      k = width / 100;
     ARS.k = k;
-    cv.style.width = w + 'px';
-    cv.style.height = Math.round(ARS.H * k) + 'px';
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(ARS.H * k * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = Math.round(ARS.H * k) + 'px';
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(ARS.H * k * dpr);
     if (btn) {
       btn.style.position = '';
       btn.style.zIndex = '';
@@ -101,41 +101,41 @@ window.dinerFitScreen = (c, G) => {
       btn.style.bottom = '';
       btn.dataset.dn = '';
     }
-    c.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+    ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
   }
 };
-window.dinerPattern = (c, TH, W, K) => {
-  const s = TH.pat === 'diamond' ? 9 : 8;
-  c.fillStyle = TH.floor2;
-  if (TH.pat === 'check') {
-    for (let y = K - 12, r = 0; y < 100; y += s, r++)
-      for (let x = (r % 2) * s; x < W; x += 2 * s) c.fillRect(x, y, s, s);
-    c.strokeStyle = 'rgba(0,0,0,.06)';
-    c.lineWidth = 0.25;
-    for (let y = K - 12; y < 100; y += s) {
-      c.beginPath();
-      c.moveTo(0, y);
-      c.lineTo(W, y);
-      c.stroke();
+window.dinerPattern = (ctx, theme, width, floorY) => {
+  const tile = theme.pat === 'diamond' ? 9 : 8;
+  ctx.fillStyle = theme.floor2;
+  if (theme.pat === 'check') {
+    for (let y = floorY - 12, r = 0; y < 100; y += tile, r++)
+      for (let x = (r % 2) * tile; x < width; x += 2 * tile) ctx.fillRect(x, y, tile, tile);
+    ctx.strokeStyle = 'rgba(0,0,0,.06)';
+    ctx.lineWidth = 0.25;
+    for (let y = floorY - 12; y < 100; y += tile) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
     }
   } else {
-    for (let y = K - 12, r = 0; y < 104; y += s, r++)
-      for (let x = (r % 2) * s - s; x < W + s; x += 2 * s) {
-        c.beginPath();
-        c.moveTo(x, y);
-        c.lineTo(x + s * 0.5, y + s * 0.5);
-        c.lineTo(x, y + s);
-        c.lineTo(x - s * 0.5, y + s * 0.5);
-        c.closePath();
-        c.fill();
+    for (let y = floorY - 12, r = 0; y < 104; y += tile, r++)
+      for (let x = (r % 2) * tile - tile; x < width + tile; x += 2 * tile) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + tile * 0.5, y + tile * 0.5);
+        ctx.lineTo(x, y + tile);
+        ctx.lineTo(x - tile * 0.5, y + tile * 0.5);
+        ctx.closePath();
+        ctx.fill();
       }
-    c.fillStyle = 'rgba(255,230,150,.5)';
+    ctx.fillStyle = 'rgba(255,230,150,.5)';
     for (let i = 0; i < 26; i++) {
-      const x = (i * 47.3) % W,
-        y = K - 8 + ((i * 29.7) % (108 - K));
-      c.beginPath();
-      c.arc(x, y, 0.35, 0, 7);
-      c.fill();
+      const x = (i * 47.3) % width,
+        y = floorY - 8 + ((i * 29.7) % (108 - floorY));
+      ctx.beginPath();
+      ctx.arc(x, y, 0.35, 0, 7);
+      ctx.fill();
     }
   }
 };
@@ -208,8 +208,8 @@ const NEWS = {
   40: 'Birthday parties always order cake.',
   45: 'A counter! Single diners can sit on the stools. More customers tonight.',
 };
-const dnCfg = dn => {
-  if (!dn)
+const dnCfg = dinerGame => {
+  if (!dinerGame)
     return {
       tables: 6,
       rate: 1,
@@ -226,32 +226,33 @@ const dnCfg = dn => {
       cook: 1,
       calm: 0.75,
     };
-  const n0 = dn.lv,
-    n = n0 >= 50 ? dinerRoomOf(n0) * 10 + 9 : n0,
-    r = dinerRoomOf(n0),
-    k = dinerNumberInRoom(n0),
-    co = dn.mode === 'co',
+  const level = dinerGame.lv,
+    n = level >= 50 ? dinerRoomOf(level) * 10 + 9 : level,
+    dinerRoom = dinerRoomOf(level),
+    k = dinerNumberInRoom(level),
+    coop = dinerGame.mode === 'co',
     rush = k === 4 || k === 10,
     gala = k === 9 || k === 11,
-    G = GOALS[n0] || [900 + n * 40, 2000 + n * 90],
-    goal = r50(G[0] * (co ? 1.9 : 1)),
-    expert = Math.max(goal + 100, r50(G[1] * (co ? 2 : 1)));
+    G = GOALS[level] || [900 + n * 40, 2000 + n * 90],
+    goal = r50(G[0] * (coop ? 1.9 : 1)),
+    expert = Math.max(goal + 100, r50(G[1] * (coop ? 2 : 1)));
   return {
-    lv: n0,
-    r,
+    lv: level,
+    r: dinerRoom,
     k,
-    co,
+    co: coop,
     kind: k === 11 ? 'fin' : rush ? 'rush' : gala ? 'gala' : '',
     tables: dnTabN(n),
     ctr: n >= 45 ? 2 : 0,
-    rate: (0.7 + k * 0.02 + r * 0.04) * (n >= 45 ? 1.12 : 1) * (rush ? 1.25 : gala ? 1.1 : 1) * (co ? 1.7 : 1),
+    rate:
+      (0.7 + k * 0.02 + dinerRoom * 0.04) * (n >= 45 ? 1.12 : 1) * (rush ? 1.25 : gala ? 1.1 : 1) * (coop ? 1.7 : 1),
     kinds: n === 0 ? [0] : n === 1 ? [0, 2] : n === 2 ? [0, 1, 2] : [0, 1, 2, 3],
     minN: n >= 10 ? 1 : 2,
     maxN: n === 0 ? 2 : n === 1 ? 3 : 4,
     colors: n === 0 ? 1 : n < 4 ? 2 : n < 8 ? 3 : 4,
     mix: n >= 4,
     mixAt: 12,
-    T: Math.min(130, 95 + k * 3 + r * 4) + (rush ? -15 : gala ? 15 : 0),
+    T: Math.min(130, 95 + k * 3 + dinerRoom * 4) + (rush ? -15 : gala ? 15 : 0),
     goal,
     g2: r50((goal + expert) / 2),
     expert,
@@ -264,12 +265,13 @@ const dnCfg = dn => {
     spill: n >= 24,
     vip: n >= 30,
     party: n >= 40,
-    pay: (1 + n * 0.05) * (1 + r * 0.75),
-    calm: (0.78 + r * 0.055) * Math.min(1, 6 / dnTabN(n)),
-    cook: (co ? 0.7 : 1) * (1 - r * 0.08),
+    pay: (1 + n * 0.05) * (1 + dinerRoom * 0.75),
+    calm: (0.78 + dinerRoom * 0.055) * Math.min(1, 6 / dnTabN(n)),
+    cook: (coop ? 0.7 : 1) * (1 - dinerRoom * 0.08),
   };
 };
-const starsOf = (cf, sc) => (sc >= cf.expert ? 3 : sc >= cf.g2 ? 2 : sc >= cf.goal ? 1 : 0);
+const starsOf = (settings, score) =>
+  score >= settings.expert ? 3 : score >= settings.g2 ? 2 : score >= settings.goal ? 1 : 0;
 const dnProg = () => {
   try {
     return JSON.parse(Saved.get('gn-diner-prog')) || {};
@@ -279,12 +281,12 @@ const dnProg = () => {
 };
 window.dinerTrayLoad = F =>
   (F.order ? F.order.length : 0) + (F.hand ? F.hand.length : 0) + (F.dish || 0) + (F.drink ? 1 : 0) + (F.hc ? 1 : 0);
-window.dinerTrayRoom = (S, F) => 2 + (((F && F.up) || S.up || {}).tray || 0);
-window.dinerHandsFull = (S, F) => {
+window.dinerTrayRoom = (state, server) => 2 + (((server && server.up) || state.up || {}).tray || 0);
+window.dinerHandsFull = (state, server) => {
   attempt(() => {
-    if (!S.hfT || S.t - S.hfT > 0.8) {
-      S.hfT = S.t;
-      dnPop(S, 'HANDS FULL', F.x, F.y * S.H - 24, '#FFD60A');
+    if (!state.hfT || state.t - state.hfT > 0.8) {
+      state.hfT = state.t;
+      dnPop(state, 'HANDS FULL', server.x, server.y * state.H - 24, '#FFD60A');
     }
   });
 };
@@ -301,55 +303,55 @@ const mkF = (k, who) => ({
   face: 1,
 });
 const FCOL = ['#FF4F9A', '#3E8BFF'];
-D.initShift = function (S, seed, dn0) {
-  const dn = dn0 || (ARS && ARS.dn) || null,
-    cf = dnCfg(dn),
-    co = !!(dn && dn.mode === 'co'),
-    guest = co && dn.role === 'guest';
-  S.cfg = cf;
-  S.T = cf.T;
-  S.L = [];
-  S.gid = 0;
-  S.tab = Array.from({ length: cf.tables + (cf.ctr || 0) }, (_, i) =>
-    i >= cf.tables
+D.initShift = function (state, seed, dn0) {
+  const dinerGame = dn0 || (ARS && ARS.dn) || null,
+    settings = dnCfg(dinerGame),
+    coop = !!(dinerGame && dinerGame.mode === 'co'),
+    guest = coop && dinerGame.role === 'guest';
+  state.cfg = settings;
+  state.T = settings.T;
+  state.L = [];
+  state.gid = 0;
+  state.tab = Array.from({ length: settings.tables + (settings.ctr || 0) }, (_, i) =>
+    i >= settings.tables
       ? { c: null, st: 'free', sc: [null, null, null, null], cap: 1, ctr: 1 }
-      : { c: null, st: 'free', sc: [null, null, null, null], cap: dnCap(cf.tables, i) },
+      : { c: null, st: 'free', sc: [null, null, null, null], cap: dnCap(settings.tables, i) },
   );
-  S.stars = 3;
-  S.lvl = dn ? cf.k + 1 : 1;
-  S.fl = [mkF(0, co ? (guest ? other(me) : me) : me)];
-  if (co) S.fl.push(mkF(1, guest ? me : other(me)));
-  S.flo = S.fl[0];
+  state.stars = 3;
+  state.lvl = dinerGame ? settings.k + 1 : 1;
+  state.fl = [mkF(0, coop ? (guest ? other(me) : me) : me)];
+  if (coop) state.fl.push(mkF(1, guest ? me : other(me)));
+  state.flo = state.fl[0];
   attempt(() => {
-    const L0 = D.lay(S),
-      H0 = S.H || 140;
-    S.fl.forEach((F, k) => {
-      F.x = L0.home[0] + k * 9;
-      F.y = L0.home[1] / H0;
+    const layout = D.lay(state),
+      height = state.H || 140;
+    state.fl.forEach((server, k) => {
+      server.x = layout.home[0] + k * 9;
+      server.y = layout.home[1] / height;
     });
   });
-  S.meI = guest ? 1 : 0;
-  S.q = S.fl[S.meI].q;
-  S.pass = [];
-  S.kit = [];
-  S.nextC = 0.4;
-  S.served = 0;
-  S.left = 0;
-  S.sel = -1;
-  S.drag = null;
-  S.ch = null;
-  S.chs = [null, null];
-  S.tips = [0, 0];
-  S.podCd = 0;
-  S.drinkCd = 0;
-  S.run = [];
-  S.spill = [];
-  S.spT = 18;
-  S.crit = 0;
-  S.up = dn ? dnProg().up || {} : {};
-  S.fl[0].up = Object.assign({}, S.up);
-  S.phase = dn && !co && !dn0 ? 'intro' : 'play';
-  S.goalHit = 0;
-  if (co && !dn0) netStart(S, dn.role);
+  state.meI = guest ? 1 : 0;
+  state.q = state.fl[state.meI].q;
+  state.pass = [];
+  state.kit = [];
+  state.nextC = 0.4;
+  state.served = 0;
+  state.left = 0;
+  state.sel = -1;
+  state.drag = null;
+  state.ch = null;
+  state.chs = [null, null];
+  state.tips = [0, 0];
+  state.podCd = 0;
+  state.drinkCd = 0;
+  state.run = [];
+  state.spill = [];
+  state.spT = 18;
+  state.crit = 0;
+  state.up = dinerGame ? dnProg().up || {} : {};
+  state.fl[0].up = Object.assign({}, state.up);
+  state.phase = dinerGame && !coop && !dn0 ? 'intro' : 'play';
+  state.goalHit = 0;
+  if (coop && !dn0) netStart(state, dinerGame.role);
 };
 const canTab = T => T.st === 'order' || T.st === 'wait' || T.st === 'check' || T.st === 'dirty';

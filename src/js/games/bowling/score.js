@@ -1,67 +1,68 @@
 /* Bowling: the score */
 function bowlScore(rolls, N) {
-  const fr = [],
-    mk = [];
+  const frames = [],
+    marks = [];
   let i = 0,
     tot = 0;
   for (let f = 0; f < N; f++) {
-    const a = rolls[i];
-    if (a == null) break;
+    const roll = rolls[i];
+    if (roll == null) break;
     const last = f === N - 1,
-      ch = v => (v === 0 ? '-' : String(v));
+      markOf = roll => (roll === 0 ? '-' : String(roll));
     if (last) {
-      const b = rolls[i + 1],
+      const next = rolls[i + 1],
         c = rolls[i + 2];
-      const m = [a === 10 ? 'X' : ch(a)];
-      if (b != null) m.push(a !== 10 && a + b === 10 ? '/' : b === 10 ? 'X' : ch(b));
-      if (c != null) m.push(a === 10 && b !== 10 ? (b + c === 10 ? '/' : ch(c)) : c === 10 ? 'X' : ch(c));
-      mk.push(m);
-      if (b == null) {
-        fr.push(null);
+      const m = [roll === 10 ? 'X' : markOf(roll)];
+      if (next != null) m.push(roll !== 10 && roll + next === 10 ? '/' : next === 10 ? 'X' : markOf(next));
+      if (c != null)
+        m.push(roll === 10 && next !== 10 ? (next + c === 10 ? '/' : markOf(c)) : c === 10 ? 'X' : markOf(c));
+      marks.push(m);
+      if (next == null) {
+        frames.push(null);
         break;
       }
-      const need = a === 10 || a + b === 10;
+      const need = roll === 10 || roll + next === 10;
       if (need && c == null) {
-        fr.push(null);
+        frames.push(null);
         break;
       }
-      tot += a + b + (need ? c : 0);
-      fr.push(tot);
+      tot += roll + next + (need ? c : 0);
+      frames.push(tot);
       break;
     }
-    if (a === 10) {
-      mk.push(['X']);
-      const b = rolls[i + 1],
+    if (roll === 10) {
+      marks.push(['X']);
+      const roll = rolls[i + 1],
         c = rolls[i + 2];
-      if (b == null || c == null) fr.push(null);
+      if (roll == null || c == null) frames.push(null);
       else {
-        tot += 10 + b + c;
-        fr.push(tot);
+        tot += 10 + roll + c;
+        frames.push(tot);
       }
       i++;
       continue;
     }
-    const b = rolls[i + 1];
-    if (b == null) {
-      mk.push([ch(a)]);
-      fr.push(null);
+    const next = rolls[i + 1];
+    if (next == null) {
+      marks.push([markOf(roll)]);
+      frames.push(null);
       break;
     }
-    mk.push([ch(a), a + b === 10 ? '/' : ch(b)]);
-    if (a + b === 10) {
-      const c = rolls[i + 2];
-      if (c == null) fr.push(null);
+    marks.push([markOf(roll), roll + next === 10 ? '/' : markOf(next)]);
+    if (roll + next === 10) {
+      const roll = rolls[i + 2];
+      if (roll == null) frames.push(null);
       else {
-        tot += 10 + c;
-        fr.push(tot);
+        tot += 10 + roll;
+        frames.push(tot);
       }
     } else {
-      tot += a + b;
-      fr.push(tot);
+      tot += roll + next;
+      frames.push(tot);
     }
     i += 2;
   }
-  return { fr, mk, tot };
+  return { fr: frames, mk: marks, tot };
 }
 const bowlSeenGet = id => {
   return Saved.get('gn-bowl-seen-' + id);

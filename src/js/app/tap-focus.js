@@ -2,15 +2,16 @@
 (() => {
   document.addEventListener(
     'mousedown',
-    e => {
-      if (e.button !== 0) return;
-      const t = e.target,
-        b = t && t.closest && t.closest('button');
-      if (!b) return;
-      const ae = document.activeElement;
-      if (ae && ae !== document.body && ae !== document.documentElement && ae.tagName !== 'BUTTON') return; // a text field / select keeps its focus rules
-      e.preventDefault();
-      if (ae && ae.tagName === 'BUTTON' && ae.blur) ae.blur();
+    event => {
+      if (event.button !== 0) return;
+      const target = event.target,
+        button = target && target.closest && target.closest('button');
+      if (!button) return;
+      const focused = document.activeElement;
+      if (focused && focused !== document.body && focused !== document.documentElement && focused.tagName !== 'BUTTON')
+        return; // a text field / select keeps its focus rules
+      event.preventDefault();
+      if (focused && focused.tagName === 'BUTTON' && focused.blur) focused.blur();
     },
     true,
   );

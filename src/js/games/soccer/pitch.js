@@ -96,9 +96,9 @@ const RSART = {
 const RSIMG = {};
 Object.keys(RSART).forEach(k => {
   attempt(() => {
-    const i = new Image();
-    i.src = RSART[k];
-    RSIMG[k] = i;
+    const image = new Image();
+    image.src = RSART[k];
+    RSIMG[k] = image;
   });
 });
 const rsImg = k => {
@@ -121,32 +121,32 @@ let playMatchEffect = (n, o) => {
   HAP = k => {
     hitFeel && hitFeel(k);
   };
-const geo = S => {
+const geo = state => {
   if (innerWidth > innerHeight) {
-    let vis = S.H;
+    let vis = state.H;
     attempt(() => {
-      const cv = document.getElementById('arccv');
-      vis = Math.min(S.H, (innerHeight - cv.getBoundingClientRect().top) / ARS.k);
+      const canvas = document.getElementById('arccv');
+      vis = Math.min(state.H, (innerHeight - canvas.getBoundingClientRect().top) / ARS.k);
     });
     const k = vis / 100;
     return { rot: 0, W: 100 / k, k };
   }
-  return { rot: 1, W: S.H, k: 1 };
+  return { rot: 1, W: state.H, k: 1 };
 };
-const toL = (S, p) => {
-  const G = geo(S);
-  return G.rot ? { x: p.y, y: 100 - p.x } : { x: p.x / G.k, y: p.y / G.k };
+const toL = (state, p) => {
+  const geometry = geo(state);
+  return geometry.rot ? { x: p.y, y: 100 - p.x } : { x: p.x / geometry.k, y: p.y / geometry.k };
 };
-const T = (b, s, x, y, sz, col, al, sh) => {
-  b.font = `${sz}px PS2P`;
-  b.textAlign = al || 'left';
-  b.textBaseline = 'middle';
+const T = (ctx, s, x, y, sz, col, al, sh) => {
+  ctx.font = `${sz}px PS2P`;
+  ctx.textAlign = al || 'left';
+  ctx.textBaseline = 'middle';
   if (sh) {
-    b.fillStyle = sh;
-    b.fillText(s, Math.round(x) + 1, Math.round(y) + 1);
+    ctx.fillStyle = sh;
+    ctx.fillText(s, Math.round(x) + 1, Math.round(y) + 1);
   }
-  b.fillStyle = col;
-  b.fillText(s, Math.round(x), Math.round(y));
+  ctx.fillStyle = col;
+  ctx.fillText(s, Math.round(x), Math.round(y));
 };
 const abbr = n =>
   String(n || 'YOU')
@@ -154,22 +154,22 @@ const abbr = n =>
     .trim()
     .slice(0, 3)
     .toUpperCase() || 'YOU';
-const dirOf = (S, t) => ((t === 0) === (S.half === 1) ? 1 : -1),
-  goalX = (S, t) => (dirOf(S, t) > 0 ? L : 0);
-const VWm = S => S.FBW / S.PPM;
-const HOME = (S, p, bx, by, A) => {
-  const d = dirOf(S, p.t),
-    own = d > 0 ? 0 : L;
-  if (p.r === 'G') return [own + d * p.fx0 * L, p.fy0 * WD];
-  const att = p.t === A;
+const dirOf = (state, attacking) => ((attacking === 0) === (state.half === 1) ? 1 : -1),
+  goalX = (state, attacking) => (dirOf(state, attacking) > 0 ? L : 0);
+const VWm = state => state.FBW / state.PPM;
+const HOME = (state, player, bx, by, attacking) => {
+  const direction = dirOf(state, player.t),
+    own = direction > 0 ? 0 : L;
+  if (player.r === 'G') return [own + direction * player.fx0 * L, player.fy0 * WD];
+  const att = player.t === attacking;
   let hx =
       bx -
-      d * (att ? 3 : 13) +
-      d * (p.fx0 - 0.37) * L * 0.72 +
-      (att ? d * (p.r === 'F' ? 9 : p.r === 'M' ? 3 : -2) : 0),
-    hy = MID + (p.fy0 - 0.5) * WD * 0.74 + (by - MID) * 0.38;
-  if (d > 0) hx = Math.max(hx, own + 5 + p.fx0 * 20);
-  else hx = Math.min(hx, own - 5 - p.fx0 * 20);
+      direction * (att ? 3 : 13) +
+      direction * (player.fx0 - 0.37) * L * 0.72 +
+      (att ? direction * (player.r === 'F' ? 9 : player.r === 'M' ? 3 : -2) : 0),
+    hy = MID + (player.fy0 - 0.5) * WD * 0.74 + (by - MID) * 0.38;
+  if (direction > 0) hx = Math.max(hx, own + 5 + player.fx0 * 20);
+  else hx = Math.min(hx, own - 5 - player.fx0 * 20);
   return [clamp(hx, 3, L - 3), clamp(hy, 3, WD - 3)];
 };
 Z.how =
@@ -187,56 +187,56 @@ Z.rules = [
 ];
 /* sprites */
 const SC = {};
-function spr(kit, sk, hr, fr, flip, gk) {
-  const key = kit.join() + sk + hr + fr + (flip ? 1 : 0) + (gk ? 1 : 0);
+function spr(kit, skin, hr, fr, flip, gk) {
+  const key = kit.join() + skin + hr + fr + (flip ? 1 : 0) + (gk ? 1 : 0);
   if (SC[key]) return SC[key];
-  const o = document.createElement('canvas');
-  o.width = 8;
-  o.height = 14;
-  const c = o.getContext('2d');
+  const canvas = document.createElement('canvas');
+  canvas.width = 8;
+  canvas.height = 14;
+  const ctx = canvas.getContext('2d');
   const px = (x, y, col, w, h) => {
-    c.fillStyle = col;
-    c.fillRect(flip ? 8 - x - (w || 1) : x, y, w || 1, h || 1);
+    ctx.fillStyle = col;
+    ctx.fillRect(flip ? 8 - x - (w || 1) : x, y, w || 1, h || 1);
   };
   const sh = gk ? '#2E2E2E' : kit[0],
     st = gk ? '#2E2E2E' : kit[1],
-    so = gk ? '#2E2E2E' : kit[2];
+    socks = gk ? '#2E2E2E' : kit[2];
   px(2, 0, hr, 4, 1);
   px(2, 1, hr, 1, 1);
-  px(3, 1, sk, 3, 2);
-  px(2, 2, sk, 1, 1);
+  px(3, 1, skin, 3, 2);
+  px(2, 2, skin, 1, 1);
   px(5, 1, hr, 1, 1);
   px(2, 3, sh, 4, 4);
   px(3, 3, gk ? '#555' : kit[1], 2, 1);
-  px(1, 4, fr === 2 ? sk : sh, 1, 2);
-  px(6, 4, fr === 1 ? sk : sh, 1, 2);
-  px(1, 6, sk);
-  px(6, 6, sk);
+  px(1, 4, fr === 2 ? skin : sh, 1, 2);
+  px(6, 4, fr === 1 ? skin : sh, 1, 2);
+  px(1, 6, skin);
+  px(6, 6, skin);
   px(4, 3, 'rgba(0,0,0,.15)');
   px(2, 7, st, 4, 2);
   if (fr === 0) {
-    px(2, 9, sk, 1, 2);
-    px(5, 9, sk, 1, 2);
-    px(2, 11, so, 1, 2);
-    px(5, 11, so, 1, 2);
+    px(2, 9, skin, 1, 2);
+    px(5, 9, skin, 1, 2);
+    px(2, 11, socks, 1, 2);
+    px(5, 11, socks, 1, 2);
     px(2, 13, '#111', 2, 1);
     px(5, 13, '#111', 2, 1);
   } else if (fr === 1) {
-    px(2, 9, sk, 1, 2);
-    px(5, 9, sk, 1, 1);
-    px(6, 10, so, 1, 2);
-    px(1, 11, so, 1, 2);
+    px(2, 9, skin, 1, 2);
+    px(5, 9, skin, 1, 1);
+    px(6, 10, socks, 1, 2);
+    px(1, 11, socks, 1, 2);
     px(1, 13, '#111', 2, 1);
     px(6, 12, '#111', 2, 1);
   } else {
-    px(5, 9, sk, 1, 2);
-    px(2, 9, sk, 1, 1);
-    px(1, 10, so, 1, 2);
-    px(6, 11, so, 1, 2);
+    px(5, 9, skin, 1, 2);
+    px(2, 9, skin, 1, 1);
+    px(1, 10, socks, 1, 2);
+    px(6, 11, socks, 1, 2);
     px(6, 13, '#111', 2, 1);
     px(1, 12, '#111', 2, 1);
   }
-  return (SC[key] = o);
+  return (SC[key] = canvas);
 }
 /* pitch cache */
 let PC = null,
@@ -247,43 +247,43 @@ function pitch(PPM) {
   PCk = key;
   const w = Math.round((L + 2 * MX) * PPM),
     h = Math.round((WD + 2 * MY) * PPM * SQ),
-    o = document.createElement('canvas');
-  o.width = w;
-  o.height = h;
-  const c = o.getContext('2d');
-  c.imageSmoothingEnabled = false;
-  const X = x => Math.round((x + MX) * PPM),
-    Y = y => Math.round((y + MY) * PPM * SQ);
-  c.fillStyle = '#2E8F1E';
-  c.fillRect(0, 0, w, h);
-  c.save();
-  c.beginPath();
-  c.rect(X(-7), Y(-2.2), X(L + 7) - X(-7), Y(WD + 3) - Y(-2.2));
-  c.clip();
+    canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const toX = x => Math.round((x + MX) * PPM),
+    toY = y => Math.round((y + MY) * PPM * SQ);
+  ctx.fillStyle = '#2E8F1E';
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(toX(-7), toY(-2.2), toX(L + 7) - toX(-7), toY(WD + 3) - toY(-2.2));
+  ctx.clip();
   for (let r = 80, i = 0; r > 0; r -= 4.4, i++) {
-    c.fillStyle = i % 2 ? '#3FAE29' : '#48BC30';
-    c.beginPath();
-    c.ellipse(X(L / 2), Y(MID), r * PPM, r * PPM * SQ, 0, 0, 7);
-    c.fill();
+    ctx.fillStyle = i % 2 ? '#3FAE29' : '#48BC30';
+    ctx.beginPath();
+    ctx.ellipse(toX(L / 2), toY(MID), r * PPM, r * PPM * SQ, 0, 0, 7);
+    ctx.fill();
   }
-  c.restore();
+  ctx.restore();
   /* crowd and ad boards along the far touchline */
-  c.fillStyle = '#5B4636';
-  c.fillRect(0, 0, w, Y(-4.6));
+  ctx.fillStyle = '#5B4636';
+  ctx.fillRect(0, 0, w, toY(-4.6));
   let s = 11;
   const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const CI = rsImg('crowd');
   if (CI) {
-    const hh = Y(-4.6),
+    const hh = toY(-4.6),
       ww = Math.round((CI.width * hh) / CI.height);
-    for (let x = 0; x < w; x += ww) c.drawImage(CI, x, 0, ww, hh);
-    c.fillStyle = 'rgba(0,0,0,.18)';
-    c.fillRect(0, 0, w, hh);
+    for (let x = 0; x < w; x += ww) ctx.drawImage(CI, x, 0, ww, hh);
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.fillRect(0, 0, w, hh);
   } else
-    for (let y = 2; y < Y(-5.2); y += 3)
+    for (let y = 2; y < toY(-5.2); y += 3)
       for (let x = y % 6 ? 1 : 0; x < w; x += 3) {
         const r = R();
-        c.fillStyle =
+        ctx.fillStyle =
           r < 0.16
             ? '#E9E2D0'
             : r < 0.3
@@ -297,91 +297,91 @@ function pitch(PPM) {
                     : r < 0.7
                       ? '#E8A0B4'
                       : '#7A6250';
-        c.fillRect(x, y, 2, 2);
+        ctx.fillRect(x, y, 2, 2);
       }
-  c.fillStyle = '#2A2F3A';
-  c.fillRect(0, Y(-4.6), w, Y(-2.6) - Y(-4.6));
+  ctx.fillStyle = '#2A2F3A';
+  ctx.fillRect(0, toY(-4.6), w, toY(-2.6) - toY(-4.6));
   for (let x = 0, i = 0; x < w; x += Math.round(16 * PPM), i++) {
-    c.fillStyle = i % 2 ? '#C81E3A' : '#1E3A8A';
-    c.fillRect(x, Y(-4.4), Math.round(16 * PPM) - 2, Y(-2.8) - Y(-4.4));
-    c.font = '6px PS2P';
-    c.textBaseline = 'middle';
-    c.textAlign = 'center';
-    c.fillStyle = '#fff';
-    c.fillText(
+    ctx.fillStyle = i % 2 ? '#C81E3A' : '#1E3A8A';
+    ctx.fillRect(x, toY(-4.4), Math.round(16 * PPM) - 2, toY(-2.8) - toY(-4.4));
+    ctx.font = '6px PS2P';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(
       i % 3 === 0 ? 'LAVI GAMES' : i % 3 === 1 ? 'GOAL!' : 'PLAY TOGETHER',
       x + 8 * PPM,
-      Math.round((Y(-4.4) + Y(-2.8)) / 2) + 1,
+      Math.round((toY(-4.4) + toY(-2.8)) / 2) + 1,
     );
   }
-  c.fillStyle = '#8A6A4A';
-  c.fillRect(0, Y(WD + 3), w, h - Y(WD + 3));
-  c.fillStyle = '#2E8F1E';
-  c.fillRect(0, Y(WD + 2.2), w, Y(WD + 3) - Y(WD + 2.2));
+  ctx.fillStyle = '#8A6A4A';
+  ctx.fillRect(0, toY(WD + 3), w, h - toY(WD + 3));
+  ctx.fillStyle = '#2E8F1E';
+  ctx.fillRect(0, toY(WD + 2.2), w, toY(WD + 3) - toY(WD + 2.2));
   /* lines */
-  c.strokeStyle = '#F2F7EE';
-  c.lineWidth = Math.max(1, Math.round(PPM * 0.14));
+  ctx.strokeStyle = '#F2F7EE';
+  ctx.lineWidth = Math.max(1, Math.round(PPM * 0.14));
   const ln = (a, b, cc, d) => {
-    c.beginPath();
-    c.moveTo(X(a), Y(b));
-    c.lineTo(X(cc), Y(d));
-    c.stroke();
+    ctx.beginPath();
+    ctx.moveTo(toX(a), toY(b));
+    ctx.lineTo(toX(cc), toY(d));
+    ctx.stroke();
   };
-  c.strokeRect(X(0), Y(0), X(L) - X(0), Y(WD) - Y(0));
+  ctx.strokeRect(toX(0), toY(0), toX(L) - toX(0), toY(WD) - toY(0));
   ln(L / 2, 0, L / 2, WD);
-  c.beginPath();
-  c.ellipse(X(L / 2), Y(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
-  c.stroke();
+  ctx.beginPath();
+  ctx.ellipse(toX(L / 2), toY(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
+  ctx.stroke();
   [
     [0, 1],
     [L, -1],
-  ].forEach(([gx, s]) => {
-    c.strokeRect(
-      Math.min(X(gx), X(gx + s * 16.5)),
-      Y(MID - 20.16),
-      Math.abs(X(gx + s * 16.5) - X(gx)),
-      Y(MID + 20.16) - Y(MID - 20.16),
+  ].forEach(([gx, side]) => {
+    ctx.strokeRect(
+      Math.min(toX(gx), toX(gx + side * 16.5)),
+      toY(MID - 20.16),
+      Math.abs(toX(gx + side * 16.5) - toX(gx)),
+      toY(MID + 20.16) - toY(MID - 20.16),
     );
-    c.strokeRect(
-      Math.min(X(gx), X(gx + s * 5.5)),
-      Y(MID - 9.16),
-      Math.abs(X(gx + s * 5.5) - X(gx)),
-      Y(MID + 9.16) - Y(MID - 9.16),
+    ctx.strokeRect(
+      Math.min(toX(gx), toX(gx + side * 5.5)),
+      toY(MID - 9.16),
+      Math.abs(toX(gx + side * 5.5) - toX(gx)),
+      toY(MID + 9.16) - toY(MID - 9.16),
     );
-    c.fillStyle = '#F2F7EE';
-    c.fillRect(X(gx + s * 11) - 1, Y(MID) - 1, 3, 2);
-    c.beginPath();
-    c.ellipse(
-      X(gx + s * 11),
-      Y(MID),
+    ctx.fillStyle = '#F2F7EE';
+    ctx.fillRect(toX(gx + side * 11) - 1, toY(MID) - 1, 3, 2);
+    ctx.beginPath();
+    ctx.ellipse(
+      toX(gx + side * 11),
+      toY(MID),
       9.15 * PPM,
       9.15 * PPM * SQ,
       0,
-      s > 0 ? -0.93 : Math.PI - 0.93,
-      s > 0 ? 0.93 : Math.PI + 0.93,
+      side > 0 ? -0.93 : Math.PI - 0.93,
+      side > 0 ? 0.93 : Math.PI + 0.93,
     );
-    c.save();
-    c.beginPath();
-    c.rect(s > 0 ? X(gx + 16.5) : 0, 0, s > 0 ? w : X(gx - 16.5), h);
-    c.clip();
-    c.beginPath();
-    c.ellipse(X(gx + s * 11), Y(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
-    c.stroke();
-    c.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(side > 0 ? toX(gx + 16.5) : 0, 0, side > 0 ? w : toX(gx - 16.5), h);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.ellipse(toX(gx + side * 11), toY(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
+    ctx.stroke();
+    ctx.restore();
   });
-  c.fillStyle = '#F2F7EE';
-  c.fillRect(X(L / 2) - 1, Y(MID) - 1, 3, 2);
+  ctx.fillStyle = '#F2F7EE';
+  ctx.fillRect(toX(L / 2) - 1, toY(MID) - 1, 3, 2);
   [
     [0, 0],
     [L, 0],
     [0, WD],
     [L, WD],
   ].forEach(([x, y]) => {
-    c.fillStyle = '#ddd';
-    c.fillRect(X(x), Y(y) - Math.round(PPM * 1.3), 1, Math.round(PPM * 1.3));
-    c.fillStyle = '#E4002B';
-    c.fillRect(X(x) + 1, Y(y) - Math.round(PPM * 1.3), 4, 3);
+    ctx.fillStyle = '#ddd';
+    ctx.fillRect(toX(x), toY(y) - Math.round(PPM * 1.3), 1, Math.round(PPM * 1.3));
+    ctx.fillStyle = '#E4002B';
+    ctx.fillRect(toX(x) + 1, toY(y) - Math.round(PPM * 1.3), 4, 3);
   });
-  return (PC = o);
+  return (PC = canvas);
 }
 /* state */

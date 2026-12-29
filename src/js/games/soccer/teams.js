@@ -1,5 +1,5 @@
 /* Retro Soccer: teams, kick-off and what a finger does */
-const mkTeam = (S, t, kit, names, str) =>
+const mkTeam = (state, t, kit, names, str) =>
   FORM.map((f, i) => ({
     i: t * 11 + i,
     t,
@@ -26,32 +26,32 @@ const mkTeam = (S, t, kit, names, str) =>
     off: 0,
     kit,
   }));
-Z.init = function (S) {
-  this.view(S);
+Z.init = function (state) {
+  this.view(state);
   let cfg = ARS && ARS.rsm;
   cfg = cfg || { mode: 'quick' };
-  S.cfg = cfg;
-  S.tv = !!cfg.tv;
-  S.live = cfg.mode === 'live';
+  state.cfg = cfg;
+  state.tv = !!cfg.tv;
+  state.live = cfg.mode === 'live';
   const my = cfg.my || { name: cfg.myName || nameOf(me) || 'Tampa Bay', kit: KITK.get().k, str: 3 },
-    op = cfg.op || { name: 'Harbor Town', kit: 1, str: 3 };
-  if (op.kit === my.kit) op.kit = (my.kit + 1) % KITS.length;
-  S.M = { my, op, sc: [0, 0], label: cfg.label || '', playoff: 0 };
-  S.half = 1;
-  S.min = 0;
-  S.ci = 0;
-  S.ph = 'intro';
-  S.gr = S.t;
-  S.res = null;
-  S.rp = 0;
-  S.frs = [];
-  S.tk = null;
-  S.hum = S.live || (S.tv && cfg.mode === 'vs') ? [1, 1] : [1, 0];
-  S.me = S.live && cfg.role === 'guest' ? 1 : 0;
-  S.wx = S.live && cfg.role === 'guest' ? null : wxPick(cfg.wx);
-  S.cards = [0, 0];
-  S.stat = { sh: [0, 0], ot: [0, 0], tk: [0, 0] };
-  S.pens = null;
+    club = cfg.op || { name: 'Harbor Town', kit: 1, str: 3 };
+  if (club.kit === my.kit) club.kit = (my.kit + 1) % KITS.length;
+  state.M = { my, op: club, sc: [0, 0], label: cfg.label || '', playoff: 0 };
+  state.half = 1;
+  state.min = 0;
+  state.ci = 0;
+  state.ph = 'intro';
+  state.gr = state.t;
+  state.res = null;
+  state.rp = 0;
+  state.frs = [];
+  state.tk = null;
+  state.hum = state.live || (state.tv && cfg.mode === 'vs') ? [1, 1] : [1, 0];
+  state.me = state.live && cfg.role === 'guest' ? 1 : 0;
+  state.wx = state.live && cfg.role === 'guest' ? null : wxPick(cfg.wx);
+  state.cards = [0, 0];
+  state.stat = { sh: [0, 0], ot: [0, 0], tk: [0, 0] };
+  state.pens = null;
   const sh = (a, s) => {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -60,86 +60,88 @@ Z.init = function (S) {
     }
     return a;
   };
-  const nm = sh(NM, S.rnd);
-  S.P = mkTeam(S, 0, KITS[my.kit], nm.slice(0, 11), my.str || 3).concat(
-    mkTeam(S, 1, KITS[op.kit], nm.slice(11, 22), op.str || 3),
+  const nm = sh(NM, state.rnd);
+  state.P = mkTeam(state, 0, KITS[my.kit], nm.slice(0, 11), my.str || 3).concat(
+    mkTeam(state, 1, KITS[club.kit], nm.slice(11, 22), club.str || 3),
   );
   if (cfg.myNames)
-    cfg.myNames.forEach((n, i) => {
-      if (S.P[i]) S.P[i].nm = n;
+    cfg.myNames.forEach((myName, i) => {
+      if (state.P[i]) state.P[i].nm = myName;
     });
   /* the chances: 5 each, shuffled, minutes go up; a stronger team gets an extra one */
-  const d = (my.str || 3) - (op.str || 3);
-  let L0 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1];
-  if (!S.live && d >= 1) L0.push(0);
-  if (!S.live && d <= -1) L0.push(1);
-  if (S.live || S.tv) L0 = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1];
-  const seq = S.live || S.tv ? L0 : sh(L0, S.rnd);
-  const n = seq.length;
-  S.list = seq.map((t, i) => ({
+  const d = (my.str || 3) - (club.str || 3);
+  let lineup = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1];
+  if (!state.live && d >= 1) lineup.push(0);
+  if (!state.live && d <= -1) lineup.push(1);
+  if (state.live || state.tv) lineup = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1];
+  const seq = state.live || state.tv ? lineup : sh(lineup, state.rnd);
+  const count = seq.length;
+  state.list = seq.map((t, i) => ({
     t,
-    min: Math.round((i < n / 2 ? 3 + (i * 40) / (n / 2) : 48 + ((i - n / 2) * 40) / (n / 2)) + S.rnd() * 6),
-    k: S.rnd() < 0.14 ? 'fk' : S.rnd() < 0.1 ? 'corner' : 'open',
+    min: Math.round(
+      (i < count / 2 ? 3 + (i * 40) / (count / 2) : 48 + ((i - count / 2) * 40) / (count / 2)) + state.rnd() * 6,
+    ),
+    k: state.rnd() < 0.14 ? 'fk' : state.rnd() < 0.1 ? 'corner' : 'open',
   }));
-  S.ball = { x: L / 2, y: MID, z: 0, vx: 0, vy: 0, vz: 0, o: -1, lt: 0, kt: 0, kp: -1 };
-  S.cam = { x: L / 2, y: MID };
-  S.sel = [-1, -1];
-  S.in = [{}, {}];
-  S.aimT = 0;
-  S.hint = 0;
-  if (S.live) {
-    S.ph = 'lobby';
-    this.liveInit?.(S);
+  state.ball = { x: L / 2, y: MID, z: 0, vx: 0, vy: 0, vz: 0, o: -1, lt: 0, kt: 0, kp: -1 };
+  state.cam = { x: L / 2, y: MID };
+  state.sel = [-1, -1];
+  state.in = [{}, {}];
+  state.aimT = 0;
+  state.hint = 0;
+  if (state.live) {
+    state.ph = 'lobby';
+    this.liveInit?.(state);
   }
 };
 Z.hud = null;
 /* place everyone for a chance */
-Z.place = function (S) {
-  const ch = S.ch,
-    A = ch.t,
-    D = 1 - A,
-    dA = dirOf(S, A),
-    gA = goalX(S, A);
+Z.place = function (state) {
+  const character = state.ch,
+    attacking = character.t,
+    D = 1 - attacking,
+    attackDirection = dirOf(state, attacking),
+    goalLine = goalX(state, attacking);
   let bx, by;
-  if (ch.k === 'corner') {
-    bx = gA - dA * 0.6;
-    by = S.rnd() < 0.5 ? 0.6 : WD - 0.6;
-  } else if (ch.k === 'fk') {
-    bx = gA - dA * (19 + S.rnd() * 9);
-    by = MID + (S.rnd() - 0.5) * 24;
+  if (character.k === 'corner') {
+    bx = goalLine - attackDirection * 0.6;
+    by = state.rnd() < 0.5 ? 0.6 : WD - 0.6;
+  } else if (character.k === 'fk') {
+    bx = goalLine - attackDirection * (19 + state.rnd() * 9);
+    by = MID + (state.rnd() - 0.5) * 24;
   } else {
-    bx = gA - dA * (38 + S.rnd() * 24);
-    by = 10 + S.rnd() * (WD - 20);
+    bx = goalLine - attackDirection * (38 + state.rnd() * 24);
+    by = 10 + state.rnd() * (WD - 20);
   }
-  S.P.forEach(p => {
-    const d = dirOf(S, p.t);
-    let [hx, hy] = HOME(S, p, bx, by, A);
-    if (ch.k !== 'open' && p.t === A && p.r !== 'G' && p.r !== 'D') {
-      hx = gA - dA * (7 + S.rnd() * 9);
-      hy = MID + (S.rnd() - 0.5) * 20;
+  state.P.forEach(p => {
+    const direction = dirOf(state, p.t);
+    let [hx, hy] = HOME(state, p, bx, by, attacking);
+    if (character.k !== 'open' && p.t === attacking && p.r !== 'G' && p.r !== 'D') {
+      hx = goalLine - attackDirection * (7 + state.rnd() * 9);
+      hy = MID + (state.rnd() - 0.5) * 20;
     }
-    if (ch.k !== 'open' && p.t === D && p.r !== 'G') {
-      hx = gA - dA * (4 + S.rnd() * 11);
-      hy = MID + (S.rnd() - 0.5) * 24;
+    if (character.k !== 'open' && p.t === D && p.r !== 'G') {
+      hx = goalLine - attackDirection * (4 + state.rnd() * 11);
+      hy = MID + (state.rnd() - 0.5) * 24;
     }
     p.x = clamp(hx, 1, L - 1);
     p.y = clamp(hy, 1, WD - 1);
     p.vx = p.vy = 0;
     p.sl = 0;
     p.dn = 0;
-    p.fa = d;
+    p.fa = direction;
     p.hx = p.x;
     p.hy = p.y;
   });
-  S.P.filter(p => p.off).forEach(p => {
+  state.P.filter(p => p.off).forEach(p => {
     p.x = -30;
     p.y = -30;
   });
-  if (ch.k === 'fk') {
-    const w = S.P.filter(p => p.t === D && p.r !== 'G' && !p.off)
+  if (character.k === 'fk') {
+    const w = state.P.filter(p => p.t === D && p.r !== 'G' && !p.off)
       .sort((a, b) => hyp(a.x - bx, a.y - by) - hyp(b.x - bx, b.y - by))
       .slice(0, 4);
-    const ux = gA - bx,
+    const ux = goalLine - bx,
       uy = MID - by,
       ul = hyp(ux, uy) || 1;
     w.forEach((p, i) => {
@@ -148,121 +150,127 @@ Z.place = function (S) {
       p.wall = 1;
     });
   }
-  const att = S.P.filter(p => p.t === A && !p.off && p.r !== 'G').sort(
+  const att = state.P.filter(p => p.t === attacking && !p.off && p.r !== 'G').sort(
     (a, b) => hyp(a.x - bx, a.y - by) - hyp(b.x - bx, b.y - by),
   )[0];
-  att.x = bx - dA * 0.7;
+  att.x = bx - attackDirection * 0.7;
   att.y = by;
-  S.ball = { x: bx, y: by, z: 0, vx: 0, vy: 0, vz: 0, o: att.i, lt: A, kt: S.t, kp: att.i };
-  S.setp = ch.k !== 'open' ? ch.k : null;
-  S.cam = { x: clamp(bx + dA * 10, VWm(S) / 2 - MX + 2, L + MX - 2 - VWm(S) / 2), y: clamp(by, 8, WD - 8) };
-  S.frs = [];
-  S.sel = [-1, -1];
-  S.shot = null;
-  S.tg = null;
-  S.posT = [0, 0];
-  S.chT = 0;
-  S.in = [{}, {}];
-  S.gk = [0, 0];
+  state.ball = { x: bx, y: by, z: 0, vx: 0, vy: 0, vz: 0, o: att.i, lt: attacking, kt: state.t, kp: att.i };
+  state.setp = character.k !== 'open' ? character.k : null;
+  state.cam = {
+    x: clamp(bx + attackDirection * 10, VWm(state) / 2 - MX + 2, L + MX - 2 - VWm(state) / 2),
+    y: clamp(by, 8, WD - 8),
+  };
+  state.frs = [];
+  state.sel = [-1, -1];
+  state.shot = null;
+  state.tg = null;
+  state.posT = [0, 0];
+  state.chT = 0;
+  state.in = [{}, {}];
+  state.gk = [0, 0];
 };
 /* input */
-Z.view = function (S) {
-  const G = geo(S),
-    FBW = Math.round(G.W * PX);
-  S.FBW = FBW;
-  S.PPM = BH / (62 * SQ);
+Z.view = function (state) {
+  const geometry = geo(state),
+    FBW = Math.round(geometry.W * PX);
+  state.FBW = FBW;
+  state.PPM = BH / (62 * SQ);
   return { W: FBW };
 };
-Z.toB = function (S, p) {
-  const l = toL(S, p);
+Z.toB = function (state, p) {
+  const l = toL(state, p);
   return { bx: l.x * PX, by: l.y * PX };
 };
-Z.toW = function (S, b) {
-  return { X: (b.bx - S.FBW / 2) / S.PPM + S.cam.x, Y: (b.by - BH * 0.55) / (S.PPM * SQ) + S.cam.y };
+Z.toW = function (state, b) {
+  return {
+    X: (b.bx - state.FBW / 2) / state.PPM + state.cam.x,
+    Y: (b.by - BH * 0.55) / (state.PPM * SQ) + state.cam.y,
+  };
 };
-Z.down = function (S, p) {
-  const b = this.toB(S, p);
-  if (S.net && S.net.role === 'guest') return this.gEv(S, 'd', b);
-  this.hIn(S, S.me, 'd', b, performance.now() / 1000);
+Z.down = function (state, p) {
+  const b = this.toB(state, p);
+  if (state.net && state.net.role === 'guest') return this.gEv(state, 'd', b);
+  this.hIn(state, state.me, 'd', b, performance.now() / 1000);
 };
-Z.move = function (S, p) {
-  const b = this.toB(S, p);
-  if (S.net && S.net.role === 'guest') return this.gEv(S, 'm', b);
-  this.hIn(S, S.me, 'm', b, performance.now() / 1000);
+Z.move = function (state, p) {
+  const b = this.toB(state, p);
+  if (state.net && state.net.role === 'guest') return this.gEv(state, 'm', b);
+  this.hIn(state, state.me, 'm', b, performance.now() / 1000);
 };
-Z.up = function (S, p) {
-  const b = this.toB(S, p);
-  if (S.net && S.net.role === 'guest') return this.gEv(S, 'u', b);
-  this.hIn(S, S.me, 'u', b, performance.now() / 1000);
+Z.up = function (state, p) {
+  const b = this.toB(state, p);
+  if (state.net && state.net.role === 'guest') return this.gEv(state, 'u', b);
+  this.hIn(state, state.me, 'u', b, performance.now() / 1000);
 };
 const PAUSE_X = W => Math.round(W * 0.5) + 60;
 /*
  * one handler for both phones (and the TV pads): t = which team is touching, b = point in screen
  * pixels, rt = that phone's clock
  */
-Z.fingerIn = function (S, t, k, b, rt, wp) {
-  const I = S.in[t],
-    W = S.FBW;
+Z.fingerIn = function (state, t, k, finger, rt, wp) {
+  const input = state.in[t],
+    wrap = state.FBW;
   if (k === 'd') {
-    if (S.paused) {
-      S.paused = 0;
+    if (state.paused) {
+      state.paused = 0;
       return;
     }
-    if (!S.live && !S.tv && b.by < 24 && Math.abs(b.bx - PAUSE_X(W)) < 22 && S.ph !== 'ft') {
-      S.paused = 1;
+    if (!state.live && !state.tv && finger.by < 24 && Math.abs(finger.bx - PAUSE_X(wrap)) < 22 && state.ph !== 'ft') {
+      state.paused = 1;
       return;
     }
-    if (S.rp && S._rp) {
-      this.rpEnd(S);
+    if (state.rp && state._rp) {
+      this.rpEnd(state);
       return;
     }
-    if (S.ph === 'intro') {
-      if (S.t - S.gr > 0.5) this.nextChance(S);
+    if (state.ph === 'intro') {
+      if (state.t - state.gr > 0.5) this.nextChance(state);
       return;
     }
-    if (S.ph === 'pen') {
-      this.penIn(S, t, b);
+    if (state.ph === 'pen') {
+      this.penIn(state, t, finger);
       return;
     }
-    if (S.ph !== 'play') return;
-    const tap2 = I.lt && rt - I.lt < 0.32 && I.lw < 10;
-    I.d = { bx: b.bx, by: b.by, rt };
-    I.c = { bx: b.bx, by: b.by };
-    I.lt = rt;
-    I.lw = 99;
-    if (tap2 && this.hasBall(S, t)) {
-      I.d = null;
-      this.quickShot(S, t);
+    if (state.ph !== 'play') return;
+    const tap2 = input.lt && rt - input.lt < 0.32 && input.lw < 10;
+    input.d = { bx: finger.bx, by: finger.by, rt };
+    input.c = { bx: finger.bx, by: finger.by };
+    input.lt = rt;
+    input.lw = 99;
+    if (tap2 && this.hasBall(state, t)) {
+      input.d = null;
+      this.quickShot(state, t);
       return;
     }
     return;
   }
-  if (!I.d) return;
+  if (!input.d) return;
   if (k === 'm') {
-    I.c = { bx: b.bx, by: b.by };
+    input.c = { bx: finger.bx, by: finger.by };
     return;
   }
   if (k === 'u') {
-    if (S.tip && S.t - S.tip.t > 0.6) S.tip = null;
-    I.c = { bx: b.bx, by: b.by };
-    const A0 = S.ph === 'play' && this.hasBall(S, t) ? this.aimInfo(S, t) : null;
-    const dx = b.bx - I.d.bx,
-      dy = b.by - I.d.by,
+    if (state.tip && state.t - state.tip.t > 0.6) state.tip = null;
+    input.c = { bx: finger.bx, by: finger.by };
+    const A0 = state.ph === 'play' && this.hasBall(state, t) ? this.aimInfo(state, t) : null;
+    const dx = finger.bx - input.d.bx,
+      dy = finger.by - input.d.by,
       len = hyp(dx, dy),
-      dur = rt - I.d.rt;
-    I.d = null;
-    I.c = null;
-    I.lw = len;
-    if (S.ph !== 'play') return;
-    if (this.hasBall(S, t)) {
+      dur = rt - input.d.rt;
+    input.d = null;
+    input.c = null;
+    input.lw = len;
+    if (state.ph !== 'play') return;
+    if (this.hasBall(state, t)) {
       if (len < 10) {
-        if (dur < 0.3 && !S.tv) {
-          const w = wp && wp.X != null ? wp : this.toW(S, b),
-            c = S.P[S.ball.o];
+        if (dur < 0.3 && !state.tv) {
+          const w = wp && wp.X != null ? wp : this.toW(state, finger),
+            carrier = state.P[state.ball.o];
           let q = null,
             bd = 3.6;
-          S.P.forEach(o => {
-            if (o.t !== t || o === c || o.off || o.r === 'G') return;
+          state.P.forEach(o => {
+            if (o.t !== t || o === carrier || o.off || o.r === 'G') return;
             const d2 = hyp(o.x - w.X, o.y - w.Y);
             if (d2 < bd) {
               bd = d2;
@@ -270,21 +278,21 @@ Z.fingerIn = function (S, t, k, b, rt, wp) {
             }
           });
           if (q) {
-            I.lt = 0;
-            return this.passTo(S, t, q);
+            input.lt = 0;
+            return this.passTo(state, t, q);
           }
         }
         return;
       }
-      if (dur < 0.22 && len < 46) return this.dribble(S, t, dx, dy);
-      return this.kick(S, t, dx, dy, len, A0);
+      if (dur < 0.22 && len < 46) return this.dribble(state, t, dx, dy);
+      return this.kick(state, t, dx, dy, len, A0);
     }
-    if (len > 12 && dur < 0.3) this.slide(S, t, dx, dy);
+    if (len > 12 && dur < 0.3) this.slide(state, t, dx, dy);
   }
 };
-Z.hasBall = (S, t) => {
-  const o = S.ball.o;
-  return o >= 0 && S.P[o].t === t;
+Z.hasBall = (state, t) => {
+  const o = state.ball.o;
+  return o >= 0 && state.P[o].t === t;
 };
 const wdir = (dx, dy) => {
   const x = dx,

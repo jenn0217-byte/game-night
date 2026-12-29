@@ -20,8 +20,8 @@ const LastGames = {
       const text = await kept.text();
       this.shown = room + text;
       return JSON.parse(text);
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
       return null;
     }
   },
@@ -35,8 +35,8 @@ const LastGames = {
       try {
         const box = await this.box();
         if (box) await box.put(this.at(room), new Response(text));
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
     }, 3000);
     return true;

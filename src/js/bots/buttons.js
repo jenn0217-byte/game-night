@@ -1,17 +1,17 @@
 /* bots, games driven through their own buttons (trial) */
 (() => {
-  const B = VB.B;
-  B.life = {
+  const bots = VB.B;
+  bots.life = {
     lv: false,
     think: 1300,
     allow: /^life-(spin|pick|path|ins|stockpick|look-done)$/,
-    wait: g => {
+    wait: game => {
       try {
-        return !!(G.life.busy && G.life.busy(g));
+        return !!(G.life.busy && G.life.busy(game));
       } catch (_) {
         return false;
       }
     },
   };
-  B.mtrain = { think: 1200 };
+  bots.mtrain = { think: 1200 };
 })();

@@ -1,83 +1,83 @@
 /* Mancala: own board, hand sowing, capture / go-again / sweep beats, tie card, reactions */
 window.mancalaPolish = function () {
-  const T = G.mancala;
-  if (!T || T.mancalaPolish) return;
-  T.mancalaPolish = 1;
-  T.ownSent = true;
-  T.fastRes = true;
+  const mancala = G.mancala;
+  if (!mancala || mancala.mancalaPolish) return;
+  mancala.mancalaPolish = 1;
+  mancala.ownSent = true;
+  mancala.fastRes = true;
   attempt(() => (LAYOUT.mancala = {}));
-  const ST = i => i === 6 || i === 13,
+  const isStore = i => i === 6 || i === 13,
     OWN = i => (i <= 6 ? 'p1' : 'p2'),
     STO = p => (p === 'p1' ? 6 : 13),
-    P = () => performance.now();
-  const RM = () => {
+    clock = () => performance.now();
+  const reducedMotion = () => {
     return LESS_MOTION;
   };
-  T.resLine = g => {
+  mancala.resLine = game => {
     const m = me === 'p1' || me === 'p2' ? me : 'p1',
-      o = other(m);
-    return g.winner === 'tie'
-      ? `${g.b[6]} to ${g.b[13]}: a perfect split`
-      : `You ${g.b[STO(m)]} · ${nameOf(o)} ${g.b[STO(o)]}`;
+      opponent = other(m);
+    return game.winner === 'tie'
+      ? `${game.b[6]} to ${game.b[13]}: a perfect split`
+      : `You ${game.b[STO(m)]} · ${nameOf(opponent)} ${game.b[STO(opponent)]}`;
   };
 
   /* sound: small own synth (glass stones, wood store, capture, go again, endings) */
-  const AC = () => {
+  const audio = () => {
     if (SoundState.muted) return null;
     try {
-      const A = sharedAudio();
-      return A;
+      const audio = sharedAudio();
+      return audio;
     } catch (_) {
       return null;
     }
   };
-  const tone = (A, f, t, d, v, type, f2) => {
-    const o = A.createOscillator(),
-      g = A.createGain();
-    o.type = type || 'sine';
-    o.frequency.setValueAtTime(f, t);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(v, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-    o.connect(g);
-    g.connect(A.destination);
-    o.start(t);
-    o.stop(t + d + 0.02);
+  const tone = (audio, f, t, d, v, type, f2) => {
+    const oscillator = audio.createOscillator(),
+      gain = audio.createGain();
+    oscillator.type = type || 'sine';
+    oscillator.frequency.setValueAtTime(f, t);
+    if (f2) oscillator.frequency.exponentialRampToValueAtTime(f2, t + d);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(v, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(t);
+    oscillator.stop(t + d + 0.02);
   };
-  let NZ = null;
-  const noise = (A, t, d, v, lo, hi) => {
-    if (!NZ || NZ.sampleRate !== A.sampleRate) {
-      const n = (A.sampleRate * 0.4) | 0;
-      NZ = A.createBuffer(1, n, A.sampleRate);
-      const c = NZ.getChannelData(0);
-      for (let i = 0; i < n; i++) c[i] = Math.random() * 2 - 1;
+  let noiseBuffer = null;
+  const noise = (audio, t, d, v, lo, hi) => {
+    if (!noiseBuffer || noiseBuffer.sampleRate !== audio.sampleRate) {
+      const n = (audio.sampleRate * 0.4) | 0;
+      noiseBuffer = audio.createBuffer(1, n, audio.sampleRate);
+      const samples = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < n; i++) samples[i] = Math.random() * 2 - 1;
     }
-    const s = A.createBufferSource(),
-      f = A.createBiquadFilter(),
-      g = A.createGain();
-    s.buffer = NZ;
-    f.type = 'bandpass';
-    f.frequency.setValueAtTime(lo, t);
-    if (hi) f.frequency.exponentialRampToValueAtTime(hi, t + d);
-    f.Q.value = 1.2;
-    g.gain.setValueAtTime(v, t);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-    s.connect(f);
-    f.connect(g);
-    g.connect(A.destination);
-    s.start(t);
-    s.stop(t + d + 0.02);
+    const source = audio.createBufferSource(),
+      filter = audio.createBiquadFilter(),
+      gain = audio.createGain();
+    source.buffer = noiseBuffer;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(lo, t);
+    if (hi) filter.frequency.exponentialRampToValueAtTime(hi, t + d);
+    filter.Q.value = 1.2;
+    gain.gain.setValueAtTime(v, t);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.destination);
+    source.start(t);
+    source.stop(t + d + 0.02);
   };
   const SND = {
     tap() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       tone(A, 520, t, 0.06, 0.12, 'triangle', 380);
     },
     drop(k) {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime,
         p = 1 + Math.min(k, 14) * 0.035;
@@ -86,7 +86,7 @@ window.mancalaPolish = function () {
       tone(A, 900 * p, t, 0.05, 0.06, 'triangle');
     },
     store() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       tone(A, 330, t, 0.16, 0.2, 'triangle', 250);
@@ -94,7 +94,7 @@ window.mancalaPolish = function () {
       noise(A, t, 0.05, 0.08, 1800);
     },
     lift() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       for (let i = 0; i < 3; i++) {
@@ -102,7 +102,7 @@ window.mancalaPolish = function () {
       }
     },
     cap() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       noise(A, t, 0.28, 0.16, 600, 3200);
@@ -111,32 +111,32 @@ window.mancalaPolish = function () {
       tone(A, 990, t + 0.52, 0.22, 0.13, 'square');
     },
     again() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       [523, 659, 784, 1047].forEach((f, i) => tone(A, f, t + i * 0.075, 0.16, 0.12, 'triangle'));
     },
     sweep(n) {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       for (let i = 0; i < Math.min(10, n); i++) tone(A, 2100 + Math.random() * 1400, t + i * 0.03, 0.04, 0.05);
       tone(A, 300, t + 0.3, 0.18, 0.18, 'triangle', 240);
     },
     win() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       [523, 659, 784, 1047, 1319].forEach((f, i) => tone(A, f, t + i * 0.09, i === 4 ? 0.5 : 0.18, 0.13, 'triangle'));
     },
     lose() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       [392, 330, 262].forEach((f, i) => tone(A, f, t + i * 0.16, 0.28, 0.12, 'triangle'));
     },
     tie() {
-      const A = AC();
+      const A = audio();
       if (!A) return;
       const t = A.currentTime;
       [523, 523, 659, 659].forEach((f, i) => tone(A, f, t + i * 0.12, 0.2, 0.11, 'triangle'));
@@ -173,56 +173,56 @@ window.mancalaPolish = function () {
 
   /* move script: every step's board, so any re-render mid-move draws the right picture */
   function script(prev, pit, who) {
-    const b = prev.slice(),
-      n = b[pit],
+    const pits = prev.slice(),
+      n = pits[pit],
       steps = [];
     const mySt = STO(who),
       skip = STO(other(who));
-    b[pit] = 0;
-    steps.push({ t: 'lift', pit, n, b: b.slice() });
+    pits[pit] = 0;
+    steps.push({ t: 'lift', pit, n, b: pits.slice() });
     let i = pit,
       left = n;
     while (left > 0) {
       i = (i + 1) % 14;
       if (i === skip) continue;
-      b[i]++;
+      pits[i]++;
       left--;
-      steps.push({ t: 'drop', i, left, b: b.slice() });
+      steps.push({ t: 'drop', i, left, b: pits.slice() });
     }
     const extra = i === mySt,
       mine = who === 'p1' ? [0, 5] : [7, 12];
-    if (!extra && i >= mine[0] && i <= mine[1] && b[i] === 1 && b[12 - i] > 0) {
-      const c = b[12 - i] + 1,
-        o = b[12 - i];
-      b[mySt] += c;
-      b[i] = 0;
-      b[12 - i] = 0;
-      steps.push({ t: 'cap', i, o: 12 - i, on: o, n: c, to: mySt, b: b.slice() });
+    if (!extra && i >= mine[0] && i <= mine[1] && pits[i] === 1 && pits[12 - i] > 0) {
+      const c = pits[12 - i] + 1,
+        pit = pits[12 - i];
+      pits[mySt] += c;
+      pits[i] = 0;
+      pits[12 - i] = 0;
+      steps.push({ t: 'cap', i, o: 12 - i, on: pit, n: c, to: mySt, b: pits.slice() });
     }
-    const s1 = b.slice(0, 6).reduce((a, c) => a + c, 0),
-      s2 = b.slice(7, 13).reduce((a, c) => a + c, 0);
+    const s1 = pits.slice(0, 6).reduce((a, c) => a + c, 0),
+      s2 = pits.slice(7, 13).reduce((a, c) => a + c, 0);
     let done = false;
     if (!s1 || !s2) {
       const fr = [];
       for (let k = 0; k < 14; k++) {
-        if (ST(k) || !b[k]) continue;
-        fr.push({ i: k, n: b[k], to: STO(OWN(k)) });
+        if (isStore(k) || !pits[k]) continue;
+        fr.push({ i: k, n: pits[k], to: STO(OWN(k)) });
       }
       for (let k = 0; k < 6; k++) {
-        b[6] += b[k];
-        b[k] = 0;
-        b[13] += b[7 + k];
-        b[7 + k] = 0;
+        pits[6] += pits[k];
+        pits[k] = 0;
+        pits[13] += pits[7 + k];
+        pits[7 + k] = 0;
       }
       done = true;
-      if (fr.length) steps.push({ t: 'sweep', fr, b: b.slice() });
+      if (fr.length) steps.push({ t: 'sweep', fr, b: pits.slice() });
     }
-    if (extra && !done) steps.push({ t: 'again', to: mySt, b: b.slice() });
-    return { steps, b, extra, done, last: i, cap: steps.find(s => s.t === 'cap') };
+    if (extra && !done) steps.push({ t: 'again', to: mySt, b: pits.slice() });
+    return { steps, b: pits, extra, done, last: i, cap: steps.find(step => step.t === 'cap') };
   }
 
   /* state kept outside ui.g (practice hand-offs wipe ui.g) */
-  let MX = null;
+  let sowing = null;
   const ENDT = {},
     SEEN = {};
   const seenK = id => {
@@ -233,8 +233,8 @@ window.mancalaPolish = function () {
     SEEN[id] = k;
     Visit.set('gn-mx-' + id, String(k));
   };
-  const running = id => MX && MX.id === id && !MX.fin;
-  T.busy = g => !!(g && running(g.id));
+  const running = id => sowing && sowing.id === id && !sowing.fin;
+  mancala.busy = game => !!(game && running(game.id));
 
   /* view */
   const FITD = {};
@@ -242,43 +242,43 @@ window.mancalaPolish = function () {
     return 'gn-mx-fh-' + innerWidth + 'x' + innerHeight;
   };
   let LCAP = '';
-  const capOf = (g, disp, anim) => {
-    const h = capOf0(g, disp, anim),
+  const capOf = (game, disp, anim) => {
+    const h = capOf0(game, disp, anim),
       t = h.replace(/<[^>]+>/g, '');
     const nw = t !== LCAP;
     LCAP = t;
     return nw ? h.replace('mxcap', 'mxcap mxnew') : h;
   };
-  const capOf0 = (g, disp, anim) => {
+  const capOf0 = (game, disp, anim) => {
     const opp = other(me);
     if (anim) {
-      const by = MX.by;
+      const by = sowing.by;
       return by === me
         ? '<span class="tcap go mxcap">Your move</span>'
         : `<span class="tcap mxcap">${esc(nameOf(by))}’s move</span>`;
     }
-    if (g.status === 'done')
-      return g.winner === 'tie'
+    if (game.status === 'done')
+      return game.winner === 'tie'
         ? '<span class="tcap mxcap tie">It’s a tie!</span>'
-        : g.winner === me
+        : game.winner === me
           ? '<span class="tcap win mxcap">You won!</span>'
-          : `<span class="tcap lose mxcap">${esc(nameOf(g.winner))} won!</span>`;
-    return g.turn === me
+          : `<span class="tcap lose mxcap">${esc(nameOf(game.winner))} won!</span>`;
+    return game.turn === me
       ? '<span class="tcap go mxcap">Your turn</span>'
       : `<span class="tcap mxcap">${esc(nameOf(opp))}’s turn</span>`;
   };
-  const noteOf = (g, anim) => {
-    if (anim) return MX.note || '';
-    const m = g.mv,
+  const noteOf = (game, anim) => {
+    if (anim) return sowing.note || '';
+    const m = game.mv,
       myS = STO(me),
       opS = STO(other(me));
-    if (g.status === 'done')
-      return g.winner === 'tie'
-        ? `${g.b[myS]} to ${g.b[opS]}. Nobody loses tonight!`
-        : `Final score ${g.b[myS]} to ${g.b[opS]}`;
+    if (game.status === 'done')
+      return game.winner === 'tie'
+        ? `${game.b[myS]} to ${game.b[opS]}. Nobody loses tonight!`
+        : `Final score ${game.b[myS]} to ${game.b[opS]}`;
     if (!m)
-      return g.turn === me ? 'Tap a glowing pit. Stones travel toward your store.' : `${nm(other(me))} goes first.`;
-    if (practice && g.turn !== me && !m.extra) return `${nm(g.turn)}’s turn…`;
+      return game.turn === me ? 'Tap a glowing pit. Stones travel toward your store.' : `${nm(other(me))} goes first.`;
+    if (practice && game.turn !== me && !m.extra) return `${nm(game.turn)}’s turn…`;
     if (m.by === me)
       return m.extra
         ? 'Last stone in your store. Go again!'
@@ -291,31 +291,31 @@ window.mancalaPolish = function () {
         ? `${nm(m.by)} captured ${m.cap} of your stones`
         : 'Your turn. Tap a glowing pit.';
   };
-  T.view = function (g) {
+  mancala.view = function (game) {
     const opp = other(me),
       bs = me === 'p1' ? 0 : 7,
       os = me === 'p1' ? 7 : 0,
       myS = bs + 6,
       opS = os + 6;
     /* a new move from the other phone (or one opened later) gets replayed */
-    const k = g.mv ? g.mv.k : 0;
-    if (g.mv && !running(g.id) && k > seenK(g.id) && !(MX && MX.id === g.id && MX.k === k)) {
-      if (g.mv.by !== me || practice) queue(g);
-      else setSeen(g.id, k);
+    const k = game.mv ? game.mv.k : 0;
+    if (game.mv && !running(game.id) && k > seenK(game.id) && !(sowing && sowing.id === game.id && sowing.k === k)) {
+      if (game.mv.by !== me || practice) queue(game);
+      else setSeen(game.id, k);
     }
-    const anim = running(g.id),
-      disp = anim ? MX.disp : g.b,
-      can = !anim && g.status === 'active' && g.turn === me,
-      ending = !anim && g.status === 'done' && ENDT[g.id] && P() - ENDT[g.id] < 1500;
+    const anim = running(game.id),
+      disp = anim ? sowing.disp : game.b,
+      can = !anim && game.status === 'active' && game.turn === me,
+      ending = !anim && game.status === 'done' && ENDT[game.id] && clock() - ENDT[game.id] < 1500;
     const pit = i => {
       const n = disp[i],
         mine = i >= bs && i < bs + 6,
-        ok = can && mine && g.b[i] > 0,
-        lst = !anim && g.mv && g.mv.last === i && g.status !== 'done';
+        ok = can && mine && game.b[i] > 0,
+        lst = !anim && game.mv && game.mv.last === i && game.status !== 'done';
       return `<button class="mxp ${OWN(i)}${mine ? ' mine' : ' opp'}${ok ? ' ok' : ''}${lst ? ' last' : ''}" data-i="${i}" ${ok ? `data-act="mancala-go"` : 'disabled'} aria-label="${n} stones"><span class="mxo"><span class="mxs">${stones(n, i)}</span></span><b class="mxn">${n}</b></button>`;
     };
     const store = (i, lab) => {
-      const w = g.status === 'done' && !anim && (g.winner === OWN(i) || g.winner === 'tie');
+      const w = game.status === 'done' && !anim && (game.winner === OWN(i) || game.winner === 'tie');
       return `<div class="mxst ${OWN(i)}${i === myS ? ' mine' : ' opp'}${w ? ' won' : ''}" data-i="${i}"><span class="mxo"><span class="mxs">${stones(disp[i], i, 1)}</span></span><b class="mxn">${disp[i]}</b><small>${lab}</small></div>`;
     };
     let rows = '';
@@ -324,59 +324,59 @@ window.mancalaPolish = function () {
     const v = Saved.get(FHK());
     if (v) fh = ` style="height:${v}px"`;
     const foot =
-      g.status === 'done'
-        ? `<div class="tfoot mxfoot${anim || ending ? '' : ' on'}">${wgAgain(g, '<button class="btn" data-act="mancala-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
+      game.status === 'done'
+        ? `<div class="tfoot mxfoot${anim || ending ? '' : ' on'}">${wgAgain(game, '<button class="btn" data-act="mancala-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : '<div class="tfoot mxfoot"></div>';
-    return `${head('Mancala')}<div class="tsc mxsc"${fh}><div class="thud">${tttAv(me, 'You', '', anim ? MX.by === me : can, `<span class="mcsc1 mxsc1" data-s="${myS}">${disp[myS]}</span>`)}<div class="tmid">${capOf(g, disp, anim)}<small class="tnote">${noteOf(g, anim)}</small></div>${tttAv(opp, nm(opp), '', anim ? MX.by === opp : g.status === 'active' && g.turn === opp, `<span class="mcsc1 mxsc1" data-s="${opS}">${disp[opS]}</span>`)}</div>
+    return `${head('Mancala')}<div class="tsc mxsc"${fh}><div class="thud">${tttAv(me, 'You', '', anim ? sowing.by === me : can, `<span class="mcsc1 mxsc1" data-s="${myS}">${disp[myS]}</span>`)}<div class="tmid">${capOf(game, disp, anim)}<small class="tnote">${noteOf(game, anim)}</small></div>${tttAv(opp, nm(opp), '', anim ? sowing.by === opp : game.status === 'active' && game.turn === opp, `<span class="mcsc1 mxsc1" data-s="${opS}">${disp[opS]}</span>`)}</div>
     <div class="mxbw"><div class="mxbd${can ? ' myturn' : ''}${anim ? ' anim' : ''}">${store(opS, esc(nameOf(opp)) + '’s store')}${rows}${store(myS, 'Your store')}</div></div>${foot}</div>`;
   };
-  T.after = function (g) {
-    attempt(() => wgRmToast(g));
-    const sc = document.querySelector('#view .mxsc');
-    if (!sc) return;
+  mancala.after = function (game) {
+    attempt(() => wgRmToast(game));
+    const element = document.querySelector('#view .mxsc');
+    if (!element) return;
     const fit = () => {
-      const sc = document.querySelector('#view .mxsc');
-      if (!sc) return;
-      const vv = window.visualViewport,
-        vh = vv ? vv.height : innerHeight,
-        top = sc.getBoundingClientRect().top,
+      const element = document.querySelector('#view .mxsc');
+      if (!element) return;
+      const viewport = window.visualViewport,
+        vh = viewport ? viewport.height : innerHeight,
+        top = element.getBoundingClientRect().top,
         pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0,
         h = Math.max(380, Math.floor(vh - top - pb));
-      if (sc.style.height !== h + 'px') {
-        sc.style.height = h + 'px';
+      if (element.style.height !== h + 'px') {
+        element.style.height = h + 'px';
       }
       FITD[FHK()] = 1;
       Saved.set(FHK(), String(h));
     };
-    if (!sc.style.height) fit();
+    if (!element.style.height) fit();
     else if (!FITD[FHK()]) {
       FITD[FHK()] = 1;
       setTimeout(fit, 400);
     }
-    if (g.status === 'done' && !running(g.id) && !ENDT[g.id]) ENDT[g.id] = 1; // opened finished: no beat
-    if (MX && MX.id === g.id && MX.wait && !MX.go) start();
+    if (game.status === 'done' && !running(game.id) && !ENDT[game.id]) ENDT[game.id] = 1; // opened finished: no beat
+    if (sowing && sowing.id === game.id && sowing.wait && !sowing.go) start();
   };
 
   /* taps: the move plays at once on this phone; the save runs alongside */
-  const a0 = T.act;
-  T.act = async function (a, t, g) {
+  const act = mancala.act;
+  mancala.act = async function (a, element, game) {
     if (a === 'mancala-go') {
-      if (!g || g.status !== 'active' || g.turn !== me || running(g.id)) return;
-      const i = +t.dataset.i,
+      if (!game || game.status !== 'active' || game.turn !== me || running(game.id)) return;
+      const i = +element.dataset.i,
         bs = me === 'p1' ? 0 : 7;
-      if (i < bs || i > bs + 5 || !g.b[i]) return;
+      if (i < bs || i > bs + 5 || !game.b[i]) return;
       SND.tap();
       buzz(10);
-      const r = script(g.b, i, me),
-        k = Date.now();
+      const r = script(game.b, i, me),
+        time = Date.now();
       const patch = {
         b: r.b,
         mv: {
-          k,
+          k: time,
           by: me,
           pit: i,
-          prev: g.b,
-          path: r.steps.filter(s => s.t === 'drop').map(s => s.i),
+          prev: game.b,
+          path: r.steps.filter(step => step.t === 'drop').map(step => step.i),
           last: r.last,
           extra: r.extra,
           cap: r.cap ? r.cap.n : 0,
@@ -387,58 +387,58 @@ window.mancalaPolish = function () {
         patch.status = 'done';
         patch.winner = r.b[6] > r.b[13] ? 'p1' : r.b[6] < r.b[13] ? 'p2' : 'tie';
       } else if (!r.extra) patch.turn = other(me);
-      setSeen(g.id, k);
-      MX = {
-        id: g.id,
-        k,
+      setSeen(game.id, time);
+      sowing = {
+        id: game.id,
+        k: time,
         by: me,
         steps: r.steps,
-        disp: g.b.slice(),
+        disp: game.b.slice(),
         si: -1,
         end: patch.status === 'done' ? patch.winner : null,
         note: '',
         wait: 1,
       };
-      t.classList.add('mxpress');
+      element.classList.add('mxpress');
       start();
       try {
-        if (practice || !store.db) await upd(g, patch);
-        else await store.update(g.id, patch);
-      } catch (e) {
-        console.error('mx save', e);
+        if (practice || !store.db) await upd(game, patch);
+        else await store.update(game.id, patch);
+      } catch (error) {
+        console.error('mx save', error);
       }
       return;
     }
-    if (a === 'mancala-again' && g) {
-      const f = other(g.first || g.by);
-      await wgRematch(g, () =>
+    if (a === 'mancala-again' && game) {
+      const f = other(game.first || game.by);
+      await wgRematch(game, () =>
         create(base('mancala', { b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn: f, first: f, mv: null })),
       );
       return;
     }
-    return a0.apply(this, arguments);
+    return act.apply(this, arguments);
   };
-  T.start = async function () {
+  mancala.start = async function () {
     await create(base('mancala', { b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn: me, first: me, mv: null }));
   };
 
-  function queue(g) {
-    const m = g.mv;
-    if (!m || !Array.isArray(m.prev)) return setSeen(g.id, m ? m.k : 0);
+  function queue(game) {
+    const m = game.mv;
+    if (!m || !Array.isArray(m.prev)) return setSeen(game.id, m ? m.k : 0);
     const r = script(m.prev, m.pit, m.by);
-    if (MX && MX.id === g.id && !MX.fin) {
-      MX.next = g;
+    if (sowing && sowing.id === game.id && !sowing.fin) {
+      sowing.next = game;
       return;
     }
-    setSeen(g.id, m.k);
-    MX = {
-      id: g.id,
+    setSeen(game.id, m.k);
+    sowing = {
+      id: game.id,
       k: m.k,
       by: m.by,
       steps: r.steps,
       disp: m.prev.slice(),
       si: -1,
-      end: g.status === 'done' ? g.winner : null,
+      end: game.status === 'done' ? game.winner : null,
       note: '',
       wait: 1,
       delay: 280,
@@ -448,32 +448,32 @@ window.mancalaPolish = function () {
   /* the animation */
   let HAND = null;
   const layer = () => {
-    let l = document.getElementById('mxfly');
-    if (!l) {
-      l = document.createElement('div');
-      l.id = 'mxfly';
-      document.body.appendChild(l);
+    let element = document.getElementById('mxfly');
+    if (!element) {
+      element = document.createElement('div');
+      element.id = 'mxfly';
+      document.body.appendChild(element);
     }
-    return l;
+    return element;
   };
   const el = i => document.querySelector(`#view .mxbd [data-i="${i}"]`);
   function rects() {
     const R = {};
     for (let i = 0; i < 14; i++) {
-      const e = el(i);
-      if (!e) return null;
-      const o = e.querySelector('.mxo') || e,
-        r = o.getBoundingClientRect();
-      R[i] = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+      const element = el(i);
+      if (!element) return null;
+      const o = element.querySelector('.mxo') || element,
+        rect = o.getBoundingClientRect();
+      R[i] = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, w: rect.width, h: rect.height };
     }
     return R;
   }
   function paint(i, n, fresh) {
-    const e = el(i);
-    if (!e) return;
-    const s = e.querySelector('.mxs'),
-      b = e.querySelector('.mxn');
-    const st = ST(i);
+    const element = el(i);
+    if (!element) return;
+    const s = element.querySelector('.mxs'),
+      b = element.querySelector('.mxn');
+    const st = isStore(i);
     if (s) s.innerHTML = stones(n, i, st, fresh ? n - 1 : null);
     if (b) {
       b.textContent = n;
@@ -482,9 +482,9 @@ window.mancalaPolish = function () {
       b.classList.add('bump');
     }
     if (st) {
-      e.classList.remove('glow');
-      void e.offsetWidth;
-      e.classList.add('glow');
+      element.classList.remove('glow');
+      void element.offsetWidth;
+      element.classList.add('glow');
       const h = document.querySelector(`#view .mxsc1[data-s="${i}"]`);
       if (h) {
         h.textContent = n;
@@ -493,29 +493,29 @@ window.mancalaPolish = function () {
         h.classList.add('bump');
       }
     } else if (fresh) {
-      e.classList.remove('hit');
-      void e.offsetWidth;
-      e.classList.add('hit');
+      element.classList.remove('hit');
+      void element.offsetWidth;
+      element.classList.add('hit');
     }
   }
   function setDisp(b) {
-    const old = MX.disp;
-    MX.disp = b.slice();
+    const old = sowing.disp;
+    sowing.disp = b.slice();
     return old;
   }
   function pop(x, y, txt, cls) {
-    const l = layer(),
-      d = document.createElement('div');
-    d.className = 'mxpop ' + (cls || '');
-    d.textContent = txt;
-    d.style.left = x + 'px';
-    d.style.top = y + 'px';
-    l.appendChild(d);
-    setTimeout(() => d.remove(), 1300);
+    const element = layer(),
+      box = document.createElement('div');
+    box.className = 'mxpop ' + (cls || '');
+    box.textContent = txt;
+    box.style.left = x + 'px';
+    box.style.top = y + 'px';
+    element.appendChild(box);
+    setTimeout(() => box.remove(), 1300);
   }
   function cluster(n, x, y) {
-    const d = document.createElement('div');
-    d.className = 'mxhand';
+    const element = document.createElement('div');
+    element.className = 'mxhand';
     let h = '';
     const sh = Math.min(n, 5);
     for (let k = 0; k < sh; k++) {
@@ -523,18 +523,18 @@ window.mancalaPolish = function () {
         f = k ? 0.55 + 0.45 * (k / sh) : 0;
       h += `<i style="left:${50 + Math.cos(a) * f * 34}%;top:${50 + Math.sin(a) * f * 30}%;--c:${COLS[(k * 2 + n) % COLS.length]}"></i>`;
     }
-    d.innerHTML = h + (n > 1 ? `<b>${n}</b>` : '');
-    d.style.transform = `translate(${x}px,${y}px)`;
-    layer().appendChild(d);
-    return d;
+    element.innerHTML = h + (n > 1 ? `<b>${n}</b>` : '');
+    element.style.transform = `translate(${x}px,${y}px)`;
+    layer().appendChild(element);
+    return element;
   }
-  const fly = (d, a, b, ms, lift) => {
+  const fly = (element, a, b, ms, lift) => {
     const T0 = `translate(${a.x}px,${a.y}px)`,
       T1 = `translate(${(a.x + b.x) / 2}px,${(a.y + b.y) / 2 - (lift || 16)}px) scale(1.1)`,
       T2 = `translate(${b.x}px,${b.y}px)`;
-    d.style.transform = T2;
+    element.style.transform = T2;
     try {
-      return d.animate([{ transform: T0 }, { transform: T1 }, { transform: T2 }], {
+      return element.animate([{ transform: T0 }, { transform: T1 }, { transform: T2 }], {
         duration: ms,
         easing: 'cubic-bezier(.4,.1,.3,1)',
       });
@@ -544,187 +544,194 @@ window.mancalaPolish = function () {
   };
   function react(p, mood, ms) {
     try {
-      const a = document.querySelector(`#view .mxsc .tav.${p} .chava`);
-      if (!a) return;
-      a.innerHTML = CH.mini(p, mood);
-      const r = a.closest('.tring') || a;
+      const element = document.querySelector(`#view .mxsc .tav.${p} .chava`);
+      if (!element) return;
+      element.innerHTML = CH.mini(p, mood);
+      const r = element.closest('.tring') || element;
       r.classList.remove('mxhop');
       void r.offsetWidth;
       r.classList.add('mxhop');
       if (ms)
         setTimeout(() => {
-          const g = cur();
-          if (!g || g.status === 'done') return;
-          const b = document.querySelector(`#view .mxsc .tav.${p} .chava`);
-          if (b) b.innerHTML = CH.mini(p, '');
+          const game = cur();
+          if (!game || game.status === 'done') return;
+          const element = document.querySelector(`#view .mxsc .tav.${p} .chava`);
+          if (element) element.innerHTML = CH.mini(p, '');
         }, ms);
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   const setNote = t => {
-    MX.note = t;
-    const n = document.querySelector('#view .mxsc .tnote');
-    if (n) n.textContent = t;
+    sowing.note = t;
+    const element = document.querySelector('#view .mxsc .tnote');
+    if (element) element.textContent = t;
   };
   function start() {
-    if (!MX || MX.go) return;
-    const sc = document.querySelector('#view .mxsc');
+    if (!sowing || sowing.go) return;
+    const element = document.querySelector('#view .mxsc');
     const g = cur();
-    if (!sc || !g || g.id !== MX.id) {
+    if (!element || !g || g.id !== sowing.id) {
       return;
     }
-    MX.go = 1;
-    MX.wait = 0;
-    const bd = sc.querySelector('.mxbd');
+    sowing.go = 1;
+    sowing.wait = 0;
+    const bd = element.querySelector('.mxbd');
     if (bd) {
       bd.classList.add('anim');
       bd.classList.remove('myturn');
-      sc.querySelectorAll('.mxp.ok').forEach(e => {
-        e.classList.remove('ok');
-        e.removeAttribute('data-act');
-        e.disabled = true;
+      element.querySelectorAll('.mxp.ok').forEach(element => {
+        element.classList.remove('ok');
+        element.removeAttribute('data-act');
+        element.disabled = true;
       });
     }
-    const cp = sc.querySelector('.mxcap');
+    const cp = element.querySelector('.mxcap');
     if (cp) {
-      const mineM = MX.by === me;
-      const tx = mineM ? 'Your move' : nameOf(MX.by) + '’s move';
+      const mineM = sowing.by === me;
+      const tx = mineM ? 'Your move' : nameOf(sowing.by) + '’s move';
       if (cp.textContent !== tx) {
         cp.className = 'tcap mxcap mxnew' + (mineM ? ' go' : '');
         cp.textContent = tx;
         LCAP = tx;
       }
     }
-    setNote(MX.by === me ? 'Sowing…' : `${nameOf(MX.by)} is moving…`);
-    MX.R = rects();
-    if (!MX.R) {
-      MX.fin = 1;
+    setNote(sowing.by === me ? 'Sowing…' : `${nameOf(sowing.by)} is moving…`);
+    sowing.R = rects();
+    if (!sowing.R) {
+      sowing.fin = 1;
       return;
     }
-    setTimeout(step, MX.delay || 0);
+    setTimeout(step, sowing.delay || 0);
   }
   const alive = () => {
     const g = cur();
-    return MX && !MX.fin && route.screen === 'game' && g && g.id === MX.id && document.querySelector('#view .mxsc');
+    return (
+      sowing &&
+      !sowing.fin &&
+      route.screen === 'game' &&
+      g &&
+      g.id === sowing.id &&
+      document.querySelector('#view .mxsc')
+    );
   };
   function finish() {
-    if (!MX) return;
-    const id = MX.id,
-      end = MX.end,
-      nx = MX.next;
-    MX.fin = 1;
+    if (!sowing) return;
+    const id = sowing.id,
+      end = sowing.end,
+      next = sowing.next;
+    sowing.fin = 1;
     if (HAND) {
       HAND.remove();
       HAND = null;
     }
     if (end) {
-      ENDT[id] = P();
+      ENDT[id] = clock();
       endBeat(end);
       setTimeout(
         () => {
-          const f = document.querySelector('#view .mxsc .mxfoot');
-          if (f && cur() && cur().id === id) f.classList.add('on');
+          const element = document.querySelector('#view .mxsc .mxfoot');
+          if (element && cur() && cur().id === id) element.classList.add('on');
         },
         practice ? 1520 : 2700,
       );
     }
-    MX = null;
+    sowing = null;
     attempt(() => render());
-    if (nx && nx.mv && nx.mv.k > seenK(id)) {
-      queue(nx);
+    if (next && next.mv && next.mv.k > seenK(id)) {
+      queue(next);
       attempt(() => render());
     }
   }
   function step() {
     if (!alive()) {
-      if (MX) {
-        MX.fin = 1;
+      if (sowing) {
+        sowing.fin = 1;
         if (HAND) {
           HAND.remove();
           HAND = null;
         }
-        MX = null;
+        sowing = null;
       }
       return;
     }
-    MX.si++;
-    const s = MX.steps[MX.si];
-    if (!s) {
+    sowing.si++;
+    const stepNow = sowing.steps[sowing.si];
+    if (!stepNow) {
       return finish();
     }
-    const R = MX.R,
-      fast = (MX.next ? 0.55 : 1) * (RM() ? 0.5 : 1),
-      tot = MX.steps.filter(x => x.t === 'drop').length,
+    const rects = sowing.R,
+      fast = (sowing.next ? 0.55 : 1) * (reducedMotion() ? 0.5 : 1),
+      tot = sowing.steps.filter(step => step.t === 'drop').length,
       hop = Math.round(Math.max(95, Math.min(165, 175 - tot * 6)) * fast);
-    if (s.t === 'lift') {
-      const e = el(s.pit);
-      if (e) {
-        e.classList.add('lift');
+    if (stepNow.t === 'lift') {
+      const element = el(stepNow.pit);
+      if (element) {
+        element.classList.add('lift');
       }
-      setDisp(s.b);
-      paint(s.pit, 0);
-      HAND = cluster(s.n, R[s.pit].x, R[s.pit].y);
+      setDisp(stepNow.b);
+      paint(stepNow.pit, 0);
+      HAND = cluster(stepNow.n, rects[stepNow.pit].x, rects[stepNow.pit].y);
       HAND.classList.add('up');
       SND.lift();
       setTimeout(step, Math.round(150 * fast));
       return;
     }
-    if (s.t === 'drop') {
-      const from = MX.si === 1 ? R[MX.steps[0].pit] : R[MX.steps[MX.si - 1].i],
-        to = R[s.i];
-      if (HAND) fly(HAND, from, to, hop, ST(s.i) ? 22 : 14);
+    if (stepNow.t === 'drop') {
+      const from = sowing.si === 1 ? rects[sowing.steps[0].pit] : rects[sowing.steps[sowing.si - 1].i],
+        rect = rects[stepNow.i];
+      if (HAND) fly(HAND, from, rect, hop, isStore(stepNow.i) ? 22 : 14);
       setTimeout(() => {
         if (!alive()) return step();
-        setDisp(s.b);
-        paint(s.i, s.b[s.i], 1);
-        if (ST(s.i)) {
+        setDisp(stepNow.b);
+        paint(stepNow.i, stepNow.b[stepNow.i], 1);
+        if (isStore(stepNow.i)) {
           SND.store();
-        } else SND.drop(MX.si);
+        } else SND.drop(sowing.si);
         if (HAND) {
-          if (s.left <= 0) {
+          if (stepNow.left <= 0) {
             HAND.remove();
             HAND = null;
           } else {
-            const b = HAND.querySelector('b');
-            if (b) {
-              if (s.left > 1) b.textContent = s.left;
-              else b.remove();
+            const element = HAND.querySelector('b');
+            if (element) {
+              if (stepNow.left > 1) element.textContent = stepNow.left;
+              else element.remove();
             }
-            const is = HAND.querySelectorAll('i');
-            if (is.length > s.left && is.length > 1) is[is.length - 1].remove();
+            const elements = HAND.querySelectorAll('i');
+            if (elements.length > stepNow.left && elements.length > 1) elements[elements.length - 1].remove();
           }
         }
-        setTimeout(step, ST(s.i) ? 60 : 12);
+        setTimeout(step, isStore(stepNow.i) ? 60 : 12);
       }, hop);
       return;
     }
-    if (s.t === 'cap') {
-      const a = el(s.i),
-        o = el(s.o);
-      [a, o].forEach(e => e && e.classList.add('capt'));
-      setNote(MX.by === me ? `Capture! ${s.n} stones` : `${nameOf(MX.by)} captures ${s.n}!`);
-      react(MX.by, 'cheer', 1100);
-      react(other(MX.by), 'shocked', 1100);
+    if (stepNow.t === 'cap') {
+      const a = el(stepNow.i),
+        o = el(stepNow.o);
+      [a, o].forEach(element => element && element.classList.add('capt'));
+      setNote(sowing.by === me ? `Capture! ${stepNow.n} stones` : `${nameOf(sowing.by)} captures ${stepNow.n}!`);
+      react(sowing.by, 'cheer', 1100);
+      react(other(sowing.by), 'shocked', 1100);
       buzz([20, 30, 20]);
       setTimeout(
         () => {
           if (!alive()) return step();
-          const b = MX.disp.slice();
-          b[s.i] = 0;
-          b[s.o] = 0;
-          MX.disp = b;
-          paint(s.i, 0);
-          paint(s.o, 0);
+          const b = sowing.disp.slice();
+          b[stepNow.i] = 0;
+          b[stepNow.o] = 0;
+          sowing.disp = b;
+          paint(stepNow.i, 0);
+          paint(stepNow.o, 0);
           SND.cap();
-          const c1 = cluster(s.on, R[s.o].x, R[s.o].y),
-            c2 = cluster(1, R[s.i].x, R[s.i].y);
+          const element = cluster(stepNow.on, rects[stepNow.o].x, rects[stepNow.o].y),
+            c2 = cluster(1, rects[stepNow.i].x, rects[stepNow.i].y);
           const ms = Math.round(380 * fast);
-          fly(c1, R[s.o], R[s.to], ms, 40);
-          fly(c2, R[s.i], R[s.to], ms - 40, 30);
+          fly(element, rects[stepNow.o], rects[stepNow.to], ms, 40);
+          fly(c2, rects[stepNow.i], rects[stepNow.to], ms - 40, 30);
           attempt(() => {
-            const bd = document.querySelector('#view .mxbd');
-            bd?.animate(
+            const element = document.querySelector('#view .mxbd');
+            element?.animate(
               [
                 { transform: 'translateX(0)' },
                 { transform: 'translateX(-4px)' },
@@ -735,13 +742,13 @@ window.mancalaPolish = function () {
             );
           });
           setTimeout(() => {
-            c1.remove();
+            element.remove();
             c2.remove();
             if (!alive()) return step();
-            setDisp(s.b);
-            paint(s.to, s.b[s.to]);
+            setDisp(stepNow.b);
+            paint(stepNow.to, stepNow.b[stepNow.to]);
             SND.store();
-            pop(R[s.to].x, R[s.to].y - R[s.to].h * 0.55, '+' + s.n, 'cap');
+            pop(rects[stepNow.to].x, rects[stepNow.to].y - rects[stepNow.to].h * 0.55, '+' + stepNow.n, 'cap');
             setTimeout(step, Math.round(380 * fast));
           }, ms);
         },
@@ -749,36 +756,36 @@ window.mancalaPolish = function () {
       );
       return;
     }
-    if (s.t === 'again') {
-      const e = el(s.to);
-      e?.classList.add('again');
+    if (stepNow.t === 'again') {
+      const element = el(stepNow.to);
+      element?.classList.add('again');
       SND.again();
-      pop(R[s.to].x, R[s.to].y - R[s.to].h * 0.6, 'Go again!', 'again');
-      react(MX.by, 'cheer', 1000);
-      setNote(MX.by === me ? 'Last stone in your store. Go again!' : `${nameOf(MX.by)} goes again`);
+      pop(rects[stepNow.to].x, rects[stepNow.to].y - rects[stepNow.to].h * 0.6, 'Go again!', 'again');
+      react(sowing.by, 'cheer', 1000);
+      setNote(sowing.by === me ? 'Last stone in your store. Go again!' : `${nameOf(sowing.by)} goes again`);
       setTimeout(step, Math.round(520 * fast));
       return;
     }
-    if (s.t === 'sweep') {
+    if (stepNow.t === 'sweep') {
       setNote('Out of stones! The rest go home…');
       let n = 0,
         ms = Math.round(420 * fast);
-      s.fr.forEach((f, j) => {
+      stepNow.fr.forEach((f, j) => {
         n += f.n;
         setTimeout(() => {
           if (!alive()) return;
-          const b = MX.disp.slice();
+          const b = sowing.disp.slice();
           b[f.i] = 0;
-          MX.disp = b;
+          sowing.disp = b;
           paint(f.i, 0);
-          const c = cluster(f.n, R[f.i].x, R[f.i].y);
-          fly(c, R[f.i], R[f.to], ms, 26);
+          const element = cluster(f.n, rects[f.i].x, rects[f.i].y);
+          fly(element, rects[f.i], rects[f.to], ms, 26);
           setTimeout(() => {
-            c.remove();
+            element.remove();
             if (!alive()) return;
-            const b2 = MX.disp.slice();
+            const b2 = sowing.disp.slice();
             b2[f.to] += f.n;
-            MX.disp = b2;
+            sowing.disp = b2;
             paint(f.to, b2[f.to]);
           }, ms);
         }, j * 70);
@@ -787,10 +794,10 @@ window.mancalaPolish = function () {
       setTimeout(
         () => {
           if (!alive()) return step();
-          setDisp(s.b);
+          setDisp(stepNow.b);
           setTimeout(step, 120);
         },
-        s.fr.length * 70 + ms + 40,
+        stepNow.fr.length * 70 + ms + 40,
       );
       return;
     }
@@ -798,18 +805,18 @@ window.mancalaPolish = function () {
   }
 
   /* the ending on the board: winner's store glows, faces react, then the app card (two phones) or our own fanfare (practice) */
-  function endBeat(w) {
-    const tie = w === 'tie';
+  function endBeat(end) {
+    const tie = end === 'tie';
     setTimeout(() => {
-      react('p1', tie ? 'happy' : w === 'p1' ? CH.get('p1').win || 'cheer' : CH.get('p1').lose || 'pout');
-      react('p2', tie ? 'happy' : w === 'p2' ? CH.get('p2').win || 'cheer' : CH.get('p2').lose || 'pout');
+      react('p1', tie ? 'happy' : end === 'p1' ? CH.get('p1').win || 'cheer' : CH.get('p1').lose || 'pout');
+      react('p2', tie ? 'happy' : end === 'p2' ? CH.get('p2').win || 'cheer' : CH.get('p2').lose || 'pout');
       const R = rects();
       if (R) {
         const show = (i, t) => pop(R[i].x, R[i].y - R[i].h * 0.62, t, tie ? 'tie' : 'win');
         if (tie) {
           show(6, 'Tie');
           show(13, 'Tie');
-        } else show(STO(w), 'Winner');
+        } else show(STO(end), 'Winner');
       }
       if (practice) {
         tie ? SND.tie() : SND.win();
@@ -822,17 +829,17 @@ window.mancalaPolish = function () {
   }
 
   /* the character card waits for the sowing, the sweep and ~1 s of the final board */
-  const hold = g => {
-    if (!g || g.type !== 'mancala' || g.status !== 'done') return false;
-    if (running(g.id) || (MX && MX.id === g.id)) return true;
-    if (route.screen === 'game' && route.id === g.id && g.mv && g.mv.k > seenK(g.id)) return true;
-    const t = ENDT[g.id];
-    return !!(t && t > 1 && P() - t < 1050);
+  const hold = game => {
+    if (!game || game.type !== 'mancala' || game.status !== 'done') return false;
+    if (running(game.id) || (sowing && sowing.id === game.id)) return true;
+    if (route.screen === 'game' && route.id === game.id && game.mv && game.mv.k > seenK(game.id)) return true;
+    const t = ENDT[game.id];
+    return !!(t && t > 1 && clock() - t < 1050);
   };
   const inst = () => {
     const prev = window.holdResultCard;
     if (prev && prev.isCopy) return;
-    const f = g => (g && g.type === 'mancala' ? hold(g) : prev ? prev(g) : false);
+    const f = game => (game && game.type === 'mancala' ? hold(game) : prev ? prev(game) : false);
     f.isCopy = 1;
     window.holdResultCard = f;
   };
@@ -840,14 +847,14 @@ window.mancalaPolish = function () {
   setInterval(inst, 2000);
   /* one Play again: the board's own row waits while the card is up */
   attempt(() => {
-    const V = document.getElementById('view');
+    const view = document.getElementById('view');
     const f = () => {
-      const on = !!(V && V.querySelector('.mxsc'));
+      const on = !!(view && view.querySelector('.mxsc'));
       document.body.classList.toggle('mxon', on);
       document.body.classList.toggle('mxprac', on && !!practice);
     };
-    if (V) {
-      new MutationObserver(f).observe(V, { childList: true });
+    if (view) {
+      new MutationObserver(f).observe(view, { childList: true });
       f();
     }
   });
@@ -860,7 +867,7 @@ window.mancalaPolish = function () {
 setTimeout(() => {
   try {
     window.mancalaPolish();
-  } catch (e) {
-    console.error('mx10', e);
+  } catch (error) {
+    console.error('mx10', error);
   }
 }, 0);

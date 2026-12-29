@@ -47,7 +47,7 @@ const MoveNotes = {
   drop(key, when) {
     const all = this.all();
     if (!all[key]) return;
-    all[key].moves = all[key].moves.filter(m => !when(m));
+    all[key].moves = all[key].moves.filter(move => !when(move));
     if (!all[key].moves.length) delete all[key];
     this.save(all);
   },
@@ -65,20 +65,20 @@ const MoveNotes = {
       .map(n => n.slice(9));
     return this.others;
   },
-  refused: e => /permission-denied|invalid-argument|not-found/.test((e && e.code) || ''),
+  refused: error => /permission-denied|invalid-argument|not-found/.test((error && error.code) || ''),
 
   /* a write to a game; send() hands it to the database, which keeps trying as long as the app is open */
   write(path, op, x, send) {
-    const at = /^gn\/([^/]+)\/games\/([^/]+)$/.exec(path || '');
-    if (!at) return send(x);
-    const key = at[1] + '/' + at[2],
+    const match = /^gn\/([^/]+)\/games\/([^/]+)$/.exec(path || '');
+    if (!match) return send(x);
+    const key = match[1] + '/' + match[2],
       note = this.all()[key],
       stamp = this.stamp(),
-      known = games.find(g => g.id === at[2]);
-    if (at[1] === window.FAMILY_ROOM && P.includes(me)) x = { ...x, sent: { ...(x.sent || {}), [me]: stamp } };
+      known = games.find(game => game.id === match[2]);
+    if (match[1] === window.FAMILY_ROOM && P.includes(me)) x = { ...x, sent: { ...(x.sent || {}), [me]: stamp } };
     const move = { op, x, at: stamp, visit: this.visit, seat: me };
     // earlier moves of this game are still waiting: this one goes after them
-    if (op !== 'new' && note && note.moves.some(m => this.leftBehind(m))) {
+    if (op !== 'new' && note && note.moves.some(move => this.leftBehind(move))) {
       this.add(key, { ...move, visit: '' });
       store.showGames();
       this.sendLeftBehind();
@@ -105,7 +105,7 @@ const MoveNotes = {
     if (window.FAMILY_ROOM && x) this.forLater(id, 'set', x);
   },
   forLater(id, op, x) {
-    const known = games.find(g => g.id === id);
+    const known = games.find(game => game.id === id);
     this.add(
       window.FAMILY_ROOM + '/' + id,
       { op, x: toRoom(x), at: this.stamp(), visit: '', seat: me },
@@ -119,7 +119,8 @@ const MoveNotes = {
   },
   oldest() {
     let first = 0;
-    for (const { moves } of Object.values(this.all())) for (const m of moves) if (!first || m.at < first) first = m.at;
+    for (const { moves } of Object.values(this.all()))
+      for (const move of moves) if (!first || move.at < first) first = move.at;
     return first;
   },
   /* the room's games with the moves left behind made on them */
@@ -129,15 +130,15 @@ const MoveNotes = {
     for (const [key, { was, moves }] of Object.entries(this.all())) {
       if (!key.startsWith(room)) continue;
       const id = key.slice(room.length);
-      let game = list.find(g => g.id === id);
+      let game = list.find(game => game.id === id);
       const has = game && game.sent ? +game.sent[me] || 0 : 0;
       if (game && has) seen.push([key, has]);
-      for (const m of moves) {
-        if (!this.leftBehind(m) || m.at <= has) continue;
+      for (const move of moves) {
+        if (!this.leftBehind(move) || move.at <= has) continue;
         if (!game) {
-          if (m.op !== 'up') list.push((game = { id, ...fromRoom(clone(m.x)) }));
-        } else if (m.op === 'up' && (game.status !== 'done' || was === 'done')) {
-          const after = this.merge(clone(game), fromRoom(clone(m.x)));
+          if (move.op !== 'up') list.push((game = { id, ...fromRoom(clone(move.x)) }));
+        } else if (move.op === 'up' && (game.status !== 'done' || was === 'done')) {
+          const after = this.merge(clone(game), fromRoom(clone(move.x)));
           list[list.indexOf(game)] = after;
           game = after;
         }
@@ -150,7 +151,7 @@ const MoveNotes = {
   still({ was, moves }, game) {
     const seat = moves[0].seat || me,
       has = game && game.sent ? +game.sent[seat] || 0 : 0,
-      left = moves.filter(m => this.leftBehind(m) && m.at > has);
+      left = moves.filter(move => this.leftBehind(move) && move.at > has);
     if (!left.length) return null;
     const isNew = left[0].op !== 'up';
     if (game ? isNew || (game.status === 'done' && was !== 'done') : !isNew) return null;
@@ -163,21 +164,21 @@ const MoveNotes = {
     try {
       await this.lookAround();
       for (const [key, note] of Object.entries(this.all())) {
-        if (!note.moves.some(m => this.leftBehind(m))) continue;
+        if (!note.moves.some(move => this.leftBehind(move))) continue;
         const [room, id] = key.split('/'),
           db = await fbDb(room);
         if (!db || !db.raw) return;
-        const upTo = Math.max(...note.moves.map(m => m.at));
+        const upTo = Math.max(...note.moves.map(move => move.at));
         try {
           await db.change('games/' + id, game => this.still(note, game));
-        } catch (e) {
-          if (!this.refused(e)) return; // no connection: the next round tries again
+        } catch (error) {
+          if (!this.refused(error)) return; // no connection: the next round tries again
         }
         this.drop(key, m => this.leftBehind(m) && m.at <= upTo);
       }
       Alerts.go();
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     } finally {
       this.sending = false;
     }
@@ -260,15 +261,15 @@ const Alerts = {
       if (room === window.FAMILY_ROOM && !this.timers[id]) this.later(id, 1200);
     }
   },
-  words(g, kind) {
+  words(game, kind) {
     const mine = nameOf(me),
-      title = pushTitle(g);
-    if (g.status === 'done')
+      title = pushTitle(game);
+    if (game.status === 'done')
       return [
         title,
-        g.winner === other(me)
+        game.winner === other(me)
           ? `You won ${title}! 🎉`
-          : g.winner === me
+          : game.winner === me
             ? `${mine} won ${title}. Play again?`
             : `${title} is over.`,
       ];
@@ -282,15 +283,15 @@ const Alerts = {
     clearTimeout(this.timers[id]);
     delete this.timers[id];
     const alert = this.all()[this.key(id)],
-      g = games.find(x => x.id === id);
+      game = games.find(game => game.id === id);
     if (!alert || !pushOn() || !me) return;
-    if (!g) {
+    if (!game) {
       if (store.synced && Date.now() - alert.at > 60000) this.put(id, null);
       return;
     }
     let mine = false;
-    attempt(() => (mine = g.status === 'active' && !!G[g.type].myMove(g)));
-    if (mine || g.archived || Date.now() - alert.at > 864e5) return this.put(id, null);
+    attempt(() => (mine = game.status === 'active' && !!G[game.type].myMove(game)));
+    if (mine || game.archived || Date.now() - alert.at > 864e5) return this.put(id, null);
     // not in the room yet: go() comes back when it is. A phone that is being locked trusts a move of a moment ago
     const made = MoveNotes.waiting(id);
     if (made && !(leaving && navigator.onLine && now() - made < 8000)) return;
@@ -300,12 +301,12 @@ const Alerts = {
       return;
     }
     const since = Date.now() - (PUSH.last[id] || 0);
-    if (!leaving && since < 45000 && alert.kind === 'turn' && g.status === 'active')
+    if (!leaving && since < 45000 && alert.kind === 'turn' && game.status === 'active')
       return this.later(id, 45000 - since);
     const before = PUSH.last[id];
     PUSH.last[id] = Date.now();
     if (leaving) this.put(id, null);
-    const ok = await pushSend(other(me), ...this.words(g, alert.kind));
+    const ok = await pushSend(other(me), ...this.words(game, alert.kind));
     const has = this.all()[this.key(id)];
     if (ok) {
       if (has && has.at === alert.at) this.put(id, null);

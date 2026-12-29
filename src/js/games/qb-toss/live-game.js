@@ -6,231 +6,235 @@
  * drawn sideways.
  */
 const UNI = LSJ('gn-qb-uni', () => ({ p: 0 }));
-const UB = W => ({ x: Math.round(W / 2), y: 112, w: 70, h: 16 });
-const isG = S => !!(S && S.live && S.net && S.net.role === 'guest');
-const vRole = S =>
-  S.tv
-    ? S.live
+const UB = width => ({ x: Math.round(width / 2), y: 112, w: 70, h: 16 });
+const isG = state => !!(state && state.live && state.net && state.net.role === 'guest');
+const vRole = state =>
+  state.tv
+    ? state.live
       ? 'tv'
-      : S.dpos
+      : state.dpos
         ? 'd'
         : 'o'
-    : !S.live
-      ? S.dpos
+    : !state.live
+      ? state.dpos
         ? 'd'
         : 'o'
-      : !!(S.net && S.net.role === 'guest') === (S.persp === 1)
+      : !!(state.net && state.net.role === 'guest') === (state.persp === 1)
         ? 'o'
         : 'd';
-const hostPts = S => (S.persp ? [opPts(S), myPts(S)] : [myPts(S), opPts(S)]);
-Q.uniCycle = function (S) {
-  const m = S.M.my;
-  let p = m.pal;
+const hostPts = state => (state.persp ? [opPts(state), myPts(state)] : [myPts(state), opPts(state)]);
+Q.uniCycle = function (state) {
+  const m = state.M.my;
+  let pal = m.pal;
   do {
-    p = (p + 1) % PAL.length;
-  } while (p === S.M.op.pal);
-  m.pal = p;
-  CUR.o = p;
+    pal = (pal + 1) % PAL.length;
+  } while (pal === state.M.op.pal);
+  m.pal = pal;
+  CUR.o = pal;
   playEffect('tok');
   attempt(() => {
-    if (S.M.mode === 'season') {
-      const SV = SVS.get();
-      if (SV) {
-        SV.team.pal = p;
-        const T0 = SV.lg.find(x => x.id === 0);
-        if (T0) T0.pal = p;
-        SVS.set(SV);
+    if (state.M.mode === 'season') {
+      const season = SVS.get();
+      if (season) {
+        season.team.pal = pal;
+        const T0 = season.lg.find(x => x.id === 0);
+        if (T0) T0.pal = pal;
+        SVS.set(season);
       }
-    } else UNI.set({ p });
+    } else UNI.set({ p: pal });
   });
 };
 
-Q.initLive = function (S) {
-  Q.initGame(S);
-  if (S.cfg.mode === 'live') this.liveInit(S);
+Q.initLive = function (state) {
+  Q.initGame(state);
+  if (state.cfg.mode === 'live') this.liveInit(state);
 };
 
-Q.liveInit = function (S) {
-  const cfg = S.cfg,
-    o = other(me),
+Q.liveInit = function (state) {
+  const cfg = state.cfg,
+    opponent = other(me),
     host = cfg.role !== 'guest',
-    hn = host ? me : o,
-    gn = host ? o : me;
-  S.live = 1;
-  S.persp = 0;
-  const mp = cfg.myPal || 0,
-    alt = mp === 1 ? 6 : 1;
-  S.M.my = { name: nameOf(hn), pal: host ? mp : alt };
-  S.M.op = { name: nameOf(gn), pal: host ? alt : mp, off: 3, def: 3 };
-  S.M.playoff = true;
-  S.M.mode = 'live';
-  S.ros = DEFROS();
-  S.ros.QB.n = nameOf(hn);
-  S.ros2 = DEFROS();
-  S.ros2.QB.n = nameOf(gn);
-  S.ph = 'lobby';
-  S.toss = null;
-  qbNet(S, host ? 'host' : 'guest');
+    hn = host ? me : opponent,
+    gn = host ? opponent : me;
+  state.live = 1;
+  state.persp = 0;
+  const myPal = cfg.myPal || 0,
+    alt = myPal === 1 ? 6 : 1;
+  state.M.my = { name: nameOf(hn), pal: host ? myPal : alt };
+  state.M.op = { name: nameOf(gn), pal: host ? alt : myPal, off: 3, def: 3 };
+  state.M.playoff = true;
+  state.M.mode = 'live';
+  state.ros = DEFROS();
+  state.ros.QB.n = nameOf(hn);
+  state.ros2 = DEFROS();
+  state.ros2.QB.n = nameOf(gn);
+  state.ph = 'lobby';
+  state.toss = null;
+  qbNet(state, host ? 'host' : 'guest');
 };
-Q.swapP = function (S) {
-  const a = myPts(S),
-    b = opPts(S);
-  S.persp ^= 1;
-  const m = S.M.my;
-  S.M.my = S.M.op;
-  S.M.op = m;
-  S.M.base = [0, 0];
-  S.score = b;
-  S.M.sc = [0, a];
-  const r = S.ros;
-  S.ros = S.ros2;
-  S.ros2 = r;
-  S.uPick = null;
-  S.uD = null;
-  S.tdns = {};
+Q.swapP = function (state) {
+  const points = myPts(state),
+    b = opPts(state);
+  state.persp ^= 1;
+  const m = state.M.my;
+  state.M.my = state.M.op;
+  state.M.op = m;
+  state.M.base = [0, 0];
+  state.score = b;
+  state.M.sc = [0, points];
+  const r = state.ros;
+  state.ros = state.ros2;
+  state.ros2 = r;
+  state.uPick = null;
+  state.uD = null;
+  state.tdns = {};
 };
-Q.liveKick = function (S) {
-  const rec = S.rnd() < 0.5 ? 0 : 1,
-    nm = rec ? S.M.op.name : S.M.my.name;
-  if (rec) this.swapP(S);
-  S.M.pi = 0;
-  S.M.last = `${nm} won the toss`;
-  S.M.next = { kick: 1 };
-  this.startMine(S, { kick: 1 });
-};
-
-Q.startPoss = function (S) {
-  if (!S.live) return Q.startPossSolo(S);
-  if (this.gameDone(S)) return this.finish(S);
-  this.startMine(S, S.M.next || { kick: 1 });
+Q.liveKick = function (state) {
+  const rec = state.rnd() < 0.5 ? 0 : 1,
+    nm = rec ? state.M.op.name : state.M.my.name;
+  if (rec) this.swapP(state);
+  state.M.pi = 0;
+  state.M.last = `${nm} won the toss`;
+  state.M.next = { kick: 1 };
+  this.startMine(state, { kick: 1 });
 };
 
-Q.possEnd = function (S) {
-  if (!S.live) return Q.possEndSolo(S);
-  const L = S.lastEnd || { kind: 'punt', x: S.los };
+Q.startPoss = function (state) {
+  if (!state.live) return Q.startPossSolo(state);
+  if (this.gameDone(state)) return this.finish(state);
+  this.startMine(state, state.M.next || { kick: 1 });
+};
+
+Q.possEnd = function (state) {
+  if (!state.live) return Q.possEndSolo(state);
+  const lastEnd = state.lastEnd || { kind: 'punt', x: state.los };
   let nx;
-  if (L.kind === 'td' || L.kind === 'fg' || L.kind === 'xp') nx = { kick: 1 };
-  else if (L.kind === 'punt') {
-    const land = S.los - (S.puntD || 40);
-    S.puntD = 0;
+  if (lastEnd.kind === 'td' || lastEnd.kind === 'fg' || lastEnd.kind === 'xp') nx = { kick: 1 };
+  else if (lastEnd.kind === 'punt') {
+    const land = state.los - (state.puntD || 40);
+    state.puntD = 0;
     nx = { los: land <= 10 ? 90 : clamp(Math.round(120 - land), 20, 95) };
-  } else if (L.kind === 'int' || L.kind === 'fum') nx = { los: clamp(Math.round(120 - (L.x || S.los)), 12, 105) };
-  else if (L.kind === 'clock') nx = { los: 85 };
-  else nx = { los: clamp(Math.round(120 - S.los), 12, 105) };
-  this.swapP(S);
-  S.M.last = null;
-  S.M.pi++;
-  S.M.next = nx;
-  this.startPoss(S);
+  } else if (lastEnd.kind === 'int' || lastEnd.kind === 'fum')
+    nx = { los: clamp(Math.round(120 - (lastEnd.x || state.los)), 12, 105) };
+  else if (lastEnd.kind === 'clock') nx = { los: 85 };
+  else nx = { los: clamp(Math.round(120 - state.los), 12, 105) };
+  this.swapP(state);
+  state.M.last = null;
+  state.M.pi++;
+  state.M.next = nx;
+  this.startPoss(state);
 };
 
-Q.finish = function (S) {
-  if (!S.live) return Q.finishSolo(S);
-  if (myPts(S) === opPts(S)) {
-    if (S.rnd() < 0.5) S.score += 3;
-    else S.M.sc[1] += 3;
+Q.finish = function (state) {
+  if (!state.live) return Q.finishSolo(state);
+  if (myPts(state) === opPts(state)) {
+    if (state.rnd() < 0.5) state.score += 3;
+    else state.M.sc[1] += 3;
   }
-  const [a, b] = hostPts(S),
-    hn = S.persp ? S.M.op.name : S.M.my.name,
-    gn = S.persp ? S.M.my.name : S.M.op.name;
-  S.liveRes = { h: a, g: b };
-  S.final = 1;
-  S.res = {
-    t: S.t,
+  const [a, b] = hostPts(state),
+    hn = state.persp ? state.M.op.name : state.M.my.name,
+    gn = state.persp ? state.M.my.name : state.M.op.name;
+  state.liveRes = { h: a, g: b };
+  state.final = 1;
+  state.res = {
+    t: state.t,
     txt: `${String(a > b ? hn : gn)} won!`,
     sub: `${abbr(hn)} ${a} - ${b} ${abbr(gn)}`,
     ok: 1,
     fin: 1,
   };
-  S.ph = 'res';
+  state.ph = 'res';
 };
 
-Q.achieve = function (S, id) {
-  if (!S.live) return Q.achieveSolo(S, id);
+Q.achieve = function (state, id) {
+  if (!state.live) return Q.achieveSolo(state, id);
 };
-Q.record = function (S, k, v, txt) {
-  if (!S.live) return Q.recordSolo(S, k, v, txt);
+Q.record = function (state, k, air, txt) {
+  if (!state.live) return Q.recordSolo(state, k, air, txt);
 };
 
-Q.stepLive = function (S, dt) {
-  if (!S.live) return Q.stepPlay(S, dt);
-  const N = S.net;
-  if (!N) {
-    Q.stepPlay(S, dt);
+Q.stepLive = function (state, dt) {
+  if (!state.live) return Q.stepPlay(state, dt);
+  const net = state.net;
+  if (!net) {
+    Q.stepPlay(state, dt);
     return;
   }
-  if (N.role === 'guest') {
-    gStep(S, dt);
-    qbSend(S);
+  if (net.role === 'guest') {
+    gStep(state, dt);
+    qbSend(state);
     return;
   }
-  const n = performance.now();
-  if (S.ph === 'lobby') {
-    if (N.ot && n - N.ot < 4000 && !N.gone) {
-      S.ph = 'count';
-      N.goAt = n + 3000;
+  const now = performance.now();
+  if (state.ph === 'lobby') {
+    if (net.ot && now - net.ot < 4000 && !net.gone) {
+      state.ph = 'count';
+      net.goAt = now + 3000;
     }
-    qbSend(S);
+    qbSend(state);
     return;
   }
-  if (S.ph === 'count') {
-    if (n >= N.goAt) {
-      N.goAt = 0;
-      this.liveKick(S);
+  if (state.ph === 'count') {
+    if (now >= net.goAt) {
+      net.goAt = 0;
+      this.liveKick(state);
     }
-    qbSend(S);
+    qbSend(state);
     return;
   }
-  if (!LiveLink.silent(N) || S.final) Q.stepPlay(S, dt);
-  qbSend(S, !!S.over);
+  if (!LiveLink.silent(net) || state.final) Q.stepPlay(state, dt);
+  qbSend(state, !!state.over);
 };
 
 /* the other phone: send touches, draw what the host sends */
-Q.gEv = function (S, k, p, extra) {
-  const w = this.toWorld(S, p),
-    V = this.view(S),
-    N = S.net;
+Q.gEv = function (state, k, p, extra) {
+  const w = this.toWorld(state, p),
+    view = this.view(state),
+    net = state.net;
   const e = Object.assign(
-    { n: ++N.seq, k, X: +w.X.toFixed(2), Y: +w.Y.toFixed(2), fx: +(w.bx / V.W).toFixed(4), by: +w.by.toFixed(1) },
+    { n: ++net.seq, k, X: +w.X.toFixed(2), Y: +w.Y.toFixed(2), fx: +(w.bx / view.W).toFixed(4), by: +w.by.toFixed(1) },
     extra || {},
   );
-  const L = N.out[N.out.length - 1];
-  if (k === 'm' && L && L.k === 'm' && !N.sentM) N.out[N.out.length - 1] = e;
-  else N.out.push(e);
-  N.sentM = 0;
-  if (N.out.length > 40) N.out.splice(0, N.out.length - 40);
-  N.dirty = 1;
-  qbSend(S);
+  const L = net.out[net.out.length - 1];
+  if (k === 'm' && L && L.k === 'm' && !net.sentM) net.out[net.out.length - 1] = e;
+  else net.out.push(e);
+  net.sentM = 0;
+  if (net.out.length > 40) net.out.splice(0, net.out.length - 40);
+  net.dirty = 1;
+  qbSend(state);
   return w;
 };
-Q.gDown = function (S, p) {
-  if (S.ph === 'lobby' || S.ph === 'count') return;
-  const r = vRole(S),
-    N = S.net,
+Q.gDown = function (state, p) {
+  if (state.ph === 'lobby' || state.ph === 'count') return;
+  const r = vRole(state),
+    net = state.net,
     x = {};
-  if (((r === 'o' && S.kk && S.kk.kind !== 'ko') || (r === 'd' && S.kk && S.kk.kind === 'ko')) && S.ph === 'kick') {
-    if (N.kst === S.kk.st + S.kk.t0) return;
-    N.kst = S.kk.st + S.kk.t0;
-    if (S.kk.st === 'aim') x.ko = +this.kOff(S).toFixed(3);
-    else if (S.kk.st === 'pow') x.kp = +this.kPow(S).toFixed(3);
+  if (
+    ((r === 'o' && state.kk && state.kk.kind !== 'ko') || (r === 'd' && state.kk && state.kk.kind === 'ko')) &&
+    state.ph === 'kick'
+  ) {
+    if (net.kst === state.kk.st + state.kk.t0) return;
+    net.kst = state.kk.st + state.kk.t0;
+    if (state.kk.st === 'aim') x.ko = +this.kOff(state).toFixed(3);
+    else if (state.kk.st === 'pow') x.kp = +this.kPow(state).toFixed(3);
   }
-  const w = this.gEv(S, 'd', p, x);
-  N.tdn = { t: S.t, bx: w.bx, by: w.by };
-  if (r === 'o') N.aimL = { a: w, b: w };
-  else N.fing = { X: w.X, Y: w.Y };
+  const w = this.gEv(state, 'd', p, x);
+  net.tdn = { t: state.t, bx: w.bx, by: w.by };
+  if (r === 'o') net.aimL = { a: w, b: w };
+  else net.fing = { X: w.X, Y: w.Y };
 };
-Q.gMove = function (S, p) {
-  const N = S.net;
-  if (!N.tdn) return;
-  const w = this.gEv(S, 'm', p);
-  if (N.aimL) N.aimL.b = w;
-  if (N.fing) N.fing = { X: w.X, Y: w.Y };
+Q.gMove = function (state, p) {
+  const net = state.net;
+  if (!net.tdn) return;
+  const w = this.gEv(state, 'm', p);
+  if (net.aimL) net.aimL.b = w;
+  if (net.fing) net.fing = { X: w.X, Y: w.Y };
 };
-Q.gUp = function (S, p) {
-  const N = S.net;
-  if (!N.tdn) return;
-  this.gEv(S, 'u', p);
-  N.tdn = null;
-  N.aimL = null;
-  N.fing = null;
+Q.gUp = function (state, p) {
+  const net = state.net;
+  if (!net.tdn) return;
+  this.gEv(state, 'u', p);
+  net.tdn = null;
+  net.aimL = null;
+  net.fing = null;
 };

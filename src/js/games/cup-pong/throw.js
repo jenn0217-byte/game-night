@@ -48,23 +48,23 @@ CP.cams = {
 CP.MZ = CP.ZN + CP.TL;
 CP.kcap = 1.12;
 const cpM = (x, z) => [-x, CP.MZ - z];
-function cpCam(c) {
-  CP.Dc = -c.Zc;
-  CP.Hc = c.Hc;
-  CP.th = c.th;
-  CP.ct = Math.cos(c.th);
-  CP.st = Math.sin(c.th);
-  CP.F = c.F;
-  CP.cy = c.cy0 - CP.SH;
-  CP.kcap = c === CP.cams.std ? 1.12 : 9;
+function cpCam(material) {
+  CP.Dc = -material.Zc;
+  CP.Hc = material.Hc;
+  CP.th = material.th;
+  CP.ct = Math.cos(material.th);
+  CP.st = Math.sin(material.th);
+  CP.F = material.F;
+  CP.cy = material.cy0 - CP.SH;
+  CP.kcap = material === CP.cams.std ? 1.12 : 9;
 }
-function cpCamMix(a, b, u) {
-  const m = k => a[k] + (b[k] - a[k]) * u;
+function cpCamMix(rep, material, u) {
+  const m = k => rep[k] + (material[k] - rep[k]) * u;
   return { Zc: m('Zc'), Hc: m('Hc'), th: m('th'), F: m('F'), cy0: m('cy0') };
 }
-function cpSetH(H) {
-  CP.H = H;
-  CP.SH = Math.max(0, 178 - H);
+function cpSetH(height) {
+  CP.H = height;
+  CP.SH = Math.max(0, 178 - height);
   cpCam(CP.cams.std);
   CP.kN = cpProj(0, 0, CP.Z0)[2];
   const P = cpPos(10);
@@ -84,9 +84,9 @@ const CPCOLS = {
   o: ['Orange', '#F07A1A'],
   y: ['Yellow', '#F2C21A'],
 };
-function cpCol(p, g) {
-  g = g || cur();
-  const k = g && g.col && g.col[p];
+function cpCol(p, game) {
+  game = game || cur();
+  const k = game && game.col && game.col[p];
   if (CPCOLS[k]) return k;
   let kr = p === 'p2';
   attempt(() => {
@@ -117,8 +117,8 @@ function cpPos(n) {
     ZB = CP.ZB,
     tri = rows => {
       let z = ZB;
-      rows.forEach(k => {
-        for (let i = 0; i < k; i++) out.push([(i - (k - 1) / 2) * S, z]);
+      rows.forEach(row => {
+        for (let i = 0; i < row; i++) out.push([(i - (row - 1) / 2) * S, z]);
         z -= RZ;
       });
     };
@@ -139,11 +139,11 @@ function cpPos(n) {
 const cpLeft = a => (a || []).filter(Boolean).length;
 const cpRack = () => [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 /* otherwise cups stay where they are */
-function cpRerack(a) {
-  const left = cpLeft(a),
-    n = a.length;
-  for (const k of [6, 3]) if (left === k && n > k) return Array(k).fill(1);
-  return a;
+function cpRerack(after) {
+  const left = cpLeft(after),
+    count = after.length;
+  for (const k of [6, 3]) if (left === k && count > k) return Array(k).fill(1);
+  return after;
 }
 const cpSeen = new Set();
 function cpSeenLoad(id) {
@@ -152,10 +152,10 @@ function cpSeenLoad(id) {
     s.forEach(x => cpSeen.add(x));
   });
 }
-function cpSeenAdd(id, sid) {
+function cpSeenAdd(gid, sid) {
   cpSeen.add(sid);
   attempt(() => {
-    const k = 'gn-cup-seen-' + id,
+    const k = 'gn-cup-seen-' + gid,
       s = JSON.parse(Saved.get(k) || '[]');
     s.push(sid);
     Saved.set(k, JSON.stringify(s.slice(-16)));
@@ -163,12 +163,12 @@ function cpSeenAdd(id, sid) {
 }
 /* the throw: a = X where it comes down at depth d. Deterministic fixed substeps, so both phones see the same arc.
    v>=4: high arc, 0.8-0.9s flight, one bounce and a quick roll-out. Older shots keep their flatter arc. */
-function cpSim(cups, a, d, v) {
+function cpSim(cups, throwX, d, toolLevel) {
   const P = cpPos(cups.length),
-    nv = (v || 0) >= 4,
-    n7 = (v || 0) >= 8,
-    n9 = (v || 0) >= 9,
-    CH = n7 ? CP.CH : (v || 0) >= 6 ? 12 : (v || 0) >= 5 ? 16 : 13,
+    nv = (toolLevel || 0) >= 4,
+    n7 = (toolLevel || 0) >= 8,
+    n9 = (toolLevel || 0) >= 9,
+    CH = n7 ? CP.CH : (toolLevel || 0) >= 6 ? 12 : (toolLevel || 0) >= 5 ? 16 : 13,
     grav = n9 ? 530 : n7 ? CP.g : nv ? 400 : 330,
     T = n9
       ? 0.617 + Math.max(0, d - CP.Z0) / 420
@@ -178,7 +178,7 @@ function cpSim(cups, a, d, v) {
           ? 0.72 + Math.max(0, d - CP.Z0) / 1400
           : 0.5 + Math.max(0, d - CP.Z0) / 900,
     Y0 = CP.br,
-    b = { x: 0, y: Y0, z: CP.Z0, vx: a / T, vy: (CH - Y0 + 0.5 * grav * T * T) / T, vz: (d - CP.Z0) / T };
+    b = { x: 0, y: Y0, z: CP.Z0, vx: throwX / T, vy: (CH - Y0 + 0.5 * grav * T * T) / T, vz: (d - CP.Z0) / T };
   return {
     b,
     P,
@@ -201,98 +201,98 @@ function cpSim(cups, a, d, v) {
       while (n-- > 0 && !this.done) this.sub(h);
     },
     sub(h) {
-      const b = this.b,
-        P = this.P,
-        CH = this.CH;
+      const ball = this.b,
+        players = this.P,
+        cupHeight = this.CH;
       if (this.made >= 0) {
         this.inT += h;
         const k = Math.min(1, this.inT / 0.15),
-          [cx, cz] = P[this.made];
-        b.x = this.in0.x + (cx - this.in0.x) * k;
-        b.z = this.in0.z + (cz - this.in0.z) * k;
-        b.y = CH - (CH - 3.4) * k * k;
+          [cx, cz] = players[this.made];
+        ball.x = this.in0.x + (cx - this.in0.x) * k;
+        ball.z = this.in0.z + (cz - this.in0.z) * k;
+        ball.y = cupHeight - (cupHeight - 3.4) * k * k;
         if (k >= 1) this.done = true;
         return;
       }
-      const py = b.y;
+      const py = ball.y;
       this.t += h;
-      b.vy -= grav * h;
-      b.x += b.vx * h;
-      b.y += b.vy * h;
-      b.z += b.vz * h;
-      if (!this.cross && py >= CH && b.y < CH && b.vy < 0) this.cross = { x: b.x, z: b.z };
-      for (let i = 0; i < P.length; i++) {
+      ball.vy -= grav * h;
+      ball.x += ball.vx * h;
+      ball.y += ball.vy * h;
+      ball.z += ball.vz * h;
+      if (!this.cross && py >= cupHeight && ball.y < cupHeight && ball.vy < 0) this.cross = { x: ball.x, z: ball.z };
+      for (let i = 0; i < players.length; i++) {
         if (!this.cups[i]) continue;
-        const [cx, cz] = P[i],
-          dx = b.x - cx,
-          dz = b.z - cz,
+        const [cx, cz] = players[i],
+          dx = ball.x - cx,
+          dz = ball.z - cz,
           dist = Math.hypot(dx, dz);
-        if (py >= CH && b.y < CH && b.vy < 0 && dist < CP.R + CP.br) {
+        if (py >= cupHeight && ball.y < cupHeight && ball.vy < 0 && dist < CP.R + CP.br) {
           if (dist < CP.R) {
             this.made = i;
-            this.in0 = { x: b.x, z: b.z };
-            b.y = CH;
+            this.in0 = { x: ball.x, z: ball.z };
+            ball.y = cupHeight;
             return;
           }
           const nx = dist ? dx / dist : 1,
             nz = dist ? dz / dist : 0;
-          const vn = b.vx * nx + b.vz * nz;
+          const vn = ball.vx * nx + ball.vz * nz;
           if (vn < 0) {
-            b.vx -= 1.5 * vn * nx;
-            b.vz -= 1.5 * vn * nz;
+            ball.vx -= 1.5 * vn * nx;
+            ball.vz -= 1.5 * vn * nz;
           }
-          b.vx += nx * 30;
-          b.vz += nz * 30;
-          b.vx *= 0.75;
-          b.vz *= 0.6;
-          b.vy = Math.abs(b.vy) * (n9 ? 0.65 : 0.45);
-          b.y = CH;
+          ball.vx += nx * 30;
+          ball.vz += nz * 30;
+          ball.vx *= 0.75;
+          ball.vz *= 0.6;
+          ball.vy = Math.abs(ball.vy) * (n9 ? 0.65 : 0.45);
+          ball.y = cupHeight;
           this.rims++;
           continue;
         }
-        if (b.y < CH && b.y > -1) {
-          const rr = CP.rb + ((CP.R - CP.rb) * Math.max(0, b.y)) / CH + CP.br;
+        if (ball.y < cupHeight && ball.y > -1) {
+          const rr = CP.rb + ((CP.R - CP.rb) * Math.max(0, ball.y)) / cupHeight + CP.br;
           if (dist < rr && dist > CP.R - 1) {
             const nx = dx / dist,
               nz = dz / dist;
-            b.x = cx + nx * rr;
-            b.z = cz + nz * rr;
-            const vn = b.vx * nx + b.vz * nz;
+            ball.x = cx + nx * rr;
+            ball.z = cz + nz * rr;
+            const vn = ball.vx * nx + ball.vz * nz;
             if (vn < 0) {
-              b.vx -= 1.5 * vn * nx;
-              b.vz -= 1.5 * vn * nz;
+              ball.vx -= 1.5 * vn * nx;
+              ball.vz -= 1.5 * vn * nz;
             }
           }
         }
       }
-      const onT = Math.abs(b.x) <= CP.TW && b.z >= CP.ZN && b.z <= CP.TL;
-      if (onT && b.y < CP.br && py >= CP.br - 0.01) {
-        b.y = CP.br;
+      const onT = Math.abs(ball.x) <= CP.TW && ball.z >= CP.ZN && ball.z <= CP.TL;
+      if (onT && ball.y < CP.br && py >= CP.br - 0.01) {
+        ball.y = CP.br;
         if (this.land < 0) this.land = this.t;
-        if (b.vy < -35) {
-          b.vy = -b.vy * (this.nv ? 0.42 : 0.5);
+        if (ball.vy < -35) {
+          ball.vy = -ball.vy * (this.nv ? 0.42 : 0.5);
           this.bounces++;
-        } else b.vy = 0;
-        b.vx *= 0.92;
-        b.vz *= 0.92;
+        } else ball.vy = 0;
+        ball.vx *= 0.92;
+        ball.vz *= 0.92;
       }
-      if (onT && b.y <= CP.br + 0.01 && b.vy === 0) {
-        b.y = CP.br;
+      if (onT && ball.y <= CP.br + 0.01 && ball.vy === 0) {
+        ball.y = CP.br;
         const f = this.nv ? 0.9 : 1.6;
-        b.vx *= 1 - f * h;
-        b.vz *= 1 - f * h;
-        if (!this.nv && Math.hypot(b.vx, b.vz) < 12) this.done = true;
+        ball.vx *= 1 - f * h;
+        ball.vz *= 1 - f * h;
+        if (!this.nv && Math.hypot(ball.vx, ball.vz) < 12) this.done = true;
       }
       if (this.nv && this.land >= 0) {
         const a = this.t - this.land,
-          a0 = v >= 5 ? 0.42 : 0.55,
-          a1 = v >= 5 ? 0.18 : 0.25;
+          a0 = toolLevel >= 5 ? 0.42 : 0.55,
+          a1 = toolLevel >= 5 ? 0.18 : 0.25;
         if (a > a0) {
           this.alpha = Math.max(0, 1 - (a - a0) / a1);
           if (this.alpha <= 0) this.done = true;
         }
       }
-      if (b.y < -40 || this.t > 3.2) this.done = true;
+      if (ball.y < -40 || this.t > 3.2) this.done = true;
     },
   };
 }
@@ -304,10 +304,10 @@ function cpAim(path) {
   if (!path || path.length < 2) return null;
   const a = path[0],
     z = path[path.length - 1],
-    H = CP.H,
+    height = CP.H,
     dy = a.y - z.y;
   let dx = z.x - a.x;
-  if (dy <= 0.05 * H) return null;
+  if (dy <= 0.05 * height) return null;
   {
     const q6 = path.find(p => a.y - p.y >= 0.6 * dy);
     if (q6 && a.y - q6.y > 0) dx = (dx + ((q6.x - a.x) / (a.y - q6.y)) * dy) / 2;
@@ -320,14 +320,14 @@ function cpAim(path) {
   while (i > 0 && ze.t - path[i - 1].t < 90) i--;
   const q = path[i],
     dt = Math.max(16, ze.t - q.t),
-    sp = ((Math.hypot(ze.x - q.x, ze.y - q.y) / dt) * 1000) / H;
-  const P = (Math.hypot(dx, dy) / H) * (0.9 + 0.1 * Math.min(1, sp / 0.5)) + 0.08 * Math.min(sp, 4),
+    speed = ((Math.hypot(ze.x - q.x, ze.y - q.y) / dt) * 1000) / height;
+  const P = (Math.hypot(dx, dy) / height) * (0.9 + 0.1 * Math.min(1, speed / 0.5)) + 0.08 * Math.min(speed, 4),
     Z = Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, CP.ZC + (P - CP.P0) * CP.GAIN));
   const b = cpProj(0, CP.br, CP.Z0),
     sy = cpProj(0, CP.CH, Z)[1],
     k = cpK(Z, CP.CH),
     sx = b[0] + (dx / dy) * (b[1] - sy);
-  return { X: Math.max(-60, Math.min(60, (sx - 50) / k)), Z, P, sp };
+  return { X: Math.max(-60, Math.min(60, (sx - 50) / k)), Z, P, sp: speed };
 }
 /*
  * a few px of finger error is a whole row in perspective: depth eases toward the live cups, the
@@ -343,16 +343,16 @@ function cpAssist(cups, X, Z) {
     kc = 0.88;
   Z = zc + (Math.abs(e) < E ? e * kc : Math.sign(e) * (E * kc + Math.abs(e) - E));
   let best = null,
-    bd = 1e9;
+    nearest = 1e9;
   for (const q of live) {
-    const d = Math.hypot(q[0] - X, (q[1] - Z) * 0.8);
-    if (d < bd) {
-      bd = d;
+    const distance = Math.hypot(q[0] - X, (q[1] - Z) * 0.8);
+    if (distance < nearest) {
+      nearest = distance;
       best = q;
     }
   }
-  if (best && bd < 9) {
-    const m = 0.12 * (1 - bd / 9) + 0.015;
+  if (best && nearest < 9) {
+    const m = 0.12 * (1 - nearest / 9) + 0.015;
     X += (best[0] - X) * m;
     Z += (best[1] - Z) * m;
   }

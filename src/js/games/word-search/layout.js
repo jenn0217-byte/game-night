@@ -2,12 +2,12 @@
 (() => {
   const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {}),
     WordSearchLayout = (window.WordSearchLayout = {});
-  const P = () => performance.now();
+  const clock = () => performance.now();
   /* colours: everything is derived from the colour the person picked */
   const hex = c => {
-    const m = /^#?([0-9a-f]{6})$/i.exec(String(c).trim());
-    if (!m) return [255, 45, 135];
-    const v = parseInt(m[1], 16);
+    const match = /^#?([0-9a-f]{6})$/i.exec(String(c).trim());
+    if (!match) return [255, 45, 135];
+    const v = parseInt(match[1], 16);
     return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
   };
   const lum = c => {
@@ -17,7 +17,7 @@
     };
     return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
   };
-  const cr = (a, b) => {
+  const contrast = (a, b) => {
     const x = lum(a),
       y = lum(b);
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
@@ -35,15 +35,15 @@
     let fill = b,
       ink = WHITE,
       t = 0;
-    if (cr(b, WHITE) >= 3) {
-      while (cr(fill, WHITE) < 4.6 && t < 0.7) {
+    if (contrast(b, WHITE) >= 3) {
+      while (contrast(fill, WHITE) < 4.6 && t < 0.7) {
         t += 0.02;
         fill = mix(b, BLACK, t);
       }
     } else {
       t = 0.7;
       ink = mix(b, BLACK, t);
-      while (cr(b, ink) < 4.6 && t < 1) {
+      while (contrast(b, ink) < 4.6 && t < 1) {
         t += 0.02;
         ink = mix(b, BLACK, t);
       }
@@ -52,7 +52,7 @@
       cap2 = mix(cap1, b, CAPA);
     let txt = mix(b, BLACK, 0.3);
     t = 0.3;
-    while ((cr(txt, cap2) < 4.8 || cr(txt, cap1) < 4.8) && t < 1) {
+    while ((contrast(txt, cap2) < 4.8 || contrast(txt, cap1) < 4.8) && t < 1) {
       t += 0.02;
       txt = mix(b, BLACK, t);
     }
@@ -71,7 +71,7 @@
       own = mix(mix(CREAM, a, CAPA), a, CAPA);
     let t = 0.3,
       txt = mix(a, BLACK, t);
-    while ((cr(txt, x1) < 4.6 || cr(txt, x2) < 4.6 || cr(txt, own) < 4.8) && t < 1) {
+    while ((contrast(txt, x1) < 4.6 || contrast(txt, x2) < 4.6 || contrast(txt, own) < 4.8) && t < 1) {
       t += 0.02;
       txt = mix(a, BLACK, t);
     }
@@ -95,23 +95,23 @@
     const M = ui.g.wsbMood,
       s = M && M[p];
     if (!s) return '';
-    const t = P();
+    const t = clock();
     return t >= s.t0 && t < s.until ? s.m : '';
   };
-  const av = (p, val, sub) => {
-    const m = moodOf(p);
-    return `<div class="wgav ${p}${p === me ? ' me' : ''}" data-p="${p}"><span class="ring"><i class="chface"${m ? ` data-m="${m}"` : ''}>${cface(p, m)}</i><b class="sc">${val}</b></span><em>${p === me ? 'You' : nm(p)}</em><small>${sub || ''}</small></div>`;
+  const avatar = (opponent, val, sub) => {
+    const mood = moodOf(opponent);
+    return `<div class="wgav ${opponent}${opponent === me ? ' me' : ''}" data-p="${opponent}"><span class="ring"><i class="chface"${mood ? ` data-m="${mood}"` : ''}>${cface(opponent, mood)}</i><b class="sc">${val}</b></span><em>${opponent === me ? 'You' : nm(opponent)}</em><small>${sub || ''}</small></div>`;
   };
   const TICK =
     '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 6.4l2.5 2.5 4.8-5.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const BULB =
     '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a5.5 5.5 0 0 0-3.2 10c.6.5.9 1.1.9 1.8V15h4.6v-.7c0-.7.3-1.3.9-1.8A5.5 5.5 0 0 0 10 2.5z" fill="currentColor"/><rect x="7.6" y="16" width="4.8" height="1.8" rx=".9" fill="currentColor"/></svg>';
-  const metaOf = g => `${WS_THEMES[g.theme]?.label || ''} · ${WS_DIFF[g.diff]?.label || ''}`;
+  const metaOf = game => `${WS_THEMES[game.theme]?.label || ''} · ${WS_DIFF[game.diff]?.label || ''}`;
   const durOf = x =>
     x && x.end ? (WordSearchStart.ten ? WordSearchStart.ten(x.end - x.start) : fmt(x.end - x.start)) : null;
 
   /* the two faces with their state, used by the ready card and the Speed start card */
-  const vsRow = (g, stat) => {
+  const vsRow = (game, stat) => {
     const one = p => {
       const s = stat(p);
       return `<span class="wsrd ${p}${s.on ? ' on' : ''}"><i class="chface">${cface(p, '')}</i><em>${p === me ? 'You' : nm(p)}</em><b>${s.on ? TICK : ''}${s.t}</b></span>`;
@@ -119,78 +119,78 @@
     return `<div class="wsrdrow">${one(me)}<u aria-hidden="true">VS</u>${one(other(me))}</div>`;
   };
 
-  function boardHtml(g, o) {
-    const n = g.n,
-      pre = !!o.pre,
-      st0 = o.st0;
-    return `<div class="ws-board${pre ? ' pre' : ''}" id="${pre ? 'ws-bpre' : 'ws-board'}" style="--n:${n}"><div class="ws-paper"><svg class="ws-svg" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" aria-hidden="true">${o.lines || ''}<circle id="ws-hint" class="hl-hint" r=".46" cx="0" cy="0" visibility="hidden"/><circle id="ws-dot" class="hl-dot" r=".43" cx="${st0 != null ? (st0 % n) + 0.5 : 0}" cy="${st0 != null ? Math.floor(st0 / n) + 0.5 : 0}" visibility="${st0 != null ? 'visible' : 'hidden'}"/><line id="ws-drag" class="hl drag" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/></svg><div class="ws-cells" id="${pre ? 'ws-pre' : 'ws-grid'}">${o.cells}</div></div>${pre ? '<div class="wscover" aria-hidden="true"></div>' : ''}${o.over || ''}</div>`;
+  function boardHtml(game, options) {
+    const n = game.n,
+      pre = !!options.pre,
+      st0 = options.st0;
+    return `<div class="ws-board${pre ? ' pre' : ''}" id="${pre ? 'ws-bpre' : 'ws-board'}" style="--n:${n}"><div class="ws-paper"><svg class="ws-svg" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" aria-hidden="true">${options.lines || ''}<circle id="ws-hint" class="hl-hint" r=".46" cx="0" cy="0" visibility="hidden"/><circle id="ws-dot" class="hl-dot" r=".43" cx="${st0 != null ? (st0 % n) + 0.5 : 0}" cy="${st0 != null ? Math.floor(st0 / n) + 0.5 : 0}" visibility="${st0 != null ? 'visible' : 'hidden'}"/><line id="ws-drag" class="hl drag" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/></svg><div class="ws-cells" id="${pre ? 'ws-pre' : 'ws-grid'}">${options.cells}</div></div>${pre ? '<div class="wscover" aria-hidden="true"></div>' : ''}${options.over || ''}</div>`;
   }
-  const plainCells = g => {
+  const plainCells = game => {
     let s = '';
-    const L = g.letters,
-      N = g.n * g.n;
+    const letters = game.letters,
+      N = game.n * game.n;
     for (let i = 0; i < N; i++)
-      s += `<span class="cell" data-i="${i}">${L[i] === 'Q' ? '<i class="wsq">Q</i>' : L[i]}</span>`;
+      s += `<span class="cell" data-i="${i}">${letters[i] === 'Q' ? '<i class="wsq">Q</i>' : letters[i]}</span>`;
     return s;
   };
-  const chipsHtml = (g, own, mode) =>
-    `<ul class="words wschips${mode === 'blank' ? ' blank' : ''}" id="ws-chips"${mode === 'blank' ? ' aria-hidden="true"' : ''}>${g.words
-      .map(p => {
-        const f = mode === 'blank' ? '' : own[p.w] || (mode === 'gone' ? 'gone' : '');
-        return `<li class="${f}" data-w="${p.w}"><span>${p.w}</span></li>`;
+  const chipsHtml = (game, own, mode) =>
+    `<ul class="words wschips${mode === 'blank' ? ' blank' : ''}" id="ws-chips"${mode === 'blank' ? ' aria-hidden="true"' : ''}>${game.words
+      .map(word => {
+        const f = mode === 'blank' ? '' : own[word.w] || (mode === 'gone' ? 'gone' : '');
+        return `<li class="${f}" data-w="${word.w}"><span>${word.w}</span></li>`;
       })
       .join('')}</ul>`;
 
-  function sceneHtml(g, st, hud, board, tray, done) {
-    const C = ensureFit(g),
-      ok = !!C && C.gid === g.id;
+  function sceneHtml(game, st, hud, board, tray, done) {
+    const C = ensureFit(game),
+      ok = !!C && C.gid === game.id;
     const fs = ok ? `height:${C.H}px;--B:${C.B}px;--cs:${done ? C.csD || 1 : C.cs};` : '',
       hd = WordSearchLayout.head(),
       cv = colVars();
     ui.g.wscHead = hd;
     ui.g.wscCols = cv;
     /* the class never changes (the shell reads it for the bar colour); state goes in data attributes */
-    return (ui.g.wscHtml = `${hd}<div class="wgw ws wsc" data-gid="${g.id}" data-st="${st}"${done && ok && !C.csD ? ' data-nc="1"' : ''} style="${fs}${cv}">${hud}<div class="wsarea">${board}</div><div class="wstray">${tray}</div></div>`);
+    return (ui.g.wscHtml = `${hd}<div class="wgw ws wsc" data-gid="${game.id}" data-st="${st}"${done && ok && !C.csD ? ' data-nc="1"' : ''} style="${fs}${cv}">${hud}<div class="wsarea">${board}</div><div class="wstray">${tray}</div></div>`);
   }
   WordSearchLayout.colVars = colVars;
   /* the shared game bar; the "here" word gets its own element so narrow phones can hide it */
   WordSearchLayout.head = () => head('Word Search').replace('</i>here</span>', '</i><b>here</b></span>');
   /* who owns what on screen, which letters are tinted, which finds are new since the last look */
-  function scan(g) {
-    const n = g.n,
-      own = wsOwn(g),
+  function scan(game) {
+    const n = game.n,
+      own = wsOwn(game),
       tint = {};
-    g.words.forEach(p => {
-      const f = own[p.w];
+    game.words.forEach(word => {
+      const f = own[word.w];
       if (!f) return;
-      for (let i = 0; i < p.w.length; i++) {
-        const id = (p.r + p.dr * i) * n + p.c + p.dc * i;
+      for (let i = 0; i < word.w.length; i++) {
+        const id = (word.r + word.dr * i) * n + word.c + word.dc * i;
         if (!tint[id]) tint[id] = f;
       }
     });
     const seen = ui.g.seen || (ui.g.seen = {}),
       init = ui.g.seenInit;
     ui.g.fresh = [];
-    for (const p of g.words) {
-      const f = own[p.w];
+    for (const word of game.words) {
+      const f = own[word.w];
       if (!f) continue;
-      const prev = seen[p.w];
-      seen[p.w] = f;
-      if (init && prev !== f) ui.g.fresh.push({ p, f, prev });
+      const prev = seen[word.w];
+      seen[word.w] = f;
+      if (init && prev !== f) ui.g.fresh.push({ p: word, f, prev });
     }
     ui.g.seenInit = true;
     ui.g.wscTint = tint;
     return { own, tint };
   }
   WordSearchLayout.scan = scan;
-  WordSearchLayout.stOf = g => {
-    const speed = g.mode === 'speed',
-      mt = (g.times || {})[me] || {},
-      gated = !!(WordSearchStart.gated && WordSearchStart.gated(g)),
-      at = gated ? wsGoAt(g) : 0;
-    return g.status === 'done'
+  WordSearchLayout.stOf = game => {
+    const speed = game.mode === 'speed',
+      time = (game.times || {})[me] || {},
+      gated = !!(WordSearchStart.gated && WordSearchStart.gated(game)),
+      at = gated ? wsGoAt(game) : 0;
+    return game.status === 'done'
       ? 'done'
-      : speed && !mt.start
+      : speed && !time.start
         ? 'spre'
         : gated && !at
           ? 'ready'
@@ -198,55 +198,57 @@
             ? 'cd'
             : 'play';
   };
-  WordSearchLayout.activeOf = g =>
-    g.status === 'active' && !(g.mode === 'speed' && ((g.times || {})[me] || {}).end) && !wsOver(g);
-  WordSearchLayout.lineAttrs = p => ({
-    x1: String(p.c + 0.5),
-    y1: String(p.r + 0.5),
-    x2: String(p.c + p.dc * (p.w.length - 1) + 0.5 + (p.w.length === 1 ? 0.001 : 0)),
-    y2: String(p.r + p.dr * (p.w.length - 1) + 0.5),
+  WordSearchLayout.activeOf = game =>
+    game.status === 'active' && !(game.mode === 'speed' && ((game.times || {})[me] || {}).end) && !wsOver(game);
+  WordSearchLayout.lineAttrs = word => ({
+    x1: String(word.c + 0.5),
+    y1: String(word.r + 0.5),
+    x2: String(word.c + word.dc * (word.w.length - 1) + 0.5 + (word.w.length === 1 ? 0.001 : 0)),
+    y2: String(word.r + word.dr * (word.w.length - 1) + 0.5),
   });
-  WordSearchLayout.baseOf = (g, own) => {
+  WordSearchLayout.baseOf = (game, own) => {
     let firstTip = false;
-    attempt(() => (firstTip = WordSearchLayout.activeOf(g) && !Object.keys(own).length && !Saved.get('gn2-ws-guide')));
+    attempt(
+      () => (firstTip = WordSearchLayout.activeOf(game) && !Object.keys(own).length && !Saved.get('gn2-ws-guide')),
+    );
     if (firstTip) return 'Drag across a word';
-    if (g.mode === 'speed') return `${Object.keys(own).length} of ${g.words.length} found`;
-    const c = wsCountsView(g);
-    return `${c.p1 + c.p2} of ${g.words.length} found`;
+    if (game.mode === 'speed') return `${Object.keys(own).length} of ${game.words.length} found`;
+    const c = wsCountsView(game);
+    return `${c.p1 + c.p2} of ${game.words.length} found`;
   };
 
   /* the HUD while the grid is up: scores, sub-labels and the middle (status capsule, clock or progress, Hint). */
-  function playHud(g, own) {
-    const speed = g.mode === 'speed',
-      op = other(me),
-      total = g.words.length,
-      t = g.times || {},
-      mt = t[me] || {},
-      ot = t[op] || {},
-      active = WordSearchLayout.activeOf(g);
+  function playHud(game, own) {
+    const speed = game.mode === 'speed',
+      opponent = other(me),
+      total = game.words.length,
+      times = game.times || {},
+      time = times[me] || {},
+      theirTimes = times[opponent] || {},
+      active = WordSearchLayout.activeOf(game);
     const hintBtn = active
       ? `<button class="wshint" data-act="ws-hint" aria-label="Hint">${BULB}<span>Hint</span></button>`
       : '';
-    const om = ui.g.oppMsg && ui.g.oppMsg.until > now() ? ui.g.oppMsg : null,
-      base = WordSearchLayout.baseOf(g, own);
-    const cap = `<span class="wsmid${om ? ' ' + om.cls : ''}" id="ws-mid" data-base="${base}"${om ? ` style="animation-delay:-${Math.min(300, now() - om.t0)}ms"` : ''}>${om ? om.html : base}</span>`;
+    const message = ui.g.oppMsg && ui.g.oppMsg.until > now() ? ui.g.oppMsg : null,
+      base = WordSearchLayout.baseOf(game, own);
+    const cap = `<span class="wsmid${message ? ' ' + message.cls : ''}" id="ws-mid" data-base="${base}"${message ? ` style="animation-delay:-${Math.min(300, now() - message.t0)}ms"` : ''}>${message ? message.html : base}</span>`;
     if (speed) {
       const mine = Object.keys(own).length,
-        oc = Object.keys((g.sf || {})[op] || {}).length;
+        count = Object.keys((game.sf || {})[opponent] || {}).length;
       return {
         base,
-        sc: { [me]: mine, [op]: oc },
+        sc: { [me]: mine, [opponent]: count },
         sub: {
-          [me]: mt.end ? durOf(mt) : `of ${total}`,
-          [op]: ot.end ? durOf(ot) : ot.start ? 'playing' : 'not started',
+          [me]: time.end ? durOf(time) : `of ${total}`,
+          [opponent]: theirTimes.end ? durOf(theirTimes) : theirTimes.start ? 'playing' : 'not started',
         },
         mid:
           cap +
-          `<div class="wsmidrow"><span class="wgcap timer" id="ws-timer" data-start="${mt.start}">${fmt(now() - mt.start)}</span>${hintBtn}</div>`,
+          `<div class="wsmidrow"><span class="wgcap timer" id="ws-timer" data-start="${time.start}">${fmt(now() - time.start)}</span>${hintBtn}</div>`,
       };
     }
-    const c = wsCountsView(g),
-      pw = { [me]: `${(c[me] / total) * 100}%`, [op]: `${(c[op] / total) * 100}%` };
+    const c = wsCountsView(game),
+      pw = { [me]: `${(c[me] / total) * 100}%`, [opponent]: `${(c[opponent] / total) * 100}%` };
     return {
       base,
       sc: c,
@@ -254,110 +256,118 @@
       pw,
       mid:
         cap +
-        `<div class="wsmidrow">${wsTimed(g) ? wsRing(g) : `<div class="prog"><i class="${me}" style="width:${pw[me]}"></i><i class="${op}" style="width:${pw[op]}"></i></div>`}${hintBtn}</div>`,
+        `<div class="wsmidrow">${wsTimed(game) ? wsRing(game) : `<div class="prog"><i class="${me}" style="width:${pw[me]}"></i><i class="${opponent}" style="width:${pw[opponent]}"></i></div>`}${hintBtn}</div>`,
     };
   }
   WordSearchLayout.playHud = playHud;
-  function doneMid(g) {
-    const w = g.winner,
-      op = other(me),
-      cap = `<span class="wgcap res ${w === 'tie' ? 'tie' : w === me ? 'win' : 'lose'}">${w === 'tie' ? 'It’s a tie!' : w === me ? 'You won!' : nm(w) + ' won!'}</span>`;
-    if (g.mode === 'speed') return cap + `<span class="wsmeta"></span>`;
-    const c = wsCountsView(g);
+  function doneMid(game) {
+    const winner = game.winner,
+      opponent = other(me),
+      cap = `<span class="wgcap res ${winner === 'tie' ? 'tie' : winner === me ? 'win' : 'lose'}">${winner === 'tie' ? 'It’s a tie!' : winner === me ? 'You won!' : nm(winner) + ' won!'}</span>`;
+    if (game.mode === 'speed') return cap + `<span class="wsmeta"></span>`;
+    const c = wsCountsView(game);
     return (
       cap +
-      `<span class="wsmeta">${g.resigned ? (g.resigned === me ? 'You' : nm(g.resigned)) + ' resigned' : c[me] + ' to ' + c[op]}</span>`
+      `<span class="wsmeta">${game.resigned ? (game.resigned === me ? 'You' : nm(game.resigned)) + ' resigned' : c[me] + ' to ' + c[opponent]}</span>`
     );
   }
   WordSearchLayout.doneMid = doneMid;
-  const screenOf = g => {
-    const n = g.n,
-      speed = g.mode === 'speed',
-      done = g.status === 'done',
-      op = other(me),
-      total = g.words.length;
-    const t = g.times || {},
-      mt = t[me] || {},
-      ot = t[op] || {};
-    const gated = !!(WordSearchStart.gated && WordSearchStart.gated(g)),
-      at = gated ? wsGoAt(g) : 0;
-    const st = WordSearchLayout.stOf(g);
+  const screenOf = game => {
+    const n = game.n,
+      speed = game.mode === 'speed',
+      done = game.status === 'done',
+      opponent = other(me),
+      total = game.words.length;
+    const times = game.times || {},
+      time = times[me] || {},
+      theirTimes = times[opponent] || {};
+    const gated = !!(WordSearchStart.gated && WordSearchStart.gated(game)),
+      at = gated ? wsGoAt(game) : 0;
+    const status = WordSearchLayout.stOf(game);
     const hudOf = (a, mid, b) => `<div class="wghud">${a}<div class="wgmid">${mid}</div>${b}</div>`;
     /* before the start: the real grid is in the page already, under an opaque cover */
-    if (st === 'ready' || st === 'cd' || st === 'spre') {
+    if (status === 'ready' || status === 'cd' || status === 'spre') {
       let hud, over;
-      if (st === 'spre') {
+      if (status === 'spre') {
         hud = hudOf(
-          av(me, 0, ''),
-          `<span class="wgcap go">Speed round</span><span class="wsmeta">${metaOf(g)}</span>`,
-          av(op, ot.end ? durOf(ot) : '0', ot.end ? 'finished' : ot.start ? 'playing' : 'not started'),
+          avatar(me, 0, ''),
+          `<span class="wgcap go">Speed round</span><span class="wsmeta">${metaOf(game)}</span>`,
+          avatar(
+            opponent,
+            theirTimes.end ? durOf(theirTimes) : '0',
+            theirTimes.end ? 'finished' : theirTimes.start ? 'playing' : 'not started',
+          ),
         );
-        over = `<div class="wsover"><h3>Speed round</h3>${vsRow(g, p => (p === me ? { on: false, t: 'Not started' } : ot.end ? { on: true, t: durOf(ot) } : { on: false, t: ot.start ? 'Playing now' : 'Not started' }))}<button class="btn wgbtn" data-act="ws-go">Start my clock</button></div>`;
-      } else if (st === 'ready') {
-        const r = g.ready || {},
-          timed = g.timer > 0;
+        over = `<div class="wsover"><h3>Speed round</h3>${vsRow(game, p => (p === me ? { on: false, t: 'Not started' } : theirTimes.end ? { on: true, t: durOf(theirTimes) } : { on: false, t: theirTimes.start ? 'Playing now' : 'Not started' }))}<button class="btn wgbtn" data-act="ws-go">Start my clock</button></div>`;
+      } else if (status === 'ready') {
+        const ready = game.ready || {},
+          timed = game.timer > 0;
         hud = hudOf(
-          av(me, 0, r[me] ? 'ready' : ''),
-          `<span class="wgcap go">${timed ? '3-MINUTE RACE' : 'RACE'}</span><span class="wsmeta">${metaOf(g)}</span>`,
-          av(op, 0, r[op] ? 'ready' : ''),
+          avatar(me, 0, ready[me] ? 'ready' : ''),
+          `<span class="wgcap go">${timed ? '3-MINUTE RACE' : 'RACE'}</span><span class="wsmeta">${metaOf(game)}</span>`,
+          avatar(opponent, 0, ready[opponent] ? 'ready' : ''),
         );
-        const btn = r[me]
-          ? `<p class="wswait">Waiting for ${nm(op)}<i class="wsdots" aria-hidden="true"><i></i><i></i><i></i></i></p><button class="btn ghost wsany" data-act="ws-clock">Start without ${nm(op)}</button>`
+        const btn = ready[me]
+          ? `<p class="wswait">Waiting for ${nm(opponent)}<i class="wsdots" aria-hidden="true"><i></i><i></i><i></i></i></p><button class="btn ghost wsany" data-act="ws-clock">Start without ${nm(opponent)}</button>`
           : `<button class="btn wgbtn" data-act="ws-ready">I’m ready</button>`;
-        over = `<div class="wsover"><h3>${total} hidden words</h3>${vsRow(g, p => (r[p] ? { on: true, t: 'Ready' } : { on: false, t: 'Not yet' }))}${btn}</div>`;
+        over = `<div class="wsover"><h3>${total} hidden words</h3>${vsRow(game, p => (ready[p] ? { on: true, t: 'Ready' } : { on: false, t: 'Not yet' }))}${btn}</div>`;
       } else {
         const left = at - now(),
           k = left > 3000 ? '' : String(Math.max(1, Math.ceil(left / 1000)));
         hud = hudOf(
-          av(me, 0, ''),
-          `<span class="wgcap go">Get ready</span><span class="wsmeta">${metaOf(g)}</span>`,
-          av(op, 0, ''),
+          avatar(me, 0, ''),
+          `<span class="wgcap go">Get ready</span><span class="wsmeta">${metaOf(game)}</span>`,
+          avatar(opponent, 0, ''),
         );
-        over = `<div class="wscd wscd2"><b id="ws-cd2" data-at="${at}" data-k="${k}">${k}</b><span>${total} words · ${g.timer > 0 ? '3 minutes' : 'no time limit'}</span></div>`;
+        over = `<div class="wscd wscd2"><b id="ws-cd2" data-at="${at}" data-k="${k}">${k}</b><span>${total} words · ${game.timer > 0 ? '3 minutes' : 'no time limit'}</span></div>`;
       }
       return sceneHtml(
-        g,
-        st,
+        game,
+        status,
         hud,
-        boardHtml(g, { pre: 1, cells: plainCells(g), over }),
-        chipsHtml(g, {}, 'blank'),
+        boardHtml(game, { pre: 1, cells: plainCells(game), over }),
+        chipsHtml(game, {}, 'blank'),
         false,
       );
     }
     /* the grid (playing, finished my Speed copy, time up, done) */
     /* the board that waited under the cover becomes the live board: same nodes, only the cover goes */
-    const pb = document.getElementById('ws-bpre');
-    if (pb && pb.closest('#view')) {
-      pb.id = 'ws-board';
-      const pc = document.getElementById('ws-pre');
-      if (pc) pc.id = 'ws-grid';
+    const element = document.getElementById('ws-bpre');
+    if (element && element.closest('#view')) {
+      element.id = 'ws-board';
+      const box = document.getElementById('ws-pre');
+      if (box) box.id = 'ws-grid';
     }
-    const { own, tint } = scan(g),
-      active = !done && !(speed && mt.end) && !wsOver(g);
-    const H = playHud(g, own);
-    let mid = H.mid;
-    if (done) mid = doneMid(g);
-    else if (speed && mt.end)
-      mid = `<span class="wgcap">${ot.end ? 'Finished' : 'Waiting for ' + nm(op) + '...'}</span><span class="wsmeta"></span>`;
-    const hud = hudOf(av(me, H.sc[me], H.sub[me]), mid, av(op, H.sc[op], H.sub[op]));
+    const { own, tint } = scan(game),
+      active = !done && !(speed && time.end) && !wsOver(game);
+    const hudNow = playHud(game, own);
+    let mid = hudNow.mid;
+    if (done) mid = doneMid(game);
+    else if (speed && time.end)
+      mid = `<span class="wgcap">${theirTimes.end ? 'Finished' : 'Waiting for ' + nm(opponent) + '...'}</span><span class="wsmeta"></span>`;
+    const hud = hudOf(
+      avatar(me, hudNow.sc[me], hudNow.sub[me]),
+      mid,
+      avatar(opponent, hudNow.sc[opponent], hudNow.sub[opponent]),
+    );
     let cells = '';
     for (let i = 0; i < n * n; i++)
-      cells += `<span class="cell${tint[i] ? ' f' + tint[i] : ''}" data-i="${i}">${g.letters[i] === 'Q' ? '<i class="wsq">Q</i>' : g.letters[i]}</span>`;
+      cells += `<span class="cell${tint[i] ? ' f' + tint[i] : ''}" data-i="${i}">${game.letters[i] === 'Q' ? '<i class="wsq">Q</i>' : game.letters[i]}</span>`;
     const ln = (p, cls) => {
       const a = WordSearchLayout.lineAttrs(p);
       return `<line class="hl ${cls}" data-w="${p.w}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}"/>`;
     };
-    const lines = g.words
-      .map(p => {
-        const f = own[p.w];
-        return f ? ln(p, f) : done && !speed ? ln(p, 'gone') : '';
+    const lines = game.words
+      .map(word => {
+        const f = own[word.w];
+        return f ? ln(word, f) : done && !speed ? ln(word, 'gone') : '';
       })
       .join('');
     const st0 = active ? ui.g.wsStart : null;
     if (!active) ui.g.wsStart = null;
     let foot = '';
     if (done) {
-      const r = wgRematchOf(g);
+      const r = wgRematchOf(game);
       const main = !r
         ? `<button class="btn wgbtn" data-act="ws-again">Play again</button>`
         : r.by === me
@@ -366,17 +376,17 @@
       foot = `<div class="row wgrow">${main}</div>`;
     }
     return sceneHtml(
-      g,
+      game,
       done ? 'done' : 'play',
       hud,
-      boardHtml(g, { lines, cells, st0 }),
-      chipsHtml(g, own, done && !speed ? 'gone' : '') + foot,
+      boardHtml(game, { lines, cells, st0 }),
+      chipsHtml(game, own, done && !speed ? 'gone' : '') + foot,
       done,
     );
   };
-  G.ws.view = g => {
-    WordSearchStart.settleFit(g);
-    return wsFinishHtml(g, screenOf(g));
+  G.ws.view = game => {
+    WordSearchStart.settleFit(game);
+    return wsFinishHtml(game, screenOf(game));
   };
 
   /* fit: measured once per game and screen size; after that the view writes the numbers itself */
@@ -388,14 +398,14 @@
   const GEO = {};
   let mcv = null;
   const geoKey = () => ui.vpKey + '|' + ((document.fonts && document.fonts.status) || '');
-  const fitKey = g => [geoKey(), g.id, g.words.length].join('|');
-  function chipW(g, geo) {
+  const fitKey = game => [geoKey(), game.id, game.words.length].join('|');
+  function chipW(game, geo) {
     if (!mcv) mcv = document.createElement('canvas').getContext('2d');
     mcv.font = geo.font;
-    return g.words.map(
-      p =>
-        mcv.measureText(window.WordSearchTimings ? WordSearchTimings.disp(p.w, g) : p.w).width +
-        geo.ls * (window.WordSearchTimings ? WordSearchTimings.disp(p.w, g) : p.w).length +
+    return game.words.map(
+      word =>
+        mcv.measureText(window.WordSearchTimings ? WordSearchTimings.disp(word.w, game) : word.w).width +
+        geo.ls * (window.WordSearchTimings ? WordSearchTimings.disp(word.w, game) : word.w).length +
         geo.padX,
     );
   }
@@ -438,16 +448,16 @@
     return { H: geo.H, B, cs: csP, csD, inner };
   }
   /* the view asks for the fit before it writes the scene: no layout read when the screen is already known */
-  function ensureFit(g) {
-    const key = fitKey(g),
+  function ensureFit(game) {
+    const key = fitKey(game),
       C0 = ui.g.wscFit;
     if (C0 && C0.key === key) return C0;
     const geo = GEO[geoKey()];
-    if (!geo || geo.bad) return C0 && C0.gid === g.id ? C0 : null;
+    if (!geo || geo.bad) return C0 && C0.gid === game.id ? C0 : null;
     try {
-      const C = calc(geo, chipW(g, geo));
+      const C = calc(geo, chipW(game, geo));
       C.key = key;
-      C.gid = g.id;
+      C.gid = game.id;
       C.est = 1;
       WordSearchLayout.ests = (WordSearchLayout.ests || 0) + 1;
       return (ui.g.wscFit = C);
@@ -456,24 +466,25 @@
     }
   }
   plainWsFit = function () {
-    const g = cur();
-    if (!g || g.type !== 'ws') return;
-    const key = fitKey(g),
+    const game = cur();
+    if (!game || game.type !== 'ws') return;
+    const key = fitKey(game),
       C0 = ui.g.wscFit;
     if (C0 && C0.key === key) {
       /* an arithmetic fit is checked against the page once, later, in a task of its own */
       if (C0.est && !C0.chk) {
         C0.chk = 1;
         setTimeout(() => {
-          const g2 = cur(),
-            w = document.querySelector('#view .wgw.ws.wsc'),
-            ul = w && w.querySelector('#ws-chips'),
-            tr = w && w.querySelector('.wstray');
-          if (!g2 || g2.id !== g.id || !ul || !tr || ui.g.wscFit !== C0 || drag) return;
+          const currentGame = cur(),
+            element = document.querySelector('#view .wgw.ws.wsc'),
+            box = element && element.querySelector('#ws-chips'),
+            tr = element && element.querySelector('.wstray');
+          if (!currentGame || currentGame.id !== game.id || !box || !tr || ui.g.wscFit !== C0 || drag) return;
           if (
-            (ul.offsetHeight && ul.offsetHeight > tr.clientHeight - TPAD + 1 + (g2.status === 'done' ? -FOOT : 0)) ||
+            (box.offsetHeight &&
+              box.offsetHeight > tr.clientHeight - TPAD + 1 + (currentGame.status === 'done' ? -FOOT : 0)) ||
             tr.getBoundingClientRect().bottom >
-              w.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(w).paddingBottom) || 0) + 1
+              element.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(element).paddingBottom) || 0) + 1
           ) {
             const k = geoKey();
             if (GEO[k]) GEO[k].bad = 1;
@@ -485,69 +496,69 @@
       }
       return;
     }
-    const w = document.querySelector('#view .wgw.ws.wsc');
-    if (!w) return;
-    const hud = w.querySelector('.wghud'),
-      ul = w.querySelector('#ws-chips');
-    if (!hud || !ul || !ul.children.length) return;
+    const element = document.querySelector('#view .wgw.ws.wsc');
+    if (!element) return;
+    const hud = element.querySelector('.wghud'),
+      box = element.querySelector('#ws-chips');
+    if (!hud || !box || !box.children.length) return;
     const vp = String(ui.vpKey || '')
         .split('x')
         .map(Number),
       vh = Math.floor(Math.min(vp[1] || innerHeight, vp[2] || vp[1] || innerHeight));
-    w.removeAttribute('data-nc');
-    w.style.setProperty('--cs', 1);
+    element.removeAttribute('data-nc');
+    element.style.setProperty('--cs', 1);
     /* one layout: where the scene starts, how wide every chip is at size 1 */
-    const top = w.getBoundingClientRect().top,
+    const top = element.getBoundingClientRect().top,
       pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
     const H = Math.max(320, Math.floor(vh - top - pb)),
-      cs = getComputedStyle(w),
-      pT = parseFloat(cs.paddingTop) || 0,
-      pB = parseFloat(cs.paddingBottom) || 0,
-      pL = parseFloat(cs.paddingLeft) || 0,
-      pR = parseFloat(cs.paddingRight) || 0,
-      gap = parseFloat(cs.rowGap) || 8;
-    const li0 = ul.children[0],
+      style = getComputedStyle(element),
+      pT = parseFloat(style.paddingTop) || 0,
+      pB = parseFloat(style.paddingBottom) || 0,
+      pL = parseFloat(style.paddingLeft) || 0,
+      pR = parseFloat(style.paddingRight) || 0,
+      gap = parseFloat(style.rowGap) || 8;
+    const li0 = box.children[0],
       ls0 = getComputedStyle(li0);
     const geo = {
       H,
-      W: w.clientWidth - pL - pR,
+      W: element.clientWidth - pL - pR,
       fixed: pT + hud.offsetHeight + gap + gap + pB,
-      ulW: ul.clientWidth,
+      ulW: box.clientWidth,
       font: `${ls0.fontWeight} ${ls0.fontSize} ${ls0.fontFamily}`,
       rh: li0.offsetHeight || 25,
-      rg: parseFloat(getComputedStyle(ul).rowGap) || 5,
-      cg: parseFloat(getComputedStyle(ul).columnGap) || 5,
+      rg: parseFloat(getComputedStyle(box).rowGap) || 5,
+      cg: parseFloat(getComputedStyle(box).columnGap) || 5,
       ls: parseFloat(ls0.letterSpacing) || 0,
       padX: (parseFloat(ls0.paddingLeft) || 0) + (parseFloat(ls0.paddingRight) || 0),
     };
-    const cw = [...ul.children].map(li => li.getBoundingClientRect().width);
+    const cw = [...box.children].map(child => child.getBoundingClientRect().width);
     try {
-      const est = chipW(g, geo);
+      const est = chipW(game, geo);
       if (est.some((e, i) => Math.abs(e - cw[i]) > 1.2)) geo.bad = 1;
     } catch (_) {
       geo.bad = 1;
     }
     GEO[geoKey()] = geo;
-    const C = calc(geo, cw),
-      done = g.status === 'done';
-    w.style.height = H + 'px';
-    w.style.setProperty('--B', C.B + 'px');
-    w.style.setProperty('--cs', C.cs);
+    const sizes = calc(geo, cw),
+      done = game.status === 'done';
+    element.style.height = H + 'px';
+    element.style.setProperty('--B', sizes.B + 'px');
+    element.style.setProperty('--cs', sizes.cs);
     /* check the arithmetic against the real thing once (a second layout, only when the screen is first measured) */
-    if (C.cs > 1 && ul.offsetHeight > C.inner + 1) {
-      C.cs = SIZES[Math.min(SIZES.length - 1, SIZES.indexOf(C.cs) + 1)];
-      if (C.csD > C.cs) C.csD = C.cs;
+    if (sizes.cs > 1 && box.offsetHeight > sizes.inner + 1) {
+      sizes.cs = SIZES[Math.min(SIZES.length - 1, SIZES.indexOf(sizes.cs) + 1)];
+      if (sizes.csD > sizes.cs) sizes.csD = sizes.cs;
     }
-    C.key = key;
-    C.gid = g.id;
-    ui.g.wscFit = C;
-    w.style.setProperty('--cs', done ? C.csD || 1 : C.cs);
-    if (done && !C.csD) w.setAttribute('data-nc', '1');
+    sizes.key = key;
+    sizes.gid = game.id;
+    ui.g.wscFit = sizes;
+    element.style.setProperty('--cs', done ? sizes.csD || 1 : sizes.cs);
+    if (done && !sizes.csD) element.setAttribute('data-nc', '1');
     /*
      * the diff render remembers the last style string the view wrote; these numbers were set behind
      * its back, so make it write the next one
      */
-    w.styleSet = null;
+    element.styleSet = null;
     WordSearchLayout.fits = (WordSearchLayout.fits || 0) + 1;
   };
 
@@ -582,17 +593,17 @@
     expert: 'Your words, with fake starts.',
   };
   G.ws.modalOptions = function () {
-    const o = ui.opt.ws;
-    if (!o.init) {
-      o.init = 1;
-      o.theme = 'auto';
-      o.diff = 'med';
+    const options = ui.opt.ws;
+    if (!options.init) {
+      options.init = 1;
+      options.theme = 'auto';
+      options.diff = 'med';
     }
-    if (!WS_DIFF[o.diff]) o.diff = 'med';
-    if (o.theme !== 'auto' && !WS_THEMES[o.theme]) o.theme = 'auto';
-    if (wsLocked(o.theme)) o.theme = 'auto';
+    if (!WS_DIFF[options.diff]) options.diff = 'med';
+    if (options.theme !== 'auto' && !WS_THEMES[options.theme]) options.theme = 'auto';
+    if (wsLocked(options.theme)) options.theme = 'auto';
     const opt = (v, l) =>
-      `<option value="${v}"${o.theme === v ? ' selected' : ''}>${wsLocked(v) ? '🔒 ' : ''}${esc(l)}${wsLocked(v) ? ' (Shop)' : ''}</option>`;
+      `<option value="${v}"${options.theme === v ? ' selected' : ''}>${wsLocked(v) ? '🔒 ' : ''}${esc(l)}${wsLocked(v) ? ' (Shop)' : ''}</option>`;
     const sel = `<select id="ws-theme" class="wssel" data-opt="ws.theme" aria-label="Theme">${opt('auto', 'Surprise me')}${WS_GROUPS.map(
       ([gname, t]) =>
         `<optgroup label="${esc(gname)}">${Object.entries(t)
@@ -600,51 +611,51 @@
           .join('')}</optgroup>`,
     ).join('')}<optgroup label="Your words">${opt('custom', 'Write your own')}</optgroup></select>`;
     setTimeout(() => {
-      const el = document.getElementById('ws-theme');
-      if (el && !el.dataset.on) {
-        el.dataset.on = 1;
-        el.addEventListener('change', () => {
-          if (wsLocked(el.value)) {
-            el.value = 'auto';
+      const element = document.getElementById('ws-theme');
+      if (element && !element.dataset.on) {
+        element.dataset.on = 1;
+        element.addEventListener('change', () => {
+          if (wsLocked(element.value)) {
+            element.value = 'auto';
             ui.opt.ws.theme = 'auto';
             attempt(() => window.Wallet?.shopOpen?.());
             return;
           }
-          ui.opt.ws.theme = el.value;
-          if ((el.value === 'custom') !== ui.wsCustomShown) renderModal();
+          ui.opt.ws.theme = element.value;
+          if ((element.value === 'custom') !== ui.wsCustomShown) renderModal();
         });
       }
       WordSearchStart.cnote?.();
     }, 0);
-    ui.wsCustomShown = o.theme === 'custom';
+    ui.wsCustomShown = options.theme === 'custom';
     return `<div class="wsxh"><h2>Word Search</h2><button class="wsx" data-act="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
     <div class="field"><span class="lbl">Theme</span><div class="wsselw">${sel}<i aria-hidden="true">▾</i></div></div>
-    ${o.theme === 'custom' ? `<label class="f"><span>Words to hide, separated by commas</span><textarea id="ws-custom" data-opt="ws.custom" placeholder="tacos, beach, movie night" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(o.custom)}</textarea></label><p class="wscnote" id="ws-cnote" aria-live="polite"></p>` : ''}
+    ${options.theme === 'custom' ? `<label class="f"><span>Words to hide, separated by commas</span><textarea id="ws-custom" data-opt="ws.custom" placeholder="tacos, beach, movie night" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(options.custom)}</textarea></label><p class="wscnote" id="ws-cnote" aria-live="polite"></p>` : ''}
     <div class="field"><span class="lbl">Difficulty</span>${optChips(
       'ws',
       'diff',
       Object.entries(WS_DIFF).map(([k, s]) => [k, s.label]),
-      o.diff,
-    )}<p class="sub wsdnote">${o.theme === 'custom' ? OWN_WORDS[o.diff] : WS_DIFF[o.diff].note}</p></div>
+      options.diff,
+    )}<p class="sub wsdnote">${options.theme === 'custom' ? OWN_WORDS[options.diff] : WS_DIFF[options.diff].note}</p></div>
     <div class="field"><span class="lbl">Timer (Race only)</span>${optChips(
       'ws',
       'timer',
       Object.entries(WS_TIMERS).map(([k, s]) => [k, s.label]),
-      o.timer,
+      options.timer,
     )}</div>
-    <div class="field wsmf"><span class="lbl">Tap one to play</span><div class="wsmodes">${card('race', IC_RACE, 'Race', 'Same grid, live. Most words wins.', o.timer === '3' ? '3 min' : 'No limit')}${card('speed', IC_SPEED, 'Speed', 'Your own copy, any time. Fastest wins.', 'Own clock')}</div></div>`;
+    <div class="field wsmf"><span class="lbl">Tap one to play</span><div class="wsmodes">${card('race', IC_RACE, 'Race', 'Same grid, live. Most words wins.', options.timer === '3' ? '3 min' : 'No limit')}${card('speed', IC_SPEED, 'Speed', 'Your own copy, any time. Fastest wins.', 'Own clock')}</div></div>`;
   };
 })();
 
 /* Word Search: diff render, targeted find update, GO without a rebuild, warm-ups */
 (() => {
   const WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {});
-  const P = () => performance.now();
+  const clock = () => performance.now();
   G.ws.morph = true;
   const NS = 'http://www.w3.org/2000/svg';
-  const scene = g => {
-    const w = document.querySelector('#view>.wgw.ws.wsc');
-    return w && g && w.dataset.gid === g.id ? w : null;
+  const scene = game => {
+    const element = document.querySelector('#view>.wgw.ws.wsc');
+    return element && game && element.dataset.gid === game.id ? element : null;
   };
   const nextFrame = fn => {
     let d = 0;
@@ -678,99 +689,99 @@
     }, 260);
   }
 
-  function fastOk(g, w) {
+  function fastOk(game, element) {
     return (
-      !!w &&
-      w.dataset.st === 'play' &&
-      g.status === 'active' &&
-      WordSearchLayout.stOf(g) === 'play' &&
-      WordSearchLayout.activeOf(g) &&
+      !!element &&
+      element.dataset.st === 'play' &&
+      game.status === 'active' &&
+      WordSearchLayout.stOf(game) === 'play' &&
+      WordSearchLayout.activeOf(game) &&
       !!document.getElementById('ws-mid') &&
       !!document.querySelector('#view .wshint') &&
       !!ui.g.wscFit &&
-      ui.g.wscFit.gid === g.id
+      ui.g.wscFit.gid === game.id
     );
   }
-  function fast(g, w) {
+  function fast(game, element) {
     if (WordSearchLayout.colVars() !== ui.g.wscCols || WordSearchLayout.head() !== ui.g.wscHead) return false;
-    const svg = w.querySelector('.ws-svg'),
+    const svg = element.querySelector('.ws-svg'),
       grid = document.getElementById('ws-grid'),
       chips = document.getElementById('ws-chips');
     if (!svg || !grid || !chips) return false;
     const prevT = ui.g.wscTint || {},
-      { own, tint } = WordSearchLayout.scan(g),
-      n = g.n;
+      { own, tint } = WordSearchLayout.scan(game),
+      n = game.n;
     /* capsules, in word order */
     const have = {};
-    svg.querySelectorAll('.hl[data-w]').forEach(l => {
-      have[l.dataset.w] = l;
+    svg.querySelectorAll('.hl[data-w]').forEach(element => {
+      have[element.dataset.w] = element;
     });
     let anchor = svg.querySelector('#wsb-glow') || svg.querySelector('#ws-hint');
-    for (let i = g.words.length - 1; i >= 0; i--) {
-      const p = g.words[i],
-        f = own[p.w],
-        l = have[p.w];
+    for (let i = game.words.length - 1; i >= 0; i--) {
+      const word = game.words[i],
+        f = own[word.w],
+        element = have[word.w];
       if (f) {
-        if (!l) {
-          const e = document.createElementNS(NS, 'line'),
-            a = WordSearchLayout.lineAttrs(p);
-          e.setAttribute('class', 'hl ' + f);
-          e.setAttribute('data-w', p.w);
-          e.setAttribute('x1', a.x1);
-          e.setAttribute('y1', a.y1);
-          e.setAttribute('x2', a.x2);
-          e.setAttribute('y2', a.y2);
-          svg.insertBefore(e, anchor);
-          anchor = e;
+        if (!element) {
+          const element = document.createElementNS(NS, 'line'),
+            a = WordSearchLayout.lineAttrs(word);
+          element.setAttribute('class', 'hl ' + f);
+          element.setAttribute('data-w', word.w);
+          element.setAttribute('x1', a.x1);
+          element.setAttribute('y1', a.y1);
+          element.setAttribute('x2', a.x2);
+          element.setAttribute('y2', a.y2);
+          svg.insertBefore(element, anchor);
+          anchor = element;
         } else {
-          if (l.getAttribute('class') !== 'hl ' + f) l.setAttribute('class', 'hl ' + f);
-          anchor = l;
+          if (element.getAttribute('class') !== 'hl ' + f) element.setAttribute('class', 'hl ' + f);
+          anchor = element;
         }
-      } else if (l) l.remove();
+      } else if (element) element.remove();
     }
     /* chips and letters */
     const lis = chips.children;
     for (let i = 0; i < lis.length; i++) {
-      const li = lis[i],
-        f = own[li.dataset.w] || '';
-      if (li.className !== f) li.className = f;
+      const element = lis[i],
+        f = own[element.dataset.w] || '';
+      if (element.className !== f) element.className = f;
     }
     const cells = grid.children,
       ids = new Set([...Object.keys(prevT), ...Object.keys(tint)]);
     ids.forEach(id => {
       if (prevT[id] !== tint[id]) {
-        const c = cells[id];
-        if (c) c.className = 'cell' + (tint[id] ? ' f' + tint[id] : '');
+        const cell = cells[id];
+        if (cell) cell.className = 'cell' + (tint[id] ? ' f' + tint[id] : '');
       }
     });
     /* HUD: scores, progress, the text the status capsule falls back to */
-    const H = WordSearchLayout.playHud(g, own);
-    for (const p of ['p1', 'p2']) {
-      const a = w.querySelector(`.wgav[data-p="${p}"]`);
+    const hud = WordSearchLayout.playHud(game, own);
+    for (const seat of ['p1', 'p2']) {
+      const a = element.querySelector(`.wgav[data-p="${seat}"]`);
       if (!a) continue;
-      const sc = a.querySelector('.sc'),
-        sm = a.querySelector('small'),
-        v = String(H.sc[p]),
-        sb = String(H.sub[p] || '');
-      if (sc && sc.textContent !== v) sc.textContent = v;
-      if (sm && sm.textContent !== sb) sm.textContent = sb;
-      if (H.pw) {
-        const bar = w.querySelector('.wsmidrow .prog i.' + p);
-        if (bar && bar.style.width !== H.pw[p]) bar.style.width = H.pw[p];
+      const box = a.querySelector('.sc'),
+        small = a.querySelector('small'),
+        v = String(hud.sc[seat]),
+        sb = String(hud.sub[seat] || '');
+      if (box && box.textContent !== v) box.textContent = v;
+      if (small && small.textContent !== sb) small.textContent = sb;
+      if (hud.pw) {
+        const bar = element.querySelector('.wsmidrow .prog i.' + seat);
+        if (bar && bar.style.width !== hud.pw[seat]) bar.style.width = hud.pw[seat];
       }
     }
     const mid = document.getElementById('ws-mid');
-    if (mid && mid.dataset.base !== H.base) {
-      mid.dataset.base = H.base;
+    if (mid && mid.dataset.base !== hud.base) {
+      mid.dataset.base = hud.base;
       const om = ui.g.oppMsg && ui.g.oppMsg.until > now();
       if (!om && !mid.classList.contains('wsb-pv')) {
         mid.className = 'wsmid';
-        mid.textContent = H.base;
+        mid.textContent = hud.base;
       }
     }
     /* what the view would write for the drag capsule and the tap dot (the miss animation puts its capsule back in after) */
-    const dl = document.getElementById('ws-drag');
-    if (dl && dl.getAttribute('visibility') !== 'hidden') dl.setAttribute('visibility', 'hidden');
+    const box = document.getElementById('ws-drag');
+    if (box && box.getAttribute('visibility') !== 'hidden') box.setAttribute('visibility', 'hidden');
     const dot = document.getElementById('ws-dot'),
       s0 = ui.g.wsStart;
     if (dot) {
@@ -781,77 +792,77 @@
       } else if (dot.getAttribute('visibility') !== 'hidden') dot.setAttribute('visibility', 'hidden');
     }
     WordSearchLayout.fastN = (WordSearchLayout.fastN || 0) + 1;
-    G.ws.after(g);
+    G.ws.after(game);
     settle();
     return true;
   }
 
   /* the start: lift the cover off the grid that is already there */
-  function lift(g, w) {
-    const pb = document.getElementById('ws-bpre'),
-      pc = document.getElementById('ws-pre');
-    if (!pb || !pc || !w.contains(pb)) return false;
+  function lift(game, element) {
+    const box = document.getElementById('ws-bpre'),
+      prebuilt = document.getElementById('ws-pre');
+    if (!box || !prebuilt || !element.contains(box)) return false;
     if (
-      !WordSearchLayout.activeOf(g) ||
+      !WordSearchLayout.activeOf(game) ||
       WordSearchLayout.colVars() !== ui.g.wscCols ||
       WordSearchLayout.head() !== ui.g.wscHead
     )
       return false;
-    if (Object.keys(wsOwn(g)).length) return false; // words already found (I came late): build the real view
-    const { own } = WordSearchLayout.scan(g),
-      H = WordSearchLayout.playHud(g, own),
-      midEl = w.querySelector('.wgmid'),
+    if (Object.keys(wsOwn(game)).length) return false; // words already found (I came late): build the real view
+    const { own } = WordSearchLayout.scan(game),
+      hud = WordSearchLayout.playHud(game, own),
+      midEl = element.querySelector('.wgmid'),
       chips = document.getElementById('ws-chips');
     if (!midEl || !chips) return false;
-    pb.id = 'ws-board';
-    pc.id = 'ws-grid';
-    pb.classList.remove('pre');
-    for (const e of [...pb.children]) if (!e.classList.contains('ws-paper')) e.remove();
+    box.id = 'ws-board';
+    prebuilt.id = 'ws-grid';
+    box.classList.remove('pre');
+    for (const child of [...box.children]) if (!child.classList.contains('ws-paper')) child.remove();
     if (midEl.middleHeight != null && midEl.querySelector('#ws-mid') && window.morphInto) {
       try {
-        if (midEl.middleHeight !== H.mid) window.morphInto(midEl, H.mid);
+        if (midEl.middleHeight !== hud.mid) window.morphInto(midEl, hud.mid);
       } catch (_) {
-        midEl.innerHTML = H.mid;
+        midEl.innerHTML = hud.mid;
       }
-    } else midEl.innerHTML = H.mid;
+    } else midEl.innerHTML = hud.mid;
     midEl.middleHeight = null;
-    for (const p of ['p1', 'p2']) {
-      const a = w.querySelector(`.wgav[data-p="${p}"]`);
+    for (const seat of ['p1', 'p2']) {
+      const a = element.querySelector(`.wgav[data-p="${seat}"]`);
       if (!a) continue;
-      const sc = a.querySelector('.sc'),
-        sm = a.querySelector('small'),
-        v = String(H.sc[p]),
-        sb = String(H.sub[p] || '');
-      if (sc && sc.textContent !== v) sc.textContent = v;
-      if (sm && sm.textContent !== sb) sm.textContent = sb;
+      const box = a.querySelector('.sc'),
+        small = a.querySelector('small'),
+        v = String(hud.sc[seat]),
+        sb = String(hud.sub[seat] || '');
+      if (box && box.textContent !== v) box.textContent = v;
+      if (small && small.textContent !== sb) small.textContent = sb;
     }
-    if (!(window.WordSearchHud && WordSearchHud.split && WordSearchHud.chips && WordSearchHud.chips(g, chips))) {
+    if (!(window.WordSearchHud && WordSearchHud.split && WordSearchHud.chips && WordSearchHud.chips(game, chips))) {
       chips.classList.remove('blank');
       chips.removeAttribute('aria-hidden');
     }
-    w.dataset.st = 'play';
+    element.dataset.st = 'play';
     WordSearchLayout.liftN = (WordSearchLayout.liftN || 0) + 1;
-    G.ws.after(g);
+    G.ws.after(game);
     settle();
     return true;
   }
 
   /* the end: the result capsule lands first; the tray (buttons, smaller chips) and the shell follow in the next frame */
-  function endHud(g, w) {
-    const midEl = w.querySelector('.wgmid');
+  function endHud(game, element) {
+    const midEl = element.querySelector('.wgmid');
     if (!midEl || !WordSearchLayout.doneMid) return false;
-    const { own } = WordSearchLayout.scan(g);
-    midEl.innerHTML = WordSearchLayout.doneMid(g);
-    const H = WordSearchLayout.playHud(g, own);
-    for (const p of ['p1', 'p2']) {
-      const sc = w.querySelector(`.wgav[data-p="${p}"] .sc`),
-        v = String(H.sc[p]);
+    const { own } = WordSearchLayout.scan(game);
+    midEl.innerHTML = WordSearchLayout.doneMid(game);
+    const hud = WordSearchLayout.playHud(game, own);
+    for (const seat of ['p1', 'p2']) {
+      const sc = element.querySelector(`.wgav[data-p="${seat}"] .sc`),
+        v = String(hud.sc[seat]);
       if (sc && sc.textContent !== v) sc.textContent = v;
     }
-    w.dataset.st = 'done1';
+    element.dataset.st = 'done1';
     ui.g.wscHtml = null;
     WordSearchLayout.endN = (WordSearchLayout.endN || 0) + 1;
-    G.ws.after(g);
+    G.ws.after(game);
     return true;
   }
 
@@ -876,18 +887,18 @@
   }
   function swapPrep() {
     /* a new Word Search game on the same scene: no slide, the scene is patched to the new game */
-    const v = document.getElementById('view'),
-      w = v && v.querySelector(':scope>.wgw.ws.wsc');
-    const id = WordSearchLayout.swap;
+    const view = document.getElementById('view'),
+      element = view && view.querySelector(':scope>.wgw.ws.wsc');
+    const swap = WordSearchLayout.swap;
     WordSearchLayout.swap = null;
-    if (!w || route.screen !== 'game' || route.id !== id) return;
+    if (!element || route.screen !== 'game' || route.id !== swap) return;
     ui.enter = false;
     ui.navDir = 0;
-    v.waitGame = id;
-    const b = document.getElementById('ws-board'),
+    view.waitGame = swap;
+    const box = document.getElementById('ws-board'),
       c = document.getElementById('ws-grid');
-    if (b) {
-      b.id = 'ws-bpre';
+    if (box) {
+      box.id = 'ws-bpre';
     }
     if (c) {
       c.id = 'ws-pre';
@@ -905,20 +916,20 @@
       attempt(() => swapPrep());
       return full();
     }
-    let g = null;
-    attempt(() => (g = route.screen === 'game' && me ? cur() : null));
-    if (!g || g.type !== 'ws' || drag || ui.enter || ui.navDir) return render0();
-    const w = scene(g);
-    if (!w) return render0();
+    let game = null;
+    attempt(() => (game = route.screen === 'game' && me ? cur() : null));
+    if (!game || game.type !== 'ws' || drag || ui.enter || ui.navDir) return render0();
+    const element = scene(game);
+    if (!element) return render0();
     /* a real resize is always a full render (the fit is made again) */
     if (rsz || WordSearchLayout.force) {
       rsz = 0;
       WordSearchLayout.force = 0;
       return full();
     }
-    const live = w.dataset.st,
-      next = WordSearchLayout.stOf(g);
-    if (live === 'play' && next === 'play' && fastOk(g, w)) {
+    const live = element.dataset.st,
+      next = WordSearchLayout.stOf(game);
+    if (live === 'play' && next === 'play' && fastOk(game, element)) {
       if (sync && ran) {
         later();
         return;
@@ -928,9 +939,9 @@
         ran = 0;
       });
       try {
-        if (fast(g, w)) return;
-      } catch (e) {
-        report(e);
+        if (fast(game, element)) return;
+      } catch (error) {
+        report(error);
       }
       return render0();
     }
@@ -944,12 +955,12 @@
         ran = 0;
       });
       try {
-        if (endHud(g, w)) {
+        if (endHud(game, element)) {
           later();
           return;
         }
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
       return render0();
     }
@@ -959,9 +970,10 @@
         ran = 0;
       });
       try {
-        if (window.WordSearchHud && WordSearchHud.lift ? WordSearchHud.lift(g, w, lift) : lift(g, w)) return;
-      } catch (e) {
-        report(e);
+        if (window.WordSearchHud && WordSearchHud.lift ? WordSearchHud.lift(game, element, lift) : lift(game, element))
+          return;
+      } catch (error) {
+        report(error);
       }
       return render0();
     }
@@ -969,22 +981,22 @@
      * nothing on screen would change (a write that does not show, the other phone's echo): skip the
      * compare, keep the bookkeeping
      */
-    if (live === next && ui.g.wscHtml && ui.g.wscFit && ui.g.wscFit.gid === g.id) {
+    if (live === next && ui.g.wscHtml && ui.g.wscFit && ui.g.wscFit.gid === game.id) {
       try {
         const prev = ui.g.wscHtml;
-        if (G.ws.view(g) === prev) {
+        if (G.ws.view(game) === prev) {
           ran = 1;
           nextFrame(() => {
             ran = 0;
           });
           WordSearchLayout.sameN = (WordSearchLayout.sameN || 0) + 1;
-          G.ws.after(g);
-          attempt(() => CH.resultMoment(g));
+          G.ws.after(game);
+          attempt(() => CH.resultMoment(game));
           settle();
           return;
         }
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
     }
     return full();
@@ -1002,15 +1014,15 @@
 
   around(go, (next, ...args) => {
     const [id] = args;
-    let c = null,
+    let game = null,
       fromWs = false;
     attempt(() => {
-      c = cur();
+      game = cur();
       fromWs =
         route.screen === 'game' &&
-        !!c &&
-        c.type === 'ws' &&
-        c.id !== id &&
+        !!game &&
+        game.type === 'ws' &&
+        game.id !== id &&
         !drag &&
         !!document.querySelector('#view>.wgw.ws.wsc');
     });
@@ -1026,27 +1038,34 @@
     /* from one Word Search game to the next: wait until the new game is in the list (its first snapshot may still be on
      the way), then swap in the next frame, so the tap frame only carries the tap */
     if (WordSearchLayout.wait && WordSearchLayout.wait.id === id) return;
-    const old = c.id,
-      t0 = P();
+    const old = game.id,
+      startTime = clock();
     WordSearchLayout.wait = { id, old };
     const poll = () => {
-      const w = WordSearchLayout.wait;
-      if (!w || w.id !== id) return;
-      const g2 = games.find(x => x.id === id);
-      if (!g2 && P() - t0 < 2500) {
+      const wait = WordSearchLayout.wait;
+      if (!wait || wait.id !== id) return;
+      const game = games.find(game => game.id === id);
+      if (!game && clock() - startTime < 2500) {
         setTimeout(poll, 8);
         return;
       }
       nextFrame(() => {
-        if (WordSearchLayout.wait !== w) return;
+        if (WordSearchLayout.wait !== wait) return;
         WordSearchLayout.wait = null;
         if (!(route.screen === 'game' && route.id === old)) return;
         attempt(() => {
-          const og = games.find(x => x.id === old);
-          if (g2 && g2.type === 'ws' && og && g2.rematchOf === old && g2.by === me && !(og.rematch && og.rematch.id))
+          const og = games.find(game => game.id === old);
+          if (
+            game &&
+            game.type === 'ws' &&
+            og &&
+            game.rematchOf === old &&
+            game.by === me &&
+            !(og.rematch && og.rematch.id)
+          )
             store.update(old, { rematch: { id, by: me } });
         });
-        if (g2 && g2.type === 'ws') WordSearchLayout.swapGo = id;
+        if (game && game.type === 'ws') WordSearchLayout.swapGo = id;
         go(id);
       });
     };
@@ -1054,7 +1073,7 @@
   });
 
   /* after: my own capsule settles from the drag capsule's full strength; warm-up once */
-  wsOnDraw((g, fresh) => {
+  wsOnDraw((game, fresh) => {
     for (const { p, f, prev } of fresh) {
       if (f !== me || prev || LESS_MOTION) continue;
       const ln = document.querySelector(`#ws-board .hl[data-w="${p.w}"]`);
@@ -1081,8 +1100,8 @@
   }
   function warm() {
     try {
-      const w = document.querySelector('#view>.wgw.ws.wsc');
-      if (!w || drag) {
+      const element = document.querySelector('#view>.wgw.ws.wsc');
+      if (!element || drag) {
         warmed = 0;
         return;
       }
@@ -1090,10 +1109,10 @@
         setTimeout(warm, 350);
         return;
       }
-      const d = document.createElement('div');
-      d.className = 'wscwarm gnkeep';
-      d.setAttribute('aria-hidden', 'true');
-      d.innerHTML = `<svg class="ws-svg" viewBox="0 0 8 4" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:240px;height:120px"><line class="hl drag" x1=".5" y1=".5" x2="3.5" y2=".5"/><line class="hl p1" x1=".5" y1="1.5" x2="3.5" y2="1.5"/><line class="hl p2" x1=".5" y1="2.5" x2="3.5" y2="2.5"/><line class="hl" stroke="#FF9C8C" x1="4.5" y1=".5" x2="7.5" y2="1.5"/><line class="hl gone" x1="4.5" y1="2.5" x2="7.5" y2="3.5"/><circle class="wsb-glow" r=".46" cx="5" cy="3" style="opacity:.5"/><circle class="hl-hint" r=".46" cx="5" cy="3"/><circle class="hl-dot" r=".43" cx="7" cy="3"/></svg>
+      const box = document.createElement('div');
+      box.className = 'wscwarm gnkeep';
+      box.setAttribute('aria-hidden', 'true');
+      box.innerHTML = `<svg class="ws-svg" viewBox="0 0 8 4" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:240px;height:120px"><line class="hl drag" x1=".5" y1=".5" x2="3.5" y2=".5"/><line class="hl p1" x1=".5" y1="1.5" x2="3.5" y2="1.5"/><line class="hl p2" x1=".5" y1="2.5" x2="3.5" y2="2.5"/><line class="hl" stroke="#FF9C8C" x1="4.5" y1=".5" x2="7.5" y2="1.5"/><line class="hl gone" x1="4.5" y1="2.5" x2="7.5" y2="3.5"/><circle class="wsb-glow" r=".46" cx="5" cy="3" style="opacity:.5"/><circle class="hl-hint" r=".46" cx="5" cy="3"/><circle class="hl-dot" r=".43" cx="7" cy="3"/></svg>
 <div class="ws-board" style="--n:4;position:absolute!important;left:0;top:124px;width:120px!important;height:40px"><span class="cell" style="position:absolute;left:4px;top:4px;width:30px;height:30px;font-size:20px;line-height:30px">A</span><span class="cell fp1" style="position:absolute;left:40px;top:4px;width:30px;height:30px;font-size:20px;line-height:30px">B</span><span class="cell fp2" style="position:absolute;left:76px;top:4px;width:30px;height:30px;font-size:20px;line-height:30px">C</span></div>
 <span class="wsmid wscw-pv" style="position:absolute;left:4px;top:170px">ABC</span><span class="wsmid wscw-pv hit" style="position:absolute;left:84px;top:170px"><b>ABC</b></span><span class="wsmid wscw-bad" style="position:absolute;left:164px;top:170px">ABC</span>
 <span class="wsmid opp p1" style="position:absolute;left:4px;top:206px">A found <b>ABC</b></span><span class="wsmid opp p2" style="position:absolute;left:124px;top:206px">A found <b>ABC</b></span>
@@ -1104,17 +1123,21 @@
 <div class="wstray" style="position:absolute;left:0;top:598px;width:240px;height:56px"><div class="row wgrow"><button class="btn wgbtn" tabindex="-1">Play again</button></div></div>
 <ul class="words wschips" style="position:absolute;left:0;top:656px;width:240px;--cs:${(ui.g.wscFit && ui.g.wscFit.csD) || 1}"><li class="p1"><span>ABCDEFGHIJKLM</span></li><li class="p2"><span>NOPQRSTUVWXYZ</span></li><li class="gone"><span>ABCDEFGHIJKLM</span></li><li class="gone"><span>NOPQRSTUVWXYZ</span></li></ul>
 <i class="gnspk" style="left:200px;top:140px;--dx:6px;--dy:6px;--c:#FFD60A;position:absolute"></i>`;
-      w.appendChild(d);
+      element.appendChild(box);
       /* the same kinds of animation the game runs (each makes its own layer the first time) */
       nextFrame(() => {
         attempt(() => {
-          const q = s => d.querySelector(s),
-            A = (el, k, ms) => {
+          const find = s => box.querySelector(s),
+            fade = (el, k, ms) => {
               if (el && el.animate) el.animate(k, { duration: ms || 200, easing: 'ease-out' });
             };
-          A(q('.cell'), [{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], 160);
-          A(
-            q('.hl.drag'),
+          fade(
+            find('.cell'),
+            [{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }],
+            160,
+          );
+          fade(
+            find('.hl.drag'),
             [
               { stroke: '#FF9C8C', opacity: 1, transform: 'translate(0px,0px)' },
               { transform: 'translate(.2px,0px)' },
@@ -1122,8 +1145,8 @@
             ],
             260,
           );
-          A(
-            q('.hl.p1'),
+          fade(
+            find('.hl.p1'),
             [
               { stroke: 'rgb(255,224,112)', strokeWidth: 0.84, strokeOpacity: 1 },
               { strokeWidth: 0.96 },
@@ -1131,9 +1154,13 @@
             ],
             240,
           );
-          A(q('li.p1'), [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], 240);
-          A(
-            q('.hl-hint'),
+          fade(
+            find('li.p1'),
+            [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }],
+            240,
+          );
+          fade(
+            find('.hl-hint'),
             [
               { opacity: 0, transform: 'scale(1.5)' },
               { opacity: 1, transform: 'scale(1)' },
@@ -1141,29 +1168,29 @@
             ],
             260,
           );
-          A(
-            q('.wsb-glow'),
+          fade(
+            find('.wsb-glow'),
             [
               { opacity: 0.1, transform: 'scale(1)' },
               { opacity: 0.5, transform: 'scale(1.3)' },
             ],
             260,
           );
-          A(
-            q('.wscw-bad'),
+          fade(
+            find('.wscw-bad'),
             [{ transform: 'translateX(0)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }],
             200,
           );
-          A(
-            q('.wgcap.res'),
+          fade(
+            find('.wgcap.res'),
             [
               { transform: 'scale(.7)', opacity: 0 },
               { transform: 'scale(1)', opacity: 1 },
             ],
             240,
           );
-          A(
-            q('.wscw-go'),
+          fade(
+            find('.wscw-go'),
             [
               { transform: 'scale(.55)', opacity: 0.4 },
               { transform: 'scale(1.14)', opacity: 1 },
@@ -1171,8 +1198,8 @@
             ],
             240,
           );
-          A(
-            q('.wscw-cd b'),
+          fade(
+            find('.wscw-cd b'),
             [
               { transform: 'scale(1.75)', opacity: 0.35 },
               { transform: 'scale(.93)', opacity: 1 },
@@ -1187,17 +1214,17 @@
             { transform: 'translateX(0px)' },
           ];
           for (const sel of ['.wgmid>:first-child', '.wgav .ring', '.wgav .sc', '#ws-chips li', '.ws-cells .cell'])
-            A(w.querySelector(sel), T, 200);
-          const dl = document.getElementById('ws-drag');
-          if (dl && dl.getAttribute('visibility') === 'hidden' && !drag) {
-            dl.setAttribute('x1', '.5');
-            dl.setAttribute('y1', '.5');
-            dl.setAttribute('x2', '1.5');
-            dl.setAttribute('y2', '.5');
-            dl.style.opacity = '.012';
-            dl.setAttribute('visibility', 'visible');
+            fade(element.querySelector(sel), T, 200);
+          const dragLine = document.getElementById('ws-drag');
+          if (dragLine && dragLine.getAttribute('visibility') === 'hidden' && !drag) {
+            dragLine.setAttribute('x1', '.5');
+            dragLine.setAttribute('y1', '.5');
+            dragLine.setAttribute('x2', '1.5');
+            dragLine.setAttribute('y2', '.5');
+            dragLine.style.opacity = '.012';
+            dragLine.setAttribute('visibility', 'visible');
             const tr = x => `translate(${x}px,0px)`;
-            dl.animate(
+            dragLine.animate(
               [
                 { stroke: '#FF9C8C', transform: tr(0) },
                 { transform: tr(0.05) },
@@ -1207,27 +1234,27 @@
               { duration: 260, easing: 'linear' },
             );
             setTimeout(() => {
-              if (!drag && dl.style.opacity) {
-                dl.setAttribute('visibility', 'hidden');
-                dl.style.opacity = '';
-              } else dl.style.opacity = '';
+              if (!drag && dragLine.style.opacity) {
+                dragLine.setAttribute('visibility', 'hidden');
+                dragLine.style.opacity = '';
+              } else dragLine.style.opacity = '';
             }, 300);
           }
         });
       });
       setTimeout(() => {
-        d.remove();
+        box.remove();
       }, 1100);
       /* the result card's two characters: build each pose once (the first build is several times slower than the next) */
       let wi = 0;
-      for (const p of ['p1', 'p2'])
+      for (const seat of ['p1', 'p2'])
         for (const k of ['win', 'lose', 'tie'])
           setTimeout(
             () => {
-              const t = document.createElement('template'),
-                c = CH.get(p);
-              t.innerHTML = CH.svgFull(
-                { ...c, tcx: PCOL[p] },
+              const element = document.createElement('template'),
+                c = CH.get(seat);
+              element.innerHTML = CH.svgFull(
+                { ...c, tcx: PCOL[seat] },
                 k === 'tie' ? 'happy' : c[k] || (k === 'win' ? 'cheer' : 'pout'),
               );
             },
@@ -1235,27 +1262,27 @@
           );
       /* a 2D canvas context is slow the first time (the win confetti makes one) */
       setTimeout(() => {
-        const c = document.createElement('canvas');
-        c.width = c.height = 8;
-        const x = c.getContext('2d');
-        x.save();
-        x.translate(4, 4);
-        x.rotate(0.3);
-        x.fillStyle = '#FF2D87';
-        x.fillRect(-2, -2, 4, 4);
-        x.restore();
-        WordSearchLayout.cv = c;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 8;
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.translate(4, 4);
+        ctx.rotate(0.3);
+        ctx.fillStyle = '#FF2D87';
+        ctx.fillRect(-2, -2, 4, 4);
+        ctx.restore();
+        WordSearchLayout.cv = canvas;
       }, 700);
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
 
   /* Hint again while the ring shows: no restart from invisible */
   const act0 = G.ws.act;
-  G.ws.act = function (a, t, g) {
+  G.ws.act = function (action, t, game) {
     /* Rematch / Play again: the tap frame only closes the card and plays the tap; the new grid is made in the next frame */
-    if (a === 'ws-again' && g && route.screen === 'game') {
+    if (action === 'ws-again' && game && route.screen === 'game') {
       const self = this,
         args = arguments;
       return new Promise(res =>
@@ -1266,25 +1293,25 @@
         }),
       );
     }
-    if (a !== 'ws-hint') return act0.apply(this, arguments);
+    if (action !== 'ws-hint') return act0.apply(this, arguments);
     let was = false;
     attempt(() => {
-      const h = document.getElementById('ws-hint');
-      was = !!ui.g.wsbHint && !!h && h.getAttribute('visibility') === 'visible';
+      const element = document.getElementById('ws-hint');
+      was = !!ui.g.wsbHint && !!element && element.getAttribute('visibility') === 'visible';
     });
     const r = act0.apply(this, arguments);
     if (was)
       attempt(() => {
         const st = ui.g.wsbHint,
-          h = document.getElementById('ws-hint'),
+          element = document.getElementById('ws-hint'),
           gl = document.getElementById('wsb-glow');
-        if (st && h && h.getAttributeNames) {
+        if (st && element && element.getAttributeNames) {
           st.t0 -= 100;
-          for (const el of [h, gl])
+          for (const el of [element, gl])
             if (el && el.getAnimations)
-              el.getAnimations().forEach(x => {
+              el.getAnimations().forEach(animation => {
                 attempt(() => {
-                  if (x.currentTime < 100) x.currentTime = 100;
+                  if (animation.currentTime < 100) animation.currentTime = 100;
                 });
               });
         }

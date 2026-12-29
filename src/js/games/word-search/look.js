@@ -2,15 +2,15 @@
   const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {}),
     WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {}),
     WordSearchHud = (window.WordSearchHud = {});
-  const RM = () => {
+  const reducedMotion = () => {
     return !!LESS_MOTION;
   };
   const fx = (k, o) => {
     if (!document.hidden) playEffect(k, o);
   };
   const buzz = p => {
-    const ua = navigator.userActivation;
-    if (ua && !ua.hasBeenActive) return;
+    const userActivation = navigator.userActivation;
+    if (userActivation && !userActivation.hasBeenActive) return;
     if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
   };
   const scene = () => document.querySelector('#view>.wgw.ws.wsc');
@@ -28,14 +28,14 @@
     hcT = 0;
     if (route.screen !== 'home' || document.hidden) return;
     let next = 0;
-    for (const el of document.querySelectorAll('#view .hero .hboard[data-id],#view .gcard[data-id]')) {
-      const g = games.find(x => x.id === el.dataset.id);
-      if (!g || g.type !== 'ws' || g.status !== 'active' || !(g.timer > 0) || !g.endsAt) continue;
-      const left = g.endsAt - now();
+    for (const element of document.querySelectorAll('#view .hero .hboard[data-id],#view .gcard[data-id]')) {
+      const game = games.find(game => game.id === element.dataset.id);
+      if (!game || game.type !== 'ws' || game.status !== 'active' || !(game.timer > 0) || !game.endsAt) continue;
+      const left = game.endsAt - now();
       if (left <= 0) continue;
-      const line = el.querySelector('.hline,.sb');
+      const line = element.querySelector('.hline,.sb');
       let tx = '';
-      attempt(() => (tx = lineOf(g)));
+      attempt(() => (tx = lineOf(game)));
       if (line && tx && line.textContent !== tx) line.textContent = tx;
       const n = left % 1000 || 1000;
       next = next ? Math.min(next, n) : n;
@@ -59,19 +59,19 @@
   /* the bar: one fixed slot left of "?", no "here" pill */
   const SLOT0 = '<span class="hq wsflag wsg-slot" aria-hidden="true"></span>';
   if (WordSearchLayout.head) {
-    const h0 = WordSearchLayout.head;
+    const head = WordSearchLayout.head;
     WordSearchLayout.head = function () {
-      let h = h0.apply(this, arguments);
+      let h = head.apply(this, arguments);
       attempt(() => {
         if (me && !practice) {
           h = h.replace(/<span class="herepill"[^>]*>[\s\S]*?<\/span>/, '');
           const Q = '<button class="hq"',
             hasFlag = h.indexOf('class="hq wsflag"') >= 0;
-          const m = /<button class="nudge"[\s\S]*?<\/button>/.exec(h);
-          if (m) {
-            h = h.replace(m[0], '');
+          const match = /<button class="nudge"[\s\S]*?<\/button>/.exec(h);
+          if (match) {
+            h = h.replace(match[0], '');
             const k = h.indexOf(Q);
-            h = k >= 0 ? h.slice(0, k) + m[0] + h.slice(k) : h + m[0];
+            h = k >= 0 ? h.slice(0, k) + match[0] + h.slice(k) : h + match[0];
           } else if (!hasFlag) {
             const k = h.indexOf(Q);
             if (k >= 0) h = h.slice(0, k) + SLOT0 + h.slice(k);
@@ -84,55 +84,55 @@
 
   /* the view: Speed labels, dots, presence, small paper, even chip rows */
   const DOTS = '<i class="wsdots" aria-hidden="true"><i></i><i></i><i></i></i>';
-  const fitKey = g =>
-    [ui.vpKey + '|' + ((document.fonts && document.fonts.status) || ''), g.id, g.words.length].join('|');
-  const smallB = g => {
+  const fitKey = game =>
+    [ui.vpKey + '|' + ((document.fonts && document.fonts.status) || ''), game.id, game.words.length].join('|');
+  const smallB = game => {
     const C = ui.g.wscFit;
-    return !!(C && C.gid === g.id && C.B && C.B - 16 < 300);
+    return !!(C && C.gid === game.id && C.B && C.B - 16 < 300);
   };
-  const balOf = g => {
+  const balOf = game => {
     const b = ui.g.wsgBal;
-    return b && b.key === fitKey(g) ? b : null;
+    return b && b.key === fitKey(game) ? b : null;
   };
-  function fix(g, h) {
-    const op = other(me);
+  function fix(game, h) {
+    const opponent = other(me);
     h = h.replace(/<small>of \d+<\/small>/, '<small></small>');
     if (h.indexOf('data-st="spre"') > 0) {
-      const oc = Object.keys((g.sf || {})[op] || {}).length;
+      const count = Object.keys((game.sf || {})[opponent] || {}).length;
       h = h.replace(
         new RegExp(
           '(<div class="wgav[^"]*" data-p="' +
-            op +
+            opponent +
             '">[\\s\\S]*?<b class="sc">)([^<]*)(</b>[\\s\\S]*?<small>)([^<]*)(</small>)',
         ),
-        (m, a, sc, b, sm, c) => (/\d:\d/.test(sc) ? a + oc + b + sc + c : m),
+        (m, a, sc, b, sm, c) => (/\d:\d/.test(sc) ? a + count + b + sc + c : m),
       );
     }
     h = h.replace(/(<span class="wgcap">WAITING FOR [^<]*?)\.\.\.<\/span>/i, '$1' + DOTS + '</span>');
     let here = false;
-    attempt(() => (here = !practice && hereIn(g.id)));
+    attempt(() => (here = !practice && hereIn(game.id)));
     if (here)
       h = h.replace(
-        '<div class="wgav ' + op + '" data-p="' + op + '">',
-        '<div class="wgav ' + op + ' wsg-here" data-p="' + op + '">',
+        '<div class="wgav ' + opponent + '" data-p="' + opponent + '">',
+        '<div class="wgav ' + opponent + ' wsg-here" data-p="' + opponent + '">',
       );
-    if (smallB(g)) h = h.replace('<div class="wgw ws wsc" ', '<div class="wgw ws wsc" data-sb="1" ');
-    const b = balOf(g);
-    if (b && b.mw) h = h.replace(' id="ws-chips"', ' id="ws-chips" style="max-width:' + b.mw + 'px"');
+    if (smallB(game)) h = h.replace('<div class="wgw ws wsc" ', '<div class="wgw ws wsc" data-sb="1" ');
+    const bal = balOf(game);
+    if (bal && bal.mw) h = h.replace(' id="ws-chips"', ' id="ws-chips" style="max-width:' + bal.mw + 'px"');
     return h;
   }
   {
-    wsOnHtml((html, g) => {
-      if (g.id === 'gnwarm0' || !me) return html;
-      const fixed = fix(g, html);
+    wsOnHtml((html, game) => {
+      if (game.id === 'gnwarm0' || !me) return html;
+      const fixed = fix(game, html);
       if (fixed !== html) ui.g.wscHtml = fixed;
       return fixed;
     });
   }
   if (WordSearchLayout.playHud) {
-    const p0 = WordSearchLayout.playHud;
-    WordSearchLayout.playHud = function (g) {
-      const H = p0.apply(this, arguments);
+    const playHud = WordSearchLayout.playHud;
+    WordSearchLayout.playHud = function (game) {
+      const H = playHud.apply(this, arguments);
       attempt(() => {
         if (H && H.sub && /^of \d+$/.test(H.sub[me] || '')) H.sub[me] = '';
       });
@@ -141,12 +141,12 @@
   }
 
   /* even chip rows. The list is narrowed to the width at which the same number of rows comes out most even */
-  function rowsAt(w, gap, W) {
+  function rowsAt(w, gap, width) {
     const out = [];
     let x = 0,
       n = 0;
     for (const c of w) {
-      if (n && x + gap + c > W + 0.01) {
+      if (n && x + gap + c > width + 0.01) {
         out.push(n);
         x = c;
         n = 1;
@@ -158,17 +158,17 @@
     if (n) out.push(n);
     return out;
   }
-  function balance(g) {
-    const w = scene(),
-      ul = w && w.querySelector('#ws-chips'),
-      tr = w && w.querySelector('.wstray');
-    if (!ul || !tr || !ul.children.length || w.dataset.gid !== g.id) return false;
-    const key = fitKey(g);
-    if (ul.style.maxWidth) ul.style.maxWidth = '';
-    const W = ul.clientWidth;
-    if (!W) return false;
-    const lis = [...ul.children],
-      cw = lis.map(li => li.getBoundingClientRect().width),
+  function balance(game) {
+    const element = scene(),
+      box = element && element.querySelector('#ws-chips'),
+      tr = element && element.querySelector('.wstray');
+    if (!box || !tr || !box.children.length || element.dataset.gid !== game.id) return false;
+    const key = fitKey(game);
+    if (box.style.maxWidth) box.style.maxWidth = '';
+    const width = box.clientWidth;
+    if (!width) return false;
+    const lis = [...box.children],
+      cw = lis.map(element => element.getBoundingClientRect().width),
       tops = lis.map(li => li.offsetTop);
     const rowsDom = [];
     {
@@ -181,112 +181,112 @@
         rowsDom[rowsDom.length - 1]++;
       }
     }
-    const gap = parseFloat(getComputedStyle(ul).columnGap) || 5,
-      R = rowsDom.length,
+    const gap = parseFloat(getComputedStyle(box).columnGap) || 5,
+      count = rowsDom.length,
       n = cw.length;
     const res = { key, mw: 0, rows: rowsDom.slice(), was: rowsDom.slice() };
     ui.g.wsgBal = res;
-    if (R < 2 || n < 3) return true;
-    const sim = rowsAt(cw, gap, W);
-    if (sim.length !== R || sim.join() !== rowsDom.join()) return true; // the arithmetic must agree with the page first
+    if (count < 2 || n < 3) return true;
+    const sim = rowsAt(cw, gap, width);
+    if (sim.length !== count || sim.join() !== rowsDom.join()) return true; // the arithmetic must agree with the page first
     const score = r => [Math.min(...r), -Math.max(...r)];
-    let best = { r: sim, W: W, s: score(sim) };
+    let best = { r: sim, W: width, s: score(sim) };
     for (let i = 0; i < n; i++) {
       let s = 0;
       for (let j = i; j < n; j++) {
         s += cw[j] + (j > i ? gap : 0);
         const Wc = s + 1.5;
-        if (Wc >= W) break;
-        const r = rowsAt(cw, gap, Wc);
-        if (r.length !== R) continue;
-        const sc = score(r);
+        if (Wc >= width) break;
+        const rows = rowsAt(cw, gap, Wc);
+        if (rows.length !== count) continue;
+        const sc = score(rows);
         if (
           sc[0] > best.s[0] ||
           (sc[0] === best.s[0] && sc[1] > best.s[1]) ||
-          (sc[0] === best.s[0] && sc[1] === best.s[1] && best.W < W && Wc > best.W)
+          (sc[0] === best.s[0] && sc[1] === best.s[1] && best.W < width && Wc > best.W)
         )
-          best = { r, W: Wc, s: sc };
+          best = { r: rows, W: Wc, s: sc };
       }
     }
-    if (best.W >= W || best.r.join() === sim.join()) return true;
+    if (best.W >= width || best.r.join() === sim.join()) return true;
     const mw = Math.ceil(best.W);
-    ul.style.maxWidth = mw + 'px';
+    box.style.maxWidth = mw + 'px';
     /* check against the page: same number of rows, and the rows the arithmetic said */
     const t2 = lis.map(li => li.offsetTop),
-      r2 = [];
+      words = [];
     {
       let last = null;
       for (const t of t2) {
         if (t !== last) {
-          r2.push(0);
+          words.push(0);
           last = t;
         }
-        r2[r2.length - 1]++;
+        words[words.length - 1]++;
       }
     }
-    if (r2.length !== R || Math.min(...r2) < Math.min(...rowsDom)) {
-      ul.style.maxWidth = '';
+    if (words.length !== count || Math.min(...words) < Math.min(...rowsDom)) {
+      box.style.maxWidth = '';
       return true;
     }
     res.mw = mw;
-    res.rows = r2;
+    res.rows = words;
     ui.g.wscHtml = null;
     return true;
   }
   WordSearchHud.balance = balance;
-  function balSoon(g) {
+  function balSoon(game) {
     try {
-      if (!g || g.type !== 'ws' || balOf(g)) return;
+      if (!game || game.type !== 'ws' || balOf(game)) return;
       const C = ui.g.wscFit;
-      if (!C || C.key !== fitKey(g)) return;
-      balance(g);
-    } catch (e) {
-      report(e);
+      if (!C || C.key !== fitKey(game)) return;
+      balance(game);
+    } catch (error) {
+      report(error);
     }
   }
   /* a measured fit reads the full-width list: take the narrowing off first, put it back after */
   {
     around(wsFit, (next, ...args) => {
-      let g = null,
+      let game = null,
         meas = false;
       attempt(() => {
-        g = cur();
-        if (g && g.type === 'ws') {
+        game = cur();
+        if (game && game.type === 'ws') {
           const C = ui.g.wscFit;
-          meas = !(C && C.key === fitKey(g));
+          meas = !(C && C.key === fitKey(game));
           if (meas) {
             ui.g.wsgBal = null;
-            const ul = document.querySelector('#view .wgw.ws.wsc #ws-chips');
-            if (ul && ul.style.maxWidth) ul.style.maxWidth = '';
+            const element = document.querySelector('#view .wgw.ws.wsc #ws-chips');
+            if (element && element.style.maxWidth) element.style.maxWidth = '';
           }
         }
       });
       const r = next(...args);
       attempt(() => {
-        if (g && g.type === 'ws') balSoon(g);
+        if (game && game.type === 'ws') balSoon(game);
       });
       return r;
     });
   }
   attempt(() => {
     if (G.ws.stage && G.ws.stage.at) {
-      (G.ws.stage.at[2] || (G.ws.stage.at[2] = [])).push((g, R) => {
+      (G.ws.stage.at[2] || (G.ws.stage.at[2] = [])).push((game, R) => {
         attempt(() => {
-          balSoon(g);
-          syncSmall(g);
+          balSoon(game);
+          syncSmall(game);
         });
       });
     }
   });
 
   /* the small-paper mark follows the fit even when no render follows it */
-  function syncSmall(g) {
-    const w = scene();
-    if (!w || w.dataset.gid !== g.id) return;
-    const on = smallB(g);
-    if (w.hasAttribute('data-sb') !== on) {
-      if (on) w.setAttribute('data-sb', '1');
-      else w.removeAttribute('data-sb');
+  function syncSmall(game) {
+    const element = scene();
+    if (!element || element.dataset.gid !== game.id) return;
+    const on = smallB(game);
+    if (element.hasAttribute('data-sb') !== on) {
+      if (on) element.setAttribute('data-sb', '1');
+      else element.removeAttribute('data-sb');
     }
   }
 
@@ -302,20 +302,20 @@
     [-1, 1],
   ];
   function rays(i, n) {
-    let el = document.getElementById('wsg-rays');
+    let element = document.getElementById('wsg-rays');
     const b = i == null ? null : document.getElementById('ws-board'),
-      p = b && b.querySelector('.ws-paper');
-    if (i == null || !p) {
-      if (el) el.remove();
+      box = b && b.querySelector('.ws-paper');
+    if (i == null || !box) {
+      if (element) element.remove();
       return;
     }
-    if (el && el.letterAt === i && el.parentNode === p) return;
-    if (el) el.remove();
-    el = document.createElement('div');
-    el.id = 'wsg-rays';
-    el.className = 'wsg-rays gnkeep';
-    el.setAttribute('aria-hidden', 'true');
-    el.letterAt = i;
+    if (element && element.letterAt === i && element.parentNode === box) return;
+    if (element) element.remove();
+    element = document.createElement('div');
+    element.id = 'wsg-rays';
+    element.className = 'wsg-rays gnkeep';
+    element.setAttribute('aria-hidden', 'true');
+    element.letterAt = i;
     const r0 = Math.floor(i / n),
       c0 = i % n;
     let h = '';
@@ -324,23 +324,24 @@
         mc = dc > 0 ? n - 1 - c0 : dc < 0 ? c0 : n,
         m = Math.min(mr, mc);
       if (m < 1) continue;
-      const L = Math.hypot(dr, dc) * m + 0.3,
+      const distance = Math.hypot(dr, dc) * m + 0.3,
         a = Math.round((Math.atan2(dr, dc) * 180) / Math.PI);
-      h += `<i style="width:${((L / n) * 100).toFixed(2)}%;--a:${a}deg"></i>`;
+      h += `<i style="width:${((distance / n) * 100).toFixed(2)}%;--a:${a}deg"></i>`;
     }
-    el.style.left = (((c0 + 0.5) / n) * 100).toFixed(3) + '%';
-    el.style.top = (((r0 + 0.5) / n) * 100).toFixed(3) + '%';
-    el.style.setProperty('--n', n);
-    el.innerHTML = h;
-    const cells = p.querySelector('.ws-cells');
-    if (cells) p.insertBefore(el, cells);
-    else p.appendChild(el);
+    element.style.left = (((c0 + 0.5) / n) * 100).toFixed(3) + '%';
+    element.style.top = (((r0 + 0.5) / n) * 100).toFixed(3) + '%';
+    element.style.setProperty('--n', n);
+    element.innerHTML = h;
+    const cells = box.querySelector('.ws-cells');
+    if (cells) box.insertBefore(element, cells);
+    else box.appendChild(element);
   }
   function syncRays() {
     attempt(() => {
-      const g = cur(),
+      const game = cur(),
         s = ui.g ? ui.g.wsStart : null;
-      if (g && g.type === 'ws' && route.screen === 'game' && g.status === 'active' && s != null && !drag) rays(s, g.n);
+      if (game && game.type === 'ws' && route.screen === 'game' && game.status === 'active' && s != null && !drag)
+        rays(s, game.n);
       else rays(null);
     });
   }
@@ -358,10 +359,15 @@
   /* a drag that starts takes the beams away at once (the capsule shows the way then) */
   document.addEventListener(
     'pointerdown',
-    e => {
-      if (document.getElementById('wsg-rays') && e.target && e.target.closest && e.target.closest('#ws-board')) {
-        const el = document.getElementById('wsg-rays');
-        if (el) el.classList.add('off');
+    event => {
+      if (
+        document.getElementById('wsg-rays') &&
+        event.target &&
+        event.target.closest &&
+        event.target.closest('#ws-board')
+      ) {
+        const element = document.getElementById('wsg-rays');
+        if (element) element.classList.add('off');
       }
     },
     { capture: true, passive: true },
@@ -374,8 +380,8 @@
       () => {
         if (!document.getElementById('wsg-rays')) return;
         setTimeout(() => {
-          const el = document.getElementById('wsg-rays');
-          if (el && ui.g && ui.g.wsStart != null && !drag) el.classList.remove('off');
+          const element = document.getElementById('wsg-rays');
+          if (element && ui.g && ui.g.wsStart != null && !drag) element.classList.remove('off');
         }, 0);
       },
       { capture: true, passive: true },
@@ -392,18 +398,18 @@
 
   /* the spent Hint button answers */
   function hintSync() {
-    const b = document.querySelector('#view .wsc .wshint');
-    if (b && b.disabled) {
-      b.disabled = false;
-      b.setAttribute('aria-disabled', 'true');
-    } else if (b && !b.classList.contains('spent') && b.hasAttribute('aria-disabled'))
-      b.removeAttribute('aria-disabled');
+    const element = document.querySelector('#view .wsc .wshint');
+    if (element && element.disabled) {
+      element.disabled = false;
+      element.setAttribute('aria-disabled', 'true');
+    } else if (element && !element.classList.contains('spent') && element.hasAttribute('aria-disabled'))
+      element.removeAttribute('aria-disabled');
   }
   function hintNo(b) {
     fx('tok', { pitch: 0.8, vol: 1.1 });
     buzz(12);
     attempt(() => {
-      if (b && b.animate && !RM())
+      if (b && b.animate && !reducedMotion())
         b.animate(
           [
             { transform: 'translateX(0)' },
@@ -419,10 +425,10 @@
 
   /* the HUD row waits while a result card is up */
   const resSync = () => {
-    const v = document.getElementById('view');
-    if (!v) return;
+    const view = document.getElementById('view');
+    if (!view) return;
     const on = !!document.querySelector('body>.chres');
-    if (v.classList.contains('gnres') !== on) v.classList.toggle('gnres', on);
+    if (view.classList.contains('gnres') !== on) view.classList.toggle('gnres', on);
   };
   attempt(() => new MutationObserver(resSync).observe(document.body, { childList: true }));
 
@@ -434,22 +440,22 @@
     wsOnDraw(() => {
       syncRays();
     });
-    wsOnDraw(g => {
-      if (g && g.type === 'ws') {
-        syncSmall(g);
+    wsOnDraw(game => {
+      if (game && game.type === 'ws') {
+        syncSmall(game);
         const R = window.StagedOpen && StagedOpen.run;
-        if (!(R && R.k === 'ws')) balSoon(g);
+        if (!(R && R.k === 'ws')) balSoon(game);
       }
     });
   }
   {
     const act0 = G.ws.act;
-    G.ws.act = function (a, t, g) {
-      if (a === 'ws-hint' && g) {
+    G.ws.act = function (action, element, game) {
+      if (action === 'ws-hint' && game) {
         let st = '';
-        attempt(() => (st = WordSearchStart.hintState ? WordSearchStart.hintState(g) : ''));
-        if (st === 'spent' || (t && t.getAttribute && t.getAttribute('aria-disabled') === 'true')) {
-          hintNo(t && t.closest ? t.closest('.wshint') : t);
+        attempt(() => (st = WordSearchStart.hintState ? WordSearchStart.hintState(game) : ''));
+        if (st === 'spent' || (element && element.getAttribute && element.getAttribute('aria-disabled') === 'true')) {
+          hintNo(element && element.closest ? element.closest('.wshint') : element);
           return;
         }
       }
@@ -461,37 +467,40 @@
   let chipD = null;
   document.addEventListener(
     'pointerdown',
-    e => {
-      const li = e.target && e.target.closest && e.target.closest('#view .wsc #ws-chips li');
-      chipD = li ? { li, x: e.clientX, y: e.clientY, t: performance.now() } : null;
+    event => {
+      const li = event.target && event.target.closest && event.target.closest('#view .wsc #ws-chips li');
+      chipD = li ? { li, x: event.clientX, y: event.clientY, t: performance.now() } : null;
     },
     { capture: true, passive: true },
   );
   document.addEventListener(
     'pointerup',
-    e => {
+    event => {
       const d = chipD;
       chipD = null;
       if (!d || !d.li.isConnected) return;
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 700) return;
+      if (Math.hypot(event.clientX - d.x, event.clientY - d.y) > 12 || performance.now() - d.t > 700) return;
       chipTap(d.li);
     },
     { capture: true, passive: true },
   );
-  function chipTap(li) {
-    const ul = li.parentElement,
+  function chipTap(element) {
+    const ul = element.parentElement,
       blank = !!(ul && ul.classList.contains('blank')),
-      w = li.dataset.w,
-      found = !blank && (li.classList.contains('p1') || li.classList.contains('p2'));
+      width = element.dataset.w,
+      found = !blank && (element.classList.contains('p1') || element.classList.contains('p2'));
     fx('tick', { pitch: found ? 1.25 : blank ? 0.85 : 1, vol: 0.8 });
     buzz(8);
-    if (li.animate && !RM())
-      li.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.35 }, { transform: 'scale(1)' }], {
-        duration: 220,
-        easing: 'ease-out',
-      });
-    if (!blank && w && (found || li.classList.contains('gone'))) {
-      const ln = document.querySelector(`#ws-board .hl[data-w="${w}"]`);
+    if (element.animate && !reducedMotion())
+      element.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.35 }, { transform: 'scale(1)' }],
+        {
+          duration: 220,
+          easing: 'ease-out',
+        },
+      );
+    if (!blank && width && (found || element.classList.contains('gone'))) {
+      const ln = document.querySelector(`#ws-board .hl[data-w="${width}"]`);
       if (ln && ln.animate) {
         const o = parseFloat(getComputedStyle(ln).strokeOpacity) || 0.4,
           hi = Math.min(1, o + 0.45);

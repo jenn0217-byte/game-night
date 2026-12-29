@@ -13,8 +13,8 @@ const KQ_WCOL = {
   14: ['#3B414D', '#121418'],
   15: ['#F0B84A', '#8A5A10'],
 };
-function kqWpnArt(i, g) {
-  const id = g && g.theme === 'apt' ? 10 + i : i,
+function kqWpnArt(i, game) {
+  const id = game && game.theme === 'apt' ? 10 + i : i,
     P2 = WPN[id] || WPN[2],
     c = KQ_WCOL[id] || ['#C9CFD7', '#2A2E36'],
     L = 'stroke-linecap="round" stroke-linejoin="round" fill="none"';
@@ -61,10 +61,10 @@ function kqAptPawn(i) {
 }
 /* the apartment pawns everywhere in the view (pickers, pick sheet, tokens, scene, deal) */
 
-G.clue.viewPawns = function (g) {
+G.clue.viewPawns = function (game) {
   let h = G.clue.viewCase(...arguments);
   attempt(() => {
-    if (g && g.theme === 'apt' && typeof h === 'string') {
+    if (game && game.theme === 'apt' && typeof h === 'string') {
       for (const i of [1, 2, 3, 4]) {
         const a = kqPawn(SUS_COL[i]);
         if (h.indexOf(a) >= 0) h = h.split(a).join(kqAptPawn(i));

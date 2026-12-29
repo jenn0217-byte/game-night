@@ -1,6 +1,6 @@
 /* shell: confetti behind the result card, card fades out, sheets close by a tap outside or a swipe down */
 (() => {
-  const P = () => performance.now();
+  const clock = () => performance.now();
   /* a new result card plays the win tune and buzzes for a win, a loss or a tie */
   function announce(card) {
     if (!card.classList || !card.classList.contains('chres')) return;
@@ -15,46 +15,46 @@
   );
   /* the result card fades out instead of vanishing */
   const sync0 = window.syncCharacterRow;
-  window.syncCharacterRow = function (o) {
+  window.syncCharacterRow = function (options) {
     const r = sync0 ? sync0.apply(this, arguments) : undefined;
-    if (o && o.addEventListener && !o.fadesIn) {
-      o.fadesIn = 1;
-      o.addEventListener('click', e => {
+    if (options && options.addEventListener && !options.fadesIn) {
+      options.fadesIn = 1;
+      options.addEventListener('click', event => {
         try {
-          if (o.isConnected || o.wasRemoved) return;
-          o.wasRemoved = 1;
+          if (options.isConnected || options.wasRemoved) return;
+          options.wasRemoved = 1;
           let hold = false,
             old = null;
           attempt(() => {
             const c = cur();
             old = c && c.id;
             hold =
-              !!(e.target && e.target.closest && e.target.closest('[data-act=rematch]')) &&
+              !!(event.target && event.target.closest && event.target.closest('[data-act=rematch]')) &&
               !!c &&
               c.type === 'ws' &&
               !!document.querySelector('#view>.wgw.ws.wsc');
           });
-          o.classList.add('chgone');
-          o.style.animation = 'none';
-          o.style.pointerEvents = 'none';
-          o.setAttribute('aria-hidden', 'true');
-          document.body.appendChild(o);
-          const t0 = P(),
+          options.classList.add('chgone');
+          options.style.animation = 'none';
+          options.style.pointerEvents = 'none';
+          options.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(options);
+          const startTime = clock(),
             out = () => {
               try {
-                if (!o.animate || LESS_MOTION) {
-                  o.remove();
+                if (!options.animate || LESS_MOTION) {
+                  options.remove();
                   return;
                 }
-                const a = o.animate([{ opacity: 1 }, { opacity: 0 }], {
+                const a = options.animate([{ opacity: 1 }, { opacity: 0 }], {
                   duration: 150,
                   easing: 'cubic-bezier(.4,0,1,1)',
                   fill: 'forwards',
                 });
-                a.onfinish = a.oncancel = () => o.remove();
-                setTimeout(() => o.remove(), 260);
+                a.onfinish = a.oncancel = () => options.remove();
+                setTimeout(() => options.remove(), 260);
               } catch (_) {
-                o.remove();
+                options.remove();
               }
             };
           if (!hold) {
@@ -64,18 +64,18 @@
           const wait = () => {
             let sw = false;
             try {
-              const w = document.querySelector('#view>.wgw.ws.wsc');
-              sw = !w || w.dataset.gid !== old || route.screen !== 'game';
+              const element = document.querySelector('#view>.wgw.ws.wsc');
+              sw = !element || element.dataset.gid !== old || route.screen !== 'game';
             } catch (_) {
               sw = true;
             }
-            if (sw || P() - t0 > 500) out();
+            if (sw || clock() - startTime > 500) out();
             else requestAnimationFrame(wait);
           };
           requestAnimationFrame(wait);
         } catch (_) {
           try {
-            o.remove();
+            options.remove();
           } catch (__) {}
         }
       });
@@ -84,10 +84,10 @@
   };
   /* sheets: tap outside the start sheet, swipe the grabber down */
   const closable = () => !!ui.modal && (ui.modal.indexOf('new-') === 0 || ui.modal.indexOf('rules-') === 0);
-  function slideOut(sh, from) {
-    if (sh) {
-      if (sh.isLeaving) return;
-      sh.isLeaving = 1;
+  function slideOut(element, from) {
+    if (element) {
+      if (element.isLeaving) return;
+      element.isLeaving = 1;
     }
     playEffect('tick', { pitch: 0.7 });
     const fin = () => {
@@ -95,31 +95,31 @@
         if (closable()) closeModal();
       });
       attempt(() => {
-        const m = document.getElementById('modal');
-        if (m) m.style.pointerEvents = '';
-        if (sh && sh.slideIn) {
-          const x = sh.slideIn;
-          sh.slideIn = null;
-          x.cancel();
+        const modal = document.getElementById('modal');
+        if (modal) modal.style.pointerEvents = '';
+        if (element && element.slideIn) {
+          const slideIn = element.slideIn;
+          element.slideIn = null;
+          slideIn.cancel();
         }
       });
     };
-    if (!sh || !sh.animate || LESS_MOTION) {
+    if (!element || !element.animate || LESS_MOTION) {
       fin();
       return;
     }
-    sh.style.animation = 'none';
-    const a = sh.animate([{ transform: `translateY(${from || 0}px)` }, { transform: 'translateY(105%)' }], {
+    element.style.animation = 'none';
+    const a = element.animate([{ transform: `translateY(${from || 0}px)` }, { transform: 'translateY(105%)' }], {
       duration: 190,
       easing: 'cubic-bezier(.4,0,1,1)',
       fill: 'forwards',
     });
     attempt(() => {
-      const m = document.getElementById('modal');
-      if (m && m.animate) {
-        m.style.pointerEvents = 'none';
-        sh.slideIn = m.animate(
-          [{ backgroundColor: getComputedStyle(m).backgroundColor }, { backgroundColor: 'rgba(17,17,20,0)' }],
+      const modal = document.getElementById('modal');
+      if (modal && modal.animate) {
+        modal.style.pointerEvents = 'none';
+        element.slideIn = modal.animate(
+          [{ backgroundColor: getComputedStyle(modal).backgroundColor }, { backgroundColor: 'rgba(17,17,20,0)' }],
           { duration: 190, easing: 'linear', fill: 'forwards' },
         );
       }
@@ -132,11 +132,11 @@
   let od = null;
   document.addEventListener(
     'pointerdown',
-    e => {
+    event => {
       try {
         od =
-          e.target && e.target.id === 'modal' && ui.modal && ui.modal.indexOf('new-') === 0
-            ? { x: e.clientX, y: e.clientY, t: P() }
+          event.target && event.target.id === 'modal' && ui.modal && ui.modal.indexOf('new-') === 0
+            ? { x: event.clientX, y: event.clientY, t: clock() }
             : null;
       } catch (_) {
         od = null;
@@ -146,52 +146,52 @@
   );
   document.addEventListener(
     'pointerup',
-    e => {
+    event => {
       const o = od;
       od = null;
-      if (!o || !e.target || e.target.id !== 'modal' || !ui.modal || ui.modal.indexOf('new-') !== 0) return;
-      if (Math.hypot(e.clientX - o.x, e.clientY - o.y) < 12 && P() - o.t < 600)
+      if (!o || !event.target || event.target.id !== 'modal' || !ui.modal || ui.modal.indexOf('new-') !== 0) return;
+      if (Math.hypot(event.clientX - o.x, event.clientY - o.y) < 12 && clock() - o.t < 600)
         slideOut(document.querySelector('#modal .sheet'), 0);
     },
     true,
   );
-  let sw = null;
+  let swipe = null;
   document.addEventListener(
     'pointerdown',
-    e => {
-      sw = null;
+    event => {
+      swipe = null;
       if (!closable()) return;
-      const sh = e.target.closest && e.target.closest('#modal .sheet');
-      if (!sh || sh.scrollTop > 0) return;
-      if (e.target.closest('button,select,input,textarea,a,[data-act]')) return;
-      const r = sh.getBoundingClientRect();
-      if (e.clientY - r.top > 56) return;
-      sw = { sh, y: e.clientY, id: e.pointerId, t: P(), dy: 0, on: 0 };
+      const element = event.target.closest && event.target.closest('#modal .sheet');
+      if (!element || element.scrollTop > 0) return;
+      if (event.target.closest('button,select,input,textarea,a,[data-act]')) return;
+      const rect = element.getBoundingClientRect();
+      if (event.clientY - rect.top > 56) return;
+      swipe = { sh: element, y: event.clientY, id: event.pointerId, t: clock(), dy: 0, on: 0 };
     },
     true,
   );
   document.addEventListener(
     'pointermove',
-    e => {
-      if (!sw || e.pointerId !== sw.id) return;
-      const dy = Math.max(0, e.clientY - sw.y);
-      sw.dy = dy;
-      if (dy > 5 || sw.on) {
-        if (!sw.on) {
-          sw.on = 1;
-          sw.sh.style.animation = 'none';
+    event => {
+      if (!swipe || event.pointerId !== swipe.id) return;
+      const dy = Math.max(0, event.clientY - swipe.y);
+      swipe.dy = dy;
+      if (dy > 5 || swipe.on) {
+        if (!swipe.on) {
+          swipe.on = 1;
+          swipe.sh.style.animation = 'none';
         }
-        sw.sh.style.transform = `translateY(${dy.toFixed(1)}px)`;
+        swipe.sh.style.transform = `translateY(${dy.toFixed(1)}px)`;
       }
     },
     true,
   );
-  const swEnd = e => {
-    if (!sw || (e.pointerId != null && e.pointerId !== sw.id)) return;
-    const s = sw;
-    sw = null;
+  const swEnd = event => {
+    if (!swipe || (event.pointerId != null && event.pointerId !== swipe.id)) return;
+    const s = swipe;
+    swipe = null;
     if (!s.on) return;
-    const v = s.dy / Math.max(1, P() - s.t);
+    const v = s.dy / Math.max(1, clock() - s.t);
     if (s.dy > 70 || (s.dy > 24 && v > 0.5)) {
       s.sh.style.transform = '';
       slideOut(s.sh, s.dy);
@@ -208,8 +208,8 @@
   document.addEventListener('pointercancel', swEnd, true);
   document.addEventListener(
     'touchmove',
-    e => {
-      if (sw && e.cancelable) e.preventDefault();
+    event => {
+      if (swipe && event.cancelable) event.preventDefault();
     },
     { passive: false },
   );
@@ -217,16 +217,18 @@
   around(renderModal, (next, ...args) => {
     const r = next(...args);
     if (ui.modal === 'rules-ws') {
-      const sh = document.querySelector('#modal .sheet');
-      if (sh) {
-        sh.classList.add('wsr');
+      const element = document.querySelector('#modal .sheet');
+      if (element) {
+        element.classList.add('wsr');
         const cue = () => {
-          sh.querySelectorAll('ol,ul').forEach(l => {
-            const more = l.scrollHeight > l.clientHeight + 2 && l.scrollTop + l.clientHeight < l.scrollHeight - 2;
-            l.classList.toggle('wsmore', more);
-            if (!l.cueGiven) {
-              l.cueGiven = 1;
-              l.addEventListener('scroll', cue, { passive: true });
+          element.querySelectorAll('ol,ul').forEach(element => {
+            const more =
+              element.scrollHeight > element.clientHeight + 2 &&
+              element.scrollTop + element.clientHeight < element.scrollHeight - 2;
+            element.classList.toggle('wsmore', more);
+            if (!element.cueGiven) {
+              element.cueGiven = 1;
+              element.addEventListener('scroll', cue, { passive: true });
             }
           });
         };

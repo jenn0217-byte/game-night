@@ -1,81 +1,95 @@
 /* Retro Soccer: the computer players */
-Z.ai = function (S, p, dt) {
-  const B = S.ball,
-    t = p.t,
-    A = S.ch.t,
-    d = dirOf(S, t),
-    sp = SPD(S, p);
-  let [hx, hy] = HOME(S, p, B.x, B.y, A);
-  if (p.wall && S.setp) {
+Z.ai = function (state, player, dt) {
+  const ball = state.ball,
+    t = player.t,
+    A = state.ch.t,
+    direction = dirOf(state, t),
+    pace = SPD(state, player);
+  let [hx, hy] = HOME(state, player, ball.x, ball.y, A);
+  if (player.wall && state.setp) {
     return;
   }
-  p.wall = 0;
+  player.wall = 0;
   if (t === A) {
-    if (S.tg && S.tg.t === t && S.t < S.tg.until) {
-      const nr = S.P.filter(
-        q => q.t === t && !q.off && q.r !== 'G' && B.o !== q.i && !(q.i === B.kp && S.t - B.kt < 1),
-      ).reduce((a, q) => (hyp(q.x - S.tg.x, q.y - S.tg.y) < hyp(a.x - S.tg.x, a.y - S.tg.y) ? q : a));
-      if (nr === p) {
-        const near = hyp(B.x - S.tg.x, B.y - S.tg.y) < 12 || hyp(B.vx, B.vy) < 6;
-        return mvP(p, near ? B.x : S.tg.x, near ? B.y : S.tg.y, sp, dt);
+    if (state.tg && state.tg.t === t && state.t < state.tg.until) {
+      const nr = state.P.filter(
+        q => q.t === t && !q.off && q.r !== 'G' && ball.o !== q.i && !(q.i === ball.kp && state.t - ball.kt < 1),
+      ).reduce((a, q) => (hyp(q.x - state.tg.x, q.y - state.tg.y) < hyp(a.x - state.tg.x, a.y - state.tg.y) ? q : a));
+      if (nr === player) {
+        const near = hyp(ball.x - state.tg.x, ball.y - state.tg.y) < 12 || hyp(ball.vx, ball.vy) < 6;
+        return mvP(player, near ? ball.x : state.tg.x, near ? ball.y : state.tg.y, pace, dt);
       }
     }
-    if (B.o < 0 && !S.shot) {
-      const nr = S.P.filter(q => q.t === t && !q.off && q.r !== 'G' && !(q.i === B.kp && S.t - B.kt < 0.6)).reduce(
-        (a, q) => (hyp(q.x - B.x, q.y - B.y) < hyp(a.x - B.x, a.y - B.y) ? q : a),
-      );
-      if (nr === p) return mvP(p, B.x, B.y, sp, dt);
+    if (ball.o < 0 && !state.shot) {
+      const nr = state.P.filter(
+        q => q.t === t && !q.off && q.r !== 'G' && !(q.i === ball.kp && state.t - ball.kt < 0.6),
+      ).reduce((a, q) => (hyp(q.x - ball.x, q.y - ball.y) < hyp(a.x - ball.x, a.y - ball.y) ? q : a));
+      if (nr === player) return mvP(player, ball.x, ball.y, pace, dt);
     }
-    if (p.r === 'F') hx = d > 0 ? Math.min(hx, L - 9) : Math.max(hx, 9);
-    mvP(p, clamp(hx, 2, L - 2), clamp(hy + Math.sin(S.t * 0.8 + p.i) * 3, 2, WD - 2), sp * 0.85, dt);
+    if (player.r === 'F') hx = direction > 0 ? Math.min(hx, L - 9) : Math.max(hx, 9);
+    mvP(player, clamp(hx, 2, L - 2), clamp(hy + Math.sin(state.t * 0.8 + player.i) * 3, 2, WD - 2), pace * 0.85, dt);
     return;
   }
   /* defending: nearest presses (and tackles), the rest hold shape */
-  const cand = S.P.filter(q => q.t === t && !q.off && q.r !== 'G' && !(S.hum[t] && S.sel[t] === q.i) && q.dn <= 0),
-    pr = cand.length ? cand.reduce((a, q) => (hyp(q.x - B.x, q.y - B.y) < hyp(a.x - B.x, a.y - B.y) ? q : a)) : null;
-  if (pr === p && !S.setp && S.chT > 1.2) {
-    const o = B.o >= 0 ? S.P[B.o] : null;
-    mvP(p, o ? o.x - d * 0.6 : B.x, o ? o.y : B.y, sp * (S.hum[t] ? 0.82 : 0.93), dt);
+  const cand = state.P.filter(
+      q => q.t === t && !q.off && q.r !== 'G' && !(state.hum[t] && state.sel[t] === q.i) && q.dn <= 0,
+    ),
+    pr = cand.length
+      ? cand.reduce((a, q) => (hyp(q.x - ball.x, q.y - ball.y) < hyp(a.x - ball.x, a.y - ball.y) ? q : a))
+      : null;
+  if (pr === player && !state.setp && state.chT > 1.2) {
+    const carrier = ball.o >= 0 ? state.P[ball.o] : null;
+    mvP(
+      player,
+      carrier ? carrier.x - direction * 0.6 : ball.x,
+      carrier ? carrier.y : ball.y,
+      pace * (state.hum[t] ? 0.82 : 0.93),
+      dt,
+    );
     if (
-      o &&
-      o.t !== t &&
-      hyp(o.x - p.x, o.y - p.y) < 1.2 &&
-      S.t - (p.tkT || 0) > 0.9 &&
-      !(S.hum[o.t] && S.t - (o.card || 0) < 1.1)
+      carrier &&
+      carrier.t !== t &&
+      hyp(carrier.x - player.x, carrier.y - player.y) < 1.2 &&
+      state.t - (player.tkT || 0) > 0.9 &&
+      !(state.hum[carrier.t] && state.t - (carrier.card || 0) < 1.1)
     ) {
-      p.tkT = S.t;
-      const pw = 0.42 + 0.08 * (p.tck - o.drb) - (o.drib && S.t - o.drib < 0.6 ? 0.3 : 0) - (S.hum[o.t] ? 0.18 : 0);
-      if (S.rnd() < 0.1) return this.foul(S, p, o, S.rnd() < 0.4);
-      if (S.rnd() < pw) {
-        B.o = p.i;
-        B.lt = t;
-        o.dn = 0.4;
-        S.stat.tk[t]++;
+      player.tkT = state.t;
+      const pw =
+        0.42 +
+        0.08 * (player.tck - carrier.drb) -
+        (carrier.drib && state.t - carrier.drib < 0.6 ? 0.3 : 0) -
+        (state.hum[carrier.t] ? 0.18 : 0);
+      if (state.rnd() < 0.1) return this.foul(state, player, carrier, state.rnd() < 0.4);
+      if (state.rnd() < pw) {
+        ball.o = player.i;
+        ball.lt = t;
+        carrier.dn = 0.4;
+        state.stat.tk[t]++;
         playMatchEffect('thup', { pitch: 0.8 });
-        if (S.hum[o.t]) HAP('medium');
+        if (state.hum[carrier.t]) HAP('medium');
       }
     }
     return;
   }
-  const mk = S.P.filter(q => q.t === A && !q.off && q.r !== 'G').reduce((a, q) =>
+  const mk = state.P.filter(q => q.t === A && !q.off && q.r !== 'G').reduce((a, q) =>
     hyp(q.x - hx, q.y - hy) < hyp(a.x - hx, a.y - hy) ? q : a,
   );
-  const nb = hyp(mk.x - B.x, mk.y - B.y) < 22;
-  hx = hx * (nb ? 0.5 : 0.7) + (mk.x - d * 2.4) * (nb ? 0.5 : 0.3);
+  const nb = hyp(mk.x - ball.x, mk.y - ball.y) < 22;
+  hx = hx * (nb ? 0.5 : 0.7) + (mk.x - direction * 2.4) * (nb ? 0.5 : 0.3);
   hy = hy * (nb ? 0.5 : 0.7) + mk.y * (nb ? 0.5 : 0.3);
-  mvP(p, clamp(hx, 1, L - 1), clamp(hy, 1, WD - 1), sp * 0.8, dt);
+  mvP(player, clamp(hx, 1, L - 1), clamp(hy, 1, WD - 1), pace * 0.8, dt);
 };
 /* replays */
-Z.rpF = function (S) {
+Z.rpF = function (state) {
   return {
-    ts: S.t,
-    P: S.P.map(p => [+p.x.toFixed(2), +p.y.toFixed(2), p.fa, p.sl > 0 ? 1 : 0]),
-    b: [S.ball.x, S.ball.y, S.ball.z],
-    cam: [S.cam.x, S.cam.y],
+    ts: state.t,
+    P: state.P.map(p => [+p.x.toFixed(2), +p.y.toFixed(2), p.fa, p.sl > 0 ? 1 : 0]),
+    b: [state.ball.x, state.ball.y, state.ball.z],
+    cam: [state.cam.x, state.cam.y],
   };
 };
-Z.rpSet = function (S, f) {
-  S.P.forEach((p, i) => {
+Z.rpSet = function (state, f) {
+  state.P.forEach((p, i) => {
     const a = f.P[i];
     if (a) {
       p.x = a[0];
@@ -84,37 +98,44 @@ Z.rpSet = function (S, f) {
       p.rsl = a[3];
     }
   });
-  S.ball.x = f.b[0];
-  S.ball.y = f.b[1];
-  S.ball.z = f.b[2];
-  S.cam.x = f.cam[0];
-  S.cam.y = f.cam[1];
+  state.ball.x = f.b[0];
+  state.ball.y = f.b[1];
+  state.ball.z = f.b[2];
+  state.cam.x = f.cam[0];
+  state.cam.y = f.cam[1];
 };
-Z.rpStart = function (S) {
-  const f = S.frs.slice();
-  S._rp = { f, k: 0, i: 0, len: Math.max(0.5, f[f.length - 1].ts - f[0].ts), end: this.rpF(S), o: S.ball.o };
-  S.ball.o = -1;
-  S.rp = 1;
+Z.rpStart = function (state) {
+  const f = state.frs.slice();
+  state._rp = {
+    f,
+    k: 0,
+    i: 0,
+    len: Math.max(0.5, f[f.length - 1].ts - f[0].ts),
+    end: this.rpF(state),
+    o: state.ball.o,
+  };
+  state.ball.o = -1;
+  state.rp = 1;
 };
-Z.rpStep = function (S, dt) {
-  const R = S._rp;
+Z.rpStep = function (state, dt) {
+  const R = state._rp;
   R.k += dt * 0.5;
-  const t0 = R.f[0].ts;
-  while (R.i < R.f.length - 1 && R.f[R.i + 1].ts - t0 <= R.k) R.i++;
-  this.rpSet(S, R.f[R.i]);
-  S.gr += dt;
-  if (R.k >= R.len) this.rpEnd(S);
+  const startTime = R.f[0].ts;
+  while (R.i < R.f.length - 1 && R.f[R.i + 1].ts - startTime <= R.k) R.i++;
+  this.rpSet(state, R.f[R.i]);
+  state.gr += dt;
+  if (R.k >= R.len) this.rpEnd(state);
 };
-Z.rpEnd = function (S) {
-  const R = S._rp;
+Z.rpEnd = function (state) {
+  const R = state._rp;
   if (!R) return;
-  this.rpSet(S, R.end);
-  S.ball.o = R.o;
-  S.P.forEach(p => (p.rsl = 0));
-  S._rp = null;
-  S.rp = 0;
-  S.frs = [];
-  S.gr = S.t - 1.6;
+  this.rpSet(state, R.end);
+  state.ball.o = R.o;
+  state.P.forEach(p => (p.rsl = 0));
+  state._rp = null;
+  state.rp = 0;
+  state.frs = [];
+  state.gr = state.t - 1.6;
 };
 /* drawing */
 let FBUF = null;

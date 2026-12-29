@@ -1,15 +1,15 @@
 /* CANVAS ENGINE (shared by sports games) */
 const CV = { cur: null };
-function cvMount(g, spec) {
+function cvMount(game, spec) {
   const host = document.getElementById('cv-host');
   if (!host) return;
-  let cv = CV.cur;
-  if (!cv || cv.id !== g.id) {
+  let current = CV.cur;
+  if (!current || current.id !== game.id) {
     cvDestroy();
     const canvas = document.createElement('canvas');
     canvas.className = 'gcv';
-    cv = {
-      id: g.id,
+    current = {
+      id: game.id,
       spec,
       canvas,
       ctx: canvas.getContext('2d'),
@@ -19,140 +19,144 @@ function cvMount(g, spec) {
       alive: true,
       last: performance.now(),
     };
-    CV.cur = cv;
-    const toW = e => {
-      const r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) / cv.s, y: (e.clientY - r.top) / cv.s, t: performance.now() };
+    CV.cur = current;
+    const toW = event => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) / current.s,
+        y: (event.clientY - rect.top) / current.s,
+        t: performance.now(),
+      };
     };
-    canvas.addEventListener('pointerdown', e => {
+    canvas.addEventListener('pointerdown', event => {
       if (!spec.down) return;
-      e.preventDefault();
-      attempt(() => canvas.setPointerCapture(e.pointerId));
-      spec.down(cv, toW(e), cur());
+      event.preventDefault();
+      attempt(() => canvas.setPointerCapture(event.pointerId));
+      spec.down(current, toW(event), cur());
     });
-    canvas.addEventListener('pointermove', e => {
+    canvas.addEventListener('pointermove', event => {
       if (spec.move) {
-        e.preventDefault();
-        spec.move(cv, toW(e), cur());
+        event.preventDefault();
+        spec.move(current, toW(event), cur());
       }
     });
-    const up = e => {
-      if (spec.up) spec.up(cv, toW(e), cur());
+    const onRelease = e => {
+      if (spec.up) spec.up(current, toW(e), cur());
     };
-    canvas.addEventListener('pointerup', up);
-    canvas.addEventListener('pointercancel', up);
-    spec.init(cv, g);
+    canvas.addEventListener('pointerup', onRelease);
+    canvas.addEventListener('pointercancel', onRelease);
+    spec.init(current, game);
     const loop = t => {
-      if (!cv.alive) return;
-      const dt = Math.min(0.05, Math.max(0, (t - cv.last) / 1000));
-      cv.last = t;
-      if (spec.step) spec.step(cv, dt);
-      if (cv.ctx) {
-        const c = cv.ctx;
-        c.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
-        spec.draw(cv, c);
+      if (!current.alive) return;
+      const dt = Math.min(0.05, Math.max(0, (t - current.last) / 1000));
+      current.last = t;
+      if (spec.step) spec.step(current, dt);
+      if (current.ctx) {
+        const ctx = current.ctx;
+        ctx.setTransform(current.dpr * current.s, 0, 0, current.dpr * current.s, 0, 0);
+        spec.draw(current, ctx);
       }
-      cv.raf = requestAnimationFrame(loop);
+      current.raf = requestAnimationFrame(loop);
     };
-    cv.raf = requestAnimationFrame(loop);
+    current.raf = requestAnimationFrame(loop);
   }
-  if (cv.canvas.parentNode !== host) host.appendChild(cv.canvas);
-  const w = host.clientWidth || 340,
-    ch = Math.round((w * spec.H) / spec.W),
+  if (current.canvas.parentNode !== host) host.appendChild(current.canvas);
+  const width = host.clientWidth || 340,
+    ch = Math.round((width * spec.H) / spec.W),
     dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.s = w / spec.W;
-  cv.dpr = dpr;
-  if (cv.canvas.width !== Math.round(w * dpr) || cv.canvas.height !== Math.round(ch * dpr)) {
-    cv.canvas.width = Math.round(w * dpr);
-    cv.canvas.height = Math.round(ch * dpr);
+  current.s = width / spec.W;
+  current.dpr = dpr;
+  if (current.canvas.width !== Math.round(width * dpr) || current.canvas.height !== Math.round(ch * dpr)) {
+    current.canvas.width = Math.round(width * dpr);
+    current.canvas.height = Math.round(ch * dpr);
   }
-  cv.canvas.style.width = w + 'px';
-  cv.canvas.style.height = ch + 'px';
-  spec.sync(cv, g);
+  current.canvas.style.width = width + 'px';
+  current.canvas.style.height = ch + 'px';
+  spec.sync(current, game);
 }
 function cvDestroy() {
-  const cv = CV.cur;
-  if (!cv) return;
-  cv.alive = false;
-  cancelAnimationFrame(cv.raf);
-  if (cv.canvas.parentNode) cv.canvas.parentNode.removeChild(cv.canvas);
+  const current = CV.cur;
+  if (!current) return;
+  current.alive = false;
+  cancelAnimationFrame(current.raf);
+  if (current.canvas.parentNode) current.canvas.parentNode.removeChild(current.canvas);
   CV.cur = null;
 }
 window.addEventListener('resize', () => {
   const g = cur();
   if (CV.cur && g && G[g.type] && G[g.type].cv) cvMount(g, G[g.type].cv);
 });
-function ballHit(a, b, e) {
-  const dx = b.x - a.x,
-    dy = b.y - a.y,
-    d = Math.hypot(dx, dy),
-    m = a.r + b.r;
-  if (d === 0 || d >= m) return false;
-  const nx = dx / d,
-    ny = dy / d,
+function ballHit(a, pin, e) {
+  const dx = pin.x - a.x,
+    dy = pin.y - a.y,
+    distance = Math.hypot(dx, dy),
+    m = a.r + pin.r;
+  if (distance === 0 || distance >= m) return false;
+  const nx = dx / distance,
+    ny = dy / distance,
     ia = 1 / (a.m || 1),
-    ib = 1 / (b.m || 1),
-    o = (m - d) / (ia + ib);
+    ib = 1 / (pin.m || 1),
+    o = (m - distance) / (ia + ib);
   a.x -= nx * o * ia;
   a.y -= ny * o * ia;
-  b.x += nx * o * ib;
-  b.y += ny * o * ib;
-  const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+  pin.x += nx * o * ib;
+  pin.y += ny * o * ib;
+  const rv = (pin.vx - a.vx) * nx + (pin.vy - a.vy) * ny;
   if (rv < 0) {
     const j = (-(1 + e) * rv) / (ia + ib);
     a.vx -= j * nx * ia;
     a.vy -= j * ny * ia;
-    b.vx += j * nx * ib;
-    b.vy += j * ny * ib;
+    pin.vx += j * nx * ib;
+    pin.vy += j * ny * ib;
   }
   return true;
 }
-function segHit(b, x1, y1, x2, y2, e) {
+function segHit(ball, x1, y1, x2, y2, e) {
   const dx = x2 - x1,
     dy = y2 - y1,
     L = dx * dx + dy * dy;
-  let t = L ? ((b.x - x1) * dx + (b.y - y1) * dy) / L : 0;
+  let t = L ? ((ball.x - x1) * dx + (ball.y - y1) * dy) / L : 0;
   t = Math.max(0, Math.min(1, t));
   const px = x1 + dx * t,
     py = y1 + dy * t;
-  let nx = b.x - px,
-    ny = b.y - py;
-  const d = Math.hypot(nx, ny);
-  if (d >= b.r || d === 0) return false;
-  nx /= d;
-  ny /= d;
-  b.x = px + nx * b.r;
-  b.y = py + ny * b.r;
-  const vn = b.vx * nx + b.vy * ny;
+  let nx = ball.x - px,
+    ny = ball.y - py;
+  const distance = Math.hypot(nx, ny);
+  if (distance >= ball.r || distance === 0) return false;
+  nx /= distance;
+  ny /= distance;
+  ball.x = px + nx * ball.r;
+  ball.y = py + ny * ball.r;
+  const vn = ball.vx * nx + ball.vy * ny;
   if (vn < 0) {
-    b.vx -= (1 + e) * vn * nx;
-    b.vy -= (1 + e) * vn * ny;
+    ball.vx -= (1 + e) * vn * nx;
+    ball.vy -= (1 + e) * vn * ny;
   }
   return true;
 }
 function damp(o, k, c, h) {
-  const s = Math.hypot(o.vx, o.vy);
-  if (s > 0) {
-    const ns = Math.max(0, s - (s * k + c) * h);
-    o.vx *= ns / s;
-    o.vy *= ns / s;
+  const distance = Math.hypot(o.vx, o.vy);
+  if (distance > 0) {
+    const ns = Math.max(0, distance - (distance * k + c) * h);
+    o.vx *= ns / distance;
+    o.vy *= ns / distance;
   }
 }
-function rrect(c, x, y, w, h, r) {
-  c.beginPath();
-  c.moveTo(x + r, y);
-  c.arcTo(x + w, y, x + w, y + h, r);
-  c.arcTo(x + w, y + h, x, y + h, r);
-  c.arcTo(x, y + h, x, y, r);
-  c.arcTo(x, y, x + w, y, r);
-  c.closePath();
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
-function circ(c, x, y, r, fill) {
-  c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
+function circ(ctx, x, y, r, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
   if (fill) {
-    c.fillStyle = fill;
-    c.fill();
+    ctx.fillStyle = fill;
+    ctx.fill();
   }
 }
 const PCOL = { p1: '#FF2D87', p2: '#1F6BFF' };
@@ -165,8 +169,8 @@ function wantsPink(p) {
   }
 }
 function gcIdx(p) {
-  const c = (window.chars || {})[p] || {};
-  if (typeof c.gcol === 'number' && GCOLS[c.gcol]) return c.gcol;
+  const char = (window.chars || {})[p] || {};
+  if (typeof char.gcol === 'number' && GCOLS[char.gcol]) return char.gcol;
   return wantsPink(p) || (p === 'p2' && !wantsPink('p1')) ? 0 : 1;
 }
 function gcApply() {
@@ -183,23 +187,23 @@ function gcApply() {
     }
     PCOL.p1 = GCOLS[a];
     PCOL.p2 = GCOLS[b];
-    const R = document.documentElement.style;
+    const style = document.documentElement.style;
     for (const k of ['p1', 'p2']) {
       const c = PCOL[k];
-      R.setProperty('--' + k + 'c', c);
-      R.setProperty('--' + k, c);
-      R.setProperty('--' + k + '-soft', `color-mix(in srgb,${c} 14%,var(--bg,#fff))`);
-      R.setProperty('--' + k + '-hl', `color-mix(in srgb,${c} 24%,transparent)`);
+      style.setProperty('--' + k + 'c', c);
+      style.setProperty('--' + k, c);
+      style.setProperty('--' + k + '-soft', `color-mix(in srgb,${c} 14%,var(--bg,#fff))`);
+      style.setProperty('--' + k + '-hl', `color-mix(in srgb,${c} 24%,transparent)`);
     }
   });
 }
 /* colour is picked in the character maker and saved with the character */
 function gcEd(E) {
-  const p = E.who,
-    o = other(p),
-    cur = typeof E.d.gcol === 'number' && GCOLS[E.d.gcol] ? E.d.gcol : gcIdx(p),
-    th = gcIdx(o),
-    on = String(nameOf(o) || '').trim(),
+  const who = E.who,
+    opponent = other(who),
+    cur = typeof E.d.gcol === 'number' && GCOLS[E.d.gcol] ? E.d.gcol : gcIdx(who),
+    th = gcIdx(opponent),
+    on = String(nameOf(opponent) || '').trim(),
     oi = (on[0] || '?').toUpperCase();
   const h = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const sw = GCOLS.map((c, i) => {
@@ -212,21 +216,21 @@ function gcEd(E) {
 }
 document.addEventListener(
   'click',
-  e => {
-    const t = e.target.closest && e.target.closest('#chx [data-gced]');
-    if (!t) return;
-    e.stopPropagation();
-    e.preventDefault();
-    if (t.disabled) return;
-    const E = CH.editing();
-    if (!E || !E.d) return;
-    E.hist.push(JSON.stringify(E.d));
+  event => {
+    const target = event.target.closest && event.target.closest('#chx [data-gced]');
+    if (!target) return;
+    event.stopPropagation();
+    event.preventDefault();
+    if (target.disabled) return;
+    const editor = CH.editing();
+    if (!editor || !editor.d) return;
+    editor.hist.push(JSON.stringify(editor.d));
     {
-      const og = typeof E.d.gcol === 'number' ? E.d.gcol : gcIdx(E.who);
-      if (E.d.tc == null || E.d.tc === GCTC[og]) E.d.tc = GCTC[+t.dataset.gced];
+      const og = typeof editor.d.gcol === 'number' ? editor.d.gcol : gcIdx(editor.who);
+      if (editor.d.tc == null || editor.d.tc === GCTC[og]) editor.d.tc = GCTC[+target.dataset.gced];
     }
-    E.d.gcol = +t.dataset.gced;
-    E.dirty = true;
+    editor.d.gcol = +target.dataset.gced;
+    editor.dirty = true;
     playSound('tap');
     navigator.vibrate(8);
     CH.paint();
@@ -234,8 +238,8 @@ document.addEventListener(
   true,
 );
 (function () {
-  const st = document.createElement('style');
-  st.textContent = `
+  const style = document.createElement('style');
+  style.textContent = `
     .gced {
       margin: 2px 0 4px;
     }
@@ -312,7 +316,7 @@ document.addEventListener(
       outline-offset: 2px;
     }
   `;
-  document.head.appendChild(st);
+  document.head.appendChild(style);
 })();
 function gcSet(...args) {
   return throughSteps(gcSet, plainGcSet, args);

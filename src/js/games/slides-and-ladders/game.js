@@ -47,9 +47,9 @@ const SL_LAYOUTS = {
     93: 67,
   },
 };
-const slJ = g => SL_LAYOUTS[(g && g.lay) || 1] || SL_JUMP;
-const slXY = n => {
-  const i = n - 1,
+const slJ = game => SL_LAYOUTS[(game && game.lay) || 1] || SL_JUMP;
+const slXY = land => {
+  const i = land - 1,
     row = Math.floor(i / 10),
     col = row % 2 ? 9 - (i % 10) : i % 10;
   return [16 + col * 32, 304 - row * 32];
@@ -58,7 +58,7 @@ G.slides = {
   title: 'Chutes and Ladders',
   blurb: 'Spin, climb ladders, slide down. Land exactly on 100.',
   modal() {
-    const o = ui.opt.slides || (ui.opt.slides = { lay: '2', len: 'full' });
+    const slides = ui.opt.slides || (ui.opt.slides = { lay: '2', len: 'full' });
     return `<h2>New Chutes and Ladders</h2><p class="sub">Spin and move. Land at the bottom of a ladder to climb, or the top of a slide to go down. You go first.</p>
     <div class="field"><span class="lbl">Board</span>${optChips(
       'slides',
@@ -67,7 +67,7 @@ G.slides = {
         ['2', 'Easy to read'],
         ['1', 'Classic'],
       ],
-      o.lay,
+      slides.lay,
     )}</div>
     <div class="field"><span class="lbl">Length</span>${optChips(
       'slides',
@@ -76,54 +76,54 @@ G.slides = {
         ['full', 'Full game'],
         ['quick', 'Quick game'],
       ],
-      o.len,
-    )}<p class="sub" style="margin:6px 0 0">${o.len === 'quick' ? 'Quick: the spinner has bigger numbers (2 to 12) and reaching 100 wins. About 15 spins each.' : 'Full: land exactly on 100 to win. About 30 spins each.'}</p></div>${startRow('slides')}`;
+      slides.len,
+    )}<p class="sub" style="margin:6px 0 0">${slides.len === 'quick' ? 'Quick: the spinner has bigger numbers (2 to 12) and reaching 100 wins. About 15 spins each.' : 'Full: land exactly on 100 to win. About 30 spins each.'}</p></div>${startRow('slides')}`;
   },
   async start() {
-    const o = ui.opt.slides || { lay: '2', len: 'full' };
+    const slides = ui.opt.slides || { lay: '2', len: 'full' };
     const x = { pos: { p1: 0, p2: 0 }, turn: me, spin: null, msg: '' };
-    if (o.lay === '2') x.lay = 2;
-    if (o.len === 'quick') x.quick = 1;
+    if (slides.lay === '2') x.lay = 2;
+    if (slides.len === 'quick') x.quick = 1;
     await create(base('slides', x));
   },
-  myMove: g => g.status === 'active' && g.turn === me,
-  sub: g => {
-    const m = g.mv,
-      o = other(me);
-    if (g.status === 'active' && g.turn === me && m && m.by === o) {
-      return m.to > m.land
-        ? `${nameOf(o)} climbed to ${m.to} · you’re on ${g.pos[me] || 'start'}`
-        : m.to < m.land
-          ? `${nameOf(o)} slid to ${m.to} · you’re on ${g.pos[me] || 'start'}`
-          : `${nameOf(o)} is on ${m.to} · you’re on ${g.pos[me] || 'start'}`;
+  myMove: game => game.status === 'active' && game.turn === me,
+  sub: game => {
+    const move = game.mv,
+      opponent = other(me);
+    if (game.status === 'active' && game.turn === me && move && move.by === opponent) {
+      return move.to > move.land
+        ? `${nameOf(opponent)} climbed to ${move.to} · you’re on ${game.pos[me] || 'start'}`
+        : move.to < move.land
+          ? `${nameOf(opponent)} slid to ${move.to} · you’re on ${game.pos[me] || 'start'}`
+          : `${nameOf(opponent)} is on ${move.to} · you’re on ${game.pos[me] || 'start'}`;
     }
-    return `You’re on ${g.pos[me] || 'start'}`;
+    return `You’re on ${game.pos[me] || 'start'}`;
   },
-  view(g) {
-    const can = g.status === 'active' && g.turn === me,
+  view(game) {
+    const can = game.status === 'active' && game.turn === me,
       opp = other(me),
-      m = g.mv;
-    const A = slBoardArt((g && g.lay) || 1);
-    const board = `<div class="slbw"><div class="slcam"><svg class="slb" viewBox="0 0 320 352" role="img" aria-label="Slides and Ladders board">${A}</svg><div class="slpawns">${P.map(p => `<div class="slpw ${p}${g.status === 'active' && g.turn === p ? ' turn' : ''}" id="slpw-${p}"><i>${ava(p)}</i></div>`).join('')}</div></div></div>`;
+      move = game.mv;
+    const A = slBoardArt((game && game.lay) || 1);
+    const board = `<div class="slbw"><div class="slcam"><svg class="slb" viewBox="0 0 320 352" role="img" aria-label="Slides and Ladders board">${A}</svg><div class="slpawns">${P.map(p => `<div class="slpw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}" id="slpw-${p}"><i>${ava(p)}</i></div>`).join('')}</div></div></div>`;
     const theirs =
-      m && m.by === opp && can
-        ? m.to > m.land
-          ? `${nm(opp)} climbed to ${m.to} · your turn`
-          : m.to < m.land
-            ? `${nm(opp)} slid to ${m.to} · your turn`
-            : m.land === m.from
-              ? `${nm(opp)} spun ${g.quick ? SLQ[m.s - 1] : m.s} · your turn`
-              : `${nm(opp)} moved to ${m.to} · your turn`
+      move && move.by === opp && can
+        ? move.to > move.land
+          ? `${nm(opp)} climbed to ${move.to} · your turn`
+          : move.to < move.land
+            ? `${nm(opp)} slid to ${move.to} · your turn`
+            : move.land === move.from
+              ? `${nm(opp)} spun ${game.quick ? SLQ[move.s - 1] : move.s} · your turn`
+              : `${nm(opp)} moved to ${move.to} · your turn`
         : null;
     const pill =
-      g.status === 'done'
-        ? g.winner === me
+      game.status === 'done'
+        ? game.winner === me
           ? 'You won!'
-          : `${nm(g.winner)} won!`
+          : `${nm(game.winner)} won!`
         : can
           ? theirs || 'Your turn: tap the spinner'
           : `Waiting for ${nm(opp)}`;
-    const top = `<div class="gp-top">${gpAv(me, 'You', g.pos[me] ? 'on ' + g.pos[me] : 'start', can)}<div class="gp-pill${g.status === 'done' ? (g.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), g.pos[opp] ? 'on ' + g.pos[opp] : 'start', g.status === 'active' && g.turn === opp)}</div>`;
+    const top = `<div class="gp-top">${gpAv(me, 'You', game.pos[me] ? 'on ' + game.pos[me] : 'start', can)}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), game.pos[opp] ? 'on ' + game.pos[opp] : 'start', game.status === 'active' && game.turn === opp)}</div>`;
     const wedges = SL_WC.map((c, k) => {
       const a0 = k * 60 - 90,
         a1 = a0 + 60,
@@ -131,102 +131,102 @@ G.slides = {
         [x0, y0] = Pt(a0, 46),
         [x1, y1] = Pt(a1, 46),
         [tx, ty] = Pt(a0 + 30, 36);
-      return `<path d="M50 50L${x0.toFixed(2)} ${y0.toFixed(2)}A46 46 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${c}"/><text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Fredoka,Arial,sans-serif">${g.quick ? SLQ[k] : k + 1}</text>`;
+      return `<path d="M50 50L${x0.toFixed(2)} ${y0.toFixed(2)}A46 46 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${c}"/><text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Fredoka,Arial,sans-serif">${game.quick ? SLQ[k] : k + 1}</text>`;
     }).join('');
-    const spinner = `<button class="slspin${can ? '' : ' idle'}" ${can ? 'data-act="slides-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="slspg" cx=".5" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#3A0A2A" stop-opacity=".22"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#E45A99"/><circle cx="50" cy="50" r="48" fill="#fff"/>${wedges}<circle cx="50" cy="50" r="46" fill="url(#slspg)"/><circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-width="3.4"/><g class="slarrow" id="sl-disc" style="transform:rotate(${slRest(g.spin)}deg)"><path d="M50 21.5L58 40H42Z" fill="#fff" stroke="#2A2035" stroke-width="2" stroke-linejoin="round"/></g><circle cx="50" cy="50" r="16" fill="#fff" stroke="#2A2035" stroke-width="2"/><text id="sl-hub" x="50" text-anchor="middle" font-weight="700" fill="#C2337A" font-family="Fredoka,Arial,sans-serif"></text></svg></button>`;
+    const spinner = `<button class="slspin${can ? '' : ' idle'}" ${can ? 'data-act="slides-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="slspg" cx=".5" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#3A0A2A" stop-opacity=".22"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#E45A99"/><circle cx="50" cy="50" r="48" fill="#fff"/>${wedges}<circle cx="50" cy="50" r="46" fill="url(#slspg)"/><circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-width="3.4"/><g class="slarrow" id="sl-disc" style="transform:rotate(${slRest(game.spin)}deg)"><path d="M50 21.5L58 40H42Z" fill="#fff" stroke="#2A2035" stroke-width="2" stroke-linejoin="round"/></g><circle cx="50" cy="50" r="16" fill="#fff" stroke="#2A2035" stroke-width="2"/><text id="sl-hub" x="50" text-anchor="middle" font-weight="700" fill="#C2337A" font-family="Fredoka,Arial,sans-serif"></text></svg></button>`;
     const bot =
-      g.status === 'done'
-        ? `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="slides-again">Play again</button><button class="gp-x" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`
+      game.status === 'done'
+        ? `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="slides-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`
         : `<div class="gp-bot slbot">${spinner}</div>`;
     const cap =
-      g.status === 'done'
-        ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="sl-cap">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div>`
+      game.status === 'done'
+        ? `<div class="gp-msg ${game.winner === me ? 'win' : 'lose'}" id="sl-cap">${game.winner === me ? 'You won!' : nm(game.winner) + ' won!'}</div>`
         : '';
     return `${head('Chutes and Ladders')}<div class="gp gp-sl">${top}<div class="gp-mid">${board}${cap}</div>${bot}</div>`;
   },
-  after(g) {
-    const sc = document.querySelector('#view .gp-sl');
-    if (!sc) return;
-    gpFit(sc);
+  after(game) {
+    const element = document.querySelector('#view .gp-sl');
+    if (!element) return;
+    gpFit(element);
     slFit();
-    const id = g.id || 'x',
-      key = g.spinN || 0;
+    const id = game.id || 'x',
+      key = game.spinN || 0;
     let seen = SL_SEEN[id];
     if (seen == null) {
       let ls = Saved.get('gn-sl-seen-' + id);
-      seen = ls == null || isNaN(+ls) ? (g.mv && g.mv.by !== me && g.turn === me ? key - 1 : key) : +ls;
+      seen = ls == null || isNaN(+ls) ? (game.mv && game.mv.by !== me && game.turn === me ? key - 1 : key) : +ls;
     }
     const A = SL_ANIM[id];
-    if (key > seen && g.mv && !(A && A.key === key)) {
+    if (key > seen && game.mv && !(A && A.key === key)) {
       SL_ANIM[id] = {
         t0: performance.now(),
         key,
         a0: slRest(A ? A.spin : ui.g.slSpinPrev),
-        a1: slRest(g.spin) + 360 * 3,
-        spin: g.spin,
-        mv: g.mv,
+        a1: slRest(game.spin) + 360 * 3,
+        spin: game.spin,
+        mv: game.mv,
         done: false,
       };
     }
     SL_SEEN[id] = key;
     Saved.set('gn-sl-seen-' + id, String(key));
     const B = SL_ANIM[id];
-    if (B && B.key === key && !B.done) slRun(g, B);
+    if (B && B.key === key && !B.done) slRun(game, B);
     else {
-      slPlace(g);
-      slHub(g.status === 'active' && g.turn === me ? 'SPIN' : g.spin ? slStep(g, g.spin) : '');
+      slPlace(game);
+      slHub(game.status === 'active' && game.turn === me ? 'SPIN' : game.spin ? slStep(game, game.spin) : '');
     }
-    if (g.status === 'active' && g.turn === me && !ui.g.slHinted && gpOnce('gn-sl-hint')) {
+    if (game.status === 'active' && game.turn === me && !ui.g.slHinted && gpOnce('gn-sl-hint')) {
       ui.g.slHinted = 1;
-      sc.insertAdjacentHTML('beforeend', '<div class="gp-hint">Tap the spinner to take your turn</div>');
+      element.insertAdjacentHTML('beforeend', '<div class="gp-hint">Tap the spinner to take your turn</div>');
       setTimeout(() => {
-        const e = sc.querySelector('.gp-hint');
-        if (e) e.remove();
+        const box = element.querySelector('.gp-hint');
+        if (box) box.remove();
       }, 3000);
     }
   },
-  async act(a, t, g) {
+  async act(a, t, game) {
     if (a === 'slides-start' || a === 'slides-again') return this.start();
     if (a === 'slides-help') {
       openModal('rules-slides');
       return;
     }
-    if (a !== 'slides-spin' || !g || g.turn !== me || g.status !== 'active') return;
-    const A = SL_ANIM[g.id];
+    if (a !== 'slides-spin' || !game || game.turn !== me || game.status !== 'active') return;
+    const A = SL_ANIM[game.id];
     if (A && !A.done) return;
-    const J = slJ(g),
+    const J = slJ(game),
       s = 1 + rnd(6),
-      step = g.quick ? SLQ[s - 1] : s;
-    const from = g.pos[me] || 0;
-    let p = from,
+      step = game.quick ? SLQ[s - 1] : s;
+    const from = game.pos[me] || 0;
+    let square = from,
       msg,
       land = from;
-    const tgt = g.quick ? Math.min(100, p + step) : p + step;
-    if (tgt > 100) msg = `${nameOf(me)} spun ${step}. Needs exactly ${100 - p}`;
+    const tgt = game.quick ? Math.min(100, square + step) : square + step;
+    if (tgt > 100) msg = `${nameOf(me)} spun ${step}. Needs exactly ${100 - square}`;
     else {
-      p = tgt;
+      square = tgt;
       land = tgt;
       msg = `${nameOf(me)} spun ${step}`;
-      if (J[p]) {
-        const to = J[p];
-        msg += to > p ? ` and climbed a ladder to ${to}!` : ` and slid down to ${to}`;
-        p = to;
+      if (J[square]) {
+        const to = J[square];
+        msg += to > square ? ` and climbed a ladder to ${to}!` : ` and slid down to ${to}`;
+        square = to;
       }
     }
-    ui.g.slSpinPrev = g.spin;
+    ui.g.slSpinPrev = game.spin;
     const patch = {
-      pos: { [me]: p },
+      pos: { [me]: square },
       spin: s,
       msg,
       turn: other(me),
-      spinN: (g.spinN || 0) + 1,
-      mv: { by: me, from, s, land, to: p },
+      spinN: (game.spinN || 0) + 1,
+      mv: { by: me, from, s, land, to: square },
     };
-    if (p === 100) {
+    if (square === 100) {
       patch.status = 'done';
       patch.winner = me;
     }
-    await upd(g, patch);
+    await upd(game, patch);
   },
 };
 const SL_WC = ['#F2437F', '#FF8C3A', '#F2B21B', '#2DB67C', '#2E86EE', '#9257DB'],
@@ -235,35 +235,35 @@ const SL_WC = ['#F2437F', '#FF8C3A', '#F2B21B', '#2DB67C', '#2E86EE', '#9257DB']
   SL_SPIN_MS = 1600,
   SL_HOP_MS = 380,
   SL_RIDE_MS = 2000;
-const slStep = (g, v) => (g.quick ? SLQ[v - 1] : v);
+const slStep = (game, spin) => (game.quick ? SLQ[spin - 1] : spin);
 /* the middle of the spinner: Spin on your turn, then the number it landed on */
 function slHub(t) {
-  const el = document.getElementById('sl-hub');
-  if (!el) return;
+  const element = document.getElementById('sl-hub');
+  if (!element) return;
   t = String(t);
   const word = t.length > 2;
-  el.setAttribute('font-size', word ? 10 : 20);
-  el.setAttribute('y', word ? 53.4 : 57);
-  if (el.textContent !== t) el.textContent = t;
+  element.setAttribute('font-size', word ? 10 : 20);
+  element.setAttribute('y', word ? 53.4 : 57);
+  if (element.textContent !== t) element.textContent = t;
 }
-const slRest = v => (v ? (v - 1) * 60 + 30 : 0);
+const slRest = spin => (spin ? (spin - 1) * 60 + 30 : 0);
 /* pawn spot in board units (320 x 352; start strip at the bottom) */
-function slAt(n, p, pos) {
-  if (!n) return [p === 'p1' ? 22 : 48, 336];
+function slAt(n, opponent, pos) {
+  if (!n) return [opponent === 'p1' ? 22 : 48, 336];
   const [x, y] = slXY(n);
-  const o = pos && pos.p1 === pos.p2 && pos.p1 ? (p === 'p1' ? -6 : 6) : 0;
+  const o = pos && pos.p1 === pos.p2 && pos.p1 ? (opponent === 'p1' ? -6 : 6) : 0;
   return [x + o, y + (o ? 2 : 0)];
 }
 /* slide geometry: S-curve cubic from top square to bottom square, shared by the art and the ride */
-function slSlide(f, t) {
-  const [x1, y1] = slXY(f),
+function slSlide(land, t) {
+  const [x1, y1] = slXY(land),
     [x2, y2] = slXY(t),
     dx = x2 - x1,
     dy = y2 - y1,
-    L = Math.hypot(dx, dy),
-    nx = -dy / L,
-    ny = dx / L,
-    k = Math.min(30, L * 0.3) * (f % 2 ? 1 : -1);
+    distance = Math.hypot(dx, dy),
+    nx = -dy / distance,
+    ny = dx / distance,
+    k = Math.min(30, distance * 0.3) * (land % 2 ? 1 : -1);
   const c1 = [x1 + dx * 0.28 + nx * k, y1 + dy * 0.28 + ny * k],
     c2 = [x1 + dx * 0.72 - nx * k, y1 + dy * 0.72 - ny * k];
   return {
@@ -277,13 +277,13 @@ function slSlide(f, t) {
     },
   };
 }
-function slCurve(f, t) {
-  if (t > f) {
-    const [x1, y1] = slXY(f),
+function slCurve(land, t) {
+  if (t > land) {
+    const [x1, y1] = slXY(land),
       [x2, y2] = slXY(t);
     return u => [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u];
   }
-  return slSlide(f, t).at;
+  return slSlide(land, t).at;
 }
 /* flat vector board, built once per layout */
 let SL_ART = {}; // modelled look: pillowy squares, tube chutes, turned-wood ladders
@@ -322,7 +322,7 @@ function slBoardArt(lay) {
   let lad = '',
     sld = '',
     k = 0;
-  const f1 = v => v.toFixed(1);
+  const oneDecimal = v => v.toFixed(1);
   for (const [f0, t] of Object.entries(J)) {
     const f = +f0;
     if (t > f) {
@@ -330,17 +330,18 @@ function slBoardArt(lay) {
         [x2, y2] = slXY(t);
       const dx = x2 - x1,
         dy = y2 - y1,
-        L = Math.hypot(dx, dy),
-        ux = dx / L,
-        uy = dy / L,
+        distance = Math.hypot(dx, dy),
+        ux = dx / distance,
+        uy = dy / distance,
         nx = -uy * 5.6,
         ny = ux * 5.6;
       x1 -= ux * 7;
       y1 -= uy * 7;
       x2 += ux * 7;
       y2 += uy * 7;
-      const LL = L + 14;
-      const rl = q => `M${f1(x1 + nx * q)} ${f1(y1 + ny * q)}L${f1(x2 + nx * q)} ${f1(y2 + ny * q)}`,
+      const LL = distance + 14;
+      const rl = q =>
+          `M${oneDecimal(x1 + nx * q)} ${oneDecimal(y1 + ny * q)}L${oneDecimal(x2 + nx * q)} ${oneDecimal(y2 + ny * q)}`,
         rails = rl(1) + rl(-1);
       let rg = '',
         nl = '';
@@ -348,34 +349,34 @@ function slBoardArt(lay) {
       for (let j = 1; j < kk; j++) {
         const px = x1 + ((x2 - x1) * j) / kk,
           py = y1 + ((y2 - y1) * j) / kk;
-        rg += `M${f1(px + nx)} ${f1(py + ny)}L${f1(px - nx)} ${f1(py - ny)}`;
-        nl += `<circle cx="${f1(px + nx)}" cy="${f1(py + ny)}" r=".75"/><circle cx="${f1(px - nx)}" cy="${f1(py - ny)}" r=".75"/>`;
+        rg += `M${oneDecimal(px + nx)} ${oneDecimal(py + ny)}L${oneDecimal(px - nx)} ${oneDecimal(py - ny)}`;
+        nl += `<circle cx="${oneDecimal(px + nx)}" cy="${oneDecimal(py + ny)}" r=".75"/><circle cx="${oneDecimal(px - nx)}" cy="${oneDecimal(py - ny)}" r=".75"/>`;
       }
       lad += `<g fill="none" stroke-linecap="round"><path d="${rg}" stroke="#6E3A16" stroke-width="4.2"/><path d="${rg}" stroke="#C98243" stroke-width="2.8"/><path d="${rg}" stroke="#F3C48A" stroke-width=".9" transform="translate(-.3 -.7)"/><path d="${rails}" stroke="#6E3A16" stroke-width="5.4"/><path d="${rails}" stroke="#DD9A56" stroke-width="3.9"/><path d="${rails}" stroke="#FFE0B0" stroke-width="1.1" transform="translate(-.8 -.6)"/><g fill="#7A431B" stroke="none">${nl}</g></g>`;
     } else {
-      const S = slSlide(f, t),
+      const state = slSlide(f, t),
         [ex, ey] = slXY(t),
         [sx, sy] = slXY(f),
         [c1, c2, c3] = SL_SLC[k++ % SL_SLC.length];
-      const q0 = S.at(1),
-        q1 = S.at(0.95),
+      const q0 = state.at(1),
+        q1 = state.at(0.95),
         ang2 = (Math.atan2(q0[1] - q1[1], q0[0] - q1[0]) * 180) / Math.PI;
       let off = q => {
         let d = '';
         for (let j = 0; j <= 22; j++) {
           const u = 0.03 + (j / 22) * 0.94,
-            a = S.at(u),
-            b = S.at(Math.min(1, u + 0.01)),
-            c = S.at(Math.max(0, u - 0.01)),
+            a = state.at(u),
+            b = state.at(Math.min(1, u + 0.01)),
+            c = state.at(Math.max(0, u - 0.01)),
             tx = b[0] - c[0],
             ty = b[1] - c[1],
-            m = Math.hypot(tx, ty) || 1;
-          d += (j ? 'L' : 'M') + f1(a[0] - (ty / m) * q) + ' ' + f1(a[1] + (tx / m) * q);
+            distance = Math.hypot(tx, ty) || 1;
+          d += (j ? 'L' : 'M') + oneDecimal(a[0] - (ty / distance) * q) + ' ' + oneDecimal(a[1] + (tx / distance) * q);
         }
         return d;
       };
       sld +=
-        `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${S.d}" stroke="${c3}" stroke-width="16.4"/><path d="${S.d}" stroke="${c1}" stroke-width="14.4"/><path d="${S.d}" stroke="${c3}" stroke-opacity=".55" stroke-width="9.6"/><path d="${S.d}" stroke="${c2}" stroke-width="8.2" transform="translate(.4 .7)"/><path d="${S.d}" stroke="${c1}" stroke-opacity=".75" stroke-width="3.2" transform="translate(.6 1)"/><path d="${S.d}" stroke="#1B0E2A" stroke-opacity=".16" stroke-width="5" transform="translate(2.1 1.5)"/><path d="${S.d}" stroke="#fff" stroke-opacity=".3" stroke-width="1.8" transform="translate(-2 -1.6)"/><path d="${off(5.9)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><path d="${off(-5.9)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/></g>` +
+        `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${state.d}" stroke="${c3}" stroke-width="16.4"/><path d="${state.d}" stroke="${c1}" stroke-width="14.4"/><path d="${state.d}" stroke="${c3}" stroke-opacity=".55" stroke-width="9.6"/><path d="${state.d}" stroke="${c2}" stroke-width="8.2" transform="translate(.4 .7)"/><path d="${state.d}" stroke="${c1}" stroke-opacity=".75" stroke-width="3.2" transform="translate(.6 1)"/><path d="${state.d}" stroke="#1B0E2A" stroke-opacity=".16" stroke-width="5" transform="translate(2.1 1.5)"/><path d="${state.d}" stroke="#fff" stroke-opacity=".3" stroke-width="1.8" transform="translate(-2 -1.6)"/><path d="${off(5.9)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><path d="${off(-5.9)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/></g>` +
         `<g transform="translate(${ex} ${ey}) rotate(${ang2.toFixed(1)})"><path d="M-3-8.2Q10-13 11.4 0Q10 13-3 8.2Z" fill="${c3}"/><path d="M-3-7.2Q9-11.6 10.2 0Q9 11.6-3 7.2Z" fill="${c1}"/><path d="M-4-4.2Q6.4-7.4 7.2 0Q6.4 7.4-4 4.2Z" fill="${c2}"/></g>` +
         `<g transform="translate(${sx} ${sy})"><circle r="11.4" fill="${c3}"/><circle r="10.3" fill="${c1}"/><circle r="10.3" fill="url(#slring)"/><circle r="6.9" fill="${c3}"/><circle r="6.1" cy=".7" fill="#1B0E2A" fill-opacity=".62"/><path d="M-7.9-3.7A8.7 8.7 0 0 1-1.6-8.5" stroke="#fff" stroke-opacity=".9" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>`;
     }
@@ -387,15 +388,15 @@ function slBoardArt(lay) {
 }
 /* board scale + pawn placement (pawns are HTML, moved with CSS transforms) */
 function slK() {
-  const bw = document.querySelector('.gp-sl .slbw');
-  return bw && bw.offsetWidth ? { k: bw.offsetWidth / 320, ox: 0, oy: 0 } : null;
+  const element = document.querySelector('.gp-sl .slbw');
+  return element && element.offsetWidth ? { k: element.offsetWidth / 320, ox: 0, oy: 0 } : null;
 }
 /* the picture moves in on a pawn while it climbs or slides (at = board units), then back out */
 const SL_CAM = { z: 1, x: 160, y: 176, t: 0 };
 function slCam(at, now) {
-  const el = document.querySelector('.gp-sl .slcam'),
+  const element = document.querySelector('.gp-sl .slcam'),
     K = slK();
-  if (!el || !K) return;
+  if (!element || !K) return;
   const c = SL_CAM,
     k = 1 - Math.exp(-Math.min(100, now - c.t) / 260);
   c.t = now;
@@ -405,53 +406,53 @@ function slCam(at, now) {
     c.y += (at[1] - c.y) * k * 1.4;
   } else if (c.z < 1.004) c.z = 1;
   const edge = (v, size) => Math.max(size - size * c.z, Math.min(0, size / 2 - v * c.z)) * K.k;
-  el.style.transform =
+  element.style.transform =
     c.z === 1
       ? ''
       : `translate(${edge(c.x, 320).toFixed(1)}px,${edge(c.y, 352).toFixed(1)}px) scale(${c.z.toFixed(4)})`;
 }
 /* one happy word where a ride starts */
-function slWord(n, up) {
+function slWord(land, up) {
   const cam = document.querySelector('.gp-sl .slcam'),
     K = slK();
   if (!cam || !K) return;
-  const [x, y] = slXY(n),
-    w = document.createElement('div');
-  w.className = 'slword' + (up ? ' up' : '');
-  w.textContent = up ? 'Up we go!' : 'Wheeee!';
-  w.style.left = Math.max(62, Math.min(258, x)) * K.k + 'px';
-  w.style.top = (y < 60 ? y + 38 : y - 38) * K.k + 'px';
-  cam.appendChild(w);
-  setTimeout(() => w.remove(), 1500);
+  const [x, y] = slXY(land),
+    element = document.createElement('div');
+  element.className = 'slword' + (up ? ' up' : '');
+  element.textContent = up ? 'Up we go!' : 'Wheeee!';
+  element.style.left = Math.max(62, Math.min(258, x)) * K.k + 'px';
+  element.style.top = (y < 60 ? y + 38 : y - 38) * K.k + 'px';
+  cam.appendChild(element);
+  setTimeout(() => element.remove(), 1500);
 }
 function slFit() {
   const mid = document.querySelector('.gp-sl .gp-mid'),
-    bw = mid && mid.querySelector('.slbw');
-  if (!bw) return;
-  const r = mid.getBoundingClientRect();
-  const k = Math.min((r.width - 26) / 320, (r.height - 30) / 352);
-  bw.style.width = Math.floor(320 * k) + 'px';
-  bw.style.height = Math.floor(352 * k) + 'px';
+    element = mid && mid.querySelector('.slbw');
+  if (!element) return;
+  const rect = mid.getBoundingClientRect();
+  const k = Math.min((rect.width - 26) / 320, (rect.height - 30) / 352);
+  element.style.width = Math.floor(320 * k) + 'px';
+  element.style.height = Math.floor(352 * k) + 'px';
 }
-function slSet(p, x, y, extra) {
-  const el = document.getElementById('slpw-' + p),
+function slSet(opponent, x, y, extra) {
+  const element = document.getElementById('slpw-' + opponent),
     K = slK();
-  if (!el || !K) return;
-  el.style.transform = `translate(${(K.ox + x * K.k).toFixed(1)}px,${(K.oy + y * K.k).toFixed(1)}px) translate(-50%,-50%)${extra || ''}`;
+  if (!element || !K) return;
+  element.style.transform = `translate(${(K.ox + x * K.k).toFixed(1)}px,${(K.oy + y * K.k).toFixed(1)}px) translate(-50%,-50%)${extra || ''}`;
 }
-function slPlace(g) {
+function slPlace(game) {
   P.forEach(p => {
-    const [x, y] = slAt(g.pos[p], p, g.pos);
+    const [x, y] = slAt(game.pos[p], p, game.pos);
     slSet(p, x, y);
   });
 }
-function slRun(g, A) {
+function slRun(game, run) {
   const disc = document.getElementById('sl-disc'),
-    mv = A.mv,
-    p = mv.by,
-    o = other(p);
-  const hops = mv.land > mv.from ? mv.land - mv.from : 0,
-    ride = mv.to !== mv.land,
+    move = run.mv,
+    seat = move.by,
+    opponent = other(seat);
+  const hops = move.land > move.from ? move.land - move.from : 0,
+    ride = move.to !== move.land,
     T1 = SL_SPIN_MS + 450,
     T2 = T1 + hops * SL_HOP_MS,
     TP = T2 + (ride ? 500 : 0),
@@ -467,126 +468,126 @@ function slRun(g, A) {
       if (pill && pill.textContent !== t) pill.textContent = t;
     };
   if (pill && !pill.dataset.after) pill.dataset.after = pill.textContent;
-  const mover = p === me ? 'You' : nameOf(p),
-    spun = slStep(g, g.spin),
+  const mover = seat === me ? 'You' : nameOf(seat),
+    spun = slStep(game, game.spin),
     wheel = disc && disc.closest('.slspin');
   if (wheel) wheel.classList.remove('idle');
   {
-    const [ox, oy] = slAt(g.pos[o], o, {});
-    slSet(o, ox, oy);
+    const [ox, oy] = slAt(game.pos[opponent], opponent, {});
+    slSet(opponent, ox, oy);
   }
   const tick = now => {
-    const t = (now - A.t0) * animationSpeed();
-    const el = document.getElementById('slpw-' + p);
+    const t = (now - run.t0) * animationSpeed();
+    const el = document.getElementById('slpw-' + seat);
     if (!el || !el.isConnected) {
-      A.done = true;
+      run.done = true;
       return;
     }
     if (disc && disc.isConnected) {
       const u = Math.min(1, t / SL_SPIN_MS),
-        ang = A.a0 + (A.a1 - A.a0) * easeOut(u);
+        ang = run.a0 + (run.a1 - run.a0) * easeOut(u);
       disc.style.transform = `rotate(${ang}deg)`;
       const slot = Math.floor(ang / 60);
-      if (A.rk != null && slot !== A.rk && u < 1) {
+      if (run.rk != null && slot !== run.rk && u < 1) {
         playEffect('ratchet');
       }
-      A.rk = slot;
+      run.rk = slot;
     }
-    say(t < SL_SPIN_MS ? (p === me ? 'Spinning…' : `${mover} is spinning…`) : `${mover} spun ${spun}`);
+    say(t < SL_SPIN_MS ? (seat === me ? 'Spinning…' : `${mover} is spinning…`) : `${mover} spun ${spun}`);
     slHub(t < SL_SPIN_MS ? '' : spun);
     let x,
       y,
       lift = 0;
     if (t < T1) {
-      [x, y] = slAt(mv.from, p, {});
+      [x, y] = slAt(move.from, seat, {});
     } else if (t < T2) {
       const s = (t - T1) / SL_HOP_MS,
         k = Math.floor(s),
         u = s - k;
-      const [ax, ay] = slAt(mv.from + k, p, {}),
-        [bx, by] = slAt(mv.from + k + 1, p, {});
+      const [ax, ay] = slAt(move.from + k, seat, {}),
+        [bx, by] = slAt(move.from + k + 1, seat, {});
       const e = k === hops - 1 ? 1 - Math.pow(1 - u, 2) : u;
       x = ax + (bx - ax) * e;
       y = ay + (by - ay) * e;
       lift = Math.sin(u * Math.PI) * 5;
-      if (A.hk !== k) {
-        A.hk = k;
+      if (run.hk !== k) {
+        run.hk = k;
         playEffect('note', { pitch: 1 + k * 0.07 });
       }
     } else if (t < TP) {
-      [x, y] = slAt(mv.land, p, {});
+      [x, y] = slAt(move.land, seat, {});
       if (!popped) {
         popped = true;
-        slGlow(mv.land, mv.to > mv.land ? '#2DB34A' : '#E5322B');
-        slWord(mv.land, mv.to > mv.land);
+        slGlow(move.land, move.to > move.land ? '#2DB34A' : '#E5322B');
+        slWord(move.land, move.to > move.land);
       }
     } else if (t < T3) {
       const u = (t - TP) / SL_RIDE_MS,
-        up = mv.to > mv.land,
-        c = slCurve(mv.land, mv.to);
+        up = move.to > move.land,
+        c = slCurve(move.land, move.to);
       [x, y] = c(io(u));
       if (up) {
         const r = Math.floor(io(u) * 7);
-        if (A.rr !== r) {
-          A.rr = r;
+        if (run.rr !== r) {
+          run.rr = r;
           playEffect('tok', { pitch: 1 + r * 0.05 });
         }
-      } else if (!A.wh) {
-        A.wh = 1;
+      } else if (!run.wh) {
+        run.wh = 1;
         playEffect('whoosh');
       }
       if (!popped) {
         popped = true;
-        slGlow(mv.land, up ? '#2DB34A' : '#E5322B');
-        slWord(mv.land, up);
+        slGlow(move.land, up ? '#2DB34A' : '#E5322B');
+        slWord(move.land, up);
       }
     } else {
-      [x, y] = slAt(mv.to, p, g.pos);
+      [x, y] = slAt(move.to, seat, game.pos);
       if (!hinted) {
         hinted = true;
-        slGlow(mv.to, PCOL[p]);
+        slGlow(move.to, PCOL[seat]);
       }
     }
-    slSet(p, x, y, lift ? ` translateY(${(-lift).toFixed(1)}px) scale(1.3)` : t > T1 && t < T3 ? ' scale(1.3)' : '');
+    slSet(seat, x, y, lift ? ` translateY(${(-lift).toFixed(1)}px) scale(1.3)` : t > T1 && t < T3 ? ' scale(1.3)' : '');
     slCam(ride && t > T2 && t < T3 ? [x, y] : null, now);
     if (t < END || SL_CAM.z !== 1) requestAnimationFrame(tick);
     else {
-      A.done = true;
-      if (wheel) wheel.classList.toggle('idle', !(g.status === 'active' && g.turn === me));
+      run.done = true;
+      if (wheel) wheel.classList.toggle('idle', !(game.status === 'active' && game.turn === me));
       if (pill && pill.dataset.after) {
         say(pill.dataset.after);
         delete pill.dataset.after;
       }
-      if (g.status === 'active' && g.turn === me) slHub('SPIN');
-      if (disc && disc.isConnected) disc.style.transform = `rotate(${slRest(g.spin)}deg)`;
-      slPlace(g);
-      if (g.status === 'done') {
-        const c = document.getElementById('sl-cap');
-        if (c) c.classList.add('show');
+      if (game.status === 'active' && game.turn === me) slHub('SPIN');
+      if (disc && disc.isConnected) disc.style.transform = `rotate(${slRest(game.spin)}deg)`;
+      slPlace(game);
+      if (game.status === 'done') {
+        const element = document.getElementById('sl-cap');
+        if (element) element.classList.add('show');
       }
-      if (g.status === 'active' && g.turn === me && p !== me) {
+      if (game.status === 'active' && game.turn === me && seat !== me) {
         const pill = document.querySelector('.gp-sl .gp-pill');
         if (pill) pill.classList.add('go');
       }
     }
   };
   {
-    const c = document.getElementById('sl-cap');
-    if (c) c.classList.remove('show');
+    const element = document.getElementById('sl-cap');
+    if (element) element.classList.remove('show');
   }
   requestAnimationFrame(tick);
 }
 /* one calm landing glow on a square */
-function slGlow(n, col) {
-  const bw = document.querySelector('.gp-sl .slcam'),
+function slGlow(land, col) {
+  const element = document.querySelector('.gp-sl .slcam'),
     K = slK();
-  if (!bw || !K || !n) return;
-  const [x, y] = slXY(n);
-  const d = document.createElement('div');
-  d.className = 'slglow';
-  d.style.setProperty('--c', col);
-  d.style.transform = `translate(${(K.ox + (x - 16) * K.k).toFixed(1)}px,${(K.oy + (y - 16) * K.k).toFixed(1)}px)`;
-  d.style.width = d.style.height = (32 * K.k).toFixed(1) + 'px';
-  bw.appendChild(d);
-  setTimeout(() => d.remove(), 900);
+  if (!element || !K || !land) return;
+  const [x, y] = slXY(land);
+  const box = document.createElement('div');
+  box.className = 'slglow';
+  box.style.setProperty('--c', col);
+  box.style.transform = `translate(${(K.ox + (x - 16) * K.k).toFixed(1)}px,${(K.oy + (y - 16) * K.k).toFixed(1)}px)`;
+  box.style.width = box.style.height = (32 * K.k).toFixed(1) + 'px';
+  element.appendChild(box);
+  setTimeout(() => box.remove(), 900);
 }

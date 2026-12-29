@@ -6,34 +6,34 @@
     !document.getElementById('g3d') &&
     !document.getElementById('gisl') &&
     !document.getElementById('tn3d');
-  const pick = t => {
-    const e = t && t.closest && t.closest('button,[data-act],a.btn');
+  const pick = element => {
+    const e = element && element.closest && element.closest('button,[data-act],a.btn');
     if (!e || e.disabled) return null;
-    const r = e.getBoundingClientRect();
-    if (r.width * r.height > innerWidth * innerHeight * 0.45) return null;
+    const rect = e.getBoundingClientRect();
+    if (rect.width * rect.height > innerWidth * innerHeight * 0.45) return null;
     return e;
   };
   document.addEventListener(
     'pointerdown',
-    e => {
+    event => {
       if (!menu()) return;
-      const b = pick(e.target);
-      if (!b) return;
-      dn = b;
-      b.classList.remove('motion-pop');
-      b.classList.add('motion-dn');
+      const element = pick(event.target);
+      if (!element) return;
+      dn = element;
+      element.classList.remove('motion-pop');
+      element.classList.add('motion-dn');
     },
     { passive: true, capture: true },
   );
   const up = () => {
-    const b = dn;
+    const element = dn;
     dn = null;
-    if (!b) return;
-    b.classList.remove('motion-dn');
-    if (R.matches || !b.isConnected) return;
-    void b.offsetWidth;
-    b.classList.add('motion-pop');
-    setTimeout(() => b.classList.remove('motion-pop'), 400);
+    if (!element) return;
+    element.classList.remove('motion-dn');
+    if (R.matches || !element.isConnected) return;
+    void element.offsetWidth;
+    element.classList.add('motion-pop');
+    setTimeout(() => element.classList.remove('motion-pop'), 400);
   };
   document.addEventListener('pointerup', up, { passive: true, capture: true });
   document.addEventListener('pointercancel', up, { passive: true, capture: true });
@@ -151,24 +151,24 @@
     witty: 'party',
   };
   const cat = k => OWN[k] || M22[P2T[k] || (window.OnePhoneGames && OnePhoneGames.K[k]) || k] || 'board';
-  let A = null,
-    G = null,
-    D = null,
+  let audio = null,
+    gamePlayers = null,
+    output = null,
     src = null,
     now = null,
     want = null,
     wantT = 0,
     play = false,
     armed = false;
-  const B = {},
+  const buffers = {},
     L = {},
     bad = {};
   const id = x => document.getElementById(x);
   const pickSong = () => {
-    const t = id('tv3d');
-    if (t) {
+    const element = id('tv3d');
+    if (element) {
       let g = '';
-      const frame = t.querySelector('iframe');
+      const frame = element.querySelector('iframe');
       if (!frame) return null;
       attempt(() => (g = new URLSearchParams(frame.contentWindow.TV3DQ).get('g')));
       return M22[g] || (g ? 'board' : null);
@@ -184,33 +184,33 @@
     return 'menu';
   };
   async function get(c) {
-    if (B[c] || L[c] || bad[c] > 2) return;
+    if (buffers[c] || L[c] || bad[c] > 2) return;
     L[c] = 1;
     try {
       const r = await fetch('snd/mus/' + c + '.mp3?v=1');
       if (!r.ok) throw 0;
       const ab = await r.arrayBuffer();
       const O = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000);
-      B[c] = await new Promise((a, b) => {
+      buffers[c] = await new Promise((a, b) => {
         const q = O.decodeAudioData(ab, a, b);
         if (q && q.catch) q.catch(b);
       });
-      const ks = Object.keys(B).filter(x => x !== 'menu' && x !== c && x !== now);
-      while (ks.length > 1) delete B[ks.shift()];
+      const ks = Object.keys(buffers).filter(x => x !== 'menu' && x !== c && x !== now);
+      while (ks.length > 1) delete buffers[ks.shift()];
     } catch (_) {
       bad[c] = (bad[c] || 0) + 1;
     }
     L[c] = 0;
   }
   function ac() {
-    if (A) return A;
-    A = new (window.AudioContext || window.webkitAudioContext)();
-    G = A.createGain();
-    D = A.createGain();
-    G.gain.value = 0.3;
-    D.connect(G);
-    G.connect(A.destination);
-    return A;
+    if (audio) return audio;
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    gamePlayers = audio.createGain();
+    output = audio.createGain();
+    gamePlayers.gain.value = 0.3;
+    output.connect(gamePlayers);
+    gamePlayers.connect(audio.destination);
+    return audio;
   }
   function stop(d) {
     if (!src) return;
@@ -219,7 +219,7 @@
     now = null;
     play = false;
     attempt(() => {
-      const t = A.currentTime;
+      const t = audio.currentTime;
       s.g.gain.cancelScheduledValues(t);
       s.g.gain.setTargetAtTime(0, t, (d || 0.6) / 3);
       s.s.stop(t + (d || 0.6) * 2);
@@ -228,21 +228,21 @@
   function start(c) {
     attempt(() => {
       ac();
-      if (A.state !== 'running') A.resume();
-      const b = B[c],
-        s = A.createBufferSource(),
-        g = A.createGain(),
-        t = A.currentTime;
-      s.buffer = b;
-      s.loop = true;
-      s.loopStart = 0.1;
-      s.loopEnd = 0.1 + LEN[c];
-      g.gain.setValueAtTime(0, t);
-      g.gain.setTargetAtTime(1, t + 0.05, 0.5);
-      s.connect(g);
-      g.connect(D);
-      s.start(t, 0.1);
-      src = { s, g };
+      if (audio.state !== 'running') audio.resume();
+      const buffer = buffers[c],
+        source = audio.createBufferSource(),
+        gain = audio.createGain(),
+        t = audio.currentTime;
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = 0.1;
+      source.loopEnd = 0.1 + LEN[c];
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.setTargetAtTime(1, t + 0.05, 0.5);
+      source.connect(gain);
+      gain.connect(output);
+      source.start(t, 0.1);
+      src = { s: source, g: gain };
       now = c;
       play = true;
     });
@@ -261,30 +261,30 @@
   const dip = n => {
     const d = DIP[n];
     if (!d || !src) return;
-    const t = A.currentTime;
-    D.gain.cancelScheduledValues(t);
-    D.gain.setTargetAtTime(d[0], t, 0.04);
-    D.gain.setTargetAtTime(1, t + d[1] / 1000, 0.35);
+    const t = audio.currentTime;
+    output.gain.cancelScheduledValues(t);
+    output.gain.setTargetAtTime(d[0], t, 0.04);
+    output.gain.setTargetAtTime(1, t + d[1] / 1000, 0.35);
   };
   const hook = w => {
     try {
-      const k = w.SoundKit;
-      if (!k || k.usesRecordedMusic) return;
-      k.usesRecordedMusic = 1;
-      const p = k.play;
-      k.play = function (n) {
+      const soundKit = w.SoundKit;
+      if (!soundKit || soundKit.usesRecordedMusic) return;
+      soundKit.usesRecordedMusic = 1;
+      const p = soundKit.play;
+      soundKit.play = function (n) {
         const r = p.apply(this, arguments);
-        if (r) dip(k.name(n));
+        if (r) dip(soundKit.name(n));
         return r;
       };
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   };
   function tick() {
     hook(window);
-    const f = document.querySelector('#tv3d iframe,#g3d iframe,#tn3d iframe,#gisl iframe');
-    if (f) hook(f.contentWindow);
+    const element = document.querySelector('#tv3d iframe,#g3d iframe,#tn3d iframe,#gisl iframe');
+    if (element) hook(element.contentWindow);
     const m = mode();
     let c =
       armed && m !== 'off' && !document.hidden && !SoundState.muted && !document.querySelector('#view .chsave')
@@ -296,11 +296,11 @@
       wantT = performance.now();
     }
     if (src && now !== c) stop(c ? 0.6 : document.hidden ? 0.1 : 0.5);
-    if (A && document.hidden && A.state === 'running' && !src) A.suspend();
-    if (src && A.state === 'suspended' && !document.hidden) A.resume().catch(() => {}); // the phone stopped it meanwhile
+    if (audio && document.hidden && audio.state === 'running' && !src) audio.suspend();
+    if (src && audio.state === 'suspended' && !document.hidden) audio.resume().catch(() => {}); // the phone stopped it meanwhile
     if (!c || src) return;
     const dt = performance.now() - wantT;
-    if (B[c]) {
+    if (buffers[c]) {
       if (dt > 350) start(c);
     } else if (dt > (c === 'menu' ? 600 : 2200)) get(c);
   } // a game's own files load first
@@ -325,12 +325,12 @@
       armed = true;
       tick();
     },
-    _state: () => ({ play, now, want, ready: Object.keys(B), bad }),
+    _state: () => ({ play, now, want, ready: Object.keys(buffers), bad }),
   };
   window.GameMusic = {
-    has: c => mode() === 'on' && (now === c || !!B[c] || (want === c && !(bad[c] > 2))),
+    has: c => mode() === 'on' && (now === c || !!buffers[c] || (want === c && !(bad[c] > 2))),
     rate(r) {
-      attempt(() => src.s.playbackRate.setTargetAtTime(r, A.currentTime, 0.3));
+      attempt(() => src.s.playbackRate.setTargetAtTime(r, audio.currentTime, 0.3));
     },
   };
 })();

@@ -122,9 +122,9 @@
     'sea battle': 'tvsea',
     battleship: 'tvsea',
   };
-  const st = document.createElement('style');
-  st.id = 'game-logo-style';
-  st.textContent = `
+  const style = document.createElement('style');
+  style.id = 'game-logo-style';
+  style.textContent = `
       h2.sign-phone,
       h3.sign-phone {
         color: transparent !important;
@@ -140,7 +140,7 @@
         visibility: hidden;
       }
     `;
-  (document.head || document.documentElement).appendChild(st);
+  (document.head || document.documentElement).appendChild(style);
   function key(tx) {
     let t = norm(
       String(tx)
@@ -164,8 +164,8 @@
     picture.onerror = () => {
       asked.delete(k);
       missing.add(k);
-      for (const h of document.querySelectorAll('.sign-phone'))
-        if (key(h.textContent) === k) h.classList.remove('sign-phone');
+      for (const element of document.querySelectorAll('.sign-phone'))
+        if (key(element.textContent) === k) element.classList.remove('sign-phone');
     };
     picture.src = address;
   }
@@ -174,15 +174,15 @@
     pass();
   });
   function pass() {
-    for (const h of document.querySelectorAll(
+    for (const element of document.querySelectorAll(
       '.sheet h2:not(.sign-phone), #modal h2:not(.sign-phone), .bothsh h3:not(.sign-phone), .bar.gbar>h1:not(.sign-phone)',
     )) {
-      const k = key(h.textContent);
+      const k = key(element.textContent);
       if (!k || missing.has(k)) continue;
       const address = 'gl/' + k + '.svg?v=4';
       askFor(k, address);
-      h.style.setProperty('--sign-picture', `url(${address})`);
-      h.classList.add('sign-phone');
+      element.style.setProperty('--sign-picture', `url(${address})`);
+      element.classList.add('sign-phone');
     }
   }
   let q = 0;

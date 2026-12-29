@@ -9,49 +9,49 @@ document.addEventListener('visibilitychange', () => {
 function ropeSound(k, v) {
   try {
     if (SoundState.muted) return;
-    const A = sharedAudio();
-    const t = A.currentTime,
+    const audio = sharedAudio();
+    const t = audio.currentTime,
       vol = typeof v === 'number' ? v : 1,
-      out = A.createGain();
+      out = audio.createGain();
     out.gain.value = vol;
-    out.connect(A.destination);
+    out.connect(audio.destination);
     const tone = (f, f2, d, type, g0, at) => {
       at = at || 0;
-      const o = A.createOscillator(),
-        g = A.createGain();
-      o.type = type || 'sine';
-      o.frequency.setValueAtTime(f, t + at);
-      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + at + d);
-      g.gain.setValueAtTime(0.0001, t + at);
-      g.gain.linearRampToValueAtTime(g0 || 0.1, t + at + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0006, t + at + d);
-      o.connect(g).connect(out);
-      o.start(t + at);
-      o.stop(t + at + d + 0.03);
+      const oscillator = audio.createOscillator(),
+        gain = audio.createGain();
+      oscillator.type = type || 'sine';
+      oscillator.frequency.setValueAtTime(f, t + at);
+      if (f2) oscillator.frequency.exponentialRampToValueAtTime(f2, t + at + d);
+      gain.gain.setValueAtTime(0.0001, t + at);
+      gain.gain.linearRampToValueAtTime(g0 || 0.1, t + at + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0006, t + at + d);
+      oscillator.connect(gain).connect(out);
+      oscillator.start(t + at);
+      oscillator.stop(t + at + d + 0.03);
     };
     HG10.nb =
       HG10.nb ||
       (() => {
-        const n = Math.floor(A.sampleRate * 0.5),
-          b = A.createBuffer(1, n, A.sampleRate),
-          c = b.getChannelData(0);
-        for (let i = 0; i < n; i++) c[i] = Math.random() * 2 - 1;
-        return b;
+        const n = Math.floor(audio.sampleRate * 0.5),
+          buffer = audio.createBuffer(1, n, audio.sampleRate),
+          samples = buffer.getChannelData(0);
+        for (let i = 0; i < n; i++) samples[i] = Math.random() * 2 - 1;
+        return buffer;
       })();
     const noise = (d, f, q, g0, at, type) => {
       at = at || 0;
-      const s = A.createBufferSource();
-      s.buffer = HG10.nb;
-      const fl = A.createBiquadFilter();
-      fl.type = type || 'bandpass';
-      fl.frequency.value = f;
-      fl.Q.value = q || 1;
-      const g = A.createGain();
-      g.gain.setValueAtTime(g0 || 0.2, t + at);
-      g.gain.exponentialRampToValueAtTime(0.0006, t + at + d);
-      s.connect(fl).connect(g).connect(out);
-      s.start(t + at);
-      s.stop(t + at + d + 0.02);
+      const source = audio.createBufferSource();
+      source.buffer = HG10.nb;
+      const filter = audio.createBiquadFilter();
+      filter.type = type || 'bandpass';
+      filter.frequency.value = f;
+      filter.Q.value = q || 1;
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(g0 || 0.2, t + at);
+      gain.gain.exponentialRampToValueAtTime(0.0006, t + at + d);
+      source.connect(filter).connect(gain).connect(out);
+      source.start(t + at);
+      source.stop(t + at + d + 0.02);
     };
     const NOTE = [659, 784, 988, 1175, 1319, 1568];
     switch (k) {
@@ -89,8 +89,8 @@ function ropeSound(k, v) {
         tone(120, 60, 0.14, 'sine', 0.18);
         break;
     }
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 }
 const gallowsBuzz = p => {
@@ -102,30 +102,30 @@ const gallowsBuzz = p => {
     const on = !!document.querySelector('#view .wgw.hang');
     if (!on) HG10.vis = {};
     document.body.classList.toggle('hgon', on);
-    const cd = document.querySelector('body>.chres');
-    document.body.classList.toggle('hgcard', on && !!cd);
+    const element = document.querySelector('body>.chres');
+    document.body.classList.toggle('hgcard', on && !!element);
     /* the card's Rematch says what it does in Hangman: the one who taps it picks the next word */
-    if (on && cd && !cd.dataset.hg) {
-      cd.dataset.hg = 1;
-      const b = cd.querySelector('[data-act=rematch]'),
+    if (on && element && !element.dataset.hg) {
+      element.dataset.hg = 1;
+      const box = element.querySelector('[data-act=rematch]'),
         g = cur();
-      if (b && g && g.type === 'hang' && !g.solo) {
+      if (box && g && g.type === 'hang' && !g.solo) {
         const lab = g.setter === me ? 'Pick another word' : 'Your turn to pick',
           fix = () => {
-            if (b.textContent.trim() === 'Play again') b.textContent = lab;
+            if (box.textContent.trim() === 'Play again') box.textContent = lab;
           };
         fix();
-        new MutationObserver(fix).observe(b, { childList: true, characterData: true, subtree: true });
+        new MutationObserver(fix).observe(box, { childList: true, characterData: true, subtree: true });
       }
     }
   };
   const go = () => {
-    const v = document.getElementById('view');
-    if (!v) {
+    const view = document.getElementById('view');
+    if (!view) {
       setTimeout(go, 200);
       return;
     }
-    new MutationObserver(sync).observe(v, { childList: true });
+    new MutationObserver(sync).observe(view, { childList: true });
     new MutationObserver(sync).observe(document.body, { childList: true });
     sync();
   };
@@ -135,58 +135,58 @@ G.hang.fastRes = true;
 G.hang.resBeat = 0;
 setTimeout(() => {
   const prev = window.holdResultCard;
-  window.holdResultCard = g => {
-    if (g && g.type === 'hang') {
-      const e = HG10.end[g.id];
-      if (!e) return route.screen === 'game' && route.id === g.id;
+  window.holdResultCard = game => {
+    if (game && game.type === 'hang') {
+      const e = HG10.end[game.id];
+      if (!e) return route.screen === 'game' && route.id === game.id;
       return performance.now() - e.t < e.ms - 450;
     }
-    return prev ? prev(g) : false;
+    return prev ? prev(game) : false;
   };
 }, 0);
 /* view: done row waits for the beat; blank tiles get a chalk line */
 const _hgView = G.hang.view;
-G.hang.view = function (g) {
-  const k = g.id,
-    gs = g.guesses || '',
+G.hang.view = function (game) {
+  const k = game.id,
+    guesses = game.guesses || '',
     was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
-  if (g.status !== 'done') HG10.live[k] = 1;
+  if (game.status !== 'done') HG10.live[k] = 1;
   else if (!HG10.end[k]) {
-    const won = g.winner !== g.setter,
-      live = !!HG10.live[k] || (was != null && gs.length > was);
+    const won = game.winner !== game.setter,
+      live = !!HG10.live[k] || (was != null && guesses.length > was);
 
     HG10.end[k] = { t: performance.now(), ms: !live ? 900 : won ? 1500 : 1950, won, live, fresh: 1 };
   }
-  let s = _hgView.call(this, g);
-  if (g.status === 'done') {
+  let html = _hgView.call(this, game);
+  if (game.status === 'done') {
     const e = HG10.end[k],
       left = e ? Math.max(0, e.ms + (practice || !e.live ? 0 : 900) - (performance.now() - e.t)) : 0;
     if (left > 0)
-      s = s.replace(
+      html = html.replace(
         '<div class="row wgrow">',
         `<div class="row wgrow hgrowin" style="animation-delay:${Math.round(left)}ms">`,
       );
   }
-  if (g.status === 'done' && (g.winner === 'p1' || g.winner === 'p2'))
-    s = s.replace(/<div class="wgav (p[12])/g, (x, p) => x + (p === g.winner ? ' hgw' : ' hgl'));
+  if (game.status === 'done' && (game.winner === 'p1' || game.winner === 'p2'))
+    html = html.replace(/<div class="wgav (p[12])/g, (x, p) => x + (p === game.winner ? ' hgw' : ' hgl'));
   /* one phone, mystery phrase: nobody else "won"; say what happened */
-  if (g.status === 'done') {
-    const n = (s.match(/ rv"/g) || []).length;
-    if (n)
-      s = s.replace(
+  if (game.status === 'done') {
+    const count = (html.match(/ rv"/g) || []).length;
+    if (count)
+      html = html.replace(
         '<div class="slots hgslots" style="',
-        `<div class="slots hgslots" style="--rvs:${Math.min(0.14, 0.6 / n).toFixed(3)}s;`,
+        `<div class="slots hgslots" style="--rvs:${Math.min(0.14, 0.6 / count).toFixed(3)}s;`,
       );
   }
   /* the setter watching live: no "since you last looked" line, the keyboard already shows it */
-  if (g.setter === me && HG10.vis[k] != null && gs.length > HG10.vis[k] && !document.hidden)
-    s = s.replace(
+  if (game.setter === me && HG10.vis[k] != null && guesses.length > HG10.vis[k] && !document.hidden)
+    html = html.replace(
       /<p class="hgnote hgsince">[\s\S]*?<\/p>/,
-      `<p class="hgnote">${nm(other(g.setter))}’s guesses show here as they tap.</p>`,
+      `<p class="hgnote">${nm(other(game.setter))}’s guesses show here as they tap.</p>`,
     );
-  s = s.replace(/<span class="hghelp">[^<]*<\/span>/, '');
-  if (g.solo) {
-    s = s
+  html = html.replace(/<span class="hghelp">[^<]*<\/span>/, '');
+  if (game.solo) {
+    html = html
       .replace(/<span class="wgcap res lose">[^<]*<\/span>/, `<span class="wgcap res lose">OUT OF TRIES!</span>`)
       .replace(
         /<span class="hghelp">[^<]*<\/span>/,
@@ -194,7 +194,7 @@ G.hang.view = function (g) {
       )
       .replace(/<small><u>WORD<\/u><\/small>/g, '');
   }
-  return s;
+  return html;
 };
 /*
  * fit cache: the measured fit (height, key height, tile size, title size) is remembered per screen
@@ -204,15 +204,15 @@ G.hang.view = function (g) {
 HG10.fit = {};
 
 const keyBoxSize = () => {
-  const g = cur(),
+  const game = cur(),
     q = s => (document.querySelector(s) ? 1 : 0);
-  if (!g) return '';
+  if (!game) return '';
   return [
     innerWidth,
     innerHeight,
-    g.word.replace(/[A-Z]/g, 'x'),
-    g.setter === me ? 1 : 0,
-    g.status,
+    game.word.replace(/[A-Z]/g, 'x'),
+    game.setter === me ? 1 : 0,
+    game.status,
     q('.hgsince'),
     q('.hghelp'),
     q('.hghint'),
@@ -221,19 +221,19 @@ const keyBoxSize = () => {
   ].join('|');
 };
 instead(hangFit, function () {
-  const w = document.querySelector('.wgw.hang');
-  if (!w) return;
+  const element = document.querySelector('.wgw.hang');
+  if (!element) return;
   const k = keyBoxSize(),
-    c = HG10.fit[k];
+    fit = HG10.fit[k];
   HG10.fk = k;
-  if (c) {
+  if (fit) {
     HG10.hit = 1;
-    w.style.height = c.h;
-    if (c.kh) w.style.setProperty('--kh', c.kh);
-    const sl = w.querySelector('.hgslots');
-    if (sl && c.fs) sl.style.setProperty('--fs', c.fs);
-    const h1 = document.querySelector('#view .gbar h1');
-    if (h1 && c.t) h1.style.fontSize = c.t;
+    element.style.height = fit.h;
+    if (fit.kh) element.style.setProperty('--kh', fit.kh);
+    const sl = element.querySelector('.hgslots');
+    if (sl && fit.fs) sl.style.setProperty('--fs', fit.fs);
+    const box = document.querySelector('#view .gbar h1');
+    if (box && fit.t) box.style.fontSize = fit.t;
     return;
   }
   /* a game just opened with no fit known yet: paint it at the full height now, measure in the next task after the first paint
@@ -243,7 +243,8 @@ instead(hangFit, function () {
     HG10.openId = gid;
     const sk = innerWidth + 'x' + innerHeight,
       T = HG10.top[sk];
-    w.style.height = Math.max(240, Math.floor((T ? T.vh : innerHeight) - (T ? T.top : 62) - (T ? T.pb : 0))) + 'px';
+    element.style.height =
+      Math.max(240, Math.floor((T ? T.vh : innerHeight) - (T ? T.top : 62) - (T ? T.pb : 0))) + 'px';
     HG10.hit = 1;
     requestAnimationFrame(() =>
       setTimeout(() => {
@@ -271,61 +272,63 @@ addEventListener('resize', () => {
  *    read-only keys (>=34px), then tiles (>=20px).
  */
 function fitAll() {
-  const w = document.querySelector('.wgw.hang');
-  if (!w) return;
+  const element = document.querySelector('.wgw.hang');
+  if (!element) return;
   const sk = innerWidth + 'x' + innerHeight;
   let T = HG10.top[sk];
   if (!T) {
-    const vv = window.visualViewport;
+    const viewport = window.visualViewport;
     T = HG10.top[sk] = {
-      vh: vv ? vv.height : innerHeight,
-      top: w.getBoundingClientRect().top,
+      vh: viewport ? viewport.height : innerHeight,
+      top: element.getBoundingClientRect().top,
       pb: parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0,
     };
   }
-  w.style.height = Math.max(240, Math.floor(T.vh - T.top - T.pb)) + 'px';
-  const sl = w.querySelector('.hgslots'),
-    bd = w.querySelector('.hgboard'),
-    kb = w.querySelector('.kb'),
-    h1 = document.querySelector('#view .gbar h1');
-  w.style.removeProperty('--kh');
+  element.style.height = Math.max(240, Math.floor(T.vh - T.top - T.pb)) + 'px';
+  const sl = element.querySelector('.hgslots'),
+    bd = element.querySelector('.hgboard'),
+    box = element.querySelector('.kb'),
+    heading = document.querySelector('#view .gbar h1');
+  element.style.removeProperty('--kh');
   if (sl) sl.style.removeProperty('--fs');
   if (bd) bd.style.minHeight = '';
-  if (h1) h1.style.fontSize = '';
+  if (heading) heading.style.fontSize = '';
   /* read (one layout) */
-  const H = w.clientHeight,
-    over = w.scrollHeight - H,
+  const height = element.clientHeight,
+    over = element.scrollHeight - height,
     bh = bd ? bd.offsetHeight : 0,
-    k0 = kb ? kb.querySelector('.key') : null,
+    k0 = box ? box.querySelector('.key') : null,
     kh0 = k0 ? k0.offsetHeight : 0,
-    krows = kb ? kb.querySelectorAll('.kr').length || 3 : 0,
-    ro = !!(kb && kb.classList.contains('ro'));
-  const t0 = sl ? sl.querySelector('.slot:not(.sym)') : null,
-    s0 = t0 ? t0.offsetWidth : 30,
+    krows = box ? box.querySelectorAll('.kr').length || 3 : 0,
+    ro = !!(box && box.classList.contains('ro'));
+  const startTime = sl ? sl.querySelector('.slot:not(.sym)') : null,
+    s0 = startTime ? startTime.offsetWidth : 30,
     trows = sl ? new Set([...sl.querySelectorAll('.slot')].map(e => e.offsetTop)).size || 1 : 1;
-  const hOver = h1 ? h1.scrollWidth - h1.clientWidth : 0,
-    hfs = h1 && hOver > 1 ? parseFloat(getComputedStyle(h1).fontSize) : 0;
+  const hOver = heading ? heading.scrollWidth - heading.clientWidth : 0,
+    hfs = heading && hOver > 1 ? parseFloat(getComputedStyle(heading).fontSize) : 0;
   /* work out */
-  const target = Math.min(200, Math.max(118, Math.round(H * 0.3)));
-  let d = Math.max(0, target - bh) + Math.max(0, over);
-  if (d > 1 && kb && kh0) {
-    const kh = Math.max(ro ? 34 : 42, Math.floor(kh0 - d / krows));
+  const target = Math.min(200, Math.max(118, Math.round(height * 0.3)));
+  let shortfall = Math.max(0, target - bh) + Math.max(0, over);
+  if (shortfall > 1 && box && kh0) {
+    const kh = Math.max(ro ? 34 : 42, Math.floor(kh0 - shortfall / krows));
     if (kh < kh0) {
-      w.style.setProperty('--kh', kh + 'px');
-      d -= (kh0 - kh) * krows;
+      element.style.setProperty('--kh', kh + 'px');
+      shortfall -= (kh0 - kh) * krows;
     }
   }
   let sNew = 0;
-  if (d > 1 && sl) {
-    const s = Math.max(20, Math.floor(s0 - d / (1.18 * trows)));
+  if (shortfall > 1 && sl) {
+    const s = Math.max(20, Math.floor(s0 - shortfall / (1.18 * trows)));
     if (s < s0) {
       sl.style.setProperty('--fs', s + 'px');
       sNew = s;
     }
   }
-  if (hfs && h1) h1.style.fontSize = Math.max(14, Math.floor((hfs * h1.clientWidth) / (h1.clientWidth + hOver))) + 'px';
+  if (hfs && heading)
+    heading.style.fontSize =
+      Math.max(14, Math.floor((hfs * heading.clientWidth) / (heading.clientWidth + hOver))) + 'px';
   /* verify (second layout); rare: long phrases on the smallest phones */
-  if (w.scrollHeight > w.clientHeight + 1) {
+  if (element.scrollHeight > element.clientHeight + 1) {
     fitSlots();
     return;
   }
@@ -335,82 +338,82 @@ function fitAll() {
     if (room > 20) {
       const s2 = Math.min(s0, sNew + Math.max(2, Math.floor(room / (1.18 * Math.max(1, trows - 1)) / 2)));
       sl.style.setProperty('--fs', s2 + 'px');
-      if (w.scrollHeight > w.clientHeight + 1 || bd.offsetHeight < target - 2)
+      if (element.scrollHeight > element.clientHeight + 1 || bd.offsetHeight < target - 2)
         sl.style.setProperty('--fs', sNew + 'px');
     }
   }
 }
 /* last guard: never let the game overflow the screen (long phrases on small phones) */
 function fitSlots() {
-  const w = document.querySelector('.wgw.hang');
-  if (!w) return;
-  const sl = w.querySelector('.hgslots');
+  const element = document.querySelector('.wgw.hang');
+  if (!element) return;
+  const sl = element.querySelector('.hgslots');
   let n = 0;
-  while (w.scrollHeight > w.clientHeight + 1 && sl && n++ < 10) {
-    const t = sl.querySelector('.slot:not(.sym)');
-    const cur = parseFloat(sl.style.getPropertyValue('--fs')) || (t ? t.offsetWidth : 30);
+  while (element.scrollHeight > element.clientHeight + 1 && sl && n++ < 10) {
+    const element = sl.querySelector('.slot:not(.sym)');
+    const cur = parseFloat(sl.style.getPropertyValue('--fs')) || (element ? element.offsetWidth : 30);
     if (cur <= 20) break;
     sl.style.setProperty('--fs', Math.max(20, cur - 2) + 'px');
   }
-  if (w.scrollHeight > w.clientHeight + 1) {
-    const nt = w.querySelector('.hgnote');
+  if (element.scrollHeight > element.clientHeight + 1) {
+    const nt = element.querySelector('.hgnote');
     if (nt) nt.style.display = 'none';
   }
 }
 function rememberFit() {
   if (HG10.hit || !HG10.fk) return;
-  const w = document.querySelector('.wgw.hang');
-  if (!w) return;
-  const sl = w.querySelector('.hgslots'),
-    h1 = document.querySelector('#view .gbar h1');
+  const element = document.querySelector('.wgw.hang');
+  if (!element) return;
+  const sl = element.querySelector('.hgslots'),
+    box = document.querySelector('#view .gbar h1');
   HG10.fit[HG10.fk] = {
-    h: w.style.height,
-    kh: w.style.getPropertyValue('--kh'),
+    h: element.style.height,
+    kh: element.style.getPropertyValue('--kh'),
     fs: sl && sl.style.getPropertyValue('--fs'),
-    t: h1 && h1.style.fontSize,
+    t: box && box.style.fontSize,
   };
 }
 /* after: sounds, reactions, ending beat */
 const _hgAfter = G.hang.after;
-G.hang.after = function (g) {
-  const k = g.id,
-    gs = g.guesses || '',
+G.hang.after = function (game) {
+  const k = game.id,
+    guesses = game.guesses || '',
     was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
-  if (HG10.vis[k] == null) HG10.vis[k] = gs.length;
-  _hgAfter.call(this, g);
+  if (HG10.vis[k] == null) HG10.vis[k] = guesses.length;
+  _hgAfter.call(this, game);
   if (!HG10.hit) rememberFit();
   /* warm the sound voices once, off the tap (the first hit built them inside the tap: 60-80 ms at 4x) */
   if (!HG10.warm && SoundState.context) {
     HG10.warm = 1;
     (window.requestIdleCallback || setTimeout)(() => {
-      const A = SoundState.context;
+      const context = SoundState.context;
       if (!HG10.nb) {
-        const n = Math.floor(A.sampleRate * 0.5),
-          b = A.createBuffer(1, n, A.sampleRate),
-          c = b.getChannelData(0);
-        for (let i = 0; i < n; i++) c[i] = Math.random() * 2 - 1;
-        HG10.nb = b;
+        const n = Math.floor(context.sampleRate * 0.5),
+          buffer = context.createBuffer(1, n, context.sampleRate),
+          samples = buffer.getChannelData(0);
+        for (let i = 0; i < n; i++) samples[i] = Math.random() * 2 - 1;
+        HG10.nb = buffer;
       }
     });
   }
-  const sc = document.querySelector('.wgw.hang .hgscene'),
+  const element = document.querySelector('.wgw.hang .hgscene'),
     slate = document.querySelector('.wgw.hang .hgslate'),
-    guesser = g.setter !== me,
+    guesser = game.setter !== me,
     vol = guesser ? 1 : 0.75;
-  if (was != null && gs.length > was) {
-    const L = gs[gs.length - 1],
-      n = [...g.word].filter(x => x === L).length;
-    if (n) {
-      ropeSound('hit', { n });
-      if (sc) {
-        sc.classList.add('hghit');
+  if (was != null && guesses.length > was) {
+    const guess = guesses[guesses.length - 1],
+      count = [...game.word].filter(x => x === guess).length;
+    if (count) {
+      ropeSound('hit', { n: count });
+      if (element) {
+        element.classList.add('hghit');
       }
-      if (n >= 3 && slate) {
+      if (count >= 3 && slate) {
         slate.classList.remove('hgcheer');
         void slate.offsetWidth;
         slate.classList.add('hgcheer');
       }
-      if (guesser) gallowsBuzz(n >= 3 ? [10, 30, 10] : 10);
+      if (guesser) gallowsBuzz(count >= 3 ? [10, 30, 10] : 10);
     } else {
       ropeSound('chalk', vol);
       if (slate) {
@@ -421,43 +424,43 @@ G.hang.after = function (g) {
       if (guesser) gallowsBuzz(24);
     }
   }
-  const E = HG10.end[k];
-  if (g.status === 'done' && E && E.fresh) {
-    E.fresh = 0;
+  const ending = HG10.end[k];
+  if (game.status === 'done' && ending && ending.fresh) {
+    ending.fresh = 0;
     requestAnimationFrame(() => {
-      const won = E.won,
-        live = E.live,
-        ms = E.ms;
-      const wv = document.querySelector('.wgw.hang .hgslots');
+      const won = ending.won,
+        live = ending.live,
+        ms = ending.ms;
+      const element = document.querySelector('.wgw.hang .hgslots');
       if (won) {
-        if (wv && live) {
-          wv.querySelectorAll('.slot:not(.sym)').forEach((el, i) => {
-            el.style.setProperty('--k', i);
+        if (element && live) {
+          element.querySelectorAll('.slot:not(.sym)').forEach((element, i) => {
+            element.style.setProperty('--k', i);
           });
           setTimeout(() => {
-            const w2 = document.querySelector('.wgw.hang .hgslots');
-            if (w2) w2.classList.add('hgwave');
+            const element = document.querySelector('.wgw.hang .hgslots');
+            if (element) element.classList.add('hgwave');
           }, 260);
         }
         if (live) {
           setTimeout(() => ropeSound('solve', vol), 180);
           if (slate) {
-            const b = document.createElement('i');
-            b.className = 'hgburst';
-            b.innerHTML = '<b></b>'.repeat(10);
-            slate.appendChild(b);
-            setTimeout(() => b.remove(), 1400);
+            const element = document.createElement('i');
+            element.className = 'hgburst';
+            element.innerHTML = '<b></b>'.repeat(10);
+            slate.appendChild(element);
+            setTimeout(() => element.remove(), 1400);
           }
         }
       } else if (live) {
         if (0) {
           setTimeout(() => ropeSound('fall', vol), 60);
           setTimeout(() => {
-            const s2 = document.querySelector('.wgw.hang .hgslate');
-            if (s2) {
-              s2.classList.remove('hgshake');
-              void s2.offsetWidth;
-              s2.classList.add('hgshake', 'big');
+            const element = document.querySelector('.wgw.hang .hgslate');
+            if (element) {
+              element.classList.remove('hgshake');
+              void element.offsetWidth;
+              element.classList.add('hgshake', 'big');
             }
             if (guesser) gallowsBuzz(40);
           }, 560);
@@ -469,7 +472,7 @@ G.hang.after = function (g) {
       /* one phone: no app card in practice, so the game plays its own ending */
       if (practice && live)
         setTimeout(() => {
-          const mine = g.winner === me;
+          const mine = game.winner === me;
           playSound(mine ? 'win' : 'lose');
           if (mine) throwConfetti();
         }, ms - 300);
@@ -483,24 +486,24 @@ G.hang.after = function (g) {
 /* the card's Rematch opens the word sheet with the field focused inside the tap (iPhone shows the keyboard) */
 document.addEventListener(
   'click',
-  e => {
-    const t = e.target.closest && e.target.closest('body>.chres [data-act=rematch]');
-    if (!t || !me) return;
-    const g = games.find(x => x.id === t.dataset.id);
+  event => {
+    const target = event.target.closest && event.target.closest('body>.chres [data-act=rematch]');
+    if (!target || !me) return;
+    const game = games.find(game => game.id === target.dataset.id);
     if (
-      !g ||
-      g.type !== 'hang' ||
-      g.solo ||
-      wgRematchOf(g) ||
-      (g.rematchId && games.some(x => x.id === g.rematchId && x.status !== 'done' && !x.archived))
+      !game ||
+      game.type !== 'hang' ||
+      game.solo ||
+      wgRematchOf(game) ||
+      (game.rematchId && games.some(x => x.id === game.rematchId && x.status !== 'done' && !x.archived))
     )
       return;
-    ui.rematchFrom = g.id;
-    ui.wgFrom = g.id;
+    ui.rematchFrom = game.id;
+    ui.wgFrom = game.id;
     openModal('new-hang');
-    const el = document.getElementById('hang-word');
-    if (el) {
-      el.focus({ preventScroll: true });
+    const hangWord = document.getElementById('hang-word');
+    if (hangWord) {
+      hangWord.focus({ preventScroll: true });
     }
   },
   true,
@@ -508,39 +511,39 @@ document.addEventListener(
 /* the guesser's key: answers on touch (squash + tick), no generic tap beep on the save */
 document.addEventListener(
   'pointerdown',
-  e => {
-    const t = e.target.closest && e.target.closest('.wgw.hang [data-act=hang-key]');
-    if (!t || t.disabled) return;
-    t.classList.add('prs');
+  event => {
+    const target = event.target.closest && event.target.closest('.wgw.hang [data-act=hang-key]');
+    if (!target || target.disabled) return;
+    target.classList.add('prs');
     ropeSound('key', 0.8);
-    setTimeout(() => t.classList.remove('prs'), 160);
+    setTimeout(() => target.classList.remove('prs'), 160);
   },
   true,
 );
 const _hgAct = G.hang.act;
-G.hang.act = async function (a, t, g) {
-  if (a === 'hang-key' && g && g.status === 'active' && g.setter !== me) {
-    const L = t.dataset.l;
-    if ((g.guesses || '').includes(L)) return;
-    const ng = { ...g, guesses: (g.guesses || '') + L };
+G.hang.act = async function (action, element, game) {
+  if (action === 'hang-key' && game && game.status === 'active' && game.setter !== me) {
+    const L = element.dataset.l;
+    if ((game.guesses || '').includes(L)) return;
+    const ng = { ...game, guesses: (game.guesses || '') + L };
     const p = { guesses: ng.guesses };
     if (hangSolved(ng)) {
       p.status = 'done';
       p.winner = me;
     } else if (hangMiss(ng).length >= 6) {
       p.status = 'done';
-      p.winner = g.setter;
+      p.winner = game.setter;
     }
-    return store.update(g.id, p);
+    return store.update(game.id, p);
   }
-  if (a === 'hang-solo') {
+  if (action === 'hang-solo') {
     const [w, h] = HANG_BANK[rnd(HANG_BANK.length)];
     await create(base('hang', { setter: other(me), word: w, hint: h, guesses: '', solo: true, chm: 0 }));
     return;
   }
-  return _hgAct.call(this, a, t, g);
+  return _hgAct.call(this, action, element, game);
 };
 /* the word field's red error border clears as soon as they type again */
-document.addEventListener('input', e => {
-  if (e.target && e.target.id === 'hang-word') e.target.classList.remove('shake');
+document.addEventListener('input', event => {
+  if (event.target && event.target.id === 'hang-word') event.target.classList.remove('shake');
 });

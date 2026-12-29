@@ -1,61 +1,67 @@
 (() => {
-  let el = null,
+  let element = null,
     bg = '',
     sz = '',
     ps = '',
     raf = 0;
   const V = () => document.getElementById('view');
   const clear = () => {
-    if (el) {
-      el.style.removeProperty('background-image');
-      el = null;
+    if (element) {
+      element.style.removeProperty('background-image');
+      element = null;
     }
     bg = '';
-    const b = document.body.style;
-    b.removeProperty('background-image');
-    b.removeProperty('background-size');
-    b.removeProperty('background-position');
-    b.removeProperty('background-repeat');
+    const style = document.body.style;
+    style.removeProperty('background-image');
+    style.removeProperty('background-size');
+    style.removeProperty('background-position');
+    style.removeProperty('background-repeat');
   };
   const run = () => {
     raf = 0;
     try {
       const v = V();
-      const e = v && [...v.children].find(x => /(^|\s)(tsc|gp|[a-z]+-sc)(\s|$)/.test(x.className || ''));
-      if (!e || !document.body.classList.contains('ingame') || innerWidth < 600) {
-        if (el || bg) clear();
+      const child = v && [...v.children].find(child => /(^|\s)(tsc|gp|[a-z]+-sc)(\s|$)/.test(child.className || ''));
+      if (!child || !document.body.classList.contains('ingame') || innerWidth < 600) {
+        if (element || bg) clear();
         return;
       }
-      if (e !== el) {
+      if (child !== element) {
         clear();
-        const c = getComputedStyle(e).backgroundImage;
-        const r = e.getBoundingClientRect();
-        if (!/gradient/.test(c) || /url\(/.test(c) || r.height < innerHeight * 0.6 || r.width > innerWidth - 8) return;
-        el = e;
-        bg = c;
+        const backgroundImage = getComputedStyle(child).backgroundImage;
+        const rect = child.getBoundingClientRect();
+        if (
+          !/gradient/.test(backgroundImage) ||
+          /url\(/.test(backgroundImage) ||
+          rect.height < innerHeight * 0.6 ||
+          rect.width > innerWidth - 8
+        )
+          return;
+        element = child;
+        bg = backgroundImage;
         {
-          const z = getComputedStyle(e);
-          sz = z.backgroundSize.split(/,\s*/);
-          ps = c.split(/,\s*(?=[a-z-]*gradient)/).length;
+          const style = getComputedStyle(child);
+          sz = style.backgroundSize.split(/,\s*/);
+          ps = backgroundImage.split(/,\s*(?=[a-z-]*gradient)/).length;
         }
       }
-      const r = el.getBoundingClientRect(),
-        b = document.body.style;
-      b.setProperty('background-image', bg, 'important');
-      const L = [],
+      const rect = element.getBoundingClientRect(),
+        style = document.body.style;
+      style.setProperty('background-image', bg, 'important');
+      const list = [],
         P = [];
       for (let i = 0; i < ps; i++) {
         const z = sz[i % sz.length];
         const f = /px/.test(z);
-        L.push(f ? z : '100% ' + Math.round(r.height) + 'px');
+        list.push(f ? z : '100% ' + Math.round(rect.height) + 'px');
         P.push(f ? 'repeat' : 'no-repeat');
       }
-      b.setProperty('background-size', L.join(','), 'important');
-      b.setProperty('background-position', '0 ' + Math.round(r.top) + 'px', 'important');
-      b.setProperty('background-repeat', P.join(','), 'important');
-      el.style.setProperty('background-image', 'none', 'important');
-    } catch (e) {
-      report(e);
+      style.setProperty('background-size', list.join(','), 'important');
+      style.setProperty('background-position', '0 ' + Math.round(rect.top) + 'px', 'important');
+      style.setProperty('background-repeat', P.join(','), 'important');
+      element.style.setProperty('background-image', 'none', 'important');
+    } catch (error) {
+      report(error);
     }
   };
   const q = () => {

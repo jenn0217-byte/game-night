@@ -1,15 +1,15 @@
 /* Small pieces the board games share. */
-function gpFit(sc) {
-  if (!sc) return 0;
+function gpFit(element) {
+  if (!element) return 0;
   scrollTo(0, 0);
   const H = Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight),
     pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-  let h = Math.max(300, Math.floor(H - sc.getBoundingClientRect().top - pb));
-  sc.style.height = h + 'px';
+  let h = Math.max(300, Math.floor(H - element.getBoundingClientRect().top - pb));
+  element.style.height = h + 'px';
   const over = document.documentElement.scrollHeight - innerHeight;
   if (over > 0) {
     h -= over + 1;
-    sc.style.height = h + 'px';
+    element.style.height = h + 'px';
   }
   return h;
 }
@@ -22,16 +22,16 @@ function gpOnce(key) {
   return true;
 }
 function wgFitModal() {
-  const m = document.getElementById('modal'),
-    vv = window.visualViewport;
-  if (!m) return;
-  if (!vv || m.hidden || !m.querySelector('.wgform')) {
-    m.style.top = m.style.height = m.style.bottom = '';
+  const modal = document.getElementById('modal'),
+    viewport = window.visualViewport;
+  if (!modal) return;
+  if (!viewport || modal.hidden || !modal.querySelector('.wgform')) {
+    modal.style.top = modal.style.height = modal.style.bottom = '';
     return;
   }
-  m.style.top = vv.offsetTop + 'px';
-  m.style.height = vv.height + 'px';
-  m.style.bottom = 'auto';
-  const ae = document.activeElement;
-  if (ae && m.contains(ae) && ae.scrollIntoView) ae.scrollIntoView({ block: 'nearest' });
+  modal.style.top = viewport.offsetTop + 'px';
+  modal.style.height = viewport.height + 'px';
+  modal.style.bottom = 'auto';
+  const focused = document.activeElement;
+  if (focused && modal.contains(focused) && focused.scrollIntoView) focused.scrollIntoView({ block: 'nearest' });
 }

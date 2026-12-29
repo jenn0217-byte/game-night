@@ -1,6 +1,6 @@
 /* QB Toss: the league, the season and the playoffs */
 function newLeague(team, pal) {
-  const R = Math.random,
+  const random = Math.random,
     lg = [{ id: 0, name: team, pal, conf: 0, me: 1, off: 0, def: 0 }];
   CPU.forEach((c, i) =>
     lg.push({
@@ -8,8 +8,8 @@ function newLeague(team, pal) {
       name: c[0],
       pal: c[1],
       conf: c[2],
-      off: clamp(Math.round(1.4 + R() * 3.6), 1, 5),
-      def: clamp(Math.round(1.4 + R() * 3.6), 1, 5),
+      off: clamp(Math.round(1.4 + random() * 3.6), 1, 5),
+      def: clamp(Math.round(1.4 + random() * 3.6), 1, 5),
     }),
   );
   const r0 = rr(lg.filter(t => t.conf === 0).map(t => t.id)),
@@ -31,39 +31,39 @@ function SVnew(name, pal) {
   return SV;
 }
 function SVnext() {
-  const SV = SVS.get();
-  if (!SV) return;
-  SV.hist.push({ yr: SV.yr, rec: SV.rec[0], champ: SV.champ });
-  const L = newLeague(SV.team.name, SV.team.pal);
-  Object.assign(SV, L, { yr: SV.yr + 1, last: null, press: null, streak: 0 });
-  SVS.set(SV);
+  const season = SVS.get();
+  if (!season) return;
+  season.hist.push({ yr: season.yr, rec: season.rec[0], champ: season.champ });
+  const league = newLeague(season.team.name, season.team.pal);
+  Object.assign(season, league, { yr: season.yr + 1, last: null, press: null, streak: 0 });
+  SVS.set(season);
 }
-const teamOf = (SV, id) => SV.lg.find(t => t.id === id);
+const teamOf = (season, id) => season.lg.find(t => t.id === id);
 function simPts(off, def) {
-  const R = Math.random;
+  const random = Math.random;
   let p = 0;
   for (let i = 0; i < 5; i++) {
-    const u = R(),
+    const u = random(),
       td = clamp(0.2 + 0.06 * (off - def), 0.05, 0.6);
-    if (u < td) p += R() < 0.94 ? 7 : 6;
+    if (u < td) p += random() < 0.94 ? 7 : 6;
     else if (u < td + 0.16) p += 3;
   }
   return p;
 }
-function simGame(SV, a, b, po) {
-  const A = teamOf(SV, a),
-    B = teamOf(SV, b);
-  let sa = simPts(A.off, B.def),
-    sb = simPts(B.off, A.def);
+function simGame(season, a, b, po) {
+  const team = teamOf(season, a),
+    B = teamOf(season, b);
+  let sa = simPts(team.off, B.def),
+    sb = simPts(B.off, team.def);
   if (sa === sb && (po || Math.random() < 0.6)) {
     if (Math.random() < 0.5) sa += 3;
     else sb += 3;
   }
   return [a, b, sa, sb];
 }
-function applyRes(SV, [a, b, sa, sb]) {
-  const A = SV.rec[a],
-    B = SV.rec[b];
+function applyRes(season, [a, b, sa, sb]) {
+  const A = season.rec[a],
+    B = season.rec[b];
   A.pf += sa;
   A.pa += sb;
   B.pf += sb;
@@ -89,27 +89,27 @@ function table(SV, conf) {
       return py - px || y.r.pf - y.r.pa - (x.r.pf - x.r.pa);
     });
 }
-function nextGame(SV) {
-  if (SV.champ != null) return null;
-  if (!SV.po) {
-    const g = (SV.sched[SV.wk] || []).find(p => p.includes(0));
+function nextGame(season) {
+  if (season.champ != null) return null;
+  if (!season.po) {
+    const g = (season.sched[season.wk] || []).find(p => p.includes(0));
     if (!g) return null;
-    return { op: g[0] === 0 ? g[1] : g[0], label: 'Week ' + (SV.wk + 1), po: false };
+    return { op: g[0] === 0 ? g[1] : g[0], label: 'Week ' + (season.wk + 1), po: false };
   }
-  const g = SV.po.games.find((p, i) => p.includes(0) && !SV.po.res[i]);
-  return g ? { op: g[0] === 0 ? g[1] : g[0], label: PO_NAMES[SV.po.r], po: true } : null;
+  const game = season.po.games.find((game, i) => game.includes(0) && !season.po.res[i]);
+  return game ? { op: game[0] === 0 ? game[1] : game[0], label: PO_NAMES[season.po.r], po: true } : null;
 }
-function poAdvance(SV) {
-  const P = SV.po;
+function poAdvance(season) {
+  const P = season.po;
   for (let guard = 0; guard < 5; guard++) {
-    P.games.forEach((g, i) => {
-      if (!P.res[i] && !g.includes(0)) P.res[i] = simGame(SV, g[0], g[1], 1);
+    P.games.forEach((game, i) => {
+      if (!P.res[i] && !game.includes(0)) P.res[i] = simGame(season, game[0], game[1], 1);
     });
     if (P.res.filter(Boolean).length < P.games.length) return;
     const win = P.res.map(r => (r[2] > r[3] ? r[0] : r[1]));
     P.hist = (P.hist || []).concat([P.res.slice()]);
     if (win.length === 1) {
-      SV.champ = win[0];
+      season.champ = win[0];
       return;
     }
     P.r++;
@@ -118,10 +118,10 @@ function poAdvance(SV) {
     P.res = [];
   }
 }
-function startPlayoffs(SV) {
-  const s0 = table(SV, 0).map(x => x.t.id),
-    s1 = table(SV, 1).map(x => x.t.id);
-  SV.po = {
+function startPlayoffs(season) {
+  const s0 = table(season, 0).map(x => x.t.id),
+    s1 = table(season, 1).map(x => x.t.id);
+  season.po = {
     r: 0,
     games: [
       [s0[0], s0[3]],
@@ -132,7 +132,7 @@ function startPlayoffs(SV) {
     res: [],
     seeds: [s0.slice(0, 4), s1.slice(0, 4)],
   };
-  poAdvance(SV);
+  poAdvance(season);
 }
 const PRESS = {
   win: [
@@ -157,10 +157,10 @@ const PRESS = {
     ],
   ],
 };
-function SVafter(SV, my, op, S) {
-  const ng = nextGame(SV);
+function SVafter(season, my, opponentPoints, state) {
+  const ng = nextGame(season);
   if (!ng) return [];
-  const won = my > op,
+  const won = my > opponentPoints,
     newA = [];
   const ach = id => {
     const A = ACHS.get();
@@ -171,63 +171,70 @@ function SVafter(SV, my, op, S) {
     }
   };
   if (!ng.po) {
-    const res = SV.sched[SV.wk].map(p =>
-      p.includes(0) ? (p[0] === 0 ? [0, p[1], my, op] : [p[0], 0, op, my]) : simGame(SV, p[0], p[1], 0),
+    const res = season.sched[season.wk].map(p =>
+      p.includes(0)
+        ? p[0] === 0
+          ? [0, p[1], my, opponentPoints]
+          : [p[0], 0, opponentPoints, my]
+        : simGame(season, p[0], p[1], 0),
     );
-    res.forEach(r => applyRes(SV, r));
-    SV.res[SV.wk] = res;
-    SV.wk++;
-    if (SV.wk >= 14) {
-      const r0 = SV.rec[0];
-      if (r0.l === 0 && r0.t === 0) ach('perfect');
-      startPlayoffs(SV);
-      if (SV.po && SV.po.seeds[0].includes(0)) ach('playoff');
+    res.forEach(r => applyRes(season, r));
+    season.res[season.wk] = res;
+    season.wk++;
+    if (season.wk >= 14) {
+      const wins = season.rec[0];
+      if (wins.l === 0 && wins.t === 0) ach('perfect');
+      startPlayoffs(season);
+      if (season.po && season.po.seeds[0].includes(0)) ach('playoff');
     }
   } else {
-    const P = SV.po,
-      i = P.games.findIndex((p, k) => p.includes(0) && !P.res[k]);
-    const p = P.games[i];
+    const P = season.po,
+      i = P.games.findIndex((game, k) => game.includes(0) && !P.res[k]);
+    const game = P.games[i];
     let a = my,
-      b = op;
+      b = opponentPoints;
     if (a === b) a += 3;
-    P.res[i] = p[0] === 0 ? [0, p[1], a, b] : [p[0], 0, b, a];
-    poAdvance(SV);
-    if (SV.champ === 0) ach('champ');
+    P.res[i] = game[0] === 0 ? [0, game[1], a, b] : [game[0], 0, b, a];
+    poAdvance(season);
+    if (season.champ === 0) ach('champ');
   }
   if (won) {
-    SV.streak = (SV.streak || 0) + 1;
+    season.streak = (season.streak || 0) + 1;
     ach('win1');
-    if (op === 0) ach('shut');
-    if (SV.streak >= 3) ach('streak3');
-  } else SV.streak = 0;
-  const all = (S.M.newAch || []).concat(newA),
-    opT = teamOf(SV, ng.op);
-  SV.last = { txt: `${ng.label}: ${won ? 'Won' : my < op ? 'Lost' : 'Tied'} ${my}-${op} vs ${opT.name}`, ach: all };
+    if (opponentPoints === 0) ach('shut');
+    if (season.streak >= 3) ach('streak3');
+  } else season.streak = 0;
+  const all = (state.M.newAch || []).concat(newA),
+    opT = teamOf(season, ng.op);
+  season.last = {
+    txt: `${ng.label}: ${won ? 'Won' : my < opponentPoints ? 'Lost' : 'Tied'} ${my}-${opponentPoints} vs ${opT.name}`,
+    ach: all,
+  };
   return all;
 }
 function SVpress(i) {
-  const SV = SVS.get();
-  if (!SV || !SV.press) return;
-  const P = PRESS[SV.press.k],
+  const season = SVS.get();
+  if (!season || !season.press) return;
+  const P = PRESS[season.press.k],
     a = P[1][i];
-  SV.fans = clamp(SV.fans + a[1], 0, 100);
-  SV.morale = clamp((SV.morale || 60) + a[2], 0, 100);
-  SV.press = null;
-  SVS.set(SV);
+  season.fans = clamp(season.fans + a[1], 0, 100);
+  season.morale = clamp((season.morale || 60) + a[2], 0, 100);
+  season.press = null;
+  SVS.set(season);
 }
 function SVup(k) {
-  const SV = SVS.get();
-  if (!SV) return;
-  const p = SV.ros[k];
+  const season = SVS.get();
+  if (!season) return;
+  const p = season.ros[k];
   if (!p || p.s >= 5) return;
   const cost = p.s + 1;
-  if (SV.cc < cost) {
+  if (season.cc < cost) {
     toast(`You need ${cost} coaching credits`);
     return;
   }
-  SV.cc -= cost;
+  season.cc -= cost;
   p.s++;
-  SVS.set(SV);
+  SVS.set(season);
   playSound('ding');
 }
 /* menus */

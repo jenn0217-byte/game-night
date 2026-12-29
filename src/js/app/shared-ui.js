@@ -2,10 +2,10 @@
 /* hosted copy: one tap texts the other player that it's their turn */
 function nudgeBtn() {
   if (!window.firebaseTools || practice) return '';
-  const g = cur();
-  if (!g || g.status !== 'active' || !me) return '';
+  const game = cur();
+  if (!game || game.status !== 'active' || !me) return '';
   let mine = false;
-  attempt(() => (mine = !!G[g.type].myMove(g)));
+  attempt(() => (mine = !!G[game.type].myMove(game)));
   if (mine) return '<span class="nudge nudge-slot" aria-hidden="true"></span>';
   return `<button class="nudge" data-act="nudge" aria-label="Text ${esc(nameOf(other(me)))} it's their turn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 20 17H10l-4.5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5z" fill="currentColor"/></svg></button>`;
 }
@@ -25,12 +25,12 @@ const head = t =>
       : '';
   })()}${rulesBtn()}${nudgeBtn()}${me ? `<button class="pill me-${me}${practice ? ' swap' : ''}" data-act="switch" ${practice ? 'aria-label="Switch player"' : ''}>${practice ? '⇄ ' : ''}<span class="chmini">${CH.mini(me)}</span><span class="pnm">${nm(me)}</span></button>` : ''}</div>`;
 const banner = (cls, html) => `<div class="banner ${cls}">${html}</div>`;
-function winBanner(g, extra = '') {
-  if (g.winner === 'tie') return banner('wait', 'It’s a tie!' + extra);
-  return banner(g.winner, `${nm(g.winner)} won!${extra}`);
+function winBanner(game, extra = '') {
+  if (game.winner === 'tie') return banner('wait', 'It’s a tie!' + extra);
+  return banner(game.winner, `${nm(game.winner)} won!${extra}`);
 }
-const doneRow = (g, label = 'Play again') =>
-  `<div class="row"><button class="btn" data-act="${g.type}-again">${label}</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
+const doneRow = (game, label = 'Play again') =>
+  `<div class="row"><button class="btn" data-act="${game.type}-again">${label}</button><button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
 const optChips = (k, f, list, val, num) =>
   `<div class="opts">${list.map(([v, l]) => `<button class="opt" data-act="opt" data-k="${k}" data-f="${f}" data-v="${v}" ${num ? 'data-num="1"' : ''} aria-pressed="${String(val) === String(v)}">${l}</button>`).join('')}</div>`;
 /* How to play: one short card per game, opened from the ? in the game bar (or the game menu) */
@@ -267,8 +267,8 @@ const AUTORULES = new Set(['race', 'mtrain', 'who', 'bb', 'uttt', 'pong', 'dg', 
 /* head-to-head record for one game type, from every finished game (cleared ones too) */
 function h2h(k) {
   const r = { p1: 0, p2: 0 };
-  for (const g of games) {
-    if (g.type === k && g.status === 'done' && (g.winner === 'p1' || g.winner === 'p2')) r[g.winner]++;
+  for (const game of games) {
+    if (game.type === k && game.status === 'done' && (game.winner === 'p1' || game.winner === 'p2')) r[game.winner]++;
   }
   return r;
 }
@@ -276,8 +276,8 @@ const NORESIGN = new Set(['bb', 'pong']);
 if (Saved.get('gn-hc') === '1') document.documentElement.classList.add('hc');
 document.addEventListener(
   'pointerdown',
-  e => {
-    ui.lastPt = { x: e.clientX, y: e.clientY };
+  event => {
+    ui.lastPt = { x: event.clientX, y: event.clientY };
   },
   true,
 );
@@ -285,19 +285,19 @@ function animationSpeed() {
   return Saved.get('gn-fast') === '1' ? 2.2 : 1;
 }
 /* a tiny live picture of the board for the game list (falls back to the game's icon) */
-function miniBoard(g) {
+function miniBoard(game) {
   try {
-    const C = { p1: PCOL.p1, p2: PCOL.p2 },
+    const colors = { p1: PCOL.p1, p2: PCOL.p2 },
       wrap = (bg, inner) =>
         `<svg class="ico mini" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="${bg}"/>${inner}</svg>`;
-    if (g.type === 'ttt' && g.b) {
-      const own = c => (c === 'X' ? g.x : other(g.x));
+    if (game.type === 'ttt' && game.b) {
+      const own = c => (c === 'X' ? game.x : other(game.x));
       let h = '<path d="M15 7v24M23 7v24M7 15h24M7 23h24" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>';
-      [...g.b].forEach((c, i) => {
+      [...game.b].forEach((c, i) => {
         if (c === '.') return;
         const x = 11 + (i % 3) * 8,
           y = 11 + Math.floor(i / 3) * 8,
-          col = C[own(c)];
+          col = colors[own(c)];
         h +=
           c === 'X'
             ? `<path d="M${x - 2.4} ${y - 2.4}l4.8 4.8M${x + 2.4} ${y - 2.4}l-4.8 4.8" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>`
@@ -305,46 +305,46 @@ function miniBoard(g) {
       });
       return wrap('#1F5F78', h);
     }
-    if (g.type === 'c4' && g.board) {
+    if (game.type === 'c4' && game.board) {
       let h = '';
-      [...g.board].forEach((c, i) => {
+      [...game.board].forEach((c, i) => {
         const x = 7.6 + (i % 7) * 3.8,
           y = 9 + Math.floor(i / 7) * 3.9;
-        h += `<circle cx="${x}" cy="${y}" r="1.55" fill="${c === '1' ? C.p1 : c === '2' ? C.p2 : 'rgba(255,255,255,.16)'}"/>`;
+        h += `<circle cx="${x}" cy="${y}" r="1.55" fill="${c === '1' ? colors.p1 : c === '2' ? colors.p2 : 'rgba(255,255,255,.16)'}"/>`;
       });
       return wrap('#1B2552', h);
     }
-    if (g.type === 'uttt' && g.W) {
+    if (game.type === 'uttt' && game.W) {
       let h = '';
       for (let k = 0; k < 9; k++) {
         const x = 5 + (k % 3) * 9.6,
           y = 5 + Math.floor(k / 3) * 9.6,
-          w = g.W[k];
-        h += `<rect x="${x}" y="${y}" width="8.4" height="8.4" rx="1.8" fill="${w === 'X' ? C[g.x] : w === 'O' ? C[other(g.x)] : 'rgba(255,255,255,.18)'}"/>`;
+          w = game.W[k];
+        h += `<rect x="${x}" y="${y}" width="8.4" height="8.4" rx="1.8" fill="${w === 'X' ? colors[game.x] : w === 'O' ? colors[other(game.x)] : 'rgba(255,255,255,.18)'}"/>`;
         if (w === '.')
           for (let c = 0; c < 9; c++) {
-            const ch = g.b[k * 9 + c];
+            const ch = game.b[k * 9 + c];
             if (ch !== '.')
-              h += `<rect x="${x + 0.6 + (c % 3) * 2.6}" y="${y + 0.6 + Math.floor(c / 3) * 2.6}" width="2" height="2" rx=".5" fill="${C[ch === 'X' ? g.x : other(g.x)]}"/>`;
+              h += `<rect x="${x + 0.6 + (c % 3) * 2.6}" y="${y + 0.6 + Math.floor(c / 3) * 2.6}" width="2" height="2" rx=".5" fill="${colors[ch === 'X' ? game.x : other(game.x)]}"/>`;
           }
       }
       return wrap('#3B4CB8', h);
     }
-    if (g.type === 'dots' && g.n) {
-      const n = g.n,
+    if (game.type === 'dots' && game.n) {
+      const n = game.n,
         cs = 24 / n;
       let h = '';
       for (let r = 0; r < n; r++)
         for (let c = 0; c < n; c++) {
-          const o = (g.boxes || {})[r + '-' + c];
-          h += `<rect x="${7 + c * cs + 0.5}" y="${7 + r * cs + 0.5}" width="${cs - 1}" height="${cs - 1}" rx="1" fill="${o ? C[o] : 'rgba(255,255,255,.12)'}"/>`;
+          const box = (game.boxes || {})[r + '-' + c];
+          h += `<rect x="${7 + c * cs + 0.5}" y="${7 + r * cs + 0.5}" width="${cs - 1}" height="${cs - 1}" rx="1" fill="${box ? colors[box] : 'rgba(255,255,255,.12)'}"/>`;
         }
       return wrap('#2A2F42', h);
     }
-    if (g.type === 'bingo' && g.cards) {
-      const card = g.cards[me],
-        cl = new Set(g.balls || []),
-        dd = g['d' + me] || '';
+    if (game.type === 'bingo' && game.cards) {
+      const card = game.cards[me],
+        cl = new Set(game.balls || []),
+        dd = game['d' + me] || '';
       let h = '';
       for (let i = 0; i < 25; i++) {
         const on = i === 12 || (dd[i] === '1' && cl.has(card[i]));
@@ -352,45 +352,45 @@ function miniBoard(g) {
       }
       return wrap('#7B3FE4', h);
     }
-    if (g.type === 'mancala' && g.b) {
+    if (game.type === 'mancala' && game.b) {
       let h = '';
       const bs = me === 'p1' ? 0 : 7,
         os = me === 'p1' ? 7 : 0;
-      h += `<rect x="7" y="4" width="24" height="5" rx="2.5" fill="#6F4325"/><rect x="7" y="29" width="24" height="5" rx="2.5" fill="#6F4325"/><text x="19" y="8.3" font-size="4" font-weight="900" text-anchor="middle" fill="#fff">${g.b[os + 6]}</text><text x="19" y="33.3" font-size="4" font-weight="900" text-anchor="middle" fill="#FFD60A">${g.b[bs + 6]}</text>`;
+      h += `<rect x="7" y="4" width="24" height="5" rx="2.5" fill="#6F4325"/><rect x="7" y="29" width="24" height="5" rx="2.5" fill="#6F4325"/><text x="19" y="8.3" font-size="4" font-weight="900" text-anchor="middle" fill="#fff">${game.b[os + 6]}</text><text x="19" y="33.3" font-size="4" font-weight="900" text-anchor="middle" fill="#FFD60A">${game.b[bs + 6]}</text>`;
       for (let r = 0; r < 6; r++) {
-        const L = g.b[os + 5 - r],
-          R = g.b[bs + r],
+        const L = game.b[os + 5 - r],
+          R = game.b[bs + r],
           y = 11.5 + r * 3.2;
         h += `<circle cx="14" cy="${y}" r="1.45" fill="#6F4325"/><circle cx="24" cy="${y}" r="1.45" fill="${R ? '#FFD60A' : '#6F4325'}"/>`;
         if (L) h += `<circle cx="14" cy="${y}" r=".7" fill="#fff"/>`;
       }
       return wrap('#9C6644', h);
     }
-    if (g.type === 'memory' && g.cards) {
-      const got = g.got || {};
+    if (game.type === 'memory' && game.cards) {
+      const got = game.got || {};
       let h = '';
-      g.cards.forEach((f, i) => {
-        h += `<rect x="${7.5 + (i % 4) * 6}" y="${4.5 + Math.floor(i / 4) * 6}" width="5" height="5" rx="1" fill="${got[i] ? C[got[i]] : '#2B2D42'}"/>`;
+      game.cards.forEach((card, i) => {
+        h += `<rect x="${7.5 + (i % 4) * 6}" y="${4.5 + Math.floor(i / 4) * 6}" width="5" height="5" rx="1" fill="${got[i] ? colors[got[i]] : '#2B2D42'}"/>`;
       });
       return wrap('#FF7AA8', h);
     }
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
   return '';
 }
 /* an arcade game carries its own rules, the others are in the list above */
 const rulesOf = k => (ARC[k] && ARC[k].rules) || RULES[k];
 function rulesHtml(k) {
-  const r = rulesOf(k);
-  if (!r) return '';
-  const t = (G[k] && G[k].title) || '';
-  const g = cur(),
+  const rules = rulesOf(k);
+  if (!rules) return '';
+  const title = (G[k] && G[k].title) || '';
+  const game = cur(),
     rec = h2h(k),
-    canRes = g && g.type === k && g.status === 'active' && !NORESIGN.has(k) && !practice;
-  return `<div class="rules"><p class="rk">How to play ${esc(t)}</p><h2>${esc(r[0])}</h2><ol>${r
+    canRes = game && game.type === k && game.status === 'active' && !NORESIGN.has(k) && !practice;
+  return `<div class="rules"><p class="rk">How to play ${esc(title)}</p><h2>${esc(rules[0])}</h2><ol>${rules
     .slice(1)
-    .map(x => `<li>${esc(x)}</li>`)
+    .map(rule => `<li>${esc(rule)}</li>`)
     .join(
       '',
     )}</ol>${rec.p1 + rec.p2 ? `<p class="rrec">All-time: <b class="p1">${esc(nameOf('p1'))} ${rec.p1}</b> · <b class="p2">${esc(nameOf('p2'))} ${rec.p2}</b></p>` : ''}<button class="btn" data-act="close">Got it</button>${canRes ? '<button class="link rres" data-act="resign">Resign this game</button>' : ''}</div>`;
@@ -402,20 +402,20 @@ function rulesBtn() {
     ? `<button class="hq" data-act="rules" aria-label="How to play">?</button>`
     : '';
 }
-function rulesAuto(g) {
+function rulesAuto(game) {
   try {
-    if (!g || !AUTORULES.has(g.type) || ui.modal || practice) return;
-    if (g.by === me && !NOSHEET.has(g.type) && Date.now() - (g.createdAt || 0) < 60000) {
-      Saved.set('gn-rules-' + g.type, '1');
+    if (!game || !AUTORULES.has(game.type) || ui.modal || practice) return;
+    if (game.by === me && !NOSHEET.has(game.type) && Date.now() - (game.createdAt || 0) < 60000) {
+      Saved.set('gn-rules-' + game.type, '1');
       return;
     }
-    const k = 'gn-rules-' + g.type;
+    const k = 'gn-rules-' + game.type;
     if (Saved.get(k)) return;
     Saved.set(k, '1');
     setTimeout(() => {
-      if (!ui.modal && cur() && cur().type === g.type) openModal('rules-' + g.type);
+      if (!ui.modal && cur() && cur().type === game.type) openModal('rules-' + game.type);
     }, 500);
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 }

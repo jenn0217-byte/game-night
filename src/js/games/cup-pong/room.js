@@ -5,15 +5,15 @@ function cpLayer(key, w, h, paint) {
   let L = CPL.m.get(key);
   if (L && L.ck === ck) return L;
   const s = CPL.s,
-    cv = document.createElement('canvas');
-  cv.width = Math.max(1, Math.ceil(w * s));
-  cv.height = Math.max(1, Math.ceil(h * s));
-  const c = cv.getContext('2d');
-  if (c) {
-    c.scale(s, s);
-    paint(c);
+    canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.ceil(w * s));
+  canvas.height = Math.max(1, Math.ceil(h * s));
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.scale(s, s);
+    paint(ctx);
   }
-  L = { cv, w, h, ck };
+  L = { cv: canvas, w, h, ck };
   CPL.m.set(key, L);
   if (CPL.m.size > 40) {
     const first = CPL.m.keys().next().value;
@@ -21,8 +21,8 @@ function cpLayer(key, w, h, paint) {
   }
   return L;
 }
-function cpScale(cv) {
-  const s = cv.s * cv.dpr,
+function cpScale(view) {
+  const s = view.s * view.dpr,
     key = `${CP.H}|${s.toFixed(3)}`;
   if (CPL.key !== key) {
     CPL.key = key;
@@ -539,64 +539,69 @@ function cpRows(rl, y0) {
 }
 /* vertical edges lean toward the vanishing point 273 units down */
 // the lamp over the table: a soft pool of light on the felt, darker towards both ends
-function cpLamp(c, farY, nearY) {
+function cpLamp(ctx, farY, nearY) {
   const long = Math.abs(nearY - farY),
     midY = farY + long * 0.42,
-    pool = c.createRadialGradient(54, midY, 2, 50, midY, Math.max(40, long * 0.62));
+    pool = ctx.createRadialGradient(54, midY, 2, 50, midY, Math.max(40, long * 0.62));
   pool.addColorStop(0, 'rgba(196,255,214,.26)');
   pool.addColorStop(0.45, 'rgba(150,240,190,.10)');
   pool.addColorStop(0.75, 'rgba(0,70,48,.08)');
   pool.addColorStop(1, 'rgba(0,50,40,.30)');
   return pool;
 }
-function cpBg(wp, hp) {
-  const cv = document.createElement('canvas');
-  cv.width = wp;
-  cv.height = hp;
-  const c = cv.getContext('2d');
-  if (!c) return cv;
-  const s = wp / 100;
-  c.scale(s, s);
-  const H = CP.H,
-    SH = CP.SH,
+function cpBg(bufferWidth, hp) {
+  const canvas = document.createElement('canvas');
+  canvas.width = bufferWidth;
+  canvas.height = hp;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const s = bufferWidth / 100;
+  ctx.scale(s, s);
+  const height = CP.H,
+    shelfHeight = CP.SH,
     u = CPGP.u;
   const poly = pts => {
-    c.beginPath();
-    c.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-    c.closePath();
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
   };
-  const Y = gy => gy - SH,
+  const onWall = gy => gy - shelfHeight,
     lean = (x, gyRef, gy) => 50 + ((x - 50) * (273 - gy)) / (273 - gyRef);
   /* floor: flat laminate in screen space: planks 7.2 tall, staggered, light grain */
-  c.fillStyle = '#F1D4A0';
-  c.fillRect(0, 0, 100, H);
+  ctx.fillStyle = '#F1D4A0';
+  ctx.fillRect(0, 0, 100, height);
   {
     let sd = 11;
-    const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647,
+    const random = () => (sd = (sd * 16807) % 2147483647) / 2147483647,
       PT = ['#F2D6A4', '#F0D19C', '#F3D8A8', '#EFCF99', '#F1D3A0', '#F4DAAC'];
-    for (let r = 0, gy = 56; gy < H + SH + 8; gy += 7.2, r++) {
-      const off = (r % 2 ? 5.5 : 0) + rn() * 3;
+    for (let r = 0, gy = 56; gy < height + shelfHeight + 8; gy += 7.2, r++) {
+      const off = (r % 2 ? 5.5 : 0) + random() * 3;
       for (let x = -14 + off; x < 104;) {
-        const L = 18 + rn() * 20;
-        c.fillStyle = PT[Math.floor(rn() * PT.length)];
-        c.fillRect(x, Y(gy), L, 7.2);
+        const L = 18 + random() * 20;
+        ctx.fillStyle = PT[Math.floor(random() * PT.length)];
+        ctx.fillRect(x, onWall(gy), L, 7.2);
         for (let k = 0; k < 4; k++) {
-          c.fillStyle = `rgba(190,140,80,${(0.05 + rn() * 0.09).toFixed(3)})`;
-          c.fillRect(x + 1 + rn() * (L - 2), Y(gy) + rn() * 6.8, 2 + rn() * 8, 0.12 + rn() * 0.2);
+          ctx.fillStyle = `rgba(190,140,80,${(0.05 + random() * 0.09).toFixed(3)})`;
+          ctx.fillRect(
+            x + 1 + random() * (L - 2),
+            onWall(gy) + random() * 6.8,
+            2 + random() * 8,
+            0.12 + random() * 0.2,
+          );
         }
-        c.fillStyle = 'rgba(150,104,52,.28)';
-        c.fillRect(x + L - 0.12, Y(gy), 0.14, 7.2);
+        ctx.fillStyle = 'rgba(150,104,52,.28)';
+        ctx.fillRect(x + L - 0.12, onWall(gy), 0.14, 7.2);
         x += L;
       }
-      c.fillStyle = 'rgba(150,104,52,.22)';
-      c.fillRect(0, Y(gy) - 0.07, 100, 0.14);
+      ctx.fillStyle = 'rgba(150,104,52,.22)';
+      ctx.fillRect(0, onWall(gy) - 0.07, 100, 0.14);
     }
   }
   /* the floor's dark edge under the baseboard */
   for (const [y, h, col] of cpRows(CPGP.floorAO, CPGP.floorY0)) {
-    c.fillStyle = col;
-    c.fillRect(-1, Y(y), 102, h + 0.02);
+    ctx.fillStyle = col;
+    ctx.fillRect(-1, onWall(y), 102, h + 0.02);
   }
   /* the table's shadow on the floor: soft-topped block on the left, from gy 73 down to the table's edge (none on the right) */
   {
@@ -606,42 +611,42 @@ function cpBg(wp, hp) {
       },
       e0 = P0(-CP.TWo, CP.TLo),
       e1 = P0(-CP.TWo, CP.ZN);
-    const g = c.createLinearGradient(0, Y(72), 0, Y(74.2));
-    g.addColorStop(0, 'rgba(60,40,10,0)');
-    g.addColorStop(1, 'rgba(60,40,10,.34)');
-    c.save();
+    const gradient = ctx.createLinearGradient(0, onWall(72), 0, onWall(74.2));
+    gradient.addColorStop(0, 'rgba(60,40,10,0)');
+    gradient.addColorStop(1, 'rgba(60,40,10,.34)');
+    ctx.save();
     poly([
       [e0[0] + 0.4, e0[1]],
       [e1[0] + 0.4, e1[1]],
       [-1, e1[1]],
       [-1, e0[1]],
     ]);
-    c.clip();
-    c.fillStyle = g;
-    c.fillRect(-1, Y(72), 102, 2.2);
-    c.fillStyle = 'rgba(60,40,10,.34)';
-    c.fillRect(-1, Y(74.2), 102, H);
-    c.restore();
+    ctx.clip();
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, onWall(72), 102, 2.2);
+    ctx.fillStyle = 'rgba(60,40,10,.34)';
+    ctx.fillRect(-1, onWall(74.2), 102, height);
+    ctx.restore();
   }
   /* striped wallpaper (8.2-unit stripes at gy 15; edges lean) with its shade under the chair rail */
-  c.fillStyle = CPGP.stripeDark;
-  c.fillRect(-1, -1, 102, Y(31.45) + 1);
+  ctx.fillStyle = CPGP.stripeDark;
+  ctx.fillRect(-1, -1, 102, onWall(31.45) + 1);
   for (let x = 11.5 - 16.42 * 4; x < 120; x += 16.42) {
     poly([
-      [lean(x, 15, -SH - 2), Y(-SH - 2)],
-      [lean(x + 8.21, 15, -SH - 2), Y(-SH - 2)],
-      [lean(x + 8.21, 15, 31.45), Y(31.45)],
-      [lean(x, 15, 31.45), Y(31.45)],
+      [lean(x, 15, -shelfHeight - 2), onWall(-shelfHeight - 2)],
+      [lean(x + 8.21, 15, -shelfHeight - 2), onWall(-shelfHeight - 2)],
+      [lean(x + 8.21, 15, 31.45), onWall(31.45)],
+      [lean(x, 15, 31.45), onWall(31.45)],
     ]);
-    c.fillStyle = CPGP.stripeLight;
-    c.fill();
+    ctx.fillStyle = CPGP.stripeLight;
+    ctx.fill();
   }
   {
-    const g = c.createLinearGradient(0, Y(29.7), 0, Y(31.45));
-    g.addColorStop(0, 'rgba(40,20,0,0)');
-    g.addColorStop(1, 'rgba(40,20,0,.26)');
-    c.fillStyle = g;
-    c.fillRect(-1, Y(29.7), 102, 1.75);
+    const gradient = ctx.createLinearGradient(0, onWall(29.7), 0, onWall(31.45));
+    gradient.addColorStop(0, 'rgba(40,20,0,0)');
+    gradient.addColorStop(1, 'rgba(40,20,0,.26)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, onWall(29.7), 102, 1.75);
   }
   /*
    * wall rows between the panels (the sampled gap column, then the field, then the base rail +
@@ -649,15 +654,15 @@ function cpBg(wp, hp) {
    */
   for (const [y, h, col] of cpRows(CPGP.gap, CPGP.gapY0)) {
     if (y < 31.4) continue;
-    c.fillStyle = col;
-    c.fillRect(-1, Y(y), 102, h + 0.02);
+    ctx.fillStyle = col;
+    ctx.fillRect(-1, onWall(y), 102, h + 0.02);
   }
-  c.fillStyle = '#5A3B0F';
-  c.fillRect(-1, Y(46.1), 102, 7.3);
+  ctx.fillStyle = '#5A3B0F';
+  ctx.fillRect(-1, onWall(46.1), 102, 7.3);
   for (const [y, h, col] of cpRows(CPGP.panel, CPGP.panelY0)) {
     if (y < 53.3) continue;
-    c.fillStyle = col;
-    c.fillRect(-1, Y(y), 102, h + 0.02);
+    ctx.fillStyle = col;
+    ctx.fillRect(-1, onWall(y), 102, h + 0.02);
   }
   /*
    * raised panels: rows of the panel column between the bevels, then the side bevels as sheared
@@ -672,23 +677,23 @@ function cpBg(wp, hp) {
       if (y < 35.5 || y > 53.45) continue;
       const a = lean(x0 + bw - 0.3, 43, y),
         b = lean(x1 - bwr + 0.3, 43, y);
-      c.fillStyle = col;
-      c.fillRect(a, Y(y), b - a, h + 0.02);
+      ctx.fillStyle = col;
+      ctx.fillRect(a, onWall(y), b - a, h + 0.02);
     }
     const strip = (rl, xs, wd, side) => {
-      c.save();
+      ctx.save();
       const gyA = 35.5,
         gyB = 53.45,
         kx = (side < 0 ? xl(gyB) - xl(gyA) : xr(gyB) - xr(gyA)) / (gyB - gyA),
         x00 = side < 0 ? xl(gyA) : xr(gyA);
-      c.transform(1, 0, kx, 1, x00 - kx * Y(gyA), 0);
+      ctx.transform(1, 0, kx, 1, x00 - kx * onWall(gyA), 0);
       let x = side < 0 ? 0 : -wd;
       for (const [h, n] of rl) {
-        c.fillStyle = '#' + h;
-        c.fillRect(x - 0.01, Y(gyA), n * u + 0.02, gyB - gyA);
+        ctx.fillStyle = '#' + h;
+        ctx.fillRect(x - 0.01, onWall(gyA), n * u + 0.02, gyB - gyA);
         x += n * u;
       }
-      c.restore();
+      ctx.restore();
     };
     strip(CPGP.bl, x0, bw, -1);
     strip(CPGP.br, x1, bwr, 1);
@@ -696,55 +701,55 @@ function cpBg(wp, hp) {
   panel(-14.8, 16.75);
   panel(21.4, 80.0);
   panel(83.1, 116);
-  const P = (X, Z) => {
-      const p = cpProj(X, 0, Z);
+  const project = (cam, Z) => {
+      const p = cpProj(cam, 0, Z);
       return [p[0], p[1]];
     },
-    quad = (x0, x1, z0, z1) => poly([P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)]);
+    quad = (x0, x1, z0, z1) => poly([project(x0, z0), project(x1, z0), project(x1, z1), project(x0, z1)]);
   quad(-CP.TWo, CP.TWo, CP.ZN, CP.TLo);
-  c.fillStyle = '#FFFFFF';
-  c.fill();
-  c.save();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.save();
   quad(-CP.TW, CP.TW, CP.ZN, CP.TL);
-  c.clip();
-  c.fillStyle = '#009D69';
-  c.fillRect(-1, -1, 102, H + 2);
+  ctx.clip();
+  ctx.fillStyle = '#009D69';
+  ctx.fillRect(-1, -1, 102, height + 2);
   {
-    const g = c.createLinearGradient(0, 0, 100, 0);
+    const gradient = ctx.createLinearGradient(0, 0, 100, 0);
     CPGP.vigX.forEach((f, i) => {
-      g.addColorStop((i * 2) / 100, `rgba(0,0,0,${(1 - f).toFixed(3)})`);
+      gradient.addColorStop((i * 2) / 100, `rgba(0,0,0,${(1 - f).toFixed(3)})`);
     });
-    g.addColorStop(0.5, 'rgba(0,0,0,0)');
+    gradient.addColorStop(0.5, 'rgba(0,0,0,0)');
     CPGP.vigX.forEach((f, i) => {
-      g.addColorStop(1 - (i * 2) / 100, `rgba(0,0,0,${(1 - f).toFixed(3)})`);
+      gradient.addColorStop(1 - (i * 2) / 100, `rgba(0,0,0,${(1 - f).toFixed(3)})`);
     });
-    c.fillStyle = g;
-    c.fillRect(-1, -1, 102, H + 2);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, -1, 102, height + 2);
   }
   {
-    const far = P(0, CP.TL)[1],
-      g = c.createLinearGradient(0, far, 0, far + 18);
+    const far = project(0, CP.TL)[1],
+      gradient = ctx.createLinearGradient(0, far, 0, far + 18);
     [47.2, 49, 51, 53, 55, 57, 59, 61, 63, 65].forEach((gy, i) =>
-      g.addColorStop(Math.min(1, (gy - 47.1) / 18), `rgba(0,0,0,${(1 - CPGP.vigTop[i]).toFixed(3)})`),
+      gradient.addColorStop(Math.min(1, (gy - 47.1) / 18), `rgba(0,0,0,${(1 - CPGP.vigTop[i]).toFixed(3)})`),
     );
-    c.fillStyle = g;
-    c.fillRect(-1, far, 102, 18);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, far, 102, 18);
   }
   {
-    const g = c.createLinearGradient(0, Y(186), 0, Y(203));
+    const gradient = ctx.createLinearGradient(0, onWall(186), 0, onWall(203));
     [186, 190, 194, 198, 202].forEach((gy, i) =>
-      g.addColorStop((gy - 186) / 17, `rgba(0,0,0,${(1 - CPGP.vigBot[i]).toFixed(3)})`),
+      gradient.addColorStop((gy - 186) / 17, `rgba(0,0,0,${(1 - CPGP.vigBot[i]).toFixed(3)})`),
     );
-    c.fillStyle = g;
-    c.fillRect(-1, Y(186), 102, H);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, onWall(186), 102, height);
   }
-  c.fillStyle = cpLamp(c, P(0, CP.TL)[1], P(0, CP.ZN)[1]);
-  c.fillRect(-1, -1, 102, H + 2);
-  c.restore();
+  ctx.fillStyle = cpLamp(ctx, project(0, CP.TL)[1], project(0, CP.ZN)[1]);
+  ctx.fillRect(-1, -1, 102, height + 2);
+  ctx.restore();
   quad(-0.4, 0.4, CP.ZN, CP.TL);
-  c.fillStyle = '#FFFFFF';
-  c.fill();
-  return cv;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  return canvas;
 }
 /*
  * the same room as real 3D geometry, for the replay camera and the camera glide (cpBg stays the exact
@@ -752,24 +757,24 @@ function cpBg(wp, hp) {
  * the cpBg one moved onto that plane, so the glide ends on the same picture.
  */
 const CPW = { Zw: 96.892, Yf: -27.79, tk: 2.573, LX: 19.65, LW: 3.06, YC: -15.21 };
-function cpProjC(c, X, Y, Z) {
-  const ct = Math.cos(c.th),
-    st = Math.sin(c.th),
-    dz = Z - c.Zc,
-    dy = Y - c.Hc,
+function cpProjC(material, X, Y, Z) {
+  const ct = Math.cos(material.th),
+    st = Math.sin(material.th),
+    dz = Z - material.Zc,
+    dy = Y - material.Hc,
     dep = dz * ct - dy * st,
     up = dy * ct + dz * st,
-    k = c.F / dep;
-  return [50 + X * k, c.cy0 - up * k, k, dep];
+    k = material.F / dep;
+  return [50 + X * k, material.cy0 - up * k, k, dep];
 }
 let CPWY = null;
 function cpWallY(gy) {
-  const c = CP.cams.std;
+  const material = CP.cams.std;
   let lo = -60,
-    hi = c.Hc + ((CPW.Zw - c.Zc) * Math.cos(c.th)) / Math.sin(c.th) - 1;
+    hi = material.Hc + ((CPW.Zw - material.Zc) * Math.cos(material.th)) / Math.sin(material.th) - 1;
   for (let i = 0; i < 60; i++) {
     const m = (lo + hi) / 2;
-    if (cpProjC(c, 0, m, CPW.Zw)[1] > gy) lo = m;
+    if (cpProjC(material, 0, m, CPW.Zw)[1] > gy) lo = m;
     else hi = m;
   }
   return (lo + hi) / 2;
@@ -779,14 +784,14 @@ function cpWallK(gy) {
 }
 function cpWallList() {
   if (CPWY) return CPWY;
-  const L = [],
-    Y = cpWallY,
+  const list = [],
+    wallY = cpWallY,
     X = (x, gy) => (x - 50) / cpWallK(gy),
-    q = (x0, x1, y0, y1, col) => L.push({ x0, x1, y0, y1, col });
-  const band = (g0, g1, col) => q(-400, 400, Y(g1), Y(g0), col);
-  q(-400, 400, Y(31.45), 160, '#634425');
+    q = (x0, x1, y0, y1, col) => list.push({ x0, x1, y0, y1, col });
+  const band = (g0, g1, col) => q(-400, 400, wallY(g1), wallY(g0), col);
+  q(-400, 400, wallY(31.45), 160, '#634425');
   for (let x = 44.61 - 15.42 * 14; x < 50 + 15.42 * 14; x += 15.42)
-    q(X(x, 30), X(x + 7.71, 30), Y(31.45), 160, '#9B7B5C');
+    q(X(x, 30), X(x + 7.71, 30), wallY(31.45), 160, '#9B7B5C');
   band(31.43, 31.84, '#5E4123');
   band(31.84, 32.01, '#51361C');
   band(32.01, 32.5, '#230602');
@@ -799,7 +804,7 @@ function cpWallList() {
   band(34.0, 34.66, '#4F2F0A');
   band(34.66, 49.09, '#593810');
   const panel = (x0, x1) => {
-    const p = (a, b, g0, g1, col) => q(X(a, 40), X(b, 40), Y(g1), Y(g0), col);
+    const p = (a, b, g0, g1, col) => q(X(a, 40), X(b, 40), wallY(g1), wallY(g0), col);
     p(x0, x1, 36.4, 49.09, '#2B0E01');
     p(x0 + 0.1, x1 - 0.1, 36.5, 49, '#5B3815');
     p(x0 + 0.55, x1 - 0.55, 36.95, 48.6, '#300D00');
@@ -832,138 +837,183 @@ function cpWallList() {
   band(57.21, 57.96, '#2A0600');
   band(57.96, 58.87, '#180000');
   band(58.87, 59.2, '#000000');
-  return (CPWY = L);
+  return (CPWY = list);
 }
 /* paint the room for the active camera (CP.*) into c, in screen units */
-function cpRoom3(c) {
-  const H = CP.H,
-    P = (X, Y, Z) => {
-      const p = cpProj(X, Y, Z);
+function cpRoom3(ctx) {
+  const height = CP.H,
+    project = (cam, Y, Z) => {
+      const p = cpProj(cam, Y, Z);
       return [p[0], p[1]];
     },
     poly = pts => {
-      c.beginPath();
-      c.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-      c.closePath();
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
     };
-  const Zw = CPW.Zw,
-    Yf = CPW.Yf,
-    zn = CP.MZ - CP.TLo,
+  const wallZ = CPW.Zw,
+    floorY = CPW.Yf,
+    tableEnd = CP.MZ - CP.TLo,
     zf = CP.TLo,
     zcam = -CP.Dc;
-  c.fillStyle = '#F3D39F';
-  c.fillRect(-1, -1, 102, H + 2);
+  ctx.fillStyle = '#F3D39F';
+  ctx.fillRect(-1, -1, 102, height + 2);
   /* wall: only the part above the horizon line of the floor matters; quads on the plane Z=Zw */
   for (const w of cpWallList()) {
-    poly([P(w.x0, w.y1, Zw), P(w.x1, w.y1, Zw), P(w.x1, w.y0, Zw), P(w.x0, w.y0, Zw)]);
-    c.fillStyle = w.col;
-    c.fill();
+    poly([
+      project(w.x0, w.y1, wallZ),
+      project(w.x1, w.y1, wallZ),
+      project(w.x1, w.y0, wallZ),
+      project(w.x0, w.y0, wallZ),
+    ]);
+    ctx.fillStyle = w.col;
+    ctx.fill();
   }
   /* floor: light planks running along the table */
   const z0 = zcam + 8;
-  poly([P(-400, Yf, z0), P(400, Yf, z0), P(400, Yf, Zw), P(-400, Yf, Zw)]);
-  c.fillStyle = '#F3D39F';
-  c.fill();
+  poly([
+    project(-400, floorY, z0),
+    project(400, floorY, z0),
+    project(400, floorY, wallZ),
+    project(-400, floorY, wallZ),
+  ]);
+  ctx.fillStyle = '#F3D39F';
+  ctx.fill();
   {
     let sd = 7;
-    const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647,
+    const random = () => (sd = (sd * 16807) % 2147483647) / 2147483647,
       PT = ['#F2D6A4', '#F0D19C', '#F3D8A8', '#EFCF99', '#F1D3A0', '#F4DAAC', '#F3D7A6'];
     for (let x = -77, col = 0; x < 77; x += 7, col++) {
-      let z = z0 - rn() * 40;
-      while (z < Zw) {
-        const L = 26 + rn() * 30,
-          z1 = Math.min(Zw, z + L);
-        poly([P(x, Yf, z), P(x + 7, Yf, z), P(x + 7, Yf, z1), P(x, Yf, z1)]);
-        c.fillStyle = PT[Math.floor(rn() * PT.length)];
-        c.fill();
+      let z = z0 - random() * 40;
+      while (z < wallZ) {
+        const L = 26 + random() * 30,
+          z1 = Math.min(wallZ, z + L);
+        poly([project(x, floorY, z), project(x + 7, floorY, z), project(x + 7, floorY, z1), project(x, floorY, z1)]);
+        ctx.fillStyle = PT[Math.floor(random() * PT.length)];
+        ctx.fill();
         for (let k = 0; k < 3; k++) {
-          const gx = x + 0.8 + rn() * 5.4,
-            w = 0.05 + rn() * 0.12;
+          const gx = x + 0.8 + random() * 5.4,
+            w = 0.05 + random() * 0.12;
           poly([
-            P(gx, Yf, z),
-            P(gx + w, Yf, z),
-            P(gx + w + (rn() - 0.5) * 0.6, Yf, z1),
-            P(gx + (rn() - 0.5) * 0.6, Yf, z1),
+            project(gx, floorY, z),
+            project(gx + w, floorY, z),
+            project(gx + w + (random() - 0.5) * 0.6, floorY, z1),
+            project(gx + (random() - 0.5) * 0.6, floorY, z1),
           ]);
-          c.fillStyle = `rgba(190,140,80,${0.05 + rn() * 0.09})`;
-          c.fill();
+          ctx.fillStyle = `rgba(190,140,80,${0.05 + random() * 0.09})`;
+          ctx.fill();
         }
-        poly([P(x, Yf, z1 - 0.15), P(x + 7, Yf, z1 - 0.15), P(x + 7, Yf, z1), P(x, Yf, z1)]);
-        c.fillStyle = 'rgba(150,104,52,.26)';
-        c.fill();
+        poly([
+          project(x, floorY, z1 - 0.15),
+          project(x + 7, floorY, z1 - 0.15),
+          project(x + 7, floorY, z1),
+          project(x, floorY, z1),
+        ]);
+        ctx.fillStyle = 'rgba(150,104,52,.26)';
+        ctx.fill();
         z = z1;
       }
-      poly([P(x - 0.1, Yf, z0), P(x + 0.1, Yf, z0), P(x + 0.1, Yf, Zw), P(x - 0.1, Yf, Zw)]);
-      c.fillStyle = 'rgba(150,104,52,.26)';
-      c.fill();
+      poly([
+        project(x - 0.1, floorY, z0),
+        project(x + 0.1, floorY, z0),
+        project(x + 0.1, floorY, wallZ),
+        project(x - 0.1, floorY, wallZ),
+      ]);
+      ctx.fillStyle = 'rgba(150,104,52,.26)';
+      ctx.fill();
     }
   }
   /* the floor under the table is in its shade */
-  poly([P(-CP.TWo - 1, Yf, zn - 1), P(CP.TWo + 1, Yf, zn - 1), P(CP.TWo + 1, Yf, zf), P(-CP.TWo - 1, Yf, zf)]);
-  c.fillStyle = 'rgba(110,72,30,.18)';
-  c.fill();
+  poly([
+    project(-CP.TWo - 1, floorY, tableEnd - 1),
+    project(CP.TWo + 1, floorY, tableEnd - 1),
+    project(CP.TWo + 1, floorY, zf),
+    project(-CP.TWo - 1, floorY, zf),
+  ]);
+  ctx.fillStyle = 'rgba(110,72,30,.18)';
+  ctx.fill();
   /* the table's shadow on the floor to the left (light from the right) */
-  poly([P(-CP.TWo - 9, Yf, zn - 1), P(-CP.TWo - 1, Yf, zn - 1), P(-CP.TWo - 1, Yf, zf), P(-CP.TWo - 9, Yf, zf)]);
-  c.fillStyle = 'rgba(60,40,10,.3)';
-  c.fill();
+  poly([
+    project(-CP.TWo - 9, floorY, tableEnd - 1),
+    project(-CP.TWo - 1, floorY, tableEnd - 1),
+    project(-CP.TWo - 1, floorY, zf),
+    project(-CP.TWo - 9, floorY, zf),
+  ]);
+  ctx.fillStyle = 'rgba(60,40,10,.3)';
+  ctx.fill();
   {
-    const ao = [P(-400, Yf, Zw - 2.5), P(400, Yf, Zw - 2.5), P(400, Yf, Zw), P(-400, Yf, Zw)];
+    const ao = [
+      project(-400, floorY, wallZ - 2.5),
+      project(400, floorY, wallZ - 2.5),
+      project(400, floorY, wallZ),
+      project(-400, floorY, wallZ),
+    ];
     poly(ao);
-    c.fillStyle = 'rgba(63,56,40,.35)';
-    c.fill();
+    ctx.fillStyle = 'rgba(63,56,40,.35)';
+    ctx.fill();
   }
   /* table shadow on the floor, light from the right and front */
   {
-    const sx = CP.AX * -Yf,
-      sz = CP.AZ * -Yf;
+    const sx = CP.AX * -floorY,
+      sz = CP.AZ * -floorY;
     poly([
-      P(-CP.TWo + sx, Yf, zn + sz),
-      P(CP.TWo + sx, Yf, zn + sz),
-      P(CP.TWo + sx, Yf, zf + sz),
-      P(-CP.TWo + sx, Yf, zf + sz),
+      project(-CP.TWo + sx, floorY, tableEnd + sz),
+      project(CP.TWo + sx, floorY, tableEnd + sz),
+      project(CP.TWo + sx, floorY, zf + sz),
+      project(-CP.TWo + sx, floorY, zf + sz),
     ]);
-    c.fillStyle = 'rgba(63,44,21,.36)';
-    c.fill();
+    ctx.fillStyle = 'rgba(63,44,21,.36)';
+    ctx.fill();
   }
   /* legs and crossbars (front faces), far end first */
-  for (const ze of [zf - 1 - CPW.LW, zn + 1]) {
+  for (const ze of [zf - 1 - CPW.LW, tableEnd + 1]) {
     for (const sx of [-1, 1]) {
       const x0 = sx * CPW.LX - CPW.LW / 2;
-      poly([P(x0, -CPW.tk, ze), P(x0 + CPW.LW, -CPW.tk, ze), P(x0 + CPW.LW, Yf, ze), P(x0, Yf, ze)]);
-      c.fillStyle = '#161616';
-      c.fill();
       poly([
-        P(x0 + CPW.LW * 0.8, -CPW.tk, ze),
-        P(x0 + CPW.LW, -CPW.tk, ze),
-        P(x0 + CPW.LW, Yf, ze),
-        P(x0 + CPW.LW * 0.8, Yf, ze),
+        project(x0, -CPW.tk, ze),
+        project(x0 + CPW.LW, -CPW.tk, ze),
+        project(x0 + CPW.LW, floorY, ze),
+        project(x0, floorY, ze),
       ]);
-      c.fillStyle = 'rgba(255,255,255,.06)';
-      c.fill();
+      ctx.fillStyle = '#161616';
+      ctx.fill();
+      poly([
+        project(x0 + CPW.LW * 0.8, -CPW.tk, ze),
+        project(x0 + CPW.LW, -CPW.tk, ze),
+        project(x0 + CPW.LW, floorY, ze),
+        project(x0 + CPW.LW * 0.8, floorY, ze),
+      ]);
+      ctx.fillStyle = 'rgba(255,255,255,.06)';
+      ctx.fill();
     }
     poly([
-      P(-CPW.LX, CPW.YC + 1, ze + 0.6),
-      P(CPW.LX, CPW.YC + 1, ze + 0.6),
-      P(CPW.LX, CPW.YC - 1, ze + 0.6),
-      P(-CPW.LX, CPW.YC - 1, ze + 0.6),
+      project(-CPW.LX, CPW.YC + 1, ze + 0.6),
+      project(CPW.LX, CPW.YC + 1, ze + 0.6),
+      project(CPW.LX, CPW.YC - 1, ze + 0.6),
+      project(-CPW.LX, CPW.YC - 1, ze + 0.6),
     ]);
-    c.fillStyle = '#141414';
-    c.fill();
+    ctx.fillStyle = '#141414';
+    ctx.fill();
   }
   /* the end face toward you shows when the camera is past the end */
-  if (zcam < zn) {
-    poly([P(-CP.TWo, 0, zn), P(CP.TWo, 0, zn), P(CP.TWo, -CPW.tk, zn), P(-CP.TWo, -CPW.tk, zn)]);
-    c.fillStyle = '#0E3020';
-    c.fill();
+  if (zcam < tableEnd) {
+    poly([
+      project(-CP.TWo, 0, tableEnd),
+      project(CP.TWo, 0, tableEnd),
+      project(CP.TWo, -CPW.tk, tableEnd),
+      project(-CP.TWo, -CPW.tk, tableEnd),
+    ]);
+    ctx.fillStyle = '#0E3020';
+    ctx.fill();
   }
   /* table top: border, felt (edges darker), centre line */
-  const quad = (x0, x1, a, b) => poly([P(x0, 0, a), P(x1, 0, a), P(x1, 0, b), P(x0, 0, b)]);
-  quad(-CP.TWo, CP.TWo, zn, zf);
-  c.fillStyle = '#F8F8F8';
-  c.fill();
-  quad(-CP.TW, CP.TW, zn + (CP.TLo - CP.TL), CP.TL);
-  const fg = c.createLinearGradient(0, 0, 100, 0);
+  const quad = (x0, x1, a, b) => poly([project(x0, 0, a), project(x1, 0, a), project(x1, 0, b), project(x0, 0, b)]);
+  quad(-CP.TWo, CP.TWo, tableEnd, zf);
+  ctx.fillStyle = '#F8F8F8';
+  ctx.fill();
+  quad(-CP.TW, CP.TW, tableEnd + (CP.TLo - CP.TL), CP.TL);
+  const gradient = ctx.createLinearGradient(0, 0, 100, 0);
   for (const [u, col] of [
     [0, '#00875B'],
     [0.1, '#009261'],
@@ -974,12 +1024,12 @@ function cpRoom3(c) {
     [0.9, '#009261'],
     [1, '#00875B'],
   ])
-    fg.addColorStop(u, col);
-  c.fillStyle = fg;
-  c.fill();
-  c.fillStyle = cpLamp(c, P(0, 0, CP.TL)[1], P(0, 0, Math.max(zn, 0))[1]);
-  c.fill();
-  quad(-0.28, 0.28, zn + (CP.TLo - CP.TL), CP.TL);
-  c.fillStyle = '#F4F4F4';
-  c.fill();
+    gradient.addColorStop(u, col);
+  ctx.fillStyle = gradient;
+  ctx.fill();
+  ctx.fillStyle = cpLamp(ctx, project(0, 0, CP.TL)[1], project(0, 0, Math.max(tableEnd, 0))[1]);
+  ctx.fill();
+  quad(-0.28, 0.28, tableEnd + (CP.TLo - CP.TL), CP.TL);
+  ctx.fillStyle = '#F4F4F4';
+  ctx.fill();
 }

@@ -8,23 +8,29 @@ function oneBigMoment() {
   attempt(() =>
     new MutationObserver(ms => {
       for (const m of ms)
-        for (const n of m.addedNodes) {
-          if (n && n.nodeType === 1 && n.classList && n.classList.contains('chres') && n.parentNode === document.body) {
-            const el = document.querySelector('#view .wse-ban.on');
-            if (!el) continue;
-            attempt(() => el.getAnimations().forEach(a => a.cancel()));
+        for (const node of m.addedNodes) {
+          if (
+            node &&
+            node.nodeType === 1 &&
+            node.classList &&
+            node.classList.contains('chres') &&
+            node.parentNode === document.body
+          ) {
+            const element = document.querySelector('#view .wse-ban.on');
+            if (!element) continue;
+            attempt(() => element.getAnimations().forEach(animation => animation.cancel()));
             try {
-              const a = el.animate([{ opacity: 1 }, { opacity: 0 }], {
+              const a = element.animate([{ opacity: 1 }, { opacity: 0 }], {
                 duration: 120,
                 easing: 'ease-in',
                 fill: 'forwards',
               });
               a.onfinish = () => {
-                el.className = 'wse-ban';
+                element.className = 'wse-ban';
                 attempt(() => a.cancel());
               };
             } catch (_) {
-              el.className = 'wse-ban';
+              element.className = 'wse-ban';
             }
             if (ui.g && ui.g.wseBan) ui.g.wseBan.ms = 0;
           }
@@ -38,25 +44,31 @@ function cardSpring() {
   attempt(() =>
     new MutationObserver(ms => {
       for (const m of ms)
-        for (const n of m.addedNodes) {
-          if (n && n.nodeType === 1 && n.classList && n.classList.contains('chres') && n.parentNode === document.body) {
+        for (const node of m.addedNodes) {
+          if (
+            node &&
+            node.nodeType === 1 &&
+            node.classList &&
+            node.classList.contains('chres') &&
+            node.parentNode === document.body
+          ) {
             attempt(() => {
               const c = cur && cur();
-              if (c && c.type === 'ws' && n.dataset.gid === c.id) {
-                n.classList.add('wsres');
+              if (c && c.type === 'ws' && node.dataset.gid === c.id) {
+                node.classList.add('wsres');
                 /* the two figures are drawn one per frame; hold the solid card until both are in, then spring it */
-                const card = n.querySelector('.chrescard');
+                const card = node.querySelector('.chrescard');
                 if (card) {
-                  n.classList.add('wsrhold');
+                  node.classList.add('wsrhold');
                   let k = 0;
                   const chk = () => {
-                    if (!n.isConnected) return;
+                    if (!node.isConnected) return;
                     const pend = card.querySelector('.chrespair svg > [style*="display: none"]');
                     if (pend && ++k < 12) {
                       requestAnimationFrame(chk);
                       return;
                     }
-                    n.classList.remove('wsrhold');
+                    node.classList.remove('wsrhold');
                     card.style.animation = 'none';
                     void card.offsetWidth;
                     card.style.animation = '';
@@ -76,8 +88,8 @@ function noResignWhileWaiting() {
    * Speed round, my copy done, waiting for the other player: no Resign flag in the HUD. The bar
    * keeps Back, Nudge and How to play.
    */
-  wsOnHtml((html, g) => {
-    if (g.mode !== 'speed' || !html.includes('wsflagh')) return html;
+  wsOnHtml((html, game) => {
+    if (game.mode !== 'speed' || !html.includes('wsflagh')) return html;
     return html
       .replace(/<button class="wsflag wsflagh"[\s\S]*?<\/button>/, '')
       .replace('<div class="wgmid wsfh">', '<div class="wgmid">');
@@ -93,31 +105,31 @@ function firstTable() {
    * sits behind a property that keeps whatever D17 sets.
    */
   const fb = () => {
-    const W = innerWidth,
-      H = innerHeight,
-      sm = H < 600,
-      B = Math.round(Math.min(W - 20, H - 224)),
+    const screenWidth = innerWidth,
+      screenHeight = innerHeight,
+      sm = screenHeight < 600,
+      B = Math.round(Math.min(screenWidth - 20, screenHeight - 224)),
       top = sm ? 144 : 156,
-      l = Math.round((W - B) / 2),
+      l = Math.round((screenWidth - B) / 2),
       tt = top + B + 8,
-      T = Math.max(40, H - (sm ? 6 : 10) - tt);
+      T = Math.max(40, screenHeight - (sm ? 6 : 10) - tt);
     /* measured: board right under the HUD (156, or 144 on short screens), tray from 8 px under it to the bottom */
-    return `<div style="position:absolute;left:${l}px;top:${top}px;width:${B}px;height:${B}px;border-radius:18px;background:#A8723C"><div style="position:absolute;left:8px;top:8px;right:8px;bottom:8px;border-radius:11px;background:#FFF8E8"></div></div><div style="position:absolute;left:10px;top:${tt}px;width:${W - 20}px;height:${T}px;border-radius:16px;background:rgba(0,0,0,.2)"></div>`;
+    return `<div style="position:absolute;left:${l}px;top:${top}px;width:${B}px;height:${B}px;border-radius:18px;background:#A8723C"><div style="position:absolute;left:8px;top:8px;right:8px;bottom:8px;border-radius:11px;background:#FFF8E8"></div></div><div style="position:absolute;left:10px;top:${tt}px;width:${screenWidth - 20}px;height:${T}px;border-radius:16px;background:rgba(0,0,0,.2)"></div>`;
   };
   /* the bar and HUD as plain shapes too (measured: buttons at 16 / W-210 / W-160 / W-60, avatars 10 and W-78, the cap pill
  143 wide at the centre), so the cover never reads as a blank screen, on first open or on Rematch */
   const chrome = () => {
-    const W = innerWidth,
+    const screenWidth = innerWidth,
       c = (x, y, d, bg) =>
         `<div style="position:absolute;left:${x}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;background:${bg}"></div>`;
     return (
       c(16, 10, 44, 'rgba(0,0,0,.22)') +
-      c(W - 210, 10, 44, 'rgba(0,0,0,.22)') +
-      c(W - 160, 10, 44, 'rgba(0,0,0,.22)') +
-      c(W - 60, 10, 44, 'rgba(255,255,255,.22)') +
+      c(screenWidth - 210, 10, 44, 'rgba(0,0,0,.22)') +
+      c(screenWidth - 160, 10, 44, 'rgba(0,0,0,.22)') +
+      c(screenWidth - 60, 10, 44, 'rgba(255,255,255,.22)') +
       c(22, innerHeight < 600 ? 66 : 70, 44, 'rgba(255,255,255,.2)') +
-      c(W - 66, innerHeight < 600 ? 66 : 70, 44, 'rgba(255,255,255,.2)') +
-      `<div style="position:absolute;left:${Math.round(W / 2 - 72)}px;top:${innerHeight < 600 ? 66 : 70}px;width:143px;height:${innerHeight < 600 ? 28 : 32}px;border-radius:99px;background:rgba(255,214,10,.55)"></div>`
+      c(screenWidth - 66, innerHeight < 600 ? 66 : 70, 44, 'rgba(255,255,255,.2)') +
+      `<div style="position:absolute;left:${Math.round(screenWidth / 2 - 72)}px;top:${innerHeight < 600 ? 66 : 70}px;width:143px;height:${innerHeight < 600 ? 28 : 32}px;border-radius:99px;background:rgba(255,214,10,.55)"></div>`
     );
   };
   /*
@@ -131,45 +143,45 @@ function firstTable() {
   let OPENMODE = null;
   const om = e => {
     attempt(() => {
-      const b = e.target && e.target.closest && e.target.closest('[data-act=ws-play]');
-      if (b) OPENMODE = b.dataset.v === 'speed' ? 'speed' : 'race';
+      const button = e.target && e.target.closest && e.target.closest('[data-act=ws-play]');
+      if (button) OPENMODE = button.dataset.v === 'speed' ? 'speed' : 'race';
     });
   };
   document.addEventListener('pointerdown', om, { capture: true, passive: true });
   document.addEventListener('click', om, { capture: true, passive: true });
   const lobRec = () => {
     try {
-      const w = document.querySelector('#view>.wgw.ws.wsc');
+      const element = document.querySelector('#view>.wgw.ws.wsc');
       if (
-        !w ||
-        !(w.dataset.st === 'ready' || w.dataset.st === 'spre') ||
+        !element ||
+        !(element.dataset.st === 'ready' || element.dataset.st === 'spre') ||
         (window.StagedOpen && (StagedOpen.run || StagedOpen.pre))
       )
         return;
-      const ov = w.querySelector('.wsover'),
-        b = w.querySelector('.ws-board');
-      if (!ov || !b || ov.querySelector('.wsrd.on') || !ov.querySelector('[data-act=ws-ready],[data-act=ws-go]'))
+      const ov = element.querySelector('.wsover'),
+        box = element.querySelector('.ws-board');
+      if (!ov || !box || ov.querySelector('.wsrd.on') || !ov.querySelector('[data-act=ws-ready],[data-act=ws-go]'))
         return;
-      const k = innerWidth + 'x' + innerHeight + (w.dataset.st === 'spre' ? 's' : 'r');
+      const k = innerWidth + 'x' + innerHeight + (element.dataset.st === 'spre' ? 's' : 'r');
       if (LOB[k] && LOB[k].t > Date.now() - 6e4) return;
-      const r = b.getBoundingClientRect();
+      const rect = box.getBoundingClientRect();
       const html = ov.outerHTML.replace(/\sdata-[a-z-]+="[^"]*"/g, '');
       // keep ids: the faces' gradients are url(#id) inside the same svg
       if (html.length > 20000) return;
       LOB[k] = {
         t: Date.now(),
-        B: Math.round(r.width),
-        ws: (w.getAttribute('style') || '').replace(/height:[^;]*;?/, ''),
-        bs: b.getAttribute('style') || '',
+        B: Math.round(rect.width),
+        ws: (element.getAttribute('style') || '').replace(/height:[^;]*;?/, ''),
+        bs: box.getAttribute('style') || '',
         html,
       };
       Saved.set(LK, JSON.stringify(LOB));
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   };
-  wsOnDraw(g => {
-    if (g && g.status === 'active') {
+  wsOnDraw(game => {
+    if (game && game.status === 'active') {
       const go = () => lobRec();
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 });
       else setTimeout(go, 600);
@@ -183,20 +195,20 @@ function firstTable() {
   /* the staged open only runs for a new game (from the sheet) or a Rematch, so the scene under it is always the ready card */
   const lobby = h => {
     try {
-      let g = null;
-      attempt(() => (g = cur()));
-      if (!g || g.type !== 'ws') g = {};
-      const m = h.match(/left:(\d+)px;top:(\d+)px;width:(\d+)px;height:\d+px;border-radius:18px/),
-        u = h.match(/left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px;border-radius:16px/);
-      if (!m) return '';
-      const [l, t, B] = [m[1], m[2], m[3]].map(Number),
-        cw = Math.round(B * 0.864),
+      let game = null;
+      attempt(() => (game = cur()));
+      if (!game || game.type !== 'ws') game = {};
+      const match = h.match(/left:(\d+)px;top:(\d+)px;width:(\d+)px;height:\d+px;border-radius:18px/),
+        found = h.match(/left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px;border-radius:16px/);
+      if (!match) return '';
+      const [l, t, boardSize] = [match[1], match[2], match[3]].map(Number),
+        innerWidthNow = Math.round(boardSize * 0.864),
         ch = 246,
-        cx = Math.round(l + (B - cw) / 2),
-        cy = Math.round(t + (B - ch) / 2),
-        mid = cx + cw / 2;
-      const box = (x, y, w, hh, r, bg, ex) =>
-        `<div style="position:absolute;left:${Math.round(x)}px;top:${Math.round(y)}px;width:${Math.round(w)}px;height:${Math.round(hh)}px;border-radius:${r};background:${bg};${ex || ''}"></div>`;
+        cx = Math.round(l + (boardSize - innerWidthNow) / 2),
+        cy = Math.round(t + (boardSize - ch) / 2),
+        mid = cx + innerWidthNow / 2;
+      const box = (x, y, w, height, r, bg, ex) =>
+        `<div style="position:absolute;left:${Math.round(x)}px;top:${Math.round(y)}px;width:${Math.round(w)}px;height:${Math.round(height)}px;border-radius:${r};background:${bg};${ex || ''}"></div>`;
       let mode = 'race';
       attempt(() => {
         const c = cur();
@@ -204,65 +216,65 @@ function firstTable() {
         else if (c && c.type === 'ws') mode = c.mode === 'speed' ? 'speed' : 'race';
         else if (OPENMODE) mode = OPENMODE;
       });
-      let C = LOB[innerWidth + 'x' + innerHeight + (mode === 'speed' ? 's' : 'r')];
+      let savedLayout = LOB[innerWidth + 'x' + innerHeight + (mode === 'speed' ? 's' : 'r')];
       /* no recorded card at this size yet (a phone's very first game): the same markup the game writes, built here */
-      if (!C || C.B !== B) {
+      if (!savedLayout || savedLayout.B !== boardSize) {
         try {
-          const op = other(me),
+          const opponent = other(me),
             one = p =>
               `<span class="wsrd ${p}"><i class="chface">${CH.mini(p, '')}</i><em>${p === me ? 'You' : esc(nm(p))}</em><b>${mode === 'speed' ? 'Not started' : 'Not yet'}</b></span>`;
           let cv = '';
           attempt(() => (cv = WordSearchLayout.colVars()));
-          C = {
-            B,
-            ws: `--B:${B}px;${cv}`,
+          savedLayout = {
+            B: boardSize,
+            ws: `--B:${boardSize}px;${cv}`,
             bs: '',
             html:
               mode === 'speed'
-                ? `<div class="wsover"><h3>Speed round</h3><div class="wsrdrow">${one(me)}<u aria-hidden="true">VS</u>${one(op)}</div><button class="btn wgbtn">Start my clock</button></div>`
-                : `<div class="wsover"><h3>${(g.words || []).length || 8} hidden words</h3><div class="wsrdrow">${one(me)}<u aria-hidden="true">VS</u>${one(op)}</div><button class="btn wgbtn">I’m ready</button></div>`,
+                ? `<div class="wsover"><h3>Speed round</h3><div class="wsrdrow">${one(me)}<u aria-hidden="true">VS</u>${one(opponent)}</div><button class="btn wgbtn">Start my clock</button></div>`
+                : `<div class="wsover"><h3>${(game.words || []).length || 8} hidden words</h3><div class="wsrdrow">${one(me)}<u aria-hidden="true">VS</u>${one(opponent)}</div><button class="btn wgbtn">I’m ready</button></div>`,
           };
         } catch (_) {
-          C = null;
+          savedLayout = null;
         }
       }
-      if (C && C.B === B) {
-        let html = C.html;
-        const nw = (g.words || []).length;
-        if (nw) html = html.replace(/<h3>\d+ hidden words<\/h3>/, `<h3>${nw} hidden words</h3>`);
-        return `<div class="navclone" style="position:absolute;inset:0;pointer-events:none"><div class="wgw ws wsc" data-st="ready" style="${C.ws};position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;background:none"><div class="ws-board pre" style="${C.bs};position:absolute;left:${l}px;top:${t}px;width:${B}px;height:${B}px;margin:0;background:none;box-shadow:none">${html}</div></div></div>`;
+      if (savedLayout && savedLayout.B === boardSize) {
+        let html = savedLayout.html;
+        const wordCount = (game.words || []).length;
+        if (wordCount) html = html.replace(/<h3>\d+ hidden words<\/h3>/, `<h3>${wordCount} hidden words</h3>`);
+        return `<div class="navclone" style="position:absolute;inset:0;pointer-events:none"><div class="wgw ws wsc" data-st="ready" style="${savedLayout.ws};position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;background:none"><div class="ws-board pre" style="${savedLayout.bs};position:absolute;left:${l}px;top:${t}px;width:${boardSize}px;height:${boardSize}px;margin:0;background:none;box-shadow:none">${html}</div></div></div>`;
       }
       let o =
         box(
           cx,
           cy,
-          cw,
+          innerWidthNow,
           ch,
           '20px',
           '#FFFAEE',
           'border:3px solid #3A2410;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.35)',
         ) +
-        `<div style="position:absolute;left:${cx}px;top:${cy + 15}px;width:${cw}px;text-align:center;font:800 1.35rem var(--display,system-ui);color:#3A2410">${(g.words || []).length || 8} hidden words</div>` +
+        `<div style="position:absolute;left:${cx}px;top:${cy + 15}px;width:${innerWidthNow}px;text-align:center;font:800 1.35rem var(--display,system-ui);color:#3A2410">${(game.words || []).length || 8} hidden words</div>` +
         box(mid - 98, cy + 55, 60, 60, '50%', '#F1E6D0') +
         box(mid + 38, cy + 55, 60, 60, '50%', '#F1E6D0') +
-        box(cx + 17, cy + 178, cw - 34, 49, '99px', '#FFD60A') +
-        `<div style="position:absolute;left:${cx}px;top:${cy + 193}px;width:${cw}px;text-align:center;font:900 15px/19px var(--body,system-ui);color:#3A2E00">I’m ready</div>`;
+        box(cx + 17, cy + 178, innerWidthNow - 34, 49, '99px', '#FFD60A') +
+        `<div style="position:absolute;left:${cx}px;top:${cy + 193}px;width:${innerWidthNow}px;text-align:center;font:900 15px/19px var(--body,system-ui);color:#3A2E00">I’m ready</div>`;
       attempt(() => {
         const lab = (x, tx) =>
           `<div style="position:absolute;left:${Math.round(x - 48)}px;top:${cy + 121}px;width:96px;text-align:center;font:800 12px system-ui;color:#3A2410">${esc(tx)}</div>`;
         o += lab(mid - 68, 'You') + lab(mid + 68, nm(other(me)));
       });
-      if (0 && u) {
-        const [ul, ut, uw, uh] = [u[1], u[2], u[3], u[4]].map(Number),
+      if (0 && found) {
+        const [ul, ut, uw, uh] = [found[1], found[2], found[3], found[4]].map(Number),
           ph = uh < 100 ? 26 : 40,
           gap = ph < 30 ? 4 : 7,
           rows = Math.max(1, Math.min(3, Math.floor((uh - 8 + gap) / (ph + gap)))),
-          n = (g.words || []).length || 8,
-          per = Math.ceil(n / rows),
+          wordCount = (game.words || []).length || 8,
+          per = Math.ceil(wordCount / rows),
           pw = Math.min(ph < 30 ? 62 : 110, (uw - 20) / per - 12),
           ev = (uh - rows * ph) / (rows + 1);
         for (let r = 0, k = 0; r < rows; r++) {
-          const c = Math.min(per, n - k);
+          const c = Math.min(per, wordCount - k);
           k += c;
           const x0 = ul + (uw - (c * pw + (c - 1) * 12)) / 2;
           for (let i = 0; i < c; i++)
@@ -275,10 +287,10 @@ function firstTable() {
     }
   };
   attempt(() => {
-    const S = G.ws.stage;
-    if (S) {
-      let inner = S.scene;
-      Object.defineProperty(S, 'scene', {
+    const stage = G.ws.stage;
+    if (stage) {
+      let inner = stage.scene;
+      Object.defineProperty(stage, 'scene', {
         configurable: true,
         enumerable: true,
         set(f) {
@@ -304,7 +316,7 @@ function startMyClock() {
    * notes and buzz) on the blank paper, and the clock starts at GO, not on the tap. A render during
    * the count keeps it (re-attached).
    */
-  let CD = null;
+  let countdown = null;
   const vib = p => {
     navigator.vibrate(p);
   };
@@ -319,34 +331,34 @@ function startMyClock() {
         ],
         { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' },
       );
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   };
   function attach() {
-    if (!CD) return null;
+    if (!countdown) return null;
     const c = cur();
-    if (!c || c.id !== CD.id || route.screen !== 'game') {
-      CD = null;
+    if (!c || c.id !== countdown.id || route.screen !== 'game') {
+      countdown = null;
       return null;
     }
-    let el = document.getElementById('ws-cd3');
-    if (el) return el;
-    const ov = document.querySelector('#view .wgw.ws .wsover');
-    if (!ov) return null;
-    const d = document.createElement('div');
-    d.className = 'wscd wscd2';
-    d.innerHTML = `<b id="ws-cd3"></b><span>${(c.words || []).length} words · your clock</span>`;
-    ov.replaceWith(d);
+    let element = document.getElementById('ws-cd3');
+    if (element) return element;
+    const box = document.querySelector('#view .wgw.ws .wsover');
+    if (!box) return null;
+    const layer = document.createElement('div');
+    layer.className = 'wscd wscd2';
+    layer.innerHTML = `<b id="ws-cd3"></b><span>${(c.words || []).length} words · your clock</span>`;
+    box.replaceWith(layer);
     return document.getElementById('ws-cd3');
   }
   function loop() {
-    if (!CD) return;
-    const el = attach();
-    const left = CD.at - performance.now();
+    if (!countdown) return;
+    const element = attach();
+    const left = countdown.at - performance.now();
     if (left <= 0) {
-      const c = CD;
-      CD = null;
+      const c = countdown;
+      countdown = null;
       playEffect('coin', { pitch: 1.25 });
       playEffect('whoosh', { vol: 0.5 });
       vib([30, 40, 60]);
@@ -354,10 +366,10 @@ function startMyClock() {
       return;
     }
     const k = String(Math.ceil(left / 1000));
-    if (el && el.dataset.k !== k) {
-      el.dataset.k = k;
-      el.textContent = k;
-      punch(el);
+    if (element && element.dataset.k !== k) {
+      element.dataset.k = k;
+      element.textContent = k;
+      punch(element);
       const pt = k === '3' ? 1 : k === '2' ? 1.12 : 1.26;
       playEffect('tok', { pitch: pt });
       playEffect('tick', { pitch: pt });
@@ -366,26 +378,26 @@ function startMyClock() {
     requestAnimationFrame(loop);
   }
   const act0 = G.ws.act;
-  G.ws.act = function (a, t, g) {
-    if (a === 'ws-go' && g && g.mode === 'speed' && !practice && !((g.times || {})[me] || {}).start) {
-      if (CD) return;
+  G.ws.act = function (action, t, game) {
+    if (action === 'ws-go' && game && game.mode === 'speed' && !practice && !((game.times || {})[me] || {}).start) {
+      if (countdown) return;
       const self = this,
         args = arguments;
-      CD = { id: g.id, at: performance.now() + 3000, go: () => act0.apply(self, args) };
+      countdown = { id: game.id, at: performance.now() + 3000, go: () => act0.apply(self, args) };
       requestAnimationFrame(loop);
       playEffect('tap');
       vib(20);
       return;
     }
     /* a double tap on I'm ready must not land on "Start without" (same spot) and start the game alone */
-    if (a === 'ws-clock' && g) {
-      const r = (g.ready || {})[me] || 0;
+    if (action === 'ws-clock' && game) {
+      const r = (game.ready || {})[me] || 0;
       if (r && Date.now() + (window.clockOffset || 0) - r < 1600) return;
     }
     return act0.apply(this, arguments);
   };
   wsOnDraw(() => {
-    if (CD) attach();
+    if (countdown) attach();
   });
 }
 
@@ -399,18 +411,18 @@ function loneTap() {
     at = 0;
   setInterval(() => {
     const s = ui.g ? ui.g.wsStart : null,
-      t = performance.now();
+      now = performance.now();
     if (s == null || drag) {
       last = s;
-      at = t;
+      at = now;
       return;
     }
     if (s !== last) {
       last = s;
-      at = t;
+      at = now;
       return;
     }
-    if (t - at > 3500) {
+    if (now - at > 3500) {
       const g = cur();
       if (!g || g.type !== 'ws' || route.screen !== 'game') return;
       ui.g.wsStart = null;
@@ -430,10 +442,10 @@ function pageMarks() {
    * tagged while the open cover is up so it never plays its own fade-in after the cover hands over.
    */
   const tagBar = () => {
-    const b = document.querySelector('.bar.gbar');
-    if (!b) return;
+    const element = document.querySelector('.bar.gbar');
+    if (!element) return;
     const on = !!document.querySelector('#view>.wgw.ws');
-    if (b.classList.contains('wsbar') !== on) b.classList.toggle('wsbar', on);
+    if (element.classList.contains('wsbar') !== on) element.classList.toggle('wsbar', on);
   };
   around(render, (next, ...args) => {
     const r = next(...args);
@@ -446,7 +458,7 @@ function pageMarks() {
   let coverOn = false,
     offAt = -1e9;
   const tagCard = () => {
-    document.querySelectorAll('#view .wsover:not(.wsnoin)').forEach(e => e.classList.add('wsnoin'));
+    document.querySelectorAll('#view .wsover:not(.wsnoin)').forEach(element => element.classList.add('wsnoin'));
   };
   const loop = () => {
     if (!coverOn) return;
@@ -456,14 +468,14 @@ function pageMarks() {
   attempt(() =>
     new MutationObserver(ms => {
       for (const m of ms) {
-        for (const n of m.addedNodes)
-          if (n && n.id === 'gnstgc') {
+        for (const node of m.addedNodes)
+          if (node && node.id === 'gnstgc') {
             coverOn = true;
             tagCard();
             requestAnimationFrame(loop);
           }
-        for (const n of m.removedNodes)
-          if (n && n.id === 'gnstgc') {
+        for (const removedNode of m.removedNodes)
+          if (removedNode && removedNode.id === 'gnstgc') {
             tagCard();
             coverOn = false;
             offAt = performance.now();
@@ -482,11 +494,11 @@ function pageMarks() {
 function hintTaken() {
   /* when the other player takes your hinted word and the hint comes back, say so (capsule + soft ding) */
   const HS = {};
-  wsOnDraw(g => {
-    if (g && g.type === 'ws' && g.status === 'active' && g.mode !== 'speed') {
-      const st = WordSearchStart.hintState(g),
-        pv = HS[g.id];
-      HS[g.id] = st;
+  wsOnDraw(game => {
+    if (game && game.type === 'ws' && game.status === 'active' && game.mode !== 'speed') {
+      const st = WordSearchStart.hintState(game),
+        pv = HS[game.id];
+      HS[game.id] = st;
       if (pv && pv !== 'new' && st === 'new') {
         wsMsg('Your hint is back', 'say', 2000);
         playEffect('ding', { vol: 0.7, pitch: 1.2 });

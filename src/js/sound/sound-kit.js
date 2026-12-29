@@ -6,76 +6,76 @@
  */
 (function () {
   if (window.SoundKit) return;
-  const K = (window.SoundKit = { vol: 1, muted: () => false });
+  const soundKit = (window.SoundKit = { vol: 1, muted: () => false });
   const getAC = () => {
     try {
-      return (K.ac && K.ac()) || sharedAudio();
+      return (soundKit.ac && soundKit.ac()) || sharedAudio();
     } catch (_) {
       return null;
     }
   };
   /* one master chain per audio context: gentle top cut + a soft compressor so nothing ever gets sharp or loud */
-  const bus = A => {
-    if (A.soundKitOut) return A.soundKitOut;
-    const lp = A.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 5200;
-    lp.Q.value = 0.5;
-    const cp = A.createDynamicsCompressor();
-    cp.threshold.value = -16;
-    cp.knee.value = 12;
-    cp.ratio.value = 4;
-    cp.attack.value = 0.004;
-    cp.release.value = 0.18;
-    const g = A.createGain();
-    g.gain.value = 0.9;
-    lp.connect(cp).connect(g).connect(A.destination);
-    return (A.soundKitOut = lp);
+  const bus = audio => {
+    if (audio.soundKitOut) return audio.soundKitOut;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 5200;
+    filter.Q.value = 0.5;
+    const dynamicsCompressor = audio.createDynamicsCompressor();
+    dynamicsCompressor.threshold.value = -16;
+    dynamicsCompressor.knee.value = 12;
+    dynamicsCompressor.ratio.value = 4;
+    dynamicsCompressor.attack.value = 0.004;
+    dynamicsCompressor.release.value = 0.18;
+    const gain = audio.createGain();
+    gain.gain.value = 0.9;
+    filter.connect(dynamicsCompressor).connect(gain).connect(audio.destination);
+    return (audio.soundKitOut = filter);
   };
   /* building blocks */
-  const tone = (A, out, t, f, f2, d, v, type, atk) => {
-    const o = A.createOscillator(),
-      g = A.createGain();
-    o.type = type || 'sine';
-    o.frequency.setValueAtTime(f, t);
-    if (f2 && f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d * 0.7);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(v, t + (atk || 0.006));
-    g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-    o.connect(g).connect(out);
-    o.start(t);
-    o.stop(t + d + 0.03);
+  const tone = (audio, out, t, f, f2, d, v, type, atk) => {
+    const oscillator = audio.createOscillator(),
+      gain = audio.createGain();
+    oscillator.type = type || 'sine';
+    oscillator.frequency.setValueAtTime(f, t);
+    if (f2 && f2 !== f) oscillator.frequency.exponentialRampToValueAtTime(f2, t + d * 0.7);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(v, t + (atk || 0.006));
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    oscillator.connect(gain).connect(out);
+    oscillator.start(t);
+    oscillator.stop(t + d + 0.03);
   };
-  const air = (A, out, t, d, f, v, f2) => {
+  const air = (audio, out, t, d, f, v, f2) => {
     /* soft breath of air: lowpassed noise, slow rise and fall (never a hiss) */
-    const n = Math.floor(A.sampleRate * d),
-      C = A.soundKitNoises || (A.soundKitNoises = {});
-    const b =
-      C[n] ||
-      (C[n] = (() => {
-        const b = A.createBuffer(1, n, A.sampleRate),
-          c = b.getChannelData(0);
+    const n = Math.floor(audio.sampleRate * d),
+      soundKitNoises = audio.soundKitNoises || (audio.soundKitNoises = {});
+    const soundKitNoise =
+      soundKitNoises[n] ||
+      (soundKitNoises[n] = (() => {
+        const buffer = audio.createBuffer(1, n, audio.sampleRate),
+          samples = buffer.getChannelData(0);
         let l = 0;
         for (let i = 0; i < n; i++) {
           l = l * 0.86 + (Math.random() * 2 - 1) * 0.14;
-          c[i] = l * 3;
+          samples[i] = l * 3;
         }
-        return b;
+        return buffer;
       })());
-    const s = A.createBufferSource();
-    s.buffer = b;
-    const fl = A.createBiquadFilter();
-    fl.type = 'bandpass';
-    fl.Q.value = 0.9;
-    fl.frequency.setValueAtTime(f, t);
-    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d);
-    const g = A.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(v, t + d * 0.35);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-    s.connect(fl).connect(g).connect(out);
-    s.start(t);
-    s.stop(t + d + 0.02);
+    const source = audio.createBufferSource();
+    source.buffer = soundKitNoise;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 0.9;
+    filter.frequency.setValueAtTime(f, t);
+    if (f2) filter.frequency.exponentialRampToValueAtTime(f2, t + d);
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(v, t + d * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    source.connect(filter).connect(gain).connect(out);
+    source.start(t);
+    source.stop(t + d + 0.02);
   };
   const bubble = (A, o, t, p, big, v) =>
     tone(A, o, t, 520 * p, (big ? 880 : 760) * p, big ? 0.11 : 0.075, (v || 1) * 0.55);
@@ -102,7 +102,7 @@
   const notes = (A, o, t, fs, gap, d, v, type) =>
     fs.forEach((f, i) => tone(A, o, t + i * gap, f, 0, d, v, type || 'triangle', 0.008));
   /* the sounds. Each: (A, out, t, pitch) */
-  const S = {
+  const sounds = {
     tap: (A, o, t, p) => bubble(A, o, t, p, 0, 0.55),
     select: (A, o, t, p) => bubble(A, o, t, p * 1.12, 1, 0.6),
     tick: (A, o, t, p) => tone(A, o, t, 1500 * p, 1300 * p, 0.035, 0.12, 'sine', 0.002),
@@ -316,7 +316,7 @@
     },
   };
   /* haptic level for each sound (levels) */
-  K.lv = {
+  soundKit.lv = {
     tap: 'light',
     select: 'light',
     tick: 'light',
@@ -359,7 +359,7 @@
     drum: 'light',
   };
   /* old names -> kit (phone playEffect/playSound, TV L.sfx, own game synths) */
-  K.alias = {
+  soundKit.alias = {
     whoosh: 'throw',
     thwip: 'flick',
     splash: 'plop',
@@ -383,9 +383,9 @@
     make: 'score',
   };
 
-  K.names = Object.keys(S);
-  K.has = k => !!(S[k] || S[K.alias[k]]);
-  K.name = k => (S[k] ? k : K.alias[k] || null);
+  soundKit.names = Object.keys(sounds);
+  soundKit.has = k => !!(sounds[k] || sounds[soundKit.alias[k]]);
+  soundKit.name = k => (sounds[k] ? k : soundKit.alias[k] || null);
   /* scores in a row climb a gentle scale; knocks are never exactly the same twice */
   const RUN = { coin: 1, ding: 1, score: 1 },
     STEP = [1, 1.122, 1.26, 1.335, 1.498],
@@ -412,31 +412,34 @@
   };
   let lastK = '',
     lastT = 0;
-  K.play = function (k, o) {
-    o = o || {};
-    const n = K.name(k);
+  soundKit.play = function (k, options) {
+    options = options || {};
+    const n = soundKit.name(k);
     if (!n) return false;
     try {
-      if (K.muted()) return false;
-    } catch (e) {
-      report(e);
+      if (soundKit.muted()) return false;
+    } catch (error) {
+      report(error);
     }
-    const A = o.ac || getAC();
-    if (!A) return false;
-    if (A.state !== 'running') attempt(() => A.resume());
+    const audio = options.ac || getAC();
+    if (!audio) return false;
+    if (audio.state !== 'running') attempt(() => audio.resume());
     const now = performance.now();
     if (n === lastK && now - lastT < 45) return false;
     lastK = n;
     lastT = now; // same sound twice in one frame stacks into a harsh click
     try {
-      const out = A.createGain();
-      out.gain.value = Math.max(0, Math.min(1.6, (o.vol != null ? o.vol : 1) * K.vol * stepBack(n, now)));
-      out.connect(bus(A));
-      S[n](
-        A,
+      const out = audio.createGain();
+      out.gain.value = Math.max(
+        0,
+        Math.min(1.6, (options.vol != null ? options.vol : 1) * soundKit.vol * stepBack(n, now)),
+      );
+      out.connect(bus(audio));
+      sounds[n](
+        audio,
         out,
-        A.currentTime + 0.004 + (o.at || 0),
-        Math.max(0.4, Math.min(2.5, o.pitch ? o.pitch : shape(n, 1, now))),
+        audio.currentTime + 0.004 + (options.at || 0),
+        Math.max(0.4, Math.min(2.5, options.pitch ? options.pitch : shape(n, 1, now))),
       );
     } catch (_) {
       return false;

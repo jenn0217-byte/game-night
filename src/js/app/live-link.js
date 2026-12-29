@@ -35,13 +35,13 @@ const LiveLink = {
     };
   },
   /* A match that is opened again can be here before the connection is: the line starts as soon as it is there. */
-  open(S, line) {
+  open(state, line) {
     if (store.db) attempt(() => line(store.db));
-    else setTimeout(() => ARS?.S === S && LiveLink.open(S, line), 300);
+    else setTimeout(() => ARS?.S === state && LiveLink.open(state, line), 300);
   },
   /* the other phone left: with the end of the match in its last message this phone shows the result */
-  finish(S) {
-    if (S.final) setTimeout(() => ARS?.S === S && (S.over = true), 800);
+  finish(state) {
+    if (state.final) setTimeout(() => ARS?.S === state && (state.over = true), 800);
   },
   /* what both kinds of phone know at the start of a match */
   start: role => ({ role, sid: Math.floor(Math.random() * 1e9), seq: 0, out: [], seen: 0, last: 0, ot: 0, goAt: 0 }),

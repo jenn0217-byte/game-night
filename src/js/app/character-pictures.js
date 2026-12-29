@@ -10,13 +10,13 @@
   const off = (() => {
     try {
       if (/[?&]no3d\b/.test(location.search)) return true;
-      const c = document.createElement('canvas');
-      return !(c.getContext('webgl2') || c.getContext('webgl'));
+      const canvas = document.createElement('canvas');
+      return !(canvas.getContext('webgl2') || canvas.getContext('webgl'));
     } catch (_) {
       return true;
     }
   })();
-  let G = null,
+  let gamePlayers = null,
     loading = null;
   const done = new Map(),
     queue = [],
@@ -56,10 +56,10 @@
   /* while a new mood is being drawn, the same player's last picture stays up instead of an empty circle */
   const lastOf = new Map();
   const who = (look, kind) => kind + '|' + JSON.stringify(look || {});
-  const standIn = (src, vb, at, url) =>
+  const standIn = (src, viewBox, at, url) =>
     url
-      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" ${at} data-c3="1"><image href="${url}" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`
-      : blank(src, vb, at);
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(' ')}" ${at} data-c3="1"><image href="${url}" x="${viewBox[0]}" y="${viewBox[1]}" width="${viewBox[2]}" height="${viewBox[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`
+      : blank(src, viewBox, at);
   const MOOD = {
     cheer: {
       mouth: 'grin',
@@ -82,15 +82,15 @@
       loading ||
       (loading = import((window.models3dRoot || '/') + 'games/gn3d.js')
         .then(m => (m.canWebGL() ? m.init() : null))
-        .then(g => {
-          G = g;
-          if (!g) unpend();
+        .then(game => {
+          gamePlayers = game;
+          if (!game) unpend();
           else {
             flush();
             warm();
             pump();
           }
-          return g;
+          return game;
         })
         .catch(e => {
           console.warn('3D pictures off:', e && e.message);
@@ -117,22 +117,22 @@
       }
     }
   }
-  function showInWrapper(el, out) {
+  function showInWrapper(element, out) {
     const k = (/\sdata-c3k="([^"]+)"/.exec(out.slice(0, out.indexOf('>'))) || [])[1],
       u = (/<image[^>]*href="([^"]+)"/.exec(out) || [])[1];
     if (k) {
-      el.removeAttribute('data-c3w');
-      el.setAttribute('data-c3k', k);
-    } else if (u && /^data:image\/png/.test(u)) putInWrapper(el, u);
+      element.removeAttribute('data-c3w');
+      element.setAttribute('data-c3k', k);
+    } else if (u && /^data:image\/png/.test(u)) putInWrapper(element, u);
   }
   /* only the picture changes: a game may have given the wrapper its own place and size (the vans in Life) */
-  function putInWrapper(el, u) {
-    const im = el.querySelector('image');
-    if (!im) return;
-    im.setAttribute('href', u);
-    el.removeAttribute('data-c3w');
-    el.removeAttribute('data-c3k');
-    el.setAttribute('data-c3', '1');
+  function putInWrapper(element, u) {
+    const image = element.querySelector('image');
+    if (!image) return;
+    image.setAttribute('href', u);
+    element.removeAttribute('data-c3w');
+    element.removeAttribute('data-c3k');
+    element.setAttribute('data-c3', '1');
   }
   const hash = s => {
     let h = 2166136261;
@@ -143,36 +143,36 @@
     return (h >>> 0).toString(36);
   };
   function keyOf(look, mood, kind, vb) {
-    const L = G.look(look || {}),
+    const L = gamePlayers.look(look || {}),
       m = MOOD[mood || ''] || {};
     if (m.mouth) L.mouth = m.mouth;
     return { L, m, k: hash(JSON.stringify(L) + '|' + (m.anim || '') + '|' + kind) };
   }
   function warm() {
-    let lt = Date.now(),
+    let time = Date.now(),
       n = 0;
     addEventListener(
       'pointerdown',
       () => {
-        lt = Date.now();
+        time = Date.now();
       },
       { capture: true, passive: true },
     );
     const t = () => {
         n++;
         if (n > 90) return;
-        if (busy || queue.length || Date.now() - lt < 2500 || document.hidden || window.holdLazyPictures) {
+        if (busy || queue.length || Date.now() - time < 2500 || document.hidden || window.holdLazyPictures) {
           setTimeout(t, 1000);
           return;
         }
         attempt(() => {
-          const V = window.BotGames;
-          if (V && V.face) V.face();
+          const botGames = window.BotGames;
+          if (botGames && botGames.face) botGames.face();
         });
         setTimeout(t2, 1000);
       },
       t2 = () => {
-        if (busy || queue.length || Date.now() - lt < 2500 || document.hidden || window.holdLazyPictures) {
+        if (busy || queue.length || Date.now() - time < 2500 || document.hidden || window.holdLazyPictures) {
           setTimeout(t2, 1000);
           return;
         }
@@ -221,8 +221,8 @@
           CHg.full(p, 'happy');
         });
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   /* a character whose hair or clothes did not load is not kept as a picture; it is drawn a little later */
@@ -237,7 +237,7 @@
     }, 3000 * j.tries);
   }
   function pump() {
-    if (busy || !G || !queue.length) return;
+    if (busy || !gamePlayers || !queue.length) return;
     if (window.race3dShownAt && performance.now() - window.race3dShownAt < 1500) {
       setTimeout(pump, 1000);
       return;
@@ -246,7 +246,8 @@
     busy = true;
     const j = queue.shift();
     const run = () =>
-      G.preload({ c3: j.L })
+      gamePlayers
+        .preload({ c3: j.L })
         .then(whole => {
           if (!whole) {
             again(j);
@@ -259,7 +260,7 @@
             j.kind === 'full'
               ? { w, h, anim: j.m.anim, t: j.m.tf || j.m.t || 0, y0: -0.02, y1: 1.04 }
               : { w, h, frame: 'head', anim: j.m.anim === 'sulk' ? undefined : j.m.anim, t: j.m.t || 0 };
-          return G.snapshotSoon(ch, o);
+          return gamePlayers.snapshotSoon(ch, o);
         })
         .then(picture => {
           done.set(j.k, picture.toDataURL('image/png'));
@@ -289,28 +290,28 @@
         setTimeout(pump, 16);
       });
   }
-  function svgOf(src, vb, url) {
+  function svgOf(src, viewBox, url) {
     // same viewBox and root attributes as the 2D picture, the 3D picture standing on its bottom edge
-    const m = /^<svg\b([^>]*)>/.exec(src);
-    let at = m ? m[1].replace(/\s(viewBox|xmlns)="[^"]*"/g, '') : '';
+    const match = /^<svg\b([^>]*)>/.exec(src);
+    let at = match ? match[1].replace(/\s(viewBox|xmlns)="[^"]*"/g, '') : '';
     at = at.replace(/\sdata-c3k="[^"]*"/, '');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}"${at} data-c3="1"><image href="${url}" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(' ')}"${at} data-c3="1"><image href="${url}" x="${viewBox[0]}" y="${viewBox[1]}" width="${viewBox[2]}" height="${viewBox[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`;
   }
   const C3D = (window.C3D = {
     snap: (look, o) => {
-      if (off || !G) return Promise.resolve(null);
-      const c = { c3: G.look(look || {}) };
+      if (off || !gamePlayers) return Promise.resolve(null);
+      const c = { c3: gamePlayers.look(look || {}) };
       c.c3.mouth = 'grin';
-      return G.preload(c).then(() => G.snapshotSoon(c, o));
+      return gamePlayers.preload(c).then(() => gamePlayers.snapshotSoon(c, o));
     },
     /* a picture for a game that runs inside the app: the characters are already loaded here, so the game need not load them again */
-    still: (char, o) => load().then(g => (g ? g.preload(char).then(() => g.snapshotSoon(char, o)) : null)),
+    still: (char, o) => load().then(game => (game ? game.preload(char).then(() => game.snapshotSoon(char, o)) : null)),
     /* a face or a whole figure for a game that runs inside the app: drawn here once, then kept for every game */
     face: (look, mood, kind) =>
-      load().then(g => {
+      load().then(game => {
         const pk = pre(look, mood, kind),
           kept = saved(pk);
-        if (kept || !g) return kept || null;
+        if (kept || !game) return kept || null;
         const { L, m, k } = keyOf(look, mood, kind);
         if (done.has(k)) {
           save(pk, done.get(k));
@@ -329,78 +330,86 @@
       }),
     ver: 0,
     load,
-    ready: () => !!G,
+    ready: () => !!gamePlayers,
     /* fill the ready 3D pictures inside a tree that is not in the page yet (pump only reaches elements in the document) */
     fill(root) {
       try {
-        if (off || !G || !root || !root.querySelectorAll) return;
-        for (const el of [...root.querySelectorAll('[data-c3w]')]) {
-          const o = FL.get(el.getAttribute('data-c3w'));
-          if (o == null || !el.parentNode) continue;
-          if (el.getAttribute('data-ch') === 'img') showInWrapper(el, o);
-          else el.outerHTML = o;
+        if (off || !gamePlayers || !root || !root.querySelectorAll) return;
+        for (const element of [...root.querySelectorAll('[data-c3w]')]) {
+          const o = FL.get(element.getAttribute('data-c3w'));
+          if (o == null || !element.parentNode) continue;
+          if (element.getAttribute('data-ch') === 'img') showInWrapper(element, o);
+          else element.outerHTML = o;
         }
-        for (const el of [...root.querySelectorAll('[data-c3k]')]) {
-          const u = done.get(el.getAttribute('data-c3k'));
-          if (!u || !el.parentNode) continue;
-          if (el.getAttribute('data-ch') === 'img') {
-            putInWrapper(el, u);
+        for (const element of [...root.querySelectorAll('[data-c3k]')]) {
+          const u = done.get(element.getAttribute('data-c3k'));
+          if (!u || !element.parentNode) continue;
+          if (element.getAttribute('data-ch') === 'img') {
+            putInWrapper(element, u);
             continue;
           }
-          const vb = (el.getAttribute('viewBox') || '')
+          const vb = (element.getAttribute('viewBox') || '')
             .trim()
             .split(/[\s,]+/)
             .map(Number);
           if (vb.length !== 4 || vb.some(isNaN)) continue;
-          el.outerHTML = svgOf(el.outerHTML, vb, u);
+          element.outerHTML = svgOf(element.outerHTML, vb, u);
         }
-      } catch (e) {
-        console.warn('3D fill', e && e.message);
+      } catch (error) {
+        console.warn('3D fill', error && error.message);
       }
     },
     swap(src, look, mood, kind) {
       if (off || !src || typeof src !== 'string') return src;
-      const mv = /viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"/.exec(src);
-      if (!mv) return src;
-      const vb = mv.slice(1, 5).map(Number);
-      const rm = /^<svg\b([^>]*)>/.exec(src),
-        at = rm ? rm[1].replace(/\s(viewBox|xmlns|data-c3k|data-c3w)="[^"]*"/g, '') : '';
+      const match = /viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"/.exec(src);
+      if (!match) return src;
+      const viewBox = match.slice(1, 5).map(Number);
+      const found = /^<svg\b([^>]*)>/.exec(src),
+        at = found ? found[1].replace(/\s(viewBox|xmlns|data-c3k|data-c3w)="[^"]*"/g, '') : '';
       const pk = pre(look, mood, kind),
         sv = saved(pk);
-      if (!G) {
+      if (!gamePlayers) {
         load();
         if (sv) {
           lastOf.set(who(look, kind), sv);
-          return svgOf(src, vb, sv);
+          return svgOf(src, viewBox, sv);
         }
         // the same picture asked for again keeps its place in the line
         const waiting = pend.find(p => p.src === src && p.pk === pk),
           id = waiting ? waiting.id : 'w' + ++pid;
         if (!waiting) pend.push({ id, src, look, mood, kind, pk });
-        return standIn(src, vb, at + ` data-c3w="${id}"`, lastOf.get(who(look, kind)));
+        return standIn(src, viewBox, at + ` data-c3w="${id}"`, lastOf.get(who(look, kind)));
       }
-      let K;
+      let kit;
       try {
-        K = keyOf(look, mood, kind, vb);
+        kit = keyOf(look, mood, kind, viewBox);
       } catch (_) {
         return src;
       }
-      const u = done.get(K.k) || sv;
+      const u = done.get(kit.k) || sv;
       if (u) {
-        if (!done.has(K.k)) done.set(K.k, u);
+        if (!done.has(kit.k)) done.set(kit.k, u);
         lastOf.set(who(look, kind), u);
-        return svgOf(src, vb, u);
+        return svgOf(src, viewBox, u);
       }
-      if (!want.has(K.k)) {
-        want.add(K.k);
-        queue.push({ k: K.k, pk, L: K.L, m: K.m, kind, vb, fill: () => svgOf(src, vb, done.get(K.k)) });
+      if (!want.has(kit.k)) {
+        want.add(kit.k);
+        queue.push({
+          k: kit.k,
+          pk,
+          L: kit.L,
+          m: kit.m,
+          kind,
+          vb: viewBox,
+          fill: () => svgOf(src, viewBox, done.get(kit.k)),
+        });
         pump();
       }
-      return standIn(src, vb, at + ` data-c3k="${K.k}"`, lastOf.get(who(look, kind)));
+      return standIn(src, viewBox, at + ` data-c3k="${kit.k}"`, lastOf.get(who(look, kind)));
     },
   });
   load();
   setInterval(() => {
-    if (G && !document.hidden && document.querySelector('[data-c3k], [data-c3w]')) C3D.fill(document.body);
+    if (gamePlayers && !document.hidden && document.querySelector('[data-c3k], [data-c3w]')) C3D.fill(document.body);
   }, 1000);
 })();

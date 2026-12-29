@@ -113,8 +113,8 @@ for (let r = 0; r < BR; r++)
   for (let c = 0; c < BC; c++)
     HALL[r * BC + c] = !ROOMS.some(R => inRect(r, c, R)) && !inRect(r, c, CENTER) && !CLUE_VOID.has(r + '_' + c);
 const DOORS = {};
-ROOMS.forEach((R, i) =>
-  R.doors.forEach(([r, c]) => {
+ROOMS.forEach((room, i) =>
+  room.doors.forEach(([r, c]) => {
     (DOORS[r + '_' + c] = DOORS[r + '_' + c] || []).push(i);
   }),
 );
@@ -125,32 +125,32 @@ ROOMS.forEach((R, i) =>
 function clueReach(pos, roll, blocked) {
   return kqReach(pos, roll, blocked);
 }
-function clueReachFor(g) {
-  const mp = pawnPos(g, me);
-  const blocked = new Set(Object.values(g.tok).filter(v => v[0] === 'x' && v !== mp));
-  return clueReach(mp, g.roll, blocked);
+function clueReachFor(game) {
+  const mp = pawnPos(game, me);
+  const blocked = new Set(Object.values(game.tok).filter(v => v[0] === 'x' && v !== mp));
+  return clueReach(mp, game.roll, blocked);
 }
 let lastTap = { x: 0, y: 0 };
 document.addEventListener(
   'click',
-  e => {
-    lastTap = { x: e.clientX, y: e.clientY };
+  event => {
+    lastTap = { x: event.clientX, y: event.clientY };
   },
   true,
 );
 const CAT = { s: 'Suspects', w: 'Weapons', r: 'Rooms' },
   CAT1 = { s: 'Suspect', w: 'Weapon', r: 'Room' };
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-const cn = (g, id) => esc(g.cats[id[0]][+id.slice(1)]);
+const cn = (game, id) => esc(game.cats[id[0]][+id.slice(1)]);
 const shortN = n => String(n).replace(/^(Miss|Ms\.|Mrs\.|Mr\.|The|Colonel|Professor) /, '');
-const myPawn = (g, p) => g.who && g.who[p];
-const pawnPos = (g, p) => g.tok[myPawn(g, p)];
-const isOut = (g, p) => !!(g.out && g.out[p]);
+const myPawn = (game, p) => game.who && game.who[p];
+const pawnPos = (game, p) => game.tok[myPawn(game, p)];
+const isOut = (game, p) => !!(game.out && game.out[p]);
 /* every card this player has seen: their hand plus anything shown to them (by the other player or the Witness) */
-function clueKnown(g, p) {
+function clueKnown(game, p) {
   const k = {};
-  (g.hands[p] || []).forEach(c => (k[c] = 'Yours'));
-  (g.log || []).forEach(e => {
+  (game.hands[p] || []).forEach(c => (k[c] = 'Yours'));
+  (game.log || []).forEach(e => {
     if (e.by === p && e.card) k[e.card] = 'Shown';
   });
   return k;
@@ -161,45 +161,45 @@ const kqLS = (k, v) => {
   Saved.set(k, String(v));
   return 0;
 };
-function clueSeenAt(g) {
-  const v = kqLS('gn-clue-rev-' + g.id + '-' + me);
+function clueSeenAt(game) {
+  const v = kqLS('gn-clue-rev-' + game.id + '-' + me);
   return Math.max(v, ui.g.revSeen || 0);
 }
-function clueMarkSeen(g, at) {
+function clueMarkSeen(game, at) {
   ui.g.revSeen = Math.max(ui.g.revSeen || 0, at);
-  kqLS('gn-clue-rev-' + g.id + '-' + me, Math.max(at, kqLS('gn-clue-rev-' + g.id + '-' + me)));
+  kqLS('gn-clue-rev-' + game.id + '-' + me, Math.max(at, kqLS('gn-clue-rev-' + game.id + '-' + me)));
 }
-function clueUnseen(g) {
-  if (!g || !g.log) return null;
-  const e = g.log.find(x => x.by === me && x.card);
+function clueUnseen(game) {
+  if (!game || !game.log) return null;
+  const e = game.log.find(x => x.by === me && x.card);
   if (!e) return null;
-  return e.at > clueSeenAt(g) ? e : null;
+  return e.at > clueSeenAt(game) ? e : null;
 }
 /* suggestion scene + accusation envelope: each plays once per phone */
-function kqScene(g) {
-  const s = g && g.sug;
-  if (!s || !s.at) return null;
-  if (Math.max(kqLS('gn-clue-sc-' + g.id + '-' + me), ui.g.scSeen || 0) >= s.at) return null;
-  return s;
+function kqScene(game) {
+  const suggestion = game && game.sug;
+  if (!suggestion || !suggestion.at) return null;
+  if (Math.max(kqLS('gn-clue-sc-' + game.id + '-' + me), ui.g.scSeen || 0) >= suggestion.at) return null;
+  return suggestion;
 }
-function kqSceneSeen(g, at) {
+function kqSceneSeen(game, at) {
   ui.g.scSeen = at;
-  kqLS('gn-clue-sc-' + g.id + '-' + me, at);
+  kqLS('gn-clue-sc-' + game.id + '-' + me, at);
 }
-function kqAccU(g) {
-  const a = g && g.accs && g.accs[g.accs.length - 1];
+function kqAccU(game) {
+  const a = game && game.accs && game.accs[game.accs.length - 1];
   if (!a) return null;
-  if (Math.max(kqLS('gn-clue-ac-' + g.id + '-' + me), ui.g.acSeen || 0) >= a.at) return null;
+  if (Math.max(kqLS('gn-clue-ac-' + game.id + '-' + me), ui.g.acSeen || 0) >= a.at) return null;
   return a;
 }
-function kqAccSeen(g, at) {
+function kqAccSeen(game, at) {
   ui.g.acSeen = at;
-  kqLS('gn-clue-ac-' + g.id + '-' + me, at);
+  kqLS('gn-clue-ac-' + game.id + '-' + me, at);
 }
 /* next turn: skips a player who made a wrong accusation */
-function clueAdvance(g, outAdd) {
-  const o = Object.assign({}, g.out || {}, outAdd || {});
-  let nx = other(g.turn);
-  if (o[nx]) nx = g.turn;
-  return { turn: nx, turns: (g.turns || 0) + 1, pending: null, phase: 'roll', roll: null, moveFrom: null };
+function clueAdvance(game, outAdd) {
+  const o = Object.assign({}, game.out || {}, outAdd || {});
+  let nx = other(game.turn);
+  if (o[nx]) nx = game.turn;
+  return { turn: nx, turns: (game.turns || 0) + 1, pending: null, phase: 'roll', roll: null, moveFrom: null };
 }

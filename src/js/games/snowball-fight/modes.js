@@ -1,42 +1,42 @@
 /* modes */
-function sfMenu(g) {
-  const S = SnowballState;
-  if (!S) return;
-  if (S.unsub) {
-    attempt(() => S.unsub());
-    S.unsub = null;
+function sfMenu(game) {
+  const state = SnowballState;
+  if (!state) return;
+  if (state.unsub) {
+    attempt(() => state.unsub());
+    state.unsub = null;
   }
-  if (S.myDoc) {
-    attempt(() => S.myDoc.set({ gone: 1, lost: S.myLost, at: now() }));
-    S.myDoc = null;
+  if (state.myDoc) {
+    attempt(() => state.myDoc.set({ gone: 1, lost: state.myLost, at: now() }));
+    state.myDoc = null;
   }
-  S.mode = 'menu';
-  S.phase = 'menu';
-  S.balls = [];
-  S.fx = [];
-  S.mine = SF_START.map(([x, y]) => sfKid(x, y, true));
-  S.them = SF_START.map(([x, y]) => sfKid(SF.W - x, SF.H - y, false));
-  S.ui = null;
+  state.mode = 'menu';
+  state.phase = 'menu';
+  state.balls = [];
+  state.fx = [];
+  state.mine = SF_START.map(([x, y]) => sfKid(x, y, true));
+  state.them = SF_START.map(([x, y]) => sfKid(SF.W - x, SF.H - y, false));
+  state.ui = null;
   sfUI();
 }
-function sfSolo(g) {
-  const S = SnowballState;
-  if (!S) return;
-  S.mode = 'solo';
-  S.score = 0;
-  S.power = null;
+function sfSolo(game) {
+  const state = SnowballState;
+  if (!state) return;
+  state.mode = 'solo';
+  state.score = 0;
+  state.power = null;
   sfLevel(1);
 }
 function sfLevel(n) {
-  const S = SnowballState;
-  S.level = n;
-  S.gifts = [];
-  S.giftT = 0;
-  S.balls = [];
-  S.fx = [];
-  S.marks = [];
-  S.mine = SF_START.map(([x, y]) => sfKid(x, y, true));
-  S.sel = 0;
+  const state = SnowballState;
+  state.level = n;
+  state.gifts = [];
+  state.giftT = 0;
+  state.balls = [];
+  state.fx = [];
+  state.marks = [];
+  state.mine = SF_START.map(([x, y]) => sfKid(x, y, true));
+  state.sel = 0;
   const cnt = Math.min(12, 2 + n),
     them = [];
   let tries = 0;
@@ -60,102 +60,102 @@ function sfLevel(n) {
     K.cd = 2.4 + i * 0.45;
     K.mv = 5 + Math.random() * 3;
   });
-  S.them = them;
-  S.phase = 'level';
-  S.greetAt = n === 1 ? performance.now() : 0;
-  S.goAt = performance.now() + (n === 1 ? 3400 : 1900);
-  S.ui = null;
+  state.them = them;
+  state.phase = 'level';
+  state.greetAt = n === 1 ? performance.now() : 0;
+  state.goAt = performance.now() + (n === 1 ? 3400 : 1900);
+  state.ui = null;
   sfUI();
   sfSnd('lvl');
 }
-function sfLive(g) {
-  const S = SnowballState;
-  if (!S || !store.db || practice) return sfSolo(g);
-  S.mode = 'live';
-  S.myLost = (LiveScore.read(g.id) || { taken: 0 }).taken;
-  S.oppLost = 0;
-  S.opp = { here: false, t: 0, ready: false, seen: {}, lost: 0 };
-  S.th = [];
+function sfLive(game) {
+  const state = SnowballState;
+  if (!state || !store.db || practice) return sfSolo(game);
+  state.mode = 'live';
+  state.myLost = (LiveScore.read(game.id) || { taken: 0 }).taken;
+  state.oppLost = 0;
+  state.opp = { here: false, t: 0, ready: false, seen: {}, lost: 0 };
+  state.th = [];
   sfRound();
-  S.phase = 'lobby';
-  S.myDoc = LiveLink.doc(store.db.doc(sfLivePath(g.id, me)));
+  state.phase = 'lobby';
+  state.myDoc = LiveLink.doc(store.db.doc(sfLivePath(game.id, me)));
   attempt(
     () =>
-      (S.unsub = store.db.doc(sfLivePath(g.id, other(me))).onSnapshot(
+      (state.unsub = store.db.doc(sfLivePath(game.id, other(me))).onSnapshot(
         s => {
           const d = s.exists ? s.data() : null;
-          if (d && SnowballState === S) sfOnOpp(d);
+          if (d && SnowballState === state) sfOnOpp(d);
         },
         () => {},
       )),
   );
   sfSend(true);
-  if (g.status === 'active' && !(g.bb && g.bb.in && g.bb.in[me])) upd(g, { bb: { in: { [me]: 1 } } });
-  S.ui = null;
+  if (game.status === 'active' && !(game.bb && game.bb.in && game.bb.in[me])) upd(game, { bb: { in: { [me]: 1 } } });
+  state.ui = null;
   sfUI();
 }
 function sfRound() {
-  const S = SnowballState;
-  S.gifts = [];
-  S.power = null;
-  S.giftT = 0;
-  S.balls = [];
-  S.fx = [];
-  S.marks = [];
-  S.mine = SF_START.map(([x, y]) => sfKid(x, y, true));
-  S.them = SF_START.map(([x, y]) => sfKid(SF.W - x, SF.H - y, false));
-  S.sel = 0;
-  S.phase = 'count';
-  S.goAt = performance.now() + 3000;
-  S.ui = null;
+  const state = SnowballState;
+  state.gifts = [];
+  state.power = null;
+  state.giftT = 0;
+  state.balls = [];
+  state.fx = [];
+  state.marks = [];
+  state.mine = SF_START.map(([x, y]) => sfKid(x, y, true));
+  state.them = SF_START.map(([x, y]) => sfKid(SF.W - x, SF.H - y, false));
+  state.sel = 0;
+  state.phase = 'count';
+  state.goAt = performance.now() + 3000;
+  state.ui = null;
   sfUI();
-  S.dirty = true;
+  state.dirty = true;
 }
 /* live: each phone owns its own three kids; the other phone's throws fly here and this phone decides if its kids are hit */
 function sfSend(force) {
-  const S = SnowballState;
-  if (!S || !S.myDoc) return;
-  const n = performance.now();
-  if (!force && n - S.lastSend < (S.dirty ? 95 : 450)) return;
-  S.lastSend = n;
-  S.dirty = false;
-  S.myDoc
+  const state = SnowballState;
+  if (!state || !state.myDoc) return;
+  const time = performance.now();
+  if (!force && time - state.lastSend < (state.dirty ? 95 : 450)) return;
+  state.lastSend = time;
+  state.dirty = false;
+  state.myDoc
     .set({
-      k: S.mine.map(K => [
+      k: state.mine.map(K => [
         +K.x.toFixed(2),
         +K.y.toFixed(2),
         K.hits,
         K.down,
-        K.chg ? 2 : n - K.throwT < 260 ? 3 : K.moving ? 1 : 0,
+        K.chg ? 2 : time - K.throwT < 260 ? 3 : K.moving ? 1 : 0,
         +K.charge.toFixed(2),
         K.fx,
       ]),
-      th: S.th.slice(-8),
-      gf: (S.gifts || []).map(g => [+g.x.toFixed(1), +g.y.toFixed(1), g.k]),
-      lost: S.myLost,
+      th: state.th.slice(-8),
+      gf: (state.gifts || []).map(gift => [+gift.x.toFixed(1), +gift.y.toFixed(1), gift.k]),
+      lost: state.myLost,
       ready: 1,
-      ph: S.phase,
+      ph: state.phase,
       at: now(),
     })
     .catch(() => {});
 }
-function sfOnOpp(d) {
-  const S = SnowballState,
-    O = S.opp,
-    n = performance.now();
-  if (d.gone) {
-    O.here = false;
+function sfOnOpp(packet) {
+  const state = SnowballState,
+    rival = state.opp,
+    now = performance.now();
+  if (packet.gone) {
+    rival.here = false;
     return;
   }
-  O.here = true;
-  O.t = n;
-  O.ready = !!d.ready;
-  O.ph = d.ph;
+  rival.here = true;
+  rival.t = now;
+  rival.ready = !!packet.ready;
+  rival.ph = packet.ph;
   // they came back in the middle of a round: it starts again for both
-  if (d.ph === 'lobby' && S.phase === 'play') sfRound();
-  S.oppGifts = (d.gf || []).map(([x, y, k]) => ({ x: SF.W - x, y: SF.H - y, k }));
-  (d.k || []).forEach((a, i) => {
-    const K = S.them[i];
+  if (packet.ph === 'lobby' && state.phase === 'play') sfRound();
+  state.oppGifts = (packet.gf || []).map(([x, y, k]) => ({ x: SF.W - x, y: SF.H - y, k }));
+  (packet.k || []).forEach((a, i) => {
+    const K = state.them[i];
     if (!K) return;
     K.tx = SF.W - a[0];
     K.ty = SF.H - a[1];
@@ -165,27 +165,27 @@ function sfOnOpp(d) {
       K.seen = 1;
     }
     if (a[2] > K.hits) {
-      K.hitT = n;
+      K.hitT = now;
       K.stun = SF.STUN;
     }
     K.hits = a[2];
     if (a[3] && !K.down) {
       K.down = 1;
-      K.downT = n;
+      K.downT = now;
       sfSnd('down');
     }
     if (!a[3]) K.down = 0;
     K.chg = a[4] === 2;
     K.charge = a[5] || 0;
-    if (a[4] === 3 && n - K.throwT > 400) K.throwT = n;
+    if (a[4] === 3 && now - K.throwT > 400) K.throwT = now;
     K.moving = a[4] === 1;
     K.fx = -a[6];
   });
-  (d.th || []).forEach(b => {
-    if (O.seen[b.i]) return;
-    O.seen[b.i] = 1;
-    if (S.phase !== 'play') return;
-    S.balls.push({
+  (packet.th || []).forEach(b => {
+    if (rival.seen[b.i]) return;
+    rival.seen[b.i] = 1;
+    if (state.phase !== 'play') return;
+    state.balls.push({
       x0: SF.W - b.x0,
       y0: SF.H - b.y0,
       tx: SF.W - b.tx,
@@ -198,332 +198,349 @@ function sfOnOpp(d) {
     });
     sfSnd('throw');
   });
-  if ((d.lost || 0) > S.oppLost) {
-    S.oppLost = d.lost;
-    if (S.phase === 'play' || S.phase === 'count') sfRoundEnd(true);
+  if ((packet.lost || 0) > state.oppLost) {
+    state.oppLost = packet.lost;
+    if (state.phase === 'play' || state.phase === 'count') sfRoundEnd(true);
   }
 }
 function sfRoundEnd(iWon) {
-  const S = SnowballState;
-  S.phase = 'rend';
-  S.rendAt = performance.now() + 2800;
-  S.rendWin = iWon;
-  S.ui = null;
+  const state = SnowballState;
+  state.phase = 'rend';
+  state.rendAt = performance.now() + 2800;
+  state.rendWin = iWon;
+  state.ui = null;
   sfUI();
   if (iWon) {
     hitFeel('light');
   }
 }
 /* the game clock */
-function sfStep(dt, T) {
-  const S = SnowballState,
-    g = cur();
-  if (!S || !g || g.type !== 'bb') return;
-  if (S.mode === 'live' && g.status === 'done' && S.phase !== 'over') {
-    S.phase = 'over';
-    S.ui = null;
+function sfStep(dt, THREE) {
+  const state = SnowballState,
+    game = cur();
+  if (!state || !game || game.type !== 'bb') return;
+  if (state.mode === 'live' && game.status === 'done' && state.phase !== 'over') {
+    state.phase = 'over';
+    state.ui = null;
     sfUI();
   }
-  if (S.phase === 'lobby') {
-    const O = S.opp;
-    if (O.here && O.ready && T - O.t < 6000 && O.ph !== 'over') {
-      S.phase = 'count';
-      S.goAt = T + 3000;
-      S.ui = null;
+  if (state.phase === 'lobby') {
+    const rival = state.opp;
+    if (rival.here && rival.ready && THREE - rival.t < 6000 && rival.ph !== 'over') {
+      state.phase = 'count';
+      state.goAt = THREE + 3000;
+      state.ui = null;
       sfUI();
     }
   }
-  if ((S.phase === 'level' || S.phase === 'count') && T >= S.goAt) {
-    S.phase = 'play';
-    S.ui = null;
+  if ((state.phase === 'level' || state.phase === 'count') && THREE >= state.goAt) {
+    state.phase = 'play';
+    state.ui = null;
     sfUI();
   }
-  if (S.phase === 'rend' && T >= S.rendAt) {
-    if (S.myLost >= SF.WIN || S.oppLost >= SF.WIN) {
-      S.phase = 'over';
-      S.ui = null;
+  if (state.phase === 'rend' && THREE >= state.rendAt) {
+    if (state.myLost >= SF.WIN || state.oppLost >= SF.WIN) {
+      state.phase = 'over';
+      state.ui = null;
       sfUI();
-      if (!S.reported) {
-        S.reported = 1;
-        const sc = { [me]: S.oppLost, [other(me)]: S.myLost };
-        if (S.myLost >= SF.WIN && S.oppLost >= SF.WIN) {
-          if (me === 'p1') upd(g, { status: 'done', winner: 'tie', bb: { score: sc } });
-        } else if (S.myLost >= SF.WIN) upd(g, { status: 'done', winner: other(me), bb: { score: sc } });
-        else LiveScore.settle(S, g, { status: 'done', winner: me, bb: { score: sc } });
+      if (!state.reported) {
+        state.reported = 1;
+        const sc = { [me]: state.oppLost, [other(me)]: state.myLost };
+        if (state.myLost >= SF.WIN && state.oppLost >= SF.WIN) {
+          if (me === 'p1') upd(game, { status: 'done', winner: 'tie', bb: { score: sc } });
+        } else if (state.myLost >= SF.WIN) upd(game, { status: 'done', winner: other(me), bb: { score: sc } });
+        else LiveScore.settle(state, game, { status: 'done', winner: me, bb: { score: sc } });
       }
     } else sfRound();
   }
-  if (S.phase === 'won' && T >= S.nextAt) sfLevel(S.level + 1);
-  const play = S.phase === 'play';
+  if (state.phase === 'won' && THREE >= state.nextAt) sfLevel(state.level + 1);
+  const play = state.phase === 'play';
   /* wind-up from a held press */
-  if (S.press && !S.press.chg && T - S.press.t > SF.HOLD && play) {
-    const k = S.mine[S.sel];
+  if (state.press && !state.press.chg && THREE - state.press.t > SF.HOLD && play) {
+    const k = state.mine[state.sel];
     if (!k || k.down || k.stun > 0 || k.cool > 0) {
-      const r = S.mine
+      const r = state.mine
         .map((K, i) => [K, i])
         .filter(([K]) => !K.down && K.stun <= 0 && K.cool <= 0)
         .sort(
           (a, b) =>
-            Math.hypot(a[0].x - S.press.x, a[0].y - S.press.y) - Math.hypot(b[0].x - S.press.x, b[0].y - S.press.y),
+            Math.hypot(a[0].x - state.press.x, a[0].y - state.press.y) -
+            Math.hypot(b[0].x - state.press.x, b[0].y - state.press.y),
         )[0];
-      if (r) S.sel = r[1];
+      if (r) state.sel = r[1];
     }
   }
-  const P = S.press,
-    K0 = S.mine[S.sel];
-  if (P && !P.chg && T - P.t > SF.HOLD && K0 && !K0.down && K0.stun <= 0 && K0.cool <= 0 && play) {
-    P.chg = true;
-    K0.chg = true;
-    K0.charge = 0;
-    K0.moving = false;
-    K0.tx = K0.x;
-    K0.ty = K0.y;
-    S.dirty = true;
+  const press = state.press,
+    selected = state.mine[state.sel];
+  if (
+    press &&
+    !press.chg &&
+    THREE - press.t > SF.HOLD &&
+    selected &&
+    !selected.down &&
+    selected.stun <= 0 &&
+    selected.cool <= 0 &&
+    play
+  ) {
+    press.chg = true;
+    selected.chg = true;
+    selected.charge = 0;
+    selected.moving = false;
+    selected.tx = selected.x;
+    selected.ty = selected.y;
+    state.dirty = true;
   }
-  if (K0 && K0.down) {
-    const nx = S.mine.findIndex(K => !K.down);
-    if (nx >= 0) S.sel = nx;
+  if (selected && selected.down) {
+    const nx = state.mine.findIndex(K => !K.down);
+    if (nx >= 0) state.sel = nx;
   }
-  const ownAll = S.mode === 'live' ? S.mine : [...S.mine, ...S.them];
-  for (const K of [...S.mine, ...S.them]) {
-    K.stun = Math.max(0, K.stun - dt);
-    K.cool = Math.max(0, K.cool - dt);
-    if (K.chg && ownAll.includes(K)) {
-      const P1 = S.press;
-      if (K.mine && K === S.mine[S.sel] && P1 && P1.chg) {
-        const tg = Math.max(0, Math.min(1, (Math.hypot(P1.x - K.x, P1.y - K.y) - SF.RMIN) / (SF.RMAX - SF.RMIN)));
-        K.charge += (tg - K.charge) * Math.min(1, dt * 14);
-      } else K.charge = Math.min(1, K.charge + dt / SF.CHG);
+  const ownAll = state.mode === 'live' ? state.mine : [...state.mine, ...state.them];
+  for (const kid of [...state.mine, ...state.them]) {
+    kid.stun = Math.max(0, kid.stun - dt);
+    kid.cool = Math.max(0, kid.cool - dt);
+    if (kid.chg && ownAll.includes(kid)) {
+      const press = state.press;
+      if (kid.mine && kid === state.mine[state.sel] && press && press.chg) {
+        const tg = Math.max(
+          0,
+          Math.min(1, (Math.hypot(press.x - kid.x, press.y - kid.y) - SF.RMIN) / (SF.RMAX - SF.RMIN)),
+        );
+        kid.charge += (tg - kid.charge) * Math.min(1, dt * 14);
+      } else kid.charge = Math.min(1, kid.charge + dt / SF.CHG);
     }
-    if (K.down) continue;
-    if (!ownAll.includes(K)) {
+    if (kid.down) continue;
+    if (!ownAll.includes(kid)) {
       // the other phone's kids glide toward where they were last heard
-      const dx = K.tx - K.x,
-        dy = K.ty - K.y,
-        L = Math.hypot(dx, dy);
-      if (L > 0.05) {
-        K.x += dx * Math.min(1, dt * 10);
-        K.y += dy * Math.min(1, dt * 10);
-        K.walk += dt;
-        if (Math.abs(dx) > 0.2) K.fx = dx < 0 ? -1 : 1;
+      const dx = kid.tx - kid.x,
+        dy = kid.ty - kid.y,
+        distance = Math.hypot(dx, dy);
+      if (distance > 0.05) {
+        kid.x += dx * Math.min(1, dt * 10);
+        kid.y += dy * Math.min(1, dt * 10);
+        kid.walk += dt;
+        if (Math.abs(dx) > 0.2) kid.fx = dx < 0 ? -1 : 1;
       }
       continue;
     }
-    if (K.moving && K.stun <= 0 && !K.chg) {
-      const dx = K.tx - K.x,
-        dy = K.ty - K.y,
-        L = Math.hypot(dx, dy);
-      if (L < 0.4) {
-        K.moving = false;
-        S.dirty = true;
+    if (kid.moving && kid.stun <= 0 && !kid.chg) {
+      const dx = kid.tx - kid.x,
+        dy = kid.ty - kid.y,
+        distance = Math.hypot(dx, dy);
+      if (distance < 0.4) {
+        kid.moving = false;
+        state.dirty = true;
       } else {
-        const st = Math.min(L, SF.SPD * (K.big ? 0.7 : 1) * dt),
-          nx = K.x + (dx / L) * st,
-          ny = K.y + (dy / L) * st;
+        const st = Math.min(distance, SF.SPD * (kid.big ? 0.7 : 1) * dt),
+          nx = kid.x + (dx / distance) * st,
+          ny = kid.y + (dy / distance) * st;
         if (sfInFort(nx, ny, 2.4)) {
-          if (!sfInFort(nx, K.y, 2.4)) K.x = nx;
-          else if (!sfInFort(K.x, ny, 2.4)) K.y = ny;
-          else K.moving = false;
+          if (!sfInFort(nx, kid.y, 2.4)) kid.x = nx;
+          else if (!sfInFort(kid.x, ny, 2.4)) kid.y = ny;
+          else kid.moving = false;
         } else {
-          K.x = nx;
-          K.y = ny;
+          kid.x = nx;
+          kid.y = ny;
         }
-        K.walk += dt;
-        K.fx = dx < 0 ? -1 : 1;
-        if (K.mine) S.dirty = true;
+        kid.walk += dt;
+        kid.fx = dx < 0 ? -1 : 1;
+        if (kid.mine) state.dirty = true;
       }
     }
   }
-  if (S.mode === 'solo' && play) sfAI(dt, T);
+  if (state.mode === 'solo' && play) sfAI(dt, THREE);
   /* snowballs: a lob from the hand to where the power sends it; low enough to hit a kid or a fort on the way */
-  for (const b of S.balls) {
-    if (b.dead) continue;
-    b.t += dt;
-    const u = Math.min(1, b.t / b.dur),
-      x = b.x0 + (b.tx - b.x0) * u,
-      y = b.y0 + (b.ty - b.y0) * u,
-      z = 7.5 * (1 - u) + b.pk * 4 * u * (1 - u);
-    b.x = x;
-    b.y = y;
-    b.z = z;
-    if (!b.big && u > 0.12 && z < 4.6 && sfInFort(x, y, 3.4)) {
-      b.dead = 1;
-      S.fx.push({ x, y: y - z, t: T, k: 'puff' });
+  for (const ball of state.balls) {
+    if (ball.dead) continue;
+    ball.t += dt;
+    const flight = Math.min(1, ball.t / ball.dur),
+      x = ball.x0 + (ball.tx - ball.x0) * flight,
+      y = ball.y0 + (ball.ty - ball.y0) * flight,
+      z = 7.5 * (1 - flight) + ball.pk * 4 * flight * (1 - flight);
+    ball.x = x;
+    ball.y = y;
+    ball.z = z;
+    if (!ball.big && flight > 0.12 && z < 4.6 && sfInFort(x, y, 3.4)) {
+      ball.dead = 1;
+      state.fx.push({ x, y: y - z, t: THREE, k: 'puff' });
       sfSnd('land');
       continue;
     }
-    const tgt = b.by === 'me' ? S.them : S.mine,
-      wd = b.by !== 'ai',
-      R0 = b.big ? (wd ? 5.8 : 4.2) : wd ? 4.5 : 2.9,
-      Y0 = wd ? 3.8 : 2.2,
-      Y1 = wd ? 3 : 1.8,
-      Z0 = wd ? 2 : 0.4;
+    const tgt = ball.by === 'me' ? state.them : state.mine,
+      fromPlayer = ball.by !== 'ai',
+      R0 = ball.big ? (fromPlayer ? 5.8 : 4.2) : fromPlayer ? 4.5 : 2.9,
+      Y0 = fromPlayer ? 3.8 : 2.2,
+      Y1 = fromPlayer ? 3 : 1.8,
+      Z0 = fromPlayer ? 2 : 0.4;
     for (const K of tgt) {
       if (K.down) continue;
       const ks = K.big ? 1.35 : 1;
       if (Math.abs(x - K.x) < R0 * ks && y - K.y > -Y0 * ks && y - K.y < Y1 * ks && z < SF.KH * ks + Z0) {
-        b.dead = 1;
-        S.fx.push({ x, y: y - z, t: T, k: b.big ? 'boom' : 'bonk' });
-        sfHit(K, b, T, b.big ? 2 : 1);
-        if (b.big) sfSplash(b, x, y, T, K);
+        ball.dead = 1;
+        state.fx.push({ x, y: y - z, t: THREE, k: ball.big ? 'boom' : 'bonk' });
+        sfHit(K, ball, THREE, ball.big ? 2 : 1);
+        if (ball.big) sfSplash(ball, x, y, THREE, K);
         break;
       }
     }
-    if (!b.dead && u >= 1) {
-      b.dead = 1;
-      S.fx.push({ x, y, t: T, k: b.big ? 'boom' : 'land' });
-      sfSnd(b.big ? 'hit' : 'land');
-      if (b.big) sfSplash(b, x, y, T, null);
+    if (!ball.dead && flight >= 1) {
+      ball.dead = 1;
+      state.fx.push({ x, y, t: THREE, k: ball.big ? 'boom' : 'land' });
+      sfSnd(ball.big ? 'hit' : 'land');
+      if (ball.big) sfSplash(ball, x, y, THREE, null);
     }
   }
   /* gifts: every so often a present drops on your side; walk a kid to it */
-  if (play && S.mode !== 'menu') {
-    if (!S.giftT) S.giftT = T + 8000;
-    S.gifts = S.gifts || [];
-    S.gifts = S.gifts.filter(g => T - g.t < 15000);
-    if (T > S.giftT) {
-      S.giftT = T + 12000 + Math.random() * 8000;
-      if (!S.gifts.length)
+  if (play && state.mode !== 'menu') {
+    if (!state.giftT) state.giftT = THREE + 8000;
+    state.gifts = state.gifts || [];
+    state.gifts = state.gifts.filter(gift => THREE - gift.t < 15000);
+    if (THREE > state.giftT) {
+      state.giftT = THREE + 12000 + Math.random() * 8000;
+      if (!state.gifts.length)
         for (let i = 0; i < 40; i++) {
           const x = 96 + Math.random() * 58,
             y = 46 + Math.random() * 40;
-          if (sfMine(x, y) && !sfInFort(x, y, 5) && S.mine.every(K => Math.hypot(K.x - x, K.y - y) > 6)) {
-            S.gifts.push({ x, y, k: ['big', 'triple', 'cocoa'][Math.floor(Math.random() * 3)], t: T });
+          if (sfMine(x, y) && !sfInFort(x, y, 5) && state.mine.every(K => Math.hypot(K.x - x, K.y - y) > 6)) {
+            state.gifts.push({ x, y, k: ['big', 'triple', 'cocoa'][Math.floor(Math.random() * 3)], t: THREE });
             sfSnd('lvl');
-            S.dirty = true;
+            state.dirty = true;
             break;
           }
         }
     }
-    for (const g of S.gifts) {
-      const K = S.mine.find(K => !K.down && Math.hypot(K.x - g.x, (K.y - g.y) * 1.2) < 3.4);
+    for (const gift of state.gifts) {
+      const K = state.mine.find(K => !K.down && Math.hypot(K.x - gift.x, (K.y - gift.y) * 1.2) < 3.4);
       if (!K) continue;
-      g.got = 1;
-      S.dirty = true;
+      gift.got = 1;
+      state.dirty = true;
       sfSnd('gift');
-      if (g.k === 'cocoa') {
-        S.mine.forEach(k => {
+      if (gift.k === 'cocoa') {
+        state.mine.forEach(k => {
           if (!k.down) k.hits = Math.max(0, k.hits - 1);
         });
-        const d = S.mine.find(k => k.down);
+        const d = state.mine.find(k => k.down);
         if (d) {
           d.down = 0;
           d.hits = (d.mh || SF.HITS) - 1;
           d.hitT = -9e9;
           d.stun = 0;
         }
-      } else S.power = g.k;
-      (S.pops || (S.pops = [])).push({
-        x: g.x,
-        y: g.y - 6,
-        t: T,
-        w: { big: 'Giant snowball!', triple: 'Triple throw!', cocoa: 'Hot cocoa!' }[g.k],
+      } else state.power = gift.k;
+      (state.pops || (state.pops = [])).push({
+        x: gift.x,
+        y: gift.y - 6,
+        t: THREE,
+        w: { big: 'Giant snowball!', triple: 'Triple throw!', cocoa: 'Hot cocoa!' }[gift.k],
         big: 1,
       });
     }
-    S.gifts = S.gifts.filter(g => !g.got);
+    state.gifts = state.gifts.filter(gift => !gift.got);
   }
-  S.prints = S.prints || [];
-  for (const K of [...S.mine, ...S.them]) {
-    if (K.down || !K.moving) continue;
-    if (!K.pt || T - K.pt > 230) {
-      K.pt = T;
-      K.ps = -(K.ps || 1);
-      S.prints.push({ x: K.x, y: K.y + 0.2, s: K.ps, t: T });
+  state.prints = state.prints || [];
+  for (const kid of [...state.mine, ...state.them]) {
+    if (kid.down || !kid.moving) continue;
+    if (!kid.pt || THREE - kid.pt > 230) {
+      kid.pt = THREE;
+      kid.ps = -(kid.ps || 1);
+      state.prints.push({ x: kid.x, y: kid.y + 0.2, s: kid.ps, t: THREE });
     }
   }
-  if (S.prints.length > 260) S.prints.splice(0, S.prints.length - 260);
-  S.prints = S.prints.filter(q => T - q.t < 9000);
-  S.balls = S.balls.filter(b => !b.dead);
-  S.fx = S.fx.filter(f => T - f.t < 800);
-  S.pops = (S.pops || []).filter(q => T - q.t < 1200);
-  S.marks = S.marks.filter(m => T - m.t < 700);
+  if (state.prints.length > 260) state.prints.splice(0, state.prints.length - 260);
+  state.prints = state.prints.filter(q => THREE - q.t < 9000);
+  state.balls = state.balls.filter(ball => !ball.dead);
+  state.fx = state.fx.filter(f => THREE - f.t < 800);
+  state.pops = (state.pops || []).filter(pop => THREE - pop.t < 1200);
+  state.marks = state.marks.filter(mark => THREE - mark.t < 700);
   /* round / level outcomes */
   if (play) {
-    const mineOut = S.mine.every(K => K.down),
-      themOut = S.them.length && S.them.every(K => K.down);
-    if (S.mode === 'solo') {
+    const mineOut = state.mine.every(K => K.down),
+      themOut = state.them.length && state.them.every(K => K.down);
+    if (state.mode === 'solo') {
       if (mineOut) {
-        S.phase = 'over';
+        state.phase = 'over';
 
-        sfBest.set(S.level);
-        S.prevBestScore = +(Saved.get('gn-snow-bestscore') || 0);
-        if ((S.score || 0) > S.prevBestScore) Saved.set('gn-snow-bestscore', String(S.score || 0));
-        S.ui = null;
+        sfBest.set(state.level);
+        state.prevBestScore = +(Saved.get('gn-snow-bestscore') || 0);
+        if ((state.score || 0) > state.prevBestScore) Saved.set('gn-snow-bestscore', String(state.score || 0));
+        state.ui = null;
         sfUI();
       } else if (themOut) {
-        S.phase = 'won';
-        S.nextAt = T + 1600;
-        sfBest.set(S.level + 1);
+        state.phase = 'won';
+        state.nextAt = THREE + 1600;
+        sfBest.set(state.level + 1);
       }
-    } else if (S.mode === 'live' && mineOut) {
-      S.myLost++;
-      LiveScore.keep(g.id, { taken: S.myLost });
-      S.dirty = true;
+    } else if (state.mode === 'live' && mineOut) {
+      state.myLost++;
+      LiveScore.keep(game.id, { taken: state.myLost });
+      state.dirty = true;
       sfSend(true);
       sfRoundEnd(false);
     }
   }
-  if (S.mode === 'live') {
+  if (state.mode === 'live') {
     sfSend(false);
-    if (S.phase === 'play' && T - S.opp.t > 4500) {
-      if (!S.lostConn) {
-        S.lostConn = 1;
+    if (state.phase === 'play' && THREE - state.opp.t > 4500) {
+      if (!state.lostConn) {
+        state.lostConn = 1;
       }
-    } else S.lostConn = 0;
+    } else state.lostConn = 0;
   }
 }
 /* the computer's kids: wander their side, wind up, throw at one of yours with an error that shrinks each level */
-function sfAI(dt, T) {
-  const S = SnowballState,
-    L = S.level,
-    live = S.mine.filter(K => !K.down);
+function sfAI(dt, THREE) {
+  const state = SnowballState,
+    level = state.level,
+    live = state.mine.filter(K => !K.down);
   if (!live.length) return;
-  const err = Math.max(0.045, 0.17 - 0.012 * L),
-    pace = Math.max(0.42, 1 - 0.06 * (L - 1));
-  for (const E of S.them) {
-    if (E.down || E.stun > 0) continue;
-    E.cd -= dt;
-    E.mv -= dt;
-    if (E.chg) {
-      if (E.charge >= E.want) (sfThrow(E, E.ax, E.ay, E.charge, 'ai'), (E.cd = (1.3 + Math.random() * 1.7) * pace));
+  const err = Math.max(0.045, 0.17 - 0.012 * level),
+    pace = Math.max(0.42, 1 - 0.06 * (level - 1));
+  for (const enemy of state.them) {
+    if (enemy.down || enemy.stun > 0) continue;
+    enemy.cd -= dt;
+    enemy.mv -= dt;
+    if (enemy.chg) {
+      if (enemy.charge >= enemy.want)
+        (sfThrow(enemy, enemy.ax, enemy.ay, enemy.charge, 'ai'), (enemy.cd = (1.3 + Math.random() * 1.7) * pace));
       continue;
     }
-    if (E.cd <= 0 && !E.moving) {
+    if (enemy.cd <= 0 && !enemy.moving) {
       const tK = live[Math.floor(Math.random() * live.length)],
-        d = Math.hypot(tK.x - E.x, tK.y - E.y);
-      if (d > SF.RMAX - 4) {
-        const [tx, ty] = sfClamp(E.x + (tK.x - E.x) * 0.35, E.y + (tK.y - E.y) * 0.35, false);
-        E.tx = tx;
-        E.ty = ty;
-        E.moving = true;
-        E.cd = 0.6;
+        distance = Math.hypot(tK.x - enemy.x, tK.y - enemy.y);
+      if (distance > SF.RMAX - 4) {
+        const [tx, ty] = sfClamp(enemy.x + (tK.x - enemy.x) * 0.35, enemy.y + (tK.y - enemy.y) * 0.35, false);
+        enemy.tx = tx;
+        enemy.ty = ty;
+        enemy.moving = true;
+        enemy.cd = 0.6;
         continue;
       }
       const lead = tK.moving ? 0.6 : 0,
         px = tK.x + (tK.tx - tK.x) * lead * 0.3,
         py = tK.y + (tK.ty - tK.y) * lead * 0.3,
-        ang = Math.atan2(py - E.y, px - E.x) + (Math.random() - 0.5) * err * 0.9;
-      E.want = Math.max(0.02, Math.min(1, (d - SF.RMIN) / (SF.RMAX - SF.RMIN) + (Math.random() - 0.5) * 2 * err));
-      E.ax = E.x + Math.cos(ang) * 10;
-      E.ay = E.y + Math.sin(ang) * 10;
-      E.chg = true;
-      E.charge = 0;
-      E.fx = px < E.x ? -1 : 1;
+        ang = Math.atan2(py - enemy.y, px - enemy.x) + (Math.random() - 0.5) * err * 0.9;
+      enemy.want = Math.max(
+        0.02,
+        Math.min(1, (distance - SF.RMIN) / (SF.RMAX - SF.RMIN) + (Math.random() - 0.5) * 2 * err),
+      );
+      enemy.ax = enemy.x + Math.cos(ang) * 10;
+      enemy.ay = enemy.y + Math.sin(ang) * 10;
+      enemy.chg = true;
+      enemy.charge = 0;
+      enemy.fx = px < enemy.x ? -1 : 1;
       continue;
     }
-    if (E.mv <= 0 && !E.moving) {
+    if (enemy.mv <= 0 && !enemy.moving) {
       for (let i = 0; i < 12; i++) {
         const x = 6 + Math.random() * 82,
           y = 12 + Math.random() * 50;
-        if (x / SF.W + y / SF.H <= 0.86 && !sfInFort(x, y, 4) && Math.hypot(x - E.x, y - E.y) < 40) {
-          E.tx = x;
-          E.ty = y;
-          E.moving = true;
+        if (x / SF.W + y / SF.H <= 0.86 && !sfInFort(x, y, 4) && Math.hypot(x - enemy.x, y - enemy.y) < 40) {
+          enemy.tx = x;
+          enemy.ty = y;
+          enemy.moving = true;
           break;
         }
       }
-      E.mv = 3 + Math.random() * 4;
+      enemy.mv = 3 + Math.random() * 4;
     }
   }
 }

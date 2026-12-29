@@ -8,7 +8,7 @@ const startRun = dn => {
   ARS = { gid: g.id, key: 'diner', on: true, counts: false, seed: Math.floor(Math.random() * 1e9) + 1, dn };
   render();
 };
-const coGo = (g, lv) => {
+const coGo = (game, lv) => {
   if (!store.db) {
     toast('Playing together needs you both online');
     return;
@@ -16,7 +16,7 @@ const coGo = (g, lv) => {
   let done = false,
     un = null;
   try {
-    un = store.db.doc('live/' + g.id + '_' + other(me)).onSnapshot(
+    un = store.db.doc('live/' + game.id + '_' + other(me)).onSnapshot(
       s => {
         if (done) return;
         done = true;
@@ -25,12 +25,12 @@ const coGo = (g, lv) => {
         }, 0);
         const d = s.exists ? s.data() : null;
         if (d && d.dn && d.host && !d.bye && Math.abs(now() - d.at) < 6000)
-          startRun({ mode: 'co', role: 'guest', lv: d.lv || 0, g });
+          startRun({ mode: 'co', role: 'guest', lv: d.lv || 0, g: game });
         else if (lv == null) {
           DNUI.pick = 'co';
           DNUI.res = null;
           render();
-        } else startRun({ mode: 'co', role: 'host', lv, g });
+        } else startRun({ mode: 'co', role: 'host', lv, g: game });
       },
       () => toast('Could not connect'),
     );
@@ -38,47 +38,47 @@ const coGo = (g, lv) => {
     toast('Could not connect');
   }
 };
-window.dnSaveLevel = (g, dn, S) => {
-  const cf = S.cfg,
-    st = starsOf(cf, S.score),
-    P = dnProg(),
-    M = (P[dn.mode] = P[dn.mode] || { u: 0, b: {} });
-  M.s = M.s || {};
-  const was = M.b[cf.lv] || 0,
-    ws = M.s[cf.lv] || 0,
-    perfect = st > 0 && !S.left;
-  P.streak = perfect ? (P.streak || 0) + 1 : 0;
-  const sk = Math.min(5, P.streak),
-    done10 = st > 0 && cf.k === 9 && !was,
-    bonus = done10 ? 500 * (cf.r + 1) : 0,
-    coins = Math.round((S.score / 10 / (1 + cf.r * 0.75)) * (1 + sk * 0.05)) + bonus;
-  M.b[cf.lv] = Math.max(was, S.score);
-  M.s[cf.lv] = Math.max(ws, st);
-  P.coins = (P.coins || 0) + coins;
-  if (st && cf.lv < 50) M.u = Math.max(M.u || 0, Math.min(49, cf.lv + 1));
-  Saved.set('gn-diner-prog', JSON.stringify(P));
+window.dnSaveLevel = (game, dn, state) => {
+  const settings = state.cfg,
+    stars = starsOf(settings, state.score),
+    progress = dnProg(),
+    saved = (progress[dn.mode] = progress[dn.mode] || { u: 0, b: {} });
+  saved.s = saved.s || {};
+  const was = saved.b[settings.lv] || 0,
+    ws = saved.s[settings.lv] || 0,
+    perfect = stars > 0 && !state.left;
+  progress.streak = perfect ? (progress.streak || 0) + 1 : 0;
+  const sk = Math.min(5, progress.streak),
+    done10 = stars > 0 && settings.k === 9 && !was,
+    bonus = done10 ? 500 * (settings.r + 1) : 0,
+    coins = Math.round((state.score / 10 / (1 + settings.r * 0.75)) * (1 + sk * 0.05)) + bonus;
+  saved.b[settings.lv] = Math.max(was, state.score);
+  saved.s[settings.lv] = Math.max(ws, stars);
+  progress.coins = (progress.coins || 0) + coins;
+  if (stars && settings.lv < 50) saved.u = Math.max(saved.u || 0, Math.min(49, settings.lv + 1));
+  Saved.set('gn-diner-prog', JSON.stringify(progress));
   DNUI.res = {
-    lv: cf.lv,
-    score: S.score,
-    goal: cf.goal,
-    g2: cf.g2,
-    expert: cf.expert,
-    st,
+    lv: settings.lv,
+    score: state.score,
+    goal: settings.goal,
+    g2: settings.g2,
+    expert: settings.expert,
+    st: stars,
     ws,
     best: was,
     coins,
     perfect,
-    streak: P.streak,
+    streak: progress.streak,
     bonus,
-    left: S.left,
-    served: S.served,
+    left: state.left,
+    served: state.served,
     mode: dn.mode,
-    tips: S.tips,
-    names: S.fl.map(F => F.who),
+    tips: state.tips,
+    names: state.fl.map(F => F.who),
   };
   DNUI.pick = dn.mode;
-  netStop(S);
-  playSound(st ? 'win' : 'lose');
+  netStop(state);
+  playSound(stars ? 'win' : 'lose');
 };
 const stars3 = (n, sz) =>
   `<span style="letter-spacing:1px;font-size:${sz || '1em'}">${[0, 1, 2].map(k => `<span style="color:${k < n ? '#F5B800' : '#D8D5DF'}">★</span>`).join('')}</span>`;
@@ -89,12 +89,12 @@ const upCost = (lv, k) =>
       ? [600, 1500]
       : [150, 400, 900, 1600, 2500])[lv] || 9999;
 {
-  const GD = G.diner,
-    ov = GD.view,
-    oa = GD.act;
-  GD.view = function (g) {
-    const playing = ARS && ARS.gid === g.id && ARS.on,
-      html = ov.call(this, g);
+  const diner = G.diner,
+    view = diner.view,
+    act = diner.act;
+  diner.view = function (game) {
+    const playing = ARS && ARS.gid === game.id && ARS.on,
+      html = view.call(this, game);
     if (playing) return html;
     const i = html.indexOf('<div class="arccard">');
     if (i < 0) return html;
@@ -113,68 +113,68 @@ const upCost = (lv, k) =>
       .replace(/(<small class="tnote">)[^<]*/, '$1Pick how you want to play')
       .replace(/(<div class="arccard">[\s\S]*?)<p>[\s\S]*?<\/p>/, (m, a) => a + dinerMenu.homeCard());
   };
-  GD.act = async function (a, t, g) {
-    if (a === 'diner-solo' && g) {
+  diner.act = async function (action, element, game) {
+    if (action === 'diner-solo' && game) {
       DNUI.pick = 'solo';
       DNUI.res = null;
       DNUI.open = null;
       render();
       return;
     }
-    if (a === 'diner-back') {
+    if (action === 'diner-back') {
       DNUI.pick = null;
       DNUI.res = null;
       render();
       return;
     }
-    if (a === 'diner-levels') {
+    if (action === 'diner-levels') {
       DNUI.res = null;
       DNUI.open = null;
       render();
       return;
     }
-    if (a === 'diner-rest') {
-      const r = +t.dataset.r || 0;
+    if (action === 'diner-rest') {
+      const r = +element.dataset.r || 0;
       DNUI.open = DNUI.open === r ? -1 : r;
       render();
       return;
     }
-    if (a === 'diner-buy') {
-      const P = dnProg(),
-        up = (P.up = P.up || {}),
-        u = UPS.find(x => x[0] === t.dataset.u);
+    if (action === 'diner-buy') {
+      const progress = dnProg(),
+        up = (progress.up = progress.up || {}),
+        u = UPS.find(x => x[0] === element.dataset.u);
       if (!u) return;
       const lv = up[u[0]] || 0,
         cost = upCost(lv, u[0]);
-      if (lv < u[3] && (P.coins || 0) >= cost) {
-        P.coins -= cost;
+      if (lv < u[3] && (progress.coins || 0) >= cost) {
+        progress.coins -= cost;
         up[u[0]] = lv + 1;
-        Saved.set('gn-diner-prog', JSON.stringify(P));
+        Saved.set('gn-diner-prog', JSON.stringify(progress));
         playSound('ding');
       }
       render();
       return;
     }
-    if (a === 'diner-co' && g) {
-      coGo(g, null);
+    if (action === 'diner-co' && game) {
+      coGo(game, null);
       return;
     }
-    if ((a === 'diner-go' || a === 'diner-lvl') && g && DNUI.pick) {
-      const lv = Math.max(0, Math.min(NLV - 1, +t.dataset.l || 0));
-      if (DNUI.pick === 'co') coGo(g, lv);
-      else startRun({ mode: 'solo', role: 'host', lv, g });
+    if ((action === 'diner-go' || action === 'diner-lvl') && game && DNUI.pick) {
+      const lv = Math.max(0, Math.min(NLV - 1, +element.dataset.l || 0));
+      if (DNUI.pick === 'co') coGo(game, lv);
+      else startRun({ mode: 'solo', role: 'host', lv, g: game });
       return;
     }
-    if (a === 'diner-quit' && ARS && ARS.dn) {
-      const S = ARS.S,
-        m = ARS.dn.mode;
-      if (S && S.net) netStop(S);
+    if (action === 'diner-quit' && ARS && ARS.dn) {
+      const state = ARS.S,
+        mode = ARS.dn.mode;
+      if (state && state.net) netStop(state);
       ARS = null;
       DNUI.res = null;
-      DNUI.pick = m;
+      DNUI.pick = mode;
       render();
       return;
     }
-    return oa.call(this, a, t, g);
+    return act.call(this, action, element, game);
   };
 }

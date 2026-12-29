@@ -31,191 +31,201 @@ const SHOE_N = [
 ];
 const TFIX = { 11: '#FAFAF7', 13: '#2A2E3A' };
 /* shoe styles: s = -1 left foot, 1 right foot */
-function shoeArt(p, s, b, L2, shoe, sg) {
-  const fx = 100 + s * 12 * b,
-    w = 15 * b,
-    st = p.shs || 0;
+function shoeArt(parts, direction, build, floorY, shoe, shadeColor) {
+  const fx = 100 + direction * 12 * build,
+    w = 15 * build,
+    st = parts.shs || 0;
   const dome = (f, y0, ww) =>
-    `<path d="M${fx - (ww || w)} ${L2 + 7} Q${fx - (ww || w)} ${y0} ${fx} ${y0} Q${fx + (ww || w)} ${y0} ${fx + (ww || w)} ${L2 + 7}Z" fill="${f}"/>`;
-  const shaft = (f, top, rx) =>
-    `<rect x="${fx - 11.5 * b}" y="${top}" width="${23 * b}" height="${L2 + 4 - top}" rx="${rx == null ? 6 * b : rx}" fill="${f}"/>`;
-  const sole = f => `<rect x="${fx - w}" y="${L2 + 3}" width="${2 * w}" height="4.5" rx="2.2" fill="${f}"/>`;
+    `<path d="M${fx - (ww || w)} ${floorY + 7} Q${fx - (ww || w)} ${y0} ${fx} ${y0} Q${fx + (ww || w)} ${y0} ${fx + (ww || w)} ${floorY + 7}Z" fill="${f}"/>`;
+  const shaft = (shadeColor, top, rx) =>
+    `<rect x="${fx - 11.5 * build}" y="${top}" width="${23 * build}" height="${floorY + 4 - top}" rx="${rx == null ? 6 * build : rx}" fill="${shadeColor}"/>`;
+  const sole = f => `<rect x="${fx - w}" y="${floorY + 3}" width="${2 * w}" height="4.5" rx="2.2" fill="${f}"/>`;
   switch (st) {
     case 1:
       return (
-        shaft(sg, L2 - 17) +
-        dome(sg, L2 - 6) +
+        shaft(shadeColor, floorY - 17) +
+        dome(shadeColor, floorY - 6) +
         sole('#fff') +
-        `<path d="M${fx - 6 * b} ${L2 - 12} h${12 * b} M${fx - 6 * b} ${L2 - 7} h${12 * b}" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="${fx + s * 7 * b}" cy="${L2 - 1}" r="${3 * b}" fill="#fff" opacity=".85"/>`
+        `<path d="M${fx - 6 * build} ${floorY - 12} h${12 * build} M${fx - 6 * build} ${floorY - 7} h${12 * build}" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="${fx + direction * 7 * build}" cy="${floorY - 1}" r="${3 * build}" fill="#fff" opacity=".85"/>`
       );
     case 2:
       return (
-        shaft(sg, L2 - 27, 7 * b) +
-        dome(sg, L2 - 6) +
+        shaft(shadeColor, floorY - 27, 7 * build) +
+        dome(shadeColor, floorY - 6) +
         sole(shade(shoe, -0.35)) +
-        `<path d="M${fx - 6 * b} ${L2 - 23} V${L2 - 6}" stroke="#fff" stroke-opacity=".4" stroke-width="${3 * b}" stroke-linecap="round"/>`
+        `<path d="M${fx - 6 * build} ${floorY - 23} V${floorY - 6}" stroke="#fff" stroke-opacity=".4" stroke-width="${3 * build}" stroke-linecap="round"/>`
       );
     case 3:
       return (
-        `<ellipse cx="${fx - 4 * b}" cy="${L2 - 11}" rx="${3.6 * b}" ry="9" fill="#FFF6FA" stroke="#F2D6E2" stroke-width="1.2" transform="rotate(${-12} ${fx - 4 * b} ${L2 - 4})"/><ellipse cx="${fx + 4 * b}" cy="${L2 - 11}" rx="${3.6 * b}" ry="9" fill="#FFF6FA" stroke="#F2D6E2" stroke-width="1.2" transform="rotate(12 ${fx + 4 * b} ${L2 - 4})"/>` +
-        dome('#FFF6FA', L2 - 9, w * 1.08) +
-        `<circle cx="${fx - 4 * b}" cy="${L2 - 1}" r="1.5" fill="#2A2E3A"/><circle cx="${fx + 4 * b}" cy="${L2 - 1}" r="1.5" fill="#2A2E3A"/><circle cx="${fx}" cy="${L2 + 2}" r="1.8" fill="#FF8FB8"/>`
+        `<ellipse cx="${fx - 4 * build}" cy="${floorY - 11}" rx="${3.6 * build}" ry="9" fill="#FFF6FA" stroke="#F2D6E2" stroke-width="1.2" transform="rotate(${-12} ${fx - 4 * build} ${floorY - 4})"/><ellipse cx="${fx + 4 * build}" cy="${floorY - 11}" rx="${3.6 * build}" ry="9" fill="#FFF6FA" stroke="#F2D6E2" stroke-width="1.2" transform="rotate(12 ${fx + 4 * build} ${floorY - 4})"/>` +
+        dome('#FFF6FA', floorY - 9, w * 1.08) +
+        `<circle cx="${fx - 4 * build}" cy="${floorY - 1}" r="1.5" fill="#2A2E3A"/><circle cx="${fx + 4 * build}" cy="${floorY - 1}" r="1.5" fill="#2A2E3A"/><circle cx="${fx}" cy="${floorY + 2}" r="1.8" fill="#FF8FB8"/>`
       );
     case 4:
       return (
-        dome(sg, L2 - 6) +
+        dome(shadeColor, floorY - 6) +
         sole('#fff') +
-        `<g class="chlite"><circle cx="${fx - 8 * b}" cy="${L2 + 5.2}" r="2" fill="#FF4F8B"/><circle cx="${fx}" cy="${L2 + 5.2}" r="2" fill="#FFC93C"/><circle cx="${fx + 8 * b}" cy="${L2 + 5.2}" r="2" fill="#3DC8FF"/></g><path d="M${fx - 8 * b} ${L2 - 1} q${8 * b} -5 ${16 * b} 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`
+        `<g class="chlite"><circle cx="${fx - 8 * build}" cy="${floorY + 5.2}" r="2" fill="#FF4F8B"/><circle cx="${fx}" cy="${floorY + 5.2}" r="2" fill="#FFC93C"/><circle cx="${fx + 8 * build}" cy="${floorY + 5.2}" r="2" fill="#3DC8FF"/></g><path d="M${fx - 8 * build} ${floorY - 1} q${8 * build} -5 ${16 * build} 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`
       );
     case 5:
       return (
-        `<path d="M${fx - 11.5 * b} ${L2 + 4} V${L2 - 22} L${fx - 4 * b} ${L2 - 18} L${fx} ${L2 - 23} L${fx + 4 * b} ${L2 - 18} L${fx + 11.5 * b} ${L2 - 22} V${L2 + 4}Z" fill="#8B5A3C"/><path d="M${fx - 6 * b} ${L2 - 14} q${6 * b} 6 ${12 * b} 0" stroke="#D9A15E" stroke-width="1.8" fill="none"/>` +
-        `<path d="M${fx - w} ${L2 + 7} Q${fx - w} ${L2 - 5} ${fx} ${L2 - 7} Q${fx + w} ${L2 - 5} ${fx + w + 3 * s * b} ${L2 + 7}Z" fill="#7A4B2E"/>` +
+        `<path d="M${fx - 11.5 * build} ${floorY + 4} V${floorY - 22} L${fx - 4 * build} ${floorY - 18} L${fx} ${floorY - 23} L${fx + 4 * build} ${floorY - 18} L${fx + 11.5 * build} ${floorY - 22} V${floorY + 4}Z" fill="#8B5A3C"/><path d="M${fx - 6 * build} ${floorY - 14} q${6 * build} 6 ${12 * build} 0" stroke="#D9A15E" stroke-width="1.8" fill="none"/>` +
+        `<path d="M${fx - w} ${floorY + 7} Q${fx - w} ${floorY - 5} ${fx} ${floorY - 7} Q${fx + w} ${floorY - 5} ${fx + w + 3 * direction * build} ${floorY + 7}Z" fill="#7A4B2E"/>` +
         sole('#4A2B1A')
       );
     case 6: {
-      const tx = fx + s * (w + 9 * b);
-      return `<path d="M${fx - w * s} ${L2 + 7} Q${fx - w * s} ${L2 - 6} ${fx} ${L2 - 6} Q${fx + s * w} ${L2 - 6} ${tx} ${L2 - 8} Q${tx + s * 3 * b} ${L2 - 1} ${fx + s * w} ${L2 + 7}Z" fill="#2DBE8C"/><path d="M${fx - w * s} ${L2 - 1} h${s * 2 * w}" stroke="#C9302C" stroke-width="3"/><circle cx="${tx}" cy="${L2 - 9}" r="${3.2 * b}" fill="#FFC93C" stroke="#E0A800" stroke-width="1"/>`;
+      const tx = fx + direction * (w + 9 * build);
+      return `<path d="M${fx - w * direction} ${floorY + 7} Q${fx - w * direction} ${floorY - 6} ${fx} ${floorY - 6} Q${fx + direction * w} ${floorY - 6} ${tx} ${floorY - 8} Q${tx + direction * 3 * build} ${floorY - 1} ${fx + direction * w} ${floorY + 7}Z" fill="#2DBE8C"/><path d="M${fx - w * direction} ${floorY - 1} h${direction * 2 * w}" stroke="#C9302C" stroke-width="3"/><circle cx="${tx}" cy="${floorY - 9}" r="${3.2 * build}" fill="#FFC93C" stroke="#E0A800" stroke-width="1"/>`;
     }
     case 7:
       return (
-        shaft('#FAFAF7', L2 - 22, 6 * b) +
-        dome('#FAFAF7', L2 - 6) +
-        `<path d="M${fx - 5 * b} ${L2 - 18} l${10 * b} 4 M${fx + 5 * b} ${L2 - 18} l${-10 * b} 4 M${fx - 5 * b} ${L2 - 10} l${10 * b} 4 M${fx + 5 * b} ${L2 - 10} l${-10 * b} 4" stroke="${shoe}" stroke-width="1.8" stroke-linecap="round"/><path d="M${fx - w + 1} ${L2 + 8} V${L2 + 12} M${fx + w - 1} ${L2 + 8} V${L2 + 12}" stroke="#A8B0C4" stroke-width="2.4"/><rect x="${fx - w - 3}" y="${L2 + 11}" width="${2 * w + 6}" height="3" rx="1.5" fill="#C9CED8"/>`
+        shaft('#FAFAF7', floorY - 22, 6 * build) +
+        dome('#FAFAF7', floorY - 6) +
+        `<path d="M${fx - 5 * build} ${floorY - 18} l${10 * build} 4 M${fx + 5 * build} ${floorY - 18} l${-10 * build} 4 M${fx - 5 * build} ${floorY - 10} l${10 * build} 4 M${fx + 5 * build} ${floorY - 10} l${-10 * build} 4" stroke="${shoe}" stroke-width="1.8" stroke-linecap="round"/><path d="M${fx - w + 1} ${floorY + 8} V${floorY + 12} M${fx + w - 1} ${floorY + 8} V${floorY + 12}" stroke="#A8B0C4" stroke-width="2.4"/><rect x="${fx - w - 3}" y="${floorY + 11}" width="${2 * w + 6}" height="3" rx="1.5" fill="#C9CED8"/>`
       );
     case 8:
       return (
-        dome('#FFC93C', L2 - 6) +
+        dome('#FFC93C', floorY - 6) +
         sole('#fff') +
-        `<path d="M${fx - 9 * b} ${L2 + 1} q${9 * b} -8 ${18 * b} 0" stroke="#FFF3B0" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M${fx + s * 10 * b} ${L2 - 12} l1.4 -3.6 1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4Z" fill="#FFE27A"/>`
+        `<path d="M${fx - 9 * build} ${floorY + 1} q${9 * build} -8 ${18 * build} 0" stroke="#FFF3B0" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M${fx + direction * 10 * build} ${floorY - 12} l1.4 -3.6 1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4Z" fill="#FFE27A"/>`
       );
     case 9: {
       let fur = '';
       for (let k = -2; k <= 2; k++)
-        fur += `<circle cx="${fx + k * 5 * b}" cy="${L2 - 20}" r="${4.6 * b}" fill="#FAFAF7"/>`;
-      return shaft(sg, L2 - 20) + dome(sg, L2 - 6) + sole('#5A4636') + fur;
+        fur += `<circle cx="${fx + k * 5 * build}" cy="${floorY - 20}" r="${4.6 * build}" fill="#FAFAF7"/>`;
+      return shaft(shadeColor, floorY - 20) + dome(shadeColor, floorY - 6) + sole('#5A4636') + fur;
     }
     default:
-      return dome(sg, L2 - 6);
+      return dome(shadeColor, floorY - 6);
   }
 }
 const BOT_N = ['Pants', 'Shorts', 'Skirt'];
 const BT1 = 182;
-function torsoPath(sx, wx, T1, T2) {
-  return `M${100 - sx} ${T1 + 20} Q${100 - sx} ${T1} ${100 - sx + 20} ${T1 - 2} L${100 + sx - 20} ${T1 - 2} Q${100 + sx} ${T1} ${100 + sx} ${T1 + 20} L${100 + wx} ${T2 - 9} Q${100 + wx} ${T2 + 1} ${100 + wx - 10} ${T2 + 1} L${100 - wx + 10} ${T2 + 1} Q${100 - wx} ${T2 + 1} ${100 - wx} ${T2 - 9}Z`;
+function torsoPath(sx, wx, shoulderY, hipY) {
+  return `M${100 - sx} ${shoulderY + 20} Q${100 - sx} ${shoulderY} ${100 - sx + 20} ${shoulderY - 2} L${100 + sx - 20} ${shoulderY - 2} Q${100 + sx} ${shoulderY} ${100 + sx} ${shoulderY + 20} L${100 + wx} ${hipY - 9} Q${100 + wx} ${hipY + 1} ${100 + wx - 10} ${hipY + 1} L${100 - wx + 10} ${hipY + 1} Q${100 - wx} ${hipY + 1} ${100 - wx} ${hipY - 9}Z`;
 }
-function body(p, mood) {
-  const skin = SKIN[p.skin],
-    ac = p.tcx || CLOTH[p.tc],
-    c = TFIX[p.top] || ac,
-    c2 = CLOTH[p.tc2],
-    d = shade(c, -0.18),
-    pc = PANTS[p.pc],
-    b = p.b,
-    h = p.h,
-    shoe = CLOTH[p.shoe];
-  const T1 = BT1,
-    T2 = T1 + 84 * h,
-    L2 = T2 + 64 * h,
-    sx = 40 * b,
-    wx = 44 * b,
-    dress = p.top === 6 || p.top === 14,
+function body(parts, mood) {
+  const skin = SKIN[parts.skin],
+    ac = parts.tcx || CLOTH[parts.tc],
+    c = TFIX[parts.top] || ac,
+    sleeveColor = CLOTH[parts.tc2],
+    darkColor = shade(c, -0.18),
+    pc = PANTS[parts.pc],
+    build = parts.b,
+    height = parts.h,
+    shoe = CLOTH[parts.shoe];
+  const shoulderY = BT1,
+    hipY = shoulderY + 84 * height,
+    footY = hipY + 64 * height,
+    sx = 40 * build,
+    wx = 44 * build,
+    dress = parts.top === 6 || parts.top === 14,
     sk = GR('skin', skin),
-    aw = 17 * b;
-  const top = p.top === 4 ? c2 : c,
+    aw = 17 * build;
+  const top = parts.top === 4 ? sleeveColor : c,
     tg = GR('cloth', top);
-  const arm = s => {
-    const x0 = 100 + s * (sx - 9),
-      y0 = T1 + 12;
+  const arm = side => {
+    const x0 = 100 + side * (sx - 9),
+      y0 = shoulderY + 12;
     let x1, y1;
     if (mood === 'cheer') {
-      x1 = 100 + s * (sx + 24);
-      y1 = T1 - 46;
+      x1 = 100 + side * (sx + 24);
+      y1 = shoulderY - 46;
     } else if (mood === 'pout' || mood === 'smug') {
-      x1 = 100 - s * 12;
-      y1 = T1 + 38 * h;
+      x1 = 100 - side * 12;
+      y1 = shoulderY + 38 * height;
     } else if (mood === 'angry') {
-      x1 = 100 + s * (sx + 16);
-      y1 = T1 + 62 * h;
+      x1 = 100 + side * (sx + 16);
+      y1 = shoulderY + 62 * height;
     } else if (mood === 'shocked') {
-      x1 = 100 + s * (sx + 22);
-      y1 = T1 - 26;
+      x1 = 100 + side * (sx + 22);
+      y1 = shoulderY - 26;
     } else if (mood === 'cry') {
-      x1 = 100 + s * 30;
-      y1 = T1 - 30;
+      x1 = 100 + side * 30;
+      y1 = shoulderY - 30;
     } else {
-      x1 = 100 + s * (sx + 10);
-      y1 = T1 + 70 * h;
+      x1 = 100 + side * (sx + 10);
+      y1 = shoulderY + 70 * height;
     }
-    const sl = p.top === 4 ? skin : mood === 'pout' || mood === 'smug' ? d : p.top === 7 ? c2 : c;
-    const short = p.top === 0 || p.top === 5 || p.top === 4 || dress,
+    const sl =
+      parts.top === 4 ? skin : mood === 'pout' || mood === 'smug' ? darkColor : parts.top === 7 ? sleeveColor : c;
+    const short = parts.top === 0 || parts.top === 5 || parts.top === 4 || dress,
       mx = x0 + (x1 - x0) * 0.42,
       my = y0 + (y1 - y0) * 0.42;
-    const hr = (mood === 'angry' ? 11.5 : 10.5) * b,
+    const hr = (mood === 'angry' ? 11.5 : 10.5) * build,
       hand =
-        `<circle cx="${x1}" cy="${y1}" r="${hr}" fill="${sk}"/><circle cx="${x1 - 2 * b}" cy="${y1 - 2.6 * b}" r="${hr * 0.38}" fill="#fff" opacity=".22"/>` +
+        `<circle cx="${x1}" cy="${y1}" r="${hr}" fill="${sk}"/><circle cx="${x1 - 2 * build}" cy="${y1 - 2.6 * build}" r="${hr * 0.38}" fill="#fff" opacity=".22"/>` +
         (mood === 'angry'
-          ? `<path d="M${x1 - 5 * b} ${y1 - 1} h${10 * b}" stroke="${shade(skin, -0.25)}" stroke-width="1.8" stroke-linecap="round"/>`
+          ? `<path d="M${x1 - 5 * build} ${y1 - 1} h${10 * build}" stroke="${shade(skin, -0.25)}" stroke-width="1.8" stroke-linecap="round"/>`
           : '');
     const tube = short
-      ? `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${skin}" stroke-width="${aw * 0.86}" stroke-linecap="round"/><path d="M${x0} ${y0} L${mx} ${my}" stroke="${p.top === 4 ? skin : sl}" stroke-width="${aw + 1}" stroke-linecap="round"/>`
-      : `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${sl}" stroke-width="${aw}" stroke-linecap="round"/><path d="M${x0} ${y0} L${x1} ${y1}" stroke="#fff" stroke-opacity=".13" stroke-width="${aw * 0.3}" stroke-linecap="round" transform="translate(${-s * 2.5} -2)"/>`;
+      ? `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${skin}" stroke-width="${aw * 0.86}" stroke-linecap="round"/><path d="M${x0} ${y0} L${mx} ${my}" stroke="${parts.top === 4 ? skin : sl}" stroke-width="${aw + 1}" stroke-linecap="round"/>`
+      : `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${sl}" stroke-width="${aw}" stroke-linecap="round"/><path d="M${x0} ${y0} L${x1} ${y1}" stroke="#fff" stroke-opacity=".13" stroke-width="${aw * 0.3}" stroke-linecap="round" transform="translate(${-side * 2.5} -2)"/>`;
     return tube + hand;
   };
   const arms = arm(-1) + arm(1);
-  const TP = torsoPath(sx, wx, T1, T2);
+  const TP = torsoPath(sx, wx, shoulderY, hipY);
   const torso = `<path d="${TP}" fill="${tg}"/>`;
   let deco = '';
-  if (p.top === 0)
-    deco = `<path d="M${100 - 13 * b} ${T1 - 2} Q100 ${T1 + 10} ${100 + 13 * b} ${T1 - 2}" stroke="${d}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  if (p.top === 1)
-    deco = `<path d="M${100 - 19 * b} ${T1 + 44 * h} h${38 * b} v${14 * h} q0 4 -4 4 h-${30 * b} q-4 0 -4 -4Z" fill="${d}"/><path d="M93 ${T1 + 4} l-2 20 M107 ${T1 + 4} l2 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M${100 - 27 * b} ${T1} Q100 ${T1 + 18} ${100 + 27 * b} ${T1}" stroke="${d}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
-  if (p.top === 2)
+  if (parts.top === 0)
+    deco = `<path d="M${100 - 13 * build} ${shoulderY - 2} Q100 ${shoulderY + 10} ${100 + 13 * build} ${shoulderY - 2}" stroke="${darkColor}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if (parts.top === 1)
+    deco = `<path d="M${100 - 19 * build} ${shoulderY + 44 * height} h${38 * build} v${14 * height} q0 4 -4 4 h-${30 * build} q-4 0 -4 -4Z" fill="${darkColor}"/><path d="M93 ${shoulderY + 4} l-2 20 M107 ${shoulderY + 4} l2 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M${100 - 27 * build} ${shoulderY} Q100 ${shoulderY + 18} ${100 + 27 * build} ${shoulderY}" stroke="${darkColor}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  if (parts.top === 2)
     deco = [22, 42, 62]
-      .map(y => `<rect x="${100 - sx}" y="${T1 + y * h}" width="${2 * sx}" height="${8 * h}" fill="${c2}"/>`)
+      .map(
+        y =>
+          `<rect x="${100 - sx}" y="${shoulderY + y * height}" width="${2 * sx}" height="${8 * height}" fill="${sleeveColor}"/>`,
+      )
       .join('');
-  if (p.top === 3) {
+  if (parts.top === 3) {
     let z = '';
-    for (let x = 100 - wx + 2; x < 100 + wx - 6; x += 10) z += `L${x + 5} ${T1 + 26 * h} L${x + 10} ${T1 + 34 * h} `;
-    deco = `<path d="M${100 - wx + 2} ${T1 + 34 * h} ${z}" stroke="${c2}" stroke-width="3" fill="none"/><path d="M100 ${T1 + 40 * h} l-9 16 h18Z" fill="#2DBE8C"/><circle cx="100" cy="${T1 + 38 * h}" r="2.6" fill="#FFC93C"/>`;
+    for (let x = 100 - wx + 2; x < 100 + wx - 6; x += 10)
+      z += `L${x + 5} ${shoulderY + 26 * height} L${x + 10} ${shoulderY + 34 * height} `;
+    deco = `<path d="M${100 - wx + 2} ${shoulderY + 34 * height} ${z}" stroke="${sleeveColor}" stroke-width="3" fill="none"/><path d="M100 ${shoulderY + 40 * height} l-9 16 h18Z" fill="#2DBE8C"/><circle cx="100" cy="${shoulderY + 38 * height}" r="2.6" fill="#FFC93C"/>`;
   }
-  if (p.top === 4)
-    deco = `<rect x="${100 - 23 * b}" y="${T1 + 24 * h}" width="${46 * b}" height="${T2 - T1 - 24 * h + 1}" rx="7" fill="${GR('cloth', c)}"/><path d="M${100 - 21 * b} ${T1 + 26 * h} L${100 - 27 * b} ${T1} M${100 + 21 * b} ${T1 + 26 * h} L${100 + 27 * b} ${T1}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="${100 - 15 * b}" cy="${T1 + 31 * h}" r="3" fill="#FFC93C"/><circle cx="${100 + 15 * b}" cy="${T1 + 31 * h}" r="3" fill="#FFC93C"/>`;
-  if (p.top === 5)
-    deco = `<path d="M${100 - sx + 7} ${T1 + 6} L${100 - sx + 7} ${T2 - 6} M${100 + sx - 7} ${T1 + 6} L${100 + sx - 7} ${T2 - 6}" stroke="${c2}" stroke-width="4"/><text x="100" y="${T1 + 46 * h}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${26 * h}" fill="${c2}">${p.num || 7}</text>`;
-  if (p.top === 6)
-    deco = `<path d="M${100 - 13 * b} ${T1 - 2} Q100 ${T1 + 12} ${100 + 13 * b} ${T1 - 2}" stroke="${c2}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${100 - wx + 2} ${T1 + 40 * h} H${100 + wx - 2}" stroke="${c2}" stroke-width="5"/>`;
-  if (p.top === 7)
-    deco = `<path d="M100 ${T1 + 2} L100 ${T2}" stroke="${d}" stroke-width="2"/><path d="M${100 - 15 * b} ${T1 - 2} L100 ${T1 + 22 * h} L${100 + 15 * b} ${T1 - 2}" fill="${c2}"/><path d="M${100 - sx + 4} ${T1 + 6} L${100 - 12 * b} ${T1 + 3} L100 ${T1 + 22 * h} L${100 + 12 * b} ${T1 + 3} L${100 + sx - 4} ${T1 + 6}" stroke="${d}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+  if (parts.top === 4)
+    deco = `<rect x="${100 - 23 * build}" y="${shoulderY + 24 * height}" width="${46 * build}" height="${hipY - shoulderY - 24 * height + 1}" rx="7" fill="${GR('cloth', c)}"/><path d="M${100 - 21 * build} ${shoulderY + 26 * height} L${100 - 27 * build} ${shoulderY} M${100 + 21 * build} ${shoulderY + 26 * height} L${100 + 27 * build} ${shoulderY}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="${100 - 15 * build}" cy="${shoulderY + 31 * height}" r="3" fill="#FFC93C"/><circle cx="${100 + 15 * build}" cy="${shoulderY + 31 * height}" r="3" fill="#FFC93C"/>`;
+  if (parts.top === 5)
+    deco = `<path d="M${100 - sx + 7} ${shoulderY + 6} L${100 - sx + 7} ${hipY - 6} M${100 + sx - 7} ${shoulderY + 6} L${100 + sx - 7} ${hipY - 6}" stroke="${sleeveColor}" stroke-width="4"/><text x="100" y="${shoulderY + 46 * height}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${26 * height}" fill="${sleeveColor}">${parts.num || 7}</text>`;
+  if (parts.top === 6)
+    deco = `<path d="M${100 - 13 * build} ${shoulderY - 2} Q100 ${shoulderY + 12} ${100 + 13 * build} ${shoulderY - 2}" stroke="${sleeveColor}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${100 - wx + 2} ${shoulderY + 40 * height} H${100 + wx - 2}" stroke="${sleeveColor}" stroke-width="5"/>`;
+  if (parts.top === 7)
+    deco = `<path d="M100 ${shoulderY + 2} L100 ${hipY}" stroke="${darkColor}" stroke-width="2"/><path d="M${100 - 15 * build} ${shoulderY - 2} L100 ${shoulderY + 22 * height} L${100 + 15 * build} ${shoulderY - 2}" fill="${sleeveColor}"/><path d="M${100 - sx + 4} ${shoulderY + 6} L${100 - 12 * build} ${shoulderY + 3} L100 ${shoulderY + 22 * height} L${100 + 12 * build} ${shoulderY + 3} L${100 + sx - 4} ${shoulderY + 6}" stroke="${darkColor}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
   const flake = (x, y, r, f) =>
       `<path d="M${x - r} ${y}h${2 * r}M${x - r * 0.5} ${y - r * 0.87}l${r} ${r * 1.73}M${x + r * 0.5} ${y - r * 0.87}l${-r} ${r * 1.73}" stroke="${f}" stroke-width="1.8" stroke-linecap="round"/>`,
     spark = (x, y, r, f) =>
       `<path d="M${x} ${y - r}l${r * 0.3} ${r * 0.7} ${r * 0.7} ${r * 0.3} ${-r * 0.7} ${r * 0.3} ${-r * 0.3} ${r * 0.7} ${-r * 0.3} ${-r * 0.7} ${-r * 0.7} ${-r * 0.3} ${r * 0.7} ${-r * 0.3}Z" fill="${f}"/>`;
   let cape = '';
-  if (p.top === 8) {
+  if (parts.top === 8) {
     deco =
-      `<path d="M${100 - 15 * b} ${T1 - 2} Q100 ${T1 + 10} ${100 + 15 * b} ${T1 - 2}" stroke="${d}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="${100 - sx + 3}" y="${T1 + 26 * h}" width="${2 * sx - 6}" height="${18 * h}" fill="${c2}"/>` +
-      [-26, -9, 9, 26].map(x => flake(100 + x * b, T1 + 35 * h, 5.5, '#fff')).join('') +
-      `<rect x="${100 - wx + 3}" y="${T2 - 11 * h}" width="${2 * wx - 6}" height="${9 * h}" rx="4" fill="${d}"/>` +
+      `<path d="M${100 - 15 * build} ${shoulderY - 2} Q100 ${shoulderY + 10} ${100 + 15 * build} ${shoulderY - 2}" stroke="${darkColor}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="${100 - sx + 3}" y="${shoulderY + 26 * height}" width="${2 * sx - 6}" height="${18 * height}" fill="${sleeveColor}"/>` +
+      [-26, -9, 9, 26].map(x => flake(100 + x * build, shoulderY + 35 * height, 5.5, '#fff')).join('') +
+      `<rect x="${100 - wx + 3}" y="${hipY - 11 * height}" width="${2 * wx - 6}" height="${9 * height}" rx="4" fill="${darkColor}"/>` +
       [-30, -18, -6, 6, 18, 30]
-        .map(x => `<path d="M${100 + x * b} ${T2 - 10 * h} v${7 * h}" stroke="${shade(c, -0.32)}" stroke-width="1.6"/>`)
+        .map(
+          x =>
+            `<path d="M${100 + x * build} ${hipY - 10 * height} v${7 * height}" stroke="${shade(c, -0.32)}" stroke-width="1.6"/>`,
+        )
         .join('');
   }
-  if (p.top === 9) {
+  if (parts.top === 9) {
     let z = '',
       z2 = '';
     for (let x = 100 - sx + 4; x < 100 + sx - 8; x += 9) {
-      z += `L${x + 4.5} ${T1 + 14 * h} L${x + 9} ${T1 + 8 * h} `;
+      z += `L${x + 4.5} ${shoulderY + 14 * height} L${x + 9} ${shoulderY + 8 * height} `;
     }
     for (let x = 100 - wx + 4; x < 100 + wx - 8; x += 9) {
-      z2 += `L${x + 4.5} ${T2 - 13 * h} L${x + 9} ${T2 - 7 * h} `;
+      z2 += `L${x + 4.5} ${hipY - 13 * height} L${x + 9} ${hipY - 7 * height} `;
     }
-    deco = `<path d="M${100 - sx + 4} ${T1 + 8 * h} ${z}" stroke="${c2}" stroke-width="3" fill="none"/><path d="M${100 - wx + 4} ${T2 - 7 * h} ${z2}" stroke="${c2}" stroke-width="3" fill="none"/><path d="M100 ${T1 + 18 * h} L${100 - 17 * b} ${T1 + 56 * h} H${100 + 17 * b}Z" fill="#2DBE8C"/><rect x="${100 - 3 * b}" y="${T1 + 56 * h}" width="${6 * b}" height="${6 * h}" fill="#8B5A3C"/>${spark(100, T1 + 18 * h, 6, '#FFC93C')}<circle cx="${100 - 6 * b}" cy="${T1 + 38 * h}" r="2.6" fill="#FF4F8B"/><circle cx="${100 + 7 * b}" cy="${T1 + 46 * h}" r="2.6" fill="#FFC93C"/><circle cx="${100 - 9 * b}" cy="${T1 + 51 * h}" r="2.6" fill="#3D7BFF"/><circle cx="${100 + 3 * b}" cy="${T1 + 30 * h}" r="2.2" fill="#fff"/>`;
+    deco = `<path d="M${100 - sx + 4} ${shoulderY + 8 * height} ${z}" stroke="${sleeveColor}" stroke-width="3" fill="none"/><path d="M${100 - wx + 4} ${hipY - 7 * height} ${z2}" stroke="${sleeveColor}" stroke-width="3" fill="none"/><path d="M100 ${shoulderY + 18 * height} L${100 - 17 * build} ${shoulderY + 56 * height} H${100 + 17 * build}Z" fill="#2DBE8C"/><rect x="${100 - 3 * build}" y="${shoulderY + 56 * height}" width="${6 * build}" height="${6 * height}" fill="#8B5A3C"/>${spark(100, shoulderY + 18 * height, 6, '#FFC93C')}<circle cx="${100 - 6 * build}" cy="${shoulderY + 38 * height}" r="2.6" fill="#FF4F8B"/><circle cx="${100 + 7 * build}" cy="${shoulderY + 46 * height}" r="2.6" fill="#FFC93C"/><circle cx="${100 - 9 * build}" cy="${shoulderY + 51 * height}" r="2.6" fill="#3D7BFF"/><circle cx="${100 + 3 * build}" cy="${shoulderY + 30 * height}" r="2.2" fill="#fff"/>`;
   }
-  if (p.top === 10) {
+  if (parts.top === 10) {
     deco =
-      `<path d="M${100 - 12 * b} ${T1 - 2} L100 ${T1 + 12 * h} L${100 + 12 * b} ${T1 - 2}" fill="${c2}"/><path d="M100 ${T1 + 12 * h} V${T2}" stroke="${d}" stroke-width="2"/>` +
-      [24, 42, 60].map(y => `<circle cx="${100 + 5 * b}" cy="${T1 + y * h}" r="2.4" fill="#fff"/>`).join('') +
+      `<path d="M${100 - 12 * build} ${shoulderY - 2} L100 ${shoulderY + 12 * height} L${100 + 12 * build} ${shoulderY - 2}" fill="${sleeveColor}"/><path d="M100 ${shoulderY + 12 * height} V${hipY}" stroke="${darkColor}" stroke-width="2"/>` +
+      [24, 42, 60]
+        .map(y => `<circle cx="${100 + 5 * build}" cy="${shoulderY + y * height}" r="2.4" fill="#fff"/>`)
+        .join('') +
       [
         [-26, 22],
         [-14, 50],
@@ -224,35 +234,38 @@ function body(p, mood) {
         [26, 62],
         [-10, 30],
       ]
-        .map(([x, y]) => `<circle cx="${100 + x * b}" cy="${T1 + y * h}" r="3.2" fill="${c2}" opacity=".85"/>`)
-        .join('');
-  }
-  if (p.top === 11) {
-    deco =
-      `<path d="M${100 - 14 * b} ${T1 - 3} L100 ${T1 + 16 * h} L${100 + 14 * b} ${T1 - 3}Z" fill="${ac}"/><path d="M${100 - 6 * b} ${T1 + 16 * h} V${T2 - 8} M${100 + 18 * b} ${T1 + 6 * h} V${T2 - 8}" stroke="#E3E6EE" stroke-width="1.6"/>` +
-      [24, 40, 56]
         .map(
-          y =>
-            `<circle cx="${100 - 14 * b}" cy="${T1 + y * h}" r="2.6" fill="#2F3D63"/><circle cx="${100 + 8 * b}" cy="${T1 + y * h}" r="2.6" fill="#2F3D63"/>`,
+          ([x, y]) =>
+            `<circle cx="${100 + x * build}" cy="${shoulderY + y * height}" r="3.2" fill="${sleeveColor}" opacity=".85"/>`,
         )
         .join('');
   }
-  if (p.top === 12) {
+  if (parts.top === 11) {
+    deco =
+      `<path d="M${100 - 14 * build} ${shoulderY - 3} L100 ${shoulderY + 16 * height} L${100 + 14 * build} ${shoulderY - 3}Z" fill="${ac}"/><path d="M${100 - 6 * build} ${shoulderY + 16 * height} V${hipY - 8} M${100 + 18 * build} ${shoulderY + 6 * height} V${hipY - 8}" stroke="#E3E6EE" stroke-width="1.6"/>` +
+      [24, 40, 56]
+        .map(
+          y =>
+            `<circle cx="${100 - 14 * build}" cy="${shoulderY + y * height}" r="2.6" fill="#2F3D63"/><circle cx="${100 + 8 * build}" cy="${shoulderY + y * height}" r="2.6" fill="#2F3D63"/>`,
+        )
+        .join('');
+  }
+  if (parts.top === 12) {
     deco =
       [20, 40, 60]
         .map(
           y =>
-            `<path d="M${100 - sx + 3} ${T1 + y * h} Q100 ${T1 + (y + 5) * h} ${100 + sx - 3} ${T1 + y * h}" stroke="${d}" stroke-width="2.6" fill="none"/>`,
+            `<path d="M${100 - sx + 3} ${shoulderY + y * height} Q100 ${shoulderY + (y + 5) * height} ${100 + sx - 3} ${shoulderY + y * height}" stroke="${darkColor}" stroke-width="2.6" fill="none"/>`,
         )
         .join('') +
-      `<path d="M100 ${T1 + 4} V${T2}" stroke="${shade(c, -0.35)}" stroke-width="2.4"/><rect x="${100 - 16 * b}" y="${T1 - 12}" width="${32 * b}" height="16" rx="7" fill="${c}"/><rect x="${100 - 16 * b}" y="${T1 - 12}" width="${32 * b}" height="16" rx="7" fill="#fff" opacity=".12"/><circle cx="100" cy="${T1 + 14 * h}" r="2.4" fill="#C9CED8"/>`;
+      `<path d="M100 ${shoulderY + 4} V${hipY}" stroke="${shade(c, -0.35)}" stroke-width="2.4"/><rect x="${100 - 16 * build}" y="${shoulderY - 12}" width="${32 * build}" height="16" rx="7" fill="${c}"/><rect x="${100 - 16 * build}" y="${shoulderY - 12}" width="${32 * build}" height="16" rx="7" fill="#fff" opacity=".12"/><circle cx="100" cy="${shoulderY + 14 * height}" r="2.4" fill="#C9CED8"/>`;
   }
-  if (p.top === 13) {
-    deco = `<path d="M${100 - 15 * b} ${T1 - 2} L100 ${T1 + 52 * h} L${100 + 15 * b} ${T1 - 2}Z" fill="#fff"/><path d="M${100 - 15 * b} ${T1 - 2} L${100 - 4 * b} ${T1 + 40 * h} M${100 + 15 * b} ${T1 - 2} L${100 + 4 * b} ${T1 + 40 * h}" stroke="#16181F" stroke-width="3"/><circle cx="100" cy="${T1 + 24 * h}" r="1.8" fill="#16181F"/><circle cx="100" cy="${T1 + 36 * h}" r="1.8" fill="#16181F"/><path d="M${100 - 11 * b} ${T1 + 1} L${100 - 11 * b} ${T1 + 11} L100 ${T1 + 6} Z M${100 + 11 * b} ${T1 + 1} L${100 + 11 * b} ${T1 + 11} L100 ${T1 + 6}Z" fill="${ac}"/><circle cx="100" cy="${T1 + 6}" r="2.8" fill="${shade(ac, -0.25)}"/><path d="M${100 + 18 * b} ${T1 + 22 * h} l${5 * b} -5 l${4 * b} 5Z" fill="${ac}"/><circle cx="${100 - 3 * b}" cy="${T1 + 60 * h}" r="2.2" fill="#3A3F4D"/>`;
+  if (parts.top === 13) {
+    deco = `<path d="M${100 - 15 * build} ${shoulderY - 2} L100 ${shoulderY + 52 * height} L${100 + 15 * build} ${shoulderY - 2}Z" fill="#fff"/><path d="M${100 - 15 * build} ${shoulderY - 2} L${100 - 4 * build} ${shoulderY + 40 * height} M${100 + 15 * build} ${shoulderY - 2} L${100 + 4 * build} ${shoulderY + 40 * height}" stroke="#16181F" stroke-width="3"/><circle cx="100" cy="${shoulderY + 24 * height}" r="1.8" fill="#16181F"/><circle cx="100" cy="${shoulderY + 36 * height}" r="1.8" fill="#16181F"/><path d="M${100 - 11 * build} ${shoulderY + 1} L${100 - 11 * build} ${shoulderY + 11} L100 ${shoulderY + 6} Z M${100 + 11 * build} ${shoulderY + 1} L${100 + 11 * build} ${shoulderY + 11} L100 ${shoulderY + 6}Z" fill="${ac}"/><circle cx="100" cy="${shoulderY + 6}" r="2.8" fill="${shade(ac, -0.25)}"/><path d="M${100 + 18 * build} ${shoulderY + 22 * height} l${5 * build} -5 l${4 * build} 5Z" fill="${ac}"/><circle cx="${100 - 3 * build}" cy="${shoulderY + 60 * height}" r="2.2" fill="#3A3F4D"/>`;
   }
-  if (p.top === 14) {
+  if (parts.top === 14) {
     deco =
-      `<path d="M${100 - sx + 6} ${T1 + 6} Q${100 - 15 * b} ${T1 + 16 * h} 100 ${T1 + 8 * h} Q${100 + 15 * b} ${T1 + 16 * h} ${100 + sx - 6} ${T1 + 6}" stroke="${c2}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="${100 - wx + 2}" y="${T1 + 50 * h}" width="${2 * wx - 4}" height="${7 * h}" rx="3" fill="${c2}"/><circle cx="100" cy="${T1 + 53.5 * h}" r="4" fill="${c2}"/><circle cx="${100 - sx + 6}" cy="${T1 + 6}" r="${11 * b}" fill="${tg}"/><circle cx="${100 + sx - 6}" cy="${T1 + 6}" r="${11 * b}" fill="${tg}"/>` +
+      `<path d="M${100 - sx + 6} ${shoulderY + 6} Q${100 - 15 * build} ${shoulderY + 16 * height} 100 ${shoulderY + 8 * height} Q${100 + 15 * build} ${shoulderY + 16 * height} ${100 + sx - 6} ${shoulderY + 6}" stroke="${sleeveColor}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="${100 - wx + 2}" y="${shoulderY + 50 * height}" width="${2 * wx - 4}" height="${7 * height}" rx="3" fill="${sleeveColor}"/><circle cx="100" cy="${shoulderY + 53.5 * height}" r="4" fill="${sleeveColor}"/><circle cx="${100 - sx + 6}" cy="${shoulderY + 6}" r="${11 * build}" fill="${tg}"/><circle cx="${100 + sx - 6}" cy="${shoulderY + 6}" r="${11 * build}" fill="${tg}"/>` +
       [
         [-14, 30, 4],
         [16, 24, 3.4],
@@ -262,36 +275,38 @@ function body(p, mood) {
         [0, 100, 3.4],
         [-34, 104, 3],
       ]
-        .map(([x, y, r]) => spark(100 + x * b, T1 + y * h, r, '#fff'))
+        .map(([x, y, r]) => spark(100 + x * build, shoulderY + y * height, r, '#fff'))
         .join('');
   }
-  if (p.top === 15) {
-    cape = `<path d="M${100 - sx + 6} ${T1 + 2} L${100 - sx - 20 * b} ${T2 + 42 * h} Q100 ${T2 + 50 * h} ${100 + sx + 20 * b} ${T2 + 42 * h} L${100 + sx - 6} ${T1 + 2}Z" fill="${c2}"/><path d="M${100 - sx + 6} ${T1 + 2} L${100 - sx - 20 * b} ${T2 + 42 * h} Q100 ${T2 + 50 * h} ${100 + sx + 20 * b} ${T2 + 42 * h}" stroke="${shade(c2, -0.25)}" stroke-width="2" fill="none"/>`;
-    deco = `<circle cx="100" cy="${T1 + 30 * h}" r="${15 * b}" fill="#FFC93C"/>${spark(100, T1 + 30 * h, 11 * b, c2)}<rect x="${100 - wx + 2}" y="${T2 - 15 * h}" width="${2 * wx - 4}" height="${8 * h}" fill="#FFC93C"/><rect x="${100 - 6 * b}" y="${T2 - 16 * h}" width="${12 * b}" height="${10 * h}" rx="2" fill="${shade('#FFC93C', -0.2)}"/><path d="M${100 - sx + 6} ${T1 + 2} L${100 - sx + 14} ${T1 + 12} M${100 + sx - 6} ${T1 + 2} L${100 + sx - 14} ${T1 + 12}" stroke="${c2}" stroke-width="6" stroke-linecap="round"/>`;
+  if (parts.top === 15) {
+    cape = `<path d="M${100 - sx + 6} ${shoulderY + 2} L${100 - sx - 20 * build} ${hipY + 42 * height} Q100 ${hipY + 50 * height} ${100 + sx + 20 * build} ${hipY + 42 * height} L${100 + sx - 6} ${shoulderY + 2}Z" fill="${sleeveColor}"/><path d="M${100 - sx + 6} ${shoulderY + 2} L${100 - sx - 20 * build} ${hipY + 42 * height} Q100 ${hipY + 50 * height} ${100 + sx + 20 * build} ${hipY + 42 * height}" stroke="${shade(sleeveColor, -0.25)}" stroke-width="2" fill="none"/>`;
+    deco = `<circle cx="100" cy="${shoulderY + 30 * height}" r="${15 * build}" fill="#FFC93C"/>${spark(100, shoulderY + 30 * height, 11 * build, sleeveColor)}<rect x="${100 - wx + 2}" y="${hipY - 15 * height}" width="${2 * wx - 4}" height="${8 * height}" fill="#FFC93C"/><rect x="${100 - 6 * build}" y="${hipY - 16 * height}" width="${12 * build}" height="${10 * height}" rx="2" fill="${shade('#FFC93C', -0.2)}"/><path d="M${100 - sx + 6} ${shoulderY + 2} L${100 - sx + 14} ${shoulderY + 12} M${100 + sx - 6} ${shoulderY + 2} L${100 + sx - 14} ${shoulderY + 12}" stroke="${sleeveColor}" stroke-width="6" stroke-linecap="round"/>`;
   }
   const sg = GR('shoe', shoe),
-    shoes = [-1, 1].map(s => shoeArt(p, s, b, L2, shoe, sg)).join('');
+    shoes = [-1, 1].map(s => shoeArt(parts, s, build, footY, shoe, sg)).join('');
   const leg = (x, fill, y0, y1) =>
-    `<rect x="${x}" y="${y0}" width="${21 * b}" height="${y1 - y0}" rx="${9 * b}" fill="${fill}"/>`;
+    `<rect x="${x}" y="${y0}" width="${21 * build}" height="${y1 - y0}" rx="${9 * build}" fill="${fill}"/>`;
   let legs;
-  const bot = dress ? 2 : p.bot,
-    bc = dress ? tg : GR('pants', pc);
-  const lx1 = 100 - 22 * b,
-    lx2 = 100 + 1 * b;
-  const hips = `<rect x="${100 - wx + 2}" y="${T2 - 12}" width="${2 * wx - 4}" height="${22 * h}" rx="${10 * b}" fill="${bc}"/>`;
-  if (bot === 0) legs = leg(lx1, bc, T2 - 8, L2) + leg(lx2, bc, T2 - 8, L2) + hips;
+  const bot = dress ? 2 : parts.bot,
+    bottomColor = dress ? tg : GR('pants', pc);
+  const lx1 = 100 - 22 * build,
+    lx2 = 100 + 1 * build;
+  const hips = `<rect x="${100 - wx + 2}" y="${hipY - 12}" width="${2 * wx - 4}" height="${22 * height}" rx="${10 * build}" fill="${bottomColor}"/>`;
+  if (bot === 0) legs = leg(lx1, bottomColor, hipY - 8, footY) + leg(lx2, bottomColor, hipY - 8, footY) + hips;
   else
     legs =
-      leg(lx1, sk, T2 - 8, L2) +
-      leg(lx2, sk, T2 - 8, L2) +
+      leg(lx1, sk, hipY - 8, footY) +
+      leg(lx2, sk, hipY - 8, footY) +
       (bot === 1
-        ? leg(lx1 - 1, bc, T2 - 8, T2 + 24 * h) + leg(lx2 + 1, bc, T2 - 8, T2 + 24 * h) + hips
-        : `<path d="M${100 - wx} ${T2 - 10} L${100 + wx} ${T2 - 10} L${100 + wx + 12} ${T2 + (dress ? 28 : 21) * h} Q100 ${T2 + (dress ? 34 : 27) * h} ${100 - wx - 12} ${T2 + (dress ? 28 : 21) * h}Z" fill="${bc}"/>`);
+        ? leg(lx1 - 1, bottomColor, hipY - 8, hipY + 24 * height) +
+          leg(lx2 + 1, bottomColor, hipY - 8, hipY + 24 * height) +
+          hips
+        : `<path d="M${100 - wx} ${hipY - 10} L${100 + wx} ${hipY - 10} L${100 + wx + 12} ${hipY + (dress ? 28 : 21) * height} Q100 ${hipY + (dress ? 34 : 27) * height} ${100 - wx - 12} ${hipY + (dress ? 28 : 21) * height}Z" fill="${bottomColor}"/>`);
   const over = mood === 'pout' || mood === 'smug';
-  const neck = `<rect x="89" y="${T1 - 16}" width="22" height="20" rx="8" fill="${shade(skin, -0.1)}"/>`;
+  const neck = `<rect x="89" y="${shoulderY - 16}" width="22" height="20" rx="8" fill="${shade(skin, -0.1)}"/>`;
   return {
-    svg: `<ellipse cx="100" cy="${L2 + 8}" rx="${46 * b}" ry="7" fill="#000" opacity=".12"/>${cape}${legs}${shoes}${neck}${over ? torso + deco + arms : arms + torso + deco}`,
-    H: L2 + (p.shs === 7 ? 22 : 18),
+    svg: `<ellipse cx="100" cy="${footY + 8}" rx="${46 * build}" ry="7" fill="#000" opacity=".12"/>${cape}${legs}${shoes}${neck}${over ? torso + deco + arms : arms + torso + deco}`,
+    H: footY + (parts.shs === 7 ? 22 : 18),
   };
 }
 
@@ -334,23 +349,23 @@ function bustVB(p) {
 
 function bColl(p, c, ac) {
   const t = p.top,
-    c2 = CLOTH[p.tc2];
+    sleeveColor = CLOTH[p.tc2];
   if (t === 13)
     return `<path d="M86 186 L100 214 L114 186Z" fill="#fff"/><path d="M86 186 L96 210 M114 186 L104 210" stroke="#16181F" stroke-width="2.4"/><path d="M89 186 L89 196 L100 191Z M111 186 L111 196 L100 191Z" fill="${ac}"/><circle cx="100" cy="191" r="2.6" fill="${shade(ac, -0.25)}"/>`;
   if (t === 11)
     return `<path d="M86 185 L100 203 L114 185Z" fill="${ac}"/><circle cx="84" cy="206" r="2.6" fill="#2F3D63"/><circle cx="116" cy="206" r="2.6" fill="#2F3D63"/>`;
   if (t === 14)
-    return `<path d="M70 192 Q86 204 100 196 Q114 204 130 192" stroke="${c2}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M84 214 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2Z M118 210 l1 2.6 2.6 1 -2.6 1 -1 2.6 -1 -2.6 -2.6 -1 2.6 -1Z" fill="#fff"/>`;
+    return `<path d="M70 192 Q86 204 100 196 Q114 204 130 192" stroke="${sleeveColor}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M84 214 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2Z M118 210 l1 2.6 2.6 1 -2.6 1 -1 2.6 -1 -2.6 -2.6 -1 2.6 -1Z" fill="#fff"/>`;
   if (t === 15)
-    return `<path d="M64 190 L74 200 M136 190 L126 200" stroke="${c2}" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="216" r="11" fill="#FFC93C"/>`;
+    return `<path d="M64 190 L74 200 M136 190 L126 200" stroke="${sleeveColor}" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="216" r="11" fill="#FFC93C"/>`;
   if (t === 12)
     return `<rect x="84" y="176" width="32" height="16" rx="7" fill="${c}"/><path d="M100 192 V232" stroke="${shade(c, -0.35)}" stroke-width="2.4"/><path d="M70 210 Q100 216 130 210" stroke="${shade(c, -0.18)}" stroke-width="2.4" fill="none"/>`;
   if (t === 8)
-    return `<path d="M85 186 Q100 199 115 186" stroke="${shade(c, -0.18)}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="62" y="212" width="76" height="14" fill="${c2}"/><path d="M80 219h8M82 215l4 8M86 215l-4 8M112 219h8M114 215l4 8M118 215l-4 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+    return `<path d="M85 186 Q100 199 115 186" stroke="${shade(c, -0.18)}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="62" y="212" width="76" height="14" fill="${sleeveColor}"/><path d="M80 219h8M82 215l4 8M86 215l-4 8M112 219h8M114 215l4 8M118 215l-4 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
   if (t === 9)
     return `<path d="M87 186 Q100 197 113 186" stroke="${shade(c, -0.18)}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M100 202 L88 228 H112Z" fill="#2DBE8C"/><circle cx="100" cy="201" r="4" fill="#FFC93C"/><circle cx="96" cy="216" r="2.2" fill="#FF4F8B"/><circle cx="104" cy="222" r="2.2" fill="#fff"/>`;
   if (t === 10)
-    return `<path d="M88 185 L100 197 L112 185" fill="${c2}"/><circle cx="104" cy="210" r="2.2" fill="#fff"/><circle cx="76" cy="214" r="3" fill="${c2}" opacity=".85"/><circle cx="124" cy="204" r="3" fill="${c2}" opacity=".85"/>`;
+    return `<path d="M88 185 L100 197 L112 185" fill="${sleeveColor}"/><circle cx="104" cy="210" r="2.2" fill="#fff"/><circle cx="76" cy="214" r="3" fill="${sleeveColor}" opacity=".85"/><circle cx="124" cy="204" r="3" fill="${sleeveColor}" opacity=".85"/>`;
   return '';
 }
 function svgWrap(vb, inner, attrs) {
@@ -460,26 +475,26 @@ const ADJ = {
 };
 function stepDef(k) {
   for (const t of Object.values(TABS))
-    for (const pt of t.parts) if (pt.sl) for (const q of pt.sl) if (q[0] === k) return q;
+    for (const part of t.parts) if (part.sl) for (const q of part.sl) if (q[0] === k) return q;
   return null;
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('click', e => {
-    const bt = e.target.closest && e.target.closest('#chx [data-chstep]');
-    if (!bt || bt.disabled) return;
-    const q = stepDef(bt.dataset.chstep);
+  document.addEventListener('click', event => {
+    const element = event.target.closest && event.target.closest('#chx [data-chstep]');
+    if (!element || element.disabled) return;
+    const q = stepDef(element.dataset.chstep);
     if (!q || !E.d) return;
     const [k, , a, mx, s] = q,
       st = Math.max(s, (mx - a) / 12);
-    let v = +E.d[k] + +bt.dataset.d * st;
+    let v = +E.d[k] + +element.dataset.d * st;
     v = Math.round(v / s) * s;
     v = +Math.min(mx, Math.max(a, v)).toFixed(3);
     setv(k, v);
     playSound('tap');
   });
-  const st = document.createElement('style');
-  st.id = 'gn-mii-ed';
-  st.textContent = `
+  const style = document.createElement('style');
+  style.id = 'gn-mii-ed';
+  style.textContent = `
     .chadj {
       display: flex;
       flex-direction: column;
@@ -667,7 +682,7 @@ if (typeof document !== 'undefined') {
       }
     }
   `;
-  (document.head || document.documentElement).appendChild(st);
+  (document.head || document.documentElement).appendChild(style);
 }
 
 const MOODS = [
@@ -820,9 +835,9 @@ const TABS = {
   },
 };
 
-function tileVB(pt, p) {
-  if (pt.zoom) return `${100 - p.eg - 28} ${70 + p.ey} ${2 * p.eg + 56} ${112}`;
-  if (pt.zoomCheek) return '60 110 100 70';
-  if (pt.k === 'hb') return '-4 -6 208 260';
+function tileVB(part, preview) {
+  if (part.zoom) return `${100 - preview.eg - 28} ${70 + preview.ey} ${2 * preview.eg + 56} ${112}`;
+  if (part.zoomCheek) return '60 110 100 70';
+  if (part.k === 'hb') return '-4 -6 208 260';
   return '14 2 172 194';
 }

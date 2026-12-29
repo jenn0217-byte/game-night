@@ -4,65 +4,65 @@
  */
 (function () {
   if (!window.BotGames) return;
-  const VB = window.BotGames,
+  const botGames = window.BotGames,
     KEY = 'gn-vbpaid',
     seen = {},
-    endedAt = g => g.finishedAt || g.updatedAt || 0;
+    endedAt = game => game.finishedAt || game.updatedAt || 0;
   let paid = Saved.json(KEY, {});
   /* gives true while the game still has to be saved */
-  function rec(g) {
-    if (!g || !VB.on(g) || g.status !== 'done' || !g.winner || paid[g.id]) return;
+  function rec(game) {
+    if (!game || !botGames.on(game) || game.status !== 'done' || !game.winner || paid[game.id]) return;
     const D = store.db;
     if (!D || !shared) return true;
-    const t = Date.now();
-    if (!seen[g.id]) {
-      seen[g.id] = t;
+    const now = Date.now();
+    if (!seen[game.id]) {
+      seen[game.id] = now;
       return true;
     }
-    if (t - seen[g.id] < 2500) return true; // let a late winner fix land first
-    const rs = realSeat();
-    if (rs !== 'p1' && rs !== 'p2') return;
-    const bs = g.bot.seat,
-      hs = bs === 'p1' ? 'p2' : 'p1',
-      T = G[g.type] || {};
-    const w = g.winner === 'tie' ? 'tie' : g.winner === hs ? rs : 'other';
+    if (now - seen[game.id] < 2500) return true; // let a late winner fix land first
+    const seatId = realSeat();
+    if (seatId !== 'p1' && seatId !== 'p2') return;
+    const seat = game.bot.seat,
+      hs = seat === 'p1' ? 'p2' : 'p1',
+      T = G[game.type] || {};
+    const w = game.winner === 'tie' ? 'tie' : game.winner === hs ? seatId : 'other';
     const doc = {
-      type: 'tv-vb-' + g.type,
+      type: 'tv-vb-' + game.type,
       tv: true,
       vb: true,
-      title: (T.title || g.type) + ' vs the computer',
+      title: (T.title || game.type) + ' vs the computer',
       status: 'done',
       winner: w,
-      pl: [rs],
+      pl: [seatId],
       n: 2,
       bots: 1,
-      lvl: String(g.bot.lvl || 'med'),
-      createdAt: g.createdAt || t,
-      finishedAt: endedAt(g) || t,
-      updatedAt: t,
+      lvl: String(game.bot.lvl || 'med'),
+      createdAt: game.createdAt || now,
+      finishedAt: endedAt(game) || now,
+      updatedAt: now,
     };
-    const r = g.res && g.res[hs];
-    if (r && typeof r.score === 'number') doc.res = { [rs]: { score: r.score } };
-    paid[g.id] = t;
+    const r = game.res && game.res[hs];
+    if (r && typeof r.score === 'number') doc.res = { [seatId]: { score: r.score } };
+    paid[game.id] = now;
     Saved.set(KEY, JSON.stringify(paid));
     Promise.resolve()
       .then(() =>
         D.collection('games')
-          .doc('vb-' + g.id)
+          .doc('vb-' + game.id)
           .set(doc),
       )
       .then(
         () => {},
         e => {
           console.warn('vbpay', e && e.message);
-          delete paid[g.id];
+          delete paid[game.id];
           Saved.set(KEY, JSON.stringify(paid));
         },
       );
   }
   setInterval(() => {
     if (!practice) return;
-    for (const g of games) if (VB.on(g) && g.status === 'done') rec(g);
+    for (const game of games) if (botGames.on(game) && game.status === 'done') rec(game);
   }, 1500);
   /* someone who left right after the end, or closed the app, still gets the game: it waits in this phone's own list */
   let looked = '';
@@ -71,7 +71,7 @@
     const list = Saved.get('gn2-practice') || '';
     if (list === looked) return;
     const left = Object.entries((Saved.json('gn2-practice', null) || {}).games || {}).filter(
-      ([id, g]) => g && endedAt(g) >= ALL_GAMES_SINCE && rec({ id, ...g }),
+      ([id, game]) => game && endedAt(game) >= ALL_GAMES_SINCE && rec({ id, ...game }),
     );
     if (!left.length) looked = list;
   }, 3000);

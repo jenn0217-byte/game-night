@@ -37,43 +37,43 @@ function sbSay(msg) {
 }
 function sbSayApply() {
   const s = ui.g.sbSay,
-    t = document.querySelector('#sea-main .sb-title');
-  if (!s || !t) return;
+    element = document.querySelector('#sea-main .sb-title');
+  if (!s || !element) return;
   if (s.until <= performance.now()) {
     ui.g.sbSay = null;
     return;
   }
-  t.textContent = s.msg;
-  t.classList.add('warn');
-  sbNudge(t, 4);
+  element.textContent = s.msg;
+  element.classList.add('warn');
+  sbNudge(element, 4);
   clearTimeout(window.seaBattleSayTimer);
   window.seaBattleSayTimer = setTimeout(
     () => {
       ui.g.sbSay = null;
-      const t2 = document.querySelector('#sea-main .sb-title');
-      if (t2 && t2.classList.contains('warn')) {
-        t2.classList.remove('warn');
-        t2.textContent = sbHint();
+      const element = document.querySelector('#sea-main .sb-title');
+      if (element && element.classList.contains('warn')) {
+        element.classList.remove('warn');
+        element.textContent = sbHint();
       }
     },
     Math.max(50, s.until - performance.now()),
   );
 }
-function sbTail(g) {
-  return g && g.status === 'done' ? 120 : 350;
+function sbTail(game) {
+  return game && game.status === 'done' ? 120 : 350;
 }
 /* the result card is up, or still coming: then the grid shows no result of its own */
-function sbCardPending(g) {
+function sbCardPending(game) {
   try {
     if (document.querySelector('body>.chres')) return true;
-    if ((g.updatedAt || 0) < 1793386000000) return false;
-    if (!(g.winner === 'p1' || g.winner === 'p2')) return false;
+    if ((game.updatedAt || 0) < 1793386000000) return false;
+    if (!(game.winner === 'p1' || game.winner === 'p2')) return false;
     if (ui.g.sbEndShow) return false;
-    if (ui.g.sbEnd0 === g.id) return false;
-    if (ui.g.sbEnd1 !== g.id) {
-      ui.g.sbEnd1 = g.id;
-      if ((Saved.get('gn-chres-' + g.id) || Saved.get('gn-chres-' + me + g.id)) && !SB_FX.run && !ui.g.rp) {
-        ui.g.sbEnd0 = g.id;
+    if (ui.g.sbEnd0 === game.id) return false;
+    if (ui.g.sbEnd1 !== game.id) {
+      ui.g.sbEnd1 = game.id;
+      if ((Saved.get('gn-chres-' + game.id) || Saved.get('gn-chres-' + me + game.id)) && !SB_FX.run && !ui.g.rp) {
+        ui.g.sbEnd0 = game.id;
         return false;
       }
     }
@@ -82,20 +82,20 @@ function sbCardPending(g) {
     return false;
   }
 }
-function sbEndBox(g) {
-  if (sbCardPending(g)) return '';
-  return g.winner === me ? 'You won!' : esc(nameOf(g.winner)) + ' won!';
+function sbEndBox(game) {
+  if (sbCardPending(game)) return '';
+  return game.winner === me ? 'You won!' : esc(nameOf(game.winner)) + ' won!';
 }
-function sbEndPill(g) {
-  if (sbCardPending(g)) return '';
+function sbEndPill(game) {
+  if (sbCardPending(game)) return '';
   return `<button class="sb-pill go sb-again" data-act="battle-again">Play again</button>`;
 }
 /* lay the screen out to its height: the face and the pill row grow with spare height, the grid stays centred */
 function sbFit2(...args) {
   return throughSteps(sbFit2, fitSea, args);
 }
-function fitSea(sea, w, sv) {
-  if (!sea || !w || !sv) return;
+function fitSea(sea, element, sv) {
+  if (!sea || !element || !sv) return;
   const small = matchMedia('(max-height:600px)').matches,
     f0 = small ? 46 : 64,
     p0 = small ? 50 : 68,
@@ -103,36 +103,36 @@ function fitSea(sea, w, sv) {
   const vb = sv.viewBox.baseVal;
   if (!vb || !vb.width) return;
   const k = vb.height / vb.width,
-    cs = sea.style,
-    fc = parseFloat(cs.getPropertyValue('--sbf')) || f0,
-    pc = parseFloat(cs.getPropertyValue('--sbph')) || p0;
+    style = sea.style,
+    fc = parseFloat(style.getPropertyValue('--sbf')) || f0,
+    pc = parseFloat(style.getPropertyValue('--sbph')) || p0;
   /* worked out once per viewport and sea size (both seas get the same rows, so a sea switch changes no layout) */
   const key = innerWidth + 'x' + innerHeight + 'x' + SB_N + (small ? 's' : '');
-  let M = window.seaBattleFit;
-  if (!M || M.key !== key) {
-    const r = w.getBoundingClientRect(),
-      base = r.height + (fc - f0) + (pc - p0),
-      spare = base - r.width * k;
-    M = window.seaBattleFit = {
+  let seaBattleFit = window.seaBattleFit;
+  if (!seaBattleFit || seaBattleFit.key !== key) {
+    const rect = element.getBoundingClientRect(),
+      base = rect.height + (fc - f0) + (pc - p0),
+      spare = base - rect.width * k;
+    seaBattleFit = window.seaBattleFit = {
       key,
       ef: spare > 0 ? Math.min(small ? 8 : 32, Math.round(spare * 0.24)) : 0,
       ep: spare > 0 ? Math.min(small ? 6 : 24, Math.round(spare * 0.15)) : 0,
     };
   }
-  const ef = M.ef,
-    ep = M.ep;
-  if (ef !== fc - f0 || ep !== pc - p0 || !cs.getPropertyValue('--sbf')) {
-    cs.setProperty('--sbf', f0 + ef + 'px');
-    cs.setProperty('--sbph', p0 + ep + 'px');
-    cs.setProperty('--sbpl', l0 + Math.round(ep * 0.5) + 'px');
-    const r2 = w.getBoundingClientRect(),
-      zw = Math.max(120, Math.min(r2.width, r2.height / k));
+  const ef = seaBattleFit.ef,
+    ep = seaBattleFit.ep;
+  if (ef !== fc - f0 || ep !== pc - p0 || !style.getPropertyValue('--sbf')) {
+    style.setProperty('--sbf', f0 + ef + 'px');
+    style.setProperty('--sbph', p0 + ep + 'px');
+    style.setProperty('--sbpl', l0 + Math.round(ep * 0.5) + 'px');
+    const rect = element.getBoundingClientRect(),
+      zw = Math.max(120, Math.min(rect.width, rect.height / k));
     sv.style.width = zw + 'px';
     sv.style.height = zw * k + 'px';
   }
-  const tp = sea.querySelector('.sb-top');
-  if (tp) {
-    const v = Math.round(tp.getBoundingClientRect().bottom + 4) + 'px';
+  const box = sea.querySelector('.sb-top');
+  if (box) {
+    const v = Math.round(box.getBoundingClientRect().bottom + 4) + 'px';
     if (window.seaBattleToast !== v) {
       window.seaBattleToast = v;
       document.documentElement.style.setProperty('--sbtoast', v);
@@ -141,8 +141,8 @@ function fitSea(sea, w, sv) {
 }
 /* the fleet strip follows a sinking at once */
 function sbTrackNow(r) {
-  const tr = document.querySelector('#sea-main .sb-track');
-  if (!tr) return;
+  const element = document.querySelector('#sea-main .sb-track');
+  if (!element) return;
   const g = cur();
   if (!g || !g.fleet) return;
   const by = r.o.by,
@@ -155,61 +155,61 @@ function sbTrackNow(r) {
   });
   const sk = sbSunk(F, sh),
     left = sk.filter(v => !v).length;
-  const t = document.createElement('div');
-  t.innerHTML = sbTrack(F, sk, en, en ? `${nm(opp)}’s fleet · ${left} afloat` : `Your fleet · ${left} afloat`);
-  const n = t.firstElementChild;
-  if (n) tr.replaceWith(n);
+  const box = document.createElement('div');
+  box.innerHTML = sbTrack(F, sk, en, en ? `${nm(opp)}’s fleet · ${left} afloat` : `Your fleet · ${left} afloat`);
+  const child = box.firstElementChild;
+  if (child) element.replaceWith(child);
 }
-function sbMarkWin(g, q, o) {
-  if (!q || !q.length || !g || !g.fleet) return;
+function sbMarkWin(game, q, options) {
+  if (!q || !q.length || !game || !game.fleet) return;
   const last = q[q.length - 1];
   if (!last.ship) return;
-  if (o.by === me) {
-    const F = g.fleet[other(me)] || [],
-      sh = { ...((g.shots && g.shots[me]) || {}) };
+  if (options.by === me) {
+    const F = game.fleet[other(me)] || [],
+      sh = { ...((game.shots && game.shots[me]) || {}) };
     q.forEach(x => {
       sh[x.i] = x.hit ? 1 : 0;
     });
     if (F.length && sbSunk(F, sh).every(Boolean)) last.win = true;
   } else {
-    const F = g.fleet[me] || [],
-      sh = { ...((g.shots && g.shots[o.by]) || {}) };
-    if (g.status === 'done' && F.length && sbSunk(F, sh).every(Boolean)) last.win = true;
+    const F = game.fleet[me] || [],
+      sh = { ...((game.shots && game.shots[options.by]) || {}) };
+    if (game.status === 'done' && F.length && sbSunk(F, sh).every(Boolean)) last.win = true;
   }
 }
 /* placement: ships glide / turn into their new spots */
 function sbFlipRun(Q) {
-  const f = ui.g.fleet;
-  if (!Q || !Q.old || !f) return;
+  const fleet = ui.g.fleet;
+  if (!Q || !Q.old || !fleet) return;
   const bb = c => {
     const h = sbHoriz(c),
       r = Math.floor(c[0] / SB_N),
       cc = c[0] % SB_N;
     return { h, cx: cc * 10 + (h ? c.length * 5 : 5), cy: r * 10 + (h ? 5 : c.length * 5) };
   };
-  f.forEach((s, k) => {
+  fleet.forEach((s, k) => {
     const o = Q.old[k],
-      el = document.getElementById('sbship-' + k);
-    if (!o || !el) return;
+      element = document.getElementById('sbship-' + k);
+    if (!o || !element) return;
     if (Q.nope === k) {
-      sbNudge(el, 1.6);
+      sbNudge(element, 1.6);
       return;
     }
     if (LESS_MOTION) return;
     const A = bb(o),
-      B = bb(s);
-    let dx = A.cx - B.cx,
-      dy = A.cy - B.cy;
+      box = bb(s);
+    let dx = A.cx - box.cx,
+      dy = A.cy - box.cy;
     const dr = Q.drop && Q.drop.k === k;
     if (dr) {
       dx += Q.drop.dx;
       dy += Q.drop.dy;
     }
-    const rot = A.h !== B.h ? (A.h ? 90 : -90) : 0;
+    const rot = A.h !== box.h ? (A.h ? 90 : -90) : 0;
     if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05 && !rot) return;
     attempt(() => {
-      el.style.transformOrigin = `${B.cx}px ${B.cy}px`;
-      el.animate(
+      element.style.transformOrigin = `${box.cx}px ${box.cy}px`;
+      element.animate(
         [
           { transform: `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) rotate(${rot}deg)` },
           { transform: 'translate(0px,0px) rotate(0deg)' },
@@ -223,38 +223,40 @@ function sbFlipRun(Q) {
   });
 }
 (() => {
-  const T = G.battle;
-  if (!T) return;
-  T.morph = true;
-  T.resume = true;
-  T.ownSent = true;
-  T.fastRes = true;
-  T.resBeat = 60;
-  T.holdDing = g => {
+  const battle = G.battle;
+  if (!battle) return;
+  battle.morph = true;
+  battle.resume = true;
+  battle.ownSent = true;
+  battle.fastRes = true;
+  battle.resBeat = 60;
+  battle.holdDing = game => {
     try {
-      return route.screen === 'game' && route.id === g.id && (!!ui.g.rp || !!(SB_FX.run && SB_FX.run.gid === g.id));
+      return (
+        route.screen === 'game' && route.id === game.id && (!!ui.g.rp || !!(SB_FX.run && SB_FX.run.gid === game.id))
+      );
     } catch (_) {
       return false;
     }
   };
-  T.resQuiet = g => {
+  battle.resQuiet = game => {
     try {
-      return g.winner === me && ui.g.sbWinFx === g.id;
+      return game.winner === me && ui.g.sbWinFx === game.id;
     } catch (_) {
       return false;
     }
   };
   /* shot start: mark the winning shot; a replay that hands me the turn dings when it ends (not when the move arrives) */
-  around(sbFxStart, (next, g, q, o) => {
-    o = o || {};
-    attempt(() => sbMarkWin(g, q, o));
-    if (o.by && o.by !== me) {
-      const od = o.onDone;
-      o.onDone = function () {
-        const r = od ? od.apply(this, arguments) : undefined;
+  around(sbFxStart, (next, game, q, options) => {
+    options = options || {};
+    attempt(() => sbMarkWin(game, q, options));
+    if (options.by && options.by !== me) {
+      const onDone = options.onDone;
+      options.onDone = function () {
+        const r = onDone ? onDone.apply(this, arguments) : undefined;
         attempt(() => {
-          const gg = cur();
-          if (gg && gg.id === g.id && gg.status === 'active' && gg.turn === me)
+          const currentGame = cur();
+          if (currentGame && currentGame.id === game.id && currentGame.status === 'active' && currentGame.turn === me)
             setTimeout(() => {
               playSound('ding');
             }, 60);
@@ -262,21 +264,21 @@ function sbFlipRun(Q) {
         return r;
       };
     }
-    return next(g, q, o);
+    return next(game, q, options);
   });
   /* impact: fleet strip now; the winning bomb gets the reward in its own frame */
-  around(sbFxLand, (next, r, s, L) => {
+  around(sbFxLand, (next, r, shot, grid) => {
     const it = (r && r.q && r.q[r.k]) || {},
       win = !!it.win;
     if (win && !LESS_MOTION) r.last = performance.now() + 110;
     if (win)
       attempt(() => {
-        const b = s.P && s.P.bx;
+        const b = shot.P && shot.P.bx;
         if (b && b.g)
           b.g.setAttribute('transform', (b.g.getAttribute('transform') || '').replace(/scale\([^)]*\)/, 'scale(1.45)'));
       });
-    const x = next(r, s, L);
-    if (s && s.ship) attempt(() => sbTrackNow(r));
+    const x = next(r, shot, grid);
+    if (shot && shot.ship) attempt(() => sbTrackNow(r));
     if (win) {
       attempt(() => {
         const g = cur();
@@ -284,17 +286,17 @@ function sbFlipRun(Q) {
       });
       if (r.o.by === me) {
         attempt(() => {
-          const fx = L && L.fx;
-          if (fx && !LESS_MOTION) {
+          const element = grid && grid.fx;
+          if (element && !LESS_MOTION) {
             const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            c.setAttribute('cx', s.tx);
-            c.setAttribute('cy', s.ty);
+            c.setAttribute('cx', shot.tx);
+            c.setAttribute('cy', shot.ty);
             c.setAttribute('r', '26');
             c.setAttribute('fill', 'url(#sbFlash)');
             c.setAttribute('opacity', '0');
             c.style.transformBox = 'fill-box';
             c.style.transformOrigin = 'center';
-            fx.appendChild(c);
+            element.appendChild(c);
             attempt(() =>
               c.animate(
                 [
@@ -311,50 +313,50 @@ function sbFlipRun(Q) {
         setTimeout(() => {
           playSound('win');
           throwConfetti();
-          const cs = document.querySelectorAll('body>canvas.gnconf');
-          const c = cs[cs.length - 1];
-          if (c) c.style.zIndex = '9980';
+          const elements = document.querySelectorAll('body>canvas.gnconf');
+          const element = elements[elements.length - 1];
+          if (element) element.style.zIndex = '9980';
         }, 150);
       }
     }
     return x;
   });
   /* the view: remember what was on screen so a change of sea can slide */
-  const v0 = T.view;
-  T.view = function (g) {
+  const view = battle.view;
+  battle.view = function (game) {
     const sea = document.getElementById('sea-main'),
       wasFog = sea ? sea.classList.contains('fog') : null,
-      same = sea && ui.g.sbVid === g.id && ui.g.sbVst !== 'setup';
-    const h = v0.apply(this, arguments);
+      same = sea && ui.g.sbVid === game.id && ui.g.sbVst !== 'setup';
+    const h = view.apply(this, arguments);
     attempt(() => {
-      if (same && g.status !== 'setup' && !LESS_MOTION) {
+      if (same && game.status !== 'setup' && !LESS_MOTION) {
         const willFog = h.indexOf('class="sb-sea gp16 fog"') >= 0;
         if (willFog !== wasFog) ui.g.sbSlide = { dir: willFog ? 1 : -1, fog: wasFog };
       }
     });
-    ui.g.sbVid = g.id;
-    ui.g.sbVst = g.status;
+    ui.g.sbVid = game.id;
+    ui.g.sbVst = game.status;
     return h;
   };
-  const af = T.after;
-  T.after = function (g) {
-    const r = af.apply(this, arguments);
+  const after = battle.after;
+  battle.after = function (game) {
+    const r = after.apply(this, arguments);
     const sea = document.getElementById('sea-main');
     if (!sea) return r;
     try {
-      const w = sea.querySelector('.sb-gridwrap'),
-        sv = w && w.querySelector('svg.sb-svg');
-      sbFit2(sea, w, sv);
+      const element = sea.querySelector('.sb-gridwrap'),
+        box = element && element.querySelector('svg.sb-svg');
+      sbFit2(sea, element, box);
       /* slide between the seas */
       const sl = ui.g.sbSlide;
       ui.g.sbSlide = null;
-      if (sl && w && sv && sv.animate) {
+      if (sl && element && box && box.animate) {
         /* the new sea swims in from the side of the button */
         const D = 250,
           E = 'cubic-bezier(.22,.8,.3,1)',
-          W = Math.max(200, w.clientWidth);
+          W = Math.max(200, element.clientWidth);
         const sbDX = performance.now() - (ui.g.sbUserTab || 0) < 600 ? -sl.dir * W * 0.3 : 0;
-        sv.animate(
+        box.animate(
           [
             { transform: `translateX(${sbDX.toFixed(0)}px)`, opacity: 0.55 },
             { transform: 'translateX(0)', opacity: 1 },
@@ -364,14 +366,18 @@ function sbFlipRun(Q) {
         const fog = sea.querySelector('.sb-fog');
         if (fog) fog.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: D, easing: 'ease-out' });
         else if (sl.fog) {
-          const f2 = document.createElement('div');
-          f2.className = 'sb-fog';
-          f2.setAttribute('aria-hidden', 'true');
-          sea.insertBefore(f2, sea.firstChild);
-          const a2 = f2.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D, easing: 'ease-in', fill: 'forwards' });
-          a2.onfinish = () => f2.remove();
+          const element = document.createElement('div');
+          element.className = 'sb-fog';
+          element.setAttribute('aria-hidden', 'true');
+          sea.insertBefore(element, sea.firstChild);
+          const a2 = element.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: D,
+            easing: 'ease-in',
+            fill: 'forwards',
+          });
+          a2.onfinish = () => element.remove();
           setTimeout(() => {
-            if (f2.isConnected) f2.remove();
+            if (element.isConnected) element.remove();
           }, D + 250);
         }
         const fc = sea.querySelector('.sb-big');
@@ -396,12 +402,14 @@ function sbFlipRun(Q) {
       /* pills ease in when what they say changes */
       const pr = sea.querySelector('.sb-pills');
       if (pr) {
-        const key = [...pr.children].map(b => (b.dataset.act || b.className) + ':' + b.textContent).join('|');
+        const key = [...pr.children]
+          .map(child => (child.dataset.act || child.className) + ':' + child.textContent)
+          .join('|');
         if (ui.g.sbPK != null && key !== ui.g.sbPK && key && !LESS_MOTION && !pr.querySelector('.sb-pill.fire.in'))
-          [...pr.children].forEach(b => {
-            if (b.classList.contains('fire')) return;
+          [...pr.children].forEach(child => {
+            if (child.classList.contains('fire')) return;
             attempt(() =>
-              b.animate(
+              child.animate(
                 [
                   { opacity: 0, transform: 'translateY(8px) scale(.94)' },
                   { opacity: 1, transform: 'none' },
@@ -413,7 +421,7 @@ function sbFlipRun(Q) {
         ui.g.sbPK = key;
       }
       /* placement */
-      if (g.status === 'setup') {
+      if (game.status === 'setup') {
         const Q = ui.g.sbFlipQ;
         ui.g.sbFlipQ = null;
         if (Q) sbFlipRun(Q);
@@ -421,13 +429,13 @@ function sbFlipRun(Q) {
       }
       /* the game goes live */
       const st = ui.g.sbSt;
-      ui.g.sbSt = g.id + ':' + g.status;
-      if (st === g.id + ':setup' && g.status === 'active') {
-        if (g.turn === me) {
+      ui.g.sbSt = game.id + ':' + game.status;
+      if (st === game.id + ':setup' && game.status === 'active') {
+        if (game.turn === me) {
           playSound('ding');
-          const p = sea.querySelector('.sb-pill.pick');
-          if (p && p.animate && !LESS_MOTION)
-            p.animate(
+          const element = sea.querySelector('.sb-pill.pick');
+          if (element && element.animate && !LESS_MOTION)
+            element.animate(
               [
                 { transform: 'scale(.6)', opacity: 0 },
                 { transform: 'scale(1.08)', opacity: 1, offset: 0.6 },
@@ -440,9 +448,9 @@ function sbFlipRun(Q) {
         }
       }
       /* the end: the card first, then the box + Rematch */
-      if (g.status === 'done' && !ui.g.sbEndW && sbCardPending(g)) {
-        const id = g.id,
-          t0 = performance.now();
+      if (game.status === 'done' && !ui.g.sbEndW && sbCardPending(game)) {
+        const id = game.id,
+          startTime = performance.now();
         let seen = 0;
         ui.g.sbEndW = setInterval(() => {
           const c = cur();
@@ -453,8 +461,8 @@ function sbFlipRun(Q) {
           }
           const up = !!document.querySelector('body>.chres');
           if (up) seen = 1;
-          if (T.busy() || ui.g.rp) return;
-          if ((!up && seen) || ui.g.sbEnd0 === c.id || (!seen && performance.now() - t0 > 9000)) {
+          if (battle.busy() || ui.g.rp) return;
+          if ((!up && seen) || ui.g.sbEnd0 === c.id || (!seen && performance.now() - startTime > 9000)) {
             clearInterval(ui.g.sbEndW);
             ui.g.sbEndW = 0;
             ui.g.sbEndShow = 1;
@@ -463,18 +471,18 @@ function sbFlipRun(Q) {
         }, 200);
       }
       /* reload or re-entry: the aimed square comes back */
-      if (!ui.g.sbAimR && g.status === 'active') {
+      if (!ui.g.sbAimR && game.status === 'active') {
         ui.g.sbAimR = 1;
         attempt(() => {
           const v = JSON.parse(Visit.get('gn-sb-aim') || 'null');
           if (
             v &&
-            v.id === g.id &&
+            v.id === game.id &&
             ui.g.aim == null &&
-            g.turn === me &&
-            !T.busy() &&
+            game.turn === me &&
+            !battle.busy() &&
             !ui.g.rp &&
-            !((g.shots[me] || {})[v.i] != null)
+            !((game.shots[me] || {})[v.i] != null)
           ) {
             const el = sea.querySelector('[data-act=battle-aim][data-i="' + v.i + '"]');
             if (el) {
@@ -484,61 +492,66 @@ function sbFlipRun(Q) {
           }
         });
       }
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
     }
     return r;
   };
 
-  T.onShuffle = async function (a, t, g) {
-    const busy = T.busy();
-    if (a === 'battle-shuffle') {
+  battle.onShuffle = async function (action, element, game) {
+    const busy = battle.busy();
+    if (action === 'battle-shuffle') {
       ui.g.sbFlipQ = { old: ui.g.fleet && ui.g.fleet.map(s => s.slice()) };
       sbSfx('shuffle');
-    } else if (a === 'battle-skip') sbSfx('skip');
-    else if (a === 'battle-gear') sbSfx('gear');
-    else if (a === 'battle-pref') sbSfx('tog');
-    else if (a === 'battle-tab') {
+    } else if (action === 'battle-skip') sbSfx('skip');
+    else if (action === 'battle-gear') sbSfx('gear');
+    else if (action === 'battle-pref') sbSfx('tog');
+    else if (action === 'battle-tab') {
       if (busy) {
         attempt(() => window.seaBattleToken?.());
         return;
       }
-      if (t && t.dataset.t && !document.querySelector('#sea-main' + (t.dataset.t === 'them' ? '.fog' : ':not(.fog)')))
+      if (
+        element &&
+        element.dataset.t &&
+        !document.querySelector('#sea-main' + (element.dataset.t === 'them' ? '.fog' : ':not(.fog)'))
+      )
         sbSfx('sea');
-    } else if (a === 'battle-ready') ui.g.sbReadyT = performance.now();
-    else if (a === 'battle-fire' && busy) {
+    } else if (action === 'battle-ready') ui.g.sbReadyT = performance.now();
+    else if (action === 'battle-fire' && busy) {
       attempt(() => window.seaBattleToken?.());
-      sbNudge(t && t.closest ? t.closest('.sb-pill') : null, 5);
+      sbNudge(element && element.closest ? element.closest('.sb-pill') : null, 5);
       return;
     }
-    if ((a === 'battle-helpx' || a === 'battle-gearx') && !LESS_MOTION) {
-      const sh = document.querySelector('#view .sb-helpsh'),
-        dm = document.querySelector('#view .sb-dim');
-      if (sh && !sh.isLeaving) {
-        sh.isLeaving = 1;
-        if (a === 'battle-gearx') sbSfx('done');
+    if ((action === 'battle-helpx' || action === 'battle-gearx') && !LESS_MOTION) {
+      const element = document.querySelector('#view .sb-helpsh'),
+        box = document.querySelector('#view .sb-dim');
+      if (element && !element.isLeaving) {
+        element.isLeaving = 1;
+        if (action === 'battle-gearx') sbSfx('done');
         attempt(() => {
-          const y = sh.movedUp || 0;
-          sh.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(105%)' }], {
+          const movedUp = element.movedUp || 0;
+          element.animate([{ transform: `translateY(${movedUp}px)` }, { transform: 'translateY(105%)' }], {
             duration: 190,
             easing: 'cubic-bezier(.4,0,1,1)',
             fill: 'forwards',
           });
-          if (dm) dm.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, fill: 'forwards' });
+          if (box) box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, fill: 'forwards' });
         });
         await new Promise(res => setTimeout(res, 185));
       }
-    } else if (a === 'battle-gearx') sbSfx('done');
-    const fire = a === 'battle-fire' && ui.g.aim != null && g && g.turn === me;
-    const res = T.onAim(...[a, t, g]);
-    if (a === 'battle-aim' && ui.g.aim != null && g) Visit.set('gn-sb-aim', JSON.stringify({ id: g.id, i: ui.g.aim }));
+    } else if (action === 'battle-gearx') sbSfx('done');
+    const fire = action === 'battle-fire' && ui.g.aim != null && game && game.turn === me;
+    const res = battle.onAim(...[action, element, game]);
+    if (action === 'battle-aim' && ui.g.aim != null && game)
+      Visit.set('gn-sb-aim', JSON.stringify({ id: game.id, i: ui.g.aim }));
     if (fire) {
       Visit.remove('gn-sb-aim');
-      const fb = document.querySelector('#view .sb-pill.fire.fired');
-      if (fb && fb.animate && !LESS_MOTION)
+      const element = document.querySelector('#view .sb-pill.fire.fired');
+      if (element && element.animate && !LESS_MOTION)
         attempt(() => {
           {
-            const an = fb.animate(
+            const an = element.animate(
               [
                 { opacity: 1, transform: 'scale(1)' },
                 { opacity: 0, transform: 'scale(.6)' },
@@ -555,16 +568,17 @@ function sbFlipRun(Q) {
   let dn = null;
   document.addEventListener(
     'pointerdown',
-    e => {
-      const sv = e.target && e.target.closest && e.target.closest('#sea-main svg.sb-svg:not(.sb-ghost)');
-      dn = sv
+    event => {
+      const element =
+        event.target && event.target.closest && event.target.closest('#sea-main svg.sb-svg:not(.sb-ghost)');
+      dn = element
         ? {
-            x: e.clientX,
-            y: e.clientY,
-            sv,
-            fog: !!sv.closest('#sea-main.fog'),
-            aim: !!e.target.closest('[data-act=battle-aim]'),
-            ship: !!e.target.closest('[data-sbship]'),
+            x: event.clientX,
+            y: event.clientY,
+            sv: element,
+            fog: !!element.closest('#sea-main.fog'),
+            aim: !!event.target.closest('[data-act=battle-aim]'),
+            ship: !!event.target.closest('[data-sbship]'),
           }
         : null;
     },
@@ -572,28 +586,28 @@ function sbFlipRun(Q) {
   );
   document.addEventListener(
     'pointerup',
-    e => {
+    event => {
       const d = dn;
       dn = null;
-      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
-      const g = cur();
-      if (!g || g.type !== 'battle' || route.screen !== 'game' || g.status === 'done') return;
-      if (g.status === 'setup') {
+      if (!d || Math.hypot(event.clientX - d.x, event.clientY - d.y) > 10) return;
+      const game = cur();
+      if (!game || game.type !== 'battle' || route.screen !== 'game' || game.status === 'done') return;
+      if (game.status === 'setup') {
         if (!d.ship && !sbDrag && d.sv.classList.contains('sb-place')) {
           playEffect('tok', { vol: 0.6 });
         }
         return;
       }
-      const mine = g.status === 'active' && g.turn === me && !T.busy() && !ui.g.rp;
+      const mine = game.status === 'active' && game.turn === me && !battle.busy() && !ui.g.rp;
       if (d.aim) return;
       if (mine && d.fog) return;
-      if (T.busy() && g.turn === me && d.fog && !ui.g.rp) return;
+      if (battle.busy() && game.turn === me && d.fog && !ui.g.rp) return;
       attempt(() => window.seaBattleToken?.());
       sbNudge(d.sv, 2.5);
       if (mine && !d.fog) {
-        const p = document.querySelector('#sea-main .sb-pill.pick');
-        if (p && p.animate && !LESS_MOTION)
-          p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], {
+        const element = document.querySelector('#sea-main .sb-pill.pick');
+        if (element && element.animate && !LESS_MOTION)
+          element.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], {
             duration: 260,
             easing: 'ease-out',
           });
@@ -602,38 +616,38 @@ function sbFlipRun(Q) {
     { capture: true, passive: true },
   );
   /* help / settings sheets: swipe down to close (from the top strip), like the X */
-  let sw = null;
+  let swipe = null;
   document.addEventListener(
     'pointerdown',
-    e => {
-      const sh = e.target && e.target.closest && e.target.closest('#view .sb-helpsh');
-      if (!sh || e.target.closest('button,[data-act]')) return;
-      const r = sh.getBoundingClientRect();
-      if (e.clientY - r.top > 60 || sh.scrollTop > 0) return;
-      sw = { sh, y: e.clientY, id: e.pointerId, t: performance.now(), dy: 0 };
-      sh.setPointerCapture(e.pointerId);
+    event => {
+      const element = event.target && event.target.closest && event.target.closest('#view .sb-helpsh');
+      if (!element || event.target.closest('button,[data-act]')) return;
+      const rect = element.getBoundingClientRect();
+      if (event.clientY - rect.top > 60 || element.scrollTop > 0) return;
+      swipe = { sh: element, y: event.clientY, id: event.pointerId, t: performance.now(), dy: 0 };
+      element.setPointerCapture(event.pointerId);
     },
     { capture: true },
   );
   document.addEventListener(
     'pointermove',
-    e => {
-      if (!sw || e.pointerId !== sw.id) return;
-      sw.dy = Math.max(0, e.clientY - sw.y);
-      sw.sh.style.transform = `translateY(${sw.dy}px)`;
-      sw.sh.movedUp = sw.dy;
+    event => {
+      if (!swipe || event.pointerId !== swipe.id) return;
+      swipe.dy = Math.max(0, event.clientY - swipe.y);
+      swipe.sh.style.transform = `translateY(${swipe.dy}px)`;
+      swipe.sh.movedUp = swipe.dy;
     },
     { passive: true },
   );
-  const swEnd = e => {
-    if (!sw || (e && e.pointerId !== sw.id)) return;
-    const s = sw;
-    sw = null;
+  const swEnd = event => {
+    if (!swipe || (event && event.pointerId !== swipe.id)) return;
+    const s = swipe;
+    swipe = null;
     const v = s.dy / Math.max(1, performance.now() - s.t);
     if (s.dy > 70 || (s.dy > 24 && v > 0.45)) {
-      const x = s.sh.querySelector('[data-act=battle-helpx],[data-act=battle-gearx]');
+      const element = s.sh.querySelector('[data-act=battle-helpx],[data-act=battle-gearx]');
       const g = cur();
-      if (x && g) T.act(x.dataset.act, x, g);
+      if (element && g) battle.act(element.dataset.act, element, g);
     } else {
       const y = s.dy;
       s.sh.style.transform = '';
@@ -655,47 +669,47 @@ function sbFlipRun(Q) {
    */
   setTimeout(() => {
     if (window.StagedOpen) {
-      T.stage = {
+      battle.stage = {
         n: 2,
         bg: 'linear-gradient(90deg,#1A6EB1 0,#2380CC 11%,#2B89DC 50%,#2380CC 89%,#1A6EB1 100%) #2380CC',
         steps: [
-          (g, R) => {
+          (game, R) => {
             if (R.aft) {
               R.aft = 0;
               try {
-                if (g && g.type === 'battle' && document.getElementById('sea-main')) T.after(g);
-              } catch (e) {
-                console.error(e);
+                if (game && game.type === 'battle' && document.getElementById('sea-main')) battle.after(game);
+              } catch (error) {
+                console.error(error);
               }
             }
           },
         ],
       };
-      const afS = T.after;
-      T.after = function (g) {
+      const afS = battle.after;
+      battle.after = function (game) {
         try {
           const R = StagedOpen.run;
           if (R && R.inGo && R.k === 'battle') {
             R.aft = 1;
             return;
           }
-        } catch (e) {
-          report(e);
+        } catch (error) {
+          report(error);
         }
         return afS.apply(this, arguments);
       };
       document.addEventListener(
         'click',
-        e => {
-          const t = e.target && e.target.closest && e.target.closest('[data-act]');
-          if (!t || t.disabled) return;
-          const a = t.dataset.act;
+        event => {
+          const target = event.target && event.target.closest && event.target.closest('[data-act]');
+          if (!target || target.disabled) return;
+          const act = target.dataset.act;
           const g = cur();
           if (!g || g.type !== 'battle' || route.screen !== 'game') return;
           if (
-            (a === 'rematch' && t.closest('body>.chres')) ||
-            (a === 'battle-again' && t.closest('#view')) ||
-            (a === 'open' && t.closest('#view') && t.dataset.id && t.dataset.id !== g.id)
+            (act === 'rematch' && target.closest('body>.chres')) ||
+            (act === 'battle-again' && target.closest('#view')) ||
+            (act === 'open' && target.closest('#view') && target.dataset.id && target.dataset.id !== g.id)
           )
             StagedOpen.begin('battle', true);
         },

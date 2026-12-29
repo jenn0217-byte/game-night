@@ -75,18 +75,18 @@ const M5K = {
   words: ['ws', 'xword', 'hang', 'wordle', 'trivia', 'spooky', 'madlibs', 'codenames', 'dg'],
 };
 const m5Xmas = () => {
-  const d = new Date(),
-    m = d.getMonth(),
-    a = d.getDate();
-  return (m === 10 && a >= 15) || m === 11 || (m === 0 && a <= 1);
+  const date = new Date(),
+    month = date.getMonth(),
+    a = date.getDate();
+  return (month === 10 && a >= 15) || month === 11 || (month === 0 && a <= 1);
 };
 let m5Map = null;
 function m5Of(k) {
   if (!m5Map) {
     m5Map = {};
-    const put = (g, a) =>
+    const put = (game, a) =>
       a.forEach(x => {
-        if (G[x]) m5Map[x] = g;
+        if (G[x]) m5Map[x] = game;
       });
     put('party', ORDER);
     CAT2.slice(1).forEach(([c]) =>
@@ -106,10 +106,10 @@ let tilesFit = 0; // kept until the screen changes: measuring makes the phone la
 addEventListener('resize', () => (tilesFit = 0));
 const tilesInARow = () => (tilesFit = tilesFit || measureTiles());
 function measureTiles() {
-  const v = document.getElementById('view');
-  if (innerWidth < 600 || !v) return 4;
-  const c = getComputedStyle(v),
-    w = v.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight),
+  const view = document.getElementById('view');
+  if (innerWidth < 600 || !view) return 4;
+  const style = getComputedStyle(view),
+    w = view.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
     [tile, gap] = innerWidth >= 820 && innerHeight >= 600 ? [96, 16] : [76, 12];
   return Math.max(4, Math.floor((w + gap) / (tile + gap)));
 }
@@ -127,32 +127,32 @@ function m5All() {
   m5Of('ttt');
   return Object.keys(m5Map);
 }
-function m5Keys(g) {
+function m5Keys(game) {
   const all = m5All();
-  if (g === 'all') return all.slice().sort((a, b) => String(G[a].title).localeCompare(String(G[b].title)));
-  const pre = (M5K[g] || []).filter(k => G[k]);
-  return g === 'xmas' ? pre : pre.concat(all.filter(k => m5Of(k) === g && !pre.includes(k)));
+  if (game === 'all') return all.slice().sort((a, b) => String(G[a].title).localeCompare(String(G[b].title)));
+  const pre = (M5K[game] || []).filter(k => G[k]);
+  return game === 'xmas' ? pre : pre.concat(all.filter(k => m5Of(k) === game && !pre.includes(k)));
 }
 const tvTag = k => (window.needsTv && needsTv(k) ? '<em class="tv-tag">TV</em>' : '');
 function m5Groups() {
-  return M5G.filter(([g]) => g !== 'xmas' || m5Xmas());
+  return M5G.filter(([game]) => game !== 'xmas' || m5Xmas());
 }
 const M5PIC = { xmas: 'snowman', board: 'race', sports: 'hoops', arcade: 'pinball', party: 'headsup', words: 'ws' };
 function m5Tabs(sel) {
   return `<div class="menu-g" role="group" aria-label="Kinds of games">${m5Groups()
     .map(
-      ([g, l]) =>
-        `<button class="menu-t${sel === g ? ' on' : ''}" data-act="menu-cat" data-g="${g}" aria-pressed="${sel === g}"><span class="menu-p">${g === 'you' ? HCI.star : g === 'all' ? HCI.az : ICON[M5PIC[g]] || ''}</span><b>${l}</b></button>`,
+      ([game, l]) =>
+        `<button class="menu-t${sel === game ? ' on' : ''}" data-act="menu-cat" data-g="${game}" aria-pressed="${sel === game}"><span class="menu-p">${game === 'you' ? HCI.star : game === 'all' ? HCI.az : ICON[M5PIC[game]] || ''}</span><b>${l}</b></button>`,
     )
     .join('')}</div>`;
 }
 function m5Lately(n) {
   const r = [];
   [...games]
-    .filter(g => G[g.type])
-    .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
-    .forEach(g => {
-      if (!r.includes(g.type)) r.push(g.type);
+    .filter(game => G[game.type])
+    .sort((game, b) => (b.updatedAt || b.createdAt || 0) - (game.updatedAt || game.createdAt || 0))
+    .forEach(game => {
+      if (!r.includes(game.type)) r.push(game.type);
     });
   return r.slice(0, n);
 }
@@ -163,9 +163,9 @@ function m5Sel() {
   }
   return m5Groups().some(x => x[0] === g) ? g : 'you';
 }
-function m5Set(g) {
-  ui.m5 = g;
-  Saved.set('gn-m5', g);
+function m5Set(game) {
+  ui.m5 = game;
+  Saved.set('gn-m5', game);
 }
 function viewHome() {
   {
@@ -176,47 +176,56 @@ function viewHome() {
       return openWelcome();
     }
   }
-  const known = games.filter(g => G[g.type]);
+  const known = games.filter(game => G[game.type]);
 
   const byT = (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0);
-  const act = known.filter(g => g.status !== 'done' && !g.archived && !oldgIsHid(g));
-  const mine = act.filter(g => mmv(g) || livev(g)).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)),
-    wait = act.filter(g => !mmv(g) && !livev(g)).sort(byT);
-  const done = known.filter(g => g.status === 'done');
+  const act = known.filter(game => game.status !== 'done' && !game.archived && !oldgIsHid(game));
+  const mine = act.filter(game => mmv(game) || livev(game)).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)),
+    wait = act.filter(game => !mmv(game) && !livev(game)).sort(byT);
+  const done = known.filter(game => game.status === 'done');
   const wins = { p1: 0, p2: 0 };
-  done.forEach(g => {
-    if (wins[g.winner] != null) wins[g.winner]++;
+  done.forEach(game => {
+    if (wins[game.winner] != null) wins[game.winner]++;
   });
-  const res = done.filter(g => !g.archived).sort((a, b) => isFresh(b) - isFresh(a) || byT(a, b));
-  const newB = g => (isFresh(g) ? '<i class="nb">New</i>' : '');
-  const rcard = g => {
-    const w = g.winner,
-      pw = w === 'p1' || w === 'p2',
-      r = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
-    const wt = w === 'tie' ? 'It’s a tie!' : !pw ? 'Game over' : !practice && w === me ? 'You won!' : nm(w) + ' won!';
+  const res = done.filter(game => !game.archived).sort((a, b) => isFresh(b) - isFresh(a) || byT(a, b));
+  const newB = game => (isFresh(game) ? '<i class="nb">New</i>' : '');
+  const rcard = game => {
+    const winner = game.winner,
+      pw = winner === 'p1' || winner === 'p2',
+      r = game.rematchId && games.find(x => x.id === game.rematchId && x.status !== 'done' && !x.archived);
+    const wt =
+      winner === 'tie'
+        ? 'It’s a tie!'
+        : !pw
+          ? 'Game over'
+          : !practice && winner === me
+            ? 'You won!'
+            : nm(winner) + ' won!';
     const rb = r
       ? r.by === me || seenGet().ids[r.id]
         ? `<button class="btn ghost rb" data-act="open" data-id="${r.id}">Open next game</button>`
         : `<button class="btn rb rejoin" data-act="open" data-id="${r.id}">Join next game</button>`
-      : `<button class="btn rb" data-act="rematch" data-id="${g.id}">Play again</button>`;
-    return `<div class="rcard${isFresh(g) ? ' fresh' : ''}"><button class="rmain" data-act="open" data-id="${g.id}">${ICON[g.type] || ''}<span class="tx"><span class="tt">${titleOf(g.type)}${newB(g)}</span><span class="won w-${pw ? w : 'tie'}">${pw ? `<i class="chwon">${CH.mini(w, CH.get(w).win || 'cheer')}</i>` : ''}${wt}</span></span></button>${rb}</div>`;
+      : `<button class="btn rb" data-act="rematch" data-id="${game.id}">Play again</button>`;
+    return `<div class="rcard${isFresh(game) ? ' fresh' : ''}"><button class="rmain" data-act="open" data-id="${game.id}">${ICON[game.type] || ''}<span class="tx"><span class="tt">${titleOf(game.type)}${newB(game)}</span><span class="won w-${pw ? winner : 'tie'}">${pw ? `<i class="chwon">${CH.mini(winner, CH.get(winner).win || 'cheer')}</i>` : ''}${wt}</span></span></button>${rb}</div>`;
   };
-  const FV = homePrefs(),
+  const favorites = homePrefs(),
     ed = !!ui.homeEdit,
-    vis = k => ed || !FV.hide.includes(k),
+    vis = k => ed || !favorites.hide.includes(k),
     rec = k => {
       const r = h2h(k);
       return r.p1 + r.p2 ? `<small class="tile-rec"><i class="p1">${r.p1}</i>–<i class="p2">${r.p2}</i></small>` : '';
     };
-  const q = (ui.q || '').trim().toLowerCase(),
+  const search = (ui.q || '').trim().toLowerCase(),
     hl = t => {
-      if (!q) return t;
-      const i = t.toLowerCase().indexOf(q);
-      return i < 0 ? t : t.slice(0, i) + '<mark>' + t.slice(i, i + q.length) + '</mark>' + t.slice(i + q.length);
+      if (!search) return t;
+      const i = t.toLowerCase().indexOf(search);
+      return i < 0
+        ? t
+        : t.slice(0, i) + '<mark>' + t.slice(i, i + search.length) + '</mark>' + t.slice(i + search.length);
     };
   const tile = k =>
     ed
-      ? `<div class="t3 edit${FV.hide.includes(k) ? ' hid' : ''}">${ICON[k] || ''}<b>${titleOf(k)}</b><span class="tile-ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k) ? 'on' : ''}" aria-label="${FV.fav.includes(k) ? 'Unpin' : 'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k) ? 'on' : ''}" aria-label="${FV.hide.includes(k) ? 'Show' : 'Hide'}">${FV.hide.includes(k) ? 'Show' : 'Hide'}</button></span></div>`
+      ? `<div class="t3 edit${favorites.hide.includes(k) ? ' hid' : ''}">${ICON[k] || ''}<b>${titleOf(k)}</b><span class="tile-ed"><button data-act="fav" data-k="${k}" class="${favorites.fav.includes(k) ? 'on' : ''}" aria-label="${favorites.fav.includes(k) ? 'Unpin' : 'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${favorites.hide.includes(k) ? 'on' : ''}" aria-label="${favorites.hide.includes(k) ? 'Show' : 'Hide'}">${favorites.hide.includes(k) ? 'Show' : 'Hide'}</button></span></div>`
       : `<button class="t3" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${hl(titleOf(k))}</b>${rec(k)}${tvTag(k)}</button>`;
   let h = '';
   const tab = homeTab;
@@ -227,46 +236,48 @@ function viewHome() {
       xw = [],
       xh = [];
     if (ev)
-      for (const r of PPL.rooms) {
-        if (r.k === window.FAMILY_ROOM || (PPL.off || {})[r.k]) continue;
-        const S = PPL.sum[r.k];
-        if (!S || !S.seat) continue;
-        withRoom(r.k, () => {
-          for (const g of S.games) {
-            if (!G[g.type] || g.archived || g.status === 'done') continue;
-            if (oldgIsHid(g)) {
-              xh.push({ g, k: r.k, t: g.updatedAt || 0 });
+      for (const room of PPL.rooms) {
+        if (room.k === window.FAMILY_ROOM || (PPL.off || {})[room.k]) continue;
+        const state = PPL.sum[room.k];
+        if (!state || !state.seat) continue;
+        withRoom(room.k, () => {
+          for (const game of state.games) {
+            if (!G[game.type] || game.archived || game.status === 'done') continue;
+            if (oldgIsHid(game)) {
+              xh.push({ g: game, k: room.k, t: game.updatedAt || 0 });
               continue;
             }
-            const my = mmv(g) || livev(g),
-              it = { g, k: r.k, t: g.updatedAt || 0, old: oldgOld(g) };
+            const my = mmv(game) || livev(game),
+              it = { g: game, k: room.k, t: game.updatedAt || 0, old: oldgOld(game) };
             (my ? xm : xw).push(it);
           }
         });
       }
     if (me && hereNow()) {
-      const og = HERE.opp.gid && games.find(x => x.id === HERE.opp.gid);
-      top += `<div class="herebar"><i></i><b>On now</b>${og && G[og.type] ? `<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>` : ''}</div>`;
+      const game = HERE.opp.gid && games.find(game => game.id === HERE.opp.gid);
+      top += `<div class="herebar"><i></i><b>On now</b>${game && G[game.type] ? `<button class="link" data-act="open" data-id="${game.id}">in ${titleOf(game.type)} · join</button>` : ''}</div>`;
     }
     if (practice && Saved.get('gn-vb-auto') !== '1')
       top += `<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
-    const allMine0 = [...mine.map(g => ({ g, k: null, t: g.updatedAt || 0, old: oldgOld(g) })), ...xm].sort(
-        (a, b) => a.t - b.t,
-      ),
+    const allMine0 = [
+        ...mine.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: oldgOld(game) })),
+        ...xm,
+      ].sort((a, b) => a.t - b.t),
       allMine = allMine0.filter(x => !x.old);
-    const allWait0 = [...wait.map(g => ({ g, k: null, t: g.updatedAt || 0, old: oldgOld(g) })), ...xw].sort(
-      (a, b) => b.t - a.t,
-    );
+    const allWait0 = [
+      ...wait.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: oldgOld(game) })),
+      ...xw,
+    ].sort((a, b) => b.t - a.t);
     {
-      const nw = newSentGames(allMine);
-      if (nw.length) {
-        const rest = allMine.filter(x => !nw.includes(x));
+      const sentGames = newSentGames(allMine);
+      if (sentGames.length) {
+        const rest = allMine.filter(x => !sentGames.includes(x));
         allMine.length = 0;
-        allMine.push(...nw.reverse(), ...rest);
+        allMine.push(...sentGames.reverse(), ...rest);
       }
     }
     try {
-      window.newlySentGames = newSentGames(allMine).map(x => x.g.id);
+      window.newlySentGames = newSentGames(allMine).map(newSentGame => newSentGame.g.id);
     } catch (_) {
       window.newlySentGames = [];
     }
@@ -277,8 +288,8 @@ function viewHome() {
       old: [...allMine0, ...allWait0].filter(x => x.old).sort((a, b) => b.t - a.t),
       hid: [
         ...known
-          .filter(g => g.status !== 'done' && !g.archived && oldgIsHid(g))
-          .map(g => ({ g, k: null, t: g.updatedAt || 0 })),
+          .filter(game => game.status !== 'done' && !game.archived && oldgIsHid(game))
+          .map(game => ({ g: game, k: null, t: game.updatedAt || 0 })),
         ...xh,
       ],
       results: res.filter(oldgResNew),
@@ -288,26 +299,26 @@ function viewHome() {
     h += `<div class="srow menu-sr"><label class="sfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${HOME_ICONS.dice}Surprise me</button></div>`;
     const sel = m5Sel(),
       lbl = (M5G.find(x => x[0] === sel) || [])[1];
-    if (q) {
+    if (search) {
       const exact = ALL.filter(
         k =>
           vis(k) &&
-          (titleOf(k).toLowerCase().includes(q) ||
-            (GALIAS[k] || '').includes(q) ||
-            gMeta(k)[0].toLowerCase() === q ||
+          (titleOf(k).toLowerCase().includes(search) ||
+            (GALIAS[k] || '').includes(search) ||
+            gMeta(k)[0].toLowerCase() === search ||
             String((M5G.find(x => x[0] === m5Of(k)) || [])[1])
               .toLowerCase()
-              .includes(q)),
+              .includes(search)),
       );
       const hit =
         exact.length || !window.LaviFind
           ? exact
           : LaviFind(
-              q,
+              search,
               ALL.filter(vis).map(k => [k, titleOf(k) + ' ' + (GALIAS[k] || '')]),
             );
       /* Lavi Island is a place, not one of the listed games, but people look for it here too */
-      const island = !ed && window.IslandGame && q.length > 2 && 'lavi island town'.includes(q),
+      const island = !ed && window.IslandGame && search.length > 2 && 'lavi island town'.includes(search),
         count = exact.length + (island ? 1 : 0);
       if (island && !exact.length) hit.length = 0;
       h +=
@@ -329,7 +340,7 @@ function viewHome() {
       if (ui.playWith) h += `<h2 class="hs menu-h">Pick a game to play with ${esc(ui.playWith)}</h2>`;
       h += m5Tabs(sel);
       if (sel === 'you') {
-        const favs = FV.fav.filter(k => G[k] && !FV.hide.includes(k)),
+        const favs = favorites.fav.filter(k => G[k] && !favorites.hide.includes(k)),
           rt = m5Lately(8).filter(k => vis(k) && !favs.includes(k)),
           st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl', 'life', 'headsup', 'pinball', 'hoops']
             .concat(m5Keys('all'))
@@ -343,7 +354,7 @@ function viewHome() {
           `<h2 class="hs menu-h">${rt.length ? 'Played lately and more to try' : 'Good ones to start with'}</h2>` +
           homeTiles(full(rt), tile);
       } else h += `<h2 class="hs menu-h">${lbl}</h2>` + homeTiles(m5Keys(sel).filter(vis), tile);
-      h += `<button class="link more menu-ed" data-act="home-edit">Choose favorites or hide games${FV.hide.length ? ` (${FV.hide.length} hidden)` : ''}</button>`;
+      h += `<button class="link more menu-ed" data-act="home-edit">Choose favorites or hide games${favorites.hide.length ? ` (${favorites.hide.length} hidden)` : ''}</button>`;
     }
   } else if (tab === 'people' || ui.tstOn) {
     h += ui.tstOn ? viewTesters() : viewPeople();
@@ -351,7 +362,7 @@ function viewHome() {
     h += GameSearch.view();
     if (window.Wallet && !GameSearch.S.k) h += Wallet.achView();
     // recent results are from this room: hide them when another person is picked
-    if (!GameSearch.S.k && (!GameSearch.S.f || GameSearch.S.f === (PlayerStats.rooms().find(r => r.act) || {}).k))
+    if (!GameSearch.S.k && (!GameSearch.S.f || GameSearch.S.f === (PlayerStats.rooms().find(room => room.act) || {}).k))
       if (res.length)
         h += `<h2 class="hs">Recent results</h2><div class="list">${res
           .slice(0, ui.resAll ? 24 : 6)
@@ -360,7 +371,7 @@ function viewHome() {
             '',
           )}</div>${res.length > 6 ? `<button class="link more" data-act="res-all">${ui.resAll ? 'Show fewer' : 'Show more'}</button>` : ''}`;
   }
-  let nMine = mine.filter(g => !oldgOld(g)).length;
+  let nMine = mine.filter(game => !oldgOld(game)).length;
   attempt(() => {
     if (multi()) nMine = pplPeople().reduce((a, p) => a + p.turns, 0);
   });
@@ -368,20 +379,20 @@ function viewHome() {
   return h;
 }
 function surpriseKey() {
-  const FV = homePrefs(),
+  const favorites = homePrefs(),
     recent = [...games]
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
       .slice(0, 8)
-      .map(g => g.type);
+      .map(game => game.type);
   let pool = CATS.flatMap(c => c[1]).filter(
-    k => G[k] && !FV.hide.includes(k) && !recent.includes(k) && !['bb', 'pong', 'hockey'].includes(k),
+    k => G[k] && !favorites.hide.includes(k) && !recent.includes(k) && !['bb', 'pong', 'hockey'].includes(k),
   );
   if (!pool.length) pool = CATS.flatMap(c => c[1]).filter(k => G[k]);
   return pool[Math.floor(Math.random() * pool.length)];
 }
-document.addEventListener('input', e => {
-  if (e.target.id === 'hsearch') {
-    ui.q = e.target.value;
+document.addEventListener('input', event => {
+  if (event.target.id === 'hsearch') {
+    ui.q = event.target.value;
     render();
   }
 });
@@ -390,33 +401,36 @@ document.addEventListener('input', e => {
   let y0 = null,
     pulled = 0;
   const ind = () => {
-    let el = document.getElementById('ptr');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'ptr';
-      el.innerHTML = '<i></i>';
-      document.body.appendChild(el);
+    let element = document.getElementById('ptr');
+    if (!element) {
+      element = document.createElement('div');
+      element.id = 'ptr';
+      element.innerHTML = '<i></i>';
+      document.body.appendChild(element);
     }
-    return el;
+    return element;
   };
   addEventListener(
     'touchstart',
-    e => {
-      y0 = route.screen === 'home' && scrollY <= 0 && !ui.modal && e.touches.length === 1 ? e.touches[0].clientY : null;
+    event => {
+      y0 =
+        route.screen === 'home' && scrollY <= 0 && !ui.modal && event.touches.length === 1
+          ? event.touches[0].clientY
+          : null;
       pulled = 0;
     },
     { passive: true },
   );
   addEventListener(
     'touchmove',
-    e => {
+    event => {
       if (y0 == null) return;
-      pulled = Math.max(0, e.touches[0].clientY - y0);
+      pulled = Math.max(0, event.touches[0].clientY - y0);
       if (pulled > 12) {
-        const el = ind();
-        el.style.transform = `translate(-50%,${Math.min(70, pulled * 0.5)}px) rotate(${pulled * 3}deg)`;
-        el.style.opacity = Math.min(1, pulled / 90);
-        el.classList.toggle('ready', pulled > 110);
+        const element = ind();
+        element.style.transform = `translate(-50%,${Math.min(70, pulled * 0.5)}px) rotate(${pulled * 3}deg)`;
+        element.style.opacity = Math.min(1, pulled / 90);
+        element.classList.toggle('ready', pulled > 110);
       }
     },
     { passive: true },
@@ -425,15 +439,15 @@ document.addEventListener('input', e => {
     'touchend',
     () => {
       if (y0 == null) return;
-      const el = document.getElementById('ptr');
+      const element = document.getElementById('ptr');
       y0 = null;
-      if (pulled > 110 && el) {
-        el.classList.add('spin');
+      if (pulled > 110 && element) {
+        element.classList.add('spin');
         attempt(() => store.flushAll?.());
         setTimeout(() => location.reload(), 350);
-      } else if (el) {
-        el.style.opacity = 0;
-        el.style.transform = 'translate(-50%,0)';
+      } else if (element) {
+        element.style.opacity = 0;
+        element.style.transform = 'translate(-50%,0)';
       }
     },
     { passive: true },
@@ -453,16 +467,16 @@ function closeModal(...args) {
 }
 function plainCloseModal() {
   ui.modal = null;
-  const m = $('#modal');
-  m.hidden = true;
-  m.innerHTML = '';
-  attempt(() => window.GamePreload?.closed?.(m));
+  const element = $('#modal');
+  element.hidden = true;
+  element.innerHTML = '';
+  attempt(() => window.GamePreload?.closed?.(element));
 }
 function renderModal(...args) {
   return throughSteps(renderModal, plainRenderModal, args);
 }
 function plainRenderModal() {
-  const m = $('#modal');
+  const element = $('#modal');
   if (!ui.modal) {
     closeModal();
     return;
@@ -483,19 +497,19 @@ function plainRenderModal() {
   else if (ui.modal === 'with')
     h = `<h2>Play ${titleOf(ui.pendingNew || '')} with?</h2><div class="withl">${pplPeople()
       .map(
-        p =>
-          `<button class="prow wp" data-act="with-pick" data-k="${p.k}"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b></div><i>›</i></button>`,
+        human =>
+          `<button class="prow wp" data-act="with-pick" data-k="${human.k}"><span class="pc">${withRoom(human.act ? null : human.k, () => ava(human.o))}</span><div class="ptx"><b>${esc(human.name)}</b></div><i>›</i></button>`,
       )
       .join('')}</div><button class="link" data-act="close">Cancel</button>`;
   else if (ui.modal.startsWith('new-') && G[ui.modal.slice(4)]) h = G[ui.modal.slice(4)].modal();
   else if (ui.modal.startsWith('rules-')) h = rulesHtml(ui.modal.slice(6));
-  const ae = document.activeElement,
-    fid = ae && m.contains(ae) ? ae.id : null;
+  const focused = document.activeElement,
+    fid = focused && element.contains(focused) ? focused.id : null;
   {
     const HH = `<div class="sheet${ui.modal === 'who' && !me && window.welcomeShowing ? ' shhello' : ''}${ui.modal.startsWith('rules-') ? ' shrules' : ui.modal.startsWith('new-') ? ' shnew' : ''}" role="dialog" aria-modal="true">${h}</div>`;
-    if (!(window.GamePreload && GamePreload.show && GamePreload.show(m, HH))) m.innerHTML = HH;
+    if (!(window.GamePreload && GamePreload.show && GamePreload.show(element, HH))) element.innerHTML = HH;
   }
-  m.hidden = false;
+  element.hidden = false;
   if (fid) {
     const el = document.getElementById(fid);
     if (el) el.focus();
@@ -505,29 +519,29 @@ function plainRenderModal() {
 /* render */
 const UNDO_T = new Set([]); // no undo, moves send right away
 function undoBar() {
-  let b = document.getElementById('undobar');
+  let element = document.getElementById('undobar');
   const ids = Object.keys(store.pend);
   if (!ids.length) {
-    if (b) b.remove();
+    if (element) element.remove();
     clearInterval(undoBar.iv);
     undoBar.iv = null;
     return;
   }
-  if (!b) {
-    b = document.createElement('div');
-    b.id = 'undobar';
-    b.innerHTML = '<span></span><button type="button">Undo</button>';
-    document.body.appendChild(b);
-    b.querySelector('button').addEventListener('click', () => {
-      const id = Object.keys(store.pend).pop();
-      if (id) store.undo(id);
+  if (!element) {
+    element = document.createElement('div');
+    element.id = 'undobar';
+    element.innerHTML = '<span></span><button type="button">Undo</button>';
+    document.body.appendChild(element);
+    element.querySelector('button').addEventListener('click', () => {
+      const key = Object.keys(store.pend).pop();
+      if (key) store.undo(key);
     });
   }
   const tick = () => {
     const ids = Object.keys(store.pend);
     if (!ids.length) return undoBar();
     const left = Math.max(0, Math.ceil((store.pend[ids[ids.length - 1]].until - Date.now()) / 1000));
-    b.querySelector('span').textContent = `Sending your move in ${left}…`;
+    element.querySelector('span').textContent = `Sending your move in ${left}…`;
   };
   tick();
   if (!undoBar.iv) undoBar.iv = setInterval(tick, 250);

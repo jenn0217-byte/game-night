@@ -1,27 +1,27 @@
-function rhJudge(S, lane) {
+function rhJudge(state, lane) {
   let best = null,
     bd = 1;
-  for (const n of S.notes) {
-    if (n.s || n.l !== lane) continue;
-    const d = Math.abs(n.t - S.t);
+  for (const note of state.notes) {
+    if (note.s || note.l !== lane) continue;
+    const d = Math.abs(note.t - state.t);
     if (d < bd) {
       bd = d;
-      best = n;
+      best = note;
     }
-    if (n.t - S.t > 0.4) break;
+    if (note.t - state.t > 0.4) break;
   }
   if (!best || bd > 0.22) {
-    S.combo = 0;
-    S.bad = S.t;
+    state.combo = 0;
+    state.bad = state.t;
     return null;
   }
   const g = bd < 0.07 ? ['PERFECT', 300, '#FFD60A'] : bd < 0.14 ? ['GREAT', 150, '#7FE3FF'] : ['GOOD', 50, '#fff'];
   best.s = 1;
-  S.combo++;
-  S.maxc = Math.max(S.maxc || 0, S.combo);
-  const m = Math.min(2, 1 + S.combo / 20);
-  S.score += Math.round(g[1] * m);
-  S.lastG = { g: g[0], col: g[2], t: S.t };
+  state.combo++;
+  state.maxc = Math.max(state.maxc || 0, state.combo);
+  const m = Math.min(2, 1 + state.combo / 20);
+  state.score += Math.round(g[1] * m);
+  state.lastG = { g: g[0], col: g[2], t: state.t };
   return best;
 }
 arcDefine('dance', {

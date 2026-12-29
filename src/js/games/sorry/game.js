@@ -18,13 +18,13 @@ const RH_SLIDES = [0, 1, 2, 3].flatMap(s => [
   [s, s * 15 + 1, s * 15 + 4],
   [s, s * 15 + 9, s * 15 + 13],
 ]);
-const rhEntry = p => RH_SIDE[p] * 15 + 2,
-  rhExit = p => RH_SIDE[p] * 15 + 4;
+const rhEntry = seat => RH_SIDE[seat] * 15 + 2,
+  rhExit = seat => RH_SIDE[seat] * 15 + 4;
 /* with no pawn out, look a few cards ahead for one that starts a pawn; after one miss, the next draw always starts one */
-function rhLucky(g, deck) {
-  const mine = (g.pawns && g.pawns[me]) || [],
-    opp = (g.pawns && g.pawns[other(me)]) || [],
-    ms = Object.assign({}, g.ms || {});
+function rhLucky(game, deck) {
+  const mine = (game.pawns && game.pawns[me]) || [],
+    opp = (game.pawns && game.pawns[other(me)]) || [],
+    ms = Object.assign({}, game.ms || {});
   const stuck = mine.some(v => v === -1) && !mine.some(v => v >= 0 && v !== 105);
   if (!stuck) {
     ms[me] = 0;
@@ -50,75 +50,76 @@ function rhLucky(g, deck) {
 function rhDeck() {
   return shuffle([1, 1, 1, 1, 1, ...[2, 3, 4, 5, 7, 8, 10, 11, 12, 'S'].flatMap(c => [c, c, c, c])]);
 }
-function rhFwd(p, pos, n) {
+function rhFwd(seat, pos, n) {
   if (pos < 0 || pos === 105) return null;
   if (pos >= 100) {
     const nk = pos - 100 + n;
     return nk === 5 ? 105 : nk < 5 ? 100 + nk : null;
   }
-  const e = rhEntry(p),
+  const e = rhEntry(seat),
     d = (e - pos + 60) % 60;
   if (n <= d) return (pos + n) % 60;
   const rem = n - d;
   return rem <= 5 ? 100 + rem - 1 : rem === 6 ? 105 : null;
 }
-function rhBack(p, pos, n) {
+function rhBack(seat, pos, n) {
   if (pos < 0 || pos === 105) return null;
   if (pos >= 100) {
     const k = pos - 100;
-    return k - n >= 0 ? 100 + k - n : (rhEntry(p) - (n - k - 1) + 60) % 60;
+    return k - n >= 0 ? 100 + k - n : (rhEntry(seat) - (n - k - 1) + 60) % 60;
   }
   return (pos - n + 60) % 60;
 }
-function rhApply(P0, p, i, dest) {
-  const pw = { p1: [...P0.p1], p2: [...P0.p2] },
-    opp = other(p),
+function rhApply(pawns, side, i, dest) {
+  const pw = { p1: [...pawns.p1], p2: [...pawns.p2] },
+    opp = other(side),
     notes = [];
-  pw[p][i] = dest;
+  pw[side][i] = dest;
   if (dest >= 0 && dest < 60) {
-    const sl = RH_SLIDES.find(s => s[1] === dest && s[0] !== RH_SIDE[p]);
+    const sl = RH_SLIDES.find(s => s[1] === dest && s[0] !== RH_SIDE[side]);
     if (sl) {
       for (const q of ['p1', 'p2'])
-        pw[q] = pw[q].map((v, j) => (q === p && j === i ? v : v >= sl[1] && v <= sl[2] ? (notes.push(q), -1) : v));
-      pw[p][i] = sl[2];
+        pw[q] = pw[q].map((v, j) => (q === side && j === i ? v : v >= sl[1] && v <= sl[2] ? (notes.push(q), -1) : v));
+      pw[side][i] = sl[2];
       notes.push('slide');
     }
-    const at = pw[p][i];
+    const at = pw[side][i];
     pw[opp] = pw[opp].map(v => (v === at ? (notes.push('bump'), -1) : v));
   }
   return { pw, notes };
 }
-const rhOwnBlock = (pw, p, i, dest) => dest !== 105 && dest != null && pw[p].some((v, j) => j !== i && v === dest);
+const rhOwnBlock = (pawns, seat, i, dest) =>
+  dest !== 105 && dest != null && pawns[seat].some((v, j) => j !== i && v === dest);
 /* same rules as before; options now also carry `parts` and `tag` (short label) for the tap-to-move UI */
-function rhOptions(g, p) {
-  const card = g.card,
-    pw = g.pawns,
-    mine = pw[p],
-    opp = other(p),
+function rhOptions(game, seat) {
+  const card = game.card,
+    pawns = game.pawns,
+    mine = pawns[seat],
+    opp = other(seat),
     out = [];
   const fwd = (i, n) => {
-    const d = rhFwd(p, mine[i], n);
-    if (d != null && !rhOwnBlock(pw, p, i, d))
+    const d = rhFwd(seat, mine[i], n);
+    if (d != null && !rhOwnBlock(pawns, seat, i, d))
       out.push({ t: `Move forward ${n}`, moves: [[i, d]], parts: [n], tag: '+' + n });
   };
   const back = (i, n) => {
-    const d = rhBack(p, mine[i], n);
-    if (d != null && !rhOwnBlock(pw, p, i, d))
+    const d = rhBack(seat, mine[i], n);
+    if (d != null && !rhOwnBlock(pawns, seat, i, d))
       out.push({ t: `Move back ${n}`, moves: [[i, d]], parts: [-n], tag: '−' + n });
   };
   const onBoard = mine.map((v, i) => i).filter(i => mine[i] >= 0 && mine[i] !== 105);
   if (card === 'S') {
     const s = mine.findIndex(v => v === -1);
     if (s >= 0)
-      pw[opp].forEach((v, j) => {
+      pawns[opp].forEach((v, j) => {
         if (v >= 0 && v < 60) out.push({ t: `Sorry! Take the place of their pawn`, moves: [[s, v]], tag: 'bump' });
       });
     return out;
   }
   if (card === 1 || card === 2 || card === 3) {
     const s = mine.findIndex(v => v === -1);
-    if (s >= 0 && !rhOwnBlock(pw, p, s, rhExit(p)))
-      out.push({ t: `Start a pawn`, moves: [[s, rhExit(p)]], tag: 'out' });
+    if (s >= 0 && !rhOwnBlock(pawns, seat, s, rhExit(seat)))
+      out.push({ t: `Start a pawn`, moves: [[s, rhExit(seat)]], tag: 'out' });
   }
   if (card === 4) {
     onBoard.forEach(i => back(i, 4));
@@ -135,7 +136,7 @@ function rhOptions(g, p) {
     onBoard.forEach(i => {
       fwd(i, 11);
       if (mine[i] < 60)
-        pw[opp].forEach((v, j) => {
+        pawns[opp].forEach((v, j) => {
           if (v >= 0 && v < 60) out.push({ t: `Swap places with their pawn`, swap: [i, j], tag: 'swap' });
         });
     });
@@ -149,35 +150,35 @@ function rhOptions(g, p) {
         if (x === y) continue;
         const i = onBoard[x],
           j = onBoard[y];
-        for (let a = 1; a <= 6; a++) {
+        for (let first = 1; first <= 6; first++) {
           if (x > y) continue;
-          const d1 = rhFwd(p, mine[i], a),
-            d2 = rhFwd(p, mine[j], 7 - a);
-          if (d1 == null || d2 == null) continue;
+          const firstTo = rhFwd(seat, mine[i], first),
+            secondTo = rhFwd(seat, mine[j], 7 - first);
+          if (firstTo == null || secondTo == null) continue;
           const ord = (A, dA, B, dB) => {
-            if (rhOwnBlock(pw, p, A, dA)) return false;
-            const r = rhApply(pw, p, A, dA).pw;
-            if (r[p][B] !== mine[B]) return false;
-            return !(dB !== 105 && r[p].some((v, k) => k !== B && v === dB));
+            if (rhOwnBlock(pawns, seat, A, dA)) return false;
+            const r = rhApply(pawns, seat, A, dA).pw;
+            if (r[seat][B] !== mine[B]) return false;
+            return !(dB !== 105 && r[seat].some((v, k) => k !== B && v === dB));
           };
-          const t = `Split 7: ${a} and ${7 - a}`;
-          if (ord(i, d1, j, d2))
+          const t = `Split 7: ${first} and ${7 - first}`;
+          if (ord(i, firstTo, j, secondTo))
             out.push({
               t,
               moves: [
-                [i, d1],
-                [j, d2],
+                [i, firstTo],
+                [j, secondTo],
               ],
-              parts: [a, 7 - a],
+              parts: [first, 7 - first],
             });
-          else if (ord(j, d2, i, d1))
+          else if (ord(j, secondTo, i, firstTo))
             out.push({
               t,
               moves: [
-                [j, d2],
-                [i, d1],
+                [j, secondTo],
+                [i, firstTo],
               ],
-              parts: [7 - a, a],
+              parts: [7 - first, first],
             });
         }
       }
@@ -238,33 +239,33 @@ const RH_CARD = {
   S: ['', 'from Start, take their pawn’s place', '#111114'],
 };
 const rhCardName = c => (c === 'S' ? 'a Sorry! card' : String(c));
-const rhClean = m => String(m || '').replace(/a Bump card/g, 'a Sorry! card');
-const rhRed = g => g.red || 'p1',
-  rhSeat = (g, p) => (p === rhRed(g) ? 'p1' : 'p2');
-const rhFlip = g => rhSeat(g, me || 'p1') === 'p1';
-function rhSideCols(g) {
-  const r = rhRed(g);
+const rhClean = message => String(message || '').replace(/a Bump card/g, 'a Sorry! card');
+const rhRed = game => game.red || 'p1',
+  rhSeat = (game, p) => (p === rhRed(game) ? 'p1' : 'p2');
+const rhFlip = game => rhSeat(game, me || 'p1') === 'p1';
+function rhSideCols(game) {
+  const r = rhRed(game);
   return [PCOL[r], '#FFC107', PCOL[other(r)], '#4CAF50'];
 }
-function rhT(g, x, y) {
-  return rhFlip(g) ? [(16 - x) * RH_S, (16 - y) * RH_S] : [x * RH_S, y * RH_S];
+function rhT(game, x, y) {
+  return rhFlip(game) ? [(16 - x) * RH_S, (16 - y) * RH_S] : [x * RH_S, y * RH_S];
 }
-const rhPos = (g, p, v, i) => {
-  const [x, y] = rhXY(rhSeat(g, p), v, i);
-  return rhT(g, x, y);
+const rhPos = (game, p, v, i) => {
+  const [x, y] = rhXY(rhSeat(game, p), v, i);
+  return rhT(game, x, y);
 };
-const rhTxtRot = (g, s) => {
-  const r = ([180, -90, 0, 90][s] + (rhFlip(g) ? 180 : 0)) % 360;
+const rhTxtRot = (game, s) => {
+  const r = ([180, -90, 0, 90][s] + (rhFlip(game) ? 180 : 0)) % 360;
   return r === 180 ? 0 : r;
 };
-function rhStatic(g) {
-  const key = 'q54' + PCOL.p1 + PCOL.p2 + rhRed(g) + (rhFlip(g) ? 'f' : 'n');
+function rhStatic(game) {
+  const key = 'q54' + PCOL.p1 + PCOL.p2 + rhRed(game) + (rhFlip(game) ? 'f' : 'n');
   if (ui.g.rhStK === key) return ui.g.rhSt;
-  const S = RH_S,
-    cols = rhSideCols(g),
+  const size = RH_S,
+    cols = rhSideCols(game),
     cell = (r, c) => {
-      const [x, y] = rhT(g, c + 0.5, r + 0.5);
-      return [x - S / 2, y - S / 2];
+      const [x, y] = rhT(game, c + 0.5, r + 0.5);
+      return [x - size / 2, y - size / 2];
     };
   let o = `<defs><g id="rhT"><rect x="1.3" y="2.7" width="17.4" height="17.4" rx="3.2" fill="rgba(90,55,20,.26)"/><rect x="1.3" y="1.3" width="17.4" height="17.4" rx="3.2" fill="url(#rhTile)" stroke="rgba(43,35,80,.22)" stroke-width=".6"/></g>
     <clipPath id="rhCl"><rect x="3" y="3" width="314" height="314" rx="12"/></clipPath><linearGradient id="rhTile" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#EFE4D6"/></linearGradient>
@@ -272,11 +273,11 @@ function rhStatic(g) {
     <rect width="320" height="320" rx="14" fill="#2B2350"/><rect x="3" y="3" width="314" height="314" rx="12" fill="url(#rhBase)"/>
     <g clip-path="url(#rhCl)">${[0, 1, 2, 3]
       .map(s => {
-        const cl = cols[s],
+        const col = cols[s],
           e = RH_PERIM[s * 15 + 2],
           d = RH_DIR[s],
-          [cx, cy] = rhT(g, e[1] + d[1] * 3 + 0.5, e[0] + d[0] * 3 + 0.5);
-        return `<circle cx="${cx}" cy="${cy}" r="96" fill="${cl}" opacity=".12"/>`;
+          [cx, cy] = rhT(game, e[1] + d[1] * 3 + 0.5, e[0] + d[0] * 3 + 0.5);
+        return `<circle cx="${cx}" cy="${cy}" r="96" fill="${col}" opacity=".12"/>`;
       })
       .join('')}</g>
     <rect x="21" y="21" width="278" height="278" rx="6" fill="none" stroke="rgba(43,35,80,.12)" stroke-width="1.2"/>
@@ -286,45 +287,45 @@ function rhStatic(g) {
     o += `<use href="#rhT" x="${x}" y="${y}"/>`;
   });
   [0, 1, 2, 3].forEach(s => {
-    const cl = cols[s],
-      [lt, dk] = RH_SHADE[cl] || [cl, cl],
+    const col = cols[s],
+      [lt, dk] = RH_SHADE[col] || [col, col],
       e = RH_PERIM[s * 15 + 2],
       d = RH_DIR[s];
     for (let k = 1; k <= 5; k++) {
       const [x, y] = cell(e[0] + d[0] * k, e[1] + d[1] * k);
-      o += `<rect x="${x + 1.3}" y="${y + 2.3}" width="17.4" height="17.4" rx="3.2" fill="rgba(40,30,80,.14)"/><rect x="${x + 1.3}" y="${y + 1.3}" width="17.4" height="17.4" rx="3.2" fill="${cl}"/><rect x="${x + 1.3}" y="${y + 1.3}" width="17.4" height="8.7" rx="3.2" fill="#fff" opacity=".18"/>`;
+      o += `<rect x="${x + 1.3}" y="${y + 2.3}" width="17.4" height="17.4" rx="3.2" fill="rgba(40,30,80,.14)"/><rect x="${x + 1.3}" y="${y + 1.3}" width="17.4" height="17.4" rx="3.2" fill="${col}"/><rect x="${x + 1.3}" y="${y + 1.3}" width="17.4" height="8.7" rx="3.2" fill="#fff" opacity=".18"/>`;
     }
-    const rot = rhTxtRot(g, s);
+    const rot = rhTxtRot(game, s);
     const [hx, hy] = (() => {
       const x = e[1] + d[1] * 6.6 + 0.5,
         y = e[0] + d[0] * 6.6 + 0.5;
-      return rhT(g, x, y);
+      return rhT(game, x, y);
     })();
-    o += `<circle cx="${hx}" cy="${hy + 1.6}" r="24" fill="rgba(40,30,80,.18)"/><circle cx="${hx}" cy="${hy}" r="24" fill="${cl}"/><circle cx="${hx}" cy="${hy}" r="20" fill="#fff"/><circle cx="${hx}" cy="${hy}" r="20" fill="${lt}" opacity=".45"/>
+    o += `<circle cx="${hx}" cy="${hy + 1.6}" r="24" fill="rgba(40,30,80,.18)"/><circle cx="${hx}" cy="${hy}" r="24" fill="${col}"/><circle cx="${hx}" cy="${hy}" r="20" fill="#fff"/><circle cx="${hx}" cy="${hy}" r="20" fill="${lt}" opacity=".45"/>
       <text transform="translate(${hx} ${hy}) rotate(${rot})" y="3.3" text-anchor="middle" font-size="9.2" font-weight="900" letter-spacing=".3" fill="${dk}" opacity=".85" font-family="Nunito,Arial Black,sans-serif">HOME</text>`;
     const x0 = RH_PERIM[s * 15 + 4],
-      [sx, sy] = rhT(g, x0[1] + d[1] * 2 + 0.5, x0[0] + d[0] * 2 + 0.5);
-    o += `<circle cx="${sx}" cy="${sy + 1.6}" r="24" fill="rgba(40,30,80,.18)"/><circle cx="${sx}" cy="${sy}" r="24" fill="${cl}"/><circle cx="${sx}" cy="${sy}" r="20" fill="#fff"/><circle cx="${sx}" cy="${sy}" r="20" fill="${lt}" opacity=".45"/>
+      [sx, sy] = rhT(game, x0[1] + d[1] * 2 + 0.5, x0[0] + d[0] * 2 + 0.5);
+    o += `<circle cx="${sx}" cy="${sy + 1.6}" r="24" fill="rgba(40,30,80,.18)"/><circle cx="${sx}" cy="${sy}" r="24" fill="${col}"/><circle cx="${sx}" cy="${sy}" r="20" fill="#fff"/><circle cx="${sx}" cy="${sy}" r="20" fill="${lt}" opacity=".45"/>
       <g transform="translate(${sx} ${sy}) rotate(${rot})"><rect x="-19.5" y="15.2" width="39" height="12.2" rx="6.1" fill="${dk}"/><text y="24.6" text-anchor="middle" font-size="9.2" font-weight="900" letter-spacing=".3" fill="#fff" font-family="Nunito,Arial Black,sans-serif">START</text></g>`;
   });
   RH_SLIDES.forEach(([s, a, b]) => {
-    const cl = cols[s],
+    const col = cols[s],
       A = RH_PERIM[a],
       B = RH_PERIM[b],
       [ax, ay] = cell(A[0], A[1]),
       [bx, by] = cell(B[0], B[1]);
-    const x1 = ax + S / 2,
-      y1 = ay + S / 2,
-      x2 = bx + S / 2,
-      y2 = by + S / 2,
-      L = Math.hypot(x2 - x1, y2 - y1),
-      ux = (x2 - x1) / L,
-      uy = (y2 - y1) / L,
+    const x1 = ax + size / 2,
+      y1 = ay + size / 2,
+      x2 = bx + size / 2,
+      y2 = by + size / 2,
+      distance = Math.hypot(x2 - x1, y2 - y1),
+      ux = (x2 - x1) / distance,
+      uy = (y2 - y1) / distance,
       px = -uy,
       py = ux;
-    o += `<line x1="${x1 + ux * 4}" y1="${y1 + uy * 4}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="8.4" stroke-linecap="round"/><line x1="${x1 + ux * 4}" y1="${y1 + uy * 4}" x2="${x2}" y2="${y2}" stroke="${cl}" stroke-width="5.2" stroke-linecap="round"/>`;
-    o += `<path d="M${x1 + ux * 7.5} ${y1 + uy * 7.5}L${x1 - ux * 5 + px * 7} ${y1 - uy * 5 + py * 7}L${x1 - ux * 5 - px * 7} ${y1 - uy * 5 - py * 7}z" fill="${cl}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;
-    o += `<circle cx="${x2}" cy="${y2}" r="6.4" fill="${cl}" stroke="#fff" stroke-width="1.8"/><circle cx="${x2 - 1.6}" cy="${y2 - 1.8}" r="1.8" fill="#fff" opacity=".45"/>`;
+    o += `<line x1="${x1 + ux * 4}" y1="${y1 + uy * 4}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="8.4" stroke-linecap="round"/><line x1="${x1 + ux * 4}" y1="${y1 + uy * 4}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="5.2" stroke-linecap="round"/>`;
+    o += `<path d="M${x1 + ux * 7.5} ${y1 + uy * 7.5}L${x1 - ux * 5 + px * 7} ${y1 - uy * 5 + py * 7}L${x1 - ux * 5 - px * 7} ${y1 - uy * 5 - py * 7}z" fill="${col}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;
+    o += `<circle cx="${x2}" cy="${y2}" r="6.4" fill="${col}" stroke="#fff" stroke-width="1.8"/><circle cx="${x2 - 1.6}" cy="${y2 - 1.8}" r="1.8" fill="#fff" opacity=".45"/>`;
   });
   ui.g.rhStK = key;
   ui.g.rhSt = o;
@@ -335,19 +336,20 @@ function rhPawnSvg(col) {
   return `<ellipse cy="5.2" rx="6.8" ry="2.6" fill="rgba(20,10,50,.28)"/><path d="M-6.2 4.2C-6.2 .6-3.4-1.6-2.4-4.6H2.4C3.4-1.6 6.2 .6 6.2 4.2C6.2 5.4 4 6 0 6S-6.2 5.4-6.2 4.2Z" fill="${col}"/><path d="M-4.6 3.6C-4.4 .8-2.4-1-1.8-3.4" stroke="${lt}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>
     <circle cy="-7.4" r="5.2" fill="${col}"/><circle cy="-7.4" r="5.2" fill="url(#rhPg)"/><ellipse cx="-1.7" cy="-9.2" rx="1.9" ry="1.3" fill="#fff" opacity=".8"/>`;
 }
-function rhAv(g, p) {
-  const on = g.status === 'active' && g.turn === p,
-    pw = g.pawns[p],
-    home = pw.filter(v => v === 105).length,
+function rhAv(game, p) {
+  const on = game.status === 'active' && game.turn === p,
+    pawn = game.pawns[p],
+    home = pawn.filter(v => v === 105).length,
     c = PCOL[p];
   const dots = [0, 1, 2, 3].map(k => `<i class="${k < home ? 'in' : ''}"></i>`).join('');
-  const sn = g.status === 'done' ? ui.g.rhSeen || rhSnapGet(g) : null,
-    early = !!sn && sn.id === g.id && (String(sn.p1) !== String(g.pawns.p1) || String(sn.p2) !== String(g.pawns.p2));
-  return `<div class="rhav ${p === me ? 'me' : 'opp'}${on ? ' on' : ''}"><span class="rhpf" style="--pc:${c}">${early ? '<span class="chava">' + CH.mini(p, '') + '</span>' : rhAva(g, p)}</span><b>${p === me ? 'You' : nm(p)}</b><span class="rhdots" aria-label="${home} of 4 home">${dots}</span></div>`;
+  const sn = game.status === 'done' ? ui.g.rhSeen || rhSnapGet(game) : null,
+    early =
+      !!sn && sn.id === game.id && (String(sn.p1) !== String(game.pawns.p1) || String(sn.p2) !== String(game.pawns.p2));
+  return `<div class="rhav ${p === me ? 'me' : 'opp'}${on ? ' on' : ''}"><span class="rhpf" style="--pc:${c}">${early ? '<span class="chava">' + CH.mini(p, '') + '</span>' : rhAva(game, p)}</span><b>${p === me ? 'You' : nm(p)}</b><span class="rhdots" aria-label="${home} of 4 home">${dots}</span></div>`;
 }
-function rhAva(g, p) {
+function rhAva(game, p) {
   let fp = JSON.stringify((window.chars || {})[p] || 0);
-  const k = p + '|' + (g.status === 'done' ? g.winner : '') + '|' + fp,
+  const k = p + '|' + (game.status === 'done' ? game.winner : '') + '|' + fp,
     c = ui.g.rhAvC || (ui.g.rhAvC = {});
   if (c[k]) return c[k];
   const face = ava(p);
@@ -359,21 +361,23 @@ function rhCardHtml(c, cls) {
   const [act, sub, cl] = RH_CARD[c] || [String(c), '', '#111'];
   return `<div class="rhcard ${cls || ''}"><div class="rhin"><div class="rhface"><div class="rharc" style="background:${cl}"><b${c === 'S' ? ' class="rhsor"' : ''}>${c === 'S' ? 'Sorry!' : c}</b></div>${act ? `<div class="rhact">${act}</div>` : ''}${sub ? `<div class="rhsub${c === 'S' ? ' rhsubs' : ''}">${sub}</div>` : ''}</div><div class="rhbackf"></div></div></div>`;
 }
-function rhUI(g, opts) {
+function rhUI(game, opts) {
   /* works out which pawns are tappable and where destination markers go */
-  const seat = rhSeat(g, me),
-    mine = g.pawns[me],
-    theirs = g.pawns[other(me)];
+  const seat = rhSeat(game, me),
+    mine = game.pawns[me],
+    theirs = game.pawns[other(me)];
 
   const res = { hits: [], marks: [], ring: new Set(), prompt: 'Tap your glowing pawn' };
-  const tgt = o =>
-    o.swap ? { p: other(me), v: theirs[o.swap[1]], i: o.swap[1] } : { p: me, v: o.moves[0][1], i: o.moves[0][0] };
+  const tgt = options =>
+    options.swap
+      ? { p: other(me), v: theirs[options.swap[1]], i: options.swap[1] }
+      : { p: me, v: options.moves[0][1], i: options.moves[0][0] };
   const mark = (o, oi) => {
     const t = tgt(o);
-    const [x, y] = rhPos(g, t.p, t.v, t.i);
+    const [x, y] = rhPos(game, t.p, t.v, t.i);
     res.marks.push({ x, y, oi, tag: o.tag || '', hot: o.tag === 'bump' || o.tag === 'swap' });
   };
-  if (g.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7) {
+  if (game.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7) {
     const k = ui.g.rhSplit,
       first = ui.g.rhFirst;
     const sp = opts.map((o, oi) => ({ o, oi })).filter(({ o }) => o.moves && o.moves.length === 2);
@@ -391,7 +395,7 @@ function rhUI(g, opts) {
     } else {
       const d = rhFwd(seat, mine[first], k);
       if (d != null) {
-        const [x, y] = rhPos(g, me, d, first);
+        const [x, y] = rhPos(game, me, d, first);
         res.marks.push({ x, y, oi: null, tag: '+' + k });
       }
       res.ring.add(first);
@@ -399,7 +403,7 @@ function rhUI(g, opts) {
         let j = null;
         if (o.moves[0][0] === first && o.parts[0] === k) j = o.moves[1][0];
         else if (o.moves[1][0] === first && o.parts[1] === k) j = o.moves[0][0];
-        if (j != null && !res.hits.some(h => h.i === j)) {
+        if (j != null && !res.hits.some(hit => hit.i === j)) {
           res.ring.add(j);
           res.hits.push({ i: j, oi });
         }
@@ -414,41 +418,43 @@ function rhUI(g, opts) {
       ({ o }) =>
         !o.skip &&
         (o.swap || (o.moves && o.moves.length === 1)) &&
-        (g.card !== 7 || !ui.g.rhSplit || ui.g.rhSplit === 7),
+        (game.card !== 7 || !ui.g.rhSplit || ui.g.rhSplit === 7),
     );
   const by = {};
   single.forEach(x => {
     const i = x.o.swap ? x.o.swap[0] : x.o.moves[0][0];
     (by[i] = by[i] || []).push(x);
   });
-  const ks = Object.keys(by).map(Number);
+  const distances = Object.keys(by).map(Number);
   let sel = ui.g.rhSel;
-  if (sel == null && ks.length === 1 && by[ks[0]].length > 1) sel = ks[0];
+  if (sel == null && distances.length === 1 && by[distances[0]].length > 1) sel = distances[0];
   if (sel != null && by[sel]) {
     res.ring.add(sel);
     by[sel].forEach(({ o, oi }) => mark(o, oi));
-    res.prompt = g.card === 'S' ? 'Tap the pawn to bump' : g.card === 11 ? '+11 or swap' : 'Pick a spot';
+    res.prompt = game.card === 'S' ? 'Tap the pawn to bump' : game.card === 11 ? '+11 or swap' : 'Pick a spot';
     return res;
   }
-  ks.forEach(i => {
-    res.ring.add(i);
-    res.hits.push(by[i].length === 1 ? { i, oi: by[i][0].oi } : { i, act: 'race-pawn' });
+  distances.forEach(distance => {
+    res.ring.add(distance);
+    res.hits.push(
+      by[distance].length === 1 ? { i: distance, oi: by[distance][0].oi } : { i: distance, act: 'race-pawn' },
+    );
   });
-  if (!ks.length) res.prompt = opts.some(o => !o.skip) ? 'Pick a move below' : 'No pawn can use this card';
+  if (!distances.length) res.prompt = opts.some(o => !o.skip) ? 'Pick a move below' : 'No pawn can use this card';
   return res;
 }
 /* per-phone snapshot of the pawns, so the other player's move plays when the game is opened later */
-const rhSnapKey = g => 'gn-rh-' + g.id + '-' + me;
-function rhSnapGet(g) {
+const rhSnapKey = game => 'gn-rh-' + game.id + '-' + me;
+function rhSnapGet(game) {
   try {
-    const v = Saved.get(rhSnapKey(g));
+    const v = Saved.get(rhSnapKey(game));
     return v ? JSON.parse(v) : null;
   } catch (_) {
     return null;
   }
 }
-function rhSnapSet(g) {
-  attempt(() => Saved.set(rhSnapKey(g), JSON.stringify({ id: g.id, p1: g.pawns.p1, p2: g.pawns.p2 })));
+function rhSnapSet(game) {
+  attempt(() => Saved.set(rhSnapKey(game), JSON.stringify({ id: game.id, p1: game.pawns.p1, p2: game.pawns.p2 })));
 }
 const RH_MOVE = { run: null };
 let RH_WARMED = 0;
@@ -459,15 +465,15 @@ function rhCardNow(n, c) {
   ui.g.rhCK = ck;
   ui.g.rhFK = ck;
   ui.g.rhFT = performance.now();
-  const t = document.createElement('template');
-  t.innerHTML = rhCardHtml(c, 'flip').replace(
+  const element = document.createElement('template');
+  element.innerHTML = rhCardHtml(c, 'flip').replace(
     '<div class="rhcard',
     '<div id="rhc-' + ck.replace(':', '-') + '" class="rhcard',
   );
   const old = pile.querySelector(':scope>.rhcard'),
-    nu = t.content.firstChild;
-  if (old) old.replaceWith(nu);
-  else pile.appendChild(nu);
+    firstChild = element.content.firstChild;
+  if (old) old.replaceWith(firstChild);
+  else pile.appendChild(firstChild);
   ui.g.rhFlipS = ck;
   return true;
 }
@@ -477,23 +483,23 @@ function rhCardSnd() {
     playEffect('tok', { pitch: 1.5, vol: 0.5 });
   }, 385);
 }
-function rhWarm(g) {
+function rhWarm(game) {
   if (RH_WARMED) return;
   RH_WARMED = 1;
   attempt(() => {
-    const seat = rhSeat(g, me),
+    const seat = rhSeat(game, me),
       os = seat === 'p1' ? 'p2' : 'p1',
-      o = other(me),
+      opponent = other(me),
       jobs = [];
     for (const c of [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 'S'])
       jobs.push(() => {
-        const fg = Object.assign({}, g, {
+        const fg = Object.assign({}, game, {
             card: c,
             status: 'active',
             turn: me,
-            pawns: { [me]: [3, 20, -1, 104], [o]: [8, 23, -1, -1] },
+            pawns: { [me]: [3, 20, -1, 104], [opponent]: [8, 23, -1, -1] },
           }),
-          opts = rhOptions(Object.assign({}, fg, { pawns: { [seat]: fg.pawns[me], [os]: fg.pawns[o] } }), seat);
+          opts = rhOptions(Object.assign({}, fg, { pawns: { [seat]: fg.pawns[me], [os]: fg.pawns[opponent] } }), seat);
         rhCardHtml(c, 'flip');
         rhDeadMsg(c);
         if (opts.length) {
@@ -504,10 +510,10 @@ function rhWarm(g) {
         }
       });
     jobs.push(() => {
-      const b = document.getElementById('rhdk');
-      if (b && document.activeElement === document.body) {
-        b.focus({ preventScroll: true });
-        b.blur();
+      const element = document.getElementById('rhdk');
+      if (element && document.activeElement === document.body) {
+        element.focus({ preventScroll: true });
+        element.blur();
       }
     });
     /*
@@ -517,38 +523,38 @@ function rhWarm(g) {
      */
     jobs.push(() => {
       if (SoundState.muted) return;
-      const C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return;
-      const A = sharedAudio();
-      A.createGain();
-      A.createOscillator();
+      const audioContext = window.AudioContext || window.webkitAudioContext;
+      if (!audioContext) return;
+      const audio = sharedAudio();
+      audio.createGain();
+      audio.createOscillator();
     });
     jobs.push(() => {
-      const A = SoundState.context;
-      if (!A || SoundState.muted) return;
-      A.createBufferSource();
-      A.createBiquadFilter();
-      A.createBuffer(1, 256, A.sampleRate);
+      const context = SoundState.context;
+      if (!context || SoundState.muted) return;
+      context.createBufferSource();
+      context.createBiquadFilter();
+      context.createBuffer(1, 256, context.sampleRate);
     });
     jobs.push(rhPaintWarm);
     jobs.push(() => {
-      const m = document.getElementById('modal');
-      if (!m || !m.hidden || ui.modal) return;
-      const keep = m.style.cssText;
-      m.style.cssText = 'opacity:.012;pointer-events:none';
-      m.setAttribute('aria-hidden', 'true');
-      m.classList.add('gnkeep');
+      const modal = document.getElementById('modal');
+      if (!modal || !modal.hidden || ui.modal) return;
+      const keep = modal.style.cssText;
+      modal.style.cssText = 'opacity:.012;pointer-events:none';
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('gnkeep');
       ui.modal = 'rules-race';
       attempt(() => renderModal());
       ui.modal = null;
       rhNF(() =>
         rhNF(() => {
-          m.style.cssText = keep;
-          m.removeAttribute('aria-hidden');
-          m.classList.remove('gnkeep');
+          modal.style.cssText = keep;
+          modal.removeAttribute('aria-hidden');
+          modal.classList.remove('gnkeep');
           if (!ui.modal) {
-            m.hidden = true;
-            m.innerHTML = '';
+            modal.hidden = true;
+            modal.innerHTML = '';
           }
         }),
       );
@@ -572,12 +578,12 @@ function rhWarm(g) {
  */
 function rhPaintWarm() {
   const pile = document.querySelector('#view .rhpile'),
-    fx = document.querySelector('#view .raceb .rhfx');
+    element = document.querySelector('#view .raceb .rhfx');
   if (!pile) return;
   const mkEl = h => {
-      const t = document.createElement('template');
-      t.innerHTML = h;
-      return t.content.firstChild;
+      const element = document.createElement('template');
+      element.innerHTML = h;
+      return element.content.firstChild;
     },
     els = [];
   els.push(
@@ -590,17 +596,17 @@ function rhPaintWarm() {
       ),
     ),
   );
-  if (fx)
+  if (element)
     els.push(
-      fx.appendChild(
+      element.appendChild(
         mkEl(
           '<div class="gnkeep" aria-hidden="true" style="position:absolute;inset:0;opacity:.012;pointer-events:none"><div class="rhban bump"><span>SORRY!</span></div></div>',
         ),
       ),
     );
-  const r = pile.getBoundingClientRect(),
-    x = (r.left + r.width / 2).toFixed(0),
-    y = (r.top + r.height / 2).toFixed(0);
+  const rect = pile.getBoundingClientRect(),
+    x = (rect.left + rect.width / 2).toFixed(0),
+    y = (rect.top + rect.height / 2).toFixed(0);
   els.push(
     document.body.appendChild(
       mkEl(
@@ -610,18 +616,18 @@ function rhPaintWarm() {
   );
   setTimeout(
     () =>
-      els.forEach(e => {
-        attempt(() => e.remove());
+      els.forEach(element => {
+        attempt(() => element.remove());
       }),
     800,
   );
 }
 G.race = {
   morph: true,
-  ['mpr' + 'ep'](t, v) {
-    const b = t.querySelector('.bar.gbar'),
+  ['mpr' + 'ep'](element, v) {
+    const box = element.querySelector('.bar.gbar'),
       lb = v.querySelector(':scope>.bar.gbar');
-    if (b && lb && lb.className !== b.className) b.className = lb.className;
+    if (box && lb && lb.className !== box.className) box.className = lb.className;
   },
   title: 'Sorry!',
   busy: () => !!RH_MOVE.run,
@@ -641,18 +647,18 @@ G.race = {
       }),
     );
   },
-  myMove: g => g.status === 'active' && g.turn === me,
-  sub: g => {
-    const h = g.pawns[me].filter(v => v === 105).length,
-      m = rhClean(g.msg || '');
-    if (g.status === 'active' && g.msg && g.turn === me && g.card == null && !m.startsWith(nameOf(me)))
-      return rhEvent(g, m) + ` · ${h}/4 home`;
-    return `You have ${h} of 4 home`;
+  myMove: game => game.status === 'active' && game.turn === me,
+  sub: game => {
+    const count = game.pawns[me].filter(v => v === 105).length,
+      m = rhClean(game.msg || '');
+    if (game.status === 'active' && game.msg && game.turn === me && game.card == null && !m.startsWith(nameOf(me)))
+      return rhEvent(game, m) + ` · ${count}/4 home`;
+    return `You have ${count} of 4 home`;
   },
-  view(g) {
-    const can = g.status === 'active' && g.turn === me,
-      deck = g.deck || [];
-    const sk = `${g.turn}|${g.card}|${deck.length}|${g.status}`;
+  view(game) {
+    const can = game.status === 'active' && game.turn === me,
+      deck = game.deck || [];
+    const sk = `${game.turn}|${game.card}|${deck.length}|${game.status}`;
     if (ui.g.rhSK !== sk) {
       const fresh = ui.g.rhSK == null;
       ui.g.rhSK = sk;
@@ -665,7 +671,7 @@ G.race = {
         attempt(() => {
           const sv = JSON.parse(Visit.get('gn-rh-ui') || 'null'),
             ok = v => v == null || (Number.isInteger(v) && v >= 0 && v < 4);
-          if (sv && sv.id === g.id && sv.me === me && sv.sk === sk && ok(sv.sel) && ok(sv.first)) {
+          if (sv && sv.id === game.id && sv.me === me && sv.sk === sk && ok(sv.sel) && ok(sv.first)) {
             ui.g.rhSel = sv.sel;
             ui.g.rhFirst = sv.first;
             ui.g.rhSplit = [4, 5, 6, 7].includes(sv.split) ? sv.split : null;
@@ -674,197 +680,198 @@ G.race = {
         });
     }
     const opts =
-      can && g.card != null
+      can && game.card != null
         ? rhOptions(
-            Object.assign({}, g, {
-              pawns: { [rhSeat(g, me)]: g.pawns[me], [rhSeat(g, other(me))]: g.pawns[other(me)] },
+            Object.assign({}, game, {
+              pawns: { [rhSeat(game, me)]: game.pawns[me], [rhSeat(game, other(me))]: game.pawns[other(me)] },
             }),
-            rhSeat(g, me),
+            rhSeat(game, me),
           )
         : [];
     ui.g.rhOpts = opts;
     let splits = [];
-    if (can && g.card === 7) {
+    if (can && game.card === 7) {
       if (opts.some(o => o.moves && o.moves.length === 1)) splits.push(7);
       [4, 5, 6].forEach(k => {
         if (opts.some(o => o.parts && o.parts.length === 2 && o.parts.includes(k))) splits.push(k);
       });
       if (ui.g.rhSplit == null && splits.length) ui.g.rhSplit = splits[0];
     }
-    const dead = can && g.card != null && !opts.some(o => !o.skip);
+    const dead = can && game.card != null && !opts.some(o => !o.skip);
     ui.g.rhDead = dead ? sk : null;
-    const U = can && g.card != null && !dead ? rhUI(g, opts) : { hits: [], marks: [], ring: new Set(), prompt: '' };
-    const def = can && g.card != null && !dead ? rhDefault(g, opts) : -1;
+    const options =
+      can && game.card != null && !dead ? rhUI(game, opts) : { hits: [], marks: [], ring: new Set(), prompt: '' };
+    const def = can && game.card != null && !dead ? rhDefault(game, opts) : -1;
     const pk = new Set();
     if (def >= 0) {
-      const o = opts[def];
-      (o.swap ? [o.swap[0]] : (o.moves || []).map(m => m[0])).forEach(i => pk.add(i));
-      if (!U.marks.some(m => m.oi === def)) {
-        if (o.swap) {
+      const opt = opts[def];
+      (opt.swap ? [opt.swap[0]] : (opt.moves || []).map(move => move[0])).forEach(i => pk.add(i));
+      if (!options.marks.some(mark => mark.oi === def)) {
+        if (opt.swap) {
           if (ui.g.rhCyc === def) {
-            const [x, y] = rhPos(g, other(me), g.pawns[other(me)][o.swap[1]], o.swap[1]);
-            U.marks.push({ x, y, oi: def, tag: 'swap', hot: 1, def: 1 });
+            const [x, y] = rhPos(game, other(me), game.pawns[other(me)][opt.swap[1]], opt.swap[1]);
+            options.marks.push({ x, y, oi: def, tag: 'swap', hot: 1, def: 1 });
           }
-        } else if (o.moves && o.moves.length === 1) {
-          const [x, y] = rhPos(g, me, o.moves[0][1], o.moves[0][0]);
-          U.marks.push({ x, y, oi: def, tag: o.tag || '', hot: o.tag === 'bump', def: 1 });
-        } else if (o.moves && o.moves.length === 2 && ui.g.rhCyc === def)
-          o.moves.forEach((m, q) => {
-            const [x, y] = rhPos(g, me, m[1], m[0]);
-            U.marks.push({ x, y, oi: def, tag: '+' + o.parts[q], def: 1 });
+        } else if (opt.moves && opt.moves.length === 1) {
+          const [x, y] = rhPos(game, me, opt.moves[0][1], opt.moves[0][0]);
+          options.marks.push({ x, y, oi: def, tag: opt.tag || '', hot: opt.tag === 'bump', def: 1 });
+        } else if (opt.moves && opt.moves.length === 2 && ui.g.rhCyc === def)
+          opt.moves.forEach((move, q) => {
+            const [x, y] = rhPos(game, me, move[1], move[0]);
+            options.marks.push({ x, y, oi: def, tag: '+' + opt.parts[q], def: 1 });
           });
       }
     }
     const pawnG = p =>
-      g.pawns[p]
+      game.pawns[p]
         .map((v, i) => {
-          const [x, y] = rhPos(g, p, v, i),
-            mv = p === me && U.ring.has(i);
+          const [x, y] = rhPos(game, p, v, i),
+            mv = p === me && options.ring.has(i);
           const small = v < 0 || v === 105;
           return `<g class="rpw${mv ? ' mv' : ''}${mv && pk.has(i) ? ' pk' : ''}" id="rhp-${p}-${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="${mv ? 'rhring' : 'rhr0'}" cy="1" r="12"${mv ? '' : ' display="none"'}/><g class="rhsc" transform="${small ? 'scale(.72)' : ''}"><g class="rhsq">${rhPawnSvg(PCOL[p])}</g></g></g>`;
         })
         .join('');
     const order = [other(me), me];
-    const marks = U.marks
+    const marks = options.marks
       .map(
-        m =>
-          `<g class="rhmk${m.hot ? ' hot' : ''}${m.def ? ' def' : ''}" transform="translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})"><circle r="9.4" class="rhmkc"/>${m.tag && 0 ? `<g transform="translate(0 -15)"><rect x="-10" y="-5.6" width="20" height="10" rx="5" fill="#111114"/><text y="2.2" text-anchor="middle" font-size="6.6" font-weight="900" fill="#FFD60A" font-family="Nunito,Arial,sans-serif">${esc(m.tag)}</text></g>` : ''}</g>`,
+        mark =>
+          `<g class="rhmk${mark.hot ? ' hot' : ''}${mark.def ? ' def' : ''}" transform="translate(${mark.x.toFixed(1)} ${mark.y.toFixed(1)})"><circle r="9.4" class="rhmkc"/>${mark.tag && 0 ? `<g transform="translate(0 -15)"><rect x="-10" y="-5.6" width="20" height="10" rx="5" fill="#111114"/><text y="2.2" text-anchor="middle" font-size="6.6" font-weight="900" fill="#FFD60A" font-family="Nunito,Arial,sans-serif">${esc(mark.tag)}</text></g>` : ''}</g>`,
       )
       .join('');
     const tgP = [],
-      tags = U.marks
-        .filter(m => m.tag)
-        .map(m => {
-          const w = Math.max(22, m.tag.length * 6.4 + 9),
-            tx = Math.min(319 - w / 2, Math.max(1 + w / 2, m.x));
-          let up = m.y - (m.hot ? 27 : 20),
-            ty = up < 9 ? m.y + 20 : up,
+      tags = options.marks
+        .filter(mark => mark.tag)
+        .map(mark => {
+          const w = Math.max(22, mark.tag.length * 6.4 + 9),
+            tx = Math.min(319 - w / 2, Math.max(1 + w / 2, mark.x));
+          let up = mark.y - (mark.hot ? 27 : 20),
+            ty = up < 9 ? mark.y + 20 : up,
             dir = up < 9 ? 1 : -1,
             n = 0;
           while (n++ < 4 && tgP.some(q => Math.abs(q[0] - tx) < (q[2] + w) / 2 + 1 && Math.abs(q[1] - ty) < 16))
             ty += dir * 16;
           tgP.push([tx, ty, w]);
-          return `<g class="rhtg" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="-7.6" width="${w.toFixed(1)}" height="15.2" rx="7.6" fill="#111114"/><text y="3.7" text-anchor="middle" font-size="10.6" font-weight="900" fill="#FFD60A" font-family="Nunito,Arial,sans-serif">${esc(m.tag)}</text></g>`;
+          return `<g class="rhtg" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="-7.6" width="${w.toFixed(1)}" height="15.2" rx="7.6" fill="#111114"/><text y="3.7" text-anchor="middle" font-size="10.6" font-weight="900" fill="#FFD60A" font-family="Nunito,Arial,sans-serif">${esc(mark.tag)}</text></g>`;
         })
         .join('');
     const hits = [
-      ...U.hits.map(h => {
-        const [x, y] = rhPos(g, me, g.pawns[me][h.i], h.i);
-        return `<circle class="rhhit" cx="${x.toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="${ui.rhHR || '19.5'}" data-act="${h.act || 'race-move'}" ${h.oi != null && !h.act ? `data-o="${h.oi}"` : ''} data-i="${h.i}" aria-label="Your pawn"/>`;
+      ...options.hits.map(hit => {
+        const [x, y] = rhPos(game, me, game.pawns[me][hit.i], hit.i);
+        return `<circle class="rhhit" cx="${x.toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="${ui.rhHR || '19.5'}" data-act="${hit.act || 'race-move'}" ${hit.oi != null && !hit.act ? `data-o="${hit.oi}"` : ''} data-i="${hit.i}" aria-label="Your pawn"/>`;
       }),
-      ...U.marks
-        .filter(m => m.oi != null && !m.def)
+      ...options.marks
+        .filter(mark => mark.oi != null && !mark.def)
         .map(
-          m =>
-            `<circle class="rhhit" cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${ui.rhHR || '19.5'}" data-act="race-move" data-o="${m.oi}"/>`,
+          mark =>
+            `<circle class="rhhit" cx="${mark.x.toFixed(1)}" cy="${mark.y.toFixed(1)}" r="${ui.rhHR || '19.5'}" data-act="race-move" data-o="${mark.oi}"/>`,
         ),
     ].join('');
-    const svg = `<svg viewBox="0 0 320 320" role="img" aria-label="Sorry! board"><defs><radialGradient id="rhPg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>${(window.markPiece || ((k, h) => h))('rhst', rhStatic(g))}
+    const svg = `<svg viewBox="0 0 320 320" role="img" aria-label="Sorry! board"><defs><radialGradient id="rhPg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>${(window.markPiece || ((k, h) => h))('rhst', rhStatic(game))}
       <g class="rhmks">${marks}</g>${order.map(pawnG).join('')}<g class="rhtgs" style="pointer-events:none">${tags}</g><text visibility="hidden" x="160" y="160" text-anchor="middle" font-size="10.6" font-weight="900" font-family="Nunito,Arial,sans-serif" aria-hidden="true">+0123456789 −1 swap bump</text><g class="rhhits">${hits}</g><g class="rhfxg" style="pointer-events:none"></g></svg>`;
-    const ck = g.card == null ? null : deck.length + ':' + g.card,
-      flip0 = ck && ck !== ui.g.rhCK;
-    if (ck) ui.g.rhCK = ck;
+    const cardKey = game.card == null ? null : deck.length + ':' + game.card,
+      flip0 = cardKey && cardKey !== ui.g.rhCK;
+    if (cardKey) ui.g.rhCK = cardKey;
     if (flip0) {
-      ui.g.rhFK = ck;
+      ui.g.rhFK = cardKey;
       ui.g.rhFT = performance.now();
     }
-    const flip = !!ck && ui.g.rhFK === ck && performance.now() - ui.g.rhFT < 450;
-    const shown = g.card != null ? g.card : g.last != null ? g.last : null;
-    const drawable = can && g.card == null;
+    const flip = !!cardKey && ui.g.rhFK === cardKey && performance.now() - ui.g.rhFT < 450;
+    const shown = game.card != null ? game.card : game.last != null ? game.last : null;
+    const drawable = can && game.card == null;
     const center = `<div class="rhcenter"><button id="rhdk" class="rhdeck${drawable ? ' live' : ''}" ${drawable ? 'data-act="race-draw" aria-label="Draw a card"' : 'tabindex="-1" aria-hidden="true"'}><span class="rhcnt">${deck.length}</span>${drawable ? '<span class="rhtap">TAP</span>' : ''}</button>
-      <div class="rhpile"><div class="rhwarm" aria-hidden="true"><div class="rhface"><div class="rharc"><b>0123456789</b><b class="rhsor">Sorry!</b></div><div class="rhact">MOVE +−</div><div class="rhsub">or start a pawn. Draw again backward split it in two back swap places from Start, take their pawn’s place</div></div></div>${shown != null ? rhCardHtml(shown, (flip ? 'flip' : '') + (g.card == null ? ' old' : '')).replace('<div class="rhcard', '<div id="rhc-' + (ck ? ck.replace(':', '-') : deck.length + '-' + shown) + '" class="rhcard') : ''}</div></div>`;
+      <div class="rhpile"><div class="rhwarm" aria-hidden="true"><div class="rhface"><div class="rharc"><b>0123456789</b><b class="rhsor">Sorry!</b></div><div class="rhact">MOVE +−</div><div class="rhsub">or start a pawn. Draw again backward split it in two back swap places from Start, take their pawn’s place</div></div></div>${shown != null ? rhCardHtml(shown, (flip ? 'flip' : '') + (game.card == null ? ' old' : '')).replace('<div class="rhcard', '<div id="rhc-' + (cardKey ? cardKey.replace(':', '-') : deck.length + '-' + shown) + '" class="rhcard') : ''}</div></div>`;
     const board = `<div class="raceb">${svg}${center}<div class="rhfx" aria-hidden="true"></div><div class="rhwarm rhwarm2" aria-hidden="true"><div class="rhban bump"><span>SORRY!</span></div><div class="rhban swap"><span>SWAP!</span></div></div></div>`;
     const sent = !can && ui.g.rhSent && (ui.g.rhSentHold || Date.now() - ui.g.rhSent < 900);
     let cap;
-    if (g.status === 'done')
+    if (game.status === 'done')
       cap =
-        g.winner === me
+        game.winner === me
           ? '<span class="rhcap won">You won!</span>'
-          : `<span class="rhcap lost">${esc(nameOf(g.winner))} won!</span>`;
+          : `<span class="rhcap lost">${esc(nameOf(game.winner))} won!</span>`;
     else
       cap = can
-        ? `<span class="rhcap go">${g.card == null ? (ui.g.rhAgain ? 'Draw again' : 'Your turn: draw') : dead ? 'No move' : g.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7 ? (ui.g.rhFirst == null ? 'Who moves ' + ui.g.rhSplit + '?' : 'Now who moves ' + (7 - ui.g.rhSplit) + '?') : ui.g.rhSel != null ? 'Tap a spot' : 'Tap a pawn'}</span>`
+        ? `<span class="rhcap go">${game.card == null ? (ui.g.rhAgain ? 'Draw again' : 'Your turn: draw') : dead ? 'No move' : game.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7 ? (ui.g.rhFirst == null ? 'Who moves ' + ui.g.rhSplit + '?' : 'Now who moves ' + (7 - ui.g.rhSplit) + '?') : ui.g.rhSel != null ? 'Tap a spot' : 'Tap a pawn'}</span>`
         : sent
           ? '<span class="rhcap sent">Sent</span>'
-          : `<span class="rhcap">${nm(g.turn)}’s turn</span>`;
-    const mk = window.markPiece || ((k, h) => h);
+          : `<span class="rhcap">${nm(game.turn)}’s turn</span>`;
+    const markPiece = window.markPiece || ((k, h) => h);
     const hsp =
-      can && g.card != null && !dead && splits.length > 1 && !ui.rhFloat
-        ? `<div class="rhsplit rhsphud">${splits.map(k => `<button class="opt" data-act="race-split" data-k="${k}" aria-pressed="${ui.g.rhSplit === k}">${k === 7 ? 'Move 7' : k + '+' + (7 - k)}</button>`).join('')}</div>`
+      can && game.card != null && !dead && splits.length > 1 && !ui.rhFloat
+        ? `<div class="rhsplit rhsphud">${splits.map(split => `<button class="opt" data-act="race-split" data-k="${split}" aria-pressed="${ui.g.rhSplit === split}">${split === 7 ? 'Move 7' : split + '+' + (7 - split)}</button>`).join('')}</div>`
         : '';
-    const top = `<div class="rhhud">${mk('rhavm', rhAv(g, me))}${hsp ? cap.replace('class="rhcap', 'class="rhcapx rhcap') + hsp : cap}${mk('rhavo', rhAv(g, other(me)))}</div>`;
-    const msg = `<span class="rhmsg">${g.msg ? `${can && !rhClean(g.msg).startsWith(nameOf(me)) ? '<b>' + esc(rhEvent(g, rhClean(g.msg))) + '.</b> ' : ''}${can ? '' : esc(rhEvent(g, rhClean(g.msg)))}` : can ? '' : 'Their turn'}</span>`;
+    const top = `<div class="rhhud">${markPiece('rhavm', rhAv(game, me))}${hsp ? cap.replace('class="rhcap', 'class="rhcapx rhcap') + hsp : cap}${markPiece('rhavo', rhAv(game, other(me)))}</div>`;
+    const msg = `<span class="rhmsg">${game.msg ? `${can && !rhClean(game.msg).startsWith(nameOf(me)) ? '<b>' + esc(rhEvent(game, rhClean(game.msg))) + '.</b> ' : ''}${can ? '' : esc(rhEvent(game, rhClean(game.msg)))}` : can ? '' : 'Their turn'}</span>`;
     let bar = '';
-    if (g.status === 'done') bar = doneRow(g);
+    if (game.status === 'done') bar = doneRow(game);
     else if (!can) bar = `<div class="actionbar rhbar">${msg}</div>`;
-    else if (g.card == null)
+    else if (game.card == null)
       bar = `<div class="actionbar rhbar">${msg}<button id="rhgo" class="btn rhgo" data-act="race-draw">Draw</button></div>`;
     else if (dead) {
       const skip = opts.findIndex(o => o.skip);
-      bar = `<div class="actionbar rhbar"><span class="rhmsg rhdead">${esc(rhDeadMsg(g.card))}</span><button class="btn ghost rhsm" ${skip >= 0 ? `data-act="race-move" data-o="${skip}"` : 'data-act="race-pass"'}>${g.card === 11 ? 'Skip 11' : 'Pass'}</button></div>`;
+      bar = `<div class="actionbar rhbar"><span class="rhmsg rhdead">${esc(rhDeadMsg(game.card))}</span><button class="btn ghost rhsm" ${skip >= 0 ? `data-act="race-move" data-o="${skip}"` : 'data-act="race-pass"'}>${game.card === 11 ? 'Skip 11' : 'Pass'}</button></div>`;
     } else {
       const sel = ui.g.rhSel != null || ui.g.rhFirst != null,
         skip = opts.findIndex(o => o.skip);
       const chips =
         splits.length > 1
-          ? `<div class="rhsplit">${splits.map(k => `<button class="opt" data-act="race-split" data-k="${k}" aria-pressed="${ui.g.rhSplit === k}">${k === 7 ? 'Move 7' : k + '+' + (7 - k)}</button>`).join('')}</div>`
+          ? `<div class="rhsplit">${splits.map(split => `<button class="opt" data-act="race-split" data-k="${split}" aria-pressed="${ui.g.rhSplit === split}">${split === 7 ? 'Move 7' : split + '+' + (7 - split)}</button>`).join('')}</div>`
           : '';
-      bar = `${ui.rhFloat ? chips : ''}<div class="actionbar rhbar"><span class="rhmsg">${hsp && /moves/.test(U.prompt || '') ? esc(U.prompt) : ''}</span>${sel ? '<button class="btn ghost rhsm" data-act="race-back">Back</button>' : ''}${skip >= 0 ? `<button class="rhskip" data-act="race-move" data-o="${skip}">Skip</button>` : ''}${sel || opts.filter(o => !o.skip).length < 2 ? '' : '<button class="btn ghost rhsm" data-act="race-list">Other move</button>'}${def >= 0 ? `<button id="rhgo" class="btn rhgo" data-act="race-move" data-o="${def}">${esc(ui.g.rhSplit && ui.g.rhSplit !== 7 && opts[def].parts && opts[def].parts.length === 2 ? 'Split ' + ui.g.rhSplit + '+' + (7 - ui.g.rhSplit) : rhShort(opts[def]))}</button>` : ''}</div>`;
+      bar = `${ui.rhFloat ? chips : ''}<div class="actionbar rhbar"><span class="rhmsg">${hsp && /moves/.test(options.prompt || '') ? esc(options.prompt) : ''}</span>${sel ? '<button class="btn ghost rhsm" data-act="race-back">Back</button>' : ''}${skip >= 0 ? `<button class="rhskip" data-act="race-move" data-o="${skip}">Skip</button>` : ''}${sel || opts.filter(o => !o.skip).length < 2 ? '' : '<button class="btn ghost rhsm" data-act="race-list">Other move</button>'}${def >= 0 ? `<button id="rhgo" class="btn rhgo" data-act="race-move" data-o="${def}">${esc(ui.g.rhSplit && ui.g.rhSplit !== 7 && opts[def].parts && opts[def].parts.length === 2 ? 'Split ' + ui.g.rhSplit + '+' + (7 - ui.g.rhSplit) : rhShort(opts[def]))}</button>` : ''}</div>`;
     }
     const list = '';
-    return `${head('Sorry!')}${mk('rhsc', `<div class="rhscene" data-n="${ui.g.rhN || 0}">${top}<div class="rhmid bzfree${ui.rhMC ? ' ' + ui.rhMC : ''}">${board}</div><div class="rhdock${ui.rhFloat ? ' rhfloat' : ''}">${bar}</div></div>`)}${list}`;
+    return `${head('Sorry!')}${markPiece('rhsc', `<div class="rhscene" data-n="${ui.g.rhN || 0}">${top}<div class="rhmid bzfree${ui.rhMC ? ' ' + ui.rhMC : ''}">${board}</div><div class="rhdock${ui.rhFloat ? ' rhfloat' : ''}">${bar}</div></div>`)}${list}`;
   },
-  after(g) {
-    const v = document.getElementById('view'),
-      sc = document.querySelector('#view .rhscene');
-    if (!sc) return;
+  after(game) {
+    const view = document.getElementById('view'),
+      element = document.querySelector('#view .rhscene');
+    if (!element) return;
     const fk = ui.vpKey || vpKey();
-    if (!sc._ft) sc._ft = performance.now();
-    const fit = sc._fk !== fk || performance.now() - sc._ft < 1500 || !v.style.height;
+    if (!element._ft) element._ft = performance.now();
+    const fit = element._fk !== fk || performance.now() - element._ft < 1500 || !view.style.height;
     if (fit) {
       const vh = Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight),
-        top = v.getBoundingClientRect().top + (window.scrollY || 0),
+        top = view.getBoundingClientRect().top + (window.scrollY || 0),
         hh = Math.max(300, Math.floor(vh - top - 10)) + 'px';
-      if (v.style.height !== hh) v.style.height = hh;
+      if (view.style.height !== hh) view.style.height = hh;
     }
-    const mid = sc.querySelector('.rhmid'),
-      bd = sc.querySelector('.raceb');
+    const mid = element.querySelector('.rhmid'),
+      bd = element.querySelector('.raceb');
     if (fit && mid && bd) {
-      sc._fk = fk;
-      const r = mid.getBoundingClientRect(),
-        W = r.width,
-        H = r.height,
-        S = Math.max(12, Math.ceil((23 - W / 32) / 0.9375)),
-        FR = 8,
+      element._fk = fk;
+      const rect = mid.getBoundingClientRect(),
+        width = rect.width,
+        height = rect.height,
+        S = Math.max(12, Math.ceil((23 - width / 32) / 0.9375)),
+        frame = 8,
         LEDGE = 64,
-        band = H - (W - 2 * S) >= FR + LEDGE + 8;
-      const bw = Math.max(200, Math.floor(band ? W - 2 * S : Math.min(W - 2 * S, H - 2 * FR))),
-        th = FR + bw + (band ? LEDGE : FR),
-        tt = Math.max(0, (H - th) / 2),
-        bx = (W - bw) / 2,
+        band = height - (width - 2 * S) >= frame + LEDGE + 8;
+      const boardWidth = Math.max(200, Math.floor(band ? width - 2 * S : Math.min(width - 2 * S, height - 2 * frame))),
+        th = frame + boardWidth + (band ? LEDGE : frame),
+        topGap = Math.max(0, (height - th) / 2),
+        bx = (width - boardWidth) / 2,
         px = v => v.toFixed(1) + 'px',
-        set = (e, k, v) => {
-          if (e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v);
+        set = (element, k, v) => {
+          if (element.style.getPropertyValue(k) !== v) element.style.setProperty(k, v);
         };
-      if (bd.style.width !== bw + 'px') bd.style.width = bw + 'px';
-      if (bd.style.marginTop !== px(tt + FR)) bd.style.marginTop = px(tt + FR);
+      if (bd.style.width !== boardWidth + 'px') bd.style.width = boardWidth + 'px';
+      if (bd.style.marginTop !== px(topGap + frame)) bd.style.marginTop = px(topGap + frame);
       if (mid.style.alignItems !== 'flex-start') mid.style.alignItems = 'flex-start';
-      set(mid, '--tl', px(bx - FR));
-      set(mid, '--tt', px(tt));
-      set(mid, '--tw', px(bw + 2 * FR));
+      set(mid, '--tl', px(bx - frame));
+      set(mid, '--tt', px(topGap));
+      set(mid, '--tw', px(boardWidth + 2 * frame));
       set(mid, '--th', px(th));
-      set(mid, '--bzb', px(H - (tt + th) + 8));
-      set(mid, '--bzr', px(bx - FR + 10));
-      set(sc, '--chb', px(H - (tt + th) + 12));
-      set(sc, '--chl', px(bx - FR + 10));
+      set(mid, '--bzb', px(height - (topGap + th) + 8));
+      set(mid, '--bzr', px(bx - frame + 10));
+      set(element, '--chb', px(height - (topGap + th) + 12));
+      set(element, '--chl', px(bx - frame + 10));
       const mc = band ? 'bzrow' : 'bznone';
       if (!mid.classList.contains(mc)) {
         mid.classList.remove('bzrow', 'bzcol', 'bznone');
         mid.classList.add(mc);
       }
       ui.rhMC = mc;
-      sc._bw = bw;
-      const chips = sc.querySelector('.rhsplit');
+      element._bw = boardWidth;
+      const chips = element.querySelector('.rhsplit');
       if (band !== !!ui.rhFloat) {
         ui.rhFloat = band;
         if (chips)
@@ -874,40 +881,43 @@ G.race = {
       }
     }
     if (bd) {
-      const bw = sc._bw || bd.getBoundingClientRect().width || 360,
+      const bw = element._bw || bd.getBoundingClientRect().width || 360,
         R = Math.max(19.5, Math.min(25, 7250 / bw)).toFixed(1);
       ui.rhHR = R;
-      sc.querySelectorAll('.rhhit').forEach(c => {
-        if (c.getAttribute('r') !== R) c.setAttribute('r', R);
+      element.querySelectorAll('.rhhit').forEach(element => {
+        if (element.getAttribute('r') !== R) element.setAttribute('r', R);
       });
-      const sv = bd.querySelector('svg');
-      if (sv && !sv._nr) {
-        sv._nr = 1;
-        sv.addEventListener(
+      const svg = bd.querySelector('svg');
+      if (svg && !svg._nr) {
+        svg._nr = 1;
+        svg.addEventListener(
           'click',
-          e => {
-            if (e._rh || !e.target.classList || !e.target.classList.contains('rhhit')) return;
-            let best = e.target,
+          event => {
+            if (event._rh || !event.target.classList || !event.target.classList.contains('rhhit')) return;
+            let best = event.target,
               bd2 = 1e9;
-            sv.querySelectorAll('.rhhit').forEach(c => {
-              const b = c.getBoundingClientRect(),
-                d = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY);
-              if (d < bd2 - 0.5) {
-                bd2 = d;
-                best = c;
+            svg.querySelectorAll('.rhhit').forEach(element => {
+              const box = element.getBoundingClientRect(),
+                distance = Math.hypot(
+                  box.left + box.width / 2 - event.clientX,
+                  box.top + box.height / 2 - event.clientY,
+                );
+              if (distance < bd2 - 0.5) {
+                bd2 = distance;
+                best = element;
               }
             });
-            if (best !== e.target) {
-              e.stopPropagation();
-              e.preventDefault();
-              const ev = new MouseEvent('click', {
+            if (best !== event.target) {
+              event.stopPropagation();
+              event.preventDefault();
+              const mouseEvent = new MouseEvent('click', {
                 bubbles: true,
                 cancelable: true,
-                clientX: e.clientX,
-                clientY: e.clientY,
+                clientX: event.clientX,
+                clientY: event.clientY,
               });
-              ev._rh = 1;
-              best.dispatchEvent(ev);
+              mouseEvent._rh = 1;
+              best.dispatchEvent(mouseEvent);
             }
           },
           true,
@@ -916,23 +926,30 @@ G.race = {
     }
     if (bd && !bd._no) {
       bd._no = 1;
-      bd.addEventListener('click', e => {
-        const g2 = cur(),
-          t = e.target;
-        if (!g2 || g2.type !== 'race' || g2.status !== 'active' || RH_MOVE.run || !t.closest || t.closest('[data-act]'))
+      bd.addEventListener('click', event => {
+        const game = cur(),
+          target = event.target;
+        if (
+          !game ||
+          game.type !== 'race' ||
+          game.status !== 'active' ||
+          RH_MOVE.run ||
+          !target.closest ||
+          target.closest('[data-act]')
+        )
           return;
-        const pw = t.closest('.rpw'),
-          dk = t.closest('.rhcenter');
-        if (!pw && !dk) return;
+        const element = target.closest('.rpw'),
+          dk = target.closest('.rhcenter');
+        if (!element && !dk) return;
         const sc2 = bd.closest('.rhscene'),
-          my = g2.turn === me;
+          my = game.turn === me;
         let tg = sc2 && sc2.querySelector('.rhcap'),
           kf = [{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }];
-        if (my && g2.card == null) {
+        if (my && game.card == null) {
           tg = bd.querySelector('.rhdeck');
           kf = [{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }];
-        } else if (my && pw && pw.id.indexOf('rhp-' + me + '-') === 0 && !pw.classList.contains('mv')) {
-          tg = pw.querySelector('.rhsq');
+        } else if (my && element && element.id.indexOf('rhp-' + me + '-') === 0 && !element.classList.contains('mv')) {
+          tg = element.querySelector('.rhsq');
           kf = [0, -1.7, 1.7, -1, 0].map(x => ({ transform: `translateX(${x}px) scale(1.18)` }));
         }
         playEffect('tok', { pitch: 0.6, vol: 0.45 });
@@ -941,15 +958,15 @@ G.race = {
     }
     if (bd && !bd._dz) {
       bd._dz = 1;
-      bd.addEventListener('dblclick', e => {
+      bd.addEventListener('dblclick', event => {
         if (
           performance.now() - (ui.g.rhActT || 0) < 700 ||
-          (e.target.closest && e.target.closest('[data-act],.rhcenter'))
+          (event.target.closest && event.target.closest('[data-act],.rhcenter'))
         )
-          e.stopPropagation();
+          event.stopPropagation();
       });
     }
-    if (sc.querySelector('.rhpile .rhcard.flip') && ui.g.rhFlipS !== ui.g.rhCK) {
+    if (element.querySelector('.rhpile .rhcard.flip') && ui.g.rhFlipS !== ui.g.rhCK) {
       ui.g.rhFlipS = ui.g.rhCK;
       playEffect('thwip');
       setTimeout(() => {
@@ -958,7 +975,7 @@ G.race = {
     }
     attempt(() => {
       const k = JSON.stringify({
-        id: g.id,
+        id: game.id,
         me,
         sk: ui.g.rhSK,
         sel: ui.g.rhSel == null ? null : ui.g.rhSel,
@@ -971,10 +988,10 @@ G.race = {
         Visit.set('gn-rh-ui', k);
       }
     });
-    attempt(() => rhFaceWarm(g));
-    attempt(() => rhWarm(g));
+    attempt(() => rhFaceWarm(game));
+    attempt(() => rhWarm(game));
     if (!ui.g.rhDead) ui.g.rhAutoK = null;
-    if (ui.g.rhDead && g.status === 'active' && g.turn === me && g.card != null) {
+    if (ui.g.rhDead && game.status === 'active' && game.turn === me && game.card != null) {
       const k = ui.g.rhDead;
       if (ui.g.rhAutoK !== k) {
         ui.g.rhAutoK = k;
@@ -982,28 +999,28 @@ G.race = {
           playEffect('thunk');
         }, 540);
         setTimeout(() => {
-          const g2 = cur();
-          if (!g2 || g2.id !== g.id || ui.g.rhDead !== k || g2.turn !== me) return;
-          const b = document.querySelector('.rhbar [data-act=race-move],.rhbar [data-act=race-pass]');
-          if (b) b.click();
+          const currentGame = cur();
+          if (!currentGame || currentGame.id !== game.id || ui.g.rhDead !== k || currentGame.turn !== me) return;
+          const element = document.querySelector('.rhbar [data-act=race-move],.rhbar [data-act=race-pass]');
+          if (element) element.click();
         }, 1100);
       }
     }
-    const now0 = { id: g.id, p1: [...g.pawns.p1], p2: [...g.pawns.p2] };
+    const now0 = { id: game.id, p1: [...game.pawns.p1], p2: [...game.pawns.p2] };
     let seen = ui.g.rhSeen;
     if (!seen) {
-      const sn = rhSnapGet(g);
-      if (sn && sn.id === g.id) seen = sn;
+      const sn = rhSnapGet(game);
+      if (sn && sn.id === game.id) seen = sn;
     }
     ui.g.rhSeen = now0;
-    rhSnapSet(g);
-    if (!seen || seen.id !== g.id || RH_MOVE.run) {
+    rhSnapSet(game);
+    if (!seen || seen.id !== game.id || RH_MOVE.run) {
       if (!RH_MOVE.run && ui.g.rhSentHold) {
         ui.g.rhSentHold = 0;
         ui.g.rhSent = Date.now();
         setTimeout(() => {
-          const gg = cur();
-          if (gg && gg.id === g.id && !drag) render();
+          const currentGame = cur();
+          if (currentGame && currentGame.id === game.id && !drag) render();
         }, 950);
       }
       return;
@@ -1011,7 +1028,7 @@ G.race = {
     const movers = [],
       bumped = [];
     P.forEach(p =>
-      g.pawns[p].forEach((b, i) => {
+      game.pawns[p].forEach((b, i) => {
         const a = seen[p][i];
         if (a === b) return;
         (b === -1 ? bumped : movers).push({ p, i, a, b });
@@ -1022,8 +1039,8 @@ G.race = {
         ui.g.rhSentHold = 0;
         ui.g.rhSent = Date.now();
         setTimeout(() => {
-          const gg = cur();
-          if (gg && gg.id === g.id && !drag) render();
+          const currentGame = cur();
+          if (currentGame && currentGame.id === game.id && !drag) render();
         }, 950);
       }
     };
@@ -1032,42 +1049,50 @@ G.race = {
       return;
     }
     if (movers.length === 2 && movers[0].p === movers[1].p && movers[0].b === movers[1].a) movers.reverse();
-    rhAnimate(g, movers, bumped, settle);
+    rhAnimate(game, movers, bumped, settle);
   },
-  async act(a, t, g) {
-    if (a === 'race-start' || a === 'race-again') return this.start();
+  async act(action, element, game) {
+    if (action === 'race-start' || action === 'race-again') return this.start();
     ui.g.rhActT = performance.now();
-    const ae = document.activeElement;
-    if (ae && ae !== document.body && ae.blur && ae.closest && ae.closest('#view')) ae.blur();
-    if (g && g.turn === me && g.status === 'active' && RH_MOVE.run && a === 'race-draw' && g.card == null) {
-      ui.g.rhQ = g.id;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body && focused.blur && focused.closest && focused.closest('#view'))
+      focused.blur();
+    if (
+      game &&
+      game.turn === me &&
+      game.status === 'active' &&
+      RH_MOVE.run &&
+      action === 'race-draw' &&
+      game.card == null
+    ) {
+      ui.g.rhQ = game.id;
       playEffect('tick');
       return;
     }
-    if (!g || g.turn !== me || g.status !== 'active' || RH_MOVE.run) return;
-    const side = me === rhRed(g) ? 'p1' : 'p2',
+    if (!game || game.turn !== me || game.status !== 'active' || RH_MOVE.run) return;
+    const side = me === rhRed(game) ? 'p1' : 'p2',
       oside = side === 'p1' ? 'p2' : 'p1';
-    if (a === 'race-pawn') {
+    if (action === 'race-pawn') {
       ui.g.rhCyc = null;
-      ui.g.rhSel = +t.dataset.i;
+      ui.g.rhSel = +element.dataset.i;
       rhQuick();
       rhNF(() => {
         playEffect('plip');
       });
       return;
     }
-    if (a === 'race-pick') {
+    if (action === 'race-pick') {
       ui.g.rhCyc = null;
-      ui.g.rhFirst = +t.dataset.i;
+      ui.g.rhFirst = +element.dataset.i;
       rhQuick();
       rhNF(() => {
         playEffect('plip', { pitch: 1.15 });
       });
       return;
     }
-    if (a === 'race-split') {
+    if (action === 'race-split') {
       ui.g.rhCyc = null;
-      ui.g.rhSplit = +t.dataset.k;
+      ui.g.rhSplit = +element.dataset.k;
       ui.g.rhFirst = null;
       ui.g.rhSel = null;
       rhQuick();
@@ -1076,7 +1101,7 @@ G.race = {
       });
       return;
     }
-    if (a === 'race-back') {
+    if (action === 'race-back') {
       ui.g.rhCyc = null;
       if (ui.g.rhFirst != null) ui.g.rhFirst = null;
       else ui.g.rhSel = null;
@@ -1086,26 +1111,26 @@ G.race = {
       });
       return;
     }
-    if (a === 'race-list') {
+    if (action === 'race-list') {
       const O = ui.g.rhOpts || [],
         real = O.map((o, i) => i).filter(i => !O[i].skip);
       if (real.length < 2) return;
-      const nx = real[(real.indexOf(rhDefault(g, O)) + 1) % real.length],
+      const nx = real[(real.indexOf(rhDefault(game, O)) + 1) % real.length],
         o = O[nx];
       ui.g.rhCyc = nx;
       ui.g.rhSel = null;
       ui.g.rhFirst = null;
-      if (g.card === 7) ui.g.rhSplit = o.moves && o.moves.length === 2 ? Math.max(o.parts[0], o.parts[1]) : 7;
+      if (game.card === 7) ui.g.rhSplit = o.moves && o.moves.length === 2 ? Math.max(o.parts[0], o.parts[1]) : 7;
       rhQuick();
       rhNF(() => {
         playEffect('tok', { pitch: 1.1 });
       });
       return;
     }
-    if (a === 'race-draw' && g.card == null) {
-      let deck = [...(g.deck || [])];
+    if (action === 'race-draw' && game.card == null) {
+      let deck = [...(game.deck || [])];
       if (!deck.length) deck = rhDeck();
-      const rhMs = rhLucky(g, deck);
+      const rhMs = rhLucky(game, deck);
       const c = deck.shift();
       ui.g.rhAgain = false;
       let now0 = false;
@@ -1137,12 +1162,12 @@ G.race = {
       } else {
         navigator.vibrate(8);
       }
-      await upd(g, { deck, card: c, ms: rhMs, msg: `${nameOf(me)} drew ${rhCardName(c)}` });
+      await upd(game, { deck, card: c, ms: rhMs, msg: `${nameOf(me)} drew ${rhCardName(c)}` });
       return;
     }
     const finish = async (pw, msg, fxv) => {
-      const again = g.card === 2;
-      const patch = { card: null, msg, last: g.card };
+      const again = game.card === 2;
+      const patch = { card: null, msg, last: game.card };
       const mapBack = { [me]: pw[side], [other(me)]: pw[oside] };
       patch.pawns = {
         p1: me === 'p1' ? mapBack[me] : mapBack[other(me)],
@@ -1160,7 +1185,7 @@ G.race = {
         ui.g.rhSent = Date.now();
         ui.g.rhSentHold = 1;
       }
-      const pr = store.update(g.id, patch);
+      const pr = store.update(game.id, patch);
       rhNF(() => {
         playSound('tap');
         if (fxv) {
@@ -1169,13 +1194,13 @@ G.race = {
       });
       await pr;
     };
-    const toSide = () => ({ [side]: [...g.pawns[me]], [oside]: [...g.pawns[other(me)]] });
-    if (a === 'race-pass') {
+    const toSide = () => ({ [side]: [...game.pawns[me]], [oside]: [...game.pawns[other(me)]] });
+    if (action === 'race-pass') {
       await finish(toSide(), `${nameOf(me)} had no move`);
       return;
     }
-    if (a === 'race-move') {
-      const o = (ui.g.rhOpts || [])[+t.dataset.o];
+    if (action === 'race-move') {
+      const o = (ui.g.rhOpts || [])[+element.dataset.o];
       if (!o) return;
       let pw = toSide();
       let notes = [];
@@ -1206,151 +1231,151 @@ G.race = {
   },
 };
 /* pawn motion: time-based (elapsed ms, dt clamped to 50ms), one thing at a time, renders deferred while it runs */
-function rhAnimate(g, movers, bumped, settle) {
+function rhAnimate(game, movers, bumped, settle) {
   const el = (p, i) => document.getElementById(`rhp-${p}-${i}`);
-  const place = (e, x, y, h = 0, sx = 1, sy = 1) => {
-    if (!e) return;
-    e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-    const q = e.querySelector('.rhsq');
+  const place = (element, x, y, h = 0, sx = 1, sy = 1) => {
+    if (!element) return;
+    element.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    const q = element.querySelector('.rhsq');
     if (q)
       q.style.transform =
         sx === 1 && sy === 1 && !h
           ? ''
           : `translate(0px,${(-h).toFixed(2)}px) scale(1.18) translate(0px,5px) scale(${sx.toFixed(3)},${sy.toFixed(3)}) translate(0px,-5px)`;
   };
-  const segs = (m, sw) => {
-    const seat = rhSeat(g, m.p),
-      xy = v => rhPos(g, m.p, v, m.i),
+  const segs = (mover, sw) => {
+    const seat = rhSeat(game, mover.p),
+      xy = v => rhPos(game, mover.p, v, mover.i),
       out = [];
-    if (sw) return [{ f: xy(m.a), t: xy(m.b), d: 900, h: 18, k: 'arc' }];
-    if (m.a === -1) return [{ f: xy(m.a), t: xy(m.b), d: 420, h: 14, k: 'arc' }];
+    if (sw) return [{ f: xy(mover.a), t: xy(mover.b), d: 900, h: 18, k: 'arc' }];
+    if (mover.a === -1) return [{ f: xy(mover.a), t: xy(mover.b), d: 420, h: 14, k: 'arc' }];
     const chain = (step, max) => {
       for (let k = 1; k <= max; k++) {
         const f = step(k);
         if (f == null) continue;
         let sl = null;
         if (f >= 0 && f < 60) sl = RH_SLIDES.find(s => s[1] === f && s[0] !== RH_SIDE[seat]);
-        if (f === m.b || (sl && sl[2] === m.b)) {
-          let prev = m.a;
+        if (f === mover.b || (sl && sl[2] === mover.b)) {
+          let prev = mover.a;
           for (let j = 1; j <= k; j++) {
             const v = step(j);
             out.push({ f: xy(prev), t: xy(v), d: Math.max(72, Math.min(120, 900 / k)), h: 4.2, k: 'step' });
             prev = v;
           }
-          if (sl && f !== m.b) {
-            out.push({ f: xy(f), t: xy(m.b), d: 110 * (sl[2] - sl[1]), h: 0, k: 'glide' });
+          if (sl && f !== mover.b) {
+            out.push({ f: xy(f), t: xy(mover.b), d: 110 * (sl[2] - sl[1]), h: 0, k: 'glide' });
           }
           return true;
         }
       }
       return false;
     };
-    if (chain(k => rhFwd(seat, m.a, k), 13) || chain(k => rhBack(seat, m.a, k), 4)) return out;
-    return [{ f: xy(m.a), t: xy(m.b), d: 700, h: 16, k: 'arc' }];
+    if (chain(k => rhFwd(seat, mover.a, k), 13) || chain(k => rhBack(seat, mover.a, k), 4)) return out;
+    return [{ f: xy(mover.a), t: xy(mover.b), d: 700, h: 16, k: 'arc' }];
   };
   const eo = u => 1 - (1 - u) * (1 - u),
     io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
-  const run = (e, list, vEnd) =>
+  const run = (board, list, vEnd) =>
     new Promise(res => {
-      if (!e || !list.length) return res();
-      let si = 0,
+      if (!board || !list.length) return res();
+      let stepIndex = 0,
         t = 0,
         last = performance.now();
-      if (e && vEnd != null && !(vEnd < 0 || vEnd === 105)) scl(e, vEnd);
+      if (board && vEnd != null && !(vEnd < 0 || vEnd === 105)) scl(board, vEnd);
       const tick = now => {
         const r = RH_MOVE.run;
-        if (!r || r.gid !== g.id || !e.isConnected || route.screen !== 'game') {
-          place(e, list[list.length - 1].t[0], list[list.length - 1].t[1]);
+        if (!r || r.gid !== game.id || !board.isConnected || route.screen !== 'game') {
+          place(board, list[list.length - 1].t[0], list[list.length - 1].t[1]);
           return res();
         }
 
         t += Math.min(50, Math.max(0, now - last)) * animationSpeed();
         last = now;
-        const s = list[si];
-        let u = Math.min(1, t / s.d);
-        const [x0, y0] = s.f,
-          [x1, y1] = s.t;
+        const step = list[stepIndex];
+        let progress = Math.min(1, t / step.d);
+        const [x0, y0] = step.f,
+          [x1, y1] = step.t;
         let x,
           y,
           h = 0,
           sx = 1,
           sy = 1;
-        if (s.k === 'glide') {
-          const w = io(u);
+        if (step.k === 'glide') {
+          const w = io(progress);
           x = x0 + (x1 - x0) * w;
           y = y0 + (y1 - y0) * w;
-        } else if (s.k === 'arc') {
-          const w = io(u);
+        } else if (step.k === 'arc') {
+          const w = io(progress);
           x = x0 + (x1 - x0) * w;
           y = y0 + (y1 - y0) * w;
-          h = Math.sin(u * Math.PI) * s.h;
-          if (u > 0.86) {
-            const q = (u - 0.86) / 0.14;
+          h = Math.sin(progress * Math.PI) * step.h;
+          if (progress > 0.86) {
+            const q = (progress - 0.86) / 0.14;
             sy = 1 - 0.12 * Math.sin(q * Math.PI);
             sx = 2 - sy;
           }
         } else {
-          const w = eo(u);
+          const w = eo(progress);
           x = x0 + (x1 - x0) * w;
           y = y0 + (y1 - y0) * w;
-          h = Math.sin(u * Math.PI) * s.h;
-          if (s.k === 'step' && u > 0.82) {
-            const q = (u - 0.82) / 0.18;
+          h = Math.sin(progress * Math.PI) * step.h;
+          if (step.k === 'step' && progress > 0.82) {
+            const q = (progress - 0.82) / 0.18;
             sy = 1 - 0.1 * Math.sin(q * Math.PI);
             sx = 2 - sy;
           }
         }
-        place(e, x, y, h, sx, sy);
+        place(board, x, y, h, sx, sy);
 
-        if (u >= 1) {
-          playEffect(s.k === 'step' ? 'tick' : 'clack', { pitch: s.k === 'step' ? 1 + si * 0.04 : 1 });
-          si++;
+        if (progress >= 1) {
+          playEffect(step.k === 'step' ? 'tick' : 'clack', { pitch: step.k === 'step' ? 1 + stepIndex * 0.04 : 1 });
+          stepIndex++;
           t = 0;
-          if (si >= list.length) {
-            place(e, x1, y1);
-            if (vEnd != null) scl(e, vEnd);
-            if (vEnd === 105) rhHomeFx(e);
+          if (stepIndex >= list.length) {
+            place(board, x1, y1);
+            if (vEnd != null) scl(board, vEnd);
+            if (vEnd === 105) rhHomeFx(board);
             return res();
           }
-          if (list[si].k === 'glide') {
+          if (list[stepIndex].k === 'glide') {
             playEffect('whoosh');
           }
         }
         requestAnimationFrame(tick);
       };
-      place(e, list[0].f[0], list[0].f[1]);
+      place(board, list[0].f[0], list[0].f[1]);
       requestAnimationFrame(tick);
     });
-  const scl = (e, v) => {
-    const q = e && e.querySelector('.rhsc');
+  const scl = (element, v) => {
+    const q = element && element.querySelector('.rhsc');
     if (q) q.setAttribute('transform', v < 0 || v === 105 ? 'scale(.72)' : '');
   };
-  movers.forEach(m => {
-    const [x, y] = rhPos(g, m.p, m.a, m.i);
-    const e = el(m.p, m.i);
+  movers.forEach(mover => {
+    const [x, y] = rhPos(game, mover.p, mover.a, mover.i);
+    const e = el(mover.p, mover.i);
     place(e, x, y);
-    scl(e, m.a);
+    scl(e, mover.a);
   });
   bumped.forEach(m => {
-    const [x, y] = rhPos(g, m.p, m.a, m.i);
+    const [x, y] = rhPos(game, m.p, m.a, m.i);
     const e = el(m.p, m.i);
     place(e, x, y);
     scl(e, m.a);
   });
-  const both = new Set(movers.map(m => m.p)).size > 1;
-  const run0 = { gid: g.id };
+  const both = new Set(movers.map(mover => mover.p)).size > 1;
+  const run0 = { gid: game.id };
   RH_MOVE.run = run0;
   if (!drag) drag = { rh: 1 };
-  rhBusyUi(g, movers, 1);
-  const fx = document.querySelector('.raceb .rhfx');
+  rhBusyUi(game, movers, 1);
+  const element = document.querySelector('.raceb .rhfx');
   (async () => {
     try {
       if (both) {
-        if (fx) rhFx(fx, 'SWAP!', 'swap');
-        await Promise.all(movers.map(m => run(el(m.p, m.i), segs(m, 1), m.b)));
-      } else for (const m of movers) await run(el(m.p, m.i), segs(m), m.b);
+        if (element) rhFx(element, 'SWAP!', 'swap');
+        await Promise.all(movers.map(mover => run(el(mover.p, mover.i), segs(mover, 1), mover.b)));
+      } else for (const mover of movers) await run(el(mover.p, mover.i), segs(mover), mover.b);
       if (bumped.length && RH_MOVE.run === run0) {
-        if (fx) rhFx(fx, 'SORRY!', 'bump');
+        if (element) rhFx(element, 'SORRY!', 'bump');
         playEffect('boing');
         hitFeel('light');
         attempt(() => {
@@ -1366,18 +1391,22 @@ function rhAnimate(g, movers, bumped, settle) {
         });
         navigator.vibrate([25, 40, 25]);
         bumped.forEach(m => {
-          const [x, y] = rhPos(g, m.p, m.a, m.i);
+          const [x, y] = rhPos(game, m.p, m.a, m.i);
           place(el(m.p, m.i), x, y, 0, 1.3, 0.7);
         });
         await new Promise(r => setTimeout(r, 130));
         await Promise.all(
           bumped.map(m =>
-            run(el(m.p, m.i), [{ f: rhPos(g, m.p, m.a, m.i), t: rhPos(g, m.p, -1, m.i), d: 560, h: 34, k: 'arc' }], -1),
+            run(
+              el(m.p, m.i),
+              [{ f: rhPos(game, m.p, m.a, m.i), t: rhPos(game, m.p, -1, m.i), d: 560, h: 34, k: 'arc' }],
+              -1,
+            ),
           ),
         );
       }
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
     }
     await new Promise(r => rhNF(r));
     if (performance.now() - RH_HF < 160) {
@@ -1386,7 +1415,7 @@ function rhAnimate(g, movers, bumped, settle) {
     }
     if (RH_MOVE.run === run0) {
       RH_MOVE.run = null;
-      rhBusyUi(g, movers, 0);
+      rhBusyUi(game, movers, 0);
     }
     const hold = ui.g.rhSentHold;
     if (hold) {
@@ -1398,11 +1427,11 @@ function rhAnimate(g, movers, bumped, settle) {
       ui.needRender = false;
       render();
     }
-    rhQueued(g);
+    rhQueued(game);
     if (hold)
       setTimeout(() => {
-        const gg = cur();
-        if (gg && gg.id === g.id && !drag) render();
+        const currentGame = cur();
+        if (currentGame && currentGame.id === game.id && !drag) render();
       }, 950);
   })();
 }
@@ -1413,41 +1442,49 @@ let RH_HOLD = 0,
  * view alone, without the shell's per-render bookkeeping
  */
 function rhQuick() {
-  const g = cur(),
-    v = document.getElementById('view'),
-    T = G.race,
-    M = window.morphInto;
+  const game = cur(),
+    view = document.getElementById('view'),
+    race = G.race,
+    morphInto = window.morphInto;
   if (drag) {
     ui.needRender = true;
     return;
   }
-  if (!g || g.type !== 'race' || route.screen !== 'game' || !v || !M || !M.begin || v.waitGame !== g.id) {
+  if (
+    !game ||
+    game.type !== 'race' ||
+    route.screen !== 'game' ||
+    !view ||
+    !morphInto ||
+    !morphInto.begin ||
+    view.waitGame !== game.id
+  ) {
     render();
     return;
   }
   let h,
     ok = false;
-  M.begin(true);
+  morphInto.begin(true);
   try {
-    h = T.view(g);
-  } catch (e) {
-    M.end(false);
+    h = race.view(game);
+  } catch (error) {
+    morphInto.end(false);
     render();
     return;
   }
   attempt(() => {
-    M(v, h, t => {
-      layoutGame(g, t);
-      if (T['mpr' + 'ep']) T['mpr' + 'ep'](t, v);
+    morphInto(view, h, t => {
+      layoutGame(game, t);
+      if (race['mpr' + 'ep']) race['mpr' + 'ep'](t, view);
     });
     ok = true;
   });
-  M.end(ok);
+  morphInto.end(ok);
   if (!ok) {
     render();
     return;
   }
-  T.after(g);
+  race.after(game);
 }
 function rhNF(fn) {
   let d = 0;
@@ -1458,12 +1495,12 @@ function rhNF(fn) {
     },
     mc = () => {
       try {
-        const c = new MessageChannel();
-        c.port1.onmessage = () => {
-          c.port1.close();
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.close();
           go();
         };
-        c.port2.postMessage(0);
+        channel.port2.postMessage(0);
       } catch (_) {
         setTimeout(go, 0);
       }
@@ -1474,23 +1511,31 @@ function rhNF(fn) {
     setTimeout(go, 200);
   }
 }
-function rhBusyUi(g, movers, on) {
+function rhBusyUi(game, movers, on) {
   ui.g.rhN = (ui.g.rhN || 0) + 1;
-  const sc = document.querySelector('#view .rhscene');
-  if (!sc) return;
-  sc.classList.toggle('rhbusy', !!on);
+  const element = document.querySelector('#view .rhscene');
+  if (!element) return;
+  element.classList.toggle('rhbusy', !!on);
   if (!on) return;
-  const cap = sc.querySelector('.rhcap.go');
-  if (cap && g.status === 'active' && g.turn === me && g.card == null && movers.some(m => m.p !== me))
+  const cap = element.querySelector('.rhcap.go');
+  if (cap && game.status === 'active' && game.turn === me && game.card == null && movers.some(mover => mover.p !== me))
     cap.textContent = nameOf(other(me)) + ' moved';
 }
-function rhQueued(g) {
-  if (ui.g.rhQ !== g.id) return;
+function rhQueued(game) {
+  if (ui.g.rhQ !== game.id) return;
   ui.g.rhQ = null;
-  const gg = cur();
-  if (!gg || gg.id !== g.id || gg.status !== 'active' || gg.turn !== me || gg.card != null || RH_MOVE.run) return;
-  const b = document.querySelector('#view [data-act=race-draw]');
-  if (b) b.click();
+  const currentGame = cur();
+  if (
+    !currentGame ||
+    currentGame.id !== game.id ||
+    currentGame.status !== 'active' ||
+    currentGame.turn !== me ||
+    currentGame.card != null ||
+    RH_MOVE.run
+  )
+    return;
+  const element = document.querySelector('#view [data-act=race-draw]');
+  if (element) element.click();
 }
 /* HUD avatar reactions */
 const RH_RT = {},
@@ -1499,15 +1544,15 @@ const RH_RT = {},
  * the mood faces are the same CH.mini drawings, kept as ready pictures: showing one is a single
  * element, not 50 new SVG nodes in the busiest frames of the game
  */
-function rhMoodPicture(p, m) {
-  const s = CH.mini(p, m),
-    u = /<image[^>]*href="(data:image\/[^"]+)"/.exec(s);
+function rhMoodPicture(seat, m) {
+  const s = CH.mini(seat, m),
+    match = /<image[^>]*href="(data:image\/[^"]+)"/.exec(s);
   /* still being drawn: no picture yet */
-  return u && !/\sdata-c3[kw]=/.test(s) ? u[1] : '';
+  return match && !/\sdata-c3[kw]=/.test(s) ? match[1] : '';
 }
-function rhFaceWarm(g) {
-  if (RH_FACE.k === g.id) return;
-  RH_FACE.k = g.id;
+function rhFaceWarm(game) {
+  if (RH_FACE.k === game.id) return;
+  RH_FACE.k = game.id;
   RH_FACE.f = {};
   const jobs = [],
     W = [
@@ -1520,45 +1565,45 @@ function rhFaceWarm(g) {
    * each avatar layer moves 0.3 px once, and each mood picture is drawn once at 1.2% opacity
    */
   jobs.push(() => document.querySelectorAll('#view .rhav .rhpf').forEach(pf => rhTween(pf, W, 140)));
-  for (const p of ['p1', 'p2'])
+  for (const seat of ['p1', 'p2'])
     for (const m of ['cheer', 'shocked', 'pout'])
       jobs.push(function warmFace() {
-        const src = rhMoodPicture(p, m);
+        const src = rhMoodPicture(seat, m);
         if (!src) {
           warmFace.tries = (warmFace.tries || 0) + 1;
           if (warmFace.tries < 40) jobs.push(warmFace);
           return;
         }
-        const im = new Image();
-        im.className = 'gnkeep rhmf';
-        im.alt = '';
-        im.decoding = 'async';
-        im.src = src;
-        RH_FACE.f[p + m] = im;
+        const image = new Image();
+        image.className = 'gnkeep rhmf';
+        image.alt = '';
+        image.decoding = 'async';
+        image.src = src;
+        RH_FACE.f[seat + m] = image;
         const show = () => {
           try {
-            if (RH_FACE.k !== g.id || im.parentNode || RH_MOVE.run) return;
-            let w = document.getElementById('rhfw');
-            if (!w) {
-              w = document.createElement('div');
-              w.id = 'rhfw';
-              w.setAttribute('aria-hidden', 'true');
-              document.body.appendChild(w);
+            if (RH_FACE.k !== game.id || image.parentNode || RH_MOVE.run) return;
+            let element = document.getElementById('rhfw');
+            if (!element) {
+              element = document.createElement('div');
+              element.id = 'rhfw';
+              element.setAttribute('aria-hidden', 'true');
+              document.body.appendChild(element);
             }
-            w.appendChild(im);
-            rhTween(w, W, 150);
+            element.appendChild(image);
+            rhTween(element, W, 150);
             setTimeout(() => {
-              if (im.parentNode === w) im.remove();
+              if (image.parentNode === element) image.remove();
             }, 200);
-          } catch (e) {
-            report(e);
+          } catch (error) {
+            report(error);
           }
         };
-        if (im.decode) im.decode().then(show, () => {});
-        else im.onload = show;
+        if (image.decode) image.decode().then(show, () => {});
+        else image.onload = show;
       });
   const step = () => {
-    if (RH_FACE.k !== g.id || !jobs.length) return;
+    if (RH_FACE.k !== game.id || !jobs.length) return;
     if (RH_MOVE.run || drag || route.screen !== 'game') {
       setTimeout(step, 400);
       return;
@@ -1568,28 +1613,28 @@ function rhFaceWarm(g) {
   };
   setTimeout(step, 1500);
 }
-function rhFaceSet(pf, p, m) {
-  const old = pf.querySelector(':scope>.rhmf');
+function rhFaceSet(element, seat, m) {
+  const old = element.querySelector(':scope>.rhmf');
   if (old) old.remove();
-  const im = m && RH_FACE.f[p + m];
-  if (im && im.complete && im.naturalWidth) pf.appendChild(im);
+  const im = m && RH_FACE.f[seat + m];
+  if (im && im.complete && im.naturalWidth) element.appendChild(im);
 }
-function rhReact(p, kind, md) {
+function rhReact(seat, kind, md) {
   try {
     md = md || 0;
-    if (p !== 'p1' && p !== 'p2') return;
-    const sel = '#view .rhav.' + (p === me ? 'me' : 'opp') + ' .rhpf',
-      pf = document.querySelector(sel),
-      ch = pf && pf.querySelector('.chava'),
-      g0 = cur();
-    if (!pf || !g0 || g0.type !== 'race') return;
+    if (seat !== 'p1' && seat !== 'p2') return;
+    const sel = '#view .rhav.' + (seat === me ? 'me' : 'opp') + ' .rhpf',
+      element = document.querySelector(sel),
+      ch = element && element.querySelector('.chava'),
+      game = cur();
+    if (!element || !game || game.type !== 'race') return;
     /* a finished game already shows the win / lose faces: only the motion is added */
-    if (ch && g0.status === 'active') {
-      rhFaceSet(pf, p, kind === 'cheer' ? 'cheer' : kind === 'ouch' ? 'shocked' : 'pout');
-      clearTimeout(RH_RT[p]);
-      RH_RT[p] = setTimeout(() => {
+    if (ch && game.status === 'active') {
+      rhFaceSet(element, seat, kind === 'cheer' ? 'cheer' : kind === 'ouch' ? 'shocked' : 'pout');
+      clearTimeout(RH_RT[seat]);
+      RH_RT[seat] = setTimeout(() => {
         const p2 = document.querySelector(sel);
-        if (p2) rhFaceSet(p2, p, '');
+        if (p2) rhFaceSet(p2, seat, '');
       }, 1300 + md);
     }
     if (LESS_MOTION) return;
@@ -1626,44 +1671,52 @@ function rhReact(p, kind, md) {
     };
     if (md) setTimeout(go, md);
     else go();
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 }
 /*
  * eased, time-based (elapsed ms) keyframe motion written as a plain transform: no compositor layer
  * comes or goes, so nothing else on the screen is redrawn
  */
-function rhTween(el, K, dur) {
-  const t0 = performance.now(),
+function rhTween(element, K, dur) {
+  const startTime = performance.now(),
     ez = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
-  el.textSetAt = t0;
+  element.textSetAt = startTime;
   const step = now => {
-    if (el.textSetAt !== t0 || !el.isConnected) return;
-    const u = Math.min(1, Math.max(0, (now - t0) / dur));
+    if (element.textSetAt !== startTime || !element.isConnected) return;
+    const progress = Math.min(1, Math.max(0, (now - startTime) / dur));
     let i = 1;
-    while (i < K.length - 1 && K[i][0] < u) i++;
+    while (i < K.length - 1 && K[i][0] < progress) i++;
     const a = K[i - 1],
       b = K[i],
-      w = ez(Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0] || 1)))),
+      w = ez(Math.min(1, Math.max(0, (progress - a[0]) / (b[0] - a[0] || 1)))),
       L = k => a[k] + (b[k] - a[k]) * w;
-    el.style.transform =
-      u >= 1 ? '' : `translate(${L(4).toFixed(2)}px,${L(1).toFixed(2)}px) scale(${L(2).toFixed(3)},${L(3).toFixed(3)})`;
-    if (u < 1) requestAnimationFrame(step);
+    element.style.transform =
+      progress >= 1
+        ? ''
+        : `translate(${L(4).toFixed(2)}px,${L(1).toFixed(2)}px) scale(${L(2).toFixed(3)},${L(3).toFixed(3)})`;
+    if (progress < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
-function rhHomeFx(e) {
+function rhHomeFx(board) {
   attempt(() => {
-    const hp = (e.id || '').split('-')[1],
-      gg = cur();
+    const hp = (board.id || '').split('-')[1],
+      game = cur();
     setTimeout(() => rhReact(hp, 'cheer'), 70);
-    if (gg && gg.type === 'race' && gg.status === 'done' && gg.winner === hp && gg.pawns[hp].every(v => v === 105))
+    if (
+      game &&
+      game.type === 'race' &&
+      game.status === 'done' &&
+      game.winner === hp &&
+      game.pawns[hp].every(v => v === 105)
+    )
       setTimeout(() => rhReact(other(hp), 'droop'), 120);
   });
   RH_HOLD = performance.now() + 330;
   RH_HF = performance.now();
-  sparkleOver(e, 10);
+  sparkleOver(board, 10);
   rhNF(() => {
     playEffect('note', { pitch: 1.5 });
     setTimeout(() => {
@@ -1672,12 +1725,12 @@ function rhHomeFx(e) {
     navigator.vibrate(18);
     rhNF(() => {
       attempt(() => {
-        const p = (e.id || '').split('-')[1],
-          ds = document.querySelectorAll('#view .rhav.' + (p === me ? 'me' : 'opp') + ' .rhdots i.in'),
-          d = ds[ds.length - 1];
-        if (d && !LESS_MOTION)
+        const p = (board.id || '').split('-')[1],
+          elements = document.querySelectorAll('#view .rhav.' + (p === me ? 'me' : 'opp') + ' .rhdots i.in'),
+          element = elements[elements.length - 1];
+        if (element && !LESS_MOTION)
           rhTween(
-            d,
+            element,
             [
               [0, 0, 1, 1, 0],
               [0.4, 0, 2.1, 2.1, 0],
@@ -1692,24 +1745,25 @@ function rhHomeFx(e) {
 /* the result card waits for the last pawn to finish (and a short Home beat) */
 setTimeout(() => {
   const prev = window.holdResultCard;
-  window.holdResultCard = g =>
-    g && g.type === 'race' ? !!RH_MOVE.run || performance.now() < RH_HOLD : prev ? prev(g) : false;
+  window.holdResultCard = game =>
+    game && game.type === 'race' ? !!RH_MOVE.run || performance.now() < RH_HOLD : prev ? prev(game) : false;
 }, 0);
-function rhFx(fx, txt, cls) {
-  const d = document.createElement('div');
-  d.className = 'rhban ' + cls;
-  d.innerHTML = `<span>${txt}</span>`;
-  fx.appendChild(d);
-  setTimeout(() => d.remove(), 1000);
+function rhFx(element, txt, cls) {
+  const box = document.createElement('div');
+  box.className = 'rhban ' + cls;
+  box.innerHTML = `<span>${txt}</span>`;
+  element.appendChild(box);
+  setTimeout(() => box.remove(), 1000);
 }
 /* note: Sorry! stores g.pawns by player (p1/p2) and plays them on seats: g.red's seat is the top side. */
 /* ease-of-play helpers: default (yellow) move, short labels, dead-card text, event summary */
-function rhDefault(g, opts) {
+function rhDefault(game, opts) {
   const real = opts.map((o, i) => ({ o, i })).filter(x => !x.o.skip);
   if (!real.length) return -1;
   if (ui.g.rhCyc != null && opts[ui.g.rhCyc] && !opts[ui.g.rhCyc].skip) return ui.g.rhCyc;
-  const pi = o => (o.swap ? o.swap[0] : o.moves && o.moves.length ? o.moves[0][0] : -1);
-  if (g.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7) {
+  const pi = options =>
+    options.swap ? options.swap[0] : options.moves && options.moves.length ? options.moves[0][0] : -1;
+  if (game.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7) {
     const k = ui.g.rhSplit,
       f = ui.g.rhFirst;
     const sp = real.filter(
@@ -1735,23 +1789,23 @@ function rhDefault(g, opts) {
     (o.swap ? -5 : 0);
   return pool.slice().sort((a, b) => sc(b) - sc(a))[0].i;
 }
-function rhShort(o) {
-  if (!o) return 'Move';
-  if (o.swap) return 'Swap places';
-  if (o.tag === 'out') return 'Start a pawn';
-  if (o.tag === 'bump') return 'Sorry!';
-  if (o.moves && o.moves.length === 2) return `Split ${o.parts[0]}+${o.parts[1]}`;
-  if (o.moves && o.moves.length === 1) return `Move ${o.tag || ''}`.trim();
+function rhShort(options) {
+  if (!options) return 'Move';
+  if (options.swap) return 'Swap places';
+  if (options.tag === 'out') return 'Start a pawn';
+  if (options.tag === 'bump') return 'Sorry!';
+  if (options.moves && options.moves.length === 2) return `Split ${options.parts[0]}+${options.parts[1]}`;
+  if (options.moves && options.moves.length === 1) return `Move ${options.tag || ''}`.trim();
   return 'Move';
 }
-function rhDeadMsg(c) {
-  return c === 'S'
+function rhDeadMsg(card) {
+  return card === 'S'
     ? 'No pawn in Start for a Sorry! card.'
-    : c === 11
+    : card === 11
       ? 'No pawn can use an 11.'
-      : `No pawn can use ${c === 8 || c === 11 ? 'an' : 'a'} ${c}.`;
+      : `No pawn can use ${card === 8 || card === 11 ? 'an' : 'a'} ${card}.`;
 }
-function rhEvent(g, m) {
+function rhEvent(game, m) {
   const n = nameOf(other(me)),
     mn = nameOf(me),
     mine = m.startsWith(mn + ':') || m.startsWith(mn + ' ');
@@ -1769,9 +1823,9 @@ function rhEvent(g, m) {
   else if (/out of Start|Start a pawn/.test(m)) r = `${W} started a pawn`;
   else if (/Split/.test(m)) r = `${W} split a 7`;
   else {
-    const f = m.match(/forward (\d+)/),
-      b = m.match(/back (\d+)/);
-    r = f ? `${W} moved ${f[1]}` : b ? `${W} went back ${b[1]}` : m.replace(/\.$/, '');
+    const match = m.match(/forward (\d+)/),
+      found = m.match(/back (\d+)/);
+    r = match ? `${W} moved ${match[1]}` : found ? `${W} went back ${found[1]}` : m.replace(/\.$/, '');
   }
   return r + again;
 }

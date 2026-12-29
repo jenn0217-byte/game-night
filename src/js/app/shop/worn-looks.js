@@ -3,11 +3,11 @@ function deco() {
   if (isPrac()) return;
   const f = worn('frame'),
     t = worn('title');
-  document.querySelectorAll('.gnme,.gss-av').forEach(el => {
+  document.querySelectorAll('.gnme,.gss-av').forEach(element => {
     const v = f ? f.look : '';
-    if ((el.dataset.gnfr || '') !== v) {
-      if (v) el.dataset.gnfr = v;
-      else delete el.dataset.gnfr;
+    if ((element.dataset.gnfr || '') !== v) {
+      if (v) element.dataset.gnfr = v;
+      else delete element.dataset.gnfr;
     }
   });
   document.querySelectorAll('.gss-mt>b:first-child,p.gnlvl').forEach(el => {
@@ -16,17 +16,19 @@ function deco() {
     if (old && old.textContent === want) return;
     old?.remove();
     if (want) {
-      const x = document.createElement('i');
-      x.className = 'gnw-ttl mine';
-      x.textContent = want;
-      el.after(x);
+      const element = document.createElement('i');
+      element.className = 'gnw-ttl mine';
+      element.textContent = want;
+      el.after(element);
     }
   });
-  const n = freshIds().length;
-  document.querySelectorAll('.gnw-chip[data-gnshop],.gnshoprow').forEach(c => c.classList.toggle('dot', n > 0));
-  const w = document.querySelector('.chrescap.win:not([data-gncel])');
-  if (w) {
-    w.dataset.gncel = 1;
+  const count = freshIds().length;
+  document
+    .querySelectorAll('.gnw-chip[data-gnshop],.gnshoprow')
+    .forEach(element => element.classList.toggle('dot', count > 0));
+  const element = document.querySelector('.chrescap.win:not([data-gncel])');
+  if (element) {
+    element.dataset.gncel = 1;
     const c = worn('cel');
     if (c) setTimeout(() => rain(c.id), 900);
   }
@@ -83,9 +85,9 @@ W.shopOpen = open;
 W.rain = rain;
 W.chip = cls =>
   `<span class="gnw-chip ${cls || ''}" data-gnshop="1" role="button" tabindex="0" aria-label="${left()} coins, open the shop">${W.COINSVG}<b>${left().toLocaleString('en-US')}</b><small>coins</small></span>`;
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-gnshop]')) {
-    e.preventDefault();
+document.addEventListener('keydown', event => {
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches && event.target.matches('[data-gnshop]')) {
+    event.preventDefault();
     open();
   }
 });

@@ -53,8 +53,8 @@
         R.fit = 1;
         return;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return next(...args);
   });
@@ -62,16 +62,16 @@
   /* Rematch (card or HUD), Open rematch, Join rematch: the same staged open from inside the game */
   document.addEventListener(
     'click',
-    e => {
-      const t = e.target && e.target.closest && e.target.closest('[data-act]');
-      if (!t || t.disabled) return;
-      const a = t.dataset.act;
+    event => {
+      const target = event.target && event.target.closest && event.target.closest('[data-act]');
+      if (!target || target.disabled) return;
+      const act = target.dataset.act;
       const g = cur();
       if (!g || g.type !== 'ws' || route.screen !== 'game' || !window.StagedOpen) return;
       if (
-        (a === 'rematch' && t.closest('body>.chres')) ||
-        (a === 'ws-again' && t.closest('#view .wgw.ws')) ||
-        (a === 'open' && t.closest('#view .wgw.ws') && t.dataset.id && t.dataset.id !== g.id)
+        (act === 'rematch' && target.closest('body>.chres')) ||
+        (act === 'ws-again' && target.closest('#view .wgw.ws')) ||
+        (act === 'open' && target.closest('#view .wgw.ws') && target.dataset.id && target.dataset.id !== g.id)
       ) {
         if (StagedOpen.begin('ws', true)) WSF.inT = performance.now();
       }
@@ -80,8 +80,8 @@
   );
   /* the tap on Race / Speed: the cover starts now, the grid is made in the next frame */
   const act0 = G.ws.act;
-  G.ws.act = function (a, t, g) {
-    if (a === 'ws-play' && window.StagedOpen && route.screen === 'home' && ui.modal === 'new-ws') {
+  G.ws.act = function (action, t, game) {
+    if (action === 'ws-play' && window.StagedOpen && route.screen === 'home' && ui.modal === 'new-ws') {
       const o = ui.opt.ws || {};
       let ok = true;
       try {
@@ -89,8 +89,8 @@
       } catch (_) {
         ok = false;
       }
-      const b = document.activeElement;
-      if (b && b !== document.body && b.blur) b.blur();
+      const focused = document.activeElement;
+      if (focused && focused !== document.body && focused.blur) focused.blur();
       if (ok && StagedOpen.begin('ws')) {
         const self = this,
           args = arguments;
@@ -120,17 +120,17 @@
     /* the rematch link on the old game */
     beforeGo(old, g2) {
       attempt(() => {
-        const og = games.find(x => x.id === old);
-        if (g2 && og && g2.rematchOf === old && g2.by === me && !(og.rematch && og.rematch.id))
+        const game = games.find(game => game.id === old);
+        if (g2 && game && g2.rematchOf === old && g2.by === me && !(game.rematch && game.rematch.id))
           store.update(old, { rematch: { id: g2.id, by: me } });
       });
     },
     steps: [
-      (g, R) => {
+      (game, R) => {
         if (R.aft) {
           R.aft = 0;
           attempt(() => {
-            if (g && document.querySelector('#view>.wgw.ws')) G.ws.after(g);
+            if (game && document.querySelector('#view>.wgw.ws')) G.ws.after(game);
           });
         }
       },
@@ -144,7 +144,7 @@
      */
     at: {
       2: [
-        (g, R) => {
+        (game, R) => {
           R.fitNow = 1;
           if (R.fit) {
             R.fit = 0;
@@ -175,11 +175,11 @@
    */
   const flagHud =
     '<button class="wsflag wsflagh" data-act="ws-flag" aria-label="Resign" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M5 2.6v15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.6 3.6h9.2l-2.3 3.4 2.3 3.4H5.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>';
-  wsOnHtml((html, g) => {
-    if (g.type !== 'ws' || g.status !== 'active' || g.mode !== 'speed' || practice || !me) return html;
-    const t = g.times || {},
-      mine = t[me] || {},
-      theirs = t[other(me)] || {};
+  wsOnHtml((html, game) => {
+    if (game.type !== 'ws' || game.status !== 'active' || game.mode !== 'speed' || practice || !me) return html;
+    const times = game.times || {},
+      mine = times[me] || {},
+      theirs = times[other(me)] || {};
     if (!mine.end || theirs.end || !nudgeBtn() || html.includes('wsflagh')) return html;
     const from = html.indexOf('<div class="wgmid"><span class="wgcap">Waiting for '),
       to = html.indexOf('</div>', from);

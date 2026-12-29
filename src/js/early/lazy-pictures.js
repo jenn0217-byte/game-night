@@ -1,8 +1,8 @@
 (function () {
   try {
-    var P = HTMLImageElement.prototype,
-      d = Object.getOwnPropertyDescriptor(P, 'src');
-    if (!d || !d.set) return;
+    var model = HTMLImageElement.prototype,
+      ownPropertyDescriptor = Object.getOwnPropertyDescriptor(model, 'src');
+    if (!ownPropertyDescriptor || !ownPropertyDescriptor.set) return;
     var Q = [],
       G = [],
       on = false,
@@ -11,13 +11,13 @@
     var loadNow = function (picture) {
       var address = picture.waitingAddress;
       picture.waitingAddress = null;
-      d.set.call(picture, address);
+      ownPropertyDescriptor.set.call(picture, address);
     };
-    Object.defineProperty(P, 'src', {
+    Object.defineProperty(model, 'src', {
       configurable: true,
-      enumerable: d.enumerable,
+      enumerable: ownPropertyDescriptor.enumerable,
       get: function () {
-        return this.waitingAddress != null ? this.waitingAddress : d.get.call(this);
+        return this.waitingAddress != null ? this.waitingAddress : ownPropertyDescriptor.get.call(this);
       },
       set: function (v) {
         if (!on && typeof v === 'string' && re.test(v) && !this.isConnected) {
@@ -26,13 +26,13 @@
           return;
         }
         this.waitingAddress = null;
-        d.set.call(this, v);
+        ownPropertyDescriptor.set.call(this, v);
       },
     });
     /* who asks whether a waiting picture is there wants to draw it now, so it goes first */
     ['complete', 'naturalWidth'].forEach(function (name) {
-      var known = Object.getOwnPropertyDescriptor(P, name);
-      Object.defineProperty(P, name, {
+      var known = Object.getOwnPropertyDescriptor(model, name);
+      Object.defineProperty(model, name, {
         configurable: true,
         enumerable: known.enumerable,
         get: function () {
@@ -41,18 +41,18 @@
         },
       });
     });
-    var F = window.fetch;
-    if (F)
+    var fetch = window.fetch;
+    if (fetch)
       window.fetch = function (u, o) {
         var s = typeof u === 'string' ? u : (u && u.url) || '';
         if (!ld && /\.glb(\?|#|$)/.test(s)) {
           return new Promise(function (r, j) {
             G.push(function () {
-              F.call(window, u, o).then(r, j);
+              fetch.call(window, u, o).then(r, j);
             });
           });
         }
-        return F.apply(this, arguments);
+        return fetch.apply(this, arguments);
       };
     var gl = function () {
       if (ld) return;
@@ -82,7 +82,7 @@
     });
     addEventListener('pointerdown', go, { once: true, capture: true });
     setTimeout(go, 20000);
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 })();

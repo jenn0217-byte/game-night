@@ -4,8 +4,8 @@ G.battle = {
   busy: () => !!SB_FX.run,
   blurb: 'Hide your fleet and hunt theirs.',
   modal() {
-    const o = ui.opt.battle || (ui.opt.battle = { n: 10 });
-    sbSet(o.n);
+    const battle = ui.opt.battle || (ui.opt.battle = { n: 10 });
+    sbSet(battle.n);
     return `<h2>New Sea Battle</h2><div class="field"><span class="lbl">Sea</span>${optChips(
       'battle',
       'n',
@@ -14,7 +14,7 @@ G.battle = {
         [9, '9×9'],
         [8, '8×8'],
       ],
-      o.n,
+      battle.n,
       true,
     )}</div><p class="sub">Hide your ${SB_SIZES.length} ships, then take turns firing at each other’s sea. A hit fires again. First to sink the whole fleet wins.</p><div class="sb-mfleet">${sbTrack(
       SB_SIZES.map(L => sbCells(0, 0, L, true)),
@@ -37,27 +37,27 @@ G.battle = {
       }),
     );
   },
-  myMove(g) {
-    if (g.status === 'setup') return !(g.fleet && g.fleet[me]);
-    return g.status === 'active' && g.turn === me;
+  myMove(game) {
+    if (game.status === 'setup') return !(game.fleet && game.fleet[me]);
+    return game.status === 'active' && game.turn === me;
   },
-  sub(g) {
-    if (g.status === 'setup') return 'Placing fleets';
-    const of = g.fleet[other(me)] || [],
-      s = sbSunk(of, g.shots[me] || {}).filter(Boolean).length;
-    return `You’ve sunk ${s} of ${of.length}`;
+  sub(game) {
+    if (game.status === 'setup') return 'Placing fleets';
+    const of = game.fleet[other(me)] || [],
+      count = sbSunk(of, game.shots[me] || {}).filter(Boolean).length;
+    return `You’ve sunk ${count} of ${of.length}`;
   },
-  view(g) {
+  view(game) {
     const opp = other(me);
-    sbSet(g.n || 10);
+    sbSet(game.n || 10);
     if (ui.g.fleet && ui.g.fleetN !== SB_N) ui.g.fleet = null;
-    if (!g.v2)
+    if (!game.v2)
       return `${head('Sea Battle')}<div class="panel"><p class="sub" style="margin:0">This game was started before the update.</p><div class="row"><button class="btn" data-act="battle-again">Play again</button></div></div>`;
     const helpS = ui.g.help ? sbHelp() : ui.g.gear ? sbGear() : '';
-    if (g.status === 'setup') {
-      if (!sbSeenGet(g)) sbSeenSet(g, []); // a phone that saw the setup replays every shot of the first turn, not only the last one
-      if (g.fleet && g.fleet[me]) {
-        const mf = g.fleet[me];
+    if (game.status === 'setup') {
+      if (!sbSeenGet(game)) sbSeenSet(game, []); // a phone that saw the setup replays every shot of the first turn, not only the last one
+      if (game.fleet && game.fleet[me]) {
+        const mf = game.fleet[me];
         return `${head('Sea Battle')}${sbSea(sbOcean({ ships: mf }), {
           box: 'Waiting for opponent...',
           track: sbTrack(
@@ -68,51 +68,55 @@ G.battle = {
           ),
         })}${helpS}`;
       }
-      const f = ui.g.fleet || ((ui.g.fleet = sbFleet()), (ui.g.fleetN = SB_N), ui.g.fleet);
+      const fleet = ui.g.fleet || ((ui.g.fleet = sbFleet()), (ui.g.fleetN = SB_N), ui.g.fleet);
 
-      return `${head('Sea Battle')}${sbSea(sbOcean({ ships: f, place: true }), {
+      return `${head('Sea Battle')}${sbSea(sbOcean({ ships: fleet, place: true }), {
         title: sbHint(),
         track: sbTrack(
-          f,
-          f.map(() => false),
+          fleet,
+          fleet.map(() => false),
           false,
           'Your fleet',
         ),
         pills: `<button class="sb-shuf" data-act="battle-shuffle" aria-label="Shuffle">${SB_SHUF}</button><button class="sb-pill go" data-act="battle-ready">START</button>`,
       })}${helpS}`;
     }
-    const myShots = g.shots[me] || {},
-      theirShots = g.shots[opp] || {},
-      oppF = g.fleet[opp] || [],
-      myF = g.fleet[me] || [];
+    const myShots = game.shots[me] || {},
+      theirShots = game.shots[opp] || {},
+      oppF = game.fleet[opp] || [],
+      myF = game.fleet[me] || [];
     /* replay any of their shots this phone hasn't shown yet (queued here, played by after) */
     const theirKeys = Object.keys(theirShots).map(Number);
-    let seen = sbSeenGet(g);
+    let seen = sbSeenGet(game);
     if (!seen) {
-      seen = theirKeys.filter(i => !(g.last && g.last.by === opp && g.last.i === i));
-      sbSeenSet(g, seen);
+      seen = theirKeys.filter(theirKey => !(game.last && game.last.by === opp && game.last.i === theirKey));
+      sbSeenSet(game, seen);
     }
     if (!ui.g.rp && !SB_FX.run) {
       const ss = new Set(seen),
-        q = theirKeys.filter(i => !ss.has(i));
+        q = theirKeys.filter(theirKey => !ss.has(theirKey));
       if (q.length) {
-        const li = g.last && g.last.by === opp ? g.last.i : -1;
+        const li = game.last && game.last.by === opp ? game.last.i : -1;
         q.sort((a, b) => (a === li) - (b === li) || a - b);
         ui.g.rp = { q, start: true };
         ui.g.aim = null;
       }
     }
-    const rp = ui.g.rp,
-      fx = SB_FX.run && SB_FX.run.gid === g.id ? SB_FX.run : null;
-    const can = g.status === 'active' && g.turn === me && !rp && !fx;
+    const replay = ui.g.rp,
+      fx = SB_FX.run && SB_FX.run.gid === game.id ? SB_FX.run : null;
+    const can = game.status === 'active' && game.turn === me && !replay && !fx;
     const tab =
-      rp || (fx && fx.o.by === opp) ? 'mine' : fx ? 'them' : ui.g.tab || (can || g.status === 'done' ? 'them' : 'mine');
+      replay || (fx && fx.o.by === opp)
+        ? 'mine'
+        : fx
+          ? 'them'
+          : ui.g.tab || (can || game.status === 'done' ? 'them' : 'mine');
     let ocean;
-    const hideQ = rp ? new Set(rp.q) : fx ? new Set(fx.q.slice(fx.k).map(s => s.i)) : null;
+    const hideQ = replay ? new Set(replay.q) : fx ? new Set(fx.q.slice(fx.k).map(s => s.i)) : null;
     const seenT = { ...theirShots },
       seenM = { ...myShots };
     if (hideQ) {
-      const by = rp || (fx && fx.o.by === opp) ? seenT : seenM;
+      const by = replay || (fx && fx.o.by === opp) ? seenT : seenM;
       hideQ.forEach(i => delete by[i]);
     }
     const mLeft = sbSunk(myF, seenT).filter(v => !v).length,
@@ -123,7 +127,7 @@ G.battle = {
       const vis = { ...myShots };
       if (hideQ) hideQ.forEach(i => delete vis[i]);
       const sk = sbSunk(oppF, vis),
-        over = g.status === 'done';
+        over = game.status === 'done';
       const shown = oppF.filter((_, k) => sk[k] || over);
       const ssk = shown.map(s => s.every(c => vis[c] === 1));
       ocean = sbOcean({
@@ -143,13 +147,13 @@ G.battle = {
       ocean = sbOcean({ ships: myF, sunk: sk, shots: vis });
       track = sbTrack(myF, sk, false, `Your fleet · ${left(sk)} afloat`);
     }
-    const done = g.status === 'done' && !rp && !fx;
+    const done = game.status === 'done' && !replay && !fx;
     const sent = ui.g.sbSent && Date.now() - ui.g.sbSent < 900 && !can;
     const cap = done
-      ? g.winner === me
+      ? game.winner === me
         ? 'You won!'
-        : esc(nameOf(g.winner)) + ' won!'
-      : rp || fx
+        : esc(nameOf(game.winner)) + ' won!'
+      : replay || fx
         ? tab === 'mine'
           ? `${esc(nameOf(opp).toUpperCase())} FIRES AT YOU`
           : 'Firing…'
@@ -162,13 +166,13 @@ G.battle = {
           : sent
             ? 'Sent'
             : `${esc(nameOf(opp))}’s turn`;
-    const capCls = done ? (g.winner === me ? 'won' : 'lost') : can ? 'go' : sent ? 'sent' : '';
+    const capCls = done ? (game.winner === me ? 'won' : 'lost') : can ? 'go' : sent ? 'sent' : '';
 
     const bar = '';
     const pills = done
-      ? sbEndPill(g)
-      : rp || fx
-        ? rp || fx.o.by === opp
+      ? sbEndPill(game)
+      : replay || fx
+        ? replay || fx.o.by === opp
           ? `<button class="sb-pill ghost" data-act="battle-skip">Skip</button>`
           : ''
         : can && tab === 'them'
@@ -181,24 +185,24 @@ G.battle = {
 
     let msg = '';
     const owner = tab === 'them' ? opp : me,
-      sw = rp || fx ? null : tab === 'them' ? 'mine' : 'them',
+      sw = replay || fx ? null : tab === 'them' ? 'mine' : 'them',
       swl = tab === 'them' ? `Show your fleet (${mLeft} left)` : `Show ${nm(opp)}’s sea (${oLeft} left)`;
     const box = done
-      ? sbEndBox(g)
+      ? sbEndBox(game)
       : sent
         ? 'DONE ✓'
-        : !can && !rp && !fx && g.status === 'active'
+        : !can && !replay && !fx && game.status === 'active'
           ? 'Waiting for opponent...'
           : '';
-    const capS = done ? '' : rp || fx ? cap : '';
-    return `${head('Sea Battle')}${sbSea(ocean, { owner, fog: tab === 'them', on: !done && g.turn === owner, switchTo: sw, switchLabel: swl, cap: capS, capCls, box, boxCls: done ? (g.winner === me ? 'won' : 'lost') : sent ? 'sent' : '', duo: true, msg, track, pills })}${bar}${helpS}`;
+    const capS = done ? '' : replay || fx ? cap : '';
+    return `${head('Sea Battle')}${sbSea(ocean, { owner, fog: tab === 'them', on: !done && game.turn === owner, switchTo: sw, switchLabel: swl, cap: capS, capCls, box, boxCls: done ? (game.winner === me ? 'won' : 'lost') : sent ? 'sent' : '', duo: true, msg, track, pills })}${bar}${helpS}`;
   },
-  after(g) {
-    const v = document.getElementById('view'),
+  after(game) {
+    const view = document.getElementById('view'),
       sea = document.getElementById('sea-main');
     if (!sea) return;
-    sbSet(g.n || 10);
-    if (!window.seaBattleWarmed && g.status === 'active') {
+    sbSet(game.n || 10);
+    if (!window.seaBattleWarmed && game.status === 'active') {
       const gw = () => {
         attempt(() => sbWarm());
       };
@@ -210,67 +214,67 @@ G.battle = {
     /* fit by measurement: never 100vh; re-measured on every render (viewport changes re-render through relayout) */
     if (scrollY) scrollTo(0, 0);
     const vh = Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight),
-      top = v.getBoundingClientRect().top,
+      top = view.getBoundingClientRect().top,
       pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
     let h = Math.max(300, Math.floor(vh - top - pb - 8));
-    v.style.height = h + 'px';
+    view.style.height = h + 'px';
     let low = 0;
-    for (const el of v.children) {
-      if (getComputedStyle(el).position === 'fixed') continue;
-      low = Math.max(low, el.getBoundingClientRect().bottom);
+    for (const child of view.children) {
+      if (getComputedStyle(child).position === 'fixed') continue;
+      low = Math.max(low, child.getBoundingClientRect().bottom);
     }
     const spill = Math.ceil(low - (vh - pb - 4));
     if (spill > 0) {
       h = Math.max(260, h - spill);
-      v.style.height = h + 'px';
+      view.style.height = h + 'px';
     }
-    const w = sea.querySelector('.sb-gridwrap'),
-      sv = w && w.querySelector('svg.sb-svg');
-    if (w && sv) {
-      const vb = sv.viewBox.baseVal,
+    const element = sea.querySelector('.sb-gridwrap'),
+      box = element && element.querySelector('svg.sb-svg');
+    if (element && box) {
+      const vb = box.viewBox.baseVal,
         k = vb.height / vb.width,
-        r = w.getBoundingClientRect(),
-        zw = Math.max(120, Math.min(r.width, r.height / k));
-      sv.style.width = zw + 'px';
-      sv.style.height = zw * k + 'px';
+        rect = element.getBoundingClientRect(),
+        zw = Math.max(120, Math.min(rect.width, rect.height / k));
+      box.style.width = zw + 'px';
+      box.style.height = zw * k + 'px';
     }
-    if (g.status !== 'active' && g.status !== 'done') return;
-    const rp = ui.g.rp;
-    if (rp && rp.start && !SB_FX.run) {
-      rp.start = false;
+    if (game.status !== 'active' && game.status !== 'done') return;
+    const replay = ui.g.rp;
+    if (replay && replay.start && !SB_FX.run) {
+      replay.start = false;
       const opp = other(me),
-        ts = g.shots[opp] || {},
-        myF = g.fleet[me] || [];
-      const seenNow = { ...ts };
-      rp.q.forEach(i => delete seenNow[i]);
+        shot = game.shots[opp] || {},
+        myF = game.fleet[me] || [];
+      const seenNow = { ...shot };
+      replay.q.forEach(i => delete seenNow[i]);
       const sunkBefore = sbSunk(myF, seenNow);
-      const q = rp.q.map(i => {
-        seenNow[i] = ts[i];
+      const queue = replay.q.map(i => {
+        seenNow[i] = shot[i];
         const sk = sbSunk(myF, seenNow);
         const j = sk.findIndex((x, k) => x && !sunkBefore[k]);
         if (j >= 0) sunkBefore[j] = true;
-        return { i, hit: ts[i] === 1, ship: ts[i] === 1 && j >= 0 ? myF[j] : null };
+        return { i, hit: shot[i] === 1, ship: shot[i] === 1 && j >= 0 ? myF[j] : null };
       });
-      const gid = g.id;
-      sbFxStart(g, q, {
+      const gid = game.id;
+      sbFxStart(game, queue, {
         by: opp,
 
         capText: (k, n) => `${nameOf(opp).toUpperCase()} FIRES AT YOU${n > 1 ? ` · ${k + 1}/${n}` : ''}`,
         onLand: s => {
-          const gg = cur();
-          if (!gg || gg.id !== gid) return;
-          const sv = sbSeenGet(gg) || [];
+          const game = cur();
+          if (!game || game.id !== gid) return;
+          const sv = sbSeenGet(game) || [];
           if (!sv.includes(s.i)) {
             sv.push(s.i);
-            sbSeenSet(gg, sv);
+            sbSeenSet(game, sv);
           }
         },
         onDone: () => {
-          const h = q.filter(s => s.hit).length,
-            m = q.length - h;
+          const count = queue.filter(s => s.hit).length,
+            m = queue.length - count;
           ui.g.rpSum =
-            q.length > 1
-              ? `${nameOf(opp)} fired ${q.length} shots: ${h} hit${h === 1 ? '' : 's'}, ${m} miss${m === 1 ? '' : 'es'}`
+            queue.length > 1
+              ? `${nameOf(opp)} fired ${queue.length} shots: ${count} hit${count === 1 ? '' : 's'}, ${m} miss${m === 1 ? '' : 'es'}`
               : '';
           ui.g.rp = null;
           ui.g.tab = undefined;
@@ -278,103 +282,103 @@ G.battle = {
       });
     }
   },
-  async onTap(a, t, g) {
-    if (a === 'battle-start') return this.start();
-    if (a === 'battle-again') return this.start(g && g.n);
-    if (g) sbSet(g.n || 10);
-    if (!g) return;
-    if (a === 'battle-shuffle') {
+  async onTap(action, element, game) {
+    if (action === 'battle-start') return this.start();
+    if (action === 'battle-again') return this.start(game && game.n);
+    if (game) sbSet(game.n || 10);
+    if (!game) return;
+    if (action === 'battle-shuffle') {
       ui.g.fleet = sbFleet();
       ui.g.fleetN = SB_N;
       render();
       return;
     }
-    if (a === 'battle-skip') {
+    if (action === 'battle-skip') {
       sbFxStop(true);
       return;
     }
-    if (a === 'battle-help') {
+    if (action === 'battle-help') {
       ui.g.help = 1;
       render();
       return;
     }
-    if (a === 'battle-helpx') {
+    if (action === 'battle-helpx') {
       ui.g.help = 0;
       render();
       return;
     }
-    if (a === 'battle-gear') {
+    if (action === 'battle-gear') {
       ui.g.gear = 1;
       ui.g.help = 0;
       render();
       return;
     }
-    if (a === 'battle-gearx') {
+    if (action === 'battle-gearx') {
       ui.g.gear = 0;
       render();
       return;
     }
-    if (a === 'battle-pref') {
-      const k = t.dataset.k;
+    if (action === 'battle-pref') {
+      const k = element.dataset.k;
       sbLS('gn-sb-' + k, sbPref(k) ? '0' : '1');
       render();
       return;
     }
-    if (a === 'battle-tab') {
+    if (action === 'battle-tab') {
       if (SB_FX.run) return;
-      ui.g.tab = t.dataset.t;
+      ui.g.tab = element.dataset.t;
       render();
       return;
     }
-    if (a === 'battle-ready') {
+    if (action === 'battle-ready') {
       const f = ui.g.fleet && ui.g.fleetN === SB_N ? ui.g.fleet : sbFleet();
       sbLS('gn-sb-hint', '1');
       const patch = { fleet: { [me]: f } };
-      if (g.fleet && g.fleet[other(me)]) patch.status = 'active';
-      await upd(g, patch);
+      if (game.fleet && game.fleet[other(me)]) patch.status = 'active';
+      await upd(game, patch);
       return;
     }
     if (SB_FX.run) return;
-    if (a === 'battle-aim') {
-      ui.g.aim = +t.dataset.i;
+    if (action === 'battle-aim') {
+      ui.g.aim = +element.dataset.i;
 
       navigator.vibrate(8);
       if (!sbAimFast(ui.g.aim)) render();
       return;
     }
-    if (a === 'battle-fire' && ui.g.aim == null) return;
-    if (a === 'battle-fire' && g.turn === me && g.status === 'active' && ui.g.aim != null) {
-      const i = ui.g.aim,
+    if (action === 'battle-fire' && ui.g.aim == null) return;
+    if (action === 'battle-fire' && game.turn === me && game.status === 'active' && ui.g.aim != null) {
+      const aim = ui.g.aim,
         opp = other(me),
-        oppF = g.fleet[opp];
+        oppF = game.fleet[opp];
       ui.g.aim = null;
-      if ((g.shots[me] || {})[i] != null) return;
-      const hit = oppF.some(s => s.includes(i)),
-        shots = { ...(g.shots[me] || {}), [i]: hit ? 1 : 0 },
+      if ((game.shots[me] || {})[aim] != null) return;
+      const hit = oppF.some(s => s.includes(aim)),
+        shots = { ...(game.shots[me] || {}), [aim]: hit ? 1 : 0 },
         sunk = sbSunk(oppF, shots),
-        wasSunk = sbSunk(oppF, g.shots[me] || {});
+        wasSunk = sbSunk(oppF, game.shots[me] || {});
       const k = sunk.findIndex((v, j) => v && !wasSunk[j]),
-        coord = sbCoord(i);
+        coord = sbCoord(aim);
       const msg = hit
         ? k >= 0
           ? `${nameOf(me)} sank a ${oppF[k].length}-deck ship at ${coord}!`
           : `${nameOf(me)}: ${coord} hit! Fire again`
         : `${nameOf(me)}: ${coord} miss`;
-      const patch = { shots: { [me]: { [i]: hit ? 1 : 0 } }, turn: hit ? me : opp, last: { by: me, i, msg } };
+      const patch = { shots: { [me]: { [aim]: hit ? 1 : 0 } }, turn: hit ? me : opp, last: { by: me, i: aim, msg } };
       if (sunk.every(Boolean)) {
         patch.status = 'done';
         patch.winner = me;
       }
       /* the jet flies now; the store updates underneath (render is deferred until the bomb lands) */
-      const xh = document.querySelector('#sea-main .xhair');
-      if (xh) xh.classList.add('lock');
-      const fb = document.querySelector('#view .sb-pill.fire');
-      if (fb) {
-        fb.setAttribute('aria-disabled', 'true');
-        fb.classList.remove('in');
-        fb.classList.add('busy', 'fired');
+      const element = document.querySelector('#sea-main .xhair');
+      if (element) element.classList.add('lock');
+      const box = document.querySelector('#view .sb-pill.fire');
+      if (box) {
+        box.setAttribute('aria-disabled', 'true');
+        box.classList.remove('in');
+        box.classList.add('busy', 'fired');
       }
-      sbFxStart(g, [{ i, hit, ship: k >= 0 ? oppF[k] : null }], {
+      sbFxStart(game, [{ i: aim, hit, ship: k >= 0 ? oppF[k] : null }], {
         by: me,
         autoDots: true,
 
@@ -384,18 +388,18 @@ G.battle = {
           ui.g.tab = hit ? 'them' : undefined;
           if (!hit)
             setTimeout(() => {
-              if (cur() && cur().id === g.id && !drag) render();
+              if (cur() && cur().id === game.id && !drag) render();
             }, 950);
         },
       });
-      await upd(g, patch);
+      await upd(game, patch);
     }
   },
 };
 /* Sea Battle: buffered aim during your own shot, answers for blocked taps */
 (() => {
-  const T = G.battle;
-  if (!T) return;
+  const battle = G.battle;
+  if (!battle) return;
   const shake = (el, amp, px) => {
     if (!el || !el.animate || LESS_MOTION) return;
     const u = px ? 'px' : '';
@@ -420,51 +424,58 @@ G.battle = {
 
   let fromUp = false,
     upT = 0;
-  T.onAim = async function (a, t, g) {
+  battle.onAim = async function (a, element, game) {
     if (a === 'battle-aim' && !fromUp && performance.now() - upT < 700) return;
     try {
-      if (g && g.type === 'battle' && T.busy() && a === 'battle-aim' && g.turn === me && g.status === 'active') {
-        ui.g.aimQ = +t.dataset.i;
+      if (
+        game &&
+        game.type === 'battle' &&
+        battle.busy() &&
+        a === 'battle-aim' &&
+        game.turn === me &&
+        game.status === 'active'
+      ) {
+        ui.g.aimQ = +element.dataset.i;
         playEffect('tick');
         return;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     try {
-      if (g && g.type === 'battle' && T.busy() && a === 'battle-aim') {
+      if (game && game.type === 'battle' && battle.busy() && a === 'battle-aim') {
         tok();
         return;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
-    if (a === 'battle-fire' && ui.g.aim == null && !T.busy()) {
+    if (a === 'battle-fire' && ui.g.aim == null && !battle.busy()) {
       tok();
-      shake(t && t.closest ? t.closest('.sb-pill') : null, 6, true);
+      shake(element && element.closest ? element.closest('.sb-pill') : null, 6, true);
       return;
     }
-    return T.onTap(...arguments);
+    return battle.onTap(...arguments);
   };
-  const af = T.after;
-  T.after = function (g) {
-    const r = af.apply(this, arguments);
+  const after = battle.after;
+  battle.after = function (game) {
+    const r = after.apply(this, arguments);
     attempt(() => {
-      if (g.status === 'setup' && g.fleet && g.fleet.p1 && g.fleet.p2 && ui.g.sbGo !== g.id) {
-        ui.g.sbGo = g.id;
-        store.update(g.id, { status: 'active' });
+      if (game.status === 'setup' && game.fleet && game.fleet.p1 && game.fleet.p2 && ui.g.sbGo !== game.id) {
+        ui.g.sbGo = game.id;
+        store.update(game.id, { status: 'active' });
       }
     });
     attempt(() => {
       const q = ui.g.aimQ;
-      if (q != null && !T.busy() && !ui.g.rp && g.status === 'active' && g.turn === me) {
+      if (q != null && !battle.busy() && !ui.g.rp && game.status === 'active' && game.turn === me) {
         ui.g.aimQ = null;
-        const sh = (g.shots && g.shots[me]) || {};
-        if (sh[q] == null && document.querySelector('#sea-main [data-act=battle-aim][data-i="' + q + '"]')) {
+        const shot = (game.shots && game.shots[me]) || {};
+        if (shot[q] == null && document.querySelector('#sea-main [data-act=battle-aim][data-i="' + q + '"]')) {
           ui.g.aim = q;
           if (!sbAimFast(q)) render();
         }
-      } else if (q != null && (g.status !== 'active' || g.turn !== me)) ui.g.aimQ = null;
+      } else if (q != null && (game.status !== 'active' || game.turn !== me)) ui.g.aimQ = null;
     });
     return r;
   };
@@ -472,32 +483,32 @@ G.battle = {
   let lastBusy = 0;
   setTimeout(() => {
     const prev = window.holdResultCard;
-    window.holdResultCard = g => {
-      if (g && g.type === 'battle') {
+    window.holdResultCard = game => {
+      if (game && game.type === 'battle') {
         try {
-          if (route.screen === 'game' && route.id === g.id) {
-            if (T.busy() || ui.g.rp) {
+          if (route.screen === 'game' && route.id === game.id) {
+            if (battle.busy() || ui.g.rp) {
               lastBusy = performance.now();
               return true;
             }
-            return performance.now() - lastBusy < sbTail(g);
+            return performance.now() - lastBusy < sbTail(game);
           }
-        } catch (e) {
-          report(e);
+        } catch (error) {
+          report(error);
         }
         return false;
       }
-      return prev ? prev(g) : false;
+      return prev ? prev(game) : false;
     };
   }, 0);
   let down = null;
-  const aimAt = el => {
+  const aimAt = aim => {
     try {
       const g = cur();
       if (g && g.type === 'battle') {
         fromUp = true;
         upT = performance.now();
-        T.act('battle-aim', el, g);
+        battle.act('battle-aim', aim, g);
       }
     } catch (_) {
     } finally {
@@ -506,15 +517,15 @@ G.battle = {
   };
   document.addEventListener(
     'pointerdown',
-    e => {
-      const sv = sbDownSv(e);
+    event => {
+      const sv = sbDownSv(event);
       down = sv
         ? {
-            x: e.clientX,
-            y: e.clientY,
+            x: event.clientX,
+            y: event.clientY,
             sv,
-            id: e.pointerId,
-            aim: sbAimUnder(sv, e.clientX, e.clientY),
+            id: event.pointerId,
+            aim: sbAimUnder(sv, event.clientX, event.clientY),
             m: null,
             cur: -1,
           }
@@ -523,8 +534,8 @@ G.battle = {
         const d = down;
         d.cur = +d.aim.dataset.i;
         attempt(() => {
-          const m = sv.getScreenCTM();
-          d.m = m && m.inverse();
+          const matrix = sv.getScreenCTM();
+          d.m = matrix && matrix.inverse();
         });
         aimAt(d.aim);
       }
@@ -533,10 +544,10 @@ G.battle = {
   );
   document.addEventListener(
     'pointermove',
-    e => {
+    event => {
       const d = down;
-      if (!d || !d.aim || !d.m || e.pointerId !== d.id) return;
-      const p = sbFinalPt(d.sv, e.clientX, e.clientY);
+      if (!d || !d.aim || !d.m || event.pointerId !== d.id) return;
+      const p = sbFinalPt(d.sv, event.clientX, event.clientY);
       const c = Math.floor(p.x / 10),
         r = Math.floor(p.y / 10);
       if (c < 0 || r < 0 || c >= SB_N || r >= SB_N) return;
@@ -551,22 +562,23 @@ G.battle = {
   );
   document.addEventListener(
     'pointerup',
-    e => {
+    event => {
       const d = down;
       down = null;
       if (d && d.aim) {
         upT = performance.now();
         return;
       }
-      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
-      const g = cur();
-      if (!g || g.type !== 'battle' || g.status !== 'active' || g.turn !== me || T.busy() || ui.g.rp) return;
-      const m = d.sv.getScreenCTM();
-      if (!m) return;
-      const pt = d.sv.createSVGPoint();
-      pt.x = e.clientX;
-      pt.y = e.clientY;
-      const p = pt.matrixTransform(m.inverse());
+      if (!d || Math.hypot(event.clientX - d.x, event.clientY - d.y) > 10) return;
+      const game = cur();
+      if (!game || game.type !== 'battle' || game.status !== 'active' || game.turn !== me || battle.busy() || ui.g.rp)
+        return;
+      const matrix = d.sv.getScreenCTM();
+      if (!matrix) return;
+      const point = d.sv.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const p = point.matrixTransform(matrix.inverse());
       const c = Math.floor(p.x / 10),
         r = Math.floor(p.y / 10);
       if (c < 0 || r < 0 || c >= SB_N || r >= SB_N) return;

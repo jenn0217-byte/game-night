@@ -1,12 +1,12 @@
 /* Start game and Rematch answer with a sound */
 document.addEventListener(
   'click',
-  e => {
-    const b =
-      e.target &&
-      e.target.closest &&
-      e.target.closest('[data-act=rematch],#modal .sheet>.row:last-child>.btn:not(.ghost)');
-    if (b && !b.disabled) playEffect('pop', { vol: 0.7 });
+  event => {
+    const button =
+      event.target &&
+      event.target.closest &&
+      event.target.closest('[data-act=rematch],#modal .sheet>.row:last-child>.btn:not(.ghost)');
+    if (button && !button.disabled) playEffect('pop', { vol: 0.7 });
   },
   true,
 );

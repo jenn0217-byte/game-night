@@ -1,8 +1,8 @@
 (function () {
   document.documentElement.classList.remove('gnboot');
   function kill() {
-    var s = document.getElementById('splash');
-    if (s) s.remove();
+    var splash = document.getElementById('splash');
+    if (splash) splash.remove();
   }
   function arm() {
     setTimeout(kill, 8000);

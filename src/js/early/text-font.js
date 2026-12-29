@@ -2,22 +2,22 @@
 (() => {
   attempt(() => {
     let t = '';
-    for (const s of document.styleSheets) {
+    for (const styleSheet of document.styleSheets) {
       let R;
       try {
-        R = s.cssRules;
+        R = styleSheet.cssRules;
       } catch (_) {
         continue;
       }
-      for (const r of R)
-        if (r.type === 5 && /Fredoka/.test(r.style.getPropertyValue('font-family')))
-          t += r.cssText.replace(/font-family:\s*[^;]+;/, 'font-family:Nunito;');
+      for (const element of R)
+        if (element.type === 5 && /Fredoka/.test(element.style.getPropertyValue('font-family')))
+          t += element.cssText.replace(/font-family:\s*[^;]+;/, 'font-family:Nunito;');
     }
     if (t) {
-      const e = document.createElement('style');
-      e.id = 'wk4font';
-      e.textContent = t;
-      document.head.appendChild(e);
+      const style = document.createElement('style');
+      style.id = 'wk4font';
+      style.textContent = t;
+      document.head.appendChild(style);
       ['800 12px Nunito', '600 12px Nunito'].forEach(f => document.fonts.load(f));
     }
   });

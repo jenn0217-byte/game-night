@@ -51,20 +51,20 @@ arcDefine('soccer', {
     '#38B000',
     '<rect x="9" y="5" width="20" height="9" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="19" cy="27" r="5" fill="#fff"/><path d="M19 24l2.4 1.8-1 2.8h-2.8l-1-2.8z" fill="#1E2233"/>',
   ),
-  attack(S) {
-    const r = S.rnd;
-    S.px = 50;
-    S.dist = 0;
-    S.len = 140 + S.att * 20;
-    S.sp = 34 + S.att * 5;
-    S.defs = [];
-    for (let d = 30; d < S.len - 25; d += 16 + r() * 12)
-      S.defs.push({ d, x: 15 + r() * 70, vx: (r() - 0.5) * (10 + S.att * 4) });
-    S.coins = [];
-    for (let d = 20; d < S.len - 20; d += 9) if (r() < 0.5) S.coins.push({ d, x: 15 + r() * 70 });
-    S.shoot = 0;
-    S.shot = null;
-    S.gk = { x: 50, dir: 1 };
+  attack(state) {
+    const random = state.rnd;
+    state.px = 50;
+    state.dist = 0;
+    state.len = 140 + state.att * 20;
+    state.sp = 34 + state.att * 5;
+    state.defs = [];
+    for (let d = 30; d < state.len - 25; d += 16 + random() * 12)
+      state.defs.push({ d, x: 15 + random() * 70, vx: (random() - 0.5) * (10 + state.att * 4) });
+    state.coins = [];
+    for (let d = 20; d < state.len - 20; d += 9) if (random() < 0.5) state.coins.push({ d, x: 15 + random() * 70 });
+    state.shoot = 0;
+    state.shot = null;
+    state.gk = { x: 50, dir: 1 };
   },
 });
 
@@ -78,6 +78,6 @@ arcDefine('soccer', {
 
 /* Backyard Soccer: Retro Goal */
 (() => {
-  const Z = ARC.soccer;
-  if (!Z) return;
+  const soccer = ARC.soccer;
+  if (!soccer) return;
 })();

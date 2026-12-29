@@ -30,8 +30,8 @@ let openD = null,
 const can = (() => {
   try {
     if (/[?&]no3d/.test(location.search)) return false;
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const canvas = document.createElement('canvas');
+    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
   } catch (_) {
     return false;
   }
@@ -177,10 +177,10 @@ const ownW = id => {
   } catch (error) {
     report(error);
   }
-  const s = shopOf() || {};
-  return (s.own || []).includes(id) || Object.values(s.wear || {}).includes(id);
+  const shop = shopOf() || {};
+  return (shop.own || []).includes(id) || Object.values(shop.wear || {}).includes(id);
 };
-const lookCh = L => ({ c3: L, shop: shopOf() });
+const lookCh = look => ({ c3: look, shop: shopOf() });
 const wkey = () => JSON.stringify((shopOf() || {}).wear || {});
 function wearSet(slot, id) {
   const d = E().d;
@@ -209,23 +209,23 @@ function wornIn(slot) {
   const it = id && SHW.find(x => x[0] === id);
   return it && ownW(id) ? it : null;
 }
-const mineIn = sl => SHW.filter(x => x[2] === sl && ownW(x[0]));
+const mineIn = slot => SHW.filter(x => x[2] === slot && ownW(x[0]));
 /* bought items as picture tiles inside the normal tabs: a picture of YOUR character wearing each one */
 function shopTiles(slots, lbl, none) {
-  const w = (shopOf() || {}).wear || {};
+  const wear = (shopOf() || {}).wear || {};
   let h = '';
-  for (const sl of slots) {
-    const mine = mineIn(sl);
+  for (const slot of slots) {
+    const mine = mineIn(slot);
     if (!mine.length) continue;
     h +=
-      `<p class="chlbl">${lbl(sl)}</p><div class="chtiles maker-tiles">` +
+      `<p class="chlbl">${lbl(slot)}</p><div class="chtiles maker-tiles">` +
       (none
-        ? `<button type="button" class="chtile maker-t ${w['w-' + sl] ? '' : 'on'}" data-maker-w="${sl}" data-maker-wid=""><span class="maker-none">✕</span><span>None</span></button>`
+        ? `<button type="button" class="chtile maker-t ${wear['w-' + slot] ? '' : 'on'}" data-maker-w="${slot}" data-maker-wid=""><span class="maker-none">✕</span><span>None</span></button>`
         : '') +
       mine
         .map(
           x =>
-            `<button type="button" class="chtile maker-t ${w['w-' + sl] === x[0] ? 'on' : ''}" data-maker-w="${sl}" data-maker-wid="${x[0]}" aria-label="${x[1]}"><img data-maker-snap="${x[0]}" alt=""><span>${x[1]}</span></button>`,
+            `<button type="button" class="chtile maker-t ${wear['w-' + slot] === x[0] ? 'on' : ''}" data-maker-w="${slot}" data-maker-wid="${x[0]}" aria-label="${x[1]}"><img data-maker-snap="${x[0]}" alt=""><span>${x[1]}</span></button>`,
         )
         .join('') +
       '</div>';
@@ -234,19 +234,19 @@ function shopTiles(slots, lbl, none) {
 }
 let snapQ = Promise.resolve();
 function fillSnaps() {
-  const x = document.querySelector('#chx.m3');
-  if (!x || !G || !G.portrait) return;
-  const L = c3(),
+  const element = document.querySelector('#chx.m3');
+  if (!element || !G || !G.portrait) return;
+  const look = c3(),
     base = shopOf() || {};
-  for (const im of x.querySelectorAll('img[data-maker-snap]:not([src])')) {
-    const id = im.dataset.makerSnap,
-      it = SHW.find(y => y[0] === id);
+  for (const im of element.querySelectorAll('img[data-maker-snap]:not([src])')) {
+    const makerSnap = im.dataset.makerSnap,
+      it = SHW.find(y => y[0] === makerSnap);
     if (!it) continue;
     const sl = it[2];
     const wear = {};
     for (const k in base.wear || {}) if (!/^w-/.test(k)) wear[k] = base.wear[k];
-    wear['w-' + sl] = id;
-    const ch = { c3: L, shop: Object.assign({}, base, { wear }) };
+    wear['w-' + sl] = makerSnap;
+    const ch = { c3: look, shop: Object.assign({}, base, { wear }) };
     snapQ = snapQ
       .then(() =>
         im.isConnected
@@ -527,15 +527,15 @@ function offWear(slots) {
   const d = E().d;
   if (!d.shop || !d.shop.wear) return;
   const w = (d.shop.wear = Object.assign({}, d.shop.wear));
-  for (const s of slots) if (w['w-' + s]) w['w-' + s] = '';
+  for (const slot of slots) if (w['w-' + slot]) w['w-' + slot] = '';
 }
 function wearReady(i) {
   hist.push(snap());
   if (hist.length > 60) hist.shift();
-  const L = c3(),
-    o = readyLook(i, L);
-  for (const k in L) if (/^f(Eye|Brow|Nose|Mouth)/.test(k) || k === 'topcol2') delete L[k];
-  Object.assign(L, o);
+  const look = c3(),
+    o = readyLook(i, look);
+  for (const k in look) if (/^f(Eye|Brow|Nose|Mouth)/.test(k) || k === 'topcol2') delete look[k];
+  Object.assign(look, o);
   offWear(['body', 'legs', 'feet', 'head', 'hair']);
   dirty();
   rebuild();
@@ -565,32 +565,32 @@ const SETS = [
   ['tan', 'brown', 'brown'],
 ];
 function randLook(L) {
-  const O = G.OPT,
+  const choices = G.OPT,
     pick = a => a[Math.floor(Math.random() * a.length)],
     other = (a, v) => {
       const b = a.filter(x => x !== v);
       return pick(b.length ? b : a);
     };
-  const nat = Object.keys(O.haircol).filter(
+  const nat = Object.keys(choices.haircol).filter(
       k => !/pink|lavender|purple|navy|blue|teal|mint|green|orange|white|silver|gray/.test(k),
     ),
     t = pick(SETS);
   for (const k in L) if (/^f(Eye|Brow|Nose|Mouth)/.test(k)) delete L[k];
   Object.assign(L, {
-    hairstyle: other(O.hairstyles, L.hairstyle),
-    hair: Math.random() < 0.85 ? pick(nat) : pick(Object.keys(O.haircol)),
-    eyes: pick(O.eyes),
-    eye: pick(Object.keys(O.eyecol)),
-    brows: pick(O.brows.filter(x => !/angry|worried/.test(x))),
-    nose: pick(O.noses),
-    mouth: pick(O.mouths.filter(x => !/oh|straight/.test(x))),
-    top: pick(O.tops),
+    hairstyle: other(choices.hairstyles, L.hairstyle),
+    hair: Math.random() < 0.85 ? pick(nat) : pick(Object.keys(choices.haircol)),
+    eyes: pick(choices.eyes),
+    eye: pick(Object.keys(choices.eyecol)),
+    brows: pick(choices.brows.filter(brow => !/angry|worried/.test(brow))),
+    nose: pick(choices.noses),
+    mouth: pick(choices.mouths.filter(mouth => !/oh|straight/.test(mouth))),
+    top: pick(choices.tops),
     topcol: t[0],
-    pattern: Math.random() < 0.7 ? 'plain' : pick(O.patterns),
+    pattern: Math.random() < 0.7 ? 'plain' : pick(choices.patterns),
     topcol2: t[0] === 'white' ? 'sky' : 'white',
-    bottom: pick(O.bottoms),
-    pants: hex(O.pantscol, t[1]),
-    shoes: pick(O.shoes),
+    bottom: pick(choices.bottoms),
+    pants: hex(choices.pantscol, t[1]),
+    shoes: pick(choices.shoes),
     shoecol: t[2],
     lashes: Math.random() < 0.5,
     blush: 0.45,
@@ -630,14 +630,14 @@ function dress(ch) {
     };
   if (!P) return put();
   let ok = 0;
-  const x = document.querySelector('#chx.m3'),
+  const element = document.querySelector('#chx.m3'),
     t = setTimeout(() => {
-      if (!ok && x) x.classList.add('maker-busy');
+      if (!ok && element) element.classList.add('maker-busy');
     }, 250);
   const fin = () => {
     ok = 1;
     clearTimeout(t);
-    if (n === wearN && x) x.classList.remove('maker-busy');
+    if (n === wearN && element) element.classList.remove('maker-busy');
     put();
   };
   (G.preload ? G.preload(ch) : Promise.resolve()).then(fin, fin);
@@ -665,14 +665,14 @@ const GIC = {
 };
 const lastIn = {},
   groups = () => GRP.filter(g => g[0] !== 'color' || window.makerPanel),
-  grpOf = t => groups().find(g => g[2].includes(t)) || groups()[0];
+  grpOf = tab => groups().find(group => group[2].includes(tab)) || groups()[0];
 const SUBN = { face: 'Skin', top: 'Tops', hats: 'Hats', extras: 'Glasses & more' };
 function groupTabs() {
   const g0 = grpOf(tab);
   return groups()
     .map(
-      g =>
-        `<button type="button" role="tab" class="chtab ${g === g0 ? 'on' : ''}" aria-selected="${g === g0}" data-maker-g="${g[0]}" data-maker-tab="${lastIn[g[0]] || g[2][0]}"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">${GIC[g[0]]}</svg><span>${g[1]}</span></button>`,
+      group =>
+        `<button type="button" role="tab" class="chtab ${group === g0 ? 'on' : ''}" aria-selected="${group === g0}" data-maker-g="${group[0]}" data-maker-tab="${lastIn[group[0]] || group[2][0]}"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">${GIC[group[0]]}</svg><span>${group[1]}</span></button>`,
     )
     .join('');
 }
@@ -689,12 +689,12 @@ function goTab(t) {
   yawT = 0;
   repanel();
   backLbl();
-  const x = document.querySelector('#chx.m3'),
-    st = x && x.querySelector('.maker-stage'),
-    p = x && x.querySelector('.maker-panel'); // a long list scrolled down: bring the new choices back under the picture
-  if (st && p && !matchMedia('(orientation:landscape) and (max-height:620px)').matches) {
-    const lim = st.getBoundingClientRect().bottom,
-      top = x.querySelector('.maker-tabs').getBoundingClientRect().top;
+  const element = document.querySelector('#chx.m3'),
+    makerStage = element && element.querySelector('.maker-stage'),
+    makerPanel = element && element.querySelector('.maker-panel'); // a long list scrolled down: bring the new choices back under the picture
+  if (makerStage && makerPanel && !matchMedia('(orientation:landscape) and (max-height:620px)').matches) {
+    const lim = makerStage.getBoundingClientRect().bottom,
+      top = element.querySelector('.maker-tabs').getBoundingClientRect().top;
     if (top < lim) window.scrollBy(0, top - lim - 6);
   }
 }
@@ -709,35 +709,35 @@ function goNext() {
   tapSound();
 }
 function backLbl() {
-  const b = document.querySelector('#chx.m3 .maker-back');
-  if (!b) return;
+  const element = document.querySelector('#chx.m3 .maker-back');
+  if (!element) return;
   const back = Math.abs(yawT != null ? yawT : yaw) > 1.5;
-  b.lastElementChild.textContent = back ? 'See front' : 'See back';
-  b.setAttribute('aria-label', back ? 'See the front' : 'See the back');
+  element.lastElementChild.textContent = back ? 'See front' : 'See back';
+  element.setAttribute('aria-label', back ? 'See the front' : 'See the back');
 }
 
 // Character maker: skin colors and the ready-made tiles
 function skinRow() {
-  const L = c3(),
-    T0 = G.OPT.skins;
+  const look = c3(),
+    skins = G.OPT.skins;
   return (
     '<p class="chlbl">1. Pick your skin</p><div class="chsws maker-skins">' +
-    Object.keys(T0)
+    Object.keys(skins)
       .map(
         k =>
-          `<button type="button" class="chsw ${L.skin === k ? 'on' : ''}" style="background:${hex(T0, k)}" data-maker-k="skin" data-maker-v="${k}" aria-label="Skin ${nice(k)}"></button>`,
+          `<button type="button" class="chsw ${look.skin === k ? 'on' : ''}" style="background:${hex(skins, k)}" data-maker-k="skin" data-maker-v="${k}" aria-label="Skin ${nice(k)}"></button>`,
       )
       .join('') +
     '</div>'
   );
 }
 function readyTiles() {
-  const L = c3();
+  const look = c3();
   return (
     '<p class="chlbl">2. Tap a look you like, then change anything</p><div class="chtiles maker-tiles maker-hair maker-ready">' +
     READY.map(
       (r, i) =>
-        `<button type="button" class="chtile maker-t ${isReady(i, L) ? 'on' : ''}" data-maker-ready="${i}" aria-label="${r[0]} look"><img src="${liveSrc('ready', i) || TH + 'hair_' + r[1] + '.png?v=2'}" alt="" data-maker-live="ready"><span>${r[0]}</span></button>`,
+        `<button type="button" class="chtile maker-t ${isReady(i, look) ? 'on' : ''}" data-maker-ready="${i}" aria-label="${r[0]} look"><img src="${liveSrc('ready', i) || TH + 'hair_' + r[1] + '.png?v=2'}" alt="" data-maker-live="ready"><span>${r[0]}</span></button>`,
     ).join('') +
     '</div>'
   );
@@ -746,54 +746,60 @@ function readyTiles() {
 // Character maker: only touches what changed, so pictures never flash
 /* only touch what changed, so pictures never flash and the list keeps its place */
 function morph() {
-  const p = document.querySelector('#chx.m3 .maker-panel');
-  if (!p) return;
-  const t = document.createElement('template');
-  t.innerHTML = panel();
-  const q = r => [...r.querySelectorAll('button,p.chlbl,p.chnote')],
-    a = q(p),
-    b = q(t.content),
-    id = e => e.tagName + JSON.stringify(e.dataset) + (e.tagName === 'P' ? e.textContent : '');
-  if (tab !== 'color' && p.dataset.makerFor === tab && a.length === b.length && a.every((e, i) => id(e) === id(b[i]))) {
+  const element = document.querySelector('#chx.m3 .maker-panel');
+  if (!element) return;
+  const box = document.createElement('template');
+  box.innerHTML = panel();
+  const q = element => [...element.querySelectorAll('button,p.chlbl,p.chnote')],
+    a = q(element),
+    b = q(box.content),
+    id = element =>
+      element.tagName + JSON.stringify(element.dataset) + (element.tagName === 'P' ? element.textContent : '');
+  if (
+    tab !== 'color' &&
+    element.dataset.makerFor === tab &&
+    a.length === b.length &&
+    a.every((e, i) => id(e) === id(b[i]))
+  ) {
     a.forEach((e, i) => {
       if (e.className !== b[i].className) e.className = b[i].className;
       if (e.disabled !== b[i].disabled) e.disabled = b[i].disabled;
     });
     return;
   }
-  const sk = p.querySelector('.maker-skins'),
-    sx = sk ? sk.scrollLeft : 0;
-  p.innerHTML = '';
-  p.appendChild(t.content);
-  p.dataset.makerFor = tab;
-  const s2 = p.querySelector('.maker-skins');
-  if (s2) s2.scrollLeft = sx;
+  const skin = element.querySelector('.maker-skins'),
+    sx = skin ? skin.scrollLeft : 0;
+  element.innerHTML = '';
+  element.appendChild(box.content);
+  element.dataset.makerFor = tab;
+  const makerSkins = element.querySelector('.maker-skins');
+  if (makerSkins) makerSkins.scrollLeft = sx;
 }
 function afterPanel() {
-  const x = document.querySelector('#chx.m3');
-  if (!x) return;
+  const element = document.querySelector('#chx.m3');
+  if (!element) return;
   const g0 = grpOf(tab);
-  x.querySelectorAll('[data-maker-g]').forEach(b => {
-    const g = GRP.find(y => y[0] === b.dataset.makerG),
+  element.querySelectorAll('[data-maker-g]').forEach(element => {
+    const g = GRP.find(y => y[0] === element.dataset.makerG),
       on = g === g0;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on);
-    b.dataset.makerTab = lastIn[g[0]] || g[2][0];
+    element.classList.toggle('on', on);
+    element.setAttribute('aria-selected', on);
+    element.dataset.makerTab = lastIn[g[0]] || g[2][0];
   });
-  const u = x.querySelector('[data-maker-undo]');
-  if (u) u.disabled = !hist.length;
-  const n = x.querySelector('[data-maker-next]'),
+  const box = element.querySelector('[data-maker-undo]');
+  if (box) box.disabled = !hist.length;
+  const n = element.querySelector('[data-maker-next]'),
     ng = nextG();
   if (n) {
     n.hidden = !ng;
     if (ng) n.textContent = 'Next: ' + ng[1];
     document.documentElement.classList.toggle('maker-nx', !!ng);
   }
-  const sk = x.querySelector('.maker-skins'),
-    on = sk && sk.querySelector('.on');
-  if (on && !sk.dataset.homeS) {
-    sk.dataset.homeS = 1;
-    sk.scrollLeft = on.offsetLeft - sk.offsetLeft - sk.clientWidth / 2 + 20;
+  const skin = element.querySelector('.maker-skins'),
+    on = skin && skin.querySelector('.on');
+  if (on && !skin.dataset.homeS) {
+    skin.dataset.homeS = 1;
+    skin.scrollLeft = on.offsetLeft - skin.offsetLeft - skin.clientWidth / 2 + 20;
   }
   liveSoon(420);
 }
@@ -834,7 +840,7 @@ const liveLook = (kind, v) => {
   return L;
 };
 const liveKey = (kind, v) => {
-  const L = c3();
+  const look = c3();
   return (
     kind +
     ':' +
@@ -842,7 +848,7 @@ const liveKey = (kind, v) => {
     ':' +
     SHOTS[kind].k
       .filter(k => k !== kind)
-      .map(k => L[k])
+      .map(k => look[k])
       .join() +
     (SHOTS[kind].h
       ? [
@@ -859,7 +865,7 @@ const liveKey = (kind, v) => {
           'fMouthY',
           'fMouthSize',
         ]
-          .map(k => L[k] || 0)
+          .map(k => look[k] || 0)
           .join('')
       : '')
   );
@@ -880,19 +886,19 @@ const liveSoon = ms => {
   liveT = setTimeout(liveNext, ms);
 };
 async function liveNext() {
-  const x = document.querySelector('#chx.m3'),
-    cv = x && x.querySelector('.maker-c');
-  if (!cv || !R || R.domElement !== cv || !P || R.firstFrame || document.hidden) return;
+  const element = document.querySelector('#chx.m3'),
+    box = element && element.querySelector('.maker-c');
+  if (!box || !R || R.domElement !== box || !P || R.firstFrame || document.hidden) return;
   if (drag || hold) return liveSoon(400);
-  const top = x.querySelector('.maker-stage').getBoundingClientRect(),
+  const top = element.querySelector('.maker-stage').getBoundingClientRect(),
     side = innerWidth > innerHeight;
   let job = null;
-  for (const im of x.querySelectorAll('img[data-maker-live]')) {
-    const b = im.closest('button'),
+  for (const im of element.querySelectorAll('img[data-maker-live]')) {
+    const element = im.closest('button'),
       kind = im.dataset.makerLive,
-      v = kind === 'ready' ? b.dataset.makerReady : b.dataset.makerV,
-      r = b.getBoundingClientRect();
-    if (r.bottom < (side ? 0 : top.bottom - 20) || r.top > innerHeight) continue;
+      v = kind === 'ready' ? element.dataset.makerReady : element.dataset.makerV,
+      rect = element.getBoundingClientRect();
+    if (rect.bottom < (side ? 0 : top.bottom - 20) || rect.top > innerHeight) continue;
     const k = liveKey(kind, v);
     if (im.dataset.makerK0 === k) continue;
     const u = LIVE.get(k);
@@ -907,12 +913,12 @@ async function liveNext() {
   if (!job) return;
   if (slowNet && /^(ready|hairstyle)$/.test(job.kind)) return;
   const ch = { c3: liveLook(job.kind, job.v) },
-    t0 = performance.now(),
+    startTime = performance.now(),
     tk = liveT;
   try {
     if (G.preload) await G.preload(ch);
-    if (performance.now() - t0 > 3500) slowNet = true;
-    if (tk !== liveT || R.domElement !== cv || !cv.isConnected || !P) return;
+    if (performance.now() - startTime > 3500) slowNet = true;
+    if (tk !== liveT || R.domElement !== box || !box.isConnected || !P) return;
     const u = shoot(ch, SHOTS[job.kind]);
     if (!u && ++emptyInARow > 6) return;
     if (u) {
@@ -924,8 +930,8 @@ async function liveNext() {
         job.im.dataset.makerK0 = job.k;
       }
     }
-  } catch (e) {
-    console.warn('live tile', e && e.message);
+  } catch (error) {
+    console.warn('live tile', error && error.message);
     return;
   }
   liveSoon(emptyInARow ? 400 * emptyInARow : 60);
@@ -942,17 +948,17 @@ function isDrawn(picture) {
     if (dots[i + 3] > 200 && dots[i] + dots[i + 1] + dots[i + 2] > 60) return true;
   return false;
 }
-function shoot(ch, o) {
-  const T = G.T,
-    cv = R.domElement,
-    px = R.getPixelRatio(),
-    z = Math.min(224, cv.width, cv.height),
-    u = z / px;
+function shoot(ch, view) {
+  const THREE = G.T,
+    domElement = R.domElement,
+    pixelRatio = R.getPixelRatio(),
+    z = Math.min(224, domElement.width, domElement.height),
+    u = z / pixelRatio;
   if (z < 60) return null;
   if (!sc2) {
-    sc2 = new T.Scene();
+    sc2 = new THREE.Scene();
     G.lights(sc2);
-    cam2 = new T.PerspectiveCamera(30, 1, 0.05, 50);
+    cam2 = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
   }
   if (!S) {
     S = G.make(ch);
@@ -961,43 +967,43 @@ function shoot(ch, o) {
     S.root.rotation.y = 0;
     S.update(0.001);
     S.root.updateMatrixWorld(true);
-    headBox = S.head ? new T.Box3().setFromObject(S.head) : null;
+    headBox = S.head ? new THREE.Box3().setFromObject(S.head) : null;
   } else S.setLook(G.look(ch));
   sc2.add(S.root);
   S.update(0.001);
-  S.root.rotation.y = o.yaw || 0;
-  const H = G.height,
+  S.root.rotation.y = view.yaw || 0;
+  const height = G.height,
     tn = Math.tan((15 * Math.PI) / 180);
   let y0,
     y1,
     z0 = 0,
     k = 1.08;
-  if (o.h && headBox) {
+  if (view.h && headBox) {
     const hh = headBox.max.y - headBox.min.y;
-    y0 = headBox.min.y + o.h[0] * hh;
-    y1 = headBox.min.y + o.h[1] * hh;
+    y0 = headBox.min.y + view.h[0] * hh;
+    y1 = headBox.min.y + view.h[1] * hh;
     z0 = headBox.max.z;
   } else {
-    y0 = (o.y ? o.y[0] : 0) * H;
-    y1 = (o.y ? o.y[1] : 1) * H;
+    y0 = (view.y ? view.y[0] : 0) * height;
+    y1 = (view.y ? view.y[1] : 1) * height;
   }
   const cy = (y0 + y1) / 2,
     d = ((y1 - y0) / 2 / tn) * k;
-  cam2.position.set(0, cy + (o.h ? 0 : d * 0.08), z0 + d * (o.h ? 0.9 : 1));
+  cam2.position.set(0, cy + (view.h ? 0 : d * 0.08), z0 + d * (view.h ? 0.9 : 1));
   cam2.lookAt(0, cy, z0 ? headBox.min.z : 0);
   R.setViewport(0, 0, u, u);
   R.setScissor(0, 0, u, u);
   R.setScissorTest(true);
   R.clear();
   R.render(sc2, cam2);
-  const c = document.createElement('canvas');
-  c.width = c.height = z;
-  c.getContext('2d').drawImage(cv, 0, cv.height - z, z, z, 0, 0, z, z);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = z;
+  canvas.getContext('2d').drawImage(domElement, 0, domElement.height - z, z, z, 0, 0, z, z);
   R.setScissorTest(false);
-  R.setViewport(0, 0, cv.width / px, cv.height / px);
+  R.setViewport(0, 0, domElement.width / pixelRatio, domElement.height / pixelRatio);
   R.render(sc, cam);
   sc2.remove(S.root);
-  return isDrawn(c) ? c.toDataURL('image/png') : null;
+  return isDrawn(canvas) ? canvas.toDataURL('image/png') : null;
 }
 addEventListener(
   'scroll',
@@ -1165,58 +1171,58 @@ const TABS = {
 
 // Character maker: the panel beside the figure
 function panel() {
-  const L = c3();
+  const look = c3();
   let h = '';
   h += subTabs();
-  for (const pt of TABS[tab].parts()) {
-    if (pt.skinrow) h += skinRow();
-    if (pt.ready) h += readyTiles();
-    if (pt.host) {
-      attempt(() => (h += window.makerPanel(pt.host)));
+  for (const part of TABS[tab].parts()) {
+    if (part.skinrow) h += skinRow();
+    if (part.ready) h += readyTiles();
+    if (part.host) {
+      attempt(() => (h += window.makerPanel(part.host)));
     }
-    if (pt.note) h += `<p class="chnote">${pt.note}</p>`;
-    if (pt.shopt) {
-      const t = shopTiles(pt.shopt, pt.lbl, pt.none);
-      h += t || (pt.empty ? `<p class="chnote">${pt.empty}</p>` : '');
+    if (part.note) h += `<p class="chnote">${part.note}</p>`;
+    if (part.shopt) {
+      const t = shopTiles(part.shopt, part.lbl, part.none);
+      h += t || (part.empty ? `<p class="chnote">${part.empty}</p>` : '');
     }
-    if (pt.tiles)
+    if (part.tiles)
       h +=
-        `${pt.n ? `<p class="chlbl">${pt.n}</p>` : ''}<div class="chtiles maker-tiles${pt.wide ? ' maker-hair' : ''}">` +
-        pt.opts
+        `${part.n ? `<p class="chlbl">${part.n}</p>` : ''}<div class="chtiles maker-tiles${part.wide ? ' maker-hair' : ''}">` +
+        part.opts
           .map(
             v =>
-              `<button type="button" class="chtile maker-t ${(L[pt.tiles] || (pt.tiles === 'beard' ? 'none' : '')) === v && !(OFF[pt.tiles] && wornIn(OFF[pt.tiles])) ? 'on' : ''}" data-maker-k="${pt.tiles}" data-maker-v="${v}" aria-label="${nice(v)}"><img src="${liveSrc(pt.tiles, v) || TH + pt.img(v) + '.png?v=2'}" alt="" loading="lazy" data-maker-live="${pt.tiles}">${pt.wide ? '' : `<span>${nice(v)}</span>`}</button>`,
+              `<button type="button" class="chtile maker-t ${(look[part.tiles] || (part.tiles === 'beard' ? 'none' : '')) === v && !(OFF[part.tiles] && wornIn(OFF[part.tiles])) ? 'on' : ''}" data-maker-k="${part.tiles}" data-maker-v="${v}" aria-label="${nice(v)}"><img src="${liveSrc(part.tiles, v) || TH + part.img(v) + '.png?v=2'}" alt="" loading="lazy" data-maker-live="${part.tiles}">${part.wide ? '' : `<span>${nice(v)}</span>`}</button>`,
           )
           .join('') +
         '</div>';
-    if (pt.sw)
+    if (part.sw)
       h +=
-        `<p class="chlbl">${pt.n}</p><div class="chsws">` +
-        Object.keys(pt.tab)
+        `<p class="chlbl">${part.n}</p><div class="chsws">` +
+        Object.keys(part.tab)
           .map(k => {
-            const v = pt.hex ? hex(pt.tab, k) : k,
-              on = pt.hex ? String(L[pt.sw] || '').toLowerCase() === v.toLowerCase() : L[pt.sw] === k;
-            return `<button type="button" class="chsw ${on ? 'on' : ''}" style="background:${hex(pt.tab, k)}" data-maker-k="${pt.sw}" data-maker-v="${v}" aria-label="${pt.n} ${nice(k)}"></button>`;
+            const v = part.hex ? hex(part.tab, k) : k,
+              on = part.hex ? String(look[part.sw] || '').toLowerCase() === v.toLowerCase() : look[part.sw] === k;
+            return `<button type="button" class="chsw ${on ? 'on' : ''}" style="background:${hex(part.tab, k)}" data-maker-k="${part.sw}" data-maker-v="${v}" aria-label="${part.n} ${nice(k)}"></button>`;
           })
           .join('') +
         '</div>';
-    if (pt.chips)
+    if (part.chips)
       h +=
-        `<p class="chlbl">${pt.n}</p><div class="chtogs">` +
-        pt.opts
+        `<p class="chlbl">${part.n}</p><div class="chtogs">` +
+        part.opts
           .map(
             v =>
-              `<button type="button" class="chchip ${(L[pt.chips] || pt.opts[0]) === v ? 'on' : ''}" data-maker-k="${pt.chips}" data-maker-v="${v}">${nice(v)}</button>`,
+              `<button type="button" class="chchip ${(look[part.chips] || part.opts[0]) === v ? 'on' : ''}" data-maker-k="${part.chips}" data-maker-v="${v}">${nice(v)}</button>`,
           )
           .join('') +
         '</div>';
 
-    if (pt.tog)
+    if (part.tog)
       h +=
         '<div class="chtogs">' +
-        pt.tog
+        part.tog
           .map(([k, n, on]) => {
-            const is = !!L[k];
+            const is = !!look[k];
             return `<button type="button" class="chchip ${is ? 'on' : ''}" data-maker-tog="${k}">${n}</button>`;
           })
           .join('') +
@@ -1255,72 +1261,74 @@ function moveKeys() {
   return pt ? pt.mv.map(x => x[0]) : null;
 }
 function pads() {
-  const K = G && moveKeys();
-  if (!K) return '';
-  const L = c3(),
-    B = (k, d, ic, n) => {
+  const keys = G && moveKeys();
+  if (!keys) return '';
+  const look = c3(),
+    button = (k, d, ic, n) => {
       const r = (G.FMR || {})[k] || 4,
-        v = Math.round(+L[k] || 0),
+        v = Math.round(+look[k] || 0),
         off = d < 0 ? v <= -r : v >= r;
       return `<button type="button" class="maker-pb" data-maker-pv="${k}" data-maker-d="${d}" ${off ? 'disabled' : ''} aria-label="${n}" title="${n}">${ICO[ic]}</button>`;
     };
-  const kY = K.find(k => /Y$/.test(k)),
-    kG = K.find(k => /Gap$/.test(k)),
-    kS = K.find(k => /Size$/.test(k)),
-    kR = K.find(k => /Rot$/.test(k)),
-    nm = PART[tab];
+  const key = keys.find(k => /Y$/.test(k)),
+    kG = keys.find(k => /Gap$/.test(k)),
+    kS = keys.find(k => /Size$/.test(k)),
+    kR = keys.find(k => /Rot$/.test(k)),
+    partName = PART[tab];
   const left = [
-    kY && B(kY, 1, 'up', 'Move ' + nm + ' up'),
-    kY && B(kY, -1, 'down', 'Move ' + nm + ' down'),
-    kG && B(kG, -1, 'in', 'Move ' + nm + ' closer'),
-    kG && B(kG, 1, 'out', 'Move ' + nm + ' apart'),
+    key && button(key, 1, 'up', 'Move ' + partName + ' up'),
+    key && button(key, -1, 'down', 'Move ' + partName + ' down'),
+    kG && button(kG, -1, 'in', 'Move ' + partName + ' closer'),
+    kG && button(kG, 1, 'out', 'Move ' + partName + ' apart'),
   ]
     .filter(Boolean)
     .join('');
   const right = [
-    kS && B(kS, 1, 'big', 'Make ' + nm + ' bigger'),
-    kS && B(kS, -1, 'small', 'Make ' + nm + ' smaller'),
-    kR && B(kR, -1, 'rl', 'Tilt ' + nm + ' one way'),
-    kR && B(kR, 1, 'rr', 'Tilt ' + nm + ' the other way'),
+    kS && button(kS, 1, 'big', 'Make ' + partName + ' bigger'),
+    kS && button(kS, -1, 'small', 'Make ' + partName + ' smaller'),
+    kR && button(kR, -1, 'rl', 'Tilt ' + partName + ' one way'),
+    kR && button(kR, 1, 'rr', 'Tilt ' + partName + ' the other way'),
   ]
     .filter(Boolean)
     .join('');
-  const moved = K.some(k => Math.round(+L[k] || 0));
+  const moved = keys.some(k => Math.round(+look[k] || 0));
   return (
     `<div class="maker-pad m3padL">${left}</div><div class="maker-pad m3padR">${right}</div>` +
-    (moved ? `<button type="button" class="maker-preset" data-maker-mvreset="${K.join(',')}">Reset ${nm}</button>` : '')
+    (moved
+      ? `<button type="button" class="maker-preset" data-maker-mvreset="${keys.join(',')}">Reset ${partName}</button>`
+      : '')
   );
 }
 function hint() {
-  const K = G && moveKeys();
-  return K
-    ? 'Drag the ' + PART[tab] + ' to move' + (K.some(k => /Size$/.test(k)) ? ' · pinch to resize' : '')
+  const keys = G && moveKeys();
+  return keys
+    ? 'Drag the ' + PART[tab] + ' to move' + (keys.some(k => /Size$/.test(k)) ? ' · pinch to resize' : '')
     : 'Drag to turn';
 }
 function repads() {
-  const x = document.querySelector('#chx.m3');
-  if (!x) return;
-  const p = x.querySelector('.maker-pads');
-  if (p) p.innerHTML = pads();
-  const h = x.querySelector('.maker-hint');
-  if (h) h.textContent = hint();
-  x.classList.toggle('maker-mvon', !!moveKeys());
+  const element = document.querySelector('#chx.m3');
+  if (!element) return;
+  const makerPads = element.querySelector('.maker-pads');
+  if (makerPads) makerPads.innerHTML = pads();
+  const makerHint = element.querySelector('.maker-hint');
+  if (makerHint) makerHint.textContent = hint();
+  element.classList.toggle('maker-mvon', !!moveKeys());
 }
 function step(k, d) {
-  const L = c3(),
+  const look = c3(),
     r = (G.FMR || {})[k] || 4,
-    o = Math.round(+L[k] || 0),
+    o = Math.round(+look[k] || 0),
     v = Math.max(-r, Math.min(r, o + d));
   if (v === o) return false;
   hist.push(snap());
   if (hist.length > 60) hist.shift();
-  if (v) L[k] = v;
-  else delete L[k];
+  if (v) look[k] = v;
+  else delete look[k];
   dirty();
   try {
     if (P && P.setLook) {
-      P.setLook(G.look(lookCh(L)));
-      pk = JSON.stringify(L) + wkey();
+      P.setLook(G.look(lookCh(look)));
+      pk = JSON.stringify(look) + wkey();
     } else rebuild();
   } catch (_) {
     rebuild();
@@ -1338,12 +1346,12 @@ const stopHold = () => {
     hold = null;
   }
 };
-document.addEventListener('pointerdown', e => {
-  const b = e.target.closest && e.target.closest('#chx.m3 [data-maker-pv]');
-  if (!b || b.disabled || !G) return;
-  e.preventDefault();
-  const k = b.dataset.makerPv,
-    d = +b.dataset.makerD;
+document.addEventListener('pointerdown', event => {
+  const button = event.target.closest && event.target.closest('#chx.m3 [data-maker-pv]');
+  if (!button || button.disabled || !G) return;
+  event.preventDefault();
+  const k = button.dataset.makerPv,
+    d = +button.dataset.makerD;
   stopHold();
   step(k, d);
   const go = ms => {
@@ -1366,30 +1374,30 @@ function html() {
  <div class="chtabs maker-tabs" role="tablist">${groupTabs()}</div><div class="chpanel maker-panel">${panel()}</div><button type="button" class="maker-next" data-maker-next="1" hidden>Next</button></div>`;
 }
 function rebuild() {
-  const L = c3(),
-    k = JSON.stringify(L) + wkey();
+  const look = c3(),
+    k = JSON.stringify(look) + wkey();
   if (k === pk && P) return;
   pk = k;
-  dress(lookCh(L));
+  dress(lookCh(look));
 }
 function frame(dt) {
-  const H = G.height,
+  const height = G.height,
     mv = !!moveKeys(),
     want = TABS[tab].head ? (mv ? 1.32 : 1) : 0;
   zoom += (want - zoom) * Math.min(1, dt * 6);
   if (mv && !drag) yaw += (0 - yaw) * Math.min(1, dt * 8); // moving face parts: face the player
   const fz = Math.max(0, zoom - 1) / 0.32,
-    cy = H * (0.56 + 0.21 * zoom) - H * 0.085 * fz,
-    dist = H * (2.35 - 1.05 * zoom) * (1 - (window.shopFaceZoom ?? 0.055) * (1 - Math.min(1, zoom))); // a closer look at the face for moving its parts
-  const cy2 = cy + H * (window.shopFaceDrop || 0) * (1 - Math.min(1, zoom));
-  cam.position.set(0, cy2 + H * 0.04, dist);
+    cy = height * (0.56 + 0.21 * zoom) - height * 0.085 * fz,
+    dist = height * (2.35 - 1.05 * zoom) * (1 - (window.shopFaceZoom ?? 0.055) * (1 - Math.min(1, zoom))); // a closer look at the face for moving its parts
+  const cy2 = cy + height * (window.shopFaceDrop || 0) * (1 - Math.min(1, zoom));
+  cam.position.set(0, cy2 + height * 0.04, dist);
   cam.lookAt(0, cy2, 0);
 }
 function loop(t) {
   raf = 0;
-  const cv = document.querySelector('#chx.m3 .maker-c');
-  if (!cv || !P) return;
-  if (R.domElement !== cv) return;
+  const element = document.querySelector('#chx.m3 .maker-c');
+  if (!element || !P) return;
+  if (R.domElement !== element) return;
   const dt = Math.min(0.05, (t - (last || t)) / 1000);
   last = t;
   if (R.firstFrame) {
@@ -1401,8 +1409,8 @@ function loop(t) {
       }
     };
     try {
-      const w = cv.clientWidth | 0,
-        h = cv.clientHeight | 0;
+      const w = element.clientWidth | 0,
+        h = element.clientHeight | 0;
       if (w && h) {
         R.setSize(w, h, false);
         cam.aspect = w / h;
@@ -1433,9 +1441,9 @@ function loop(t) {
   P.root.rotation.y = yaw;
   P.update(dt);
   frame(dt);
-  const w = cv.clientWidth | 0,
-    h = cv.clientHeight | 0;
-  if (w && h && (cv.width !== w * R.getPixelRatio() || cv.height !== h * R.getPixelRatio())) {
+  const w = element.clientWidth | 0,
+    h = element.clientHeight | 0;
+  if (w && h && (element.width !== w * R.getPixelRatio() || element.height !== h * R.getPixelRatio())) {
     R.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
@@ -1444,105 +1452,105 @@ function loop(t) {
   raf = requestAnimationFrame(loop);
 }
 function stage() {
-  const cv = document.querySelector('#chx.m3 .maker-c');
-  if (!cv) return;
-  const T = G.T;
-  if (!R || R.domElement !== cv) {
+  const element = document.querySelector('#chx.m3 .maker-c');
+  if (!element) return;
+  const THREE = G.T;
+  if (!R || R.domElement !== element) {
     if (R) attempt(() => R.dispose());
-    R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    R = new THREE.WebGLRenderer({ canvas: element, antialias: true, alpha: true });
     R.debug.checkShaderErrors = false;
     R.firstFrame = 1;
-    R.outputColorSpace = T.SRGBColorSpace;
+    R.outputColorSpace = THREE.SRGBColorSpace;
     R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   }
   if (!sc) {
-    sc = new T.Scene();
+    sc = new THREE.Scene();
     G.lights(sc);
-    cam = new T.PerspectiveCamera(30, 1, 0.05, 50);
+    cam = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
   }
   rebuild();
   if (!raf) {
     last = 0;
     raf = requestAnimationFrame(loop);
   }
-  if (!cv.dataset.m3) {
-    cv.dataset.m3 = 1;
+  if (!element.dataset.m3) {
+    element.dataset.m3 = 1;
     const pts = new Map();
     let pin = null;
-    cv.addEventListener('pointerdown', e => {
-      pts.set(e.pointerId, [e.clientX, e.clientY]);
-      cv.setPointerCapture(e.pointerId);
+    element.addEventListener('pointerdown', event => {
+      pts.set(event.pointerId, [event.clientX, event.clientY]);
+      element.setPointerCapture(event.pointerId);
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 };
         drag = null;
-      } else ((yawT = null), (drag = { x: e.clientX, y: e.clientY, y0: yaw, ax: 0, ay: 0 }));
+      } else ((yawT = null), (drag = { x: event.clientX, y: event.clientY, y0: yaw, ax: 0, ay: 0 }));
     });
-    cv.addEventListener('pointermove', e => {
-      if (!pts.has(e.pointerId)) return;
-      pts.set(e.pointerId, [e.clientX, e.clientY]);
-      const K = moveKeys();
-      if (pin && pts.size === 2 && K) {
-        const kS = K.find(k => /Size$/.test(k));
+    element.addEventListener('pointermove', event => {
+      if (!pts.has(event.pointerId)) return;
+      pts.set(event.pointerId, [event.clientX, event.clientY]);
+      const keys = moveKeys();
+      if (pin && pts.size === 2 && keys) {
+        const key = keys.find(k => /Size$/.test(k));
         const [a, b] = [...pts.values()],
-          d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (kS) {
-          if (d > pin.d * 1.13) {
-            step(kS, 1);
-            pin.d = d;
-          } else if (d < pin.d / 1.13) {
-            step(kS, -1);
-            pin.d = d;
+          distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (key) {
+          if (distance > pin.d * 1.13) {
+            step(key, 1);
+            pin.d = distance;
+          } else if (distance < pin.d / 1.13) {
+            step(key, -1);
+            pin.d = distance;
           }
         }
         return;
       }
       if (!drag) return;
-      if (!K) {
-        yaw = drag.y0 + (e.clientX - drag.x) * 0.012;
+      if (!keys) {
+        yaw = drag.y0 + (event.clientX - drag.x) * 0.012;
         return;
       }
-      const kY = K.find(k => /Y$/.test(k)),
-        kG = K.find(k => /Gap$/.test(k)),
+      const key = keys.find(k => /Y$/.test(k)),
+        kG = keys.find(k => /Gap$/.test(k)),
         S = 16; // one step per 16 px of finger travel
-      const dy = drag.y - e.clientY,
-        dx = e.clientX - drag.x;
-      if (kY)
+      const dy = drag.y - event.clientY,
+        dx = event.clientX - drag.x;
+      if (key)
         while (Math.abs(dy - drag.ay) >= S) {
           const s = Math.sign(dy - drag.ay);
           drag.ay += s * S;
-          step(kY, s);
+          step(key, s);
         }
       if (kG)
         while (Math.abs(dx - drag.ax) >= S) {
           const s = Math.sign(dx - drag.ax);
           drag.ax += s * S;
-          step(kG, s * (drag.x < cv.getBoundingClientRect().left + cv.clientWidth / 2 ? -1 : 1));
+          step(kG, s * (drag.x < element.getBoundingClientRect().left + element.clientWidth / 2 ? -1 : 1));
         }
     }); // pull away from the middle = apart
-    const up = e => {
-      pts.delete(e.pointerId);
+    const onRelease = event => {
+      pts.delete(event.pointerId);
       if (pts.size < 2) pin = null;
       if (!pts.size) drag = null;
       backLbl();
     };
-    cv.addEventListener('pointerup', up);
-    cv.addEventListener('pointercancel', up);
+    element.addEventListener('pointerup', onRelease);
+    element.addEventListener('pointercancel', onRelease);
   }
 }
 function sticky() {
-  const x = document.querySelector('#chx.m3');
-  if (!x) return;
-  x.classList.toggle('maker-hd', !!TABS[tab].head);
+  const element = document.querySelector('#chx.m3');
+  if (!element) return;
+  element.classList.toggle('maker-hd', !!TABS[tab].head);
   let t = 0;
   for (const e of document.elementsFromPoint(innerWidth / 2, 3)) {
-    if (x.contains(e)) continue;
-    const cs = getComputedStyle(e),
-      r = e.getBoundingClientRect();
-    if ((cs.position === 'sticky' || cs.position === 'fixed') && r.top <= 3 && r.height < innerHeight / 3)
-      t = Math.max(t, r.bottom);
+    if (element.contains(e)) continue;
+    const style = getComputedStyle(e),
+      rect = e.getBoundingClientRect();
+    if ((style.position === 'sticky' || style.position === 'fixed') && rect.top <= 3 && rect.height < innerHeight / 3)
+      t = Math.max(t, rect.bottom);
   }
-  x.style.setProperty('--maker-top', Math.round(t) + 'px');
+  element.style.setProperty('--maker-top', Math.round(t) + 'px');
 }
 
 // Character maker: choose something, and keep it
@@ -1555,17 +1563,17 @@ function repanel() {
 }
 function dirty() {
   E().dirty = true;
-  const sv = document.querySelector('[data-act=ch-save]');
-  if (sv) {
-    sv.disabled = false;
-    sv.textContent = 'Save';
+  const element = document.querySelector('[data-act=ch-save]');
+  if (element) {
+    element.disabled = false;
+    element.textContent = 'Save';
   }
 }
 function set(k, v) {
-  const L = c3();
+  const look = c3();
   hist.push(snap());
   if (hist.length > 60) hist.shift();
-  L[k] = v;
+  look[k] = v;
   dirty();
   if (OFF[k] && wornIn(OFF[k])) {
     const d = E().d;
@@ -1585,67 +1593,67 @@ function rand() {
 }
 
 // Character maker: taps
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('#chx.m3 button');
-  if (!b || !G) return;
-  const ds = b.dataset;
-  if (ds.makerTab) {
-    goTab(ds.makerTab);
+document.addEventListener('click', event => {
+  const button = event.target.closest && event.target.closest('#chx.m3 button');
+  if (!button || !G) return;
+  const dataset = button.dataset;
+  if (dataset.makerTab) {
+    goTab(dataset.makerTab);
     return;
   }
-  if (ds.makerNext) {
+  if (dataset.makerNext) {
     goNext();
     return;
   }
-  if (ds.makerBack) {
+  if (dataset.makerBack) {
     yawT = Math.abs(yaw) > 1.5 ? 0 : Math.PI;
     backLbl();
     return;
   }
-  if (ds.makerReady) {
-    wearReady(+ds.makerReady);
+  if (dataset.makerReady) {
+    wearReady(+dataset.makerReady);
     return;
   }
-  if (ds.makerK) {
-    set(ds.makerK, ds.makerV);
+  if (dataset.makerK) {
+    set(dataset.makerK, dataset.makerV);
     return;
   }
-  if (ds.makerW) {
-    wearSet(ds.makerW, ds.makerWid);
+  if (dataset.makerW) {
+    wearSet(dataset.makerW, dataset.makerWid);
     return;
   }
-  if (ds.makerTog) {
-    const L = c3(),
-      t = { blush: [0.45, 0], lashes: [true, false] }[ds.makerTog];
-    set(ds.makerTog, L[ds.makerTog] ? t[1] : t[0]);
+  if (dataset.makerTog) {
+    const look = c3(),
+      t = { blush: [0.45, 0], lashes: [true, false] }[dataset.makerTog];
+    set(dataset.makerTog, look[dataset.makerTog] ? t[1] : t[0]);
     return;
   }
-  if (ds.makerPv) {
-    if (e.detail === 0) step(ds.makerPv, +ds.makerD);
+  if (dataset.makerPv) {
+    if (event.detail === 0) step(dataset.makerPv, +dataset.makerD);
     return;
   }
-  if (ds.makerMv) {
-    const L = c3(),
-      r = (G.FMR || {})[ds.makerMv] || 4,
-      v = Math.max(-r, Math.min(r, Math.round(+L[ds.makerMv] || 0) + +ds.makerD));
-    set(ds.makerMv, v);
+  if (dataset.makerMv) {
+    const look = c3(),
+      r = (G.FMR || {})[dataset.makerMv] || 4,
+      v = Math.max(-r, Math.min(r, Math.round(+look[dataset.makerMv] || 0) + +dataset.makerD));
+    set(dataset.makerMv, v);
     return;
   }
-  if (ds.makerMvreset) {
-    const L = c3();
+  if (dataset.makerMvreset) {
+    const look = c3();
     hist.push(snap());
-    for (const k of ds.makerMvreset.split(',')) delete L[k];
+    for (const k of dataset.makerMvreset.split(',')) delete look[k];
     dirty();
     rebuild();
     repanel();
     repads();
     return;
   }
-  if (ds.makerRand) {
+  if (dataset.makerRand) {
     rand();
     return;
   }
-  if (ds.makerUndo) {
+  if (dataset.makerUndo) {
     undo();
   }
 });
@@ -1679,10 +1687,10 @@ window.CharacterModel = {
   },
   col(c) {
     if (!G || !E().d) return;
-    const L = c3(),
+    const look = c3(),
       O = G.OPT.topcol;
     let best = null,
-      bd = 1e9;
+      nearest = 1e9;
     const rgb = h => {
         const n = parseInt(String(h).replace('#', ''), 16) || 0;
         return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -1691,13 +1699,13 @@ window.CharacterModel = {
     for (const k in O) {
       const q = rgb(O[k]),
         dd = (a[0] - q[0]) ** 2 + (a[1] - q[1]) ** 2 + (a[2] - q[2]) ** 2;
-      if (dd < bd) {
-        bd = dd;
+      if (dd < nearest) {
+        nearest = dd;
         best = k;
       }
     }
     if (best) {
-      L.topcol = best;
+      look.topcol = best;
       rebuild();
       repanel();
     }

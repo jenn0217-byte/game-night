@@ -9,10 +9,10 @@
 window.Figures = (() => {
   const C = {};
   function mk(s) {
-    const i = new Image();
-    i.src =
+    const image = new Image();
+    image.src =
       'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace('<svg ', '<svg width="344" height="388" '));
-    return i;
+    return image;
   }
   function data(pid) {
     let ch;
@@ -50,281 +50,297 @@ window.Figures = (() => {
       return h;
     }
   };
-  function draw(c, pid, x, y, hgt, o = {}) {
-    const d = data(pid);
-    if (!d) return;
+  function draw(ctx, pid, x, y, hgt, options = {}) {
+    const shape = data(pid);
+    if (!shape) return;
     const s = hgt / 312,
-      b = d.b,
-      h = d.h,
-      T1 = 180,
-      T2 = T1 + 66 * h,
-      L2 = T2 + (o.mii ? 74 : 50) * h,
-      sx = (o.mii ? 30 : 34) * b,
-      wx = (o.mii ? 27 : 30) * b,
-      back = o.view === 'back',
-      HK = o.mii ? 0.64 : 1;
-    c.save();
-    c.translate(x, y - (o.jump || 0));
-    c.scale(s, s);
-    c.translate(-100, o.mii ? -(L2 + 4) : -308);
-    c.fillStyle = 'rgba(0,0,0,.18)';
-    c.beginPath();
-    c.ellipse(100, L2 + 10 + (o.jump || 0) / s, 50 * b, 8, 0, 0, 7);
-    c.fill();
-    if (o.lean) {
-      c.translate(100, L2);
-      c.rotate(o.lean);
-      c.translate(-100, -L2);
+      build = shape.b,
+      height = shape.h,
+      shoulderY = 180,
+      hipY = shoulderY + 66 * height,
+      footY = hipY + (options.mii ? 74 : 50) * height,
+      sx = (options.mii ? 30 : 34) * build,
+      wx = (options.mii ? 27 : 30) * build,
+      back = options.view === 'back',
+      HK = options.mii ? 0.64 : 1;
+    ctx.save();
+    ctx.translate(x, y - (options.jump || 0));
+    ctx.scale(s, s);
+    ctx.translate(-100, options.mii ? -(footY + 4) : -308);
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.beginPath();
+    ctx.ellipse(100, footY + 10 + (options.jump || 0) / s, 50 * build, 8, 0, 0, 7);
+    ctx.fill();
+    if (options.lean) {
+      ctx.translate(100, footY);
+      ctx.rotate(options.lean);
+      ctx.translate(-100, -footY);
     }
-    const sp = (o.spread || 0) + (o.crouch || 0) * 14,
-      lf = o.lift || [0, 0],
-      dress = d.top === 6,
-      bot = dress ? 2 : d.bot,
-      bc = o.pants || (dress ? d.shirt : d.pants),
-      cr = (o.crouch || 0) * (L2 - T2) * 0.62;
+    const spread = (options.spread || 0) + (options.crouch || 0) * 14,
+      lift = options.lift || [0, 0],
+      dress = shape.top === 6,
+      bot = dress ? 2 : shape.bot,
+      pants = options.pants || (dress ? shape.shirt : shape.pants),
+      cr = (options.crouch || 0) * (footY - hipY) * 0.62;
     const leg = (xx, fill, y0, y1) => {
       y0 = Math.min(y0 + cr, y1 - 14);
-      c.fillStyle = fill;
-      c.beginPath();
-      c.roundRect(xx, y0, 19 * b, y1 - y0, 8);
-      c.fill();
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.roundRect(xx, y0, 19 * build, y1 - y0, 8);
+      ctx.fill();
     };
-    const side = o.view === 'side';
+    const side = options.view === 'side';
     if (side) {
-      const lw = 17 * b;
+      const legWidth = 17 * build;
       for (const [k, dx] of [
-        [0, -(8 + sp)],
-        [1, 6 + sp],
+        [0, -(8 + spread)],
+        [1, 6 + spread],
       ]) {
-        const lx = 100 + dx - lw / 2,
-          ly = lf[k],
-          y0 = T2 - 8 - ly + cr,
-          y1 = L2 + 2 - ly;
-        c.fillStyle = bc;
-        c.beginPath();
-        c.roundRect(lx, y0, lw, y1 - y0, 7);
-        c.fill();
-        if (o.pin) {
-          c.save();
-          c.beginPath();
-          c.roundRect(lx, y0, lw, y1 - y0, 7);
-          c.clip();
-          c.strokeStyle = o.pin;
-          c.lineWidth = 2.2;
-          for (let xx = lx + 3; xx < lx + lw; xx += 5) {
-            c.beginPath();
-            c.moveTo(xx, y0);
-            c.lineTo(xx, y1);
-            c.stroke();
+        const lx = 100 + dx - legWidth / 2,
+          ly = lift[k],
+          y0 = hipY - 8 - ly + cr,
+          y1 = footY + 2 - ly;
+        ctx.fillStyle = pants;
+        ctx.beginPath();
+        ctx.roundRect(lx, y0, legWidth, y1 - y0, 7);
+        ctx.fill();
+        if (options.pin) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(lx, y0, legWidth, y1 - y0, 7);
+          ctx.clip();
+          ctx.strokeStyle = options.pin;
+          ctx.lineWidth = 2.2;
+          for (let xx = lx + 3; xx < lx + legWidth; xx += 5) {
+            ctx.beginPath();
+            ctx.moveTo(xx, y0);
+            ctx.lineTo(xx, y1);
+            ctx.stroke();
           }
-          c.restore();
+          ctx.restore();
         }
-        c.fillStyle = o.shoe || d.shoe;
-        c.beginPath();
-        c.ellipse(lx + lw / 2 + 7, L2 + 3 - ly, 17 * b, 8, 0, 0, 7);
-        c.fill();
-        c.fillStyle = 'rgba(0,0,0,.35)';
-        c.fillRect(lx + lw / 2 - 9, L2 + 8 - ly, 32 * b, 3);
+        ctx.fillStyle = options.shoe || shape.shoe;
+        ctx.beginPath();
+        ctx.ellipse(lx + legWidth / 2 + 7, footY + 3 - ly, 17 * build, 8, 0, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.35)';
+        ctx.fillRect(lx + legWidth / 2 - 9, footY + 8 - ly, 32 * build, 3);
       }
     } else
       for (const [k, s2] of [
         [0, -1],
         [1, 1],
       ]) {
-        const lx = s2 < 0 ? 100 - 22 * b - sp : 100 + 3 * b + sp,
-          ly = lf[k];
-        if (bot === 0) leg(lx, bc, T2 - 6 - ly, L2 + 2 - ly);
+        const lx = s2 < 0 ? 100 - 22 * build - spread : 100 + 3 * build + spread,
+          ly = lift[k];
+        if (bot === 0) leg(lx, pants, hipY - 6 - ly, footY + 2 - ly);
         else {
-          leg(lx, d.skin, T2 - 6 - ly, L2 + 2 - ly);
-          if (bot === 1) leg(lx, bc, T2 - 6 - ly, T2 + 20 * h - ly);
+          leg(lx, shape.skin, hipY - 6 - ly, footY + 2 - ly);
+          if (bot === 1) leg(lx, pants, hipY - 6 - ly, hipY + 20 * height - ly);
         }
-        if (o.socks) {
-          c.fillStyle = o.socks;
-          c.fillRect(lx, L2 - 20 - ly, 19 * b, 20);
-          c.fillStyle = 'rgba(255,255,255,.85)';
-          c.fillRect(lx, L2 - 14 - ly, 19 * b, 3);
+        if (options.socks) {
+          ctx.fillStyle = options.socks;
+          ctx.fillRect(lx, footY - 20 - ly, 19 * build, 20);
+          ctx.fillStyle = 'rgba(255,255,255,.85)';
+          ctx.fillRect(lx, footY - 14 - ly, 19 * build, 3);
         }
-        c.fillStyle = d.shoe;
-        c.beginPath();
-        c.ellipse(lx + 9.5 * b, L2 + 3 - ly, 14 * b, 7, 0, 0, 7);
-        c.fill();
+        ctx.fillStyle = shape.shoe;
+        ctx.beginPath();
+        ctx.ellipse(lx + 9.5 * build, footY + 3 - ly, 14 * build, 7, 0, 0, 7);
+        ctx.fill();
       }
     if (bot === 2) {
-      c.fillStyle = bc;
-      c.beginPath();
-      c.moveTo(100 - wx - sp * 0.5, T2 - 8);
-      c.lineTo(100 + wx + sp * 0.5, T2 - 8);
-      c.lineTo(100 + wx + 12 + sp, T2 + (dress ? 30 : 22) * h);
-      c.quadraticCurveTo(100, T2 + (dress ? 36 : 28) * h, 100 - wx - 12 - sp, T2 + (dress ? 30 : 22) * h);
-      c.closePath();
-      c.fill();
+      ctx.fillStyle = pants;
+      ctx.beginPath();
+      ctx.moveTo(100 - wx - spread * 0.5, hipY - 8);
+      ctx.lineTo(100 + wx + spread * 0.5, hipY - 8);
+      ctx.lineTo(100 + wx + 12 + spread, hipY + (dress ? 30 : 22) * height);
+      ctx.quadraticCurveTo(
+        100,
+        hipY + (dress ? 36 : 28) * height,
+        100 - wx - 12 - spread,
+        hipY + (dress ? 30 : 22) * height,
+      );
+      ctx.closePath();
+      ctx.fill();
     }
-    if (cr) c.translate(0, cr);
-    if (o.behind) o.behind(c);
-    const tw = o.twist || 0;
-    c.fillStyle = o.shirt || (d.top === 4 ? d.shirt2 : d.shirt);
+    if (cr) ctx.translate(0, cr);
+    if (options.behind) options.behind(ctx);
+    const twist = options.twist || 0;
+    ctx.fillStyle = options.shirt || (shape.top === 4 ? shape.shirt2 : shape.shirt);
     if (side) {
-      c.beginPath();
-      c.roundRect(100 - 22 * b + tw, T1 - 6, 44 * b, T2 - T1 + 10, 16);
-      c.fill();
+      ctx.beginPath();
+      ctx.roundRect(100 - 22 * build + twist, shoulderY - 6, 44 * build, hipY - shoulderY + 10, 16);
+      ctx.fill();
     } else {
-      c.beginPath();
-      c.moveTo(100 - sx + tw, T1 + 8);
-      c.quadraticCurveTo(100 - sx + tw, T1 - 4, 100 + tw, T1 - 4);
-      c.quadraticCurveTo(100 + sx + tw, T1 - 4, 100 + sx + tw, T1 + 8);
-      c.lineTo(100 + wx, T2);
-      c.quadraticCurveTo(100, T2 + 8, 100 - wx, T2);
-      c.closePath();
-      c.fill();
+      ctx.beginPath();
+      ctx.moveTo(100 - sx + twist, shoulderY + 8);
+      ctx.quadraticCurveTo(100 - sx + twist, shoulderY - 4, 100 + twist, shoulderY - 4);
+      ctx.quadraticCurveTo(100 + sx + twist, shoulderY - 4, 100 + sx + twist, shoulderY + 8);
+      ctx.lineTo(100 + wx, hipY);
+      ctx.quadraticCurveTo(100, hipY + 8, 100 - wx, hipY);
+      ctx.closePath();
+      ctx.fill();
     }
-    if (d.top === 2) {
-      c.fillStyle = d.shirt2;
-      for (const yy of [24, 42]) c.fillRect(100 - wx - 2, T1 + yy * h, 2 * wx + 4, 10 * h);
+    if (shape.top === 2) {
+      ctx.fillStyle = shape.shirt2;
+      for (const yy of [24, 42]) ctx.fillRect(100 - wx - 2, shoulderY + yy * height, 2 * wx + 4, 10 * height);
     }
-    if (back && d.top === 1) {
-      c.fillStyle = 'rgba(0,0,0,.12)';
-      c.beginPath();
-      c.ellipse(100 + tw, T1 + 6, 26 * b, 12, 0, 0, Math.PI);
-      c.fill();
+    if (back && shape.top === 1) {
+      ctx.fillStyle = 'rgba(0,0,0,.12)';
+      ctx.beginPath();
+      ctx.ellipse(100 + twist, shoulderY + 6, 26 * build, 12, 0, 0, Math.PI);
+      ctx.fill();
     }
-    const H0 = o.hands ||
+    const hands = options.hands ||
         (side
           ? [
               [118, 226],
               [124, 232],
             ]
           : null) || [
-          [100 - sx - 10, T1 + 56 * h],
-          [100 + sx + 10, T1 + 56 * h],
+          [100 - sx - 10, shoulderY + 56 * height],
+          [100 + sx + 10, shoulderY + 56 * height],
         ],
-      sl = o.shirt || (d.top === 4 ? d.skin : d.top === 7 ? d.shirt2 : d.shirt);
+      shirt = options.shirt || (shape.top === 4 ? shape.skin : shape.top === 7 ? shape.shirt2 : shape.shirt);
     const arms = () => {
       for (const [k, s2] of [
         [0, -1],
         [1, 1],
       ]) {
-        const [x1, y1] = H0[k];
-        if (o.arms) {
-          const x0 = 100 + s2 * (sx - 4) + tw,
-            y0 = T1 + 10;
-          c.strokeStyle = sl;
-          c.lineWidth = 16 * b;
-          c.lineCap = 'round';
-          c.beginPath();
-          c.moveTo(x0, y0);
-          c.lineTo(x1, y1);
-          c.stroke();
+        const [x1, y1] = hands[k];
+        if (options.arms) {
+          const x0 = 100 + s2 * (sx - 4) + twist,
+            y0 = shoulderY + 10;
+          ctx.strokeStyle = shirt;
+          ctx.lineWidth = 16 * build;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
         }
-        const r = o.handR || 13,
-          g = c.createRadialGradient(x1 - r * 0.35, y1 - r * 0.4, r * 0.15, x1, y1, r);
-        g.addColorStop(0, '#fff');
-        g.addColorStop(0.25, (o.handShirt ? o.shirt || d.shirt : o.handCol) || d.skin);
-        g.addColorStop(1, shadeHex((o.handShirt ? o.shirt || d.shirt : o.handCol) || d.skin, -0.22));
-        c.fillStyle = g;
-        c.beginPath();
-        c.arc(x1, y1, r, 0, 7);
-        c.fill();
-        c.strokeStyle = 'rgba(0,0,0,.18)';
-        c.lineWidth = 1.5;
-        c.stroke();
-        if (o.mitt && k === o.mitt[0]) {
-          c.fillStyle = '#8B4F22';
-          c.beginPath();
-          c.ellipse(x1, y1, 22, 24, 0, 0, 7);
-          c.fill();
-          c.fillStyle = '#5E3214';
-          c.beginPath();
-          c.ellipse(x1, y1 + 2, 12, 13, 0, 0, 7);
-          c.fill();
-          c.strokeStyle = '#3A1E0A';
-          c.lineWidth = 2;
-          c.beginPath();
-          c.ellipse(x1, y1, 22, 24, 0, 0, 7);
-          c.stroke();
+        const r = options.handR || 13,
+          gradient = ctx.createRadialGradient(x1 - r * 0.35, y1 - r * 0.4, r * 0.15, x1, y1, r);
+        gradient.addColorStop(0, '#fff');
+        gradient.addColorStop(0.25, (options.handShirt ? options.shirt || shape.shirt : options.handCol) || shape.skin);
+        gradient.addColorStop(
+          1,
+          shadeHex((options.handShirt ? options.shirt || shape.shirt : options.handCol) || shape.skin, -0.22),
+        );
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x1, y1, r, 0, 7);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.18)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (options.mitt && k === options.mitt[0]) {
+          ctx.fillStyle = '#8B4F22';
+          ctx.beginPath();
+          ctx.ellipse(x1, y1, 22, 24, 0, 0, 7);
+          ctx.fill();
+          ctx.fillStyle = '#5E3214';
+          ctx.beginPath();
+          ctx.ellipse(x1, y1 + 2, 12, 13, 0, 0, 7);
+          ctx.fill();
+          ctx.strokeStyle = '#3A1E0A';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(x1, y1, 22, 24, 0, 0, 7);
+          ctx.stroke();
         }
       }
     };
     if (!back && !side) arms();
-    if (!(o.mii && back && o.helmet)) {
-      c.fillStyle = d.neck;
-      c.fillRect(90 + tw * 0.5, T1 - 14, 20, 18);
+    if (!(options.mii && back && options.helmet)) {
+      ctx.fillStyle = shape.neck;
+      ctx.fillRect(90 + twist * 0.5, shoulderY - 14, 20, 18);
     }
-    c.save();
+    ctx.save();
     if (HK !== 1) {
-      c.translate(100 + tw * 0.6, side ? T1 + 2 : T1 + 24);
-      c.scale(HK, HK * (o.egg || 1));
-      c.translate(-100 - tw * 0.6, -(T1 - 6));
+      ctx.translate(100 + twist * 0.6, side ? shoulderY + 2 : shoulderY + 24);
+      ctx.scale(HK, HK * (options.egg || 1));
+      ctx.translate(-100 - twist * 0.6, -(shoulderY - 6));
     }
     const im =
-      back || side ? d.B : o.mood === 'cheer' ? d.Ch : o.mood === 'sad' ? d.Sd : o.mood === 'angry' ? d.An : d.F;
-    const helm = back && o.helmet && o.mii;
+      back || side
+        ? shape.B
+        : options.mood === 'cheer'
+          ? shape.Ch
+          : options.mood === 'sad'
+            ? shape.Sd
+            : options.mood === 'angry'
+              ? shape.An
+              : shape.F;
+    const helm = back && options.helmet && options.mii;
     if (helm) {
-      c.save();
-      c.translate(100 + tw * 0.6, 112 + (o.headDy || 0));
-      c.translate(-100, -112);
-      c.fillStyle = d.skin;
+      ctx.save();
+      ctx.translate(100 + twist * 0.6, 112 + (options.headDy || 0));
+      ctx.translate(-100, -112);
+      ctx.fillStyle = shape.skin;
       for (const ex of [34, 166]) {
-        c.beginPath();
-        c.arc(ex, 124, 13, 0, 7);
-        c.fill();
+        ctx.beginPath();
+        ctx.arc(ex, 124, 13, 0, 7);
+        ctx.fill();
       }
-      c.beginPath();
-      c.ellipse(100, 140, 34, 12, 0, 0, 7);
-      c.fill();
-      if (d.hb > 0) {
-        c.fillStyle = shadeHex(d.hair, -0.1);
-        c.beginPath();
-        c.roundRect(60, 126, 80, d.hb >= 2 ? 44 : 30, 16);
-        c.fill();
+      ctx.beginPath();
+      ctx.ellipse(100, 140, 34, 12, 0, 0, 7);
+      ctx.fill();
+      if (shape.hb > 0) {
+        ctx.fillStyle = shadeHex(shape.hair, -0.1);
+        ctx.beginPath();
+        ctx.roundRect(60, 126, 80, shape.hb >= 2 ? 44 : 30, 16);
+        ctx.fill();
       }
-      c.restore();
+      ctx.restore();
     } else {
-      c.save();
-      c.translate(100 + tw * 0.6, 112 + (o.headDy || 0));
-      if (o.headTilt) c.rotate(o.headTilt);
-      c.translate(-100, -112);
-      if (ok(im)) c.drawImage(im, 14, 2, 172, 194);
-      c.restore();
+      ctx.save();
+      ctx.translate(100 + twist * 0.6, 112 + (options.headDy || 0));
+      if (options.headTilt) ctx.rotate(options.headTilt);
+      ctx.translate(-100, -112);
+      if (ok(im)) ctx.drawImage(im, 14, 2, 172, 194);
+      ctx.restore();
     }
-    if (back && o.helmet) {
-      const hc = o.helmet;
-      c.save();
-      c.translate(100 + tw * 0.6, 112 + (o.headDy || 0));
-      c.translate(-100, -112);
-      const g = c.createLinearGradient(40, 30, 160, 130);
-      g.addColorStop(0, shadeHex(hc, 0.35));
-      g.addColorStop(0.5, hc);
-      g.addColorStop(1, shadeHex(hc, -0.3));
-      c.fillStyle = g;
-      c.beginPath();
-      c.moveTo(30, 130);
-      c.quadraticCurveTo(26, 26, 100, 24);
-      c.quadraticCurveTo(174, 26, 170, 130);
-      c.quadraticCurveTo(100, 146, 30, 130);
-      c.closePath();
-      c.fill();
-      c.beginPath();
-      c.moveTo(148, 96);
-      c.quadraticCurveTo(178, 104, 172, 146);
-      c.quadraticCurveTo(156, 150, 146, 128);
-      c.closePath();
-      c.fill();
-      c.fillStyle = 'rgba(255,255,255,.35)';
-      c.beginPath();
-      c.ellipse(78, 56, 22, 10, -0.4, 0, 7);
-      c.fill();
-      c.strokeStyle = shadeHex(hc, -0.4);
-      c.lineWidth = 2;
-      c.beginPath();
-      c.moveTo(32, 124);
-      c.quadraticCurveTo(100, 138, 168, 124);
-      c.stroke();
-      c.restore();
+    if (back && options.helmet) {
+      const helmet = options.helmet;
+      ctx.save();
+      ctx.translate(100 + twist * 0.6, 112 + (options.headDy || 0));
+      ctx.translate(-100, -112);
+      const gradient = ctx.createLinearGradient(40, 30, 160, 130);
+      gradient.addColorStop(0, shadeHex(helmet, 0.35));
+      gradient.addColorStop(0.5, helmet);
+      gradient.addColorStop(1, shadeHex(helmet, -0.3));
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(30, 130);
+      ctx.quadraticCurveTo(26, 26, 100, 24);
+      ctx.quadraticCurveTo(174, 26, 170, 130);
+      ctx.quadraticCurveTo(100, 146, 30, 130);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(148, 96);
+      ctx.quadraticCurveTo(178, 104, 172, 146);
+      ctx.quadraticCurveTo(156, 150, 146, 128);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.beginPath();
+      ctx.ellipse(78, 56, 22, 10, -0.4, 0, 7);
+      ctx.fill();
+      ctx.strokeStyle = shadeHex(helmet, -0.4);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(32, 124);
+      ctx.quadraticCurveTo(100, 138, 168, 124);
+      ctx.stroke();
+      ctx.restore();
     }
-    c.restore();
+    ctx.restore();
     if (back || side) arms();
-    if (o.front) o.front(c);
-    c.restore();
+    if (options.front) options.front(ctx);
+    ctx.restore();
   }
   return { draw, data };
 })();

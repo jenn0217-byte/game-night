@@ -1,108 +1,108 @@
 /* shell: the Undo bar takes the cleared row's place on Home */
 (() => {
-  let A = null; // {id,next,prev,h,t} for the row that was just cleared on Home
+  let entry = null; // {id,next,prev,h,t} for the row that was just cleared on Home
   const rowOf = id => {
     try {
-      const m = document.querySelector(`#view .rmain[data-act=open][data-id="${id}"]`);
-      return m ? m.closest('.rcard') || m.parentElement : null;
+      const element = document.querySelector(`#view .rmain[data-act=open][data-id="${id}"]`);
+      return element ? element.closest('.rcard') || element.parentElement : null;
     } catch (_) {
       return null;
     }
   };
-  const idOf = r => {
-    const m = r && r.querySelector('.rmain[data-act=open][data-id]');
-    return m ? m.dataset.id : null;
+  const idOf = element => {
+    const box = element && element.querySelector('.rmain[data-act=open][data-id]');
+    return box ? box.dataset.id : null;
   };
   document.addEventListener(
     'click',
-    e => {
+    event => {
       try {
-        const b = e.target && e.target.closest && e.target.closest('[data-act=archive]');
-        if (!b || b.disabled || !b.dataset.id || route.screen !== 'home') return;
-        const r = b.closest('.rcard');
-        if (!r || !r.parentElement) {
-          A = null;
+        const button = event.target && event.target.closest && event.target.closest('[data-act=archive]');
+        if (!button || button.disabled || !button.dataset.id || route.screen !== 'home') return;
+        const element = button.closest('.rcard');
+        if (!element || !element.parentElement) {
+          entry = null;
           return;
         }
-        A = {
-          id: b.dataset.id,
-          next: idOf(r.nextElementSibling),
-          prev: idOf(r.previousElementSibling),
-          h: Math.round(r.getBoundingClientRect().height),
+        entry = {
+          id: button.dataset.id,
+          next: idOf(element.nextElementSibling),
+          prev: idOf(element.previousElementSibling),
+          h: Math.round(element.getBoundingClientRect().height),
           t: performance.now(),
         };
       } catch (_) {
-        A = null;
+        entry = null;
       }
     },
     true,
   );
-  function place(el) {
-    if (!A || !el || route.screen !== 'home') return false;
-    const v = document.getElementById('view');
-    if (!v) return false;
+  function place(element) {
+    if (!entry || !element || route.screen !== 'home') return false;
+    const view = document.getElementById('view');
+    if (!view) return false;
     let at = null,
       before = true;
-    const n = A.next && rowOf(A.next),
-      p = A.prev && rowOf(A.prev);
-    if (n) at = n;
+    const row = entry.next && rowOf(entry.next),
+      p = entry.prev && rowOf(entry.prev);
+    if (row) at = row;
     else if (p) {
       at = p;
       before = false;
     } else return false;
-    el.classList.add('inl');
-    el.style.minHeight = Math.max(56, A.h) + 'px';
-    el.style.bottom = '';
+    element.classList.add('inl');
+    element.style.minHeight = Math.max(56, entry.h) + 'px';
+    element.style.bottom = '';
     if (before) {
-      if (at.previousElementSibling !== el) at.parentElement.insertBefore(el, at);
-    } else if (at.nextElementSibling !== el) at.parentElement.insertBefore(el, at.nextSibling);
+      if (at.previousElementSibling !== element) at.parentElement.insertBefore(element, at);
+    } else if (at.nextElementSibling !== element) at.parentElement.insertBefore(element, at.nextSibling);
     return true;
   }
   let held = null;
   /* takes the bar away (Undo, or after 5 s) with el.remove: in the list the slot eases shut instead, so rows do not jump */
   const rmP = Element.prototype.remove;
-  function closeSlot(el) {
-    if (el.isClosed) return;
-    el.isClosed = 1;
-    if (held === el) held = null;
+  function closeSlot(element) {
+    if (element.isClosed) return;
+    element.isClosed = 1;
+    if (held === element) held = null;
     try {
-      if (LESS_MOTION || !el.animate || !el.isConnected) {
-        rmP.call(el);
+      if (LESS_MOTION || !element.animate || !element.isConnected) {
+        rmP.call(element);
         return;
       }
-      const h = el.getBoundingClientRect().height;
-      el.style.overflow = 'hidden';
-      el.style.pointerEvents = 'none';
-      const a = el.animate(
+      const height = element.getBoundingClientRect().height;
+      element.style.overflow = 'hidden';
+      element.style.pointerEvents = 'none';
+      const a = element.animate(
         [
-          { height: h + 'px', minHeight: '0px', opacity: 1 },
+          { height: height + 'px', minHeight: '0px', opacity: 1 },
           { height: '0px', minHeight: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
         ],
         { duration: 200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' },
       );
-      a.onfinish = () => rmP.call(el);
+      a.onfinish = () => rmP.call(element);
       setTimeout(() => {
-        rmP.call(el);
+        rmP.call(element);
       }, 320);
     } catch (_) {
       try {
-        rmP.call(el);
+        rmP.call(element);
       } catch (__) {}
     }
   }
   new MutationObserver(ms => {
     for (const m of ms)
-      for (const x of m.addedNodes) {
+      for (const node of m.addedNodes) {
         if (
-          x &&
-          x.id === 'gnclr' &&
-          x.parentElement === document.body &&
-          A &&
-          performance.now() - A.t < 3000 &&
-          place(x)
+          node &&
+          node.id === 'gnclr' &&
+          node.parentElement === document.body &&
+          entry &&
+          performance.now() - entry.t < 3000 &&
+          place(node)
         ) {
-          held = x;
-          x.remove = function () {
+          held = node;
+          node.remove = function () {
             closeSlot(this);
           };
         }
@@ -114,7 +114,7 @@
     attempt(() => {
       const el = held;
       if (el) {
-        if (el.isClosed || !A || performance.now() - A.t > 5600) held = null;
+        if (el.isClosed || !entry || performance.now() - entry.t > 5600) held = null;
         else if (!el.isConnected && !place(el)) held = null;
       }
     });

@@ -1,12 +1,12 @@
 /* smooth winding paths (shared by Sweet Trail and The Game of Life) */
-function crPath(P) {
-  let d = `M${P[0][0]} ${P[0][1]}`;
+function crPath(path) {
+  let d = `M${path[0][0]} ${path[0][1]}`;
   const segs = [];
-  for (let i = 0; i < P.length - 1; i++) {
-    const p0 = P[i - 1] || P[i],
-      p1 = P[i],
-      p2 = P[i + 1],
-      p3 = P[i + 2] || p2;
+  for (let i = 0; i < path.length - 1; i++) {
+    const p0 = path[i - 1] || path[i],
+      p1 = path[i],
+      p2 = path[i + 1],
+      p3 = path[i + 2] || p2;
     const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
       c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
     d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`;
@@ -85,10 +85,10 @@ const CDL_C = (() => {
   return c;
 })();
 /* winding path: six rows joined by U-turns, then up to the castle */
-const cdlMkPath = R => {
-  const xl = 52,
-    xr = 316,
-    rad = (R[0] - R[1]) / 2,
+const cdlMkPath = rows => {
+  const left = 52,
+    rightNow = 316,
+    rad = (rows[0] - rows[1]) / 2,
     pts = [];
   const line = (x0, x1, y) => {
     const n = Math.ceil(Math.abs(x1 - x0) / 1.5);
@@ -98,27 +98,27 @@ const cdlMkPath = R => {
     }
   };
   const turn = (y, right) => {
-    const cx = right ? xr : xl,
+    const cx = right ? rightNow : left,
       cy = y - rad;
     for (let j = 1; j <= 72; j++) {
       const t = Math.PI / 2 + ((right ? -1 : 1) * Math.PI * j) / 72;
       pts.push([cx + 31.3 * Math.cos(t), cy + rad * Math.sin(t) + Math.sin(cx / 38) * 3]);
     }
   };
-  line(xl - 18, xr, R[0]);
-  turn(R[0], 1);
-  line(xr, xl, R[1]);
-  turn(R[1], 0);
-  line(xl, xr, R[2]);
-  turn(R[2], 1);
-  line(xr, xl, R[3]);
-  turn(R[3], 0);
-  line(xl, xr, R[4]);
-  turn(R[4], 1);
-  line(xr, xl + 30, R[5]);
+  line(left - 18, rightNow, rows[0]);
+  turn(rows[0], 1);
+  line(rightNow, left, rows[1]);
+  turn(rows[1], 0);
+  line(left, rightNow, rows[2]);
+  turn(rows[2], 1);
+  line(rightNow, left, rows[3]);
+  turn(rows[3], 0);
+  line(left, rightNow, rows[4]);
+  turn(rows[4], 1);
+  line(rightNow, left + 30, rows[5]);
   for (let j = 1; j <= 24; j++) {
     const t = j / 24;
-    pts.push([xl + 30 - 34 * t, R[5] - t * t * 44]);
+    pts.push([left + 30 - 34 * t, rows[5] - t * t * 44]);
   }
   const len = [0];
   for (let i = 1; i < pts.length; i++)
@@ -187,8 +187,8 @@ const CDL_WP = [
   [196, 46],
   [158, 50],
 ];
-const cdlMkSpline = P => {
-  const Q = [P[0], ...P, P[P.length - 1]],
+const cdlMkSpline = points => {
+  const padded = [points[0], ...points, points[points.length - 1]],
     pts = [];
   const cr = (a, b, c, d, t) => {
     const t2 = t * t,
@@ -202,9 +202,9 @@ const cdlMkSpline = P => {
           (-a[i] + 3 * b[i] - 3 * c[i] + d[i]) * t3),
     );
   };
-  for (let i = 1; i < Q.length - 2; i++)
-    for (let k = 0; k < 40; k++) pts.push(cr(Q[i - 1], Q[i], Q[i + 1], Q[i + 2], k / 40));
-  pts.push(P[P.length - 1]);
+  for (let i = 1; i < padded.length - 2; i++)
+    for (let k = 0; k < 40; k++) pts.push(cr(padded[i - 1], padded[i], padded[i + 1], padded[i + 2], k / 40));
+  pts.push(points[points.length - 1]);
   const len = [0];
   for (let i = 1; i < pts.length; i++)
     len[i] = len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -269,28 +269,29 @@ function cdlArt() {
   const MOD = CDL_TH === 'modern';
   const W = CDL_W,
     H = CDL_H,
-    at = CDL_PATH.at,
+    pointAt = CDL_PATH.at,
     S = CDL_STEP,
     o = 16;
   const nrm = a => [-Math.sin(a), Math.cos(a)];
   const ang = s => {
-    const [x0, y0] = at(s - 1.4),
-      [x1, y1] = at(s + 1.4);
+    const [x0, y0] = pointAt(s - 1.4),
+      [x1, y1] = pointAt(s + 1.4);
     return Math.atan2(y1 - y0, x1 - x0);
   };
   const quad = (s0, s1, h) => {
-    const L = [],
-      R = [];
+    const list = [],
+      items = [];
     for (let j = 0; j <= 6; j++) {
       const ss = o + s0 + ((s1 - s0) * j) / 6,
-        [x, y] = at(ss),
+        [x, y] = pointAt(ss),
         [nx, ny] = nrm(ang(ss));
-      L.push([x + nx * h, y + ny * h]);
-      R.push([x - nx * h, y - ny * h]);
+      list.push([x + nx * h, y + ny * h]);
+      items.push([x - nx * h, y - ny * h]);
     }
     return (
       'M' +
-      L.concat(R.reverse())
+      list
+        .concat(items.reverse())
         .map(p => f1c(p[0]) + ' ' + f1c(p[1]))
         .join('L') +
       'Z'
@@ -304,7 +305,7 @@ function cdlArt() {
     MOD
       ? ''
       : (() => {
-          let o = '';
+          let art = '';
           [
             [70, '#F3D9F0', 0.9, 26, 90],
             [150, '#CDEFC2', 1, 30, 70],
@@ -317,7 +318,7 @@ function cdlArt() {
             for (let x = 0; x <= W; x += 6)
               d += `L${x} ${(y + Math.sin(x / wl + k * 1.7) * amp * 0.35 + Math.sin(x / (wl * 0.43) + k) * amp * 0.15).toFixed(1)}`;
             d += `L${W} ${H}Z`;
-            o += `<path d="${d}" fill="${c}" opacity="${a}"/>`;
+            art += `<path d="${d}" fill="${c}" opacity="${a}"/>`;
           });
           [
             [22, 300, '#8E4CC9'],
@@ -326,9 +327,9 @@ function cdlArt() {
             [346, 320, '#8E4CC9'],
             [210, 8, '#FF8DC1'],
           ].forEach(([x, y, c]) => {
-            o += `<g transform="translate(${x},${y})" opacity=".55"><path d="M-.8 8h1.6V2h-1.6z" fill="#8A5A2E"/><circle cy="0" r="5.4" fill="${c}"/><circle cx="-1.8" cy="-1.8" r="1.8" fill="#fff" opacity=".35"/></g>`;
+            art += `<g transform="translate(${x},${y})" opacity=".55"><path d="M-.8 8h1.6V2h-1.6z" fill="#8A5A2E"/><circle cy="0" r="5.4" fill="${c}"/><circle cx="-1.8" cy="-1.8" r="1.8" fill="#fff" opacity=".35"/></g>`;
           });
-          return o;
+          return art;
         })()
   }`;
   (MOD
@@ -355,12 +356,12 @@ function cdlArt() {
       (bg += `<ellipse cx="${x}" cy="${MOD ? y : cdlYmap(y)}" rx="${rx}" ry="${ry}" fill="${c}"/>`),
   );
   let seed = 7;
-  const R = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < (MOD ? 70 : 0); i++) {
-    const x = 10 + R() * (W - 20),
-      y = 40 + R() * (H - 60),
+    const x = 10 + random() * (W - 20),
+      y = 40 + random() * (H - 60),
       c = ['#FF5FA2', '#FFFFFF', '#F7C52A', '#8E4CC9', '#2F7FDB'][i % 5];
-    bg += `<rect x="${f1c(x)}" y="${f1c(y)}" width="3.6" height="1.2" rx=".6" fill="${c}" opacity=".55" transform="rotate(${Math.round(R() * 180)} ${f1c(x)} ${f1c(y)})"/>`;
+    bg += `<rect x="${f1c(x)}" y="${f1c(y)}" width="3.6" height="1.2" rx=".6" fill="${c}" opacity=".55" transform="rotate(${Math.round(random() * 180)} ${f1c(x)} ${f1c(y)})"/>`;
   }
   const scenery = MOD
     ? cdlSceneryModern()
@@ -398,10 +399,10 @@ function cdlArt() {
     }
   }
   /* track: white candy border, then each colored square */
-  let tr = `<path d="${(() => {
+  let track = `<path d="${(() => {
     let p = '';
     for (let s = 0; s <= CDL_PATH.L; s += 1.5) {
-      const [x, y] = at(s);
+      const [x, y] = pointAt(s);
       p += (p ? 'L' : 'M') + f1c(x) + ' ' + f1c(y);
     }
     return p;
@@ -409,36 +410,36 @@ function cdlArt() {
   {
     let bd = '';
     for (let ss = o + 2; ss < CDL_PATH.L - 2; ss += 3.6) {
-      const [x, y] = at(ss),
+      const [x, y] = pointAt(ss),
         [nx, ny] = nrm(ang(ss));
       bd += `<circle cx="${f1c(x + nx * (MOD ? 9.6 : 11.1))}" cy="${f1c(y + ny * (MOD ? 9.6 : 11.1))}" r="1.25"/><circle cx="${f1c(x - nx * (MOD ? 9.6 : 11.1))}" cy="${f1c(y - ny * (MOD ? 9.6 : 11.1))}" r="1.25"/>`;
     }
-    tr += `<g fill="#fff" stroke="#F2B8D4" stroke-width=".35">${bd}</g>`;
+    track += `<g fill="#fff" stroke="#F2B8D4" stroke-width=".35">${bd}</g>`;
   }
   for (let i = 0; i < CDL_N; i++) {
     const c = CDL_C[i],
       pic = CDL_PIC[i],
       lic = CDL_LIC.includes(i);
     const fill = c === 6 ? 'url(#cdl-rb)' : pic ? '#FF8DC1' : CDL_COL[c];
-    tr += `<path d="${quad(i * S + 0.55, (i + 1) * S - 0.55, MOD ? 8.2 : 9.8)}" fill="${fill}"/><path d="${quad(i * S + 0.55, (i + 1) * S - 0.55, MOD ? 8.2 : 9.8)}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".5"/>`;
+    track += `<path d="${quad(i * S + 0.55, (i + 1) * S - 0.55, MOD ? 8.2 : 9.8)}" fill="${fill}"/><path d="${quad(i * S + 0.55, (i + 1) * S - 0.55, MOD ? 8.2 : 9.8)}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".5"/>`;
     const [x, y] = CDL_SQ[i];
     if (pic) {
       const a = !MOD && CDL_PICART[pic[0]],
         u = a && (window.GameArt || {})[a[0]];
-      tr += u
+      track += u
         ? `<image href="${u}" x="${f1c(x - 8)}" y="${f1c(y - 8 * a[1])}" width="16" height="${f1c(16 * a[1])}"/>`
         : `<g transform="translate(${f1c(x)},${f1c(y)}) scale(.62)">${CDL_ICON[pic[0]]}</g>`;
     }
     if (CDL_RUSH.includes(i))
-      tr += `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="6.4" fill="#fff" opacity=".55"/><path d="M0-5.6l1.5 3.6 3.9.3-3 2.5.9 3.8L0 2.6l-3.3 2 .9-3.8-3-2.5 3.9-.3z" fill="#F7C52A" stroke="#fff" stroke-width=".7"/></g>`;
+      track += `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="6.4" fill="#fff" opacity=".55"/><path d="M0-5.6l1.5 3.6 3.9.3-3 2.5.9 3.8L0 2.6l-3.3 2 .9-3.8-3-2.5 3.9-.3z" fill="#F7C52A" stroke="#fff" stroke-width=".7"/></g>`;
     if (i === CDL_N - 1)
-      tr += `<g transform="translate(${f1c(x)},${f1c(y)})"><path d="M-4.4 2.6l-1-5 2.6 2 2.8-3.6 2.8 3.6 2.6-2-1 5z" fill="#F7C52A" stroke="#fff" stroke-width=".6"/></g>`;
+      track += `<g transform="translate(${f1c(x)},${f1c(y)})"><path d="M-4.4 2.6l-1-5 2.6 2 2.8-3.6 2.8 3.6 2.6-2-1 5z" fill="#F7C52A" stroke="#fff" stroke-width=".6"/></g>`;
     if (lic)
-      tr += MOD
+      track += MOD
         ? `<g transform="translate(${f1c(x)},${f1c(y)}) scale(.6)">${CDL_ICON.gumspot}</g>`
         : `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="5.4" fill="#1A1416"/><path d="M-3.4-2.4q3.4 1.6 6.8 0M-3.4 0q3.4 1.6 6.8 0M-3.4 2.4q3.4 1.6 6.8 0" stroke="#5A4A50" stroke-width=".9" fill="none"/></g>`;
     if (CDL_SHORT[i] || Object.values(CDL_SHORT).some(v => v[0] === i))
-      tr += `<circle cx="${f1c(x)}" cy="${f1c(y)}" r="2.2" fill="#fff"/>`;
+      track += `<circle cx="${f1c(x)}" cy="${f1c(y)}" r="2.2" fill="#fff"/>`;
   }
   /* start gate and the Candy Castle */
   const start = `<g transform="translate(${CDL_START[0]},${CDL_START[1]})" filter="url(#cdl-sh)"><path d="M-12-30v39M12-30v39" stroke="#fff" stroke-width="3"/><path d="M-12-30v39M12-30v39" stroke="#E8333C" stroke-width="3" stroke-dasharray="2.4 2.4"/><rect x="-17" y="-40" width="34" height="12" rx="6" fill="#fff" stroke="#E8333C" stroke-width="1.2"/><text y="-31" text-anchor="middle" font-size="7.4" font-weight="900" font-family="Nunito,sans-serif" fill="#E8333C" letter-spacing=".4">START</text></g>`;
@@ -453,7 +454,7 @@ function cdlArt() {
     (CDL_TH === 'classic' && (window.GameArt || {}).cl_castle ? '' : title) +
     scenery +
     cut +
-    tr +
+    track +
     CDL_LABELS +
     start +
     castle;
@@ -531,31 +532,31 @@ function cdlMove(pos, code) {
   }
   return p;
 }
-const cdlFdU = g => {
-  if (!g || !g.fd || g.status !== 'active' || ui.g.fdSeen || (g.drawN || 0) > 1) return false;
-  if (Saved.get('gn-cdl-fd-' + g.id + '-' + me)) return false;
+const cdlFdU = game => {
+  if (!game || !game.fd || game.status !== 'active' || ui.g.fdSeen || (game.drawN || 0) > 1) return false;
+  if (Saved.get('gn-cdl-fd-' + game.id + '-' + me)) return false;
   return true;
 };
 const CDL_RUSH = [27, 76, 112];
-const cdlGumG = (g, i) => {
-  const s0 = cdlGum(i);
+const cdlGumG = (game, from) => {
+  const s0 = cdlGum(from);
   if (s0 != null) return s0;
-  return g && g.traps && g.traps[i] != null && i >= 0 && i < CDL_N ? CDL_C[i] : null;
+  return game && game.traps && game.traps[from] != null && from >= 0 && from < CDL_N ? CDL_C[from] : null;
 };
-function cdlTrapSpots(g) {
+function cdlTrapSpots(game) {
   const opp = other(me),
-    pos = g.pos || {},
+    pos = game.pos || {},
     o = pos[opp] ?? -1,
     mine = pos[me] ?? -1,
     bad = new Set([4, 58, 34, 44, CDL_N - 1, ...CDL_LIC, ...CDL_RUSH]);
   const out = [];
   for (let i = Math.max(0, o + 1); i <= Math.min(CDL_N - 2, o + 20); i++) {
-    if (CDL_PIC[i] || bad.has(i) || i === mine || (g.traps && g.traps[i] != null)) continue;
+    if (CDL_PIC[i] || bad.has(i) || i === mine || (game.traps && game.traps[i] != null)) continue;
     out.push(i);
   }
   return out;
 }
-const cdlGum = i => (i != null && i >= 0 && i < CDL_N && CDL_LIC.includes(i) ? CDL_C[i] : null);
+const cdlGum = from => (from != null && from >= 0 && from < CDL_N && CDL_LIC.includes(from) ? CDL_C[from] : null);
 function cdlFirstDraw() {
   for (let n = 0; n < 50; n++) {
     const d = shuffle(cdlDeck().filter(c => c !== 'w'));
@@ -568,58 +569,58 @@ function cdlFirstDraw() {
   return { p1: 'c0', p2: 'c1', first: 'p2' };
 }
 /* traps and trap-placing glow drawn over the cached board */
-function cdlDyn(g) {
-  let o = '';
-  Object.keys(g.traps || {}).forEach(k => {
-    const by = g.traps[k];
-    if (by == null) return;
+function cdlDyn(game) {
+  let art = '';
+  Object.keys(game.traps || {}).forEach(k => {
+    const trap = game.traps[k];
+    if (trap == null) return;
     const [x, y] = CDL_SQ[+k];
-    o += `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="7.6" fill="none" stroke="${PCOL[by]}" stroke-width="1.6"/><g transform="scale(.66)">${CDL_ICON.gumspot}</g></g>`;
+    art += `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="7.6" fill="none" stroke="${PCOL[trap]}" stroke-width="1.6"/><g transform="scale(.66)">${CDL_ICON.gumspot}</g></g>`;
   });
-  if (ui.g.place && g.turn === me)
-    cdlTrapSpots(g).forEach(i => {
+  if (ui.g.place && game.turn === me)
+    cdlTrapSpots(game).forEach(i => {
       const [x, y] = CDL_SQ[i];
-      o += `<circle class="cdl-cand" cx="${f1c(x)}" cy="${f1c(y)}" r="7.4"/>`;
+      art += `<circle class="cdl-cand" cx="${f1c(x)}" cy="${f1c(y)}" r="7.4"/>`;
     });
-  return o;
+  return art;
 }
 /* motion */
 let CDL_ANIM = {},
   CDL_BUSY = 0;
 const CDL_HOP = 300;
 function cdlK() {
-  const sv = document.querySelector('.gp-cdl svg.cdl-b');
-  if (!sv) return null;
-  const r = sv.getBoundingClientRect(),
-    w = sv.parentElement.getBoundingClientRect();
-  return { k: r.width / CDL_W, ox: r.left - w.left, oy: r.top - w.top };
+  const element = document.querySelector('.gp-cdl svg.cdl-b');
+  if (!element) return null;
+  const rect = element.getBoundingClientRect(),
+    bounds = element.parentElement.getBoundingClientRect();
+  return { k: rect.width / CDL_W, ox: rect.left - bounds.left, oy: rect.top - bounds.top };
 }
 function cdlFit() {
   const mid = document.querySelector('.gp-cdl .gp-mid'),
-    bw = mid && mid.querySelector('.cdl-bw');
-  if (!bw) return;
-  const r = mid.getBoundingClientRect();
-  const k = Math.min((r.width - 6) / CDL_W, (r.height - 4) / CDL_H);
-  bw.style.width = Math.floor(CDL_W * k) + 'px';
-  bw.style.height = Math.floor(CDL_H * k) + 'px';
+    element = mid && mid.querySelector('.cdl-bw');
+  if (!element) return;
+  const rect = mid.getBoundingClientRect();
+  const k = Math.min((rect.width - 6) / CDL_W, (rect.height - 4) / CDL_H);
+  element.style.width = Math.floor(CDL_W * k) + 'px';
+  element.style.height = Math.floor(CDL_H * k) + 'px';
 }
-function cdlSet(p, x, y, lift, extra) {
-  const el = document.getElementById('cdl-pw-' + p),
-    K = cdlK();
-  if (!el || !K) return;
-  el.style.transform = `translate(${(K.ox + x * K.k).toFixed(1)}px,${(K.oy + y * K.k).toFixed(1)}px) translate(-50%,-82%)${lift ? ` translateY(${(-lift).toFixed(1)}px)` : ''}${extra || ''}`;
+function cdlSet(opponent, x, y, lift, extra) {
+  const element = document.getElementById('cdl-pw-' + opponent),
+    board = cdlK();
+  if (!element || !board) return;
+  element.style.transform = `translate(${(board.ox + x * board.k).toFixed(1)}px,${(board.oy + y * board.k).toFixed(1)}px) translate(-50%,-82%)${lift ? ` translateY(${(-lift).toFixed(1)}px)` : ''}${extra || ''}`;
 }
-function cdlSpot(g, p) {
-  const pos = g.pos || {},
+function cdlSpot(game, p) {
+  const pos = game.pos || {},
     a = pos[p],
-    o = other(p),
+    opponent = other(p),
     [x, y] = cdlXY(a);
-  const share = a != null && a === pos[o];
+  const share = a != null && a === pos[opponent];
   return share ? [x + (p === 'p1' ? -5 : 5), y] : [x, y];
 }
-function cdlPlace(g) {
+function cdlPlace(game) {
   P.forEach(p => {
-    const [x, y] = cdlSpot(g, p);
+    const [x, y] = cdlSpot(game, p);
     cdlSet(p, x, y);
   });
 }
@@ -627,20 +628,20 @@ function cdlPlace(g) {
  * timeline for one draw: card flips up and stays readable, then the pawn hops square by square (or
  * glides for picture cards, climbs for shortcuts)
  */
-function cdlPlan(mv) {
+function cdlPlan(move) {
   const pts = [],
-    a = mv.from == null ? -1 : mv.from,
-    b = mv.to;
+    a = move.from == null ? -1 : move.from,
+    b = move.to;
   let per = CDL_HOP / animationSpeed(),
     kind = 'hop';
-  if (mv.still || mv.over || mv.swap) return { pts: [cdlXY(a)], per, kind };
-  if (mv.card[0] === 'p') {
+  if (move.still || move.over || move.swap) return { pts: [cdlXY(a)], per, kind };
+  if (move.card[0] === 'p') {
     kind = 'glide';
     const dir = b >= a ? 1 : -1;
     for (let i = a; i !== b + dir; i += dir) pts.push(cdlXY(i));
     per = Math.max(45, Math.min(110, 2600 / Math.max(1, pts.length)));
   } else {
-    const end = mv.via != null ? mv.via : b;
+    const end = move.via != null ? move.via : b;
     for (let i = a; i <= Math.min(end, CDL_N); i++) pts.push(cdlXY(i));
     if (b >= CDL_N && end < CDL_N) pts.push(CDL_CASTLE);
   }
@@ -648,9 +649,9 @@ function cdlPlan(mv) {
 }
 (() => {
   if (document.getElementById('cdl-dest-css')) return;
-  const st = document.createElement('style');
-  st.id = 'cdl-dest-css';
-  st.textContent = `
+  const style = document.createElement('style');
+  style.id = 'cdl-dest-css';
+  style.textContent = `
       .cdl-dest {
         position: absolute;
         width: 32px;
@@ -765,39 +766,39 @@ function cdlPlan(mv) {
         }
       }
     `;
-  document.head.appendChild(st);
+  document.head.appendChild(style);
 })();
-function cdlRun(g, A) {
-  const mv = A.mv,
-    p = mv.by,
-    o = other(p);
-  const pl = cdlPlan(mv);
-  const CARD = mv.card ? 1700 : 0;
-  const T0 = A.t0 + CARD,
-    hops = Math.max(0, pl.pts.length - 1),
-    T1 = T0 + hops * pl.per;
-  const cut = mv.via != null,
+function cdlRun(game, run) {
+  const move = run.mv,
+    seat = move.by,
+    opponent = other(seat);
+  const plan = cdlPlan(move);
+  const CARD = move.card ? 1700 : 0;
+  const startTime = run.t0 + CARD,
+    hops = Math.max(0, plan.pts.length - 1),
+    T1 = startTime + hops * plan.per;
+  const cut = move.via != null,
     T2 = cut ? T1 + 1100 : T1,
     END = T2 + 250;
-  A.end = END;
-  CDL_BUSY = Math.max(CDL_BUSY, END + (mv.lic ? 1400 : 0));
-  if (!mv.still && !mv.over && !mv.swap && mv.to != null && performance.now() < END) {
-    const sv = document.querySelector('.gp-cdl svg.cdl-b'),
-      K = cdlK();
-    if (sv && K) {
-      const [dx, dy] = cdlXY(mv.to),
-        r = document.createElement('i');
-      r.className = 'cdl-dest' + (mv.to < (mv.from ?? -1) ? ' back' : '');
-      r.style.left = (K.ox + dx * K.k).toFixed(1) + 'px';
-      r.style.top = (K.oy + dy * K.k).toFixed(1) + 'px';
-      sv.parentElement.appendChild(r);
-      setTimeout(() => r.remove(), Math.max(500, END - performance.now() + 300));
-      const win = mv.to >= CDL_N;
+  run.end = END;
+  CDL_BUSY = Math.max(CDL_BUSY, END + (move.lic ? 1400 : 0));
+  if (!move.still && !move.over && !move.swap && move.to != null && performance.now() < END) {
+    const element = document.querySelector('.gp-cdl svg.cdl-b'),
+      board = cdlK();
+    if (element && board) {
+      const [dx, dy] = cdlXY(move.to),
+        box = document.createElement('i');
+      box.className = 'cdl-dest' + (move.to < (move.from ?? -1) ? ' back' : '');
+      box.style.left = (board.ox + dx * board.k).toFixed(1) + 'px';
+      box.style.top = (board.oy + dy * board.k).toFixed(1) + 'px';
+      element.parentElement.appendChild(box);
+      setTimeout(() => box.remove(), Math.max(500, END - performance.now() + 300));
+      const win = move.to >= CDL_N;
       setTimeout(
         () => {
-          const K2 = cdlK(),
+          const board = cdlK(),
             sv2 = document.querySelector('.gp-cdl svg.cdl-b');
-          if (!K2 || !sv2) return;
+          if (!board || !sv2) return;
           const bursts = win
             ? [
                 [0, 0],
@@ -808,21 +809,21 @@ function cdlRun(g, A) {
             : [[0, 0]];
           bursts.forEach(([ox, oy], bi) =>
             setTimeout(() => {
-              const p = document.createElement('div');
-              p.className = 'cdl-pop';
-              p.style.left = (K2.ox + dx * K2.k + ox).toFixed(1) + 'px';
-              p.style.top = (K2.oy + dy * K2.k + oy).toFixed(1) + 'px';
+              const element = document.createElement('div');
+              element.className = 'cdl-pop';
+              element.style.left = (board.ox + dx * board.k + ox).toFixed(1) + 'px';
+              element.style.top = (board.oy + dy * board.k + oy).toFixed(1) + 'px';
               const n = win ? 18 : 10,
                 cols = ['#FFD93D', '#FF7AB6', '#7FD8FF', '#B88CFF', '#FFFFFF', '#7CE38B'];
               for (let k = 0; k < n; k++) {
                 const a = (k / n) * 6.283 + Math.random() * 0.4,
                   d = (win ? 60 : 30) + Math.random() * (win ? 40 : 16),
-                  e = document.createElement('i');
-                e.style.cssText = `--c:${cols[k % 6]};--x:${(Math.cos(a) * d).toFixed(1)}px;--y:${(Math.sin(a) * d).toFixed(1)}px;--d:${win ? 1.1 : 0.7}s`;
-                p.appendChild(e);
+                  box = document.createElement('i');
+                box.style.cssText = `--c:${cols[k % 6]};--x:${(Math.cos(a) * d).toFixed(1)}px;--y:${(Math.sin(a) * d).toFixed(1)}px;--d:${win ? 1.1 : 0.7}s`;
+                element.appendChild(box);
               }
-              sv2.parentElement.appendChild(p);
-              setTimeout(() => p.remove(), 1400);
+              sv2.parentElement.appendChild(element);
+              setTimeout(() => element.remove(), 1400);
             }, bi * 260),
           );
         },
@@ -831,163 +832,164 @@ function cdlRun(g, A) {
     }
   }
   {
-    const [ox, oy] = cdlSpot(g, o);
-    cdlSet(o, ox, oy);
+    const [ox, oy] = cdlSpot(game, opponent);
+    cdlSet(opponent, ox, oy);
   }
   const io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
   let cutPts = null;
   if (cut) {
-    const [x0, y0] = cdlXY(mv.via),
-      [x1, y1] = cdlXY(mv.to);
-    const [cx, cy] = cdlCtl(mv.via);
+    const [x0, y0] = cdlXY(move.via),
+      [x1, y1] = cdlXY(move.to);
+    const [cx, cy] = cdlCtl(move.via);
     cutPts = t => [
       (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1,
       (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1,
     ];
   }
-  if (mv.swap) {
+  if (move.swap) {
     const SW = 1300;
-    A.end = T0 + SW + 250;
-    CDL_BUSY = Math.max(CDL_BUSY, A.end);
-    const [ax, ay] = cdlXY(mv.from),
-      [bx, by] = cdlXY(mv.to);
+    run.end = startTime + SW + 250;
+    CDL_BUSY = Math.max(CDL_BUSY, run.end);
+    const [ax, ay] = cdlXY(move.from),
+      [bx, by] = cdlXY(move.to);
     const sw = t => {
-      const u = t < T0 ? 0 : Math.min(1, (t - T0) / SW),
+      const u = t < startTime ? 0 : Math.min(1, (t - startTime) / SW),
         e = io(u),
         arc = Math.sin(u * Math.PI) * 26;
-      cdlSet(p, ax + (bx - ax) * e, ay + (by - ay) * e - arc, arc * 0.4, u > 0 && u < 1 ? ' scale(1.12)' : '');
-      cdlSet(o, bx + (ax - bx) * e, by + (ay - by) * e + arc * 0.3, arc * 0.2, '');
-      if (t < A.end) requestAnimationFrame(sw);
+      cdlSet(seat, ax + (bx - ax) * e, ay + (by - ay) * e - arc, arc * 0.4, u > 0 && u < 1 ? ' scale(1.12)' : '');
+      cdlSet(opponent, bx + (ax - bx) * e, by + (ay - by) * e + arc * 0.3, arc * 0.2, '');
+      if (t < run.end) requestAnimationFrame(sw);
       else {
-        A.done = true;
-        cdlPlace(g);
-        cdlLand(g, mv);
+        run.done = true;
+        cdlPlace(game);
+        cdlLand(game, move);
       }
     };
     requestAnimationFrame(sw);
   } else {
     const tick = t => {
-      const el = document.getElementById('cdl-pw-' + p);
-      if (!el || !el.isConnected) {
+      const element = document.getElementById('cdl-pw-' + seat);
+      if (!element || !element.isConnected) {
         return;
       }
       let x,
         y,
         lift = 0;
-      if (t < T0 || !pl.pts.length) {
-        [x, y] = pl.pts[0] || cdlXY(mv.from);
+      if (t < startTime || !plan.pts.length) {
+        [x, y] = plan.pts[0] || cdlXY(move.from);
       } else if (t < T1) {
-        const s = (t - T0) / pl.per,
+        const s = (t - startTime) / plan.per,
           k = Math.min(hops - 1, Math.floor(s)),
           u = s - k;
-        const [ax, ay] = pl.pts[k],
-          [bx, by] = pl.pts[k + 1];
-        const e = pl.kind === 'hop' ? io(u) : u;
+        const [ax, ay] = plan.pts[k],
+          [bx, by] = plan.pts[k + 1];
+        const e = plan.kind === 'hop' ? io(u) : u;
         x = ax + (bx - ax) * e;
         y = ay + (by - ay) * e;
-        lift = pl.kind === 'hop' ? Math.sin(u * Math.PI) * 7 : 2;
-        if (A.hk !== k) {
-          A.hk = k;
+        lift = plan.kind === 'hop' ? Math.sin(u * Math.PI) * 7 : 2;
+        if (run.hk !== k) {
+          run.hk = k;
           playEffect('note', { pitch: 1 + k * 0.06 });
         }
       } else if (cut && t < T2) {
         const u = io((t - T1) / 1100);
         [x, y] = cutPts(u);
         lift = Math.sin(u * Math.PI) * 10;
-        if (!A.rb) {
-          A.rb = 1;
-          el.classList.add('cdlrbw');
+        if (!run.rb) {
+          run.rb = 1;
+          element.classList.add('cdlrbw');
           playEffect('whoosh');
-          setTimeout(() => el.classList.remove('cdlrbw'), 1300);
+          setTimeout(() => element.classList.remove('cdlrbw'), 1300);
         }
       } else {
-        [x, y] = cdlSpot(g, p);
+        [x, y] = cdlSpot(game, seat);
       }
-      cdlSet(p, x, y, lift, lift ? ' scale(1.08)' : '');
+      cdlSet(seat, x, y, lift, lift ? ' scale(1.08)' : '');
       if (t < END) requestAnimationFrame(tick);
       else {
-        A.done = true;
-        cdlPlace(g);
-        cdlLand(g, mv);
+        run.done = true;
+        cdlPlace(game);
+        cdlLand(game, move);
       }
     };
     requestAnimationFrame(tick);
   }
   /* the big card */
-  if (mv.card) {
-    const el = performance.now() - A.t0;
+  if (move.card) {
+    const el = performance.now() - run.t0;
     if (el < CARD) {
-      const sc = document.querySelector('.gp-cdl .gp-mid');
-      if (sc) {
-        const d = document.createElement('div');
-        d.className = 'cdl-show';
-        d.style.setProperty('--t', `-${Math.round(el)}ms`);
-        d.innerHTML = `<div class="cdl-flip">${cdlCard(null)}${cdlCard(mv.card, 1)}</div><b>${p === me ? 'You' : esc(nameOf(p))} drew ${cdlCardName(mv.card)}</b>`;
-        sc.appendChild(d);
-        setTimeout(() => d.remove(), CARD - el);
+      const element = document.querySelector('.gp-cdl .gp-mid');
+      if (element) {
+        const box = document.createElement('div');
+        box.className = 'cdl-show';
+        box.style.setProperty('--t', `-${Math.round(el)}ms`);
+        box.innerHTML = `<div class="cdl-flip">${cdlCard(null)}${cdlCard(move.card, 1)}</div><b>${seat === me ? 'You' : esc(nameOf(seat))} drew ${cdlCardName(move.card)}</b>`;
+        element.appendChild(box);
+        setTimeout(() => box.remove(), CARD - el);
       }
     }
   }
 }
-function cdlLand(g, mv) {
-  const sc = document.querySelector('.gp-cdl .gp-mid');
-  if (!sc) return;
-  sparkleOver(document.getElementById('cdl-pw-' + mv.by), 12);
+function cdlLand(game, move) {
+  const element = document.querySelector('.gp-cdl .gp-mid');
+  if (!element) return;
+  sparkleOver(document.getElementById('cdl-pw-' + move.by), 12);
   playEffect('pop');
-  if (g.status === 'done' && mv.to >= CDL_N) {
+  if (game.status === 'done' && move.to >= CDL_N) {
     const c = document.getElementById('cdl-cap');
     if (c) c.classList.add('show');
-    cdlConfetti(sc);
+    cdlConfetti(element);
     return;
   }
   let txt = null,
     cls = '';
-  if (mv.trap && mv.lic) {
-    txt = `Caught in ${mv.trap === me ? 'your own' : esc(nameOf(mv.trap)) + '’s'} gum trap!`;
+  if (move.trap && move.lic) {
+    txt = `Caught in ${move.trap === me ? 'your own' : esc(nameOf(move.trap)) + '’s'} gum trap!`;
     cls = 'lic gumc';
-  } else if (mv.rush) {
-    txt = (mv.boost ? 'Comeback boost + ' : '') + 'Sugar Rush! Draw again';
+  } else if (move.rush) {
+    txt = (move.boost ? 'Comeback boost + ' : '') + 'Sugar Rush! Draw again';
     cls = 'cut';
-  } else if (mv.boost && !mv.still) {
+  } else if (move.boost && !move.still) {
     txt = 'Comeback boost! Free double';
     cls = 'cut';
-  } else if (mv.swap) {
+  } else if (move.swap) {
     txt = 'Sweet Swap! You traded places';
     cls = 'cut';
-  } else if (mv.still) {
-    txt = `Still stuck! Need ${CDL_NAME[mv.need].toLowerCase()}`;
+  } else if (move.still) {
+    txt = `Still stuck! Need ${CDL_NAME[move.need].toLowerCase()}`;
     cls = 'lic gumc';
-  } else if (mv.over) {
+  } else if (move.over) {
     txt = 'Too far! Stay put';
     cls = 'lic';
-  } else if (mv.freed && !mv.lic) {
+  } else if (move.freed && !move.lic) {
     txt = 'Free from the gum!';
     cls = 'cut';
-  } else if (mv.via != null) {
-    txt = CDL_SHORT[mv.via][1] + '!';
+  } else if (move.via != null) {
+    txt = CDL_SHORT[move.via][1] + '!';
     cls = 'cut';
-  } else if (mv.lic) {
-    txt = `Stuck in ${cdlW('stuck')}! Draw ${CDL_NAME[CDL_C[mv.to]].toLowerCase()} to get out`;
+  } else if (move.lic) {
+    txt = `Stuck in ${cdlW('stuck')}! Draw ${CDL_NAME[CDL_C[move.to]].toLowerCase()} to get out`;
     cls = CDL_TH === 'modern' ? 'lic gumc' : 'lic';
-  } else if (mv.card[0] === 'p')
-    txt = mv.to < (mv.from ?? -1) ? 'Oh no, back to ' + CDL_PIC[mv.to][1] + '!' : 'Whoosh! ' + CDL_PIC[mv.to][1];
-  else if (mv.card[0] === 'd') txt = 'Double!';
+  } else if (move.card[0] === 'p')
+    txt =
+      move.to < (move.from ?? -1) ? 'Oh no, back to ' + CDL_PIC[move.to][1] + '!' : 'Whoosh! ' + CDL_PIC[move.to][1];
+  else if (move.card[0] === 'd') txt = 'Double!';
   if (!txt) return;
-  const d = document.createElement('div');
-  d.className = 'cdl-call ' + cls;
-  d.textContent = txt;
-  sc.appendChild(d);
-  setTimeout(() => d.remove(), 2300);
+  const box = document.createElement('div');
+  box.className = 'cdl-call ' + cls;
+  box.textContent = txt;
+  element.appendChild(box);
+  setTimeout(() => box.remove(), 2300);
 }
-function cdlConfetti(sc) {
+function cdlConfetti(element) {
   const box = document.createElement('div');
   box.className = 'cdl-conf';
   for (let i = 0; i < 46; i++) {
-    const s = document.createElement('i');
-    s.style.cssText = `left:${Math.random() * 100}%;background:${['#E8333C', '#8E4CC9', '#F7C52A', '#2F7FDB', '#F48A1F', '#2EA94E', '#FF5FA2'][i % 7]};animation-delay:${(Math.random() * 0.6).toFixed(2)}s;--x:${(Math.random() * 60 - 30).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg`;
-    box.appendChild(s);
+    const element = document.createElement('i');
+    element.style.cssText = `left:${Math.random() * 100}%;background:${['#E8333C', '#8E4CC9', '#F7C52A', '#2F7FDB', '#F48A1F', '#2EA94E', '#FF5FA2'][i % 7]};animation-delay:${(Math.random() * 0.6).toFixed(2)}s;--x:${(Math.random() * 60 - 30).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg`;
+    box.appendChild(element);
   }
-  sc.appendChild(box);
+  element.appendChild(box);
   setTimeout(() => box.remove(), 3200);
 }
 function cdlHelp() {
@@ -1009,9 +1011,9 @@ function cdlHelp() {
 G.trail = {
   title: 'Candy Land',
   blurb: 'Draw color cards and race to the Candy Castle. Real rules.',
-  busy: g => {
-    const A = CDL_ANIM[g.id];
-    return (A && !A.done) || performance.now() < CDL_BUSY || !!cdlFdU(g);
+  busy: game => {
+    const A = CDL_ANIM[game.id];
+    return (A && !A.done) || performance.now() < CDL_BUSY || !!cdlFdU(game);
   },
   modal() {
     return `<h2>New game of Candy Land</h2><p class="sub">The classic board: Peppermint Forest, Gumdrop Mountains, Molasses Swamp, Licorice Forest, Lollipop Woods and the Candy Castle.</p><p class="sub">Draw for who goes first, watch for the Sweet Swap card, and land exactly on the castle to win.</p>${startRow('trail')}`;
@@ -1040,30 +1042,34 @@ G.trail = {
       }),
     );
   },
-  myMove: g =>
-    g.cl && (g.status === 'setup' ? !(g.pawn && g.pawn[me] != null) : g.status === 'active' && g.turn === me),
-  sub(g) {
-    if (!g.cl) return 'Old trail';
-    cdlUse(g);
-    if (g.status === 'setup')
-      return g.pawn && g.pawn[me] != null ? `Waiting for ${nameOf(other(me))} to pick` : 'Pick your gingerbread pawn';
-    const sq = Math.max(0, Math.min(CDL_N, ((g.pos || {})[me] ?? -1) + 1));
-    if (g.status === 'done')
-      return g.winner === me ? 'You reached the Candy Castle' : `${nameOf(g.winner)} reached the castle`;
-    const mv = g.mv;
-    if (mv && mv.by !== me && g.turn === me) return `${nameOf(mv.by)} drew ${cdlCardName(mv.card)} · your turn`;
+  myMove: game =>
+    game.cl &&
+    (game.status === 'setup' ? !(game.pawn && game.pawn[me] != null) : game.status === 'active' && game.turn === me),
+  sub(game) {
+    if (!game.cl) return 'Old trail';
+    cdlUse(game);
+    if (game.status === 'setup')
+      return game.pawn && game.pawn[me] != null
+        ? `Waiting for ${nameOf(other(me))} to pick`
+        : 'Pick your gingerbread pawn';
+    const sq = Math.max(0, Math.min(CDL_N, ((game.pos || {})[me] ?? -1) + 1));
+    if (game.status === 'done')
+      return game.winner === me ? 'You reached the Candy Castle' : `${nameOf(game.winner)} reached the castle`;
+    const move = game.mv;
+    if (move && move.by !== me && game.turn === me)
+      return `${nameOf(move.by)} drew ${cdlCardName(move.card)} · your turn`;
     return `You’re on square ${sq} of ${CDL_N}`;
   },
-  view(g) {
-    cdlUse(g);
-    if (!g.cl)
-      return `${head('Candy Land')}<div class="panel"><h3>Old trail</h3><p class="sub" style="margin:0">This game was started on the old Sweet Trail board. Start a new one to play the real Candy Land.</p><div class="row"><button class="btn" data-act="trail-again">Play again</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`;
+  view(game) {
+    cdlUse(game);
+    if (!game.cl)
+      return `${head('Candy Land')}<div class="panel"><h3>Old trail</h3><p class="sub" style="margin:0">This game was started on the old Sweet Trail board. Start a new one to play the real Candy Land.</p><div class="row"><button class="btn" data-act="trail-again">Play again</button><button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
     const opp = other(me),
-      pos = g.pos || {},
-      pw = g.pawn || {},
-      setup = g.status === 'setup';
+      pos = game.pos || {},
+      pawn = game.pawn || {},
+      setup = game.status === 'setup';
     const sq = p => Math.max(0, Math.min(CDL_N, (pos[p] ?? -1) + 1));
-    const pawnSvg = p => (pw[p] != null ? cdlGinger(CDL_PAWN[pw[p]][0], '#00000055') : '');
+    const pawnSvg = p => (pawn[p] != null ? cdlGinger(CDL_PAWN[pawn[p]][0], '#00000055') : '');
     const pawn3 = p => {
       try {
         return typeof CH !== 'undefined' && CH.full ? CH.full(p, 'happy') : '';
@@ -1075,153 +1081,153 @@ G.trail = {
       bot = '',
       sheet = '';
     if (setup) {
-      if (pw[me] != null) {
+      if (pawn[me] != null) {
         pill = `Waiting for ${nm(opp)} to pick`;
         bot = '<div class="gp-bot"></div>';
       } else {
         pill = 'Pick your color';
-        sheet = `<div class="gp-sheet csheet cdl-pick"><h3>Pick your color</h3>${pw[opp] != null ? `<p class="sub">${nm(opp)} is ${CDL_PAWN[pw[opp]][1]}.</p>` : ''}<div class="cdl-pawns">${CDL_PAWN.map(
+        sheet = `<div class="gp-sheet csheet cdl-pick"><h3>Pick your color</h3>${pawn[opp] != null ? `<p class="sub">${nm(opp)} is ${CDL_PAWN[pawn[opp]][1]}.</p>` : ''}<div class="cdl-pawns">${CDL_PAWN.map(
           ([c, n], i) => {
-            const t = pw[opp] === i;
+            const t = pawn[opp] === i;
             return `<button class="cdl-pp${t ? ' dim' : ''}" data-act="trail-pawn" data-v="${i}" ${t ? 'disabled' : ''}>${pawn3(me) ? `<span class="cdl-tok" style="--tc:${c}"></span>` : cdlGinger(c, '#00000055')}<small>${n}</small>${t ? `<em>${nm(opp)}</em>` : ''}</button>`;
           },
         ).join('')}</div></div>`;
       }
-    } else if (g.status === 'done') {
-      pill = g.winner === me ? 'You reached the Candy Castle!' : `${nm(g.winner)} reached the castle`;
-      bot = `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="trail-again">Play again</button><button class="gp-x" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`;
+    } else if (game.status === 'done') {
+      pill = game.winner === me ? 'You reached the Candy Castle!' : `${nm(game.winner)} reached the castle`;
+      bot = `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="trail-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
     } else {
-      const mv = g.mv,
-        last = mv && mv.card;
-      const stk = g.stuck || {};
+      const move = game.mv,
+        last = move && move.card;
+      const stk = game.stuck || {};
       pill =
-        g.turn === me
+        game.turn === me
           ? stk[me] != null
             ? `Stuck in gum: draw ${CDL_NAME[stk[me]].toLowerCase()} to get free`
-            : mv && mv.by === opp
-              ? `${nm(opp)} drew ${cdlCardName(mv.card)} · your turn`
-              : mv && mv.by === me && mv.rush
+            : move && move.by === opp
+              ? `${nm(opp)} drew ${cdlCardName(move.card)} · your turn`
+              : move && move.by === me && move.rush
                 ? 'Sugar Rush! Draw again'
                 : 'Your turn: draw a card'
-          : mv && mv.by === me
-            ? `You drew ${cdlCardName(mv.card)}`
+          : move && move.by === me
+            ? `You drew ${cdlCardName(move.card)}`
             : `${nm(opp)}’s turn`;
-      const left = (g.deck || []).length - (g.di || 0);
-      bot = `<div class="gp-bot cdl-bot"><div class="cdl-deck" aria-label="${left} cards left"><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><b>${left}</b></div><div class="cdl-last">${last ? cdlCard(last) : ''}</div>${g.turn === me && !(g.trapUsed || {})[me] ? `<button class="gp-btn ghost cdl-trapb${ui.g.place ? ' on' : ''}" data-act="trail-trap" aria-label="Place a gum trap">${ui.g.place ? 'Cancel' : 'Gum<br>trap'}</button>` : ''}<button class="gp-btn cdl-draw" data-act="trail-draw" ${g.turn === me && !ui.g.place ? '' : 'disabled'}>Draw</button></div>`;
-      if (ui.g.place && g.turn === me) pill = `Tap a glowing square to drop gum`;
+      const left = (game.deck || []).length - (game.di || 0);
+      bot = `<div class="gp-bot cdl-bot"><div class="cdl-deck" aria-label="${left} cards left"><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><b>${left}</b></div><div class="cdl-last">${last ? cdlCard(last) : ''}</div>${game.turn === me && !(game.trapUsed || {})[me] ? `<button class="gp-btn ghost cdl-trapb${ui.g.place ? ' on' : ''}" data-act="trail-trap" aria-label="Place a gum trap">${ui.g.place ? 'Cancel' : 'Gum<br>trap'}</button>` : ''}<button class="gp-btn cdl-draw" data-act="trail-draw" ${game.turn === me && !ui.g.place ? '' : 'disabled'}>Draw</button></div>`;
+      if (ui.g.place && game.turn === me) pill = `Tap a glowing square to drop gum`;
     }
     if (ui.g.help) sheet = cdlHelp();
-    const fdu = cdlFdU(g);
+    const fdu = cdlFdU(game);
     const fdo = fdu
-      ? `<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me, opp].map((p, j) => `<div class="cdl-fd-c" style="--d:${0.3 + j * 0.6}s"><div class="cdl-flip">${cdlCard(null)}${cdlCard(g.fd[p], 1)}</div><b>${p === me ? 'You' : nm(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${g.fd.first === me ? 'You go first!' : nm(g.fd.first) + ' goes first!'}</p><small>Tap to start</small></div></div>`
+      ? `<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me, opp].map((p, j) => `<div class="cdl-fd-c" style="--d:${0.3 + j * 0.6}s"><div class="cdl-flip">${cdlCard(null)}${cdlCard(game.fd[p], 1)}</div><b>${p === me ? 'You' : nm(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${game.fd.first === me ? 'You go first!' : nm(game.fd.first) + ' goes first!'}</p><small>Tap to start</small></div></div>`
       : '';
-    const av = p => (pw[p] != null && !pawn3(p) ? `<span class="cdl-av">${pawnSvg(p)}</span>` : null);
-    const top = `<div class="gp-top">${gpAv(me, 'You', setup ? '' : `${sq(me)}/${CDL_N}`, g.status === 'active' && g.turn === me, av(me))}<div class="gp-pill${g.status === 'done' ? (g.winner === me ? ' won' : ' lost') : (g.status === 'active' && g.turn === me) || (setup && pw[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${gpAv(opp, nm(opp), setup ? '' : `${sq(opp)}/${CDL_N}`, g.status === 'active' && g.turn === opp, av(opp))}</div>`;
+    const av = p => (pawn[p] != null && !pawn3(p) ? `<span class="cdl-av">${pawnSvg(p)}</span>` : null);
+    const top = `<div class="gp-top">${gpAv(me, 'You', setup ? '' : `${sq(me)}/${CDL_N}`, game.status === 'active' && game.turn === me, av(me))}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : (game.status === 'active' && game.turn === me) || (setup && pawn[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${gpAv(opp, nm(opp), setup ? '' : `${sq(opp)}/${CDL_N}`, game.status === 'active' && game.turn === opp, av(opp))}</div>`;
     const pawns = P.map(p =>
-      pw[p] != null
-        ? `<div class="cdl-pw ${p}${g.status === 'active' && g.turn === p ? ' turn' : ''}${(g.stuck || {})[p] != null ? ' stuck' : ''}" id="cdl-pw-${p}" style="--pc:${PCOL[p]};--tc:${CDL_PAWN[pw[p]][0]}">${pawn3(p) ? `<span class="cdl-c3">${pawn3(p)}</span>` : pawnSvg(p)}</div>`
+      pawn[p] != null
+        ? `<div class="cdl-pw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}${(game.stuck || {})[p] != null ? ' stuck' : ''}" id="cdl-pw-${p}" style="--pc:${PCOL[p]};--tc:${CDL_PAWN[pawn[p]][0]}">${pawn3(p) ? `<span class="cdl-c3">${pawn3(p)}</span>` : pawnSvg(p)}</div>`
         : '',
     ).join('');
     const cap =
-      g.status === 'done'
-        ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="cdl-cap">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div>`
+      game.status === 'done'
+        ? `<div class="gp-msg ${game.winner === me ? 'win' : 'lose'}" id="cdl-cap">${game.winner === me ? 'You won!' : nm(game.winner) + ' won!'}</div>`
         : '';
-    return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CDL_W} ${CDL_H}" role="img" aria-label="Candy Land board"${ui.g.place && g.turn === me ? ' data-act="trail-tap"' : ''}>${cdlArt()}${cdlDyn(g)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${fdo ? '' : sheet}${fdo}`;
+    return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CDL_W} ${CDL_H}" role="img" aria-label="Candy Land board"${ui.g.place && game.turn === me ? ' data-act="trail-tap"' : ''}>${cdlArt()}${cdlDyn(game)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${fdo ? '' : sheet}${fdo}`;
   },
-  after(g) {
-    cdlUse(g);
-    const sc = document.querySelector('#view .gp-cdl');
-    if (!sc || !g.cl) return;
-    gpFit(sc);
+  after(game) {
+    cdlUse(game);
+    const element = document.querySelector('#view .gp-cdl');
+    if (!element || !game.cl) return;
+    gpFit(element);
     cdlFit();
-    const id = g.id,
-      key = g.drawN || 0;
+    const id = game.id,
+      key = game.drawN || 0;
     const LS = 'gn-cdl-seen-' + id + '-' + me;
     let seen = null;
     const v = Saved.get(LS);
     if (v != null) seen = +v;
-    if (seen == null) seen = g.mv && g.mv.by !== me ? key - 1 : key;
+    if (seen == null) seen = game.mv && game.mv.by !== me ? key - 1 : key;
     const A = CDL_ANIM[id];
-    if (key > seen && g.mv && !(A && A.key === key))
-      CDL_ANIM[id] = { t0: performance.now(), key, mv: g.mv, done: false };
+    if (key > seen && game.mv && !(A && A.key === key))
+      CDL_ANIM[id] = { t0: performance.now(), key, mv: game.mv, done: false };
     Saved.set(LS, String(key));
     const B = CDL_ANIM[id];
-    if (B && B.key === key && !B.done) cdlRun(g, B);
+    if (B && B.key === key && !B.done) cdlRun(game, B);
     else {
-      cdlPlace(g);
-      if (g.status === 'done') {
-        const c = document.getElementById('cdl-cap');
-        if (c) c.classList.add('show');
+      cdlPlace(game);
+      if (game.status === 'done') {
+        const element = document.getElementById('cdl-cap');
+        if (element) element.classList.add('show');
       }
     }
-    if (g.status === 'active' && g.turn === me && !ui.g.cdlHint && gpOnce('gn-cdl-hint')) {
+    if (game.status === 'active' && game.turn === me && !ui.g.cdlHint && gpOnce('gn-cdl-hint')) {
       ui.g.cdlHint = 1;
-      sc.insertAdjacentHTML(
+      element.insertAdjacentHTML(
         'beforeend',
         '<div class="gp-hint">Tap Draw, then hop to the next square of that color</div>',
       );
       setTimeout(() => {
-        const e = sc.querySelector('.gp-hint');
-        if (e) e.remove();
+        const box = element.querySelector('.gp-hint');
+        if (box) box.remove();
       }, 3400);
     }
   },
-  async act(a, t, g) {
-    if (a === 'trail-start') return this.start();
-    if (a === 'trail-again') return this.start();
-    if (a === 'trail-help') {
+  async act(action, element, game) {
+    if (action === 'trail-start') return this.start();
+    if (action === 'trail-again') return this.start();
+    if (action === 'trail-help') {
       ui.g.help = true;
       render();
       return;
     }
-    if (a === 'trail-helpx') {
+    if (action === 'trail-helpx') {
       ui.g.help = false;
       render();
       return;
     }
-    if (!g || !g.cl) return;
-    cdlUse(g);
-    if (a === 'trail-fdok') {
-      Saved.set('gn-cdl-fd-' + g.id + '-' + me, '1');
+    if (!game || !game.cl) return;
+    cdlUse(game);
+    if (action === 'trail-fdok') {
+      Saved.set('gn-cdl-fd-' + game.id + '-' + me, '1');
       ui.g.fdSeen = 1;
       render();
       return;
     }
-    if (a === 'trail-pawn' && g.status === 'setup' && (g.pawn || {})[me] == null) {
-      const v = +t.dataset.v,
+    if (action === 'trail-pawn' && game.status === 'setup' && (game.pawn || {})[me] == null) {
+      const v = +element.dataset.v,
         opp = other(me);
-      if ((g.pawn || {})[opp] === v) {
+      if ((game.pawn || {})[opp] === v) {
         toast('Taken. Pick another pawn');
         return;
       }
       const patch = { pawn: { [me]: v } };
-      if ((g.pawn || {})[opp] != null) {
+      if ((game.pawn || {})[opp] != null) {
         const fd = cdlFirstDraw();
         Object.assign(patch, { status: 'active', turn: fd.first, fd });
       }
-      await upd(g, patch);
+      await upd(game, patch);
       return;
     }
-    if (a === 'trail-trap' && g.status === 'active' && g.turn === me && !(g.trapUsed || {})[me]) {
+    if (action === 'trail-trap' && game.status === 'active' && game.turn === me && !(game.trapUsed || {})[me]) {
       ui.g.place = !ui.g.place;
       render();
       return;
     }
-    if (a === 'trail-tap' && ui.g.place && g.turn === me) {
-      const sv = document.querySelector('.gp-cdl svg.cdl-b');
-      if (!sv) return;
-      const pt = sv.createSVGPoint();
-      pt.x = lastTap.x;
-      pt.y = lastTap.y;
-      const M = sv.getScreenCTM();
-      const q = M ? pt.matrixTransform(M.inverse()) : { x: 0, y: 0 };
+    if (action === 'trail-tap' && ui.g.place && game.turn === me) {
+      const element = document.querySelector('.gp-cdl svg.cdl-b');
+      if (!element) return;
+      const point = element.createSVGPoint();
+      point.x = lastTap.x;
+      point.y = lastTap.y;
+      const matrix = element.getScreenCTM();
+      const q = matrix ? point.matrixTransform(matrix.inverse()) : { x: 0, y: 0 };
       let best = null,
         bd = 11;
-      cdlTrapSpots(g).forEach(i => {
+      cdlTrapSpots(game).forEach(i => {
         const [x, y] = CDL_SQ[i],
-          d = Math.hypot(x - q.x, y - q.y);
-        if (d < bd) {
-          bd = d;
+          distance = Math.hypot(x - q.x, y - q.y);
+        if (distance < bd) {
+          bd = distance;
           best = i;
         }
       });
@@ -1230,41 +1236,41 @@ G.trail = {
         return;
       }
       ui.g.place = 0;
-      await upd(g, { traps: { [best]: me }, trapUsed: { [me]: 1 } });
+      await upd(game, { traps: { [best]: me }, trapUsed: { [me]: 1 } });
       toast('Gum trap set!');
       return;
     }
-    if (a !== 'trail-draw' || g.status !== 'active' || g.turn !== me) return;
+    if (action !== 'trail-draw' || game.status !== 'active' || game.turn !== me) return;
     ui.g.place = 0;
-    const A = CDL_ANIM[g.id];
+    const A = CDL_ANIM[game.id];
     if (A && !A.done) return;
-    let deck = g.deck || cdlDeck(),
-      di = g.di || 0,
+    let deck = game.deck || cdlDeck(),
+      deckIndex = game.di || 0,
       shuf = false;
-    if (di >= deck.length) {
+    if (deckIndex >= deck.length) {
       deck = cdlDeck();
-      di = 0;
+      deckIndex = 0;
       shuf = true;
     }
     const opp = other(me),
-      pos = g.pos || {},
+      pos = game.pos || {},
       from = pos[me] ?? -1,
-      stuck = { ...(g.stuck || {}) },
-      dn = g.drawN || 0;
+      stuck = { ...(game.stuck || {}) },
+      dn = game.drawN || 0;
     /* comeback boost: 25+ squares behind gets a free double (matching the gum color if stuck), at most every 6 draws */
-    const behind = (pos[opp] ?? -1) - from >= 25 && dn - ((g.boostAt || {})[me] ?? -99) >= 6;
-    const card = behind ? 'd' + (stuck[me] != null ? stuck[me] : rnd(6)) : deck[di];
-    const mv = { by: me, from, card, to: from, via: null };
-    const patch = { card, di: behind ? di : di + 1, drawN: dn + 1, skipMsg: null, turn: opp };
+    const behind = (pos[opp] ?? -1) - from >= 25 && dn - ((game.boostAt || {})[me] ?? -99) >= 6;
+    const card = behind ? 'd' + (stuck[me] != null ? stuck[me] : rnd(6)) : deck[deckIndex];
+    const move = { by: me, from, card, to: from, via: null };
+    const patch = { card, di: behind ? deckIndex : deckIndex + 1, drawN: dn + 1, skipMsg: null, turn: opp };
     if (behind) {
-      mv.boost = 1;
+      move.boost = 1;
       patch.boostAt = { [me]: dn };
     }
     const land = to => {
-      const gc = cdlGumG(g, to);
+      const gc = cdlGumG(game, to);
       if (gc != null) {
-        if (cdlGum(to) == null && g.traps && g.traps[to] != null) {
-          mv.trap = g.traps[to];
+        if (cdlGum(to) == null && game.traps && game.traps[to] != null) {
+          move.trap = game.traps[to];
           patch.traps = { [to]: null };
         }
         return gc;
@@ -1273,52 +1279,52 @@ G.trail = {
     };
     if (card === 'w') {
       const ot = pos[opp] ?? -1;
-      mv.swap = 1;
-      mv.to = ot;
+      move.swap = 1;
+      move.to = ot;
       patch.pos = { [me]: ot, [opp]: from };
       stuck[me] = land(ot);
-      stuck[opp] = cdlGumG(g, from);
+      stuck[opp] = cdlGumG(game, from);
     } else if (stuck[me] != null && !(card[0] !== 'p' && +card.slice(1) === stuck[me])) {
-      mv.still = 1;
-      mv.need = stuck[me];
+      move.still = 1;
+      move.need = stuck[me];
       patch.pos = { [me]: from };
     } else {
       if (stuck[me] != null) {
         stuck[me] = null;
-        mv.freed = 1;
+        move.freed = 1;
       }
       let to = cdlMove(from, card);
       if (to == null) {
-        mv.over = 1;
+        move.over = 1;
         patch.pos = { [me]: from };
       } else {
         if (card[0] !== 'p' && CDL_SHORT[to]) {
-          mv.via = to;
+          move.via = to;
           to = CDL_SHORT[to][0];
         }
         if (to === CDL_N - 1) {
-          mv.to = CDL_N;
+          move.to = CDL_N;
           patch.pos = { [me]: CDL_N };
           patch.status = 'done';
           patch.winner = me;
         } else {
-          mv.to = to;
+          move.to = to;
           patch.pos = { [me]: to };
           const gc = land(to);
           if (gc != null) {
             stuck[me] = gc;
-            mv.lic = 1;
+            move.lic = 1;
           } else if (CDL_RUSH.includes(to)) {
-            mv.rush = 1;
+            move.rush = 1;
             patch.turn = me;
           }
         }
       }
     }
-    patch.mv = mv;
+    patch.mv = move;
     patch.stuck = stuck;
     if (shuf) patch.deck = deck;
-    rplc(g, patch, ['mv']);
-    await upd(g, patch);
+    rplc(game, patch, ['mv']);
+    await upd(game, patch);
   },
 };

@@ -116,37 +116,37 @@ const DG_COL = [
   ],
   DG_SZ = [6, 14, 30];
 function dgPick(seed) {
-  const r = n => {
+  const random = n => {
     seed = (seed * 16807) % 2147483647;
     return seed % n;
   };
-  return [1, 2, 3].map(t => DG_W[t][r(DG_W[t].length)]);
+  return [1, 2, 3].map(t => DG_W[t][random(DG_W[t].length)]);
 }
-function dgSeed(g) {
+function dgSeed(game) {
   let h = 7;
-  for (const ch of (g.id || '') + (g.n || 0)) h = (h * 31 + ch.charCodeAt(0)) % 2147483647;
+  for (const ch of (game.id || '') + (game.n || 0)) h = (h * 31 + ch.charCodeAt(0)) % 2147483647;
   return h || 1;
 }
-function dgBank(g) {
-  const w = (g.word || '').toUpperCase().replace(/[^A-Z]/g, ''),
+function dgBank(game) {
+  const w = (game.word || '').toUpperCase().replace(/[^A-Z]/g, ''),
     need = Math.max(12, Math.ceil(w.length / 6) * 6 + 6);
-  let s = dgSeed(g);
-  const r = n => {
+  let s = dgSeed(game);
+  const random = n => {
     s = (s * 16807) % 2147483647;
     return s % n;
   };
-  const L = w.split('');
+  const parts = w.split('');
   const AZ = 'ABCDEFGHIJKLMNOPRSTUW';
-  while (L.length < need) L.push(AZ[r(AZ.length)]);
-  for (let i = L.length - 1; i > 0; i--) {
-    const j = r(i + 1);
-    [L[i], L[j]] = [L[j], L[i]];
+  while (parts.length < need) parts.push(AZ[random(AZ.length)]);
+  for (let i = parts.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [parts[i], parts[j]] = [parts[j], parts[i]];
   }
-  return L;
+  return parts;
 }
 const DG = { tool: { c: 0, s: 1 }, cur: null, strokes: [], play: null };
-function dgGuesser(g) {
-  return other(g.drawer);
+function dgGuesser(game) {
+  return other(game.drawer);
 }
 G.dg = {
   title: 'Doodle Duo',
@@ -168,38 +168,38 @@ G.dg = {
       }),
     );
   },
-  myMove: g => g.status === 'active' && g.turn === me,
-  sub: g =>
-    g.phase === 'guess'
-      ? g.turn === me
-        ? `Guess ${nameOf(g.drawer)}'s drawing`
-        : `${nameOf(dgGuesser(g))} is guessing`
-      : g.turn === me
+  myMove: game => game.status === 'active' && game.turn === me,
+  sub: game =>
+    game.phase === 'guess'
+      ? game.turn === me
+        ? `Guess ${nameOf(game.drawer)}'s drawing`
+        : `${nameOf(dgGuesser(game))} is guessing`
+      : game.turn === me
         ? 'Your turn to draw'
-        : `${nameOf(g.drawer)} is drawing` + ` · streak ${g.streak || 0}`,
-  view(g) {
+        : `${nameOf(game.drawer)} is drawing` + ` · streak ${game.streak || 0}`,
+  view(game) {
     const opp = other(me),
-      mine = g.turn === me,
-      pts = g.pts || { p1: 0, p2: 0 };
-    const hud = `<div class="thud">${tttAv(me, 'You', '', mine, `<span class="bgnear">${pts[me] || 0} coins</span>`)}<div class="tmid"><span class="tcap ${mine ? 'go' : ''}">${dgCap(g)}</span><small class="tnote">🔥 Streak ${g.streak || 0}${g.best ? ` · best ${g.best}` : ''}</small></div>${tttAv(opp, nm(opp), '', !mine && g.status === 'active', `<span class="bgnear">${pts[opp] || 0} coins</span>`)}</div>`;
+      mine = game.turn === me,
+      pts = game.pts || { p1: 0, p2: 0 };
+    const hud = `<div class="thud">${tttAv(me, 'You', '', mine, `<span class="bgnear">${pts[me] || 0} coins</span>`)}<div class="tmid"><span class="tcap ${mine ? 'go' : ''}">${dgCap(game)}</span><small class="tnote">🔥 Streak ${game.streak || 0}${game.best ? ` · best ${game.best}` : ''}</small></div>${tttAv(opp, nm(opp), '', !mine && game.status === 'active', `<span class="bgnear">${pts[opp] || 0} coins</span>`)}</div>`;
     let body = '';
-    if (g.status === 'done')
-      body = `<div class="tfoot">${wgAgain(g, '<button class="btn" data-act="dg-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
-    else if (g.phase === 'pick' && mine) {
-      const last = g.last
-        ? `<div class="dglast ${g.last.ok ? 'ok' : 'no'}">${g.last.ok ? `${esc(nameOf(g.last.by))} got <b>${esc(g.last.word.toUpperCase())}</b>! +${g.last.tier} coins each` : `${esc(nameOf(g.last.by))} gave up on <b>${esc(g.last.word.toUpperCase())}</b>. Streak reset.`}</div>`
+    if (game.status === 'done')
+      body = `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="dg-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
+    else if (game.phase === 'pick' && mine) {
+      const last = game.last
+        ? `<div class="dglast ${game.last.ok ? 'ok' : 'no'}">${game.last.ok ? `${esc(nameOf(game.last.by))} got <b>${esc(game.last.word.toUpperCase())}</b>! +${game.last.tier} coins each` : `${esc(nameOf(game.last.by))} gave up on <b>${esc(game.last.word.toUpperCase())}</b>. Streak reset.`}</div>`
         : '';
-      body = `${last}<div class="dgpick"><h3>Pick a word to draw</h3>${(g.choices || []).map((w, i) => `<button class="dgw dgt${i + 1}" data-act="dg-word" data-i="${i}"><b>${esc(w.toUpperCase())}</b><span>${['Easy', 'Medium', 'Hard'][i]} · ${i + 1} coin${i ? 's' : ''}</span></button>`).join('')}
+      body = `${last}<div class="dgpick"><h3>Pick a word to draw</h3>${(game.choices || []).map((choice, i) => `<button class="dgw dgt${i + 1}" data-act="dg-word" data-i="${i}"><b>${esc(choice.toUpperCase())}</b><span>${['Easy', 'Medium', 'Hard'][i]} · ${i + 1} coin${i ? 's' : ''}</span></button>`).join('')}
         <form class="dgown" data-act="dg-own-form"><input id="dg-own" maxlength="20" placeholder="Or type your own (inside jokes!)" autocomplete="off"><button class="btn" type="button" data-act="dg-own">Draw it</button></form>
         <button class="link" data-act="dg-reroll">New words</button></div>`;
-    } else if (g.phase === 'draw' && mine) {
-      body = `<div class="dgword">Draw: <b>${esc(g.word.toUpperCase())}</b></div><div class="dgcvw"><canvas id="dgcv" class="dgcv"></canvas></div>
+    } else if (game.phase === 'draw' && mine) {
+      body = `<div class="dgword">Draw: <b>${esc(game.word.toUpperCase())}</b></div><div class="dgcvw"><canvas id="dgcv" class="dgcv"></canvas></div>
         <div class="dgtools"><div class="dgcols">${DG_COL.map((c, i) => `<button class="dgc${DG.tool.c === i ? ' on' : ''}" style="--c:${c}" data-act="dg-col" data-i="${i}" aria-label="Color ${i + 1}"></button>`).join('')}</div>
         <div class="dgrow">${DG_SZ.map((s, i) => `<button class="dgs${DG.tool.s === i ? ' on' : ''}" data-act="dg-size" data-i="${i}" aria-label="Brush ${i + 1}"><i style="width:${4 + i * 6}px;height:${4 + i * 6}px"></i></button>`).join('')}<button class="dgb" data-act="dg-undo">↶ Undo</button><button class="dgb" data-act="dg-clear">Clear</button><button class="btn dgsend" data-act="dg-send">Send</button></div></div>`;
-    } else if (g.phase === 'guess' && mine) {
-      const w = (g.word || '').toUpperCase(),
-        fill = ui.g.dgFill && ui.g.dgFill.id === g.id + ':' + g.n ? ui.g.dgFill.v : [],
-        bank = dgBank(g);
+    } else if (game.phase === 'guess' && mine) {
+      const w = (game.word || '').toUpperCase(),
+        fill = ui.g.dgFill && ui.g.dgFill.id === game.id + ':' + game.n ? ui.g.dgFill.v : [],
+        bank = dgBank(game);
       let k = 0;
       const blanks = [...w]
         .map(ch =>
@@ -217,13 +217,13 @@ G.dg = {
         <div class="dgrow"><button class="dgb" data-act="dg-hint">💡 Hint (−1 coin)</button><button class="dgb" data-act="dg-shuffle">Clear</button><button class="dgb" data-act="dg-giveup">Give up</button></div>`;
     } else {
       const txt =
-        g.phase === 'guess'
-          ? `${esc(nameOf(dgGuesser(g)))} is guessing your drawing of <b>${esc((g.word || '').toUpperCase())}</b>`
-          : `${esc(nameOf(g.drawer))} is picking a word to draw`;
-      body = `${g.last && g.last.by === opp ? `<div class="dglast ${g.last.ok ? 'ok' : 'no'}">${g.last.ok ? `${esc(nameOf(opp))} guessed <b>${esc(g.last.word.toUpperCase())}</b>! +${g.last.tier} coins each` : `${esc(nameOf(opp))} gave up on <b>${esc(g.last.word.toUpperCase())}</b>.`}</div>` : ''}<div class="dgwait">${txt}</div>${g.phase === 'guess' && g.strokes ? '<div class="dgcvw"><canvas id="dgcv" class="dgcv"></canvas></div>' : ''}<div class="dgrow"><button class="dgb" data-act="dg-end">End game</button></div>`;
+        game.phase === 'guess'
+          ? `${esc(nameOf(dgGuesser(game)))} is guessing your drawing of <b>${esc((game.word || '').toUpperCase())}</b>`
+          : `${esc(nameOf(game.drawer))} is picking a word to draw`;
+      body = `${game.last && game.last.by === opp ? `<div class="dglast ${game.last.ok ? 'ok' : 'no'}">${game.last.ok ? `${esc(nameOf(opp))} guessed <b>${esc(game.last.word.toUpperCase())}</b>! +${game.last.tier} coins each` : `${esc(nameOf(opp))} gave up on <b>${esc(game.last.word.toUpperCase())}</b>.`}</div>` : ''}<div class="dgwait">${txt}</div>${game.phase === 'guess' && game.strokes ? '<div class="dgcvw"><canvas id="dgcv" class="dgcv"></canvas></div>' : ''}<div class="dgrow"><button class="dgb" data-act="dg-end">End game</button></div>`;
     }
-    const gal = g.gal || [];
-    if (ui.g.dgGal === g.id)
+    const gal = game.gal || [];
+    if (ui.g.dgGal === game.id)
       body = `<div class="dggal">${
         gal.length
           ? gal
@@ -236,97 +236,97 @@ G.dg = {
               .join('')
           : '<p class="dgwait">No drawings yet</p>'
       }</div><div class="dgrow"><button class="btn" data-act="dg-galx">Back to the game</button></div>`;
-    else if (gal.length && !(g.phase === 'draw' && mine))
+    else if (gal.length && !(game.phase === 'draw' && mine))
       body += `<div class="dgrow"><button class="dgb" data-act="dg-gal">🖼 Gallery (${gal.length})</button></div>`;
     return `${head('Doodle Duo')}<div class="tsc dgsc">${hud}<div class="dgbody">${body}</div></div>`;
   },
-  after(g) {
-    wgRmToast(g);
+  after(game) {
+    wgRmToast(game);
     {
-      const sc = document.querySelector('#view .tsc.dgsc');
-      if (sc) {
-        const vv = window.visualViewport,
-          vh = vv ? vv.height : innerHeight,
-          top = sc.getBoundingClientRect().top,
+      const element = document.querySelector('#view .tsc.dgsc');
+      if (element) {
+        const viewport = window.visualViewport,
+          vh = viewport ? viewport.height : innerHeight,
+          top = element.getBoundingClientRect().top,
           pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-        sc.style.minHeight = Math.max(300, Math.floor(vh - top - pb)) + 'px';
+        element.style.minHeight = Math.max(300, Math.floor(vh - top - pb)) + 'px';
       }
     }
-    document.querySelectorAll('.dggc').forEach(c => {
-      const d = (g.gal || [])[+c.dataset.gi];
+    document.querySelectorAll('.dggc').forEach(element => {
+      const d = (game.gal || [])[+element.dataset.gi];
       if (!d) return;
-      const w = c.parentElement.clientWidth;
-      c.width = w * 2;
-      c.height = w * 2;
-      c.style.height = w + 'px';
+      const width = element.parentElement.clientWidth;
+      element.width = width * 2;
+      element.height = width * 2;
+      element.style.height = width + 'px';
       let S = [];
       attempt(() => (S = JSON.parse(d.s)));
-      dgPaint(c, S, 1);
+      dgPaint(element, S, 1);
     });
-    const cv = document.getElementById('dgcv');
-    if (!cv) return;
-    const w = cv.parentElement.clientWidth,
+    const element = document.getElementById('dgcv');
+    if (!element) return;
+    const width = element.parentElement.clientWidth,
       dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = w * dpr;
-    cv.height = w * dpr;
-    cv.style.height = w + 'px';
-    if (g.phase === 'draw' && g.turn === me) {
-      if (DG.gid !== g.id + ':' + g.n) {
-        DG.gid = g.id + ':' + g.n;
-        DG.strokes = Saved.json('gn-dg-' + g.id, []);
+    element.width = width * dpr;
+    element.height = width * dpr;
+    element.style.height = width + 'px';
+    if (game.phase === 'draw' && game.turn === me) {
+      if (DG.gid !== game.id + ':' + game.n) {
+        DG.gid = game.id + ':' + game.n;
+        DG.strokes = Saved.json('gn-dg-' + game.id, []);
       }
-      dgPaint(cv, DG.strokes, 1);
-      dgBind(cv, g);
-    } else if (g.strokes) {
+      dgPaint(element, DG.strokes, 1);
+      dgBind(element, game);
+    } else if (game.strokes) {
       let S = [];
-      attempt(() => (S = JSON.parse(g.strokes)));
-      const key = g.id + ':' + g.n;
-      if (g.phase === 'guess' && g.turn === me && ui.g.dgPlayed !== key) {
+      attempt(() => (S = JSON.parse(game.strokes)));
+      const key = game.id + ':' + game.n;
+      if (game.phase === 'guess' && game.turn === me && ui.g.dgPlayed !== key) {
         ui.g.dgPlayed = key;
-        dgReplay(cv, S);
-      } else if (!DG.play || DG.play.cv !== cv) dgPaint(cv, S, 1);
+        dgReplay(element, S);
+      } else if (!DG.play || DG.play.cv !== element) dgPaint(element, S, 1);
     }
   },
-  async act(a, t, g) {
-    if (a === 'dg-again' || a === 'dg-start') return this.start();
-    if (!g || g.status !== 'active') return;
-    if (a === 'dg-end' || a === 'dg-end2') {
-      if (a === 'dg-end') {
+  async act(action, element, game) {
+    if (action === 'dg-again' || action === 'dg-start') return this.start();
+    if (!game || game.status !== 'active') return;
+    if (action === 'dg-end' || action === 'dg-end2') {
+      if (action === 'dg-end') {
         toast('Tap End game again to finish');
-        t.dataset.act = 'dg-end2';
+        element.dataset.act = 'dg-end2';
         return;
       }
-      const p = g.pts || {};
-      await store.update(g.id, {
+      const points = game.pts || {};
+      await store.update(game.id, {
         status: 'done',
-        winner: (p.p1 || 0) > (p.p2 || 0) ? 'p1' : (p.p2 || 0) > (p.p1 || 0) ? 'p2' : 'tie',
+        winner: (points.p1 || 0) > (points.p2 || 0) ? 'p1' : (points.p2 || 0) > (points.p1 || 0) ? 'p2' : 'tie',
       });
       return;
     }
-    if (a === 'dg-gal') {
-      ui.g.dgGal = g.id;
+    if (action === 'dg-gal') {
+      ui.g.dgGal = game.id;
       render();
       return;
     }
-    if (a === 'dg-galx') {
+    if (action === 'dg-galx') {
       ui.g.dgGal = null;
       render();
       return;
     }
-    if (g.turn !== me) return;
-    if (a === 'dg-reroll') {
-      await store.update(g.id, { choices: dgPick(Date.now() % 2147483647 || 3) });
+    if (game.turn !== me) return;
+    if (action === 'dg-reroll') {
+      await store.update(game.id, { choices: dgPick(Date.now() % 2147483647 || 3) });
       return;
     }
-    if (a === 'dg-word' || a === 'dg-own') {
+    if (action === 'dg-word' || action === 'dg-own') {
       let w, tier;
-      if (a === 'dg-word') {
-        const i = +t.dataset.i;
-        w = g.choices[i];
+      if (action === 'dg-word') {
+        const i = +element.dataset.i;
+        w = game.choices[i];
         tier = i + 1;
       } else {
-        const el = document.getElementById('dg-own');
-        w = ((el && el.value) || '')
+        const element = document.getElementById('dg-own');
+        w = ((element && element.value) || '')
           .trim()
           .toLowerCase()
           .replace(/[^a-z ]/g, '')
@@ -338,75 +338,75 @@ G.dg = {
         }
       }
       DG.strokes = [];
-      Saved.remove('gn-dg-' + g.id);
-      DG.gid = g.id + ':' + g.n;
-      await store.update(g.id, { word: w, tier, phase: 'draw' });
+      Saved.remove('gn-dg-' + game.id);
+      DG.gid = game.id + ':' + game.n;
+      await store.update(game.id, { word: w, tier, phase: 'draw' });
       return;
     }
-    if (a === 'dg-col') {
-      DG.tool.c = +t.dataset.i;
-      document.querySelectorAll('.dgc').forEach(b => b.classList.toggle('on', b === t));
+    if (action === 'dg-col') {
+      DG.tool.c = +element.dataset.i;
+      document.querySelectorAll('.dgc').forEach(b => b.classList.toggle('on', b === element));
       return;
     }
-    if (a === 'dg-size') {
-      DG.tool.s = +t.dataset.i;
-      document.querySelectorAll('.dgs').forEach(b => b.classList.toggle('on', b === t));
+    if (action === 'dg-size') {
+      DG.tool.s = +element.dataset.i;
+      document.querySelectorAll('.dgs').forEach(b => b.classList.toggle('on', b === element));
       return;
     }
-    if (a === 'dg-undo') {
+    if (action === 'dg-undo') {
       DG.strokes.pop();
-      dgSave(g);
-      const cv = document.getElementById('dgcv');
-      cv && dgPaint(cv, DG.strokes, 1);
+      dgSave(game);
+      const element = document.getElementById('dgcv');
+      element && dgPaint(element, DG.strokes, 1);
       return;
     }
-    if (a === 'dg-clear') {
+    if (action === 'dg-clear') {
       if (!DG.strokes.length) return;
 
       DG.strokes = [];
-      dgSave(g);
-      const cv = document.getElementById('dgcv');
-      cv && dgPaint(cv, DG.strokes, 1);
+      dgSave(game);
+      const element = document.getElementById('dgcv');
+      element && dgPaint(element, DG.strokes, 1);
       return;
     }
-    if (a === 'dg-send') {
+    if (action === 'dg-send') {
       if (DG.strokes.length < 1) {
         toast('Draw something first');
         return;
       }
       const str = JSON.stringify(DG.strokes);
-      Saved.remove('gn-dg-' + g.id);
-      await store.update(g.id, { strokes: str, phase: 'guess', turn: other(me) });
+      Saved.remove('gn-dg-' + game.id);
+      await store.update(game.id, { strokes: str, phase: 'guess', turn: other(me) });
       toast('Sent! ' + nameOf(other(me)) + ' gets to guess.');
       return;
     }
-    const key = g.id + ':' + g.n;
+    const key = game.id + ':' + game.n;
     const F = () => {
       if (!ui.g.dgFill || ui.g.dgFill.id !== key) ui.g.dgFill = { id: key, v: [] };
       return ui.g.dgFill.v;
     };
-    if (a === 'dg-replay') {
-      const cv = document.getElementById('dgcv');
+    if (action === 'dg-replay') {
+      const element = document.getElementById('dgcv');
       let S = [];
-      attempt(() => (S = JSON.parse(g.strokes)));
-      cv && dgReplay(cv, S);
+      attempt(() => (S = JSON.parse(game.strokes)));
+      element && dgReplay(element, S);
       return;
     }
-    if (a === 'dg-shuffle') {
+    if (action === 'dg-shuffle') {
       ui.g.dgFill = { id: key, v: [] };
       render();
       return;
     }
-    if (a === 'dg-unfill') {
+    if (action === 'dg-unfill') {
       const v = F();
-      v.splice(+t.dataset.j, 1);
+      v.splice(+element.dataset.j, 1);
       render();
       return;
     }
-    if (a === 'dg-hint') {
+    if (action === 'dg-hint') {
       const v = F(),
-        w = (g.word || '').toUpperCase().replace(/[^A-Z]/g, ''),
-        bank = dgBank(g);
+        w = (game.word || '').toUpperCase().replace(/[^A-Z]/g, ''),
+        bank = dgBank(game);
       /* keep the correct prefix, drop the rest, then add the next right letter */
       let ok = 0;
       while (ok < v.length && bank[v[ok]] === w[ok]) ok++;
@@ -425,45 +425,45 @@ G.dg = {
       render();
       return;
     }
-    if (a === 'dg-tile') {
+    if (action === 'dg-tile') {
       const v = F(),
-        w = (g.word || '').toUpperCase().replace(/[^A-Z]/g, ''),
-        bank = dgBank(g);
+        w = (game.word || '').toUpperCase().replace(/[^A-Z]/g, ''),
+        bank = dgBank(game);
       if (v.length >= w.length) return;
-      v.push(+t.dataset.i);
+      v.push(+element.dataset.i);
       playSound('tap');
       if (v.length === w.length) {
         const guess = v.map(i => bank[i]).join('');
         if (guess === w) {
-          const tier = g.tier || 1,
+          const tier = game.tier || 1,
             hn = ui.g.dgHints && ui.g.dgHints.k === key ? ui.g.dgHints.n : 0,
-            pts = { ...(g.pts || { p1: 0, p2: 0 }) };
+            pts = { ...(game.pts || { p1: 0, p2: 0 }) };
           pts[me] = (pts[me] || 0) + Math.max(0, tier - hn);
-          pts[g.drawer] = (pts[g.drawer] || 0) + tier;
-          const st = (g.streak || 0) + 1;
+          pts[game.drawer] = (pts[game.drawer] || 0) + tier;
+          const st = (game.streak || 0) + 1;
           playSound('win');
           ui.g.dgFill = null;
-          await store.update(g.id, {
+          await store.update(game.id, {
             pts,
             streak: st,
-            best: Math.max(g.best || 0, st),
+            best: Math.max(game.best || 0, st),
             phase: 'pick',
             drawer: me,
-            n: (g.n || 1) + 1,
+            n: (game.n || 1) + 1,
             turn: me,
-            choices: dgPick(dgSeed(g) + st),
-            last: { word: g.word, tier, by: me, ok: true },
+            choices: dgPick(dgSeed(game) + st),
+            last: { word: game.word, tier, by: me, ok: true },
             strokes: '',
             word: '',
-            gal: [...(g.gal || []), { w: g.word, by: g.drawer, s: g.strokes, ok: 1 }].slice(-6),
+            gal: [...(game.gal || []), { w: game.word, by: game.drawer, s: game.strokes, ok: 1 }].slice(-6),
           });
           return;
         }
         render();
         setTimeout(() => {
-          const b = document.querySelector('.dgblanks');
-          if (b) {
-            b.classList.add('dgshake');
+          const element = document.querySelector('.dgblanks');
+          if (element) {
+            element.classList.add('dgshake');
             setTimeout(() => {
               ui.g.dgFill = { id: key, v: [] };
               render();
@@ -475,58 +475,58 @@ G.dg = {
       render();
       return;
     }
-    if (a === 'dg-giveup' || a === 'dg-giveup2') {
-      if (a === 'dg-giveup') {
+    if (action === 'dg-giveup' || action === 'dg-giveup2') {
+      if (action === 'dg-giveup') {
         toast(`Tap Give up again to see the word`);
-        t.dataset.act = 'dg-giveup2';
+        element.dataset.act = 'dg-giveup2';
         return;
       }
       ui.g.dgFill = null;
-      await store.update(g.id, {
+      await store.update(game.id, {
         streak: 0,
         phase: 'pick',
         drawer: me,
-        n: (g.n || 1) + 1,
+        n: (game.n || 1) + 1,
         turn: me,
-        choices: dgPick(dgSeed(g) + 7),
-        last: { word: g.word, tier: g.tier, by: me, ok: false },
+        choices: dgPick(dgSeed(game) + 7),
+        last: { word: game.word, tier: game.tier, by: me, ok: false },
         strokes: '',
         word: '',
-        gal: [...(g.gal || []), { w: g.word, by: g.drawer, s: g.strokes, ok: 0 }].slice(-6),
+        gal: [...(game.gal || []), { w: game.word, by: game.drawer, s: game.strokes, ok: 0 }].slice(-6),
       });
       return;
     }
   },
 };
-function dgCap(g) {
-  const mine = g.turn === me;
-  if (g.status === 'done') return 'GAME OVER';
-  if (g.phase === 'pick') return mine ? 'Pick a word' : `${esc(nameOf(g.drawer))} is picking`;
-  if (g.phase === 'draw') return mine ? 'DRAW IT!' : `${esc(nameOf(g.drawer))} is drawing`;
-  return mine ? 'WHAT IS IT?' : `${esc(nameOf(dgGuesser(g)))} is guessing`;
+function dgCap(game) {
+  const mine = game.turn === me;
+  if (game.status === 'done') return 'GAME OVER';
+  if (game.phase === 'pick') return mine ? 'Pick a word' : `${esc(nameOf(game.drawer))} is picking`;
+  if (game.phase === 'draw') return mine ? 'DRAW IT!' : `${esc(nameOf(game.drawer))} is drawing`;
+  return mine ? 'WHAT IS IT?' : `${esc(nameOf(dgGuesser(game)))} is guessing`;
 }
-function dgSave(g) {
-  attempt(() => Saved.set('gn-dg-' + g.id, JSON.stringify(DG.strokes)));
+function dgSave(game) {
+  attempt(() => Saved.set('gn-dg-' + game.id, JSON.stringify(DG.strokes)));
 }
 /* stroke = [color, size, x0, y0, x1, y1,...] in 0..1000 */
-function dgPaint(cv, S, upto) {
-  const c = cv.getContext('2d'),
-    k = cv.width / 1000;
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = '#fff';
-  c.fillRect(0, 0, cv.width, cv.height);
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  for (const s of S) dgStroke(c, k, s, s.length);
+function dgPaint(canvas, state, upto) {
+  const ctx = canvas.getContext('2d'),
+    k = canvas.width / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const s of state) dgStroke(ctx, k, s, s.length);
 }
-function dgStroke(c, k, s, n) {
+function dgStroke(ctx, k, s, n) {
   if (n < 4) return;
-  c.strokeStyle = DG_COL[s[0]] || '#000';
-  c.lineWidth = (DG_SZ[s[1]] || 10) * k * 1.6;
-  c.beginPath();
-  c.moveTo(s[2] * k, s[3] * k);
+  ctx.strokeStyle = DG_COL[s[0]] || '#000';
+  ctx.lineWidth = (DG_SZ[s[1]] || 10) * k * 1.6;
+  ctx.beginPath();
+  ctx.moveTo(s[2] * k, s[3] * k);
   if (n <= 4) {
-    c.lineTo(s[2] * k + 0.1, s[3] * k + 0.1);
+    ctx.lineTo(s[2] * k + 0.1, s[3] * k + 0.1);
   } else {
     // smooth ink: curves through the midpoints
     let px = s[2],
@@ -536,108 +536,108 @@ function dgStroke(c, k, s, n) {
         y = s[i + 1],
         mx = (px + x) / 2,
         my = (py + y) / 2;
-      c.quadraticCurveTo(px * k, py * k, mx * k, my * k);
+      ctx.quadraticCurveTo(px * k, py * k, mx * k, my * k);
       px = x;
       py = y;
     }
-    c.lineTo(px * k, py * k);
+    ctx.lineTo(px * k, py * k);
   }
-  c.stroke();
+  ctx.stroke();
 }
-function dgReplay(cv, S) {
-  const c = cv.getContext('2d'),
-    k = cv.width / 1000;
-  const total = S.reduce((a, s) => a + (s.length - 2) / 2, 0),
+function dgReplay(canvas, state) {
+  const ctx = canvas.getContext('2d'),
+    k = canvas.width / 1000;
+  const total = state.reduce((a, s) => a + (s.length - 2) / 2, 0),
     per = Math.max(4, Math.min(16, 8000 / Math.max(1, total)));
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = '#fff';
-  c.fillRect(0, 0, cv.width, cv.height);
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  const P = (DG.play = { cv, stop: false });
-  if (!cv._skip) {
-    cv._skip = 1;
-    cv.addEventListener('click', () => {
-      if (DG.play && DG.play.cv === cv) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const P = (DG.play = { cv: canvas, stop: false });
+  if (!canvas._skip) {
+    canvas._skip = 1;
+    canvas.addEventListener('click', () => {
+      if (DG.play && DG.play.cv === canvas) {
         DG.play.stop = true;
         DG.play = null;
-        dgPaint(cv, S, 1);
+        dgPaint(canvas, state, 1);
       }
     });
   }
-  let si = 0,
+  let strokeIndex = 0,
     pi = 4,
-    t0 = performance.now(),
+    startTime = performance.now(),
     acc = 0;
   const tick = t => {
-    if (P.stop || DG.play !== P || !cv.isConnected) return;
-    acc += (t - t0) / per;
-    t0 = t;
-    while (acc >= 1 && si < S.length) {
-      const s = S[si];
+    if (P.stop || DG.play !== P || !canvas.isConnected) return;
+    acc += (t - startTime) / per;
+    startTime = t;
+    while (acc >= 1 && strokeIndex < state.length) {
+      const s = state[strokeIndex];
       if (pi > s.length) {
-        si++;
+        strokeIndex++;
         pi = 4;
         acc -= 6;
         continue;
       }
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      dgPaint(cv, S.slice(0, si), 1);
-      dgStroke(c, k, s, pi);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      dgPaint(canvas, state.slice(0, strokeIndex), 1);
+      dgStroke(ctx, k, s, pi);
       pi += 2;
       acc -= 1;
     }
-    if (si < S.length) requestAnimationFrame(tick);
+    if (strokeIndex < state.length) requestAnimationFrame(tick);
     else {
-      dgPaint(cv, S, 1);
+      dgPaint(canvas, state, 1);
       DG.play = null;
     }
   };
   requestAnimationFrame(tick);
 }
-function dgBind(cv, g) {
-  if (cv._dg) return;
-  cv._dg = 1;
+function dgBind(canvas, game) {
+  if (canvas._dg) return;
+  canvas._dg = 1;
   let cur = null;
-  const pt = e => {
-    const r = cv.getBoundingClientRect();
+  const pt = event => {
+    const rect = canvas.getBoundingClientRect();
     return [
-      Math.round(Math.max(0, Math.min(1000, ((e.clientX - r.left) / r.width) * 1000))),
-      Math.round(Math.max(0, Math.min(1000, ((e.clientY - r.top) / r.height) * 1000))),
+      Math.round(Math.max(0, Math.min(1000, ((event.clientX - rect.left) / rect.width) * 1000))),
+      Math.round(Math.max(0, Math.min(1000, ((event.clientY - rect.top) / rect.height) * 1000))),
     ];
   };
-  cv.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    attempt(() => cv.setPointerCapture(e.pointerId));
-    const [x, y] = pt(e);
+  canvas.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    attempt(() => canvas.setPointerCapture(event.pointerId));
+    const [x, y] = pt(event);
     cur = [DG.tool.c, DG.tool.s, x, y];
     DG.strokes.push(cur);
-    dgPaint(cv, DG.strokes, 1);
+    dgPaint(canvas, DG.strokes, 1);
   });
-  cv.addEventListener('pointermove', e => {
+  canvas.addEventListener('pointermove', event => {
     if (!cur) return;
-    const [x, y] = pt(e),
-      n = cur.length;
-    if (Math.abs(x - cur[n - 2]) + Math.abs(y - cur[n - 1]) < 5) return;
+    const [x, y] = pt(event),
+      count = cur.length;
+    if (Math.abs(x - cur[count - 2]) + Math.abs(y - cur[count - 1]) < 5) return;
     cur.push(x, y);
-    const c = cv.getContext('2d'),
-      k = cv.width / 1000;
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    c.strokeStyle = DG_COL[cur[0]];
-    c.lineWidth = DG_SZ[cur[1]] * k * 1.6;
-    c.beginPath();
-    c.moveTo(cur[n - 2] * k, cur[n - 1] * k);
-    c.lineTo(x * k, y * k);
-    c.stroke();
+    const ctx = canvas.getContext('2d'),
+      k = canvas.width / 1000;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = DG_COL[cur[0]];
+    ctx.lineWidth = DG_SZ[cur[1]] * k * 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cur[count - 2] * k, cur[count - 1] * k);
+    ctx.lineTo(x * k, y * k);
+    ctx.stroke();
   });
   const end = () => {
     if (!cur) return;
     if (cur.length === 4) cur.push(cur[2] + 1, cur[3] + 1);
     cur = null;
-    dgSave(g);
-    dgPaint(cv, DG.strokes, 1);
+    dgSave(game);
+    dgPaint(canvas, DG.strokes, 1);
   };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
 }

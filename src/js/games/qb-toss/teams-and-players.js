@@ -10,21 +10,21 @@ const PX = 2.4,
   MID = FH / 2,
   POST = 3.08;
 const C = { g1: '#306C08', g2: '#377C08', line: '#CDDEC1', side: '#377C08' };
-const geo = S => {
+const geo = state => {
   if (innerWidth > innerHeight) {
-    let vis = S.H;
+    let vis = state.H;
     attempt(() => {
-      const cv = document.getElementById('arccv');
-      vis = Math.min(S.H, (innerHeight - cv.getBoundingClientRect().top) / ARS.k);
+      const canvas = document.getElementById('arccv');
+      vis = Math.min(state.H, (innerHeight - canvas.getBoundingClientRect().top) / ARS.k);
     });
     const k = vis / 100;
     return { rot: 0, W: 100 / k, k };
   }
-  return { rot: 1, W: S.H, k: 1 };
+  return { rot: 1, W: state.H, k: 1 };
 };
-const toL = (S, p) => {
-  const G = geo(S);
-  return G.rot ? { x: p.y, y: 100 - p.x } : { x: p.x / G.k, y: p.y / G.k };
+const toL = (state, p) => {
+  const geometry = geo(state);
+  return geometry.rot ? { x: p.y, y: 100 - p.x } : { x: p.x / geometry.k, y: p.y / geometry.k };
 };
 const LSJ = (k, d) => ({
   get() {
@@ -215,17 +215,17 @@ const CPU = [
   ['Los Angeles', 8, 1],
 ];
 const abbr = n => {
-  const w = String(n || '')
+  const parts = String(n || '')
     .trim()
     .split(/\s+/);
-  if (w.length >= 3)
-    return w
-      .map(x => x[0])
+  if (parts.length >= 3)
+    return parts
+      .map(part => part[0])
       .join('')
       .toUpperCase()
       .slice(0, 3);
-  if (w.length === 2) return (w[0][0] + '.' + w[1][0]).toUpperCase();
-  return (w[0] || 'YOU').slice(0, 3).toUpperCase();
+  if (parts.length === 2) return (parts[0][0] + '.' + parts[1][0]).toUpperCase();
+  return (parts[0] || 'YOU').slice(0, 3).toUpperCase();
 };
 /* pixel sprites */
 const BODY = [
@@ -257,95 +257,95 @@ function spr(pose, tm, sk, flip) {
     key = pose + pid + sk + (flip ? 1 : 0);
   if (SC[key]) return SC[key];
   const rows = pose === 'cr' ? CROUCH : BODY.concat(LEGS[pose] || LEGS.st),
-    h = rows.length,
-    o = document.createElement('canvas');
-  o.width = 9;
-  o.height = h;
-  const c = o.getContext('2d');
+    rowCount = rows.length,
+    canvas = document.createElement('canvas');
+  canvas.width = 9;
+  canvas.height = rowCount;
+  const ctx = canvas.getContext('2d');
   const P = Object.assign({ O: '#141414', S: SKIN[sk % 5], s: SKD[sk % 5], B: '#111' }, palOf(tm));
-  rows.forEach((r, y) => {
+  rows.forEach((row, y) => {
     for (let x = 0; x < 9; x++) {
-      const ch = r[x];
+      const ch = row[x];
       if (!ch || ch === '.') continue;
-      c.fillStyle = P[ch] || '#f0f';
-      c.fillRect(flip ? 8 - x : x, y, 1, 1);
+      ctx.fillStyle = P[ch] || '#f0f';
+      ctx.fillRect(flip ? 8 - x : x, y, 1, 1);
     }
   });
   if (tm === 'ref') {
-    c.fillStyle = '#111';
-    for (let y = 7; y < 11; y++) for (let x = 2; x < 7; x += 2) c.fillRect(flip ? 8 - x : x, y, 1, 1);
+    ctx.fillStyle = '#111';
+    for (let y = 7; y < 11; y++) for (let x = 2; x < 7; x += 2) ctx.fillRect(flip ? 8 - x : x, y, 1, 1);
   }
-  return (SC[key] = o);
+  return (SC[key] = canvas);
 }
-function drawP(b, pose, tm, sk, flip, x, y) {
+function drawP(ctx, pose, tm, sk, flip, x, y) {
   x = Math.round(x);
   y = Math.round(y);
   if (pose === 'dn') {
     const o = spr('st', tm, sk, flip);
-    b.fillStyle = 'rgba(0,0,0,.28)';
-    b.fillRect(x - 8, y - 1, 17, 2);
-    b.save();
-    b.translate(x, y - 4);
-    b.rotate(flip ? Math.PI / 2 : -Math.PI / 2);
-    b.drawImage(o, -Math.floor(o.width / 2), -Math.floor(o.height / 2));
-    b.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.fillRect(x - 8, y - 1, 17, 2);
+    ctx.save();
+    ctx.translate(x, y - 4);
+    ctx.rotate(flip ? Math.PI / 2 : -Math.PI / 2);
+    ctx.drawImage(o, -Math.floor(o.width / 2), -Math.floor(o.height / 2));
+    ctx.restore();
     return;
   }
   const o = spr(pose, tm, sk, flip);
-  b.fillStyle = 'rgba(0,0,0,.28)';
-  b.fillRect(x - 3, y - 1, 8, 2);
-  b.fillRect(x - 2, y, 6, 1);
-  b.drawImage(o, x - 4, y - o.height);
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.fillRect(x - 3, y - 1, 8, 2);
+  ctx.fillRect(x - 2, y, 6, 1);
+  ctx.drawImage(o, x - 4, y - o.height);
 }
 let CROWD = {};
 function crowd() {
   const k = CUR.o + '-' + CUR.d;
   if (CROWD[k]) return CROWD[k];
   const w = 1300,
-    o = document.createElement('canvas');
-  o.width = w;
-  o.height = 40;
-  const c = o.getContext('2d');
+    canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = 40;
+  const ctx = canvas.getContext('2d');
   let s = 7;
-  const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const random = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const a = PAL[CUR.o].J,
     bb = PAL[CUR.d].J;
-  c.fillStyle = '#7D848E';
-  c.fillRect(0, 0, w, 40);
+  ctx.fillStyle = '#7D848E';
+  ctx.fillRect(0, 0, w, 40);
   for (let row = 0; row < 5; row++) {
     const y = 2 + row * 6;
-    c.fillStyle = row % 2 ? '#8E959F' : '#99A0AA';
-    c.fillRect(0, y + 4, w, 2);
+    ctx.fillStyle = row % 2 ? '#8E959F' : '#99A0AA';
+    ctx.fillRect(0, y + 4, w, 2);
     for (let x = 1; x < w; x += 4) {
-      if (R() < 0.1) continue;
-      const sh = [bb, bb, a, '#F2F2F2', a, bb, '#6E7783', '#F2F2F2'][Math.floor(R() * 8)],
-        sk = SKIN[Math.floor(R() * 5)],
-        up = R() < 0.15 ? -1 : 0;
-      c.fillStyle = sh;
-      c.fillRect(x, y + 2 + up, 3, 3);
-      c.fillStyle = sk;
-      c.fillRect(x + 1, y + up, 1, 2);
-      if (R() < 0.4) {
-        c.fillStyle = '#222';
-        c.fillRect(x + 1, y - 1 + up, 1, 1);
+      if (random() < 0.1) continue;
+      const sh = [bb, bb, a, '#F2F2F2', a, bb, '#6E7783', '#F2F2F2'][Math.floor(random() * 8)],
+        skin = SKIN[Math.floor(random() * 5)],
+        up = random() < 0.15 ? -1 : 0;
+      ctx.fillStyle = sh;
+      ctx.fillRect(x, y + 2 + up, 3, 3);
+      ctx.fillStyle = skin;
+      ctx.fillRect(x + 1, y + up, 1, 2);
+      if (random() < 0.4) {
+        ctx.fillStyle = '#222';
+        ctx.fillRect(x + 1, y - 1 + up, 1, 1);
       }
-      if (up && R() < 0.5) {
-        c.fillStyle = sk;
-        c.fillRect(x + (R() < 0.5 ? 0 : 2), y - 2, 1, 2);
+      if (up && random() < 0.5) {
+        ctx.fillStyle = skin;
+        ctx.fillRect(x + (random() < 0.5 ? 0 : 2), y - 2, 1, 2);
       }
     }
   }
-  c.fillStyle = '#C9CDD2';
-  c.fillRect(0, 32, w, 6);
-  c.fillStyle = '#E9EBEE';
-  c.fillRect(0, 32, w, 1);
-  c.fillStyle = '#9AA0A8';
-  c.fillRect(0, 37, w, 1);
+  ctx.fillStyle = '#C9CDD2';
+  ctx.fillRect(0, 32, w, 6);
+  ctx.fillStyle = '#E9EBEE';
+  ctx.fillRect(0, 32, w, 1);
+  ctx.fillStyle = '#9AA0A8';
+  ctx.fillRect(0, 37, w, 1);
   for (let x = 20; x < w; x += 170) {
-    c.fillStyle = a;
-    c.fillRect(x, 33, 60, 4);
-    c.fillStyle = '#fff';
-    c.fillRect(x + 6, 34, 48, 1);
+    ctx.fillStyle = a;
+    ctx.fillRect(x, 33, 60, 4);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x + 6, 34, 48, 1);
   }
-  return (CROWD[k] = o);
+  return (CROWD[k] = canvas);
 }

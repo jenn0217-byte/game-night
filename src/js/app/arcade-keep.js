@@ -30,22 +30,22 @@ const ArcadeKeep = (() => {
         plain = kind === Object.prototype || kind === null;
       if (!plain && !Array.isArray(v) && !(v instanceof Set) && !(v instanceof Map) && !ArrayBuffer.isView(v))
         return LEFT_OUT;
-      const id = all.length;
-      place.set(v, id);
+      const count = all.length;
+      place.set(v, count);
       all.push(null);
       if (Array.isArray(v))
-        all[id] = ['a', Array.from(v, one).filter(x => x !== LEFT_OUT)]; // sparks in the air
-      else if (v instanceof Set) all[id] = ['s', [...v].map(one)];
-      else if (v instanceof Map) all[id] = ['m', [...v].map(([a, b]) => [one(a), one(b)])];
+        all[count] = ['a', Array.from(v, one).filter(x => x !== LEFT_OUT)]; // sparks in the air
+      else if (v instanceof Set) all[count] = ['s', [...v].map(one)];
+      else if (v instanceof Map) all[count] = ['m', [...v].map(([a, b]) => [one(a), one(b)])];
       else if (plain)
-        all[id] = [
+        all[count] = [
           'o',
           Object.fromEntries(
-            Object.entries(v).map(([k, x]) => [k, !id && (k === 'net' || isKit(x)) ? LEFT_OUT : one(x)]),
+            Object.entries(v).map(([k, x]) => [k, !count && (k === 'net' || isKit(x)) ? LEFT_OUT : one(x)]),
           ),
         ];
-      else all[id] = [v.constructor.name, Array.from(v)];
-      return { o: id };
+      else all[count] = [v.constructor.name, Array.from(v)];
+      return { o: count };
     };
     one(root);
     return all;
@@ -128,8 +128,8 @@ const ArcadeKeep = (() => {
       });
       Saved.set(SLOT, text);
       mine = true;
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
       forget();
     }
     slow = clock.now() - began > SLOW_MS;
@@ -152,16 +152,16 @@ const ArcadeKeep = (() => {
 
   /* ---- coming back ---- */
   /* the game of a kept run is about to open: open it in the run */
-  function open(g) {
+  function open(game) {
     const kept = Saved.json(SLOT, null);
-    if (!kept || kept.run.gid !== g.id || kept.run.key !== g.type || ARS) return;
+    if (!kept || kept.run.gid !== game.id || kept.run.key !== game.type || ARS) return;
     if (twoPhones(kept.run) && Date.now() - kept.at > LIVE_MS) return forget();
-    if (kept.run.counts && (g.status !== 'active' || (g.res && g.res[me]))) return forget(); // it was finished elsewhere
-    if (g.own && !OwnSongs.here(g)) {
+    if (kept.run.counts && (game.status !== 'active' || (game.res && game.res[me]))) return forget(); // it was finished elsewhere
+    if (game.own && !OwnSongs.here(game)) {
       // a song of your own is still on this phone, but it has to be read again first
-      return OwnSongs.fetch(g).then(found => {
+      return OwnSongs.fetch(game).then(found => {
         const now = cur();
-        if (!now || now.id !== g.id || ARS) return;
+        if (!now || now.id !== game.id || ARS) return;
         if (!found) return forget();
         open(now);
         render();
@@ -171,22 +171,22 @@ const ArcadeKeep = (() => {
   }
   /* run.S is a fresh run: it becomes the kept one (the same object, its sounds already look after it) */
   function fill(run) {
-    const { kept, S } = run,
+    const { kept, S: state } = run,
       game = ARC[run.key];
     mine = true;
     try {
       clockFrom(kept.clock);
-      const own = { ...S },
+      const own = { ...state },
         [, top] = kept.S[0];
-      for (const k of Object.keys(S)) delete S[k];
-      unpack(kept.S, S);
-      for (const k of Object.keys(top)) if (top[k] && top[k].x && own[k] && !isPicture(own[k])) S[k] = own[k];
-      S.H = run.H;
-      if ('A0' in S) S.A0 = null; // the song finds its place again from S.t
-      if (game.again) game.again(S);
+      for (const k of Object.keys(state)) delete state[k];
+      unpack(kept.S, state);
+      for (const k of Object.keys(top)) if (top[k] && top[k].x && own[k] && !isPicture(own[k])) state[k] = own[k];
+      state.H = run.H;
+      if ('A0' in state) state.A0 = null; // the song finds its place again from S.t
+      if (game.again) game.again(state);
       run.hold = 1;
-    } catch (e) {
-      report(e); // a fresh run is a fair second best
+    } catch (error) {
+      report(error); // a fresh run is a fair second best
       delete run.kept;
       run.S = arcFresh(run);
       forget();
@@ -200,7 +200,7 @@ const ArcadeKeep = (() => {
     page.innerHTML =
       '<div><b>Welcome back</b><span>Your game is just as you left it.</span><button class="btn">Keep playing</button></div>';
     host.appendChild(page);
-    page.addEventListener('pointerdown', e => e.stopPropagation());
+    page.addEventListener('pointerdown', event => event.stopPropagation());
     page.querySelector('button').addEventListener('click', goOn);
   }
   /* call it from a tap: sound and tilt may only start from one */
@@ -208,7 +208,7 @@ const ArcadeKeep = (() => {
     const run = ARS,
       game = run && ARC[run.key],
       covers = () => document.querySelectorAll('.arcback');
-    if (!run || !run.hold) return covers().forEach(x => x.remove());
+    if (!run || !run.hold) return covers().forEach(cover => cover.remove());
     sharedAudio();
     if (game.wake) game.wake(run.S);
     const host = document.getElementById('archost');
@@ -219,11 +219,11 @@ const ArcadeKeep = (() => {
       if (!n) {
         run.hold = 0;
         delete run.kept;
-        covers().forEach(x => x.remove());
+        covers().forEach(cover => cover.remove());
         if (game.goOn) game.goOn(run.S);
         return;
       }
-      for (const x of covers()) x.innerHTML = `<i>${n}</i>`;
+      for (const cover of covers()) cover.innerHTML = `<i>${n}</i>`;
       playEffect('tick', { pitch: 0.9 });
       n--;
       setTimeout(count, COUNT_MS);

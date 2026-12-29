@@ -1,8 +1,8 @@
 /* QB Toss: Retro Bowl */
 
 (() => {
-  const Q = ARC.qb;
-  if (!Q) return;
+  const passing = ARC.qb;
+  if (!passing) return;
   const ROUTES = [
     [[16, 0]],
     [
@@ -27,17 +27,22 @@
       [8, 0],
     ],
   ];
-  Q.play = function (S) {
-    const r = S.rnd,
-      los = S.los;
+  passing.play = function (state) {
+    const random = state.rnd,
+      los = state.los;
     const ys = [9, 19, 44];
-    S.rec = ys.map((y, i) => {
-      const rt = ROUTES[Math.floor(r() * ROUTES.length)].map(([dx, dy]) => [dx, y < 26.6 ? dy : -dy]);
-      return { x: los, y, x0: los, y0: y, rt, sp: 7.4 + r() * 0.8, run: 0, nm: ['D.Z', 'J.K', 'T.M'][i] };
+    state.rec = ys.map((y, i) => {
+      const rt = ROUTES[Math.floor(random() * ROUTES.length)].map(([dx, dy]) => [dx, y < 26.6 ? dy : -dy]);
+      return { x: los, y, x0: los, y0: y, rt, sp: 7.4 + random() * 0.8, run: 0, nm: ['D.Z', 'J.K', 'T.M'][i] };
     });
-    S.def = S.rec.map(R => ({ x: R.x + 6 + r() * 2, y: R.y + (r() - 0.5) * 3, sp: 6.4 + r() * 0.5, tgt: R }));
-    S.def.push({ x: los + 15, y: 26.6, sp: 6.6, tgt: null });
-    S.line = [
+    state.def = state.rec.map(R => ({
+      x: R.x + 6 + random() * 2,
+      y: R.y + (random() - 0.5) * 3,
+      sp: 6.4 + random() * 0.5,
+      tgt: R,
+    }));
+    state.def.push({ x: los + 15, y: 26.6, sp: 6.6, tgt: null });
+    state.line = [
       [-0.8, 20.6, 0],
       [-0.8, 24.6, 0],
       [-0.8, 28.6, 0],
@@ -46,49 +51,49 @@
       [1.4, 26.8, 1],
       [1.4, 31, 1],
     ];
-    S.qb = { x: los - 2, y: 26.6 };
-    S.ball = null;
-    S.carrier = null;
-    S.res = null;
-    S.p0 = S.t;
-    S.ph = 'pre';
-    S.aim = null;
+    state.qb = { x: los - 2, y: 26.6 };
+    state.ball = null;
+    state.carrier = null;
+    state.res = null;
+    state.p0 = state.t;
+    state.ph = 'pre';
+    state.aim = null;
   };
-  Q.toU = function (S, x, y) {
-    const V = this.view(S);
-    return [(x - S.cam) * V.g, V.fy + y * V.g];
+  passing.toU = function (state, x, y) {
+    const view = this.view(state);
+    return [(x - state.cam) * view.g, view.fy + y * view.g];
   };
-  Q.toY = function (S, u, v) {
-    const V = this.view(S);
-    return [u / V.g + S.cam, (v - V.fy) / V.g];
+  passing.toY = function (state, u, v) {
+    const view = this.view(state);
+    return [u / view.g + state.cam, (v - view.fy) / view.g];
   };
-  Q.result = function (S, txt, ok, endX, td) {
-    const gained = Math.round(endX - S.los);
+  passing.result = function (state, txt, ok, endX, td) {
+    const gained = Math.round(endX - state.los);
     let pts = 0;
     if (ok) {
       pts = Math.max(0, gained) + (td ? 50 : 0);
-      S.score += pts;
+      state.score += pts;
     }
-    S.res = { t: S.t, txt: td ? 'TOUCHDOWN!' : txt, ok, pts };
+    state.res = { t: state.t, txt: td ? 'TOUCHDOWN!' : txt, ok, pts };
     playEffect(td ? 'clunk' : ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
     if (td) hitFeel('win');
     if (td) {
-      S.nlos = 35;
-      S.nfd = 45;
-      S.ndown = 1;
+      state.nlos = 35;
+      state.nfd = 45;
+      state.ndown = 1;
     } else if (ok) {
-      S.nlos = Math.min(105, endX);
-      if (S.nlos >= S.fd) {
-        S.nfd = Math.min(110, S.nlos + 10);
-        S.ndown = 1;
+      state.nlos = Math.min(105, endX);
+      if (state.nlos >= state.fd) {
+        state.nfd = Math.min(110, state.nlos + 10);
+        state.ndown = 1;
       } else {
-        S.nfd = S.fd;
-        S.ndown = Math.min(4, S.down + 1);
+        state.nfd = state.fd;
+        state.ndown = Math.min(4, state.down + 1);
       }
     } else {
-      S.nlos = S.los + (txt === 'SACKED!' ? -6 : 0);
-      S.nfd = S.fd;
-      S.ndown = Math.min(4, S.down + 1);
+      state.nlos = state.los + (txt === 'SACKED!' ? -6 : 0);
+      state.nfd = state.fd;
+      state.ndown = Math.min(4, state.down + 1);
     }
   };
 })();

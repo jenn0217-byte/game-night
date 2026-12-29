@@ -64,14 +64,14 @@
     't-night': 'gi/dc7e08f27ae6c1.webp?v=1',
     't-s': 'gi/bb531f68bdfdd6.webp?v=1',
   };
-  const W = () => window.Wallet,
-    S = () => W().S,
-    $ = (r, q) => r.querySelector(q),
+  const wallet = () => window.Wallet,
+    shopNow = () => wallet().S,
+    $ = (element, q) => element.querySelector(q),
     esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const ic = (k, c) => `<img src="${A[k] || A['i-q']}" alt=""${c ? ` class="${c}"` : ''}>`,
-    n0 = v => Number(v).toLocaleString('en-US');
+  const iconHtml = (k, c) => `<img src="${A[k] || A['i-q']}" alt=""${c ? ` class="${c}"` : ''}>`,
+    withCommas = v => Number(v).toLocaleString('en-US');
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-  const RM = () => {
+  const reducedMotion = () => {
     return LESS_MOTION;
   };
   const sfx = k => {
@@ -83,7 +83,7 @@
     conf = n => {
       throwConfetti(n);
     };
-  const ls = (k, v) => {
+  const remember = (k, v) => {
     try {
       if (v === undefined) return JSON.parse(Saved.get(k) || 'null');
       Saved.set(k, JSON.stringify(v));
@@ -91,9 +91,9 @@
       return null;
     }
   };
-  const me = () => {
+  const myId = () => {
     try {
-      return S().meId();
+      return shopNow().meId();
     } catch (_) {
       return '';
     }
@@ -172,7 +172,7 @@
                 ? 'Your character does this when you win.'
                 : i.look.g === 'kart'
                   ? WHAT.kart
-                  : (S().GAMEN[i.look.g] || '') + ', in your color.';
+                  : (shopNow().GAMEN[i.look.g] || '') + ', in your color.';
   const SUB = {
     top: [
       ['Tops', i => i.look.s === 'body'],
@@ -214,15 +214,15 @@
   };
   const AGE = new Map([...N24].map((id, n) => [id, n < 23 ? 1 : 2]));
   const nFirst = l => [...l].sort((a, b) => (AGE.get(b.id) || 0) - (AGE.get(a.id) || 0));
-  let st = null; // {ov,root,tab,sel,ask,live,v3,fin,grip}
+  let state = null; // {ov,root,tab,sel,ask,live,v3,fin,grip}
   const on = i => {
-    const s = S().load();
-    return S().has(i, s) && i.kind !== 'bonus' && s.wear[S().slotOf(i)] === i.id;
+    const saved = shopNow().load();
+    return shopNow().has(i, saved) && i.kind !== 'bonus' && saved.wear[shopNow().slotOf(i)] === i.id;
   };
   const goal = () => {
-    const g = ls('gn-goal-' + me()),
-      i = g && S().BY[g];
-    return i && i.price && !S().has(i, S().load()) ? i : null;
+    const g = remember('gn-goal-' + myId()),
+      i = g && shopNow().BY[g];
+    return i && i.price && !shopNow().has(i, shopNow().load()) ? i : null;
   };
   const PW = {
       adv: 'QUEST',
@@ -254,129 +254,134 @@
     return `<span class="trs-pack" style="--k:${c}" aria-hidden="true">${o}</span>`;
   }
   /* small picture; 3D ones are filled in when they scroll into view */
-  function thumb(i) {
-    if (i.kind === 'wear' || (i.kind === 'game' && i.look.g !== 'win'))
-      return `<span class="p" data-tp="${i.id}"><i class="gnw-wsp"></i></span>`;
-    if (i.kind === 'game')
-      return `<span class="p"><img src="items3d/moves/${i.look.d}.gif" alt="" loading="lazy"></span>`;
-    return `<span class="p">${flat(i)}</span>`;
+  function thumb(currentGoal) {
+    if (currentGoal.kind === 'wear' || (currentGoal.kind === 'game' && currentGoal.look.g !== 'win'))
+      return `<span class="p" data-tp="${currentGoal.id}"><i class="gnw-wsp"></i></span>`;
+    if (currentGoal.kind === 'game')
+      return `<span class="p"><img src="items3d/moves/${currentGoal.look.d}.gif" alt="" loading="lazy"></span>`;
+    return `<span class="p">${flat(currentGoal)}</span>`;
   }
   function flat(i) {
     if (i.kind === 'bonus') return pack(i);
     if (i.kind === 'title') return `<span class="trs-ti">${esc(i.name)}</span>`;
     if (i.kind === 'cel') return `<span class="trs-cel">${esc(i.look)}</span>`;
-    if (i.kind === 'frame') return `<span class="trs-fz">${S().prev(i)}</span>`;
+    if (i.kind === 'frame') return `<span class="trs-fz">${shopNow().prev(i)}</span>`;
     return '';
   }
   const wearOne = i => {
-    const c = S().myLook() || {},
-      k = ((S().load().gcol || {})[i.id] || {}).c;
-    return { ...c, shop: { wear: { [S().slotOf(i)]: i.id }, gcol: k ? { [i.id]: { c: k } } : {} } };
+    const look = shopNow().myLook() || {},
+      k = ((shopNow().load().gcol || {})[i.id] || {}).c;
+    return { ...look, shop: { wear: { [shopNow().slotOf(i)]: i.id }, gcol: k ? { [i.id]: { c: k } } : {} } };
   };
   async function pic(i, sz) {
     if (i.kind === 'wear') {
-      const G = await Models3d();
-      return G ? G.portrait(wearOne(i), sz || 168, (sz === 300 && BIG24[i.look.s]) || S().wpOpt(i)) : null;
+      const models = await Models3d();
+      return models
+        ? models.portrait(wearOne(i), sz || 168, (sz === 300 && BIG24[i.look.s]) || shopNow().wpOpt(i))
+        : null;
     }
-    const k = S().gi3Pick(i.id);
+    const k = shopNow().gi3Pick(i.id);
     const m = await itemPictures();
     return m.snapshot(i.id, { col: k.c, fin: k.f, col2: k.h, size: sz || 168 });
   }
-  let pq = [],
+  let pictureQueue = [],
     pb = false;
   async function pump() {
     if (pb) return;
     pb = true;
-    while (pq.length) {
-      const el = pq.shift();
-      if (!el.isConnected || el.dataset.dn) continue;
-      const i = S().BY[el.dataset.tp];
+    while (pictureQueue.length) {
+      const element = pictureQueue.shift();
+      if (!element.isConnected || element.dataset.dn) continue;
+      const i = shopNow().BY[element.dataset.tp];
       try {
         const u = await pic(i);
-        if (u && el.isConnected) {
-          el.dataset.dn = 1;
-          el.innerHTML = `<img src="${u}" alt="">`;
+        if (u && element.isConnected) {
+          element.dataset.dn = 1;
+          element.innerHTML = `<img src="${u}" alt="">`;
         }
-      } catch (e) {
-        el.innerHTML = ic('i-gift');
-        console.warn('trs pic', i && i.id, e);
+      } catch (error) {
+        element.innerHTML = iconHtml('i-gift');
+        console.warn('trs pic', i && i.id, error);
       }
       await new Promise(r => setTimeout(r, 0));
     }
     pb = false;
   }
-  let io = null;
+  let observer = null;
   function watch(root) {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(
+    if (observer) observer.disconnect();
+    observer = new IntersectionObserver(
       es => {
         es.forEach(e => {
           if (e.isIntersecting) {
-            io.unobserve(e.target);
-            pq.push(e.target);
+            observer.unobserve(e.target);
+            pictureQueue.push(e.target);
           }
         });
         pump();
       },
       { root: null, rootMargin: '160px' },
     );
-    root.querySelectorAll('[data-tp]').forEach(e => io.observe(e));
+    root.querySelectorAll('[data-tp]').forEach(e => observer.observe(e));
   }
   function card(i) {
-    const s = S().load(),
-      own = S().has(i, s),
-      r = S().req(i),
+    const saved = shopNow().load(),
+      own = shopNow().has(i, saved),
+      r = shopNow().req(i),
       lk = !own && r && !r.ok,
-      lf = S().left();
+      lf = shopNow().left();
     const q = own
       ? i.kind === 'bonus' || !on(i)
         ? '<span class="q yes">Yours</span>'
         : `<span class="q yes">${i.kind === 'wear' ? 'Wearing' : 'Using'}</span>`
       : lk
-        ? `<span class="q lk">${ic('i-lock')}${esc(
+        ? `<span class="q lk">${iconHtml('i-lock')}${esc(
             r.txt
               .replace(/^Reach l/, 'L')
               .replace(/^Earn “(.*)”$/, 'Achievement')
               .replace('Find a secret achievement', 'Secret'),
           )}</span>`
-        : `<span class="q${lf < i.price ? ' poor' : ''}">${W().COINSVG}${i.price}</span>`;
-    return `<button class="trs-c${st.sel === i.id ? ' on' : ''}${lk ? ' lock' : ''}" data-ti="${i.id}" aria-pressed="${st.sel === i.id}" aria-label="${esc(i.name)}, ${own ? 'yours' : lk ? esc(r.txt) : i.price + ' coins'}">${st.fresh.includes(i.id) || (N24.has(i.id) && !own) ? '<em class="trs-new">New</em>' : ''}${thumb(i)}<b>${esc(i.name)}</b>${q}</button>`;
+        : `<span class="q${lf < i.price ? ' poor' : ''}">${wallet().COINSVG}${i.price}</span>`;
+    return `<button class="trs-c${state.sel === i.id ? ' on' : ''}${lk ? ' lock' : ''}" data-ti="${i.id}" aria-pressed="${state.sel === i.id}" aria-label="${esc(i.name)}, ${own ? 'yours' : lk ? esc(r.txt) : i.price + ' coins'}">${state.fresh.includes(i.id) || (N24.has(i.id) && !own) ? '<em class="trs-new">New</em>' : ''}${thumb(i)}<b>${esc(i.name)}</b>${q}</button>`;
   }
   const grid = l => `<div class="trs-g">${l.map(card).join('')}</div>`;
   function body() {
-    const IT = S().IT.filter(i => !S().isCh(i)),
-      s = S().load(),
-      t = st.tab;
+    const shopItems = shopNow().IT.filter(i => !shopNow().isCh(i)),
+      saved = shopNow().load(),
+      tab = state.tab;
     let h = '';
-    if (!S().hasChar() && t === 'you')
+    if (!shopNow().hasChar() && tab === 'you')
       h +=
         '<div class="trs-note trs-first"><span>Make your own character first. Then everything here goes on you.</span><button class="btn" data-tmake>Make it</button></div>';
-    if (t === 'you') {
-      const g = goal(),
-        lf = S().left();
-      if (g)
-        h += `<h4>Saving for</h4><button class="trs-goal" data-ti="${g.id}">${thumb(g)}<span><b>${esc(g.name)}</b><small>${lf >= g.price ? 'You have enough!' : n0(g.price - lf) + ' more coins'}</small><span class="trs-pb"><i style="width:${Math.min(100, (lf / g.price) * 100)}%"></i></span></span></button>`;
-      const nw = IT.filter(i => N24.has(i.id) && !S().has(i, s)),
+    if (tab === 'you') {
+      const currentGoal = goal(),
+        lf = shopNow().left();
+      if (currentGoal)
+        h += `<h4>Saving for</h4><button class="trs-goal" data-ti="${currentGoal.id}">${thumb(currentGoal)}<span><b>${esc(currentGoal.name)}</b><small>${lf >= currentGoal.price ? 'You have enough!' : withCommas(currentGoal.price - lf) + ' more coins'}</small><span class="trs-pb"><i style="width:${Math.min(100, (lf / currentGoal.price) * 100)}%"></i></span></span></button>`;
+      const newItems = shopItems.filter(shopItem => N24.has(shopItem.id) && !shopNow().has(shopItem, saved)),
         dy = Math.floor(Date.now() / 864e5);
       const n6 =
-        nw.length > 6 ? [0, 1, 2, 3, 4, 5].map(k => nw[(dy * 5 + Math.floor((k * nw.length) / 6)) % nw.length]) : nw;
+        newItems.length > 6
+          ? [0, 1, 2, 3, 4, 5].map(k => newItems[(dy * 5 + Math.floor((k * newItems.length) / 6)) % newItems.length])
+          : newItems;
       if (n6.length) h += '<h4>New in the shop</h4>' + grid(n6);
-      h += '<h4>This week’s picks</h4>' + grid(S().featured());
-      const fr = IT.filter(i => st.fresh.includes(i.id));
+      h += '<h4>This week’s picks</h4>' + grid(shopNow().featured());
+      const fr = shopItems.filter(shopItem => state.fresh.includes(shopItem.id));
       if (fr.length) h += '<h4>You just unlocked</h4>' + grid(fr);
       const used = new Set(
-        S()
+        shopNow()
           .featured()
           .concat(fr, n6)
           .map(i => i.id),
       );
-      const near = IT.filter(i => {
-        const r = S().req(i);
-        return r && !r.ok && !r.secret && r.cur > 0;
-      })
+      const near = shopItems
+        .filter(shopItem => {
+          const r = shopNow().req(shopItem);
+          return r && !r.ok && !r.secret && r.cur > 0;
+        })
         .sort((a, b) => {
           const p = i => {
-            const r = S().req(i);
+            const r = shopNow().req(i);
             return r.cur / r.max;
           };
           return p(b) - p(a);
@@ -387,8 +392,13 @@
         near.forEach(i => used.add(i.id));
       }
       const wk = Math.floor(Date.now() / 864e5),
-        can = IT.filter(
-          i => i.price && i.price <= lf && !S().has(i, s) && !used.has(i.id) && !(S().req(i) && !S().req(i).ok),
+        can = shopItems.filter(
+          shopItem =>
+            shopItem.price &&
+            shopItem.price <= lf &&
+            !shopNow().has(shopItem, saved) &&
+            !used.has(shopItem.id) &&
+            !(shopNow().req(shopItem) && !shopNow().req(shopItem).ok),
         );
       const by = {};
       can.forEach((i, n) => {
@@ -399,21 +409,22 @@
         .map((k, n) => by[k][(wk * 7 + n * 3) % by[k].length])
         .slice(0, 9);
       if (pk.length) h += '<h4>You can get these now</h4>' + grid(pk);
-    } else if (t === 'mine') {
-      const l = IT.filter(i => S().has(i, s));
+    } else if (tab === 'mine') {
+      const l = shopItems.filter(shopItem => shopNow().has(shopItem, saved));
       h += l.length
-        ? `<h4>Your things <small>${l.length} of ${IT.length}</small></h4>` + grid(l.sort((a, b) => on(b) - on(a)))
+        ? `<h4>Your things <small>${l.length} of ${shopItems.length}</small></h4>` +
+          grid(l.sort((a, b) => on(b) - on(a)))
         : '<p class="trs-note">Nothing here yet. Pick something you like and it will show up here.</p>';
     } else {
-      const l = IT.filter(i => cat(i) === t);
-      if (t === 'game') {
-        const rows = Object.keys(S().GAMEN).map(g => [g, nFirst(l.filter(i => i.look.g === g))]),
+      const l = shopItems.filter(shopItem => cat(shopItem) === tab);
+      if (tab === 'game') {
+        const rows = Object.keys(shopNow().GAMEN).map(game => [game, nFirst(l.filter(i => i.look.g === game))]),
           fresh = ([, q]) => (q[0] && AGE.get(q[0].id)) || 0;
         for (const [g, q] of rows.sort((a, b) => fresh(b) - fresh(a))) {
-          if (q.length) h += `<h4>${S().GAMEN[g]}</h4>` + grid(q);
+          if (q.length) h += `<h4>${shopNow().GAMEN[g]}</h4>` + grid(q);
         }
-      } else if (SUB[t])
-        for (const [n, f] of SUB[t]) {
+      } else if (SUB[tab])
+        for (const [n, f] of SUB[tab]) {
           const q = nFirst(l.filter(f));
           if (q.length) h += `<h4>${n}</h4>` + grid(q);
         }
@@ -422,61 +433,64 @@
     return h;
   }
   function info() {
-    const i = S().BY[st.sel],
-      lf = S().left();
+    const i = shopNow().BY[state.sel],
+      lf = shopNow().left();
     if (!i) {
-      const have = S().load(),
-        worn = [...new Set(Object.values(have.wear || {}))].map(id => S().BY[id]).filter(x => x && S().has(x, have)),
-        fill = S()
-          .IT.filter(x => x.kind === 'wear' && !S().isCh(x) && !S().has(x, have) && N24.has(x.id))
+      const have = shopNow().load(),
+        worn = [...new Set(Object.values(have.wear || {}))]
+          .map(id => shopNow().BY[id])
+          .filter(x => x && shopNow().has(x, have)),
+        fill = shopNow()
+          .IT.filter(x => x.kind === 'wear' && !shopNow().isCh(x) && !shopNow().has(x, have) && N24.has(x.id))
           .slice(Math.floor(Date.now() / 864e5) % 6),
         six = (worn.length ? worn : fill).slice(0, 6);
       return `<h3>${worn.length ? 'You’re wearing' : 'Try these on'}</h3><div class="trs-worn">${six
         .map(x => `<button data-ti="${x.id}" aria-label="${esc(x.name)}">${thumb(x)}</button>`)
         .join('')}</div><span class="sp"></span><p>Tap things to try them on. Drag to turn around.</p>`;
     }
-    const s = S().load(),
-      own = S().has(i, s),
-      r = S().req(i),
+    const saved = shopNow().load(),
+      own = shopNow().has(i, saved),
+      r = shopNow().req(i),
       lk = !own && r && !r.ok;
-    let b = '';
+    let html = '';
     if (own)
-      b =
+      html =
         i.kind === 'bonus'
           ? '<div class="trs-act"><span class="trs-need">Yours. Find it in Word Search.</span></div>'
           : `<div class="trs-act"><button class="trs-b${on(i) ? ' wh' : ''}" data-tw>${on(i) ? (i.kind === 'wear' ? 'Take off' : 'Stop using') : i.kind === 'wear' ? 'Wear it' : 'Use it'}</button></div>`;
     else if (lk)
-      b = `<p class="trs-need">${esc(r.txt)}${r.max > 1 && !r.secret ? `<br>${n0(r.cur)} of ${n0(r.max)}<span class="trs-pb"><i style="width:${(r.cur / r.max) * 100}%"></i></span>` : ''}</p>`;
+      html = `<p class="trs-need">${esc(r.txt)}${r.max > 1 && !r.secret ? `<br>${withCommas(r.cur)} of ${withCommas(r.max)}<span class="trs-pb"><i style="width:${(r.cur / r.max) * 100}%"></i></span>` : ''}</p>`;
     else if (lf < i.price)
-      b = `<p class="trs-need">${n0(i.price - lf)} more coins<span class="trs-pb"><i style="width:${(lf / i.price) * 100}%"></i></span></p><div class="trs-act"><button class="trs-b wh" data-tg>${(goal() || {}).id === i.id ? 'Saving for it' : 'Save for it'}</button></div>`;
+      html = `<p class="trs-need">${withCommas(i.price - lf)} more coins<span class="trs-pb"><i style="width:${(lf / i.price) * 100}%"></i></span></p><div class="trs-act"><button class="trs-b wh" data-tg>${(goal() || {}).id === i.id ? 'Saving for it' : 'Save for it'}</button></div>`;
     else
-      b = `<div class="trs-act"><button class="trs-b${st.ask === i.id ? ' sure' : ''}" data-tb>${st.ask === i.id ? 'Tap to buy' : 'Buy ' + W().COINSVG + i.price}</button></div>`;
-    return `<h3>${esc(i.name)}</h3><p>${esc(i.kind === 'bonus' ? i.look.txt.replace(/^5 new Word Search themes: /, '5 themes: ') : what(i))}</p><span class="sp"></span>${b}`;
+      html = `<div class="trs-act"><button class="trs-b${state.ask === i.id ? ' sure' : ''}" data-tb>${state.ask === i.id ? 'Tap to buy' : 'Buy ' + wallet().COINSVG + i.price}</button></div>`;
+    return `<h3>${esc(i.name)}</h3><p>${esc(i.kind === 'bonus' ? i.look.txt.replace(/^5 new Word Search themes: /, '5 themes: ') : what(i))}</p><span class="sp"></span>${html}`;
   }
   function swatches() {
-    const el = $(st.root, '.trs-sw'),
-      i = S().BY[st.sel];
+    const element = $(state.root, '.trs-sw'),
+      i = shopNow().BY[state.sel];
     let h = '';
     if (i && i.kind === 'wear') {
-      const k = ((S().load().gcol || {})[i.id] || {}).c || '';
+      const k = ((shopNow().load().gcol || {})[i.id] || {}).c || '';
       h =
         `<button class="f${k ? '' : ' on'}" data-tc="">Original</button>` +
-        S()
+        shopNow()
           .WPAL.map(
             c =>
               `<button class="s${c.toLowerCase() === k.toLowerCase() ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="Color ${c}"><i></i></button>`,
           )
           .join('');
     } else if (i && i.kind === 'game' && i.look.g !== 'win') {
-      const k = S().gi3Pick(i.id),
+      const k = shopNow().gi3Pick(i.id),
         gi = window.GameItems && GameItems.IDS && GameItems.IDS[i.id],
         putt = i.look.g === 'putt',
-        mine = S().pcol() || '#FF4F8B';
-      if (!gi) h += `<button class="f" data-tf>${(S().GI3FIN.find(f => f[0] === k.f) || ['', 'Glossy'])[1]}</button>`;
-      if (putt) h += `<button class="f" data-tq>${st.grip ? 'Grip' : 'Head'}</button>`;
-      if (!S().GI3FX.has(i.id)) {
-        const cur = st.grip && putt ? k.h : k.c;
-        h += [...new Set([mine, ...S().GI3PAL].map(c => c.toUpperCase()))]
+        mine = shopNow().pcol() || '#FF4F8B';
+      if (!gi)
+        h += `<button class="f" data-tf>${(shopNow().GI3FIN.find(f => f[0] === k.f) || ['', 'Glossy'])[1]}</button>`;
+      if (putt) h += `<button class="f" data-tq>${state.grip ? 'Grip' : 'Head'}</button>`;
+      if (!shopNow().GI3FX.has(i.id)) {
+        const cur = state.grip && putt ? k.h : k.c;
+        h += [...new Set([mine, ...shopNow().GI3PAL].map(c => c.toUpperCase()))]
           .map(
             (c, n) =>
               `<button class="s${c.toLowerCase() === cur.toLowerCase() ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${n ? 'Color ' + c : 'Your color'}"><i></i></button>`,
@@ -484,30 +498,30 @@
           .join('');
       }
     }
-    const y = el.scrollLeft;
-    el.innerHTML = h;
-    const w0 = el.classList.contains('on');
-    el.classList.toggle('on', !!h);
+    const scrollLeft = element.scrollLeft;
+    element.innerHTML = h;
+    const w0 = element.classList.contains('on');
+    element.classList.toggle('on', !!h);
     if (w0 !== !!h) {
-      const b = $(st.root, '.trs-body'),
-        k = el.offsetHeight || 50;
-      b.scrollTop += h ? k : -k;
+      const b = $(state.root, '.trs-body'),
+        height = element.offsetHeight || 50;
+      b.scrollTop += h ? height : -height;
     }
-    el.scrollLeft = st.swf === st.sel ? y : 0;
-    st.swf = st.sel;
+    element.scrollLeft = state.swf === state.sel ? scrollLeft : 0;
+    state.swf = state.sel;
   }
   /* your own 3D character on the stage */
   function look() {
-    const s = S().load(),
-      c = S().myLook() || {},
+    const saved = shopNow().load(),
+      look = shopNow().myLook() || {},
       w = {};
-    for (const k in s.wear) {
-      const i = S().BY[s.wear[k]];
-      if (i && S().has(i, s)) w[k] = i.id;
+    for (const k in saved.wear) {
+      const i = shopNow().BY[saved.wear[k]];
+      if (i && shopNow().has(i, saved)) w[k] = i.id;
     }
-    const i = S().BY[st.sel];
-    if (i && i.kind === 'wear') w[S().slotOf(i)] = i.id;
-    return { ...c, shop: { wear: w, gcol: s.gcol || {} } };
+    const i = shopNow().BY[state.sel];
+    if (i && i.kind === 'wear') w[shopNow().slotOf(i)] = i.id;
+    return { ...look, shop: { wear: w, gcol: saved.gcol || {} } };
   }
   const BAND = {
       head: [0.42, 1.4],
@@ -522,129 +536,130 @@
       feet: [-0.1, 0.5],
     },
     YAW = { hair: 0.6, ears: 0.75, back: 2.5, neck: 0.25, legs: 0.35, body: 0.3, feet: 0.55 };
-  async function live(cv) {
-    const me0 = st;
+  async function live(canvas) {
+    const me0 = state;
     try {
-      const G = await Models3d();
-      if (!G || !cv.isConnected) {
-        if (cv.isConnected) noGL();
+      const models = await Models3d();
+      if (!models || !canvas.isConnected) {
+        if (canvas.isConnected) noGL();
         return;
       }
-      await G.preload(look());
-      if (!cv.isConnected || st !== me0) return;
-      const T = G.T,
-        R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-      R.outputColorSpace = T.SRGBColorSpace;
-      const sc = new T.Scene();
-      G.lights(sc);
-      const P = G.make(look());
-      sc.add(P.root);
-      P.shadow.visible = false;
-      const cam = new T.PerspectiveCamera(30, 1, 0.05, 50),
+      await models.preload(look());
+      if (!canvas.isConnected || state !== me0) return;
+      const THREE = models.T,
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      const scene = new THREE.Scene();
+      models.lights(scene);
+      const figure = models.make(look());
+      scene.add(figure.root);
+      figure.shadow.visible = false;
+      const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 50),
         tn = Math.tan((15 * Math.PI) / 180);
-      const L = (st.live = {
+      const live = (state.live = {
         yaw: 0,
         ty: 0,
         drag: 0,
         b: [-0.05, 1.16],
         tb: [-0.05, 1.16],
-        P,
-        G,
+        P: figure,
+        G: models,
         ver: 0,
         dress() {
-          const v = ++L.ver,
+          const v = ++live.ver,
             c = look();
-          G.preload(c)
+          models
+            .preload(c)
             .then(() => {
-              if (v === L.ver && !L.dead) P.setLook(G.look(c));
+              if (v === live.ver && !live.dead) figure.setLook(models.look(c));
             })
             .catch(e => console.warn('trs', e));
         },
         async play(n) {
           try {
-            if (!G.clip(n)) {
+            if (!models.clip(n)) {
               const m = await import((window.models3dRoot || '/') + 'games/gnemote.js?v=3');
-              m.install(G, P);
-              if (!G.clip(n)) m.install(G, P, n);
+              m.install(models, figure);
+              if (!models.clip(n)) m.install(models, figure, n);
             }
-            if (!L.dead) P.play(n, { done: () => P.play('idle') });
-          } catch (e) {
-            console.warn('trs move', e);
+            if (!live.dead) figure.play(n, { done: () => figure.play('idle') });
+          } catch (error) {
+            console.warn('trs move', error);
           }
         },
       });
-      $(st.root, '.trs-view>.gnw-wsp').hidden = true;
-      let t0 = performance.now(),
+      $(state.root, '.trs-view>.gnw-wsp').hidden = true;
+      let startTime = performance.now(),
         w0 = 0,
         h0 = 0,
         acc = 0;
       const end = () => {
-        L.dead = 1;
-        attempt(() => P.dispose());
+        live.dead = 1;
+        attempt(() => figure.dispose());
         attempt(() => {
-          R.dispose();
-          R.forceContextLoss();
+          renderer.dispose();
+          renderer.forceContextLoss();
         });
       };
       (function f(t) {
-        if (!cv.isConnected) {
+        if (!canvas.isConnected) {
           end();
           return;
         }
         requestAnimationFrame(f);
-        if (document.hidden || st.root.querySelector('.trs-gift,.trs-cs') || st.v3) {
-          t0 = t;
+        if (document.hidden || state.root.querySelector('.trs-gift,.trs-cs') || state.v3) {
+          startTime = t;
           return;
         }
-        acc = t - t0;
+        acc = t - startTime;
         if (acc < 30) return;
-        t0 = t;
+        startTime = t;
         const dt = Math.min(0.05, acc / 1000);
-        const w = cv.clientWidth,
-          h = cv.clientHeight;
-        if (!w) return;
-        if (w !== w0 || h !== h0) {
-          w0 = w;
-          h0 = h;
-          R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-          R.setSize(w, h, false);
-          cam.aspect = w / h;
+        const width = canvas.clientWidth,
+          height = canvas.clientHeight;
+        if (!width) return;
+        if (width !== w0 || height !== h0) {
+          w0 = width;
+          h0 = height;
+          renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+          renderer.setSize(width, height, false);
+          cam.aspect = width / height;
           cam.updateProjectionMatrix();
         }
         const k = 1 - Math.pow(0.002, dt);
-        L.yaw += (L.ty + L.drag - L.yaw) * k;
-        L.b[0] += (L.tb[0] - L.b[0]) * k;
-        L.b[1] += (L.tb[1] - L.b[1]) * k;
-        P.update(dt);
-        P.root.rotation.y = L.yaw;
-        const H = G.height,
-          cy = ((L.b[0] + L.b[1]) / 2) * H,
-          d = (((L.b[1] - L.b[0]) / 2) * H) / tn;
+        live.yaw += (live.ty + live.drag - live.yaw) * k;
+        live.b[0] += (live.tb[0] - live.b[0]) * k;
+        live.b[1] += (live.tb[1] - live.b[1]) * k;
+        figure.update(dt);
+        figure.root.rotation.y = live.yaw;
+        const H = models.height,
+          cy = ((live.b[0] + live.b[1]) / 2) * H,
+          d = (((live.b[1] - live.b[0]) / 2) * H) / tn;
         cam.position.set(0, cy + d * 0.06, d);
         cam.lookAt(0, cy, 0);
-        R.render(sc, cam);
-      })(t0);
-      if (st.sel) stage();
-    } catch (e) {
-      console.warn('trs live', e);
+        renderer.render(scene, cam);
+      })(startTime);
+      if (state.sel) stage();
+    } catch (error) {
+      console.warn('trs live', error);
       noGL();
     }
   }
   function noGL() {
-    const v = st && $(st.root, '.trs-view');
-    if (!v) return;
-    const s = $(v, '.gnw-wsp');
+    const element = state && $(state.root, '.trs-view');
+    if (!element) return;
+    const s = $(element, '.gnw-wsp');
     if (s) s.hidden = true;
     attempt(() => {
-      const d = document.createElement('div');
-      d.className = 'trs-vw';
-      d.innerHTML = window.GNCH ? GNCH.full(me(), 'happy') : '';
-      v.appendChild(d);
+      const box = document.createElement('div');
+      box.className = 'trs-vw';
+      box.innerHTML = window.GNCH ? GNCH.full(myId(), 'happy') : '';
+      element.appendChild(box);
     });
   }
   function stage(moved) {
-    const v = $(st.root, '.trs-view'),
-      i = S().BY[st.sel],
+    const element = $(state.root, '.trs-view'),
+      i = shopNow().BY[state.sel],
       item =
         i &&
         (i.kind === 'bonus' ||
@@ -652,324 +667,326 @@
           i.kind === 'frame' ||
           i.kind === 'cel' ||
           (i.kind === 'game' && i.look.g !== 'win'));
-    if (st.v3) {
-      attempt(() => st.v3.dispose?.());
-      st.v3 = null;
+    if (state.v3) {
+      attempt(() => state.v3.dispose?.());
+      state.v3 = null;
     }
-    v.querySelectorAll('.trs-vw').forEach(e => e.remove());
-    v.classList.toggle('trs-itm', !!item);
+    element.querySelectorAll('.trs-vw').forEach(element => element.remove());
+    element.classList.toggle('trs-itm', !!item);
     if (item) {
-      const d = document.createElement('div');
-      d.className = 'trs-vw trs-flo';
-      v.appendChild(d);
+      const box = document.createElement('div');
+      box.className = 'trs-vw trs-flo';
+      element.appendChild(box);
       if (i.kind === 'game') {
-        st.v3 = {};
-        const cv = document.createElement('canvas');
-        d.appendChild(cv);
-        const k = S().gi3Pick(i.id);
+        state.v3 = {};
+        const canvas = document.createElement('canvas');
+        box.appendChild(canvas);
+        const k = shopNow().gi3Pick(i.id);
         itemPictures()
           .then(m => {
-            if (!cv.isConnected) return;
-            st.v3 = m.view(cv, i.id, { col: k.c, fin: k.f, col2: k.h });
+            if (!canvas.isConnected) return;
+            state.v3 = m.view(canvas, i.id, { col: k.c, fin: k.f, col2: k.h });
           })
           .catch(e => {
             console.warn('trs', e);
-            d.innerHTML = ic('i-gift');
+            box.innerHTML = iconHtml('i-gift');
           });
       } else {
-        st.v3 = {};
-        d.innerHTML = flat(i);
+        state.v3 = {};
+        box.innerHTML = flat(i);
       }
       return;
     }
-    const L = st.live;
-    if (!L) return;
-    L.dress();
-    L.drag = 0;
+    const live = state.live;
+    if (!live) return;
+    live.dress();
+    live.drag = 0;
     const s = i && i.kind === 'wear' ? i.look.s : '';
-    L.tb = (BAND[s] || [-0.05, 1.16]).slice();
-    L.ty = YAW[s] || 0;
-    if (i && i.look && i.look.g === 'win') L.play(i.look.d);
+    live.tb = (BAND[s] || [-0.05, 1.16]).slice();
+    live.ty = YAW[s] || 0;
+    if (i && i.look && i.look.g === 'win') live.play(i.look.d);
   }
   function paint(p) {
-    const r = st.root;
-    $(r, '.trs-inf').innerHTML = info();
-    if (!st.sel) {
-      pq.unshift(...$(r, '.trs-inf').querySelectorAll('[data-tp]'));
+    const root = state.root;
+    $(root, '.trs-inf').innerHTML = info();
+    if (!state.sel) {
+      pictureQueue.unshift(...$(root, '.trs-inf').querySelectorAll('[data-tp]'));
       pump();
     }
     swatches();
-    $(r, '.trs-coin b').textContent = n0(S().left());
+    $(root, '.trs-coin b').textContent = withCommas(shopNow().left());
     if (p) {
-      const b = $(r, '.trs-body'),
-        y = b.scrollTop;
-      b.innerHTML = body();
-      b.scrollTop = p === 'keep' ? y : 0;
-      watch(b);
+      const element = $(root, '.trs-body'),
+        scrollTop = element.scrollTop;
+      element.innerHTML = body();
+      element.scrollTop = p === 'keep' ? scrollTop : 0;
+      watch(element);
     } else
-      r.querySelectorAll('[data-ti].trs-c').forEach(e => {
-        const o = e.dataset.ti === st.sel;
-        e.classList.toggle('on', o);
-        e.setAttribute('aria-pressed', o);
+      root.querySelectorAll('[data-ti].trs-c').forEach(element => {
+        const o = element.dataset.ti === state.sel;
+        element.classList.toggle('on', o);
+        element.setAttribute('aria-pressed', o);
       });
     slim();
-    r.querySelectorAll('.trs-tab').forEach(t => {
-      const o = t.dataset.tt === st.tab;
-      t.classList.toggle('on', o);
-      t.setAttribute('aria-selected', o);
+    root.querySelectorAll('.trs-tab').forEach(element => {
+      const o = element.dataset.tt === state.tab;
+      element.classList.toggle('on', o);
+      element.setAttribute('aria-selected', o);
     });
   }
   /* looking down the list makes the character's stage lower, so more things fit; picking one brings it back */
   function slim() {
-    const r = st.root,
-      b = $(r, '.trs-body'),
-      on = r.classList.contains('slim');
-    r.classList.toggle(
+    const root = state.root,
+      b = $(root, '.trs-body'),
+      on = root.classList.contains('slim');
+    root.classList.toggle(
       'slim',
-      !st.sel && (on ? b.scrollTop > 4 : b.scrollTop > 60 && b.scrollHeight - b.clientHeight > 320),
+      !state.sel && (on ? b.scrollTop > 4 : b.scrollTop > 60 && b.scrollHeight - b.clientHeight > 320),
     );
   }
-  function shop(ov) {
-    if (st && st.ov === ov && st.root.isConnected) {
+  function shop(element) {
+    if (state && state.ov === element && state.root.isConnected) {
       paint('keep');
       return;
     }
-    st = { ov, tab: 'you', sel: '', ask: '', fresh: S().freshIds() };
-    ov.innerHTML = `<div class="gnw-sh trs" role="dialog" aria-modal="true" aria-label="Shop"><div class="trs-hd"><h2>Shop</h2><button class="trs-coin" data-tk aria-label="Your coins, how to earn more">${W().COINSVG}<b></b></button><button class="gnw-x trs-x" data-gnshx="1" aria-label="Close">${X}</button></div>
+    state = { ov: element, tab: 'you', sel: '', ask: '', fresh: shopNow().freshIds() };
+    element.innerHTML = `<div class="gnw-sh trs" role="dialog" aria-modal="true" aria-label="Shop"><div class="trs-hd"><h2>Shop</h2><button class="trs-coin" data-tk aria-label="Your coins, how to earn more">${wallet().COINSVG}<b></b></button><button class="gnw-x trs-x" data-gnshx="1" aria-label="Close">${X}</button></div>
    <div class="trs-stage"><i class="trs-pod"></i><div class="trs-view"><canvas class="tl" role="img" aria-label="Your character"></canvas><i class="gnw-wsp"></i></div><div class="trs-inf" aria-live="polite"></div></div><div class="trs-sw"></div>
-   <div class="trs-tabs" role="tablist">${TABS.map(([k, n]) => `<button class="trs-tab" role="tab" data-tt="${k}">${ic('i-c_' + k)}${n}${k === 'you' && st.fresh.length ? '<i class="dot"></i>' : ''}</button>`).join('')}</div><div class="trs-body"></div></div>`;
-    st.root = ov.firstElementChild;
+   <div class="trs-tabs" role="tablist">${TABS.map(([k, n]) => `<button class="trs-tab" role="tab" data-tt="${k}">${iconHtml('i-c_' + k)}${n}${k === 'you' && state.fresh.length ? '<i class="dot"></i>' : ''}</button>`).join('')}</div><div class="trs-body"></div></div>`;
+    state.root = element.firstElementChild;
     paint(1);
-    $(st.root, '.trs-body').addEventListener('scroll', slim, { passive: true });
-    live($(st.root, 'canvas.tl'));
-    const v = $(st.root, '.trs-view');
+    $(state.root, '.trs-body').addEventListener('scroll', slim, { passive: true });
+    live($(state.root, 'canvas.tl'));
+    const viewer = $(state.root, '.trs-view');
     let x0 = null,
       d0 = 0;
-    v.addEventListener('pointerdown', e => {
-      if (!st.live) return;
-      x0 = e.clientX;
-      d0 = st.live.drag;
-      v.setPointerCapture(e.pointerId);
+    viewer.addEventListener('pointerdown', event => {
+      if (!state.live) return;
+      x0 = event.clientX;
+      d0 = state.live.drag;
+      viewer.setPointerCapture(event.pointerId);
     });
-    v.addEventListener('pointermove', e => {
-      if (x0 != null && st.live) st.live.drag = d0 + (e.clientX - x0) * 0.016;
+    viewer.addEventListener('pointermove', event => {
+      if (x0 != null && state.live) state.live.drag = d0 + (event.clientX - x0) * 0.016;
     });
     const u = () => {
       x0 = null;
     };
-    v.addEventListener('pointerup', u);
-    v.addEventListener('pointercancel', u);
+    viewer.addEventListener('pointerup', u);
+    viewer.addEventListener('pointercancel', u);
   }
   function pick(id, deep) {
-    st.ask = '';
-    st.grip = 0;
-    st.sel = st.sel === id && !deep ? '' : id;
+    state.ask = '';
+    state.grip = 0;
+    state.sel = state.sel === id && !deep ? '' : id;
     sfx('tap');
     paint();
     stage();
   }
   function wear() {
-    const i = S().BY[st.sel],
-      s = S().load();
-    if (!i || !S().has(i, s)) return;
-    const sl = S().slotOf(i),
-      was = s.wear[sl] === i.id;
-    s.wear[sl] = was ? '' : i.id;
-    S().save(s);
+    const i = shopNow().BY[state.sel],
+      saved = shopNow().load();
+    if (!i || !shopNow().has(i, saved)) return;
+    const slot = shopNow().slotOf(i),
+      was = saved.wear[slot] === i.id;
+    saved.wear[slot] = was ? '' : i.id;
+    shopNow().save(saved);
     sfx('tap');
-    if (was) st.sel = '';
+    if (was) state.sel = '';
     paint('keep');
     stage();
-    if (!was && i.kind === 'wear' && st.live) {
-      st.live.tb = [-0.05, 1.24];
-      st.live.ty = 0;
-      st.live.play('happy_jump');
+    if (!was && i.kind === 'wear' && state.live) {
+      state.live.tb = [-0.05, 1.24];
+      state.live.ty = 0;
+      state.live.play('happy_jump');
     }
   }
   function buy() {
-    const i = S().BY[st.sel],
-      s = S().load();
-    if (!i || !i.price || S().has(i, s)) return;
-    const r = S().req(i);
+    const i = shopNow().BY[state.sel],
+      saved = shopNow().load();
+    if (!i || !i.price || shopNow().has(i, saved)) return;
+    const r = shopNow().req(i);
     if (r && !r.ok) return;
-    const b0 = S().left();
+    const b0 = shopNow().left();
     if (b0 < i.price) return;
-    if (st.ask !== i.id) {
-      st.ask = i.id;
+    if (state.ask !== i.id) {
+      state.ask = i.id;
       sfx('tap');
       paint();
       return;
     }
-    st.ask = '';
-    s.own.push(i.id);
-    if (i.kind !== 'bonus') s.wear[S().slotOf(i)] = i.id;
-    S().save(s);
-    if (ls('gn-goal-' + me()) === i.id) ls('gn-goal-' + me(), '');
+    state.ask = '';
+    saved.own.push(i.id);
+    if (i.kind !== 'bonus') saved.wear[shopNow().slotOf(i)] = i.id;
+    shopNow().save(saved);
+    if (remember('gn-goal-' + myId()) === i.id) remember('gn-goal-' + myId(), '');
     paint('keep');
-    const b1 = S().left();
-    const g = document.createElement('div');
-    g.className = 'trs-gift';
-    g.setAttribute('role', 'alertdialog');
-    g.setAttribute('aria-label', i.name + ' is yours');
-    g.innerHTML = `${ic('i-gift', 'bx')}<span class="pz${i.kind === 'wear' ? ' w' : ''}">${i.kind === 'wear' || (i.kind === 'game' && i.look.g !== 'win') ? '<i class="gnw-wsp"></i>' : i.kind === 'game' ? `<img src="items3d/moves/${i.look.d}.gif" alt="" style="border-radius:28px">` : flat(i)}</span><span class="tx"><b>${esc(i.name)}</b><span>${i.kind === 'bonus' ? 'It’s yours! Find it in Word Search.' : i.kind === 'wear' ? 'It’s yours, and you’re wearing it.' : 'It’s yours, and it’s on.'}</span></span><button class="trs-b" data-tz>${i.kind === 'wear' ? 'Show me' : 'Nice'}</button>`;
-    st.root.appendChild(g);
+    const b1 = shopNow().left();
+    const element = document.createElement('div');
+    element.className = 'trs-gift';
+    element.setAttribute('role', 'alertdialog');
+    element.setAttribute('aria-label', i.name + ' is yours');
+    element.innerHTML = `${iconHtml('i-gift', 'bx')}<span class="pz${i.kind === 'wear' ? ' w' : ''}">${i.kind === 'wear' || (i.kind === 'game' && i.look.g !== 'win') ? '<i class="gnw-wsp"></i>' : i.kind === 'game' ? `<img src="items3d/moves/${i.look.d}.gif" alt="" style="border-radius:28px">` : flat(i)}</span><span class="tx"><b>${esc(i.name)}</b><span>${i.kind === 'bonus' ? 'It’s yours! Find it in Word Search.' : i.kind === 'wear' ? 'It’s yours, and you’re wearing it.' : 'It’s yours, and it’s on.'}</span></span><button class="trs-b" data-tz>${i.kind === 'wear' ? 'Show me' : 'Nice'}</button>`;
+    state.root.appendChild(element);
     if (i.kind === 'wear' || (i.kind === 'game' && i.look.g !== 'win'))
       pic(i, 300)
         .then(u => {
-          const z = $(g, '.pz');
+          const z = $(element, '.pz');
           if (u && z) z.innerHTML = `<img src="${u}" alt="">`;
         })
         .catch(() => {
-          const z = $(g, '.pz');
-          if (z) z.innerHTML = ic('i-gift');
+          const z = $(element, '.pz');
+          if (z) z.innerHTML = iconHtml('i-gift');
         });
     fx('pop');
     setTimeout(
       () => {
-        if (!g.isConnected) return;
+        if (!element.isConnected) return;
         sfx('win');
         conf(70);
         if (i.kind === 'cel') {
-          W().rain(i.id);
+          wallet().rain(i.id);
         }
       },
-      RM() ? 0 : 800,
+      reducedMotion() ? 0 : 800,
     );
-    g.product = i;
+    element.product = i;
     setTimeout(() => {
-      const z = $(g, '[data-tz]');
+      const z = $(element, '[data-tz]');
       if (z) z.focus({ preventScroll: true });
     }, 1300);
-    count($(st.root, '.trs-coin b'), b0, b1);
+    count($(state.root, '.trs-coin b'), b0, b1);
   }
-  function count(el, a, b) {
-    if (!el || RM()) {
-      if (el) el.textContent = n0(b);
+  function count(element, a, b) {
+    if (!element || reducedMotion()) {
+      if (element) element.textContent = withCommas(b);
       return;
     }
-    const t0 = performance.now();
+    const startTime = performance.now();
     (function f(t) {
-      const k = Math.min(1, (t - t0) / 900);
-      el.textContent = n0(Math.round(a + (b - a) * k));
-      if (k < 1 && el.isConnected) requestAnimationFrame(f);
-    })(t0);
+      const k = Math.min(1, (t - startTime) / 900);
+      element.textContent = withCommas(Math.round(a + (b - a) * k));
+      if (k < 1 && element.isConnected) requestAnimationFrame(f);
+    })(startTime);
   }
   function colour(c) {
-    const i = S().BY[st.sel];
+    const i = shopNow().BY[state.sel];
     if (!i) return;
-    const s = S().load();
-    s.gcol = s.gcol || {};
+    const saved = shopNow().load();
+    saved.gcol = saved.gcol || {};
     if (i.kind === 'wear') {
-      if (c) s.gcol[i.id] = { c };
-      else delete s.gcol[i.id];
-      S().save(s);
-      if (st.live) st.live.dress();
+      if (c) saved.gcol[i.id] = { c };
+      else delete saved.gcol[i.id];
+      shopNow().save(saved);
+      if (state.live) state.live.dress();
     } else {
-      const k = S().gi3Pick(i.id),
-        n = { c: k.c, f: k.f, ...(s.gcol[i.id] || {}) };
-      if (st.grip) n.h = c;
+      const k = shopNow().gi3Pick(i.id),
+        n = { c: k.c, f: k.f, ...(saved.gcol[i.id] || {}) };
+      if (state.grip) n.h = c;
       else n.c = c;
-      s.gcol[i.id] = n;
-      S().save(s);
-      if (st.v3 && st.v3.set) st.v3.set(n.c, n.f, n.h);
+      saved.gcol[i.id] = n;
+      shopNow().save(saved);
+      if (state.v3 && state.v3.set) state.v3.set(n.c, n.f, n.h);
     }
     sfx('tap');
     swatches();
-    st.root.querySelectorAll(`[data-tp="${i.id}"]`).forEach(e => {
-      delete e.dataset.dn;
-      pq.push(e);
+    state.root.querySelectorAll(`[data-tp="${i.id}"]`).forEach(element => {
+      delete element.dataset.dn;
+      pictureQueue.push(element);
     });
     pump();
   }
   function finish() {
-    const i = S().BY[st.sel],
-      k = S().gi3Pick(i.id),
-      F = S().GI3FIN,
+    const i = shopNow().BY[state.sel],
+      k = shopNow().gi3Pick(i.id),
+      F = shopNow().GI3FIN,
       n = F[(F.findIndex(f => f[0] === k.f) + 1) % F.length][0],
-      s = S().load();
-    s.gcol = s.gcol || {};
-    s.gcol[i.id] = { ...(s.gcol[i.id] || {}), c: k.c, f: n };
-    S().save(s);
-    if (st.v3 && st.v3.set) st.v3.set(k.c, n, k.h);
+      saved = shopNow().load();
+    saved.gcol = saved.gcol || {};
+    saved.gcol[i.id] = { ...(saved.gcol[i.id] || {}), c: k.c, f: n };
+    shopNow().save(saved);
+    if (state.v3 && state.v3.set) state.v3.set(k.c, n, k.h);
     sfx('tap');
     swatches();
-    st.root.querySelectorAll(`[data-tp="${i.id}"]`).forEach(e => {
-      delete e.dataset.dn;
-      pq.push(e);
+    state.root.querySelectorAll(`[data-tp="${i.id}"]`).forEach(element => {
+      delete element.dataset.dn;
+      pictureQueue.push(element);
     });
     pump();
   }
   /* COINS */
   function coins(root) {
-    const w = W(),
-      C = w.COIN,
-      l = S().left(),
+    const w = wallet(),
+      coin = w.COIN,
+      l = shopNow().left(),
       e = w.earned.call(w),
       t = w.today(),
       em = n => `<em>${w.COINSVG}+${n}</em>`,
       paid = k => w.COIN_RATES.map(r => r[k]),
       range = k => Math.min(...paid(k)) + ' to ' + Math.max(...paid(k)),
-      d = document.createElement('div');
-    d.className = 'trs-cs';
-    d.innerHTML = `<div class="trs-hd"><h2>Your coins</h2><button class="trs-x" data-tkx aria-label="Close">${X}</button></div><div class="trs-body"><div class="trs-bal">${w.COINSVG}<span><b>${n0(l)}</b><small>to spend</small><small>${n0(e)} earned, ${n0(Math.max(0, e - l))} spent so far</small></span></div>
+      element = document.createElement('div');
+    element.className = 'trs-cs';
+    element.innerHTML = `<div class="trs-hd"><h2>Your coins</h2><button class="trs-x" data-tkx aria-label="Close">${X}</button></div><div class="trs-body"><div class="trs-bal">${w.COINSVG}<span><b>${withCommas(l)}</b><small>to spend</small><small>${withCommas(e)} earned, ${withCommas(Math.max(0, e - l))} spent so far</small></span></div>
    <h4>Today’s challenges</h4><ul class="trs-l">${t.list.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.ok ? CK : w.dayPic(q)}<span>${esc(q.txt)}<small>${q.ok ? 'Done' : q.cur + ' of ' + q.need}</small></span>${em(q.coins)}</li>`).join('')}</ul>
    <h4>How to earn coins</h4><ul class="trs-l">${[
      ['i-start10', 'Finish any game', 'Win or lose. Longer games pay more', range('done')],
      ['i-victory', 'Win it', 'On top of that', range('win')],
-     ['i-record', 'Beat your own best score', 'In games with a score', C.rec],
-     ['i-gnight', 'Finish a Game Night', '5 games in one evening', C.night],
+     ['i-record', 'Beat your own best score', 'In games with a score', coin.rec],
+     ['i-gnight', 'Finish a Game Night', '5 games in one evening', coin.night],
    ]
-     .map(a => `<li>${ic(a[0])}<span>${a[1]}<small>${a[2]}</small></span>${em(a[3])}</li>`)
-     .join('')}<li>${ic('i-tro10')}<span>Earn an achievement<small>10 to 350 coins each</small></span></li></ul></div>`;
-    root.appendChild(d);
+     .map(a => `<li>${iconHtml(a[0])}<span>${a[1]}<small>${a[2]}</small></span>${em(a[3])}</li>`)
+     .join(
+       '',
+     )}<li>${iconHtml('i-tro10')}<span>Earn an achievement<small>10 to 350 coins each</small></span></li></ul></div>`;
+    root.appendChild(element);
     sfx('tap');
   }
   /* TROPHY ROOM */
-  const TN = ['Bronze', 'Silver', 'Gold', 'Diamond'],
-    TI = ['t-b', 't-s', 't-g', 't-d'],
+  const tierNames = ['Bronze', 'Silver', 'Gold', 'Diamond'],
+    tierClasses = ['t-b', 't-s', 't-g', 't-d'],
     NEED = [1, 10, 25],
     AR = { cup: 't-night', lv10: 't-l10', lv25: 't-l25', lv50: 't-l50' },
     CT = { A: 'First steps', B: 'Winning', C: 'Playing together', E: 'Big milestones', D: 'Secret and silly' };
   const keys = () => {
-    const a = W().achCalc(),
-      t = W().trophies(),
+    const a = wallet().achCalc(),
+      t = wallet().trophies(),
       o = [];
     ((a && a.list) || []).forEach(q => q.ok && o.push('a:' + q.id));
     if (t) {
-      t.games.forEach(g => g.got.forEach((x, i) => x && o.push('t:' + g.type + ':' + i)));
+      t.games.forEach(game => game.got.forEach((x, i) => x && o.push('t:' + game.type + ':' + i)));
       t.arc.forEach(x => x.n && o.push('r:' + x.id + ':' + x.n));
     }
     return o;
   };
   const fresh = () => {
-    const s = ls('gn-trseen-' + me());
+    const s = remember('gn-trseen-' + myId());
     return s ? keys().filter(k => !s.includes(k)) : [];
   };
-  let rm = null;
-  const sum = t => TN.map((_, i) => t.games.filter(g => g.got[i]).length);
+  let roomNow = null;
+  const sum = t => tierNames.map((_, i) => t.games.filter(game => game.got[i]).length);
   function medal(q, nw, big) {
     const hide = q.secret && !q.ok,
       p = q.ok ? 100 : hide ? 0 : Math.round((q.cur / Math.max(1, q.max)) * 100);
-    return `<button class="trs-m${q.ok ? ' ok' : ''}${hide ? ' sec' : ''}" data-ta="${q.id}" aria-label="${hide ? 'Secret achievement' : esc(q.t)}${q.ok ? ', earned' : ''}">${nw ? '<em class="trs-new">New</em>' : ''}<span class="trs-md" style="--p:${p}%">${ic(hide ? 'i-q' : 'i-' + q.id)}</span>${big ? '' : `<b>${hide ? 'Secret' : esc(q.t)}</b><small>${q.ok || hide || q.max <= 1 ? W().COINSVG + q.coins : n0(q.cur) + ' of ' + n0(q.max)}</small>`}</button>`;
+    return `<button class="trs-m${q.ok ? ' ok' : ''}${hide ? ' sec' : ''}" data-ta="${q.id}" aria-label="${hide ? 'Secret achievement' : esc(q.t)}${q.ok ? ', earned' : ''}">${nw ? '<em class="trs-new">New</em>' : ''}<span class="trs-md" style="--p:${p}%">${iconHtml(hide ? 'i-q' : 'i-' + q.id)}</span>${big ? '' : `<b>${hide ? 'Secret' : esc(q.t)}</b><small>${q.ok || hide || q.max <= 1 ? wallet().COINSVG + q.coins : withCommas(q.cur) + ' of ' + withCommas(q.max)}</small>`}</button>`;
   }
-  function nextOf(g) {
+  function nextOf(game) {
     for (let i = 0; i < 3; i++)
-      if (!g.got[i])
+      if (!game.got[i])
         return {
           i,
-          cur: Math.min(g.w, NEED[i]),
+          cur: Math.min(game.w, NEED[i]),
           max: NEED[i],
-          txt: `${NEED[i] - g.w} more ${NEED[i] - g.w === 1 ? 'win' : 'wins'}`,
+          txt: `${NEED[i] - game.w} more ${NEED[i] - game.w === 1 ? 'win' : 'wins'}`,
         };
-    if (!g.got[3]) return { i: 3, cur: 0, max: 0, txt: 'Reach Pro skill' };
+    if (!game.got[3]) return { i: 3, cur: 0, max: 0, txt: 'Reach Pro skill' };
     return null;
   }
   function troBody() {
-    const t = W().trophies();
+    const t = wallet().trophies();
     if (!t) return '';
     const s = sum(t);
-    let h = `<div class="trs-cab"><div class="trs-shelf">${TI.map((k, i) => `<span>${ic(k, s[i] ? '' : 'no')}</span>`).join('')}</div><div class="trs-plank"></div><div class="trs-tag">${TN.map((n, i) => `<span><b>${s[i]}</b><small>${n}</small></span>`).join('')}</div>
-   <div class="trs-shelf">${t.arc.map(a => `<span>${ic(AR[a.id], a.n ? '' : 'no')}</span>`).join('')}</div><div class="trs-plank"></div><div class="trs-tag">${[
+    let h = `<div class="trs-cab"><div class="trs-shelf">${tierClasses.map((tierClass, i) => `<span>${iconHtml(tierClass, s[i] ? '' : 'no')}</span>`).join('')}</div><div class="trs-plank"></div><div class="trs-tag">${tierNames.map((tierName, i) => `<span><b>${s[i]}</b><small>${tierName}</small></span>`).join('')}</div>
+   <div class="trs-shelf">${t.arc.map(a => `<span>${iconHtml(AR[a.id], a.n ? '' : 'no')}</span>`).join('')}</div><div class="trs-plank"></div><div class="trs-tag">${[
      ['Game Night', 'Cup'],
      ['Level 10', 'Medal'],
      ['Level 25', 'Medal'],
@@ -986,20 +1003,20 @@
         '<h4>Your games</h4><p class="trs-note">Finish a game and it gets its own row of cups here. One win puts a bronze cup on the shelf.</p>'
       );
     const nx = t.games
-      .map(g => ({ g, n: nextOf(g) }))
+      .map(game => ({ g: game, n: nextOf(game) }))
       .filter(x => x.n && x.n.max && x.g.w > 0)
       .sort((a, b) => a.n.max - a.n.cur - (b.n.max - b.n.cur) || b.n.i - a.n.i)
       .slice(0, 6);
     if (nx.length)
-      h += `<h4>Next cups</h4><div class="trs-row">${nx.map(x => `<div class="trs-nx">${ic(TI[x.n.i])}<span class="t"><b>${esc(x.g.title)}</b><small>${x.n.txt} for ${TN[x.n.i]}</small><span class="trs-pb"><i style="width:${(x.n.cur / x.n.max) * 100}%"></i></span></span></div>`).join('')}</div>`;
-    const L = rm.all || t.games.length <= 10 ? t.games : t.games.slice(0, 8);
+      h += `<h4>Next cups</h4><div class="trs-row">${nx.map(x => `<div class="trs-nx">${iconHtml(tierClasses[x.n.i])}<span class="t"><b>${esc(x.g.title)}</b><small>${x.n.txt} for ${tierNames[x.n.i]}</small><span class="trs-pb"><i style="width:${(x.n.cur / x.n.max) * 100}%"></i></span></span></div>`).join('')}</div>`;
+    const L = roomNow.all || t.games.length <= 10 ? t.games : t.games.slice(0, 8);
     h +=
       `<h4>Every game <small>1, 10 and 25 wins, then Pro skill</small></h4>` +
-      L.map(g => {
-        const n = nextOf(g);
-        return `<div class="trs-tg"><div class="r"><span class="trs-gi">${g.icon}</span><b>${esc(g.title)}${rm.fr.some(k => k.startsWith('t:' + g.type + ':')) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${TI.map((k, i) => ic(k, g.got[i] ? '' : 'no')).join('')}</div><small><span>${g.w} ${g.w === 1 ? 'win' : 'wins'}</span><span>${n ? (n.i === 3 ? 'Pro skill for Diamond' : n.txt + ' for ' + TN[n.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${n ? (n.max ? (n.cur / n.max) * 100 : Math.min(100, (skill(g.type) || 0) / 10)) : 100}%"></i></span></div>`;
+      L.map(game => {
+        const next = nextOf(game);
+        return `<div class="trs-tg"><div class="r"><span class="trs-gi">${game.icon}</span><b>${esc(game.title)}${roomNow.fr.some(k => k.startsWith('t:' + game.type + ':')) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${tierClasses.map((tierClass, i) => iconHtml(tierClass, game.got[i] ? '' : 'no')).join('')}</div><small><span>${game.w} ${game.w === 1 ? 'win' : 'wins'}</span><span>${next ? (next.i === 3 ? 'Pro skill for Diamond' : next.txt + ' for ' + tierNames[next.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${next ? (next.max ? (next.cur / next.max) * 100 : Math.min(100, (skill(game.type) || 0) / 10)) : 100}%"></i></span></div>`;
       }).join('');
-    if (!rm.all && t.games.length > 10)
+    if (!roomNow.all && t.games.length > 10)
       h += `<button class="trs-more" data-tall>Show all ${t.games.length} games</button>`;
     return h;
   }
@@ -1011,16 +1028,16 @@
     }
   };
   function achBody() {
-    const a = W().achCalc();
+    const a = wallet().achCalc();
     if (!a || !a.list) return '';
     let h = '';
-    const nw = q => rm.fr.includes('a:' + q.id),
+    const nw = q => roomNow.fr.includes('a:' + q.id),
       nr = a.list
         .filter(q => !q.ok && !q.secret && q.max > 1 && q.cur > 0)
         .sort((x, y) => y.cur / y.max - x.cur / x.max)
         .slice(0, 5);
     if (nr.length)
-      h += `<h4>Almost there</h4><div class="trs-row">${nr.map(q => `<button class="trs-nx" data-ta="${q.id}">${ic('i-' + q.id)}<span class="t"><b>${esc(q.t)}</b><small>${n0(q.cur)} of ${n0(q.max)}</small><span class="trs-pb"><i style="width:${(q.cur / q.max) * 100}%"></i></span></span></button>`).join('')}</div>`;
+      h += `<h4>Almost there</h4><div class="trs-row">${nr.map(q => `<button class="trs-nx" data-ta="${q.id}">${iconHtml('i-' + q.id)}<span class="t"><b>${esc(q.t)}</b><small>${withCommas(q.cur)} of ${withCommas(q.max)}</small><span class="trs-pb"><i style="width:${(q.cur / q.max) * 100}%"></i></span></span></button>`).join('')}</div>`;
     for (const c in CT) {
       const l = a.list.filter(q => q.cat === c);
       h += `<h4>${CT[c]} <small>${l.filter(q => q.ok).length} of ${l.length}</small></h4><div class="trs-g">${l
@@ -1032,50 +1049,50 @@
     return h;
   }
   function roomPaint() {
-    const r = rm.root;
-    $(r, '.trs-det') && $(r, '.trs-det').remove();
-    r.querySelectorAll('[data-tr]').forEach(b => {
-      const o = b.dataset.tr === rm.tab;
-      b.classList.toggle('on', o);
-      b.setAttribute('aria-selected', o);
+    const root = roomNow.root;
+    $(root, '.trs-det') && $(root, '.trs-det').remove();
+    root.querySelectorAll('[data-tr]').forEach(element => {
+      const o = element.dataset.tr === roomNow.tab;
+      element.classList.toggle('on', o);
+      element.setAttribute('aria-selected', o);
     });
-    const b = $(r, '.trs-body');
-    b.innerHTML = rm.tab === 'tro' ? troBody() : achBody();
-    b.scrollTop = 0;
+    const element = $(root, '.trs-body');
+    element.innerHTML = roomNow.tab === 'tro' ? troBody() : achBody();
+    element.scrollTop = 0;
   }
   function detail(id) {
-    const q = W()
+    const q = wallet()
       .achCalc()
       .list.find(x => x.id === id);
     if (!q) return;
-    const o = $(rm.root, '.trs-det');
-    if (o) o.remove();
+    const element = $(roomNow.root, '.trs-det');
+    if (element) element.remove();
     const hide = q.secret && !q.ok,
-      d = document.createElement('div');
-    d.className = 'trs-det';
-    d.innerHTML = `${medal(q, 0, 1)}<span class="t"><b class="h">${hide ? 'Secret' : esc(q.t)}</b><p>${hide ? 'Keep playing to find out what this one is.' : esc(q.d)}</p><em>${W().COINSVG}${q.ok ? 'You got ' + q.coins : q.coins + ' coins'}${!q.ok && !hide && q.max > 1 ? ` · ${n0(q.cur)} of ${n0(q.max)}` : ''}</em></span><button class="trs-x" data-tdx aria-label="Close">${X}</button>`;
-    rm.root.appendChild(d);
+      box = document.createElement('div');
+    box.className = 'trs-det';
+    box.innerHTML = `${medal(q, 0, 1)}<span class="t"><b class="h">${hide ? 'Secret' : esc(q.t)}</b><p>${hide ? 'Keep playing to find out what this one is.' : esc(q.d)}</p><em>${wallet().COINSVG}${q.ok ? 'You got ' + q.coins : q.coins + ' coins'}${!q.ok && !hide && q.max > 1 ? ` · ${withCommas(q.cur)} of ${withCommas(q.max)}` : ''}</em></span><button class="trs-x" data-tdx aria-label="Close">${X}</button>`;
+    roomNow.root.appendChild(box);
     sfx('tap');
   }
   function reveal() {
-    const l = rm.fr
+    const l = roomNow.fr
       .map(k => {
-        const p = k.split(':');
-        if (p[0] === 'a') {
-          const q = W()
+        const parts = k.split(':');
+        if (parts[0] === 'a') {
+          const q = wallet()
             .achCalc()
-            .list.find(x => x.id === p[1]);
+            .list.find(x => x.id === parts[1]);
           return q && { im: 'i-' + q.id, t: q.t, s: `Achievement, ${q.coins} coins` };
         }
-        if (p[0] === 't') {
-          const g = W()
+        if (parts[0] === 't') {
+          const game = wallet()
             .trophies()
-            .games.find(x => x.type === p[1]);
-          return g && { im: TI[+p[2]], t: g.title, s: TN[+p[2]] + ' cup' };
+            .games.find(game => game.type === parts[1]);
+          return game && { im: tierClasses[+parts[2]], t: game.title, s: tierNames[+parts[2]] + ' cup' };
         }
-        const x = W()
+        const x = wallet()
           .trophies()
-          .arc.find(a => a.id === p[1]);
+          .arc.find(a => a.id === parts[1]);
         return x && { im: AR[x.id], t: x.t, s: 'For your shelf' };
       })
       .filter(Boolean);
@@ -1083,80 +1100,80 @@
     let n = 0;
     const show = () => {
       const x = l[n],
-        g = document.createElement('div');
-      g.className = 'trs-gift';
+        element = document.createElement('div');
+      element.className = 'trs-gift';
       const more = Math.min(l.length, 5) - n - 1;
-      g.setAttribute('role', 'alertdialog');
-      g.setAttribute('aria-label', 'New: ' + x.t);
-      g.innerHTML = `${ic('i-gift', 'bx')}<span class="pz${x.im[0] === 'i' ? ' i' : ''}">${ic(x.im)}</span><span class="tx"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><button class="trs-b" data-tz>${more > 0 ? 'Next' : 'Put it on the shelf'}</button>`;
-      g.nextShelf = () => {
+      element.setAttribute('role', 'alertdialog');
+      element.setAttribute('aria-label', 'New: ' + x.t);
+      element.innerHTML = `${iconHtml('i-gift', 'bx')}<span class="pz${x.im[0] === 'i' ? ' i' : ''}">${iconHtml(x.im)}</span><span class="tx"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><button class="trs-b" data-tz>${more > 0 ? 'Next' : 'Put it on the shelf'}</button>`;
+      element.nextShelf = () => {
         n++;
         if (n < Math.min(l.length, 5)) show();
       };
-      rm.root.appendChild(g);
+      roomNow.root.appendChild(element);
       fx('pop');
       setTimeout(
         () => {
-          if (g.isConnected) {
+          if (element.isConnected) {
             sfx('win');
             conf(60);
           }
         },
-        RM() ? 0 : 800,
+        reducedMotion() ? 0 : 800,
       );
     };
     show();
   }
   function room(tab) {
-    if (rm) return;
-    const t = W().trophies(),
-      a = W().achCalc();
+    if (roomNow) return;
+    const t = wallet().trophies(),
+      a = wallet().achCalc();
     if (!t || !a) return;
-    const d = document.createElement('div');
-    d.className = 'trs-room';
-    d.innerHTML = `<div class="trs" role="dialog" aria-modal="true" aria-label="Trophy Room"><div class="trs-hd"><h2>Trophy Room</h2><button class="trs-coin" data-tk aria-label="Your coins, how to earn more">${W().COINSVG}<b>${n0(S().left())}</b></button><button class="trs-x" data-trx aria-label="Close">${X}</button></div><div class="trs-seg" role="tablist"><button role="tab" data-tr="tro">Trophies ${t.n}</button><button role="tab" data-tr="ach">Achievements ${a.list.filter(q => q.ok).length}/${a.list.length}</button></div><div class="trs-body"></div></div>`;
-    document.body.appendChild(d);
+    const element = document.createElement('div');
+    element.className = 'trs-room';
+    element.innerHTML = `<div class="trs" role="dialog" aria-modal="true" aria-label="Trophy Room"><div class="trs-hd"><h2>Trophy Room</h2><button class="trs-coin" data-tk aria-label="Your coins, how to earn more">${wallet().COINSVG}<b>${withCommas(shopNow().left())}</b></button><button class="trs-x" data-trx aria-label="Close">${X}</button></div><div class="trs-seg" role="tablist"><button role="tab" data-tr="tro">Trophies ${t.n}</button><button role="tab" data-tr="ach">Achievements ${a.list.filter(q => q.ok).length}/${a.list.length}</button></div><div class="trs-body"></div></div>`;
+    document.body.appendChild(element);
     const fr = fresh();
-    rm = {
-      ov: d,
-      root: d.firstElementChild,
+    roomNow = {
+      ov: element,
+      root: element.firstElementChild,
       tab: tab || (fr.length && fr.every(k => k[0] === 'a') ? 'ach' : 'tro'),
       fr,
       all: 0,
       f: document.activeElement,
     };
     roomPaint();
-    ls('gn-trseen-' + me(), keys());
+    remember('gn-trseen-' + myId(), keys());
     sfx('tap');
     reveal();
-    rm.root.tabIndex = -1;
-    rm.root.focus({ preventScroll: true });
+    roomNow.root.tabIndex = -1;
+    roomNow.root.focus({ preventScroll: true });
   }
   function roomClose() {
-    if (!rm) return;
-    const f = rm.f;
-    rm.ov.remove();
-    rm = null;
-    document.querySelectorAll('.trs-card .nw').forEach(e => e.remove());
+    if (!roomNow) return;
+    const f = roomNow.f;
+    roomNow.ov.remove();
+    roomNow = null;
+    document.querySelectorAll('.trs-card .nw').forEach(element => element.remove());
     f?.focus?.({ preventScroll: true });
   }
   /* Stats card (the "Trophies" shelf) */
-  function cardIn(d, fig) {
-    const t = W().trophies(),
-      a = W().achCalc();
+  function cardIn(element, fig) {
+    const t = wallet().trophies(),
+      a = wallet().achCalc();
     if (!t || !a) return false;
-    if (!ls('gn-trseen-' + me())) ls('gn-trseen-' + me(), keys());
+    if (!remember('gn-trseen-' + myId())) remember('gn-trseen-' + myId(), keys());
     const s = sum(t),
-      n = fresh().length;
-    d.classList.add('trs-card');
-    d.setAttribute('tabindex', '0');
-    d.setAttribute('aria-label', 'Open the Trophy Room');
-    d.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${n ? ` <span class="nw">${n} new</span>` : ''}</h3><div class="trs-c4">${TI.map((k, i) => `<span>${ic(k, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">See all · ${a.list.filter(q => q.ok).length} of ${a.list.length}</div></div>`;
-    attempt(() => C3D.fill?.(d));
-    d.addEventListener('click', () => room());
-    d.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
+      count = fresh().length;
+    element.classList.add('trs-card');
+    element.setAttribute('tabindex', '0');
+    element.setAttribute('aria-label', 'Open the Trophy Room');
+    element.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${count ? ` <span class="nw">${count} new</span>` : ''}</h3><div class="trs-c4">${tierClasses.map((tierClass, i) => `<span>${iconHtml(tierClass, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">See all · ${a.list.filter(q => q.ok).length} of ${a.list.length}</div></div>`;
+    attempt(() => C3D.fill?.(element));
+    element.addEventListener('click', () => room());
+    element.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
         room();
       }
     });
@@ -1165,30 +1182,30 @@
   /* window comes before the older shop handler on document, so taps in here never reach it (except the X) */
   addEventListener(
     'click',
-    ev => {
-      const T = ev.target;
-      if (!T.closest) return;
-      const root = T.closest('.trs');
+    event => {
+      const target = event.target;
+      if (!target.closest) return;
+      const root = target.closest('.trs');
       if (!root) return;
-      const inShop = st && st.root === root,
-        inRoom = rm && rm.root === root;
+      const inShop = state && state.root === root,
+        inRoom = roomNow && roomNow.root === root;
       if (!inShop && !inRoom) return;
-      const h = q => T.closest(q);
-      let b;
+      const h = q => target.closest(q);
+      let element;
       if (h('[data-gnshx]')) return;
-      ev.stopPropagation();
-      if ((b = h('.trs-gift'))) {
-        const nx = b.nextShelf,
-          i = b.product;
-        b.remove();
+      event.stopPropagation();
+      if ((element = h('.trs-gift'))) {
+        const nextShelf = element.nextShelf,
+          product = element.product;
+        element.remove();
         sfx('tap');
-        if (nx) nx();
-        else if (i && inShop) {
+        if (nextShelf) nextShelf();
+        else if (product && inShop) {
           stage();
-          if (st.live && (i.kind === 'wear' || (i.look && i.look.g === 'win'))) {
-            st.live.tb = [-0.05, 1.24];
-            st.live.ty = 0;
-            st.live.play(i.kind === 'wear' ? 'celebrate' : i.look.d);
+          if (state.live && (product.kind === 'wear' || (product.look && product.look.g === 'win'))) {
+            state.live.tb = [-0.05, 1.24];
+            state.live.ty = 0;
+            state.live.play(product.kind === 'wear' ? 'celebrate' : product.look.d);
           }
         }
         return;
@@ -1206,21 +1223,21 @@
           roomClose();
           return;
         }
-        if ((b = h('[data-tr]'))) {
-          rm.tab = b.dataset.tr;
+        if ((element = h('[data-tr]'))) {
+          roomNow.tab = element.dataset.tr;
           sfx('tap');
           roomPaint();
           return;
         }
         if (h('[data-tall]')) {
-          rm.all = 1;
-          const y = $(root, '.trs-body').scrollTop;
+          roomNow.all = 1;
+          const scrollTop = $(root, '.trs-body').scrollTop;
           roomPaint();
-          $(root, '.trs-body').scrollTop = y;
+          $(root, '.trs-body').scrollTop = scrollTop;
           return;
         }
-        if ((b = h('[data-ta]'))) {
-          detail(b.dataset.ta);
+        if ((element = h('[data-ta]'))) {
+          detail(element.dataset.ta);
           return;
         }
         const d = $(root, '.trs-det');
@@ -1241,14 +1258,14 @@
         return;
       }
       if (h('[data-tg]')) {
-        const g = ls('gn-goal-' + me()) === st.sel ? '' : st.sel;
-        ls('gn-goal-' + me(), g);
+        const g = remember('gn-goal-' + myId()) === state.sel ? '' : state.sel;
+        remember('gn-goal-' + myId(), g);
         sfx('tap');
-        paint(st.tab === 'you' ? 'keep' : 0);
+        paint(state.tab === 'you' ? 'keep' : 0);
         return;
       }
-      if ((b = h('[data-tc]'))) {
-        colour(b.dataset.tc);
+      if ((element = h('[data-tc]'))) {
+        colour(element.dataset.tc);
         return;
       }
       if (h('[data-tf]')) {
@@ -1256,31 +1273,33 @@
         return;
       }
       if (h('[data-tq]')) {
-        st.grip = st.grip ? 0 : 1;
+        state.grip = state.grip ? 0 : 1;
         sfx('tap');
         swatches();
         return;
       }
-      if ((b = h('[data-tt]'))) {
-        st.tab = b.dataset.tt;
-        st.ask = '';
+      if ((element = h('[data-tt]'))) {
+        state.tab = element.dataset.tt;
+        state.ask = '';
         sfx('tap');
         paint(1);
-        attempt(() => b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }));
+        attempt(() =>
+          element.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }),
+        );
         return;
       }
-      if ((b = h('[data-ti]'))) {
-        pick(b.dataset.ti);
+      if ((element = h('[data-ti]'))) {
+        pick(element.dataset.ti);
         return;
       }
       if (h('.trs-view')) {
-        const i = S().BY[st.sel];
-        if (i && i.kind === 'cel') attempt(() => W().rain(i.id));
-        else if (st.live && i && i.look && i.look.g === 'win') st.live.play(i.look.d);
+        const i = shopNow().BY[state.sel];
+        if (i && i.kind === 'cel') attempt(() => wallet().rain(i.id));
+        else if (state.live && i && i.look && i.look.g === 'win') state.live.play(i.look.d);
         return;
       }
-      if (st.ask) {
-        st.ask = '';
+      if (state.ask) {
+        state.ask = '';
         paint();
       }
     },
@@ -1288,19 +1307,19 @@
   );
   addEventListener(
     'keydown',
-    e => {
-      if (e.key !== 'Escape') return;
-      const r = rm ? rm.root : st && st.root && st.root.isConnected ? st.root : null;
+    event => {
+      if (event.key !== 'Escape') return;
+      const r = roomNow ? roomNow.root : state && state.root && state.root.isConnected ? state.root : null;
       if (!r) return;
-      const g = $(r, '.trs-gift,.trs-cs,.trs-det');
-      if (g) {
-        g.remove();
-        e.stopPropagation();
+      const element = $(r, '.trs-gift,.trs-cs,.trs-det');
+      if (element) {
+        element.remove();
+        event.stopPropagation();
         return;
       }
-      if (rm) {
+      if (roomNow) {
         roomClose();
-        e.stopPropagation();
+        event.stopPropagation();
       }
     },
     true,
@@ -1309,6 +1328,6 @@
     shop,
     room,
     cardIn,
-    em: e => (e === '✅' ? CK : EM[e] ? ic(EM[e], 'trs-e') : e),
+    em: e => (e === '✅' ? CK : EM[e] ? iconHtml(EM[e], 'trs-e') : e),
   };
 })();

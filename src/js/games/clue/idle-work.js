@@ -20,7 +20,7 @@
  */
 /* pictures in Clue's sheets decode off the frame (a sheet of 6 portraits held a frame for their decode) */
 
-G.clue.view = function (g) {
+G.clue.view = function (game) {
   const h = G.clue.viewPawns(...arguments);
   return typeof h === 'string' ? h.replace(/<img (?!decoding)/g, '<img decoding="async" ') : h;
 };
@@ -31,15 +31,15 @@ let KQ_SWAP = null,
   around(create, (next, ...args) => {
     const [doc] = args;
     try {
-      const c = cur();
+      const game = cur();
       KQ_SWAP =
         doc &&
         doc.type === 'clue' &&
-        c &&
-        c.type === 'clue' &&
+        game &&
+        game.type === 'clue' &&
         route.screen === 'game' &&
-        (doc.theme || 'manor') === (c.theme || 'manor')
-          ? { from: c.id, t: performance.now() }
+        (doc.theme || 'manor') === (game.theme || 'manor')
+          ? { from: game.id, t: performance.now() }
           : null;
     } catch (_) {
       KQ_SWAP = null;
@@ -57,7 +57,7 @@ let KQ_SWAP = null,
     ui.zoomFrom = null;
     closeModal();
     v.waitGame = id;
-    document.querySelectorAll('body>.chres').forEach(e => e.remove());
+    document.querySelectorAll('body>.chres').forEach(element => element.remove());
     render();
     scrollTo(0, 0);
     setTimeout(() => {
@@ -66,34 +66,34 @@ let KQ_SWAP = null,
   };
   const goQ = instead(go, function (id) {
     try {
-      const c = cur(),
-        v = document.getElementById('view'),
-        S = KQ_SWAP;
+      const gameState = cur(),
+        view = document.getElementById('view'),
+        state = KQ_SWAP;
       KQ_SWAP = null;
       if (
-        c &&
-        S &&
-        S.from === c.id &&
-        performance.now() - S.t < 4000 &&
-        c.id !== id &&
+        gameState &&
+        state &&
+        state.from === gameState.id &&
+        performance.now() - state.t < 4000 &&
+        gameState.id !== id &&
         route.screen === 'game' &&
-        v &&
-        v.waitGame === c.id &&
-        v.querySelector(':scope>.gp-clue') &&
+        view &&
+        view.waitGame === gameState.id &&
+        view.querySelector(':scope>.gp-clue') &&
         !(window.StagedOpen && (StagedOpen.run || StagedOpen.pre || StagedOpen.wait))
       ) {
-        const t0 = performance.now(),
+        const startTime = performance.now(),
           self = this,
           args = arguments;
         /* the new game may reach the local list a frame after create calls go: wait for it (a render before would draw Home) */
         const wait = () => {
-          const n = games.find(x => x.id === id);
-          if (n) {
-            if (n.type === 'clue' && route.screen === 'game' && route.id === c.id) swap(id, v);
+          const game = games.find(game => game.id === id);
+          if (game) {
+            if (game.type === 'clue' && route.screen === 'game' && route.id === gameState.id) swap(id, view);
             else if (route.id !== id) goQ.apply(self, args);
             return;
           }
-          if (performance.now() - t0 < 2500 && route.screen === 'game' && route.id === c.id) {
+          if (performance.now() - startTime < 2500 && route.screen === 'game' && route.id === gameState.id) {
             requestAnimationFrame(wait);
             return;
           }
@@ -102,8 +102,8 @@ let KQ_SWAP = null,
         wait();
         return;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return goQ.apply(this, arguments);
   });
@@ -114,11 +114,11 @@ let KQ_SWAP = null,
   const ANN9 = new Set();
 
   around(shellGame, (next, ...args) => {
-    const [g] = args;
+    const [game] = args;
     const r0 = next(...args);
     attempt(() => {
-      if (g && g.status === 'done' && g.rematchId && g.type !== 'ws' && me) {
-        const r = games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
+      if (game && game.status === 'done' && game.rematchId && game.type !== 'ws' && me) {
+        const r = games.find(x => x.id === game.rematchId && x.status !== 'done' && !x.archived);
         if (r && r.by && r.by !== me && !ANN9.has(r.id)) {
           ANN9.add(r.id);
           let seen = Visit.get('gn-rmo-' + r.id) === '1';
@@ -127,11 +127,11 @@ let KQ_SWAP = null,
             playSound('ding');
             requestAnimationFrame(() => {
               document
-                .querySelectorAll(`#view [data-act="${g.type}-again"],body>.chres [data-act=rematch]`)
-                .forEach(b => {
-                  b.classList.remove('gnrmpulse');
-                  void b.offsetWidth;
-                  b.classList.add('gnrmpulse');
+                .querySelectorAll(`#view [data-act="${game.type}-again"],body>.chres [data-act=rematch]`)
+                .forEach(element => {
+                  element.classList.remove('gnrmpulse');
+                  void element.offsetWidth;
+                  element.classList.add('gnrmpulse');
                 });
             });
           }
@@ -191,30 +191,30 @@ let KQ9_RAF = 0,
 /* staged steps skip a frame (at most 2) when the frame they would run in is already heavy */
 function kqStage(k, max) {
   if (k.slice(-3) === '|-7') return max;
-  let S = KQ_STG.get(k);
-  if (!S) {
+  let state = KQ_STG.get(k);
+  if (!state) {
     if (KQ_STG.size > 24) KQ_STG.clear();
-    S = { n: 0, p: 0 };
-    KQ_STG.set(k, S);
+    state = { n: 0, p: 0 };
+    KQ_STG.set(k, state);
   }
-  if (S.n < max && !S.p) {
-    S.p = 1;
+  if (state.n < max && !state.p) {
+    state.p = 1;
     let done = false,
       tries = 0;
     const go = () => {
       if (done) return;
-      const tn = performance.now();
-      if (tries < 2 && !document.hidden && (tn - KQ9_RAF > 8 || tn - KQ9_REND < 4)) {
+      const time = performance.now();
+      if (tries < 2 && !document.hidden && (time - KQ9_RAF > 8 || time - KQ9_REND < 4)) {
         tries++;
         requestAnimationFrame(() => setTimeout(go, 0));
         return;
       }
       done = true;
-      S.p = 0;
-      if (KQ_STG.get(k) !== S) return;
-      S.n++;
-      const c = cur();
-      if (c && c.type === 'clue' && route.screen === 'game' && !drag) kqLite();
+      state.p = 0;
+      if (KQ_STG.get(k) !== state) return;
+      state.n++;
+      const game = cur();
+      if (game && game.type === 'clue' && route.screen === 'game' && !drag) kqLite();
     };
     requestAnimationFrame(() => setTimeout(go, 0));
     setTimeout(() => {
@@ -222,7 +222,7 @@ function kqStage(k, max) {
       go();
     }, 150);
   }
-  return S.n;
+  return state.n;
 }
 /* warm-up: build the hidden copy in one idle task, insert it in another */
 let KQ9_WTOK = 0;
@@ -247,18 +247,25 @@ const kq9Idle = (tok, min, f) => {
 function kqWarmStep() {
   clearTimeout(KQ_WT);
   const tok = ++KQ9_WTOK;
-  const g = cur(),
-    v = document.getElementById('view');
-  let b = document.getElementById('kqwarm');
-  if (!KQ_WQ.length || !g || g.type !== 'clue' || route.screen !== 'game' || !v || KQ_WFOR !== g.id) {
+  const gameState = cur(),
+    view = document.getElementById('view');
+  let element = document.getElementById('kqwarm');
+  if (
+    !KQ_WQ.length ||
+    !gameState ||
+    gameState.type !== 'clue' ||
+    route.screen !== 'game' ||
+    !view ||
+    KQ_WFOR !== gameState.id
+  ) {
     KQ_WQ = [];
-    if (b) b.remove();
+    if (element) element.remove();
     return;
   }
-  const tn = performance.now();
+  const time = performance.now();
   if (
-    tn < KQ_BUSY + 250 ||
-    tn - KQ_TAPAT < 700 ||
+    time < KQ_BUSY + 250 ||
+    time - KQ_TAPAT < 700 ||
     document.hidden ||
     drag ||
     (navigator.scheduling && navigator.scheduling.isInputPending && navigator.scheduling.isInputPending())
@@ -267,45 +274,45 @@ function kqWarmStep() {
     return;
   }
   kq9Idle(tok, 12, () => {
-    const g2 = cur();
-    if (!g2 || g2.id !== g.id || route.screen !== 'game' || KQ_WFOR !== g.id || !KQ_WQ.length) {
+    const game = cur();
+    if (!game || game.id !== gameState.id || route.screen !== 'game' || KQ_WFOR !== gameState.id || !KQ_WQ.length) {
       kqWarmStep();
       return;
     }
-    const t2 = performance.now();
-    if (t2 < KQ_BUSY + 250 || t2 - KQ_TAPAT < 700 || drag) {
+    const time = performance.now();
+    if (time < KQ_BUSY + 250 || time - KQ_TAPAT < 700 || drag) {
       KQ_WT = setTimeout(kqWarmStep, 300);
       return;
     }
     let h = '';
-    attempt(() => (h = KQ_WQ.shift()(g2) || ''));
+    attempt(() => (h = KQ_WQ.shift()(game) || ''));
     h = String(h).replace(/ (?:data-act|data-at|id)="[^"]*"/g, '');
     if (!h) {
       KQ_WT = setTimeout(kqWarmStep, 0);
       return;
     }
-    const tb = performance.now();
+    const startTime = performance.now();
     kq9Idle(tok, 8, () => {
-      if (KQ_TAPAT >= tb) return;
+      if (KQ_TAPAT >= startTime) return;
       // a tap since the build cancelled the warm-up
-      const v2 = document.getElementById('view');
-      let x = document.getElementById('kqwarm');
+      const view = document.getElementById('view');
+      let element = document.getElementById('kqwarm');
       const g3 = cur();
-      if (!v2 || !g3 || g3.id !== g.id || route.screen !== 'game') {
+      if (!view || !g3 || g3.id !== gameState.id || route.screen !== 'game') {
         kqWarmStep();
         return;
       }
-      if (!x || x.parentNode !== v2) {
-        if (x) x.remove();
-        x = document.createElement('div');
-        x.id = 'kqwarm';
-        x.className = 'gnkeep';
-        x.setAttribute('aria-hidden', 'true');
-        x.style.cssText =
+      if (!element || element.parentNode !== view) {
+        if (element) element.remove();
+        element = document.createElement('div');
+        element.id = 'kqwarm';
+        element.className = 'gnkeep';
+        element.setAttribute('aria-hidden', 'true');
+        element.style.cssText =
           'position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;contain:strict;opacity:.01;pointer-events:none;z-index:2147483000';
-        v2.appendChild(x);
+        view.appendChild(element);
       }
-      x.innerHTML = h;
+      element.innerHTML = h;
       let dn = false;
       const next = () => {
         if (dn || tok !== KQ9_WTOK) return;
@@ -313,8 +320,8 @@ function kqWarmStep() {
         clearTimeout(KQ_WT);
         KQ_WT = setTimeout(() => {
           if (tok !== KQ9_WTOK) return;
-          const y = document.getElementById('kqwarm');
-          if (y) y.innerHTML = '';
+          const element = document.getElementById('kqwarm');
+          if (element) element.innerHTML = '';
           kqWarmStep();
         }, 0);
       };
@@ -327,10 +334,10 @@ function kqWarmStep() {
 {
   const t9 = instead(gbarTint, function () {
     attempt(() => {
-      const m = gbarTint.colorsNow || t9.colorsNow;
-      if (m && route.screen === 'game' && m.id !== route.id && KQ_SWAPID && route.id === KQ_SWAPID) {
-        m.id = route.id;
-        gbarTint.colorsNow = m;
+      const colorsNow = gbarTint.colorsNow || t9.colorsNow;
+      if (colorsNow && route.screen === 'game' && colorsNow.id !== route.id && KQ_SWAPID && route.id === KQ_SWAPID) {
+        colorsNow.id = route.id;
+        gbarTint.colorsNow = colorsNow;
       }
     });
     return t9.apply(this, arguments);

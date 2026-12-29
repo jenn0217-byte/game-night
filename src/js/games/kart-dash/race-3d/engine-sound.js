@@ -20,25 +20,25 @@ V.eng = function (G, d, pct, off, dt) {
 // a soft whoosh when a kart passes close by (or I pass it)
 function whoosh(up) {
   try {
-    const A = SCREEN.sound();
-    if (!A || A.state !== 'running') return;
-    const t = A.currentTime,
-      n = (A.sampleRate * 0.6) | 0,
-      b = A.createBuffer(1, n, A.sampleRate),
-      ch = b.getChannelData(0);
-    for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
-    const src = A.createBufferSource();
-    src.buffer = b;
-    const f = A.createBiquadFilter();
-    f.type = 'bandpass';
-    f.Q.value = 1.4;
-    f.frequency.setValueAtTime(up ? 500 : 1500, t);
-    f.frequency.exponentialRampToValueAtTime(up ? 1500 : 450, t + 0.5);
-    const g = A.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.07, t + 0.18);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.55);
-    src.connect(f).connect(g).connect(A.destination);
+    const sound = SCREEN.sound();
+    if (!sound || sound.state !== 'running') return;
+    const t = sound.currentTime,
+      n = (sound.sampleRate * 0.6) | 0,
+      buffer = sound.createBuffer(1, n, sound.sampleRate),
+      samples = buffer.getChannelData(0);
+    for (let i = 0; i < n; i++) samples[i] = Math.random() * 2 - 1;
+    const src = sound.createBufferSource();
+    src.buffer = buffer;
+    const filter = sound.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.4;
+    filter.frequency.setValueAtTime(up ? 500 : 1500, t);
+    filter.frequency.exponentialRampToValueAtTime(up ? 1500 : 450, t + 0.5);
+    const gain = sound.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.07, t + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.55);
+    src.connect(filter).connect(gain).connect(sound.destination);
     src.start(t);
     src.stop(t + 0.6);
   } catch (error) {
@@ -46,7 +46,7 @@ function whoosh(up) {
   }
 }
 // HUD scale for a short, wide race view (phone landscape): keep the HUD as if the view were ~620 tall
-V.hudK = function (VW, VH, S) {
+V.hudK = function (viewWidth, VH, state) {
   if (!V.ok || dead || SCREEN.big) return 1;
   return VH < LOOK.smallHudBelow ? Math.max(0.45, VH / LOOK.smallHudBelow) : 1;
 };

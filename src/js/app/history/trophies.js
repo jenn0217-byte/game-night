@@ -29,20 +29,20 @@ const TRO = [
   ],
 ];
 function trophies() {
-  const S = window.PlayerStats;
-  if (!S) return null;
-  const c = S.compute();
+  const playerStats = window.PlayerStats;
+  if (!playerStats) return null;
+  const stats = playerStats.compute();
   const games = [];
   let n = 0;
-  const FW = famW(c),
+  const FW = famW(stats),
     lead = {};
-  for (const k of Object.keys(c.per)) {
+  for (const k of Object.keys(stats.per)) {
     const f = fam(k),
       l = lead[f];
-    if (l == null || k === f || (l !== f && c.per[k].w > c.per[l].w)) lead[f] = k;
+    if (l == null || k === f || (l !== f && stats.per[k].w > stats.per[l].w)) lead[f] = k;
   }
-  for (const k of Object.keys(c.per)) {
-    const p0 = c.per[k],
+  for (const k of Object.keys(stats.per)) {
+    const p0 = stats.per[k],
       p = lead[fam(k)] === k ? { ...p0, w: FW[fam(k)] } : p0;
     // the game's own row counts its TV and vs Bot wins too
     const got = TRO.map(t => !!t[4](p, k));
@@ -51,7 +51,7 @@ function trophies() {
   }
   games.sort((a, b) => b.got.filter(Boolean).length - a.got.filter(Boolean).length || b.w - a.w);
   let L = 1;
-  attempt(() => (L = S.level().L || 1));
+  attempt(() => (L = playerStats.level().L || 1));
   const ns = nights(),
     cups = ns.filter(s => s.won).length;
   const arc = [
@@ -64,10 +64,10 @@ function trophies() {
   return { games, arc, n, TRO };
 }
 function achCalc() {
-  const S = window.PlayerStats;
-  if (!S) return null;
-  const c = S.compute();
-  if (c.memo.a2 && Date.now() - c.memo.a2.at < 60000) return c.memo.a2;
+  const playerStats = window.PlayerStats;
+  if (!playerStats) return null;
+  const stats = playerStats.compute();
+  if (stats.memo.a2 && Date.now() - stats.memo.a2.at < 60000) return stats.memo.a2;
   const w = calc();
   const x = {
     n: 0,
@@ -113,14 +113,14 @@ function achCalc() {
     });
     const tr = trophies();
     x.tro = tr ? tr.n : 0;
-    attempt(() => (x.L = S.level().L || 1));
-    const FW = famW(c);
+    attempt(() => (x.L = playerStats.level().L || 1));
+    const FW = famW(stats);
     x.catW = CATF.filter(cf => cf[1].some(k => FW[k] > 0)).length;
-    x.days = new Set(c.ev.filter(e => e.t).map(e => dayNo(e.t))).size;
+    x.days = new Set(stats.ev.filter(e => e.t).map(e => dayNo(e.t))).size;
   }
   try {
     // only the games people can find in the list; a game counts on the phone, on the TV or against the computer
-    const played = new Set(c.ev.map(e => fam(e.type).replace(/^tv-(tvdg$)?/, (_, dg) => (dg ? 'dg' : '')))),
+    const played = new Set(stats.ev.map(e => fam(e.type).replace(/^tv-(tvdg$)?/, (_, dg) => (dg ? 'dg' : '')))),
       now = m5All(),
       list = WHOLE.filter(k => now.includes(k));
     x.all = list.length;
@@ -134,48 +134,55 @@ function achCalc() {
     day = {},
     tyL = {};
   let cw = 0,
-    cl = 0;
-  for (const e of c.ev) {
+    closeWins = 0;
+  for (const item of stats.ev) {
     x.n++;
-    ty.add(e.type);
-    if (e.type === 'kart' || (fam(e.type) === 'kart' && !(e.g && e.g.vb))) {
+    ty.add(item.type);
+    if (item.type === 'kart' || (fam(item.type) === 'kart' && !(item.g && item.g.vb))) {
       x.kn = (x.kn || 0) + 1;
-      if (e.S === 1) x.kw = (x.kw || 0) + 1;
+      if (item.S === 1) x.kw = (x.kw || 0) + 1;
     }
-    room[e.room] = (room[e.room] || 0) + 1;
-    const d = new Date(e.t || 0),
-      dk = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    room[item.room] = (room[item.room] || 0) + 1;
+    const date = new Date(item.t || 0),
+      dk = date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate();
     day[dk] = (day[dk] || 0) + 1;
-    if (e.t && d.getHours() < 4) x.night = 1;
-    const pw = w && w.per[e.room + '/' + e.id];
-    if (pw && pw.parts.some(p => p[0] === 'New best')) x.recs++;
-    const r = c.R.find(q => q.k === e.room);
+    if (item.t && date.getHours() < 4) x.night = 1;
+    const pw = w && w.per[item.room + '/' + item.id];
+    if (pw && pw.parts.some(part => part[0] === 'New best')) x.recs++;
+    const r = stats.R.find(q => q.k === item.room);
     let ms = null,
-      os = null;
+      theirTime = null;
     attempt(() => {
-      ms = e.g.res?.[r.seat]?.score;
-      os = e.g.res?.[r.o]?.score;
+      ms = item.g.res?.[r.seat]?.score;
+      theirTime = item.g.res?.[r.o]?.score;
     });
-    if (e.S === 1) {
+    if (item.S === 1) {
       x.w++;
-      if (cl >= 3) x.cb3 = 1;
-      if (cl >= 10) x.cb10 = 1;
+      if (closeWins >= 3) x.cb3 = 1;
+      if (closeWins >= 10) x.cb10 = 1;
       cw++;
-      cl = 0;
-      if (typeof ms === 'number' && typeof os === 'number' && ms > 0 && (ms - os) / ms < 0.05) x.humble = 1;
-    } else if (e.S === 0) {
+      closeWins = 0;
+      if (typeof ms === 'number' && typeof theirTime === 'number' && ms > 0 && (ms - theirTime) / ms < 0.05)
+        x.humble = 1;
+    } else if (item.S === 0) {
       x.l++;
-      cl++;
+      closeWins++;
       cw = 0;
-      roomL[e.room] = (roomL[e.room] || 0) + 1;
-      tyL[e.type] = (tyL[e.type] || 0) + 1;
-      if (typeof ms === 'number' && typeof os === 'number' && os > 0 && (os - ms) / os < 0.05) x.almost = 1;
+      roomL[item.room] = (roomL[item.room] || 0) + 1;
+      tyL[item.type] = (tyL[item.type] || 0) + 1;
+      if (
+        typeof ms === 'number' &&
+        typeof theirTime === 'number' &&
+        theirTime > 0 &&
+        (theirTime - ms) / theirTime < 0.05
+      )
+        x.almost = 1;
     } else {
       cw = 0;
-      cl = 0;
+      closeWins = 0;
     }
     x.bestW = Math.max(x.bestW, cw);
-    x.bestL = Math.max(x.bestL, cl);
+    x.bestL = Math.max(x.bestL, closeWins);
   }
   const mx = o => Object.values(o).reduce((a, b) => Math.max(a, b), 0);
   x.types = ty.size;
@@ -210,9 +217,9 @@ function achCalc() {
   let old = 0;
   attempt(() => {
     const ok = new Set();
-    for (const [seat, list] of [[me, games], ...c.R.map(r => [r.seat, r.games])])
+    for (const [seat, list] of [[me, games], ...stats.R.map(r => [r.seat, r.games])])
       attempt(() => achFor(seat, list).forEach(a => a.ok && ok.add(a.id)));
     old = ok.size * 25;
   });
-  return (c.memo.a2 = { list, coins: coins + old, x, at: Date.now() });
+  return (stats.memo.a2 = { list, coins: coins + old, x, at: Date.now() });
 }

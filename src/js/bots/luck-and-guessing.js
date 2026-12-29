@@ -1,17 +1,17 @@
 /* bots, Candy Land, Sorry!, Sea Battle, Guess Who?, Bingo, Hangman */
 (() => {
-  const B = VB.B,
+  const bots = VB.B,
     pk = VB.pickR;
   const by = (c, a) => c.filter(x => x.a === a);
   const odds = (lv, e, m, h) => Math.random() < (lv === 'easy' ? e : lv === 'med' ? m : h);
 
   /* Candy Land: pick a pawn, then draw. Pure luck, so one level */
-  B.trail = {
+  bots.trail = {
     lv: false,
     think: 1100,
-    pick(g, c) {
-      if (g.status === 'setup') return pk(by(c, 'trail-pawn'));
-      return by(c, 'trail-draw')[0] || null;
+    pick(game, choices) {
+      if (game.status === 'setup') return pk(by(choices, 'trail-pawn'));
+      return by(choices, 'trail-draw')[0] || null;
     },
   };
 
@@ -23,7 +23,7 @@
     pw[oside].forEach(x => (s -= v(x) * 0.8));
     return s;
   };
-  B.race = {
+  bots.race = {
     think: 1000,
     wait: () => {
       try {
@@ -32,22 +32,22 @@
         return false;
       }
     },
-    pick(g, c, lv) {
-      if (g.card == null) {
-        const d = by(c, 'race-draw')[0];
+    pick(game, choices, level) {
+      if (game.card == null) {
+        const d = by(choices, 'race-draw')[0];
         return d || null;
       }
-      const pass = by(c, 'race-pass')[0];
+      const pass = by(choices, 'race-pass')[0];
       const O = ui.g.rhOpts || [];
       const real = O.map((o, i) => ({ o, i })).filter(x => !x.o.skip);
-      if (!real.length) return pass || by(c, 'race-move')[0] || null;
-      if (lv === 'easy' && odds(lv, 0.6, 0, 0)) return { a: 'race-move', ds: { o: String(pk(real).i) } };
-      const side = me === rhRed(g) ? 'p1' : 'p2',
+      if (!real.length) return pass || by(choices, 'race-move')[0] || null;
+      if (level === 'easy' && odds(level, 0.6, 0, 0)) return { a: 'race-move', ds: { o: String(pk(real).i) } };
+      const side = me === rhRed(game) ? 'p1' : 'p2',
         oside = side === 'p1' ? 'p2' : 'p1';
       let best = [],
-        bv = -1e9;
+        bestScore = -1e9;
       for (const { o, i } of real) {
-        let pw = { [side]: [...g.pawns[me]], [oside]: [...g.pawns[other(me)]] };
+        let pw = { [side]: [...game.pawns[me]], [oside]: [...game.pawns[other(me)]] };
         try {
           if (o.swap) {
             const [a, b] = o.swap,
@@ -65,9 +65,9 @@
         } catch (_) {
           continue;
         }
-        const v = rhScore(pw, side, oside) + Math.random() * (lv === 'hard' ? 0.5 : 6);
-        if (v > bv) {
-          bv = v;
+        const v = rhScore(pw, side, oside) + Math.random() * (level === 'hard' ? 0.5 : 6);
+        if (v > bestScore) {
+          bestScore = v;
           best = [i];
         }
       }
@@ -79,11 +79,11 @@
    * Sea Battle: Easy fires at random, Medium hunts around hits, Hard also fires on a checkerboard and
    * on the likeliest squares
    */
-  function sbBotFire(g, lv) {
-    const N = g.n || 10,
+  function sbBotFire(game, level) {
+    const size = game.n || 10,
       opp = other(me),
-      mine = g.shots[me] || {},
-      oppF = g.fleet[opp] || [],
+      mine = game.shots[me] || {},
+      oppF = game.fleet[opp] || [],
       sunk = sbSunk(oppF, mine),
       dead = new Set();
     oppF.forEach((s, j) => {
@@ -93,17 +93,17 @@
       }
     });
     const free = [];
-    for (let i = 0; i < N * N; i++) if (mine[i] == null && !dead.has(i)) free.push(i);
+    for (let i = 0; i < size * size; i++) if (mine[i] == null && !dead.has(i)) free.push(i);
     if (!free.length) {
-      for (let i = 0; i < N * N; i++) if (mine[i] == null) free.push(i);
+      for (let i = 0; i < size * size; i++) if (mine[i] == null) free.push(i);
     }
-    if (lv === 'easy' && Math.random() < 0.75) return pk(free);
+    if (level === 'easy' && Math.random() < 0.75) return pk(free);
     const hits = Object.keys(mine)
       .map(Number)
       .filter(i => mine[i] === 1 && !dead.has(i));
     if (hits.length) {
-      const rc = i => [Math.floor(i / N), i % N],
-        ok = (r, c) => r >= 0 && c >= 0 && r < N && c < N && free.includes(r * N + c);
+      const rc = i => [Math.floor(i / size), i % size],
+        ok = (r, c) => r >= 0 && c >= 0 && r < size && c < size && free.includes(r * size + c);
       let cand = [];
       if (hits.length > 1) {
         const [r0] = rc(hits[0]),
@@ -113,46 +113,46 @@
         const a = line[0],
           b = line[line.length - 1];
         if (hz) {
-          if (ok(a[0], a[1] - 1)) cand.push(a[0] * N + a[1] - 1);
-          if (ok(b[0], b[1] + 1)) cand.push(b[0] * N + b[1] + 1);
+          if (ok(a[0], a[1] - 1)) cand.push(a[0] * size + a[1] - 1);
+          if (ok(b[0], b[1] + 1)) cand.push(b[0] * size + b[1] + 1);
         } else {
-          if (ok(a[0] - 1, a[1])) cand.push((a[0] - 1) * N + a[1]);
-          if (ok(b[0] + 1, b[1])) cand.push((b[0] + 1) * N + b[1]);
+          if (ok(a[0] - 1, a[1])) cand.push((a[0] - 1) * size + a[1]);
+          if (ok(b[0] + 1, b[1])) cand.push((b[0] + 1) * size + b[1]);
         }
       }
       if (!cand.length)
-        for (const h of hits) {
-          const [r, c] = rc(h);
+        for (const hit of hits) {
+          const [r, c] = rc(hit);
           for (const [dr, dc] of [
             [1, 0],
             [-1, 0],
             [0, 1],
             [0, -1],
           ])
-            if (ok(r + dr, c + dc)) cand.push((r + dr) * N + c + dc);
+            if (ok(r + dr, c + dc)) cand.push((r + dr) * size + c + dc);
         }
       if (cand.length) return pk(cand);
     }
-    if (lv === 'hard') {
+    if (level === 'hard') {
       // how many ways a still-floating ship could cover each free square
       const left = oppF.filter((s, j) => !sunk[j]).map(s => s.length),
         fs = new Set(free),
         cnt = {};
       for (const L of left)
-        for (let r = 0; r < N; r++)
-          for (let c = 0; c < N; c++)
+        for (let r = 0; r < size; r++)
+          for (let c = 0; c < size; c++)
             for (const h of [0, 1]) {
               const cells = [];
               for (let k = 0; k < L; k++) {
                 const rr = h ? r : r + k,
                   cc = h ? c + k : c;
-                if (rr >= N || cc >= N || !fs.has(rr * N + cc)) {
+                if (rr >= size || cc >= size || !fs.has(rr * size + cc)) {
                   cells.length = 0;
                   break;
                 }
-                cells.push(rr * N + cc);
+                cells.push(rr * size + cc);
               }
-              cells.forEach(x => (cnt[x] = (cnt[x] || 0) + 1));
+              cells.forEach(cell => (cnt[cell] = (cnt[cell] || 0) + 1));
             }
       let best = [],
         bv = -1;
@@ -165,27 +165,27 @@
       }
       if (best.length) return best[0];
     }
-    const par = free.filter(i => (Math.floor(i / N) + (i % N)) % 2 === 0);
+    const par = free.filter(i => (Math.floor(i / size) + (i % size)) % 2 === 0);
     return pk(par.length ? par : free);
   }
-  B.battle = {
+  bots.battle = {
     think: 1100,
-    pick(g, c, lv) {
-      if (g.status === 'setup') return { a: 'battle-ready', ds: {} };
-      if (g.status !== 'active' || g.turn !== me) return null;
-      sbSet(g.n || 10);
-      const i = sbBotFire(g, lv);
+    pick(game, choices, level) {
+      if (game.status === 'setup') return { a: 'battle-ready', ds: {} };
+      if (game.status !== 'active' || game.turn !== me) return null;
+      sbSet(game.n || 10);
+      const i = sbBotFire(game, level);
       if (i == null) return null;
       return {
-        fn: async gg => {
-          sbSet(gg.n || 10);
+        fn: async round => {
+          sbSet(round.n || 10);
           const opp = other(me),
-            oppF = gg.fleet[opp];
-          if ((gg.shots[me] || {})[i] != null) return;
+            oppF = round.fleet[opp];
+          if ((round.shots[me] || {})[i] != null) return;
           const hit = oppF.some(s => s.includes(i)),
-            shots = { ...(gg.shots[me] || {}), [i]: hit ? 1 : 0 },
+            shots = { ...(round.shots[me] || {}), [i]: hit ? 1 : 0 },
             sunk = sbSunk(oppF, shots),
-            was = sbSunk(oppF, gg.shots[me] || {});
+            was = sbSunk(oppF, round.shots[me] || {});
           const k = sunk.findIndex((v, j) => v && !was[j]),
             coord = sbCoord(i);
           const msg = hit
@@ -198,62 +198,62 @@
             patch.status = 'done';
             patch.winner = me;
           }
-          await store.update(gg.id, patch);
+          await store.update(round.id, patch);
         },
       };
     },
   };
 
   /* Guess Who?: asks the question that splits the faces still standing best (Hard), a sensible one (Medium) or any (Easy) */
-  B.who = {
+  bots.who = {
     think: 1300,
-    pick(g, c, lv, S) {
-      whoUse(g);
+    pick(game, choices, level, state) {
+      whoUse(game);
       const opp = other(me);
       // answer first, truthfully
-      if (g.pend) {
-        if (g.pend.by === me) return null;
-        const mt = WHO[g.secret[me]],
-          yes = WHO_Q[g.pend.q] ? !!WHO_Q[g.pend.q][1](mt) : Math.random() < 0.5;
+      if (game.pend) {
+        if (game.pend.by === me) return null;
+        const mt = WHO[game.secret[me]],
+          yes = WHO_Q[game.pend.q] ? !!WHO_Q[game.pend.q][1](mt) : Math.random() < 0.5;
         return { a: 'who-ans', ds: { a: yes ? '1' : '0' } };
       }
-      const mineQ = (g.asked || []).filter(x => x.by === me).map(x => x.q);
+      const mineQ = (game.asked || []).filter(x => x.by === me).map(x => x.q);
       let alive = WHO.map((w, i) => i);
-      for (const x of (g.asked || []).filter(x => x && x.by === me && x.a != null && WHO_Q[x.q])) {
+      for (const x of (game.asked || []).filter(x => x && x.by === me && x.a != null && WHO_Q[x.q])) {
         const a = !!x.a;
         alive = alive.filter(i => !!WHO_Q[x.q][1](WHO[i]) === a);
       }
       /* Easy sometimes forgets an answer */
-      if (lv === 'easy' && S.alive) alive = S.alive.filter(i => alive.includes(i) || Math.random() < 0.3);
-      S.alive = alive;
+      if (level === 'easy' && state.alive) alive = state.alive.filter(i => alive.includes(i) || Math.random() < 0.3);
+      state.alive = alive;
       const down = {};
       WHO.forEach((w, i) => {
         if (!alive.includes(i)) down[i] = 1;
       });
       if (
         alive.length === 1 ||
-        (lv === 'easy' && alive.length <= 3 && Math.random() < 0.5) ||
-        (lv === 'med' && alive.length === 2 && Math.random() < 0.5)
+        (level === 'easy' && alive.length <= 3 && Math.random() < 0.5) ||
+        (level === 'med' && alive.length === 2 && Math.random() < 0.5)
       ) {
         const i = pk(alive);
         return { a: 'who-confirm', ds: { i: String(i) } };
       }
       const asked = new Set(mineQ);
       let best = [],
-        bv = 1e9;
+        bestScore = 1e9;
       WHO_Q.forEach((q, qi) => {
         if (asked.has(qi)) return;
-        const y = alive.filter(i => !!q[1](WHO[i])).length,
-          n = alive.length - y;
-        if (!y || !n) return;
-        const v = Math.abs(y - n);
-        if (v < bv) {
-          bv = v;
+        const count = alive.filter(i => !!q[1](WHO[i])).length,
+          n = alive.length - count;
+        if (!count || !n) return;
+        const v = Math.abs(count - n);
+        if (v < bestScore) {
+          bestScore = v;
           best = [qi];
-        } else if (v === bv) best.push(qi);
+        } else if (v === bestScore) best.push(qi);
       });
       let qi = pk(best);
-      if (lv === 'easy' || (lv === 'med' && Math.random() < 0.35)) {
+      if (level === 'easy' || (level === 'med' && Math.random() < 0.35)) {
         const any = WHO_Q.map((q, i) => i).filter(i => !asked.has(i));
         qi = pk(any);
       }
@@ -261,13 +261,13 @@
         return { a: 'who-confirm', ds: { i: String(pk(alive)) } };
       }
       return {
-        fn: async gg => {
-          if (gg.pend) return;
-          await store.update(gg.id, {
-            asked: [...(gg.asked || []), { by: me, q: qi, a: null }],
+        fn: async round => {
+          if (round.pend) return;
+          await store.update(round.id, {
+            asked: [...(round.asked || []), { by: me, q: qi, a: null }],
             pend: { by: me, q: qi },
             last: null,
-            down: { ...(gg.down || {}), [me]: down },
+            down: { ...(round.down || {}), [me]: down },
             turn: opp,
           });
         },
@@ -276,28 +276,28 @@
   };
 
   /* Bingo: daubs called numbers (Easy is slow and sometimes misses), calls balls on its turn, shouts BINGO */
-  B.bingo = {
+  bots.bingo = {
     think: 900,
-    also: g => {
+    also: game => {
       try {
-        if (g.status !== 'active') return false;
-        if (bgNeed(g, me, true) === 0) return true;
-        const card = g.cards[me],
-          cl = bgCalled(g),
-          dd = bgDaub(g, me);
+        if (game.status !== 'active') return false;
+        if (bgNeed(game, me, true) === 0) return true;
+        const card = game.cards[me],
+          cl = bgCalled(game),
+          dd = bgDaub(game, me);
         return card.some((n, i) => i !== 12 && cl.has(n) && !dd(i));
       } catch (_) {
         return false;
       }
     },
-    pick(g, c, lv) {
-      if (bgNeed(g, me, true) === 0 && odds(lv, 0.5, 0.85, 1)) return { a: 'bingo-shout', ds: {} };
-      const card = g.cards[me],
-        cl = bgCalled(g),
-        dd = bgDaub(g, me);
+    pick(game, choices, level) {
+      if (bgNeed(game, me, true) === 0 && odds(level, 0.5, 0.85, 1)) return { a: 'bingo-shout', ds: {} };
+      const card = game.cards[me],
+        cl = bgCalled(game),
+        dd = bgDaub(game, me);
       const todo = card.map((n, i) => i).filter(i => i !== 12 && cl.has(card[i]) && !dd(i));
-      if (todo.length && odds(lv, 0.55, 0.9, 1)) return { a: 'bingo-daub', ds: { i: String(todo[0]) } };
-      if (g.turn === me) return { a: 'bingo-call', ds: {} };
+      if (todo.length && odds(level, 0.55, 0.9, 1)) return { a: 'bingo-daub', ds: { i: String(todo[0]) } };
+      if (game.turn === me) return { a: 'bingo-call', ds: {} };
       return null;
     },
   };
@@ -308,18 +308,18 @@
    * uses what is on the board, never the hidden word
    */
   const HF = 'EARIOTNSLCUDPMHGBFYWKVXZJQ';
-  B.hang = {
+  bots.hang = {
     think: 900,
-    pick(g, c, lv) {
-      const m = by(c, 'hang-key');
-      if (!m.length) return null;
-      const left = new Set(m.map(x => x.ds.l)),
-        at = l => m.find(x => x.ds.l === l);
-      if (lv === 'easy' && Math.random() < 0.5) return pk(m);
-      if (odds(lv, 0, 0.45, 1)) {
-        const W = String(g.word || '').toUpperCase(),
-          gs = g.guesses || '',
-          bad = [...gs].filter(L => !W.includes(L));
+    pick(game, choices, level) {
+      const moves = by(choices, 'hang-key');
+      if (!moves.length) return null;
+      const left = new Set(moves.map(move => move.ds.l)),
+        at = l => moves.find(move => move.ds.l === l);
+      if (level === 'easy' && Math.random() < 0.5) return pk(moves);
+      if (odds(level, 0, 0.45, 1)) {
+        const W = String(game.word || '').toUpperCase(),
+          guesses = game.guesses || '',
+          bad = [...guesses].filter(guess => !W.includes(guess));
         if (!VB.dict) {
           const set = new Set();
           attempt(() =>
@@ -337,36 +337,36 @@
           );
           VB.dict = [...set];
         }
-        const f = {};
+        const frequency = {};
         let any = false;
         W.split(/[^A-Z]+/)
           .filter(Boolean)
           .forEach(w => {
-            const pat = [...w].map(ch => (gs.includes(ch) ? ch : '.')).join('');
+            const pat = [...w].map(ch => (guesses.includes(ch) ? ch : '.')).join('');
             if (!pat.includes('.') || pat.replace(/\./g, '').length * 2 < w.length) return;
             const ws = VB.dict.filter(
               d =>
                 d.length === w.length &&
-                [...d].every((ch, i) => (pat[i] === '.' ? !gs.includes(ch) : pat[i] === ch)) &&
+                [...d].every((ch, i) => (pat[i] === '.' ? !guesses.includes(ch) : pat[i] === ch)) &&
                 !bad.some(L => d.includes(L)),
             );
             if (ws.length && ws.length < 60) {
               any = true;
               ws.forEach(d =>
                 new Set(d).forEach(L => {
-                  if (left.has(L)) f[L] = (f[L] || 0) + 1 / ws.length;
+                  if (left.has(L)) frequency[L] = (frequency[L] || 0) + 1 / ws.length;
                 }),
               );
             }
           });
         if (any) {
-          const L = Object.keys(f).sort((a, b) => f[b] - f[a])[0];
-          if (L) return at(L);
+          const key = Object.keys(frequency).sort((a, b) => frequency[b] - frequency[a])[0];
+          if (key) return at(key);
         }
       }
-      if (lv === 'med' && Math.random() < 0.12) return pk(m);
+      if (level === 'med' && Math.random() < 0.12) return pk(moves);
       for (const L of HF) if (left.has(L)) return at(L);
-      return pk(m);
+      return pk(moves);
     },
   };
 })();

@@ -7,12 +7,12 @@
   if (window.RhythmEngine) return;
   const NI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const mid = s => {
-    const m = /^([A-G])([#b]?)(\d)$/.exec(s);
-    return 12 * (+m[3] + 1) + NI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    const match = /^([A-G])([#b]?)(\d)$/.exec(s);
+    return 12 * (+match[3] + 1) + NI[match[1]] + (match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0);
   };
-  const rootPc = c => {
-    const m = /^([A-G])([#b]?)/.exec(c);
-    return (NI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12;
+  const rootPc = end => {
+    const match = /^([A-G])([#b]?)/.exec(end);
+    return (NI[match[1]] + (match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0) + 12) % 12;
   };
   const rep = (s, n) => Array(n).fill(s).join('|');
 
@@ -554,73 +554,73 @@
     const bpb = song.bpb,
       secs = [];
     for (const tok of song.order) {
-      const p = song.parts[tok[0]],
+      const part = song.parts[tok[0]],
         mods = tok.slice(1);
       secs.push({
-        p,
-        feel: mods.includes('+') ? 'big' : mods.includes('-') ? 'soft' : p.f || 'full',
+        p: part,
+        feel: mods.includes('+') ? 'big' : mods.includes('-') ? 'soft' : part.f || 'full',
         tr: (song.oct || 0) + (mods.split('^').length - 1) * 12,
-        ch: p.c.trim().split(/\s+/),
+        ch: part.c.trim().split(/\s+/),
       });
     }
-    const nb = 1 + secs.reduce((a, s) => a + s.ch.length, 0) + 1;
+    const barCount = 1 + secs.reduce((a, s) => a + s.ch.length, 0) + 1;
     const spb = [],
-      bs = [];
+      beatTimes = [];
     let t = 0;
-    for (let b = 0; b < nb; b++) {
+    for (let b = 0; b < barCount; b++) {
       const bpm = song.bpm2
-        ? song.bpm + (song.bpm2 - song.bpm) * Math.min(1, Math.max(0, (b - 1) / Math.max(1, nb - 3)))
+        ? song.bpm + (song.bpm2 - song.bpm) * Math.min(1, Math.max(0, (b - 1) / Math.max(1, barCount - 3)))
         : song.bpm;
       spb[b] = 60 / bpm;
-      bs[b] = t;
+      beatTimes[b] = t;
       t += bpb * spb[b];
     }
     const tAt = (bar, beat) => {
       const k = Math.floor(beat / bpb + 1e-9),
-        b = Math.min(nb - 1, bar + k);
-      return bs[b] + (beat - k * bpb) * spb[b];
+        b = Math.min(barCount - 1, bar + k);
+      return beatTimes[b] + (beat - k * bpb) * spb[b];
     };
-    const ev = [],
+    const events = [],
       mel = [];
-    const E = (bar, beat, k, v, bus, o) => {
-      ev.push(Object.assign({ t: tAt(bar, beat), k, v, b: bus }, o || {}));
+    const addEvent = (bar, beat, k, v, bus, o) => {
+      events.push(Object.assign({ t: tAt(bar, beat), k, v, b: bus }, o || {}));
     };
     /* count-in */
-    for (let i = 0; i < bpb; i++) E(0, i, 'stick', i ? 0.55 : 0.7, 'dr');
+    for (let i = 0; i < bpb; i++) addEvent(0, i, 'stick', i ? 0.55 : 0.7, 'dr');
     let bar = 1;
-    secs.forEach((s, si) => {
-      const toks = s.p.m.replace(/\|/g, ' ').trim().split(/\s+/);
+    secs.forEach((sec, si) => {
+      const toks = sec.p.m.replace(/\|/g, ' ').trim().split(/\s+/);
       let beat = 0;
       for (let i = 0; i < toks.length; i += 2) {
         const n = toks[i],
           d = +toks[i + 1];
         if (n !== 'r') {
-          const t0 = tAt(bar, beat),
+          const startTime = tAt(bar, beat),
             t1 = tAt(bar, beat + d);
-          mel.push({ t: t0, d: t1 - t0, m: mid(n) + s.tr });
+          mel.push({ t: startTime, d: t1 - startTime, m: mid(n) + sec.tr });
         }
         beat += d;
       }
-      const L = s.ch.length;
-      for (let k = 0; k < L; k++) {
+      const count = sec.ch.length;
+      for (let k = 0; k < count; k++) {
         const B = bar + k,
-          last = k === L - 1 && si < secs.length - 1,
+          last = k === count - 1 && si < secs.length - 1,
           first = k === 0,
-          parts = s.ch[k].split(','),
+          parts = sec.ch[k].split(','),
           half = bpb / parts.length;
-        drums(E, B, bpb, s.feel, first, last, song, s, k);
-        parts.forEach((c, pi) => comp(E, B, pi * half, half, rootPc(c), s.feel, bpb, spb[B]));
+        drums(addEvent, B, bpb, sec.feel, first, last, song, sec, k);
+        parts.forEach((part, pi) => comp(addEvent, B, pi * half, half, rootPc(part), sec.feel, bpb, spb[B]));
       }
-      bar += L;
+      bar += count;
     });
     /* ending hit */
     const er = rootPc(song.end);
-    E(bar, 0, 'crash', 0.9, 'dr');
-    E(bar, 0, 'kick', 1, 'dr');
-    E(bar, 0, 'B' + broot(er), 0.9, 'bs', { d: spb[bar] * bpb * 1.2 });
-    E(bar, 0, 'PL' + groot(er), 1, 'gl', { d: spb[bar] * bpb * 1.5 });
-    E(bar, 0, 'PR' + groot(er), 1, 'gr', { d: spb[bar] * bpb * 1.5 });
-    ev.sort((a, b) => a.t - b.t);
+    addEvent(bar, 0, 'crash', 0.9, 'dr');
+    addEvent(bar, 0, 'kick', 1, 'dr');
+    addEvent(bar, 0, 'B' + broot(er), 0.9, 'bs', { d: spb[bar] * bpb * 1.2 });
+    addEvent(bar, 0, 'PL' + groot(er), 1, 'gl', { d: spb[bar] * bpb * 1.5 });
+    addEvent(bar, 0, 'PR' + groot(er), 1, 'gr', { d: spb[bar] * bpb * 1.5 });
+    events.sort((a, b) => a.t - b.t);
     /* chart: every melody note far enough from the last charted one becomes a gem; the rest play by themselves */
     const notes = [];
     let lastT = -9,
@@ -631,12 +631,12 @@
         lastT = n.t;
         ci = notes.length - 1;
       } else {
-        ev.push({ t: n.t, k: 'L' + n.m, v: 0.85 * (song.lv || 1), b: 'ld', d: n.d, dep: ci });
+        events.push({ t: n.t, k: 'L' + n.m, v: 0.85 * (song.lv || 1), b: 'ld', d: n.d, dep: ci });
       }
     }
-    ev.sort((a, b) => a.t - b.t);
+    events.sort((a, b) => a.t - b.t);
     for (let i = 0; i < notes.length; i++) {
-      const n = notes[i];
+      const note = notes[i];
       let lo = 1e9,
         hi = -1e9;
       for (let j = Math.max(0, i - 6); j <= Math.min(notes.length - 1, i + 6); j++) {
@@ -648,104 +648,104 @@
         lo = c - 2.5;
         hi = c + 2.5;
       }
-      let l = Math.round(((n.m - lo) / (hi - lo)) * 4);
+      let l = Math.round(((note.m - lo) / (hi - lo)) * 4);
       l = Math.max(0, Math.min(4, l));
       if (i) {
         const p = notes[i - 1],
-          d = n.m - p.m;
+          d = note.m - p.m;
         if (!d) l = p.l;
         else if (Math.sign(l - p.l) !== Math.sign(d)) {
           l = p.l + Math.sign(d);
           if (l < 0 || l > 4) l = p.l - Math.sign(d);
         }
       }
-      n.l = l;
+      note.l = l;
     }
     const lastN = mel[mel.length - 1];
     const beats = [];
-    for (let b = 0; b < nb; b++) for (let i = 0; i < bpb; i++) beats.push([bs[b] + i * spb[b], i === 0]);
+    for (let b = 0; b < barCount; b++) for (let i = 0; i < bpb; i++) beats.push([beatTimes[b] + i * spb[b], i === 0]);
     return {
       beats,
       notes,
-      ev,
-      len: Math.max(lastN.t + lastN.d, bs[nb - 1]) + 1.6,
-      intro: bs[1],
+      ev: events,
+      len: Math.max(lastN.t + lastN.d, beatTimes[barCount - 1]) + 1.6,
+      intro: beatTimes[1],
       spb0: spb[0],
       bpb,
       song,
-      keys: need(ev, notes),
+      keys: need(events, notes),
     };
   }
   const broot = pc => 33 + ((pc - 9 + 12) % 12); // bass A1..G#2
   const groot = pc => 40 + ((pc - 4 + 12) % 12); // guitar E2..D#3
 
   // Rhythm Rock: drums and chords
-  function drums(E, B, bpb, feel, first, last, song, s, k) {
+  function drums(addEvent, bar, bpb, feel, first, last, song, sec, k) {
     const soft = feel === 'soft',
       big = feel === 'big';
-    if (first && !soft) E(B, 0, 'crash', big ? 0.85 : 0.6, 'dr');
+    if (first && !soft) addEvent(bar, 0, 'crash', big ? 0.85 : 0.6, 'dr');
     const fillFrom = last ? bpb - 1 : 1e9;
     if (bpb === 4) {
       const K = soft ? [0, 2] : big ? [0, 1.5, 2, 2.5] : [0, 2, 2.5],
         Sn = soft ? [] : [1, 3];
-      K.forEach(b => b < fillFrom && E(B, b, 'kick', b % 2 ? 0.75 : 1, 'dr'));
-      Sn.forEach(b => b < fillFrom && E(B, b, 'snare', 0.95, 'dr'));
+      K.forEach(b => b < fillFrom && addEvent(bar, b, 'kick', b % 2 ? 0.75 : 1, 'dr'));
+      Sn.forEach(b => b < fillFrom && addEvent(bar, b, 'snare', 0.95, 'dr'));
       if (soft) {
-        E(B, 1, 'stick', 0.35, 'dr');
-        E(B, 3, 'stick', 0.35, 'dr');
+        addEvent(bar, 1, 'stick', 0.35, 'dr');
+        addEvent(bar, 3, 'stick', 0.35, 'dr');
       }
       for (let b = 0; b < fillFrom && b < bpb; b += 0.5)
-        E(B, b, big && b % 1 ? 'ohat' : 'hat', b % 1 ? 0.55 : 0.8, 'dr');
+        addEvent(bar, b, big && b % 1 ? 'ohat' : 'hat', b % 1 ? 0.55 : 0.8, 'dr');
     } else if (bpb === 3) {
       const K = soft ? [0] : [0, 1.5];
-      K.forEach(b => b < fillFrom && E(B, b, 'kick', 1, 'dr'));
+      K.forEach(b => b < fillFrom && addEvent(bar, b, 'kick', 1, 'dr'));
       if (!soft) {
-        E(B, 1, 'snare', 0.55, 'dr');
-        if (fillFrom > 2) E(B, 2, 'snare', 0.9, 'dr');
-      } else E(B, 2, 'stick', 0.35, 'dr');
+        addEvent(bar, 1, 'snare', 0.55, 'dr');
+        if (fillFrom > 2) addEvent(bar, 2, 'snare', 0.9, 'dr');
+      } else addEvent(bar, 2, 'stick', 0.35, 'dr');
       for (let b = 0; b < fillFrom && b < bpb; b += 0.5)
-        E(B, b, big && b % 1 ? 'ohat' : 'hat', b % 1 ? 0.5 : 0.8, 'dr');
+        addEvent(bar, b, big && b % 1 ? 'ohat' : 'hat', b % 1 ? 0.5 : 0.8, 'dr');
     } else {
-      E(B, 0, 'kick', 1, 'dr');
-      if (!soft && fillFrom > 1) E(B, 1, 'snare', 0.95, 'dr');
-      if (big) E(B, 0.5, 'kick', 0.7, 'dr');
+      addEvent(bar, 0, 'kick', 1, 'dr');
+      if (!soft && fillFrom > 1) addEvent(bar, 1, 'snare', 0.95, 'dr');
+      if (big) addEvent(bar, 0.5, 'kick', 0.7, 'dr');
       for (let b = 0; b < fillFrom && b < bpb; b += 0.5)
-        E(B, b, big && b % 1 ? 'ohat' : 'hat', b % 1 ? 0.55 : 0.8, 'dr');
+        addEvent(bar, b, big && b % 1 ? 'ohat' : 'hat', b % 1 ? 0.55 : 0.8, 'dr');
     }
     if (last) {
       const st = bpb - 1;
-      for (let i = 0; i < 4; i++) E(B, st + i * 0.25, 'snare', 0.45 + i * 0.17, 'dr');
-      E(B, st, 'kick', 0.8, 'dr');
+      for (let i = 0; i < 4; i++) addEvent(bar, st + i * 0.25, 'snare', 0.45 + i * 0.17, 'dr');
+      addEvent(bar, st, 'kick', 0.8, 'dr');
     }
-    if (song.bells && !soft) for (let b = 0; b < bpb; b += 0.5) E(B, b, 'bells', b % 1 ? 0.5 : 0.8, 'dr');
-    else if (song.bells) for (let b = 0; b < bpb; b++) E(B, b, 'bells', 0.6, 'dr');
+    if (song.bells && !soft) for (let b = 0; b < bpb; b += 0.5) addEvent(bar, b, 'bells', b % 1 ? 0.5 : 0.8, 'dr');
+    else if (song.bells) for (let b = 0; b < bpb; b++) addEvent(bar, b, 'bells', 0.6, 'dr');
   }
-  function comp(E, B, b0, len, pc, feel, bpb, spb) {
+  function comp(addEvent, B, b0, len, pc, feel, bpb, spb) {
     const br = broot(pc),
       gr = groot(pc);
     if (feel === 'soft') {
-      E(B, b0, 'B' + br, 0.8, 'bs', { d: len * spb * 0.95 });
-      E(B, b0, 'PL' + gr, 0.55, 'gl', { d: len * spb });
-      E(B, b0, 'PR' + gr, 0.55, 'gr', { d: len * spb });
+      addEvent(B, b0, 'B' + br, 0.8, 'bs', { d: len * spb * 0.95 });
+      addEvent(B, b0, 'PL' + gr, 0.55, 'gl', { d: len * spb });
+      addEvent(B, b0, 'PR' + gr, 0.55, 'gr', { d: len * spb });
       return;
     }
     for (let b = 0; b < len - 1e-6; b += 0.5) {
       const on = b === 0;
-      E(B, b0 + b, 'B' + (feel === 'big' && b % 1 && (b0 + b) % 2 >= 1 ? br + 12 : br), on ? 0.95 : 0.8, 'bs', {
+      addEvent(B, b0 + b, 'B' + (feel === 'big' && b % 1 && (b0 + b) % 2 >= 1 ? br + 12 : br), on ? 0.95 : 0.8, 'bs', {
         d: spb * 0.45,
       });
       if (on) {
-        E(B, b0 + b, 'PL' + gr, 0.9, 'gl', { d: spb * Math.min(len, 1) * 0.98 });
-        E(B, b0 + b, 'PR' + gr, 0.9, 'gr', { d: spb * Math.min(len, 1) * 0.98, dl: 0.012 });
+        addEvent(B, b0 + b, 'PL' + gr, 0.9, 'gl', { d: spb * Math.min(len, 1) * 0.98 });
+        addEvent(B, b0 + b, 'PR' + gr, 0.9, 'gr', { d: spb * Math.min(len, 1) * 0.98, dl: 0.012 });
       } else if (feel === 'big' || b >= 1) {
-        E(B, b0 + b, 'ML' + gr, b % 1 ? 0.6 : 0.8, 'gl');
-        E(B, b0 + b, 'MR' + gr, b % 1 ? 0.6 : 0.8, 'gr', { dl: 0.01 });
+        addEvent(B, b0 + b, 'ML' + gr, b % 1 ? 0.6 : 0.8, 'gl');
+        addEvent(B, b0 + b, 'MR' + gr, b % 1 ? 0.6 : 0.8, 'gr', { dl: 0.01 });
       }
     }
   }
   function need(ev, notes) {
     const s = new Set(ev.map(e => e.k));
-    notes.forEach(n => s.add('L' + n.m));
+    notes.forEach(note => s.add('L' + note.m));
     s.add('buzz');
     return [...s];
   }
@@ -764,37 +764,37 @@
     };
   };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-  function ks(sr, f, dur, t60, bright, pick, R) {
-    const n = Math.max(8, Math.floor(sr * dur)),
+  function ks(sampleRate, f, dur, t60, bright, pick, random) {
+    const n = Math.max(8, Math.floor(sampleRate * dur)),
       y = new Float32Array(n),
-      P = sr / f,
+      P = sampleRate / f,
       D = P - 0.5,
-      Di = Math.floor(D),
-      fr = D - Di,
-      L = Math.min(n, Di + 2);
-    const e = new Float32Array(L);
+      wholeDelay = Math.floor(D),
+      fr = D - wholeDelay,
+      length = Math.min(n, wholeDelay + 2);
+    const e = new Float32Array(length);
     let lp = 0;
-    for (let i = 0; i < L; i++) {
-      lp += (R() * 2 - 1 - lp) * bright;
+    for (let i = 0; i < length; i++) {
+      lp += (random() * 2 - 1 - lp) * bright;
       e[i] = lp;
     }
     const pk = Math.max(1, Math.round(pick * P));
     let mean = 0;
-    for (let i = 0; i < L; i++) {
+    for (let i = 0; i < length; i++) {
       y[i] = e[i] - (i >= pk ? e[i - pk] : 0);
       mean += y[i];
     }
-    mean /= L;
+    mean /= length;
     let mx = 1e-9;
-    for (let i = 0; i < L; i++) {
+    for (let i = 0; i < length; i++) {
       y[i] -= mean;
       mx = Math.max(mx, Math.abs(y[i]));
     }
-    for (let i = 0; i < L; i++) y[i] /= mx;
+    for (let i = 0; i < length; i++) y[i] /= mx;
     const g = Math.pow(0.001, 1 / (f * t60));
-    for (let i = L; i < n; i++) {
-      const a = y[i - Di] * (1 - fr) + y[i - Di - 1] * fr,
-        b = y[i - Di - 1] * (1 - fr) + (i - Di - 2 >= 0 ? y[i - Di - 2] : 0) * fr;
+    for (let i = length; i < n; i++) {
+      const a = y[i - wholeDelay] * (1 - fr) + y[i - wholeDelay - 1] * fr,
+        b = y[i - wholeDelay - 1] * (1 - fr) + (i - wholeDelay - 2 >= 0 ? y[i - wholeDelay - 2] : 0) * fr;
       y[i] = g * 0.5 * (a + b);
     }
     return y;
@@ -811,14 +811,14 @@
     for (let i = 0; i < y.length; i++) y[i] = Math.tanh(d * y[i]) * k;
     return y;
   };
-  const fadeEnd = (y, sr, ms) => {
-    const n = Math.min(y.length, Math.floor(sr * (ms || 0.02)));
+  const fadeEnd = (y, sampleRate, ms) => {
+    const n = Math.min(y.length, Math.floor(sampleRate * (ms || 0.02)));
     for (let i = 0; i < n; i++) y[y.length - 1 - i] *= i / n;
     return y;
   };
-  const hp1 = (y, sr, fc) => {
+  const hp1 = (y, sampleRate, fc) => {
     const rc = 1 / (2 * Math.PI * fc),
-      dt = 1 / sr,
+      dt = 1 / sampleRate,
       a = rc / (rc + dt);
     let py = 0,
       px = 0;
@@ -830,8 +830,8 @@
     }
     return y;
   };
-  const lowPass = (y, sr, fc) => {
-    const a = 1 - Math.exp((-2 * Math.PI * fc) / sr);
+  const lowPass = (y, sampleRate, fc) => {
+    const a = 1 - Math.exp((-2 * Math.PI * fc) / sampleRate);
     let p = 0;
     for (let i = 0; i < y.length; i++) {
       p += (y[i] - p) * a;
@@ -841,111 +841,111 @@
   };
 
   // Rhythm Rock: the instruments
-  function synth(key, sr, o) {
-    const R = rng(key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7));
-    const T = x => new Float32Array(Math.floor(sr * x));
+  function synth(key, sampleRate, options) {
+    const random = rng(key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7));
+    const T = x => new Float32Array(Math.floor(sampleRate * x));
     const k0 = key[0],
       m = +key.replace(/^[A-Z]+/, '');
     if (key === 'kick') {
       const y = T(0.42);
-      let ph = 0;
+      let phase = 0;
       for (let i = 0; i < y.length; i++) {
-        const t = i / sr,
+        const t = i / sampleRate,
           f = 46 + 120 * Math.exp(-t / 0.028);
-        ph += (2 * Math.PI * f) / sr;
-        y[i] = Math.sin(ph) * Math.exp(-t / 0.2) + (R() * 2 - 1) * Math.exp(-t / 0.0025) * 0.35;
+        phase += (2 * Math.PI * f) / sampleRate;
+        y[i] = Math.sin(phase) * Math.exp(-t / 0.2) + (random() * 2 - 1) * Math.exp(-t / 0.0025) * 0.35;
       }
-      return fadeEnd(norm(drive(y, 1.6), 0.95), sr);
+      return fadeEnd(norm(drive(y, 1.6), 0.95), sampleRate);
     }
     if (key === 'snare') {
       const y = T(0.3),
         nz = T(0.3);
-      for (let i = 0; i < nz.length; i++) nz[i] = R() * 2 - 1;
-      hp1(nz, sr, 1400);
-      lowPass(nz, sr, 9000);
+      for (let i = 0; i < nz.length; i++) nz[i] = random() * 2 - 1;
+      hp1(nz, sampleRate, 1400);
+      lowPass(nz, sampleRate, 9000);
       for (let i = 0; i < y.length; i++) {
-        const t = i / sr;
+        const t = i / sampleRate;
         y[i] =
           nz[i] * Math.exp(-t / 0.075) * 0.9 +
           Math.sin(2 * Math.PI * 188 * t) * Math.exp(-t / 0.05) * 0.6 +
           Math.sin(2 * Math.PI * 330 * t) * Math.exp(-t / 0.03) * 0.25;
       }
-      return fadeEnd(norm(drive(y, 1.3), 0.9), sr);
+      return fadeEnd(norm(drive(y, 1.3), 0.9), sampleRate);
     }
     if (key === 'hat' || key === 'ohat' || key === 'crash') {
       const L = key === 'crash' ? 2.2 : key === 'ohat' ? 0.35 : 0.09,
         dec = key === 'crash' ? 0.6 : key === 'ohat' ? 0.11 : 0.022,
         y = T(L),
         F = [205.3, 304.4, 369.6, 522.7, 540, 800].map(f => f * (key === 'crash' ? 1.7 : 2.4));
-      const ph = F.map(() => R());
+      const ph = F.map(() => random());
       for (let i = 0; i < y.length; i++) {
-        const t = i / sr;
+        const t = i / sampleRate;
         let s = 0;
         for (let j = 0; j < 6; j++) s += (ph[j] + F[j] * t) % 1 < 0.5 ? 1 : -1;
-        y[i] = (s / 6) * 0.6 + (R() * 2 - 1) * 0.7;
+        y[i] = (s / 6) * 0.6 + (random() * 2 - 1) * 0.7;
       }
-      hp1(hp1(y, sr, 6500), sr, 5000);
-      if (key === 'crash') lowPass(y, sr, 14000);
+      hp1(hp1(y, sampleRate, 6500), sampleRate, 5000);
+      if (key === 'crash') lowPass(y, sampleRate, 14000);
       for (let i = 0; i < y.length; i++) {
-        const t = i / sr;
+        const t = i / sampleRate;
         y[i] *= Math.exp(-t / dec) * (key === 'crash' ? 1 + 2 * Math.exp(-t / 0.02) : 1);
       }
-      return fadeEnd(norm(y, 0.8), sr, 0.03);
+      return fadeEnd(norm(y, 0.8), sampleRate, 0.03);
     }
     if (key === 'stick') {
       const y = T(0.07);
       for (let i = 0; i < y.length; i++) {
-        const t = i / sr;
+        const t = i / sampleRate;
         y[i] =
           Math.sin(2 * Math.PI * 1750 * t) * Math.exp(-t / 0.012) +
           Math.sin(2 * Math.PI * 2900 * t) * Math.exp(-t / 0.006) * 0.4 +
-          (R() * 2 - 1) * Math.exp(-t / 0.003) * 0.4;
+          (random() * 2 - 1) * Math.exp(-t / 0.003) * 0.4;
       }
-      return fadeEnd(norm(y, 0.8), sr);
+      return fadeEnd(norm(y, 0.8), sampleRate);
     }
     if (key === 'bells') {
       const y = T(0.16),
         F = [5100, 6650, 7800, 9300, 10900];
       for (const off of [0, 0.009, 0.019, 0.031]) {
         const a = 1 - off * 18,
-          ph = F.map(() => R() * 6.28);
-        for (let i = Math.floor(off * sr); i < y.length; i++) {
-          const t = i / sr - off;
+          ph = F.map(() => random() * 6.28);
+        for (let i = Math.floor(off * sampleRate); i < y.length; i++) {
+          const t = i / sampleRate - off;
           let s = 0;
           for (let j = 0; j < 5; j++) s += Math.sin(ph[j] + 2 * Math.PI * F[j] * (t + off));
-          y[i] += (s / 5) * a * Math.exp(-t / 0.035) + (R() * 2 - 1) * 0.25 * a * Math.exp(-t / 0.01);
+          y[i] += (s / 5) * a * Math.exp(-t / 0.035) + (random() * 2 - 1) * 0.25 * a * Math.exp(-t / 0.01);
         }
       }
-      hp1(y, sr, 4000);
-      return fadeEnd(norm(y, 0.7), sr);
+      hp1(y, sampleRate, 4000);
+      return fadeEnd(norm(y, 0.7), sampleRate);
     }
     if (key === 'buzz') {
-      const y = norm(ks(sr, hz(40), 0.22, 0.06, 0.9, 0.08, R), 1);
-      for (let i = 0; i < y.length; i++) y[i] += (R() * 2 - 1) * 0.3 * Math.exp(-i / sr / 0.03);
-      return fadeEnd(norm(drive(y, 6), 0.6), sr);
+      const y = norm(ks(sampleRate, hz(40), 0.22, 0.06, 0.9, 0.08, random), 1);
+      for (let i = 0; i < y.length; i++) y[i] += (random() * 2 - 1) * 0.3 * Math.exp(-i / sampleRate / 0.03);
+      return fadeEnd(norm(drive(y, 6), 0.6), sampleRate);
     }
     if (k0 === 'L') {
       const f = hz(m),
-        y = norm(ks(sr, f, o.ld || 2.4, 3.6, 0.8, 0.13, R));
-      hp1(y, sr, 180);
+        y = norm(ks(sampleRate, f, options.ld || 2.4, 3.6, 0.8, 0.13, random));
+      hp1(y, sampleRate, 180);
       norm(y);
-      drive(y, o.drive || 4);
-      lowPass(y, sr, 7000);
-      return fadeEnd(norm(y, 0.9), sr, 0.05);
+      drive(y, options.drive || 4);
+      lowPass(y, sampleRate, 7000);
+      return fadeEnd(norm(y, 0.9), sampleRate, 0.05);
     }
     if (k0 === 'B') {
       const f = hz(m),
-        y = norm(ks(sr, f, 1.6, 1.8, 0.3, 0.22, R));
+        y = norm(ks(sampleRate, f, 1.6, 1.8, 0.3, 0.22, random));
       for (let i = 0; i < y.length; i++) {
-        const t = i / sr;
+        const t = i / sampleRate;
         y[i] = y[i] * 0.8 + Math.sin(2 * Math.PI * f * t) * 0.55 * Math.exp(-t / 0.9) * Math.min(1, t / 0.004);
       }
-      return fadeEnd(norm(drive(norm(y), 1.6), 0.9), sr, 0.05);
+      return fadeEnd(norm(drive(norm(y), 1.6), 0.9), sampleRate, 0.05);
     }
     if (key[0] === 'P' || key[0] === 'M') {
       const mute = key[0] === 'M',
         dur = mute ? 0.28 : 2,
-        y = new Float32Array(Math.floor(sr * dur));
+        y = new Float32Array(Math.floor(sampleRate * dur));
       [
         [0, 1],
         [7, 0.8],
@@ -953,48 +953,48 @@
       ]
         .slice(0, mute ? 2 : 3)
         .forEach(([iv, a], si) => {
-          const s = ks(sr, hz(m + iv), dur, mute ? 0.09 : 2.4, mute ? 0.35 : 0.6, 0.17, R),
-            off = Math.floor(sr * 0.006 * si);
+          const s = ks(sampleRate, hz(m + iv), dur, mute ? 0.09 : 2.4, mute ? 0.35 : 0.6, 0.17, random),
+            off = Math.floor(sampleRate * 0.006 * si);
           for (let i = 0; i + off < y.length; i++) y[i + off] += s[i] * a;
         });
       norm(y);
-      hp1(y, sr, mute ? 110 : 90);
+      hp1(y, sampleRate, mute ? 110 : 90);
       norm(y);
       drive(y, mute ? 5 : 7);
-      lowPass(y, sr, 5200);
-      lowPass(y, sr, 7000);
-      return fadeEnd(norm(y, 0.85), sr, mute ? 0.03 : 0.06);
+      lowPass(y, sampleRate, 5200);
+      lowPass(y, sampleRate, 7000);
+      return fadeEnd(norm(y, 0.85), sampleRate, mute ? 0.03 : 0.06);
     }
     return null;
   }
   function irBuf(ctx) {
-    const sr = ctx.sampleRate,
-      n = Math.floor(sr * 1.8),
-      b = ctx.createBuffer(2, n, sr);
+    const sampleRate = ctx.sampleRate,
+      n = Math.floor(sampleRate * 1.8),
+      buffer = ctx.createBuffer(2, n, sampleRate);
     for (let c = 0; c < 2; c++) {
-      const d = b.getChannelData(c),
+      const samples = buffer.getChannelData(c),
         R = rng(91 + c);
       let p = 0;
       for (let i = 0; i < n; i++) {
-        const t = i / sr,
-          a = 1 - Math.exp((-2 * Math.PI * (9000 * Math.exp(-t / 0.5) + 400)) / sr);
+        const t = i / sampleRate,
+          a = 1 - Math.exp((-2 * Math.PI * (9000 * Math.exp(-t / 0.5) + 400)) / sampleRate);
         p += (R() * 2 - 1 - p) * a;
-        d[i] = p * Math.exp(-t / 0.42) * (t < 0.012 ? t / 0.012 : 1);
+        samples[i] = p * Math.exp(-t / 0.42) * (t < 0.012 ? t / 0.012 : 1);
       }
     }
-    return b;
+    return buffer;
   }
   const CACHE = {};
   function bufs(ctx, keys, o) {
-    const sr = ctx.sampleRate,
+    const sampleRate = ctx.sampleRate,
       B = {};
     for (const k of keys) {
-      const ck = sr + k + (k[0] === 'L' ? '|' + (o.drive || 4) : '');
+      const ck = sampleRate + k + (k[0] === 'L' ? '|' + (o.drive || 4) : '');
       let b = CACHE[ck];
       if (!b) {
-        const y = synth(k, sr, o);
+        const y = synth(k, sampleRate, o);
         if (!y) continue;
-        b = ctx.createBuffer(1, y.length, sr);
+        b = ctx.createBuffer(1, y.length, sampleRate);
         b.getChannelData(0).set(y);
         CACHE[ck] = b;
       }
@@ -1006,52 +1006,52 @@
   // Rhythm Rock: all together
   /* mixer: master -> compressor -> out, with a room reverb and a lead echo */
   function mixer(ctx, dest, spb) {
-    const C = ctx,
-      m = C.createGain();
-    m.gain.value = 0.62;
-    const cp = C.createDynamicsCompressor();
-    cp.threshold.value = -18;
-    cp.knee.value = 8;
-    cp.ratio.value = 4;
-    cp.attack.value = 0.003;
-    cp.release.value = 0.22;
-    m.connect(cp);
-    cp.connect(dest || C.destination);
-    const rv = C.createConvolver();
-    rv.buffer = irBuf(C);
-    const rg = C.createGain();
+    const audio = ctx,
+      gain = audio.createGain();
+    gain.gain.value = 0.62;
+    const dynamicsCompressor = audio.createDynamicsCompressor();
+    dynamicsCompressor.threshold.value = -18;
+    dynamicsCompressor.knee.value = 8;
+    dynamicsCompressor.ratio.value = 4;
+    dynamicsCompressor.attack.value = 0.003;
+    dynamicsCompressor.release.value = 0.22;
+    gain.connect(dynamicsCompressor);
+    dynamicsCompressor.connect(dest || audio.destination);
+    const rv = audio.createConvolver();
+    rv.buffer = irBuf(audio);
+    const rg = audio.createGain();
     rg.gain.value = 0.5;
     rv.connect(rg);
-    rg.connect(m);
+    rg.connect(gain);
     const pan = (node, p) => {
-      if (C.createStereoPanner) {
-        const s = C.createStereoPanner();
-        s.pan.value = p;
-        node.connect(s);
-        return s;
+      if (audio.createStereoPanner) {
+        const stereoPanner = audio.createStereoPanner();
+        stereoPanner.pan.value = p;
+        node.connect(stereoPanner);
+        return stereoPanner;
       }
       return node;
     };
     const bus = (vol, p, send, filt) => {
-      const g = C.createGain();
+      const g = audio.createGain();
       g.gain.value = vol;
       let n = g;
       for (const [type, f, q, gain] of filt || []) {
-        const b = C.createBiquadFilter();
-        b.type = type;
-        b.frequency.value = f;
-        if (q != null) b.Q.value = q;
-        if (gain != null) b.gain.value = gain;
-        n.connect(b);
-        n = b;
+        const filter = audio.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.value = f;
+        if (q != null) filter.Q.value = q;
+        if (gain != null) filter.gain.value = gain;
+        n.connect(filter);
+        n = filter;
       }
       const out = pan(n, p);
-      out.connect(m);
+      out.connect(gain);
       if (send) {
-        const s = C.createGain();
-        s.gain.value = send;
-        n.connect(s);
-        s.connect(rv);
+        const gain = audio.createGain();
+        gain.gain.value = send;
+        n.connect(gain);
+        gain.connect(rv);
       }
       return g;
     };
@@ -1060,25 +1060,25 @@
       ['peaking', 2400, 1, 3],
       ['lowpass', 6500, 0.7],
     ]);
-    const dl = C.createDelay(1.5);
-    dl.delayTime.value = Math.min(1.4, spb * 0.75);
-    const fb = C.createGain();
+    const delay = audio.createDelay(1.5);
+    delay.delayTime.value = Math.min(1.4, spb * 0.75);
+    const fb = audio.createGain();
     fb.gain.value = 0.28;
-    const dlf = C.createBiquadFilter();
+    const dlf = audio.createBiquadFilter();
     dlf.type = 'lowpass';
     dlf.frequency.value = 2600;
-    const wet = C.createGain();
+    const wet = audio.createGain();
     wet.gain.value = 0.16;
-    ld.connect(dl);
-    dl.connect(dlf);
+    ld.connect(delay);
+    delay.connect(dlf);
     dlf.connect(fb);
-    fb.connect(dl);
+    fb.connect(delay);
     dlf.connect(wet);
-    pan(wet, 0.25).connect(m);
+    pan(wet, 0.25).connect(gain);
     return {
-      ctx: C,
-      m,
-      cp,
+      ctx: audio,
+      m: gain,
+      cp: dynamicsCompressor,
       rv,
       B: {},
       bus: {
@@ -1102,14 +1102,14 @@
   function play(X, k, when, vol, bus, dur, vib) {
     const b = X.B[k];
     if (!b) return null;
-    const C = X.ctx,
-      s = C.createBufferSource(),
-      g = C.createGain();
-    s.buffer = b;
-    g.gain.value = vol;
-    s.connect(g);
-    g.connect(X.bus[bus]);
-    if (vib && dur > 0.45 && s.playbackRate.setValueCurveAtTime) {
+    const ctx = X.ctx,
+      source = ctx.createBufferSource(),
+      gain = ctx.createGain();
+    source.buffer = b;
+    gain.gain.value = vol;
+    source.connect(gain);
+    gain.connect(X.bus[bus]);
+    if (vib && dur > 0.45 && source.playbackRate.setValueCurveAtTime) {
       const n = 64,
         cur = new Float32Array(n),
         len = dur - 0.25;
@@ -1117,39 +1117,39 @@
         const t = (i / (n - 1)) * len;
         cur[i] = 1 + 0.0045 * Math.min(1, t / 0.3) * Math.sin(2 * Math.PI * 5.5 * t);
       }
-      attempt(() => s.playbackRate.setValueCurveAtTime(cur, when + 0.25, len));
+      attempt(() => source.playbackRate.setValueCurveAtTime(cur, when + 0.25, len));
     }
-    s.start(when);
+    source.start(when);
     if (dur) {
       const e = when + Math.min(dur, b.duration);
-      g.gain.setValueAtTime(vol, e);
-      g.gain.linearRampToValueAtTime(0, e + 0.06);
-      s.stop(e + 0.08);
+      gain.gain.setValueAtTime(vol, e);
+      gain.gain.linearRampToValueAtTime(0, e + 0.06);
+      source.stop(e + 0.08);
     }
-    return { s, g };
+    return { s: source, g: gain };
   }
-  function evPlay(X, e, when) {
-    play(X, e.k, when + (e.dl || 0), e.v, e.b, e.d || 0, e.b === 'ld');
+  function evPlay(sound, e, when) {
+    play(sound, e.k, when + (e.dl || 0), e.v, e.b, e.d || 0, e.b === 'ld');
   }
   /* offline preview: the whole song with every note hit (used for the song picker previews) */
   async function render(song, sr, only) {
     const P = build(song),
       len = P.len + 1,
-      C = new OfflineAudioContext(2, Math.ceil(sr * len), sr),
-      X = mixer(C, null, P.spb0);
-    X.B = bufs(C, P.keys, { drive: song.drive, ld: 2.6 });
-    const t0 = 0.2;
-    for (const e of P.ev) if (!only || only === e.b) evPlay(X, e, t0 + e.t);
+      offlineAudioContext = new OfflineAudioContext(2, Math.ceil(sr * len), sr),
+      X = mixer(offlineAudioContext, null, P.spb0);
+    X.B = bufs(offlineAudioContext, P.keys, { drive: song.drive, ld: 2.6 });
+    const startTime = 0.2;
+    for (const e of P.ev) if (!only || only === e.b) evPlay(X, e, startTime + e.t);
     if (!only || only === 'ld')
-      for (const n of P.notes) play(X, 'L' + n.m, t0 + n.t, 0.85 * (song.lv || 1), 'ld', n.d, 1);
-    return { buf: await C.startRendering(), P };
+      for (const note of P.notes) play(X, 'L' + note.m, startTime + note.t, 0.85 * (song.lv || 1), 'ld', note.d, 1);
+    return { buf: await offlineAudioContext.startRendering(), P };
   }
 
   // Rhythm Rock: what other files may ask for
   window.RhythmEngine = { SONGS, build, bufs, mixer, play, evPlay, render, MINGAP };
 })();
 // Rhythm Rock: notes as a short text
-window.rkPack = n => n.map(x => x.t.toFixed(2) + ',' + x.l).join(';');
+window.rkPack = notes => notes.map(note => note.t.toFixed(2) + ',' + note.l).join(';');
 window.rkUnpack = s =>
   String(s || '')
     .split(';')
@@ -1167,27 +1167,33 @@ window.rkUnpack = s =>
 window.rkDiff = function (notes, d) {
   if (d === 'e') {
     const o = [];
-    for (const n of notes) {
-      if (o.length && n.t - o[o.length - 1].t < 0.42) continue;
-      o.push(Object.assign({}, n, { l: [0, 1, 1, 2, 2][n.l] }));
+    for (const note of notes) {
+      if (o.length && note.t - o[o.length - 1].t < 0.42) continue;
+      o.push(Object.assign({}, note, { l: [0, 1, 1, 2, 2][note.l] }));
     }
     return o;
   }
   if (d !== 'h') return notes;
   const o = [];
   for (let i = 0; i < notes.length; i++) {
-    const n = notes[i],
-      pv = i ? n.t - notes[i - 1].t : 9,
-      nx = i < notes.length - 1 ? notes[i + 1].t - n.t : 9;
-    o.push(n);
-    if (pv >= 0.5 && nx >= 0.3 && i % 2 === 0) o.push(Object.assign({}, n, { l: n.l <= 2 ? n.l + 2 : n.l - 2, ch: 1 }));
+    const note = notes[i],
+      pv = i ? note.t - notes[i - 1].t : 9,
+      nx = i < notes.length - 1 ? notes[i + 1].t - note.t : 9;
+    o.push(note);
+    if (pv >= 0.5 && nx >= 0.3 && i % 2 === 0)
+      o.push(Object.assign({}, note, { l: note.l <= 2 ? note.l + 2 : note.l - 2, ch: 1 }));
     if (nx >= 0.75 && i < notes.length - 1) {
       const m = notes[i + 1];
       o.push({
-        t: +((n.t + m.t) / 2).toFixed(3),
-        l: m.l === n.l ? (n.l + 1) % 5 : Math.round((n.l + m.l) / 2) === n.l ? m.l : Math.round((n.l + m.l) / 2),
-        m: n.m,
-        d: n.d,
+        t: +((note.t + m.t) / 2).toFixed(3),
+        l:
+          m.l === note.l
+            ? (note.l + 1) % 5
+            : Math.round((note.l + m.l) / 2) === note.l
+              ? m.l
+              : Math.round((note.l + m.l) / 2),
+        m: note.m,
+        d: note.d,
         x: 1,
       });
     }
@@ -1201,36 +1207,36 @@ window.rkDiff = function (notes, d) {
    * Own-song chart maker beat tracking that follows the song, notes on its real hits, louder parts
    * busier, lanes follow the tune. Runs on the device.
    */
-  function fft(re, im) {
-    const n = re.length;
-    for (let i = 1, j = 0; i < n; i++) {
-      let b = n >> 1;
+  function fft(pre, im) {
+    const count = pre.length;
+    for (let i = 1, j = 0; i < count; i++) {
+      let b = count >> 1;
       for (; j & b; b >>= 1) j ^= b;
       j ^= b;
       if (i < j) {
-        let t = re[i];
-        re[i] = re[j];
-        re[j] = t;
+        let t = pre[i];
+        pre[i] = pre[j];
+        pre[j] = t;
         t = im[i];
         im[i] = im[j];
         im[j] = t;
       }
     }
-    for (let len = 2; len <= n; len <<= 1) {
+    for (let len = 2; len <= count; len <<= 1) {
       const a = (-2 * Math.PI) / len,
         wr = Math.cos(a),
         wi = Math.sin(a);
-      for (let i = 0; i < n; i += len) {
+      for (let i = 0; i < count; i += len) {
         let cr = 1,
           ci = 0;
         for (let j = 0; j < len / 2; j++) {
           const k = i + j,
             l = k + len / 2,
-            xr = re[l] * cr - im[l] * ci,
-            xi = re[l] * ci + im[l] * cr;
-          re[l] = re[k] - xr;
+            xr = pre[l] * cr - im[l] * ci,
+            xi = pre[l] * ci + im[l] * cr;
+          pre[l] = pre[k] - xr;
           im[l] = im[k] - xi;
-          re[k] += xr;
+          pre[k] += xr;
           im[k] += xi;
           const t = cr * wr - ci * wi;
           ci = cr * wi + ci * wr;
@@ -1249,21 +1255,21 @@ window.rkDiff = function (notes, d) {
   };
   function envelope(fl, fps) {
     /* half-wave flux minus a moving mean, scaled so its 95th percentile is 1 */
-    const n = fl.length,
+    const count = fl.length,
       w = Math.max(1, Math.round(fps * 0.15)),
-      o = new Float32Array(n);
-    const cs = new Float64Array(n + 1);
-    for (let i = 0; i < n; i++) cs[i + 1] = cs[i] + fl[i];
-    for (let i = 0; i < n; i++) {
+      o = new Float32Array(count);
+    const cs = new Float64Array(count + 1);
+    for (let i = 0; i < count; i++) cs[i + 1] = cs[i] + fl[i];
+    for (let i = 0; i < count; i++) {
       const a = Math.max(0, i - w * 2),
-        b = Math.min(n, i + w + 1);
+        b = Math.min(count, i + w + 1);
       o[i] = Math.max(0, fl[i] - (cs[b] - cs[a]) / (b - a));
     }
     const srt = Array.from(o)
         .filter(v => v > 0)
         .sort((a, b) => a - b),
       p = srt.length ? srt[Math.floor(srt.length * 0.95)] : 1;
-    for (let i = 0; i < n; i++) o[i] /= p || 1;
+    for (let i = 0; i < count; i++) o[i] /= p || 1;
     return o;
   }
 
@@ -1272,12 +1278,12 @@ window.rkDiff = function (notes, d) {
     prog = prog || (() => {});
     const sr0 = buf.sampleRate,
       ds = Math.max(1, Math.round(sr0 / 11025)),
-      sr = sr0 / ds,
+      rate = sr0 / ds,
       ch = [];
     for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) ch.push(buf.getChannelData(c));
     const dur = buf.duration,
       useDur = Math.min(dur, 330),
-      N = Math.floor(useDur * sr),
+      N = Math.floor(useDur * rate),
       x = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       let s = 0;
@@ -1285,33 +1291,33 @@ window.rkDiff = function (notes, d) {
       for (const d of ch) for (let k = 0; k < ds; k++) s += d[o + k] || 0;
       x[i] = s / (ds * ch.length);
     }
-    const W = 1024,
+    const windowSize = 1024,
       H = 128,
-      fps = sr / H,
-      nf = Math.max(0, Math.floor((N - W) / H)),
-      win = hann(W),
-      nb = W / 2,
-      bin = sr / W;
+      fps = rate / H,
+      frameCount = Math.max(0, Math.floor((N - windowSize) / H)),
+      win = hann(windowSize),
+      nb = windowSize / 2,
+      bin = rate / windowSize;
     const B = [
       [Math.max(1, Math.round(30 / bin)), Math.round(160 / bin)],
       [Math.round(160 / bin) + 1, Math.round(2500 / bin)],
       [Math.round(2500 / bin) + 1, nb - 1],
     ];
-    const fl = [new Float32Array(nf), new Float32Array(nf), new Float32Array(nf)],
-      rms = new Float32Array(nf),
+    const fl = [new Float32Array(frameCount), new Float32Array(frameCount), new Float32Array(frameCount)],
+      rms = new Float32Array(frameCount),
       prev = new Float32Array(nb),
-      re = new Float32Array(W),
-      im = new Float32Array(W);
-    for (let f = 0; f < nf; f++) {
+      re = new Float32Array(windowSize),
+      im = new Float32Array(windowSize);
+    for (let f = 0; f < frameCount; f++) {
       const o = f * H;
       let e = 0;
-      for (let i = 0; i < W; i++) {
+      for (let i = 0; i < windowSize; i++) {
         const v = x[o + i];
         e += v * v;
         re[i] = v * win[i];
         im[i] = 0;
       }
-      rms[f] = Math.sqrt(e / W);
+      rms[f] = Math.sqrt(e / windowSize);
       fft(re, im);
       for (let b = 0; b < 3; b++) {
         let s = 0;
@@ -1324,20 +1330,20 @@ window.rkDiff = function (notes, d) {
         fl[b][f] = s;
       }
       if (f % 600 === 599) {
-        prog((f / nf) * 0.6);
+        prog((f / frameCount) * 0.6);
         await idle();
       }
     }
-    const E3 = fl.map(a => envelope(a, fps)),
-      on = new Float32Array(nf);
-    for (let f = 0; f < nf; f++) on[f] = 0.4 * E3[0][f] + 0.4 * E3[1][f] + 0.2 * E3[2][f];
+    const envelopes = fl.map(a => envelope(a, fps)),
+      on = new Float32Array(frameCount);
+    for (let f = 0; f < frameCount; f++) on[f] = 0.4 * envelopes[0][f] + 0.4 * envelopes[1][f] + 0.2 * envelopes[2][f];
     /* tempo: autocorrelation, also rewarding the double and half lags, leaning toward 90-150 bpm */
-    const ac = L => {
+    const correlate = L => {
       let s = 0;
       const a = Math.floor(L),
         u = L - a;
-      for (let f = a + 1; f < nf; f++) s += on[f] * (on[f - a] * (1 - u) + on[f - a - 1] * u);
-      return s / (nf - L);
+      for (let f = a + 1; f < frameCount; f++) s += on[f] * (on[f - a] * (1 - u) + on[f - a - 1] * u);
+      return s / (frameCount - L);
     };
     let best = -1,
       per = fps / 2;
@@ -1345,7 +1351,7 @@ window.rkDiff = function (notes, d) {
       hi = (fps * 60) / 60;
     for (let L = lo; L <= hi; L += 0.5) {
       const bpm = (60 * fps) / L,
-        s = (ac(L) + 0.35 * ac(2 * L)) * Math.exp(-0.5 * Math.pow(Math.log2(bpm / 125) / 0.95, 2));
+        s = (correlate(L) + 0.35 * correlate(2 * L)) * Math.exp(-0.5 * Math.pow(Math.log2(bpm / 125) / 0.95, 2));
       if (s > best) {
         best = s;
         per = L;
@@ -1355,18 +1361,18 @@ window.rkDiff = function (notes, d) {
     {
       const L3 = per / 1.5,
         b3 = (60 * fps) / L3;
-      if (b3 <= 190 && ac(L3) >= 0.8 * ac(per)) per = L3;
+      if (b3 <= 190 && correlate(L3) >= 0.8 * correlate(per)) per = L3;
     }
     /* a very slow beat is usually half the real one */
     {
       const L2 = per / 2;
-      if ((60 * fps) / per < 92 && ac(L2) >= 0.55 * ac(per)) per = L2;
+      if ((60 * fps) / per < 92 && correlate(L2) >= 0.55 * correlate(per)) per = L2;
     }
     {
       let bs = -1,
         p0 = per;
       for (let L = p0 - 1; L <= p0 + 1; L += 0.05) {
-        const s = ac(L) + 0.5 * ac(2 * L);
+        const s = correlate(L) + 0.5 * correlate(2 * L);
         if (s > bs) {
           bs = s;
           per = L;
@@ -1382,17 +1388,17 @@ window.rkDiff = function (notes, d) {
     let sd = 0;
     {
       let m = 0;
-      for (let f = 0; f < nf; f++) m += on[f];
-      m /= nf || 1;
-      for (let f = 0; f < nf; f++) sd += (on[f] - m) * (on[f] - m);
-      sd = Math.sqrt(sd / (nf || 1)) || 1;
+      for (let f = 0; f < frameCount; f++) m += on[f];
+      m /= frameCount || 1;
+      for (let f = 0; f < frameCount; f++) sd += (on[f] - m) * (on[f] - m);
+      sd = Math.sqrt(sd / (frameCount || 1)) || 1;
     }
-    const C = new Float32Array(nf),
-      bk = new Int32Array(nf).fill(-1),
+    const C = new Float32Array(frameCount),
+      bk = new Int32Array(frameCount).fill(-1),
       TIGHT = 6,
       pmin = Math.round(per * 0.5),
       pmax = Math.round(per * 2);
-    for (let f = 0; f < nf; f++) {
+    for (let f = 0; f < frameCount; f++) {
       let bv = 0,
         bp = -1;
       for (let p = f - pmax; p <= f - pmin; p++) {
@@ -1410,7 +1416,7 @@ window.rkDiff = function (notes, d) {
     let end = 0;
     {
       let m = -1e9;
-      for (let f = Math.max(0, nf - Math.round(per * 2)); f < nf; f++)
+      for (let f = Math.max(0, frameCount - Math.round(per * 2)); f < frameCount; f++)
         if (C[f] > m) {
           m = C[f];
           end = f;
@@ -1419,7 +1425,7 @@ window.rkDiff = function (notes, d) {
     const bf = [];
     for (let f = end; f >= 0; f = bk[f]) bf.push(f);
     bf.reverse();
-    const OFF = W / 2 / sr + 0.022;
+    const OFF = windowSize / 2 / rate + 0.022;
     let beats = bf.map(f => f / fps + OFF);
     /* fill a lost stretch with the steady beat so the grid never has holes */
     {
@@ -1440,15 +1446,15 @@ window.rkDiff = function (notes, d) {
     }
     let spb = per / fps;
     {
-      const n = beats.length;
-      if (n > 8) {
-        let mx = (n - 1) / 2,
+      const count = beats.length;
+      if (count > 8) {
+        let mx = (count - 1) / 2,
           my = 0,
           sxy = 0,
           sxx = 0;
-        for (let i = 0; i < n; i++) my += beats[i];
-        my /= n;
-        for (let i = 0; i < n; i++) {
+        for (let i = 0; i < count; i++) my += beats[i];
+        my /= count;
+        for (let i = 0; i < count; i++) {
           sxy += (i - mx) * (beats[i] - my);
           sxx += (i - mx) * (i - mx);
         }
@@ -1466,7 +1472,7 @@ window.rkDiff = function (notes, d) {
           const f = Math.round((beats[k] - OFF) * fps);
           for (let j = -2; j <= 2; j++) {
             const q = f + j;
-            if (q >= 0 && q < nf) s += E3[0][q] + 0.3 * on[q];
+            if (q >= 0 && q < frameCount) s += envelopes[0][q] + 0.3 * on[q];
           }
         }
         if (s > bs) {
@@ -1480,11 +1486,11 @@ window.rkDiff = function (notes, d) {
     /* candidate notes: hits in each band, snapped to the beat's quarter grid when close */
     const grid = [];
     for (let k = 0; k < beats.length - 1; k++) {
-      const a = beats[k],
+      const beat = beats[k],
         b = beats[k + 1];
       for (let q = 0; q < 4; q++)
         grid.push({
-          t: a + ((b - a) * q) / 4,
+          t: beat + ((b - beat) * q) / 4,
           w: q === 0 ? ((k - dph) % 4 === 0 ? 1.9 : 1.5) : q === 2 ? 1.2 : 1,
           k,
           q: q === 0 ? 4 : q === 2 ? 8 : 16,
@@ -1504,15 +1510,16 @@ window.rkDiff = function (notes, d) {
     };
     const cand = [];
     for (let b = 0; b < 3; b++) {
-      const e = E3[b],
+      const envelope = envelopes[b],
         w = Math.round(fps * 0.5);
-      const cs = new Float64Array(nf + 1);
-      for (let f = 0; f < nf; f++) cs[f + 1] = cs[f] + e[f];
-      for (let f = 2; f < nf - 2; f++) {
-        const v = e[f];
-        if (v < 0.18 || !(v >= e[f - 1] && v > e[f + 1] && v >= e[f - 2] && v >= e[f + 2])) continue;
+      const cs = new Float64Array(frameCount + 1);
+      for (let f = 0; f < frameCount; f++) cs[f + 1] = cs[f] + envelope[f];
+      for (let f = 2; f < frameCount - 2; f++) {
+        const v = envelope[f];
+        if (v < 0.18 || !(v >= envelope[f - 1] && v > envelope[f + 1] && v >= envelope[f - 2] && v >= envelope[f + 2]))
+          continue;
         const a = Math.max(0, f - w),
-          c = Math.min(nf, f + w);
+          c = Math.min(frameCount, f + w);
         if (v < (1.4 * (cs[c] - cs[a])) / (c - a)) continue;
         let t = f / fps + OFF;
         const g = gAt(t),
@@ -1528,40 +1535,40 @@ window.rkDiff = function (notes, d) {
       }
     }
     cand.sort((a, b) => a.t - b.t);
-    const mg = [];
+    const magnitudes = [];
     for (const c of cand) {
-      const l = mg[mg.length - 1];
-      if (l && Math.abs(l.t - c.t) < 0.045) {
-        l.v += c.v * 0.6;
-        l.bs |= 1 << c.b;
-        l.q = Math.min(l.q, c.q);
-        if (c.v > l.v0) {
-          l.v0 = c.v;
+      const magnitude = magnitudes[magnitudes.length - 1];
+      if (magnitude && Math.abs(magnitude.t - c.t) < 0.045) {
+        magnitude.v += c.v * 0.6;
+        magnitude.bs |= 1 << c.b;
+        magnitude.q = Math.min(magnitude.q, c.q);
+        if (c.v > magnitude.v0) {
+          magnitude.v0 = c.v;
         }
-      } else mg.push({ t: c.t, v: c.v, v0: c.v, bs: 1 << c.b, q: c.q });
+      } else magnitudes.push({ t: c.t, v: c.v, v0: c.v, bs: 1 << c.b, q: c.q });
     }
     /* how busy each bar is follows how loud it is: quiet verses get fewer notes, big choruses more */
     const bars = [];
     for (let k = dph; k < beats.length; k += 4) {
-      const a = beats[Math.max(0, k)],
-        b = k + 4 < beats.length ? beats[k + 4] : Math.min(useDur, a + spb * 4);
+      const beat = beats[Math.max(0, k)],
+        b = k + 4 < beats.length ? beats[k + 4] : Math.min(useDur, beat + spb * 4);
       let e = 0,
         n = 0;
-      for (let f = Math.round((a - OFF) * fps); f < Math.round((b - OFF) * fps) && f < nf; f++) {
+      for (let f = Math.round((beat - OFF) * fps); f < Math.round((b - OFF) * fps) && f < frameCount; f++) {
         if (f >= 0) {
           e += rms[f];
           n++;
         }
       }
-      bars.push({ a, b, e: n ? e / n : 0 });
+      bars.push({ a: beat, b, e: n ? e / n : 0 });
     }
     if (dph > 0) bars.unshift({ a: 0, b: beats[dph], e: 0 });
-    const es = bars.map(b => b.e).sort((a, b) => a - b),
+    const es = bars.map(bar => bar.e).sort((a, b) => a - b),
       eMax = es[Math.floor(es.length * 0.95)] || 1;
-    bars.forEach(b => {
-      const r = es.filter(v => v <= b.e).length / es.length;
-      b.r = r;
-      b.q = b.e < eMax * 0.06;
+    bars.forEach(bar => {
+      const r = es.filter(v => v <= bar.e).length / es.length;
+      bar.r = r;
+      bar.q = bar.e < eMax * 0.06;
     });
     const GAP = 0.2,
       keep = [];
@@ -1592,10 +1599,10 @@ window.rkDiff = function (notes, d) {
       const len = bar.b - bar.a;
       if (len <= 0) continue;
       const budget = Math.max(1, Math.round(len * (1.4 + 2.2 * bar.r)));
-      while (ci < mg.length && mg[ci].t < bar.a - 0.01) ci++;
+      while (ci < magnitudes.length && magnitudes[ci].t < bar.a - 0.01) ci++;
       const inBar = [];
-      for (let j = ci; j < mg.length && mg[j].t < bar.b - 0.01; j++)
-        if (mg[j].t >= 1.2 && mg[j].t <= useDur - 0.4) inBar.push(mg[j]);
+      for (let j = ci; j < magnitudes.length && magnitudes[j].t < bar.b - 0.01; j++)
+        if (magnitudes[j].t >= 1.2 && magnitudes[j].t <= useDur - 0.4) inBar.push(magnitudes[j]);
       inBar.sort((a, b) => b.v - a.v);
       let n = 0;
       for (const c of inBar) {
@@ -1615,15 +1622,15 @@ window.rkDiff = function (notes, d) {
     prog(0.85);
     await idle();
     /* pitch of each note, so the frets follow the tune: harmonic sum on a longer window just after the hit */
-    const PW = 2048,
-      pw = hann(PW),
-      pre = new Float32Array(PW),
-      pim = new Float32Array(PW),
-      pb = sr / PW;
+    const fftSize = 2048,
+      pw = hann(fftSize),
+      pre = new Float32Array(fftSize),
+      pim = new Float32Array(fftSize),
+      pb = rate / fftSize;
     for (let i = 0; i < notes.length; i++) {
-      const n = notes[i],
-        o = Math.round((n.t + 0.03) * sr);
-      for (let j = 0; j < PW; j++) {
+      const note = notes[i],
+        o = Math.round((note.t + 0.03) * rate);
+      for (let j = 0; j < fftSize; j++) {
         pre[j] = (x[o + j] || 0) * pw[j];
         pim[j] = 0;
       }
@@ -1641,7 +1648,7 @@ window.rkDiff = function (notes, d) {
         let s = 0;
         for (let h = 1; h <= 5; h++) {
           const k = (h * f0) / pb;
-          if (k >= PW / 2 - 1) break;
+          if (k >= fftSize / 2 - 1) break;
           s += Math.pow(0.75, h - 1) * mag(k);
         }
         tot += s;
@@ -1650,16 +1657,16 @@ window.rkDiff = function (notes, d) {
           bm = m;
         }
       }
-      n.m = bm;
-      n.cf = bv / (tot / 49 || 1);
+      note.m = bm;
+      note.cf = bv / (tot / 49 || 1);
       if (i % 60 === 59) {
         prog(0.85 + (0.13 * i) / notes.length);
         await idle();
       }
     }
     /* lanes: within a few notes, the highest notes go right and the lowest left; the same note keeps its fret; up stays up */
-    let pl = 2;
-    const out = notes.map((n, i) => {
+    let lastPeak = 2;
+    const out = notes.map((note, i) => {
       let lo2 = 1e9,
         hi2 = -1e9;
       for (let j = Math.max(0, i - 5); j <= Math.min(notes.length - 1, i + 5); j++) {
@@ -1671,27 +1678,28 @@ window.rkDiff = function (notes, d) {
         lo2 = c - 2.5;
         hi2 = c + 2.5;
       }
-      let l = Math.max(0, Math.min(4, Math.round(((n.m - lo2) / (hi2 - lo2)) * 4)));
+      let l = Math.max(0, Math.min(4, Math.round(((note.m - lo2) / (hi2 - lo2)) * 4)));
       if (i) {
         const p = notes[i - 1],
-          d = n.m - p.m;
-        if (d === 0 && n.t - p.t < 1.5) l = pl;
-        else if (d && l !== pl && Math.sign(l - pl) !== Math.sign(d)) l = Math.max(0, Math.min(4, pl + Math.sign(d)));
-        else if (d && l === pl && n.t - p.t < 1) l = Math.max(0, Math.min(4, pl + Math.sign(d)));
+          d = note.m - p.m;
+        if (d === 0 && note.t - p.t < 1.5) l = lastPeak;
+        else if (d && l !== lastPeak && Math.sign(l - lastPeak) !== Math.sign(d))
+          l = Math.max(0, Math.min(4, lastPeak + Math.sign(d)));
+        else if (d && l === lastPeak && note.t - p.t < 1) l = Math.max(0, Math.min(4, lastPeak + Math.sign(d)));
       }
-      pl = l;
-      return { t: +n.t.toFixed(3), l, q: n.q || 16 };
+      lastPeak = l;
+      return { t: +note.t.toFixed(3), l, q: note.q || 16 };
     });
     prog(1);
-    const t0 = (((beats[dph] || 0) % spb) + spb) % spb;
+    const startTime = (((beats[dph] || 0) % spb) + spb) % spb;
     return {
       v: 2,
       bpm: +bpm.toFixed(2),
-      t0: +t0.toFixed(3),
+      t0: +startTime.toFixed(3),
       dur: +useDur.toFixed(2),
       fdur: +dur.toFixed(2),
       notes: out,
-      beats: beats.map(b => +b.toFixed(3)),
+      beats: beats.map(beat => +beat.toFixed(3)),
       dph,
     };
   }

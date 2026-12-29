@@ -1,29 +1,29 @@
 (function () {
-  let el = null;
+  let element = null;
   function up() {
-    const n = document.querySelector('.mtbonepile .mtbonen'),
-      sv = n && n.closest('svg');
-    if (!n || !sv || !sv.getClientRects().length) {
-      if (el) {
-        el.remove();
-        el = null;
+    const box = document.querySelector('.mtbonepile .mtbonen'),
+      sv = box && box.closest('svg');
+    if (!box || !sv || !sv.getClientRects().length) {
+      if (element) {
+        element.remove();
+        element = null;
       }
       return;
     }
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'nrpile';
-      document.body.appendChild(el);
+    if (!element) {
+      element = document.createElement('div');
+      element.id = 'nrpile';
+      document.body.appendChild(element);
     }
     const sb = [...document.querySelectorAll('button')].find(
-        b => /^sort by/i.test((b.textContent || '').trim()) && b.getClientRects().length,
+        element => /^sort by/i.test((element.textContent || '').trim()) && element.getClientRects().length,
       ),
-      r = sv.getBoundingClientRect();
-    el.style.top = (sb ? sb.getBoundingClientRect().top - 46 : Math.max(64, r.bottom - 60)) + 'px';
-    const t = '<i></i><span>Pick-up pile</span><b>' + (n.textContent || '').replace(/[<>&]/g, '') + '</b>';
-    if (el.textShown !== t) {
-      el.textShown = t;
-      el.innerHTML = t;
+      rect = sv.getBoundingClientRect();
+    element.style.top = (sb ? sb.getBoundingClientRect().top - 46 : Math.max(64, rect.bottom - 60)) + 'px';
+    const t = '<i></i><span>Pick-up pile</span><b>' + (box.textContent || '').replace(/[<>&]/g, '') + '</b>';
+    if (element.textShown !== t) {
+      element.textShown = t;
+      element.innerHTML = t;
     }
   }
   setInterval(up, 400);

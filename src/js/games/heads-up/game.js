@@ -1269,8 +1269,8 @@
       return 'Me';
     }
   };
-  let S = null,
-    el = null,
+  let state = null,
+    element = null,
     tmr = 0,
     raf = 0,
     tilt = null;
@@ -1284,19 +1284,19 @@
     stopTilt();
     clearInterval(tmr);
     cancelAnimationFrame(raf);
-    if (el) el.remove();
-    el = null;
-    S = null;
+    if (element) element.remove();
+    element = null;
+    state = null;
     document.documentElement.classList.remove('hu1on');
   }
   function shell() {
-    if (el) return el;
-    el = document.createElement('div');
-    el.className = 'hu1';
-    document.body.appendChild(el);
+    if (element) return element;
+    element = document.createElement('div');
+    element.className = 'hu1';
+    document.body.appendChild(element);
     document.documentElement.classList.add('hu1on');
-    el.addEventListener('click', onClick);
-    return el;
+    element.addEventListener('click', onClick);
+    return element;
   }
   function open() {
     const L = load();
@@ -1306,7 +1306,7 @@
     if (names[0] !== mine) {
       names = [mine, ...names.filter(n => n !== mine)];
     }
-    S = { phase: 'setup', names: names.slice(0, 8), cat: BANK[L.cat] ? L.cat : 'Animals', rounds: L.rounds || 1 };
+    state = { phase: 'setup', names: names.slice(0, 8), cat: BANK[L.cat] ? L.cat : 'Animals', rounds: L.rounds || 1 };
     shell();
     draw();
   }
@@ -1328,199 +1328,199 @@
     Places: ['🗺️', '#2B8A5B', '#6BC79A'],
   };
   const HERO = `<svg viewBox="0 0 100 110" class="huhero"><defs><linearGradient id="hhr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0505F"/><stop offset="1" stop-color="#A50E22"/></linearGradient><linearGradient id="hhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE58A"/><stop offset="1" stop-color="#D9A21E"/></linearGradient></defs><path d="M50 4C24 4 10 22 10 48c0 26 12 46 24 54l16 6 16-6c12-8 24-28 24-54C90 22 76 4 50 4z" fill="url(#hhr)" stroke="#5a0610" stroke-width="3"/><path d="M50 22c-16 0-26 10-26 26 0 6 1 12 3 18l9 22 14 6 14-6 9-22c2-6 3-12 3-18 0-16-10-26-26-26z" fill="url(#hhg)" stroke="#7a5200" stroke-width="2.5"/><path d="M30 50l16 5-2 6-15-4z M70 50l-16 5 2 6 15-4z" fill="#7FF6FF" stroke="#0a6f86" stroke-width="1.5"/><path d="M40 80h20M43 87h14" stroke="#7a5200" stroke-width="3" stroke-linecap="round"/><path d="M28 34c6-8 14-11 22-11" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5" fill="none"/></svg>`;
-  const dk = k => DECK[k] || ['🃏', '#1F8BFF', '#6BB5FF'],
-    ico = k => (k === 'Marvel' ? HERO : `<i>${dk(k)[0]}</i>`);
-  const deckCard = (k, on) => {
-    const [, c, c2] = dk(k);
-    return `<button class="hudk ${on ? 'on' : ''}" style="--c:${c};--c2:${c2}" data-h="cat" data-c="${esc(k)}"><div class="face"><span class="hugloss"></span><div class="oval">${ico(k)}</div><b class="${k.length > 12 ? 'lg' : ''}">${esc(k)}</b></div></button>`;
+  const deckOf = cat => DECK[cat] || ['🃏', '#1F8BFF', '#6BB5FF'],
+    ico = cat => (cat === 'Marvel' ? HERO : `<i>${deckOf(cat)[0]}</i>`);
+  const deckCard = (cat, on) => {
+    const [, c, c2] = deckOf(cat);
+    return `<button class="hudk ${on ? 'on' : ''}" style="--c:${c};--c2:${c2}" data-h="cat" data-c="${esc(cat)}"><div class="face"><span class="hugloss"></span><div class="oval">${ico(cat)}</div><b class="${cat.length > 12 ? 'lg' : ''}">${esc(cat)}</b></div></button>`;
   };
   const COLS = ['#1F6BFF', '#FF2D87', '#22A653', '#F5821F', '#8E44C9', '#16B2C6', '#E5322B', '#F7C51E'];
   const face = (i, big) => {
-    const n = String(S.names[i] || '?');
+    const n = String(state.names[i] || '?');
     return `<span class="hu1f${big ? ' big' : ''}" style="--c:${COLS[i % 8]}">${esc(n.slice(0, 1).toUpperCase())}</span>`;
   };
   const wk = w => {
-    const ws = w.split(/\s+/),
-      mx = Math.max(...ws.map(x => x.length), 1),
+    const parts = w.split(/\s+/),
+      mx = Math.max(...parts.map(part => part.length), 1),
       k1 = Math.min(22, 84 / (0.68 * Math.max(w.length, 1)));
-    return k1 >= 10 ? k1 : Math.min(15, 84 / (0.68 * mx), 27 / ws.length);
+    return k1 >= 10 ? k1 : Math.min(15, 84 / (0.68 * mx), 27 / parts.length);
   };
   function head(inner, rdy) {
-    const [, d, d2] = dk(S.cat);
-    return `<div class="huhead v2 v3 hx4${rdy ? ' rdy' : ''}" style="--d:${d};--d2:${d2}" data-h="tap"><div class="hurot${S.flip ? ' f' : ''}">${inner}</div></div>`;
+    const [, d, d2] = deckOf(state.cat);
+    return `<div class="huhead v2 v3 hx4${rdy ? ' rdy' : ''}" style="--d:${d};--d2:${d2}" data-h="tap"><div class="hurot${state.flip ? ' f' : ''}">${inner}</div></div>`;
   }
   function draw() {
-    if (!el) return;
-    const P = S.phase;
-    el.dataset.ph = P;
-    el.classList.toggle('hu1g', P === 'count' || P === 'act');
-    if (P === 'setup') {
+    if (!element) return;
+    const phase = state.phase;
+    element.dataset.ph = phase;
+    element.classList.toggle('hu1g', phase === 'count' || phase === 'act');
+    if (phase === 'setup') {
       const cats = Object.keys(BANK);
-      el.innerHTML = `<div class="hu1in"><button class="hu1x" data-h="x" aria-label="Close">✕</button><div class="hxph">
+      element.innerHTML = `<div class="hu1in"><button class="hu1x" data-h="x" aria-label="Close">✕</button><div class="hxph">
     <h3>Heads Up</h3><p class="sub">One phone, passed around the room. No TV needed.</p>
-    <div class="hu1box"><div class="hu1lbl">Who's playing?</div>${S.names.map((n, i) => `<div class="hu1prow">${face(i)}<input data-i="${i}" maxlength="14" placeholder="Name" value="${esc(n)}">${S.names.length > 2 ? `<button data-h="rm" data-i="${i}" aria-label="Remove">✕</button>` : ''}</div>`).join('')}
-    ${S.names.length < 8 ? '<button class="hu1add" data-h="add">+ Add a player</button>' : ''}</div>
-    <h3 class="hu1h">Pick a deck</h3><div class="hxmini">${cats.map(c => deckCard(c, c === S.cat)).join('')}</div>
-    <p class="sub">Turns each (60 seconds)</p><div class="hxseg">${[1, 2, 3].map(r => `<button class="${r === S.rounds ? 'on' : ''}" data-h="rd" data-r="${r}">${r}</button>`).join('')}</div>
+    <div class="hu1box"><div class="hu1lbl">Who's playing?</div>${state.names.map((n, i) => `<div class="hu1prow">${face(i)}<input data-i="${i}" maxlength="14" placeholder="Name" value="${esc(n)}">${state.names.length > 2 ? `<button data-h="rm" data-i="${i}" aria-label="Remove">✕</button>` : ''}</div>`).join('')}
+    ${state.names.length < 8 ? '<button class="hu1add" data-h="add">+ Add a player</button>' : ''}</div>
+    <h3 class="hu1h">Pick a deck</h3><div class="hxmini">${cats.map(cat => deckCard(cat, cat === state.cat)).join('')}</div>
+    <p class="sub">Turns each (60 seconds)</p><div class="hxseg">${[1, 2, 3].map(r => `<button class="${r === state.rounds ? 'on' : ''}" data-h="rd" data-r="${r}">${r}</button>`).join('')}</div>
     <button class="hxbtn p" data-h="start">Start</button></div></div>`;
-      el.querySelectorAll('.hu1prow input').forEach(i =>
-        i.addEventListener('input', () => {
-          S.names[+i.dataset.i] = i.value;
-          const f = i.previousElementSibling;
-          if (f) f.textContent = (i.value || '?').slice(0, 1).toUpperCase();
+      element.querySelectorAll('.hu1prow input').forEach(element =>
+        element.addEventListener('input', () => {
+          state.names[+element.dataset.i] = element.value;
+          const sibling = element.previousElementSibling;
+          if (sibling) sibling.textContent = (element.value || '?').slice(0, 1).toUpperCase();
         }),
       );
       return;
     }
-    if (P === 'pass') {
-      const n = S.order[S.turn],
-        [e] = dk(S.cat);
-      el.innerHTML = `<div class="hu1in"><button class="hu1x" data-h="quit" aria-label="Stop">✕</button><div class="hxph hu1mid">
-    <p class="sub">Turn ${S.turn + 1} of ${S.order.length} · ${e} ${esc(S.cat)}</p>
-    <div class="hxcard">${face(n, 1)}<span>Pass the phone to</span><b class="hu1nm">${esc(S.names[n])}</b><span>Hold it sideways on your forehead, screen facing out. Everyone else gives clues, no saying the word!</span></div>
+    if (phase === 'pass') {
+      const n = state.order[state.turn],
+        [e] = deckOf(state.cat);
+      element.innerHTML = `<div class="hu1in"><button class="hu1x" data-h="quit" aria-label="Stop">✕</button><div class="hxph hu1mid">
+    <p class="sub">Turn ${state.turn + 1} of ${state.order.length} · ${e} ${esc(state.cat)}</p>
+    <div class="hxcard">${face(n, 1)}<span>Pass the phone to</span><b class="hu1nm">${esc(state.names[n])}</b><span>Hold it sideways on your forehead, screen facing out. Everyone else gives clues, no saying the word!</span></div>
     <div class="hu1tips"><div><b>⬇️ Tilt down</b><span>Got it</span></div><div><b>⬆️ Tilt up</b><span>Pass</span></div></div>
     <button class="hxbtn p" data-h="ready">I'm ready</button><p class="sub">No tilt? The others tap the right side for Got it, the left side for Pass.</p></div></div>`;
       return;
     }
-    if (P === 'count') {
-      const [e] = dk(S.cat);
-      el.innerHTML = head(
-        `<div class="hdeck">${e} ${esc(S.cat)}</div><div class="hw rd">Place on forehead</div><i class="hucd">${S.cd}</i><div class="hsub">${esc(S.names[S.order[S.turn]])}, hold the phone sideways, screen facing out.</div>`,
+    if (phase === 'count') {
+      const [e] = deckOf(state.cat);
+      element.innerHTML = head(
+        `<div class="hdeck">${e} ${esc(state.cat)}</div><div class="hw rd">Place on forehead</div><i class="hucd">${state.cd}</i><div class="hsub">${esc(state.names[state.order[state.turn]])}, hold the phone sideways, screen facing out.</div>`,
         1,
       );
       return;
     }
-    if (P === 'act') {
-      el.innerHTML = head(
+    if (phase === 'act') {
+      element.innerHTML = head(
         `<div class="htm">1:00</div><div class="hw"></div><div class="hsub">Tilt down: got it · Tilt up: pass</div><div class="hn">0 right</div><div class="hu1fl"></div>`,
       );
       word();
       return;
     }
-    if (P === 'done') {
-      const n = S.order[S.turn],
-        L = S.log,
-        ok = L.filter(x => x.ok).length;
-      el.innerHTML = `<div class="hu1in"><div class="hxph hu1mid"><div class="hxcard">${face(n, 1)}<b>${esc(S.names[n])} got ${ok}!</b><span>${S.turn + 1 < S.order.length ? 'Next up: ' + esc(S.names[S.order[S.turn + 1]]) : 'That was the last turn'}</span></div>
-    <div class="hxrec">${L.map(x => `<span class="${x.ok ? '' : 'x'}">${x.ok ? '✓' : '✗'} ${esc(x.w)}</span>`).join('') || '<span class="x">No cards this time</span>'}</div>
-    <button class="hxbtn p" data-h="next">${S.turn + 1 < S.order.length ? 'Pass to ' + esc(S.names[S.order[S.turn + 1]]) : 'See who won'}</button></div></div>`;
+    if (phase === 'done') {
+      const n = state.order[state.turn],
+        log = state.log,
+        count = log.filter(x => x.ok).length;
+      element.innerHTML = `<div class="hu1in"><div class="hxph hu1mid"><div class="hxcard">${face(n, 1)}<b>${esc(state.names[n])} got ${count}!</b><span>${state.turn + 1 < state.order.length ? 'Next up: ' + esc(state.names[state.order[state.turn + 1]]) : 'That was the last turn'}</span></div>
+    <div class="hxrec">${log.map(x => `<span class="${x.ok ? '' : 'x'}">${x.ok ? '✓' : '✗'} ${esc(x.w)}</span>`).join('') || '<span class="x">No cards this time</span>'}</div>
+    <button class="hxbtn p" data-h="next">${state.turn + 1 < state.order.length ? 'Pass to ' + esc(state.names[state.order[state.turn + 1]]) : 'See who won'}</button></div></div>`;
       return;
     }
-    if (P === 'end') {
-      const r = S.names.map((n, i) => ({ n, i, s: S.score[i] })).sort((a, b) => b.s - a.s),
+    if (phase === 'end') {
+      const r = state.names.map((n, i) => ({ n, i, s: state.score[i] })).sort((a, b) => b.s - a.s),
         top = r[0].s,
         tie = r.filter(x => x.s === top).length > 1;
-      el.innerHTML = `<div class="hu1in"><div class="hxph hu1mid"><div class="hu1crown">${tie ? '🤝' : '👑'}</div><div class="hxcard">${tie ? '' : face(r[0].i, 1)}<b>${tie ? 'It’s a tie!' : esc(r[0].n) + ' won!'}</b><span class="big">${top}</span><span>${top === 1 ? 'card' : 'cards'}</span></div>
+      element.innerHTML = `<div class="hu1in"><div class="hxph hu1mid"><div class="hu1crown">${tie ? '🤝' : '👑'}</div><div class="hxcard">${tie ? '' : face(r[0].i, 1)}<b>${tie ? 'It’s a tie!' : esc(r[0].n) + ' won!'}</b><span class="big">${top}</span><span>${top === 1 ? 'card' : 'cards'}</span></div>
     <div class="hu1rank">${r.map((x, k) => `<div class="${x.s === top ? 'top' : ''}"><em>${k + 1}</em>${face(x.i)}<b>${esc(x.n)}</b><strong>${x.s}</strong></div>`).join('')}</div>
     <button class="hxbtn p" data-h="again">Play again</button><button class="hu1lnk" data-h="x">Done</button></div></div>`;
       return;
     }
   }
   function rot() {
-    const p = el && el.querySelector('.hurot');
-    if (p) p.classList.toggle('f', !!S.flip);
+    const p = element && element.querySelector('.hurot');
+    if (p) p.classList.toggle('f', !!state.flip);
   }
   /* game */
-  function onClick(e) {
-    const b = e.target.closest('[data-h]');
-    if (!b) return;
-    const h = b.dataset.h;
-    if (h === 'x') {
+  function onClick(event) {
+    const button = event.target.closest('[data-h]');
+    if (!button) return;
+    const height = button.dataset.h;
+    if (height === 'x') {
       sfx('tap');
       close();
       return;
     }
-    if (h === 'quit') {
+    if (height === 'quit') {
       sfx('tap');
-      S.phase = 'setup';
+      state.phase = 'setup';
       draw();
       return;
     }
-    if (h === 'add') {
-      S.names.push('');
+    if (height === 'add') {
+      state.names.push('');
       sfx('tap');
       draw();
-      const ins = el.querySelectorAll('.hu1prow input');
+      const ins = element.querySelectorAll('.hu1prow input');
       if (ins.length) ins[ins.length - 1].focus();
       return;
     }
-    if (h === 'rm') {
-      S.names.splice(+b.dataset.i, 1);
+    if (height === 'rm') {
+      state.names.splice(+button.dataset.i, 1);
       sfx('tap');
       draw();
       return;
     }
-    if (h === 'cat') {
-      S.cat = b.dataset.c;
+    if (height === 'cat') {
+      state.cat = button.dataset.c;
       sfx('tap');
       draw();
       return;
     }
-    if (h === 'rd') {
-      S.rounds = +b.dataset.r;
+    if (height === 'rd') {
+      state.rounds = +button.dataset.r;
       sfx('tap');
       draw();
       return;
     }
-    if (h === 'start') {
+    if (height === 'start') {
       start();
       return;
     }
-    if (h === 'ready') {
+    if (height === 'ready') {
       askTilt().then(countdown);
       return;
     }
-    if (h === 'tap') {
-      if (S.phase !== 'act' || S.lock) return;
-      const x = e.clientX,
-        y = e.clientY;
-      let right = x > innerWidth / 2;
-      if (innerHeight > innerWidth) right = S.flip ? y < innerHeight / 2 : y > innerHeight / 2;
+    if (height === 'tap') {
+      if (state.phase !== 'act' || state.lock) return;
+      const clientX = event.clientX,
+        clientY = event.clientY;
+      let right = clientX > innerWidth / 2;
+      if (innerHeight > innerWidth) right = state.flip ? clientY < innerHeight / 2 : clientY > innerHeight / 2;
       mark(right);
       return;
     }
-    if (h === 'next') {
-      S.turn++;
-      if (S.turn >= S.order.length) {
+    if (height === 'next') {
+      state.turn++;
+      if (state.turn >= state.order.length) {
         finish();
         return;
       }
-      S.phase = 'pass';
+      state.phase = 'pass';
       sfx('tap');
       draw();
       return;
     }
-    if (h === 'again') {
+    if (height === 'again') {
       sfx('tap');
       start();
       return;
     }
   }
   function start() {
-    const nm = S.names.map(n => String(n || '').trim()).map((n, i) => n || 'Player ' + (i + 1));
+    const nm = state.names.map(n => String(n || '').trim()).map((n, i) => n || 'Player ' + (i + 1));
     if (nm.length < 2) {
       toast('Heads Up needs at least 2 players.');
       return;
     }
-    S.names = nm;
-    save({ names: nm, cat: S.cat, rounds: S.rounds });
+    state.names = nm;
+    save({ names: nm, cat: state.cat, rounds: state.rounds });
     const P = nm.map((_, i) => i);
-    S.order = [];
-    for (let r = 0; r < S.rounds; r++) S.order.push(...P);
-    S.turn = 0;
-    S.score = nm.map(() => 0);
-    S.began = Date.now();
-    S.seen = new Set(load().seen || []);
-    S.deck = deck();
-    S.phase = 'pass';
+    state.order = [];
+    for (let r = 0; r < state.rounds; r++) state.order.push(...P);
+    state.turn = 0;
+    state.score = nm.map(() => 0);
+    state.began = Date.now();
+    state.seen = new Set(load().seen || []);
+    state.deck = deck();
+    state.phase = 'pass';
     sfx('start');
     draw();
   }
   function deck() {
-    let w = (BANK[S.cat] || []).filter(x => !S.seen.has(x));
+    let w = (BANK[state.cat] || []).filter(x => !state.seen.has(x));
     if (w.length < 15) {
-      (BANK[S.cat] || []).forEach(x => S.seen.delete(x));
-      w = (BANK[S.cat] || []).slice();
+      (BANK[state.cat] || []).forEach(x => state.seen.delete(x));
+      w = (BANK[state.cat] || []).slice();
     }
     for (let i = w.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -1529,28 +1529,28 @@
     return w;
   }
   function word() {
-    if (!S.deck.length) S.deck = deck();
-    S.cur = S.deck.pop();
-    S.seen.add(S.cur);
-    const w = el.querySelector('.hurot .hw');
-    if (w) {
-      w.textContent = S.cur;
-      w.style.setProperty('--k', wk(S.cur).toFixed(1));
+    if (!state.deck.length) state.deck = deck();
+    state.cur = state.deck.pop();
+    state.seen.add(state.cur);
+    const box = element.querySelector('.hurot .hw');
+    if (box) {
+      box.textContent = state.cur;
+      box.style.setProperty('--k', wk(state.cur).toFixed(1));
     }
-    const n = el.querySelector('.hurot .hn');
-    if (n) n.textContent = S.score[S.order[S.turn]] + ' right';
+    const n = element.querySelector('.hurot .hn');
+    if (n) n.textContent = state.score[state.order[state.turn]] + ' right';
   }
   function countdown() {
-    S.phase = 'count';
-    S.cd = 3;
-    S.flip = false;
+    state.phase = 'count';
+    state.cd = 3;
+    state.flip = false;
     draw();
     sfx('tap');
     clearInterval(tmr);
     tmr = setInterval(() => {
-      if (!S) return;
-      S.cd--;
-      if (S.cd <= 0) {
+      if (!state) return;
+      state.cd--;
+      if (state.cd <= 0) {
         clearInterval(tmr);
         go();
         return;
@@ -1560,11 +1560,11 @@
     }, 1000);
   }
   function go() {
-    S.phase = 'act';
-    S.log = [];
-    S.end = performance.now() + ROUND * 1000 * 1;
-    S.lock = false;
-    S.need0 = true;
+    state.phase = 'act';
+    state.log = [];
+    state.end = performance.now() + ROUND * 1000 * 1;
+    state.lock = false;
+    state.need0 = true;
     draw();
     sfx('ding');
     loop();
@@ -1572,15 +1572,15 @@
   function loop() {
     cancelAnimationFrame(raf);
     const f = () => {
-      if (!S || S.phase !== 'act') return;
+      if (!state || state.phase !== 'act') return;
       PhoneWheel.stayAwake(); // on the forehead nobody touches the screen, so the phone would go dark
-      const left = Math.max(0, S.end - performance.now()),
+      const left = Math.max(0, state.end - performance.now()),
         sec = Math.ceil(left / 1000);
-      const t = el.querySelector('.hurot .htm'),
+      const box = element.querySelector('.hurot .htm'),
         tx = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-      if (t && t.textContent !== tx) {
-        t.textContent = tx;
-        t.classList.toggle('low', sec <= 10);
+      if (box && box.textContent !== tx) {
+        box.textContent = tx;
+        box.classList.toggle('low', sec <= 10);
         if (sec <= 5 && sec > 0) sfx('tap');
       }
       if (left <= 0) {
@@ -1592,42 +1592,42 @@
     raf = requestAnimationFrame(f);
   }
   function mark(ok) {
-    if (!S || S.phase !== 'act' || S.lock) return;
-    S.lock = true;
-    S.log.push({ w: S.cur, ok });
-    if (ok) S.score[S.order[S.turn]]++;
+    if (!state || state.phase !== 'act' || state.lock) return;
+    state.lock = true;
+    state.log.push({ w: state.cur, ok });
+    if (ok) state.score[state.order[state.turn]]++;
     sfx(ok ? 'ding' : 'lose');
-    const fl = el.querySelector('.hu1fl');
-    if (fl) {
-      const n = S.score[S.order[S.turn]];
-      fl.outerHTML = `<div class="hu1fl huflash ${ok ? 'ok' : 'no'}"><b>${ok ? 'CORRECT!' : 'PASS'}</b><span>${esc(S.cur)} · ${n} right</span></div>`;
+    const box = element.querySelector('.hu1fl');
+    if (box) {
+      const n = state.score[state.order[state.turn]];
+      box.outerHTML = `<div class="hu1fl huflash ${ok ? 'ok' : 'no'}"><b>${ok ? 'CORRECT!' : 'PASS'}</b><span>${esc(state.cur)} · ${n} right</span></div>`;
     }
     setTimeout(() => {
-      if (!S || S.phase !== 'act') return;
-      const fl = el.querySelector('.hu1fl');
-      if (fl) fl.outerHTML = '<div class="hu1fl"></div>';
+      if (!state || state.phase !== 'act') return;
+      const box = element.querySelector('.hu1fl');
+      if (box) box.outerHTML = '<div class="hu1fl"></div>';
       word();
-      S.lock = false;
-      S.need0 = true;
+      state.lock = false;
+      state.need0 = true;
     }, 800);
   }
   function timeUp() {
-    S.phase = 'done';
-    save({ seen: [...S.seen].slice(-400) });
+    state.phase = 'done';
+    save({ seen: [...state.seen].slice(-400) });
     sfx('win');
     draw();
   }
   function finish() {
-    S.phase = 'end';
+    state.phase = 'end';
     draw();
     sfx('win');
     pay();
   }
   /* tilt: the screen's up/down facing = cos(beta)*cos(gamma) (1 = facing the ceiling, -1 = the floor) */
   function askTilt() {
-    const D = window.DeviceOrientationEvent;
-    if (D && typeof D.requestPermission === 'function') {
-      return D.requestPermission().then(
+    const deviceOrientationEvent = window.DeviceOrientationEvent;
+    if (deviceOrientationEvent && typeof deviceOrientationEvent.requestPermission === 'function') {
+      return deviceOrientationEvent.requestPermission().then(
         () => startTilt(),
         () => startTilt(),
       );
@@ -1638,22 +1638,22 @@
   function startTilt() {
     stopTilt();
     tilt = e => {
-      if (e.beta == null || e.gamma == null || !S) return;
+      if (e.beta == null || e.gamma == null || !state) return;
       const r = Math.PI / 180,
         v = Math.cos(e.beta * r) * Math.cos(e.gamma * r);
-      if (S.phase === 'count' || S.phase === 'act') {
+      if (state.phase === 'count' || state.phase === 'act') {
         const port = innerHeight > innerWidth;
         if (port && Math.abs(e.gamma) > 50) {
           const fl = e.gamma > 0;
-          if (fl !== S.flip) {
-            S.flip = fl;
+          if (fl !== state.flip) {
+            state.flip = fl;
             rot();
           }
         }
       }
-      if (S.phase !== 'act' || S.lock) return;
-      if (S.need0) {
-        if (Math.abs(v) < 0.35) S.need0 = false;
+      if (state.phase !== 'act' || state.lock) return;
+      if (state.need0) {
+        if (Math.abs(v) < 0.35) state.need0 = false;
         return;
       }
       if (v < -0.6) mark(true);
@@ -1681,13 +1681,13 @@
                 }),
               }),
             };
-      let rs = Saved.get('gn2-real-me');
-      if (me === 'p1' || me === 'p2') rs = me;
-      if (rs !== 'p1' && rs !== 'p2') return;
-      const top = Math.max(...S.score),
-        tie = S.score.filter(x => x === top).length > 1,
-        t = Date.now();
-      const w = S.score[0] === top ? (tie ? 'tie' : rs) : 'other';
+      let realSeat = Saved.get('gn2-real-me');
+      if (me === 'p1' || me === 'p2') realSeat = me;
+      if (realSeat !== 'p1' && realSeat !== 'p2') return;
+      const top = Math.max(...state.score),
+        tie = state.score.filter(x => x === top).length > 1,
+        now = Date.now();
+      const w = state.score[0] === top ? (tie ? 'tie' : realSeat) : 'other';
       const doc = {
         type: 'tv-headsup',
         tv: true,
@@ -1695,15 +1695,15 @@
         title: 'Heads Up (one phone)',
         status: 'done',
         winner: w,
-        pl: [rs],
-        n: S.names.length,
-        createdAt: S.began || t,
-        finishedAt: t,
-        updatedAt: t,
-        res: { [rs]: { score: S.score[0] } },
+        pl: [realSeat],
+        n: state.names.length,
+        createdAt: state.began || now,
+        finishedAt: now,
+        updatedAt: now,
+        res: { [realSeat]: { score: state.score[0] } },
       };
       D.collection('games')
-        .doc('hu1-' + t.toString(36))
+        .doc('hu1-' + now.toString(36))
         .set(doc)
         .then(
           () => {
@@ -1711,12 +1711,12 @@
           },
           e => console.warn('hu1 pay', e && e.message),
         );
-    } catch (e) {
-      console.warn('hu1 pay', e && e.message);
+    } catch (error) {
+      console.warn('hu1 pay', error && error.message);
     }
   }
   addEventListener('resize', () => {
-    if (S && (S.phase === 'act' || S.phase === 'count')) rot();
+    if (state && (state.phase === 'act' || state.phase === 'count')) rot();
   });
   window.HeadsUpSheet = { open, close, _mark: mark };
 })();

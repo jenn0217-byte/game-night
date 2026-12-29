@@ -1,19 +1,19 @@
 /* one sheet for every choice */
-function lifeOfferSheet(g, flip) {
-  const o = g.offer,
-    pl = g.pl[me],
+function lifeOfferSheet(game, flip) {
+  const offer = game.offer,
+    myPlayer = game.pl[me],
     opp = other(me),
-    ov = g.pl[opp];
+    ov = game.pl[opp];
   const money = (lab, v, cls) =>
     `<span class="lpval ${cls || ''}"><small>${lab}</small><em>${lifeMoney(v)}</em></span>`;
   const wrap = (h, cards, n, extra) =>
-    `<div class="gp-sheet lpsheet"><h3>${h}</h3>${lifeRecap(g)}<div class="lpkards${n}">${cards}</div>${extra || ''}</div>`;
-  if (o.k === 'career') {
-    if (Array.isArray(o.o[0])) {
-      const deg = pl.path === 'college';
+    `<div class="gp-sheet lpsheet"><h3>${h}</h3>${lifeRecap(game)}<div class="lpkards${n}">${cards}</div>${extra || ''}</div>`;
+  if (offer.k === 'career') {
+    if (Array.isArray(offer.o[0])) {
+      const deg = myPlayer.path === 'college';
       return wrap(
         deg ? 'Graduation! Pick a career' : 'Pick a career',
-        o.o
+        offer.o
           .map((c, i) =>
             lifeCard(
               'career',
@@ -29,8 +29,8 @@ function lifeOfferSheet(g, flip) {
       );
     }
     return wrap(
-      LIFE_WHY[o.why] || 'Pick a career',
-      o.o
+      LIFE_WHY[offer.why] || 'Pick a career',
+      offer.o
         .map((j, i) =>
           lifeCard(
             'career',
@@ -45,15 +45,15 @@ function lifeOfferSheet(g, flip) {
       3,
     );
   }
-  if (o.k === 'salary')
+  if (offer.k === 'salary')
     return wrap(
       `Pick your salary`,
-      o.o
+      offer.o
         .map((s, i) =>
           lifeCard(
             'salary',
             i,
-            '💵'.repeat(1 + o.o.filter(x => x < s).length),
+            '💵'.repeat(1 + offer.o.filter(x => x < s).length),
             '',
             `${money('Salary', s)}<span class="lpln">Taxes ${lifeMoney(lifeTax({ career: ['', s] }))}</span>`,
             flip,
@@ -61,12 +61,12 @@ function lifeOfferSheet(g, flip) {
         )
         .join(''),
       3,
-      `<p class="lpsub">${esc(o.job)} · paid on every Pay Day</p>`,
+      `<p class="lpsub">${esc(offer.job)} · paid on every Pay Day</p>`,
     );
-  if (o.k === 'house')
+  if (offer.k === 'house')
     return wrap(
       'Buy a house?',
-      o.o
+      offer.o
         .map((h, i) =>
           lifeCard(
             'house',
@@ -81,8 +81,8 @@ function lifeOfferSheet(g, flip) {
       2,
       '<button class="btn ghost" data-act="life-pick" data-i="-1">Keep renting</button>',
     );
-  if (o.k === 'night')
-    return pl.path !== 'college'
+  if (offer.k === 'night')
+    return myPlayer.path !== 'college'
       ? wrap(
           'Trade school?',
           lifeCard(
@@ -98,7 +98,7 @@ function lifeOfferSheet(g, flip) {
               1,
               '💼',
               'Keep your job',
-              `<span class="lpln">Stay a ${esc(pl.career ? pl.career[0] : '')}</span>`,
+              `<span class="lpln">Stay a ${esc(myPlayer.career ? myPlayer.career[0] : '')}</span>`,
               flip,
             ),
           2,
@@ -118,12 +118,12 @@ function lifeOfferSheet(g, flip) {
               1,
               '💼',
               'Keep your job',
-              `<span class="lpln">Stay a ${esc(pl.career ? pl.career[0] : '')}</span>`,
+              `<span class="lpln">Stay a ${esc(myPlayer.career ? myPlayer.career[0] : '')}</span>`,
               flip,
             ),
           2,
         );
-  if (o.k === 'retire') {
+  if (offer.k === 'retire') {
     const less = ov.retired ? '' : ` (${esc(nameOf(opp))} is still playing)`;
     return wrap(
       'Where will you retire?',
@@ -144,7 +144,7 @@ function lifeOfferSheet(g, flip) {
           flip,
         ),
       2,
-      `<p class="lpsub">You have ${lifeMoney(pl.cash)}${less}</p>`,
+      `<p class="lpsub">You have ${lifeMoney(myPlayer.cash)}${less}</p>`,
     );
   }
   return '';
@@ -153,27 +153,27 @@ function lifeOfferSheet(g, flip) {
  * a player's card: career, salary, house, and every Life tile by name (values stay hidden until both
  * retire, like the real game)
  */
-function lifeTilesSheet(g, p) {
-  const v = g.pl[p],
+function lifeTilesSheet(game, p) {
+  const player = game.pl[p],
     mine = p === me,
-    names = lifeTileNames(v.tiles),
-    show = g.status !== 'active';
+    names = lifeTileNames(player.tiles),
+    show = game.status !== 'active';
   const who = mine ? 'Your' : esc(nameOf(p)) + '’s';
   const rows = names
     .map(
       (n, k) =>
-        `<li><i class="lptn-i">⭐</i><strong>${esc(n)}</strong><i class="lptn-v">${show ? lifeMoney(v.tiles[k]) : '?'}</i></li>`,
+        `<li><i class="lptn-i">⭐</i><strong>${esc(n)}</strong><i class="lptn-v">${show ? lifeMoney(player.tiles[k]) : '?'}</i></li>`,
     )
     .join('');
   return `<button class="wi-dim lpdim" data-act="life-tiles-x" aria-label="Close"></button><div class="gp-sheet lptiles"><h3>${who} life so far</h3>
-    <div class="lptn-sum"><p>${v.career ? `${LIFE_ICON[v.career[0]] || '💼'} ${esc(v.career[0])} · ${lifeMoney(v.career[1])} a year` : v.path === 'college' ? '🎓 In college' : 'No career yet'}</p><p>${v.house ? `${LIFE_ICON[v.house.n] || '🏠'} ${esc(v.house.n)} · bought for ${lifeMoney(v.house.buy)}` : '🏠 Renting'}</p><p>💵 ${lifeMoney(v.cash)} cash${v.loans ? ` · ${lifeMoney(v.loans)} in loans` : ''}</p></div>
+    <div class="lptn-sum"><p>${player.career ? `${LIFE_ICON[player.career[0]] || '💼'} ${esc(player.career[0])} · ${lifeMoney(player.career[1])} a year` : player.path === 'college' ? '🎓 In college' : 'No career yet'}</p><p>${player.house ? `${LIFE_ICON[player.house.n] || '🏠'} ${esc(player.house.n)} · bought for ${lifeMoney(player.house.buy)}` : '🏠 Renting'}</p><p>💵 ${lifeMoney(player.cash)} cash${player.loans ? ` · ${lifeMoney(player.loans)} in loans` : ''}</p></div>
     <h4>Life tiles (${names.length})</h4>${rows ? `<ul class="lptn">${rows}</ul>` : '<p class="sub">No Life tiles yet. Land on blue Life spaces, get married, have babies.</p>'}
     ${show ? '' : '<p class="sub">Each tile is worth $50,000 to $250,000. Values are revealed when you both retire.</p>'}<button class="btn" data-act="life-tiles-x">Done</button></div>`;
 }
 /* buy at the start of your turn: stock and insurance */
-function lifeShopSheet(g) {
-  const v = g.pl[me],
-    ov = g.pl[other(me)],
+function lifeShopSheet(game) {
+  const v = game.pl[me],
+    ov = game.pl[other(me)],
     sel = ui.g.lpStockPick;
   const stock = v.stock
     ? `<div class="lpshop-row"><span class="lpshop-ico">📈</span><div><b>Your lucky number: ${v.stock}</b><small>Every time either of you spins ${v.stock}, you get $10,000.</small></div></div>`
@@ -194,29 +194,29 @@ function lifeShopSheet(g) {
   return `<button class="wi-dim lpdim" data-act="life-shop-x" aria-label="Close"></button><div class="gp-sheet lpsheet lpshop"><h3>Before you spin</h3>${stock}${ins('car', '🚗', 'Car insurance', 10, 'Covers Flat tire and Car accident', v.carIns)}${v.house ? ins('home', '🏠', 'Home insurance', lifeHomeIns(v.house), 'Covers Tornado damage and Roof leaks', v.homeIns) : ''}<button class="btn" data-act="life-shop-x">Done</button></div>`;
 }
 /* the end: Millionaire Estates and Countryside Acres */
-function lifeFinish(pl) {
-  const E = P.filter(q => pl[q].home2 === 'estates'),
+function lifeFinish(players) {
+  const E = P.filter(q => players[q].home2 === 'estates'),
     notes = {};
   if (E.length === 2) {
-    if (pl.p1.cash !== pl.p2.cash) {
-      const w = pl.p1.cash > pl.p2.cash ? 'p1' : 'p2';
-      pl[w].tiles = [...(pl[w].tiles || []), ...shuffle(LIFE_TILES).slice(0, 4)];
+    if (players.p1.cash !== players.p2.cash) {
+      const w = players.p1.cash > players.p2.cash ? 'p1' : 'p2';
+      players[w].tiles = [...(players[w].tiles || []), ...shuffle(LIFE_TILES).slice(0, 4)];
       notes[w] = 'Richest at Millionaire Estates: +4 Life tiles';
     }
   } else if (E.length === 1) {
     const q = E[0],
-      o = other(q);
-    if (pl[q].cash > pl[o].cash) {
-      pl[q].tiles = [...(pl[q].tiles || []), ...shuffle(LIFE_TILES).slice(0, 4)];
+      opponent = other(q);
+    if (players[q].cash > players[opponent].cash) {
+      players[q].tiles = [...(players[q].tiles || []), ...shuffle(LIFE_TILES).slice(0, 4)];
       notes[q] = 'Millionaire Estates paid off: +4 Life tiles';
     } else {
-      const t = (pl[q].tiles || []).slice().sort((a, b) => b - a),
+      const t = (players[q].tiles || []).slice().sort((a, b) => b - a),
         give = t.slice(0, 2);
-      pl[q].tiles = t.slice(2);
-      pl[o].tiles = [...(pl[o].tiles || []), ...give];
+      players[q].tiles = t.slice(2);
+      players[opponent].tiles = [...(players[opponent].tiles || []), ...give];
       notes[q] = `Millionaire Estates gamble lost: gave ${give.length} Life tile${give.length === 1 ? '' : 's'}`;
       if (give.length)
-        notes[o] = `Got ${give.length} Life tile${give.length === 1 ? '' : 's'} from Millionaire Estates`;
+        notes[opponent] = `Got ${give.length} Life tile${give.length === 1 ? '' : 's'} from Millionaire Estates`;
     }
   }
   return notes;

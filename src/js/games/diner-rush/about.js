@@ -11,7 +11,7 @@ arcDefine('diner', {
 
 /* Diner Rush: Diner Dash */
 (() => {
-  const D = ARC.diner;
-  if (!D || !(window.GameArt || {}).bg_diner) return;
-  D.hud = S => `${Math.max(0, Math.ceil(S.T - S.t))}s`;
+  const diner = ARC.diner;
+  if (!diner || !(window.GameArt || {}).bg_diner) return;
+  diner.hud = state => `${Math.max(0, Math.ceil(state.T - state.t))}s`;
 })();

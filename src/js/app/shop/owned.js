@@ -13,31 +13,31 @@ const isPrac = () => {
 const LK = () => 'gn-shop-' + meId(),
   SK = () => 'gn-shop-seen-' + meId();
 function load() {
-  const c = (window.chars || {})[meId()];
-  const s1 = (c && c.shop) || null;
+  const char = (window.chars || {})[meId()];
+  const shop = (char && char.shop) || null;
   let s2 = Saved.json(LK(), null);
-  const own = [...new Set([...((s1 && s1.own) || []), ...((s2 && s2.own) || [])])].filter(
+  const own = [...new Set([...((shop && shop.own) || []), ...((s2 && s2.own) || [])])].filter(
     id => BY[id] && BY[id].price > 0,
   );
-  const wear = { ...((s2 && s2.wear) || {}), ...((s1 && s1.wear) || {}) };
-  const gcol = { ...((s2 && s2.gcol) || {}), ...((s1 && s1.gcol) || {}) };
+  const wear = { ...((s2 && s2.wear) || {}), ...((shop && shop.wear) || {}) };
+  const gcol = { ...((s2 && s2.gcol) || {}), ...((shop && shop.gcol) || {}) };
   return { own, wear, gcol };
 }
 function save(s, ch) {
   Saved.set(LK(), JSON.stringify(s));
   /* only onto a character that already exists, so the welcome / make-your-character steps still run for new players */
   attempt(() => {
-    const c = (window.chars || {})[meId()];
-    if (c && !isPrac()) store.setChar(meId(), { ...c, ...(ch || {}), shop: s });
+    const char = (window.chars || {})[meId()];
+    if (char && !isPrac()) store.setChar(meId(), { ...char, ...(ch || {}), shop: s });
   });
   /* the character maker is open: keep its copy in step so its Save can't undo a purchase */
   attempt(() => {
-    const E = CH.editing();
-    if (E && E.d && document.getElementById('chx')) {
-      E.d.shop = s;
+    const editor = CH.editing();
+    if (editor && editor.d && document.getElementById('chx')) {
+      editor.d.shop = s;
       if (ch) {
-        Object.assign(E.d, ch);
-        E.dirty = true;
+        Object.assign(editor.d, ch);
+        editor.dirty = true;
       }
       CH.paint();
     }
@@ -54,15 +54,15 @@ function myLook() {
   }
 }
 function onMe(i) {
-  const c = myLook();
-  return !!c && (c[i.look.k] || 0) === i.look.v;
+  const look = myLook();
+  return !!look && (look[i.look.k] || 0) === i.look.v;
 }
 function spent(s) {
   return s.own.reduce((t, id) => t + (BY[id] ? BY[id].price : 0), 0);
 }
 function left() {
-  const s = load();
-  return Math.max(0, W.coins() - spent(s));
+  const saved = load();
+  return Math.max(0, W.coins() - spent(saved));
 }
 function lvNow() {
   try {
@@ -71,14 +71,19 @@ function lvNow() {
     return 1;
   }
 }
-function req(i) {
-  if (!i.un) return null;
-  if (i.un.lv) {
+function req(shopItem) {
+  if (!shopItem.un) return null;
+  if (shopItem.un.lv) {
     const L = lvNow();
-    return { ok: L >= i.un.lv, txt: `Reach level ${i.un.lv}`, cur: Math.min(L, i.un.lv), max: i.un.lv };
+    return {
+      ok: L >= shopItem.un.lv,
+      txt: `Reach level ${shopItem.un.lv}`,
+      cur: Math.min(L, shopItem.un.lv),
+      max: shopItem.un.lv,
+    };
   }
   const a = W.achCalc();
-  const q = a && a.list ? a.list.find(x => x.id === i.un.a) : null;
+  const q = a && a.list ? a.list.find(x => x.id === shopItem.un.a) : null;
   if (!q) return { ok: false, txt: 'Earn an achievement', cur: 0, max: 1 };
   return {
     ok: q.ok,
@@ -114,21 +119,24 @@ window.ownsItem = id => {
 };
 /* bought game items for the 'Your gear' row on game sheets */
 window.GearRow = {
-  list: g => {
-    const s = load();
-    return IT.filter(i => i.kind === 'game' && i.look.g === g && has(i, s)).map(i => ({ id: i.id, name: i.name }));
+  list: game => {
+    const saved = load();
+    return IT.filter(i => i.kind === 'game' && i.look.g === game && has(i, saved)).map(i => ({
+      id: i.id,
+      name: i.name,
+    }));
   },
   cur: g => {
-    const s = load(),
-      id = (s.wear || {})['g-' + g],
+    const saved = load(),
+      id = (saved.wear || {})['g-' + g],
       i = id && BY[id];
-    return i && has(i, s) ? id : '';
+    return i && has(i, saved) ? id : '';
   },
   set: (g, id) => {
-    const s = load();
-    s.wear = s.wear || {};
-    s.wear['g-' + g] = id || '';
-    save(s);
+    const saved = load();
+    saved.wear = saved.wear || {};
+    saved.wear['g-' + g] = id || '';
+    save(saved);
   },
   pic: (id, size) => {
     const k = gi3Pick(id);

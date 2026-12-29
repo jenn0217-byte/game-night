@@ -19,13 +19,13 @@
     extras: '<path d="M12 3.5l2.3 5.2 5.2 2.3-5.2 2.3L12 18.5l-2.3-5.2-5.2-2.3 5.2-2.3z"/><path d="M19 17v4M17 19h4"/>',
   };
   function go() {
-    for (const b of document.querySelectorAll('.chtabs.maker-tabs .chtab')) {
-      if (b.querySelector('svg.tab-icon')) continue;
-      const k = b.dataset.makerTab;
-      if (!P[k]) continue;
-      b.insertAdjacentHTML(
+    for (const element of document.querySelectorAll('.chtabs.maker-tabs .chtab')) {
+      if (element.querySelector('svg.tab-icon')) continue;
+      const makerTab = element.dataset.makerTab;
+      if (!P[makerTab]) continue;
+      element.insertAdjacentHTML(
         'afterbegin',
-        '<svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>',
+        '<svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">' + P[makerTab] + '</svg>',
       );
     }
   }

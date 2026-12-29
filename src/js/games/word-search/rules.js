@@ -1,18 +1,20 @@
 /* Word Search rules and flow */
 (() => {
   const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {});
-  const gated = (WordSearchStart.gated = g => !!g && g.mode !== 'speed' && (g.timer > 0 || !!g.gate));
-  window.wsGoAt = g =>
-    g && g.mode !== 'speed' ? g.startAt || (g.timer > 0 && g.endsAt ? g.endsAt - g.timer * 1000 : 0) : 0;
-  const startPatch = (WordSearchStart.startPatch = (g, at) =>
-    g.timer > 0 ? { startAt: at, endsAt: at + g.timer * 1000 } : { startAt: at });
-  WordSearchStart.waiting = g => gated(g) && !wsGoAt(g);
+  const gated = (WordSearchStart.gated = game => !!game && game.mode !== 'speed' && (game.timer > 0 || !!game.gate));
+  window.wsGoAt = game =>
+    game && game.mode !== 'speed'
+      ? game.startAt || (game.timer > 0 && game.endsAt ? game.endsAt - game.timer * 1000 : 0)
+      : 0;
+  const startPatch = (WordSearchStart.startPatch = (game, at) =>
+    game.timer > 0 ? { startAt: at, endsAt: at + game.timer * 1000 } : { startAt: at });
+  WordSearchStart.waiting = game => gated(game) && !wsGoAt(game);
 
   /* who owns a word: the earliest claim; a claim stamped at or after the bell never counts */
-  wsF = function (g) {
-    const f = { ...(g.found || {}) },
-      ft = g.ft || {},
-      lim = g.mode !== 'speed' && g.timer > 0 && g.endsAt ? g.endsAt : 0;
+  wsF = function (game) {
+    const f = { ...(game.found || {}) },
+      ft = game.ft || {},
+      lim = game.mode !== 'speed' && game.timer > 0 && game.endsAt ? game.endsAt : 0;
     for (const w in f) if (f[w] !== 'p1' && f[w] !== 'p2') delete f[w];
     for (const w in ft) {
       const all = Object.entries(ft[w] || {}).filter(([p, t]) => t),
@@ -25,34 +27,35 @@
     return f;
   };
   /* the end: only from the merged doc, never for a resigned game, corrected when a late claim changes the count */
-  wsEndPatch = function (g) {
-    if (!g || g.resigned) return null;
-    if (g.status === 'done') {
-      if (g.mode === 'speed' || !g.ft) return null;
-      const w = wsWinner(wsCounts(g));
-      return w !== g.winner ? { winner: w } : null;
+  wsEndPatch = function (game) {
+    if (!game || game.resigned) return null;
+    if (game.status === 'done') {
+      if (game.mode === 'speed' || !game.ft) return null;
+      const w = wsWinner(wsCounts(game));
+      return w !== game.winner ? { winner: w } : null;
     }
-    if (g.status !== 'active') return null;
-    if (g.mode === 'speed') {
-      const t = g.times || {},
-        a = t.p1 || {},
-        b = t.p2 || {};
+    if (game.status !== 'active') return null;
+    if (game.mode === 'speed') {
+      const times = game.times || {},
+        a = times.p1 || {},
+        b = times.p2 || {};
       if (!(a.start && a.end && b.start && b.end)) return null;
       const da = a.end - a.start,
         db = b.end - b.start;
       return { status: 'done', winner: da === db ? 'tie' : da < db ? 'p1' : 'p2' };
     }
-    const f = wsF(g);
-    if (g.words.every(p => f[p.w]) || wsOver(g)) return { status: 'done', winner: wsWinner(wsCounts(g)) };
+    const f = wsF(game);
+    if (game.words.every(word => f[word.w]) || wsOver(game))
+      return { status: 'done', winner: wsWinner(wsCounts(game)) };
     return null;
   };
-  wsCheckEnd = function (g) {
-    if (!me || !g) return;
+  wsCheckEnd = function (game) {
+    if (!me || !game) return;
     /* keep the raw found map equal to the resolved owners (a slower claim may come in later) */
     attempt(() => {
-      if (g.mode !== 'speed' && g.ft) {
-        const f = wsF(g),
-          raw = g.found || {},
+      if (game.mode !== 'speed' && game.ft) {
+        const f = wsF(game),
+          raw = game.found || {},
           fix = {};
         let n = 0;
         for (const w in f)
@@ -65,95 +68,98 @@
             fix[w] = null;
             n++;
           }
-        const k = g.id + JSON.stringify(fix);
+        const k = game.id + JSON.stringify(fix);
         if (n && ui.g.fixKey !== k) {
           ui.g.fixKey = k;
           setTimeout(() => {
-            store.update(g.id, { found: fix });
+            store.update(game.id, { found: fix });
           }, 0);
         }
       }
     });
-    const patch = wsEndPatch(g);
+    const patch = wsEndPatch(game);
     if (!patch) {
       ui.g.endKey = null;
       return;
     }
-    const key = g.id + (patch.status || '') + patch.winner;
+    const key = game.id + (patch.status || '') + patch.winner;
     if (ui.g.endKey === key) return;
     ui.g.endKey = key;
     setTimeout(() => {
-      const gg = games.find(x => x.id === g.id);
+      const gg = games.find(x => x.id === game.id);
       const p2 = wsEndPatch(gg);
       if (p2) store.update(gg.id, p2);
     }, 0);
   };
-  wsFinish = async function (g) {
-    attempt(() => WordSearchStart.timeUp?.(g));
-    const p = wsEndPatch(games.find(x => x.id === g.id) || g);
-    if (p) return store.update(g.id, p);
+  wsFinish = async function (game) {
+    attempt(() => WordSearchStart.timeUp?.(game));
+    const p = wsEndPatch(games.find(x => x.id === game.id) || game);
+    if (p) return store.update(game.id, p);
   };
   /* a timed race ends on time from any screen (also when both phones are on Home) */
   const ENDED = {};
   setInterval(() => {
     if (!me) return;
     const c = cur();
-    for (const g of games) {
-      if (!g || g.type !== 'ws' || g.status !== 'active' || g.archived || !wsOver(g)) continue;
-      if (c && c.id === g.id && now() - g.endsAt < 3000) continue;
-      if (ENDED[g.id] && Date.now() - ENDED[g.id] < 5000) continue;
-      ENDED[g.id] = Date.now();
-      const p = wsEndPatch(g);
-      if (p) store.update(g.id, p);
+    for (const game of games) {
+      if (!game || game.type !== 'ws' || game.status !== 'active' || game.archived || !wsOver(game)) continue;
+      if (c && c.id === game.id && now() - game.endsAt < 3000) continue;
+      if (ENDED[game.id] && Date.now() - ENDED[game.id] < 5000) continue;
+      ENDED[game.id] = Date.now();
+      const p = wsEndPatch(game);
+      if (p) store.update(game.id, p);
     }
     /* list card of a race without a timer: same live line and Ready highlight as the timed one */
     if (route.screen === 'home')
-      document.querySelectorAll('#view .gcard[data-id]').forEach(el => {
-        const g = games.find(x => x.id === el.dataset.id);
-        if (!g || g.type !== 'ws' || g.status !== 'active' || g.timer > 0 || !gated(g)) return;
-        const sb = el.querySelector('.sb'),
-          txt = G.ws.sub(g);
-        if (sb && sb.textContent !== txt) sb.textContent = txt;
-        el.classList.toggle('wsready', !wsGoAt(g) && !!(g.ready || {})[other(me)] && !(g.ready || {})[me]);
+      document.querySelectorAll('#view .gcard[data-id]').forEach(element => {
+        const game = games.find(game => game.id === element.dataset.id);
+        if (!game || game.type !== 'ws' || game.status !== 'active' || game.timer > 0 || !gated(game)) return;
+        const box = element.querySelector('.sb'),
+          txt = G.ws.sub(game);
+        if (box && box.textContent !== txt) box.textContent = txt;
+        element.classList.toggle(
+          'wsready',
+          !wsGoAt(game) && !!(game.ready || {})[other(me)] && !(game.ready || {})[me],
+        );
       });
   }, 1000);
 
   /* hints: one per player per game, the same word again for free until it is found */
-  const hintOf = (g, p) =>
-    g.hints && g.hints[p] && g.hints[p].w
-      ? g.hints[p]
-      : p === me && ui.g.myHint && ui.g.myHint.id === g.id
+  const hintOf = (game, opponent) =>
+    game.hints && game.hints[opponent] && game.hints[opponent].w
+      ? game.hints[opponent]
+      : opponent === me && ui.g.myHint && ui.g.myHint.id === game.id
         ? ui.g.myHint
         : null; // myHint: my own pick, until the store echoes it (a fast second tap must not pick a second word)
-  WordSearchStart.hintState = g => {
-    const h = hintOf(g, me);
-    if (!h) return 'new';
-    const own = wsOwn(g);
-    return own[h.w] ? (g.mode !== 'speed' && own[h.w] !== me ? 'new' : 'spent') : 'again';
+  WordSearchStart.hintState = game => {
+    const hint = hintOf(game, me);
+    if (!hint) return 'new';
+    const own = wsOwn(game);
+    return own[hint.w] ? (game.mode !== 'speed' && own[hint.w] !== me ? 'new' : 'spent') : 'again';
   };
-  window.wsHintPick = function (g, left) {
-    const h = hintOf(g, me);
-    if (h) {
-      const p = left.find(x => x.w === h.w);
+  window.wsHintPick = function (game, left) {
+    const hint = hintOf(game, me);
+    if (hint) {
+      const p = left.find(x => x.w === hint.w);
       if (p) {
         return p;
       }
-      if (g.mode === 'speed' || wsOwn(g)[h.w] === me) return null;
+      if (game.mode === 'speed' || wsOwn(game)[hint.w] === me) return null;
     }
     const p = left[rnd(left.length)];
     if (!p) return null;
     const patch = { hints: { [me]: { w: p.w, at: now() } } };
-    if (g.mode === 'speed') {
-      const mt = (g.times || {})[me] || {};
-      if (mt.start && !mt.end) {
-        patch.times = { [me]: { start: mt.start - 10000 } };
+    if (game.mode === 'speed') {
+      const time = (game.times || {})[me] || {};
+      if (time.start && !time.end) {
+        patch.times = { [me]: { start: time.start - 10000 } };
         ui.g.penAt = performance.now();
       }
     }
-    ui.g.myHint = { id: g.id, w: p.w, at: patch.hints[me].at };
+    ui.g.myHint = { id: game.id, w: p.w, at: patch.hints[me].at };
 
     ui.g.hintNew = 1;
-    attempt(() => store.update(g.id, patch));
+    attempt(() => store.update(game.id, patch));
     return p;
   };
 
@@ -163,25 +169,25 @@
       ' ',
     );
   WordSearchStart.BAD = BAD;
-  const rev = w => w.split('').reverse().join('');
+  const rev = pat => pat.split('').reverse().join('');
   /* two listed words clash when one can be read inside the other, forwards or backwards */
-  const clash = (WordSearchStart.clash = (a, b) => {
-    const [l, s] = a.length >= b.length ? [a, b] : [b, a];
+  const clash = (WordSearchStart.clash = (a, word) => {
+    const [l, s] = a.length >= word.length ? [a, word] : [word, a];
     return l.includes(s) || l.includes(rev(s));
   });
   const LINES = {};
   function linesOf(n) {
     if (LINES[n]) return LINES[n];
-    const L = [];
+    const list = [];
     for (let r = 0; r < n; r++) {
       const a = [];
       for (let c = 0; c < n; c++) a.push(r * n + c);
-      L.push(a);
+      list.push(a);
     }
     for (let c = 0; c < n; c++) {
       const a = [];
       for (let r = 0; r < n; r++) a.push(r * n + c);
-      L.push(a);
+      list.push(a);
     }
     for (let d = -(n - 1); d <= n - 1; d++) {
       const a = [],
@@ -192,10 +198,10 @@
         const c2 = n - 1 - r - d;
         if (c2 >= 0 && c2 < n) b.push(r * n + c2);
       }
-      if (a.length >= 3) L.push(a);
-      if (b.length >= 3) L.push(b);
+      if (a.length >= 3) list.push(a);
+      if (b.length >= 3) list.push(b);
     }
-    return (LINES[n] = L);
+    return (LINES[n] = list);
   }
   /* every place a pattern can be read (both directions), as lists of cell numbers */
   function occur(strs, lines, pat) {
@@ -205,11 +211,11 @@
     for (let i = 0; i < lines.length; i++) {
       const s = strs[i];
       if (s.length < pat.length) continue;
-      for (const q of pats) {
-        let k = s.indexOf(q);
+      for (const pat of pats) {
+        let k = s.indexOf(pat);
         while (k >= 0) {
-          out.push(lines[i].slice(k, k + q.length));
-          k = s.indexOf(q, k + 1);
+          out.push(lines[i].slice(k, k + pat.length));
+          k = s.indexOf(pat, k + 1);
         }
       }
     }
@@ -244,11 +250,11 @@
       }
       if (b.length > BMAX) BMAX = b.length;
     }
-    function scan(g, n, placed) {
+    function scan(game, n, placed) {
       const lines = linesOf(n),
-        strs = lines.map(l => {
+        strs = lines.map(line => {
           let s = '';
-          for (const i of l) s += g[i] || '.';
+          for (const i of line) s += game[i] || '.';
           return s;
         }),
         bad = [];
@@ -263,10 +269,10 @@
       });
       for (let li = 0; li < lines.length; li++) {
         const s = strs[li],
-          L = s.length;
-        for (let k = 0; k + 3 <= L; k++) {
+          count = s.length;
+        for (let k = 0; k + 3 <= count; k++) {
           if (!P3.has(s.substr(k, 3))) continue;
-          for (let m = Math.min(BMAX, L - k); m >= 3; m--) {
+          for (let m = Math.min(BMAX, count - k); m >= 3; m--) {
             if (!BSET.has(s.substr(k, m))) continue;
             const o = lines[li].slice(k, k + m);
             if (!sets.some(ps => o.every(i => ps.includes(i)))) bad.push(o);
@@ -283,16 +289,17 @@
     makeSearch = function (words, n, dcount, decoy) {
       /* never keep a word that can be read inside another listed word (the longer one stays) */
       const list = [];
-      for (const w of words.slice().sort((a, b) => b.length - a.length)) if (!list.some(x => clash(x, w))) list.push(w);
+      for (const word of words.slice().sort((a, b) => b.length - a.length))
+        if (!list.some(x => clash(x, word))) list.push(word);
       const ALL = [],
-        DG = [],
+        directions = [],
         BK = [];
       for (let i = 0; i < dcount; i++) {
         ALL.push(i);
-        if (DIRS[i][0] && DIRS[i][1]) DG.push(i);
+        if (DIRS[i][0] && DIRS[i][1]) directions.push(i);
         if (i >= 4) BK.push(i);
       }
-      const needD = DG.length ? Math.min(2, list.length) : 0,
+      const needD = directions.length ? Math.min(2, list.length) : 0,
         needB = BK.length ? Math.min(2, Math.max(0, list.length - needD)) : 0;
       let best = null;
       /*
@@ -301,7 +308,7 @@
        */
       for (let attempt = 0; attempt < 300; attempt++) {
         if (attempt >= 60 && best && (best.score & 1 || best.placed.length < list.length)) break;
-        const g = Array(n * n).fill(''),
+        const letters = Array(n * n).fill(''),
           placed = [];
         /*
          * plan: every word draws a direction evenly, then the plan is topped up to the quota. Shorter
@@ -313,9 +320,9 @@
         const plan = list.map(() => rnd(dcount)),
           idx = list.map((_, i) => i),
           order = shuffle(idx.filter(i => list[i].length < n)).concat(shuffle(idx.filter(i => list[i].length >= n)));
-        for (let q = 0, have = plan.filter(d => DG.includes(d)).length; have < needD && q < order.length; q++) {
+        for (let q = 0, have = plan.filter(d => directions.includes(d)).length; have < needD && q < order.length; q++) {
           const j = order[q];
-          if (DG.includes(plan[j])) continue;
+          if (directions.includes(plan[j])) continue;
           plan[j] = (plan[j] >= 4 ? 6 : 2) + rnd(2);
           have++;
         }
@@ -333,25 +340,31 @@
          *     about direction.
          */
         const seq =
-          attempt % 2 ? idx.slice().sort((a, b) => DG.includes(plan[b]) - DG.includes(plan[a]) || a - b) : idx;
+          attempt % 2
+            ? idx.slice().sort((a, b) => directions.includes(plan[b]) - directions.includes(plan[a]) || a - b)
+            : idx;
         for (const j of seq) {
           const w = list[j],
-            L = w.length,
-            span = n - L + 1;
+            count = w.length,
+            span = n - count + 1;
           if (span < 1) continue;
           /* direction first: the planned one, then the others of its kind, then any allowed one. For each, every in-bounds
          place is checked and one of the fitting places is taken at random (no out-of-bounds draws thrown away). */
-          const pd = plan[j],
-            kind = DG.includes(pd) ? DG.filter(d => d >= 4 === pd >= 4) : pd >= 4 ? BK : ALL;
-          const dl = [pd].concat(
-            shuffle(kind.filter(d => d !== pd)),
-            shuffle(ALL.filter(d => d !== pd && !kind.includes(d))),
+          const planned = plan[j],
+            kind = directions.includes(planned)
+              ? directions.filter(direction => direction >= 4 === planned >= 4)
+              : planned >= 4
+                ? BK
+                : ALL;
+          const dl = [planned].concat(
+            shuffle(kind.filter(d => d !== planned)),
+            shuffle(ALL.filter(d => d !== planned && !kind.includes(d))),
           );
           for (const d of dl) {
             const dr = DIRS[d][0],
               dc = DIRS[d][1],
-              r0 = dr < 0 ? L - 1 : 0,
-              c0 = dc < 0 ? L - 1 : 0,
+              r0 = dr < 0 ? count - 1 : 0,
+              c0 = dc < 0 ? count - 1 : 0,
               nr = dr ? span : n,
               nc = dc ? span : n,
               fits = [];
@@ -360,9 +373,9 @@
                 const r = r0 + a,
                   c = c0 + b;
                 let fit = true;
-                for (let i = 0; i < L; i++) {
-                  const ch = g[(r + dr * i) * n + c + dc * i];
-                  if (ch && ch !== w[i]) {
+                for (let i = 0; i < count; i++) {
+                  const letter = letters[(r + dr * i) * n + c + dc * i];
+                  if (letter && letter !== w[i]) {
                     fit = false;
                     break;
                   }
@@ -370,10 +383,10 @@
                 if (fit) fits.push(r * n + c);
               }
             if (!fits.length) continue;
-            const at = fits[rnd(fits.length)],
-              r = (at / n) | 0,
-              c = at % n;
-            for (let i = 0; i < L; i++) g[(r + dr * i) * n + c + dc * i] = w[i];
+            const fit = fits[rnd(fits.length)],
+              r = (fit / n) | 0,
+              c = fit % n;
+            for (let i = 0; i < count; i++) letters[(r + dr * i) * n + c + dc * i] = w[i];
             placed.push({ w, r, c, dr, dc });
             break;
           }
@@ -382,7 +395,7 @@
         const qok = placed.filter(isDiag).length >= needD && placed.filter(isBack).length >= needB,
           score = placed.length * 2 + (qok ? 1 : 0);
         if (placed.length < 3 || (best && score <= best.score)) continue;
-        const fixed = g.map(ch => !!ch);
+        const fixed = letters.map(letter => !!letter);
         if (decoy) {
           let made = 0;
           for (let t = 0; t < 600 && made < Math.round(n * 0.9); t++) {
@@ -397,20 +410,20 @@
             if (er < 0 || er >= n || ec < 0 || ec >= n) continue;
             let ok = true;
             for (let i = 0; i < L; i++)
-              if (g[(r + dr * i) * n + c + dc * i]) {
+              if (letters[(r + dr * i) * n + c + dc * i]) {
                 ok = false;
                 break;
               }
             if (!ok) continue;
-            for (let i = 0; i < L; i++) g[(r + dr * i) * n + c + dc * i] = f[i];
+            for (let i = 0; i < L; i++) letters[(r + dr * i) * n + c + dc * i] = f[i];
             made++;
           }
         }
-        for (let i = 0; i < g.length; i++) if (!g[i]) g[i] = FILL[rnd(FILL.length)];
+        for (let i = 0; i < letters.length; i++) if (!letters[i]) letters[i] = FILL[rnd(FILL.length)];
         /* re-roll the filler letters involved until every word reads exactly once and nothing blocked is left */
         let clean = false;
         for (let k = 0; k < 500; k++) {
-          const bad = scan(g, n, placed);
+          const bad = scan(letters, n, placed);
           if (!bad.length) {
             clean = true;
             break;
@@ -422,26 +435,26 @@
               stuck = true;
               break;
             }
-            g[free[rnd(free.length)]] = FILL[rnd(FILL.length)];
+            letters[free[rnd(free.length)]] = FILL[rnd(FILL.length)];
           }
           if (stuck) break;
         }
         if (!clean) continue;
         /* a Q, X or Z inside a hidden word gets company in the filler, so the rare letter does not point at the word */
         const free = [];
-        for (let i = 0; i < g.length; i++) if (!fixed[i]) free.push(i);
+        for (let i = 0; i < letters.length; i++) if (!fixed[i]) free.push(i);
         for (const ch of 'QXZ') {
-          if (!placed.some(p => p.w.includes(ch)) || free.some(i => g[i] === ch)) continue;
+          if (!placed.some(p => p.w.includes(ch)) || free.some(i => letters[i] === ch)) continue;
           for (let t = 0; t < 20 && free.length; t++) {
             const i = free[rnd(free.length)],
-              old = g[i];
+              old = letters[i];
             if ('QXZ'.includes(old)) continue;
-            g[i] = ch;
-            if (!scan(g, n, placed).length) break;
-            g[i] = old;
+            letters[i] = ch;
+            if (!scan(letters, n, placed).length) break;
+            letters[i] = old;
           }
         }
-        best = { g, placed, score };
+        best = { g: letters, placed, score };
         if (placed.length === list.length && qok) break;
       }
       if (!best) return null;
@@ -458,9 +471,9 @@
       .split(/[\n,;]+/)
       .map(s => s.trim())
       .filter(Boolean)) {
-      let b = raw;
-      attempt(() => (b = raw.normalize('NFD').replace(/[̀-ͯ]/g, '')));
-      b = b
+      let text = raw;
+      attempt(() => (text = raw.normalize('NFD').replace(/[̀-ͯ]/g, '')));
+      text = text
         .replace(/[ßẞ]/g, 'ss')
         .replace(/[æÆ]/g, 'ae')
         .replace(/[œŒ]/g, 'oe')
@@ -468,13 +481,13 @@
         .replace(/[đĐ]/g, 'd')
         .replace(/[łŁ]/g, 'l');
       const show = raw.length > 18 ? raw.slice(0, 17) + '…' : raw;
-      if (/[0-9]/.test(b)) {
+      if (/[0-9]/.test(text)) {
         skip.push([show, 'has a number']);
         continue;
       }
-      const w = b.toUpperCase().replace(/[^A-Z]/g, '');
+      const w = text.toUpperCase().replace(/[^A-Z]/g, '');
       let odd = false;
-      attempt(() => (odd = /[^\x00-\x7f]/.test(b) && /\p{L}/u.test(b.replace(/[\x00-\x7f]/g, ''))));
+      attempt(() => (odd = /[^\x00-\x7f]/.test(text) && /\p{L}/u.test(text.replace(/[\x00-\x7f]/g, ''))));
       if (odd) {
         skip.push([show, 'letters A to Z only']);
         continue;
@@ -504,8 +517,8 @@
   };
   /* the line under the box: how many words are ready and which ones were skipped (err: 'few' or 'fit') */
   function cnote(err) {
-    const el = document.getElementById('ws-cnote');
-    if (!el) return false;
+    const element = document.getElementById('ws-cnote');
+    if (!element) return false;
     const { ok, skip } = wsParseCustom(ui.opt.ws.custom);
     let t = '',
       bad = false;
@@ -528,50 +541,51 @@
           .join(', ') +
         (skip.length > 4 ? ` and ${skip.length - 4} more` : '') +
         '.';
-    el.textContent = t;
-    el.classList.toggle('bad', bad);
+    element.textContent = t;
+    element.classList.toggle('bad', bad);
     if (bad) {
-      el.classList.remove('shake');
-      void el.offsetWidth;
-      el.classList.add('shake');
+      element.classList.remove('shake');
+      void element.offsetWidth;
+      element.classList.add('shake');
       playEffect('tok', { pitch: 0.8 });
-      attempt(() => el.scrollIntoView({ block: 'nearest' }));
+      attempt(() => element.scrollIntoView({ block: 'nearest' }));
     }
     return true;
   }
   WordSearchStart.cnote = cnote;
-  document.addEventListener('input', e => {
-    if (e.target && e.target.id === 'ws-custom') {
-      ui.opt.ws.custom = e.target.value;
+  document.addEventListener('input', event => {
+    if (event.target && event.target.id === 'ws-custom') {
+      ui.opt.ws.custom = event.target.value;
       cnote();
     }
   });
 
   /* start: clean word list, a grid that holds every word, the Ready gate on every race */
   G.ws.startRace = async function () {
-    const o = ui.opt.ws;
-    if (!WS_DIFF[o.diff]) o.diff = 'med';
-    const D = WS_DIFF[o.diff];
+    const options = ui.opt.ws;
+    if (!WS_DIFF[options.diff]) options.diff = 'med';
+    const difficulty = WS_DIFF[options.diff];
     let list,
-      n = D.n,
-      theme = o.theme,
+      n = difficulty.n,
+      theme = options.theme,
       auto = false,
-      s = null;
+      puzzle = null;
     const say = (kind, msg) => {
       if (!(ui.modal === 'new-ws' && cnote(kind))) toast(msg);
     };
-    if (o.theme === 'custom') {
-      list = wsParseCustom(o.custom).ok;
+    if (options.theme === 'custom') {
+      list = wsParseCustom(options.custom).ok;
       if (list.length < 3) {
         say('few', 'Add at least 3 words, each 3 to 15 letters.');
         return;
       }
       n = Math.min(15, Math.max(n, ...list.map(w => w.length)));
       for (; n <= 15; n++) {
-        for (let t = 0; t < 3 && !(s && s.words.length === list.length); t++) s = makeSearch(list, n, D.d, D.decoy);
-        if (s && s.words.length === list.length) break;
+        for (let t = 0; t < 3 && !(puzzle && puzzle.words.length === list.length); t++)
+          puzzle = makeSearch(list, n, difficulty.d, difficulty.decoy);
+        if (puzzle && puzzle.words.length === list.length) break;
       }
-      if (!s || s.words.length < list.length) {
+      if (!puzzle || puzzle.words.length < list.length) {
         say('fit', 'Those words do not fit together. Take one out.');
         return;
       }
@@ -579,7 +593,7 @@
     } else {
       const keys = Object.keys(WS_THEMES).filter(k => k !== 'custom' && !(window.isThemeLocked && isThemeLocked(k))),
         last = ui.wsLastTheme;
-      let th = o.theme;
+      let th = options.theme;
       if (th === 'auto' || !WS_THEMES[th] || (window.isThemeLocked && isThemeLocked(th))) {
         const pool = keys.filter(k => k !== last);
         th = pool[rnd(pool.length)];
@@ -590,36 +604,36 @@
       for (let t = 0; t < 8; t++) {
         list = [];
         for (const w of shuffle(WS_THEMES[th].w.split(' ').filter(w => w.length >= 3 && w.length <= n))) {
-          if (list.length >= D.k) break;
+          if (list.length >= difficulty.k) break;
           if (!list.some(x => clash(x, w))) list.push(w);
         }
-        const r = makeSearch(list, n, D.d, D.decoy);
-        if (r && (!s || r.words.length > s.words.length)) s = r;
-        if (s && s.words.length === list.length) break;
+        const search = makeSearch(list, n, difficulty.d, difficulty.decoy);
+        if (search && (!puzzle || search.words.length > puzzle.words.length)) puzzle = search;
+        if (puzzle && puzzle.words.length === list.length) break;
       }
-      if (!s) {
+      if (!puzzle) {
         toast('That grid did not work out. Try again.');
         return;
       }
     }
-    const timer = o.mode === 'race' ? (WS_TIMERS[o.timer] || WS_TIMERS.off).s : 0;
+    const timer = options.mode === 'race' ? (WS_TIMERS[options.timer] || WS_TIMERS.off).s : 0;
     await create(
       base('ws', {
         theme,
         auto,
-        size: o.diff,
-        diff: o.diff,
-        mode: o.mode,
+        size: options.diff,
+        diff: options.diff,
+        mode: options.mode,
         timer,
-        gate: o.mode === 'race' ? 1 : 0,
+        gate: options.mode === 'race' ? 1 : 0,
         startAt: null,
         endsAt: null,
         ready: {},
         hints: {},
-        custom: o.theme === 'custom' ? o.custom : '',
+        custom: options.theme === 'custom' ? options.custom : '',
         n,
-        letters: s.letters,
-        words: s.words,
+        letters: puzzle.letters,
+        words: puzzle.words,
         found: {},
         ft: {},
         sf: { p1: {}, p2: {} },
@@ -634,37 +648,37 @@
     DIFF: WS_DIFF,
     THEMES: WS_THEMES,
     shuffle,
-    F: g => wsF(g),
-    end: g => wsEndPatch(g),
+    F: game => wsF(game),
+    end: game => wsEndPatch(game),
   };
 
   /* Ready / start writes */
   const act0 = G.ws.act;
-  G.ws.act = async function (a, t, g) {
-    if (a === 'ws-ready' && g) {
-      if (g.status !== 'active' || wsGoAt(g)) return;
-      const r = g.ready || {},
-        op = other(me),
+  G.ws.act = async function (action, t, game) {
+    if (action === 'ws-ready' && game) {
+      if (game.status !== 'active' || wsGoAt(game)) return;
+      const ready = game.ready || {},
+        opponent = other(me),
         tm = now(),
         patch = { ready: { [me]: tm } };
-      if (r[op]) Object.assign(patch, startPatch(g, Math.max(r[op], tm) + WS_CD));
-      return upd(g, patch);
+      if (ready[opponent]) Object.assign(patch, startPatch(game, Math.max(ready[opponent], tm) + WS_CD));
+      return upd(game, patch);
     }
-    if (a === 'ws-clock' && g) {
-      if (g.status !== 'active' || wsGoAt(g)) return;
+    if (action === 'ws-clock' && game) {
+      if (game.status !== 'active' || wsGoAt(game)) return;
       const tm = now();
-      return upd(g, Object.assign({ ready: { [me]: tm } }, startPatch(g, tm + WS_CD)));
+      return upd(game, Object.assign({ ready: { [me]: tm } }, startPatch(game, tm + WS_CD)));
     }
-    const pr = act0.call(this, a, t, g);
-    if (a === 'ws-hint' && g) {
+    const pr = act0.call(this, action, t, game);
+    if (action === 'ws-hint' && game) {
       attempt(() => {
-        const h = document.getElementById('ws-hint');
+        const element = document.getElementById('ws-hint');
         /*
          * the hint is saved to the game, and the render that follows would wipe the ring: keep the
          * live ring element (see after)
          */
-        if (h && h.getAttribute('visibility') === 'visible') {
-          const k = (ui.g.hintKeep = { el: h, until: performance.now() + 3200 });
+        if (element && element.getAttribute('visibility') === 'visible') {
+          const k = (ui.g.hintKeep = { el: element, until: performance.now() + 3200 });
           setTimeout(() => {
             if (ui.g.hintKeep !== k) return;
             ui.g.hintKeep = null;
@@ -673,83 +687,86 @@
         }
         if (ui.g.hintNew) {
           ui.g.hintNew = 0;
-          if (g.mode === 'speed' && window.WordSearchTimings && WordSearchTimings.once('gn-ws-hinttip2'))
+          if (game.mode === 'speed' && window.WordSearchTimings && WordSearchTimings.once('gn-ws-hinttip2'))
             wsMsg('+10 seconds. Look for the ring', '', 2200);
         }
       });
     }
     return pr;
   };
-  function hintUi(g) {
-    const b = document.querySelector('#view .wshint');
-    if (b) {
-      const st = WordSearchStart.hintState(g),
-        sp = b.querySelector('span'),
-        label = st === 'spent' || st === 'again' ? 'Used' : st === 'new' && g.mode === 'speed' ? 'Hint +10s' : 'Hint';
-      b.classList.toggle('wsagain', st === 'again');
-      if (sp && sp.textContent !== label) sp.textContent = label;
-      b.disabled = st === 'spent';
-      b.classList.toggle('spent', st === 'spent');
-      b.setAttribute('aria-label', st === 'spent' ? 'Hint used' : 'Hint');
+  function hintUi(game) {
+    const element = document.querySelector('#view .wshint');
+    if (element) {
+      const st = WordSearchStart.hintState(game),
+        span = element.querySelector('span'),
+        label =
+          st === 'spent' || st === 'again' ? 'Used' : st === 'new' && game.mode === 'speed' ? 'Hint +10s' : 'Hint';
+      element.classList.toggle('wsagain', st === 'again');
+      if (span && span.textContent !== label) span.textContent = label;
+      element.disabled = st === 'spent';
+      element.classList.toggle('spent', st === 'spent');
+      element.setAttribute('aria-label', st === 'spent' ? 'Hint used' : 'Hint');
     }
-    const k = ui.g.hintKeep;
-    if (k && k.el && performance.now() < k.until) {
-      const h = document.getElementById('ws-hint');
-      if (h && h !== k.el && k.el.getAttribute('visibility') === 'visible') h.replaceWith(k.el);
+    const hintKeep = ui.g.hintKeep;
+    if (hintKeep && hintKeep.el && performance.now() < hintKeep.until) {
+      const element = document.getElementById('ws-hint');
+      if (element && element !== hintKeep.el && hintKeep.el.getAttribute('visibility') === 'visible')
+        element.replaceWith(hintKeep.el);
     }
     /* the other player's hint shows on my phone once, in the status capsule */
-    const op = other(me),
-      oh = hintOf(g, op);
-    if (g.mode !== 'speed' && g.status === 'active') {
-      if (oh && ui.g.ohInit && ui.g.ohSeen !== oh.at) {
-        wsMsg(`${nm(op)} used a hint`, 'hintmsg ' + op, 2200);
+    const opponent = other(me),
+      hint = hintOf(game, opponent);
+    if (game.mode !== 'speed' && game.status === 'active') {
+      if (hint && ui.g.ohInit && ui.g.ohSeen !== hint.at) {
+        wsMsg(`${nm(opponent)} used a hint`, 'hintmsg ' + opponent, 2200);
         playEffect('tick', { pitch: 0.9 });
       }
-      ui.g.ohSeen = oh ? oh.at : 0;
+      ui.g.ohSeen = hint ? hint.at : 0;
       ui.g.ohInit = 1;
     }
     /* Speed: the clock jumps 10 s when the hint is taken */
-    const tm = document.getElementById('ws-timer');
-    if (tm && ui.g.penAt) {
+    const box = document.getElementById('ws-timer');
+    if (box && ui.g.penAt) {
       const el = performance.now() - ui.g.penAt;
       if (el < 900) {
-        tm.classList.add('pen');
-        tm.style.animationDelay = `-${Math.round(el)}ms`;
+        box.classList.add('pen');
+        box.style.animationDelay = `-${Math.round(el)}ms`;
       } else ui.g.penAt = 0;
     }
   }
   /* both tapped Ready at the same moment: either phone writes the same start time */
-  WordSearchStart.startTogether = g => {
-    const r = g.ready || {};
-    if (g.status !== 'active' || !WordSearchStart.waiting(g) || !r.p1 || !r.p2 || ui.g.wsGo === g.id) return;
-    ui.g.wsGo = g.id;
-    store.update(g.id, startPatch(g, Math.max(r.p1, r.p2) + WS_CD));
+  WordSearchStart.startTogether = game => {
+    const ready = game.ready || {};
+    if (game.status !== 'active' || !WordSearchStart.waiting(game) || !ready.p1 || !ready.p2 || ui.g.wsGo === game.id)
+      return;
+    ui.g.wsGo = game.id;
+    store.update(game.id, startPatch(game, Math.max(ready.p1, ready.p2) + WS_CD));
   };
   wsOnDraw(hintUi);
   /* Home counts like the game's clock, on the second */
-  const clockOf = g => {
-    if (!(g.endsAt > 0)) return fmt(wsLeft(g));
-    const left = Math.min(g.timer, Math.ceil(Math.max(0, g.endsAt - now()) / 1000));
+  const clockOf = game => {
+    if (!(game.endsAt > 0)) return fmt(wsLeft(game));
+    const left = Math.min(game.timer, Math.ceil(Math.max(0, game.endsAt - now()) / 1000));
     return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   };
-  G.ws.sub = function (g) {
-    const t = WS_THEMES[g.theme]?.label || '';
-    if (g.mode === 'speed') return `${t} · speed round`;
-    const c = wsCounts(g),
-      op = other(me),
-      r = g.ready || {};
-    if (g.status === 'active' && gated(g)) {
-      const at = wsGoAt(g),
-        kind = g.timer > 0 ? '3-minute race' : 'Race';
+  G.ws.sub = function (game) {
+    const label = WS_THEMES[game.theme]?.label || '';
+    if (game.mode === 'speed') return `${label} · speed round`;
+    const c = wsCounts(game),
+      opponent = other(me),
+      ready = game.ready || {};
+    if (game.status === 'active' && gated(game)) {
+      const at = wsGoAt(game),
+        kind = game.timer > 0 ? '3-minute race' : 'Race';
       if (!at) {
-        if (r[op] && !r[me]) return `${nameOf(op)} is ready! Tap to join the race`;
-        if (r[me]) return `${kind} · waiting for ${nameOf(op)}`;
-        return `${t} · ${g.timer > 0 ? '3-minute race' : 'race'}, tap Ready`;
+        if (ready[opponent] && !ready[me]) return `${nameOf(opponent)} is ready! Tap to join the race`;
+        if (ready[me]) return `${kind} · waiting for ${nameOf(opponent)}`;
+        return `${label} · ${game.timer > 0 ? '3-minute race' : 'race'}, tap Ready`;
       }
       if (now() < at) return 'Race starting now!';
-      if (g.timer > 0 && !wsOver(g)) return `⏱ ${clockOf(g)} left · ${c.p1 + c.p2}/${g.words.length} found`;
+      if (game.timer > 0 && !wsOver(game)) return `⏱ ${clockOf(game)} left · ${c.p1 + c.p2}/${game.words.length} found`;
     }
-    return `${t} · ${c.p1 + c.p2}/${g.words.length} found`;
+    return `${label} · ${c.p1 + c.p2}/${game.words.length} found`;
   };
 
   /* How to play */

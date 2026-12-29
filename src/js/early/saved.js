@@ -4,8 +4,8 @@ function storageOf(kind) {
   const use = work => {
     try {
       return work(window[kind]);
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
       return null;
     }
   };
@@ -17,8 +17,8 @@ function storageOf(kind) {
     json(key, fallback) {
       try {
         return JSON.parse(this.get(key)) || fallback;
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
         return fallback;
       }
     },

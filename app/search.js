@@ -10,16 +10,16 @@
       .filter(Boolean);
 
   // number of wrong, missing, extra or swapped letters between two words
-  function distance(a, b) {
-    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  function distance(typed, b) {
+    const d = Array.from({ length: typed.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= b.length; j++) d[0][j] = j;
-    for (let i = 1; i <= a.length; i++)
+    for (let i = 1; i <= typed.length; i++)
       for (let j = 1; j <= b.length; j++) {
-        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (typed[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && typed[i - 1] === b[j - 2] && typed[i - 2] === b[j - 1])
           d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
       }
-    return d[a.length][b.length];
+    return d[typed.length][b.length];
   }
   const allowed = n => (n < 4 ? 0 : n < 7 ? 1 : 2);
 
@@ -55,9 +55,9 @@
         const whole = nearest(joined, list.concat(pairs));
         return [key, Math.min(sum, whole <= allowed(joined.length) ? whole : Infinity)];
       })
-      .filter(g => g[1] < Infinity)
+      .filter(game => game[1] < Infinity)
       .sort((a, b) => a[1] - b[1])
       .slice(0, 6)
-      .map(g => g[0]);
+      .map(game => game[0]);
   };
 })();

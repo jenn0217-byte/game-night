@@ -80,19 +80,19 @@
   }
   /* 1) phone start sheet: "<Game> on the TV" */
   function addTv() {
-    const m = document.getElementById('modal');
-    if (!m || m.hidden) return;
+    const modal = document.getElementById('modal');
+    if (!modal || modal.hidden) return;
     const mk = (typeof ui !== 'undefined' && ui.modal) || '';
     const k = (mk.match(/^(?:vb-with-|new-)(.+)$/) || [])[1];
     if (!k || k === 'tennis' || !P2T[k] || !TT().url) return;
-    const sh = m.querySelector('.sheet');
-    if (!sh || sh.querySelector('.bothtv')) return;
+    const sheet = modal.querySelector('.sheet');
+    if (!sheet || sheet.querySelector('.bothtv')) return;
     const arc = P2T[k] === 'tvarcade',
       t = esc(title(k));
     const b = `<button class="g3dbig bothtv" data-act="tv-open" data-tvk="${P2T[k]}"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${arc ? 'Arcade Party on the TV' : t + ' on the TV'}</b><small>${arc ? 'Playing together? Everyone plays at once, with every screen on the TV.' : 'Playing together? Everyone plays on the TV with their phone.'}</small></span><i>›</i></button>`;
-    const cl = sh.querySelector('button.link[data-act="close"]');
-    if (cl) cl.insertAdjacentHTML('beforebegin', b);
-    else sh.insertAdjacentHTML('beforeend', b);
+    const element = sheet.querySelector('button.link[data-act="close"]');
+    if (element) element.insertAdjacentHTML('beforebegin', b);
+    else sheet.insertAdjacentHTML('beforeend', b);
   }
   around(renderModal, (next, ...args) => {
     const o = next(...args);
@@ -101,56 +101,56 @@
   });
   /* 2) the "On the TV" row: ask where */
   function close() {
-    const o = document.querySelector('.bothsh');
-    if (o) o.remove();
+    const element = document.querySelector('.bothsh');
+    if (element) element.remove();
   }
   function ask(tk, name) {
     close();
-    const pk = T2P[tk],
-      d = document.createElement('div');
-    d.className = 'bothsh';
-    d.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${esc(name)}</h3>
+    const phoneGame = T2P[tk],
+      element = document.createElement('div');
+    element.className = 'bothsh';
+    element.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${esc(name)}</h3>
    <button class="g3dbig" data-both="tv"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>Play on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>
-   <button class="g3dbig" data-both="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>${tk === 'headsup' ? 'One phone passed around the room. No TV needed.' : pk ? 'Play alone against the computer, or with someone else, right here.' : 'Just you on this phone, against computer players. Needs the TV on.'}</small></span><i>›</i></button>
+   <button class="g3dbig" data-both="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>${tk === 'headsup' ? 'One phone passed around the room. No TV needed.' : phoneGame ? 'Play alone against the computer, or with someone else, right here.' : 'Just you on this phone, against computer players. Needs the TV on.'}</small></span><i>›</i></button>
    <button class="link" data-both="x">Cancel</button></div>`;
-    d.addEventListener('click', e => {
-      const b = e.target.closest('[data-both]');
-      if (e.target === d) {
+    element.addEventListener('click', event => {
+      const button = event.target.closest('[data-both]');
+      if (event.target === element) {
         close();
         return;
       }
-      if (!b) return;
-      const a = b.dataset.both;
+      if (!button) return;
+      const both = button.dataset.both;
       close();
-      if (a === 'tv') TvLink.open(tk);
-      else if (a === 'ph') PhoneOrTv.phone(tk);
+      if (both === 'tv') TvLink.open(tk);
+      else if (both === 'ph') PhoneOrTv.phone(tk);
     });
-    document.body.appendChild(d);
+    document.body.appendChild(element);
     playSound('tap');
   }
   function phone(tk) {
-    const pk = T2P[tk];
+    const phoneGame = T2P[tk];
     playSound('start');
     if (tk === 'headsup' && window.HeadsUpSheet) {
       HeadsUpSheet.open();
       return;
     }
-    if (pk === 'tennis' && window.TennisOnPhone) {
+    if (phoneGame === 'tennis' && window.TennisOnPhone) {
       TennisOnPhone.open();
       return;
     }
-    if (pk === 'isl' && window.IslandGame) {
+    if (phoneGame === 'isl' && window.IslandGame) {
       IslandGame.open();
       return;
     }
-    if (pk && titlesByGame()[pk]) {
-      const e = document.createElement('button');
-      e.dataset.act = 'new';
-      e.dataset.k = pk;
-      e.hidden = true;
-      (document.querySelector('#view') || document.body).appendChild(e);
-      e.click();
-      e.remove();
+    if (phoneGame && titlesByGame()[phoneGame]) {
+      const button = document.createElement('button');
+      button.dataset.act = 'new';
+      button.dataset.k = phoneGame;
+      button.hidden = true;
+      (document.querySelector('#view') || document.body).appendChild(button);
+      button.click();
+      button.remove();
       return;
     }
     const T = TT();
@@ -160,21 +160,21 @@
       return;
     }
     let seat = me === 'p1' || me === 'p2' ? me : null;
-    const u = new URL('/solo', T.url);
-    if (seat) u.searchParams.set('seat', seat);
-    u.searchParams.set('game', tk);
-    u.searchParams.set('app', location.origin + location.pathname);
-    location.href = u.href;
+    const url = new URL('/solo', T.url);
+    if (seat) url.searchParams.set('seat', seat);
+    url.searchParams.set('game', tk);
+    url.searchParams.set('app', location.origin + location.pathname);
+    location.href = url.href;
   }
   window.addEventListener(
     'click',
-    e => {
-      const b = e.target.closest && e.target.closest('.tvg[data-act="tv-open"]');
-      if (!b) return;
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      const nm = (b.querySelector('b') || b).textContent.replace(/^📺\s*/, '');
-      ask(b.dataset.tvk, nm);
+    event => {
+      const button = event.target.closest && event.target.closest('.tvg[data-act="tv-open"]');
+      if (!button) return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      const nm = (button.querySelector('b') || button).textContent.replace(/^📺\s*/, '');
+      ask(button.dataset.tvk, nm);
     },
     true,
   );

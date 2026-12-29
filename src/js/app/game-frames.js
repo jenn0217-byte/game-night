@@ -6,9 +6,9 @@
 /* a game's own page, once the players' characters are here too: the game copies them when it starts */
 async function gamePage(address) {
   const [page] = await Promise.all([
-    fetch(address, { cache: 'no-cache' }).then(r => {
-      if (!r.ok) throw new Error(r.status);
-      return r.text();
+    fetch(address, { cache: 'no-cache' }).then(game => {
+      if (!game.ok) throw new Error(game.status);
+      return game.text();
     }),
     KnownPlayers.ready(),
   ]);

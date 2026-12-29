@@ -1,13 +1,13 @@
 /* a tap on the dimmed area outside the standard help sheet closes it */
-document.addEventListener('click', e => {
-  if (e.target && e.target.id === 'modal' && ui.modal && ui.modal.startsWith('rules-')) {
+document.addEventListener('click', event => {
+  if (event.target && event.target.id === 'modal' && ui.modal && ui.modal.startsWith('rules-')) {
     closeModal();
     playEffect('tick', { pitch: 0.7 });
   }
 });
 /* classes on <html> that stand in for the old body-level:has rules */
 const syncHomeState = (() => {
-  const R = document.documentElement,
+  const root = document.documentElement,
     IDS = [
       ['tw-stage', 'hs-tw'],
       ['sea-main', 'hs-sea'],
@@ -27,17 +27,17 @@ const syncHomeState = (() => {
       for (const [id, c] of IDS) if (document.getElementById(id)) k += c + ' ';
       if (document.querySelector('.dots-sc,.cpstage,.fsc,.mtwrap'))
         for (const [cl, c] of CLS) if (document.querySelector('.' + cl)) k += c + ' ';
-      const t = document.getElementById('toast');
-      if (t && !t.hidden) k += 'hs-toast ';
+      const toast = document.getElementById('toast');
+      if (toast && !toast.hidden) k += 'hs-toast ';
       if (document.querySelector('body>.chres')) k += 'hs-chres ';
       if (k === was) return;
       const a = new Set(k.split(' ')),
         b = new Set(was.split(' '));
       was = k;
-      for (const c of b) if (c && !a.has(c)) R.classList.remove(c);
-      for (const c of a) if (c && !b.has(c)) R.classList.add(c);
-    } catch (e) {
-      report(e);
+      for (const c of b) if (c && !a.has(c)) root.classList.remove(c);
+      for (const c of a) if (c && !b.has(c)) root.classList.add(c);
+    } catch (error) {
+      report(error);
     }
   };
 })();
@@ -54,10 +54,10 @@ const syncHomeState = (() => {
   });
   attempt(() => {
     new MutationObserver(syncHomeState).observe(document.body, { childList: true });
-    const t = document.getElementById('toast');
-    if (t) new MutationObserver(syncHomeState).observe(t, { attributes: true, attributeFilter: ['hidden'] });
-    const v = document.getElementById('view');
-    if (v) new MutationObserver(syncHomeState).observe(v, { childList: true });
+    const toast = document.getElementById('toast');
+    if (toast) new MutationObserver(syncHomeState).observe(toast, { attributes: true, attributeFilter: ['hidden'] });
+    const view = document.getElementById('view');
+    if (view) new MutationObserver(syncHomeState).observe(view, { childList: true });
   });
 }
 /* a refresh in the middle of a game comes back to that game; a game against the computer goes back to playing the computer */
@@ -79,15 +79,15 @@ const syncHomeState = (() => {
     const [id, bot] = want.split('|');
     if (!me || !allHere) return false;
     if (bot && !practice) {
-      if (!VB.list().some(g => g.id === id)) return false;
+      if (!VB.list().some(game => game.id === id)) return false;
       want = ''; // entering draws the page again
       VB.enter();
     }
-    const g = games.find(x => x.id === id && !x.archived);
-    if (!g || !G[g.type]) return false;
+    const game = games.find(game => game.id === id && !game.archived);
+    if (!game || !G[game.type]) return false;
     want = '';
     route = { screen: 'game', id };
-    if (ARC[g.type]) ArcadeKeep.open(g);
+    if (ARC[game.type]) ArcadeKeep.open(game);
     ui.g = {};
     ui.enter = false;
     ui.navDir = 0;
@@ -114,8 +114,8 @@ const syncHomeState = (() => {
           Visit.set(PLACE, now);
         }
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return x;
   });
@@ -128,33 +128,33 @@ const syncHomeState = (() => {
 /* shell controls that made no sound get a light one, unless the control already played its own */
 document.addEventListener(
   'click',
-  e => {
-    const t = e.target;
-    if (!t || !t.closest) return;
-    const b = t.closest('[data-act]'),
-      a = b && !b.disabled ? b.dataset.act : '';
-    let sn = null;
-    if (t.closest('.bzbtns button')) sn = ['tick', { pitch: 1.15, vol: 0.8 }];
-    else if (t.closest('body>.chres')) sn = ['tick', { pitch: 0.8 }];
-    else if (a === 'rules') sn = ['tick', {}];
-    else if (a === 'gcol') sn = ['plip', { vol: 0.8 }];
-    else if (a === 'close' && t.closest('#modal')) sn = ['tick', { pitch: 0.8 }];
-    else if (a === 'home') sn = ['tick', { pitch: 0.7 }];
-    else if (/-again$/.test(a)) sn = ['pop', { vol: 0.7 }];
-    else if (/-helpx?$/.test(a)) sn = ['tick', { pitch: a.slice(-1) === 'x' ? 0.8 : 1 }];
-    if (!sn) return;
-    const t0 = performance.now(),
+  event => {
+    const target = event.target;
+    if (!target || !target.closest) return;
+    const element = target.closest('[data-act]'),
+      a = element && !element.disabled ? element.dataset.act : '';
+    let sound = null;
+    if (target.closest('.bzbtns button')) sound = ['tick', { pitch: 1.15, vol: 0.8 }];
+    else if (target.closest('body>.chres')) sound = ['tick', { pitch: 0.8 }];
+    else if (a === 'rules') sound = ['tick', {}];
+    else if (a === 'gcol') sound = ['plip', { vol: 0.8 }];
+    else if (a === 'close' && target.closest('#modal')) sound = ['tick', { pitch: 0.8 }];
+    else if (a === 'home') sound = ['tick', { pitch: 0.7 }];
+    else if (/-again$/.test(a)) sound = ['pop', { vol: 0.7 }];
+    else if (/-helpx?$/.test(a)) sound = ['tick', { pitch: a.slice(-1) === 'x' ? 0.8 : 1 }];
+    if (!sound) return;
+    const startTime = performance.now(),
       go = () => {
-        if (SoundState.lastAt >= t0) return;
-        attempt(() => playEffect(sn[0], sn[1]));
+        if (SoundState.lastAt >= startTime) return;
+        attempt(() => playEffect(sound[0], sound[1]));
       };
     try {
-      const c = new MessageChannel();
-      c.port1.onmessage = () => {
-        c.port1.close();
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => {
+        channel.port1.close();
         go();
       };
-      c.port2.postMessage(0);
+      channel.port2.postMessage(0);
     } catch (_) {
       setTimeout(go, 0);
     }

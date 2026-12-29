@@ -24,123 +24,126 @@ window.KartArt = (() => {
     { n: 'Medium', a: 1, m: 1, p: 1, off: 1, dr: 1, s: 1 },
     { n: 'Heavy', a: 0.8, m: 1.01, p: 0.6, off: 1.05, dr: 0.9, s: 1.07 },
   ];
-  const K = { set, brk: null, gp: null, ui: {} };
-  K.pick = (name, v) => {
+  const kartArt = { set, brk: null, gp: null, ui: {} };
+  kartArt.pick = (name, v) => {
     set[name] = v;
     save();
   };
-  K.camH = () => CAMS[set.cam].h;
-  K.camK = () => CAMS[set.cam].k * WT[set.w].s;
-  K.w = () => WT[set.w];
-  const racing = S => S && S.G && !(S.G.cd > 0) && !S.G.fin;
-  K.brake = S => K.brk != null && racing(S);
-  K.gas = S => !set.gas || K.gp != null;
-  K.roul = (G, d) => {
-    G.rph = (G.rph || 0) + (G.ldt || 1 / 60) * (4 + 11 * Math.min(1, d.roul / 1.1));
-    return KartItems.LIST[Math.floor(G.rph) % KartItems.LIST.length];
+  kartArt.camH = () => CAMS[set.cam].h;
+  kartArt.camK = () => CAMS[set.cam].k * WT[set.w].s;
+  kartArt.w = () => WT[set.w];
+  const racing = state => state && state.G && !(state.G.cd > 0) && !state.G.fin;
+  kartArt.brake = state => kartArt.brk != null && racing(state);
+  kartArt.gas = state => !set.gas || kartArt.gp != null;
+  kartArt.roul = (race, mine) => {
+    race.rph = (race.rph || 0) + (race.ldt || 1 / 60) * (4 + 11 * Math.min(1, mine.roul / 1.1));
+    return KartItems.LIST[Math.floor(race.rph) % KartItems.LIST.length];
   };
   /* pedals bottom right (above the place number) */
-  const lay = (S, VH, VW) => {
+  const lay = (state, VH, viewWidth) => {
     const u = {};
-    if (racing(S)) {
-      if (!(window.kartMode && kartMode())) u.brk = [VW - 72, VH - 205, 42];
-      if (set.gas) u.ped = [VW - 72, VH - 305, 42];
+    if (racing(state)) {
+      if (!(window.kartMode && kartMode())) u.brk = [viewWidth - 72, VH - 205, 42];
+      if (set.gas) u.ped = [viewWidth - 72, VH - 305, 42];
     }
     return u;
   };
-  K.draw = (c, S, VW, FONT) => {
-    if (!S.G || S.G.fin) {
-      K.ui = {};
+  kartArt.draw = (ctx, state, viewWidth, FONT) => {
+    if (!state.G || state.G.fin) {
+      kartArt.ui = {};
       return;
     }
-    const cv = c.canvas,
-      Z = cv.width / VW,
-      VH = cv.height / Z;
-    K.VH = VH;
-    K.VW = VW;
-    const u = (K.ui = lay(S, VH, VW));
-    c.save();
-    c.setTransform(Z, 0, 0, Z, 0, 0);
+    const canvas = ctx.canvas,
+      zoom = canvas.width / viewWidth,
+      viewHeight = canvas.height / zoom;
+    kartArt.VH = viewHeight;
+    kartArt.VW = viewWidth;
+    const u = (kartArt.ui = lay(state, viewHeight, viewWidth));
+    ctx.save();
+    ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
     const ped = (p, lab, col, down) => {
       const [x, y, r] = p;
-      c.globalAlpha = down ? 1 : 0.8;
-      c.beginPath();
-      c.arc(x, y + (down ? 3 : 0), r, 0, 7);
-      c.fillStyle = col;
-      c.fill();
-      c.lineWidth = 4;
-      c.strokeStyle = 'rgba(255,255,255,.9)';
-      c.stroke();
+      ctx.globalAlpha = down ? 1 : 0.8;
+      ctx.beginPath();
+      ctx.arc(x, y + (down ? 3 : 0), r, 0, 7);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      ctx.stroke();
       if (!down) {
-        c.globalAlpha = 0.35;
-        c.beginPath();
-        c.arc(x, y + 5, r, 0, Math.PI);
-        c.lineWidth = 5;
-        c.strokeStyle = '#000';
-        c.stroke();
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.arc(x, y + 5, r, 0, Math.PI);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#000';
+        ctx.stroke();
       }
-      c.globalAlpha = 1;
-      c.fillStyle = '#fff';
-      c.font = `900 15px ${FONT}`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(lab, x, y + (down ? 3 : 0));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 15px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lab, x, y + (down ? 3 : 0));
     };
-    if (u.ped) ped(u.ped, 'GAS', '#2FB874', K.gp != null);
-    if (u.brk) ped(u.brk, 'BRAKE', '#E5322B', K.brk != null);
-    c.restore();
+    if (u.ped) ped(u.ped, 'GAS', '#2FB874', kartArt.gp != null);
+    if (u.brk) ped(u.brk, 'BRAKE', '#E5322B', kartArt.brk != null);
+    ctx.restore();
   };
   const inC = (p, x, y) => p && Math.hypot(x - p[0], y - p[1]) <= p[2] + 10;
   /* pedals: their own finger, so you can hold BRAKE or GAS and steer with the other thumb */
-  const at = e => {
-    const cv = e.target,
+  const at = event => {
+    const target = event.target,
       A = window.arcadeState && window.arcadeState();
-    if (!cv || cv.id !== 'arccv' || !A || A.key !== 'kart' || !A.S || !A.S.G) return null;
-    if (cv.turnedBy && window.kartPointer) {
-      const q = kartPointer(e, cv);
-      return [q[0] * (K.VW || 540), q[1] * (K.VH || 960)];
+    if (!target || target.id !== 'arccv' || !A || A.key !== 'kart' || !A.S || !A.S.G) return null;
+    if (target.turnedBy && window.kartPointer) {
+      const q = kartPointer(event, target);
+      return [q[0] * (kartArt.VW || 540), q[1] * (kartArt.VH || 960)];
     }
-    const r = cv.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * (K.VW || 540), ((e.clientY - r.top) / r.height) * (K.VH || 960)];
+    const rect = target.getBoundingClientRect();
+    return [
+      ((event.clientX - rect.left) / rect.width) * (kartArt.VW || 540),
+      ((event.clientY - rect.top) / rect.height) * (kartArt.VH || 960),
+    ];
   };
   window.addEventListener(
     'pointerdown',
-    e => {
-      const q = at(e);
+    event => {
+      const q = at(event);
       if (!q) return;
-      const u = K.ui;
+      const u = kartArt.ui;
       let w = null;
       if (inC(u.brk, q[0], q[1])) w = 'brk';
       else if (inC(u.ped, q[0], q[1])) w = 'gp';
       if (!w) return;
-      K[w] = e.pointerId;
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      attempt(() => e.target.setPointerCapture(e.pointerId));
+      kartArt[w] = event.pointerId;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      attempt(() => event.target.setPointerCapture(event.pointerId));
       navigator.vibrate(w === 'brk' ? 14 : 6);
     },
     true,
   );
-  const up = e => {
+  const onRelease = event => {
     let hit = 0;
-    if (K.brk === e.pointerId) {
-      K.brk = null;
+    if (kartArt.brk === event.pointerId) {
+      kartArt.brk = null;
       hit = 1;
     }
-    if (K.gp === e.pointerId) {
-      K.gp = null;
+    if (kartArt.gp === event.pointerId) {
+      kartArt.gp = null;
       hit = 1;
     }
-    if (hit) e.stopImmediatePropagation();
+    if (hit) event.stopImmediatePropagation();
   };
-  window.addEventListener('pointerup', up, true);
-  window.addEventListener('pointercancel', up, true);
+  window.addEventListener('pointerup', onRelease, true);
+  window.addEventListener('pointercancel', onRelease, true);
   window.addEventListener(
     'pointermove',
-    e => {
-      if (e.pointerId === K.brk || e.pointerId === K.gp) e.stopImmediatePropagation();
+    event => {
+      if (event.pointerId === kartArt.brk || event.pointerId === kartArt.gp) event.stopImmediatePropagation();
     },
     true,
   );
-  return K;
+  return kartArt;
 })();

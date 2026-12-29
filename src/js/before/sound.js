@@ -150,9 +150,9 @@ const Recordings = (() => {
       const answer = await fetch(`snd/${entry.file}`);
       if (!answer.ok) throw new Error(`snd/${entry.file}: ${answer.status}`);
       entry.sound = await sharedAudio().decodeAudioData(await answer.arrayBuffer());
-    } catch (e) {
+    } catch (error) {
       entry.asked = false; // offline: the next touch tries again
-      report(e);
+      report(error);
     }
   }
 

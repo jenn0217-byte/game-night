@@ -18,8 +18,8 @@ async function pushSetup() {
   PUSH.t = { ...PUSH.t, [me]: s };
   try {
     await store.db.doc('meta/push').set(PUSH.t);
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
   render();
 }
@@ -37,32 +37,32 @@ const wpOn = () => {
     return false;
   }
 };
-const wpH = e => {
+const wpH = endpoint => {
   let h = 5381;
-  for (let i = 0; i < e.length; i++) h = ((h * 33) ^ e.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < endpoint.length; i++) h = ((h * 33) ^ endpoint.charCodeAt(i)) >>> 0;
   return 's' + h.toString(36);
 };
 async function wpSave(sub) {
   const j = sub.toJSON ? sub.toJSON() : sub,
     v = { endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, at: Date.now() },
     h = wpH(j.endpoint);
-  const rooms = typeof PPL !== 'undefined' && PPL.rooms ? PPL.rooms.filter(r => r.seat) : [];
+  const rooms = typeof PPL !== 'undefined' && PPL.rooms ? PPL.rooms.filter(room => room.seat) : [];
   if (!rooms.length) {
     if (store.db && me) await store.db.doc('meta/webpush').update({ [me]: { [h]: v } });
     return;
   }
-  for (const r of rooms) {
+  for (const room of rooms) {
     try {
-      const db = r.k === window.FAMILY_ROOM ? store.db : await fbDb(r.k);
-      if (db) await db.doc('meta/webpush').update({ [r.seat]: { [h]: v } });
-    } catch (e) {
-      report(e);
+      const db = room.k === window.FAMILY_ROOM ? store.db : await fbDb(room.k);
+      if (db) await db.doc('meta/webpush').update({ [room.seat]: { [h]: v } });
+    } catch (error) {
+      report(error);
     }
   }
 }
 async function wpReg() {
-  let r = await navigator.serviceWorker.getRegistration();
-  if (!r) r = await navigator.serviceWorker.register('sw.js');
+  let registration = await navigator.serviceWorker.getRegistration();
+  if (!registration) registration = await navigator.serviceWorker.register('sw.js');
   return await Promise.race([
     navigator.serviceWorker.ready,
     new Promise((_, no) => setTimeout(() => no(new Error('sw')), 8000)),
@@ -101,8 +101,8 @@ async function wpTurnOn() {
     let key = null;
     try {
       key = (await (await fetch(WP_BASE + '/api/push/key', { cache: 'no-store' })).json()).key;
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     if (!key) {
       toast('Couldn’t reach the alert helper. Try again in a bit.');
@@ -113,8 +113,8 @@ async function wpTurnOn() {
     if (sub && Saved.get('gn-wp-key') !== key) {
       try {
         await sub.unsubscribe();
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
       sub = null;
     }
@@ -126,7 +126,7 @@ async function wpTurnOn() {
     playSound('ding');
     wpPost([sub.toJSON()], 'Lavi Games', 'Alerts are on. We’ll let you know when it’s your turn.', 'gn-hello', null);
     render();
-  } catch (e) {
+  } catch (error) {
     toast('Couldn’t turn on alerts. Try again.');
   } finally {
     WP.busy = false;
@@ -146,8 +146,8 @@ async function wpRefresh() {
     const j = sub.toJSON(),
       mine = (WP.s[me] || {})[wpH(j.endpoint)];
     if (!mine) await wpSave(sub);
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 }
 function wpSubs(p) {
@@ -159,13 +159,13 @@ function wpTurnsFor(p) {
   try {
     me = p;
     n = games.filter(
-      g =>
-        G[g.type] &&
-        !g.archived &&
-        g.status === 'active' &&
+      game =>
+        G[game.type] &&
+        !game.archived &&
+        game.status === 'active' &&
         (() => {
           try {
-            return !!G[g.type].myMove(g);
+            return !!G[game.type].myMove(game);
           } catch (_) {
             return false;
           }
@@ -184,13 +184,13 @@ async function wpSend(p, title, msg, tag) {
     r = await wpPost(subs, title, msg, tag || '', n > 0 ? n : null);
   if (r && r.gone && r.gone.length) {
     try {
-      const F = window.firebase,
-        ref = F.firestore().collection('gn').doc(window.FAMILY_ROOM).collection('meta').doc('webpush'),
+      const firebase = window.firebase,
+        ref = firebase.firestore().collection('gn').doc(window.FAMILY_ROOM).collection('meta').doc('webpush'),
         u = {};
-      r.gone.forEach(e => (u[p + '.' + wpH(e)] = F.firestore.FieldValue.delete()));
+      r.gone.forEach(e => (u[p + '.' + wpH(e)] = firebase.firestore.FieldValue.delete()));
       await ref.update(u);
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   return !!(r && r.ok);
@@ -211,11 +211,11 @@ function alertsCard() {
 }
 function wpRow() {
   let st,
-    b = '';
+    html = '';
   try {
     if (wpOn()) {
       st = 'On for this phone';
-      b = '<button class="btn ghost" data-act="wp-test">Test</button>';
+      html = '<button class="btn ghost" data-act="wp-test">Test</button>';
     } else if (!wpCan())
       st =
         wpIOS() && !wpStandalone()
@@ -224,12 +224,12 @@ function wpRow() {
     else if (Notification.permission === 'denied') st = 'Blocked. Turn them on in your phone’s Settings';
     else {
       st = 'Off';
-      b = '<button class="btn" data-act="wp-on">Turn on</button>';
+      html = '<button class="btn" data-act="wp-on">Turn on</button>';
     }
   } catch (_) {
     st = 'Off';
   }
-  return `<div class="setrow"><div><b>Alerts</b><small>${esc(st)}</small></div>${b}</div>`;
+  return `<div class="setrow"><div><b>Alerts</b><small>${esc(st)}</small></div>${html}</div>`;
 }
 function pushSend(p, title, msg, test) {
   if (!pushOn()) return Promise.resolve(false);
@@ -254,35 +254,35 @@ function pushSend(p, title, msg, test) {
       .catch(() => false),
   ]).then(([x, y]) => x || y);
 }
-function pushTitle(g) {
-  return (G[g.type] && G[g.type].title) || 'a game';
+function pushTitle(game) {
+  return (G[game.type] && G[game.type].title) || 'a game';
 }
 /*
  * after each render: did a game just stop being my move? then tell the other phone it's their turn
  */
 function pushWatch() {
   if (!pushOn() || !me) return;
-  for (const g of games) {
+  for (const game of games) {
     if (
-      !g ||
-      g.archived ||
-      !G[g.type] ||
-      g.type === 'bb' ||
-      g.type === 'pong' ||
-      g.type === 'hockey' ||
-      g.type === 'xword'
+      !game ||
+      game.archived ||
+      !G[game.type] ||
+      game.type === 'bb' ||
+      game.type === 'pong' ||
+      game.type === 'hockey' ||
+      game.type === 'xword'
     )
       continue;
     let mm = false;
-    attempt(() => (mm = g.status === 'active' && !!G[g.type].myMove(g)));
-    const was = PUSH.mm[g.id];
-    PUSH.mm[g.id] = mm;
+    attempt(() => (mm = game.status === 'active' && !!G[game.type].myMove(game)));
+    const was = PUSH.mm[game.id];
+    PUSH.mm[game.id] = mm;
     if (was === undefined) continue;
-    const ended = was && g.status === 'done' && PUSH.mm[g.id + ':s'] === 'active';
-    PUSH.mm[g.id + ':s'] = g.status;
-    if ((was && !mm && g.status === 'active') || ended) {
-      Alerts.add(g.id, PUSH.ch[g.id] ? 'first' : 'turn');
-      delete PUSH.ch[g.id];
+    const ended = was && game.status === 'done' && PUSH.mm[game.id + ':s'] === 'active';
+    PUSH.mm[game.id + ':s'] = game.status;
+    if ((was && !mm && game.status === 'active') || ended) {
+      Alerts.add(game.id, PUSH.ch[game.id] ? 'first' : 'turn');
+      delete PUSH.ch[game.id];
     }
   }
 }
@@ -293,9 +293,9 @@ function kbd(act, state, extra) {
   const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
   return `<div class="kb">${rows
     .map(
-      (r, i) =>
+      (row, i) =>
         `<div class="kr">${i === 2 && extra ? `<button class="key wide" data-act="${extra.enter}">ENTER</button>` : ''}${[
-          ...r,
+          ...row,
         ]
           .map(L => {
             const s = state(L);

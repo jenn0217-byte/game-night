@@ -3,7 +3,7 @@
 window.problems = [];
 window.report = error => {
   const what = String((error && error.message) || error);
-  const known = problems.find(p => p.what === what);
+  const known = problems.find(problem => problem.what === what);
   if (known) {
     known.times++;
     return;

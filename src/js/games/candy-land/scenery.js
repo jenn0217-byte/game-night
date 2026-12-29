@@ -326,16 +326,16 @@ const cdlImg = (k, x, y, w, ar) => {
   return `<image href="${u}" x="${(x - w / 2).toFixed(1)}" y="${(y - h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" filter="url(#cdl-sh)"/>`;
 };
 const cdlGb = (x, y, n, sd) => {
-    let o = '',
+    let art = '',
       k = sd;
     const R = () => (k = (k * 9301 + 49297) % 233280) / 233280;
     for (let i = 0; i < n; i++) {
       const a = R() * 6.28,
         r = R() * 6,
         w = 5 + R() * 2.6;
-      o += cdlImg('cl_gb' + ((sd + i) % 6), x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 0.5, w, 1) || '';
+      art += cdlImg('cl_gb' + ((sd + i) % 6), x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 0.5, w, 1) || '';
     }
-    return o;
+    return art;
   },
   cdlCn = (x, y, h, flip) => {
     const u = (window.GameArt || {}).cl_cane1;
@@ -355,19 +355,19 @@ const cdlSign = (x, y, t, left) => {
 };
 /* classic scenery for the winding path: every place in its own pocket of grass */
 function cdlSceneryC() {
-  const S = CDL_SCN;
-  let o = '',
-    L = '';
-  const I = (k, x, yb, h, ar, flip) => {
+  const state = CDL_SCN;
+  let art = '',
+    lollipops = '';
+  const picture = (k, x, yb, h, ar, flip) => {
     const u = (window.GameArt || {})[k];
     if (!u) return '';
     const w = h / ar;
     return `<image href="${u}" x="${f1c(flip ? -x - w / 2 : x - w / 2)}" y="${f1c(yb - h)}" width="${f1c(w)}" height="${f1c(h)}"${flip ? ' transform="scale(-1,1)"' : ''} filter="url(#cdl-sh)"/>`;
   };
   /* Candy Castle top left, the road ends at its side */
-  o +=
+  art +=
     '<path d="M158 50C148 51 138 56 128 64" fill="none" stroke="#3B2230" stroke-width="11.5" stroke-linecap="round" opacity=".18"/><path d="M158 50C148 51 138 56 128 64" fill="none" stroke="#FFE38A" stroke-width="9" stroke-linecap="round"/><path d="M158 50C148 51 138 56 128 64" fill="none" stroke="#F2B84B" stroke-width="9" stroke-dasharray="1.2 5.4"/>';
-  o +=
+  art +=
     '<defs><radialGradient id="cdlHalo"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFE1F3" stop-opacity=".65"/><stop offset="1" stop-color="#FFE1F3" stop-opacity="0"/></radialGradient></defs>' +
     '<ellipse class="cdl-halo" cx="90" cy="62" rx="78" ry="62" fill="url(#cdlHalo)"/>' +
     ['#FF5A6E', '#FF9F43', '#FFD93D', '#5ED17A', '#4DA8FF', '#A07BFF']
@@ -376,48 +376,53 @@ function cdlSceneryC() {
         return `<path d="M${90 - r} 104A${r} ${r} 0 0 1 ${90 + r} 104" fill="none" stroke="${c}" stroke-width="2.8" opacity=".7"/>`;
       })
       .join('');
-  o += I('cl_castle', 90, 99, 97, 0.994);
+  art += picture('cl_castle', 90, 99, 97, 0.994);
   /* Molasses Swamp inside the top loop */
-  o += I('cl_swamp', 258, 110, 58, 0.951);
-  L += cdlSign(194, 90, 'Molasses Swamp');
+  art += picture('cl_swamp', 258, 110, 58, 0.951);
+  lollipops += cdlSign(194, 90, 'Molasses Swamp');
   /* Lollipop Woods in the big middle pocket, Ice Cream Sea beside it */
-  o += I('cl_lolli', 130, 198, 64, 1.013) + I('cla_lolli', 294, 177, 40, 1.044, 1);
-  L += cdlSign(130, 125, 'Lollipop Woods');
-  o += cdlT(222, 172, 0.95, S.iceSea());
-  L += cdlSign(222, 144, 'Ice Cream Sea');
+  art += picture('cl_lolli', 130, 198, 64, 1.013) + picture('cla_lolli', 294, 177, 40, 1.044, 1);
+  lollipops += cdlSign(130, 125, 'Lollipop Woods');
+  art += cdlT(222, 172, 0.95, state.iceSea());
+  lollipops += cdlSign(222, 144, 'Ice Cream Sea');
   /* Peanut Brittle House and the Licorice Forest between the middle rows */
-  o += I('cl_house', 290, 281, 62, 0.943);
-  L += cdlSign(286, 206, 'Peanut Brittle House');
-  o +=
-    cdlT(180, 284, 1, S.licTree(10), 1) +
-    cdlT(200, 288, 0.85, S.licTree(9), 1) +
-    cdlT(220, 284, 0.75, S.licTree(8), 1) +
-    cdlT(160, 288, 1, S.licWheel()) +
-    cdlT(236, 289, 0.8, S.licWheel());
-  L += cdlSign(200, 244, 'Licorice Forest', 1);
+  art += picture('cl_house', 290, 281, 62, 0.943);
+  lollipops += cdlSign(286, 206, 'Peanut Brittle House');
+  art +=
+    cdlT(180, 284, 1, state.licTree(10), 1) +
+    cdlT(200, 288, 0.85, state.licTree(9), 1) +
+    cdlT(220, 284, 0.75, state.licTree(8), 1) +
+    cdlT(160, 288, 1, state.licWheel()) +
+    cdlT(236, 289, 0.8, state.licWheel());
+  lollipops += cdlSign(200, 244, 'Licorice Forest', 1);
   /* Gumdrop Mountains on the right of the Gumdrop Pass, a second range inside the hairpin */
-  o += I('cl_mts', 200, 397, 62, 0.904) + I('cla_mts', 296, 366, 50, 0.872, 1);
-  L += cdlSign(268, 352, 'Gumdrop Mountains', 1);
+  art += picture('cl_mts', 200, 397, 62, 0.904) + picture('cla_mts', 296, 366, 50, 0.872, 1);
+  lollipops += cdlSign(268, 352, 'Gumdrop Mountains', 1);
   /* Peppermint Forest in the bottom right bend */
-  o += I('cl_canes', 282, 452, 56, 0.936) + cdlT(326, 452, 1, S.mint(4.4), 1) + cdlT(236, 450, 1, S.mint(3.4), 1);
-  L += cdlSign(282, 389, 'Peppermint Forest', 1);
+  art +=
+    picture('cl_canes', 282, 452, 56, 0.936) +
+    cdlT(326, 452, 1, state.mint(4.4), 1) +
+    cdlT(236, 450, 1, state.mint(3.4), 1);
+  lollipops += cdlSign(282, 389, 'Peppermint Forest', 1);
   /* Gingerbread Plum Tree by the start */
-  o +=
-    cdlT(44, 446, 1.8, S.plumTree(), 1) + cdlT(92, 446, 1, S.cupcake('#FFF4DE', '#F4A3C5'), 1) + cdlGb(24, 446, 4, 41);
-  L += cdlSign(58, 392, 'Gingerbread Plum Tree');
+  art +=
+    cdlT(44, 446, 1.8, state.plumTree(), 1) +
+    cdlT(92, 446, 1, state.cupcake('#FFF4DE', '#F4A3C5'), 1) +
+    cdlGb(24, 446, 4, 41);
+  lollipops += cdlSign(58, 392, 'Gingerbread Plum Tree');
   /* small things in the leftover grass */
-  o +=
-    cdlT(26, 226, 0.9, S.cotton('#FFC2D9')) +
-    cdlT(40, 250, 0.75, S.cotton('#BFE8FF')) +
-    cdlT(18, 180, 0.7, S.cotton('#D9C8FF'));
-  o += cdlCn(342, 40, 16) + cdlCn(352, 180, 13, 1) + cdlCn(150, 462, 12);
-  o +=
+  art +=
+    cdlT(26, 226, 0.9, state.cotton('#FFC2D9')) +
+    cdlT(40, 250, 0.75, state.cotton('#BFE8FF')) +
+    cdlT(18, 180, 0.7, state.cotton('#D9C8FF'));
+  art += cdlCn(342, 40, 16) + cdlCn(352, 180, 13, 1) + cdlCn(150, 462, 12);
+  art +=
     '<g class="cdl-drift">' +
-    cdlT(330, 24, 0.8, S.cloud()) +
+    cdlT(330, 24, 0.8, state.cloud()) +
     '</g><g class="cdl-drift" style="animation-delay:-7s">' +
-    cdlT(196, 18, 0.7, S.cloud()) +
+    cdlT(196, 18, 0.7, state.cloud()) +
     '</g>';
-  L +=
+  lollipops +=
     '<g pointer-events="none">' +
     [
       [36, 18],
@@ -449,8 +454,8 @@ function cdlSceneryC() {
       )
       .join('') +
     '</g>';
-  CDL_LABELS = L;
-  return o;
+  CDL_LABELS = lollipops;
+  return art;
 }
 let CDL_LABELS = '';
 function cdlCastle() {
@@ -504,8 +509,8 @@ const CDL_WORDS = {
   modern: { stuck: 'gum', Stuck: 'Bubble gum', pass: 'Cotton Candy Pass', sq: 'pink bubble gum square' },
 };
 let CDL_TH = 'classic';
-function cdlUse(g) {
-  CDL_TH = g && g.th === 'modern' ? 'modern' : 'classic';
+function cdlUse(game) {
+  CDL_TH = game && game.th === 'modern' ? 'modern' : 'classic';
   cdlGeo(CDL_TH);
   const P2 = CDL_PICS[CDL_TH];
   Object.keys(CDL_PIC).forEach(k => (CDL_PIC[k] = P2[k]));
@@ -579,18 +584,18 @@ const CDL_MOD = {
     <path d="M-38 10q8-14 16-2" stroke="${SS[1][0]}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M-38 10q8-14 16-2" stroke="${SS[1][2]}" stroke-width="1.2" fill="none" stroke-dasharray="2 1.6"/>`,
   cottonMts: () => {
     const peak = (cx, base, h, w, cs) => {
-      let o = '';
+      let art = '';
       for (let r = 0; r < 5; r++) {
         const y = base - (r * h) / 5,
           n = Math.max(1, 5 - r),
           span = w * (1 - r / 5);
         for (let i = 0; i < n; i++) {
           const x = cx - span / 2 + (n === 1 ? span / 2 : (i * span) / (n - 1));
-          o += `<circle cx="${f1c(x)}" cy="${f1c(y)}" r="${f1c(w / 7 + 1.6 - r * 0.4)}" fill="${cs[(i + r) % cs.length]}"/>`;
+          art += `<circle cx="${f1c(x)}" cy="${f1c(y)}" r="${f1c(w / 7 + 1.6 - r * 0.4)}" fill="${cs[(i + r) % cs.length]}"/>`;
         }
       }
       return (
-        o +
+        art +
         `<circle cx="${f1c(cx - w * 0.12)}" cy="${f1c(base - h * 0.62)}" r="${f1c(w / 9)}" fill="#fff" opacity=".45"/>`
       );
     };
@@ -699,41 +704,41 @@ const CDL_MOD = {
     `<g transform="rotate(${a})"><path d="M-8 0q4-5 8 0t8 0" stroke="${c1}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M0 0q4 5 8 0" stroke="${c2}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M-8 0q4-5 8 0t8 0" stroke="url(#cdl-sug)" stroke-width="3.4" fill="none"/></g>`,
 };
 function cdlSceneryModern() {
-  const S = CDL_SCN,
-    M = CDL_MOD;
-  let o = '',
-    L = '';
+  const state = CDL_SCN,
+    models = CDL_MOD;
+  let art = '',
+    lollipops = '';
   /* gap A: cupcakes by START, Gummy Bear Grove beside square 9, Sour Straw Forest wrapping the first turn (square 20) */
-  o +=
-    cdlT(64, 374, 0.95, S.cupcake('#FFF4DE', '#F4A3C5'), 1) +
-    cdlT(90, 372, 0.8, S.cupcake('#C9F2D6', '#9FD8F5'), 1) +
-    cdlT(110, 378, 1, S.flower('#FF5FA2')) +
-    cdlT(48, 380, 1, S.flower('#8E4CC9'));
-  o += cdlT(176, 377, 1, S.donut(), 1) + cdlT(212, 368, 1, M.bears(), 1);
-  o += cdlT(290, 371, 0.98, M.straws(), 1);
-  L += cdlLabel(176, 383.5, 'Gummy Bear Grove') + cdlLabel(290, 355, 'Sour Straw Forest');
+  art +=
+    cdlT(64, 374, 0.95, state.cupcake('#FFF4DE', '#F4A3C5'), 1) +
+    cdlT(90, 372, 0.8, state.cupcake('#C9F2D6', '#9FD8F5'), 1) +
+    cdlT(110, 378, 1, state.flower('#FF5FA2')) +
+    cdlT(48, 380, 1, state.flower('#8E4CC9'));
+  art += cdlT(176, 377, 1, state.donut(), 1) + cdlT(212, 368, 1, models.bears(), 1);
+  art += cdlT(290, 371, 0.98, models.straws(), 1);
+  lollipops += cdlLabel(176, 383.5, 'Gummy Bear Grove') + cdlLabel(290, 355, 'Sour Straw Forest');
   /* gap B: Cotton Candy Mountains around Cotton Candy Pass and square 42, Chocolate Fondue Swamp */
-  o += cdlT(86, 314, 0.92, M.cottonMts(), 1);
-  o +=
-    cdlT(258, 314, 0.86, M.fondue(), 1) +
-    cdlT(318, 320, 1, S.flower('#F48A1F')) +
-    cdlT(206, 322, 1, S.grass()) +
-    cdlT(222, 320, 1, S.grass());
-  L += cdlLabel(92, 300, 'Cotton Candy Mountains') + cdlLabel(258, 327, 'Chocolate Fondue Swamp');
-  o +=
-    cdlT(70, 252, 0.95, M.gumball(), 1) +
+  art += cdlT(86, 314, 0.92, models.cottonMts(), 1);
+  art +=
+    cdlT(258, 314, 0.86, models.fondue(), 1) +
+    cdlT(318, 320, 1, state.flower('#F48A1F')) +
+    cdlT(206, 322, 1, state.grass()) +
+    cdlT(222, 320, 1, state.grass());
+  lollipops += cdlLabel(92, 300, 'Cotton Candy Mountains') + cdlLabel(258, 327, 'Chocolate Fondue Swamp');
+  art +=
+    cdlT(70, 252, 0.95, models.gumball(), 1) +
     [
       [92, 256, 5, 9],
       [106, 252, 4, 12],
       [118, 258, 3.4, 7],
       [50, 262, 3, 6],
     ]
-      .map(([x, y, r, h]) => cdlT(x, y, 1, M.bubble(r, h)))
+      .map(([x, y, r, h]) => cdlT(x, y, 1, models.bubble(r, h)))
       .join('');
-  o += cdlT(290, 252, 1.05, M.cookieHouse(), 1);
-  L += cdlLabel(86, 268, 'Bubble Gum Patch') + cdlLabel(214, 266, 'Cookie Cottage');
+  art += cdlT(290, 252, 1.05, models.cookieHouse(), 1);
+  lollipops += cdlLabel(86, 268, 'Bubble Gum Patch') + cdlLabel(214, 266, 'Cookie Cottage');
   /* gap D: Lollipop Woods by square 92, cupcake village, marshmallows */
-  o +=
+  art +=
     [
       [66, 202, 3.8, '#8E4CC9', 7],
       [80, 197, 6, '#FF5FA2', 10],
@@ -743,42 +748,42 @@ function cdlSceneryModern() {
       [143, 199, 5.2, '#F48A1F', 9],
       [156, 193, 3.6, '#E8333C', 10],
     ]
-      .map(([x, y, r, c, h]) => cdlT(x, y, 1, S.lolly(r, c, h), 1))
+      .map(([x, y, r, c, h]) => cdlT(x, y, 1, state.lolly(r, c, h), 1))
       .join('') +
-    cdlT(90, 208, 1, S.grass()) +
-    cdlT(120, 208, 1, S.grass());
-  o +=
-    cdlT(194, 198, 0.9, S.cupcake('#FFC2D9', '#BFE8FF'), 1) +
-    cdlT(216, 195, 0.78, S.cupcake('#FFF4DE', '#F7C52A'), 1) +
-    cdlT(234, 201, 0.66, S.cupcake('#D9C8FF', '#FF8DC1'), 1);
-  o +=
-    cdlT(266, 199, 1, S.mallow(), 1) +
-    cdlT(296, 200, 0.8, S.jelly()) +
-    cdlT(316, 194, 1, S.flower('#2F7FDB')) +
-    cdlT(250, 186, 1, S.flower('#FF5FA2'));
-  L += cdlLabel(110, 180, 'Lollipop Woods');
+    cdlT(90, 208, 1, state.grass()) +
+    cdlT(120, 208, 1, state.grass());
+  art +=
+    cdlT(194, 198, 0.9, state.cupcake('#FFC2D9', '#BFE8FF'), 1) +
+    cdlT(216, 195, 0.78, state.cupcake('#FFF4DE', '#F7C52A'), 1) +
+    cdlT(234, 201, 0.66, state.cupcake('#D9C8FF', '#FF8DC1'), 1);
+  art +=
+    cdlT(266, 199, 1, state.mallow(), 1) +
+    cdlT(296, 200, 0.8, state.jelly()) +
+    cdlT(316, 194, 1, state.flower('#2F7FDB')) +
+    cdlT(250, 186, 1, state.flower('#FF5FA2'));
+  lollipops += cdlLabel(110, 180, 'Lollipop Woods');
   /* gap E: cotton candy grove, Ice Cream Sea beside square 102, sour gummy worms */
-  o +=
-    cdlT(70, 140, 1, S.cotton('#FFC2D9')) +
-    cdlT(88, 143, 0.85, S.cotton('#BFE8FF')) +
-    cdlT(106, 139, 0.95, S.cotton('#D9C8FF')) +
-    cdlT(124, 144, 0.8, S.cotton('#FFF4DE')) +
-    cdlT(146, 147, 1, S.wrap('#E8333C', -20), 1);
-  o += cdlT(226, 138, 0.92, S.iceSea());
-  o +=
-    cdlT(298, 136, 1, M.worm('#F7C52A', '#E8333C', -10), 1) +
-    cdlT(312, 146, 1, M.worm('#2EA94E', '#F48A1F', 12), 1) +
-    cdlT(326, 132, 0.8, M.worm('#2F7FDB', '#FF5FA2', -25), 1);
-  L += cdlLabel(228, 153.5, 'Ice Cream Sea');
+  art +=
+    cdlT(70, 140, 1, state.cotton('#FFC2D9')) +
+    cdlT(88, 143, 0.85, state.cotton('#BFE8FF')) +
+    cdlT(106, 139, 0.95, state.cotton('#D9C8FF')) +
+    cdlT(124, 144, 0.8, state.cotton('#FFF4DE')) +
+    cdlT(146, 147, 1, state.wrap('#E8333C', -20), 1);
+  art += cdlT(226, 138, 0.92, state.iceSea());
+  art +=
+    cdlT(298, 136, 1, models.worm('#F7C52A', '#E8333C', -10), 1) +
+    cdlT(312, 146, 1, models.worm('#2EA94E', '#F48A1F', 12), 1) +
+    cdlT(326, 132, 0.8, models.worm('#2F7FDB', '#FF5FA2', -25), 1);
+  lollipops += cdlLabel(228, 153.5, 'Ice Cream Sea');
   /* top band, sky, edges, bottom */
-  o +=
+  art +=
     cdlExtras(1) +
-    cdlT(176, 92, 0.7, S.cotton('#FFC2D9')) +
-    cdlT(192, 94, 0.6, S.cotton('#BFE8FF')) +
-    cdlT(300, 93, 0.8, S.mallow()) +
-    cdlT(334, 92, 1, S.lolly(4.4, '#2EA94E', 9), 1);
-  o += cdlT(140, 22, 1, S.cloud()) + cdlT(318, 82, 0.8, S.cloud()) + cdlT(110, 74, 0.7, S.cloud());
-  o += [
+    cdlT(176, 92, 0.7, state.cotton('#FFC2D9')) +
+    cdlT(192, 94, 0.6, state.cotton('#BFE8FF')) +
+    cdlT(300, 93, 0.8, state.mallow()) +
+    cdlT(334, 92, 1, state.lolly(4.4, '#2EA94E', 9), 1);
+  art += cdlT(140, 22, 1, state.cloud()) + cdlT(318, 82, 0.8, state.cloud()) + cdlT(110, 74, 0.7, state.cloud());
+  art += [
     [12, 250, '#F7C52A', 30],
     [348, 300, '#8E4CC9', -30],
     [12, 140, '#2F7FDB', 10],
@@ -786,15 +791,15 @@ function cdlSceneryModern() {
     [120, 422, '#F48A1F', -10],
     [230, 424, '#2F7FDB', 15],
   ]
-    .map(([x, y, c, r]) => cdlT(x, y, 1, S.wrap(c, r), 1))
+    .map(([x, y, c, r]) => cdlT(x, y, 1, state.wrap(c, r), 1))
     .join('');
-  o += [30, 70, 165, 200, 265, 300, 336]
+  art += [30, 70, 165, 200, 265, 300, 336]
     .map((x, i) =>
-      cdlT(x, 423, 0.9, S.flower(['#FF5FA2', '#8E4CC9', '#2F7FDB', '#F48A1F', '#E8333C', '#2EA94E', '#F7C52A'][i])),
+      cdlT(x, 423, 0.9, state.flower(['#FF5FA2', '#8E4CC9', '#2F7FDB', '#F48A1F', '#E8333C', '#2EA94E', '#F7C52A'][i])),
     )
     .join('');
-  CDL_LABELS = L;
-  return o;
+  CDL_LABELS = lollipops;
+  return art;
 }
 /* extras shared by both boards: balloons, hearts, popsicles, candy corn, gingerbread cookies, soft serve */
 const CDL_X = {
@@ -834,11 +839,13 @@ const CDL_X = {
     `<circle r="4" fill="none" stroke="${c}" stroke-width="2.6"/><circle r="4" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="1 2" opacity=".35"/><path d="M-4 0a4 4 0 0 1 8 0" fill="none" stroke="#F7C52A" stroke-width="2.6" opacity=".7"/>`,
 };
 function cdlExtras(mod) {
-  const X = CDL_X,
-    S = CDL_SCN;
-  let o = '';
-  o += cdlT(112, 58, 0.9, X.balloon('#FF8DC1', '#FFD6EA'), 1) + cdlT(338, 44, 0.62, X.balloon('#8FD3FF', '#D6F0FF'), 1);
-  o += [
+  const extras = CDL_X,
+    state = CDL_SCN;
+  let art = '';
+  art +=
+    cdlT(112, 58, 0.9, extras.balloon('#FF8DC1', '#FFD6EA'), 1) +
+    cdlT(338, 44, 0.62, extras.balloon('#8FD3FF', '#D6F0FF'), 1);
+  art += [
     [132, 96, '#FFB3D9', 'HI', -12],
     [350, 252, '#C9F2D6', 'XO', 15],
     [10, 312, '#FFE6A6', 'QT', -10],
@@ -846,30 +853,30 @@ function cdlExtras(mod) {
     [158, 424, '#FFB3D9', 'BFF', 0],
     [288, 424, '#BFE8FF', 'YAY', -8],
   ]
-    .map(([x, y, c, t, r]) => cdlT(x, y, 1, X.heart(c, t, r), 1))
+    .map(([x, y, c, t, r]) => cdlT(x, y, 1, extras.heart(c, t, r), 1))
     .join('');
   if (mod) {
-    o += [
+    art += [
       [134, 260, '#FF5FA2', -10, 6],
       [145, 256, '#F7C52A', 4, 7],
       [156, 261, '#2F7FDB', 12, 6],
       [172, 258, '#4A2412', -6, 6],
       [184, 262, '#8E4CC9', 8, 7],
     ]
-      .map(([x, y, c, a, h]) => cdlT(x, y, 1, X.popsicle(c, a, h), 1))
+      .map(([x, y, c, a, h]) => cdlT(x, y, 1, extras.popsicle(c, a, h), 1))
       .join('');
-    o +=
-      cdlT(262, 82, 0.9, X.softServe(), 1) +
+    art +=
+      cdlT(262, 82, 0.9, extras.softServe(), 1) +
       [
         [186, 366],
         [196, 382],
         [236, 380],
         [246, 366],
       ]
-        .map(([x, y], i) => cdlT(x, y, 0.9, X.peachRing(['#FF8DC1', '#F48A1F', '#2EA94E', '#FF5FA2'][i])))
+        .map(([x, y], i) => cdlT(x, y, 0.9, extras.peachRing(['#FF8DC1', '#F48A1F', '#2EA94E', '#FF5FA2'][i])))
         .join('');
   } else {
-    o += [
+    art += [
       [134, 258],
       [142, 262],
       [150, 257],
@@ -878,19 +885,19 @@ function cdlExtras(mod) {
       [234, 258],
       [242, 263],
     ]
-      .map(([x, y], i) => cdlT(x, y, 1, X.candyCorn(i * 7 - 20)))
+      .map(([x, y], i) => cdlT(x, y, 1, extras.candyCorn(i * 7 - 20)))
       .join('');
-    o +=
-      cdlT(262, 96, 0.9, X.gumdropBush()) +
+    art +=
+      cdlT(262, 96, 0.9, extras.gumdropBush()) +
       [
         [136, 374, -15],
         [244, 366, 12],
         [30, 316, -8],
       ]
-        .map(([x, y, a]) => cdlT(x, y, 1, X.gbCookie(a), 1))
+        .map(([x, y, a]) => cdlT(x, y, 1, extras.gbCookie(a), 1))
         .join('');
   }
-  o += [
+  art += [
     [40, 410],
     [96, 412],
     [214, 413],
@@ -899,9 +906,9 @@ function cdlExtras(mod) {
     [180, 300],
     [318, 296],
   ]
-    .map(([x, y]) => cdlT(x, y, 1, S.grass()))
+    .map(([x, y]) => cdlT(x, y, 1, state.grass()))
     .join('');
-  return o;
+  return art;
 }
 /*
  * richer popsicles, soft serve, peach rings and Cookie Cottage; Sweet Swap card; draw for first;

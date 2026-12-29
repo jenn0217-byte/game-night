@@ -8,12 +8,12 @@
  * against the other player and live races always use a normal race. Battle mode is out.
  */
 (function () {
-  const K = {};
-  window.KartModes = K;
-  let E = null;
+  const link = {};
+  window.KartModes = link;
+  let app = null;
   const LS = 'gn-kart-mode',
     GH = 'gn-kart-gh-';
-  const MODES = (K.MODES = [
+  const MODES = (link.MODES = [
     { id: 'race', n: 'RACE' },
     { id: 'team', n: 'TEAM RACE' },
     { id: 'tt', n: 'TIME TRIAL' },
@@ -21,10 +21,10 @@
     { id: 'cup2', n: 'MOON CUP', cup: ['city', 'snow', 'sunny'] },
   ]);
   const PTS = [15, 12, 10, 9, 8, 7, 6, 5];
-  K.env = e => {
-    E = e;
+  link.env = e => {
+    app = e;
   };
-  K.mode = () => {
+  link.mode = () => {
     try {
       const v = Saved.get(LS);
       return MODES.find(m => m.id === v) || MODES[0];
@@ -32,193 +32,205 @@
       return MODES[0];
     }
   };
-  K.free = () => {
-    const A = E && E.ars && E.ars();
+  link.free = () => {
+    const A = app && app.ars && app.ars();
     return !(A && (A.counts || A.kl));
   };
   /* before the track is built */
-  K.pre = S => {
-    if (!E) return;
-    if (!K.free()) {
-      S.gp = null;
-      S.tt = 0;
+  link.pre = state => {
+    if (!app) return;
+    if (!link.free()) {
+      state.gp = null;
+      state.tt = 0;
       return;
     }
-    const m = K.mode();
+    const m = link.mode();
     if (m.cup) {
-      if (!S.gp || S.gp.cup !== m.id || S.gp.done) S.gp = { cup: m.id, r: 0, pts: {}, done: 0 };
-      S.T = Math.max(S.T || 0, (S.t || 0) + 300);
-      S.trkId = m.cup[S.gp.r];
-      S.tt = 0;
+      if (!state.gp || state.gp.cup !== m.id || state.gp.done) state.gp = { cup: m.id, r: 0, pts: {}, done: 0 };
+      state.T = Math.max(state.T || 0, (state.t || 0) + 300);
+      state.trkId = m.cup[state.gp.r];
+      state.tt = 0;
     } else {
-      if (S.gp) {
-        S.gp = null;
-        S.trkId = undefined;
+      if (state.gp) {
+        state.gp = null;
+        state.trkId = undefined;
       }
-      S.tt = m.id === 'tt' ? 1 : 0;
+      state.tt = m.id === 'tt' ? 1 : 0;
     }
   };
   /* after the race is set up */
-  K.init = (S, G) => {
-    if (!S.tt) return;
+  link.init = (state, G) => {
+    if (!state.tt) return;
     const trk = window.KartTracks ? KartTracks.cur.id : 'sunny';
     let best = Saved.json(GH + trk, null);
     G.tt = { trk, best, rec: [], last: -1 };
-    const C = G.cpu[0];
-    G.cpu = [C];
-    C.gh = 1;
-    C.it = 1e9;
-    C.name = 'GHOST';
-    C.col = '#BFC8E0';
-    C.z = E.PZ + E.SEG * 3;
-    C.x = 0.35;
-    C.wraps = 0;
-    C.v = 0;
-    if (!best) C.hide = 1;
+    const rival = G.cpu[0];
+    G.cpu = [rival];
+    rival.gh = 1;
+    rival.it = 1e9;
+    rival.name = 'GHOST';
+    rival.col = '#BFC8E0';
+    rival.z = app.PZ + app.SEG * 3;
+    rival.x = 0.35;
+    rival.wraps = 0;
+    rival.v = 0;
+    if (!best) rival.hide = 1;
     for (const s of G.segs) if (s.boxes) s.boxes = null;
     G.me.item = 'mush3';
     G.me.roul = 0;
   };
-  K.step = (S, G, dt) => {
-    const T = G.tt;
-    if (!T || G.cd > 0) return;
-    const d = G.me,
-      L2 = G.LEN;
-    if (!G.fin) {
-      const i = Math.floor(G.rt * 10);
+  link.step = (state, race, dt) => {
+    const T = race.tt;
+    if (!T || race.cd > 0) return;
+    const mine = race.me,
+      trackLength = race.LEN;
+    if (!race.fin) {
+      const i = Math.floor(race.rt * 10);
       if (i > T.last) {
         T.last = i;
-        T.rec.push([Math.round(d.tot + E.PZ), +d.x.toFixed(2)]);
+        T.rec.push([Math.round(mine.tot + app.PZ), +mine.x.toFixed(2)]);
       }
     }
-    const C = G.cpu[0];
-    if (C && T.best && T.best.p) {
+    const rival = race.cpu[0];
+    if (rival && T.best && T.best.p) {
       const p = T.best.p,
-        f = G.rt * 10,
+        f = race.rt * 10,
         i = Math.min(p.length - 2, Math.floor(f)),
         u = Math.min(1, f - i);
       if (i >= 0) {
         const a = p[i],
           b = p[i + 1] || a,
           tot = a[0] + (b[0] - a[0]) * u;
-        C.wraps = Math.floor(tot / L2);
-        C.z = tot - C.wraps * L2;
-        C.x = a[1] + (b[1] - a[1]) * u;
-        C.v = (b[0] - a[0]) * 10;
-        C.it = 1e9;
-        C.spin = 0;
+        rival.wraps = Math.floor(tot / trackLength);
+        rival.z = tot - rival.wraps * trackLength;
+        rival.x = a[1] + (b[1] - a[1]) * u;
+        rival.v = (b[0] - a[0]) * 10;
+        rival.it = 1e9;
+        rival.spin = 0;
       }
     }
-    if (G.fin && !T.saved) {
+    if (race.fin && !T.saved) {
       T.saved = 1;
-      const tm = G.fin.time;
-      if (!T.best || tm < T.best.t) {
-        T.rec.push([Math.round(d.tot + E.PZ), +d.x.toFixed(2)]);
-        attempt(() => Saved.set(GH + T.trk, JSON.stringify({ t: +tm.toFixed(2), p: T.rec })));
+      const time = race.fin.time;
+      if (!T.best || time < T.best.t) {
+        T.rec.push([Math.round(mine.tot + app.PZ), +mine.x.toFixed(2)]);
+        attempt(() => Saved.set(GH + T.trk, JSON.stringify({ t: +time.toFixed(2), p: T.rec })));
 
-        attempt(() => E.pop(G, 'NEW RECORD!', '#FFD24A', 64));
+        attempt(() => app.pop(race, 'NEW RECORD!', '#FFD24A', 64));
       }
     }
   };
   /* end of a race: next race of the cup, or the cup podium */
-  K.next = S => {
-    const G = S.G,
-      P = S.gp;
-    if (!P || !G || !G.fin) return false;
-    if (!P.done) {
-      const F = G.fin;
-      if (!F.order) {
-        const L3 = G.LEN,
-          arr = G.cpu
+  link.next = state => {
+    const race = state.G,
+      prix = state.gp;
+    if (!prix || !race || !race.fin) return false;
+    if (!prix.done) {
+      const fin = race.fin;
+      if (!fin.order) {
+        const L3 = race.LEN,
+          arr = race.cpu
             .map(C => ({ n: C.name, nid: C.nid, col: C.col, tot: C.wraps * L3 + C.z }))
             .sort((p, q) => q.tot - p.tot);
-        arr.splice(F.place - 1, 0, { n: 'YOU', me: 1, col: '#FFD24A' });
-        F.order = arr;
+        arr.splice(fin.place - 1, 0, { n: 'YOU', me: 1, col: '#FFD24A' });
+        fin.order = arr;
       }
-      if (!F.counted) {
-        F.counted = 1;
-        P.last = {};
-        F.order.forEach((o, i) => {
-          const k = o.me ? 'YOU' : o.n;
-          P.pts[k] = (P.pts[k] || 0) + (PTS[i] || 0);
-          P.col = P.col || {};
-          P.col[k] = o.col;
-          P.last[k] = i;
+      if (!fin.counted) {
+        fin.counted = 1;
+        prix.last = {};
+        fin.order.forEach((racer, i) => {
+          const k = racer.me ? 'YOU' : racer.n;
+          prix.pts[k] = (prix.pts[k] || 0) + (PTS[i] || 0);
+          prix.col = prix.col || {};
+          prix.col[k] = racer.col;
+          prix.last[k] = i;
         });
       }
-      if (P.r < 2) {
-        P.r++;
-        S.trkId = MODES.find(m => m.id === P.cup).cup[P.r];
+      if (prix.r < 2) {
+        prix.r++;
+        state.trkId = MODES.find(m => m.id === prix.cup).cup[prix.r];
         try {
-          window.ArcadeGames.kart.init(S);
-        } catch (e) {
-          console.warn(e);
+          window.ArcadeGames.kart.init(state);
+        } catch (error) {
+          console.warn(error);
         }
         return true;
       }
-      P.done = 1;
-      P.t0 = G.fin.t;
-      attempt(() => E.KA.sfx('fin', { place: K.rank(P) }));
+      prix.done = 1;
+      prix.t0 = race.fin.t;
+      attempt(() => app.KA.sfx('fin', { place: link.rank(prix) }));
       return true;
     }
-    return G.fin.t - P.t0 < 1.5;
+    return race.fin.t - prix.t0 < 1.5;
   };
-  K.order = P =>
+  link.order = P =>
     Object.entries(P.pts).sort((x, y) => y[1] - x[1] || ((P.last || {})[x[0]] || 0) - ((P.last || {})[y[0]] || 0));
-  K.rank = P => {
-    const a = K.order(P);
+  link.rank = P => {
+    const a = link.order(P);
     return a.findIndex(x => x[0] === 'YOU') + 1;
   };
   /* cup banner, Time Trial best, cup podium */
-  K.draw = (c, S, VW, FONT) => {
-    const G = S.G;
-    if (!G) return;
-    const cv = c.canvas,
-      Z = cv.width / VW,
-      VH = cv.height / Z;
-    c.save();
-    c.setTransform(Z, 0, 0, Z, 0, 0);
+  link.draw = (ctx, state, viewWidth, FONT) => {
+    const race = state.G;
+    if (!race) return;
+    const canvas = ctx.canvas,
+      zoom = canvas.width / viewWidth,
+      viewHeight = canvas.height / zoom;
+    ctx.save();
+    ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
     try {
-      const P = S.gp;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      if (P && G.cd > 0) {
-        c.fillStyle = 'rgba(255,138,61,.92)';
-        c.beginPath();
-        c.roundRect(VW * 0.26, VH * 0.62 + 54, VW * 0.48, 34, 17);
-        c.fill();
-        c.fillStyle = '#14102E';
-        c.font = `900 18px ${FONT}`;
-        c.fillText(MODES.find(m => m.id === P.cup).n + ' · RACE ' + (P.r + 1) + '/3', VW / 2, VH * 0.62 + 71);
+      const prix = state.gp;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (prix && race.cd > 0) {
+        ctx.fillStyle = 'rgba(255,138,61,.92)';
+        ctx.beginPath();
+        ctx.roundRect(viewWidth * 0.26, viewHeight * 0.62 + 54, viewWidth * 0.48, 34, 17);
+        ctx.fill();
+        ctx.fillStyle = '#14102E';
+        ctx.font = `900 18px ${FONT}`;
+        ctx.fillText(
+          MODES.find(m => m.id === prix.cup).n + ' · RACE ' + (prix.r + 1) + '/3',
+          viewWidth / 2,
+          viewHeight * 0.62 + 71,
+        );
       }
-      if (G.tt && !G.fin) {
-        const b = G.tt.best;
-        c.fillStyle = 'rgba(28,27,58,.72)';
-        c.beginPath();
-        c.roundRect(VW / 2 - 108, 64, 216, 28, 14);
-        c.fill();
-        c.fillStyle = '#fff';
-        c.font = `800 13px ${FONT}`;
-        c.fillText(b ? 'BEST ' + fmt(b.t) + '  ·  NOW ' + fmt(G.rt) : 'NO GHOST YET · ' + fmt(G.rt), VW / 2, 79);
+      if (race.tt && !race.fin) {
+        const best = race.tt.best;
+        ctx.fillStyle = 'rgba(28,27,58,.72)';
+        ctx.beginPath();
+        ctx.roundRect(viewWidth / 2 - 108, 64, 216, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = `800 13px ${FONT}`;
+        ctx.fillText(
+          best ? 'BEST ' + fmt(best.t) + '  ·  NOW ' + fmt(race.rt) : 'NO GHOST YET · ' + fmt(race.rt),
+          viewWidth / 2,
+          79,
+        );
       }
-      if (P && P.done && G.fin) {
-        const k = Math.min(1, (G.fin.t - P.t0) / 0.5);
-        c.globalAlpha = k;
-        c.fillStyle = '#120F36';
-        c.fillRect(0, 0, VW, VH);
-        const a = K.order(P);
-        c.fillStyle = '#FFD24A';
-        c.font = `900 40px ${FONT}`;
-        c.fillText(MODES.find(m => m.id === P.cup).n, VW / 2, VH * 0.12);
-        const me = K.rank(P);
-        c.fillStyle = '#fff';
-        c.font = `900 30px ${FONT}`;
-        c.fillText(me === 1 ? 'You won the cup!' : me <= 3 ? 'Cup podium!' : 'Cup finished', VW / 2, VH * 0.12 + 46);
+      if (prix && prix.done && race.fin) {
+        const k = Math.min(1, (race.fin.t - prix.t0) / 0.5);
+        ctx.globalAlpha = k;
+        ctx.fillStyle = '#120F36';
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
+        const a = link.order(prix);
+        ctx.fillStyle = '#FFD24A';
+        ctx.font = `900 40px ${FONT}`;
+        ctx.fillText(MODES.find(m => m.id === prix.cup).n, viewWidth / 2, viewHeight * 0.12);
+        const me = link.rank(prix);
+        ctx.fillStyle = '#fff';
+        ctx.font = `900 30px ${FONT}`;
+        ctx.fillText(
+          me === 1 ? 'You won the cup!' : me <= 3 ? 'Cup podium!' : 'Cup finished',
+          viewWidth / 2,
+          viewHeight * 0.12 + 46,
+        );
         // podium
-        const base = VH * 0.5,
-          pw = VW * 0.26,
-          H = [VH * 0.13, VH * 0.18, VH * 0.1],
-          X = [VW / 2 - pw, VW / 2, VW / 2 + pw],
+        const base = viewHeight * 0.5,
+          pw = viewWidth * 0.26,
+          H = [viewHeight * 0.13, viewHeight * 0.18, viewHeight * 0.1],
+          X = [viewWidth / 2 - pw, viewWidth / 2, viewWidth / 2 + pw],
           ord = [1, 0, 2],
           cols = ['#C9D4E0', '#FFD24A', '#E39A48'];
         ord.forEach((ri, j) => {
@@ -226,42 +238,42 @@
           if (!e) return;
           const x = X[j],
             h = H[j];
-          c.fillStyle = cols[j];
-          c.beginPath();
-          c.roundRect(x - pw / 2 + 6, base - h, pw - 12, h, 10);
-          c.fill();
-          c.fillStyle = '#14102E';
-          c.font = `900 34px ${FONT}`;
-          c.fillText(String(ri + 1), x, base - h / 2);
-          c.fillStyle = e[0] === 'YOU' ? '#FFD24A' : '#fff';
-          c.font = `900 20px ${FONT}`;
-          c.fillText(e[0], x, base - h - 34);
-          c.font = `800 16px ${FONT}`;
-          c.fillStyle = '#BFD4FF';
-          c.fillText(e[1] + ' pts', x, base - h - 12);
+          ctx.fillStyle = cols[j];
+          ctx.beginPath();
+          ctx.roundRect(x - pw / 2 + 6, base - h, pw - 12, h, 10);
+          ctx.fill();
+          ctx.fillStyle = '#14102E';
+          ctx.font = `900 34px ${FONT}`;
+          ctx.fillText(String(ri + 1), x, base - h / 2);
+          ctx.fillStyle = e[0] === 'YOU' ? '#FFD24A' : '#fff';
+          ctx.font = `900 20px ${FONT}`;
+          ctx.fillText(e[0], x, base - h - 34);
+          ctx.font = `800 16px ${FONT}`;
+          ctx.fillStyle = '#BFD4FF';
+          ctx.fillText(e[1] + ' pts', x, base - h - 12);
           if (ri === 0) {
-            const TR = window.kartItems && kartItems.trophy;
-            if (TR && TR.complete && TR.naturalWidth) {
+            const trophy = window.kartItems && kartItems.trophy;
+            if (trophy && trophy.complete && trophy.naturalWidth) {
               const th = 70,
-                tw = (th * TR.naturalWidth) / TR.naturalHeight;
-              c.drawImage(TR, x - tw / 2, base - h - 130, tw, th);
+                tw = (th * trophy.naturalWidth) / trophy.naturalHeight;
+              ctx.drawImage(trophy, x - tw / 2, base - h - 130, tw, th);
             }
           }
         });
-        c.font = `800 18px ${FONT}`;
+        ctx.font = `800 18px ${FONT}`;
         a.forEach((e, i) => {
           const y = base + 34 + i * 28;
-          c.fillStyle = e[0] === 'YOU' ? '#FFD24A' : '#fff';
-          c.textAlign = 'left';
-          c.fillText(i + 1 + '.  ' + e[0], VW * 0.24, y);
-          c.textAlign = 'right';
-          c.fillText(e[1] + ' pts', VW * 0.76, y);
-          c.textAlign = 'center';
+          ctx.fillStyle = e[0] === 'YOU' ? '#FFD24A' : '#fff';
+          ctx.textAlign = 'left';
+          ctx.fillText(i + 1 + '.  ' + e[0], viewWidth * 0.24, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(e[1] + ' pts', viewWidth * 0.76, y);
+          ctx.textAlign = 'center';
         });
-        c.globalAlpha = 1;
+        ctx.globalAlpha = 1;
       }
     } finally {
-      c.restore();
+      ctx.restore();
     }
   };
   const fmt = t => {

@@ -6,19 +6,19 @@
     red: 'gi/ee13b48c00073d.webp?v=1',
     grey: 'gi/2fc6a081d4e8f4.webp?v=1',
   };
-  const H = document.documentElement;
-  let st = null;
+  const root = document.documentElement;
+  let state = null;
   const up = () => {
-    const t = H.dataset.ltheme;
+    const t = root.dataset.ltheme;
     const u = LG[t];
-    if (!st) {
-      st = document.createElement('style');
-      st.id = 'theme-p3-logo';
-      document.head.appendChild(st);
+    if (!state) {
+      state = document.createElement('style');
+      state.id = 'theme-p3-logo';
+      document.head.appendChild(state);
     }
     const pc = window.LaviColors && LaviColors.color ? LaviColors.color('#E0428C') : '#E0428C';
-    st.textContent = (u ? 'html:root{--uni-logo:url(' + u + ')}' : '') + 'html:root{--tile-play:' + pc + '}';
+    state.textContent = (u ? 'html:root{--uni-logo:url(' + u + ')}' : '') + 'html:root{--tile-play:' + pc + '}';
   };
-  new MutationObserver(up).observe(H, { attributes: true, attributeFilter: ['data-ltheme'] });
+  new MutationObserver(up).observe(root, { attributes: true, attributeFilter: ['data-ltheme'] });
   up();
 })();

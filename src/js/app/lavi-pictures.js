@@ -2,9 +2,9 @@
 (() => {
   const g = (u, c, ms) =>
     setTimeout(() => {
-      const i = new Image();
-      i.onload = () => document.documentElement.classList.add(c);
-      i.src = u;
+      const image = new Image();
+      image.onload = () => document.documentElement.classList.add(c);
+      image.src = u;
     }, ms);
   g('lvm/h1.webp', 'lvhok', 1500);
   g('lvm/p1.webp', 'lvpok', 4000);

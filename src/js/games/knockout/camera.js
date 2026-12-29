@@ -1,205 +1,207 @@
 /* Knockout: a closer camera and a jolt when they crash, SPLASH, and the ones that fell in float in rubber rings */
 (() => {
-  const D = TCVD.knock;
-  if (!D) return;
-  const RM = () => {
+  const knock = TCVD.knock;
+  if (!knock) return;
+  const reducedMotion = () => {
       return LESS_MOTION;
     },
     now = () => performance.now();
-  const d0 = D.draw;
-  D.draw = function (c, S, t) {
-    const P = S.play,
-      H = S.H,
+  const draw = knock.draw;
+  knock.draw = function (ctx, state, t) {
+    const play = state.play,
+      height = state.H,
       n = now();
-    if (P && !RM()) {
-      const F = P.r.frames,
-        ff = Math.max(0, (n - P.t0) / 1000 / (KO.DT * 2)),
-        end = F.length + 24,
+    if (play && !reducedMotion()) {
+      const frames = play.r.frames,
+        ff = Math.max(0, (n - play.t0) / 1000 / (KO.DT * 2)),
+        end = frames.length + 24,
         e = Math.max(0, Math.min(1, ff / 22, (end - ff) / 16)),
         k = e * e * (3 - 2 * e),
         z = 1 + 0.16 * k,
-        f = F[Math.min(F.length - 1, Math.floor(ff))];
+        frame = frames[Math.min(frames.length - 1, Math.floor(ff))];
       let sx = 0,
         sy = 0,
-        m = 0;
-      f.forEach(q => {
+        count = 0;
+      frame.forEach(q => {
         if (!q[2]) {
-          const [X, Y] = this.m(S, q[0], q[1]);
+          const [X, Y] = this.m(state, q[0], q[1]);
           sx += X;
           sy += Y;
-          m++;
+          count++;
         }
       });
-      const tx = m ? sx / m : 50,
-        ty = m ? sy / m : H / 2,
-        C = S.kc && S.kc.p === P ? S.kc : (S.kc = { p: P, x: 50, y: H / 2 });
-      C.x += (tx - C.x) * 0.05;
-      C.y += (ty - C.y) * 0.05;
-      const cx = Math.max(38, Math.min(62, C.x)),
-        cy = Math.max(H * 0.4, Math.min(H * 0.6, C.y));
-      S.ka = cy - cy / z;
-      S.kb = cy + (H - cy) / z;
-      const K = S.kk && n - S.kk.t < 260 ? S.kk : null,
+      const tx = count ? sx / count : 50,
+        ty = count ? sy / count : height / 2,
+        camera = state.kc && state.kc.p === play ? state.kc : (state.kc = { p: play, x: 50, y: height / 2 });
+      camera.x += (tx - camera.x) * 0.05;
+      camera.y += (ty - camera.y) * 0.05;
+      const cx = Math.max(38, Math.min(62, camera.x)),
+        cy = Math.max(height * 0.4, Math.min(height * 0.6, camera.y));
+      state.ka = cy - cy / z;
+      state.kb = cy + (height - cy) / z;
+      const K = state.kk && n - state.kk.t < 260 ? state.kk : null,
         a = K ? K.p * (1 - (n - K.t) / 260) : 0;
-      c.save();
-      c.translate(cx + Math.sin(n * 0.09) * a, cy + Math.cos(n * 0.11) * a);
-      c.scale(z, z);
-      c.translate(-cx, -cy);
-      c.fillStyle = '#08305F';
-      c.fillRect(-12, -12, 124, H + 24);
+      ctx.save();
+      ctx.translate(cx + Math.sin(n * 0.09) * a, cy + Math.cos(n * 0.11) * a);
+      ctx.scale(z, z);
+      ctx.translate(-cx, -cy);
+      ctx.fillStyle = '#08305F';
+      ctx.fillRect(-12, -12, 124, height + 24);
       try {
-        d0.call(this, c, S, t);
+        draw.call(this, ctx, state, t);
       } finally {
-        c.restore();
+        ctx.restore();
       }
       return;
     }
-    S.ka = 0;
-    S.kb = H;
-    return d0.call(this, c, S, t);
+    state.ka = 0;
+    state.kb = height;
+    return draw.call(this, ctx, state, t);
   };
-  const koPink = p => {
-    let kr = p === 'p1';
+  const koPink = seat => {
+    let kr = seat === 'p1';
     attempt(() => {
       const c = q => parseInt(PCOL[q].slice(1, 3), 16),
         a = c('p1'),
         b = c('p2');
-      if (a !== b) kr = (p === 'p1') === a > b;
+      if (a !== b) kr = (seat === 'p1') === a > b;
     });
     return kr;
   };
-  D.pink = koPink;
+  knock.pink = koPink;
   /*
    * who is in the water: standing in a ring, bobbing. Mine in front, theirs behind. The ones falling
    * right now wait for their splash
    */
-  window.knockoutWater = (c, S, t, puck) => {
-    const g = S.g,
-      H = S.H,
-      P = S.play,
-      fl = P ? Math.max(0, (now() - P.t0) / 1000 / (KO.DT * 2)) : 0,
-      busy = P
-        ? new Set(P.r.order.filter((o, k) => !(P.sp && P.sp[k] && fl > P.sp[k].o + 34)).map(o => o[0] + o[1]))
+  window.knockoutWater = (ctx, state, t, puck) => {
+    const g = state.g,
+      height = state.H,
+      play = state.play,
+      fl = play ? Math.max(0, (now() - play.t0) / 1000 / (KO.DT * 2)) : 0,
+      busy = play
+        ? new Set(
+            play.r.order.filter((o, k) => !(play.sp && play.sp[k] && fl > play.sp[k].o + 34)).map(o => o[0] + o[1]),
+          )
         : null,
-      ks = P ? P.r.order.map(o => o[0] + o[1]) : [];
-    for (const p of ['p1', 'p2'])
-      (g.pk[p] || []).forEach((q, i) => {
-        if (q || (busy && busy.has(p + i))) return;
-        const mine = p === me,
-          x = H < 128 ? [10, 27, 90][i] || 50 : 50 + (i - 1) * 24,
+      ks = play ? play.r.order.map(o => o[0] + o[1]) : [];
+    for (const seat of ['p1', 'p2'])
+      (g.pk[seat] || []).forEach((q, i) => {
+        if (q || (busy && busy.has(seat + i))) return;
+        const mine = seat === me,
+          x = height < 128 ? [10, 27, 90][i] || 50 : 50 + (i - 1) * 24,
           k = t / 700 + i * 1.9 + (mine ? 0 : 2),
-          y = (mine ? S.kb - 15 : S.ka + 13) + (RM() ? 0 : Math.sin(k) * 0.9),
-          r = RM() ? 0 : Math.sin(k * 0.7) * 0.07,
-          col = koPink(p) ? '#FF2D87' : '#1F6BFF',
-          w = D.w(S, { x, y }),
-          ki = ks.indexOf(p + i),
-          al = ki < 0 ? 1 : Math.min(1, (fl - P.sp[ki].o - 34) / 14);
-        c.save();
-        c.globalAlpha = al;
-        c.strokeStyle = 'rgba(200,235,255,.4)';
-        c.lineWidth = 0.5;
-        c.beginPath();
-        c.ellipse(x, y + 4.6, 9.5 + Math.sin(k * 1.3) * 0.6, 3.2, 0, 0, 7);
-        c.stroke();
-        c.save();
-        c.beginPath();
-        c.rect(x - 14, y - 22, 28, 24.4);
-        c.clip();
-        puck(w.x, w.y, p, al, 0.92, { r, k: 0, hop: 0 });
-        c.restore();
-        c.globalAlpha = al;
-        IceFloe.rubberRing(c, x, y + 2.6, 5.3, col, r);
-        c.fillStyle = 'rgba(120,195,245,.35)';
-        c.beginPath();
-        c.ellipse(x, y + 5.4, 7.6, 1.3, 0, 0, 7);
-        c.fill();
-        c.restore();
+          y = (mine ? state.kb - 15 : state.ka + 13) + (reducedMotion() ? 0 : Math.sin(k) * 0.9),
+          r = reducedMotion() ? 0 : Math.sin(k * 0.7) * 0.07,
+          col = koPink(seat) ? '#FF2D87' : '#1F6BFF',
+          w = knock.w(state, { x, y }),
+          ki = ks.indexOf(seat + i),
+          al = ki < 0 ? 1 : Math.min(1, (fl - play.sp[ki].o - 34) / 14);
+        ctx.save();
+        ctx.globalAlpha = al;
+        ctx.strokeStyle = 'rgba(200,235,255,.4)';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 4.6, 9.5 + Math.sin(k * 1.3) * 0.6, 3.2, 0, 0, 7);
+        ctx.stroke();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x - 14, y - 22, 28, 24.4);
+        ctx.clip();
+        puck(w.x, w.y, seat, al, 0.92, { r, k: 0, hop: 0 });
+        ctx.restore();
+        ctx.globalAlpha = al;
+        IceFloe.rubberRing(ctx, x, y + 2.6, 5.3, col, r);
+        ctx.fillStyle = 'rgba(120,195,245,.35)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 5.4, 7.6, 1.3, 0, 0, 7);
+        ctx.fill();
+        ctx.restore();
       });
   };
   /* a crash: rays and a ring where they met, and a jolt of the camera */
-  window.knockoutCrash = (S, P, f, fp) => {
+  window.knockoutCrash = (state, P, frame, fp) => {
     let b = null,
-      bd = 99;
-    for (let i = 0; i < f.length; i++)
-      for (let j = i + 1; j < f.length; j++) {
-        if (f[i][2] || f[j][2]) continue;
-        const d = Math.hypot(f[i][0] - f[j][0], f[i][1] - f[j][1]);
-        if (d < bd) {
-          bd = d;
+      nearest = 99;
+    for (let i = 0; i < frame.length; i++)
+      for (let j = i + 1; j < frame.length; j++) {
+        if (frame[i][2] || frame[j][2]) continue;
+        const distance = Math.hypot(frame[i][0] - frame[j][0], frame[i][1] - frame[j][1]);
+        if (distance < nearest) {
+          nearest = distance;
           b = [i, j];
         }
       }
-    if (!b || bd > KO.PR * 3) return;
-    const v = k => (fp ? Math.hypot(f[k][0] - fp[k][0], f[k][1] - fp[k][1]) : 0),
-      pw = Math.min(1, Math.max(v(b[0]), v(b[1])) / 1.7);
+    if (!b || nearest > KO.PR * 3) return;
+    const speed = k => (fp ? Math.hypot(frame[k][0] - fp[k][0], frame[k][1] - fp[k][1]) : 0),
+      pw = Math.min(1, Math.max(speed(b[0]), speed(b[1])) / 1.7);
     if (pw < 0.12) return;
-    const w = D.m(S, (f[b[0]][0] + f[b[1]][0]) / 2, (f[b[0]][1] + f[b[1]][1]) / 2);
+    const w = knock.m(state, (frame[b[0]][0] + frame[b[1]][0]) / 2, (frame[b[0]][1] + frame[b[1]][1]) / 2);
     (P.hx = P.hx || []).push({ t: now(), x: w[0], y: w[1] - 3, p: pw });
-    S.kk = { t: now(), p: 0.35 + pw * 1.5 };
+    state.kk = { t: now(), p: 0.35 + pw * 1.5 };
     if (pw > 0.45) {
       navigator.vibrate(14 + pw * 22);
     }
   };
-  window.knockoutTopLayer = (c, S, P, ff) => {
+  window.knockoutTopLayer = (ctx, state, P, framePosition) => {
     for (const h of P.hx || []) {
       const k = (now() - h.t) / 330;
       if (k >= 1) continue;
-      const R = (4 + h.p * 7) * (0.35 + 0.65 * Math.sqrt(k));
-      c.save();
-      c.translate(h.x, h.y);
-      c.globalAlpha = 1 - k * k;
-      c.strokeStyle = '#14233F';
-      c.lineCap = 'round';
+      const burstRadius = (4 + h.p * 7) * (0.35 + 0.65 * Math.sqrt(k));
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.globalAlpha = 1 - k * k;
+      ctx.strokeStyle = '#14233F';
+      ctx.lineCap = 'round';
       for (let q = 0; q < 2; q++) {
-        c.strokeStyle = q ? '#fff' : 'rgba(20,35,63,.55)';
-        c.lineWidth = (q ? 1 : 1.9) * (1 - k * 0.6);
+        ctx.strokeStyle = q ? '#fff' : 'rgba(20,35,63,.55)';
+        ctx.lineWidth = (q ? 1 : 1.9) * (1 - k * 0.6);
         for (let i = 0; i < 8; i++) {
           const a = (i * Math.PI) / 4 + 0.3;
-          c.beginPath();
-          c.moveTo(Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62);
-          c.lineTo(Math.cos(a) * R, Math.sin(a) * R);
-          c.stroke();
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * burstRadius * 0.62, Math.sin(a) * burstRadius * 0.62);
+          ctx.lineTo(Math.cos(a) * burstRadius, Math.sin(a) * burstRadius);
+          ctx.stroke();
         }
       }
       if (h.p > 0.5)
         for (let i = 0; i < 4; i++) {
           const a = i * 1.57 + 0.8,
-            r = R * 1.12;
-          c.fillStyle = '#FFD25E';
-          c.strokeStyle = '#8A4B00';
-          c.lineWidth = 0.35;
-          c.beginPath();
+            r = burstRadius * 1.12;
+          ctx.fillStyle = '#FFD25E';
+          ctx.strokeStyle = '#8A4B00';
+          ctx.lineWidth = 0.35;
+          ctx.beginPath();
           for (let j = 0; j < 10; j++) {
             const z = (j * Math.PI) / 5 + k * 3,
               q = (j % 2 ? 0.75 : 1.7) * (1 - k * 0.4);
-            c.lineTo(Math.cos(a) * r + Math.cos(z) * q, Math.sin(a) * r + Math.sin(z) * q);
+            ctx.lineTo(Math.cos(a) * r + Math.cos(z) * q, Math.sin(a) * r + Math.sin(z) * q);
           }
-          c.closePath();
-          c.fill();
-          c.stroke();
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
         }
-      c.restore();
+      ctx.restore();
     }
     P.sp.forEach((z, k) => {
-      if (!z || z.said || ff < z.o + 8) return;
+      if (!z || z.said || framePosition < z.o + 8) return;
       z.said = 1;
-      const [X, Y] = D.m(S, z.x + z.vx * 6.4, z.y + z.vy * 6.4);
+      const [X, Y] = knock.m(state, z.x + z.vx * 6.4, z.y + z.vy * 6.4);
       tcvPop(
-        S,
+        state,
         'SPLASH!',
         Math.max(16, Math.min(84, X)),
         Math.max(12, Y - 7),
         P.r.order[k][0] === me ? '#FF9CC8' : '#BDEBFF',
         true,
       );
-      S.kk = { t: now(), p: 0.7 };
+      state.kk = { t: now(), p: 0.7 };
       playEffect('splash', { vol: 0.6 });
     });
   };
   /* nothing gives the ending away while it still plays: the sign says CRASH! and the end buttons wait */
   {
-    const st = document.createElement('style');
-    st.textContent = `
+    const style = document.createElement('style');
+    style.textContent = `
         #view .tsc.wkwait .tcap.tcap {
           font-size: 0 !important;
           background: rgba(20, 20, 28, 0.72) !important;
@@ -220,34 +222,38 @@
           transition: opacity 0.25s;
         }
       `;
-    document.head.appendChild(st);
+    document.head.appendChild(style);
     for (const [k, cl] of [
       ['knock', ''],
       ['paint', 'wkpb'],
     ]) {
       const T = TCVD[k];
       if (!T) continue;
-      const f = S => {
+      const f = state => {
           attempt(() => {
-            if (S.play) S.wkL = now();
-            const el = document.querySelector('#view .tcvsc');
-            if (el && TCV.S === S) {
-              const on = !!(S.g && S.g.status === 'done' && (S.play || (S.wkL && now() - S.wkL < 450)));
-              if (cl) el.classList.toggle(cl, true);
-              if (el.classList.contains('wkwait') !== on) el.classList.toggle('wkwait', on);
+            if (state.play) state.wkL = now();
+            const element = document.querySelector('#view .tcvsc');
+            if (element && TCV.S === state) {
+              const on = !!(
+                state.g &&
+                state.g.status === 'done' &&
+                (state.play || (state.wkL && now() - state.wkL < 450))
+              );
+              if (cl) element.classList.toggle(cl, true);
+              if (element.classList.contains('wkwait') !== on) element.classList.toggle('wkwait', on);
             }
           });
         },
-        s0 = T.sync,
-        q0 = T.draw;
-      T.sync = function (S, g) {
-        const r = s0.call(this, S, g);
-        f(S);
+        sync = T.sync,
+        draw = T.draw;
+      T.sync = function (state, game) {
+        const r = sync.call(this, state, game);
+        f(state);
         return r;
       };
-      T.draw = function (c, S, t) {
-        f(S);
-        return q0.call(this, c, S, t);
+      T.draw = function (c, state, t) {
+        f(state);
+        return draw.call(this, c, state, t);
       };
     }
   }
@@ -255,19 +261,19 @@
   for (const k of ['knock', 'paint'])
     attempt(() => {
       let id = null,
-        t0 = 0,
+        startTime = 0,
         busy = 0;
-      Reactions.hold(k, g => {
-        const S = TCV.S;
-        if (route.screen !== 'game' || route.id !== g.id || !S || TCV.id !== g.id) return false;
+      Reactions.hold(k, game => {
+        const state = TCV.S;
+        if (route.screen !== 'game' || route.id !== game.id || !state || TCV.id !== game.id) return false;
         const n = now();
-        if (id !== g.id) {
-          id = g.id;
-          t0 = n;
+        if (id !== game.id) {
+          id = game.id;
+          startTime = n;
           busy = 0;
         }
-        if (n - t0 > 14000) return false;
-        if (S.play || (g.last && g.last.k !== S.seenK)) {
+        if (n - startTime > 14000) return false;
+        if (state.play || (game.last && game.last.k !== state.seenK)) {
           busy = n;
           return true;
         }

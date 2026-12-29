@@ -1,6 +1,6 @@
 /* bots, Cornhole, Tanks, and the live games that already had a practice computer (Ping Pong, Air Hockey, Snowball) */
 (() => {
-  const B = VB.B,
+  const bots = VB.B,
     gauss = () => {
       let u = 0,
         v = 0;
@@ -39,40 +39,40 @@
     }
     return (CH_BEST = bp);
   };
-  B.cornhole = {
+  bots.cornhole = {
     think: 1700,
     noCands: true,
-    wait: g => {
-      const S = TCV.S;
-      return !!(S && S.play);
+    wait: game => {
+      const state = TCV.S;
+      return !!(state && state.play);
     },
-    pick(g, c, lv) {
-      const sd = { easy: [0.11, 0.3], med: [0.055, 0.14], hard: [0.03, 0.07] }[lv] || [0.035, 0.09];
+    pick(game, choices, level) {
+      const sd = { easy: [0.11, 0.3], med: [0.055, 0.14], hard: [0.03, 0.07] }[level] || [0.035, 0.09];
       const pow = Math.max(0.05, Math.min(1, bestBagPower() + gauss() * sd[0])),
         aim = Math.max(-1, Math.min(1, gauss() * sd[1]));
       return {
-        fn: async gg => {
-          if (gg.status !== 'active' || gg.turn !== me) return;
+        fn: async game => {
+          if (game.status !== 'active' || game.turn !== me) return;
           const seed = Date.now() % 2147483646,
             r0 = bagThrow(pow, aim, tcvRng(seed)),
-            k = Date.now(),
-            ph = bagFlight(r0, gg.bags, k),
+            time = Date.now(),
+            ph = bagFlight(r0, game.bags, time),
             r = ph.r;
-          const bag = { p: me, k, ...r },
+          const bag = { p: me, k: time, ...r },
             bags = [...ph.others, bag];
           let patch = { bags, turn: other(me) };
           if (bags.length >= 8) {
             const R = bagRoundScore(bags),
-              sc = { ...gg.sc };
+              sc = { ...game.sc };
             if (R.win) sc[R.win] += R.n;
-            const nf = R.win || gg.first;
-            patch = { sc, bags: [], rd: gg.rd + 1, turn: nf, first: nf, lastRd: { ...R, bags, k } };
+            const win = R.win || game.first;
+            patch = { sc, bags: [], rd: game.rd + 1, turn: win, first: win, lastRd: { ...R, bags, k: time } };
             if (sc.p1 >= 21 || sc.p2 >= 21) {
               patch.status = 'done';
               patch.winner = sc.p1 > sc.p2 ? 'p1' : sc.p2 > sc.p1 ? 'p2' : 'tie';
             }
           }
-          await upd(gg, patch);
+          await upd(game, patch);
         },
       };
     },
@@ -80,82 +80,86 @@
 
   /* Tanks: tries angles and powers with the real shell flight (wind included), picks the one that lands nearest your tank,
    then adds aim wobble that shrinks each shot as it "finds the range" (Hard tightens fastest) */
-  const tkPlan = (g, lv, memo) => {
-    const o = other(me),
-      M = tankMap(g),
-      tx = M.X[o],
+  const tkPlan = (game, level, memo) => {
+    const opponent = other(me),
+      M = tankMap(game),
+      tx = M.X[opponent],
       face = tx > M.X[me];
     let best = null,
-      bv = 1e9;
+      bestScore = 1e9;
     // flat shots first on both sides: the first hit found is kept, and a steep one easily comes back down on the shooter
     for (let up = 8; up <= 88; up += 2)
       for (let p = 6; p <= 100; p += 3) {
         const a = face ? up : 180 - up;
         let r;
         try {
-          r = tankFire(g, me, a, p);
+          r = tankFire(game, me, a, p);
         } catch (_) {
           continue;
         }
         if (r.dmg[me]) continue;
-        const im = r.imps[0];
-        const v = r.dmg[o] ? -1 : im ? Math.abs(im[0] - tx) + Math.max(0, im[1] - M.ground(tx)) * 0.5 : 1e3;
-        if (v < bv) {
-          bv = v;
+        const impact = r.imps[0];
+        const v = r.dmg[opponent]
+          ? -1
+          : impact
+            ? Math.abs(impact[0] - tx) + Math.max(0, impact[1] - M.ground(tx)) * 0.5
+            : 1e3;
+        if (v < bestScore) {
+          bestScore = v;
           best = { a, p };
         }
       }
     if (!best) best = { a: face ? 45 : 135, p: 55 };
     const n = (memo.n = (memo.n || 0) + 1),
-      k = { easy: [10, 13, 0.17], med: [7, 10, 0.25], hard: [4, 6, 0.4] }[lv] || [7, 10, 0.25],
+      k = { easy: [10, 13, 0.17], med: [7, 10, 0.25], hard: [4, 6, 0.4] }[level] || [7, 10, 0.25],
       sh = Math.max(0.15, 1 - k[2] * (n - 1));
     const wobbled = () => ({
       a: Math.round(Math.max(0, Math.min(180, best.a + gauss() * k[0] * sh))),
       p: Math.round(Math.max(0, Math.min(100, best.p + gauss() * k[1] * sh))),
     });
     let shot = wobbled();
-    for (let again = 0; again < 6 && tankFire(g, me, shot.a, shot.p).dmg[me]; again++) shot = wobbled(); // it may miss, but not hit itself
+    for (let again = 0; again < 6 && tankFire(game, me, shot.a, shot.p).dmg[me]; again++) shot = wobbled(); // it may miss, but not hit itself
     return shot;
   };
-  B.tanks = {
+  bots.tanks = {
     think: 1800,
     noCands: true,
-    wait: g => {
-      const S = TCV.S;
-      return !!(S && (S.play || S.firing));
+    wait: game => {
+      const state = TCV.S;
+      return !!(state && (state.play || state.firing));
     },
-    pick(g, c, lv, memo) {
-      const s = tkPlan(g, lv, memo);
+    pick(game, choices, level, memo) {
+      const s = tkPlan(game, level, memo);
       return {
-        fn: async gg => {
-          if (gg.status !== 'active' || gg.turn !== me) return;
-          const { patch } = tankApply(gg, me, s.a, s.p);
-          await upd(gg, patch);
+        fn: async game => {
+          if (game.status !== 'active' || game.turn !== me) return;
+          const { patch } = tankApply(game, me, s.a, s.p);
+          await upd(game, patch);
         },
       };
     },
   };
 
   /* live games: in a bot game the game's own computer player takes the other paddle / mallet / kids. Level sets its speed. */
-  B.tanks.plan = tkPlan;
-  B.tanks.fire = tankFire;
-  B.pong = { noCands: true, pick: () => null };
-  B.hockey = { noCands: true, pick: () => null };
-  B.bb = { lv: false, noCands: true, pick: () => null };
+  bots.tanks.plan = tkPlan;
+  bots.tanks.fire = tankFire;
+  bots.pong = { noCands: true, pick: () => null };
+  bots.hockey = { noCands: true, pick: () => null };
+  bots.bb = { lv: false, noCands: true, pick: () => null };
   around(pongBot, (next, dt) => {
     const L = lvOf(),
-      S = PONG_S,
-      b = S.ball;
+      state = PONG_S,
+      ball = state.ball;
     if (L === 'med') return next(dt);
     const sp = L === 'easy' ? 2.5 : 7.5,
       no = L === 'easy' ? 16 : 2.5;
-    if (!S.bj || performance.now() - S.bjt > 400) {
-      S.bj = (Math.random() - 0.5) * no;
-      S.bjt = performance.now();
+    if (!state.bj || performance.now() - state.bjt > 400) {
+      state.bj = (Math.random() - 0.5) * no;
+      state.bjt = performance.now();
     }
-    const goal = b ? b.x + S.bj : 50;
-    S.otx += (goal - S.otx) * Math.min(1, dt * sp);
-    S.otx = Math.max(PP.PW / 2, Math.min(PP.W - PP.PW / 2, S.otx));
+    const goal = ball ? ball.x + state.bj : 50;
+    state.otx += (goal - state.otx) * Math.min(1, dt * sp);
+    state.otx = Math.max(PP.PW / 2, Math.min(PP.W - PP.PW / 2, state.otx));
   });
   around(ahBot, (next, dt) => {
     const L = lvOf();

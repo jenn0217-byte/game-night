@@ -6,19 +6,19 @@
 (function () {
   function vp(doc) {
     try {
-      var m = doc.querySelector('meta[name=viewport]');
-      if (!m) {
-        m = doc.createElement('meta');
-        m.name = 'viewport';
-        m.content = 'width=device-width,initial-scale=1';
-        (doc.head || doc.documentElement).appendChild(m);
+      var element = doc.querySelector('meta[name=viewport]');
+      if (!element) {
+        element = doc.createElement('meta');
+        element.name = 'viewport';
+        element.content = 'width=device-width,initial-scale=1';
+        (doc.head || doc.documentElement).appendChild(element);
       }
-      var c = m.getAttribute('content') || '';
-      if (!/maximum-scale/.test(c)) c += ',maximum-scale=1';
-      if (!/user-scalable/.test(c)) c += ',user-scalable=no';
-      m.setAttribute('content', c);
-    } catch (e) {
-      report(e);
+      var attribute = element.getAttribute('content') || '';
+      if (!/maximum-scale/.test(attribute)) attribute += ',maximum-scale=1';
+      if (!/user-scalable/.test(attribute)) attribute += ',user-scalable=no';
+      element.setAttribute('content', attribute);
+    } catch (error) {
+      report(error);
     }
   }
   function guard(w) {
@@ -33,41 +33,42 @@
     attempt(() => (w.zoomIsOff = 1));
     vp(doc);
     try {
-      var st = doc.createElement('style');
-      st.textContent = 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:pan-x pan-y}';
-      (doc.head || doc.documentElement).appendChild(st);
-    } catch (e) {
-      report(e);
+      var style = doc.createElement('style');
+      style.textContent = 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:pan-x pan-y}';
+      (doc.head || doc.documentElement).appendChild(style);
+    } catch (error) {
+      report(error);
     }
     var last = 0,
       lx = 0,
       ly = 0;
     doc.addEventListener(
       'touchend',
-      function (e) {
-        if (e.touches && e.touches.length) return;
-        var t = e.changedTouches && e.changedTouches[0];
-        if (!t) return;
+      function (event) {
+        if (event.touches && event.touches.length) return;
+        var changedTouch = event.changedTouches && event.changedTouches[0];
+        if (!changedTouch) return;
         var now = Date.now(),
-          el = e.target;
-        var quick = now - last < 380 && Math.abs(t.clientX - lx) < 45 && Math.abs(t.clientY - ly) < 45;
+          target = event.target;
+        var quick =
+          now - last < 380 && Math.abs(changedTouch.clientX - lx) < 45 && Math.abs(changedTouch.clientY - ly) < 45;
         last = now;
-        lx = t.clientX;
-        ly = t.clientY;
-        if (!quick || !e.cancelable || !el || !el.closest) return;
-        if (el.closest('input,textarea,select,[contenteditable],canvas,iframe')) return; // games and typing keep their own touches
-        if (w.getComputedStyle(el).touchAction === 'none') return;
-        e.preventDefault();
+        lx = changedTouch.clientX;
+        ly = changedTouch.clientY;
+        if (!quick || !event.cancelable || !target || !target.closest) return;
+        if (target.closest('input,textarea,select,[contenteditable],canvas,iframe')) return; // games and typing keep their own touches
+        if (w.getComputedStyle(target).touchAction === 'none') return;
+        event.preventDefault();
         last = 0; // stops the zoom; give the tap its click back
-        el.dispatchEvent(
+        target.dispatchEvent(
           new w.MouseEvent('click', {
             bubbles: true,
             cancelable: true,
             view: w,
-            clientX: t.clientX,
-            clientY: t.clientY,
-            screenX: t.screenX,
-            screenY: t.screenY,
+            clientX: changedTouch.clientX,
+            clientY: changedTouch.clientY,
+            screenX: changedTouch.screenX,
+            screenY: changedTouch.screenY,
           }),
         );
       },
@@ -76,25 +77,25 @@
     ['gesturestart', 'gesturechange'].forEach(function (n) {
       doc.addEventListener(
         n,
-        function (e) {
+        function (event) {
           if (w.visualViewport && w.visualViewport.scale > 1.02) return;
-          e.preventDefault();
+          event.preventDefault();
         },
         { passive: false },
       );
     });
     // a page that got zoomed by accident goes back to its normal size
     (function () {
-      var vv = w.visualViewport,
+      var viewport = w.visualViewport,
         wait = 0;
-      if (vv)
-        vv.addEventListener('resize', function () {
-          if (vv.scale <= 1.02) return;
+      if (viewport)
+        viewport.addEventListener('resize', function () {
+          if (viewport.scale <= 1.02) return;
           clearTimeout(wait);
           wait = setTimeout(function () {
             var typing = doc.activeElement,
               meta = doc.querySelector('meta[name=viewport]');
-            if (!(vv.scale > 1.02) || !meta || (typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName))) return;
+            if (!(viewport.scale > 1.02) || !meta || (typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName))) return;
             var content = meta.getAttribute('content');
             meta.setAttribute(
               'content',
@@ -108,28 +109,30 @@
     })();
     doc.addEventListener(
       'dblclick',
-      function (e) {
-        if (!(e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable]'))) e.preventDefault();
+      function (event) {
+        if (!(event.target && event.target.closest && event.target.closest('input,textarea,[contenteditable]')))
+          event.preventDefault();
       },
       { passive: false },
     );
     // frames: guard each same-origin frame once it loads
     function frames() {
       try {
-        var fs = doc.querySelectorAll('iframe');
-        for (var i = 0; i < fs.length; i++) {
-          var f = fs[i];
-          if (f.zoomIsOff) continue;
-          f.zoomIsOff = 1;
-          f.addEventListener('load', function () {
+        var elements = doc.querySelectorAll('iframe');
+        for (var i = 0; i < elements.length; i++) {
+          var element = elements[i];
+          if (element.zoomIsOff) continue;
+          element.zoomIsOff = 1;
+          element.addEventListener('load', function () {
             guard(this.contentWindow);
           });
           attempt(() => {
-            if (f.contentDocument && f.contentDocument.readyState !== 'uninitialized') guard(f.contentWindow);
+            if (element.contentDocument && element.contentDocument.readyState !== 'uninitialized')
+              guard(element.contentWindow);
           });
         }
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
     }
     attempt(() => new w.MutationObserver(frames).observe(doc.documentElement, { childList: true, subtree: true }));

@@ -3,152 +3,152 @@ let BWBALL = {};
 function bowlBallSprite(col0, refl) {
   const key = col0 + (refl ? 'r' : '');
   if (BWBALL[key]) return BWBALL[key];
-  const N = 144,
-    cv = document.createElement('canvas');
-  cv.width = cv.height = N;
-  const c = cv.getContext('2d');
-  if (!c) return cv;
-  const R = N / 2,
-    x = R,
-    y = R,
-    r = R - 1;
+  const size = 144,
+    canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const half = size / 2,
+    x = half,
+    y = half,
+    r = half - 1;
   if (String(col0).startsWith('3d|')) {
     // itemPictures real 3D ball
-    const q = String(col0).split('|'),
-      im = window.itemPicture && itemPicture(q[1], q[2], q[3], itemSpin.bowl);
-    if (!im) return bowlBallSprite(q[2] + '|' + q[1].slice(3), refl);
-    const s = N * 1.1;
-    c.drawImage(im, (N - s) / 2, (N - s) / 2, s, s);
+    const parts = String(col0).split('|'),
+      im = window.itemPicture && itemPicture(parts[1], parts[2], parts[3], itemSpin.bowl);
+    if (!im) return bowlBallSprite(parts[2] + '|' + parts[1].slice(3), refl);
+    const s = size * 1.1;
+    ctx.drawImage(im, (size - s) / 2, (size - s) / 2, s, s);
     if (refl) {
       const cv2 = document.createElement('canvas');
-      cv2.width = cv2.height = N;
-      const c2 = cv2.getContext('2d');
-      if (c2) {
-        c2.globalAlpha = 0.3;
-        c2.translate(0, N);
-        c2.scale(1, -1);
-        c2.drawImage(cv, 0, 0);
+      cv2.width = cv2.height = size;
+      const ctx = cv2.getContext('2d');
+      if (ctx) {
+        ctx.globalAlpha = 0.3;
+        ctx.translate(0, size);
+        ctx.scale(1, -1);
+        ctx.drawImage(canvas, 0, 0);
       }
       BWBALL[key] = cv2;
       return cv2;
     }
-    BWBALL[key] = cv;
-    return cv;
+    BWBALL[key] = canvas;
+    return canvas;
   }
   const [col, dz] = String(col0).split('|');
-  c.save();
-  c.beginPath();
-  c.arc(x, y, r, 0, 7);
-  c.clip();
-  c.fillStyle = col;
-  c.fillRect(0, 0, N, N);
-  if (dz) bowlDesign(c, dz, col, x, y, r, N);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 7);
+  ctx.clip();
+  ctx.fillStyle = col;
+  ctx.fillRect(0, 0, size, size);
+  if (dz) bowlDesign(ctx, dz, col, x, y, r, size);
   else {
-    c.globalAlpha = 0.35;
-    c.strokeStyle = '#fff';
-    c.lineWidth = r * 0.18;
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = r * 0.18;
     for (let i = 0; i < 3; i++) {
-      c.beginPath();
-      c.arc(x + r * Math.cos(i * 2.1) * 0.5, y + r * Math.sin(i * 2.1) * 0.5, r * (0.5 + i * 0.15), i, i + 1.6);
-      c.stroke();
+      ctx.beginPath();
+      ctx.arc(x + r * Math.cos(i * 2.1) * 0.5, y + r * Math.sin(i * 2.1) * 0.5, r * (0.5 + i * 0.15), i, i + 1.6);
+      ctx.stroke();
     }
-    c.globalAlpha = 1;
+    ctx.globalAlpha = 1;
   }
-  c.fillStyle = 'rgba(8,8,12,.85)';
+  ctx.fillStyle = 'rgba(8,8,12,.85)';
   [
     [-0.28, -0.25],
     [0.27, -0.28],
     [0, 0.2],
   ].forEach(([dx, dy]) => {
-    c.beginPath();
-    c.arc(x + dx * r, y + dy * r, r * 0.13, 0, 7);
-    c.fill();
+    ctx.beginPath();
+    ctx.arc(x + dx * r, y + dy * r, r * 0.13, 0, 7);
+    ctx.fill();
   });
-  const sh = c.createRadialGradient(x - r * 0.35, y - r * 0.42, r * 0.05, x, y, r);
-  sh.addColorStop(0, 'rgba(255,255,255,.75)');
-  sh.addColorStop(0.25, 'rgba(255,255,255,.12)');
-  sh.addColorStop(0.75, 'rgba(0,0,0,.18)');
-  sh.addColorStop(1, 'rgba(0,0,0,.6)');
-  c.fillStyle = sh;
-  c.fillRect(0, 0, N, N);
-  c.restore();
+  const gradient = ctx.createRadialGradient(x - r * 0.35, y - r * 0.42, r * 0.05, x, y, r);
+  gradient.addColorStop(0, 'rgba(255,255,255,.75)');
+  gradient.addColorStop(0.25, 'rgba(255,255,255,.12)');
+  gradient.addColorStop(0.75, 'rgba(0,0,0,.18)');
+  gradient.addColorStop(1, 'rgba(0,0,0,.6)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  ctx.restore();
   if (refl) {
     const cv2 = document.createElement('canvas');
-    cv2.width = cv2.height = N;
-    const c2 = cv2.getContext('2d');
-    if (c2) {
-      c2.globalAlpha = 0.3;
-      c2.translate(0, N);
-      c2.scale(1, -1);
-      c2.drawImage(cv, 0, 0);
+    cv2.width = cv2.height = size;
+    const ctx = cv2.getContext('2d');
+    if (ctx) {
+      ctx.globalAlpha = 0.3;
+      ctx.translate(0, size);
+      ctx.scale(1, -1);
+      ctx.drawImage(canvas, 0, 0);
     }
     BWBALL[key] = cv2;
     return cv2;
   }
-  BWBALL[key] = cv;
-  return cv;
+  BWBALL[key] = canvas;
+  return canvas;
 }
 /* shop ball designs, always in the bowler's colour so you can tell whose ball it is */
-function bowlDesign(c, dz, col, x, y, r, N) {
+function bowlDesign(ctx, dz, col, x, y, r, size) {
   let k = 7;
   const rnd = () => {
     k = (k * 16807) % 2147483647;
     return k / 2147483647;
   };
   if (dz === 'galaxy') {
-    const g = c.createRadialGradient(x + r * 0.2, y + r * 0.1, r * 0.1, x, y, r);
-    g.addColorStop(0, col);
-    g.addColorStop(0.55, '#2B1A6B');
-    g.addColorStop(1, '#0E0A2A');
-    c.fillStyle = g;
-    c.fillRect(0, 0, N, N);
-    c.globalAlpha = 0.55;
-    c.strokeStyle = col;
-    c.lineWidth = r * 0.12;
-    c.beginPath();
-    c.arc(x, y, r * 0.55, 0.4, 3.6);
-    c.stroke();
-    c.globalAlpha = 1;
+    const gradient = ctx.createRadialGradient(x + r * 0.2, y + r * 0.1, r * 0.1, x, y, r);
+    gradient.addColorStop(0, col);
+    gradient.addColorStop(0.55, '#2B1A6B');
+    gradient.addColorStop(1, '#0E0A2A');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = r * 0.12;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.55, 0.4, 3.6);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
     for (let i = 0; i < 40; i++) {
-      c.fillStyle = i % 5 ? '#fff' : '#FFE27A';
-      c.beginPath();
-      c.arc(rnd() * N, rnd() * N, 0.6 + rnd() * 1.8, 0, 7);
-      c.fill();
+      ctx.fillStyle = i % 5 ? '#fff' : '#FFE27A';
+      ctx.beginPath();
+      ctx.arc(rnd() * size, rnd() * size, 0.6 + rnd() * 1.8, 0, 7);
+      ctx.fill();
     }
   } else if (dz === 'disco') {
-    const s = N / 9;
+    const s = size / 9;
     for (let i = 0; i < 9; i++)
       for (let j = 0; j < 9; j++) {
         const v = rnd();
-        c.fillStyle = v < 0.25 ? '#fff' : v < 0.6 ? col : v < 0.85 ? '#C9CED8' : '#8A90A6';
-        c.fillRect(i * s + 0.8, j * s + 0.8, s - 1.6, s - 1.6);
+        ctx.fillStyle = v < 0.25 ? '#fff' : v < 0.6 ? col : v < 0.85 ? '#C9CED8' : '#8A90A6';
+        ctx.fillRect(i * s + 0.8, j * s + 0.8, s - 1.6, s - 1.6);
       }
   } else if (dz === 'candy') {
-    c.fillStyle = '#fff';
-    c.fillRect(0, 0, N, N);
-    c.save();
-    c.translate(x, y);
-    c.rotate(-0.7);
-    c.fillStyle = col;
-    for (let i = -6; i < 6; i++) c.fillRect(i * r * 0.36, -N, r * 0.18, 2 * N);
-    c.restore();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.7);
+    ctx.fillStyle = col;
+    for (let i = -6; i < 6; i++) ctx.fillRect(i * r * 0.36, -size, r * 0.18, 2 * size);
+    ctx.restore();
   } else if (dz === 'beach') {
     const cs = [col, '#fff', '#FFC93C', '#fff', '#3DC8FF', '#fff'];
     for (let i = 0; i < 6; i++) {
-      c.fillStyle = cs[i];
-      c.beginPath();
-      c.moveTo(x, y);
-      c.arc(x, y, r + 2, (i * Math.PI) / 3, ((i + 1) * Math.PI) / 3);
-      c.fill();
+      ctx.fillStyle = cs[i];
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, r + 2, (i * Math.PI) / 3, ((i + 1) * Math.PI) / 3);
+      ctx.fill();
     }
-    c.fillStyle = '#fff';
-    c.beginPath();
-    c.arc(x, y, r * 0.16, 0, 7);
-    c.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.16, 0, 7);
+    ctx.fill();
   } else if (dz === 'snow') {
-    c.strokeStyle = '#fff';
-    c.lineWidth = 2.4;
-    c.lineCap = 'round';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
     [
       [0.35, 0.32, 0.22],
       [0.72, 0.3, 0.16],
@@ -156,54 +156,54 @@ function bowlDesign(c, dz, col, x, y, r, N) {
       [0.7, 0.7, 0.22],
       [0.52, 0.5, 0.1],
     ].forEach(([u, v, s]) => {
-      const cx = u * N,
-        cy = v * N,
-        q = (s * N) / 2;
+      const cx = u * size,
+        cy = v * size,
+        q = (s * size) / 2;
       for (let a = 0; a < 3; a++) {
         const t = (a * Math.PI) / 3;
-        c.beginPath();
-        c.moveTo(cx - q * Math.cos(t), cy - q * Math.sin(t));
-        c.lineTo(cx + q * Math.cos(t), cy + q * Math.sin(t));
-        c.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - q * Math.cos(t), cy - q * Math.sin(t));
+        ctx.lineTo(cx + q * Math.cos(t), cy + q * Math.sin(t));
+        ctx.stroke();
       }
     });
   } else if (dz === 'gold') {
-    const g = c.createLinearGradient(0, 0, N, N);
-    g.addColorStop(0, '#FFF3B0');
-    g.addColorStop(0.45, '#FFC93C');
-    g.addColorStop(1, '#B07A00');
-    c.fillStyle = g;
-    c.fillRect(0, 0, N, N);
-    c.globalAlpha = 0.8;
-    c.strokeStyle = col;
-    c.lineWidth = r * 0.16;
-    c.beginPath();
-    c.arc(x, y, r * 0.8, 2.2, 4.2);
-    c.stroke();
-    c.globalAlpha = 1;
+    const gradient = ctx.createLinearGradient(0, 0, size, size);
+    gradient.addColorStop(0, '#FFF3B0');
+    gradient.addColorStop(0.45, '#FFC93C');
+    gradient.addColorStop(1, '#B07A00');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalAlpha = 0.8;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = r * 0.16;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.8, 2.2, 4.2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 }
-function bowlBallS(c, x, y, r, col, rot) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(rot || 0);
-  c.drawImage(bowlBallSprite(col), -r, -r, 2 * r, 2 * r);
-  c.rotate(-(rot || 0));
-  c.fillStyle = 'rgba(255,255,255,.8)';
-  c.beginPath();
-  c.ellipse(-r * 0.38, -r * 0.48, r * 0.28, r * 0.15, -0.6, 0, 7);
-  c.fill();
-  c.restore();
+function bowlBallS(ctx, x, y, ballRadius, col, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot || 0);
+  ctx.drawImage(bowlBallSprite(col), -ballRadius, -ballRadius, 2 * ballRadius, 2 * ballRadius);
+  ctx.rotate(-(rot || 0));
+  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  ctx.beginPath();
+  ctx.ellipse(-ballRadius * 0.38, -ballRadius * 0.48, ballRadius * 0.28, ballRadius * 0.15, -0.6, 0, 7);
+  ctx.fill();
+  ctx.restore();
 }
 const bwVH = () => {
-  let h = window.innerHeight || 0;
+  let height = window.innerHeight || 0;
   attempt(() => {
     if (window.visualViewport && visualViewport.height)
-      h = h ? Math.min(h, visualViewport.height) : visualViewport.height;
+      height = height ? Math.min(height, visualViewport.height) : visualViewport.height;
   });
-  return h || 600;
+  return height || 600;
 };
-function bowlFit(g) {
+function bowlFit(game) {
   const host = document.getElementById('cv-host'),
     wrap = document.querySelector('.wrap'),
     spec = G.bowl.cv;
@@ -211,22 +211,22 @@ function bowlFit(g) {
   host.style.maxWidth = '';
   host.style.width = '';
   host.style.marginInline = '';
-  const w = host.clientWidth || 340,
+  const width = host.clientWidth || 340,
     stage = host.closest('.cpstage');
   const pad =
     (parseFloat(getComputedStyle(wrap).paddingBottom) || 0) +
     (parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0);
   if (stage) stage.style.marginBottom = -pad + 'px';
   const avail = bwVH() - host.getBoundingClientRect().top,
-    H = Math.max(110, Math.min(230, Math.floor((avail / w) * 100 * 4) / 4));
-  const b = document.querySelector('.bwmenu'),
-    s = w / 100;
-  if (b) {
+    H = Math.max(110, Math.min(230, Math.floor((avail / width) * 100 * 4) / 4));
+  const element = document.querySelector('.bwmenu'),
+    s = width / 100;
+  if (element) {
     const d = Math.round(11 * s);
-    b.style.width = b.style.height = d + 'px';
-    b.style.left = Math.round((7.1 - 5.5) * s) + 'px';
-    b.style.top = 'auto';
-    b.style.bottom = Math.round((9.3 - 5.5) * s + pad) + 'px';
+    element.style.width = element.style.height = d + 'px';
+    element.style.left = Math.round((7.1 - 5.5) * s) + 'px';
+    element.style.top = 'auto';
+    element.style.bottom = Math.round((9.3 - 5.5) * s + pad) + 'px';
   }
   if (Math.abs(H - spec.H) > 0.3) {
     spec.H = H;
@@ -234,22 +234,22 @@ function bowlFit(g) {
     host.style.aspectRatio = `100 / ${H}`;
     if (CV.cur) {
       CV.cur.st.bg = null;
-      cvMount(g, spec);
+      cvMount(game, spec);
     }
   }
 }
 /* system font */
 const bwFont = px => `800 ${px}px -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
-function bwBoxText(c, txt, cx, cy, w, maxW, col) {
+function bwBoxText(ctx, txt, cx, cy, w, maxW, col) {
   let f = 3.7;
-  c.font = bwFont(f);
-  const m = c.measureText(txt).width;
-  if (m > maxW) {
-    f *= maxW / m;
-    c.font = bwFont(f);
+  ctx.font = bwFont(f);
+  const width = ctx.measureText(txt).width;
+  if (width > maxW) {
+    f *= maxW / width;
+    ctx.font = bwFont(f);
   }
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillStyle = col;
-  c.fillText(txt, cx, cy + 0.15);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = col;
+  ctx.fillText(txt, cx, cy + 0.15);
 }

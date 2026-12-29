@@ -1,20 +1,20 @@
 /* Jenga: the finger and the game */
-function twPt(e) {
-  const r = TWV.rect || TWV.el.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
+function twPt(event) {
+  const rect = TWV.rect || TWV.el.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
 }
-function twIn(q, p) {
+function twIn(q, point) {
   let ins = false;
   for (let a = 0, b = q.length - 1; a < q.length; b = a++) {
     const xi = q[a][0],
       yi = q[a][1],
       xj = q[b][0],
       yj = q[b][1];
-    if (yi > p.y !== yj > p.y && p.x < ((xj - xi) * (p.y - yi)) / (yj - yi) + xi) ins = !ins;
+    if (yi > point.y !== yj > point.y && point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi) ins = !ins;
   }
   return ins;
 }
-function twEdge(q, p) {
+function twEdge(q, point) {
   let d = 1e9;
   for (let a = 0, b = q.length - 1; a < q.length; b = a++) {
     const ax = q[b][0],
@@ -22,43 +22,43 @@ function twEdge(q, p) {
       ex = q[a][0] - ax,
       ey = q[a][1] - ay,
       l = ex * ex + ey * ey || 1,
-      t = Math.max(0, Math.min(1, ((p.x - ax) * ex + (p.y - ay) * ey) / l));
-    d = Math.min(d, Math.hypot(ax + ex * t - p.x, ay + ey * t - p.y));
+      progress = Math.max(0, Math.min(1, ((point.x - ax) * ex + (point.y - ay) * ey) / l));
+    d = Math.min(d, Math.hypot(ax + ex * progress - point.x, ay + ey * progress - point.y));
   }
   return d;
 }
 const twCen = q => [(q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4];
-function twHit(st, p) {
-  const hs = st.hits || [];
+function twHit(state, point) {
+  const hits = state.hits || [];
   let inn = null,
     iq = null;
-  for (let k = hs.length - 1; k >= 0 && !inn; k--)
-    for (const q of hs[k].polys)
-      if (twIn(q, p)) {
-        inn = hs[k];
+  for (let k = hits.length - 1; k >= 0 && !inn; k--)
+    for (const q of hits[k].polys)
+      if (twIn(q, point)) {
+        inn = hits[k];
         iq = q;
         break;
       }
-  if (inn && twEdge(iq, p) >= 6) return inn;
+  if (inn && twEdge(iq, point) >= 6) return inn;
   let best = inn,
-    bd = inn ? Math.hypot(twCen(iq)[0] - p.x, twCen(iq)[1] - p.y) : 1e9;
-  for (const h of hs)
-    for (const q of h.polys) {
-      if (!twIn(q, p) && twEdge(q, p) > 6) continue;
+    bestDistance = inn ? Math.hypot(twCen(iq)[0] - point.x, twCen(iq)[1] - point.y) : 1e9;
+  for (const hit of hits)
+    for (const q of hit.polys) {
+      if (!twIn(q, point) && twEdge(q, point) > 6) continue;
       const c = twCen(q),
-        d = Math.hypot(c[0] - p.x, c[1] - p.y);
-      if (d < bd) {
-        bd = d;
-        best = h;
+        distance = Math.hypot(c[0] - point.x, c[1] - point.y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = hit;
       }
     }
   if (best) return best;
-  bd = 26;
-  for (const h of hs) {
-    const d = Math.hypot(h.c[0] - p.x, h.c[1] - p.y);
-    if (d < bd) {
-      bd = d;
-      best = h;
+  bestDistance = 26;
+  for (const hit of hits) {
+    const distance = Math.hypot(hit.c[0] - point.x, hit.c[1] - point.y);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = hit;
     }
   }
   return best;
@@ -67,67 +67,73 @@ function twHit(st, p) {
  * a finger lands: pick the block under it right away (the bracket answers the touch), so the same
  * gesture can carry on into the pull
  */
-function twDown(st, g, p) {
-  if (!(g.status === 'active' && g.turn === me) || !(st.phase === 'idle' || st.phase === 'sel') || st.remote)
+function twDown(state, game, p) {
+  if (
+    !(game.status === 'active' && game.turn === me) ||
+    !(state.phase === 'idle' || state.phase === 'sel') ||
+    state.remote
+  )
     return false;
-  const h = twHit(st, p);
+  const h = twHit(state, p);
   if (!h) return false;
-  if (st.sel && st.sel.lv === h.lv && st.sel.i === h.i) return true;
-  if (!twCan(st.tower, h.lv, h.i)) {
-    st.ptr.bad = twLocked(st.tower, h.lv) ? 'The top layers are locked' : 'That would tip the layer. Pick another';
+  if (state.sel && state.sel.lv === h.lv && state.sel.i === h.i) return true;
+  if (!twCan(state.tower, h.lv, h.i)) {
+    state.ptr.bad = twLocked(state.tower, h.lv)
+      ? 'The top layers are locked'
+      : 'That would tip the layer. Pick another';
     return false;
   }
-  st.recap = null;
-  st.sel = { lv: h.lv, i: h.i, t0: performance.now(), r: twRiskOf(st.tower, h.lv, h.i, st.moves) };
-  st.e = 0;
-  st.et = 0;
-  st.phase = 'sel';
-  st.selPolys = null;
+  state.recap = null;
+  state.sel = { lv: h.lv, i: h.i, t0: performance.now(), r: twRiskOf(state.tower, h.lv, h.i, state.moves) };
+  state.e = 0;
+  state.et = 0;
+  state.phase = 'sel';
+  state.selPolys = null;
   twVib(8);
-  const nx = twNext(st.tower, h.lv, h.i),
-    S0 = twS0(st),
+  const nx = twNext(state.tower, h.lv, h.i),
+    S0 = twS0(state),
     S = S0.s0;
-  twPrebuild(st, nx.nt, S, TWV.dpr, false, nx.slot);
-  twPrebuild(st, nx.nt, S, TWV.dpr, false, null);
-  twPrebuild(st, st.tower, S0.fit * 0.75, TWV.dpr, false, null, twFixN(st.tower.length, h.lv));
+  twPrebuild(state, nx.nt, S, TWV.dpr, false, nx.slot);
+  twPrebuild(state, nx.nt, S, TWV.dpr, false, null);
+  twPrebuild(state, state.tower, S0.fit * 0.75, TWV.dpr, false, null, twFixN(state.tower.length, h.lv));
   return true;
 }
-function twBind(cv) {
-  cv.addEventListener('pointerdown', e => {
-    const st = ui.g.tw,
+function twBind(element) {
+  element.addEventListener('pointerdown', event => {
+    const tower = ui.g.tw,
       g = cur();
-    if (!st || !g || g.id !== st.id || st.ptr) return;
-    e.preventDefault();
-    TWV.rect = cv.getBoundingClientRect();
-    const p = twPt(e);
-    st.ptr = {
-      id: e.pointerId,
+    if (!tower || !g || g.id !== tower.id || tower.ptr) return;
+    event.preventDefault();
+    TWV.rect = element.getBoundingClientRect();
+    const p = twPt(event);
+    tower.ptr = {
+      id: event.pointerId,
       x0: p.x,
       y0: p.y,
       lx: p.x,
       ly: p.y,
       moved: false,
       mode: null,
-      pan0: st.pan || 0,
-      e0: st.e,
-      lastT: e.timeStamp || performance.now(),
+      pan0: tower.pan || 0,
+      e0: tower.e,
+      lastT: event.timeStamp || performance.now(),
     };
-    attempt(() => cv.setPointerCapture(e.pointerId));
+    attempt(() => element.setPointerCapture(event.pointerId));
     drag = { tw: 1 };
-    const had = st.sel ? st.sel.lv + ',' + st.sel.i : '',
-      picked = twDown(st, g, p);
-    if (st.phase === 'sel' && st.sel) st.ptr.cand = true;
-    st.ptr.picked = picked;
-    st.ptr.newPick = picked && had !== st.sel.lv + ',' + st.sel.i;
-    st.dirty = 2;
+    const had = tower.sel ? tower.sel.lv + ',' + tower.sel.i : '',
+      picked = twDown(tower, g, p);
+    if (tower.phase === 'sel' && tower.sel) tower.ptr.cand = true;
+    tower.ptr.picked = picked;
+    tower.ptr.newPick = picked && had !== tower.sel.lv + ',' + tower.sel.i;
+    tower.dirty = 2;
   });
-  cv.addEventListener('pointermove', e => {
-    const st = ui.g.tw,
+  element.addEventListener('pointermove', event => {
+    const tower = ui.g.tw,
       g = cur(),
-      P = st && st.ptr;
-    if (!P || !g || (P.id != null && e.pointerId !== P.id)) return;
-    e.preventDefault();
-    const p = twPt(e),
+      P = tower && tower.ptr;
+    if (!P || !g || (P.id != null && event.pointerId !== P.id)) return;
+    event.preventDefault();
+    const p = twPt(event),
       dx = p.x - P.x0,
       dy = p.y - P.y0;
     P.lx = p.x;
@@ -138,59 +144,59 @@ function twBind(cv) {
        * forgiving pull: once a block is picked, any drag roughly along its arrows (within ~45
        * degrees, from anywhere on screen) slides it
        */
-      if (P.cand && st.selU) {
-        const u = st.selU,
-          ul = Math.hypot(u[0], u[1]),
-          cs = (dx * u[0] + dy * u[1]) / ul / Math.hypot(dx, dy);
+      if (P.cand && tower.selU) {
+        const selU = tower.selU,
+          distance = Math.hypot(selU[0], selU[1]),
+          cs = (dx * selU[0] + dy * selU[1]) / distance / Math.hypot(dx, dy);
         P.mode = cs > 0.7 ? 'pull' : 'pan';
       }
       if (!P.mode) P.mode = 'pan';
-      if (P.mode === 'pan' && P.newPick && st.phase === 'sel') {
-        st.sel = null;
-        st.phase = 'idle';
-        st.e = 0;
-        st.et = 0;
+      if (P.mode === 'pan' && P.newPick && tower.phase === 'sel') {
+        tower.sel = null;
+        tower.phase = 'idle';
+        tower.e = 0;
+        tower.et = 0;
       }
     }
     if (!P.moved) return;
-    if (P.mode === 'pull' && st.phase === 'sel' && st.selU) {
-      const u = st.selU,
-        ul = Math.hypot(u[0], u[1]),
-        L = 2.2 * (st.selS || 46),
-        ne = Math.max(0, Math.min(1, P.e0 + (dx * u[0] + dy * u[1]) / ul / L));
-      if (Math.floor(ne * 8) !== Math.floor(st.et * 8)) twVib(4);
-      st.et = ne;
+    if (P.mode === 'pull' && tower.phase === 'sel' && tower.selU) {
+      const selU = tower.selU,
+        distance = Math.hypot(selU[0], selU[1]),
+        L = 2.2 * (tower.selS || 46),
+        ne = Math.max(0, Math.min(1, P.e0 + (dx * selU[0] + dy * selU[1]) / distance / L));
+      if (Math.floor(ne * 8) !== Math.floor(tower.et * 8)) twVib(4);
+      tower.et = ne;
       if (ne > 0.35 && !twDragged()) twLS('gn2-tw-drag', '1');
-      st.dirty = 2;
+      tower.dirty = 2;
     } else if (
       P.mode === 'pan' &&
-      st.cam.mode === 'def' &&
-      (st.phase === 'idle' || st.phase === 'sel' || st.phase === 'fallen')
+      tower.cam.mode === 'def' &&
+      (tower.phase === 'idle' || tower.phase === 'sel' || tower.phase === 'fallen')
     ) {
-      st.pan = Math.max(0, Math.min(st.panMax || 0, P.pan0 + dy));
-      st.dirty = 2;
+      tower.pan = Math.max(0, Math.min(tower.panMax || 0, P.pan0 + dy));
+      tower.dirty = 2;
     }
   });
   /*
    * release or cancel: the pull finishes from the last point (out past halfway, else back in); a
    * plain tap on empty space clears the pick
    */
-  const up = e => {
-    const st = ui.g.tw,
-      g = cur(),
-      P = st && st.ptr;
-    if (!P || (P.id != null && e.pointerId !== P.id)) return;
-    st.ptr = null;
+  const onRelease = event => {
+    const tower = ui.g.tw,
+      game = cur(),
+      P = tower && tower.ptr;
+    if (!P || (P.id != null && event.pointerId !== P.id)) return;
+    tower.ptr = null;
     if (drag && drag.tw) drag = null;
-    st.dirty = 2;
-    if (!g || g.id !== st.id) return;
-    if (P.mode === 'pull' && st.phase === 'sel' && st.sel && g.turn === me && g.status === 'active') {
-      twAuto(st, st.et >= 0.5 ? 1 : 0);
+    tower.dirty = 2;
+    if (!game || game.id !== tower.id) return;
+    if (P.mode === 'pull' && tower.phase === 'sel' && tower.sel && game.turn === me && game.status === 'active') {
+      twAuto(tower, tower.et >= 0.5 ? 1 : 0);
       return;
     }
-    if (P.moved || e.type !== 'pointerup') return;
-    if (st.phase === 'place' && !st.remote) {
-      twSnap(st);
+    if (P.moved || event.type !== 'pointerup') return;
+    if (tower.phase === 'place' && !tower.remote) {
+      twSnap(tower);
       return;
     }
     if (P.bad) {
@@ -198,165 +204,171 @@ function twBind(cv) {
       toast(P.bad);
       return;
     }
-    if (!P.picked && st.sel && st.phase === 'sel' && !st.remote) {
-      st.sel = null;
-      st.phase = 'idle';
-      st.e = 0;
-      st.et = 0;
+    if (!P.picked && tower.sel && tower.phase === 'sel' && !tower.remote) {
+      tower.sel = null;
+      tower.phase = 'idle';
+      tower.e = 0;
+      tower.et = 0;
     }
   };
-  cv.addEventListener('pointerup', up);
-  cv.addEventListener('pointercancel', up);
-  cv.addEventListener('lostpointercapture', e => {
-    const st = ui.g.tw;
-    if (st && st.ptr && st.ptr.id === e.pointerId) up(e);
+  element.addEventListener('pointerup', onRelease);
+  element.addEventListener('pointercancel', onRelease);
+  element.addEventListener('lostpointercapture', event => {
+    const tower = ui.g.tw;
+    if (tower && tower.ptr && tower.ptr.id === event.pointerId) onRelease(event);
   });
 }
 function twLoop() {
-  const V = TWV,
+  const view = TWV,
     g = cur(),
-    st = ui.g.tw;
-  if (!V.el || !V.el.isConnected || !g || g.type !== 'tower' || !st || st.id !== g.id) {
-    V.run = false;
+    tower = ui.g.tw;
+  if (!view.el || !view.el.isConnected || !g || g.type !== 'tower' || !tower || tower.id !== g.id) {
+    view.run = false;
     return;
   }
-  const tn = performance.now(),
+  const time = performance.now(),
     busy =
-      (st.phase !== 'idle' && st.phase !== 'fallen') ||
-      st.dirty > 0 ||
-      st.cam.from ||
-      st.ptr ||
-      st.sway ||
-      (st.sentT && tn - st.sentT < 900);
+      (tower.phase !== 'idle' && tower.phase !== 'fallen') ||
+      tower.dirty > 0 ||
+      tower.cam.from ||
+      tower.ptr ||
+      tower.sway ||
+      (tower.sentT && time - tower.sentT < 900);
   if (busy) {
-    if (st.dirty > 0) st.dirty--;
-    const t0 = performance.now();
+    if (tower.dirty > 0) tower.dirty--;
+    const startTime = performance.now();
     try {
-      twFrame(st, g);
+      twFrame(tower, g);
     } catch (err) {
       console.error(err);
     }
-    const ft = performance.now() - t0;
-    (V.ft || (V.ft = [])).push(ft);
-    if (V.ft.length > 900) V.ft.shift();
-    V.lastFt = ft;
+    const ft = performance.now() - startTime;
+    (view.ft || (view.ft = [])).push(ft);
+    if (view.ft.length > 900) view.ft.shift();
+    view.lastFt = ft;
   } else {
-    st.lt = tn;
-    V.lastFt = 0;
+    tower.lt = time;
+    view.lastFt = 0;
   }
   try {
-    twJobs(st, Math.max(1.5, 7 - (V.lastFt || 0)));
+    twJobs(tower, Math.max(1.5, 7 - (view.lastFt || 0)));
   } catch (err) {
     console.error(err);
   }
   requestAnimationFrame(twLoop);
 }
-function twMount(g) {
+function twMount(game) {
   const host = document.getElementById('tw-stage');
   if (!host) return;
-  const st = twState(g),
-    V = TWV;
+  const st = twState(game),
+    view = TWV;
   const wrap = host.closest('.wrap'),
-    h0 = host.getBoundingClientRect().height,
+    height = host.getBoundingClientRect().height,
     bot = wrap ? wrap.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight;
-  const h = Math.max(200, Math.floor(h0 + (innerHeight - bot) - 1));
+  const h = Math.max(200, Math.floor(height + (innerHeight - bot) - 1));
   host.style.height = h + 'px';
-  if (!V.el) {
-    V.el = document.createElement('canvas');
-    V.el.className = 'twcv';
-    V.el.setAttribute('aria-label', 'Block tower');
-    V.ctx = V.el.getContext('2d');
-    twBind(V.el);
+  if (!view.el) {
+    view.el = document.createElement('canvas');
+    view.el.className = 'twcv';
+    view.el.setAttribute('aria-label', 'Block tower');
+    view.ctx = view.el.getContext('2d');
+    twBind(view.el);
   }
-  if (V.el.parentNode !== host) host.insertBefore(V.el, host.firstChild);
-  V.rect = null;
-  const W = host.clientWidth,
+  if (view.el.parentNode !== host) host.insertBefore(view.el, host.firstChild);
+  view.rect = null;
+  const width = host.clientWidth,
     dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (V.W !== W || V.H !== h || V.dpr !== dpr) {
-    V.W = W;
-    V.H = h;
-    V.dpr = dpr;
-    V.el.width = Math.round(W * dpr);
-    V.el.height = Math.round(h * dpr);
-    V.comps = null;
-    V.jobs = null;
+  if (view.W !== width || view.H !== h || view.dpr !== dpr) {
+    view.W = width;
+    view.H = h;
+    view.dpr = dpr;
+    view.el.width = Math.round(width * dpr);
+    view.el.height = Math.round(h * dpr);
+    view.comps = null;
+    view.jobs = null;
   }
-  twSync(st, g);
+  twSync(st, game);
   st.dirty = 3;
-  if (!V.run) {
-    V.run = true;
+  if (!view.run) {
+    view.run = true;
     requestAnimationFrame(twLoop);
   }
 }
 /* Jenga: both players on screen, how wobbly the tower is, and a word when a block comes out. */
 const shortName = p => (p === me ? 'You' : String(nameOf(p)).replace(/^Bot (?=\S)/, ''));
-function towerWobble(st) {
-  const t = st.tower,
-    top = Math.max(1, twTop(t));
+function towerWobble(state) {
+  const tower = state.tower,
+    top = Math.max(1, twTop(tower));
   let gaps = 0;
-  for (let k = 0; k < top; k++) if (t[k] !== '111') gaps++;
+  for (let k = 0; k < top; k++) if (tower[k] !== '111') gaps++;
   return Math.max(
     0,
     Math.min(
       1,
-      (0.45 * gaps) / top + 0.2 * Math.min(1, Math.max(0, t.length - 18) / 10) + 0.35 * Math.min(1, st.moves / 22),
+      (0.45 * gaps) / top +
+        0.2 * Math.min(1, Math.max(0, tower.length - 18) / 10) +
+        0.35 * Math.min(1, state.moves / 22),
     ),
   );
 }
-function drawTowerHud(g, st) {
-  st = st || { tower: g.tower, moves: g.moves, phase: 'idle' };
-  const done = g.status === 'done' || st.status === 'done',
-    turn = st.remote ? other(me) : g.turn,
-    w = towerWobble(st),
-    n = (st.next ? st.next.nt : st.tower).length;
+function drawTowerHud(game, state) {
+  state = state || { tower: game.tower, moves: game.moves, phase: 'idle' };
+  const done = game.status === 'done' || state.status === 'done',
+    turn = state.remote ? other(me) : game.turn,
+    w = towerWobble(state),
+    count = (state.next ? state.next.nt : state.tower).length;
   const plate = p => {
     const on = !done && turn === p;
-    return `<div class="jenga-p ${p}${on ? ' on' : ''}" style="--pc:${PCOL[p]}"><span class="jenga-f">${ava(p)}</span><span class="jenga-n"><b>${esc(shortName(p))}</b><i>${done ? (g.winner === p ? 'Winner' : g.winner ? 'Next time' : '') : on ? (p === me ? 'Your turn' : 'Pulling') : 'Waiting'}</i></span></div>`;
+    return `<div class="jenga-p ${p}${on ? ' on' : ''}" style="--pc:${PCOL[p]}"><span class="jenga-f">${ava(p)}</span><span class="jenga-n"><b>${esc(shortName(p))}</b><i>${done ? (game.winner === p ? 'Winner' : game.winner ? 'Next time' : '') : on ? (p === me ? 'Your turn' : 'Pulling') : 'Waiting'}</i></span></div>`;
   };
-  return `<div class="jenga-turn${st.phase === 'collapse' ? ' fall' : ''}"><div class="jenga-r">${plate(me)}<div class="jenga-c"><b>${n}</b><i>layers</i></div>${plate(other(me))}</div><div class="jenga-w"${done ? ' hidden' : ''} role="img" aria-label="Tower: ${w < 0.34 ? 'steady' : w < 0.67 ? 'wobbly' : 'very wobbly'}"><span>${w < 0.34 ? 'Steady' : w < 0.67 ? 'Wobbly' : 'Very wobbly'}</span><u><s style="transform:scaleX(${(0.06 + 0.94 * w).toFixed(3)});background:${w < 0.34 ? '#2FBF71' : w < 0.67 ? '#FF9F43' : '#F0436A'}"></s></u></div></div>`;
+  return `<div class="jenga-turn${state.phase === 'collapse' ? ' fall' : ''}"><div class="jenga-r">${plate(me)}<div class="jenga-c"><b>${count}</b><i>layers</i></div>${plate(other(me))}</div><div class="jenga-w"${done ? ' hidden' : ''} role="img" aria-label="Tower: ${w < 0.34 ? 'steady' : w < 0.67 ? 'wobbly' : 'very wobbly'}"><span>${w < 0.34 ? 'Steady' : w < 0.67 ? 'Wobbly' : 'Very wobbly'}</span><u><s style="transform:scaleX(${(0.06 + 0.94 * w).toFixed(3)});background:${w < 0.34 ? '#2FBF71' : w < 0.67 ? '#FF9F43' : '#F0436A'}"></s></u></div></div>`;
 }
 function showPop(t, k) {
   try {
-    document.querySelectorAll('.jenga-pop').forEach(e => e.remove());
-    const h = document.getElementById('tw-stage');
-    if (!h) return;
-    const r = h.getBoundingClientRect(),
-      e = document.createElement('div');
-    e.className = 'jenga-pop ' + (k || '');
-    e.setAttribute('aria-hidden', 'true');
-    e.textContent = t;
-    e.style.top = Math.round(r.top + (k === 'fall' ? r.height * 0.14 : Math.min(r.height * 0.3, 230))) + 'px';
-    document.body.appendChild(e);
-    setTimeout(() => e.remove(), 1500);
-  } catch (e) {
-    report(e);
+    document.querySelectorAll('.jenga-pop').forEach(element => element.remove());
+    const element = document.getElementById('tw-stage');
+    if (!element) return;
+    const rect = element.getBoundingClientRect(),
+      box = document.createElement('div');
+    box.className = 'jenga-pop ' + (k || '');
+    box.setAttribute('aria-hidden', 'true');
+    box.textContent = t;
+    box.style.top =
+      Math.round(rect.top + (k === 'fall' ? rect.height * 0.14 : Math.min(rect.height * 0.3, 230))) + 'px';
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 1500);
+  } catch (error) {
+    report(error);
   }
 }
 {
-  around(twCommit, (next, st) => {
-    const was = st.remote,
-      r = st.r89 || 0;
-    next(st);
+  around(twCommit, (next, state) => {
+    const was = state.remote,
+      r = state.r89 || 0;
+    next(state);
     if (!was) {
-      showPop(r >= 0.4 ? 'Phew!' : ['Smooth!', 'Nice pull!', 'Steady hands!'][st.moves % 3], r >= 0.4 ? 'risk' : 'ok');
+      showPop(
+        r >= 0.4 ? 'Phew!' : ['Smooth!', 'Nice pull!', 'Steady hands!'][state.moves % 3],
+        r >= 0.4 ? 'risk' : 'ok',
+      );
       playEffect('pop', { vol: 0.55 });
     }
   });
-  around(twOut, (next, st) => {
-    st.r89 = (st.sel && st.sel.r) || 0;
-    next(st);
+  around(twOut, (next, state) => {
+    state.r89 = (state.sel && state.sel.r) || 0;
+    next(state);
   });
   around(twSnap, (next, st) => {
     next(st);
 
-    let rm = LESS_MOTION;
-    if (!rm) twSwayStart(st, Math.min(1, towerWobble(st) * 1.1));
+    let reducedMotion = LESS_MOTION;
+    if (!reducedMotion) twSwayStart(st, Math.min(1, towerWobble(st) * 1.1));
   });
   around(twFall, (next, st, pulled) => {
     next(st, pulled);
 
     window.tiltSpinGame = st && st.id;
-    document.querySelectorAll('.jenga-turn').forEach(e => e.classList.add('fall'));
+    document.querySelectorAll('.jenga-turn').forEach(element => element.classList.add('fall'));
     playEffect('clunk', { vol: 0.9 });
     setTimeout(() => playEffect('clunk', { vol: 0.7, pitch: 0.8 }), 260);
     setTimeout(() => playEffect('clunk', { vol: 0.5, pitch: 1.2 }), 520);
@@ -366,13 +378,13 @@ function showPop(t, k) {
 /* the winner card waits until the blocks have landed */
 setTimeout(() => {
   attempt(() =>
-    Reactions.hold('tower', g => {
-      const st = ui.g.tw;
-      if (!st || st.id !== g.id || route.screen !== 'game' || route.id !== g.id) return false;
-      if (st.phase === 'fallen') return !!st.ct0 && performance.now() - st.ct0 < 2300;
-      return st.phase === 'collapse'
-        ? performance.now() - st.ct0 < 3200
-        : ['sel', 'auto', 'rpull', 'out', 'place', 'snap', 'check'].includes(st.phase);
+    Reactions.hold('tower', game => {
+      const tower = ui.g.tw;
+      if (!tower || tower.id !== game.id || route.screen !== 'game' || route.id !== game.id) return false;
+      if (tower.phase === 'fallen') return !!tower.ct0 && performance.now() - tower.ct0 < 2300;
+      return tower.phase === 'collapse'
+        ? performance.now() - tower.ct0 < 3200
+        : ['sel', 'auto', 'rpull', 'out', 'place', 'snap', 'check'].includes(tower.phase);
     }),
   );
 }, 0);
@@ -385,16 +397,16 @@ G.tower = {
   async start() {
     await create(base('tower', { tower: Array(18).fill('111'), moves: 0, turn: me, last: null }));
   },
-  myMove: g => g.status === 'active' && g.turn === me,
-  sub: g => `${g.tower.length} levels · ${g.moves} pulls`,
-  view(g) {
-    const st = ui.g.tw && ui.g.tw.id === g.id ? ui.g.tw : null,
-      ph = st ? st.phase : 'idle',
-      fallen = g.status === 'done',
-      remote = !!(st && st.remote && ph !== 'idle'),
-      my = g.status === 'active' && g.turn === me && !remote;
+  myMove: game => game.status === 'active' && game.turn === me,
+  sub: game => `${game.tower.length} levels · ${game.moves} pulls`,
+  view(game) {
+    const state = ui.g.tw && ui.g.tw.id === game.id ? ui.g.tw : null,
+      ph = state ? state.phase : 'idle',
+      fallen = game.status === 'done',
+      remote = !!(state && state.remote && ph !== 'idle'),
+      my = game.status === 'active' && game.turn === me && !remote;
     let hint = '';
-    if (fallen || window.tiltSpinGame === g.id) hint = '';
+    if (fallen || window.tiltSpinGame === game.id) hint = '';
     else if (remote) hint = `${nameOf(other(me))} is pulling a block`;
     else if (my)
       hint =
@@ -403,20 +415,20 @@ G.tower = {
           : ph === 'idle'
             ? 'Your turn: drag a block out'
             : '';
-    else hint = `Waiting for ${nameOf(g.turn)} to pull`;
+    else hint = `Waiting for ${nameOf(game.turn)} to pull`;
     TWV.hint = hint;
-    const showPanel = fallen && (!st || st.panel);
+    const showPanel = fallen && (!state || state.panel);
     const panel = showPanel
-      ? `<div class="panel twend"><div class="twcap ${g.winner === me ? 'win' : 'lose'}">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div><span class="lbl">The tower fell at</span><div class="twh"><b>${g.tower.length}</b><span>levels</span><em>${g.moves} clean pull${g.moves === 1 ? '' : 's'}</em></div><p class="sub">${g.last && g.last.by ? `${nm(g.last.by)} pulled the last block.` : ''}</p>${doneRow(g)}</div>`
+      ? `<div class="panel twend"><div class="twcap ${game.winner === me ? 'win' : 'lose'}">${game.winner === me ? 'You won!' : nm(game.winner) + ' won!'}</div><span class="lbl">The tower fell at</span><div class="twh"><b>${game.tower.length}</b><span>levels</span><em>${game.moves} clean pull${game.moves === 1 ? '' : 's'}</em></div><p class="sub">${game.last && game.last.by ? `${nm(game.last.by)} pulled the last block.` : ''}</p>${doneRow(game)}</div>`
       : '';
-    return `${head('Jenga')}<div class="twstage" id="tw-stage">${drawTowerHud(g, st)}${panel}</div>`;
+    return `${head('Jenga')}<div class="twstage" id="tw-stage">${drawTowerHud(game, state)}${panel}</div>`;
   },
-  after(g) {
-    twMount(g);
+  after(game) {
+    twMount(game);
   },
-  async act(a, t, g) {
+  async act(a, t, game) {
     if (a === 'tower-start') return this.start();
-    if (!g) return;
+    if (!game) return;
     if (a === 'tower-again') return this.start();
   },
 };

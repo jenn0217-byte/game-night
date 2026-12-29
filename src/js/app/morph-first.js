@@ -1,6 +1,6 @@
 /* morphInto(root, html) makes root's children match html, touching only what differs */
 (function () {
-  const keep = n => n.nodeType === 1 && n.classList && n.classList.contains('bzbtns');
+  const keep = element => element.nodeType === 1 && element.classList && element.classList.contains('bzbtns');
   const same = (a, b) =>
     a.nodeType === b.nodeType &&
     (a.nodeType !== 1 ||
@@ -8,52 +8,52 @@
         a.namespaceURI === b.namespaceURI &&
         (a.id || '') === (b.id || '') &&
         a.getAttribute('data-act') === b.getAttribute('data-act')));
-  const attrs = (a, b) => {
-    const ba = b.attributes;
-    for (let i = 0; i < ba.length; i++) {
-      const n = ba[i].name,
-        v = ba[i].value;
-      if (a.getAttribute(n) !== v) a.setAttribute(n, v);
+  const attrs = (element, b) => {
+    const attributes = b.attributes;
+    for (let i = 0; i < attributes.length; i++) {
+      const n = attributes[i].name,
+        v = attributes[i].value;
+      if (element.getAttribute(n) !== v) element.setAttribute(n, v);
     }
-    const aa = a.attributes;
+    const aa = element.attributes;
     for (let i = aa.length - 1; i >= 0; i--) {
       const n = aa[i].name;
-      if (!b.hasAttribute(n) && n !== 'style') a.removeAttribute(n);
+      if (!b.hasAttribute(n) && n !== 'style') element.removeAttribute(n);
     }
   }; // a style attribute the view did not write was set at runtime by the game's own fit code (gpFit height, board size, token transforms): leave it, the fit code sets it again, and an unchanged value means no relayout
-  function kids(pa, pb) {
-    let a = pa.firstChild,
-      b = pb.firstChild;
-    while (b) {
-      if (a && keep(a)) {
-        a = a.nextSibling;
+  function kids(element, pb) {
+    let firstChild = element.firstChild,
+      node = pb.firstChild;
+    while (node) {
+      if (firstChild && keep(firstChild)) {
+        firstChild = firstChild.nextSibling;
         continue;
       }
-      const nb = b.nextSibling;
-      if (!a) pa.appendChild(b);
-      else if (a.isEqualNode(b)) a = a.nextSibling;
-      else if (same(a, b)) {
-        if (a.nodeType === 1) {
-          attrs(a, b);
-          kids(a, b);
-        } else if (a.data !== b.data) a.data = b.data;
-        a = a.nextSibling;
+      const next = node.nextSibling;
+      if (!firstChild) element.appendChild(node);
+      else if (firstChild.isEqualNode(node)) firstChild = firstChild.nextSibling;
+      else if (same(firstChild, node)) {
+        if (firstChild.nodeType === 1) {
+          attrs(firstChild, node);
+          kids(firstChild, node);
+        } else if (firstChild.data !== node.data) firstChild.data = node.data;
+        firstChild = firstChild.nextSibling;
       } else {
-        const na = a.nextSibling;
-        pa.replaceChild(b, a);
-        a = na;
+        const next = firstChild.nextSibling;
+        element.replaceChild(node, firstChild);
+        firstChild = next;
       }
-      b = nb;
+      node = next;
     }
-    while (a) {
-      const na = a.nextSibling;
-      if (!keep(a)) pa.removeChild(a);
-      a = na;
+    while (firstChild) {
+      const next = firstChild.nextSibling;
+      if (!keep(firstChild)) element.removeChild(firstChild);
+      firstChild = next;
     }
   }
   window.morphInto = function (root, html) {
-    const t = document.createElement('template');
-    t.innerHTML = html;
-    kids(root, t.content);
+    const element = document.createElement('template');
+    element.innerHTML = html;
+    kids(root, element.content);
   };
 })();

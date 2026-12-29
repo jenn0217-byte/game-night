@@ -8,8 +8,8 @@
 const KM = {
   R: 14,
   CF: 0.11,
-  stick(S) {
-    const D = S.dr;
+  stick(state) {
+    const D = state.dr;
     if (!D) return 0;
     const v = (D.lx - D.x0) / this.R;
     const a = Math.abs(v);
@@ -20,16 +20,16 @@ const KM = {
     if (q < -L2 / 2) q += L2;
     return q;
   },
-  throwShell(G, d, k, dir) {
+  throwShell(race, fake, k, dir) {
     const fw = dir !== -1,
-      L2 = G.LEN,
-      z0 = d.z + PZ;
-    G.shells.push({
+      trackLength = race.LEN,
+      z0 = fake.z + PZ;
+    race.shells.push({
       k,
-      z: (((z0 + (fw ? SEG * 1.3 : -SEG * 1.3)) % L2) + L2) % L2,
-      x: d.x,
-      u: fw ? d.steer * 0.01 : 0,
-      v: fw ? Math.max(d.v, MAX * 0.6) + MAX * 1.1 : -MAX * 1.1,
+      z: (((z0 + (fw ? SEG * 1.3 : -SEG * 1.3)) % trackLength) + trackLength) % trackLength,
+      x: fake.x,
+      u: fw ? fake.steer * 0.01 : 0,
+      v: fw ? Math.max(fake.v, MAX * 0.6) + MAX * 1.1 : -MAX * 1.1,
       ttl: fw && k === 'red' ? 9 : 7,
       bn: 0,
       age: 0,
@@ -37,107 +37,108 @@ const KM = {
       tg: null,
     });
   },
-  throwBanana(G, d, dir) {
-    const L2 = G.LEN,
-      z0 = d.z + PZ;
+  throwBanana(race, fake, dir) {
+    const trackLength = race.LEN,
+      z0 = fake.z + PZ;
     if (dir === 1) {
-      const z1 = z0 + d.v * 0.6 + SEG * 30;
-      G.haz.push({ z: z0 % L2, x: d.x, t0: G.t, fly: 0.6, fly0: 0.6, za: z0, zb: z1 });
-    } else G.haz.push({ z: (((z0 - SEG * 2) % L2) + L2) % L2, x: d.x, t0: G.t - 1 });
+      const z1 = z0 + fake.v * 0.6 + SEG * 30;
+      race.haz.push({ z: z0 % trackLength, x: fake.x, t0: race.t, fly: 0.6, fly0: 0.6, za: z0, zb: z1 });
+    } else
+      race.haz.push({ z: (((z0 - SEG * 2) % trackLength) + trackLength) % trackLength, x: fake.x, t0: race.t - 1 });
   },
-  tick(S, G, d, dt) {
-    const L2 = G.LEN,
-      pz = (d.z + PZ) % L2;
-    for (const h of G.haz)
+  tick(state, race, d, dt) {
+    const trackLength = race.LEN,
+      pz = (d.z + PZ) % trackLength;
+    for (const h of race.haz)
       if (h.fly > 0) {
         h.fly -= dt;
         const k = 1 - Math.max(0, h.fly) / h.fly0;
-        h.z = (h.za + (h.zb - h.za) * k) % L2;
+        h.z = (h.za + (h.zb - h.za) * k) % trackLength;
         if (h.fly <= 0) {
           h.fly = 0;
-          h.t0 = G.t - 1;
+          h.t0 = race.t - 1;
         }
       }
-    for (const C of G.cpu)
-      if (C.shr > 0) {
-        C.shr -= dt;
-        if (C.shr <= 0) C.shr = 0;
+    for (const rival of race.cpu)
+      if (rival.shr > 0) {
+        rival.shr -= dt;
+        if (rival.shr <= 0) rival.shr = 0;
       }
-    for (let i = G.shells.length - 1; i >= 0; i--) {
-      const p = G.shells[i];
-      p.ttl -= dt;
-      p.age += dt;
-      const dz = p.v * dt;
-      p.z = (((p.z + dz) % L2) + L2) % L2;
-      const sg = findSeg(G, p.z),
+    for (let i = race.shells.length - 1; i >= 0; i--) {
+      const shell = race.shells[i];
+      shell.ttl -= dt;
+      shell.age += dt;
+      const dz = shell.v * dt;
+      shell.z = (((shell.z + dz) % trackLength) + trackLength) % trackLength;
+      const sg = findSeg(race, shell.z),
         ds = Math.abs(dz) / SEG;
-      if (p.red) {
-        if (!p.tg || (p.tg.spin > 0 && p.age > 0.3)) {
-          let best = L2 / 2;
-          p.tg = null;
-          for (const C of G.cpu) {
-            const q = this.wrap(C.z - p.z, L2);
-            if (q > -SEG * 0.5 && q < best && C.spin <= 0) {
+      if (shell.red) {
+        if (!shell.tg || (shell.tg.spin > 0 && shell.age > 0.3)) {
+          let best = trackLength / 2;
+          shell.tg = null;
+          for (const rival of race.cpu) {
+            const q = this.wrap(rival.z - shell.z, trackLength);
+            if (q > -SEG * 0.5 && q < best && rival.spin <= 0) {
               best = q;
-              p.tg = C;
+              shell.tg = rival;
             }
           }
         }
-        if (p.tg) {
-          const q = this.wrap(p.tg.z - p.z, L2);
-          p.x += clamp(p.tg.x - p.x, -1, 1) * dt * (q < SEG * 10 ? 6 : 2.2);
-        } else p.x += -p.x * dt * 0.8;
+        if (shell.tg) {
+          const q = this.wrap(shell.tg.z - shell.z, trackLength);
+          shell.x += clamp(shell.tg.x - shell.x, -1, 1) * dt * (q < SEG * 10 ? 6 : 2.2);
+        } else shell.x += -shell.x * dt * 0.8;
       } else {
-        p.u -= sg.curve * 0.0035 * ds;
-        p.x += p.u * ds;
-        if (Math.abs(p.x) > 1.08) {
-          p.x = Math.sign(p.x) * 1.08;
-          p.u = -p.u * 0.85 - Math.sign(p.x) * 0.004;
-          p.bn++;
-          const q = this.wrap(p.z - pz, L2);
+        shell.u -= sg.curve * 0.0035 * ds;
+        shell.x += shell.u * ds;
+        if (Math.abs(shell.x) > 1.08) {
+          shell.x = Math.sign(shell.x) * 1.08;
+          shell.u = -shell.u * 0.85 - Math.sign(shell.x) * 0.004;
+          shell.bn++;
+          const q = this.wrap(shell.z - pz, trackLength);
           if (q > 0 && q < SEG * 40) {
             playEffect('clack', { vol: 0.35, pitch: 1.3 });
           }
-          if (p.bn > 5) p.ttl = 0;
+          if (shell.bn > 5) shell.ttl = 0;
         }
       }
-      for (let j = G.haz.length - 1; j >= 0 && p.ttl > 0; j--) {
-        const h = G.haz[j];
+      for (let j = race.haz.length - 1; j >= 0 && shell.ttl > 0; j--) {
+        const h = race.haz[j];
         if (h.fly > 0) continue;
-        if (Math.abs(this.wrap(h.z - p.z, L2)) < SEG * 0.7 && Math.abs(h.x - p.x) < 0.26) {
-          G.haz.splice(j, 1);
-          p.ttl = 0;
-          const q = this.wrap(p.z - pz, L2);
+        if (Math.abs(this.wrap(h.z - shell.z, trackLength)) < SEG * 0.7 && Math.abs(h.x - shell.x) < 0.26) {
+          race.haz.splice(j, 1);
+          shell.ttl = 0;
+          const q = this.wrap(shell.z - pz, trackLength);
           if (q > 0 && q < SEG * 40) {
             KA.sfx('hit');
-            pop(G, 'CLACK!', '#fff', 40);
+            pop(race, 'CLACK!', '#fff', 40);
           }
         }
       }
-      if (p.ttl > 0)
-        for (const C of G.cpu) {
-          const q = this.wrap(C.z - p.z, L2);
-          if (!C.gh && Math.abs(q) < SEG * 0.9 && Math.abs(C.x - p.x) < 0.32 && C.spin <= 0) {
-            C.spin = 1.15;
-            C.v *= 0.22;
-            p.ttl = 0;
-            pop(G, 'HIT!', '#3DD68C', 52);
+      if (shell.ttl > 0)
+        for (const rival of race.cpu) {
+          const q = this.wrap(rival.z - shell.z, trackLength);
+          if (!rival.gh && Math.abs(q) < SEG * 0.9 && Math.abs(rival.x - shell.x) < 0.32 && rival.spin <= 0) {
+            rival.spin = 1.15;
+            rival.v *= 0.22;
+            shell.ttl = 0;
+            pop(race, 'HIT!', '#3DD68C', 52);
             KA.sfx('hit');
             KX.react('cheer', 1);
             break;
           }
         }
-      if (p.ttl > 0 && !p.red && p.age > 0.8 && d.spin <= 0) {
-        const q = this.wrap(pz - p.z, L2);
-        if (Math.abs(q) < SEG * 0.8 && Math.abs(d.x - p.x) < 0.3) {
-          p.ttl = 0;
+      if (shell.ttl > 0 && !shell.red && shell.age > 0.8 && d.spin <= 0) {
+        const q = this.wrap(pz - shell.z, trackLength);
+        if (Math.abs(q) < SEG * 0.8 && Math.abs(d.x - shell.x) < 0.3) {
+          shell.ttl = 0;
           if (d.inv > 0) {
-            pop(G, 'SMASH!', '#FFB070', 48);
+            pop(race, 'SMASH!', '#FFB070', 48);
             KA.sfx('hit');
-          } else spinOut(G, d, 'SHELL!', 1);
+          } else spinOut(race, d, 'SHELL!', 1);
         }
       }
-      if (p.ttl <= 0) G.shells.splice(i, 1);
+      if (shell.ttl <= 0) race.shells.splice(i, 1);
     }
   },
   trail(it) {
@@ -173,24 +174,24 @@ const KT = (function () {
     });
   T.active = () => T.mode > 0 && wheel.live();
   /* combined steering value -1..1 for the kart (wheel + thumb stick) */
-  T.steer = function (S, stk) {
+  T.steer = function (state, stk) {
     T.sx = T.active() ? wheel.value() : 0;
     return Math.max(-1, Math.min(1, T.sx + stk));
   };
   T.held = false;
   T.dm = () => T.mode > 0 && T.active();
   T.db = () => T.held;
-  T.draw = function (c, S) {
+  T.draw = function (ctx, state) {
     T.tick();
-    if (!S.G || S.G.fin) return;
+    if (!state.G || state.G.fin) return;
     const shown = performance.now() - T.msgT;
     if (!T.msg || shown > 1800) return;
-    const Z = c.canvas.width / VW;
-    c.save();
-    c.setTransform(Z, 0, 0, Z, 0, 0);
-    c.globalAlpha = Math.min(1, (1800 - shown) / 400);
-    txt(c, T.msg, VW / 2, c.canvas.height / Z - 150, 26, '#fff', 'center', '#1C1B3A');
-    c.restore();
+    const zoom = ctx.canvas.width / VW;
+    ctx.save();
+    ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
+    ctx.globalAlpha = Math.min(1, (1800 - shown) / 400);
+    txt(ctx, T.msg, VW / 2, ctx.canvas.height / zoom - 150, 26, '#fff', 'center', '#1C1B3A');
+    ctx.restore();
   };
   /* the sideways wheel layout */
   const EM = {
@@ -417,32 +418,32 @@ const KT = (function () {
       !!document.getElementById('arccv')
     );
   }
-  function panels(stage, g) {
-    let L = document.getElementById('kwL'),
-      R = document.getElementById('kwR');
-    if (!L || L.parentElement !== stage) {
-      if (L) L.remove();
-      if (R) R.remove();
-      L = document.createElement('div');
-      L.id = 'kwL';
-      L.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>swipe down: throw back</small></button>`;
-      R = document.createElement('div');
-      R.id = 'kwR';
-      R.innerHTML = `<button class="kws go" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg>Start the wheel</button><button class="kwb brk">BRAKE</button><button class="kwb drf"><b>DRIFT</b><small>hold</small></button>`;
-      stage.appendChild(L);
-      stage.appendChild(R);
-      const bb = R.querySelector('.brk');
-      bb.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        brkId = e.pointerId;
-        attempt(() => bb.setPointerCapture(e.pointerId));
+  function panels(stage, game) {
+    let element = document.getElementById('kwL'),
+      box = document.getElementById('kwR');
+    if (!element || element.parentElement !== stage) {
+      if (element) element.remove();
+      if (box) box.remove();
+      element = document.createElement('div');
+      element.id = 'kwL';
+      element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>swipe down: throw back</small></button>`;
+      box = document.createElement('div');
+      box.id = 'kwR';
+      box.innerHTML = `<button class="kws go" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg>Start the wheel</button><button class="kwb brk">BRAKE</button><button class="kwb drf"><b>DRIFT</b><small>hold</small></button>`;
+      stage.appendChild(element);
+      stage.appendChild(box);
+      const bb = box.querySelector('.brk');
+      bb.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        brkId = event.pointerId;
+        attempt(() => bb.setPointerCapture(event.pointerId));
         bb.classList.add('dn');
         attempt(() => (KartArt.brk = 'kw'));
         navigator.vibrate(12);
       });
-      const bu = e => {
-        if (e.pointerId !== brkId) return;
+      const bu = event => {
+        if (event.pointerId !== brkId) return;
         brkId = null;
         bb.classList.remove('dn');
         attempt(() => {
@@ -451,74 +452,74 @@ const KT = (function () {
       };
       bb.addEventListener('pointerup', bu);
       bb.addEventListener('pointercancel', bu);
-      const ib = L.querySelector('.it');
+      const itemButton = element.querySelector('.it');
       let iy = 0;
-      const db = R.querySelector('.drf');
+      const db = box.querySelector('.drf');
       let did = null;
-      db.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        did = e.pointerId;
-        attempt(() => db.setPointerCapture(e.pointerId));
+      db.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        did = event.pointerId;
+        attempt(() => db.setPointerCapture(event.pointerId));
         db.classList.add('dn');
         T.held = true;
         navigator.vibrate(12);
       });
-      const du = e => {
-        if (e.pointerId !== did) return;
+      const du = event => {
+        if (event.pointerId !== did) return;
         did = null;
         db.classList.remove('dn');
         T.held = false;
       };
       db.addEventListener('pointerup', du);
       db.addEventListener('pointercancel', du);
-      ib.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        iy = T.rot ? e.clientX * (T.rot > 0 ? -1 : 1) : e.clientY;
-        ib.classList.add('dn');
+      itemButton.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        iy = T.rot ? event.clientX * (T.rot > 0 ? -1 : 1) : event.clientY;
+        itemButton.classList.add('dn');
       });
-      ib.addEventListener('pointerup', e => {
-        if (!ib.classList.contains('dn')) return;
-        ib.classList.remove('dn');
-        const y = T.rot ? e.clientX * (T.rot > 0 ? -1 : 1) : e.clientY,
+      itemButton.addEventListener('pointerup', event => {
+        if (!itemButton.classList.contains('dn')) return;
+        itemButton.classList.remove('dn');
+        const y = T.rot ? event.clientX * (T.rot > 0 ? -1 : 1) : event.clientY,
           dy = y - iy;
         attempt(() => {
           if (racing()) ARC.kart.use(ARS.S, dy > 40 ? -1 : undefined);
         });
         navigator.vibrate(10);
       });
-      ib.addEventListener('pointercancel', () => ib.classList.remove('dn'));
-      L.querySelector('#kwW').addEventListener('pointerdown', e => {
-        e.preventDefault();
-        e.stopPropagation();
+      itemButton.addEventListener('pointercancel', () => itemButton.classList.remove('dn'));
+      element.querySelector('#kwW').addEventListener('pointerdown', event => {
+        event.preventDefault();
+        event.stopPropagation();
         T.level();
         say('Straight ahead set');
         KA.sfx('tap');
       });
-      R.querySelector('.go').addEventListener('click', () => {
+      box.querySelector('.go').addEventListener('click', () => {
         T.ask();
       });
     }
-    return [L, R];
+    return [element, box];
   }
-  function setStyle(g) {
-    let st = document.getElementById('kwsty');
-    if (!g) {
-      if (st) st.remove();
-      const L = document.getElementById('kwL'),
+  function setStyle(game) {
+    let element = document.getElementById('kwsty');
+    if (!game) {
+      if (element) element.remove();
+      const box = document.getElementById('kwL'),
         R = document.getElementById('kwR');
-      if (L) L.remove();
+      if (box) box.remove();
       if (R) R.remove();
       return;
     }
-    if (!st) {
-      st = document.createElement('style');
-      st.id = 'kwsty';
-      document.head.appendChild(st);
+    if (!element) {
+      element = document.createElement('style');
+      element.id = 'kwsty';
+      document.head.appendChild(element);
     }
-    const p = (g.W - g.cw) / 2;
-    st.textContent =
+    const p = (game.W - game.cw) / 2;
+    element.textContent =
       CSS +
       `
         html,
@@ -528,22 +529,22 @@ const KT = (function () {
         }
         .cpstage.arcstage {
           position: fixed !important;
-          left: ${g.L}px !important;
-          top: ${g.T}px !important;
-          width: ${g.W}px !important;
-          height: ${g.H}px !important;
+          left: ${game.L}px !important;
+          top: ${game.T}px !important;
+          width: ${game.W}px !important;
+          height: ${game.H}px !important;
           margin: 0 !important;
           z-index: 80;
           background: radial-gradient(120% 90% at 50% 0%, #2b2660 0%, #171722 70%);
-          transform: ${g.rot ? `rotate(${g.rot}deg)` : 'none'};
+          transform: ${game.rot ? `rotate(${game.rot}deg)` : 'none'};
           transform-origin: 50% 50%;
         }
         .cpstage.arcstage #archost {
           position: absolute !important;
           left: ${p}px !important;
           top: 0 !important;
-          width: ${g.cw}px !important;
-          height: ${g.H}px !important;
+          width: ${game.cw}px !important;
+          height: ${game.H}px !important;
           margin: 0 !important;
           border-radius: 0 !important;
         }
@@ -606,8 +607,8 @@ const KT = (function () {
         geo = { W, H, cw, rot, L: mode === 2 ? (vw - vh) / 2 : 0, T: mode === 2 ? (vh - vw) / 2 : 0 };
       }
       setStyle(geo);
-      const c = document.getElementById('arccv');
-      if (c) c.turnedBy = rot;
+      const canvas = document.getElementById('arccv');
+      if (canvas) canvas.turnedBy = rot;
       if (mode && !was) {
         T.level();
         say('Wheel on: turn to steer');
@@ -617,43 +618,44 @@ const KT = (function () {
     if (!mode) return;
     const stage = document.querySelector('.cpstage.arcstage');
     if (!stage) return;
-    const [L, R] = panels(stage, geo);
+    const [element, R] = panels(stage, geo);
     stage.classList.toggle('kart-over', !!ARS.S.G.fin); // nothing left to steer: the pedals and the wheel go away
-    const w = L.querySelector('.wg'),
+    const box = element.querySelector('.wg'),
       ok = T.active();
-    if (w) w.setAttribute('transform', `rotate(${(ok ? T.sx : 0) * 90})`);
-    L.querySelector('#kwW').classList.toggle('on', ok && Math.abs(T.sx) > 0.08);
+    if (box) box.setAttribute('transform', `rotate(${(ok ? T.sx : 0) * 90})`);
+    element.querySelector('#kwW').classList.toggle('on', ok && Math.abs(T.sx) > 0.08);
     const go = R.querySelector('.go'),
       need = wheel.mustAsk() && wheel.permission !== 'denied'; // an iPhone that said no is not asked twice
     if (go.hidden !== !need) go.hidden = !need;
-    const d = ARS.S.G.me,
-      it = d && d.roul > 0 ? '?' : (d && d.item) || '',
-      ib = L.querySelector('.it');
-    ib.classList.toggle('has', !!it && it !== '?');
+    const me = ARS.S.G.me,
+      it = me && me.roul > 0 ? '?' : (me && me.item) || '',
+      itemButton = element.querySelector('.it');
+    itemButton.classList.toggle('has', !!it && it !== '?');
     const em = it === '?' ? '🎲' : EM[it] || '';
-    const b = ib.querySelector('b');
+    const b = itemButton.querySelector('b');
     if (b.textContent !== em) b.textContent = em;
     const tip = ok ? 'tap the wheel to straighten' : need ? '' : 'No motion: drag on the race to steer',
-      tt = L.querySelector('.kwt');
+      tt = element.querySelector('.kwt');
     if (tt.textContent !== tip) tt.textContent = tip;
   };
   window.addEventListener('resize', () => {
     T.sig = '';
   });
   /* pointer position on the game canvas, in fractions, also when the layout is turned */
-  window.kartPointer = (e, cv) => {
-    const r = cv.getBoundingClientRect(),
-      rot = cv.turnedBy || 0;
-    if (rot > 0) return [(e.clientY - r.top) / r.height, (r.right - e.clientX) / r.width];
-    if (rot < 0) return [(r.bottom - e.clientY) / r.height, (e.clientX - r.left) / r.width];
-    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  window.kartPointer = (event, element) => {
+    const rect = element.getBoundingClientRect(),
+      rot = element.turnedBy || 0;
+    if (rot > 0) return [(event.clientY - rect.top) / rect.height, (rect.right - event.clientX) / rect.width];
+    if (rot < 0) return [(rect.bottom - event.clientY) / rect.height, (event.clientX - rect.left) / rect.width];
+    return [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height];
   };
   /* ask for motion on the Play tap (a real click), so the wheel is ready when you turn the phone */
   document.addEventListener(
     'click',
-    e => {
-      if (!touch() || !e.target.closest) return;
-      const starts = e.target.closest('[data-act="kart-play"]') || (racing() && e.target.closest('.arcback button')); // or goes on after a refresh
+    event => {
+      if (!touch() || !event.target.closest) return;
+      const starts =
+        event.target.closest('[data-act="kart-play"]') || (racing() && event.target.closest('.arcback button')); // or goes on after a refresh
       if (starts && wheel.mustAsk() && wheel.permission !== 'pending') T.ask();
       if (racing()) wheel.lockSideways();
     },

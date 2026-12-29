@@ -18,93 +18,97 @@ const TurnWait = {
   NOBUSY: new Set(['bb', 'hoops']),
   NOMASK: new Set(['cup', 'golf', 'tower', 'surgeon', 'life']),
   extra: {
-    slides: g => {
-      const A = SL_ANIM[g.id];
+    slides: game => {
+      const A = SL_ANIM[game.id];
       return !!(A && !A.done);
     },
-    pool: g => {
-      const st = TurnWait.cvSt(g);
+    pool: game => {
+      const st = TurnWait.cvSt(game);
       return !!(st && st.sim);
     },
-    memory: g => !!(ui.g && ui.g.mmMiss && Date.now() < ui.g.mmMiss.until),
+    memory: game => !!(ui.g && ui.g.mmMiss && Date.now() < ui.g.mmMiss.until),
   },
-  cvSt(g) {
+  cvSt(game) {
     try {
-      const c = CV.cur;
-      return c && c.id === g.id ? c.st : null;
+      const current = CV.cur;
+      return current && current.id === game.id ? current.st : null;
     } catch (_) {
       return null;
     }
   },
-  busy(g) {
-    if (!g) return false;
-    const T = G[g.type];
+  busy(game) {
+    if (!game) return false;
+    const T = G[game.type];
     if (!T) return false;
     const now = performance.now();
     try {
-      if (T.holdTurn && T.holdTurn(g)) return true;
-    } catch (e) {
-      report(e);
+      if (T.holdTurn && T.holdTurn(game)) return true;
+    } catch (error) {
+      report(error);
     }
     try {
-      if (T.busy && !this.NOBUSY.has(g.type) && T.busy(g)) return true;
-    } catch (e) {
-      report(e);
+      if (T.busy && !this.NOBUSY.has(game.type) && T.busy(game)) return true;
+    } catch (error) {
+      report(error);
     }
     try {
-      const S = TCV.S;
-      if (S && TCV.id === g.id && (!!S.play || (S.landT && now - S.landT < 600) || (S.boomT && now - S.boomT < 1500)))
+      const state = TCV.S;
+      if (
+        state &&
+        TCV.id === game.id &&
+        (!!state.play || (state.landT && now - state.landT < 600) || (state.boomT && now - state.boomT < 1500))
+      )
         return true;
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     try {
-      const st = this.cvSt(g);
-      if (st) {
-        if (g.type === 'bowl' && (st.play || st.rest)) return true;
-        if (g.type === 'archery' && (st.rp || st.fly || st.land)) return true;
+      const state = this.cvSt(game);
+      if (state) {
+        if (game.type === 'bowl' && (state.play || state.rest)) return true;
+        if (game.type === 'archery' && (state.rp || state.fly || state.land)) return true;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
-    if (g.type === 'battle' && ui.g && ui.g.rp) return true;
+    if (game.type === 'battle' && ui.g && ui.g.rp) return true;
     try {
-      const f = this.extra[g.type];
-      if (f && f(g)) return true;
-    } catch (e) {
-      report(e);
+      const f = this.extra[game.type];
+      if (f && f(game)) return true;
+    } catch (error) {
+      report(error);
     }
     try {
-      const v = document.getElementById('view');
-      if (v && document.getAnimations) {
-        for (const a of document.getAnimations()) {
-          if (a.playState !== 'running') continue;
-          const ef = a.effect,
-            t = ef && ef.target;
-          if (!t || !v.contains(t)) continue;
-          if (a.animationName === 'rise' || (t.closest && t.closest('.bar'))) continue;
-          const tm = ef.getComputedTiming();
-          if (!isFinite(tm.endTime) || tm.endTime > 12000) continue;
-          if (tm.endTime - (tm.localTime || 0) > 60) return true;
+      const view = document.getElementById('view');
+      if (view && document.getAnimations) {
+        for (const animation of document.getAnimations()) {
+          if (animation.playState !== 'running') continue;
+          const effect = animation.effect,
+            target = effect && effect.target;
+          if (!target || !view.contains(target)) continue;
+          if (animation.animationName === 'rise' || (target.closest && target.closest('.bar'))) continue;
+          const computedTiming = effect.getComputedTiming();
+          if (!isFinite(computedTiming.endTime) || computedTiming.endTime > 12000) continue;
+          if (computedTiming.endTime - (computedTiming.localTime || 0) > 60) return true;
         }
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return false;
   },
   /* a move from the other player just made it my turn in the game on screen */
-  begin(g, prev) {
-    const T = G[g.type];
+  begin(game, prev) {
+    const T = G[game.type];
     this.stop();
-    this.id = g.id;
+    this.id = game.id;
     this.prev = prev || other(me);
     this.t0 = performance.now();
     this.free = 0;
-    this.mask = !this.NOMASK.has(g.type) && !T.holdTurn;
+    this.mask = !this.NOMASK.has(game.type) && !T.holdTurn;
     this.ding = !(() => {
       try {
-        return !!(T.holdDing && T.holdDing(g));
+        return !!(T.holdDing && T.holdDing(game));
       } catch (_) {
         return false;
       }
@@ -126,16 +130,16 @@ const TurnWait = {
     this.iv = setInterval(() => this.poll(), 100);
   },
   poll() {
-    const g = cur();
-    if (!g || g.id !== this.id) {
+    const game = cur();
+    if (!game || game.id !== this.id) {
       this.stop();
       return;
     }
-    if (performance.now() - this.t0 > this.CAP || g.status !== 'active' || g.turn !== me) {
+    if (performance.now() - this.t0 > this.CAP || game.status !== 'active' || game.turn !== me) {
       this.end(false);
       return;
     }
-    if (this.busy(g)) {
+    if (this.busy(game)) {
       this.free = 0;
       return;
     }
@@ -143,18 +147,18 @@ const TurnWait = {
   },
   end(quick) {
     // quick: unused
-    const g = cur(),
+    const game = cur(),
       was = this.id,
-      mk = this.mask,
-      dg = this.ding;
+      mask = this.mask,
+      ding = this.ding;
     this.stop();
-    if (!g || g.id !== was) return;
-    if (mk) render();
-    if (dg && g.status === 'active' && g.turn === me)
+    if (!game || game.id !== was) return;
+    if (mask) render();
+    if (ding && game.status === 'active' && game.turn === me)
       setTimeout(
         () => {
-          const c = cur();
-          if (c && c.id === was && c.turn === me && c.status === 'active') playSound('ding');
+          const game = cur();
+          if (game && game.id === was && game.turn === me && game.status === 'active') playSound('ding');
         },
         quick ? 0 : 60,
       );
@@ -165,41 +169,42 @@ const TurnWait = {
     this.id = null;
     document.body.classList.remove('gntw');
   },
-  on(g) {
-    return !!(g && this.id && g.id === this.id);
+  on(game) {
+    return !!(game && this.id && game.id === this.id);
   },
-  view(g) {
-    if (!g || !this.mask || g.id !== this.id || g.turn !== me || g.status !== 'active') return g;
+  view(game) {
+    if (!game || !this.mask || game.id !== this.id || game.turn !== me || game.status !== 'active') return game;
     if (performance.now() - this.t0 > this.CAP + 500 || (!this.iv && performance.now() - this.t0 > 400)) {
       const id = this.id;
       this.stop();
       setTimeout(() => {
-        const c = cur();
-        if (c && c.id === id && c.turn === me && c.status === 'active') playSound('ding');
+        const game = cur();
+        if (game && game.id === id && game.turn === me && game.status === 'active') playSound('ding');
       }, 0);
-      return g;
+      return game;
     }
-    return { ...g, turn: this.prev };
+    return { ...game, turn: this.prev };
   },
 };
 /* while the other player's move is still playing, taps on a canvas board do nothing */
 ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(ev =>
   document.addEventListener(
     ev,
-    e => {
+    event => {
       if (!TurnWait.id) return;
-      const v = document.getElementById('view'),
-        t = e.target;
-      if (!v || !t || !t.closest || !v.contains(t)) return;
+      const view = document.getElementById('view'),
+        target = event.target;
+      if (!view || !target || !target.closest || !view.contains(target)) return;
       /*
        * buttons still work (the held view only shows what the other player's turn allows); canvas
        * boards read the live game, so hold them
        */
-      if (!(t.tagName === 'CANVAS' || t.tagName === 'canvas' || t.closest('#cv-host,#tcvhost,.tcvhost'))) return;
+      if (!(target.tagName === 'CANVAS' || target.tagName === 'canvas' || target.closest('#cv-host,#tcvhost,.tcvhost')))
+        return;
       const g = cur();
       if (!TurnWait.on(g) || !TurnWait.mask) return;
-      e.stopPropagation();
-      if (e.cancelable && ev !== 'touchstart') e.preventDefault();
+      event.stopPropagation();
+      if (event.cancelable && ev !== 'touchstart') event.preventDefault();
     },
     { capture: true, passive: false },
   ),
@@ -207,11 +212,11 @@ const TurnWait = {
 /* a hold can never outlive its timer */
 document.addEventListener(
   'pointerdown',
-  e => {
+  event => {
     if (!TurnWait.id || !TurnWait.mask) return;
-    const v = document.getElementById('view'),
-      t = e.target;
-    if (!v || !t || !v.contains(t)) return;
+    const view = document.getElementById('view'),
+      target = event.target;
+    if (!view || !target || !view.contains(target)) return;
     if (performance.now() - TurnWait.t0 > 1200)
       setTimeout(() => {
         if (TurnWait.id) TurnWait.end(false);
@@ -223,48 +228,48 @@ window.TurnWait = TurnWait;
 
 const RunningAnimations = {
   q: '.tcap,.fpill,.fhelp,.dab,.fcard,.dcap,.fcap,.icap,.gp-sheet,.mtpiece.new,.fmsg small,.lp-pill',
-  k(e) {
-    const p = e.parentElement;
+  k(element) {
+    const p = element.parentElement;
     return (
-      e.className +
+      element.className +
       '|' +
       (p && p.parentElement ? Array.prototype.indexOf.call(p.parentElement.children, p) : 0) +
       '|' +
-      (e.matches('.fcard')
-        ? JSON.stringify(e.dataset)
-        : e.textContent + (p ? Array.prototype.indexOf.call(p.children, e) : 0))
+      (element.matches('.fcard')
+        ? JSON.stringify(element.dataset)
+        : element.textContent + (p ? Array.prototype.indexOf.call(p.children, element) : 0))
     );
   },
-  a: e => {
+  a: element => {
     try {
-      return e.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity);
+      return element.getAnimations().filter(animation => animation.effect.getTiming().iterations !== Infinity);
     } catch (_) {
       return [];
     }
   },
-  snap(v) {
-    if (!v || route.screen !== 'game') return null;
-    const L = v.querySelectorAll(this.q);
-    if (!L.length) return null;
+  snap(element) {
+    if (!element || route.screen !== 'game') return null;
+    const elements = element.querySelectorAll(this.q);
+    if (!elements.length) return null;
     const m = new Map(),
-      was = new Set(L);
-    for (const e of L) {
-      const A = this.a(e),
+      was = new Set(elements);
+    for (const element of elements) {
+      const A = this.a(element),
         t = A.length ? Math.min(...A.map(a => +a.currentTime || 0)) : 1e6;
-      m.set(this.k(e), t);
+      m.set(this.k(element), t);
     }
-    return { m, was, g: v.waitGame };
+    return { m, was, g: element.waitGame };
   },
-  keep(v, o) {
-    if (!o || route.screen !== 'game' || v.waitGame !== o.g) return;
-    for (const e of v.querySelectorAll(this.q)) {
-      if (o.was.has(e)) continue;
-      const t = o.m.get(this.k(e));
+  keep(element, options) {
+    if (!options || route.screen !== 'game' || element.waitGame !== options.g) return;
+    for (const e of element.querySelectorAll(this.q)) {
+      if (options.was.has(e)) continue;
+      const t = options.m.get(this.k(e));
       if (t == null) continue;
       for (const a of this.a(e))
         attempt(() => {
-          const d = a.effect.getComputedTiming().endTime;
-          if (t >= d) a.finish();
+          const endTime = a.effect.getComputedTiming().endTime;
+          if (t >= endTime) a.finish();
           else a.currentTime = t;
         });
     }
@@ -285,83 +290,83 @@ function plainRender() {
   renderChips();
   const navSnapEl = ui.navDir ? navSnap() : null;
   if (ui.navDir) ui.enter = false;
-  const v = $('#view'),
-    ae = document.activeElement,
-    fid = ae && ae.id && v.contains(ae) ? ae.id : null,
-    pos = fid ? ae.selectionStart : null;
-  const g = TurnWait.view(cur());
+  const element = $('#view'),
+    focused = document.activeElement,
+    fid = focused && focused.id && element.contains(focused) ? focused.id : null,
+    pos = fid ? focused.selectionStart : null;
+  const game = TurnWait.view(cur());
   let stl = null;
-  attempt(() => (stl = RunningAnimations.snap(v)));
+  attempt(() => (stl = RunningAnimations.snap(element)));
   if (route.screen === 'settings' && me) {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
     cvDestroy();
-    v.waitGame = null;
-    v.innerHTML = viewSettings();
+    element.waitGame = null;
+    element.innerHTML = viewSettings();
   } else if (route.screen === 'chars' && me) {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
     cvDestroy();
     if (!document.getElementById('chx')) {
-      v.innerHTML = CH.view();
+      element.innerHTML = CH.view();
       CH.paint();
     }
-  } else if (route.screen === 'game' && g && G[g.type] && me) {
+  } else if (route.screen === 'game' && game && G[game.type] && me) {
     document.body.classList.add('ingame');
     document.documentElement.classList.add('ingame');
     {
-      const T = G[g.type],
-        M = T.morph && window.morphInto && window.morphInto.begin ? window.morphInto : null;
-      if (!M) v.innerHTML = T.view(g);
+      const T = G[game.type],
+        morph = T.morph && window.morphInto && window.morphInto.begin ? window.morphInto : null;
+      if (!morph) element.innerHTML = T.view(game);
       else {
-        const can = v.waitGame === g.id,
+        const can = element.waitGame === game.id,
           pp = t => {
-            layoutGame(g, t);
-            if (T.mprep) T.mprep(t, v);
+            layoutGame(game, t);
+            if (T.mprep) T.mprep(t, element);
           };
         let h,
           ok = false;
-        M.begin(can);
+        morph.begin(can);
         try {
-          h = T.view(g);
-        } catch (e) {
-          M.end(false);
-          throw e;
+          h = T.view(game);
+        } catch (error) {
+          morph.end(false);
+          throw error;
         }
         if (can) {
           attempt(() => {
-            M(v, h, pp);
+            morph(element, h, pp);
             ok = true;
           });
           if (!ok) {
-            M.begin(false);
-            h = T.view(g);
+            morph.begin(false);
+            h = T.view(game);
             attempt(() => {
-              M(v, h, pp);
+              morph(element, h, pp);
               ok = true;
             });
           }
         }
-        if (!ok) v.innerHTML = h;
-        M.end(true);
+        if (!ok) element.innerHTML = h;
+        morph.end(true);
       }
-      v.waitGame = g.id;
+      element.waitGame = game.id;
     }
-    layoutGame(g);
-    rulesAuto(g);
-    if (G[g.type].cv && document.getElementById('cv-host')) cvMount(g, G[g.type].cv);
+    layoutGame(game);
+    rulesAuto(game);
+    if (G[game.type].cv && document.getElementById('cv-host')) cvMount(game, G[game.type].cv);
     else cvDestroy();
-    if (G[g.type].after) G[g.type].after(g);
-    shellGame(g);
-    attempt(() => boardZoom(g));
-    if (!(g.status === 'done' && g.type === 'life')) CH.resultMoment(g);
+    if (G[game.type].after) G[game.type].after(game);
+    shellGame(game);
+    attempt(() => boardZoom(game));
+    if (!(game.status === 'done' && game.type === 'life')) CH.resultMoment(game);
   } else {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
     cvDestroy();
-    if (route.screen !== 'game' || g) route = { screen: 'home', id: null };
-    v.waitGame = null;
-    v.innerHTML = viewHome();
+    if (route.screen !== 'game' || game) route = { screen: 'home', id: null };
+    element.waitGame = null;
+    element.innerHTML = viewHome();
   }
   if (fid) {
     const el = document.getElementById(fid);
@@ -370,20 +375,20 @@ function plainRender() {
       attempt(() => el.setSelectionRange(pos, pos));
     }
   }
-  if (stl) attempt(() => RunningAnimations.keep(v, stl));
+  if (stl) attempt(() => RunningAnimations.keep(element, stl));
   if (route.screen === 'game') practiceHandoff();
   shellNotify();
   attempt(() => hereBeat());
   {
-    let ps = document.getElementById('profov');
+    let element = document.getElementById('profov');
     if (ui.prof && me) {
-      if (!ps) {
-        ps = document.createElement('div');
-        ps.id = 'profov';
-        document.body.appendChild(ps);
+      if (!element) {
+        element = document.createElement('div');
+        element.id = 'profov';
+        document.body.appendChild(element);
       }
-      ps.innerHTML = profSheet(ui.prof);
-    } else if (ps) ps.remove();
+      element.innerHTML = profSheet(ui.prof);
+    } else if (element) element.remove();
   }
   attempt(() => {
     achCheck();
@@ -395,11 +400,11 @@ function plainRender() {
     navSnapEl.classList.add(ui.navDir > 0 ? 'fwd' : 'back');
     document.body.appendChild(navSnapEl);
     if (ui.navDir > 0) {
-      v.classList.add('navtop');
+      element.classList.add('navtop');
     }
     setTimeout(() => {
       navSnapEl.remove();
-      v.classList.remove('navtop');
+      element.classList.remove('navtop');
     }, 460);
   }
   if (ui.navDir) {
@@ -409,8 +414,8 @@ function plainRender() {
   attempt(() => gbarTint());
   attempt(() => {
     if (ui.tour) {
-      const tw = document.getElementById('tourwrap');
-      if (tw) tw.hidden = route.screen === 'chars';
+      const element = document.getElementById('tourwrap');
+      if (element) element.hidden = route.screen === 'chars';
       else tourPaint();
     }
   });
@@ -420,66 +425,66 @@ function plainRender() {
       TE = gE && G[gE.type];
     if (TE && TE.morph && me) {
       clearTimeout(ui.enterT);
-      if (v.classList.contains('enter')) v.classList.remove('enter');
-      const ks = [...v.children].filter(c => c.nodeType === 1 && !c.classList.contains('gnkeep'));
-      ks.forEach(c => {
-        c.style.animation = 'none';
+      if (element.classList.contains('enter')) element.classList.remove('enter');
+      const ks = [...element.children].filter(child => child.nodeType === 1 && !child.classList.contains('gnkeep'));
+      ks.forEach(element => {
+        element.style.animation = 'none';
       });
-      void v.offsetWidth;
-      ks.forEach(c => {
+      void element.offsetWidth;
+      ks.forEach(element => {
         let i = 1,
-          p = c;
+          p = element;
         while ((p = p.previousElementSibling)) i++;
-        c.style.animation = 'rise .32s var(--ease) both';
-        c.style.animationDelay = (i >= 5 ? 0.12 : i === 4 ? 0.09 : i === 3 ? 0.06 : i === 2 ? 0.03 : 0) + 's';
+        element.style.animation = 'rise .32s var(--ease) both';
+        element.style.animationDelay = (i >= 5 ? 0.12 : i === 4 ? 0.09 : i === 3 ? 0.06 : i === 2 ? 0.03 : 0) + 's';
       });
       ui.enterT = setTimeout(() => {
-        for (const c of v.children)
-          if (c.style && c.style.animationName === 'rise') {
-            c.style.animation = '';
-            c.style.animationDelay = '';
+        for (const child of element.children)
+          if (child.style && child.style.animationName === 'rise') {
+            child.style.animation = '';
+            child.style.animationDelay = '';
           }
       }, 520);
     } else {
-      if (v.classList.contains('enter')) {
-        v.classList.remove('enter');
-        void v.offsetWidth;
+      if (element.classList.contains('enter')) {
+        element.classList.remove('enter');
+        void element.offsetWidth;
       }
-      v.classList.add('enter');
+      element.classList.add('enter');
       clearTimeout(ui.enterT);
-      ui.enterT = setTimeout(() => v.classList.remove('enter'), 520);
+      ui.enterT = setTimeout(() => element.classList.remove('enter'), 520);
     }
   }
 }
 
-document.addEventListener('change', e => {
-  if (e.target.id === 'pool-power') {
-    const v = +e.target.value / 100;
-    e.target.value = 0;
+document.addEventListener('change', event => {
+  if (event.target.id === 'pool-power') {
+    const v = +event.target.value / 100;
+    event.target.value = 0;
     G.pool.fire(v);
   }
 });
-document.addEventListener('input', e => {
-  if (e.target.id === 'pool-power' && CV.cur) CV.cur.st.power = +e.target.value / 100;
-  const o = e.target.dataset && e.target.dataset.opt,
-    gi = e.target.dataset && e.target.dataset.gin;
-  if (o) {
-    const [k, f] = o.split('.');
-    ui.opt[k][f] = e.target.value;
+document.addEventListener('input', event => {
+  if (event.target.id === 'pool-power' && CV.cur) CV.cur.st.power = +event.target.value / 100;
+  const options = event.target.dataset && event.target.dataset.opt,
+    gin = event.target.dataset && event.target.dataset.gin;
+  if (options) {
+    const [k, f] = options.split('.');
+    ui.opt[k][f] = event.target.value;
   }
-  if (gi) ui.g[gi] = e.target.value;
+  if (gin) ui.g[gin] = event.target.value;
 });
-document.addEventListener('keydown', e => {
-  if (ui.modal || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.target.matches && e.target.matches('input,textarea,select')) return;
+document.addEventListener('keydown', event => {
+  if (ui.modal || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.matches && event.target.matches('input,textarea,select')) return;
   const g = cur();
   if (!g || !me) return;
-  const L = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  const L = event.key.length === 1 ? event.key.toUpperCase() : event.key;
   if (g.type === 'wordle') {
     if (/^[A-Z]$/.test(L)) G.wordle.act('wordle-k', { dataset: { l: L } }, g);
     else if (L === 'Backspace') G.wordle.act('wordle-del', null, g);
     else if (L === 'Enter') {
-      e.preventDefault();
+      event.preventDefault();
       G.wordle.act('wordle-enter', null, g);
     }
   } else if (g.type === 'hang' && /^[A-Z]$/.test(L)) G.hang.act('hang-key', { dataset: { l: L } }, g);
@@ -495,13 +500,13 @@ const TAPS = {
     scrollTo(0, 0);
   },
   'ch-back'() {
-    const E = CH.editing();
-    if (E.dirty && !window.skippedWelcome && !window.leaveWithoutAsking) {
+    const editor = CH.editing();
+    if (editor.dirty && !window.skippedWelcome && !window.leaveWithoutAsking) {
       askToKeepLook();
       return;
     }
     window.leaveWithoutAsking = 0;
-    if (E.dirty) {
+    if (editor.dirty) {
       const d = CH.save();
       store.setChar(me, d);
       if (window.skippedWelcome) {
@@ -524,10 +529,10 @@ const TAPS = {
       return;
     }
     toast('Saved your character');
-    const sv = document.querySelector('[data-act=ch-save]');
-    if (sv) {
-      sv.disabled = true;
-      sv.textContent = 'Saved ✓';
+    const element = document.querySelector('[data-act=ch-save]');
+    if (element) {
+      element.disabled = true;
+      element.textContent = 'Saved ✓';
     }
   },
   dark() {
@@ -579,44 +584,44 @@ const TAPS = {
     const ok = await pushSend(me, 'Lavi Games', 'Notifications work! 🎲', true);
     toast(ok ? 'Test sent. Check your lock screen.' : 'Could not reach ntfy. Check your connection.');
   },
-  'set-hc'(t) {
-    const on = t.dataset.v === 'on';
+  'set-hc'(element) {
+    const on = element.dataset.v === 'on';
     Saved.set('gn-hc', on ? '1' : '0');
     document.documentElement.classList.toggle('hc', on);
     render();
   },
-  'set-big'(t) {
-    const on = t.dataset.v === 'on';
+  'set-big'(element) {
+    const on = element.dataset.v === 'on';
     document.documentElement.classList.toggle('gnbig', on);
     Saved.set('gn-bigtext', on ? '1' : '0');
     render();
   },
-  'set-fast'(t) {
-    Saved.set('gn-fast', t.dataset.v === 'on' ? '1' : '0');
+  'set-fast'(element) {
+    Saved.set('gn-fast', element.dataset.v === 'on' ? '1' : '0');
     render();
   },
-  'set-buzz'(t) {
-    setBuzz(t.dataset.v === 'on');
-    if (t.dataset.v === 'on') {
+  'set-buzz'(element) {
+    setBuzz(element.dataset.v === 'on');
+    if (element.dataset.v === 'on') {
       navigator.vibrate(30);
     }
     render();
   },
-  'set-snd'(t) {
-    setMuted(t.dataset.v === 'off');
+  'set-snd'(element) {
+    setMuted(element.dataset.v === 'off');
     render();
   },
-  'set-mus'(t) {
-    attempt(() => MenuMusic.set(t.dataset.v));
+  'set-mus'(element) {
+    attempt(() => MenuMusic.set(element.dataset.v));
     render();
   },
-  'set-dark'(t) {
-    Saved.set('gn-dark', t.dataset.v);
+  'set-dark'(element) {
+    Saved.set('gn-dark', element.dataset.v);
     isDark();
     render();
   },
-  'set-hol'(t) {
-    Saved.set('gn-hol', t.dataset.v);
+  'set-hol'(element) {
+    Saved.set('gn-hol', element.dataset.v);
     render();
   },
   'set-editlist'() {
@@ -627,8 +632,8 @@ const TAPS = {
     render();
     scrollTo(0, 0);
   },
-  prof(t) {
-    ui.prof = t.dataset.p;
+  prof(element) {
+    ui.prof = element.dataset.p;
     render();
   },
   'prof-x'() {
@@ -645,32 +650,32 @@ const TAPS = {
     ui.homeEdit = !ui.homeEdit;
     render();
   },
-  fav(t) {
+  fav(element) {
     const f = homePrefs(),
-      k = t.dataset.k;
+      k = element.dataset.k;
     f.fav = f.fav.includes(k) ? f.fav.filter(x => x !== k) : [...f.fav, k];
     homePrefsSet(f);
     render();
   },
-  hide(t) {
+  hide(element) {
     const f = homePrefs(),
-      k = t.dataset.k;
+      k = element.dataset.k;
     f.hide = f.hide.includes(k) ? f.hide.filter(x => x !== k) : [...f.hide, k];
     if (f.hide.includes(k)) f.fav = f.fav.filter(x => x !== k);
     homePrefsSet(f);
     render();
   },
-  tab(t) {
-    setTab(t.dataset.t);
+  tab(element) {
+    setTab(element.dataset.t);
     ui.q = '';
     ui.homeEdit = false;
     ui.tstOn = 0;
     render();
     scrollTo(0, 0);
-    if (t.dataset.hcto) showPart(t.dataset.hcto);
+    if (element.dataset.hcto) showPart(element.dataset.hcto);
   },
-  pface(t) {
-    const k = t.dataset.k || null;
+  pface(element) {
+    const k = element.dataset.k || null;
     if (!k || k === window.FAMILY_ROOM) {
       ui.roomF = k;
       Visit.set('gn-roomf', k || '');
@@ -692,8 +697,8 @@ const TAPS = {
         try {
           await navigator.share({ title: 'My Lavi Games sign-in', text, url: link });
           return;
-        } catch (e) {
-          if (e && e.name === 'AbortError') return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
         }
       }
       try {
@@ -713,8 +718,8 @@ const TAPS = {
   async 'link-copy'() {
     await linkCopy();
   },
-  async preset(t) {
-    const r = await pplResetLink(t.dataset.k);
+  async preset(element) {
+    const r = await pplResetLink(element.dataset.k);
     if (r) {
       toast('New link made. The old one no longer works.');
       await pplShare(r.link, r.name);
@@ -755,58 +760,58 @@ const TAPS = {
     ui.tour = null;
     tourPaint();
   },
-  async 'tour-game'(t) {
+  async 'tour-game'(element) {
     attempt(() => Saved.set('gn-tour-' + ui.tour.pk, '1'));
     ui.tour = null;
     tourPaint();
-    const k = t.dataset.k;
+    const k = element.dataset.k;
     if (NOSHEET.has(k) && G[k]) {
       await G[k].start();
       return;
     }
     openModal('new-' + k);
   },
-  async 'with-pick'(t) {
-    const k = ui.pendingNew,
-      r = t.dataset.k;
+  async 'with-pick'(element) {
+    const pendingNew = ui.pendingNew,
+      r = element.dataset.k;
     closeModal();
-    if (!k) return;
+    if (!pendingNew) return;
     if (r === window.FAMILY_ROOM) {
-      if (NOSHEET.has(k) && G[k]) {
-        await G[k].start();
+      if (NOSHEET.has(pendingNew) && G[pendingNew]) {
+        await G[pendingNew].start();
         return;
       }
-      openModal('new-' + k);
+      openModal('new-' + pendingNew);
       return;
     }
-    roomSwitch(r, { newk: k });
+    roomSwitch(r, { newk: pendingNew });
   },
-  'menu-cat'(t) {
+  'menu-cat'(element) {
     const on = homeTab === 'new';
-    m5Set(t.dataset.g);
+    m5Set(element.dataset.g);
     ui.q = '';
     ui.homeEdit = false;
     if (!on) setTab('new');
     render();
     if (!on || scrollY > 300) scrollTo(0, 0);
   },
-  cat2(t) {
-    ui.cat2 = t.dataset.c;
+  cat2(element) {
+    ui.cat2 = element.dataset.c;
     render();
   },
   async surprise() {
     const k = surpriseKey();
     if (!k) return;
-    const b = document.createElement('button');
-    b.dataset.act = 'new';
-    b.dataset.k = k;
-    b.hidden = true;
-    document.body.appendChild(b);
-    b.click();
-    b.remove();
+    const button = document.createElement('button');
+    button.dataset.act = 'new';
+    button.dataset.k = k;
+    button.hidden = true;
+    document.body.appendChild(button);
+    button.click();
+    button.remove();
   },
-  cat(t) {
-    catSel = t.dataset.c;
+  cat(element) {
+    catSel = element.dataset.c;
     Saved.set('gn2-cat', catSel);
     render();
   },
@@ -815,26 +820,26 @@ const TAPS = {
     render();
   },
   'seen-all'() {
-    notices().forEach(n => markSeen(n.g));
+    notices().forEach(notice => markSeen(notice.g));
     render();
   },
-  async rematch(t) {
-    const og = games.find(x => x.id === t.dataset.id);
-    if (!og || !G[og.type]) return;
-    const r = og.rematchId && games.find(x => x.id === og.rematchId && x.status !== 'done' && !x.archived);
+  async rematch(element) {
+    const game = games.find(game => game.id === element.dataset.id);
+    if (!game || !G[game.type]) return;
+    const r = game.rematchId && games.find(x => x.id === game.rematchId && x.status !== 'done' && !x.archived);
     if (r) {
       go(r.id);
       return;
     }
-    ui.rematchFrom = og.id;
+    ui.rematchFrom = game.id;
     const prev = route;
-    route = { screen: 'game', id: og.id };
+    route = { screen: 'game', id: game.id };
     try {
-      await G[og.type].act(og.type + '-again', t, og);
+      await G[game.type].act(game.type + '-again', element, game);
     } catch (err) {
       console.error(err);
     }
-    if (route.screen === 'game' && route.id === og.id) {
+    if (route.screen === 'game' && route.id === game.id) {
       route = prev;
       if (!ui.modal) ui.rematchFrom = null;
       render();
@@ -848,70 +853,70 @@ const TAPS = {
     render();
     scrollTo(0, ui.homeY || 0);
   },
-  open(t) {
-    if (t.dataset.room && t.dataset.room !== window.FAMILY_ROOM) {
-      roomSwitch(t.dataset.room, { open: t.dataset.id });
+  open(element) {
+    if (element.dataset.room && element.dataset.room !== window.FAMILY_ROOM) {
+      roomSwitch(element.dataset.room, { open: element.dataset.id });
       return;
     }
-    const r = t.getBoundingClientRect();
-    ui.zoomFrom = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    go(t.dataset.id);
+    const rect = element.getBoundingClientRect();
+    ui.zoomFrom = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    go(element.dataset.id);
   },
-  async new(t) {
+  async new(element) {
     ui.rematchFrom = null;
     if (multi() && !ui.roomF && pplPeople().length > 1 && route.screen === 'home' && homeTab !== 'stats') {
-      ui.pendingNew = t.dataset.k;
+      ui.pendingNew = element.dataset.k;
       openModal('with');
       return;
     }
-    if (NOSHEET.has(t.dataset.k) && G[t.dataset.k]) {
-      await G[t.dataset.k].start();
+    if (NOSHEET.has(element.dataset.k) && G[element.dataset.k]) {
+      await G[element.dataset.k].start();
       return;
     }
-    openModal('new-' + t.dataset.k);
+    openModal('new-' + element.dataset.k);
   },
   rules() {
     const g = cur();
     if (g) openModal('rules-' + g.type);
   },
-  resign(t) {
-    t.dataset.act = 'resign2';
-    t.textContent = 'Tap again to give ' + nameOf(other(me)) + ' the win';
+  resign(element) {
+    element.dataset.act = 'resign2';
+    element.textContent = 'Tap again to give ' + nameOf(other(me)) + ' the win';
   },
   async resign2() {
-    const g = cur();
+    const game = cur();
     closeModal();
-    if (g && g.status === 'active') {
+    if (game && game.status === 'active') {
       const p = { status: 'done', winner: other(me), resigned: me, updatedAt: now(), finishedAt: now() };
       attempt(() => {
-        clearTimeout((store.pend[g.id] || {}).t);
-        delete store.pend[g.id];
+        clearTimeout((store.pend[game.id] || {}).t);
+        delete store.pend[game.id];
         undoBar();
       });
       await store.run(
-        db => db.doc('games/' + g.id).update(p),
+        db => db.doc('games/' + game.id).update(p),
         () => {
-          if (store.local.games[g.id]) deepMerge(store.local.games[g.id], p);
+          if (store.local.games[game.id]) deepMerge(store.local.games[game.id], p);
         },
       );
       toast('You resigned. ' + nameOf(other(me)) + ' wins this one.');
     }
   },
-  async gcol(t) {
-    await gcSet(t.dataset.v);
+  async gcol(element) {
+    await gcSet(element.dataset.v);
   },
   close() {
     ui.rematchFrom = null;
     closeModal();
   },
-  opt(t) {
-    const { k, f, v } = t.dataset;
-    ui.opt[k][f] = t.dataset.num ? +v : v;
+  opt(element) {
+    const { k, f, v } = element.dataset;
+    ui.opt[k][f] = element.dataset.num ? +v : v;
     renderModal();
   },
-  async archive(t) {
-    await store.update(t.dataset.id, { archived: true });
-    if (route.id === t.dataset.id) {
+  async archive(element) {
+    await store.update(element.dataset.id, { archived: true });
+    if (route.id === element.dataset.id) {
       route = { screen: 'home', id: null };
       render();
     }
@@ -924,8 +929,9 @@ const TAPS = {
       cvDestroy();
       render();
       {
-        const g0 = cur();
-        if (!(route.screen === 'game' && g0 && G[g0.type] && G[g0.type].cv)) toast('Now playing as ' + nameOf(me));
+        const game = cur();
+        if (!(route.screen === 'game' && game && G[game.type] && G[game.type].cv))
+          toast('Now playing as ' + nameOf(me));
       }
       return;
     }
@@ -939,18 +945,18 @@ const TAPS = {
   nudge() {
     nudgeSend();
   },
-  who(t) {
-    if (me && t.dataset.p !== me) {
+  who(element) {
+    if (me && element.dataset.p !== me) {
       closeModal();
       toast('This phone always plays as ' + nm(me) + '.');
       return;
     }
-    me = t.dataset.p;
+    me = element.dataset.p;
     attempt(() => {
       Saved.set('gn2-me', me);
-      const rr = PPL.rooms.find(x => x.k === window.FAMILY_ROOM);
-      if (rr) {
-        rr.seat = me;
+      const room = PPL.rooms.find(room => room.k === window.FAMILY_ROOM);
+      if (room) {
+        room.seat = me;
         pplSave();
       }
     });
@@ -985,23 +991,23 @@ const TAPS = {
     render();
   },
 };
-document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-act]');
-  if (!t || t.disabled) return;
-  const a = t.dataset.act;
-  if (!me && !['who', 'names', 'names-save', 'back-who', 'code-go'].includes(a)) {
+document.addEventListener('click', async event => {
+  const target = event.target.closest('[data-act]');
+  if (!target || target.disabled) return;
+  const act = target.dataset.act;
+  if (!me && !['who', 'names', 'names-save', 'back-who', 'code-go'].includes(act)) {
     openModal('who');
     return;
   }
-  const g = cur();
-  if (/-again$/.test(a) && g && g.status === 'done' && g.rematchId) {
-    const r = games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
+  const game = cur();
+  if (/-again$/.test(act) && game && game.status === 'done' && game.rematchId) {
+    const r = games.find(x => x.id === game.rematchId && x.status !== 'done' && !x.archived);
     if (r) {
       go(r.id);
       return;
     }
   }
-  if (TAPS[a]) return TAPS[a](t, g, e);
-  const k = a.split('-')[0];
-  if (G[k]) await G[k].act(a, t, g && g.type === k ? g : null);
+  if (TAPS[act]) return TAPS[act](target, game, event);
+  const k = act.split('-')[0];
+  if (G[k]) await G[k].act(act, target, game && game.type === k ? game : null);
 });

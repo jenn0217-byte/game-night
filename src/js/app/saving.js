@@ -34,8 +34,8 @@ window.createDocIfAbsent = function (fs, d, x) {
       }
       try {
         Promise.resolve(d.set(x)).then(() => ok(true), no);
-      } catch (e) {
-        no(e);
+      } catch (error) {
+        no(error);
       }
     };
     try {
@@ -43,7 +43,7 @@ window.createDocIfAbsent = function (fs, d, x) {
         s => fin(!!s.exists),
         () => fin(false),
       );
-    } catch (e) {
+    } catch (error) {
       fin(false);
     }
   });
@@ -52,12 +52,18 @@ window.createDocIfAbsent = function (fs, d, x) {
   const RoomPresence = (window.RoomPresence = {});
   /* probes read where this phone is */
   RoomPresence.dbg = () => {
-    let g = null;
-    attempt(() => (g = cur()));
-    return { screen: route.screen, id: route.id, g: g ? JSON.parse(JSON.stringify(g)) : null, me, n: games.length };
+    let game = null;
+    attempt(() => (game = cur()));
+    return {
+      screen: route.screen,
+      id: route.id,
+      g: game ? JSON.parse(JSON.stringify(game)) : null,
+      me,
+      n: games.length,
+    };
   };
   store.createIfAbsent = async function (id, data) {
-    const have = () => games.some(x => x.id === id);
+    const have = () => games.some(game => game.id === id);
     if (!this.db && this.noAnswer && !practice) return null;
     if (!this.db || practice) {
       if (this.local.games[id]) return false;
@@ -70,22 +76,23 @@ window.createDocIfAbsent = function (fs, d, x) {
         const r = await d.create(data);
         return r !== false;
       }
-    } catch (e) {
+    } catch (error) {
       // no answer: the other phone may have started this one already, so mine becomes a game of its own
-      report(e);
+      report(error);
       return null;
     }
     if (have()) return false;
     await this.create(id, data);
     return true;
   };
-  const alive = x => !!x && x.status !== 'done' && !x.archived && !(x.arch && (x.arch.p1 || x.arch.p2));
+  const alive = game =>
+    !!game && game.status !== 'done' && !game.archived && !(game.arch && (game.arch.p1 || game.arch.p2));
   RoomPresence.idFor = from => {
     for (let n = 0; n < 60; n++) {
       const id = from + 'r' + (n || ''),
-        x = games.find(g => g.id === id);
-      if (!x) return { id, open: false };
-      if (alive(x)) return { id, open: true };
+        game = games.find(game => game.id === id);
+      if (!game) return { id, open: false };
+      if (alive(game)) return { id, open: true };
     }
     return { id: from + 'r' + Date.now().toString(36), open: false };
   };
@@ -105,18 +112,18 @@ window.createDocIfAbsent = function (fs, d, x) {
   };
   /* the other player's rematch won the race: open it as soon as it is in the list (nothing of mine was written) */
   RoomPresence.join = function (id, from) {
-    const t0 = performance.now();
+    const startTime = performance.now();
     RoomPresence.want = id;
     const tick = () => {
       if (RoomPresence.want !== id) return;
-      const g = games.find(x => x.id === id);
-      if (g) {
+      const game = games.find(game => game.id === id);
+      if (game) {
         RoomPresence.want = null;
         if (route.screen === 'game' && route.id !== from && route.id !== id) return;
         if (!(route.screen === 'game' && route.id === id)) go(id);
         return;
       }
-      if (performance.now() - t0 > 9000) {
+      if (performance.now() - startTime > 9000) {
         RoomPresence.want = null;
         toast('Couldn’t open the next game. Try again.');
         return;
@@ -127,10 +134,10 @@ window.createDocIfAbsent = function (fs, d, x) {
   };
 
   /* cleared is per player. arch.<seat> on the doc; the old shared flag still hides a game for both */
-  window.isArchived = function (g, seat) {
+  window.isArchived = function (game, seat) {
     const s = seat || me;
-    if (g && g.arch && s && g.arch[s]) g.archived = true;
-    return g;
+    if (game && game.arch && s && game.arch[s]) game.archived = true;
+    return game;
   };
   {
     const up0 = store.update;
@@ -151,8 +158,8 @@ window.createDocIfAbsent = function (fs, d, x) {
             () => {},
           );
         }
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
       return up0.apply(this, arguments);
     };
@@ -166,15 +173,15 @@ window.createDocIfAbsent = function (fs, d, x) {
     if (practice || !me || !store.db) return;
     const first = !stInit;
     let hit = 0;
-    for (const g of games) {
-      if (!g || !G[g.type]) continue;
-      const was = ST[g.id];
-      ST[g.id] = g.status;
-      if (first || was === undefined || was === 'done' || g.status !== 'done' || g.archived) continue;
-      if (route.screen === 'game' && route.id === g.id) continue;
+    for (const game of games) {
+      if (!game || !G[game.type]) continue;
+      const was = ST[game.id];
+      ST[game.id] = game.status;
+      if (first || was === undefined || was === 'done' || game.status !== 'done' || game.archived) continue;
+      if (route.screen === 'game' && route.id === game.id) continue;
       if (document.hidden) continue;
       hit++;
-      LIVE.push({ id: g.id, t: Date.now() });
+      LIVE.push({ id: game.id, t: Date.now() });
     }
     if (games.length) stInit = 1;
     if (hit) {
@@ -191,17 +198,17 @@ window.createDocIfAbsent = function (fs, d, x) {
     return SD;
   };
   window.finishedSeen = sdGet;
-  function sdMark(g) {
+  function sdMark(game) {
     try {
-      if (!g || g.status !== 'done' || practice || !me) return;
+      if (!game || game.status !== 'done' || practice || !me) return;
       const m = sdGet();
-      if (m[g.id]) return;
-      m[g.id] = 1;
+      if (m[game.id]) return;
+      m[game.id] = 1;
       const ks = Object.keys(m);
       if (ks.length > 200) for (const k of ks.slice(0, ks.length - 150)) delete m[k];
       Saved.set('gn-seen-done-' + me, JSON.stringify(m));
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   {
@@ -216,8 +223,8 @@ window.createDocIfAbsent = function (fs, d, x) {
     try {
       if (practice || !me) return 0;
       let n = 0;
-      for (const g of games)
-        if (g && G[g.type] && g.status === 'done' && !g.archived && isFresh(g) && !sdGet()[g.id]) n++;
+      for (const game of games)
+        if (game && G[game.type] && game.status === 'done' && !game.archived && isFresh(game) && !sdGet()[game.id]) n++;
       return n;
     } catch (_) {
       return 0;
@@ -231,11 +238,11 @@ window.createDocIfAbsent = function (fs, d, x) {
   }
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target && e.target.closest && e.target.closest('[data-act=live-x]');
-      if (!b) return;
-      e.stopPropagation();
-      e.preventDefault();
+    event => {
+      const button = event.target && event.target.closest && event.target.closest('[data-act=live-x]');
+      if (!button) return;
+      event.stopPropagation();
+      event.preventDefault();
       LIVE.length = 0;
       playEffect('tick', { pitch: 0.9 });
       render();
@@ -249,8 +256,8 @@ window.createDocIfAbsent = function (fs, d, x) {
       const c = String(PCOL[p] || '').toUpperCase(),
         i = GCOLS.findIndex(x => String(x).toUpperCase() === c);
       if (i >= 0) return GCOLN[i].toLowerCase();
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return p === 'p1' ? 'pink' : 'blue';
   };
@@ -260,16 +267,16 @@ window.createDocIfAbsent = function (fs, d, x) {
     around(toast, (next, ...args) => {
       const r = next(...args);
       requestAnimationFrame(() => {
-        const t = document.getElementById('toast');
-        if (t && !t.hidden && !document.body.classList.contains('ingame')) {
+        const toast = document.getElementById('toast');
+        if (toast && !toast.hidden && !document.body.classList.contains('ingame')) {
           let q = null;
-          for (const e of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
-            const b = e.getBoundingClientRect();
-            if (b.height > 0 && b.bottom < innerHeight * 0.4 && (!q || b.bottom > q.bottom)) q = b;
+          for (const element of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
+            const box = element.getBoundingClientRect();
+            if (box.height > 0 && box.bottom < innerHeight * 0.4 && (!q || box.bottom > q.bottom)) q = box;
           }
           if (q) {
-            const h = t.offsetHeight || 40;
-            t.style.top = Math.max(4, Math.round(q.top + (q.height - h) / 2)) + 'px';
+            const height = toast.offsetHeight || 40;
+            toast.style.top = Math.max(4, Math.round(q.top + (q.height - height) / 2)) + 'px';
           }
         }
       });
@@ -283,28 +290,28 @@ window.createDocIfAbsent = function (fs, d, x) {
    */
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target && e.target.closest && e.target.closest('#modal .opt[data-act=opt]');
-      if (!b || b.disabled || b.getAttribute('aria-pressed') === 'true') return;
-      const row = b.parentElement,
+    event => {
+      const button = event.target && event.target.closest && event.target.closest('#modal .opt[data-act=opt]');
+      if (!button || button.disabled || button.getAttribute('aria-pressed') === 'true') return;
+      const row = button.parentElement,
         old = row && row.querySelector('.opt[aria-pressed=true]');
       if (!old) return;
       const cs = x => {
-          const s = getComputedStyle(x);
-          return { backgroundColor: s.backgroundColor, color: s.color };
+          const style = getComputedStyle(x);
+          return { backgroundColor: style.backgroundColor, color: style.color };
         },
         A = cs(old),
-        B = cs(b),
-        f = b.dataset.f,
-        k = b.dataset.k,
-        v1 = b.dataset.v,
+        B = cs(button),
+        f = button.dataset.f,
+        k = button.dataset.k,
+        v1 = button.dataset.v,
         v0 = old.dataset.v;
       const run = () => {
         try {
           if (LESS_MOTION) return;
           const q = v =>
             [...document.querySelectorAll('#modal .opt[data-act=opt]')].find(
-              x => x.dataset.k === k && x.dataset.f === f && x.dataset.v === v,
+              element => element.dataset.k === k && element.dataset.f === f && element.dataset.v === v,
             );
           const n1 = q(v1),
             n0 = q(v0);
@@ -312,17 +319,17 @@ window.createDocIfAbsent = function (fs, d, x) {
             n1.animate([B, cs(n1)], { duration: 120, easing: 'ease-out' });
           if (n0 && n0.getAttribute('aria-pressed') !== 'true' && n0.animate)
             n0.animate([A, cs(n0)], { duration: 120, easing: 'ease-out' });
-        } catch (e) {
-          report(e);
+        } catch (error) {
+          report(error);
         }
       };
       try {
-        const c = new MessageChannel();
-        c.port1.onmessage = () => {
-          c.port1.close();
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.close();
           run();
         };
-        c.port2.postMessage(0);
+        channel.port2.postMessage(0);
       } catch (_) {
         setTimeout(run, 0);
       }

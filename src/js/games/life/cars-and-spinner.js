@@ -1,20 +1,20 @@
 /* pieces */
 /* a message without the spin number or the pay days passed, for the one-line pill */
 function lifePillFade() {
-  const pl = document.getElementById('lp-pill');
-  if (!pl) return;
-  pl.classList.remove('dim');
+  const element = document.getElementById('lp-pill');
+  if (!element) return;
+  element.classList.remove('dim');
   clearTimeout(lifePillFade.t);
   lifePillFade.t = setTimeout(() => {
-    if (pl.isConnected) pl.classList.add('dim');
+    if (element.isConnected) element.classList.add('dim');
   }, 3600);
 }
-const lifeShort = m =>
-  String(m || '')
+const lifeShort = message =>
+  String(message || '')
     .replace(/^\S+ spun \d+\. /, '')
     .replace(/ \(.*\)$/, '');
 /* plastic minivan seen from above, facing +x: six peg holes, people pegs with a highlight */
-const lifeShade = (c, t) => (whoMix ? whoMix(c, '#000000', t) : c);
+const lifeShade = (car, t) => (whoMix ? whoMix(car, '#000000', t) : car);
 const LIFE_VANS = [
   ['Pink', '#FF2D87'],
   ['Blue', '#1F6BFF'],
@@ -49,26 +49,26 @@ const lifeLookDef = p => {
   });
   return { car: PCOL[p], me: kr ? '#FF7DB8' : '#5C9BFF', sp: kr ? '#5C9BFF' : '#FF7DB8' };
 };
-const lifeLook = (g, p) => Object.assign(lifeLookDef(p), (g && g['look_' + p]) || {});
+const lifeLook = (game, p) => Object.assign(lifeLookDef(p), (game && game['look_' + p]) || {});
 const lifeSaved = () => {
   try {
     const v = JSON.parse(Saved.get('gn-lp-look') || 'null');
     if (v && v.car && v.me && v.sp) return v;
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
   return null;
 };
 const lifeCarSvg = (p, v, L) => {
   L = L || lifeLookDef(p);
   const n = Math.min(6, 1 + v.married + v.kids),
-    c = L.car,
-    cd = lifeShade(c, 0.28),
+    car = L.car,
+    cd = lifeShade(car, 0.28),
     PK = '#FF7DB8',
     BL = '#5C9BFF',
     mine = L.me,
     them = L.sp,
-    light = c === '#F4F4F7' || c === '#F7C51E';
+    light = car === '#F4F4F7' || car === '#F7C51E';
   /* front row first: you drive (left), spouse beside you, kids fill the back rows */
   const holes = [
     [0.5, -4.3],
@@ -106,7 +106,7 @@ const lifeCarSvg = (p, v, L) => {
   return (
     `<svg viewBox="-22 -15 44 30" class="lpcarsvg" aria-hidden="true"><ellipse cx="2" cy="4" rx="21" ry="12" fill="#1B3A12" opacity=".32"/>` +
     `<rect x="-15" y="-14" width="8" height="4" rx="1.4" fill="#222"/><rect x="6" y="-14" width="8" height="4" rx="1.4" fill="#222"/><rect x="-15" y="10" width="8" height="4" rx="1.4" fill="#222"/><rect x="6" y="10" width="8" height="4" rx="1.4" fill="#222"/>` +
-    `<rect x="-19.5" y="-11.5" width="38" height="23" rx="7" fill="${cd}"/><rect x="-19.5" y="-11.5" width="38" height="21" rx="7" fill="${c}"${light ? ' stroke="#000" stroke-opacity=".22" stroke-width=".8"' : ''}/>` +
+    `<rect x="-19.5" y="-11.5" width="38" height="23" rx="7" fill="${cd}"/><rect x="-19.5" y="-11.5" width="38" height="21" rx="7" fill="${car}"${light ? ' stroke="#000" stroke-opacity=".22" stroke-width=".8"' : ''}/>` +
     `<rect x="-16.5" y="-9" width="24" height="17.4" rx="3.4" fill="${cd}"/>` +
     `<path d="M9.4-8.4Q14-8 15.4-3.6V3.6Q14 8 9.4 8.4Z" fill="#BFE6FF"/><path d="M10.4-7Q13-6.6 14-3.6" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>` +
     `<circle cx="17.2" cy="-7.2" r="1.5" fill="#FFF3A6"/><circle cx="17.2" cy="7.2" r="1.5" fill="#FFF3A6"/><rect x="-19.6" y="-8.6" width="1.6" height="3" rx=".6" fill="#FF4A4A"/><rect x="-19.6" y="5.6" width="1.6" height="3" rx=".6" fill="#FF4A4A"/>` +
@@ -135,147 +135,162 @@ function lifeWheel(can, ang) {
   );
 }
 /* a player's bar: car with pegs, name, cash, what they have */
-function lifePlate(g, p, lab) {
-  const v = g.pl[p],
-    on = g.status === 'active' && (window.LifeMover.u > performance.now() ? window.LifeMover.p === p : g.turn === p),
-    n = (v.tiles || []).length;
-  const job = v.career ? LIFE_SHORT[v.career[0]] || v.career[0] : v.path === 'college' ? 'Student' : '';
+function lifePlate(game, p, lab) {
+  const player = game.pl[p],
+    on =
+      game.status === 'active' && (window.LifeMover.u > performance.now() ? window.LifeMover.p === p : game.turn === p),
+    count = (player.tiles || []).length;
+  const job = player.career
+    ? LIFE_SHORT[player.career[0]] || player.career[0]
+    : player.path === 'college'
+      ? 'Student'
+      : '';
   const chips = [
-    v.house ? `<i title="${esc(v.house.n)}">🏠</i>` : '',
-    n ? `<i class="lt">${n}</i>` : '',
-    v.stock ? `<i class="sk">📈${v.stock}</i>` : '',
-    v.carIns || v.homeIns ? '<i title="Insured">🛡️</i>' : '',
-    v.loans ? `<i class="ln">IOU $${v.loans}K</i>` : '',
-    v.retired ? '<i>🏖️</i>' : '',
+    player.house ? `<i title="${esc(player.house.n)}">🏠</i>` : '',
+    count ? `<i class="lt">${count}</i>` : '',
+    player.stock ? `<i class="sk">📈${player.stock}</i>` : '',
+    player.carIns || player.homeIns ? '<i title="Insured">🛡️</i>' : '',
+    player.loans ? `<i class="ln">IOU $${player.loans}K</i>` : '',
+    player.retired ? '<i>🏖️</i>' : '',
   ].join('');
-  return `<div class="lpp ${p}${on ? ' on' : ''}">${p === me && g.status === 'active' ? `<button class="lpp-car mine" data-act="life-garage" aria-label="Change your van">${lifeCarSvg(p, v, lifeLook(g, p))}<i>🎨</i></button>` : `<span class="lpp-car">${lifeCarSvg(p, v, lifeLook(g, p))}</span>`}<button class="lpp-t" data-act="life-tiles" data-p="${p}" aria-label="See ${lab === 'You' ? 'your' : esc(lab) + '’s'} Life tiles"><b>${lab}${job ? `<span class="lpjb"> · ${esc(job)}</span>` : ''}</b><em>${lifeMoney(g.status === 'done' && EndMoments['c' + g.id] ? lifeNet(v) : v.cash)}</em><small>${chips || (v.path ? '' : '<s>Not started</s>')}</small></button></div>`;
+  return `<div class="lpp ${p}${on ? ' on' : ''}">${p === me && game.status === 'active' ? `<button class="lpp-car mine" data-act="life-garage" aria-label="Change your van">${lifeCarSvg(p, player, lifeLook(game, p))}<i>🎨</i></button>` : `<span class="lpp-car">${lifeCarSvg(p, player, lifeLook(game, p))}</span>`}<button class="lpp-t" data-act="life-tiles" data-p="${p}" aria-label="See ${lab === 'You' ? 'your' : esc(lab) + '’s'} Life tiles"><b>${lab}${job ? `<span class="lpjb"> · ${esc(job)}</span>` : ''}</b><em>${lifeMoney(game.status === 'done' && EndMoments['c' + game.id] ? lifeNet(player) : player.cash)}</em><small>${chips || (player.path ? '' : '<s>Not started</s>')}</small></button></div>`;
 }
 /* a dealt card (career, house, path choice) */
 const lifeCard = (k, i, ico, name, lines, flip, act, val) =>
   `<button class="lpkard ${k}${flip ? ' flip' : ''}" style="--d:${0.12 + i * 0.16}s" data-act="${act || 'life-pick'}" ${val != null ? `data-v="${val}"` : `data-i="${i}"`}><span class="lpcf"><span class="lph">${{ career: 'CAREER', house: 'HOUSE', college: 'COLLEGE', job: 'CAREER', salary: 'SALARY', estate: 'RETIRE', acres: 'RETIRE' }[k]}</span><span class="lpart"><i>${ico}</i></span><b>${esc(name)}</b>${lines}</span><span class="lpcb"><i>LIFE<br>PATH</i></span></button>`;
 /* one event card after the car stops */
-function lifeEvent(sc, g, p, i, done) {
-  const s = LIFE_SP[i],
-    v = g.pl[p],
-    mid = sc.querySelector('.gp-mid');
-  if (!s || !mid) return 0;
-  const who = p === me ? 'You' : esc(nameOf(p));
+function lifeEvent(element, game, seat, position, done) {
+  const square = LIFE_SP[position],
+    player = game.pl[seat],
+    mid = element.querySelector('.gp-mid');
+  if (!square || !mid) return 0;
+  const who = seat === me ? 'You' : esc(nameOf(seat));
   let k,
     h,
     ico,
     t,
     big = '',
     note = '';
-  if (s.t === '$') {
-    k = s.amt > 0 ? 'gain' : 'loss';
+  if (square.t === '$') {
+    k = square.amt > 0 ? 'gain' : 'loss';
     h = 'ACTION';
-    ico = s.amt > 0 ? '💰' : '💸';
-    t = esc(s.txt);
-    big = (s.amt > 0 ? '+' : '−') + lifeMoney(Math.abs(s.amt));
-  } else if (s.t === 'P') {
+    ico = square.amt > 0 ? '💰' : '💸';
+    t = esc(square.txt);
+    big = (square.amt > 0 ? '+' : '−') + lifeMoney(Math.abs(square.amt));
+  } else if (square.t === 'P') {
     k = 'pay';
     h = 'PAY DAY';
     ico = '💵';
-    t = v.career ? `${esc(v.career[0])} salary` : 'No job yet';
-    big = v.career ? '+' + lifeMoney(v.career[1]) : '';
-  } else if (s.t === 'L') {
+    t = player.career ? `${esc(player.career[0])} salary` : 'No job yet';
+    big = player.career ? '+' + lifeMoney(player.career[1]) : '';
+  } else if (square.t === 'L') {
     k = 'life';
     h = 'LIFE TILE';
     ico = '⭐';
-    t = esc(s.txt);
+    t = esc(square.txt);
     big = '+1 tile';
-  } else if (s.t === 'B' || s.t === 'T') {
+  } else if (square.t === 'B' || square.t === 'T') {
     k = 'baby';
-    h = s.t === 'T' ? 'TWINS' : 'BABY';
-    ico = s.t === 'T' ? '👶👶' : '👶';
-    t = s.t === 'T' ? 'Add two pegs' : 'Add a peg';
+    h = square.t === 'T' ? 'TWINS' : 'BABY';
+    ico = square.t === 'T' ? '👶👶' : '👶';
+    t = square.t === 'T' ? 'Add two pegs' : 'Add a peg';
     big = '+1 Life tile';
-  } else if (s.t === 'M') {
+  } else if (square.t === 'M') {
     k = 'wed';
     h = 'WEDDING';
     ico = '💍';
-    const m = /\+\$([\d,]+)/.exec(g.msg || '');
+    const match = /\+\$([\d,]+)/.exec(game.msg || '');
     t = 'Wedding gifts';
-    big = m ? '+$' + m[1] : '';
+    big = match ? '+$' + match[1] : '';
     note =
       '+1 Life tile' +
-      (g.wg && g.wg.amt ? ` · ${g.wg.by === me ? 'You' : esc(nameOf(g.wg.by))} gave ${lifeMoney(g.wg.amt)}` : '');
-  } else if (s.t === 'G') {
+      (game.wg && game.wg.amt
+        ? ` · ${game.wg.by === me ? 'You' : esc(nameOf(game.wg.by))} gave ${lifeMoney(game.wg.amt)}`
+        : '');
+  } else if (square.t === 'G') {
     k = 'stop';
     h = 'STOP';
     ico = '🎓';
     t = 'Graduation day';
     big = 'Pick a career';
-  } else if (s.t === 'H') {
+  } else if (square.t === 'H') {
     k = 'stop';
     h = 'STOP';
     ico = '🏡';
     t = 'Time to buy a house';
     big = '';
-  } else if (s.t === 'R') {
+  } else if (square.t === 'R') {
     k = 'ret';
     h = 'RETIRED';
     ico = '🏖️';
     t = 'Cash';
-    big = lifeMoney(v.cash);
+    big = lifeMoney(player.cash);
     note =
-      v.home2 === 'estates'
+      player.home2 === 'estates'
         ? 'Millionaire Estates'
-        : v.home2 === 'acres'
+        : player.home2 === 'acres'
           ? 'Countryside Acres'
           : 'Pick where to retire';
-  } else if (s.t === 'J' || s.t === 'D' || s.t === 'A') {
-    const e = g.ev && g.ev.i === i ? g.ev : { big: '', note: '' };
+  } else if (square.t === 'J' || square.t === 'D' || square.t === 'A') {
+    const e = game.ev && game.ev.i === position ? game.ev : { big: '', note: '' };
     k = e.big === 'Free' || e.big === 'Covered' || e.big === '$0' ? 'gain' : 'loss';
-    h = s.t === 'D' ? 'TAXES DUE' : s.t === 'A' ? (s.ins === 'car' ? 'CAR TROUBLE' : 'HOUSE DAMAGE') : 'PAY UP';
-    ico = s.t === 'J' ? LIFE_ICON[s.job] || '💼' : s.t === 'D' ? '🧾' : s.ins === 'car' ? '🚗' : '🏚️';
-    t = esc(s.txt);
+    h =
+      square.t === 'D'
+        ? 'TAXES DUE'
+        : square.t === 'A'
+          ? square.ins === 'car'
+            ? 'CAR TROUBLE'
+            : 'HOUSE DAMAGE'
+          : 'PAY UP';
+    ico =
+      square.t === 'J' ? LIFE_ICON[square.job] || '💼' : square.t === 'D' ? '🧾' : square.ins === 'car' ? '🚗' : '🏚️';
+    t = esc(square.txt);
     big = e.big;
     note = esc(e.note);
-  } else if (s.t === 'F') {
+  } else if (square.t === 'F') {
     k = 'stop';
     h = 'YOU’RE FIRED';
     ico = '📦';
     t = 'Lost your job';
     big = 'Pick a new career';
-  } else if (s.t === 'K') {
+  } else if (square.t === 'K') {
     k = 'stop';
     h = 'MID-LIFE CRISIS';
     ico = '🏍️';
     t = 'Time for a change';
     big = 'Pick a new career';
-  } else if (s.t === 'N') {
+  } else if (square.t === 'N') {
     k = 'life';
     h = 'NIGHT SCHOOL';
     ico = '🌙';
     t = 'Go back to school?';
     big = 'Your choice';
   }
-  const el = document.createElement('div');
-  el.className = 'lpev ' + k;
-  el.innerHTML = `<div class="lpev-c"><span class="lph">${h}</span><span class="lpart"><i>${ico}</i></span><b>${t}</b>${big ? `<em>${big}</em>` : ''}${note ? `<span class="lpev-n">${note}</span>` : ''}<small>${who}</small></div>`;
-  el.querySelector('.lpev-c').insertAdjacentHTML('beforeend', '<span class="lpev-x">Tap to close</span>');
+  const box = document.createElement('div');
+  box.className = 'lpev ' + k;
+  box.innerHTML = `<div class="lpev-c"><span class="lph">${h}</span><span class="lpart"><i>${ico}</i></span><b>${t}</b>${big ? `<em>${big}</em>` : ''}${note ? `<span class="lpev-n">${note}</span>` : ''}<small>${who}</small></div>`;
+  box.querySelector('.lpev-c').insertAdjacentHTML('beforeend', '<span class="lpev-x">Tap to close</span>');
   let closed = false;
   const close = fast => {
     if (closed) return;
     closed = true;
     if (fast) {
-      el.classList.add('out');
-      setTimeout(() => el.remove(), 260);
-    } else el.remove();
+      box.classList.add('out');
+      setTimeout(() => box.remove(), 260);
+    } else box.remove();
     if (done) done();
   };
-  el.addEventListener('pointerup', () => close(true));
-  mid.appendChild(el);
+  box.addEventListener('pointerup', () => close(true));
+  mid.appendChild(box);
   {
     const _md =
-      k === 'loss' || s.t === 'F' || s.t === 'K'
+      k === 'loss' || square.t === 'F' || square.t === 'K'
         ? 'pout'
         : k === 'gain' || k === 'pay' || k === 'life' || k === 'baby' || k === 'wed' || k === 'ret'
           ? 'cheer'
           : '';
-    const _cf = CH.get(p);
-    lgEv(k, s.t, p, _md, _md ? CH.mini(p, _md === 'cheer' ? _cf.win || 'cheer' : _cf.lose || 'pout') : '');
+    const _cf = CH.get(seat);
+    lgEv(k, square.t, seat, _md, _md ? CH.mini(seat, _md === 'cheer' ? _cf.win || 'cheer' : _cf.lose || 'pout') : '');
   }
   setTimeout(() => close(false), LIFE_CARD_MS);
   return LIFE_CARD_MS;

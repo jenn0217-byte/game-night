@@ -1,96 +1,109 @@
 /* Made by tools/one-phone-screens.js from src/games/tvkengine/view-3d/racers-in-view.js. Do not edit here. */
 // Kart Dash in 3D: who is in view, how full they are drawn, how they look
 // cheer on a place gained or a boost, a jolt on a hit
-function raceMood(G, d, t, st) {
+function raceMood(race, driver, t, state) {
   // mood: cheer on a place gained / boost, a jolt on a hit
-  if (G.place < st.lastPl && !(G.cd > 0)) {
-    st.mood = 'cheer';
-    st.moodT = t;
+  if (race.place < state.lastPl && !(race.cd > 0)) {
+    state.mood = 'cheer';
+    state.moodT = t;
   }
-  st.lastPl = G.place;
-  if (d.spin > 0 && st.mood !== 'hit') {
-    st.mood = 'hit';
-    st.moodT = t;
+  state.lastPl = race.place;
+  if (driver.spin > 0 && state.mood !== 'hit') {
+    state.mood = 'hit';
+    state.moodT = t;
   }
-  if (d.hopBig > 0 && st.mood !== 'cheer' && t - st.moodT > 1.2) {
-    st.mood = 'cheer';
-    st.moodT = t;
+  if (driver.hopBig > 0 && state.mood !== 'cheer' && t - state.moodT > 1.2) {
+    state.mood = 'cheer';
+    state.moodT = t;
   }
-  if (G.fin) {
-    if (G.place <= 3) {
-      st.mood = 'cheer';
-      st.moodT = t;
+  if (race.fin) {
+    if (race.place <= 3) {
+      state.mood = 'cheer';
+      state.moodT = t;
     }
-  } else if (t - st.moodT > 1.6) st.mood = '';
+  } else if (t - state.moodT > 1.6) state.mood = '';
 }
 
 // the other karts
-function drawRivals(X, { G, d, t, dt, SEG, TR, st, cpuL, VPRE, live }) {
-  for (const C of cpuL) {
-    if (C.hide) continue;
-    const id = VPRE + 'c' + C.nid + (C.rem ? 'r' + C.hj : '');
-    const R = racerRig(id, X.vehOf(C), X.charOf(C), C.col, X.charKey(C), C.hair);
+function drawRivals(view, { G: race, d, t, dt, SEG, TR, st: state, cpuL, VPRE, live }) {
+  for (const rival of cpuL) {
+    if (rival.hide) continue;
+    const id = VPRE + 'c' + rival.nid + (rival.rem ? 'r' + rival.hj : '');
+    const rider = racerRig(id, view.vehOf(rival), view.charOf(rival), rival.col, view.charKey(rival), rival.hair);
     live.add(id);
     const yawC = clamp(
-      (C.lean || 0) * 0.1 +
-        (Math.abs(G.segs[Math.floor((((C.z % G.LEN) + G.LEN) % G.LEN) / SEG) % G.N].curve) >= 3
-          ? Math.sign(G.segs[Math.floor((((C.z % G.LEN) + G.LEN) % G.LEN) / SEG) % G.N].curve) * 0.3
+      (rival.lean || 0) * 0.1 +
+        (Math.abs(race.segs[Math.floor((((rival.z % race.LEN) + race.LEN) % race.LEN) / SEG) % race.N].curve) >= 3
+          ? Math.sign(race.segs[Math.floor((((rival.z % race.LEN) + race.LEN) % race.LEN) / SEG) % race.N].curve) * 0.3
           : 0),
       -0.6,
       0.6,
     );
     placeRacer(
-      R,
-      X,
+      rider,
+      view,
       TR,
-      C.z,
-      C.x,
+      rival.z,
+      rival.x,
       {
-        lean: C.lean || 0,
-        steer: C.lean || 0,
+        lean: rival.lean || 0,
+        steer: rival.lean || 0,
         yaw: yawC,
-        spinA: C.spinA || 0,
+        spinA: rival.spinA || 0,
         hop: 0,
-        inv: C.inv > 0,
-        gh: C.gh,
-        shr: C.shr > 0,
-        v: ((C.v || 0) / X.MAX) * 24,
-        mood: C.spin > 0 ? 'hit' : '',
-        face: C.spin > 0 || C.spinA ? 'hit' : C.bo > 0 ? 'boost' : '',
+        inv: rival.inv > 0,
+        gh: rival.gh,
+        shr: rival.shr > 0,
+        v: ((rival.v || 0) / view.MAX) * 24,
+        mood: rival.spin > 0 ? 'hit' : '',
+        face: rival.spin > 0 || rival.spinA ? 'hit' : rival.bo > 0 ? 'boost' : '',
       },
       t,
       dt,
     );
     {
-      const LEN = G.LEN,
-        dz = ((((C.z - d.z) % LEN) + LEN * 1.5) % LEN) - LEN / 2;
-      if (dz < -600 && dz > -4200 && Math.abs(C.x - d.x) < 1.6 && t - (st.lookT || -9) > 5 && !(G.cd > 0) && !G.fin) {
-        st.lookT = t;
-        st.lookDir = C.x < d.x ? 1 : -1;
+      const LEN = race.LEN,
+        dz = ((((rival.z - d.z) % LEN) + LEN * 1.5) % LEN) - LEN / 2;
+      if (
+        dz < -600 &&
+        dz > -4200 &&
+        Math.abs(rival.x - d.x) < 1.6 &&
+        t - (state.lookT || -9) > 5 &&
+        !(race.cd > 0) &&
+        !race.fin
+      ) {
+        state.lookT = t;
+        state.lookDir = rival.x < d.x ? 1 : -1;
       }
     }
-    R.lastPos = A1.p.clone();
-    R.name = C.name;
-    R.colr = C.col;
-    R.rem = !!C.rem;
+    rider.lastPos = A1.p.clone();
+    rider.name = rival.name;
+    rider.colr = rival.col;
+    rider.rem = !!rival.rem;
   }
 }
 
 // a whoosh when a kart passes close by
-function passingWhoosh({ G, d, t, st, cpuL }) {
+function passingWhoosh({ G, d, t, st: state, cpuL }) {
   if (!SCREEN.big && !(G.cd > 0) && !G.fin) {
-    const pb = (st.pb = st.pb || {}),
+    const pb = (state.pb = state.pb || {}),
       LEN = G.LEN;
-    for (const C of cpuL) {
-      if (C.hide) continue;
-      const dz = ((((C.z - d.z) % LEN) + LEN * 1.5) % LEN) - LEN / 2,
+    for (const rival of cpuL) {
+      if (rival.hide) continue;
+      const dz = ((((rival.z - d.z) % LEN) + LEN * 1.5) % LEN) - LEN / 2,
         sg = dz > 0 ? 1 : -1,
-        k = C.nid;
-      if (Math.abs(dz) < 1500 && Math.abs(C.x - d.x) < 1.2 && pb[k] && pb[k] !== sg && t - (st.wT || 0) > 0.7) {
-        st.wT = t;
+        nid = rival.nid;
+      if (
+        Math.abs(dz) < 1500 &&
+        Math.abs(rival.x - d.x) < 1.2 &&
+        pb[nid] &&
+        pb[nid] !== sg &&
+        t - (state.wT || 0) > 0.7
+      ) {
+        state.wT = t;
         whoosh(sg < 0);
       }
-      pb[k] = Math.abs(dz) < 2500 ? sg : 0;
+      pb[nid] = Math.abs(dz) < 2500 ? sg : 0;
     }
   }
 }
@@ -104,12 +117,12 @@ function screensRacing(screen, now) {
 }
 
 // full 3D drivers for me and the closest rivals, a simple stand-in for the rest
-function pickFullDrivers(X, { nowV, NV, live, myPos }) {
+function pickFullDrivers(view, { nowV, NV, live, myPos }) {
   // level of detail: full 3D drivers for me and the 3 closest rivals within 24 m, a simple stand-in for the rest
 
   const near = [];
   for (const [id, R] of RIG)
-    if (live.has(id) && id !== 'me:' + X.meId && R.lastPos) near.push([R.lastPos.distanceTo(myPos), R]);
+    if (live.has(id) && id !== 'me:' + view.meId && R.lastPos) near.push([R.lastPos.distanceTo(myPos), R]);
   near.sort((a, b) => a[0] - b[0]);
   near.forEach(([dd, R], k) => {
     const full =
@@ -131,7 +144,7 @@ function pickFullDrivers(X, { nowV, NV, live, myPos }) {
   for (const [id, R] of RIG)
     if (/^me:/.test(id) && R.person) {
       R.person.root.visible = true;
-      if (id === 'me:' + X.meId) R.fullT = nowV;
+      if (id === 'me:' + view.meId) R.fullT = nowV;
       if (R.lite) R.lite.visible = false;
     }
 }
@@ -145,21 +158,21 @@ function myFace({ me, fin, place }) {
 }
 
 /* I look over my shoulder when someone is right behind me */
-function lookBack(me, t, st) {
-  const k = t - (st.lookT || -9),
+function lookBack(rider, t, state) {
+  const k = t - (state.lookT || -9),
     e = k < 1.1 ? Math.sin(Math.min(1, k / 1.1) * Math.PI) : 0;
   if (e > 0.01) {
-    const a = (st.lookDir || 1) * LOOK.lookBackAngle * e;
-    me.lookOv = { neck: [['y', a * 0.35]], head: [['y', a * 0.65]] };
-  } else me.lookOv = { neck: [['y', 0]], head: [['y', 0]] };
+    const a = (state.lookDir || 1) * LOOK.lookBackAngle * e;
+    rider.lookOv = { neck: [['y', a * 0.35]], head: [['y', a * 0.65]] };
+  } else rider.lookOv = { neck: [['y', 0]], head: [['y', 0]] };
 }
 
 // the drivers move
 function moveDrivers() {
-  const nw = performance.now();
-  if (nw - (V.lastTick || 0) > 6) {
-    attempt(() => G3.tick(Math.min(0.05, (nw - (V.lastTick || nw - 16)) / 1000)));
-    V.lastTick = nw;
+  const now = performance.now();
+  if (now - (V.lastTick || 0) > 6) {
+    attempt(() => G3.tick(Math.min(0.05, (now - (V.lastTick || now - 16)) / 1000)));
+    V.lastTick = now;
   }
 }
 

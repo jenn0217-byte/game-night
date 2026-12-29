@@ -1,6 +1,6 @@
 (function () {
-  var R = document.documentElement;
-  if (Saved.get('gn-bigtext') === '1') R.classList.add('gnbig');
+  var root = document.documentElement;
+  if (Saved.get('gn-bigtext') === '1') root.classList.add('gnbig');
   var C = [
     ['Made by', ['Jen']],
     ['Lavi', ['3D cat model by JonasDichelle (Blend Swap 18519, CC-BY 4.0)']],
@@ -17,18 +17,18 @@
   }
   document.addEventListener(
     'click',
-    function (ev) {
-      var t = ev.target.closest && ev.target.closest('[data-ppcred],[data-ppcx],#ppcred');
-      if (!t) return;
-      if (t.id === 'ppcred' && ev.target !== t) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (t.dataset.ppcred) {
-        var d = document.createElement('div');
-        d.id = 'ppcred';
-        d.innerHTML =
+    function (event) {
+      var target = event.target.closest && event.target.closest('[data-ppcred],[data-ppcx],#ppcred');
+      if (!target) return;
+      if (target.id === 'ppcred' && event.target !== target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (target.dataset.ppcred) {
+        var element = document.createElement('div');
+        element.id = 'ppcred';
+        element.innerHTML =
           '<div><img src="' +
-          getComputedStyle(R)
+          getComputedStyle(root)
             .getPropertyValue('--pplogo')
             .replace(/^\s*url\(["']?|["']?\)\s*$/g, '') +
           '" alt=""><h2>Lavi Games</h2>' +
@@ -45,7 +45,7 @@
             );
           }).join('') +
           '<p class="ppthanks">Thanks for playing!</p><button class="play-btn wide" data-ppcx="1">Done</button></div>';
-        document.body.appendChild(d);
+        document.body.appendChild(element);
         return;
       }
       var c = document.getElementById('ppcred');

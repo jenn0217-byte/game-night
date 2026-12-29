@@ -1,14 +1,14 @@
 /* Made by tools/one-phone-screens.js from src/games/tvkengine/view-3d/props-and-boxes.js. Do not edit here. */
 // Kart Dash in 3D: trees and stands from the track's own list, item boxes and coins
-function buildProps(G, X, TR, root, theme) {
+function buildProps(G, X, track, root, theme) {
   const segs = G.segs,
-    N = G.N,
-    o = tmpAt(),
+    segmentCount = G.N,
+    spot = tmpAt(),
     groups = {},
     bills = {},
     special = {},
-    hw = TR.hw;
-  for (let i = 0; i < N; i++)
+    halfWidth = track.hw;
+  for (let i = 0; i < segmentCount; i++)
     for (const sp of segs[i].sp) {
       const k = sp.k;
       if (/^fence/.test(k)) {
@@ -32,8 +32,8 @@ function buildProps(G, X, TR, root, theme) {
   const glowK = /^(crys|starp|vent|lamp|lrock)/;
   for (const k in groups) {
     const P = proto(k, theme),
-      L = groups[k],
-      m = new T.InstancedMesh(
+      group = groups[k],
+      mesh = new T.InstancedMesh(
         P.g,
         glowK.test(k)
           ? (k === 'lamp'
@@ -58,34 +58,34 @@ function buildProps(G, X, TR, root, theme) {
           : /^(cone|pipe|umb|snowman)/.test(k)
             ? vcs
             : vc,
-        L.length,
+        group.length,
       );
-    L.forEach(([i, sp], n) => {
-      atI(TR, i, sp.x * 1.0, o, 0);
-      const s = sp.w * hw * 1.0;
+    group.forEach(([i, sp], n) => {
+      atI(track, i, sp.x * 1.0, spot, 0);
+      const s = sp.w * halfWidth * 1.0;
       const yaw = (((i * 2654435761) % 1000) / 1000) * TAU;
-      m.setMatrixAt(
+      mesh.setMatrixAt(
         n,
         M4(
-          o.p.x,
-          o.p.y - 0.05,
-          o.p.z,
+          spot.p.x,
+          spot.p.y - 0.05,
+          spot.p.z,
           s,
           s,
           s,
-          /^(lamp)$/.test(k) ? o.h + (sp.x > 0 ? Math.PI / 2 : -Math.PI / 2) : yaw,
+          /^(lamp)$/.test(k) ? spot.h + (sp.x > 0 ? Math.PI / 2 : -Math.PI / 2) : yaw,
         ),
       );
     });
-    m.instanceMatrix.needsUpdate = true;
-    m.computeBoundingSphere();
-    root.add(m);
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    root.add(mesh);
     if (!/^(lamp|cone|chev|flag|bal)/.test(k)) {
       if (!P.g.boundingBox) P.g.computeBoundingBox();
-      const bb = P.g.boundingBox,
-        fw = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 1.25;
+      const bounds = P.g.boundingBox,
+        fw = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z) * 1.25;
       if (fw > 0.05) {
-        const sm = new T.InstancedMesh(
+        const mesh = new T.InstancedMesh(
           new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
           new T.MeshBasicMaterial({
             map: blobTex(),
@@ -95,17 +95,17 @@ function buildProps(G, X, TR, root, theme) {
             polygonOffset: true,
             polygonOffsetFactor: -2,
           }),
-          L.length,
+          group.length,
         );
-        L.forEach(([i, sp], n) => {
-          atI(TR, i, sp.x, o, 0);
-          const s2 = sp.w * hw * fw;
-          sm.setMatrixAt(n, M4(o.p.x, o.p.y + 0.03, o.p.z, s2, 1, s2, 0));
+        group.forEach(([i, sp], n) => {
+          atI(track, i, sp.x, spot, 0);
+          const s2 = sp.w * halfWidth * fw;
+          mesh.setMatrixAt(n, M4(spot.p.x, spot.p.y + 0.03, spot.p.z, s2, 1, s2, 0));
         });
-        sm.instanceMatrix.needsUpdate = true;
-        sm.computeBoundingSphere();
-        sm.renderOrder = 1;
-        root.add(sm);
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.computeBoundingSphere();
+        mesh.renderOrder = 1;
+        root.add(mesh);
       }
     } // soft shadow under each prop
   }
@@ -114,46 +114,46 @@ function buildProps(G, X, TR, root, theme) {
     const img = X.SPR && X.SPR[k];
     if (!img || !img.width) continue;
     const t = tex(img);
-    const L = bills[k],
+    const bill = bills[k],
       ar = img.height / img.width;
-    const m = new T.InstancedMesh(
+    const mesh = new T.InstancedMesh(
       new T.PlaneGeometry(1, ar).translate(0, ar / 2, 0),
       new T.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.4, side: T.DoubleSide }),
-      L.length,
+      bill.length,
     );
-    L.forEach(([i, sp], n) => {
-      atI(TR, i, sp.x, o, 0);
-      const s = sp.w * hw;
-      m.setMatrixAt(n, M4(o.p.x, o.p.y, o.p.z, s, s, s, o.h + Math.PI));
+    bill.forEach(([i, sp], n) => {
+      atI(track, i, sp.x, spot, 0);
+      const s = sp.w * halfWidth;
+      mesh.setMatrixAt(n, M4(spot.p.x, spot.p.y, spot.p.z, s, s, s, spot.h + Math.PI));
     });
-    m.instanceMatrix.needsUpdate = true;
-    m.computeBoundingSphere();
-    root.add(m);
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    root.add(mesh);
   }
   // fences: barrier panels that follow the road
   if (special.fence) {
-    const L = special.fence,
+    const fence = special.fence,
       pan = new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-    const mA = new T.InstancedMesh(pan, std(C3(colOf('#2E6BFF')), { roughness: 0.45 }), L.length),
-      mB = new T.InstancedMesh(pan, std(C3('#FFFFFF'), { roughness: 0.45 }), L.length),
+    const mesh = new T.InstancedMesh(pan, std(C3(colOf('#2E6BFF')), { roughness: 0.45 }), fence.length),
+      mB = new T.InstancedMesh(pan, std(C3('#FFFFFF'), { roughness: 0.45 }), fence.length),
       post = new T.InstancedMesh(
         new T.CylinderGeometry(0.04, 0.04, 0.95, 6).translate(0, 0.47, 0),
         std(C3('#8A93A8')),
-        L.length,
+        fence.length,
       );
-    let a = 0,
-      b = 0;
-    L.forEach(([i, sp], n) => {
-      atI(TR, i, sp.x * 1.02, o, 0);
+    let bend = 0,
+      shift = 0;
+    fence.forEach(([i, sp], n) => {
+      atI(track, i, sp.x * 1.02, spot, 0);
       const len = 2 * X.SEG * LOOK.unit * 1.02;
-      const m = M4(o.p.x, o.p.y, o.p.z, len, 0.62, 0.14, o.h + Math.PI / 2, 0, 0);
-      if ((i >> 1) % 2) mA.setMatrixAt(a++, m);
-      else mB.setMatrixAt(b++, m);
-      post.setMatrixAt(n, M4(o.p.x, o.p.y, o.p.z, 1));
+      const m = M4(spot.p.x, spot.p.y, spot.p.z, len, 0.62, 0.14, spot.h + Math.PI / 2, 0, 0);
+      if ((i >> 1) % 2) mesh.setMatrixAt(bend++, m);
+      else mB.setMatrixAt(shift++, m);
+      post.setMatrixAt(n, M4(spot.p.x, spot.p.y, spot.p.z, 1));
     });
-    mA.count = a;
-    mB.count = b;
-    for (const m of [mA, mB, post]) {
+    mesh.count = bend;
+    mB.count = shift;
+    for (const m of [mesh, mB, post]) {
       m.instanceMatrix.needsUpdate = true;
       m.computeBoundingSphere();
       root.add(m);
@@ -185,7 +185,7 @@ function buildProps(G, X, TR, root, theme) {
       [Lf, mL],
     ]) {
       if (!arr.length) continue;
-      const m = new T.InstancedMesh(board, mat, arr.length),
+      const mesh = new T.InstancedMesh(board, mat, arr.length),
         ps = new T.InstancedMesh(
           new T.BoxGeometry(0.08, SCREEN.turnPostH, 0.08).translate(0, SCREEN.turnPostH / 2, 0),
           nearF(std(C3('#4A3322'))),
@@ -193,11 +193,12 @@ function buildProps(G, X, TR, root, theme) {
         );
       let c = 0;
       arr.forEach(([i, sp], n) => {
-        atI(TR, i, SCREEN.turnSignX(sp.x, TR.room[Math.min(i, TR.N)] || 9), o, 0);
-        m.setMatrixAt(n, M4(o.p.x, o.p.y, o.p.z, 1, 1, 1, o.h + Math.PI));
-        for (const dx of [-0.6, 0.6]) ps.setMatrixAt(c++, M4(o.p.x + o.R.x * dx, o.p.y, o.p.z + o.R.z * dx, 1));
+        atI(track, i, SCREEN.turnSignX(sp.x, track.room[Math.min(i, track.N)] || 9), spot, 0);
+        mesh.setMatrixAt(n, M4(spot.p.x, spot.p.y, spot.p.z, 1, 1, 1, spot.h + Math.PI));
+        for (const dx of [-0.6, 0.6])
+          ps.setMatrixAt(c++, M4(spot.p.x + spot.R.x * dx, spot.p.y, spot.p.z + spot.R.z * dx, 1));
       });
-      for (const q of [m, ps]) {
+      for (const q of [mesh, ps]) {
         q.instanceMatrix.needsUpdate = true;
         q.computeBoundingSphere();
         root.add(q);
@@ -219,42 +220,42 @@ function buildProps(G, X, TR, root, theme) {
           : std(C3('#1B2A55')),
       );
       for (const [i, sp] of special[k]) {
-        atI(TR, i, sp.x, o, 0);
-        const s = sp.w * hw * 1.1,
+        atI(track, i, sp.x, spot, 0);
+        const s = sp.w * halfWidth * 1.1,
           ar = img ? img.height / img.width : 0.6;
-        const p = new T.Mesh(new T.PlaneGeometry(s, s * ar).translate(0, (s * ar) / 2, 0), mat);
-        p.position.copy(o.p);
-        p.rotation.y = o.h + Math.PI + (sp.x > 0 ? -0.45 : 0.45);
-        root.add(p);
+        const mesh = new T.Mesh(new T.PlaneGeometry(s, s * ar).translate(0, (s * ar) / 2, 0), mat);
+        mesh.position.copy(spot.p);
+        mesh.rotation.y = spot.h + Math.PI + (sp.x > 0 ? -0.45 : 0.45);
+        root.add(mesh);
       }
     }
   if (special.stand) {
     const ct = crowdTex();
     for (const [i, sp] of special.stand) {
-      atI(TR, i, sp.x * 1.05, o, 0);
-      const g = new T.Group();
-      g.position.copy(o.p);
-      g.rotation.y = o.h + (sp.x > 0 ? -Math.PI / 2 : Math.PI / 2);
-      const w = sp.w * hw * 0.9;
+      atI(track, i, sp.x * 1.05, spot, 0);
+      const group = new T.Group();
+      group.position.copy(spot.p);
+      group.rotation.y = spot.h + (sp.x > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const w = sp.w * halfWidth * 0.9;
       for (let r = 0; r < 4; r++) {
-        const st = new T.Mesh(new T.BoxGeometry(w, 0.5, 0.9), std(C3('#2A3550')));
-        st.position.set(0, 0.25 + r * 0.5, r * 0.9);
-        g.add(st);
+        const mesh = new T.Mesh(new T.BoxGeometry(w, 0.5, 0.9), std(C3('#2A3550')));
+        mesh.position.set(0, 0.25 + r * 0.5, r * 0.9);
+        group.add(mesh);
       }
       const crowd = new T.Mesh(new T.PlaneGeometry(w, 2.2), std(0xffffff, { map: ct, roughness: 0.8 }));
       crowd.position.set(0, 1.6, 1.0);
       crowd.rotation.x = -0.55;
-      g.add(crowd);
+      group.add(crowd);
       const roof = new T.Mesh(new T.BoxGeometry(w * 1.04, 0.12, 4.0), std(C3('#E23B4A')));
       roof.position.set(0, 3.6, 1.6);
       roof.rotation.x = -0.08;
-      g.add(roof);
+      group.add(roof);
       for (const sx of [-1, 1]) {
-        const p = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 3.6, 6), std(C3('#DDE3EE')));
-        p.position.set((sx * w) / 2, 1.8, 3.4);
-        g.add(p);
+        const mesh = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 3.6, 6), std(C3('#DDE3EE')));
+        mesh.position.set((sx * w) / 2, 1.8, 3.4);
+        group.add(mesh);
       }
-      root.add(g);
+      root.add(group);
     }
   }
   for (const k of ['bld0', 'bld1', 'bld2'])
@@ -269,42 +270,42 @@ function buildProps(G, X, TR, root, theme) {
         emissiveIntensity: theme.night ? 0.55 : 0,
       });
       const L = special[k],
-        m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), mat, L.length);
+        mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), mat, L.length);
       L.forEach(([i, sp], n) => {
-        atI(TR, i, sp.x, o, 0);
-        const s = sp.w * hw * 0.8,
+        atI(track, i, sp.x, spot, 0);
+        const s = sp.w * halfWidth * 0.8,
           hh = s * [1.6, 1.3, 2.0][sd] * 1.6;
-        m.setMatrixAt(
+        mesh.setMatrixAt(
           n,
           M4(
-            o.p.x + o.R.x * Math.sign(sp.x) * s * 0.5,
-            o.p.y - 0.2,
-            o.p.z + o.R.z * Math.sign(sp.x) * s * 0.5,
+            spot.p.x + spot.R.x * Math.sign(sp.x) * s * 0.5,
+            spot.p.y - 0.2,
+            spot.p.z + spot.R.z * Math.sign(sp.x) * s * 0.5,
             s,
             hh,
             s,
-            o.h,
+            spot.h,
           ),
         );
       });
-      m.instanceMatrix.needsUpdate = true;
-      m.computeBoundingSphere();
-      root.add(m);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      root.add(mesh);
     }
 }
 
-function buildPickups(G, X, TR, root) {
-  const segs = G.segs,
-    N = G.N,
-    o = tmpAt();
+function buildPickups(race, view, track, root) {
+  const segs = race.segs,
+    segmentCount = race.N,
+    spot = tmpAt();
   const bl = [],
     cl = [];
-  for (let i = 0; i < N; i++) {
-    const s = segs[i];
-    if (s.boxes) for (const b of s.boxes) bl.push([i, b]);
-    if (s.coins) for (const c of s.coins) cl.push([i, c]);
+  for (let i = 0; i < segmentCount; i++) {
+    const segment = segs[i];
+    if (segment.boxes) for (const box of segment.boxes) bl.push([i, box]);
+    if (segment.coins) for (const coin of segment.coins) cl.push([i, coin]);
   }
-  let bm = new T.MeshStandardMaterial({
+  let material = new T.MeshStandardMaterial({
     map: boxTex(),
     transparent: true,
     opacity: 0.88,
@@ -317,7 +318,7 @@ function buildPickups(G, X, TR, root) {
   }); // glowing rainbow, not pale
 
   const rt = boxShellTex();
-  bm = new T.MeshPhysicalMaterial({
+  material = new T.MeshPhysicalMaterial({
     map: rt,
     transparent: true,
     depthWrite: false,
@@ -332,12 +333,12 @@ function buildPickups(G, X, TR, root) {
     envMap: kartEnv(),
     envMapIntensity: 0.8,
   });
-  bm.userData.kfToy = 1;
+  material.userData.kfToy = 1;
 
-  W.boxM = bm;
+  W.boxM = material;
   const boxes = new T.InstancedMesh(
     new T.BoxGeometry(0.85 * LOOK.boxSize, 0.85 * LOOK.boxSize, 0.85 * LOOK.boxSize),
-    bm,
+    material,
     Math.max(1, bl.length),
   );
 
@@ -367,12 +368,12 @@ function buildPickups(G, X, TR, root) {
   ]);
   const coins = new T.InstancedMesh(cg, cm, Math.max(1, cl.length));
   W.boxL = bl.map(([i, b]) => {
-    atI(TR, i, b.x, o, LOOK.boxUp);
-    return { b, p: o.p.clone(), h: o.h };
+    atI(track, i, b.x, spot, LOOK.boxUp);
+    return { b, p: spot.p.clone(), h: spot.h };
   });
   W.coinL = cl.map(([i, c]) => {
-    atI(TR, i, c.x, o, LOOK.coinUp);
-    return { c, p: o.p.clone(), h: o.h };
+    atI(track, i, c.x, spot, LOOK.coinUp);
+    return { c, p: spot.p.clone(), h: spot.h };
   });
   boxes.frustumCulled = coins.frustumCulled = false;
   W.boxes = boxes;

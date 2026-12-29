@@ -9,11 +9,11 @@
  * choice).
  */
 (function () {
-  const K = {};
-  window.KartTracks = K;
-  let E = null;
+  const link = {};
+  window.KartTracks = link;
+  let app = null;
   const LS = 'gn-kart-trk';
-  const T = (K.TRACKS = [
+  const T = (link.TRACKS = [
     { id: 'sunny', n: 'Sunny Circuit', bpm: 138 },
     {
       id: 'beach',
@@ -88,11 +88,11 @@
       hill: ['#FFFFFF', '#DDE8F6'],
     },
   ]);
-  K.env = e => {
-    E = e;
+  link.env = e => {
+    app = e;
   };
-  K.cur = T[0];
-  K.saved = () => {
+  link.cur = T[0];
+  link.saved = () => {
     try {
       const v = Saved.get(LS);
       return v === 'random' || T.find(t => t.id === v) ? v : 'sunny';
@@ -100,48 +100,48 @@
       return 'sunny';
     }
   };
-  K.save = id => {
+  link.save = id => {
     Saved.set(LS, id);
   };
   /* which track this race uses */
-  K.pick = S => {
-    const A = E.ars && E.ars();
+  link.pick = state => {
+    const A = app.ars && app.ars();
     if (A && A.kl && A.kl.trk && A.kl.trk !== 'random') return A.kl.trk;
     if (A && A.kl && A.kl.trk === 'random') return T[(A.seed >>> 3) % T.length].id;
     if (A && A.counts) return T[(A.seed >>> 3) % T.length].id;
-    const v = K.saved();
+    const v = link.saved();
     return v === 'random' ? T[Math.floor(Math.random() * T.length)].id : v;
   };
-  K.canPick = S => {
-    const A = E.ars && E.ars();
-    return !(A && (A.counts || A.kl)) && !(S && S.gp);
+  link.canPick = state => {
+    const A = app.ars && app.ars();
+    return !(A && (A.counts || A.kl)) && !(state && state.gp);
   };
   /* before the track is built */
-  K.pre = S => {
-    const id = S.trkId || K.pick(S);
-    S.trkId = id;
-    const t = (K.cur = T.find(x => x.id === id) || T[0]);
-    const KX = E.KX;
-    if (!K.d0) K.d0 = { T0: KX.T0, T1: KX.T1, B0: KX.B0, B1: KX.B1, fog: E.FOG.slice() };
-    KX.T0 = t.T ? t.T[0] : K.d0.T0;
-    KX.T1 = t.T ? t.T[1] : K.d0.T1;
-    KX.B0 = t.B ? t.B[0] : K.d0.B0;
-    KX.B1 = t.B ? t.B[1] : K.d0.B1;
-    const f = t.fog || K.d0.fog;
-    E.FOG[0] = f[0];
-    E.FOG[1] = f[1];
-    E.FOG[2] = f[2];
-    for (const k in E.FC) delete E.FC[k];
-    E.ART.sky = null;
-    K.sprites();
+  link.pre = state => {
+    const id = state.trkId || link.pick(state);
+    state.trkId = id;
+    const t = (link.cur = T.find(x => x.id === id) || T[0]);
+    const KX = app.KX;
+    if (!link.d0) link.d0 = { T0: KX.T0, T1: KX.T1, B0: KX.B0, B1: KX.B1, fog: app.FOG.slice() };
+    KX.T0 = t.T ? t.T[0] : link.d0.T0;
+    KX.T1 = t.T ? t.T[1] : link.d0.T1;
+    KX.B0 = t.B ? t.B[0] : link.d0.B0;
+    KX.B1 = t.B ? t.B[1] : link.d0.B1;
+    const fog = t.fog || link.d0.fog;
+    app.FOG[0] = fog[0];
+    app.FOG[1] = fog[1];
+    app.FOG[2] = fog[2];
+    for (const k in app.FC) delete app.FC[k];
+    app.ART.sky = null;
+    link.sprites();
   };
-  K.col = h => {
-    const m = K.cur.map;
+  link.col = h => {
+    const m = link.cur.map;
     return (m && m[h]) || h;
   };
   /* road shapes: road(enter, hold, leave, curve, hill) */
-  K.layout = (road, last, SEG) => {
-    const id = K.cur.id;
+  link.layout = (road, last, SEG) => {
+    const id = link.cur.id;
     if (id === 'beach') {
       road(0, 40, 0, 0, 0);
       road(30, 60, 30, -3, 0);
@@ -194,14 +194,14 @@
     return false;
   };
   /* roadside scenery per track (after the original scenery is placed) */
-  K.post = (segs, r) => {
-    const id = K.cur.id;
+  link.post = (segs, r) => {
+    const id = link.cur.id;
     if (id === 'sunny') return;
-    for (const s of segs) {
-      if (s.tun) continue;
-      if (id === 'beach') s.sp = s.sp.map(p => (/^tree/.test(p.k) && r() < 0.75 ? { ...p, k: 'palm' } : p));
+    for (const segment of segs) {
+      if (segment.tun) continue;
+      if (id === 'beach') segment.sp = segment.sp.map(p => (/^tree/.test(p.k) && r() < 0.75 ? { ...p, k: 'palm' } : p));
       if (id === 'city') {
-        s.sp = s.sp
+        segment.sp = segment.sp
           .filter(p => !/^(flw|tree|palm)/.test(p.k) || r() < 0.35)
           .map(p =>
             /^(tree|palm)/.test(p.k)
@@ -214,11 +214,11 @@
                 }
               : p,
           );
-        if (s.i % 12 === 0 && !s.beach)
-          for (const sd of [-1, 1]) s.sp.push({ k: 'lamp', x: sd * 1.5, w: 0.3, solid: true });
+        if (segment.i % 12 === 0 && !segment.beach)
+          for (const side of [-1, 1]) segment.sp.push({ k: 'lamp', x: side * 1.5, w: 0.3, solid: true });
       }
       if (id === 'snow') {
-        s.sp = s.sp
+        segment.sp = segment.sp
           .map(p =>
             /^(tree|palm)/.test(p.k)
               ? { ...p, k: 'pine' + (r() < 0.5 ? 0 : 1), w: p.w * 1.05 }
@@ -233,33 +233,33 @@
     }
   };
   /* sky: the original panorama, recoloured for the track's time of day */
-  K.sky = (cv, HY) => {
-    const t = K.cur;
-    if (!t.sky) return cv;
-    const W = cv.width,
-      H = cv.height,
-      c = cv.getContext('2d');
-    if (t.id === 'snow' || t.id === 'beach') {
+  link.sky = (canvas, horizonY) => {
+    const current = link.cur;
+    if (!current.sky) return canvas;
+    const width = canvas.width,
+      height = canvas.height,
+      ctx = canvas.getContext('2d');
+    if (current.id === 'snow' || current.id === 'beach') {
       /* recolour the painted panorama: snowy hills, or a sunset sky */
-      const im = c.getImageData(0, 0, W, H),
-        p = im.data;
+      const imageData = ctx.getImageData(0, 0, width, height),
+        byteCount = imageData.data;
       const g0 = [
         [255, 138, 91],
         [255, 179, 107],
         [255, 226, 168],
       ];
-      for (let i = 0; i < p.length; i += 4) {
-        const r = p[i],
-          g = p[i + 1],
-          b = p[i + 2],
-          y = Math.floor(i / 4 / W),
-          k = y / H;
-        if (t.id === 'snow' && g > r + 12 && g >= b - 10) {
+      for (let i = 0; i < byteCount.length; i += 4) {
+        const r = byteCount[i],
+          g = byteCount[i + 1],
+          b = byteCount[i + 2],
+          y = Math.floor(i / 4 / width),
+          k = y / height;
+        if (current.id === 'snow' && g > r + 12 && g >= b - 10) {
           const L = 0.3 * r + 0.59 * g + 0.11 * b;
-          p[i] = Math.min(255, 170 + L * 0.35);
-          p[i + 1] = Math.min(255, 185 + L * 0.3);
-          p[i + 2] = Math.min(255, 205 + L * 0.25);
-        } else if (t.id === 'beach' && b > r + 30 && b >= g) {
+          byteCount[i] = Math.min(255, 170 + L * 0.35);
+          byteCount[i + 1] = Math.min(255, 185 + L * 0.3);
+          byteCount[i + 2] = Math.min(255, 205 + L * 0.25);
+        } else if (current.id === 'beach' && b > r + 30 && b >= g) {
           const q = k < 0.6 ? k / 0.6 : 1,
             c0 = q < 1 ? g0[0] : g0[1],
             c1 = q < 1 ? g0[1] : g0[2],
@@ -267,206 +267,213 @@
             L = (r + g + b) / 765;
           for (let j = 0; j < 3; j++) {
             const tgt = c0[j] + (c1[j] - c0[j]) * u;
-            p[i + j] = Math.round(tgt * 0.8 + p[i + j] * 0.2 * L + (L > 0.85 ? 40 : 0));
+            byteCount[i + j] = Math.round(tgt * 0.8 + byteCount[i + j] * 0.2 * L + (L > 0.85 ? 40 : 0));
           }
         }
       }
-      c.putImageData(im, 0, 0);
+      ctx.putImageData(imageData, 0, 0);
     }
-    c.save();
-    c.globalCompositeOperation = t.night ? 'multiply' : 'soft-light';
-    const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, t.sky[0]);
-    g.addColorStop(0.6, t.sky[1]);
-    g.addColorStop(1, t.sky[2]);
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-    c.restore();
-    if (t.night) {
-      c.save();
-      c.globalAlpha = 0.55;
-      c.fillStyle = g;
-      c.fillRect(0, 0, W, H);
-      c.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = current.night ? 'multiply' : 'soft-light';
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, current.sky[0]);
+    gradient.addColorStop(0.6, current.sky[1]);
+    gradient.addColorStop(1, current.sky[2]);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+    if (current.night) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
       let s = 9;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      c.fillStyle = '#FFF7D6';
+      const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      ctx.fillStyle = '#FFF7D6';
       for (let i = 0; i < 140; i++) {
-        const x = r() * W,
-          y = r() * HY * 0.7,
-          z = r() * 1.6 + 0.4;
-        c.globalAlpha = 0.4 + r() * 0.6;
-        c.fillRect(x, y, z, z);
+        const x = random() * width,
+          y = random() * horizonY * 0.7,
+          z = random() * 1.6 + 0.4;
+        ctx.globalAlpha = 0.4 + random() * 0.6;
+        ctx.fillRect(x, y, z, z);
       }
-      c.globalAlpha = 1;
-      c.fillStyle = '#FFF3C4';
-      c.beginPath();
-      c.arc(W * 0.78, HY * 0.22, 26, 0, 7);
-      c.fill();
-      c.fillStyle = t.sky[0];
-      c.beginPath();
-      c.arc(W * 0.78 + 11, HY * 0.22 - 6, 24, 0, 7);
-      c.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#FFF3C4';
+      ctx.beginPath();
+      ctx.arc(width * 0.78, horizonY * 0.22, 26, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = current.sky[0];
+      ctx.beginPath();
+      ctx.arc(width * 0.78 + 11, horizonY * 0.22 - 6, 24, 0, 7);
+      ctx.fill();
       /* skyline with lit windows */
       let x = -20;
-      while (x < W + 20) {
-        const w = 40 + r() * 70,
-          h = 40 + r() * 120;
-        c.fillStyle = r() < 0.5 ? '#1A1838' : '#211E44';
-        c.fillRect(x, HY + 8 - h, w, h + 40);
-        c.fillStyle = 'rgba(255,214,107,.85)';
-        for (let yy = HY + 8 - h + 8; yy < HY; yy += 12)
-          for (let xx = x + 6; xx < x + w - 6; xx += 10) if (r() < 0.38) c.fillRect(xx, yy, 4, 6);
+      while (x < width + 20) {
+        const w = 40 + random() * 70,
+          h = 40 + random() * 120;
+        ctx.fillStyle = random() < 0.5 ? '#1A1838' : '#211E44';
+        ctx.fillRect(x, horizonY + 8 - h, w, h + 40);
+        ctx.fillStyle = 'rgba(255,214,107,.85)';
+        for (let yy = horizonY + 8 - h + 8; yy < horizonY; yy += 12)
+          for (let xx = x + 6; xx < x + w - 6; xx += 10) if (random() < 0.38) ctx.fillRect(xx, yy, 4, 6);
         x += w + 4;
       }
-    } else if (t.id === 'beach') {
-      const sg = c.createRadialGradient(W * 0.5, HY * 0.95, 10, W * 0.5, HY * 0.95, HY * 0.6);
-      sg.addColorStop(0, 'rgba(255,240,190,.95)');
-      sg.addColorStop(0.25, 'rgba(255,190,120,.55)');
-      sg.addColorStop(1, 'rgba(255,170,120,0)');
-      c.fillStyle = sg;
-      c.fillRect(0, 0, W, H);
-      c.fillStyle = '#FFE9A8';
-      c.beginPath();
-      c.arc(W * 0.5, HY * 0.98, 34, Math.PI, 0);
-      c.fill();
-    } else if (t.id === 'snow') {
+    } else if (current.id === 'beach') {
+      const gradient = ctx.createRadialGradient(
+        width * 0.5,
+        horizonY * 0.95,
+        10,
+        width * 0.5,
+        horizonY * 0.95,
+        horizonY * 0.6,
+      );
+      gradient.addColorStop(0, 'rgba(255,240,190,.95)');
+      gradient.addColorStop(0.25, 'rgba(255,190,120,.55)');
+      gradient.addColorStop(1, 'rgba(255,170,120,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#FFE9A8';
+      ctx.beginPath();
+      ctx.arc(width * 0.5, horizonY * 0.98, 34, Math.PI, 0);
+      ctx.fill();
+    } else if (current.id === 'snow') {
       let s = 3;
-      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      c.fillStyle = 'rgba(255,255,255,.8)';
+      const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
       for (let i = 0; i < 90; i++) {
-        c.beginPath();
-        c.arc(r() * W, r() * HY, 1 + r() * 2, 0, 7);
-        c.fill();
+        ctx.beginPath();
+        ctx.arc(random() * width, random() * horizonY, 1 + random() * 2, 0, 7);
+        ctx.fill();
       }
     }
-    return cv;
+    return canvas;
   };
   /* extra sprites, drawn once */
-  const mk = (w, h, f) => {
-    const c0 = document.createElement('canvas');
-    c0.width = w;
-    c0.height = h;
-    f(c0.getContext('2d'));
-    return c0;
+  const makePicture = (w, h, f) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    f(canvas.getContext('2d'));
+    return canvas;
   };
-  K.sprites = () => {
-    const S = E.SPR;
-    if (S.bld0) return;
+  link.sprites = () => {
+    const state = app.SPR;
+    if (state.bld0) return;
     const OL = '#1C1B3A';
     for (let k = 0; k < 3; k++)
-      S['bld' + k] = mk(220, [360, 300, 420][k], c => {
+      state['bld' + k] = makePicture(220, [360, 300, 420][k], ctx => {
         const W = 220,
-          H = c.canvas.height,
+          height = ctx.canvas.height,
           col = ['#3B3F78', '#4B3A72', '#2F4A6E'][k];
-        c.fillStyle = col;
-        c.strokeStyle = OL;
-        c.lineWidth = 6;
-        c.beginPath();
-        c.roundRect(14, 10, W - 28, H - 16, 10);
-        c.fill();
-        c.stroke();
-        c.fillStyle = 'rgba(255,255,255,.08)';
-        c.fillRect(20, 16, 30, H - 28);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = OL;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(14, 10, W - 28, height - 16, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.08)';
+        ctx.fillRect(20, 16, 30, height - 28);
         let s = k * 7 + 3;
-        const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-        for (let y = 34; y < H - 40; y += 34)
+        const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        for (let y = 34; y < height - 40; y += 34)
           for (let x = 36; x < W - 40; x += 34) {
-            c.fillStyle = r() < 0.6 ? '#FFD66B' : '#2A2B55';
-            c.beginPath();
-            c.roundRect(x, y, 20, 22, 4);
-            c.fill();
+            ctx.fillStyle = random() < 0.6 ? '#FFD66B' : '#2A2B55';
+            ctx.beginPath();
+            ctx.roundRect(x, y, 20, 22, 4);
+            ctx.fill();
           }
-        c.fillStyle = ['#FF3DA8', '#3DE0FF', '#FFE36B'][k];
-        c.beginPath();
-        c.roundRect(40, H - 34, W - 80, 16, 8);
-        c.fill();
+        ctx.fillStyle = ['#FF3DA8', '#3DE0FF', '#FFE36B'][k];
+        ctx.beginPath();
+        ctx.roundRect(40, height - 34, W - 80, 16, 8);
+        ctx.fill();
       });
-    S.lamp = mk(80, 320, c => {
-      c.fillStyle = '#2A2D44';
-      c.fillRect(34, 40, 12, 272);
-      c.fillRect(22, 304, 36, 12);
-      c.fillStyle = '#3A3E5C';
-      c.fillRect(34, 34, 40, 10);
-      const g = c.createRadialGradient(64, 52, 2, 64, 52, 34);
-      g.addColorStop(0, 'rgba(255,240,170,1)');
-      g.addColorStop(1, 'rgba(255,220,120,0)');
-      c.fillStyle = g;
-      c.fillRect(30, 18, 50, 70);
-      c.fillStyle = '#FFF3B0';
-      c.beginPath();
-      c.ellipse(64, 48, 12, 7, 0, 0, 7);
-      c.fill();
+    state.lamp = makePicture(80, 320, ctx => {
+      ctx.fillStyle = '#2A2D44';
+      ctx.fillRect(34, 40, 12, 272);
+      ctx.fillRect(22, 304, 36, 12);
+      ctx.fillStyle = '#3A3E5C';
+      ctx.fillRect(34, 34, 40, 10);
+      const gradient = ctx.createRadialGradient(64, 52, 2, 64, 52, 34);
+      gradient.addColorStop(0, 'rgba(255,240,170,1)');
+      gradient.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(30, 18, 50, 70);
+      ctx.fillStyle = '#FFF3B0';
+      ctx.beginPath();
+      ctx.ellipse(64, 48, 12, 7, 0, 0, 7);
+      ctx.fill();
     });
     for (let k = 0; k < 2; k++)
-      S['pine' + k] = mk(200, 320, c => {
-        c.fillStyle = 'rgba(60,80,120,.2)';
-        c.beginPath();
-        c.ellipse(100, 312, 60, 9, 0, 0, 7);
-        c.fill();
-        c.fillStyle = '#6B4426';
-        c.fillRect(90, 250, 20, 64);
+      state['pine' + k] = makePicture(200, 320, ctx => {
+        ctx.fillStyle = 'rgba(60,80,120,.2)';
+        ctx.beginPath();
+        ctx.ellipse(100, 312, 60, 9, 0, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = '#6B4426';
+        ctx.fillRect(90, 250, 20, 64);
         const lv = [
           [100, 40, 40, 90],
           [100, 110, 62, 90],
           [100, 180, 84, 90],
         ];
         lv.forEach(([x, y, w, h], i) => {
-          c.fillStyle = k ? '#2E7D5A' : '#2F8F4E';
-          c.strokeStyle = '#1C3A2E';
-          c.lineWidth = 5;
-          c.beginPath();
-          c.moveTo(x, y - 20);
-          c.lineTo(x + w, y + h);
-          c.lineTo(x - w, y + h);
-          c.closePath();
-          c.fill();
-          c.stroke();
-          c.fillStyle = '#FFFFFF';
-          c.beginPath();
-          c.moveTo(x, y - 18);
-          c.lineTo(x + w * 0.55, y + h * 0.5);
-          c.quadraticCurveTo(x + w * 0.2, y + h * 0.4, x, y + h * 0.55);
-          c.quadraticCurveTo(x - w * 0.2, y + h * 0.4, x - w * 0.55, y + h * 0.5);
-          c.closePath();
-          c.fill();
+          ctx.fillStyle = k ? '#2E7D5A' : '#2F8F4E';
+          ctx.strokeStyle = '#1C3A2E';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(x, y - 20);
+          ctx.lineTo(x + w, y + h);
+          ctx.lineTo(x - w, y + h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(x, y - 18);
+          ctx.lineTo(x + w * 0.55, y + h * 0.5);
+          ctx.quadraticCurveTo(x + w * 0.2, y + h * 0.4, x, y + h * 0.55);
+          ctx.quadraticCurveTo(x - w * 0.2, y + h * 0.4, x - w * 0.55, y + h * 0.5);
+          ctx.closePath();
+          ctx.fill();
         });
       });
-    S.snowman = mk(160, 220, c => {
-      c.strokeStyle = OL;
-      c.lineWidth = 5;
+    state.snowman = makePicture(160, 220, ctx => {
+      ctx.strokeStyle = OL;
+      ctx.lineWidth = 5;
       for (const [y, r] of [
         [160, 52],
         [92, 38],
         [42, 28],
       ]) {
-        c.fillStyle = '#FFFFFF';
-        c.beginPath();
-        c.arc(80, y, r, 0, 7);
-        c.fill();
-        c.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(80, y, r, 0, 7);
+        ctx.fill();
+        ctx.stroke();
       }
-      c.fillStyle = OL;
-      c.beginPath();
-      c.arc(70, 38, 4, 0, 7);
-      c.arc(90, 38, 4, 0, 7);
-      c.fill();
-      c.fillStyle = '#FF8A3D';
-      c.beginPath();
-      c.moveTo(80, 46);
-      c.lineTo(104, 50);
-      c.lineTo(80, 52);
-      c.fill();
-      c.fillStyle = '#E8394B';
-      c.fillRect(54, 62, 52, 10);
-      c.fillRect(88, 62, 10, 30);
-      c.fillStyle = OL;
-      for (const y of [84, 100, 116]) (c.beginPath(), c.arc(80, y, 4, 0, 7), c.fill());
+      ctx.fillStyle = OL;
+      ctx.beginPath();
+      ctx.arc(70, 38, 4, 0, 7);
+      ctx.arc(90, 38, 4, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#FF8A3D';
+      ctx.beginPath();
+      ctx.moveTo(80, 46);
+      ctx.lineTo(104, 50);
+      ctx.lineTo(80, 52);
+      ctx.fill();
+      ctx.fillStyle = '#E8394B';
+      ctx.fillRect(54, 62, 52, 10);
+      ctx.fillRect(88, 62, 10, 30);
+      ctx.fillStyle = OL;
+      for (const y of [84, 100, 116]) (ctx.beginPath(), ctx.arc(80, y, 4, 0, 7), ctx.fill());
     });
   };
-  K.bpm = () => K.cur.bpm || 138;
-  K.tuft = alt => {
-    const id = K.cur.id;
+  link.bpm = () => link.cur.bpm || 138;
+  link.tuft = alt => {
+    const id = link.cur.id;
     return id === 'city'
       ? alt
         ? 'rgba(90,100,160,.45)'
@@ -479,34 +486,34 @@
           ? 'rgba(40,120,40,.55)'
           : 'rgba(255,255,255,.22)';
   };
-  K.draw = (c, S, VW, FONT) => {
-    const G = S.G;
-    if (!G) return;
-    const cv = c.canvas,
-      Z = cv.width / VW,
-      VH = cv.height / Z;
-    c.save();
-    c.setTransform(Z, 0, 0, Z, 0, 0);
+  link.draw = (ctx, state, viewWidth, FONT) => {
+    const race = state.G;
+    if (!race) return;
+    const canvas = ctx.canvas,
+      zoom = canvas.width / viewWidth,
+      viewHeight = canvas.height / zoom;
+    ctx.save();
+    ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
     try {
-      if (G.cd > 0) {
+      if (race.cd > 0) {
         if (!(window.kartWordsHidden && kartWordsHidden())) {
           // track name banner (the 3D start arch shows the name)
-          const a = Math.min(1, (3.2 - G.cd) * 3);
-          c.globalAlpha = Math.max(0, a);
-          c.fillStyle = 'rgba(28,27,58,.78)';
-          c.beginPath();
-          c.roundRect(VW * 0.2, VH * 0.62, VW * 0.6, 46, 23);
-          c.fill();
-          c.fillStyle = '#fff';
-          c.font = `900 24px ${FONT}`;
-          c.textAlign = 'center';
-          c.textBaseline = 'middle';
-          c.fillText(K.cur.n.toUpperCase(), VW / 2, VH * 0.62 + 24);
-          c.globalAlpha = 1;
+          const a = Math.min(1, (3.2 - race.cd) * 3);
+          ctx.globalAlpha = Math.max(0, a);
+          ctx.fillStyle = 'rgba(28,27,58,.78)';
+          ctx.beginPath();
+          ctx.roundRect(viewWidth * 0.2, viewHeight * 0.62, viewWidth * 0.6, 46, 23);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = `900 24px ${FONT}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(link.cur.n.toUpperCase(), viewWidth / 2, viewHeight * 0.62 + 24);
+          ctx.globalAlpha = 1;
         }
       }
     } finally {
-      c.restore();
+      ctx.restore();
     }
   };
 })();

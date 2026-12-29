@@ -2,51 +2,51 @@
 (function () {
   let on = [];
   const clr = () => {
-    on.forEach(e => {
-      attempt(() => e.classList.remove('rhpr'));
+    on.forEach(element => {
+      attempt(() => element.classList.remove('rhpr'));
     });
     on = [];
   };
-  const mark = e => {
-    if (e && e.classList && !e.classList.contains('rhpr')) {
-      e.classList.add('rhpr');
-      on.push(e);
+  const mark = element => {
+    if (element && element.classList && !element.classList.contains('rhpr')) {
+      element.classList.add('rhpr');
+      on.push(element);
     }
   };
   document.addEventListener(
     'pointerdown',
-    e => {
-      const t = e.target;
-      if (!t || !t.closest) return;
-      const sc = t.closest('#view .rhscene');
-      if (!sc || sc.classList.contains('rhbusy')) return;
+    event => {
+      const target = event.target;
+      if (!target || !target.closest) return;
+      const element = target.closest('#view .rhscene');
+      if (!element || element.classList.contains('rhbusy')) return;
       clr();
-      if (t.classList && t.classList.contains('rhhit')) {
-        let best = t,
-          bd = 1e9;
-        sc.querySelectorAll('.rhhit').forEach(c => {
-          const b = c.getBoundingClientRect(),
-            d = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY);
-          if (d < bd - 0.5) {
-            bd = d;
-            best = c;
+      if (target.classList && target.classList.contains('rhhit')) {
+        let best = target,
+          nearest = 1e9;
+        element.querySelectorAll('.rhhit').forEach(element => {
+          const box = element.getBoundingClientRect(),
+            distance = Math.hypot(box.left + box.width / 2 - event.clientX, box.top + box.height / 2 - event.clientY);
+          if (distance < nearest - 0.5) {
+            nearest = distance;
+            best = element;
           }
         });
         mark(best);
         if (best.dataset.i != null) {
-          const pw = sc.querySelector('.rpw.mv[id$="-' + best.dataset.i + '"]');
+          const pw = element.querySelector('.rpw.mv[id$="-' + best.dataset.i + '"]');
           mark(pw);
         }
         return;
       }
-      const b = t.closest('[data-act]');
-      if (!b || b.disabled) return;
-      if (b.id === 'rhgo' && b.dataset.act === 'race-move') sc.querySelectorAll('.rpw.pk').forEach(mark);
-      if (b.closest('.rhdock,.rhcenter') && b.dataset.act !== 'race-split') mark(b);
-      if (b.dataset.act === 'race-split') {
-        sc.querySelectorAll('.rhsplit [data-act=race-split]').forEach(x => {
-          const v = x === b ? 'true' : 'false';
-          if (x.getAttribute('aria-pressed') !== v) x.setAttribute('aria-pressed', v);
+      const button = target.closest('[data-act]');
+      if (!button || button.disabled) return;
+      if (button.id === 'rhgo' && button.dataset.act === 'race-move') element.querySelectorAll('.rpw.pk').forEach(mark);
+      if (button.closest('.rhdock,.rhcenter') && button.dataset.act !== 'race-split') mark(button);
+      if (button.dataset.act === 'race-split') {
+        element.querySelectorAll('.rhsplit [data-act=race-split]').forEach(element => {
+          const v = element === button ? 'true' : 'false';
+          if (element.getAttribute('aria-pressed') !== v) element.setAttribute('aria-pressed', v);
         });
       }
     },

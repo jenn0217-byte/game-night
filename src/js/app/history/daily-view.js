@@ -35,8 +35,8 @@ function achToast() {
         2600 + i * 2600,
       ),
     );
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 }
 let atT = 0;
@@ -86,8 +86,8 @@ function trophyView() {
   let h = `<h2 class="hs gnw-ah">Trophy shelf <small>${tr.n} trophies</small></h2><div class="gnw-tro">`;
   h += `<div class="gnw-tr arc">${tr.arc.map(a => `<span class="gnw-t${a.n ? ' ok' : ''}" title="${esc3(a.d)}"><i>${a.ic}</i><b>${esc3(a.t)}${a.n > 1 ? ` ×${a.n}` : ''}</b><small>${a.n ? 'Earned' : esc3(a.d)}</small></span>`).join('')}</div>`;
   if (!tr.games.length) h += `<p class="gnw-sub2">Win a game to put your first trophy on the shelf.</p>`;
-  for (const g of tr.games)
-    h += `<div class="gnw-tg"><b>${esc3(g.title)}</b><span>${tr.TRO.map((t, i) => `<i class="${g.got[i] ? 'ok' : ''}" title="${t[2]}: ${t[3]}" aria-label="${t[2]} ${g.got[i] ? 'earned' : 'not yet: ' + t[3]}">${t[1]}</i>`).join('')}</span><small>${g.w} ${g.w === 1 ? 'win' : 'wins'}</small></div>`;
+  for (const game of tr.games)
+    h += `<div class="gnw-tg"><b>${esc3(game.title)}</b><span>${tr.TRO.map((t, i) => `<i class="${game.got[i] ? 'ok' : ''}" title="${t[2]}: ${t[3]}" aria-label="${t[2]} ${game.got[i] ? 'earned' : 'not yet: ' + t[3]}">${t[1]}</i>`).join('')}</span><small>${game.w} ${game.w === 1 ? 'win' : 'wins'}</small></div>`;
   return h + `</div><p class="gnw-sub2">🥉 1 win · 🥈 10 wins · 🥇 25 wins · 💎 Pro skill</p>`;
 }
 /* toasts once per phone for a finished challenge or Game Night (first run after the update only remembers) */
@@ -151,9 +151,9 @@ const api = {
       a = achCalc();
     return (w ? w.total : 0) + (a ? a.coins : 0);
   },
-  forEv(e) {
+  forEv(earned) {
     const w = calc();
-    return w && e ? w.per[e.room + '/' + e.id] || null : null;
+    return w && earned ? w.per[earned.room + '/' + earned.id] || null : null;
   },
   chip(cls) {
     return `<span class="gnw-chip ${cls || ''}">${COINSVG}<b>${api.coins().toLocaleString('en-US')}</b><small>coins</small></span>`;
@@ -162,25 +162,25 @@ const api = {
 window.Wallet = api;
 /* count the coin pill up on the result card */
 new MutationObserver(() => {
-  document.querySelectorAll('.gss-pill.gnw:not([data-run])').forEach(p => {
-    p.dataset.run = 1;
-    const b = p.querySelector('b.tot');
-    if (!b) return;
-    const to = +b.dataset.to,
-      fr = +b.dataset.fr;
+  document.querySelectorAll('.gss-pill.gnw:not([data-run])').forEach(element => {
+    element.dataset.run = 1;
+    const box = element.querySelector('b.tot');
+    if (!box) return;
+    const to = +box.dataset.to,
+      frame = +box.dataset.fr;
     let reduce = LESS_MOTION;
-    if (reduce || to === fr) {
-      b.textContent = to.toLocaleString('en-US');
+    if (reduce || to === frame) {
+      box.textContent = to.toLocaleString('en-US');
       return;
     }
-    const t0 = performance.now() + 500,
+    const startTime = performance.now() + 500,
       D = 900;
     const st = t => {
-      const u = Math.max(0, Math.min(1, (t - t0) / D)),
-        k = 1 - Math.pow(1 - u, 3);
-      b.textContent = Math.round(fr + (to - fr) * k).toLocaleString('en-US');
-      if (u < 1) requestAnimationFrame(st);
-      else p.classList.add('pop');
+      const progress = Math.max(0, Math.min(1, (t - startTime) / D)),
+        k = 1 - Math.pow(1 - progress, 3);
+      box.textContent = Math.round(frame + (to - frame) * k).toLocaleString('en-US');
+      if (progress < 1) requestAnimationFrame(st);
+      else element.classList.add('pop');
     };
     requestAnimationFrame(st);
   });

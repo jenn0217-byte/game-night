@@ -1,8 +1,8 @@
 /* shell: staged game open + launch warm-up (opt-in: G[key].stage) */
 (() => {
   const STG = (window.StagedOpen = { runs: 0, log: [] });
-  const P = () => performance.now();
-  const nf = fn => {
+  const clock = () => performance.now();
+  const nextFrame = fn => {
     let d = 0;
     const go = () => {
       if (d) return;
@@ -14,7 +14,7 @@
   };
   const mark = s => {
     attempt(() => {
-      if (STG.log.length < 200) STG.log.push([s, Math.round(P())]);
+      if (STG.log.length < 200) STG.log.push([s, Math.round(clock())]);
     });
   };
   let touchT = 0;
@@ -35,8 +35,8 @@
           return;
         }
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return next(...args);
   });
@@ -46,38 +46,38 @@
     try {
       if (STG.run || STG.warmOn || !me) return null;
       if (route.screen === 'home' && !ui.modal) {
-        const g0 = games.find(x => x.id === id),
-          T0 = g0 && G[g0.type];
-        if (T0 && T0.stage && T0.stage.home && !T0.stage.off) return { k: g0.type, T: T0, inGame: 0, home: 1 };
+        const game = games.find(game => game.id === id),
+          T0 = game && G[game.type];
+        if (T0 && T0.stage && T0.stage.home && !T0.stage.off) return { k: game.type, T: T0, inGame: 0, home: 1 };
       }
       if (route.screen === 'home' && ui.modal && ui.modal.indexOf('new-') === 0) {
         const k = ui.modal.slice(4),
           T = G[k];
         return T && T.stage && !T.stage.off ? { k, T, inGame: 0 } : null;
       }
-      const pr = STG.pre;
-      if (pr && pr.inGame && route.screen === 'game' && route.id !== id) {
-        const T = G[pr.k];
-        return T && T.stage && !T.stage.off ? { k: pr.k, T, inGame: 1, from: route.id } : null;
+      const pre = STG.pre;
+      if (pre && pre.inGame && route.screen === 'game' && route.id !== id) {
+        const T = G[pre.k];
+        return T && T.stage && !T.stage.off ? { k: pre.k, T, inGame: 1, from: route.id } : null;
       }
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
     return null;
   }
   const goP = instead(go, function (id) {
-    const W = want(id);
-    if (!W) return goP.apply(this, arguments);
+    const wanted = want(id);
+    if (!wanted) return goP.apply(this, arguments);
     if (STG.wait === id) return;
     STG.wait = id;
-    const t0 = P(),
+    const startTime = clock(),
       self = this,
       args = arguments;
     const poll = () => {
       if (STG.wait !== id) return;
-      let g = null;
-      attempt(() => (g = games.find(x => x.id === id)));
-      if (!g && P() - t0 < 2500) {
+      let game = null;
+      attempt(() => (game = games.find(game => game.id === id)));
+      if (!game && clock() - startTime < 2500) {
         setTimeout(poll, 8);
         return;
       }
@@ -86,13 +86,13 @@
       attempt(
         () =>
           (ok =
-            !!g &&
-            g.type === W.k &&
-            (W.inGame
-              ? route.screen === 'game' && route.id === W.from
-              : W.home
+            !!game &&
+            game.type === wanted.k &&
+            (wanted.inGame
+              ? route.screen === 'game' && route.id === wanted.from
+              : wanted.home
                 ? route.screen === 'home' && !ui.modal
-                : route.screen === 'home' && ui.modal === 'new-' + W.k)),
+                : route.screen === 'home' && ui.modal === 'new-' + wanted.k)),
       );
       if (!ok) {
         if (STG.pre) STG.cancel();
@@ -100,9 +100,9 @@
         return;
       }
       try {
-        run(id, g, W, self, args);
-      } catch (e) {
-        attempt(() => console.error(e));
+        run(id, game, wanted, self, args);
+      } catch (error) {
+        attempt(() => console.error(error));
         bail();
         goP.apply(self, args);
       }
@@ -110,11 +110,11 @@
     setTimeout(poll, 0);
   });
   function bail() {
-    const c = document.getElementById('gnstgc');
-    if (c) c.remove();
+    const element = document.getElementById('gnstgc');
+    if (element) element.remove();
     attempt(() => {
-      const v = document.getElementById('view');
-      if (v) v.classList.remove(...NCLS);
+      const view = document.getElementById('view');
+      if (view) view.classList.remove(...NCLS);
     });
     STG.run = null;
     STG.pre = null;
@@ -124,29 +124,29 @@
    * Reduce Motion: a short fade
    */
   const FIN = () => (LESS_MOTION ? 100 : 250);
-  function cover(st) {
-    const c = document.createElement('div');
-    c.id = 'gnstgc';
-    c.setAttribute('aria-hidden', 'true');
-    c.style.background = st.bg || 'var(--bg,#fff)';
+  function cover(state) {
+    const element = document.createElement('div');
+    element.id = 'gnstgc';
+    element.setAttribute('aria-hidden', 'true');
+    element.style.background = state.bg || 'var(--bg,#fff)';
     attempt(() => {
-      if (st.scene) {
-        const h = st.scene();
-        if (h) c.innerHTML = h;
+      if (state.scene) {
+        const scene = state.scene();
+        if (scene) element.innerHTML = scene;
       }
     });
-    document.body.appendChild(c);
+    document.body.appendChild(element);
     attempt(() => {
       if (LESS_MOTION)
-        c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FIN(), easing: 'ease-out', fill: 'both' });
+        element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FIN(), easing: 'ease-out', fill: 'both' });
       else
-        c.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], {
+        element.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], {
           duration: FIN(),
           easing: 'cubic-bezier(.2,.8,.2,1)',
           fill: 'both',
         });
     });
-    return { c, t0: P(), k: null };
+    return { c: element, t0: clock(), k: null };
   }
   /*
    * a tap that starts a staged game (a start card, or Rematch / Join rematch inside the game): the
@@ -178,18 +178,22 @@
     }
   };
   STG.cancel = () => {
-    const pr = STG.pre;
+    const pre = STG.pre;
     STG.pre = null;
-    if (!pr) return;
-    clearTimeout(pr.to);
-    const c = pr.c;
+    if (!pre) return;
+    clearTimeout(pre.to);
+    const element = pre.c;
     mark('cancel');
     try {
-      const a = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
-      a.onfinish = () => c.remove();
-      setTimeout(() => c.remove(), 260);
+      const a = element.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 160,
+        easing: 'ease-in',
+        fill: 'forwards',
+      });
+      a.onfinish = () => element.remove();
+      setTimeout(() => element.remove(), 260);
     } catch (_) {
-      c.remove();
+      element.remove();
     }
   };
   /* the new game is written to the store one frame after it was made */
@@ -199,11 +203,11 @@
       const self = this,
         args = arguments;
       return new Promise((ok, no) =>
-        nf(() => {
+        nextFrame(() => {
           try {
             Promise.resolve(crP.apply(self, args)).then(ok, no);
-          } catch (e) {
-            no(e);
+          } catch (error) {
+            no(error);
           }
         }),
       );
@@ -236,34 +240,34 @@
       return next();
     });
   }
-  function run(id, g, W, self, args) {
+  function run(id, game, W, self, args) {
     const T = W.T,
-      st = T.stage,
-      v = document.getElementById('view'),
-      n = Math.max(0, Math.min(6, st.n | 0));
-    const pr = STG.pre && STG.pre.k === g.type ? STG.pre : ((STG.log.length = 0), cover(st));
+      stage = T.stage,
+      view = document.getElementById('view'),
+      n = Math.max(0, Math.min(6, stage.n | 0));
+    const pr = STG.pre && STG.pre.k === game.type ? STG.pre : ((STG.log.length = 0), cover(stage));
     STG.pre = null;
     if (pr.to) clearTimeout(pr.to);
-    const R = (STG.run = { id, k: g.type, t0: pr.t0, pend: 0, inGo: 0, from: W.inGame ? W.from : null });
+    const run = (STG.run = { id, k: game.type, t0: pr.t0, pend: 0, inGo: 0, from: W.inGame ? W.from : null });
     STG.runs++;
     mark('cover');
     const fin = FIN(),
       fout = LESS_MOTION ? 120 : 180,
-      c = pr.c;
+      element = pr.c;
     const steps = [];
     /* Home goes, the page takes the game's chrome */
     /* the sheet (or the result card) goes, then Home, each in its own frame */
     steps.push(() => {
       mark('sheet off');
       attempt(() => closeModal());
-      document.querySelectorAll('body>.chres').forEach(e => e.remove());
+      document.querySelectorAll('body>.chres').forEach(element => element.remove());
     });
     steps.push(() => {
       mark('home off');
-      v.waitGame = null;
-      v.textContent = '';
-      v.classList.remove(...NCLS);
-      v.classList.add('gnstg');
+      view.waitGame = null;
+      view.textContent = '';
+      view.classList.remove(...NCLS);
+      view.classList.add('gnstg');
       document.body.classList.add('ingame');
       document.documentElement.classList.add('ingame');
     });
@@ -271,62 +275,62 @@
     steps.push(() => {
       mark('go');
       attempt(() => {
-        if (R.from && st.beforeGo) st.beforeGo(R.from, g);
+        if (run.from && stage.beforeGo) stage.beforeGo(run.from, game);
       });
-      R.inGo = 1;
-      const t0 = P();
+      run.inGo = 1;
+      const startTime = clock();
       try {
         goP.apply(self, args);
       } finally {
-        R.inGo = 0;
-        R.goMs = P() - t0;
+        run.inGo = 0;
+        run.goMs = clock() - startTime;
       }
     });
     /* work the game itself took out of that render (its after-hook), then the bar tint, one piece per frame */
-    for (const f of st.steps || [])
+    for (const step of stage.steps || [])
       steps.push(() => {
         mark('step');
-        let g2 = g;
-        attempt(() => (g2 = cur() || g));
-        f(g2, R);
+        let g2 = game;
+        attempt(() => (g2 = cur() || game));
+        step(g2, run);
       });
     steps.push(() => {
       mark('tint');
-      if (R.tint) {
-        R.tint = 0;
+      if (run.tint) {
+        run.tint = 0;
         attempt(() => tintP());
       }
-      if (R.ex) {
-        const ex = R.ex;
-        R.ex = null;
+      if (run.ex) {
+        const ex = run.ex;
+        run.ex = null;
         for (const n of ex) attempt(() => EXTRA[n]());
       }
     });
     /* blocks on one per frame; st.at[i] = work that needs blocks 1..i on the page (a measured fit), run right after block i */
     const runF = f => () => {
       mark('at');
-      let g2 = g;
-      attempt(() => (g2 = cur() || g));
-      f(g2, R);
+      let g2 = game;
+      attempt(() => (g2 = cur() || game));
+      f(g2, run);
     };
     for (let i = 1; i <= n; i++) {
       steps.push(() => {
         mark('gs' + i);
-        v.classList.add('gs' + i);
+        view.classList.add('gs' + i);
       });
-      for (const f of (st.at && st.at[i]) || []) steps.push(runF(f));
+      for (const f of (stage.at && stage.at[i]) || []) steps.push(runF(f));
     }
     let ended = false;
     const end = () => {
       if (ended) return;
       ended = 1;
       mark('end');
-      attempt(() => c.remove());
-      if (STG.run === R) STG.run = null;
-      attempt(() => v.classList.remove(...NCLS));
-      if (R.pend) {
-        R.pend = 0;
-        nf(() => {
+      attempt(() => element.remove());
+      if (STG.run === run) STG.run = null;
+      attempt(() => view.classList.remove(...NCLS));
+      if (run.pend) {
+        run.pend = 0;
+        nextFrame(() => {
           attempt(() => render());
         });
       }
@@ -336,7 +340,7 @@
       let a = null;
       attempt(
         () =>
-          (a = c.animate([{ opacity: 1 }, { opacity: 0 }], {
+          (a = element.animate([{ opacity: 1 }, { opacity: 0 }], {
             duration: fout,
             easing: 'cubic-bezier(.4,0,.6,1)',
             fill: 'both',
@@ -347,42 +351,42 @@
         a.oncancel = end;
       }
       setTimeout(end, fout + 160);
-      c.style.pointerEvents = 'none';
+      element.style.pointerEvents = 'none';
     });
     let i = 0,
       lastT = 0,
       fast = 0;
-    R.flush = () => {
+    run.flush = () => {
       attempt(() => {
-        if (STG.run === R) next();
+        if (STG.run === run) next();
       });
     };
     const one = () => {
-      const f = steps[i++];
+      const step = steps[i++];
       try {
-        f();
+        step();
         return true;
-      } catch (e) {
-        attempt(() => console.error(e));
+      } catch (error) {
+        attempt(() => console.error(error));
         i = steps.length;
         attempt(() => {
           if (route.screen !== 'game' || route.id !== id) {
-            R.inGo = 1;
+            run.inGo = 1;
             try {
               goP.apply(self, args);
             } finally {
-              R.inGo = 0;
+              run.inGo = 0;
             }
           }
         });
-        attempt(() => v.classList.add('gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6'));
+        attempt(() => view.classList.add('gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6'));
         end();
         return false;
       }
     };
     const next = () => {
-      if (STG.run !== R) return;
-      const t = P();
+      if (STG.run !== run) return;
+      const t = clock();
       /* the page went to the background (another app, another tab): no frames are drawn, so finish the open at once */
       if (document.hidden) {
         while (i < steps.length) {
@@ -391,8 +395,8 @@
         end();
         return;
       }
-      if (i === 0 && t - R.t0 < (LESS_MOTION ? fin + 8 : fin * 0.62)) {
-        nf(next);
+      if (i === 0 && t - run.t0 < (LESS_MOTION ? fin + 8 : fin * 0.62)) {
+        nextFrame(next);
         return;
       } // the cover must be (all but a few px) in place before anything under it changes
       /* a phone that keeps up (the last frames came on time) takes two steps per frame; a slow one takes one */
@@ -401,7 +405,7 @@
        * the open must never hold the
        *     screen for long: then (or 1.1 s after the tap) the rest is done at once
        */
-      if ((lastT && t - lastT > 60) || t - R.t0 > 1100) {
+      if ((lastT && t - lastT > 60) || t - run.t0 > 1100) {
         mark('rest at once');
         while (i < steps.length) {
           if (!one()) return;
@@ -412,12 +416,12 @@
       lastT = t;
       if (!one()) return;
       /* two steps in one frame only on a phone that built the game view in under 6 ms (never on a slow one) */
-      if (fast >= 2 && R.goMs != null && R.goMs < 6 && i < steps.length && P() - t < 4) {
+      if (fast >= 2 && run.goMs != null && run.goMs < 6 && i < steps.length && clock() - t < 4) {
         if (!one()) return;
       }
-      if (i < steps.length) nf(next);
+      if (i < steps.length) nextFrame(next);
     };
-    nf(next);
+    nextFrame(next);
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && STG.run) {
@@ -444,7 +448,7 @@
         !STG.run &&
         !STG.wait &&
         !STG.pre &&
-        P() - touchT > 260 &&
+        clock() - touchT > 260 &&
         !document.getElementById('splash')
       );
     } catch (_) {
@@ -462,27 +466,27 @@
       if (++tries < 400) pumpT = setTimeout(pump, 300);
       return;
     }
-    const j = jobs.shift();
-    attempt(() => j());
-    if (jobs.length) pumpT = setTimeout(() => nf(pump), 0);
+    const job = jobs.shift();
+    attempt(() => job());
+    if (jobs.length) pumpT = setTimeout(() => nextFrame(pump), 0);
   }
   function warmEnd(tok) {
     if (!STG.warmOn || (tok && STG.warmOn !== tok)) return;
     const k = STG.warmOn.k;
     STG.warmOn = null;
     attempt(() => {
-      const m = document.getElementById('modal');
-      if (ui.modal === 'new-' + k && m && m.classList.contains('gnwarmm')) closeModal();
-      if (m) m.classList.remove('gnwarmm');
+      const modal = document.getElementById('modal');
+      if (ui.modal === 'new-' + k && modal && modal.classList.contains('gnwarmm')) closeModal();
+      if (modal) modal.classList.remove('gnwarmm');
     });
   }
   function sheetJob(k) {
     return () => {
-      const m = document.getElementById('modal');
-      if (!m || !G[k] || !G[k].modal) return;
+      const modal = document.getElementById('modal');
+      if (!modal || !G[k] || !G[k].modal) return;
       if (STG.pre) return;
       const tok = (STG.warmOn = { k });
-      m.classList.add('gnwarmm');
+      modal.classList.add('gnwarmm');
       ui.modal = 'new-' + k;
       try {
         renderModal();
@@ -491,41 +495,41 @@
         return;
       }
       mark('warm sheet ' + k);
-      nf(() => nf(() => nf(() => warmEnd(tok))));
+      nextFrame(() => nextFrame(() => nextFrame(() => warmEnd(tok))));
     };
   }
   function sceneJobs(k) {
-    const st = G[k].stage,
-      n = Math.max(0, Math.min(6, st.n | 0));
-    let d = null;
+    const stage = G[k].stage,
+      n = Math.max(0, Math.min(6, stage.n | 0));
+    let element = null;
     const host = () => {
-      const v = document.getElementById('view');
-      if (d && !d.isConnected && v && route.screen === 'home') v.appendChild(d);
-      return d && d.isConnected;
+      const view = document.getElementById('view');
+      if (element && !element.isConnected && view && route.screen === 'home') view.appendChild(element);
+      return element && element.isConnected;
     };
     const out = [
       () => {
         let h = '';
-        attempt(() => (h = st.warm()));
+        attempt(() => (h = stage.warm()));
         if (!h) return;
-        d = document.createElement('div');
-        d.id = 'gnwarmv';
-        d.className = 'gnkeep gnstg';
-        d.setAttribute('aria-hidden', 'true');
-        d.innerHTML = h;
-        d.querySelectorAll('[data-act]').forEach(e => e.removeAttribute('data-act'));
-        STG.warmV = d;
+        element = document.createElement('div');
+        element.id = 'gnwarmv';
+        element.className = 'gnkeep gnstg';
+        element.setAttribute('aria-hidden', 'true');
+        element.innerHTML = h;
+        element.querySelectorAll('[data-act]').forEach(e => e.removeAttribute('data-act'));
+        STG.warmV = element;
         host();
         mark('warm scene ' + k);
       },
     ];
     for (let i = 1; i <= n; i++)
       out.push(() => {
-        if (d && host()) d.classList.add('gs' + i);
+        if (element && host()) element.classList.add('gs' + i);
       });
     out.push(() => {
-      if (d) {
-        const x = d;
+      if (element) {
+        const x = element;
         setTimeout(() => {
           attempt(() => x.remove());
           if (STG.warmV === x) STG.warmV = null;
@@ -539,29 +543,29 @@
   function warmBoot() {
     attempt(() => {
       for (const k of Object.keys(G)) {
-        const st = G[k] && G[k].stage;
-        if (!st || st.off) continue;
-        if (st.warmSheet) jobs.push(sheetJob(k));
-        if (st.warm) for (const j of sceneJobs(k)) jobs.push(j);
+        const stage = G[k] && G[k].stage;
+        if (!stage || stage.off) continue;
+        if (stage.warmSheet) jobs.push(sheetJob(k));
+        if (stage.warm) for (const sceneJob of sceneJobs(k)) jobs.push(sceneJob);
       }
     });
     if (jobs.length && !pumpT) pumpT = setTimeout(pump, 20);
   }
   /* anything the player does ends a warm-up at once */
   const stop = () => {
-    touchT = P();
+    touchT = clock();
     if (STG.warmOn) warmEnd();
-    const d = STG.warmV;
-    if (d) {
+    const element = STG.warmV;
+    if (element) {
       STG.warmV = null;
-      d.remove();
+      element.remove();
     }
   };
   for (const ty of ['pointerdown', 'keydown', 'click']) addEventListener(ty, stop, true);
   addEventListener(
     'pointerup',
     () => {
-      touchT = P();
+      touchT = clock();
     },
     true,
   );

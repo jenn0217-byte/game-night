@@ -31,46 +31,46 @@ const SNK = [
   'cards',
   'over',
 ];
-Z.liveInit = function (S) {
-  const role = S.cfg.role;
-  S.net = LiveLink.start(role);
+Z.liveInit = function (state) {
+  const role = state.cfg.role;
+  state.net = LiveLink.start(role);
   const gid = ARS && ARS.gid;
   if (!gid) return;
-  LiveLink.open(S, db => {
-    S.net.my = LiveLink.doc(db.doc('live/' + gid + '_rs_' + me));
-    S.net.unsub = db.doc('live/' + gid + '_rs_' + other(me)).onSnapshot(
+  LiveLink.open(state, db => {
+    state.net.my = LiveLink.doc(db.doc('live/' + gid + '_rs_' + me));
+    state.net.unsub = db.doc('live/' + gid + '_rs_' + other(me)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
-        if (ARS && ARS.S === S && S.net) rsIn(S, d);
+        if (ARS && ARS.S === state && state.net) rsIn(state, d);
       },
       () => {},
     );
   });
-  if (!ARS.kept) rsSend(S, true); // a match that goes on speaks once it is itself again
+  if (!ARS.kept) rsSend(state, true); // a match that goes on speaks once it is itself again
 };
-function rsSend(S, force) {
-  const N = S.net;
-  if (!N || !N.my) return;
-  const n = performance.now(),
-    host = N.role === 'host';
+function rsSend(state, force) {
+  const net = state.net;
+  if (!net || !net.my) return;
+  const time = performance.now(),
+    host = net.role === 'host';
   if (!force) {
     if (host) {
-      if (n - N.last < 110) return;
-    } else if (!(N.dirty && n - N.last >= 60) && n - N.last < 1000) {
-      if (N.dirty && !N.tm)
-        N.tm = setTimeout(() => {
-          N.tm = 0;
-          rsSend(S);
+      if (time - net.last < 110) return;
+    } else if (!(net.dirty && time - net.last >= 60) && time - net.last < 1000) {
+      if (net.dirty && !net.tm)
+        net.tm = setTimeout(() => {
+          net.tm = 0;
+          rsSend(state);
         }, 65);
       return;
     }
   }
-  N.last = n;
-  N.dirty = 0;
+  net.last = time;
+  net.dirty = 0;
   let body;
   if (host) {
-    S.aimN = [0, 1].map(t => {
-      const A = Z.aimInfo(S, t);
+    state.aimN = [0, 1].map(t => {
+      const A = Z.aimInfo(state, t);
       return A
         ? {
             ux: +A.ux.toFixed(3),
@@ -86,105 +86,105 @@ function rsSend(S, force) {
         : null;
     });
     const Zs = {};
-    SNK.forEach(k => (Zs[k] = S[k]));
-    Zs.go = N.goAt ? Math.max(0, N.goAt - n) : 0;
-    Zs.cam = S.cam;
+    SNK.forEach(k => (Zs[k] = state[k]));
+    Zs.go = net.goAt ? Math.max(0, net.goAt - time) : 0;
+    Zs.cam = state.cam;
     body = {
       rs: 1,
       host: 1,
-      on: S.ph === 'lobby' ? 0 : 1,
+      on: state.ph === 'lobby' ? 0 : 1,
       at: now(),
-      kit: S.M.my.kit,
+      kit: state.M.my.kit,
       s: JSON.stringify(Zs, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)),
     };
-  } else body = { rs: 1, host: 0, sid: N.sid, at: now(), kit: KITK.get().k, acts: JSON.stringify(N.out) };
-  attempt(() => N.my.set(body).catch(() => {}));
+  } else body = { rs: 1, host: 0, sid: net.sid, at: now(), kit: KITK.get().k, acts: JSON.stringify(net.out) };
+  attempt(() => net.my.set(body).catch(() => {}));
 }
-function rsIn(S, d) {
-  const N = S.net;
-  if (!d || !d.rs) return;
-  const fresh = !d.bye && Math.abs(now() - d.at) < 8000;
-  if (N.role === 'host') {
-    if (d.host) {
-      if (fresh && LiveLink.givesWay(S.ph === 'lobby', d)) {
-        N.role = 'guest';
-        S.cfg.role = 'guest';
-        S.me = 1;
-        S.wx = null;
-        N.last = 0;
-        rsSend(S, true);
-        attempt(() => rsApply(S, JSON.parse(d.s)));
+function rsIn(state, packet) {
+  const net = state.net;
+  if (!packet || !packet.rs) return;
+  const fresh = !packet.bye && Math.abs(now() - packet.at) < 8000;
+  if (net.role === 'host') {
+    if (packet.host) {
+      if (fresh && LiveLink.givesWay(state.ph === 'lobby', packet)) {
+        net.role = 'guest';
+        state.cfg.role = 'guest';
+        state.me = 1;
+        state.wx = null;
+        net.last = 0;
+        rsSend(state, true);
+        attempt(() => rsApply(state, JSON.parse(packet.s)));
       }
       return;
     }
-    if (d.bye) {
-      N.gone = 1;
+    if (packet.bye) {
+      net.gone = 1;
       return;
     }
     if (!fresh) return;
-    N.ot = performance.now();
-    N.gone = 0;
-    if (S.ph === 'lobby' && d.kit != null) {
-      let k = d.kit;
-      if (k === S.M.my.kit) k = (k + 1) % KITS.length;
-      S.M.op.kit = k;
-      S.P.forEach(p => {
-        if (p.t === 1) p.kit = KITS[k];
+    net.ot = performance.now();
+    net.gone = 0;
+    if (state.ph === 'lobby' && packet.kit != null) {
+      let kit = packet.kit;
+      if (kit === state.M.my.kit) kit = (kit + 1) % KITS.length;
+      state.M.op.kit = kit;
+      state.P.forEach(p => {
+        if (p.t === 1) p.kit = KITS[kit];
       });
     }
     let acts = [];
-    attempt(() => (acts = JSON.parse(d.acts || '[]')));
-    LiveLink.meet(N, d, acts);
-    if (S.ph === 'lobby' || S.ph === 'count') {
-      acts.forEach(a => {
-        if (a.n > N.seen) N.seen = a.n;
+    attempt(() => (acts = JSON.parse(packet.acts || '[]')));
+    LiveLink.meet(net, packet, acts);
+    if (state.ph === 'lobby' || state.ph === 'count') {
+      acts.forEach(act => {
+        if (act.n > net.seen) net.seen = act.n;
       });
       return;
     }
-    acts.forEach(a => {
-      if (a.n <= N.seen) return;
-      N.seen = a.n;
-      if (S.over) return;
-      const b = { bx: a.x, by: a.y };
-      if (S.ph === 'pen' && a.k === 'u' && S.pen && S.pen.t === 1) return Z.penUp(S, 1, b);
-      if (S.ph === 'pen' && a.k === 'm' && S.in[1].pd) {
-        S.in[1].pc = b;
+    acts.forEach(act => {
+      if (act.n <= net.seen) return;
+      net.seen = act.n;
+      if (state.over) return;
+      const b = { bx: act.x, by: act.y };
+      if (state.ph === 'pen' && act.k === 'u' && state.pen && state.pen.t === 1) return Z.penUp(state, 1, b);
+      if (state.ph === 'pen' && act.k === 'm' && state.in[1].pd) {
+        state.in[1].pc = b;
         return;
       }
-      if (S.ph === 'pen' && a.k === 'd' && S.pen && S.pen.t !== 1 && a.Y != null) {
-        if (S.pen.dv == null) {
-          S.pen.dv = a.Y < MID - 1.2 ? -1 : a.Y > MID + 1.2 ? 1 : 0;
+      if (state.ph === 'pen' && act.k === 'd' && state.pen && state.pen.t !== 1 && act.Y != null) {
+        if (state.pen.dv == null) {
+          state.pen.dv = act.Y < MID - 1.2 ? -1 : act.Y > MID + 1.2 ? 1 : 0;
         }
         return;
       }
-      Z.hIn(S, 1, a.k, b, a.rt, { X: a.X, Y: a.Y });
+      Z.hIn(state, 1, act.k, b, act.rt, { X: act.X, Y: act.Y });
     });
     return;
   }
-  if (!d.host) return;
-  if (d.bye) {
-    if (d.s && !S.final) attempt(() => rsApply(S, JSON.parse(d.s)));
-    LiveLink.finish(S);
-    N.gone = 1;
+  if (!packet.host) return;
+  if (packet.bye) {
+    if (packet.s && !state.final) attempt(() => rsApply(state, JSON.parse(packet.s)));
+    LiveLink.finish(state);
+    net.gone = 1;
     return;
   }
-  if (!fresh || !d.s) return;
-  N.ot = performance.now();
-  N.gone = 0;
+  if (!fresh || !packet.s) return;
+  net.ot = performance.now();
+  net.gone = 0;
   let z;
   try {
-    z = JSON.parse(d.s);
+    z = JSON.parse(packet.s);
   } catch (_) {
     return;
   }
-  rsApply(S, z);
+  rsApply(state, z);
 }
-function rsApply(S, z) {
-  const N = S.net,
-    old = S.P || [];
-  N.go = z.go;
-  S.camT = z.cam;
-  const ov = z.over;
+function rsApply(state, z) {
+  const net = state.net,
+    old = state.P || [];
+  net.go = z.go;
+  state.camT = z.cam;
+  const over = z.over;
   delete z.cam;
   delete z.go;
   delete z.over;
@@ -197,29 +197,29 @@ function rsApply(S, z) {
       q.y = o.y;
     }
   });
-  const ob = S.ball;
-  Object.assign(S, z);
-  S.me = 1;
-  S.hum = [1, 1];
-  if (ob && S.ball && hyp(ob.x - S.ball.x, ob.y - S.ball.y) < 5) {
-    S.ball._tx = S.ball.x;
-    S.ball._ty = S.ball.y;
-    S.ball.x = ob.x;
-    S.ball.y = ob.y;
+  const ball = state.ball;
+  Object.assign(state, z);
+  state.me = 1;
+  state.hum = [1, 1];
+  if (ball && state.ball && hyp(ball.x - state.ball.x, ball.y - state.ball.y) < 5) {
+    state.ball._tx = state.ball.x;
+    state.ball._ty = state.ball.y;
+    state.ball.x = ball.x;
+    state.ball.y = ball.y;
   }
-  if (!S.cam || Math.abs(S.cam.x - S.camT.x) > 30) S.cam = Object.assign({}, S.camT);
-  if (ov && S.final)
+  if (!state.cam || Math.abs(state.cam.x - state.camT.x) > 30) state.cam = Object.assign({}, state.camT);
+  if (over && state.final)
     setTimeout(() => {
-      if (ARS && ARS.S === S) S.over = true;
+      if (ARS && ARS.S === state) state.over = true;
     }, 800);
 }
-Z.gEv = function (S, k, b) {
-  const N = S.net;
-  if (!N) return;
-  if (S.ph === 'lobby' || S.ph === 'count') return;
-  const w = this.toW(S, b),
+Z.gEv = function (state, k, b) {
+  const net = state.net;
+  if (!net) return;
+  if (state.ph === 'lobby' || state.ph === 'count') return;
+  const w = this.toW(state, b),
     e = {
-      n: ++N.seq,
+      n: ++net.seq,
       k,
       x: +b.bx.toFixed(1),
       y: +b.by.toFixed(1),
@@ -227,134 +227,138 @@ Z.gEv = function (S, k, b) {
       Y: +w.Y.toFixed(2),
       rt: +(performance.now() / 1000).toFixed(3),
     };
-  const Ls = N.out[N.out.length - 1];
-  if (k === 'm' && Ls && Ls.k === 'm' && !N.sentM) N.out[N.out.length - 1] = e;
-  else N.out.push(e);
-  N.sentM = 0;
-  if (N.out.length > 40) N.out.splice(0, N.out.length - 40);
-  N.dirty = 1;
+  const Ls = net.out[net.out.length - 1];
+  if (k === 'm' && Ls && Ls.k === 'm' && !net.sentM) net.out[net.out.length - 1] = e;
+  else net.out.push(e);
+  net.sentM = 0;
+  if (net.out.length > 40) net.out.splice(0, net.out.length - 40);
+  net.dirty = 1;
   // draw our own aim right away
-  if (k === 'd') N.dn = b;
-  if (k === 'm' && N.dn) N.cur = b;
+  if (k === 'd') net.dn = b;
+  if (k === 'm' && net.dn) net.cur = b;
   if (k === 'u') {
-    N.dn = null;
-    N.cur = null;
+    net.dn = null;
+    net.cur = null;
   }
-  rsSend(S);
+  rsSend(state);
 };
-function gStep(S, dt) {
+function gStep(state, dt) {
   const k = Math.min(1, dt * 14);
-  (S.P || []).forEach(p => {
+  (state.P || []).forEach(p => {
     if (p._tx == null) return;
     p.x += (p._tx - p.x) * k;
     p.y += (p._ty - p.y) * k;
   });
-  const B = S.ball;
-  if (B && B._tx != null) {
-    B.x += (B._tx - B.x) * k;
-    B.y += (B._ty - B.y) * k;
+  const ball = state.ball;
+  if (ball && ball._tx != null) {
+    ball.x += (ball._tx - ball.x) * k;
+    ball.y += (ball._ty - ball.y) * k;
   }
-  if (S.camT && S.cam) {
-    S.cam.x += (S.camT.x - S.cam.x) * k;
-    S.cam.y += (S.camT.y - S.cam.y) * k;
+  if (state.camT && state.cam) {
+    state.cam.x += (state.camT.x - state.cam.x) * k;
+    state.cam.y += (state.camT.y - state.cam.y) * k;
   }
 }
 
-Z.step = function (S, dt) {
-  if (!S.live) return Z.stepMatch(S, dt);
-  const N = S.net;
-  if (!N) {
-    return Z.stepMatch(S, dt);
+Z.step = function (state, dt) {
+  if (!state.live) return Z.stepMatch(state, dt);
+  const net = state.net;
+  if (!net) {
+    return Z.stepMatch(state, dt);
   }
-  if (N.role === 'guest') {
-    gStep(S, dt);
-    rsSend(S);
+  if (net.role === 'guest') {
+    gStep(state, dt);
+    rsSend(state);
     return;
   }
-  const n = performance.now();
-  if (S.ph === 'lobby') {
-    if (N.ot && n - N.ot < 4000 && !N.gone) {
-      S.ph = 'count';
-      N.goAt = n + 3000;
+  const now = performance.now();
+  if (state.ph === 'lobby') {
+    if (net.ot && now - net.ot < 4000 && !net.gone) {
+      state.ph = 'count';
+      net.goAt = now + 3000;
     }
-    rsSend(S);
+    rsSend(state);
     return;
   }
-  if (S.ph === 'count') {
-    if (n >= N.goAt) {
-      N.goAt = 0;
-      this.nextChance(S);
+  if (state.ph === 'count') {
+    if (now >= net.goAt) {
+      net.goAt = 0;
+      this.nextChance(state);
     }
-    rsSend(S);
+    rsSend(state);
     return;
   }
-  if (LiveLink.silent(N) && !S.final) {
-    rsSend(S);
+  if (LiveLink.silent(net) && !state.final) {
+    rsSend(state);
     return;
   }
-  Z.stepMatch(S, dt);
-  rsSend(S, !!S.over || !!S.final);
+  Z.stepMatch(state, dt);
+  rsSend(state, !!state.over || !!state.final);
 };
 /* penalties: the kicker's drag is read on up */
-Z.hIn = function (S, t, k, b, rt, wp) {
-  if (S.ph === 'pen' && S.pen) {
-    if (k === 'u' && S.pen.t === t) return this.penUp(S, t, b);
-    if (k === 'm' && S.in[t].pd) {
-      S.in[t].pc = b;
+Z.hIn = function (state, t, k, b, rt, wp) {
+  if (state.ph === 'pen' && state.pen) {
+    if (k === 'u' && state.pen.t === t) return this.penUp(state, t, b);
+    if (k === 'm' && state.in[t].pd) {
+      state.in[t].pc = b;
       return;
     }
   }
-  return Z.fingerIn(S, t, k, b, rt, wp);
+  return Z.fingerIn(state, t, k, b, rt, wp);
 };
 
 /* the guest draws its own drag right away (the host's copy arrives a moment later) */
 
-Z.aimInfo = function (S, t) {
-  if (S.net && S.net.role === 'guest') {
-    if (t !== S.me) return null;
-    const N = S.net;
-    if (!N.dn || !N.cur || !this.hasBall(S, t)) return null;
-    const I = { d: N.dn, c: N.cur };
-    const sv = S.in[t];
-    S.in[t] = I;
-    const r = Z.aimHere(S, t);
-    S.in[t] = sv;
+Z.aimInfo = function (state, t) {
+  if (state.net && state.net.role === 'guest') {
+    if (t !== state.me) return null;
+    const net = state.net;
+    if (!net.dn || !net.cur || !this.hasBall(state, t)) return null;
+    const I = { d: net.dn, c: net.cur };
+    const sv = state.in[t];
+    state.in[t] = I;
+    const r = Z.aimHere(state, t);
+    state.in[t] = sv;
     return r;
   }
-  return Z.aimHere(S, t);
+  return Z.aimHere(state, t);
 };
 
-function rsStop(S) {
-  const N = S && S.net;
-  if (!N) return;
-  attempt(() => N.unsub?.());
-  attempt(() => N.my && N.my.bye({ rs: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
-  S.net = null;
+function rsStop(state) {
+  const net = state && state.net;
+  if (!net) return;
+  attempt(() => net.unsub?.());
+  attempt(() => net.my && net.my.bye({ rs: 1, host: net.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {}));
+  state.net = null;
 }
 /* lost connection */
 
-Z.draw = function (c, S, t) {
-  Z.drawMatch(c, S, t);
-  const N = S.net;
-  if (!S.live || !N || S.final) return;
-  const n = performance.now();
-  if ((N.gone || (N.ot && n - N.ot > LiveLink.SILENT_MS)) && S.ph !== 'lobby') {
-    const G = geo(S);
-    c.save();
-    if (G.rot) {
-      c.translate(100, 0);
-      c.rotate(Math.PI / 2);
-    } else c.scale(G.k, G.k);
-    c.fillStyle = 'rgba(0,0,0,.6)';
-    c.fillRect(0, 40, G.W, 20);
-    c.fillStyle = '#fff';
-    c.font = '4px PS2P';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(N.gone ? `${String(nameOf(other(me))).toUpperCase()} LEFT THE GAME` : 'LOST CONNECTION...', G.W / 2, 48);
-    c.font = '2.6px PS2P';
-    c.fillText(N.gone ? 'Tap the menu button to leave' : 'Waiting for their phone', G.W / 2, 54.5);
-    c.restore();
+Z.draw = function (ctx, state, t) {
+  Z.drawMatch(ctx, state, t);
+  const net = state.net;
+  if (!state.live || !net || state.final) return;
+  const now = performance.now();
+  if ((net.gone || (net.ot && now - net.ot > LiveLink.SILENT_MS)) && state.ph !== 'lobby') {
+    const geometry = geo(state);
+    ctx.save();
+    if (geometry.rot) {
+      ctx.translate(100, 0);
+      ctx.rotate(Math.PI / 2);
+    } else ctx.scale(geometry.k, geometry.k);
+    ctx.fillStyle = 'rgba(0,0,0,.6)';
+    ctx.fillRect(0, 40, geometry.W, 20);
+    ctx.fillStyle = '#fff';
+    ctx.font = '4px PS2P';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      net.gone ? `${String(nameOf(other(me))).toUpperCase()} LEFT THE GAME` : 'LOST CONNECTION...',
+      geometry.W / 2,
+      48,
+    );
+    ctx.font = '2.6px PS2P';
+    ctx.fillText(net.gone ? 'Tap the menu button to leave' : 'Waiting for their phone', geometry.W / 2, 54.5);
+    ctx.restore();
   }
 };
 

@@ -788,36 +788,37 @@ const XW_MINI = [
 // game in progress. Games from before December 29, 2026 say 1 and had 22.
 function xwMini(seed, mini) {
   const rows = XW_MINI[seed % (mini > 1 ? mini : 22)],
-    R = rows.length,
-    Cn = rows[0].length,
+    rowCount = rows.length,
+    count = rows[0].length,
     sol = {},
     words = [];
-  for (let r = 0; r < R; r++) for (let c = 0; c < Cn; c++) if (rows[r][c] !== '#') sol[r * Cn + c] = rows[r][c];
-  for (let r = 0; r < R; r++) {
+  for (let r = 0; r < rowCount; r++)
+    for (let c = 0; c < count; c++) if (rows[r][c] !== '#') sol[r * count + c] = rows[r][c];
+  for (let r = 0; r < rowCount; r++) {
     let c = 0;
-    while (c < Cn) {
+    while (c < count) {
       if (rows[r][c] === '#') {
         c++;
         continue;
       }
       const s = c;
-      while (c < Cn && rows[r][c] !== '#') c++;
+      while (c < count && rows[r][c] !== '#') c++;
       if (c - s >= 2) {
         const w = rows[r].slice(s, c);
         words.push({ w, cl: XW_CL[w] || w, r, c: s, d: 0 });
       }
     }
   }
-  for (let c = 0; c < Cn; c++) {
+  for (let c = 0; c < count; c++) {
     let r = 0;
-    while (r < R) {
+    while (r < rowCount) {
       if (rows[r][c] === '#') {
         r++;
         continue;
       }
       const s = r;
       let w = '';
-      while (r < R && rows[r][c] !== '#') {
+      while (r < rowCount && rows[r][c] !== '#') {
         w += rows[r][c];
         r++;
       }
@@ -825,7 +826,7 @@ function xwMini(seed, mini) {
     }
   }
   const starts = {};
-  words.forEach(w => (starts[w.r * Cn + w.c] = 1));
+  words.forEach(word => (starts[word.r * count + word.c] = 1));
   let n = 0;
   const num = {};
   Object.keys(sol)
@@ -834,8 +835,8 @@ function xwMini(seed, mini) {
     .forEach(i => {
       if (starts[i]) num[i] = ++n;
     });
-  words.forEach(w => (w.n = num[w.r * Cn + w.c]));
-  return { theme: 'The Mini', rows: R, cols: Cn, sol, words };
+  words.forEach(word => (word.n = num[word.r * count + word.c]));
+  return { theme: 'The Mini', rows: rowCount, cols: count, sol, words };
 }
 function xwBuild(seed, mini) {
   if (mini) return xwMini(seed, mini);
@@ -846,28 +847,28 @@ function xwBuild(seed, mini) {
       .sort(() => rnd() - 0.5)
       .slice(0, 9)
       .sort((a, b) => b[0].length - a[0].length);
-  const N = 13,
+  const size = 13,
     grid = {},
     placed = [],
-    at = (r, c) => grid[r + ',' + c];
+    letterAt = (r, c) => grid[r + ',' + c];
   const fits = (w, r, c, d) => {
     let cross = 0;
     for (let i = 0; i < w.length; i++) {
       const rr = r + (d ? i : 0),
         cc = c + (d ? 0 : i);
-      if (rr < 0 || cc < 0 || rr >= N || cc >= N) return -1;
-      const g = at(rr, cc);
-      if (g && g !== w[i]) return -1;
-      if (g) cross++;
+      if (rr < 0 || cc < 0 || rr >= size || cc >= size) return -1;
+      const letter = letterAt(rr, cc);
+      if (letter && letter !== w[i]) return -1;
+      if (letter) cross++;
       else {
         // no side-by-side neighbors
-        const n1 = d ? at(rr, cc - 1) : at(rr - 1, cc),
-          n2 = d ? at(rr, cc + 1) : at(rr + 1, cc);
+        const n1 = d ? letterAt(rr, cc - 1) : letterAt(rr - 1, cc),
+          n2 = d ? letterAt(rr, cc + 1) : letterAt(rr + 1, cc);
         if (n1 || n2) return -1;
       }
     }
-    const b = d ? at(r - 1, c) : at(r, c - 1),
-      e = d ? at(r + w.length, c) : at(r, c + w.length);
+    const b = d ? letterAt(r - 1, c) : letterAt(r, c - 1),
+      e = d ? letterAt(r + w.length, c) : letterAt(r, c + w.length);
     if (b || e) return -1;
     return cross;
   };
@@ -875,7 +876,7 @@ function xwBuild(seed, mini) {
     for (let i = 0; i < w.length; i++) grid[r + (d ? i : 0) + ',' + (c + (d ? 0 : i))] = w[i];
     placed.push({ w, cl, r, c, d });
   };
-  put(ws[0][0], ws[0][1], 6, Math.floor((N - ws[0][0].length) / 2), 0);
+  put(ws[0][0], ws[0][1], 6, Math.floor((size - ws[0][0].length) / 2), 0);
   for (const [w, cl] of ws.slice(1)) {
     let best = null;
     for (const p of placed)
@@ -891,29 +892,29 @@ function xwBuild(seed, mini) {
     if (best) put(w, cl, best.r, best.c, best.d);
   }
   // crop to the used area
-  let r0 = N,
-    c0 = N,
+  let minRow = size,
+    minColumn = size,
     r1 = 0,
     c1 = 0;
   Object.keys(grid).forEach(k => {
     const [r, c] = k.split(',').map(Number);
-    r0 = Math.min(r0, r);
-    c0 = Math.min(c0, c);
+    minRow = Math.min(minRow, r);
+    minColumn = Math.min(minColumn, c);
     r1 = Math.max(r1, r);
     c1 = Math.max(c1, c);
   });
-  const rows = r1 - r0 + 1,
-    cols = c1 - c0 + 1,
+  const rows = r1 - minRow + 1,
+    cols = c1 - minColumn + 1,
     sol = {};
   Object.entries(grid).forEach(([k, v]) => {
     const [r, c] = k.split(',').map(Number);
-    sol[(r - r0) * cols + (c - c0)] = v;
+    sol[(r - minRow) * cols + (c - minColumn)] = v;
   });
-  const words = placed.map(p => ({ ...p, r: p.r - r0, c: p.c - c0 }));
+  const words = placed.map(p => ({ ...p, r: p.r - minRow, c: p.c - minColumn }));
   // numbering like a real crossword
   const starts = {};
-  words.forEach(w => {
-    const i = w.r * cols + w.c;
+  words.forEach(word => {
+    const i = word.r * cols + word.c;
     starts[i] = 1;
   });
   let n = 0;
@@ -924,34 +925,34 @@ function xwBuild(seed, mini) {
     .forEach(i => {
       if (starts[i]) num[i] = ++n;
     });
-  words.forEach(w => (w.n = num[w.r * cols + w.c]));
+  words.forEach(word => (word.n = num[word.r * cols + word.c]));
   return { theme: pk[0], rows, cols, sol, words };
 }
 function xwCells(w, cols) {
   return Array.from({ length: w.w.length }, (_, i) => (w.r + (w.d ? i : 0)) * cols + w.c + (w.d ? 0 : i));
 }
 /* the word being filled in: the one tapped, or the first one that still has a gap */
-function xwSelected(g, words, cols) {
-  if (ui.g.xwSel && ui.g.xwSel.id === g.id) return ui.g.xwSel;
+function xwSelected(game, words, cols) {
+  if (ui.g.xwSel && ui.g.xwSel.id === game.id) return ui.g.xwSel;
   const w = Math.max(
     0,
-    words.findIndex(x => xwCells(x, cols).some(i => !g['x' + i])),
+    words.findIndex(word => xwCells(word, cols).some(i => !game['x' + i])),
   );
-  return (ui.g.xwSel = { id: g.id, w, k: xwGap(g, xwCells(words[w], cols), 0) });
+  return (ui.g.xwSel = { id: game.id, w, k: xwGap(game, xwCells(words[w], cols), 0) });
 }
 /* the first empty square from place k on, else k itself */
-function xwGap(g, cells, k) {
-  const gap = cells.findIndex((i, n) => n >= k && !g['x' + i]);
+function xwGap(game, cells, k) {
+  const gap = cells.findIndex((cell, n) => n >= k && !game['x' + cell]);
   return gap < 0 ? Math.min(k, cells.length - 1) : gap;
 }
 /* the next (step 1) or previous (step -1) word, passing over full ones while any has a gap */
-function xwStep(g, words, cols, from, step) {
-  const open = words.map(w => xwCells(w, cols).some(i => !g['x' + i])),
+function xwStep(game, words, cols, from, step) {
+  const open = words.map(word => xwCells(word, cols).some(i => !game['x' + i])),
     any = open.some((o, k) => o && k !== from);
   let w = from;
   do w = (w + step + words.length) % words.length;
   while (any && !open[w]);
-  return { id: g.id, w, k: xwGap(g, xwCells(words[w], cols), 0) };
+  return { id: game.id, w, k: xwGap(game, xwCells(words[w], cols), 0) };
 }
 G.xword = {
   title: 'Crossword',
@@ -959,33 +960,33 @@ G.xword = {
   async start() {
     await create(base('xword', { seed: Math.floor(Math.random() * 2147483646) + 1, t0: now(), mini: XW_MINI.length }));
   },
-  myMove: g => false,
-  sub: g => {
-    const P = xwBuild(g.seed, g.mini),
-      filled = Object.keys(P.sol).filter(i => g['x' + i]).length;
+  myMove: game => false,
+  sub: game => {
+    const P = xwBuild(game.seed, game.mini),
+      filled = Object.keys(P.sol).filter(i => game['x' + i]).length;
     return `${P.theme} · ${filled} of ${Object.keys(P.sol).length} letters`;
   },
-  view(g) {
-    const P = xwBuild(g.seed, g.mini),
+  view(game) {
+    const P = xwBuild(game.seed, game.mini),
       { rows, cols, sol, words } = P,
       opp = other(me);
-    const done = g.status === 'done',
-      sel = done ? null : xwSelected(g, words, cols);
+    const done = game.status === 'done',
+      sel = done ? null : xwSelected(game, words, cols);
     this.at = sel;
     const cur = sel ? words[sel.w] : null,
       cells = cur ? xwCells(cur, cols) : [],
-      bad = ui.g.xwBad && ui.g.xwBad.id === g.id ? ui.g.xwBad.set : new Set();
+      bad = ui.g.xwBad && ui.g.xwBad.id === game.id ? ui.g.xwBad.set : new Set();
     let grid = '';
     const num = {};
-    words.forEach(w => {
-      num[w.r * cols + w.c] = w.n;
+    words.forEach(word => {
+      num[word.r * cols + word.c] = word.n;
     });
     for (let i = 0; i < rows * cols; i++) {
       if (sol[i] == null) {
         grid += '<i class="xwb"></i>';
         continue;
       }
-      const v = g['x' + i],
+      const v = game['x' + i],
         own = v ? v.slice(1) : '';
       grid += `<button class="xwc${cells.includes(i) ? ' on' : ''}${sel && cells[sel.k] === i ? ' at' : ''}${own ? ' ' + own : ''}${bad.has(i) ? ' bad' : ''}${done ? ' ok' : ''}" style="--n:${Math.floor(i / cols) + (i % cols)}" data-act="xword-cell" data-i="${i}" ${done ? 'disabled' : ''}>${num[i] ? `<small>${num[i]}</small>` : ''}${v ? v[0] : ''}</button>`;
     }
@@ -994,116 +995,121 @@ G.xword = {
       : '';
     const list = d =>
       words
-        .map((w, k) =>
-          w.d === d
-            ? `<button class="xwli${sel && sel.w === k ? ' on' : ''}${xwCells(w, cols).every(i => g['x' + i]) ? ' fill' : ''}" data-act="xword-clue" data-w="${k}"><b>${w.n}</b> ${esc(w.cl)}</button>`
+        .map((word, k) =>
+          word.d === d
+            ? `<button class="xwli${sel && sel.w === k ? ' on' : ''}${xwCells(word, cols).every(i => game['x' + i]) ? ' fill' : ''}" data-act="xword-clue" data-w="${k}"><b>${word.n}</b> ${esc(word.cl)}</button>`
             : '',
         )
         .join('');
-    const filled = Object.keys(sol).filter(i => g['x' + i]).length,
+    const filled = Object.keys(sol).filter(i => game['x' + i]).length,
       tot = Object.keys(sol).length;
     const kb = done
-      ? `<div class="tfoot">${wgAgain(g, '<button class="btn" data-act="xword-again">New crossword</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
+      ? `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="xword-again">New crossword</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
       : kbd('xword-k', () => ({}), { enter: 'xword-check', del: 'xword-del' }).replace('>ENTER<', '>CHECK<');
-    const mine = Object.keys(sol).filter(i => (g['x' + i] || '').slice(1) === me).length,
-      theirs = Object.keys(sol).filter(i => (g['x' + i] || '').slice(1) === opp).length;
-    return `${head('Crossword')}<div class="tsc xwsc"><div class="thud">${tttAv(me, 'You', '', false, `<span class="bgnear">${mine} letters</span>`)}<div class="tmid"><span class="tcap ${done ? 'win' : ''}">${done ? 'SOLVED TOGETHER!' : esc(P.theme.toUpperCase())}</span><small class="tnote">${filled} of ${tot} letters${done && g.t1 ? ` · ${Math.round((g.t1 - g.t0) / 60000)} min` : ''}</small></div>${tttAv(opp, nm(opp), '', false, `<span class="bgnear">${theirs} letters</span>`)}</div>
+    const mine = Object.keys(sol).filter(i => (game['x' + i] || '').slice(1) === me).length,
+      theirs = Object.keys(sol).filter(i => (game['x' + i] || '').slice(1) === opp).length;
+    return `${head('Crossword')}<div class="tsc xwsc"><div class="thud">${tttAv(me, 'You', '', false, `<span class="bgnear">${mine} letters</span>`)}<div class="tmid"><span class="tcap ${done ? 'win' : ''}">${done ? 'SOLVED TOGETHER!' : esc(P.theme.toUpperCase())}</span><small class="tnote">${filled} of ${tot} letters${done && game.t1 ? ` · ${Math.round((game.t1 - game.t0) / 60000)} min` : ''}</small></div>${tttAv(opp, nm(opp), '', false, `<span class="bgnear">${theirs} letters</span>`)}</div>
       <div class="xwgrid" style="--c:${cols};--r:${rows}">${grid}</div>${done ? '' : clue}${done ? '' : `<details class="xwall"><summary>All clues</summary><div><h4>Across</h4>${list(0)}<h4>Down</h4>${list(1)}</div></details>`}<div class="wgw xwkb">${kb}</div></div>`;
   },
-  after(g) {
-    wgRmToast(g);
-    const sc = document.querySelector('#view .tsc.xwsc');
-    if (sc) {
-      const vv = window.visualViewport,
-        vh = vv ? vv.height : innerHeight,
-        top = sc.getBoundingClientRect().top,
+  after(game) {
+    wgRmToast(game);
+    const element = document.querySelector('#view .tsc.xwsc');
+    if (element) {
+      const viewport = window.visualViewport,
+        vh = viewport ? viewport.height : innerHeight,
+        top = element.getBoundingClientRect().top,
         pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-      sc.style.minHeight = Math.max(300, Math.floor(vh - top - pb)) + 'px';
+      element.style.minHeight = Math.max(300, Math.floor(vh - top - pb)) + 'px';
     }
-    const P = xwBuild(g.seed, g.mini);
-    const open = Object.keys(P.sol).some(i => !g['x' + i]);
+    const P = xwBuild(game.seed, game.mini);
+    const open = Object.keys(P.sol).some(i => !game['x' + i]);
     if (open) ui.g.xwFull = 0;
     else if (
-      g.status === 'active' &&
-      ui.g.xwFull !== g.id &&
-      Object.entries(P.sol).some(([i, l]) => g['x' + i][0] !== l)
+      game.status === 'active' &&
+      ui.g.xwFull !== game.id &&
+      Object.entries(P.sol).some(([i, l]) => game['x' + i][0] !== l)
     ) {
-      ui.g.xwFull = g.id;
+      ui.g.xwFull = game.id;
       toast('So close! Tap Check to see which letters to fix');
     }
-    if (g.status === 'active' && Object.entries(P.sol).every(([i, l]) => (g['x' + i] || '')[0] === l) && !ui.g.xwFin) {
+    if (
+      game.status === 'active' &&
+      Object.entries(P.sol).every(([i, l]) => (game['x' + i] || '')[0] === l) &&
+      !ui.g.xwFin
+    ) {
       ui.g.xwFin = 1;
       throwConfetti(80);
       playSound('win');
-      store.update(g.id, { status: 'done', winner: 'tie', t1: now() }).finally(() => {
+      store.update(game.id, { status: 'done', winner: 'tie', t1: now() }).finally(() => {
         ui.g.xwFin = 0;
       });
     }
   },
-  async act(a, t, g) {
-    if (a === 'xword-start') return this.start();
-    if (!g) return;
-    if (a === 'xword-again') {
-      await wgRematch(g, () => this.start());
+  async act(action, element, game) {
+    if (action === 'xword-start') return this.start();
+    if (!game) return;
+    if (action === 'xword-again') {
+      await wgRematch(game, () => this.start());
       return;
     }
-    if (g.status !== 'active') return;
-    const P = xwBuild(g.seed, g.mini),
+    if (game.status !== 'active') return;
+    const P = xwBuild(game.seed, game.mini),
       { cols, words } = P;
-    const sel = xwSelected(g, words, cols);
-    if (a === 'xword-step') {
-      ui.g.xwSel = xwStep(g, words, cols, sel.w, +t.dataset.by);
+    const sel = xwSelected(game, words, cols);
+    if (action === 'xword-step') {
+      ui.g.xwSel = xwStep(game, words, cols, sel.w, +element.dataset.by);
       render();
       return;
     }
-    if (a === 'xword-cell') {
-      const i = +t.dataset.i;
-      const ws = words.map((w, k) => ({ k, cs: xwCells(w, cols) })).filter(o => o.cs.includes(i));
+    if (action === 'xword-cell') {
+      const i = +element.dataset.i;
+      const ws = words.map((word, k) => ({ k, cs: xwCells(word, cols) })).filter(o => o.cs.includes(i));
       if (!ws.length) return;
       let pick = ws[0];
       if (sel && ws.length > 1 && ws.some(o => o.k === sel.w) && xwCells(words[sel.w], cols)[sel.k] === i)
         pick = ws.find(o => o.k !== sel.w) || ws[0];
       else if (sel && ws.some(o => o.k === sel.w)) pick = ws.find(o => o.k === sel.w);
-      ui.g.xwSel = { id: g.id, w: pick.k, k: pick.cs.indexOf(i) };
+      ui.g.xwSel = { id: game.id, w: pick.k, k: pick.cs.indexOf(i) };
       render();
       return;
     }
-    if (a === 'xword-clue') {
-      const k = +t.dataset.w,
+    if (action === 'xword-clue') {
+      const k = +element.dataset.w,
         cs = xwCells(words[k], cols);
-      ui.g.xwSel = { id: g.id, w: k, k: xwGap(g, cs, 0) };
-      const d = t.closest('details');
+      ui.g.xwSel = { id: game.id, w: k, k: xwGap(game, cs, 0) };
+      const d = element.closest('details');
       if (d) d.open = false;
       render();
       return;
     }
-    const cs = xwCells(words[sel.w], cols);
-    if (a === 'xword-k') {
-      const i = cs[sel.k];
+    const cells = xwCells(words[sel.w], cols);
+    if (action === 'xword-k') {
+      const cell = cells[sel.k];
       ui.g.xwBad = null;
-      const after = { ...g, ['x' + i]: t.dataset.l + me };
-      if (cs.every(c => after['x' + c]) && !g['x' + i]) ui.g.xwSel = xwStep(after, words, cols, sel.w, 1);
-      else sel.k = xwGap(after, cs, Math.min(cs.length - 1, sel.k + 1));
+      const after = { ...game, ['x' + cell]: element.dataset.l + me };
+      if (cells.every(cell => after['x' + cell]) && !game['x' + cell])
+        ui.g.xwSel = xwStep(after, words, cols, sel.w, 1);
+      else sel.k = xwGap(after, cells, Math.min(cells.length - 1, sel.k + 1));
       playEffect('tick', { pitch: 1.2, vol: 0.5 });
-      await store.update(g.id, { ['x' + i]: t.dataset.l + me });
+      await store.update(game.id, { ['x' + cell]: element.dataset.l + me });
       return;
     }
-    if (a === 'xword-del') {
-      let i = cs[sel.k];
-      if (!g['x' + i] && sel.k > 0) {
+    if (action === 'xword-del') {
+      let cell = cells[sel.k];
+      if (!game['x' + cell] && sel.k > 0) {
         sel.k--;
-        i = cs[sel.k];
+        cell = cells[sel.k];
       }
-      await store.update(g.id, { ['x' + i]: '' });
+      await store.update(game.id, { ['x' + cell]: '' });
       return;
     }
-    if (a === 'xword-check') {
+    if (action === 'xword-check') {
       const bad = new Set(
         Object.entries(P.sol)
-          .filter(([i, l]) => g['x' + i] && g['x' + i][0] !== l)
+          .filter(([i, l]) => game['x' + i] && game['x' + i][0] !== l)
           .map(([i]) => +i),
       );
-      ui.g.xwBad = { id: g.id, set: bad };
+      ui.g.xwBad = { id: game.id, set: bad };
       toast(bad.size ? `${bad.size} letter${bad.size > 1 ? 's' : ''} to fix (in red)` : 'Everything so far is right!');
       render();
     }

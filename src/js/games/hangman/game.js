@@ -295,33 +295,35 @@ const HANG_BANK = [
 ];
 /* secret-word sheets: Return submits (the Send button is the form's default button), and the sheet
    follows the on-screen keyboard so Send is never hidden behind it */
-document.addEventListener('submit', e => {
-  if (e.target.closest && e.target.closest('.wgform')) e.preventDefault();
+document.addEventListener('submit', event => {
+  if (event.target.closest && event.target.closest('.wgform')) event.preventDefault();
 });
 if (window.visualViewport) {
   visualViewport.addEventListener('resize', wgFitModal);
   visualViewport.addEventListener('scroll', wgFitModal);
 }
-document.addEventListener('focusin', e => {
-  if (e.target.closest && e.target.closest('.wgform')) setTimeout(wgFitModal, 60);
+document.addEventListener('focusin', event => {
+  if (event.target.closest && event.target.closest('.wgform')) setTimeout(wgFitModal, 60);
 });
 /* one step to set a word: the sheet opens with the field focused (inside the tap, so iOS shows its keyboard) */
-document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-act="new"][data-k="hang"],[data-act="hang-again"]');
-  if (!t || !me) return;
+document.addEventListener('click', event => {
+  const target =
+    event.target.closest && event.target.closest('[data-act="new"][data-k="hang"],[data-act="hang-again"]');
+  if (!target || !me) return;
   const g = cur();
   if (
-    t.dataset.act === 'hang-again' &&
+    target.dataset.act === 'hang-again' &&
     g &&
-    (wgRematchOf(g) || (g.rematchId && games.some(x => x.id === g.rematchId && x.status !== 'done' && !x.archived)))
+    (wgRematchOf(g) ||
+      (g.rematchId && games.some(game => game.id === g.rematchId && game.status !== 'done' && !game.archived)))
   )
     return;
-  if (t.dataset.act === 'new') ui.rematchFrom = null;
+  if (target.dataset.act === 'new') ui.rematchFrom = null;
   else if (g) ui.wgFrom = g.id;
   openModal('new-hang');
-  const el = document.getElementById('hang-word');
-  if (el) {
-    el.focus({ preventScroll: true });
+  const hangWord = document.getElementById('hang-word');
+  if (hangWord) {
+    hangWord.focus({ preventScroll: true });
   }
 });
 /* first-time hint capsule: shown once per phone, never again */
@@ -339,8 +341,8 @@ const hintSeen = () => {
 };
 const HG_IN = 'autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send"';
 const HANG_MAX = 40;
-const hangClean = s =>
-  String(s || '')
+const hangClean = raw =>
+  String(raw || '')
     .toUpperCase()
     .replace(/[^A-Z '\-]/g, '')
     .replace(/\s+/g, ' ')
@@ -364,14 +366,14 @@ function hangPrev(raw) {
   const c = hangCheck(raw);
   return `<span class="hgcount${c.bad ? ' bad' : ''}">${c.w.length}/${HANG_MAX}</span><span class="hgprev">${c.w ? `${window.BotGames && BotGames.pend && BotGames.pend.k === 'hang' ? 'The computer' : nm(other(me || 'p1'))} will guess: <b>${esc(c.w)}</b>` : 'Letters, spaces, hyphens and apostrophes.'}</span>${c.msg ? `<span class="hgwarn${c.bad ? ' bad' : ''}">${esc(c.msg)}</span>` : ''}`;
 }
-document.addEventListener('input', e => {
-  if (e.target.id === 'hang-word') {
-    const el = document.getElementById('hang-meta');
-    if (el) el.innerHTML = hangPrev(e.target.value);
+document.addEventListener('input', event => {
+  if (event.target.id === 'hang-word') {
+    const hangMeta = document.getElementById('hang-meta');
+    if (hangMeta) hangMeta.innerHTML = hangPrev(event.target.value);
   }
 });
-const hangMiss = g => [...(g.guesses || '')].filter(L => !g.word.includes(L));
-const hangSolved = g => [...new Set(g.word.replace(/[^A-Z]/g, ''))].every(L => (g.guesses || '').includes(L));
+const hangMiss = game => [...(game.guesses || '')].filter(guess => !game.word.includes(guess));
+const hangSolved = game => [...new Set(game.word.replace(/[^A-Z]/g, ''))].every(L => (game.guesses || '').includes(L));
 /* chalkboard scene: gallows + figure drawn in chalk; the newest part draws itself in (400ms) */
 /*
  * Hangman: the real drawing. Chalk gallows and a stick figure, one part for each wrong guess: head,
@@ -463,8 +465,8 @@ const HGD_CSS = `
 `;
 const hangSvg = (m, prev, state) => drawGallows(m, prev, state, 'hang-svg hgscene');
 {
-  const e = document.createElement('style');
-  e.textContent =
+  const style = document.createElement('style');
+  style.textContent =
     HGD_CSS +
     `
       html:not(#z1):not(#z2) .wgw.hang {
@@ -518,38 +520,38 @@ const hangSvg = (m, prev, state) => drawGallows(m, prev, state, 'hang-svg hgscen
         color: #fff !important;
       }
     `;
-  document.head.appendChild(e);
+  document.head.appendChild(style);
 }
-const scoreFace = (p, sub) =>
-  `<div class="wgav ${p}${p === me ? ' me' : ''}"><span class="ring"><i>${ava(p)}</i></span><em>${p === me ? 'You' : nm(p)}</em>${sub ? `<small>${sub}</small>` : ''}</div>`;
+const scoreFace = (opponent, sub) =>
+  `<div class="wgav ${opponent}${opponent === me ? ' me' : ''}"><span class="ring"><i>${ava(opponent)}</i></span><em>${opponent === me ? 'You' : nm(opponent)}</em>${sub ? `<small>${sub}</small>` : ''}</div>`;
 /* fit by measurement: the scene takes the real height under the header; the keyboard keeps keys >= 40px tall
    and the chalkboard gets whatever is left (min 64px); long phrases shrink their tiles last */
 function hangFit(...args) {
   return throughSteps(hangFit, plainHangFit, args);
 }
 function plainHangFit() {
-  const w = document.querySelector('.wgw.hang');
-  if (!w) return;
-  const vv = window.visualViewport,
-    vh = vv ? vv.height : innerHeight,
-    top = w.getBoundingClientRect().top,
+  const element = document.querySelector('.wgw.hang');
+  if (!element) return;
+  const viewport = window.visualViewport,
+    vh = viewport ? viewport.height : innerHeight,
+    top = element.getBoundingClientRect().top,
     pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-  w.style.height = Math.max(240, Math.floor(vh - top - pb)) + 'px';
-  const sl = w.querySelector('.hgslots'),
-    bd = w.querySelector('.hgboard'),
-    kb = w.querySelector('.kb');
-  w.style.removeProperty('--kh');
+  element.style.height = Math.max(240, Math.floor(vh - top - pb)) + 'px';
+  const sl = element.querySelector('.hgslots'),
+    bd = element.querySelector('.hgboard'),
+    box = element.querySelector('.kb');
+  element.style.removeProperty('--kh');
   if (sl) sl.style.removeProperty('--fs');
   if (bd) bd.style.minHeight = '';
-  const over = () => w.scrollHeight - w.clientHeight;
+  const over = () => element.scrollHeight - element.clientHeight;
   if (over() <= 0) return;
   if (bd) bd.style.minHeight = '64px';
   if (over() <= 0) return;
-  if (kb) {
+  if (box) {
     let kh = 52;
     while (over() > 0 && kh > 40) {
       kh -= 2;
-      w.style.setProperty('--kh', kh + 'px');
+      element.style.setProperty('--kh', kh + 'px');
     }
   }
   if (over() <= 0 || !sl) return;
@@ -561,18 +563,18 @@ function plainHangFit() {
 }
 /* in-scene reaction line: the turn capsule says what the last guess did for a second, then goes back */
 function laviSays(txt, cls) {
-  const c = document.querySelector('.wgw.hang .wgmid .wgcap');
-  if (!c) return;
-  const old = c.className,
-    oh = c.innerHTML;
-  c.className = 'wgcap say ' + (cls || '');
-  c.textContent = txt;
+  const element = document.querySelector('.wgw.hang .wgmid .wgcap');
+  if (!element) return;
+  const old = element.className,
+    html = element.innerHTML;
+  element.className = 'wgcap say ' + (cls || '');
+  element.textContent = txt;
   clearTimeout(ui.g.sayTimer);
   ui.g.sayTimer = setTimeout(() => {
-    const c2 = document.querySelector('.wgw.hang .wgmid .wgcap');
-    if (c2 && c2.classList.contains('say')) {
-      c2.className = old;
-      c2.innerHTML = oh;
+    const element = document.querySelector('.wgw.hang .wgmid .wgcap');
+    if (element && element.classList.contains('say')) {
+      element.className = old;
+      element.innerHTML = html;
     }
   }, 1100);
 }
@@ -580,7 +582,7 @@ G.hang = {
   title: 'Hangman',
   blurb: 'Pick a word for them. Six wrong guesses and you win.',
   modal() {
-    const o = ui.opt.hang;
+    const hang = ui.opt.hang;
     const solo =
       window.BotGames && BotGames.pend && BotGames.pend.k === 'hang'
         ? `<button type="button" class="wsmode on hgsolo" data-act="hang-solo"><b>Guess the computer’s word</b><span>The computer hides a random word or phrase. You guess it.</span></button><p class="sub" style="margin:0">Or pick a word for the computer to guess:</p>`
@@ -588,59 +590,59 @@ G.hang = {
           ? `<button type="button" class="wsmode on hgsolo" data-act="hang-solo"><b>Guess a mystery phrase</b><span>The phone hides a random phrase for you.</span></button><p class="sub" style="margin:0">Or pick one for the other side:</p>`
           : '';
     return `<h2>New Hangman</h2>${solo}<form class="wgform hgform" autocomplete="off">
-    <label class="f"><span>Word or phrase for ${nm(other(me || 'p1'))}</span><input type="text" id="hang-word" data-opt="hang.word" maxlength="60" ${HG_IN} value="${esc(o.word)}" placeholder="pumpkin spice"></label>
-    <div class="hgmeta" id="hang-meta" aria-live="polite">${hangPrev(o.word)}</div>
-    <label class="f"><span>Hint (optional)</span><input type="text" id="hang-hint" data-opt="hang.hint" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="${esc(o.hint)}" placeholder="Fall"></label>
+    <label class="f"><span>Word or phrase for ${nm(other(me || 'p1'))}</span><input type="text" id="hang-word" data-opt="hang.word" maxlength="60" ${HG_IN} value="${esc(hang.word)}" placeholder="pumpkin spice"></label>
+    <div class="hgmeta" id="hang-meta" aria-live="polite">${hangPrev(hang.word)}</div>
+    <label class="f"><span>Hint (optional)</span><input type="text" id="hang-hint" data-opt="hang.hint" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="${esc(hang.hint)}" placeholder="Fall"></label>
     <button type="button" class="link" data-act="hang-rand" style="align-self:flex-start">Give me a random one</button><div class="row wsstart"><button class="btn" data-act="hang-start">${window.BotGames && BotGames.pend && BotGames.pend.k === 'hang' ? 'Start game' : 'Send to ' + nm(other(me || 'p1'))}</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`;
   },
   async start() {
-    const o = ui.opt.hang;
-    const c = hangCheck(o.word);
+    const hang = ui.opt.hang;
+    const c = hangCheck(hang.word);
     if (!c.ok) {
       toast(c.msg || 'Type a word with at least 2 letters.');
-      const el = document.getElementById('hang-word');
-      if (el) {
-        el.classList.remove('shake');
-        void el.offsetWidth;
-        el.classList.add('shake');
+      const hangWord = document.getElementById('hang-word');
+      if (hangWord) {
+        hangWord.classList.remove('shake');
+        void hangWord.offsetWidth;
+        hangWord.classList.add('shake');
       }
       return;
     }
     const chm = 0;
     ui.opt.hang = { word: '', hint: '' };
-    await create(base('hang', { setter: me, word: c.w, hint: o.hint.trim().slice(0, 30), guesses: '', chm }));
+    await create(base('hang', { setter: me, word: c.w, hint: hang.hint.trim().slice(0, 30), guesses: '', chm }));
     await wgLinkFrom();
   },
-  myMove: g => g.status === 'active' && g.setter !== me,
-  sub: g => `${nameOf(g.setter)} picked a word · ${hangMiss(g).length}/6 misses`,
-  view(g) {
-    const miss = hangMiss(g),
-      guesser = other(g.setter),
-      done = g.status === 'done',
-      iSet = g.setter === me,
-      op = other(me);
-    const state = done ? (g.winner === guesser ? 'won' : 'lost') : '';
+  myMove: game => game.status === 'active' && game.setter !== me,
+  sub: game => `${nameOf(game.setter)} picked a word · ${hangMiss(game).length}/6 misses`,
+  view(game) {
+    const miss = hangMiss(game),
+      guesser = other(game.setter),
+      done = game.status === 'done',
+      iSet = game.setter === me,
+      opponent = other(me);
+    const state = done ? (game.winner === guesser ? 'won' : 'lost') : '';
     let cap;
     if (done) {
-      const w = g.winner;
-      cap = `<span class="wgcap res ${w === me ? 'win' : 'lose'}">${w === me ? 'You won!' : nm(w) + ' won!'}</span>`;
+      const winner = game.winner;
+      cap = `<span class="wgcap res ${winner === me ? 'win' : 'lose'}">${winner === me ? 'You won!' : nm(winner) + ' won!'}</span>`;
     } else
       cap = iSet
-        ? `<span class="wgcap">${(g.guesses || '').length ? nm(guesser) + ' is guessing...' : 'Waiting for ' + nm(guesser) + '...'}</span>`
+        ? `<span class="wgcap">${(game.guesses || '').length ? nm(guesser) + ' is guessing...' : 'Waiting for ' + nm(guesser) + '...'}</span>`
         : `<span class="wgcap go">Your turn</span>`;
-    const hud = `<div class="wghud">${scoreFace(me, me === g.setter ? '<u>WORD</u>' : '')}<div class="wgmid">${cap}<span class="hgmeter" aria-label="Misses ${miss.length} of 6">${Array.from({ length: 6 }, (_, i) => `<i class="${i < miss.length ? 'on' : ''}"></i>`).join('')}</span></div>${scoreFace(op, op === g.setter ? '<u>WORD</u>' : '')}</div>`;
+    const hud = `<div class="wghud">${scoreFace(me, me === game.setter ? '<u>WORD</u>' : '')}<div class="wgmid">${cap}<span class="hgmeter" aria-label="Misses ${miss.length} of 6">${Array.from({ length: 6 }, (_, i) => `<i class="${i < miss.length ? 'on' : ''}"></i>`).join('')}</span></div>${scoreFace(opponent, opponent === game.setter ? '<u>WORD</u>' : '')}</div>`;
     const prevMiss = ui.g.hm;
     ui.g.hm = miss.length;
-    const maxL = Math.max(...g.word.split(' ').map(w => w.length));
+    const maxL = Math.max(...game.word.split(' ').map(w => w.length));
     let rvI = 0;
-    const slots = g.word
+    const slots = game.word
       .split(' ')
       .map(
         w =>
           `<span class="w">${[...w]
             .map(L => {
               if (!/[A-Z]/.test(L)) return `<span class="slot sym">${esc(L)}</span>`;
-              const shown = (g.guesses || '').includes(L);
+              const shown = (game.guesses || '').includes(L);
               return `<span class="slot${shown ? ' on' : ''}${!shown && (iSet || done) ? ' peek' : ''}${!shown && done ? ' rv' : ''}"${!shown && done ? ` style="--i:${rvI++}"` : ''}>${shown || iSet || done ? L : ''}</span>`;
             })
             .join('')}</span>`,
@@ -648,107 +650,107 @@ G.hang = {
       .join('');
     const hint =
       !iSet && !done && hintIsOn()
-        ? `<span class="hghelp">Tap a letter. Six misses and ${nm(g.setter)} wins.</span>`
+        ? `<span class="hghelp">Tap a letter. Six misses and ${nm(game.setter)} wins.</span>`
         : '';
     const board = `<div class="hgboard"><div class="hgslate">${hangSvg(miss.length, prevMiss, state)}
-      ${g.hint ? `<span class="hghint">Hint: <b>${esc(g.hint)}</b></span>` : ''}${hint}
+      ${game.hint ? `<span class="hghint">Hint: <b>${esc(game.hint)}</b></span>` : ''}${hint}
       <span class="hgmiss"><small>MISSES ${miss.length}/6</small>${miss.map(L => `<s>${L}</s>`).join('') || '&nbsp;'}</span></div>
       <i class="hgtray" aria-hidden="true"><b class="ch1"></b><b class="ch2"></b><b class="er"></b></i></div>`;
     const kb = kbd('hang-key', L => {
-      const used = (g.guesses || '').includes(L);
-      return { cls: used ? (g.word.includes(L) ? 'hit' : 'miss') : '', off: used || done || iSet };
+      const used = (game.guesses || '').includes(L);
+      return { cls: used ? (game.word.includes(L) ? 'hit' : 'miss') : '', off: used || done || iSet };
     });
     /* setter opening the game later: what the guesser tried since this phone last looked, in one line */
     let since = '';
-    if (iSet && !done && !g.solo) {
-      let sn = +(Saved.get('gn2-hang-seen-' + g.id) || 0);
-      const nw = [...(g.guesses || '')].slice(sn);
-      if (nw.length && sn < (g.guesses || '').length)
-        since = `<p class="hgnote hgsince">${nm(guesser)} guessed ${nw.map(L => `<b class="${g.word.includes(L) ? 'y' : 'n'}">${L}</b>`).join(' ')}</p>`;
+    if (iSet && !done && !game.solo) {
+      let sn = +(Saved.get('gn2-hang-seen-' + game.id) || 0);
+      const nw = [...(game.guesses || '')].slice(sn);
+      if (nw.length && sn < (game.guesses || '').length)
+        since = `<p class="hgnote hgsince">${nm(guesser)} guessed ${nw.map(L => `<b class="${game.word.includes(L) ? 'y' : 'n'}">${L}</b>`).join(' ')}</p>`;
     }
-    const again = g.solo
+    const again = game.solo
       ? `<button class="btn" data-act="hang-solo">New mystery phrase</button>`
       : wgAgain(
-          g,
+          game,
           `<button class="btn" data-act="hang-again">${iSet ? 'Pick another word' : 'Your turn to pick a word'}</button>`,
         );
     /* setter: the guesser's keyboard, read-only and live (green = in the word, dark = miss, yellow ring = newest guess) */
-    const lastL = (g.guesses || '').slice(-1);
+    const lastL = (game.guesses || '').slice(-1);
     const kbRO =
       iSet && !done
         ? kbd('hang-watch', L => {
-            const used = (g.guesses || '').includes(L);
+            const used = (game.guesses || '').includes(L);
             return {
-              cls: (used ? (g.word.includes(L) ? 'hit' : 'miss') : '') + (L === lastL ? ' last' : ''),
+              cls: (used ? (game.word.includes(L) ? 'hit' : 'miss') : '') + (L === lastL ? ' last' : ''),
               off: true,
             };
           }).replace('<div class="kb">', '<div class="kb ro" aria-label="Letters guessed so far">')
         : '';
     const foot = done
-      ? `<div class="row wgrow">${again}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
+      ? `<div class="row wgrow">${again}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
       : iSet
         ? (since ||
-            `<p class="hgnote">${(g.guesses || '').length ? `${nm(guesser)}’s guesses show here as they tap.` : `${nm(guesser)} guesses on their phone. You’ll see each letter here.`}</p>`) +
+            `<p class="hgnote">${(game.guesses || '').length ? `${nm(guesser)}’s guesses show here as they tap.` : `${nm(guesser)} guesses on their phone. You’ll see each letter here.`}</p>`) +
           kbRO
         : kb;
     return `${head('Hangman')}<div class="wgw hang${iSet && !done ? ' setter' : ''}">${hud}${board}<div class="slots hgslots" style="--L:${maxL}">${slots}</div>${foot}</div>`;
   },
-  after(g) {
+  after(game) {
     hangFit();
-    wgRmToast(g);
-    if (g.setter === me) {
-      const n = (g.guesses || '').length;
+    wgRmToast(game);
+    if (game.setter === me) {
+      const count = (game.guesses || '').length;
       clearTimeout(ui.g.seenTimer);
       ui.g.seenTimer = setTimeout(() => {
-        Saved.set('gn2-hang-seen-' + g.id, String(n));
+        Saved.set('gn2-hang-seen-' + game.id, String(count));
       }, 1500);
     }
-    const gs = g.guesses || '',
-      k = g.id;
-    if (ui.g.shownWord === k && gs.length > ui.g.shownGuesses) {
-      const L = gs[gs.length - 1];
+    const guesses = game.guesses || '',
+      k = game.id;
+    if (ui.g.shownWord === k && guesses.length > ui.g.shownGuesses) {
+      const guess = guesses[guesses.length - 1];
       hintSeen();
-      if (g.word.includes(L)) {
-        const c = [...g.word].filter(x => x === L).length;
+      if (game.word.includes(guess)) {
+        const count = [...game.word].filter(x => x === guess).length;
         let j = 0;
-        document.querySelectorAll('.hgslots .slot.on').forEach(el => {
-          if (el.textContent === L) {
-            el.style.setProperty('--j', j++);
-            el.classList.add('fresh');
+        document.querySelectorAll('.hgslots .slot.on').forEach(element => {
+          if (element.textContent === guess) {
+            element.style.setProperty('--j', j++);
+            element.classList.add('fresh');
           }
         });
-        if (!(g.status === 'done')) laviSays(c > 1 ? `${c} × ${L}!` : `${L} · NICE`, 'hit');
-      } else if (g.status !== 'done') laviSays(`${L} · MISS`, 'bad');
+        if (!(game.status === 'done')) laviSays(count > 1 ? `${count} × ${guess}!` : `${guess} · NICE`, 'hit');
+      } else if (game.status !== 'done') laviSays(`${guess} · MISS`, 'bad');
     }
     ui.g.shownWord = k;
-    ui.g.shownGuesses = gs.length;
+    ui.g.shownGuesses = guesses.length;
   },
-  async act(a, t, g) {
-    if (a === 'hang-start') return this.start();
-    if (a === 'hang-rand') {
+  async act(action, element, game) {
+    if (action === 'hang-start') return this.start();
+    if (action === 'hang-rand') {
       const [w, h] = HANG_BANK[rnd(HANG_BANK.length)];
       ui.opt.hang = { word: w, hint: h, chm: ui.opt.hang.chm };
       renderModal();
       return;
     }
-    if (a === 'hang-style') {
-      ui.opt.hang.chm = +t.dataset.v;
+    if (action === 'hang-style') {
+      ui.opt.hang.chm = +element.dataset.v;
       renderModal();
       return;
     }
-    if (a === 'hang-again') {
-      if (g) {
-        const r = wgRematchOf(g);
+    if (action === 'hang-again') {
+      if (game) {
+        const r = wgRematchOf(game);
         if (r) {
           go(r.id);
           return;
         }
-        ui.wgFrom = g.id;
+        ui.wgFrom = game.id;
       }
       if (ui.modal !== 'new-hang') openModal('new-hang');
       return;
     }
-    if (a === 'hang-solo') {
+    if (action === 'hang-solo') {
       const [w, h] = HANG_BANK[rnd(HANG_BANK.length)];
       const vb = !!(window.BotGames && BotGames.pend && BotGames.pend.k === 'hang');
       await create(
@@ -761,19 +763,19 @@ G.hang = {
       );
       return;
     }
-    if (a === 'hang-key' && g && g.status === 'active' && g.setter !== me) {
-      const L = t.dataset.l;
-      if ((g.guesses || '').includes(L)) return;
-      const ng = { ...g, guesses: (g.guesses || '') + L };
+    if (action === 'hang-key' && game && game.status === 'active' && game.setter !== me) {
+      const L = element.dataset.l;
+      if ((game.guesses || '').includes(L)) return;
+      const ng = { ...game, guesses: (game.guesses || '') + L };
       const patch = { guesses: ng.guesses };
       if (hangSolved(ng)) {
         patch.status = 'done';
         patch.winner = me;
       } else if (hangMiss(ng).length >= 6) {
         patch.status = 'done';
-        patch.winner = g.setter;
+        patch.winner = game.setter;
       }
-      await upd(g, patch);
+      await upd(game, patch);
     }
   },
 };

@@ -7,23 +7,27 @@
  */
 (function () {
   'use strict';
-  const FB = () => window.firebaseTools || {},
-    DOMAIN = () => FB().projectId + '.firebaseapp.com',
+  const firebaseTools = () => window.firebaseTools || {},
+    DOMAIN = () => firebaseTools().projectId + '.firebaseapp.com',
     KEY = 'lavi-acct';
   const AUTH = p =>
-    (FB().emuAuth ? FB().emuAuth + '/identitytoolkit.googleapis.com' : 'https://identitytoolkit.googleapis.com') +
+    (firebaseTools().emuAuth
+      ? firebaseTools().emuAuth + '/identitytoolkit.googleapis.com'
+      : 'https://identitytoolkit.googleapis.com') +
     '/v1/' +
     p +
     '?key=' +
-    FB().apiKey;
+    firebaseTools().apiKey;
   const TOKEN = () =>
-    (FB().emuAuth ? FB().emuAuth + '/securetoken.googleapis.com' : 'https://securetoken.googleapis.com') +
+    (firebaseTools().emuAuth
+      ? firebaseTools().emuAuth + '/securetoken.googleapis.com'
+      : 'https://securetoken.googleapis.com') +
     '/v1/token?key=' +
-    FB().apiKey;
+    firebaseTools().apiKey;
   const DOCS = p =>
-    (FB().emuDb || 'https://firestore.googleapis.com') +
+    (firebaseTools().emuDb || 'https://firestore.googleapis.com') +
     '/v1/projects/' +
-    FB().projectId +
+    firebaseTools().projectId +
     '/databases/(default)/documents/' +
     p;
 
@@ -51,16 +55,16 @@
   ];
 
   async function call(url, opt) {
-    let r;
+    let game;
     try {
-      r = await fetch(url, opt);
+      game = await fetch(url, opt);
     } catch (_) {
       throw new AcctError('offline');
     }
-    if (r.status === 404 && opt.missing) return null;
-    const j = await r.json().catch(() => ({}));
-    if (r.ok) return j;
-    const msg = String((j.error && (j.error.message || j.error.status || j.error)) || r.status),
+    if (game.status === 404 && opt.missing) return null;
+    const j = await game.json().catch(() => ({}));
+    if (game.ok) return j;
+    const msg = String((j.error && (j.error.message || j.error.status || j.error)) || game.status),
       hit = CODES.find(c => c[0].test(msg));
     throw Object.assign(new AcctError(hit ? hit[1] : 'other'), { detail: msg });
   }

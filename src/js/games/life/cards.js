@@ -94,14 +94,14 @@ const LIFE_SP = [
   'L|Retirement party',
   'R|Retire!',
 ].map(x => {
-  const f = x.split('|'),
-    t = f[0][0];
-  if (t === 'J') return { t, txt: f[1], job: f[2], amt: +f[3] };
-  if (t === 'A') return { t, txt: f[1], ins: f[2], amt: +f[3] };
+  const parts = x.split('|'),
+    t = parts[0][0];
+  if (t === 'J') return { t, txt: parts[1], job: parts[2], amt: +parts[3] };
+  if (t === 'A') return { t, txt: parts[1], ins: parts[2], amt: +parts[3] };
   return {
     t,
-    amt: t === '$' ? +f[0].slice(1) : 0,
-    txt: f[1] || (t === 'P' ? 'Pay Day' : t === 'D' ? 'Taxes due' : ''),
+    amt: t === '$' ? +parts[0].slice(1) : 0,
+    txt: parts[1] || (t === 'P' ? 'Pay Day' : t === 'D' ? 'Taxes due' : ''),
   };
 });
 const LIFE_COLLEGE = [
@@ -178,25 +178,25 @@ const LIFE_TILE_NAMES = {
 };
 const lifeTileNames = tiles => {
   const seen = {};
-  return (tiles || []).map(v => {
-    const L = LIFE_TILE_NAMES[v] || ['Life achievement'],
-      k = (seen[v] = (seen[v] || 0) + 1);
+  return (tiles || []).map(tile => {
+    const L = LIFE_TILE_NAMES[tile] || ['Life achievement'],
+      k = (seen[tile] = (seen[tile] || 0) + 1);
     return L[(k - 1) % L.length];
   });
 };
 const lifeNet = pl =>
   pl.cash + (pl.house ? pl.house.sale : 0) + (pl.tiles || []).reduce((a, b) => a + b, 0) - Math.round(pl.loans * 1.25);
 setTimeout(() => {
-  const W = g => (g.winner === 'p1' || g.winner === 'p2' ? g.winner : me || 'p1'),
+  const W = game => (game.winner === 'p1' || game.winner === 'p2' ? game.winner : me || 'p1'),
     lb = p => (p === me ? 'You' : nameOf(p));
-  G.life.resLine = g => {
-    const w = W(g),
-      l = other(w),
-      a = lifeNet(g.pl[w]),
-      b = lifeNet(g.pl[l]);
-    return g.winner === 'tie'
+  G.life.resLine = game => {
+    const w = W(game),
+      opponent = other(w),
+      a = lifeNet(game.pl[w]),
+      b = lifeNet(game.pl[opponent]);
+    return game.winner === 'tie'
       ? 'Both ' + lifeMoney(a)
-      : lb(w) + ' ' + lifeMoney(a) + ' · ' + lb(l) + ' ' + lifeMoney(b);
+      : lb(w) + ' ' + lifeMoney(a) + ' · ' + lb(opponent) + ' ' + lifeMoney(b);
   };
 }, 0);
 const lifeK = v => lifeMoney(v);

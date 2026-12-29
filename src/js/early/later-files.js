@@ -1,25 +1,25 @@
 // sounds + Tilt Maze physics are separate files
 window.loadGameScript = function (u) {
   try {
-    var x = new XMLHttpRequest();
-    x.open('GET', u, false);
-    x.send();
-    return x.status == 200 ? x.responseText : '';
-  } catch (e) {
+    var request = new XMLHttpRequest();
+    request.open('GET', u, false);
+    request.send();
+    return request.status == 200 ? request.responseText : '';
+  } catch (error) {
     return '';
   }
 };
 addEventListener('load', function () {
   setTimeout(function () {
     setTimeout(function () {
-      var el = document.getElementById('gn-planck');
-      if (el && !el.textContent)
+      var element = document.getElementById('gn-planck');
+      if (element && !element.textContent)
         fetch('lib/planck.js?v=1')
           .then(function (r) {
             return r.text();
           })
           .then(function (t) {
-            if (!el.textContent) el.textContent = t;
+            if (!element.textContent) element.textContent = t;
           })
           .catch(function () {});
     }, 4000);

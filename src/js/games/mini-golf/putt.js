@@ -53,18 +53,18 @@ function mgGeo(h) {
     loops = [];
   for (const e0 of bnd) {
     if (used.has(e0)) continue;
-    const L = [e0[0]];
-    let e = e0,
+    const loop = [e0[0]];
+    let edge = e0,
       guard = 0;
-    while (e && !used.has(e) && guard++ < 999) {
-      used.add(e);
-      L.push(e[1]);
-      const cand = (from.get(e[1][0] + ',' + e[1][1]) || []).filter(x => !used.has(x));
+    while (edge && !used.has(edge) && guard++ < 999) {
+      used.add(edge);
+      loop.push(edge[1]);
+      const cand = (from.get(edge[1][0] + ',' + edge[1][1]) || []).filter(x => !used.has(x));
       if (cand.length > 1) {
-        const a0 = Math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0]);
+        const angle = Math.atan2(edge[1][1] - edge[0][1], edge[1][0] - edge[0][0]);
         cand.sort((p, q) => {
           const t = x => {
-            let d = Math.atan2(x[1][1] - x[0][1], x[1][0] - x[0][0]) - a0;
+            let d = Math.atan2(x[1][1] - x[0][1], x[1][0] - x[0][0]) - angle;
             while (d <= -Math.PI) d += 2 * Math.PI;
             while (d > Math.PI) d -= 2 * Math.PI;
             return d;
@@ -72,28 +72,28 @@ function mgGeo(h) {
           return t(p) - t(q);
         });
       }
-      e = cand[0];
+      edge = cand[0];
     }
-    L.pop();
+    loop.pop();
     // merge collinear points
     const M = [];
-    for (let i = 0; i < L.length; i++) {
-      const a = L[(i + L.length - 1) % L.length],
-        b = L[i],
-        c = L[(i + 1) % L.length];
+    for (let i = 0; i < loop.length; i++) {
+      const a = loop[(i + loop.length - 1) % loop.length],
+        b = loop[i],
+        c = loop[(i + 1) % loop.length];
       if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) !== 0) M.push(b);
     }
     loops.push(M);
   }
   const segs = bnd.map(e => [e[0][0], e[0][1], e[1][0], e[1][1]]);
-  const ob = [],
+  const obstacles = [],
     mills = [],
     bumps = [],
     circs = [];
-  for (const o of h.ob || []) {
-    const t = o[0];
+  for (const obstacle of h.ob || []) {
+    const t = obstacle[0];
     if (t === 'sq') {
-      const [, x, y, s, a] = o,
+      const [, x, y, s, a] = obstacle,
         ca = (Math.cos(a) * s) / 2,
         sa = (Math.sin(a) * s) / 2,
         P = [
@@ -102,48 +102,50 @@ function mgGeo(h) {
           [x + ca - sa, y + sa + ca],
           [x - ca - sa, y - sa + ca],
         ];
-      ob.push({ t: 'poly', P });
+      obstacles.push({ t: 'poly', P });
     } else if (t === 'tri')
-      ob.push({
+      obstacles.push({
         t: 'poly',
         P: [
-          [o[1], o[2]],
-          [o[3], o[4]],
-          [o[5], o[6]],
+          [obstacle[1], obstacle[2]],
+          [obstacle[3], obstacle[4]],
+          [obstacle[5], obstacle[6]],
         ],
       });
     else if (t === 'stick')
-      ob.push({
+      obstacles.push({
         t: 'stick',
         P: [
-          [o[1], o[2]],
-          [o[3], o[4]],
+          [obstacle[1], obstacle[2]],
+          [obstacle[3], obstacle[4]],
         ],
       });
-    else if (t === 'circ') circs.push({ x: o[1], y: o[2], r: o[3] });
-    else if (t === 'mill') mills.push({ x: o[1], y: o[2], a0: o[3] });
-    else if (t === 'bump') bumps.push({ x: o[1], y: o[2], r: MG.BUMP });
+    else if (t === 'circ') circs.push({ x: obstacle[1], y: obstacle[2], r: obstacle[3] });
+    else if (t === 'mill') mills.push({ x: obstacle[1], y: obstacle[2], a0: obstacle[3] });
+    else if (t === 'bump') bumps.push({ x: obstacle[1], y: obstacle[2], r: MG.BUMP });
   }
   const oseg = [];
-  ob.forEach(o => {
-    if (o.t === 'poly')
-      o.P.forEach((a, i) => {
-        const b = o.P[(i + 1) % o.P.length];
+  obstacles.forEach(options => {
+    if (options.t === 'poly')
+      options.P.forEach((a, i) => {
+        const b = options.P[(i + 1) % options.P.length];
         oseg.push([a[0], a[1], b[0], b[1]]);
       });
   });
-  const sticks = ob.filter(o => o.t === 'stick').map(o => [o.P[0][0], o.P[0][1], o.P[1][0], o.P[1][1]]);
-  return (h._g = { rows, cols, tiles, polys, loops, segs, ob, oseg, sticks, circs, mills, bumps });
+  const sticks = obstacles
+    .filter(obstacle => obstacle.t === 'stick')
+    .map(obstacle => [obstacle.P[0][0], obstacle.P[0][1], obstacle.P[1][0], obstacle.P[1][1]]);
+  return (h._g = { rows, cols, tiles, polys, loops, segs, ob: obstacles, oseg, sticks, circs, mills, bumps });
 }
-const mgTile = (G, x, y) => {
+const mgTile = (grid, x, y) => {
   const c = Math.floor(x),
     r = Math.floor(y);
-  if (c < 0 || r < 0 || c >= G.cols || r >= G.rows) return '.';
-  const ch = G.tiles[r * G.cols + c];
-  if (ch < '1' || ch > '4') return ch;
+  if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows) return '.';
+  const tile = grid.tiles[r * grid.cols + c];
+  if (tile < '1' || tile > '4') return tile;
   const fx = x - c,
     fy = y - r;
-  return (ch === '1' ? fx + fy < 1 : ch === '2' ? fx > fy : ch === '3' ? fy > fx : fx + fy > 1) ? '#' : '.';
+  return (tile === '1' ? fx + fy < 1 : tile === '2' ? fx > fy : tile === '3' ? fy > fx : fx + fy > 1) ? '#' : '.';
 };
 const MGDIR = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 /*
@@ -154,29 +156,33 @@ const MGDIR = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
  * it started at (ph), so both phones replay it exactly.
  */
 const MGCUR = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
-function mgMvPos(m, T) {
-  const u = (((T / m.T + (m.p0 || 0)) % 1) + 1) % 1;
-  if (m.path === 'orbit') {
-    const a = u * 2 * Math.PI * (m.dir || 1);
-    return { x: m.c[0] + Math.cos(a) * m.R, y: m.c[1] + Math.sin(a) * m.R, ang: a + (Math.PI / 2) * (m.dir || 1) };
+function mgMvPos(mover, THREE) {
+  const u = (((THREE / mover.T + (mover.p0 || 0)) % 1) + 1) % 1;
+  if (mover.path === 'orbit') {
+    const a = u * 2 * Math.PI * (mover.dir || 1);
+    return {
+      x: mover.c[0] + Math.cos(a) * mover.R,
+      y: mover.c[1] + Math.sin(a) * mover.R,
+      ang: a + (Math.PI / 2) * (mover.dir || 1),
+    };
   }
   const f = 0.5 - 0.5 * Math.cos(u * 2 * Math.PI),
-    x = m.a[0] + (m.b[0] - m.a[0]) * f,
-    y = m.a[1] + (m.b[1] - m.a[1]) * f,
+    x = mover.a[0] + (mover.b[0] - mover.a[0]) * f,
+    y = mover.a[1] + (mover.b[1] - mover.a[1]) * f,
     fw = u < 0.5 ? 1 : -1;
-  return { x, y, ang: Math.atan2(m.b[1] - m.a[1], m.b[0] - m.a[0]) + (fw < 0 ? Math.PI : 0) };
+  return { x, y, ang: Math.atan2(mover.b[1] - mover.a[1], mover.b[0] - mover.a[0]) + (fw < 0 ? Math.PI : 0) };
 }
 /* the circles that make a moving thing solid (a gator is a chain of three) */
-function mgMvBodies(m, T) {
-  const p = mgMvPos(m, T),
-    n = m.n || 1,
+function mgMvBodies(mover, THREE) {
+  const p = mgMvPos(mover, THREE),
+    n = mover.n || 1,
     out = [];
   for (let i = 0; i < n; i++) {
-    const o = (i - (n - 1) / 2) * (m.sp || 0.2);
+    const o = (i - (n - 1) / 2) * (mover.sp || 0.2);
     out.push({
       x: p.x + Math.cos(p.ang) * o,
       y: p.y + Math.sin(p.ang) * o,
-      r: m.r * (n > 1 && i !== (n - 1) / 2 ? 0.85 : 1),
+      r: mover.r * (n > 1 && i !== (n - 1) / 2 ? 0.85 : 1),
     });
   }
   return out;
@@ -185,26 +191,26 @@ function mgMvBodies(m, T) {
  * simulation: fixed 240 steps/s in tile units, accumulated from elapsed time, interpolated for
  * drawing; deterministic (no randomness) so replays match
  */
-function mgSim(hole, from, vx, vy, ma, ph) {
+function mgSim(hole, from, vx, vy, ma, phase) {
   const h = mgHole(hole),
-    Q = mgGeo(h),
+    grid = mgGeo(h),
     cup = h.cup,
-    R = MG.R,
+    radius = MG.R,
     MV = h.mv || [],
-    T0 = +ph || 0;
-  const b = { x: from[0], y: from[1], vx, vy, r: R, m: 1 },
-    mills = Q.mills.map((m, i) => ({ a: ma && ma[i] != null ? +ma[i] : m.a0, w: 0 }));
+    T0 = +phase || 0;
+  const ball = { x: from[0], y: from[1], vx, vy, r: radius, m: 1 },
+    mills = grid.mills.map((mill, i) => ({ a: ma && ma[i] != null ? +ma[i] : mill.a0, w: 0 }));
   const S = {
-    b,
+    b: ball,
     mills,
-    px: b.x,
-    py: b.y,
+    px: ball.x,
+    py: ball.y,
     t: 0,
     t0: T0,
     acc: 0,
     done: false,
     inCup: false,
-    last: [b.x, b.y],
+    last: [ball.x, ball.y],
     hit: 0,
     splash: null,
     tpLock: null,
@@ -213,8 +219,8 @@ function mgSim(hole, from, vx, vy, ma, ph) {
       this.acc += Math.min(0.05, Math.max(0, dt));
       let n = 0;
       while (this.acc >= H && !this.done && n < 14) {
-        this.px = b.x;
-        this.py = b.y;
+        this.px = ball.x;
+        this.py = ball.y;
         this.sub(H);
         this.acc -= H;
         n++;
@@ -222,176 +228,180 @@ function mgSim(hole, from, vx, vy, ma, ph) {
       if (this.done) this.acc = 0;
     },
     pos() {
-      if (this.done) return [b.x, b.y];
+      if (this.done) return [ball.x, ball.y];
       const k = Math.min(1, this.acc * 240);
-      return [this.px + (b.x - this.px) * k, this.py + (b.y - this.py) * k];
+      return [this.px + (ball.x - this.px) * k, this.py + (ball.y - this.py) * k];
     },
-    sub(H) {
-      this.t += H;
-      const sp0 = Math.hypot(b.vx, b.vy);
+    sub(step) {
+      this.t += step;
+      const sp0 = Math.hypot(ball.vx, ball.vy);
       if (sp0 > 0) {
-        const ns = Math.max(0, sp0 - (sp0 * MG.FK + MG.FC) * H);
-        b.vx *= ns / sp0;
-        b.vy *= ns / sp0;
+        const ns = Math.max(0, sp0 - (sp0 * MG.FK + MG.FC) * step);
+        ball.vx *= ns / sp0;
+        ball.vy *= ns / sp0;
       }
-      const tl = mgTile(Q, b.x, b.y),
-        sd = MGDIR[tl],
-        cu = MGCUR[tl];
+      const tile = mgTile(grid, ball.x, ball.y),
+        sd = MGDIR[tile],
+        current = MGCUR[tile];
       if (sd) {
-        b.vx += sd[0] * MG.SLOPE * H;
-        b.vy += sd[1] * MG.SLOPE * H;
+        ball.vx += sd[0] * MG.SLOPE * step;
+        ball.vy += sd[1] * MG.SLOPE * step;
       }
-      if (cu) {
-        b.vx += cu[0] * 7 * H;
-        b.vy += cu[1] * 7 * H;
+      if (current) {
+        ball.vx += current[0] * 7 * step;
+        ball.vy += current[1] * 7 * step;
         // the stream also drags sideways motion
-        const k = 1 - 2.2 * H;
-        if (cu[0]) b.vy *= k;
-        else b.vx *= k;
+        const k = 1 - 2.2 * step;
+        if (current[0]) ball.vy *= k;
+        else ball.vx *= k;
       }
-      if (tl === 'x' || tl === 'W') {
-        this.splash = [b.x, b.y];
-        b.x = from[0];
-        b.y = from[1];
-        b.vx = b.vy = 0;
+      if (tile === 'x' || tile === 'W') {
+        this.splash = [ball.x, ball.y];
+        ball.x = from[0];
+        ball.y = from[1];
+        ball.vx = ball.vy = 0;
         this.done = true;
         return;
       }
       const TT = T0 + this.t;
-      for (const m of MV) {
-        if (m.k === 'well') {
-          const dx = m.x - b.x,
-            dy = m.y - b.y,
-            d = Math.hypot(dx, dy);
-          if (d < m.R && d > 1e-4) {
-            const f = m.G * (1 - d / m.R) + 0.6;
-            b.vx += (dx / d) * f * H;
-            b.vy += (dy / d) * f * H;
-            if (d < m.core && Math.hypot(b.vx, b.vy) < 5.5) {
-              this.splash = [b.x, b.y];
-              b.x = from[0];
-              b.y = from[1];
-              b.vx = b.vy = 0;
+      for (const mover of MV) {
+        if (mover.k === 'well') {
+          const dx = mover.x - ball.x,
+            dy = mover.y - ball.y,
+            distance = Math.hypot(dx, dy);
+          if (distance < mover.R && distance > 1e-4) {
+            const f = mover.G * (1 - distance / mover.R) + 0.6;
+            ball.vx += (dx / distance) * f * step;
+            ball.vy += (dy / distance) * f * step;
+            if (distance < mover.core && Math.hypot(ball.vx, ball.vy) < 5.5) {
+              this.splash = [ball.x, ball.y];
+              ball.x = from[0];
+              ball.y = from[1];
+              ball.vx = ball.vy = 0;
               this.done = true;
               return;
             }
           }
           continue;
         }
-        if (m.k === 'tp') {
+        if (mover.k === 'tp') {
           for (const [P, Qp] of [
-            [m.a, m.b],
-            [m.b, m.a],
+            [mover.a, mover.b],
+            [mover.b, mover.a],
           ]) {
-            const d = Math.hypot(b.x - P[0], b.y - P[1]);
+            const distance = Math.hypot(ball.x - P[0], ball.y - P[1]);
             if (this.tpLock === P) {
-              if (d > m.r + 0.08) this.tpLock = null;
+              if (distance > mover.r + 0.08) this.tpLock = null;
               continue;
             }
-            if (d < m.r * 0.6 && this.tpLock !== Qp && this.tpLock !== P) {
-              const sp = Math.hypot(b.vx, b.vy) || 1;
-              b.x = Qp[0] + (b.vx / sp) * 0.02;
-              b.y = Qp[1] + (b.vy / sp) * 0.02;
+            if (distance < mover.r * 0.6 && this.tpLock !== Qp && this.tpLock !== P) {
+              const speed = Math.hypot(ball.vx, ball.vy) || 1;
+              ball.x = Qp[0] + (ball.vx / speed) * 0.02;
+              ball.y = Qp[1] + (ball.vy / speed) * 0.02;
               this.tpLock = Qp;
-              this.last = [b.x, b.y];
+              this.last = [ball.x, ball.y];
               break;
             }
           }
           continue;
         }
-        const A = mgMvBodies(m, TT),
-          B = mgMvBodies(m, TT + 0.002);
+        const A = mgMvBodies(mover, TT),
+          B = mgMvBodies(mover, TT + 0.002);
         A.forEach((c, i) =>
-          ballHit({ x: c.x, y: c.y, r: c.r, vx: (B[i].x - c.x) / 0.002, vy: (B[i].y - c.y) / 0.002, m: 1e9 }, b, 0.85),
+          ballHit(
+            { x: c.x, y: c.y, r: c.r, vx: (B[i].x - c.x) / 0.002, vy: (B[i].y - c.y) / 0.002, m: 1e9 },
+            ball,
+            0.85,
+          ),
         );
       }
-      b.x += b.vx * H;
-      b.y += b.vy * H;
-      for (const w of Q.segs) segHit(b, w[0], w[1], w[2], w[3], MG.EW);
-      for (const w of Q.oseg) segHit(b, w[0], w[1], w[2], w[3], MG.EO);
-      b.r = R + MG.STK;
-      for (const w of Q.sticks) segHit(b, w[0], w[1], w[2], w[3], MG.EO);
-      b.r = R;
-      for (const c of Q.circs) ballHit({ x: c.x, y: c.y, r: c.r, vx: 0, vy: 0, m: 1e9 }, b, MG.EO);
-      for (const c of Q.bumps)
-        if (ballHit({ x: c.x, y: c.y, r: c.r, vx: 0, vy: 0, m: 1e9 }, b, 1)) {
-          const s = Math.hypot(b.vx, b.vy);
-          if (s > 0 && s < 3.4) {
-            b.vx *= 3.4 / s;
-            b.vy *= 3.4 / s;
+      ball.x += ball.vx * step;
+      ball.y += ball.vy * step;
+      for (const w of grid.segs) segHit(ball, w[0], w[1], w[2], w[3], MG.EW);
+      for (const w of grid.oseg) segHit(ball, w[0], w[1], w[2], w[3], MG.EO);
+      ball.r = radius + MG.STK;
+      for (const stick of grid.sticks) segHit(ball, stick[0], stick[1], stick[2], stick[3], MG.EO);
+      ball.r = radius;
+      for (const c of grid.circs) ballHit({ x: c.x, y: c.y, r: c.r, vx: 0, vy: 0, m: 1e9 }, ball, MG.EO);
+      for (const bump of grid.bumps)
+        if (ballHit({ x: bump.x, y: bump.y, r: bump.r, vx: 0, vy: 0, m: 1e9 }, ball, 1)) {
+          const distance = Math.hypot(ball.vx, ball.vy);
+          if (distance > 0 && distance < 3.4) {
+            ball.vx *= 3.4 / distance;
+            ball.vy *= 3.4 / distance;
           }
           this.hit = this.t;
         }
       /* turnstiles: four arms that the ball pushes round; the hub is fixed */
-      Q.mills.forEach((m, i) => {
-        const M = mills[i];
-        M.a += M.w * H;
-        const wa = Math.abs(M.w);
+      grid.mills.forEach((mill, i) => {
+        const millNow = mills[i];
+        millNow.a += millNow.w * step;
+        const wa = Math.abs(millNow.w);
         if (wa > 0) {
-          const nw = Math.max(0, wa - (wa * 0.9 + 0.35) * H);
-          M.w = Math.sign(M.w) * nw;
+          const nw = Math.max(0, wa - (wa * 0.9 + 0.35) * step);
+          millNow.w = Math.sign(millNow.w) * nw;
         }
-        ballHit({ x: m.x, y: m.y, r: MG.HUB, vx: 0, vy: 0, m: 1e9 }, b, MG.EO);
+        ballHit({ x: mill.x, y: mill.y, r: MG.HUB, vx: 0, vy: 0, m: 1e9 }, ball, MG.EO);
         for (let k = 0; k < 4; k++) {
-          const a = M.a + (k * Math.PI) / 2,
-            ex = m.x + Math.cos(a) * MG.ARM,
-            ey = m.y + Math.sin(a) * MG.ARM,
-            dx = ex - m.x,
-            dy = ey - m.y,
+          const a = millNow.a + (k * Math.PI) / 2,
+            ex = mill.x + Math.cos(a) * MG.ARM,
+            ey = mill.y + Math.sin(a) * MG.ARM,
+            dx = ex - mill.x,
+            dy = ey - mill.y,
             LL = dx * dx + dy * dy;
-          let t = ((b.x - m.x) * dx + (b.y - m.y) * dy) / LL;
+          let t = ((ball.x - mill.x) * dx + (ball.y - mill.y) * dy) / LL;
           t = Math.max((MG.HUB / MG.ARM) * 0.5, Math.min(1, t));
-          const px = m.x + dx * t,
-            py = m.y + dy * t;
-          let nx = b.x - px,
-            ny = b.y - py;
-          const d = Math.hypot(nx, ny),
-            rr = R + MG.ARMW / 2;
-          if (d >= rr || d === 0) continue;
-          nx /= d;
-          ny /= d;
-          b.x = px + nx * rr;
-          b.y = py + ny * rr;
-          const rx = px - m.x,
-            ry = py - m.y,
-            cvx = -M.w * ry,
-            cvy = M.w * rx,
-            vn = (b.vx - cvx) * nx + (b.vy - cvy) * ny;
+          const px = mill.x + dx * t,
+            py = mill.y + dy * t;
+          let nx = ball.x - px,
+            ny = ball.y - py;
+          const distance = Math.hypot(nx, ny),
+            rr = radius + MG.ARMW / 2;
+          if (distance >= rr || distance === 0) continue;
+          nx /= distance;
+          ny /= distance;
+          ball.x = px + nx * rr;
+          ball.y = py + ny * rr;
+          const rx = px - mill.x,
+            ry = py - mill.y,
+            cvx = -millNow.w * ry,
+            cvy = millNow.w * rx,
+            vn = (ball.vx - cvx) * nx + (ball.vy - cvy) * ny;
           if (vn < 0) {
             const rn = rx * ny - ry * nx,
               I = 0.25,
               j = (-1.6 * vn) / (1 + (rn * rn) / I);
-            b.vx += j * nx;
-            b.vy += j * ny;
-            M.w -= (j * rn) / I;
-            M.w = Math.max(-14, Math.min(14, M.w));
+            ball.vx += j * nx;
+            ball.vy += j * ny;
+            millNow.w -= (j * rn) / I;
+            millNow.w = Math.max(-14, Math.min(14, millNow.w));
           }
         }
       });
       /* the cup: slow enough and over the hole, it drops; nearby it pulls in a little */
-      const dx = cup[0] - b.x,
-        dy = cup[1] - b.y,
-        d = Math.hypot(dx, dy),
-        sp = Math.hypot(b.vx, b.vy);
-      if (d < MG.CUP && sp < 3.2) {
+      const dx = cup[0] - ball.x,
+        dy = cup[1] - ball.y,
+        distance = Math.hypot(dx, dy),
+        speed = Math.hypot(ball.vx, ball.vy);
+      if (distance < MG.CUP && speed < 3.2) {
         this.inCup = true;
-        this.ent = [b.x, b.y];
-        b.vx = b.vy = 0;
+        this.ent = [ball.x, ball.y];
+        ball.vx = ball.vy = 0;
         this.done = true;
         return;
       }
-      if (d < MG.CUP + R && sp < 3.2) {
-        b.vx += dx * 40 * H;
-        b.vy += dy * 40 * H;
+      if (distance < MG.CUP + radius && speed < 3.2) {
+        ball.vx += dx * 40 * step;
+        ball.vy += dy * 40 * step;
       }
-      if (mgTile(Q, b.x, b.y) !== '.') this.last = [b.x, b.y];
+      if (mgTile(grid, ball.x, ball.y) !== '.') this.last = [ball.x, ball.y];
       else {
-        b.x = this.last[0];
-        b.y = this.last[1];
+        ball.x = this.last[0];
+        ball.y = this.last[1];
       }
-      const moving = mills.some(M => Math.abs(M.w) > 0.02);
-      if ((sp < 0.035 && !sd && !cu && this.t > 0.05 && !moving) || this.t > 15) {
-        b.vx = b.vy = 0;
+      const moving = mills.some(mill => Math.abs(mill.w) > 0.02);
+      if ((speed < 0.035 && !sd && !current && this.t > 0.05 && !moving) || this.t > 15) {
+        ball.vx = ball.vy = 0;
         this.done = true;
       }
     },

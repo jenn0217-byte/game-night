@@ -39,10 +39,10 @@ const wpOpt = (i, big, turn) => {
                 : { frame: '', y0: 0.62, y1: 1.03, yaw, el: 0.08 };
 };
 function wpChar(i, col) {
-  const c = myLook();
-  if (!c) return null;
+  const look = myLook();
+  if (!look) return null;
   const k = col !== undefined ? col : ((load().gcol || {})[i.id] || {}).c;
-  return { ...c, shop: { wear: { [slotOf(i)]: i.id }, gcol: k ? { [i.id]: { c: k } } : {} } };
+  return { ...look, shop: { wear: { [slotOf(i)]: i.id }, gcol: k ? { [i.id]: { c: k } } : {} } };
 }
 function wpFill(root) {
   const els = [...(root || document).querySelectorAll('[data-gnwp]')];
@@ -50,20 +50,20 @@ function wpFill(root) {
   Models3d()
     .then(async G => {
       if (!G) return;
-      for (const el of els) {
-        if (!el.isConnected) continue;
-        const i = BY[el.dataset.gnwp];
+      for (const element of els) {
+        if (!element.isConnected) continue;
+        const i = BY[element.dataset.gnwp];
         const c = i && wpChar(i);
         if (!c) continue;
         try {
           const u = await G.portrait(
             c,
-            +(el.dataset.sz || 160),
-            wpOpt(i, 0, el.dataset.yaw != null ? +el.dataset.yaw : null),
+            +(element.dataset.sz || 160),
+            wpOpt(i, 0, element.dataset.yaw != null ? +element.dataset.yaw : null),
           );
-          if (el.isConnected) el.innerHTML = `<img class="gnw-wim" src="${u}" alt="">`;
-        } catch (e) {
-          console.warn('wear3d', i.id, e);
+          if (element.isConnected) element.innerHTML = `<img class="gnw-wim" src="${u}" alt="">`;
+        } catch (error) {
+          console.warn('wear3d', i.id, error);
         }
       }
     })
@@ -74,9 +74,9 @@ let wdt = null,
 function wSheet() {
   const i = BY[wdt];
   if (!i) return '';
-  const s = load(),
-    k = ((s.gcol || {})[i.id] || {}).c || '',
-    own = has(i, s);
+  const saved = load(),
+    k = ((saved.gcol || {})[i.id] || {}).c || '',
+    own = has(i, saved);
   return `<div class="gni3-dt gnw-wdt" role="dialog" aria-label="${esc2(i.name)}"><button class="gnw-x gni3-x" data-gnwx="1" aria-label="Close">✕</button>
       <span class="gnw-wbig" data-gnwp="${i.id}" data-sz="300"${wyaw != null ? ` data-yaw="${wyaw}"` : ''}><i class="gnw-wsp" aria-hidden="true"></i></span>
       <div class="gni3-fn">${[
@@ -91,24 +91,24 @@ function wSheet() {
         .join('')}</div>
       <h4>Color</h4><div class="gni3-sw"><button class="gni3-c gnw-orig${k ? '' : ' on'}" data-gnwc="" aria-label="Original colors"><i>original</i></button>${WPAL.map(c => `<button class="gni3-c${c.toLowerCase() === k.toLowerCase() ? ' on' : ''}" data-gnwc="${c}" style="--c:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
       <p class="gnw-sub">${own ? 'Colors are free. Your pick shows in every game.' : 'Try any color. Once it’s yours, every color is free.'}</p>
-      <div class="gni3-card">${card(i, s, [])}</div></div>`;
+      <div class="gni3-card">${card(i, saved, [])}</div></div>`;
 }
 function wAfter() {
   if (!ov) return;
   if (wdt) {
-    const w = document.createElement('div');
-    w.className = 'gni3-wrap';
-    w.innerHTML = wSheet();
-    ov.querySelector('.gnw-sh').appendChild(w);
+    const element = document.createElement('div');
+    element.className = 'gni3-wrap';
+    element.innerHTML = wSheet();
+    ov.querySelector('.gnw-sh').appendChild(element);
   }
   wpFill(ov);
 }
 function wSet(c) {
-  const s = load();
-  s.gcol = s.gcol || {};
-  if (c) s.gcol[wdt] = { c };
-  else delete s.gcol[wdt];
-  save(s);
+  const saved = load();
+  saved.gcol = saved.gcol || {};
+  if (c) saved.gcol[wdt] = { c };
+  else delete saved.gcol[wdt];
+  save(saved);
   playSound('tap');
   draw();
 }
@@ -131,13 +131,13 @@ function card(i, s, fr) {
   return `<div class="gnw-it${own ? ' own' : ''}${r && !r.ok && !own ? ' locked' : ''}${isCh(i) ? ' ch' : ''}">${r && r.ok && !own && i.price ? '<em class="gnw-ok">Unlocked</em>' : ''}${fr.includes(i.id) ? '<em class="gnw-new">NEW</em>' : ''}${prev(i)}<b>${esc2(i.name)}</b>${b}</div>`;
 }
 function view() {
-  const s = load(),
+  const saved = load(),
     fr = freshIds();
   let h = `<div class="gnw-sh" role="dialog" aria-modal="true" aria-label="Shop"><div class="gnw-shd"><h2>Shop</h2><span class="gnw-chip">${W.COINSVG}<b>${left().toLocaleString('en-US')}</b><small>coins</small></span><button class="gnw-x" data-gnshx="1" aria-label="Close">✕</button></div><div class="gnw-sbody">`;
   if (!hasChar())
     h += `<p class="gnw-sub gnw-mk">Make your character first (tap your picture on the home screen) to try on hats, glasses, shoes and outfits.</p>`;
   h += `<h3>Featured this week</h3><p class="gnw-sub">Everything stays in the shop, no rush.</p><div class="gnw-row">${featured()
-    .map(i => card(i, s, fr))
+    .map(i => card(i, saved, fr))
     .join('')}</div>`;
   for (const k of ['wear', 'shoes', 'hat', 'outfit', 'game', 'bonus', 'cel', 'frame', 'title'].filter(k =>
     IT.some(i => i.kind === k),
@@ -148,26 +148,26 @@ function view() {
         h += `<h4 class="gnw-h4">${GAMEN[g]}</h4><div class="gnw-row">${IT.filter(
           i => i.kind === 'game' && i.look.g === g,
         )
-          .map(i => card(i, s, fr))
+          .map(i => card(i, saved, fr))
           .join('')}</div>`;
     } else
       h += `<div class="gnw-row">${IT.filter(i => i.kind === k)
         .sort((x, y) => (k === 'wear' ? WSO.indexOf(x.look.s) - WSO.indexOf(y.look.s) : 0))
-        .map(i => card(i, s, fr))
+        .map(i => card(i, saved, fr))
         .join('')}</div>`;
   }
   return h + '</div></div>';
 }
 /* wearing an outfit remembers the top you had on, so taking it off puts that back */
-function putOn(i, s) {
-  const c = myLook() || {},
+function putOn(i, saved) {
+  const look = myLook() || {},
     k = i.look.k;
-  if (k === 'top' && !(c.top >= 8)) s.prevTop = c.top || 0;
+  if (k === 'top' && !(look.top >= 8)) saved.prevTop = look.top || 0;
   return { [k]: i.look.v };
 }
-function takeOff(i, s) {
+function takeOff(i, saved) {
   const k = i.look.k;
-  return { [k]: k === 'top' ? s.prevTop || 0 : DEF[k] };
+  return { [k]: k === 'top' ? saved.prevTop || 0 : DEF[k] };
 }
 let ov = null;
 function draw() {
@@ -176,8 +176,8 @@ function draw() {
     TrophyRoom.shop(ov);
     return;
   }
-  const sc = ov.querySelector('.gnw-sbody');
-  const y = sc ? sc.scrollTop : 0;
+  const element = ov.querySelector('.gnw-sbody');
+  const y = element ? element.scrollTop : 0;
   ov.innerHTML = view();
   const n = ov.querySelector('.gnw-sbody');
   if (n) n.scrollTop = y;

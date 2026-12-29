@@ -141,18 +141,18 @@
     let t = 0,
       b = H;
     attempt(() => {
-      const v = document.createElement('canvas');
-      v.width = 50;
-      v.height = Math.ceil(H / 4);
-      const x = v.getContext('2d', { willReadFrequently: true });
-      x.drawImage(im, 0, 0, 50, H / 4);
-      const d = x.getImageData(0, 0, 50, v.height).data,
+      const canvas = document.createElement('canvas');
+      canvas.width = 50;
+      canvas.height = Math.ceil(H / 4);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(im, 0, 0, 50, H / 4);
+      const d = ctx.getImageData(0, 0, 50, canvas.height).data,
         on = y => {
           for (let q = 0; q < 50; q++) if (d[(y * 50 + q) * 4 + 3] > 60) return 1;
           return 0;
         };
       let y0 = 0,
-        y1 = v.height - 1;
+        y1 = canvas.height - 1;
       while (y0 < y1 && !on(y0)) y0++;
       while (y1 > y0 && !on(y1)) y1--;
       if (y1 > y0) {

@@ -1,7 +1,7 @@
 /* camera: the world is a 400x900 layer moved with one CSS transform; cars are HTML inside it */
 const LIFE_CAM = {};
-function lifeCamOf(g) {
-  const id = g.id;
+function lifeCamOf(game) {
+  const id = game.id;
   return (
     LIFE_CAM[id] || (LIFE_CAM[id] = { x: 200, y: 800, s: 1, tx: 200, ty: 800, ts: 1, map: false, raf: 0, last: 0 })
   );
@@ -9,123 +9,127 @@ function lifeCamOf(g) {
 function lifeView() {
   const mid = document.querySelector('.gp-life .gp-mid');
   if (!mid) return null;
-  const r = mid.getBoundingClientRect();
-  return { W: r.width, H: r.height };
+  const rect = mid.getBoundingClientRect();
+  return { W: rect.width, H: rect.height };
 }
-function lifeApply(C) {
-  const w = document.querySelector('.gp-life .lpw'),
+function lifeApply(lifeCam) {
+  const element = document.querySelector('.gp-life .lpw'),
     V = lifeView();
-  if (!w || !V) return;
+  if (!element || !V) return;
   let cyv = V.H / 2;
   {
-    const sh = document.querySelector('#view .lpsheet:not(.hold)'),
-      md = document.querySelector('.gp-life .gp-mid');
-    if (sh && md && !C.map) {
-      const vis = sh.getBoundingClientRect().top - md.getBoundingClientRect().top;
+    const element = document.querySelector('#view .lpsheet:not(.hold)'),
+      box = document.querySelector('.gp-life .gp-mid');
+    if (element && box && !lifeCam.map) {
+      const vis = element.getBoundingClientRect().top - box.getBoundingClientRect().top;
       if (vis > 60 && vis < V.H) cyv = vis / 2;
     }
   }
-  const s = C.s,
-    tx = Math.max(V.W - LIFE_W * s, Math.min(0, V.W / 2 - C.x * s)),
-    ty = Math.max(cyv * 2 - LIFE_H * s, Math.min(0, cyv - C.y * s));
-  w.style.transform = `translate(${(C.map ? (V.W - LIFE_W * s) / 2 : tx).toFixed(1)}px,${(C.map ? (V.H - LIFE_H * s) / 2 : ty).toFixed(1)}px) scale(${s.toFixed(4)})`;
+  const s = lifeCam.s,
+    tx = Math.max(V.W - LIFE_W * s, Math.min(0, V.W / 2 - lifeCam.x * s)),
+    ty = Math.max(cyv * 2 - LIFE_H * s, Math.min(0, cyv - lifeCam.y * s));
+  element.style.transform = `translate(${(lifeCam.map ? (V.W - LIFE_W * s) / 2 : tx).toFixed(1)}px,${(lifeCam.map ? (V.H - LIFE_H * s) / 2 : ty).toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
 const lifeZoom = V => V.W / 300;
-function lifeTarget(C, x, y) {
-  C.tx = x;
-  C.ty = y;
+function lifeTarget(lifeCam, x, y) {
+  lifeCam.tx = x;
+  lifeCam.ty = y;
   const V = lifeView();
   if (!V) return;
-  C.ts = C.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
-  lifeDrive(C);
+  lifeCam.ts = lifeCam.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
+  lifeDrive(lifeCam);
 }
-function lifeDrive(C) {
-  if (C.raf) return;
-  C.last = performance.now();
+function lifeDrive(lifeCam) {
+  if (lifeCam.raf) return;
+  lifeCam.last = performance.now();
   const tick = now => {
-    const dt = Math.min(50, now - C.last);
-    C.last = now;
+    const dt = Math.min(50, now - lifeCam.last);
+    lifeCam.last = now;
     const k = 1 - Math.exp(-dt / 320);
-    C.x += (C.tx - C.x) * k;
-    C.y += (C.ty - C.y) * k;
-    C.s += (C.ts - C.s) * k;
-    lifeApply(C);
-    if (Math.abs(C.tx - C.x) > 0.3 || Math.abs(C.ty - C.y) > 0.3 || Math.abs(C.ts - C.s) > 0.001)
-      C.raf = requestAnimationFrame(tick);
+    lifeCam.x += (lifeCam.tx - lifeCam.x) * k;
+    lifeCam.y += (lifeCam.ty - lifeCam.y) * k;
+    lifeCam.s += (lifeCam.ts - lifeCam.s) * k;
+    lifeApply(lifeCam);
+    if (
+      Math.abs(lifeCam.tx - lifeCam.x) > 0.3 ||
+      Math.abs(lifeCam.ty - lifeCam.y) > 0.3 ||
+      Math.abs(lifeCam.ts - lifeCam.s) > 0.001
+    )
+      lifeCam.raf = requestAnimationFrame(tick);
     else {
-      C.x = C.tx;
-      C.y = C.ty;
-      C.s = C.ts;
-      lifeApply(C);
-      C.raf = 0;
+      lifeCam.x = lifeCam.tx;
+      lifeCam.y = lifeCam.ty;
+      lifeCam.s = lifeCam.ts;
+      lifeApply(lifeCam);
+      lifeCam.raf = 0;
     }
   };
-  C.raf = requestAnimationFrame(tick);
+  lifeCam.raf = requestAnimationFrame(tick);
 }
-function lifeSnap(C, x, y) {
-  C.x = C.tx = x;
-  C.y = C.ty = y;
+function lifeSnap(lifeCam, x, y) {
+  lifeCam.x = lifeCam.tx = x;
+  lifeCam.y = lifeCam.ty = y;
   const V = lifeView();
-  C.s = C.ts = C.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
-  lifeApply(C);
+  lifeCam.s = lifeCam.ts = lifeCam.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
+  lifeApply(lifeCam);
 }
-const lifeFocus = g => {
-  const p = g.status === 'active' ? (g.pl[g.turn].retired ? other(g.turn) : g.turn) : me;
-  const [x, y] = lifeCarXY(g.pl[p]);
+const lifeFocus = game => {
+  const p = game.status === 'active' ? (game.pl[game.turn].retired ? other(game.turn) : game.turn) : me;
+  const [x, y] = lifeCarXY(game.pl[p]);
   return [x, y + 18];
 };
-function lifeSetCar(p, x, y, a, lift) {
-  const el = document.getElementById('lpcar-' + p);
-  if (el)
-    el.style.transform = `translate(${x.toFixed(1)}px,${(y - (lift || 0)).toFixed(1)}px) translate(-50%,-50%) rotate(${((a * 180) / Math.PI).toFixed(1)}deg)`;
+function lifeSetCar(opponent, x, y, a, lift) {
+  const element = document.getElementById('lpcar-' + opponent);
+  if (element)
+    element.style.transform = `translate(${x.toFixed(1)}px,${(y - (lift || 0)).toFixed(1)}px) translate(-50%,-50%) rotate(${((a * 180) / Math.PI).toFixed(1)}deg)`;
 }
 const LIFE_PARK = {};
-function lifeParkSide(i) {
-  if (LIFE_PARK[i] != null) return LIFE_PARK[i];
-  const [x, y, a] = lifeXY(i),
+function lifeParkSide(position) {
+  if (LIFE_PARK[position] != null) return LIFE_PARK[position];
+  const [x, y, a] = lifeXY(position),
     n = [Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2)];
   /* the side whose ground is farther from any other piece of road */
   const room = sg => {
     let best = 1e9;
     for (const P of [LIFE_MAIN, LIFE_BR]) {
       for (const q of P.pts) {
-        const d = Math.hypot(q[0] - (x + n[0] * sg * 30), q[1] - (y + n[1] * sg * 30));
+        const distance = Math.hypot(q[0] - (x + n[0] * sg * 30), q[1] - (y + n[1] * sg * 30));
         const own = Math.hypot(q[0] - x, q[1] - y) < 40;
-        if (!own && d < best) best = d;
+        if (!own && distance < best) best = distance;
       }
     }
     return best;
   };
-  return (LIFE_PARK[i] = room(1) >= room(-1) ? 1 : -1);
+  return (LIFE_PARK[position] = room(1) >= room(-1) ? 1 : -1);
 }
-function lifePlaceCars(g, slide) {
-  const A1 = lifeCarXY(g.pl.p1),
-    A2 = lifeCarXY(g.pl.p2),
+function lifePlaceCars(game, slide) {
+  const A1 = lifeCarXY(game.pl.p1),
+    A2 = lifeCarXY(game.pl.p2),
     same = Math.hypot(A1[0] - A2[0], A1[1] - A2[1]) < 6;
   P.forEach(p => {
-    const v = g.pl[p],
-      [x, y, a] = lifeCarXY(v);
-    const park = v.pos != null && v.pos >= 0 && !(v.pos === 9 && v.path === 'career');
+    const player = game.pl[p],
+      [x, y, a] = lifeCarXY(player);
+    const park = player.pos != null && player.pos >= 0 && !(player.pos === 9 && player.path === 'career');
     const bk = park && same ? 34 : 0,
-      o = park ? (same ? (p === 'p1' ? -17 : 17) : 17 * lifeParkSide(v.pos)) : same ? (p === 'p1' ? -20 : 20) : 0;
-    const el = document.getElementById('lpcar-' + p);
-    if (el && slide) {
-      el.style.transition = 'transform .45s cubic-bezier(.3,.7,.3,1)';
+      o = park ? (same ? (p === 'p1' ? -17 : 17) : 17 * lifeParkSide(player.pos)) : same ? (p === 'p1' ? -20 : 20) : 0;
+    const element = document.getElementById('lpcar-' + p);
+    if (element && slide) {
+      element.style.transition = 'transform .45s cubic-bezier(.3,.7,.3,1)';
       setTimeout(() => {
-        el.style.transition = '';
+        element.style.transition = '';
       }, 500);
     }
     lifeSetCar(p, x + o * Math.sin(a) - bk * Math.cos(a), y - o * Math.cos(a) - bk * Math.sin(a), a);
   });
 }
-function lifeCall(sc, txt, cls) {
-  const mid = sc.querySelector('.gp-mid');
+function lifeCall(element, txt, cls) {
+  const mid = element.querySelector('.gp-mid');
   if (!mid) return;
-  const d = document.createElement('div');
-  d.className = 'lpcall ' + (cls || '');
-  d.textContent = txt;
-  mid.appendChild(d);
-  setTimeout(() => d.remove(), 2100);
+  const box = document.createElement('div');
+  box.className = 'lpcall ' + (cls || '');
+  box.textContent = txt;
+  mid.appendChild(box);
+  setTimeout(() => box.remove(), 2100);
 }
 let LIFE_BUSY = 0;
 const LIFE_SCORED = {},
@@ -168,23 +172,31 @@ const lifePaidOn = j =>
       ? 'Parking ticket and speeding'
       : (LIFE_SP.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
 /* the turn is only handed over on screen once the mover's spin, drive and event card have finished on this phone */
-function lifeHold(g) {
-  if (!g || g.status !== 'active' || g.turn !== me || !g.mv || g.mv.by === me || !g.mv.to || g.mv.to.pos == null)
+function lifeHold(game) {
+  if (
+    !game ||
+    game.status !== 'active' ||
+    game.turn !== me ||
+    !game.mv ||
+    game.mv.by === me ||
+    !game.mv.to ||
+    game.mv.to.pos == null
+  )
     return false;
-  const id = g.id || 'x',
-    key = g.spinId || 0,
+  const id = game.id || 'x',
+    key = game.spinId || 0,
     A = LIFE_ANIM[id],
-    S = LIFE_SEEN[id];
+    state = LIFE_SEEN[id];
   if (A && A.key === key) return !A.done || performance.now() < LIFE_BUSY;
-  if (!S || S.key < key) return true;
+  if (!state || state.key < key) return true;
   return performance.now() < LIFE_BUSY;
 }
 function lifeHoldPoll(id) {
   if (window.lifeHoldTimer) return;
-  const t0 = performance.now();
+  const startTime = performance.now();
   window.lifeHoldTimer = setInterval(() => {
     const c = cur();
-    if (!c || c.id !== id || c.type !== 'life' || performance.now() - t0 > 90000) {
+    if (!c || c.id !== id || c.type !== 'life' || performance.now() - startTime > 90000) {
       clearInterval(window.lifeHoldTimer);
       window.lifeHoldTimer = 0;
       return;
@@ -204,17 +216,17 @@ const LIFE_WHY = {
   crisis: 'Mid-life crisis! Pick a new career',
   night: 'Night school! Pick a career',
 };
-const lifeOfferPill = o =>
-  !o
+const lifeOfferPill = offer =>
+  !offer
     ? ''
-    : o.k === 'career'
+    : offer.k === 'career'
       ? 'Pick a career'
-      : o.k === 'salary'
+      : offer.k === 'salary'
         ? 'Pick your salary'
-        : o.k === 'house'
+        : offer.k === 'house'
           ? 'Buy a house?'
-          : o.k === 'night'
+          : offer.k === 'night'
             ? (g0 => (g0 && g0.pl[me].path !== 'college' ? 'Trade school?' : 'Night school?'))(cur())
-            : o.k === 'retire'
+            : offer.k === 'retire'
               ? 'Where will you retire?'
               : '';

@@ -12,7 +12,7 @@ const LESS_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
  * navigator.vibrate(ms|pattern) and hitFeel are mapped onto the levels. Android plays the levels with navigator.vibrate.
  */
 window.PhoneBuzz = (() => {
-  const H = { tl: null, armed: 0, want: 0, rmT: 0, busyUntil: 0, busyRank: -1, lastLight: 0, timers: [] };
+  const lights = { tl: null, armed: 0, want: 0, rmT: 0, busyUntil: 0, busyRank: -1, lastLight: 0, timers: [] };
   const native = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
   const iOS = (() => {
     try {
@@ -26,32 +26,32 @@ window.PhoneBuzz = (() => {
   })();
   const hide = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
   const mkSw = () => {
-    const i = document.createElement('input');
-    i.type = 'checkbox';
-    i.setAttribute('switch', '');
-    i.tabIndex = -1;
-    i.setAttribute('aria-hidden', 'true');
-    i.className = 'gnhapsw';
-    i.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none';
-    return i;
+    const element = document.createElement('input');
+    element.type = 'checkbox';
+    element.setAttribute('switch', '');
+    element.tabIndex = -1;
+    element.setAttribute('aria-hidden', 'true');
+    element.className = 'gnhapsw';
+    element.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none';
+    return element;
   };
   /* 4 hidden switches for script ticks */
-  const SW = [];
+  const switches = [];
   const sw = () => {
-    if (SW.length === 4 && SW[0].isConnected) return SW;
-    SW.length = 0;
+    if (switches.length === 4 && switches[0].isConnected) return switches;
+    switches.length = 0;
     attempt(() => {
       for (let k = 0; k < 4; k++) {
-        const l = document.createElement('label');
-        l.className = 'gnhapsl';
-        l.setAttribute('aria-hidden', 'true');
-        l.style.cssText = hide;
-        l.appendChild(mkSw());
-        document.body.appendChild(l);
-        SW.push(l);
+        const element = document.createElement('label');
+        element.className = 'gnhapsl';
+        element.setAttribute('aria-hidden', 'true');
+        element.style.cssText = hide;
+        element.appendChild(mkSw());
+        document.body.appendChild(element);
+        switches.push(element);
       }
     });
-    return SW;
+    return switches;
   };
   const hit = n => {
     attempt(() => {
@@ -111,23 +111,23 @@ window.PhoneBuzz = (() => {
     },
   };
   const stop = () => {
-    H.timers.forEach(clearTimeout);
-    H.timers = [];
+    lights.timers.forEach(clearTimeout);
+    lights.timers = [];
   };
   /* mixer: a stronger level cuts in, a weaker one is dropped while a stronger one plays; light ticks max one per 60ms */
-  H.play = (lv, skipFirst) => {
+  lights.play = (lv, skipFirst) => {
     const d = L[lv];
     if (!d || !window.buzzOn) return false;
     const now = performance.now();
-    if (now < H.busyUntil && d.rank <= H.busyRank && !(d.rank === 0 && H.busyRank === 0)) return false;
+    if (now < lights.busyUntil && d.rank <= lights.busyRank && !(d.rank === 0 && lights.busyRank === 0)) return false;
     if (d.rank === 0) {
-      if (now - H.lastLight < 60) return false;
-      H.lastLight = now;
+      if (now - lights.lastLight < 60) return false;
+      lights.lastLight = now;
     }
     const last = d.ios[d.ios.length - 1][0],
       dur = native ? (Array.isArray(d.and) ? d.and.reduce((a, b) => a + b, 0) : d.and) : last;
-    H.busyUntil = now + Math.max(60, dur + 20);
-    H.busyRank = d.rank;
+    lights.busyUntil = now + Math.max(60, dur + 20);
+    lights.busyRank = d.rank;
     if (native) {
       attempt(() => native(d.and));
       return true;
@@ -137,121 +137,126 @@ window.PhoneBuzz = (() => {
     d.ios.forEach(([t, n], i) => {
       if (i === 0 && skipFirst && n === 1) return;
       if (t === 0) hit(n);
-      else H.timers.push(setTimeout(() => hit(n), t));
+      else lights.timers.push(setTimeout(() => hit(n), t));
     });
     return true;
   };
   /* real-tap path */
   const drop = () => {
-    clearTimeout(H.rmT);
-    H.tl?.remove();
-    H.tl = null;
-    H.armed = 0;
+    clearTimeout(lights.rmT);
+    lights.tl?.remove();
+    lights.tl = null;
+    lights.armed = 0;
   };
   const place = (host, x, y) => {
     drop();
     attempt(() => {
-      const l = document.createElement('label');
-      l.className = 'gnhaptap';
-      l.setAttribute('aria-hidden', 'true');
-      l.style.cssText = `position:fixed;left:${x - 22}px;top:${y - 22}px;width:44px;height:44px;margin:0;padding:0;border:0;opacity:0;background:transparent;z-index:2147483647;display:block;pointer-events:auto;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none`;
-      host.appendChild(l);
-      const r = l.getBoundingClientRect();
-      if (Math.abs(r.left - (x - 22)) > 1 || Math.abs(r.top - (y - 22)) > 1) {
-        l.style.left = 2 * (x - 22) - r.left + 'px';
-        l.style.top = 2 * (y - 22) - r.top + 'px';
+      const element = document.createElement('label');
+      element.className = 'gnhaptap';
+      element.setAttribute('aria-hidden', 'true');
+      element.style.cssText = `position:fixed;left:${x - 22}px;top:${y - 22}px;width:44px;height:44px;margin:0;padding:0;border:0;opacity:0;background:transparent;z-index:2147483647;display:block;pointer-events:auto;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none`;
+      host.appendChild(element);
+      const rect = element.getBoundingClientRect();
+      if (Math.abs(rect.left - (x - 22)) > 1 || Math.abs(rect.top - (y - 22)) > 1) {
+        element.style.left = 2 * (x - 22) - rect.left + 'px';
+        element.style.top = 2 * (y - 22) - rect.top + 'px';
       }
-      H.tl = l;
-      H.rmT = setTimeout(drop, 700);
+      lights.tl = element;
+      lights.rmT = setTimeout(drop, 700);
     });
   };
-  const okHost = h =>
-    h &&
-    h instanceof HTMLElement &&
-    !/^(CANVAS|IMG|VIDEO|IFRAME|INPUT|TEXTAREA|SELECT|OPTION)$/.test(h.tagName) &&
-    !h.closest('a[href],summary,label,form,[contenteditable],[data-nohap]');
-  const cvHost = (x, y) => {
-    const el = document.elementFromPoint(x, y);
+  const okHost = parentElement =>
+    parentElement &&
+    parentElement instanceof HTMLElement &&
+    !/^(CANVAS|IMG|VIDEO|IFRAME|INPUT|TEXTAREA|SELECT|OPTION)$/.test(parentElement.tagName) &&
+    !parentElement.closest('a[href],summary,label,form,[contenteditable],[data-nohap]');
+  const cvHost = (clientX, clientY) => {
+    const el = document.elementFromPoint(clientX, clientY);
     return el && el.tagName === 'CANVAS' && okHost(el.parentElement) ? el.parentElement : null;
   };
   const arm = () => {
-    if (!H.tl) return false;
-    if (!H.armed) {
+    if (!lights.tl) return false;
+    if (!lights.armed) {
       attempt(() => {
-        H.tl.appendChild(mkSw());
-        H.armed = 1;
+        lights.tl.appendChild(mkSw());
+        lights.armed = 1;
       });
     }
     return true;
   };
   const TAPEV = { click: 1, pointerdown: 1, pointerup: 1, touchstart: 1, touchend: 1, mousedown: 1, mouseup: 1 };
-  H.inTap = () => {
-    const ev = window.event;
-    if (!ev || !TAPEV[ev.type]) return false;
-    if (ev.type === 'click') return !!H.tl && ev.target === H.tl;
-    return ev.pointerType === 'touch' || !!ev.touches || ev.type.indexOf('mouse') === 0;
+  lights.inTap = () => {
+    const events = window.event;
+    if (!events || !TAPEV[events.type]) return false;
+    if (events.type === 'click') return !!lights.tl && events.target === lights.tl;
+    return events.pointerType === 'touch' || !!events.touches || events.type.indexOf('mouse') === 0;
   };
   /* tick on the current tap if we can (all iOS 18+); returns true if the tap tick is armed */
-  H.tapTick = () => {
-    const ev = window.event;
-    if (H.tl) return arm();
-    if (!ev || ev.type === 'click') return false;
-    if (ev.type === 'pointerup' || ev.type === 'touchend' || ev.type === 'mouseup') {
-      const t = ev.changedTouches ? ev.changedTouches[0] : ev,
-        h = t && t.clientX != null && cvHost(t.clientX, t.clientY);
+  lights.tapTick = () => {
+    const events = window.event;
+    if (lights.tl) return arm();
+    if (!events || events.type === 'click') return false;
+    if (events.type === 'pointerup' || events.type === 'touchend' || events.type === 'mouseup') {
+      const event = events.changedTouches ? events.changedTouches[0] : events,
+        h = event && event.clientX != null && cvHost(event.clientX, event.clientY);
       if (h) {
-        place(h, t.clientX, t.clientY);
+        place(h, event.clientX, event.clientY);
         return arm();
       }
       return false;
     }
-    H.want = 1;
+    lights.want = 1;
     return true;
   };
   if (iOS && !native) {
     window.addEventListener(
       'touchstart',
       () => {
-        H.want = 0;
+        lights.want = 0;
         drop();
       },
       { capture: true, passive: true },
     );
     window.addEventListener(
       'touchend',
-      e => {
-        if (e.touches && e.touches.length) return;
-        const t = e.changedTouches && e.changedTouches[0];
-        if (!t) return;
-        const el = document.elementFromPoint(t.clientX, t.clientY);
-        if (el && el.classList && el.classList.contains('gnhaptap')) return;
-        const h = el && el.closest && el.closest('[data-act]');
+      event => {
+        if (event.touches && event.touches.length) return;
+        const changedTouch = event.changedTouches && event.changedTouches[0];
+        if (!changedTouch) return;
+        const element = document.elementFromPoint(changedTouch.clientX, changedTouch.clientY);
+        if (element && element.classList && element.classList.contains('gnhaptap')) return;
+        const h = element && element.closest && element.closest('[data-act]');
         if (okHost(h)) {
-          place(h, t.clientX, t.clientY);
-          if (H.want) arm();
-        } else if (H.want) {
-          const c = cvHost(t.clientX, t.clientY);
+          place(h, changedTouch.clientX, changedTouch.clientY);
+          if (lights.want) arm();
+        } else if (lights.want) {
+          const c = cvHost(changedTouch.clientX, changedTouch.clientY);
           if (c) {
-            place(c, t.clientX, t.clientY);
+            place(c, changedTouch.clientX, changedTouch.clientY);
             arm();
           }
         }
-        H.want = 0;
+        lights.want = 0;
       },
       { capture: true, passive: true },
     );
     for (const k of ['click', 'input', 'change'])
       window.addEventListener(
         k,
-        e => {
-          const t = e.target;
-          if (t && t.classList && (t.classList.contains('gnhapsw') || t.classList.contains('gnhapsl')))
-            e.stopImmediatePropagation();
-          if (k === 'click' && H.tl && t !== H.tl && !/gnhap/.test((t && t.className) || '')) drop();
+        event => {
+          const target = event.target;
+          if (
+            target &&
+            target.classList &&
+            (target.classList.contains('gnhapsw') || target.classList.contains('gnhapsl'))
+          )
+            event.stopImmediatePropagation();
+          if (k === 'click' && lights.tl && target !== lights.tl && !/gnhap/.test((target && target.className) || ''))
+            drop();
           /* every button tap in the app gets a light tick, like a controller's click */
-          if (k === 'click' && t === H.tl) {
+          if (k === 'click' && target === lights.tl) {
             if (window.buzzOn) arm();
-            H.lastLight = performance.now();
+            lights.lastLight = performance.now();
             setTimeout(drop, 0);
           }
         },
@@ -261,45 +266,45 @@ window.PhoneBuzz = (() => {
     /* Android: light tick on every button tap too */
     window.addEventListener(
       'click',
-      e => {
-        const h = e.target && e.target.closest && e.target.closest('[data-act]');
-        if (h && okHost(h)) setTimeout(() => H.play('light'), 0);
+      event => {
+        const h = event.target && event.target.closest && event.target.closest('[data-act]');
+        if (h && okHost(h)) setTimeout(() => lights.play('light'), 0);
       },
       true,
     );
   }
   /* level for an old-style vibrate value */
-  H.levelOf = p => {
-    const arr = Array.isArray(p),
-      on = arr ? p.filter((x, i) => i % 2 === 0) : [+p || 0],
+  lights.levelOf = pattern => {
+    const arr = Array.isArray(pattern),
+      on = arr ? pattern.filter((x, i) => i % 2 === 0) : [+pattern || 0],
       mx = Math.max(0, ...on),
-      sum = arr ? p.reduce((a, b) => a + (+b || 0), 0) : mx;
+      sum = arr ? pattern.reduce((a, b) => a + (+b || 0), 0) : mx;
     if (mx <= 0) return null;
-    if (arr && p.length >= 3) return sum >= 160 ? 'win' : sum >= 120 ? 'heavy' : mx >= 20 ? 'burst' : 'medium';
+    if (arr && pattern.length >= 3) return sum >= 160 ? 'win' : sum >= 120 ? 'heavy' : mx >= 20 ? 'burst' : 'medium';
     if (arr) return 'medium';
     return mx >= 40 ? 'heavy' : mx >= 12 ? 'medium' : 'light';
   };
   /* play a level, using the real-tap tick when inside a tap (so iOS 26.5+ still feels taps) */
-  H.fire = lv => {
+  lights.fire = lv => {
     if (!lv || !window.buzzOn) return false;
-    if (iOS && !native && H.inTap()) {
-      const ok = H.tapTick();
-      return H.play(lv, ok) || ok;
+    if (iOS && !native && lights.inTap()) {
+      const ok = lights.tapTick();
+      return lights.play(lv, ok) || ok;
     }
-    return H.play(lv);
+    return lights.play(lv);
   };
   return {
     iOS,
     play: lv => {
-      H.lastAt = performance.now();
-      return H.fire(lv);
+      lights.lastAt = performance.now();
+      return lights.fire(lv);
     },
     lastAt: 0,
-    levelOf: H.levelOf,
+    levelOf: lights.levelOf,
     tap() {
-      return H.fire('light');
+      return lights.fire('light');
     },
-    inTap: () => H.inTap(),
+    inTap: () => lights.inTap(),
   };
 })();
 /* navigator.vibrate everywhere in the app goes through the levels. Chrome logs an error for a buzz before the first

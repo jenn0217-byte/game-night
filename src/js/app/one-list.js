@@ -28,9 +28,9 @@
     tvparty: 'gi/77c0dd5aacce5e.webp?v=1',
   };
   const sea = (() => {
-    const d = new Date(),
-      m = d.getMonth() + 1,
-      day = d.getDate();
+    const date = new Date(),
+      m = date.getMonth() + 1,
+      day = date.getDate();
     return m === 12 || (m === 11 && day >= 15) || (m === 1 && day <= 1);
   })();
   const img = k => `<img class="ico oico" src="${IC[k]}" alt="" draggable="false">`;
@@ -210,44 +210,44 @@
    <div class="tv-first-now">${now.map(other => `<button class="hc-t" data-act="new" data-k="${other}">${ICON[other] || ''}<b>${G[other].title}</b></button>`).join('')}</div>
    <button class="link" data-close>Cancel</button></div>`;
     // the tap on a game goes on to its own sheet
-    sheet.addEventListener('click', e => {
-      if (e.target === sheet || e.target.closest('button')) sheet.remove();
+    sheet.addEventListener('click', event => {
+      if (event.target === sheet || event.target.closest('button')) sheet.remove();
     });
     document.body.appendChild(sheet);
     playSound('tap');
   }
   function go(k) {
-    const t = (G[k] || {}).title || k;
+    const title = (G[k] || {}).title || k;
     if (window.OnePhoneGames && OnePhoneGames.K[k] && T().st !== 'on') {
       if (window.openOneList && openOneList(k)) return;
       OnePhoneGames.open(k);
       return;
     }
     if (k !== 'headsup' && !T().url) {
-      needsTvSheet(k, t);
+      needsTvSheet(k, title);
       return;
     }
-    PhoneOrTv.ask(k, t);
+    PhoneOrTv.ask(k, title);
   }
   // games that need the big screen: their tile says so (Heads Up also works on one phone)
-  window.needsTv = k => ONE.has(k) && k !== 'headsup' && !!window.OnePhoneGames && !OnePhoneGames.K[k];
+  window.needsTv = other => ONE.has(other) && other !== 'headsup' && !!window.OnePhoneGames && !OnePhoneGames.K[other];
   /* every tap on one of these goes straight to the choice (no "who are you playing with" step: the choice covers it) */
   window.addEventListener(
     'click',
-    e => {
-      const b = e.target.closest && e.target.closest('[data-act="new"][data-k]');
-      if (!b) return;
-      const k = b.dataset.k;
+    event => {
+      const button = event.target.closest && event.target.closest('[data-act="new"][data-k]');
+      if (!button) return;
+      const k = button.dataset.k;
       if (ONE.has(k)) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
+        event.stopImmediatePropagation();
+        event.preventDefault();
         go(k);
         return;
       }
-      if (ARCK.includes(k) && T().url && !b.dataset.here) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        askArc(k, b);
+      if (ARCK.includes(k) && T().url && !button.dataset.here) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        askArc(k, button);
       }
     },
     true,
@@ -269,54 +269,54 @@
   function askArc(k) {
     const old = document.querySelector('.bothsh');
     if (old) old.remove();
-    const t = (G[k] || {}).title || k,
-      d = document.createElement('div');
-    d.className = 'bothsh';
+    const title = (G[k] || {}).title || k,
+      element = document.createElement('div');
+    element.className = 'bothsh';
     const e = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    d.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${e(t)}</h3>
-   <button class="g3dbig" data-both="tv"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>Play on the TV</b><small>Playing together? Everyone plays ${e(t)} at once, with every screen on the TV.</small></span><i>›</i></button>
+    element.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${e(title)}</h3>
+   <button class="g3dbig" data-both="tv"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>Play on the TV</b><small>Playing together? Everyone plays ${e(title)} at once, with every screen on the TV.</small></span><i>›</i></button>
    <button class="g3dbig" data-both="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Beat your best score, or send a challenge.</small></span><i>›</i></button>
    <button class="link" data-both="x">Cancel</button></div>`;
-    d.addEventListener('click', ev => {
-      const b = ev.target.closest('[data-both]');
-      if (ev.target === d) {
-        d.remove();
+    element.addEventListener('click', event => {
+      const button = event.target.closest('[data-both]');
+      if (event.target === element) {
+        element.remove();
         return;
       }
-      if (!b) return;
-      const a = b.dataset.both;
-      d.remove();
-      if (a === 'tv') openArc(k);
-      else if (a === 'ph') {
-        const x = document.createElement('button');
-        x.dataset.act = 'new';
-        x.dataset.k = k;
-        x.dataset.here = '1';
-        x.hidden = true;
-        (document.querySelector('#view') || document.body).appendChild(x);
-        x.click();
-        x.remove();
+      if (!button) return;
+      const both = button.dataset.both;
+      element.remove();
+      if (both === 'tv') openArc(k);
+      else if (both === 'ph') {
+        const button = document.createElement('button');
+        button.dataset.act = 'new';
+        button.dataset.k = k;
+        button.dataset.here = '1';
+        button.hidden = true;
+        (document.querySelector('#view') || document.body).appendChild(button);
+        button.click();
+        button.remove();
       }
     });
-    document.body.appendChild(d);
+    document.body.appendChild(element);
     playSound('tap');
   }
   function openArc(k) {
-    const S = T();
-    if (!S.url) return;
-    if (S.st === 'off') {
+    const state = T();
+    if (!state.url) return;
+    if (state.st === 'off') {
       toast('The TV is off right now. Turn the TV on, then try again.');
       return;
     }
     let seat = me === 'p1' || me === 'p2' ? me : null;
-    const u = new URL(S.url);
-    if (seat) u.searchParams.set('seat', seat);
-    u.searchParams.set('from', 'app');
-    u.searchParams.set('game', 'tvarcade');
-    u.searchParams.set('arc', k);
-    u.searchParams.set('app', location.origin + location.pathname);
+    const url = new URL(state.url);
+    if (seat) url.searchParams.set('seat', seat);
+    url.searchParams.set('from', 'app');
+    url.searchParams.set('game', 'tvarcade');
+    url.searchParams.set('arc', k);
+    url.searchParams.set('app', location.origin + location.pathname);
     playSound('start');
-    location.href = u.href;
+    location.href = url.href;
   }
 })();
 
@@ -361,11 +361,11 @@ window.CupPongLink = {
   };
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target.closest && e.target.closest('[data-tile-lv]');
-      if (!b) return;
-      const g = b.parentNode.previousElementSibling;
-      if (g && g.dataset.act === 'vb-go') g.dataset.l = M[b.dataset.tileLv] || 'med';
+    event => {
+      const button = event.target.closest && event.target.closest('[data-tile-lv]');
+      if (!button) return;
+      const sibling = button.parentNode.previousElementSibling;
+      if (sibling && sibling.dataset.act === 'vb-go') sibling.dataset.l = M[button.dataset.tileLv] || 'med';
     },
     true,
   );
@@ -396,16 +396,16 @@ window.closeKeyboard = () => {
       ice: 'tvice',
       surgeon: 'tvop',
     },
-    v0 = VB.sheet;
+    sheet = VB.sheet;
   VB.sheet = function (k) {
-    const h = String(v0.apply(this, arguments));
+    const h = String(sheet.apply(this, arguments));
     if (!M[k] || practice || h.includes('data-act="tv-open"')) return h;
-    const c = h.lastIndexOf('<button class="link" data-act="close">');
-    if (c < 0) return h;
+    const lastIndex = h.lastIndexOf('<button class="link" data-act="close">');
+    if (lastIndex < 0) return h;
     return (
-      h.slice(0, c) +
+      h.slice(0, lastIndex) +
       `<button class="g3dbig bothtv" data-act="tv-open" data-tvk="${M[k]}"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${esc((G[k] || {}).title || k)} on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>` +
-      h.slice(c)
+      h.slice(lastIndex)
     );
   };
 }
@@ -416,14 +416,14 @@ window.closeKeyboard = () => {
     esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   window.addEventListener(
     'click',
-    e => {
-      const b = e.target.closest && e.target.closest('[data-act="new"][data-k]');
-      if (!b || !window.OnePhoneGames) return;
-      const k = b.dataset.k,
+    event => {
+      const button = event.target.closest && event.target.closest('[data-act="new"][data-k]');
+      if (!button || !window.OnePhoneGames) return;
+      const k = button.dataset.k,
         K = OnePhoneGames.K;
       if (!Q.has(k) || !K[k]) return;
-      e.stopImmediatePropagation();
-      e.preventDefault();
+      event.stopImmediatePropagation();
+      event.preventDefault();
       show(k);
     },
     true,
@@ -440,9 +440,9 @@ window.closeKeyboard = () => {
     let lv = 'normal';
     lv = Saved.get('gn-tile-lv') || 'normal';
     const T = esc((G[k] || {}).title || k),
-      d = document.createElement('div');
-    d.className = 'bothsh un34';
-    d.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${T}</h3>
+      element = document.createElement('div');
+    element.className = 'bothsh un34';
+    element.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${T}</h3>
    <button class="g3dbig" data-where="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer, with your own character. Wins and losses earn coins.</small></span><i>›</i></button>
    <div class="tile-lv"><span>Computer</span>${[
      ['easy', 'Easy'],
@@ -453,19 +453,19 @@ window.closeKeyboard = () => {
      .join('')}</div>
    <button class="g3dbig bothtv" data-where="tv"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${T} on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>
    <button class="link" data-where="x">Cancel</button></div>`;
-    d.addEventListener('click', v => {
-      if (v.target === d) {
-        d.remove();
+    element.addEventListener('click', event => {
+      if (event.target === element) {
+        element.remove();
         return;
       }
-      const x = v.target.closest('[data-where]');
-      if (!x) return;
-      const a = x.dataset.where;
-      d.remove();
-      if (a === 'ph') {
+      const target = event.target.closest('[data-where]');
+      if (!target) return;
+      const where = target.dataset.where;
+      element.remove();
+      if (where === 'ph') {
         playSound('start');
         OnePhoneGames.open(k);
-      } else if (a === 'tv') {
+      } else if (where === 'tv') {
         const TT = window.TvLink && TvLink._T;
         if (TT && TT.url) TvLink.open(K[k]);
         else {
@@ -473,8 +473,8 @@ window.closeKeyboard = () => {
         }
       }
     });
-    document.body.appendChild(d);
+    document.body.appendChild(element);
     playSound('tap');
-    setTimeout(() => d.isConnected && OnePhoneGames.prepare(k, d), 350); // once the sheet stands
+    setTimeout(() => element.isConnected && OnePhoneGames.prepare(k, element), 350); // once the sheet stands
   }
 })();

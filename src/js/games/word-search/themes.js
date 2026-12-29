@@ -233,7 +233,8 @@ const WS_PACK = {
   bx_hero: 'bp-adv',
   bx_safari: 'bp-adv',
 };
-const wsLocked = (window.isThemeLocked = k => !!WS_PACK[k] && !(window.ownsItem && ownsItem(WS_PACK[k])));
+const wsLocked = (window.isThemeLocked = themeKey =>
+  !!WS_PACK[themeKey] && !(window.ownsItem && ownsItem(WS_PACK[themeKey])));
 WS_GROUPS.push([
   'Bonus packs',
   {

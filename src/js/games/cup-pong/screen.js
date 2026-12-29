@@ -1,26 +1,26 @@
 /* Cup Pong: the screen and its buttons */
-function cpFit(g) {
+function cpFit(game) {
   const host = document.getElementById('cv-host'),
     wrap = document.querySelector('.wrap'),
     spec = G.cup.cv;
   if (!host || !wrap) return;
   host.style.maxWidth = '';
   {
-    const b = document.querySelector('.cpmenu'),
+    const element = document.querySelector('.cpmenu'),
       s = (host.clientWidth || 340) / 100;
-    if (b) {
+    if (element) {
       const _sz = Math.max(44, Math.round(7.54 * s));
-      b.style.width = b.style.height = _sz + 'px';
-      b.style.left = Math.round(21.35 * s - _sz / 2) + 'px';
-      b.style.top = Math.round(10.0 * s - _sz / 2) + 'px';
+      element.style.width = element.style.height = _sz + 'px';
+      element.style.left = Math.round(21.35 * s - _sz / 2) + 'px';
+      element.style.top = Math.round(10.0 * s - _sz / 2) + 'px';
     }
   }
-  const st = CV.cur && CV.cur.st;
-  if (st && st.path) {
-    st.refit = true;
+  const state = CV.cur && CV.cur.st;
+  if (state && state.path) {
+    state.refit = true;
     return;
   }
-  const w = host.clientWidth || 340,
+  const width = host.clientWidth || 340,
     vh = Math.min(window.innerHeight, window.visualViewport ? window.visualViewport.height : 1e9),
     stage = host.closest('.cpstage');
   let avail;
@@ -36,42 +36,42 @@ function cpFit(g) {
     const oth = wrap.offsetHeight - host.offsetHeight;
     avail = vh - oth - 1;
   }
-  const H = Math.max(105, Math.min(212, Math.floor((avail / w) * 100 * 100) / 100));
+  const sceneHeight = Math.max(105, Math.min(212, Math.floor((avail / width) * 100 * 100) / 100));
   const vk = innerWidth + 'x' + Math.round(vh);
-  if (Math.abs(H - spec.H) <= 0.2) {
+  if (Math.abs(sceneHeight - spec.H) <= 0.2) {
     spec._pH = null;
     spec._vk = vk;
   }
-  if (Math.abs(H - spec.H) > 0.2) {
+  if (Math.abs(sceneHeight - spec.H) > 0.2) {
     const fresh = !(CV.cur && CV.cur.st && CV.cur.st.bgN) || spec._vk !== vk,
       now = performance.now();
-    if (!fresh && !(spec._pH === H && now - spec._pT >= 350)) {
-      if (spec._pH !== H) {
-        spec._pH = H;
+    if (!fresh && !(spec._pH === sceneHeight && now - spec._pT >= 350)) {
+      if (spec._pH !== sceneHeight) {
+        spec._pH = sceneHeight;
         spec._pT = now;
       }
       clearTimeout(spec._pTm);
       spec._pTm = setTimeout(() => {
-        const g2 = cur();
-        if (g2 && g2.type === 'cup') cpFit(g2);
+        const game = cur();
+        if (game && game.type === 'cup') cpFit(game);
       }, 380);
       return;
     }
     spec._vk = vk;
     spec._pH = null;
-    spec.H = H;
-    cpSetH(H);
-    host.style.aspectRatio = `100 / ${H}`;
+    spec.H = sceneHeight;
+    cpSetH(sceneHeight);
+    host.style.aspectRatio = `100 / ${sceneHeight}`;
     if (CV.cur) {
       CV.cur.st.bg = null;
-      cvMount(g, spec);
+      cvMount(game, spec);
     }
   }
 }
 G.cup = {
-  resQuiet: g => !practice,
+  resQuiet: game => !practice,
   _rq: (() => {
-    attempt(() => (window.askForNewGame = Object.assign(window.askForNewGame || {}, { cup: g => !practice })));
+    attempt(() => (window.askForNewGame = Object.assign(window.askForNewGame || {}, { cup: game => !practice })));
     return 1;
   })(),
   holdDing: nc => route.screen === 'game' && route.id === nc.id,
@@ -82,18 +82,18 @@ G.cup = {
       if (v0 && !nv.isNewView) {
         let lt = 0;
         nv.vibrate = x => {
-          const t = performance.now();
-          if (Array.isArray(x) && t - lt < 80) return true;
-          if (Array.isArray(x)) lt = t;
+          const now = performance.now();
+          if (Array.isArray(x) && now - lt < 80) return true;
+          if (Array.isArray(x)) lt = now;
           return v0(x);
         };
         nv.isNewView = 1;
       }
     });
     attempt(() => {
-      const B = document.body,
-        f = () => B.classList.toggle('chres-on', !!B.querySelector(':scope>.chres'));
-      new MutationObserver(f).observe(B, { childList: true });
+      const body = document.body,
+        f = () => body.classList.toggle('chres-on', !!body.querySelector(':scope>.chres'));
+      new MutationObserver(f).observe(body, { childList: true });
       f();
     });
     return 1;
@@ -132,68 +132,70 @@ G.cup = {
       }),
     );
   },
-  myMove: g => g.status === 'active' && g.turn === me,
+  myMove: game => game.status === 'active' && game.turn === me,
   /* practice hand-off waits for the throw, the cup lift, the replay and the SENT capsule */
   busy() {
-    const cv = CV.cur,
-      st = cv && cv.st;
+    const current = CV.cur,
+      state = current && current.st;
     return !!(
-      st &&
-      (st.sim ||
-        st.busy ||
-        st.sink ||
-        st.slide ||
-        st.play ||
-        st.pendingSim ||
-        (st.queue && st.queue.length) ||
-        st.sent != null ||
-        st.ban ||
-        st.trans)
+      state &&
+      (state.sim ||
+        state.busy ||
+        state.sink ||
+        state.slide ||
+        state.play ||
+        state.pendingSim ||
+        (state.queue && state.queue.length) ||
+        state.sent != null ||
+        state.ban ||
+        state.trans)
     );
   },
-  sub(g) {
-    const c = g.cups || {},
+  sub(game) {
+    const cups = game.cups || {},
       m =
-        g.status === 'active' && g.turn === me && g.msg && g.msg.indexOf(nameOf(other(me))) === 0 ? ' · ' + g.msg : '';
-    return g.redeem === me && g.turn === me
+        game.status === 'active' && game.turn === me && game.msg && game.msg.indexOf(nameOf(other(me))) === 0
+          ? ' · ' + game.msg
+          : '';
+    return game.redeem === me && game.turn === me
       ? 'Redemption! Clear their cups'
-      : `You ${cpLeft(c[me])} cups · ${nameOf(other(me))} ${cpLeft(c[other(me)])}${m}`;
+      : `You ${cpLeft(cups[me])} cups · ${nameOf(other(me))} ${cpLeft(cups[other(me)])}${m}`;
   },
   /* a finished game keeps the full table; Play again fades in at the bottom once the result box is up */
-  view(g) {
-    return `<div class="cpstage"><div class="cvwrap cupwrap" id="cv-host"></div><button class="cpmenu" data-act="cup-menu" aria-label="Menu"><i></i></button>${g.status === 'done' ? `<div class="cpdone">${doneRow(g)}</div>` : ''}</div>`;
+  view(game) {
+    return `<div class="cpstage"><div class="cvwrap cupwrap" id="cv-host"></div><button class="cpmenu" data-act="cup-menu" aria-label="Menu"><i></i></button>${game.status === 'done' ? `<div class="cpdone">${doneRow(game)}</div>` : ''}</div>`;
   },
-  after(g) {
-    cpFit(g);
+  after(game) {
+    cpFit(game);
     requestAnimationFrame(() => {
-      const g2 = cur();
-      if (g2 && g2.type === 'cup') cpFit(g2);
+      const game = cur();
+      if (game && game.type === 'cup') cpFit(game);
     });
     setTimeout(() => {
-      const g2 = cur();
-      if (g2 && g2.type === 'cup') cpFit(g2);
+      const game = cur();
+      if (game && game.type === 'cup') cpFit(game);
     }, 120);
     setTimeout(() => {
-      const g2 = cur();
-      if (g2 && g2.type === 'cup') cpFit(g2);
+      const game = cur();
+      if (game && game.type === 'cup') cpFit(game);
     }, 450);
   },
-  async resolve(g, shot, sim) {
+  async resolve(game, shot, sim) {
     const opp = other(me),
-      before = (g.cups || {})[opp] || cpRack();
+      before = (game.cups || {})[opp] || cpRack();
     let after = before.slice();
     if (sim.made >= 0) after[sim.made] = 0;
-    const made = (g.made || 0) + (sim.made >= 0 ? 1 : 0),
-      th = (g.throws == null ? 2 : g.throws) - 1,
-      tn = g.tn || 1,
-      red = g.redeem || null;
-    const prev = (g.replay && g.replay.by === me && g.replay.tn === tn ? g.replay.shots || [] : []).filter(
-      x => x.id !== shot.id,
-    );
+    const made = (game.made || 0) + (sim.made >= 0 ? 1 : 0),
+      th = (game.throws == null ? 2 : game.throws) - 1,
+      turnNumber = game.tn || 1,
+      red = game.redeem || null;
+    const prev = (
+      game.replay && game.replay.by === me && game.replay.tn === turnNumber ? game.replay.shots || [] : []
+    ).filter(x => x.id !== shot.id);
     const left = cpLeft(after);
     if (sim.made >= 0 && left) after = cpRerack(after);
-    const patch = { cups: { [opp]: after }, replay: { by: me, tn, shots: [...prev, shot].slice(-8) } };
-    let ev = null;
+    const patch = { cups: { [opp]: after }, replay: { by: me, tn: turnNumber, shots: [...prev, shot].slice(-8) } };
+    let event = null;
     if (!left) {
       if (red === me) {
         patch.cups = { p1: [1, 1, 1], p2: [1, 1, 1] };
@@ -201,59 +203,59 @@ G.cup = {
         patch.turn = opp;
         patch.throws = 2;
         patch.made = 0;
-        patch.tn = tn + 1;
+        patch.tn = turnNumber + 1;
         patch.msg = 'Redemption! Overtime, 3 cups each';
-        ev = 'ot';
+        event = 'ot';
       } else {
         patch.redeem = opp;
         patch.turn = opp;
         patch.throws = 2;
         patch.made = 0;
-        patch.tn = tn + 1;
+        patch.tn = turnNumber + 1;
         patch.msg = `${nameOf(opp)} gets a redemption turn`;
-        ev = 'sent';
+        event = 'sent';
       }
     } else if (red === me && sim.made < 0) {
       patch.status = 'done';
       patch.winner = opp;
       patch.redeem = null;
       patch.msg = `${nameOf(me)} missed the redemption`;
-      ev = 'done';
+      event = 'done';
     } else if (th <= 0) {
       if (made >= 2) {
         patch.throws = 2;
         patch.made = 0;
         patch.msg = 'Balls back';
-        ev = 'bb';
+        event = 'bb';
       } else if (red === me) {
         patch.status = 'done';
         patch.winner = opp;
         patch.redeem = null;
         patch.msg = `${nameOf(me)} missed the redemption`;
-        ev = 'done';
+        event = 'done';
       } else {
         patch.throws = 2;
         patch.made = 0;
         patch.turn = opp;
-        patch.tn = tn + 1;
+        patch.tn = turnNumber + 1;
         patch.msg = made ? `${nameOf(me)} sank ${made === 1 ? 'a cup' : made + ' cups'}` : `${nameOf(me)} missed`;
-        ev = 'sent';
+        event = 'sent';
       }
     } else {
       patch.throws = th;
       patch.made = made;
     }
-    await cpSave(g, patch);
-    return { ev, rerack: after.length !== before.length };
+    await cpSave(game, patch);
+    return { ev: event, rerack: after.length !== before.length };
   },
   cv: {
     W: 100,
     H: 175,
-    init(cv, g) {
-      cv.stMe = me;
+    init(view, game) {
+      view.stMe = me;
       cpSetH(this.H);
-      cpSeenLoad(g.id);
-      cv.st = {
+      cpSeenLoad(game.id);
+      view.st = {
         react: null,
         overFx: 0,
         sim: null,
@@ -265,7 +267,7 @@ G.cup = {
         path: null,
         rest: 0,
         busy: false,
-        gid: g.id,
+        gid: game.id,
         tnSeen: null,
         clock: 0,
         slide: null,
@@ -274,87 +276,96 @@ G.cup = {
         trans: null,
         near: null,
         nslide: null,
-        over: g.status === 'done' ? 9 : 0,
+        over: game.status === 'done' ? 9 : 0,
         ballT: 9,
       };
       {
-        const o = this.lastState || {};
+        const lastState = this.lastState || {};
         for (const k of ['bgN', 'bgW', 'bgH', 'bgR', 'bgRW', 'bgRH', 'warm', 'rC', 'rk', 'shL', 'shK'])
-          if (o[k] != null) cv.st[k] = o[k];
+          if (lastState[k] != null) view.st[k] = lastState[k];
       }
-      this.lastState = cv.st;
-      if (!cv.cpL) {
-        cv.cpL = true;
-        const canvas = cv.canvas,
+      this.lastState = view.st;
+      if (!view.cpL) {
+        view.cpL = true;
+        const canvas = view.canvas,
           self = this;
-        canvas.addEventListener('pointerdown', e => {
-          const st = cv.st;
-          if (!st || !st.path) return;
-          st.pid = e.pointerId;
-          st.rect = canvas.getBoundingClientRect();
+        canvas.addEventListener('pointerdown', event => {
+          const state = view.st;
+          if (!state || !state.path) return;
+          state.pid = event.pointerId;
+          state.rect = canvas.getBoundingClientRect();
         });
-        const pt = (st, e) => {
-          const r = st.rect;
-          return { x: (e.clientX - r.left) / cv.s, y: (e.clientY - r.top) / cv.s, t: performance.now() };
+        const pt = (st, event) => {
+          const rect = st.rect;
+          return {
+            x: (event.clientX - rect.left) / view.s,
+            y: (event.clientY - rect.top) / view.s,
+            t: performance.now(),
+          };
         };
-        const mv = e => {
-          const st = cv.st;
-          if (!cv.alive || !st || !st.path || e.pointerId !== st.pid) return;
-          st.path.push(pt(st, e));
+        const onMove = event => {
+          const state = view.st;
+          if (!view.alive || !state || !state.path || event.pointerId !== state.pid) return;
+          state.path.push(pt(state, event));
         };
-        const end = cancel => e => {
-          const st = cv.st;
-          if (!cv.alive) {
-            if (!cv.alive) {
-              window.removeEventListener('pointermove', mv);
+        const end = cancel => event => {
+          const state = view.st;
+          if (!view.alive) {
+            if (!view.alive) {
+              window.removeEventListener('pointermove', onMove);
               window.removeEventListener('pointerup', upH);
               window.removeEventListener('pointercancel', ccH);
             }
             return;
           }
-          if (!st || !st.path || e.pointerId !== st.pid) return;
-          const path = st.path;
-          st.path = null;
+          if (!state || !state.path || event.pointerId !== state.pid) return;
+          const path = state.path;
+          state.path = null;
           if (!cancel) {
-            const p = pt(st, e),
+            const p = pt(state, event),
               q = path[path.length - 1];
             if (Math.hypot(p.x - q.x, p.y - q.y) < 20) path.push(p);
           }
-          self.finish(cv, path, cur());
-          if (st.refit) {
-            st.refit = false;
+          self.finish(view, path, cur());
+          if (state.refit) {
+            state.refit = false;
             const g = cur();
             if (g && g.type === 'cup') cpFit(g);
           }
         };
         const upH = end(false),
           ccH = end(true);
-        window.addEventListener('pointermove', mv, { passive: true });
+        window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerup', upH);
         window.addEventListener('pointercancel', ccH);
       }
     },
-    target(g) {
-      const c = g.cups || {};
-      return (g.turn === me ? c[other(me)] : c[me]) || cpRack();
+    target(game) {
+      const cups = game.cups || {};
+      return (game.turn === me ? cups[other(me)] : cups[me]) || cpRack();
     },
-    banner(cv, txt, col, ink, dur) {
-      cv.st.ban = { txt, t: 0, col: col || '#FFFFFF', ink: ink || 'rgba(17,17,20,.9)', dur: dur || 1.25 };
+    banner(view, txt, col, ink, dur) {
+      view.st.ban = { txt, t: 0, col: col || '#FFFFFF', ink: ink || 'rgba(17,17,20,.9)', dur: dur || 1.25 };
       if (txt === 'Balls Back') playEffect('note', { pitch: 1.25, vol: 0.6 });
       else if (txt === 'OVERTIME') playEffect('boing');
       else if (txt === 'REDEMPTION') playEffect('swish', { vol: 0.55 });
     },
-    sync(cv, g) {
-      if (cv.stMe !== me && !cv.st.sim && !cv.st.busy) this.init(cv, g);
-      const st = cv.st,
-        rp = g.replay;
+    sync(view, game) {
+      if (view.stMe !== me && !view.st.sim && !view.st.busy) this.init(view, game);
+      const state = view.st,
+        replay = game.replay;
       cpSetH(this.H);
-      if (rp && rp.by !== me && rp.shots)
-        for (const s of rp.shots)
-          if ((s.v || 0) < 8) cpSeen.add(s.id);
-          else if (!cpSeen.has(s.id) && !st.queue.some(q => q.id === s.id) && !(st.play && st.play.id === s.id))
-            st.queue.push({ ...s, by: rp.by });
-      if (!st.sim && !st.busy && !st.pendingSim && !st.play && !(st.trans && !st.queue.length)) this.next(cv, g);
+      if (replay && replay.by !== me && replay.shots)
+        for (const shot of replay.shots)
+          if ((shot.v || 0) < 8) cpSeen.add(shot.id);
+          else if (
+            !cpSeen.has(shot.id) &&
+            !state.queue.some(q => q.id === shot.id) &&
+            !(state.play && state.play.id === shot.id)
+          )
+            state.queue.push({ ...shot, by: replay.by });
+      if (!state.sim && !state.busy && !state.pendingSim && !state.play && !(state.trans && !state.queue.length))
+        this.next(view, game);
     },
     /* cups changed shape (re-rack): remaining cups slide into the new formation. */
     mkSlide(old, arr) {
@@ -371,128 +382,129 @@ G.cup = {
       }
       return null;
     },
-    setCups(st, arr) {
-      const old = st.cups;
+    setCups(state, arr) {
+      const old = state.cups;
       arr = arr.slice();
       const sl = this.mkSlide(old, arr);
-      if (sl) st.slide = sl;
-      else if (old && old.length !== arr.length) st.slide = null;
-      st.cups = arr;
+      if (sl) state.slide = sl;
+      else if (old && old.length !== arr.length) state.slide = null;
+      state.cups = arr;
     },
-    next(cv, g) {
-      const st = cv.st;
-      if (st.queue.length) {
-        const s = st.queue.shift();
-        st.play = s;
-        st.keep = null;
-        st.trans = null;
-        st.near = null;
-        cpSeenAdd(g.id, s.id);
-        this.setCups(st, s.from || cpRack());
-        st.rest = (st.queue.length ? 0.22 : st.play && st.playN ? 0.26 : 0.42) + (st.slide ? 0.35 : 0);
-        st.playN = (st.playN || 0) + 1;
-        st.pendingSim = cpSim(st.cups, s.a, s.d, s.v);
-        st.seenTop = false;
+    next(view, game) {
+      const state = view.st;
+      if (state.queue.length) {
+        const s = state.queue.shift();
+        state.play = s;
+        state.keep = null;
+        state.trans = null;
+        state.near = null;
+        cpSeenAdd(game.id, s.id);
+        this.setCups(state, s.from || cpRack());
+        state.rest = (state.queue.length ? 0.22 : state.play && state.playN ? 0.26 : 0.42) + (state.slide ? 0.35 : 0);
+        state.playN = (state.playN || 0) + 1;
+        state.pendingSim = cpSim(state.cups, s.a, s.d, s.v);
+        state.seenTop = false;
         return;
       }
-      const was = st.play;
-      if (st.play) st.why = '';
-      st.play = null;
-      st.playN = 0;
-      if (was && g.status === 'active' && g.turn === me) {
-        const mine = ((g.cups || {})[me] || cpRack()).slice();
-        st.nslide = this.mkSlide(st.cups, mine);
-        st.near = mine;
-        st.slide = null;
-        st.cups = this.target(g).slice();
-        st.trans = { t: -0.77, ban: null };
+      const was = state.play;
+      if (state.play) state.why = '';
+      state.play = null;
+      state.playN = 0;
+      if (was && game.status === 'active' && game.turn === me) {
+        const mine = ((game.cups || {})[me] || cpRack()).slice();
+        state.nslide = this.mkSlide(state.cups, mine);
+        state.near = mine;
+        state.slide = null;
+        state.cups = this.target(game).slice();
+        state.trans = { t: -0.77, ban: null };
       } else {
-        st.trans = null;
-        st.near = null;
-        if (g.turn === me || g.status !== 'active') st.keep = null;
-        this.setCups(st, st.keep || this.target(g));
+        state.trans = null;
+        state.near = null;
+        if (game.turn === me || game.status !== 'active') state.keep = null;
+        this.setCups(state, state.keep || this.target(game));
       }
-      const key = g.tn + '/' + g.turn + '/' + g.status;
-      if (st.tnSeen !== key) {
-        const first = st.tnSeen == null;
-        st.tnSeen = key;
+      const key = game.tn + '/' + game.turn + '/' + game.status;
+      if (state.tnSeen !== key) {
+        const first = state.tnSeen == null;
+        state.tnSeen = key;
         let ban = null;
-        if (g.status === 'active' && g.redeem && g.redeem === g.turn && (!first || was || g.turn === me))
+        if (game.status === 'active' && game.redeem && game.redeem === game.turn && (!first || was || game.turn === me))
           ban = ['REDEMPTION', 1.6];
-        else if (g.status === 'active' && g.msg && /^Redemption! Overtime/.test(g.msg) && !first)
+        else if (game.status === 'active' && game.msg && /^Redemption! Overtime/.test(game.msg) && !first)
           ban = ['OVERTIME', 1.4];
         if (ban) {
-          if (st.trans) st.trans.ban = ban;
-          else this.banner(cv, ban[0], null, null, ban[1]);
+          if (state.trans) state.trans.ban = ban;
+          else this.banner(view, ban[0], null, null, ban[1]);
         }
       }
     },
-    step(cv, dt) {
-      const st = cv.st;
-      st.clock += dt;
-      if (st.rest > 0) {
-        st.rest -= dt;
-        if (st.rest <= 0 && st.pendingSim) {
-          st.sim = st.pendingSim;
-          st.pendingSim = null;
+    step(view, dt) {
+      const state = view.st;
+      state.clock += dt;
+      if (state.rest > 0) {
+        state.rest -= dt;
+        if (state.rest <= 0 && state.pendingSim) {
+          state.sim = state.pendingSim;
+          state.pendingSim = null;
           playEffect('whoosh', { vol: 0.3 });
         }
       }
-      if (st.slide) {
-        st.slide.t += dt;
-        if (st.slide.t > 0.2) st.slide = null;
+      if (state.slide) {
+        state.slide.t += dt;
+        if (state.slide.t > 0.2) state.slide = null;
       }
-      if (st.nslide) {
-        st.nslide.t += dt;
-        if (st.nslide.t > 0.2) st.nslide = null;
+      if (state.nslide) {
+        state.nslide.t += dt;
+        if (state.nslide.t > 0.2) state.nslide = null;
       }
-      if (st.trans) {
-        const t0 = st.trans.t;
-        st.trans.t += dt;
-        if (t0 < 0 && st.trans.t >= 0 && !practice) {
+      if (state.trans) {
+        const startTime = state.trans.t;
+        state.trans.t += dt;
+        if (startTime < 0 && state.trans.t >= 0 && !practice) {
           playSound('ding');
         }
-        if (t0 < 0 && st.trans.t >= 0 && st.trans.ban) this.banner(cv, st.trans.ban[0], null, null, st.trans.ban[1]);
-        if (st.trans.t >= 0.8) {
-          st.trans = null;
-          st.near = null;
+        if (startTime < 0 && state.trans.t >= 0 && state.trans.ban)
+          this.banner(view, state.trans.ban[0], null, null, state.trans.ban[1]);
+        if (state.trans.t >= 0.8) {
+          state.trans = null;
+          state.near = null;
         }
       }
-      if (st.sink) {
-        const s0 = st.sink.t;
-        st.sink.t += dt;
-        if (s0 < CPK.f && st.sink.t >= CPK.f) {
+      if (state.sink) {
+        const s0 = state.sink.t;
+        state.sink.t += dt;
+        if (s0 < CPK.f && state.sink.t >= CPK.f) {
           playEffect('swish', { vol: 0.28 });
         }
-        if (st.sink.t > CPK.end) {
-          if (st.cups && st.sink.n === st.cups.length) st.cups[st.sink.i] = 0;
-          st.sink = null;
+        if (state.sink.t > CPK.end) {
+          if (state.cups && state.sink.n === state.cups.length) state.cups[state.sink.i] = 0;
+          state.sink = null;
         }
       }
-      if (st.ban) {
-        st.ban.t += dt;
-        if (st.ban.t > st.ban.dur) st.ban = null;
+      if (state.ban) {
+        state.ban.t += dt;
+        if (state.ban.t > state.ban.dur) state.ban = null;
       }
-      if (st.react) {
-        st.react.t += dt;
-        if (st.react.t > 1.5) st.react = null;
+      if (state.react) {
+        state.react.t += dt;
+        if (state.react.t > 1.5) state.react = null;
       }
-      st.ballT = (st.ballT || 0) + dt;
-      if (st.sent != null) {
-        st.sent += dt;
-        if (st.sent > 1.45) st.sent = null;
+      state.ballT = (state.ballT || 0) + dt;
+      if (state.sent != null) {
+        state.sent += dt;
+        if (state.sent > 1.45) state.sent = null;
       }
       {
-        const g = cur();
-        if (g && g.type === 'cup' && g.status === 'done') {
-          if (!st.sim && !st.busy && !st.play && !st.queue.length && !st.pendingSim && !st.sink) {
-            const o0 = st.over || 0;
-            st.over = o0 + dt;
-            if (o0 < 0.35 && st.over >= 0.35 && !st.overFx) {
-              st.overFx = 1;
-              Reactions.winBeat(g);
-              if (!practice && g.winner && g.winner !== 'tie') {
-                const w = g.winner === me;
+        const game = cur();
+        if (game && game.type === 'cup' && game.status === 'done') {
+          if (!state.sim && !state.busy && !state.play && !state.queue.length && !state.pendingSim && !state.sink) {
+            const over = state.over || 0;
+            state.over = over + dt;
+            if (over < 0.35 && state.over >= 0.35 && !state.overFx) {
+              state.overFx = 1;
+              Reactions.winBeat(game);
+              if (!practice && game.winner && game.winner !== 'tie') {
+                const w = game.winner === me;
                 setTimeout(() => {
                   playSound(w ? 'win' : 'lose');
                   if (w) throwConfetti(70);
@@ -501,13 +513,13 @@ G.cup = {
             }
           }
         } else {
-          st.over = 0;
-          st.overFx = 0;
+          state.over = 0;
+          state.overFx = 0;
         }
       }
-      const sim = st.sim;
+      const sim = state.sim;
       if (!sim) return;
-      const r0 = sim.rims || 0,
+      const rims = sim.rims || 0,
         bb0 = sim.bounces || 0;
       {
         sim._a = (sim._a || 0) + dt * 1.08;
@@ -515,7 +527,7 @@ G.cup = {
         sim._a -= n / 240;
         if (n) sim.step(n / 240);
       }
-      if ((sim.rims || 0) > r0) {
+      if ((sim.rims || 0) > rims) {
         playEffect('tick', { pitch: 1.3 });
         playEffect('plip', { vol: 0.5 });
       }
@@ -523,16 +535,16 @@ G.cup = {
         playEffect('tok', { pitch: 0.72, vol: 0.45 });
       }
       if (sim.done) {
-        st.sim = null;
+        state.sim = null;
         const ok = sim.made >= 0;
         if (!ok) {
           playEffect('tok', { pitch: 0.55, vol: 0.3 });
-          st.react = { p: st.play && st.play.by ? st.play.by : me, t: 0, miss: 1 };
+          state.react = { p: state.play && state.play.by ? state.play.by : me, t: 0, miss: 1 };
         }
         if (ok) {
           attempt(() => {
-            if (!LESS_MOTION && cv.canvas.animate)
-              cv.canvas.animate(
+            if (!LESS_MOTION && view.canvas.animate)
+              view.canvas.animate(
                 [
                   { transform: 'translate(0,0)' },
                   { transform: 'translate(-2px,1.5px) scale(1.015)' },
@@ -546,9 +558,9 @@ G.cup = {
               playEffect('coin', { pitch: 1.25, vol: 0.28 });
             }, 60);
           });
-          st.react = { p: st.play && st.play.by ? st.play.by : me, t: 0 };
-          st.sink = { i: sim.made, t: 0, n: sim.cups.length };
-          if (!st.play) navigator.vibrate(24);
+          state.react = { p: state.play && state.play.by ? state.play.by : me, t: 0 };
+          state.sink = { i: sim.made, t: 0, n: sim.cups.length };
+          if (!state.play) navigator.vibrate(24);
           playEffect('splash');
         }
         /* a make: the cup is picked up and thrown off in ~1.2s, then the turn moves on */
@@ -556,18 +568,18 @@ G.cup = {
           ? 1230
           : (() => {
               const gx = cur();
-              return gx && !st.play && ((gx.throws == null ? 2 : gx.throws) <= 1 || gx.redeem === me) ? 500 : 120;
+              return gx && !state.play && ((gx.throws == null ? 2 : gx.throws) <= 1 || gx.redeem === me) ? 500 : 120;
             })();
-        if (ok && !st.play) {
+        if (ok && !state.play) {
           const gx = cur();
-          if (gx && gx.id === st.gid) {
+          if (gx && gx.id === state.gid) {
             const th = (gx.throws == null ? 2 : gx.throws) - 1,
               cs = ((gx.cups || {})[other(me)] || cpRack()).map((v, i) => (i === sim.made ? 0 : v));
             if (gx.redeem !== me && ((th <= 0 && !(gx.made || 0)) || cpLeft(cs) === 0)) {
-              st.sentE = 1;
+              state.sentE = 1;
               setTimeout(() => {
-                if (CV.cur === cv && st.sent == null && st.sentE) {
-                  st.sent = 0;
+                if (CV.cur === view && state.sent == null && state.sentE) {
+                  state.sent = 0;
                   playEffect('pop', { pitch: 1.15, vol: 0.35 });
                   navigator.vibrate(10);
                 }
@@ -575,153 +587,153 @@ G.cup = {
             }
           }
         }
-        if (st.play) {
-          st.busy = true;
+        if (state.play) {
+          state.busy = true;
           let bbR = false;
           attempt(() => {
             const gx = cur(),
-              sh = (gx && gx.replay && gx.replay.shots) || [],
-              k = sh.findIndex(x => x.id === st.play.id);
-            if (ok && k > 0 && sh[k].n === 1 && sh[k].mk && sh[k - 1].mk && sh[k - 1].n === 2)
-              bbR = cpLeft(st.cups.map((v, i) => (i === sim.made ? 0 : v))) > 0;
+              shots = (gx && gx.replay && gx.replay.shots) || [],
+              k = shots.findIndex(shot => shot.id === state.play.id);
+            if (ok && k > 0 && shots[k].n === 1 && shots[k].mk && shots[k - 1].mk && shots[k - 1].n === 2)
+              bbR = cpLeft(state.cups.map((cup, i) => (i === sim.made ? 0 : cup))) > 0;
           });
           setTimeout(
             () => {
-              st.busy = false;
-              const gg = cur();
-              if (gg && gg.id === st.gid && CV.cur === cv) {
-                if (st.sink) {
-                  st.cups[st.sink.i] = 0;
-                  st.sink = null;
+              state.busy = false;
+              const game = cur();
+              if (game && game.id === state.gid && CV.cur === view) {
+                if (state.sink) {
+                  state.cups[state.sink.i] = 0;
+                  state.sink = null;
                 }
-                this.next(cv, gg);
+                this.next(view, game);
                 if (bbR) {
-                  this.banner(cv, 'Balls Back', null, null, 1.27);
+                  this.banner(view, 'Balls Back', null, null, 1.27);
                 }
               }
             },
-            st.queue.length ? Math.max(120, wait - 350) : wait,
+            state.queue.length ? Math.max(120, wait - 350) : wait,
           );
           return;
         }
         const g = cur();
-        if (!g || g.id !== st.gid) return;
-        st.busy = true;
-        const shot = st.myShot;
-        st.myShot = null;
+        if (!g || g.id !== state.gid) return;
+        state.busy = true;
+        const shot = state.myShot;
+        state.myShot = null;
         setTimeout(async () => {
-          const gg = cur();
+          const game = cur();
           let r = null;
-          if (gg && gg.id === st.gid) r = await G.cup.resolve(gg, shot, sim);
-          st.busy = false;
-          if (st.sink) {
-            st.cups[st.sink.i] = 0;
-            st.sink = null;
+          if (game && game.id === state.gid) r = await G.cup.resolve(game, shot, sim);
+          state.busy = false;
+          if (state.sink) {
+            state.cups[state.sink.i] = 0;
+            state.sink = null;
           }
-          st.ballT = 0;
+          state.ballT = 0;
           if (r) {
-            if (r.ev === 'bb') this.banner(cv, 'Balls Back', null, null, 1.27);
-            else if (r.ev === 'ot') this.banner(cv, 'OVERTIME', null, null, 1.4);
+            if (r.ev === 'bb') this.banner(view, 'Balls Back', null, null, 1.27);
+            else if (r.ev === 'ot') this.banner(view, 'OVERTIME', null, null, 1.4);
             else if (r.ev === 'sent') {
-              if (st.sentE && st.sent != null) st.sentE = 0;
+              if (state.sentE && state.sent != null) state.sentE = 0;
               else {
-                st.sentE = 0;
-                st.sent = 0;
+                state.sentE = 0;
+                state.sent = 0;
                 playEffect('pop', { pitch: 1.15, vol: 0.35 });
                 navigator.vibrate(10);
               }
-              const g3 = cur();
-              st.keep = g3 && g3.cups ? g3.cups[other(me)] || null : null;
-              if (!practice && g3 && g3.status === 'active' && g3.redeem && g3.redeem !== me) {
-                const id = g3.id;
+              const game = cur();
+              state.keep = game && game.cups ? game.cups[other(me)] || null : null;
+              if (!practice && game && game.status === 'active' && game.redeem && game.redeem !== me) {
+                const id = game.id;
                 setTimeout(() => {
-                  const g4 = cur();
+                  const game = cur();
                   if (
-                    g4 &&
-                    g4.id === id &&
-                    g4.status === 'active' &&
-                    g4.redeem &&
-                    g4.redeem !== me &&
-                    CV.cur === cv &&
-                    !st.play &&
-                    !st.queue.length
+                    game &&
+                    game.id === id &&
+                    game.status === 'active' &&
+                    game.redeem &&
+                    game.redeem !== me &&
+                    CV.cur === view &&
+                    !state.play &&
+                    !state.queue.length
                   )
-                    this.banner(cv, 'REDEMPTION', null, null, 1.6);
+                    this.banner(view, 'REDEMPTION', null, null, 1.6);
                 }, 1450);
               }
             }
           }
-          const g2 = cur();
-          if (g2 && g2.id === st.gid && CV.cur === cv) {
-            st.tnSeen = g2.tn + '/' + g2.turn + '/' + g2.status;
-            this.next(cv, g2);
+          const currentGame = cur();
+          if (currentGame && currentGame.id === state.gid && CV.cur === view) {
+            state.tnSeen = currentGame.tn + '/' + currentGame.turn + '/' + currentGame.status;
+            this.next(view, currentGame);
           }
         }, wait);
       }
     },
-    canThrow(cv, g) {
-      const st = cv.st;
+    canThrow(view, game) {
+      const state = view.st;
       return (
-        g &&
-        g.type === 'cup' &&
-        g.status === 'active' &&
-        g.turn === me &&
-        !st.sim &&
-        !st.busy &&
-        !st.play &&
-        !st.queue.length &&
-        !st.pendingSim &&
-        !st.sink &&
-        !st.slide &&
-        !st.trans &&
-        st.ballT >= 0.3 &&
-        !(st.ban && st.ban.txt === 'REDEMPTION' && st.ban.t < st.ban.dur - 0.15)
+        game &&
+        game.type === 'cup' &&
+        game.status === 'active' &&
+        game.turn === me &&
+        !state.sim &&
+        !state.busy &&
+        !state.play &&
+        !state.queue.length &&
+        !state.pendingSim &&
+        !state.sink &&
+        !state.slide &&
+        !state.trans &&
+        state.ballT >= 0.3 &&
+        !(state.ban && state.ban.txt === 'REDEMPTION' && state.ban.t < state.ban.dur - 0.15)
       );
     },
     /* the gesture lives on window listeners (see init) so a re-render or a lost capture never drops it */
-    down(cv, p, g) {
-      if (!this.canThrow(cv, g)) return;
-      if (p.y > 0.5 * CP.H) cv.st.path = [p];
+    down(view, p, game) {
+      if (!this.canThrow(view, game)) return;
+      if (p.y > 0.5 * CP.H) view.st.path = [p];
     },
     move() {},
     up() {},
-    finish(cv, path, g) {
-      const st = cv.st;
-      if (!path || path.length < 2 || !this.canThrow(cv, g)) return;
+    finish(view, path, game) {
+      const state = view.st;
+      if (!path || path.length < 2 || !this.canThrow(view, game)) return;
       const r = cpAim(path);
       if (!r) return;
-      const as = cpAssist(st.cups || this.target(g), r.X, r.Z);
-      st.lastIn = { raw: r, as };
+      const as = cpAssist(state.cups || this.target(game), r.X, r.Z);
+      state.lastIn = { raw: r, as };
       cpHintDone();
-      this.throwAt(cv, as.X, Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, as.Z)));
+      this.throwAt(view, as.X, Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, as.Z)));
     },
-    throwAt(cv, X, d) {
-      const st = cv.st;
-      st.lastX = +X.toFixed(1);
-      X = +Math.max(-60, Math.min(60, X)).toFixed(2);
+    throwAt(view, throwX, d) {
+      const state = view.st;
+      state.lastX = +throwX.toFixed(1);
+      throwX = +Math.max(-60, Math.min(60, throwX)).toFixed(2);
       d = +d.toFixed(1);
-      st.myShot = { id: shotId(), a: X, d, v: 9, from: st.cups.slice() };
+      state.myShot = { id: shotId(), a: throwX, d, v: 9, from: state.cups.slice() };
       try {
-        const s2 = cpSim(st.cups, X, d, 9);
+        const s2 = cpSim(state.cups, throwX, d, 9);
         let n = 0;
         while (!s2.done && n++ < 4000) s2.sub(1 / 240);
-        st.preSk = s2.made >= 0 ? s2.made : null;
-        st.myShot.mk = st.preSk != null ? 1 : 0;
+        state.preSk = s2.made >= 0 ? s2.made : null;
+        state.myShot.mk = state.preSk != null ? 1 : 0;
         const gq = cur();
-        st.myShot.n = gq && gq.throws != null ? gq.throws : 2;
+        state.myShot.n = gq && gq.throws != null ? gq.throws : 2;
       } catch (_) {
-        st.preSk = null;
+        state.preSk = null;
       }
-      st.rPdone = 0;
-      cpSeenAdd(st.gid, st.myShot.id);
+      state.rPdone = 0;
+      cpSeenAdd(state.gid, state.myShot.id);
       if (!practice && store.db) {
         const gq = cur();
-        if (gq && gq.id === st.gid) {
+        if (gq && gq.id === state.gid) {
           const tn = gq.tn || 1,
             pv = gq.replay && gq.replay.by === me && gq.replay.tn === tn ? gq.replay.shots || [] : [];
           attempt(() => {
             const pr = store.update(gq.id, {
-              replay: { by: me, tn, shots: [...pv.filter(x => x.id !== st.myShot.id), st.myShot].slice(-8) },
+              replay: { by: me, tn, shots: [...pv.filter(x => x.id !== state.myShot.id), state.myShot].slice(-8) },
             });
             pr?.catch?.(() => {});
           });
@@ -729,43 +741,43 @@ G.cup = {
       }
       playEffect('whoosh', { vol: 0.3 });
       navigator.vibrate(6);
-      st.sim = cpSim(st.cups, X, d, 9);
+      state.sim = cpSim(state.cups, throwX, d, 9);
     },
     /* rack positions with a re-rack slide applied (slide.t below 0 is the wait before it starts) */
     slid(n, sl) {
       return cpPos(n).map((q, i) => {
         if (sl && sl.from[i]) {
-          const u = Math.max(0, Math.min(1, sl.t / 0.2)),
-            e = 1 - Math.pow(1 - u, 3),
+          const progress = Math.max(0, Math.min(1, sl.t / 0.2)),
+            eased = 1 - Math.pow(1 - progress, 3),
             f = sl.from[i];
-          return [f[0] + (q[0] - f[0]) * e, f[1] + (q[1] - f[1]) * e];
+          return [f[0] + (q[0] - f[0]) * eased, f[1] + (q[1] - f[1]) * eased];
         }
         return q;
       });
     },
     /* shadows of many cups as one layer, so overlaps do not double up */
-    shadows(cv, c, list) {
-      if (cv.st && cv.st.trans && cv.st.trans.t >= 0) {
-        c.save();
-        c.globalAlpha = 0.3;
-        c.fillStyle = '#000';
-        c.beginPath();
+    shadows(view, ctx, list) {
+      if (view.st && view.st.trans && view.st.trans.t >= 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
         for (const [X, Z] of list) {
           const pts = cpCupShadow(X, Z);
-          c.moveTo(pts[0][0], pts[0][1]);
-          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-          c.closePath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
         }
-        c.fill('nonzero');
-        c.restore();
+        ctx.fill('nonzero');
+        ctx.restore();
         return;
       }
-      const st = cv.st,
-        L = st.shL || (st.shL = document.createElement('canvas'));
-      if (L.width !== cv.canvas.width || L.height !== cv.canvas.height) {
-        L.width = cv.canvas.width;
-        L.height = cv.canvas.height;
-        st.shK = null;
+      const state = view.st,
+        canvas = state.shL || (state.shL = document.createElement('canvas'));
+      if (canvas.width !== view.canvas.width || canvas.height !== view.canvas.height) {
+        canvas.width = view.canvas.width;
+        canvas.height = view.canvas.height;
+        state.shK = null;
       }
       /*
        * the blurred layer is only repainted when the cups move (a rack slide or a lifted cup);
@@ -773,221 +785,227 @@ G.cup = {
        */
       const key =
         list.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(';') + '|' + CP.Dc.toFixed(2) + '|' + CP.H;
-      if (st.shK !== key && st.shP !== key) {
-        st.shP = key;
-        c.save();
-        c.globalAlpha = 0.3;
-        c.fillStyle = '#000';
-        c.beginPath();
+      if (state.shK !== key && state.shP !== key) {
+        state.shP = key;
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
         for (const [X, Z] of list) {
           const pts = cpCupShadow(X, Z);
-          c.moveTo(pts[0][0], pts[0][1]);
-          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-          c.closePath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
         }
-        c.fill('nonzero');
-        c.restore();
+        ctx.fill('nonzero');
+        ctx.restore();
         return;
       }
-      if (st.shK !== key) {
-        const x = L.getContext('2d');
-        if (!x) return;
-        x.setTransform(1, 0, 0, 1, 0, 0);
-        x.clearRect(0, 0, L.width, L.height);
-        x.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
-        x.fillStyle = '#000';
-        x.shadowColor = '#000';
-        x.shadowBlur = 0.7 * cv.dpr * cv.s;
-        x.shadowOffsetX = 4000 * cv.dpr * cv.s;
-        x.translate(-4000, 0);
-        x.beginPath();
+      if (state.shK !== key) {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(view.dpr * view.s, 0, 0, view.dpr * view.s, 0, 0);
+        ctx.fillStyle = '#000';
+        ctx.shadowColor = '#000';
+        ctx.shadowBlur = 0.7 * view.dpr * view.s;
+        ctx.shadowOffsetX = 4000 * view.dpr * view.s;
+        ctx.translate(-4000, 0);
+        ctx.beginPath();
         for (const [X, Z] of list) {
           const pts = cpCupShadow(X, Z);
-          x.moveTo(pts[0][0], pts[0][1]);
-          for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]);
-          x.closePath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
         }
-        x.fill('nonzero');
-        x.translate(4000, 0);
-        x.shadowColor = 'rgba(0,0,0,0)';
-        x.shadowBlur = 0;
-        x.shadowOffsetX = 0;
-        st.shK = key;
+        ctx.fill('nonzero');
+        ctx.translate(4000, 0);
+        ctx.shadowColor = 'rgba(0,0,0,0)';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        state.shK = key;
       }
-      c.save();
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.globalAlpha = 0.32;
-      c.drawImage(L, 0, 0);
-      c.restore();
-      c.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 0.32;
+      ctx.drawImage(canvas, 0, 0);
+      ctx.restore();
+      ctx.setTransform(view.dpr * view.s, 0, 0, view.dpr * view.s, 0, 0);
     },
     /* the replay view and the glide into the throwing view: one 3D scene in your own world, both racks */
-    draw3(cv, c, g, rep) {
-      const st = cv.st,
+    draw3(view, ctx, game, rep) {
+      const state = view.st,
         opp = other(me),
-        cc = g.cups || {},
-        H = this.H,
-        bw = Math.round(100 * cv.s * cv.dpr);
+        cups = game.cups || {},
+        height = this.H,
+        bufferWidth = Math.round(100 * view.s * view.dpr);
       const io = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
-        cam = rep ? CP.cams.rep : cpCamMix(CP.cams.rep, CP.cams.std, io(Math.min(1, st.trans.t / 0.8)));
+        cam = rep ? CP.cams.rep : cpCamMix(CP.cams.rep, CP.cams.std, io(Math.min(1, state.trans.t / 0.8)));
       cpCam(cam);
       if (rep) {
-        if (!st.bgR || st.bgRW !== bw || st.bgRH !== H) {
-          const R = document.createElement('canvas');
-          R.width = bw;
-          R.height = Math.round(H * cv.s * cv.dpr);
-          const x = R.getContext('2d');
-          if (x) {
-            x.scale(bw / 100, bw / 100);
-            cpRoom3(x);
+        if (!state.bgR || state.bgRW !== bufferWidth || state.bgRH !== height) {
+          const canvas = document.createElement('canvas');
+          canvas.width = bufferWidth;
+          canvas.height = Math.round(height * view.s * view.dpr);
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.scale(bufferWidth / 100, bufferWidth / 100);
+            cpRoom3(ctx);
           }
-          st.bgR = R;
-          st.bgRW = bw;
-          st.bgRH = H;
+          state.bgR = canvas;
+          state.bgRW = bufferWidth;
+          state.bgRH = height;
         }
-        c.drawImage(st.bgR, 0, 0, 100, H);
-      } else cpRoom3(c);
-      const thrower = st.play ? st.play.by : opp,
-        farArr = rep ? cc[thrower] || cpRack() : st.cups || this.target(g),
+        ctx.drawImage(state.bgR, 0, 0, 100, height);
+      } else cpRoom3(ctx);
+      const thrower = state.play ? state.play.by : opp,
+        farArr = rep ? cups[thrower] || cpRack() : state.cups || this.target(game),
         farCol = cpCol(rep ? thrower : opp);
-      const playing = rep && (st.play || st.pendingSim),
-        nearArr = playing ? st.cups || cpRack() : st.near || cc[me] || cpRack(),
-        nearSl = playing ? st.slide : st.nslide,
+      const playing = rep && (state.play || state.pendingSim),
+        nearArr = playing ? state.cups || cpRack() : state.near || cups[me] || cpRack(),
+        nearSl = playing ? state.slide : state.nslide,
         nearCol = cpCol(me);
-      const fz = 13.6 * (rep ? 1 : 1 - io(Math.min(1, st.trans.t / 0.8))),
-        FP = cpPos(farArr.length).map(q => [q[0], q[1] + fz]),
-        NP = this.slid(nearArr.length, nearSl).map(q => cpM(q[0], q[1]));
+      const fz = 13.6 * (rep ? 1 : 1 - io(Math.min(1, state.trans.t / 0.8))),
+        farPoints = cpPos(farArr.length).map(q => [q[0], q[1] + fz]),
+        nearPoints = this.slid(nearArr.length, nearSl).map(q => cpM(q[0], q[1]));
       const vis = (X, Z) => {
         const p = cpProj(X, CP.CH, Z);
-        return p[1] < H + 12 && p[1] > -30 && p[0] > -20 && p[0] < 120;
+        return p[1] < height + 12 && p[1] > -30 && p[0] > -20 && p[0] < 120;
       };
-      const sink = playing && st.sink && st.sink.n === nearArr.length ? st.sink : null,
-        sim = playing ? st.sim : null,
-        b = sim ? sim.b : null,
-        inCup = b && sim.made >= 0;
+      const sink = playing && state.sink && state.sink.n === nearArr.length ? state.sink : null,
+        sim = playing ? state.sim : null,
+        ball = sim ? sim.b : null,
+        inCup = ball && sim.made >= 0;
       const items = [],
         sh = [];
       farArr.forEach((v, i) => {
-        if (v && vis(FP[i][0], FP[i][1])) {
-          items.push({ z: FP[i][1], X: FP[i][0], col: farCol });
-          sh.push(FP[i]);
+        if (v && vis(farPoints[i][0], farPoints[i][1])) {
+          items.push({ z: farPoints[i][1], X: farPoints[i][0], col: farCol });
+          sh.push(farPoints[i]);
         }
       });
       nearArr.forEach((v, i) => {
-        if (!v || !vis(NP[i][0], NP[i][1])) return;
+        if (!v || !vis(nearPoints[i][0], nearPoints[i][1])) return;
         const sk = sink && sink.i === i;
-        items.push({ z: NP[i][1], X: NP[i][0], col: nearCol, sink: sk ? sink.t : null, made: inCup && sim.made === i });
-        if (!sk) sh.push(NP[i]);
+        items.push({
+          z: nearPoints[i][1],
+          X: nearPoints[i][0],
+          col: nearCol,
+          sink: sk ? sink.t : null,
+          made: inCup && sim.made === i,
+        });
+        if (!sk) sh.push(nearPoints[i]);
       });
-      this.shadows(cv, c, sh);
+      this.shadows(view, ctx, sh);
       /* the thrower's ball, mirrored into your world. */
       let bx = 0,
         by = 0,
         bz = 0,
         showB = false;
-      if (b) {
-        const m = cpM(b.x, b.z);
+      if (ball) {
+        const m = cpM(ball.x, ball.z);
         bx = m[0];
-        by = b.y;
+        by = ball.y;
         bz = m[1];
         const p = cpProj(bx, by, bz);
-        if (p[1] < -1) st.seenTop = true;
-        showB = !inCup && (st.seenTop || sim.t > 0.45);
-        if (showB && Math.abs(bx) <= CP.TW && bz >= CP.MZ - CP.TL && bz <= CP.TL && b.y > -1)
-          cpBallShadow(c, bx, Math.max(0, by), bz, 0.5 * sim.alpha);
+        if (p[1] < -1) state.seenTop = true;
+        showB = !inCup && (state.seenTop || sim.t > 0.45);
+        if (showB && Math.abs(bx) <= CP.TW && bz >= CP.MZ - CP.TL && bz <= CP.TL && ball.y > -1)
+          cpBallShadow(ctx, bx, Math.max(0, by), bz, 0.5 * sim.alpha);
         if (showB) items.push({ z: bz + CP.R * 0.2, ball: 1 });
       }
       if (!rep) {
         // your next ball waits at its spot during the glide
-        cpBallShadow(c, 0, CP.br, CP.Z0, 0.5);
+        cpBallShadow(ctx, 0, CP.br, CP.Z0, 0.5);
         items.push({ z: CP.Z0, idle: 1 });
       }
       items.sort((p, q) => q.z - p.z);
-      for (const it of items) {
-        if (it.ball) {
-          cpBall(c, bx, by, bz, sim.alpha);
+      for (const item of items) {
+        if (item.ball) {
+          cpBall(ctx, bx, by, bz, sim.alpha);
           continue;
         }
-        if (it.idle) {
-          cpBall(c, 0, CP.br, CP.Z0);
+        if (item.idle) {
+          cpBall(ctx, 0, CP.br, CP.Z0);
           continue;
         }
-        if (it.sink != null) {
-          cpSinkDraw(c, it.X, it.z, it.sink, it.col);
+        if (item.sink != null) {
+          cpSinkDraw(ctx, item.X, item.z, item.sink, item.col);
           continue;
         }
-        const rim = cpCup(c, it.X, it.z, 0, null, true, it.col);
-        if (it.made) {
-          const m = cpM(b.x, b.z);
-          c.save();
-          c.beginPath();
-          c.ellipse(rim.tx, rim.ty, rim.rx, rim.ry * 1.05, 0, 0, Math.PI * 2);
-          c.clip();
-          cpBall(c, m[0], b.y, m[1]);
-          c.restore();
+        const rim = cpCup(ctx, item.X, item.z, 0, null, true, item.col);
+        if (item.made) {
+          const m = cpM(ball.x, ball.z);
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(rim.tx, rim.ty, rim.rx, rim.ry * 1.05, 0, 0, Math.PI * 2);
+          ctx.clip();
+          cpBall(ctx, m[0], ball.y, m[1]);
+          ctx.restore();
         }
       }
       cpCam(CP.cams.std);
     },
-    draw(cv, c) {
-      const st = cv.st,
-        g = cur(),
-        H = this.H;
-      if (!g || g.type !== 'cup') return;
-      if (CP.H !== H) cpSetH(H);
-      cpScale(cv);
-      const bw = Math.round(100 * cv.s * cv.dpr);
-      if (st.warm !== CPL.key) {
-        st.warm = CPL.key;
-        cpWarm(cv, g);
+    draw(view, ctx) {
+      const state = view.st,
+        game = cur(),
+        height = this.H;
+      if (!game || game.type !== 'cup') return;
+      if (CP.H !== height) cpSetH(height);
+      cpScale(view);
+      const bufferWidth = Math.round(100 * view.s * view.dpr);
+      if (state.warm !== CPL.key) {
+        state.warm = CPL.key;
+        cpWarm(view, game);
       }
       cpCam(CP.cams.std);
       /* both room pictures are painted up front, so neither the replay nor the end of the glide pays for it mid-animation */
-      if (!st.bgN || st.bgW !== bw || st.bgH !== H) {
-        const hp = Math.round(H * cv.s * cv.dpr);
-        st.bgN = cpBg(bw, hp);
-        st.bgW = bw;
-        st.bgH = H;
+      if (!state.bgN || state.bgW !== bufferWidth || state.bgH !== height) {
+        const hp = Math.round(height * view.s * view.dpr);
+        state.bgN = cpBg(bufferWidth, hp);
+        state.bgW = bufferWidth;
+        state.bgH = height;
       }
-      if (!st.bgR || st.bgRW !== bw || st.bgRH !== H) {
+      if (!state.bgR || state.bgRW !== bufferWidth || state.bgRH !== height) {
         cpCam(CP.cams.rep);
-        const R = document.createElement('canvas');
-        R.width = bw;
-        R.height = Math.round(H * cv.s * cv.dpr);
-        const x = R.getContext('2d');
-        if (x) {
-          x.scale(bw / 100, bw / 100);
-          cpRoom3(x);
+        const canvas = document.createElement('canvas');
+        canvas.width = bufferWidth;
+        canvas.height = Math.round(height * view.s * view.dpr);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.scale(bufferWidth / 100, bufferWidth / 100);
+          cpRoom3(ctx);
         }
-        st.bgR = R;
-        st.bgRW = bw;
-        st.bgRH = H;
+        state.bgR = canvas;
+        state.bgRW = bufferWidth;
+        state.bgRH = height;
         cpCam(CP.cams.std);
       }
       const opp = other(me),
-        tr = st.trans,
-        rep = !!(st.play || st.pendingSim || st.queue.length) || !!(tr && tr.t < 0),
-        glide = !rep && !!tr;
-      const watching = g.status === 'active' && g.turn !== me;
-      let sim = st.sim,
+        trans = state.trans,
+        rep = !!(state.play || state.pendingSim || state.queue.length) || !!(trans && trans.t < 0),
+        glide = !rep && !!trans;
+      const watching = game.status === 'active' && game.turn !== me;
+      let sim = state.sim,
         myTurn = false,
         idle = false;
-      if (rep || glide) this.draw3(cv, c, g, rep);
+      if (rep || glide) this.draw3(view, ctx, game, rep);
       else {
-        if (!st.bgN || st.bgW !== bw || st.bgH !== H) {
-          const hp = Math.round(H * cv.s * cv.dpr);
-          st.bgN = cpBg(bw, hp);
-          st.bgW = bw;
-          st.bgH = H;
+        if (!state.bgN || state.bgW !== bufferWidth || state.bgH !== height) {
+          const hp = Math.round(height * view.s * view.dpr);
+          state.bgN = cpBg(bufferWidth, hp);
+          state.bgW = bufferWidth;
+          state.bgH = height;
         }
-        c.drawImage(st.bgN, 0, 0, 100, H);
+        ctx.drawImage(state.bgN, 0, 0, 100, height);
         /* cup colours stay with each player: the rack on the table is theirs on your turn, yours while you wait */
-        const owner = g.turn === me || st.keep ? opp : me,
+        const owner = game.turn === me || state.keep ? opp : me,
           col = cpCol(owner);
-        const cups = st.cups || this.target(g),
-          b = sim ? sim.b : null,
-          P = this.slid(cups.length, st.slide);
-        const inCup = b && sim.made >= 0;
+        const cups = state.cups || this.target(game),
+          ball = sim ? sim.b : null,
+          points = this.slid(cups.length, state.slide);
+        const inCup = ball && sim.made >= 0;
         /*
          * the rack is cached as one image while it is still (cheap frames); the ball is drawn on top
          * while it is in front of every cup.
@@ -995,381 +1013,390 @@ G.cup = {
          *     being picked up.
          */
         const drawRack = (ctx, skip) => {
-          this.shadows(cv, ctx, cups.map((v, i) => (v && i !== skip ? P[i] : null)).filter(Boolean));
+          this.shadows(view, ctx, cups.map((cup, i) => (cup && i !== skip ? points[i] : null)).filter(Boolean));
           cups
-            .map((v, i) => i)
+            .map((cup, i) => i)
             .filter(i => cups[i] && i !== skip)
-            .sort((p, q) => P[q][1] - P[p][1])
-            .forEach(i => cpCup(ctx, P[i][0], P[i][1], 0, null, true, col));
+            .sort((p, q) => points[q][1] - points[p][1])
+            .forEach(i => cpCup(ctx, points[i][0], points[i][1], 0, null, true, col));
         };
-        const live = cups.map((v, i) => (v ? P[i][1] : 1e9)),
+        const live = cups.map((cup, i) => (cup ? points[i][1] : 1e9)),
           minZ = Math.min(...live),
-          sk = st.sink && st.sink.n === cups.length ? st.sink.i : -1;
-        const fast = !st.slide && (!b || (!inCup && b.z < minZ - CP.R - CP.br - 0.5));
+          sinking = state.sink && state.sink.n === cups.length ? state.sink.i : -1;
+        const fast = !state.slide && (!ball || (!inCup && ball.z < minZ - CP.R - CP.br - 0.5));
         if (fast) {
           const key = [
-            cups.map((v, i) => (v && i !== sk ? 1 : 0)).join(''),
+            cups.map((cup, i) => (cup && i !== sinking ? 1 : 0)).join(''),
             col,
-            cv.canvas.width,
-            cv.canvas.height,
+            view.canvas.width,
+            view.canvas.height,
             CP.H,
           ].join('|');
-          if (st.rk !== key && st.rP && st.rPk === key) {
-            const t0 = st.rC;
-            st.rC = st.rP;
-            st.rP = t0;
-            st.rPk = null;
-            st.rk = key;
+          if (state.rk !== key && state.rP && state.rPk === key) {
+            const startTime = state.rC;
+            state.rC = state.rP;
+            state.rP = startTime;
+            state.rPk = null;
+            state.rk = key;
           }
           let liveR = false;
-          if (st.rk !== key && st.rkP !== key) {
-            st.rkP = key;
+          if (state.rk !== key && state.rkP !== key) {
+            state.rkP = key;
             liveR = true;
-            drawRack(c, sk);
-          } else if (st.rk !== key) {
-            const R2 = st.rC || (st.rC = document.createElement('canvas'));
-            R2.width = cv.canvas.width;
-            R2.height = cv.canvas.height;
-            const rx = R2.getContext('2d');
-            if (rx) {
-              rx.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
-              drawRack(rx, sk);
+            drawRack(ctx, sinking);
+          } else if (state.rk !== key) {
+            const canvas = state.rC || (state.rC = document.createElement('canvas'));
+            canvas.width = view.canvas.width;
+            canvas.height = view.canvas.height;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.setTransform(view.dpr * view.s, 0, 0, view.dpr * view.s, 0, 0);
+              drawRack(ctx, sinking);
             }
-            st.rk = key;
+            state.rk = key;
           }
           if (!liveR) {
-            c.save();
-            c.setTransform(1, 0, 0, 1, 0, 0);
-            c.drawImage(st.rC, 0, 0);
-            c.restore();
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(state.rC, 0, 0);
+            ctx.restore();
           }
-          c.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
-          if (sk < 0 && sim && st.preSk != null && st.rPdone < 99 && sim.t > 0.05 && cups[st.preSk]) {
+          ctx.setTransform(view.dpr * view.s, 0, 0, view.dpr * view.s, 0, 0);
+          if (sinking < 0 && sim && state.preSk != null && state.rPdone < 99 && sim.t > 0.05 && cups[state.preSk]) {
             // a little per frame: shadows first, then two cups a frame, far to near
-            const ps = st.preSk;
-            if (!st.rPdone) {
-              st.rPdone = 1;
-              st.rPk = null;
-              const R3 = st.rP || (st.rP = document.createElement('canvas'));
-              R3.width = cv.canvas.width;
-              R3.height = cv.canvas.height;
-              st.rJob = {
+            const ps = state.preSk;
+            if (!state.rPdone) {
+              state.rPdone = 1;
+              state.rPk = null;
+              const R3 = state.rP || (state.rP = document.createElement('canvas'));
+              R3.width = view.canvas.width;
+              R3.height = view.canvas.height;
+              state.rJob = {
                 k2: [
-                  cups.map((v, i) => (v && i !== ps ? 1 : 0)).join(''),
+                  cups.map((cup, i) => (cup && i !== ps ? 1 : 0)).join(''),
                   col,
-                  cv.canvas.width,
-                  cv.canvas.height,
+                  view.canvas.width,
+                  view.canvas.height,
                   CP.H,
                 ].join('|'),
                 ord: cups
-                  .map((v, i) => i)
+                  .map((cup, i) => i)
                   .filter(i => cups[i] && i !== ps)
-                  .sort((p, q) => P[q][1] - P[p][1]),
+                  .sort((p, q) => points[q][1] - points[p][1]),
                 i: 0,
               };
             }
-            const J = st.rJob,
-              rx = st.rP.getContext('2d');
-            if (J && rx) {
-              rx.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
-              if (st.rPdone === 1) {
-                this.shadows(cv, rx, cups.map((v, i) => (v && i !== ps ? P[i] : null)).filter(Boolean));
-                st.rPdone = 2;
+            const J = state.rJob,
+              ctx = state.rP.getContext('2d');
+            if (J && ctx) {
+              ctx.setTransform(view.dpr * view.s, 0, 0, view.dpr * view.s, 0, 0);
+              if (state.rPdone === 1) {
+                this.shadows(view, ctx, cups.map((cup, i) => (cup && i !== ps ? points[i] : null)).filter(Boolean));
+                state.rPdone = 2;
               } else {
                 for (let n = 0; n < 2 && J.i < J.ord.length; n++, J.i++) {
                   const i = J.ord[J.i];
-                  cpCup(rx, P[i][0], P[i][1], 0, null, true, col);
+                  cpCup(ctx, points[i][0], points[i][1], 0, null, true, col);
                 }
                 if (J.i >= J.ord.length) {
-                  st.rPk = J.k2;
-                  st.rPdone = 99;
-                  st.rJob = null;
+                  state.rPk = J.k2;
+                  state.rPdone = 99;
+                  state.rJob = null;
                 }
               }
             }
           }
-          if (sk >= 0) {
-            cpSinkDraw(c, P[sk][0], P[sk][1], st.sink.t, col);
+          if (sinking >= 0) {
+            cpSinkDraw(ctx, points[sinking][0], points[sinking][1], state.sink.t, col);
             // 14. while the made cup sits and starts to rise it is behind the cups nearer the camera
-            if (st.sink.t < CPK.b)
+            if (state.sink.t < CPK.b)
               cups
-                .map((v, i) => i)
-                .filter(i => cups[i] && i !== sk && P[i][1] < P[sk][1] - 0.01)
-                .sort((p, q) => P[q][1] - P[p][1])
-                .forEach(i => cpCup(c, P[i][0], P[i][1], 0, null, true, col));
+                .map((cup, i) => i)
+                .filter(i => cups[i] && i !== sinking && points[i][1] < points[sinking][1] - 0.01)
+                .sort((p, q) => points[q][1] - points[p][1])
+                .forEach(i => cpCup(ctx, points[i][0], points[i][1], 0, null, true, col));
           }
-          if (b && !inCup) {
-            if (Math.abs(b.x) <= CP.TW && b.z >= CP.ZN && b.z <= CP.TL && b.y > -1)
-              cpBallShadow(c, b.x, Math.max(0, b.y), b.z, 0.5 * sim.alpha);
-            if (!(b.z > CP.TL && b.y < 0)) cpBall(c, b.x, b.y, b.z, sim.alpha);
+          if (ball && !inCup) {
+            if (Math.abs(ball.x) <= CP.TW && ball.z >= CP.ZN && ball.z <= CP.TL && ball.y > -1)
+              cpBallShadow(ctx, ball.x, Math.max(0, ball.y), ball.z, 0.5 * sim.alpha);
+            if (!(ball.z > CP.TL && ball.y < 0)) cpBall(ctx, ball.x, ball.y, ball.z, sim.alpha);
           }
         } else {
-          this.shadows(cv, c, cups.map((v, i) => (v && i !== sk ? P[i] : null)).filter(Boolean));
+          this.shadows(view, ctx, cups.map((cup, i) => (cup && i !== sinking ? points[i] : null)).filter(Boolean));
           const items = [];
-          cups.forEach((v, i) => {
-            if (v) items.push({ z: P[i][1], cup: i });
+          cups.forEach((cup, i) => {
+            if (cup) items.push({ z: points[i][1], cup: i });
           });
-          if (b && !inCup) items.push({ z: b.z - CP.R * 0.2, ball: 1 });
+          if (ball && !inCup) items.push({ z: ball.z - CP.R * 0.2, ball: 1 });
           items.sort((p, q) => q.z - p.z);
-          if (b && !inCup && Math.abs(b.x) <= CP.TW && b.z >= CP.ZN && b.z <= CP.TL && b.y > -1)
-            cpBallShadow(c, b.x, Math.max(0, b.y), b.z, 0.5 * sim.alpha);
-          for (const it of items) {
-            if (it.ball) {
-              if (!(b.z > CP.TL && b.y < 0)) cpBall(c, b.x, b.y, b.z, sim.alpha);
+          if (ball && !inCup && Math.abs(ball.x) <= CP.TW && ball.z >= CP.ZN && ball.z <= CP.TL && ball.y > -1)
+            cpBallShadow(ctx, ball.x, Math.max(0, ball.y), ball.z, 0.5 * sim.alpha);
+          for (const item of items) {
+            if (item.ball) {
+              if (!(ball.z > CP.TL && ball.y < 0)) cpBall(ctx, ball.x, ball.y, ball.z, sim.alpha);
               continue;
             }
-            const i = it.cup;
-            if (i === sk) {
-              cpSinkDraw(c, P[i][0], P[i][1], st.sink.t, col);
+            const cup = item.cup;
+            if (cup === sinking) {
+              cpSinkDraw(ctx, points[cup][0], points[cup][1], state.sink.t, col);
               continue;
             }
-            const rim = cpCup(c, P[i][0], P[i][1], 0, null, true, col);
-            if (inCup && sim.made === i) {
-              c.save();
-              c.beginPath();
-              c.ellipse(rim.tx, rim.ty, rim.rx, rim.ry * 1.05, 0, 0, Math.PI * 2);
-              c.clip();
-              cpBall(c, b.x, b.y, b.z);
-              c.restore();
+            const rim = cpCup(ctx, points[cup][0], points[cup][1], 0, null, true, col);
+            if (inCup && sim.made === cup) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.ellipse(rim.tx, rim.ty, rim.rx, rim.ry * 1.05, 0, 0, Math.PI * 2);
+              ctx.clip();
+              cpBall(ctx, ball.x, ball.y, ball.z);
+              ctx.restore();
             }
           }
         }
-        myTurn = g.status === 'active' && g.turn === me;
-        const th = g.throws == null ? 2 : g.throws;
-        idle = myTurn && !sim && !st.busy && !st.sink && !st.slide;
-        if (idle && st.ballT >= 0.3) {
-          const k0 = Math.min(1, (st.ballT - 0.3) / 0.07),
+        myTurn = game.status === 'active' && game.turn === me;
+        const th = game.throws == null ? 2 : game.throws;
+        idle = myTurn && !sim && !state.busy && !state.sink && !state.slide;
+        if (idle && state.ballT >= 0.3) {
+          const k0 = Math.min(1, (state.ballT - 0.3) / 0.07),
             p = cpProj(0, CP.br, CP.Z0);
           let k = k0,
             ox = 0,
             oy = 0;
           {
-            const d = st.path && st.path.length ? st.path : null,
+            const d = state.path && state.path.length ? state.path : null,
               tg = d ? 1 : 0;
-            st.grab =
-              (st.grab || 0) + (tg - (st.grab || 0)) * Math.min(1, (st.clock - (st.grabT || st.clock)) * 25 + 0.35);
-            st.grabT = st.clock;
-            const q = st.grab;
+            state.grab =
+              (state.grab || 0) +
+              (tg - (state.grab || 0)) * Math.min(1, (state.clock - (state.grabT || state.clock)) * 25 + 0.35);
+            state.grabT = state.clock;
+            const grab = state.grab;
             if (d) {
               const a = d[0],
                 b = d[d.length - 1],
                 dx = b.x - a.x,
                 dy = b.y - a.y,
-                L = Math.hypot(dx, dy) || 1,
-                m = Math.min(7, L * 0.16);
-              st.gox = (dx / L) * m;
-              st.goy = (dy / L) * m;
+                distance = Math.hypot(dx, dy) || 1,
+                m = Math.min(7, distance * 0.16);
+              state.gox = (dx / distance) * m;
+              state.goy = (dy / distance) * m;
             }
-            ox = (st.gox || 0) * q;
-            oy = (st.goy || 0) * q;
-            k = k0 * (1 + 0.12 * q);
+            ox = (state.gox || 0) * grab;
+            oy = (state.goy || 0) * grab;
+            k = k0 * (1 + 0.12 * grab);
           }
-          cpBallShadow(c, 0, CP.br, CP.Z0, 0.5 * k0);
-          c.save();
-          c.translate(p[0] + ox, p[1] + oy);
-          c.scale(k, k);
-          c.translate(-p[0], -p[1]);
-          cpBall(c, 0, CP.br, CP.Z0);
-          c.restore();
+          cpBallShadow(ctx, 0, CP.br, CP.Z0, 0.5 * k0);
+          ctx.save();
+          ctx.translate(p[0] + ox, p[1] + oy);
+          ctx.scale(k, k);
+          ctx.translate(-p[0], -p[1]);
+          cpBall(ctx, 0, CP.br, CP.Z0);
+          ctx.restore();
         }
-        if (myTurn && th === 2 && !(sim && !st.busy)) {
+        if (myTurn && th === 2 && !(sim && !state.busy)) {
           // the spare ball waits on the table at the left edge, grey (measured: centre 4.15,171.3)
-          cpBallShadow(c, -20.1, CP.br, -12.9, 0.5);
-          cpBall(c, -20.1, CP.br, -12.9, null, true);
+          cpBallShadow(ctx, -20.1, CP.br, -12.9, 0.5);
+          cpBall(ctx, -20.1, CP.br, -12.9, null, true);
         }
       }
       const waitBox =
-        watching && !rep && !glide && !sim && !st.busy && !st.ban && !(st.rest > 0) && !st.sink && st.sent == null;
+        watching &&
+        !rep &&
+        !glide &&
+        !sim &&
+        !state.busy &&
+        !state.ban &&
+        !(state.rest > 0) &&
+        !state.sink &&
+        state.sent == null;
       /*
        * game over: 0.35s after the last ball, the screen darkens to half over 0.5s, the result box
        * pops, the winner's picture glows
        */
-      const over = g.status === 'done' && !rep && st.over > 0.35,
-        ov = over ? Math.min(1, (st.over - 0.35) / 0.5) : 0;
+      const over = game.status === 'done' && !rep && state.over > 0.35,
+        ov = over ? Math.min(1, (state.over - 0.35) / 0.5) : 0;
       if (over) {
-        c.fillStyle = `rgba(0,0,0,${0.5 * ov})`;
-        c.fillRect(0, 0, 100, H);
+        ctx.fillStyle = `rgba(0,0,0,${0.5 * ov})`;
+        ctx.fillRect(0, 0, 100, height);
       }
       /* HUD: avatars, counts, capsules (all cached layers) */
-      const glow = over && g.winner && g.winner !== 'tie' ? g.winner : null,
-        hk = `hud|${nameOf(me)}|${nameOf(opp)}|${g.turn}|${g.status}|${PCOL[me]}|${glow || ''}`;
-      const hud = cpHud(g, hk + (waitBox ? '|w' : ''), me, opp, waitBox, glow);
-      c.drawImage(hud.cv, 0, 0, hud.w, hud.h);
-      cpFaces(c, st, g, me, opp, over, waitBox, cv.s * cv.dpr);
-      if (!st.sim && !st.sink && !st.slide) {
-        Reactions.warm(6.2, cv.s * cv.dpr);
-        Reactions.warm(6.2, cv.s * cv.dpr, ['pout']);
-        if (st.bw !== cv.s) {
-          st.bw = cv.s;
+      const glow = over && game.winner && game.winner !== 'tie' ? game.winner : null,
+        hk = `hud|${nameOf(me)}|${nameOf(opp)}|${game.turn}|${game.status}|${PCOL[me]}|${glow || ''}`;
+      const hud = cpHud(game, hk + (waitBox ? '|w' : ''), me, opp, waitBox, glow);
+      ctx.drawImage(hud.cv, 0, 0, hud.w, hud.h);
+      cpFaces(ctx, state, game, me, opp, over, waitBox, view.s * view.dpr);
+      if (!state.sim && !state.sink && !state.slide) {
+        Reactions.warm(6.2, view.s * view.dpr);
+        Reactions.warm(6.2, view.s * view.dpr, ['pout']);
+        if (state.bw !== view.s) {
+          state.bw = view.s;
           attempt(() => ['Balls Back', 'REDEMPTION', 'OVERTIME'].forEach(cpBan));
         }
       }
       const cap = (txt, y, bg, fg, big) => {
         const L = cpCap(txt, bg, fg, big);
-        c.drawImage(L.cv, 50 - L.w / 2, y - L.h / 2, L.w, L.h);
+        ctx.drawImage(L.cv, 50 - L.w / 2, y - L.h / 2, L.w, L.h);
       };
       const yW = 101.8 - CP.SH;
       if (over) {
-        const w = g.winner,
+        const winner = game.winner,
           L =
-            w === 'tie'
+            winner === 'tie'
               ? cpCap('It’s a tie!', '#2A2D3A', '#fff', 1)
-              : cpResBox(w === me ? 'You won!' : nameOf(w) + ' won!', w === me ? '#C93A80' : '#2A2D3A'),
-          k = Math.min(1, (st.over - 0.35) / 0.15),
+              : cpResBox(winner === me ? 'You won!' : nameOf(winner) + ' won!', winner === me ? '#C93A80' : '#2A2D3A'),
+          k = Math.min(1, (state.over - 0.35) / 0.15),
           sc = 0.5 + 0.5 * (1 - Math.pow(1 - k, 3));
-        c.save();
-        c.translate(50, 0.52 * H);
-        c.scale(sc, sc);
-        c.globalAlpha = Math.min(1, k * 1.5);
-        c.drawImage(L.cv, -L.w / 2, -L.h / 2, L.w, L.h);
-        c.restore();
-      } else if (false && idle && st.ballT >= 0.54 && cpHintOn())
+        ctx.save();
+        ctx.translate(50, 0.52 * height);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = Math.min(1, k * 1.5);
+        ctx.drawImage(L.cv, -L.w / 2, -L.h / 2, L.w, L.h);
+        ctx.restore();
+      } else if (false && idle && state.ballT >= 0.54 && cpHintOn())
         cap('Swipe up to throw', cpProj(0, CP.br, CP.Z0)[1] - 11, 'rgba(0,0,0,.5)', '#fff');
-      else if (st.sent != null) {
-        const t = st.sent;
-        c.fillStyle = `rgba(0,0,0,${0.15 * Math.min(1, t / 0.1)})`;
-        c.fillRect(0, 0, 100, H);
-        if (t < 1.3) {
+      else if (state.sent != null) {
+        const sent = state.sent;
+        ctx.fillStyle = `rgba(0,0,0,${0.15 * Math.min(1, sent / 0.1)})`;
+        ctx.fillRect(0, 0, 100, height);
+        if (sent < 1.3) {
           const L = cpSentBox(),
-            k = Math.min(1, t / 0.15),
+            k = Math.min(1, sent / 0.15),
             sc = 0.55 + 0.45 * (1 - Math.pow(1 - k, 3));
-          c.save();
-          c.translate(50, yW);
-          c.scale(sc, sc);
-          c.drawImage(L.cv, -12.5, -3.5, 25, 7);
-          const cp = Math.max(0, Math.min(1, (t - 0.15) / 0.2));
+          ctx.save();
+          ctx.translate(50, yW);
+          ctx.scale(sc, sc);
+          ctx.drawImage(L.cv, -12.5, -3.5, 25, 7);
+          const cp = Math.max(0, Math.min(1, (sent - 0.15) / 0.2));
           if (cp > 0) {
-            c.beginPath();
-            c.moveTo(4.7, 0.1);
+            ctx.beginPath();
+            ctx.moveTo(4.7, 0.1);
             const p1 = [5.6, 1.05],
               p2 = [7.5, -1.15],
-              l1 = Math.hypot(p1[0] - 4.7, p1[1] - 0.1),
+              distance = Math.hypot(p1[0] - 4.7, p1[1] - 0.1),
               l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]),
-              d = cp * (l1 + l2);
-            if (d <= l1) c.lineTo(4.7 + ((p1[0] - 4.7) * d) / l1, 0.1 + ((p1[1] - 0.1) * d) / l1);
+              d = cp * (distance + l2);
+            if (d <= distance) ctx.lineTo(4.7 + ((p1[0] - 4.7) * d) / distance, 0.1 + ((p1[1] - 0.1) * d) / distance);
             else {
-              c.lineTo(p1[0], p1[1]);
-              const e = (d - l1) / l2;
-              c.lineTo(p1[0] + (p2[0] - p1[0]) * e, p1[1] + (p2[1] - p1[1]) * e);
+              ctx.lineTo(p1[0], p1[1]);
+              const e = (d - distance) / l2;
+              ctx.lineTo(p1[0] + (p2[0] - p1[0]) * e, p1[1] + (p2[1] - p1[1]) * e);
             }
-            c.strokeStyle = '#fff';
-            c.lineWidth = 0.55;
-            c.lineCap = 'round';
-            c.lineJoin = 'round';
-            c.stroke();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 0.55;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
           }
-          c.restore();
+          ctx.restore();
         } else {
-          const u = Math.min(1, (t - 1.3) / 0.15),
-            e = 1 - Math.pow(1 - u, 3),
-            w = 25 + (64.2 - 25) * e,
-            h = 7 + (10.6 - 7) * e;
-          rrect(c, 50 - w / 2, yW - h / 2, w, h, 1.2 - 0.2 * e);
-          c.fillStyle = `rgba(0,0,0,${0.92 - 0.3 * e})`;
-          c.fill();
+          const u = Math.min(1, (sent - 1.3) / 0.15),
+            eased = 1 - Math.pow(1 - u, 3),
+            w = 25 + (64.2 - 25) * eased,
+            h = 7 + (10.6 - 7) * eased;
+          rrect(ctx, 50 - w / 2, yW - h / 2, w, h, 1.2 - 0.2 * eased);
+          ctx.fillStyle = `rgba(0,0,0,${0.92 - 0.3 * eased})`;
+          ctx.fill();
         }
       } else if (waitBox) {
         {
-          const Q = cpLayer('qpill', 14, 11, x => {
-            rrect(x, 0.2, 0.2, 13.1, 9.8, 4.9);
-            x.fillStyle = '#D9D9D9';
-            x.fill();
-            x.font = '900 7.2px Nunito,"Arial Black",sans-serif';
-            x.textAlign = 'center';
-            x.textBaseline = 'middle';
-            x.fillStyle = '#8E8E8E';
-            x.fillText('?', 6.75, 5.6);
+          const Q = cpLayer('qpill', 14, 11, ctx => {
+            rrect(ctx, 0.2, 0.2, 13.1, 9.8, 4.9);
+            ctx.fillStyle = '#D9D9D9';
+            ctx.fill();
+            ctx.font = '900 7.2px Nunito,"Arial Black",sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#8E8E8E';
+            ctx.fillText('?', 6.75, 5.6);
           });
-          c.drawImage(Q.cv, 85.1, 4.9, Q.w, Q.h);
+          ctx.drawImage(Q.cv, 85.1, 4.9, Q.w, Q.h);
         }
-        c.fillStyle = 'rgba(0,0,0,.15)';
-        c.fillRect(0, 0, 100, H);
-        const L = cpBox(practice ? nameOf(g.turn) + "'s turn" : 'Waiting for opponent...');
-        c.drawImage(L.cv, 50 - L.w / 2, 101.8 - CP.SH - 5.3, L.w, L.h);
+        ctx.fillStyle = 'rgba(0,0,0,.15)';
+        ctx.fillRect(0, 0, 100, height);
+        const L = cpBox(practice ? nameOf(game.turn) + "'s turn" : 'Waiting for opponent...');
+        ctx.drawImage(L.cv, 50 - L.w / 2, 101.8 - CP.SH - 5.3, L.w, L.h);
       }
       /* Balls Back / REDEMPTION / OVERTIME: pop up from 30% in 0.25s, hold, then shrink away in 0.08s */
-      if (st.ban) {
-        const t = st.ban.t,
-          d = st.ban.dur,
+      if (state.ban) {
+        const t = state.ban.t,
+          d = state.ban.dur,
           ein = Math.min(1, t / 0.25),
           eout = Math.max(0, Math.min(1, (d - t) / 0.08)),
           sc = (0.3 + 0.7 * (1 - Math.pow(1 - ein, 3))) * (0.6 + 0.4 * eout),
-          L = cpBan(st.ban.txt);
-        c.save();
-        c.globalAlpha = Math.min(1, t / 0.06) * eout;
-        c.translate(50, 0.525 * H);
-        c.scale(sc, sc);
-        c.drawImage(L.cv, -L.w / 2, -L.h / 2, L.w, L.h);
-        c.restore();
+          L = cpBan(state.ban.txt);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, t / 0.06) * eout;
+        ctx.translate(50, 0.525 * height);
+        ctx.scale(sc, sc);
+        ctx.drawImage(L.cv, -L.w / 2, -L.h / 2, L.w, L.h);
+        ctx.restore();
       }
     },
   },
   dbg() {
-    const cv = CV.cur,
+    const current = CV.cur,
       g = cur();
-    if (!cv || !g || g.type !== 'cup') return null;
-    const st = cv.st,
-      cups = st.cups || this.cv.target(g),
+    if (!current || !g || g.type !== 'cup') return null;
+    const state = current.st,
+      cups = state.cups || this.cv.target(g),
       P = cpPos(cups.length),
       b = cpProj(0, CP.br, CP.Z0);
     return {
-      s: cv.s,
+      s: current.s,
       H: CP.H,
-      trans: st.trans ? st.trans.t : null,
-      rep: !!(st.play || st.pendingSim),
+      trans: state.trans ? state.trans.t : null,
+      rep: !!(state.play || state.pendingSim),
       ball: b,
-      can: this.cv.canThrow(cv, g),
+      can: this.cv.canThrow(current, g),
       cups: P.map((q, i) => (cups[i] ? cpProj(q[0], CP.CH, q[1]) : null)),
-      last: st.lastIn || null,
-      why: st.why || null,
+      last: state.lastIn || null,
+      why: state.why || null,
     };
   },
   test(a, d) {
-    const cv = CV.cur,
+    const current = CV.cur,
       g = cur();
-    if (cv && g && g.type === 'cup' && this.cv.canThrow(cv, g)) this.cv.throwAt(cv, a, d);
+    if (current && g && g.type === 'cup' && this.cv.canThrow(current, g)) this.cv.throwAt(current, a, d);
   },
   _cv() {
     return CV.cur;
   },
   _cp: { CP, cpProj, cpPos, cpAim, cpAssist, cpView },
-  async act(a, t, g) {
+  async act(a, element, game) {
     if (a === 'cup-start' || a === 'cup-again') return this.start();
     if (a === 'cup-menux') {
-      document.querySelectorAll('.cpdim,.cpsheet').forEach(e => e.remove());
+      document.querySelectorAll('.cpdim,.cpsheet').forEach(element => element.remove());
       return;
     }
     if (a === 'cup-menu') {
-      const v = $('#view');
-      if (!v || v.querySelector('.cpsheet')) return;
-      const o = other(me);
-      v.insertAdjacentHTML(
+      const element = $('#view');
+      if (!element || element.querySelector('.cpsheet')) return;
+      const opponent = other(me);
+      element.insertAdjacentHTML(
         'beforeend',
         `<div class="cpdim" data-act="cup-menux"></div><div class="gp-sheet cpsheet"><h3>Cup Pong</h3>
 
-        <div class="cpcols"><span class="cpcl">Your cups<small>what ${esc(nameOf(o))} aims at</small></span>${Object.keys(
+        <div class="cpcols"><span class="cpcl">Your cups<small>what ${esc(nameOf(opponent))} aims at</small></span>${Object.keys(
           CPCOLS,
         )
           .map(
             k =>
-              `<button class="cpcol${cpCol(me, g) === k ? ' on' : ''}" data-act="cup-col" data-col="${k}" style="background:${CPCOLS[k][1]}" aria-label="${CPCOLS[k][0]}"></button>`,
+              `<button class="cpcol${cpCol(me, game) === k ? ' on' : ''}" data-act="cup-col" data-col="${k}" style="background:${CPCOLS[k][1]}" aria-label="${CPCOLS[k][0]}"></button>`,
           )
           .join('')}</div>
-        <button class="btn ghost" data-act="rules" onclick="setTimeout(()=>document.querySelectorAll('.cpdim,.cpsheet').forEach(e=>e.remove()),0)">How to play</button><button class="btn ghost" data-act="home">Back to Lavi Games</button>${practice ? `<button class="btn ghost" data-act="switch">Play as ${esc(nameOf(o))}</button>` : ''}<button class="btn" data-act="cup-menux">Close</button></div>`,
+        <button class="btn ghost" data-act="rules" onclick="setTimeout(()=>document.querySelectorAll('.cpdim,.cpsheet').forEach(e=>e.remove()),0)">How to play</button><button class="btn ghost" data-act="home">Back to Lavi Games</button>${practice ? `<button class="btn ghost" data-act="switch">Play as ${esc(nameOf(opponent))}</button>` : ''}<button class="btn" data-act="cup-menux">Close</button></div>`,
       );
       return;
     }
     if (a === 'cup-col') {
-      const k = t && t.dataset && t.dataset.col;
-      if (!CPCOLS[k] || !g) return;
-      await upd(g, { col: { [me]: k } });
-      const cv = CV.cur;
-      if (cv && cv.st) cv.st.rk = null;
+      const color = element && element.dataset && element.dataset.col;
+      if (!CPCOLS[color] || !game) return;
+      await upd(game, { col: { [me]: color } });
+      const current = CV.cur;
+      if (current && current.st) current.st.rk = null;
       // the view re-renders on the update, so put the sheet back
       setTimeout(() => {
         if (!document.querySelector('.cpsheet')) {
-          const g2 = cur();
-          if (g2 && g2.type === 'cup') this.act('cup-menu', t, g2);
+          const game = cur();
+          if (game && game.type === 'cup') this.act('cup-menu', element, game);
         }
       }, 0);
       return;
@@ -1381,17 +1408,17 @@ G.cup = {
  * save a throw without waiting for the server round trip: go on as soon as this phone's copy
  * has it (Firestore shows its own write at once)
  */
-function cpSave(g, patch) {
-  const pr = store.update(g.id, patch);
+function cpSave(game, patch) {
+  const pr = store.update(game.id, patch);
   if (practice || !store.db) return pr;
-  const ts = patch.updatedAt || 0;
+  const updatedAt = patch.updatedAt || 0;
   return Promise.race([
     pr,
     new Promise(r => {
-      const t0 = performance.now();
+      const startTime = performance.now();
       const f = () => {
-        const x = games.find(y => y.id === g.id);
-        if ((x && (x.updatedAt || 0) >= ts) || performance.now() - t0 > 4000) r();
+        const x = games.find(y => y.id === game.id);
+        if ((x && (x.updatedAt || 0) >= updatedAt) || performance.now() - startTime > 4000) r();
         else setTimeout(f, 16);
       };
       f();
@@ -1399,10 +1426,10 @@ function cpSave(g, patch) {
   ]);
 }
 /* A make: the thrower cheers, the other is shocked. Game over: winner cheers, loser pouts. */
-function cpFaces(c, st, g, me, opp, over, noOpp, ppu) {
-  const done = over && g.winner && g.winner !== 'tie',
-    R = st.react;
-  if (!done && !R) return;
+function cpFaces(ctx, state, game, me, opp, over, noOpp, ppu) {
+  const done = over && game.winner && game.winner !== 'tie',
+    react = state.react;
+  if (!done && !react) return;
   for (const [p, x] of [
     [me, 7.92],
     [opp, 92.6],
@@ -1411,18 +1438,18 @@ function cpFaces(c, st, g, me, opp, over, noOpp, ppu) {
     let cc = {};
     attempt(() => (cc = CH.get(p) || {}));
     const mood = done
-      ? g.winner === p
+      ? game.winner === p
         ? cc.win || 'cheer'
         : cc.lose || 'cry'
-      : R.miss
-        ? R.p === p
+      : react.miss
+        ? react.p === p
           ? 'pout'
           : null
-        : R.p === p
+        : react.p === p
           ? 'cheer'
           : 'shocked';
     if (!mood) continue;
-    Reactions.face(c, p, mood, x, 10.2, 6.2, done ? st.over - 0.35 : R.t, ppu);
+    Reactions.face(ctx, p, mood, x, 10.2, 6.2, done ? state.over - 0.35 : react.t, ppu);
   }
 }
 /*
@@ -1430,12 +1457,18 @@ function cpFaces(c, st, g, me, opp, over, noOpp, ppu) {
  * (the card takes ~0.5s to build, so it lands ~1.5s after the box) (the other phone watches the
  * replay first)
  */
-Reactions.hold('cup', g => {
-  const cv = CV.cur,
-    st = cv && cv.st;
-  if (!st || st.gid !== g.id || route.screen !== 'game' || route.id !== g.id) return false;
+Reactions.hold('cup', game => {
+  const current = CV.cur,
+    state = current && current.st;
+  if (!state || state.gid !== game.id || route.screen !== 'game' || route.id !== game.id) return false;
   return (
-    !!(st.sim || st.busy || st.play || st.pendingSim || st.sink || (st.queue && st.queue.length)) ||
-    (st.over || 0) < 1.25
+    !!(
+      state.sim ||
+      state.busy ||
+      state.play ||
+      state.pendingSim ||
+      state.sink ||
+      (state.queue && state.queue.length)
+    ) || (state.over || 0) < 1.25
   );
 });

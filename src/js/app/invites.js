@@ -5,7 +5,7 @@
  */
 const LINK = { key: null, url: '', busy: null, off: null, ask: null };
 const lkAlg = { name: 'ECDH', namedCurve: 'P-256' },
-  b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))),
+  b64 = shut => btoa(String.fromCharCode(...new Uint8Array(shut))),
   unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)),
   lkSecret = (mine, theirs) =>
     crypto.subtle.deriveKey({ name: 'ECDH', public: theirs }, mine, { name: 'AES-GCM', length: 256 }, false, [
@@ -15,10 +15,18 @@ const lkAlg = { name: 'ECDH', namedCurve: 'P-256' },
 async function lkClose(lock, value) {
   const pair = await crypto.subtle.generateKey(lkAlg, true, ['deriveKey']),
     lockKey = await crypto.subtle.importKey('jwk', JSON.parse(lock), lkAlg, false, []),
-    iv = crypto.getRandomValues(new Uint8Array(12)),
+    randomValues = crypto.getRandomValues(new Uint8Array(12)),
     data = new TextEncoder().encode(JSON.stringify(value)),
-    shut = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lkSecret(pair.privateKey, lockKey), data);
-  return { e: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)), i: b64(iv), c: b64(shut) };
+    shut = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: randomValues },
+      await lkSecret(pair.privateKey, lockKey),
+      data,
+    );
+  return {
+    e: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)),
+    i: b64(randomValues),
+    c: b64(shut),
+  };
 }
 async function lkOpen(secret, note) {
   const mine = await crypto.subtle.importKey('jwk', JSON.parse(secret), lkAlg, false, ['deriveKey']),
@@ -81,17 +89,17 @@ async function linkWatch() {
         for (const [id, note] of notes) {
           try {
             await linkJoined(await lkOpen(P.linkKey, note));
-          } catch (e) {
-            report(e);
+          } catch (error) {
+            report(error);
           }
           await db.doc('meta/joins').update({ [id]: null });
         }
       },
       () => {},
     );
-  } catch (e) {
+  } catch (error) {
     LINK.off = null;
-    report(e);
+    report(error);
   }
 }
 const sameName = (a, b) =>
@@ -102,7 +110,7 @@ const sameName = (a, b) =>
     .trim()
     .toLowerCase();
 async function linkJoined(who) {
-  if (PPL.rooms.some(r => r.k === who.room)) return;
+  if (PPL.rooms.some(room => room.k === who.room)) return;
   const P = pplPeople(),
     db = await fbDb(who.room);
   /* already on my list with the same account: nothing new to add */
@@ -151,11 +159,11 @@ function sameHtml() {
  */
 async function linkOpen(key) {
   const wait = Saved.json('gn-join', null);
-  if (wait && wait.key === key && !PPL.rooms.some(r => r.k !== wait.room)) return wait.pk;
+  if (wait && wait.key === key && !PPL.rooms.some(room => room.k !== wait.room)) return wait.pk;
   const link = await docOnce(await fbDb(key), 'meta/link');
   if (!link) return null;
   const room = rkey(),
-    playing = PPL.rooms.some(r => r.seat);
+    playing = PPL.rooms.some(room => room.seat);
   if (playing) {
     setTimeout(() => linkAdd(key, link, room), 1500);
     return null;
@@ -183,7 +191,7 @@ async function linkAdd(key, link, room) {
     toast('This is your own link. Send it to a friend.');
     return;
   }
-  if (Saved.json('gn-links', {})[key] || (link.u && pplPeople().some(p => p.u === link.u))) {
+  if (Saved.json('gn-links', {})[key] || (link.u && pplPeople().some(human => human.u === link.u))) {
     toast('You already play with ' + link.name + '.');
     return;
   }
@@ -218,20 +226,20 @@ async function linkDone(name) {
   Saved.remove('gn-join');
   try {
     await linkTell(wait.key, wait.room, name);
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 }
 /* a room that turned out to be someone I already play with: go back to our old one */
 async function linkSame(k, d) {
   if (!d || !d.same || (PPL.off || {})[k]) return;
-  if (d.sameSeat && !PPL.rooms.some(r => r.k === d.same)) {
+  if (d.sameSeat && !PPL.rooms.some(room => room.k === d.same)) {
     pplAddRoom(d.same, d.sameSeat, { with: d.names && d.names.p1, pl: 1 });
     await (await fbDb(d.same)).doc('meta/players').update({ names: { [d.sameSeat]: nameOf(me) } });
     await pplPersonAddRoom(d.same, d.sameSeat);
   }
   await pplHide(k, 2);
-  if (k === window.FAMILY_ROOM && PPL.rooms.some(r => r.k === d.same)) roomSwitch(d.same);
+  if (k === window.FAMILY_ROOM && PPL.rooms.some(room => room.k === d.same)) roomSwitch(d.same);
   else pplWatch();
 }
 /* off my list: scores and games are kept, and it can be brought back. on: 1 = I removed this person, 2 = the same person twice */
@@ -287,25 +295,25 @@ async function linkShare() {
         url: LINK.url,
       });
       return;
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
     }
   await linkCopy();
 }
 /* one person: the score, a new link if they are locked out, and taking them off the list */
 function personHtml(k) {
-  const p = pplPeople().find(x => x.k === k);
-  if (!p) return '';
-  const n = esc(p.name);
+  const human = pplPeople().find(human => human.k === k);
+  if (!human) return '';
+  const n = esc(human.name);
   if (ui.personOff)
     return `<h2>Remove ${n}?</h2><p class="mnote">${n} comes off your list. Your scores are kept, and you can bring ${n} back.</p><button class="play-btn wide" data-person="off" data-k="${k}">Remove</button><button class="line-btn wide" data-person="keep">Keep ${n}</button>`;
-  return `<h2>${n}</h2><p class="mnote">${pplScore(p)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${HOME_ICONS.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
+  return `<h2>${n}</h2><p class="mnote">${pplScore(human)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${HOME_ICONS.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
 }
-function pplScore(p, extra) {
+function pplScore(human, extra) {
   const r = { w: 0, l: 0, t: 0 };
-  for (const g of p.all)
+  for (const g of human.all)
     if (window.PlayerStats.fin(g)) {
-      const how = window.PlayerStats.between(g, p.seat); // the same count as in Stats
+      const how = window.PlayerStats.between(g, human.seat); // the same count as in Stats
       if (how != null) r[{ 1: 'w', 0: 'l', 0.5: 't' }[how]]++;
     }
   const more = [r.t && r.w + r.l ? `${r.t} ${r.t > 1 ? 'ties' : 'tie'}` : '', extra].filter(Boolean).join(' · '),
@@ -316,39 +324,39 @@ function pplScore(p, extra) {
         : r.w > r.l
           ? `You lead ${r.w} to ${r.l}`
           : r.w < r.l
-            ? `${esc(p.name)} leads ${r.l} to ${r.w}`
+            ? `${esc(human.name)} leads ${r.l} to ${r.w}`
             : `Even, ${r.w} to ${r.l}`;
   return `<span>${first}</span>${more ? `<span>${more}</span>` : ''}`;
 }
-document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-person],[data-same]');
-  if (!t) return;
-  if (t.dataset.same) {
-    if (LINK.ask) LINK.ask.ok(t.dataset.same === '1');
+document.addEventListener('click', event => {
+  const target = event.target.closest && event.target.closest('[data-person],[data-same]');
+  if (!target) return;
+  if (target.dataset.same) {
+    if (LINK.ask) LINK.ask.ok(target.dataset.same === '1');
     return;
   }
-  const k = t.dataset.k,
-    a = t.dataset.person;
+  const k = target.dataset.k,
+    person = target.dataset.person;
   playSound('tap');
-  if (a === 'play') {
+  if (person === 'play') {
     closeModal();
-    const p = pplPeople().find(x => x.k === k);
+    const human = pplPeople().find(human => human.k === k);
     setTab('new');
-    ui.playWith = p ? p.name : '';
-    if (p && !p.act) {
+    ui.playWith = human ? human.name : '';
+    if (human && !human.act) {
       roomSwitch(k);
     } else {
       render();
       scrollTo(0, 0);
     }
-  } else if (a === 'off') {
-    const p = pplPeople().find(x => x.k === k),
-      next = pplPeople().find(x => x.k !== k);
+  } else if (person === 'off') {
+    const human = pplPeople().find(human => human.k === k),
+      next = pplPeople().find(human => human.k !== k);
     closeModal();
-    pplHide(k, 1).then(() => p && p.act && next && roomSwitch(next.k));
-  } else if (a === 'back') pplHide(k, 0);
+    pplHide(k, 1).then(() => human && human.act && next && roomSwitch(next.k));
+  } else if (person === 'back') pplHide(k, 0);
   else {
-    ui.personOff = a === 'ask';
+    ui.personOff = person === 'ask';
     openModal('person-' + (k || ui.modal.slice(7)));
   }
 });
@@ -356,14 +364,14 @@ document.addEventListener('click', e => {
 function pplReg() {
   return PPL.reg || (window.FAMILY_ROOM ? 'reg-' + window.FAMILY_ROOM : null);
 }
-async function pplRegAdd(k, a, b) {
+async function pplRegAdd(room, a, b) {
   try {
     const reg = pplReg();
     if (!reg) return;
     const db = await fbDb(reg);
-    await db.doc('meta/rooms').update({ rooms: { [k]: { a, b, at: now() } } });
-  } catch (e) {
-    report(e);
+    await db.doc('meta/rooms').update({ rooms: { [room]: { a, b, at: now() } } });
+  } catch (error) {
+    report(error);
   }
 }
 /* my own person record, made the first time it's needed */
@@ -376,9 +384,9 @@ async function pplMine() {
     const P = (await docOnce(db, 'meta/me')) || {};
     const rooms = (P.rooms || []).slice();
     PPL.rooms
-      .filter(r => r.seat)
-      .forEach(r => {
-        if (!rooms.some(x => x.k === r.k)) rooms.push({ k: r.k, seat: r.seat });
+      .filter(room => room.seat)
+      .forEach(room => {
+        if (!rooms.some(x => x.k === room.k)) rooms.push({ k: room.k, seat: room.seat });
       });
     const name = P.name || nameOf(me);
     await db.doc('meta/me').update({ name, rooms, reg: P.reg || pplReg(), at: now() });
@@ -387,7 +395,7 @@ async function pplMine() {
     return pk;
   }
   const pk = rkey();
-  const rooms = PPL.rooms.filter(r => r.seat).map(r => ({ k: r.k, seat: r.seat }));
+  const rooms = PPL.rooms.filter(room => room.seat).map(room => ({ k: room.k, seat: room.seat }));
   const db = await fbDb(pk);
   await db.doc('meta/me').set({ name: nameOf(me), rooms, reg: pplReg(), at: now() });
   PPL.pkey = pk;
@@ -508,8 +516,8 @@ const joinedApp = {
         )
           .doc('meta/players')
           .update({ names: { [room.seat]: nameOf(me) }, invite: { [room.seat]: null }, acct: { [room.seat]: login } });
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
     }
     if (old && old !== key) await (await fbDb(old)).doc('meta/me').set({ name: '', rooms: [], gone: 1, at: now() });
@@ -521,7 +529,7 @@ const joinedApp = {
     const db = await fbDb(key),
       person = (await docAnswer(db, 'meta/me')) || {},
       rooms = (person.rooms || []).slice();
-    const moving = PPL.rooms.filter(r => r.seat && !rooms.some(x => x.k === r.k));
+    const moving = PPL.rooms.filter(room => room.seat && !rooms.some(x => x.k === room.k));
     if (moving.length)
       await db
         .doc('meta/me')
@@ -533,31 +541,31 @@ const joinedApp = {
           invite: { [room.seat]: null },
           acct: { [room.seat]: person.acct || '' },
         });
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
     }
     await linkDone(person.name);
   },
 };
 
-async function pplPersonAddRoom(k, seat) {
+async function pplPersonAddRoom(room, seat) {
   if (!PPL.pkey) return;
   try {
     const db = await fbDb(PPL.pkey);
     const P = await docAnswer(db, 'meta/me');
-    const rooms = ((P && P.rooms) || []).filter(x => x.k !== k);
-    rooms.push({ k, seat });
+    const rooms = ((P && P.rooms) || []).filter(x => x.k !== room);
+    rooms.push({ k: room, seat });
     await db.doc('meta/me').update({ rooms });
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
 }
 async function pplLinkFor(k) {
   // their personal link for a room; made on demand for older rooms
   const act = k === window.FAMILY_ROOM,
-    S = act ? null : PPL.sum[k],
-    seat = act ? me : S && S.seat,
+    state = act ? null : PPL.sum[k],
+    seat = act ? me : state && state.seat,
     o = seat === 'p1' ? 'p2' : 'p1';
   const db = await fbDb(k);
   const P = (await docOnce(db, 'meta/players')) || {};
@@ -588,8 +596,8 @@ async function pplResetLink(k) {
     try {
       const od = await fbDb(old);
       await od.doc('meta/me').set({ name: '', rooms: [], gone: 1, at: now() });
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
     }
   }
   await db.doc('meta/players').update({ invite: { [o]: null } });
@@ -602,8 +610,8 @@ async function pplShare(link, name) {
       await navigator.share({ title: 'Lavi Games', text, url: link });
       return 'shared';
     }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return 'cancel';
+  } catch (error) {
+    if (error && error.name === 'AbortError') return 'cancel';
   }
   try {
     await navigator.clipboard.writeText(link);
@@ -635,8 +643,8 @@ async function pplUseCode(c) {
     return 'That code didn’t work or has run out. Get a new one on your other phone.';
   try {
     await db.doc('meta/me').set({ used: 1, exp: 0 });
-  } catch (e) {
-    report(e);
+  } catch (error) {
+    report(error);
   }
   // 4 one-use
   location.hash = 'p=' + d.pkey;
@@ -648,8 +656,10 @@ function viewPeople() {
     return `<div class="caught"><b>People</b><span>Open Lavi Games from your link to invite people.</span></div>`;
   const P = pplPeople(),
     going = p =>
-      p.games.filter(g => g.status !== 'done' && !oldgIsHid(g) && now() - (g.updatedAt || g.createdAt || 0) <= OLDG_MS)
-        .length;
+      p.games.filter(
+        game =>
+          game.status !== 'done' && !oldgIsHid(game) && now() - (game.updatedAt || game.createdAt || 0) <= OLDG_MS,
+      ).length;
   let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>On this phone</small></div><button class="line-btn" data-act="chars">Edit<span class="pp-long">character</span></button></div>`;
   h += `<div class="pp-add"><button class="play-btn wide" data-act="invite">${SHARE}Invite people</button>${window.LaviJoin && LaviJoin.signedIn() ? '<button class="line-btn wide" data-lj="add">Add by name</button>' : ''}</div>`;
   if (window.LaviJoin) h += LaviJoin.people();
@@ -657,7 +667,7 @@ function viewPeople() {
     p =>
       `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${pplScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${HOME_ICONS.play}Play</button></div>`,
   ).join('')}</div>`;
-  const gone = PPL.rooms.filter(r => (PPL.off || {})[r.k] === 1 && !(PPL.sum[r.k] || {}).same);
+  const gone = PPL.rooms.filter(room => (PPL.off || {})[room.k] === 1 && !(PPL.sum[room.k] || {}).same);
   if (gone.length)
     h += `<p class="pfine">${gone.map(r => `<button class="link" data-person="back" data-k="${r.k}">Bring back ${esc(r.with || 'a removed player')}</button>`).join(' ')}</p>`;
   if (ui.showLink)
@@ -683,14 +693,14 @@ async function viewTestersLoad() {
   ui.tst = { rooms: [], at: now() };
   for (const [k, v] of rooms) {
     const rdb = await fbDb(k);
-    const gs = await new Promise(ok => {
+    const promise = await new Promise(ok => {
       let d = false,
         un = null;
       un = rdb.collection('games').onSnapshot(
         s => {
           if (d) return;
           d = true;
-          ok(s.docs.filter(x => x.exists).map(x => x.data()));
+          ok(s.docs.filter(doc => doc.exists).map(doc => doc.data()));
           attempt(() => typeof un === 'function' && un());
         },
         () => {
@@ -707,19 +717,19 @@ async function viewTestersLoad() {
     });
     const wk = now() - 7 * 864e5,
       cnt = {};
-    gs.forEach(g => (cnt[g.type] = (cnt[g.type] || 0) + 1));
+    promise.forEach(game => (cnt[game.type] = (cnt[game.type] || 0) + 1));
     ui.tst.rooms.push({
       a: v.a,
       b: v.b,
       at: v.at,
-      n: gs.length,
-      wk: gs.filter(g => (g.createdAt || 0) > wk).length,
-      fin: gs.filter(g => g.status === 'done').length,
-      last: Math.max(0, ...gs.map(g => g.updatedAt || 0)),
+      n: promise.length,
+      wk: promise.filter(game => (game.createdAt || 0) > wk).length,
+      fin: promise.filter(game => game.status === 'done').length,
+      last: Math.max(0, ...promise.map(game => game.updatedAt || 0)),
       top: Object.entries(cnt)
         .sort((x, y) => y[1] - x[1])
         .slice(0, 3)
-        .map(x => titleOf(x[0])),
+        .map(entry => titleOf(entry[0])),
     });
   }
   render();
@@ -739,29 +749,29 @@ function viewTesters() {
   h += T.rooms
     .sort((a, b) => b.last - a.last)
     .map(
-      r =>
-        `<div class="prow tr"><div class="ptx"><b>${esc(r.a)} &amp; ${esc(r.b)}</b><small>${r.n} games · ${r.wk} this week · ${r.fin} finished${r.last ? ' · last ' + agoS(r.last) : ''}</small>${r.top.length ? `<small>Plays most: ${esc(r.top.join(', '))}</small>` : ''}</div></div>`,
+      room =>
+        `<div class="prow tr"><div class="ptx"><b>${esc(room.a)} &amp; ${esc(room.b)}</b><small>${room.n} games · ${room.wk} this week · ${room.fin} finished${room.last ? ' · last ' + agoS(room.last) : ''}</small>${room.top.length ? `<small>Plays most: ${esc(room.top.join(', '))}</small>` : ''}</div></div>`,
     )
     .join('');
   return h + '</div>';
 }
 /* first open from an invite: the welcome tour */
 function tourHtml() {
-  const T = ui.tour;
-  if (!T) return '';
-  const by = T.by || 'Your friend',
-    st = T.step || 0,
-    o = other(me);
-  const dots = `<div class="tdots">${[0, 1, 2, 3].map(i => `<i class="${i === st ? 'on' : ''}"></i>`).join('')}</div>`;
-  let b = '';
-  if (st === 0)
-    b = `<div class="tbub">Hi ${nm(me)}! Want to play?</div><div class="tch">${CH.full(o, 'cheer')}</div><h2>${esc(by)} invited you to Lavi Games</h2><p>Turn-by-turn games you play whenever you have a minute.</p>${dots}<button class="btn" data-act="tour-next">Let's go</button>`;
-  else if (st === 1)
-    b = `<h2>Make your character</h2><p>It plays in every game. You can change it any time.</p><div class="tch">${CH.full(me, 'happy')}</div>${dots}<button class="btn" data-act="tour-chars">Make my character</button><button class="link" data-act="tour-next">Skip for now</button>`;
-  else if (st === 2)
-    b = `<h2>How it works</h2><div class="tsteps"><div><b>1</b>Take your turn whenever you want.</div><div><b>2</b>It shows up on ${esc(by)}'s phone. They play back.</div><div><b>3</b>Wins add up on your scoreboard together.</div></div>${navigator.standalone ? '' : `<div class="tsteps hs2"><div><b>⇧</b><span>Put it on your Home Screen: tap Share at the bottom of Safari, then <strong>Add to Home Screen</strong>. It opens like an app and remembers you.</span></div></div>`}${dots}<button class="btn" data-act="tour-next">Next</button>`;
+  const tour = ui.tour;
+  if (!tour) return '';
+  const by = tour.by || 'Your friend',
+    step = tour.step || 0,
+    opponent = other(me);
+  const dots = `<div class="tdots">${[0, 1, 2, 3].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>`;
+  let html = '';
+  if (step === 0)
+    html = `<div class="tbub">Hi ${nm(me)}! Want to play?</div><div class="tch">${CH.full(opponent, 'cheer')}</div><h2>${esc(by)} invited you to Lavi Games</h2><p>Turn-by-turn games you play whenever you have a minute.</p>${dots}<button class="btn" data-act="tour-next">Let's go</button>`;
+  else if (step === 1)
+    html = `<h2>Make your character</h2><p>It plays in every game. You can change it any time.</p><div class="tch">${CH.full(me, 'happy')}</div>${dots}<button class="btn" data-act="tour-chars">Make my character</button><button class="link" data-act="tour-next">Skip for now</button>`;
+  else if (step === 2)
+    html = `<h2>How it works</h2><div class="tsteps"><div><b>1</b>Take your turn whenever you want.</div><div><b>2</b>It shows up on ${esc(by)}'s phone. They play back.</div><div><b>3</b>Wins add up on your scoreboard together.</div></div>${navigator.standalone ? '' : `<div class="tsteps hs2"><div><b>⇧</b><span>Put it on your Home Screen: tap Share at the bottom of Safari, then <strong>Add to Home Screen</strong>. It opens like an app and remembers you.</span></div></div>`}${dots}<button class="btn" data-act="tour-next">Next</button>`;
   else
-    b = `<h2>Pick your first game</h2><p>${esc(by)} gets it on their phone right away.</p><div class="tgames">${[
+    html = `<h2>Pick your first game</h2><p>${esc(by)} gets it on their phone right away.</p><div class="tgames">${[
       'ttt',
       'c4',
       'wordle',
@@ -769,18 +779,18 @@ function tourHtml() {
       .filter(k => G[k])
       .map(k => `<button class="t3" data-act="tour-game" data-k="${k}">${ICON[k] || ''}<b>${titleOf(k)}</b></button>`)
       .join('')}</div>${dots}<button class="link" data-act="tour-done">I'll look around first</button>`;
-  return `<div id="tour" role="dialog" aria-modal="true"><button class="tskip" data-act="tour-done">Skip</button><div class="tin">${b}</div></div>`;
+  return `<div id="tour" role="dialog" aria-modal="true"><button class="tskip" data-act="tour-done">Skip</button><div class="tin">${html}</div></div>`;
 }
 function tourPaint() {
-  let el = document.getElementById('tourwrap');
+  let element = document.getElementById('tourwrap');
   if (!ui.tour) {
-    if (el) el.remove();
+    if (element) element.remove();
     return;
   }
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'tourwrap';
-    document.body.appendChild(el);
+  if (!element) {
+    element = document.createElement('div');
+    element.id = 'tourwrap';
+    document.body.appendChild(element);
   }
-  el.innerHTML = tourHtml();
+  element.innerHTML = tourHtml();
 }

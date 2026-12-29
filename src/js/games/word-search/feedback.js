@@ -2,16 +2,16 @@
   const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {}),
     WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {}),
     WordSearchDraw = (window.WordSearchDraw = {});
-  const P = () => performance.now();
+  const clock = () => performance.now();
   const fx = (k, o) => {
     if (!document.hidden) playEffect(k, o);
   };
   const buzz = p => {
-    const ua = navigator.userActivation;
-    if (ua && !ua.hasBeenActive) return;
+    const userActivation = navigator.userActivation;
+    if (userActivation && !userActivation.hasBeenActive) return;
     if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
   };
-  const onWs = g => !!g && g.type === 'ws' && route.screen === 'game' && route.id === g.id;
+  const onWs = game => !!game && game.type === 'ws' && route.screen === 'game' && route.id === game.id;
 
   /* 8 / 49 / 52: words */
   attempt(() => (WS_THEMES.custom.label = 'Your words'));
@@ -25,17 +25,18 @@
   WordSearchDraw.bell = o => fx(Recordings.ready('bell') ? 'bell' : 'clank', o);
 
   /* 1: TIME'S UP is a state of the result capsule */
-  const TU = {},
+  const tappedAt = {},
     TUP_MS = 1250,
     CAPRX = /<span class="wgcap res (?:win|lose|tie)">[^<]*<\/span>/,
     TUPCAP = '<span class="wgcap res tup">TIME’S UP!</span>';
-  const inBeat = g => !!g && g.status === 'done' && TU[g.id] != null && P() - TU[g.id] < TUP_MS;
+  const inBeat = game =>
+    !!game && game.status === 'done' && tappedAt[game.id] != null && clock() - tappedAt[game.id] < TUP_MS;
   WordSearchDraw.inBeat = inBeat;
   {
     const tu0 = WordSearchStart.timeUp;
-    WordSearchStart.timeUp = function (g) {
-      const first = !!g && TU[g.id] == null;
-      if (first) TU[g.id] = P();
+    WordSearchStart.timeUp = function (game) {
+      const first = !!game && tappedAt[game.id] == null;
+      if (first) tappedAt[game.id] = clock();
       let r;
       attempt(() => (r = tu0 && tu0.apply(this, arguments)));
       if (first) {
@@ -44,7 +45,7 @@
           const go = () => {
             attempt(() => {
               const c = cur();
-              if (c && c.id === g.id && onWs(c)) {
+              if (c && c.id === game.id && onWs(c)) {
                 ui.g.wscHtml = null;
                 if (drag) ui.needRender = true;
                 else render();
@@ -53,12 +54,12 @@
           };
           // not in the frame of a HUD face swap
           try {
-            if (window.WordSearchHud && WordSearchHud.faceT && P() - WordSearchHud.faceT < 40) {
+            if (window.WordSearchHud && WordSearchHud.faceT && clock() - WordSearchHud.faceT < 40) {
               requestAnimationFrame(() => setTimeout(go, 0));
               return;
             }
-          } catch (e) {
-            report(e);
+          } catch (error) {
+            report(error);
           }
           go();
         }, TUP_MS + 45);
@@ -68,20 +69,20 @@
   }
   if (WordSearchLayout.doneMid) {
     const dm0 = WordSearchLayout.doneMid;
-    WordSearchLayout.doneMid = function (g) {
+    WordSearchLayout.doneMid = function (game) {
       const h = dm0.apply(this, arguments);
-      return inBeat(g) ? h.replace(CAPRX, TUPCAP) : h;
+      return inBeat(game) ? h.replace(CAPRX, TUPCAP) : h;
     };
   }
 
   /* 53: the flag in the game bar */
   const FLAG =
     '<button class="hq wsflag" data-act="ws-flag" aria-label="Resign" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M5 2.6v15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.6 3.6h9.2l-2.3 3.4 2.3 3.4H5.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>';
-  const canFlag = g => !!g && g.type === 'ws' && g.status === 'active' && !practice && !!me;
+  const canFlag = game => !!game && game.type === 'ws' && game.status === 'active' && !practice && !!me;
   if (WordSearchLayout.head) {
-    const h0 = WordSearchLayout.head;
+    const head = WordSearchLayout.head;
     WordSearchLayout.head = function () {
-      let h = h0.apply(this, arguments); // not beside the nudge button (waiting on the other player: nothing of mine left to give up, and the title needs the room)
+      let h = head.apply(this, arguments); // not beside the nudge button (waiting on the other player: nothing of mine left to give up, and the title needs the room)
       attempt(() => {
         if (canFlag(cur()) && h.indexOf('class="nudge"') < 0) {
           const k = h.indexOf('<button class="hq"');
@@ -92,34 +93,34 @@
     };
   }
   function quitOff() {
-    const q = document.getElementById('wsquit');
-    if (q) q.remove();
-    const b = document.querySelector('#view .wsflag');
-    if (b) b.setAttribute('aria-expanded', 'false');
+    const element = document.getElementById('wsquit');
+    if (element) element.remove();
+    const box = document.querySelector('#view .wsflag');
+    if (box) box.setAttribute('aria-expanded', 'false');
   }
-  function quitOn(g) {
+  function quitOn(game) {
     quitOff();
-    const b = document.querySelector('#view .wsflag');
-    if (!b || !canFlag(g)) return;
-    const r = b.getBoundingClientRect(),
-      q = document.createElement('div');
-    q.id = 'wsquit';
-    q.className = 'wsquit';
-    q.setAttribute('role', 'dialog');
-    q.setAttribute('aria-label', 'Resign this game');
-    q.innerHTML = `<p><b>Resign this game?</b><span>${esc(nameOf(other(me)))} gets the win.</span></p><div class="wsqrow"><button class="btn ghost" data-act="ws-flagx">Keep playing</button><button class="btn wsqyes" data-act="resign2">Resign</button></div>`;
-    q.style.top = Math.round(r.bottom + 8) + 'px';
-    q.style.setProperty('--ax', Math.round(innerWidth - (r.left + r.width / 2)) + 'px');
-    document.body.appendChild(q);
-    b.setAttribute('aria-expanded', 'true');
+    const element = document.querySelector('#view .wsflag');
+    if (!element || !canFlag(game)) return;
+    const rect = element.getBoundingClientRect(),
+      box = document.createElement('div');
+    box.id = 'wsquit';
+    box.className = 'wsquit';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Resign this game');
+    box.innerHTML = `<p><b>Resign this game?</b><span>${esc(nameOf(other(me)))} gets the win.</span></p><div class="wsqrow"><button class="btn ghost" data-act="ws-flagx">Keep playing</button><button class="btn wsqyes" data-act="resign2">Resign</button></div>`;
+    box.style.top = Math.round(rect.bottom + 8) + 'px';
+    box.style.setProperty('--ax', Math.round(innerWidth - (rect.left + rect.width / 2)) + 'px');
+    document.body.appendChild(box);
+    element.setAttribute('aria-expanded', 'true');
   }
   document.addEventListener(
     'pointerdown',
-    e => {
-      const q = document.getElementById('wsquit');
-      if (!q) return;
-      const t = e.target;
-      if (t && t.closest && (t.closest('#wsquit') || t.closest('.wsflag'))) return;
+    event => {
+      const element = document.getElementById('wsquit');
+      if (!element) return;
+      const target = event.target;
+      if (target && target.closest && (target.closest('#wsquit') || target.closest('.wsflag'))) return;
       quitOff();
     },
     true,
@@ -127,8 +128,8 @@
   WordSearchDraw.quitOff = quitOff;
 
   /* the view: capsule state, one string per state */
-  wsOnHtml((html, g) => {
-    if (!inBeat(g)) return html;
+  wsOnHtml((html, game) => {
+    if (!inBeat(game)) return html;
     const beat = html.replace(CAPRX, TUPCAP);
     if (ui.g.wscHtml === html) ui.g.wscHtml = beat;
     return beat;
@@ -141,10 +142,18 @@
   const LOWS = {};
   let TK = 0;
   function lowCue(s) {
-    const g = cur();
-    if (!g || !onWs(g) || g.status !== 'active' || g.mode === 'speed' || !(g.timer > 0) || document.hidden) return;
-    if (s > 30 || s < 1 || LOWS[g.id] === s) return;
-    LOWS[g.id] = s;
+    const game = cur();
+    if (
+      !game ||
+      !onWs(game) ||
+      game.status !== 'active' ||
+      game.mode === 'speed' ||
+      !(game.timer > 0) ||
+      document.hidden
+    )
+      return;
+    if (s > 30 || s < 1 || LOWS[game.id] === s) return;
+    LOWS[game.id] = s;
     if (s === 30) {
       fx('tok', { pitch: 1.3, vol: 1.1 });
       setTimeout(() => fx('tok', { pitch: 1.3, vol: 1.1 }), 150);
@@ -158,21 +167,21 @@
         fx('tick', { pitch: 1.15, vol: 1.25 });
       }
     } else return;
-    attempt(() => dispatchEvent(new CustomEvent('ws-lowtime', { detail: { left: s, gid: g.id } })));
+    attempt(() => dispatchEvent(new CustomEvent('ws-lowtime', { detail: { left: s, gid: game.id } })));
   }
   function paint() {
     let next = 0;
     const t = now();
-    const el = document.getElementById('ws-timer');
-    if (el) {
+    const element = document.getElementById('ws-timer');
+    if (element) {
       const g = cur(),
         st = g && g.type === 'ws' && me ? +(((g.times || {})[me] || {}).start || 0) : 0;
-      if (st && +el.dataset.start !== st) el.dataset.start = st;
-      const s0 = +el.dataset.start;
+      if (st && +element.dataset.start !== st) element.dataset.start = st;
+      const s0 = +element.dataset.start;
       if (s0) {
         const e = Math.max(0, t - s0),
           tx = mmss(Math.floor(e / 1000));
-        if (el.textContent !== tx) el.textContent = tx;
+        if (element.textContent !== tx) element.textContent = tx;
         next = 1000 - (e % 1000);
       }
     }
@@ -180,17 +189,17 @@
     if (ring && ring.dataset.end) {
       /* the game is the truth for the end time (the ring element can be older than the last write) */
       attempt(() => {
-        const g = cur();
+        const game = cur();
         if (
-          g &&
-          g.type === 'ws' &&
-          g.status === 'active' &&
-          g.endsAt &&
-          g.timer > 0 &&
-          +ring.dataset.end !== g.endsAt
+          game &&
+          game.type === 'ws' &&
+          game.status === 'active' &&
+          game.endsAt &&
+          game.timer > 0 &&
+          +ring.dataset.end !== game.endsAt
         ) {
-          ring.dataset.end = g.endsAt;
-          ring.dataset.total = g.timer * 1000;
+          ring.dataset.end = game.endsAt;
+          ring.dataset.total = game.timer * 1000;
         }
       });
       const T = +ring.dataset.total || 1,
@@ -198,10 +207,10 @@
         s = Math.ceil(left / 1000),
         C = 2 * Math.PI * 16,
         arc = ring.querySelector('.arc'),
-        b = ring.querySelector('b'),
+        element = ring.querySelector('b'),
         tx = mmss(s);
       if (arc) arc.setAttribute('stroke-dashoffset', (C * (1 - left / T)).toFixed(2));
-      if (b && b.textContent !== tx) b.textContent = tx;
+      if (element && element.textContent !== tx) element.textContent = tx;
       const low = left <= 30000,
         l10 = left <= 10000 && left > 0;
       if (ring.classList.contains('low') !== low) ring.classList.toggle('low', low);
@@ -228,17 +237,17 @@
   });
 
   /* 15: the other player's Ready and rematch offer are heard */
-  function heard(g) {
-    const op = other(me),
+  function heard(game) {
+    const opponent = other(me),
       G0 = ui.g;
-    const rd = !!(g.ready || {})[op],
-      wait = g.status === 'active' && !!(WordSearchStart.waiting && WordSearchStart.waiting(g));
-    if (G0.wsdInit && wait && rd && !G0.wsdRd && !(g.ready || {})[me]) {
+    const rd = !!(game.ready || {})[opponent],
+      wait = game.status === 'active' && !!(WordSearchStart.waiting && WordSearchStart.waiting(game));
+    if (G0.wsdInit && wait && rd && !G0.wsdRd && !(game.ready || {})[me]) {
       playSound('ding');
     }
     G0.wsdRd = rd;
     let rm = null;
-    attempt(() => (rm = g.status === 'done' ? wgRematchOf(g) : null));
+    attempt(() => (rm = game.status === 'done' ? wgRematchOf(game) : null));
     const rid = rm && rm.by !== me ? rm.id : '';
     if (G0.wsdInit && rid && G0.wsdRm !== rid) {
       playSound('ding');
@@ -250,50 +259,50 @@
   wsOnDraw(() => {
     arm();
   });
-  wsOnDraw(g => {
-    if (me) heard(g);
+  wsOnDraw(game => {
+    if (me) heard(game);
   });
-  wsOnDraw(g => {
+  wsOnDraw(game => {
     /* after the TIME'S UP beat nothing of the in-place edit may be left */
-    if (g.status === 'done' && !inBeat(g)) {
-      const m = document.querySelector('#view .wgw.ws .wgmid .wsmeta');
-      if (m && m.style.visibility) m.style.visibility = '';
-      const c = document.querySelector('#view .wgw.ws .wgcap.res.tup');
-      if (c && TU[g.id] != null) {
+    if (game.status === 'done' && !inBeat(game)) {
+      const element = document.querySelector('#view .wgw.ws .wgmid .wsmeta');
+      if (element && element.style.visibility) element.style.visibility = '';
+      const box = document.querySelector('#view .wgw.ws .wgcap.res.tup');
+      if (box && tappedAt[game.id] != null) {
         ui.g.wscHtml = null;
         setTimeout(() => {
           const c2 = cur();
-          if (c2 && c2.id === g.id && document.querySelector('#view .wgw.ws .wgcap.res.tup')) {
+          if (c2 && c2.id === game.id && document.querySelector('#view .wgw.ws .wgcap.res.tup')) {
             ui.g.wscHtml = null;
             render();
           }
         }, 30);
       }
     }
-    if (g.status !== 'active') quitOff();
+    if (game.status !== 'active') quitOff();
   });
 
   /* 18 / 53: taps */
   const act0 = G.ws.act;
-  G.ws.act = function (a, t, g) {
-    if (a === 'ws-flag') {
+  G.ws.act = function (action, t, game) {
+    if (action === 'ws-flag') {
       if (document.getElementById('wsquit')) {
         quitOff();
         fx('tick', { pitch: 0.8 });
       } else {
-        quitOn(g);
+        quitOn(game);
         fx('tok', { pitch: 0.85 });
         buzz(15);
       }
       return;
     }
-    if (a === 'ws-flagx') {
+    if (action === 'ws-flagx') {
       quitOff();
       fx('tick', { pitch: 0.8 });
       return;
     }
     const done = act0.apply(this, arguments);
-    if (a === 'ws-ready' || a === 'ws-go' || a === 'ws-clock') buzz(20);
+    if (action === 'ws-ready' || action === 'ws-go' || action === 'ws-clock') buzz(20);
     return done;
   };
   /* leaving the game closes the little card */
@@ -305,9 +314,9 @@
   }
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target && e.target.closest && e.target.closest('[data-act]');
-      if (b && (b.dataset.act === 'home' || b.dataset.act === 'resign2')) setTimeout(quitOff, 0);
+    event => {
+      const button = event.target && event.target.closest && event.target.closest('[data-act]');
+      if (button && (button.dataset.act === 'home' || button.dataset.act === 'resign2')) setTimeout(quitOff, 0);
     },
     true,
   );
@@ -315,37 +324,37 @@
   /* 14: controls that made no sound */
   document.addEventListener(
     'click',
-    e => {
-      const t = e.target;
-      if (!t || !t.closest) return;
-      const b = t.closest('[data-act]'),
-        a = b && !b.disabled ? b.dataset.act : '';
-      if (!a) return;
-      let sn = null,
+    event => {
+      const target = event.target;
+      if (!target || !target.closest) return;
+      const element = target.closest('[data-act]'),
+        action = element && !element.disabled ? element.dataset.act : '';
+      if (!action) return;
+      let sound = null,
         hz = 0;
-      if (a === 'ws-play') sn = ['pop', { pitch: 1.12, vol: 0.85 }];
-      else if (a === 'open' && b.closest('#view .wgw.ws')) sn = ['pop', { vol: 0.7 }];
-      else if (a === 'resign') {
-        sn = ['tok', { pitch: 0.85 }];
+      if (action === 'ws-play') sound = ['pop', { pitch: 1.12, vol: 0.85 }];
+      else if (action === 'open' && element.closest('#view .wgw.ws')) sound = ['pop', { vol: 0.7 }];
+      else if (action === 'resign') {
+        sound = ['tok', { pitch: 0.85 }];
         hz = 15;
-      } else if (a === 'resign2') {
-        sn = ['thunk', { vol: 0.9 }];
+      } else if (action === 'resign2') {
+        sound = ['thunk', { vol: 0.9 }];
         hz = [30, 40, 30];
-      } else if (a === 'archive') sn = ['tick', { pitch: 0.8 }];
-      if (!sn) return;
+      } else if (action === 'archive') sound = ['tick', { pitch: 0.8 }];
+      if (!sound) return;
       if (hz) buzz(hz);
-      const t0 = performance.now(),
+      const startTime = performance.now(),
         go = () => {
-          if (SoundState.lastAt >= t0) return;
-          attempt(() => playEffect(sn[0], sn[1]));
+          if (SoundState.lastAt >= startTime) return;
+          attempt(() => playEffect(sound[0], sound[1]));
         };
       try {
-        const c = new MessageChannel();
-        c.port1.onmessage = () => {
-          c.port1.close();
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.close();
           go();
         };
-        c.port2.postMessage(0);
+        channel.port2.postMessage(0);
       } catch (_) {
         setTimeout(go, 0);
       }
@@ -354,47 +363,47 @@
   );
 
   /* picking a theme from the list answers like the option chips do */
-  document.addEventListener('change', e => {
-    if (e.target && e.target.id === 'ws-theme') fx('tick', { pitch: 1.05 });
+  document.addEventListener('change', event => {
+    if (event.target && event.target.id === 'ws-theme') fx('tick', { pitch: 1.05 });
   });
 
   /* 13 (shared): clearing a finished game can be taken back for 5 s */
   let clrT = 0;
   function clrOff() {
     clearTimeout(clrT);
-    const b = document.getElementById('gnclr');
-    if (b) b.remove();
+    const element = document.getElementById('gnclr');
+    if (element) element.remove();
   }
   function clrOn(id) {
     clrOff();
-    const b = document.createElement('div');
-    b.id = 'gnclr';
-    b.setAttribute('role', 'status');
-    b.innerHTML = '<span>Game cleared</span><button type="button">Undo</button>';
-    b.querySelector('button').addEventListener('click', () => {
+    const element = document.createElement('div');
+    element.id = 'gnclr';
+    element.setAttribute('role', 'status');
+    element.innerHTML = '<span>Game cleared</span><button type="button">Undo</button>';
+    element.querySelector('button').addEventListener('click', () => {
       clrOff();
       playEffect('tick', { pitch: 1.1 });
       store.update(id, { archived: false });
     });
     /* above the tab bar, never on it */
-    const tb = document.querySelector('[data-act=tab][data-t=play]'),
-      bar = tb && tb.parentElement,
-      r = bar && bar.getBoundingClientRect();
-    if (r && r.height > 0 && r.top > innerHeight * 0.6 && r.bottom > innerHeight - 4)
-      b.style.bottom = Math.round(innerHeight - r.top + 10) + 'px';
-    document.body.appendChild(b);
+    const box = document.querySelector('[data-act=tab][data-t=play]'),
+      bar = box && box.parentElement,
+      rect = bar && bar.getBoundingClientRect();
+    if (rect && rect.height > 0 && rect.top > innerHeight * 0.6 && rect.bottom > innerHeight - 4)
+      element.style.bottom = Math.round(innerHeight - rect.top + 10) + 'px';
+    document.body.appendChild(element);
     clrT = setTimeout(clrOff, 5000);
   }
   document.addEventListener(
     'click',
-    e => {
-      const b = e.target && e.target.closest && e.target.closest('[data-act=archive]');
-      if (!b || b.disabled || !b.dataset.id) return;
-      const id = b.dataset.id;
+    event => {
+      const button = event.target && event.target.closest && event.target.closest('[data-act=archive]');
+      if (!button || button.disabled || !button.dataset.id) return;
+      const id = button.dataset.id;
       let n = 0;
       const look = () => {
-        const g = games.find(x => x.id === id);
-        if (g && g.archived) {
+        const game = games.find(game => game.id === id);
+        if (game && game.archived) {
           clrOn(id);
           return;
         }

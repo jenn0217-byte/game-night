@@ -1,34 +1,36 @@
 /* WORD DUEL */
 /* secret-word sheets: Return submits (the Start button is the form's default button), and the sheet
    follows the on-screen keyboard so Start is never hidden behind it */
-document.addEventListener('submit', e => {
-  if (e.target.closest && e.target.closest('.wgform')) e.preventDefault();
+document.addEventListener('submit', event => {
+  if (event.target.closest && event.target.closest('.wgform')) event.preventDefault();
 });
 if (window.visualViewport) {
   visualViewport.addEventListener('resize', wgFitModal);
   visualViewport.addEventListener('scroll', wgFitModal);
 }
-document.addEventListener('focusin', e => {
-  if (e.target.closest && e.target.closest('.wgform')) setTimeout(wgFitModal, 60);
+document.addEventListener('focusin', event => {
+  if (event.target.closest && event.target.closest('.wgform')) setTimeout(wgFitModal, 60);
 });
 const WD_IN = 'autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send"';
 /* one step to set a word: the sheet opens with the field focused (inside the tap, so iOS shows its keyboard) */
-document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-act="new"][data-k="wordle"],[data-act="wordle-again"]');
-  if (!t || !me) return;
+document.addEventListener('click', event => {
+  const target =
+    event.target.closest && event.target.closest('[data-act="new"][data-k="wordle"],[data-act="wordle-again"]');
+  if (!target || !me) return;
   const g = cur();
   if (
-    t.dataset.act === 'wordle-again' &&
+    target.dataset.act === 'wordle-again' &&
     g &&
-    (wgRematchOf(g) || (g.rematchId && games.some(x => x.id === g.rematchId && x.status !== 'done' && !x.archived)))
+    (wgRematchOf(g) ||
+      (g.rematchId && games.some(game => game.id === g.rematchId && game.status !== 'done' && !game.archived)))
   )
     return;
-  if (t.dataset.act === 'new') ui.rematchFrom = null;
+  if (target.dataset.act === 'new') ui.rematchFrom = null;
   else if (g) ui.wgFrom = g.id;
   openModal('new-wordle');
-  const el = document.getElementById('wd-new');
-  if (el) {
-    el.focus({ preventScroll: true });
+  const element = document.getElementById('wd-new');
+  if (element) {
+    element.focus({ preventScroll: true });
   }
 });
 /* first-time hint capsule: shown once per phone, never again */
@@ -46,47 +48,51 @@ const wdHintDone = () => {
 };
 /* in-scene reaction line: the capsule says what the guess did for a second, then goes back */
 function wdSay(txt, cls) {
-  const c = document.querySelector('.wgw.wd .wgmid .wgcap');
-  if (!c) return;
-  const old = c.className,
-    oh = c.innerHTML;
-  c.className = 'wgcap say ' + (cls || '');
-  c.textContent = txt;
+  const element = document.querySelector('.wgw.wd .wgmid .wgcap');
+  if (!element) return;
+  const old = element.className,
+    html = element.innerHTML;
+  element.className = 'wgcap say ' + (cls || '');
+  element.textContent = txt;
   clearTimeout(ui.g.wdSayT);
   ui.g.wdSayT = setTimeout(() => {
-    const c2 = document.querySelector('.wgw.wd .wgmid .wgcap');
-    if (c2 && c2.classList.contains('say')) {
-      c2.className = old;
-      c2.innerHTML = oh;
+    const element = document.querySelector('.wgw.wd .wgmid .wgcap');
+    if (element && element.classList.contains('say')) {
+      element.className = old;
+      element.innerHTML = html;
     }
   }, 1200);
 }
 /* in-game secret sheet: when the keyboard is up, pin the sheet to the top of what's visible so Lock it in stays on screen */
 function wdFitSheet() {
-  const sh = document.querySelector('#view form.wdsheet'),
-    vv = window.visualViewport;
-  if (!sh) return;
-  const ae = document.activeElement;
-  const kbUp = ae && sh.contains(ae) && vv && (vv.height < window.innerHeight - 80 || window.innerHeight < 420);
-  sh.classList.toggle('kbup', !!kbUp);
-  sh.style.top = kbUp ? vv.offsetTop + 8 + 'px' : '';
+  const element = document.querySelector('#view form.wdsheet'),
+    viewport = window.visualViewport;
+  if (!element) return;
+  const focused = document.activeElement;
+  const kbUp =
+    focused &&
+    element.contains(focused) &&
+    viewport &&
+    (viewport.height < window.innerHeight - 80 || window.innerHeight < 420);
+  element.classList.toggle('kbup', !!kbUp);
+  element.style.top = kbUp ? viewport.offsetTop + 8 + 'px' : '';
 }
 if (window.visualViewport) {
   visualViewport.addEventListener('resize', () => setTimeout(wdFitSheet, 30));
   visualViewport.addEventListener('scroll', wdFitSheet);
 }
-document.addEventListener('focusin', e => {
-  if (e.target.id === 'wd-secret') setTimeout(wdFitSheet, 60);
+document.addEventListener('focusin', event => {
+  if (event.target.id === 'wd-secret') setTimeout(wdFitSheet, 60);
 });
-document.addEventListener('focusout', e => {
-  if (e.target.id === 'wd-secret') setTimeout(wdFitSheet, 60);
+document.addEventListener('focusout', event => {
+  if (event.target.id === 'wd-secret') setTimeout(wdFitSheet, 60);
 });
 const WD_PICK =
   'ABOVE ACORN ACTOR ADULT AGENT ALARM ALBUM ALIEN ALLEY AMBER ANGEL ANKLE APPLE APRON ARENA ARROW ATTIC AWARD BACON BADGE BAGEL BAKER BASIC BASIL BATCH BEACH BEARD BEGIN BELLS BENCH BERRY BIRCH BIRDS BLACK BLANK BLAZE BLEND BLIMP BLOCK BLOOM BLUSH BOARD BOATS BONUS BOOTH BOOTS BRAID BRAIN BRAVE BREAD BRICK BRIDE BROOK BROOM BROWN BRUSH BUDDY BUGGY BUILD BUNCH BUNNY BURST CABIN CABLE CAMEL CANAL CANDY CANOE CARDS CARGO CAROL CARRY CATCH CAUSE CEDAR CHAIN CHAIR CHALK CHARM CHASE CHEEK CHEER CHESS CHEST CHICK CHIEF CHILD CHILI CHILL CHOIR CIDER CLASS CLEAN CLIFF CLIMB CLOCK CLOUD CLOVE CLOWN COACH COAST COCOA COLOR COMET CORAL COUCH COUNT COVER CRAFT CRANE CRASH CRATE CRAWL CREAM CRISP CROWN CRUMB CRUSH CRUST CURLY CURVE DAILY DAISY DANCE DECOY DELTA DENIM DEPTH DIARY DINER DITCH DIZZY DONUT DOUGH DOZEN DRAFT DRAIN DREAM DRESS DRIFT DRILL DRINK DRIVE DRUMS EAGLE EARTH EASEL ELBOW ELVES EMBER EMPTY ENJOY ENTER EQUAL ERASE EVENT EXTRA FABLE FAIRY FANCY FEAST FENCE FERRY FEVER FIBER FIELD FINAL FLAME FLASH FLASK FLEET FLOAT FLOCK FLOOR FLOSS FLOUR FLUTE FOCUS FOGGY FORCE FORTY FRAME FRESH FRIED FRONT FROST FRUIT FUDGE FUNNY FUZZY GAMES GHOST GIANT GIFTS GLASS GLAZE GLEAM GLOBE GLOVE GLOWS GOOSE GRAIN GRAND GRAPE GRASS GRAVY GREEN GRILL GROUP GUARD GUESS GUEST GUIDE HABIT HANDY HAPPY HATCH HAVEN HEART HEDGE HELLO HIKER HINGE HOBBY HOLLY HONEY HORSE HOTEL HOUND HOUSE HUMAN HUMOR HURRY IDEAL IGLOO INDEX IVORY JELLY JEWEL JOLLY JUICE JUMBO KAYAK KNEEL KNIFE KNOCK KOALA LABEL LADLE LARGE LASER LATTE LAUGH LAYER LEAFY LEARN LEASH LEMON LEVEL LEVER LIGHT LILAC LIMIT LINEN LLAMA LOBBY LOCAL LODGE LOYAL LUCKY LUNAR LUNCH MAGIC MANGO MAPLE MAYOR MEDAL MELON MERIT MERRY METAL MIGHT MINER MITTS MIXER MOCHA MODEL MONEY MONTH MOTEL MOTOR MOUNT MOUSE MOUTH MOVIE MURAL MUSIC NACHO NERVE NIGHT NINJA NOBLE NOISE NORTH NOVEL NURSE OCEAN OLIVE ONION OPERA ORBIT ORDER ORGAN OTTER PAINT PANDA PANEL PANIC PAPER PARKA PARTY PASTA PATCH PATIO PAUSE PEACH PEARL PEDAL PENNY PERCH PETAL PHONE PHOTO PIANO PILOT PINCH PIXEL PIZZA PLAID PLANE PLANT PLATE PLAZA PLUCK PLUSH POINT POLAR PORCH POUCH POUND POWER PRESS PRICE PRIDE PRINT PRIZE PROUD PUPIL PUPPY PURSE QUACK QUEEN QUEST QUICK QUIET QUILT RADAR RADIO RANCH RAPID RELAX REPLY RIDER RIGHT RIVAL RIVER ROAST ROBIN ROBOT ROCKY ROSES ROUND ROUTE ROYAL RUGBY RULER SAINT SALAD SALSA SANDY SAUCE SCALE SCARE SCARF SCENE SCENT SCOOP SCORE SCOUT SEVEN SHADE SHAPE SHARE SHARK SHARP SHEEP SHELF SHELL SHIFT SHINE SHINY SHIRT SHORE SHORT SILLY SIREN SKATE SKIES SKILL SKIRT SKULL SLEDS SLEEP SLICE SLIDE SLIME SLOTH SMALL SMART SMELL SMILE SMOKE SNACK SNAIL SNAKE SNEAK SNORE SNOWY SOLAR SOLID SONGS SOUND SOUTH SPACE SPARE SPARK SPEAK SPEED SPELL SPICE SPILL SPINE SPOON SPORT SPRAY SQUAD SQUID STACK STAGE STAIR STAMP STAND STARS START STEAK STEAM STICK STONE STOOL STORE STORM STORY STRAW STUDY STYLE SUGAR SUNNY SUSHI SWEAT SWEET SWING SWIRL SWORD SYRUP TABLE TACOS TEACH TEETH TENTS THICK THORN THREE THUMB TIARA TIGER TIMER TOAST TODAY TOOTH TOPIC TORCH TOTAL TOUCH TOWEL TOWER TRACK TRADE TRAIL TRAIN TREAT TREES TRICK TRUCK TRUNK TRUST TULIP TWINS TWIST UNCLE UNDER UNITE UPPER VALUE VAULT VIDEO VIOLA VISIT VOICE WAGER WAGON WAIST WATCH WATER WAVES WEDGE WEIRD WHALE WHEAT WHEEL WHISK WHITE WHOLE WIDTH WITCH WOMAN WOODS WORLD WORTH WRIST WRITE YOUNG YOUTH ZEBRA'.split(
     ' ',
   );
-const wdClean = s =>
-  String(s || '')
+const wdClean = raw =>
+  String(raw || '')
     .toUpperCase()
     .replace(/[^A-Z]/g, '');
 function wdCheck(raw) {
@@ -115,10 +121,10 @@ function wdMeta(raw) {
   const c = wdCheck(raw);
   return `${wdTiles(raw)}<span class="wdmsg${c.bad ? ' bad' : c.ok ? ' ok' : ''}">${esc(c.msg || 'Type 5 letters')}</span>`;
 }
-document.addEventListener('input', e => {
-  if (e.target.id === 'wd-new' || e.target.id === 'wd-secret') {
-    const el = e.target.closest('form').querySelector('.wdmeta');
-    if (el) el.innerHTML = wdMeta(e.target.value);
+document.addEventListener('input', event => {
+  if (event.target.id === 'wd-new' || event.target.id === 'wd-secret') {
+    const target = event.target.closest('form').querySelector('.wdmeta');
+    if (target) target.innerHTML = wdMeta(event.target.value);
   }
 });
 /* secret check: real words go straight through; an unknown word that still looks like a word needs a second tap */
@@ -131,10 +137,10 @@ function wdSecretOk(raw) {
   }
   if (c.soft) ui.wdOk = c.w;
   toast(c.msg || 'Your word needs exactly 5 letters.');
-  document.querySelectorAll('#wd-new,#wd-secret').forEach(el => {
-    el.classList.remove('shake');
-    void el.offsetWidth;
-    el.classList.add('shake');
+  document.querySelectorAll('#wd-new,#wd-secret').forEach(element => {
+    element.classList.remove('shake');
+    void element.offsetWidth;
+    element.classList.add('shake');
   });
   return null;
 }
@@ -153,24 +159,24 @@ function wFeedback(guess, target) {
   }
   return res;
 }
-function wStat(g, p) {
-  const gs = (g.guesses && g.guesses[p]) || [],
-    target = (g.secret || {})[other(p)] || '';
-  const idx = gs.indexOf(target);
-  return { gs, solved: idx >= 0, done: idx >= 0 || gs.length >= 6, score: idx >= 0 ? idx + 1 : 7 };
+function wStat(game, p) {
+  const guess = (game.guesses && game.guesses[p]) || [],
+    target = (game.secret || {})[other(p)] || '';
+  const idx = guess.indexOf(target);
+  return { gs: guess, solved: idx >= 0, done: idx >= 0 || guess.length >= 6, score: idx >= 0 ? idx + 1 : 7 };
 }
 /*
  * end check on every render/snapshot (both may finish at once with stale copies); result comes only
  * from merged data, so a double write is harmless
  */
-function wEnd(g) {
-  if (!g || g.status !== 'active' || !g.secret || !g.secret.p1 || !g.secret.p2) return null;
-  if (g.solo) {
-    const a = wStat(g, g.solo);
-    return a.done ? { status: 'done', winner: a.solved ? g.solo : other(g.solo) } : null;
+function wEnd(game) {
+  if (!game || game.status !== 'active' || !game.secret || !game.secret.p1 || !game.secret.p2) return null;
+  if (game.solo) {
+    const a = wStat(game, game.solo);
+    return a.done ? { status: 'done', winner: a.solved ? game.solo : other(game.solo) } : null;
   }
-  const a = wStat(g, 'p1'),
-    b = wStat(g, 'p2');
+  const a = wStat(game, 'p1'),
+    b = wStat(game, 'p2');
   if (!a.done || !b.done) return null;
   return { status: 'done', winner: a.score === b.score ? 'tie' : a.score < b.score ? 'p1' : 'p2' };
 }
@@ -180,29 +186,29 @@ function wEnd(g) {
  * board gets the largest tiles that fit
  */
 function wdSize() {
-  const w = document.querySelector('.wgw.wd');
-  if (!w) return;
-  const vv = window.visualViewport,
-    vh = vv ? vv.height : innerHeight,
-    top = w.getBoundingClientRect().top,
+  const element = document.querySelector('.wgw.wd');
+  if (!element) return;
+  const viewport = window.visualViewport,
+    vh = viewport ? viewport.height : innerHeight,
+    top = element.getBoundingClientRect().top,
     pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-  w.style.height = Math.max(240, Math.floor(vh - top - pb)) + 'px';
-  w.style.removeProperty('--kh');
-  const a = w.querySelector('.wdarea'),
+  element.style.height = Math.max(240, Math.floor(vh - top - pb)) + 'px';
+  element.style.removeProperty('--kh');
+  const a = element.querySelector('.wdarea'),
     b = a && a.querySelector('.wboard');
   if (!b) return;
   b.style.transform = '';
   b.style.marginBottom = '';
   const fit = () => {
-    const r = a.getBoundingClientRect();
-    const t = Math.floor(Math.min((r.width - 52) / 5, (r.height - 67) / 6, 64));
+    const rect = a.getBoundingClientRect();
+    const t = Math.floor(Math.min((rect.width - 52) / 5, (rect.height - 67) / 6, 64));
     b.style.setProperty('--t', Math.max(26, t) + 'px');
   };
   fit();
   let kh = 48;
-  while (w.scrollHeight - w.clientHeight > 0 && kh > 40) {
+  while (element.scrollHeight - element.clientHeight > 0 && kh > 40) {
     kh -= 2;
-    w.style.setProperty('--kh', kh + 'px');
+    element.style.setProperty('--kh', kh + 'px');
     fit();
   }
 }
@@ -227,23 +233,23 @@ G.wordle = {
     );
     await wgLinkFrom();
   },
-  myMove(g) {
-    if (g.solo && g.solo !== me) return false;
-    if (g.status === 'setting') return !(g.secret && g.secret[me]);
-    return g.status === 'active' && !wStat(g, me).done;
+  myMove(game) {
+    if (game.solo && game.solo !== me) return false;
+    if (game.status === 'setting') return !(game.secret && game.secret[me]);
+    return game.status === 'active' && !wStat(game, me).done;
   },
-  sub(g) {
-    if (g.status === 'setting') return 'Picking secret words';
-    return `You ${wStat(g, me).gs.length}/6 · ${nameOf(other(me))} ${wStat(g, other(me)).gs.length}/6`;
+  sub(game) {
+    if (game.status === 'setting') return 'Picking secret words';
+    return `You ${wStat(game, me).gs.length}/6 · ${nameOf(other(me))} ${wStat(game, other(me)).gs.length}/6`;
   },
-  view(g) {
+  view(game) {
     const opp = other(me);
     const mini = p => {
-      const gs = (g.guesses && g.guesses[p]) || [],
-        t = (g.secret || {})[other(p)] || '';
+      const guess = (game.guesses && game.guesses[p]) || [],
+        t = (game.secret || {})[other(p)] || '';
       return `<span class="wdmini">${Array.from({ length: 6 }, (_, i) =>
-        gs[i] && t
-          ? `<i>${wFeedback(gs[i], t)
+        guess[i] && t
+          ? `<i>${wFeedback(guess[i], t)
               .map(x => `<b class="${x}"></b>`)
               .join('')}</i>`
           : '<i class="e"></i>',
@@ -254,8 +260,8 @@ G.wordle = {
     const empty = n => `<div class="wrow">${'<div class="wt"></div>'.repeat(5)}</div>`.repeat(n);
     const wrap = (cap, board, foot) =>
       `${head('Word Duel')}<div class="wgw wd"><div class="wghud">${av(me, null)}<div class="wgmid">${cap}</div>${av(opp, null)}</div><div class="wdarea">${board}</div>${foot}</div>`;
-    if (g.status === 'setting') {
-      if (!(g.secret && g.secret[me]))
+    if (game.status === 'setting') {
+      if (!(game.secret && game.secret[me]))
         return wrap(
           `<span class="wgcap go">Pick a word</span>`,
           `<div class="wboard wwait" aria-hidden="true">${empty(6)}</div><form class="wdsheet wgform" autocomplete="off"><p>${nm(opp)} picked your word. Pick a 5-letter word for them.</p><input type="text" id="wd-secret" class="wdin" data-gin="secret" maxlength="9" ${WD_IN} value="${esc(ui.g.secret || '')}" placeholder="5 letters" aria-label="Your secret word"><div class="wdmeta">${wdMeta(ui.g.secret || '')}</div><button type="button" class="link wdrand" data-act="wordle-rand">Pick one for me</button><button class="btn wgbtn" data-act="wordle-set">Send</button></form>`,
@@ -263,33 +269,33 @@ G.wordle = {
         );
       return wrap(
         `<span class="wgcap">Waiting for ${nm(opp)}...</span>`,
-        `<div class="wboard wwait" aria-hidden="true">${empty(6)}</div><div class="wdsheet small"><span>Your word for ${nm(opp)}</span><span class="wmine">${[...g.secret[me]].map(L => `<i>${esc(L)}</i>`).join('')}</span><p>Your board opens as soon as ${nm(opp)} locks in a word.</p></div>`,
+        `<div class="wboard wwait" aria-hidden="true">${empty(6)}</div><div class="wdsheet small"><span>Your word for ${nm(opp)}</span><span class="wmine">${[...game.secret[me]].map(L => `<i>${esc(L)}</i>`).join('')}</span><p>Your board opens as soon as ${nm(opp)} locks in a word.</p></div>`,
         '',
       );
     }
-    const st = wStat(g, me),
-      os = wStat(g, opp),
-      target = g.secret[opp],
-      done = g.status === 'done';
+    const state = wStat(game, me),
+      theirStats = wStat(game, opp),
+      target = game.secret[opp],
+      done = game.status === 'done';
     const curW = ui.g.cur || '';
-    const flipRow = ui.g.rowsSeen != null && st.gs.length > ui.g.rowsSeen ? st.gs.length - 1 : -1;
+    const flipRow = ui.g.rowsSeen != null && state.gs.length > ui.g.rowsSeen ? state.gs.length - 1 : -1;
     ui.g.flipRow = flipRow;
     const rows = Array.from({ length: 6 }, (_, i) => {
-      const gw = st.gs[i];
+      const gw = state.gs[i];
       if (gw) {
         const fb = wFeedback(gw, target);
         const win = gw === target && i === flipRow;
         return `<div class="wrow${win ? ' win' : ''}">${[...gw].map((L, j) => `<div class="wt ${i === flipRow ? 'flip' : fb[j]}" style="--j:${j};--fb:${fb[j]}">${L}</div>`).join('')}</div>`;
       }
-      if (i === st.gs.length && !st.done && !done)
+      if (i === state.gs.length && !state.done && !done)
         return `<div class="wrow cur">${Array.from({ length: 5 }, (_, j) => `<div class="wt ${curW[j] ? 'typed' : ''} ${ui.g.just && j === curW.length - 1 ? 'just' : ''}">${curW[j] || ''}</div>`).join('')}</div>`;
       return `<div class="wrow">${'<div class="wt"></div>'.repeat(5)}</div>`;
     }).join('');
-    ui.g.rowsSeen = st.gs.length;
+    ui.g.rowsSeen = state.gs.length;
     ui.g.just = false;
     const ks = {},
       rank = { c: 3, p: 2, a: 1 };
-    st.gs.forEach(gw => {
+    state.gs.forEach(gw => {
       const fb = wFeedback(gw, target);
       [...gw].forEach((L, j) => {
         if (rank[fb[j]] > (rank[ks[L]] || 0)) ks[L] = fb[j];
@@ -297,61 +303,61 @@ G.wordle = {
     });
     let cap;
     if (done) {
-      const w = g.winner;
-      cap = `<span class="wgcap res ${w === 'tie' ? 'tie' : w === me ? 'win' : 'lose'}">${w === 'tie' ? 'It’s a tie!' : w === me ? 'You won!' : nm(w) + ' won!'}</span>`;
-    } else if (st.done)
-      cap = `<span class="wgcap">${st.solved ? 'Solved in ' + st.score + '!' : 'Out of guesses'} waiting...</span>`;
-    else cap = `<span class="wgcap">GUESS ${st.gs.length + 1} OF 6</span>`;
-    if (!g.solo) cap += `<span class="wdvs">${mini(me)}<b>VS</b>${mini(opp)}</span>`;
-    const said = (p, s, w) =>
-      `${p === me ? 'You' : nm(p)} ${s.solved ? `guessed <b>${esc(w)}</b> in ${s.score}` : `missed <b>${esc(w)}</b>`}`;
+      const winner = game.winner;
+      cap = `<span class="wgcap res ${winner === 'tie' ? 'tie' : winner === me ? 'win' : 'lose'}">${winner === 'tie' ? 'It’s a tie!' : winner === me ? 'You won!' : nm(winner) + ' won!'}</span>`;
+    } else if (state.done)
+      cap = `<span class="wgcap">${state.solved ? 'Solved in ' + state.score + '!' : 'Out of guesses'} waiting...</span>`;
+    else cap = `<span class="wgcap">GUESS ${state.gs.length + 1} OF 6</span>`;
+    if (!game.solo) cap += `<span class="wdvs">${mini(me)}<b>VS</b>${mini(opp)}</span>`;
+    const said = (p, state, w) =>
+      `${p === me ? 'You' : nm(p)} ${state.solved ? `guessed <b>${esc(w)}</b> in ${state.score}` : `missed <b>${esc(w)}</b>`}`;
     const reveal = done
-      ? `<p class="wdrev">${said(me, st, target)}${g.solo ? '' : ` · ${said(opp, os, g.secret[me])}`}</p>`
-      : st.done
-        ? `<div class="wdwait">${st.solved ? '' : `<p class="wdrev">It was <b>${esc(target)}</b></p>`}<span class="wdopp"><i>${ava(opp)}</i>${os.done ? (os.solved ? `${nm(opp)} solved yours in ${os.score}` : `${nm(opp)} ran out of guesses`) : `${nm(opp)} is on guess ${os.gs.length + 1} of 6`}<em class="wddots"><b></b><b></b><b></b></em></span></div>`
+      ? `<p class="wdrev">${said(me, state, target)}${game.solo ? '' : ` · ${said(opp, theirStats, game.secret[me])}`}</p>`
+      : state.done
+        ? `<div class="wdwait">${state.solved ? '' : `<p class="wdrev">It was <b>${esc(target)}</b></p>`}<span class="wdopp"><i>${ava(opp)}</i>${theirStats.done ? (theirStats.solved ? `${nm(opp)} solved yours in ${theirStats.score}` : `${nm(opp)} ran out of guesses`) : `${nm(opp)} is on guess ${theirStats.gs.length + 1} of 6`}<em class="wddots"><b></b><b></b><b></b></em></span></div>`
         : '';
     const hint =
-      !done && !st.done && !st.gs.length && wdHintOn()
+      !done && !state.done && !state.gs.length && wdHintOn()
         ? `<span class="wdhelp">Type a 5-letter word, then ENTER. Green is right, yellow is close.</span>`
         : '';
     const foot0 =
-      !done && !st.done
+      !done && !state.done
         ? hint + kbd('wordle-k', L => ({ cls: ks[L] || '' }), { enter: 'wordle-enter', del: 'wordle-del' })
         : done
           ? reveal +
-            doneRow(g)
+            doneRow(game)
               .replace('class="row"', 'class="row wgrow"')
               .replace(/<button class="btn" data-act="wordle-again">[^<]*<\/button>/, m =>
-                g.solo ? '<button class="btn" data-act="wordle-solo">New mystery word</button>' : wgAgain(g, m),
+                game.solo ? '<button class="btn" data-act="wordle-solo">New mystery word</button>' : wgAgain(game, m),
               )
           : reveal;
     const foot = foot0;
     return wrap(cap, `<div class="wboard">${rows}</div>`, foot);
   },
-  after(g) {
+  after(game) {
     wdSize();
-    wgRmToast(g);
+    wgRmToast(game);
     wdFitSheet();
-    if (g.status === 'setting' && !(g.secret && g.secret[me])) {
-      const el = document.getElementById('wd-secret');
-      if (el && document.activeElement !== el) {
-        el.focus({ preventScroll: true });
+    if (game.status === 'setting' && !(game.secret && game.secret[me])) {
+      const element = document.getElementById('wd-secret');
+      if (element && document.activeElement !== element) {
+        element.focus({ preventScroll: true });
       }
     }
     if (ui.g.flipRow >= 0) {
-      const gs = wStat(g, me).gs,
+      const gs = wStat(game, me).gs,
         gw = gs[gs.length - 1],
-        t = g.secret && g.secret[other(me)];
+        t = game.secret && game.secret[other(me)];
       const fb = wFeedback(gw, t),
-        n = fb.filter(x => x === 'c').length;
+        count = fb.filter(x => x === 'c').length;
       ui.g.flipRow = -1;
       wdHintDone();
       /* tiles flip 300ms each, 60ms apart; the colour lands mid-flip; the reaction line follows the last tile */
       const tiles = [...document.querySelectorAll('.wboard .wt.flip')];
-      tiles.forEach((el, j) =>
+      tiles.forEach((tile, j) =>
         setTimeout(
           () => {
-            el.classList.add(el.style.getPropertyValue('--fb'));
+            tile.classList.add(tile.style.getPropertyValue('--fb'));
             playEffect('tick', { pitch: 0.7 + j * 0.08, vol: 0.6 });
           },
           230 + j * 240,
@@ -361,46 +367,46 @@ G.wordle = {
         last = !solved && gs.length >= 6;
       if (!solved && !last)
         setTimeout(
-          () => wdSay(n ? `${n} GREEN` : fb.includes('p') ? 'CLOSE' : 'NOPE', n ? 'hit' : 'meh'),
+          () => wdSay(count ? `${count} GREEN` : fb.includes('p') ? 'CLOSE' : 'NOPE', count ? 'hit' : 'meh'),
           4 * 60 + 300,
         );
     }
-    const e = wEnd(g);
+    const e = wEnd(game);
     if (e && me) {
-      const key = g.id + e.winner;
+      const key = game.id + e.winner;
       if (ui.g.wEndK !== key) {
         ui.g.wEndK = key;
         setTimeout(() => {
-          const gg = games.find(x => x.id === g.id),
+          const gg = games.find(x => x.id === game.id),
             e2 = wEnd(gg);
           if (e2) upd(gg, e2);
         }, 0);
       }
     }
   },
-  async act(a, t, g) {
-    if (a === 'wordle-rand') {
-      const el = document.getElementById('wd-new') || document.getElementById('wd-secret');
-      if (el) {
-        el.value = WD_PICK[rnd(WD_PICK.length)];
-        el.dispatchEvent(new Event('input', { bubbles: true }));
+  async act(action, element, game) {
+    if (action === 'wordle-rand') {
+      const element = document.getElementById('wd-new') || document.getElementById('wd-secret');
+      if (element) {
+        element.value = WD_PICK[rnd(WD_PICK.length)];
+        element.dispatchEvent(new Event('input', { bubbles: true }));
       }
       return;
     }
-    if (a === 'wordle-start') return this.start();
-    if (a === 'wordle-again') {
-      if (g) {
-        const r = wgRematchOf(g);
+    if (action === 'wordle-start') return this.start();
+    if (action === 'wordle-again') {
+      if (game) {
+        const r = wgRematchOf(game);
         if (r) {
           go(r.id);
           return;
         }
-        ui.wgFrom = g.id;
+        ui.wgFrom = game.id;
       }
       openModal('new-wordle');
       return;
     }
-    if (a === 'wordle-solo') {
+    if (action === 'wordle-solo') {
       const a1 = WD_PICK[rnd(WD_PICK.length)];
       let a2 = a1;
       while (a2 === a1) a2 = WD_PICK[rnd(WD_PICK.length)];
@@ -414,61 +420,61 @@ G.wordle = {
       );
       return;
     }
-    if (!g) return;
-    if (a === 'wordle-set') {
+    if (!game) return;
+    if (action === 'wordle-set') {
       const w = wdSecretOk(ui.g.secret || '');
       if (!w) return;
       const patch = { secret: { [me]: w } };
-      if (g.secret && g.secret[other(me)]) patch.status = 'active';
+      if (game.secret && game.secret[other(me)]) patch.status = 'active';
       ui.g.secret = '';
-      await upd(g, patch);
+      await upd(game, patch);
       return;
     }
-    if (g.status !== 'active' || wStat(g, me).done) return;
-    if (a === 'wordle-k') {
+    if (game.status !== 'active' || wStat(game, me).done) return;
+    if (action === 'wordle-k') {
       if ((ui.g.cur || '').length < 5) {
-        ui.g.cur = (ui.g.cur || '') + t.dataset.l;
+        ui.g.cur = (ui.g.cur || '') + element.dataset.l;
         ui.g.just = true;
         render();
       }
       return;
     }
-    if (a === 'wordle-del') {
+    if (action === 'wordle-del') {
       ui.g.cur = (ui.g.cur || '').slice(0, -1);
       render();
       return;
     }
-    if (a === 'wordle-enter') {
-      const w = ui.g.cur || '';
-      if (w.length !== 5) {
+    if (action === 'wordle-enter') {
+      const current = ui.g.cur || '';
+      if (current.length !== 5) {
         toast('Type 5 letters first');
         return;
       }
-      if (!WD_WORDS.has(w) && ui.g.okW !== w) {
-        ui.g.okW = w;
+      if (!WD_WORDS.has(current) && ui.g.okW !== current) {
+        ui.g.okW = current;
         toast('Not in our word list. Tap ENTER again to use it.');
-        document.querySelectorAll('.wboard .wt.typed').forEach(el => {
-          el.classList.remove('shake');
-          void el.offsetWidth;
-          el.classList.add('shake');
+        document.querySelectorAll('.wboard .wt.typed').forEach(element => {
+          element.classList.remove('shake');
+          void element.offsetWidth;
+          element.classList.add('shake');
         });
         return;
       }
       ui.g.okW = null;
-      const arr = [...wStat(g, me).gs, w];
+      const arr = [...wStat(game, me).gs, current];
       ui.g.cur = '';
-      const ng = { ...g, guesses: { ...g.guesses, [me]: arr } };
+      const ng = { ...game, guesses: { ...game.guesses, [me]: arr } };
       const patch = { guesses: { [me]: arr } };
-      const a1 = wStat(ng, me),
+      const myStats = wStat(ng, me),
         a2 = wStat(ng, other(me));
-      if (g.solo && a1.done) {
+      if (game.solo && myStats.done) {
         patch.status = 'done';
-        patch.winner = a1.solved ? me : other(me);
-      } else if (a1.done && a2.done) {
+        patch.winner = myStats.solved ? me : other(me);
+      } else if (myStats.done && a2.done) {
         patch.status = 'done';
-        patch.winner = a1.score === a2.score ? 'tie' : a1.score < a2.score ? me : other(me);
+        patch.winner = myStats.score === a2.score ? 'tie' : myStats.score < a2.score ? me : other(me);
       }
-      await upd(g, patch);
+      await upd(game, patch);
     }
   },
 };

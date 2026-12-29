@@ -118,9 +118,9 @@ V.boot = function () {
     G3 = g;
     T = g.T;
     SCREEN.gotModels(g);
-    const cv = document.createElement('canvas');
+    const canvas = document.createElement('canvas');
     ren = new T.WebGLRenderer({
-      canvas: cv,
+      canvas: canvas,
       antialias: true,
       alpha: false,
       preserveDrawingBuffer: true,

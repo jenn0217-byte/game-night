@@ -38,13 +38,13 @@
     return `<span class="shop-cover" style="--c1:${p[0]};--c2:${p[1]}"><span class="shop-cover-glow">${g}</span></span>`;
   }
   function scan() {
-    for (const e of document.querySelectorAll('.gnw-bp:not(.shop-cover-price)')) {
-      const it = e.closest('.gnw-it');
-      const b = it && it.querySelector('b');
-      const n = (b && b.textContent) || e.title || 'Word';
-      e.classList.add('shop-cover-price');
-      e.setAttribute('aria-hidden', 'true');
-      e.innerHTML = cover(n);
+    for (const element of document.querySelectorAll('.gnw-bp:not(.shop-cover-price)')) {
+      const it = element.closest('.gnw-it');
+      const box = it && it.querySelector('b');
+      const textContent = (box && box.textContent) || element.title || 'Word';
+      element.classList.add('shop-cover-price');
+      element.setAttribute('aria-hidden', 'true');
+      element.innerHTML = cover(textContent);
     }
   }
   setInterval(scan, 400);
@@ -52,12 +52,12 @@
 })();
 /* 6 maker held sideways: a touch further back and a little more room above the hair */
 (function () {
-  const mq = matchMedia('(orientation:landscape) and (max-height:520px)');
+  const element = matchMedia('(orientation:landscape) and (max-height:520px)');
   const set = () => {
-    window.shopFaceDrop = mq.matches ? 0.06 : 0;
-    if (mq.matches) window.shopFaceZoom = 0.2;
+    window.shopFaceDrop = element.matches ? 0.06 : 0;
+    if (element.matches) window.shopFaceZoom = 0.2;
   };
   set();
-  attempt(() => mq.addEventListener('change', set));
+  attempt(() => element.addEventListener('change', set));
   setInterval(set, 1500);
 })();

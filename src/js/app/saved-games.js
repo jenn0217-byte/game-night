@@ -7,8 +7,8 @@ const KnownPlayers = {
   load(room) {
     try {
       return JSON.parse(Saved.get(this.slot(room))) || {};
-    } catch (e) {
-      report(e);
+    } catch (error) {
+      report(error);
       return {};
     }
   },
@@ -40,7 +40,8 @@ window.KnownPlayers = KnownPlayers;
  * asking the server first. The server's list is looked at afterwards: with anything new in it the app opens the long way, once.
  */
 const LONG_WAY = 'gn-long-way';
-const ownLink = key => !!key && !Visit.get(LONG_WAY) && key === Saved.get('gn-person') && PPL.rooms.some(r => r.seat);
+const ownLink = key =>
+  !!key && !Visit.get(LONG_WAY) && key === Saved.get('gn-person') && PPL.rooms.some(room => room.seat);
 async function checkOwnRooms(key) {
   const db = await fbDb(key),
     person = db && (await docOnce(db, 'meta/me'));
@@ -54,8 +55,8 @@ async function checkOwnRooms(key) {
   const here = room => PPL.rooms.some(r => r.k === room.k && r.seat === room.seat);
   if (person.rooms.every(here)) {
     const add = PPL.rooms
-      .filter(r => r.seat && !person.rooms.some(x => x.k === r.k))
-      .map(r => ({ k: r.k, seat: r.seat }));
+      .filter(room => room.seat && !person.rooms.some(x => x.k === room.k))
+      .map(room => ({ k: room.k, seat: room.seat }));
     if (add.length) window.openSeatMerge = { into: key, add, carry: null };
     return;
   }
@@ -106,25 +107,25 @@ const store = {
     });
   },
   tidy() {
-    const n = Date.now();
-    if (n - (this.tidyAt || 0) < 60000) return;
-    this.tidyAt = n;
-    const G0 = this.local.games || {},
-      at = x => +(x && (x.updatedAt || x.createdAt)) || 0,
+    const now = Date.now();
+    if (now - (this.tidyAt || 0) < 60000) return;
+    this.tidyAt = now;
+    const games = this.local.games || {},
+      at = game => +(game && (game.updatedAt || game.createdAt)) || 0,
       keep = new Set();
     let open = 0,
       fin = 0;
-    const L = Object.entries(G0).sort((a, b) => at(b[1]) - at(a[1]));
+    const L = Object.entries(games).sort((a, b) => at(b[1]) - at(a[1]));
     let cid = route && route.id;
-    for (const [id, x] of L) {
-      const dn = x && x.status === 'done';
+    for (const [id, game] of L) {
+      const dn = game && game.status === 'done';
       if (id === cid) {
         keep.add(id);
         continue;
       }
       if (dn ? fin++ < 6 : open++ < 10) keep.add(id);
     }
-    for (const id of Object.keys(G0)) if (!keep.has(id)) delete G0[id];
+    for (const id of Object.keys(games)) if (!keep.has(id)) delete games[id];
   },
   pushLocal() {
     games = Object.entries(this.local.games).map(([id, d]) => ({ id, ...clone(d) }));
@@ -153,22 +154,22 @@ const store = {
         welcome();
         return;
       }
-      const v = $('#view');
-      if (v)
-        v.innerHTML = `<div class="land"><span class="biglogo"><i></i><i></i><i></i><i></i></span><h2>Lavi Games</h2><p class="sub">${msg || 'Lavi Games is invite only. Open the link from the person who invited you and you are in, no account needed.'}</p><div class="landc"><b>Already play on another phone or browser?</b><small class="gnlandh">There, open People and tap Get code. Type the 6 numbers here.</small><input id="codein" inputmode="numeric" maxlength="7" placeholder="123 456" autocomplete="one-time-code"><button class="btn" data-act="code-go">Sign in</button></div><p class="gnlandq">No link yet? Ask the person who invited you to send it again.</p></div>`;
+      const element = $('#view');
+      if (element)
+        element.innerHTML = `<div class="land"><span class="biglogo"><i></i><i></i><i></i><i></i></span><h2>Lavi Games</h2><p class="sub">${msg || 'Lavi Games is invite only. Open the link from the person who invited you and you are in, no account needed.'}</p><div class="landc"><b>Already play on another phone or browser?</b><small class="gnlandh">There, open People and tap Get code. Type the 6 numbers here.</small><input id="codein" inputmode="numeric" maxlength="7" placeholder="123 456" autocomplete="one-time-code"><button class="btn" data-act="code-go">Sign in</button></div><p class="gnlandq">No link yet? Ask the person who invited you to send it again.</p></div>`;
       if (!document.getElementById('gnlandst'))
         document.head.insertAdjacentHTML(
           'beforeend',
           '<style id="gnlandst">.tabbar{display:none!important}#chips{display:none!important}</style>',
         );
     };
-    let db = null,
+    let database = null,
       ownRooms = null;
     if (window.firebaseTools) {
       /* hosted copy: the room key arrives once in the link (#k=...), then lives on this phone */
       let k = null,
-        hp = null,
-        hk = null;
+        hostedPage = null,
+        hostKey = null;
       attempt(() => {
         const L = localStorage,
           T = 'gnTEST|';
@@ -186,37 +187,39 @@ const store = {
       });
       pplLoad();
       try {
-        const m1 = /[#&]p=([A-Za-z0-9_-]{24,})/.exec(location.hash || '');
-        if (m1) hp = m1[1];
-        const m = /[#&]k=([A-Za-z0-9_-]{8,})/.exec(location.hash || '');
-        if (m) hk = m[1];
+        const match = /[#&]p=([A-Za-z0-9_-]{24,})/.exec(location.hash || '');
+        if (match) hostedPage = match[1];
+        const found = /[#&]k=([A-Za-z0-9_-]{8,})/.exec(location.hash || '');
+        if (found) hostKey = found[1];
         const mj = /[#&]j=([A-Za-z0-9_-]{24,})/.exec(location.hash || '');
         if (mj) {
-          hp = await linkOpen(mj[1]);
-          if (!hp && !PPL.rooms.length) {
+          hostedPage = await linkOpen(mj[1]);
+          if (!hostedPage && !PPL.rooms.length) {
             splashOff();
             landing('That link didn’t work. Ask your friend to send it again.');
             return;
           }
         }
-      } catch (e) {
-        report(e);
+      } catch (error) {
+        report(error);
       }
-      const mine = ownLink(hp);
-      if (mine) ownRooms = checkOwnRooms(hp).catch(report);
-      if (hp && !mine) {
-        const pdb = await fbDb(hp),
-          P = pdb && (await docOnce(pdb, 'meta/me'));
-        if (P && P.rooms && P.rooms.length) {
+      const mine = ownLink(hostedPage);
+      if (mine) ownRooms = checkOwnRooms(hostedPage).catch(report);
+      if (hostedPage && !mine) {
+        const pdb = await fbDb(hostedPage),
+          profile = pdb && (await docOnce(pdb, 'meta/me'));
+        if (profile && profile.rooms && profile.rooms.length) {
           // 1: a phone never switches who it plays as. Rooms it already sits in keep their seat; new rooms join this phone's own identity
-          const seated = PPL.rooms.filter(r => r.seat),
-            clash = P.rooms.filter(x => seated.some(r => r.k === x.k && r.seat !== x.seat));
-          let use = clash.length ? [] : P.rooms;
+          const seated = PPL.rooms.filter(room => room.seat),
+            clash = profile.rooms.filter(room => seated.some(r => r.k === room.k && r.seat !== room.seat));
+          let use = clash.length ? [] : profile.rooms;
           // you sit across from this person somewhere, so it is not you
           if (clash.length)
             setTimeout(
               () =>
-                toast('That link is for ' + (P.name || 'someone else') + '. This phone stays you. Send it to them.'),
+                toast(
+                  'That link is for ' + (profile.name || 'someone else') + '. This phone stays you. Send it to them.',
+                ),
               1500,
             );
           if (seated.length) {
@@ -225,31 +228,31 @@ const store = {
               let mn = '';
               try {
                 mn = await openMyName();
-              } catch (e) {
-                report(e);
+              } catch (error) {
+                report(error);
               }
               const N = v => (v || '').trim().toLowerCase();
-              if (mn && P.name && N(mn) !== N(P.name) && !(await openMergeQuestion(P.name, mn)))
+              if (mn && profile.name && N(mn) !== N(profile.name) && !(await openMergeQuestion(profile.name, mn)))
                 use = use.filter(x => !fresh.includes(x));
             }
           }
           if (use.length) {
             const old = seated.filter(r => !use.some(x => x.k === r.k)).map(r => ({ k: r.k, seat: r.seat })),
               fresh = use.filter(x => !seated.some(r => r.k === x.k)),
-              own = PPL.pkey && PPL.pkey !== hp ? PPL.pkey : null;
+              own = PPL.pkey && PPL.pkey !== hostedPage ? PPL.pkey : null;
             if (!own) {
-              PPL.pkey = hp;
-              PPL.person = P;
-              PPL.reg = P.reg || null;
-              if (!P.acct) {
+              PPL.pkey = hostedPage;
+              PPL.person = profile;
+              PPL.reg = profile.reg || null;
+              if (!profile.acct) {
                 joinedApp._new = 1;
-                joinedApp._by = P.by || '';
+                joinedApp._by = profile.by || '';
               }
             }
             use.forEach(r => pplAddRoom(r.k, r.seat, r.with ? { with: r.with, pl: 1 } : { pl: 1 }));
             pplSave();
             window.openSeatMerge = {
-              into: own || hp,
+              into: own || hostedPage,
               add: own ? fresh.map(r => ({ k: r.k, seat: r.seat })) : old,
               carry:
                 old.length && fresh.length ? { from: old[0], to: fresh.map(r => ({ k: r.k, seat: r.seat })) } : null,
@@ -258,31 +261,31 @@ const store = {
               if (fresh.length) Visit.set('gn-active', fresh[0].k);
             });
             attempt(() => {
-              if (fresh.length && P.by && !Saved.get('gn-tour-' + hp))
-                ui.tourPending = { by: P.by, pk: hp, known: old.length > 0 };
+              if (fresh.length && profile.by && !Saved.get('gn-tour-' + hostedPage))
+                ui.tourPending = { by: profile.by, pk: hostedPage, known: old.length > 0 };
             });
           }
-        } else if (P && P.gone && !PPL.rooms.length) {
+        } else if (profile && profile.gone && !PPL.rooms.length) {
           splashOff();
           landing('That link has been used. Log in, or ask for a new link.');
           return;
         }
       }
-      if (hk) pplAddRoom(hk, null);
+      if (hostKey) pplAddRoom(hostKey, null);
       let legacy = Saved.get('gn-room');
       if (legacy && !PPL.rooms.length) pplAddRoom(legacy, null);
       let act = Visit.get('gn-active');
-      const has = x => x && PPL.rooms.some(r => r.k === x);
-      if (!has(act)) act = has(hk) ? hk : has(legacy) ? legacy : PPL.rooms[0] && PPL.rooms[0].k;
+      const has = x => x && PPL.rooms.some(room => room.k === x);
+      if (!has(act)) act = has(hostKey) ? hostKey : has(legacy) ? legacy : PPL.rooms[0] && PPL.rooms[0].k;
       k = act || null;
       if (k) {
         Saved.set('gn-room', k);
-        const rr = PPL.rooms.find(r => r.k === k);
-        if (rr && rr.seat && (rr.pl || !me)) {
-          me = rr.seat;
+        const room = PPL.rooms.find(room => room.k === k);
+        if (room && room.seat && (room.pl || !me)) {
+          me = room.seat;
           Saved.set('gn2-me', me);
-        } else if (rr && me) {
-          rr.seat = me;
+        } else if (room && me) {
+          room.seat = me;
           pplSave();
         }
       }
@@ -310,26 +313,26 @@ const store = {
         if (splash) splash.remove();
       }
       this.drawNow();
-      db = await link;
+      database = await link;
     }
     NET.tried = 1;
-    if (!db && window.firebaseTools && !practice) {
+    if (!database && window.firebaseTools && !practice) {
       // no internet yet: what this phone knows stays on the screen, moves wait on this phone, and it keeps trying
       this.noAnswer = true;
       this.room = this.asLastTime;
       this.showGames();
       splashOff();
       netBar();
-      while (!db) {
+      while (!database) {
         await new Promise(done => {
           setTimeout(done, 4000);
           addEventListener('online', done, { once: true });
         });
-        db = await fbDb();
+        database = await fbDb();
       }
       netBar();
     }
-    if (!db) {
+    if (!database) {
       window.charactersLoaded = 1;
       shared = false;
       splashOff();
@@ -337,15 +340,15 @@ const store = {
       netBar();
       return;
     }
-    this.db = db;
+    this.db = database;
     shared = true;
     if (!practice && !window.gamesOnTheWay && !this.noAnswer) {
       games = [];
       render();
     }
     netBar();
-    this.watchGames(db);
-    db.doc('meta/players').onSnapshot(
+    this.watchGames(database);
+    database.doc('meta/players').onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
         window.accountOwners = (d && d.acct) || {};
@@ -366,13 +369,13 @@ const store = {
         (async () => {
           try {
             await openMerge();
-          } catch (e) {
-            report(e);
+          } catch (error) {
+            report(error);
           }
           try {
             await openPinSheet();
-          } catch (e) {
-            report(e);
+          } catch (error) {
+            report(error);
           }
           linkWatch();
         })();
@@ -387,7 +390,7 @@ const store = {
         }
       }, 300);
     }
-    db.doc('meta/webpush').onSnapshot(
+    database.doc('meta/webpush').onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
         WP.s = d || {};
@@ -397,7 +400,7 @@ const store = {
       },
       () => {},
     );
-    db.doc('meta/push').onSnapshot(
+    database.doc('meta/push').onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
         if (d) {
@@ -407,7 +410,7 @@ const store = {
       },
       () => {},
     );
-    db.doc('meta/chars').onSnapshot(
+    database.doc('meta/chars').onSnapshot(
       s => {
         if (s.unsure && !s.exists) return;
         const first = !window.charactersLoaded;
@@ -436,11 +439,11 @@ const store = {
   /* what it said last */
   room: [],
   asLastTime: [],
-  watchGames(db) {
-    db.collection('games').onSnapshot(
+  watchGames(database) {
+    database.collection('games').onSnapshot(
       s => {
         splashOff();
-        const list = s.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }));
+        const list = s.docs.filter(doc => doc.exists).map(doc => ({ id: doc.id, ...doc.data() }));
         if (!s.unsure) this.synced = true;
         if (this.synced) this.room = list;
         else {
@@ -457,14 +460,14 @@ const store = {
       },
       e => {
         report(e);
-        setTimeout(() => this.watchGames(db), 5000);
+        setTimeout(() => this.watchGames(database), 5000);
       },
     );
   },
   showGames() {
     const pc = cur(),
-      pt = pc && pc.turn;
-    this.remote = MoveNotes.onTop(this.room.map(g => ({ ...g }))).map(g => isArchived(g));
+      turn = pc && pc.turn;
+    this.remote = MoveNotes.onTop(this.room.map(game => ({ ...game }))).map(game => isArchived(game));
     Object.entries(this.pend).forEach(([id, P]) => {
       const d = this.remote.find(x => x.id === id);
       if (d) deepMerge(d, clone(P.patch));
@@ -475,11 +478,11 @@ const store = {
       games = this.remote;
       let tw = false;
       attempt(() => {
-        const nc = cur();
-        if (pc && nc && nc.id === pc.id && pt !== me && nc.turn === me && nc.status === 'active') {
+        const game = cur();
+        if (pc && game && game.id === pc.id && turn !== me && game.turn === me && game.status === 'active') {
           tw = true;
-          TurnWait.begin(nc, pt);
-        } else if (TurnWait.id && (!nc || nc.id !== TurnWait.id)) TurnWait.stop();
+          TurnWait.begin(game, turn);
+        } else if (TurnWait.id && (!game || game.id !== TurnWait.id)) TurnWait.stop();
       });
       try {
         render();
@@ -497,7 +500,7 @@ const store = {
   /* a move shows on this phone at once, also before the server has answered for the first time */
   showBefore(id, change) {
     if (!this.db || this.synced || practice) return;
-    const known = this.room.find(g => g.id === id);
+    const known = this.room.find(game => game.id === id);
     if (known) MoveNotes.merge(known, clone(change));
     else if (change.type) this.room.push({ id, ...clone(change) });
     else return;
@@ -544,8 +547,8 @@ const store = {
       try {
         const work = Promise.resolve(fn(this.db || this.onThisPhone));
         await notForLong(work.catch(e => this.notSaved(e)));
-      } catch (e) {
-        this.notSaved(e);
+      } catch (error) {
+        this.notSaved(error);
       }
       return;
     }
@@ -553,13 +556,13 @@ const store = {
     this.saveLocal();
     this.pushLocal();
   },
-  notSaved(e) {
+  notSaved(error) {
     toast(
       window.firebaseTools
-        ? e && e.code === 'permission-denied'
+        ? error && error.code === 'permission-denied'
           ? 'This link’s key is wrong. Open your invite link again.'
           : 'Couldn’t save that move. Try again.'
-        : e && e.code === 'invalid_argument'
+        : error && error.code === 'invalid_argument'
           ? 'Couldn’t save that move. Open your invite link again, then try once more.'
           : 'Couldn’t save that move. Try again.',
     );
@@ -587,15 +590,15 @@ const store = {
       }
     });
     attempt(() => {
-      const gs = games.find(x => x.id === id);
+      const game = games.find(game => game.id === id);
       if (
-        gs &&
+        game &&
         !practice &&
-        gs.status === 'active' &&
-        gs.turn === me &&
+        game.status === 'active' &&
+        game.turn === me &&
         patch.turn &&
         patch.turn !== me &&
-        !(G[gs.type] && G[gs.type].ownSent)
+        !(G[game.type] && G[game.type].ownSent)
       )
         setTimeout(showSentTick, 30);
     });
@@ -603,18 +606,18 @@ const store = {
      * a 3-second undo for turn games. The move shows right away on this phone and is sent when the
      * bar runs out (or the app is closed).
      */
-    const g0 = games.find(x => x.id === id);
+    const game = games.find(game => game.id === id);
     if (
       this.db &&
       !practice &&
-      g0 &&
-      UNDO_T.has(g0.type) &&
-      g0.status === 'active' &&
-      (g0.turn === me || this.pend[id])
+      game &&
+      UNDO_T.has(game.type) &&
+      game.status === 'active' &&
+      (game.turn === me || this.pend[id])
     ) {
-      const P = this.pend[id] || (this.pend[id] = { prev: clone(g0), patch: {} });
+      const P = this.pend[id] || (this.pend[id] = { prev: clone(game), patch: {} });
       deepMerge(P.patch, clone(patch));
-      deepMerge(g0, clone(patch));
+      deepMerge(game, clone(patch));
       clearTimeout(P.t);
       P.t = setTimeout(() => this.flush(id), 3000);
       P.until = Date.now() + 3000;
@@ -652,7 +655,7 @@ const store = {
     if (!P) return;
     clearTimeout(P.t);
     delete this.pend[id];
-    const i = games.findIndex(x => x.id === id);
+    const i = games.findIndex(game => game.id === id);
     if (i >= 0) games[i] = P.prev;
     const j = this.remote.findIndex(x => x.id === id);
     if (j >= 0) this.remote[j] = clone(P.prev);
@@ -676,29 +679,31 @@ const store = {
     );
   },
   /* only this player's part is written, and nothing bought is ever dropped */
-  keepOwn(d, o) {
+  keepOwn(character, o) {
     const a = o && o.shop && o.shop.own;
-    if (!d || !Array.isArray(a) || !a.length) return d;
-    const s = d.shop || {},
-      b = Array.isArray(s.own) ? s.own : [],
+    if (!character || !Array.isArray(a) || !a.length) return character;
+    const shop = character.shop || {},
+      b = Array.isArray(shop.own) ? shop.own : [],
       own = [...new Set([...b, ...a])];
-    return own.length === b.length && d.shop ? d : { ...d, shop: { ...(d.shop ? s : o.shop), own } };
+    return own.length === b.length && character.shop
+      ? character
+      : { ...character, shop: { ...(character.shop ? shop : o.shop), own } };
   },
-  async putChar(db, p, d, fresh) {
+  async putChar(db, seat, character, fresh) {
     if (!fresh || !window.charactersLoaded) {
       const c = await docAnswer(db, 'meta/chars');
-      if (c) d = this.keepOwn(d, c[p]);
+      if (c) character = this.keepOwn(character, c[seat]);
     }
     const r = db.doc('meta/chars');
-    return r.seat ? r.seat(p, d) : r.update({ [p]: d });
+    return r.seat ? r.seat(seat, character) : r.update({ [seat]: character });
   },
-  setChar(p, d) {
-    d = this.keepOwn(d, (window.chars || {})[p]);
-    const all = { ...(window.chars || {}), [p]: d };
+  setChar(p, character) {
+    character = this.keepOwn(character, (window.chars || {})[p]);
+    const all = { ...(window.chars || {}), [p]: character };
     window.chars = all;
     KnownPlayers.keep(window.FAMILY_ROOM, { chars: all });
     if (practice && this.db) {
-      return this.putChar(this.db, p, d, 1).catch(() => {});
+      return this.putChar(this.db, p, character, 1).catch(() => {});
     }
     if (practice) {
       attempt(() => {
@@ -712,15 +717,15 @@ const store = {
     }
     if (window.firebaseTools && p === me) {
       attempt(() =>
-        PPL.rooms.forEach(async r => {
-          if (r.k === window.FAMILY_ROOM || !r.seat) return;
-          const d2 = await fbDb(r.k);
-          if (d2) this.putChar(d2, r.seat, d).catch(() => {});
+        PPL.rooms.forEach(async room => {
+          if (room.k === window.FAMILY_ROOM || !room.seat) return;
+          const d2 = await fbDb(room.k);
+          if (d2) this.putChar(d2, room.seat, character).catch(() => {});
         }),
       );
     }
     return this.run(
-      db => this.putChar(db, p, d, 1),
+      db => this.putChar(db, p, character, 1),
       () => {
         this.local.meta = { ...(this.local.meta || {}), chars: all };
       },
