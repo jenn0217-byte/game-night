@@ -67,7 +67,7 @@ html.dark {
 .hc-row {
   display: flex;
   gap: 14px;
-  margin: 6px -16px 0;
+  margin: 6px calc(-1 * var(--page-side, 16px)) 0;
   padding: 10px 16px 20px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -157,7 +157,7 @@ html.dark {
 .hc-dock {
   display: flex;
   gap: 4px;
-  margin: 16px -16px 0;
+  margin: 16px calc(-1 * var(--page-side, 16px)) 0;
   padding: 14px 10px 10px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -236,7 +236,7 @@ html.dark {
 .hc-chips {
   display: flex;
   gap: 8px;
-  margin: 12px -16px 0;
+  margin: 12px calc(-1 * var(--page-side, 16px)) 0;
   padding: 4px 16px 10px;
   overflow-x: auto;
   scrollbar-width: none;

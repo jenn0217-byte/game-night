@@ -171,3 +171,16 @@ test('held sideways on a small phone, the picked game’s Play button is above t
   await page.setViewportSize(size);
   assert.ok(bar <= menu, `the name and Play end at ${Math.round(bar)}, the bottom bar starts at ${Math.round(menu)}`);
 });
+
+test('no menu page can be dragged sideways', async () => {
+  for (const larger of [false, true]) {
+    await page.evaluate(larger => document.documentElement.classList.toggle('gnbig', larger), larger);
+    for (const name of ['play', 'new', 'people', 'stats']) {
+      await tab(name);
+      await page.waitForTimeout(300);
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(extra <= 0, `${name}${larger ? ' with larger text' : ''} is ${extra} pixels wider than the phone`);
+    }
+  }
+  await page.evaluate(() => document.documentElement.classList.remove('gnbig'));
+});

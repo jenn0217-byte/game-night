@@ -1000,7 +1000,7 @@ html body #view > .srow.menu-sr::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -60px -20px -6px;
+  inset: -60px 0 -6px;
   background: linear-gradient(#fff3f8 88%, rgba(255, 243, 248, 0));
 }
 html.dark body #view > .srow.menu-sr::before {

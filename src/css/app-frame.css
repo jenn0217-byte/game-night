@@ -47,11 +47,18 @@
 .land .sub {
   color: #4a4f66;
 }
+html.gnbig {
+  --page-side: 14px;
+}
 html.gnbig body:not(.ingame) #view,
 html.gnbig body:not(.ingame) #modal {
   zoom: 1.14;
 }
 /* the larger text leaves less room for a row's words: tighter buttons, and the score may take a second line */
+html.gnbig body #view > .srow.menu-sr {
+  margin-inline: -14px !important;
+  padding-inline: 14px !important;
+}
 html.gnbig body #view > .srow.menu-sr .sfield {
   padding: 0 6px 0 10px;
   gap: 6px;
@@ -61,6 +68,21 @@ html.gnbig body #view > .srow.menu-sr .surp {
 }
 html.gnbig body #view > .srow.menu-sr .surp svg {
   display: none;
+}
+@media (max-width: 350px) {
+  html.gnbig body #view > .srow.menu-sr .surp {
+    padding: 0 8px;
+    font-size: 0.8rem !important;
+  }
+  html.gnbig #hsearch::placeholder {
+    font-size: 0.77em;
+  }
+  html.gnbig .setrow:has(.segc > :nth-child(3)) {
+    flex-wrap: wrap;
+  }
+  html.gnbig .setrow:has(.segc > :nth-child(3)) > div:first-child {
+    flex-basis: 100%;
+  }
 }
 html.gnbig body:not(.ingame) #view .gnrow .rt small {
   white-space: normal;
