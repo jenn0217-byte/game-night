@@ -134,7 +134,7 @@
   function create(opt) {
     opt = opt || {};
     const fresh = opt.fresh;
-    show(`${fresh ? '' : '<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Your account</h1></div>'}<div class="lj-top small">${fresh ? LOGO : ''}<img class="lj-one" src="${PIC}one.webp" alt=""></div>
+    show(`${fresh ? '' : '<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Your account</h1></div>'}<div class="lj-top small">${fresh ? LOGO + `<img class="lj-one" src="${PIC}one.webp" alt="">` : `<div class="lj-one lj-me">${app.figure()}</div>`}</div>
       <form class="lj-card" novalidate><h1>${fresh ? 'You’re invited to play' : 'Add a password'}</h1>${fresh && opt.by ? `<p class="lj-note">${esc(opt.by)} is waiting for you. Lavi Games is 80 games to play together on your phones or the TV.</p>` : fresh ? '' : '<p class="lj-note">Then you can log in on any phone with your name. Your games, coins and character stay the same.</p>'}
       ${nameBox(/^Player [12]$/.test(app.name()) ? '' : app.name().slice(0, 12), 12)}${passBox('pass', 'Password', true)}${err}<button class="lj-b lj-go">${fresh ? 'Create account' : 'Save'}</button>${fresh ? '<p class="lj-s">Have an account? <button type="button" class="lj-link in" data-lj="login-invite">Log in</button></p>' : ''}</form>`);
     let t = 0,

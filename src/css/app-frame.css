@@ -123,3 +123,15 @@ html.gnbig .gnrw .rb2 {
   margin-top: 18px;
   width: 100%;
 }
+html.dark #ppcred > div {
+  background: #1b1c24;
+}
+html.dark #ppcred h4 {
+  color: #ff8fbe;
+}
+html.dark #ppcred p {
+  color: #c9cad3;
+}
+html.dark #ppcred :is(h2, .ppthanks) {
+  color: #f2f2f5;
+}

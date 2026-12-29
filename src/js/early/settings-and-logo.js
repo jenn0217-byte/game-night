@@ -28,7 +28,9 @@
         d.id = 'ppcred';
         d.innerHTML =
           '<div><img src="' +
-          getComputedStyle(R).getPropertyValue('--pplogo').trim().slice(5, -2) +
+          getComputedStyle(R)
+            .getPropertyValue('--pplogo')
+            .replace(/^\s*url\(["']?|["']?\)\s*$/g, '') +
           '" alt=""><h2>Lavi Games</h2>' +
           C.map(function (s) {
             return (
@@ -42,7 +44,7 @@
                 .join('')
             );
           }).join('') +
-          '<p class="ppthanks">Thanks for playing!</p><button class="btn" data-ppcx="1">Done</button></div>';
+          '<p class="ppthanks">Thanks for playing!</p><button class="play-btn wide" data-ppcx="1">Done</button></div>';
         document.body.appendChild(d);
         return;
       }

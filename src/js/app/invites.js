@@ -412,6 +412,7 @@ window.LaviNav = {
 const gnJoinApp = {
   name: () => (gnJoinApp._new && PPL.person && PPL.person.name) || names[me] || '',
   by: () => gnJoinApp._by || '',
+  figure: () => CH.full(me, 'happy'),
   toast: text => toast(text),
   isNew: () => !!gnJoinApp._new,
   done() {
@@ -732,7 +733,7 @@ async function viewTestersLoad() {
 }
 function viewTesters() {
   const T = ui.tst;
-  let h = `<div class="hrow"><button class="line-btn" data-act="tst-back">‹ People</button><span></span></div><h2 class="hs">Who joined</h2>`;
+  let h = `<div class="bar"><button class="back" data-act="tst-back" aria-label="Back to People">←</button><h1>Who joined</h1></div>`;
   if (!T) return h + '<p class="sub">Loading…</p>';
   if (!T.rooms.length)
     return (

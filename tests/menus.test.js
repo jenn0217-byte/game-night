@@ -81,3 +81,22 @@ test('"The Whole Collection" asks for exactly the games in the list', async () =
   assert.equal(whole.max, listed);
   assert.equal(whole.cur, 1, 'the finished Connect 4 counts');
 });
+
+test('"Edit list" in Settings opens the list to edit, "Add a password" shows your own character', async () => {
+  const settings = async () => {
+    await tab('play');
+    await page.evaluate(() => document.querySelector('.gnme').click());
+    await page.waitForTimeout(400);
+    await page.evaluate(() => document.querySelector('[data-act=settings]').click());
+    await page.waitForSelector('[data-act=set-editlist]');
+  };
+  await settings();
+  await page.evaluate(() => document.querySelector('[data-act=set-editlist]').click());
+  await page.waitForSelector('#view [data-act=fav]');
+  await page.evaluate(() => document.querySelector('#view [data-act=home-edit]').click());
+  await settings();
+  await page.evaluate(() => [...document.querySelectorAll('.setrow button[data-lj]')][0].click());
+  await page.waitForSelector('.lj-me svg[data-ch]');
+  await page.evaluate(() => document.querySelector('.lj-back').click());
+  assert.deepEqual(page.problems, []);
+});

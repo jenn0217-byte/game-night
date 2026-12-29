@@ -1027,3 +1027,29 @@ html.dark .trs-m.ok .trs-md::before {
     height: 26px;
   }
 }
+/* a long name never runs into the dots; a small phone gives the words more room */
+.pp-who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 359px) {
+  .pp-row > .play-btn {
+    padding: 0 14px;
+  }
+  .pp-row > .play-btn svg {
+    display: none;
+  }
+  .pp-who {
+    gap: 8px;
+  }
+  .pp-who .pc,
+  .pp-who .pc > * {
+    width: 44px;
+    height: 44px;
+  }
+  .pp-who > i {
+    width: 28px;
+    height: 28px;
+    font-size: 0.62rem;
+  }
+}

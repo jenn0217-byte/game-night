@@ -665,12 +665,11 @@ const TAPS = {
   },
   'set-editlist'() {
     route = { screen: 'home', id: null };
+    setTab('new');
+    ui.q = '';
     ui.homeEdit = true;
     render();
-    setTimeout(() => {
-      const e = document.querySelector('[data-act=home-edit]');
-      if (e) e.scrollIntoView({ block: 'start' });
-    }, 50);
+    scrollTo(0, 0);
   },
   prof(t) {
     ui.prof = t.dataset.p;

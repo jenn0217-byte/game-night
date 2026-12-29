@@ -439,3 +439,55 @@ body .pfine .link {
   outline-offset: -2px;
   border-radius: 12px;
 }
+/* your own character above "Add a password"; its picture has a wide empty edge */
+.lj-me {
+  display: grid;
+  place-items: end center;
+  overflow: visible;
+}
+.lj-me > * {
+  height: min(100%, 230px);
+  width: auto;
+  transform: scale(1.5);
+  transform-origin: 50% 72%;
+}
+.lj-top.small .lj-me {
+  max-height: 230px;
+}
+/* dark mode, the same colors as the rest of the app */
+html.dark #lj {
+  background: #121216;
+  color: #f2f2f5;
+}
+html.dark :is(.lj-card, .lj-big, .lj-b.soft, .lj-b.plain) {
+  background: #1b1c24;
+  color: #f2f2f5;
+}
+html.dark .lj-i {
+  background: #262834;
+  border-color: #7d4560;
+  color: #f2f2f5;
+}
+html.dark :is(.lj-note, .lj-h, .lj-s) {
+  color: #c0bcc6;
+}
+html.dark :is(.lj-link, .lj-eye) {
+  color: #ff9cc6;
+}
+html.dark .lj-h.good {
+  color: #6fd8a4;
+}
+html.dark :is(.lj-h.bad, .lj-err) {
+  color: #ff9aae;
+}
+html.dark .lj-back::before {
+  border-color: #f2f2f5;
+}
+html.dark #lj .lj-four button {
+  background: #262834 !important;
+  border-color: #262834;
+}
+html.dark #lj .lj-four [aria-pressed='true'] {
+  border-color: #ff7ab2;
+  background: #5b2440 !important;
+}
