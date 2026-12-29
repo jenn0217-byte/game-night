@@ -59,6 +59,34 @@ test('a tap where a swipe is needed says what to do', { skip: ONLY.length && !ON
   await page.context().close();
 });
 
+test(
+  'Super Tic Tac Toe: the map of all nine boards stays on the page',
+  { skip: ONLY.length && !ONLY.includes('tvuttt') },
+  async () => {
+    const page = await apps[0].game('tvuttt');
+    for (const [width, height] of [
+      [375, 553],
+      [375, 667],
+      [430, 745],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('about:blank');
+      await page.goto(apps[0].gameUrl('tvuttt'));
+      await ready(page);
+      while (!(await page.$('#gm .uttray.mini'))) {
+        await page.evaluate(() => document.querySelector('#gm .uttray button[data-a]')?.click());
+        await page.waitForTimeout(300);
+      }
+      const [right, bottom] = await page.evaluate(() => {
+        const map = document.querySelector('#gm .uttray.mini').getBoundingClientRect();
+        return [map.right, map.bottom];
+      });
+      assert.ok(right <= width && bottom <= height, `${width}x${height}: the map ends at ${right}, ${bottom}`);
+    }
+    await page.context().close();
+  },
+);
+
 async function check(app, key) {
   const page = await app.game(key);
   await ready(page);

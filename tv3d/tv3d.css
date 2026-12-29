@@ -5275,7 +5275,7 @@ html.land #gm .gwph .gwdock .btn {
 }
 /* Super Tic Tac Toe on a short phone: the board you tap gets two thirds of the height that is left, the small map of all
    nine a third (a fixed size for the map left the board 90 pixels, a third of a finger for each square) */
-@media (orientation: portrait) and (max-height: 720px) {
+@media (orientation: portrait) and (max-height: 790px) {
   html #gm .duph {
     --left: calc(100dvh - 226px);
   }
