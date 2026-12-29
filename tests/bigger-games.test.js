@@ -101,6 +101,7 @@ test('a game loads behind its sheet, starts when it is picked, and is thrown awa
 for (const { name, sheet, button, id } of [
   { name: 'Mini Golf', sheet: 'golf', button: '[data-act="g3d-open"]', id: 'g3d' },
   { name: 'Tennis', sheet: 'tennis', button: '[data-act="tn3d-open"]', id: 'tn3d' },
+  { name: 'Candy Land', sheet: 'trail', button: '[data-act="tv3d-open"]', id: 'tv3d' },
 ]) {
   test(name + ' loads behind its sheet and starts when it is picked', async () => {
     const page = await app.open(),
@@ -116,7 +117,11 @@ for (const { name, sheet, button, id } of [
       tile.click();
     }, sheet);
     await page.waitForSelector(button);
-    await until(() => ask(() => !!(window.Golf3D || window.Tennis3D)), name + ' to stand ready', 60000);
+    await until(
+      () => ask(() => !!(window.Golf3D || window.Tennis3D || window.tvGame)),
+      name + ' to stand ready',
+      60000,
+    );
     assert.equal(await ask(() => localStorage.getItem('lavi-keep')), null, 'nothing has started yet');
     await page.click(button);
     await until(() => page.evaluate(i => !!document.querySelector(`#${i} iframe`), id), name + ' to have the screen');

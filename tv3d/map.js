@@ -311,6 +311,8 @@ if (/g=sled/.test(window.TV3DQ || location.search)) {
   s.textContent =
     'html.focus #t3x{left:10px!important;right:auto!important;top:calc(19vw + 10px)!important;bottom:auto!important}';
   document.head.appendChild(s);
+  // behind the app's sheet: the 3D world's tools are fetched already
+  if (/wait=1/.test(window.TV3DQ || location.search)) addEventListener('load', () => window.Sled3D?.warm());
 }
 Object.entries({ tvbowl: 0.46, tvcorn: 0.5, tvbox: 0.42 }).forEach(([key, shortPad]) => {
   Object.assign((window.TV3D_CFG[key] ??= {}), { shortPad });

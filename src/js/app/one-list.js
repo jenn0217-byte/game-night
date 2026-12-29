@@ -475,6 +475,6 @@ window.closeKeyboard = () => {
     });
     document.body.appendChild(element);
     playSound('tap');
-    setTimeout(() => element.isConnected && OnePhoneGames.prepare(k, element), 350); // once the sheet stands
+    setTimeout(() => element.isConnected && OnePhoneGames.prepare(k, () => element.isConnected), 350); // once the sheet stands
   }
 })();

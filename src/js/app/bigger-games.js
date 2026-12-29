@@ -502,8 +502,8 @@ document.addEventListener(
     return overlay;
   }
   /* its sheet is open: load behind it */
-  function prepare(pk, sheet) {
-    EarlyGame.prepare(pk, { sheetIsOpen: () => sheet.isConnected, page: (id, asked) => page(id, pk, asked) });
+  function prepare(pk, sheetIsOpen) {
+    if (bigGameOf[pk]) EarlyGame.prepare(pk, { sheetIsOpen, page: (id, asked) => page(id, pk, asked) });
   }
   async function open(pk, opt = {}) {
     if (!bigGameOf[pk] || document.getElementById('tv3d')) return;
@@ -957,12 +957,17 @@ document.addEventListener(
   });
 }
 
-/* the sheets of Mini Golf and Tennis */
+/* the sheets of Mini Golf, Tennis and every game that says "Play on this phone" */
 around(renderModal, (next, ...args) => {
   const shown = next(...args);
   setTimeout(() => {
     if (GolfOnPhone.sheetIsOpen()) EarlyGame.prepare('g3d', GolfOnPhone);
     else if (TennisOnPhone.sheetIsOpen()) EarlyGame.prepare('tn3d', TennisOnPhone);
+    else {
+      const playHere = () => $('#modal:not([hidden]) [data-act="tv3d-open"]')?.dataset.pk,
+        picked = playHere();
+      if (picked) OnePhoneGames.prepare(picked, () => playHere() === picked);
+    }
   }, 350); // once the sheet stands
   return shown;
 });
