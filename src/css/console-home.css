@@ -1181,3 +1181,79 @@ html body #view .t3.edit {
 html.dark body #view .gss-tiles .gss-t .gss-n.gss-n {
   color: #fff !important;
 }
+/* start sheet: four or more people stand side by side, so playing on this phone stays in reach */
+#modal .sheet .withl:has(> .wp:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(176px, 45%), 1fr));
+  gap: 8px;
+}
+#modal .sheet .withl:has(> .wp:nth-child(4))::before {
+  content: 'Send it to someone. Take turns on your own phones.';
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+#modal .sheet .withl:has(> .wp:nth-child(4)) > .wp {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  gap: 8px;
+}
+#modal .sheet .withl:has(> .wp:nth-child(4)) > .wp :is(small, i) {
+  display: none;
+}
+#modal .sheet .withl:has(> .wp:nth-child(4)) > .wp b {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+@media (max-width: 370px) {
+  html.gnbig #modal .sheet .withl:has(> .wp:nth-child(4)) > .wp {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+/* the welcome page held sideways: Lavi and the title on the left, the rest on the right, the button on the screen */
+@media (orientation: landscape) and (max-height: 520px) {
+  body #view .gnwel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 24px;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding-block: 12px;
+  }
+  body #view .gnwel > .wl {
+    grid-area: 1 / 1;
+    justify-self: center;
+    align-self: end;
+    height: 110px;
+    width: auto;
+    margin: 0;
+  }
+  body #view .gnwel > :is(h1, .ws) {
+    justify-self: center;
+    margin-inline: 0;
+    text-align: center;
+  }
+  body #view .gnwel > h1 {
+    grid-area: 2 / 1;
+  }
+  body #view .gnwel > .ws {
+    grid-area: 3 / 1;
+  }
+  body #view .gnwel > ul {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: end;
+    margin: 0;
+  }
+  body #view .gnwel small {
+    display: none;
+  }
+  body #view .gnwel > .wb {
+    grid-area: 3 / 2 / 5 / 3;
+    align-self: start;
+    margin: 0;
+  }
+}

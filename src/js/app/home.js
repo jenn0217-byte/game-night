@@ -218,7 +218,7 @@ function needsWelcome() {
 }
 function openWelcome() {
   const st = [
-    [HOME_ICONS.play, 'Pick a game', 'Over 50 board, card, sports and word games.'],
+    [HOME_ICONS.play, 'Pick a game', `${m5All().length} board, card, sports and word games.`],
     [HOME_ICONS.clock, 'Play at your pace', 'Take your turn now or later. We let you know when it is your move.'],
     [HOME_ICONS.star, 'Play again anytime', 'Every game keeps score, so there is always a next round.'],
   ];

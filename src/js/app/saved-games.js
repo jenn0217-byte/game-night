@@ -431,6 +431,7 @@ const store = {
     );
     db.doc('meta/chars').onSnapshot(
       s => {
+        const first = !window.charactersLoaded;
         window.charactersLoaded = 1;
         const d = s.exists ? s.data() : null;
         if (d) {
@@ -439,8 +440,11 @@ const store = {
           if (fresh) {
             CH.preload();
             render();
+            return;
           }
         }
+        // now it is known that this player has no character yet: show the welcome page
+        if (first && needsWelcome()) render();
       },
       () => {},
     );

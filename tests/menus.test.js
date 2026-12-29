@@ -248,3 +248,20 @@ test("the phone's Back button goes back one page inside a tab", async () => {
   await back();
   assert.ok(!(await shows('.t3.edit')) && (await shows('#hsearch')), 'Back closes Edit list and stays on Games');
 });
+
+test('a player without a character gets the welcome page, and the menu back after "Not now"', async () => {
+  await page.evaluate(() => {
+    window.keptChars = window.chars;
+    window.chars = {};
+    localStorage.removeItem('gn-welcomed-' + localStorage.getItem('gn2-me'));
+    LaviNav.home();
+  });
+  const shows = sel => page.evaluate(s => !!document.querySelector(s)?.getClientRects().length, sel);
+  assert.ok(await shows('.gnwel .gncta'), 'the welcome page');
+  await page.evaluate(() => document.querySelector('[data-gnwskip]').click());
+  assert.ok((await shows('.tabbar')) && (await shows('#view .hc')), 'Home with its bar');
+  await page.evaluate(() => {
+    window.chars = window.keptChars;
+    LaviNav.home();
+  });
+});

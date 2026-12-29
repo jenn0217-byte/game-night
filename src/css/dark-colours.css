@@ -555,7 +555,7 @@ html.dark .chnote {
   z-index: 5;
   background: radial-gradient(circle at 50% 30%, #fff 0, #dcebff 70%);
   border-radius: 0 0 24px 24px;
-  margin: 0 -16px;
+  margin: 0 calc(-1 * var(--page-side, 16px));
   padding: 4px 8px 8px;
   display: flex;
   flex-direction: column;
