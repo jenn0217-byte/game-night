@@ -969,6 +969,49 @@
       p = q.ok ? 100 : hide ? 0 : Math.round((q.cur / Math.max(1, q.max)) * 100);
     return `<button class="trs-m${q.ok ? ' ok' : ''}${hide ? ' sec' : ''}" data-ta="${q.id}" aria-label="${hide ? 'Secret achievement' : esc(q.t)}${q.ok ? ', earned' : ''}">${nw ? '<em class="trs-new">New</em>' : ''}<span class="trs-md" style="--p:${p}%">${iconHtml(hide ? 'i-q' : 'i-' + q.id)}</span>${big ? '' : `<b>${hide ? 'Secret' : esc(q.t)}</b><small>${q.ok || hide || q.max <= 1 ? wallet().COINSVG + q.coins : withCommas(q.cur) + ' of ' + withCommas(q.max)}</small>`}</button>`;
   }
+  /* one row per game, however it was played; cups that were won twice (say on the phone and on the big screen) say so */
+  function cupRows() {
+    const stats = window.PlayerStats,
+      played = stats.byGame(),
+      rows = {};
+    for (const game of wallet().trophies().games) {
+      const key = stats.gameOf(game.type),
+        row = (rows[key] ||= { ...played[key], icon: game.icon, w: 0, times: [0, 0, 0, 0] });
+      row.w = Math.max(row.w, game.w);
+      if (game.type === key) row.icon = game.icon;
+      game.got.forEach((has, i) => (row.times[i] += has));
+      row.got = row.times.map(Boolean);
+    }
+    return Object.values(rows).sort((a, b) => sumOf(b.got) - sumOf(a.got) || b.w - a.w);
+  }
+  const sumOf = list => list.reduce((n, x) => n + x, 0);
+  const cups = row =>
+    tierClasses
+      .map(
+        (tierClass, i) =>
+          `<span class="trs-cup">${iconHtml(tierClass, row.got[i] ? '' : 'no')}${row.times[i] > 1 ? `<em>×${row.times[i]}</em>` : ''}</span>`,
+      )
+      .join('');
+  function cupProgress(row) {
+    const next = nextOf(row),
+      full = !next ? 100 : next.max ? (next.cur / next.max) * 100 : Math.min(100, (row.skill || 0) / 10);
+    return `<small><span>${row.w} ${row.w === 1 ? 'win' : 'wins'}</span><span>${next ? (next.i === 3 ? 'Pro skill for Diamond' : next.txt + ' for ' + tierNames[next.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${full}%"></i></span>`;
+  }
+  /* the cups on one game's page in Stats */
+  function cupsOf(key) {
+    const row = cupRows().find(row => row.key === key);
+    return row ? `<div class="trs-tg gss-card"><div class="r"><b>Cups</b>${cups(row)}</div>${cupProgress(row)}</div>` : '';
+  }
+  const nextCups = rows =>
+    rows
+      .map(row => ({ row, next: nextOf(row) }))
+      .filter(({ row, next }) => next && next.max && row.w > 0)
+      .sort((a, b) => a.next.max - a.next.cur - (b.next.max - b.next.cur) || b.next.i - a.next.i);
+  /* the cups won last, newest first */
+  const newCups = rows =>
+    rows
+      .flatMap(row => row.cups.filter(cup => row.got[cup.tier]).map(cup => ({ ...cup, row })))
+      .sort((a, b) => b.t - a.t);
   function nextOf(game) {
     for (let i = 0; i < 3; i++)
       if (!game.got[i])
@@ -1002,31 +1045,27 @@
         h +
         '<h4>Your games</h4><p class="trs-note">Finish a game and it gets its own row of cups here. One win puts a bronze cup on the shelf.</p>'
       );
-    const nx = t.games
-      .map(game => ({ g: game, n: nextOf(game) }))
-      .filter(x => x.n && x.n.max && x.g.w > 0)
-      .sort((a, b) => a.n.max - a.n.cur - (b.n.max - b.n.cur) || b.n.i - a.n.i)
-      .slice(0, 6);
-    if (nx.length)
-      h += `<h4>Next cups</h4><div class="trs-row">${nx.map(x => `<div class="trs-nx">${iconHtml(tierClasses[x.n.i])}<span class="t"><b>${esc(x.g.title)}</b><small>${x.n.txt} for ${tierNames[x.n.i]}</small><span class="trs-pb"><i style="width:${(x.n.cur / x.n.max) * 100}%"></i></span></span></div>`).join('')}</div>`;
-    const L = roomNow.all || t.games.length <= 10 ? t.games : t.games.slice(0, 8);
+    const rows = cupRows(),
+      next = nextCups(rows).slice(0, 6),
+      won = newCups(rows).slice(0, 6);
+    if (next.length)
+      h += `<h4>Next cups</h4><div class="trs-row">${next.map(({ row, next }) => `<div class="trs-nx">${iconHtml(tierClasses[next.i])}<span class="t"><b>${esc(row.title)}</b><small>${next.txt} for ${tierNames[next.i]}</small><span class="trs-pb"><i style="width:${(next.cur / next.max) * 100}%"></i></span></span></div>`).join('')}</div>`;
+    if (won.length)
+      h += `<h4>Won last</h4><div class="trs-row">${won.map(({ row, tier, t }) => `<div class="trs-nx">${iconHtml(tierClasses[tier])}<span class="t"><b>${esc(row.title)}</b><small>${tierNames[tier]} · ${window.PlayerStats.dayOf(t)}</small></span></div>`).join('')}</div>`;
+    const some = roomNow.all || rows.length <= 10 ? rows : rows.slice(0, 8),
+      isNew = row => row.types.some(type => roomNow.fr.some(k => k.startsWith('t:' + type + ':')));
     h +=
       `<h4>Every game <small>1, 10 and 25 wins, then Pro skill</small></h4>` +
-      L.map(game => {
-        const next = nextOf(game);
-        return `<div class="trs-tg"><div class="r"><span class="trs-gi">${game.icon}</span><b>${esc(game.title)}${roomNow.fr.some(k => k.startsWith('t:' + game.type + ':')) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${tierClasses.map((tierClass, i) => iconHtml(tierClass, game.got[i] ? '' : 'no')).join('')}</div><small><span>${game.w} ${game.w === 1 ? 'win' : 'wins'}</span><span>${next ? (next.i === 3 ? 'Pro skill for Diamond' : next.txt + ' for ' + tierNames[next.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${next ? (next.max ? (next.cur / next.max) * 100 : Math.min(100, (skill(game.type) || 0) / 10)) : 100}%"></i></span></div>`;
-      }).join('');
-    if (!roomNow.all && t.games.length > 10)
-      h += `<button class="trs-more" data-tall>Show all ${t.games.length} games</button>`;
+      some
+        .map(
+          row =>
+            `<div class="trs-tg"><div class="r"><span class="trs-gi">${row.icon}</span><b>${esc(row.title)}${isNew(row) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${cups(row)}</div>${cupProgress(row)}</div>`,
+        )
+        .join('');
+    if (some.length < rows.length)
+      h += `<button class="trs-more" data-tall>Show all ${rows.length} games</button>`;
     return h;
   }
-  const skill = k => {
-    try {
-      return PlayerStats.skillOf(k);
-    } catch (_) {
-      return 0;
-    }
-  };
   function achBody() {
     const a = wallet().achCalc();
     if (!a || !a.list) return '';
@@ -1164,11 +1203,12 @@
     if (!t || !a) return false;
     if (!remember('gn-trseen-' + myId())) remember('gn-trseen-' + myId(), keys());
     const s = sum(t),
-      count = fresh().length;
+      count = fresh().length,
+      [soon] = nextCups(cupRows());
     element.classList.add('trs-card');
     element.setAttribute('tabindex', '0');
     element.setAttribute('aria-label', 'Open the Trophy Room');
-    element.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${count ? ` <span class="nw">${count} new</span>` : ''}</h3><div class="trs-c4">${tierClasses.map((tierClass, i) => `<span>${iconHtml(tierClass, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">See all · ${a.list.filter(q => q.ok).length} of ${a.list.length}</div></div>`;
+    element.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${count ? ` <span class="nw">${count} new</span>` : ''}</h3><div class="trs-c4">${tierClasses.map((tierClass, i) => `<span>${iconHtml(tierClass, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div>${soon ? `<p class="trs-soon"><b>${soon.next.txt}</b> for ${tierNames[soon.next.i]} in ${esc(soon.row.title)}<span class="trs-pb"><i style="width:${(soon.next.cur / soon.next.max) * 100}%"></i></span></p>` : ''}<div class="go">See all</div></div>`;
     attempt(() => C3D.fill?.(element));
     element.addEventListener('click', () => room());
     element.addEventListener('keydown', event => {
@@ -1328,6 +1368,7 @@
     shop,
     room,
     cardIn,
+    cupsOf,
     em: e => (e === '✅' ? CK : EM[e] ? iconHtml(EM[e], 'trs-e') : e),
   };
 })();

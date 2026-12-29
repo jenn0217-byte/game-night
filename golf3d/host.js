@@ -710,7 +710,7 @@
       me: ME,
       winner: over.winner,
       win: over.winner === ME,
-      tie: over.winner === 'tie',
+      tie: over.winner === 'tie' && P.every(other => tot(other) >= tot(ME)), // two others may share the first place
       strokes: tot(ME),
       par: p.pars.reduce((a, b) => a + b, 0),
       holes: p.n,

@@ -21,7 +21,7 @@ function crowns() {
   if (stats.memo.cr) return stats.memo.cr;
   const out = (stats.memo.cr = {});
   for (const item of stats.ev) {
-    if (item.S === 0.5) continue;
+    if (item.g.winner === 'tie' && item.S !== 1) continue; // nobody won it: a tie, or lost together
     const mine = item.S === 1,
       r = stats.R.find(x => x.k === item.room),
       // lost to the computer or to someone else at the big screen: the other person of the room did not win it
@@ -106,6 +106,7 @@ const api = {
   rivalry,
   between,
   wonBy,
+  isTie,
   fin,
   rooms,
   PRO,

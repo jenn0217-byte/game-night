@@ -1006,3 +1006,94 @@ html.dark .gss .gss-wl {
 html.dark .gss .gss-wl small {
   color: #b8c0d4;
 }
+/* the list of games and one game's page */
+.gss-h small {
+  font: 600 13px var(--body);
+  color: var(--muted, #666);
+  margin-left: 4px;
+}
+.gss-hint {
+  font: 600 13px var(--body);
+  color: var(--muted, #666);
+  margin: 2px 0 -2px;
+}
+.gss .link.more {
+  align-self: center;
+}
+.gss-wl small {
+  text-align: right;
+}
+.gss-how {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font: 700 15px var(--gf);
+  background: #5e6a84;
+}
+.gss-how.w {
+  background: #1b7f4c;
+}
+.gss-how.l {
+  background: #c9302f;
+}
+.gss-got,
+.rpaid {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 700 14px var(--gf);
+}
+.gss-got {
+  margin-left: auto;
+}
+.gss-got .gnw-coin,
+.rpaid .gnw-coin {
+  width: 16px;
+  height: 16px;
+}
+.rpaid {
+  margin-left: 6px;
+  font-size: 13px;
+  color: var(--muted, #666);
+}
+.gss .trs-tg.gss-card {
+  margin: 0;
+  padding: 10px 14px 14px;
+  background: var(--surface, #fff);
+  box-shadow: none;
+}
+.gss .trs-tg small {
+  color: var(--muted, #666);
+  font: 700 13px var(--body);
+}
+.trs-soon .trs-pb {
+  height: 8px;
+  margin-top: 4px;
+}
+.trs-cup {
+  position: relative;
+  display: inline-flex;
+}
+.trs-cup em {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #fff;
+  color: #2a2d3a;
+  font: 700 11px/15px Fredoka, sans-serif;
+  box-shadow: 0 1px 2px rgba(27, 32, 51, 0.3);
+}
+.trs-card .trs-soon {
+  margin: 8px 0 0;
+  font: 600 13px/1.25 Nunito, sans-serif;
+  color: #2a2d3a;
+}
+html.dark .trs-card .trs-soon {
+  color: #fff;
+}

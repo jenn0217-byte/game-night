@@ -163,7 +163,7 @@ function view() {
     level = api.level(),
     R = stats.R,
     roomFilter = S.f && R.some(r => r.k === S.f) ? S.f : null;
-  if (S.k && (G[S.k] || stats.per[S.k])) return gamePage(S.k, stats);
+  if (S.k && byGame()[gameOf(S.k)]) return gamePage(S.k, stats);
   let h = `<div class="gss">`;
   const pct = level.need ? Math.round((level.into / level.need) * 100) : 100;
   h += `<div class="gss-me"><span class="gss-ring" style="--p:${pct}"><span class="gss-face">${(() => {
@@ -188,42 +188,45 @@ function view() {
   h += `<div class="gss-week"><span class="gss-wt">🏆</span><span><b>This week</b> · ${thisWeek.rank === 1 ? (thisWeek.wins ? (thisWeek.list.filter(x => x.rank === 1).length > 1 ? 'tied for #1' : 'you’re #1!') : 'nobody has won yet') : 'you’re #' + thisWeek.rank}</span><em>${thisWeek.rank === 1 ? (thisWeek.wins ? fmt(thisWeek.wins) + ' win' + (thisWeek.wins === 1 ? '' : 's') : 'Go win one') : thisWeek.toFirst + ' win' + (thisWeek.toFirst === 1 ? '' : 's') + ' to tie #1'}</em></div>`;
   h += `<div class="gss-chips" role="tablist"><button class="gss-c${roomFilter ? '' : ' on'}" data-gss="f" data-k="" role="tab" aria-selected="${!roomFilter}">Everyone</button>${R.map(r => `<button class="gss-c${roomFilter === r.k ? ' on' : ''}" data-gss="f" data-k="${esc(r.k)}" role="tab" aria-selected="${roomFilter === r.k}"><span class="gss-cf">${face(r.k, r.o)}</span>${esc(r.name)}</button>`).join('')}</div>`;
   if (roomFilter) h += rivalCard(roomFilter, stats);
-  const cr = crowns();
-  let types = Object.keys(stats.per);
-  if (roomFilter) types = types.filter(t => stats.per[t].opp[roomFilter]);
-  types.sort((a, b) => stats.per[b].n - stats.per[a].n || String(titleOfGame(a)).localeCompare(titleOfGame(b)));
-  h += `<h2 class="gss-h">${roomFilter ? 'Your games with ' + esc(R.find(r => r.k === roomFilter).name) : 'Your skill'}</h2><div class="gss-tiles">`;
-  for (const t of types) {
-    const m = stats.my[t],
-      sk = m && m.n >= RATE_N ? Math.round(m.r) : null,
-      pro = sk != null && sk >= PRO,
-      P = stats.per[t],
-      O = roomFilter ? P.opp[roomFilter] : null,
-      mine = cr[t] && cr[t].who === 'me';
-    const right = roomFilter
-      ? O.w + O.l
-        ? `<span class="gss-n">${O.w}–${O.l}${O.t ? `<small class="gss-tt">+${O.t} tie${O.t === 1 ? '' : 's'}</small>` : ''}</span>`
-        : `<span class="gss-nn">${O.t} tie${O.t === 1 ? '' : 's'}</span>`
-      : sk != null
-        ? `<span class="gss-n">${fmt(sk)}</span>`
-        : `<span class="gss-nn">play ${RATE_N - m.n} more<span class="gss-lg"> to get a score!</span></span>`;
-    const w = roomFilter
-      ? api.pct(O)
-      : sk != null
-        ? Math.min(100, Math.round((sk / PRO) * 100))
-        : Math.round((m.n / RATE_N) * 100);
-    h += `<button class="gss-t${!roomFilter && sk == null ? ' un' : ''}" data-gss="g" data-k="${t}" style="--c:${!roomFilter && sk == null ? '#5E6A84' : col(t)}"><span class="gss-ic${mine ? ' crown' : ''}">${icon(t)}</span><span class="gss-tb"><span class="gss-tr"><b>${esc(titleOfGame(t))}</b>${pro ? proTag : ''}${right}</span><i class="gss-m"><em style="width:${w}%"${pro ? ' class="gold"' : ''}></em></i></span></button>`;
-  }
-  h += `</div></div>`;
+  let rows = Object.values(byGame());
+  if (roomFilter) rows = rows.filter(row => row.opp[roomFilter]);
+  rows.sort((a, b) => b.n - a.n || a.title.localeCompare(b.title));
+  const shown = S.all || rows.length <= FEW + 2 ? rows : rows.slice(0, FEW);
+  h += `<h2 class="gss-h">${roomFilter ? 'Your games with ' + esc(R.find(r => r.k === roomFilter).name) : 'Your games'} <small>${rows.length === 1 ? '1 game' : rows.length + ' games'}</small></h2>${roomFilter ? '' : `<p class="gss-hint">The number is your skill, 1,000 makes you a Pro.</p>`}<div class="gss-tiles">${shown.map(row => tile(row, roomFilter)).join('')}</div>`;
+  if (shown.length < rows.length)
+    h += `<button class="link more" data-gss="all">Show all ${rows.length} games</button>`;
+  h += `</div>`;
   return h;
+}
+const FEW = 6;
+/* one game in the list: its skill, or with a person picked the score against them */
+function tile(row, person) {
+  const { skill } = row,
+    pro = skill != null && skill >= PRO,
+    against = person ? row.opp[person] : null,
+    crown = crownOf(row),
+    ties = against && against.t ? `${against.t} tie${against.t === 1 ? '' : 's'}` : '';
+  const right = person
+    ? against.w + against.l
+      ? `<span class="gss-n">${against.w}–${against.l}${ties ? `<small class="gss-tt">+${ties}</small>` : ''}</span>`
+      : `<span class="gss-nn">${ties}</span>`
+    : skill != null
+      ? `<span class="gss-n">${fmt(skill)}</span>`
+      : `<span class="gss-nn">play ${row.toSkill} more<span class="gss-lg"> to get a score!</span></span>`;
+  const full = person
+      ? api.pct(against)
+      : Math.min(100, Math.round(skill != null ? (skill / PRO) * 100 : (1 - row.toSkill / RATE_N) * 100)),
+    fresh = !person && skill == null;
+  return `<button class="gss-t${fresh ? ' un' : ''}" data-gss="g" data-k="${esc(row.key)}" style="--c:${fresh ? '#5E6A84' : col(row.key)}"><span class="gss-ic${crown && crown.who === 'me' ? ' crown' : ''}">${icon(row.key)}</span><span class="gss-tb"><span class="gss-tr"><b>${esc(row.title)}</b>${pro ? proTag : ''}${right}</span><i class="gss-m"><em style="width:${full}%"${pro ? ' class="gold"' : ''}></em></i></span></button>`;
 }
 function rivalCard(roomFilter, stats) {
   const v = rivalry(roomFilter),
     r = stats.R.find(x => x.k === roomFilter);
   const lead = v.w - v.l;
-  const better = Object.entries(v.types)
-    .filter(([t, x]) => x.w + x.l > 0)
-    .sort((a, b) => b[1].w + b[1].l - (a[1].w + a[1].l))
+  const better = Object.values(byGame())
+    .map(row => [row, row.opp[roomFilter]])
+    .filter(([, x]) => x && x.w + x.l > 0)
+    .sort(([, a], [, b]) => b.w + b.l - (a.w + a.l))
     .slice(0, 3);
   return `<div class="gss-riv"><i class="gss-rt">${esc(v.title)}</i><div class="gss-rr"><div><span class="gss-rf">${(() => {
     try {
@@ -234,35 +237,89 @@ function rivalCard(roomFilter, stats) {
   })()}</span><small>${nm(ME())}</small></div><div class="gss-rsc"><b>${v.w}</b><i>–</i><b>${v.l}</b></div><div><span class="gss-rf">${face(roomFilter, r.o)}</span><small>${esc(v.name)}</small></div></div>
      <small class="gss-rsub">All-time wins${v.t ? ` · ${v.t} tie${v.t === 1 ? '' : 's'}` : ''}${v.n ? ` · ${lead === 0 ? 'all square' : lead > 0 ? 'you’re ' + lead + ' ahead' : esc(v.name) + ' is ' + -lead + ' ahead'}` : ''}</small>
      ${v.last5.length ? `<div class="gss-l5"><span>Last ${v.last5.length} →</span>${v.last5.map(s => `<em class="${s === 1 ? 'w' : s === 0 ? 'l' : 't'}">${s === 1 ? 'W' : s === 0 ? 'L' : '='}</em>`).join('')}</div>` : ''}
-     ${better.length ? `<div class="gss-bw"><div class="gss-bk"><b>Who’s better at what</b><span><i class="a"></i>You <i class="b"></i>${esc(v.name)}</span></div>${better.map(([t, x]) => `<div><span class="gss-bi">${icon(t)}</span><b>${esc(titleOfGame(t))}</b><i class="gss-bb"><em style="flex:${x.w || 0.001}"></em><em style="flex:${x.l || 0.001}"></em></i><small>${x.w}–${x.l}</small></div>`).join('')}</div>` : ''}</div>`;
+     ${better.length ? `<div class="gss-bw"><div class="gss-bk"><b>Who’s better at what</b><span><i class="a"></i>You <i class="b"></i>${esc(v.name)}</span></div>${better.map(([row, x]) => `<div><span class="gss-bi">${icon(row.key)}</span><b>${esc(row.title)}</b><i class="gss-bb"><em style="flex:${x.w || 0.001}"></em><em style="flex:${x.l || 0.001}"></em></i><small>${x.w}–${x.l}</small></div>`).join('')}</div>` : ''}</div>`;
 }
-function gamePage(t, c) {
-  const m = c.my[t],
-    P = c.per[t] || { n: 0, w: 0, l: 0, t: 0, best: 0, cur: 0, opp: {} },
-    sk = m && m.n >= RATE_N ? Math.round(m.r) : null,
-    pro = sk != null && sk >= PRO,
-    crown = crowns()[t];
-  const HH = (c.hist[t] || []).filter(e => e.n >= RATE_N),
-    pts = HH.map(e => e.after);
-  const dfmt = x => new Date(x).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  let h = `<div class="gss gss-gp" style="--c:${col(t)}"><div class="bar gss-gh"><button class="back" data-gss="back" aria-label="Back to Stats">←</button><span class="gss-ic big${crown && crown.who === 'me' ? ' crown' : ''}">${icon(t)}</span><div><b>${esc(titleOfGame(t))}</b><span>${sk != null ? `Skill ${fmt(sk)} ${pro ? proTag : '· ' + fmt(PRO - sk) + ' to Pro'}` : `Play ${RATE_N - (m ? m.n : 0)} more to get your skill`}</span></div></div>`;
+const dayOf = t => {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+  return days <= 0
+    ? 'Today'
+    : days === 1
+      ? 'Yesterday'
+      : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+api.dayOf = dayOf;
+/* the ways to play one game each have their own skill */
+const wayOf = type =>
+  /^tv-vb-/.test(type) ? 'Against the computer' : /^tv-/.test(type) ? 'On the big screen' : 'On two phones';
+function waysCard(row, stats) {
+  const ways = {};
+  for (const type of row.types) {
+    const way = (ways[wayOf(type)] ||= { n: 0, w: 0, skill: null, more: RATE_N }),
+      mine = stats.my[type];
+    way.n += mine.n;
+    way.w += stats.per[type].w;
+    if (mine.n >= RATE_N) way.skill = Math.max(way.skill || 0, Math.round(mine.r));
+    way.more = Math.min(way.more, RATE_N - mine.n);
+  }
+  const list = Object.entries(ways).sort((a, b) => b[1].n - a[1].n);
+  if (list.length < 2) return '';
+  return `<div class="gss-card"><b class="gss-ch">How you played it</b>${list
+    .map(
+      ([name, way]) =>
+        `<div class="gss-op"><div><b>${name}</b><small>${way.n} played · ${way.w} won</small></div><span class="gss-wl">${way.skill != null ? `${fmt(way.skill)}<small>skill</small>` : `<small>${way.more} more for a skill</small>`}</span></div>`,
+    )
+    .join('')}</div>`;
+}
+function lastGames(row, stats) {
+  const paid = item => (window.Wallet && Wallet.forEv(item)) || { n: 0 },
+    against = ({ g, room }) => {
+      if (g.vb) return 'against the computer';
+      const { name, o } = stats.R.find(r => r.k === room),
+        names = (g.pl && !g.pl.includes(o) ? [] : [name]).concat(g.with || []);
+      return names.length ? 'with ' + names.join(', ') : g.bots ? 'against the computer' : 'on the big screen';
+    };
+  return `<div class="gss-card"><b class="gss-ch">Last games</b>${row.items
+    .slice(-5)
+    .reverse()
+    .map(item => {
+      const [mark, word] = item.S === 1 ? ['w', 'Won'] : item.S === 0 ? ['l', 'Lost'] : ['t', 'Tied'],
+        points = pointsOf(item.g, stats.R.find(r => r.k === item.room).seat);
+      return `<div class="gss-op"><i class="gss-how ${mark}">${mark === 't' ? '=' : mark.toUpperCase()}</i><div><b>${word}${points > 0 ? ` with ${fmt(points)}` : ''}</b><small>${dayOf(item.t)} · ${esc(against(item))}</small></div><span class="gss-got">${Wallet.COINSVG}+${fmt(paid(item).n)}</span></div>`;
+    })
+    .join('')}</div>`;
+}
+function gamePage(key, stats) {
+  const row = byGame()[gameOf(key)];
+  const { skill, record } = row,
+    pro = skill != null && skill >= PRO,
+    crown = crownOf(row),
+    rated = row.top ? stats.hist[row.top].filter(e => e.n >= RATE_N) : [],
+    pts = rated.map(e => e.after);
+  let h = `<div class="gss gss-gp" style="--c:${col(row.key)}"><div class="bar gss-gh"><button class="back" data-gss="back" aria-label="Back to Stats">←</button><span class="gss-ic big${crown && crown.who === 'me' ? ' crown' : ''}">${icon(row.key)}</span><div><b>${esc(row.title)}</b><span>${skill != null ? `Skill ${fmt(skill)} ${pro ? proTag : '· ' + fmt(PRO - skill) + ' to Pro'}` : `Play ${row.toSkill} more to get your skill`}</span></div></div>`;
+  h += `<div class="gss-box3"><div style="--k:#FF4D8D"><b>${api.pct(row)}%</b><span>wins</span></div><div style="--k:#E8701E"><b>${row.best}${row.best >= 3 ? ' 🔥' : ''}</b><span>best streak</span></div>${
+    record
+      ? `<div style="--k:#1E9A5C"><b>${fmt(record.points)}</b><span>best score</span></div>`
+      : `<div style="--k:#1E9A5C"><b>${row.n}</b><span>played</span></div>`
+  }</div>`;
+  if (window.TrophyRoom) h += TrophyRoom.cupsOf(row.key);
   if (pts.length > 1)
-    h += `<div class="gss-card"><div class="gss-glab"><span>${sk != null && sk >= PRO ? '⭐ Pro!' : '⭐ Pro is 1,000'}</span><span>Your skill</span></div>${spark(pts, 320, 110, { fill: 'rgba(47,123,255,.12)' })}<div class="gss-glab gss-gx"><span>${dfmt(HH[0].t)} · ${fmt(pts[0])}</span><span>${pts.length} games</span><span>${new Date(HH[HH.length - 1].t).toDateString() === new Date().toDateString() ? 'Today' : dfmt(HH[HH.length - 1].t)} · ${fmt(pts[pts.length - 1])}</span></div></div>`;
-  h += `<div class="gss-box3"><div style="--k:#FF4D8D"><b>${api.pct(P)}%</b><span>wins</span></div><div style="--k:#E8701E"><b>${P.best}${P.best >= 3 ? ' 🔥' : ''}</b><span>best streak</span></div><div style="--k:#1E9A5C"><b>${P.n}</b><span>played</span></div></div>`;
+    h += `<div class="gss-card"><div class="gss-glab"><span>${pro ? '⭐ Pro!' : '⭐ Pro is 1,000'}</span><span>Your skill${row.types.length > 1 ? ' ' + wayOf(row.top).toLowerCase() : ''}</span></div>${spark(pts, 320, 110, { fill: 'rgba(47,123,255,.12)' })}<div class="gss-glab gss-gx"><span>${dayOf(rated[0].t)} · ${fmt(pts[0])}</span><span>${pts.length} games</span><span>${dayOf(rated[rated.length - 1].t)} · ${fmt(pts[pts.length - 1])}</span></div></div>`;
   if (crown)
     h += `<div class="gss-crown">👑 <span>${crown.who === 'me' ? 'You hold the crown' : esc(crown.name) + ' holds the crown'}${crown.def ? ` · kept ${crown.def} time${crown.def === 1 ? '' : 's'}` : ''}</span></div>`;
-  const os = Object.entries(P.opp).sort((a, b) => b[1].w + b[1].l + b[1].t - (a[1].w + a[1].l + a[1].t));
-  if (os.length)
-    h += `<div class="gss-card"><b class="gss-ch">Against each person</b>${os
+  const people = Object.entries(row.opp).sort((a, b) => b[1].w + b[1].l + b[1].t - (a[1].w + a[1].l + a[1].t));
+  if (people.length)
+    h += `<div class="gss-card"><b class="gss-ch">Against each person</b>${people
       .map(([k, x]) => {
-        const r = c.R.find(y => y.k === k) || { name: 'Friend', o: 'p2' },
-          O = (c.opp[k] || {})[t];
-        return `<div class="gss-op"><span class="gss-of">${face(k, r.o)}</span><div><b>${esc(r.name)}</b><small>${O && O.n >= RATE_N ? 'skill against you ' + fmt(Math.round(O.r)) : 'new at this'}</small></div><span class="gss-wl">${x.w}–${x.l}${x.t ? `<small>${x.t} tie${x.t === 1 ? '' : 's'}</small>` : ''}</span><i class="gss-pc ${api.pct(x) >= 50 ? 'g' : 'r'}">${api.pct(x)}%</i></div>`;
+        const r = stats.R.find(y => y.k === k) || { name: 'Friend', o: 'p2' },
+          theirs = Object.entries(stats.opp[k] || {})
+            .filter(([type, o]) => gameOf(type) === row.key && !/^tv-vb-/.test(type) && o.n >= RATE_N)
+            .map(([, o]) => Math.round(o.r));
+        return `<div class="gss-op"><span class="gss-of">${face(k, r.o)}</span><div><b>${esc(r.name)}</b><small>${theirs.length ? 'skill against you ' + fmt(Math.max(...theirs)) : 'new at this'}</small></div><span class="gss-wl">${x.w}–${x.l}${x.t ? `<small>${x.t} tie${x.t === 1 ? '' : 's'}</small>` : ''}</span><i class="gss-pc ${api.pct(x) >= 50 ? 'g' : 'r'}">${api.pct(x)}%</i></div>`;
       })
       .join('')}</div>`;
-  const t6 = /^tv-vb-/.test(t) && G[t.slice(6)] ? t.slice(6) : t;
-  h += G[t6]
-    ? `<button class="gss-play" data-act="new" data-k="${t6}">▶ Play ${esc(titleOfGame(t6))}</button></div>`
+  h += lastGames(row, stats) + waysCard(row, stats);
+  h += G[row.key]
+    ? `<button class="gss-play" data-act="new" data-k="${row.key}">▶ Play ${esc(row.title)}</button></div>`
     : `<p class="gss-tvnote">📺 Played on the TV</p></div>`;
   return h;
 }
@@ -281,6 +338,8 @@ document.addEventListener(
     } else if (a === 'g') {
       S.k = button.dataset.k;
       ui.gssY = scrollY;
+    } else if (a === 'all') {
+      S.all = true;
     } else if (a === 'back') {
       S.k = null;
     }
@@ -295,7 +354,7 @@ document.addEventListener(
   'click',
   event => {
     const button = event.target.closest && event.target.closest('[data-act=tab]');
-    if (button) S.k = null;
+    if (button) S.k = S.all = null;
   },
   true,
 );

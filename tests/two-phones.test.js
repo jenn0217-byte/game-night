@@ -58,7 +58,8 @@ async function play(page, i) {
   await page.evaluate(n => document.querySelector(`#view [data-act=ttt-go][data-i="${n}"]`).click(), i);
 }
 
-/* the same phone opens the app again, with this in the shared room, or without internet */
+/* the same phone opens the app again, with this in the shared room, or without internet.
+   It opens on the menu, or right in the game that was open last. */
 async function openAgain(page, room) {
   const context = page.context();
   await context.unroute(/firebase-app-compat/);
@@ -71,7 +72,7 @@ async function openAgain(page, room) {
       : route.abort(),
   );
   await page.reload({ waitUntil: 'commit' });
-  await page.waitForFunction(() => window.LaviNav && document.querySelector('.tabbar'));
+  await page.waitForFunction(() => window.LaviNav && document.querySelector('.tabbar, body.ingame'));
 }
 
 test('a move made while the connection was gone arrives when the app is opened again', async () => {

@@ -28,22 +28,39 @@ const TRO = [
     },
   ],
 ];
+/*
+ * A few games were still two on the shelf: Darts on the big screen and Darts on one phone. They count as one from the
+ * first game after this day on, so nobody finds different cups for the past.
+ */
+const JOINED_SINCE = Date.UTC(2026, 11, 30, 5);
+function joined(stats) {
+  const { gameOf } = window.PlayerStats,
+    now = new Set(stats.ev.filter(item => item.t >= JOINED_SINCE).map(item => gameOf(item.type)));
+  return type => (now.has(gameOf(type)) ? gameOf(type) : fam(type));
+}
+/* the wins of a whole family of types go to one of them: the game itself, else the type with the most wins */
+function cupWins(stats, familyOf) {
+  const wins = {},
+    lead = {};
+  for (const type of Object.keys(stats.per)) {
+    const family = familyOf(type),
+      first = lead[family];
+    wins[family] = (wins[family] || 0) + stats.per[type].w;
+    if (first == null || type === family || (first !== family && stats.per[type].w > stats.per[first].w))
+      lead[family] = type;
+  }
+  return Object.fromEntries(Object.entries(lead).map(([family, type]) => [type, wins[family]]));
+}
 function trophies() {
   const playerStats = window.PlayerStats;
   if (!playerStats) return null;
   const stats = playerStats.compute();
   const games = [];
   let n = 0;
-  const FW = famW(stats),
-    lead = {};
-  for (const k of Object.keys(stats.per)) {
-    const f = fam(k),
-      l = lead[f];
-    if (l == null || k === f || (l !== f && stats.per[k].w > stats.per[l].w)) lead[f] = k;
-  }
+  const sameCups = [cupWins(stats, fam), cupWins(stats, joined(stats))];
   for (const k of Object.keys(stats.per)) {
     const p0 = stats.per[k],
-      p = lead[fam(k)] === k ? { ...p0, w: FW[fam(k)] } : p0;
+      p = { ...p0, w: Math.max(p0.w, ...sameCups.map(wins => wins[k] || 0)) };
     // the game's own row counts its TV and vs Bot wins too
     const got = TRO.map(t => !!t[4](p, k));
     n += got.filter(Boolean).length;

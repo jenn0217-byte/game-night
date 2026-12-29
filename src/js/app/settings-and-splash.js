@@ -167,7 +167,7 @@ function everyGame(list, p, since) {
     )
     .map(game => ({
       type: Wallet.fam(game.type),
-      winner: playerStats.wonBy(game, p) ? p : game.winner === 'tie' && !game.coop ? 'tie' : other(p),
+      winner: playerStats.wonBy(game, p) ? p : playerStats.isTie(game, p) ? 'tie' : other(p),
       vb: game.vb,
       endedAt: at(game),
     }))

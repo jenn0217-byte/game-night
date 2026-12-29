@@ -266,6 +266,8 @@ function saveOnePhoneGame(id, type, d, began) {
     finishedAt: end,
     updatedAt: end,
   };
+  // only shown in Stats as the best score, it pays nothing
+  if (typeof d.score === 'number' && d.score > 0) Object.assign(doc, { points: { [seat]: d.score } }, d.low && { low: true });
   const name = 't3-' + id;
   if (!store.db || !shared) {
     attempt(() => GameOutbox.later(name, doc));
@@ -310,7 +312,7 @@ window.GolfOnPhone = {
 addEventListener('message', e => {
   const d = e.data;
   if (!d || !d.g3d) return;
-  if (d.g3d === 'over') saveOnePhoneGame(newId(), 'golf', { ...d, n: d.players, level: d.course }, Date.now());
+  if (d.g3d === 'over') saveOnePhoneGame(newId(), 'golf', { ...d, n: d.players, level: d.course, score: d.strokes, low: true }, Date.now());
   if (d.g3d === 'close') {
     if (history.state && history.state.g3d) history.back();
     else GolfOnPhone.close();

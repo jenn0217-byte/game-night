@@ -257,3 +257,69 @@ test('coins, trophies and what was bought are the same on a new phone', async ()
   assert.deepEqual(await see(next), first);
   await next.context().close();
 });
+test('two others tie for first place: a loss for the last one, on both phones', async () => {
+  const games = {
+    a: tv('tvbowl', 'tie', { first: ['p2'], with: ['Ann'], n: 3 }), // p2 and Ann, p1 came last
+    b: tv('tvbowl', 'tie', { first: ['p1', 'p2'], with: ['Ann'], n: 3 }),
+    c: tv('tvbowl', 'tie', { n: 3 }), // all three
+  };
+  const see = page =>
+    page.evaluate(() => {
+      const S = window.PlayerStats,
+        stats = S.compute(),
+        { w, l, t } = S.rivalry(S.rooms()[0].k);
+      return { how: stats.ev.map(e => e.S), duel: [w, l, t], coins: Wallet.forEv(stats.ev[0]).n };
+    });
+  const one = await phone(games),
+    two = await phone(games, { me: 'p2' });
+  assert.deepEqual(await see(one), { how: [0, 0.5, 0.5], duel: [0, 1, 2], coins: 10 });
+  assert.deepEqual(await see(two), { how: [0.5, 0.5, 0.5], duel: [1, 0, 2], coins: 10 });
+});
+test('Stats and the Trophy Room show every game once, and no cup is lost', async () => {
+  const games = {
+    a: game('c4', 'p1'),
+    b: tv('tvc4', 'p1'),
+    c: alone('c4', 'p1', true),
+    d: tv('tvbowl', 'p2', { points: { p1: 140, p2: 180 } }),
+    e: tv('tvbowl', 'p1', { points: { p1: 165, p2: 90 } }),
+    f: game('tv-vb-golf', 'p1', { tv: true, vb: true, title: 'golf', pl: ['p1'], points: { p1: 31 }, low: true }),
+    g: game('tv-vb-golf', 'p1', { tv: true, vb: true, title: 'golf', pl: ['p1'], points: { p1: 28 }, low: true }),
+  };
+  const page = await phone(games);
+  await page.evaluate(() => document.querySelector('.tabbar [data-t=stats]').click());
+  await page.waitForSelector('.gss-t');
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.gss-t')].map(e => e.dataset.k));
+  assert.deepEqual(rows, ['c4', 'bowl', 'golf']);
+  const add = await page.evaluate(() => {
+    const row = PlayerStats.byGame();
+    return [row.c4.w, row.c4.best, row.bowl.record.points, row.golf.record.points, Wallet.trophies().n];
+  });
+  assert.deepEqual(add, [3, 3, 165, 28, 5]);
+  await page.evaluate(() => document.querySelector('.gss-t[data-k=bowl]').click());
+  await page.waitForSelector('.gss-gp');
+  const text = await page.locator('.gss-gp').innerText();
+  for (const words of ['165', 'best score', 'Won with 165', '1 win', '9 more wins for Silver']) assert.ok(text.includes(words), words);
+  await page.evaluate(() => TrophyRoom.room('tro'));
+  await page.waitForSelector('.trs-tg');
+  const shelf = await page.evaluate(() => [
+    [...document.querySelectorAll('.trs-room .trs-tg')].map(e => e.querySelector('b').textContent),
+    document.querySelector('.trs-room .trs-tg .trs-cup em').textContent,
+  ]);
+  assert.deepEqual(shelf, [['Connect 4', 'Mini Golf', 'Bowling'], '×3']);
+  assert.deepEqual(page.problems, []);
+});
+test('Darts on one phone and on the big screen share their cups from now on, never with less than before', async () => {
+  const wins = (type, more, from) =>
+    Object.fromEntries(
+      Array.from({ length: 6 }, (_, i) => [
+        type + i,
+        { ...(more ? alone('tvdarts', 'p1', true) : tv('tvdarts', 'p1')), finishedAt: from + i * MINUTE },
+      ]),
+    );
+  const cups = async from => {
+    const page = await phone({ ...wins('x', true, from), ...wins('y', false, from) });
+    return page.evaluate(() => Wallet.trophies().games.reduce((n, g) => n + g.got.filter(Boolean).length, 0));
+  };
+  assert.equal(await cups(NOON - 5 * DAY), 2); // as it always was: a bronze cup each
+  assert.equal(await cups(NOON), 3); // twelve wins: silver too
+});

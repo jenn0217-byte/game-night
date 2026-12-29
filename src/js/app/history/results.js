@@ -115,6 +115,9 @@ function rooms() {
     });
   return out;
 }
+/* a tie at the top is only a tie for the players in `first`; without that list everybody ties */
+const isTie = (game, seat) =>
+  game.winner === 'tie' && !game.coop && (!Array.isArray(game.first) || game.first.includes(seat));
 /*
  * How a game ended between the two people of a room, seen from one seat: 1 won, 0 lost, 0.5 a tie. Nothing (null) when
  * they did not play against each other: against the computer, as one team, only one of them there, or someone else won.
@@ -123,6 +126,11 @@ function between(game, seat) {
   const o = otherS(seat);
   if (game.vb || game.hu1 || game.coop || /^tv-vb-/.test(game.type)) return null;
   if (game.tv && Array.isArray(game.pl) && !(game.pl.includes(seat) && game.pl.includes(o))) return null;
+  if (game.winner === 'tie' && Array.isArray(game.first)) {
+    const mine = game.first.includes(seat),
+      theirs = game.first.includes(o);
+    return mine && theirs ? 0.5 : mine ? 1 : theirs ? 0 : null;
+  }
   return { [seat]: 1, [o]: 0, tie: 0.5 }[game.winner] ?? null;
 }
 /* did this seat win? A game won as one team is a win for both */
@@ -183,7 +191,7 @@ function compute() {
           ? 1
           : game.tv && game.coop === 'lose'
             ? 0
-            : game.winner === 'tie'
+            : isTie(game, r.seat)
               ? 0.5
               : game.winner === r.seat
                 ? 1

@@ -78,6 +78,7 @@ app/reactions
 GameSearch = (
 app/history/results
 app/history/levels
+app/history/by-game
 (
 app/history/coin-rates
 app/history/coins

@@ -1491,7 +1491,7 @@
       won = w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME)),
       // Snowball Fight: a computer kid won, so no "A tie!" with a gold medal
       kid = w === 'tie' && /\(computer\) won the most rounds/.test(over.summary || '');
-    return { won, kid, tie: w === 'tie' && !kid };
+    return { won, kid, tie: w === 'tie' && !kid && !(place() > 1) }; // two others may share the first place
   }
   function sendResult() {
     const { won, tie } = outcome(),
@@ -1506,6 +1506,7 @@
         level: LV,
         summary: over.summary,
         solo: SOLO,
+        low: !!(G.pub ? G.pub(st) : st.pub || {}).lowWins,
         score: (() => {
           try {
             const dB = duelBox();

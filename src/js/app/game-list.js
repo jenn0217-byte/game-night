@@ -206,7 +206,9 @@ function viewHome() {
         ? `<button class="btn ghost rb" data-act="open" data-id="${r.id}">Open next game</button>`
         : `<button class="btn rb rejoin" data-act="open" data-id="${r.id}">Join next game</button>`
       : `<button class="btn rb" data-act="rematch" data-id="${game.id}">Play again</button>`;
-    return `<div class="rcard${isFresh(game) ? ' fresh' : ''}"><button class="rmain" data-act="open" data-id="${game.id}">${ICON[game.type] || ''}<span class="tx"><span class="tt">${titleOf(game.type)}${newB(game)}</span><span class="won w-${pw ? winner : 'tie'}">${pw ? `<i class="chwon">${CH.mini(winner, CH.get(winner).win || 'cheer')}</i>` : ''}${wt}</span></span></button>${rb}</div>`;
+    const item = window.Wallet && !practice && PlayerStats.gameEv(game.id),
+      paid = item && Wallet.forEv(item);
+    return `<div class="rcard${isFresh(game) ? ' fresh' : ''}"><button class="rmain" data-act="open" data-id="${game.id}">${ICON[game.type] || ''}<span class="tx"><span class="tt">${titleOf(game.type)}${newB(game)}</span><span class="won w-${pw ? winner : 'tie'}">${pw ? `<i class="chwon">${CH.mini(winner, CH.get(winner).win || 'cheer')}</i>` : ''}${wt}${paid ? `<small class="rpaid">${Wallet.COINSVG}+${paid.n}</small>` : ''}</span></span></button>${rb}</div>`;
   };
   const favorites = homePrefs(),
     ed = !!ui.homeEdit,
