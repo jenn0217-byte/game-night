@@ -24,7 +24,7 @@ const LIFE_SOUNDS = {
 };
 const STEP_GAP = 40; // ms: a pawn that runs does not rattle
 let lastStep = -Infinity;
-function lgFx(name, { pitch } = {}) {
+function lifeGolfSound(name, { pitch } = {}) {
   const now = performance.now();
   if (name === 'step' && now - lastStep < STEP_GAP) return;
   if (name === 'step') lastStep = now;
@@ -85,7 +85,7 @@ window.lgEv = function (k, t, seat, mood, face) {
                     : t === 'F' || t === 'K'
                       ? 'loss'
                       : 'stop';
-  setTimeout(() => lgFx(snd), 60);
+  setTimeout(() => lifeGolfSound(snd), 60);
   if (k === 'loss' || t === 'F') lgBuzz(24);
   if (mood) lgReact(seat, mood, face, 1500);
 };
@@ -171,11 +171,11 @@ window.lgCount = function (rows, then) {
       });
       if (performance.now() - lt > 90 && k < 1) {
         lt = performance.now();
-        lgFx('step', { pitch: 1 + eased * 0.8 });
+        lifeGolfSound('step', { pitch: 1 + eased * 0.8 });
       }
       if (k < 1) requestAnimationFrame(step);
       else {
-        lgFx('cash');
+        lifeGolfSound('cash');
         els.forEach(r => r.e.classList.remove('lgcount'));
         setTimeout(then, 450);
       }

@@ -24,7 +24,7 @@ const TankPicture = (() => {
   }
   // most stars stand still in the kept picture; every fifth one twinkles
   function drawStars(ctx, t, { g: game, H, XL, XR, twinkling }) {
-    const random = tcvRng((game.seed >>> 0) + 77);
+    const random = seededRandom((game.seed >>> 0) + 77);
     for (let i = 0; i < 110; i++) {
       const x = XL + random() * (XR - XL),
         y = random() * H * 0.62,
@@ -132,7 +132,7 @@ const TankPicture = (() => {
       ctx.lineTo(XR + 1, H + 1);
       ctx.fill();
       // round trees and firs along the crest
-      const R = tcvRng(Math.round(f * 1000) + 5);
+      const R = seededRandom(Math.round(f * 1000) + 5);
       for (let x = XL; x < XR && trees; x += 1.6 + R() * (R() < 0.3 ? 9 : 2.2)) {
         const y = top(x) + 0.4 + R() * 2.5,
           q = trees * (0.7 + R() * 0.6);
@@ -183,7 +183,7 @@ const TankPicture = (() => {
       ctx.closePath();
       ctx.fill();
     });
-    const random = tcvRng((game.seed >>> 0) + 911);
+    const random = seededRandom((game.seed >>> 0) + 911);
     for (let i = 0; i < 70; i++) {
       const x = XL + random() * (XR - XL),
         y = gx(x) + 5 + random() * 34,
@@ -228,7 +228,7 @@ const TankPicture = (() => {
     sun(0.5, 1.2, PAL.edge);
     sun(0.12, 0.35, `rgba(255,255,255,${N ? 0.16 : 0.4})`);
     ctx.restore();
-    const R2 = tcvRng((game.seed >>> 0) + 415);
+    const R2 = seededRandom((game.seed >>> 0) + 415);
     ctx.lineCap = 'round';
     for (let x = XL; x <= XR; x += 0.9 + R2() * 1.2) {
       const y = gx(x),
@@ -254,7 +254,7 @@ const TankPicture = (() => {
   function drawStones(ctx, { X0, W, top, bot, bodyTop, PAL, seed, round }) {
     ctx.fillStyle = PAL.sl;
     ctx.fillRect(X0, top, W, bot - top);
-    const random = tcvRng(seed),
+    const random = seededRandom(seed),
       rowH = TK.B,
       rows = Math.ceil((bot - top) / rowH);
     for (let row = 0; row < rows; row++) {
@@ -386,7 +386,7 @@ const TankPicture = (() => {
         // boulders on top of each other
         ctx.fillStyle = N ? '#1E2028' : '#55585F';
         ctx.fillRect(X0, top, W, bot - top);
-        const R = tcvRng(Math.round(obstacle.x0 * 7) + obstacle.rows);
+        const R = seededRandom(Math.round(obstacle.x0 * 7) + obstacle.rows);
         for (const q of obstacle.ci.map(k => M.cells[k])) {
           const x = Math.min(q.x0, q.x1),
             y = Y(q.y1),

@@ -67,7 +67,7 @@ if (K) {
       star(ctx, 32 + i * 8, y, 3.1 * big);
     }
     ctx.fillStyle = '#2A2D3A';
-    ctx.font = mgFont(3.9, 700);
+    ctx.font = golfFont(3.9, 700);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(full ? '×' + state.combo : state.combo + '/' + GROW, 72.5, y + 0.2);
@@ -361,7 +361,7 @@ if (K) {
       ctx.beginPath();
       ctx.roundRect(27, height * 0.2 - 5, 46, 10, 5);
       ctx.fill();
-      arcTxt(ctx, 'Tap to drop', 50, height * 0.2 + 0.2, 4.2 * p, '#fff');
+      arcadeText(ctx, 'Tap to drop', 50, height * 0.2 + 0.2, 4.2 * p, '#fff');
     }
   };
   /*
@@ -781,7 +781,7 @@ if (K) {
       ctx.lineTo(100, y);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = mgFont(3.1, 600);
+      ctx.font = golfFont(3.1, 600);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const s = 'Best ' + state.bst,

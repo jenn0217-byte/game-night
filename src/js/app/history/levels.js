@@ -1,5 +1,5 @@
 /* Player history: levels, crowns and the week */
-function lvl(x) {
+function levelFromPoints(x) {
   let L = 1,
     need = 40,
     left = x;
@@ -13,7 +13,7 @@ function lvl(x) {
 const skillOf = t => {
   const stats = compute(),
     m = stats.my[t];
-  if (!m || m.n < RATE_N) return null;
+  if (!m || m.n < RATED_AFTER) return null;
   return Math.round(m.r);
 };
 function crowns() {
@@ -62,7 +62,8 @@ function week() {
   }
   // everyone's own wins, also the ones without me, so both phones show the same numbers
   for (const r of stats.R)
-    for (const game of r.games) if (fin(game) && ftOf(r.k, game) >= startTime && wonBy(game, r.o)) rows['r:' + r.k].w++;
+    for (const game of r.games)
+      if (fin(game) && finishTimeOf(r.k, game) >= startTime && wonBy(game, r.o)) rows['r:' + r.k].w++;
   const list = Object.values(rows).sort((a, b) => b.w - a.w || (a.who === 'me' ? -1 : 1));
   let rank = 1;
   list.forEach((x, i) => {
@@ -99,7 +100,7 @@ function rivalry(k) {
 }
 const api = {
   compute,
-  lvl,
+  lvl: levelFromPoints,
   skillOf,
   crowns,
   week,
@@ -110,14 +111,14 @@ const api = {
   fin,
   rooms,
   PRO,
-  RATE_N,
+  RATE_N: RATED_AFTER,
   level() {
     const stats = compute();
-    return Object.assign(lvl(stats.xp), {
+    return Object.assign(levelFromPoints(stats.xp), {
       xp: stats.xp,
       games: stats.games,
       wins: stats.wins,
-      pro: Object.keys(stats.my).filter(t => stats.my[t].n >= RATE_N && Math.round(stats.my[t].r) >= PRO).length,
+      pro: Object.keys(stats.my).filter(t => stats.my[t].n >= RATED_AFTER && Math.round(stats.my[t].r) >= PRO).length,
     });
   },
   gameEv(id) {

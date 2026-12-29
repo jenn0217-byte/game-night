@@ -4,15 +4,15 @@
  */
 (() => {
   const IM = {};
-  for (const k in PR_SRC) {
+  for (const k in PLAYER_PICTURES) {
     const image = new Image();
-    image.src = PR_SRC[k];
+    image.src = PLAYER_PICTURES[k];
     IM[k] = image;
   }
-  const TC = {};
+  const tintedPictures = {};
   const tinted = (k, col) => {
     const id = k + col;
-    if (TC[id]) return TC[id];
+    if (tintedPictures[id]) return tintedPictures[id];
     const b = IM[k],
       m = IM[k + 'T'];
     if (!b.complete || !b.naturalWidth || !m.complete || !m.naturalWidth) return null;
@@ -32,23 +32,23 @@
     const y = o.getContext('2d');
     y.drawImage(b, 0, 0);
     y.drawImage(canvas, 0, 0);
-    return (TC[id] = o);
+    return (tintedPictures[id] = o);
   };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     lineColor = '#2A2035';
-  const PRN = [26, 31, 11, 7, 20, 8];
+  const RIVAL_NUMBERS = [26, 31, 11, 7, 20, 8];
   // the other team = our own characters
-  const PRCH = [],
-    PRI = {};
+  const rivalLooks = [],
+    rivalFrames = {};
   // moving frames for the other team
-  const PRH = () => {
+  const rivalHash = () => {
     let h = 7;
     attempt(() => {
       for (const ch of JSON.stringify(CH.get(me))) h = (h * 31 + ch.charCodeAt(0)) | 0;
     });
     return h >>> 0;
   };
-  const PRM = (() => {
+  const RUSH_MAP = (() => {
     const spots = {},
       q = [],
       YW = { down: 0.3, side: 1.35, up: Math.PI - 0.3 },
@@ -62,9 +62,9 @@
       const character =
         i === 'me'
           ? CH.get(me)
-          : PRCH[i] ||
+          : rivalLooks[i] ||
             (typeof CH !== 'undefined' && CH.npc
-              ? (PRCH[i] = CH.npc(301 + PRN[i % 6] * 7, { hat: 0, gl: 0, hacc: 0 }))
+              ? (rivalLooks[i] = CH.npc(301 + RIVAL_NUMBERS[i % 6] * 7, { hat: 0, gl: 0, hacc: 0 }))
               : null);
       if (!character) return;
       try {
@@ -120,7 +120,7 @@
     }
     const KU = i =>
         new URL(
-          'dnpic/' + (typeof GN_VER !== 'undefined' ? GN_VER : 0) + '/pr' + (i === 'me' ? 'me' + PRH() : i),
+          'dnpic/' + (typeof GN_VER !== 'undefined' ? GN_VER : 0) + '/pr' + (i === 'me' ? 'me' + rivalHash() : i),
           document.baseURI,
         ).href,
       KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
@@ -256,12 +256,12 @@
     };
   })();
 
-  const prImg = (i, mood) => {
+  const rushPicture = (i, mood) => {
     if (typeof CH === 'undefined' || !CH.npc || !CH.svgFull) return null;
     const v = (window.C3D && C3D.ver) || 0;
-    const ch = PRCH[i] || (PRCH[i] = CH.npc(301 + PRN[i % 6] * 7, { hat: 0, gl: 0, hacc: 0 }));
+    const ch = rivalLooks[i] || (rivalLooks[i] = CH.npc(301 + RIVAL_NUMBERS[i % 6] * 7, { hat: 0, gl: 0, hacc: 0 }));
     const k = i + '|' + mood;
-    let o = PRI[k] || (PRI[k] = {});
+    let o = rivalFrames[k] || (rivalFrames[k] = {});
     const ok = e => e && e.complete && e.naturalWidth;
     if (!o.n || o.v !== v) {
       o.v = v;
@@ -308,7 +308,7 @@
     }
   };
   /* modelled bunkers by footprint + a turf picture drawn once; the old drawings stay as the fallback */
-  const PRB = {
+  const RUSH_BUNKERS = {
       '16x7': ['pr_a', 17, 0.4],
       '7x13': ['pr_b', 8, 0.6],
       '20x6': ['pr_c', 21, 0.4],
@@ -316,7 +316,7 @@
       '6x6': ['pb_can', 7, 1],
     },
     PRO = {};
-  const prArt = n => {
+  const rushArt = n => {
     const u = (window.GameArt || {})[n];
     if (!u) return null;
     let o = PRO[n];
@@ -329,7 +329,7 @@
     }
     return o.bad || !o.complete || !o.naturalWidth ? null : o;
   };
-  const prTurf = height => {
+  const rushTurf = height => {
     const h = Math.round((height - 21) * 8);
     if (PRO._t && PRO._t.height === h) return PRO._t;
     const canvas = (PRO._t = document.createElement('canvas'));
@@ -410,30 +410,30 @@
       ];
     return B.map(([x, y, w, h, c]) => ({ x, y, w, h, c }));
   };
-  const inB = (B, x, y, r) => B.some(b => Math.abs(x - b.x) < b.w / 2 + r && Math.abs(y - b.y) < b.h / 2 + r);
+  const isInBunker = (B, x, y, r) => B.some(b => Math.abs(x - b.x) < b.w / 2 + r && Math.abs(y - b.y) < b.h / 2 + r);
   const los = (blocks, x0, y0, x1, y1) => {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2);
     for (let i = 1; i < n; i++) {
       const k = i / n;
-      if (inB(blocks, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 0.4)) return false;
+      if (isInBunker(blocks, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 0.4)) return false;
     }
     return true;
   };
-  const moveC = (blocks, o, dx, dy, r, height) => {
+  const moveCircle = (blocks, o, dx, dy, r, height) => {
     let nx = clamp(o.x + dx, r + 1, 99 - r);
-    if (!inB(blocks, nx, o.y, r)) o.x = nx;
+    if (!isInBunker(blocks, nx, o.y, r)) o.x = nx;
     let ny = clamp(o.y + dy, 22 + r, height - 3 - r);
-    if (!inB(blocks, o.x, ny, r)) o.y = ny;
+    if (!isInBunker(blocks, o.x, ny, r)) o.y = ny;
   };
   /* camera: world <-> screen (both in the 100-wide canvas units) */
   const PZ = () => 1.5,
-    PTOP = 17;
-  const pcam = state => {
+    RUSH_TOP = 17;
+  const rushCamera = state => {
     const Z = PZ();
     if (Z === 1) return { Z, x: 0, y: 0, X: v => v, Y: v => v, ix: v => v, iy: v => v };
     const camera = state.cam || (state.cam = { x: state.me.x, y: state.me.y - 14 }),
       hw = 50 / Z,
-      vh = (state.H - PTOP) / Z,
+      vh = (state.H - RUSH_TOP) / Z,
       ox = clamp(camera.x, hw, 100 - hw) - hw,
       oy = clamp(camera.y, 10 + vh / 2, state.H - vh / 2) - vh / 2;
     return {
@@ -441,12 +441,12 @@
       ox,
       oy,
       X: v => (v - ox) * Z,
-      Y: v => PTOP + (v - oy) * Z,
+      Y: v => RUSH_TOP + (v - oy) * Z,
       ix: v => v / Z + ox,
-      iy: v => (v - PTOP) / Z + oy,
+      iy: v => (v - RUSH_TOP) / Z + oy,
     };
   };
-  const pfollow = (state, dt) => {
+  const rushFollow = (state, dt) => {
     const me = state.me,
       aim = state.aj;
     let lx = 0,
@@ -465,12 +465,12 @@
     camera.x += (me.x + lx - camera.x) * k;
     camera.y += (me.y + ly - camera.y) * k;
   };
-  const ppop = (state, txt, x, y, col, big) => {
-    const m = pcam(state);
+  const rushPopText = (state, txt, x, y, col, big) => {
+    const m = rushCamera(state);
     arcPop(state, txt, clamp(m.X(x), 12, 88), clamp(m.Y(y), 22, state.H - 8), col, big);
   };
   /* paint that stays: every splat is put on the grass once */
-  const pfloor = state => {
+  const rushFloor = state => {
     const h = Math.round((state.H - 21) * 8);
     let canvas = state.fl;
     if (!canvas || canvas.height !== h) {
@@ -491,7 +491,7 @@
     return canvas;
   };
   /* the marker: body, barrel, paint hopper */
-  const pgun = (ctx, x, y, ax, ay, col, kick) => {
+  const drawRushGun = (ctx, x, y, ax, ay, col, kick) => {
     const angle = Math.atan2(ay * 0.62, ax),
       f = ax < 0 ? -1 : 1;
     ctx.save();
@@ -559,7 +559,7 @@
     }
   };
   const PUS = ['triple', 'shield', 'heart'];
-  const pupIc = (ctx, k, x, y, r) => {
+  const drawPowerUpIcon = (ctx, k, x, y, r) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(r, r);
@@ -644,7 +644,7 @@
   // the big field
   function bigField(ctx, state, height, newLook) {
     if (newLook) {
-      ctx.drawImage(pfloor(state), 0, 21, 100, height - 21);
+      ctx.drawImage(rushFloor(state), 0, 21, 100, height - 21);
       for (const q of state.sp)
         if (!q.bk && q.t < 0.18) {
           ctx.save();
@@ -663,7 +663,7 @@
         ctx.ellipse(u.x, u.y + 0.8, 2.4, 0.9, 0, 0, 7);
         ctx.fill();
         ctx.globalAlpha = a;
-        pupIc(ctx, u.k, u.x, y, 3 * z * (1 + 0.12 * Math.sin(Math.min(1, u.t / 0.5) * Math.PI)));
+        drawPowerUpIcon(ctx, u.k, u.x, y, 3 * z * (1 + 0.12 * Math.sin(Math.min(1, u.t / 0.5) * Math.PI)));
         ctx.globalAlpha = 1;
       }
     } else
@@ -684,8 +684,8 @@
           x = block.x - block.w / 2,
           y = block.y - block.h / 2,
           lift = 3.2,
-          A = PRB[block.w + 'x' + block.h],
-          im = A && prArt(A[0]);
+          A = RUSH_BUNKERS[block.w + 'x' + block.h],
+          im = A && rushArt(A[0]);
         if (im) {
           const iw = A[1],
             ih = (iw * im.naturalHeight) / im.naturalWidth,
@@ -740,7 +740,7 @@
         ctx.beginPath();
         ctx.ellipse(enemy.x, enemy.y + 0.6, 3, 1.1, 0, 0, 7);
         ctx.fill();
-        const pose = PRM.pick(enemy, t);
+        const pose = RUSH_MAP.pick(enemy, t);
         if (pose && pose.im) {
           ctx.strokeStyle = enemy.cap ? '#FFC83D' : paintColor;
           ctx.lineWidth = 0.5;
@@ -751,7 +751,7 @@
             if (enemy.out) return;
             if (W6) {
               const q = enemy.ft ? Math.max(0, 1 - (performance.now() - enemy.ft) / 160) : 0;
-              pgun(
+              drawRushGun(
                 ctx,
                 enemy.x + (enemy.ax < 0 ? -1 : 1) * 1.5,
                 enemy.y - 3.9,
@@ -804,7 +804,7 @@
         } else {
           if (!enemy.out) {
             if (W6)
-              pgun(
+              drawRushGun(
                 ctx,
                 enemy.x + (enemy.ax < 0 ? -1 : 1) * 1.5,
                 enemy.y - 3.9,
@@ -815,7 +815,7 @@
               );
             else gun(enemy.x, enemy.y, enemy.ax, enemy.ay);
           }
-          const icon = prImg(enemy.lk || 0, enemy.out ? 'cry' : 'smug');
+          const icon = rushPicture(enemy.lk || 0, enemy.out ? 'cry' : 'smug');
           if (icon) {
             ctx.strokeStyle = enemy.cap ? '#FFC83D' : paintColor;
             ctx.lineWidth = 0.5;
@@ -898,7 +898,7 @@
         ctx.fill();
         const pose =
           W6 &&
-          PRM.pick(
+          RUSH_MAP.pick(
             {
               lk: 'me',
               vx: player.mv > 0.1 ? (player.x - (player.lx == null ? player.x : player.lx)) * 99 : 0,
@@ -912,7 +912,7 @@
           );
         const oh = !(player.inv > 0 && Math.floor(t / 90) % 2) || state.lives <= 0,
           g9 = () =>
-            pgun(
+            drawRushGun(
               ctx,
               player.x + (player.ax < 0 ? -1 : 1) * 1.5,
               player.y - 3.9,
@@ -946,7 +946,7 @@
           gun(player.x, player.y, player.ax, player.ay);
           if (oh) {
             const md = state.flash > 0 ? 'cry' : state.combo > 3 ? 'cheer' : 'happy',
-              im = sfImgBB(me, md),
+              im = snowballKidPicture(me, md),
               figureBounds = im && window.figureBox ? figureBox(im) : null,
               by = player.y + 1 + (player.mv > 0.1 ? Math.sin(t / 70) * 0.4 : 0);
             if (figureBounds) {
@@ -1007,13 +1007,13 @@
         low = left <= 10,
         beat = low && state.endT == null && (state.T - state.t) % 1 > 0.75 ? 1.14 : 1;
       ctx.save();
-      ctx.translate(11, PTOP + 5);
+      ctx.translate(11, RUSH_TOP + 5);
       ctx.scale(beat, beat);
       ctx.fillStyle = low ? '#E0317D' : 'rgba(255,255,255,.92)';
       ctx.beginPath();
       ctx.roundRect(-9, -3.9, 18, 7.8, 3.9);
       ctx.fill();
-      ctx.font = mgFont(5, 800);
+      ctx.font = golfFont(5, 800);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = low ? '#fff' : '#2A2D3A';
@@ -1025,11 +1025,11 @@
   function hearts(ctx, state, W6) {
     /* hud */ for (let i = 0; i < 3; i++) {
       const hx = 84 + i * 5,
-        hy = W6 ? PTOP + 4.4 : 17;
+        hy = W6 ? RUSH_TOP + 4.4 : 17;
       if (W6 && !i) {
         ctx.fillStyle = 'rgba(255,255,255,.88)';
         ctx.beginPath();
-        ctx.roundRect(79.6, PTOP + 1.2, 18.8, 6.2, 3.1);
+        ctx.roundRect(79.6, RUSH_TOP + 1.2, 18.8, 6.2, 3.1);
         ctx.fill();
       }
       ctx.fillStyle = i < state.lives ? '#FF3B5C' : W6 ? 'rgba(42,32,53,.16)' : 'rgba(0,0,0,.3)';
@@ -1090,7 +1090,7 @@
         ctx.beginPath();
         ctx.arc(x, H - 18, 10, 0, 7);
         ctx.stroke();
-        ctx.font = mgFont(3.2, 900);
+        ctx.font = golfFont(3.2, 900);
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
         ctx.globalAlpha = Math.min(1, al * 2);
@@ -1120,10 +1120,10 @@
       ctx.fillStyle = '#E0317D';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = mgFont(12, 900);
+      ctx.font = golfFont(12, 900);
       ctx.fillText(state.lives > 0 ? 'Time!' : 'Splatted!', 0, -5);
       ctx.fillStyle = '#2A2D3A';
-      ctx.font = mgFont(5.4, 700);
+      ctx.font = golfFont(5.4, 700);
       ctx.fillText(`${state.hits} ${state.hits === 1 ? 'splat' : 'splats'}`, 0, 6);
       ctx.fillText(
         state.bestRun > 1 ? `Best run ${state.bestRun} in a row` : `${Math.round(state.score)} points`,
@@ -1148,16 +1148,16 @@
       'Knock out a captain (gold ring) and a power-up drops: triple shot, shield or an extra heart.',
       'Three hits on you and the round is over.',
     ],
-    icon: arcIco(
+    icon: arcadeIcon(
       '#3DBE6B',
       '<circle cx="14" cy="16" r="8" fill="#FF2D87"/><circle cx="24" cy="12" r="3" fill="#FF2D87"/><circle cx="9" cy="26" r="2.4" fill="#FF2D87"/><circle cx="26" cy="25" r="6" fill="#1F6BFF"/><circle cx="31" cy="17" r="2" fill="#1F6BFF"/>',
     ),
     init(state) {
       attempt(() => {
-        PRM.get('me');
+        RUSH_MAP.get('me');
         for (let i = 0; i < 6; i++) {
-          PRM.get(i);
-          prImg(i, 'smug');
+          RUSH_MAP.get(i);
+          rushPicture(i, 'smug');
         }
       });
       state.T = 75;
@@ -1181,7 +1181,7 @@
       state.me.lk = 'me';
       state.wait = ARS && ARS.gid === 'arcparty' ? 0 : READY;
       state.bestRun = 0;
-      for (const k in PRB) prArt(PRB[k][0]);
+      for (const k in RUSH_BUNKERS) rushArt(RUSH_BUNKERS[k][0]);
     },
     endMs: 1700,
     hud: state => `${state.hits} ${state.hits === 1 ? 'splat' : 'splats'}`,
@@ -1235,7 +1235,7 @@
         state.wait -= dt;
         state.t -= dt;
         if (state.wait <= 0) moment(state, 'Go!', '', { rank: 2, ms: 700, y: 0.4 });
-        pfollow(state, dt);
+        rushFollow(state, dt);
         return;
       }
       if (state.t > state.T - 10 && !state.last10) {
@@ -1264,7 +1264,7 @@
         }
       }
       player.mv = Math.hypot(mx, my);
-      moveC(blocks, player, mx * 38 * dt, my * 38 * dt, 2.8, height);
+      moveCircle(blocks, player, mx * 38 * dt, my * 38 * dt, 2.8, height);
       if (player.mv > 0.1) {
         player.fx = mx < 0 ? -1 : 1;
       }
@@ -1368,7 +1368,7 @@
           const sp = (enemy.cap ? 21 : 17) + lv * 5;
           enemy.vx = ((enemy.wx - enemy.x) / (distance || 1)) * sp;
           enemy.vy = ((enemy.wy - enemy.y) / (distance || 1)) * sp;
-          moveC(blocks, enemy, enemy.vx * dt, enemy.vy * dt, 2.6, height);
+          moveCircle(blocks, enemy, enemy.vx * dt, enemy.vy * dt, 2.6, height);
         }
         enemy.cd -= dt;
         const dp = Math.hypot(player.x - enemy.x, player.y - enemy.y);
@@ -1393,7 +1393,7 @@
         }
       }
 
-      pfollow(state, dt);
+      rushFollow(state, dt);
       state.tri = Math.max(0, state.tri - dt);
       state.shk = Math.max(0, state.shk - dt);
       for (const u of state.pu) {
@@ -1424,9 +1424,9 @@
         ball.t += dt;
         ball.x += ball.vx * dt;
         ball.y += ball.vy * dt;
-        const col = ball.mine ? PCOL[me] : PCOL[other(me)];
+        const col = ball.mine ? PLAYER_COLORS[me] : PLAYER_COLORS[other(me)];
         if (
-          inB(blocks, ball.x, ball.y, 0.3) ||
+          isInBunker(blocks, ball.x, ball.y, 0.3) ||
           ball.x < 0 ||
           ball.x > 100 ||
           ball.y < 21 ||
@@ -1441,7 +1441,7 @@
             col,
             seed: ball.x + ball.y,
             t: 0,
-            bk: blocks.find(block => inB([block], ball.x, ball.y, 0.3)) || null,
+            bk: blocks.find(block => isInBunker([block], ball.x, ball.y, 0.3)) || null,
           });
           continue;
         }
@@ -1459,7 +1459,7 @@
                 state.bestRun = Math.max(state.bestRun, state.combo);
                 const pts = (enemy.cap ? 250 : 100) + Math.min(8, state.combo - 1) * 20;
                 state.score += pts;
-                ppop(state, '+' + pts, enemy.x, enemy.y - 12, '#fff', true);
+                rushPopText(state, '+' + pts, enemy.x, enemy.y - 12, '#fff', true);
                 splatSign(state, enemy, pts);
 
                 for (let q = 0; q < 4; q++)
@@ -1482,7 +1482,7 @@
                 playEffect('pop');
                 hitFeel('light');
               } else {
-                ppop(state, 'ONE MORE!', enemy.x, enemy.y - 12, '#fff');
+                rushPopText(state, 'ONE MORE!', enemy.x, enemy.y - 12, '#fff');
                 playEffect('tick');
               }
               break;
@@ -1494,7 +1494,7 @@
             state.sh = 0;
             player.inv = 1;
             state.shk = 0.2;
-            ppop(state, 'BLOCKED!', player.x, player.y - 12, '#BFE4FF', true);
+            rushPopText(state, 'BLOCKED!', player.x, player.y - 12, '#BFE4FF', true);
             playEffect('clank', { vol: 0.5 });
             continue;
           }
@@ -1519,14 +1519,14 @@
       const height = state.H,
         blocks = state.B,
         player = state.me,
-        oc = PCOL[other(me)],
-        mc = PCOL[me],
+        oc = PLAYER_COLORS[other(me)],
+        mc = PLAYER_COLORS[me],
         newLook = true,
-        camera = pcam(state);
+        camera = rushCamera(state);
       if (newLook) {
         ctx.save();
         if (state.shk > 0) ctx.translate((Math.random() - 0.5) * state.shk * 7, (Math.random() - 0.5) * state.shk * 7);
-        ctx.translate(-camera.ox * camera.Z, PTOP - camera.oy * camera.Z);
+        ctx.translate(-camera.ox * camera.Z, RUSH_TOP - camera.oy * camera.Z);
         ctx.scale(camera.Z, camera.Z);
       }
       // field
@@ -1537,8 +1537,8 @@
         ctx.fillRect(0, 21 + (i * (height - 21)) / 12, 100, (height - 21) / 12 + 0.2);
       }
 
-      if (window.ArcadeScenery && ArcadeScenery.on.paint) ArcadeScenery.turf(ctx, state, t, height, prTurf);
-      else ctx.drawImage(prTurf(height), 0, 21, 100, height - 21);
+      if (window.ArcadeScenery && ArcadeScenery.on.paint) ArcadeScenery.turf(ctx, state, t, height, rushTurf);
+      else ctx.drawImage(rushTurf(height), 0, 21, 100, height - 21);
       ctx.lineJoin = 'round';
       ctx.strokeStyle = '#C9306F';
       ctx.lineWidth = 1.5;
@@ -1599,9 +1599,9 @@
           if (enemy.out) continue;
           const x = camera.X(enemy.x),
             y = camera.Y(enemy.y - 5);
-          if (x > -1 && x < 101 && y > PTOP && y < height) continue;
+          if (x > -1 && x < 101 && y > RUSH_TOP && y < height) continue;
           const px = clamp(x, 5, 95),
-            py = clamp(y, PTOP + 7, height - 7),
+            py = clamp(y, RUSH_TOP + 7, height - 7),
             angle = Math.atan2(y - py, x - px);
           ctx.save();
           ctx.translate(px, py);
@@ -1623,19 +1623,19 @@
           ctx.restore();
         }
         const paint = window.ArcadeScenery && ArcadeScenery.on.paint;
-        if (paint) ArcadeScenery.air(ctx, state, t, PTOP);
-        const gradient = ctx.createLinearGradient(0, 0, 0, PTOP);
+        if (paint) ArcadeScenery.air(ctx, state, t, RUSH_TOP);
+        const gradient = ctx.createLinearGradient(0, 0, 0, RUSH_TOP);
         gradient.addColorStop(0, paint ? ArcadeScenery.bar(state, 0) : '#1F6A43');
         gradient.addColorStop(1, paint ? ArcadeScenery.bar(state, 1) : '#2E8A52');
         ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, 100, PTOP);
+        ctx.fillRect(0, 0, 100, RUSH_TOP);
         ctx.fillStyle = 'rgba(255,255,255,.28)';
-        ctx.fillRect(0, PTOP - 0.35, 100, 0.35);
-        const g2 = ctx.createLinearGradient(0, PTOP, 0, PTOP + 3);
+        ctx.fillRect(0, RUSH_TOP - 0.35, 100, 0.35);
+        const g2 = ctx.createLinearGradient(0, RUSH_TOP, 0, RUSH_TOP + 3);
         g2.addColorStop(0, 'rgba(0,50,25,.28)');
         g2.addColorStop(1, 'rgba(0,50,25,0)');
         ctx.fillStyle = g2;
-        ctx.fillRect(0, PTOP, 100, 3);
+        ctx.fillRect(0, RUSH_TOP, 100, 3);
       }
       clock(ctx, state, newLook);
       hearts(ctx, state, newLook);
@@ -1699,7 +1699,7 @@
       state[side] = null;
       if (side === 'aj' && j.mv < 3 && performance.now() - j.t < 260 && !state.over && ARC.paintrush)
         (() => {
-          const m = pcam(state);
+          const m = rushCamera(state);
           ARC.paintrush.fire(state, state.me, m.ix(j.x0), m.iy(j.y0) + 3, true);
         })();
     };

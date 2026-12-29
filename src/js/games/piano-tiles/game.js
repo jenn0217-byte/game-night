@@ -1,5 +1,5 @@
 /* Piano Tiles */
-const PT_SONG = [
+const PIANO_SONG = [
   0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0, 4, 4, 3, 3, 2, 2, 1, 4, 4, 3, 3, 2, 2, 1, 0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2,
   1, 1, 0,
 ]; // an original-ish nursery tune, as scale steps
@@ -8,7 +8,7 @@ arcDefine('piano', {
   blurb: 'Tap the dark tiles in order. Don’t tap an empty lane.',
   c1: '#2A2F42',
   c2: '#0D0F18',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#1E2233',
     '<rect x="6" y="6" width="6" height="26" fill="#fff"/><rect x="13" y="6" width="6" height="26" fill="#fff"/><rect x="20" y="6" width="6" height="26" fill="#fff"/><rect x="27" y="6" width="5" height="26" fill="#fff"/><rect x="13" y="8" width="6" height="11" fill="#1E2233"/><rect x="27" y="18" width="5" height="11" fill="#1E2233"/>',
   ),

@@ -1,5 +1,5 @@
 /* Retro Soccer: teams, kick-off and what a finger does */
-const mkTeam = (state, t, kit, names, str) =>
+const makeTeam = (state, t, kit, names, str) =>
   FORM.map((f, i) => ({
     i: t * 11 + i,
     t,
@@ -48,7 +48,7 @@ Z.init = function (state) {
   state.tk = null;
   state.hum = state.live || (state.tv && cfg.mode === 'vs') ? [1, 1] : [1, 0];
   state.me = state.live && cfg.role === 'guest' ? 1 : 0;
-  state.wx = state.live && cfg.role === 'guest' ? null : wxPick(cfg.wx);
+  state.wx = state.live && cfg.role === 'guest' ? null : pickWeather(cfg.wx);
   state.cards = [0, 0];
   state.stat = { sh: [0, 0], ot: [0, 0], tk: [0, 0] };
   state.pens = null;
@@ -60,9 +60,9 @@ Z.init = function (state) {
     }
     return a;
   };
-  const nm = sh(NM, state.rnd);
-  state.P = mkTeam(state, 0, KITS[my.kit], nm.slice(0, 11), my.str || 3).concat(
-    mkTeam(state, 1, KITS[club.kit], nm.slice(11, 22), club.str || 3),
+  const shuffledNames = sh(NM, state.rnd);
+  state.P = makeTeam(state, 0, KITS[my.kit], shuffledNames.slice(0, 11), my.str || 3).concat(
+    makeTeam(state, 1, KITS[club.kit], shuffledNames.slice(11, 22), club.str || 3),
   );
   if (cfg.myNames)
     cfg.myNames.forEach((myName, i) => {
@@ -203,7 +203,7 @@ Z.up = function (state, p) {
   if (state.net && state.net.role === 'guest') return this.gEv(state, 'u', b);
   this.hIn(state, state.me, 'u', b, performance.now() / 1000);
 };
-const PAUSE_X = W => Math.round(W * 0.5) + 60;
+const pauseX = W => Math.round(W * 0.5) + 60;
 /*
  * one handler for both phones (and the TV pads): t = which team is touching, b = point in screen
  * pixels, rt = that phone's clock
@@ -216,7 +216,7 @@ Z.fingerIn = function (state, t, k, finger, rt, wp) {
       state.paused = 0;
       return;
     }
-    if (!state.live && !state.tv && finger.by < 24 && Math.abs(finger.bx - PAUSE_X(wrap)) < 22 && state.ph !== 'ft') {
+    if (!state.live && !state.tv && finger.by < 24 && Math.abs(finger.bx - pauseX(wrap)) < 22 && state.ph !== 'ft') {
       state.paused = 1;
       return;
     }
@@ -294,7 +294,7 @@ Z.hasBall = (state, t) => {
   const o = state.ball.o;
   return o >= 0 && state.P[o].t === t;
 };
-const wdir = (dx, dy) => {
+const walkDirection = (dx, dy) => {
   const x = dx,
     y = dy / SQ,
     l = hyp(x, y) || 1;

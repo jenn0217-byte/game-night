@@ -1,8 +1,8 @@
 /* Mini Golf: draws the course */
 /* par from the shortest tile path between tee and cup */
-const mgPar = h => {
+const golfPar = h => {
   if (h._par) return h._par;
-  const grid = mgGeo(h),
+  const grid = golfHoleGeometry(h),
     ok = new Set(grid.polys.filter(o => !'xW'.includes(o.ch)).map(options => options.c + ',' + options.r)),
     t = [Math.floor(h.tee[0]), Math.floor(h.tee[1])],
     e = Math.floor(h.cup[0]) + ',' + Math.floor(h.cup[1]);
@@ -39,25 +39,25 @@ const mgPar = h => {
   return (h._par = Math.max(2, Math.min(5, 2 + Math.floor(shapeIndex / 4) + (busy >= 3 ? 1 : 0))));
 };
 /* the plate at the top: HOLE n/N · PAR p · STROKES s */
-function mgPlate(ctx, game, state) {
+function golfPlate(ctx, game, state) {
   if (state.intro || !game.holes) return;
-  const holeCount = mgN(game),
+  const holeCount = golfHolesIn(game),
     hi = Math.min(state.hole, holeCount - 1),
-    h = mgHole(game.holes[hi]),
-    par = mgPar(h),
-    r = mgRun(game, me),
+    h = golfHole(game.holes[hi]),
+    par = golfPar(h),
+    r = currentGolfRun(game, me),
     mine = r && r.hole === hi ? r.n || 0 : (((game.card && game.card[me]) || [])[hi] ?? 0);
   const txt = `HOLE ${hi + 1}/${holeCount}`,
-    L = mgUi('plate|' + txt + '|' + par + '|' + mine, 52, 9.6, ctx => {
+    L = golfUi('plate|' + txt + '|' + par + '|' + mine, 52, 9.6, ctx => {
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,.28)';
-      rrect(ctx, 0.4, 1.1, 51.2, 8.1, 4);
+      roundedRect(ctx, 0.4, 1.1, 51.2, 8.1, 4);
       ctx.fill();
       const gradient = ctx.createLinearGradient(0, 0, 0, 9);
       gradient.addColorStop(0, '#2d2a5c');
       gradient.addColorStop(1, '#1b1938');
       ctx.fillStyle = gradient;
-      rrect(ctx, 0.4, 0.4, 51.2, 8.1, 4);
+      roundedRect(ctx, 0.4, 0.4, 51.2, 8.1, 4);
       ctx.fill();
       ctx.strokeStyle = '#FFD447';
       ctx.lineWidth = 0.55;
@@ -89,14 +89,14 @@ function mgPlate(ctx, game, state) {
     });
   ctx.drawImage(L.cv, 24, 18.2, 52, 9.6);
 }
-const mgThOf = game => (MGTH[game && game.th] ? game.th : 'classic');
+const golfThemeOf = game => (GOLF_THEMES[game && game.th] ? game.th : 'classic');
 /* the floor pattern, world-anchored: one 4 x 4 tile image per theme, scaled by the camera */
-const MGPAT = {};
-function mgFloorTheme(ctx, th, height, toX, toY, scale, hid) {
-  const T = MGTH[th];
+const golfPatterns = {};
+function golfFloorTheme(ctx, th, height, toX, toY, scale, hid) {
+  const T = GOLF_THEMES[th];
   if (!T || !T.tile) return false;
   const k = 'bgth|' + th + '|' + height.toFixed(1),
-    distance = mgUi(k, 100, height, ctx => {
+    distance = golfUi(k, 100, height, ctx => {
       const gradient = ctx.createRadialGradient(
         50,
         height * 0.47,
@@ -111,7 +111,7 @@ function mgFloorTheme(ctx, th, height, toX, toY, scale, hid) {
       ctx.fillRect(0, 0, 100, height);
     });
   ctx.drawImage(distance.cv, 0, 0, 100, height);
-  let P = MGPAT[th];
+  let P = golfPatterns[th];
   if (!P) {
     const N = 512,
       canvas = document.createElement('canvas');
@@ -119,9 +119,9 @@ function mgFloorTheme(ctx, th, height, toX, toY, scale, hid) {
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.scale(N / 4, N / 4);
-      T.tile(ctx, mgRand(th.length * 7 + 3));
+      T.tile(ctx, golfRandom(th.length * 7 + 3));
     }
-    P = MGPAT[th] = { cv: canvas, pat: null };
+    P = golfPatterns[th] = { cv: canvas, pat: null };
   }
   attempt(() => {
     if (!P.pat) P.pat = ctx.createPattern(P.cv, 'repeat');
@@ -148,15 +148,15 @@ function mgFloorTheme(ctx, th, height, toX, toY, scale, hid) {
 /* drawing caches */
 
 /* things that move every frame: streams, waterfalls, movers, black holes, wormholes, splashes */
-function mgDrawDyn(ctx, h, grid, time, toX, toY, size, th, state, THREE) {
+function golfDrawMoving(ctx, h, grid, time, toX, toY, size, th, state, THREE) {
   const has = h.mv || grid.polys.some(o => 'UDLRW'.includes(o.ch));
   if (!has && !state.fx) return;
   grid.polys.forEach(options => {
-    const d = MGCUR[options.ch];
+    const d = GOLF_CURRENTS[options.ch];
     if (!d && options.ch !== 'W') return;
     const x0 = toX(options.c),
       y0 = toY(options.r);
-    if (x0 > 100 || y0 > MGCV.H || x0 + size < 0 || y0 + size < 0) return;
+    if (x0 > 100 || y0 > golfCanvas.H || x0 + size < 0 || y0 + size < 0) return;
     ctx.save();
     ctx.beginPath();
     ctx.rect(x0, y0, size, size);
@@ -258,7 +258,7 @@ function mgDrawDyn(ctx, h, grid, time, toX, toY, size, th, state, THREE) {
       });
       continue;
     }
-    const place = mgMvPos(mover, time),
+    const place = golfMoverPosition(mover, time),
       x = toX(place.x),
       y = toY(place.y),
       r = mover.r * size;
@@ -430,8 +430,8 @@ function mgDrawDyn(ctx, h, grid, time, toX, toY, size, th, state, THREE) {
     }
   }
 }
-const MGC = { layers: new Map(), ui: new Map(), uiKey: '' };
-function mgCache(layers, key, make, max) {
+const golfDrawCache = { layers: new Map(), ui: new Map(), uiKey: '' };
+function golfCache(layers, key, make, max) {
   let v = layers.get(key);
   if (v) return v;
   v = make();
@@ -443,14 +443,14 @@ function mgCache(layers, key, make, max) {
  * the course image: green, slopes, seams, walls and their shadows, fixed obstacles, bumpers, the cup.
  * Built once per hole and pixel density.
  */
-function mgLayer(h, ppt, themeKey) {
-  themeKey = MGTH[themeKey] ? themeKey : 'classic';
-  const T = MGTH[themeKey];
-  return mgCache(
-    MGC.layers,
+function golfCourseLayer(h, ppt, themeKey) {
+  themeKey = GOLF_THEMES[themeKey] ? themeKey : 'classic';
+  const T = GOLF_THEMES[themeKey];
+  return golfCache(
+    golfDrawCache.layers,
     h.id + ':' + ppt + ':' + themeKey,
     () => {
-      const grid = mgGeo(h),
+      const grid = golfHoleGeometry(h),
         margin = 0.6,
         W = grid.cols + 2 * margin,
         H = grid.rows + 2 * margin,
@@ -478,7 +478,7 @@ function mgLayer(h, ppt, themeKey) {
       w.translate(margin, margin);
       w.lineJoin = 'miter';
       w.miterLimit = 2.2;
-      w.lineWidth = MG.WALL * 2;
+      w.lineWidth = GOLF_PHYSICS.WALL * 2;
       w.strokeStyle = '#fff';
       grid.loops.forEach(loop => {
         w.beginPath();
@@ -501,19 +501,19 @@ function mgLayer(h, ppt, themeKey) {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         return canvas;
       };
-      ctx.fillStyle = T.turf || MG.GREEN;
+      ctx.fillStyle = T.turf || GOLF_PHYSICS.GREEN;
       course(ctx);
       ctx.fill();
       if (T.turfTex) {
         ctx.save();
         course(ctx);
         ctx.clip();
-        T.turfTex(ctx, grid, mgRand(h.id.charCodeAt(0) * 7 + h.id.charCodeAt(1)));
+        T.turfTex(ctx, grid, golfRandom(h.id.charCodeAt(0) * 7 + h.id.charCodeAt(1)));
         ctx.restore();
       }
       /* slopes: darker toward the arrow; slopes falling north are lit (light green) */
       grid.polys.forEach(options => {
-        const direction = MGDIR[options.ch];
+        const direction = GOLF_DIRECTIONS[options.ch];
         if (!direction) return;
         const x0 = options.c + 0.5 - direction[0] * 0.5,
           y0 = options.r + 0.5 - direction[1] * 0.5,
@@ -522,12 +522,12 @@ function mgLayer(h, ppt, themeKey) {
           gradient = ctx.createLinearGradient(x0, y0, x1, y1);
         if (T.turf) {
           if (options.ch === 'u' || options.ch === 'l') {
-            gradient.addColorStop(0, mgShade(T.turf, 1.25));
-            gradient.addColorStop(1, mgShade(T.turf, 1.17));
+            gradient.addColorStop(0, golfShade(T.turf, 1.25));
+            gradient.addColorStop(1, golfShade(T.turf, 1.17));
           } else {
-            gradient.addColorStop(0, mgShade(T.turf, 0.76));
-            gradient.addColorStop(0.85, mgShade(T.turf, 0.62));
-            gradient.addColorStop(1, mgShade(T.turf, 0.65));
+            gradient.addColorStop(0, golfShade(T.turf, 0.76));
+            gradient.addColorStop(0.85, golfShade(T.turf, 0.62));
+            gradient.addColorStop(1, golfShade(T.turf, 0.65));
           }
         } else if (options.ch === 'u' || options.ch === 'l') {
           gradient.addColorStop(0, 'rgb(1,182,47)');
@@ -574,7 +574,7 @@ function mgLayer(h, ppt, themeKey) {
       ctx.restore();
       /* hazards and streams */
       {
-        const random = mgRand(h.id.length * 31 + 7);
+        const random = golfRandom(h.id.length * 31 + 7);
         grid.polys.forEach(options => {
           if (!'xWUDLR'.includes(options.ch)) return;
           const x = options.c,
@@ -740,7 +740,7 @@ function mgLayer(h, ppt, themeKey) {
             ctx.fill();
           } else {
             ctx.lineCap = 'round';
-            ctx.lineWidth = MG.STK * 2;
+            ctx.lineWidth = GOLF_PHYSICS.STK * 2;
             ctx.beginPath();
             ctx.moveTo(options.P[0][0], options.P[0][1]);
             ctx.lineTo(options.P[1][0], options.P[1][1]);
@@ -796,16 +796,16 @@ function mgLayer(h, ppt, themeKey) {
       {
         const [x, y] = h.cup;
         if (T.cupRim) {
-          circ(ctx, x, y, MG.CUP * 1.45, 'rgba(255,255,255,.9)');
-          circ(ctx, x, y + 0.012, MG.CUP * 1.08, '#2a2a2e');
+          circ(ctx, x, y, GOLF_PHYSICS.CUP * 1.45, 'rgba(255,255,255,.9)');
+          circ(ctx, x, y + 0.012, GOLF_PHYSICS.CUP * 1.08, '#2a2a2e');
         }
-        circ(ctx, x, y, MG.CUP, '#0B0B0C');
-        const gradient = ctx.createRadialGradient(x + 0.02, y + 0.025, 0, x, y, MG.CUP);
+        circ(ctx, x, y, GOLF_PHYSICS.CUP, '#0B0B0C');
+        const gradient = ctx.createRadialGradient(x + 0.02, y + 0.025, 0, x, y, GOLF_PHYSICS.CUP);
         gradient.addColorStop(0, 'rgba(70,70,74,.55)');
         gradient.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(x, y, MG.CUP, 0, 7);
+        ctx.arc(x, y, GOLF_PHYSICS.CUP, 0, 7);
         ctx.fill();
       }
       return { cv: canvas, M: margin };

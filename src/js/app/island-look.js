@@ -207,7 +207,7 @@ window.islandCardStyle = `
         transform: none;
       }
     }
-    /* stick knob in Lavi Ink (was purple), A pink, B soft green kept */
+    /* stick knob in Lavi Ink, A pink, B soft green kept */
     .joy b {
       background: #2a2d3a !important;
       box-shadow: 0 5px 0 #111318 !important;

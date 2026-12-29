@@ -10,7 +10,7 @@
   const firebaseTools = () => window.firebaseTools || {},
     DOMAIN = () => firebaseTools().projectId + '.firebaseapp.com',
     KEY = 'lavi-acct';
-  const AUTH = p =>
+  const authService = p =>
     (firebaseTools().emuAuth
       ? firebaseTools().emuAuth + '/identitytoolkit.googleapis.com'
       : 'https://identitytoolkit.googleapis.com') +
@@ -40,7 +40,7 @@
     off: 'Accounts aren’t switched on yet.',
     other: 'That didn’t work. Try again.',
   };
-  class AcctError extends Error {
+  class AccountError extends Error {
     constructor(code) {
       super(SAY[code] || SAY.other);
       this.code = code;
@@ -59,14 +59,14 @@
     try {
       game = await fetch(url, opt);
     } catch (_) {
-      throw new AcctError('offline');
+      throw new AccountError('offline');
     }
     if (game.status === 404 && opt.missing) return null;
     const j = await game.json().catch(() => ({}));
     if (game.ok) return j;
     const msg = String((j.error && (j.error.message || j.error.status || j.error)) || game.status),
       hit = CODES.find(c => c[0].test(msg));
-    throw Object.assign(new AcctError(hit ? hit[1] : 'other'), { detail: msg });
+    throw Object.assign(new AccountError(hit ? hit[1] : 'other'), { detail: msg });
   }
   const post = (url, body) =>
     call(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -132,19 +132,19 @@
   /* person = { pkey, name }: the secret key of the player's saved record */
   async function create(u, pass, person) {
     const bad = nameProblem(u) || passProblem(pass);
-    if (bad) throw Object.assign(new AcctError('other'), { message: bad });
-    if (await taken(u)) throw new AcctError('taken');
+    if (bad) throw Object.assign(new AccountError('other'), { message: bad });
+    if (await taken(u)) throw new AccountError('taken');
     const s = session(
       u,
-      await post(AUTH('accounts:signUp'), { email: mail(u), password: pass, returnSecureToken: true }),
+      await post(authService('accounts:signUp'), { email: mail(u), password: pass, returnSecureToken: true }),
     );
     await claim(s, person);
     return s;
   }
   /* returns { u, uid, token, pkey }; pkey is null if making the account was cut off half way, and finish completes it */
   async function login(u, pass) {
-    if (nameProblem(u) || !pass) throw new AcctError('wrong');
-    const j = await post(AUTH('accounts:signInWithPassword'), {
+    if (nameProblem(u) || !pass) throw new AccountError('wrong');
+    const j = await post(authService('accounts:signInWithPassword'), {
       email: mail(u),
       password: pass,
       returnSecureToken: true,
@@ -163,21 +163,25 @@
   async function changePassword(old, next) {
     const s = saved(),
       bad = passProblem(next);
-    if (!s) throw new AcctError('wrong');
-    if (bad) throw new AcctError('weak');
-    const j = await post(AUTH('accounts:signInWithPassword'), {
+    if (!s) throw new AccountError('wrong');
+    if (bad) throw new AccountError('weak');
+    const j = await post(authService('accounts:signInWithPassword'), {
       email: mail(s.u),
       password: old,
       returnSecureToken: true,
     });
-    session(s.u, await post(AUTH('accounts:update'), { idToken: j.idToken, password: next, returnSecureToken: true }));
+    session(
+      s.u,
+      await post(authService('accounts:update'), { idToken: j.idToken, password: next, returnSecureToken: true }),
+    );
   }
 
   /* Friends: ask by name, the other person says yes */
   async function find(u) {
     const to = await read('unames/' + clean(u));
-    if (!to) throw Object.assign(new AcctError('other'), { message: 'Nobody has that name. Check how they spell it.' });
-    if (to.uid === saved().uid) throw Object.assign(new AcctError('other'), { message: 'That’s you.' });
+    if (!to)
+      throw Object.assign(new AccountError('other'), { message: 'Nobody has that name. Check how they spell it.' });
+    if (to.uid === saved().uid) throw Object.assign(new AccountError('other'), { message: 'That’s you.' });
     return to;
   }
   async function ask(u, note) {

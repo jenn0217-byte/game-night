@@ -4,21 +4,21 @@
  * s=1/(1+(200-y)/D); the horizon sits above the screen so the lane fills ~70% of the height with the
  * pins big at the top
  */
-const BW = { D: 96, A: 100 / 46, H: 175, hz: -0.228, BY: 188 };
-const bwS = y => 1 / (1 + (200 - y) / BW.D);
-const bwYh = () => BW.hz * BW.H;
-const bwP = (x, y, h) => {
-  const s = bwS(y),
-    yh = bwYh();
-  return [50 + (x - 30) * BW.A * s, yh + (BW.H - yh) * s - (h || 0) * BW.A * s, s];
+const bowlingLane = { D: 96, A: 100 / 46, H: 175, hz: -0.228, BY: 188 };
+const laneScale = y => 1 / (1 + (200 - y) / bowlingLane.D);
+const horizonOffset = () => bowlingLane.hz * bowlingLane.H;
+const lanePoint = (x, y, h) => {
+  const s = laneScale(y),
+    yh = horizonOffset();
+  return [50 + (x - 30) * bowlingLane.A * s, yh + (bowlingLane.H - yh) * s - (h || 0) * bowlingLane.A * s, s];
 };
-const bwInv = (sx, sy) => {
-  const yh = bwYh(),
-    s = Math.max(0.05, (sy - yh) / (BW.H - yh));
-  return [30 + (sx - 50) / (BW.A * s), 200 - BW.D * (1 / s - 1)];
+const laneUnproject = (sx, sy) => {
+  const yh = horizonOffset(),
+    s = Math.max(0.05, (sy - yh) / (bowlingLane.H - yh));
+  return [30 + (sx - 50) / (bowlingLane.A * s), 200 - bowlingLane.D * (1 / s - 1)];
 };
-const bwEase = u => 1 - (1 - u) * (1 - u) * (1 - u);
-function bwLayer(wp, hp, units) {
+const laneEase = u => 1 - (1 - u) * (1 - u) * (1 - u);
+function makeLayer(wp, hp, units) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, wp);
   canvas.height = Math.max(1, hp);
@@ -30,16 +30,16 @@ function bwLayer(wp, hp, units) {
 function bowlTex(pixels, dim) {
   const W = 60,
     Y0 = -70,
-    HH = 270,
+    wideHeight = 270,
     canvas = document.createElement('canvas');
   canvas.width = W * pixels;
-  canvas.height = HH * pixels;
+  canvas.height = wideHeight * pixels;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
   ctx.scale(pixels, pixels);
   ctx.translate(0, -Y0);
   let sd = dim ? 29 : 11;
-  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const randomInt = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   let gradient = ctx.createLinearGradient(0, 0, 3, 0);
   gradient.addColorStop(0, '#2B1A10');
   gradient.addColorStop(1, '#5A3820');
@@ -79,24 +79,26 @@ function bowlTex(pixels, dim) {
   for (let i = 0; i < 39; i++) {
     const x = BOARD(i),
       w = 40 / 39,
-      tone = rnd();
+      tone = randomInt();
     ctx.fillStyle = `hsl(${31 + tone * 7},${58 + tone * 12}%,${66 + tone * 10}%)`;
     ctx.fillRect(x, 0, w + 0.02, 200);
     for (let k = 0; k < 10; k++) {
-      const gx = x + rnd() * w,
-        y0 = rnd() * 200,
-        len = 14 + rnd() * 60;
+      const gx = x + randomInt() * w,
+        y0 = randomInt() * 200,
+        len = 14 + randomInt() * 60;
       ctx.strokeStyle =
-        rnd() < 0.6 ? `rgba(140,80,30,${0.12 + rnd() * 0.14})` : `rgba(255,245,220,${0.1 + rnd() * 0.14})`;
-      ctx.lineWidth = 0.06 + rnd() * 0.12;
+        randomInt() < 0.6
+          ? `rgba(140,80,30,${0.12 + randomInt() * 0.14})`
+          : `rgba(255,245,220,${0.1 + randomInt() * 0.14})`;
+      ctx.lineWidth = 0.06 + randomInt() * 0.12;
       ctx.beginPath();
       ctx.moveTo(gx, y0);
       for (let y = y0; y < y0 + len; y += 4) ctx.lineTo(gx + Math.sin(y * 0.15 + k) * 0.1, y);
       ctx.stroke();
     }
-    let y = rnd() * 30;
+    let y = randomInt() * 30;
     while (y < 200) {
-      y += 25 + rnd() * 55;
+      y += 25 + randomInt() * 55;
       ctx.fillStyle = 'rgba(90,50,20,.25)';
       ctx.fillRect(x, y, w, 0.08);
     }
@@ -162,10 +164,10 @@ function bowlTex(pixels, dim) {
 }
 /* the whole static scene, painted once per size */
 function bowlScene(wp, hp) {
-  const [cv, ctx] = bwLayer(wp, hp, 100);
+  const [cv, ctx] = makeLayer(wp, hp, 100);
   if (!ctx) return cv;
   const k = wp / 100,
-    height = BW.H,
+    height = bowlingLane.H,
     pixels = Math.min(12, Math.max(4, Math.round(k * 1.4)));
   ctx.fillStyle = '#17121A';
   ctx.fillRect(0, 0, 100, height);
@@ -174,11 +176,11 @@ function bowlScene(wp, hp) {
     for (let i = 0; i < N; i++) {
       const y0 = -70 + (270 * i) / N,
         y1 = -70 + (270 * (i + 1)) / N,
-        a = bwP(off, y0),
-        b = bwP(off, y1),
-        sm = bwS((y0 + y1) / 2),
-        w = 60 * BW.A * sm;
-      const x = 50 + (off - 60) * BW.A * sm;
+        a = lanePoint(off, y0),
+        b = lanePoint(off, y1),
+        sm = laneScale((y0 + y1) / 2),
+        w = 60 * bowlingLane.A * sm;
+      const x = 50 + (off - 60) * bowlingLane.A * sm;
       if (x > 100 || x + w < 0 || b[1] < 0) continue;
       ctx.drawImage(tex, 0, (y0 + 70) * pixels, 60 * pixels, (y1 - y0) * pixels, x, a[1], w, b[1] - a[1] + 0.06);
     }
@@ -196,10 +198,10 @@ function bowlScene(wp, hp) {
   ctx.fillRect(0, 0, 100, height);
   /* overhead light reflections on the polished lane */
   ctx.save();
-  const L0 = bwP(10, 0),
-    L1 = bwP(50, 0),
-    R0 = bwP(10, 200),
-    R1 = bwP(50, 200);
+  const L0 = lanePoint(10, 0),
+    L1 = lanePoint(50, 0),
+    R0 = lanePoint(10, 200),
+    R1 = lanePoint(50, 200);
   ctx.beginPath();
   ctx.moveTo(L0[0], L0[1]);
   ctx.lineTo(L1[0], L1[1]);
@@ -208,15 +210,15 @@ function bowlScene(wp, hp) {
   ctx.closePath();
   ctx.clip();
   for (const y of [40, 80, 125, 170]) {
-    const p = bwP(30, y),
-      r = 12 * BW.A * p[2];
+    const p = lanePoint(30, y),
+      r = 12 * bowlingLane.A * p[2];
     const gradient = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 1.8);
     gradient.addColorStop(0, 'rgba(255,250,235,.2)');
     gradient.addColorStop(1, 'rgba(255,250,235,0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(p[0] - r * 2, p[1] - r * 2, r * 4, r * 4);
   }
-  gradient = ctx.createLinearGradient(0, bwP(30, 0)[1], 0, bwP(30, 90)[1]);
+  gradient = ctx.createLinearGradient(0, lanePoint(30, 0)[1], 0, lanePoint(30, 90)[1]);
   gradient.addColorStop(0, 'rgba(30,18,10,.35)');
   gradient.addColorStop(1, 'rgba(30,18,10,0)');
   ctx.fillStyle = gradient;
@@ -224,15 +226,15 @@ function bowlScene(wp, hp) {
   ctx.restore();
   /* masking unit / pinsetter above the pins */
   const top = 12.4,
-    bottom = Math.max(bwP(30, -70)[1] - 1, top + 9);
+    bottom = Math.max(lanePoint(30, -70)[1] - 1, top + 9);
   gradient = ctx.createLinearGradient(0, top, 0, bottom);
   gradient.addColorStop(0, '#2C2338');
   gradient.addColorStop(1, '#120E18');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, top, 100, bottom - top);
   for (const off of [-30, 30, 90]) {
-    const a = bwP(off - 30 + 3, -70),
-      b = bwP(off + 30 - 3, -70);
+    const a = lanePoint(off - 30 + 3, -70),
+      b = lanePoint(off + 30 - 3, -70);
     const x0 = a[0],
       x1 = b[0];
     if (x1 < 0 || x0 > 100) continue;
@@ -240,7 +242,7 @@ function bowlScene(wp, hp) {
     gradient.addColorStop(0, off === 30 ? '#3B2E52' : '#2A2238');
     gradient.addColorStop(1, off === 30 ? '#1E1830' : '#17121F');
     ctx.fillStyle = gradient;
-    rrect(ctx, x0 + 0.3, top + 1, x1 - x0 - 0.6, bottom - top - 1.5, 1.4);
+    roundedRect(ctx, x0 + 0.3, top + 1, x1 - x0 - 0.6, bottom - top - 1.5, 1.4);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.1)';
     ctx.lineWidth = 0.3;
@@ -268,11 +270,11 @@ function bowlScene(wp, hp) {
   ctx.fillRect(0, bottom, 100, 3);
   /* kickbacks: dark side walls of the pin deck */
   for (const sg of [-1, 1]) {
-    const a = bwP(30 + sg * 30, -70),
-      b = bwP(30 + sg * 30, 50),
+    const a = lanePoint(30 + sg * 30, -70),
+      b = lanePoint(30 + sg * 30, 50),
       hh = 11;
-    const p1 = bwP(30 + sg * 30, -70, hh),
-      p2 = bwP(30 + sg * 30, 50, hh);
+    const p1 = lanePoint(30 + sg * 30, -70, hh),
+      p2 = lanePoint(30 + sg * 30, 50, hh);
     ctx.fillStyle = '#24192C';
     ctx.beginPath();
     ctx.moveTo(a[0], a[1]);
@@ -291,9 +293,9 @@ function bowlScene(wp, hp) {
   return cv;
 }
 /* pin sprite (upright, base at the bottom centre) and its lane reflection, both baked once */
-let BWPIN = null;
+let pinSprites = null;
 function bowlPinSprites() {
-  if (BWPIN) return BWPIN;
+  if (pinSprites) return pinSprites;
   const unit = 14,
     W = 6 * unit,
     Hh = 15.6 * unit,
@@ -345,14 +347,14 @@ function bowlPinSprites() {
       ctx.restore();
       return canvas;
     };
-  BWPIN = { up: mk(false), refl: mk(true), U: unit };
-  return BWPIN;
+  pinSprites = { up: mk(false), refl: mk(true), U: unit };
+  return pinSprites;
 }
 /*
  * upright pin, base at (x,y) screen, sc = screen units per lane unit; tilt rotates about the base, k
  * = how far it has fallen (foreshortens)
  */
-function bowlPinS(ctx, x, y, sc, tilt, a, k) {
+function drawBowlPin(ctx, x, y, sc, tilt, a, k) {
   const state = bowlPinSprites(),
     w = 6 * sc,
     h = 15.6 * sc;
@@ -364,7 +366,7 @@ function bowlPinS(ctx, x, y, sc, tilt, a, k) {
   ctx.drawImage(state.up, -w / 2, -h, w, h);
   ctx.restore();
 }
-function bowlPinRefl(ctx, x, y, sc, tilt, a, k) {
+function bowlPinReflection(ctx, x, y, sc, tilt, a, k) {
   const state = bowlPinSprites(),
     w = 6 * sc,
     h = 15.6 * sc * 0.7;

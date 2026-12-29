@@ -1,27 +1,27 @@
-var KQ_SY = 1,
-  KQ_KS = { k: 1.5, sy: 1 },
-  KQ_TIPT = 0;
-const KQ_SYMAX = 1.62;
+var clueStretch = 1,
+  clueLastScale = { k: 1.5, sy: 1 },
+  clueTipTimer = 0;
+const CLUE_MAX_STRETCH = 1.62;
 /*
  * first guess before any layout (header 62 + player row 76 above the board, bottom bar 96 below), so
  * the board art is built once
  */
-function kqSYest() {
+function guessClueStretch() {
   const v = +Saved.get('gn-clue-sy-' + innerWidth + 'x' + innerHeight);
-  if (v >= 1 && v <= KQ_SYMAX) return v;
+  if (v >= 1 && v <= CLUE_MAX_STRETCH) return v;
   try {
-    return kqFitCalc(innerWidth, innerHeight - 138 - 96).sy;
+    return clueFitMeasure(innerWidth, innerHeight - 138 - 96).sy;
   } catch (_) {
     return 1;
   }
 }
-KQ_SY = kqSYest();
+clueStretch = guessClueStretch();
 addEventListener('resize', () => {
   const game = cur();
-  if (!game || game.type !== 'clue' || route.screen !== 'game') KQ_SY = kqSYest();
+  if (!game || game.type !== 'clue' || route.screen !== 'game') clueStretch = guessClueStretch();
 });
-function kqSYq() {
-  return KQ_SY;
+function clueStretchNow() {
+  return clueStretch;
 }
 /* 1: in Clue a toast is shown in the status pill (one status spot) */
 {
@@ -36,14 +36,14 @@ function kqSYq() {
         document.querySelector('#view .gp-clue .gp-pill')
       ) {
         ui.g.kqTip = { m: String(m), u: Date.now() + 2600 };
-        clearTimeout(KQ_TIPT);
+        clearTimeout(clueTipTimer);
         /*
          * the pill is patched in place (no extra render in the tap / hand-off task); the view draws
          * the same markup until it expires
          */
         const element = document.querySelector('#view .gp-clue .gp-pill');
         if (element) element.innerHTML = '<span class="kqtip">' + esc(ui.g.kqTip.m) + '</span>';
-        KQ_TIPT = setTimeout(() => {
+        clueTipTimer = setTimeout(() => {
           const game = cur();
           if (game && game.type === 'clue' && route.screen === 'game' && ui.g.kqTip) render();
         }, 2650);
@@ -59,16 +59,16 @@ function kqSYq() {
 /* 6: every token in a room gets its own cell of a grid under the plate (sizes are the on-screen token sizes) */
 function clueSpots(game) {
   const out = {},
-    KS = KQ_KS || { k: 1.5, sy: 1 },
+    KS = clueLastScale || { k: 1.5, sy: 1 },
     k = KS.k || 1.5,
     ky = k * (KS.sy || 1),
     own = s => P.some(p => game.who && game.who[p] === s);
   ROOMS.forEach((room, i) => {
     const id = 'r' + i,
-      x = CPAD + room.c * CU,
-      y = CPAD + room.r * CU,
-      w = room.w * CU,
-      h = room.h * CU;
+      x = BOARD_PADDING + room.c * CELL_UNIT,
+      y = BOARD_PADDING + room.r * CELL_UNIT,
+      w = room.w * CELL_UNIT,
+      h = room.h * CELL_UNIT;
     const ps = Object.keys(game.tok)
         .filter(s => game.tok[s] === id)
         .sort(),
@@ -77,7 +77,7 @@ function clueSpots(game) {
         .sort();
     const order = [...ps.filter(own), ...ps.filter(s => !own(s)), ...ws];
     if (!order.length) return;
-    const startTime = y + kqPlq(game, i).bot + 1,
+    const startTime = y + cluePlaque(game, i).bot + 1,
       l = x + 2.5,
       FW = w - 5,
       FH = y + h - 2 - startTime;
@@ -106,18 +106,18 @@ function clueSpots(game) {
   Object.keys(game.tok).forEach(s => {
     const v = game.tok[s];
     if (v[0] === 'x') {
-      const [x, y] = cellXY(v.slice(1));
+      const [x, y] = cellPosition(v.slice(1));
       out[s] = [x, y];
     }
   });
   return out;
 }
-function clueK() {
+function clueBoardScale() {
   const clueSvg = document.getElementById('clue-svg');
   if (!clueSvg) return null;
   const element = clueSvg.parentElement,
-    W = BC * CU + CPAD * 2,
-    H = BR * CU + CPAD * 2;
+    W = BOARD_COLUMNS * CELL_UNIT + BOARD_PADDING * 2,
+    H = BOARD_ROWS * CELL_UNIT + BOARD_PADDING * 2;
   if (element && element.classList.contains('cbw')) {
     const w = parseFloat(element.style.width),
       h = parseFloat(element.style.height);
@@ -134,11 +134,11 @@ function plainClueFit() {
     element = mid && mid.querySelector('.cbw');
   if (!element) return;
   const rect = mid.getBoundingClientRect();
-  const W = BC * CU + CPAD * 2,
-    H = BR * CU + CPAD * 2;
+  const W = BOARD_COLUMNS * CELL_UNIT + BOARD_PADDING * 2,
+    H = BOARD_ROWS * CELL_UNIT + BOARD_PADDING * 2;
   const bot = !!(mid.parentElement && mid.parentElement.querySelector(':scope>.gp-bot')),
-    fit = kqFitCalc(rect.width, rect.height - (bot ? 0 : 96)),
-    sy = Math.abs(fit.sy - KQ_SY) <= 0.03 ? KQ_SY : fit.sy;
+    fit = clueFitMeasure(rect.width, rect.height - (bot ? 0 : 96)),
+    sy = Math.abs(fit.sy - clueStretch) <= 0.03 ? clueStretch : fit.sy;
   mid.boardFit = fit.m;
   {
     const style = mid.style,
@@ -156,9 +156,9 @@ function plainClueFit() {
   }
   element.style.width = Math.floor(W * fit.k) + 'px';
   element.style.height = Math.floor(H * fit.k * sy) + 'px';
-  KQ_KS = { k: fit.k, sy };
-  if (sy !== KQ_SY) {
-    KQ_SY = sy;
+  clueLastScale = { k: fit.k, sy };
+  if (sy !== clueStretch) {
+    clueStretch = sy;
     Saved.set('gn-clue-sy-' + innerWidth + 'x' + innerHeight, String(sy));
     requestAnimationFrame(() => {
       const game = cur();
@@ -166,7 +166,7 @@ function plainClueFit() {
     });
   }
 }
-function kqFitNeed(element) {
+function clueFitNeeded(element) {
   const mid = element.querySelector('.gp-mid'),
     bw = mid && mid.querySelector('.cbw');
   if (!bw) return false;
@@ -180,17 +180,17 @@ function kqFitNeed(element) {
     return true;
   if (document.documentElement.scrollHeight - innerHeight > 0) return true;
   const rect = mid.getBoundingClientRect(),
-    W = BC * CU + CPAD * 2,
-    HH = BR * CU + CPAD * 2,
-    F = kqFitCalc(rect.width, rect.height - (element.querySelector(':scope>.gp-bot') ? 0 : 96)),
-    sy = Math.abs(F.sy - KQ_SY) <= 0.03 ? KQ_SY : F.sy;
+    W = BOARD_COLUMNS * CELL_UNIT + BOARD_PADDING * 2,
+    wideHeight = BOARD_ROWS * CELL_UNIT + BOARD_PADDING * 2,
+    F = clueFitMeasure(rect.width, rect.height - (element.querySelector(':scope>.gp-bot') ? 0 : 96)),
+    sy = Math.abs(F.sy - clueStretch) <= 0.03 ? clueStretch : F.sy;
   return (
     Math.abs(Math.floor(W * F.k) - parseFloat(bw.style.width || 0)) > 1.5 ||
-    Math.abs(Math.floor(HH * F.k * sy) - parseFloat(bw.style.height || 0)) > 1.5 ||
+    Math.abs(Math.floor(wideHeight * F.k * sy) - parseFloat(bw.style.height || 0)) > 1.5 ||
     mid.boardFit !== F.m
   );
 }
-function kqFitKeep(element) {
+function keepClueFit(element) {
   const mid = element.querySelector(':scope>.gp-mid'),
     box = mid && mid.querySelector(':scope>.cbw');
   if (!box || !box.style.width || !box.style.height || !mid.boardFit) return false;
@@ -220,55 +220,55 @@ function kqFitKeep(element) {
   );
 }
 
-var KQ_VT = 2000,
-  KQ_OPEN = 600,
-  KQ_FSU = 0;
+var CLUE_VIEW_MS = 2000,
+  CLUE_OPEN_MS = 600,
+  clueFontSize = 0;
 /* Rooms: a door within the roll. Hall: exactly the roll, no square twice, no pawn squares. */
-const KQ_RC = new Map();
-function kqReach(pos, roll, blocked) {
+const clueReachCache = new Map();
+function roomsInReach(pos, roll, blocked) {
   roll = Math.max(1, Math.min(12, roll | 0));
   const bk = [...blocked].sort().join(','),
     key = pos + '|' + roll + '|' + bk;
-  const hit = KQ_RC.get(key);
+  const hit = clueReachCache.get(key);
   if (hit) return hit;
   const rooms = new Set(),
     cells = new Set(),
-    vis = new Uint8Array(BR * BC);
+    vis = new Uint8Array(BOARD_ROWS * BOARD_COLUMNS);
   let cur = -1;
   const DI =
-    kqReach.DI ||
-    (kqReach.DI = (() => {
+    roomsInReach.DI ||
+    (roomsInReach.DI = (() => {
       const a = [];
       for (const k in DOORS) {
         const [r, c] = k.split('_').map(Number);
-        a[r * BC + c] = DOORS[k];
+        a[r * BOARD_COLUMNS + c] = DOORS[k];
       }
       return a;
     })());
-  const free = i => !blocked.has('x' + ((i / BC) | 0) + '_' + (i % BC));
+  const free = i => !blocked.has('x' + ((i / BOARD_COLUMNS) | 0) + '_' + (i % BOARD_COLUMNS));
   const dfs = (i, u) => {
     const d = DI[i];
     if (d) for (const ri of d) if (ri !== cur && u + 1 <= roll) rooms.add(ri);
     if (u === roll) {
-      cells.add(((i / BC) | 0) + '_' + (i % BC));
+      cells.add(((i / BOARD_COLUMNS) | 0) + '_' + (i % BOARD_COLUMNS));
       return;
     }
     vis[i] = 1;
-    const r = (i / BC) | 0,
-      c = i % BC;
+    const r = (i / BOARD_COLUMNS) | 0,
+      c = i % BOARD_COLUMNS;
     if (r > 0) {
-      const j = i - BC;
+      const j = i - BOARD_COLUMNS;
       if (HALL[j] && !vis[j] && free(j)) dfs(j, u + 1);
     }
-    if (r < BR - 1) {
-      const j = i + BC;
+    if (r < BOARD_ROWS - 1) {
+      const j = i + BOARD_COLUMNS;
       if (HALL[j] && !vis[j] && free(j)) dfs(j, u + 1);
     }
     if (c > 0) {
       const j = i - 1;
       if (HALL[j] && !vis[j] && free(j)) dfs(j, u + 1);
     }
-    if (c < BC - 1) {
+    if (c < BOARD_COLUMNS - 1) {
       const j = i + 1;
       if (HALL[j] && !vis[j] && free(j)) dfs(j, u + 1);
     }
@@ -277,19 +277,19 @@ function kqReach(pos, roll, blocked) {
   if (pos[0] === 'r') {
     cur = +pos.slice(1);
     ROOMS[cur].doors.forEach(([r, c]) => {
-      const i = r * BC + c;
+      const i = r * BOARD_COLUMNS + c;
       if (free(i)) dfs(i, 1);
     });
   } else {
     const [r, c] = pos.slice(1).split('_').map(Number);
-    dfs(r * BC + c, 0);
+    dfs(r * BOARD_COLUMNS + c, 0);
   }
   const out = { cells, rooms };
-  if (KQ_RC.size > 40) KQ_RC.clear();
-  KQ_RC.set(key, out);
+  if (clueReachCache.size > 40) clueReachCache.clear();
+  clueReachCache.set(key, out);
   return out;
 }
-function kqPickLoad(game) {
+function loadCluePicks(game) {
   try {
     const v = JSON.parse(Visit.get('gn-clue-pick-' + game.id + '-' + me) || 'null');
     if (v && v.t === (game.turns || 0) && game.phase === 'suggest' && game.turn === me)
@@ -299,7 +299,7 @@ function kqPickLoad(game) {
   }
   return {};
 }
-function kqPickSave(game) {
+function saveCluePicks(game) {
   attempt(() => {
     const pick = ui.g.pick || {};
     Visit.set(
@@ -313,7 +313,7 @@ G.clue.resume = true;
  * HUD faces. "Our characters": the face shows a mood for 2.6 s after a beat; classic pawns hop.
  * Presence dot on the other face.
  */
-function kqBeat(game) {
+function clueBeat(game) {
   const L = (game.log || [])[0],
     A = (game.accs || [])[(game.accs || []).length - 1];
   let b = null;
@@ -323,8 +323,8 @@ function kqBeat(game) {
   const age = Date.now() - b.at;
   return age >= 0 && age < 2600 ? b : null;
 }
-function kqMood(game, p) {
-  const b = kqBeat(game);
+function clueMood(game, p) {
+  const b = clueBeat(game);
   if (!b) return null;
   if (b.kind === 'solved') return b.by === p ? 'cheer' : 'shocked';
   if (b.kind === 'wrong') return b.by === p ? 'cry' : 'smug';
@@ -332,8 +332,8 @@ function kqMood(game, p) {
   if (b.kind === 'shown') return b.by === p ? 'happy' : b.from === p ? 'pout' : null;
   return null;
 }
-function kqAv(game, p, pawn) {
-  const m = kqMood(game, p),
+function cluePlayerBadge(game, p, pawn) {
+  const m = clueMood(game, p),
     here =
       p !== me &&
       !practice &&
@@ -352,15 +352,15 @@ function kqAv(game, p, pawn) {
       report(error);
     }
   }
-  return `<span class="cav kqav${m ? ' kqm' : ''}">${kqPawn(SUS_COL[+pawn.slice(1)])}${dot}</span>`;
+  return `<span class="cav kqav${m ? ' kqm' : ''}">${cluePawn(SUS_COL[+pawn.slice(1)])}${dot}</span>`;
 }
-let KQ_MT = 0;
-function kqMoodTimer(game) {
-  clearTimeout(KQ_MT);
-  const b = kqBeat(game);
+let clueMoodTime = 0;
+function clueMoodTimer(game) {
+  clearTimeout(clueMoodTime);
+  const b = clueBeat(game);
   if (!b) return;
   const left = 2650 - (Date.now() - b.at);
-  KQ_MT = setTimeout(
+  clueMoodTime = setTimeout(
     () => {
       const gameState = cur();
       if (gameState && gameState.id === game.id && route.screen === 'game' && !drag) render();
@@ -369,7 +369,7 @@ function kqMoodTimer(game) {
   );
 }
 /* a locked control answers */
-function kqShake(el) {
+function clueShake(el) {
   try {
     if (!el || !el.animate || LESS_MOTION) return;
     el.animate(
@@ -388,14 +388,14 @@ function kqShake(el) {
     report(error);
   }
 }
-function kqLocked(t, msg) {
+function showClueLocked(t, msg) {
   playEffect('tok', { pitch: 0.55, vol: 0.5 });
-  kqBuzz(12);
-  kqShake(t);
+  clueVibrate(12);
+  clueShake(t);
   if (msg) toast(msg);
 }
 /* one exit for every sheet close */
-function kqSheetOut(element, from, fin) {
+function clueSheetOut(element, from, fin) {
   if (!element || element.isLeaving) {
     return;
   }
@@ -420,11 +420,11 @@ function kqSheetOut(element, from, fin) {
   a.onfinish = done;
   setTimeout(done, 260);
 }
-const kqOpenSheet = () => {
+const openClueSheet = () => {
   const element = document.querySelector('#view>.gp-sheet.kqcards,#view>.gp-sheet.kqhelp,#view>.gp-sheet.kqcase');
   return element && element.getClientRects().length ? element : null;
 };
-const kqCloseAct = element =>
+const closeClueSheet = element =>
   element.classList.contains('kqcards')
     ? 'clue-cardsx'
     : element.classList.contains('kqhelp')
@@ -435,9 +435,9 @@ G.clue.act = function (action, t, game) {
   try {
     if (game && game.type === 'clue') {
       if (action === 'clue-cardsx' || action === 'clue-helpx' || action === 'clue-casex') {
-        const sh = kqOpenSheet();
+        const sh = openClueSheet();
         if (sh && !(t && t.isFinish)) {
-          kqSheetOut(sh, 0, () => {
+          clueSheetOut(sh, 0, () => {
             const gameState = cur();
             if (gameState && gameState.id === game.id) G.clue.act(action, { isFinish: 1, dataset: {} }, gameState);
           });
@@ -454,23 +454,23 @@ G.clue.act = function (action, t, game) {
         if (element && element.firstSeenAt && performance.now() - element.firstSeenAt < 350) return;
       }
       if (action === 'clue-pickpawn' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
-        kqLocked(t, `Taken by ${nameOf(other(me))}. Pick another suspect`);
+        showClueLocked(t, `Taken by ${nameOf(other(me))}. Pick another suspect`);
         return;
       }
       if (action === 'clue-accsure' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
         const A = ui.g.acc || {};
-        kqLocked(t, !A.s ? 'Pick a suspect first' : !A.w ? 'Pick a weapon too' : 'Pick a room too');
+        showClueLocked(t, !A.s ? 'Pick a suspect first' : !A.w ? 'Pick a weapon too' : 'Pick a room too');
         return;
       }
       if (action === 'clue-ask' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
         const pick = ui.g.pick || {};
-        kqLocked(t, !pick.s ? 'Pick a suspect first' : 'Pick a weapon too');
+        showClueLocked(t, !pick.s ? 'Pick a suspect first' : 'Pick a weapon too');
         return;
       }
       if (action === 'clue-acok') {
-        const u = kqAccU(game);
-        if (u && !kqAccRv(game, u) && kqAccSee(game, u) && kqAccEl(u) >= 1000) {
-          kqAccFire(game, u);
+        const u = clueAccuseOpen(game);
+        if (u && !clueAccuseRevealed(game, u) && clueAccuseSeenBy(game, u) && clueAccuseElapsed(u) >= 1000) {
+          clueAccuseFire(game, u);
           return;
         }
       }
@@ -489,7 +489,7 @@ G.clue.act = function (action, t, game) {
   }
   const r = G.clue.onTap(...arguments);
   attempt(() => {
-    if (action === 'clue-pick' && game) kqPickSave(game);
+    if (action === 'clue-pick' && game) saveCluePicks(game);
   });
   return r;
 };
@@ -509,7 +509,7 @@ G.clue.act = function (action, t, game) {
       if (route.screen !== 'game') return;
       const game = cur();
       if (!game || game.type !== 'clue') return;
-      const element = kqOpenSheet();
+      const element = openClueSheet();
       if (!element || element.isLeaving) return;
       const target = event.target;
       if (target && target.closest && target.closest('.gp-sheet') === element) {
@@ -554,10 +554,10 @@ G.clue.act = function (action, t, game) {
             ey = event.clientY;
             const game = cur();
             s.sh.style.transform = '';
-            kqSheetOut(s.sh, s.dy, () => {
+            clueSheetOut(s.sh, s.dy, () => {
               const gameState = cur();
               if (gameState && game && gameState.id === game.id)
-                G.clue.act(kqCloseAct(s.sh), { isFinish: 1, dataset: {} }, gameState);
+                G.clue.act(closeClueSheet(s.sh), { isFinish: 1, dataset: {} }, gameState);
             });
           } else {
             s.sh.style.transform = '';
@@ -575,14 +575,14 @@ G.clue.act = function (action, t, game) {
       if (Math.hypot(event.clientX - offset.x, event.clientY - offset.y) > 12 || performance.now() - offset.t > 700)
         return;
       const game = cur();
-      if (!game || game.type !== 'clue' || kqOpenSheet() !== offset.sh) return;
+      if (!game || game.type !== 'clue' || openClueSheet() !== offset.sh) return;
       eat = performance.now();
       ex = event.clientX;
       ey = event.clientY;
-      kqSheetOut(offset.sh, 0, () => {
+      clueSheetOut(offset.sh, 0, () => {
         const gameState = cur();
         if (gameState && gameState.id === game.id)
-          G.clue.act(kqCloseAct(offset.sh), { isFinish: 1, dataset: {} }, gameState);
+          G.clue.act(closeClueSheet(offset.sh), { isFinish: 1, dataset: {} }, gameState);
       });
     } catch (error) {
       report(error);
@@ -604,25 +604,25 @@ G.clue.act = function (action, t, game) {
   );
 }
 /* the accusation's beats */
-let KQ_AT = [],
-  KQ_AF = '';
-function kqAccFire(game, accusation) {
+let clueAccuseTimers = [],
+  clueAccuseFired = '';
+function clueAccuseFire(game, accusation) {
   const k = game.id + '|' + accusation.at;
-  if (KQ_AF === k) return;
-  KQ_AF = k;
-  KQ_AT.forEach(clearTimeout);
-  KQ_AT = [];
-  const vt = kqAccVt(game, accusation);
-  if (KQ_ACS === accusation.at) KQ_ACT = Math.min(KQ_ACT, performance.now() - vt);
+  if (clueAccuseFired === k) return;
+  clueAccuseFired = k;
+  clueAccuseTimers.forEach(clearTimeout);
+  clueAccuseTimers = [];
+  const vt = clueAccuseVisible(game, accusation);
+  if (clueAccuseStart === accusation.at) clueAccuseTimer = Math.min(clueAccuseTimer, performance.now() - vt);
   const id = game.id,
     at = accusation.at,
     live = () => {
       const game = cur();
       if (!game || game.id !== id || route.screen !== 'game') return null;
-      const u = kqAccU(game);
+      const u = clueAccuseOpen(game);
       return u && u.at === at ? game : null;
     };
-  if (live() && !drag) kqLite();
+  if (live() && !drag) clueLightUpdate();
   if (accusation.correct) {
     if (live())
       requestAnimationFrame(() => {
@@ -630,94 +630,94 @@ function kqAccFire(game, accusation) {
         if (element && !LESS_MOTION) sparkleOver(element, 12);
       });
     playSound('win');
-    kqBuzz([20, 40, 20]);
-    KQ_AT.push(
+    clueVibrate([20, 40, 20]);
+    clueAccuseTimers.push(
       setTimeout(() => {
         const c = live();
         if (c) {
-          kqAccSeen(c, at);
+          clueAccuseSeen(c, at);
           render();
         }
       }, 900),
     );
   } else {
     playSound('lose');
-    kqBuzz(30);
+    clueVibrate(30);
   }
 }
-function kqAccArm(game, accusation) {
-  if (accusation.at === -7 || KQ_ACS === accusation.at) return;
-  KQ_ACS = accusation.at;
-  KQ_ACT = performance.now();
-  KQ_AT.forEach(clearTimeout);
-  KQ_AT = [];
-  KQ_AF = '';
-  const see = kqAccSee(game, accusation),
-    vt = kqAccVt(game, accusation),
+function clueAccuseArm(game, accusation) {
+  if (accusation.at === -7 || clueAccuseStart === accusation.at) return;
+  clueAccuseStart = accusation.at;
+  clueAccuseTimer = performance.now();
+  clueAccuseTimers.forEach(clearTimeout);
+  clueAccuseTimers = [];
+  clueAccuseFired = '';
+  const see = clueAccuseSeenBy(game, accusation),
+    vt = clueAccuseVisible(game, accusation),
     id = game.id,
     at = accusation.at;
   const live = () => {
     const game = cur();
     if (!game || game.id !== id || route.screen !== 'game') return null;
-    const u = kqAccU(game);
+    const u = clueAccuseOpen(game);
     return u && u.at === at ? game : null;
   };
   const poke = () => {
-    if (live() && !drag) kqLite();
+    if (live() && !drag) clueLightUpdate();
   };
-  const T = (f, d) => KQ_AT.push(setTimeout(f, d));
-  [0, 150, 300, 450].forEach((d, i) => kqFx('ratchet', { vol: 0.55 + i * 0.06 }, d));
+  const T = (f, d) => clueAccuseTimers.push(setTimeout(f, d));
+  [0, 150, 300, 450].forEach((d, i) => clueEffects('ratchet', { vol: 0.55 + i * 0.06 }, d));
   if (see) {
-    T(poke, KQ_OPEN);
+    T(poke, CLUE_OPEN_MS);
     [0, 1, 2].forEach(j => {
       T(
         () => {
-          if (KQ_AF) return;
+          if (clueAccuseFired) return;
           playEffect('tick', { pitch: 0.7, vol: 0.35 });
         },
-        KQ_OPEN + j * 200,
+        CLUE_OPEN_MS + j * 200,
       );
       T(
         () => {
-          if (KQ_AF) return;
+          if (clueAccuseFired) return;
           playEffect('thwip', { vol: 0.7 });
         },
-        KQ_OPEN + 450 + j * 200,
+        CLUE_OPEN_MS + 450 + j * 200,
       );
     });
   } else {
-    kqFx('ratchet', { vol: 0.85 }, 640);
-    kqFx('ratchet', { vol: 0.9 }, 800);
+    clueEffects('ratchet', { vol: 0.85 }, 640);
+    clueEffects('ratchet', { vol: 0.9 }, 800);
   }
   T(() => {
     const c = live();
-    if (c) kqAccFire(c, accusation);
-    else KQ_AF = id + '|' + at;
+    if (c) clueAccuseFire(c, accusation);
+    else clueAccuseFired = id + '|' + at;
   }, vt);
 }
 /* the landed dice sit on the centre block */
 {
-  const startTime = instead(kqTumble, function (element) {
+  const startTime = instead(clueTumble, function (element) {
     startTime(element);
     try {
       const box = element.querySelector('.gp-mid>.kq-roll:last-child'),
-        roll = KQ_ROLL;
+        roll = clueRoll;
       if (!box || !roll) return;
       const mid = element.querySelector('.gp-mid'),
         bw = mid && mid.querySelector('.cbw'),
-        board = clueK();
+        board = clueBoardScale();
       if (!bw || !board) return;
       const offsetParent = box.offsetParent || mid,
         rect = offsetParent.getBoundingClientRect(),
         bounds = bw.getBoundingClientRect(),
-        cx = bounds.left - rect.left + board.k * (CPAD + (CENTER.c + CENTER.w / 2) * CU),
-        cy = bounds.top - rect.top + (board.ky || board.k) * (CPAD + (CENTER.r + CENTER.h / 2) * CU);
+        cx = bounds.left - rect.left + board.k * (BOARD_PADDING + (CENTER.c + CENTER.w / 2) * CELL_UNIT),
+        cy = bounds.top - rect.top + (board.ky || board.k) * (BOARD_PADDING + (CENTER.r + CENTER.h / 2) * CELL_UNIT);
       box.style.cssText = `inset:auto;left:${(cx - 120).toFixed(1)}px;top:${(cy - 120).toFixed(1)}px;width:240px;height:240px;overflow:visible;align-content:center;justify-content:center`;
       box.style.setProperty(
         '--kqds',
         (roll.d && roll.d.length > 1
-          ? Math.min(0.4, (CENTER.w * CU * board.k - 6) / 160)
-          : Math.min(0.55, (CENTER.w * CU * board.k - 10) / 74)
+          ? Math.min(0.4, (CENTER.w * CELL_UNIT * board.k - 6) / 160)
+          : Math.min(0.55, (CENTER.w * CELL_UNIT * board.k - 10) / 74)
         ).toFixed(3),
       );
       const el = performance.now() - roll.t0,
@@ -732,23 +732,23 @@ function kqAccArm(game, accusation) {
   });
 }
 /* the plate type size follows the board scale (11.4 px on screen) */
-function kqFsu(k) {
+function clueFontFor(k) {
   return Math.max(6.4, Math.ceil((11.4 / Math.max(0.5, k)) * 10) / 10);
 }
-KQ_FSU = (() => {
+clueFontSize = (() => {
   try {
-    return kqFsu(kqFitCalc(innerWidth, innerHeight - 138 - 96).k);
+    return clueFontFor(clueFitMeasure(innerWidth, innerHeight - 138 - 96).k);
   } catch (_) {
     return 7.4;
   }
 })();
-const KQ_HY = { CONSERVATORY: ['CONSERV-', 'ATORY'], BATHROOM: ['BATH-', 'ROOM'] };
-function kqPlq(game, i) {
+const CLUE_SPLIT_NAMES = { CONSERVATORY: ['CONSERV-', 'ATORY'], BATHROOM: ['BATH-', 'ROOM'] };
+function cluePlaque(game, i) {
   const R = ROOMS[i],
-    w = R.w * CU,
+    w = R.w * CELL_UNIT,
     full = cn(game, 'r' + i).toUpperCase(),
-    SY = kqSYq(),
-    FS = KQ_FSU || 7.4,
+    SY = clueStretchNow(),
+    FS = clueFontSize || 7.4,
     AW = 0.74,
     max = w - 5,
     MINSQ = 0.84;
@@ -768,9 +768,9 @@ function kqPlq(game, i) {
           if (!b || m < b[0]) b = [m, a, c];
         }
         pieces = [b[1], b[2]];
-        pieces = pieces.flatMap(piece => (fits(piece) ? [piece] : KQ_HY[piece] || [piece]));
+        pieces = pieces.flatMap(piece => (fits(piece) ? [piece] : CLUE_SPLIT_NAMES[piece] || [piece]));
         if (pieces.length > 2) pieces = [pieces[0], pieces.slice(1).join(' ')];
-      } else pieces = KQ_HY[sh] || [sh];
+      } else pieces = CLUE_SPLIT_NAMES[sh] || [sh];
     }
   }
   const L = Math.max(...pieces.map(piece => piece.length)),
@@ -792,21 +792,21 @@ function kqPlq(game, i) {
   };
 }
 /* always fill, never pin left; the "+" is gone (pinch / double tap zoom) */
-function kqFitCalc(iw, ih) {
-  const W = BC * CU + CPAD * 2,
-    H = BR * CU + CPAD * 2;
+function clueFitMeasure(iw, ih) {
+  const W = BOARD_COLUMNS * CELL_UNIT + BOARD_PADDING * 2,
+    H = BOARD_ROWS * CELL_UNIT + BOARD_PADDING * 2;
   const k = Math.min((iw - 8) / W, (ih - 4) / H);
   const sf = Math.floor(((ih - 6) / (H * k)) * 50) / 50;
-  return { k, sy: Math.max(1, Math.min(KQ_SYMAX, sf)), m: 'f' };
+  return { k, sy: Math.max(1, Math.min(CLUE_MAX_STRETCH, sf)), m: 'f' };
 }
 {
   around(clueFit, (next, ...args) => {
     const r = next(...args);
-    const K = KQ_KS;
+    const K = clueLastScale;
     if (K && K.k) {
-      const fs = kqFsu(K.k);
-      if (Math.abs(fs - KQ_FSU) > 0.05) {
-        KQ_FSU = fs;
+      const fs = clueFontFor(K.k);
+      if (Math.abs(fs - clueFontSize) > 0.05) {
+        clueFontSize = fs;
         requestAnimationFrame(() => {
           const game = cur();
           if (game && game.type === 'clue' && route.screen === 'game') render();
@@ -817,32 +817,32 @@ function kqFitCalc(iw, ih) {
   });
 }
 {
-  around(kqArt, (next, game) => {
-    const k0 = 'v4:' + (game.theme || 'manor') + ':' + kqSYq() + ':' + game.cats.r.join('|');
-    const k1 = k0 + ':f' + KQ_FSU;
-    if (KQ_ART[k1]) return KQ_ART[k1];
-    delete KQ_ART[k0];
+  around(clueArt, (next, game) => {
+    const k0 = 'v4:' + (game.theme || 'manor') + ':' + clueStretchNow() + ':' + game.cats.r.join('|');
+    const k1 = k0 + ':f' + clueFontSize;
+    if (CLUE_ART[k1]) return CLUE_ART[k1];
+    delete CLUE_ART[k0];
     const h = next(game);
-    delete KQ_ART[k0];
-    KQ_ART[k1] = h;
+    delete CLUE_ART[k0];
+    CLUE_ART[k1] = h;
     return h;
   });
 }
 /* picker labels: soft hyphens in long single words */
-const KQ_SOFT = { Candlestick: 'Candle­stick', Conservatory: 'Conserv­atory' };
-const kqSoft = n =>
+const clueSoftUpdate = { Candlestick: 'Candle­stick', Conservatory: 'Conserv­atory' };
+const softClueUpdate = n =>
   String(n)
     .split(' ')
     .map(
       w =>
-        KQ_SOFT[w] ||
+        clueSoftUpdate[w] ||
         (w.length >= 10 ? w.slice(0, Math.ceil(w.length * 0.55)) + '­' + w.slice(Math.ceil(w.length * 0.55)) : w),
     )
     .join(' ');
 {
   around(cluePickRow, (next, ...args) => {
     let h = next(...args);
-    attempt(() => (h = h.replace(/<small>([^<]*)<\/small>/g, (m, t) => '<small>' + kqSoft(t) + '</small>')));
+    attempt(() => (h = h.replace(/<small>([^<]*)<\/small>/g, (m, t) => '<small>' + softClueUpdate(t) + '</small>')));
     return h;
   });
 }
@@ -854,11 +854,11 @@ const kqSoft = n =>
     attempt(() => {
       const element = document.querySelector('#view>.creveal');
       if (element && !element.firstSeenAt) element.firstSeenAt = performance.now();
-      kqMoodTimer(game);
+      clueMoodTimer(game);
       attempt(() => {
         const element = document.querySelector('#view .gp-clue');
-        if (element && element.style.getPropertyValue('--kqpc') !== PCOL[me])
-          element.style.setProperty('--kqpc', PCOL[me]);
+        if (element && element.style.getPropertyValue('--kqpc') !== PLAYER_COLORS[me])
+          element.style.setProperty('--kqpc', PLAYER_COLORS[me]);
       });
       const box = document.querySelector('#view>.gp-sheet.kqhelp');
       if (box) {
@@ -879,10 +879,10 @@ const kqSoft = n =>
 }
 /* a dotted route from the pawn to the pressed target */
 {
-  around(kqPvPaint, (next, ...args) => {
+  around(cluePreviewPaint, (next, ...args) => {
     next(...args);
     try {
-      const picked = KQ_PV;
+      const picked = cluePreview;
       if (!picked || !picked.k) return;
       const element = document.querySelector('#view .cbw>.kqpv>svg');
       if (!element) return;
@@ -892,7 +892,7 @@ const kqSoft = n =>
       if (!from) return;
       const path = cluePath(from, picked.k[0] === 'r' ? picked.k : picked.k);
       if (!path || path.length < 1) return;
-      const pts = path.map(k => cellXY(k));
+      const pts = path.map(k => cellPosition(k));
       if (from[0] === 'x') {
       } else {
         pts.unshift(roomMid(+from.slice(1)));
@@ -900,7 +900,10 @@ const kqSoft = n =>
       if (picked.k[0] === 'r') pts.push(roomMid(+picked.k.slice(1)));
       const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
       if (!element.querySelector('.kqroute'))
-        element.insertAdjacentHTML('afterbegin', `<path class="kqroute" d="${d}" style="stroke:${PCOL[me]}"/>`);
+        element.insertAdjacentHTML(
+          'afterbegin',
+          `<path class="kqroute" d="${d}" style="stroke:${PLAYER_COLORS[me]}"/>`,
+        );
     } catch (error) {
       report(error);
     }

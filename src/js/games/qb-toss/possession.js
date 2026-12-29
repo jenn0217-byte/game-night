@@ -4,7 +4,7 @@ Q.initGame = function (state) {
   cfg = cfg || { mode: 'quick' };
   state.cfg = cfg;
   const opponent = other(me);
-  state.ros = cfg.ros ? JSON.parse(JSON.stringify(cfg.ros)) : DEFROS();
+  state.ros = cfg.ros ? JSON.parse(JSON.stringify(cfg.ros)) : defaultRoster();
   if (!state.ros.QB.n) state.ros.QB.n = nameOf(me) || 'You';
   const my = {
     name: cfg.myName || (cfg.mode === 'h2h' ? nameOf(me) : 'Tampa Bay'),
@@ -39,7 +39,7 @@ Q.initGame = function (state) {
   state.cam = { x: 40, y: 0, z: 1 };
   state.yds = 0;
   state.plays = 0;
-  state.rec = LS.get();
+  state.rec = seenKey.get();
   state.ach = ACHS.get();
   state.pop = null;
   state.popQ = [];
@@ -65,16 +65,16 @@ Q.initGame = function (state) {
   }
   state.cam.x = state.los - 0.6 * ((state.H * PX) / XP);
 };
-const myPts = state => state.M.base[0] + state.score,
-  opPts = state => state.M.base[1] + state.M.sc[1];
-const qtr = state => (state.M.pi < 8 ? Math.floor(state.M.pi / 2) + 1 : 5);
+const myPoints = state => state.M.base[0] + state.score,
+  opPoints = state => state.M.base[1] + state.M.sc[1];
+const quarterOf = state => (state.M.pi < 8 ? Math.floor(state.M.pi / 2) + 1 : 5);
 const owner = state => (state.M.pi % 2 === 0 ? state.M.first : 1 - state.M.first);
 Q.achieveSolo = function (state, id) {
-  if (state.ach[id] || !ACHN[id]) return;
+  if (state.ach[id] || !ACHIEVEMENT_BY_ID[id]) return;
   state.ach[id] = 1;
   ACHS.set(state.ach);
   state.M.newAch.push(id);
-  const p = { t: state.t, head: 'ACHIEVEMENT!', txt: ACHN[id][1] };
+  const p = { t: state.t, head: 'ACHIEVEMENT!', txt: ACHIEVEMENT_BY_ID[id][1] };
   if (state.pop) state.popQ.push(p);
   else state.pop = p;
 };
@@ -82,7 +82,7 @@ Q.recordSolo = function (state, k, air, txt) {
   const min = { pass: 15, run: 10, pts: 7 }[k] || 1;
   if (!(air >= min && air > (state.rec[k] || 0))) return;
   state.rec[k] = Math.round(air);
-  LS.set(state.rec);
+  seenKey.set(state.rec);
   const p = { t: state.t, head: 'NEW RECORD!', txt };
   if (state.pop) state.popQ.push(p);
   else state.pop = p;
@@ -103,20 +103,20 @@ Q.afterToss = function (state, rec) {
 Q.gameDone = function (state) {
   if (state.M.mode === 'h2h') return false;
   const pi = state.M.pi,
-    points = myPts(state),
-    b = opPts(state);
+    points = myPoints(state),
+    b = opPoints(state);
   if (pi < 8 || pi % 2) return false;
   if (points !== b) return true;
   return pi >= (state.M.playoff ? 20 : 10);
 };
 Q.finishSolo = function (state) {
-  let points = myPts(state),
-    b = opPts(state);
+  let points = myPoints(state),
+    b = opPoints(state);
   if (points === b && state.M.playoff) {
     if (state.rnd() < 0.5) state.score += 3;
     else state.M.sc[1] += 3;
-    points = myPts(state);
-    b = opPts(state);
+    points = myPoints(state);
+    b = opPoints(state);
   }
   state.final = 1;
   state.res = {

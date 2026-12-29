@@ -1,11 +1,11 @@
 /* QB Toss: the season page and the pages around a game */
 function seasonHTML(game) {
-  const season = SVS.get();
+  const season = seasonStore.get();
   if (!season)
     return `<div class="qbs"><h3>New season</h3><p style="margin:0 auto;text-align:center">Name your team and pick your colors. 14 games against computer teams, then the playoffs and the Retro Bowl. You play offense and defense. Saved on this phone.</p>
-    <input class="qbin" id="qbteam" value="Tampa Bay" maxlength="16"><div class="qbsw">${PAL.map((p, i) => `<button class="${QBUI.col === i ? 'on' : ''}" style="background:${p.J}" data-act="qb-col" data-c="${i}" aria-label="${p.n}"></button>`).join('')}</div>
+    <input class="qbin" id="qbteam" value="Tampa Bay" maxlength="16"><div class="qbsw">${PAL.map((p, i) => `<button class="${qbUi.col === i ? 'on' : ''}" style="background:${p.J}" data-act="qb-col" data-c="${i}" aria-label="${p.n}"></button>`).join('')}</div>
     <button class="btn arcplay" data-act="qb-new">Start season</button><button class="link" data-act="qb-back">Back</button></div>`;
-  const tab = QBUI.tab,
+  const tab = qbUi.tab,
     wins = season.rec[0],
     ng = nextGame(season),
     tabs = [
@@ -18,8 +18,8 @@ function seasonHTML(game) {
     <div class="qbtabs">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="qb-tab" data-t="${k}">${l}</button>`).join('')}</div>`;
   if (tab === 'home') {
     if (season.last)
-      h += `<div class="qbbox"><small>Last game</small><span>${esc(season.last.txt)}</span>${(season.last.ach || []).map(id => `<span>🏅 ${esc(ACHN[id][1])}</span>`).join('')}</div>`;
-    h += `<div class="qbbox">${`<small style="margin-top:6px">Weather</small><div class="qbsw" style="gap:6px">${['random', 'clear', 'rain', 'night'].map(w => `<button class="${WXK.get().w === w ? 'on' : ''}" style="width:auto;height:auto;border-radius:12px;padding:5px 9px;font:800 .72rem var(--body);background:#fff" data-act="qb-wx" data-w="${w}">${{ random: '🎲', clear: '☀️', rain: '🌧️', snow: '❄️', night: '🌙' }[w]} ${w}</button>`).join('')}</div>`}</div>`;
+      h += `<div class="qbbox"><small>Last game</small><span>${esc(season.last.txt)}</span>${(season.last.ach || []).map(id => `<span>🏅 ${esc(ACHIEVEMENT_BY_ID[id][1])}</span>`).join('')}</div>`;
+    h += `<div class="qbbox">${`<small style="margin-top:6px">Weather</small><div class="qbsw" style="gap:6px">${['random', 'clear', 'rain', 'night'].map(w => `<button class="${weatherChoice.get().w === w ? 'on' : ''}" style="width:auto;height:auto;border-radius:12px;padding:5px 9px;font:800 .72rem var(--body);background:#fff" data-act="qb-wx" data-w="${w}">${{ random: '🎲', clear: '☀️', rain: '🌧️', snow: '❄️', night: '🌙' }[w]} ${w}</button>`).join('')}</div>`}</div>`;
     h += `<div class="qbbox"><small>Uniform</small>${swatch(season.team.pal, 'qb-suni')}</div>`;
     if (ng) {
       const team = teamOf(season, ng.op);
@@ -100,8 +100,8 @@ function seasonHTML(game) {
   return h + `<button class="link" data-act="qb-back">Back</button></div>`;
 }
 const rs = r => `${r.w}-${r.l}${r.t ? '-' + r.t : ''}`;
-const initQ = () => ({ v: 3, n: 0, sc: { [me]: 0, [other(me)]: 0 }, log: [], toss: null, next: { kick: 1 } });
-function h2hHTML(game) {
+const newQbScore = () => ({ v: 3, n: 0, sc: { [me]: 0, [other(me)]: 0 }, log: [], toss: null, next: { kick: 1 } });
+function headToHeadHtml(game) {
   const opponent = other(me),
     q = game.qbm,
     score = q.sc || {},
@@ -114,7 +114,7 @@ function h2hHTML(game) {
       .slice(-6)
       .map(
         e =>
-          `<span>${e.n < 8 ? 'Q' + (Math.floor(e.n / 2) + 1) : 'OT'} ${esc(nameOf(e.w))}: ${KLAB[e.kind] || e.kind}${e.pts ? ` (+${e.pts})` : ''}${e.yds != null && e.kind !== 'kick' ? ` · ${e.yds} yds` : ''}</span>`,
+          `<span>${e.n < 8 ? 'Q' + (Math.floor(e.n / 2) + 1) : 'OT'} ${esc(nameOf(e.w))}: ${SCORE_LABELS[e.kind] || e.kind}${e.pts ? ` (+${e.pts})` : ''}${e.yds != null && e.kind !== 'kick' ? ` · ${e.yds} yds` : ''}</span>`,
       )
       .join('')}</div>`;
   if (myT)
@@ -122,7 +122,7 @@ function h2hHTML(game) {
   else if (game.status === 'active')
     h += `<p style="text-align:center;margin:0 auto">Waiting for ${esc(nameOf(opponent))} to finish this drive.</p>`;
   else
-    h += `<div class="tfoot">${wgAgain(game, `<button class="btn" data-act="qb-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
+    h += `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="qb-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
   return (
     h + liveBox(game) + `<button class="btn ghost" data-act="qb-season">🏆 My season vs the computer</button></div>`
   );
@@ -139,7 +139,7 @@ function h2hHTML(game) {
         seed: Math.floor(Math.random() * 2147483646) + 1,
         res: {},
         turn: me,
-        qbm: Object.assign(initQ(), { wx: wxPick() }),
+        qbm: Object.assign(newQbScore(), { wx: pickWeather() }),
       }),
     );
   };
@@ -164,7 +164,7 @@ function h2hHTML(game) {
     const opponent = other(me),
       myT = game.qbm ? game.status === 'active' && game.turn === me : false;
     let top = html.slice(0, i);
-    if (QBUI.pick === 'season') {
+    if (qbUi.pick === 'season') {
       top = top.replace(
         /<span class="tcap[^"]*">[^<]*<\/span><small class="tnote">[\s\S]*?<\/small>/,
         `<span class="tcap">SEASON</span><small class="tnote">Your season vs the computer</small>`,
@@ -176,8 +176,8 @@ function h2hHTML(game) {
       );
     }
     let card;
-    if (QBUI.pick === 'season') card = seasonHTML(game);
-    else if (game.qbm) card = h2hHTML(game);
+    if (qbUi.pick === 'season') card = seasonHTML(game);
+    else if (game.qbm) card = headToHeadHtml(game);
     else
       card = html
         .slice(i + '<div class="arccard">'.length)
@@ -190,7 +190,7 @@ function h2hHTML(game) {
   };
   quarterback.act = async function (action, element, game) {
     if (action === 'qb-wx') {
-      WXK.set({ w: element.dataset.w });
+      weatherChoice.set({ w: element.dataset.w });
       render();
       return;
     }
@@ -200,12 +200,12 @@ function h2hHTML(game) {
       return;
     }
     if (action === 'qb-suni') {
-      const season = SVS.get();
+      const season = seasonStore.get();
       if (season) {
         season.team.pal = +element.dataset.c;
         const T0 = season.lg.find(x => x.id === 0);
         if (T0) T0.pal = season.team.pal;
-        SVS.set(season);
+        seasonStore.set(season);
       }
       render();
       return;
@@ -218,7 +218,7 @@ function h2hHTML(game) {
       let done = false,
         un = null;
       const go = role => {
-        QBUI.pick = null;
+        qbUi.pick = null;
         ARS = {
           gid: game.id,
           key: 'qb',
@@ -263,24 +263,24 @@ function h2hHTML(game) {
       return;
     }
     if (action === 'qb-season') {
-      QBUI.pick = 'season';
-      QBUI.tab = 'home';
+      qbUi.pick = 'season';
+      qbUi.tab = 'home';
       render();
       return;
     }
     if (action === 'qb-back') {
-      QBUI.pick = null;
+      qbUi.pick = null;
       render();
       return;
     }
     if (action === 'qb-tab') {
-      QBUI.tab = element.dataset.t;
+      qbUi.tab = element.dataset.t;
       render();
       return;
     }
     if (action === 'qb-col') {
       const v = (document.getElementById('qbteam') || {}).value;
-      QBUI.col = +element.dataset.c;
+      qbUi.col = +element.dataset.c;
       render();
       setTimeout(() => {
         const element = document.getElementById('qbteam');
@@ -290,33 +290,33 @@ function h2hHTML(game) {
     }
     if (action === 'qb-new') {
       const v = ((document.getElementById('qbteam') || {}).value || '').trim().slice(0, 16) || 'Tampa Bay';
-      SVnew(v, QBUI.col);
-      QBUI.tab = 'home';
+      newSeason(v, qbUi.col);
+      qbUi.tab = 'home';
       render();
       return;
     }
     if (action === 'qb-up') {
-      SVup(element.dataset.p);
+      upgradeSeason(element.dataset.p);
       render();
       return;
     }
     if (action === 'qb-press') {
-      SVpress(+element.dataset.i);
+      pressSeason(+element.dataset.i);
       render();
       return;
     }
     if (action === 'qb-nextyr') {
-      SVnext();
-      QBUI.tab = 'home';
+      nextSeasonGame();
+      qbUi.tab = 'home';
       render();
       return;
     }
     if (action === 'qb-sgo' && game) {
-      const season = SVS.get(),
+      const season = seasonStore.get(),
         ng = season && nextGame(season);
       if (!ng) return;
       const team = teamOf(season, ng.op);
-      QBUI.pick = null;
+      qbUi.pick = null;
       ARS = {
         gid: game.id,
         key: 'qb',
@@ -339,7 +339,7 @@ function h2hHTML(game) {
       return;
     }
     if (action === 'qb-h2hinit' && game) {
-      await store.update(game.id, { qbm: Object.assign(initQ(), { wx: wxPick() }), turn: me });
+      await store.update(game.id, { qbm: Object.assign(newQbScore(), { wx: pickWeather() }), turn: me });
       render();
       return;
     }
@@ -347,7 +347,7 @@ function h2hHTML(game) {
       const q = game.qbm;
       if (!q || game.status !== 'active' || game.turn !== me) return;
       if (!q.wx) {
-        q.wx = wxPick();
+        q.wx = pickWeather();
         try {
           await store.update(game.id, { qbm: q });
         } catch (error) {
@@ -358,7 +358,7 @@ function h2hHTML(game) {
         L = q.log[q.log.length - 1];
       const last =
         L && L.w === opponent
-          ? `${nameOf(opponent)}: ${KLAB[L.kind] || L.kind}${L.pts ? ' (+' + L.pts + ')' : ''}`
+          ? `${nameOf(opponent)}: ${SCORE_LABELS[L.kind] || L.kind}${L.pts ? ' (+' + L.pts + ')' : ''}`
           : '';
       ARS = {
         gid: game.id,
@@ -412,14 +412,14 @@ window.qbDone = async (game, m, state) => {
   try {
     if (m.mode === 'live') return await liveDone(game, m, state);
     if (m.mode === 'season') {
-      const season = SVS.get();
+      const season = seasonStore.get();
       if (!season) return;
-      const points = myPts(state),
-        op = opPts(state);
-      SVafter(season, points, op, state);
-      SVS.set(season);
-      QBUI.pick = 'season';
-      QBUI.tab = 'home';
+      const points = myPoints(state),
+        op = opPoints(state);
+      afterSeasonGame(season, points, op, state);
+      seasonStore.set(season);
+      qbUi.pick = 'season';
+      qbUi.tab = 'home';
       playSound(points > op ? 'win' : 'lose');
       try {
         const wins = season.rec[0],
@@ -451,7 +451,7 @@ window.qbDone = async (game, m, state) => {
       const out = state.h2hOut;
       if (!out) return;
       const gg = games.find(x => x.id === game.id) || game,
-        match = JSON.parse(JSON.stringify(gg.qbm || initQ())),
+        match = JSON.parse(JSON.stringify(gg.qbm || newQbScore())),
         opponent = other(me);
       if (out.tossLost) {
         match.toss = { w: opponent };

@@ -29,7 +29,8 @@
     return match ? `rgb(${Math.round(match[1] * 255)},${Math.round(match[2] * 255)},${Math.round(match[3] * 255)})` : c;
   };
   /* the find */
-  const mineCount = game => (game.mode === 'speed' ? Object.keys(wsOwn(game)).length : wsCountsView(game)[me]) || 0;
+  const mineCount = game =>
+    (game.mode === 'speed' ? Object.keys(wordSearchOwn(game)).length : wordSearchCountsView(game)[me]) || 0;
   /* pluck, pluck a fifth up, glass plip: the root climbs one pentatonic step with every word I have found */
   function findSound(i) {
     const k = Math.max(0, Math.min(PENT.length - 1, i)),
@@ -41,7 +42,7 @@
     buzz([25, 40, 25]);
   }
   /* calls this in the lift itself, before the claim is written and the screen re-rendered */
-  wsbOnClaim = (game, p) => {
+  wordDragOnClaim = (game, p) => {
     ui.g.wsbSnd = { w: p.w, t: T() };
     findSound(mineCount(game));
   };
@@ -102,7 +103,7 @@
     };
     requestAnimationFrame(step);
   }
-  function findAnim(game, w, found, el) {
+  function findAnimation(game, w, found, el) {
     const line = find(`#ws-board .hl[data-w="${w}"]`),
       chip = find(`#ws-chips li[data-w="${w}"]`),
       rm = reducedMotion();
@@ -383,7 +384,7 @@
     hintApply();
   }
   /* wrappers */
-  wsOnDraw((game, fresh) => {
+  wordSearchOnDraw((game, fresh) => {
     const F = ui.g.wsbF || (ui.g.wsbF = {}),
       t = T();
     fresh.forEach(({ p, f, prev }) => {
@@ -416,7 +417,7 @@
         delete F[w];
         continue;
       }
-      findAnim(game, w, a, el);
+      findAnimation(game, w, a, el);
     }
     moods();
     hintApply();
@@ -475,11 +476,11 @@ setInterval(() => {
   if (route.screen !== 'home') return;
   document.querySelectorAll('#view .gcard[data-id]').forEach(element => {
     const game = games.find(game => game.id === element.dataset.id);
-    if (!game || game.type !== 'ws' || game.status !== 'active' || !wsTimed(game)) return;
+    if (!game || game.type !== 'ws' || game.status !== 'active' || !wordSearchTimed(game)) return;
     const box = element.querySelector('.sb'),
       txt = G.ws.sub(game);
     if (box && box.textContent !== txt) box.textContent = txt;
-    element.classList.toggle('wsrun', !!game.endsAt && !wsOver(game));
+    element.classList.toggle('wsrun', !!game.endsAt && !wordSearchOver(game));
     element.classList.toggle('wsready', !game.endsAt && !!(game.ready || {})[other(me)] && !(game.ready || {})[me]);
   });
 }, 1000);
@@ -487,7 +488,7 @@ setInterval(() => {
 setInterval(() => {
   const element = document.getElementById('ws-timer');
   if (element && !(window.WordSearchDraw && WordSearchDraw.clock))
-    element.textContent = fmt(now() - +element.dataset.start);
+    element.textContent = formatTime(now() - +element.dataset.start);
   const ring = document.getElementById('ws-ring');
   if (ring && ring.dataset.end && !(window.WordSearchDraw && WordSearchDraw.clock)) {
     const T = +ring.dataset.total,
@@ -499,9 +500,9 @@ setInterval(() => {
     ring.classList.toggle('low', left <= 30000);
   }
   const game = cur();
-  if (game && game.type === 'ws' && game.status === 'active' && wsOver(game) && me && ui.g.ending !== game.id) {
+  if (game && game.type === 'ws' && game.status === 'active' && wordSearchOver(game) && me && ui.g.ending !== game.id) {
     ui.g.ending = game.id;
     if (!drag) render();
-    wsFinish(game);
+    finishWordSearch(game);
   }
 }, 1000);

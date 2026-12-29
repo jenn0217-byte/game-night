@@ -4,7 +4,7 @@ arcDefine('hopper', {
   blurb: 'Bounce up the grassy ledges. Don’t fall.',
   c1: '#7FB8FF',
   c2: '#3D62D8',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#5B8DFF',
     '<ellipse cx="13" cy="28" rx="7" ry="3" fill="#fff"/><ellipse cx="26" cy="17" rx="7" ry="3" fill="#fff"/><ellipse cx="17" cy="9" rx="6" ry="2.6" fill="#FFD60A"/><circle cx="26" cy="10" r="3.4" fill="#FF7DB8"/>',
   ),
@@ -23,12 +23,12 @@ arcDefine('hopper', {
 (() => {
   const hopper = ARC.hopper;
   if (!hopper) return;
-  const IC = {},
+  const hopperPictures = {},
     im = k => {
-      if (!IC[k]) {
-        IC[k] = gamePicture(k);
+      if (!hopperPictures[k]) {
+        hopperPictures[k] = gamePicture(k);
       }
-      const i = IC[k];
+      const i = hopperPictures[k];
       return i.complete && i.naturalWidth ? i : null;
     };
   const spr = (c, k, x, y, w, flip) => {
@@ -274,7 +274,7 @@ arcDefine('hopper', {
       ctx.lineTo(100, y);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = mgFont(2.8, 900);
+      ctx.font = golfFont(2.8, 900);
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
       ctx.fillStyle = col;
@@ -400,16 +400,16 @@ arcDefine('hopper', {
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = mgFont(2.4, 900);
+    ctx.font = golfFont(2.4, 900);
     ctx.fillStyle = 'rgba(42,32,53,.6)';
     ctx.fillText('HEIGHT', 4, 19.2);
-    ctx.font = mgFont(5.6, 900);
+    ctx.font = golfFont(5.6, 900);
     ctx.fillStyle = '#2A2035';
     ctx.fillText(state.hi.toLocaleString(), 15, 19);
     ctx.restore();
     if (state.hi < 30 && !state.over) {
       ctx.save();
-      ctx.font = mgFont(3.2, 900);
+      ctx.font = golfFont(3.2, 900);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#2A2035';
       ctx.fillText('Hold and slide to steer · quick tap to shoot', 50, height * 0.92);

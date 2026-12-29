@@ -5,15 +5,16 @@
  * a neighbouring word start, and a release that is one letter long / short / early still finds the
  * word. Every miss says why.
  */
-const WSB_PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
-const wsbRate = i => Math.min(1.5, 0.75 * Math.pow(2, WSB_PENT[Math.max(0, Math.min(i, WSB_PENT.length - 1))] / 12));
-function wsbNote(i, vol) {
-  playEffect('pop', { pitch: wsbRate(i), vol: vol == null ? 0.85 : vol });
+const PENTATONIC_STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
+const wordDragRate = i =>
+  Math.min(1.5, 0.75 * Math.pow(2, PENTATONIC_STEPS[Math.max(0, Math.min(i, PENTATONIC_STEPS.length - 1))] / 12));
+function wordDragNote(i, vol) {
+  playEffect('pop', { pitch: wordDragRate(i), vol: vol == null ? 0.85 : vol });
 }
-function wsbBuzz(p) {
+function wordDragBuzz(p) {
   navigator.vibrate(p);
 }
-function wsCellAt(dragNow, clientX, clientY) {
+function wordSearchCellAt(dragNow, clientX, clientY) {
   const n = dragNow.n,
     fx = (clientX - dragNow.x0) / dragNow.pitch,
     fy = (clientY - dragNow.y0) / dragNow.pitch;
@@ -21,8 +22,8 @@ function wsCellAt(dragNow, clientX, clientY) {
   return Math.max(0, Math.min(n - 1, Math.floor(fy))) * n + Math.max(0, Math.min(n - 1, Math.floor(fx)));
 }
 /* every word with its cells and who owns it on screen right now */
-function wsbWords(game) {
-  const own = wsOwn(game),
+function wordDragWords(game) {
+  const own = wordSearchOwn(game),
     n = game.n;
   return game.words.map(word => ({
     p: word,
@@ -30,12 +31,12 @@ function wsbWords(game) {
     ids: Array.from({ length: word.w.length }, (_, i) => (word.r + word.dr * i) * n + word.c + word.dc * i),
   }));
 }
-const wsbDir = k => [Math.round(Math.sin((k * Math.PI) / 4)), Math.round(Math.cos((k * Math.PI) / 4))];
+const wordDragDirection = k => [Math.round(Math.sin((k * Math.PI) / 4)), Math.round(Math.cos((k * Math.PI) / 4))];
 /*
  * 2: an unfound word starts (or ends, read backwards) on this cell and runs in this direction. 1
  * (soft): it does one cell further on or back
  */
-function wsbAl(drag, cell, dr, dc, soft) {
+function alignWordDrag(drag, cell, dr, dc, soft) {
   const n = drag.n,
     r = Math.floor(cell / n),
     c = cell % n;
@@ -56,7 +57,7 @@ function wsbAl(drag, cell, dr, dc, soft) {
   }
   return best;
 }
-function wsbCands(dragNow) {
+function wordDragCandidates(dragNow) {
   const n = dragNow.n,
     r0 = Math.floor(dragNow.home / n),
     c0 = dragNow.home % n,
@@ -75,23 +76,23 @@ function wsbCands(dragNow) {
   return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 /* the start cell moves to a neighbour only when the touched cell starts nothing in this direction and the neighbour does */
-function wsbPull(drag) {
-  const [dr, dc] = wsbDir(drag.k);
+function wordDragPull(drag) {
+  const [dr, dc] = wordDragDirection(drag.k);
   let best = drag.home;
-  if (!wsbAl(drag, drag.home, dr, dc, true))
+  if (!alignWordDrag(drag, drag.home, dr, dc, true))
     for (const c of drag.cands)
-      if (wsbAl(drag, c, dr, dc, false) === 2) {
+      if (alignWordDrag(drag, c, dr, dc, false) === 2) {
         best = c;
         break;
       }
   drag.start = best;
 }
 /* where a line from cell s in direction k ends for a finger at x,y: the capsule tip (continuous) and the cell under it */
-function wsbProj(drag, start, k, clientX, clientY) {
+function projectWordDrag(drag, start, k, clientX, clientY) {
   const n = drag.n,
     r0 = Math.floor(start / n),
     c0 = start % n,
-    [dr, dc] = wsbDir(k),
+    [dr, dc] = wordDragDirection(k),
     distance = Math.hypot(dr, dc);
   const fx = (clientX - drag.x0) / drag.pitch - (c0 + 0.5),
     fy = (clientY - drag.y0) / drag.pitch - (r0 + 0.5);
@@ -107,7 +108,7 @@ function wsbProj(drag, start, k, clientX, clientY) {
     end: (r0 + dr * steps) * n + c0 + dc * steps,
   };
 }
-function wsbPop(drag, end) {
+function wordDragPop(drag, end) {
   if (LESS_MOTION) return;
   const cell = drag.cells && drag.cells[end];
   if (cell && cell.animate)
@@ -117,7 +118,7 @@ function wsbPop(drag, end) {
     });
 }
 /* the status pill carries the traced letters; green when they spell a hidden word */
-function wsbPv(drag) {
+function wordDragPreview(drag) {
   const mid = drag.mid || (drag.mid = document.getElementById('ws-mid'));
   if (!mid) return;
   const path = linePath(drag.start, drag.end, drag.n) || [drag.start];
@@ -130,7 +131,7 @@ function wsbPv(drag) {
         (w.ids[0] === drag.end && w.ids[w.ids.length - 1] === drag.start)),
   );
   if (hit) s = hit.p.w;
-  if (hit && drag.hit !== hit.p.w) wsbBuzz(20);
+  if (hit && drag.hit !== hit.p.w) wordDragBuzz(20);
   drag.hit = hit ? hit.p.w : null;
   drag.txt = s;
   const cls = 'wsmid wsb-pv' + (hit ? ' hit' : '');
@@ -138,7 +139,7 @@ function wsbPv(drag) {
   mid.style.animationDelay = '';
   mid.textContent = s;
 }
-function wsbPvOff() {
+function wordDragPreviewOff() {
   const element = document.getElementById('ws-mid');
   if (!element) return;
   const message = ui.g.oppMsg && ui.g.oppMsg.until > now() ? ui.g.oppMsg : null;
@@ -150,8 +151,8 @@ function wsbPvOff() {
     element.textContent = element.dataset.base || '';
   }
 }
-function wsDrawDrag(drag, clientX, clientY, timeStamp) {
-  const line = drag.line || (drag.line = wsDragLine());
+function wordSearchDrawDrag(drag, clientX, clientY, timeStamp) {
+  const line = drag.line || (drag.line = wordSearchDragLine());
   if (!line) return;
   const n = drag.n,
     vx = (clientX - drag.tx) / drag.pitch,
@@ -168,7 +169,7 @@ function wsDrawDrag(drag, clientX, clientY, timeStamp) {
     if (!drag.lock) {
       if (near !== drag.k) {
         drag.k = near;
-        wsbPull(drag);
+        wordDragPull(drag);
       }
       drag.dev = 0;
       if (dist >= 1) drag.lock = true;
@@ -181,7 +182,7 @@ function wsDrawDrag(drag, clientX, clientY, timeStamp) {
       else if (tm - drag.dev >= 12) {
         drag.k = near;
         drag.dev = 0;
-        wsbPull(drag);
+        wordDragPull(drag);
       }
     } else drag.dev = 0;
   }
@@ -192,7 +193,7 @@ function wsDrawDrag(drag, clientX, clientY, timeStamp) {
     end = drag.start,
     steps = 0;
   if (drag.moved && drag.k != null) {
-    const q = wsbProj(drag, drag.start, drag.k, clientX, clientY);
+    const q = projectWordDrag(drag, drag.start, drag.k, clientX, clientY);
     x2 = q.x2;
     y2 = q.y2;
     end = q.end;
@@ -202,12 +203,12 @@ function wsDrawDrag(drag, clientX, clientY, timeStamp) {
   if (drag.lastEnd !== end || drag.lastStart !== drag.start) {
     if (steps !== drag.lastSteps) {
       drag.lastSteps = steps;
-      wsbNote(steps);
+      wordDragNote(steps);
     }
     drag.lastEnd = end;
     drag.lastStart = drag.start;
-    wsbPop(drag, end);
-    wsbPv(drag);
+    wordDragPop(drag, end);
+    wordDragPreview(drag);
   }
   line.setAttribute('x1', c0 + 0.5);
   line.setAttribute('y1', r0 + 0.5);
@@ -229,7 +230,7 @@ function wsDrawDrag(drag, clientX, clientY, timeStamp) {
  * word minus one end letter 70,
  *    an already found word 40, a much too long / too short run from a word's first letter 20
  */
-function wsbEval(d, start, end) {
+function evaluateWordDrag(d, start, end) {
   const path = linePath(start, end, d.n);
   if (!path || path.length < 2) return null;
   const count = path.length;
@@ -261,7 +262,7 @@ function wsbEval(d, start, end) {
   }
   return best;
 }
-function wsbOff(d, best) {
+function wordDragOff(d, best) {
   try {
     if (!best || !best.w || d.lx == null) return 0;
     const n = d.n,
@@ -282,43 +283,43 @@ function wsbOff(d, best) {
     return 0;
   }
 }
-function wsbResolve(game, dragNow) {
-  const r = wsbResolve0(game, dragNow);
-  if (r && r.kind === 'hit' && wsbOff(dragNow, r) > 0.8) return null;
+function wordDragResolve(game, dragNow) {
+  const r = wordDragResolveFirst(game, dragNow);
+  if (r && r.kind === 'hit' && wordDragOff(dragNow, r) > 0.8) return null;
   return r;
 }
-function wsbResolve0(game, d) {
-  d.W = wsbWords(game);
-  let best = wsbEval(d, d.start, d.end);
-  if (best) best.sc += 5 - (wsbOff(d, best) > 0.6 ? 40 : 0);
+function wordDragResolveFirst(game, d) {
+  d.W = wordDragWords(game);
+  let best = evaluateWordDrag(d, d.start, d.end);
+  if (best) best.sc += 5 - (wordDragOff(d, best) > 0.6 ? 40 : 0);
   if (best && best.kind === 'hit' && best.sc >= 105) return best;
   /* forgiveness: the other start candidates and the direction of the whole stroke, accepted only when they find a word */
-  const ks = [];
-  if (d.k != null) ks.push(d.k);
+  const keyStates = [];
+  if (d.k != null) keyStates.push(d.k);
   if (d.lx != null) {
     const vx = d.lx - d.tx,
       vy = d.ly - d.ty;
     if (Math.hypot(vx, vy) >= 0.45 * d.pitch) {
       const k2 = ((Math.round(Math.atan2(vy, vx) / (Math.PI / 4)) % 8) + 8) % 8;
-      if (!ks.includes(k2)) ks.push(k2);
+      if (!keyStates.includes(k2)) keyStates.push(k2);
     }
   }
   for (const s of [d.home, ...(d.cands || [])])
-    for (const k of ks) {
+    for (const k of keyStates) {
       if (s === d.start && k === d.k) continue;
-      const q = wsbProj(d, s, k, d.lx, d.ly);
+      const q = projectWordDrag(d, s, k, d.lx, d.ly);
       if (q.end === s) continue;
-      const ev = wsbEval(d, s, q.end);
-      if (ev) ev.sc -= wsbOff(d, ev) > 0.6 ? 40 : 0;
+      const ev = evaluateWordDrag(d, s, q.end);
+      if (ev) ev.sc -= wordDragOff(d, ev) > 0.6 ? 40 : 0;
       if (ev && ev.kind === 'hit' && (!best || ev.sc > best.sc)) best = ev;
     }
   return best;
 }
-let wsbMissApply; // see games/word-search/faces.js
-function wsbMiss(...args) {
-  return throughSteps(wsbMiss, plainWsbMiss, args);
+let wordDragMissApply; // see games/word-search/faces.js
+function wordDragMiss(...args) {
+  return throughSteps(wordDragMiss, plainWordDragMiss, args);
 }
-function plainWsbMiss(d, geo, r, txt) {
+function plainWordDragMiss(d, geo, r, txt) {
   const kind = r ? r.kind : 'miss',
     w = r && r.w ? r.w.p.w : null;
   const html =
@@ -333,41 +334,43 @@ function plainWsbMiss(d, geo, r, txt) {
             : txt && txt.length === 2
               ? 'Too short'
               : '';
-  if (html) wsMsg(html, 'wsn wsb-bad', kind === 'miss' ? 800 : 1300);
-  else wsbPvOff();
+  if (html) showWordSearchMessage(html, 'wsn wsb-bad', kind === 'miss' ? 800 : 1300);
+  else wordDragPreviewOff();
   playEffect('tok', { pitch: kind === 'miss' ? 0.8 : kind === 'found' ? 1.2 : 1, vol: 1.25 });
-  wsbBuzz(kind === 'miss' ? [30, 40, 30] : [20, 30, 20]);
+  wordDragBuzz(kind === 'miss' ? [30, 40, 30] : [20, 30, 20]);
   ui.g.wsbMiss = { geo, kind, w, cells: r && r.cells, amp: 6 / d.pitch, t0: performance.now() };
-  wsbMissApply();
+  wordDragMissApply();
 }
 /*
- * a find: the claim itself stays in wsTry; the shell's generic tap is dropped so the find has its own
- * sound. wsbOnClaim plays that sound before the claim and its render, so it lands with the lift
+ * a find: the claim itself stays in wordSearchTry; the shell's generic tap is dropped so the find has its own
+ * sound. wordDragOnClaim plays that sound before the claim and its render, so it lands with the lift
  * itself
  */
-let wsbOnClaim = null;
-function wsbClaim(game, dragNow, geo, r) {
+let wordDragOnClaim = null;
+function wordDragClaim(game, dragNow, geo, r) {
   const ids = r.w.ids;
-  attempt(() => wsbOnClaim && wsbOnClaim(game, r.w.p));
+  attempt(() => wordDragOnClaim && wordDragOnClaim(game, r.w.p));
   ui.g.wsbSnap = { w: r.w.p.w, geo, t: performance.now() };
-  wsMsg('<b>' + esc(r.w.p.w) + '</b>', 'wsb-pv hit', 900);
-  wsTry(game, ids[0], ids[ids.length - 1], { silent: true });
+  showWordSearchMessage('<b>' + esc(r.w.p.w) + '</b>', 'wsb-pv hit', 900);
+  wordSearchTry(game, ids[0], ids[ids.length - 1], { silent: true });
 }
-function wsbRelease(game, dragNow, s, start, geo, txt) {
-  if (wsOver(game)) {
-    wsbPvOff();
-    wsTry(game, s, start);
+function wordDragRelease(game, dragNow, s, start, geo, txt) {
+  if (wordSearchOver(game)) {
+    wordDragPreviewOff();
+    wordSearchTry(game, s, start);
     return;
   }
-  const r = dragNow.moved ? wsbResolve(game, dragNow) : ((dragNow.W = wsbWords(game)), wsbEval(dragNow, s, start));
-  if (r && r.kind === 'hit') wsbClaim(game, dragNow, geo, r);
-  else wsbMiss(dragNow, geo, r, txt);
+  const r = dragNow.moved
+    ? wordDragResolve(game, dragNow)
+    : ((dragNow.W = wordDragWords(game)), evaluateWordDrag(dragNow, s, start));
+  if (r && r.kind === 'hit') wordDragClaim(game, dragNow, geo, r);
+  else wordDragMiss(dragNow, geo, r, txt);
 }
-function wsbDrop(drag) {
+function wordDragDrop(drag) {
   attempt(() => drag.el.releasePointerCapture(drag.id));
-  const l = wsDragLine();
+  const l = wordSearchDragLine();
   if (l) l.setAttribute('visibility', 'hidden');
-  wsbPvOff();
+  wordDragPreviewOff();
 }
 document.addEventListener('pointerdown', event => {
   /* the board, its wooden frame and the felt right beside it (never the HUD, the chips or a button) */
@@ -380,7 +383,7 @@ document.addEventListener('pointerdown', event => {
   const game = cur();
   if (!game || game.type !== 'ws' || game.status !== 'active') return;
   if (game.mode === 'speed' && !(game.times && game.times[me] && game.times[me].start && !game.times[me].end)) return;
-  if (wsOver(game) || (wsTimed(game) && (!game.endsAt || wsCountdown(game)))) return;
+  if (wordSearchOver(game) || (wordSearchTimed(game) && (!game.endsAt || wordSearchCountdown(game)))) return;
   if (!me) {
     openModal('who');
     return;
@@ -408,28 +411,28 @@ document.addEventListener('pointerdown', event => {
     L: game.letters,
     hit: null,
   };
-  const i = wsCellAt(dragNow, event.clientX, event.clientY);
+  const i = wordSearchCellAt(dragNow, event.clientX, event.clientY);
   if (i < 0) return;
   event.preventDefault();
-  if (drag) wsbDrop(drag);
+  if (drag) wordDragDrop(drag);
   attempt(() => element.setPointerCapture(event.pointerId));
   dragNow.home = dragNow.start = dragNow.end = dragNow.lastEnd = dragNow.lastStart = i;
   dragNow.lastSteps = 0;
   dragNow.cells = element.querySelectorAll('#ws-grid .cell');
-  dragNow.W = wsbWords(game);
-  dragNow.cands = wsbCands(dragNow);
+  dragNow.W = wordDragWords(game);
+  dragNow.cands = wordDragCandidates(dragNow);
   drag = dragNow;
-  wsbNote(0);
-  wsbPop(dragNow, i);
-  wsbPv(dragNow);
-  wsDrawDrag(dragNow, event.clientX, event.clientY, event.timeStamp);
+  wordDragNote(0);
+  wordDragPop(dragNow, i);
+  wordDragPreview(dragNow);
+  wordSearchDrawDrag(dragNow, event.clientX, event.clientY, event.timeStamp);
 });
 document.addEventListener(
   'pointermove',
   event => {
     if (!drag || !drag.ws || event.pointerId !== drag.id) return;
     if (event.cancelable) event.preventDefault();
-    wsDrawDrag(drag, event.clientX, event.clientY, event.timeStamp);
+    wordSearchDrawDrag(drag, event.clientX, event.clientY, event.timeStamp);
   },
   { passive: false },
 );
@@ -441,7 +444,7 @@ function endDrag(event) {
   attempt(() => dragNow.el.releasePointerCapture(dragNow.id));
   const game = cur();
   if (dragNow.ws && game && game.type === 'ws' && game.status === 'active') {
-    const element = wsDragLine(),
+    const element = wordSearchDragLine(),
       hide = () => {
         if (element) element.setAttribute('visibility', 'hidden');
       },
@@ -454,7 +457,7 @@ function endDrag(event) {
     });
     if (dragNow.moved) {
       ui.g.wsStart = null;
-      wsDot(null);
+      wordSearchDot(null);
       const geo = element
         ? {
             x1: +element.getAttribute('x1'),
@@ -463,16 +466,16 @@ function endDrag(event) {
             y2: +element.getAttribute('y2'),
           }
         : cg(dragNow.start, dragNow.end);
-      const r = wsbResolve(game, dragNow);
+      const r = wordDragResolve(game, dragNow);
       if (dragNow.end === dragNow.start && !(r && r.kind === 'hit')) {
-        wsFadeDrag();
-        wsbPvOff();
+        wordSearchFadeDrag();
+        wordDragPreviewOff();
         playEffect('tick', { vol: 0.8 });
-      } else if (wsOver(game)) {
-        wsbPvOff();
-        wsTry(game, dragNow.start, dragNow.end);
-      } else if (r && r.kind === 'hit') wsbClaim(game, dragNow, geo, r);
-      else wsbMiss(dragNow, geo, r, dragNow.txt);
+      } else if (wordSearchOver(game)) {
+        wordDragPreviewOff();
+        wordSearchTry(game, dragNow.start, dragNow.end);
+      } else if (r && r.kind === 'hit') wordDragClaim(game, dragNow, geo, r);
+      else wordDragMiss(dragNow, geo, r, dragNow.txt);
     } else {
       const s = ui.g.wsStart;
       /*
@@ -482,24 +485,24 @@ function endDrag(event) {
       if (s == null || !linePath(s, dragNow.start, n) || linePath(s, dragNow.start, n).length < 3) {
         hide();
         ui.g.wsStart = dragNow.start;
-        wsDot(dragNow.start, n);
+        wordSearchDot(dragNow.start, n);
       } else if (s === dragNow.start) {
         hide();
         ui.g.wsStart = null;
-        wsDot(null);
-        wsbPvOff();
+        wordSearchDot(null);
+        wordDragPreviewOff();
         playEffect('tick', { vol: 0.8 });
       } else {
         hide();
         ui.g.wsStart = null;
-        wsDot(null);
+        wordSearchDot(null);
         const path = linePath(s, dragNow.start, n);
         let txt = '';
         for (const i of path) txt += game.letters[i];
-        wsbRelease(game, dragNow, s, dragNow.start, cg(s, dragNow.start), txt);
+        wordDragRelease(game, dragNow, s, dragNow.start, cg(s, dragNow.start), txt);
       }
     }
-  } else wsFadeDrag();
+  } else wordSearchFadeDrag();
   /* a store update that arrived mid-drag was held back; apply it now */
   if (ui.needRender) {
     ui.needRender = false;
@@ -511,7 +514,7 @@ document.addEventListener('pointercancel', endDrag);
 document.addEventListener('lostpointercapture', endDrag);
 /* a render in the middle of a miss animation re-creates the capsule: put the animation back */
 {
-  wsOnDraw(() => {
-    wsbMissApply();
+  wordSearchOnDraw(() => {
+    wordDragMissApply();
   });
 }

@@ -7,7 +7,7 @@ window.StageGuitarist = (() => {
     dead = false,
     chain = Promise.resolve();
   /* guitar, held between the two hands of the pose */
-  const gtr = (col, noStrum) => (p, sc, THREE) => {
+  const guitarAnimation = (col, noStrum) => (p, sc, THREE) => {
     const w = n => p.bones[n].getWorldPosition(new THREE.Vector3()),
       L = w('handL'),
       R0 = w('handR'),
@@ -170,7 +170,7 @@ window.StageGuitarist = (() => {
           yaw: -0.12,
           y0: -0.06,
           y1: 1.2,
-          prep: gtr('#FFFFFF', i === 8),
+          prep: guitarAnimation('#FFFFFF', i === 8),
         },
       );
       KeptPictures.put(kk, 'r' + i, options.im[i]);

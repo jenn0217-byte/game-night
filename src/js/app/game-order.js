@@ -51,25 +51,25 @@ function isFresh(game) {
     updatedAt = game.updatedAt || 0;
   return updatedAt > m.since && updatedAt > (m.ids[game.id] || 0);
 }
-const mmv = game => {
+const isMyMove = game => {
   try {
     return !!G[game.type].myMove(game);
   } catch (error) {
     return false;
   }
 };
-const livev = game => {
+const isLiveGame = game => {
   try {
     return !!(G[game.type].live && G[game.type].live(game));
   } catch (error) {
     return false;
   }
 };
-const plur = s => String(s ?? '').replace(/\b1 ([a-z]*[a-rt-z])s\b/g, '1 $1');
+const singularWords = s => String(s ?? '').replace(/\b1 ([a-z]*[a-rt-z])s\b/g, '1 $1');
 function lineOf(game) {
   let s = '';
   attempt(() => (s = G[game.type].sub(game)));
-  if (me && mmv(game)) {
+  if (me && isMyMove(game)) {
     const o = nameOf(other(me));
     const L =
       game.last && game.last.by && game.last.by !== me && typeof game.last.msg === 'string'
@@ -79,7 +79,7 @@ function lineOf(game) {
           : '';
     if (L && L.startsWith(o)) return L;
   }
-  return plur(s);
+  return singularWords(s);
 }
 function notices() {
   if (practice || !me) return [];
@@ -115,9 +115,9 @@ function notices() {
       return null;
     })
     .filter(Boolean)
-    .sort((a, b) => NK[a.k] - NK[b.k] || (b.g.updatedAt || 0) - (a.g.updatedAt || 0));
+    .sort((a, b) => STATE_ORDER[a.k] - STATE_ORDER[b.k] || (b.g.updatedAt || 0) - (a.g.updatedAt || 0));
 }
-const NK = { rematch: 0, done: 1, new: 2 };
+const STATE_ORDER = { rematch: 0, done: 1, new: 2 };
 function homeBadge() {
   try {
     return notices().length;

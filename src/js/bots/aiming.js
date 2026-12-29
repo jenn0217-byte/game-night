@@ -4,7 +4,7 @@
  * Hard a little.
  */
 (() => {
-  const bots = VB.B,
+  const bots = botEngine.B,
     gauss = () => {
       let u = 0,
         v = 0;
@@ -12,14 +12,14 @@
       while (!v) v = Math.random();
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     };
-  const WOB = { easy: 1, med: 0.5, hard: 0.22 };
+  const AIM_WOBBLE = { easy: 1, med: 0.5, hard: 0.22 };
 
   /* Mini Golf (v3 courses) */
   const GEO = {};
-  const golfDist = hid => {
+  const golfDistanceTo = hid => {
     if (GEO[hid]) return GEO[hid];
-    const h = mgHole(hid),
-      grid = mgGeo(h),
+    const h = golfHole(hid),
+      grid = golfHoleGeometry(h),
       scale = 4,
       gridWidth = grid.cols * scale,
       gridHeight = grid.rows * scale,
@@ -28,7 +28,7 @@
     const ok = new Uint8Array(gridWidth * gridHeight);
     for (let j = 0; j < gridHeight; j++)
       for (let i = 0; i < gridWidth; i++)
-        ok[j * gridWidth + i] = bad.has(mgTile(grid, (i + 0.5) / scale, (j + 0.5) / scale)) ? 0 : 1;
+        ok[j * gridWidth + i] = bad.has(golfTile(grid, (i + 0.5) / scale, (j + 0.5) / scale)) ? 0 : 1;
     const ci = Math.min(gridWidth - 1, Math.floor(h.cup[0] * scale)),
       cj = Math.min(gridHeight - 1, Math.floor(h.cup[1] * scale)),
       q = [cj * gridWidth + ci];
@@ -67,7 +67,7 @@
     });
   };
   const golfRun = (hid, from, vx, vy, ma, phase) => {
-    const s = mgSim(hid, from, vx, vy, ma, phase);
+    const s = stepGolfBall(hid, from, vx, vy, ma, phase);
     let k = 0;
     while (!s.done && k < 4000) {
       s.step(0.05);
@@ -76,11 +76,11 @@
     return s;
   };
   const golfState = game => {
-    const D = mgDone(game, me),
+    const D = golfHolesDone(game, me),
       hid = game.holes[D],
-      h = mgHole(hid),
-      grid = mgGeo(h),
-      run = mgRun(game, me);
+      h = golfHole(hid),
+      grid = golfHoleGeometry(h),
+      run = currentGolfRun(game, me);
     return {
       D,
       hid,
@@ -91,7 +91,7 @@
   };
   const golfPlan = (game, lv) => {
     const S0 = golfState(game),
-      dist = golfDist(S0.hid),
+      dist = golfDistanceTo(S0.hid),
       ph = +((Date.now() / 1000) % 1000).toFixed(3);
     let best = null,
       bestScore = 1e9;
@@ -104,23 +104,24 @@
       }
     };
     for (let i = 0; i < 64; i++)
-      for (const f of [0.13, 0.22, 0.34, 0.5, 0.7, 0.92]) tryShot((i / 64) * Math.PI * 2, f * MG.MAXV);
+      for (const f of [0.13, 0.22, 0.34, 0.5, 0.7, 0.92]) tryShot((i / 64) * Math.PI * 2, f * GOLF_PHYSICS.MAXV);
     if (best && bestScore > -1) {
       const a0 = best.a,
         p0 = best.sp;
       for (let da = -5; da <= 5; da++)
-        for (const dp of [0.88, 0.94, 1, 1.06, 1.12]) tryShot(a0 + (da * Math.PI) / 192, Math.min(MG.MAXV, p0 * dp));
+        for (const dp of [0.88, 0.94, 1, 1.06, 1.12])
+          tryShot(a0 + (da * Math.PI) / 192, Math.min(GOLF_PHYSICS.MAXV, p0 * dp));
     }
-    const w = WOB[lv] || 0.5;
+    const w = AIM_WOBBLE[lv] || 0.5;
     return {
       a: best.a + gauss() * 0.06 * w,
-      sp: Math.max(0.3, Math.min(MG.MAXV, best.sp * (1 + gauss() * 0.13 * w))),
+      sp: Math.max(0.3, Math.min(GOLF_PHYSICS.MAXV, best.sp * (1 + gauss() * 0.13 * w))),
       ph,
     };
   };
-  const golfPlanA = async (game, level) => {
+  const golfPlanAsync = async (game, level) => {
     const S0 = golfState(game),
-      dist = golfDist(S0.hid),
+      dist = golfDistanceTo(S0.hid),
       ph = +((Date.now() / 1000) % 1000).toFixed(3);
     let best = null,
       bestScore = 1e9,
@@ -139,18 +140,18 @@
       }
     };
     for (let i = 0; i < 48 && bestScore > -1; i++)
-      for (const f of [0.13, 0.22, 0.34, 0.5, 0.7, 0.92]) await tryShot((i / 48) * Math.PI * 2, f * MG.MAXV);
+      for (const f of [0.13, 0.22, 0.34, 0.5, 0.7, 0.92]) await tryShot((i / 48) * Math.PI * 2, f * GOLF_PHYSICS.MAXV);
     if (best && bestScore > -1) {
       const a0 = best.a,
         p0 = best.sp;
       for (let da = -5; da <= 5; da++)
         for (const dp of [0.88, 0.94, 1, 1.06, 1.12])
-          await tryShot(a0 + (da * Math.PI) / 192, Math.min(MG.MAXV, p0 * dp));
+          await tryShot(a0 + (da * Math.PI) / 192, Math.min(GOLF_PHYSICS.MAXV, p0 * dp));
     }
-    const w = WOB[level] || 0.5;
+    const w = AIM_WOBBLE[level] || 0.5;
     return {
       a: best.a + gauss() * 0.06 * w,
-      sp: Math.max(0.3, Math.min(MG.MAXV, best.sp * (1 + gauss() * 0.13 * w))),
+      sp: Math.max(0.3, Math.min(GOLF_PHYSICS.MAXV, best.sp * (1 + gauss() * 0.13 * w))),
       ph,
     };
   };
@@ -158,12 +159,12 @@
     think: 1600,
     noCands: true,
     pick(game, choices, level) {
-      if (!game.gv || !mgCan(game, me)) return null;
-      const PP = golfPlanA(game, level);
+      if (!game.gv || !canPutt(game, me)) return null;
+      const PP = golfPlanAsync(game, level);
       return {
         fn: async round => {
           const plan = await PP;
-          if (!mgCan(round, me)) return;
+          if (!canPutt(round, me)) return;
           const golf = golfState(round),
             vx = +(Math.cos(plan.a) * plan.sp).toFixed(4),
             vy = +(Math.sin(plan.a) * plan.sp).toFixed(4),
@@ -181,12 +182,12 @@
             shot = { id, from, vx, vy, ma, ph: phase, v: 2 },
             shots = [...(run.shots || []), shot],
             opponent = other(me),
-            N = mgN(round);
-          if (rolled.inCup || n >= MG.MAXN) {
+            N = golfHolesIn(round);
+          if (rolled.inCup || n >= GOLF_PHYSICS.MAXN) {
             const mine = [...((round.card || {})[me] || []), n],
               pl = { n, shots, pick: rolled.inCup ? 0 : 1 },
               D2 = hole + 1,
-              O = mgDone(round, opponent);
+              O = golfHolesDone(round, opponent);
             const patch = {
               card: { [me]: mine },
               log: { [me]: { [hole]: pl } },
@@ -197,13 +198,13 @@
             if (round.run && round.run.by === me) patch.run = null;
             if (D2 >= N && O >= N) {
               const t = { card: { ...round.card, [me]: mine } },
-                x = mgTot(t, 'p1'),
-                y = mgTot(t, 'p2');
+                x = golfTotal(t, 'p1'),
+                y = golfTotal(t, 'p2');
               patch.status = 'done';
               patch.winner = x === y ? 'tie' : x < y ? 'p1' : 'p2';
             }
-            await upd(round, rplc(round, patch, [rk, 'run']));
-          } else await upd(round, rplc(round, { [rk]: { hole, n, pos, ma: mills, shots } }, [rk]));
+            await upd(round, replaceFields(round, patch, [rk, 'run']));
+          } else await upd(round, replaceFields(round, { [rk]: { hole, n, pos, ma: mills, shots } }, [rk]));
         },
       };
     },
@@ -259,7 +260,7 @@
     think: 1700,
     noCands: true,
     wait: game => {
-      const current = CV && CV.cur,
+      const current = canvasGame && canvasGame.cur,
         state = current && current.st;
       return !!(state && (state.play || (state.queue && state.queue.length) || state.rest > 0));
     },
@@ -267,7 +268,7 @@
       if (!game.pins) return null; // the 3D lane has players of its own
       const plan = bowlPlan(game, level);
       if (!plan) return null;
-      const w = WOB[level] || 0.5,
+      const w = AIM_WOBBLE[level] || 0.5,
         sp = Math.max(95, Math.min(230, plan.sp + gauss() * 10 * w)),
         wob = (((0.4 + (0.8 * (sp - 95)) / 135) * Math.PI) / 180) * gauss() + gauss() * 0.03 * w,
         a0 = Math.atan2(plan.vx, -plan.vy) + wob,
@@ -347,7 +348,7 @@
   const poolTargets = game => {
     const myG = (game.groups || {})[me],
       live = game.balls.filter(options => options.n && !options.in);
-    const mine = myG ? live.filter(o => o.n !== 8 && ptype(o.n) === myG) : live.filter(o => o.n !== 8);
+    const mine = myG ? live.filter(o => o.n !== 8 && ballKind(o.n) === myG) : live.filter(o => o.n !== 8);
     return mine.length ? mine : live.filter(o => o.n === 8);
   };
   const poolPlan = (game, level) => {
@@ -372,7 +373,7 @@
     C.sort((a, b) => b.e - a.e);
     const tries = C.slice(0, level === 'easy' ? 4 : level === 'med' ? 8 : 12);
     if (!tries.length) {
-      const t = VB.pickR(poolTargets(game)) || game.balls.find(options => options.n && !options.in);
+      const t = botEngine.pickR(poolTargets(game)) || game.balls.find(options => options.n && !options.in);
       if (!t) return null;
       tries.push({ a: Math.atan2(t.y - cue.y, t.x - cue.x) });
     }
@@ -399,14 +400,14 @@
     think: 1800,
     noCands: true,
     wait: game => {
-      const current = CV && CV.cur,
+      const current = canvasGame && canvasGame.cur,
         state = current && current.st;
       return !!(state && (state.sim || state.pending));
     },
     pick(game, choices, level) {
       const P = poolPlan(game, level);
       if (!P) return null;
-      const w = WOB[level] || 0.5,
+      const w = AIM_WOBBLE[level] || 0.5,
         a = +(P.a + gauss() * 0.035 * w).toFixed(4),
         p = +Math.max(0.1, Math.min(1, P.p * (1 + gauss() * 0.1 * w))).toFixed(3);
       return {
@@ -426,7 +427,7 @@
 
 /* bots, Archery, Cup Pong, Hoops */
 (() => {
-  const bots = VB.B,
+  const bots = botEngine.B,
     gauss = () => {
       let u = 0,
         v = 0;
@@ -434,9 +435,9 @@
       while (!v) v = Math.random();
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     };
-  const busyCV = () => {
+  const isCanvasBusy = () => {
     try {
-      const current = CV.cur,
+      const current = canvasGame.cur,
         state = current && current.st;
       return !!(
         state &&
@@ -458,13 +459,17 @@
    * Archery: aims at the middle and reads the wind (Easy reads half of it, Medium most, Hard nearly
    * all), with a steady-hand spread per level
    */
-  const ARL = { easy: { sd: 0.3, wind: 0.5 }, med: { sd: 0.19, wind: 0.8 }, hard: { sd: 0.115, wind: 0.94 } };
+  const ARCHERY_LEVELS = {
+    easy: { sd: 0.3, wind: 0.5 },
+    med: { sd: 0.19, wind: 0.8 },
+    hard: { sd: 0.115, wind: 0.94 },
+  };
   bots.archery = {
     think: 1500,
     noCands: true,
-    wait: () => busyCV(),
+    wait: () => isCanvasBusy(),
     pick(game, choices, level) {
-      const L = ARL[level] || ARL.med;
+      const L = ARCHERY_LEVELS[level] || ARCHERY_LEVELS.med;
       return {
         fn: async game => {
           if (game.status !== 'active' || game.turn !== me) return;
@@ -518,13 +523,13 @@
   };
 
   /* Cup Pong: finds throws that sink a cup with the game's own ball flight, then its arm wobbles (Easy a lot, Hard a little) */
-  const cpFind = cups => {
+  const findCupShot = cups => {
     const hits = [];
     for (let X = -44; X <= 44; X += 2)
       for (let d = CP.Z0 + 12; d <= CP.TL + 16; d += 1.5) {
         let s;
         try {
-          s = cpSim(cups, X, d, 9);
+          s = simulateCupThrow(cups, X, d, 9);
         } catch (_) {
           continue;
         }
@@ -534,7 +539,7 @@
       }
     return hits;
   };
-  const CPL = { easy: [7, 6], med: [3.6, 3], hard: [1.8, 1.5] };
+  const CUP_AIM_LEVELS = { easy: [7, 6], med: [3.6, 3], hard: [1.8, 1.5] };
   bots.cup = {
     think: 1700,
     noCands: true,
@@ -546,18 +551,18 @@
       }
     },
     pick(game, choices, level) {
-      const cups = (game.cups || {})[other(me)] || cpRack(),
-        H = cpFind(cups),
-        L = CPL[level] || CPL.med;
+      const cups = (game.cups || {})[other(me)] || cupRack(),
+        H = findCupShot(cups),
+        L = CUP_AIM_LEVELS[level] || CUP_AIM_LEVELS.med;
       const t = H.length ? H[Math.floor(Math.random() * H.length)] : { X: gauss() * 15, d: CP.Z0 + 40 };
       const X = +Math.max(-60, Math.min(60, t.X + gauss() * L[0])).toFixed(2),
         d = +Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, t.d + gauss() * L[1])).toFixed(1);
       return {
         fn: async game => {
           if (game.status !== 'active' || game.turn !== me) return;
-          const cups2 = (game.cups || {})[other(me)] || cpRack(),
+          const cups2 = (game.cups || {})[other(me)] || cupRack(),
             shot = { id: shotId(), a: X, d, v: 9, from: cups2.slice() };
-          const s = cpSim(cups2, X, d, 9);
+          const s = simulateCupThrow(cups2, X, d, 9);
           let n = 0;
           while (!s.done && n++ < 4000) s.sub(1 / 240);
           shot.mk = s.made >= 0 ? 1 : 0;
@@ -574,11 +579,11 @@
    *    shots with the game's ball physics, so the side-by-side replay shows it shooting and the score
    *    matches the swishes.
    */
-  const hbMakes = (game, sh) => {
+  const hoopShotGoesIn = (game, sh) => {
     try {
-      const b = hbBall(sh, sh.t / 1000, me);
+      const b = hoopBall(sh, sh.t / 1000, me);
       for (let i = 0; i < 960; i++) {
-        const ev = hbStep(b, 1 / 240, hbHX(game, sh.t / 1000 + b.t));
+        const ev = hoopStep(b, 1 / 240, hoopX(game, sh.t / 1000 + b.t));
         if (ev === 'make' || b.made) return true;
         if (b.Y < -40) break;
       }
@@ -587,31 +592,31 @@
     }
     return false;
   };
-  const hbRound = (game, want) => {
+  const hoopBotRound = (game, want) => {
     const sh = [];
     let t = 900,
       made = 0;
     const n = Math.max(want + 3, Math.round(26 + Math.random() * 6)),
-      gap = Math.min(1700, (HB.T * 1000 - 1500) / n);
-    while (t < HB.T * 1000 - 1200) {
+      gap = Math.min(1700, (HOOP_VIEW.T * 1000 - 1500) / n);
+    while (t < HOOP_VIEW.T * 1000 - 1200) {
       const x = Math.round((12 + Math.random() * 76 - 50) * 10) / 10,
         need = want - made,
-        left = Math.max(1, Math.floor((HB.T * 1000 - 1200 - t) / gap)),
+        left = Math.max(1, Math.floor((HOOP_VIEW.T * 1000 - 1200 - t) / gap)),
         go = Math.random() < need / left;
       let s = null;
       for (let k = 0; k < 14 && !s; k++) {
         const a =
             Math.round(
-              (hbHX(game, (t + 1000) / 1000) +
+              (hoopX(game, (t + 1000) / 1000) +
                 (go ? (Math.random() - 0.5) * 6 : (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 30))) *
                 10,
             ) / 10,
-          d = Math.round((HB.Dr + (go ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 40)) * 10) / 10;
+          d = Math.round((HOOP_VIEW.Dr + (go ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 40)) * 10) / 10;
         const c = { t: Math.round(t), x, a, d, T: 1 };
-        if (hbMakes(game, c) === go) s = c;
+        if (hoopShotGoesIn(game, c) === go) s = c;
       }
-      if (!s) s = { t: Math.round(t), x, a: x + 40, d: HB.Dr - 60, T: 1 };
-      if (hbMakes(game, s)) made++;
+      if (!s) s = { t: Math.round(t), x, a: x + 40, d: HOOP_VIEW.Dr - 60, T: 1 };
+      if (hoopShotGoesIn(game, s)) made++;
       sh.push(s);
       t += gap * (0.8 + Math.random() * 0.4);
     }
@@ -620,26 +625,26 @@
   bots.hoops = {
     think: 1500,
     noCands: true,
-    also: game => !!game.hv && hbCan(game, me),
+    also: game => !!game.hv && canShootHoops(game, me),
     pick(game, choices, level, state) {
-      if (!game.hv || !hbCan(game, me)) return null;
+      if (!game.hv || !canShootHoops(game, me)) return null;
       const opponent = other(me),
-        k = hbDone(game, me),
-        theirs = (hbR(game)[opponent] || [])[k];
+        k = hoopRoundsDone(game, me),
+        theirs = (hoopResults(game)[opponent] || [])[k];
       if (!theirs) return null;
-      state.day = state.day || VB.next(level);
+      state.day = state.day || botEngine.next(level);
       const x = theirs.s * state.day * (0.96 + Math.random() * 0.08),
         want = Math.max(0, state.day < 1 ? Math.floor(x) : Math.ceil(x)),
-        R = hbRound(game, want);
+        R = hoopBotRound(game, want);
       return {
         fn: async round => {
-          if (!hbCan(round, me)) return;
-          const mine = (hbR(round)[me] || []).concat([{ s: R.s, sh: R.sh }]),
-            R2 = { ...hbR(round), [me]: mine },
+          if (!canShootHoops(round, me)) return;
+          const mine = (hoopResults(round)[me] || []).concat([{ s: R.s, sh: R.sh }]),
+            R2 = { ...hoopResults(round), [me]: mine },
             patch = { r: { [me]: mine }, live: { [me]: null } };
-          if (R2.p1.length >= (round.nr || HB.NR) && R2.p2.length >= (round.nr || HB.NR)) {
-            const a = hbTot({ r: R2 }, 'p1'),
-              b = hbTot({ r: R2 }, 'p2');
+          if (R2.p1.length >= (round.nr || HOOP_VIEW.NR) && R2.p2.length >= (round.nr || HOOP_VIEW.NR)) {
+            const a = hoopTotal({ r: R2 }, 'p1'),
+              b = hoopTotal({ r: R2 }, 'p2');
             patch.status = 'done';
             patch.winner = a === b ? 'tie' : a > b ? 'p1' : 'p2';
           } else patch.turn = opponent;

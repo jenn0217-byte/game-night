@@ -617,9 +617,9 @@ window.KartPictureKit = {
   const fit = 0.6,
     smallScale = 0.5,
     PT = 200,
-    W0 = 640,
-    H0 = Math.floor(640 * 0.86);
-  const VEH = {
+    PICTURE_WIDTH = 640,
+    PICTURE_HEIGHT = Math.floor(640 * 0.86);
+  const VEHICLES = {
     kart: { seat: [0.4, -0.5], clip: 'drive_kart' },
     car: { seat: [0.45, -0.2], clip: 'drive_kart' },
     truck: { seat: [0.63, -0.05], clip: 'drive_kart' },
@@ -654,7 +654,7 @@ window.KartPictureKit = {
       ren = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
       ren.outputColorSpace = T.SRGBColorSpace;
       ren.setPixelRatio(1);
-      ren.setSize(Math.round(W0 * smallScale), Math.round((H0 + PT) * smallScale), false);
+      ren.setSize(Math.round(PICTURE_WIDTH * smallScale), Math.round((PICTURE_HEIGHT + PT) * smallScale), false);
       ren.setClearColor(0, 0);
       scene = new T.Scene();
       kit.lights(scene);
@@ -666,8 +666,8 @@ window.KartPictureKit = {
       cam = new T.OrthographicCamera(
         -sz / 2,
         sz / 2,
-        ((sz / 2) * H0) / W0 + (PT * sz) / W0,
-        ((-sz / 2) * H0) / W0,
+        ((sz / 2) * PICTURE_HEIGHT) / PICTURE_WIDTH + (PT * sz) / PICTURE_WIDTH,
+        ((-sz / 2) * PICTURE_HEIGHT) / PICTURE_WIDTH,
         0.1,
         100,
       );
@@ -709,7 +709,7 @@ window.KartPictureKit = {
   }
   // one racer x one vehicle: all 9 angles, cropped tight
   async function build(ch, k) {
-    const cfg = VEH[k] || VEH.kart;
+    const cfg = VEHICLES[k] || VEHICLES.kart;
     await kit.preload(ch);
     const figure = kit.make(ch);
     await emotes(figure);
@@ -820,7 +820,7 @@ window.KartPictureKit = {
   };
   rides.get = function (ch, k, yaw) {
     if (failed || !ch) return null;
-    k = VEH[k] ? k : 'kart';
+    k = VEHICLES[k] ? k : 'kart';
     const id = rides.key(ch, k);
     let e = cache.get(id);
     if (!e) {
@@ -900,10 +900,10 @@ window.KartPictureKit = {
     ctx.drawImage(m, 0, 0, state.W, state.H);
     return (state.MD[yk] = ctx.getImageData(0, 0, state.W, state.H).data);
   }
-  const TC = new Map();
+  const tintCache = new Map();
   function tint(state, key, yk, col) {
     const id = state.id + '|' + key + '|' + col;
-    let canvas = TC.get(id);
+    let canvas = tintCache.get(id);
     if (canvas) return canvas;
     const a = state.IM[key];
     const md = maskData(state, yk);
@@ -935,8 +935,8 @@ window.KartPictureKit = {
       byteCount[i + 2] = B + (nb + (255 - nb) * h - B) * t;
     }
     ctx.putImageData(id2, 0, 0);
-    if (TC.size > 200) TC.clear();
-    TC.set(id, canvas);
+    if (tintCache.size > 200) tintCache.clear();
+    tintCache.set(id, canvas);
     return canvas;
   }
   rideArt.SGN = 1;
@@ -945,9 +945,9 @@ window.KartPictureKit = {
    * fine). any other paint job returns null so the old painted renderer keeps drawing it. Computer
    * racers get a fixed vehicle each (E.npcVeh), so the field is a mix of karts and cars.
    */
-  const NPCV = ['moto', 'car', '', 'car', 'moto', '', 'car', 'moto']; // 3 kinds: less to download + build
+  const RIVAL_VEHICLES = ['moto', 'car', '', 'car', 'moto', '', 'car', 'moto']; // 3 kinds: less to download + build
   rideArt.npcVeh = i => {
-    const v = NPCV[(((i | 0) % NPCV.length) + NPCV.length) % NPCV.length];
+    const v = RIVAL_VEHICLES[(((i | 0) % RIVAL_VEHICLES.length) + RIVAL_VEHICLES.length) % RIVAL_VEHICLES.length];
     return SETS[v || 'kart'] ? v : '';
   };
   rideArt.pick = function (options) {
@@ -1064,15 +1064,15 @@ window.KartPictureKit = {
     }
   };
   /* 3D backdrops, one per track (KartPictureKit.panos[id]); the sky gradient comes from the track's own colours */
-  const PANOS = kartPictureKit.panos || (kartPictureKit.pano ? { sunny: kartPictureKit.pano } : {}),
+  const panoramas = kartPictureKit.panos || (kartPictureKit.pano ? { sunny: kartPictureKit.pano } : {}),
     proxy = new Proxy(
       {},
       {
         get: (o, k) => {
-          if (typeof k === 'string' && !(k in o) && PANOS[k]) o[k] = image(PANOS[k]);
+          if (typeof k === 'string' && !(k in o) && panoramas[k]) o[k] = image(panoramas[k]);
           return o[k];
         },
-        has: (o, k) => k in PANOS,
+        has: (o, k) => k in panoramas,
       },
     ); // lazy
   const SKY0 = ['#2E8BFF', '#7FC8FF', '#D8F1FF'];

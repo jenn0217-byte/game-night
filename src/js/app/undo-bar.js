@@ -60,14 +60,14 @@
   }
   let held = null;
   /* takes the bar away (Undo, or after 5 s) with el.remove: in the list the slot eases shut instead, so rows do not jump */
-  const rmP = Element.prototype.remove;
+  const plainRemove = Element.prototype.remove;
   function closeSlot(element) {
     if (element.isClosed) return;
     element.isClosed = 1;
     if (held === element) held = null;
     try {
       if (LESS_MOTION || !element.animate || !element.isConnected) {
-        rmP.call(element);
+        plainRemove.call(element);
         return;
       }
       const height = element.getBoundingClientRect().height;
@@ -80,13 +80,13 @@
         ],
         { duration: 200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' },
       );
-      a.onfinish = () => rmP.call(element);
+      a.onfinish = () => plainRemove.call(element);
       setTimeout(() => {
-        rmP.call(element);
+        plainRemove.call(element);
       }, 320);
     } catch (_) {
       try {
-        rmP.call(element);
+        plainRemove.call(element);
       } catch (__) {}
     }
   }

@@ -1,5 +1,5 @@
 /* RACE HOME (classic card-driven pawn race rules, 90s board look) */
-const RH_PERIM = (() => {
+const SORRY_PATH = (() => {
   const a = [];
   for (let c = 0; c < 16; c++) a.push([0, c]);
   for (let r = 1; r < 16; r++) a.push([r, 15]);
@@ -7,21 +7,21 @@ const RH_PERIM = (() => {
   for (let r = 14; r >= 1; r--) a.push([r, 0]);
   return a;
 })();
-const RH_DIR = [
+const SORRY_DIRECTION = [
     [1, 0],
     [0, -1],
     [-1, 0],
     [0, 1],
   ],
-  RH_SIDE = { p1: 0, p2: 2 };
-const RH_SLIDES = [0, 1, 2, 3].flatMap(s => [
+  SORRY_SIDE = { p1: 0, p2: 2 };
+const SORRY_SLIDES = [0, 1, 2, 3].flatMap(s => [
   [s, s * 15 + 1, s * 15 + 4],
   [s, s * 15 + 9, s * 15 + 13],
 ]);
-const rhEntry = seat => RH_SIDE[seat] * 15 + 2,
-  rhExit = seat => RH_SIDE[seat] * 15 + 4;
+const sorryEntry = seat => SORRY_SIDE[seat] * 15 + 2,
+  sorryExit = seat => SORRY_SIDE[seat] * 15 + 4;
 /* with no pawn out, look a few cards ahead for one that starts a pawn; after one miss, the next draw always starts one */
-function rhLucky(game, deck) {
+function sorryLucky(game, deck) {
   const mine = (game.pawns && game.pawns[me]) || [],
     opp = (game.pawns && game.pawns[other(me)]) || [],
     ms = Object.assign({}, game.ms || {});
@@ -47,36 +47,36 @@ function rhLucky(game, deck) {
   ms[me] = deck.length && ok(deck[0]) ? 0 : miss + 1;
   return ms;
 }
-function rhDeck() {
+function sorryDeck() {
   return shuffle([1, 1, 1, 1, 1, ...[2, 3, 4, 5, 7, 8, 10, 11, 12, 'S'].flatMap(c => [c, c, c, c])]);
 }
-function rhFwd(seat, pos, n) {
+function sorryForward(seat, pos, n) {
   if (pos < 0 || pos === 105) return null;
   if (pos >= 100) {
     const nk = pos - 100 + n;
     return nk === 5 ? 105 : nk < 5 ? 100 + nk : null;
   }
-  const e = rhEntry(seat),
+  const e = sorryEntry(seat),
     d = (e - pos + 60) % 60;
   if (n <= d) return (pos + n) % 60;
   const rem = n - d;
   return rem <= 5 ? 100 + rem - 1 : rem === 6 ? 105 : null;
 }
-function rhBack(seat, pos, n) {
+function sorryBack(seat, pos, n) {
   if (pos < 0 || pos === 105) return null;
   if (pos >= 100) {
     const k = pos - 100;
-    return k - n >= 0 ? 100 + k - n : (rhEntry(seat) - (n - k - 1) + 60) % 60;
+    return k - n >= 0 ? 100 + k - n : (sorryEntry(seat) - (n - k - 1) + 60) % 60;
   }
   return (pos - n + 60) % 60;
 }
-function rhApply(pawns, side, i, dest) {
+function applySorryMove(pawns, side, i, dest) {
   const pw = { p1: [...pawns.p1], p2: [...pawns.p2] },
     opp = other(side),
     notes = [];
   pw[side][i] = dest;
   if (dest >= 0 && dest < 60) {
-    const sl = RH_SLIDES.find(s => s[1] === dest && s[0] !== RH_SIDE[side]);
+    const sl = SORRY_SLIDES.find(s => s[1] === dest && s[0] !== SORRY_SIDE[side]);
     if (sl) {
       for (const q of ['p1', 'p2'])
         pw[q] = pw[q].map((v, j) => (q === side && j === i ? v : v >= sl[1] && v <= sl[2] ? (notes.push(q), -1) : v));
@@ -88,23 +88,23 @@ function rhApply(pawns, side, i, dest) {
   }
   return { pw, notes };
 }
-const rhOwnBlock = (pawns, seat, i, dest) =>
+const sorryOwnBlock = (pawns, seat, i, dest) =>
   dest !== 105 && dest != null && pawns[seat].some((v, j) => j !== i && v === dest);
-/* same rules as before; options now also carry `parts` and `tag` (short label) for the tap-to-move UI */
-function rhOptions(game, seat) {
+/* the options also carry `parts` and `tag` (a short label) for tap-to-move */
+function sorryOptions(game, seat) {
   const card = game.card,
     pawns = game.pawns,
     mine = pawns[seat],
     opp = other(seat),
     out = [];
   const fwd = (i, n) => {
-    const d = rhFwd(seat, mine[i], n);
-    if (d != null && !rhOwnBlock(pawns, seat, i, d))
+    const d = sorryForward(seat, mine[i], n);
+    if (d != null && !sorryOwnBlock(pawns, seat, i, d))
       out.push({ t: `Move forward ${n}`, moves: [[i, d]], parts: [n], tag: '+' + n });
   };
   const back = (i, n) => {
-    const d = rhBack(seat, mine[i], n);
-    if (d != null && !rhOwnBlock(pawns, seat, i, d))
+    const d = sorryBack(seat, mine[i], n);
+    if (d != null && !sorryOwnBlock(pawns, seat, i, d))
       out.push({ t: `Move back ${n}`, moves: [[i, d]], parts: [-n], tag: '−' + n });
   };
   const onBoard = mine.map((v, i) => i).filter(i => mine[i] >= 0 && mine[i] !== 105);
@@ -118,8 +118,8 @@ function rhOptions(game, seat) {
   }
   if (card === 1 || card === 2 || card === 3) {
     const s = mine.findIndex(v => v === -1);
-    if (s >= 0 && !rhOwnBlock(pawns, seat, s, rhExit(seat)))
-      out.push({ t: `Start a pawn`, moves: [[s, rhExit(seat)]], tag: 'out' });
+    if (s >= 0 && !sorryOwnBlock(pawns, seat, s, sorryExit(seat)))
+      out.push({ t: `Start a pawn`, moves: [[s, sorryExit(seat)]], tag: 'out' });
   }
   if (card === 4) {
     onBoard.forEach(i => back(i, 4));
@@ -152,12 +152,12 @@ function rhOptions(game, seat) {
           j = onBoard[y];
         for (let first = 1; first <= 6; first++) {
           if (x > y) continue;
-          const firstTo = rhFwd(seat, mine[i], first),
-            secondTo = rhFwd(seat, mine[j], 7 - first);
+          const firstTo = sorryForward(seat, mine[i], first),
+            secondTo = sorryForward(seat, mine[j], 7 - first);
           if (firstTo == null || secondTo == null) continue;
           const ord = (A, dA, B, dB) => {
-            if (rhOwnBlock(pawns, seat, A, dA)) return false;
-            const r = rhApply(pawns, seat, A, dA).pw;
+            if (sorryOwnBlock(pawns, seat, A, dA)) return false;
+            const r = applySorryMove(pawns, seat, A, dA).pw;
             if (r[seat][B] !== mine[B]) return false;
             return !(dB !== 105 && r[seat].some((v, k) => k !== B && v === dB));
           };
@@ -187,32 +187,32 @@ function rhOptions(game, seat) {
   onBoard.forEach(i => fwd(i, card));
   return out;
 }
-function rhXY(p, v, i) {
+function sorryPosition(p, v, i) {
   if (v === 105) {
-    const s = RH_SIDE[p],
-      e = RH_PERIM[rhEntry(p)],
-      d = RH_DIR[s];
+    const s = SORRY_SIDE[p],
+      e = SORRY_PATH[sorryEntry(p)],
+      d = SORRY_DIRECTION[s];
     return [e[1] + d[1] * 6.6 + 0.5 + ((i % 2) - 0.5) * 0.95, e[0] + d[0] * 6.6 + 0.5 + (i < 2 ? -0.5 : 0.45)];
   }
   if (v >= 100) {
-    const s = RH_SIDE[p],
-      e = RH_PERIM[rhEntry(p)],
-      d = RH_DIR[s],
+    const s = SORRY_SIDE[p],
+      e = SORRY_PATH[sorryEntry(p)],
+      d = SORRY_DIRECTION[s],
       k = v - 100 + 1;
     return [e[1] + d[1] * k + 0.5, e[0] + d[0] * k + 0.5];
   }
   if (v < 0) {
-    const s = RH_SIDE[p],
-      e = RH_PERIM[rhExit(p)],
-      d = RH_DIR[s];
+    const s = SORRY_SIDE[p],
+      e = SORRY_PATH[sorryExit(p)],
+      d = SORRY_DIRECTION[s];
     return [e[1] + d[1] * 2 + 0.5 + ((i % 2) - 0.5) * 0.95, e[0] + d[0] * 2 + 0.5 + (i < 2 ? -0.5 : 0.45)];
   }
-  const c = RH_PERIM[v];
+  const c = SORRY_PATH[v];
   return [c[1] + 0.5, c[0] + 0.5];
 }
 /* look */
-const RH_S = 20,
-  RH_SHADE = {
+const SORRY_SQUARE = 20,
+  SORRY_SHADE = {
     '#E5322B': ['#F27A73', '#A3150F'],
     '#FF7A00': ['#FFB066', '#B85600'],
     '#F2B705': ['#FFD965', '#A87F00'],
@@ -225,7 +225,7 @@ const RH_S = 20,
     '#4CAF50': ['#8FD592', '#2E7D32'],
     '#E0243A': ['#F27583', '#9A1222'],
   };
-const RH_CARD = {
+const SORRY_CARD = {
   1: ['MOVE +1', 'or start a pawn', '#E91E63'],
   2: ['MOVE +2', 'or start a pawn. Draw again', '#FF7A00'],
   3: ['MOVE +3', 'or start a pawn', '#F2B600'],
@@ -238,31 +238,31 @@ const RH_CARD = {
   12: ['MOVE +12', '', '#FF5722'],
   S: ['', 'from Start, take their pawn’s place', '#111114'],
 };
-const rhCardName = c => (c === 'S' ? 'a Sorry! card' : String(c));
-const rhClean = message => String(message || '').replace(/a Bump card/g, 'a Sorry! card');
-const rhRed = game => game.red || 'p1',
-  rhSeat = (game, p) => (p === rhRed(game) ? 'p1' : 'p2');
-const rhFlip = game => rhSeat(game, me || 'p1') === 'p1';
-function rhSideCols(game) {
-  const r = rhRed(game);
-  return [PCOL[r], '#FFC107', PCOL[other(r)], '#4CAF50'];
+const sorryCardName = c => (c === 'S' ? 'a Sorry! card' : String(c));
+const sorryClean = message => String(message || '').replace(/a Bump card/g, 'a Sorry! card');
+const sorryRed = game => game.red || 'p1',
+  sorrySeat = (game, p) => (p === sorryRed(game) ? 'p1' : 'p2');
+const sorryFlip = game => sorrySeat(game, me || 'p1') === 'p1';
+function sorrySideCols(game) {
+  const r = sorryRed(game);
+  return [PLAYER_COLORS[r], '#FFC107', PLAYER_COLORS[other(r)], '#4CAF50'];
 }
 function rhT(game, x, y) {
-  return rhFlip(game) ? [(16 - x) * RH_S, (16 - y) * RH_S] : [x * RH_S, y * RH_S];
+  return sorryFlip(game) ? [(16 - x) * SORRY_SQUARE, (16 - y) * SORRY_SQUARE] : [x * SORRY_SQUARE, y * SORRY_SQUARE];
 }
-const rhPos = (game, p, v, i) => {
-  const [x, y] = rhXY(rhSeat(game, p), v, i);
+const sorryPawnPlace = (game, p, v, i) => {
+  const [x, y] = sorryPosition(sorrySeat(game, p), v, i);
   return rhT(game, x, y);
 };
-const rhTxtRot = (game, s) => {
-  const r = ([180, -90, 0, 90][s] + (rhFlip(game) ? 180 : 0)) % 360;
+const sorryTextTurn = (game, s) => {
+  const r = ([180, -90, 0, 90][s] + (sorryFlip(game) ? 180 : 0)) % 360;
   return r === 180 ? 0 : r;
 };
-function rhStatic(game) {
-  const key = 'q54' + PCOL.p1 + PCOL.p2 + rhRed(game) + (rhFlip(game) ? 'f' : 'n');
+function sorryStatic(game) {
+  const key = 'q54' + PLAYER_COLORS.p1 + PLAYER_COLORS.p2 + sorryRed(game) + (sorryFlip(game) ? 'f' : 'n');
   if (ui.g.rhStK === key) return ui.g.rhSt;
-  const size = RH_S,
-    cols = rhSideCols(game),
+  const size = SORRY_SQUARE,
+    cols = sorrySideCols(game),
     cell = (r, c) => {
       const [x, y] = rhT(game, c + 0.5, r + 0.5);
       return [x - size / 2, y - size / 2];
@@ -274,28 +274,28 @@ function rhStatic(game) {
     <g clip-path="url(#rhCl)">${[0, 1, 2, 3]
       .map(s => {
         const col = cols[s],
-          e = RH_PERIM[s * 15 + 2],
-          d = RH_DIR[s],
+          e = SORRY_PATH[s * 15 + 2],
+          d = SORRY_DIRECTION[s],
           [cx, cy] = rhT(game, e[1] + d[1] * 3 + 0.5, e[0] + d[0] * 3 + 0.5);
         return `<circle cx="${cx}" cy="${cy}" r="96" fill="${col}" opacity=".12"/>`;
       })
       .join('')}</g>
     <rect x="21" y="21" width="278" height="278" rx="6" fill="none" stroke="rgba(43,35,80,.12)" stroke-width="1.2"/>
     <g transform="translate(160 160) rotate(-32)" opacity=".22" font-family="'Fredoka','Arial Black',sans-serif" font-weight="800" text-anchor="middle"><text y="16" font-size="46" fill="#fff" stroke="#2B2350" stroke-width="7" stroke-linejoin="round" paint-order="stroke" opacity=".9">SORRY!</text><text y="16" font-size="46" fill="none" stroke="#E5322B" stroke-width="2.4" opacity=".55">SORRY!</text></g>`;
-  RH_PERIM.forEach(([r, c]) => {
+  SORRY_PATH.forEach(([r, c]) => {
     const [x, y] = cell(r, c);
     o += `<use href="#rhT" x="${x}" y="${y}"/>`;
   });
   [0, 1, 2, 3].forEach(s => {
     const col = cols[s],
-      [lt, dk] = RH_SHADE[col] || [col, col],
-      e = RH_PERIM[s * 15 + 2],
-      d = RH_DIR[s];
+      [lt, dk] = SORRY_SHADE[col] || [col, col],
+      e = SORRY_PATH[s * 15 + 2],
+      d = SORRY_DIRECTION[s];
     for (let k = 1; k <= 5; k++) {
       const [x, y] = cell(e[0] + d[0] * k, e[1] + d[1] * k);
       o += `<rect x="${x + 1.3}" y="${y + 2.3}" width="17.4" height="17.4" rx="3.2" fill="rgba(40,30,80,.14)"/><rect x="${x + 1.3}" y="${y + 1.3}" width="17.4" height="17.4" rx="3.2" fill="${col}"/><rect x="${x + 1.3}" y="${y + 1.3}" width="17.4" height="8.7" rx="3.2" fill="#fff" opacity=".18"/>`;
     }
-    const rot = rhTxtRot(game, s);
+    const rot = sorryTextTurn(game, s);
     const [hx, hy] = (() => {
       const x = e[1] + d[1] * 6.6 + 0.5,
         y = e[0] + d[0] * 6.6 + 0.5;
@@ -303,15 +303,15 @@ function rhStatic(game) {
     })();
     o += `<circle cx="${hx}" cy="${hy + 1.6}" r="24" fill="rgba(40,30,80,.18)"/><circle cx="${hx}" cy="${hy}" r="24" fill="${col}"/><circle cx="${hx}" cy="${hy}" r="20" fill="#fff"/><circle cx="${hx}" cy="${hy}" r="20" fill="${lt}" opacity=".45"/>
       <text transform="translate(${hx} ${hy}) rotate(${rot})" y="3.3" text-anchor="middle" font-size="9.2" font-weight="900" letter-spacing=".3" fill="${dk}" opacity=".85" font-family="Nunito,Arial Black,sans-serif">HOME</text>`;
-    const x0 = RH_PERIM[s * 15 + 4],
+    const x0 = SORRY_PATH[s * 15 + 4],
       [sx, sy] = rhT(game, x0[1] + d[1] * 2 + 0.5, x0[0] + d[0] * 2 + 0.5);
     o += `<circle cx="${sx}" cy="${sy + 1.6}" r="24" fill="rgba(40,30,80,.18)"/><circle cx="${sx}" cy="${sy}" r="24" fill="${col}"/><circle cx="${sx}" cy="${sy}" r="20" fill="#fff"/><circle cx="${sx}" cy="${sy}" r="20" fill="${lt}" opacity=".45"/>
       <g transform="translate(${sx} ${sy}) rotate(${rot})"><rect x="-19.5" y="15.2" width="39" height="12.2" rx="6.1" fill="${dk}"/><text y="24.6" text-anchor="middle" font-size="9.2" font-weight="900" letter-spacing=".3" fill="#fff" font-family="Nunito,Arial Black,sans-serif">START</text></g>`;
   });
-  RH_SLIDES.forEach(([s, a, b]) => {
+  SORRY_SLIDES.forEach(([s, a, b]) => {
     const col = cols[s],
-      A = RH_PERIM[a],
-      B = RH_PERIM[b],
+      A = SORRY_PATH[a],
+      B = SORRY_PATH[b],
       [ax, ay] = cell(A[0], A[1]),
       [bx, by] = cell(B[0], B[1]);
     const x1 = ax + size / 2,
@@ -331,23 +331,23 @@ function rhStatic(game) {
   ui.g.rhSt = o;
   return o;
 }
-function rhPawnSvg(col) {
-  const [lt] = RH_SHADE[col] || [col, col];
+function sorryPawnSvg(col) {
+  const [lt] = SORRY_SHADE[col] || [col, col];
   return `<ellipse cy="5.2" rx="6.8" ry="2.6" fill="rgba(20,10,50,.28)"/><path d="M-6.2 4.2C-6.2 .6-3.4-1.6-2.4-4.6H2.4C3.4-1.6 6.2 .6 6.2 4.2C6.2 5.4 4 6 0 6S-6.2 5.4-6.2 4.2Z" fill="${col}"/><path d="M-4.6 3.6C-4.4 .8-2.4-1-1.8-3.4" stroke="${lt}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>
     <circle cy="-7.4" r="5.2" fill="${col}"/><circle cy="-7.4" r="5.2" fill="url(#rhPg)"/><ellipse cx="-1.7" cy="-9.2" rx="1.9" ry="1.3" fill="#fff" opacity=".8"/>`;
 }
-function rhAv(game, p) {
+function sorryPlayerBadge(game, p) {
   const on = game.status === 'active' && game.turn === p,
     pawn = game.pawns[p],
     home = pawn.filter(v => v === 105).length,
-    c = PCOL[p];
+    c = PLAYER_COLORS[p];
   const dots = [0, 1, 2, 3].map(k => `<i class="${k < home ? 'in' : ''}"></i>`).join('');
-  const sn = game.status === 'done' ? ui.g.rhSeen || rhSnapGet(game) : null,
+  const sn = game.status === 'done' ? ui.g.rhSeen || sorrySnapshotGet(game) : null,
     early =
       !!sn && sn.id === game.id && (String(sn.p1) !== String(game.pawns.p1) || String(sn.p2) !== String(game.pawns.p2));
-  return `<div class="rhav ${p === me ? 'me' : 'opp'}${on ? ' on' : ''}"><span class="rhpf" style="--pc:${c}">${early ? '<span class="chava">' + CH.mini(p, '') + '</span>' : rhAva(game, p)}</span><b>${p === me ? 'You' : nm(p)}</b><span class="rhdots" aria-label="${home} of 4 home">${dots}</span></div>`;
+  return `<div class="rhav ${p === me ? 'me' : 'opp'}${on ? ' on' : ''}"><span class="rhpf" style="--pc:${c}">${early ? '<span class="chava">' + CH.mini(p, '') + '</span>' : sorryAvatarPicture(game, p)}</span><b>${p === me ? 'You' : nameHtml(p)}</b><span class="rhdots" aria-label="${home} of 4 home">${dots}</span></div>`;
 }
-function rhAva(game, p) {
+function sorryAvatarPicture(game, p) {
   let fp = JSON.stringify((window.chars || {})[p] || 0);
   const k = p + '|' + (game.status === 'done' ? game.winner : '') + '|' + fp,
     c = ui.g.rhAvC || (ui.g.rhAvC = {});
@@ -356,14 +356,14 @@ function rhAva(game, p) {
   /* a face that is still being drawn is asked for again next time */
   return /\sdata-c3[kw]=/.test(face) ? face : (c[k] = face);
 }
-function rhCardHtml(c, cls) {
+function sorryCardHtml(c, cls) {
   if (c == null) return '';
-  const [act, sub, cl] = RH_CARD[c] || [String(c), '', '#111'];
+  const [act, sub, cl] = SORRY_CARD[c] || [String(c), '', '#111'];
   return `<div class="rhcard ${cls || ''}"><div class="rhin"><div class="rhface"><div class="rharc" style="background:${cl}"><b${c === 'S' ? ' class="rhsor"' : ''}>${c === 'S' ? 'Sorry!' : c}</b></div>${act ? `<div class="rhact">${act}</div>` : ''}${sub ? `<div class="rhsub${c === 'S' ? ' rhsubs' : ''}">${sub}</div>` : ''}</div><div class="rhbackf"></div></div></div>`;
 }
-function rhUI(game, opts) {
+function sorryUi(game, opts) {
   /* works out which pawns are tappable and where destination markers go */
-  const seat = rhSeat(game, me),
+  const seat = sorrySeat(game, me),
     mine = game.pawns[me],
     theirs = game.pawns[other(me)];
 
@@ -374,7 +374,7 @@ function rhUI(game, opts) {
       : { p: me, v: options.moves[0][1], i: options.moves[0][0] };
   const mark = (o, oi) => {
     const t = tgt(o);
-    const [x, y] = rhPos(game, t.p, t.v, t.i);
+    const [x, y] = sorryPawnPlace(game, t.p, t.v, t.i);
     res.marks.push({ x, y, oi, tag: o.tag || '', hot: o.tag === 'bump' || o.tag === 'swap' });
   };
   if (game.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7) {
@@ -393,9 +393,9 @@ function rhUI(game, opts) {
       });
       res.prompt = `Who moves ${k}?`;
     } else {
-      const d = rhFwd(seat, mine[first], k);
+      const d = sorryForward(seat, mine[first], k);
       if (d != null) {
-        const [x, y] = rhPos(game, me, d, first);
+        const [x, y] = sorryPawnPlace(game, me, d, first);
         res.marks.push({ x, y, oi: null, tag: '+' + k });
       }
       res.ring.add(first);
@@ -444,21 +444,23 @@ function rhUI(game, opts) {
   return res;
 }
 /* per-phone snapshot of the pawns, so the other player's move plays when the game is opened later */
-const rhSnapKey = game => 'gn-rh-' + game.id + '-' + me;
-function rhSnapGet(game) {
+const sorrySnapshotKey = game => 'gn-rh-' + game.id + '-' + me;
+function sorrySnapshotGet(game) {
   try {
-    const v = Saved.get(rhSnapKey(game));
+    const v = Saved.get(sorrySnapshotKey(game));
     return v ? JSON.parse(v) : null;
   } catch (_) {
     return null;
   }
 }
-function rhSnapSet(game) {
-  attempt(() => Saved.set(rhSnapKey(game), JSON.stringify({ id: game.id, p1: game.pawns.p1, p2: game.pawns.p2 })));
+function sorrySnapshotSet(game) {
+  attempt(() =>
+    Saved.set(sorrySnapshotKey(game), JSON.stringify({ id: game.id, p1: game.pawns.p1, p2: game.pawns.p2 })),
+  );
 }
-const RH_MOVE = { run: null };
-let RH_WARMED = 0;
-function rhCardNow(n, c) {
+const SORRY_MOVE = { run: null };
+let SORRY_WARMED = 0;
+function sorryCardNow(n, c) {
   const pile = document.querySelector('#view .rhpile');
   if (!pile) return false;
   const ck = n + ':' + c;
@@ -466,7 +468,7 @@ function rhCardNow(n, c) {
   ui.g.rhFK = ck;
   ui.g.rhFT = performance.now();
   const element = document.createElement('template');
-  element.innerHTML = rhCardHtml(c, 'flip').replace(
+  element.innerHTML = sorryCardHtml(c, 'flip').replace(
     '<div class="rhcard',
     '<div id="rhc-' + ck.replace(':', '-') + '" class="rhcard',
   );
@@ -477,17 +479,17 @@ function rhCardNow(n, c) {
   ui.g.rhFlipS = ck;
   return true;
 }
-function rhCardSnd() {
+function playSorryCardSound() {
   playEffect('thwip');
   setTimeout(() => {
     playEffect('tok', { pitch: 1.5, vol: 0.5 });
   }, 385);
 }
-function rhWarm(game) {
-  if (RH_WARMED) return;
-  RH_WARMED = 1;
+function warmSorry(game) {
+  if (SORRY_WARMED) return;
+  SORRY_WARMED = 1;
   attempt(() => {
-    const seat = rhSeat(game, me),
+    const seat = sorrySeat(game, me),
       os = seat === 'p1' ? 'p2' : 'p1',
       opponent = other(me),
       jobs = [];
@@ -499,14 +501,17 @@ function rhWarm(game) {
             turn: me,
             pawns: { [me]: [3, 20, -1, 104], [opponent]: [8, 23, -1, -1] },
           }),
-          opts = rhOptions(Object.assign({}, fg, { pawns: { [seat]: fg.pawns[me], [os]: fg.pawns[opponent] } }), seat);
-        rhCardHtml(c, 'flip');
-        rhDeadMsg(c);
+          opts = sorryOptions(
+            Object.assign({}, fg, { pawns: { [seat]: fg.pawns[me], [os]: fg.pawns[opponent] } }),
+            seat,
+          );
+        sorryCardHtml(c, 'flip');
+        sorryDeadMessage(c);
         if (opts.length) {
-          rhUI(fg, opts);
-          const d = rhDefault(fg, opts);
-          opts.forEach(rhShort);
-          if (d >= 0) rhEvent(fg, nameOf(me) + ': ' + opts[d].t);
+          sorryUi(fg, opts);
+          const d = sorryDefault(fg, opts);
+          opts.forEach(sorryShort);
+          if (d >= 0) sorryEvent(fg, nameOf(me) + ': ' + opts[d].t);
         }
       });
     jobs.push(() => {
@@ -516,11 +521,7 @@ function rhWarm(game) {
         element.blur();
       }
     });
-    /*
-     * the first sound of a page builds the audio context (measured 116 ms at 4x inside the first draw
-     * in solo practice) and the first oscillator (27 ms): build them here, silent, nothing is
-     * connected or started
-     */
+    /* the first sound of a page builds the audio context and its first nodes. They are built here, silent, and not inside the first tap */
     jobs.push(() => {
       if (SoundState.muted) return;
       const audioContext = window.AudioContext || window.webkitAudioContext;
@@ -536,7 +537,7 @@ function rhWarm(game) {
       context.createBiquadFilter();
       context.createBuffer(1, 256, context.sampleRate);
     });
-    jobs.push(rhPaintWarm);
+    jobs.push(sorryPaintWarm);
     jobs.push(() => {
       const modal = document.getElementById('modal');
       if (!modal || !modal.hidden || ui.modal) return;
@@ -547,8 +548,8 @@ function rhWarm(game) {
       ui.modal = 'rules-race';
       attempt(() => renderModal());
       ui.modal = null;
-      rhNF(() =>
-        rhNF(() => {
+      sorryNextFrame(() =>
+        sorryNextFrame(() => {
           modal.style.cssText = keep;
           modal.removeAttribute('aria-hidden');
           modal.classList.remove('gnkeep');
@@ -561,7 +562,7 @@ function rhWarm(game) {
     });
     const step = () => {
       if (!jobs.length) return;
-      if (RH_MOVE.run || drag || route.screen !== 'game') {
+      if (SORRY_MOVE.run || drag || route.screen !== 'game') {
         setTimeout(step, 400);
         return;
       }
@@ -576,7 +577,7 @@ function rhWarm(game) {
  * sparkle of a page each cost one 50-100 ms frame, later ones 17 ms): draw each effect once at 1.2%
  * opacity while the game is idle after opening
  */
-function rhPaintWarm() {
+function sorryPaintWarm() {
   const pile = document.querySelector('#view .rhpile'),
     element = document.querySelector('#view .raceb .rhfx');
   if (!pile) return;
@@ -589,7 +590,7 @@ function rhPaintWarm() {
   els.push(
     pile.appendChild(
       mkEl(
-        rhCardHtml(12, '').replace(
+        sorryCardHtml(12, '').replace(
           '<div class="rhcard "><div class="rhin">',
           '<div class="gnkeep" aria-hidden="true" style="position:absolute;inset:0;opacity:.012;pointer-events:none"><div class="rhin" style="position:absolute;inset:0;transform-style:preserve-3d;animation:rhflip .4s cubic-bezier(.2,.8,.2,1) both">',
         ),
@@ -630,16 +631,16 @@ G.race = {
     if (box && lb && lb.className !== box.className) box.className = lb.className;
   },
   title: 'Sorry!',
-  busy: () => !!RH_MOVE.run,
+  busy: () => !!SORRY_MOVE.run,
   blurb: 'The classic card-driven race. Bump them back to Start.',
   modal() {
-    return `<h2>New Sorry!</h2><p class="sub">Draw a card, move a pawn, get all four home. ${nm('p1')} is pink, ${nm('p2')} is blue.</p>${startRow('race')}`;
+    return `<h2>New Sorry!</h2><p class="sub">Draw a card, move a pawn, get all four home. ${nameHtml('p1')} is pink, ${nameHtml('p2')} is blue.</p>${startRow('race')}`;
   },
   async start() {
     await create(
       base('race', {
         pawns: { p1: [-1, -1, -1, -1], p2: [-1, -1, -1, -1] },
-        deck: rhDeck(),
+        deck: sorryDeck(),
         card: null,
         turn: me,
         msg: '',
@@ -650,9 +651,9 @@ G.race = {
   myMove: game => game.status === 'active' && game.turn === me,
   sub: game => {
     const count = game.pawns[me].filter(v => v === 105).length,
-      m = rhClean(game.msg || '');
+      m = sorryClean(game.msg || '');
     if (game.status === 'active' && game.msg && game.turn === me && game.card == null && !m.startsWith(nameOf(me)))
-      return rhEvent(game, m) + ` · ${count}/4 home`;
+      return sorryEvent(game, m) + ` · ${count}/4 home`;
     return `You have ${count} of 4 home`;
   },
   view(game) {
@@ -681,11 +682,11 @@ G.race = {
     }
     const opts =
       can && game.card != null
-        ? rhOptions(
+        ? sorryOptions(
             Object.assign({}, game, {
-              pawns: { [rhSeat(game, me)]: game.pawns[me], [rhSeat(game, other(me))]: game.pawns[other(me)] },
+              pawns: { [sorrySeat(game, me)]: game.pawns[me], [sorrySeat(game, other(me))]: game.pawns[other(me)] },
             }),
-            rhSeat(game, me),
+            sorrySeat(game, me),
           )
         : [];
     ui.g.rhOpts = opts;
@@ -700,8 +701,8 @@ G.race = {
     const dead = can && game.card != null && !opts.some(o => !o.skip);
     ui.g.rhDead = dead ? sk : null;
     const options =
-      can && game.card != null && !dead ? rhUI(game, opts) : { hits: [], marks: [], ring: new Set(), prompt: '' };
-    const def = can && game.card != null && !dead ? rhDefault(game, opts) : -1;
+      can && game.card != null && !dead ? sorryUi(game, opts) : { hits: [], marks: [], ring: new Set(), prompt: '' };
+    const def = can && game.card != null && !dead ? sorryDefault(game, opts) : -1;
     const pk = new Set();
     if (def >= 0) {
       const opt = opts[def];
@@ -709,26 +710,26 @@ G.race = {
       if (!options.marks.some(mark => mark.oi === def)) {
         if (opt.swap) {
           if (ui.g.rhCyc === def) {
-            const [x, y] = rhPos(game, other(me), game.pawns[other(me)][opt.swap[1]], opt.swap[1]);
+            const [x, y] = sorryPawnPlace(game, other(me), game.pawns[other(me)][opt.swap[1]], opt.swap[1]);
             options.marks.push({ x, y, oi: def, tag: 'swap', hot: 1, def: 1 });
           }
         } else if (opt.moves && opt.moves.length === 1) {
-          const [x, y] = rhPos(game, me, opt.moves[0][1], opt.moves[0][0]);
+          const [x, y] = sorryPawnPlace(game, me, opt.moves[0][1], opt.moves[0][0]);
           options.marks.push({ x, y, oi: def, tag: opt.tag || '', hot: opt.tag === 'bump', def: 1 });
         } else if (opt.moves && opt.moves.length === 2 && ui.g.rhCyc === def)
           opt.moves.forEach((move, q) => {
-            const [x, y] = rhPos(game, me, move[1], move[0]);
+            const [x, y] = sorryPawnPlace(game, me, move[1], move[0]);
             options.marks.push({ x, y, oi: def, tag: '+' + opt.parts[q], def: 1 });
           });
       }
     }
-    const pawnG = p =>
+    const pawnGroup = p =>
       game.pawns[p]
         .map((v, i) => {
-          const [x, y] = rhPos(game, p, v, i),
+          const [x, y] = sorryPawnPlace(game, p, v, i),
             mv = p === me && options.ring.has(i);
           const small = v < 0 || v === 105;
-          return `<g class="rpw${mv ? ' mv' : ''}${mv && pk.has(i) ? ' pk' : ''}" id="rhp-${p}-${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="${mv ? 'rhring' : 'rhr0'}" cy="1" r="12"${mv ? '' : ' display="none"'}/><g class="rhsc" transform="${small ? 'scale(.72)' : ''}"><g class="rhsq">${rhPawnSvg(PCOL[p])}</g></g></g>`;
+          return `<g class="rpw${mv ? ' mv' : ''}${mv && pk.has(i) ? ' pk' : ''}" id="rhp-${p}-${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="${mv ? 'rhring' : 'rhr0'}" cy="1" r="12"${mv ? '' : ' display="none"'}/><g class="rhsc" transform="${small ? 'scale(.72)' : ''}"><g class="rhsq">${sorryPawnSvg(PLAYER_COLORS[p])}</g></g></g>`;
         })
         .join('');
     const order = [other(me), me];
@@ -738,7 +739,7 @@ G.race = {
           `<g class="rhmk${mark.hot ? ' hot' : ''}${mark.def ? ' def' : ''}" transform="translate(${mark.x.toFixed(1)} ${mark.y.toFixed(1)})"><circle r="9.4" class="rhmkc"/>${mark.tag && 0 ? `<g transform="translate(0 -15)"><rect x="-10" y="-5.6" width="20" height="10" rx="5" fill="#111114"/><text y="2.2" text-anchor="middle" font-size="6.6" font-weight="900" fill="#FFD60A" font-family="Nunito,Arial,sans-serif">${esc(mark.tag)}</text></g>` : ''}</g>`,
       )
       .join('');
-    const tgP = [],
+    const targetPawns = [],
       tags = options.marks
         .filter(mark => mark.tag)
         .map(mark => {
@@ -748,15 +749,15 @@ G.race = {
             ty = up < 9 ? mark.y + 20 : up,
             dir = up < 9 ? 1 : -1,
             n = 0;
-          while (n++ < 4 && tgP.some(q => Math.abs(q[0] - tx) < (q[2] + w) / 2 + 1 && Math.abs(q[1] - ty) < 16))
+          while (n++ < 4 && targetPawns.some(q => Math.abs(q[0] - tx) < (q[2] + w) / 2 + 1 && Math.abs(q[1] - ty) < 16))
             ty += dir * 16;
-          tgP.push([tx, ty, w]);
+          targetPawns.push([tx, ty, w]);
           return `<g class="rhtg" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="-7.6" width="${w.toFixed(1)}" height="15.2" rx="7.6" fill="#111114"/><text y="3.7" text-anchor="middle" font-size="10.6" font-weight="900" fill="#FFD60A" font-family="Nunito,Arial,sans-serif">${esc(mark.tag)}</text></g>`;
         })
         .join('');
     const hits = [
       ...options.hits.map(hit => {
-        const [x, y] = rhPos(game, me, game.pawns[me][hit.i], hit.i);
+        const [x, y] = sorryPawnPlace(game, me, game.pawns[me][hit.i], hit.i);
         return `<circle class="rhhit" cx="${x.toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="${ui.rhHR || '19.5'}" data-act="${hit.act || 'race-move'}" ${hit.oi != null && !hit.act ? `data-o="${hit.oi}"` : ''} data-i="${hit.i}" aria-label="Your pawn"/>`;
       }),
       ...options.marks
@@ -766,8 +767,8 @@ G.race = {
             `<circle class="rhhit" cx="${mark.x.toFixed(1)}" cy="${mark.y.toFixed(1)}" r="${ui.rhHR || '19.5'}" data-act="race-move" data-o="${mark.oi}"/>`,
         ),
     ].join('');
-    const svg = `<svg viewBox="0 0 320 320" role="img" aria-label="Sorry! board"><defs><radialGradient id="rhPg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>${(window.markPiece || ((k, h) => h))('rhst', rhStatic(game))}
-      <g class="rhmks">${marks}</g>${order.map(pawnG).join('')}<g class="rhtgs" style="pointer-events:none">${tags}</g><text visibility="hidden" x="160" y="160" text-anchor="middle" font-size="10.6" font-weight="900" font-family="Nunito,Arial,sans-serif" aria-hidden="true">+0123456789 −1 swap bump</text><g class="rhhits">${hits}</g><g class="rhfxg" style="pointer-events:none"></g></svg>`;
+    const svg = `<svg viewBox="0 0 320 320" role="img" aria-label="Sorry! board"><defs><radialGradient id="rhPg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>${(window.markPiece || ((k, h) => h))('rhst', sorryStatic(game))}
+      <g class="rhmks">${marks}</g>${order.map(pawnGroup).join('')}<g class="rhtgs" style="pointer-events:none">${tags}</g><text visibility="hidden" x="160" y="160" text-anchor="middle" font-size="10.6" font-weight="900" font-family="Nunito,Arial,sans-serif" aria-hidden="true">+0123456789 −1 swap bump</text><g class="rhhits">${hits}</g><g class="rhfxg" style="pointer-events:none"></g></svg>`;
     const cardKey = game.card == null ? null : deck.length + ':' + game.card,
       flip0 = cardKey && cardKey !== ui.g.rhCK;
     if (cardKey) ui.g.rhCK = cardKey;
@@ -779,7 +780,7 @@ G.race = {
     const shown = game.card != null ? game.card : game.last != null ? game.last : null;
     const drawable = can && game.card == null;
     const center = `<div class="rhcenter"><button id="rhdk" class="rhdeck${drawable ? ' live' : ''}" ${drawable ? 'data-act="race-draw" aria-label="Draw a card"' : 'tabindex="-1" aria-hidden="true"'}><span class="rhcnt">${deck.length}</span>${drawable ? '<span class="rhtap">TAP</span>' : ''}</button>
-      <div class="rhpile"><div class="rhwarm" aria-hidden="true"><div class="rhface"><div class="rharc"><b>0123456789</b><b class="rhsor">Sorry!</b></div><div class="rhact">MOVE +−</div><div class="rhsub">or start a pawn. Draw again backward split it in two back swap places from Start, take their pawn’s place</div></div></div>${shown != null ? rhCardHtml(shown, (flip ? 'flip' : '') + (game.card == null ? ' old' : '')).replace('<div class="rhcard', '<div id="rhc-' + (cardKey ? cardKey.replace(':', '-') : deck.length + '-' + shown) + '" class="rhcard') : ''}</div></div>`;
+      <div class="rhpile"><div class="rhwarm" aria-hidden="true"><div class="rhface"><div class="rharc"><b>0123456789</b><b class="rhsor">Sorry!</b></div><div class="rhact">MOVE +−</div><div class="rhsub">or start a pawn. Draw again backward split it in two back swap places from Start, take their pawn’s place</div></div></div>${shown != null ? sorryCardHtml(shown, (flip ? 'flip' : '') + (game.card == null ? ' old' : '')).replace('<div class="rhcard', '<div id="rhc-' + (cardKey ? cardKey.replace(':', '-') : deck.length + '-' + shown) + '" class="rhcard') : ''}</div></div>`;
     const board = `<div class="raceb">${svg}${center}<div class="rhfx" aria-hidden="true"></div><div class="rhwarm rhwarm2" aria-hidden="true"><div class="rhban bump"><span>SORRY!</span></div><div class="rhban swap"><span>SWAP!</span></div></div></div>`;
     const sent = !can && ui.g.rhSent && (ui.g.rhSentHold || Date.now() - ui.g.rhSent < 900);
     let cap;
@@ -793,14 +794,14 @@ G.race = {
         ? `<span class="rhcap go">${game.card == null ? (ui.g.rhAgain ? 'Draw again' : 'Your turn: draw') : dead ? 'No move' : game.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7 ? (ui.g.rhFirst == null ? 'Who moves ' + ui.g.rhSplit + '?' : 'Now who moves ' + (7 - ui.g.rhSplit) + '?') : ui.g.rhSel != null ? 'Tap a spot' : 'Tap a pawn'}</span>`
         : sent
           ? '<span class="rhcap sent">Sent</span>'
-          : `<span class="rhcap">${nm(game.turn)}’s turn</span>`;
+          : `<span class="rhcap">${nameHtml(game.turn)}’s turn</span>`;
     const markPiece = window.markPiece || ((k, h) => h);
-    const hsp =
+    const holdSplit =
       can && game.card != null && !dead && splits.length > 1 && !ui.rhFloat
         ? `<div class="rhsplit rhsphud">${splits.map(split => `<button class="opt" data-act="race-split" data-k="${split}" aria-pressed="${ui.g.rhSplit === split}">${split === 7 ? 'Move 7' : split + '+' + (7 - split)}</button>`).join('')}</div>`
         : '';
-    const top = `<div class="rhhud">${markPiece('rhavm', rhAv(game, me))}${hsp ? cap.replace('class="rhcap', 'class="rhcapx rhcap') + hsp : cap}${markPiece('rhavo', rhAv(game, other(me)))}</div>`;
-    const msg = `<span class="rhmsg">${game.msg ? `${can && !rhClean(game.msg).startsWith(nameOf(me)) ? '<b>' + esc(rhEvent(game, rhClean(game.msg))) + '.</b> ' : ''}${can ? '' : esc(rhEvent(game, rhClean(game.msg)))}` : can ? '' : 'Their turn'}</span>`;
+    const top = `<div class="rhhud">${markPiece('rhavm', sorryPlayerBadge(game, me))}${holdSplit ? cap.replace('class="rhcap', 'class="rhcapx rhcap') + holdSplit : cap}${markPiece('rhavo', sorryPlayerBadge(game, other(me)))}</div>`;
+    const msg = `<span class="rhmsg">${game.msg ? `${can && !sorryClean(game.msg).startsWith(nameOf(me)) ? '<b>' + esc(sorryEvent(game, sorryClean(game.msg))) + '.</b> ' : ''}${can ? '' : esc(sorryEvent(game, sorryClean(game.msg)))}` : can ? '' : 'Their turn'}</span>`;
     let bar = '';
     if (game.status === 'done') bar = doneRow(game);
     else if (!can) bar = `<div class="actionbar rhbar">${msg}</div>`;
@@ -808,7 +809,7 @@ G.race = {
       bar = `<div class="actionbar rhbar">${msg}<button id="rhgo" class="btn rhgo" data-act="race-draw">Draw</button></div>`;
     else if (dead) {
       const skip = opts.findIndex(o => o.skip);
-      bar = `<div class="actionbar rhbar"><span class="rhmsg rhdead">${esc(rhDeadMsg(game.card))}</span><button class="btn ghost rhsm" ${skip >= 0 ? `data-act="race-move" data-o="${skip}"` : 'data-act="race-pass"'}>${game.card === 11 ? 'Skip 11' : 'Pass'}</button></div>`;
+      bar = `<div class="actionbar rhbar"><span class="rhmsg rhdead">${esc(sorryDeadMessage(game.card))}</span><button class="btn ghost rhsm" ${skip >= 0 ? `data-act="race-move" data-o="${skip}"` : 'data-act="race-pass"'}>${game.card === 11 ? 'Skip 11' : 'Pass'}</button></div>`;
     } else {
       const sel = ui.g.rhSel != null || ui.g.rhFirst != null,
         skip = opts.findIndex(o => o.skip);
@@ -816,7 +817,7 @@ G.race = {
         splits.length > 1
           ? `<div class="rhsplit">${splits.map(split => `<button class="opt" data-act="race-split" data-k="${split}" aria-pressed="${ui.g.rhSplit === split}">${split === 7 ? 'Move 7' : split + '+' + (7 - split)}</button>`).join('')}</div>`
           : '';
-      bar = `${ui.rhFloat ? chips : ''}<div class="actionbar rhbar"><span class="rhmsg">${hsp && /moves/.test(options.prompt || '') ? esc(options.prompt) : ''}</span>${sel ? '<button class="btn ghost rhsm" data-act="race-back">Back</button>' : ''}${skip >= 0 ? `<button class="rhskip" data-act="race-move" data-o="${skip}">Skip</button>` : ''}${sel || opts.filter(o => !o.skip).length < 2 ? '' : '<button class="btn ghost rhsm" data-act="race-list">Other move</button>'}${def >= 0 ? `<button id="rhgo" class="btn rhgo" data-act="race-move" data-o="${def}">${esc(ui.g.rhSplit && ui.g.rhSplit !== 7 && opts[def].parts && opts[def].parts.length === 2 ? 'Split ' + ui.g.rhSplit + '+' + (7 - ui.g.rhSplit) : rhShort(opts[def]))}</button>` : ''}</div>`;
+      bar = `${ui.rhFloat ? chips : ''}<div class="actionbar rhbar"><span class="rhmsg">${holdSplit && /moves/.test(options.prompt || '') ? esc(options.prompt) : ''}</span>${sel ? '<button class="btn ghost rhsm" data-act="race-back">Back</button>' : ''}${skip >= 0 ? `<button class="rhskip" data-act="race-move" data-o="${skip}">Skip</button>` : ''}${sel || opts.filter(o => !o.skip).length < 2 ? '' : '<button class="btn ghost rhsm" data-act="race-list">Other move</button>'}${def >= 0 ? `<button id="rhgo" class="btn rhgo" data-act="race-move" data-o="${def}">${esc(ui.g.rhSplit && ui.g.rhSplit !== 7 && opts[def].parts && opts[def].parts.length === 2 ? 'Split ' + ui.g.rhSplit + '+' + (7 - ui.g.rhSplit) : sorryShort(opts[def]))}</button>` : ''}</div>`;
     }
     const list = '';
     return `${head('Sorry!')}${markPiece('rhsc', `<div class="rhscene" data-n="${ui.g.rhN || 0}">${top}<div class="rhmid bzfree${ui.rhMC ? ' ' + ui.rhMC : ''}">${board}</div><div class="rhdock${ui.rhFloat ? ' rhfloat' : ''}">${bar}</div></div>`)}${list}`;
@@ -825,7 +826,7 @@ G.race = {
     const view = document.getElementById('view'),
       element = document.querySelector('#view .rhscene');
     if (!element) return;
-    const fk = ui.vpKey || vpKey();
+    const fk = ui.vpKey || viewportKey();
     if (!element._ft) element._ft = performance.now();
     const fit = element._fk !== fk || performance.now() - element._ft < 1500 || !view.style.height;
     if (fit) {
@@ -933,7 +934,7 @@ G.race = {
           !game ||
           game.type !== 'race' ||
           game.status !== 'active' ||
-          RH_MOVE.run ||
+          SORRY_MOVE.run ||
           !target.closest ||
           target.closest('[data-act]')
         )
@@ -988,8 +989,8 @@ G.race = {
         Visit.set('gn-rh-ui', k);
       }
     });
-    attempt(() => rhFaceWarm(game));
-    attempt(() => rhWarm(game));
+    attempt(() => sorryFaceWarm(game));
+    attempt(() => warmSorry(game));
     if (!ui.g.rhDead) ui.g.rhAutoK = null;
     if (ui.g.rhDead && game.status === 'active' && game.turn === me && game.card != null) {
       const k = ui.g.rhDead;
@@ -1009,13 +1010,13 @@ G.race = {
     const now0 = { id: game.id, p1: [...game.pawns.p1], p2: [...game.pawns.p2] };
     let seen = ui.g.rhSeen;
     if (!seen) {
-      const sn = rhSnapGet(game);
+      const sn = sorrySnapshotGet(game);
       if (sn && sn.id === game.id) seen = sn;
     }
     ui.g.rhSeen = now0;
-    rhSnapSet(game);
-    if (!seen || seen.id !== game.id || RH_MOVE.run) {
-      if (!RH_MOVE.run && ui.g.rhSentHold) {
+    sorrySnapshotSet(game);
+    if (!seen || seen.id !== game.id || SORRY_MOVE.run) {
+      if (!SORRY_MOVE.run && ui.g.rhSentHold) {
         ui.g.rhSentHold = 0;
         ui.g.rhSent = Date.now();
         setTimeout(() => {
@@ -1049,7 +1050,7 @@ G.race = {
       return;
     }
     if (movers.length === 2 && movers[0].p === movers[1].p && movers[0].b === movers[1].a) movers.reverse();
-    rhAnimate(game, movers, bumped, settle);
+    animateSorry(game, movers, bumped, settle);
   },
   async act(action, element, game) {
     if (action === 'race-start' || action === 'race-again') return this.start();
@@ -1061,7 +1062,7 @@ G.race = {
       game &&
       game.turn === me &&
       game.status === 'active' &&
-      RH_MOVE.run &&
+      SORRY_MOVE.run &&
       action === 'race-draw' &&
       game.card == null
     ) {
@@ -1069,14 +1070,14 @@ G.race = {
       playEffect('tick');
       return;
     }
-    if (!game || game.turn !== me || game.status !== 'active' || RH_MOVE.run) return;
-    const side = me === rhRed(game) ? 'p1' : 'p2',
-      oside = side === 'p1' ? 'p2' : 'p1';
+    if (!game || game.turn !== me || game.status !== 'active' || SORRY_MOVE.run) return;
+    const side = me === sorryRed(game) ? 'p1' : 'p2',
+      otherSide = side === 'p1' ? 'p2' : 'p1';
     if (action === 'race-pawn') {
       ui.g.rhCyc = null;
       ui.g.rhSel = +element.dataset.i;
-      rhQuick();
-      rhNF(() => {
+      sorryQuick();
+      sorryNextFrame(() => {
         playEffect('plip');
       });
       return;
@@ -1084,8 +1085,8 @@ G.race = {
     if (action === 'race-pick') {
       ui.g.rhCyc = null;
       ui.g.rhFirst = +element.dataset.i;
-      rhQuick();
-      rhNF(() => {
+      sorryQuick();
+      sorryNextFrame(() => {
         playEffect('plip', { pitch: 1.15 });
       });
       return;
@@ -1095,8 +1096,8 @@ G.race = {
       ui.g.rhSplit = +element.dataset.k;
       ui.g.rhFirst = null;
       ui.g.rhSel = null;
-      rhQuick();
-      rhNF(() => {
+      sorryQuick();
+      sorryNextFrame(() => {
         playEffect('tok', { pitch: 1.2 });
       });
       return;
@@ -1105,8 +1106,8 @@ G.race = {
       ui.g.rhCyc = null;
       if (ui.g.rhFirst != null) ui.g.rhFirst = null;
       else ui.g.rhSel = null;
-      rhQuick();
-      rhNF(() => {
+      sorryQuick();
+      sorryNextFrame(() => {
         playEffect('tok', { pitch: 0.8 });
       });
       return;
@@ -1115,26 +1116,26 @@ G.race = {
       const O = ui.g.rhOpts || [],
         real = O.map((o, i) => i).filter(i => !O[i].skip);
       if (real.length < 2) return;
-      const nx = real[(real.indexOf(rhDefault(game, O)) + 1) % real.length],
+      const nx = real[(real.indexOf(sorryDefault(game, O)) + 1) % real.length],
         o = O[nx];
       ui.g.rhCyc = nx;
       ui.g.rhSel = null;
       ui.g.rhFirst = null;
       if (game.card === 7) ui.g.rhSplit = o.moves && o.moves.length === 2 ? Math.max(o.parts[0], o.parts[1]) : 7;
-      rhQuick();
-      rhNF(() => {
+      sorryQuick();
+      sorryNextFrame(() => {
         playEffect('tok', { pitch: 1.1 });
       });
       return;
     }
     if (action === 'race-draw' && game.card == null) {
       let deck = [...(game.deck || [])];
-      if (!deck.length) deck = rhDeck();
-      const rhMs = rhLucky(game, deck);
+      if (!deck.length) deck = sorryDeck();
+      const rhMs = sorryLucky(game, deck);
       const c = deck.shift();
       ui.g.rhAgain = false;
       let now0 = false;
-      attempt(() => (now0 = rhCardNow(deck.length, c)));
+      attempt(() => (now0 = sorryCardNow(deck.length, c)));
       if (now0) {
         const hold = !drag,
           nf = () =>
@@ -1152,23 +1153,23 @@ G.race = {
         if (hold) drag = { rh: 1 };
         await nf();
         navigator.vibrate(8);
-        if (!RH_WARMED || RH_WARMED < 2) {
-          RH_WARMED = 2;
+        if (!SORRY_WARMED || SORRY_WARMED < 2) {
+          SORRY_WARMED = 2;
           await nf();
         }
-        rhCardSnd();
+        playSorryCardSound();
         await nf();
         if (hold && drag && drag.rh) drag = null;
       } else {
         navigator.vibrate(8);
       }
-      await upd(game, { deck, card: c, ms: rhMs, msg: `${nameOf(me)} drew ${rhCardName(c)}` });
+      await upd(game, { deck, card: c, ms: rhMs, msg: `${nameOf(me)} drew ${sorryCardName(c)}` });
       return;
     }
     const finish = async (pw, msg, fxv) => {
       const again = game.card === 2;
       const patch = { card: null, msg, last: game.card };
-      const mapBack = { [me]: pw[side], [other(me)]: pw[oside] };
+      const mapBack = { [me]: pw[side], [other(me)]: pw[otherSide] };
       patch.pawns = {
         p1: me === 'p1' ? mapBack[me] : mapBack[other(me)],
         p2: me === 'p2' ? mapBack[me] : mapBack[other(me)],
@@ -1186,7 +1187,7 @@ G.race = {
         ui.g.rhSentHold = 1;
       }
       const pr = store.update(game.id, patch);
-      rhNF(() => {
+      sorryNextFrame(() => {
         playSound('tap');
         if (fxv) {
           navigator.vibrate(fxv);
@@ -1194,7 +1195,7 @@ G.race = {
       });
       await pr;
     };
-    const toSide = () => ({ [side]: [...game.pawns[me]], [oside]: [...game.pawns[other(me)]] });
+    const toSide = () => ({ [side]: [...game.pawns[me]], [otherSide]: [...game.pawns[other(me)]] });
     if (action === 'race-pass') {
       await finish(toSide(), `${nameOf(me)} had no move`);
       return;
@@ -1207,21 +1208,21 @@ G.race = {
       if (o.swap) {
         const [i, j] = o.swap,
           mv = pw[side][i],
-          ov = pw[oside][j];
-        pw[oside][j] = mv;
-        const r = rhApply(pw, side, i, ov);
+          ov = pw[otherSide][j];
+        pw[otherSide][j] = mv;
+        const r = applySorryMove(pw, side, i, ov);
         pw = r.pw;
         notes = r.notes;
-        pw[oside][j] = pw[oside][j] === ov ? mv : pw[oside][j];
+        pw[otherSide][j] = pw[otherSide][j] === ov ? mv : pw[otherSide][j];
       } else
         for (const [i, d] of o.moves) {
-          const r = rhApply(pw, side, i, d);
+          const r = applySorryMove(pw, side, i, d);
           pw = r.pw;
           notes.push(...r.notes);
         }
       let msg = `${nameOf(me)}: ${o.t}`;
       if (notes.includes('slide')) msg += ', slid!';
-      if (notes.includes('bump') || notes.includes(oside)) msg += ' Bumped back to Start!';
+      if (notes.includes('bump') || notes.includes(otherSide)) msg += ' Bumped back to Start!';
       ui.g.rhSel = null;
       ui.g.rhFirst = null;
 
@@ -1231,7 +1232,7 @@ G.race = {
   },
 };
 /* pawn motion: time-based (elapsed ms, dt clamped to 50ms), one thing at a time, renders deferred while it runs */
-function rhAnimate(game, movers, bumped, settle) {
+function animateSorry(game, movers, bumped, settle) {
   const el = (p, i) => document.getElementById(`rhp-${p}-${i}`);
   const place = (element, x, y, h = 0, sx = 1, sy = 1) => {
     if (!element) return;
@@ -1244,8 +1245,8 @@ function rhAnimate(game, movers, bumped, settle) {
           : `translate(0px,${(-h).toFixed(2)}px) scale(1.18) translate(0px,5px) scale(${sx.toFixed(3)},${sy.toFixed(3)}) translate(0px,-5px)`;
   };
   const segs = (mover, sw) => {
-    const seat = rhSeat(game, mover.p),
-      xy = v => rhPos(game, mover.p, v, mover.i),
+    const seat = sorrySeat(game, mover.p),
+      xy = v => sorryPawnPlace(game, mover.p, v, mover.i),
       out = [];
     if (sw) return [{ f: xy(mover.a), t: xy(mover.b), d: 900, h: 18, k: 'arc' }];
     if (mover.a === -1) return [{ f: xy(mover.a), t: xy(mover.b), d: 420, h: 14, k: 'arc' }];
@@ -1254,7 +1255,7 @@ function rhAnimate(game, movers, bumped, settle) {
         const f = step(k);
         if (f == null) continue;
         let sl = null;
-        if (f >= 0 && f < 60) sl = RH_SLIDES.find(s => s[1] === f && s[0] !== RH_SIDE[seat]);
+        if (f >= 0 && f < 60) sl = SORRY_SLIDES.find(s => s[1] === f && s[0] !== SORRY_SIDE[seat]);
         if (f === mover.b || (sl && sl[2] === mover.b)) {
           let prev = mover.a;
           for (let j = 1; j <= k; j++) {
@@ -1270,7 +1271,7 @@ function rhAnimate(game, movers, bumped, settle) {
       }
       return false;
     };
-    if (chain(k => rhFwd(seat, mover.a, k), 13) || chain(k => rhBack(seat, mover.a, k), 4)) return out;
+    if (chain(k => sorryForward(seat, mover.a, k), 13) || chain(k => sorryBack(seat, mover.a, k), 4)) return out;
     return [{ f: xy(mover.a), t: xy(mover.b), d: 700, h: 16, k: 'arc' }];
   };
   const eo = u => 1 - (1 - u) * (1 - u),
@@ -1283,7 +1284,7 @@ function rhAnimate(game, movers, bumped, settle) {
         last = performance.now();
       if (board && vEnd != null && !(vEnd < 0 || vEnd === 105)) scl(board, vEnd);
       const tick = now => {
-        const r = RH_MOVE.run;
+        const r = SORRY_MOVE.run;
         if (!r || r.gid !== game.id || !board.isConnected || route.screen !== 'game') {
           place(board, list[list.length - 1].t[0], list[list.length - 1].t[1]);
           return res();
@@ -1334,7 +1335,7 @@ function rhAnimate(game, movers, bumped, settle) {
           if (stepIndex >= list.length) {
             place(board, x1, y1);
             if (vEnd != null) scl(board, vEnd);
-            if (vEnd === 105) rhHomeFx(board);
+            if (vEnd === 105) sorryHomeEffects(board);
             return res();
           }
           if (list[stepIndex].k === 'glide') {
@@ -1351,31 +1352,31 @@ function rhAnimate(game, movers, bumped, settle) {
     if (q) q.setAttribute('transform', v < 0 || v === 105 ? 'scale(.72)' : '');
   };
   movers.forEach(mover => {
-    const [x, y] = rhPos(game, mover.p, mover.a, mover.i);
+    const [x, y] = sorryPawnPlace(game, mover.p, mover.a, mover.i);
     const e = el(mover.p, mover.i);
     place(e, x, y);
     scl(e, mover.a);
   });
   bumped.forEach(m => {
-    const [x, y] = rhPos(game, m.p, m.a, m.i);
+    const [x, y] = sorryPawnPlace(game, m.p, m.a, m.i);
     const e = el(m.p, m.i);
     place(e, x, y);
     scl(e, m.a);
   });
   const both = new Set(movers.map(mover => mover.p)).size > 1;
   const run0 = { gid: game.id };
-  RH_MOVE.run = run0;
+  SORRY_MOVE.run = run0;
   if (!drag) drag = { rh: 1 };
-  rhBusyUi(game, movers, 1);
+  showSorryBusy(game, movers, 1);
   const element = document.querySelector('.raceb .rhfx');
   (async () => {
     try {
       if (both) {
-        if (element) rhFx(element, 'SWAP!', 'swap');
+        if (element) sorryEffects(element, 'SWAP!', 'swap');
         await Promise.all(movers.map(mover => run(el(mover.p, mover.i), segs(mover, 1), mover.b)));
       } else for (const mover of movers) await run(el(mover.p, mover.i), segs(mover), mover.b);
-      if (bumped.length && RH_MOVE.run === run0) {
-        if (element) rhFx(element, 'SORRY!', 'bump');
+      if (bumped.length && SORRY_MOVE.run === run0) {
+        if (element) sorryEffects(element, 'SORRY!', 'bump');
         playEffect('boing');
         hitFeel('light');
         attempt(() => {
@@ -1384,14 +1385,14 @@ function rhAnimate(game, movers, bumped, settle) {
           let dl = 60;
           hitp.forEach(q => {
             const d = dl;
-            setTimeout(() => rhReact(q, 'ouch', 700 - d), d);
+            setTimeout(() => sorryReact(q, 'ouch', 700 - d), d);
             dl += 50;
           });
-          if (!hitp.has(mp)) setTimeout(() => rhReact(mp, 'cheer', 570), 190);
+          if (!hitp.has(mp)) setTimeout(() => sorryReact(mp, 'cheer', 570), 190);
         });
         navigator.vibrate([25, 40, 25]);
         bumped.forEach(m => {
-          const [x, y] = rhPos(game, m.p, m.a, m.i);
+          const [x, y] = sorryPawnPlace(game, m.p, m.a, m.i);
           place(el(m.p, m.i), x, y, 0, 1.3, 0.7);
         });
         await new Promise(r => setTimeout(r, 130));
@@ -1399,7 +1400,15 @@ function rhAnimate(game, movers, bumped, settle) {
           bumped.map(m =>
             run(
               el(m.p, m.i),
-              [{ f: rhPos(game, m.p, m.a, m.i), t: rhPos(game, m.p, -1, m.i), d: 560, h: 34, k: 'arc' }],
+              [
+                {
+                  f: sorryPawnPlace(game, m.p, m.a, m.i),
+                  t: sorryPawnPlace(game, m.p, -1, m.i),
+                  d: 560,
+                  h: 34,
+                  k: 'arc',
+                },
+              ],
               -1,
             ),
           ),
@@ -1408,14 +1417,14 @@ function rhAnimate(game, movers, bumped, settle) {
     } catch (error) {
       console.error(error);
     }
-    await new Promise(r => rhNF(r));
-    if (performance.now() - RH_HF < 160) {
-      await new Promise(r => rhNF(r));
-      await new Promise(r => rhNF(r));
+    await new Promise(r => sorryNextFrame(r));
+    if (performance.now() - sorryHoldFrame < 160) {
+      await new Promise(r => sorryNextFrame(r));
+      await new Promise(r => sorryNextFrame(r));
     }
-    if (RH_MOVE.run === run0) {
-      RH_MOVE.run = null;
-      rhBusyUi(game, movers, 0);
+    if (SORRY_MOVE.run === run0) {
+      SORRY_MOVE.run = null;
+      showSorryBusy(game, movers, 0);
     }
     const hold = ui.g.rhSentHold;
     if (hold) {
@@ -1427,7 +1436,7 @@ function rhAnimate(game, movers, bumped, settle) {
       ui.needRender = false;
       render();
     }
-    rhQueued(game);
+    sorryQueued(game);
     if (hold)
       setTimeout(() => {
         const currentGame = cur();
@@ -1435,13 +1444,13 @@ function rhAnimate(game, movers, bumped, settle) {
       }, 950);
   })();
 }
-let RH_HOLD = 0,
-  RH_HF = 0;
+let SORRY_HOLD = 0,
+  sorryHoldFrame = 0;
 /*
  * a choice that only changes this phone's picture (select, split, back, other move) redraws the game
  * view alone, without the shell's per-render bookkeeping
  */
-function rhQuick() {
+function sorryQuick() {
   const game = cur(),
     view = document.getElementById('view'),
     race = G.race,
@@ -1486,7 +1495,7 @@ function rhQuick() {
   }
   race.after(game);
 }
-function rhNF(fn) {
+function sorryNextFrame(fn) {
   let d = 0;
   const go = () => {
       if (d) return;
@@ -1511,7 +1520,7 @@ function rhNF(fn) {
     setTimeout(go, 200);
   }
 }
-function rhBusyUi(game, movers, on) {
+function showSorryBusy(game, movers, on) {
   ui.g.rhN = (ui.g.rhN || 0) + 1;
   const element = document.querySelector('#view .rhscene');
   if (!element) return;
@@ -1521,7 +1530,7 @@ function rhBusyUi(game, movers, on) {
   if (cap && game.status === 'active' && game.turn === me && game.card == null && movers.some(mover => mover.p !== me))
     cap.textContent = nameOf(other(me)) + ' moved';
 }
-function rhQueued(game) {
+function sorryQueued(game) {
   if (ui.g.rhQ !== game.id) return;
   ui.g.rhQ = null;
   const currentGame = cur();
@@ -1531,29 +1540,29 @@ function rhQueued(game) {
     currentGame.status !== 'active' ||
     currentGame.turn !== me ||
     currentGame.card != null ||
-    RH_MOVE.run
+    SORRY_MOVE.run
   )
     return;
   const element = document.querySelector('#view [data-act=race-draw]');
   if (element) element.click();
 }
 /* HUD avatar reactions */
-const RH_RT = {},
-  RH_FACE = { k: null, f: {} };
+const sorryReactTimers = {},
+  SORRY_FACE = { k: null, f: {} };
 /*
  * the mood faces are the same CH.mini drawings, kept as ready pictures: showing one is a single
  * element, not 50 new SVG nodes in the busiest frames of the game
  */
-function rhMoodPicture(seat, m) {
+function sorryMoodPicture(seat, m) {
   const s = CH.mini(seat, m),
     match = /<image[^>]*href="(data:image\/[^"]+)"/.exec(s);
   /* still being drawn: no picture yet */
   return match && !/\sdata-c3[kw]=/.test(s) ? match[1] : '';
 }
-function rhFaceWarm(game) {
-  if (RH_FACE.k === game.id) return;
-  RH_FACE.k = game.id;
-  RH_FACE.f = {};
+function sorryFaceWarm(game) {
+  if (SORRY_FACE.k === game.id) return;
+  SORRY_FACE.k = game.id;
+  SORRY_FACE.f = {};
   const jobs = [],
     W = [
       [0, 0, 1, 1, 0],
@@ -1564,11 +1573,11 @@ function rhFaceWarm(game) {
    * first use is slow (measured: the first reaction of a page cost a 50 ms frame, later ones 17):
    * each avatar layer moves 0.3 px once, and each mood picture is drawn once at 1.2% opacity
    */
-  jobs.push(() => document.querySelectorAll('#view .rhav .rhpf').forEach(pf => rhTween(pf, W, 140)));
+  jobs.push(() => document.querySelectorAll('#view .rhav .rhpf').forEach(pf => sorryTween(pf, W, 140)));
   for (const seat of ['p1', 'p2'])
     for (const m of ['cheer', 'shocked', 'pout'])
       jobs.push(function warmFace() {
-        const src = rhMoodPicture(seat, m);
+        const src = sorryMoodPicture(seat, m);
         if (!src) {
           warmFace.tries = (warmFace.tries || 0) + 1;
           if (warmFace.tries < 40) jobs.push(warmFace);
@@ -1579,10 +1588,10 @@ function rhFaceWarm(game) {
         image.alt = '';
         image.decoding = 'async';
         image.src = src;
-        RH_FACE.f[seat + m] = image;
+        SORRY_FACE.f[seat + m] = image;
         const show = () => {
           try {
-            if (RH_FACE.k !== game.id || image.parentNode || RH_MOVE.run) return;
+            if (SORRY_FACE.k !== game.id || image.parentNode || SORRY_MOVE.run) return;
             let element = document.getElementById('rhfw');
             if (!element) {
               element = document.createElement('div');
@@ -1591,7 +1600,7 @@ function rhFaceWarm(game) {
               document.body.appendChild(element);
             }
             element.appendChild(image);
-            rhTween(element, W, 150);
+            sorryTween(element, W, 150);
             setTimeout(() => {
               if (image.parentNode === element) image.remove();
             }, 200);
@@ -1603,8 +1612,8 @@ function rhFaceWarm(game) {
         else image.onload = show;
       });
   const step = () => {
-    if (RH_FACE.k !== game.id || !jobs.length) return;
-    if (RH_MOVE.run || drag || route.screen !== 'game') {
+    if (SORRY_FACE.k !== game.id || !jobs.length) return;
+    if (SORRY_MOVE.run || drag || route.screen !== 'game') {
       setTimeout(step, 400);
       return;
     }
@@ -1613,13 +1622,13 @@ function rhFaceWarm(game) {
   };
   setTimeout(step, 1500);
 }
-function rhFaceSet(element, seat, m) {
+function setSorryFace(element, seat, m) {
   const old = element.querySelector(':scope>.rhmf');
   if (old) old.remove();
-  const im = m && RH_FACE.f[seat + m];
+  const im = m && SORRY_FACE.f[seat + m];
   if (im && im.complete && im.naturalWidth) element.appendChild(im);
 }
-function rhReact(seat, kind, md) {
+function sorryReact(seat, kind, md) {
   try {
     md = md || 0;
     if (seat !== 'p1' && seat !== 'p2') return;
@@ -1630,11 +1639,11 @@ function rhReact(seat, kind, md) {
     if (!element || !game || game.type !== 'race') return;
     /* a finished game already shows the win / lose faces: only the motion is added */
     if (ch && game.status === 'active') {
-      rhFaceSet(element, seat, kind === 'cheer' ? 'cheer' : kind === 'ouch' ? 'shocked' : 'pout');
-      clearTimeout(RH_RT[seat]);
-      RH_RT[seat] = setTimeout(() => {
+      setSorryFace(element, seat, kind === 'cheer' ? 'cheer' : kind === 'ouch' ? 'shocked' : 'pout');
+      clearTimeout(sorryReactTimers[seat]);
+      sorryReactTimers[seat] = setTimeout(() => {
         const p2 = document.querySelector(sel);
-        if (p2) rhFaceSet(p2, seat, '');
+        if (p2) setSorryFace(p2, seat, '');
       }, 1300 + md);
     }
     if (LESS_MOTION) return;
@@ -1667,7 +1676,7 @@ function rhReact(seat, kind, md) {
             ];
     const go = () => {
       const q = document.querySelector(sel);
-      if (q) rhTween(q, K, kind === 'cheer' ? 640 : 900);
+      if (q) sorryTween(q, K, kind === 'cheer' ? 640 : 900);
     };
     if (md) setTimeout(go, md);
     else go();
@@ -1679,7 +1688,7 @@ function rhReact(seat, kind, md) {
  * eased, time-based (elapsed ms) keyframe motion written as a plain transform: no compositor layer
  * comes or goes, so nothing else on the screen is redrawn
  */
-function rhTween(element, K, dur) {
+function sorryTween(element, K, dur) {
   const startTime = performance.now(),
     ez = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
   element.textSetAt = startTime;
@@ -1700,11 +1709,11 @@ function rhTween(element, K, dur) {
   };
   requestAnimationFrame(step);
 }
-function rhHomeFx(board) {
+function sorryHomeEffects(board) {
   attempt(() => {
     const hp = (board.id || '').split('-')[1],
       game = cur();
-    setTimeout(() => rhReact(hp, 'cheer'), 70);
+    setTimeout(() => sorryReact(hp, 'cheer'), 70);
     if (
       game &&
       game.type === 'race' &&
@@ -1712,24 +1721,24 @@ function rhHomeFx(board) {
       game.winner === hp &&
       game.pawns[hp].every(v => v === 105)
     )
-      setTimeout(() => rhReact(other(hp), 'droop'), 120);
+      setTimeout(() => sorryReact(other(hp), 'droop'), 120);
   });
-  RH_HOLD = performance.now() + 330;
-  RH_HF = performance.now();
+  SORRY_HOLD = performance.now() + 330;
+  sorryHoldFrame = performance.now();
   sparkleOver(board, 10);
-  rhNF(() => {
+  sorryNextFrame(() => {
     playEffect('note', { pitch: 1.5 });
     setTimeout(() => {
       playEffect('note', { pitch: 2 });
     }, 90);
     navigator.vibrate(18);
-    rhNF(() => {
+    sorryNextFrame(() => {
       attempt(() => {
         const p = (board.id || '').split('-')[1],
           elements = document.querySelectorAll('#view .rhav.' + (p === me ? 'me' : 'opp') + ' .rhdots i.in'),
           element = elements[elements.length - 1];
         if (element && !LESS_MOTION)
-          rhTween(
+          sorryTween(
             element,
             [
               [0, 0, 1, 1, 0],
@@ -1746,9 +1755,9 @@ function rhHomeFx(board) {
 setTimeout(() => {
   const prev = window.holdResultCard;
   window.holdResultCard = game =>
-    game && game.type === 'race' ? !!RH_MOVE.run || performance.now() < RH_HOLD : prev ? prev(game) : false;
+    game && game.type === 'race' ? !!SORRY_MOVE.run || performance.now() < SORRY_HOLD : prev ? prev(game) : false;
 }, 0);
-function rhFx(element, txt, cls) {
+function sorryEffects(element, txt, cls) {
   const box = document.createElement('div');
   box.className = 'rhban ' + cls;
   box.innerHTML = `<span>${txt}</span>`;
@@ -1757,7 +1766,7 @@ function rhFx(element, txt, cls) {
 }
 /* note: Sorry! stores g.pawns by player (p1/p2) and plays them on seats: g.red's seat is the top side. */
 /* ease-of-play helpers: default (yellow) move, short labels, dead-card text, event summary */
-function rhDefault(game, opts) {
+function sorryDefault(game, opts) {
   const real = opts.map((o, i) => ({ o, i })).filter(x => !x.o.skip);
   if (!real.length) return -1;
   if (ui.g.rhCyc != null && opts[ui.g.rhCyc] && !opts[ui.g.rhCyc].skip) return ui.g.rhCyc;
@@ -1789,7 +1798,7 @@ function rhDefault(game, opts) {
     (o.swap ? -5 : 0);
   return pool.slice().sort((a, b) => sc(b) - sc(a))[0].i;
 }
-function rhShort(options) {
+function sorryShort(options) {
   if (!options) return 'Move';
   if (options.swap) return 'Swap places';
   if (options.tag === 'out') return 'Start a pawn';
@@ -1798,14 +1807,14 @@ function rhShort(options) {
   if (options.moves && options.moves.length === 1) return `Move ${options.tag || ''}`.trim();
   return 'Move';
 }
-function rhDeadMsg(card) {
+function sorryDeadMessage(card) {
   return card === 'S'
     ? 'No pawn in Start for a Sorry! card.'
     : card === 11
       ? 'No pawn can use an 11.'
       : `No pawn can use ${card === 8 || card === 11 ? 'an' : 'a'} ${card}.`;
 }
-function rhEvent(game, m) {
+function sorryEvent(game, m) {
   const n = nameOf(other(me)),
     mn = nameOf(me),
     mine = m.startsWith(mn + ':') || m.startsWith(mn + ' ');

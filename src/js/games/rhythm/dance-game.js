@@ -47,7 +47,7 @@ function judge(state, lane) {
 }
 const laneOf = p => Math.max(0, Math.min(3, Math.floor(p.x / 25)));
 
-function dnDiff(state, d) {
+function danceDifficulty(state, d) {
   const beat = state.b;
   let notes = state.notes.filter(note => !note.jump);
   let last = -9,
@@ -94,7 +94,7 @@ function dnDiff(state, d) {
 }
 
 /* which frame: the pose of the arrow you hit, a miss, or the groove */
-const dnPickF = (state, k, f) => {
+const pickDanceFrame = (state, k, f) => {
   const g = state.lastG,
     a = g ? state.t - g.t : 9,
     l = state.dl;
@@ -109,14 +109,14 @@ const dnPickF = (state, k, f) => {
   const w = k % 2 ? 'b' : 'a';
   return f < 0.16 || f > 0.8 ? (f > 0.92 || f < 0.06 ? 'g' : w + '2') : w;
 };
-function dnMe2(ctx, state, t, h, y, al) {
+function drawDancerPicture(ctx, state, t, h, y, al) {
   let im = null;
   attempt(() => (im = DanceSteps.get(CH.get(me))));
   if (!im) return 0;
   const b = state.res ? 0 : state.t > 0 && !state.pick ? state.t / state.b : t / 520,
     k = Math.floor(b),
     f = b - k,
-    v = im[dnPickF(state, k, f)],
+    v = im[pickDanceFrame(state, k, f)],
     z = h / (400 * 0.835),
     up = Math.abs(Math.sin(Math.PI * f)),
     low = 1 - up,
@@ -134,15 +134,15 @@ function dnMe2(ctx, state, t, h, y, al) {
   ctx.restore();
   return 1;
 }
-function dnMe(ctx, state, t, h, y, al) {
-  if (dnMe2(ctx, state, t, h, y, Math.min(1, al * 1.3))) return;
+function drawDancer(ctx, state, t, h, y, al) {
+  if (drawDancerPicture(ctx, state, t, h, y, Math.min(1, al * 1.3))) return;
   const b = state.t > 0 ? state.t / state.b : t / 520,
     k = Math.floor(b),
     f = b - k,
     hot = state.combo >= 8,
     mis = state.lastG && state.lastG.g === 'MISS' && state.t - state.lastG.t < 0.5,
     md = state.pick ? (k % 4 < 2 ? 'happy' : 'cheer') : mis ? 'shocked' : hot || k % 4 === 3 ? 'cheer' : 'happy',
-    im = sfImgBB(me, md);
+    im = snowballKidPicture(me, md);
   if (!im) return;
   const B = window.figureBox ? figureBox(im) : [0, im._h],
     z = h / Math.max(1, B[1] - B[0]),
@@ -168,7 +168,7 @@ D.tapLane = function (state, p) {
     if (p.y < state.H * 0.2 || p.y > state.H * 0.6) return;
     const d = p.y < state.H * 0.39 ? 'BEGINNER' : 'BASIC';
     Saved.set('gn-dance-diff', d);
-    dnDiff(state, d);
+    danceDifficulty(state, d);
     state.pick = 0;
     state.t = -2.5;
     state.A0 = null;
@@ -377,13 +377,13 @@ D.hud = state =>
     sk = '',
     ar85 = {},
     ak = '';
-  const HZ = stageHeight => stageHeight * 0.56;
+  const HEIGHT_ZONES = stageHeight => stageHeight * 0.56;
   const stage = stageHeight => {
     const id = stageHeight.toFixed(1) + '|' + (ARS.k * ARS.dpr).toFixed(2);
     if (sk === id) return st85;
     sk = id;
     return (st85 = O(100, stageHeight, ctx => {
-      const hz = HZ(stageHeight);
+      const hz = HEIGHT_ZONES(stageHeight);
       let gradient = ctx.createLinearGradient(0, 0, 0, hz);
       gradient.addColorStop(0, '#5B3BB8');
       gradient.addColorStop(0.55, '#9A55CF');
@@ -466,7 +466,7 @@ D.hud = state =>
     }));
   };
   const tile = (H, i, j) => {
-    const hz = HZ(H),
+    const hz = HEIGHT_ZONES(H),
       y = v => hz + (H - hz) * Math.pow(v, 1.7),
       x = (u, v) => 50 + (u - 0.5) * (100 + 150 * Math.pow(v, 1.7));
     const a = j / 5,
@@ -572,7 +572,7 @@ D.hud = state =>
     }
   };
   const scene = (ctx, state, t, stageHeight, bf) => {
-    const hz = HZ(stageHeight),
+    const hz = HEIGHT_ZONES(stageHeight),
       still = reducedMotion(),
       bt = state.pick || state.res ? Math.floor(t / 520) : Math.max(0, Math.floor(state.t / state.b)),
       up = still ? 0.4 : state.pick || state.res ? 0.5 + 0.5 * Math.sin(t / 260) : Math.max(0, 1 - bf * 1.6);
@@ -644,13 +644,13 @@ D.hud = state =>
   };
   const pill = (ctx, txt, x, y, s, col, bg, max) => {
     ctx.save();
-    ctx.font = mgFont(s, 600);
+    ctx.font = golfFont(s, 600);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     let textWidth = ctx.measureText(txt).width;
     if (max && textWidth > max) {
       s *= max / textWidth;
-      ctx.font = mgFont(s, 600);
+      ctx.font = golfFont(s, 600);
       textWidth = max;
     }
     textWidth += s * 1.5;
@@ -738,7 +738,7 @@ D.hud = state =>
     const height = state.H,
       top = Math.max(height * 0.125, 20.5); /* below the scores, also on a short phone */
     pill(ctx, state.title, 50, top, 6.4, pink, '#fff', 80);
-    ctx.font = mgFont(3.5, 600);
+    ctx.font = golfFont(3.5, 600);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
@@ -778,9 +778,9 @@ D.hud = state =>
       );
       ctx.textAlign = 'left';
       ctx.fillStyle = INK;
-      ctx.font = mgFont(6, 600);
+      ctx.font = golfFont(6, 600);
       ctx.fillText(NM[d], 38, y + h * 0.3);
-      ctx.font = mgFont(3.6, 500);
+      ctx.font = golfFont(3.6, 500);
       ctx.fillStyle = '#5F6275';
       a.split('|').forEach((q, z) => ctx.fillText(q, 38, y + h * 0.6 + z * 4.6));
     });
@@ -806,7 +806,7 @@ D.hud = state =>
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = result.clear ? pink : INK;
-    ctx.font = mgFont(7.4, 600);
+    ctx.font = golfFont(7.4, 600);
     ctx.fillText(
       !result.clear
         ? 'Song over'
@@ -822,7 +822,7 @@ D.hud = state =>
       74,
     );
     ctx.fillStyle = '#5F6275';
-    ctx.font = mgFont(3.2, 500);
+    ctx.font = golfFont(3.2, 500);
     ctx.fillText(state.title + ' · ' + (NM[state.diff] || ''), 50, y + 18.6, 72);
     for (let k = 0; k < 3; k++) {
       const progress = Math.max(0, Math.min(1, (a - 450 - k * 260) / 240)),
@@ -880,7 +880,7 @@ D.hud = state =>
       ctx.fill();
       ctx.textAlign = 'left';
       ctx.fillStyle = cc;
-      ctx.font = mgFont(3, 600);
+      ctx.font = golfFont(3, 600);
       ctx.fillText(k, x + 3, yy + 0.2, 21);
       ctx.textAlign = 'right';
       ctx.fillStyle = INK;
@@ -888,7 +888,7 @@ D.hud = state =>
     });
     ctx.textAlign = 'center';
     ctx.fillStyle = INK;
-    ctx.font = mgFont(6, 600);
+    ctx.font = golfFont(6, 600);
     ctx.fillText(Math.round(state.score).toLocaleString() + ' points', 50, y + h - 8.4, 72);
     ctx.restore();
   };
@@ -902,13 +902,13 @@ D.hud = state =>
       top = 30;
     scene(ctx, state, t, height, bf);
     if (state.pick) {
-      dnMe(ctx, state, t, Math.min(height * 0.36, 78), height * 0.965, 1);
+      drawDancer(ctx, state, t, Math.min(height * 0.36, 78), height * 0.965, 1);
       pick85(ctx, state, t);
       return;
     }
     if (state.res) {
       const h = Math.min(height - 10 - (height * 0.1 + 94), 70);
-      if (h > 22) dnMe2(ctx, state, t, h, height * 0.965, 1);
+      if (h > 22) drawDancerPicture(ctx, state, t, h, height * 0.965, 1);
       res85(ctx, state, t);
       return;
     }
@@ -938,7 +938,7 @@ D.hud = state =>
         ctx.restore();
       }
     }
-    dnMe(ctx, state, t, Math.min(66, ty - 72), ty - 19, 1);
+    drawDancer(ctx, state, t, Math.min(66, ty - 72), ty - 19, 1);
     crowd(ctx, state, t, height, state.t > 0 ? (state.t / state.b) % 1 : 1);
     paper(ctx, state, height);
     // the word and the combo, behind the arrows so they never hide one
@@ -1106,7 +1106,7 @@ D.hud = state =>
       }
       heart(ctx, 8.2, 18.9, 1.9 * (low && !reducedMotion() ? 1 + 0.15 * Math.sin(t / 90) : 1), low ? '#E5335F' : pink);
       const progress = Math.max(0, Math.min(1, state.t / state.len));
-      ctx.font = mgFont(3, 600);
+      ctx.font = golfFont(3, 600);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fff';

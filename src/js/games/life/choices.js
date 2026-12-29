@@ -37,7 +37,7 @@ function lifeOfferSheet(game, flip) {
             i,
             LIFE_ICON[j] || '💼',
             j,
-            `${LIFE_DEGJOBS.includes(j) ? '<span class="lptag deg">Degree</span>' : '<span class="lptag">No degree</span>'}<span class="lpln">Paid when anyone lands on <b>${esc(lifePaidOn(j))}</b></span>`,
+            `${LIFE_COLLEGE_JOBS.includes(j) ? '<span class="lptag deg">Degree</span>' : '<span class="lptag">No degree</span>'}<span class="lpln">Paid when anyone lands on <b>${esc(lifePaidOn(j))}</b></span>`,
             flip,
           ),
         )
@@ -183,7 +183,7 @@ function lifeShopSheet(game) {
       )
         .map(n =>
           ov.stock === n
-            ? `<button disabled class="taken">${n}<i>${ini(other(me))}</i></button>`
+            ? `<button disabled class="taken">${n}<i>${initialHtml(other(me))}</i></button>`
             : `<button class="${sel === n ? 'on' : ''}" data-act="life-stockpick" data-n="${n}">${n}</button>`,
         )
         .join(

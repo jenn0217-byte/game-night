@@ -1,11 +1,11 @@
 /* Sea Battle: the screen and its buttons */
 G.battle = {
   title: 'Sea Battle',
-  busy: () => !!SB_FX.run,
+  busy: () => !!SEA_BATTLE_EFFECTS.run,
   blurb: 'Hide your fleet and hunt theirs.',
   modal() {
     const battle = ui.opt.battle || (ui.opt.battle = { n: 10 });
-    sbSet(battle.n);
+    setSeaBattleSize(battle.n);
     return `<h2>New Sea Battle</h2><div class="field"><span class="lbl">Sea</span>${optChips(
       'battle',
       'n',
@@ -16,9 +16,9 @@ G.battle = {
       ],
       battle.n,
       true,
-    )}</div><p class="sub">Hide your ${SB_SIZES.length} ships, then take turns firing at each other’s sea. A hit fires again. First to sink the whole fleet wins.</p><div class="sb-mfleet">${sbTrack(
-      SB_SIZES.map(L => sbCells(0, 0, L, true)),
-      SB_SIZES.map(() => false),
+    )}</div><p class="sub">Hide your ${shipSizes.length} ships, then take turns firing at each other’s sea. A hit fires again. First to sink the whole fleet wins.</p><div class="sb-mfleet">${seaBattleTrack(
+      shipSizes.map(L => shipCells(0, 0, L, true)),
+      shipSizes.map(() => false),
       false,
       'Your fleet',
     )}</div>${startRow('battle')}`;
@@ -44,55 +44,55 @@ G.battle = {
   sub(game) {
     if (game.status === 'setup') return 'Placing fleets';
     const of = game.fleet[other(me)] || [],
-      count = sbSunk(of, game.shots[me] || {}).filter(Boolean).length;
+      count = sunkShips(of, game.shots[me] || {}).filter(Boolean).length;
     return `You’ve sunk ${count} of ${of.length}`;
   },
   view(game) {
     const opp = other(me);
-    sbSet(game.n || 10);
-    if (ui.g.fleet && ui.g.fleetN !== SB_N) ui.g.fleet = null;
+    setSeaBattleSize(game.n || 10);
+    if (ui.g.fleet && ui.g.fleetN !== seaBattleSize) ui.g.fleet = null;
     if (!game.v2)
       return `${head('Sea Battle')}<div class="panel"><p class="sub" style="margin:0">This game was started before the update.</p><div class="row"><button class="btn" data-act="battle-again">Play again</button></div></div>`;
-    const helpS = ui.g.help ? sbHelp() : ui.g.gear ? sbGear() : '';
+    const helpSheet = ui.g.help ? seaBattleHelp() : ui.g.gear ? seaBattleGear() : '';
     if (game.status === 'setup') {
-      if (!sbSeenGet(game)) sbSeenSet(game, []); // a phone that saw the setup replays every shot of the first turn, not only the last one
+      if (!seaBattleSeenGet(game)) seaBattleSeenSet(game, []); // a phone that saw the setup replays every shot of the first turn, not only the last one
       if (game.fleet && game.fleet[me]) {
         const mf = game.fleet[me];
-        return `${head('Sea Battle')}${sbSea(sbOcean({ ships: mf }), {
+        return `${head('Sea Battle')}${seaBoardHtml(seaBattleOcean({ ships: mf }), {
           box: 'Waiting for opponent...',
-          track: sbTrack(
+          track: seaBattleTrack(
             mf,
             mf.map(() => false),
             false,
             'Your fleet is ready',
           ),
-        })}${helpS}`;
+        })}${helpSheet}`;
       }
-      const fleet = ui.g.fleet || ((ui.g.fleet = sbFleet()), (ui.g.fleetN = SB_N), ui.g.fleet);
+      const fleet = ui.g.fleet || ((ui.g.fleet = seaBattleFleet()), (ui.g.fleetN = seaBattleSize), ui.g.fleet);
 
-      return `${head('Sea Battle')}${sbSea(sbOcean({ ships: fleet, place: true }), {
-        title: sbHint(),
-        track: sbTrack(
+      return `${head('Sea Battle')}${seaBoardHtml(seaBattleOcean({ ships: fleet, place: true }), {
+        title: seaBattleHint(),
+        track: seaBattleTrack(
           fleet,
           fleet.map(() => false),
           false,
           'Your fleet',
         ),
-        pills: `<button class="sb-shuf" data-act="battle-shuffle" aria-label="Shuffle">${SB_SHUF}</button><button class="sb-pill go" data-act="battle-ready">START</button>`,
-      })}${helpS}`;
+        pills: `<button class="sb-shuf" data-act="battle-shuffle" aria-label="Shuffle">${SHUFFLE_ICON}</button><button class="sb-pill go" data-act="battle-ready">START</button>`,
+      })}${helpSheet}`;
     }
     const myShots = game.shots[me] || {},
       theirShots = game.shots[opp] || {},
-      oppF = game.fleet[opp] || [],
-      myF = game.fleet[me] || [];
+      opponentFleet = game.fleet[opp] || [],
+      myFleet = game.fleet[me] || [];
     /* replay any of their shots this phone hasn't shown yet (queued here, played by after) */
     const theirKeys = Object.keys(theirShots).map(Number);
-    let seen = sbSeenGet(game);
+    let seen = seaBattleSeenGet(game);
     if (!seen) {
       seen = theirKeys.filter(theirKey => !(game.last && game.last.by === opp && game.last.i === theirKey));
-      sbSeenSet(game, seen);
+      seaBattleSeenSet(game, seen);
     }
-    if (!ui.g.rp && !SB_FX.run) {
+    if (!ui.g.rp && !SEA_BATTLE_EFFECTS.run) {
       const ss = new Set(seen),
         q = theirKeys.filter(theirKey => !ss.has(theirKey));
       if (q.length) {
@@ -103,7 +103,7 @@ G.battle = {
       }
     }
     const replay = ui.g.rp,
-      fx = SB_FX.run && SB_FX.run.gid === game.id ? SB_FX.run : null;
+      fx = SEA_BATTLE_EFFECTS.run && SEA_BATTLE_EFFECTS.run.gid === game.id ? SEA_BATTLE_EFFECTS.run : null;
     const can = game.status === 'active' && game.turn === me && !replay && !fx;
     const tab =
       replay || (fx && fx.o.by === opp)
@@ -112,25 +112,25 @@ G.battle = {
           ? 'them'
           : ui.g.tab || (can || game.status === 'done' ? 'them' : 'mine');
     let ocean;
-    const hideQ = replay ? new Set(replay.q) : fx ? new Set(fx.q.slice(fx.k).map(s => s.i)) : null;
-    const seenT = { ...theirShots },
-      seenM = { ...myShots };
-    if (hideQ) {
-      const by = replay || (fx && fx.o.by === opp) ? seenT : seenM;
-      hideQ.forEach(i => delete by[i]);
+    const hiddenShots = replay ? new Set(replay.q) : fx ? new Set(fx.q.slice(fx.k).map(s => s.i)) : null;
+    const seenTheirShots = { ...theirShots },
+      seenMyShots = { ...myShots };
+    if (hiddenShots) {
+      const by = replay || (fx && fx.o.by === opp) ? seenTheirShots : seenMyShots;
+      hiddenShots.forEach(i => delete by[i]);
     }
-    const mLeft = sbSunk(myF, seenT).filter(v => !v).length,
-      oLeft = sbSunk(oppF, seenM).filter(v => !v).length;
+    const myShipsLeft = sunkShips(myFleet, seenTheirShots).filter(v => !v).length,
+      theirShipsLeft = sunkShips(opponentFleet, seenMyShots).filter(v => !v).length;
     const left = s => s.filter(v => !v).length;
     let track = '';
     if (tab === 'them') {
       const vis = { ...myShots };
-      if (hideQ) hideQ.forEach(i => delete vis[i]);
-      const sk = sbSunk(oppF, vis),
+      if (hiddenShots) hiddenShots.forEach(i => delete vis[i]);
+      const sk = sunkShips(opponentFleet, vis),
         over = game.status === 'done';
-      const shown = oppF.filter((_, k) => sk[k] || over);
+      const shown = opponentFleet.filter((_, k) => sk[k] || over);
       const ssk = shown.map(s => s.every(c => vis[c] === 1));
-      ocean = sbOcean({
+      ocean = seaBattleOcean({
         ships: shown,
         sunk: ssk,
         fade: over ? ssk.map(v => !v) : null,
@@ -139,13 +139,13 @@ G.battle = {
         aim: can ? (ui.g.aim ?? -1) : -1,
         act: can ? 'battle-aim' : null,
       });
-      track = sbTrack(oppF, sk, true, `${nm(opp)}’s fleet · ${left(sk)} afloat`);
+      track = seaBattleTrack(opponentFleet, sk, true, `${nameHtml(opp)}’s fleet · ${left(sk)} afloat`);
     } else {
       const vis = { ...theirShots };
-      if (hideQ) hideQ.forEach(i => delete vis[i]);
-      const sk = sbSunk(myF, vis);
-      ocean = sbOcean({ ships: myF, sunk: sk, shots: vis });
-      track = sbTrack(myF, sk, false, `Your fleet · ${left(sk)} afloat`);
+      if (hiddenShots) hiddenShots.forEach(i => delete vis[i]);
+      const sk = sunkShips(myFleet, vis);
+      ocean = seaBattleOcean({ ships: myFleet, sunk: sk, shots: vis });
+      track = seaBattleTrack(myFleet, sk, false, `Your fleet · ${left(sk)} afloat`);
     }
     const done = game.status === 'done' && !replay && !fx;
     const sent = ui.g.sbSent && Date.now() - ui.g.sbSent < 900 && !can;
@@ -170,14 +170,14 @@ G.battle = {
 
     const bar = '';
     const pills = done
-      ? sbEndPill(game)
+      ? seaBattleEndPill(game)
       : replay || fx
         ? replay || fx.o.by === opp
           ? `<button class="sb-pill ghost" data-act="battle-skip">Skip</button>`
           : ''
         : can && tab === 'them'
           ? ui.g.aim != null
-            ? `<button class="sb-pill fire" data-act="battle-fire">${sbPref('coords') ? `Fire at ${sbCoord(ui.g.aim)}!` : 'Fire!'}</button>`
+            ? `<button class="sb-pill fire" data-act="battle-fire">${seaBattleSetting('coords') ? `Fire at ${seaSquareName(ui.g.aim)}!` : 'Fire!'}</button>`
             : `<button class="sb-pill pick" data-act="battle-fire" aria-disabled="true">Choose your target.</button>`
           : can
             ? `<button class="sb-pill pick" data-act="battle-tab" data-t="them">Choose your target.</button>`
@@ -186,25 +186,28 @@ G.battle = {
     let msg = '';
     const owner = tab === 'them' ? opp : me,
       sw = replay || fx ? null : tab === 'them' ? 'mine' : 'them',
-      swl = tab === 'them' ? `Show your fleet (${mLeft} left)` : `Show ${nm(opp)}’s sea (${oLeft} left)`;
+      fleetSwitchLabel =
+        tab === 'them'
+          ? `Show your fleet (${myShipsLeft} left)`
+          : `Show ${nameHtml(opp)}’s sea (${theirShipsLeft} left)`;
     const box = done
-      ? sbEndBox(game)
+      ? seaBattleEndBox(game)
       : sent
         ? 'DONE ✓'
         : !can && !replay && !fx && game.status === 'active'
           ? 'Waiting for opponent...'
           : '';
-    const capS = done ? '' : replay || fx ? cap : '';
-    return `${head('Sea Battle')}${sbSea(ocean, { owner, fog: tab === 'them', on: !done && game.turn === owner, switchTo: sw, switchLabel: swl, cap: capS, capCls, box, boxCls: done ? (game.winner === me ? 'won' : 'lost') : sent ? 'sent' : '', duo: true, msg, track, pills })}${bar}${helpS}`;
+    const captionText = done ? '' : replay || fx ? cap : '';
+    return `${head('Sea Battle')}${seaBoardHtml(ocean, { owner, fog: tab === 'them', on: !done && game.turn === owner, switchTo: sw, switchLabel: fleetSwitchLabel, cap: captionText, capCls, box, boxCls: done ? (game.winner === me ? 'won' : 'lost') : sent ? 'sent' : '', duo: true, msg, track, pills })}${bar}${helpSheet}`;
   },
   after(game) {
     const view = document.getElementById('view'),
       sea = document.getElementById('sea-main');
     if (!sea) return;
-    sbSet(game.n || 10);
+    setSeaBattleSize(game.n || 10);
     if (!window.seaBattleWarmed && game.status === 'active') {
       const gw = () => {
-        attempt(() => sbWarm());
+        attempt(() => seaBattleWarm());
       };
       setTimeout(() => {
         if (window.requestIdleCallback) requestIdleCallback(gw, { timeout: 1200 });
@@ -240,33 +243,33 @@ G.battle = {
     }
     if (game.status !== 'active' && game.status !== 'done') return;
     const replay = ui.g.rp;
-    if (replay && replay.start && !SB_FX.run) {
+    if (replay && replay.start && !SEA_BATTLE_EFFECTS.run) {
       replay.start = false;
       const opp = other(me),
         shot = game.shots[opp] || {},
         myF = game.fleet[me] || [];
       const seenNow = { ...shot };
       replay.q.forEach(i => delete seenNow[i]);
-      const sunkBefore = sbSunk(myF, seenNow);
+      const sunkBefore = sunkShips(myF, seenNow);
       const queue = replay.q.map(i => {
         seenNow[i] = shot[i];
-        const sk = sbSunk(myF, seenNow);
+        const sk = sunkShips(myF, seenNow);
         const j = sk.findIndex((x, k) => x && !sunkBefore[k]);
         if (j >= 0) sunkBefore[j] = true;
         return { i, hit: shot[i] === 1, ship: shot[i] === 1 && j >= 0 ? myF[j] : null };
       });
       const gid = game.id;
-      sbFxStart(game, queue, {
+      startSeaEffects(game, queue, {
         by: opp,
 
         capText: (k, n) => `${nameOf(opp).toUpperCase()} FIRES AT YOU${n > 1 ? ` · ${k + 1}/${n}` : ''}`,
         onLand: s => {
           const game = cur();
           if (!game || game.id !== gid) return;
-          const sv = sbSeenGet(game) || [];
+          const sv = seaBattleSeenGet(game) || [];
           if (!sv.includes(s.i)) {
             sv.push(s.i);
-            sbSeenSet(game, sv);
+            seaBattleSeenSet(game, sv);
           }
         },
         onDone: () => {
@@ -285,16 +288,16 @@ G.battle = {
   async onTap(action, element, game) {
     if (action === 'battle-start') return this.start();
     if (action === 'battle-again') return this.start(game && game.n);
-    if (game) sbSet(game.n || 10);
+    if (game) setSeaBattleSize(game.n || 10);
     if (!game) return;
     if (action === 'battle-shuffle') {
-      ui.g.fleet = sbFleet();
-      ui.g.fleetN = SB_N;
+      ui.g.fleet = seaBattleFleet();
+      ui.g.fleetN = seaBattleSize;
       render();
       return;
     }
     if (action === 'battle-skip') {
-      sbFxStop(true);
+      stopSeaEffects(true);
       return;
     }
     if (action === 'battle-help') {
@@ -320,30 +323,30 @@ G.battle = {
     }
     if (action === 'battle-pref') {
       const k = element.dataset.k;
-      sbLS('gn-sb-' + k, sbPref(k) ? '0' : '1');
+      seaBattleStore('gn-sb-' + k, seaBattleSetting(k) ? '0' : '1');
       render();
       return;
     }
     if (action === 'battle-tab') {
-      if (SB_FX.run) return;
+      if (SEA_BATTLE_EFFECTS.run) return;
       ui.g.tab = element.dataset.t;
       render();
       return;
     }
     if (action === 'battle-ready') {
-      const f = ui.g.fleet && ui.g.fleetN === SB_N ? ui.g.fleet : sbFleet();
-      sbLS('gn-sb-hint', '1');
+      const f = ui.g.fleet && ui.g.fleetN === seaBattleSize ? ui.g.fleet : seaBattleFleet();
+      seaBattleStore('gn-sb-hint', '1');
       const patch = { fleet: { [me]: f } };
       if (game.fleet && game.fleet[other(me)]) patch.status = 'active';
       await upd(game, patch);
       return;
     }
-    if (SB_FX.run) return;
+    if (SEA_BATTLE_EFFECTS.run) return;
     if (action === 'battle-aim') {
       ui.g.aim = +element.dataset.i;
 
       navigator.vibrate(8);
-      if (!sbAimFast(ui.g.aim)) render();
+      if (!aimFast(ui.g.aim)) render();
       return;
     }
     if (action === 'battle-fire' && ui.g.aim == null) return;
@@ -355,10 +358,10 @@ G.battle = {
       if ((game.shots[me] || {})[aim] != null) return;
       const hit = oppF.some(s => s.includes(aim)),
         shots = { ...(game.shots[me] || {}), [aim]: hit ? 1 : 0 },
-        sunk = sbSunk(oppF, shots),
-        wasSunk = sbSunk(oppF, game.shots[me] || {});
+        sunk = sunkShips(oppF, shots),
+        wasSunk = sunkShips(oppF, game.shots[me] || {});
       const k = sunk.findIndex((v, j) => v && !wasSunk[j]),
-        coord = sbCoord(aim);
+        coord = seaSquareName(aim);
       const msg = hit
         ? k >= 0
           ? `${nameOf(me)} sank a ${oppF[k].length}-deck ship at ${coord}!`
@@ -378,7 +381,7 @@ G.battle = {
         box.classList.remove('in');
         box.classList.add('busy', 'fired');
       }
-      sbFxStart(game, [{ i: aim, hit, ship: k >= 0 ? oppF[k] : null }], {
+      startSeaEffects(game, [{ i: aim, hit, ship: k >= 0 ? oppF[k] : null }], {
         by: me,
         autoDots: true,
 
@@ -423,9 +426,9 @@ G.battle = {
   window.seaBattleToken = tok;
 
   let fromUp = false,
-    upT = 0;
+    updateTimer = 0;
   battle.onAim = async function (a, element, game) {
-    if (a === 'battle-aim' && !fromUp && performance.now() - upT < 700) return;
+    if (a === 'battle-aim' && !fromUp && performance.now() - updateTimer < 700) return;
     try {
       if (
         game &&
@@ -473,7 +476,7 @@ G.battle = {
         const shot = (game.shots && game.shots[me]) || {};
         if (shot[q] == null && document.querySelector('#sea-main [data-act=battle-aim][data-i="' + q + '"]')) {
           ui.g.aim = q;
-          if (!sbAimFast(q)) render();
+          if (!aimFast(q)) render();
         }
       } else if (q != null && (game.status !== 'active' || game.turn !== me)) ui.g.aimQ = null;
     });
@@ -491,7 +494,7 @@ G.battle = {
               lastBusy = performance.now();
               return true;
             }
-            return performance.now() - lastBusy < sbTail(game);
+            return performance.now() - lastBusy < resultCardSpace(game);
           }
         } catch (error) {
           report(error);
@@ -507,7 +510,7 @@ G.battle = {
       const g = cur();
       if (g && g.type === 'battle') {
         fromUp = true;
-        upT = performance.now();
+        updateTimer = performance.now();
         battle.act('battle-aim', aim, g);
       }
     } catch (_) {
@@ -550,8 +553,8 @@ G.battle = {
       const p = sbFinalPt(d.sv, event.clientX, event.clientY);
       const c = Math.floor(p.x / 10),
         r = Math.floor(p.y / 10);
-      if (c < 0 || r < 0 || c >= SB_N || r >= SB_N) return;
-      const i = r * SB_N + c;
+      if (c < 0 || r < 0 || c >= seaBattleSize || r >= seaBattleSize) return;
+      const i = r * seaBattleSize + c;
       if (i === d.cur) return;
       const el = d.sv.querySelector('[data-act=battle-aim][data-i="' + i + '"]');
       if (!el) return;
@@ -566,7 +569,7 @@ G.battle = {
       const d = down;
       down = null;
       if (d && d.aim) {
-        upT = performance.now();
+        updateTimer = performance.now();
         return;
       }
       if (!d || Math.hypot(event.clientX - d.x, event.clientY - d.y) > 10) return;
@@ -581,8 +584,8 @@ G.battle = {
       const p = point.matrixTransform(matrix.inverse());
       const c = Math.floor(p.x / 10),
         r = Math.floor(p.y / 10);
-      if (c < 0 || r < 0 || c >= SB_N || r >= SB_N) return;
-      const i = r * SB_N + c;
+      if (c < 0 || r < 0 || c >= seaBattleSize || r >= seaBattleSize) return;
+      const i = r * seaBattleSize + c;
       if (d.sv.querySelector('[data-act=battle-aim][data-i="' + i + '"]')) return;
       tok();
       shake(d.sv.querySelector('.sb-marks [data-m="' + i + '"]'), 1.2, false);

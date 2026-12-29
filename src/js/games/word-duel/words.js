@@ -2,7 +2,7 @@
  * The five-letter words that count as a guess, for people and computer players.
  * Rude words and slurs are left out on purpose.
  */
-const WD_WORDS = new Set(
+const WORD_DUEL_WORDS = new Set(
   `
     AARTI ABACK ABATE ABAYA ABBAS ABBEY ABBOT ABHOR ABIDE ABIES ABLED ABODE ABORT ABOUT ABOVE ABRAM ABUSE ABUTS
     ABUZZ ABYSS ACHED ACHES ACIDS ACING ACKER ACORN ACRES ACRID ACTED ACTIN ACTON ACTOR ACUTE ADAGE ADAPT ADDED

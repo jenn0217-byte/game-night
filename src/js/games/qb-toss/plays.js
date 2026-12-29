@@ -44,10 +44,10 @@ const RT = {
     [3, 6],
   ],
 };
-const WRR = ['go', 'slant', 'out', 'in', 'post', 'corner', 'curl'],
-  TER = ['seam', 'drag', 'out', 'curl'],
-  RBR = ['flat', 'wheel', 'angle'];
-const DEFROS = () => ({
+const RECEIVER_ROUTES = ['go', 'slant', 'out', 'in', 'post', 'corner', 'curl'],
+  TIGHT_END_ROUTES = ['seam', 'drag', 'out', 'curl'],
+  RUNNING_BACK_ROUTES = ['flat', 'wheel', 'angle'];
+const defaultRoster = () => ({
   QB: { n: '', s: 3 },
   RB: { n: 'R.Diaz', s: 3 },
   WR1: { n: 'D.Ross', s: 3 },
@@ -132,7 +132,7 @@ const ACH = [
   ['sack1', 'Sack the quarterback', 1],
   ['stop4', 'Stop them on 4th down', 1],
 ];
-const ACHN = Object.fromEntries(ACH.map(a => [a[0], a]));
+const ACHIEVEMENT_BY_ID = Object.fromEntries(ACH.map(a => [a[0], a]));
 /* rules text */
 Q.how =
   'Touch the field to start the play. Drag to aim ahead of a receiver, then let go to throw. A catch scores the yards you gain, a touchdown scores 50.';

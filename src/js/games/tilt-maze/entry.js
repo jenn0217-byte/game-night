@@ -4,7 +4,7 @@ arcDefine('tilt', {
   blurb: 'Tilt your phone to roll the ball through the maze.',
   c1: '#C68B59',
   c2: '#7F4F24',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#9C6644',
     '<rect x="5" y="5" width="28" height="28" rx="2" fill="#E6CCB2"/><path d="M5 14h18M15 23h18M23 5v9" stroke="#7F4F24" stroke-width="2.4"/><circle cx="10" cy="28" r="3" fill="#C0C0C8"/><circle cx="28" cy="10" r="3" fill="#1E2233"/>',
   ),
@@ -13,7 +13,7 @@ arcDefine('tilt', {
       rows = Math.max(9, Math.floor((columns * (state.H - 24)) / 100)),
       cs = 100 / columns,
       cells = [],
-      rnd = state.rnd;
+      random = state.rnd;
     for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) cells.push({ w: [1, 1, 1, 1], v: 0 });
     const stack = [[0, rows - 1]];
     cells[(rows - 1) * columns].v = 1;
@@ -33,7 +33,7 @@ arcDefine('tilt', {
         stack.pop();
         continue;
       }
-      const [dc, dr, a, b] = nb[Math.floor(rnd() * nb.length)];
+      const [dc, dr, a, b] = nb[Math.floor(random() * nb.length)];
       cells[r * columns + c].w[a] = 0;
       cells[(r + dr) * columns + c + dc].w[b] = 0;
       cells[(r + dr) * columns + c + dc].v = 1;
@@ -41,8 +41,8 @@ arcDefine('tilt', {
     }
     // knock out a few extra walls on later levels so there are loops
     for (let k = 0; k < 6 - state.lv * 2; k++) {
-      const i = Math.floor(rnd() * cells.length),
-        d = Math.floor(rnd() * 4);
+      const i = Math.floor(random() * cells.length),
+        d = Math.floor(random() * 4);
       const c = i % columns,
         r = Math.floor(i / columns),
         nc = c + [0, 1, 0, -1][d],

@@ -29,11 +29,11 @@ const AR_SEEN = {
     Saved.set('gn-arch-seen-' + id, sid);
   },
 };
-const arZ = distanceIndex => [2.6, 3.3, 4][distanceIndex] || 2.6;
+const archeryZoom = distanceIndex => [2.6, 3.3, 4][distanceIndex] || 2.6;
 const arDi = n => Math.min(2, Math.max(0, (n || 1) - 1));
-const arR = di => 47 / AR.ZT[di];
+const archeryRadius = di => 47 / AR.ZT[di];
 const arBase = di => AR.HY + AR.K / AR.ZT[di];
-const arCY = distanceIndex => arBase(distanceIndex) - 2 * arR(distanceIndex);
+const archeryCenterY = distanceIndex => arBase(distanceIndex) - 2 * archeryRadius(distanceIndex);
 const arScore = (x, y) => {
   const distance = Math.hypot(x, y);
   return distance < 1 ? 10 - Math.floor(distance * 10) : 0;
@@ -58,7 +58,7 @@ function arNewSet(n, first) {
   return { n, first, w: arWinds(n), p1: [], p2: [] };
 }
 /* free height below the host: measured each time (never cached), min of the layout and visual viewport */
-function arFreeH(host) {
+function archeryFreeHeight(host) {
   const wrap = host.closest('.wrap'),
     v = host.parentNode;
   let after = 0;
@@ -83,7 +83,7 @@ const arCurSet = game => (game.sets || [])[(game.sets || []).length - 1] || null
  */
 {
   around(render, (next, ...args) => {
-    const current = CV.cur;
+    const current = canvasGame.cur;
     if (current && current.st && current.st.gest && cur() && cur().type === 'archery') {
       ui.needRender = true;
       return;
@@ -91,7 +91,7 @@ const arCurSet = game => (game.sets || [])[(game.sets || []).length - 1] || null
     return next(...args);
   });
 }
-/* module-level caches survive cvDestroy (practice hand-off re-creates the canvas) */
+/* module-level caches survive closeCanvas (practice hand-off re-creates the canvas) */
 const AR_CACHE = { bg: new Map(), tg: new Map(), bow: new Map(), tw: new Map() };
 function arCacheGet(m, key, make, max) {
   let v = m.get(key);
@@ -104,7 +104,7 @@ function arCacheGet(m, key, make, max) {
   }
   return v;
 }
-function arBg(w, h, di) {
+function archeryBackground(w, h, di) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -113,11 +113,11 @@ function arBg(w, h, di) {
   const left = -AR.dx,
     Y0 = -AR.dy,
     fullWidth = 100 + 2 * AR.dx,
-    HH = 178 + 2 * AR.dy;
-  ctx.scale(w / fullWidth, h / HH);
+    wideHeight = 178 + 2 * AR.dy;
+  ctx.scale(w / fullWidth, h / wideHeight);
   ctx.translate(AR.dx, AR.dy);
   const { HY: horizonY, K: depth } = AR,
-    rnd = arRng(7 + di),
+    randomInt = arRng(7 + di),
     projectX = (X, z) => 50 + (X * depth) / z,
     projectY = z => horizonY + depth / z;
   const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
@@ -128,9 +128,9 @@ function arBg(w, h, di) {
   ctx.fillRect(left, Y0, fullWidth, horizonY + 1 - Y0);
   const cloud = (x, y, s) => {
     for (let i = 0; i < 9; i++) {
-      const cx = x + (rnd() - 0.5) * s * 2.4,
-        cy = y + (rnd() - 0.5) * s * 0.5,
-        r = s * (0.45 + rnd() * 0.5);
+      const cx = x + (randomInt() - 0.5) * s * 2.4,
+        cy = y + (randomInt() - 0.5) * s * 0.5,
+        r = s * (0.45 + randomInt() * 0.5);
       const gradient = ctx.createRadialGradient(cx, cy - r * 0.2, 0, cx, cy, r);
       gradient.addColorStop(0, 'rgba(255,255,255,.95)');
       gradient.addColorStop(0.6, 'rgba(255,255,255,.55)');
@@ -168,13 +168,13 @@ function arBg(w, h, di) {
     ctx.fill();
     if (size > 5) {
       for (let k = 0; k < 7; k++) {
-        const fx = (rnd() - 0.5) * 1.8;
-        ctx.strokeStyle = rnd() < 0.5 ? 'rgba(30,18,8,.35)' : 'rgba(160,120,80,.22)';
-        ctx.lineWidth = trunkWidth * (0.06 + rnd() * 0.08);
+        const fx = (randomInt() - 0.5) * 1.8;
+        ctx.strokeStyle = randomInt() < 0.5 ? 'rgba(30,18,8,.35)' : 'rgba(160,120,80,.22)';
+        ctx.lineWidth = trunkWidth * (0.06 + randomInt() * 0.08);
         ctx.beginPath();
         ctx.moveTo(x + fx * trunkWidth * 1.3, gy);
         ctx.quadraticCurveTo(
-          x + fx * trunkWidth * 1.05 + (rnd() - 0.5) * trunkWidth * 0.3,
+          x + fx * trunkWidth * 1.05 + (randomInt() - 0.5) * trunkWidth * 0.3,
           gy - trunkHeight * 0.5,
           x + fx * trunkWidth * 0.75,
           gy - trunkHeight,
@@ -198,12 +198,12 @@ function arBg(w, h, di) {
       crownRadius = size * 0.36,
       pal = dark ? ['#2D5E1C', '#3B7424', '#4C8A2D', '#5E9E36'] : ['#3E7A22', '#55962E', '#72B23C', '#9CCB55'];
     for (let i = 0; i < 56; i++) {
-      const a = rnd() * Math.PI * 2,
-        d = Math.sqrt(rnd()) * crownRadius * 0.9,
+      const a = randomInt() * Math.PI * 2,
+        d = Math.sqrt(randomInt()) * crownRadius * 0.9,
         bx = x + Math.cos(a) * d * 1.1,
         by = cy + Math.sin(a) * d * 0.9,
-        br = crownRadius * (0.2 + rnd() * 0.16),
-        lv = Math.max(0, Math.min(3, Math.floor(((cy - by) / crownRadius) * 2 + 1.6 + rnd() * 0.8)));
+        br = crownRadius * (0.2 + randomInt() * 0.16),
+        lv = Math.max(0, Math.min(3, Math.floor(((cy - by) / crownRadius) * 2 + 1.6 + randomInt() * 0.8)));
       ctx.fillStyle = pal[lv];
       ctx.beginPath();
       ctx.arc(bx, by, br, 0, Math.PI * 2);
@@ -212,32 +212,32 @@ function arBg(w, h, di) {
     if (size > 4) {
       const n = Math.min(260, (size * size * 0.3) | 0);
       for (let i = 0; i < n; i++) {
-        const a = rnd() * Math.PI * 2,
-          d = Math.sqrt(rnd()) * crownRadius * 1.02,
+        const a = randomInt() * Math.PI * 2,
+          d = Math.sqrt(randomInt()) * crownRadius * 1.02,
           bx = x + Math.cos(a) * d * 1.1,
           by = cy + Math.sin(a) * d * 0.9,
-          lit = (cy - by) / crownRadius - ((bx - x) / crownRadius) * 0.4 + (rnd() - 0.5) * 0.9,
-          ls = Math.min(1.4, size * (0.008 + rnd() * 0.008));
+          lit = (cy - by) / crownRadius - ((bx - x) / crownRadius) * 0.4 + (randomInt() - 0.5) * 0.9,
+          ls = Math.min(1.4, size * (0.008 + randomInt() * 0.008));
         ctx.fillStyle =
           lit > 0.35
-            ? rnd() < 0.5
+            ? randomInt() < 0.5
               ? 'rgba(190,230,110,.55)'
               : 'rgba(150,205,80,.5)'
             : lit < -0.35
               ? 'rgba(18,48,12,.42)'
               : 'rgba(60,110,30,.35)';
         ctx.beginPath();
-        ctx.ellipse(bx, by, ls * 1.7, ls * 0.8, rnd() * 3.14, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, ls * 1.7, ls * 0.8, randomInt() * 3.14, 0, Math.PI * 2);
         ctx.fill();
       }
       for (let i = 0; i < 6; i++) {
-        const a = rnd() * Math.PI * 2,
-          d = crownRadius * (0.35 + rnd() * 0.5),
+        const a = randomInt() * Math.PI * 2,
+          d = crownRadius * (0.35 + randomInt() * 0.5),
           bx = x + Math.cos(a) * d,
           by = cy + Math.sin(a) * d * 0.8 + crownRadius * 0.15;
         ctx.fillStyle = 'rgba(15,40,10,.28)';
         ctx.beginPath();
-        ctx.ellipse(bx, by, crownRadius * 0.09, crownRadius * 0.06, rnd() * 3, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, crownRadius * 0.09, crownRadius * 0.06, randomInt() * 3, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -279,8 +279,8 @@ function arBg(w, h, di) {
   mtn(horizonY, 15, '#7896B4', true, 9);
   mtn(horizonY, 7, '#5E7F86', false, 5);
   for (let x = left - 4; x < 104 - left; x += 1.6) {
-    const h = 3 + rnd() * 2.5;
-    ctx.fillStyle = ['#3C6E2A', '#467A30', '#365F25'][Math.floor(rnd() * 3)];
+    const h = 3 + randomInt() * 2.5;
+    ctx.fillStyle = ['#3C6E2A', '#467A30', '#365F25'][Math.floor(randomInt() * 3)];
     ctx.beginPath();
     ctx.arc(x, horizonY - h * 0.5, h * 0.7, 0, Math.PI * 2);
     ctx.fill();
@@ -302,10 +302,10 @@ function arBg(w, h, di) {
   ctx.fillStyle = '#357F27';
   ctx.fillRect(left, horizonY, fullWidth, projectY(z) - horizonY + 0.05);
   for (let i = 0; i < 1400; i++) {
-    const y = horizonY + Math.pow(rnd(), 1.6) * (178 + AR.dy - horizonY),
-      x = left + rnd() * fullWidth,
+    const y = horizonY + Math.pow(randomInt(), 1.6) * (178 + AR.dy - horizonY),
+      x = left + randomInt() * fullWidth,
       sz = 0.12 + ((y - horizonY) / (AR.H - horizonY)) * 0.35;
-    ctx.fillStyle = rnd() < 0.5 ? 'rgba(10,40,8,.18)' : 'rgba(170,220,110,.14)';
+    ctx.fillStyle = randomInt() < 0.5 ? 'rgba(10,40,8,.18)' : 'rgba(170,220,110,.14)';
     ctx.fillRect(x, y, sz, sz * 1.6);
   }
   const gradient = ctx.createLinearGradient(0, horizonY, 0, horizonY + 10);
@@ -334,16 +334,21 @@ function arBg(w, h, di) {
   });
   ctx.fillStyle = 'rgba(10,30,5,.35)';
   ctx.beginPath();
-  ctx.ellipse(50, arBase(di), arR(di) * 1.6, arR(di) * 0.18, 0, 0, Math.PI * 2);
+  ctx.ellipse(50, arBase(di), archeryRadius(di) * 1.6, archeryRadius(di) * 0.18, 0, 0, Math.PI * 2);
   ctx.fill();
   const trees = [];
   for (const side of [-1, 1]) {
-    let zz = 2.6 + rnd() * 0.4;
+    let zz = 2.6 + randomInt() * 0.4;
     while (zz < 45) {
-      trees.push({ X: side * (1.05 + rnd() * 0.25), z: zz, dark: rnd() < 0.3 });
-      trees.push({ X: side * (1.6 + rnd() * 0.6), z: zz * (1.08 + rnd() * 0.15), dark: true });
-      if (AR.dx > 2) trees.push({ X: side * (2.3 + rnd() * 0.9), z: zz * (1.02 + rnd() * 0.2), dark: rnd() < 0.5 });
-      zz *= 1.2 + rnd() * 0.12;
+      trees.push({ X: side * (1.05 + randomInt() * 0.25), z: zz, dark: randomInt() < 0.3 });
+      trees.push({ X: side * (1.6 + randomInt() * 0.6), z: zz * (1.08 + randomInt() * 0.15), dark: true });
+      if (AR.dx > 2)
+        trees.push({
+          X: side * (2.3 + randomInt() * 0.9),
+          z: zz * (1.02 + randomInt() * 0.2),
+          dark: randomInt() < 0.5,
+        });
+      zz *= 1.2 + randomInt() * 0.12;
     }
   }
   trees.sort((a, b) => b.z - a.z).forEach(t => tree(projectX(t.X, t.z), projectY(t.z), (2.5 * depth) / t.z, t.dark));
@@ -351,8 +356,8 @@ function arBg(w, h, di) {
 }
 /* target face + stand, drawn once per (distance, pixel scale) into a sprite; per frame it is one drawImage */
 function arTargetSprite(distanceIndex, ps) {
-  const radius = arR(distanceIndex),
-    cy = arCY(distanceIndex),
+  const radius = archeryRadius(distanceIndex),
+    cy = archeryCenterY(distanceIndex),
     below = 1.25 * radius,
     base = arBase(distanceIndex),
     x0 = 50 - 1.45 * radius,
@@ -482,7 +487,7 @@ function arStuck(ctx, x, y, radius, p) {
   }
   ctx.lineCap = 'butt';
   circ(ctx, x, y, s * 0.34, '#B88A52');
-  circ(ctx, x, y, s * 0.2, PCOL[p] || '#FF2D87');
+  circ(ctx, x, y, s * 0.2, PLAYER_COLORS[p] || '#FF2D87');
 }
 /* arrow seen from behind (tail-on) + bow from behind */
 function arTail(ctx, x, y, r, ang, al) {
@@ -572,34 +577,34 @@ function arBowBack(ctx, pull, Q, al) {
   arTail(ctx, tx, ty, 3.4 + pull * 1.2, ang, 1);
   ctx.restore();
 }
-let arAC = null;
+let archeryAudioContext = null;
 function arAudio() {
   try {
     const audio = window.AudioContext || window.webkitAudioContext;
-    if (!audio || arAC) return;
-    arAC = new audio();
+    if (!audio || archeryAudioContext) return;
+    archeryAudioContext = new audio();
   } catch (error) {
     report(error);
   }
 }
 function arAudioResume() {
   attempt(() => {
-    if (arAC && arAC.state !== 'running') arAC.resume();
+    if (archeryAudioContext && archeryAudioContext.state !== 'running') archeryAudioContext.resume();
   });
 }
 function arThud() {
   try {
-    if (!arAC) return;
-    if (arAC.state !== 'running') arAC.resume();
-    const t = arAC.currentTime,
-      oscillator = arAC.createOscillator(),
-      gain = arAC.createGain();
+    if (!archeryAudioContext) return;
+    if (archeryAudioContext.state !== 'running') archeryAudioContext.resume();
+    const t = archeryAudioContext.currentTime,
+      oscillator = archeryAudioContext.createOscillator(),
+      gain = archeryAudioContext.createGain();
     oscillator.type = 'sine';
     oscillator.frequency.setValueAtTime(140, t);
     oscillator.frequency.exponentialRampToValueAtTime(55, t + 0.12);
     gain.gain.setValueAtTime(0.35, t);
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-    oscillator.connect(gain).connect(arAC.destination);
+    oscillator.connect(gain).connect(archeryAudioContext.destination);
     oscillator.start(t);
     oscillator.stop(t + 0.17);
   } catch (error) {
@@ -704,7 +709,7 @@ function arBowSprite(ps, nock) {
 function arWindPill(ctx, x, y, w) {
   ctx.save();
   ctx.fillStyle = 'rgba(30,30,30,.74)';
-  rrect(ctx, x - 13, y - 3.6, 26, 7.2, 3.6);
+  roundedRect(ctx, x - 13, y - 3.6, 26, 7.2, 3.6);
   ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.font = '900 3px Nunito,sans-serif';
@@ -731,7 +736,7 @@ function arWindPill(ctx, x, y, w) {
 function arAvatar(ctx, x, y, p, label) {
   circ(ctx, x, y + 0.5, 6.6, 'rgba(0,0,0,.25)');
   circ(ctx, x, y, 6.4, '#fff');
-  circ(ctx, x, y, 5.7, PCOL[p]);
+  circ(ctx, x, y, 5.7, PLAYER_COLORS[p]);
   const gradient = ctx.createRadialGradient(x - 2, y - 2.5, 0, x, y, 6);
   gradient.addColorStop(0, 'rgba(255,255,255,.35)');
   gradient.addColorStop(1, 'rgba(255,255,255,0)');
@@ -759,7 +764,7 @@ function arChips(ctx, x, y, arr) {
     const a = arr[i],
       cx = x + (i - 1) * 4.6;
     ctx.fillStyle = a ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.28)';
-    rrect(ctx, cx - 2, y, 4, 4, 1);
+    roundedRect(ctx, cx - 2, y, 4, 4, 1);
     ctx.fill();
     if (a) {
       ctx.fillStyle = a.s >= 9 ? '#C9A000' : a.s >= 7 ? '#E5322B' : a.s >= 5 ? '#1E7FC0' : '#222';
@@ -771,7 +776,7 @@ function arChips(ctx, x, y, arr) {
   }
 }
 /* static HUD (gear, set pill, avatars, chips, distance tag) rendered once per state into a canvas-sized layer */
-function arHudLayer(view, game, set, cs) {
+function archeryHudLayer(view, game, set, cs) {
   const state = view.st,
     offsetX = AR.dx,
     offsetY = AR.dy,
@@ -827,11 +832,11 @@ function arHudLayer(view, game, set, cs) {
   }
   ctx.restore();
   ctx.fillStyle = 'rgba(38,44,52,.92)';
-  rrect(ctx, 35, 1.6, 30, 13, 2.2);
+  roundedRect(ctx, 35, 1.6, 30, 13, 2.2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.12)';
   ctx.lineWidth = 0.3;
-  rrect(ctx, 35, 1.6, 30, 13, 2.2);
+  roundedRect(ctx, 35, 1.6, 30, 13, 2.2);
   ctx.stroke();
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
@@ -848,10 +853,10 @@ function arHudLayer(view, game, set, cs) {
   ctx.translate(8.5 - offsetX * 0.6, 148 + 2 * offsetY);
   ctx.rotate(-0.04);
   ctx.fillStyle = '#8E1010';
-  rrect(ctx, 0.4, 0.6, 16, 8, 1);
+  roundedRect(ctx, 0.4, 0.6, 16, 8, 1);
   ctx.fill();
   ctx.fillStyle = '#E01E1E';
-  rrect(ctx, 0, 0, 16, 8, 1);
+  roundedRect(ctx, 0, 0, 16, 8, 1);
   ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.font = '900 5.4px Nunito,sans-serif';
@@ -886,7 +891,7 @@ function arVignette(view) {
   state.vig = canvas;
   return canvas;
 }
-const arTW = (ctx, font, txt) => {
+const archeryTextWidth = (ctx, font, txt) => {
   const k = font + '|' + txt;
   let v = AR_CACHE.tw.get(k);
   if (v == null) {
@@ -902,27 +907,27 @@ const arEaseOut = e => 1 - Math.pow(1 - e, 3);
  * background for a distance at this canvas size, cached; prewarm builds the next one off-frame so a
  * set change never stalls a moving frame
  */
-function arBgFor(view, distanceIndex) {
+function archeryBackgroundFor(view, distanceIndex) {
   const ps = view.dpr * view.s,
     offsetX = AR.dx,
     offsetY = AR.dy,
-    WW = 100 + 2 * offsetX,
-    HH = 178 + 2 * offsetY,
-    bw = Math.min(2000, Math.round(WW * ps * 1.5)),
-    bh = Math.round((bw * HH) / WW);
+    wideWidth = 100 + 2 * offsetX,
+    wideHeight = 178 + 2 * offsetY,
+    bw = Math.min(2000, Math.round(wideWidth * ps * 1.5)),
+    bh = Math.round((bw * wideHeight) / wideWidth);
   return arCacheGet(
     AR_CACHE.bg,
     [bw, bh, distanceIndex, offsetX.toFixed(2), offsetY.toFixed(2)].join(':'),
-    () => arBg(bw, bh, distanceIndex),
+    () => archeryBackground(bw, bh, distanceIndex),
     3,
   );
 }
 function arPrewarm(view, di) {
   setTimeout(() => {
-    if (view.alive) arBgFor(view, di);
+    if (view.alive) archeryBackgroundFor(view, di);
   }, 0);
 }
-const arPopPx = distanceIndex => arR(distanceIndex) * 0.42 * arZ(distanceIndex) * 1.15;
+const arPopPx = distanceIndex => archeryRadius(distanceIndex) * 0.42 * archeryZoom(distanceIndex) * 1.15;
 function arWarm(view) {
   const ctx = view.ctx;
   if (!ctx) return;
@@ -982,17 +987,27 @@ G.archery = {
         ? ''
         : can
           ? `Set ${s.n}, arrow ${Math.min(3, count + 1)} of 3. Hold to draw, drag to aim, let go to shoot`
-          : `${nm(game.turn)} is shooting set ${s.n}`;
+          : `${nameHtml(game.turn)} is shooting set ${s.n}`;
     return `${head('Archery')}${top}<p class="sr-only" role="status">${sr}${game.msg ? '. ' + esc(game.msg) : ''}</p><div class="cvwrap arwrap bleed" id="cv-host"></div>${can && !arHintSeen() ? '<div class="arhint" aria-hidden="true">Hold to draw · drag to aim · let go</div>' : ''}${game.status === 'done' ? doneRow(game) : ''}`;
   },
   /* test / debug probes */
   _x: {
     get v() {
-      return { arVignette, arHudLayer, arTargetSprite, arBowSprite, arBg, arAudio, AR_CACHE, arR, AR };
+      return {
+        arVignette,
+        arHudLayer: archeryHudLayer,
+        arTargetSprite,
+        arBowSprite,
+        arBg: archeryBackground,
+        arAudio,
+        AR_CACHE,
+        arR: archeryRadius,
+        AR,
+      };
     },
   },
   dbg() {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       game = cur();
     if (!current || !game || game.type !== 'archery') return null;
     const state = current.st,
@@ -1002,9 +1017,9 @@ G.archery = {
       s: current.s,
       dx: AR.dx,
       dy: AR.dy,
-      R: arR(di),
-      cy: arCY(di),
-      zz: arZ(di) * 0.72,
+      R: archeryRadius(di),
+      cy: archeryCenterY(di),
+      zz: archeryZoom(di) * 0.72,
       aim: state.aim ? { x: state.aim.x, y: state.aim.y, t: state.t - state.aim.t0 } : null,
       sway: state.aim ? this.cv.sway(current, di) : null,
       fly: state.fly ? state.fly.t : null,
@@ -1033,8 +1048,8 @@ G.archery = {
       count = (set[me] || []).length;
     if (count >= 3) return;
     const distanceIndex = arDi(set.n),
-      radius = arR(distanceIndex),
-      cy = arCY(distanceIndex),
+      radius = archeryRadius(distanceIndex),
+      cy = archeryCenterY(distanceIndex),
       w = (set.w || [])[count] || { v: 0, a: 0 },
       drift = arDrift(w, distanceIndex);
     const x = +((aim.x - 50) / radius + Math.cos(w.a) * drift).toFixed(3),
@@ -1093,7 +1108,7 @@ G.archery = {
   },
   after(game) {
     const host = document.getElementById('cv-host');
-    if (!host || !CV.cur) return;
+    if (!host || !canvasGame.cur) return;
     host.style.maxWidth = '';
     host.style.width = '';
     host.style.marginInline = '';
@@ -1106,9 +1121,9 @@ G.archery = {
       canvas.W = 100 + 2 * AR.dx;
       canvas.H = 178 + 2 * AR.dy;
       host.style.aspectRatio = `${canvas.W} / ${canvas.H}`;
-      cvMount(game, canvas);
+      mountCanvas(game, canvas);
     };
-    const h = arFreeH(host);
+    const h = archeryFreeHeight(host);
     if (width < 100 || h < 150) return;
     fit(h);
     const over = document.documentElement.scrollHeight - window.innerHeight;
@@ -1245,7 +1260,7 @@ G.archery = {
     /* slow sight drift: one cycle per 1.6 s on x, 2.3 s on y, amplitude grows with distance */
     sway(view, di) {
       const t = view.st.t,
-        A = (0.06 + 0.03 * di) * arR(di),
+        A = (0.06 + 0.03 * di) * archeryRadius(di),
         w = (Math.PI * 2) / AR.SWAY;
       return { x: Math.sin(t * w) * A, y: Math.sin(t * w * 0.7 + 1.1) * A * 0.7 };
     },
@@ -1256,19 +1271,19 @@ G.archery = {
       if (!g || g.type !== 'archery') return;
       const d = this.disp(view, g),
         distanceIndex = arDi(d.set && d.set.n),
-        cy = arCY(distanceIndex),
-        radius = arR(distanceIndex);
+        cy = archeryCenterY(distanceIndex),
+        radius = archeryRadius(distanceIndex);
       let tz = 1,
         tx = 50,
         ty = 80,
         zoomSpeed = 5;
       const closeup = last => {
-        tz = arZ(distanceIndex) * 1.15;
+        tz = archeryZoom(distanceIndex) * 1.15;
         tx = 50 + last.shot.x * radius * 0.5;
         ty = cy + last.shot.y * radius * 0.5;
       };
       if (state.aim) {
-        tz = arZ(distanceIndex) * 0.72;
+        tz = archeryZoom(distanceIndex) * 0.72;
         tx = 50;
         ty = cy;
         zoomSpeed = 7;
@@ -1289,7 +1304,7 @@ G.archery = {
         if (state.last && state.last.shot) closeup(state.last);
         zoomSpeed = 6;
       } else if (state.rp) {
-        tz = arZ(distanceIndex) * 0.72;
+        tz = archeryZoom(distanceIndex) * 0.72;
         tx = 50;
         ty = cy;
         zoomSpeed = 7;
@@ -1399,8 +1414,8 @@ G.archery = {
       const currentSet = arCurSet(game);
       if (!currentSet || (currentSet[me] || []).length >= 3) return;
       const di = arDi(currentSet.n),
-        radius = arR(di),
-        cy = arCY(di);
+        radius = archeryRadius(di),
+        cy = archeryCenterY(di);
       state.aim = {
         x: 50 + (Math.random() - 0.5) * radius * 0.8,
         y: cy + (Math.random() - 0.5) * radius * 0.8,
@@ -1415,9 +1430,9 @@ G.archery = {
       const game = cur(),
         s = game && arCurSet(game),
         di = arDi(s && s.n),
-        radius = arR(di),
-        cy = arCY(di);
-      const zz = arZ(di) * 0.72;
+        radius = archeryRadius(di),
+        cy = archeryCenterY(di);
+      const zz = archeryZoom(di) * 0.72;
       state.aim.x = Math.max(
         50 - 2 * radius,
         Math.min(50 + 2 * radius, state.aim.x + ((p.x - state.aim.px) / zz) * 0.8),
@@ -1457,11 +1472,11 @@ G.archery = {
       const d = this.disp(view, game),
         set = d.set || { n: 1, p1: [], p2: [] },
         distanceIndex = arDi(set.n),
-        radius = arR(distanceIndex),
-        cy = arCY(distanceIndex);
-      const WW = W + 2 * offsetX,
-        HH = H + 2 * offsetY,
-        bg = arBgFor(view, distanceIndex);
+        radius = archeryRadius(distanceIndex),
+        cy = archeryCenterY(distanceIndex);
+      const wideWidth = W + 2 * offsetX,
+        wideHeight = H + 2 * offsetY,
+        bg = archeryBackgroundFor(view, distanceIndex);
       ctx.save();
       ctx.translate(offsetX, offsetY);
       const cam = state.cam,
@@ -1470,11 +1485,11 @@ G.archery = {
       ctx.translate(50, 80);
       ctx.scale(z, z);
       ctx.translate(-cam.x, -cam.y);
-      ctx.drawImage(bg, -offsetX, -offsetY, WW, HH);
+      ctx.drawImage(bg, -offsetX, -offsetY, wideWidth, wideHeight);
       /* target: one deterministic thud nudge (150 ms) when an arrow lands, nothing random */
       const nudge = state.land ? Math.sin((Math.PI * state.land.t) / AR.THUD) * radius * 0.045 : 0;
       if (nudge) ctx.translate(0, nudge);
-      const targetSprite = arTargetSprite(distanceIndex, Math.min(ps * arZ(distanceIndex) * 1.2, 12));
+      const targetSprite = arTargetSprite(distanceIndex, Math.min(ps * archeryZoom(distanceIndex) * 1.2, 12));
       ctx.drawImage(targetSprite.cv, targetSprite.x0, targetSprite.y0, targetSprite.w, targetSprite.h);
       {
         const wob = state.tLand ? (performance.now() - state.tLand) / 1000 : 9,
@@ -1508,7 +1523,7 @@ G.archery = {
         arStuck(ctx, 50 + state.ghost.x * radius, cy + state.ghost.y * radius, radius, me);
       if (nudge) ctx.translate(0, -nudge);
       ctx.restore();
-      const toS = (x, y) => ({ x: 50 + (x - cam.x) * z, y: 80 + (y - cam.y) * z });
+      const toArcheryScreen = (x, y) => ({ x: 50 + (x - cam.x) * z, y: 80 + (y - cam.y) * z });
       /*
        * score pop (screen space, fixed glyph size per distance so the raster is pre-warmed): one 300
        * ms ease-out pop, held, then a 250 ms fade
@@ -1520,7 +1535,7 @@ G.archery = {
         if (al > 0) {
           const e = Math.min(1, pop.t / AR.POP),
             sc = 0.5 + 0.5 * arEaseOut(e),
-            Q = toS(50 + pop.x * radius, cy + pop.y * radius),
+            Q = toArcheryScreen(50 + pop.x * radius, cy + pop.y * radius),
             px = arPopPx(distanceIndex),
             y = Q.y - px * 0.75 - arEaseOut(e) * px * 0.4;
           ctx.save();
@@ -1545,7 +1560,10 @@ G.archery = {
           e = Math.min(1, fly.t / AR.FLY),
           ee = 1 - Math.pow(1 - e, 1.6),
           fdi = arDi(((game.sets || [])[fly.shot.k] || {}).n),
-          E = toS(50 + fly.shot.x * arR(fdi), arCY(fdi) + fly.shot.y * arR(fdi)),
+          E = toArcheryScreen(
+            50 + fly.shot.x * archeryRadius(fdi),
+            archeryCenterY(fdi) + fly.shot.y * archeryRadius(fdi),
+          ),
           S = { x: 50, y: 168 };
         /* straight away from the camera: perspective shrink toward the hit point, small gravity arc */
         const Q2 = 3.2,
@@ -1576,14 +1594,14 @@ G.archery = {
         if (myTurn) {
           const pull = Math.min(1, Math.max(0, (state.hold || 0) / 0.6)),
             sw = state.aim ? this.sway(view, distanceIndex) : null,
-            Q = state.aim ? toS(state.aim.x + sw.x, state.aim.y + sw.y) : null;
+            Q = state.aim ? toArcheryScreen(state.aim.x + sw.x, state.aim.y + sw.y) : null;
           arBowBack(ctx, pull, Q, 1);
         }
       }
       /* sight: fades in over 250 ms, follows the finger plus the slow drift; wind ghost ring shows where the arrow will land */
       if (state.aim) {
         const sw = this.sway(view, distanceIndex),
-          aimPoint = toS(state.aim.x + sw.x, state.aim.y + sw.y),
+          aimPoint = toArcheryScreen(state.aim.x + sw.x, state.aim.y + sw.y),
           al = Math.min(1, (state.t - state.aim.t0) / 0.25);
         ctx.globalAlpha = al;
         ctx.strokeStyle = 'rgba(0,0,0,.35)';
@@ -1666,7 +1684,7 @@ G.archery = {
       /* HUD layer (static parts) */
       const cs = arCurSet(game) || set;
       {
-        const hl = arHudLayer(view, game, set, cs);
+        const hl = archeryHudLayer(view, game, set, cs);
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(hl, 0, 0);
@@ -1688,11 +1706,11 @@ G.archery = {
       {
         const cap = (txt, y, gold) => {
           const font = '900 3.6px Nunito,sans-serif',
-            tw = arTW(ctx, font, txt) + 8;
+            tw = archeryTextWidth(ctx, font, txt) + 8;
           ctx.save();
           ctx.font = font;
           ctx.fillStyle = 'rgba(0,0,0,.22)';
-          rrect(ctx, 50 - tw / 2 + 0.2, y - 3.4 + 0.5, tw, 6.8, 3.4);
+          roundedRect(ctx, 50 - tw / 2 + 0.2, y - 3.4 + 0.5, tw, 6.8, 3.4);
           ctx.fill();
           if (gold) {
             const gradient = ctx.createLinearGradient(0, y - 3.4, 0, y + 3.4);
@@ -1701,7 +1719,7 @@ G.archery = {
             gradient.addColorStop(1, '#C98700');
             ctx.fillStyle = gradient;
           } else ctx.fillStyle = 'rgba(20,22,26,.78)';
-          rrect(ctx, 50 - tw / 2, y - 3.4, tw, 6.8, 3.4);
+          roundedRect(ctx, 50 - tw / 2, y - 3.4, tw, 6.8, 3.4);
           ctx.fill();
           ctx.fillStyle = gold ? '#5A3A00' : '#fff';
           ctx.textAlign = 'center';

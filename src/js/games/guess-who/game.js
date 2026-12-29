@@ -127,7 +127,7 @@ const WHO_ALL = [
 WHO_ALL.forEach((c, k) => {
   c.hatN = WHO_ALL.slice(0, k).filter(x => x.hat).length;
 });
-const WHO_BG0 = ['#BFE3F7', '#FFE3A3', '#C9F0D2', '#F8CFE0', '#D9D2F7', '#FFD3B5', '#CDEFF0', '#F3E7C2'];
+const WHO_BACKGROUNDS = ['#BFE3F7', '#FFE3A3', '#C9F0D2', '#F8CFE0', '#D9D2F7', '#FFD3B5', '#CDEFF0', '#F3E7C2'];
 const WHO_ART = [
   ['m', 'brown', 'short', 0, 0, 0, 0, 'Leo'],
   ['f', 'brown', 'long', 0, 0, 0, 1, 'Maya'],
@@ -171,23 +171,23 @@ WHO_ART.forEach((a, k) => {
     skin: '#E8B48A',
     img: u,
     hatN: 0,
-    bg: WHO_BG0[k % 8],
+    bg: WHO_BACKGROUNDS[k % 8],
   });
 });
-const WHO_ARTIDS = WHO_ALL.filter(c => c.img).map(c => c.id);
+const WHO_WITH_PICTURE = WHO_ALL.filter(c => c.img).map(c => c.id);
 
 const WHO_DEF = WHO_ALL.slice(0, 24).map(c => c.id);
 /* WHO = the board of the game on screen (24 people, by position); old games without a cast use the original 24 */
 let WHO = WHO_ALL.slice(0, 24);
-function whoQT(pending) {
-  return pending && pending.t ? String(pending.t) : (pending && WHO_QS[pending.q]) || '';
+function whoQuestionText(pending) {
+  return pending && pending.t ? String(pending.t) : (pending && WHO_SHORT_QUESTIONS[pending.q]) || '';
 }
-function whoQL(pending) {
+function whoQuestionLine(pending) {
   return pending && pending.t
     ? String(pending.t)
-    : (pending && WHO_Q[pending.q] && WHO_Q[pending.q][0]) || whoQT(pending);
+    : (pending && WHO_QUESTIONS[pending.q] && WHO_QUESTIONS[pending.q][0]) || whoQuestionText(pending);
 }
-function whoA(game, q) {
+function whoAnswerTo(game, q) {
   const x = (game.asked || []).find(x => x && x.by === me && x.q === q && x.a != null);
   return x ? +x.a : null;
 }
@@ -195,8 +195,12 @@ function whoMine(game) {
   whoUse(game);
   const t = WHO[(game.secret || {})[other(me)]];
   return (game.asked || [])
-    .filter(x => x && x.by === me && (WHO_Q[x.q] || x.t) && !(x.a == null && game.pend))
-    .map(x => ({ q: x.q, t: x.t, a: x.a != null ? +x.a : t && WHO_Q[x.q] && WHO_Q[x.q][1](t) ? 1 : 0 }));
+    .filter(x => x && x.by === me && (WHO_QUESTIONS[x.q] || x.t) && !(x.a == null && game.pend))
+    .map(x => ({
+      q: x.q,
+      t: x.t,
+      a: x.a != null ? +x.a : t && WHO_QUESTIONS[x.q] && WHO_QUESTIONS[x.q][1](t) ? 1 : 0,
+    }));
 }
 function whoUse(game) {
   const c = game && Array.isArray(game.cast) && game.cast.length === 24 ? game.cast : WHO_DEF;
@@ -208,7 +212,7 @@ function whoUse(game) {
  * the cast, leaning a little away from last round's faces
  */
 function whoDeal() {
-  if (WHO_ARTIDS.length === 24) return shuffle(WHO_ARTIDS.slice());
+  if (WHO_WITH_PICTURE.length === 24) return shuffle(WHO_WITH_PICTURE.slice());
   const past = games
     .filter(game => game.type === 'who')
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
@@ -226,7 +230,7 @@ function whoDeal() {
     if (w.length < 12 || m.length < 12) continue;
     const b = [...w, ...m];
     if (
-      WHO_Q.every(([, f]) => {
+      WHO_QUESTIONS.every(([, f]) => {
         const count = b.filter(f).length;
         return count >= 2 && count <= 22;
       })
@@ -235,7 +239,7 @@ function whoDeal() {
   }
   return WHO_DEF.slice();
 }
-const WHO_Q = [
+const WHO_QUESTIONS = [
   ['Is your person a woman?', c => c.sex === 'f'],
   ['Is your person a man?', c => c.sex === 'm'],
   ['Do they wear glasses?', c => !!c.glasses],
@@ -253,7 +257,7 @@ const WHO_Q = [
   ['Is their hair curly?', element => element.style === 'curly'],
   ['Do they wear their hair in a bun?', element => element.style === 'bun'],
 ];
-const WHO_QS = [
+const WHO_SHORT_QUESTIONS = [
   'Woman?',
   'Man?',
   'Glasses?',
@@ -305,15 +309,11 @@ const WHO_SHEET = [
     ],
   ],
 ];
-const WHO_BG = ['#BFE3F7', '#FFE3A3', '#C9F0D2', '#F8CFE0', '#D9D2F7', '#FFD3B5', '#CDEFF0', '#F3E7C2'];
+const WHO_CARD_BACKGROUNDS = ['#BFE3F7', '#FFE3A3', '#C9F0D2', '#F8CFE0', '#D9D2F7', '#FFD3B5', '#CDEFF0', '#F3E7C2'];
 const WHO_SHIRT = ['#E84A5F', '#3B7DD8', '#2BAE66', '#F2A93B', '#8E5BD8', '#1FA4A0', '#E4572E', '#4F5D75'];
 /* face art: built once per person, reused everywhere (tray, your card, reveal) */
 const WHO_FACE_CACHE = {};
-/*
- * character art: cartoon portraits with shading. Same traits as before (so every answer still
- * matches), plus per-person face shape, nose, smile, brows and frame colour so each one reads as
- * their own character.
- */
+/* character art: cartoon portraits with shading. Besides the traits that the questions ask about, each person has their own face shape, nose, smile, brows and frame colour. */
 function whoMix(skin, b, t) {
   const p = (h, k) => parseInt(h.substr(k, 2), 16);
   return (
@@ -341,7 +341,7 @@ function whoFace(element) {
   const skin = element.skin,
     Sd = whoMix(skin, '#6a2a10', 0.2),
     Sdd = whoMix(skin, '#3a1505', 0.45);
-  const bg = WHO_BG[n % 8],
+  const bg = WHO_CARD_BACKGROUNDS[n % 8],
     sh = WHO_SHIRT[n % 8],
     shd = whoMix(sh, '#000000', 0.25);
   const shape = n % 3,
@@ -352,8 +352,8 @@ function whoFace(element) {
     element.hair === 'white' ? '#8E8E98' : element.hair === 'blond' ? '#B0863A' : element.style === 'bald' ? Sdd : Hd;
   const eye = element.eyes === 'blue' ? '#3B86E8' : '#7A4720',
     lid = '#2A1A12';
-  const HC = ['#D93A30', '#2F6FD8', '#2BAE66', '#8E5BD8', '#F08A24', '#1FA4A0', '#E0457B'][element.hatN % 7],
-    HCd = whoMix(HC, '#000000', 0.25);
+  const consoleHome = ['#D93A30', '#2F6FD8', '#2BAE66', '#8E5BD8', '#F08A24', '#1FA4A0', '#E0457B'][element.hatN % 7],
+    HCd = whoMix(consoleHome, '#000000', 0.25);
   const head = [
     'M29 47C29 31 38 22 50 22S71 31 71 47C71 62 62 74 50 74S29 62 29 47Z',
     'M28 48C28 31 37 22 50 22S72 31 72 48C72 63 63 73 50 73S28 63 28 48Z',
@@ -425,7 +425,7 @@ function whoFace(element) {
       element.style !== 'bald' && element.style !== 'long'
         ? `<path d="M28.6 40C26.6 44 26.6 49 27.6 53L31.4 52.6C31 48.8 31.4 45 33 41.6ZM71.4 40C73.4 44 73.4 49 72.4 53L68.6 52.6C69 48.8 68.6 45 67 41.6Z" fill="${H}"/>`
         : '';
-    hat = `${tm}<path d="M27 39C27 22 37 13.5 50 13.5S73 22 73 39Z" fill="${HC}"/><path d="M41 15.5C37.5 21 36.5 30 37 38.5M59 15.5C62.5 21 63.5 30 63 38.5" stroke="rgba(0,0,0,.16)" stroke-width="1.2" fill="none"/><path d="M33 22Q41 15.5 49 15" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="50" cy="14" r="2.2" fill="${HCd}"/><path d="M23.6 39.2Q50 32.6 76.4 39.2Q78.4 40.4 77.6 43Q50 37.2 22.4 43Q21.6 40.4 23.6 39.2Z" fill="${HCd}"/>`;
+    hat = `${tm}<path d="M27 39C27 22 37 13.5 50 13.5S73 22 73 39Z" fill="${consoleHome}"/><path d="M41 15.5C37.5 21 36.5 30 37 38.5M59 15.5C62.5 21 63.5 30 63 38.5" stroke="rgba(0,0,0,.16)" stroke-width="1.2" fill="none"/><path d="M33 22Q41 15.5 49 15" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="50" cy="14" r="2.2" fill="${HCd}"/><path d="M23.6 39.2Q50 32.6 76.4 39.2Q78.4 40.4 77.6 43Q50 37.2 22.4 43Q21.6 40.4 23.6 39.2Z" fill="${HCd}"/>`;
   }
   /* face parts */
   const ears = `<ellipse cx="29.6" cy="51" rx="4.4" ry="6.2" fill="${skin}"/><ellipse cx="70.4" cy="51" rx="4.4" ry="6.2" fill="${skin}"/><path d="M30 48c-1.8 1.2-1.8 5 0 6.4M70 48c1.8 1.2 1.8 5 0 6.4" stroke="${Sd}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
@@ -478,7 +478,7 @@ function whoFace(element) {
 const whoCard = (i, cls) =>
   `<span class="wi-card${cls ? ' ' + cls : ''}"><span class="wi-front"><span class="wi-pic">${whoFace(WHO[i])}</span><b>${WHO[i].name}</b></span><span class="wi-shade"></span><span class="wi-back"></span></span>`;
 const whoRevealed = {};
-const GP_GEAR =
+const GEAR_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 G.who = {
   title: 'Guess Who?',
@@ -487,8 +487,8 @@ G.who = {
     return `<h2>New Guess Who?</h2><p class="sub">Each round deals 24 faces from a cast of 50. You each get a secret person. Ask one yes or no question a turn, then tap the faces that don’t match to flip them down yourself. Tap Guess when you know. A wrong guess loses. You go first.</p>${startRow('who')}`;
   },
   async start() {
-    const a = rnd(24);
-    let b = rnd(23);
+    const a = randomInt(24);
+    let b = randomInt(23);
     if (b >= a) b++;
     await create(
       base('who', {
@@ -508,7 +508,7 @@ G.who = {
       M = whoMine(game);
     if (game.status === 'active' && M.length) {
       const x = M[M.length - 1];
-      return `${nameOf(other(me))} said ${x.a ? 'YES' : 'NO'} to “${whoQT(x)}” · ${count} faces up`;
+      return `${nameOf(other(me))} said ${x.a ? 'YES' : 'NO'} to “${whoQuestionText(x)}” · ${count} faces up`;
     }
     return `${count} faces up`;
   },
@@ -518,18 +518,18 @@ G.who = {
       act = game.status === 'active',
       can = act && game.turn === me && !game.pend,
       down = (game.down && game.down[me]) || {},
-      myI = game.secret[me],
-      theirI = game.secret[opp];
+      mySecret = game.secret[me],
+      theirSecret = game.secret[opp];
     const up = WHO.map((c, i) => i).filter(i => !down[i]),
       myLeft = up.length,
-      oppLeft = 24 - Object.values((game.down || {})[opp] || {}).filter(Boolean).length;
+      opponentLeft = 24 - Object.values((game.down || {})[opp] || {}).filter(Boolean).length;
     const guessing = can && ui.g.guess,
       pick = guessing && ui.g.guessPick != null && !down[ui.g.guessPick] ? ui.g.guessPick : null;
     const sheet = can && !guessing && ui.g.whoSheet,
       last = game.last,
-      YN = a => (a ? 'YES' : 'NO');
+      yesOrNo = a => (a ? 'YES' : 'NO');
     /* tray */
-    const ans = !act && ui.g.whoPeek ? theirI : -1;
+    const ans = !act && ui.g.whoPeek ? theirSecret : -1;
     const cards = WHO.map((c, i) => {
       const d = !!down[i] && i !== ans;
       return `<button class="wi-c${d ? ' down' : ''}${i === ans ? ' answer' : ''}${guessing && !d ? ' pick' : ''}${pick === i ? ' chosen' : ''}" data-act="${guessing ? 'who-guess' : 'who-flip'}" data-i="${i}" ${!act || (guessing && d) ? 'disabled' : ''} aria-label="${c.name}${d ? ', flipped down' : ''}"><span class="wi-slot"></span>${whoCard(i)}</button>`;
@@ -538,15 +538,15 @@ G.who = {
     let promptClass = '',
       promptText = '',
       promptSub = '';
-    const pnd = act && game.pend;
-    if (pnd && game.pend.by === me) {
+    const pendingQuestion = act && game.pend;
+    if (pendingQuestion && game.pend.by === me) {
       promptClass = '';
-      promptText = `Waiting for ${nm(opp)} to answer`;
-      promptSub = `You asked “${esc(whoQT(game.pend))}”`;
-    } else if (pnd) {
+      promptText = `Waiting for ${nameHtml(opp)} to answer`;
+      promptSub = `You asked “${esc(whoQuestionText(game.pend))}”`;
+    } else if (pendingQuestion) {
       promptClass = 'go';
-      promptText = `${nm(opp)} asks you`;
-      promptSub = `“${esc(whoQL(game.pend))}” · answer for ${WHO[myI].name}`;
+      promptText = `${nameHtml(opp)} asks you`;
+      promptSub = `“${esc(whoQuestionLine(game.pend))}” · answer for ${WHO[mySecret].name}`;
     } else if (act) {
       if (can) {
         if (guessing) {
@@ -562,14 +562,16 @@ G.who = {
           promptText = 'Your turn';
           const M = whoMine(game),
             x = M[M.length - 1];
-          promptSub = x ? `You asked “${esc(whoQT(x))}” · ${nm(opp)} said ${YN(x.a)}` : 'Ask a question or guess';
+          promptSub = x
+            ? `You asked “${esc(whoQuestionText(x))}” · ${nameHtml(opp)} said ${yesOrNo(x.a)}`
+            : 'Ask a question or guess';
         }
       } else if (last && last.by === me) {
         promptClass = last.a ? 'yes' : 'no';
-        promptText = `${nm(opp)} said ${YN(last.a)}`;
-        promptSub = `“${esc(whoQT(last))}” · flip down faces that don’t fit`;
+        promptText = `${nameHtml(opp)} said ${yesOrNo(last.a)}`;
+        promptSub = `“${esc(whoQuestionText(last))}” · flip down faces that don’t fit`;
       } else {
-        promptText = `${nm(opp)}’s turn`;
+        promptText = `${nameHtml(opp)}’s turn`;
         promptSub = 'Tap a face to flip it while you wait';
       }
     }
@@ -579,19 +581,19 @@ G.who = {
     if (!act && ui.g.whoPeek) {
       promptClass = game.winner === me ? 'go' : 'no';
       promptText = game.winner === me ? 'You won!' : esc(nameOf(game.winner)) + ' won!';
-      promptSub = `${nm(opp)}’s person was ${WHO[theirI].name} · tap to see`;
+      promptSub = `${nameHtml(opp)}’s person was ${WHO[theirSecret].name} · tap to see`;
     }
     const pill =
       act || ui.g.whoPeek
         ? `<div class="wi-pillrow"><div class="wi-pill ${promptClass}${pop ? ' pop' : ''}"${!act ? ' data-act="who-peek" role="button"' : ''}><b>${promptText}</b><small>${promptSub}</small></div></div>`
         : '<div class="wi-pillrow"></div>';
-    const MQ = whoMine(game).slice().reverse(),
-      wlog =
-        act && MQ.length
-          ? `<div class="wi-log" aria-label="Your questions and ${nm(opp)}’s answers"><span class="wi-logl">You asked</span>${MQ.map((x, k) => `<span class="wi-chip ${x.a ? 'y' : 'n'}${k === 0 && ui.g.whoLogN !== MQ.length ? ' new' : ''}">${esc(whoQT(x))} <b>${x.a ? 'YES' : 'NO'}</b></span>`).join('')}</div>`
+    const myQuestions = whoMine(game).slice().reverse(),
+      questionLog =
+        act && myQuestions.length
+          ? `<div class="wi-log" aria-label="Your questions and ${nameHtml(opp)}’s answers"><span class="wi-logl">You asked</span>${myQuestions.map((x, k) => `<span class="wi-chip ${x.a ? 'y' : 'n'}${k === 0 && ui.g.whoLogN !== myQuestions.length ? ' new' : ''}">${esc(whoQuestionText(x))} <b>${x.a ? 'YES' : 'NO'}</b></span>`).join('')}</div>`
           : '';
-    ui.g.whoLogN = MQ.length;
-    const top = `<div class="wi-top"><div class="wi-mine"><div class="wi-mini">${whoCard(myI)}</div><div class="wi-mt"><small>Your person</small><b>${WHO[myI].name}</b><span>${myLeft} face${myLeft === 1 ? '' : 's'} up</span></div></div>${gpAv(opp, nm(opp), oppLeft + ' up', act && game.turn === opp)}</div>`;
+    ui.g.whoLogN = myQuestions.length;
+    const top = `<div class="wi-top"><div class="wi-mine"><div class="wi-mini">${whoCard(mySecret)}</div><div class="wi-mt"><small>Your person</small><b>${WHO[mySecret].name}</b><span>${myLeft} face${myLeft === 1 ? '' : 's'} up</span></div></div>${playerBadge(opp, nameHtml(opp), opponentLeft + ' up', act && game.turn === opp)}</div>`;
     /* result card */
     let res = '';
     if (!act) {
@@ -600,17 +602,17 @@ G.who = {
         anim = !whoRevealed[game.id];
       const line =
         guess && WHO[guess.i]
-          ? `${guess.by === me ? 'You' : nm(guess.by)} guessed ${WHO[guess.i].name}${guess.ok ? '. Right!' : '. Wrong.'}`
+          ? `${guess.by === me ? 'You' : nameHtml(guess.by)} guessed ${WHO[guess.i].name}${guess.ok ? '. Right!' : '. Wrong.'}`
           : '';
       res = ui.g.whoPeek
         ? ''
-        : `<div class="wi-res" data-act="who-peek"><div class="wi-rcard"><b class="wi-rh ${won ? 'win' : 'lose'}">${won ? 'You won!' : esc(nameOf(game.winner)) + ' won!'}</b><div class="wi-reveal"><div class="wi-flip${anim ? ' anim' : ''}">${whoCard(theirI, 'wi-big')}<span class="wi-cardback"></span></div></div><p>${nm(opp)}’s person was <b>${WHO[theirI].name}</b></p>${line ? `<p class="sm">${line}</p>` : ''}<p class="tap">Tap to see the board</p></div></div>`;
+        : `<div class="wi-res" data-act="who-peek"><div class="wi-rcard"><b class="wi-rh ${won ? 'win' : 'lose'}">${won ? 'You won!' : esc(nameOf(game.winner)) + ' won!'}</b><div class="wi-reveal"><div class="wi-flip${anim ? ' anim' : ''}">${whoCard(theirSecret, 'wi-big')}<span class="wi-cardback"></span></div></div><p>${nameHtml(opp)}’s person was <b>${WHO[theirSecret].name}</b></p>${line ? `<p class="sm">${line}</p>` : ''}<p class="tap">Tap to see the board</p></div></div>`;
     }
     /* dock */
     let bot;
     if (!act)
       bot = `<div class="wi-bot fin"><button class="gp-btn" data-act="who-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
-    else if (!can) bot = `<div class="wi-bot"><span class="wi-wait">Waiting for ${nm(opp)}</span></div>`;
+    else if (!can) bot = `<div class="wi-bot"><span class="wi-wait">Waiting for ${nameHtml(opp)}</span></div>`;
     else if (guessing)
       bot = `<div class="wi-bot"><button class="gp-btn ghost" data-act="who-cancel">Back</button>${pick != null ? `<button class="gp-btn red wi-main" data-act="who-confirm" data-i="${pick}">Guess ${WHO[pick].name}</button>` : '<button class="gp-btn wi-main" disabled>Tap a face</button>'}</div>`;
     else if (myLeft === 1)
@@ -621,13 +623,13 @@ G.who = {
     let suggestion = '';
     if (sheet) {
       const mine = new Set((game.asked || []).filter(x => x.by === me).map(x => x.q));
-      suggestion = `<button class="wi-dim" data-act="who-sheetx" aria-label="Close"></button><div class="wi-sheet" role="dialog" aria-label="Ask a question"><div class="wi-grab"></div><h3>Ask ${nm(opp)}</h3><p class="wi-shs">${nm(opp)} answers yes or no. Then flip down the faces that don’t fit.</p>${WHO_SHEET.map(
+      suggestion = `<button class="wi-dim" data-act="who-sheetx" aria-label="Close"></button><div class="wi-sheet" role="dialog" aria-label="Ask a question"><div class="wi-grab"></div><h3>Ask ${nameHtml(opp)}</h3><p class="wi-shs">${nameHtml(opp)} answers yes or no. Then flip down the faces that don’t fit.</p>${WHO_SHEET.map(
         ([lab, qs]) =>
           `<div class="wi-sec"><i>${lab}</i><div class="wi-qs">${qs
-            .filter(([q]) => WHO.some(c => WHO_Q[q][1](c)))
+            .filter(([q]) => WHO.some(c => WHO_QUESTIONS[q][1](c)))
             .map(([q, t]) => {
               const d = mine.has(q),
-                a = d && whoA(game, q);
+                a = d && whoAnswerTo(game, q);
               return `<button class="wi-q" data-act="who-ask" data-q="${q}" ${d ? 'disabled' : ''}>${t}${d ? `<em class="${a ? 'y' : 'n'}">${a ? 'YES' : 'NO'}</em>` : ''}</button>`;
             })
             .join('')}</div></div>`,
@@ -638,15 +640,15 @@ G.who = {
         /<\/div>$/,
         `<div class="wi-own"><input id="whoown" maxlength="60" autocomplete="off" placeholder="Or type your own question"><button class="gp-btn" data-act="who-askt">Ask</button></div></div>`,
       );
-    if (pnd && game.pend.by !== me && game.turn === me)
-      suggestion += `<div class="wi-dim"></div><div class="wi-sheet wi-ans" role="dialog" aria-label="Answer the question"><div class="wi-grab"></div><h3>${nm(opp)} asks</h3><p class="wi-askq">${esc(whoQL(game.pend))}</p><div class="wi-ansme"><div class="wi-mini">${whoCard(myI)}</div><span><small>Your person</small><b>${WHO[myI].name}</b></span></div><div class="wi-ansb"><button class="gp-btn wi-yes" data-act="who-ans" data-a="1">YES</button><button class="gp-btn red" data-act="who-ans" data-a="0">NO</button></div></div>`;
-    return `${head('Guess Who?')}<div class="gp gp-who ${me}">${top}${pill}${wlog}<div class="wi-mid"><div class="wi-tray${guessing ? ' guessing' : ''}">${cards}</div>${res}</div>${bot}${suggestion}</div>`;
+    if (pendingQuestion && game.pend.by !== me && game.turn === me)
+      suggestion += `<div class="wi-dim"></div><div class="wi-sheet wi-ans" role="dialog" aria-label="Answer the question"><div class="wi-grab"></div><h3>${nameHtml(opp)} asks</h3><p class="wi-askq">${esc(whoQuestionLine(game.pend))}</p><div class="wi-ansme"><div class="wi-mini">${whoCard(mySecret)}</div><span><small>Your person</small><b>${WHO[mySecret].name}</b></span></div><div class="wi-ansb"><button class="gp-btn wi-yes" data-act="who-ans" data-a="1">YES</button><button class="gp-btn red" data-act="who-ans" data-a="0">NO</button></div></div>`;
+    return `${head('Guess Who?')}<div class="gp gp-who ${me}">${top}${pill}${questionLog}<div class="wi-mid"><div class="wi-tray${guessing ? ' guessing' : ''}">${cards}</div>${res}</div>${bot}${suggestion}</div>`;
   },
   after(game) {
     whoUse(game);
     const element = document.querySelector('#view .gp-who');
     if (!element) return;
-    const h = gpFit(element);
+    const h = fitGameHeight(element);
     element.classList.toggle('tight', h < 540);
     element.classList.toggle('tiny', h < 470);
     if (game.status !== 'active') {
@@ -722,7 +724,7 @@ G.who = {
     if (!game) return;
     whoUse(game);
     const opp = other(me);
-    const upd = (gg, p) => store.update(gg.id, rplc(gg, p, ['last', 'guess']));
+    const upd = (gg, p) => store.update(gg.id, replaceFields(gg, p, ['last', 'guess']));
     if (action === 'who-help') {
       openModal('rules-who');
       return;
@@ -772,7 +774,7 @@ G.who = {
     if (game.turn !== me || game.status !== 'active') return;
     if (action === 'who-ask') {
       const qi = +element.dataset.q;
-      if (isNaN(qi) || !WHO_Q[qi] || (game.asked || []).some(x => x.by === me && x.q === qi)) return;
+      if (isNaN(qi) || !WHO_QUESTIONS[qi] || (game.asked || []).some(x => x.by === me && x.q === qi)) return;
       if (game.pend || game.turn !== me) return;
       const mine = { ...((game.down && game.down[me]) || {}) };
       ui.g.whoSheet = false;

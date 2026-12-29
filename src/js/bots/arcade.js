@@ -1,7 +1,7 @@
 /* bots, Simon Says, Knockout, Paintball (the bot never peeks at your secret plan) */
 (() => {
-  const bots = VB.B,
-    pk = VB.pickR;
+  const bots = botEngine.B,
+    pk = botEngine.pickR;
 
   /* Simon Says: repeats the pattern with a per-step chance to slip (Easy 8%, Medium 3.5%, Hard 1.8%), then adds a colour */
   bots.simon = {
@@ -90,20 +90,23 @@
   };
 
   /* Paintball: Medium/Hard move where fewest of your shots could reach and shoot where you are most likely to be */
-  const pbPlan = (game, level) => {
+  const paintballPlan = (game, level) => {
     const opp = other(me),
-      mineTo = pbReach(game, game.pos[me], 2).concat([game.pos[me]]),
-      theirTo = pbReach(game, game.pos[opp], 2).concat([game.pos[opp]]);
+      mineTo = paintballReach(game, game.pos[me], 2).concat([game.pos[me]]),
+      theirTo = paintballReach(game, game.pos[opp], 2).concat([game.pos[opp]]);
     const hitsFrom = (from, dir, set) => {
-      const R = pbRay(game, from, dir);
+      const R = paintballRay(game, from, dir);
       return set.filter(q => R.cells.some(cell => cell[0] === q[0] && cell[1] === q[1])).length;
     };
-    if (level === 'easy') return { to: pk(mineTo), dir: pk(PB.DIRS) };
+    if (level === 'easy') return { to: pk(mineTo), dir: pk(PAINTBALL_FIELD.DIRS) };
     let best = null,
       bestScore = -1e9;
     for (const to of mineTo) {
-      const danger = theirTo.reduce((s, f) => s + PB.DIRS.reduce((m, d) => Math.max(m, hitsFrom(f, d, [to])), 0), 0);
-      for (const dir of PB.DIRS) {
+      const danger = theirTo.reduce(
+        (s, f) => s + PAINTBALL_FIELD.DIRS.reduce((m, d) => Math.max(m, hitsFrom(f, d, [to])), 0),
+        0,
+      );
+      for (const dir of PAINTBALL_FIELD.DIRS) {
         const gain = hitsFrom(to, dir, theirTo) + (hitsFrom(to, dir, [game.pos[opp]]) ? 1.5 : 0);
         const v =
           gain * (level === 'hard' ? 1 : 0.7) -
@@ -115,19 +118,19 @@
         }
       }
     }
-    return best || { to: game.pos[me], dir: PB.DIRS[0] };
+    return best || { to: game.pos[me], dir: PAINTBALL_FIELD.DIRS[0] };
   };
   bots.paint = {
     think: 1500,
     noCands: true,
     also: game => game.status === 'active' && !game['a' + me],
     pick(game, choices, level) {
-      const plan = pbPlan(game, level);
+      const plan = paintballPlan(game, level);
       return {
         fn: async game => {
           if (game['a' + me] || game.status !== 'active') return;
           const ng = { ...game, ['a' + me]: plan },
-            p = pbResolve(ng);
+            p = paintballResolve(ng);
           await store.update(game.id, p ? { ...p, ['a' + me]: null } : { ['a' + me]: plan });
         },
       };
@@ -141,13 +144,13 @@
  * come out ahead in about 3 of 4 games on Easy, half on Medium and 1 of 3 on Hard: never a sure win
  * and never a sure loss.
  */
-VB.next = lv => {
+botEngine.next = lv => {
   const below = { easy: 0.75, med: 0.5, hard: 0.35 }[lv] || 0.5;
   return Math.random() < below ? 0.65 + Math.random() * 0.32 : 1.03 + Math.random() * 0.27;
 };
 (() => {
-  const bots = VB.B;
-  const SKIPARC = new Set(['diner', 'soccer', 'qb']);
+  const bots = botEngine.B;
+  const SKIPPED_ARCADE = new Set(['diner', 'soccer', 'qb']);
   const myScores = k => {
     const out = [];
     const add = list =>
@@ -156,7 +159,7 @@ VB.next = lv => {
           const s = game.bot ? game.bot.seat : null;
           for (const seat of ['p1', 'p2']) {
             if (seat === s) continue;
-            if (!game.bot && seat !== VB.realMe()) continue;
+            if (!game.bot && seat !== botEngine.realMe()) continue;
             const r = game.res[seat];
             if (r && typeof r.score === 'number' && r.score > 0) out.push(r.score);
           }
@@ -166,8 +169,8 @@ VB.next = lv => {
     attempt(() => add(games));
     return out.slice(-12);
   };
-  VB.realMe = () => {
-    const r = VB.ls('gn2-real-me');
+  botEngine.realMe = () => {
+    const r = botEngine.ls('gn2-real-me');
     return r === 'p1' || r === 'p2' ? r : me;
   };
   const med = old => {
@@ -190,7 +193,7 @@ VB.next = lv => {
     await store.update(game.id, patch);
   };
   Object.keys(ARC).forEach(k => {
-    if (SKIPARC.has(k) || !G[k]) return;
+    if (SKIPPED_ARCADE.has(k) || !G[k]) return;
     bots[k] = {
       think: 1500,
       noCands: true,
@@ -205,7 +208,7 @@ VB.next = lv => {
       pick(game, choices, level, state) {
         const opponent = other(me),
           result = game.res || {},
-          x = VB.next(level);
+          x = botEngine.next(level);
         const scores = myScores(k);
         /*
          * your own usual score decides the computer's score, not the run you just made; with

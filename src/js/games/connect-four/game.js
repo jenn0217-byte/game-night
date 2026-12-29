@@ -1,5 +1,5 @@
 /* FOUR IN A ROW */
-function c4Win(board) {
+function connectFourWin(board) {
   const D = [
     [0, 1],
     [1, 0],
@@ -24,37 +24,37 @@ function c4Win(board) {
   return null;
 }
 /* rig geometry (SVG units): aim row 100 tall, then the frame (26 side, 20 top, 34 bottom, 100 per cell), then feet */
-const C4W = 752,
-  C4H = 790,
-  C4X = c => 26 + 50 + 100 * c,
-  C4Y = r => 100 + 20 + 50 + 100 * r;
-function c4FrameSVG() {
+const CONNECT_FOUR_WIDTH = 752,
+  CONNECT_FOUR_HEIGHT = 790,
+  connectFourX = c => 26 + 50 + 100 * c,
+  connectFourY = r => 100 + 20 + 50 + 100 * r;
+function connectFourFrameSvg() {
   let holes = '',
     rims = '';
   for (let r = 0; r < 6; r++)
     for (let c = 0; c < 7; c++) {
-      const x = C4X(c),
-        y = C4Y(r);
+      const x = connectFourX(c),
+        y = connectFourY(r);
       holes += `M${x - 41},${y}a41,41 0 1,0 82,0a41,41 0 1,0 -82,0z`;
       rims += `<circle cx="${x}" cy="${y}" r="43.5" fill="none" stroke="url(#c4rim)" stroke-width="5"/>`;
     }
   const fy = 100,
     fh = 654,
-    front = `M30,${fy}h${C4W - 60}a30,30 0 0 1 30,30v${fh - 60}a30,30 0 0 1 -30,30h-${C4W - 60}a30,30 0 0 1 -30,-30v-${fh - 60}a30,30 0 0 1 30,-30z${holes}`;
-  return `<svg class="c4frame" viewBox="0 0 ${C4W} ${C4H}" aria-hidden="true"><defs>
+    front = `M30,${fy}h${CONNECT_FOUR_WIDTH - 60}a30,30 0 0 1 30,30v${fh - 60}a30,30 0 0 1 -30,30h-${CONNECT_FOUR_WIDTH - 60}a30,30 0 0 1 -30,-30v-${fh - 60}a30,30 0 0 1 30,-30z${holes}`;
+  return `<svg class="c4frame" viewBox="0 0 ${CONNECT_FOUR_WIDTH} ${CONNECT_FOUR_HEIGHT}" aria-hidden="true"><defs>
   <linearGradient id="c4body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D8BF2"/><stop offset="1" stop-color="#1D5FCF"/></linearGradient>
   <linearGradient id="c4rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A2E70" stop-opacity=".6"/><stop offset="1" stop-color="#A9CCFF" stop-opacity=".9"/></linearGradient>
   <filter id="c4sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity=".28"/></filter>
   <radialGradient id="c4light" cx=".28" cy=".06" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-  <g filter="url(#c4sh)"><path d="M-6,${C4H}L40,${fy + fh - 8}h52l18,${C4H - (fy + fh - 8)}z" fill="#1849A8"/><path d="M${C4W + 6},${C4H}L${C4W - 40},${fy + fh - 8}h-52l-18,${C4H - (fy + fh - 8)}z" fill="#1849A8"/>
+  <g filter="url(#c4sh)"><path d="M-6,${CONNECT_FOUR_HEIGHT}L40,${fy + fh - 8}h52l18,${CONNECT_FOUR_HEIGHT - (fy + fh - 8)}z" fill="#1849A8"/><path d="M${CONNECT_FOUR_WIDTH + 6},${CONNECT_FOUR_HEIGHT}L${CONNECT_FOUR_WIDTH - 40},${fy + fh - 8}h-52l-18,${CONNECT_FOUR_HEIGHT - (fy + fh - 8)}z" fill="#1849A8"/>
   <path fill-rule="evenodd" fill="url(#c4body)" d="${front}"/><path fill-rule="evenodd" fill="url(#c4light)" d="${front}"/></g>
   ${rims}</svg>`;
 }
-function c4Hud(game, can) {
+function connectFourHud(game, can) {
   const st = game.status,
     used = p => [...game.board].filter(ch => ch === (p === 'p1' ? '1' : '2')).length;
   const side = p =>
-    `<div class="c4-side ${p}${st === 'active' && game.turn === p ? ' on' : ''}"><span class="c4-av">${ava(p)}</span><small>${p === me ? 'You' : nm(p)}</small><b><i class="c4mini ${p}"></i>${21 - used(p)}</b></div>`;
+    `<div class="c4-side ${p}${st === 'active' && game.turn === p ? ' on' : ''}"><span class="c4-av">${ava(p)}</span><small>${p === me ? 'You' : nameHtml(p)}</small><b><i class="c4mini ${p}"></i>${21 - used(p)}</b></div>`;
   let cap;
   if (st === 'done') {
     cap =
@@ -84,7 +84,7 @@ G.c4 = {
   myMove: game => game.status === 'active' && game.turn === me,
   sub: game => `${42 - (game.board.match(/\./g) || []).length} discs played`,
   view(game) {
-    const win = c4Win(game.board) || [],
+    const win = connectFourWin(game.board) || [],
       can = game.status === 'active' && game.turn === me;
     /* the last disc drops in once per phone, even when the game is opened later */
     const lastBy = game.last >= 0 ? (game.board[game.last] === '1' ? 'p1' : 'p2') : null,
@@ -102,23 +102,25 @@ G.c4 = {
         c = i % 7,
         p = ch === '1' ? 'p1' : 'p2';
       const _c3 = window.playerItemPicture && playerItemPicture(p, 'c4', itemSpin.c4);
-      discs += `<i class="c4d ${p}${_c3 ? ' g3' : window.wornGlove && wornGlove(p, 'c4') ? ' gl-' + wornGlove(p, 'c4').slice(1) : ''}${i === game.last && fresh ? ' drop' : ''}${win.length && !win.includes(i) ? ' dim' : ''}${win.includes(i) ? ' win' : ''}" data-r="${r}" style="--rr:${r};${_c3 ? `--g3:url(${_c3.src});` : ''}left:${pct(C4X(c) - 44, C4W)};top:${pct(C4Y(r) - 44, C4H)}"></i>`;
+      discs += `<i class="c4d ${p}${_c3 ? ' g3' : window.wornGlove && wornGlove(p, 'c4') ? ' gl-' + wornGlove(p, 'c4').slice(1) : ''}${i === game.last && fresh ? ' drop' : ''}${win.length && !win.includes(i) ? ' dim' : ''}${win.includes(i) ? ' win' : ''}" data-r="${r}" style="--rr:${r};${_c3 ? `--g3:url(${_c3.src});` : ''}left:${pct(connectFourX(c) - 44, CONNECT_FOUR_WIDTH)};top:${pct(connectFourY(r) - 44, CONNECT_FOUR_HEIGHT)}"></i>`;
     });
     let over = '';
     if (win.length) {
       const a = win[0],
         b = win[3];
       over =
-        win.map(i => `<circle class="c4wr" cx="${C4X(i % 7)}" cy="${C4Y(Math.floor(i / 7))}" r="45"/>`).join('') +
-        `<line class="c4wl" x1="${C4X(a % 7)}" y1="${C4Y(Math.floor(a / 7))}" x2="${C4X(b % 7)}" y2="${C4Y(Math.floor(b / 7))}"/>`;
+        win
+          .map(i => `<circle class="c4wr" cx="${connectFourX(i % 7)}" cy="${connectFourY(Math.floor(i / 7))}" r="45"/>`)
+          .join('') +
+        `<line class="c4wl" x1="${connectFourX(a % 7)}" y1="${connectFourY(Math.floor(a / 7))}" x2="${connectFourX(b % 7)}" y2="${connectFourY(Math.floor(b / 7))}"/>`;
     } else if (game.last >= 0 && lastBy !== me)
-      over = `<circle class="c4last" cx="${C4X(game.last % 7)}" cy="${C4Y(Math.floor(game.last / 7))}" r="44"/>`;
+      over = `<circle class="c4last" cx="${connectFourX(game.last % 7)}" cy="${connectFourY(Math.floor(game.last / 7))}" r="44"/>`;
     const cols = Array.from({ length: 7 }, (_, c) => {
       const full = game.board[c] !== '.';
-      return `<button class="c4col${full ? ' full' : ''}" style="left:${pct(C4X(c) - 50, C4W)}" data-c="${c}" ${can ? 'data-act="c4-drop"' : 'disabled'} aria-label="Column ${c + 1}${full ? ', full' : ''}"></button>`;
+      return `<button class="c4col${full ? ' full' : ''}" style="left:${pct(connectFourX(c) - 50, CONNECT_FOUR_WIDTH)}" data-c="${c}" ${can ? 'data-act="c4-drop"' : 'disabled'} aria-label="Column ${c + 1}${full ? ', full' : ''}"></button>`;
     }).join('');
-    return `${head('Connect 4')}<div class="c4scene${can ? ' can' : ''}">${c4Hud(game, can)}<div class="c4stage"><div class="c4rig ${me}${ui.g.c4drain === game.id ? ' drain' : ''}">
-      <div class="c4back"></div>${discs}<i class="c4ghost ${me}${can ? ' idle' : ''}" aria-hidden="true"></i><i class="c4land ${me}" aria-hidden="true"></i><i class="c4glow" aria-hidden="true"></i>${c4FrameSVG()}<svg class="c4over" viewBox="0 0 ${C4W} ${C4H}" aria-hidden="true">${over}</svg>${cols}</div></div>${game.status === 'done' ? doneRow(game) : ''}</div>`;
+    return `${head('Connect 4')}<div class="c4scene${can ? ' can' : ''}">${connectFourHud(game, can)}<div class="c4stage"><div class="c4rig ${me}${ui.g.c4drain === game.id ? ' drain' : ''}">
+      <div class="c4back"></div>${discs}<i class="c4ghost ${me}${can ? ' idle' : ''}" aria-hidden="true"></i><i class="c4land ${me}" aria-hidden="true"></i><i class="c4glow" aria-hidden="true"></i>${connectFourFrameSvg()}<svg class="c4over" viewBox="0 0 ${CONNECT_FOUR_WIDTH} ${CONNECT_FOUR_HEIGHT}" aria-hidden="true">${over}</svg>${cols}</div></div>${game.status === 'done' ? doneRow(game) : ''}</div>`;
   },
   afterView(game) {
     const view = document.getElementById('view'),
@@ -127,7 +129,7 @@ G.c4 = {
       rig = box && box.querySelector('.c4rig');
     if (!rig) return;
     /* like the real toy: a while after the win, the lever opens and the discs drop out the bottom */
-    if (false && game.status === 'done' && c4Win(game.board) && ui.g.c4drain !== game.id && !ui.g.c4dt) {
+    if (false && game.status === 'done' && connectFourWin(game.board) && ui.g.c4drain !== game.id && !ui.g.c4dt) {
       ui.g.c4dt = setTimeout(() => {
         ui.g.c4dt = 0;
         const currentGame = cur();
@@ -146,7 +148,8 @@ G.c4 = {
       top = view.getBoundingClientRect().top + (window.scrollY || 0);
     view.style.height = Math.max(300, Math.floor(vh - top - 10)) + 'px';
     const bounds = box.getBoundingClientRect();
-    rig.style.width = Math.max(160, Math.min(bounds.width, (bounds.height * C4W) / C4H)) + 'px';
+    rig.style.width =
+      Math.max(160, Math.min(bounds.width, (bounds.height * CONNECT_FOUR_WIDTH) / CONNECT_FOUR_HEIGHT)) + 'px';
     /* time-based drop with gravity: ~0.5s to the bottom row, one small bounce (elapsed ms, dt clamped to 50) */
     const disc = rig.querySelector('.c4d.drop');
     if (disc && !ui.g.c4anim && window.matchMedia && LESS_MOTION) {
@@ -157,8 +160,8 @@ G.c4 = {
       playEffect('clack', { pitch: 1.15, vol: 0.55 });
     } else if (disc && !ui.g.c4anim) {
       const row = +disc.dataset.r,
-        sc2 = rig.getBoundingClientRect().width / C4W,
-        yEnd = C4Y(row) - 44,
+        sc2 = rig.getBoundingClientRect().width / CONNECT_FOUR_WIDTH,
+        yEnd = connectFourY(row) - 44,
         y0 = -70,
         gravity = 5600,
         e = 0.2;
@@ -258,19 +261,19 @@ G.c4 = {
           }
         if (r < 0) land.classList.remove('on');
         else {
-          land.style.left = ((C4X(c) - 44) / C4W) * 100 + '%';
-          land.style.top = ((C4Y(r) - 44) / C4H) * 100 + '%';
+          land.style.left = ((connectFourX(c) - 44) / CONNECT_FOUR_WIDTH) * 100 + '%';
+          land.style.top = ((connectFourY(r) - 44) / CONNECT_FOUR_HEIGHT) * 100 + '%';
           land.classList.add('on');
         }
       }
-      ghost.style.left = ((C4X(c) - 44) / C4W) * 100 + '%';
-      glow.style.left = ((C4X(c) - 50) / C4W) * 100 + '%';
+      ghost.style.left = ((connectFourX(c) - 44) / CONNECT_FOUR_WIDTH) * 100 + '%';
+      glow.style.left = ((connectFourX(c) - 50) / CONNECT_FOUR_WIDTH) * 100 + '%';
       ghost.classList.add('on');
       glow.classList.add('on');
       glow.classList.toggle('full', game.board[c] !== '.');
     };
     const colAt = clientX =>
-      Math.max(0, Math.min(6, Math.floor((((clientX - rect.left) / rect.width) * C4W - 26) / 100)));
+      Math.max(0, Math.min(6, Math.floor((((clientX - rect.left) / rect.width) * CONNECT_FOUR_WIDTH - 26) / 100)));
     box.addEventListener('pointerdown', event => {
       if (pid != null || !event.isPrimary) return;
       pid = event.pointerId;
@@ -346,7 +349,7 @@ G.c4 = {
       Saved.set('gn-c4-hint', '1');
       const b = game.board.slice(0, idx) + (me === 'p1' ? '1' : '2') + game.board.slice(idx + 1);
       const patch = { board: b, last: idx };
-      if (c4Win(b)) {
+      if (connectFourWin(b)) {
         patch.status = 'done';
         patch.winner = me;
       } else if (!b.includes('.')) {

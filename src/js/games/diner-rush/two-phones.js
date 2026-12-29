@@ -72,7 +72,7 @@ const netSend = (state, force) => {
               sid: net.sid,
               at: now(),
               acts: JSON.stringify(net.out),
-              up: JSON.stringify(window.dinerSharedUpgrades ? dinerSharedUpgrades() : dnProg().up || {}),
+              up: JSON.stringify(window.dinerSharedUpgrades ? dinerSharedUpgrades() : dinerProgress().up || {}),
             },
       )
       .catch(() => {}),
@@ -158,7 +158,7 @@ const netIn = (state, packet) => {
   z.fl.forEach((f, k) => {
     let F = state.fl[k];
     if (!F) {
-      F = state.fl[k] = mkF(k, f.who);
+      F = state.fl[k] = makeFriend(k, f.who);
       F.x = f.x * sx;
       F.y = f.y / state.H;
     }

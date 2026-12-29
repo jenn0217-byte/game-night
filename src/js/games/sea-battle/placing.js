@@ -1,10 +1,10 @@
 /* drag-to-place: pointer capture on the SVG, CTM cached at pointerdown, nothing read from layout while moving */
-let sbDrag = null;
+let seaBattleDrag = null;
 document.addEventListener('pointerdown', event => {
   const target = event.target.closest && event.target.closest('.sb-place [data-sbship]');
   if (!target) return;
   const g = cur();
-  if (!g || g.type !== 'battle' || !ui.g.fleet || sbDrag) return;
+  if (!g || g.type !== 'battle' || !ui.g.fleet || seaBattleDrag) return;
   event.preventDefault();
   const svg = target.ownerSVGElement,
     k = +target.dataset.sbship,
@@ -16,7 +16,7 @@ document.addEventListener('pointerdown', event => {
   point.x = event.clientX;
   point.y = event.clientY;
   const p = point.matrixTransform(inv);
-  sbDrag = {
+  seaBattleDrag = {
     k,
     svg,
     inv,
@@ -24,10 +24,10 @@ document.addEventListener('pointerdown', event => {
     id: event.pointerId,
     x0: p.x,
     y0: p.y,
-    r0: Math.floor(s[0] / SB_N),
-    c0: s[0] % SB_N,
+    r0: Math.floor(s[0] / seaBattleSize),
+    c0: s[0] % seaBattleSize,
     L: s.length,
-    h: sbHoriz(s),
+    h: isShipLevel(s),
     moved: false,
     cells: null,
     lx: p.x,
@@ -36,8 +36,8 @@ document.addEventListener('pointerdown', event => {
   attempt(() => svg.setPointerCapture(event.pointerId));
   target.classList.add('lift');
 });
-function sbMove(event) {
-  const drag = sbDrag;
+function seaBattleMove(event) {
+  const drag = seaBattleDrag;
   if (!drag || event.pointerId !== drag.id) return;
   event.preventDefault();
   drag.pt.x = event.clientX;
@@ -45,9 +45,9 @@ function sbMove(event) {
   const p = drag.pt.matrixTransform(drag.inv);
   drag.lx = p.x;
   drag.ly = p.y;
-  sbDragTo(drag);
+  seaBattleDragTo(drag);
 }
-function sbDragTo(drag) {
+function seaBattleDragTo(drag) {
   const dx = drag.lx - drag.x0,
     dy = drag.ly - drag.y0;
   if (Math.hypot(dx, dy) > 3) drag.moved = true;
@@ -56,10 +56,10 @@ function sbDragTo(drag) {
     element = document.getElementById('sb-ghost');
   if (!el || !element) return;
   el.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
-  const r = Math.max(0, Math.min(drag.h ? SB_N - 1 : SB_N - drag.L, drag.r0 + Math.round(dy / 10))),
-    c = Math.max(0, Math.min(drag.h ? SB_N - drag.L : SB_N - 1, drag.c0 + Math.round(dx / 10)));
-  drag.cells = sbCells(r, c, drag.L, drag.h);
-  const ok = sbFits(ui.g.fleet, drag.k, drag.cells);
+  const r = Math.max(0, Math.min(drag.h ? seaBattleSize - 1 : seaBattleSize - drag.L, drag.r0 + Math.round(dy / 10))),
+    c = Math.max(0, Math.min(drag.h ? seaBattleSize - drag.L : seaBattleSize - 1, drag.c0 + Math.round(dx / 10)));
+  drag.cells = shipCells(r, c, drag.L, drag.h);
+  const ok = shipFits(ui.g.fleet, drag.k, drag.cells);
   drag.ok = ok;
   element.setAttribute('x', c * 10);
   element.setAttribute('y', r * 10);
@@ -69,11 +69,11 @@ function sbDragTo(drag) {
   element.setAttribute('fill', ok ? 'rgba(255,255,255,.18)' : 'rgba(255,59,48,.22)');
   element.setAttribute('visibility', 'visible');
 }
-document.addEventListener('pointermove', sbMove, { passive: false });
-function sbEnd(event) {
-  const drag = sbDrag;
+document.addEventListener('pointermove', seaBattleMove, { passive: false });
+function seaBattleEnd(event) {
+  const drag = seaBattleDrag;
   if (!drag || (event && event.pointerId !== undefined && event.pointerId !== drag.id)) return;
-  sbDrag = null;
+  seaBattleDrag = null;
   attempt(() => drag.svg.releasePointerCapture(drag.id));
   const fleet = ui.g.fleet;
   if (!fleet) return;
@@ -85,10 +85,10 @@ function sbEnd(event) {
     if (drag.ok && drag.cells) {
       fleet[drag.k] = drag.cells;
       navigator.vibrate(8);
-      sbSfx('drop');
+      seaBattleSound('drop');
     } else {
-      sbSay('Ships can’t touch');
-      sbSfx('no');
+      sayAtSea('Ships can’t touch');
+      seaBattleSound('no');
     }
   } else if (drag.L > 1) {
     const L = drag.L,
@@ -97,8 +97,8 @@ function sbEnd(event) {
     for (const off of [0, -1, 1, -2, 2, -3, 3]) {
       const r = h ? drag.r0 : drag.r0 + off,
         c = h ? drag.c0 + off : drag.c0,
-        cells = sbPlaceAt(L, h, r, c);
-      if (cells && sbFits(fleet, drag.k, cells)) {
+        cells = placeShipAt(L, h, r, c);
+      if (cells && shipFits(fleet, drag.k, cells)) {
         best = cells;
         break;
       }
@@ -106,18 +106,18 @@ function sbEnd(event) {
     if (best) {
       fleet[drag.k] = best;
       navigator.vibrate(8);
-      sbSfx('turn');
+      seaBattleSound('turn');
     } else {
-      sbSay('No room to turn here');
-      sbSfx('no');
+      sayAtSea('No room to turn here');
+      seaBattleSound('no');
       ui.g.sbFlipQ.nope = drag.k;
     }
-  } else sbSfx('tap1');
+  } else seaBattleSound('tap1');
   render();
 }
-document.addEventListener('pointerup', sbEnd);
-document.addEventListener('pointercancel', sbEnd);
+document.addEventListener('pointerup', seaBattleEnd);
+document.addEventListener('pointercancel', seaBattleEnd);
 document.addEventListener('lostpointercapture', event => {
-  if (sbDrag && event.target === sbDrag.svg) sbEnd(event);
+  if (seaBattleDrag && event.target === seaBattleDrag.svg) seaBattleEnd(event);
 });
-const sbCoord = aim => 'ABCDEFGHIJ'[aim % SB_N] + (Math.floor(aim / SB_N) + 1);
+const seaSquareName = aim => 'ABCDEFGHIJ'[aim % seaBattleSize] + (Math.floor(aim / seaBattleSize) + 1);

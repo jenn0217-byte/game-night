@@ -4,7 +4,7 @@
  * themes, grouped for the dropdown. Words 3-11 letters, no spaces. Every theme has plenty of
  * 8-letter-or-shorter words for Easy.
  */
-const WS_GROUPS = [
+const WORD_SEARCH_GROUPS = [
   [
     'Food & drink',
     {
@@ -216,7 +216,7 @@ const WS_GROUPS = [
   ],
 ];
 /* bonus: Word Search packs from the Shop. Shown with a lock until bought; Surprise me never picks a locked one */
-const WS_PACK = {
+const WORD_SEARCH_PACK = {
   bx_santa: 'bp-xmas',
   bx_cookie: 'bp-xmas',
   bx_tree: 'bp-xmas',
@@ -233,9 +233,9 @@ const WS_PACK = {
   bx_hero: 'bp-adv',
   bx_safari: 'bp-adv',
 };
-const wsLocked = (window.isThemeLocked = themeKey =>
-  !!WS_PACK[themeKey] && !(window.ownsItem && ownsItem(WS_PACK[themeKey])));
-WS_GROUPS.push([
+const wordSearchLocked = (window.isThemeLocked = themeKey =>
+  !!WORD_SEARCH_PACK[themeKey] && !(window.ownsItem && ownsItem(WORD_SEARCH_PACK[themeKey])));
+WORD_SEARCH_GROUPS.push([
   'Bonus packs',
   {
     bx_santa: [

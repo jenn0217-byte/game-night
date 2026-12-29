@@ -16,22 +16,22 @@
     'Three misses and the match is over. They get faster.',
   ];
   /* court perspective: depth d 0 = far player, 1 = my hitting spot */
-  const HOR = 0.4,
+  const HORIZON = 0.4,
     K = 0.53,
     L = 3.6,
-    zOf = d => 1 + (1 - d) * L;
+    courtDepth = d => 1 + (1 - d) * L;
   tennis.P = function (state) {
     let Y = f => f * state.H;
     if (state._Y) Y = state._Y;
-    const yd = d => Y(HOR + K / zOf(d)),
-      wd = d => 1.2 / zOf(d),
+    const yd = d => Y(HORIZON + K / courtDepth(d)),
+      wd = d => 1.2 / courtDepth(d),
       X = (x, d) => 50 + (x - 50) * wd(d);
     return { yd, wd, X, Y };
   };
   /* ball height (world units) over flight progress e. Incoming bounces at e=.75; outgoing at e=.78 */
   const hIn = e =>
       e < 0.75 ? (s => 6 * (1 - s) + 76 * s * (1 - s))(e / 0.75) : (s => 32.8 * s * (1 - s))((e - 0.75) / 0.6),
-    hOut = e =>
+    ballHeightOut = e =>
       e < 0.78 ? (s => 8 * (1 - s) + 76 * s * (1 - s))(e / 0.78) : (s => 24 * s * (1 - s))((e - 0.78) / 0.4);
   tennis.init = function (state) {
     state.lives = 3;
@@ -53,8 +53,8 @@
     playEffect('thwip', { pitch: 0.85 });
   };
   tennis.hud = null; // one score bar
-  const fsFor = tx => (tx < 30 ? -1 : 1),
-    meFor = tx => clamp(tx - fsFor(tx) * 12.5, 8, 92);
+  const swingSide = tx => (tx < 30 ? -1 : 1),
+    meFor = tx => clamp(tx - swingSide(tx) * 12.5, 8, 92);
   tennis.doHit = function (state, aim, pw, q, kind) {
     const ball = state.ball;
     ball.hit = 1;
@@ -156,7 +156,7 @@
     let tgt = 50;
     if (ball && ball.dir === 1 && !ball.hit) {
       tgt = meFor(ball.tx);
-      state.fs = fsFor(ball.tx);
+      state.fs = swingSide(ball.tx);
     }
     const dv = tgt - state.me;
     state.me +=
@@ -222,7 +222,7 @@
       }
     }
   };
-  const RK = (ctx, x, y, ang, len, col) => {
+  const drawRacket = (ctx, x, y, ang, len, col) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
@@ -250,10 +250,10 @@
     }
     ctx.restore();
   };
-  let oppErr = 0;
+  let opponentError = 0;
   tennis.draw = function (ctx, state, t) {
     const height = state.H,
-      BG = WII.bg(ctx, height, 'bg_tennis', '#5BB0F0');
+      BG = sportsFigures.bg(ctx, height, 'bg_tennis', '#5BB0F0');
     state._Y = BG.Y;
 
     const { yd, X } = tennis.P(state);
@@ -265,9 +265,9 @@
         hw =
           ballNow.dir === 1
             ? hIn(e)
-            : hOut(Math.min(1, e)) *
+            : ballHeightOut(Math.min(1, e)) *
               (ballNow.kind === 'lob' ? 2.1 : ballNow.kind === 'top' ? (e < 0.78 ? 0.7 : 1.5) : 1),
-        z = zOf(d),
+        z = courtDepth(d),
         gx = X(ballNow.x0 + (ballNow.tx - ballNow.x0) * Math.min(1.25, e), d),
         gy = yd(d),
         hy = gy - (hw * 2.2) / z,
@@ -279,13 +279,13 @@
     /* far player (front view, full body) */
     state.cdp = (state.cdp || 0) + ((state.cnet ? 0.24 : 0) - (state.cdp || 0)) * 0.1;
     const cd = state.cdp,
-      oh = (15 * zOf(0)) / zOf(cd),
+      oh = (15 * courtDepth(0)) / courtDepth(cd),
       ox = X(state.cpu, cd),
       oy = yd(cd) + 1,
       csw = state.cswing != null && state.t - state.cswing < 0.3 ? (state.t - state.cswing) / 0.3 : 0;
     const drawOpp = () => {
       try {
-        if (oppErr > 3) throw 0;
+        if (opponentError > 3) throw 0;
         Figures.draw(ctx, other(me), ox, oy, oh, {
           view: 'front',
           mood: 'happy',
@@ -295,10 +295,10 @@
           ],
         });
       } catch (_) {
-        oppErr++;
-        WII.face(ctx, other(me), ox, oy, 8, 'happy');
+        opponentError++;
+        sportsFigures.face(ctx, other(me), ox, oy, 8, 'happy');
       }
-      RK(
+      drawRacket(
         ctx,
         ox + ((150 - csw * 70 - 100) * oh) / 312,
         oy + ((200 - csw * 40 - 308) * oh) / 312,
@@ -314,7 +314,7 @@
         ctx.beginPath();
         ctx.ellipse(ball.gx, ball.gy, ball.r * 1.1, ball.r * 0.42, 0, 0, 7);
         ctx.fill();
-        WII.ball(ctx, ball.hx, ball.hy, ball.r, '#DDF53A');
+        sportsFigures.ball(ctx, ball.hx, ball.hy, ball.r, '#DDF53A');
       };
     drawOpp();
     if (ballFar) drawBall();
@@ -350,7 +350,7 @@
       rang = fs > 0 ? -0.9 - swing * 2.4 - (1 - ready) * 0.3 : -Math.PI + 0.9 + swing * 2.4 + (1 - ready) * 0.3;
     if (!ballFar) drawBall();
     const rBehind = swing > 0.3 && swing < 0.8;
-    if (rBehind) RK(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E');
+    if (rBehind) drawRacket(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E');
     try {
       Figures.draw(ctx, me, mx, my - bob, bodyHeight, {
         view: 'back',
@@ -361,9 +361,9 @@
         lean: swing * 0.08 * fs,
       });
     } catch (_) {
-      WII.back(ctx, mx, my, bodyHeight, me, {});
+      sportsFigures.back(ctx, mx, my, bodyHeight, me, {});
     }
-    if (!rBehind) RK(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E');
+    if (!rBehind) drawRacket(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E');
     /* swing-now ring around the ball */
     if (ball && ballNow.dir === 1 && !ballNow.hit && ball.e > 0.6 && ball.e < 1.16) {
       const ok = ball.e >= 0.82;
@@ -399,8 +399,8 @@
       ctx.restore();
     }
     /* score panel */
-    WII.panel(ctx, 4, 15, 40, 6.6);
-    ctx.font = mgFont(3.2, 900);
+    sportsFigures.panel(ctx, 4, 15, 40, 6.6);
+    ctx.font = golfFont(3.2, 900);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#1E64C8';
@@ -427,10 +427,10 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFD60A';
-      ctx.font = mgFont(3.6, 900);
+      ctx.font = golfFont(3.6, 900);
       ctx.fillText('Swipe up to swing', 50, y - 2.2);
       ctx.fillStyle = '#fff';
-      ctx.font = mgFont(2.7, 800);
+      ctx.font = golfFont(2.7, 800);
       ctx.fillText('up-left = left · up-right = right', 50, y + 3.6);
       ctx.fillText('swipe down = lob · fast flick = topspin', 50, y + 8.2);
       ctx.restore();
@@ -438,7 +438,7 @@
   };
 })();
 
-const PR_SRC = {
+const PLAYER_PICTURES = {
   stand: 'gi/6b548c027e7b55.webp?v=1',
   standT: 'gi/69b231f36ce217.webp?v=1',
   crouch: 'gi/d0c7755c54eb49.webp?v=1',

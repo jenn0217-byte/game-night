@@ -59,7 +59,7 @@
     }
   }
   /* after every Word Search render: once the play screen is up, wait 0.7 s, then read just after a frame (style clean) */
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     const G0 = ui.g;
     if (!G0.jHl && !G0.jHlT) {
       const element = document.querySelector('#view>.wgw.ws.wsc');
@@ -84,7 +84,7 @@
     const o = ui.opt.ws || {};
     return JSON.stringify([
       o.theme || '',
-      WS_DIFF[o.diff] ? o.diff : 'med',
+      WORD_SEARCH_LEVELS[o.diff] ? o.diff : 'med',
       o.theme === 'custom' ? o.custom || '' : '',
       ui.wsLastTheme || '',
       me || '',
@@ -93,7 +93,7 @@
   function gen() {
     const options = ui.opt.ws;
     if (!options || !window.WordSearchStart || !WordSearchStart.clash) return null;
-    const difficulty = WS_DIFF[WS_DIFF[options.diff] ? options.diff : 'med'];
+    const difficulty = WORD_SEARCH_LEVELS[WORD_SEARCH_LEVELS[options.diff] ? options.diff : 'med'];
     let list,
       n = difficulty.n,
       theme = options.theme,
@@ -112,18 +112,22 @@
       if (!puzzle || puzzle.words.length < list.length) return null;
       n = Math.min(15, n);
     } else {
-      const keys = Object.keys(WS_THEMES).filter(k => k !== 'custom' && !(window.isThemeLocked && isThemeLocked(k))),
+      const keys = Object.keys(WORD_SEARCH_THEMES).filter(
+          k => k !== 'custom' && !(window.isThemeLocked && isThemeLocked(k)),
+        ),
         last = ui.wsLastTheme;
       themeKey = options.theme;
-      if (themeKey === 'auto' || !WS_THEMES[themeKey] || (window.isThemeLocked && isThemeLocked(themeKey))) {
+      if (themeKey === 'auto' || !WORD_SEARCH_THEMES[themeKey] || (window.isThemeLocked && isThemeLocked(themeKey))) {
         const pool = keys.filter(k => k !== last);
-        themeKey = pool[rnd(pool.length)];
+        themeKey = pool[randomInt(pool.length)];
         auto = true;
       }
       theme = themeKey;
       for (let t = 0; t < 8; t++) {
         list = [];
-        for (const w of shuffle(WS_THEMES[themeKey].w.split(' ').filter(w => w.length >= 3 && w.length <= n))) {
+        for (const w of shuffle(
+          WORD_SEARCH_THEMES[themeKey].w.split(' ').filter(w => w.length >= 3 && w.length <= n),
+        )) {
           if (list.length >= difficulty.k) break;
           if (!list.some(x => WordSearchStart.clash(x, w))) list.push(w);
         }
@@ -135,8 +139,8 @@
     }
     return { theme, auto, n, letters: puzzle.letters, words: puzzle.words, th: themeKey };
   }
-  let preT = 0,
-    openT = 0;
+  let warmUpTimer = 0,
+    openTimer = 0;
   const onSheet = () => {
     const stagedOpen = window.StagedOpen;
     return (
@@ -148,7 +152,7 @@
     );
   };
   function pre() {
-    preT = 0;
+    warmUpTimer = 0;
     if (!onSheet()) return;
     const k = keyOf();
     if (WordSearchTouch.c && WordSearchTouch.c.key === k) return;
@@ -169,9 +173,9 @@
     }
   }
   function sched(ms) {
-    clearTimeout(preT);
-    preT = setTimeout(() => {
-      preT = 0;
+    clearTimeout(warmUpTimer);
+    warmUpTimer = setTimeout(() => {
+      warmUpTimer = 0;
       const run = () => pre();
       if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 700 });
       else requestAnimationFrame(() => setTimeout(run, 0));
@@ -189,9 +193,9 @@
     const modal = document.getElementById('modal'),
       was = !!(modal && !modal.hidden && modal.querySelector('#ws-theme'));
     const h = G.ws.modalOptions(...arguments);
-    if (!was) openT = clock();
+    if (!was) openTimer = clock();
     const stagedOpen = window.StagedOpen;
-    if (!(stagedOpen && stagedOpen.warmOn)) sched(Math.max(300, 750 - (clock() - openT)));
+    if (!(stagedOpen && stagedOpen.warmOn)) sched(Math.max(300, 750 - (clock() - openTimer)));
     return h;
   };
   for (const ty of ['change', 'input'])
@@ -199,7 +203,7 @@
       ty,
       event => {
         if (event.target && event.target.closest && event.target.closest('#modal') && ui.modal === 'new-ws')
-          sched(Math.max(300, 750 - (clock() - openT)));
+          sched(Math.max(300, 750 - (clock() - openTimer)));
       },
       true,
     );
@@ -218,10 +222,10 @@
       WordSearchTouch.n.miss++;
       return G.ws.startRace(...arguments);
     }
-    if (!WS_DIFF[options.diff]) options.diff = 'med';
+    if (!WORD_SEARCH_LEVELS[options.diff]) options.diff = 'med';
     if (cached.th != null) ui.wsLastTheme = cached.th;
     WordSearchTouch.n.hit++;
-    const timer = options.mode === 'race' ? (WS_TIMERS[options.timer] || WS_TIMERS.off).s : 0;
+    const timer = options.mode === 'race' ? (WORD_SEARCH_TIMERS[options.timer] || WORD_SEARCH_TIMERS.off).s : 0;
     await create(
       base('ws', {
         theme: cached.theme,
@@ -299,7 +303,7 @@
       report(error);
     }
   }
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     const G0 = ui.g;
     if (!G0.kChip && !G0.kChipT) {
       const element = document.querySelector('#view>.wgw.ws.wsc');
@@ -424,11 +428,11 @@
     SMORES: "S'MORES",
   };
   timings.DISP = DISP;
-  const CUS = {};
+  const customWords = {};
   function customMap(game) {
     const custom = game && game.custom;
     if (!custom) return null;
-    if (CUS[custom]) return CUS[custom];
+    if (customWords[custom]) return customWords[custom];
     const m = {};
     for (const raw of String(custom)
       .split(/[\n,;]+/)
@@ -444,7 +448,7 @@
         .replace(/^[ '-]+|[ '-]+$/g, '');
       if (w && d && d !== w && d.replace(/[^A-Z]/g, '') === w && !m[w]) m[w] = d;
     }
-    return (CUS[custom] = m);
+    return (customWords[custom] = m);
   }
   timings.disp = (w, game) => {
     try {
@@ -457,8 +461,8 @@
         game &&
         game.type === 'ws' &&
         game.theme &&
-        WS_THEMES[game.theme] &&
-        (' ' + WS_THEMES[game.theme].w + ' ').indexOf(' ' + w + ' ') < 0
+        WORD_SEARCH_THEMES[game.theme] &&
+        (' ' + WORD_SEARCH_THEMES[game.theme].w + ' ').indexOf(' ' + w + ' ') < 0
       )
         return w;
     } catch (error) {
@@ -466,18 +470,18 @@
     }
     return DISP[w] || w;
   };
-  const dispHtml = (html, game) =>
+  const shownWordHtml = (html, game) =>
     html.replace(/data-w="([A-Z]+)"><span>([A-Z]+)<\/span>/g, (m, a, b) =>
       a === b ? `data-w="${a}"><span>${esc(timings.disp(a, game))}</span>` : m,
     );
-  wsOnHtml((html, game) => (game.type === 'ws' ? dispHtml(html, game) : html));
+  wordSearchOnHtml((html, game) => (game.type === 'ws' ? shownWordHtml(html, game) : html));
 
-  const msg0 = instead(wsMsg, function (html, cls, ms) {
+  const plainMessage = instead(showWordSearchMessage, function (html, cls, ms) {
     attempt(() => {
       if (typeof html === 'string' && html.indexOf('<b>') >= 0)
         html = html.replace(/<b>([A-Z]+)<\/b>/g, (m, w) => '<b>' + esc(timings.disp(w)) + '</b>');
     });
-    return msg0.call(this, html, cls, ms);
+    return plainMessage.call(this, html, cls, ms);
   });
   /* long names shrink, then wrap */
   function fitName(element, min) {
@@ -516,16 +520,16 @@
       report(error);
     }
   }
-  let fitN = 0;
+  let fitNamesTimer = 0;
   function fitNames() {
     const element = document.querySelector('#view>.wgw.ws');
     if (!element) return;
     timings.fitSkip = 0;
     setTimeout(() => {
-      if (timings.fitSkip && fitN < 6) {
-        fitN++;
+      if (timings.fitSkip && fitNamesTimer < 6) {
+        fitNamesTimer++;
         fitNames();
-      } else if (!timings.fitSkip) fitN = 0;
+      } else if (!timings.fitSkip) fitNamesTimer = 0;
     }, 150);
     element.querySelectorAll('.wgav em').forEach(e => fitName(e, 11));
     element.querySelectorAll('.wsrd em').forEach(e => fitName(e, 11));
@@ -543,7 +547,7 @@
       const cx = (p.c + (p.dc * L) / 2 + 0.5) / n;
       element.querySelectorAll('.wsj-pr').forEach(element => element.remove());
       if (document.getElementById('ws-mid')) {
-        wsMsg(`<b>${esc(PR(p.w.length))}</b>`, 'wsprz ' + me, 1150);
+        showWordSearchMessage(`<b>${esc(PR(p.w.length))}</b>`, 'wsprz ' + me, 1150);
         return;
       }
       const box = document.createElement('div');
@@ -587,14 +591,14 @@
    * the table the staged open slides in (board frame + word tray where they will be; measured on a
    * real screen, kept per screen size)
    */
-  const GK = 'gn-wsj-geo';
-  let saved = Saved.json(GK, {});
+  const GEOMETRY_KEY = 'gn-wsj-geo';
+  let saved = Saved.json(GEOMETRY_KEY, {});
   const vk = () => innerWidth + 'x' + innerHeight;
-  let recT = 0;
+  let recordTimer = 0;
   function geoRec() {
-    if (recT) return;
-    recT = setTimeout(() => {
-      recT = 0;
+    if (recordTimer) return;
+    recordTimer = setTimeout(() => {
+      recordTimer = 0;
       const run = () => {
         try {
           const stagedOpen = window.StagedOpen;
@@ -617,7 +621,7 @@
           const o = saved[k];
           if (o && JSON.stringify(o) === JSON.stringify(v)) return;
           saved[k] = v;
-          Saved.set(GK, JSON.stringify(saved));
+          Saved.set(GEOMETRY_KEY, JSON.stringify(saved));
         } catch (error) {
           report(error);
         }
@@ -633,31 +637,31 @@
         if (!v) return '';
         const [l, t, B] = v.b,
           [ul, ut, uw, uh] = v.u;
-        /* plain solid shapes only (a copy of the real felt / wood gradients in the sliding cover cost extra frames at 4x CPU) */
+        /* plain solid shapes only (a copy of the real felt / wood gradients in the sliding cover cost extra frames) */
         return `<div style="position:absolute;left:${l}px;top:${t}px;width:${B}px;height:${B}px;border-radius:18px;background:#A8723C"><div style="position:absolute;left:8px;top:8px;right:8px;bottom:8px;border-radius:11px;background:#FFF8E8"></div></div><div style="position:absolute;left:${ul}px;top:${ut}px;width:${uw}px;height:${uh}px;border-radius:16px;background:rgba(0,0,0,.2)"></div>`;
       };
   });
   /* after every render */
-  wsOnDraw((game, fresh) => {
+  wordSearchOnDraw((game, fresh) => {
     if (game && game.status === 'active')
       for (const { p, f, prev } of fresh) {
         if (f === me && !prev) {
-          const last = game.words.every(word => wsOwn(game)[word.w]);
+          const last = game.words.every(word => wordSearchOwn(game)[word.w]);
           if (!last) praise(game, p);
         }
       }
   });
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     fitNames();
   });
-  wsOnDraw(() => {
-    rmChips();
+  wordSearchOnDraw(() => {
+    removeChips();
   });
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     geoRec();
   });
   /* Reduce Motion at GO, words straight in (never an empty pill) */
-  function rmChips() {
+  function removeChips() {
     if (!LESS_MOTION) return;
     const element = document.getElementById('ws-chips');
     if (!element) return;
@@ -665,5 +669,5 @@
       if (child.classList.contains('wse-fd')) child.classList.remove('wse-fd');
     }
   }
-  timings.rmChips = rmChips;
+  timings.rmChips = removeChips;
 })();

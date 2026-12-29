@@ -791,7 +791,7 @@
     animation: none;
   }
 }
-/* game bar on the Word Search felt: the round buttons are dark glass (white on the pale glass was 3.1:1) */
+/* game bar on the Word Search felt: the round buttons are dark glass, so their white icons stand out */
 .bar.gbar.tint:has(+ .wgw.ws) .back,
 .bar.gbar.tint:has(+ .wgw.ws) .hq {
   background: rgba(0, 0, 0, 0.3);
@@ -1015,7 +1015,7 @@
   flex: none;
 }
 /* Word Search */
-/* 9: a missed word keeps q69's duller tan fill (ink 7:1 on it) and gets a dashed edge and no shadow; never struck (a strike reads as "found") */
+/* a missed word has a duller fill, a dashed edge and no shadow; it is never struck, because a strike means "found" */
 :is(#view, .navclone) .wgw.ws .wschips li.gone {
   text-decoration: none;
   opacity: 1;
@@ -1170,7 +1170,7 @@
     animation: none;
   }
 }
-/* shared shell (CG1 41 42 43 45 46 47 48) */
+/* shared shell */
 /* 41: holiday pieces fall BEHIND the page content, soft and slow (count and speed are set in holApply) */
 #holfx {
   z-index: -1;
@@ -1789,7 +1789,7 @@ body:not(.ingame) #toast {
     transform: translateX(0);
   }
 }
-/* tie: neutral ink (it was the blue of one player) */
+/* tie: neutral ink */
 .chrescap.tie {
   color: #3a2410;
 }
@@ -1818,7 +1818,7 @@ body:not(.ingame) #toast {
     content: none;
   }
 }
-/* Word Search: the letters at GO fade in (opacity only; a scale re-drew the layer when it ended). The clip-path circle they had re-drew the whole letter layer when it ended: one 83 ms frame about 650 ms after every first GO (tools/fix_ws_e_prof_go.py, gone without it) */
+/* the letters fade in at GO with opacity only: a scale or a clip-path would redraw the whole letter layer when it ends */
 :is(#view, .navclone) .wsc .ws-cells.wsrip {
   animation: wsegrid 0.36s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 }
@@ -1835,8 +1835,7 @@ body:not(.ingame) #toast {
     animation: none;
   }
 }
-/* the letters are drawn (under the opaque cover) from the first screen on, so their first paint is part of the screen change and
-   not of GO or of the first drag (hidden letters were first painted at GO; the first letter pop then re-drew the layer: 83 ms) */
+/* the letters are drawn under the opaque cover from the first screen on, so their first paint belongs to the screen change and not to GO or the first drag */
 :is(#view, .navclone) .wsc .ws-board.pre .ws-cells {
   visibility: visible;
 }
@@ -1933,8 +1932,7 @@ body:not(.ingame) #toast {
   display: none;
 }
 /* Word Search */
-/* Reduce Motion: GO! was hidden altogether (opacity 0, the app-wide rule makes every CSS animation 0.01 ms); it now shows and
-   fades, with no scale */
+/* Reduce Motion: GO! shows and fades, with no scale (the app-wide rule cuts every CSS animation to 0.01 ms) */
 @media (prefers-reduced-motion: reduce) {
   :is(#view, .navclone) .wsc .ws-board .wsgo {
     opacity: 0;
@@ -2003,7 +2001,7 @@ body:not(.ingame) #toast {
   padding: 6px;
   margin-right: 4px;
 }
-/* 4. custom words on the start sheet: the field label (11.5 px, #76767E on #F8F8F8 = 4.24:1) and the placeholder (4.3:1) reach 4.5:1 */
+/* custom words on the start sheet: the field label and the placeholder reach 4.5:1 */
 #modal .sheet label.f:has(#ws-custom) > span {
   color: #5e5e66;
 }
@@ -2042,12 +2040,12 @@ body:not(.ingame) #toast {
 .rcard .won.w-p2 {
   color: inherit;
 }
-/* the muted grey (#76767E) on a sheet's #F8F8F8 panels was 4.24:1 at 11.5-13.8 px (start sheet labels, level note, help sheet All-time line; tools/cg1_ws_px.py). Inside sheets, in the light theme, it is a touch darker (5.6:1) */
+/* inside sheets, in the light theme, the muted grey is a touch darker so small labels are easy to read (5.6:1) */
 html:not(.dark) #modal .sheet {
   --muted: #64646c;
 }
 /* Word Search */
-/* the felt has no top highlight and fainter stripes: the meta line under the capsule reads 4.7:1 (was 4.44:1) */
+/* no top highlight and faint stripes, so the line under the capsule stays readable */
 /* one gap in every state; the empty slot keeps the flag's place */
 .bar.gbar:has(+ .wgw.ws) {
   gap: 6px;
@@ -2168,7 +2166,7 @@ html:not(.dark) #modal .sheet {
 .away.live .awi {
   font-size: 0.95rem;
 }
-/* the away card's x is a 44 px target (was 28) */
+/* the away card's x is a 44px target */
 .away {
   align-items: center;
   padding: 2px 2px 2px 12px;
@@ -2262,7 +2260,7 @@ html:not(.dark) {
 #view.navtop {
   min-height: 100dvh;
 }
-/* layout stays local. The letter grid and the board's effects layer are both absolutely placed boxes sized by their insets: with layout + size containment a change beside them (ready card -> digits, the banner coming or going, the cover leaving) no longer lays the 100-144 letters out again (measured: 142-246 layout objects, 8-14 ms at 4x, per change) */
+/* layout stays local: the letter grid and the effects layer are absolutely placed boxes sized by their insets, so with layout and size containment a change beside them does not lay all the letters out again */
 :is(#view, .navclone) .wsc .ws-paper > .ws-cells {
   contain: layout size style;
 }
@@ -2346,7 +2344,7 @@ body.ingame #gntab.fwd .tabbar {
     margin-left: 2px;
   }
 }
-/* (shared Home header): one row at 375 with a 9-letter name, whole; longer names cut with an ellipsis. Measured at 375x560 (tools/fix_ws_i_hdr.py): content box 343 px = brand 140 + gap 10 + chips 203 (settings 44, sound 44, name pill 107) -> 353, so the chip group wrapped to a second row (header 44 -> 82 px). 13 px found: header gap 6, chip gap 3, name pill side padding 7, brand inner gap 6. The header no longer wraps; the name pill and the name may shrink. */
+/* the header stays one row at 375px with a 9-letter name; longer names end in an ellipsis */
 .wrap > header.top {
   flex-wrap: nowrap;
   gap: 6px;

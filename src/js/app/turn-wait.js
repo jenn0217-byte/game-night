@@ -19,7 +19,7 @@ const TurnWait = {
   NOMASK: new Set(['cup', 'golf', 'tower', 'surgeon', 'life']),
   extra: {
     slides: game => {
-      const A = SL_ANIM[game.id];
+      const A = LADDER_MOTION[game.id];
       return !!(A && !A.done);
     },
     pool: game => {
@@ -30,7 +30,7 @@ const TurnWait = {
   },
   cvSt(game) {
     try {
-      const current = CV.cur;
+      const current = canvasGame.cur;
       return current && current.id === game.id ? current.st : null;
     } catch (_) {
       return null;
@@ -52,10 +52,10 @@ const TurnWait = {
       report(error);
     }
     try {
-      const state = TCV.S;
+      const state = turnCanvas.S;
       if (
         state &&
-        TCV.id === game.id &&
+        turnCanvas.id === game.id &&
         (!!state.play || (state.landT && now - state.landT < 600) || (state.boomT && now - state.boomT < 1500))
       )
         return true;
@@ -280,15 +280,15 @@ function render(...args) {
   return throughSteps(render, plainRender, args);
 }
 function plainRender() {
-  gcApply();
+  applyGameColor();
   attempt(() => pushWatch());
   if (drag) {
     ui.needRender = true;
     return;
   }
-  ui.vpKey = vpKey();
+  ui.vpKey = viewportKey();
   renderChips();
-  const navSnapEl = ui.navDir ? navSnap() : null;
+  const navSnapEl = ui.navDir ? snapshotPage() : null;
   if (ui.navDir) ui.enter = false;
   const element = $('#view'),
     focused = document.activeElement,
@@ -300,13 +300,13 @@ function plainRender() {
   if (route.screen === 'settings' && me) {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
-    cvDestroy();
+    closeCanvas();
     element.waitGame = null;
     element.innerHTML = viewSettings();
   } else if (route.screen === 'chars' && me) {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
-    cvDestroy();
+    closeCanvas();
     if (!document.getElementById('chx')) {
       element.innerHTML = CH.view();
       CH.paint();
@@ -354,8 +354,8 @@ function plainRender() {
     }
     layoutGame(game);
     rulesAuto(game);
-    if (G[game.type].cv && document.getElementById('cv-host')) cvMount(game, G[game.type].cv);
-    else cvDestroy();
+    if (G[game.type].cv && document.getElementById('cv-host')) mountCanvas(game, G[game.type].cv);
+    else closeCanvas();
     if (G[game.type].after) G[game.type].after(game);
     shellGame(game);
     attempt(() => boardZoom(game));
@@ -363,7 +363,7 @@ function plainRender() {
   } else {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
-    cvDestroy();
+    closeCanvas();
     if (route.screen !== 'game' || game) route = { screen: 'home', id: null };
     element.waitGame = null;
     element.innerHTML = viewHome();
@@ -392,7 +392,7 @@ function plainRender() {
   }
   attempt(() => {
     achCheck();
-    holApply();
+    applyHoliday();
     netBar();
     updateBadge();
   });
@@ -408,10 +408,10 @@ function plainRender() {
     }, 460);
   }
   if (ui.navDir) {
-    navSlide(ui.navDir);
+    slidePage(ui.navDir);
     ui.navDir = 0;
   }
-  attempt(() => gbarTint());
+  attempt(() => tintTopBar());
   attempt(() => {
     if (ui.tour) {
       const element = document.getElementById('tourwrap');
@@ -465,7 +465,7 @@ document.addEventListener('change', event => {
   }
 });
 document.addEventListener('input', event => {
-  if (event.target.id === 'pool-power' && CV.cur) CV.cur.st.power = +event.target.value / 100;
+  if (event.target.id === 'pool-power' && canvasGame.cur) canvasGame.cur.st.power = +event.target.value / 100;
   const options = event.target.dataset && event.target.dataset.opt,
     gin = event.target.dataset && event.target.dataset.gin;
   if (options) {
@@ -554,14 +554,14 @@ const TAPS = {
     scrollTo(0, 0);
   },
   async 'wp-on'() {
-    await wpTurnOn();
+    await turnAlertsOn();
   },
   'wp-x'() {
     Saved.set('gn-wp-x', '1');
     render();
   },
   async 'wp-test'() {
-    const ok = await wpSend(me, 'Lavi Games', 'Alerts work! 🎲', 'gn-test');
+    const ok = await sendAlert(me, 'Lavi Games', 'Alerts work! 🎲', 'gn-test');
     toast(
       ok
         ? 'Test sent. Check your lock screen.'
@@ -651,18 +651,18 @@ const TAPS = {
     render();
   },
   fav(element) {
-    const f = homePrefs(),
+    const f = homeChoices(),
       k = element.dataset.k;
     f.fav = f.fav.includes(k) ? f.fav.filter(x => x !== k) : [...f.fav, k];
-    homePrefsSet(f);
+    setHomeChoices(f);
     render();
   },
   hide(element) {
-    const f = homePrefs(),
+    const f = homeChoices(),
       k = element.dataset.k;
     f.hide = f.hide.includes(k) ? f.hide.filter(x => x !== k) : [...f.hide, k];
     if (f.hide.includes(k)) f.fav = f.fav.filter(x => x !== k);
-    homePrefsSet(f);
+    setHomeChoices(f);
     render();
   },
   tab(element) {
@@ -690,7 +690,7 @@ const TAPS = {
   },
   async pmylink() {
     try {
-      const pk = await pplMine();
+      const pk = await myPeopleRecord();
       const link = appLink('p=' + pk);
       const text = 'My Lavi Games sign-in. Opens Lavi Games as me. Do not share.';
       if (navigator.share) {
@@ -719,17 +719,17 @@ const TAPS = {
     await linkCopy();
   },
   async preset(element) {
-    const r = await pplResetLink(element.dataset.k).catch(error => toast(error.message));
+    const r = await resetPersonLink(element.dataset.k).catch(error => toast(error.message));
     if (r) {
       toast('New link made. The old one no longer works.');
-      await pplShare(r.link, r.name);
+      await sharePersonLink(r.link, r.name);
     }
   },
   async pcode() {
-    await pplCode().catch(error => toast(error.message));
+    await personCode().catch(error => toast(error.message));
   },
   async 'code-go'() {
-    const wrong = await pplUseCode((document.getElementById('codein') || {}).value);
+    const wrong = await usePersonCode((document.getElementById('codein') || {}).value);
     if (wrong) toast(wrong);
   },
   testers() {
@@ -765,7 +765,7 @@ const TAPS = {
     ui.tour = null;
     tourPaint();
     const k = element.dataset.k;
-    if (NOSHEET.has(k) && G[k]) {
+    if (NO_SHEET_GAMES.has(k) && G[k]) {
       await G[k].start();
       return;
     }
@@ -777,7 +777,7 @@ const TAPS = {
     closeModal();
     if (!pendingNew) return;
     if (r === window.FAMILY_ROOM) {
-      if (NOSHEET.has(pendingNew) && G[pendingNew]) {
+      if (NO_SHEET_GAMES.has(pendingNew) && G[pendingNew]) {
         await G[pendingNew].start();
         return;
       }
@@ -788,7 +788,7 @@ const TAPS = {
   },
   'menu-cat'(element) {
     const on = homeTab === 'new';
-    m5Set(element.dataset.g);
+    setGroup(element.dataset.g);
     ui.q = '';
     ui.homeEdit = false;
     if (!on) setTab('new');
@@ -864,12 +864,12 @@ const TAPS = {
   },
   async new(element) {
     ui.rematchFrom = null;
-    if (multi() && !ui.roomF && pplPeople().length > 1 && route.screen === 'home' && homeTab !== 'stats') {
+    if (multi() && !ui.roomF && peopleList().length > 1 && route.screen === 'home' && homeTab !== 'stats') {
       ui.pendingNew = element.dataset.k;
       openModal('with');
       return;
     }
-    if (NOSHEET.has(element.dataset.k) && G[element.dataset.k]) {
+    if (NO_SHEET_GAMES.has(element.dataset.k) && G[element.dataset.k]) {
       await G[element.dataset.k].start();
       return;
     }
@@ -903,7 +903,7 @@ const TAPS = {
     }
   },
   async gcol(element) {
-    await gcSet(element.dataset.v);
+    await setGameColor(element.dataset.v);
   },
   close() {
     ui.rematchFrom = null;
@@ -923,10 +923,10 @@ const TAPS = {
   },
   switch() {
     if (practice) {
-      clearTimeout(pracT);
+      clearTimeout(practiceTimer);
       me = other(me);
       ui.g = {};
-      cvDestroy();
+      closeCanvas();
       render();
       {
         const game = cur();
@@ -948,21 +948,21 @@ const TAPS = {
   who(element) {
     if (me && element.dataset.p !== me) {
       closeModal();
-      toast('This phone always plays as ' + nm(me) + '.');
+      toast('This phone always plays as ' + nameHtml(me) + '.');
       return;
     }
     me = element.dataset.p;
     attempt(() => {
       Saved.set('gn2-me', me);
-      const room = PPL.rooms.find(room => room.k === window.FAMILY_ROOM);
+      const room = peopleStore.rooms.find(room => room.k === window.FAMILY_ROOM);
       if (room) {
         room.seat = me;
-        pplSave();
+        savePeople();
       }
     });
     closeModal();
     ui.g = {};
-    cvDestroy();
+    closeCanvas();
     if (route.screen === 'settings') route = { screen: 'home', id: null };
     render();
   },
@@ -972,7 +972,7 @@ const TAPS = {
   },
   async 'myname-save'() {
     if (!me) return;
-    const v = (($('#nme') || {}).value || '').trim().slice(0, 16) || nm(me);
+    const v = (($('#nme') || {}).value || '').trim().slice(0, 16) || nameHtml(me);
     names = { ...names, [me]: v };
     await store.setNames(names);
     closeModal();

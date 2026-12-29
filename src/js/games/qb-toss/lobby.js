@@ -26,11 +26,11 @@ async function liveDone(game, m, state) {
 
 Q.drawLive = function (c, state, t) {
   if (state.live && (state.ph === 'lobby' || state.ph === 'count')) return lobbyDraw(c, state, t);
-  if (isG(state)) {
+  if (isGuest(state)) {
     const net = state.net,
       aim = state.aim,
       sf = state.ufing,
-      r = vRole(state);
+      r = viewRole(state);
     if (r === 'o' && net.aimL && state.ph === 'live' && !state.hoff && !state.car && !state.ball && !state.kr)
       state.aim = net.aimL;
     if (r === 'd' && net.fing) state.ufing = net.fing;
@@ -46,12 +46,12 @@ function lobbyDraw(context, state, t) {
   const geometry = geo(state),
     V = Q.view(state),
     width = V.W;
-  if (!FBUF) FBUF = document.createElement('canvas');
-  if (FBUF.width !== width || FBUF.height !== BH) {
-    FBUF.width = width;
-    FBUF.height = BH;
+  if (!fieldBuffer) fieldBuffer = document.createElement('canvas');
+  if (fieldBuffer.width !== width || fieldBuffer.height !== BH) {
+    fieldBuffer.width = width;
+    fieldBuffer.height = BH;
   }
-  const ctx = FBUF.getContext('2d');
+  const ctx = fieldBuffer.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const net = state.net,
@@ -98,7 +98,7 @@ function lobbyDraw(context, state, t) {
     context.translate(100, 0);
     context.rotate(Math.PI / 2);
   } else context.scale(geometry.k, geometry.k);
-  context.drawImage(FBUF, 0, 0, geometry.W, 100);
+  context.drawImage(fieldBuffer, 0, 0, geometry.W, 100);
   context.restore();
   context.imageSmoothingEnabled = true;
   const hud = document.getElementById('archud');
@@ -114,5 +114,5 @@ function liveBox(game) {
   let rec = '';
   if (L && (width[me] || width[opponent]))
     rec = `<span>Live wins: ${esc(nameOf(me))} ${width[me] || 0} · ${esc(nameOf(opponent))} ${width[opponent] || 0}</span>`;
-  return `<div class="qbbox"><small>Play live together</small><span>Both phones at once. One of you has the ball, the other plays defense.</span>${rec}${`<small style="margin-top:6px">Weather</small><div class="qbsw" style="gap:6px">${['random', 'clear', 'rain', 'night'].map(w => `<button class="${WXK.get().w === w ? 'on' : ''}" style="width:auto;height:auto;border-radius:12px;padding:5px 9px;font:800 .72rem var(--body);background:#fff" data-act="qb-wx" data-w="${w}">${{ random: '🎲', clear: '☀️', rain: '🌧️', snow: '❄️', night: '🌙' }[w]} ${w}</button>`).join('')}</div>`}<small style="margin-top:6px">Your uniform</small>${swatch(UNI.get().p, 'qb-uni')}<button class="btn arcplay" data-act="qb-live">▶ Play live</button></div>`;
+  return `<div class="qbbox"><small>Play live together</small><span>Both phones at once. One of you has the ball, the other plays defense.</span>${rec}${`<small style="margin-top:6px">Weather</small><div class="qbsw" style="gap:6px">${['random', 'clear', 'rain', 'night'].map(w => `<button class="${weatherChoice.get().w === w ? 'on' : ''}" style="width:auto;height:auto;border-radius:12px;padding:5px 9px;font:800 .72rem var(--body);background:#fff" data-act="qb-wx" data-w="${w}">${{ random: '🎲', clear: '☀️', rain: '🌧️', snow: '❄️', night: '🌙' }[w]} ${w}</button>`).join('')}</div>`}<small style="margin-top:6px">Your uniform</small>${swatch(UNI.get().p, 'qb-uni')}<button class="btn arcplay" data-act="qb-live">▶ Play live</button></div>`;
 }

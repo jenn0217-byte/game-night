@@ -1,5 +1,5 @@
 /* smooth winding paths (shared by Sweet Trail and The Game of Life) */
-function crPath(path) {
+function curvePath(path) {
   let d = `M${path[0][0]} ${path[0][1]}`;
   const segs = [];
   for (let i = 0; i < path.length - 1; i++) {
@@ -44,15 +44,15 @@ function crPath(path) {
 }
 
 /* CANDY LAND (real rules: 134 squares, 66-card deck, picture cards, licorice, Rainbow Trail + Gumdrop Pass) */
-const CDL_COL = ['#E8333C', '#8E4CC9', '#F7C52A', '#2F7FDB', '#F48A1F', '#2EA94E'],
-  CDL_NAME = ['Red', 'Purple', 'Yellow', 'Blue', 'Orange', 'Green'];
-const CDL_DARK = ['#A81E25', '#5E2E8C', '#B88C0C', '#1C559E', '#B5600C', '#1C7535'];
-const CDL_N = 134,
-  CDL_W = 360,
-  CDL_ROWS = { classic: [466, 396, 326, 256, 186, 116], modern: [398, 340, 282, 224, 166, 108] };
-let CDL_H = 500;
+const CANDY_SQUARE_COLORS = ['#E8333C', '#8E4CC9', '#F7C52A', '#2F7FDB', '#F48A1F', '#2EA94E'],
+  CANDY_NAME = ['Red', 'Purple', 'Yellow', 'Blue', 'Orange', 'Green'];
+const CANDY_DARK = ['#A81E25', '#5E2E8C', '#B88C0C', '#1C559E', '#B5600C', '#1C7535'];
+const CANDY_SQUARES = 134,
+  CANDY_WIDTH = 360,
+  CANDY_ROWS = { classic: [466, 396, 326, 256, 186, 116], modern: [398, 340, 282, 224, 166, 108] };
+let CANDY_HEIGHT = 500;
 /* pink picture squares, licorice squares, shortcuts (entry square -> exit square, exact landing) */
-const CDL_PIC = {
+const CANDY_PICTURE = {
   9: ['tree', 'Gingerbread Plum Tree'],
   20: ['mint', 'Peppermint Forest'],
   42: ['gum', 'Gumdrop Mountains'],
@@ -60,10 +60,10 @@ const CDL_PIC = {
   92: ['lolly', 'Lollipop Woods'],
   102: ['ice', 'Ice Cream Sea'],
 };
-const CDL_PICK = Object.keys(CDL_PIC).map(Number);
-const CDL_LIC = [48, 86, 121];
-const CDL_SHORT = { 4: [58, 'Rainbow Trail'], 34: [44, 'Gumdrop Pass'] };
-const CDL_PAWN = [
+const CANDY_PICK = Object.keys(CANDY_PICTURE).map(Number);
+const CANDY_LICORICE = [48, 86, 121];
+const CANDY_SHORT = { 4: [58, 'Rainbow Trail'], 34: [44, 'Gumdrop Pass'] };
+const CANDY_PAWN = [
   ['#E23B3B', 'Red'],
   ['#2F7FDB', 'Blue'],
   ['#2EA94E', 'Green'],
@@ -71,11 +71,11 @@ const CDL_PAWN = [
   ['#FF6FB5', 'Pink'],
 ];
 /* colors cycle red, purple, yellow, blue, orange, green over the non-picture squares; the last square is rainbow */
-const CDL_C = (() => {
+const CANDY_COLORS = (() => {
   const c = [];
   let k = 0;
-  for (let i = 0; i < CDL_N; i++) {
-    if (CDL_PIC[i]) {
+  for (let i = 0; i < CANDY_SQUARES; i++) {
+    if (CANDY_PICTURE[i]) {
       c.push(-1);
       continue;
     }
@@ -85,7 +85,7 @@ const CDL_C = (() => {
   return c;
 })();
 /* winding path: six rows joined by U-turns, then up to the castle */
-const cdlMkPath = rows => {
+const makeCandyPath = rows => {
   const left = 52,
     rightNow = 316,
     rad = (rows[0] - rows[1]) / 2,
@@ -140,7 +140,7 @@ const cdlMkPath = rows => {
   };
   return { L, at };
 };
-const CDL_WP = [
+const CANDY_WAYPOINTS = [
   [24, 478],
   [80, 470],
   [140, 446],
@@ -187,7 +187,7 @@ const CDL_WP = [
   [196, 46],
   [158, 50],
 ];
-const cdlMkSpline = points => {
+const makeCandySpline = points => {
   const padded = [points[0], ...points, points[points.length - 1]],
     pts = [];
   const cr = (a, b, c, d, t) => {
@@ -225,37 +225,37 @@ const cdlMkSpline = points => {
   };
   return { L, at };
 };
-let CDL_PATH,
-  CDL_STEP,
-  CDL_SQ,
-  CDL_START,
-  CDL_CASTLE,
-  CDL_GEO = '';
-function cdlGeo(th) {
-  if (CDL_GEO === th) return;
-  CDL_GEO = th;
-  const R = CDL_ROWS[th];
-  CDL_H = th === 'classic' ? 500 : 432;
-  CDL_PATH = th === 'classic' ? cdlMkSpline(CDL_WP) : cdlMkPath(R);
-  CDL_STEP = (CDL_PATH.L - 16) / CDL_N;
-  CDL_SQ = Array.from({ length: CDL_N }, (_, i) => CDL_PATH.at(16 + (i + 0.5) * CDL_STEP));
-  CDL_START = th === 'classic' ? [16, 466] : [18, R[0]];
-  CDL_CASTLE = th === 'classic' ? [120, 78] : [40, 46];
+let CANDY_PATH,
+  CANDY_STEP,
+  CANDY_SQUARE,
+  CANDY_START,
+  CANDY_CASTLE,
+  candyGeometryCache = '';
+function candyGeometry(th) {
+  if (candyGeometryCache === th) return;
+  candyGeometryCache = th;
+  const R = CANDY_ROWS[th];
+  CANDY_HEIGHT = th === 'classic' ? 500 : 432;
+  CANDY_PATH = th === 'classic' ? makeCandySpline(CANDY_WAYPOINTS) : makeCandyPath(R);
+  CANDY_STEP = (CANDY_PATH.L - 16) / CANDY_SQUARES;
+  CANDY_SQUARE = Array.from({ length: CANDY_SQUARES }, (_, i) => CANDY_PATH.at(16 + (i + 0.5) * CANDY_STEP));
+  CANDY_START = th === 'classic' ? [16, 466] : [18, R[0]];
+  CANDY_CASTLE = th === 'classic' ? [120, 78] : [40, 46];
 }
-cdlGeo('classic');
-const cdlXY = i => (i == null || i < 0 ? CDL_START : i >= CDL_N ? CDL_CASTLE : CDL_SQ[i]);
-const f1c = v => (+v).toFixed(1);
-const cdlCtl = a => {
-  if (CDL_GEO === 'classic') return a === 4 ? [70, 372] : [192, 352];
-  const [x0, y0] = CDL_SQ[a],
-    [x1, y1] = CDL_SQ[CDL_SHORT[a][0]];
+candyGeometry('classic');
+const candyPosition = i => (i == null || i < 0 ? CANDY_START : i >= CANDY_SQUARES ? CANDY_CASTLE : CANDY_SQUARE[i]);
+const candyFixed = v => (+v).toFixed(1);
+const splineControls = a => {
+  if (candyGeometryCache === 'classic') return a === 4 ? [70, 372] : [192, 352];
+  const [x0, y0] = CANDY_SQUARE[a],
+    [x1, y1] = CANDY_SQUARE[CANDY_SHORT[a][0]];
   return a === 4 ? [(x0 + x1) / 2 - 34, (y0 + y1) / 2 - 4] : [(x0 + x1) / 2 + 6, (y0 + y1) / 2 - 14];
 };
 /* art */
-function cdlGinger(col, dark) {
+function gingerbreadPawn(col, dark) {
   return `<svg class="cdl-gb" viewBox="0 0 40 46" aria-hidden="true"><ellipse cx="20" cy="43.5" rx="13" ry="2.6" fill="#000" opacity=".22"/><path d="M20 2.5a7.4 7.4 0 0 1 5.2 12.6c3.6.4 8.4 1 11 2.4 2.6 1.6 1.8 5-1.2 5.2l-7.6-.6 1.2 7.2 4.8 9.4c1.4 3-2.2 5.2-4.4 3L20 34.4l-9 7.3c-2.2 2.2-5.8 0-4.4-3l4.8-9.4 1.2-7.2-7.6.6c-3 -.2-3.8-3.6-1.2-5.2 2.6-1.4 7.4-2 11-2.4A7.4 7.4 0 0 1 20 2.5z" fill="${col}" stroke="${dark}" stroke-width="1.4" stroke-linejoin="round"/><path d="M14.6 6.6a7 7 0 0 1 6-3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".55"/><circle cx="17.3" cy="9" r="1.2" fill="#2A1A10"/><circle cx="22.7" cy="9" r="1.2" fill="#2A1A10"/><path d="M17.2 12.2q2.8 2 5.6 0" stroke="#2A1A10" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="20" cy="20.4" r="1.3" fill="#fff"/><circle cx="20" cy="25" r="1.3" fill="#fff"/><path d="M7 18.6q1.2 1.4 2.4 0M30.6 18.6q1.2 1.4 2.4 0M11.2 36.4q1.4 1.4 2.8 0M26 36.4q1.4 1.4 2.8 0" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
 }
-const CDL_ICON = {
+const CANDY_ICON = {
   tree: `<path d="M-1.2 9h2.4V1h-2.4z" fill="#8A5A2E"/><circle cy="-2" r="7.4" fill="#5DBB4A"/><circle cx="-3.6" cy="-3" r="1.7" fill="#8E4CC9"/><circle cx="2.8" cy="-4.4" r="1.7" fill="#8E4CC9"/><circle cx="1.2" cy="1.2" r="1.7" fill="#8E4CC9"/><path d="M-4 6h8" stroke="#D99A55" stroke-width="2.2" stroke-linecap="round"/>`,
   mint: `<path d="M-3 9V-3a4 4 0 0 1 8 0" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M-3 9V-3a4 4 0 0 1 8 0" stroke="#E8333C" stroke-width="3.2" fill="none" stroke-dasharray="2 2" stroke-linecap="butt"/>`,
   gum: `<path d="M-9 8a5 6 0 0 1 9-7a5 6 0 0 1 9 7z" fill="#2EA94E"/><path d="M-6 8a4 7 0 0 1 6-11a4 7 0 0 1 6 11z" fill="#E8333C"/><circle cx="-1.6" cy="-1" r="1.2" fill="#fff" opacity=".7"/>`,
@@ -263,14 +263,14 @@ const CDL_ICON = {
   lolly: `<path d="M0 0v9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cy="-3" r="6.6" fill="#FF5FA2"/><path d="M0-3m-4.4 0a4.4 4.4 0 0 1 8.8 0a2.9 2.9 0 0 1-5.8 0a1.4 1.4 0 0 1 2.8 0" stroke="#fff" stroke-width="1.3" fill="none"/>`,
   ice: `<path d="M-4 1l4 9 4-9z" fill="#E2A24C"/><circle cx="-2.4" cy="-1" r="3.6" fill="#FFC2D9"/><circle cx="2.4" cy="-1.4" r="3.4" fill="#BFE8FF"/><circle cy="-5" r="3.4" fill="#FFF4DE"/><circle cx="1" cy="-8.6" r="1.3" fill="#E8333C"/>`,
 };
-let CDL_ART = {};
-function cdlArt() {
-  if (CDL_ART[CDL_TH]) return CDL_ART[CDL_TH];
-  const MOD = CDL_TH === 'modern';
-  const W = CDL_W,
-    H = CDL_H,
-    pointAt = CDL_PATH.at,
-    S = CDL_STEP,
+let CANDY_ART = {};
+function candyArt() {
+  if (CANDY_ART[candyTheme]) return CANDY_ART[candyTheme];
+  const MOD = candyTheme === 'modern';
+  const W = CANDY_WIDTH,
+    H = CANDY_HEIGHT,
+    pointAt = CANDY_PATH.at,
+    S = CANDY_STEP,
     o = 16;
   const nrm = a => [-Math.sin(a), Math.cos(a)];
   const ang = s => {
@@ -292,14 +292,14 @@ function cdlArt() {
       'M' +
       list
         .concat(items.reverse())
-        .map(p => f1c(p[0]) + ' ' + f1c(p[1]))
+        .map(p => candyFixed(p[0]) + ' ' + candyFixed(p[1]))
         .join('L') +
       'Z'
     );
   };
   let d = `<defs><linearGradient id="cdl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3F1"/><stop offset=".35" stop-color="#D9F5D2"/><stop offset="1" stop-color="#A8E59A"/></linearGradient>
     <filter id="cdl-sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.6" flood-color="#3A2A10" flood-opacity=".28"/></filter>
-    <linearGradient id="cdl-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient><pattern id="cdl-brit" width="7" height="5" patternUnits="userSpaceOnUse"><ellipse cx="2" cy="2" rx="1.4" ry=".9" fill="#B5751D" opacity=".55"/><ellipse cx="5.4" cy="4" rx="1.1" ry=".7" fill="#B5751D" opacity=".45"/></pattern><linearGradient id="cdl-rb" x1="0" y1="0" x2="1" y2="0">${CDL_COL.map((c, i) => `<stop offset="${(i / 5).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
+    <linearGradient id="cdl-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient><pattern id="cdl-brit" width="7" height="5" patternUnits="userSpaceOnUse"><ellipse cx="2" cy="2" rx="1.4" ry=".9" fill="#B5751D" opacity=".55"/><ellipse cx="5.4" cy="4" rx="1.1" ry=".7" fill="#B5751D" opacity=".45"/></pattern><linearGradient id="cdl-rb" x1="0" y1="0" x2="1" y2="0">${CANDY_SQUARE_COLORS.map((c, i) => `<stop offset="${(i / 5).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
   /* landscape: soft hills, sprinkles, a candy river */
   let bg = `<rect width="${W}" height="${H}" rx="14" fill="url(#cdl-sky)"/>${
     MOD
@@ -353,7 +353,7 @@ function cdlArt() {
       ]
   ).forEach(
     ([x, y, rx, ry, c]) =>
-      (bg += `<ellipse cx="${x}" cy="${MOD ? y : cdlYmap(y)}" rx="${rx}" ry="${ry}" fill="${c}"/>`),
+      (bg += `<ellipse cx="${x}" cy="${MOD ? y : candyMapY(y)}" rx="${rx}" ry="${ry}" fill="${c}"/>`),
   );
   let seed = 7;
   const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
@@ -361,289 +361,292 @@ function cdlArt() {
     const x = 10 + random() * (W - 20),
       y = 40 + random() * (H - 60),
       c = ['#FF5FA2', '#FFFFFF', '#F7C52A', '#8E4CC9', '#2F7FDB'][i % 5];
-    bg += `<rect x="${f1c(x)}" y="${f1c(y)}" width="3.6" height="1.2" rx=".6" fill="${c}" opacity=".55" transform="rotate(${Math.round(random() * 180)} ${f1c(x)} ${f1c(y)})"/>`;
+    bg += `<rect x="${candyFixed(x)}" y="${candyFixed(y)}" width="3.6" height="1.2" rx=".6" fill="${c}" opacity=".55" transform="rotate(${Math.round(random() * 180)} ${candyFixed(x)} ${candyFixed(y)})"/>`;
   }
   const scenery = MOD
-    ? cdlSceneryModern()
+    ? candySceneryModern()
     : (() => {
-        CDL_YM = y => y;
+        candyHeightMap = y => y;
         try {
-          return cdlSceneryC();
+          return candySceneryClassic();
         } finally {
-          CDL_YM = null;
+          candyHeightMap = null;
         }
       })();
   /* shortcuts: a rainbow bridge and gumdrop stepping stones */
   const sc = (a, b) => {
-    const [x0, y0] = CDL_SQ[a],
-      [x1, y1] = CDL_SQ[b];
+    const [x0, y0] = CANDY_SQUARE[a],
+      [x1, y1] = CANDY_SQUARE[b];
     return [x0, y0, x1, y1];
   };
   let cut = '';
   {
     const [x0, y0, x1, y1] = sc(4, 58),
-      [cx, cy] = cdlCtl(4);
-    const P = `M${f1c(x0)} ${f1c(y0)}Q${f1c(cx)} ${f1c(cy)} ${f1c(x1)} ${f1c(y1)}`;
-    cut += `<path d="${P}" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" filter="url(#cdl-sh)"/>${CDL_COL.map((c, i) => `<path d="${P}" stroke="${c}" stroke-width="2.1" fill="none" transform="translate(${(i - 2.5) * 1.9},${(i - 2.5) * 0.6})" stroke-linecap="round"/>`).join('')}`;
+      [cx, cy] = splineControls(4);
+    const P = `M${candyFixed(x0)} ${candyFixed(y0)}Q${candyFixed(cx)} ${candyFixed(cy)} ${candyFixed(x1)} ${candyFixed(y1)}`;
+    cut += `<path d="${P}" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" filter="url(#cdl-sh)"/>${CANDY_SQUARE_COLORS.map((c, i) => `<path d="${P}" stroke="${c}" stroke-width="2.1" fill="none" transform="translate(${(i - 2.5) * 1.9},${(i - 2.5) * 0.6})" stroke-linecap="round"/>`).join('')}`;
   }
   {
     const [x0, y0, x1, y1] = sc(34, 44);
-    const [cx, cy] = cdlCtl(34);
+    const [cx, cy] = splineControls(34);
     for (let j = 1; j < 8; j++) {
       const t = j / 8,
         x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1,
         y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
       cut += MOD
-        ? `<circle cx="${f1c(x)}" cy="${f1c(y)}" r="5" fill="${['#FFB3D9', '#A9D8FF', '#D3B8FF'][j % 3]}" stroke="#fff" stroke-width=".8" filter="url(#cdl-sh)"/><circle cx="${f1c(x - 1.6)}" cy="${f1c(y - 1.6)}" r="1.4" fill="#fff" opacity=".6"/>`
-        : `<path d="M${f1c(x - 5.5)} ${f1c(y + 4)}a5.5 6.4 0 0 1 11 0z" fill="${CDL_COL[j % 6]}" stroke="#fff" stroke-width=".8" filter="url(#cdl-sh)"/>`;
+        ? `<circle cx="${candyFixed(x)}" cy="${candyFixed(y)}" r="5" fill="${['#FFB3D9', '#A9D8FF', '#D3B8FF'][j % 3]}" stroke="#fff" stroke-width=".8" filter="url(#cdl-sh)"/><circle cx="${candyFixed(x - 1.6)}" cy="${candyFixed(y - 1.6)}" r="1.4" fill="#fff" opacity=".6"/>`
+        : `<path d="M${candyFixed(x - 5.5)} ${candyFixed(y + 4)}a5.5 6.4 0 0 1 11 0z" fill="${CANDY_SQUARE_COLORS[j % 6]}" stroke="#fff" stroke-width=".8" filter="url(#cdl-sh)"/>`;
     }
   }
   /* track: white candy border, then each colored square */
   let track = `<path d="${(() => {
     let p = '';
-    for (let s = 0; s <= CDL_PATH.L; s += 1.5) {
+    for (let s = 0; s <= CANDY_PATH.L; s += 1.5) {
       const [x, y] = pointAt(s);
-      p += (p ? 'L' : 'M') + f1c(x) + ' ' + f1c(y);
+      p += (p ? 'L' : 'M') + candyFixed(x) + ' ' + candyFixed(y);
     }
     return p;
   })()}" stroke="#fff" stroke-width="${MOD ? 21 : 24}" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#cdl-sh)"/>`;
   {
     let bd = '';
-    for (let ss = o + 2; ss < CDL_PATH.L - 2; ss += 3.6) {
+    for (let ss = o + 2; ss < CANDY_PATH.L - 2; ss += 3.6) {
       const [x, y] = pointAt(ss),
         [nx, ny] = nrm(ang(ss));
-      bd += `<circle cx="${f1c(x + nx * (MOD ? 9.6 : 11.1))}" cy="${f1c(y + ny * (MOD ? 9.6 : 11.1))}" r="1.25"/><circle cx="${f1c(x - nx * (MOD ? 9.6 : 11.1))}" cy="${f1c(y - ny * (MOD ? 9.6 : 11.1))}" r="1.25"/>`;
+      bd += `<circle cx="${candyFixed(x + nx * (MOD ? 9.6 : 11.1))}" cy="${candyFixed(y + ny * (MOD ? 9.6 : 11.1))}" r="1.25"/><circle cx="${candyFixed(x - nx * (MOD ? 9.6 : 11.1))}" cy="${candyFixed(y - ny * (MOD ? 9.6 : 11.1))}" r="1.25"/>`;
     }
     track += `<g fill="#fff" stroke="#F2B8D4" stroke-width=".35">${bd}</g>`;
   }
-  for (let i = 0; i < CDL_N; i++) {
-    const c = CDL_C[i],
-      pic = CDL_PIC[i],
-      lic = CDL_LIC.includes(i);
-    const fill = c === 6 ? 'url(#cdl-rb)' : pic ? '#FF8DC1' : CDL_COL[c];
+  for (let i = 0; i < CANDY_SQUARES; i++) {
+    const c = CANDY_COLORS[i],
+      pic = CANDY_PICTURE[i],
+      lic = CANDY_LICORICE.includes(i);
+    const fill = c === 6 ? 'url(#cdl-rb)' : pic ? '#FF8DC1' : CANDY_SQUARE_COLORS[c];
     track += `<path d="${quad(i * S + 0.55, (i + 1) * S - 0.55, MOD ? 8.2 : 9.8)}" fill="${fill}"/><path d="${quad(i * S + 0.55, (i + 1) * S - 0.55, MOD ? 8.2 : 9.8)}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".5"/>`;
-    const [x, y] = CDL_SQ[i];
+    const [x, y] = CANDY_SQUARE[i];
     if (pic) {
-      const a = !MOD && CDL_PICART[pic[0]],
+      const a = !MOD && CANDY_PICTURE_ART[pic[0]],
         u = a && (window.GameArt || {})[a[0]];
       track += u
-        ? `<image href="${u}" x="${f1c(x - 8)}" y="${f1c(y - 8 * a[1])}" width="16" height="${f1c(16 * a[1])}"/>`
-        : `<g transform="translate(${f1c(x)},${f1c(y)}) scale(.62)">${CDL_ICON[pic[0]]}</g>`;
+        ? `<image href="${u}" x="${candyFixed(x - 8)}" y="${candyFixed(y - 8 * a[1])}" width="16" height="${candyFixed(16 * a[1])}"/>`
+        : `<g transform="translate(${candyFixed(x)},${candyFixed(y)}) scale(.62)">${CANDY_ICON[pic[0]]}</g>`;
     }
-    if (CDL_RUSH.includes(i))
-      track += `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="6.4" fill="#fff" opacity=".55"/><path d="M0-5.6l1.5 3.6 3.9.3-3 2.5.9 3.8L0 2.6l-3.3 2 .9-3.8-3-2.5 3.9-.3z" fill="#F7C52A" stroke="#fff" stroke-width=".7"/></g>`;
-    if (i === CDL_N - 1)
-      track += `<g transform="translate(${f1c(x)},${f1c(y)})"><path d="M-4.4 2.6l-1-5 2.6 2 2.8-3.6 2.8 3.6 2.6-2-1 5z" fill="#F7C52A" stroke="#fff" stroke-width=".6"/></g>`;
+    if (CANDY_RUSH.includes(i))
+      track += `<g transform="translate(${candyFixed(x)},${candyFixed(y)})"><circle r="6.4" fill="#fff" opacity=".55"/><path d="M0-5.6l1.5 3.6 3.9.3-3 2.5.9 3.8L0 2.6l-3.3 2 .9-3.8-3-2.5 3.9-.3z" fill="#F7C52A" stroke="#fff" stroke-width=".7"/></g>`;
+    if (i === CANDY_SQUARES - 1)
+      track += `<g transform="translate(${candyFixed(x)},${candyFixed(y)})"><path d="M-4.4 2.6l-1-5 2.6 2 2.8-3.6 2.8 3.6 2.6-2-1 5z" fill="#F7C52A" stroke="#fff" stroke-width=".6"/></g>`;
     if (lic)
       track += MOD
-        ? `<g transform="translate(${f1c(x)},${f1c(y)}) scale(.6)">${CDL_ICON.gumspot}</g>`
-        : `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="5.4" fill="#1A1416"/><path d="M-3.4-2.4q3.4 1.6 6.8 0M-3.4 0q3.4 1.6 6.8 0M-3.4 2.4q3.4 1.6 6.8 0" stroke="#5A4A50" stroke-width=".9" fill="none"/></g>`;
-    if (CDL_SHORT[i] || Object.values(CDL_SHORT).some(v => v[0] === i))
-      track += `<circle cx="${f1c(x)}" cy="${f1c(y)}" r="2.2" fill="#fff"/>`;
+        ? `<g transform="translate(${candyFixed(x)},${candyFixed(y)}) scale(.6)">${CANDY_ICON.gumspot}</g>`
+        : `<g transform="translate(${candyFixed(x)},${candyFixed(y)})"><circle r="5.4" fill="#1A1416"/><path d="M-3.4-2.4q3.4 1.6 6.8 0M-3.4 0q3.4 1.6 6.8 0M-3.4 2.4q3.4 1.6 6.8 0" stroke="#5A4A50" stroke-width=".9" fill="none"/></g>`;
+    if (CANDY_SHORT[i] || Object.values(CANDY_SHORT).some(v => v[0] === i))
+      track += `<circle cx="${candyFixed(x)}" cy="${candyFixed(y)}" r="2.2" fill="#fff"/>`;
   }
   /* start gate and the Candy Castle */
-  const start = `<g transform="translate(${CDL_START[0]},${CDL_START[1]})" filter="url(#cdl-sh)"><path d="M-12-30v39M12-30v39" stroke="#fff" stroke-width="3"/><path d="M-12-30v39M12-30v39" stroke="#E8333C" stroke-width="3" stroke-dasharray="2.4 2.4"/><rect x="-17" y="-40" width="34" height="12" rx="6" fill="#fff" stroke="#E8333C" stroke-width="1.2"/><text y="-31" text-anchor="middle" font-size="7.4" font-weight="900" font-family="Nunito,sans-serif" fill="#E8333C" letter-spacing=".4">START</text></g>`;
+  const start = `<g transform="translate(${CANDY_START[0]},${CANDY_START[1]})" filter="url(#cdl-sh)"><path d="M-12-30v39M12-30v39" stroke="#fff" stroke-width="3"/><path d="M-12-30v39M12-30v39" stroke="#E8333C" stroke-width="3" stroke-dasharray="2.4 2.4"/><rect x="-17" y="-40" width="34" height="12" rx="6" fill="#fff" stroke="#E8333C" stroke-width="1.2"/><text y="-31" text-anchor="middle" font-size="7.4" font-weight="900" font-family="Nunito,sans-serif" fill="#E8333C" letter-spacing=".4">START</text></g>`;
   const castle =
     !MOD && (window.GameArt || {}).cl_castle
       ? ''
-      : cdlImg('cl_castle', CDL_CASTLE[0] + 14, CDL_CASTLE[1] + 44, 104, 1) || cdlCastle();
+      : candySceneryImage('cl_castle', CANDY_CASTLE[0] + 14, CANDY_CASTLE[1] + 44, 104, 1) || candyCastle();
   const title = `<g transform="translate(232,40)"><text text-anchor="middle" font-family="'Fredoka',Nunito,sans-serif" font-weight="800" font-size="27" fill="#fff" stroke="#E8333C" stroke-width="6" paint-order="stroke" letter-spacing="1">Candy Land</text><text text-anchor="middle" y="15" font-family="Nunito,sans-serif" font-weight="900" font-size="7" fill="#8E4CC9" letter-spacing="2">Find the Candy Castle</text></g>`;
-  CDL_ART[CDL_TH] =
-    d.replace('</defs>', CDL_DEFS2 + CDL_OL + '</defs>') +
+  CANDY_ART[candyTheme] =
+    d.replace('</defs>', CANDY_SCENERY_DEFS + CANDY_OUTLINE + '</defs>') +
     bg +
-    (CDL_TH === 'classic' && (window.GameArt || {}).cl_castle ? '' : title) +
+    (candyTheme === 'classic' && (window.GameArt || {}).cl_castle ? '' : title) +
     scenery +
     cut +
     track +
-    CDL_LABELS +
+    CANDY_LABELS +
     start +
     castle;
-  return CDL_ART[CDL_TH];
+  return CANDY_ART[candyTheme];
 }
 /* deck: 48 single colors, 12 doubles, 6 picture cards, shuffled and stored in the game */
-function cdlDeck() {
+function candyDeck() {
   const d = [];
   for (let c = 0; c < 6; c++) {
     for (let k = 0; k < 8; k++) d.push('c' + c);
     for (let k = 0; k < 2; k++) d.push('d' + c);
   }
-  CDL_PICK.forEach(i => d.push('p' + i));
+  CANDY_PICK.forEach(i => d.push('p' + i));
   d.push('w');
   return shuffle(d);
 }
-const CDL_PICART = {
+const CANDY_PICTURE_ART = {
   mint: ['cl_canes', 0.936],
   gum: ['cl_mts', 0.904],
   nut: ['cl_house', 0.943],
   lolly: ['cl_lolli', 1.013],
 };
-const cdlPicImg = (k, w) => {
-  const a = CDL_PICART[k],
+const candyCardPicture = (k, w) => {
+  const a = CANDY_PICTURE_ART[k],
     u = a && (window.GameArt || {})[a[0]];
   if (u) return `<img src="${u}" alt="" style="width:${w};height:auto;display:block">`;
   const v = {
-    tree: ['-26 -42 52 62', () => CDL_SCN.plumTree()],
+    tree: ['-26 -42 52 62', () => CANDY_SCENERY.plumTree()],
     ice: [
       '-54 -50 108 68',
-      () => CDL_SCN.iceSea() + '<g transform="translate(0,-22) scale(1.9)">' + CDL_ICON.ice + '</g>',
+      () => CANDY_SCENERY.iceSea() + '<g transform="translate(0,-22) scale(1.9)">' + CANDY_ICON.ice + '</g>',
     ],
   }[k];
   return v
     ? `<svg viewBox="${v[0]}" style="width:${w};height:auto;display:block;overflow:visible" aria-hidden="true">${v[1]()}</svg>`
     : null;
 };
-function cdlCard(code, big) {
+function candyCard(code, big) {
   if (!code) return `<span class="cdl-card back"><i></i></span>`;
   const t = code[0],
     v = +code.slice(1);
   if (t === 'w')
-    return `<span class="cdl-card pic swap${big ? ' big' : ''}"><svg viewBox="-12 -13 24 26" aria-hidden="true">${CDL_ICON.swap}</svg><small>Sweet Swap</small></span>`;
+    return `<span class="cdl-card pic swap${big ? ' big' : ''}"><svg viewBox="-12 -13 24 26" aria-hidden="true">${CANDY_ICON.swap}</svg><small>Sweet Swap</small></span>`;
   if (t === 'p') {
-    const p = CDL_PIC[v],
-      im = CDL_TH === 'classic' && cdlPicImg(p[0], big ? '82%' : '86%');
-    return `<span class="cdl-card pic${big ? ' big' : ''}">${im || `<svg viewBox="-12 -13 24 26" aria-hidden="true">${CDL_ICON[p[0]]}</svg>`}<small>${p[1]}</small></span>`;
+    const p = CANDY_PICTURE[v],
+      im = candyTheme === 'classic' && candyCardPicture(p[0], big ? '82%' : '86%');
+    return `<span class="cdl-card pic${big ? ' big' : ''}">${im || `<svg viewBox="-12 -13 24 26" aria-hidden="true">${CANDY_ICON[p[0]]}</svg>`}<small>${p[1]}</small></span>`;
   }
-  return `<span class="cdl-card${big ? ' big' : ''}" style="--c:${CDL_COL[v]};--k:${CDL_DARK[v]}"><span class="cdl-sw${t === 'd' ? ' two' : ''}"><i></i>${t === 'd' ? '<i></i>' : ''}</span><small>${t === 'd' ? 'Double ' + CDL_NAME[v] : CDL_NAME[v]}</small></span>`;
+  return `<span class="cdl-card${big ? ' big' : ''}" style="--c:${CANDY_SQUARE_COLORS[v]};--k:${CANDY_DARK[v]}"><span class="cdl-sw${t === 'd' ? ' two' : ''}"><i></i>${t === 'd' ? '<i></i>' : ''}</span><small>${t === 'd' ? 'Double ' + CANDY_NAME[v] : CANDY_NAME[v]}</small></span>`;
 }
-const cdlCardName = code => {
+const candyCardName = code => {
   const t = code[0],
     v = +code.slice(1);
   return t === 'w'
     ? 'Sweet Swap'
     : t === 'p'
-      ? CDL_PIC[v][1]
-      : (t === 'd' ? 'double ' : '') + CDL_NAME[v].toLowerCase();
+      ? CANDY_PICTURE[v][1]
+      : (t === 'd' ? 'double ' : '') + CANDY_NAME[v].toLowerCase();
 };
 /* move: next square of that color (twice for a double); no more of that color ahead means you reach the castle */
-function cdlNext(p, c) {
+function candyNext(p, c) {
   let q = p + 1;
-  while (q < CDL_N && CDL_C[q] !== c) q++;
-  return q < CDL_N ? q : null;
+  while (q < CANDY_SQUARES && CANDY_COLORS[q] !== c) q++;
+  return q < CANDY_SQUARES ? q : null;
 }
-function cdlMove(pos, code) {
+function candyMove(pos, code) {
   const t = code[0],
     v = +code.slice(1);
   if (t === 'p') return v;
   let p = pos;
   for (let k = 0; k < (t === 'd' ? 2 : 1); k++) {
-    const q = cdlNext(p, v);
-    if (q == null) return CDL_N - 1; // no more squares of this color: the last, rainbow square takes every color
+    const q = candyNext(p, v);
+    if (q == null) return CANDY_SQUARES - 1; // no more squares of this color: the last, rainbow square takes every color
     p = q;
   }
   return p;
 }
-const cdlFdU = game => {
+const candyFirstDrawOpen = game => {
   if (!game || !game.fd || game.status !== 'active' || ui.g.fdSeen || (game.drawN || 0) > 1) return false;
   if (Saved.get('gn-cdl-fd-' + game.id + '-' + me)) return false;
   return true;
 };
-const CDL_RUSH = [27, 76, 112];
-const cdlGumG = (game, from) => {
-  const s0 = cdlGum(from);
+const CANDY_RUSH = [27, 76, 112];
+const candyGumPath = (game, from) => {
+  const s0 = stuckColorAt(from);
   if (s0 != null) return s0;
-  return game && game.traps && game.traps[from] != null && from >= 0 && from < CDL_N ? CDL_C[from] : null;
+  return game && game.traps && game.traps[from] != null && from >= 0 && from < CANDY_SQUARES
+    ? CANDY_COLORS[from]
+    : null;
 };
-function cdlTrapSpots(game) {
+function candyTrapSpots(game) {
   const opp = other(me),
     pos = game.pos || {},
     o = pos[opp] ?? -1,
     mine = pos[me] ?? -1,
-    bad = new Set([4, 58, 34, 44, CDL_N - 1, ...CDL_LIC, ...CDL_RUSH]);
+    bad = new Set([4, 58, 34, 44, CANDY_SQUARES - 1, ...CANDY_LICORICE, ...CANDY_RUSH]);
   const out = [];
-  for (let i = Math.max(0, o + 1); i <= Math.min(CDL_N - 2, o + 20); i++) {
-    if (CDL_PIC[i] || bad.has(i) || i === mine || (game.traps && game.traps[i] != null)) continue;
+  for (let i = Math.max(0, o + 1); i <= Math.min(CANDY_SQUARES - 2, o + 20); i++) {
+    if (CANDY_PICTURE[i] || bad.has(i) || i === mine || (game.traps && game.traps[i] != null)) continue;
     out.push(i);
   }
   return out;
 }
-const cdlGum = from => (from != null && from >= 0 && from < CDL_N && CDL_LIC.includes(from) ? CDL_C[from] : null);
-function cdlFirstDraw() {
+const stuckColorAt = from =>
+  from != null && from >= 0 && from < CANDY_SQUARES && CANDY_LICORICE.includes(from) ? CANDY_COLORS[from] : null;
+function candyFirstDraw() {
   for (let n = 0; n < 50; n++) {
-    const d = shuffle(cdlDeck().filter(c => c !== 'w'));
+    const d = shuffle(candyDeck().filter(c => c !== 'w'));
     const a = d[0],
       b = d[1],
-      va = cdlMove(-1, a),
-      vb = cdlMove(-1, b);
+      va = candyMove(-1, a),
+      vb = candyMove(-1, b);
     if (va !== vb) return { p1: a, p2: b, first: va > vb ? 'p1' : 'p2' };
   }
   return { p1: 'c0', p2: 'c1', first: 'p2' };
 }
 /* traps and trap-placing glow drawn over the cached board */
-function cdlDyn(game) {
+function candyPawnArt(game) {
   let art = '';
   Object.keys(game.traps || {}).forEach(k => {
     const trap = game.traps[k];
     if (trap == null) return;
-    const [x, y] = CDL_SQ[+k];
-    art += `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="7.6" fill="none" stroke="${PCOL[trap]}" stroke-width="1.6"/><g transform="scale(.66)">${CDL_ICON.gumspot}</g></g>`;
+    const [x, y] = CANDY_SQUARE[+k];
+    art += `<g transform="translate(${candyFixed(x)},${candyFixed(y)})"><circle r="7.6" fill="none" stroke="${PLAYER_COLORS[trap]}" stroke-width="1.6"/><g transform="scale(.66)">${CANDY_ICON.gumspot}</g></g>`;
   });
   if (ui.g.place && game.turn === me)
-    cdlTrapSpots(game).forEach(i => {
-      const [x, y] = CDL_SQ[i];
-      art += `<circle class="cdl-cand" cx="${f1c(x)}" cy="${f1c(y)}" r="7.4"/>`;
+    candyTrapSpots(game).forEach(i => {
+      const [x, y] = CANDY_SQUARE[i];
+      art += `<circle class="cdl-cand" cx="${candyFixed(x)}" cy="${candyFixed(y)}" r="7.4"/>`;
     });
   return art;
 }
 /* motion */
-let CDL_ANIM = {},
-  CDL_BUSY = 0;
-const CDL_HOP = 300;
-function cdlK() {
+let candyMotion = {},
+  candyIsBusy = 0;
+const CANDY_HOP_MS = 300;
+function candyBoardScale() {
   const element = document.querySelector('.gp-cdl svg.cdl-b');
   if (!element) return null;
   const rect = element.getBoundingClientRect(),
     bounds = element.parentElement.getBoundingClientRect();
-  return { k: rect.width / CDL_W, ox: rect.left - bounds.left, oy: rect.top - bounds.top };
+  return { k: rect.width / CANDY_WIDTH, ox: rect.left - bounds.left, oy: rect.top - bounds.top };
 }
-function cdlFit() {
+function fitCandyBoard() {
   const mid = document.querySelector('.gp-cdl .gp-mid'),
     element = mid && mid.querySelector('.cdl-bw');
   if (!element) return;
   const rect = mid.getBoundingClientRect();
-  const k = Math.min((rect.width - 6) / CDL_W, (rect.height - 4) / CDL_H);
-  element.style.width = Math.floor(CDL_W * k) + 'px';
-  element.style.height = Math.floor(CDL_H * k) + 'px';
+  const k = Math.min((rect.width - 6) / CANDY_WIDTH, (rect.height - 4) / CANDY_HEIGHT);
+  element.style.width = Math.floor(CANDY_WIDTH * k) + 'px';
+  element.style.height = Math.floor(CANDY_HEIGHT * k) + 'px';
 }
-function cdlSet(opponent, x, y, lift, extra) {
+function setCandyPawn(opponent, x, y, lift, extra) {
   const element = document.getElementById('cdl-pw-' + opponent),
-    board = cdlK();
+    board = candyBoardScale();
   if (!element || !board) return;
   element.style.transform = `translate(${(board.ox + x * board.k).toFixed(1)}px,${(board.oy + y * board.k).toFixed(1)}px) translate(-50%,-82%)${lift ? ` translateY(${(-lift).toFixed(1)}px)` : ''}${extra || ''}`;
 }
-function cdlSpot(game, p) {
+function candySpot(game, p) {
   const pos = game.pos || {},
     a = pos[p],
     opponent = other(p),
-    [x, y] = cdlXY(a);
+    [x, y] = candyPosition(a);
   const share = a != null && a === pos[opponent];
   return share ? [x + (p === 'p1' ? -5 : 5), y] : [x, y];
 }
-function cdlPlace(game) {
+function placeCandyPawns(game) {
   P.forEach(p => {
-    const [x, y] = cdlSpot(game, p);
-    cdlSet(p, x, y);
+    const [x, y] = candySpot(game, p);
+    setCandyPawn(p, x, y);
   });
 }
 /*
  * timeline for one draw: card flips up and stays readable, then the pawn hops square by square (or
  * glides for picture cards, climbs for shortcuts)
  */
-function cdlPlan(move) {
+function planCandyMove(move) {
   const pts = [],
     a = move.from == null ? -1 : move.from,
     b = move.to;
-  let per = CDL_HOP / animationSpeed(),
+  let per = CANDY_HOP_MS / animationSpeed(),
     kind = 'hop';
-  if (move.still || move.over || move.swap) return { pts: [cdlXY(a)], per, kind };
+  if (move.still || move.over || move.swap) return { pts: [candyPosition(a)], per, kind };
   if (move.card[0] === 'p') {
     kind = 'glide';
     const dir = b >= a ? 1 : -1;
-    for (let i = a; i !== b + dir; i += dir) pts.push(cdlXY(i));
+    for (let i = a; i !== b + dir; i += dir) pts.push(candyPosition(i));
     per = Math.max(45, Math.min(110, 2600 / Math.max(1, pts.length)));
   } else {
     const end = move.via != null ? move.via : b;
-    for (let i = a; i <= Math.min(end, CDL_N); i++) pts.push(cdlXY(i));
-    if (b >= CDL_N && end < CDL_N) pts.push(CDL_CASTLE);
+    for (let i = a; i <= Math.min(end, CANDY_SQUARES); i++) pts.push(candyPosition(i));
+    if (b >= CANDY_SQUARES && end < CANDY_SQUARES) pts.push(CANDY_CASTLE);
   }
   return { pts, per, kind };
 }
@@ -768,11 +771,11 @@ function cdlPlan(move) {
     `;
   document.head.appendChild(style);
 })();
-function cdlRun(game, run) {
+function runCandyMove(game, run) {
   const move = run.mv,
     seat = move.by,
     opponent = other(seat);
-  const plan = cdlPlan(move);
+  const plan = planCandyMove(move);
   const CARD = move.card ? 1700 : 0;
   const startTime = run.t0 + CARD,
     hops = Math.max(0, plan.pts.length - 1),
@@ -781,22 +784,22 @@ function cdlRun(game, run) {
     T2 = cut ? T1 + 1100 : T1,
     END = T2 + 250;
   run.end = END;
-  CDL_BUSY = Math.max(CDL_BUSY, END + (move.lic ? 1400 : 0));
+  candyIsBusy = Math.max(candyIsBusy, END + (move.lic ? 1400 : 0));
   if (!move.still && !move.over && !move.swap && move.to != null && performance.now() < END) {
     const element = document.querySelector('.gp-cdl svg.cdl-b'),
-      board = cdlK();
+      board = candyBoardScale();
     if (element && board) {
-      const [dx, dy] = cdlXY(move.to),
+      const [dx, dy] = candyPosition(move.to),
         box = document.createElement('i');
       box.className = 'cdl-dest' + (move.to < (move.from ?? -1) ? ' back' : '');
       box.style.left = (board.ox + dx * board.k).toFixed(1) + 'px';
       box.style.top = (board.oy + dy * board.k).toFixed(1) + 'px';
       element.parentElement.appendChild(box);
       setTimeout(() => box.remove(), Math.max(500, END - performance.now() + 300));
-      const win = move.to >= CDL_N;
+      const win = move.to >= CANDY_SQUARES;
       setTimeout(
         () => {
-          const board = cdlK(),
+          const board = candyBoardScale(),
             sv2 = document.querySelector('.gp-cdl svg.cdl-b');
           if (!board || !sv2) return;
           const bursts = win
@@ -832,15 +835,15 @@ function cdlRun(game, run) {
     }
   }
   {
-    const [ox, oy] = cdlSpot(game, opponent);
-    cdlSet(opponent, ox, oy);
+    const [ox, oy] = candySpot(game, opponent);
+    setCandyPawn(opponent, ox, oy);
   }
   const io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
   let cutPts = null;
   if (cut) {
-    const [x0, y0] = cdlXY(move.via),
-      [x1, y1] = cdlXY(move.to);
-    const [cx, cy] = cdlCtl(move.via);
+    const [x0, y0] = candyPosition(move.via),
+      [x1, y1] = candyPosition(move.to);
+    const [cx, cy] = splineControls(move.via);
     cutPts = t => [
       (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1,
       (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1,
@@ -849,20 +852,20 @@ function cdlRun(game, run) {
   if (move.swap) {
     const SW = 1300;
     run.end = startTime + SW + 250;
-    CDL_BUSY = Math.max(CDL_BUSY, run.end);
-    const [ax, ay] = cdlXY(move.from),
-      [bx, by] = cdlXY(move.to);
+    candyIsBusy = Math.max(candyIsBusy, run.end);
+    const [ax, ay] = candyPosition(move.from),
+      [bx, by] = candyPosition(move.to);
     const sw = t => {
       const u = t < startTime ? 0 : Math.min(1, (t - startTime) / SW),
         e = io(u),
         arc = Math.sin(u * Math.PI) * 26;
-      cdlSet(seat, ax + (bx - ax) * e, ay + (by - ay) * e - arc, arc * 0.4, u > 0 && u < 1 ? ' scale(1.12)' : '');
-      cdlSet(opponent, bx + (ax - bx) * e, by + (ay - by) * e + arc * 0.3, arc * 0.2, '');
+      setCandyPawn(seat, ax + (bx - ax) * e, ay + (by - ay) * e - arc, arc * 0.4, u > 0 && u < 1 ? ' scale(1.12)' : '');
+      setCandyPawn(opponent, bx + (ax - bx) * e, by + (ay - by) * e + arc * 0.3, arc * 0.2, '');
       if (t < run.end) requestAnimationFrame(sw);
       else {
         run.done = true;
-        cdlPlace(game);
-        cdlLand(game, move);
+        placeCandyPawns(game);
+        candyLand(game, move);
       }
     };
     requestAnimationFrame(sw);
@@ -876,7 +879,7 @@ function cdlRun(game, run) {
         y,
         lift = 0;
       if (t < startTime || !plan.pts.length) {
-        [x, y] = plan.pts[0] || cdlXY(move.from);
+        [x, y] = plan.pts[0] || candyPosition(move.from);
       } else if (t < T1) {
         const s = (t - startTime) / plan.per,
           k = Math.min(hops - 1, Math.floor(s)),
@@ -902,14 +905,14 @@ function cdlRun(game, run) {
           setTimeout(() => element.classList.remove('cdlrbw'), 1300);
         }
       } else {
-        [x, y] = cdlSpot(game, seat);
+        [x, y] = candySpot(game, seat);
       }
-      cdlSet(seat, x, y, lift, lift ? ' scale(1.08)' : '');
+      setCandyPawn(seat, x, y, lift, lift ? ' scale(1.08)' : '');
       if (t < END) requestAnimationFrame(tick);
       else {
         run.done = true;
-        cdlPlace(game);
-        cdlLand(game, move);
+        placeCandyPawns(game);
+        candyLand(game, move);
       }
     };
     requestAnimationFrame(tick);
@@ -923,22 +926,22 @@ function cdlRun(game, run) {
         const box = document.createElement('div');
         box.className = 'cdl-show';
         box.style.setProperty('--t', `-${Math.round(el)}ms`);
-        box.innerHTML = `<div class="cdl-flip">${cdlCard(null)}${cdlCard(move.card, 1)}</div><b>${seat === me ? 'You' : esc(nameOf(seat))} drew ${cdlCardName(move.card)}</b>`;
+        box.innerHTML = `<div class="cdl-flip">${candyCard(null)}${candyCard(move.card, 1)}</div><b>${seat === me ? 'You' : esc(nameOf(seat))} drew ${candyCardName(move.card)}</b>`;
         element.appendChild(box);
         setTimeout(() => box.remove(), CARD - el);
       }
     }
   }
 }
-function cdlLand(game, move) {
+function candyLand(game, move) {
   const element = document.querySelector('.gp-cdl .gp-mid');
   if (!element) return;
   sparkleOver(document.getElementById('cdl-pw-' + move.by), 12);
   playEffect('pop');
-  if (game.status === 'done' && move.to >= CDL_N) {
+  if (game.status === 'done' && move.to >= CANDY_SQUARES) {
     const c = document.getElementById('cdl-cap');
     if (c) c.classList.add('show');
-    cdlConfetti(element);
+    candyConfetti(element);
     return;
   }
   let txt = null,
@@ -956,7 +959,7 @@ function cdlLand(game, move) {
     txt = 'Sweet Swap! You traded places';
     cls = 'cut';
   } else if (move.still) {
-    txt = `Still stuck! Need ${CDL_NAME[move.need].toLowerCase()}`;
+    txt = `Still stuck! Need ${CANDY_NAME[move.need].toLowerCase()}`;
     cls = 'lic gumc';
   } else if (move.over) {
     txt = 'Too far! Stay put';
@@ -965,14 +968,16 @@ function cdlLand(game, move) {
     txt = 'Free from the gum!';
     cls = 'cut';
   } else if (move.via != null) {
-    txt = CDL_SHORT[move.via][1] + '!';
+    txt = CANDY_SHORT[move.via][1] + '!';
     cls = 'cut';
   } else if (move.lic) {
-    txt = `Stuck in ${cdlW('stuck')}! Draw ${CDL_NAME[CDL_C[move.to]].toLowerCase()} to get out`;
-    cls = CDL_TH === 'modern' ? 'lic gumc' : 'lic';
+    txt = `Stuck in ${candyWordFor('stuck')}! Draw ${CANDY_NAME[CANDY_COLORS[move.to]].toLowerCase()} to get out`;
+    cls = candyTheme === 'modern' ? 'lic gumc' : 'lic';
   } else if (move.card[0] === 'p')
     txt =
-      move.to < (move.from ?? -1) ? 'Oh no, back to ' + CDL_PIC[move.to][1] + '!' : 'Whoosh! ' + CDL_PIC[move.to][1];
+      move.to < (move.from ?? -1)
+        ? 'Oh no, back to ' + CANDY_PICTURE[move.to][1] + '!'
+        : 'Whoosh! ' + CANDY_PICTURE[move.to][1];
   else if (move.card[0] === 'd') txt = 'Double!';
   if (!txt) return;
   const box = document.createElement('div');
@@ -981,7 +986,7 @@ function cdlLand(game, move) {
   element.appendChild(box);
   setTimeout(() => box.remove(), 2300);
 }
-function cdlConfetti(element) {
+function candyConfetti(element) {
   const box = document.createElement('div');
   box.className = 'cdl-conf';
   for (let i = 0; i < 46; i++) {
@@ -992,13 +997,13 @@ function cdlConfetti(element) {
   element.appendChild(box);
   setTimeout(() => box.remove(), 3200);
 }
-function cdlHelp() {
+function candyHelp() {
   return `<div class="gp-sheet csheet cdl-help"><h3>How to play Candy Land</h3><ol>
   <li><b>Race to the Candy Castle.</b> First one there wins.</li>
   <li><b>Draw a card.</b> Hop to the next square of that color. A double card hops to the second square of that color.</li>
   <li><b>Picture cards</b> send you straight to that pink square, even if it’s behind you.</li>
-  <li><b>Shortcuts.</b> Land exactly on the orange square at the foot of the Rainbow Trail, or the yellow square at the foot of ${cdlW('pass')}, and you climb right up it.</li>
-  <li><b>${cdlW('Stuck')}.</b> Land on a ${cdlW('sq')} and you’re stuck until you draw that square’s color.</li>
+  <li><b>Shortcuts.</b> Land exactly on the orange square at the foot of the Rainbow Trail, or the yellow square at the foot of ${candyWordFor('pass')}, and you climb right up it.</li>
+  <li><b>${candyWordFor('Stuck')}.</b> Land on a ${candyWordFor('sq')} and you’re stuck until you draw that square’s color.</li>
   <li><b>Sweet Swap.</b> One special card in the deck: whoever draws it trades places with the other player.</li>
   <li><b>Land exactly on the castle.</b> The last square is purple. If your card would take you past it, you stay put.</li>
   <li><b>Sugar Rush.</b> Land on a glowing star square and you draw again right away.</li>
@@ -1012,8 +1017,8 @@ G.trail = {
   title: 'Candy Land',
   blurb: 'Draw color cards and race to the Candy Castle. Real rules.',
   busy: game => {
-    const A = CDL_ANIM[game.id];
-    return (A && !A.done) || performance.now() < CDL_BUSY || !!cdlFdU(game);
+    const A = candyMotion[game.id];
+    return (A && !A.done) || performance.now() < candyIsBusy || !!candyFirstDrawOpen(game);
   },
   modal() {
     return `<h2>New game of Candy Land</h2><p class="sub">The classic board: Peppermint Forest, Gumdrop Mountains, Molasses Swamp, Licorice Forest, Lollipop Woods and the Candy Castle.</p><p class="sub">Draw for who goes first, watch for the Sweet Swap card, and land exactly on the castle to win.</p>${startRow('trail')}`;
@@ -1033,7 +1038,7 @@ G.trail = {
         pos: { p1: -1, p2: -1 },
         stuck: { p1: null, p2: null },
         turn: me,
-        deck: cdlDeck(),
+        deck: candyDeck(),
         di: 0,
         card: null,
         drawN: 0,
@@ -1047,29 +1052,29 @@ G.trail = {
     (game.status === 'setup' ? !(game.pawn && game.pawn[me] != null) : game.status === 'active' && game.turn === me),
   sub(game) {
     if (!game.cl) return 'Old trail';
-    cdlUse(game);
+    useCandyTheme(game);
     if (game.status === 'setup')
       return game.pawn && game.pawn[me] != null
         ? `Waiting for ${nameOf(other(me))} to pick`
         : 'Pick your gingerbread pawn';
-    const sq = Math.max(0, Math.min(CDL_N, ((game.pos || {})[me] ?? -1) + 1));
+    const sq = Math.max(0, Math.min(CANDY_SQUARES, ((game.pos || {})[me] ?? -1) + 1));
     if (game.status === 'done')
       return game.winner === me ? 'You reached the Candy Castle' : `${nameOf(game.winner)} reached the castle`;
     const move = game.mv;
     if (move && move.by !== me && game.turn === me)
-      return `${nameOf(move.by)} drew ${cdlCardName(move.card)} · your turn`;
-    return `You’re on square ${sq} of ${CDL_N}`;
+      return `${nameOf(move.by)} drew ${candyCardName(move.card)} · your turn`;
+    return `You’re on square ${sq} of ${CANDY_SQUARES}`;
   },
   view(game) {
-    cdlUse(game);
+    useCandyTheme(game);
     if (!game.cl)
       return `${head('Candy Land')}<div class="panel"><h3>Old trail</h3><p class="sub" style="margin:0">This game was started on the old Sweet Trail board. Start a new one to play the real Candy Land.</p><div class="row"><button class="btn" data-act="trail-again">Play again</button><button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
     const opp = other(me),
       pos = game.pos || {},
       pawn = game.pawn || {},
       setup = game.status === 'setup';
-    const sq = p => Math.max(0, Math.min(CDL_N, (pos[p] ?? -1) + 1));
-    const pawnSvg = p => (pawn[p] != null ? cdlGinger(CDL_PAWN[pawn[p]][0], '#00000055') : '');
+    const sq = p => Math.max(0, Math.min(CANDY_SQUARES, (pos[p] ?? -1) + 1));
+    const pawnSvg = p => (pawn[p] != null ? gingerbreadPawn(CANDY_PAWN[pawn[p]][0], '#00000055') : '');
     const pawn3 = p => {
       try {
         return typeof CH !== 'undefined' && CH.full ? CH.full(p, 'happy') : '';
@@ -1082,19 +1087,19 @@ G.trail = {
       sheet = '';
     if (setup) {
       if (pawn[me] != null) {
-        pill = `Waiting for ${nm(opp)} to pick`;
+        pill = `Waiting for ${nameHtml(opp)} to pick`;
         bot = '<div class="gp-bot"></div>';
       } else {
         pill = 'Pick your color';
-        sheet = `<div class="gp-sheet csheet cdl-pick"><h3>Pick your color</h3>${pawn[opp] != null ? `<p class="sub">${nm(opp)} is ${CDL_PAWN[pawn[opp]][1]}.</p>` : ''}<div class="cdl-pawns">${CDL_PAWN.map(
+        sheet = `<div class="gp-sheet csheet cdl-pick"><h3>Pick your color</h3>${pawn[opp] != null ? `<p class="sub">${nameHtml(opp)} is ${CANDY_PAWN[pawn[opp]][1]}.</p>` : ''}<div class="cdl-pawns">${CANDY_PAWN.map(
           ([c, n], i) => {
             const t = pawn[opp] === i;
-            return `<button class="cdl-pp${t ? ' dim' : ''}" data-act="trail-pawn" data-v="${i}" ${t ? 'disabled' : ''}>${pawn3(me) ? `<span class="cdl-tok" style="--tc:${c}"></span>` : cdlGinger(c, '#00000055')}<small>${n}</small>${t ? `<em>${nm(opp)}</em>` : ''}</button>`;
+            return `<button class="cdl-pp${t ? ' dim' : ''}" data-act="trail-pawn" data-v="${i}" ${t ? 'disabled' : ''}>${pawn3(me) ? `<span class="cdl-tok" style="--tc:${c}"></span>` : gingerbreadPawn(c, '#00000055')}<small>${n}</small>${t ? `<em>${nameHtml(opp)}</em>` : ''}</button>`;
           },
         ).join('')}</div></div>`;
       }
     } else if (game.status === 'done') {
-      pill = game.winner === me ? 'You reached the Candy Castle!' : `${nm(game.winner)} reached the castle`;
+      pill = game.winner === me ? 'You reached the Candy Castle!' : `${nameHtml(game.winner)} reached the castle`;
       bot = `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="trail-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
     } else {
       const move = game.mv,
@@ -1103,64 +1108,64 @@ G.trail = {
       pill =
         game.turn === me
           ? stk[me] != null
-            ? `Stuck in gum: draw ${CDL_NAME[stk[me]].toLowerCase()} to get free`
+            ? `Stuck in gum: draw ${CANDY_NAME[stk[me]].toLowerCase()} to get free`
             : move && move.by === opp
-              ? `${nm(opp)} drew ${cdlCardName(move.card)} · your turn`
+              ? `${nameHtml(opp)} drew ${candyCardName(move.card)} · your turn`
               : move && move.by === me && move.rush
                 ? 'Sugar Rush! Draw again'
                 : 'Your turn: draw a card'
           : move && move.by === me
-            ? `You drew ${cdlCardName(move.card)}`
-            : `${nm(opp)}’s turn`;
+            ? `You drew ${candyCardName(move.card)}`
+            : `${nameHtml(opp)}’s turn`;
       const left = (game.deck || []).length - (game.di || 0);
-      bot = `<div class="gp-bot cdl-bot"><div class="cdl-deck" aria-label="${left} cards left"><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><b>${left}</b></div><div class="cdl-last">${last ? cdlCard(last) : ''}</div>${game.turn === me && !(game.trapUsed || {})[me] ? `<button class="gp-btn ghost cdl-trapb${ui.g.place ? ' on' : ''}" data-act="trail-trap" aria-label="Place a gum trap">${ui.g.place ? 'Cancel' : 'Gum<br>trap'}</button>` : ''}<button class="gp-btn cdl-draw" data-act="trail-draw" ${game.turn === me && !ui.g.place ? '' : 'disabled'}>Draw</button></div>`;
+      bot = `<div class="gp-bot cdl-bot"><div class="cdl-deck" aria-label="${left} cards left"><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><b>${left}</b></div><div class="cdl-last">${last ? candyCard(last) : ''}</div>${game.turn === me && !(game.trapUsed || {})[me] ? `<button class="gp-btn ghost cdl-trapb${ui.g.place ? ' on' : ''}" data-act="trail-trap" aria-label="Place a gum trap">${ui.g.place ? 'Cancel' : 'Gum<br>trap'}</button>` : ''}<button class="gp-btn cdl-draw" data-act="trail-draw" ${game.turn === me && !ui.g.place ? '' : 'disabled'}>Draw</button></div>`;
       if (ui.g.place && game.turn === me) pill = `Tap a glowing square to drop gum`;
     }
-    if (ui.g.help) sheet = cdlHelp();
-    const fdu = cdlFdU(game);
-    const fdo = fdu
-      ? `<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me, opp].map((p, j) => `<div class="cdl-fd-c" style="--d:${0.3 + j * 0.6}s"><div class="cdl-flip">${cdlCard(null)}${cdlCard(game.fd[p], 1)}</div><b>${p === me ? 'You' : nm(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${game.fd.first === me ? 'You go first!' : nm(game.fd.first) + ' goes first!'}</p><small>Tap to start</small></div></div>`
+    if (ui.g.help) sheet = candyHelp();
+    const firstDraw = candyFirstDrawOpen(game);
+    const firstDrawHtml = firstDraw
+      ? `<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me, opp].map((p, j) => `<div class="cdl-fd-c" style="--d:${0.3 + j * 0.6}s"><div class="cdl-flip">${candyCard(null)}${candyCard(game.fd[p], 1)}</div><b>${p === me ? 'You' : nameHtml(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${game.fd.first === me ? 'You go first!' : nameHtml(game.fd.first) + ' goes first!'}</p><small>Tap to start</small></div></div>`
       : '';
     const av = p => (pawn[p] != null && !pawn3(p) ? `<span class="cdl-av">${pawnSvg(p)}</span>` : null);
-    const top = `<div class="gp-top">${gpAv(me, 'You', setup ? '' : `${sq(me)}/${CDL_N}`, game.status === 'active' && game.turn === me, av(me))}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : (game.status === 'active' && game.turn === me) || (setup && pawn[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${gpAv(opp, nm(opp), setup ? '' : `${sq(opp)}/${CDL_N}`, game.status === 'active' && game.turn === opp, av(opp))}</div>`;
+    const top = `<div class="gp-top">${playerBadge(me, 'You', setup ? '' : `${sq(me)}/${CANDY_SQUARES}`, game.status === 'active' && game.turn === me, av(me))}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : (game.status === 'active' && game.turn === me) || (setup && pawn[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${playerBadge(opp, nameHtml(opp), setup ? '' : `${sq(opp)}/${CANDY_SQUARES}`, game.status === 'active' && game.turn === opp, av(opp))}</div>`;
     const pawns = P.map(p =>
       pawn[p] != null
-        ? `<div class="cdl-pw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}${(game.stuck || {})[p] != null ? ' stuck' : ''}" id="cdl-pw-${p}" style="--pc:${PCOL[p]};--tc:${CDL_PAWN[pawn[p]][0]}">${pawn3(p) ? `<span class="cdl-c3">${pawn3(p)}</span>` : pawnSvg(p)}</div>`
+        ? `<div class="cdl-pw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}${(game.stuck || {})[p] != null ? ' stuck' : ''}" id="cdl-pw-${p}" style="--pc:${PLAYER_COLORS[p]};--tc:${CANDY_PAWN[pawn[p]][0]}">${pawn3(p) ? `<span class="cdl-c3">${pawn3(p)}</span>` : pawnSvg(p)}</div>`
         : '',
     ).join('');
     const cap =
       game.status === 'done'
-        ? `<div class="gp-msg ${game.winner === me ? 'win' : 'lose'}" id="cdl-cap">${game.winner === me ? 'You won!' : nm(game.winner) + ' won!'}</div>`
+        ? `<div class="gp-msg ${game.winner === me ? 'win' : 'lose'}" id="cdl-cap">${game.winner === me ? 'You won!' : nameHtml(game.winner) + ' won!'}</div>`
         : '';
-    return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CDL_W} ${CDL_H}" role="img" aria-label="Candy Land board"${ui.g.place && game.turn === me ? ' data-act="trail-tap"' : ''}>${cdlArt()}${cdlDyn(game)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${fdo ? '' : sheet}${fdo}`;
+    return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CANDY_WIDTH} ${CANDY_HEIGHT}" role="img" aria-label="Candy Land board"${ui.g.place && game.turn === me ? ' data-act="trail-tap"' : ''}>${candyArt()}${candyPawnArt(game)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${firstDrawHtml ? '' : sheet}${firstDrawHtml}`;
   },
   after(game) {
-    cdlUse(game);
+    useCandyTheme(game);
     const element = document.querySelector('#view .gp-cdl');
     if (!element || !game.cl) return;
-    gpFit(element);
-    cdlFit();
+    fitGameHeight(element);
+    fitCandyBoard();
     const id = game.id,
       key = game.drawN || 0;
-    const LS = 'gn-cdl-seen-' + id + '-' + me;
+    const seenKey = 'gn-cdl-seen-' + id + '-' + me;
     let seen = null;
-    const v = Saved.get(LS);
+    const v = Saved.get(seenKey);
     if (v != null) seen = +v;
     if (seen == null) seen = game.mv && game.mv.by !== me ? key - 1 : key;
-    const A = CDL_ANIM[id];
+    const A = candyMotion[id];
     if (key > seen && game.mv && !(A && A.key === key))
-      CDL_ANIM[id] = { t0: performance.now(), key, mv: game.mv, done: false };
-    Saved.set(LS, String(key));
-    const B = CDL_ANIM[id];
-    if (B && B.key === key && !B.done) cdlRun(game, B);
+      candyMotion[id] = { t0: performance.now(), key, mv: game.mv, done: false };
+    Saved.set(seenKey, String(key));
+    const B = candyMotion[id];
+    if (B && B.key === key && !B.done) runCandyMove(game, B);
     else {
-      cdlPlace(game);
+      placeCandyPawns(game);
       if (game.status === 'done') {
         const element = document.getElementById('cdl-cap');
         if (element) element.classList.add('show');
       }
     }
-    if (game.status === 'active' && game.turn === me && !ui.g.cdlHint && gpOnce('gn-cdl-hint')) {
+    if (game.status === 'active' && game.turn === me && !ui.g.cdlHint && showOnce('gn-cdl-hint')) {
       ui.g.cdlHint = 1;
       element.insertAdjacentHTML(
         'beforeend',
@@ -1186,7 +1191,7 @@ G.trail = {
       return;
     }
     if (!game || !game.cl) return;
-    cdlUse(game);
+    useCandyTheme(game);
     if (action === 'trail-fdok') {
       Saved.set('gn-cdl-fd-' + game.id + '-' + me, '1');
       ui.g.fdSeen = 1;
@@ -1202,7 +1207,7 @@ G.trail = {
       }
       const patch = { pawn: { [me]: v } };
       if ((game.pawn || {})[opp] != null) {
-        const fd = cdlFirstDraw();
+        const fd = candyFirstDraw();
         Object.assign(patch, { status: 'active', turn: fd.first, fd });
       }
       await upd(game, patch);
@@ -1223,8 +1228,8 @@ G.trail = {
       const q = matrix ? point.matrixTransform(matrix.inverse()) : { x: 0, y: 0 };
       let best = null,
         bd = 11;
-      cdlTrapSpots(game).forEach(i => {
-        const [x, y] = CDL_SQ[i],
+      candyTrapSpots(game).forEach(i => {
+        const [x, y] = CANDY_SQUARE[i],
           distance = Math.hypot(x - q.x, y - q.y);
         if (distance < bd) {
           bd = distance;
@@ -1242,13 +1247,13 @@ G.trail = {
     }
     if (action !== 'trail-draw' || game.status !== 'active' || game.turn !== me) return;
     ui.g.place = 0;
-    const A = CDL_ANIM[game.id];
+    const A = candyMotion[game.id];
     if (A && !A.done) return;
-    let deck = game.deck || cdlDeck(),
+    let deck = game.deck || candyDeck(),
       deckIndex = game.di || 0,
       shuf = false;
     if (deckIndex >= deck.length) {
-      deck = cdlDeck();
+      deck = candyDeck();
       deckIndex = 0;
       shuf = true;
     }
@@ -1259,7 +1264,7 @@ G.trail = {
       dn = game.drawN || 0;
     /* comeback boost: 25+ squares behind gets a free double (matching the gum color if stuck), at most every 6 draws */
     const behind = (pos[opp] ?? -1) - from >= 25 && dn - ((game.boostAt || {})[me] ?? -99) >= 6;
-    const card = behind ? 'd' + (stuck[me] != null ? stuck[me] : rnd(6)) : deck[deckIndex];
+    const card = behind ? 'd' + (stuck[me] != null ? stuck[me] : randomInt(6)) : deck[deckIndex];
     const move = { by: me, from, card, to: from, via: null };
     const patch = { card, di: behind ? deckIndex : deckIndex + 1, drawN: dn + 1, skipMsg: null, turn: opp };
     if (behind) {
@@ -1267,9 +1272,9 @@ G.trail = {
       patch.boostAt = { [me]: dn };
     }
     const land = to => {
-      const gc = cdlGumG(game, to);
+      const gc = candyGumPath(game, to);
       if (gc != null) {
-        if (cdlGum(to) == null && game.traps && game.traps[to] != null) {
+        if (stuckColorAt(to) == null && game.traps && game.traps[to] != null) {
           move.trap = game.traps[to];
           patch.traps = { [to]: null };
         }
@@ -1283,7 +1288,7 @@ G.trail = {
       move.to = ot;
       patch.pos = { [me]: ot, [opp]: from };
       stuck[me] = land(ot);
-      stuck[opp] = cdlGumG(game, from);
+      stuck[opp] = candyGumPath(game, from);
     } else if (stuck[me] != null && !(card[0] !== 'p' && +card.slice(1) === stuck[me])) {
       move.still = 1;
       move.need = stuck[me];
@@ -1293,18 +1298,18 @@ G.trail = {
         stuck[me] = null;
         move.freed = 1;
       }
-      let to = cdlMove(from, card);
+      let to = candyMove(from, card);
       if (to == null) {
         move.over = 1;
         patch.pos = { [me]: from };
       } else {
-        if (card[0] !== 'p' && CDL_SHORT[to]) {
+        if (card[0] !== 'p' && CANDY_SHORT[to]) {
           move.via = to;
-          to = CDL_SHORT[to][0];
+          to = CANDY_SHORT[to][0];
         }
-        if (to === CDL_N - 1) {
-          move.to = CDL_N;
-          patch.pos = { [me]: CDL_N };
+        if (to === CANDY_SQUARES - 1) {
+          move.to = CANDY_SQUARES;
+          patch.pos = { [me]: CANDY_SQUARES };
           patch.status = 'done';
           patch.winner = me;
         } else {
@@ -1314,7 +1319,7 @@ G.trail = {
           if (gc != null) {
             stuck[me] = gc;
             move.lic = 1;
-          } else if (CDL_RUSH.includes(to)) {
+          } else if (CANDY_RUSH.includes(to)) {
             move.rush = 1;
             patch.turn = me;
           }
@@ -1324,7 +1329,7 @@ G.trail = {
     patch.mv = move;
     patch.stuck = stuck;
     if (shuf) patch.deck = deck;
-    rplc(game, patch, ['mv']);
+    replaceFields(game, patch, ['mv']);
     await upd(game, patch);
   },
 };

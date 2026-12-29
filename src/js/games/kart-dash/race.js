@@ -37,7 +37,7 @@ function drawRace(
       segment.n = n;
       const near = segment.p1.s,
         far = segment.p2.s;
-      if (segment.p1.cz <= camD || far.y >= near.y || far.y >= maxy) {
+      if (segment.p1.cz <= CAMERA_DEPTH || far.y >= near.y || far.y >= maxy) {
         segment.vis = 0;
         PEND = null;
         continue;
@@ -250,7 +250,7 @@ function drawRace(
     for (const shell of race.shells) putB(shell.z, { k: shell.k || 'shell', x: shell.x });
     for (let n = DRAW - 1; n >= 1; n--) {
       const segment = segs[(base.i + n) % N];
-      if (!segment.p1.s.sc || segment.p1.cz <= camD) continue;
+      if (!segment.p1.s.sc || segment.p1.cz <= CAMERA_DEPTH) continue;
       const scene = segment.p1.s.sc,
         clip = segment.clip;
       ctx.globalAlpha = n > DRAW * 0.7 ? Math.max(0, 1 - (n - DRAW * 0.7) / (DRAW * 0.3)) : 1;
@@ -355,7 +355,7 @@ function drawRace(
             k = (lerp(near.sc, far.sc, sprite.pp) * RW * VW) / 2;
           if (sprite.k === 'me') {
             kart(ctx, sx0 + mine.x * k, sy0, k * 0.34, {
-              col: PCOL[me] || '#FF2D87',
+              col: PLAYER_COLORS[me] || '#FF2D87',
               hair: '#5A3A22',
               me: 1,
               lean: 0,
@@ -403,8 +403,8 @@ function drawRace(
       ctx.globalAlpha = 1;
       if (segment.tun) KX.ring(ctx, race, segment, VW, viewHeight, n);
     }
-    const myY = Math.min(horizonY + ((viewHeight / 2) * KartArt.camH() * camD) / PZ + 6, viewHeight * 0.83),
-      myWidth = ((((0.36 * RW * VW) / 2) * camD) / PZ) * KartArt.camK();
+    const myY = Math.min(horizonY + ((viewHeight / 2) * KartArt.camH() * CAMERA_DEPTH) / PZ + 6, viewHeight * 0.83),
+      myWidth = ((((0.36 * RW * VW) / 2) * CAMERA_DEPTH) / PZ) * KartArt.camK();
     if (mine.boost > 0 || mine.inv > 0 || mine.v > MAX * 0.97) {
       const fa = mine.boost > 0 || mine.inv > 0 ? 1 : 0.45;
       ctx.strokeStyle = mine.inv > 0 ? '#FFE38A' : '#fff';
@@ -455,7 +455,7 @@ function drawRace(
     race.myY = myY;
     if (!(race.intro > 0))
       kart(ctx, VW / 2 + mine.lean * 8, myY + Math.sin(t * 38) * 1.4 * (mine.v / MAX), myWidth, {
-        col: PCOL[me] || '#FF2D87',
+        col: PLAYER_COLORS[me] || '#FF2D87',
         hair: '#5A3A22',
         me: 1,
         lean: mine.lean,
@@ -613,7 +613,7 @@ function raceButtons(ctx, t, { G: race, Z, d: mine, N, hudWidth, hudHeight }) {
       ctx.beginPath();
       ctx.arc(a, b, 10, 0, 7);
       ctx.fill();
-      ctx.fillStyle = PCOL[me] || '#FF2D87';
+      ctx.fillStyle = PLAYER_COLORS[me] || '#FF2D87';
       ctx.beginPath();
       ctx.arc(a, b, 7, 0, 7);
       ctx.fill();
@@ -648,7 +648,7 @@ function raceButtons(ctx, t, { G: race, Z, d: mine, N, hudWidth, hudHeight }) {
       race.plT = race.t;
     }
     const bz = race.t - (race.plT || -9) < 0.5 ? 1 + Math.sin(((race.t - race.plT) / 0.5) * Math.PI) * 0.35 : 1;
-    const PI2 = placeImg(race.place);
+    const PI2 = placeBadge(race.place);
     ctx.save();
     ctx.translate(hudWidth - 10 - PI2.w * 0.36, hudHeight - 58);
     ctx.scale(bz * 0.72, bz * 0.72);
@@ -748,7 +748,7 @@ arcDefine('kart', {
     'Coins make you a little faster, up to 10. A hit costs you 3.',
     'Rocket start: hold when the countdown shows 2 and let go on GO.',
   ],
-  icon: arcIco(
+  icon: arcadeIcon(
     '#F77F00',
     '<path d="M2 34L15 8h8l13 26z" fill="#555"/><path d="M19 10v24" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/><rect x="13" y="22" width="12" height="9" rx="3" fill="#FF2D87"/><circle cx="19" cy="20" r="3" fill="#FFD60A"/>',
   ),
@@ -770,7 +770,7 @@ arcDefine('kart', {
             return 'YOU';
           }
         },
-        myCol: () => PCOL[me] || '#FF2D87',
+        myCol: () => PLAYER_COLORS[me] || '#FF2D87',
       });
       KartExtras.install();
       try {
@@ -894,7 +894,21 @@ arcDefine('kart', {
     race.rt = 0;
     race.flash = 0;
     try {
-      KartLive.env({ KM, spinOut, PZ, SEG, MAX, pop, KA, PCOL, store, me, other, nameOf, ars: () => ARS });
+      KartLive.env({
+        KM,
+        spinOut,
+        PZ,
+        SEG,
+        MAX,
+        pop,
+        KA,
+        PCOL: PLAYER_COLORS,
+        store,
+        me,
+        other,
+        nameOf,
+        ars: () => ARS,
+      });
       KartLive.init(state, race);
     } catch (error) {
       console.warn('k15', error);
@@ -1088,12 +1102,12 @@ arcDefine('kart', {
       pct = mine.v / MAX,
       dx = dt * 2 * pct;
     const stk = KT.steer(state, KM.stick(state)),
-      asst = 0,
+      steerAssist = 0,
       edge = 0;
     // no hidden steering for the player
     mine.stk = stk;
     {
-      const want = clamp(stk + asst + edge, -1.25, 1.25);
+      const want = clamp(stk + steerAssist + edge, -1.25, 1.25);
       mine.steer += (want - mine.steer) * Math.min(1, dt * (window.KartExtras ? KartExtras.grip(race, mine, seg) : 11));
     }
     let steer = mine.steer;
@@ -1129,7 +1143,7 @@ arcDefine('kart', {
           KA.sfx('tier', { tier: [0.8, 1.5, 2.4].indexOf(th) + 1 });
           KV(8);
         }
-      steer = mine.drift.dir * (0.5 + 0.62 * clamp(inw, -1, 1)) + asst * 0.6;
+      steer = mine.drift.dir * (0.5 + 0.62 * clamp(inw, -1, 1)) + steerAssist * 0.6;
       const end = !(KT.dm() ? KT.db() : state.dr || KT.held) || off || pct < 0.35 || mine.spin > 0;
       if (end) {
         const t = mine.drift.t,
@@ -1175,10 +1189,10 @@ arcDefine('kart', {
     if (KartArt.brake(state)) mine.v = Math.max(0, mine.v - MAX * 1.1 * dt);
     else if (mine.v < top)
       mine.v = KartArt.gas(state)
-        ? Math.min(top, mine.v + ACC * KartArt.w().a * dt * (1 - pct * 0.35))
+        ? Math.min(top, mine.v + ACCELERATION * KartArt.w().a * dt * (1 - pct * 0.35))
         : Math.max(0, mine.v - MAX * 0.22 * dt);
     else mine.v = Math.max(top, mine.v - (off ? MAX * 1.2 : MAX * 0.5) * dt);
-    const zOld = mine.z;
+    const depthBefore = mine.z;
     mine.z += mine.v * dt;
     if (mine.z >= trackLength) {
       mine.z -= trackLength;
@@ -1189,7 +1203,7 @@ arcDefine('kart', {
     state.score = Math.min(900, Math.round((mine.tot / SEG) * 0.25));
     {
       const kz = (mine.z + PZ) % trackLength,
-        k0 = (zOld + PZ) % trackLength;
+        k0 = (depthBefore + PZ) % trackLength;
       if (k0 < LINE * SEG && kz >= LINE * SEG) {
         race.lap++;
         if (race.lap >= race.laps) {
@@ -1282,7 +1296,7 @@ arcDefine('kart', {
           KA.sfx('coin');
           KX.burst(race, VW / 2, (race.myY || 600) - 60, 6, ['#FFE36B', '#FFF7C2'], 260, 0.45, 300);
         }
-    if (mine.z < zOld) mine.got.clear();
+    if (mine.z < depthBefore) mine.got.clear();
     if (mine.roul > 0) {
       const roul = mine.roul;
       mine.roul -= dt;

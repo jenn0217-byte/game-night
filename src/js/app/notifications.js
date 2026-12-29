@@ -23,44 +23,45 @@ async function pushSetup() {
   }
   render();
 }
-const WP_BASE = 'https://desktop-hc3g49i.tail317e0f.ts.net';
-const WP = { s: {}, busy: false };
-const wpIOS = () =>
+const ALERTS_URL = 'https://desktop-hc3g49i.tail317e0f.ts.net';
+const turnAlerts = { s: {}, busy: false };
+const alertsOnApple = () =>
   /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const wpStandalone = () =>
+const isInstalledApp = () =>
   !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
-const wpCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const wpOn = () => {
+const canUseAlerts = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const alertsAreOn = () => {
   try {
-    return wpCan() && Notification.permission === 'granted' && Saved.get('gn-wp-on') === '1';
+    return canUseAlerts() && Notification.permission === 'granted' && Saved.get('gn-wp-on') === '1';
   } catch (_) {
     return false;
   }
 };
-const wpH = endpoint => {
+const endpointHash = endpoint => {
   let h = 5381;
   for (let i = 0; i < endpoint.length; i++) h = ((h * 33) ^ endpoint.charCodeAt(i)) >>> 0;
   return 's' + h.toString(36);
 };
-async function wpSave(sub) {
+async function saveAlerts(sub) {
   const j = sub.toJSON ? sub.toJSON() : sub,
     v = { endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, at: Date.now() },
-    h = wpH(j.endpoint);
-  const rooms = typeof PPL !== 'undefined' && PPL.rooms ? PPL.rooms.filter(room => room.seat) : [];
+    h = endpointHash(j.endpoint);
+  const rooms =
+    typeof peopleStore !== 'undefined' && peopleStore.rooms ? peopleStore.rooms.filter(room => room.seat) : [];
   if (!rooms.length) {
     if (store.db && me) await store.db.doc('meta/webpush').update({ [me]: { [h]: v } });
     return;
   }
   for (const room of rooms) {
     try {
-      const db = room.k === window.FAMILY_ROOM ? store.db : await fbDb(room.k);
+      const db = room.k === window.FAMILY_ROOM ? store.db : await roomDatabase(room.k);
       if (db) await db.doc('meta/webpush').update({ [room.seat]: { [h]: v } });
     } catch (error) {
       report(error);
     }
   }
 }
-async function wpReg() {
+async function registerAlerts() {
   let registration = await navigator.serviceWorker.getRegistration();
   if (!registration) registration = await navigator.serviceWorker.register('sw.js');
   return await Promise.race([
@@ -68,8 +69,8 @@ async function wpReg() {
     new Promise((_, no) => setTimeout(() => no(new Error('sw')), 8000)),
   ]);
 }
-function wpPost(subs, title, body, tag, badge) {
-  return fetch(WP_BASE + '/api/push', {
+function postAlerts(subs, title, body, tag, badge) {
+  return fetch(ALERTS_URL + '/api/push', {
     method: 'POST',
     keepalive: true, // it still goes out when the phone is locked right after a move
     headers: { 'content-type': 'application/json' },
@@ -78,13 +79,15 @@ function wpPost(subs, title, body, tag, badge) {
     .then(r => (r.ok ? r.json() : null))
     .catch(() => null);
 }
-async function wpTurnOn() {
-  if (WP.busy) return;
-  WP.busy = true;
+async function turnAlertsOn() {
+  if (turnAlerts.busy) return;
+  turnAlerts.busy = true;
   try {
-    if (!wpCan()) {
+    if (!canUseAlerts()) {
       toast(
-        wpIOS() && !wpStandalone() ? 'Add Lavi Games to your Home Screen first.' : 'This browser can’t show alerts.',
+        alertsOnApple() && !isInstalledApp()
+          ? 'Add Lavi Games to your Home Screen first.'
+          : 'This browser can’t show alerts.',
       );
       return;
     }
@@ -100,7 +103,7 @@ async function wpTurnOn() {
     }
     let key = null;
     try {
-      key = (await (await fetch(WP_BASE + '/api/push/key', { cache: 'no-store' })).json()).key;
+      key = (await (await fetch(ALERTS_URL + '/api/push/key', { cache: 'no-store' })).json()).key;
     } catch (error) {
       report(error);
     }
@@ -108,7 +111,7 @@ async function wpTurnOn() {
       toast('Couldn’t reach the alert helper. Try again in a bit.');
       return;
     }
-    const reg = await wpReg();
+    const reg = await registerAlerts();
     let sub = await reg.pushManager.getSubscription();
     if (sub && Saved.get('gn-wp-key') !== key) {
       try {
@@ -119,24 +122,30 @@ async function wpTurnOn() {
       sub = null;
     }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await wpSave(sub);
+    await saveAlerts(sub);
     Saved.set('gn-wp-on', '1');
     Saved.set('gn-wp-key', key);
     toast('Alerts are on 🎉');
     playSound('ding');
-    wpPost([sub.toJSON()], 'Lavi Games', 'Alerts are on. We’ll let you know when it’s your turn.', 'gn-hello', null);
+    postAlerts(
+      [sub.toJSON()],
+      'Lavi Games',
+      'Alerts are on. We’ll let you know when it’s your turn.',
+      'gn-hello',
+      null,
+    );
     render();
   } catch (error) {
     toast('Couldn’t turn on alerts. Try again.');
   } finally {
-    WP.busy = false;
+    turnAlerts.busy = false;
   }
 }
 /* the phone's subscription can change: keep it saved */
-async function wpRefresh() {
-  if (!wpOn() || !store.db || !me) return;
+async function refreshAlerts() {
+  if (!alertsAreOn() || !store.db || !me) return;
   try {
-    const reg = await wpReg(),
+    const reg = await registerAlerts(),
       sub = await reg.pushManager.getSubscription();
     if (!sub) {
       Saved.remove('gn-wp-on');
@@ -144,16 +153,16 @@ async function wpRefresh() {
       return;
     }
     const j = sub.toJSON(),
-      mine = (WP.s[me] || {})[wpH(j.endpoint)];
-    if (!mine) await wpSave(sub);
+      mine = (turnAlerts.s[me] || {})[endpointHash(j.endpoint)];
+    if (!mine) await saveAlerts(sub);
   } catch (error) {
     report(error);
   }
 }
-function wpSubs(p) {
-  return Object.values(WP.s[p] || {}).filter(x => x && x.endpoint && x.keys);
+function alertPhones(p) {
+  return Object.values(turnAlerts.s[p] || {}).filter(x => x && x.endpoint && x.keys);
 }
-function wpTurnsFor(p) {
+function waitingTurnsOf(p) {
   const keep = me;
   let n = 0;
   try {
@@ -177,17 +186,17 @@ function wpTurnsFor(p) {
   }
   return n;
 }
-async function wpSend(p, title, msg, tag) {
-  const subs = wpSubs(p);
+async function sendAlert(p, title, msg, tag) {
+  const subs = alertPhones(p);
   if (!subs.length) return false;
-  const n = wpTurnsFor(p),
-    r = await wpPost(subs, title, msg, tag || '', n > 0 ? n : null);
+  const n = waitingTurnsOf(p),
+    r = await postAlerts(subs, title, msg, tag || '', n > 0 ? n : null);
   if (r && r.gone && r.gone.length) {
     try {
       const firebase = window.firebase,
         ref = firebase.firestore().collection('gn').doc(window.FAMILY_ROOM).collection('meta').doc('webpush'),
         u = {};
-      r.gone.forEach(e => (u[p + '.' + wpH(e)] = firebase.firestore.FieldValue.delete()));
+      r.gone.forEach(e => (u[p + '.' + endpointHash(e)] = firebase.firestore.FieldValue.delete()));
       await ref.update(u);
     } catch (error) {
       report(error);
@@ -197,28 +206,28 @@ async function wpSend(p, title, msg, tag) {
 }
 function alertsCard() {
   try {
-    if (practice || !me || !multi() || window !== window.top || wpOn()) return '';
+    if (practice || !me || !multi() || window !== window.top || alertsAreOn()) return '';
     if (Saved.get('gn-wp-x') === '1') return '';
     const x = `<button class="g4ax" data-act="wp-x" aria-label="Not now">×</button>`,
       o = esc(nameOf(other(me)));
-    if (wpIOS() && !wpStandalone())
+    if (alertsOnApple() && !isInstalledApp())
       return `<div class="alert-list"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>First put Lavi Games on your Home Screen: in Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open it from there.</small></div>${x}</div>`;
-    if (!wpCan() || Notification.permission === 'denied') return '';
+    if (!canUseAlerts() || Notification.permission === 'denied') return '';
     return `<div class="alert-list"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>Like a text: “${o} sent you Connect 4!”</small></div><button class="g4ao" data-act="wp-on">Turn on</button>${x}</div>`;
   } catch (_) {
     return '';
   }
 }
-function wpRow() {
+function alertsRow() {
   let st,
     html = '';
   try {
-    if (wpOn()) {
+    if (alertsAreOn()) {
       st = 'On for this phone';
       html = '<button class="btn ghost" data-act="wp-test">Test</button>';
-    } else if (!wpCan())
+    } else if (!canUseAlerts())
       st =
-        wpIOS() && !wpStandalone()
+        alertsOnApple() && !isInstalledApp()
           ? 'Open Lavi Games from your Home Screen to turn these on'
           : 'Not available in this browser';
     else if (Notification.permission === 'denied') st = 'Blocked. Turn them on in your phone’s Settings';
@@ -234,7 +243,7 @@ function wpRow() {
 function pushSend(p, title, msg, test) {
   if (!pushOn()) return Promise.resolve(false);
   const tp = PUSH.t[p],
-    wb = wpSend(p, title, msg).catch(() => false);
+    wb = sendAlert(p, title, msg).catch(() => false);
   if (!tp) return wb;
   return Promise.all([
     wb,
@@ -289,7 +298,7 @@ function pushWatch() {
 
 const startRow = k =>
   `<div class="row"><button class="btn" data-act="${k}-start">Start game</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
-function kbd(act, state, extra) {
+function keyboardHtml(act, state, extra) {
   const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
   return `<div class="kb">${rows
     .map(

@@ -1,6 +1,6 @@
 /* Retro Soccer: one match on two phones */
 /* LIVE: both phones at once */
-const SNK = [
+const SNAPSHOT_KEYS = [
   't',
   'ph',
   'half',
@@ -41,14 +41,14 @@ Z.liveInit = function (state) {
     state.net.unsub = db.doc('live/' + gid + '_rs_' + other(me)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
-        if (ARS && ARS.S === state && state.net) rsIn(state, d);
+        if (ARS && ARS.S === state && state.net) soccerIn(state, d);
       },
       () => {},
     );
   });
-  if (!ARS.kept) rsSend(state, true); // a match that goes on speaks once it is itself again
+  if (!ARS.kept) soccerSend(state, true); // a match that goes on speaks once it is itself again
 };
-function rsSend(state, force) {
+function soccerSend(state, force) {
   const net = state.net;
   if (!net || !net.my) return;
   const time = performance.now(),
@@ -60,7 +60,7 @@ function rsSend(state, force) {
       if (net.dirty && !net.tm)
         net.tm = setTimeout(() => {
           net.tm = 0;
-          rsSend(state);
+          soccerSend(state);
         }, 65);
       return;
     }
@@ -86,7 +86,7 @@ function rsSend(state, force) {
         : null;
     });
     const Zs = {};
-    SNK.forEach(k => (Zs[k] = state[k]));
+    SNAPSHOT_KEYS.forEach(k => (Zs[k] = state[k]));
     Zs.go = net.goAt ? Math.max(0, net.goAt - time) : 0;
     Zs.cam = state.cam;
     body = {
@@ -100,7 +100,7 @@ function rsSend(state, force) {
   } else body = { rs: 1, host: 0, sid: net.sid, at: now(), kit: KITK.get().k, acts: JSON.stringify(net.out) };
   attempt(() => net.my.set(body).catch(() => {}));
 }
-function rsIn(state, packet) {
+function soccerIn(state, packet) {
   const net = state.net;
   if (!packet || !packet.rs) return;
   const fresh = !packet.bye && Math.abs(now() - packet.at) < 8000;
@@ -112,8 +112,8 @@ function rsIn(state, packet) {
         state.me = 1;
         state.wx = null;
         net.last = 0;
-        rsSend(state, true);
-        attempt(() => rsApply(state, JSON.parse(packet.s)));
+        soccerSend(state, true);
+        attempt(() => soccerApply(state, JSON.parse(packet.s)));
       }
       return;
     }
@@ -163,7 +163,7 @@ function rsIn(state, packet) {
   }
   if (!packet.host) return;
   if (packet.bye) {
-    if (packet.s && !state.final) attempt(() => rsApply(state, JSON.parse(packet.s)));
+    if (packet.s && !state.final) attempt(() => soccerApply(state, JSON.parse(packet.s)));
     LiveLink.finish(state);
     net.gone = 1;
     return;
@@ -177,9 +177,9 @@ function rsIn(state, packet) {
   } catch (_) {
     return;
   }
-  rsApply(state, z);
+  soccerApply(state, z);
 }
-function rsApply(state, z) {
+function soccerApply(state, z) {
   const net = state.net,
     old = state.P || [];
   net.go = z.go;
@@ -240,9 +240,9 @@ Z.gEv = function (state, k, b) {
     net.dn = null;
     net.cur = null;
   }
-  rsSend(state);
+  soccerSend(state);
 };
-function gStep(state, dt) {
+function guestStep(state, dt) {
   const k = Math.min(1, dt * 14);
   (state.P || []).forEach(p => {
     if (p._tx == null) return;
@@ -267,8 +267,8 @@ Z.step = function (state, dt) {
     return Z.stepMatch(state, dt);
   }
   if (net.role === 'guest') {
-    gStep(state, dt);
-    rsSend(state);
+    guestStep(state, dt);
+    soccerSend(state);
     return;
   }
   const now = performance.now();
@@ -277,7 +277,7 @@ Z.step = function (state, dt) {
       state.ph = 'count';
       net.goAt = now + 3000;
     }
-    rsSend(state);
+    soccerSend(state);
     return;
   }
   if (state.ph === 'count') {
@@ -285,15 +285,15 @@ Z.step = function (state, dt) {
       net.goAt = 0;
       this.nextChance(state);
     }
-    rsSend(state);
+    soccerSend(state);
     return;
   }
   if (LiveLink.silent(net) && !state.final) {
-    rsSend(state);
+    soccerSend(state);
     return;
   }
   Z.stepMatch(state, dt);
-  rsSend(state, !!state.over || !!state.final);
+  soccerSend(state, !!state.over || !!state.final);
 };
 /* penalties: the kicker's drag is read on up */
 Z.hIn = function (state, t, k, b, rt, wp) {
@@ -324,7 +324,7 @@ Z.aimInfo = function (state, t) {
   return Z.aimHere(state, t);
 };
 
-function rsStop(state) {
+function soccerStop(state) {
   const net = state && state.net;
   if (!net) return;
   attempt(() => net.unsub?.());

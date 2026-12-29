@@ -50,7 +50,7 @@ window.dinerCard = (ctx, state, width, t, hint) => {
   }
   [settings.goal, settings.g2, settings.expert].forEach((game, k) => {
     for (let j = 0; j < 3; j++)
-      star5(ctx, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUDT.gold : 'rgba(255,255,255,.16)', null, 0);
+      star5(ctx, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUD_THEME.gold : 'rgba(255,255,255,.16)', null, 0);
     ctx.font = dnF(4, 900);
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'right';
@@ -93,13 +93,13 @@ window.dinerCard = (ctx, state, width, t, hint) => {
   ctx.roundRect(-textWidth / 2, -3.3, textWidth, 8.4, 4.2);
   ctx.fill();
   ctx.fillStyle = '#FFD400';
-  ctx.strokeStyle = HUDT.ink;
+  ctx.strokeStyle = HUD_THEME.ink;
   ctx.lineWidth = 0.6;
   ctx.beginPath();
   ctx.roundRect(-textWidth / 2, -4.2, textWidth, 8.4, 4.2);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = HUDT.ink;
+  ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText(hint, 0, 0.1);
   ctx.restore();
   hostAt(ctx, 'wave', cx - bw / 2 - 9, 99, 30);
@@ -178,7 +178,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       const dn = ARS.dn,
         g = cur();
       if (!g) return;
-      state.endBest = ((dnProg()[dn.mode] || {}).b || {})[state.cfg.lv] || 0;
+      state.endBest = ((dinerProgress()[dn.mode] || {}).b || {})[state.cfg.lv] || 0;
       state.dp = [];
       state.over = false;
       state.finQ = 1;
@@ -192,7 +192,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       } catch (error) {
         console.warn(error);
       }
-      state.endRes = DNUI.res;
+      state.endRes = dinerUi.res;
     }
   };
   const upx = state => {
@@ -240,14 +240,14 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     /* let the old frame loop see the canvas is gone before the next level mounts */
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        DNUI.res = null;
-        DNUI.pick = R.mode;
+        dinerUi.res = null;
+        dinerUi.pick = R.mode;
         if (k === 'levels') {
           render();
           return;
         }
         k === 'next' && window.dinerShopWants && dinerShopWants()
-          ? ((DNUI.shop = { lv: dinerNextLevel(R.lv), mode: R.mode, from: R.lv, at: performance.now() }), render())
+          ? ((dinerUi.shop = { lv: dinerNextLevel(R.lv), mode: R.mode, from: R.lv, at: performance.now() }), render())
           : startRun({ mode: R.mode, role: 'host', lv: k === 'next' ? dinerNextLevel(R.lv) : R.lv, g });
       }),
     );
@@ -364,7 +364,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     ctx.fillStyle = 'rgba(255,255,255,.14)';
     for (let x = x0; x < x0 + cardWidth; x += 6) ctx.fillRect(x, y0, 3, 10.5);
     ctx.restore();
-    ctx.strokeStyle = HUDT.ink;
+    ctx.strokeStyle = HUD_THEME.ink;
     ctx.lineWidth = 0.5;
     ctx.beginPath();
     ctx.moveTo(x0, y0 + 10.5);
@@ -385,21 +385,21 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
             : state.score >= ((state.cfg && state.cfg.goal) || 0) * 0.75
               ? 'SO CLOSE!'
               : 'SHIFT OVER',
-      te = easeB((elapsed - (endSt ? dnStarAt(state, endSt - 1) + 240 : 420)) / 360);
+      te = easeB((elapsed - (endSt ? dinerStarAt(state, endSt - 1) + 240 : 420)) / 360);
     ctx.save();
     ctx.translate(cx, y0 + 18.5);
     ctx.scale(Math.max(0.01, te), Math.max(0.01, te));
     ctx.font = dnF(7, 900);
-    ctx.fillStyle = endSt ? '#1F8A3B' : HUDT.red;
+    ctx.fillStyle = endSt ? '#1F8A3B' : HUD_THEME.red;
     ctx.fillText(ttl, 0, 0);
     ctx.restore();
     for (let k = 0; k < 3; k++) {
       const sx = cx + (k - 1) * 17,
         sy = y0 + 31,
-        at = dnStarAt(state, k),
+        at = dinerStarAt(state, k),
         on = k < endSt && elapsed >= at,
         se = on ? easeB((elapsed - at) / 320) : 0;
-      star5(ctx, sx, sy, 6.3, '#E6E0D0', HUDT.ink, 0.45);
+      star5(ctx, sx, sy, 6.3, '#E6E0D0', HUD_THEME.ink, 0.45);
       if (on) {
         if (!FX['s' + k]) {
           FX['s' + k] = 1;
@@ -409,7 +409,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         ctx.save();
         ctx.translate(sx, sy);
         ctx.scale(se * 1.0, se * 1.0);
-        star5(ctx, 0, 0, 6.3, HUDT.gold, HUDT.ink, 0.5);
+        star5(ctx, 0, 0, 6.3, HUD_THEME.gold, HUD_THEME.ink, 0.5);
         ctx.restore();
         const pe = (elapsed - at) / 520;
         if (pe < 1) {
@@ -435,7 +435,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       playEffect('tick', { vol: 0.25, pitch: 1.2 + ce2 * 0.5 });
     }
     ctx.font = dnF(8, 900);
-    ctx.fillStyle = HUDT.ink;
+    ctx.fillStyle = HUD_THEME.ink;
     ctx.fillText(shown.toLocaleString(), cx, y0 + 45.5);
     if (endRes.best && state.score > endRes.best && elapsed > 1100) {
       const s = 'NEW BEST';
@@ -459,7 +459,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     const need = endSt === 0 ? settings.goal : endSt === 1 ? settings.g2 : endSt === 2 ? settings.expert : null;
     ctx.font = dnF(fz(state, 2.6), 800);
     ctx.fillStyle = '#7A7688';
-    if (elapsed > (endSt ? dnStarAt(state, endSt - 1) + 260 : 900))
+    if (elapsed > (endSt ? dinerStarAt(state, endSt - 1) + 260 : 900))
       ctx.fillText(
         need
           ? (need - state.score).toLocaleString() + ' more for ' + (endSt ? 'the next star' : 'the first star')
@@ -499,14 +499,14 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         ctx.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
         ctx.fill();
         ctx.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
-        ctx.strokeStyle = HUDT.ink;
+        ctx.strokeStyle = HUD_THEME.ink;
         ctx.lineWidth = 0.6;
         ctx.beginPath();
         ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
         ctx.fill();
         ctx.stroke();
         ctx.font = dnF(b.big ? 3.8 : 2.9, 900);
-        ctx.fillStyle = b.big ? '#fff' : HUDT.ink;
+        ctx.fillStyle = b.big ? '#fff' : HUD_THEME.ink;
         ctx.fillText(b.s + (b.k === 'next' ? '  ▶' : ''), 0, 0.2);
         ctx.restore();
       });
@@ -539,7 +539,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = dnF(6, 900);
-    ctx.fillStyle = HUDT.ink;
+    ctx.fillStyle = HUD_THEME.ink;
     ctx.fillText('PAUSED', width / 2, 28);
     pbtns(state, width).forEach(b => {
       const hit = state.endHit && state.endHit.k === b.k && now - state.endHit.t < 200,
@@ -552,14 +552,14 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       ctx.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
       ctx.fill();
       ctx.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
-      ctx.strokeStyle = HUDT.ink;
+      ctx.strokeStyle = HUD_THEME.ink;
       ctx.lineWidth = 0.6;
       ctx.beginPath();
       ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
       ctx.fill();
       ctx.stroke();
       ctx.font = dnF(b.big ? 3.8 : 3, 900);
-      ctx.fillStyle = b.big ? '#fff' : HUDT.ink;
+      ctx.fillStyle = b.big ? '#fff' : HUD_THEME.ink;
       ctx.fillText(b.s, 0, 0.2);
       ctx.restore();
     });
@@ -694,7 +694,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
   };
 }
 /* screen shake: shake the game itself when it fills the screen, so the picture never jumps to the side */
-const dnImpact = k => {
+const dinerImpact = k => {
   const canvas = document.getElementById('arccv');
   hitFeel(k, canvas && canvas.style.position === 'fixed' ? canvas : undefined);
 };

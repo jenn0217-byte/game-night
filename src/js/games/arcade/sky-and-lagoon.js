@@ -71,7 +71,7 @@
   }
   function pill(ctx, txt, y) {
     ctx.save();
-    ctx.font = mgFont(3.4, 900);
+    ctx.font = golfFont(3.4, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const textWidth = ctx.measureText(txt).width + 9;
@@ -188,7 +188,7 @@
     }
     return canvas;
   };
-  const wrapY = (y, height) => ((y % height) + height) % height;
+  const wrapHeight = (y, height) => ((y % height) + height) % height;
   window.hopperSky = function (ctx, state, t) {
     const height = state.H,
       up = -state.top + (state.top0 || 0),
@@ -212,7 +212,7 @@
       ctx.fillStyle = '#fff';
       for (let n = 0; n < 46; n++) {
         const x = (n * 37.7) % 100,
-          y = wrapY(n * 53.3 + h * 0.06, height);
+          y = wrapHeight(n * 53.3 + h * 0.06, height);
         ctx.globalAlpha = st * (0.35 + 0.45 * Math.abs(Math.sin(t / 900 + n)));
         ctx.beginPath();
         ctx.arc(x, y, 0.22 + (n % 4) * 0.13, 0, 7);
@@ -265,7 +265,7 @@
       const d = n % 3,
         w = [20, 30, 44][d],
         x = ((n * 41 + 17) % 112) - 6 + Math.sin(t / 5200 + n * 1.7) * 2,
-        y = wrapY((n * m) / 9 + h * [0.1, 0.2, 0.36][d], m) - 26;
+        y = wrapHeight((n * m) / 9 + h * [0.1, 0.2, 0.36][d], m) - 26;
       ctx.globalAlpha = [0.42, 0.55, 0.72][d] * (1 - st * 0.72);
       ctx.drawImage(v, x - w / 2, y, w, w * 0.46);
     }
@@ -569,8 +569,9 @@
   };
   window.bubbleLowest = state => {
     let y = 0;
-    for (let r = state.g.length - 1; r >= 0 && !y; r--) if (state.g[r].some(v => v != null)) y = bubXY(state, r, 0)[1];
-    return y > state.H - 26 - bubR() * 4.4;
+    for (let r = state.g.length - 1; r >= 0 && !y; r--)
+      if (state.g[r].some(v => v != null)) y = bubblePosition(state, r, 0)[1];
+    return y > state.H - 26 - bubbleRadius() * 4.4;
   };
   /*
    * Bubble Shooter: aim line with a landing spot, picture levels in waves, little fish to free, a
@@ -682,7 +683,7 @@
       for (let r = 0; r < state.g.length; r++)
         for (let c = 0; c < bubCols(state, r); c++) {
           if (state.g[r][c] != null) continue;
-          const [x, y] = bubXY(state, r, c),
+          const [x, y] = bubblePosition(state, r, c),
             d = (x - b.x) ** 2 + (y - b.y) ** 2;
           if (d < nearest) {
             nearest = d;
@@ -707,7 +708,7 @@
       return b == null ? bubColors(state)[0] || 0 : b;
     };
     const sim = (state, a) => {
-      const radius = bubR();
+      const radius = bubbleRadius();
       let x = 50,
         y = state.H - 12,
         vx = Math.cos(a),
@@ -715,7 +716,7 @@
       const path = [[x, y]],
         G = [];
       for (let r = 0; r < state.g.length; r++)
-        for (let c = 0; c < bubCols(state, r); c++) if (state.g[r][c] != null) G.push(bubXY(state, r, c));
+        for (let c = 0; c < bubCols(state, r); c++) if (state.g[r][c] != null) G.push(bubblePosition(state, r, c));
       const lim = (radius * 1.75) ** 2;
       for (let i = 0; i < 700; i++) {
         x += vx * 1.1;
@@ -773,7 +774,7 @@
           ctx.lineWidth = 0.9;
           ctx.strokeStyle = '#fff';
           for (const [r, q] of saved.g) {
-            const [x, y] = bubXY(state, r, q);
+            const [x, y] = bubblePosition(state, r, q);
             ctx.globalAlpha = 0.55 + 0.45 * pu;
             ctx.beginPath();
             ctx.arc(x, y, radius * (0.93 + 0.05 * pu), 0, 7);
@@ -781,7 +782,7 @@
           }
           ctx.globalAlpha = 1;
         }
-        const [x, y] = bubXY(state, saved.q[0], saved.q[1]);
+        const [x, y] = bubblePosition(state, saved.q[0], saved.q[1]);
         ctx.globalAlpha = 0.38;
         ctx.fillStyle = col;
         ctx.beginPath();
@@ -829,7 +830,7 @@
       const at = {};
       for (const k in state.fish) {
         const [r, c] = k.split(',').map(Number);
-        at[k] = bubXY(state, r, c);
+        at[k] = bubblePosition(state, r, c);
       }
       const c5 = state.cur === 5,
         n5 = state.nxt === 5,
@@ -1027,7 +1028,7 @@
       rb();
       bubble.drawSliding(ctx, state, t);
       const height = state.H,
-        radius = bubR(),
+        radius = bubbleRadius(),
         T = state.t || 0;
       // six lights on the ceiling: how many shots until it drops
       if (!state.over) {
@@ -1059,7 +1060,7 @@
         fish(ctx, 33 + (i - (state.fn - 1) / 2) * 4.9, height - 8, 5, 1, 0, i < state.fr ? 1 : 0.22);
       pill82(ctx, 33, height - 2.8, 17, 4.2);
       pill82(ctx, 67, height - 2.9, 20, 4.8);
-      ctx.font = mgFont(3, 600);
+      ctx.font = golfFont(3, 600);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#2A2D3A';
@@ -1079,7 +1080,7 @@
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#D93C84';
-        ctx.font = mgFont(7.4, 600);
+        ctx.font = golfFont(7.4, 600);
         ctx.fillText('Wave ' + (state.wv + 1), 0, 0.4);
         ctx.restore();
       }
@@ -1210,7 +1211,7 @@
       }
     };
     const outlined = (ctx, txt, x, y, size, col, edge) => {
-      ctx.font = mgFont(size, 700);
+      ctx.font = golfFont(size, 700);
       ctx.lineJoin = 'round';
       ctx.lineWidth = size * 0.3;
       ctx.strokeStyle = edge || '#fff';
@@ -1404,7 +1405,7 @@
       simon.lightPad(k, ms);
       const element = document.querySelector('#view .smsc');
       if (!element) return;
-      element.style.setProperty('--glow', SM_C[k]);
+      element.style.setProperty('--glow', SIMON_COLORS[k]);
       element.classList.add('gl');
       clearTimeout(element._gl);
       element._gl = setTimeout(() => element.classList.remove('gl'), ms || 280);

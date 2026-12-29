@@ -10,7 +10,7 @@ const PX = 2.4,
   GW = 7.32,
   G0 = MID - GW / 2,
   G1 = MID + GW / 2,
-  GH = 2.44,
+  GHOST_KEY = 2.44,
   MX = 14,
   MY = 18;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -106,11 +106,11 @@ const rsImg = k => {
   return i && i.complete && i.naturalWidth ? i : null;
 };
 const TIPK = LSJ('gn-rs-tips', () => ({})),
-  WXK = LSJ('gn-rs-wx', () => ({ w: 'random' })),
+  weatherChoice = LSJ('gn-rs-wx', () => ({ w: 'random' })),
   KITK = LSJ('gn-rs-kit', () => ({ k: 0 })),
   RECK = LSJ('gn-rs-rec', () => ({}));
-const wxPick = w => {
-  w = w || WXK.get().w || 'random';
+const pickWeather = w => {
+  w = w || weatherChoice.get().w || 'random';
   if (w !== 'random') return w;
   const r = rnd0();
   return r < 0.5 ? 'clear' : r < 0.67 ? 'rain' : r < 0.84 ? 'snow' : 'night';
@@ -252,18 +252,18 @@ function pitch(PPM) {
   canvas.height = h;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  const toX = x => Math.round((x + MX) * PPM),
+  const toScreenX = x => Math.round((x + MX) * PPM),
     toY = y => Math.round((y + MY) * PPM * SQ);
   ctx.fillStyle = '#2E8F1E';
   ctx.fillRect(0, 0, w, h);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(toX(-7), toY(-2.2), toX(L + 7) - toX(-7), toY(WD + 3) - toY(-2.2));
+  ctx.rect(toScreenX(-7), toY(-2.2), toScreenX(L + 7) - toScreenX(-7), toY(WD + 3) - toY(-2.2));
   ctx.clip();
   for (let r = 80, i = 0; r > 0; r -= 4.4, i++) {
     ctx.fillStyle = i % 2 ? '#3FAE29' : '#48BC30';
     ctx.beginPath();
-    ctx.ellipse(toX(L / 2), toY(MID), r * PPM, r * PPM * SQ, 0, 0, 7);
+    ctx.ellipse(toScreenX(L / 2), toY(MID), r * PPM, r * PPM * SQ, 0, 0, 7);
     ctx.fill();
   }
   ctx.restore();
@@ -272,11 +272,11 @@ function pitch(PPM) {
   ctx.fillRect(0, 0, w, toY(-4.6));
   let s = 11;
   const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  const CI = rsImg('crowd');
-  if (CI) {
+  const plainClearInterval = rsImg('crowd');
+  if (plainClearInterval) {
     const hh = toY(-4.6),
-      ww = Math.round((CI.width * hh) / CI.height);
-    for (let x = 0; x < w; x += ww) ctx.drawImage(CI, x, 0, ww, hh);
+      ww = Math.round((plainClearInterval.width * hh) / plainClearInterval.height);
+    for (let x = 0; x < w; x += ww) ctx.drawImage(plainClearInterval, x, 0, ww, hh);
     ctx.fillStyle = 'rgba(0,0,0,.18)';
     ctx.fillRect(0, 0, w, hh);
   } else
@@ -323,36 +323,36 @@ function pitch(PPM) {
   ctx.lineWidth = Math.max(1, Math.round(PPM * 0.14));
   const ln = (a, b, cc, d) => {
     ctx.beginPath();
-    ctx.moveTo(toX(a), toY(b));
-    ctx.lineTo(toX(cc), toY(d));
+    ctx.moveTo(toScreenX(a), toY(b));
+    ctx.lineTo(toScreenX(cc), toY(d));
     ctx.stroke();
   };
-  ctx.strokeRect(toX(0), toY(0), toX(L) - toX(0), toY(WD) - toY(0));
+  ctx.strokeRect(toScreenX(0), toY(0), toScreenX(L) - toScreenX(0), toY(WD) - toY(0));
   ln(L / 2, 0, L / 2, WD);
   ctx.beginPath();
-  ctx.ellipse(toX(L / 2), toY(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
+  ctx.ellipse(toScreenX(L / 2), toY(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
   ctx.stroke();
   [
     [0, 1],
     [L, -1],
   ].forEach(([gx, side]) => {
     ctx.strokeRect(
-      Math.min(toX(gx), toX(gx + side * 16.5)),
+      Math.min(toScreenX(gx), toScreenX(gx + side * 16.5)),
       toY(MID - 20.16),
-      Math.abs(toX(gx + side * 16.5) - toX(gx)),
+      Math.abs(toScreenX(gx + side * 16.5) - toScreenX(gx)),
       toY(MID + 20.16) - toY(MID - 20.16),
     );
     ctx.strokeRect(
-      Math.min(toX(gx), toX(gx + side * 5.5)),
+      Math.min(toScreenX(gx), toScreenX(gx + side * 5.5)),
       toY(MID - 9.16),
-      Math.abs(toX(gx + side * 5.5) - toX(gx)),
+      Math.abs(toScreenX(gx + side * 5.5) - toScreenX(gx)),
       toY(MID + 9.16) - toY(MID - 9.16),
     );
     ctx.fillStyle = '#F2F7EE';
-    ctx.fillRect(toX(gx + side * 11) - 1, toY(MID) - 1, 3, 2);
+    ctx.fillRect(toScreenX(gx + side * 11) - 1, toY(MID) - 1, 3, 2);
     ctx.beginPath();
     ctx.ellipse(
-      toX(gx + side * 11),
+      toScreenX(gx + side * 11),
       toY(MID),
       9.15 * PPM,
       9.15 * PPM * SQ,
@@ -362,15 +362,15 @@ function pitch(PPM) {
     );
     ctx.save();
     ctx.beginPath();
-    ctx.rect(side > 0 ? toX(gx + 16.5) : 0, 0, side > 0 ? w : toX(gx - 16.5), h);
+    ctx.rect(side > 0 ? toScreenX(gx + 16.5) : 0, 0, side > 0 ? w : toScreenX(gx - 16.5), h);
     ctx.clip();
     ctx.beginPath();
-    ctx.ellipse(toX(gx + side * 11), toY(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
+    ctx.ellipse(toScreenX(gx + side * 11), toY(MID), 9.15 * PPM, 9.15 * PPM * SQ, 0, 0, 7);
     ctx.stroke();
     ctx.restore();
   });
   ctx.fillStyle = '#F2F7EE';
-  ctx.fillRect(toX(L / 2) - 1, toY(MID) - 1, 3, 2);
+  ctx.fillRect(toScreenX(L / 2) - 1, toY(MID) - 1, 3, 2);
   [
     [0, 0],
     [L, 0],
@@ -378,9 +378,9 @@ function pitch(PPM) {
     [L, WD],
   ].forEach(([x, y]) => {
     ctx.fillStyle = '#ddd';
-    ctx.fillRect(toX(x), toY(y) - Math.round(PPM * 1.3), 1, Math.round(PPM * 1.3));
+    ctx.fillRect(toScreenX(x), toY(y) - Math.round(PPM * 1.3), 1, Math.round(PPM * 1.3));
     ctx.fillStyle = '#E4002B';
-    ctx.fillRect(toX(x) + 1, toY(y) - Math.round(PPM * 1.3), 4, 3);
+    ctx.fillRect(toScreenX(x) + 1, toY(y) - Math.round(PPM * 1.3), 4, 3);
   });
   return (PC = canvas);
 }

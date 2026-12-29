@@ -1,10 +1,10 @@
 /* Word Search: staged open + warm-up */
 (() => {
-  const WSF = (window.WSF = {});
+  const WordSearchWarmUp = (window.WSF = {});
   function fake() {
     const o = ui.opt.ws || {},
-      d = WS_DIFF[o.diff] ? o.diff : 'med',
-      n = (WS_DIFF[d] && WS_DIFF[d].n) || 10;
+      d = WORD_SEARCH_LEVELS[o.diff] ? o.diff : 'med',
+      n = (WORD_SEARCH_LEVELS[d] && WORD_SEARCH_LEVELS[d].n) || 10;
     const A = 'ETAOINSHRDLUCMWFGYPBVK';
     let L = '';
     for (let i = 0; i < n * n; i++) L += A[(i * 7 + ((i / n) | 0) * 3) % A.length];
@@ -46,7 +46,7 @@
   }
   /* the measured fit (first game at a screen size) waits until the HUD and the chips are on the page (stage.at[2]) */
 
-  around(wsFit, (next, ...args) => {
+  around(fitWordSearch, (next, ...args) => {
     try {
       const R = window.StagedOpen && StagedOpen.run;
       if (R && R.k === 'ws' && !R.fitNow) {
@@ -73,7 +73,7 @@
         (act === 'ws-again' && target.closest('#view .wgw.ws')) ||
         (act === 'open' && target.closest('#view .wgw.ws') && target.dataset.id && target.dataset.id !== g.id)
       ) {
-        if (StagedOpen.begin('ws', true)) WSF.inT = performance.now();
+        if (StagedOpen.begin('ws', true)) WordSearchWarmUp.inT = performance.now();
       }
     },
     true,
@@ -148,7 +148,7 @@
           R.fitNow = 1;
           if (R.fit) {
             R.fit = 0;
-            attempt(() => wsFit());
+            attempt(() => fitWordSearch());
           }
         },
       ],
@@ -173,17 +173,17 @@
    * (no room). Resign is then one tap away in the HUD, under WAITING FOR...: the flag button (44 px,
    * same icon) that opens the same confirm card.
    */
-  const flagHud =
+  const FLAG_BUTTON =
     '<button class="wsflag wsflagh" data-act="ws-flag" aria-label="Resign" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M5 2.6v15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.6 3.6h9.2l-2.3 3.4 2.3 3.4H5.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>';
-  wsOnHtml((html, game) => {
+  wordSearchOnHtml((html, game) => {
     if (game.type !== 'ws' || game.status !== 'active' || game.mode !== 'speed' || practice || !me) return html;
     const times = game.times || {},
       mine = times[me] || {},
       theirs = times[other(me)] || {};
-    if (!mine.end || theirs.end || !nudgeBtn() || html.includes('wsflagh')) return html;
+    if (!mine.end || theirs.end || !nudgeButton() || html.includes('wsflagh')) return html;
     const from = html.indexOf('<div class="wgmid"><span class="wgcap">Waiting for '),
       to = html.indexOf('</div>', from);
     if (from < 0 || to < 0) return html;
-    return html.slice(0, from) + '<div class="wgmid wsfh">' + html.slice(from + 19, to) + flagHud + html.slice(to);
+    return html.slice(0, from) + '<div class="wgmid wsfh">' + html.slice(from + 19, to) + FLAG_BUTTON + html.slice(to);
   });
 })();

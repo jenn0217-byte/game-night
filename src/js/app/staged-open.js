@@ -1,6 +1,6 @@
 /* shell: staged game open + launch warm-up (opt-in: G[key].stage) */
 (() => {
-  const STG = (window.StagedOpen = { runs: 0, log: [] });
+  const openingStages = (window.StagedOpen = { runs: 0, log: [] });
   const clock = () => performance.now();
   const nextFrame = fn => {
     let d = 0;
@@ -14,17 +14,17 @@
   };
   const mark = s => {
     attempt(() => {
-      if (STG.log.length < 200) STG.log.push([s, Math.round(clock())]);
+      if (openingStages.log.length < 200) openingStages.log.push([s, Math.round(clock())]);
     });
   };
-  let touchT = 0;
-  const NCLS = ['gnstg', 'gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6'];
+  let lastTouch = 0;
+  const STAGE_CLASSES = ['gnstg', 'gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6'];
   /* renders: none on Home while the new game is on its way, none under the cover except the one the open makes */
 
   around(render, (next, ...args) => {
     try {
-      if (STG.wait && route.screen === 'home') return;
-      const R = STG.run;
+      if (openingStages.wait && route.screen === 'home') return;
+      const R = openingStages.run;
       if (R) {
         if (R.inGo) {
           ui.enter = false;
@@ -44,7 +44,7 @@
   /* which staged game is this go for: a start sheet of a staged game on Home, or a tap that began a staged rematch in a game */
   function want(id) {
     try {
-      if (STG.run || STG.warmOn || !me) return null;
+      if (openingStages.run || openingStages.warmOn || !me) return null;
       if (route.screen === 'home' && !ui.modal) {
         const game = games.find(game => game.id === id),
           T0 = game && G[game.type];
@@ -55,7 +55,7 @@
           T = G[k];
         return T && T.stage && !T.stage.off ? { k, T, inGame: 0 } : null;
       }
-      const pre = STG.pre;
+      const pre = openingStages.pre;
       if (pre && pre.inGame && route.screen === 'game' && route.id !== id) {
         const T = G[pre.k];
         return T && T.stage && !T.stage.off ? { k: pre.k, T, inGame: 1, from: route.id } : null;
@@ -65,23 +65,23 @@
     }
     return null;
   }
-  const goP = instead(go, function (id) {
+  const goPlain = instead(go, function (id) {
     const wanted = want(id);
-    if (!wanted) return goP.apply(this, arguments);
-    if (STG.wait === id) return;
-    STG.wait = id;
+    if (!wanted) return goPlain.apply(this, arguments);
+    if (openingStages.wait === id) return;
+    openingStages.wait = id;
     const startTime = clock(),
       self = this,
       args = arguments;
     const poll = () => {
-      if (STG.wait !== id) return;
+      if (openingStages.wait !== id) return;
       let game = null;
       attempt(() => (game = games.find(game => game.id === id)));
       if (!game && clock() - startTime < 2500) {
         setTimeout(poll, 8);
         return;
       }
-      STG.wait = null;
+      openingStages.wait = null;
       let ok = false;
       attempt(
         () =>
@@ -95,8 +95,8 @@
                 : route.screen === 'home' && ui.modal === 'new-' + wanted.k)),
       );
       if (!ok) {
-        if (STG.pre) STG.cancel();
-        goP.apply(self, args);
+        if (openingStages.pre) openingStages.cancel();
+        goPlain.apply(self, args);
         return;
       }
       try {
@@ -104,7 +104,7 @@
       } catch (error) {
         attempt(() => console.error(error));
         bail();
-        goP.apply(self, args);
+        goPlain.apply(self, args);
       }
     };
     setTimeout(poll, 0);
@@ -114,10 +114,10 @@
     if (element) element.remove();
     attempt(() => {
       const view = document.getElementById('view');
-      if (view) view.classList.remove(...NCLS);
+      if (view) view.classList.remove(...STAGE_CLASSES);
     });
-    STG.run = null;
-    STG.pre = null;
+    openingStages.run = null;
+    openingStages.pre = null;
   }
   /*
    * the cover: the game's table slides in over everything like any screen change (compositor only);
@@ -153,33 +153,34 @@
    * cover starts in the tap frame and the game is made in the next frames. inGame: the tap was in a
    * game of that kind.
    */
-  STG.pre = null;
-  STG.begin = (k, inGame) => {
+  openingStages.pre = null;
+  openingStages.begin = (k, inGame) => {
     try {
       const T = G[k];
-      if (!T || !T.stage || T.stage.off || STG.run || STG.pre || STG.wait || !me) return false;
+      if (!T || !T.stage || T.stage.off || openingStages.run || openingStages.pre || openingStages.wait || !me)
+        return false;
       if (inGame) {
         const g = cur();
         if (route.screen !== 'game' || !g || g.type !== k) return false;
       } else if (route.screen !== 'home' || ui.modal !== 'new-' + k) return false;
-      if (STG.warmOn) warmEnd();
+      if (openingStages.warmOn) warmEnd();
       const pr = cover(T.stage);
       pr.k = k;
       pr.inGame = !!inGame;
-      STG.pre = pr;
-      STG.log.length = 0;
+      openingStages.pre = pr;
+      openingStages.log.length = 0;
       mark('pre');
       pr.to = setTimeout(() => {
-        if (STG.pre === pr && !STG.wait && !STG.run) STG.cancel();
+        if (openingStages.pre === pr && !openingStages.wait && !openingStages.run) openingStages.cancel();
       }, 2600);
       return true;
     } catch (_) {
       return false;
     }
   };
-  STG.cancel = () => {
-    const pre = STG.pre;
-    STG.pre = null;
+  openingStages.cancel = () => {
+    const pre = openingStages.pre;
+    openingStages.pre = null;
     if (!pre) return;
     clearTimeout(pre.to);
     const element = pre.c;
@@ -198,31 +199,31 @@
   };
   /* the new game is written to the store one frame after it was made */
 
-  const crP = instead(create, function (doc) {
-    if (STG.pre && doc && doc.type === STG.pre.k) {
+  const createPlain = instead(create, function (doc) {
+    if (openingStages.pre && doc && doc.type === openingStages.pre.k) {
       const self = this,
         args = arguments;
       return new Promise((ok, no) =>
         nextFrame(() => {
           try {
-            Promise.resolve(crP.apply(self, args)).then(ok, no);
+            Promise.resolve(createPlain.apply(self, args)).then(ok, no);
           } catch (error) {
             no(error);
           }
         }),
       );
     }
-    return crP.apply(this, arguments);
+    return createPlain.apply(this, arguments);
   });
   /* the bar tint reads the page: under the cover it is done in a frame of its own */
 
-  const tintP = instead(gbarTint, function () {
-    const R = STG.run;
+  const tintPlain = instead(tintTopBar, function () {
+    const R = openingStages.run;
     if (R && R.inGo) {
       R.tint = 1;
       return;
     }
-    return tintP.apply(this, arguments);
+    return tintPlain.apply(this, arguments);
   });
   /*
    * the shell's bookkeeping in that render (achievements, badge, net bar, notices, presence, push
@@ -232,7 +233,7 @@
   const bookkeeping = { achCheck, updateBadge, netBar, shellNotify, hereBeat, pushWatch };
   for (const n in bookkeeping) {
     EXTRA[n] = around(bookkeeping[n], next => {
-      const R = STG.run;
+      const R = openingStages.run;
       if (R && R.inGo) {
         (R.ex || (R.ex = new Set())).add(n);
         return;
@@ -245,11 +246,14 @@
       stage = T.stage,
       view = document.getElementById('view'),
       n = Math.max(0, Math.min(6, stage.n | 0));
-    const pr = STG.pre && STG.pre.k === game.type ? STG.pre : ((STG.log.length = 0), cover(stage));
-    STG.pre = null;
+    const pr =
+      openingStages.pre && openingStages.pre.k === game.type
+        ? openingStages.pre
+        : ((openingStages.log.length = 0), cover(stage));
+    openingStages.pre = null;
     if (pr.to) clearTimeout(pr.to);
-    const run = (STG.run = { id, k: game.type, t0: pr.t0, pend: 0, inGo: 0, from: W.inGame ? W.from : null });
-    STG.runs++;
+    const run = (openingStages.run = { id, k: game.type, t0: pr.t0, pend: 0, inGo: 0, from: W.inGame ? W.from : null });
+    openingStages.runs++;
     mark('cover');
     const fin = FIN(),
       fout = LESS_MOTION ? 120 : 180,
@@ -266,7 +270,7 @@
       mark('home off');
       view.waitGame = null;
       view.textContent = '';
-      view.classList.remove(...NCLS);
+      view.classList.remove(...STAGE_CLASSES);
       view.classList.add('gnstg');
       document.body.classList.add('ingame');
       document.documentElement.classList.add('ingame');
@@ -280,7 +284,7 @@
       run.inGo = 1;
       const startTime = clock();
       try {
-        goP.apply(self, args);
+        goPlain.apply(self, args);
       } finally {
         run.inGo = 0;
         run.goMs = clock() - startTime;
@@ -298,7 +302,7 @@
       mark('tint');
       if (run.tint) {
         run.tint = 0;
-        attempt(() => tintP());
+        attempt(() => tintPlain());
       }
       if (run.ex) {
         const ex = run.ex;
@@ -326,8 +330,8 @@
       ended = 1;
       mark('end');
       attempt(() => element.remove());
-      if (STG.run === run) STG.run = null;
-      attempt(() => view.classList.remove(...NCLS));
+      if (openingStages.run === run) openingStages.run = null;
+      attempt(() => view.classList.remove(...STAGE_CLASSES));
       if (run.pend) {
         run.pend = 0;
         nextFrame(() => {
@@ -358,7 +362,7 @@
       fast = 0;
     run.flush = () => {
       attempt(() => {
-        if (STG.run === run) next();
+        if (openingStages.run === run) next();
       });
     };
     const one = () => {
@@ -373,7 +377,7 @@
           if (route.screen !== 'game' || route.id !== id) {
             run.inGo = 1;
             try {
-              goP.apply(self, args);
+              goPlain.apply(self, args);
             } finally {
               run.inGo = 0;
             }
@@ -385,7 +389,7 @@
       }
     };
     const next = () => {
-      if (STG.run !== run) return;
+      if (openingStages.run !== run) return;
       const t = clock();
       /* the page went to the background (another app, another tab): no frames are drawn, so finish the open at once */
       if (document.hidden) {
@@ -424,15 +428,15 @@
     nextFrame(next);
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && STG.run) {
-      const R = STG.run;
+    if (document.hidden && openingStages.run) {
+      const R = openingStages.run;
       R.flush?.();
     }
   });
 
   /* warm-up at launch */
   const jobs = [];
-  let pumpT = 0,
+  let pumpTimer = 0,
     tries = 0;
   function idle() {
     try {
@@ -445,10 +449,10 @@
         !ui.prof &&
         !drag &&
         !document.hidden &&
-        !STG.run &&
-        !STG.wait &&
-        !STG.pre &&
-        clock() - touchT > 260 &&
+        !openingStages.run &&
+        !openingStages.wait &&
+        !openingStages.pre &&
+        clock() - lastTouch > 260 &&
         !document.getElementById('splash')
       );
     } catch (_) {
@@ -456,24 +460,24 @@
     }
   }
   function pump() {
-    pumpT = 0;
+    pumpTimer = 0;
     if (!jobs.length) return;
-    if (STG.warmOn) {
-      pumpT = setTimeout(pump, 60);
+    if (openingStages.warmOn) {
+      pumpTimer = setTimeout(pump, 60);
       return;
     }
     if (!idle()) {
-      if (++tries < 400) pumpT = setTimeout(pump, 300);
+      if (++tries < 400) pumpTimer = setTimeout(pump, 300);
       return;
     }
     const job = jobs.shift();
     attempt(() => job());
-    if (jobs.length) pumpT = setTimeout(() => nextFrame(pump), 0);
+    if (jobs.length) pumpTimer = setTimeout(() => nextFrame(pump), 0);
   }
   function warmEnd(tok) {
-    if (!STG.warmOn || (tok && STG.warmOn !== tok)) return;
-    const k = STG.warmOn.k;
-    STG.warmOn = null;
+    if (!openingStages.warmOn || (tok && openingStages.warmOn !== tok)) return;
+    const k = openingStages.warmOn.k;
+    openingStages.warmOn = null;
     attempt(() => {
       const modal = document.getElementById('modal');
       if (ui.modal === 'new-' + k && modal && modal.classList.contains('gnwarmm')) closeModal();
@@ -484,8 +488,8 @@
     return () => {
       const modal = document.getElementById('modal');
       if (!modal || !G[k] || !G[k].modal) return;
-      if (STG.pre) return;
-      const tok = (STG.warmOn = { k });
+      if (openingStages.pre) return;
+      const tok = (openingStages.warmOn = { k });
       modal.classList.add('gnwarmm');
       ui.modal = 'new-' + k;
       try {
@@ -518,7 +522,7 @@
         element.setAttribute('aria-hidden', 'true');
         element.innerHTML = h;
         element.querySelectorAll('[data-act]').forEach(e => e.removeAttribute('data-act'));
-        STG.warmV = element;
+        openingStages.warmV = element;
         host();
         mark('warm scene ' + k);
       },
@@ -532,8 +536,8 @@
         const x = element;
         setTimeout(() => {
           attempt(() => x.remove());
-          if (STG.warmV === x) STG.warmV = null;
-          STG.warmed = (STG.warmed || 0) + 1;
+          if (openingStages.warmV === x) openingStages.warmV = null;
+          openingStages.warmed = (openingStages.warmed || 0) + 1;
           mark('warm done ' + k);
         }, 120);
       }
@@ -549,15 +553,15 @@
         if (stage.warm) for (const sceneJob of sceneJobs(k)) jobs.push(sceneJob);
       }
     });
-    if (jobs.length && !pumpT) pumpT = setTimeout(pump, 20);
+    if (jobs.length && !pumpTimer) pumpTimer = setTimeout(pump, 20);
   }
   /* anything the player does ends a warm-up at once */
   const stop = () => {
-    touchT = clock();
-    if (STG.warmOn) warmEnd();
-    const element = STG.warmV;
+    lastTouch = clock();
+    if (openingStages.warmOn) warmEnd();
+    const element = openingStages.warmV;
     if (element) {
-      STG.warmV = null;
+      openingStages.warmV = null;
       element.remove();
     }
   };
@@ -565,20 +569,20 @@
   addEventListener(
     'pointerup',
     () => {
-      touchT = clock();
+      lastTouch = clock();
     },
     true,
   );
 
   around(openModal, (next, ...args) => {
     attempt(() => {
-      if (STG.warmOn) warmEnd();
+      if (openingStages.warmOn) warmEnd();
     });
     return next(...args);
   });
-  STG.boot = () => {
-    if (STG.booted) return;
-    STG.booted = 1;
+  openingStages.boot = () => {
+    if (openingStages.booted) return;
+    openingStages.booted = 1;
     const go = () => setTimeout(warmBoot, 40);
     try {
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go);
@@ -587,5 +591,5 @@
       go();
     }
   };
-  setTimeout(STG.boot, 0);
+  setTimeout(openingStages.boot, 0);
 })();

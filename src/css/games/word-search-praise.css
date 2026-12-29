@@ -22,7 +22,7 @@
 .wsj-pr.p2 {
   background: var(--p2c, #2b7bff);
 }
-/* tray: the dark tray hugs its chips (the big empty dark box read as unfinished); same drawing as before, it only no longer stretches to the bottom (the felt shows below it) */
+/* the dark tray hugs its chips; the felt shows below it */
 :is(#view, .navclone) .wsc .wstray {
   flex: 0 0 auto;
   margin-bottom: auto;
@@ -46,7 +46,7 @@
 :is(#view, .navclone) .wsc .wschips li span {
   transition: none !important;
 }
-/* short screens (375x560): tighter HUD and page padding, bigger chip text with less padding, so the board gets the room (the fit measures all of these live) */
+/* short screens: tighter score bar and page padding, bigger chip text with less padding, so the board gets the room */
 @media (max-height: 620px) {
   :is(#view, .navclone) .wgw.ws.wsc {
     padding: 4px 10px 6px;

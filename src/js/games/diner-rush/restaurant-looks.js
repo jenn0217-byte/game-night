@@ -41,19 +41,19 @@ window.dinerCloth = (ctx, state, x, y) => {
 };
 window.dinerDecor = (ctx, state, layout, width, floorY, t) => {
   const r = (state.cfg && state.cfg.r) || 0,
-    LK = LOOK[r],
+    wallLook = LOOK[r],
     dx = width * 0.135,
     px = state.cfg && state.cfg.ctr ? -99 : width * 0.255,
-    OLc = '#2A2035';
-  if (LK.door && window.dinerDoorDrawing !== 'live') {
-    ctx.fillStyle = LK.door;
-    ctx.strokeStyle = OLc;
+    OUTLINE_COLOR = '#2A2035';
+  if (wallLook.door && window.dinerDoorDrawing !== 'live') {
+    ctx.fillStyle = wallLook.door;
+    ctx.strokeStyle = OUTLINE_COLOR;
     ctx.lineWidth = 0.4;
     ctx.beginPath();
     ctx.roundRect(dx - 10, 1.5, 20, floorY - 13.5, [r === 4 ? 10 : 4, r === 4 ? 10 : 4, 0, 0]);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = LK.door2;
+    ctx.fillStyle = wallLook.door2;
     ctx.fillRect(dx - 8.5, r === 4 ? 5 : 3, 8, floorY - (r === 4 ? 17 : 15));
     ctx.fillRect(dx + 0.5, r === 4 ? 5 : 3, 8, floorY - (r === 4 ? 17 : 15));
     ctx.fillStyle = r === 4 ? '#FFE9A8' : '#BFE6F5';
@@ -152,7 +152,7 @@ window.dinerDecor = (ctx, state, layout, width, floorY, t) => {
       ctx.arc(px, 36.5, 4, (k * Math.PI) / 2 + 0.25, (k * Math.PI) / 2 + 0.75);
       ctx.stroke();
     });
-    ctx.strokeStyle = OLc;
+    ctx.strokeStyle = OUTLINE_COLOR;
     ctx.lineWidth = 0.35;
     ctx.beginPath();
     ctx.arc(px, 36.5, 5.2, 0, 7);
@@ -176,7 +176,7 @@ window.dinerDecor = (ctx, state, layout, width, floorY, t) => {
       ctx.fill();
     });
     ctx.fillStyle = '#B5562B';
-    ctx.strokeStyle = OLc;
+    ctx.strokeStyle = OUTLINE_COLOR;
     ctx.lineWidth = 0.35;
     ctx.beginPath();
     ctx.moveTo(px - 3.6, 46);
@@ -228,7 +228,7 @@ window.dinerDecor = (ctx, state, layout, width, floorY, t) => {
     ctx.fillStyle = gradient;
     ctx.fillRect(px - 11, 23, 22, 22);
     ctx.fillStyle = '#E7B84B';
-    ctx.strokeStyle = OLc;
+    ctx.strokeStyle = OUTLINE_COLOR;
     ctx.lineWidth = 0.35;
     ctx.fillRect(px - 0.5, 36, 1, 15);
     ctx.beginPath();
@@ -247,7 +247,7 @@ window.dinerDecor = (ctx, state, layout, width, floorY, t) => {
     ctx.translate(dx, 8.5);
     ctx.rotate(-0.05);
     ctx.fillStyle = '#fff';
-    ctx.strokeStyle = OLc;
+    ctx.strokeStyle = OUTLINE_COLOR;
     ctx.lineWidth = 0.4;
     ctx.beginPath();
     ctx.roundRect(-7, -2.6, 14, 5.2, 1);
@@ -298,22 +298,22 @@ window.dinerColorStreakFlags = (ctx, state, layout) => {
   });
 };
 
-const ROOMK = ['dn_room0', 'dn_room1', 'dn_room2', 'dn_room3', 'dn_room4'],
-  WALLF = 0.352;
-const roomImg = state => {
-  const k = ROOMK[(state.cfg && state.cfg.r) || 0];
+const ROOM_PICTURES = ['dn_room0', 'dn_room1', 'dn_room2', 'dn_room3', 'dn_room4'],
+  WALL_SHARE = 0.352;
+const roomPicture = state => {
+  const k = ROOM_PICTURES[(state.cfg && state.cfg.r) || 0];
   if (!(window.GameArt || {})[k]) return null;
   const i = im(k);
   return i.complete && i.naturalWidth ? i : null;
 };
-window.dinerHasRoomPicture = state => !!(window.GameArt || {})[ROOMK[(state.cfg && state.cfg.r) || 0]];
+window.dinerHasRoomPicture = state => !!(window.GameArt || {})[ROOM_PICTURES[(state.cfg && state.cfg.r) || 0]];
 /* the painted room: wall strip mapped onto 0..K, floor onto K..100, so the door, window and carpet line up with the game */
 window.dinerRoom = (ctx, state, layout, width, floorY, t) => {
-  const picture = roomImg(state);
+  const picture = roomPicture(state);
   if (!picture) return false;
   const imageWidth = picture.naturalWidth,
     imageHeight = picture.naturalHeight,
-    sy = Math.round(imageHeight * WALLF),
+    sy = Math.round(imageHeight * WALL_SHARE),
     ox = layout.ox || 0;
   if (ox > 0) {
     ctx.drawImage(picture, 0, 0, 6, sy, -ox - 0.5, 0, ox + 1, floorY);
@@ -364,7 +364,7 @@ window.dinerRoom = (ctx, state, layout, width, floorY, t) => {
 const hostAt = (ctx, k, x, y, w, flip) => spr(ctx, 'dn_host_' + k, x, y, w, 0, flip);
 /* level card with the host */
 {
-  const oc = dnCard;
+  const oc = drawDinerCard;
   window.dinerPlainCard = (ctx, state, W, t, hint) => {
     oc(ctx, state, W, t, hint);
     const settings = state.cfg || {},
@@ -385,7 +385,7 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (!gameArt.dn_pad) {
-    return dnEnd(ctx, state, width, t);
+    return dinerEnd(ctx, state, width, t);
   }
   const px = width / 2 + 8;
   spr(ctx, 'dn_pad', px, 97, 62);
@@ -412,11 +412,12 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
     fs *= 31 / textWidth;
     ctx.font = dnF(fs, 900);
   }
-  ctx.fillStyle = stars ? '#1F8A3B' : HUDT.red;
+  ctx.fillStyle = stars ? '#1F8A3B' : HUD_THEME.red;
   ctx.fillText(ttl, 0, -18.5);
-  for (let k = 0; k < 3; k++) star5(ctx, (k - 1) * 9.5, -9.5, 4, k < stars ? HUDT.gold : '#E6E0D0', HUDT.ink, 0.45);
+  for (let k = 0; k < 3; k++)
+    star5(ctx, (k - 1) * 9.5, -9.5, 4, k < stars ? HUD_THEME.gold : '#E6E0D0', HUD_THEME.ink, 0.45);
   ctx.font = dnF(6.4, 900);
-  ctx.fillStyle = HUDT.ink;
+  ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText(state.score.toLocaleString(), 0, 1.5);
   ctx.font = dnF(2.5, 900);
   ctx.fillStyle = '#4A4658';
@@ -425,7 +426,7 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
   ctx.fillText('Walked out', -14.5, 16.5);
   ctx.textAlign = 'right';
   ctx.fillText(String(state.served || 0), 14.5, 10.5);
-  ctx.fillStyle = state.left ? HUDT.red : '#1F8A3B';
+  ctx.fillStyle = state.left ? HUD_THEME.red : '#1F8A3B';
   ctx.fillText(String(state.left || 0), 14.5, 16.5);
   ctx.textAlign = 'center';
   ctx.font = dnF(2.1, 900);
@@ -439,7 +440,7 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
 {
   const result = dinerMenu.result;
   dinerMenu.result = () => {
-    const R = DNUI.res,
+    const R = dinerUi.res,
       gameArt = window.GameArt || {},
       k = R.st === 3 ? 'dn_host_cash' : R.st ? 'dn_host_thumb' : 'dn_host_worry';
     let h = result();

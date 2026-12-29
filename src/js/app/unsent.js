@@ -168,7 +168,7 @@ const MoveNotes = {
       for (const [key, note] of Object.entries(this.all())) {
         if (!note.moves.some(move => this.leftBehind(move))) continue;
         const [room, id] = key.split('/'),
-          db = await fbDb(room);
+          db = await roomDatabase(room);
         if (!db || !db.raw) return;
         const upTo = Math.max(...note.moves.map(move => move.at));
         try {
@@ -322,7 +322,7 @@ const Alerts = {
       } else if (!leaving) this.put(id, null);
     } else this.put(id, null);
   },
-  hasAddress: () => !!(PUSH.t[other(me)] || wpSubs(other(me)).length),
+  hasAddress: () => !!(PUSH.t[other(me)] || alertPhones(other(me)).length),
   leave() {
     for (const key of Object.keys(this.all())) {
       const [room, id] = key.split('/');

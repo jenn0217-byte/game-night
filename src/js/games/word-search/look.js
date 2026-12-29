@@ -22,10 +22,10 @@
         'One hint per game. It rings a word’s first letter. Race: the other player is told you used it. Speed: adds 10 seconds.'),
   );
 
-  let hcT = 0;
+  let homeClockTimer = 0;
   function homeClock() {
-    clearTimeout(hcT);
-    hcT = 0;
+    clearTimeout(homeClockTimer);
+    homeClockTimer = 0;
     if (route.screen !== 'home' || document.hidden) return;
     let next = 0;
     for (const element of document.querySelectorAll('#view .hero .hboard[data-id],#view .gcard[data-id]')) {
@@ -40,7 +40,7 @@
       const n = left % 1000 || 1000;
       next = next ? Math.min(next, n) : n;
     }
-    if (next) hcT = setTimeout(homeClock, Math.ceil(next) + 3);
+    if (next) homeClockTimer = setTimeout(homeClock, Math.ceil(next) + 3);
   }
   WordSearchHud.homeClock = homeClock;
   {
@@ -86,7 +86,7 @@
   const DOTS = '<i class="wsdots" aria-hidden="true"><i></i><i></i><i></i></i>';
   const fitKey = game =>
     [ui.vpKey + '|' + ((document.fonts && document.fonts.status) || ''), game.id, game.words.length].join('|');
-  const smallB = game => {
+  const isSmallBoard = game => {
     const C = ui.g.wscFit;
     return !!(C && C.gid === game.id && C.B && C.B - 16 < 300);
   };
@@ -116,13 +116,13 @@
         '<div class="wgav ' + opponent + '" data-p="' + opponent + '">',
         '<div class="wgav ' + opponent + ' wsg-here" data-p="' + opponent + '">',
       );
-    if (smallB(game)) h = h.replace('<div class="wgw ws wsc" ', '<div class="wgw ws wsc" data-sb="1" ');
+    if (isSmallBoard(game)) h = h.replace('<div class="wgw ws wsc" ', '<div class="wgw ws wsc" data-sb="1" ');
     const bal = balOf(game);
     if (bal && bal.mw) h = h.replace(' id="ws-chips"', ' id="ws-chips" style="max-width:' + bal.mw + 'px"');
     return h;
   }
   {
-    wsOnHtml((html, game) => {
+    wordSearchOnHtml((html, game) => {
       if (game.id === 'gnwarm0' || !me) return html;
       const fixed = fix(game, html);
       if (fixed !== html) ui.g.wscHtml = fixed;
@@ -246,7 +246,7 @@
   }
   /* a measured fit reads the full-width list: take the narrowing off first, put it back after */
   {
-    around(wsFit, (next, ...args) => {
+    around(fitWordSearch, (next, ...args) => {
       let game = null,
         meas = false;
       attempt(() => {
@@ -283,7 +283,7 @@
   function syncSmall(game) {
     const element = scene();
     if (!element || element.dataset.gid !== game.id) return;
-    const on = smallB(game);
+    const on = isSmallBoard(game);
     if (element.hasAttribute('data-sb') !== on) {
       if (on) element.setAttribute('data-sb', '1');
       else element.removeAttribute('data-sb');
@@ -345,8 +345,8 @@
       else rays(null);
     });
   }
-  if (typeof wsDot === 'function') {
-    around(wsDot, (next, ...args) => {
+  if (typeof wordSearchDot === 'function') {
+    around(wordSearchDot, (next, ...args) => {
       const [i, n] = args;
       const r = next(...args);
       attempt(() => {
@@ -388,8 +388,8 @@
     );
 
   /* a miss gives nothing away */
-  if (typeof wsbMiss === 'function') {
-    const m0 = instead(wsbMiss, function (d, geo, r, txt) {
+  if (typeof wordDragMiss === 'function') {
+    const m0 = instead(wordDragMiss, function (d, geo, r, txt) {
       if (r && (r.kind === 'short' || r.kind === 'long')) r = null;
       return m0.call(this, d, geo, r, txt);
     });
@@ -434,13 +434,13 @@
 
   /* after-hook: keep the small pieces in step with the page (no layout reads unless a new game has to be measured) */
   {
-    wsOnDraw(() => {
+    wordSearchOnDraw(() => {
       hintSync();
     });
-    wsOnDraw(() => {
+    wordSearchOnDraw(() => {
       syncRays();
     });
-    wsOnDraw(game => {
+    wordSearchOnDraw(game => {
       if (game && game.type === 'ws') {
         syncSmall(game);
         const R = window.StagedOpen && StagedOpen.run;
@@ -464,20 +464,20 @@
   }
 
   /* a word chip answers a tap; a found word shows where it is */
-  let chipD = null;
+  let pressedChip = null;
   document.addEventListener(
     'pointerdown',
     event => {
       const li = event.target && event.target.closest && event.target.closest('#view .wsc #ws-chips li');
-      chipD = li ? { li, x: event.clientX, y: event.clientY, t: performance.now() } : null;
+      pressedChip = li ? { li, x: event.clientX, y: event.clientY, t: performance.now() } : null;
     },
     { capture: true, passive: true },
   );
   document.addEventListener(
     'pointerup',
     event => {
-      const d = chipD;
-      chipD = null;
+      const d = pressedChip;
+      pressedChip = null;
       if (!d || !d.li.isConnected) return;
       if (Math.hypot(event.clientX - d.x, event.clientY - d.y) > 12 || performance.now() - d.t > 700) return;
       chipTap(d.li);

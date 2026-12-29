@@ -3,8 +3,8 @@ D.draw = function (ctx, state, t) {
   const geometry = geo(state),
     layout = this.lay(state),
     width = layout.W;
-  state._ts = dnTS(state, width);
-  state._cs = dnCS(state, width);
+  state._ts = dinerTableSize(state, width);
+  state._cs = dinerChairSize(state, width);
   ctx.save();
   dinerFitScreen(ctx, geometry);
   if (geometry.k && geometry.k < 1) ctx.scale(geometry.k, geometry.k);
@@ -38,8 +38,8 @@ D.draw = function (ctx, state, t) {
       y,
       () =>
         window.dinerWalkIn
-          ? dinerWalkIn(ctx, state, THREE, i, x, y, t, T2 => dnTabDraw(ctx, state, T2, i, x, y, t))
-          : dnTabDraw(ctx, state, THREE, i, x, y, t),
+          ? dinerWalkIn(ctx, state, THREE, i, x, y, t, T2 => dinerTabDraw(ctx, state, T2, i, x, y, t))
+          : dinerTabDraw(ctx, state, THREE, i, x, y, t),
     ]);
   });
   state.L.slice(0, 6).forEach((customer, i) => {

@@ -1,5 +1,5 @@
 /* Retro Soccer: one step of play, for the ball and every player */
-function mvP(player, tx, ty, sp, dt) {
+function movePlayer(player, tx, ty, sp, dt) {
   const dx = tx - player.x,
     dy = ty - player.y,
     d = hyp(dx, dy);
@@ -49,9 +49,9 @@ Z.stepMatch = function (state, dt) {
     if (C) {
       const fx = C.x + (C.x < L / 2 ? 6 : -6),
         fy = C.y < MID ? C.y - 4 : C.y + 4;
-      mvP(C, clamp(fx, 2, L - 2), clamp(fy, 2, WD - 2), 5, dt);
+      movePlayer(C, clamp(fx, 2, L - 2), clamp(fy, 2, WD - 2), 5, dt);
       state.P.forEach(q => {
-        if (q.t === C.t && q !== C && q.r !== 'G' && hyp(q.x - C.x, q.y - C.y) < 25) mvP(q, C.x, C.y, 5.5, dt);
+        if (q.t === C.t && q !== C && q.r !== 'G' && hyp(q.x - C.x, q.y - C.y) < 25) movePlayer(q, C.x, C.y, 5.5, dt);
       });
     }
   }
@@ -205,8 +205,8 @@ Z.sim = function (state, dt) {
       if (sk) {
         const l = hyp(sk.x, sk.y);
         if (l > 0.15) {
-          const [ux, uy] = wdir(sk.x, sk.y);
-          mvP(player, player.x + ux * 5, player.y + uy * 5, SPD(state, player) * Math.min(1, l), dt);
+          const [ux, uy] = walkDirection(sk.x, sk.y);
+          movePlayer(player, player.x + ux * 5, player.y + uy * 5, SPD(state, player) * Math.min(1, l), dt);
           return;
         }
       }
@@ -216,14 +216,14 @@ Z.sim = function (state, dt) {
           dy = input.c.by - input.d.by,
           l = hyp(dx, dy);
         if (l > 6) {
-          const [ux, uy] = wdir(dx, dy),
+          const [ux, uy] = walkDirection(dx, dy),
             f = Math.min(1, l / 40);
-          mvP(player, player.x + ux * 5, player.y + uy * 5, SPD(state, player) * f, dt);
+          movePlayer(player, player.x + ux * 5, player.y + uy * 5, SPD(state, player) * f, dt);
           return;
         }
       }
       const o = ball.o >= 0 ? players[ball.o] : null;
-      mvP(player, o ? o.x - dirOf(state, o.t) * 1.2 : ball.x, o ? o.y : ball.y, SPD(state, player) * 0.72, dt);
+      movePlayer(player, o ? o.x - dirOf(state, o.t) * 1.2 : ball.x, o ? o.y : ball.y, SPD(state, player) * 0.72, dt);
       return;
     }
     this.ai(state, player, dt);
@@ -456,7 +456,7 @@ Z.shotCheck = function (state) {
   if (Math.abs(ball.x - L / 2) > L / 2) {
     state.shot = null;
     state.lastShot = shot;
-    if (shot.on && !shot.save && ball.y > G0 && ball.y < G1 && ball.z < GH) {
+    if (shot.on && !shot.save && ball.y > G0 && ball.y < G1 && ball.z < GHOST_KEY) {
       ball.vx *= 0.15;
       ball.vy *= 0.15;
       ball.vz = 0;
@@ -472,7 +472,13 @@ Z.shotCheck = function (state) {
     const miss = Math.min(Math.abs(ball.y - G0), Math.abs(ball.y - G1));
     return this.endChance(
       state,
-      ball.z >= GH ? (ball.z < GH + 0.8 ? 'JUST OVER!' : 'OVER THE BAR!') : miss < 1.2 ? 'INCHES WIDE!' : 'WIDE!',
+      ball.z >= GHOST_KEY
+        ? ball.z < GHOST_KEY + 0.8
+          ? 'JUST OVER!'
+          : 'OVER THE BAR!'
+        : miss < 1.2
+          ? 'INCHES WIDE!'
+          : 'WIDE!',
       'Goal kick',
       shot.t !== state.me,
     );
@@ -568,15 +574,15 @@ Z.carry = function (state, p, dt, hum) {
     );
   if (state.setp) return;
   let sp = SPD(state, p) * 0.86;
-  const toG = hyp(gx - p.x, MID - p.y);
+  const distanceToMiddle = hyp(gx - p.x, MID - p.y);
   if (hum) {
     if (state.in[t].d) sp *= 0.35;
     const ty = clamp(p.y + (MID - p.y) * 0.02, 2, WD - 2);
-    mvP(p, p.x + direction * 4, ty, near < 2.4 ? sp * 0.45 : sp * 0.8, dt);
+    movePlayer(p, p.x + direction * 4, ty, near < 2.4 ? sp * 0.45 : sp * 0.8, dt);
     return;
   }
   /* the computer carrier: run at goal, pass when pressed, shoot in range */
-  if (toG < 23 && state.rnd() < dt * (toG < 15 ? 2.6 : 1.1)) return this.cpuShoot(state, p);
+  if (distanceToMiddle < 23 && state.rnd() < dt * (distanceToMiddle < 15 ? 2.6 : 1.1)) return this.cpuShoot(state, p);
   if (near < 2.8 && state.rnd() < dt * 1.6) {
     const m = this.bestMate(state, p);
     if (m) return this.cpuPass(state, p, m);
@@ -585,7 +591,7 @@ Z.carry = function (state, p, dt, hum) {
     const m = this.bestMate(state, p);
     if (m) return this.cpuPass(state, p, m);
   }
-  mvP(p, p.x + direction * 4, p.y + (MID - p.y) * 0.08 + Math.sin(state.t * 1.7 + p.i) * 1.2, sp, dt);
+  movePlayer(p, p.x + direction * 4, p.y + (MID - p.y) * 0.08 + Math.sin(state.t * 1.7 + p.i) * 1.2, sp, dt);
 };
 Z.bestMate = function (state, player) {
   const direction = dirOf(state, player.t);
@@ -671,7 +677,7 @@ Z.keeper = function (state, player, dt) {
   if (state.shot && state.shot.k === player.i) return;
   const ty = clamp(MID + (ball.y - MID) * 0.25, G0 + 0.5, G1 - 0.5),
     tx = gx + s * (Math.abs(ball.x - gx) < 25 ? 1.2 : 3);
-  mvP(player, tx, ty, 4.5, dt);
+  movePlayer(player, tx, ty, 4.5, dt);
   if (
     ball.o < 0 &&
     ball.z < 2.3 &&

@@ -1,9 +1,9 @@
 /* Mini Golf: the score, the buttons and the sign before a hole */
-function mgUi(key, w, h, paint) {
-  const k = MGC.uiKey + '|' + key;
-  let L = MGC.ui.get(k);
+function golfUi(key, w, h, paint) {
+  const k = golfDrawCache.uiKey + '|' + key;
+  let L = golfDrawCache.ui.get(k);
   if (L) return L;
-  const s = MGC.s || 8,
+  const s = golfDrawCache.s || 8,
     canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.ceil(w * s));
   canvas.height = Math.max(1, Math.ceil(h * s));
@@ -13,13 +13,13 @@ function mgUi(key, w, h, paint) {
     paint(ctx);
   }
   L = { cv: canvas, w, h };
-  MGC.ui.set(k, L);
-  if (MGC.ui.size > 40) MGC.ui.delete(MGC.ui.keys().next().value);
+  golfDrawCache.ui.set(k, L);
+  if (golfDrawCache.ui.size > 40) golfDrawCache.ui.delete(golfDrawCache.ui.keys().next().value);
   return L;
 }
-const mgFont = (px, w) =>
+const golfFont = (px, w) =>
   `${Math.min(700, w || 700)} ${px}px ${'Fredoka,'}-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif`;
-function mgHud(ctx, game, state, glow) {
+function golfHud(ctx, game, state, glow) {
   const pl = [me, other(me)];
   if (glow) {
     const x = glow === me ? 7.92 : 92.6,
@@ -37,7 +37,7 @@ function mgHud(ctx, game, state, glow) {
     const x = i ? 92.6 : 7.92,
       y = 10.2,
       r = 5.5,
-      L = mgUi(
+      L = golfUi(
         'av|' +
           seat +
           '|' +
@@ -52,7 +52,7 @@ function mgHud(ctx, game, state, glow) {
             centerY = 7;
           const gradient = ctx.createRadialGradient(centerX - 2, centerY - 2.2, 1, centerX, centerY, r);
           gradient.addColorStop(0, '#fff');
-          gradient.addColorStop(1, PCOL[seat]);
+          gradient.addColorStop(1, PLAYER_COLORS[seat]);
           ctx.fillStyle = gradient;
           ctx.beginPath();
           ctx.arc(centerX, centerY, r, 0, 7);
@@ -72,7 +72,7 @@ function mgHud(ctx, game, state, glow) {
             ctx.restore();
           }
           if (!i) {
-            ctx.font = mgFont(3.9);
+            ctx.font = golfFont(3.9);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.lineJoin = 'round';
@@ -85,9 +85,9 @@ function mgHud(ctx, game, state, glow) {
         },
       );
     ctx.drawImage(L.cv, x - 8, y - 7, 16, 22);
-    const n = state.dispTot ? state.dispTot[seat] : mgTot(game, seat),
+    const n = state.dispTot ? state.dispTot[seat] : golfTotal(game, seat),
       bx = i ? 78.5 : 21.5,
-      B = mgUi('bd|' + i + '|' + n, 11, 11, ctx => {
+      B = golfUi('bd|' + i + '|' + n, 11, 11, ctx => {
         const centerX = 5.5,
           centerY = 5.5,
           R = 4.5;
@@ -130,7 +130,7 @@ function mgHud(ctx, game, state, glow) {
         ctx.arc(centerX - 1.8, centerY + 2.35, 0.62, 0, 7);
         ctx.stroke();
         ctx.fillStyle = ink;
-        ctx.font = mgFont(String(n).length > 1 ? 2.7 : 3.1);
+        ctx.font = golfFont(String(n).length > 1 ? 2.7 : 3.1);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(n), centerX + 1.55, centerY - 1.05);
@@ -138,8 +138,8 @@ function mgHud(ctx, game, state, glow) {
     ctx.drawImage(B.cv, bx - 5.5, y - 5.5, 11, 11);
   });
 }
-function mgBtn(ctx, x, y, kind) {
-  const L = mgUi('btn|' + kind, 11, 11, ctx => {
+function golfButton(ctx, x, y, kind) {
+  const L = golfUi('btn|' + kind, 11, 11, ctx => {
     const centerX = 5.5,
       centerY = 5.5;
     ctx.fillStyle = 'rgba(72,76,78,.86)';
@@ -152,7 +152,7 @@ function mgBtn(ctx, x, y, kind) {
     ctx.lineJoin = 'round';
     if (kind === 'exp') {
       ctx.lineWidth = 0.42;
-      rrect(ctx, centerX - 1.75, centerY - 1.3, 3.5, 2.6, 0.35);
+      roundedRect(ctx, centerX - 1.75, centerY - 1.3, 3.5, 2.6, 0.35);
       ctx.stroke();
       ctx.lineWidth = 0.55;
       const q = 2.75;
@@ -180,17 +180,17 @@ function mgBtn(ctx, x, y, kind) {
   });
   ctx.drawImage(L.cv, x - 5.5, y - 5.5, 11, 11);
 }
-function mgBox(txt) {
-  return mgUi('box|' + txt, 68.6, 10.4, ctx => {
-    rrect(ctx, 0, 0, 68.6, 10.4, 1.3);
+function golfBox(txt) {
+  return golfUi('box|' + txt, 68.6, 10.4, ctx => {
+    roundedRect(ctx, 0, 0, 68.6, 10.4, 1.3);
     ctx.fillStyle = 'rgba(0,0,0,.66)';
     ctx.fill();
     let f = 3.7;
-    ctx.font = mgFont(f);
+    ctx.font = golfFont(f);
     const textWidth = ctx.measureText(txt).width;
     if (textWidth > 0) {
       f *= 50.8 / textWidth;
-      ctx.font = mgFont(f);
+      ctx.font = golfFont(f);
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -198,17 +198,17 @@ function mgBox(txt) {
     ctx.fillText(txt, 34.3, 5.3);
   });
 }
-function mgSentBox() {
-  return mgUi('sent', 27.4, 10.3, ctx => {
-    rrect(ctx, 0, 0, 27.4, 10.3, 1.3);
+function golfSentBox() {
+  return golfUi('sent', 27.4, 10.3, ctx => {
+    roundedRect(ctx, 0, 0, 27.4, 10.3, 1.3);
     ctx.fillStyle = 'rgba(0,0,0,.95)';
     ctx.fill();
     let f = 3.7;
-    ctx.font = mgFont(f);
+    ctx.font = golfFont(f);
     const textWidth = ctx.measureText('Sent').width;
     if (textWidth > 0) {
       f *= 9.6 / textWidth;
-      ctx.font = mgFont(f);
+      ctx.font = golfFont(f);
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -216,29 +216,29 @@ function mgSentBox() {
     ctx.fillText('Sent', 6.4, 5.25);
   });
 }
-function mgResBox(txt, bg, fg) {
-  return mgUi('res|' + txt, 43.4, 10.4, ctx => {
-    rrect(ctx, 0, 0, 43.4, 10.4, 1.3);
+function golfResultBox(txt, bg, fg) {
+  return golfUi('res|' + txt, 43.4, 10.4, ctx => {
+    roundedRect(ctx, 0, 0, 43.4, 10.4, 1.3);
     ctx.fillStyle = bg;
     ctx.fill();
     let f = 3.6;
-    ctx.font = mgFont(f);
+    ctx.font = golfFont(f);
     const width = ctx.measureText('You lost!').width;
     if (width > 0) {
       f *= 20.3 / width;
-      ctx.font = mgFont(f);
+      ctx.font = golfFont(f);
     }
     const wide = ctx.measureText(txt).width;
-    if (wide > 38) ctx.font = mgFont((f * 38) / wide);
+    if (wide > 38) ctx.font = golfFont((f * 38) / wide);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = fg;
     ctx.fillText(txt, 21.7, 5.4);
   });
 }
-function mgPrompt() {
-  return mgUi('prompt', 44, 6, ctx => {
-    ctx.font = mgFont(3.45);
+function golfPrompt() {
+  return golfUi('prompt', 44, 6, ctx => {
+    ctx.font = golfFont(3.45);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -249,8 +249,8 @@ function mgPrompt() {
     ctx.fillText('Pull back and release.', 22, 3.2);
   });
 }
-function mgIntroArt(i, n) {
-  return mgUi('intro|' + i + '/' + n, 40, 16, ctx => {
+function golfIntroArt(i, n) {
+  return golfUi('intro|' + i + '/' + n, 40, 16, ctx => {
     const centerX = 6.2,
       centerY = 11.6;
     ctx.fillStyle = '#6CA82E';
@@ -279,11 +279,11 @@ function mgIntroArt(i, n) {
     ctx.closePath();
     ctx.fill();
     let f = 5;
-    ctx.font = mgFont(f);
+    ctx.font = golfFont(f);
     const textWidth = ctx.measureText(`Hole ${i}/${n}`).width;
     if (textWidth > 0) {
       f *= 20.7 / textWidth;
-      ctx.font = mgFont(f);
+      ctx.font = golfFont(f);
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -291,8 +291,8 @@ function mgIntroArt(i, n) {
     ctx.fillText(`Hole ${i}/${n}`, 14.5, 7.9);
   });
 }
-function mgSkipBtn() {
-  return mgUi('skip', 13, 13, ctx => {
+function golfSkipButton() {
+  return golfUi('skip', 13, 13, ctx => {
     const X = 6.5,
       Y = 6.5;
     ctx.fillStyle = '#000';
@@ -307,7 +307,7 @@ function mgSkipBtn() {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      rrect(ctx, X + 0.8, Y - 2.26, 1.24, 4.52, 0.25);
+      roundedRect(ctx, X + 0.8, Y - 2.26, 1.24, 4.52, 0.25);
       ctx.fill();
     };
     ctx.lineJoin = 'round';

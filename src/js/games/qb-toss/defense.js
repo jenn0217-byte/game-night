@@ -1,6 +1,6 @@
 /* QB Toss: defense, when the computer has the ball */
 /* DEFENSE: the computer has the ball, you control one defender */
-const DNAMES = [
+const DEFENSE_NAMES = [
   'M.Cole',
   'A.Reyes',
   'K.Ford',
@@ -13,7 +13,7 @@ const DNAMES = [
   'R.Vance',
   'L.Park',
 ];
-const ONAMES = {
+const OFFENSE_NAMES = {
   QB: 'K.Ward',
   RB: 'D.Hill',
   WR1: 'A.Grant',
@@ -108,24 +108,24 @@ Q.cpuBrain = function (state, dt, elapsed) {
   if (elapsed < 0.7 || (elapsed < P.t && !pressed)) return;
   let best = null,
     bestScore = -1e9,
-    bsep = 0;
+    bestSeparation = 0;
   state.E.forEach(R => {
     const sep = Math.min(...state.D.map(D => Math.hypot(D.x - R.x, D.y - R.y)));
     const sc = sep * 2 + (state.los - R.x) * 0.12 + (R.x <= state.fd ? 1.5 : 0);
     if (sc > bestScore) {
       bestScore = sc;
       best = R;
-      bsep = sep;
+      bestSeparation = sep;
     }
   });
   if (!best) return;
-  if (bsep < 1.5 && elapsed < 2.9 && !pressed) return;
+  if (bestSeparation < 1.5 && elapsed < 2.9 && !pressed) return;
   const off = state.M.op.off || 3,
     er = Math.max(0.5, 1.9 - 0.22 * off);
   let tx = best.x,
     ty = best.y,
     dur = 0.5;
-  if (bsep < 1.2 && elapsed > 2.9 && state.rnd() < 0.5) {
+  if (bestSeparation < 1.2 && elapsed > 2.9 && state.rnd() < 0.5) {
     tx = state.qb.x - 12;
     ty = state.qb.y < MID ? 0.4 : FH - 0.4;
     best = null;
@@ -148,7 +148,7 @@ Q.endD = function (state, kind, x, extra) {
   const le = state.snap ? state.t - state.snap : 0;
   state.plays++;
   state.aim = null;
-  const OPN = String(state.M.op.name).toUpperCase();
+  const opponentName = String(state.M.op.name).toUpperCase();
   if (kind === 'gain' || kind === 'sack' || kind === 'fum') {
     const car = state.car || state.qb;
     if (!(car.y < 0.4 || car.y > FH - 0.4)) {
@@ -171,21 +171,21 @@ Q.endD = function (state, kind, x, extra) {
     sub = '',
     ok = 0,
     over = 0,
-    endK = null;
+    endBannerKey = null;
   if (kind === 'td') {
     const xp = state.rnd() < 0.94 ? 1 : 0;
     state.M.sc[1] += 6 + xp;
-    txt = `${OPN} TOUCHDOWN`;
+    txt = `${opponentName} TOUCHDOWN`;
     sub = xp ? '+7' : '+6, extra point missed';
     over = 1;
-    endK = { kind: 'td' };
+    endBannerKey = { kind: 'td' };
     playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'int') {
     txt = 'INTERCEPTED!';
     sub = 'Your ball';
     ok = 1;
     over = 1;
-    endK = { kind: 'int', x: x || state.los };
+    endBannerKey = { kind: 'int', x: x || state.los };
     this.achieve(state, 'pick1');
     playEffect('clunk');
     hitFeel('win');
@@ -194,18 +194,18 @@ Q.endD = function (state, kind, x, extra) {
     sub = 'Your ball';
     ok = 1;
     over = 1;
-    endK = { kind: 'fum', x };
+    endBannerKey = { kind: 'fum', x };
     playEffect('clunk');
   } else if (kind === 'punt') {
-    txt = `${OPN} PUNT`;
+    txt = `${opponentName} PUNT`;
     sub = 'Your ball';
     ok = 1;
     over = 1;
-    endK = { kind: 'punt' };
+    endBannerKey = { kind: 'punt' };
   } else if (kind === 'fg') {
     if (extra) {
       state.M.sc[1] += 3;
-      txt = `${OPN} FIELD GOAL`;
+      txt = `${opponentName} FIELD GOAL`;
       sub = `+3 from ${state.los + 7} yds`;
     } else {
       txt = 'FIELD GOAL MISSED';
@@ -213,7 +213,7 @@ Q.endD = function (state, kind, x, extra) {
       ok = 1;
     }
     over = 1;
-    endK = extra ? { kind: 'fg' } : { kind: 'downs' };
+    endBannerKey = extra ? { kind: 'fg' } : { kind: 'downs' };
   } else {
     const nx = kind === 'inc' ? state.los : Math.min(109, x),
       gained = state.los - nx;
@@ -244,7 +244,7 @@ Q.endD = function (state, kind, x, extra) {
         sub = 'Your ball';
         ok = 1;
         over = 1;
-        endK = { kind: 'downs' };
+        endBannerKey = { kind: 'downs' };
         this.achieve(state, 'stop4');
       }
     }
@@ -253,16 +253,16 @@ Q.endD = function (state, kind, x, extra) {
   if (!over && state.clk <= 0) {
     over = 1;
     sub = 'END OF QUARTER';
-    endK = { kind: 'clock' };
+    endBannerKey = { kind: 'clock' };
   }
-  if (endK) state.lastEnd = endK;
+  if (endBannerKey) state.lastEnd = endBannerKey;
   state.over2 = state.over2 || over;
   state.res = { t: state.t, txt, sub, ok };
   state.ph = 'res';
 };
 /* drawing */
-let WB = null,
-  FBUF = null;
+let windowBuffer = null,
+  fieldBuffer = null;
 const T = (ctx, s, x, y, sz, col, al, sh) => {
   ctx.font = `${sz}px PS2P`;
   ctx.textAlign = al || 'left';

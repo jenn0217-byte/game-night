@@ -168,7 +168,7 @@ const AIL = [
     ],
   },
 ];
-function segDist(px, py, a, b) {
+function segmentDistance(px, py, a, b) {
   const dx = b[0] - a[0],
     dy = b[1] - a[1],
     L = dx * dx + dy * dy;
@@ -176,18 +176,20 @@ function segDist(px, py, a, b) {
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t);
 }
-const ailDist = (A, x, y) => {
+const pieceDistance = (A, x, y) => {
   let m = 1e9;
-  for (let i = 0; i < A.p.length - 1; i++) m = Math.min(m, segDist(x, y, A.p[i], A.p[i + 1]));
+  for (let i = 0; i < A.p.length - 1; i++) m = Math.min(m, segmentDistance(x, y, A.p[i], A.p[i + 1]));
   return m;
 };
 const drawCard = (left, special) =>
-  special != null && left.includes(special) ? { i: special, special: 1 } : { i: left[rnd(left.length)], special: 0 };
-const SURGERY_P = {};
+  special != null && left.includes(special)
+    ? { i: special, special: 1 }
+    : { i: left[randomInt(left.length)], special: 0 };
+const surgeryPaths = {};
 const surgeryPath = k =>
-  SURGERY_P[k] || (SURGERY_P[k] = typeof Path2D !== 'undefined' ? new Path2D(SURGERY_SH[k]) : null);
-let surgeryHC = null;
-const surgeryHit = () => surgeryHC || (surgeryHC = document.createElement('canvas').getContext('2d'));
+  surgeryPaths[k] || (surgeryPaths[k] = typeof Path2D !== 'undefined' ? new Path2D(SURGERY_SH[k]) : null);
+let surgeryHitCanvas = null;
+const surgeryHit = () => surgeryHitCanvas || (surgeryHitCanvas = document.createElement('canvas').getContext('2d'));
 /* tweezer tip allowed: inside the object cavity (a bit inset) or inside the slot. tol = slot half-width in board units */
 function surgeryInside(ailment, x, y, tol) {
   const c = ailment.p[0],
@@ -199,31 +201,31 @@ function surgeryInside(ailment, x, y, tol) {
   const shapePath = surgeryPath(ailment.sh),
     h = surgeryHit();
   if (shapePath && h && h.isPointInPath(shapePath, lx / 0.86, ly / 0.86)) return true;
-  return ailDist(ailment, x, y) <= tol;
+  return pieceDistance(ailment, x, y) <= tol;
 }
-const SURGERY_V = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, cache: null, ck: '' };
-const SURGERY_K = { top: 98, tray: 54 };
-const surgeryLS = (k, v) => {
+const surgeryView = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, cache: null, ck: '' };
+const SURGERY_KEYS = { top: 98, tray: 54 };
+const surgeryStore = (k, v) => {
   if (v === undefined) return Saved.get(k);
   Saved.set(k, v);
   return null;
 };
-let surgeryAC = null;
-function surgerySnd(kind) {
+let surgeryAudio = null;
+function playSurgerySound(kind) {
   if (SoundState.muted) return;
   try {
     const audio = window.AudioContext || window.webkitAudioContext;
     if (!audio) return;
-    surgeryAC = surgeryAC || new audio();
-    const t = surgeryAC.currentTime,
-      gain = surgeryAC.createGain();
-    gain.connect(surgeryAC.destination);
+    surgeryAudio = surgeryAudio || new audio();
+    const t = surgeryAudio.currentTime,
+      gain = surgeryAudio.createGain();
+    gain.connect(surgeryAudio.destination);
     if (kind === 'buzz') {
       [
         [196, 147],
         [147, 110],
       ].forEach(([f, f2]) => {
-        const oscillator = surgeryAC.createOscillator();
+        const oscillator = surgeryAudio.createOscillator();
         oscillator.type = 'triangle';
         oscillator.frequency.setValueAtTime(f, t);
         oscillator.frequency.exponentialRampToValueAtTime(f2, t + 0.32);
@@ -236,7 +238,7 @@ function surgerySnd(kind) {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
     } else {
       [880, 1320].forEach((f, i) => {
-        const oscillator = surgeryAC.createOscillator();
+        const oscillator = surgeryAudio.createOscillator();
         oscillator.type = 'sine';
         oscillator.frequency.value = f;
         oscillator.connect(gain);
@@ -252,13 +254,13 @@ function surgerySnd(kind) {
 }
 function surgeryGeo() {
   const o = surgeryGeo0(),
-    camera = SURGERY_V.cam;
+    camera = surgeryView.cam;
   return camera && camera.s > 1.001
     ? { k: o.k * camera.s, ox: o.ox * camera.s + camera.x, oy: o.oy * camera.s + camera.y }
     : o;
 }
 function surgeryCam(state, game, dt, time) {
-  const view = SURGERY_V,
+  const view = surgeryView,
     width = view.W,
     height = view.H,
     o = surgeryGeo0(),
@@ -289,7 +291,7 @@ function surgeryCam(state, game, dt, time) {
   camera.s = 1 + (width > 700 ? 0.4 : 0.62) * camera.q;
   const bx = o.ox + camera.fx * o.k,
     by = o.oy + camera.fy * o.k,
-    cy = SURGERY_K.top + (height - SURGERY_K.top - SURGERY_K.tray) * 0.52,
+    cy = SURGERY_KEYS.top + (height - SURGERY_KEYS.top - SURGERY_KEYS.tray) * 0.52,
     e = camera.q;
   camera.x = Math.max(width - width * camera.s, Math.min(0, bx + (width / 2 - bx) * e - bx * camera.s));
   camera.y = Math.max(height - height * camera.s, Math.min(0, by + (cy - by) * e - by * camera.s));
@@ -345,10 +347,10 @@ function surgeryPlaster(ctx, A, i, x9) {
     ctx.scale(z, z);
   }
   ctx.fillStyle = 'rgba(80,30,60,.22)';
-  rrect(ctx, -7.4, -2.4, 15.4, 6.2, 3);
+  roundedRect(ctx, -7.4, -2.4, 15.4, 6.2, 3);
   ctx.fill();
   ctx.fillStyle = '#FFD3E4';
-  rrect(ctx, -7.7, -3, 15.4, 6, 3);
+  roundedRect(ctx, -7.7, -3, 15.4, 6, 3);
   ctx.fill();
   ctx.strokeStyle = '#E58CB2';
   ctx.lineWidth = 0.4;
@@ -485,11 +487,11 @@ function surgeryAt(P, q) {
   return P[0];
 }
 function surgeryGeo0() {
-  const width = SURGERY_V.W,
-    height = SURGERY_V.H,
-    avail = height - SURGERY_K.top - SURGERY_K.tray - 6,
+  const width = surgeryView.W,
+    height = surgeryView.H,
+    avail = height - SURGERY_KEYS.top - SURGERY_KEYS.tray - 6,
     k = Math.min((width - 10) / 114, avail / 164);
-  return { k, ox: (width - 100 * k) / 2, oy: SURGERY_K.top + 7 * k + (avail - 164 * k) / 2 };
+  return { k, ox: (width - 100 * k) / 2, oy: SURGERY_KEYS.top + 7 * k + (avail - 164 * k) / 2 };
 }
 /* object piece (illustrated) or cavity, drawn in board units around its own centre */
 function surgeryShape(ctx, ailment, mode, sc) {
@@ -680,7 +682,7 @@ const SURGERY_BEAR = () => {
   if (!u || surgeryBear0) return null;
   if (!surgeryBear) {
     const rd = () => {
-      SURGERY_V.ck = '';
+      surgeryView.ck = '';
       attempt(() => (ui.g.sg.dirty = 3));
     };
     surgeryBear = new Image();
@@ -702,8 +704,8 @@ function surgeryPatient(ctx) {
   if (!B.complete || !B.naturalWidth) return;
   ctx.save();
   ctx.shadowColor = 'rgba(70,30,90,.38)';
-  ctx.shadowBlur = 9 * SURGERY_V.dpr;
-  ctx.shadowOffsetY = 4 * SURGERY_V.dpr;
+  ctx.shadowBlur = 9 * surgeryView.dpr;
+  ctx.shadowOffsetY = 4 * surgeryView.dpr;
   ctx.drawImage(B, 0, 0, 100, 150);
   ctx.restore();
 }
@@ -1016,7 +1018,7 @@ function surgeryBoard(width, height, dpr) {
     ctx.lineTo(width, y);
     ctx.stroke();
   }
-  const gradient = ctx.createLinearGradient(0, height - SURGERY_K.tray - 30, 0, height);
+  const gradient = ctx.createLinearGradient(0, height - SURGERY_KEYS.tray - 30, 0, height);
   gradient.addColorStop(0, 'rgba(0,80,100,0)');
   gradient.addColorStop(1, 'rgba(0,80,100,.18)');
   ctx.fillStyle = gradient;
@@ -1024,23 +1026,23 @@ function surgeryBoard(width, height, dpr) {
   ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
   /* drop shadow + raised red frame */
   ctx.fillStyle = 'rgba(20,40,60,.30)';
-  rrect(ctx, -6, -4, 114, 164, 7);
+  roundedRect(ctx, -6, -4, 114, 164, 7);
   ctx.fill();
   let gradientNow = ctx.createLinearGradient(0, -7, 0, 157);
   gradientNow.addColorStop(0, '#FF86B6');
   gradientNow.addColorStop(1, '#EE4B8F');
   ctx.fillStyle = gradientNow;
-  rrect(ctx, -7, -7, 114, 164, 6);
+  roundedRect(ctx, -7, -7, 114, 164, 6);
   ctx.fill();
   ctx.fillStyle = '#C9306F';
-  rrect(ctx, -7, 154, 114, 3, 2);
+  roundedRect(ctx, -7, 154, 114, 3, 2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,235,244,.85)';
   ctx.lineWidth = 0.8;
-  rrect(ctx, -6.4, -6.4, 112.8, 162.8, 5.5);
+  roundedRect(ctx, -6.4, -6.4, 112.8, 162.8, 5.5);
   ctx.stroke();
   ctx.fillStyle = '#D43D7D';
-  rrect(ctx, -1.3, -1.3, 102.6, 152.6, 2.5);
+  roundedRect(ctx, -1.3, -1.3, 102.6, 152.6, 2.5);
   ctx.fill();
   /* yellow card */
   gradientNow = ctx.createLinearGradient(0, 0, 100, 150);
@@ -1093,7 +1095,7 @@ function surgeryBoard(width, height, dpr) {
   ctx.lineJoin = 'round';
   ctx.strokeStyle = '#fff';
   ctx.lineWidth = 1.8;
-  ctx.font = mgFont(6, 900);
+  ctx.font = golfFont(6, 900);
   ctx.strokeText('Operation', 0, -0.4);
   ctx.fillStyle = '#E63E86';
   ctx.fillText('Operation', 0, -0.4);
@@ -1114,8 +1116,8 @@ function surgeryBoard(width, height, dpr) {
   return canvas;
 }
 /* slot half-width in screen px (calibrated in work/surgeon/uxfix.md: ~80% clean for careful drags) */
-const SG = { tolPx: 5.4 };
-const surgeryTol = k => Math.max(1.4, SG.tolPx / k);
+const SURGERY = { tolPx: 5.4 };
+const surgeryTolerance = k => Math.max(1.4, SURGERY.tolPx / k);
 function surgeryTweezers(ctx, x, y, ang, grip) {
   // board units; tip at x,y; prongs run toward ang
   ctx.save();
@@ -1150,13 +1152,13 @@ function surgeryTweezers(ctx, x, y, ang, grip) {
   gradient.addColorStop(0.45, '#F2559A');
   gradient.addColorStop(1, '#C02F6E');
   ctx.fillStyle = gradient;
-  rrect(ctx, 22, -3.6, 12, 7.2, 3.4);
+  roundedRect(ctx, 22, -3.6, 12, 7.2, 3.4);
   ctx.fill();
   ctx.strokeStyle = '#A32560';
   ctx.lineWidth = 0.35;
   ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.45)';
-  rrect(ctx, 23.5, -2.8, 9, 1.3, 0.6);
+  roundedRect(ctx, 23.5, -2.8, 9, 1.3, 0.6);
   ctx.fill();
   ctx.restore();
 }
@@ -1193,7 +1195,7 @@ function surgerySync(state, game) {
   state.dirty = 3;
 }
 function surgeryFrame(state, game) {
-  const view = SURGERY_V,
+  const view = surgeryView,
     ctx = view.ctx,
     width = view.W,
     height = view.H,
@@ -1220,7 +1222,7 @@ function surgeryFrame(state, game) {
       if (back.cb) back.cb();
     }
   }
-  const ck = width + 'x' + height + 'x' + dpr + 'x' + SG.tolPx;
+  const ck = width + 'x' + height + 'x' + dpr + 'x' + SURGERY.tolPx;
   if (view.ck !== ck) {
     view.cache = surgeryBoard(width, height, Math.min(3, dpr * 1.5));
     view.ck = ck;
@@ -1234,8 +1236,8 @@ function surgeryFrame(state, game) {
     mine = game.status === 'active' && game.turn === me;
   /* nose: lights up red on a buzz */
   const noseBuzz = bz >= 0 && bz < 700;
-  const BR = !!SURGERY_BEAR(),
-    noseY = BR ? 24 : 28.5;
+  const BOARD_ROWS = !!SURGERY_BEAR(),
+    noseY = BOARD_ROWS ? 24 : 28.5;
   if (noseBuzz) {
     const gradient = ctx.createRadialGradient(50, noseY, 1, 50, noseY, 16);
     gradient.addColorStop(0, 'rgba(255,40,40,.75)');
@@ -1245,14 +1247,14 @@ function surgeryFrame(state, game) {
     ctx.arc(50, noseY, 16, 0, 7);
     ctx.fill();
   }
-  if (!BR || noseBuzz) {
+  if (!BOARD_ROWS || noseBuzz) {
     const gradient = ctx.createRadialGradient(48.6, noseY - 1.5, 0.5, 50, noseY, 5);
     gradient.addColorStop(0, noseBuzz ? '#FFE0E0' : '#FF8A8E');
     gradient.addColorStop(0.35, noseBuzz ? '#FF3030' : '#E3242B');
     gradient.addColorStop(1, noseBuzz ? '#C00000' : '#9E1015');
     ctx.fillStyle = gradient;
     ctx.beginPath();
-    ctx.ellipse(50, noseY, BR ? 3.7 : 4.6, BR ? 2.7 : 4.6, 0, 0, 7);
+    ctx.ellipse(50, noseY, BOARD_ROWS ? 3.7 : 4.6, BOARD_ROWS ? 2.7 : 4.6, 0, 0, 7);
     ctx.fill();
     ctx.strokeStyle = '#3A1E10';
     ctx.lineWidth = 0.9;
@@ -1263,7 +1265,7 @@ function surgeryFrame(state, game) {
     ctx.fill();
   }
   /* pieces sitting in their cavities */
-  const T9 = surgeryTol(surgeryGeo0().k),
+  const T9 = surgeryTolerance(surgeryGeo0().k),
     replay = state.rp,
     replayTime = replay ? time - replay.t0 : 0;
   let rt = null;
@@ -1326,10 +1328,10 @@ function surgeryFrame(state, game) {
           sy: surgery[1] * e.k + e.oy,
           cb() {},
         };
-        surgerySnd('ok');
+        playSurgerySound('ok');
       } else {
         state.buzz = time;
-        surgerySnd('buzz');
+        playSurgerySound('buzz');
       }
     }
   }
@@ -1367,7 +1369,7 @@ function surgeryFrame(state, game) {
       q = Math.min(1, (time - fly.t0) / 450),
       eased = 1 - Math.pow(1 - q, 3),
       sx = fly.sx + (width / 2 - fly.sx) * eased,
-      sy = fly.sy + (height - SURGERY_K.tray / 2 - fly.sy) * eased - Math.sin(q * Math.PI) * 70,
+      sy = fly.sy + (height - SURGERY_KEYS.tray / 2 - fly.sy) * eased - Math.sin(q * Math.PI) * 70,
       x = (sx - ox) / k,
       y = (sy - oy) / k;
     ctx.save();
@@ -1408,7 +1410,7 @@ function surgeryFrame(state, game) {
     !state.done &&
     !state.fly &&
     time - (state.newT || 0) > 900 &&
-    surgeryLS('gn2-sg-ok') !== '1'
+    surgeryStore('gn2-sg-ok') !== '1'
   ) {
     const P = AIL[act].p,
       q = (time / 1600) % 1,
@@ -1529,33 +1531,33 @@ function surgeryFrame(state, game) {
   }
   /* tray: removed pieces */
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const ty = height - SURGERY_K.tray + 4,
+  const ty = height - SURGERY_KEYS.tray + 4,
     tx = 10,
     trayWidth = width - 20,
-    trayHeight = SURGERY_K.tray - 12;
+    trayHeight = SURGERY_KEYS.tray - 12;
   ctx.fillStyle = 'rgba(0,40,60,.22)';
-  rrect(ctx, tx + 2, ty + 4, trayWidth, trayHeight, 12);
+  roundedRect(ctx, tx + 2, ty + 4, trayWidth, trayHeight, 12);
   ctx.fill();
   let gradient = ctx.createLinearGradient(0, ty, 0, ty + trayHeight);
   gradient.addColorStop(0, '#FFFFFF');
   gradient.addColorStop(1, '#F3B4D0');
   ctx.fillStyle = gradient;
-  rrect(ctx, tx, ty, trayWidth, trayHeight, 12);
+  roundedRect(ctx, tx, ty, trayWidth, trayHeight, 12);
   ctx.fill();
   gradient = ctx.createLinearGradient(0, ty + 5, 0, ty + trayHeight - 5);
   gradient.addColorStop(0, '#F7CFE0');
   gradient.addColorStop(1, '#FFE3EF');
   ctx.fillStyle = gradient;
-  rrect(ctx, tx + 6, ty + 5, trayWidth - 12, trayHeight - 10, 8);
+  roundedRect(ctx, tx + 6, ty + 5, trayWidth - 12, trayHeight - 10, 8);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.7)';
   ctx.lineWidth = 1;
-  rrect(ctx, tx + 0.5, ty + 0.5, trayWidth - 1, trayHeight - 1, 12);
+  roundedRect(ctx, tx + 0.5, ty + 0.5, trayWidth - 1, trayHeight - 1, 12);
   ctx.stroke();
   const gone = AIL.map((_, i) => i).filter(i => !left.includes(i) && !(state.fly && state.fly.i === i));
   if (!gone.length) {
     ctx.fillStyle = '#7A2C52';
-    ctx.font = mgFont(13, 600);
+    ctx.font = golfFont(13, 600);
     ctx.textAlign = 'center';
     ctx.fillText(
       mine ? 'Drag the glowing piece out to the green dot' : 'Removed pieces go on this tray',
@@ -1583,7 +1585,7 @@ function surgeryFrame(state, game) {
   }
   if (bz >= 0 && bz < 600) {
     ctx.save();
-    ctx.font = mgFont(34, 900);
+    ctx.font = golfFont(34, 900);
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#7A0008';
@@ -1600,10 +1602,10 @@ function surgeryFrame(state, game) {
     if (element && element.classList.contains('rp') !== !!replay) element.classList.toggle('rp', !!replay);
     if (replay) {
       const t = `${nameOf(replay.by)} is operating`;
-      ctx.font = mgFont(15, 800);
+      ctx.font = golfFont(15, 800);
       const w9 = ctx.measureText(t).width + 34;
       ctx.fillStyle = 'rgba(42,45,58,.88)';
-      rrect(ctx, (width - w9) / 2, 24, w9, 34, 17);
+      roundedRect(ctx, (width - w9) / 2, 24, w9, 34, 17);
       ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'center';
@@ -1617,16 +1619,16 @@ function surgeryFrame(state, game) {
     const w2 = 70,
       x2 = (width - w2) / 2;
     ctx.fillStyle = 'rgba(52,199,89,.92)';
-    rrect(ctx, x2, SURGERY_K.top - 30, w2, 26, 13);
+    roundedRect(ctx, x2, SURGERY_KEYS.top - 30, w2, 26, 13);
     ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center';
-    ctx.fillText('Sent', width / 2, SURGERY_K.top - 12);
+    ctx.fillText('Sent', width / 2, SURGERY_KEYS.top - 12);
     ctx.textAlign = 'left';
   }
   if (game.status === 'done' && !state.fly) {
     ctx.save();
-    ctx.font = mgFont(26, 900);
+    ctx.font = golfFont(26, 900);
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#0A5A2E';
@@ -1639,8 +1641,8 @@ function surgeryFrame(state, game) {
     ctx.restore();
   }
 }
-function surgeryPt(event) {
-  const rect = SURGERY_V.rect || (SURGERY_V.rect = SURGERY_V.el.getBoundingClientRect()),
+function surgeryPoint(event) {
+  const rect = surgeryView.rect || (surgeryView.rect = surgeryView.el.getBoundingClientRect()),
     { k, ox, oy } = surgeryGeo();
   return { x: (event.clientX - rect.left - ox) / k, y: (event.clientY - rect.top - oy) / k, k };
 }
@@ -1661,8 +1663,8 @@ function surgeryBind(element) {
       state.back
     )
       return;
-    SURGERY_V.rect = element.getBoundingClientRect();
-    const p = surgeryPt(event);
+    surgeryView.rect = element.getBoundingClientRect();
+    const p = surgeryPoint(event);
     if (Math.hypot(p.x - state.piece[0], p.y - state.piece[1]) * p.k < Math.max(30, AIL[game.card.i].s * 12 * p.k)) {
       state.drag = { id: event.pointerId, ox: state.piece[0] - p.x, oy: state.piece[1] - p.y };
       attempt(() => element.setPointerCapture(event.pointerId));
@@ -1675,9 +1677,9 @@ function surgeryBind(element) {
       state = ui.g.sg;
     if (!state || !state.drag || !game || !game.card || event.pointerId !== state.drag.id) return;
     event.preventDefault();
-    const p = surgeryPt(event),
+    const p = surgeryPoint(event),
       ailment = AIL[game.card.i],
-      tol = surgeryTol(surgeryGeo0().k),
+      tol = surgeryTolerance(surgeryGeo0().k),
       x = p.x + state.drag.ox,
       y = p.y + state.drag.oy,
       end = ailment.p[ailment.p.length - 1],
@@ -1690,11 +1692,11 @@ function surgeryBind(element) {
         state.piece = [ix, iy];
         state.drag = null;
         state.done = true;
-        surgerySnd('ok');
+        playSurgerySound('ok');
         playEffect('pop');
         throwConfetti(40);
         navigator.vibrate(20);
-        surgeryLS('gn2-sg-ok', '1');
+        surgeryStore('gn2-sg-ok', '1');
         {
           const e = surgeryGeo();
           state.fsx = ix * e.k + e.ox;
@@ -1718,7 +1720,7 @@ function surgeryBind(element) {
         state.drag = null;
         state.buzz = performance.now();
         state.done = true;
-        surgerySnd('buzz');
+        playSurgerySound('buzz');
         navigator.vibrate([80, 40, 140]);
         const c0 = ailment.p[0];
         setTimeout(() => {
@@ -1765,7 +1767,7 @@ function surgeryBind(element) {
   element.addEventListener('lostpointercapture', onRelease);
 }
 function surgeryLoop() {
-  const view = SURGERY_V,
+  const view = surgeryView,
     game = cur(),
     state = ui.g.sg;
   if (!view.el || !view.el.isConnected || !game || game.type !== 'surgeon' || !state || state.id !== game.id) {
@@ -1805,7 +1807,7 @@ function surgeryMount(game) {
   const host = document.getElementById('sg-stage');
   if (!host) return;
   const st = surgeryState(game),
-    view = SURGERY_V;
+    view = surgeryView;
   surgerySync(st, game);
   const wrap = host.closest('.wrap'),
     height = host.getBoundingClientRect().height,
@@ -1864,7 +1866,7 @@ G.surgeon = {
           ? `<div class="sgcap tie">It’s a tie!</div>`
           : game.winner === me
             ? `<div class="sgcap win">You won!</div>`
-            : `<div class="sgcap lose">${nm(game.winner)} won!</div>`;
+            : `<div class="sgcap lose">${nameHtml(game.winner)} won!</div>`;
     else
       mid = `<div class="sgdoc${game.card.special ? ' sp' : ''}"><small>${game.card.special ? 'Specialist · double fee' : 'Doctor card'}</small><b>${A.n}</b><span>$${A.fee * (game.card.special ? 2 : 1)}</span></div>${can ? `<div class="sgcap go">${game.card.special ? 'Your shot for double!' : 'Your turn · drag it out'}</div>` : `<div class="sgcap wait">${esc(nameOf(game.turn))} is operating…</div>`}`;
     /* what happened since my last go, and why a card pays double */
@@ -1880,7 +1882,7 @@ G.surgeon = {
         .replace(' removed the ', ' got the ')
         .replace(/\(\+\$(\d+)\)$/, '+$$$1');
     if (rc) mid += `<div class="sgrecap">${rc}</div>`;
-    return `${head('Operation')}<div class="sgst" id="sg-stage"><div class="sghud">${av(me, 'You')}<div class="sgmid">${mid}</div>${av(opp, nm(opp))}</div></div>
+    return `${head('Operation')}<div class="sgst" id="sg-stage"><div class="sghud">${av(me, 'You')}<div class="sgmid">${mid}</div>${av(opp, nameHtml(opp))}</div></div>
       ${
         (game.log || []).length
           ? `<div class="panel logp"><ul class="log">${game.log

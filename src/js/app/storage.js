@@ -51,11 +51,11 @@ const esc = s =>
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 const clone = o => JSON.parse(JSON.stringify(o));
-const rnd = n => Math.floor(Math.random() * n);
+const randomInt = n => Math.floor(Math.random() * n);
 const shuffle = a => {
   a = a.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = rnd(i + 1);
+    const j = randomInt(i + 1);
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -64,8 +64,8 @@ const now = () => Date.now() + (window.clockOffset || 0);
 /* once a player has a password, they log in with their name, so it can't change any more */
 const nameFixed = () => !practice && !!(window.LaviJoin && LaviJoin.signedIn());
 const nameOf = p => names[p] || (p === 'p1' ? 'Player 1' : 'Player 2');
-const nm = p => esc(nameOf(p));
-const ini = p => esc(nameOf(p).charAt(0).toUpperCase());
+const nameHtml = p => esc(nameOf(p));
+const initialHtml = p => esc(nameOf(p).charAt(0).toUpperCase());
 /* avatar rings show the player's character; on a finished game, their win or lose face */
 const ava = p => {
   let m = '';
@@ -78,7 +78,7 @@ const ava = p => {
   });
   return `<span class="chava">${CH.mini(p, m)}</span>`;
 };
-const fmt = ms => {
+const formatTime = ms => {
   const s = Math.max(0, Math.round(ms / 1000));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
@@ -91,7 +91,7 @@ function deepMerge(t, s) {
   }
   return t;
 }
-let toastT;
+let toastTimer;
 function toast(...args) {
   return throughSteps(toast, plainToast, args);
 }
@@ -104,13 +104,13 @@ function plainToast(m) {
     void element.offsetWidth;
     element.style.animation = '';
   }
-  clearTimeout(toastT);
-  toastT = setTimeout(() => (element.hidden = true), Math.max(2600, String(m).length * 75)); // time to read it
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (element.hidden = true), Math.max(2600, String(m).length * 75)); // time to read it
 }
 
 /* storage: shared db when available, this device otherwise */
 /* update = deep merge. */
-function fbLoad(src) {
+function loadRooms(src) {
   return new Promise((ok, no) => {
     const element = document.createElement('script');
     element.src = src;
@@ -119,8 +119,8 @@ function fbLoad(src) {
     document.head.appendChild(element);
   });
 }
-const FBC = {};
-let FBL = null;
+const roomCache = {};
+let roomLoading = null;
 /*
  * The shared room has no arrays inside arrays and no undefined: inner arrays are wrapped as {_a:[...]} on the
  * way in, unwrapped on the way out
@@ -143,17 +143,17 @@ const fromRoom = v =>
         ? v._a.map(fromRoom)
         : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fromRoom(x)]))
       : v;
-async function fbDb(room) {
+async function roomDatabase(room) {
   room = room || window.FAMILY_ROOM || 'main';
-  if (FBC[room]) return FBC[room];
+  if (roomCache[room]) return roomCache[room];
   try {
     const v = 'https://www.gstatic.com/firebasejs/10.12.2/';
-    if (!FBL)
-      FBL = (async () => {
-        await fbLoad(v + 'firebase-app-compat.js');
-        await fbLoad(v + 'firebase-firestore-compat.js');
+    if (!roomLoading)
+      roomLoading = (async () => {
+        await loadRooms(v + 'firebase-app-compat.js');
+        await loadRooms(v + 'firebase-firestore-compat.js');
       })();
-    await FBL;
+    await roomLoading;
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.firebaseTools),
       fs = firebase.firestore(app),
       root = fs.collection('gn').doc(room);
@@ -180,7 +180,7 @@ async function fbDb(room) {
       onSnapshot: (f, e) => d.onSnapshot(s => f(wrapSnap(s)), e),
     });
 
-    return (FBC[room] = {
+    return (roomCache[room] = {
       collection: n => {
         const c = ref(n);
         return {
@@ -212,7 +212,7 @@ async function fbDb(room) {
         }),
     });
   } catch (error) {
-    FBL = null; // the next one to ask tries again
+    roomLoading = null; // the next one to ask tries again
     return null;
   }
 }

@@ -1,10 +1,10 @@
 /* offscreen layers: everything static is painted once per size, per frame only moving things are drawn */
-const CPL = { m: new Map(), key: '' };
-function cpLayer(key, w, h, paint) {
-  const ck = CPL.key + '|' + key;
-  let L = CPL.m.get(key);
+const cupLayers = { m: new Map(), key: '' };
+function cupLayer(key, w, h, paint) {
+  const ck = cupLayers.key + '|' + key;
+  let L = cupLayers.m.get(key);
   if (L && L.ck === ck) return L;
-  const s = CPL.s,
+  const s = cupLayers.s,
     canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.ceil(w * s));
   canvas.height = Math.max(1, Math.ceil(h * s));
@@ -14,32 +14,32 @@ function cpLayer(key, w, h, paint) {
     paint(ctx);
   }
   L = { cv: canvas, w, h, ck };
-  CPL.m.set(key, L);
-  if (CPL.m.size > 40) {
-    const first = CPL.m.keys().next().value;
-    CPL.m.delete(first);
+  cupLayers.m.set(key, L);
+  if (cupLayers.m.size > 40) {
+    const first = cupLayers.m.keys().next().value;
+    cupLayers.m.delete(first);
   }
   return L;
 }
-function cpScale(view) {
+function cupScale(view) {
   const s = view.s * view.dpr,
     key = `${CP.H}|${s.toFixed(3)}`;
-  if (CPL.key !== key) {
-    CPL.key = key;
-    CPL.s = s;
-    CPL.m.clear();
+  if (cupLayers.key !== key) {
+    cupLayers.key = key;
+    cupLayers.s = s;
+    cupLayers.m.clear();
   }
 }
 if (document.fonts && document.fonts.ready)
   document.fonts.ready.then(() => {
-    CPL.m.clear();
+    cupLayers.m.clear();
   });
 /*
  * panel: column through a panel from gy 34.6 (chair rail, top bevel, field, bottom bevel, base rail,
  * baseboard, floor edge); bl/br: horizontal profile across the middle panel's left and right bevels
  * at gy 43; floorAO: the floor from the black baseboard line down.
  */
-const CPGP = {
+const CUP_ART = {
   u: 0.08291873963515754,
   gapY0: 29.0,
   panelY0: 34.6,
@@ -527,8 +527,8 @@ const CPGP = {
   ],
 };
 /* expand a run-length profile into [y,color] rows (y in units from y0) */
-function cpRows(rl, y0) {
-  const u = CPGP.u,
+function cupRackRows(rl, y0) {
+  const u = CUP_ART.u,
     out = [];
   let y = y0;
   for (const [h, n] of rl) {
@@ -539,7 +539,7 @@ function cpRows(rl, y0) {
 }
 /* vertical edges lean toward the vanishing point 273 units down */
 // the lamp over the table: a soft pool of light on the felt, darker towards both ends
-function cpLamp(ctx, farY, nearY) {
+function cupLamp(ctx, farY, nearY) {
   const long = Math.abs(nearY - farY),
     midY = farY + long * 0.42,
     pool = ctx.createRadialGradient(54, midY, 2, 50, midY, Math.max(40, long * 0.62));
@@ -549,7 +549,7 @@ function cpLamp(ctx, farY, nearY) {
   pool.addColorStop(1, 'rgba(0,50,40,.30)');
   return pool;
 }
-function cpBg(bufferWidth, hp) {
+function cupBackground(bufferWidth, hp) {
   const canvas = document.createElement('canvas');
   canvas.width = bufferWidth;
   canvas.height = hp;
@@ -559,7 +559,7 @@ function cpBg(bufferWidth, hp) {
   ctx.scale(s, s);
   const height = CP.H,
     shelfHeight = CP.SH,
-    u = CPGP.u;
+    u = CUP_ART.u;
   const poly = pts => {
     ctx.beginPath();
     ctx.moveTo(pts[0][0], pts[0][1]);
@@ -599,14 +599,14 @@ function cpBg(bufferWidth, hp) {
     }
   }
   /* the floor's dark edge under the baseboard */
-  for (const [y, h, col] of cpRows(CPGP.floorAO, CPGP.floorY0)) {
+  for (const [y, h, col] of cupRackRows(CUP_ART.floorAO, CUP_ART.floorY0)) {
     ctx.fillStyle = col;
     ctx.fillRect(-1, onWall(y), 102, h + 0.02);
   }
   /* the table's shadow on the floor: soft-topped block on the left, from gy 73 down to the table's edge (none on the right) */
   {
     const P0 = (X, Z) => {
-        const p = cpProj(X, 0, Z);
+        const p = cupProject(X, 0, Z);
         return [p[0], p[1]];
       },
       e0 = P0(-CP.TWo, CP.TLo),
@@ -629,7 +629,7 @@ function cpBg(bufferWidth, hp) {
     ctx.restore();
   }
   /* striped wallpaper (8.2-unit stripes at gy 15; edges lean) with its shade under the chair rail */
-  ctx.fillStyle = CPGP.stripeDark;
+  ctx.fillStyle = CUP_ART.stripeDark;
   ctx.fillRect(-1, -1, 102, onWall(31.45) + 1);
   for (let x = 11.5 - 16.42 * 4; x < 120; x += 16.42) {
     poly([
@@ -638,7 +638,7 @@ function cpBg(bufferWidth, hp) {
       [lean(x + 8.21, 15, 31.45), onWall(31.45)],
       [lean(x, 15, 31.45), onWall(31.45)],
     ]);
-    ctx.fillStyle = CPGP.stripeLight;
+    ctx.fillStyle = CUP_ART.stripeLight;
     ctx.fill();
   }
   {
@@ -652,14 +652,14 @@ function cpBg(bufferWidth, hp) {
    * wall rows between the panels (the sampled gap column, then the field, then the base rail +
    * baseboard rows of the panel column)
    */
-  for (const [y, h, col] of cpRows(CPGP.gap, CPGP.gapY0)) {
+  for (const [y, h, col] of cupRackRows(CUP_ART.gap, CUP_ART.gapY0)) {
     if (y < 31.4) continue;
     ctx.fillStyle = col;
     ctx.fillRect(-1, onWall(y), 102, h + 0.02);
   }
   ctx.fillStyle = '#5A3B0F';
   ctx.fillRect(-1, onWall(46.1), 102, 7.3);
-  for (const [y, h, col] of cpRows(CPGP.panel, CPGP.panelY0)) {
+  for (const [y, h, col] of cupRackRows(CUP_ART.panel, CUP_ART.panelY0)) {
     if (y < 53.3) continue;
     ctx.fillStyle = col;
     ctx.fillRect(-1, onWall(y), 102, h + 0.02);
@@ -673,7 +673,7 @@ function cpBg(bufferWidth, hp) {
       bwr = 3.4,
       xl = gy => lean(x0, 43, gy),
       xr = gy => lean(x1, 43, gy);
-    for (const [y, h, col] of cpRows(CPGP.panel, CPGP.panelY0)) {
+    for (const [y, h, col] of cupRackRows(CUP_ART.panel, CUP_ART.panelY0)) {
       if (y < 35.5 || y > 53.45) continue;
       const a = lean(x0 + bw - 0.3, 43, y),
         b = lean(x1 - bwr + 0.3, 43, y);
@@ -695,14 +695,14 @@ function cpBg(bufferWidth, hp) {
       }
       ctx.restore();
     };
-    strip(CPGP.bl, x0, bw, -1);
-    strip(CPGP.br, x1, bwr, 1);
+    strip(CUP_ART.bl, x0, bw, -1);
+    strip(CUP_ART.br, x1, bwr, 1);
   };
   panel(-14.8, 16.75);
   panel(21.4, 80.0);
   panel(83.1, 116);
   const project = (cam, Z) => {
-      const p = cpProj(cam, 0, Z);
+      const p = cupProject(cam, 0, Z);
       return [p[0], p[1]];
     },
     quad = (x0, x1, z0, z1) => poly([project(x0, z0), project(x1, z0), project(x1, z1), project(x0, z1)]);
@@ -716,11 +716,11 @@ function cpBg(bufferWidth, hp) {
   ctx.fillRect(-1, -1, 102, height + 2);
   {
     const gradient = ctx.createLinearGradient(0, 0, 100, 0);
-    CPGP.vigX.forEach((f, i) => {
+    CUP_ART.vigX.forEach((f, i) => {
       gradient.addColorStop((i * 2) / 100, `rgba(0,0,0,${(1 - f).toFixed(3)})`);
     });
     gradient.addColorStop(0.5, 'rgba(0,0,0,0)');
-    CPGP.vigX.forEach((f, i) => {
+    CUP_ART.vigX.forEach((f, i) => {
       gradient.addColorStop(1 - (i * 2) / 100, `rgba(0,0,0,${(1 - f).toFixed(3)})`);
     });
     ctx.fillStyle = gradient;
@@ -730,7 +730,7 @@ function cpBg(bufferWidth, hp) {
     const far = project(0, CP.TL)[1],
       gradient = ctx.createLinearGradient(0, far, 0, far + 18);
     [47.2, 49, 51, 53, 55, 57, 59, 61, 63, 65].forEach((gy, i) =>
-      gradient.addColorStop(Math.min(1, (gy - 47.1) / 18), `rgba(0,0,0,${(1 - CPGP.vigTop[i]).toFixed(3)})`),
+      gradient.addColorStop(Math.min(1, (gy - 47.1) / 18), `rgba(0,0,0,${(1 - CUP_ART.vigTop[i]).toFixed(3)})`),
     );
     ctx.fillStyle = gradient;
     ctx.fillRect(-1, far, 102, 18);
@@ -738,12 +738,12 @@ function cpBg(bufferWidth, hp) {
   {
     const gradient = ctx.createLinearGradient(0, onWall(186), 0, onWall(203));
     [186, 190, 194, 198, 202].forEach((gy, i) =>
-      gradient.addColorStop((gy - 186) / 17, `rgba(0,0,0,${(1 - CPGP.vigBot[i]).toFixed(3)})`),
+      gradient.addColorStop((gy - 186) / 17, `rgba(0,0,0,${(1 - CUP_ART.vigBot[i]).toFixed(3)})`),
     );
     ctx.fillStyle = gradient;
     ctx.fillRect(-1, onWall(186), 102, height);
   }
-  ctx.fillStyle = cpLamp(ctx, project(0, CP.TL)[1], project(0, CP.ZN)[1]);
+  ctx.fillStyle = cupLamp(ctx, project(0, CP.TL)[1], project(0, CP.ZN)[1]);
   ctx.fillRect(-1, -1, 102, height + 2);
   ctx.restore();
   quad(-0.4, 0.4, CP.ZN, CP.TL);
@@ -752,12 +752,12 @@ function cpBg(bufferWidth, hp) {
   return canvas;
 }
 /*
- * the same room as real 3D geometry, for the replay camera and the camera glide (cpBg stays the exact
+ * the same room as real 3D geometry, for the replay camera and the camera glide (cupBackground stays the exact
  * screen-space version for the throwing view). The wall sits at Z 96.9; each wall band and panel is
- * the cpBg one moved onto that plane, so the glide ends on the same picture.
+ * the cupBackground one moved onto that plane, so the glide ends on the same picture.
  */
-const CPW = { Zw: 96.892, Yf: -27.79, tk: 2.573, LX: 19.65, LW: 3.06, YC: -15.21 };
-function cpProjC(material, X, Y, Z) {
+const CUP_WALL = { Zw: 96.892, Yf: -27.79, tk: 2.573, LX: 19.65, LW: 3.06, YC: -15.21 };
+function cupProjectWith(material, X, Y, Z) {
   const ct = Math.cos(material.th),
     st = Math.sin(material.th),
     dz = Z - material.Zc,
@@ -767,26 +767,26 @@ function cpProjC(material, X, Y, Z) {
     k = material.F / dep;
   return [50 + X * k, material.cy0 - up * k, k, dep];
 }
-let CPWY = null;
-function cpWallY(gy) {
+let cupWallCache = null;
+function cupWallAt(gy) {
   const material = CP.cams.std;
   let lo = -60,
-    hi = material.Hc + ((CPW.Zw - material.Zc) * Math.cos(material.th)) / Math.sin(material.th) - 1;
+    hi = material.Hc + ((CUP_WALL.Zw - material.Zc) * Math.cos(material.th)) / Math.sin(material.th) - 1;
   for (let i = 0; i < 60; i++) {
     const m = (lo + hi) / 2;
-    if (cpProjC(material, 0, m, CPW.Zw)[1] > gy) lo = m;
+    if (cupProjectWith(material, 0, m, CUP_WALL.Zw)[1] > gy) lo = m;
     else hi = m;
   }
   return (lo + hi) / 2;
 }
-function cpWallK(gy) {
-  return cpProjC(CP.cams.std, 0, cpWallY(gy), CPW.Zw)[2];
+function cupWallScale(gy) {
+  return cupProjectWith(CP.cams.std, 0, cupWallAt(gy), CUP_WALL.Zw)[2];
 }
-function cpWallList() {
-  if (CPWY) return CPWY;
+function cupWallList() {
+  if (cupWallCache) return cupWallCache;
   const list = [],
-    wallY = cpWallY,
-    X = (x, gy) => (x - 50) / cpWallK(gy),
+    wallY = cupWallAt,
+    X = (x, gy) => (x - 50) / cupWallScale(gy),
     q = (x0, x1, y0, y1, col) => list.push({ x0, x1, y0, y1, col });
   const band = (g0, g1, col) => q(-400, 400, wallY(g1), wallY(g0), col);
   q(-400, 400, wallY(31.45), 160, '#634425');
@@ -837,13 +837,13 @@ function cpWallList() {
   band(57.21, 57.96, '#2A0600');
   band(57.96, 58.87, '#180000');
   band(58.87, 59.2, '#000000');
-  return (CPWY = list);
+  return (cupWallCache = list);
 }
 /* paint the room for the active camera (CP.*) into c, in screen units */
-function cpRoom3(ctx) {
+function cupRoomDraw(ctx) {
   const height = CP.H,
     project = (cam, Y, Z) => {
-      const p = cpProj(cam, Y, Z);
+      const p = cupProject(cam, Y, Z);
       return [p[0], p[1]];
     },
     poly = pts => {
@@ -852,15 +852,15 @@ function cpRoom3(ctx) {
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
       ctx.closePath();
     };
-  const wallZ = CPW.Zw,
-    floorY = CPW.Yf,
+  const wallZ = CUP_WALL.Zw,
+    floorTop = CUP_WALL.Yf,
     tableEnd = CP.MZ - CP.TLo,
     zf = CP.TLo,
     zcam = -CP.Dc;
   ctx.fillStyle = '#F3D39F';
   ctx.fillRect(-1, -1, 102, height + 2);
   /* wall: only the part above the horizon line of the floor matters; quads on the plane Z=Zw */
-  for (const w of cpWallList()) {
+  for (const w of cupWallList()) {
     poly([
       project(w.x0, w.y1, wallZ),
       project(w.x1, w.y1, wallZ),
@@ -873,10 +873,10 @@ function cpRoom3(ctx) {
   /* floor: light planks running along the table */
   const z0 = zcam + 8;
   poly([
-    project(-400, floorY, z0),
-    project(400, floorY, z0),
-    project(400, floorY, wallZ),
-    project(-400, floorY, wallZ),
+    project(-400, floorTop, z0),
+    project(400, floorTop, z0),
+    project(400, floorTop, wallZ),
+    project(-400, floorTop, wallZ),
   ]);
   ctx.fillStyle = '#F3D39F';
   ctx.fill();
@@ -889,36 +889,41 @@ function cpRoom3(ctx) {
       while (z < wallZ) {
         const L = 26 + random() * 30,
           z1 = Math.min(wallZ, z + L);
-        poly([project(x, floorY, z), project(x + 7, floorY, z), project(x + 7, floorY, z1), project(x, floorY, z1)]);
+        poly([
+          project(x, floorTop, z),
+          project(x + 7, floorTop, z),
+          project(x + 7, floorTop, z1),
+          project(x, floorTop, z1),
+        ]);
         ctx.fillStyle = PT[Math.floor(random() * PT.length)];
         ctx.fill();
         for (let k = 0; k < 3; k++) {
           const gx = x + 0.8 + random() * 5.4,
             w = 0.05 + random() * 0.12;
           poly([
-            project(gx, floorY, z),
-            project(gx + w, floorY, z),
-            project(gx + w + (random() - 0.5) * 0.6, floorY, z1),
-            project(gx + (random() - 0.5) * 0.6, floorY, z1),
+            project(gx, floorTop, z),
+            project(gx + w, floorTop, z),
+            project(gx + w + (random() - 0.5) * 0.6, floorTop, z1),
+            project(gx + (random() - 0.5) * 0.6, floorTop, z1),
           ]);
           ctx.fillStyle = `rgba(190,140,80,${0.05 + random() * 0.09})`;
           ctx.fill();
         }
         poly([
-          project(x, floorY, z1 - 0.15),
-          project(x + 7, floorY, z1 - 0.15),
-          project(x + 7, floorY, z1),
-          project(x, floorY, z1),
+          project(x, floorTop, z1 - 0.15),
+          project(x + 7, floorTop, z1 - 0.15),
+          project(x + 7, floorTop, z1),
+          project(x, floorTop, z1),
         ]);
         ctx.fillStyle = 'rgba(150,104,52,.26)';
         ctx.fill();
         z = z1;
       }
       poly([
-        project(x - 0.1, floorY, z0),
-        project(x + 0.1, floorY, z0),
-        project(x + 0.1, floorY, wallZ),
-        project(x - 0.1, floorY, wallZ),
+        project(x - 0.1, floorTop, z0),
+        project(x + 0.1, floorTop, z0),
+        project(x + 0.1, floorTop, wallZ),
+        project(x - 0.1, floorTop, wallZ),
       ]);
       ctx.fillStyle = 'rgba(150,104,52,.26)';
       ctx.fill();
@@ -926,28 +931,28 @@ function cpRoom3(ctx) {
   }
   /* the floor under the table is in its shade */
   poly([
-    project(-CP.TWo - 1, floorY, tableEnd - 1),
-    project(CP.TWo + 1, floorY, tableEnd - 1),
-    project(CP.TWo + 1, floorY, zf),
-    project(-CP.TWo - 1, floorY, zf),
+    project(-CP.TWo - 1, floorTop, tableEnd - 1),
+    project(CP.TWo + 1, floorTop, tableEnd - 1),
+    project(CP.TWo + 1, floorTop, zf),
+    project(-CP.TWo - 1, floorTop, zf),
   ]);
   ctx.fillStyle = 'rgba(110,72,30,.18)';
   ctx.fill();
   /* the table's shadow on the floor to the left (light from the right) */
   poly([
-    project(-CP.TWo - 9, floorY, tableEnd - 1),
-    project(-CP.TWo - 1, floorY, tableEnd - 1),
-    project(-CP.TWo - 1, floorY, zf),
-    project(-CP.TWo - 9, floorY, zf),
+    project(-CP.TWo - 9, floorTop, tableEnd - 1),
+    project(-CP.TWo - 1, floorTop, tableEnd - 1),
+    project(-CP.TWo - 1, floorTop, zf),
+    project(-CP.TWo - 9, floorTop, zf),
   ]);
   ctx.fillStyle = 'rgba(60,40,10,.3)';
   ctx.fill();
   {
     const ao = [
-      project(-400, floorY, wallZ - 2.5),
-      project(400, floorY, wallZ - 2.5),
-      project(400, floorY, wallZ),
-      project(-400, floorY, wallZ),
+      project(-400, floorTop, wallZ - 2.5),
+      project(400, floorTop, wallZ - 2.5),
+      project(400, floorTop, wallZ),
+      project(-400, floorTop, wallZ),
     ];
     poly(ao);
     ctx.fillStyle = 'rgba(63,56,40,.35)';
@@ -955,43 +960,43 @@ function cpRoom3(ctx) {
   }
   /* table shadow on the floor, light from the right and front */
   {
-    const sx = CP.AX * -floorY,
-      sz = CP.AZ * -floorY;
+    const sx = CP.AX * -floorTop,
+      sz = CP.AZ * -floorTop;
     poly([
-      project(-CP.TWo + sx, floorY, tableEnd + sz),
-      project(CP.TWo + sx, floorY, tableEnd + sz),
-      project(CP.TWo + sx, floorY, zf + sz),
-      project(-CP.TWo + sx, floorY, zf + sz),
+      project(-CP.TWo + sx, floorTop, tableEnd + sz),
+      project(CP.TWo + sx, floorTop, tableEnd + sz),
+      project(CP.TWo + sx, floorTop, zf + sz),
+      project(-CP.TWo + sx, floorTop, zf + sz),
     ]);
     ctx.fillStyle = 'rgba(63,44,21,.36)';
     ctx.fill();
   }
   /* legs and crossbars (front faces), far end first */
-  for (const ze of [zf - 1 - CPW.LW, tableEnd + 1]) {
+  for (const ze of [zf - 1 - CUP_WALL.LW, tableEnd + 1]) {
     for (const sx of [-1, 1]) {
-      const x0 = sx * CPW.LX - CPW.LW / 2;
+      const x0 = sx * CUP_WALL.LX - CUP_WALL.LW / 2;
       poly([
-        project(x0, -CPW.tk, ze),
-        project(x0 + CPW.LW, -CPW.tk, ze),
-        project(x0 + CPW.LW, floorY, ze),
-        project(x0, floorY, ze),
+        project(x0, -CUP_WALL.tk, ze),
+        project(x0 + CUP_WALL.LW, -CUP_WALL.tk, ze),
+        project(x0 + CUP_WALL.LW, floorTop, ze),
+        project(x0, floorTop, ze),
       ]);
       ctx.fillStyle = '#161616';
       ctx.fill();
       poly([
-        project(x0 + CPW.LW * 0.8, -CPW.tk, ze),
-        project(x0 + CPW.LW, -CPW.tk, ze),
-        project(x0 + CPW.LW, floorY, ze),
-        project(x0 + CPW.LW * 0.8, floorY, ze),
+        project(x0 + CUP_WALL.LW * 0.8, -CUP_WALL.tk, ze),
+        project(x0 + CUP_WALL.LW, -CUP_WALL.tk, ze),
+        project(x0 + CUP_WALL.LW, floorTop, ze),
+        project(x0 + CUP_WALL.LW * 0.8, floorTop, ze),
       ]);
       ctx.fillStyle = 'rgba(255,255,255,.06)';
       ctx.fill();
     }
     poly([
-      project(-CPW.LX, CPW.YC + 1, ze + 0.6),
-      project(CPW.LX, CPW.YC + 1, ze + 0.6),
-      project(CPW.LX, CPW.YC - 1, ze + 0.6),
-      project(-CPW.LX, CPW.YC - 1, ze + 0.6),
+      project(-CUP_WALL.LX, CUP_WALL.YC + 1, ze + 0.6),
+      project(CUP_WALL.LX, CUP_WALL.YC + 1, ze + 0.6),
+      project(CUP_WALL.LX, CUP_WALL.YC - 1, ze + 0.6),
+      project(-CUP_WALL.LX, CUP_WALL.YC - 1, ze + 0.6),
     ]);
     ctx.fillStyle = '#141414';
     ctx.fill();
@@ -1001,8 +1006,8 @@ function cpRoom3(ctx) {
     poly([
       project(-CP.TWo, 0, tableEnd),
       project(CP.TWo, 0, tableEnd),
-      project(CP.TWo, -CPW.tk, tableEnd),
-      project(-CP.TWo, -CPW.tk, tableEnd),
+      project(CP.TWo, -CUP_WALL.tk, tableEnd),
+      project(-CP.TWo, -CUP_WALL.tk, tableEnd),
     ]);
     ctx.fillStyle = '#0E3020';
     ctx.fill();
@@ -1027,7 +1032,7 @@ function cpRoom3(ctx) {
     gradient.addColorStop(u, col);
   ctx.fillStyle = gradient;
   ctx.fill();
-  ctx.fillStyle = cpLamp(ctx, project(0, 0, CP.TL)[1], project(0, 0, Math.max(tableEnd, 0))[1]);
+  ctx.fillStyle = cupLamp(ctx, project(0, 0, CP.TL)[1], project(0, 0, Math.max(tableEnd, 0))[1]);
   ctx.fill();
   quad(-0.28, 0.28, tableEnd + (CP.TLo - CP.TL), CP.TL);
   ctx.fillStyle = '#F4F4F4';

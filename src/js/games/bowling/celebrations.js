@@ -1,5 +1,5 @@
 /* Bowling: strikes, spares and gutter balls */
-function bwOverlay(ctx, viewHeight, overlay) {
+function bowlingOverlay(ctx, viewHeight, overlay) {
   if (!overlay) return;
   const y = 0.5 * viewHeight;
   if (overlay.k === 'sent') {
@@ -12,13 +12,13 @@ function bwOverlay(ctx, viewHeight, overlay) {
       ctx.save();
       ctx.translate(50, y);
       ctx.scale(sc, sc);
-      rrect(ctx, -13.7, -5.15, 27.4, 10.3, 1.3);
+      roundedRect(ctx, -13.7, -5.15, 27.4, 10.3, 1.3);
       ctx.fillStyle = 'rgba(0,0,0,.95)';
       ctx.fill();
-      ctx.font = bwFont(3.7);
+      ctx.font = bowlingFont(3.7);
       const width = ctx.measureText('Sent').width,
         f = (3.7 * 9.6) / (width || 9.6);
-      ctx.font = bwFont(f);
+      ctx.font = bowlingFont(f);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fff';
@@ -52,18 +52,18 @@ function bwOverlay(ctx, viewHeight, overlay) {
         eased = 1 - Math.pow(1 - u, 3),
         w = 27.4 + (68.6 - 27.4) * eased,
         hh = 10.3 + 0.1 * eased;
-      rrect(ctx, 50 - w / 2, y - hh / 2, w, hh, 1.3);
+      roundedRect(ctx, 50 - w / 2, y - hh / 2, w, hh, 1.3);
       ctx.fillStyle = `rgba(0,0,0,${0.95 - 0.29 * eased})`;
       ctx.fill();
-      if (u >= 1) bwBoxText(ctx, 'Waiting for opponent..', 50, y, 68.6, 50.8, '#fff');
+      if (u >= 1) bowlingBoxText(ctx, 'Waiting for opponent..', 50, y, 68.6, 50.8, '#fff');
     }
   } else if (overlay.k === 'wait') {
     ctx.fillStyle = 'rgba(0,0,0,.15)';
     ctx.fillRect(0, 0, 100, viewHeight);
-    rrect(ctx, 50 - 34.3, y - 5.2, 68.6, 10.4, 1.3);
+    roundedRect(ctx, 50 - 34.3, y - 5.2, 68.6, 10.4, 1.3);
     ctx.fillStyle = 'rgba(0,0,0,.66)';
     ctx.fill();
-    bwBoxText(ctx, 'Waiting for opponent..', 50, y, 68.6, 50.8, '#fff');
+    bowlingBoxText(ctx, 'Waiting for opponent..', 50, y, 68.6, 50.8, '#fff');
   } else if (overlay.k === 'res') {
     const e = overlay.t,
       a = Math.min(1, e / 0.5),
@@ -94,10 +94,10 @@ function bwOverlay(ctx, viewHeight, overlay) {
       ctx.save();
       ctx.translate(50, y);
       ctx.scale(sc, sc);
-      rrect(ctx, -21.7, -5.2, 43.4, 10.4, 1.3);
+      roundedRect(ctx, -21.7, -5.2, 43.4, 10.4, 1.3);
       ctx.fillStyle = win ? '#C93A80' : '#2A2D3A';
       ctx.fill();
-      bwBoxText(
+      bowlingBoxText(
         ctx,
         win ? 'You won!' : overlay.w === 'tie' ? 'It’s a tie!' : nameOf(other(me)) + ' won!',
         0,

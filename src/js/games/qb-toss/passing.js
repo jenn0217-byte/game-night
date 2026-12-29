@@ -1,13 +1,13 @@
 /* QB Toss: pass icons and how the defense covers */
 /* Madden-style passing icons, MAN/ZONE/BLITZ coverage, no snow */
-const QBIC = [
+const QB_BUTTONS = [
   ['A', '#3BB54A'],
   ['B', '#E23B3B'],
   ['X', '#2F7BEA'],
   ['Y', '#F2C200'],
   ['RB', '#7A7F8C'],
 ];
-const qbIcoOK = state =>
+const qbIconsReady = state =>
   state &&
   state.ph === 'live' &&
   !state.ball &&
@@ -20,20 +20,20 @@ const qbIcoOK = state =>
   !state.rp &&
   state.E &&
   state.E.length;
-const QB_IY = 23; // icon sits this many world px above the receiver's feet (just over the helmet)
-const qbIcoXY = (state, R) => {
+const QB_ICON_LIFT = 23; // icon sits this many world px above the receiver's feet (just over the helmet)
+const qbIconAt = (state, R) => {
   const z = state.cam.z,
     cx = Math.round(state.cam.x * XP),
     cy = Math.round(state.cam.y),
     u = (Math.round(R.x * XP) - cx) * z,
     f = (Math.round(FT + R.y * YP) - cy) * z;
-  return { u, v: Math.max(26, f - QB_IY * z), f };
+  return { u, v: Math.max(26, f - QB_ICON_LIFT * z), f };
 };
-const qbIcoHit = (state, w) => {
+const qbIconHit = (state, w) => {
   let best = null,
     bd = 16;
   state.E.forEach(R => {
-    const P = qbIcoXY(state, R),
+    const P = qbIconAt(state, R),
       distance = Math.hypot(w.bx - P.u, w.by - P.v),
       b = Math.hypot(w.bx - P.u, w.by - (P.f - 8 * state.cam.z)) * 1.2,
       k = Math.min(distance, b);
@@ -154,13 +154,13 @@ Q.dW = function (state, w, role, act) {
     !state.res &&
     !state.paused &&
     state.D &&
-    inB(w, QSW(Q.view(state).W))
+    isOnButton(w, qbSwitchBox(Q.view(state).W))
   ) {
     qbSwitch(state);
     return;
   }
-  if (role === 'o' && !state.tv && qbIcoOK(state)) {
-    const R = qbIcoHit(state, w);
+  if (role === 'o' && !state.tv && qbIconsReady(state)) {
+    const R = qbIconHit(state, w);
     if (R) {
       state.tdns = state.tdns || {};
       state.tdn = state.tdns[role] = { t: state.t, bx: w.bx, by: w.by };
@@ -182,7 +182,7 @@ Q.uW = function (state, w, role) {
     if (Math.hypot(w.bx - I.bx, w.by - I.by) > 28 && state.aim) return Q.releaseField(state, w, role); // dragged away: normal aim throw
     if (state.tdns) state.tdns[role] = null;
     state.aim = null;
-    if (!qbIcoOK(state)) return;
+    if (!qbIconsReady(state)) return;
     qbThrowTo(state, I.R, state.t - I.t);
     return;
   }
@@ -212,20 +212,20 @@ Q.draw = function (c, state, t) {
     !(state.live && (state.ph === 'lobby' || state.ph === 'count')) &&
     !state.tv &&
     state.E &&
-    vRole(state) === 'o' &&
-    (qbIcoOK(state) || state.icp)
+    viewRole(state) === 'o' &&
+    (qbIconsReady(state) || state.icp)
   ) {
-    /* draw the icons into the field buffer after the world is drawn: hook FBUF via a one-shot wrapper on xtraDraw's box */
+    /* draw the icons into the field buffer after the world is drawn: hook fieldBuffer via a one-shot wrapper on drawPlayExtras's box */
     state._qbIco = 1;
   } else state._qbIco = 0;
   return Q.drawLive(c, state, t);
 };
 
-const qbIcoDraw = (ctx, state, width, t) => {
+const drawQbIcons = (ctx, state, width, t) => {
   if (!state._qbIco) return;
   state.E.forEach((R, i) => {
-    const icon = QBIC[Math.min(i, QBIC.length - 1)],
-      P = qbIcoXY(state, R),
+    const icon = QB_BUTTONS[Math.min(i, QB_BUTTONS.length - 1)],
+      P = qbIconAt(state, R),
       targetX = P.u,
       targetY = P.v,
       hold = state.icp && state.icp.R === R,
@@ -264,7 +264,7 @@ const qbIcoDraw = (ctx, state, width, t) => {
   });
 };
 
-const QSW = width => ({ x: 38, y: BH - 62, w: 58, h: 17 });
+const qbSwitchBox = width => ({ x: 38, y: BH - 62, w: 58, h: 17 });
 function qbSwitch(state) {
   const ball = state.ball,
     P = ball ? [ball.tx, ball.ty] : state.car ? [state.car.x, state.car.y] : [state.qb.x, state.qb.y];
@@ -277,13 +277,13 @@ function qbSwitch(state) {
   playEffect('tok');
   hitFeel('light');
 }
-const qbSwDraw = (pen, state, width) => {
-  if (state.tv || state.ph !== 'live' || state.res || vRole(state) !== 'd' || !state.D) return;
-  blueBtn(pen, QSW(width), 'SWITCH');
+const drawQbSwitch = (pen, state, width) => {
+  if (state.tv || state.ph !== 'live' || state.res || viewRole(state) !== 'd' || !state.D) return;
+  blueButton(pen, qbSwitchBox(width), 'SWITCH');
   if (state.swT && state.t - state.swT < 0.6) box(pen, 'SWITCHED', width / 2, BH * 0.22, 8, '#FFE14A');
 };
 const qbFlash = (pen, state, width) => {
-  if (state.qbKind && state.t - state.qbKind.t < 0.7 && vRole(state) === 'o')
+  if (state.qbKind && state.t - state.qbKind.t < 0.7 && viewRole(state) === 'o')
     box(
       pen,
       state.qbKind.k === 'bullet' ? 'BULLET!' : state.qbKind.k === 'lob' ? 'LOB!' : 'TOUCH PASS',
@@ -300,33 +300,33 @@ const qbFlash = (pen, state, width) => {
     !state.kr &&
     !state.car
   )
-    box(pen, vRole(state) === 'o' ? 'BLITZ! THROW QUICK' : 'BLITZ!', width / 2, BH * 0.22, 8, '#FF6B6B');
+    box(pen, viewRole(state) === 'o' ? 'BLITZ! THROW QUICK' : 'BLITZ!', width / 2, BH * 0.22, 8, '#FF6B6B');
 };
 
 attempt(() => {
   const style = document.createElement('style');
   style.textContent = '@media (orientation:landscape){body.gn-qbwide .wrap{max-width:none}}';
   document.head.appendChild(style);
-  let QWL = null;
+  let qbWakeLock = null;
   setInterval(() => {
     let on = !!(ARS && (ARS.key === 'qb' || ARS.key === 'soccer') && document.getElementById('arccv'));
     attempt(() => {
-      if (on && !QWL && navigator.wakeLock && document.visibilityState === 'visible') {
-        QWL = 1;
+      if (on && !qbWakeLock && navigator.wakeLock && document.visibilityState === 'visible') {
+        qbWakeLock = 1;
         navigator.wakeLock
           .request('screen')
           .then(element => {
-            QWL = element;
+            qbWakeLock = element;
             element.addEventListener('release', () => {
-              QWL = null;
+              qbWakeLock = null;
             });
           })
           .catch(() => {
-            QWL = null;
+            qbWakeLock = null;
           });
-      } else if (!on && QWL && QWL.release) {
-        QWL.release();
-        QWL = null;
+      } else if (!on && qbWakeLock && qbWakeLock.release) {
+        qbWakeLock.release();
+        qbWakeLock = null;
       }
     });
     const has = document.body.classList.contains('gn-qbwide');
@@ -340,7 +340,7 @@ attempt(() => {
   }, 400);
 });
 /* SEASON vs the computer (saved on this phone) */
-const SVS = LSJ('gn-qb-season', () => null);
+const seasonStore = LSJ('gn-qb-season', () => null);
 const STAR = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const POS = [
   ['QB', 'Quarterback'],

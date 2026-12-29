@@ -1,17 +1,17 @@
 /* board zoom: pinch, drag when zoomed, double-tap, +/- and ⤢, for the board games. Per game on this phone. */
-const BZ_SEL = { clue: '.cbw', race: '.raceb', trail: '.cdl-bw', slides: '.slbw' },
-  BZS = {};
-function bzZ(gid) {
-  if (!BZS[gid]) {
+const ZOOM_BOARDS = { clue: '.cbw', race: '.raceb', trail: '.cdl-bw', slides: '.slbw' },
+  boardZooms = {};
+function boardZoomOf(gid) {
+  if (!boardZooms[gid]) {
     let z = Saved.json('gn-bz-' + gid, null);
-    BZS[gid] = z && z.s ? z : { s: 1, x: 0, y: 0 };
+    boardZooms[gid] = z && z.s ? z : { s: 1, x: 0, y: 0 };
   }
-  return BZS[gid];
+  return boardZooms[gid];
 }
-function bzSave(id) {
-  Saved.set('gn-bz-' + id, JSON.stringify(BZS[id]));
+function saveBoardZoom(id) {
+  Saved.set('gn-bz-' + id, JSON.stringify(boardZooms[id]));
 }
-function bzClamp(z, w, h) {
+function clampBoardZoom(z, w, h) {
   z.s = Math.max(1, Math.min(3, z.s));
   const mx = ((z.s - 1) * w) / 2,
     my = ((z.s - 1) * h) / 2;
@@ -24,12 +24,12 @@ function bzClamp(z, w, h) {
   }
 }
 function boardZoom(game) {
-  const sel = BZ_SEL[game.type];
+  const sel = ZOOM_BOARDS[game.type];
   if (!sel) return;
   const element = document.querySelector('#view ' + sel);
   if (!element) return;
   const box = element.parentElement;
-  const z = bzZ(game.id);
+  const z = boardZoomOf(game.id);
   const apply = () => {
     element.style.transformOrigin = '50% 50%';
     element.style.transform = z.s > 1 ? `translate(${z.x}px,${z.y}px) scale(${z.s})` : '';
@@ -77,8 +77,8 @@ function boardZoom(game) {
       z.s *= f;
       z.x *= f;
       z.y *= f;
-      bzClamp(z, rect.width / Math.max(1, z.s / f), rect.height / Math.max(1, z.s / f));
-      bzSave(game.id);
+      clampBoardZoom(z, rect.width / Math.max(1, z.s / f), rect.height / Math.max(1, z.s / f));
+      saveBoardZoom(game.id);
       ease();
     };
     bi.addEventListener('click', event => {
@@ -94,7 +94,7 @@ function boardZoom(game) {
       z.s = 1;
       z.x = 0;
       z.y = 0;
-      bzSave(game.id);
+      saveBoardZoom(game.id);
       ease();
     });
   }
@@ -153,7 +153,7 @@ function boardZoom(game) {
           event.preventDefault();
         }
       } else return;
-      bzClamp(z, w, h);
+      clampBoardZoom(z, w, h);
       apply();
     },
     { passive: false },
@@ -162,7 +162,7 @@ function boardZoom(game) {
     const had = pts.delete(event.pointerId);
     if (had && !pts.size) {
       if (moved) {
-        bzSave(game.id);
+        saveBoardZoom(game.id);
         box._sw = Date.now();
       }
       state = null;
@@ -196,8 +196,8 @@ function boardZoom(game) {
       z.x = -(event.clientX - rect.left - rect.width / 2);
       z.y = -(event.clientY - rect.top - rect.height / 2);
     }
-    bzClamp(z, rect.width, rect.height);
-    bzSave(game.id);
+    clampBoardZoom(z, rect.width, rect.height);
+    saveBoardZoom(game.id);
     ease();
   });
   apply();

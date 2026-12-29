@@ -1,13 +1,13 @@
 /* Word Search: the game */
-const WS_THEMES = {};
-WS_GROUPS.forEach(([, t]) =>
+const WORD_SEARCH_THEMES = {};
+WORD_SEARCH_GROUPS.forEach(([, t]) =>
   Object.entries(t).forEach(([k, [label, w]]) => {
-    WS_THEMES[k] = { label, w };
+    WORD_SEARCH_THEMES[k] = { label, w };
   }),
 );
-WS_THEMES.custom = { label: 'Write your own', w: '' };
+WORD_SEARCH_THEMES.custom = { label: 'Write your own', w: '' };
 /* difficulty sets the grid, the number of words, the directions and how sneaky the filler letters are */
-const WS_DIFF = {
+const WORD_SEARCH_LEVELS = {
   easy: { d: 2, n: 8, k: 6, label: 'Easy', note: '8×8 grid, 6 words, across and down only.' },
   med: { d: 4, n: 10, k: 8, label: 'Medium', note: '10×10 grid, 8 words, adds diagonals.' },
   hard: {
@@ -26,7 +26,7 @@ const WS_DIFF = {
     note: '12×12 grid, 12 words, always forwards, with fake starts hidden in the letters.',
   },
 };
-const WS_TIMERS = {
+const WORD_SEARCH_TIMERS = {
   3: {
     label: '3 minutes',
     s: 180,
@@ -36,20 +36,20 @@ const WS_TIMERS = {
 };
 /* race ownership: each claim carries a timestamp, the earliest claim owns the word (both claims survive the merge) */
 let wsF; // see games/word-search/rules.js
-const wsT = game => game.timer * 1000;
-const wsCountdown = game => {
+const raceLength = game => game.timer * 1000;
+const wordSearchCountdown = game => {
   const a = wsGoAt(game);
   return !!a && now() < a;
 };
-const WS_CD = 3250;
+const COUNTDOWN_MS = 3250;
 /* capsule colours (the CSS classes carry the same values; the JS map feeds the settle animations) */
-const WS_COL = { p1: '#FFB9D6', p2: '#BCD2FF', drag: '#FFE070', near: '#FFD2A0', me: '#FFE070' };
-const WS_CHIP = {
+const WORD_SEARCH_COLOR = { p1: '#FFB9D6', p2: '#BCD2FF', drag: '#FFE070', near: '#FFD2A0', me: '#FFE070' };
+const WORD_SEARCH_CHIP = {
   get p1() {
-    return PCOL.p1;
+    return PLAYER_COLORS.p1;
   },
   get p2() {
-    return PCOL.p2;
+    return PLAYER_COLORS.p2;
   },
   off: '#FFF4DC',
   offInk: '#4A2C12',
@@ -78,30 +78,30 @@ function linePath(start, b, n) {
     sc = Math.sign(dc);
   return Array.from({ length: len }, (_, i) => (r1 + sr * i) * n + c1 + sc * i);
 }
-const wsFound = game => (game.mode === 'speed' ? (game.sf && game.sf[me]) || {} : wsF(game));
-function wsCounts(game) {
+const wordSearchFound = game => (game.mode === 'speed' ? (game.sf && game.sf[me]) || {} : wsF(game));
+function wordSearchCounts(game) {
   const c = { p1: 0, p2: 0 };
   Object.values(wsF(game)).forEach(p => {
     if (c[p] != null) c[p]++;
   });
   return c;
 }
-const wsTimed = game => game.mode !== 'speed' && game.timer > 0;
-const wsLeft = game =>
+const wordSearchTimed = game => game.mode !== 'speed' && game.timer > 0;
+const wordSearchLeft = game =>
   game.endsAt
     ? game.timer > 0
       ? Math.min(game.timer * 1000, Math.max(0, game.endsAt - now()))
       : Math.max(0, game.endsAt - now())
     : game.timer * 1000;
-const wsOver = game => wsTimed(game) && game.endsAt && now() >= game.endsAt;
-function wsWinner(c) {
+const wordSearchOver = game => wordSearchTimed(game) && game.endsAt && now() >= game.endsAt;
+function wordSearchWinner(c) {
   return c.p1 === c.p2 ? 'tie' : c.p1 > c.p2 ? 'p1' : 'p2';
 }
 /* my finds show the moment I lift my finger, before the store confirms them (pend[w] = time claimed) */
-function wsPend(game) {
+function pendingWords(game) {
   const pending = ui.g.pend;
   if (!pending) return {};
-  const f = wsFound(game),
+  const f = wordSearchFound(game),
     mine = game.mode === 'speed' ? w => !!f[w] : w => f[w] === me;
   for (const w in pending) {
     if (mine(w) || now() - pending[w] > 20000) delete pending[w];
@@ -109,37 +109,37 @@ function wsPend(game) {
   return pending;
 }
 /* owner map as shown on screen: shared data first, then my pending claims */
-function wsOwn(game) {
+function wordSearchOwn(game) {
   const o = {};
   if (game.mode === 'speed') {
-    for (const w in wsFound(game)) o[w] = me;
+    for (const w in wordSearchFound(game)) o[w] = me;
   } else Object.assign(o, wsF(game));
-  const p = wsPend(game);
+  const p = pendingWords(game);
   for (const w in p) if (!o[w]) o[w] = me;
   return o;
 }
-function wsCountsView(game) {
+function wordSearchCountsView(game) {
   const c = { p1: 0, p2: 0 };
-  Object.values(wsOwn(game)).forEach(p => {
+  Object.values(wordSearchOwn(game)).forEach(p => {
     if (c[p] != null) c[p]++;
   });
   return c;
 }
 /* fit by measurement: the scene gets the real height under the header, the board the largest square that is left */
-function wsFit(...args) {
-  return throughSteps(wsFit, plainWsFit, args);
+function fitWordSearch(...args) {
+  return throughSteps(fitWordSearch, plainWordSearchFit, args);
 }
-let plainWsFit = () => {}; // games/word-search/layout.js measures the page
-let wsFinish; // see games/word-search/rules.js
+let plainWordSearchFit = () => {}; // games/word-search/layout.js measures the page
+let finishWordSearch; // see games/word-search/rules.js
 /* end check on every render/snapshot, not only after my own find: both phones may finish at once with stale copies.
    The result is computed only from merged shared data, so writing it twice is harmless (idempotent). */
-let wsEndPatch; // see games/word-search/rules.js
-let wsCheckEnd; // see games/word-search/rules.js
+let wordSearchEndPatch; // see games/word-search/rules.js
+let wordSearchCheckEnd; // see games/word-search/rules.js
 /* the status capsule carries every short message (no toasts over the grid) */
-function wsMsg(...args) {
-  return throughSteps(wsMsg, plainWsMsg, args);
+function showWordSearchMessage(...args) {
+  return throughSteps(showWordSearchMessage, plainWordSearchMessage, args);
 }
-function plainWsMsg(html, cls, ms) {
+function plainWordSearchMessage(html, cls, ms) {
   const element = document.getElementById('ws-mid');
   if (!element) return;
   const until = now() + ms;
@@ -156,13 +156,14 @@ function plainWsMsg(html, cls, ms) {
     }
   }, ms + 30);
 }
-const wsOppMsg = (f, w) => wsMsg(`${nm(f)} found <b>${esc(w)}</b>`, 'opp ' + f, 2600);
+const showOpponentWordMessage = (f, w) =>
+  showWordSearchMessage(`${nameHtml(f)} found <b>${esc(w)}</b>`, 'opp ' + f, 2600);
 /* the drag capsule: fades on a miss, turns orange on a near miss, becomes the found capsule through a render */
-function wsDragLine() {
+function wordSearchDragLine() {
   return document.getElementById('ws-drag');
 }
-function wsFadeDrag(near) {
-  const element = wsDragLine();
+function wordSearchFadeDrag(near) {
+  const element = wordSearchDragLine();
   if (!element || element.getAttribute('visibility') === 'hidden') return;
   const done = () => {
     if (element.isConnected) element.setAttribute('visibility', 'hidden');
@@ -174,10 +175,10 @@ function wsFadeDrag(near) {
   const a = near
     ? element.animate(
         [
-          { stroke: WS_COL.drag, opacity: 1 },
-          { stroke: WS_COL.near, opacity: 1, offset: 0.25 },
-          { stroke: WS_COL.near, opacity: 1, offset: 0.6 },
-          { stroke: WS_COL.near, opacity: 0 },
+          { stroke: WORD_SEARCH_COLOR.drag, opacity: 1 },
+          { stroke: WORD_SEARCH_COLOR.near, opacity: 1, offset: 0.25 },
+          { stroke: WORD_SEARCH_COLOR.near, opacity: 1, offset: 0.6 },
+          { stroke: WORD_SEARCH_COLOR.near, opacity: 0 },
         ],
         { duration: 800, easing: 'ease-out' },
       )
@@ -185,10 +186,10 @@ function wsFadeDrag(near) {
   a.onfinish = done;
   a.oncancel = done;
 }
-function wsDot(...args) {
-  return throughSteps(wsDot, plainWsDot, args);
+function wordSearchDot(...args) {
+  return throughSteps(wordSearchDot, plainWordSearchDot, args);
 }
-function plainWsDot(i, n) {
+function plainWordSearchDot(i, n) {
   const element = document.getElementById('ws-dot');
   if (!element) return;
   if (i == null) {
@@ -199,10 +200,10 @@ function plainWsDot(i, n) {
   element.setAttribute('cy', Math.floor(i / n) + 0.5);
   element.setAttribute('visibility', 'visible');
 }
-async function wsTry(game, s, e, { silent } = {}) {
-  if (wsOver(game)) {
-    wsFadeDrag();
-    wsMsg('TIME’S UP', 'wsn', 1500);
+async function wordSearchTry(game, s, e, { silent } = {}) {
+  if (wordSearchOver(game)) {
+    wordSearchFadeDrag();
+    showWordSearchMessage('TIME’S UP', 'wsn', 1500);
     return;
   }
   const n = game.n,
@@ -218,14 +219,14 @@ async function wsTry(game, s, e, { silent } = {}) {
       (word.r === r2 && word.c === c2 && er === r1 && ec === c1)
     );
   });
-  const own = wsOwn(game);
+  const own = wordSearchOwn(game);
   if (hit && own[hit.w]) {
-    wsFadeDrag();
-    wsMsg('FOUND', 'wsn ' + own[hit.w], 1200);
+    wordSearchFadeDrag();
+    showWordSearchMessage('FOUND', 'wsn ' + own[hit.w], 1200);
     return;
   }
   if (!hit) {
-    wsNear(game, s, e, own);
+    wordSearchNear(game, s, e, own);
     return;
   }
   navigator.vibrate(20);
@@ -259,7 +260,7 @@ async function wsTry(game, s, e, { silent } = {}) {
   await done;
 }
 /* a drag that starts on a word's first/last letter and runs along it, but stops short or overshoots */
-function wsNear(game, s, e, own) {
+function wordSearchNear(game, s, e, own) {
   const n = game.n,
     path = linePath(s, e, n) || [e];
   const ids = word =>
@@ -281,11 +282,11 @@ function wsNear(game, s, e, own) {
       break;
     }
   }
-  wsFadeDrag(!!msg);
-  if (msg) wsMsg(msg, 'wsn', 1200);
+  wordSearchFadeDrag(!!msg);
+  if (msg) showWordSearchMessage(msg, 'wsn', 1200);
 }
 /* tie-grab: a snapshot says the other player claimed a word I grabbed (my claim may already have landed locally) */
-function wsLost(game) {
+function wordSearchLost(game) {
   const claims = ui.g.claims;
   if (!claims || game.mode === 'speed') return;
   const f = wsF(game),
@@ -295,40 +296,40 @@ function wsLost(game) {
     if (o && o !== me) {
       delete claims[w];
       delete pending[w];
-      wsMsg(`${nm(o)} got <b>${esc(w)}</b> first!`, 'opp lost ' + o, 2800);
+      showWordSearchMessage(`${nameHtml(o)} got <b>${esc(w)}</b> first!`, 'opp lost ' + o, 2800);
       navigator.vibrate([20, 40, 20]);
     } else if (now() - claims[w] > 12000) delete claims[w];
   }
 }
-function wsRing(game) {
+function wordSearchClockRing(game) {
   const T = game.timer * 1000,
-    left = wsLeft(game),
+    left = wordSearchLeft(game),
     C = 2 * Math.PI * 16,
     s = Math.ceil(left / 1000);
   return `<span class="wsring${left <= 30000 ? ' low' : ''}" id="ws-ring" data-end="${game.endsAt || ''}" data-total="${T}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="trk"/><circle cx="20" cy="20" r="16" class="arc" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - left / T)).toFixed(2)}"/></svg><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b></span>`;
 }
 /* A Word Search on the screen is the work of several files. Each adds its own part here, and they run in the order the
-   files load: wsOnHtml parts change the screen's HTML before it is shown, wsOnDraw parts run once it is there.
+   files load: wordSearchOnHtml parts change the screen's HTML before it is shown, wordSearchOnDraw parts run once it is there.
    finds = the words found since the last draw: { p: where, f: finder, prev: owner before }. */
-const wsHtmlParts = [],
-  wsDrawParts = [];
-const wsOnHtml = part => wsHtmlParts.push(part);
-const wsOnDraw = (part, { whileOpening = false } = {}) => wsDrawParts.push({ part, whileOpening });
+const wordSearchHtmlParts = [],
+  wordSearchDrawParts = [];
+const wordSearchOnHtml = part => wordSearchHtmlParts.push(part);
+const wordSearchOnDraw = (part, { whileOpening = false } = {}) => wordSearchDrawParts.push({ part, whileOpening });
 /* a new game opens a piece per frame (app/staged-open.js); most parts wait until all of it is there */
-function wsIsOpening() {
+function wordSearchIsOpening() {
   const run = window.StagedOpen && StagedOpen.run;
   if (!run || !run.inGo || run.k !== 'ws') return false;
   run.aft = 1; // draw again at the end
   return true;
 }
-function wsFinishHtml(game, html) {
-  for (const part of wsHtmlParts) {
+function wordSearchFinishHtml(game, html) {
+  for (const part of wordSearchHtmlParts) {
     attempt(() => (html = part(html, game)));
   }
   return html;
 }
-function wsFinishDraw(game, finds, opening) {
-  for (const { part, whileOpening } of wsDrawParts) {
+function wordSearchFinishDraw(game, finds, opening) {
+  for (const { part, whileOpening } of wordSearchDrawParts) {
     if (opening && !whileOpening) continue;
     attempt(() => part(game, finds));
   }
@@ -343,22 +344,29 @@ G.ws = {
 
   after(game) {
     const finds = (ui.g.fresh || []).slice(),
-      opening = wsIsOpening();
+      opening = wordSearchIsOpening();
     if (!opening) this.drawn(game);
-    wsFinishDraw(game, finds, opening);
+    wordSearchFinishDraw(game, finds, opening);
   },
   drawn(game) {
     WordSearchStart.startTogether(game);
     ui.g.rc = (ui.g.rc || 0) + 1;
-    wsCheckEnd(game);
-    wsFit();
-    wsLost(game);
-    wgRmToast(game);
+    wordSearchCheckEnd(game);
+    fitWordSearch();
+    wordSearchLost(game);
+    showRematchToast(game);
     /* both tapped Ready at the same moment: either phone writes the same start time */
     const ready = game.ready || {};
-    if (game.status === 'active' && wsTimed(game) && !game.endsAt && ready.p1 && ready.p2 && ui.g.wsGo !== game.id) {
+    if (
+      game.status === 'active' &&
+      wordSearchTimed(game) &&
+      !game.endsAt &&
+      ready.p1 &&
+      ready.p2 &&
+      ui.g.wsGo !== game.id
+    ) {
       ui.g.wsGo = game.id;
-      upd(game, { endsAt: Math.max(ready.p1, ready.p2) + WS_CD + wsT(game) });
+      upd(game, { endsAt: Math.max(ready.p1, ready.p2) + COUNTDOWN_MS + raceLength(game) });
     }
     /* one calm animation per found word: the capsule settles (mine: yellow to my colour, theirs: a fade) and the chip ticks.
        A render that lands mid-animation (the store confirming my own find) re-creates the elements, so the animation is
@@ -376,7 +384,7 @@ G.ws = {
         dur = found.mine ? 350 : 300;
       if (!found.msg) {
         found.msg = 1;
-        if (found.f !== me && !found.prev && game.mode !== 'speed') wsOppMsg(found.f, w);
+        if (found.f !== me && !found.prev && game.mode !== 'speed') showOpponentWordMessage(found.f, w);
       }
       if (el >= dur) {
         delete anim[w];
@@ -386,12 +394,18 @@ G.ws = {
         chip = document.querySelector(`#ws-chips li[data-w="${w}"]`);
       if (line && line.animate) {
         const an = found.prev
-          ? line.animate([{ stroke: WS_COL[found.prev] || WS_COL[found.f] }, { stroke: WS_COL[found.f] }], {
-              duration: dur,
-              easing: 'ease-out',
-            })
+          ? line.animate(
+              [
+                { stroke: WORD_SEARCH_COLOR[found.prev] || WORD_SEARCH_COLOR[found.f] },
+                { stroke: WORD_SEARCH_COLOR[found.f] },
+              ],
+              {
+                duration: dur,
+                easing: 'ease-out',
+              },
+            )
           : found.mine
-            ? line.animate([{ stroke: WS_COL.drag }, { stroke: WS_COL[found.f] }], {
+            ? line.animate([{ stroke: WORD_SEARCH_COLOR.drag }, { stroke: WORD_SEARCH_COLOR[found.f] }], {
                 duration: dur,
                 easing: 'ease-out',
               })
@@ -402,10 +416,10 @@ G.ws = {
         const an = chip.animate(
           [
             {
-              backgroundColor: found.prev ? WS_CHIP[found.prev] : WS_CHIP.off,
-              color: found.prev ? '#fff' : WS_CHIP.offInk,
+              backgroundColor: found.prev ? WORD_SEARCH_CHIP[found.prev] : WORD_SEARCH_CHIP.off,
+              color: found.prev ? '#fff' : WORD_SEARCH_CHIP.offInk,
             },
-            { backgroundColor: WS_CHIP[found.f], color: '#fff' },
+            { backgroundColor: WORD_SEARCH_CHIP[found.f], color: '#fff' },
           ],
           { duration: dur, easing: 'ease-out' },
         );
@@ -429,12 +443,12 @@ G.ws = {
       ui.opt.ws = {
         init: 1,
         theme: game.auto ? 'auto' : game.theme,
-        diff: WS_DIFF[game.diff] ? game.diff : 'med',
+        diff: WORD_SEARCH_LEVELS[game.diff] ? game.diff : 'med',
         mode: game.mode || 'race',
         timer: game.timer ? '3' : 'off',
         custom: game.custom || '',
       };
-      return wgRematch(game, () => this.start());
+      return startRematch(game, () => this.start());
     }
     if (action === 'ws-go' && game) return upd(game, { times: { [me]: { start: now() } } });
     if (action === 'ws-ready' && game) {
@@ -443,15 +457,15 @@ G.ws = {
         opponent = other(me),
         tm = now();
       const patch = { ready: { [me]: tm } };
-      if (ready[opponent]) patch.endsAt = Math.max(ready[opponent], tm) + WS_CD + wsT(game);
+      if (ready[opponent]) patch.endsAt = Math.max(ready[opponent], tm) + COUNTDOWN_MS + raceLength(game);
       return upd(game, patch);
     }
     if (action === 'ws-clock' && game) {
       if (game.endsAt) return;
-      return upd(game, { endsAt: now() + WS_CD + wsT(game), ready: { [me]: now() } });
+      return upd(game, { endsAt: now() + COUNTDOWN_MS + raceLength(game), ready: { [me]: now() } });
     }
     if (action === 'ws-hint' && game) {
-      const own = wsOwn(game);
+      const own = wordSearchOwn(game);
       const left = game.words.filter(word => !own[word.w]);
       if (!left.length) return;
       const p = wsHintPick(game, left);
@@ -474,7 +488,7 @@ G.ws = {
         } else setTimeout(hide, 1800);
       }
       if (window.WordSearchTimings && WordSearchTimings.once('gn-ws-hinttip1'))
-        wsMsg('Starts at the green ring', '', 2000);
+        showWordSearchMessage('Starts at the green ring', '', 2000);
     }
   },
 };

@@ -12,7 +12,7 @@ const SKIN = [
   '#6A3E26',
   '#472A19',
 ];
-const HAIRC = [
+const HAIR_COLORS = [
   '#1F1A17',
   '#3A2418',
   '#4A2E1F',
@@ -31,8 +31,8 @@ const HAIRC = [
   '#36A7C9',
   '#2DBE8C',
 ];
-const EYEC = ['#3B2A20', '#6B4A2B', '#9A6A3A', '#2E6DA4', '#5BA6D8', '#4E8F5A', '#7A8A99', '#8A5BB8', '#C0392B'];
-const LIPC = ['#5A2E2A', '#9E5A50', '#B34A5C', '#D23B4F', '#E86F8A', '#C77D5E', '#7A2E4A', '#4A2B3A'];
+const EYE_COLORS = ['#3B2A20', '#6B4A2B', '#9A6A3A', '#2E6DA4', '#5BA6D8', '#4E8F5A', '#7A8A99', '#8A5BB8', '#C0392B'];
+const LIP_COLORS = ['#5A2E2A', '#9E5A50', '#B34A5C', '#D23B4F', '#E86F8A', '#C77D5E', '#7A2E4A', '#4A2B3A'];
 const CLOTH = [
   '#FF4F8B',
   '#FF8FB8',
@@ -64,10 +64,20 @@ const PANTS = [
   '#2DBE8C',
   '#C9302C',
 ];
-const GLC = ['#1E2233', '#8B5A3C', '#C9302C', '#FF4F8B', '#3D7BFF', '#2DBE8C', '#D4A017', '#8B5CF6', '#F4F4F4'];
-const ACC = ['#FF4F8B', '#FFC93C', '#3D7BFF', '#2DBE8C', '#8B5CF6', '#F4F4F4', '#1E2233', '#C9302C'];
+const GLASSES_COLORS = [
+  '#1E2233',
+  '#8B5A3C',
+  '#C9302C',
+  '#FF4F8B',
+  '#3D7BFF',
+  '#2DBE8C',
+  '#D4A017',
+  '#8B5CF6',
+  '#F4F4F4',
+];
+const HAIR_CLIP_COLORS = ['#FF4F8B', '#FFC93C', '#3D7BFF', '#2DBE8C', '#8B5CF6', '#F4F4F4', '#1E2233', '#C9302C'];
 const STREAK = [null, '#FF4F8B', '#8B5CF6', '#36A7C9', '#2DBE8C', '#F3DD9A', '#F4F4F4', '#C2452D'];
-const BLUSHC = ['#FF7FA0', '#FF9A76', '#E05A7A', '#C77D9E'];
+const BLUSH_COLORS = ['#FF7FA0', '#FF9A76', '#E05A7A', '#C77D9E'];
 const SHADOW = [null, '#C3A6FF', '#FF8FB8', '#7FB8E6', '#E8B26A', '#6E5A4E', '#2DBE8C'];
 
 const BASE = {
@@ -172,17 +182,17 @@ const shade = (hex, f) => {
 const CAP = `M38 104 Q36 40 100 38 Q164 40 162 104Z`;
 
 /* Gradient ids are unique per picture, so many avatars on one screen never mix colours */
-let GDL = [],
-  GPF = '';
-function GBEGIN() {
-  GDL = [];
-  GPF = 'GQZ_';
+let gradientList = [],
+  gradientPrefix = '';
+function beginGradients() {
+  gradientList = [];
+  gradientPrefix = 'GQZ_';
 }
 /*
  * ids come from a hash of the picture itself (svgWrap swaps GQZ_ for it): the same picture gives
  * the same markup on every render, so view diffing / fast paths still match
  */
-function GHASH(t) {
+function gradientHash(t) {
   let h = 2166136261;
   for (let i = 0; i < t.length; i++) {
     h ^= t.charCodeAt(i);
@@ -190,13 +200,13 @@ function GHASH(t) {
   }
   return h >>> 0;
 }
-function GDEFS() {
-  return GDL.length ? '<defs>' + GDL.map(x => x.s).join('') + '</defs>' : '';
+function gradientDefs() {
+  return gradientList.length ? '<defs>' + gradientList.map(x => x.s).join('') + '</defs>' : '';
 }
-function GR(kind, c) {
-  if (!GPF || !c || c[0] !== '#') return c;
-  const id = GPF + kind + c.slice(1);
-  if (!GDL.some(x => x.id === id)) {
+function gradientFill(kind, c) {
+  if (!gradientPrefix || !c || c[0] !== '#') return c;
+  const id = gradientPrefix + kind + c.slice(1);
+  if (!gradientList.some(x => x.id === id)) {
     let s;
     if (kind === 'skin')
       s = `<radialGradient id="${id}" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="${shade(c, 0.13)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.15)}"/></radialGradient>`;
@@ -204,12 +214,12 @@ function GR(kind, c) {
       s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c, 0.16)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.14)}"/></linearGradient>`;
     else
       s = `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c, -0.16)}"/><stop offset=".38" stop-color="${shade(c, 0.1)}"/><stop offset="1" stop-color="${shade(c, -0.22)}"/></linearGradient>`;
-    GDL.push({ id, s });
+    gradientList.push({ id, s });
   }
   return `url(#${id})`;
 }
 /* hair: back style (length and shape) */
-const HB_N = [
+const HAIR_BACK_NAMES = [
   'Short',
   'Bob',
   'Shoulder',
@@ -229,7 +239,7 @@ const HB_N = [
 ];
 function hairBack(parts, hairColor) {
   const d0 = shade(hairColor, -0.18),
-    fill = GR('hair', d0),
+    fill = gradientFill('hair', d0),
     cap = `<path d="${CAP}" fill="${fill}"/>`;
   switch (parts.hb) {
     case 0:
@@ -304,7 +314,7 @@ function hairBack(parts, hairColor) {
   }
 }
 /* hair: bangs / front */
-const HF_N = [
+const HAIR_FRONT_NAMES = [
   'Slicked',
   'Blunt',
   'Side swept',
@@ -319,7 +329,7 @@ const HF_N = [
   'Middle part',
 ];
 function hairFront(parts, color) {
-  color = GR('hair', color);
+  color = gradientFill('hair', color);
   const sh = `<path d="M70 50 Q92 40 118 45" stroke="#fff" stroke-opacity=".28" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   let front;
   switch (parts.hf) {
@@ -371,9 +381,9 @@ function hairFront(parts, color) {
     : '';
   return front + st + sh;
 }
-const HACC_N = ['None', 'Clip', 'Headband', 'Flower', 'Bow', 'Scrunchie'];
-function hairAcc(parts) {
-  const c = ACC[parts.haccc];
+const HAIR_CLIP_NAMES = ['None', 'Clip', 'Headband', 'Flower', 'Bow', 'Scrunchie'];
+function hairClipArt(parts) {
+  const c = HAIR_CLIP_COLORS[parts.haccc];
   switch (parts.hacc) {
     case 1:
       return `<g transform="translate(140 66) rotate(-30)"><rect x="-12" y="-4" width="24" height="8" rx="4" fill="${c}"/><circle cx="-12" r="5" fill="${shade(c, -0.2)}"/></g>`;

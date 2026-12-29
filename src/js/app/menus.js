@@ -2,7 +2,7 @@
   const V = () => document.getElementById('view');
   let last = null,
     first = true;
-  function foc(element) {
+  function keepFocus(element) {
     const rect = element.getBoundingClientRect(),
       c = rect.left + rect.width / 2;
     let best = null,
@@ -61,15 +61,15 @@
     });
   }
   let audio = null,
-    NB = null;
+    noiseBuffer = null;
   function whoosh() {
     try {
       if (SoundState.muted) return;
       if (!audio) {
         audio = sharedAudio();
         const n = (audio.sampleRate * 0.3) | 0;
-        NB = audio.createBuffer(1, n, audio.sampleRate);
-        const samples = NB.getChannelData(0);
+        noiseBuffer = audio.createBuffer(1, n, audio.sampleRate);
+        const samples = noiseBuffer.getChannelData(0);
         for (let i = 0; i < n; i++) samples[i] = Math.random() * 2 - 1;
       }
       if (audio.state !== 'running') audio.resume();
@@ -77,7 +77,7 @@
         source = audio.createBufferSource(),
         filter = audio.createBiquadFilter(),
         gain = audio.createGain();
-      source.buffer = NB;
+      source.buffer = noiseBuffer;
       filter.type = 'bandpass';
       filter.Q.value = 1.3;
       filter.frequency.setValueAtTime(450, t);
@@ -120,14 +120,14 @@
                 q = 1;
                 requestAnimationFrame(() => {
                   q = 0;
-                  foc(element);
+                  keepFocus(element);
                 });
               }
             },
             { passive: true },
           );
         }
-        requestAnimationFrame(() => foc(element));
+        requestAnimationFrame(() => keepFocus(element));
       });
     const home = !!element.querySelector(':scope>.hc');
     if (home) {

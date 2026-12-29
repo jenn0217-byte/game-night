@@ -1,9 +1,9 @@
 /* bots, Gin Rummy */
 (() => {
-  const bots = VB.B;
-  const dwOf = h => {
+  const bots = botEngine.B;
+  const deadwoodOf = h => {
     try {
-      return grBest(h).dw;
+      return ginBest(h).dw;
     } catch (_) {
       return 99;
     }
@@ -13,7 +13,7 @@
       bestScore = 1e9;
     for (const c of h) {
       if (c === took) continue;
-      const v = dwOf(h.filter(x => x !== c)) + Math.random() * 0.01;
+      const v = deadwoodOf(h.filter(x => x !== c)) + Math.random() * 0.01;
       if (v < bestScore) {
         bestScore = v;
         best = c;
@@ -33,7 +33,7 @@
         let take = false;
         if (top) {
           const now = bestThrow(h.concat([top]), top).dw,
-            base = dwOf(h);
+            base = deadwoodOf(h);
           take = level === 'easy' ? Math.random() < 0.3 : now < base - (level === 'hard' ? 0 : 2);
         }
         return { a: take ? 'gin-disc' : 'gin-stock', ds: {} };
@@ -42,7 +42,7 @@
       let t = bestThrow(h, game.took);
       if (level === 'easy' && Math.random() < 0.4) {
         const o = h.filter(x => x !== game.took);
-        t = { c: o[Math.floor(Math.random() * o.length)], dw: dwOf(o) };
+        t = { c: o[Math.floor(Math.random() * o.length)], dw: deadwoodOf(o) };
       }
       const knock =
         t.dw === 0 ||
@@ -55,7 +55,7 @@
       return {
         fn: async round => {
           ui.g.grSel = { id: round.id, c: t.c };
-          await G.gin.act(knock ? 'gin-knock' : 'gin-throw', VB.fakeT({}), round);
+          await G.gin.act(knock ? 'gin-knock' : 'gin-throw', botEngine.fakeT({}), round);
         },
       };
     },

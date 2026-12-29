@@ -26,7 +26,7 @@
   const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; // headings
   const T = (window.LaviColors = { cur: 'pink', list: NAMES.map(n => n[0]) });
   /* colour maths */
-  function rgb2hsl(r, game, b) {
+  function rgbToHsl(r, game, b) {
     r /= 255;
     game /= 255;
     b /= 255;
@@ -43,7 +43,7 @@
     }
     return [h, s, l];
   }
-  function hsl2rgb(h, s, l) {
+  function hslToRgb(h, s, l) {
     h = (((h % 360) + 360) % 360) / 360;
     if (!s) {
       const v = Math.round(l * 255);
@@ -58,12 +58,12 @@
     return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(v * 255));
   }
   function shift(r, game, b, theme) {
-    const [h, s, l] = rgb2hsl(r, game, b);
+    const [h, s, l] = rgbToHsl(r, game, b);
     if (!((h >= 280 || h <= 22) && s >= 0.12)) return null; // only the pinks / roses / berries / plums
     let dh = h - BASE;
     if (dh > 180) dh -= 360;
     if (dh < -180) dh += 360;
-    return hsl2rgb(
+    return hslToRgb(
       theme.h + dh * (theme.s < 0.3 ? 0 : 0.6),
       Math.min(1, s * theme.s),
       l < 0.8 ? l * theme.l : 1 - (1 - l) * 1.7,

@@ -11,11 +11,11 @@
     if (userActivation && !userActivation.hasBeenActive) return;
     if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
   };
-  const onWs = game => !!game && game.type === 'ws' && route.screen === 'game' && route.id === game.id;
+  const isWordSearchOpen = game => !!game && game.type === 'ws' && route.screen === 'game' && route.id === game.id;
 
   /* 8 / 49 / 52: words */
-  attempt(() => (WS_THEMES.custom.label = 'Your words'));
-  attempt(() => (GMETA.ws = ['Race', 3]));
+  attempt(() => (WORD_SEARCH_THEMES.custom.label = 'Your words'));
+  attempt(() => (GAME_COUNTS.ws = ['Race', 3]));
   attempt(
     () =>
       (RULES.ws[5] =
@@ -26,11 +26,11 @@
 
   /* 1: TIME'S UP is a state of the result capsule */
   const tappedAt = {},
-    TUP_MS = 1250,
-    CAPRX = /<span class="wgcap res (?:win|lose|tie)">[^<]*<\/span>/,
-    TUPCAP = '<span class="wgcap res tup">TIME’S UP!</span>';
+    TIME_UP_MS = 1250,
+    CAPTION_PATTERN = /<span class="wgcap res (?:win|lose|tie)">[^<]*<\/span>/,
+    TIME_UP_CAPTION = '<span class="wgcap res tup">TIME’S UP!</span>';
   const inBeat = game =>
-    !!game && game.status === 'done' && tappedAt[game.id] != null && clock() - tappedAt[game.id] < TUP_MS;
+    !!game && game.status === 'done' && tappedAt[game.id] != null && clock() - tappedAt[game.id] < TIME_UP_MS;
   WordSearchDraw.inBeat = inBeat;
   {
     const tu0 = WordSearchStart.timeUp;
@@ -45,7 +45,7 @@
           const go = () => {
             attempt(() => {
               const c = cur();
-              if (c && c.id === game.id && onWs(c)) {
+              if (c && c.id === game.id && isWordSearchOpen(c)) {
                 ui.g.wscHtml = null;
                 if (drag) ui.needRender = true;
                 else render();
@@ -62,7 +62,7 @@
             report(error);
           }
           go();
-        }, TUP_MS + 45);
+        }, TIME_UP_MS + 45);
       }
       return r;
     };
@@ -71,7 +71,7 @@
     const dm0 = WordSearchLayout.doneMid;
     WordSearchLayout.doneMid = function (game) {
       const h = dm0.apply(this, arguments);
-      return inBeat(game) ? h.replace(CAPRX, TUPCAP) : h;
+      return inBeat(game) ? h.replace(CAPTION_PATTERN, TIME_UP_CAPTION) : h;
     };
   }
 
@@ -128,9 +128,9 @@
   WordSearchDraw.quitOff = quitOff;
 
   /* the view: capsule state, one string per state */
-  wsOnHtml((html, game) => {
+  wordSearchOnHtml((html, game) => {
     if (!inBeat(game)) return html;
-    const beat = html.replace(CAPRX, TUPCAP);
+    const beat = html.replace(CAPTION_PATTERN, TIME_UP_CAPTION);
     if (ui.g.wscHtml === html) ui.g.wscHtml = beat;
     return beat;
   });
@@ -138,14 +138,14 @@
   /* 50: the start sheet says what the timer belongs to */
 
   /* 4 / 2 / 12: one clock, on the second */
-  const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const minutesText = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   const LOWS = {};
   let TK = 0;
   function lowCue(s) {
     const game = cur();
     if (
       !game ||
-      !onWs(game) ||
+      !isWordSearchOpen(game) ||
       game.status !== 'active' ||
       game.mode === 'speed' ||
       !(game.timer > 0) ||
@@ -180,7 +180,7 @@
       const s0 = +element.dataset.start;
       if (s0) {
         const e = Math.max(0, t - s0),
-          tx = mmss(Math.floor(e / 1000));
+          tx = minutesText(Math.floor(e / 1000));
         if (element.textContent !== tx) element.textContent = tx;
         next = 1000 - (e % 1000);
       }
@@ -208,7 +208,7 @@
         C = 2 * Math.PI * 16,
         arc = ring.querySelector('.arc'),
         element = ring.querySelector('b'),
-        tx = mmss(s);
+        tx = minutesText(s);
       if (arc) arc.setAttribute('stroke-dashoffset', (C * (1 - left / T)).toFixed(2));
       if (element && element.textContent !== tx) element.textContent = tx;
       const low = left <= 30000,
@@ -247,7 +247,7 @@
     }
     G0.wsdRd = rd;
     let rm = null;
-    attempt(() => (rm = game.status === 'done' ? wgRematchOf(game) : null));
+    attempt(() => (rm = game.status === 'done' ? rematchGameOf(game) : null));
     const rid = rm && rm.by !== me ? rm.id : '';
     if (G0.wsdInit && rid && G0.wsdRm !== rid) {
       playSound('ding');
@@ -256,13 +256,13 @@
     G0.wsdInit = 1;
   }
 
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     arm();
   });
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     if (me) heard(game);
   });
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     /* after the TIME'S UP beat nothing of the in-place edit may be left */
     if (game.status === 'done' && !inBeat(game)) {
       const element = document.querySelector('#view .wgw.ws .wgmid .wsmeta');
@@ -368,20 +368,20 @@
   });
 
   /* 13 (shared): clearing a finished game can be taken back for 5 s */
-  let clrT = 0;
-  function clrOff() {
-    clearTimeout(clrT);
+  let clearTimer = 0;
+  function stopClearing() {
+    clearTimeout(clearTimer);
     const element = document.getElementById('gnclr');
     if (element) element.remove();
   }
-  function clrOn(id) {
-    clrOff();
+  function startClearing(id) {
+    stopClearing();
     const element = document.createElement('div');
     element.id = 'gnclr';
     element.setAttribute('role', 'status');
     element.innerHTML = '<span>Game cleared</span><button type="button">Undo</button>';
     element.querySelector('button').addEventListener('click', () => {
-      clrOff();
+      stopClearing();
       playEffect('tick', { pitch: 1.1 });
       store.update(id, { archived: false });
     });
@@ -392,7 +392,7 @@
     if (rect && rect.height > 0 && rect.top > innerHeight * 0.6 && rect.bottom > innerHeight - 4)
       element.style.bottom = Math.round(innerHeight - rect.top + 10) + 'px';
     document.body.appendChild(element);
-    clrT = setTimeout(clrOff, 5000);
+    clearTimer = setTimeout(stopClearing, 5000);
   }
   document.addEventListener(
     'click',
@@ -404,7 +404,7 @@
       const look = () => {
         const game = games.find(game => game.id === id);
         if (game && game.archived) {
-          clrOn(id);
+          startClearing(id);
           return;
         }
         if (++n < 12) setTimeout(look, 60);
@@ -413,5 +413,5 @@
     },
     true,
   );
-  WordSearchDraw.clrOff = clrOff;
+  WordSearchDraw.clrOff = stopClearing;
 })();

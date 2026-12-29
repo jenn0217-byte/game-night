@@ -99,10 +99,10 @@
     }
   });
   /* 3. winner music + clapping */
-  const MP = window.HTMLMediaElement && HTMLMediaElement.prototype;
-  if (MP) {
-    const p = MP.play;
-    MP.play = function () {
+  const mediaProto = window.HTMLMediaElement && HTMLMediaElement.prototype;
+  if (mediaProto) {
+    const p = mediaProto.play;
+    mediaProto.play = function () {
       if (!this.softVolume && /\/(win|cheer)\.mp3/.test(this.currentSrc || this.src || '')) {
         this.softVolume = 1;
         this.volume *= 0.55;
@@ -139,7 +139,7 @@
       return t;
     };
   const newMove = (p, q) => p.last && p.last.k !== (q.last || {}).k; // a new move
-  const EV = {
+  const SOUND_EVENTS = {
     tvjenga(p, q) {
       if (!newMove(p, q)) return;
       const last = p.last;
@@ -272,7 +272,13 @@
     sig = '';
   counter.t = setInterval(() => {
     const state = window.L && L.state;
-    if (!state || !EV[state.key] || state.screen !== 'game' || !state.pub || (L.role === 'phone' && !window.TV3D_MAP)) {
+    if (
+      !state ||
+      !SOUND_EVENTS[state.key] ||
+      state.screen !== 'game' ||
+      !state.pub ||
+      (L.role === 'phone' && !window.TV3D_MAP)
+    ) {
       previous = null;
       return;
     }
@@ -292,7 +298,7 @@
     const q = previous;
     previous = c;
     if (c.over && q.over) return;
-    const f = EV[state.key];
+    const f = SOUND_EVENTS[state.key];
     if (f) f(c, q);
   }, 70);
 })();

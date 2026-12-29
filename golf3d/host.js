@@ -20,8 +20,8 @@
       .map(s => s.trim())
       .filter(Boolean)
       .slice(0, 3),
-    BOTN = ['Mochi', 'Pickles', 'Waffles']; /* same computer players and looks as every other game */
-  const BOTLOOK = {
+    BOT_NAMES = ['Mochi', 'Pickles', 'Waffles']; /* same computer players and looks as every other game */
+  const BOT_LOOKS = {
     Mochi: {
       skin: 3,
       face: 3,
@@ -203,7 +203,7 @@
       gy: 0,
     },
   };
-  let NB = Math.max(
+  let BOT_COUNT = Math.max(
     0,
     Math.min(3, Q.get('bots') != null ? +Q.get('bots') || 0 : +(localStorage.getItem('g3d-bots') || 1)),
   );
@@ -220,11 +220,11 @@
       names[s] = n;
       humans.add(s);
     }
-    for (let i = 0; i < NB && P.length < 4; i++) {
+    for (let i = 0; i < BOT_COUNT && P.length < 4; i++) {
       const s = free.shift();
       P.push(s);
-      names[s] = BOTN[i];
-      if (window.chars) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[i]]);
+      names[s] = BOT_NAMES[i];
+      if (window.chars) window.chars[s] = Object.assign({}, BOT_LOOKS[BOT_NAMES[i]]);
     }
     ctx.players = P;
   }
@@ -247,8 +247,8 @@
   }
   window.chars = window.chars || {};
   for (const s of P) {
-    const k = BOTN.indexOf(names[s]);
-    if (k >= 0 && !humans.has(s)) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[k]]);
+    const k = BOT_NAMES.indexOf(names[s]);
+    if (k >= 0 && !humans.has(s)) window.chars[s] = Object.assign({}, BOT_LOOKS[BOT_NAMES[k]]);
   }
   window.realCharacters = null;
   L.names = window.seatNames = names;
@@ -396,7 +396,7 @@
 
   /* screens */
   const tvEl = document.getElementById('tvstage'),
-    phEl = document.getElementById('gm');
+    phoneFrame = document.getElementById('gm');
   let pq = false;
   function push() {
     window.quiet?.stir(); // something happened in the game
@@ -435,21 +435,21 @@
     document.body.dataset.course = p.course;
     document.body.dataset.mine = mine ? 1 : 0;
     if (p.phase === 'setup') {
-      phEl.dataset.g = 'setup';
+      phoneFrame.dataset.g = 'setup';
       return setupCard(s);
     }
     if (mine && humans.size > 1 && p.phase === 'aim' && L.seat !== c) L.seat = c;
-    if (mine && p.phase === 'aim') return gpPad(s, c);
+    if (mine && p.phase === 'aim') return golfPad(s, c);
     if (mine && p.phase === 'hole') {
-      phEl.dataset.g = 'hole';
+      phoneFrame.dataset.g = 'hole';
       return paintIf(
-        phEl,
+        phoneFrame,
         `<div class="g3bar"><b>Hole ${p.hole.no}: ${L.esc(p.hole.name)}</b><span>Par ${p.hole.par}</span><button class="btn pink" data-g3="skip">Ready</button></div>`,
       );
     }
-    phEl.dataset.g = 'wait';
+    phoneFrame.dataset.g = 'wait';
     paintIf(
-      phEl,
+      phoneFrame,
       `<div class="g3bar"><b>${p.phase === 'card' ? 'Scorecard' : !mine ? L.esc(names[c]) + ' is putting' : 'Rolling…'}</b><span>Hole ${p.hole.no} of ${p.n} · Par ${p.hole.par}</span></div>`,
     );
   }
@@ -462,31 +462,31 @@
    * Pull back anywhere on the course and let go: the shot goes the other way, the longer the pull the
    * harder (dotted line + power ring show it).
    */
-  let GPD = null;
+  let savedMode = null;
   try {
     document.documentElement.classList.add('gpm');
   } catch (error) {
     report(error);
   }
-  function gpPad(s, c) {
+  function golfPad(s, c) {
     const p = s.pub,
       key = p.hi + ':' + p.cur + ':' + p.k;
-    if (phEl.dataset.g === 'gp' && phEl.drawnKey === key) return;
-    phEl.dataset.g = 'gp';
-    phEl.drawnKey = key;
-    phEl.drawnHtml = null;
+    if (phoneFrame.dataset.g === 'gp' && phoneFrame.drawnKey === key) return;
+    phoneFrame.dataset.g = 'gp';
+    phoneFrame.drawnKey = key;
+    phoneFrame.drawnHtml = null;
     const tipN = +(localStorage.gpTipN || 0);
-    phEl.innerHTML = `<div class="gptip"${tipN >= 3 && humans.size < 2 ? ' style="display:none"' : ''}>${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Pull back anywhere, let go to putt</div><div class="gpring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><div class="gpfing"></div>`;
+    phoneFrame.innerHTML = `<div class="gptip"${tipN >= 3 && humans.size < 2 ? ' style="display:none"' : ''}>${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Pull back anywhere, let go to putt</div><div class="gpring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><div class="gpfing"></div>`;
     AIM = { dir: p.aim != null ? p.aim : 0, seat: c, sent: 0, pend: 0 };
   }
-  function gpBallXY() {
+  function golfBallAt() {
     const W = window.currentWorld && window.currentWorld();
     if (!W || !W.ball) return null;
     const v = W.ball.position.clone().project(W.cam),
       r = W.cv.getBoundingClientRect();
     return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
   }
-  function gpGround(x, y) {
+  function golfGroundAt(x, y) {
     const W = window.currentWorld && window.currentWorld();
     if (!W) return null;
     const r = W.cv.getBoundingClientRect(),
@@ -501,11 +501,11 @@
   {
     const MAXP = () => Math.max(110, Math.min(innerWidth, innerHeight) * 0.42);
     const show = (on, f, x, y) => {
-      const ring = phEl.querySelector('.gpring'),
+      const ring = phoneFrame.querySelector('.gpring'),
         fg = ring && ring.querySelector('.fg'),
-        fi = phEl.querySelector('.gpfing');
+        fi = phoneFrame.querySelector('.gpfing');
       if (!ring) return;
-      const b = gpBallXY();
+      const b = golfBallAt();
       ring.style.opacity = on ? 1 : 0;
       if (b) {
         ring.style.left = b[0] + 'px';
@@ -526,10 +526,14 @@
     addEventListener(
       'pointerdown',
       e => {
-        if (phEl.dataset.g !== 'gp' || document.body.dataset.mine !== '1' || e.target.closest('button,.g3set,.g3over'))
+        if (
+          phoneFrame.dataset.g !== 'gp' ||
+          document.body.dataset.mine !== '1' ||
+          e.target.closest('button,.g3set,.g3over')
+        )
           return;
         e.preventDefault();
-        GPD = { x: e.clientX, y: e.clientY, f: 0, id: e.pointerId };
+        savedMode = { x: e.clientX, y: e.clientY, f: 0, id: e.pointerId };
         try {
           L.buzz(6);
         } catch (error) {
@@ -540,19 +544,19 @@
       { passive: false },
     );
     addEventListener('pointermove', e => {
-      if (!GPD || e.pointerId !== GPD.id) return;
-      const dx = GPD.x - e.clientX,
-        dy = GPD.y - e.clientY,
+      if (!savedMode || e.pointerId !== savedMode.id) return;
+      const dx = savedMode.x - e.clientX,
+        dy = savedMode.y - e.clientY,
         d = Math.hypot(dx, dy),
         f = Math.min(1, d / MAXP());
-      GPD.f = f;
+      savedMode.f = f;
       const W = window.currentWorld && window.currentWorld();
       if (W) W.gpPow = f;
       if (d > 8) {
-        const b = gpBallXY();
+        const b = golfBallAt();
         if (b) {
-          const a = gpGround(b[0], b[1]),
-            t2 = gpGround(b[0] + (dx / d) * 80, b[1] + (dy / d) * 80);
+          const a = golfGroundAt(b[0], b[1]),
+            t2 = golfGroundAt(b[0] + (dx / d) * 80, b[1] + (dy / d) * 80);
           if (a && t2) {
             const hx = t2.x - a.x,
               hy = -(t2.z - a.z);
@@ -567,8 +571,8 @@
           }
         }
       }
-      if (f > 0.98 && !GPD.full) {
-        GPD.full = 1;
+      if (f > 0.98 && !savedMode.full) {
+        savedMode.full = 1;
         try {
           L.buzz(10);
         } catch (error) {
@@ -578,9 +582,9 @@
       show(1, f, e.clientX, e.clientY);
     });
     const up = e => {
-      if (!GPD || e.pointerId !== GPD.id) return;
-      const f = GPD.f;
-      GPD = null;
+      if (!savedMode || e.pointerId !== savedMode.id) return;
+      const f = savedMode.f;
+      savedMode = null;
       show(0, 0);
       const W = window.currentWorld && window.currentWorld();
       if (W) W.gpPow = 0;
@@ -599,7 +603,7 @@
     };
     addEventListener('pointerup', up);
     addEventListener('pointercancel', e => {
-      if (GPD && e.pointerId === GPD.id) GPD.f = 0;
+      if (savedMode && e.pointerId === savedMode.id) savedMode.f = 0;
       up(e);
     });
   }
@@ -621,7 +625,8 @@
   {
     let sw = null; // slide on the course itself to aim
     tvEl.parentNode.addEventListener('pointerdown', e => {
-      if (document.body.dataset.ph !== 'aim' || document.body.dataset.mine !== '1' || phEl.dataset.g === 'gp') return;
+      if (document.body.dataset.ph !== 'aim' || document.body.dataset.mine !== '1' || phoneFrame.dataset.g === 'gp')
+        return;
       sw = { x: e.clientX };
     });
     addEventListener('pointermove', e => {
@@ -646,10 +651,10 @@
     const p = s.pub,
       c = p.course;
     paintIf(
-      phEl,
+      phoneFrame,
       `<div class="g3set"><h1>Mini Golf</h1><p>Which course?</p><div class="g3row">${(p.courses || []).map(x => `<button class="btn ${c === x.k ? '' : 'ghost'}" data-g3="course" data-v="${x.k}">${L.esc(x.name)}</button>`).join('')}</div>
       <p>How many holes?</p><div class="g3row">${[3, 6, 9].map(n => `<button class="btn ${p.n === n ? '' : 'ghost'}" data-g3="holes" data-v="${n}">${n}</button>`).join('')}</div>
-      <p>Play with</p><div class="g3row">${[0, 1, 2, 3].map(n => `<button class="btn ${NB === n ? '' : 'ghost'}" data-g3="bots" data-v="${n}">${n === 0 ? 'Just me' : n + ' computer' + (n > 1 ? 's' : '')}</button>`).join('')}</div>
+      <p>Play with</p><div class="g3row">${[0, 1, 2, 3].map(n => `<button class="btn ${BOT_COUNT === n ? '' : 'ghost'}" data-g3="bots" data-v="${n}">${n === 0 ? 'Just me' : n + ' computer' + (n > 1 ? 's' : '')}</button>`).join('')}</div>
       <div class="g3who">${P.map(x => `<span>${L.av(x)}<i>${L.esc(names[x])}</i></span>`).join('')}</div>
       <button class="btn pink big" data-g3="go">Play</button><button class="btn ghost" data-g3="quit">Back</button></div>`,
     );
@@ -676,16 +681,16 @@
                 ? 'You won!'
                 : L.esc(names[w]) + ' won!'
               : L.esc(names[w] || 'The computer') + ' won!';
-    const h0 = phEl.drawnHtml;
+    const h0 = phoneFrame.drawnHtml;
     paintIf(
-      phEl,
+      phoneFrame,
       `<div class="g3over">${window.GamePlayers3d && GamePlayers3d.overlay ? `<div class="g3fig${P.length > 2 ? ' lo' : ''}"></div>` : ''}<h1>${head}</h1><p>${L.esc(L.past ? L.past(over.summary) : over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`,
     );
-    phEl.dataset.g = 'over';
+    phoneFrame.dataset.g = 'over';
     document.body.dataset.ph = 'over';
     /* the winner celebrates, you stand beside them */
-    const box = phEl.querySelector('.g3fig');
-    if (box && phEl.drawnHtml !== h0)
+    const box = phoneFrame.querySelector('.g3fig');
+    if (box && phoneFrame.drawnHtml !== h0)
       try {
         const O = GamePlayers3d.overlay(box),
           k = { h: 4.3 };
@@ -716,7 +721,7 @@
       holes: p.n,
       course: p.course,
       players: P.length,
-      bots: NB,
+      bots: BOT_COUNT,
       aces: (st.aces || {})[ME] || 0,
       summary: over.summary,
       ms: keep.played(),
@@ -749,9 +754,9 @@
     if (a === 'course') keep.do('tap', [P[0], { a: 'course', v: b.dataset.v }]);
     if (a === 'holes') keep.do('tap', [P[0], { a: 'holes', v: +b.dataset.v }]);
     if (a === 'bots') {
-      NB = +b.dataset.v;
+      BOT_COUNT = +b.dataset.v;
       try {
-        localStorage.setItem('g3d-bots', NB);
+        localStorage.setItem('g3d-bots', BOT_COUNT);
       } catch (error) {
         report(error);
       }
@@ -800,12 +805,12 @@
   });
   function start(opts) {
     over = null;
-    phEl.drawnHtml = null;
-    phEl.drawnKey = null;
+    phoneFrame.drawnHtml = null;
+    phoneFrame.drawnKey = null;
     keep.start(
       {
         gid: Math.random().toString(36).slice(2, 10),
-        bots: NB,
+        bots: BOT_COUNT,
         seen: JSON.stringify(ctx.saved.seen),
         opts: opts || { n: +Q.get('n') || undefined, course: Q.get('course') || undefined },
       },
@@ -815,7 +820,7 @@
   }
   const kept = Q.get('keep') === '1' && window.LaviKeep.last('golf');
   if (kept) {
-    NB = kept.bots;
+    BOT_COUNT = kept.bots;
     cast();
   } /* a refresh in the middle of a round */
   window.FirstPicture.whenPicked(Q, () => {

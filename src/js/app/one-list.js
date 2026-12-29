@@ -5,7 +5,7 @@
  */
 (function () {
   if (!window.PhoneOrTv) return;
-  const IC = {
+  const LIST_ICONS = {
     headsup: 'gi/fb4bfef70f6104.svg?v=1',
     bluff: 'gi/76671060853e15.webp?v=1',
     trivia: 'gi/412d923782a18e.webp?v=1',
@@ -33,7 +33,7 @@
       day = date.getDate();
     return m === 12 || (m === 11 && day >= 15) || (m === 1 && day <= 1);
   })();
-  const img = k => `<img class="ico oico" src="${IC[k]}" alt="" draggable="false">`;
+  const img = k => `<img class="ico oico" src="${LIST_ICONS[k]}" alt="" draggable="false">`;
   const emo = (e, c) =>
     `<svg class="ico" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="${c}"/><text x="19" y="26.5" font-size="19" text-anchor="middle">${e}</text></svg>`;
   /* key, title, category, mode, minutes, blurb, christmas only */
@@ -181,9 +181,9 @@
       },
     };
     ONE.add(k);
-    attempt(() => (GMETA[k] = [mode, mn]));
-    attempt(() => (ICON[k] = IC[k] ? img(k) : k === 'witty' ? emo('😼', '#9B5CFF') : emo('🎲', '#1F6BFF')));
-    attempt(() => NOSHEET.add(k));
+    attempt(() => (GAME_COUNTS[k] = [mode, mn]));
+    attempt(() => (ICON[k] = LIST_ICONS[k] ? img(k) : k === 'witty' ? emo('😼', '#9B5CFF') : emo('🎲', '#1F6BFF')));
+    attempt(() => NO_SHEET_GAMES.add(k));
     attempt(() => {
       const c = CATS.find(c => c[0] === cat);
       if (c && !c[1].includes(k)) c[1].push(k);
@@ -198,7 +198,7 @@
   /* a game for the big screen only: what it is, what it needs, and games for right now */
   function needsTvSheet(k, title) {
     document.querySelector('.bothsh')?.remove();
-    const now = m5Keys(m5Of(k))
+    const now = groupKeys(groupOf(k))
         .filter(other => !needsTv(other))
         .slice(0, 3),
       sheet = document.createElement('div');
@@ -244,7 +244,7 @@
         go(k);
         return;
       }
-      if (ARCK.includes(k) && T().url && !button.dataset.here) {
+      if (POINT_GAMES.includes(k) && T().url && !button.dataset.here) {
         event.stopImmediatePropagation();
         event.preventDefault();
         askArc(k, button);
@@ -253,7 +253,7 @@
     true,
   );
   /* arcade games: here on this phone, or on the TV (Arcade Party opens on this game) */
-  const ARCK = [
+  const POINT_GAMES = [
     'stack',
     'snake',
     'hopper',
@@ -332,14 +332,14 @@ window.CupPongLink = {
 };
 /* one start sheet look. Same card and level row as the 3D games; the card starts the game at the picked level. */
 {
-  const oldSheet = VB.sheet,
+  const oldSheet = botEngine.sheet,
     M = { easy: 'easy', normal: 'med', hard: 'hard' },
     lv = () => {
       let l;
       l = Saved.get('gn-tile-lv');
       return M[l] ? l : 'normal';
     };
-  VB.sheet = function (k) {
+  botEngine.sheet = function (k) {
     return String(oldSheet.apply(this, arguments)).replace(
       /<div class="vbbox">[\s\S]*?<div class="vblv([^"]*)"[\s\S]*?<\/div><\/div>/,
       (_, one) => {
@@ -396,8 +396,8 @@ window.closeKeyboard = () => {
       ice: 'tvice',
       surgeon: 'tvop',
     },
-    sheet = VB.sheet;
-  VB.sheet = function (k) {
+    sheet = botEngine.sheet;
+  botEngine.sheet = function (k) {
     const h = String(sheet.apply(this, arguments));
     if (!M[k] || practice || h.includes('data-act="tv-open"')) return h;
     const lastIndex = h.lastIndexOf('<button class="link" data-act="close">');

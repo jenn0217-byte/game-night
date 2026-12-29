@@ -1,5 +1,5 @@
 /* CORNHOLE (swipe to toss; 4 bags each per round, cancel scoring, first to 21) */
-const CH_B = { d0: 100, d1: 132, w: 12, hd: 124, hr: 3.4 };
+const CORNHOLE_BOARD = { d0: 100, d1: 132, w: 12, hd: 124, hr: 3.4 };
 /* a soft bean bag landing buzzes the phone, no screen flash or shake */
 function bagBuzz(k) {
   navigator.vibrate(k === 'win' ? [20, 40, 60] : 18);
@@ -11,43 +11,43 @@ function bagThrow(pow, aim, rnd) {
   let depth = land,
     x = lx,
     res = 'ground',
-    SL = 0;
-  const onB = (d, x) => d >= CH_B.d0 && d <= CH_B.d1 && Math.abs(x) <= CH_B.w;
+    SLOT_GROUPS = 0;
+  const onB = (d, x) => d >= CORNHOLE_BOARD.d0 && d <= CORNHOLE_BOARD.d1 && Math.abs(x) <= CORNHOLE_BOARD.w;
   if (onB(land, lx)) {
     res = 'board';
     const slide = 0.6 + pow * 2.4 + (rnd() - 0.5) * 0.8;
     // a bean bag grips, it doesn't skate
-    SL = slide;
+    SLOT_GROUPS = slide;
     for (let s = 0; s < slide; s += 0.25) {
       depth += 0.25;
-      if (Math.hypot(depth - CH_B.hd, x) < CH_B.hr) {
+      if (Math.hypot(depth - CORNHOLE_BOARD.hd, x) < CORNHOLE_BOARD.hr) {
         res = 'hole';
-        depth = CH_B.hd;
+        depth = CORNHOLE_BOARD.hd;
         x = 0;
         break;
       }
-      if (depth > CH_B.d1) {
+      if (depth > CORNHOLE_BOARD.d1) {
         res = 'ground';
         depth += 2;
         break;
       }
     }
-  } else if (Math.hypot(land - CH_B.hd, lx) < CH_B.hr) {
+  } else if (Math.hypot(land - CORNHOLE_BOARD.hd, lx) < CORNHOLE_BOARD.hr) {
     res = 'hole';
-    depth = CH_B.hd;
+    depth = CORNHOLE_BOARD.hd;
     x = 0;
   }
   return {
     land: [Math.round(land * 10) / 10, Math.round(lx * 10) / 10],
     rest: [Math.round(depth * 10) / 10, Math.round(x * 10) / 10],
     res,
-    sl: Math.round(SL * 100) / 100,
+    sl: Math.round(SLOT_GROUPS * 100) / 100,
   };
 }
 
 /* bag physics. Bodies slide with friction; equal-mass bumps with restitution; hole and board edges. */
 function bagFlight(r, bags, time) {
-  const onB = (d, x) => d >= CH_B.d0 && d <= CH_B.d1 && Math.abs(x) <= CH_B.w,
+  const onB = (d, x) => d >= CORNHOLE_BOARD.d0 && d <= CORNHOLE_BOARD.d1 && Math.abs(x) <= CORNHOLE_BOARD.w,
     land = r.land;
   if (!onB(land[0], land[1]) || !(r.sl > 0)) return { r, others: bags };
   const A = 55,
@@ -82,9 +82,9 @@ function bagFlight(r, bags, time) {
       bag.vd *= ns / speed;
       bag.vx *= ns / speed;
       if (ns === 0) bag.t1 = t;
-      if (Math.hypot(bag.d - CH_B.hd, bag.x) < CH_B.hr * 0.85) {
+      if (Math.hypot(bag.d - CORNHOLE_BOARD.hd, bag.x) < CORNHOLE_BOARD.hr * 0.85) {
         bag.res = 'hole';
-        bag.d = CH_B.hd;
+        bag.d = CORNHOLE_BOARD.hd;
         bag.x = 0;
         bag.on = 0;
         bag.vd = bag.vx = 0;
@@ -174,7 +174,7 @@ G.cornhole = {
       can = game.status === 'active' && game.turn === me,
       mineLeft = 4 - game.bags.filter(bag => bag.p === me).length;
     const L = game.lastRd,
-      cap = tcvCap(game, can ? 'Your toss' : null);
+      cap = turnCanvasCaption(game, can ? 'Your toss' : null);
     const note =
       game.status === 'done'
         ? `${game.sc[me]} to ${game.sc[opp]}`
@@ -184,7 +184,7 @@ G.cornhole = {
           : can
             ? `Pull back and let go · ${mineLeft} bag${mineLeft === 1 ? '' : 's'} left`
             : `You ${game.sc[me]} · ${esc(nameOf(opp))} ${game.sc[opp]} · to 21`;
-    return tcvShell(
+    return turnCanvasHtml(
       game,
       'Cornhole',
       'chsc',
@@ -192,18 +192,18 @@ G.cornhole = {
       note,
       can,
       game.status === 'active' && game.turn === opp,
-      tcvFoot(game, 'cornhole'),
+      turnCanvasFoot(game, 'cornhole'),
     );
   },
   after(game) {
-    wgRmToast(game);
-    tcvMount(game, TCVD.cornhole);
+    showRematchToast(game);
+    mountTurnCanvas(game, turnCanvasGames.cornhole);
   },
   async act(a, t, game) {
     if (a === 'cornhole-start') return this.start();
     if (!game) return;
     if (a === 'cornhole-again') {
-      await wgRematch(game, () =>
+      await startRematch(game, () =>
         create(
           base('cornhole', {
             sc: { p1: 0, p2: 0 },
@@ -218,12 +218,12 @@ G.cornhole = {
       return;
     }
     if (a === 'cornhole-toss' && game.status === 'active' && game.turn === me) {
-      const state = TCV.S;
+      const state = turnCanvas.S;
       if (!state || !state.tossOut) return;
       const { pow, aim } = state.tossOut;
       state.tossOut = null;
       let seed = Date.now() % 2147483646;
-      const rnd = tcvRng(seed),
+      const rnd = seededRandom(seed),
         r0 = bagThrow(pow, aim, rnd),
         time = Date.now(),
         ph = bagFlight(r0, game.bags, time),
@@ -248,7 +248,7 @@ G.cornhole = {
     }
   },
 };
-TCVD.cornhole = {
+turnCanvasGames.cornhole = {
   init(state, game) {
     const all = [...game.bags, ...((game.lastRd && game.lastRd.bags) || [])];
     state.seenK = all.length ? Math.max(...all.map(b => b.k)) : 0;
@@ -272,8 +272,8 @@ TCVD.cornhole = {
       y = hz + (height * 1.02 - hz) / (z * z * 0.9 + 0.1),
       sc = 1 / z,
       bh =
-        !flat && d >= CH_B.d0 && d <= CH_B.d1 && Math.abs(x) <= CH_B.w + 0.01
-          ? 2 + ((d - CH_B.d0) / (CH_B.d1 - CH_B.d0)) * 16
+        !flat && d >= CORNHOLE_BOARD.d0 && d <= CORNHOLE_BOARD.d1 && Math.abs(x) <= CORNHOLE_BOARD.w + 0.01
+          ? 2 + ((d - CORNHOLE_BOARD.d0) / (CORNHOLE_BOARD.d1 - CORNHOLE_BOARD.d0)) * 16
           : 0;
     return [50 + x * sc * 2.6, y - ((hgt || 0) + bh) * sc * 1.6, sc];
   },
@@ -332,14 +332,14 @@ TCVD.cornhole = {
     }
     // board
     const pointAt = (d, x) => this.P(state, d, x),
-      point = pointAt(CH_B.d0, -CH_B.w),
-      br = pointAt(CH_B.d0, CH_B.w),
-      tl = pointAt(CH_B.d1, -CH_B.w),
-      tr = pointAt(CH_B.d1, CH_B.w);
-    const g1 = this.P(state, CH_B.d0, -CH_B.w, 0, 1),
-      g2 = this.P(state, CH_B.d0, CH_B.w, 0, 1),
-      g3 = this.P(state, CH_B.d1, -CH_B.w, 0, 1),
-      g4 = this.P(state, CH_B.d1, CH_B.w, 0, 1);
+      point = pointAt(CORNHOLE_BOARD.d0, -CORNHOLE_BOARD.w),
+      br = pointAt(CORNHOLE_BOARD.d0, CORNHOLE_BOARD.w),
+      tl = pointAt(CORNHOLE_BOARD.d1, -CORNHOLE_BOARD.w),
+      tr = pointAt(CORNHOLE_BOARD.d1, CORNHOLE_BOARD.w);
+    const g1 = this.P(state, CORNHOLE_BOARD.d0, -CORNHOLE_BOARD.w, 0, 1),
+      g2 = this.P(state, CORNHOLE_BOARD.d0, CORNHOLE_BOARD.w, 0, 1),
+      g3 = this.P(state, CORNHOLE_BOARD.d1, -CORNHOLE_BOARD.w, 0, 1),
+      g4 = this.P(state, CORNHOLE_BOARD.d1, CORNHOLE_BOARD.w, 0, 1);
     ctx.fillStyle = 'rgba(0,0,0,.18)';
     ctx.beginPath();
     ctx.moveTo(g1[0], g1[1]);
@@ -374,20 +374,20 @@ TCVD.cornhole = {
     ctx.lineWidth = 0.5;
     ctx.stroke();
     ctx.fillStyle = '#FF2D87';
-    const s1 = pointAt(CH_B.d0 + 2, -CH_B.w),
-      s2 = pointAt(CH_B.d0 + 2, CH_B.w),
-      s3 = pointAt(CH_B.d0 + 5, CH_B.w),
-      s4 = pointAt(CH_B.d0 + 5, -CH_B.w);
+    const s1 = pointAt(CORNHOLE_BOARD.d0 + 2, -CORNHOLE_BOARD.w),
+      s2 = pointAt(CORNHOLE_BOARD.d0 + 2, CORNHOLE_BOARD.w),
+      s3 = pointAt(CORNHOLE_BOARD.d0 + 5, CORNHOLE_BOARD.w),
+      s4 = pointAt(CORNHOLE_BOARD.d0 + 5, -CORNHOLE_BOARD.w);
     ctx.beginPath();
     ctx.moveTo(s1[0], s1[1]);
     ctx.lineTo(s2[0], s2[1]);
     ctx.lineTo(s3[0], s3[1]);
     ctx.lineTo(s4[0], s4[1]);
     ctx.fill();
-    const h = pointAt(CH_B.hd, 0);
+    const h = pointAt(CORNHOLE_BOARD.hd, 0);
     ctx.fillStyle = '#2A1A0C';
     ctx.beginPath();
-    ctx.ellipse(h[0], h[1], CH_B.hr * h[2] * 2.2, CH_B.hr * h[2] * 2.2 * 0.42, 0, 0, 7);
+    ctx.ellipse(h[0], h[1], CORNHOLE_BOARD.hr * h[2] * 2.2, CORNHOLE_BOARD.hr * h[2] * 2.2 * 0.42, 0, 0, 7);
     ctx.fill();
     // bags
     const bag = (d, x, p, hgt, res) => {
@@ -399,7 +399,7 @@ TCVD.cornhole = {
       ctx.beginPath();
       ctx.ellipse(sh[0], sh[1], r, r * 0.4, 0, 0, 7);
       ctx.fill();
-      ctx.fillStyle = PCOL[p];
+      ctx.fillStyle = PLAYER_COLORS[p];
       ctx.beginPath();
       ctx.roundRect
         ? ctx.roundRect(X - r, Y - r * 0.55, r * 2, r * 1.1, r * 0.35)
@@ -443,7 +443,7 @@ TCVD.cornhole = {
       if (el > fly + sl && !play.done) {
         play.done = 1;
         const [X, Y] = this.P(state, playedBag.rest[0], playedBag.rest[1]);
-        tcvPop(
+        popText(
           state,
           playedBag.res === 'hole' ? 'CORNHOLE! +3' : playedBag.res === 'board' ? 'ON THE BOARD +1' : 'OFF',
           X,
@@ -459,7 +459,7 @@ TCVD.cornhole = {
           setTimeout(() => {
             state.keepRd = game.lastRd.k;
             const R = game.lastRd;
-            tcvPop(
+            popText(
               state,
               R.win ? `${R.win === me ? 'YOU' : nameOf(R.win).toUpperCase()} +${R.n}` : 'NO POINTS',
               50,
@@ -480,7 +480,7 @@ TCVD.cornhole = {
     const left = p => 4 - game.bags.filter(bag => bag.p === p).length;
     [me, other(me)].forEach((p, i) => {
       for (let k = 0; k < left(p); k++) {
-        ctx.fillStyle = PCOL[p];
+        ctx.fillStyle = PLAYER_COLORS[p];
         ctx.globalAlpha = i ? 0.55 : 1;
         ctx.fillRect(i ? 92 - k * 5 : 4 + k * 5, height - 6, 4, 3);
         ctx.globalAlpha = 1;
@@ -495,7 +495,7 @@ TCVD.cornhole = {
     }
     if (game.status === 'active' && game.turn === me && !play && !state.sw && game.bags.length < 2) {
       ctx.fillStyle = 'rgba(255,255,255,.9)';
-      ctx.font = mgFont(3.2, 900);
+      ctx.font = golfFont(3.2, 900);
       ctx.textAlign = 'center';
       ctx.fillText('Swipe up to toss', 50, height * 0.8);
     }
@@ -508,7 +508,7 @@ TCVD.cornhole = {
  * unchanged.
  */
 (() => {
-  const cornhole = TCVD.cornhole;
+  const cornhole = turnCanvasGames.cornhole;
   function sh(h, f) {
     const n = parseInt(h.slice(1), 16),
       r = n >> 16,
@@ -526,8 +526,8 @@ TCVD.cornhole = {
       y = hz + (height * 1.02 - hz) / (z * z * 0.8 + 0.2),
       sc = 1 / z,
       bh =
-        !flat && d >= CH_B.d0 && d <= CH_B.d1 && Math.abs(x) <= CH_B.w + 0.01
-          ? 3 + ((d - CH_B.d0) / (CH_B.d1 - CH_B.d0)) * 24
+        !flat && d >= CORNHOLE_BOARD.d0 && d <= CORNHOLE_BOARD.d1 && Math.abs(x) <= CORNHOLE_BOARD.w + 0.01
+          ? 3 + ((d - CORNHOLE_BOARD.d0) / (CORNHOLE_BOARD.d1 - CORNHOLE_BOARD.d0)) * 24
           : 0;
     return [50 + x * sc * cornhole.L, y - ((hgt || 0) + bh) * sc * 2.6, sc];
   };
@@ -612,15 +612,15 @@ TCVD.cornhole = {
     ctx.setLineDash([]);
     /* board: shadow, legs, side, painted top, hole */
     const pointAtNow = (head, x, f) => this.P(state, head, x, 0, f),
-      width = CH_B.w;
-    const bottomLeft = pointAtNow(CH_B.d0, -width),
-      bottomRight = pointAtNow(CH_B.d0, width),
-      topLeft = pointAtNow(CH_B.d1, -width),
-      topRight = pointAtNow(CH_B.d1, width),
-      groundA = pointAtNow(CH_B.d0, -width, 1),
-      groundB = pointAtNow(CH_B.d0, width, 1),
-      groundC = pointAtNow(CH_B.d1, -width, 1),
-      groundD = pointAtNow(CH_B.d1, width, 1);
+      width = CORNHOLE_BOARD.w;
+    const bottomLeft = pointAtNow(CORNHOLE_BOARD.d0, -width),
+      bottomRight = pointAtNow(CORNHOLE_BOARD.d0, width),
+      topLeft = pointAtNow(CORNHOLE_BOARD.d1, -width),
+      topRight = pointAtNow(CORNHOLE_BOARD.d1, width),
+      groundA = pointAtNow(CORNHOLE_BOARD.d0, -width, 1),
+      groundB = pointAtNow(CORNHOLE_BOARD.d0, width, 1),
+      groundC = pointAtNow(CORNHOLE_BOARD.d1, -width, 1),
+      groundD = pointAtNow(CORNHOLE_BOARD.d1, width, 1);
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath();
     ctx.moveTo(groundA[0] - 1, groundA[1] + 0.6);
@@ -700,8 +700,8 @@ TCVD.cornhole = {
     ctx.strokeStyle = 'rgba(160,110,60,.18)';
     ctx.lineWidth = 0.22;
     for (let i = 1; i < 9; i++) {
-      const a = pointAtNow(CH_B.d0, -width + (i * width) / 4.5),
-        b = pointAtNow(CH_B.d1, -width + (i * width) / 4.5);
+      const a = pointAtNow(CORNHOLE_BOARD.d0, -width + (i * width) / 4.5),
+        b = pointAtNow(CORNHOLE_BOARD.d1, -width + (i * width) / 4.5);
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
@@ -721,8 +721,8 @@ TCVD.cornhole = {
       ctx.lineTo(E[0], E[1]);
       ctx.fill();
     };
-    band(CH_B.d0 + 3, CH_B.d0 + 6.5, PCOL.p1);
-    band(CH_B.d0 + 7.5, CH_B.d0 + 11, PCOL.p2);
+    band(CORNHOLE_BOARD.d0 + 3, CORNHOLE_BOARD.d0 + 6.5, PLAYER_COLORS.p1);
+    band(CORNHOLE_BOARD.d0 + 7.5, CORNHOLE_BOARD.d0 + 11, PLAYER_COLORS.p2);
     ctx.restore();
     ctx.strokeStyle = '#A8723C';
     ctx.lineWidth = 0.5;
@@ -733,8 +733,8 @@ TCVD.cornhole = {
     ctx.lineTo(topLeft[0], topLeft[1]);
     ctx.closePath();
     ctx.stroke();
-    const h = pointAtNow(CH_B.hd, 0),
-      holeRadius = CH_B.hr * h[2] * cornhole.L,
+    const h = pointAtNow(CORNHOLE_BOARD.hd, 0),
+      holeRadius = CORNHOLE_BOARD.hr * h[2] * cornhole.L,
       hy = holeRadius * 0.62;
     gradient = ctx.createRadialGradient(h[0], h[1] - hy * 0.6, holeRadius * 0.1, h[0], h[1], holeRadius);
     gradient.addColorStop(0, '#000');
@@ -797,7 +797,7 @@ TCVD.cornhole = {
     const game = state.g,
       height = state.H;
     const transform = ctx.getTransform(),
-      key = transform.a + '|' + height + '|' + PCOL.p1 + PCOL.p2 + '|' + (window.pictureVersion || 0);
+      key = transform.a + '|' + height + '|' + PLAYER_COLORS.p1 + PLAYER_COLORS.p2 + '|' + (window.pictureVersion || 0);
     if (!CH2.bg || CH2.key !== key) {
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(100 * transform.a);
@@ -821,7 +821,7 @@ TCVD.cornhole = {
       ctx.beginPath();
       ctx.ellipse(sh2[0], sh2[1] + r * 0.25, r * 1.05, r * 0.38, 0, 0, 7);
       ctx.fill();
-      this.bag(ctx, X, Y, r, PCOL[p], spin || (((x * 7 + d) % 1) - 0.5) * 0.6, !hgt);
+      this.bag(ctx, X, Y, r, PLAYER_COLORS[p], spin || (((x * 7 + d) % 1) - 0.5) * 0.6, !hgt);
     };
     const play = state.play;
     const shown = game.bags.length ? game.bags : game.lastRd && state.keepRd !== game.lastRd.k ? game.lastRd.bags : [];
@@ -848,10 +848,10 @@ TCVD.cornhole = {
           pu._p = 1;
           const [X, Y] = this.P(state, b.rest[0], b.rest[1]);
           if (b.res === 'hole') {
-            tcvPop(state, 'KNOCKED IN! +3', X, Y - 10, '#FFD60A', true);
+            popText(state, 'KNOCKED IN! +3', X, Y - 10, '#FFD60A', true);
             playEffect('clunk');
             bagBuzz('win');
-          } else if (b.res === 'ground') tcvPop(state, 'KNOCKED OFF', X, Y - 10, '#fff');
+          } else if (b.res === 'ground') popText(state, 'KNOCKED OFF', X, Y - 10, '#fff');
         }
         continue;
       }
@@ -894,7 +894,7 @@ TCVD.cornhole = {
       if (el > fly + sl && !play.done) {
         play.done = 1;
         const [X, Y] = this.P(state, playedBag.rest[0], playedBag.rest[1]);
-        tcvPop(
+        popText(
           state,
           playedBag.res === 'hole' ? 'CORNHOLE! +3' : playedBag.res === 'board' ? 'ON THE BOARD +1' : 'OFF',
           X,
@@ -910,7 +910,7 @@ TCVD.cornhole = {
           setTimeout(() => {
             state.keepRd = game.lastRd.k;
             const R = game.lastRd;
-            tcvPop(
+            popText(
               state,
               R.win ? `${R.win === me ? 'YOU' : nameOf(R.win).toUpperCase()} +${R.n}` : 'NO POINTS',
               50,
@@ -935,21 +935,21 @@ TCVD.cornhole = {
       ctx.beginPath();
       ctx.ellipse(50, height * 0.84, 9, 2.2, 0, 0, 7);
       ctx.fill();
-      this.bag(ctx, 50, height * 0.78 + bob, 8.6, PCOL[me], -0.08);
+      this.bag(ctx, 50, height * 0.78 + bob, 8.6, PLAYER_COLORS[me], -0.08);
     }
     /* bags left, in each player's colour */
     const left = p => 4 - game.bags.filter(bag => bag.p === p).length;
     [me, other(me)].forEach((p, i) => {
       for (let k = 0; k < left(p); k++) {
         ctx.globalAlpha = i ? 0.6 : 1;
-        this.bag(ctx, i ? 95 - k * 5.6 : 5 + k * 5.6, height - 3.6, 2.2, PCOL[p], 0, 1);
+        this.bag(ctx, i ? 95 - k * 5.6 : 5 + k * 5.6, height - 3.6, 2.2, PLAYER_COLORS[p], 0, 1);
         ctx.globalAlpha = 1;
       }
     });
     if (state.sw && state.sw.length > 1 && cornhole.aimDraw(ctx, state, t)) {
     } else if (state.sw && state.sw.length > 1) {
       const a = state.sw[state.sw.length - 1];
-      this.bag(ctx, a.x, a.y, 8.6, PCOL[me], -0.08);
+      this.bag(ctx, a.x, a.y, 8.6, PLAYER_COLORS[me], -0.08);
       ctx.strokeStyle = 'rgba(255,255,255,.55)';
       ctx.lineWidth = 1;
       ctx.lineCap = 'round';
@@ -959,7 +959,7 @@ TCVD.cornhole = {
     }
     if (can && !state.sw && game.bags.length < 2) {
       ctx.fillStyle = 'rgba(255,255,255,.95)';
-      ctx.font = mgFont(3.2, 900);
+      ctx.font = golfFont(3.2, 900);
       ctx.textAlign = 'center';
       ctx.fillText('Pull back and let go', 50, height * 0.68);
     }
@@ -967,7 +967,7 @@ TCVD.cornhole = {
 })();
 /* pull back and let go, with an arc preview */
 (() => {
-  const cornhole = TCVD.cornhole,
+  const cornhole = turnCanvasGames.cornhole,
     PULL = 26;
   const pullOf = state => {
     const w = state.sw;
@@ -1001,7 +1001,7 @@ TCVD.cornhole = {
       { pow, aim, a, b } = pull;
     const land = 52 + pow * 84,
       lx = aim * 30;
-    const onB = land >= CH_B.d0 && land <= CH_B.d1 && Math.abs(lx) <= CH_B.w;
+    const onB = land >= CORNHOLE_BOARD.d0 && land <= CORNHOLE_BOARD.d1 && Math.abs(lx) <= CORNHOLE_BOARD.w;
     /* dotted arc from the bag to the landing spot */
     ctx.save();
     ctx.fillStyle = 'rgba(255,255,255,.9)';
@@ -1047,14 +1047,20 @@ TCVD.cornhole = {
     ctx.roundRect(mx - 1.6, my + mh * (1 - pow), 3.2, mh * pow, 1.6);
     ctx.fill();
     ctx.restore();
-    this.bag(ctx, b.x, b.y, 8.6, PCOL[me], -0.08 + aim * 0.2);
+    this.bag(ctx, b.x, b.y, 8.6, PLAYER_COLORS[me], -0.08 + aim * 0.2);
     ctx.save();
-    ctx.font = mgFont(3, 900);
+    ctx.font = golfFont(3, 900);
     ctx.textAlign = 'center';
     ctx.lineWidth = 1;
     ctx.strokeStyle = '#1E2233';
     ctx.fillStyle = '#fff';
-    const tx = onB ? 'ON THE BOARD' : land < CH_B.d0 ? 'Too short' : land > CH_B.d1 ? 'TOO FAR' : 'OFF THE SIDE';
+    const tx = onB
+      ? 'ON THE BOARD'
+      : land < CORNHOLE_BOARD.d0
+        ? 'Too short'
+        : land > CORNHOLE_BOARD.d1
+          ? 'TOO FAR'
+          : 'OFF THE SIDE';
     ctx.strokeText(tx, 50, height * 0.62);
     ctx.fillText(tx, 50, height * 0.62);
     ctx.restore();

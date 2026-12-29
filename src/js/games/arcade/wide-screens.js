@@ -1,4 +1,4 @@
-/* wide screens: the space beside an arcade game glows softly in the game's own colours (it was blank white or black) */
+/* wide screens: the space beside an arcade game glows softly in the game's own colours */
 window.arcadeGlow = (canvas, t) => {
   try {
     const element = canvas.parentElement,

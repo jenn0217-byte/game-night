@@ -14,7 +14,7 @@ const LESS_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.PhoneBuzz = (() => {
   const lights = { tl: null, armed: 0, want: 0, rmT: 0, busyUntil: 0, busyRank: -1, lastLight: 0, timers: [] };
   const native = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
-  const iOS = (() => {
+  const isApple = (() => {
     try {
       return (
         /iP(hone|ad|od)/.test(navigator.userAgent) ||
@@ -25,7 +25,7 @@ window.PhoneBuzz = (() => {
     }
   })();
   const hide = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
-  const mkSw = () => {
+  const makeSwitch = () => {
     const element = document.createElement('input');
     element.type = 'checkbox';
     element.setAttribute('switch', '');
@@ -46,7 +46,7 @@ window.PhoneBuzz = (() => {
         element.className = 'gnhapsl';
         element.setAttribute('aria-hidden', 'true');
         element.style.cssText = hide;
-        element.appendChild(mkSw());
+        element.appendChild(makeSwitch());
         document.body.appendChild(element);
         switches.push(element);
       }
@@ -132,7 +132,7 @@ window.PhoneBuzz = (() => {
       attempt(() => native(d.and));
       return true;
     }
-    if (!iOS) return false;
+    if (!isApple) return false;
     stop();
     d.ios.forEach(([t, n], i) => {
       if (i === 0 && skipFirst && n === 1) return;
@@ -170,7 +170,7 @@ window.PhoneBuzz = (() => {
     parentElement instanceof HTMLElement &&
     !/^(CANVAS|IMG|VIDEO|IFRAME|INPUT|TEXTAREA|SELECT|OPTION)$/.test(parentElement.tagName) &&
     !parentElement.closest('a[href],summary,label,form,[contenteditable],[data-nohap]');
-  const cvHost = (clientX, clientY) => {
+  const canvasHostAt = (clientX, clientY) => {
     const el = document.elementFromPoint(clientX, clientY);
     return el && el.tagName === 'CANVAS' && okHost(el.parentElement) ? el.parentElement : null;
   };
@@ -178,16 +178,16 @@ window.PhoneBuzz = (() => {
     if (!lights.tl) return false;
     if (!lights.armed) {
       attempt(() => {
-        lights.tl.appendChild(mkSw());
+        lights.tl.appendChild(makeSwitch());
         lights.armed = 1;
       });
     }
     return true;
   };
-  const TAPEV = { click: 1, pointerdown: 1, pointerup: 1, touchstart: 1, touchend: 1, mousedown: 1, mouseup: 1 };
+  const TAP_EVENTS = { click: 1, pointerdown: 1, pointerup: 1, touchstart: 1, touchend: 1, mousedown: 1, mouseup: 1 };
   lights.inTap = () => {
     const events = window.event;
-    if (!events || !TAPEV[events.type]) return false;
+    if (!events || !TAP_EVENTS[events.type]) return false;
     if (events.type === 'click') return !!lights.tl && events.target === lights.tl;
     return events.pointerType === 'touch' || !!events.touches || events.type.indexOf('mouse') === 0;
   };
@@ -198,7 +198,7 @@ window.PhoneBuzz = (() => {
     if (!events || events.type === 'click') return false;
     if (events.type === 'pointerup' || events.type === 'touchend' || events.type === 'mouseup') {
       const event = events.changedTouches ? events.changedTouches[0] : events,
-        h = event && event.clientX != null && cvHost(event.clientX, event.clientY);
+        h = event && event.clientX != null && canvasHostAt(event.clientX, event.clientY);
       if (h) {
         place(h, event.clientX, event.clientY);
         return arm();
@@ -208,7 +208,7 @@ window.PhoneBuzz = (() => {
     lights.want = 1;
     return true;
   };
-  if (iOS && !native) {
+  if (isApple && !native) {
     window.addEventListener(
       'touchstart',
       () => {
@@ -230,7 +230,7 @@ window.PhoneBuzz = (() => {
           place(h, changedTouch.clientX, changedTouch.clientY);
           if (lights.want) arm();
         } else if (lights.want) {
-          const c = cvHost(changedTouch.clientX, changedTouch.clientY);
+          const c = canvasHostAt(changedTouch.clientX, changedTouch.clientY);
           if (c) {
             place(c, changedTouch.clientX, changedTouch.clientY);
             arm();
@@ -287,14 +287,14 @@ window.PhoneBuzz = (() => {
   /* play a level, using the real-tap tick when inside a tap (so iOS 26.5+ still feels taps) */
   lights.fire = lv => {
     if (!lv || !window.buzzOn) return false;
-    if (iOS && !native && lights.inTap()) {
+    if (isApple && !native && lights.inTap()) {
       const ok = lights.tapTick();
       return lights.play(lv, ok) || ok;
     }
     return lights.play(lv);
   };
   return {
-    iOS,
+    iOS: isApple,
     play: lv => {
       lights.lastAt = performance.now();
       return lights.fire(lv);

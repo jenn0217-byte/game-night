@@ -92,7 +92,7 @@ html:not(#z1):not(#z2) .c4scene:has(> .row)::before {
 .rhdock.rhfloat .rhsplit .opt:not([aria-pressed='true']) {
   background: #2a2d3a;
 }
-/* Sea Battle: whose sea it is reads at a glance, and the face no longer hides the water */
+/* Sea Battle: whose sea it is shows at a glance, and the water stays clear of the faces */
 #sea-main .sb-big i.sb-face {
   width: min(var(--sbf, 64px), 76px);
   height: min(var(--sbf, 64px), 76px);

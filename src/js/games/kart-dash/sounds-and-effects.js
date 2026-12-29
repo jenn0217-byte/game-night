@@ -497,7 +497,7 @@ const KX = {
     } catch (error) {
       report(error);
     }
-    ctx.fillStyle = PCOL[me] || '#FF2D87';
+    ctx.fillStyle = PLAYER_COLORS[me] || '#FF2D87';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, 7);
     ctx.fill();
@@ -506,7 +506,7 @@ const KX = {
   list(ctx, race, d, t, Z, PZ0) {
     const trackLength = race.LEN,
       list = race.cpu.map(C => ({ id: C.name, nid: C.nid, col: C.col, v: C.wraps * trackLength + C.z, me: 0 }));
-    list.push({ id: '_me', col: PCOL[me] || '#FF2D87', v: d.tot + PZ0, me: 1 });
+    list.push({ id: '_me', col: PLAYER_COLORS[me] || '#FF2D87', v: d.tot + PZ0, me: 1 });
     list.sort((a, b) => b.v - a.v);
     race.ly = race.ly || {};
     const y0 = 212,
@@ -616,7 +616,7 @@ const KX = {
         arr = race.cpu
           .map(C => ({ n: C.name, nid: C.nid, col: C.col, tot: C.wraps * L3 + C.z }))
           .sort((p, q) => q.tot - p.tot);
-      arr.splice(fin.place - 1, 0, { n: 'YOU', me: 1, col: PCOL[me] });
+      arr.splice(fin.place - 1, 0, { n: 'YOU', me: 1, col: PLAYER_COLORS[me] });
       fin.order = arr;
       fin.sc0 = state.score;
     }
@@ -675,7 +675,7 @@ const KX = {
       ctx.strokeStyle = fin.place === 1 ? '#FFD24A' : '#fff';
       ctx.stroke();
       this.face(ctx, M, mid, board.face, 43, ft > 0 && ft < 1 ? ft : -1, zoom);
-      const placePicture = placeImg(fin.place),
+      const placePicture = placeBadge(fin.place),
         ps = 0.62;
       ctx.save();
       ctx.translate(board.place, board.face + 16);
@@ -920,10 +920,10 @@ KX.T1 = 518;
 KX.ring = function (ctx, race, segmentNow, viewWidth, VH, n) {
   const near = segmentNow.p1.s;
   if (!near.sc || n < 1) return;
-  const HC = 2500,
+  const ARCH_HEIGHT = 2500,
     halfWidth = near.w * 1.5,
     groundY = near.y,
-    topY = near.y - (near.sc * HC * VH) / 2,
+    topY = near.y - (near.sc * ARCH_HEIGHT * VH) / 2,
     centerX = near.x,
     arch = groundY - topY;
   if (arch < 1) return;
@@ -1008,7 +1008,7 @@ KX.ring = function (ctx, race, segmentNow, viewWidth, VH, n) {
   if (n > 1 && segment.n === n - 1 && segment.p1.s.sc) {
     const q = segment.p1.s,
       qw = q.w * 1.5 + 2,
-      qC = q.y - (q.sc * HC * VH) / 2 - 2;
+      qC = q.y - (q.sc * ARCH_HEIGHT * VH) / 2 - 2;
     ctx.rect(
       Math.max(0, q.x - qw),
       Math.max(0, qC),
@@ -1209,7 +1209,7 @@ KX.ras = function (img, w, h) {
 const findSeg = (race, z) => race.segs[Math.floor((((z % race.LEN) + race.LEN) % race.LEN) / SEG) % race.N];
 function project(cam, cx, cy, cz, VH, HY) {
   const z = cam.w.z - cz;
-  cam.s.sc = camD / z;
+  cam.s.sc = CAMERA_DEPTH / z;
   cam.s.x = VW / 2 + (cam.s.sc * -cx * VW) / 2;
   cam.s.y = HY - (cam.s.sc * (cam.w.y - cy) * VH) / 2;
   cam.s.w = (cam.s.sc * RW * VW) / 2;
@@ -1253,7 +1253,7 @@ function viewOptions(state, race, mine, viewWidth, viewHeight, Z, t, dt, FZ, FH)
     camK: () => KartArt.camK(),
     hopH: q => KX.hopH(q),
     trail: it => KM.trail(it),
-    myCol: PCOL[me] || '#FF2D87',
+    myCol: PLAYER_COLORS[me] || '#FF2D87',
     meId: me,
     charOf: C => {
       try {
@@ -1316,7 +1316,15 @@ function finishPicture(ctx, state, race, mine, viewWidth, viewHeight, t, dt) {
   const myY = race.myY || viewHeight * 0.7,
     myX = race.myX || viewWidth / 2;
   attempt(() =>
-    KartItems.draw(ctx, race, mine, myX, myY, ((((0.36 * RW * viewWidth) / 2) * camD) / PZ) * KartArt.camK(), t),
+    KartItems.draw(
+      ctx,
+      race,
+      mine,
+      myX,
+      myY,
+      ((((0.36 * RW * viewWidth) / 2) * CAMERA_DEPTH) / PZ) * KartArt.camK(),
+      t,
+    ),
   );
 }
 function pop(G, txt0, col, size) {

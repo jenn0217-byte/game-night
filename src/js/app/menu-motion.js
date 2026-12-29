@@ -82,7 +82,7 @@
     none: 'tvrock',
   }))
     for (const k of ks.split(' ')) M22[k] = c;
-  const LEN = {
+  const SONG_SECONDS = {
     laser: 62.2222,
     isle: 63.9997,
     kart: 59.0769,
@@ -113,7 +113,7 @@
     sneaky: 74.4631,
     chill: 82.2855,
   };
-  const P2T = {
+  const SONG_GAME_OF = {
     golf: 'tvgolf',
     hoops: 'tvhoops',
     tower: 'tvjenga',
@@ -150,14 +150,14 @@
     tvparty: 'party',
     witty: 'party',
   };
-  const cat = k => OWN[k] || M22[P2T[k] || (window.OnePhoneGames && OnePhoneGames.K[k]) || k] || 'board';
+  const cat = k => OWN[k] || M22[SONG_GAME_OF[k] || (window.OnePhoneGames && OnePhoneGames.K[k]) || k] || 'board';
   let audio = null,
     gamePlayers = null,
     output = null,
     src = null,
     now = null,
     want = null,
-    wantT = 0,
+    wantedSince = 0,
     play = false,
     armed = false;
   const buffers = {},
@@ -236,7 +236,7 @@
       source.buffer = buffer;
       source.loop = true;
       source.loopStart = 0.1;
-      source.loopEnd = 0.1 + LEN[c];
+      source.loopEnd = 0.1 + SONG_SECONDS[c];
       gain.gain.setValueAtTime(0, t);
       gain.gain.setTargetAtTime(1, t + 0.05, 0.5);
       source.connect(gain);
@@ -293,13 +293,13 @@
     if (c === 'none' || (m === 'menu' && c !== 'menu')) c = null;
     if (c !== want) {
       want = c;
-      wantT = performance.now();
+      wantedSince = performance.now();
     }
     if (src && now !== c) stop(c ? 0.6 : document.hidden ? 0.1 : 0.5);
     if (audio && document.hidden && audio.state === 'running' && !src) audio.suspend();
     if (src && audio.state === 'suspended' && !document.hidden) audio.resume().catch(() => {}); // the phone stopped it meanwhile
     if (!c || src) return;
-    const dt = performance.now() - wantT;
+    const dt = performance.now() - wantedSince;
     if (buffers[c]) {
       if (dt > 350) start(c);
     } else if (dt > (c === 'menu' ? 600 : 2200)) get(c);

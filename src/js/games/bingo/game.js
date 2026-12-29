@@ -1,14 +1,14 @@
 /* BINGO (each has a card, take turns calling two balls, daub, first to the pattern calls BINGO) */
-const BG_PAT = {
+const BINGO_PATTERNS = {
   line: { n: 'Any line', d: 'A full row, column or diagonal' },
   corners: { n: 'Four corners', d: 'All four corner squares' },
   x: { n: 'Big X', d: 'Both diagonals' },
   full: { n: 'Blackout', d: 'Every square on the card' },
 };
-const BG_COL = ['#FF3B5C', '#FF9F1C', '#2BB673', '#1F8BFF', '#9B5CFF'],
-  BG_L = 'BINGO';
-const bgLetter = n => BG_L[Math.floor((n - 1) / 15)];
-function bgCard() {
+const BINGO_COLOR = ['#FF3B5C', '#FF9F1C', '#2BB673', '#1F8BFF', '#9B5CFF'],
+  BINGO_LETTERS = 'BINGO';
+const bingoLetter = n => BINGO_LETTERS[Math.floor((n - 1) / 15)];
+function bingoCard() {
   const c = [];
   for (let col = 0; col < 5; col++) {
     const pool = [];
@@ -19,7 +19,7 @@ function bgCard() {
   c[12] = 0;
   return c;
 }
-function bgLines(pat) {
+function bingoLines(pat) {
   const list = [];
   if (pat === 'corners') return [[0, 4, 20, 24]];
   if (pat === 'x') return [[0, 6, 12, 18, 24, 4, 8, 16, 20]];
@@ -29,20 +29,20 @@ function bgLines(pat) {
   list.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
   return list;
 }
-function bgDaub(game, p) {
+function bingoDaub(game, p) {
   const s = game['d' + p] || '';
   return i => i === 12 || s[i] === '1';
 }
-function bgCalled(game) {
+function bingoCalled(game) {
   return new Set(game.balls || []);
 }
 /* how close: fewest squares still needed for any line, counting only called-and-daubed squares as done */
-function bgNeed(game, p, daubOnly) {
+function bingoNeed(game, p, daubOnly) {
   const card = game.cards[p],
-    called = bgCalled(game),
-    dd = bgDaub(game, p);
+    called = bingoCalled(game),
+    dd = bingoDaub(game, p);
   let best = 99;
-  for (const l of bgLines(game.pat)) {
+  for (const l of bingoLines(game.pat)) {
     let n = 0;
     for (const i of l) {
       const ok = i === 12 || (daubOnly ? dd(i) && called.has(card[i]) : called.has(card[i]));
@@ -52,7 +52,7 @@ function bgNeed(game, p, daubOnly) {
   }
   return best;
 }
-function bgAuto() {
+function bingoAuto() {
   return Saved.get('gn-bingo-auto') === '1';
 }
 G.bingo = {
@@ -63,9 +63,9 @@ G.bingo = {
     return `<h2>New Bingo</h2><div class="field"><span class="lbl">Win with</span>${optChips(
       'bingo',
       'pat',
-      Object.entries(BG_PAT).map(([k, v]) => [k, v.n]),
+      Object.entries(BINGO_PATTERNS).map(([k, v]) => [k, v.n]),
       bingo.pat,
-    )}</div><p class="sub">${BG_PAT[bingo.pat].d}. You each get your own card and take turns calling two balls. Daub your numbers, then tap BINGO.</p>${startRow('bingo')}`;
+    )}</div><p class="sub">${BINGO_PATTERNS[bingo.pat].d}. You each get your own card and take turns calling two balls. Daub your numbers, then tap BINGO.</p>${startRow('bingo')}`;
   },
   async start() {
     const bingo = ui.opt.bingo || { pat: 'line' };
@@ -73,7 +73,7 @@ G.bingo = {
     await create(
       base('bingo', {
         pat: bingo.pat || 'line',
-        cards: { p1: bgCard(), p2: bgCard() },
+        cards: { p1: bingoCard(), p2: bingoCard() },
         deck,
         balls: [],
         turn: me,
@@ -83,40 +83,40 @@ G.bingo = {
     );
   },
   myMove: game => game.status === 'active' && game.turn === me,
-  sub: game => `${(game.balls || []).length} balls called · ${BG_PAT[game.pat].n}`,
+  sub: game => `${(game.balls || []).length} balls called · ${BINGO_PATTERNS[game.pat].n}`,
   view(game) {
     const can = game.status === 'active' && game.turn === me,
       opp = other(me),
       card = game.cards[me],
-      called = bgCalled(game),
-      dd = bgDaub(game, me),
-      auto = bgAuto(),
+      called = bingoCalled(game),
+      dd = bingoDaub(game, me),
+      auto = bingoAuto(),
       balls = game.balls || [];
-    const needMe = bgNeed(game, me, true),
-      needOpp = bgNeed(game, opp, true),
+    const needMe = bingoNeed(game, me, true),
+      needOpponent = bingoNeed(game, opp, true),
       ready = game.status === 'active' && needMe === 0;
-    const lines = bgLines(game.pat),
+    const lines = bingoLines(game.pat),
       nearSet = new Set();
     if (game.status === 'active')
       for (const line of lines) {
         const miss = line.filter(i => !(dd(i) && (i === 12 || called.has(card[i]))));
         if (miss.length === 1) line.forEach(i => nearSet.add(i));
       }
-    const winL =
+    const winLine =
       game.status === 'done' && game.winner === me
         ? lines.find(line => line.every(i => dd(i) && (i === 12 || called.has(card[i])))) || []
         : [];
     const seen = ui.g.bgSeen && ui.g.bgSeen.id === game.id ? ui.g.bgSeen.n : balls.length;
     ui.g.bgSeen = { id: game.id, n: balls.length };
-    const head5 = BG_L.split('')
-      .map((L, i) => `<b style="background:${BG_COL[i]}">${L}</b>`)
+    const head5 = BINGO_LETTERS.split('')
+      .map((L, i) => `<b style="background:${BINGO_COLOR[i]}">${L}</b>`)
       .join('');
     const sq = card
       .map((n, i) => {
         const isC = n === 0 || called.has(n),
           dab = dd(i) && (i === 12 || called.has(n)),
           hot = isC && !dab && game.status === 'active';
-        return `<button class="bgsq${dab ? ' dab' : ''}${hot ? ' hot' : ''}${winL.includes(i) ? ' win' : ''}${nearSet.has(i) ? ' near' : ''}${n === 0 ? ' free' : ''}" style="--rot:${(i * 47) % 360}deg${winL.includes(i) ? `;--k:${winL.indexOf(i)}` : ''}" ${game.status === 'active' && !dab && n !== 0 ? `data-act="bingo-daub" data-i="${i}"` : 'disabled'} aria-label="${n === 0 ? 'Free space' : bgLetter(n) + ' ' + n}${dab ? ', marked' : ''}">${dab ? '<i class="dab" aria-hidden="true"></i>' : ''}<span class="bgn">${n === 0 ? 'FREE' : n}</span></button>`;
+        return `<button class="bgsq${dab ? ' dab' : ''}${hot ? ' hot' : ''}${winLine.includes(i) ? ' win' : ''}${nearSet.has(i) ? ' near' : ''}${n === 0 ? ' free' : ''}" style="--rot:${(i * 47) % 360}deg${winLine.includes(i) ? `;--k:${winLine.indexOf(i)}` : ''}" ${game.status === 'active' && !dab && n !== 0 ? `data-act="bingo-daub" data-i="${i}"` : 'disabled'} aria-label="${n === 0 ? 'Free space' : bingoLetter(n) + ' ' + n}${dab ? ', marked' : ''}">${dab ? '<i class="dab" aria-hidden="true"></i>' : ''}<span class="bgn">${n === 0 ? 'FREE' : n}</span></button>`;
       })
       .join('');
     const last = balls
@@ -124,12 +124,12 @@ G.bingo = {
       .reverse()
       .map(
         (ball, i) =>
-          `<span class="bgball${i === 0 ? ' big' : ''}${balls.length - 1 - i >= seen ? ' new' : ''}" style="--c:${BG_COL[Math.floor((ball - 1) / 15)]}"><small>${bgLetter(ball)}</small>${ball}</span>`,
+          `<span class="bgball${i === 0 ? ' big' : ''}${balls.length - 1 - i >= seen ? ' new' : ''}" style="--c:${BINGO_COLOR[Math.floor((ball - 1) / 15)]}"><small>${bingoLetter(ball)}</small>${ball}</span>`,
       )
       .join('');
     /* their card as a mini map: how close they are */
     const oc = game.cards[opp],
-      od = bgDaub(game, opp),
+      od = bingoDaub(game, opp),
       mini = oc.map((n, i) => `<i class="${od(i) && (i === 12 || called.has(n)) ? 'on' : ''}"></i>`).join('');
     let cap;
     if (game.status === 'done')
@@ -143,17 +143,17 @@ G.bingo = {
     const near = n => (n === 0 ? 'BINGO!' : n === 1 ? '1 away!' : n + ' to go');
     const ctl =
       game.status !== 'active'
-        ? `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="bingo-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
+        ? `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="bingo-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : `<div class="bgctl"><button class="bgcall" ${can ? 'data-act="bingo-call"' : 'disabled'}>${can ? 'Call 2 balls' : 'Their turn to call'}</button><button class="bgshout${ready ? ' ready' : ''}" ${ready ? 'data-act="bingo-shout"' : 'disabled'}>BINGO!</button></div>
         <label class="bgauto"><input type="checkbox" data-act="bingo-auto" ${auto ? 'checked' : ''}> Auto-mark my numbers</label>`;
     return `${head('Bingo')}<div class="tsc bgsc">
-      <div class="thud">${tttAv(me, 'You', '', can, `<span class="bgnear${needMe <= 1 ? ' hot' : ''}">${near(needMe)}</span>`)}<div class="tmid">${cap}<small class="tnote">${BG_PAT[game.pat].n} · ${balls.length} of 75 called</small></div>
-        <div class="tav ${opp}${game.status === 'active' && game.turn === opp ? ' on' : ''}"><span class="tring"><b>${ava(opp)}</b></span><span class="tnm">${nm(opp)}</span><span class="bgmini" aria-label="${esc(nameOf(opp))}'s card">${mini}</span><span class="bgnear${needOpp <= 1 ? ' hot' : ''}">${near(needOpp)}</span></div></div>
+      <div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, `<span class="bgnear${needMe <= 1 ? ' hot' : ''}">${near(needMe)}</span>`)}<div class="tmid">${cap}<small class="tnote">${BINGO_PATTERNS[game.pat].n} · ${balls.length} of 75 called</small></div>
+        <div class="tav ${opp}${game.status === 'active' && game.turn === opp ? ' on' : ''}"><span class="tring"><b>${ava(opp)}</b></span><span class="tnm">${nameHtml(opp)}</span><span class="bgmini" aria-label="${esc(nameOf(opp))}'s card">${mini}</span><span class="bgnear${needOpponent <= 1 ? ' hot' : ''}">${near(needOpponent)}</span></div></div>
       <div class="bgrail">${last || '<span class="bgempty">No balls yet</span>'}</div>
       <div class="bgcard"><div class="bghd">${head5}</div><div class="bggrid">${sq}</div></div>${ctl}</div>`;
   },
   after(game) {
-    wgRmToast(game);
+    showRematchToast(game);
     {
       const element = document.querySelector('#view .tsc.bgsc');
       if (element) {
@@ -165,9 +165,9 @@ G.bingo = {
       }
     }
     /* auto-mark: mark my called numbers as soon as I see them (my own field only, so no clash with theirs) */
-    if (game.status === 'active' && bgAuto()) {
+    if (game.status === 'active' && bingoAuto()) {
       const card = game.cards[me],
-        called = bgCalled(game),
+        called = bingoCalled(game),
         parts = (game['d' + me] || '').padEnd(25, '0').split('');
       let ch = false;
       card.forEach((n, i) => {
@@ -197,13 +197,13 @@ G.bingo = {
     }
     if (!game) return;
     if (action === 'bingo-again') {
-      await wgRematch(game, () => {
+      await startRematch(game, () => {
         ui.opt.bingo = { pat: game.pat };
         const deck = shuffle([...Array(75).keys()].map(i => i + 1));
         return create(
           base('bingo', {
             pat: game.pat,
-            cards: { p1: bgCard(), p2: bgCard() },
+            cards: { p1: bingoCard(), p2: bingoCard() },
             deck,
             balls: [],
             turn: other(game.turn === me ? me : other(me)),
@@ -219,12 +219,12 @@ G.bingo = {
       const i = +element.dataset.i,
         parts = (game['d' + me] || '').padEnd(25, '0').split('');
       if (parts[i] === '1') return;
-      if (!bgCalled(game).has(game.cards[me][i])) {
+      if (!bingoCalled(game).has(game.cards[me][i])) {
         element.classList.remove('no');
         void element.offsetWidth;
         element.classList.add('no');
         playEffect('tick', { pitch: 0.6 });
-        toast(`${bgLetter(game.cards[me][i])} ${game.cards[me][i]} hasn't been called yet`);
+        toast(`${bingoLetter(game.cards[me][i])} ${game.cards[me][i]} hasn't been called yet`);
         return;
       }
       parts[i] = '1';
@@ -240,8 +240,8 @@ G.bingo = {
       const patch = { balls, turn: other(me) };
       if (
         balls.length >= 75 &&
-        bgNeed({ ...game, balls }, me, false) > 0 &&
-        bgNeed({ ...game, balls }, other(me), false) > 0
+        bingoNeed({ ...game, balls }, me, false) > 0 &&
+        bingoNeed({ ...game, balls }, other(me), false) > 0
       ) {
         patch.status = 'done';
         patch.winner = 'tie';
@@ -249,7 +249,7 @@ G.bingo = {
       await upd(game, patch);
       return;
     }
-    if (action === 'bingo-shout' && bgNeed(game, me, true) === 0) {
+    if (action === 'bingo-shout' && bingoNeed(game, me, true) === 0) {
       await store.update(game.id, { status: 'done', winner: me });
       return;
     }

@@ -23,9 +23,9 @@
    * never show the old 2D art. Until a 3D picture is ready the spot stays empty; pictures are saved
    * on the phone (localStorage) so the next start (splash, home) shows them at once.
    */
-  const PV = 'c3d12:',
+  const PICTURE_KEY = 'c3d12:',
     pre = (look, mood, kind) =>
-      PV +
+      PICTURE_KEY +
       hash(
         JSON.stringify(look || {}) +
           '|' +
@@ -36,7 +36,8 @@
       );
   attempt(() => {
     // pictures of older versions make room
-    for (const key of Object.keys(localStorage)) if (/^c3d\d+:/.test(key) && !key.startsWith(PV)) Saved.remove(key);
+    for (const key of Object.keys(localStorage))
+      if (/^c3d\d+:/.test(key) && !key.startsWith(PICTURE_KEY)) Saved.remove(key);
   });
   const saved = k => {
     return Saved.get(k);
@@ -77,7 +78,7 @@
         .then(m => (m.canWebGL() ? m.init() : null))
         .then(game => {
           gamePlayers = game;
-          if (!game) unpend();
+          if (!game) finishWaitingPictures();
           else {
             flush();
             warm();
@@ -87,25 +88,25 @@
         })
         .catch(e => {
           console.warn('3D pictures off:', e && e.message);
-          unpend();
+          finishWaitingPictures();
           return null;
         }))
     );
   }
-  function unpend() {
+  function finishWaitingPictures() {
     for (const p of pend.splice(0))
       for (const el of document.querySelectorAll(`[data-c3w="${p.id}"]`)) el.outerHTML = p.src;
   }
   function flush() {
     for (const p of pend.splice(0)) {
-      const out = C3D.swap(p.src, p.look, p.mood, p.kind);
+      const out = Characters3d.swap(p.src, p.look, p.mood, p.kind);
       FL.set(p.id, out);
       for (const el of document.querySelectorAll(`[data-c3w="${p.id}"]`)) {
         if (el.getAttribute('data-ch') !== 'img') {
           el.outerHTML = out;
           continue;
         }
-        /* a raster wrapper (svgBustImg): wait for the 3D picture under its key, or show it now */
+        /* a raster wrapper (bustPictureSvg): wait for the 3D picture under its key, or show it now */
         showInWrapper(el, out);
       }
     }
@@ -257,7 +258,7 @@
         })
         .then(picture => {
           done.set(j.k, picture.toDataURL('image/png'));
-          C3D.ver++;
+          Characters3d.ver++;
           if (j.pk) save(j.pk, done.get(j.k));
           for (const pk of sameAs.get(j.k) || []) save(pk, done.get(j.k));
           sameAs.delete(j.k);
@@ -295,7 +296,7 @@
     at = at.replace(/\sdata-c3k="[^"]*"/, '');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(' ')}"${at} data-c3="1"><image href="${url}" x="${viewBox[0]}" y="${viewBox[1]}" width="${viewBox[2]}" height="${viewBox[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`;
   }
-  const C3D = (window.C3D = {
+  const Characters3d = (window.C3D = {
     snap: (look, o) => {
       if (off || !gamePlayers) return Promise.resolve(null);
       const c = { c3: gamePlayers.look(look || {}) };
@@ -410,6 +411,7 @@
   });
   load();
   setInterval(() => {
-    if (gamePlayers && !document.hidden && document.querySelector('[data-c3k], [data-c3w]')) C3D.fill(document.body);
+    if (gamePlayers && !document.hidden && document.querySelector('[data-c3k], [data-c3w]'))
+      Characters3d.fill(document.body);
   }, 1000);
 })();

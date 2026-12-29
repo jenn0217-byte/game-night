@@ -131,7 +131,7 @@ G.knock = {
       mineIn = !!game['a' + me],
       theirsIn = !!game['a' + opp],
       can = game.status === 'active' && !mineIn;
-    const cap = tcvCap(
+    const cap = turnCanvasCaption(
       game,
       can ? 'Aim your penguins' : null,
       mineIn ? (theirsIn ? 'CRASH!' : 'Locked in · waiting...') : null,
@@ -144,12 +144,12 @@ G.knock = {
           : `Round ${game.rd}${theirsIn ? '' : ' · ' + esc(nameOf(opp)) + ' is aiming'}`;
     const foot = can
       ? `<div class="tkbar"><button class="btn tkgo" data-act="knock-go">Go!</button><button class="tkw" data-act="knock-clear">Reset aims</button></div>`
-      : tcvFoot(game, 'knock');
-    return tcvShell(game, 'Knockout', 'kosc', cap, note, can, game.status === 'active' && !theirsIn, foot);
+      : turnCanvasFoot(game, 'knock');
+    return turnCanvasHtml(game, 'Knockout', 'kosc', cap, note, can, game.status === 'active' && !theirsIn, foot);
   },
   after(game) {
-    wgRmToast(game);
-    tcvMount(game, TCVD.knock);
+    showRematchToast(game);
+    mountTurnCanvas(game, turnCanvasGames.knock);
     const p = koResolve(game);
     if (p && !ui.g.koBusy) {
       const lateOK = me === 'p1' || (ui.g.koWait && Date.now() - ui.g.koWait > 2500);
@@ -167,11 +167,11 @@ G.knock = {
     if (a === 'knock-start') return this.start();
     if (!game) return;
     if (a === 'knock-again') {
-      await wgRematch(game, () => this.start());
+      await startRematch(game, () => this.start());
       return;
     }
     if (game.status !== 'active' || game['a' + me]) return;
-    const state = TCV.S;
+    const state = turnCanvas.S;
     if (a === 'knock-clear') {
       if (state) state.aims = {};
       render();
@@ -201,7 +201,7 @@ function confirm2(k) {
   toast('No aims set. Tap Go again to stay put');
   return false;
 }
-TCVD.knock = {
+turnCanvasGames.knock = {
   init(state, game) {
     state.aims = {};
     state.seenK = game.last ? game.last.k : 0;
@@ -290,22 +290,22 @@ TCVD.knock = {
     IceFloe.floe(ctx, 0, ce[0], ce[1], R, '#3AA6E0', t);
     if (state.br && !IceFloe.breakOff(ctx, 0, ce[0], ce[1], 1, state.br, performance.now())) state.br = null;
     const gameArt = window.GameArt || {},
-      pgImg = k => {
-        TCVD.knock._im = TCVD.knock._im || {};
-        let i = TCVD.knock._im[k];
+      knockoutPicture = k => {
+        turnCanvasGames.knock._im = turnCanvasGames.knock._im || {};
+        let i = turnCanvasGames.knock._im[k];
         if (!i && gameArt[k]) {
-          i = TCVD.knock._im[k] = new Image();
+          i = turnCanvasGames.knock._im[k] = new Image();
           i.src = gameArt[k];
         }
         return i && i.complete && i.naturalWidth ? i : null;
       };
     const puck = (x, y, seat, alpha, puckScale, mo) => {
       const br = mo || { r: 0, k: 0.014 * Math.sin(t / 430 + x * 0.7 + y * 0.3), a: 0 };
-      const im = pgImg(
+      const im = knockoutPicture(
         (() => {
           let kr = seat === 'p1';
           attempt(() => {
-            const c = q => parseInt(PCOL[q].slice(1, 3), 16),
+            const c = q => parseInt(PLAYER_COLORS[q].slice(1, 3), 16),
               a = c('p1'),
               b = c('p2');
             if (a !== b) kr = (seat === 'p1') === a > b;
@@ -361,7 +361,7 @@ TCVD.knock = {
         return;
       }
       const [screenX, screenY] = this.m(state, x, y),
-        col = PCOL[seat];
+        col = PLAYER_COLORS[seat];
       ctx.globalAlpha = alpha;
       ctx.fillStyle = 'rgba(0,0,0,.18)';
       ctx.beginPath();
@@ -522,7 +522,7 @@ TCVD.knock = {
       }
     }
     if (game.status === 'active' && !game['a' + me] && !Object.keys(state.aims).length && !state.drag) {
-      ctx.font = mgFont(3.6, 900);
+      ctx.font = golfFont(3.6, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const y4 = height * 0.47,
@@ -560,7 +560,7 @@ document.addEventListener(
   event => {
     const button = event.target.closest && event.target.closest('[data-act=new]');
     if (!button || button.dataset.k !== 'knock') return;
-    const knock = TCVD.knock,
+    const knock = turnCanvasGames.knock,
       gameArt = window.GameArt || {};
     knock._im = knock._im || {};
     for (const k of ['pg_stand_p', 'pg_stand_b'])

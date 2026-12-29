@@ -3,12 +3,12 @@
 const startRun = dn => {
   const g = dn.g;
   delete dn.g;
-  DNUI.pick = null;
-  DNUI.res = null;
+  dinerUi.pick = null;
+  dinerUi.res = null;
   ARS = { gid: g.id, key: 'diner', on: true, counts: false, seed: Math.floor(Math.random() * 1e9) + 1, dn };
   render();
 };
-const coGo = (game, lv) => {
+const startCoop = (game, lv) => {
   if (!store.db) {
     toast('Playing together needs you both online');
     return;
@@ -27,8 +27,8 @@ const coGo = (game, lv) => {
         if (d && d.dn && d.host && !d.bye && Math.abs(now() - d.at) < 6000)
           startRun({ mode: 'co', role: 'guest', lv: d.lv || 0, g: game });
         else if (lv == null) {
-          DNUI.pick = 'co';
-          DNUI.res = null;
+          dinerUi.pick = 'co';
+          dinerUi.res = null;
           render();
         } else startRun({ mode: 'co', role: 'host', lv, g: game });
       },
@@ -41,7 +41,7 @@ const coGo = (game, lv) => {
 window.dnSaveLevel = (game, dn, state) => {
   const settings = state.cfg,
     stars = starsOf(settings, state.score),
-    progress = dnProg(),
+    progress = dinerProgress(),
     saved = (progress[dn.mode] = progress[dn.mode] || { u: 0, b: {} });
   saved.s = saved.s || {};
   const was = saved.b[settings.lv] || 0,
@@ -57,7 +57,7 @@ window.dnSaveLevel = (game, dn, state) => {
   progress.coins = (progress.coins || 0) + coins;
   if (stars && settings.lv < 50) saved.u = Math.max(saved.u || 0, Math.min(49, settings.lv + 1));
   Saved.set('gn-diner-prog', JSON.stringify(progress));
-  DNUI.res = {
+  dinerUi.res = {
     lv: settings.lv,
     score: state.score,
     goal: settings.goal,
@@ -76,7 +76,7 @@ window.dnSaveLevel = (game, dn, state) => {
     tips: state.tips,
     names: state.fl.map(F => F.who),
   };
-  DNUI.pick = dn.mode;
+  dinerUi.pick = dn.mode;
   netStop(state);
   playSound(stars ? 'win' : 'lose');
 };
@@ -106,8 +106,9 @@ const upCost = (lv, k) =>
           /(<small class="tnote">)[^<]*/,
           '$1' + (m === 'co' ? 'One diner, two waitresses, one score' : '60 levels. 3 stars each.'),
         );
-    if (DNUI.res) return hd(DNUI.res.mode) + '<div class="arccard">' + dinerMenu.result() + '</div></div>';
-    if (DNUI.pick) return hd(DNUI.pick) + '<div class="arccard">' + dinerMenu.picker(DNUI.pick) + '</div></div>';
+    if (dinerUi.res) return hd(dinerUi.res.mode) + '<div class="arccard">' + dinerMenu.result() + '</div></div>';
+    if (dinerUi.pick)
+      return hd(dinerUi.pick) + '<div class="arccard">' + dinerMenu.picker(dinerUi.pick) + '</div></div>';
     return html
       .replace(/(<span class="tcap[^"]*">)[^<]*/, '$1DINER RUSH')
       .replace(/(<small class="tnote">)[^<]*/, '$1Pick how you want to play')
@@ -115,32 +116,32 @@ const upCost = (lv, k) =>
   };
   diner.act = async function (action, element, game) {
     if (action === 'diner-solo' && game) {
-      DNUI.pick = 'solo';
-      DNUI.res = null;
-      DNUI.open = null;
+      dinerUi.pick = 'solo';
+      dinerUi.res = null;
+      dinerUi.open = null;
       render();
       return;
     }
     if (action === 'diner-back') {
-      DNUI.pick = null;
-      DNUI.res = null;
+      dinerUi.pick = null;
+      dinerUi.res = null;
       render();
       return;
     }
     if (action === 'diner-levels') {
-      DNUI.res = null;
-      DNUI.open = null;
+      dinerUi.res = null;
+      dinerUi.open = null;
       render();
       return;
     }
     if (action === 'diner-rest') {
       const r = +element.dataset.r || 0;
-      DNUI.open = DNUI.open === r ? -1 : r;
+      dinerUi.open = dinerUi.open === r ? -1 : r;
       render();
       return;
     }
     if (action === 'diner-buy') {
-      const progress = dnProg(),
+      const progress = dinerProgress(),
         up = (progress.up = progress.up || {}),
         u = UPS.find(x => x[0] === element.dataset.u);
       if (!u) return;
@@ -156,12 +157,12 @@ const upCost = (lv, k) =>
       return;
     }
     if (action === 'diner-co' && game) {
-      coGo(game, null);
+      startCoop(game, null);
       return;
     }
-    if ((action === 'diner-go' || action === 'diner-lvl') && game && DNUI.pick) {
-      const lv = Math.max(0, Math.min(NLV - 1, +element.dataset.l || 0));
-      if (DNUI.pick === 'co') coGo(game, lv);
+    if ((action === 'diner-go' || action === 'diner-lvl') && game && dinerUi.pick) {
+      const lv = Math.max(0, Math.min(DINER_LEVELS - 1, +element.dataset.l || 0));
+      if (dinerUi.pick === 'co') startCoop(game, lv);
       else startRun({ mode: 'solo', role: 'host', lv, g: game });
       return;
     }
@@ -170,8 +171,8 @@ const upCost = (lv, k) =>
         mode = ARS.dn.mode;
       if (state && state.net) netStop(state);
       ARS = null;
-      DNUI.res = null;
-      DNUI.pick = mode;
+      dinerUi.res = null;
+      dinerUi.pick = mode;
       render();
       return;
     }

@@ -37,7 +37,7 @@ function band(ctx, W, s, sub, col) {
   T(ctx, s, W / 2, y + (sub ? 14 : h / 2 + 1), s.length > 18 ? 11 : 14, col || '#fff', 'center', '#000');
   if (sub) T(ctx, sub, W / 2, y + 31, 7, '#DDE8D0', 'center');
 }
-function blueBtn(ctx, B, s) {
+function blueButton(ctx, B, s) {
   ctx.fillStyle = '#fff';
   ctx.fillRect(B.x - B.w / 2 - 2, B.y - B.h / 2 - 2, B.w + 4, B.h + 4);
   ctx.fillStyle = '#2A62E8';
@@ -56,18 +56,26 @@ function dialog(ctx, width, q, b0, b1) {
   ctx.fillStyle = '#2A62E8';
   ctx.fillRect(width / 2 - bw / 2, BH * 0.42 - 12, bw, 24);
   T(ctx, q, width / 2, BH * 0.42, 7, '#fff', 'center');
-  if (b0) blueBtn(ctx, BTN(width, 0), b0);
-  if (b1) blueBtn(ctx, BTN(width, 1), b1);
+  if (b0) blueButton(ctx, qbButtonBox(width, 0), b0);
+  if (b1) blueButton(ctx, qbButtonBox(width, 1), b1);
 }
 function hud(ctx, state, W) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, 15);
   if (state.live) {
-    const [a, b] = hostPts(state),
+    const [a, b] = hostPoints(state),
       hn = state.persp ? state.M.op.name : state.M.my.name,
       gn = state.persp ? state.M.my.name : state.M.op.name;
     T(ctx, `${abbr(hn)} ${a}  ${abbr(gn)} ${b}`, 30, 8, 8, '#fff');
-  } else T(ctx, `${abbr(state.M.my.name)} ${myPts(state)}  ${abbr(state.M.op.name)} ${opPts(state)}`, 30, 8, 8, '#fff');
+  } else
+    T(
+      ctx,
+      `${abbr(state.M.my.name)} ${myPoints(state)}  ${abbr(state.M.op.name)} ${opPoints(state)}`,
+      30,
+      8,
+      8,
+      '#fff',
+    );
   if (
     state.live &&
     state.net &&
@@ -75,9 +83,9 @@ function hud(ctx, state, W) {
     (state.net.gone || (state.net.ot && performance.now() - state.net.ot > LiveLink.SILENT_MS))
   )
     box(ctx, `${String(nameOf(other(me))).toUpperCase()} LOST CONNECTION`, W / 2, 26, 7, '#FF8A8A');
-  const q = qtr(state);
-  T(ctx, `${q > 4 ? 'OT' : qn[q - 1] + ' Qtr'} ${mmss(state.clk)}`, W * 0.5 - 8, 8, 8, '#fff', 'center');
-  const px = PAUSE_X(W);
+  const q = quarterOf(state);
+  T(ctx, `${q > 4 ? 'OT' : qn[q - 1] + ' Qtr'} ${minutesText(state.clk)}`, W * 0.5 - 8, 8, 8, '#fff', 'center');
+  const px = pauseX(W);
   if (!state.live && !state.tv) {
     ctx.fillStyle = '#fff';
     ctx.fillRect(px - 4, 3, 3, 10);
@@ -86,7 +94,7 @@ function hud(ctx, state, W) {
   if (playLines(state))
     T(
       ctx,
-      `${vRole(state) === 'd' ? 'D · ' : ''}${qn[Math.min(3, state.down - 1)]} & ${togo(state)}`,
+      `${viewRole(state) === 'd' ? 'D · ' : ''}${qn[Math.min(3, state.down - 1)]} & ${yardsToGo(state)}`,
       W - 10,
       8,
       8,
@@ -94,8 +102,8 @@ function hud(ctx, state, W) {
       'right',
     );
   if (state.ph === 'cpu' || state.ph === 'toss' || (state.cpuRes && state.res)) return;
-  const nm =
-    vRole(state) === 'd' && state.uD && !state.kr
+  const nameHtml =
+    viewRole(state) === 'd' && state.uD && !state.kr
       ? `${state.uD.nm} [${state.uD.r}] · YOU`
       : state.kk
         ? `${state.ros.K.n} [K]`
@@ -112,9 +120,9 @@ function hud(ctx, state, W) {
   ctx.fillRect(10, BH - 11, 1, 1);
   ctx.fillRect(13, BH - 11, 1, 1);
   ctx.fillRect(10, BH - 8, 4, 1);
-  T(ctx, nm, 21, BH - 8, 7, '#111', 'left');
+  T(ctx, nameHtml, 21, BH - 8, 7, '#111', 'left');
 }
-function kickHud(ctx, state, width) {
+function drawKickMeter(ctx, state, width) {
   const kick = state.kk;
   if (!kick || state.res || state.ph !== 'kick' || kick.done) return;
   const meterWidth = 110,
@@ -135,7 +143,7 @@ function kickHud(ctx, state, width) {
     ctx.fillRect(bx + Math.round(meterWidth * p) - 1, by - 3, 3, 16);
   }
   const kr0 = kick.kind === 'ko' ? 'd' : 'o',
-    vr0 = vRole(state);
+    vr0 = viewRole(state);
   if (vr0 !== 'tv' && vr0 !== kr0) box(ctx, 'Their kick', width * 0.48, BH - 30, 7);
   else if (kick.st === 'aim') box(ctx, 'Tap to set direction', width * 0.48, BH - 30, 7);
   else if (kick.st === 'pow') box(ctx, 'Tap to set power', width * 0.48, BH - 30, 7);
@@ -168,29 +176,29 @@ Q.drawGame = function (context, state, t) {
     CUR.o = state.M.my.pal;
     CUR.d = state.M.op.pal;
   }
-  const role = vRole(state);
-  if (!WB) WB = document.createElement('canvas');
-  if (WB.width !== view.VW || WB.height !== view.VH) {
-    WB.width = view.VW;
-    WB.height = view.VH;
+  const role = viewRole(state);
+  if (!windowBuffer) windowBuffer = document.createElement('canvas');
+  if (windowBuffer.width !== view.VW || windowBuffer.height !== view.VH) {
+    windowBuffer.width = view.VW;
+    windowBuffer.height = view.VH;
   }
-  if (!FBUF) FBUF = document.createElement('canvas');
-  if (FBUF.width !== view.W || FBUF.height !== BH) {
-    FBUF.width = view.W;
-    FBUF.height = BH;
+  if (!fieldBuffer) fieldBuffer = document.createElement('canvas');
+  if (fieldBuffer.width !== view.W || fieldBuffer.height !== BH) {
+    fieldBuffer.width = view.W;
+    fieldBuffer.height = BH;
   }
-  const ctx = WB.getContext('2d');
+  const ctx = windowBuffer.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   world(ctx, state, t, view);
-  const pen = FBUF.getContext('2d');
+  const pen = fieldBuffer.getContext('2d');
   pen.imageSmoothingEnabled = false;
   pen.setTransform(1, 0, 0, 1, 0, 0);
-  pen.drawImage(WB, 0, 0, view.VW, view.VH, 0, 0, view.VW * view.z, view.VH * view.z);
-  wxDraw(pen, state, view.W, t);
+  pen.drawImage(windowBuffer, 0, 0, view.VW, view.VH, 0, 0, view.VW * view.z, view.VH * view.z);
+  drawWeather(pen, state, view.W, t);
   hud(pen, state, view.W);
   const width = view.W;
-  kickHud(pen, state, width);
+  drawKickMeter(pen, state, width);
 
   if (state.ph === 'intro') {
     pen.fillStyle = '#2B63D9';
@@ -241,9 +249,9 @@ Q.drawGame = function (context, state, t) {
     ln(width * 0.27, state.M.my.name, state.cfg.myRec, myOff, R0.DEF.s);
     ln(width * 0.73, opT.name, state.cfg.opRec, opT.off || 3, opT.def || 3);
     if (state.M.label) T(pen, state.M.label.toUpperCase(), width / 2, 90, 8, '#fff', 'center', '#123A9A');
-    const B = BTN(width, 1);
-    blueBtn(pen, B, 'PLAY  >');
-    blueBtn(pen, UB(width), 'UNIFORMS');
+    const B = qbButtonBox(width, 1);
+    blueButton(pen, B, 'PLAY  >');
+    blueButton(pen, undoBadge(width), 'UNIFORMS');
   }
   if (state.ph === 'toss' && state.toss) {
     const toss = state.toss;
@@ -272,7 +280,7 @@ Q.drawGame = function (context, state, t) {
       pen,
       width,
       state.live ? (role === 'o' ? 'YOU RECEIVE' : 'YOU KICK OFF') : 'GET READY!',
-      `${qtr(state) > 4 ? 'OVERTIME' : qn[qtr(state) - 1] + ' QUARTER'} · KICKOFF${(state.M.mode === 'h2h' || state.live) && state.M.last ? ' · ' + state.M.last : ''}`,
+      `${quarterOf(state) > 4 ? 'OVERTIME' : qn[quarterOf(state) - 1] + ' QUARTER'} · KICKOFF${(state.M.mode === 'h2h' || state.live) && state.M.last ? ' · ' + state.M.last : ''}`,
     );
   if (state.kr && state.knee && state.car && !state.car.go && state.t - state.knee < 1.3)
     box(pen, 'Tap to take a knee', width * 0.46, BH - 30, 7, '#FFE14A');
@@ -289,7 +297,7 @@ Q.drawGame = function (context, state, t) {
         state.kickNote || `${state.live ? state.M.my.name : state.M.op.name} ${state.live ? 'has' : 'have'} the ball`,
       );
     else {
-      box(pen, `${qn[Math.min(3, state.down - 1)]} & ${togo(state)}`, width * 0.46, BH * 0.76, 7);
+      box(pen, `${qn[Math.min(3, state.down - 1)]} & ${yardsToGo(state)}`, width * 0.46, BH * 0.76, 7);
       box(
         pen,
         state.plays < 3
@@ -315,7 +323,7 @@ Q.drawGame = function (context, state, t) {
         state.dlg === 'fg' ? 'FIELD GOAL' : 'PUNT',
       );
     else {
-      box(pen, `${qn[Math.min(3, state.down - 1)]} & ${togo(state)}`, width * 0.46, BH * 0.76, 7);
+      box(pen, `${qn[Math.min(3, state.down - 1)]} & ${yardsToGo(state)}`, width * 0.46, BH * 0.76, 7);
       if (state.plays < 2)
         box(
           pen,
@@ -368,11 +376,11 @@ Q.drawGame = function (context, state, t) {
     T(pen, head, x + textWidth / 2, y - 1, 6, '#fff', 'center', '#000');
     T(pen, state.pop.txt, x + textWidth / 2, y + 16, 6, '#fff', 'center');
   }
-  xtraDraw(pen, state, width, t);
+  drawPlayExtras(pen, state, width, t);
   attempt(() => {
-    qbIcoDraw(pen, state, width, t);
+    drawQbIcons(pen, state, width, t);
     qbFlash(pen, state, width);
-    qbSwDraw(pen, state, width);
+    drawQbSwitch(pen, state, width);
   });
   if (state.paused) {
     pen.fillStyle = 'rgba(0,0,0,.55)';
@@ -385,7 +393,7 @@ Q.drawGame = function (context, state, t) {
     context.translate(100, 0);
     context.rotate(Math.PI / 2);
   } else context.scale(geometry.k, geometry.k);
-  context.drawImage(FBUF, 0, 0, geometry.W, 100);
+  context.drawImage(fieldBuffer, 0, 0, geometry.W, 100);
   context.restore();
   context.imageSmoothingEnabled = true;
   const element = document.getElementById('archud');

@@ -1,6 +1,6 @@
 // the Lavi Games logo pill in the chosen colour
 (() => {
-  const LG = {
+  const LOGO_COLORS = {
     green: 'gi/8375f180772988.webp?v=1',
     blue: 'gi/7da6bc49a2ae4c.webp?v=1',
     red: 'gi/ee13b48c00073d.webp?v=1',
@@ -10,7 +10,7 @@
   let state = null;
   const up = () => {
     const t = root.dataset.ltheme;
-    const u = LG[t];
+    const u = LOGO_COLORS[t];
     if (!state) {
       state = document.createElement('style');
       state.id = 'theme-p3-logo';

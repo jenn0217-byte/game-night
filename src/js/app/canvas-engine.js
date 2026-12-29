@@ -1,11 +1,11 @@
 /* CANVAS ENGINE (shared by sports games) */
-const CV = { cur: null };
-function cvMount(game, spec) {
+const canvasGame = { cur: null };
+function mountCanvas(game, spec) {
   const host = document.getElementById('cv-host');
   if (!host) return;
-  let current = CV.cur;
+  let current = canvasGame.cur;
   if (!current || current.id !== game.id) {
-    cvDestroy();
+    closeCanvas();
     const canvas = document.createElement('canvas');
     canvas.className = 'gcv';
     current = {
@@ -19,7 +19,7 @@ function cvMount(game, spec) {
       alive: true,
       last: performance.now(),
     };
-    CV.cur = current;
+    canvasGame.cur = current;
     const toW = event => {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -74,17 +74,17 @@ function cvMount(game, spec) {
   current.canvas.style.height = ch + 'px';
   spec.sync(current, game);
 }
-function cvDestroy() {
-  const current = CV.cur;
+function closeCanvas() {
+  const current = canvasGame.cur;
   if (!current) return;
   current.alive = false;
   cancelAnimationFrame(current.raf);
   if (current.canvas.parentNode) current.canvas.parentNode.removeChild(current.canvas);
-  CV.cur = null;
+  canvasGame.cur = null;
 }
 window.addEventListener('resize', () => {
   const g = cur();
-  if (CV.cur && g && G[g.type] && G[g.type].cv) cvMount(g, G[g.type].cv);
+  if (canvasGame.cur && g && G[g.type] && G[g.type].cv) mountCanvas(g, G[g.type].cv);
 });
 function ballHit(a, pin, e) {
   const dx = pin.x - a.x,
@@ -142,7 +142,7 @@ function damp(o, k, c, h) {
     o.vy *= ns / distance;
   }
 }
-function rrect(ctx, x, y, w, h, r) {
+function roundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -159,7 +159,7 @@ function circ(ctx, x, y, r, fill) {
     ctx.fill();
   }
 }
-const PCOL = { p1: '#FF2D87', p2: '#1F6BFF' };
+const PLAYER_COLORS = { p1: '#FF2D87', p2: '#1F6BFF' };
 /* pink is her colour unless she picks another; everyone else starts with their seat's colour */
 function wantsPink(p) {
   try {
@@ -168,28 +168,28 @@ function wantsPink(p) {
     return p === 'p2';
   }
 }
-function gcIdx(p) {
+function gameColorIndex(p) {
   const char = (window.chars || {})[p] || {};
-  if (typeof char.gcol === 'number' && GCOLS[char.gcol]) return char.gcol;
+  if (typeof char.gcol === 'number' && GAME_COLORS[char.gcol]) return char.gcol;
   return wantsPink(p) || (p === 'p2' && !wantsPink('p1')) ? 0 : 1;
 }
-function gcApply() {
+function applyGameColor() {
   attempt(() => {
-    let a = gcIdx('p1'),
-      b = gcIdx('p2');
+    let a = gameColorIndex('p1'),
+      b = gameColorIndex('p2');
     if (a === b) {
       const kp = wantsPink('p2') ? 'p2' : wantsPink('p1') ? 'p1' : 'p1',
         ot = kp === 'p1' ? 'p2' : 'p1',
         alt = a === 1 ? 0 : 1;
-      const fb = GCOLS.findIndex((_, i) => i !== a && i === alt);
+      const fb = GAME_COLORS.findIndex((_, i) => i !== a && i === alt);
       if (ot === 'p1') a = fb;
       else b = fb;
     }
-    PCOL.p1 = GCOLS[a];
-    PCOL.p2 = GCOLS[b];
+    PLAYER_COLORS.p1 = GAME_COLORS[a];
+    PLAYER_COLORS.p2 = GAME_COLORS[b];
     const style = document.documentElement.style;
     for (const k of ['p1', 'p2']) {
-      const c = PCOL[k];
+      const c = PLAYER_COLORS[k];
       style.setProperty('--' + k + 'c', c);
       style.setProperty('--' + k, c);
       style.setProperty('--' + k + '-soft', `color-mix(in srgb,${c} 14%,var(--bg,#fff))`);
@@ -198,21 +198,21 @@ function gcApply() {
   });
 }
 /* colour is picked in the character maker and saved with the character */
-function gcEd(E) {
+function gameColorPicker(E) {
   const who = E.who,
     opponent = other(who),
-    cur = typeof E.d.gcol === 'number' && GCOLS[E.d.gcol] ? E.d.gcol : gcIdx(who),
-    th = gcIdx(opponent),
+    cur = typeof E.d.gcol === 'number' && GAME_COLORS[E.d.gcol] ? E.d.gcol : gameColorIndex(who),
+    th = gameColorIndex(opponent),
     on = String(nameOf(opponent) || '').trim(),
     oi = (on[0] || '?').toUpperCase();
   const h = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const sw = GCOLS.map((c, i) => {
+  const sw = GAME_COLORS.map((c, i) => {
     const sel = i === cur,
       t = i === th,
       lock = t;
-    return `<button type="button" class="gcesw${sel ? ' on' : ''}${lock ? ' tk' : ''}" style="--c:${c}" data-gced="${i}" aria-label="${GCOLN[i]}${t ? ', taken by ' + h(on) : ''}" aria-pressed="${sel}"${lock ? ' disabled' : ''}>${t ? `<i>${h(oi)}</i>` : ''}</button>`;
+    return `<button type="button" class="gcesw${sel ? ' on' : ''}${lock ? ' tk' : ''}" style="--c:${c}" data-gced="${i}" aria-label="${GAME_COLOR_NAMES[i]}${t ? ', taken by ' + h(on) : ''}" aria-pressed="${sel}"${lock ? ' disabled' : ''}>${t ? `<i>${h(oi)}</i>` : ''}</button>`;
   }).join('');
-  return `<div class="gced"><p class="chlbl">Your color</p><div class="gcesws">${sw}</div><p class="chnote">${GCOLN[cur]} shows on your pieces, scores and turns in every game. It stays until you change it here. ${h(on)} has ${GCOLN[th]}, so it is taken.</p></div>`;
+  return `<div class="gced"><p class="chlbl">Your color</p><div class="gcesws">${sw}</div><p class="chnote">${GAME_COLOR_NAMES[cur]} shows on your pieces, scores and turns in every game. It stays until you change it here. ${h(on)} has ${GAME_COLOR_NAMES[th]}, so it is taken.</p></div>`;
 }
 document.addEventListener(
   'click',
@@ -226,8 +226,9 @@ document.addEventListener(
     if (!editor || !editor.d) return;
     editor.hist.push(JSON.stringify(editor.d));
     {
-      const og = typeof editor.d.gcol === 'number' ? editor.d.gcol : gcIdx(editor.who);
-      if (editor.d.tc == null || editor.d.tc === GCTC[og]) editor.d.tc = GCTC[+target.dataset.gced];
+      const og = typeof editor.d.gcol === 'number' ? editor.d.gcol : gameColorIndex(editor.who);
+      if (editor.d.tc == null || editor.d.tc === GAME_COLOR_TOPS[og])
+        editor.d.tc = GAME_COLOR_TOPS[+target.dataset.gced];
     }
     editor.d.gcol = +target.dataset.gced;
     editor.dirty = true;
@@ -318,15 +319,15 @@ document.addEventListener(
   `;
   document.head.appendChild(style);
 })();
-function gcSet(...args) {
-  return throughSteps(gcSet, plainGcSet, args);
+function setGameColor(...args) {
+  return throughSteps(setGameColor, plainSetGameColor, args);
 }
-async function plainGcSet(v) {
+async function plainSetGameColor(v) {
   const p = me || 'p1';
   const cur = (window.chars || {})[p] || {};
-  const ft = cur.tc == null || cur.tc === GCTC[gcIdx(p)] ? { tc: GCTC[+v] } : {};
+  const ft = cur.tc == null || cur.tc === GAME_COLOR_TOPS[gameColorIndex(p)] ? { tc: GAME_COLOR_TOPS[+v] } : {};
   await withinTime(store.setChar(p, { ...cur, gcol: +v, ...ft }));
-  gcApply();
+  applyGameColor();
   render();
   attempt(() => renderModal());
 }

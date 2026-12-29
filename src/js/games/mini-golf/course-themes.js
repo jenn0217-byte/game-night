@@ -1,6 +1,6 @@
 /* Mini Golf: the colours of every course */
 /* themes: same holes and physics, different look. g.th = classic | halloween | space | jungle | circus */
-const mgShade = (hex, f) => {
+const golfShade = (hex, f) => {
   const n = parseInt(hex.slice(1), 16),
     r = n >> 16,
     g = (n >> 8) & 255,
@@ -8,13 +8,13 @@ const mgShade = (hex, f) => {
     m = v => Math.max(0, Math.min(255, Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f)));
   return `rgb(${m(r)},${m(g)},${m(b)})`;
 };
-const mgPolyPath = (ctx, players) => {
+const golfPolyPath = (ctx, players) => {
   ctx.beginPath();
   ctx.moveTo(players[0][0], players[0][1]);
   for (let i = 1; i < players.length; i++) ctx.lineTo(players[i][0], players[i][1]);
   ctx.closePath();
 };
-const mgBB = players => {
+const golfBounds = players => {
   let x0 = 1e9,
     y0 = 1e9,
     x1 = -1e9,
@@ -27,16 +27,16 @@ const mgBB = players => {
   });
   return [x0, y0, x1, y1];
 };
-const mgCen = players => [
+const golfCenter = players => [
   players.reduce((a, p) => a + p[0], 0) / players.length,
   players.reduce((a, p) => a + p[1], 0) / players.length,
 ];
 /* small seeded random so every phone draws the same decorations */
-const mgRand = seed => {
+const golfRandom = seed => {
   let s = seed * 9301 + 49297;
   return () => (s = (s * 9301 + 49297) % 233280) / 233280;
 };
-const MGTH = {
+const GOLF_THEMES = {
   classic: { name: 'Classic', flag: '#E8141B' },
   halloween: {
     name: 'Halloween',
@@ -59,10 +59,10 @@ const MGTH = {
       const players = o.P;
       if (players.length === 3) {
         // candy corn: yellow base, orange middle, white tip
-        const [x0, y0, x1, y1] = mgBB(players),
+        const [x0, y0, x1, y1] = golfBounds(players),
           h = y1 - y0;
         ctx.save();
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.clip();
         ctx.fillStyle = '#FFD23F';
         ctx.fillRect(x0, y0, x1 - x0, h);
@@ -74,7 +74,7 @@ const MGTH = {
       } else {
         // dark wood crate with an X
         ctx.save();
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.fillStyle = '#5A3A22';
         ctx.fill();
         ctx.clip();
@@ -88,7 +88,7 @@ const MGTH = {
         ctx.stroke();
         ctx.strokeStyle = '#2E1C10';
         ctx.lineWidth = 0.06;
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.stroke();
         ctx.restore();
       }
@@ -97,7 +97,7 @@ const MGTH = {
       // a bone
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#F1ECDD';
-      ctx.lineWidth = MG.STK * 2;
+      ctx.lineWidth = GOLF_PHYSICS.STK * 2;
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
@@ -105,10 +105,10 @@ const MGTH = {
       const dx = b[0] - a[0],
         dy = b[1] - a[1],
         distance = Math.hypot(dx, dy) || 1,
-        nx = (-dy / distance) * MG.STK * 0.9,
-        ny = (dx / distance) * MG.STK * 0.9;
+        nx = (-dy / distance) * GOLF_PHYSICS.STK * 0.9,
+        ny = (dx / distance) * GOLF_PHYSICS.STK * 0.9;
       for (const p of [a, b])
-        for (const sg of [-1, 1]) circ(ctx, p[0] + nx * sg, p[1] + ny * sg, MG.STK * 1.15, '#F1ECDD');
+        for (const sg of [-1, 1]) circ(ctx, p[0] + nx * sg, p[1] + ny * sg, GOLF_PHYSICS.STK * 1.15, '#F1ECDD');
     },
     circ(ctx, circle) {
       // pumpkin, carved
@@ -239,12 +239,12 @@ const MGTH = {
       if (players.length === 3) {
         // asteroid shard
         ctx.save();
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.fillStyle = '#8C909C';
         ctx.fill();
         ctx.clip();
-        const [cx, cy] = mgCen(players);
-        const R = mgRand(Math.round(cx * 97 + cy * 31));
+        const [cx, cy] = golfCenter(players);
+        const R = golfRandom(Math.round(cx * 97 + cy * 31));
         for (let i = 0; i < 4; i++) {
           ctx.fillStyle = 'rgba(60,62,72,.55)';
           ctx.beginPath();
@@ -255,11 +255,11 @@ const MGTH = {
       } else {
         // steel crate with rivets
         ctx.save();
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.fillStyle = '#9AA6B8';
         ctx.fill();
         ctx.clip();
-        const [cx, cy] = mgCen(players);
+        const [cx, cy] = golfCenter(players);
         ctx.strokeStyle = '#6E7A8E';
         ctx.lineWidth = 0.04;
         ctx.beginPath();
@@ -279,16 +279,16 @@ const MGTH = {
       // red laser
       ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(255,60,90,.35)';
-      ctx.lineWidth = MG.STK * 4.2;
+      ctx.lineWidth = GOLF_PHYSICS.STK * 4.2;
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
       ctx.stroke();
       ctx.strokeStyle = '#FF4D6D';
-      ctx.lineWidth = MG.STK * 2;
+      ctx.lineWidth = GOLF_PHYSICS.STK * 2;
       ctx.stroke();
       ctx.strokeStyle = '#FFD6DE';
-      ctx.lineWidth = MG.STK * 0.7;
+      ctx.lineWidth = GOLF_PHYSICS.STK * 0.7;
       ctx.stroke();
     },
     circ(ctx, circle) {
@@ -423,15 +423,15 @@ const MGTH = {
       if (players.length === 3) {
         // mossy rock
         ctx.save();
-        mgPolyPath(ctx, players);
-        const [x0, y0, x1, y1] = mgBB(players),
+        golfPolyPath(ctx, players);
+        const [x0, y0, x1, y1] = golfBounds(players),
           gradient = ctx.createLinearGradient(x0, y0, x1, y1);
         gradient.addColorStop(0, '#A29C8C');
         gradient.addColorStop(1, '#6C675A');
         ctx.fillStyle = gradient;
         ctx.fill();
         ctx.clip();
-        const [cx, cy] = mgCen(players);
+        const [cx, cy] = golfCenter(players);
         ctx.fillStyle = 'rgba(70,130,40,.6)';
         ctx.beginPath();
         ctx.ellipse(cx - 0.05, cy - 0.08, 0.12, 0.06, 0.4, 0, 7);
@@ -440,11 +440,11 @@ const MGTH = {
       } else {
         // wooden crate
         ctx.save();
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.fillStyle = '#B07A3E';
         ctx.fill();
         ctx.clip();
-        const [cx, cy] = mgCen(players);
+        const [cx, cy] = golfCenter(players);
         ctx.strokeStyle = 'rgba(90,50,15,.6)';
         ctx.lineWidth = 0.025;
         for (const f of [-0.33, 0, 0.33]) {
@@ -464,7 +464,7 @@ const MGTH = {
         }
         ctx.strokeStyle = '#6A4218';
         ctx.lineWidth = 0.06;
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.stroke();
         ctx.restore();
       }
@@ -472,13 +472,13 @@ const MGTH = {
     stick(ctx, a, b) {
       /* log */ ctx.lineCap = 'round';
       ctx.strokeStyle = '#6E4421';
-      ctx.lineWidth = MG.STK * 2.2;
+      ctx.lineWidth = GOLF_PHYSICS.STK * 2.2;
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
       ctx.stroke();
       ctx.strokeStyle = 'rgba(220,170,110,.6)';
-      ctx.lineWidth = MG.STK * 0.6;
+      ctx.lineWidth = GOLF_PHYSICS.STK * 0.6;
       ctx.stroke();
     },
     circ(ctx, circle) {
@@ -570,28 +570,28 @@ const MGTH = {
       if (players.length === 3) {
         // striped pennant
         ctx.save();
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.fillStyle = '#FFD23F';
         ctx.fill();
         ctx.clip();
-        const [x0, y0, x1, y1] = mgBB(players);
+        const [x0, y0, x1, y1] = golfBounds(players);
         ctx.fillStyle = '#2F6BD8';
         for (let x = x0 - 1; x < x1; x += 0.16) ctx.fillRect(x, y0, 0.08, y1 - y0);
         ctx.restore();
         ctx.strokeStyle = '#B8121E';
         ctx.lineWidth = 0.03;
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.stroke();
       } else {
         // blue podium with a star
         ctx.save();
-        mgPolyPath(ctx, players);
+        golfPolyPath(ctx, players);
         ctx.fillStyle = '#2F6BD8';
         ctx.fill();
         ctx.strokeStyle = '#FFD23F';
         ctx.lineWidth = 0.05;
         ctx.stroke();
-        const [cx, cy] = mgCen(players),
+        const [cx, cy] = golfCenter(players),
           r = Math.hypot(players[0][0] - cx, players[0][1] - cy) * 0.45;
         ctx.fillStyle = '#FFD23F';
         ctx.beginPath();
@@ -609,7 +609,7 @@ const MGTH = {
       // candy-striped pole
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = MG.STK * 2;
+      ctx.lineWidth = GOLF_PHYSICS.STK * 2;
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
@@ -706,7 +706,7 @@ function softPlaces(ctx, random, wide, high, count, repeats) {
       }
   }
 }
-Object.assign(MGTH.classic, {
+Object.assign(GOLF_THEMES.classic, {
   turf: '#3fb23c',
   seam: 'rgba(255,255,255,.045)',
   wall: '#fffdf7',

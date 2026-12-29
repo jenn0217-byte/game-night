@@ -666,7 +666,7 @@ if (N) {
       ctx.beginPath();
       ctx.roundRect(24, y - 5, 52, 10, 5);
       ctx.fill();
-      arcTxt(ctx, 'Swipe to start', 50, y + 0.2, 4.2, '#fff');
+      arcadeText(ctx, 'Swipe to start', 50, y + 0.2, 4.2, '#fff');
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1;
       ctx.lineCap = 'round';

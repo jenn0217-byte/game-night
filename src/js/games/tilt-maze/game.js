@@ -25,16 +25,16 @@ window.tiltPhysics =
   const toMeters = 0.1,
     K = 620,
     DEAD = 1.5,
-    MAXD = 32,
-    VMAX = 170;
+    MAX_TILT = 32,
+    MAX_ROLL_SPEED = 170;
   const needAsk = () =>
-    !(TM0.ev && performance.now() - TM0.last < 1500) &&
+    !(tiltSeen.ev && performance.now() - tiltSeen.last < 1500) &&
     typeof window.DeviceOrientationEvent !== 'undefined' &&
     typeof DeviceOrientationEvent.requestPermission === 'function';
-  const TM0 = { ev: 0, last: 0 };
-  const tiltNow = (window.TiltState = Object.assign(TM0, { b: null, g: null }));
+  const tiltSeen = { ev: 0, last: 0 };
+  const tiltNow = (window.TiltState = Object.assign(tiltSeen, { b: null, g: null }));
   tiltNow.perm = needAsk() ? 'unknown' : 'na';
-  function onOri(e) {
+  function onTiltReading(e) {
     if (e.beta == null && e.gamma == null) return;
     tiltNow.ev++;
     tiltNow.last = performance.now();
@@ -42,8 +42,8 @@ window.tiltPhysics =
     tiltNow.g = e.gamma || 0;
   }
   function listen() {
-    window.removeEventListener('deviceorientation', onOri);
-    window.addEventListener('deviceorientation', onOri);
+    window.removeEventListener('deviceorientation', onTiltReading);
+    window.addEventListener('deviceorientation', onTiltReading);
   }
   listen();
   /* must run synchronously inside a click/touchend: iOS shows its Allow / Don't Allow box */
@@ -121,7 +121,7 @@ window.tiltPhysics =
   const acc = d => {
     const s = Math.sign(d),
       m = Math.max(0, Math.abs(d) - DEAD);
-    return s * K * Math.sin((Math.min(MAXD, m) * Math.PI) / 180);
+    return s * K * Math.sin((Math.min(MAX_TILT, m) * Math.PI) / 180);
   };
 
   function build(state) {
@@ -280,7 +280,7 @@ window.tiltPhysics =
   };
   tilt.hud = state =>
     state.go ? `${Math.min(3, (state.thm || 0) + 1)}/3  ${Math.max(0, 60 - Math.floor(state.lt))}s` : '3 mazes';
-  const iOS =
+  const isApple =
     /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function mode(state) {
     if (state.go) return state.mode;
@@ -302,7 +302,7 @@ window.tiltPhysics =
     attempt(() => sharedAudio());
     arcPop(state, 'GO!', 50, state.H * 0.42, '#FFD60A', true);
   }
-  const inR = (p, r) => r && p.x >= r[0] && p.x <= r[0] + r[2] && p.y >= r[1] && p.y <= r[1] + r[3];
+  const isInBox = (p, r) => r && p.x >= r[0] && p.x <= r[0] + r[2] && p.y >= r[1] && p.y <= r[1] + r[3];
   /* in-game buttons are drawn on the canvas; a real click (not pointerdown) so iOS lets us ask */
   document.addEventListener('click', event => {
     if (!ARS || ARS.key !== 'tilt' || !ARS.S || event.target.id !== 'arccv') return;
@@ -314,7 +314,7 @@ window.tiltPhysics =
         y: ((event.clientY - rect.top) / rect.height) * ARS.H,
       };
     if (state.go) {
-      if (state.mode === 'tilt' && inR(point, state.btRe)) {
+      if (state.mode === 'tilt' && isInBox(point, state.btRe)) {
         state.cb = tiltNow.b;
         state.cg = tiltNow.g;
         arcPop(state, 'LEVEL', 50, state.H * 0.42, '#fff');
@@ -324,24 +324,24 @@ window.tiltPhysics =
     }
     const modeNow = mode(state);
     if (modeNow === 'ask') {
-      if (inR(point, state.btA)) {
+      if (isInBox(point, state.btA)) {
         ask(res => {
           state.mode0 = performance.now();
         });
-      } else if (inR(point, state.btB)) startPlay(state, 'finger');
+      } else if (isInBox(point, state.btB)) startPlay(state, 'finger');
       return;
     }
     if (modeNow === 'ready') {
-      if (inR(point, state.btB)) startPlay(state, 'finger');
+      if (isInBox(point, state.btB)) startPlay(state, 'finger');
       else startPlay(state, 'tilt');
       return;
     }
     if (modeNow === 'nofeel' || modeNow === 'look') {
-      if (modeNow === 'nofeel' || inR(point, state.btB)) startPlay(state, 'finger');
+      if (modeNow === 'nofeel' || isInBox(point, state.btB)) startPlay(state, 'finger');
     }
   });
   tilt.down = function (state, p) {
-    if (state.go && state.mode === 'finger' && !inR(p, state.btRe)) state.drag = p;
+    if (state.go && state.mode === 'finger' && !isInBox(p, state.btRe)) state.drag = p;
   };
   tilt.move = function (state, p) {
     if (state.drag) state.drag = p;
@@ -391,8 +391,8 @@ window.tiltPhysics =
     }
     const linearVelocity = state.pb.getLinearVelocity(),
       speed = Math.hypot(linearVelocity.x, linearVelocity.y) / toMeters;
-    if (speed > VMAX) {
-      const k = VMAX / speed;
+    if (speed > MAX_ROLL_SPEED) {
+      const k = MAX_ROLL_SPEED / speed;
       state.pb.setLinearVelocity(planck.Vec2(linearVelocity.x * k, linearVelocity.y * k));
     }
     const position = state.pb.getPosition();
@@ -458,7 +458,7 @@ window.tiltPhysics =
       arcPop(state, 'TIME!', 50, state.H * 0.4, '#fff', true);
     }
   };
-  function roundRect(ctx, x, y, w, h, r) {
+  function roundRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -468,10 +468,10 @@ window.tiltPhysics =
     ctx.closePath();
   }
   function btn(ctx, r, txt, main) {
-    roundRect(ctx, r[0], r[1], r[2], r[3], r[3] / 2);
+    roundRectPath(ctx, r[0], r[1], r[2], r[3], r[3] / 2);
     ctx.fillStyle = main ? '#2A2D3A' : '#FFE3EE';
     ctx.fill();
-    ctx.font = mgFont(3.6, 800);
+    ctx.font = golfFont(3.6, 800);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = main ? '#fff' : '#2A2D3A';
@@ -481,7 +481,7 @@ window.tiltPhysics =
    * Tilt Maze: garden, beach and starry night mazes with raised walls, the player inside a clear
    * ball, stars in the dead ends, holes that send you back
    */
-  const T79 = [
+  const TILT_THEMES = [
     {
       n: 'Garden',
       s: 'Grab the stars on the way',
@@ -928,7 +928,7 @@ window.tiltPhysics =
   }
   /* the player looks out of a clear ball that rolls around them */
   function ball79(ctx, state, x, y, r, t, mood, rot) {
-    const col = (typeof PCOL !== 'undefined' && PCOL[me]) || '#FF2D87',
+    const col = (typeof PLAYER_COLORS !== 'undefined' && PLAYER_COLORS[me]) || '#FF2D87',
       ball = state.b;
     ctx.save();
     ctx.beginPath();
@@ -995,7 +995,7 @@ window.tiltPhysics =
     const maze = state.mz,
       cellSize = maze.cs,
       bw = 2.5,
-      wood = T79[state.thm || 0],
+      wood = TILT_THEMES[state.thm || 0],
       by = maze.oy,
       bh = maze.R * cellSize,
       now = performance.now();
@@ -1113,7 +1113,7 @@ window.tiltPhysics =
     const bk = (now - (state.back || 0)) / 300;
     if (bk < 1) r *= 0.4 + 0.6 * bk + Math.sin(bk * Math.PI) * 0.18;
     const speed = Math.hypot(ball.vx || 0, ball.vy || 0),
-      col = (typeof PCOL !== 'undefined' && PCOL[me]) || '#FF2D87';
+      col = (typeof PLAYER_COLORS !== 'undefined' && PLAYER_COLORS[me]) || '#FF2D87';
     if (!gone && state.go && !state.sink && !state.fall) {
       const Q = state.trl || (state.trl = []);
       Q.push([ball.x, ball.y]);
@@ -1232,13 +1232,13 @@ window.tiltPhysics =
       ctx.fillRect(0, 0, 100, state.H);
       ctx.translate(50, cy);
       ctx.scale(z, z);
-      roundRect(ctx, -36, -31, 72, 62, 7);
+      roundRectPath(ctx, -36, -31, 72, 62, 7);
       ctx.fillStyle = 'rgba(30,10,50,.25)';
       ctx.save();
       ctx.translate(0, 1.4);
       ctx.fill();
       ctx.restore();
-      roundRect(ctx, -36, -31, 72, 62, 7);
+      roundRectPath(ctx, -36, -31, 72, 62, 7);
       ctx.fillStyle = '#fff';
       ctx.fill();
       ctx.save();
@@ -1254,7 +1254,7 @@ window.tiltPhysics =
           ctx.globalAlpha = zoomIn;
         }
       }
-      ctx.font = mgFont(6, 800);
+      ctx.font = golfFont(6, 800);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#2A2D3A';
@@ -1266,15 +1266,15 @@ window.tiltPhysics =
       ctx.save();
       ctx.globalAlpha = Math.max(0, u);
       const y = state.H * 0.42;
-      roundRect(ctx, 8, y - 11, 84, 22, 8);
+      roundRectPath(ctx, 8, y - 11, 84, 22, 8);
       ctx.fillStyle = '#fff';
       ctx.fill();
-      ctx.font = mgFont(7.4, 800);
+      ctx.font = golfFont(7.4, 800);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FF2D87';
       ctx.fillText(wood.n, 50, y - 3);
-      ctx.font = mgFont(4.1, 700);
+      ctx.font = golfFont(4.1, 700);
       ctx.fillStyle = '#4A4E60';
       ctx.fillText(wood.s, 50, y + 5);
       ctx.restore();
@@ -1293,33 +1293,33 @@ window.tiltPhysics =
     if (state.go && 60 - state.lt < 10 && !state.over && !state.nxt) {
       const n = Math.max(0, Math.ceil(60 - state.lt));
       ctx.globalAlpha = 0.5 + 0.4 * Math.abs(Math.sin(t / 250));
-      arcTxt(ctx, String(n), 50, state.H * 0.45, 16, '#FF2D87');
+      arcadeText(ctx, String(n), 50, state.H * 0.45, 16, '#FF2D87');
       ctx.globalAlpha = 1;
     }
     if (state.go && state.mode === 'tilt') {
       state.btRe = [34, yb, 32, 6.6];
       btn(ctx, state.btRe, 'Re-level', false);
     } else if (state.go && !state.thm && state.lt < 7 && !state.nxt)
-      arcTxt(ctx, 'Drag where the ball should roll', 62, yb + 3.2, 4, '#fff');
+      arcadeText(ctx, 'Drag where the ball should roll', 62, yb + 3.2, 4, '#fff');
     if (!state.go) {
       const modeNow = mode(state);
       ctx.fillStyle = 'rgba(30,16,50,.42)';
       ctx.fillRect(0, 0, 100, state.H);
       const py = state.H * 0.28;
       ctx.fillStyle = 'rgba(40,20,50,.25)';
-      roundRect(ctx, 6, py + 1.4, 88, 54, 7);
+      roundRectPath(ctx, 6, py + 1.4, 88, 54, 7);
       ctx.fill();
-      roundRect(ctx, 6, py, 88, 54, 7);
+      roundRectPath(ctx, 6, py, 88, 54, 7);
       ctx.fillStyle = '#fff';
       ctx.fill();
       const sway = Math.sin(t / 380);
       ctx.save();
       ctx.translate(50, py + 12.5);
       ctx.rotate(sway * 0.3);
-      roundRect(ctx, -13, -9, 26, 18, 2.4);
+      roundRectPath(ctx, -13, -9, 26, 18, 2.4);
       ctx.fillStyle = '#2A2D3A';
       ctx.fill();
-      roundRect(ctx, -11.6, -7.6, 23.2, 15.2, 1.4);
+      roundRectPath(ctx, -11.6, -7.6, 23.2, 15.2, 1.4);
       ctx.fillStyle = '#FFE3EE';
       ctx.fill();
       ball79(
@@ -1336,7 +1336,7 @@ window.tiltPhysics =
       state.btA = null;
       state.btB = null;
       const textLine = (s, y, z, k) => {
-        ctx.font = mgFont(z, k ? 800 : 600);
+        ctx.font = golfFont(z, k ? 800 : 600);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = k ? '#2A2D3A' : '#4A4E60';
@@ -1366,7 +1366,7 @@ window.tiltPhysics =
         state.btB = fingerButton;
         btn(ctx, fingerButton, 'Use my finger instead', false);
       } else {
-        const off = tiltNow.perm === 'denied' && iOS;
+        const off = tiltNow.perm === 'denied' && isApple;
         textLine(off ? 'Tilt is turned off' : 'Drag to roll the ball', 26.4, 4.8, 1);
         textLine(off ? 'Close the app, open it, tap Allow.' : 'It rolls toward your finger.', 31.8, 3.7);
         state.btA = tiltButton;

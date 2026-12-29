@@ -3,14 +3,14 @@
 /* skill goes down again after a loss, a Diamond stays */
 const wasPro = k =>
   (window.PlayerStats.compute().hist[k] || []).some(
-    e => e.t >= ALL_GAMES_SINCE && ((e.n >= RATE_N && e.after >= PRO) || (e.n > RATE_N && e.before >= PRO)),
+    e => e.t >= ALL_GAMES_SINCE && ((e.n >= RATED_AFTER && e.after >= PRO) || (e.n > RATED_AFTER && e.before >= PRO)),
   );
 /* "The Whole Collection" is about these 80 games, so a new game never takes it away again */
 const WHOLE =
   'clue race life trail slides battle who mtrain tanks knock paint paintrush simon dg bb pong hockey rps bubble ice surgeon bingo pinball diner dance rock stack snake hopper roadhop piano flick skee tilt gin memory fish derby qb soccer kart tennis boxing cornhole pool golf bowl hoops cup archery ws xword hang wordle mancala ttt uttt dots c4 tvparty headsup witty bluff trivia judges madlibs codenames tvdance tvlaser cats tvadv jigsaw spooky tvdarts retrobowl mystery ornament chimney snowman sled'.split(
     ' ',
   );
-const TRO = [
+const TROPHIES = [
   ['b', '🥉', 'Bronze', 'Win 1 game', p => p.w >= 1],
   ['s', '🥈', 'Silver', 'Win 10 games', p => p.w >= 10],
   ['g', '🥇', 'Gold', 'Win 25 games', p => p.w >= 25],
@@ -62,9 +62,9 @@ function trophies() {
     const p0 = stats.per[k],
       p = { ...p0, w: Math.max(p0.w, ...sameCups.map(wins => wins[k] || 0)) };
     // the game's own row counts its TV and vs Bot wins too
-    const got = TRO.map(t => !!t[4](p, k));
+    const got = TROPHIES.map(t => !!t[4](p, k));
     n += got.filter(Boolean).length;
-    games.push({ type: k, title: gTitle(k), icon: icon(k), w: p.w, n: p.n, got });
+    games.push({ type: k, title: gameTitleOf(k), icon: icon(k), w: p.w, n: p.n, got });
   }
   games.sort((a, b) => b.got.filter(Boolean).length - a.got.filter(Boolean).length || b.w - a.w);
   let L = 1;
@@ -78,9 +78,9 @@ function trophies() {
     ['lv50', '👑', 'Level 50 Crown', 'Reach level 50', L >= 50 ? 1 : 0],
   ].map(a => ({ id: a[0], ic: a[1], t: a[2], d: a[3], n: a[4] }));
   arc.forEach(a => (n += a.n));
-  return { games, arc, n, TRO };
+  return { games, arc, n, TRO: TROPHIES };
 }
-function achCalc() {
+function countAchievements() {
   const playerStats = window.PlayerStats;
   if (!playerStats) return null;
   const stats = playerStats.compute();
@@ -111,7 +111,7 @@ function achCalc() {
     nightsWonInRow: 0,
     tro: 0,
     catW: 0,
-    catN: CATF.length,
+    catN: CATEGORY_GAMES.length,
     days: 0,
     achN: 0,
     L: 1,
@@ -131,14 +131,14 @@ function achCalc() {
     const tr = trophies();
     x.tro = tr ? tr.n : 0;
     attempt(() => (x.L = playerStats.level().L || 1));
-    const FW = famW(stats);
-    x.catW = CATF.filter(cf => cf[1].some(k => FW[k] > 0)).length;
+    const FW = winsByFamily(stats);
+    x.catW = CATEGORY_GAMES.filter(cf => cf[1].some(k => FW[k] > 0)).length;
     x.days = new Set(stats.ev.filter(e => e.t).map(e => dayNo(e.t))).size;
   }
   try {
     // only the games people can find in the list; a game counts on the phone, on the TV or against the computer
     const played = new Set(stats.ev.map(e => fam(e.type).replace(/^tv-(tvdg$)?/, (_, dg) => (dg ? 'dg' : '')))),
-      now = m5All(),
+      now = allGroupGames(),
       list = WHOLE.filter(k => now.includes(k));
     x.all = list.length;
     x.tried = list.filter(k => played.has(k)).length;

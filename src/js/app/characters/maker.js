@@ -15,7 +15,7 @@ const seas = c => {
   });
   return c;
 };
-const mini = (p, mood) => svgBustImg(seas(get(p)), mood || '');
+const mini = (p, mood) => bustPictureSvg(seas(get(p)), mood || '');
 const full = (p, mood) => svgFull(seas(get(p)), mood || 'happy');
 const E = { who: 'p1', d: null, tab: 'hair', mood: 'happy', hist: [], dirty: false, drag: false, snap: '' };
 function open(p) {
@@ -34,7 +34,7 @@ function setv(k, v) {
   repaint();
 }
 function panel() {
-  const preview = mkView(E.d),
+  const preview = makerView(E.d),
     t = TABS[E.tab];
   let h = '';
   for (const part of t.parts) {
@@ -52,7 +52,7 @@ function panel() {
           q.hacc = 0;
           q.ear = 0;
         }
-        const inner = part.none === i ? `<span class="chnone">None</span>` : svgHead(q, '', tileVB(part, preview));
+        const inner = part.none === i ? `<span class="chnone">None</span>` : svgHead(q, '', tileView(part, preview));
         h += `<button type="button" class="chtile ${preview[part.k] === i ? 'on' : ''}${lk ? ' chlk' : ''}" ${lk ? 'data-gnshop="1"' : `data-chk="${part.k}" data-chv="${i}"`} aria-label="${part.n}: ${nm2}${lk ? ', in the Shop' : ''}">${inner}${lk ? '<i class="chlkb" aria-hidden="true"><svg class="ppic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i>' : ''}</button>`;
       });
       h += '</div></div>';
@@ -117,17 +117,16 @@ function panel() {
           .join('') +
         '</div></div>';
     }
-    if (part.gcolpick) h += gcEd(E);
+    if (part.gcolpick) h += gameColorPicker(E);
     if (part.note) h += `<p class="chnote">${part.note}</p>`;
   }
   return h;
 }
 function stage0() {
   const fz = /^(face|eyes|brows|nose|mouth|extras)$/.test(E.tab);
-  return (fz ? svgHead(mkView(E.d), E.mood === 'happy' ? '' : E.mood, '16 6 168 190') : svgFull(E.d, E.mood)).replace(
-    '<svg ',
-    `<svg class="chbig chm-${E.mood}${fz ? ' chzoom' : ''}" `,
-  );
+  return (
+    fz ? svgHead(makerView(E.d), E.mood === 'happy' ? '' : E.mood, '16 6 168 190') : svgFull(E.d, E.mood)
+  ).replace('<svg ', `<svg class="chbig chm-${E.mood}${fz ? ' chzoom' : ''}" `);
 }
 function repaint() {
   const element = document.getElementById('chx');
@@ -155,9 +154,9 @@ function repaint() {
     if (E.dirty) box.textContent = 'Save';
   }
 }
-const MK = { tab: null, hold: null, ptr: new Map(), g: null, raf: 0, ideas: null };
+const makerUi = { tab: null, hold: null, ptr: new Map(), g: null, raf: 0, ideas: null };
 /* which saved field each control moves, per tab. L = left of the face (position), R = right (shape) */
-const MKP = {
+const MAKER_PADS = {
   extras: { L: ['gy'], R: ['gs'] },
   eyes: { L: ['ey', 'eg'], R: ['es', 'ew', 'et'] },
   brows: { L: ['by', 'bg'], R: ['bs', 'bw', 'bt'] },
@@ -166,7 +165,7 @@ const MKP = {
   face: { L: [], R: ['fw'] },
   outfit: { L: [], R: ['h', 'b'] },
 };
-const MKD = {
+const MAKER_DRAGS = {
   face: { s: 'fw' },
   outfit: { y: 'h', yf: -0.0016, s: 'b' },
   extras: { y: 'gy', s: 'gs' },
@@ -175,7 +174,7 @@ const MKD = {
   nose: { y: 'ny', s: 'ns' },
   mouth: { y: 'my', s: 'ms' },
 };
-const MKN = {
+const MAKER_WORDS = {
   extras: 'glasses',
   eyes: 'eyes',
   brows: 'eyebrows',
@@ -184,32 +183,32 @@ const MKN = {
   face: 'face',
   outfit: 'body',
 };
-const IC = (d, w) =>
+const lineIcon = (d, w) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w || 2.4}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ARW = {
-  up: IC('<path d="M12 19V5M6 11l6-6 6 6"/>'),
-  down: IC('<path d="M12 5v14M6 13l6 6 6-6"/>'),
-  in: IC('<path d="M2 12h7M6 8.5 9.5 12 6 15.5M22 12h-7M18 8.5 14.5 12 18 15.5"/>'),
-  out: IC('<path d="M9.5 12H2M5.5 8.5 2 12l3.5 3.5M14.5 12H22M18.5 8.5 22 12l-3.5 3.5"/>'),
-  sm: IC('<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12h9"/>'),
-  bg: IC('<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12h9M12 7.5v9"/>'),
-  thin: IC(
+const ARROW_ICONS = {
+  up: lineIcon('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  down: lineIcon('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  in: lineIcon('<path d="M2 12h7M6 8.5 9.5 12 6 15.5M22 12h-7M18 8.5 14.5 12 18 15.5"/>'),
+  out: lineIcon('<path d="M9.5 12H2M5.5 8.5 2 12l3.5 3.5M14.5 12H22M18.5 8.5 22 12l-3.5 3.5"/>'),
+  sm: lineIcon('<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12h9"/>'),
+  bg: lineIcon('<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12h9M12 7.5v9"/>'),
+  thin: lineIcon(
     '<ellipse cx="12" cy="12" rx="3.2" ry="7"/><path d="M2 12h4M4.5 10l1.8 2-1.8 2M22 12h-4M19.5 10l-1.8 2 1.8 2"/>',
     2,
   ),
-  wide: IC(
+  wide: lineIcon(
     '<ellipse cx="12" cy="12" rx="6" ry="5"/><path d="M5 12H1.5M3.2 10 1.4 12l1.8 2M19 12h3.5M20.8 10l1.8 2-1.8 2"/>',
     2,
   ),
-  tl: IC('<path d="M5 13a7 7 0 1 0 2.2-6.2"/><path d="M6.6 2.8v4.4H11"/>'),
-  tr: IC('<path d="M19 13a7 7 0 1 1-2.2-6.2"/><path d="M17.4 2.8v4.4H13"/>'),
-  lthin: IC('<path d="M4 12h16"/>', 1.6),
-  lthick: IC('<path d="M5 12h14"/>', 6),
-  short: IC('<rect x="7.5" y="10" width="9" height="9" rx="3"/><path d="M4 21h16"/>'),
-  reset: IC('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v4.5h4.5"/>'),
-  tall: IC('<rect x="8.5" y="3" width="7" height="16" rx="3"/><path d="M4 21h16"/>'),
+  tl: lineIcon('<path d="M5 13a7 7 0 1 0 2.2-6.2"/><path d="M6.6 2.8v4.4H11"/>'),
+  tr: lineIcon('<path d="M19 13a7 7 0 1 1-2.2-6.2"/><path d="M17.4 2.8v4.4H13"/>'),
+  lthin: lineIcon('<path d="M4 12h16"/>', 1.6),
+  lthick: lineIcon('<path d="M5 12h14"/>', 6),
+  short: lineIcon('<rect x="7.5" y="10" width="9" height="9" rx="3"/><path d="M4 21h16"/>'),
+  reset: lineIcon('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v4.5h4.5"/>'),
+  tall: lineIcon('<rect x="8.5" y="3" width="7" height="16" rx="3"/><path d="M4 21h16"/>'),
 };
-const MKI = {
+const MAKER_PAD_ICONS = {
   ey: ['up', 'down'],
   by: ['up', 'down'],
   ny: ['up', 'down'],
@@ -231,13 +230,13 @@ const MKI = {
   bt: ['tl', 'tr'],
   h: ['short', 'tall'],
 };
-function mkP() {
-  return E.tab === 'extras' && !(E.d && E.d.gl) ? null : MKP[E.tab];
+function padsForTab() {
+  return E.tab === 'extras' && !(E.d && E.d.gl) ? null : MAKER_PADS[E.tab];
 }
-function mkD() {
-  return E.tab === 'extras' && !(E.d && E.d.gl) ? null : MKD[E.tab];
+function makerDrags() {
+  return E.tab === 'extras' && !(E.d && E.d.gl) ? null : MAKER_DRAGS[E.tab];
 }
-function mkStep(k, dir) {
+function makerStep(k, dir) {
   const q = stepDef(k);
   if (!q || !E.d) return false;
   const [, , a, mx, s] = q,
@@ -250,19 +249,19 @@ function mkStep(k, dir) {
   E.dirty = true;
   return true;
 }
-function mkFast() {
+function makerFast() {
   const element = document.getElementById('chx');
   if (!element) return;
   const f = element.querySelector('.chfig');
   if (f) f.innerHTML = stage();
-  mkState(element);
+  makerState(element);
   const box = document.querySelector('[data-act=ch-save]');
   if (box && E.dirty) {
     box.disabled = false;
     box.textContent = 'Save';
   }
 }
-function mkState(element) {
+function makerState(element) {
   element.querySelectorAll('[data-chrs]').forEach(element => {
     const q = stepDef(element.dataset.chrs);
     if (!q) return;
@@ -280,40 +279,40 @@ function mkState(element) {
   const rb = element.querySelector('[data-chreset]');
   if (rb) {
     const parts = rb.dataset.chreset.split(','),
-      O = MK.orig || BASE,
+      O = makerUi.orig || BASE,
       at = parts.every(part => +E.d[part] === +O[part]);
     rb.disabled = at;
-    rb.setAttribute('aria-label', 'Reset ' + (MKN[E.tab] || 'part') + ' to how it was');
+    rb.setAttribute('aria-label', 'Reset ' + (MAKER_WORDS[E.tab] || 'part') + ' to how it was');
   }
 }
-function mkRow(k) {
-  const L = ADJ[k] || [k, 'Less', 'More'],
-    ic = MKI[k] || ['sm', 'bg'];
-  return `<div class="chrow"><span>${L[0]}</span><i class="chmt" aria-hidden="true"><b data-chmt="${k}"></b></i><div><button type="button" class="chrb" data-chrs="${k}" data-d="-1" aria-label="${L[1]} (${MKN[E.tab] || 'part'})">${ARW[ic[0]]}</button><button type="button" class="chrb" data-chrs="${k}" data-d="1" aria-label="${L[2]} (${MKN[E.tab] || 'part'})">${ARW[ic[1]]}</button></div></div>`;
+function makerRow(k) {
+  const L = SLIDER_LABELS[k] || [k, 'Less', 'More'],
+    ic = MAKER_PAD_ICONS[k] || ['sm', 'bg'];
+  return `<div class="chrow"><span>${L[0]}</span><i class="chmt" aria-hidden="true"><b data-chmt="${k}"></b></i><div><button type="button" class="chrb" data-chrs="${k}" data-d="-1" aria-label="${L[1]} (${MAKER_WORDS[E.tab] || 'part'})">${ARROW_ICONS[ic[0]]}</button><button type="button" class="chrb" data-chrs="${k}" data-d="1" aria-label="${L[2]} (${MAKER_WORDS[E.tab] || 'part'})">${ARROW_ICONS[ic[1]]}</button></div></div>`;
 }
 function railPaint(element) {
-  if (!E.hist.length && MK.origD !== E.d) {
-    MK.orig = { ...E.d };
+  if (!E.hist.length && makerUi.origD !== E.d) {
+    makerUi.orig = { ...E.d };
 
-    MK.origD = E.d;
+    makerUi.origD = E.d;
   }
-  const pupils = mkP(),
+  const pupils = padsForTab(),
     st = element.querySelector('.chstage');
   if (!st) return;
   st.classList.toggle('chrails', !!pupils);
   const tk = E.tab + (pupils ? '+' : '-');
-  if (MK.tab !== tk) {
-    MK.tab = tk;
+  if (makerUi.tab !== tk) {
+    makerUi.tab = tk;
     const l = element.querySelector('.chrl'),
       r = element.querySelector('.chrr');
     if (l)
       l.innerHTML = pupils
-        ? pupils.L.map(mkRow).join('') +
+        ? pupils.L.map(makerRow).join('') +
           `<div class="chrow"><div><button type="button" class="chrb chrst" data-chreset="${pupils.L.concat(pupils.R).join(',')}">Reset</button></div></div>`
         : '';
-    if (r) r.innerHTML = pupils ? pupils.R.map(mkRow).join('') : '';
+    if (r) r.innerHTML = pupils ? pupils.R.map(makerRow).join('') : '';
   }
-  const D = mkD(),
+  const D = makerDrags(),
     tab = E.tab;
   st.classList.toggle('chtouch', !!D);
   st.classList.toggle('chmoodtab', tab === 'moods');
@@ -340,17 +339,17 @@ function railPaint(element) {
   }
   const hb = element.querySelector('.chhid');
   if (hb) {
-    const h = mkHid(tab);
+    const h = makerHiddenPart(tab);
     hb.textContent = h ? (h === 'Glasses and hat' ? 'Glasses + hat hidden' : h + ' hidden') : '';
     hb.hidden = !h;
   }
-  mkState(element);
+  makerState(element);
 }
 /* the panel: one short card */
 function moveCard(preview, sl) {
   return '';
 }
-function selRect(svg) {
+function selectionRect(svg) {
   const parts = E.d,
     tab = E.tab;
   if (!/^(eyes|brows|nose|mouth|extras)$/.test(tab) || !/chzoom/.test(svg)) return svg;
@@ -385,20 +384,20 @@ function selRect(svg) {
     x = 100 - w / 2;
     y = 163 + parts.my - h / 2;
   }
-  const r = `<rect class="chsel${MK.g ? ' on' : ''}${MK.lim ? ' lim' : ''}" x="${(x - 5).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="${(w + 10).toFixed(1)}" height="${(h + 10).toFixed(1)}" rx="9"/>`;
+  const r = `<rect class="chsel${makerUi.g ? ' on' : ''}${makerUi.lim ? ' lim' : ''}" x="${(x - 5).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="${(w + 10).toFixed(1)}" height="${(h + 10).toFixed(1)}" rx="9"/>`;
   const lastIndex = svg.lastIndexOf('</svg>');
   return svg.slice(0, lastIndex) + r + svg.slice(lastIndex);
 }
 function stage() {
-  return selRect(stage0());
+  return selectionRect(stage0());
 }
-function mkHid(tab) {
+function makerHiddenPart(tab) {
   const p = E.d || {};
   const g = (tab === 'eyes' || tab === 'brows') && p.gl,
     hat = /^(face|eyes|brows|nose|mouth|extras)$/.test(tab) && p.hat;
   return g && hat ? 'Glasses and hat' : g ? 'Glasses' : hat ? 'Hat' : '';
 }
-function mkView(p) {
+function makerView(p) {
   const tab = E.tab;
   if (!p) return p;
   const q = { ...p };
@@ -407,7 +406,7 @@ function mkView(p) {
   return q;
 }
 /* tab icons (all tabs on screen at once, two rows) */
-const TABIC = {
+const TAB_ICONS = {
   color:
     '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.4" fill="currentColor"/><circle cx="14.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="16" cy="13.5" r="1.4" fill="currentColor"/><path d="M11 20c-1.5-2 0-4 2-3.5"/>',
   hair: '<path d="M4.5 15c-1-7 3-11 7.5-11s8.5 4 7.5 11"/><path d="M7 11c3 0 6-1.5 7.5-4 1 2 2.5 3.5 2.5 4"/><path d="M4.5 15c0 3 1 5 2 6M19.5 15c0 3-1 5-2 6"/>',
@@ -425,7 +424,7 @@ function tabsHtml() {
   return Object.entries(TABS)
     .map(
       ([k, t]) =>
-        `<button type="button" role="tab" aria-selected="${E.tab === k}" class="chtab ${E.tab === k ? 'on' : ''}" data-chtab="${k}">${IC(TABIC[k] || TABIC.face, 2).replace('width="22" height="22"', 'width="20" height="20"')}<span>${t.n}</span></button>`,
+        `<button type="button" role="tab" aria-selected="${E.tab === k}" class="chtab ${E.tab === k ? 'on' : ''}" data-chtab="${k}">${lineIcon(TAB_ICONS[k] || TAB_ICONS.face, 2).replace('width="22" height="22"', 'width="20" height="20"')}<span>${t.n}</span></button>`,
     )
     .join('');
 }
@@ -438,8 +437,8 @@ function ideasPaint() {
     element.setAttribute('aria-label', 'Pick a look');
     document.body.appendChild(element);
   }
-  MK.ideas = Array.from({ length: 9 }, () => rlook(E.d));
-  element.innerHTML = `<div class="chidc"><div class="chidh"><b>Pick a look</b><span>Then change anything you like.</span></div><div class="chidg">${MK.ideas.map((idea, i) => `<button type="button" class="chtile" data-chidea="${i}" aria-label="Look ${i + 1}">${svgHead(idea, '', '6 -10 188 206')}</button>`).join('')}</div><div class="chidb"><button type="button" class="btn" data-chidmore="1">${DIE}More looks</button><button type="button" class="btn ghost" data-chidx="1">Close</button></div></div>`;
+  makerUi.ideas = Array.from({ length: 9 }, () => randomLook(E.d));
+  element.innerHTML = `<div class="chidc"><div class="chidh"><b>Pick a look</b><span>Then change anything you like.</span></div><div class="chidg">${makerUi.ideas.map((idea, i) => `<button type="button" class="chtile" data-chidea="${i}" aria-label="Look ${i + 1}">${svgHead(idea, '', '6 -10 188 206')}</button>`).join('')}</div><div class="chidb"><button type="button" class="btn" data-chidmore="1">${DIE}More looks</button><button type="button" class="btn ghost" data-chidx="1">Close</button></div></div>`;
   requestAnimationFrame(() => {
     element.classList.add('on');
     const f = element.querySelector('.chidc');
@@ -453,21 +452,21 @@ function ideasClose() {
     element.classList.remove('on');
     setTimeout(() => element.remove(), 220);
   }
-  MK.ideas = null;
+  makerUi.ideas = null;
 }
 const DIE = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.7" fill="currentColor"/></svg>`;
 const UNDO = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>`;
-function mkBuzz() {
+function makerVibrate() {
   navigator.vibrate(6);
 }
 if (typeof document !== 'undefined') {
   /* press and hold a side button: one step at once, then repeats while held */
   const stop = () => {
-    const hold = MK.hold;
+    const hold = makerUi.hold;
     if (!hold) return;
     clearTimeout(hold.t);
     clearInterval(hold.i);
-    MK.hold = null;
+    makerUi.hold = null;
     if (hold.moved) repaint();
   };
   document.addEventListener('pointerdown', event => {
@@ -478,17 +477,17 @@ if (typeof document !== 'undefined') {
     const k = button.dataset.chrs,
       d = +button.dataset.d,
       snap = JSON.stringify(E.d),
-      h = (MK.hold = { b: button, moved: false, t: 0, i: 0 });
+      h = (makerUi.hold = { b: button, moved: false, t: 0, i: 0 });
     const go = () => {
-      if (mkStep(k, d)) {
+      if (makerStep(k, d)) {
         if (!h.moved) {
           E.hist.push(snap);
           if (E.hist.length > 80) E.hist.shift();
         }
         h.n = (h.n || 0) + 1;
         h.moved = true;
-        mkFast();
-        mkBuzz();
+        makerFast();
+        makerVibrate();
         if (h.n % 3 === 1) {
           playSound('tap');
         }
@@ -505,7 +504,7 @@ if (typeof document !== 'undefined') {
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => document.addEventListener(n, stop));
   document.addEventListener('pointermove', event => {
-    const hold = MK.hold;
+    const hold = makerUi.hold;
     if (!hold) return;
     const rect = hold.b.getBoundingClientRect();
     if (
@@ -561,16 +560,16 @@ if (typeof document !== 'undefined') {
     const button = event.target.closest && event.target.closest('#chx [data-chrs]');
     if (!button || button.disabled || event.detail) return;
     const s = JSON.stringify(E.d);
-    if (mkStep(button.dataset.chrs, +button.dataset.d)) {
+    if (makerStep(button.dataset.chrs, +button.dataset.d)) {
       E.hist.push(s);
       repaint();
     }
   });
   /* drag, pinch and twist the part on the face */
-  const pts = () => [...MK.ptr.values()];
+  const pts = () => [...makerUi.ptr.values()];
   const begin = () => {
     const element = document.querySelector('#chx .chfig svg'),
-      D = mkD();
+      D = makerDrags();
     if (!element || !D) return null;
     const rect = element.getBoundingClientRect(),
       vb = (element.getAttribute('viewBox') || '0 0 168 190').split(/[ ,]+/).map(Number);
@@ -594,16 +593,16 @@ if (typeof document !== 'undefined') {
     const q = stepDef(k);
     if (!q) return;
     v = Math.round(v / q[4]) * q[4];
-    if (v < q[2] - q[4] * 0.5 || v > q[3] + q[4] * 0.5) MK.hit = 1;
+    if (v < q[2] - q[4] * 0.5 || v > q[3] + q[4] * 0.5) makerUi.hit = 1;
     E.d[k] = +Math.min(q[3], Math.max(q[2], v)).toFixed(3);
   };
   const move = () => {
-    MK.raf = 0;
-    const orbit = MK.g;
+    makerUi.raf = 0;
+    const orbit = makerUi.g;
     if (!orbit) return;
     const points = pts(),
       drag = orbit.D;
-    MK.hit = 0;
+    makerUi.hit = 0;
     if (points.length > 1 && orbit.dist) {
       const dist = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y),
         ang = Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x);
@@ -626,11 +625,11 @@ if (typeof document !== 'undefined') {
       if (orbit.ax === 'y' && drag.y) setK(drag.y, orbit.d0[drag.y] + dy * (drag.yf || 1));
       if (orbit.ax === 'x' && drag.x) setK(drag.x, orbit.d0[drag.x] + dx * orbit.side);
     }
-    if (MK.hit && !orbit.hit) {
+    if (makerUi.hit && !orbit.hit) {
       orbit.hit = 1;
       navigator.vibrate([10, 40, 10]);
     }
-    MK.lim = !!MK.hit;
+    makerUi.lim = !!makerUi.hit;
     const ch = JSON.stringify(E.d) !== orbit.snap;
     if (ch && !orbit.moved) {
       orbit.moved = true;
@@ -638,35 +637,35 @@ if (typeof document !== 'undefined') {
       if (E.hist.length > 80) E.hist.shift();
     }
     if (ch) E.dirty = true;
-    mkFast();
+    makerFast();
   };
   document.addEventListener('pointerdown', event => {
     const f = event.target.closest && event.target.closest('#chx .chstage.chtouch .chfig');
     if (!f) return;
     event.preventDefault();
-    MK.ptr.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    makerUi.ptr.set(event.pointerId, { x: event.clientX, y: event.clientY });
     attempt(() => f.setPointerCapture(event.pointerId));
-    if (MK.g && MK.g.moved && pts().length > 1) {
+    if (makerUi.g && makerUi.g.moved && pts().length > 1) {
       /* a second finger joins: restart from here as a pinch */
     }
-    MK.g = begin();
-    mkFast();
+    makerUi.g = begin();
+    makerFast();
   });
   document.addEventListener('pointermove', event => {
-    if (!MK.ptr.has(event.pointerId)) return;
-    MK.ptr.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (!MK.raf) MK.raf = requestAnimationFrame(move);
+    if (!makerUi.ptr.has(event.pointerId)) return;
+    makerUi.ptr.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (!makerUi.raf) makerUi.raf = requestAnimationFrame(move);
   });
   const onRelease = event => {
-    if (!MK.ptr.has(event.pointerId)) return;
-    MK.ptr.delete(event.pointerId);
-    const moved = MK.g && MK.g.moved;
-    if (MK.ptr.size) {
-      MK.g = begin();
-      if (MK.g && moved) MK.g.moved = true;
+    if (!makerUi.ptr.has(event.pointerId)) return;
+    makerUi.ptr.delete(event.pointerId);
+    const moved = makerUi.g && makerUi.g.moved;
+    if (makerUi.ptr.size) {
+      makerUi.g = begin();
+      if (makerUi.g && moved) makerUi.g.moved = true;
     } else {
-      MK.g = null;
-      MK.lim = false;
+      makerUi.g = null;
+      makerUi.lim = false;
       if (moved) {
         playSound('tap');
       }
@@ -681,7 +680,7 @@ if (typeof document !== 'undefined') {
     const dataset = target.dataset;
     if (dataset.chreset && target.closest('#chx')) {
       const s = JSON.stringify(E.d),
-        O = MK.orig || BASE,
+        O = makerUi.orig || BASE,
         parts = dataset.chreset.split(',');
       parts.forEach(part => {
         E.d[part] = O[part];
@@ -708,13 +707,13 @@ if (typeof document !== 'undefined') {
       ideasClose();
       return;
     }
-    if (dataset.chidea && MK.ideas) {
-      const idea = MK.ideas[+dataset.chidea];
+    if (dataset.chidea && makerUi.ideas) {
+      const idea = makerUi.ideas[+dataset.chidea];
       if (idea) {
         E.hist.push(JSON.stringify(E.d));
         E.d = { ...idea };
-        MK.orig = { ...idea };
-        MK.origD = E.d;
+        makerUi.orig = { ...idea };
+        makerUi.origD = E.d;
         E.dirty = true;
         ideasClose();
         repaint();
@@ -1173,7 +1172,7 @@ function waitForModel() {
   });
 }
 function view() {
-  const s = view2D();
+  const s = flatView();
   try {
     window.makerEditor = () => E;
     window.makerPanel = t => {
@@ -1203,7 +1202,7 @@ function view() {
   }
   return s;
 }
-function view2D() {
+function flatView() {
   if (!E.d) open(me || 'p1');
   return `<div class="bar"><button class="back" data-act="ch-back" aria-label="Back">←</button><h1>Your character</h1><button class="btn chsave" data-act="ch-save" ${E.dirty ? '' : 'disabled'}>Save</button></div>
  <div id="chx"><div class="chstage"><span class="chhid" hidden></span><div class="chrail chrl"></div><div class="chfig"></div><div class="chrail chrr"></div><div class="chmoods"></div><div class="chbar"><button type="button" class="chpill" data-chundo="1">${UNDO}Undo</button><p class="chhint" hidden></p><button type="button" class="chpill dk" data-chideas="1">${DIE}Pick a look</button></div></div>
@@ -1212,11 +1211,11 @@ function view2D() {
 }
 function rand() {
   E.hist.push(JSON.stringify(E.d));
-  E.d = rlook(E.d);
+  E.d = randomLook(E.d);
   E.dirty = true;
   repaint();
 }
-function rlook(old) {
+function randomLook(old) {
   const r = n => Math.floor(Math.random() * n),
     randomBetween = (a, c) => +(a + Math.random() * (c - a)).toFixed(2);
   return {
@@ -1237,13 +1236,13 @@ function rlook(old) {
     paint: r(5) === 0 ? 1 + r(5) : 0,
     hb: r(16),
     hf: r(12),
-    hc: r(HAIRC.length),
+    hc: r(HAIR_COLORS.length),
     flip: r(2),
     streak: r(4) === 0 ? 1 + r(7) : 0,
     hacc: r(3) === 0 ? 1 + r(5) : 0,
     haccc: r(8),
     eye: r(8),
-    ec: r(EYEC.length),
+    ec: r(EYE_COLORS.length),
     es: randomBetween(0.85, 1.2),
     ey: r(11) - 5,
     eg: 20 + r(10),
@@ -1256,12 +1255,12 @@ function rlook(old) {
     ns: randomBetween(0.8, 1.3),
     ny: r(5) - 2,
     mouth: r(8),
-    lc: r(LIPC.length),
+    lc: r(LIP_COLORS.length),
     ms: randomBetween(0.85, 1.2),
     my: r(9) - 4,
     fh: r(6) === 0 ? 1 + r(4) : 0,
     gl: r(3) === 0 ? 1 + r(6) : 0,
-    gc: r(GLC.length),
+    gc: r(GLASSES_COLORS.length),
     ear: r(4),
     nring: r(8) === 0 ? 1 : 0,
     top: r(8),

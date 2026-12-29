@@ -1,6 +1,6 @@
 /* shared ui bits */
 /* hosted copy: one tap texts the other player that it's their turn */
-function nudgeBtn() {
+function nudgeButton() {
   if (!window.firebaseTools || practice) return '';
   const game = cur();
   if (!game || game.status !== 'active' || !me) return '';
@@ -23,11 +23,11 @@ const head = t =>
     return g && hereIn(g.id)
       ? `<span class="herepill" title="${esc(nameOf(other(me)))} has this game open"><i></i><b>here</b></span>`
       : '';
-  })()}${rulesBtn()}${nudgeBtn()}${me ? `<button class="pill me-${me}${practice ? ' swap' : ''}" data-act="switch" ${practice ? 'aria-label="Switch player"' : ''}>${practice ? '⇄ ' : ''}<span class="chmini">${CH.mini(me)}</span><span class="pnm">${nm(me)}</span></button>` : ''}</div>`;
+  })()}${rulesButton()}${nudgeButton()}${me ? `<button class="pill me-${me}${practice ? ' swap' : ''}" data-act="switch" ${practice ? 'aria-label="Switch player"' : ''}>${practice ? '⇄ ' : ''}<span class="chmini">${CH.mini(me)}</span><span class="pnm">${nameHtml(me)}</span></button>` : ''}</div>`;
 const banner = (cls, html) => `<div class="banner ${cls}">${html}</div>`;
 function winBanner(game, extra = '') {
   if (game.winner === 'tie') return banner('wait', 'It’s a tie!' + extra);
-  return banner(game.winner, `${nm(game.winner)} won!${extra}`);
+  return banner(game.winner, `${nameHtml(game.winner)} won!${extra}`);
 }
 const doneRow = (game, label = 'Play again') =>
   `<div class="row"><button class="btn" data-act="${game.type}-again">${label}</button><button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
@@ -216,8 +216,8 @@ const RULES = {
     'Tap Guess when you know. A wrong guess loses.',
   ],
 };
-const OWNHELP = new Set(['clue', 'trail', 'battle']);
-const NOSHEET = new Set([
+const OWN_HELP_GAMES = new Set(['clue', 'trail', 'battle']);
+const NO_SHEET_GAMES = new Set([
   'paintrush',
   'pinball',
   'diner',
@@ -263,16 +263,16 @@ const NOSHEET = new Set([
   'trail',
   'who',
 ]);
-const AUTORULES = new Set(['race', 'mtrain', 'who', 'bb', 'uttt', 'pong', 'dg', 'hockey', 'xword']);
+const AUTO_RULES_GAMES = new Set(['race', 'mtrain', 'who', 'bb', 'uttt', 'pong', 'dg', 'hockey', 'xword']);
 /* head-to-head record for one game type, from every finished game (cleared ones too) */
-function h2h(k) {
+function headToHead(k) {
   const r = { p1: 0, p2: 0 };
   for (const game of games) {
     if (game.type === k && game.status === 'done' && (game.winner === 'p1' || game.winner === 'p2')) r[game.winner]++;
   }
   return r;
 }
-const NORESIGN = new Set(['bb', 'pong']);
+const NO_RESIGN_GAMES = new Set(['bb', 'pong']);
 if (Saved.get('gn-hc') === '1') document.documentElement.classList.add('hc');
 document.addEventListener(
   'pointerdown',
@@ -287,7 +287,7 @@ function animationSpeed() {
 /* a tiny live picture of the board for the game list (falls back to the game's icon) */
 function miniBoard(game) {
   try {
-    const colors = { p1: PCOL.p1, p2: PCOL.p2 },
+    const colors = { p1: PLAYER_COLORS.p1, p2: PLAYER_COLORS.p2 },
       wrap = (bg, inner) =>
         `<svg class="ico mini" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="${bg}"/>${inner}</svg>`;
     if (game.type === 'ttt' && game.b) {
@@ -386,8 +386,8 @@ function rulesHtml(k) {
   if (!rules) return '';
   const title = (G[k] && G[k].title) || '';
   const game = cur(),
-    rec = h2h(k),
-    canRes = game && game.type === k && game.status === 'active' && !NORESIGN.has(k) && !practice;
+    rec = headToHead(k),
+    canRes = game && game.type === k && game.status === 'active' && !NO_RESIGN_GAMES.has(k) && !practice;
   return `<div class="rules"><p class="rk">How to play ${esc(title)}</p><h2>${esc(rules[0])}</h2><ol>${rules
     .slice(1)
     .map(rule => `<li>${esc(rule)}</li>`)
@@ -395,17 +395,17 @@ function rulesHtml(k) {
       '',
     )}</ol>${rec.p1 + rec.p2 ? `<p class="rrec">All-time: <b class="p1">${esc(nameOf('p1'))} ${rec.p1}</b> · <b class="p2">${esc(nameOf('p2'))} ${rec.p2}</b></p>` : ''}<button class="btn" data-act="close">Got it</button>${canRes ? '<button class="link rres" data-act="resign">Resign this game</button>' : ''}</div>`;
 }
-function rulesBtn() {
+function rulesButton() {
   const g = cur();
   if (g && g.type === 'trail') return `<button class="hq" data-act="trail-help" aria-label="How to play">?</button>`;
-  return g && rulesOf(g.type) && !OWNHELP.has(g.type)
+  return g && rulesOf(g.type) && !OWN_HELP_GAMES.has(g.type)
     ? `<button class="hq" data-act="rules" aria-label="How to play">?</button>`
     : '';
 }
 function rulesAuto(game) {
   try {
-    if (!game || !AUTORULES.has(game.type) || ui.modal || practice) return;
-    if (game.by === me && !NOSHEET.has(game.type) && Date.now() - (game.createdAt || 0) < 60000) {
+    if (!game || !AUTO_RULES_GAMES.has(game.type) || ui.modal || practice) return;
+    if (game.by === me && !NO_SHEET_GAMES.has(game.type) && Date.now() - (game.createdAt || 0) < 60000) {
       Saved.set('gn-rules-' + game.type, '1');
       return;
     }

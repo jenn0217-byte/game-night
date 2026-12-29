@@ -29,7 +29,7 @@ Q.end = function (state, kind, x, extra) {
     sub = '',
     ok = 0,
     over = 0,
-    endK = null;
+    endBannerKey = null;
   if (kind === 'td') {
     const g = state.los - 10;
     state.score += 6;
@@ -71,19 +71,19 @@ Q.end = function (state, kind, x, extra) {
   } else if (kind === 'int') {
     txt = 'INTERCEPTED!';
     over = 1;
-    endK = { kind: 'int', x: state.los };
+    endBannerKey = { kind: 'int', x: state.los };
     playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'fum') {
     txt = 'FUMBLE!';
     sub = 'Turnover';
     over = 1;
-    endK = { kind: 'fum', x };
+    endBannerKey = { kind: 'fum', x };
     playEffect('thunk', { pitch: 0.6 });
   } else if (kind === 'punt') {
     txt = 'PUNT';
     sub = state.puntD ? `${state.puntD} YARDS` : '';
     over = 1;
-    endK = { kind: 'punt' };
+    endBannerKey = { kind: 'punt' };
   } else if (kind === 'fg') {
     if (extra) {
       state.score += 3;
@@ -92,11 +92,11 @@ Q.end = function (state, kind, x, extra) {
       ok = 1;
       if (state.kk.dist >= 40) this.achieve(state, 'fg40');
       if (state.kk.dist >= 50) this.achieve(state, 'fg50');
-      endK = { kind: 'fg' };
+      endBannerKey = { kind: 'fg' };
     } else {
       txt = 'NO GOOD';
       sub = state.kk.short ? 'Short' : 'Wide';
-      endK = { kind: 'downs' };
+      endBannerKey = { kind: 'downs' };
     }
     over = 1;
   } else if (kind === 'xp') {
@@ -110,7 +110,7 @@ Q.end = function (state, kind, x, extra) {
       sub = state.kk.short ? 'Short' : 'Wide';
     }
     over = 1;
-    endK = { kind: 'xp' };
+    endBannerKey = { kind: 'xp' };
   } else {
     const nx = kind === 'inc' ? state.los : Math.min(109, x),
       gained = state.los - nx;
@@ -142,18 +142,18 @@ Q.end = function (state, kind, x, extra) {
         txt = 'TURNOVER ON DOWNS';
         sub = '';
         over = 1;
-        endK = { kind: 'downs' };
+        endBannerKey = { kind: 'downs' };
       }
     }
     playEffect(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
   }
-  if (kind === 'td') endK = { kind: 'td' };
+  if (kind === 'td') endBannerKey = { kind: 'td' };
   if (!over && state.clk <= 0 && !state.afterKR) {
     over = 1;
     sub = 'END OF QUARTER';
-    endK = { kind: 'clock' };
+    endBannerKey = { kind: 'clock' };
   }
-  if (endK && !(kind === 'td')) state.lastEnd = endK;
+  if (endBannerKey && !(kind === 'td')) state.lastEnd = endBannerKey;
   if (kind === 'td') state.lastEnd = { kind: 'td' };
   state.over2 = state.over2 || over;
   state.res = { t: state.t, txt, sub, ok };
@@ -200,29 +200,29 @@ Q.camStep = function (state, dt) {
   const cam = state.cam;
   let los = state.los,
     fy = MID,
-    tackleZ = 1.45,
+    tackleZoom = 1.45,
     ax = 0.6;
   if (state.ph === 'live' || state.ph === 'res') {
     const ball = state.ball;
     if (state.car && state.ph === 'live') {
       los = state.car.x;
       fy = state.car.y;
-      tackleZ = 1.9;
+      tackleZoom = 1.9;
       ax = state.kr ? 0.45 : 0.55;
     } else if (ball) {
       const e = Math.min(1, ball.t / ball.dur);
       los = ball.x0 + (ball.tx - ball.x0) * e;
       fy = ball.y0 + (ball.ty - ball.y0) * e;
-      tackleZ = ball.kr ? 1.45 : 1.6;
+      tackleZoom = ball.kr ? 1.45 : 1.6;
       ax = 0.5;
     } else if (state.ph === 'live') {
       los = state.los - 4;
-      tackleZ = 1.5;
+      tackleZoom = 1.5;
       ax = 0.55;
     } else if (state.lastF) {
       los = state.lastF[0];
       fy = state.lastF[1];
-      tackleZ = 1.75;
+      tackleZoom = 1.75;
       ax = 0.5;
     }
   }
@@ -233,16 +233,16 @@ Q.camStep = function (state, dt) {
   if (state.ph === 'cpu' || (state.ph === 'res' && state.cpuRes)) {
     los = state.cpuX || 60;
     ax = 0.5;
-    tackleZ = 1.2;
+    tackleZoom = 1.2;
   }
   const V2 = this.view(state);
-  cam.z += (tackleZ - cam.z) * Math.min(1, dt * 2.2);
-  const vw2 = V2.VW / XP;
-  let wx = Math.max(-3, Math.min(122 - vw2, los - vw2 * ax));
+  cam.z += (tackleZoom - cam.z) * Math.min(1, dt * 2.2);
+  const halfView = V2.VW / XP;
+  let wx = Math.max(-3, Math.min(122 - halfView, los - halfView * ax));
   if (state.kk && (state.ph === 'kick' || (state.ph === 'res' && !state.cpuRes))) {
     const kick = state.kk,
       fl = kick.st === 'fly' ? Math.min(1, (state.t - kick.t2) / 1.4) : 0;
-    wx = Math.max(-3.5, Math.min(kick.x + 7 - vw2, (kick.x + 7 - vw2) * (1 - fl) + -3.5 * fl));
+    wx = Math.max(-3.5, Math.min(kick.x + 7 - halfView, (kick.x + 7 - halfView) * (1 - fl) + -3.5 * fl));
   }
   const wy = Math.max(0, Math.min(BH - V2.VH, FT + fy * YP - V2.VH * 0.55));
   cam.x += (wx - cam.x) * Math.min(1, dt * 3.2);

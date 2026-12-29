@@ -4,8 +4,8 @@
  * strong.
  */
 (() => {
-  const bots = VB.B,
-    pk = VB.pickR;
+  const bots = botEngine.B,
+    pk = botEngine.pickR;
   const by = (c, a) => c.filter(x => x.a === a);
   const odds = (lv, e, m, h) => Math.random() < (lv === 'easy' ? e : lv === 'med' ? m : h);
 
@@ -25,19 +25,19 @@
       if (b[line[0]] !== '.' && b[line[0]] === b[line[1]] && b[line[1]] === b[line[2]]) return b[line[0]];
     return null;
   };
-  function tMM(b, me, op, turn, d) {
+  function ticTacToeSearch(b, me, op, turn, d) {
     const w = tw(b);
     if (w) return w === me ? 10 - d : d - 10;
     if (!b.includes('.')) return 0;
     let best = turn === me ? -99 : 99;
     for (let i = 0; i < 9; i++)
       if (b[i] === '.') {
-        const v = tMM(b.slice(0, i) + turn + b.slice(i + 1), me, op, turn === me ? op : me, d + 1);
+        const v = ticTacToeSearch(b.slice(0, i) + turn + b.slice(i + 1), me, op, turn === me ? op : me, d + 1);
         best = turn === me ? Math.max(best, v) : Math.min(best, v);
       }
     return best;
   }
-  const tWinAt = (b, ch) => {
+  const winningSquare = (b, ch) => {
     for (let i = 0; i < 9; i++) if (b[i] === '.' && tw(b.slice(0, i) + ch + b.slice(i + 1)) === ch) return i;
     return -1;
   };
@@ -53,7 +53,7 @@
           bestScore = -999;
         for (const x of m) {
           const i = +x.ds.i,
-            v = tMM(g.b.slice(0, i) + ch + g.b.slice(i + 1), ch, op, op, 1) + Math.random() * 0.1;
+            v = ticTacToeSearch(g.b.slice(0, i) + ch + g.b.slice(i + 1), ch, op, op, 1) + Math.random() * 0.1;
           if (v > bestScore) {
             bestScore = v;
             bestIndex = i;
@@ -62,8 +62,8 @@
         return at(bestIndex);
       }
       if (odds(level, 0.4, 1, 1)) {
-        let i = tWinAt(g.b, ch);
-        if (i < 0 && odds(level, 1, 0.9, 0.95)) i = tWinAt(g.b, op);
+        let i = winningSquare(g.b, ch);
+        if (i < 0 && odds(level, 1, 0.9, 0.95)) i = winningSquare(g.b, op);
         if (i >= 0) return at(i);
         if (level !== 'easy' && g.b[4] === '.') return at(4);
       }
@@ -270,15 +270,17 @@
   };
 
   /* Mancala: greedy on Medium (store gain, extra turns, captures), a look 2 moves ahead on Hard */
-  const mcEv = (b, me) => (me === 'p1' ? b[6] - b[13] : b[13] - b[6]);
-  function mcMM(b, who, me, d) {
+  const mancalaScore = (b, me) => (me === 'p1' ? b[6] - b[13] : b[13] - b[6]);
+  function mancalaSearch(b, who, me, d) {
     const pits = who === 'p1' ? [0, 1, 2, 3, 4, 5] : [7, 8, 9, 10, 11, 12];
     const ms = pits.filter(pit => b[pit] > 0);
-    if (d === 0 || !ms.length) return mcEv(b, me);
+    if (d === 0 || !ms.length) return mancalaScore(b, me);
     let best = who === me ? -1e9 : 1e9;
     for (const i of ms) {
-      const r = mcSow(b, i, who);
-      const v = r.done ? mcEv(r.b, me) * 10 : mcMM(r.b, r.extra ? who : who === 'p1' ? 'p2' : 'p1', me, d - 1);
+      const r = sowPits(b, i, who);
+      const v = r.done
+        ? mancalaScore(r.b, me) * 10
+        : mancalaSearch(r.b, r.extra ? who : who === 'p1' ? 'p2' : 'p1', me, d - 1);
       best = who === me ? Math.max(best, v) : Math.min(best, v);
     }
     return best;
@@ -294,12 +296,12 @@
       for (const x of m) {
         const i = +x.ds.i;
         if (!game.b[i]) continue;
-        const r = mcSow(game.b, i, me);
+        const r = sowPits(game.b, i, me);
         let v = r.done
-          ? mcEv(r.b, me) * 10
+          ? mancalaScore(r.b, me) * 10
           : r.extra && d > 1
-            ? mcMM(r.b, me, me, d)
-            : mcMM(r.b, r.extra ? me : other(me), me, d - 1);
+            ? mancalaSearch(r.b, me, me, d)
+            : mancalaSearch(r.b, r.extra ? me : other(me), me, d - 1);
         if (level !== 'hard') v += (r.extra ? 2 : 0) + (r.cap || 0) * 0.5 + Math.random() * (level === 'med' ? 3 : 0);
         else v += Math.random() * 2.5;
         if (v > bestScore + 0.01) {
@@ -437,7 +439,7 @@
     think: 1100,
     wait: game => {
       try {
-        const A = SL_ANIM[game.id];
+        const A = LADDER_MOTION[game.id];
         return !!(A && !A.done);
       } catch (_) {
         return false;
@@ -483,7 +485,7 @@
         let bad = 0;
         for (let n = 0; n < tries; n++) {
           attempt(() => {
-            const r = iceTapSq(game.ice, x.ds.k, Math.random);
+            const r = iceTapSquare(game.ice, x.ds.k, Math.random);
             if (r.b.C !== 1) bad += 100;
             bad += r.fell.length;
           });

@@ -1,6 +1,6 @@
 /* Diner Rush: the levels and their goals */
 /* Diner Dash levels + play together */
-const DNUI = { pick: null, last: null, res: null };
+const dinerUi = { pick: null, last: null, res: null };
 const REST = [
   { name: "Lavi's Diner", pat: 'check', floor: '#FBEBD3', floor2: '#F3D3BD' },
   {
@@ -51,7 +51,7 @@ const REST = [
     cs: '#6A45A6',
   },
 ];
-const NLV = 60;
+const DINER_LEVELS = 60;
 window.dinerPlainRestaurant = state => REST[(state.cfg && state.cfg.r) || 0];
 /* sideways phone: stretch the canvas over the whole screen; upright phone: put it back the way the app made it */
 window.dinerFitScreen = (ctx, geometry) => {
@@ -208,7 +208,7 @@ const NEWS = {
   40: 'Birthday parties always order cake.',
   45: 'A counter! Single diners can sit on the stools. More customers tonight.',
 };
-const dnCfg = dinerGame => {
+const dinerLevelConfig = dinerGame => {
   if (!dinerGame)
     return {
       tables: 6,
@@ -242,7 +242,7 @@ const dnCfg = dinerGame => {
     k,
     co: coop,
     kind: k === 11 ? 'fin' : rush ? 'rush' : gala ? 'gala' : '',
-    tables: dnTabN(n),
+    tables: dinerTabCount(n),
     ctr: n >= 45 ? 2 : 0,
     rate:
       (0.7 + k * 0.02 + dinerRoom * 0.04) * (n >= 45 ? 1.12 : 1) * (rush ? 1.25 : gala ? 1.1 : 1) * (coop ? 1.7 : 1),
@@ -266,13 +266,13 @@ const dnCfg = dinerGame => {
     vip: n >= 30,
     party: n >= 40,
     pay: (1 + n * 0.05) * (1 + dinerRoom * 0.75),
-    calm: (0.78 + dinerRoom * 0.055) * Math.min(1, 6 / dnTabN(n)),
+    calm: (0.78 + dinerRoom * 0.055) * Math.min(1, 6 / dinerTabCount(n)),
     cook: (coop ? 0.7 : 1) * (1 - dinerRoom * 0.08),
   };
 };
 const starsOf = (settings, score) =>
   score >= settings.expert ? 3 : score >= settings.g2 ? 2 : score >= settings.goal ? 1 : 0;
-const dnProg = () => {
+const dinerProgress = () => {
   try {
     return JSON.parse(Saved.get('gn-diner-prog')) || {};
   } catch (_) {
@@ -290,7 +290,7 @@ window.dinerHandsFull = (state, server) => {
     }
   });
 };
-const mkF = (k, who) => ({
+const makeFriend = (k, who) => ({
   x: 100 + k * 16,
   y: 0.2,
   hand: [],
@@ -305,7 +305,7 @@ const mkF = (k, who) => ({
 const FCOL = ['#FF4F9A', '#3E8BFF'];
 D.initShift = function (state, seed, dn0) {
   const dinerGame = dn0 || (ARS && ARS.dn) || null,
-    settings = dnCfg(dinerGame),
+    settings = dinerLevelConfig(dinerGame),
     coop = !!(dinerGame && dinerGame.mode === 'co'),
     guest = coop && dinerGame.role === 'guest';
   state.cfg = settings;
@@ -315,12 +315,12 @@ D.initShift = function (state, seed, dn0) {
   state.tab = Array.from({ length: settings.tables + (settings.ctr || 0) }, (_, i) =>
     i >= settings.tables
       ? { c: null, st: 'free', sc: [null, null, null, null], cap: 1, ctr: 1 }
-      : { c: null, st: 'free', sc: [null, null, null, null], cap: dnCap(settings.tables, i) },
+      : { c: null, st: 'free', sc: [null, null, null, null], cap: dinerSeatsAt(settings.tables, i) },
   );
   state.stars = 3;
   state.lvl = dinerGame ? settings.k + 1 : 1;
-  state.fl = [mkF(0, coop ? (guest ? other(me) : me) : me)];
-  if (coop) state.fl.push(mkF(1, guest ? me : other(me)));
+  state.fl = [makeFriend(0, coop ? (guest ? other(me) : me) : me)];
+  if (coop) state.fl.push(makeFriend(1, guest ? me : other(me)));
   state.flo = state.fl[0];
   attempt(() => {
     const layout = D.lay(state),
@@ -348,7 +348,7 @@ D.initShift = function (state, seed, dn0) {
   state.spill = [];
   state.spT = 18;
   state.crit = 0;
-  state.up = dinerGame ? dnProg().up || {} : {};
+  state.up = dinerGame ? dinerProgress().up || {} : {};
   state.fl[0].up = Object.assign({}, state.up);
   state.phase = dinerGame && !coop && !dn0 ? 'intro' : 'play';
   state.goalHit = 0;

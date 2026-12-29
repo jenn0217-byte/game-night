@@ -1,5 +1,5 @@
 /* app shell (tabs) + new home */
-const GMETA = {
+const GAME_COUNTS = {
   clue: ['Turns', 30],
   race: ['Turns', 20],
   life: ['Turns', 25],
@@ -42,7 +42,7 @@ const GMETA = {
   dots: ['Turns', 10],
   c4: ['Turns', 5],
 };
-const GALIAS = {
+const GAME_SEARCH_WORDS = {
   pong: 'ping pong table tennis',
   hockey: 'air hockey',
   bb: 'snowball',
@@ -94,9 +94,9 @@ const GALIAS = {
   piano: 'piano tiles music',
   pinball: 'pinball',
 };
-function gMeta(k) {
+function gameCountOf(k) {
   if (ARC[k]) return ['Score', 2];
-  return GMETA[k] || ['Turns', 10];
+  return GAME_COUNTS[k] || ['Turns', 10];
 }
 const CAT2 = [
   ['all', 'All'],
@@ -133,7 +133,7 @@ function setTab(t) {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && route.screen === 'home') render();
 });
-const agoS = last => {
+const shortTimeAgo = last => {
   if (!last) return '';
   const s = Math.max(0, (now() - last) / 1000);
   return s < 60
@@ -164,12 +164,12 @@ const HOME_ICONS = {
     '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M16 13.6c2.4 0 4 1.5 4.6 4.4"/></svg>',
 };
 const timeAgo = updatedAt => {
-  const a = agoS(updatedAt);
+  const a = shortTimeAgo(updatedAt);
   return a ? (a === 'just now' ? a : a + ' ago') : '';
 };
 function homeGameRow(game, room, mine) {
   const dr = room ? ` data-room="${room}"` : '';
-  return `<button class="gnrow" data-act="open" data-id="${game.id}"${dr}>${miniBoard(game) || ICON[game.type] || ''}<span class="rt"><b>${titleOf(game.type)}</b><small>${mine ? (oldgSentTxt(game) || (livev(game) ? 'Live now' : 'Your move')) + (game.updatedAt ? ' · ' + timeAgo(game.updatedAt) : '') : `Sent to ${esc(nameOf(other(me)))} ✓` + (game.updatedAt ? ' · ' + timeAgo(game.updatedAt) : '')}</small></span>${mine ? '<span class="go">Play</span>' : `<span class="wt">${HOME_ICONS.clock}</span>`}</button>`;
+  return `<button class="gnrow" data-act="open" data-id="${game.id}"${dr}>${miniBoard(game) || ICON[game.type] || ''}<span class="rt"><b>${titleOf(game.type)}</b><small>${mine ? (olderGameSentText(game) || (isLiveGame(game) ? 'Live now' : 'Your move')) + (game.updatedAt ? ' · ' + timeAgo(game.updatedAt) : '') : `Sent to ${esc(nameOf(other(me)))} ✓` + (game.updatedAt ? ' · ' + timeAgo(game.updatedAt) : '')}</small></span>${mine ? '<span class="go">Play</span>' : `<span class="wt">${HOME_ICONS.clock}</span>`}</button>`;
 }
 /* banner for games someone sent you that you have not opened yet */
 function newSentGames(list) {
@@ -218,7 +218,7 @@ function needsWelcome() {
 }
 function openWelcome() {
   const st = [
-    [HOME_ICONS.play, 'Pick a game', `${m5All().length} board, card, sports and word games.`],
+    [HOME_ICONS.play, 'Pick a game', `${allGroupGames().length} board, card, sports and word games.`],
     [HOME_ICONS.clock, 'Play at your pace', 'Take your turn now or later. We let you know when it is your move.'],
     [HOME_ICONS.star, 'Play again anytime', 'Every game keeps score, so there is always a next round.'],
   ];
@@ -231,7 +231,7 @@ function showSaved() {
   const element = document.createElement('div');
   element.className = 'gnsaved';
   element.setAttribute('role', 'status');
-  element.innerHTML = `<div class="sc">${CH.full(me, 'happy')}</div><h1>Looking good, ${esc(nm(me))}!</h1><p>You're all set. Taking you to Lavi Games…</p><svg class="ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>`;
+  element.innerHTML = `<div class="sc">${CH.full(me, 'happy')}</div><h1>Looking good, ${esc(nameHtml(me))}!</h1><p>You're all set. Taking you to Lavi Games…</p><svg class="ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>`;
   document.body.appendChild(element);
   setTimeout(() => {
     route = { screen: 'home', id: null };
@@ -246,7 +246,7 @@ function showSaved() {
 function homeMenuHtml() {
   const open = !!window.homeMenuOpen;
   return `<button class="gnme" data-gnm="1" aria-label="Menu" aria-expanded="${open}">${ava(me)}${levelRing()}${practice ? '<i class="gnprac" title="Against the computer"></i>' : ''}</button>
-  <div class="gnmenu" ${open ? '' : 'hidden'}><div class="gnmh">${practice ? 'Playing against the computer' : shared ? 'Playing as ' + esc(nm(me)) : 'Playing as ' + esc(nm(me)) + ' · this phone only'}</div>
+  <div class="gnmenu" ${open ? '' : 'hidden'}><div class="gnmh">${practice ? 'Playing against the computer' : shared ? 'Playing as ' + esc(nameHtml(me)) : 'Playing as ' + esc(nameHtml(me)) + ' · this phone only'}</div>
   <button data-act="chars">${HOME_ICONS.people}Your character</button><button data-act="mute">${SoundState.muted ? HOME_ICONS.mute + 'Sound is off' : HOME_ICONS.snd + 'Sound is on'}</button>${practice ? `<button data-act="switch">${HOME_ICONS.swap}Switch player</button>` : ''}<button data-act="settings">${HOME_ICONS.gear}Settings</button></div>`;
 }
 document.addEventListener(
@@ -313,25 +313,25 @@ function helloHtml() {
     free = ['p1', 'p2'].find(p => !chars[p]);
   if (!free) return '';
   const opponent = other(free),
-    taken = chars[opponent] ? gcIdx(opponent) : -1;
+    taken = chars[opponent] ? gameColorIndex(opponent) : -1;
   if (seatWatch.seat !== free || seatWatch.col === null || seatWatch.col === taken) {
     seatWatch.seat = free;
-    let d = gcIdx(free);
-    if (d === taken) d = GCOLS.findIndex((_, i) => i !== taken);
+    let d = gameColorIndex(free);
+    if (d === taken) d = GAME_COLORS.findIndex((_, i) => i !== taken);
     seatWatch.col = d;
   }
   const on = esc(String(nameOf(opponent) || '')),
     oi = (on[0] || '?').toUpperCase(),
     v = esc(seatWatch.name || '');
-  const sw = GCOLS.map((c, i) => {
+  const sw = GAME_COLORS.map((c, i) => {
     const t = i === taken,
       sel = i === seatWatch.col;
-    return `<button type="button" class="gnhsw${sel ? ' on' : ''}${t ? ' tk' : ''}" style="--c:${c}" data-gnhc="${i}" aria-label="${GCOLN[i]}${t ? ', taken by ' + on : ''}" aria-pressed="${sel}"${t ? ' disabled' : ''}>${t ? `<i>${oi}</i>` : ''}</button>`;
+    return `<button type="button" class="gnhsw${sel ? ' on' : ''}${t ? ' tk' : ''}" style="--c:${c}" data-gnhc="${i}" aria-label="${GAME_COLOR_NAMES[i]}${t ? ', taken by ' + on : ''}" aria-pressed="${sel}"${t ? ' disabled' : ''}>${t ? `<i>${oi}</i>` : ''}</button>`;
   }).join('');
   window.welcomeShowing = 1;
   return `<div class="gnhello"><img class="wl" src="${LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Games for the whole family.</p>
  <label class="gnhl" for="gnhn">Your name</label><input id="gnhn" class="gnhin" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Type your name" value="${v}">
- <p class="gnhl">Your color</p><div class="gnhsws">${sw}</div><p class="gnhnote">${GCOLN[seatWatch.col]} shows on your pieces and scores in every game.${taken >= 0 ? ` ${GCOLN[taken]} is taken by ${on}.` : ''}</p>
+ <p class="gnhl">Your color</p><div class="gnhsws">${sw}</div><p class="gnhnote">${GAME_COLOR_NAMES[seatWatch.col]} shows on your pieces and scores in every game.${taken >= 0 ? ` ${GAME_COLOR_NAMES[taken]} is taken by ${on}.` : ''}</p>
  <button type="button" class="gncta gnhgo" data-gnhgo="1"${(seatWatch.name || '').trim() ? '' : ' disabled'}>Next: make your character</button></div>`;
 }
 document.addEventListener(
@@ -372,19 +372,19 @@ document.addEventListener(
       if (element && !seatWatch.name) element.focus();
       return;
     }
-    const nmv = (seatWatch.name || '').trim().slice(0, 16);
-    if (!nmv || !seatWatch.seat) return;
+    const shownName = (seatWatch.name || '').trim().slice(0, 16);
+    if (!shownName || !seatWatch.seat) return;
     me = seatWatch.seat;
     attempt(() => {
       Saved.set('gn2-me', me);
       Saved.set('gn-welcomed-' + me, '1');
-      const room = PPL.rooms.find(room => room.k === window.FAMILY_ROOM);
+      const room = peopleStore.rooms.find(room => room.k === window.FAMILY_ROOM);
       if (room) {
         room.seat = me;
-        pplSave();
+        savePeople();
       }
     });
-    names = { ...names, [me]: nmv };
+    names = { ...names, [me]: shownName };
     try {
       await withinTime(store.setNames(names));
     } catch (error) {
@@ -392,13 +392,13 @@ document.addEventListener(
     }
     closeModal();
     ui.g = {};
-    attempt(() => cvDestroy());
+    attempt(() => closeCanvas());
     window.skippedWelcome = 1;
     CH.open(me);
     const editor = CH.editing();
     if (editor && editor.d) {
       editor.d.gcol = seatWatch.col;
-      editor.d.tc = GCTC[seatWatch.col] ?? editor.d.tc;
+      editor.d.tc = GAME_COLOR_TOPS[seatWatch.col] ?? editor.d.tc;
       editor.tab = 'hair';
       editor.dirty = true;
     }
@@ -488,27 +488,27 @@ function addCrowns() {
 })();
 
 /* old games fold away on the phone home. Hiding is this phone only and never deletes; history, stats and coins keep counting. */
-const OLDG_MS = 864e5;
-function oldgHid() {
+const OLDER_GAMES_MS = 864e5;
+function hiddenOlderGames() {
   return Saved.json('gn-oldhide', {});
 }
-function oldgSetHid(id, on) {
+function setHiddenOlderGames(id, on) {
   attempt(() => {
-    const m = oldgHid();
+    const m = hiddenOlderGames();
     if (on) m[id] = now();
     else delete m[id];
     Saved.set('gn-oldhide', JSON.stringify(m));
   });
 }
-function oldgIsHid(game) {
-  const t = game && oldgHid()[game.id];
+function isOlderGameHidden(game) {
+  const t = game && hiddenOlderGames()[game.id];
   return !!t && t >= (game.updatedAt || game.createdAt || 0);
 }
-function oldgOld(game) {
+function isOlderGame(game) {
   if (!game || practice) return false;
-  return now() - (game.updatedAt || game.createdAt || 0) > OLDG_MS;
+  return now() - (game.updatedAt || game.createdAt || 0) > OLDER_GAMES_MS;
 }
-function oldgSentTxt(game) {
+function olderGameSentText(game) {
   try {
     if (!(window.newlySentGames || []).includes(game.id)) return '';
     return `<b class="oldgnew">${esc(nameOf(game.by))} ${game.rematchOf ? 'wants to play again' : 'sent you this'}</b>`;
@@ -516,7 +516,7 @@ function oldgSentTxt(game) {
     return '';
   }
 }
-function oldgResNew(game) {
+function isNewResult(game) {
   if (practice) return true;
   try {
     if (window.finishedSeen && finishedSeen()[game.id]) return false;
@@ -525,18 +525,18 @@ function oldgResNew(game) {
   }
   return now() - (game.finishedAt || game.updatedAt || 0) < 864e5;
 }
-function oldgRow(x, btn) {
+function olderGameRow(x, btn) {
   return withRoom(
     x.k,
-    () => `<div class="gnrw oldgr">${homeGameRow(x.g, x.k, !!(mmv(x.g) || livev(x.g)))}${btn}</div>`,
+    () => `<div class="gnrw oldgr">${homeGameRow(x.g, x.k, !!(isMyMove(x.g) || isLiveGame(x.g)))}${btn}</div>`,
   );
 }
 /* the list behind the Older games button */
-function oldgFold(old, hid, bots) {
+function foldOlderGames(old, hid, bots) {
   if (practice || !ui.oldgOpen || !(old.length + hid.length + bots.length)) return '';
   let h = `<section class="hc-old"><h2>Older games</h2><p>Not played in over a day.</p>`;
   if (old.length)
-    h += `<div class="gnlist oldgl">${old.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
+    h += `<div class="gnlist oldgl">${old.map(x => olderGameRow(x, `<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
   if (bots.length)
     h += `<div class="gnlist oldgl">${bots
       .map(
@@ -547,7 +547,7 @@ function oldgFold(old, hid, bots) {
   if (hid.length) {
     h += `<button class="link oldgsh" data-oldg="s">${ui.oldgShow ? 'Close hidden games' : `Hidden games (${hid.length})`}</button>`;
     if (ui.oldgShow)
-      h += `<div class="gnlist oldgl">${hid.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgu="${x.g.id}">Show</button>`)).join('')}</div>`;
+      h += `<div class="gnlist oldgl">${hid.map(x => olderGameRow(x, `<button class="rb2 ghost" data-oldgu="${x.g.id}">Show</button>`)).join('')}</div>`;
   }
   return h + '</section>';
 }
@@ -560,11 +560,11 @@ document.addEventListener(
     event.preventDefault();
     if (target.dataset.oldg === 't') ui.oldgOpen = !ui.oldgOpen;
     else if (target.dataset.oldg === 's') ui.oldgShow = !ui.oldgShow;
-    else if (target.dataset.oldgh) oldgSetHid(target.dataset.oldgh, 1);
-    else if (target.dataset.oldgu) oldgSetHid(target.dataset.oldgu, 0);
+    else if (target.dataset.oldgh) setHiddenOlderGames(target.dataset.oldgh, 1);
+    else if (target.dataset.oldgu) setHiddenOlderGames(target.dataset.oldgu, 0);
     playSound('tap');
     render();
-    if (target.dataset.oldg === 't' && ui.oldgOpen) hcBring('.hc-old h2');
+    if (target.dataset.oldg === 't' && ui.oldgOpen) bringIntoView('.hc-old h2');
   },
   true,
 );

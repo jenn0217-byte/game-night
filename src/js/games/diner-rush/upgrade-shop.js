@@ -1,7 +1,7 @@
 /* Diner Rush: the upgrade shop */
 const shop = () => {
-  const shop = DNUI.shop,
-    progress = dnProg(),
+  const shop = dinerUi.shop,
+    progress = dinerProgress(),
     up = progress.up || {},
     coins = progress.coins || 0,
     rw = progress.rw || 0,
@@ -20,7 +20,7 @@ const shop = () => {
   let grp = '';
   h += `<div class="dnupg" style="width:100%;border:2px solid #2A2035;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));background:#fff">`;
   UPS.forEach(([k, nm, ds, mx]) => {
-    const g = UPD[k][3],
+    const g = SERVER_UPGRADES[k][3],
       l = up[k] || 0,
       cost = upCost(l, k),
       full = l >= mx,
@@ -29,16 +29,16 @@ const shop = () => {
       grp = g;
       h += `<div style="grid-column:1/-1;background:#F1EFF5;padding:5px 10px;text-align:left;font-weight:900;font-size:.75rem;letter-spacing:.06em;color:#6C6A78;text-transform:uppercase">${g}</div>`;
     }
-    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${UPICO[k] || '⭐'}</span><span style="flex:1;min-width:0"><b style="white-space:nowrap">${nm}</b> <span style="letter-spacing:0;font-size:.7rem;white-space:nowrap">${'●'.repeat(l)}<span style="color:#D8D5DF">${'●'.repeat(mx - l)}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${ds}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${nm} for ${cost} tips" style="${btnS(ok)}">${JAR} ${cost.toLocaleString()}</button>`}</div>`;
+    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${UPGRADE_ICONS[k] || '⭐'}</span><span style="flex:1;min-width:0"><b style="white-space:nowrap">${nm}</b> <span style="letter-spacing:0;font-size:.7rem;white-space:nowrap">${'●'.repeat(l)}<span style="color:#D8D5DF">${'●'.repeat(mx - l)}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${ds}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${nm} for ${cost} tips" style="${buttonStyle(ok)}">${JAR} ${cost.toLocaleString()}</button>`}</div>`;
   });
   h += `<div style="grid-column:1/-1;background:#F1EFF5;padding:5px 10px;text-align:left;font-weight:900;font-size:.75rem;letter-spacing:.06em;color:#6C6A78;text-transform:uppercase">Restaurant style <span style="text-transform:none;letter-spacing:0;font-weight:700">· each one owned: guests 3% more patient</span></div>`;
   const styOn = progress.styOn || '',
     mine = progress.sty || {};
-  h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${HOUSE}</span><span style="flex:1"><b>Each restaurant's own look</b></span>${styOn ? `<button data-act="diner-sty" data-s="" style="${btnS(1, '#fff')}">Use</button>` : '<span style="font-weight:900;color:#1F8A3B">In use</span>'}</div>`;
+  h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${HOUSE}</span><span style="flex:1"><b>Each restaurant's own look</b></span>${styOn ? `<button data-act="diner-sty" data-s="" style="${buttonStyle(1, '#fff')}">Use</button>` : '<span style="font-weight:900;color:#1F8A3B">In use</span>'}</div>`;
   STY.forEach(s => {
     const has = mine[s[0]],
-      ok = coins >= STYC;
-    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff">${sw(s)}<span style="flex:1"><b>${s[1]}</b></span>${has ? (styOn === s[0] ? '<span style="font-weight:900;color:#1F8A3B">In use</span>' : `<button data-act="diner-sty" data-s="${s[0]}" style="${btnS(1, '#fff')}">Use</button>`) : `<button ${ok ? '' : 'disabled'} data-act="diner-stybuy" data-s="${s[0]}" aria-label="Buy ${s[1]} for ${STYC} tips" style="${btnS(ok)}">${JAR} ${STYC.toLocaleString()}</button>`}</div>`;
+      ok = coins >= STYLE_COST;
+    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff">${sw(s)}<span style="flex:1"><b>${s[1]}</b></span>${has ? (styOn === s[0] ? '<span style="font-weight:900;color:#1F8A3B">In use</span>' : `<button data-act="diner-sty" data-s="${s[0]}" style="${buttonStyle(1, '#fff')}">Use</button>`) : `<button ${ok ? '' : 'disabled'} data-act="diner-stybuy" data-s="${s[0]}" aria-label="Buy ${s[1]} for ${STYLE_COST} tips" style="${buttonStyle(ok)}">${JAR} ${STYLE_COST.toLocaleString()}</button>`}</div>`;
   });
   h += '</div>';
   const ft = `<div style="display:flex;gap:10px;align-items:center"><button class="btn ghost" style="flex:0 0 auto;min-width:96px;margin:0" data-act="diner-levels">Levels</button><button class="btn arcplay" style="flex:1;margin:0" data-act="diner-shopgo"><svg width="11" height="12" viewBox="0 0 11 12" style="vertical-align:-1px;margin-right:6px" aria-hidden="true"><path d="M1 1.2v9.6c0 .7.8 1.1 1.4.7l7.3-4.8c.5-.3.5-1.1 0-1.4L2.4.5C1.8.1 1 .5 1 1.2z" fill="currentColor"/></svg>Start ${esc(R.name)} ${dinerNumberInRoom(level) + 1}</button></div>`;
@@ -49,13 +49,13 @@ const shop = () => {
   const pk0 = window.dinerMenu.picker;
   window.dinerMenu.picker = mode => {
     const h = pk0(mode),
-      progress = dnProg(),
+      progress = dinerProgress(),
       rw = progress.rw || 0,
       i = h.indexOf(
         '<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-weight:900;width:100%"><span>Upgrades</span>',
       );
     const b = `<button class="btn ${rw ? 'arcplay' : 'ghost'}" style="width:100%;margin-top:14px" data-act="diner-shop">${rw ? GIFT + ' Free reward! ' : ''}Upgrades and styles</button>`;
-    dnFitSoon();
+    fitDinerSoon();
     const w = x => '<div class="dnscr">' + x + '</div>';
     if (i < 0) return w(h + b);
     const j = h.indexOf('<button class="link" data-act="diner-back"', i);
@@ -68,52 +68,52 @@ const shop = () => {
     act = diner.act;
   diner.view = function (game) {
     const playing = ARS && ARS.gid === game.id && ARS.on;
-    if (!DNUI.shop || playing) return view.call(this, game);
-    const result = DNUI.res,
-      pick = DNUI.pick;
-    DNUI.res = null;
-    DNUI.pick = DNUI.shop.mode;
+    if (!dinerUi.shop || playing) return view.call(this, game);
+    const result = dinerUi.res,
+      pick = dinerUi.pick;
+    dinerUi.res = null;
+    dinerUi.pick = dinerUi.shop.mode;
     let html;
     try {
       html = view.call(this, game);
     } finally {
-      DNUI.res = result;
-      DNUI.pick = pick;
+      dinerUi.res = result;
+      dinerUi.pick = pick;
     }
-    dnFitSoon();
+    fitDinerSoon();
     return html + shop();
   };
   diner.act = async function (action, element, game) {
     if (action === 'diner-shop') {
-      const progress = dnProg(),
-        pick = DNUI.pick || 'solo',
-        u = Math.min(NLV - 1, (progress[pick] || {}).u || 0);
-      DNUI.shop = { lv: u, mode: pick, at: performance.now() };
-      DNUI.res = null;
+      const progress = dinerProgress(),
+        pick = dinerUi.pick || 'solo',
+        u = Math.min(DINER_LEVELS - 1, (progress[pick] || {}).u || 0);
+      dinerUi.shop = { lv: u, mode: pick, at: performance.now() };
+      dinerUi.res = null;
       playEffect('tick');
       render();
       return;
     }
     if (
       action === 'diner-go' &&
-      DNUI.res &&
-      !DNUI.shop &&
-      +element.dataset.l === dinerNextLevel(DNUI.res.lv) &&
+      dinerUi.res &&
+      !dinerUi.shop &&
+      +element.dataset.l === dinerNextLevel(dinerUi.res.lv) &&
       window.dinerShopWants()
     ) {
-      DNUI.shop = { lv: DNUI.res.lv + 1, mode: DNUI.res.mode, from: DNUI.res.lv, at: performance.now() };
+      dinerUi.shop = { lv: dinerUi.res.lv + 1, mode: dinerUi.res.mode, from: dinerUi.res.lv, at: performance.now() };
       playEffect('tick', { pitch: 1.2 });
       render();
       return;
     }
     if (
-      DNUI.shop &&
+      dinerUi.shop &&
       /^diner-(free|buy|sty|stybuy|shopgo|levels)$/.test(action) &&
-      performance.now() - (DNUI.shop.at || 0) < 450
+      performance.now() - (dinerUi.shop.at || 0) < 450
     )
       return;
     if (action === 'diner-free') {
-      const progress = dnProg(),
+      const progress = dinerProgress(),
         k = element.dataset.u || '';
       if (!(progress.rw > 0)) return;
       progress.rw--;
@@ -138,17 +138,17 @@ const shop = () => {
             ? '+300 tips added to your jar'
             : k.startsWith('sty:')
               ? 'New style added and switched on'
-              : (UPD[k] ? UPD[k][0] : 'Upgrade') + ' upgraded') + '!',
+              : (SERVER_UPGRADES[k] ? SERVER_UPGRADES[k][0] : 'Upgrade') + ' upgraded') + '!',
         ),
       );
       render();
       return;
     }
     if (action === 'diner-stybuy') {
-      const progress = dnProg(),
+      const progress = dinerProgress(),
         s = element.dataset.s;
-      if (STY.some(x => x[0] === s) && !(progress.sty || {})[s] && (progress.coins || 0) >= STYC) {
-        progress.coins -= STYC;
+      if (STY.some(x => x[0] === s) && !(progress.sty || {})[s] && (progress.coins || 0) >= STYLE_COST) {
+        progress.coins -= STYLE_COST;
         (progress.sty = progress.sty || {})[s] = 1;
         progress.styOn = s;
         save(progress);
@@ -158,7 +158,7 @@ const shop = () => {
       return;
     }
     if (action === 'diner-sty') {
-      const progress = dnProg(),
+      const progress = dinerProgress(),
         s = element.dataset.s || '';
       if (!s || (progress.sty || {})[s]) {
         progress.styOn = s;
@@ -168,17 +168,17 @@ const shop = () => {
       render();
       return;
     }
-    if (action === 'diner-shopgo' && DNUI.shop) {
-      const shop = DNUI.shop;
-      DNUI.shop = null;
-      DNUI.res = null;
-      DNUI.pick = shop.mode;
+    if (action === 'diner-shopgo' && dinerUi.shop) {
+      const shop = dinerUi.shop;
+      dinerUi.shop = null;
+      dinerUi.res = null;
+      dinerUi.pick = shop.mode;
       return act.call(this, 'diner-go', { dataset: { l: String(shop.lv) } }, game);
     }
     if (action === 'diner-levels' || action === 'diner-back') {
-      if (DNUI.shop) {
-        DNUI.shop = null;
-        DNUI.res = null;
+      if (dinerUi.shop) {
+        dinerUi.shop = null;
+        dinerUi.res = null;
         if (action === 'diner-levels') {
           render();
           return;

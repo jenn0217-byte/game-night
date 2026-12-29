@@ -4,8 +4,8 @@
  * anywhere; Hard heads for rooms it still needs.
  */
 (() => {
-  const bots = VB.B,
-    pk = VB.pickR;
+  const bots = botEngine.B,
+    pk = botEngine.pickR;
   const clueBrain = (game, level) => {
     const known = clueKnown(game, me),
       sol = {};
@@ -24,7 +24,7 @@
     const sure = cand.s.length === 1 && cand.w.length === 1 && cand.r.length === 1;
     return { known, cand, sure };
   };
-  const doorD = (key, ri) => {
+  const doorDistance = (key, ri) => {
     const [r, c] = key.split('_').map(Number);
     return Math.min(...ROOMS[ri].doors.map(([a, b]) => Math.abs(a - r) + Math.abs(b - c)));
   };
@@ -55,7 +55,7 @@
       const accuse = () => ({
         fn: async round => {
           ui.g.acc = { s: cand.s[0], w: cand.w[0], r: cand.r[0] };
-          await G.clue.act('clue-accgo', VB.fakeT({}), round);
+          await G.clue.act('clue-accgo', botEngine.fakeT({}), round);
         },
       });
       if (sure && inRoom && game.phase !== 'move') return accuse();
@@ -84,7 +84,7 @@
         let best = null,
           bestScore = 1e9;
         for (const cell of cells) {
-          const v = Math.min(...tgt.map(r => doorD(cell, r))) + Math.random() * (level === 'hard' ? 0.2 : 2);
+          const v = Math.min(...tgt.map(r => doorDistance(cell, r))) + Math.random() * (level === 'hard' ? 0.2 : 2);
           if (v < bestScore) {
             bestScore = v;
             best = cell;
@@ -104,7 +104,7 @@
         return {
           fn: async round => {
             ui.g.pick = { s, w };
-            await G.clue.act('clue-ask', VB.fakeT({}), round);
+            await G.clue.act('clue-ask', botEngine.fakeT({}), round);
           },
         };
       }

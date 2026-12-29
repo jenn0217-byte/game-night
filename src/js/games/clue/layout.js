@@ -1,27 +1,27 @@
 /* the fit styles are still on the nodes (a re-created node has none) */
-function kqFit(element) {
-  const key = kqFitKey() + (element.querySelector(':scope>.gp-bot') ? 'b' : '-'); // the bottom bar is missing on the pick screen: the board area is taller there
-  if (element.fittedFor === key && element.style.height && kqFitKeep(element)) {
-    clearTimeout(KQ_FITT);
-    KQ_FITT = setTimeout(() => {
+function fitClueBoard(element) {
+  const key = clueFitKey() + (element.querySelector(':scope>.gp-bot') ? 'b' : '-'); // the bottom bar is missing on the pick screen: the board area is taller there
+  if (element.fittedFor === key && element.style.height && keepClueFit(element)) {
+    clearTimeout(clueFitTimer);
+    clueFitTimer = setTimeout(() => {
       const game = cur(),
         element = document.querySelector('#view .gp-clue');
       if (!game || game.type !== 'clue' || route.screen !== 'game' || !element || drag || ui.modal) return;
-      if (element.fittedFor.slice(0, -1) !== kqFitKey() || kqFitNeed(element)) {
+      if (element.fittedFor.slice(0, -1) !== clueFitKey() || clueFitNeeded(element)) {
         element.fittedFor = '';
         render();
       }
     }, 250);
     return;
   }
-  gpFit(element);
+  fitGameHeight(element);
   clueFit();
   element.fittedFor = key;
 }
 function clueAfter(game) {
   const element = document.querySelector('#view .gp-clue');
   if (!element) return;
-  kqFit(element);
+  fitClueBoard(element);
   {
     const element = document.querySelector('#view .bar .drawer>summary');
     if (element && element.textContent !== 'Notes') {
@@ -33,7 +33,7 @@ function clueAfter(game) {
     setTimeout(() => {
       ui.g.caseShown = true;
     }, 2600);
-  const scene = kqScene(game);
+  const scene = clueScene(game);
   /*
    * pawn + weapon motion: compare with the last positions this phone saw. Tokens pulled in by a
    * suggestion wait until its scene is closed, then slide in
@@ -56,7 +56,7 @@ function clueAfter(game) {
         b = nowTok[id];
       if (!a || a === b) return;
       const pulled = game.sug && b === game.sug.ask[2] && (id === game.sug.ask[0] || id === game.sug.ask[1]);
-      const ptA = a[0] === 'x' ? cellXY(a.slice(1)) : roomMid(+a.slice(1));
+      const ptA = a[0] === 'x' ? cellPosition(a.slice(1)) : roomMid(+a.slice(1));
       if (pulled && scene) {
         hold[id] = ptA;
         keep[id] = a;
@@ -65,7 +65,7 @@ function clueAfter(game) {
       let pts = null;
       if (!pulled && id[0] === 's' && !(a[0] === 'r' && b[0] === 'r')) {
         const p = cluePath(a, b);
-        if (p && p.length <= 16) pts = p.map(k2 => cellXY(k2));
+        if (p && p.length <= 16) pts = p.map(k2 => cellPosition(k2));
       }
       if (!pts) {
         pts = [ptA];
@@ -83,43 +83,43 @@ function clueAfter(game) {
     if (lastRoll && lastRoll.at && game.status !== 'done') {
       const lk = 'gn-clue-lr-' + game.id + '-' + me,
         rk = game.id + ':lr:' + lastRoll.at;
-      if (kqLS(lk) < lastRoll.at && !KQ_ROLLSEEN.has(rk)) {
-        KQ_ROLLSEEN.add(rk);
-        kqLS(lk, lastRoll.at);
+      if (clueSceneStore(lk) < lastRoll.at && !clueRollsSeen.has(rk)) {
+        clueRollsSeen.add(rk);
+        clueSceneStore(lk, lastRoll.at);
         const dl = lastRoll.by !== me ? 1200 : 0;
-        KQ_ROLL = { key: rk, t0: performance.now(), n: lastRoll.n, d: lastRoll.d, by: lastRoll.by };
-        kqDiceSnd(lastRoll.d && lastRoll.d.length);
-        KQ_BUSY = Math.max(KQ_BUSY, performance.now() + 1100 + dl);
+        clueRoll = { key: rk, t0: performance.now(), n: lastRoll.n, d: lastRoll.d, by: lastRoll.by };
+        clueDiceSound(lastRoll.d && lastRoll.d.length);
+        clueIsBusy = Math.max(clueIsBusy, performance.now() + 1100 + dl);
         setTimeout(() => {
           const gameState = cur();
           if (gameState && gameState.id === game.id && route.screen === 'game') render();
         }, 800);
       }
-      if (KQ_ROLL && KQ_ROLL.key === rk) kqTumble(element);
+      if (clueRoll && clueRoll.key === rk) clueTumble(element);
     } else if (game.status === 'active' && game.phase === 'move' && game.roll) {
       const rk = game.id + ':' + game.turns + ':' + game.roll;
-      if (!KQ_ROLLSEEN.has(rk)) {
-        KQ_ROLLSEEN.add(rk);
-        KQ_ROLL = { key: rk, t0: performance.now(), n: game.roll };
-        kqDiceSnd(game.dice === 2 ? 2 : 1);
-        KQ_BUSY = Math.max(KQ_BUSY, performance.now() + 1100);
+      if (!clueRollsSeen.has(rk)) {
+        clueRollsSeen.add(rk);
+        clueRoll = { key: rk, t0: performance.now(), n: game.roll };
+        clueDiceSound(game.dice === 2 ? 2 : 1);
+        clueIsBusy = Math.max(clueIsBusy, performance.now() + 1100);
         setTimeout(() => {
           const gameState = cur();
           if (gameState && gameState.id === game.id && route.screen === 'game') render();
         }, 800);
       }
-      if (KQ_ROLL && KQ_ROLL.key === rk) kqTumble(element);
+      if (clueRoll && clueRoll.key === rk) clueTumble(element);
     }
   }
   /* the suggestion scene closes itself after a while */
-  clearTimeout(KQ_SCT);
-  if (scene && KQ_SC && KQ_SC.at === scene.at) {
-    const left = 5200 - (performance.now() - KQ_SC.t0);
-    KQ_SCT = setTimeout(
+  clearTimeout(clueSceneTimer);
+  if (scene && clueSceneShown && clueSceneShown.at === scene.at) {
+    const left = 5200 - (performance.now() - clueSceneShown.t0);
+    clueSceneTimer = setTimeout(
       () => {
         const gameState = cur();
-        if (gameState && gameState.id === game.id && kqScene(gameState)) {
-          kqSceneSeen(gameState, scene.at);
+        if (gameState && gameState.id === game.id && clueScene(gameState)) {
+          clueSceneSeen(gameState, scene.at);
           render();
         }
       },
@@ -132,7 +132,7 @@ function clueAfter(game) {
     game.turn === me &&
     game.phase === 'roll' &&
     !ui.g.cHinted &&
-    gpOnce('gn-clue-hint2')
+    showOnce('gn-clue-hint2')
   ) {
     ui.g.cHinted = 1;
     element.insertAdjacentHTML('beforeend', '<div class="gp-hint">Roll, then tap a glowing square or a room</div>');
@@ -150,7 +150,7 @@ function clueAfter(game) {
   }
 }
 const clueDie = (n, cls = '', game) => {
-  const F = game ? kqFaces(game) : [n];
+  const F = game ? clueFaces(game) : [n];
   return F.map((f, i) => `<span class="cdie ${cls}"${i ? '' : ' id="clue-die"'}>${pipsHtml(f)}</span>`).join('');
 };
 const markedPiece = (k, h, i, z) => (window.markPiece ? window.markPiece(k, h, i, z) : h);

@@ -49,10 +49,10 @@ function byGame() {
   }
   for (const row of Object.values(all)) {
     // the skill to show is the best one: a new way to play the same game never makes it look worse
-    const scored = row.types.filter(type => stats.my[type].n >= RATE_N);
+    const scored = row.types.filter(type => stats.my[type].n >= RATED_AFTER);
     row.top = scored.sort((a, b) => stats.my[b].r - stats.my[a].r)[0] || null;
     row.skill = row.top ? Math.round(stats.my[row.top].r) : null;
-    row.toSkill = RATE_N - Math.max(...row.types.map(type => stats.my[type].n));
+    row.toSkill = RATED_AFTER - Math.max(...row.types.map(type => stats.my[type].n));
     row.title = ((G[row.key] || {}).title || titleOfGame(row.types[0])).replace(/ vs the computer$/, '');
   }
   return (stats.memo.byGame = all);

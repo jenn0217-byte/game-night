@@ -1,5 +1,5 @@
 /* Pet Salon */
-const PS_T = [
+const SALON_STEPS = [
   ['wash', '🧽', 'Scrub'],
   ['dry', '💨', 'Dry'],
   ['brush', '🪮', 'Brush'],
@@ -17,7 +17,7 @@ arcDefine('salon', {
     'Tap a tool, then rub over the pet until the bar fills.',
     'Wrong tool does nothing. Finish fast for a bigger tip.',
   ],
-  icon: arcIco(
+  icon: arcadeIcon(
     '#F783AC',
     '<ellipse cx="19" cy="22" rx="10" ry="8" fill="#fff"/><circle cx="19" cy="13" r="6" fill="#fff"/><path d="M13 9l-2-4 4 2M25 9l2-4-4 2" fill="#fff"/><circle cx="17" cy="12" r="1" fill="#333"/><circle cx="21" cy="12" r="1" fill="#333"/><circle cx="27" cy="27" r="3" fill="#BDE0FE"/><circle cx="11" cy="28" r="2" fill="#BDE0FE"/>',
   ),
@@ -54,7 +54,7 @@ arcDefine('salon', {
     if (state.tool !== need) {
       if (!state.warnT || state.t - state.warnT > 1.2) {
         state.warnT = state.t;
-        arcPop(state, `USE ${PS_T[need][2].toUpperCase()}`, 50, state.H * 0.2, '#fff');
+        arcPop(state, `USE ${SALON_STEPS[need][2].toUpperCase()}`, 50, state.H * 0.2, '#fff');
       }
       return;
     }
@@ -91,10 +91,10 @@ arcDefine('salon', {
   const salon = ARC.salon;
   if (!salon) return;
   const INK = '#2A2D3A',
-    PK = '#E0317D',
+    SALON_PINK = '#E0317D',
     N = ['Scrub', 'Dry', 'Brush', 'Bow'],
     TAU = Math.PI * 2;
-  const roundRect = (ctx, x, y, w, h, r) => {
+  const roundRectPath = (ctx, x, y, w, h, r) => {
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
   };
@@ -121,9 +121,9 @@ arcDefine('salon', {
     };
     if (tool === 0) {
       ctx.rotate(-0.18);
-      roundRect(ctx, -4.6, -2.6, 9.2, 6, 1.8);
+      roundRectPath(ctx, -4.6, -2.6, 9.2, 6, 1.8);
       fillStroke('#FFD84D');
-      roundRect(ctx, -4.6, -2.6, 9.2, 2.2, 1.1);
+      roundRectPath(ctx, -4.6, -2.6, 9.2, 2.2, 1.1);
       fillStroke('#59C98B');
       ctx.fillStyle = '#E9B51E';
       [
@@ -145,7 +145,7 @@ arcDefine('salon', {
         fillStroke('#DDF3FF');
       });
     } else if (tool === 1) {
-      roundRect(ctx, -1.2, 0, 2.8, 5.6, 1.2);
+      roundRectPath(ctx, -1.2, 0, 2.8, 5.6, 1.2);
       fillStroke('#B9327B');
       ctx.beginPath();
       ctx.moveTo(-5, -3.6);
@@ -160,7 +160,7 @@ arcDefine('salon', {
       fillStroke('#fff');
     } else if (tool === 2) {
       ctx.rotate(0.5);
-      roundRect(ctx, -1, 0.6, 2.2, 5.6, 1.1);
+      roundRectPath(ctx, -1, 0.6, 2.2, 5.6, 1.1);
       fillStroke('#8D5BD6');
       ctx.beginPath();
       ctx.ellipse(0, -2.4, 3.3, 4, 0, 0, TAU);
@@ -176,7 +176,7 @@ arcDefine('salon', {
           ctx.fill();
         }
     } else {
-      const b = col || PK;
+      const b = col || SALON_PINK;
       [-1, 1].forEach(d => {
         ctx.beginPath();
         ctx.moveTo(0, 0.4);
@@ -190,7 +190,7 @@ arcDefine('salon', {
         ctx.bezierCurveTo(d * 5.2, 3, d * 2, 2.6, 0, 0);
         fillStroke(b);
       });
-      roundRect(ctx, -1.3, -1.4, 2.6, 2.8, 1);
+      roundRectPath(ctx, -1.3, -1.4, 2.6, 2.8, 1);
       fillStroke('#fff');
     }
     ctx.restore();
@@ -250,10 +250,10 @@ arcDefine('salon', {
       const wy = Math.max(31, cy - 51);
       if (!(salon.paintWall && salon.paintWall(ctx, wy))) {
         // window
-        roundRect(ctx, 8, wy, 30, 25, 3);
+        roundRectPath(ctx, 8, wy, 30, 25, 3);
         ctx.fillStyle = '#fff';
         ctx.fill();
-        roundRect(ctx, 10, wy + 2, 26, 21, 2);
+        roundRectPath(ctx, 10, wy + 2, 26, 21, 2);
         ctx.fillStyle = '#BFE6FF';
         ctx.fill();
         ctx.fillStyle = '#fff';
@@ -273,7 +273,7 @@ arcDefine('salon', {
         ctx.fill();
         // shelf
         ctx.fillStyle = '#C98A5B';
-        roundRect(ctx, 60, wy + 20, 32, 2.4, 1);
+        roundRectPath(ctx, 60, wy + 20, 32, 2.4, 1);
         ctx.fill();
         [
           ['#7CC8F2', 64, 8],
@@ -281,7 +281,7 @@ arcDefine('salon', {
           ['#B58BF2', 78, 9],
           ['#59C98B', 86, 7],
         ].forEach(b => {
-          roundRect(ctx, b[1] - 2.4, wy + 20 - b[2], 4.8, b[2], 1.2);
+          roundRectPath(ctx, b[1] - 2.4, wy + 20 - b[2], 4.8, b[2], 1.2);
           ctx.fillStyle = b[0];
           ctx.fill();
           ctx.fillStyle = '#fff';
@@ -300,15 +300,15 @@ arcDefine('salon', {
       ctx.ellipse(50, ty + 17, 34, 3.4, 0, 0, TAU);
       ctx.fill();
       ctx.fillStyle = '#C2437F';
-      roundRect(ctx, 46, ty + 4, 8, 11, 1);
+      roundRectPath(ctx, 46, ty + 4, 8, 11, 1);
       ctx.fill();
-      roundRect(ctx, 36, ty + 14, 28, 3.4, 1.7);
+      roundRectPath(ctx, 36, ty + 14, 28, 3.4, 1.7);
       ctx.fill();
       ctx.fillStyle = '#F06FA3';
-      roundRect(ctx, 12, ty + 2, 76, 4.6, 2.3);
+      roundRectPath(ctx, 12, ty + 2, 76, 4.6, 2.3);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      roundRect(ctx, 12, ty - 3.4, 76, 7.6, 3.6);
+      roundRectPath(ctx, 12, ty - 3.4, 76, 7.6, 3.6);
       ctx.fill();
     }
     const leaving = state.leaving && state.t - state.leaving.t < 0.8 ? state.leaving : null,
@@ -374,7 +374,7 @@ arcDefine('salon', {
     }
     // tip that runs down + pets done
     const tip = tipOf(state, pet);
-    roundRect(ctx, 4, 17.5, 33, 8, 4);
+    roundRectPath(ctx, 4, 17.5, 33, 8, 4);
     ctx.fillStyle = '#fff';
     ctx.fill();
     ctx.beginPath();
@@ -386,27 +386,27 @@ arcDefine('salon', {
     ctx.stroke();
     tx(ctx, '$', 8.5, 21.7, 3.2, '#7A5200');
     tx(ctx, 'Tip $' + tip, 13, 21.7, 3.7, INK, 'left');
-    roundRect(ctx, 66, 17.5, 30, 8, 4);
+    roundRectPath(ctx, 66, 17.5, 30, 8, 4);
     ctx.fillStyle = '#fff';
     ctx.fill();
     tx(ctx, state.done + (state.done === 1 ? ' pet' : ' pets') + ' done', 81, 21.7, 3.3, INK);
     // progress
     const by = TOP(height) - 12;
     ctx.fillStyle = 'rgba(255,255,255,.72)';
-    roundRect(ctx, 14, by - 8.4, 72, 16, 6);
+    roundRectPath(ctx, 14, by - 8.4, 72, 16, 6);
     ctx.fill();
     tx(ctx, N[need] + ' the ' + (pet.k === 'cat' ? 'kitty' : 'puppy'), 50, by - 4.5, 4.4, INK);
-    roundRect(ctx, 18, by, 64, 5, 2.5);
+    roundRectPath(ctx, 18, by, 64, 5, 2.5);
     ctx.fillStyle = '#F3D3E1';
     ctx.fill();
     if (pet.prog > 0.01) {
-      roundRect(ctx, 19, by + 1, Math.max(3, 62 * Math.min(1, pet.prog)), 3, 1.5);
-      ctx.fillStyle = PK;
+      roundRectPath(ctx, 19, by + 1, Math.max(3, 62 * Math.min(1, pet.prog)), 3, 1.5);
+      ctx.fillStyle = SALON_PINK;
       ctx.fill();
     }
     // one tool bar: done = check, next = bobbing, not needed = faded
     ctx.fillStyle = 'rgba(255,255,255,.55)';
-    roundRect(ctx, -4, TOP(height) - 2.5, 108, 40, 6);
+    roundRectPath(ctx, -4, TOP(height) - 2.5, 108, 40, 6);
     ctx.fill();
     for (let i = 0; i < 4; i++) {
       const x = bx(i),
@@ -424,20 +424,20 @@ arcDefine('salon', {
       ctx.translate(x, y0 + 10.5);
       ctx.scale(pop, pop);
       ctx.translate(-x, -(y0 + 10.5));
-      roundRect(ctx, x - bannerWidth / 2, y0 + 1.2, bannerWidth, 20.5, 5);
+      roundRectPath(ctx, x - bannerWidth / 2, y0 + 1.2, bannerWidth, 20.5, 5);
       ctx.fillStyle = on ? '#A81E5C' : '#E3C3D3';
       ctx.fill();
-      roundRect(ctx, x - bannerWidth / 2, y0, bannerWidth, 20.5, 5);
-      ctx.fillStyle = on ? PK : '#fff';
+      roundRectPath(ctx, x - bannerWidth / 2, y0, bannerWidth, 20.5, 5);
+      ctx.fillStyle = on ? SALON_PINK : '#fff';
       ctx.fill();
       if (nx && !on) {
         ctx.lineWidth = 0.9;
-        ctx.strokeStyle = PK;
+        ctx.strokeStyle = SALON_PINK;
         ctx.stroke();
       }
       if (on && salon.paintTool) {
         ctx.fillStyle = '#FFF1F7';
-        roundRect(ctx, x - 9.4, y0 + 1.7, 18.8, 12.9, 4);
+        roundRectPath(ctx, x - 9.4, y0 + 1.7, 18.8, 12.9, 4);
         ctx.fill();
       }
       tool(ctx, i, x, y0 + 8.6, 1.12, pet.bowC);
@@ -1094,16 +1094,16 @@ arcDefine('salon', {
     load('bow');
     load('room');
   };
-  const init0 = salon.init;
+  const plainInit = salon.init;
   salon.init = function (state) {
     all();
-    return init0.apply(this, arguments);
+    return plainInit.apply(this, arguments);
   };
-  const BC = ['#FF2D87', '#3D7BFF', '#9A67E6'],
-    np0 = salon.newPet;
+  const BOW_COLORS = ['#FF2D87', '#3D7BFF', '#9A67E6'],
+    plainNewPet = salon.newPet;
   salon.newPet = function (state) {
-    np0.apply(this, arguments);
-    if (state.pet && state.pet.bowC === '#FFD60A') state.pet.bowC = BC[2];
+    plainNewPet.apply(this, arguments);
+    if (state.pet && state.pet.bowC === '#FFD60A') state.pet.bowC = BOW_COLORS[2];
   };
   /* one layer: r = [x,y,w,h, place in the 440x506 frame], pivot in frame pixels */
   const lay = (ctx, im, r, a) => {
@@ -1186,7 +1186,7 @@ arcDefine('salon', {
         over,
       );
     if (pet._bow && bw.ok) {
-      const b = sheets.b[Math.max(0, BC.indexOf(pet.bowC))],
+      const b = sheets.b[Math.max(0, BOW_COLORS.indexOf(pet.bowC))],
         pop = pet._bt == null ? ((pet._bt = T), 0) : Math.min(1, (T - pet._bt) / 0.28),
         z = 0.4 * (pop < 1 ? pop * (1 + 0.5 * Math.sin(pop * Math.PI)) : 1);
       ctx.save();
@@ -1243,7 +1243,7 @@ arcDefine('salon', {
     if (tool === 3) {
       const bow = pictures.bow;
       if (!bow || !bow.ok) return 0;
-      const r = sheets.b[Math.max(0, BC.indexOf(col))],
+      const r = sheets.b[Math.max(0, BOW_COLORS.indexOf(col))],
         w = 10.6 * s,
         h = (w * r[3]) / r[2];
       ctx.imageSmoothingEnabled = true;

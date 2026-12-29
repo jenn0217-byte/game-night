@@ -1,5 +1,5 @@
 /* QB Toss: what the two phones of a live game tell each other */
-function gStep(state, dt) {
+function guestStep(state, dt) {
   const net = state.net,
     k = Math.min(1, dt * 14),
     ex = performance.now() - (net.zat || 0) < 300 ? dt : 0;
@@ -17,7 +17,7 @@ function gStep(state, dt) {
     state.cam.z += (state.camT.z - state.cam.z) * k;
   }
 }
-const SNK = [
+const SNAPSHOT_KEYS = [
   'wx',
   'pk',
   'gs',
@@ -67,12 +67,12 @@ const SNK = [
   'yds',
   'liveRes',
 ];
-function qbSnap(state) {
+function sendSnapshot(state) {
   const Z = {};
   state.O.forEach((q, i) => (q.liveId = 'O' + i));
   state.D.forEach((q, i) => (q.liveId = 'D' + i));
   if (state.qb) state.qb.liveId = 'Q';
-  SNK.forEach(k => (Z[k] = state[k]));
+  SNAPSHOT_KEYS.forEach(k => (Z[k] = state[k]));
   Z.go = state.net.goAt ? Math.max(0, state.net.goAt - performance.now()) : 0;
   return JSON.stringify(Z, function (k, v) {
     if (v && typeof v === 'object' && v.liveId && !(this === state.O || this === state.D || (this === Z && k === 'qb')))
@@ -179,7 +179,7 @@ function qbSend(state, force) {
     net.my
       .set(
         host
-          ? { qb: 1, host: 1, on: state.ph === 'lobby' ? 0 : 1, at: now(), pal: net.pal, s: qbSnap(state) }
+          ? { qb: 1, host: 1, on: state.ph === 'lobby' ? 0 : 1, at: now(), pal: net.pal, s: sendSnapshot(state) }
           : { qb: 1, host: 0, sid: net.sid, at: now(), pal: net.pal, acts: JSON.stringify(net.out) },
       )
       .catch(() => {}),

@@ -1,4 +1,4 @@
-/* phone app polish. Part 1: Dark mode matches the new look. Grounds are neutral charcoal (no navy), cards use the dark surface instead of white, labels stay readable. */
+/* Dark mode. Grounds are neutral charcoal, cards use the dark surface instead of white, labels stay readable. */
 html.dark body:not(.ingame):has(#view .gnsky) {
   background:
     linear-gradient(180deg, #25262d 0, #1a1b20 170px, var(--bg) 330px) no-repeat,
@@ -74,7 +74,7 @@ html.dark .bothsh .link {
 html.dark .bothsh {
   background: rgba(0, 0, 0, 0.6) !important;
 }
-/* shop sheet: follows the app's Dark setting (was system dark only, in navy) */
+/* shop sheet: follows the app's Dark setting */
 html.dark .gnw-sh {
   background: var(--bg) !important;
   color: var(--ink) !important;
@@ -189,7 +189,7 @@ html.dark .gnfirst {
   background: linear-gradient(160deg, #3a2531 0, #2a1c25 100%) !important;
   box-shadow: 0 6px 0 #1a1217 !important;
 }
-/* readability (all 5 colours): small grey words a step darker so they.5:1 */
+/* small grey words are a step darker in all five colours, so they stay readable */
 html:not(.dark) .tabbar .tabb:not(.on) {
   color: #50515c !important;
 }
@@ -202,7 +202,7 @@ html:not(.dark) em.lk {
 html:not(.dark) :is(.gnw-ah small, .gnw-need) {
   color: #555b70 !important;
 }
-/* stats "me" card: Lavi Pink like the home hero (was purple-blue) */
+/* stats "me" card: Lavi Pink like the home hero */
 .gss-me {
   background: linear-gradient(160deg, #de4288 0, #c2337a 100%) !important;
   box-shadow:

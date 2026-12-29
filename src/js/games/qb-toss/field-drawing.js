@@ -54,7 +54,7 @@ const playLines = state =>
 function world(ctx, state, t, view) {
   const cx = Math.round(state.cam.x * XP),
     cy = Math.round(state.cam.y),
-    toX = x => Math.round(x * XP) - cx,
+    toScreenX = x => Math.round(x * XP) - cx,
     toY = y => Math.round(FT + y * YP) - cy,
     viewWidth = view.VW,
     H = view.VH;
@@ -83,17 +83,17 @@ function world(ctx, state, t, view) {
     ctx.fillRect(sx + 13, sy - 5, 3, 5);
   }
   for (let x = 10; x < 110; x += 5) {
-    const lineX = toX(x);
+    const lineX = toScreenX(x);
     if (lineX > viewWidth || lineX + 50 < 0) continue;
     ctx.fillStyle = ((x - 10) / 5) % 2 ? C.g2 : C.g1;
-    ctx.fillRect(lineX, toY(0), toX(x + 5) - lineX, toY(FH) - toY(0));
+    ctx.fillRect(lineX, toY(0), toScreenX(x + 5) - lineX, toY(FH) - toY(0));
   }
   for (const [x0, pl, nm] of [
     [0, CUR.d, state.dpos ? state.M.my.name : state.M.op.name],
     [110, CUR.o, state.dpos ? state.M.op.name : state.M.my.name],
   ]) {
-    const u = toX(x0),
-      w = toX(x0 + 10) - u;
+    const u = toScreenX(x0),
+      w = toScreenX(x0 + 10) - u;
     if (u > viewWidth || u + w < 0) continue;
     ctx.fillStyle = PAL[pl].J;
     ctx.fillRect(u, toY(0), w, toY(FH) - toY(0));
@@ -104,18 +104,18 @@ function world(ctx, state, t, view) {
     ctx.restore();
   }
   ctx.fillStyle = C.line;
-  ctx.fillRect(toX(0), toY(0) - 2, toX(120) - toX(0), 2);
-  ctx.fillRect(toX(0), toY(FH), toX(120) - toX(0), 2);
-  ctx.fillRect(toX(0) - 1, toY(0), 2, toY(FH) - toY(0));
-  ctx.fillRect(toX(120) - 1, toY(0), 2, toY(FH) - toY(0));
+  ctx.fillRect(toScreenX(0), toY(0) - 2, toScreenX(120) - toScreenX(0), 2);
+  ctx.fillRect(toScreenX(0), toY(FH), toScreenX(120) - toScreenX(0), 2);
+  ctx.fillRect(toScreenX(0) - 1, toY(0), 2, toY(FH) - toY(0));
+  ctx.fillRect(toScreenX(120) - 1, toY(0), 2, toY(FH) - toY(0));
   for (let x = 10; x <= 110; x += 5) {
-    const lineX = toX(x);
+    const lineX = toScreenX(x);
     if (lineX < -2 || lineX > viewWidth + 2) continue;
     ctx.fillRect(lineX, toY(0), 1, toY(FH) - toY(0) + 1);
   }
   for (let x = 11; x < 110; x++) {
     if (x % 5 === 0) continue;
-    const lineX = toX(x);
+    const lineX = toScreenX(x);
     if (lineX < -2 || lineX > viewWidth + 2) continue;
     ctx.fillRect(lineX, toY(0) + 1, 1, 3);
     ctx.fillRect(lineX, toY(FH) - 3, 1, 3);
@@ -126,7 +126,7 @@ function world(ctx, state, t, view) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let x = 20; x <= 100; x += 10) {
-    const lineX = toX(x);
+    const lineX = toScreenX(x);
     if (lineX < -40 || lineX > viewWidth + 40) continue;
     const s = lab(x),
       m = x - 10,
@@ -157,17 +157,17 @@ function world(ctx, state, t, view) {
     }
   }
   for (const x of [35, 85]) {
-    const lineX = toX(x);
+    const lineX = toScreenX(x);
     if (lineX < -50 || lineX > viewWidth + 50) continue;
     logo(ctx, lineX, toY(FH * 0.11), 1);
     logo(ctx, lineX, toY(FH * 0.89), 0);
   }
   if (playLines(state)) {
     ctx.fillStyle = '#2F5FE0';
-    ctx.fillRect(toX(state.los), toY(0), 1, toY(FH) - toY(0));
+    ctx.fillRect(toScreenX(state.los), toY(0), 1, toY(FH) - toY(0));
     if (state.fd > 10) {
       ctx.fillStyle = '#F2E21B';
-      ctx.fillRect(toX(state.fd), toY(0), 1, toY(FH) - toY(0));
+      ctx.fillRect(toScreenX(state.fd), toY(0), 1, toY(FH) - toY(0));
     }
   }
   for (let x = -(cx % 12); x < viewWidth; x += 12) {
@@ -179,7 +179,7 @@ function world(ctx, state, t, view) {
   if (playLines(state))
     for (const x of [state.los, state.fd]) {
       if (x <= 10) continue;
-      const lineX = toX(x),
+      const lineX = toScreenX(x),
         v = toY(FH) + 10;
       ctx.fillStyle = '#E8701A';
       ctx.fillRect(lineX - 2, v - 3, 5, 5);
@@ -192,11 +192,11 @@ function world(ctx, state, t, view) {
     state.kk.kind !== 'ko' &&
     (state.ph === 'kick' || (state.ph === 'res' && !state.cpuRes && !state.afterKR))
   ) {
-    worldKick(ctx, state, t, toX, toY);
-    postsDraw(ctx, toX, toY, viewWidth);
+    worldKick(ctx, state, t, toScreenX, toY);
+    postsDraw(ctx, toScreenX, toY, viewWidth);
     return;
   }
-  if (state.ph === 'pre' && vRole(state) === 'o') {
+  if (state.ph === 'pre' && viewRole(state) === 'o') {
     state.E.forEach(R => {
       const pts = pathOf(R),
         col = R.r === 'RB' ? '#5B8CFF' : '#4CDB5A';
@@ -205,7 +205,7 @@ function world(ctx, state, t, view) {
       ctx.lineWidth = 2;
       ctx.beginPath();
       pts.forEach(([x, y], i) => {
-        const u = toX(x) + 0.5,
+        const u = toScreenX(x) + 0.5,
           v = toY(y) - 4;
         i ? ctx.lineTo(u, v) : ctx.moveTo(u, v);
       });
@@ -214,7 +214,7 @@ function world(ctx, state, t, view) {
         [x1, y1] = pts[count - 1],
         [x0, y0] = pts[count - 2],
         angle = Math.atan2((y1 - y0) * YP, (x1 - x0) * XP),
-        ex = toX(x1) + 0.5,
+        ex = toScreenX(x1) + 0.5,
         ey = toY(y1) - 4;
       ctx.beginPath();
       ctx.moveTo(ex + Math.cos(angle) * 4, ey + Math.sin(angle) * 4);
@@ -226,10 +226,10 @@ function world(ctx, state, t, view) {
   if (
     state.RB &&
     !state.kr &&
-    vRole(state) === 'o' &&
+    viewRole(state) === 'o' &&
     (state.ph === 'pre' || (state.ph === 'live' && state.hoff && !state.car))
   ) {
-    const u = toX(state.RB.x),
+    const u = toScreenX(state.RB.x),
       v = toY(state.RB.y) - 8,
       pul = 1 + Math.sin(t / 160) * 0.08;
     ctx.strokeStyle = '#5B8CFF';
@@ -242,7 +242,8 @@ function world(ctx, state, t, view) {
     list = [],
     moving = p => Math.abs(p.vx || 0) > 0.1,
     lv = state.ph === 'live';
-  const put = (p, tm, flip, pose) => list.push([p.y, () => drawP(ctx, pose, tm, p.sk || 0, flip, toX(p.x), toY(p.y))]);
+  const put = (p, tm, flip, pose) =>
+    list.push([p.y, () => drawP(ctx, pose, tm, p.sk || 0, flip, toScreenX(p.x), toY(p.y))]);
   state.O.forEach(p =>
     put(
       p,
@@ -271,7 +272,7 @@ function world(ctx, state, t, view) {
     list.push([
       state.qb.y,
       () => {
-        const u = toX(state.qb.x),
+        const u = toScreenX(state.qb.x),
           v = toY(state.qb.y);
         drawP(ctx, state.qb.fell ? 'dn' : moving(state.qb) && !state.aim && lv ? fr : 'st', 'o', 0, false, u, v);
         if (state.aim) {
@@ -285,10 +286,10 @@ function world(ctx, state, t, view) {
   list.sort((a, c) => a[0] - c[0]).forEach(f => f[1]());
   const TG = tgtR(state);
   state.E.forEach(R => {
-    const u = toX(R.x),
+    const u = toScreenX(R.x),
       v = toY(R.y);
-    if (state.ph === 'pre' && R.r === 'WR' && vRole(state) === 'o') T(ctx, R.tg, u + 6, v - 11, 6, '#111', 'left');
-    if (vRole(state) === 'o' && ((state.ph === 'pre' && R.star) || TG === R)) {
+    if (state.ph === 'pre' && R.r === 'WR' && viewRole(state) === 'o') T(ctx, R.tg, u + 6, v - 11, 6, '#111', 'left');
+    if (viewRole(state) === 'o' && ((state.ph === 'pre' && R.star) || TG === R)) {
       ctx.fillStyle = '#FFE14A';
       ctx.fillRect(u - 1, v - 25, 3, 3);
       ctx.fillRect(u - 3, v - 24, 7, 1);
@@ -298,7 +299,7 @@ function world(ctx, state, t, view) {
   });
   if ((state.dpos || state.live) && state.uD && !state.res && !state.kr && state.D.includes(state.uD)) {
     const D = state.uD,
-      u = toX(D.x),
+      u = toScreenX(D.x),
       v = toY(D.y),
       bob = Math.round(Math.sin(t / 140));
     ctx.strokeStyle = '#FFE14A';
@@ -314,12 +315,12 @@ function world(ctx, state, t, view) {
     ctx.fill();
     if (state.ufing) {
       ctx.fillStyle = 'rgba(255,225,74,.5)';
-      ctx.fillRect(toX(state.ufing.X) - 2, toY(state.ufing.Y) - 1, 5, 3);
+      ctx.fillRect(toScreenX(state.ufing.X) - 2, toY(state.ufing.Y) - 1, 5, 3);
     }
   }
   if (state.car && lv) {
     const car = state.car,
-      u = toX(car.x),
+      u = toScreenX(car.x),
       v = toY(car.y);
     ctx.strokeStyle = 'rgba(255,255,255,.85)';
     ctx.lineWidth = 1;
@@ -339,7 +340,7 @@ function world(ctx, state, t, view) {
       zz =
         Math.sin(e * Math.PI) *
         (ball.kr ? 70 : (10 + Math.hypot(ball.tx - ball.x0, ball.ty - ball.y0) * 0.9) * (ball.lob || 1)),
-      lineX = toX(x),
+      lineX = toScreenX(x),
       v = toY(y);
     ctx.fillStyle = 'rgba(0,0,0,.3)';
     ctx.fillRect(lineX - 2, v - 1, 4, 2);
@@ -350,7 +351,7 @@ function world(ctx, state, t, view) {
   }
   if (state.aim) {
     const z = state.cam.z,
-      passerX = toX(state.qb.x),
+      passerX = toScreenX(state.qb.x),
       passerY = toY(state.qb.y) - 9,
       ddx = (state.aim.b.bx - state.aim.a.bx) / z,
       ddy = (state.aim.b.by - state.aim.a.by) / z,
@@ -368,7 +369,7 @@ function world(ctx, state, t, view) {
     ctx.fillRect(passerX + dx - 2, passerY + dy - 2, 5, 5);
     const Tg = Q.tgt(state);
     if (Tg) {
-      const tu = toX(Tg[0]),
+      const tu = toScreenX(Tg[0]),
         tv = toY(Tg[1]),
         distance = Math.hypot(tu - passerX, tv - passerY),
         n = Math.max(6, Math.round(distance / 7));
@@ -385,7 +386,7 @@ function world(ctx, state, t, view) {
       ctx.stroke();
     }
   }
-  postsDraw(ctx, toX, toY, viewWidth);
+  postsDraw(ctx, toScreenX, toY, viewWidth);
 }
 function postsDraw(ctx, toX, toY, viewWidth) {
   for (const x0 of [0, 120]) {
@@ -443,5 +444,5 @@ function worldKick(ctx, state, t, toX, toY) {
   }
 }
 const qn = ['1st', '2nd', '3rd', '4th'],
-  mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-const togo = state => (state.fd <= 10 ? 'Goal' : Math.max(1, Math.round(state.los - state.fd)));
+  minutesText = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const yardsToGo = state => (state.fd <= 10 ? 'Goal' : Math.max(1, Math.round(state.los - state.fd)));

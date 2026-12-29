@@ -4,7 +4,7 @@ arcDefine('stack', {
   blurb: 'Drop the sliding block. Line it up or lose the overhang.',
   c1: '#FF8A3D',
   c2: '#C2410C',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#FF8A3D',
     '<rect x="9" y="26" width="20" height="5" rx="1" fill="#fff"/><rect x="11" y="20" width="17" height="5" rx="1" fill="#FFE1C7"/><rect x="12" y="14" width="15" height="5" rx="1" fill="#fff"/><rect x="17" y="8" width="15" height="5" rx="1" fill="#FFD60A"/>',
   ),

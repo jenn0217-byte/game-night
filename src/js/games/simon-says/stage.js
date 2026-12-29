@@ -279,7 +279,7 @@
         .replace('class="tsc smsc"', 'class="tsc smsc wks"')
         .replace(
           '<div class="smw">',
-          `<div class="wkst" aria-hidden="true"><div class="bk">${SM_C.map(c => `<u style="--c:${c}"></u>`).join('')}</div><div class="fl"></div><div class="bl">${'<i></i>'.repeat(13)}</div>${f(me)}${f(opponent)}</div><div class="smw">`,
+          `<div class="wkst" aria-hidden="true"><div class="bk">${SIMON_COLORS.map(c => `<u style="--c:${c}"></u>`).join('')}</div><div class="fl"></div><div class="bl">${'<i></i>'.repeat(13)}</div>${f(me)}${f(opponent)}</div><div class="smw">`,
         );
       if (dn && game.slip) {
         let i = -1;

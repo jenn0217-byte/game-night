@@ -1,7 +1,4 @@
-/*
- * "Set up my kart" on the Kart Dash start page: kart, wheels, view and gas. They used to be four small buttons over the
- * countdown, where nobody has time to read them. The choices are kept on the phone.
- */
+/* "Set up my kart" on the Kart Dash start page: kart, wheels, view and gas. The choices are kept on the phone. */
 const KartSetup = (() => {
   const KARTS = ['Quickest off the line', 'A bit of everything', 'Highest top speed'];
   const WHEELS = { std: 'Standard', slick: 'Slick', off: 'Off-road' };

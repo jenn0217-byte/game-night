@@ -1,6 +1,6 @@
 /* SIMON SAYS (take turns: play back the pattern, then add one) */
-const SM_C = ['#2BD96B', '#FF3B5C', '#FFD60A', '#3D7BFF'],
-  SM_P = [1, 1.26, 1.5, 2];
+const SIMON_COLORS = ['#2BD96B', '#FF3B5C', '#FFD60A', '#3D7BFF'],
+  SIMON_PITCHES = [1, 1.26, 1.5, 2];
 G.simon = {
   title: 'Simon Says',
   blurb: 'Repeat the pattern, then add one. First slip loses.',
@@ -31,7 +31,7 @@ G.simon = {
       note = game.seq.length ? 'Perfect! Now add one more color' : 'Tap any color to start the pattern';
     } else if (phase === 'ready') {
       cap = '<span class="tcap go">Your turn</span>';
-      note = `${nm(opp)} made it ${game.seq.length} long. Watch, then repeat`;
+      note = `${nameHtml(opp)} made it ${game.seq.length} long. Watch, then repeat`;
     } else if (phase === 'watch') {
       cap = '<span class="tcap">Watch...</span>';
       note = `${game.seq.length} ${game.seq.length === 1 ? 'step' : 'steps'}`;
@@ -43,21 +43,21 @@ G.simon = {
     const pads = [0, 1, 2, 3]
       .map(
         k =>
-          `<button class="smp smp${k}" style="--c:${SM_C[k]}" ${live ? `data-act="simon-pad" data-k="${k}"` : 'disabled'} aria-label="Color ${k + 1}"></button>`,
+          `<button class="smp smp${k}" style="--c:${SIMON_COLORS[k]}" ${live ? `data-act="simon-pad" data-k="${k}"` : 'disabled'} aria-label="Color ${k + 1}"></button>`,
       )
       .join('');
     const foot =
       game.status === 'done'
-        ? `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="simon-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
+        ? `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="simon-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : can && game.seq.length && phase === 'ready'
           ? '<div class="tfoot"><button class="btn" data-act="simon-watch">Show me the pattern</button></div>'
           : '';
-    return `${head('Simon Says')}<div class="tsc smsc"><div class="thud">${tttAv(me, 'You', '', can, '')}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), '', game.status === 'active' && game.turn === opp, '')}</div>
-      <div class="smdots" aria-hidden="true">${game.seq.length ? game.seq.map((k, i) => `<i class="${game.status === 'done' || (can && (phase === 'add' || (phase === 'rep' && i < state.i))) ? 'on' : ''}" style="--d:${SM_C[k]}"></i>`).join('') + (phase === 'add' && can ? '<i class="plus">+</i>' : '') : ''}</div>
+    return `${head('Simon Says')}<div class="tsc smsc"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, '')}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && game.turn === opp, '')}</div>
+      <div class="smdots" aria-hidden="true">${game.seq.length ? game.seq.map((k, i) => `<i class="${game.status === 'done' || (can && (phase === 'add' || (phase === 'rep' && i < state.i))) ? 'on' : ''}" style="--d:${SIMON_COLORS[k]}"></i>`).join('') + (phase === 'add' && can ? '<i class="plus">+</i>' : '') : ''}</div>
       <div class="smw"><div class="smb${live ? ' live' : ''}">${pads}<div class="smhub"><b>${game.seq.length}</b><small>${game.seq.length === 1 ? 'step' : 'steps'}</small></div></div></div>${foot}</div>`;
   },
   after(game) {
-    wgRmToast(game);
+    showRematchToast(game);
     const element = document.querySelector('#view .smsc');
     if (!element) return;
     const viewport = window.visualViewport,
@@ -75,7 +75,7 @@ G.simon = {
   },
   lightPad(k, ms) {
     const element = document.querySelector(`#view .smp${k}`);
-    playEffect('note', { pitch: SM_P[k], vol: 0.8 });
+    playEffect('note', { pitch: SIMON_PITCHES[k], vol: 0.8 });
     if (!element) return;
     element.classList.add('lit');
     setTimeout(() => element.classList.remove('lit'), ms || 280);
@@ -84,7 +84,7 @@ G.simon = {
     if (a === 'simon-start') return this.start();
     if (!game) return;
     if (a === 'simon-again') {
-      await wgRematch(game, () => create(base('simon', { seq: [], turn: other(game.by), best: 0 })));
+      await startRematch(game, () => create(base('simon', { seq: [], turn: other(game.by), best: 0 })));
       return;
     }
     if (game.status !== 'active' || game.turn !== me) return;

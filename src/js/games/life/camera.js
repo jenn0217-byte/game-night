@@ -26,9 +26,9 @@ function lifeApply(lifeCam) {
     }
   }
   const s = lifeCam.s,
-    tx = Math.max(V.W - LIFE_W * s, Math.min(0, V.W / 2 - lifeCam.x * s)),
-    ty = Math.max(cyv * 2 - LIFE_H * s, Math.min(0, cyv - lifeCam.y * s));
-  element.style.transform = `translate(${(lifeCam.map ? (V.W - LIFE_W * s) / 2 : tx).toFixed(1)}px,${(lifeCam.map ? (V.H - LIFE_H * s) / 2 : ty).toFixed(1)}px) scale(${s.toFixed(4)})`;
+    tx = Math.max(V.W - LIFE_WIDTH * s, Math.min(0, V.W / 2 - lifeCam.x * s)),
+    ty = Math.max(cyv * 2 - LIFE_HEIGHT * s, Math.min(0, cyv - lifeCam.y * s));
+  element.style.transform = `translate(${(lifeCam.map ? (V.W - LIFE_WIDTH * s) / 2 : tx).toFixed(1)}px,${(lifeCam.map ? (V.H - LIFE_HEIGHT * s) / 2 : ty).toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
 const lifeZoom = V => V.W / 300;
 function lifeTarget(lifeCam, x, y) {
@@ -36,7 +36,7 @@ function lifeTarget(lifeCam, x, y) {
   lifeCam.ty = y;
   const V = lifeView();
   if (!V) return;
-  lifeCam.ts = lifeCam.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
+  lifeCam.ts = lifeCam.map ? Math.min(V.W / LIFE_WIDTH, V.H / LIFE_HEIGHT) : lifeZoom(V);
   lifeDrive(lifeCam);
 }
 function lifeDrive(lifeCam) {
@@ -70,12 +70,12 @@ function lifeSnap(lifeCam, x, y) {
   lifeCam.x = lifeCam.tx = x;
   lifeCam.y = lifeCam.ty = y;
   const V = lifeView();
-  lifeCam.s = lifeCam.ts = lifeCam.map ? Math.min(V.W / LIFE_W, V.H / LIFE_H) : lifeZoom(V);
+  lifeCam.s = lifeCam.ts = lifeCam.map ? Math.min(V.W / LIFE_WIDTH, V.H / LIFE_HEIGHT) : lifeZoom(V);
   lifeApply(lifeCam);
 }
 const lifeFocus = game => {
   const p = game.status === 'active' ? (game.pl[game.turn].retired ? other(game.turn) : game.turn) : me;
-  const [x, y] = lifeCarXY(game.pl[p]);
+  const [x, y] = lifeCarPosition(game.pl[p]);
   return [x, y + 18];
 };
 function lifeSetCar(opponent, x, y, a, lift) {
@@ -86,12 +86,12 @@ function lifeSetCar(opponent, x, y, a, lift) {
 const LIFE_PARK = {};
 function lifeParkSide(position) {
   if (LIFE_PARK[position] != null) return LIFE_PARK[position];
-  const [x, y, a] = lifeXY(position),
+  const [x, y, a] = lifePosition(position),
     n = [Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2)];
   /* the side whose ground is farther from any other piece of road */
   const room = sg => {
     let best = 1e9;
-    for (const P of [LIFE_MAIN, LIFE_BR]) {
+    for (const P of [LIFE_MAIN, LIFE_COLLEGE_ROAD]) {
       for (const q of P.pts) {
         const distance = Math.hypot(q[0] - (x + n[0] * sg * 30), q[1] - (y + n[1] * sg * 30));
         const own = Math.hypot(q[0] - x, q[1] - y) < 40;
@@ -103,12 +103,12 @@ function lifeParkSide(position) {
   return (LIFE_PARK[position] = room(1) >= room(-1) ? 1 : -1);
 }
 function lifePlaceCars(game, slide) {
-  const A1 = lifeCarXY(game.pl.p1),
-    A2 = lifeCarXY(game.pl.p2),
+  const A1 = lifeCarPosition(game.pl.p1),
+    A2 = lifeCarPosition(game.pl.p2),
     same = Math.hypot(A1[0] - A2[0], A1[1] - A2[1]) < 6;
   P.forEach(p => {
     const player = game.pl[p],
-      [x, y, a] = lifeCarXY(player);
+      [x, y, a] = lifeCarPosition(player);
     const park = player.pos != null && player.pos >= 0 && !(player.pos === 9 && player.path === 'career');
     const bk = park && same ? 34 : 0,
       o = park ? (same ? (p === 'p1' ? -17 : 17) : 17 * lifeParkSide(player.pos)) : same ? (p === 'p1' ? -20 : 20) : 0;
@@ -134,21 +134,20 @@ function lifeCall(element, txt, cls) {
 let LIFE_BUSY = 0;
 const LIFE_SCORED = {},
   LIFE_SEEN = {},
-  LIFE_ANIM = {},
+  lifeMotion = {},
   LIFE_SPIN_MS = 2400,
   LIFE_TILE_MS = 330,
   LIFE_CARD_MS = 3400;
 function lifeDealJobs(v, o) {
-  const pool = (lifeDegree(v) ? LIFE_DEGJOBS.concat(LIFE_JOBS) : LIFE_JOBS).filter(
+  const pool = (lifeDegree(v) ? LIFE_COLLEGE_JOBS.concat(LIFE_JOBS) : LIFE_JOBS).filter(
     j => !(o.career && o.career[0] === j) && !(v.career && v.career[0] === j),
   );
   return shuffle(pool).slice(0, 3);
 }
 function lifeDealDegJobs(v, o) {
-  return shuffle(LIFE_DEGJOBS.filter(j => !(o.career && o.career[0] === j) && !(v.career && v.career[0] === j))).slice(
-    0,
-    3,
-  );
+  return shuffle(
+    LIFE_COLLEGE_JOBS.filter(j => !(o.career && o.career[0] === j) && !(v.career && v.career[0] === j)),
+  ).slice(0, 3);
 }
 function lifeDealSal(v, o, job) {
   const r = LIFE_PAY[job];
@@ -170,7 +169,7 @@ const lifePaidOn = j =>
     ? 'Taxes due'
     : j === 'Police Officer'
       ? 'Parking ticket and speeding'
-      : (LIFE_SP.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
+      : (LIFE_SPACES.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
 /* the turn is only handed over on screen once the mover's spin, drive and event card have finished on this phone */
 function lifeHold(game) {
   if (
@@ -185,7 +184,7 @@ function lifeHold(game) {
     return false;
   const id = game.id || 'x',
     key = game.spinId || 0,
-    A = LIFE_ANIM[id],
+    A = lifeMotion[id],
     state = LIFE_SEEN[id];
   if (A && A.key === key) return !A.done || performance.now() < LIFE_BUSY;
   if (!state || state.key < key) return true;

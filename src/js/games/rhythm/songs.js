@@ -6,7 +6,7 @@
   const image = new Image();
   if ((window.GameArt || {}).bg_rock) image.src = GameArt.bg_rock;
   const laneColors = ['#2BD94A', '#FF2E2E', '#FFD21F', '#2E7BFF', '#FF8A1F'],
-    CD = ['#0E7A22', '#9A0A0A', '#A87F00', '#0A3E9A', '#A84800'];
+    GEM_DARK_COLORS = ['#0E7A22', '#9A0A0A', '#A87F00', '#0A3E9A', '#A84800'];
   rock.how =
     'A real song plays with a full band. Tap the colored fret as each note crosses the line and your guitar plays the tune. Miss and your guitar goes quiet. You both get the same song.';
   rock.rules = [
@@ -149,7 +149,7 @@
     state.press = [best, state.t];
     if (state.t < state.first - 0.3) return;
     const score = state.score,
-      n = rhJudge(state, best);
+      n = judgeNote(state, best);
     if (n) {
       const m = this.mult(state);
       if (m > 1) state.score = score + Math.round(((state.score - score) * m) / Math.min(2, 1 + state.combo / 20));
@@ -293,7 +293,7 @@
         ctx.beginPath();
         ctx.ellipse(x, y + 1.2, 7.6, 3.6, 0, 0, 7);
         ctx.fill();
-        ctx.fillStyle = CD[lane];
+        ctx.fillStyle = GEM_DARK_COLORS[lane];
         ctx.beginPath();
         ctx.ellipse(x, y, 7.4, 3.5, 0, 0, 7);
         ctx.fill();
@@ -338,7 +338,7 @@
         ctx.drawImage(GP, x - 1.5 * u2, y - 1.02 * u2, 3 * u2, 1.9 * u2);
         continue;
       }
-      ctx.fillStyle = miss ? '#555' : CD[note.l];
+      ctx.fillStyle = miss ? '#555' : GEM_DARK_COLORS[note.l];
       ctx.beginPath();
       ctx.ellipse(x, y + 0.5 * w, 6.6 * w, 3 * w, 0, 0, 7);
       ctx.fill();
@@ -405,11 +405,11 @@
     ctx.beginPath();
     ctx.arc(fx, fy, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (m === 4 ? 1 : prog));
     ctx.stroke();
-    arcTxt(ctx, m + 'x', fx, fy + 0.2, 4.2, '#fff');
+    arcadeText(ctx, m + 'x', fx, fy + 0.2, 4.2, '#fff');
     if (state.lastG && state.t - state.lastG.t < 0.5)
-      arcTxt(ctx, state.lastG.g, 50, height * 0.425, 5, state.lastG.col);
+      arcadeText(ctx, state.lastG.g, 50, height * 0.425, 5, state.lastG.col);
     if (state.combo >= 10 && state.combo % 10 < 3)
-      arcTxt(ctx, state.combo + ' NOTE STREAK!', 50, height * 0.475, 4, '#FF9CC8');
+      arcadeText(ctx, state.combo + ' NOTE STREAK!', 50, height * 0.475, 4, '#FF9CC8');
   };
 
   rock.draw = function (ctx, state, t) {
@@ -423,14 +423,14 @@
       if (ctx.roundRect) ctx.roundRect(8, height * 0.45, 84, height * 0.17, 4);
       else ctx.rect(8, height * 0.45, 84, height * 0.17);
       ctx.fill();
-      arcTxt(ctx, 'NOW PLAYING', 50, height * 0.485, 3, '#FF9CC8');
+      arcadeText(ctx, 'NOW PLAYING', 50, height * 0.485, 3, '#FF9CC8');
       const title = state.song.title;
-      arcTxt(ctx, title, 50, height * 0.53, Math.min(6, 80 / (title.length * 0.56)), '#fff');
-      arcTxt(ctx, state.song.by, 50, height * 0.575, 2.4, 'rgba(255,255,255,.75)');
+      arcadeText(ctx, title, 50, height * 0.53, Math.min(6, 80 / (title.length * 0.56)), '#fff');
+      arcadeText(ctx, state.song.by, 50, height * 0.575, 2.4, 'rgba(255,255,255,.75)');
       if (state.t >= 0 && state.t < state.P.intro) {
         const k = Math.floor(state.t / state.P.spb0) + 1,
           f = (state.t / state.P.spb0) % 1;
-        arcTxt(ctx, k + '', 50, height * 0.7, 12 + 4 * (1 - f), '#fff');
+        arcadeText(ctx, k + '', 50, height * 0.7, 12 + 4 * (1 - f), '#fff');
       }
       ctx.globalAlpha = 1;
     }
@@ -445,7 +445,7 @@
   if (!rhythmEngine || !rock || !dance) return;
 
   /* the Arrow Dance engine builds its chart in makeSong; drawBandRow swaps in the chosen Rhythm Rock song */
-  const pickIdx = state => {
+  const pickIndex = state => {
     try {
       const game = cur();
       if (game && game.song != null && ARS && ARS.gid === game.id && rhythmEngine.SONGS[game.song]) return +game.song;
@@ -457,7 +457,7 @@
   };
   window.drawBandRow = function (state) {
     try {
-      const song = rhythmEngine.SONGS[pickIdx(state)],
+      const song = rhythmEngine.SONGS[pickIndex(state)],
         built = rhythmEngine.build(song),
         b = built.spb0;
       state.rk = { song, P: built };

@@ -15,10 +15,10 @@
   const ME = /^p[1-8]$/.test(Q.get('me') || '') ? Q.get('me') : 'p1';
   const SOLO =
     Q.get('solo') === '1' && KEY !== 'tvbox'; /* a "Send it" score duel = you alone, your score against theirs */
-  const NB = SOLO
+  const BOT_COUNT = SOLO
     ? 0
     : Math.max(1, Math.min(7, +(Q.get('n') || ((window.TV3D_CFG || {})[Q.get('g') || 'tvbowl'] || {}).n) - 1 || 1));
-  const BOTN = [
+  const BOT_NAMES = [
     'Mochi',
     'Pickles',
     'Waffles',
@@ -27,7 +27,7 @@
     'Pepper',
     'Ziggy',
   ]; /* same players and looks as the TV */
-  const BOTLOOK = {
+  const BOT_LOOKS = {
     Mochi: {
       skin: 3,
       face: 3,
@@ -449,9 +449,9 @@
       gy: 0,
     },
   };
-  const SEATS = [ME].concat(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME).slice(0, NB));
+  const SEATS = [ME].concat(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME).slice(0, BOT_COUNT));
   const names = {};
-  SEATS.forEach((s, i) => (names[s] = i ? BOTN[i - 1] : Q.get('name') || 'You'));
+  SEATS.forEach((s, i) => (names[s] = i ? BOT_NAMES[i - 1] : Q.get('name') || 'You'));
   const KEPT0 = Q.get('keep') === '1' && window.LaviKeep.last(KEY); /* a refresh in the middle of a game */
   let LV = KEPT0
     ? KEPT0.lv
@@ -470,7 +470,7 @@
   }
   window.chars = window.chars || {};
   SEATS.slice(1).forEach((s, i) => {
-    if (BOTLOOK[BOTN[i]]) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[i]]);
+    if (BOT_LOOKS[BOT_NAMES[i]]) window.chars[s] = Object.assign({}, BOT_LOOKS[BOT_NAMES[i]]);
   });
   window.realCharacters = null;
   L.names = window.seatNames = names;
@@ -512,7 +512,7 @@
     report(error);
   }
   // which inputs come from the TV picture (pins down, bags landed...): read from the rules' "if (!s)" block
-  const TVA = new Set((window.TV3D_TVA || {})[KEY] || []);
+  const SCREEN_ACTIONS = new Set((window.TV3D_TVA || {})[KEY] || []);
 
   const keep = window.LaviKeep(KEY),
     KEPT = () => ({ st, over });
@@ -584,7 +584,7 @@
         setTimeout(push, HOLD + 30);
         if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME)))
           setTimeout(() => {
-            if (holding() && KEY !== 'tvrps') cPop('win');
+            if (holding() && KEY !== 'tvrps') popCheer('win');
           }, 350);
       }
     },
@@ -592,7 +592,7 @@
       keep.out(() => {
         try {
           const x = V();
-          x && x.tvMsg && x.tvMsg(m, tvS());
+          x && x.tvMsg && x.tvMsg(m, screenState());
         } catch (e) {
           console.error(e);
         }
@@ -603,7 +603,7 @@
       keep.out(() => {
         try {
           const x = V();
-          x && x.phMsg && x.phMsg(m, phS());
+          x && x.phMsg && x.phMsg(m, phoneState());
         } catch (e) {
           console.error(e);
         }
@@ -617,7 +617,7 @@
       push();
     },
   };
-  const seatsO = () =>
+  const seatObject = () =>
     Object.fromEntries(SEATS.map(s => [s, { on: true, name: names[s], col: cols[s], bot: s !== ME }]));
   const base = () => ({
     t: 'state',
@@ -626,8 +626,8 @@
     now: Date.now(),
     v,
     names,
-    seats: seatsO(),
-    allSeats: seatsO(),
+    seats: seatObject(),
+    allSeats: seatObject(),
     match: Object.fromEntries(SEATS.map(s => [s, s])),
     chars: Object.assign({ cols }, window.chars),
     settings: saved.settings,
@@ -637,12 +637,12 @@
     pub: st ? Object.assign(G.pub ? G.pub(st) : st.pub, { gid: st.gid, over: st.over }) : null,
     gover: over ? { gid: st.gid, at: over.at } : null,
   });
-  function tvS() {
+  function screenState() {
     const s = base();
     if (G.tvpriv && st) s.tvpriv = G.tvpriv(st);
     return s;
   }
-  function phS() {
+  function phoneState() {
     const s = base();
     s.me = ME;
     if (st) s.priv = G.priv ? G.priv(st, ME) : null;
@@ -650,8 +650,8 @@
   }
   /* your own 3D character leaps up beside the picture when YOU score big (drawn by the phone app, CPH.celebrate), and the final play stays in view for a beat before the end card. Off: __cphOff on the app. */
   const HOLD = 1700,
-    CW = { tvbowl: 1, tvqb: 1, retrosoccer: 1 },
-    CMIN = { tvcandy: 12, tvmanc: 4, tvhang: 30 },
+    COIN_WINS = { tvbowl: 1, tvqb: 1, retrosoccer: 1 },
+    COIN_MINIMUMS = { tvcandy: 12, tvmanc: 4, tvhang: 30 },
     C0 = {
       tanks: 1,
       tvrps: 1,
@@ -666,11 +666,11 @@
       tvderby: 1,
     };
   let cp = null,
-    cBest = 0,
-    cGain = -1e9,
-    cWord = -1e9,
-    cLast = -1e9;
-  const cApp = () =>
+    cheerBestScore = 0,
+    lastGainAt = -1e9,
+    lastWordAt = -1e9,
+    lastCheerAt = -1e9;
+  const cheerApp = () =>
     PAR &&
     PAR.CPH &&
     PAR.CPH.celebrate &&
@@ -679,21 +679,21 @@
     ) /* nobody jumps in front of the snowmen */
       ? PAR.CPH
       : null;
-  const holding = () => !!over && !Q.get('duel') && !!cApp() && Date.now() - over.at < HOLD;
-  function cPop(w) {
-    const a = cApp(),
+  const holding = () => !!over && !Q.get('duel') && !!cheerApp() && Date.now() - over.at < HOLD;
+  function popCheer(w) {
+    const a = cheerApp(),
       n = Date.now();
-    if (!a || (n - cLast < 7000 && w !== 'win')) return;
+    if (!a || (n - lastCheerAt < 7000 && w !== 'win')) return;
     const g = tvEl.getBoundingClientRect(),
       pad = parseFloat(document.documentElement.style.getPropertyValue('--tvpad')) || 0;
-    cLast = n;
+    lastCheerAt = n;
     try {
       a.celebrate(w, Math.round(Math.max(200, Math.min(innerHeight - pad, g.bottom || innerHeight))));
     } catch (error) {
       report(error);
     }
   }
-  function cScan() {
+  function scanCheers() {
     if (!st || C0[KEY]) return;
     let q = null;
     try {
@@ -706,28 +706,28 @@
       q.show &&
       (q.at || 0) + 700 > Date.now()
     ) {
-      clearTimeout(cScan.t);
-      cScan.t = setTimeout(push, q.at + 760 - Date.now());
+      clearTimeout(scanCheers.t);
+      scanCheers.t = setTimeout(push, q.at + 760 - Date.now());
       return;
     }
     if (KEY === 'tvcorn') {
       const e = q.res;
-      if (e && e.k !== cBest) {
-        cBest = e.k;
+      if (e && e.k !== cheerBestScore) {
+        cheerBestScore = e.k;
         if (!over && e.seat === ME && (e.mark === 'cornhole' || e.mark === 'airmail' || e.extra === 'push'))
-          cPop('score');
+          popCheer('score');
       }
       return;
     }
     if (KEY === 'tvlife') {
       const e = q.ev;
-      if (!e || e.n === cBest) return;
+      if (!e || e.n === cheerBestScore) return;
       const old = cp;
-      cBest = e.n;
+      cheerBestScore = e.n;
       cp = 1;
       if (old && !over && ((e.k === 'retire' && e.s === ME) || (e.k === 's2w' && e.win === ME)))
         setTimeout(() => {
-          if (!over) cPop('score');
+          if (!over) popCheer('score');
         }, 900);
       return;
     }
@@ -743,24 +743,24 @@
     const k = F ? st.gid + ':' + F.id : st.gid; /* a knockdown in Boxing, your own cups in Cup Pong */
     if (!cp || cp.k !== k) {
       cp = { k, c };
-      cBest = 0;
+      cheerBestScore = 0;
       return;
     }
     const d = (c - cp.c) * (q.lowWins ? -1 : 1);
     cp.c = c;
     if (d <= 0 || over) return;
     const n = Date.now();
-    cGain = n;
-    if (CW[KEY]) {
-      if (n - cWord < 3500) {
-        cWord = -1e9;
-        cPop('score');
+    lastGainAt = n;
+    if (COIN_WINS[KEY]) {
+      if (n - lastWordAt < 3500) {
+        lastWordAt = -1e9;
+        popCheer('score');
       }
       return;
     }
-    if (d >= Math.max(cBest, CMIN[KEY] || 0)) {
-      cBest = d;
-      cPop('score');
+    if (d >= Math.max(cheerBestScore, COIN_MINIMUMS[KEY] || 0)) {
+      cheerBestScore = d;
+      popCheer('score');
     }
   }
   try {
@@ -768,12 +768,12 @@
       h = I && I.hit;
     if (h)
       I.hit = function (x, y, tier) {
-        if (tier === 2 && CW[KEY]) {
+        if (tier === 2 && COIN_WINS[KEY]) {
           const n = Date.now();
-          if (n - cGain < 3500) {
-            cGain = -1e9;
-            cPop('score');
-          } else cWord = n;
+          if (n - lastGainAt < 3500) {
+            lastGainAt = -1e9;
+            popCheer('score');
+          } else lastWordAt = n;
         }
         return h.apply(this, arguments);
       };
@@ -782,14 +782,14 @@
   }
   setTimeout(() => {
     try {
-      const a = cApp();
+      const a = cheerApp();
       a && a.warm && a.warm();
       if (a && a.touched) addEventListener('pointerdown', a.touched, { capture: true, passive: true });
     } catch (error) {
       report(error);
     }
   }, 3000);
-  window.tvGame = { st: () => st, tvS, phS, key: KEY };
+  window.tvGame = { st: () => st, tvS: screenState, phS: phoneState, key: KEY };
   L.seat = ME;
   L.real = ME;
   L.off = 0;
@@ -798,7 +798,7 @@
     if (!st || !m) return;
     const x = Object.assign({}, m);
     delete x.t;
-    const who = TVA.has(x.a) ? null : ME;
+    const who = SCREEN_ACTIONS.has(x.a) ? null : ME;
     const was = m.t === 'g' && inSetup();
     try {
       if (m.t === 'g') keep.do('tap', [who, x]);
@@ -806,7 +806,7 @@
     } catch (e) {
       console.error(e);
     }
-    if (was) qrec(x, was);
+    if (was) recordSetup(x, was);
     push();
   };
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
@@ -823,7 +823,7 @@
   L.live = (a, x) => L.send(Object.assign({ t: 'live', a }, x || {}));
   // computer players that need to be told what to do (most games play empty seats on their own)
   const BOT = (window.TV3D_BOTS || {})[KEY];
-  const BF = BOT && (BOT.bot || (typeof BOT === 'function' && BOT));
+  const botFunction = BOT && (BOT.bot || (typeof BOT === 'function' && BOT));
   keep.on('tap', ([who, m]) => G.input(st, who, m, ctx));
   keep.on('live', ([who, m]) => G.live(st, who, m, ctx));
   keep.on('tick', () => {
@@ -833,7 +833,7 @@
     let any = false;
     for (const s of SEATS.slice(1)) {
       try {
-        BF(st, s, {
+        botFunction(st, s, {
           send: m => {
             any = true;
             G.input(st, s, Object.assign({ t: 'g' }, m), ctx);
@@ -860,7 +860,7 @@
       console.error(e);
     }
   });
-  if (BF)
+  if (botFunction)
     setInterval(() => {
       if (st && !st.over) keep.do('bots');
     }, 400);
@@ -871,7 +871,7 @@
 
   /* screens */
   const tvEl = document.getElementById('tvstage'),
-    phEl = document.getElementById('gm');
+    phoneFrame = document.getElementById('gm');
   /* a 3D game says when its first picture is still being made ready: a cover instead of an empty colour */
   (function () {
     let cover = null;
@@ -952,15 +952,15 @@
     }
   }
   function render() {
-    cScan();
-    const T = tvS();
+    scanCheers();
+    const T = screenState();
     L.state = T;
     try {
       V().tv(tvEl, T);
     } catch (e) {
       console.error('tv', e);
     }
-    const P = phS();
+    const P = phoneState();
     L.state = P;
     L.seat = ME;
     if (holding()) return;
@@ -991,7 +991,7 @@
     }
     if (over) return showOver(P);
     try {
-      V().ph(phEl, P);
+      V().ph(phoneFrame, P);
     } catch (e) {
       console.error('pad', e);
     }
@@ -999,7 +999,8 @@
       /* sp36-idle: nothing to press (the ball is on its way, the result shows): the picture gets the room, not an empty pad */ const b =
         !document.body.dataset.wait &&
         !['setup', ''].includes(document.body.dataset.ph) &&
-        (!!phEl.querySelector('.qbpad.wait') || !phEl.querySelector('button,[data-a],input,canvas,[class*="pad"]'))
+        (!!phoneFrame.querySelector('.qbpad.wait') ||
+          !phoneFrame.querySelector('button,[data-a],input,canvas,[class*="pad"]'))
           ? '1'
           : '';
       if ((document.body.dataset.idle || '') !== b) {
@@ -1008,28 +1009,32 @@
       }
     }
     try {
-      if (!qhas && document.body.dataset.ph === 'setup' && phEl.querySelector('[data-a]:not([data-a$=go])'))
-        qhas = true;
+      if (
+        !hasQuickSetup &&
+        document.body.dataset.ph === 'setup' &&
+        phoneFrame.querySelector('[data-a]:not([data-a$=go])')
+      )
+        hasQuickSetup = true;
     } catch (error) {
       report(error);
     }
     try {
-      wkHero();
+      loadWalkingHero();
     } catch (error) {
       report(error);
     }
     try {
-      words(phEl);
+      words(phoneFrame);
       words(tvEl);
     } catch (error) {
       report(error);
     }
     if (picture.moved()) {
-      fboxM();
-      sbFit();
+      frameBox();
+      fitScoreboard();
     }
     if (controls.moved()) fitPad();
-    onceOv();
+    showOverlayOnce();
   }
   function lookout(el, read) {
     let changed = true,
@@ -1061,15 +1066,15 @@
   }
   let drawings = 0;
   const picture = lookout(tvEl, () => ++drawings),
-    controls = lookout(phEl, el => el.innerHTML.replace(/ style="[^"]*"/g, ''));
-  function sbFit() {
+    controls = lookout(phoneFrame, el => el.innerHTML.replace(/ style="[^"]*"/g, ''));
+  function fitScoreboard() {
     /* sp54 the score row always ends inside the screen (four players were cut off at both sides) */ const r =
         tvEl.querySelector('.score-panel-wrap.fit>.score-panel>.score-panel-row'),
       w = r ? r.offsetWidth : 0,
       W = tvEl.offsetWidth,
       k = w && W < 1900 ? Math.min(0.86, (W - 40) / w) : 0.86;
-    if (sbFit.k !== k) {
-      sbFit.k = k;
+    if (fitScoreboard.k !== k) {
+      fitScoreboard.k = k;
       tvEl.style.setProperty('--sbk', k.toFixed(3));
     }
   }
@@ -1077,7 +1082,7 @@
     if (st && !over) refresh();
   }, 250);
   let FB = null; /* frame the part of the TV picture that matters (measured live, so any number of players fits) */
-  function fboxM() {
+  function frameBox() {
     const F = ((window.TV3D_CFG || {})[KEY] || {}).fbox,
       ph = document.body.dataset.ph;
     if (!F) return;
@@ -1118,7 +1123,7 @@
     fit();
   }
   let OB = null; /* where the TV board sits on the 1920x1080 stage */
-  function onceOv() {
+  function showOverlayOnce() {
     const C = (window.TV3D_CFG || {})[KEY] || {};
     if (!C.once) return;
     const R = document.documentElement;
@@ -1135,7 +1140,7 @@
     }
     if (!R.classList.contains('once')) return;
     for (const [ps, ts] of C.once.map) {
-      const pe = [...phEl.querySelectorAll(ps)],
+      const pe = [...phoneFrame.querySelectorAll(ps)],
         te = [...tvEl.querySelectorAll(ts)];
       pe.forEach((e, i) => {
         const t = te.length === pe.length ? te[i] : te[0];
@@ -1162,19 +1167,19 @@
   function fitPad() {
     // the pad's controls must fit the strip under the TV picture: shrink them if needed
     if (document.body.dataset.ph === 'setup' || document.documentElement.classList.contains('once')) {
-      phEl.style.setProperty('--pz', 1);
+      phoneFrame.style.setProperty('--pz', 1);
       return;
     }
-    const z0 = +getComputedStyle(phEl).getPropertyValue('--pz') || 1,
+    const z0 = +getComputedStyle(phoneFrame).getPropertyValue('--pz') || 1,
       z = 1;
-    if (z0 !== 1) phEl.style.setProperty('--pz', 1); /* always measured at full size, so it can grow back */
+    if (z0 !== 1) phoneFrame.style.setProperty('--pz', 1); /* always measured at full size, so it can grow back */
     const need = Math.max(
-        phEl.scrollHeight + (phEl.scrollHeight > phEl.clientHeight ? 14 : 0),
+        phoneFrame.scrollHeight + (phoneFrame.scrollHeight > phoneFrame.clientHeight ? 14 : 0),
         document.documentElement.classList.contains('foc')
           ? (() => {
-              const g = phEl.getBoundingClientRect();
+              const g = phoneFrame.getBoundingClientRect();
               let q = 0;
-              phEl.querySelectorAll('*').forEach(e => {
+              phoneFrame.querySelectorAll('*').forEach(e => {
                 const y = e.getBoundingClientRect();
                 if (y.height) q = Math.max(q, y.bottom);
               });
@@ -1182,7 +1187,7 @@
             })()
           : 0,
       ),
-      have = phEl.clientHeight;
+      have = phoneFrame.clientHeight;
     const k = Math.max(
       document.body.dataset.wait || document.body.dataset.idle ? 0.3 : 0.55,
       Math.min(1, have / Math.max(1, need)),
@@ -1192,9 +1197,9 @@
       '|' +
       innerWidth +
       '|' +
-      phEl.querySelectorAll('*').length +
+      phoneFrame.querySelectorAll('*').length +
       '|' +
-      phEl.textContent.length +
+      phoneFrame.textContent.length +
       '|' +
       k.toFixed(2);
     let k1 = k;
@@ -1202,8 +1207,8 @@
     else {
       /* rows squeezed into each other count as "does not fit" too: step down until nothing sticks out of its box */
       const out = () => {
-        for (const e of phEl.querySelectorAll('*')) {
-          if (e.closest('svg') || !e.parentElement || e.parentElement === phEl) continue;
+        for (const e of phoneFrame.querySelectorAll('*')) {
+          if (e.closest('svg') || !e.parentElement || e.parentElement === phoneFrame) continue;
           const cs = getComputedStyle(e);
           if (
             cs.position === 'absolute' ||
@@ -1219,42 +1224,42 @@
         }
         return false;
       };
-      phEl.style.setProperty('--pz', k.toFixed(3));
+      phoneFrame.style.setProperty('--pz', k.toFixed(3));
       let q = k,
         bad = out();
       while (bad && q > 0.6) {
         q -= 0.06;
-        phEl.style.setProperty('--pz', q.toFixed(3));
+        phoneFrame.style.setProperty('--pz', q.toFixed(3));
         bad = out();
       }
       k1 = bad ? k : q;
       fitPad.key = key;
       fitPad.k = k1;
     }
-    if (k1 < 0.995) phEl.style.setProperty('--pz', k1.toFixed(3));
-    else phEl.style.setProperty('--pz', 1);
+    if (k1 < 0.995) phoneFrame.style.setProperty('--pz', k1.toFixed(3));
+    else phoneFrame.style.setProperty('--pz', 1);
   }
   /* a setup sheet with room to spare shows who is playing: your 3D character and your opponent */
-  let WKH = null;
-  function wkHero() {
+  let walkingHero = null;
+  function loadWalkingHero() {
     if (document.body.dataset.ph !== 'setup' || over) {
-      if (WKH) {
-        WKH.remove();
-        WKH = null;
+      if (walkingHero) {
+        walkingHero.remove();
+        walkingHero = null;
       }
       return;
     }
-    const go = phEl.querySelector(':scope > .btn.pink, :scope > .dmph > .btn.pink');
-    if (!go || SOLO || (WKH && WKH.parentNode === go.parentNode)) return;
+    const go = phoneFrame.querySelector(':scope > .btn.pink, :scope > .dmph > .btn.pink');
+    if (!go || SOLO || (walkingHero && walkingHero.parentNode === go.parentNode)) return;
     const last = go.previousElementSibling,
       room = innerHeight - (last ? last.getBoundingClientRect().bottom : 0) - 110;
     if (room < 170) return;
-    if (!WKH) {
-      WKH = document.createElement('div');
-      WKH.className = 'wkhero';
-      WKH.innerHTML = `<i></i><b>VS</b><span>${L.esc(names[ME])}</span><span>${L.esc(names[SEATS[1]])}</span>`;
-      const box = WKH.firstChild;
-      need3d().then(g => {
+    if (!walkingHero) {
+      walkingHero = document.createElement('div');
+      walkingHero.className = 'wkhero';
+      walkingHero.innerHTML = `<i></i><b>VS</b><span>${L.esc(names[ME])}</span><span>${L.esc(names[SEATS[1]])}</span>`;
+      const box = walkingHero.firstChild;
+      loadGamePlayers3d().then(g => {
         const O = g && g.overlay && g.overlay(box);
         if (O) {
           O.place(ME, 0.25, 0.97, 'cheer', { h: 4.3 });
@@ -1262,7 +1267,7 @@
         }
       });
     }
-    go.parentNode.insertBefore(WKH, go);
+    go.parentNode.insertBefore(walkingHero, go);
   }
   function paintIf(el, h) {
     if (el.drawnHtml === h) return;
@@ -1279,7 +1284,7 @@
   }
   /* the end card is a real results moment. Your own 3D character celebrates (or sulks, with the winner celebrating beside you), a place medal, every player's score, confetti on a win. */
   const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-  function need3d() {
+  function loadGamePlayers3d() {
     if (window.GamePlayers3d) return Promise.resolve(window.GamePlayers3d);
     return new Promise(r => {
       const sc = document.createElement('script');
@@ -1351,7 +1356,7 @@
       return c && keep(s, m, u, await new Promise(r => c.toBlob(r)));
     };
     const ownPicture = async (s, m, u) => {
-      const g = await need3d(),
+      const g = await loadGamePlayers3d(),
         G3 = g && g.load && (await g.load());
       if (!G3 || !G3.snapshot) throw 0;
       const c = window.CH && CH.get ? CH.get(s) : {};
@@ -1436,7 +1441,7 @@
               }
             })(); /* your run in a score duel */
       return paintIf(
-        phEl,
+        phoneFrame,
         `<div class="tvover"><h1>${sc != null ? 'You scored ' + L.esc(String(sc)) : 'All done!'}</h1><p>${dB ? dB.t + '.<br>' : ''}Your score is sent. Higher score wins.</p><button class="btn pink big" data-t3="quit">Done</button></div>`,
       );
     }
@@ -1468,12 +1473,12 @@
             )
             .join('')}</div>`
         : '';
-    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You won!' : tie ? "It's a tie!" : kid || w === 'cpu' ? 'The computer won!' : wseat ? L.esc(names[wseat] || '') + ' won!' : 'Good game'}</h1><p>${L.esc(L.past(over.summary).replace(/\bYou (score|lead)s\b/, 'You $1'))}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${qhas && QOK ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv"><svg data-wk28tv viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
-    if (phEl.drawnHtml === h) return;
-    paintIf(phEl, h);
-    const box = phEl.querySelector('.tvfig');
+    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You won!' : tie ? "It's a tie!" : kid || w === 'cpu' ? 'The computer won!' : wseat ? L.esc(names[wseat] || '') + ' won!' : 'Good game'}</h1><p>${L.esc(L.past(over.summary).replace(/\bYou (score|lead)s\b/, 'You $1'))}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${hasQuickSetup && canQuickStart ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv"><svg data-wk28tv viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
+    if (phoneFrame.drawnHtml === h) return;
+    paintIf(phoneFrame, h);
+    const box = phoneFrame.querySelector('.tvfig');
     if (!box) return;
-    need3d().then(g => {
+    loadGamePlayers3d().then(g => {
       const O = g && g.overlay && g.overlay(box);
       if (!O) {
         box.remove();
@@ -1580,10 +1585,10 @@
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
-    if (!b || !phEl.contains(b)) return;
+    if (!b || !phoneFrame.contains(b)) return;
     const x = V();
     if (x && x.act) {
-      const S = phS();
+      const S = phoneState();
       L.state = S;
       x.act(b.dataset.a, b, S, e);
       push();
@@ -1591,67 +1596,67 @@
   });
   /* played this game before? Then skip the settings page: last time's choices are put back and the game starts by itself after a short "Same settings as last time" card with a Change settings button. First time, and score duels, still open on the settings page. */
   if (Q.get('duel') && !window.plainTables) document.documentElement.classList.add('t3duel');
-  const QK = 'tv3d-set-' + KEY,
-    QOK = !Q.get('duel') && Q.get('setup') !== '1';
-  let qset = null,
-    qmem = {},
-    qhas = false,
+  const SETUP_KEY = 'tv3d-set-' + KEY,
+    canQuickStart = !Q.get('duel') && Q.get('setup') !== '1';
+  let quickSetup = null,
+    quickMemory = {},
+    hasQuickSetup = false,
     stopCount = () => {};
   try {
-    const q = JSON.parse(localStorage.getItem(QK) || 'null');
+    const q = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null');
     if (q && typeof q === 'object') {
-      qset = q;
-      qhas = !!q._o;
+      quickSetup = q;
+      hasQuickSetup = !!q._o;
       delete q._o;
-      qmem = Object.assign({}, q);
+      quickMemory = Object.assign({}, q);
     }
   } catch (error) {
     report(error);
   }
   const inSetup = () => !!st && !st.over && ((G.pub ? G.pub(st) : st.pub) || {}).phase === 'setup';
-  function qrec(m, was) {
+  function recordSetup(m, was) {
     if (!was || !m || !m.a) return;
     if (m.a !== 'go') {
-      if (m.a !== 'shuffle' && m.a !== 'side') qmem[m.a] = Object.assign({}, m);
+      if (m.a !== 'shuffle' && m.a !== 'side') quickMemory[m.a] = Object.assign({}, m);
       return;
     }
     if (inSetup()) return;
-    qset = Object.assign({}, qmem);
+    quickSetup = Object.assign({}, quickMemory);
     try {
-      localStorage.setItem(QK, JSON.stringify(Object.assign({ _o: qhas ? 1 : 0 }, qset)));
+      localStorage.setItem(SETUP_KEY, JSON.stringify(Object.assign({ _o: hasQuickSetup ? 1 : 0 }, quickSetup)));
     } catch (error) {
       report(error);
     }
   }
-  function qoff() {
+  function stopQuickStart() {
     stopCount();
     document.body.classList.remove('qs');
     const b = document.getElementById('t3qs');
     if (b) b.remove();
   }
-  function qgo() {
-    qoff();
+  function goQuickStart() {
+    stopQuickStart();
     if (!inSetup()) return;
     keep.do('tap', [ME, { a: 'go' }]);
     push();
   }
-  function qstart(again) {
-    qoff();
-    if (!qset || !QOK || !inSetup()) return;
-    for (const k of Object.keys(qset)) keep.do('tap', [ME, Object.assign({}, qset[k])]);
+  function startQuickStart(again) {
+    stopQuickStart();
+    if (!quickSetup || !canQuickStart || !inSetup()) return;
+    for (const k of Object.keys(quickSetup)) keep.do('tap', [ME, Object.assign({}, quickSetup[k])]);
     if (again) {
-      qgo();
+      goQuickStart();
       return;
     }
     document.body.classList.add('qs');
     const b = document.createElement('div');
     b.id = 't3qs';
-    b.innerHTML = `<p>${qhas ? 'Same settings as last time' : 'Get ready!'}</p><i><u></u></i>${qhas ? '<button type="button" class="tvchip">Change settings</button>' : ''}`;
+    b.innerHTML = `<p>${hasQuickSetup ? 'Same settings as last time' : 'Get ready!'}</p><i><u></u></i>${hasQuickSetup ? '<button type="button" class="tvchip">Change settings</button>' : ''}`;
     document.body.appendChild(b);
     const c = b.querySelector('button');
     if (c)
       c.addEventListener('click', () => {
-        qoff();
+        stopQuickStart();
         try {
           L.sfx('tap');
         } catch (error) {
@@ -1660,22 +1665,22 @@
         push();
       });
     // long enough to reach for the button, and never shorter than the game needs to load
-    const [least, most] = qhas ? [1300, 2100] : [500, 1500];
+    const [least, most] = hasQuickSetup ? [1300, 2100] : [500, 1500];
     b.querySelector('u').style.animationDuration = least + 'ms';
-    stopCount = window.FirstPicture.whenReady(least, most, qgo);
+    stopCount = window.FirstPicture.whenReady(least, most, goQuickStart);
   }
   function start(mode) {
     over = null;
-    phEl.drawnHtml = null;
-    phEl.innerHTML = '';
+    phoneFrame.drawnHtml = null;
+    phoneFrame.innerHTML = '';
     keep.start(
       { gid: Math.random().toString(36).slice(2, 10), saved: JSON.stringify(saved), lv: LV, q: Q.toString() },
       KEPT,
     );
     if (Q.get('duel')) keep.done(); /* a sent score is one run, it can't be opened twice */
     push();
-    if (mode === 'set') qoff();
-    else qstart(mode === 'again');
+    if (mode === 'set') stopQuickStart();
+    else startQuickStart(mode === 'again');
   }
   window.tvGame.start = start;
   window.tvGame.finishNow = w => {

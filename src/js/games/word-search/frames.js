@@ -96,12 +96,12 @@
       ? game.startAt || (game.timer > 0 && game.endsAt ? game.endsAt - game.timer * 1000 : 0)
       : 0;
   /* frame -2: the HUD middle (progress, clock, Hint) is put in while the last digit is still up */
-  function preHud(game, element) {
+  function beforeHud(game, element) {
     if (reducedMotion() || document.hidden) return;
     const midEl = element.querySelector('.wgmid');
     if (!midEl || midEl.middleHeight != null || midEl.querySelector('#ws-mid')) return;
     if (
-      Object.keys(wsOwn(game)).length ||
+      Object.keys(wordSearchOwn(game)).length ||
       WordSearchLayout.colVars() !== ui.g.wscCols ||
       WordSearchLayout.head() !== ui.g.wscHead
     )
@@ -113,28 +113,28 @@
     midEl.middleHeight = hud.mid;
     cnt('preHud');
   }
-  let cdW = 0;
-  function cdWatch() {
-    if (cdW) return;
-    cdW = 1;
+  let countdownWatching = 0;
+  function countdownWatch() {
+    if (countdownWatching) return;
+    countdownWatching = 1;
     const game = ui.g,
       startTime = clock();
     let boxed = 0;
     const loop = () => {
       if (ui.g !== game) {
-        cdW = 0;
+        countdownWatching = 0;
         return;
       }
       const element = scene();
       let gameState = null;
       attempt(() => (gameState = cur()));
       if (!element || element.dataset.st !== 'cd' || !gameState || gameState.type !== 'ws') {
-        cdW = 0;
+        countdownWatching = 0;
         return;
       }
       const at = goAt(gameState);
       if (!at) {
-        cdW = 0;
+        countdownWatching = 0;
         return;
       }
       const left = at - now();
@@ -177,8 +177,8 @@
         });
       }
       if (left <= 44) {
-        cdW = 0;
-        attempt(() => preHud(gameState, element));
+        countdownWatching = 0;
+        attempt(() => beforeHud(gameState, element));
         return;
       }
       requestAnimationFrame(loop);
@@ -206,7 +206,7 @@
         !WordSearchLayout.activeOf(game) ||
         WordSearchLayout.colVars() !== ui.g.wscCols ||
         WordSearchLayout.head() !== ui.g.wscHead ||
-        Object.keys(wsOwn(game)).length
+        Object.keys(wordSearchOwn(game)).length
       )
         return lift0(game, element);
       element.hintGone = 1;
@@ -361,12 +361,12 @@
 
   /* 4. a Word Search render carries the screen only: the shell's bookkeeping follows one frame later */
   const BK = {};
-  let bkQ = null;
+  let bookQueue = null;
   const bookkeeping = { achCheck, updateBadge, netBar, shellNotify, hereBeat, pushWatch };
   for (const n in bookkeeping) {
     BK[n] = around(bookkeeping[n], next => {
       if (WordSearchHud.bk) {
-        (bkQ || (bkQ = new Set())).add(n);
+        (bookQueue || (bookQueue = new Set())).add(n);
         return;
       }
       return next();
@@ -387,9 +387,9 @@
       return next(...args);
     } finally {
       WordSearchHud.bk = 0;
-      if (bkQ) {
-        const Q = bkQ;
-        bkQ = null;
+      if (bookQueue) {
+        const Q = bookQueue;
+        bookQueue = null;
         nextFrame(() => {
           for (const n of Q) attempt(() => BK[n]());
         });
@@ -400,7 +400,7 @@
    * 5. the letter grid is a keyed range of the diff render: when its markup has not changed since the
    * last full render the 100-144 letters are neither parsed nor compared
    */
-  wsOnHtml(html => {
+  wordSearchOnHtml(html => {
     if (!window.markPiece || WordSearchHud.noKey) return html;
     const from = html.indexOf('<div class="ws-cells" id="ws-');
     if (from < 0) return html;
@@ -431,18 +431,18 @@
    * not in the two frames after a render or a lift
    */
   const frameQueue = new Map();
-  let fraf = 0,
-    fwait = 0;
+  let faceFrame = 0,
+    faceWait = 0;
   function faceTick() {
-    fraf = 0;
+    faceFrame = 0;
     if (!frameQueue.size) return;
     const t = clock();
-    if (t - (WordSearchHud.hotT || 0) < 30 && ++fwait < 7) {
-      fraf = 1;
+    if (t - (WordSearchHud.hotT || 0) < 30 && ++faceWait < 7) {
+      faceFrame = 1;
       requestAnimationFrame(faceTick);
       return;
     }
-    fwait = 0;
+    faceWait = 0;
     const it = frameQueue.entries().next();
     if (!it.done) {
       const element = it.value[0],
@@ -458,7 +458,7 @@
       cnt('face');
     }
     if (frameQueue.size) {
-      fraf = 1;
+      faceFrame = 1;
       requestAnimationFrame(faceTick);
     }
   }
@@ -469,9 +469,9 @@
         return;
       }
       frameQueue.set(element, [html, m || '']);
-      if (!fraf) {
-        fraf = 1;
-        fwait = 0;
+      if (!faceFrame) {
+        faceFrame = 1;
+        faceWait = 0;
         requestAnimationFrame(faceTick);
       }
     } catch (_) {
@@ -489,8 +489,8 @@
   );
 
   /* after every Word Search render */
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     const element = scene();
-    if (element && element.dataset.st === 'cd' && game && element.dataset.gid === game.id) cdWatch();
+    if (element && element.dataset.st === 'cd' && game && element.dataset.gid === game.id) countdownWatch();
   });
 })();

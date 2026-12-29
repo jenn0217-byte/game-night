@@ -5,7 +5,7 @@
 (() => {
   const derby = ARC.derby;
   if (!derby) return;
-  const PCx = p => {
+  const gloveColor = p => {
     try {
       return wantsPink(p) ? '#FF2D87' : '#1F6BFF';
     } catch (_) {
@@ -237,7 +237,7 @@
     ctx.restore();
   }
   function seam(ctx, x, y, r) {
-    WII.ball(ctx, x, y, r, '#FFFFFF');
+    sportsFigures.ball(ctx, x, y, r, '#FFFFFF');
     ctx.strokeStyle = '#E5383B';
     ctx.lineWidth = Math.max(0.15, r * 0.09);
     ctx.beginPath();
@@ -267,7 +267,7 @@
     });
     if (!pitcherPicture) return;
     /* units: 100 = shoes to hair top. shoes 0-8, legs 8-37, pinstripe pants 36-43, jersey 42-66, hair 63-100 (36 wide) */
-    const jer = PCx(me),
+    const jer = gloveColor(me),
       hair = pitcherPicture.hair,
       skin = pitcherPicture.skin,
       homeRun = reaction && reaction.k === 'hr',
@@ -627,7 +627,7 @@
     let pitcherPicture = null;
     attempt(() => (pitcherPicture = Figures.data(other(me))));
     if (!pitcherPicture) return;
-    const jer = PCx(other(me)),
+    const jer = gloveColor(other(me)),
       pin = wiiShade(jer, -0.6),
       toX = v => x + v * unit,
       toY = v => base - v * unit,
@@ -763,7 +763,7 @@
   function fieldCam(ctx, state, height) {
     const hit = state.hit,
       flight = Math.min(1, (hit.t - 0.0) / hit.T),
-      i = WII.img('bg_baseball');
+      i = sportsFigures.img('bg_baseball');
     const project = (cam, fy) => {
         const k = 1 / (1 + Math.max(-20, fy) / 150);
         return [50 + cam * 0.72 * k, height * 0.98 - height * 0.72 * (1 - 1 / (1 + Math.max(-20, fy) / 170))];
@@ -873,7 +873,7 @@
     seam(ctx, ground[0], ground[1] - ht * pointScale * 4.2, Math.max(0.8, pointScale * 12));
     if (flight < 1) {
       ctx.save();
-      ctx.font = mgFont(3, 900);
+      ctx.font = golfFont(3, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const tt = Math.round(d) + ' FT',
@@ -887,8 +887,8 @@
       ctx.fillText(tt, ground[0], yy + 0.1);
       ctx.restore();
     } else {
-      WII.bigText(ctx, 'Out', 50, height * 0.3, 11, '#FFFFFF', '#9BB4D6');
-      WII.bigText(ctx, hit.dist + ' FT', 50, height * 0.3 + 12, 6, '#FFFFFF', '#9BB4D6');
+      sportsFigures.bigText(ctx, 'Out', 50, height * 0.3, 11, '#FFFFFF', '#9BB4D6');
+      sportsFigures.bigText(ctx, hit.dist + ' FT', 50, height * 0.3 + 12, 6, '#FFFFFF', '#9BB4D6');
     }
   }
 
@@ -921,21 +921,21 @@
     ctx.beginPath();
     ctx.roundRect(10, y0, 80, 11, [5, 5, 0, 0]);
     ctx.fill();
-    ctx.font = mgFont(4.4, 900);
+    ctx.font = golfFont(4.4, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
     ctx.fillText('RESULTS', 50, y0 + 5.7);
     ctx.fillStyle = '#1E2233';
-    ctx.font = mgFont(3.4, 800);
+    ctx.font = golfFont(3.4, 800);
     ctx.fillText('Home runs', 50, y0 + 18);
-    ctx.font = mgFont(9, 900);
+    ctx.font = golfFont(9, 900);
     ctx.fillStyle = '#1E64C8';
     ctx.fillText(String(hr), 50, y0 + 27);
-    ctx.font = mgFont(3.2, 800);
+    ctx.font = golfFont(3.2, 800);
     ctx.fillStyle = '#4A5068';
     ctx.fillText(state.score.toLocaleString() + ' FT total', 50, y0 + 35);
-    ctx.font = mgFont(3, 800);
+    ctx.font = golfFont(3, 800);
     ctx.fillStyle = '#1E2233';
     ctx.fillText('Longest homer  ' + (state.best ? state.best + ' FT' : 'none'), 50, y0 + 44);
     ctx.fillText('Perfect swings  ' + (state.perf || 0) + ' of 10', 50, y0 + 50);
@@ -944,7 +944,7 @@
       const nx =
         hr < 4 ? [4, 'bronze'] : hr < 6 ? [6, 'silver'] : hr < 8 ? [8, 'gold'] : hr < 10 ? [10, 'platinum'] : null;
       if (nx) {
-        ctx.font = mgFont(2.8, 800);
+        ctx.font = golfFont(2.8, 800);
         ctx.fillStyle = '#1E64C8';
         ctx.fillText(`${nx[0] - hr} more for ${nx[1]}`, 50, y0 + (state.bon ? 62 : 57));
       }
@@ -983,11 +983,11 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
-      ctx.font = mgFont(3.6, 900);
+      ctx.font = golfFont(3.6, 900);
       ctx.fillStyle = M[2];
       ctx.fillText(M[0] + ' MEDAL', 50, my + 15);
     } else {
-      ctx.font = mgFont(3.6, 900);
+      ctx.font = golfFont(3.6, 900);
       ctx.fillStyle = '#4A5068';
       ctx.fillText('3 home runs earns a medal', 50, my + 4);
     }
@@ -1052,7 +1052,7 @@
         ctx.fill();
         ctx.stroke();
       } else {
-        WII.ball(ctx, x, y, 1.5, h === 'out' ? '#9AA3B5' : '#FFFFFF');
+        sportsFigures.ball(ctx, x, y, 1.5, h === 'out' ? '#9AA3B5' : '#FFFFFF');
         ctx.strokeStyle = 'rgba(0,0,0,.2)';
         ctx.lineWidth = 0.2;
         ctx.beginPath();
@@ -1062,11 +1062,11 @@
     }
     pan(56, 15, 40, 6.6);
     ctx.textBaseline = 'middle';
-    ctx.font = mgFont(2.6, 900);
+    ctx.font = golfFont(2.6, 900);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FFD21F';
     ctx.fillText(`PITCH ${Math.min(10, state.n + 1)}/10`, 58.5, 18.4);
-    ctx.font = mgFont(3.4, 900);
+    ctx.font = golfFont(3.4, 900);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#FFFFFF';
     {
@@ -1076,7 +1076,7 @@
     }
   }
   function batView(ctx, state, height) {
-    const B = WII.bg(ctx, height, 'bg_baseball', '#6FB7EE'),
+    const B = sportsFigures.bg(ctx, height, 'bg_baseball', '#6FB7EE'),
       toY = B.Y,
       plate = toY(0.83),
       mound = toY(0.565),
@@ -1085,7 +1085,7 @@
       pitch = state.pitch;
     const sby = toY(0.385);
     ctx.save();
-    ctx.font = mgFont(3.4, 900);
+    ctx.font = golfFont(3.4, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFD21F';
@@ -1100,7 +1100,7 @@
       50,
       sby - 1.8,
     );
-    ctx.font = mgFont(2.6, 800);
+    ctx.font = golfFont(2.6, 800);
     ctx.fillStyle = '#fff';
     ctx.fillText(state.hrs ? `${state.hrs} HOME RUN${state.hrs === 1 ? '' : 'S'}` : 'GOOD LUCK', 50, sby + 2.8);
     ctx.restore();
@@ -1116,7 +1116,7 @@
       ctx.roundRect(zx2 - 5, zy2 - 3, 10, 6, 2);
       ctx.fill();
       ctx.stroke();
-      ctx.font = mgFont(3.6, 900);
+      ctx.font = golfFont(3.6, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#5A2E00';
@@ -1213,12 +1213,12 @@
         }
       }
       if (flight >= 1 && hit.kind !== 'hr') {
-        WII.bigText(ctx, RES[hit.kind], 50, height * 0.3, 10, '#FFFFFF', '#9BB4D6');
-        WII.bigText(ctx, hit.dist + ' FT', 50, height * 0.3 + 12, 6, '#FFFFFF', '#9BB4D6');
+        sportsFigures.bigText(ctx, RES[hit.kind], 50, height * 0.3, 10, '#FFFFFF', '#9BB4D6');
+        sportsFigures.bigText(ctx, hit.dist + ' FT', 50, height * 0.3 + 12, 6, '#FFFFFF', '#9BB4D6');
       }
       if (hit.kind === 'hr' && flight >= 0.72) {
         fire(ctx, hit.bonus ? '2X! Out of the park' : 'Out of the park', 50, height * 0.185, hit.bonus ? 10 : 11);
-        WII.bigText(ctx, hit.dist + ' FT', 50, height * 0.185 + 12, 6.5, '#FFFFFF', '#9BB4D6');
+        sportsFigures.bigText(ctx, hit.dist + ' FT', 50, height * 0.185 + 12, 6.5, '#FFFFFF', '#9BB4D6');
       }
     }
     /* foul ball flies off to the side */
@@ -1272,12 +1272,12 @@
       ctx.beginPath();
       ctx.roundRect(14, yy - 7.5, 72, 17, 4);
       ctx.fill();
-      ctx.font = mgFont(4.4, 900);
+      ctx.font = golfFont(4.4, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFD21F';
       ctx.fillText('Swipe across to swing', 50, yy - 2.4);
-      ctx.font = mgFont(2.9, 800);
+      ctx.font = golfFont(2.9, 800);
       ctx.fillStyle = '#fff';
       ctx.fillText('when the ball reaches the plate', 50, yy + 2.6);
       ctx.globalAlpha = Math.min(1, tt * 4) * (1 - Math.max(0, tt - 0.8) * 5);
@@ -1302,18 +1302,18 @@
       ctx.beginPath();
       ctx.roundRect(6, yy - 7.5, 88, 15, 4);
       ctx.fill();
-      ctx.font = mgFont(3.6, 900);
+      ctx.font = golfFont(3.6, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFD21F';
       ctx.fillText('Aim for the 2X sign', 50, yy - 2.6);
-      ctx.font = mgFont(2.7, 800);
+      ctx.font = golfFont(2.7, 800);
       ctx.fillStyle = '#fff';
       ctx.fillText('Swing a bit early to pull left, a bit late to go right', 50, yy + 2.6);
       ctx.restore();
     }
     if (state.hit && state.hit.kind === 'foul' && state.hit.t > 0.5)
-      WII.bigText(ctx, 'FOUL BALL', 50, height * 0.3, 9, '#FFFFFF', '#9BB4D6');
+      sportsFigures.bigText(ctx, 'FOUL BALL', 50, height * 0.3, 9, '#FFFFFF', '#9BB4D6');
   }
 
   derby.drawPark = function (ctx, state, t) {
@@ -1337,7 +1337,7 @@
         const a = state.t - F.t;
         ctx.save();
         ctx.globalAlpha = Math.min(1, (1.1 - a) * 4);
-        WII.bigText(
+        sportsFigures.bigText(
           ctx,
           F.txt,
           F.txt.length > 11 ? 50 : 66,
@@ -1396,7 +1396,7 @@
     }
     if (F.q != null && F.kind !== 'foul') {
       ctx.globalAlpha = (1 - k) * 0.9;
-      ctx.font = mgFont(big ? 6 : 4.5, 900);
+      ctx.font = golfFont(big ? 6 : 4.5, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = 1.4;

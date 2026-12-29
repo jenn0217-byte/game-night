@@ -2,20 +2,20 @@ const TK = { G: 68.2, DT: 1 / 60, HP: 3, LO: 30, B: 2.5, CLOCK: 20 };
 /* how much bigger the tanks are drawn than their numbers: as wide as the spot where a shell hits them */
 const TANK_SIZE = 1.5;
 const TANK_MAPS = ['tower', 'wall', 'twin', 'mill', 'valley'];
-const TANK_MAPN = {
+const TANK_MAP_NAMES = {
   tower: 'The Tower',
   wall: 'Castle Wall',
   twin: 'Twin Towers',
   mill: 'Windmill Hill',
   valley: 'The Valley',
 };
-const TANK_C = {};
+const tankCache = {};
 const tankMapName = game => (TANK_MAPS.includes(game.map) ? game.map : 'tower');
 function tankMap(game) {
   const name = tankMapName(game),
     key = (game.seed >>> 0) + name;
-  if (TANK_C[key]) return TANK_C[key];
-  const random = tcvRng((game.seed >>> 0) * 3 + 11),
+  if (tankCache[key]) return tankCache[key];
+  const random = seededRandom((game.seed >>> 0) * 3 + 11),
     hiLeft = random() < 0.5,
     blockSize = TK.B,
     floor = TK.LO,
@@ -121,7 +121,7 @@ function tankMap(game) {
   map.by0 = Math.min(...map.cells.map(cell => cell.y0));
   map.by1 = Math.max(...map.cells.map(cell => cell.y1));
   map.top = map.by1 + (name === 'mill' ? 13 : 0);
-  return (TANK_C[key] = map);
+  return (tankCache[key] = map);
 }
 function tankBlades(game) {
   const map = tankMap(game);
@@ -140,10 +140,10 @@ function tankBlades(game) {
   };
 }
 function tankWind(game) {
-  const random = tcvRng((game.seed >>> 0) * 7 + (game.n || 0) * 131 + 3);
+  const random = seededRandom((game.seed >>> 0) * 7 + (game.n || 0) * 131 + 3);
   return Math.round((random() * 2 - 1) * 10);
 }
-const tankHp = (game, p) => {
+const tankHealth = (game, p) => {
   const h = (game.hp || {})[p];
   return h == null ? 3 : h > 3 ? Math.max(1, Math.ceil(h / 34)) : h;
 };
@@ -234,7 +234,7 @@ function tankFire(game, by, ang, pow) {
   return { shots: [path], dmg, imps: [imp], wind, br, hitObs };
 }
 /* sounds: a cannon thump, a falling whistle while the shell flies, the explosion (all respect the app's mute) */
-function tankSnd(k, dur) {
+function playTankSound(k, dur) {
   try {
     if (SoundState.muted) return null;
     const audio = sharedAudio();
@@ -323,20 +323,20 @@ G.tanks = {
   },
   myMove: game => game.status === 'active' && game.turn === me,
   sub: game =>
-    `${TANK_MAPN[tankMapName(game)]} · ${nameOf('p1')} ${tankHp(game, 'p1')} · ${nameOf('p2')} ${tankHp(game, 'p2')} hits left`,
+    `${TANK_MAP_NAMES[tankMapName(game)]} · ${nameOf('p1')} ${tankHealth(game, 'p1')} · ${nameOf('p2')} ${tankHealth(game, 'p2')} hits left`,
   view(game) {
     const can = game.status === 'active' && game.turn === me,
       opp = other(me);
-    const cap = tcvCap(game, can ? 'Your shot' : null),
+    const cap = turnCanvasCaption(game, can ? 'Your shot' : null),
       note =
         game.status === 'done'
-          ? `${tankHp(game, me)} to ${tankHp(game, opp)} · ${TANK_MAPN[tankMapName(game)]}`
+          ? `${tankHealth(game, me)} to ${tankHealth(game, opp)} · ${TANK_MAP_NAMES[tankMapName(game)]}`
           : can
             ? Saved.get('gn-tanks-aimed') === '1'
               ? 'Your shot'
               : 'Drag to aim, set the power, tap Fire!'
-            : `${nm(opp)} is aiming…`;
-    return tcvShell(
+            : `${nameHtml(opp)} is aiming…`;
+    return turnCanvasHtml(
       game,
       'Tanks',
       'tksc',
@@ -344,23 +344,23 @@ G.tanks = {
       note,
       can,
       game.status === 'active' && game.turn === opp,
-      tcvFoot(game, 'tanks'),
+      turnCanvasFoot(game, 'tanks'),
     );
   },
   after(game) {
-    wgRmToast(game);
-    tcvMount(game, TCVD.tanks);
+    showRematchToast(game);
+    mountTurnCanvas(game, turnCanvasGames.tanks);
   },
   async act(a, t, game) {
     if (a === 'tanks-start') return this.start();
     if (!game) return;
     if (a === 'tanks-again') {
-      await wgRematch(game, () => create(base('tanks', tankNewGame(other(game.by)))));
+      await startRematch(game, () => create(base('tanks', tankNewGame(other(game.by)))));
       return;
     }
     if (a === 'tanks-fire' && game.status === 'active' && game.turn === me) {
       Saved.set('gn-tanks-aimed', '1');
-      const state = TCV.S;
+      const state = turnCanvas.S;
       if (!state || state.play || state.firing) return;
       state.firing = 1;
       const ang = Math.round(state.ang),
@@ -390,7 +390,7 @@ G.tanks = {
 /* one shot: what changes in the game (the phone app and the TV both use this) */
 function tankApply(game, by, ang, pow) {
   const r = tankFire(game, by, ang, pow),
-    hp = { p1: Math.max(0, tankHp(game, 'p1') - r.dmg.p1), p2: Math.max(0, tankHp(game, 'p2') - r.dmg.p2) },
+    hp = { p1: Math.max(0, tankHealth(game, 'p1') - r.dmg.p1), p2: Math.max(0, tankHealth(game, 'p2') - r.dmg.p2) },
     time = Date.now(),
     br0 = (game.br || []).length;
   const gh = [];
@@ -420,8 +420,8 @@ function tankPre(game) {
     n: (game.n || 1) - 1,
     br: (game.br || []).slice(0, shot.br0 != null ? shot.br0 : (game.br || []).length),
     hp: {
-      p1: Math.min(3, tankHp(game, 'p1') + (shot.dmg ? shot.dmg.p1 : 0)),
-      p2: Math.min(3, tankHp(game, 'p2') + (shot.dmg ? shot.dmg.p2 : 0)),
+      p1: Math.min(3, tankHealth(game, 'p1') + (shot.dmg ? shot.dmg.p1 : 0)),
+      p2: Math.min(3, tankHealth(game, 'p2') + (shot.dmg ? shot.dmg.p2 : 0)),
     },
   };
 }
@@ -515,7 +515,7 @@ function windBar(self, ctx, state, { g: game, P, PAL }) {
       by = 6.8;
     ctx.fillStyle = PAL.ink;
     ctx.globalAlpha = 0.75;
-    ctx.font = mgFont(3, 700);
+    ctx.font = golfFont(3, 700);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Wind', 50, 2.7);
@@ -565,7 +565,7 @@ function replayButton(ctx, { g: game, P, TV, PAL, U }) {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = PAL.ink;
-    ctx.font = mgFont(3, 800);
+    ctx.font = golfFont(3, 800);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Replay', rep.x + rep.w / 2, rep.y + rep.h / 2 + 0.15);
@@ -605,13 +605,13 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
     ctx.arc(ex, ey, 1.6, 0, 7);
     ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.font = mgFont(3.6, 800);
+    ctx.font = golfFont(3.6, 800);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(Math.round(state.ang > 90 ? 180 - state.ang : state.ang) + '°', ex + 2, ey);
     const kx = controls.sl.x0 + ((controls.sl.x1 - controls.sl.x0) * state.pow) / 100;
     ctx.fillStyle = '#fff';
-    ctx.font = mgFont(3.6, 800);
+    ctx.font = golfFont(3.6, 800);
     ctx.textAlign = 'center';
     ctx.fillText('Power ' + Math.round(state.pow), (controls.sl.x0 + controls.sl.x1) / 2, controls.sl.y - 6.4);
     ctx.lineCap = 'round';
@@ -647,7 +647,7 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#fff';
-      ctx.font = mgFont(5, 900);
+      ctx.font = golfFont(5, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(s, control.x, control.y + 0.2);
@@ -662,7 +662,7 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fff';
-    ctx.font = mgFont(5.4, 900);
+    ctx.font = golfFont(5.4, 900);
     ctx.fillText('Fire!', fire.x + fire.w / 2, fire.y + fire.h / 2 + 0.2);
     if (left != null) {
       const f = Math.max(0, left) / TK.CLOCK,
@@ -678,7 +678,7 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
       ctx.arc(cx, cy, 2.8, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = left < 5 ? '#FF5A4A' : '#fff';
-      ctx.font = mgFont(2.3, 900);
+      ctx.font = golfFont(2.3, 900);
       ctx.fillText(String(Math.max(0, Math.ceil(left))), cx, cy + 0.15);
     }
   } else if (TV && game.status === 'active' && !P && state.tvAim) {
@@ -711,12 +711,12 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
     const a = Math.round(state.tvAim.ang),
       al = a > 90 ? 180 - a : a;
     ctx.fillStyle = '#fff';
-    ctx.font = mgFont(2.4, 800);
+    ctx.font = golfFont(2.4, 800);
     ctx.textAlign = ex > x ? 'left' : 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(al + '°', ex + (ex > x ? 2 : -2), ey);
     ctx.textAlign = 'center';
-    ctx.font = mgFont(2.3, 800);
+    ctx.font = golfFont(2.3, 800);
     ctx.fillText('Power ' + Math.round(state.tvAim.pow), x, y - 5.2);
   } else if (!TV && game.status === 'active' && game.turn !== me && (!P || P.by === me)) {
     const sent = P && P.by === me,
@@ -726,7 +726,7 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
     ctx.roundRect(50 - half, H * 0.42 - 4.4, half * 2, 8.8, 4.4);
     ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.font = mgFont(3.6, 900);
+    ctx.font = golfFont(3.6, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
@@ -749,8 +749,8 @@ function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, P
       dur = path.length * TK.DT * 2;
     if (!play.snd) {
       play.snd = 1;
-      tankSnd('fire');
-      play.wh = tankSnd('whistle', dur);
+      playTankSound('fire');
+      play.wh = playTankSound('whistle', dur);
     }
     if (el < dur) {
       const fi = el / (TK.DT * 2),
@@ -840,8 +840,8 @@ function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, P
           attempt(() => {
             if (play.wh) play.wh.stop();
           });
-          tankSnd('boom');
-          if (play.hitObs) tankSnd('stone');
+          playTankSound('boom');
+          if (play.hitObs) playTankSound('stone');
           hitFeel('medium');
           if (!TV && play.dmg && play.dmg[me] && play.by !== me) {
             navigator.vibrate([40, 30, 70]);
@@ -867,7 +867,7 @@ function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, P
             }
           if (game.status === 'done')
             for (const seat of ['p1', 'p2'])
-              if (play.dmg[seat] && !tankHp(game, seat)) {
+              if (play.dmg[seat] && !tankHealth(game, seat)) {
                 const tx = mx(map.X[seat]),
                   ty = toY(map.ground(map.X[seat])) - 1.2;
                 for (let k = 0; k < 14; k++) {
@@ -942,7 +942,7 @@ function gameOver(ctx, state, { g: game, H, P, Y, TV, XL, XR, M }) {
     ctx.roundRect ? ctx.roundRect(32, by, 36, 7.2, 0.8) : ctx.rect(32, by, 36, 7.2);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = mgFont(3, 900);
+    ctx.font = golfFont(3, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
@@ -953,7 +953,7 @@ function gameOver(ctx, state, { g: game, H, P, Y, TV, XL, XR, M }) {
   }
   ctx.restore();
 }
-TCVD.tanks = {
+turnCanvasGames.tanks = {
   init(state, game) {
     state.seenK = game.shot ? game.shot.k : 0;
     let L = Saved.json('gn-tk-aim', null);
@@ -1247,19 +1247,19 @@ TCVD.tanks = {
             ink: '#FFFFFF',
           };
     const map = tankMap(game),
-      TANK_K = p => {
+      TANK_SCALE = p => {
         try {
           return typeof wantsPink === 'function' ? wantsPink(p) : p === 'p2';
         } catch (_) {
           return p === 'p2';
         }
       },
-      TANK_P = ['#FF4F9A', '#B8256A', '#FF9CC6'],
-      TANK_B = ['#2B74C4', '#18477F', '#5FA4EA'],
-      COL = { p1: TANK_K('p1') ? TANK_P : TANK_B, p2: TANK_K('p1') ? TANK_B : TANK_P },
+      TANK_PINK = ['#FF4F9A', '#B8256A', '#FF9CC6'],
+      TANK_BLUE = ['#2B74C4', '#18477F', '#5FA4EA'],
+      COL = { p1: TANK_SCALE('p1') ? TANK_PINK : TANK_BLUE, p2: TANK_SCALE('p1') ? TANK_BLUE : TANK_PINK },
       FIRE = {
-        p1: TANK_K('p1') ? ['#FF2D87', '#B8105F'] : ['#1F7FE0', '#155CA6'],
-        p2: TANK_K('p1') ? ['#1F7FE0', '#155CA6'] : ['#FF2D87', '#B8105F'],
+        p1: TANK_SCALE('p1') ? ['#FF2D87', '#B8105F'] : ['#1F7FE0', '#155CA6'],
+        p2: TANK_SCALE('p1') ? ['#1F7FE0', '#155CA6'] : ['#FF2D87', '#B8105F'],
       };
     // what stands still is painted once and kept: the sky, the land, the stones
     const V = TankPicture.fromMySide(map),
@@ -1280,7 +1280,7 @@ TCVD.tanks = {
       ctx.fillStyle = gradient;
       ctx.fillRect(leftNow, 0, right - leftNow, height);
       {
-        const random = tcvRng((game.seed >>> 0) + 5);
+        const random = seededRandom((game.seed >>> 0) + 5);
         for (let i = 0; i < 14; i++) {
           const x = random() * 110 - 5,
             y = random() * height * 0.7,
@@ -1342,7 +1342,7 @@ TCVD.tanks = {
     for (const seat of ['p1', 'p2']) {
       if (
         game.status === 'done' &&
-        !tankHp(game, seat) &&
+        !tankHealth(game, seat) &&
         (!play || (play.boomT && performance.now() - play.boomT > 120))
       )
         continue;
@@ -1417,7 +1417,7 @@ TCVD.tanks = {
           ctx.fill();
         }
       }
-      if (game.status === 'active' && landed && tankHp(game, seat) === 1)
+      if (game.status === 'active' && landed && tankHealth(game, seat) === 1)
         for (let k = 0; k < 3; k++) {
           const f = (tnow / 1700 + k / 3) % 1;
           ctx.fillStyle = `rgba(${night ? '150,152,165' : '70,70,78'},${Math.sin(f * Math.PI) * 0.42})`;
@@ -1441,7 +1441,8 @@ TCVD.tanks = {
       ctx.restore();
     }
     /* HUD: hit pips (you on the left), wind bar in the middle, replay */
-    const hpS = p => (landed ? tankHp(game, p) : Math.min(3, tankHp(game, p) + (play && play.dmg ? play.dmg[p] : 0))),
+    const hpS = p =>
+        landed ? tankHealth(game, p) : Math.min(3, tankHealth(game, p) + (play && play.dmg ? play.dmg[p] : 0)),
       opp = other(me);
     hitPips(ctx, { XL: leftNow, XR: right, COL, hpS, opp });
     const U = windBar(this, ctx, state, { g: game, P: play, PAL });
@@ -1454,7 +1455,7 @@ TCVD.tanks = {
       ctx.roundRect ? ctx.roundRect(4, 10.2, 10.5, 4.2, 2.1) : ctx.rect(4, 10.2, 10.5, 4.2);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = mgFont(2.2, 900);
+      ctx.font = golfFont(2.2, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('● LIVE', 9.25, 12.4);
@@ -1479,16 +1480,16 @@ TCVD.tanks = {
   },
 };
 
-/* end of the shared Tanks engine (tools/build_tk.py in the TV server cuts here) */
+/* end of the engine that the big screen shares */
 /* let the shot land and the YOU WON! banner show before the app's result card */
 window.holdResultCard = game => {
   try {
-    const state = TCV.S;
+    const state = turnCanvas.S;
     return (
       game &&
       game.type === 'tanks' &&
       state &&
-      TCV.id === game.id &&
+      turnCanvas.id === game.id &&
       (!!state.play ||
         (state.landT && performance.now() - state.landT < 1800) ||
         (state.boomT && performance.now() - state.boomT < 3000))

@@ -58,7 +58,7 @@ function band(ctx, W, s, sub, col) {
   );
   if (sub) T(ctx, sub, W / 2, y + 30, 6, '#DDE8D0', 'center');
 }
-function tbar(ctx, barWidth, s, yy, tip) {
+function drawTeamBar(ctx, barWidth, s, yy, tip) {
   const sz = s.length > 34 ? 7 : 8;
   ctx.font = sz + 'px PS2P';
   let lines = [s];
@@ -126,7 +126,7 @@ Z.hudDraw = function (ctx, state, barWidth, t, X, Y) {
     T(ctx, s, sx + textWidth / 2, 12, 7, '#111', 'center');
   }
   if (!state.live && !state.tv && state.ph !== 'ft') {
-    const px = PAUSE_X(barWidth);
+    const px = pauseX(barWidth);
     ctx.fillStyle = '#fff';
     ctx.fillRect(px - 4, 5, 3, 10);
     ctx.fillRect(px + 2, 5, 3, 10);
@@ -231,7 +231,7 @@ Z.hudDraw = function (ctx, state, barWidth, t, X, Y) {
   }
   /* text */
   if (state.ph === 'pre' || (state.tk && state.t - state.tk.t < 1.8 && state.ph === 'play'))
-    tbar(ctx, barWidth, state.tk ? state.tk.txt : '');
+    drawTeamBar(ctx, barWidth, state.tk ? state.tk.txt : '');
   if (state.ph === 'half') band(ctx, barWidth, state.tk ? state.tk.txt : '', state.tk && state.tk.sub);
   if (state.ph === 'intro') {
     band(
@@ -281,10 +281,10 @@ Z.hudDraw = function (ctx, state, barWidth, t, X, Y) {
       kp = state.hum[1 - pen.t] && (1 - pen.t === state.me || state.tv);
     if (!pen.kick) {
       const yb = BH - 30;
-      if (state.tv) tbar(ctx, barWidth, 'PENALTY: shooter aims on the phone, keeper picks X, A or B', yb);
-      else if (att) tbar(ctx, barWidth, 'Drag toward the goal and let go to shoot', yb);
+      if (state.tv) drawTeamBar(ctx, barWidth, 'PENALTY: shooter aims on the phone, keeper picks X, A or B', yb);
+      else if (att) drawTeamBar(ctx, barWidth, 'Drag toward the goal and let go to shoot', yb);
       else if (kp)
-        tbar(
+        drawTeamBar(
           ctx,
           barWidth,
           pen.dv == null
@@ -308,7 +308,7 @@ Z.hudDraw = function (ctx, state, barWidth, t, X, Y) {
     }
   }
   if (state.ph === 'play' && state.tip) {
-    tbar(ctx, barWidth, state.tip.txt, BH - 84, 1);
+    drawTeamBar(ctx, barWidth, state.tip.txt, BH - 84, 1);
   }
   if (state.pop && state.t - state.pop.t < 2.5) {
     ctx.fillStyle = 'rgba(30,90,30,.9)';

@@ -11,9 +11,9 @@ const PINS = (() => {
   return p;
 })();
 /* pins slide less and bounce off each other less, so a head-on hit leaves pins; strikes need the pocket */
-const BWK = { pd: 1.5, pc: 12, pp: 0.75, bp: 0.8, wall: 0.55 };
+const PIN_PHYSICS = { pd: 1.5, pc: 12, pp: 0.75, bp: 0.8, wall: 0.55 };
 function bowlSim(up, x, vx, vy, spin) {
-  const assets = BWK,
+  const assets = PIN_PHYSICS,
     ball = { x, y: 186, vx, vy, r: 4.2, m: 7 },
     pins = PINS.map((p, i) => ({ i, x: p[0], y: p[1], vx: 0, vy: 0, r: 2.3, m: 1.5, up: !!up[i], moved: false }));
   return {

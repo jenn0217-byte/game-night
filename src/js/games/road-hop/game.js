@@ -4,7 +4,7 @@ arcDefine('roadhop', {
   blurb: 'Hop across busy roads. How far can you get?',
   c1: '#4CAF50',
   c2: '#2E7D32',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#4CAF50',
     '<rect x="1" y="13" width="36" height="12" fill="#4A4F5C"/><path d="M4 19h6M14 19h6M24 19h6" stroke="#fff" stroke-width="1.2"/><rect x="22" y="15" width="9" height="6" rx="1.5" fill="#FF3B30"/><circle cx="12" cy="30" r="3.4" fill="#FFD60A"/>',
   ),
@@ -51,7 +51,7 @@ arcDefine('roadhop', {
     pad: '#31DA75',
     coin: '#FFD93B',
   };
-  const CARC = ['#E8473B', '#3DB7E0', '#9BD25B', '#8E5BE0', '#F28A2E', '#F06FA6', '#4F7BE8'];
+  const CAR_COLORS = ['#E8473B', '#3DB7E0', '#9BD25B', '#8E5BE0', '#F28A2E', '#F06FA6', '#4F7BE8'];
   const shade = (hex, f) => {
     const n = parseInt(hex.slice(1), 16);
     const r = Math.min(255, Math.round(((n >> 16) & 255) * f)),
@@ -59,10 +59,10 @@ arcDefine('roadhop', {
       b = Math.min(255, Math.round((n & 255) * f));
     return `rgb(${r},${g},${b})`;
   };
-  const LSN = (k, d) => {
+  const savedNumber = (k, d) => {
       return +Saved.get(k) || d;
     },
-    LSS = (k, v) => {
+    saveNumber = (k, v) => {
       Saved.set(k, String(v));
     };
   R.how =
@@ -96,9 +96,9 @@ arcDefine('roadhop', {
     state.dead = null;
     state.parts = [];
     state.started = 0;
-    state.top = LSN('gn-rh-top', 0);
+    state.top = savedNumber('gn-rh-top', 0);
     state.top0 = state.top;
-    state.bank = LSN('gn-rh-coins', 0);
+    state.bank = savedNumber('gn-rh-coins', 0);
     for (let r = -8; r <= 24; r++) this.lane(state, r);
   };
   /* level: lanes come in groups like Crossy Road (grass, roads, rivers, railways) */
@@ -186,7 +186,7 @@ arcDefine('roadhop', {
       while (x < edge + 2) {
         const k = big && random() < 0.6 ? 'truck' : random() < 0.18 ? 'taxi' : 'car',
           len = k === 'truck' ? 2.7 : 1.35;
-        lane.items.push({ k, x: x + len / 2, len, col: CARC[Math.floor(random() * CARC.length)] });
+        lane.items.push({ k, x: x + len / 2, len, col: CAR_COLORS[Math.floor(random() * CAR_COLORS.length)] });
         x += len + 2.2 + (r < 30 ? 1.6 : 0) + random() * (5.5 - dif * 2.5);
       }
       lane.span = x + edge + 2;
@@ -249,7 +249,7 @@ arcDefine('roadhop', {
   }
   /* a block: x0..x1 across, y0..y1 forward, z0..z1 up. Shows its top, front (-y) and left (-x) faces */
   let bounds = null;
-  const rbSee = (ctx, height) => {
+  const roadHopVisible = (ctx, height) => {
     bounds = null;
 
     try {
@@ -267,7 +267,7 @@ arcDefine('roadhop', {
       report(error);
     }
   };
-  const rbOut = (state, x0, y0, z0, x1, y1, z1) => {
+  const roadHopDrawOut = (state, x0, y0, z0, x1, y1, z1) => {
     const X0 = (x0 - state.camX) * unit,
       X1 = (x1 - state.camX) * unit,
       Y0 = (y0 - state.camY) * unit,
@@ -291,7 +291,7 @@ arcDefine('roadhop', {
     );
   };
   function box(c, state, x0, y0, z0, x1, y1, z1, col, top, fr, lf) {
-    if (bounds && rbOut(state, x0, y0, z0, x1, y1, z1)) return;
+    if (bounds && roadHopDrawOut(state, x0, y0, z0, x1, y1, z1)) return;
     const p = (x, y, z) => project(state, x, y, z);
     quad(c, p(x0, y0, z0), p(x0, y1, z0), p(x0, y1, z1), p(x0, y0, z1), lf || shade(col, 0.66));
     quad(c, p(x0, y0, z0), p(x1, y0, z0), p(x1, y0, z1), p(x0, y0, z1), fr || shade(col, 0.84));
@@ -299,7 +299,7 @@ arcDefine('roadhop', {
   }
   function shadow(ctx, state, x0, y0, x1, y1, h, z) {
     const o = h * 0.45;
-    if (bounds && rbOut(state, x0, y0, z || 0, x1 + o, y1 + o, z || 0)) return;
+    if (bounds && roadHopDrawOut(state, x0, y0, z || 0, x1 + o, y1 + o, z || 0)) return;
     const p = (x, y) => project(state, x, y, z || 0);
     ctx.fillStyle = 'rgba(20,40,0,.22)';
     ctx.beginPath();
@@ -321,7 +321,7 @@ arcDefine('roadhop', {
   const laneHeight = { grass: 0.1, road: 0, rail: 0.03, river: -0.05 };
   /* models */
   /* Road Hop: four places that change every 25 hops, own trees in each, star shield, best and rival lines on the road */
-  const B80 = [
+  const ROAD_WORLDS = [
     {
       n: 'Meadow',
       g: ['#A3DF66', '#ADE771'],
@@ -368,14 +368,14 @@ arcDefine('roadhop', {
     },
   ];
   const bi80 = r => Math.floor(Math.max(0, r) / 25) % 4,
-    h80 = (a, row) => {
+    roadHash = (a, row) => {
       const v = Math.sin(a * 127.1 + row * 311.7 + 3.1) * 43758.5453;
       return v - Math.floor(v);
     };
   function tree(ctx, state, x, y, h) {
     const grass = laneHeight.grass,
       blockY = bi80(y),
-      height = h80(x, y),
+      height = roadHash(x, y),
       lo = y < 0 ? 0.55 : 1,
       T = (w, z0, z1, col, f = 1) =>
         box(
@@ -531,7 +531,7 @@ arcDefine('roadhop', {
     ctx.save();
     ctx.transform(cosTurn, -sinTurn * sinTilt, sinTurn, cosTurn * sinTilt, p[0], p[1]);
     const f = unit * 0.42;
-    ctx.font = mgFont(f, 800);
+    ctx.font = golfFont(f, 800);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const textWidth = ctx.measureText(txt).width + f * 1.1;
@@ -618,7 +618,7 @@ arcDefine('roadhop', {
     ctx.stroke();
   }
   R.hud = state => (state.shield ? 'bubble on' : `best ${Math.max(state.top || 0, state.score)}`);
-  function hud80(ctx, state, t) {
+  function drawRoadHud(ctx, state, t) {
     const height = state.H,
       im = window.arcadePicture && arcadePicture('wk_gstar');
     /* five stars fill, then the bubble */
@@ -631,7 +631,7 @@ arcDefine('roadhop', {
     else ctx.rect(x0, y0, w, 8.4);
     ctx.fill();
     if (state.shield) {
-      ctx.font = mgFont(4.3, 800);
+      ctx.font = golfFont(4.3, 800);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#2A6FB0';
@@ -665,7 +665,7 @@ arcDefine('roadhop', {
       }
     if (!state.started && !state.dead) {
       const T = (s, y, z, col) => {
-        ctx.font = mgFont(z, 800);
+        ctx.font = golfFont(z, 800);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
@@ -693,7 +693,7 @@ arcDefine('roadhop', {
         : car.k === 'taxi'
           ? 'taxi'
           : ['car', 'car', 'police', 'pickup', 'car', 'open'][n % 6])(
-      CARC.indexOf(car.col) + Math.round(car.x * 10) + 200,
+      CAR_COLORS.indexOf(car.col) + Math.round(car.x * 10) + 200,
     ));
   function car(ctx, state, car, row, dir) {
     const look = looks(car),
@@ -845,7 +845,7 @@ arcDefine('roadhop', {
     ctx.lineTo(d[0], d[1]);
     ctx.lineTo(e[0], e[1]);
     ctx.fill();
-    if (h80(pad.x, y) < 0.5) {
+    if (roadHash(pad.x, y) < 0.5) {
       box(ctx, state, pad.x - 0.24, y + 0.58, z + bob + 0.04, pad.x - 0.02, y + 0.78, z + bob + 0.13, '#FF9CC8');
       box(ctx, state, pad.x - 0.17, y + 0.64, z + bob + 0.13, pad.x - 0.09, y + 0.72, z + bob + 0.18, '#FFE27A');
     }
@@ -881,7 +881,7 @@ arcDefine('roadhop', {
       '#84779F',
     );
   }
-  function catM(ctx, state, x, y, z, face, sq, flat) {
+  function drawCatModel(ctx, state, x, y, z, face, sq, flat) {
     /* our blocky white cat (until the 3D character is ready) */
     const white = '#F7F7F7',
       hz = sq,
@@ -971,23 +971,23 @@ arcDefine('roadhop', {
     }
   }
   /* the player's own 3D character, seen from behind. RHF = frames per look */
-  const RHV = { 2: Math.PI + 0.35, 1: Math.PI / 2 + 0.3, '-1': -Math.PI / 2 + 0.3, 0: 0.35 };
-  let RHF = null,
-    RHK = '',
-    RHX = false,
-    RHT = 0;
-  function rhLoad() {
-    if (RHX) return null;
+  const HERO_TURNS = { 2: Math.PI + 0.35, 1: Math.PI / 2 + 0.3, '-1': -Math.PI / 2 + 0.3, 0: 0.35 };
+  let heroFigure = null,
+    heroFigureKey = '',
+    heroLoading = false,
+    heroTriedAt = 0;
+  function loadHeroFigure() {
+    if (heroLoading) return null;
     let ch;
     attempt(() => (ch = CH.get(me)));
     if (!ch) return null;
     const k = JSON.stringify(ch);
-    if (k === RHK) return RHF && RHF.ok ? RHF : null;
-    RHK = k;
-    const o = (RHF = { ok: 0 });
+    if (k === heroFigureKey) return heroFigure && heroFigure.ok ? heroFigure : null;
+    heroFigureKey = k;
+    const o = (heroFigure = { ok: 0 });
     (async () => {
       let hit = 1;
-      for (const f in RHV)
+      for (const f in HERO_TURNS)
         for (const n of ['s', 'h'])
           if (hit) {
             const c = await KeptPictures.get(k, 'rh' + n + f);
@@ -1000,19 +1000,19 @@ arcDefine('roadhop', {
       }
       const models = window.Models3d ? await window.Models3d() : null;
       if (!models) {
-        RHX = true;
+        heroLoading = true;
         return;
       }
       const L = models.look(JSON.parse(k));
       await models.preload({ c3: L });
-      for (const f in RHV) {
+      for (const f in HERO_TURNS) {
         for (const [n, an, tt] of [
           ['s', 'idle', 0.4],
           ['h', 'run', 0.2],
         ]) {
           const im = await models.snapshotSoon(
             { c3: models.look(JSON.parse(k)) },
-            { w: 260, h: 280, anim: an, t: tt, yaw: RHV[f] },
+            { w: 260, h: 280, anim: an, t: tt, yaw: HERO_TURNS[f] },
           );
           o[n + f] = im;
           KeptPictures.put(k, 'rh' + n + f, im);
@@ -1021,15 +1021,16 @@ arcDefine('roadhop', {
       }
       o.ok = 1;
     })().catch(e => {
-      RHX = true;
+      heroLoading = true;
       console.warn('road hop', e && e.message);
     });
     return null;
   }
-  function heroM(ctx, state, x, y, z, face, sq, flat, hop) {
-    const F = rhLoad();
+  function drawHeroModel(ctx, state, x, y, z, face, sq, flat, hop) {
+    const F = loadHeroFigure();
     if (!F) {
-      if (RHX || performance.now() - (RHT = RHT || performance.now()) > 3500) catM(ctx, state, x, y, z, face, sq, flat);
+      if (heroLoading || performance.now() - (heroTriedAt = heroTriedAt || performance.now()) > 3500)
+        drawCatModel(ctx, state, x, y, z, face, sq, flat);
       return;
     }
     const im = F[(hop ? 'h' : 's') + face] || F.s2,
@@ -1052,7 +1053,7 @@ arcDefine('roadhop', {
     box(ctx, state, x - 0.28, y - 0.25, z + 0.25, x + 0.28, y + 0.2, z + 0.75, '#F5F5F5');
     box(ctx, state, x - 0.1, y - 0.42, z + 0.38, x + 0.1, y - 0.25, z + 0.52, '#F2B632');
   }
-  function trainM(ctx, state, x0, x1, row, dir) {
+  function drawTrainModel(ctx, state, x0, x1, row, dir) {
     const z = laneHeight.rail + 0.1;
     let k = 0;
     for (let x = x0; x < x1 - 0.1; x += 2.6, k++) {
@@ -1175,12 +1176,13 @@ arcDefine('roadhop', {
       }
     }
     if (lane.type === 'grass') state.lg = [Math.round(state.px), state.pr];
-    if (lane.type !== 'river') bit80(state, 4, state.px, state.pr + 0.4, 0.12, [B80[bi80(state.pr)].g[1], '#fff'], 1.6);
+    if (lane.type !== 'river')
+      bit80(state, 4, state.px, state.pr + 0.4, 0.12, [ROAD_WORLDS[bi80(state.pr)].g[1], '#fff'], 1.6);
     if (state.pr > state.best) {
       const b0 = bi80(state.best),
         b1 = bi80(state.pr);
       if (b0 !== b1) {
-        say80(state, B80[b1].n, `${state.pr} hops`);
+        say80(state, ROAD_WORLDS[b1].n, `${state.pr} hops`);
         playEffect('pop');
       } else if (state.top0 > 3 && state.pr === state.top0 + 1) {
         say80(state, 'New best!', `${state.pr} hops`, { rank: 2 });
@@ -1195,7 +1197,7 @@ arcDefine('roadhop', {
       }
       if (state.score > state.top) {
         state.top = state.score;
-        LSS('gn-rh-top', state.top);
+        saveNumber('gn-rh-top', state.top);
       }
     }
   };
@@ -1342,8 +1344,8 @@ arcDefine('roadhop', {
     unit = 12.8;
     OX = 50;
     OY = height * 0.66;
-    rbSee(ctx, height);
-    ctx.fillStyle = B80[bi80(state.camY)].g[0];
+    roadHopVisible(ctx, height);
+    ctx.fillStyle = ROAD_WORLDS[bi80(state.camY)].g[0];
     ctx.fillRect(0, 0, 100, height);
     const rf = Math.floor(state.camY + 17),
       rn = Math.floor(state.camY - 9),
@@ -1356,7 +1358,7 @@ arcDefine('roadhop', {
           z = laneHeight[lane.type],
           leftEdge = -edge - 1,
           rightEdge = edge + 1;
-        const palette = B80[bi80(row)];
+        const palette = ROAD_WORLDS[bi80(row)];
         let col =
           lane.type === 'grass'
             ? palette.g[((row % 2) + 2) % 2]
@@ -1384,10 +1386,10 @@ arcDefine('roadhop', {
           );
         if (lane.type === 'grass')
           for (let x = -inner - 2; x <= inner + 2; x++) {
-            const h = h80(x * 3, row);
+            const h = roadHash(x * 3, row);
             if (h < 0.34 && !lane.trees[x]) {
               const X = x - 0.3 + h * 1.6,
-                Y = row + 0.2 + h80(row, x) * 0.55;
+                Y = row + 0.2 + roadHash(row, x) * 0.55;
               box(ctx, state, X, Y, z, X + 0.13, Y + 0.13, z + 0.09, palette.fl[Math.floor(h * 30) % 3]);
             }
           }
@@ -1543,7 +1545,7 @@ arcDefine('roadhop', {
         if (lane.type === 'road') for (const o of lane.items) obj.push([o.x, () => car(ctx, state, o, row, lane.dir)]);
         if (lane.type === 'rail' && lane.train) {
           const a = lane.tdir > 0 ? lane.train.x - lane.train.len : lane.train.x;
-          obj.push([a + lane.train.len / 2, () => trainM(ctx, state, a, a + lane.train.len, row, lane.tdir)]);
+          obj.push([a + lane.train.len / 2, () => drawTrainModel(ctx, state, a, a + lane.train.len, row, lane.tdir)]);
         }
         const dead = state.dead,
           pv = dead ? dead.r : state.hop ? (state.hop.t / state.hop.d > 0.5 ? state.hop.r1 : state.hop.r0) : state.pr;
@@ -1576,7 +1578,17 @@ arcDefine('roadhop', {
                     project(state, x - 0.3, y + 0.78, laneHeight[lane.type] + 0.002),
                     'rgba(0,0,0,.2)',
                   ));
-              heroM(ctx, state, x, y, z, state.face, sq, dead && (dead.k === 'car' || dead.k === 'train'), !!state.hop);
+              drawHeroModel(
+                ctx,
+                state,
+                x,
+                y,
+                z,
+                state.face,
+                sq,
+                dead && (dead.k === 'car' || dead.k === 'train'),
+                !!state.hop,
+              );
               if (state.shield || state.safe > state.t) bub80(ctx, state, x, y, z, t);
             },
           ]);
@@ -1607,6 +1619,6 @@ arcDefine('roadhop', {
     );
     if (state.dead && state.dead.k === 'eagle' && state.dead.ey != null)
       eagle(ctx, state, state.dead.x, state.dead.ey, 2.2);
-    hud80(ctx, state, t);
+    drawRoadHud(ctx, state, t);
   };
 })();

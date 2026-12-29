@@ -14,9 +14,9 @@
   link.env = e => {
     app = e;
   };
-  const PTS = [15, 12, 10, 9, 8, 7, 6, 5],
-    TC = ['#FF4D5E', '#3D8BFF'],
-    TN = ['RED', 'BLUE'];
+  const TEAM_POINTS = [15, 12, 10, 9, 8, 7, 6, 5],
+    TEAM_COLORS = ['#FF4D5E', '#3D8BFF'],
+    TEAM_NAMES = ['RED', 'BLUE'];
   /* team racing */
   link.wantLive = 0;
   link.init = (state, G) => {
@@ -51,7 +51,7 @@
   link.score = (state, G) => {
     const sc = [0, 0];
     link.order(state, G).forEach((o, i) => {
-      if (o.team === 0 || o.team === 1) sc[o.team] += PTS[i] || 0;
+      if (o.team === 0 || o.team === 1) sc[o.team] += TEAM_POINTS[i] || 0;
     });
     return sc;
   };
@@ -59,18 +59,19 @@
     if (C.team == null) return;
     ctx.save();
     ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = TC[C.team];
+    ctx.strokeStyle = TEAM_COLORS[C.team];
     ctx.lineWidth = Math.max(1.5, k * 0.012);
     ctx.beginPath();
     ctx.ellipse(x, y - k * 0.005, k * 0.2, k * 0.045, 0, 0, 7);
     ctx.stroke();
     ctx.globalAlpha = 0.25;
-    ctx.fillStyle = TC[C.team];
+    ctx.fillStyle = TEAM_COLORS[C.team];
     ctx.fill();
     ctx.restore();
   };
   /* room record ghost */
-  const enc = rec => rec.map(([a, b]) => Math.round(a).toString(36) + ':' + Math.round(b * 100).toString(36)).join(',');
+  const packGhost = rec =>
+    rec.map(([a, b]) => Math.round(a).toString(36) + ':' + Math.round(b * 100).toString(36)).join(',');
   const dec = s =>
     String(s || '')
       .split(',')
@@ -163,7 +164,7 @@
               by: app.me,
               name: String(app.myName() || '').slice(0, 12),
               trk: T.trk,
-              p: enc(T.rec),
+              p: packGhost(T.rec),
               at: Date.now(),
             }),
           );
@@ -174,7 +175,7 @@
     }
   };
   /* drawing */
-  const fmt = t => {
+  const raceTimeText = t => {
     t = Math.max(0, t);
     const m = Math.floor(t / 60),
       s = t - m * 60;
@@ -200,7 +201,7 @@
         ctx.fill();
         ctx.fillStyle = '#FFE08A';
         ctx.font = `800 12px ${FONT}`;
-        ctx.fillText('★ ROOM RECORD ' + fmt(room.t) + ' · ' + room.name.toUpperCase(), viewWidth / 2, 109);
+        ctx.fillText('★ ROOM RECORD ' + raceTimeText(room.t) + ' · ' + room.name.toUpperCase(), viewWidth / 2, 109);
       }
       if (race.tt && race.fin && race.tt.roomNew) {
         ctx.fillStyle = 'rgba(120,84,0,.85)';
@@ -209,7 +210,11 @@
         ctx.fill();
         ctx.fillStyle = '#FFE08A';
         ctx.font = `900 14px ${FONT}`;
-        ctx.fillText('★ NEW ROOM RECORD · ' + fmt(race.fin.time), viewWidth / 2, sideways ? viewHeight - 25 : 111);
+        ctx.fillText(
+          '★ NEW ROOM RECORD · ' + raceTimeText(race.fin.time),
+          viewWidth / 2,
+          sideways ? viewHeight - 25 : 111,
+        );
       }
       if (race.team && !(race.cd > 0)) {
         const teamScores = race.fin && race.fin.tsc ? race.fin.tsc : link.score(state, race),
@@ -226,13 +231,13 @@
         ctx.globalAlpha = 1;
         for (const t of [0, 1]) {
           const cx = viewWidth / 2 + (t ? 1 : -1) * 58;
-          ctx.fillStyle = TC[t];
+          ctx.fillStyle = TEAM_COLORS[t];
           ctx.beginPath();
           ctx.arc(viewWidth / 2 + (t ? 1 : -1) * 104, y + 15, 7, 0, 7);
           ctx.fill();
           ctx.fillStyle = t === team ? '#FFE36B' : '#fff';
           ctx.font = `900 ${t === team ? 16 : 14}px ${FONT}`;
-          ctx.fillText(TN[t] + ' ' + teamScores[t], cx, y + 15);
+          ctx.fillText(TEAM_NAMES[t] + ' ' + teamScores[t], cx, y + 15);
         }
         ctx.fillStyle = 'rgba(255,255,255,.5)';
         ctx.fillRect(viewWidth / 2 - 1, y + 7, 2, 16);
@@ -242,7 +247,7 @@
           ctx.globalAlpha = a;
           const by = sideways ? viewHeight * 0.74 : viewHeight * 0.755,
             tall = sideways ? viewHeight * 0.23 : 78;
-          ctx.fillStyle = win < 0 ? '#5A4FB8' : TC[win];
+          ctx.fillStyle = win < 0 ? '#5A4FB8' : TEAM_COLORS[win];
           ctx.beginPath();
           ctx.roundRect(viewWidth * 0.1, by, viewWidth * 0.8, tall, 20);
           ctx.fill();
@@ -251,7 +256,7 @@
           ctx.stroke();
           ctx.fillStyle = '#fff';
           ctx.font = `900 30px ${FONT}`;
-          ctx.fillText(win < 0 ? 'It’s a tie!' : TN[win] + ' team won!', viewWidth / 2, by + tall * 0.38);
+          ctx.fillText(win < 0 ? 'It’s a tie!' : TEAM_NAMES[win] + ' team won!', viewWidth / 2, by + tall * 0.38);
           ctx.font = `800 16px ${FONT}`;
           ctx.fillText(
             win < 0

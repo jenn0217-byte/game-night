@@ -12,7 +12,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '../src/js', file), 'u
 const page = vm.createContext({
   Math,
   console,
-  VB: { B: {}, pickR: pickOne },
+  botEngine: { B: {}, pickR: pickOne },
   me: 'p1',
   other,
   ui: { g: {} },
@@ -22,7 +22,7 @@ const page = vm.createContext({
   },
 });
 vm.runInContext(read('games/mancala/game.js').split('G.mancala')[0] + '\n' + read('bots/boards.js'), page);
-const brains = page.VB.B;
+const brains = page.botEngine.B;
 
 const drop = (board, col, piece) => {
   for (let i = 35 + col; i >= 0; i -= 7) if (board[i] === '.') return board.slice(0, i) + piece + board.slice(i + 1);
@@ -63,7 +63,7 @@ const RULES = {
         .filter(i => game.b[i])
         .map(i => ({ a: 'mancala-go', ds: { i: String(i) } })),
     play(game, seat, move) {
-      const next = page.mcSow(game.b, +move.ds.i, seat);
+      const next = page.sowPits(game.b, +move.ds.i, seat);
       game.b = next.b;
       game.turn = next.extra ? seat : other(seat);
       if (!next.done) return null;
@@ -106,8 +106,13 @@ const wordRace = (level, diff, yourSeconds) => {
     memory = {},
     found = {},
     mark = {};
-  Object.assign(page, { wsF: () => found, wsOver: () => false, wsTimed: () => false, me: 'p2' });
-  Object.assign(page, { now: () => 0, games: [], wsEndPatch: () => null, upd: async (g, p) => Object.assign(mark, p) });
+  Object.assign(page, { wsF: () => found, wordSearchOver: () => false, wordSearchTimed: () => false, me: 'p2' });
+  Object.assign(page, {
+    now: () => 0,
+    games: [],
+    wordSearchEndPatch: () => null,
+    upd: async (g, p) => Object.assign(mark, p),
+  });
   const yours = () => yourSeconds * 1000 * (0.4 + Math.random() * 1.2);
   let computerAt = 1500,
     youAt = yours(),
@@ -120,7 +125,7 @@ const wordRace = (level, diff, yourSeconds) => {
       youAt += yours();
       continue;
     }
-    const move = page.VB.B.ws.pick(game, [], level, memory);
+    const move = page.botEngine.B.ws.pick(game, [], level, memory);
     mark.found = null;
     move.fn(game);
     if (mark.found) {
@@ -128,7 +133,7 @@ const wordRace = (level, diff, yourSeconds) => {
       score.computer++;
       if (first == null) first = computerAt;
     }
-    computerAt += page.VB.B.ws.think;
+    computerAt += page.botEngine.B.ws.think;
   }
   return { ...score, first };
 };

@@ -1,4 +1,4 @@
-/* create-if-absent on one doc (called from fbDb's doc wrapper) */
+/* create-if-absent on one doc (called from roomDatabase's doc wrapper) */
 window.createDocIfAbsent = function (fs, d, x) {
   if (fs && typeof fs.runTransaction === 'function')
     return new Promise((ok, no) => {
@@ -237,10 +237,10 @@ window.createDocIfAbsent = function (fs, d, x) {
   /* a game I am in ends while I am somewhere else */
   const ST = {},
     LIVE = [];
-  let stInit = 0;
+  let doneWatchStarted = 0;
   function doneWatch() {
     if (practice || !me || !store.db) return;
-    const first = !stInit;
+    const first = !doneWatchStarted;
     let hit = 0;
     for (const game of games) {
       if (!game || !G[game.type]) continue;
@@ -252,25 +252,25 @@ window.createDocIfAbsent = function (fs, d, x) {
       hit++;
       LIVE.push({ id: game.id, t: Date.now() });
     }
-    if (games.length) stInit = 1;
+    if (games.length) doneWatchStarted = 1;
     if (hit) {
       playSound('ding');
     }
   }
   /* a result I have looked at (its done screen) never badges again, whatever is written to that game later (a rematch link) */
-  let SD = null,
-    SDme = null;
-  const sdGet = () => {
-    if (SD && SDme === me) return SD;
-    SDme = me;
-    SD = Saved.json('gn-seen-done-' + me, {});
-    return SD;
+  let saveDone = null,
+    saveDoneSeat = null;
+  const savedDone = () => {
+    if (saveDone && saveDoneSeat === me) return saveDone;
+    saveDoneSeat = me;
+    saveDone = Saved.json('gn-seen-done-' + me, {});
+    return saveDone;
   };
-  window.finishedSeen = sdGet;
-  function sdMark(game) {
+  window.finishedSeen = savedDone;
+  function markSaved(game) {
     try {
       if (!game || game.status !== 'done' || practice || !me) return;
-      const m = sdGet();
+      const m = savedDone();
       if (m[game.id]) return;
       m[game.id] = 1;
       const ks = Object.keys(m);
@@ -283,7 +283,7 @@ window.createDocIfAbsent = function (fs, d, x) {
   {
     around(shellGame, (next, ...args) => {
       const [g] = args;
-      attempt(() => sdMark(g));
+      attempt(() => markSaved(g));
       return next(...args);
     });
   }
@@ -293,7 +293,8 @@ window.createDocIfAbsent = function (fs, d, x) {
       if (practice || !me) return 0;
       let n = 0;
       for (const game of games)
-        if (game && G[game.type] && game.status === 'done' && !game.archived && isFresh(game) && !sdGet()[game.id]) n++;
+        if (game && G[game.type] && game.status === 'done' && !game.archived && isFresh(game) && !savedDone()[game.id])
+          n++;
       return n;
     } catch (_) {
       return 0;
@@ -322,9 +323,9 @@ window.createDocIfAbsent = function (fs, d, x) {
   /* Settings names the colour each player has picked */
   window.colorNameOf = function (p) {
     try {
-      const c = String(PCOL[p] || '').toUpperCase(),
-        i = GCOLS.findIndex(x => String(x).toUpperCase() === c);
-      if (i >= 0) return GCOLN[i].toLowerCase();
+      const c = String(PLAYER_COLORS[p] || '').toUpperCase(),
+        i = GAME_COLORS.findIndex(x => String(x).toUpperCase() === c);
+      if (i >= 0) return GAME_COLOR_NAMES[i].toLowerCase();
     } catch (error) {
       report(error);
     }

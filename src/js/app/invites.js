@@ -4,35 +4,35 @@
  * room they share in it, closed so that only the player who sent the link can read it.
  */
 const LINK = { key: null, url: '', busy: null, off: null, ask: null, adding: false, said: false };
-const lkAlg = { name: 'ECDH', namedCurve: 'P-256' },
-  b64 = shut => btoa(String.fromCharCode(...new Uint8Array(shut))),
-  unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)),
-  lkSecret = (mine, theirs) =>
+const KEY_KIND = { name: 'ECDH', namedCurve: 'P-256' },
+  toBase64 = shut => btoa(String.fromCharCode(...new Uint8Array(shut))),
+  fromBase64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)),
+  linkSecret = (mine, theirs) =>
     crypto.subtle.deriveKey({ name: 'ECDH', public: theirs }, mine, { name: 'AES-GCM', length: 256 }, false, [
       'encrypt',
       'decrypt',
     ]);
-async function lkClose(lock, value) {
-  const pair = await crypto.subtle.generateKey(lkAlg, true, ['deriveKey']),
-    lockKey = await crypto.subtle.importKey('jwk', JSON.parse(lock), lkAlg, false, []),
+async function sealForLink(lock, value) {
+  const pair = await crypto.subtle.generateKey(KEY_KIND, true, ['deriveKey']),
+    lockKey = await crypto.subtle.importKey('jwk', JSON.parse(lock), KEY_KIND, false, []),
     randomValues = crypto.getRandomValues(new Uint8Array(12)),
     data = new TextEncoder().encode(JSON.stringify(value)),
     shut = await crypto.subtle.encrypt(
       { name: 'AES-GCM', iv: randomValues },
-      await lkSecret(pair.privateKey, lockKey),
+      await linkSecret(pair.privateKey, lockKey),
       data,
     );
   return {
     e: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)),
-    i: b64(randomValues),
-    c: b64(shut),
+    i: toBase64(randomValues),
+    c: toBase64(shut),
   };
 }
-async function lkOpen(secret, note) {
-  const mine = await crypto.subtle.importKey('jwk', JSON.parse(secret), lkAlg, false, ['deriveKey']),
-    theirs = await crypto.subtle.importKey('jwk', JSON.parse(note.e), lkAlg, false, []),
-    key = await lkSecret(mine, theirs),
-    data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(note.i) }, key, unb64(note.c));
+async function openFromLink(secret, note) {
+  const mine = await crypto.subtle.importKey('jwk', JSON.parse(secret), KEY_KIND, false, ['deriveKey']),
+    theirs = await crypto.subtle.importKey('jwk', JSON.parse(note.e), KEY_KIND, false, []),
+    key = await linkSecret(mine, theirs),
+    data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(note.i) }, key, fromBase64(note.c));
   return JSON.parse(new TextDecoder().decode(data));
 }
 const myLogin = () => ((window.LaviAcct && LaviAcct.me()) || {}).u || '';
@@ -41,23 +41,23 @@ async function myLink() {
   if (LINK.url) return LINK.url;
   if (!LINK.busy)
     LINK.busy = (async () => {
-      const me1 = await fbDb(await pplMine()),
+      const me1 = await roomDatabase(await myPeopleRecord()),
         P = (await docAnswer(me1, 'meta/me')) || {}; // without an answer there may be a link already: never make a second one
       let key = P.link;
       if (!key) {
-        const pair = await crypto.subtle.generateKey(lkAlg, true, ['deriveKey']);
-        key = rkey();
-        await (await fbDb(key)).doc('meta/link').set({
+        const pair = await crypto.subtle.generateKey(KEY_KIND, true, ['deriveKey']);
+        key = randomRoomKey();
+        await (await roomDatabase(key)).doc('meta/link').set({
           name: nameOf(me),
           u: myLogin(),
           lock: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)),
-          reg: pplReg(),
+          reg: peopleRegister(),
           at: now(),
         });
         await me1
           .doc('meta/me')
           .update({ link: key, linkKey: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey)) });
-      } else (await fbDb(key)).doc('meta/link').update({ name: nameOf(me), u: myLogin() });
+      } else (await roomDatabase(key)).doc('meta/link').update({ name: nameOf(me), u: myLogin() });
       LINK.key = key;
       LINK.url = appLink('j=' + key);
       linkWatch();
@@ -70,9 +70,9 @@ async function linkWatch() {
   if (LINK.off || !multi()) return;
   LINK.off = 1;
   try {
-    const P = (await docAnswer(await fbDb(await pplMine()), 'meta/me')) || {};
+    const P = (await docAnswer(await roomDatabase(await myPeopleRecord()), 'meta/me')) || {};
     if (P.off) {
-      PPL.off = P.off;
+      peopleStore.off = P.off;
       Saved.set('gn-off', JSON.stringify(P.off));
       render();
     }
@@ -81,7 +81,7 @@ async function linkWatch() {
       if (LINK.url) linkWatch(); // my link was made while this was being read
       return;
     }
-    const db = await fbDb(P.link);
+    const db = await roomDatabase(P.link);
     LINK.key = P.link;
     LINK.url = appLink('j=' + P.link);
     const busy = new Set();
@@ -90,7 +90,7 @@ async function linkWatch() {
         const notes = Object.entries((s.exists && s.data()) || {}).filter(([id, n]) => n && n.c && !busy.has(id));
         for (const [id] of notes) busy.add(id);
         for (const [id, note] of notes) {
-          const who = await lkOpen(P.linkKey, note).catch(report); // nothing to do with a note that does not open
+          const who = await openFromLink(P.linkKey, note).catch(report); // nothing to do with a note that does not open
           try {
             if (who) await linkJoined(who);
             await db.doc('meta/joins').update({ [id]: null });
@@ -116,9 +116,9 @@ const sameName = (a, b) =>
     .trim()
     .toLowerCase();
 async function linkJoined(who) {
-  if (PPL.rooms.some(room => room.k === who.room)) return;
-  const P = pplPeople(),
-    db = await fbDb(who.room);
+  if (peopleStore.rooms.some(room => room.k === who.room)) return;
+  const P = peopleList(),
+    db = await roomDatabase(who.room);
   /* already on my list with the same account: nothing new to add */
   const known = who.u && P.find(p => p.u === who.u);
   if (known) {
@@ -127,7 +127,7 @@ async function linkJoined(who) {
   }
   const old = P.find(p => !p.u && sameName(p.name, who.name));
   if (old && (await linkAskSame(who.name))) {
-    await (await fbDb(old.k)).doc('meta/players').update({ acct: { [old.o]: who.u || '' } });
+    await (await roomDatabase(old.k)).doc('meta/players').update({ acct: { [old.o]: who.u || '' } });
     await db.doc('meta/players').update({ same: old.k, sameSeat: old.o });
     toast(who.name + ' is in. Your games together are still here.');
     return;
@@ -135,10 +135,10 @@ async function linkJoined(who) {
   const look = window.chars && window.chars[me];
   await db.doc('meta/players').update({ names: { p1: nameOf(me) }, acct: { p1: myLogin() } });
   if (look) await db.doc('meta/chars').update({ p1: look });
-  pplAddRoom(who.room, 'p1', { with: who.name, pl: 1 });
-  await pplPersonAddRoom(who.room, 'p1');
-  pplRegAdd(who.room, nameOf(me), who.name);
-  pplWatch();
+  addPeopleRoom(who.room, 'p1', { with: who.name, pl: 1 });
+  await addRoomToPerson(who.room, 'p1');
+  addToRegister(who.room, nameOf(me), who.name);
+  watchPeople();
   render();
   toast(who.name + ' joined with your link. You can play now.');
 }
@@ -165,27 +165,27 @@ function sameHtml() {
  */
 async function linkOpen(key) {
   const before = Saved.json('gn-join', null),
-    mine = before && before.key === key && !PPL.rooms.some(room => room.k !== before.room) ? before : null;
+    mine = before && before.key === key && !peopleStore.rooms.some(room => room.k !== before.room) ? before : null;
   if (mine && !mine.unfinished) return mine.pk;
-  if (PPL.rooms.some(room => room.seat)) {
-    Saved.set('gn-link-in', JSON.stringify({ key, room: rkey() }));
+  if (peopleStore.rooms.some(room => room.seat)) {
+    Saved.set('gn-link-in', JSON.stringify({ key, room: randomRoomKey() }));
     setTimeout(linkAdd, 1500);
     return null;
   }
-  const link = await docAnswer(await fbDb(key), 'meta/link');
+  const link = await docAnswer(await roomDatabase(key), 'meta/link');
   if (!link) return null;
   // noted before it is made: when the connection drops half way, the same room is made again and not another one
-  const join = mine || { key, room: rkey(), pk: rkey(), unfinished: 1 };
+  const join = mine || { key, room: randomRoomKey(), pk: randomRoomKey(), unfinished: 1 };
   Saved.set('gn-join', JSON.stringify(join));
   const made = Promise.all([
-    (await fbDb(join.room)).doc('meta/players').set({
+    (await roomDatabase(join.room)).doc('meta/players').set({
       names: { p1: link.name, p2: '' },
       acct: { p1: link.u || '' },
       reg: link.reg || null,
       by: link.name,
       at: now(),
     }),
-    (await fbDb(join.pk)).doc('meta/me').set({
+    (await roomDatabase(join.pk)).doc('meta/me').set({
       name: '',
       rooms: [{ k: join.room, seat: 'p2', with: link.name }],
       by: link.name,
@@ -207,17 +207,17 @@ async function linkAdd() {
     toast(text);
   };
   try {
-    const link = await docAnswer(await fbDb(key), 'meta/link');
+    const link = await docAnswer(await roomDatabase(key), 'meta/link');
     if (!link) return done('That link didn’t work. Ask your friend to send it again.');
     if (LINK.key === key || (link.u && link.u === myLogin()))
       return done('This is your own link. Send it to a friend.');
     if (
-      !PPL.rooms.some(r => r.k === room) &&
-      (Saved.json('gn-links', {})[key] || (link.u && pplPeople().some(human => human.u === link.u)))
+      !peopleStore.rooms.some(r => r.k === room) &&
+      (Saved.json('gn-links', {})[key] || (link.u && peopleList().some(human => human.u === link.u)))
     )
       return done('You already play with ' + link.name + '.');
     const look = window.chars && window.chars[me],
-      db = await fbDb(room);
+      db = await roomDatabase(room);
     await db.doc('meta/players').update({
       names: { p1: link.name, p2: nameOf(me) },
       acct: { p1: link.u || '', p2: myLogin() },
@@ -226,10 +226,10 @@ async function linkAdd() {
       at: now(),
     });
     if (look) await db.doc('meta/chars').update({ p2: look });
-    pplAddRoom(room, 'p2', { with: link.name, pl: 1 });
-    await pplPersonAddRoom(room, 'p2');
+    addPeopleRoom(room, 'p2', { with: link.name, pl: 1 });
+    await addRoomToPerson(room, 'p2');
     linkTell(key, room);
-    pplWatch();
+    watchPeople();
     render();
     done('You and ' + link.name + ' can play now.');
   } catch (error) {
@@ -253,13 +253,13 @@ const JoinNotes = {
     this.sending = true;
     try {
       for (const { key, room, name, u } of Saved.json(this.SLOT, [])) {
-        const db = await fbDb(key),
+        const db = await roomDatabase(key),
           link = await docAnswer(db, 'meta/link');
         // always under the same id, so sending it twice still adds one friend
         if (link)
           await db
             .doc('meta/joins')
-            .update({ ['j' + room.replace(/\W/g, '')]: await lkClose(link.lock, { name, u, room }) });
+            .update({ ['j' + room.replace(/\W/g, '')]: await sealForLink(link.lock, { name, u, room }) });
         Saved.set(this.SLOT, JSON.stringify(Saved.json(this.SLOT, []).filter(n => n.room !== room)));
       }
     } catch (error) {
@@ -290,22 +290,22 @@ setInterval(linksGoOn, 10000);
 addEventListener('online', linksGoOn);
 /* a room that turned out to be someone I already play with: go back to our old one */
 async function linkSame(k, d) {
-  if (!d || !d.same || (PPL.off || {})[k]) return;
-  if (d.sameSeat && !PPL.rooms.some(room => room.k === d.same)) {
-    pplAddRoom(d.same, d.sameSeat, { with: d.names && d.names.p1, pl: 1 });
-    await (await fbDb(d.same)).doc('meta/players').update({ names: { [d.sameSeat]: nameOf(me) } });
-    await pplPersonAddRoom(d.same, d.sameSeat);
+  if (!d || !d.same || (peopleStore.off || {})[k]) return;
+  if (d.sameSeat && !peopleStore.rooms.some(room => room.k === d.same)) {
+    addPeopleRoom(d.same, d.sameSeat, { with: d.names && d.names.p1, pl: 1 });
+    await (await roomDatabase(d.same)).doc('meta/players').update({ names: { [d.sameSeat]: nameOf(me) } });
+    await addRoomToPerson(d.same, d.sameSeat);
   }
-  await pplHide(k, 2);
-  if (k === window.FAMILY_ROOM && PPL.rooms.some(room => room.k === d.same)) roomSwitch(d.same);
-  else pplWatch();
+  await hidePerson(k, 2);
+  if (k === window.FAMILY_ROOM && peopleStore.rooms.some(room => room.k === d.same)) roomSwitch(d.same);
+  else watchPeople();
 }
 /* off my list: scores and games are kept, and it can be brought back. on: 1 = I removed this person, 2 = the same person twice */
-async function pplHide(k, on) {
-  PPL.off = { ...PPL.off, [k]: on || null };
-  Saved.set('gn-off', JSON.stringify(PPL.off));
+async function hidePerson(k, on) {
+  peopleStore.off = { ...peopleStore.off, [k]: on || null };
+  Saved.set('gn-off', JSON.stringify(peopleStore.off));
   render();
-  await (await fbDb(await pplMine())).doc('meta/me').update({ off: { [k]: on || null } });
+  await (await roomDatabase(await myPeopleRecord())).doc('meta/me').update({ off: { [k]: on || null } });
 }
 function linkQR(link) {
   try {
@@ -319,7 +319,7 @@ function linkQR(link) {
 }
 const SHARE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-function invHtml() {
+function inviteHtml() {
   if (!LINK.url)
     myLink().then(
       () => ui.modal === 'invite' && renderModal(),
@@ -360,14 +360,14 @@ async function linkShare() {
 }
 /* one person: the score, a new link if they are locked out, and taking them off the list */
 function personHtml(k) {
-  const human = pplPeople().find(human => human.k === k);
+  const human = peopleList().find(human => human.k === k);
   if (!human) return '';
   const n = esc(human.name);
   if (ui.personOff)
     return `<h2>Remove ${n}?</h2><p class="mnote">${n} comes off your list. Your scores are kept, and you can bring ${n} back.</p><button class="play-btn wide" data-person="off" data-k="${k}">Remove</button><button class="line-btn wide" data-person="keep">Keep ${n}</button>`;
-  return `<h2>${n}</h2><p class="mnote">${pplScore(human)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${HOME_ICONS.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
+  return `<h2>${n}</h2><p class="mnote">${peopleScore(human)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${HOME_ICONS.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
 }
-function pplScore(human, extra) {
+function peopleScore(human, extra) {
   const r = { w: 0, l: 0, t: 0 };
   for (const g of human.all)
     if (window.PlayerStats.fin(g)) {
@@ -398,7 +398,7 @@ document.addEventListener('click', event => {
   playSound('tap');
   if (person === 'play') {
     closeModal();
-    const human = pplPeople().find(human => human.k === k);
+    const human = peopleList().find(human => human.k === k);
     setTab('new');
     ui.playWith = human ? human.name : '';
     if (human && !human.act) {
@@ -408,25 +408,25 @@ document.addEventListener('click', event => {
       scrollTo(0, 0);
     }
   } else if (person === 'off') {
-    const human = pplPeople().find(human => human.k === k),
-      next = pplPeople().find(human => human.k !== k);
+    const human = peopleList().find(human => human.k === k),
+      next = peopleList().find(human => human.k !== k);
     closeModal();
-    pplHide(k, 1).then(() => human && human.act && next && roomSwitch(next.k));
-  } else if (person === 'back') pplHide(k, 0);
+    hidePerson(k, 1).then(() => human && human.act && next && roomSwitch(next.k));
+  } else if (person === 'back') hidePerson(k, 0);
   else {
     ui.personOff = person === 'ask';
     openModal('person-' + (k || ui.modal.slice(7)));
   }
 });
 
-function pplReg() {
-  return PPL.reg || (window.FAMILY_ROOM ? 'reg-' + window.FAMILY_ROOM : null);
+function peopleRegister() {
+  return peopleStore.reg || (window.FAMILY_ROOM ? 'reg-' + window.FAMILY_ROOM : null);
 }
-async function pplRegAdd(room, a, b) {
+async function addToRegister(room, a, b) {
   try {
-    const reg = pplReg();
+    const reg = peopleRegister();
     if (!reg) return;
-    const db = await fbDb(reg);
+    const db = await roomDatabase(reg);
     await db.doc('meta/rooms').update({ rooms: { [room]: { a, b, at: now() } } });
   } catch (error) {
     report(error);
@@ -434,43 +434,43 @@ async function pplRegAdd(room, a, b) {
 }
 /* my own person record, made the first time it's needed; whoever asks meanwhile gets the same one */
 let mineOnItsWay = null;
-async function pplMine() {
-  if (PPL.pkey && PPL.person) return PPL.pkey;
+async function myPeopleRecord() {
+  if (peopleStore.pkey && peopleStore.person) return peopleStore.pkey;
   mineOnItsWay = mineOnItsWay || myRecord().finally(() => (mineOnItsWay = null));
   return mineOnItsWay;
 }
 async function myRecord() {
-  if (PPL.pkey) {
+  if (peopleStore.pkey) {
     // 8 merge, never overwrite
-    const pk = PPL.pkey,
-      db = await fbDb(pk);
+    const pk = peopleStore.pkey,
+      db = await roomDatabase(pk);
     const P = (await docAnswer(db, 'meta/me')) || {};
     const rooms = (P.rooms || []).slice();
-    PPL.rooms
+    peopleStore.rooms
       .filter(room => room.seat)
       .forEach(room => {
         if (!rooms.some(x => x.k === room.k)) rooms.push({ k: room.k, seat: room.seat });
       });
     const name = P.name || nameOf(me);
-    await db.doc('meta/me').update({ name, rooms, reg: P.reg || pplReg(), at: now() });
-    PPL.person = { name, rooms };
-    pplSave();
+    await db.doc('meta/me').update({ name, rooms, reg: P.reg || peopleRegister(), at: now() });
+    peopleStore.person = { name, rooms };
+    savePeople();
     return pk;
   }
-  const pk = rkey();
-  const rooms = PPL.rooms.filter(room => room.seat).map(room => ({ k: room.k, seat: room.seat }));
-  const db = await fbDb(pk);
-  await db.doc('meta/me').set({ name: nameOf(me), rooms, reg: pplReg(), at: now() });
-  PPL.pkey = pk;
-  PPL.person = { name: nameOf(me), rooms };
-  pplSave();
+  const pk = randomRoomKey();
+  const rooms = peopleStore.rooms.filter(room => room.seat).map(room => ({ k: room.k, seat: room.seat }));
+  const db = await roomDatabase(pk);
+  await db.doc('meta/me').set({ name: nameOf(me), rooms, reg: peopleRegister(), at: now() });
+  peopleStore.pkey = pk;
+  peopleStore.person = { name: nameOf(me), rooms };
+  savePeople();
   return pk;
 }
 /* What the Back button and other files in app/ may ask of the app */
 window.LaviNav = {
   at: () => ({ screen: route.screen, tab: homeTab, modal: $('#modal').hidden ? null : ui.modal }),
   closeSheet: () => closeModal(),
-  useCode: code => pplUseCode(code),
+  useCode: code => usePersonCode(code),
   home() {
     route = { screen: 'home', id: null };
     setTab('play');
@@ -481,7 +481,7 @@ window.LaviNav = {
 
 /* What the join screens (join/join.js) may ask of the app */
 const joinedApp = {
-  name: () => (joinedApp._new && PPL.person && PPL.person.name) || names[me] || '',
+  name: () => (joinedApp._new && peopleStore.person && peopleStore.person.name) || names[me] || '',
   by: () => joinedApp._by || '',
   figure: () => CH.full(me, 'happy'),
   toast: text => toast(text),
@@ -508,74 +508,74 @@ const joinedApp = {
   },
   /* is there already a room with this player in it? */
   playsWith: async login => {
-    for (const room of PPL.rooms) {
-      const players = await docAnswer(await fbDb(room.k), 'meta/players');
+    for (const room of peopleStore.rooms) {
+      const players = await docAnswer(await roomDatabase(room.k), 'meta/players');
       if (players && players.acct && players.acct[room.seat === 'p1' ? 'p2' : 'p1'] === login) return true;
     }
     return false;
   },
   /* a room key for a new friend; it only opens once they say yes */
   async newFriendKey(login, name) {
-    const mine = await pplMine(),
-      key = rkey(),
-      db = await fbDb(key);
+    const mine = await myPeopleRecord(),
+      key = randomRoomKey(),
+      db = await roomDatabase(key);
     await db.doc('meta/players').set({
       names: { p1: nameOf(me), p2: name },
       acct: { p1: LaviAcct.me().u, p2: login },
-      reg: pplReg(),
+      reg: peopleRegister(),
       by: nameOf(me),
       at: now(),
     });
     const look = window.chars && window.chars[me];
     if (look) await db.doc('meta/chars').set({ p1: look });
-    await (await fbDb(mine)).doc('meta/me').update({ pend: { [key]: login } });
+    await (await roomDatabase(mine)).doc('meta/me').update({ pend: { [key]: login } });
     return key;
   },
   async gotYes(friend) {
-    const db = await fbDb(await pplMine()),
+    const db = await roomDatabase(await myPeopleRecord()),
       person = await docAnswer(db, 'meta/me');
     if (!person || !person.pend || person.pend[friend.room] !== friend.u) return false;
-    pplAddRoom(friend.room, 'p1', { with: friend.name, pl: 1 });
-    await pplPersonAddRoom(friend.room, 'p1');
+    addPeopleRoom(friend.room, 'p1', { with: friend.name, pl: 1 });
+    await addRoomToPerson(friend.room, 'p1');
     await db.doc('meta/me').update({ pend: { [friend.room]: null } });
-    pplWatch();
+    watchPeople();
     render();
     return true;
   },
   async accept(friend) {
-    const db = await fbDb(friend.room),
+    const db = await roomDatabase(friend.room),
       look = window.chars && window.chars[me];
     await db.doc('meta/players').update({ names: { p2: nameOf(me) }, acct: { p2: LaviAcct.me().u } });
     if (look) await db.doc('meta/chars').update({ p2: look });
-    pplAddRoom(friend.room, 'p2', { with: friend.name, pl: 1 });
-    await pplPersonAddRoom(friend.room, 'p2');
-    pplWatch();
+    addPeopleRoom(friend.room, 'p2', { with: friend.name, pl: 1 });
+    await addRoomToPerson(friend.room, 'p2');
+    watchPeople();
     render();
   },
   async setName(name) {
     names = { ...names, [me]: name.slice(0, 16) };
     await store.setNames(names);
-    if (PPL.person) PPL.person.name = name;
+    if (peopleStore.person) peopleStore.person.name = name;
     render();
   },
   /* a new secret key for this player: the old invite link stops working once the account exists */
   async newKey(login) {
-    const mine = await pplMine(),
-      person = (await docAnswer(await fbDb(mine), 'meta/me')) || {},
-      key = rkey();
-    await (await fbDb(key)).doc('meta/me').set({ ...person, name: nameOf(me), acct: login, at: now() });
+    const mine = await myPeopleRecord(),
+      person = (await docAnswer(await roomDatabase(mine), 'meta/me')) || {},
+      key = randomRoomKey();
+    await (await roomDatabase(key)).doc('meta/me').set({ ...person, name: nameOf(me), acct: login, at: now() });
     return key;
   },
   async retire(key, login) {
-    const old = PPL.pkey,
-      person = (await docAnswer(await fbDb(key), 'meta/me')) || {};
-    PPL.pkey = key;
-    PPL.person = { name: nameOf(me), rooms: person.rooms || [] };
-    pplSave();
+    const old = peopleStore.pkey,
+      person = (await docAnswer(await roomDatabase(key), 'meta/me')) || {};
+    peopleStore.pkey = key;
+    peopleStore.person = { name: nameOf(me), rooms: person.rooms || [] };
+    savePeople();
     for (const room of person.rooms || []) {
       try {
         await (
-          await fbDb(room.k)
+          await roomDatabase(room.k)
         )
           .doc('meta/players')
           .update({ names: { [room.seat]: nameOf(me) }, invite: { [room.seat]: null }, acct: { [room.seat]: login } });
@@ -583,23 +583,24 @@ const joinedApp = {
         report(error);
       }
     }
-    if (old && old !== key) await (await fbDb(old)).doc('meta/me').set({ name: '', rooms: [], gone: 1, at: now() });
+    if (old && old !== key)
+      await (await roomDatabase(old)).doc('meta/me').set({ name: '', rooms: [], gone: 1, at: now() });
   },
   /* logging in from an invite: the invite's games move into the account */
   async moveInvite(key) {
-    const invite = PPL.pkey;
+    const invite = peopleStore.pkey;
     if (!invite || invite === key) return;
-    const db = await fbDb(key),
+    const db = await roomDatabase(key),
       person = (await docAnswer(db, 'meta/me')) || {},
       rooms = (person.rooms || []).slice();
-    const moving = PPL.rooms.filter(room => room.seat && !rooms.some(x => x.k === room.k));
+    const moving = peopleStore.rooms.filter(room => room.seat && !rooms.some(x => x.k === room.k));
     if (moving.length)
       await db
         .doc('meta/me')
         .update({ rooms: rooms.concat(moving.map(r => ({ k: r.k, seat: r.seat, with: r.with || '' }))) });
     for (const room of moving) {
       try {
-        await (await fbDb(room.k)).doc('meta/players').update({
+        await (await roomDatabase(room.k)).doc('meta/players').update({
           names: { [room.seat]: person.name || nameOf(me) },
           invite: { [room.seat]: null },
           acct: { [room.seat]: person.acct || '' },
@@ -612,10 +613,10 @@ const joinedApp = {
   },
 };
 
-async function pplPersonAddRoom(room, seat) {
-  if (!PPL.pkey) return;
+async function addRoomToPerson(room, seat) {
+  if (!peopleStore.pkey) return;
   try {
-    const db = await fbDb(PPL.pkey);
+    const db = await roomDatabase(peopleStore.pkey);
     const P = await docAnswer(db, 'meta/me');
     const rooms = ((P && P.rooms) || []).filter(x => x.k !== room);
     rooms.push({ k: room, seat });
@@ -624,49 +625,49 @@ async function pplPersonAddRoom(room, seat) {
     report(error);
   }
 }
-async function pplLinkFor(k) {
+async function linkForPerson(k) {
   // their personal link for a room; made on demand for older rooms
   const act = k === window.FAMILY_ROOM,
-    state = act ? null : PPL.sum[k],
+    state = act ? null : peopleStore.sum[k],
     seat = act ? me : state && state.seat,
     o = seat === 'p1' ? 'p2' : 'p1';
-  const db = await fbDb(k);
+  const db = await roomDatabase(k);
   const P = (await docAnswer(db, 'meta/players')) || {};
   let pk = P.invite && P.invite[o];
   const theirName = (P.names && P.names[o]) || (act ? nameOf(o) : 'Friend');
   if (!pk) {
-    pk = rkey();
-    const pdb = await fbDb(pk);
+    pk = randomRoomKey();
+    const pdb = await roomDatabase(pk);
     await pdb.doc('meta/me').set({
       name: theirName,
       rooms: [{ k, seat: o, with: nameOf(seat) }],
       by: nameOf(seat),
-      reg: pplReg(),
+      reg: peopleRegister(),
       at: now(),
     });
     await db.doc('meta/players').update({ invite: { [o]: pk } });
   }
   return { link: appLink('p=' + pk), name: theirName, pk, o };
 }
-async function pplResetLink(k) {
-  const db = await fbDb(k);
+async function resetPersonLink(k) {
+  const db = await roomDatabase(k);
   const P = (await docAnswer(db, 'meta/players')) || {};
   const act = k === window.FAMILY_ROOM,
-    seat = act ? me : PPL.sum[k] && PPL.sum[k].seat,
+    seat = act ? me : peopleStore.sum[k] && peopleStore.sum[k].seat,
     o = seat === 'p1' ? 'p2' : 'p1';
   const old = P.invite && P.invite[o];
   if (old) {
     try {
-      const od = await fbDb(old);
+      const od = await roomDatabase(old);
       await od.doc('meta/me').set({ name: '', rooms: [], gone: 1, at: now() });
     } catch (error) {
       report(error);
     }
   }
   await db.doc('meta/players').update({ invite: { [o]: null } });
-  return pplLinkFor(k);
+  return linkForPerson(k);
 }
-async function pplShare(link, name) {
+async function sharePersonLink(link, name) {
   const text = `${nameOf(me)} invited you to Lavi Games. Tap to play:`;
   try {
     if (navigator.share) {
@@ -688,19 +689,19 @@ async function pplShare(link, name) {
 }
 /* 6-digit code to sign in on another phone */
 const codeDoc = c => 'signin-code-' + c + '-game-night';
-async function pplCode() {
-  const pk = await pplMine();
+async function personCode() {
+  const pk = await myPeopleRecord();
   const c = String(Math.floor(100000 + Math.random() * 900000));
-  const db = await fbDb(codeDoc(c));
+  const db = await roomDatabase(codeDoc(c));
   await db.doc('meta/me').set({ pkey: pk, exp: now() + 15 * 60000 });
   ui.code = { c, exp: now() + 15 * 60000 };
   render();
 }
 /* signs in with a code; gives back what went wrong in plain words */
-async function pplUseCode(c) {
+async function usePersonCode(c) {
   c = (c || '').replace(/\D/g, '');
   if (c.length !== 6) return 'Codes are 6 numbers.';
-  const db = await fbDb(codeDoc(c));
+  const db = await roomDatabase(codeDoc(c));
   let d;
   try {
     d = await docAnswer(db, 'meta/me');
@@ -722,20 +723,24 @@ async function pplUseCode(c) {
 function viewPeople() {
   if (!multi())
     return `<div class="caught"><b>People</b><span>Open Lavi Games from your link to invite people.</span></div>`;
-  const P = pplPeople(),
+  const P = peopleList(),
     going = p =>
       p.games.filter(
         game =>
-          game.status !== 'done' && !oldgIsHid(game) && now() - (game.updatedAt || game.createdAt || 0) <= OLDG_MS,
+          game.status !== 'done' &&
+          !isOlderGameHidden(game) &&
+          now() - (game.updatedAt || game.createdAt || 0) <= OLDER_GAMES_MS,
       ).length;
-  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>On this phone</small></div><button class="line-btn" data-act="chars">Edit<span class="pp-long">character</span></button></div>`;
+  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nameHtml(me)}</b><small>On this phone</small></div><button class="line-btn" data-act="chars">Edit<span class="pp-long">character</span></button></div>`;
   h += `<div class="pp-add"><button class="play-btn wide" data-act="invite">${SHARE}Invite people</button>${window.LaviJoin && LaviJoin.signedIn() ? '<button class="line-btn wide" data-lj="add">Add by name</button>' : ''}</div>`;
   if (window.LaviJoin) h += LaviJoin.people();
   h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(
     p =>
-      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${pplScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${HOME_ICONS.play}Play</button></div>`,
+      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${peopleScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${HOME_ICONS.play}Play</button></div>`,
   ).join('')}</div>`;
-  const gone = PPL.rooms.filter(room => (PPL.off || {})[room.k] === 1 && !(PPL.sum[room.k] || {}).same);
+  const gone = peopleStore.rooms.filter(
+    room => (peopleStore.off || {})[room.k] === 1 && !(peopleStore.sum[room.k] || {}).same,
+  );
   if (gone.length)
     h += `<p class="pfine">${gone.map(r => `<button class="link" data-person="back" data-k="${r.k}">Bring back ${esc(r.with || 'a removed player')}</button>`).join(' ')}</p>`;
   if (ui.showLink)
@@ -749,18 +754,18 @@ function viewPeople() {
   return h;
 }
 function isAdmin() {
-  const root = PPL.rooms[0];
-  return multi() && root && root.seat === 'p1' && (!PPL.reg || PPL.reg === 'reg-' + root.k);
+  const root = peopleStore.rooms[0];
+  return multi() && root && root.seat === 'p1' && (!peopleStore.reg || peopleStore.reg === 'reg-' + root.k);
 }
 async function viewTestersLoad() {
-  const reg = pplReg();
+  const reg = peopleRegister();
   if (!reg) return;
-  const db = await fbDb(reg);
+  const db = await roomDatabase(reg);
   const R = await docOnce(db, 'meta/rooms');
   const rooms = Object.entries((R && R.rooms) || {});
   ui.tst = { rooms: [], at: now() };
   for (const [k, v] of rooms) {
-    const rdb = await fbDb(k);
+    const rdb = await roomDatabase(k);
     const promise = await new Promise(ok => {
       let d = false,
         un = null;
@@ -818,7 +823,7 @@ function viewTesters() {
     .sort((a, b) => b.last - a.last)
     .map(
       room =>
-        `<div class="prow tr"><div class="ptx"><b>${esc(room.a)} &amp; ${esc(room.b)}</b><small>${room.n} games · ${room.wk} this week · ${room.fin} finished${room.last ? ' · last ' + agoS(room.last) : ''}</small>${room.top.length ? `<small>Plays most: ${esc(room.top.join(', '))}</small>` : ''}</div></div>`,
+        `<div class="prow tr"><div class="ptx"><b>${esc(room.a)} &amp; ${esc(room.b)}</b><small>${room.n} games · ${room.wk} this week · ${room.fin} finished${room.last ? ' · last ' + shortTimeAgo(room.last) : ''}</small>${room.top.length ? `<small>Plays most: ${esc(room.top.join(', '))}</small>` : ''}</div></div>`,
     )
     .join('');
   return h + '</div>';
@@ -833,7 +838,7 @@ function tourHtml() {
   const dots = `<div class="tdots">${[0, 1, 2, 3].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>`;
   let html = '';
   if (step === 0)
-    html = `<div class="tbub">Hi ${nm(me)}! Want to play?</div><div class="tch">${CH.full(opponent, 'cheer')}</div><h2>${esc(by)} invited you to Lavi Games</h2><p>Turn-by-turn games you play whenever you have a minute.</p>${dots}<button class="btn" data-act="tour-next">Let's go</button>`;
+    html = `<div class="tbub">Hi ${nameHtml(me)}! Want to play?</div><div class="tch">${CH.full(opponent, 'cheer')}</div><h2>${esc(by)} invited you to Lavi Games</h2><p>Turn-by-turn games you play whenever you have a minute.</p>${dots}<button class="btn" data-act="tour-next">Let's go</button>`;
   else if (step === 1)
     html = `<h2>Make your character</h2><p>It plays in every game. You can change it any time.</p><div class="tch">${CH.full(me, 'happy')}</div>${dots}<button class="btn" data-act="tour-chars">Make my character</button><button class="link" data-act="tour-next">Skip for now</button>`;
   else if (step === 2)

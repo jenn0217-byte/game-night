@@ -1,12 +1,12 @@
 /* Player history: what every finished game adds up to */
 const START = 500,
   PRO = 1000,
-  RATE_N = 3,
-  KP = 64,
-  KN = 24,
+  RATED_AFTER = 3,
+  RATING_STEP = 64,
+  RATING_STEP_LATER = 24,
   BONUS = 10,
-  BONUS_N = 20,
-  LOSSMAX = -1,
+  BONUS_GAMES = 20,
+  MAX_LOSS = -1,
   D = 1000,
   CAP = 1999;
 const TITLES = [
@@ -28,7 +28,7 @@ const PAL = [
   '#B87800',
   '#2F8550',
 ];
-const CMAP = {
+const CHART_COLORS = {
   bowl: '#2F7BFF',
   golf: '#1F9A5E',
   hoops: '#DD6A1C',
@@ -58,17 +58,17 @@ const CMAP = {
   dg: '#2F8550',
 };
 const col = k => {
-  if (CMAP[k]) return CMAP[k];
+  if (CHART_COLORS[k]) return CHART_COLORS[k];
   let h = 0;
   for (const c of String(k)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PAL[h % PAL.length];
 };
-const otherS = seat => (seat === 'p1' ? 'p2' : 'p1');
+const otherSeat = seat => (seat === 'p1' ? 'p2' : 'p1');
 /* practice solo flips me on every hand-off: stats always speak for the real seat */
 const ME = () => {
   try {
     if (typeof practice !== 'undefined' && practice) {
-      const room = (PPL.rooms || []).find(room => room.k === window.FAMILY_ROOM);
+      const room = (peopleStore.rooms || []).find(room => room.k === window.FAMILY_ROOM);
       if (room && room.seat) return room.seat;
       const s = Saved.get('gn2-real-me');
       if (s === 'p1' || s === 'p2') return s;
@@ -89,16 +89,16 @@ function rooms() {
   const out = [],
     seen = new Set();
   attempt(() => {
-    for (const room of PPL.rooms || []) {
+    for (const room of peopleStore.rooms || []) {
       const act = room.k === window.FAMILY_ROOM,
-        state = act ? null : PPL.sum[room.k];
+        state = act ? null : peopleStore.sum[room.k];
       if (seen.has(room.k)) continue;
       // practice solo swaps games/me for bot games: use the room's real games and seat
       const remote = act && typeof practice !== 'undefined' && practice && store.remote;
       const gs = act ? (remote ? store.remote : games) : (state && state.games) || [];
       const seat = act ? (remote ? room.seat || me : me) : (state && state.seat) || room.seat;
       if (!seat) continue;
-      const o = otherS(seat);
+      const o = otherSeat(seat);
       const name = act ? nameOf(o) : (state && state.names && state.names[o]) || room.with || 'Friend';
       out.push({ k: room.k, act, seat, o, name, games: gs });
       seen.add(room.k);
@@ -109,8 +109,8 @@ function rooms() {
       k: window.FAMILY_ROOM || 'here',
       act: true,
       seat: me,
-      o: otherS(me),
-      name: nameOf(otherS(me)),
+      o: otherSeat(me),
+      name: nameOf(otherSeat(me)),
       games,
     });
   return out;
@@ -123,7 +123,7 @@ const isTie = (game, seat) =>
  * they did not play against each other: against the computer, as one team, only one of them there, or someone else won.
  */
 function between(game, seat) {
-  const o = otherS(seat);
+  const o = otherSeat(seat);
   if (game.vb || game.hu1 || game.coop || /^tv-vb-/.test(game.type)) return null;
   if (game.tv && Array.isArray(game.pl) && !(game.pl.includes(seat) && game.pl.includes(o))) return null;
   if (game.winner === 'tie' && Array.isArray(game.first)) {
@@ -138,9 +138,9 @@ const wonBy = (game, seat) =>
   !(game.tv && Array.isArray(game.pl) && !game.pl.includes(seat)) &&
   (game.coop ? game.coop === 'win' : game.winner === seat);
 let C = null,
-  CK = '';
+  historyKey = '';
 /* history order every phone agrees on: finishedAt (written when a game ends, below), else createdAt; ties broken by id */
-const ftOf = (k, game) => game.finishedAt || game.createdAt || game.updatedAt || 0;
+const finishTimeOf = (k, game) => game.finishedAt || game.createdAt || game.updatedAt || 0;
 attempt(() => {
   const update = store.update;
   store.update = function (id, patch) {
@@ -173,8 +173,8 @@ function sig(R) {
 function compute() {
   const R = rooms(),
     k0 = sig(R);
-  if (C && k0 === CK) return C;
-  CK = k0;
+  if (C && k0 === historyKey) return C;
+  historyKey = k0;
   const ev = [],
     ids = new Set();
   for (const r of R)
@@ -196,7 +196,7 @@ function compute() {
               : game.winner === r.seat
                 ? 1
                 : 0;
-      ev.push({ id: game.id, t: ftOf(r.k, game), type: game.type, room: r.k, S, g: game });
+      ev.push({ id: game.id, t: finishTimeOf(r.k, game), type: game.type, room: r.k, S, g: game });
     }
   ev.sort(
     (a, b) => a.t - b.t || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0) || (a.room < b.room ? -1 : a.room > b.room ? 1 : 0),
@@ -216,10 +216,11 @@ function compute() {
       theirs = rk(opp[item.room] || (opp[item.room] = {}), item.type);
     const E = 1 / (1 + Math.pow(10, (theirs.r - mine.r) / D)),
       before = mine.r;
-    let delta = (mine.n < 5 ? KP : KN) * (item.S - E) + (mine.n < BONUS_N ? BONUS : 0);
-    if (item.S === 0) delta = Math.min(delta, LOSSMAX);
-    let theirDelta = (theirs.n < 5 ? KP : KN) * (1 - item.S - (1 - E)) + (theirs.n < BONUS_N ? BONUS : 0);
-    if (item.S === 1) theirDelta = Math.min(theirDelta, LOSSMAX);
+    let delta = (mine.n < 5 ? RATING_STEP : RATING_STEP_LATER) * (item.S - E) + (mine.n < BONUS_GAMES ? BONUS : 0);
+    if (item.S === 0) delta = Math.min(delta, MAX_LOSS);
+    let theirDelta =
+      (theirs.n < 5 ? RATING_STEP : RATING_STEP_LATER) * (1 - item.S - (1 - E)) + (theirs.n < BONUS_GAMES ? BONUS : 0);
+    if (item.S === 1) theirDelta = Math.min(theirDelta, MAX_LOSS);
     const soft = (r, x) => (x > 0 && r > PRO ? x * Math.max(0.08, 1 - (r - PRO) / 1000) : x);
     // soft cap: gains shrink above Pro, so skill tops out near 2,000
     delta = soft(mine.r, delta);

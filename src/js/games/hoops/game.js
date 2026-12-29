@@ -5,7 +5,7 @@
  * s each, +1 a basket, total wins. Normal or Moving hoop. After both play a round, both rounds replay
  * together (dimmed, skip button).
  */
-const HB = {
+const HOOP_VIEW = {
   T: 45,
   NR: 2,
   R: 13.4,
@@ -32,17 +32,17 @@ const HB = {
   fade: 0.15,
   seam: 118.6,
 };
-const hbS = D => 1 / (1 + D / HB.ZU);
-const hbP = (X, Y, D) => {
-  const s = hbS(D);
-  return [50 + X * s, HB.y0 + (HB.c - Y) * s, s];
+const hoopScaleAt = D => 1 / (1 + D / HOOP_VIEW.ZU);
+const hoopPoint = (X, Y, D) => {
+  const s = hoopScaleAt(D);
+  return [50 + X * s, HOOP_VIEW.y0 + (HOOP_VIEW.c - Y) * s, s];
 };
-const hbFloor = D => HB.hg * Math.max(0, Math.min(1.35, D / HB.Dr));
+const hoopFloor = D => HOOP_VIEW.hg * Math.max(0, Math.min(1.35, D / HOOP_VIEW.Dr));
 /*
  * still for 6 s, eases in, crosses in 4 s, a bit quicker (3.25 s) for the last 11 s. Phase = integral
  * of a ramped frequency, so no jumps.
  */
-const hbPh = t => {
+const hoopPhase = t => {
   const a = 6,
     b = 10,
     c = 30,
@@ -60,47 +60,48 @@ const hbPh = t => {
   }
   return p + ((f1 + f2) / 2) * (d - c) + f2 * (t - d);
 };
-const hbHX = (game, t) => (game && game.mode === 'moving' ? 40 * Math.sin(2 * Math.PI * hbPh(Math.max(0, t))) : 0);
-const hbR = game => (game && game.r) || { p1: [], p2: [] };
-const hbDone = (game, p) => (hbR(game)[p] || []).length;
-const hbBoth = game => Math.min(hbDone(game, 'p1'), hbDone(game, 'p2'));
-const hbTot = (game, p, n) =>
-  (hbR(game)[p] || []).slice(0, n == null ? 99 : n).reduce((a, r) => a + ((r && r.s) || 0), 0);
-const hbLive = (game, p) => ((game && game.live) || {})[p] || null;
-function hbCan(game, p) {
+const hoopX = (game, t) =>
+  game && game.mode === 'moving' ? 40 * Math.sin(2 * Math.PI * hoopPhase(Math.max(0, t))) : 0;
+const hoopResults = game => (game && game.r) || { p1: [], p2: [] };
+const hoopRoundsDone = (game, p) => (hoopResults(game)[p] || []).length;
+const hoopRoundsBoth = game => Math.min(hoopRoundsDone(game, 'p1'), hoopRoundsDone(game, 'p2'));
+const hoopTotal = (game, p, n) =>
+  (hoopResults(game)[p] || []).slice(0, n == null ? 99 : n).reduce((a, r) => a + ((r && r.s) || 0), 0);
+const liveHoopShot = (game, p) => ((game && game.live) || {})[p] || null;
+function canShootHoops(game, p) {
   if (!game || game.status !== 'active') return false;
-  const a = hbDone(game, p),
-    b = hbDone(game, other(p));
-  if (a >= (game.nr || HB.NR)) return false;
+  const a = hoopRoundsDone(game, p),
+    b = hoopRoundsDone(game, other(p));
+  if (a >= (game.nr || HOOP_VIEW.NR)) return false;
   return p === game.by ? a <= b : a < b;
 }
-const hbSeenK = (game, p) => 'gn-hoops2-seen-' + game.id + '-' + p;
-const hbSeen = (game, p) => {
+const hoopSeenKey = (game, p) => 'gn-hoops2-seen-' + game.id + '-' + p;
+const hoopSeen = (game, p) => {
   try {
-    const v = Saved.get(hbSeenK(game, p));
+    const v = Saved.get(hoopSeenKey(game, p));
     return v == null ? null : +v;
   } catch (_) {
     return null;
   }
 };
-const hbSeenSet = (game, p, n) => {
-  attempt(() => Saved.set(hbSeenK(game, p), String(n)));
+const hoopSeenSet = (game, p, n) => {
+  attempt(() => Saved.set(hoopSeenKey(game, p), String(n)));
 };
 /* deterministic shot -> ball. x0 spawn X, a target X at the rim plane, d target depth, T time to the rim plane */
-function hbBall(shot, startTime, who) {
+function hoopBall(shot, startTime, who) {
   const T = shot.T || 1,
     vx = (shot.a - shot.x) / T,
     vd = shot.d / T,
-    vy = (HB.Yr - HB.R + (HB.G * T * T) / 2) / T;
+    vy = (HOOP_VIEW.Yr - HOOP_VIEW.R + (HOOP_VIEW.G * T * T) / 2) / T;
   let sd = (Math.abs(Math.round(shot.x * 7 + shot.a * 13 + shot.d * 3 + (shot.t || 0))) % 2147483646) + 1;
   return {
     X: shot.x,
-    Y: HB.R,
+    Y: HOOP_VIEW.R,
     D: 0,
     vx,
     vy,
     vd,
-    pY: HB.R,
+    pY: HOOP_VIEW.R,
     t: 0,
     t0: startTime,
     who,
@@ -116,9 +117,9 @@ function hbBall(shot, startTime, who) {
   };
 }
 /* one fixed 1/240 s step. hx = hoop X now. returns 'make' on the step the ball drops through */
-function hbStep(ball, dt, hx) {
+function hoopStep(ball, dt, hx) {
   let event = null;
-  const g = ball.made ? HB.G2 : ball.contact ? 1500 : HB.G;
+  const g = ball.made ? HOOP_VIEW.G2 : ball.contact ? 1500 : HOOP_VIEW.G;
   ball.pY = ball.Y;
   ball.vy -= g * dt;
   ball.X += ball.vx * dt;
@@ -128,21 +129,21 @@ function hbStep(ball, dt, hx) {
   ball.rot += ball.spin * dt;
   /* rim: torus around (hx,Yr,Dr) */
   const qx = ball.X - hx,
-    qd = ball.D - HB.Dr,
+    qd = ball.D - HOOP_VIEW.Dr,
     distance = Math.hypot(qx, qd) || 1e-6,
-    cx = hx + (HB.rho * qx) / distance,
-    cd = HB.Dr + (HB.rho * qd) / distance,
+    cx = hx + (HOOP_VIEW.rho * qx) / distance,
+    cd = HOOP_VIEW.Dr + (HOOP_VIEW.rho * qd) / distance,
     dx = ball.X - cx,
-    dy = ball.Y - HB.Yr,
+    dy = ball.Y - HOOP_VIEW.Yr,
     dd = ball.D - cd,
     dist = Math.hypot(dx, dy, dd),
-    m = HB.R + HB.tau;
+    m = HOOP_VIEW.R + HOOP_VIEW.tau;
   if (dist < m && dist > 0) {
     const nx = dx / dist,
       ny = dy / dist,
       nd = dd / dist;
     ball.X = cx + nx * m;
-    ball.Y = HB.Yr + ny * m;
+    ball.Y = HOOP_VIEW.Yr + ny * m;
     ball.D = cd + nd * m;
     const vn = ball.vx * nx + ball.vy * ny + ball.vd * nd;
     if (vn < 0) {
@@ -159,14 +160,14 @@ function hbStep(ball, dt, hx) {
   }
   /* backboard front face */
   if (
-    ball.D + HB.R > HB.Db &&
-    ball.D < HB.Db + 6 &&
+    ball.D + HOOP_VIEW.R > HOOP_VIEW.Db &&
+    ball.D < HOOP_VIEW.Db + 6 &&
     ball.vd > 0 &&
-    Math.abs(ball.X - hx) < HB.bHW &&
-    ball.Y < HB.bTop + HB.R * 0.5 &&
-    ball.Y > HB.bBot - HB.R * 0.5
+    Math.abs(ball.X - hx) < HOOP_VIEW.bHW &&
+    ball.Y < HOOP_VIEW.bTop + HOOP_VIEW.R * 0.5 &&
+    ball.Y > HOOP_VIEW.bBot - HOOP_VIEW.R * 0.5
   ) {
-    ball.D = HB.Db - HB.R;
+    ball.D = HOOP_VIEW.Db - HOOP_VIEW.R;
     ball.vd *= -0.75;
     ball.vx *= 0.9;
     ball.vy *= 0.92;
@@ -176,34 +177,34 @@ function hbStep(ball, dt, hx) {
   /* through the hoop */
   if (
     !ball.made &&
-    ball.pY >= HB.Yr &&
-    ball.Y < HB.Yr &&
+    ball.pY >= HOOP_VIEW.Yr &&
+    ball.Y < HOOP_VIEW.Yr &&
     ball.vy < 0 &&
-    Math.hypot(ball.X - hx, ball.D - HB.Dr) < HB.rho
+    Math.hypot(ball.X - hx, ball.D - HOOP_VIEW.Dr) < HOOP_VIEW.rho
   ) {
     ball.made = true;
     ball.dec = true;
     event = 'make';
   }
-  if (ball.made && ball.Y > HB.Yr - 40 && ball.Y < HB.Yr + 2) {
+  if (ball.made && ball.Y > HOOP_VIEW.Yr - 40 && ball.Y < HOOP_VIEW.Yr + 2) {
     const k = Math.min(1, dt * 24);
     ball.X += (hx - ball.X) * k;
-    ball.D += (HB.Dr - ball.D) * k;
+    ball.D += (HOOP_VIEW.Dr - ball.D) * k;
     ball.vx *= 1 - k;
     ball.vd *= 1 - k;
     if (ball.vy > -170) ball.vy = -170;
     ball.vy *= 1 - dt * 12;
   }
-  if (ball.made && !ball.out && ball.Y <= HB.Yr - 30) {
+  if (ball.made && !ball.out && ball.Y <= HOOP_VIEW.Yr - 30) {
     ball.out = 1;
     const sg = ball.rnd() < 0.5 ? -1 : 1;
     ball.vx = sg * (90 + ball.rnd() * 60);
     ball.vd = -(5 + ball.rnd() * 25);
   }
   /* floor (dips with depth to match the backdrop) and the wall */
-  const hf = hbFloor(ball.D);
-  if (ball.Y - HB.R < hf) {
-    ball.Y = hf + HB.R;
+  const hf = hoopFloor(ball.D);
+  if (ball.Y - HOOP_VIEW.R < hf) {
+    ball.Y = hf + HOOP_VIEW.R;
     if (ball.vy < 0) {
       ball.vy = -ball.vy * (ball.made ? 0.68 : 0.55);
       ball.vx *= 0.88;
@@ -217,8 +218,8 @@ function hbStep(ball, dt, hx) {
     }
     ball.dec = true;
   }
-  if (ball.D > HB.Db + 14) {
-    ball.D = HB.Db + 14;
+  if (ball.D > HOOP_VIEW.Db + 14) {
+    ball.D = HOOP_VIEW.Db + 14;
     ball.vd = -Math.abs(ball.vd) * 0.4;
   }
   if (ball.D < -8 && ball.vd < 0) {
@@ -226,9 +227,9 @@ function hbStep(ball, dt, hx) {
   }
   if (
     !ball.dec &&
-    ((ball.contact && ball.Y < HB.Yr - HB.R * 1.6 && ball.vy < 0) ||
+    ((ball.contact && ball.Y < HOOP_VIEW.Yr - HOOP_VIEW.R * 1.6 && ball.vy < 0) ||
       ball.t > 2.6 ||
-      (ball.vy < 0 && ball.Y < HB.Yr - 60))
+      (ball.vy < 0 && ball.Y < HOOP_VIEW.Yr - 60))
   )
     ball.dec = true;
   if (ball.dec && (ball.bounces >= (ball.made ? 4 : 2) || ball.t > (ball.made ? 3.4 : 2.6)) && ball.a > 0)
@@ -236,15 +237,15 @@ function hbStep(ball, dt, hx) {
   return event;
 }
 /* swipe -> shot fields. pts in design units. bx = resting ball screen x */
-function hbAim(hoopShot, bx, hxNow) {
-  const sr = hbS(HB.Dr),
-    xa = bx + Math.tan(hoopShot.ang) * (HB.restY - HB.rimY),
+function hoopAim(hoopShot, bx, hxNow) {
+  const sr = hoopScaleAt(HOOP_VIEW.Dr),
+    xa = bx + Math.tan(hoopShot.ang) * (HOOP_VIEW.restY - HOOP_VIEW.rimY),
     Xa = (xa - 50) / sr,
     Xt = hxNow + (Xa - hxNow) * 0.75,
     p = hoopShot.p;
   const e = p - 1,
     ee = Math.sign(e) * Math.max(0, Math.abs(e) - 0.1),
-    d = Math.max(HB.Dr - 75, Math.min(HB.Db - HB.R + 2, HB.Dr + ee * 75)),
+    d = Math.max(HOOP_VIEW.Dr - 75, Math.min(HOOP_VIEW.Db - HOOP_VIEW.R + 2, HOOP_VIEW.Dr + ee * 75)),
     T = Math.max(0.9, Math.min(1.1, 1 + (p - 1) * 0.08));
   return {
     x: Math.round((bx - 50) * 10) / 10,
@@ -255,7 +256,7 @@ function hbAim(hoopShot, bx, hxNow) {
 }
 /* art (design units) */
 
-function hbBoardPath(ctx, i) {
+function backboardPath(ctx, i) {
   const L = 29.1 + i,
     R = 70.9 - i,
     T = 32.1 + i,
@@ -279,7 +280,7 @@ function hbBoardPath(ctx, i) {
   ctx.closePath();
 }
 /* pole + board + its floor reflection, in design units, x 24..76, y 26..HD */
-function hbHoopLayer0(wp, hp, HD) {
+function paintRimAndBoard(wp, hp, HD) {
   const k = wp / 52,
     canvas = document.createElement('canvas');
   canvas.width = Math.max(1, wp);
@@ -316,17 +317,17 @@ function hbHoopLayer0(wp, hp, HD) {
   /* board: drop shadow on the wall, edge thickness, face */
   ctx.save();
   ctx.translate(0.8, 0.45);
-  hbBoardPath(ctx, 0);
+  backboardPath(ctx, 0);
   ctx.fillStyle = 'rgba(30,0,0,.2)';
   ctx.fill();
   ctx.restore();
   ctx.save();
   ctx.translate(0.45, 0.08);
-  hbBoardPath(ctx, 0);
+  backboardPath(ctx, 0);
   ctx.fillStyle = '#C4C0C5';
   ctx.fill();
   ctx.restore();
-  hbBoardPath(ctx, 0);
+  backboardPath(ctx, 0);
   gradient = ctx.createLinearGradient(29, 32, 71, 59);
   gradient.addColorStop(0, '#FFFFFF');
   gradient.addColorStop(0.55, '#F8F5F8');
@@ -335,9 +336,9 @@ function hbHoopLayer0(wp, hp, HD) {
   ctx.fill();
   ctx.strokeStyle = '#A8141C';
   ctx.lineWidth = 0.34;
-  hbBoardPath(ctx, 1.0);
+  backboardPath(ctx, 1.0);
   ctx.stroke();
-  hbBoardPath(ctx, 1.75);
+  backboardPath(ctx, 1.75);
   ctx.stroke();
   ctx.strokeStyle = '#B3121A';
   ctx.lineWidth = 0.62;
@@ -353,7 +354,7 @@ function hbHoopLayer0(wp, hp, HD) {
   return canvas;
 }
 /* rim + net: back half (drawn behind a ball in the hoop) and front half; net stretched by a swish (ph 0..1) */
-function hbNetPts(ph) {
+function hoopNetPoints(ph) {
   const rows = 5,
     pointCount = 14,
     out = [];
@@ -361,8 +362,8 @@ function hbNetPts(ph) {
     const f = r / rows,
       rad = 9.25 * (1 - 0.46 * f) + (f > 0.8 ? (f - 0.8) * 3 : 0),
       rr = rad * (1 - ph * 0.12 * f),
-      y = HB.rimY + 0.35 + f * 14.6 * (1 + ph * 0.22),
-      ry = HB.rimRY * (1 - 0.55 * f);
+      y = HOOP_VIEW.rimY + 0.35 + f * 14.6 * (1 + ph * 0.22),
+      ry = HOOP_VIEW.rimRY * (1 - 0.55 * f);
     const row = [];
     for (let i = 0; i < pointCount; i++) {
       const th = (2 * Math.PI * (i + (r % 2) * 0.5)) / pointCount;
@@ -372,7 +373,7 @@ function hbNetPts(ph) {
   }
   return out;
 }
-function hbRimLayer(wp, hp, ph, front) {
+function hoopRimLayer(wp, hp, ph, front) {
   const k = wp / 26,
     canvas = document.createElement('canvas');
   canvas.width = Math.max(1, wp);
@@ -381,7 +382,7 @@ function hbRimLayer(wp, hp, ph, front) {
   if (!ctx) return canvas;
   ctx.scale(k, k);
   ctx.translate(-37, -47);
-  const P = hbNetPts(ph),
+  const P = hoopNetPoints(ph),
     pointCount = 14;
   const net = () => {
     for (const pass of [0, 1]) {
@@ -411,23 +412,28 @@ function hbRimLayer(wp, hp, ph, front) {
     ctx.strokeStyle = front ? '#7C130C' : '#5E0E08';
     ctx.lineWidth = 0.95;
     ctx.beginPath();
-    ctx.ellipse(50, HB.rimY + 0.25, HB.rimRX, HB.rimRY, 0, a0, a1);
+    ctx.ellipse(50, HOOP_VIEW.rimY + 0.25, HOOP_VIEW.rimRX, HOOP_VIEW.rimRY, 0, a0, a1);
     ctx.stroke();
     ctx.strokeStyle = front ? '#B8231A' : '#8E1A12';
     ctx.lineWidth = 0.66;
     ctx.beginPath();
-    ctx.ellipse(50, HB.rimY, HB.rimRX, HB.rimRY, 0, a0, a1);
+    ctx.ellipse(50, HOOP_VIEW.rimY, HOOP_VIEW.rimRX, HOOP_VIEW.rimRY, 0, a0, a1);
     ctx.stroke();
     if (front) {
       ctx.strokeStyle = 'rgba(255,170,150,.75)';
       ctx.lineWidth = 0.2;
       ctx.beginPath();
-      ctx.ellipse(50, HB.rimY - 0.22, HB.rimRX * 0.99, HB.rimRY, 0, 0.4, Math.PI - 0.4);
+      ctx.ellipse(50, HOOP_VIEW.rimY - 0.22, HOOP_VIEW.rimRX * 0.99, HOOP_VIEW.rimRY, 0, 0.4, Math.PI - 0.4);
       ctx.stroke();
       ctx.fillStyle = '#E8E4E6';
       for (let i = 1; i < 14; i += 1) {
         const th = (Math.PI * i) / 14;
-        ctx.fillRect(50 + Math.cos(th) * HB.rimRX - 0.14, HB.rimY + Math.sin(th) * HB.rimRY + 0.32, 0.28, 0.36);
+        ctx.fillRect(
+          50 + Math.cos(th) * HOOP_VIEW.rimRX - 0.14,
+          HOOP_VIEW.rimY + Math.sin(th) * HOOP_VIEW.rimRY + 0.32,
+          0.28,
+          0.36,
+        );
       }
     }
   };
@@ -440,11 +446,11 @@ function hbRimLayer(wp, hp, ph, front) {
   }
   return canvas;
 }
-let HBBALL = null,
-  HBSHADE = null,
-  HBSHAD = null;
-function hbBallSprite0() {
-  if (HBBALL) return HBBALL;
+let hoopBallCache = null,
+  hoopShadeCache = null,
+  hoopShadowCache = null;
+function paintBasketball() {
+  if (hoopBallCache) return hoopBallCache;
   const size = 192,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -481,11 +487,11 @@ function hbBallSprite0() {
   ctx.beginPath();
   ctx.arc(size + half * 0.55, half * 0.95, half * 1.0, Math.PI - 1.2, Math.PI + 1.2);
   ctx.stroke();
-  HBBALL = canvas;
+  hoopBallCache = canvas;
   return canvas;
 }
-function hbShadeSprite0() {
-  if (HBSHADE) return HBSHADE;
+function paintBasketballShade() {
+  if (hoopShadeCache) return hoopShadeCache;
   const size = 192,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -502,13 +508,13 @@ function hbShadeSprite0() {
   ctx.beginPath();
   ctx.arc(half, half, half, 0, 7);
   ctx.fill();
-  HBSHADE = canvas;
+  hoopShadeCache = canvas;
   return canvas;
 }
-let HBSHAD2 = null;
-function hbShadowSprite(hard) {
+let hoopHardShadowCache = null;
+function hoopShadowSprite(hard) {
   if (hard) {
-    if (HBSHAD2) return HBSHAD2;
+    if (hoopHardShadowCache) return hoopHardShadowCache;
     const N = 96,
       canvas = document.createElement('canvas');
     canvas.width = canvas.height = N;
@@ -521,10 +527,10 @@ function hbShadowSprite(hard) {
     gradient.addColorStop(1, 'rgba(40,0,0,0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, N, N);
-    HBSHAD2 = canvas;
+    hoopHardShadowCache = canvas;
     return canvas;
   }
-  if (HBSHAD) return HBSHAD;
+  if (hoopShadowCache) return hoopShadowCache;
   const size = 128,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -536,40 +542,40 @@ function hbShadowSprite(hard) {
   gradient.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size, size);
-  HBSHAD = canvas;
+  hoopShadowCache = canvas;
   return canvas;
 }
-function hbDrawBall(ctx, x, y, r, rot, a) {
+function drawHoopBall(ctx, x, y, r, rot, a) {
   if (a <= 0) return;
   ctx.save();
   if (a < 1) ctx.globalAlpha = a;
   ctx.translate(x, y);
   ctx.rotate(rot);
-  ctx.drawImage(hbBallSprite(), -r, -r, 2 * r, 2 * r);
+  ctx.drawImage(basketballSprite(), -r, -r, 2 * r, 2 * r);
   ctx.rotate(-rot);
-  ctx.drawImage(hbShadeSprite(), -r, -r, 2 * r, 2 * r);
+  ctx.drawImage(basketballShade(), -r, -r, 2 * r, 2 * r);
   ctx.restore();
 }
 /* scoreboard: housing, labels, panels and avatars painted once; LED digits on top */
 
 /* the round card */
-function hbCard(ctx, n) {
+function hoopCard(ctx, n) {
   // brand card: white sheet, pink tag, pink Start
   ctx.fillStyle = 'rgba(42,45,58,.5)';
   ctx.fillRect(-60, -10, 220, 400);
   const F = (w, px) =>
     `${w} ${px}px Fredoka,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
   ctx.fillStyle = 'rgba(40,10,40,.28)';
-  rrect(ctx, 10, 71, 80, 50, 7);
+  roundedRect(ctx, 10, 71, 80, 50, 7);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  rrect(ctx, 10, 69, 80, 50, 7);
+  roundedRect(ctx, 10, 69, 80, 50, 7);
   ctx.fill();
   ctx.fillStyle = '#B81F63';
-  rrect(ctx, 27, 63.6, 46, 13, 6.5);
+  roundedRect(ctx, 27, 63.6, 46, 13, 6.5);
   ctx.fill();
   ctx.fillStyle = '#E0317D';
-  rrect(ctx, 27, 62.4, 46, 13, 6.5);
+  roundedRect(ctx, 27, 62.4, 46, 13, 6.5);
   ctx.fill();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -588,10 +594,10 @@ function hbCard(ctx, n) {
   ctx.translate(50, 109);
   ctx.scale(p, p);
   ctx.fillStyle = '#9C2560';
-  rrect(ctx, -24, -4.6, 48, 11.4, 5.7);
+  roundedRect(ctx, -24, -4.6, 48, 11.4, 5.7);
   ctx.fill();
   ctx.fillStyle = '#C93A80';
-  rrect(ctx, -24, -5.6, 48, 11.4, 5.7);
+  roundedRect(ctx, -24, -5.6, 48, 11.4, 5.7);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
   ctx.font = F(700, 5.2);
@@ -623,7 +629,7 @@ function missedShot(state) {
     }
 }
 function ballTrail(ctx, b, x, y, r) {
-  const state = CV.cur && CV.cur.st;
+  const state = canvasGame.cur && canvasGame.cur.st;
   if (!state) return;
   if (b._fire == null) b._fire = (state.shotStreak || 0) >= 3 ? 1 : 0;
   if (!b._fire || b.a < 0.5) return;
@@ -686,14 +692,14 @@ function hoopSign(ctx, text, x, y, size, hot, font) {
     h = size * 1.5;
   ctx.globalAlpha = globalAlpha * 0.35;
   ctx.fillStyle = '#2A0C10';
-  rrect(ctx, -textWidth / 2, -h / 2 + size * 0.17, textWidth, h, h * 0.4);
+  roundedRect(ctx, -textWidth / 2, -h / 2 + size * 0.17, textWidth, h, h * 0.4);
   ctx.fill();
   ctx.globalAlpha = globalAlpha;
   const gradient = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
   gradient.addColorStop(0, hot ? '#FFA23D' : '#FF6FAE');
   gradient.addColorStop(1, hot ? '#F0452F' : '#E22F7C');
   ctx.fillStyle = gradient;
-  rrect(ctx, -textWidth / 2, -h / 2, textWidth, h, h * 0.4);
+  roundedRect(ctx, -textWidth / 2, -h / 2, textWidth, h, h * 0.4);
   ctx.fill();
   ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = size * 0.11;
@@ -721,7 +727,7 @@ function drawShotWords(ctx, state, dx) {
   }
   ctx.globalAlpha = 1;
   if (state.ph === 'play') {
-    const l = HB.T - (state.tr || 0);
+    const l = HOOP_VIEW.T - (state.tr || 0);
     if (l <= 5 && l > 0) {
       const n = Math.ceil(l),
         f = n - l;
@@ -740,7 +746,7 @@ function drawShotWords(ctx, state, dx) {
   }
   ctx.restore();
 }
-function hbSkip(ctx) {
+function hoopSkip(ctx) {
   ctx.fillStyle = 'rgba(30,30,32,.62)';
   ctx.beginPath();
   ctx.arc(50, 148, 4.6, 0, 7);
@@ -755,15 +761,15 @@ function hbSkip(ctx) {
   ctx.fillRect(51.6, 145.9, 0.75, 4.2);
 }
 /* layout scale: k<1 shrinks the 185-tall design to a short screen; ox centres it */
-const hbLay = height => {
-  const k = Math.min(1, height / HB.DH),
+const hoopLayout = height => {
+  const k = Math.min(1, height / HOOP_VIEW.DH),
     ox = 50 * (1 - k);
   return { k, ox, HD: height / k, xL: -ox / k, xR: 100 + ox / k };
 };
-function hbFit(game) {
+function fitHoops(game) {
   const host = document.getElementById('cv-host'),
     wrap = document.querySelector('.wrap'),
-    spec = HB_CV;
+    spec = hoopCanvas;
   if (!host || !wrap) return;
   host.style.maxWidth = '';
   host.style.transform = '';
@@ -779,7 +785,7 @@ function hbFit(game) {
       600,
     avail = vh - host.getBoundingClientRect().top,
     H = Math.max(110, Math.min(240, Math.floor((avail / width) * 100 * 4) / 4));
-  const layout = hbLay(H),
+  const layout = hoopLayout(H),
     s = width / 100,
     element = document.querySelector('.hbmenu');
   if (element) {
@@ -788,35 +794,35 @@ function hbFit(game) {
     element.style.left = Math.round((layout.ox + 7.9 * layout.k - 3.6 * layout.k) * s) + 'px';
     element.style.top = Math.round((25.5 * layout.k - 3.6 * layout.k) * s) + 'px';
   }
-  const cvw = CV.cur && CV.cur.canvas ? parseFloat(CV.cur.canvas.style.width) || 0 : 0;
-  if (Math.abs(H - spec.H) > 0.3 || (CV.cur && Math.abs(cvw - host.clientWidth) > 0.5)) {
+  const cvw = canvasGame.cur && canvasGame.cur.canvas ? parseFloat(canvasGame.cur.canvas.style.width) || 0 : 0;
+  if (Math.abs(H - spec.H) > 0.3 || (canvasGame.cur && Math.abs(cvw - host.clientWidth) > 0.5)) {
     spec.H = H;
     host.style.aspectRatio = `100 / ${H}`;
-    if (CV.cur) {
-      CV.cur.st.bg = null;
-      cvMount(game, spec);
+    if (canvasGame.cur) {
+      canvasGame.cur.st.bg = null;
+      mountCanvas(game, spec);
     }
   }
 }
 /* Hoops: the TV's gym behind the hoop, white score cards with faces and names, brighter ball. */
-const W86 = { im: null, ok: false, x0: -25, w: 150, h: 240, src: 'gi/264d61826bfd6f.webp?v=1' };
-function hudPictures() {
-  if (!W86.im) {
-    const image = (W86.im = new Image());
+const hoopWallPicture = { im: null, ok: false, x0: -25, w: 150, h: 240, src: 'gi/264d61826bfd6f.webp?v=1' };
+function loadHudPicture() {
+  if (!hoopWallPicture.im) {
+    const image = (hoopWallPicture.im = new Image());
     image.onload = () => {
-      W86.ok = true;
+      hoopWallPicture.ok = true;
       attempt(() => {
-        const current = CV.cur;
+        const current = canvasGame.cur;
         if (current && current.st && 'bgW' in current.st) current.st.bg = null;
       });
     };
-    image.src = W86.src;
+    image.src = hoopWallPicture.src;
   }
-  return W86.ok ? W86.im : null;
+  return hoopWallPicture.ok ? hoopWallPicture.im : null;
 }
 const panelFont = (px, w) =>
   `${w || 700} ${px}px Fredoka,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
-function hbBg(wp, hp, xL, xR, HD) {
+function hoopRoomBackground(wp, hp, xL, xR, HD) {
   const k = wp / (xR - xL),
     canvas = document.createElement('canvas');
   canvas.width = Math.max(1, wp);
@@ -825,20 +831,20 @@ function hbBg(wp, hp, xL, xR, HD) {
   if (!ctx) return canvas;
   ctx.scale(k, k);
   ctx.translate(-xL, 0);
-  const im = hudPictures();
+  const im = loadHudPicture();
   ctx.fillStyle = '#8E3324';
-  ctx.fillRect(xL, 0, xR - xL, HB.seam);
+  ctx.fillRect(xL, 0, xR - xL, HOOP_VIEW.seam);
   ctx.fillStyle = '#C23A2C';
-  ctx.fillRect(xL, HB.seam, xR - xL, HD);
+  ctx.fillRect(xL, HOOP_VIEW.seam, xR - xL, HD);
   if (im) {
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(im, W86.x0, 0, W86.w, W86.h);
+    ctx.drawImage(im, hoopWallPicture.x0, 0, hoopWallPicture.w, hoopWallPicture.h);
   }
   return canvas;
 }
 /* the hoop's soft shadow on the wall and floor goes with the hoop, so it is right when the hoop moves too */
-function hbHoopLayer(wp, hp, HD) {
-  const src = hbHoopLayer0(wp, hp, HD);
+function rimAndBoardLayer(wp, hp, HD) {
+  const src = paintRimAndBoard(wp, hp, HD);
 
   const canvas = document.createElement('canvas');
   canvas.width = src.width;
@@ -856,7 +862,7 @@ function hbHoopLayer(wp, hp, HD) {
     [0.3, 0.1],
   ]) {
     ctx.fillStyle = `rgba(40,4,8,${a})`;
-    rrect(ctx, 30.4 - g, 36.5 - g, 39.2 + 2 * g, 24 + 2 * g, 4 + g);
+    roundedRect(ctx, 30.4 - g, 36.5 - g, 39.2 + 2 * g, 24 + 2 * g, 4 + g);
     ctx.fill();
     ctx.fillRect(48.9 - g * 0.6, 60, 3 + g * 1.2, 58.6);
   }
@@ -864,8 +870,8 @@ function hbHoopLayer(wp, hp, HD) {
   ctx.drawImage(src, 0, 0);
   return canvas;
 }
-function hbBallSprite() {
-  if (HBBALL) return hbBallSprite0();
+function basketballSprite() {
+  if (hoopBallCache) return paintBasketball();
   const size = 192,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -902,11 +908,11 @@ function hbBallSprite() {
   ctx.beginPath();
   ctx.arc(size + half * 0.55, half * 0.95, half, Math.PI - 1.2, Math.PI + 1.2);
   ctx.stroke();
-  HBBALL = canvas;
+  hoopBallCache = canvas;
   return canvas;
 }
-function hbShadeSprite() {
-  if (HBSHADE) return hbShadeSprite0();
+function basketballShade() {
+  if (hoopShadeCache) return paintBasketballShade();
   const size = 192,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -923,21 +929,21 @@ function hbShadeSprite() {
   ctx.beginPath();
   ctx.arc(half, half, half, 0, 7);
   ctx.fill();
-  HBSHADE = canvas;
+  hoopShadeCache = canvas;
   return canvas;
 }
 /* score cards */
-function hbHudLayer(wp, hp, unk) {
-  const [cv, ctx] = bwLayer(wp, hp, 100);
+function hoopHudLayer(wp, hp, unk) {
+  const [cv, ctx] = makeLayer(wp, hp, 100);
   if (!ctx) return cv;
   const card = (seat, L) => {
     const x = L ? 3 : 65,
       fx = L ? 10 : 90;
     ctx.fillStyle = 'rgba(50,8,20,.28)';
-    rrect(ctx, x, 4.2, 32, 15.4, 5);
+    roundedRect(ctx, x, 4.2, 32, 15.4, 5);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    rrect(ctx, x, 3, 32, 15.4, 5);
+    roundedRect(ctx, x, 3, 32, 15.4, 5);
     ctx.fill();
     ctx.fillStyle = '#FFE3EE';
     ctx.beginPath();
@@ -948,7 +954,7 @@ function hbHudLayer(wp, hp, unk) {
     ctx.arc(fx, 10.7, 5.5, 0, 7);
     ctx.clip();
     if (!CH.drawHead(ctx, seat, fx, 10.7, 5.3)) {
-      ctx.fillStyle = PCOL[seat];
+      ctx.fillStyle = PLAYER_COLORS[seat];
       ctx.font = panelFont(6);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -962,7 +968,7 @@ function hbHudLayer(wp, hp, unk) {
       );
     }
     ctx.restore();
-    ctx.strokeStyle = PCOL[seat];
+    ctx.strokeStyle = PLAYER_COLORS[seat];
     ctx.lineWidth = 0.75;
     ctx.beginPath();
     ctx.arc(fx, 10.7, 5.7, 0, 7);
@@ -983,17 +989,17 @@ function hbHudLayer(wp, hp, unk) {
   card(me, true);
   card(other(me), false);
   ctx.fillStyle = 'rgba(50,8,20,.28)';
-  rrect(ctx, 38, 4.2, 24, 15.4, 5);
+  roundedRect(ctx, 38, 4.2, 24, 15.4, 5);
   ctx.fill();
   ctx.fillStyle = '#E0317D';
-  rrect(ctx, 38, 3, 24, 15.4, 5);
+  roundedRect(ctx, 38, 3, 24, 15.4, 5);
   ctx.fill();
   return cv;
 }
 function drawArcheryHud(ctx, game, state, options) {
   const now = performance.now();
   attempt(() => {
-    const current = CV.cur;
+    const current = canvasGame.cur;
     if (current && current.canvas && window.arcadeGlow) window.arcadeGlow(current.canvas, now);
   });
   const num = (v, x, p, key) => {
@@ -1008,7 +1014,7 @@ function drawArcheryHud(ctx, game, state, options) {
     ctx.translate(x, 13);
     ctx.scale(s, s);
     ctx.font = panelFont(8.4);
-    ctx.fillStyle = PCOL[p];
+    ctx.fillStyle = PLAYER_COLORS[p];
     ctx.fillText(String(v), 0, 0);
     ctx.restore();
   };
@@ -1044,12 +1050,12 @@ function drawArcheryHud(ctx, game, state, options) {
     ctx.globalAlpha = Math.min(1, state.resT / 0.5);
     ctx.strokeStyle = '#FFC93C';
     ctx.lineWidth = 1.3;
-    rrect(ctx, L ? 3 : 65, 3, 32, 15.4, 5);
+    roundedRect(ctx, L ? 3 : 65, 3, 32, 15.4, 5);
     ctx.stroke();
   }
   ctx.restore();
 }
-const HB_CV = {
+const hoopCanvas = {
   W: 100,
   H: 185,
   init(view, game) {
@@ -1083,8 +1089,8 @@ const HB_CV = {
   /* what this phone should show now */
   plan(view, game, first) {
     const state = view.st,
-      both = hbBoth(game),
-      seen = hbSeen(game, me);
+      both = hoopRoundsBoth(game),
+      seen = hoopSeen(game, me);
     if (
       state.ph === 'play' ||
       state.ph === 'end' ||
@@ -1093,8 +1099,13 @@ const HB_CV = {
     )
       return;
     /* a round of mine still running (phone reopened inside the 45 s) */
-    const live = hbLive(game, me);
-    if (game.status === 'active' && live && live.r === hbDone(game, me) && (now() - live.t0) / 1000 < HB.T) {
+    const live = liveHoopShot(game, me);
+    if (
+      game.status === 'active' &&
+      live &&
+      live.r === hoopRoundsDone(game, me) &&
+      (now() - live.t0) / 1000 < HOOP_VIEW.T
+    ) {
       state.ph = 'play';
       state.rnd = live.r;
       state.t0 = live.t0;
@@ -1113,10 +1124,10 @@ const HB_CV = {
       state.ph = 'result';
       return;
     }
-    if (hbCan(game, me)) {
+    if (canShootHoops(game, me)) {
       if (state.ph !== 'card') {
         state.ph = 'card';
-        state.rnd = hbDone(game, me);
+        state.rnd = hoopRoundsDone(game, me);
         state.score = 0;
         state.shots = [];
         state.balls = [];
@@ -1128,7 +1139,7 @@ const HB_CV = {
   },
   startReplay(view, game, j) {
     const state = view.st,
-      R = hbR(game),
+      R = hoopResults(game),
       q = {};
     for (const p of P) q[p] = ((R[p] || [])[j] || {}).sh || [];
     state.rp = {
@@ -1139,14 +1150,14 @@ const HB_CV = {
       i: { p1: 0, p2: 0 },
       mk: { p1: 0, p2: 0 },
       rest: { p1: { x: q.p1[0] ? 50 + q.p1[0].x : 30, a: 1 }, p2: { x: q.p2[0] ? 50 + q.p2[0].x : 70, a: 1 } },
-      end: Math.max(HB.T, ...P.map(p => (q[p].length ? q[p][q[p].length - 1].t / 1000 : 0))) + 2.4,
+      end: Math.max(HOOP_VIEW.T, ...P.map(p => (q[p].length ? q[p][q[p].length - 1].t / 1000 : 0))) + 2.4,
     };
     state.ph = 'replay';
     state.balls = [];
   },
   endReplay(view, game) {
     const state = view.st;
-    if (state.rp) hbSeenSet(game, me, state.rp.j + 1);
+    if (state.rp) hoopSeenSet(game, me, state.rp.j + 1);
     state.rp = null;
     state.ph = 'idle';
     this.plan(view, game);
@@ -1158,7 +1169,7 @@ const HB_CV = {
       self = this;
     let rect = null;
     const pt = (event, t) => {
-      const L = hbLay(self.H);
+      const L = hoopLayout(self.H);
       return {
         x: ((event.clientX - rect.left) / view.s - L.ox) / L.k,
         y: (event.clientY - rect.top) / view.s / L.k,
@@ -1220,25 +1231,25 @@ const HB_CV = {
       if (Math.hypot(p.x - 50, p.y - 148) < 8) this.endReplay(view, game);
       return;
     }
-    if (state.ph !== 'play' || state.tr >= HB.T) return;
-    if (p.y > 0.42 * HB.DH) state.gest = { id, pts: [p] };
+    if (state.ph !== 'play' || state.tr >= HOOP_VIEW.T) return;
+    if (p.y > 0.42 * HOOP_VIEW.DH) state.gest = { id, pts: [p] };
   },
   up(view, game) {
     const state = view.st,
       gs = state.gest;
     state.gest = null;
-    if (!gs || state.ph !== 'play' || !game || state.tr >= HB.T || state.rest.a < 0.6) return;
-    const hoopShot = hoopShotOf(gs.pts, HB.DH);
+    if (!gs || state.ph !== 'play' || !game || state.tr >= HOOP_VIEW.T || state.rest.a < 0.6) return;
+    const hoopShot = hoopShotOf(gs.pts, HOOP_VIEW.DH);
     if (!hoopShot) return;
     state.lastIn = hoopShot;
     const tr = (now() - state.t0) / 1000,
-      hx = hbHX(game, tr),
-      f = hbAim(hoopShot, state.rest.x, hx),
+      hx = hoopX(game, tr),
+      f = hoopAim(hoopShot, state.rest.x, hx),
       shot = { t: Math.round(tr * 1000), ...f };
     state.shots.push(shot);
-    const b = hbBall(shot, shot.t / 1000, me);
+    const b = hoopBall(shot, shot.t / 1000, me);
     state.balls.push(b);
-    state.rest = { x: this.spawnX(game), a: 0, at: state.clock + HB.spawn };
+    state.rest = { x: this.spawnX(game), a: 0, at: state.clock + HOOP_VIEW.spawn };
     navigator.vibrate(8);
   },
   save(game, state, force) {
@@ -1268,7 +1279,7 @@ const HB_CV = {
         const target = tNow - b.t0;
         let n = 0;
         while (b.t < target - 1e-9 && n < 60) {
-          const ev = hbStep(b, 1 / 240, hbHX(game, b.t0 + b.t));
+          const ev = hoopStep(b, 1 / 240, hoopX(game, b.t0 + b.t));
           if (ev === 'make') {
             state.net = 0;
             onMake && onMake(b);
@@ -1292,7 +1303,7 @@ const HB_CV = {
     };
     if (state.ph === 'play' || state.ph === 'end') {
       state.tr = (now() - state.t0) / 1000;
-      runBalls(state.balls, Math.min(state.tr, HB.T + 4), b => {
+      runBalls(state.balls, Math.min(state.tr, HOOP_VIEW.T + 4), b => {
         state.score++;
         b.sh.m = 1;
         madeShot(state, b);
@@ -1301,17 +1312,18 @@ const HB_CV = {
       missedShot(state);
       state.balls = state.balls.filter(ball => ball.a > 0);
       if (state.rest.a < 1 && state.clock >= state.rest.at)
-        state.rest.a = Math.min(1, (state.clock - state.rest.at) / HB.fade);
+        state.rest.a = Math.min(1, (state.clock - state.rest.at) / HOOP_VIEW.fade);
       if (state.ph === 'play') {
         this.save(game, state, false);
-        if (state.tr >= HB.T) {
+        if (state.tr >= HOOP_VIEW.T) {
           state.ph = 'end';
           state.gest = null;
         }
       }
-      if (state.ph === 'end' && (state.balls.every(ball => ball.dec) || state.tr > HB.T + 3.2)) this.finish(view, game);
+      if (state.ph === 'end' && (state.balls.every(ball => ball.dec) || state.tr > HOOP_VIEW.T + 3.2))
+        this.finish(view, game);
     } else if (state.balls.length && state.t0) {
-      runBalls(state.balls, Math.min((now() - state.t0) / 1000, HB.T + 6));
+      runBalls(state.balls, Math.min((now() - state.t0) / 1000, HOOP_VIEW.T + 6));
       state.balls = state.balls.filter(ball => ball.a > 0 && ball.t < 4);
     }
     if (state.ph === 'replay' && state.rp) {
@@ -1321,13 +1333,18 @@ const HB_CV = {
         const q = replay.q[p];
         while (replay.i[p] < q.length && q[replay.i[p]].t / 1000 <= replay.t) {
           const sh = q[replay.i[p]];
-          replay.balls.push(hbBall(sh, sh.t / 1000, p));
+          replay.balls.push(hoopBall(sh, sh.t / 1000, p));
           replay.i[p]++;
           const nx = q[replay.i[p]];
-          replay.rest[p] = { x: nx ? 50 + nx.x : replay.rest[p].x, a: nx ? 0 : 0, at: replay.t + HB.spawn, last: !nx };
+          replay.rest[p] = {
+            x: nx ? 50 + nx.x : replay.rest[p].x,
+            a: nx ? 0 : 0,
+            at: replay.t + HOOP_VIEW.spawn,
+            last: !nx,
+          };
         }
         const r = replay.rest[p];
-        if (r.a < 1 && !r.last && replay.t >= r.at) r.a = Math.min(1, (replay.t - r.at) / HB.fade);
+        if (r.a < 1 && !r.last && replay.t >= r.at) r.a = Math.min(1, (replay.t - r.at) / HOOP_VIEW.fade);
       }
       runBalls(replay.balls, replay.t, b => {
         replay.mk[b.who]++;
@@ -1337,7 +1354,7 @@ const HB_CV = {
     } else if (state.ph === 'sent' && state.sentT > 1.6 && state.after) {
       const after = state.after;
       state.after = null;
-      if (after === 'replay') this.startReplay(view, game, hbBoth(game) - 1);
+      if (after === 'replay') this.startReplay(view, game, hoopRoundsBoth(game) - 1);
       else {
         state.ph = 'idle';
         this.plan(view, game);
@@ -1352,7 +1369,7 @@ const HB_CV = {
       if (host && (state.vh !== height || state.vw !== host.clientWidth)) {
         state.vh = height;
         state.vw = host.clientWidth;
-        hbFit(game);
+        fitHoops(game);
       }
     }
   },
@@ -1362,7 +1379,7 @@ const HB_CV = {
     state.ph = 'sent';
     state.sentT = 0;
     state.balls = state.balls.filter(ball => ball.a > 0);
-    const mine = (hbR(game)[me] || []).slice();
+    const mine = (hoopResults(game)[me] || []).slice();
     if (mine.length > state.rnd) {
       state.after = 'plan';
       return;
@@ -1371,21 +1388,21 @@ const HB_CV = {
       s: state.score,
       sh: state.shots.map(shot => ({ t: shot.t, x: shot.x, a: shot.a, d: shot.d, T: shot.T })),
     });
-    const R2 = { ...hbR(game), [me]: mine },
+    const R2 = { ...hoopResults(game), [me]: mine },
       patch = { r: { [me]: mine }, live: { [me]: null } },
-      nr = game.nr || HB.NR,
+      nr = game.nr || HOOP_VIEW.NR,
       bothNow = Math.min(R2.p1.length, R2.p2.length);
     if (R2.p1.length >= nr && R2.p2.length >= nr) {
-      const a = hbTot({ r: R2 }, 'p1'),
-        b = hbTot({ r: R2 }, 'p2');
+      const a = hoopTotal({ r: R2 }, 'p1'),
+        b = hoopTotal({ r: R2 }, 'p2');
       patch.status = 'done';
       patch.winner = a === b ? 'tie' : a > b ? 'p1' : 'p2';
     }
-    state.after = bothNow > hbBoth(game) ? 'replay' : 'plan';
+    state.after = bothNow > hoopRoundsBoth(game) ? 'replay' : 'plan';
     await upd(game, patch);
   },
   busy() {
-    const current = CV.cur;
+    const current = canvasGame.cur;
     if (!current || !current.st) return false;
     const state = current.st;
     return (
@@ -1401,21 +1418,21 @@ const HB_CV = {
       game = cur();
     if (!game || game.type !== 'hoops' || !game.hv) return;
     const height = this.H,
-      layout = hbLay(height),
+      layout = hoopLayout(height),
       ctx = c0,
       dw = Math.round(100 * view.s * view.dpr),
       opp = other(me);
     if (!state.bg || state.bgW !== dw || state.bgH !== height) {
       state.bgW = dw;
       state.bgH = height;
-      state.bg = hbBg(
+      state.bg = hoopRoomBackground(
         Math.round((layout.xR - layout.xL) * layout.k * view.s * view.dpr),
         Math.round(height * view.s * view.dpr),
         layout.xL,
         layout.xR,
         layout.HD,
       );
-      state.hoopL = hbHoopLayer(
+      state.hoopL = rimAndBoardLayer(
         Math.round(52 * layout.k * view.s * view.dpr),
         Math.round((layout.HD - 26) * layout.k * view.s * view.dpr),
         layout.HD,
@@ -1423,42 +1440,42 @@ const HB_CV = {
       state.rimL = null;
       state.hudL = null;
     }
-    const pxk = layout.k * view.s * view.dpr;
+    const pixelsPerUnit = layout.k * view.s * view.dpr;
     if (!state.rimL) {
       state.rimL = [];
       for (let i = 0; i <= 5; i++)
         state.rimL.push([
-          hbRimLayer(Math.round(26 * pxk), Math.round(25 * pxk), i / 5, false),
-          hbRimLayer(Math.round(26 * pxk), Math.round(25 * pxk), i / 5, true),
+          hoopRimLayer(Math.round(26 * pixelsPerUnit), Math.round(25 * pixelsPerUnit), i / 5, false),
+          hoopRimLayer(Math.round(26 * pixelsPerUnit), Math.round(25 * pixelsPerUnit), i / 5, true),
         ]);
     }
-    const unk = hbDone(game, opp) === 0 && !hbLive(game, opp) && game.status === 'active',
+    const unk = hoopRoundsDone(game, opp) === 0 && !liveHoopShot(game, opp) && game.status === 'active',
       hudKey = [me, nameOf('p1'), nameOf('p2'), dw, unk, (window.C3D || {}).ver].join('|'); // faces, not letters
     if (!state.hudL || state.hudKey !== hudKey) {
       state.hudKey = hudKey;
-      state.hudL = hbHudLayer(Math.round(100 * pxk), Math.round(24 * pxk), unk);
+      state.hudL = hoopHudLayer(Math.round(100 * pixelsPerUnit), Math.round(24 * pixelsPerUnit), unk);
     }
     ctx.save();
     ctx.translate(layout.ox, 0);
     ctx.scale(layout.k, layout.k);
     ctx.drawImage(state.bg, layout.xL, 0, layout.xR - layout.xL, layout.HD);
     const replay = state.ph === 'replay' ? state.rp : null,
-      tNow = replay ? replay.t : state.ph === 'play' || state.ph === 'end' ? state.tr || 0 : 0,
-      hx = hbHX(game, Math.max(0, tNow)),
-      dx = hx * hbS(HB.Dr);
+      timeNow = replay ? replay.t : state.ph === 'play' || state.ph === 'end' ? state.tr || 0 : 0,
+      hx = hoopX(game, Math.max(0, timeNow)),
+      dx = hx * hoopScaleAt(HOOP_VIEW.Dr);
     const balls = replay ? replay.balls : state.balls;
     /* shadows on the floor */
     const shadow = (X, Y, D, a) => {
-      const [x, , s] = hbP(X, 0, D),
-        yf = HB.y0 + (HB.c - hbFloor(D)) * s,
-        hh = Math.max(0, Y - HB.R - hbFloor(D)),
+      const [x, , s] = hoopPoint(X, 0, D),
+        yf = HOOP_VIEW.y0 + (HOOP_VIEW.c - hoopFloor(D)) * s,
+        hh = Math.max(0, Y - HOOP_VIEW.R - hoopFloor(D)),
         k = Math.max(0, 1 - hh / 200);
       if (a <= 0) return;
       const rest = hh < 1,
-        r = HB.R * s * (rest ? 1.3 : 0.4 + 0.6 * k);
+        r = HOOP_VIEW.R * s * (rest ? 1.3 : 0.4 + 0.6 * k);
       ctx.globalAlpha = Math.min(1, (rest ? 1.35 : (0.55 + 0.4 * k) * (0.5 + 0.5 * s)) * a);
       ctx.drawImage(
-        rest ? hbShadowSprite() : hbShadowSprite(1),
+        rest ? hoopShadowSprite() : hoopShadowSprite(1),
         x - 1.5 * s * k - r * 1.25,
         yf - r * 0.3,
         r * 2.5,
@@ -1470,58 +1487,63 @@ const HB_CV = {
     ctx.drawImage(state.hoopL, 24 + dx, 26, 52, layout.HD - 26);
     /* scoreboard */
     ctx.drawImage(state.hudL, 0, 0, 100, 24);
-    const myPrev = replay
-        ? hbTot(game, me, replay.j)
-        : hbTot(game, me, state.ph === 'play' || state.ph === 'end' || state.ph === 'card' ? state.rnd : 99),
-      opPrev = replay ? hbTot(game, opp, replay.j) : hbTot(game, opp, hbBoth(game));
-    const myS = replay
-        ? myPrev + replay.mk[me]
+    const myPrevious = replay
+        ? hoopTotal(game, me, replay.j)
+        : hoopTotal(game, me, state.ph === 'play' || state.ph === 'end' || state.ph === 'card' ? state.rnd : 99),
+      opPrevious = replay ? hoopTotal(game, opp, replay.j) : hoopTotal(game, opp, hoopRoundsBoth(game));
+    const myScoreNow = replay
+        ? myPrevious + replay.mk[me]
         : state.ph === 'play' || state.ph === 'end'
-          ? myPrev + state.score
-          : myPrev,
-      opS = replay ? opPrev + replay.mk[opp] : opPrev;
+          ? myPrevious + state.score
+          : myPrevious,
+      opponentScoreNow = replay ? opPrevious + replay.mk[opp] : opPrevious;
     const tl = replay
-      ? Math.max(0, Math.floor(HB.T - Math.max(0, replay.t)))
+      ? Math.max(0, Math.floor(HOOP_VIEW.T - Math.max(0, replay.t)))
       : state.ph === 'play'
-        ? Math.max(0, Math.floor(HB.T - (state.tr || 0)))
+        ? Math.max(0, Math.floor(HOOP_VIEW.T - (state.tr || 0)))
         : 0;
-    const opWait = !replay && (state.ph === 'play' || state.ph === 'end' || state.ph === 'card') && opS === 0;
+    const opWait =
+      !replay && (state.ph === 'play' || state.ph === 'end' || state.ph === 'card') && opponentScoreNow === 0;
     drawArcheryHud(ctx, game, state, {
-      my: myS,
-      op: opS,
+      my: myScoreNow,
+      op: opponentScoreNow,
       opp,
       wait: opWait,
-      hid: hbDone(game, opp) > hbDone(game, me),
-      tl: state.ph === 'card' || state.ph === 'idle' ? HB.T : tl,
+      hid: hoopRoundsDone(game, opp) > hoopRoundsDone(game, me),
+      tl: state.ph === 'card' || state.ph === 'idle' ? HOOP_VIEW.T : tl,
       live: !!replay || state.ph === 'play' || state.ph === 'end' || state.ph === 'card',
-      rd: Math.min(game.nr || HB.NR, (replay ? replay.j : state.rnd) + 1),
+      rd: Math.min(game.nr || HOOP_VIEW.NR, (replay ? replay.j : state.rnd) + 1),
     });
     /* balls, hoop layers in depth order */
     const ph = Math.min(1, state.net / 0.42),
       nk = ph < 1 ? Math.sin(ph * Math.PI) : 0,
-      ru = Math.min(1, state.rimK / 0.3),
-      shake = ru < 1 ? Math.sin(ru * Math.PI * 2) * (1 - ru) * 0.35 : 0,
-      RL = state.rimL[Math.round(nk * 5)];
-    const drawB = b => {
-      const [x, y, s] = hbP(b.X, b.Y, b.D);
-      if (!replay) ballTrail(ctx, b, x, y, HB.R * s);
-      hbDrawBall(ctx, x, y, HB.R * s, b.rot, b.a);
+      rimShake = Math.min(1, state.rimK / 0.3),
+      shake = rimShake < 1 ? Math.sin(rimShake * Math.PI * 2) * (1 - rimShake) * 0.35 : 0,
+      rimLayer = state.rimL[Math.round(nk * 5)];
+    const drawBallShadow = b => {
+      const [x, y, s] = hoopPoint(b.X, b.Y, b.D);
+      if (!replay) ballTrail(ctx, b, x, y, HOOP_VIEW.R * s);
+      drawHoopBall(ctx, x, y, HOOP_VIEW.R * s, b.rot, b.a);
     };
-    const behindBoard = ball => ball.D > HB.Db,
-      inHoop = b => !behindBoard(b) && b.D > HB.Dr - HB.rho - HB.R && b.Y < HB.Yr + HB.R * 1.1 && b.Y > HB.Yr - 60;
-    balls.filter(behindBoard).forEach(drawB);
-    ctx.drawImage(RL[0], 37 + dx, 47 + shake, 26, 25);
-    balls.filter(inHoop).forEach(drawB);
-    ctx.drawImage(RL[1], 37 + dx, 47 + shake, 26, 25);
+    const behindBoard = ball => ball.D > HOOP_VIEW.Db,
+      inHoop = b =>
+        !behindBoard(b) &&
+        b.D > HOOP_VIEW.Dr - HOOP_VIEW.rho - HOOP_VIEW.R &&
+        b.Y < HOOP_VIEW.Yr + HOOP_VIEW.R * 1.1 &&
+        b.Y > HOOP_VIEW.Yr - 60;
+    balls.filter(behindBoard).forEach(drawBallShadow);
+    ctx.drawImage(rimLayer[0], 37 + dx, 47 + shake, 26, 25);
+    balls.filter(inHoop).forEach(drawBallShadow);
+    ctx.drawImage(rimLayer[1], 37 + dx, 47 + shake, 26, 25);
     balls
       .filter(ball => !behindBoard(ball) && !inHoop(ball))
       .sort((a, b) => b.D - a.D)
-      .forEach(drawB);
+      .forEach(drawBallShadow);
     /* the next ball(s) on the floor */
     const restBall = (x, a, rot) => {
       if (a <= 0) return;
-      shadow(x - 50, HB.R, 0, a);
-      hbDrawBall(ctx, x, HB.restY - 2 * (1 - a), HB.R, rot || 0, a);
+      shadow(x - 50, HOOP_VIEW.R, 0, a);
+      drawHoopBall(ctx, x, HOOP_VIEW.restY - 2 * (1 - a), HOOP_VIEW.R, rot || 0, a);
     };
     if (replay) {
       for (const p of P) {
@@ -1531,20 +1553,20 @@ const HB_CV = {
     } else if (state.ph === 'play') restBall(state.rest.x, state.rest.a, 0.3);
     else if (state.ph === 'idle' || state.ph === 'wait' || state.ph === 'sent') restBall(state.rest.x, 1, 0.3);
     if (!replay) drawShotWords(ctx, state, dx);
-    if (replay) hbSkip(ctx);
-    if (state.ph === 'card') hbCard(ctx, state.rnd + 1);
+    if (replay) hoopSkip(ctx);
+    if (state.ph === 'card') hoopCard(ctx, state.rnd + 1);
     ctx.restore();
-    if (state.ph === 'sent') bwOverlay(ctx, height, { k: 'sent', t: state.sentT || 0 });
-    else if (state.ph === 'wait') bwOverlay(ctx, height, { k: 'wait' });
+    if (state.ph === 'sent') bowlingOverlay(ctx, height, { k: 'sent', t: state.sentT || 0 });
+    else if (state.ph === 'wait') bowlingOverlay(ctx, height, { k: 'wait' });
     else if (state.ph === 'result')
-      bwOverlay(ctx, height, {
+      bowlingOverlay(ctx, height, {
         k: 'res',
         t: state.resT,
         w: game.winner === 'tie' ? 'tie' : game.winner === me ? 'win' : 'lose',
       });
   },
   test(a, d, THREE) {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       game = cur();
     if (!current || !game) return;
     const state = current.st;
@@ -1552,11 +1574,11 @@ const HB_CV = {
     const tr = (now() - state.t0) / 1000,
       shot = { t: Math.round(tr * 1000), x: Math.round((state.rest.x - 50) * 10) / 10, a, d, T: THREE || 1 };
     state.shots.push(shot);
-    state.balls.push(hbBall(shot, shot.t / 1000, me));
-    state.rest = { x: this.spawnX(game), a: 0, at: state.clock + HB.spawn };
+    state.balls.push(hoopBall(shot, shot.t / 1000, me));
+    state.rest = { x: this.spawnX(game), a: 0, at: state.clock + HOOP_VIEW.spawn };
   },
   dbg() {
-    const current = CV.cur;
+    const current = canvasGame.cur;
     if (!current) return null;
     const state = current.st;
     return {
@@ -1580,7 +1602,7 @@ G.hoops = {
   blurb: 'Two rounds of 45 seconds. Sink as many as you can.',
   get cv() {
     const game = cur();
-    return game && game.type === 'hoops' && !game.hv ? HOOPS1.cv : HB_CV;
+    return game && game.type === 'hoops' && !game.hv ? HOOPS1.cv : hoopCanvas;
   },
   modal() {
     ui.opt.hoops = ui.opt.hoops || { mode: 'normal' };
@@ -1600,22 +1622,22 @@ G.hoops = {
       base('hoops', {
         hv: 2,
         mode: hoops.mode === 'moving' ? 'moving' : 'normal',
-        nr: HB.NR,
+        nr: HOOP_VIEW.NR,
         r: { p1: [], p2: [] },
         live: { p1: null, p2: null },
       }),
     );
   },
-  myMove: game => (game.hv ? hbCan(game, me) : HOOPS1.myMove(game)),
-  busy: game => (game && game.hv ? HB_CV.busy() : false),
+  myMove: game => (game.hv ? canShootHoops(game, me) : HOOPS1.myMove(game)),
+  busy: game => (game && game.hv ? hoopCanvas.busy() : false),
   sub(game) {
     if (!game.hv) return HOOPS1.sub(game);
     const opponent = other(me),
-      a = hbTot(game, me),
-      b = hbTot(game, opponent, hbBoth(game)),
-      k = hbDone(game, me);
-    if (game.status === 'done') return `${a} to ${hbTot(game, opponent)}`;
-    if (hbCan(game, me)) return k ? `Round ${k + 1} is yours · ${a} to ${b}` : 'Your round is waiting';
+      a = hoopTotal(game, me),
+      b = hoopTotal(game, opponent, hoopRoundsBoth(game)),
+      k = hoopRoundsDone(game, me);
+    if (game.status === 'done') return `${a} to ${hoopTotal(game, opponent)}`;
+    if (canShootHoops(game, me)) return k ? `Round ${k + 1} is yours · ${a} to ${b}` : 'Your round is waiting';
     return `${nameOf(opponent)} is shooting · ${a} to ${b}`;
   },
   view(game) {
@@ -1627,29 +1649,35 @@ G.hoops = {
       HOOPS1.after(game);
       return;
     }
-    hbFit(game);
+    fitHoops(game);
     requestAnimationFrame(() => {
       const game = cur();
-      if (game && game.type === 'hoops' && game.hv) hbFit(game);
+      if (game && game.type === 'hoops' && game.hv) fitHoops(game);
     });
     setTimeout(() => {
       const game = cur();
-      if (game && game.type === 'hoops' && game.hv) hbFit(game);
+      if (game && game.type === 'hoops' && game.hv) fitHoops(game);
     }, 450);
     /* a round left open past its time (phone closed) is closed out with what was saved, by either phone */
     if (game.status !== 'active') return;
-    const nr = game.nr || HB.NR;
+    const nr = game.nr || HOOP_VIEW.NR;
     for (const p of P) {
-      const lv = hbLive(game, p);
-      if (!lv || lv.r !== hbDone(game, p)) continue;
-      if ((now() - lv.t0) / 1000 < HB.T + (p === me ? 4 : 12)) continue;
-      if (p === me && CV.cur && CV.cur.st && (CV.cur.st.ph === 'play' || CV.cur.st.ph === 'end')) continue;
-      const mine = (hbR(game)[p] || []).concat([{ s: lv.s || 0, sh: lv.sh || [] }]),
-        R2 = { ...hbR(game), [p]: mine },
+      const lv = liveHoopShot(game, p);
+      if (!lv || lv.r !== hoopRoundsDone(game, p)) continue;
+      if ((now() - lv.t0) / 1000 < HOOP_VIEW.T + (p === me ? 4 : 12)) continue;
+      if (
+        p === me &&
+        canvasGame.cur &&
+        canvasGame.cur.st &&
+        (canvasGame.cur.st.ph === 'play' || canvasGame.cur.st.ph === 'end')
+      )
+        continue;
+      const mine = (hoopResults(game)[p] || []).concat([{ s: lv.s || 0, sh: lv.sh || [] }]),
+        R2 = { ...hoopResults(game), [p]: mine },
         patch = { r: { [p]: mine }, live: { [p]: null } };
       if (R2.p1.length >= nr && R2.p2.length >= nr) {
-        const a = hbTot({ r: R2 }, 'p1'),
-          b = hbTot({ r: R2 }, 'p2');
+        const a = hoopTotal({ r: R2 }, 'p1'),
+          b = hoopTotal({ r: R2 }, 'p2');
         patch.status = 'done';
         patch.winner = a === b ? 'tie' : a > b ? 'p1' : 'p2';
       }
@@ -1659,8 +1687,8 @@ G.hoops = {
         if (
           currentGame &&
           currentGame.id === game.id &&
-          hbLive(currentGame, p) &&
-          hbLive(currentGame, p).r === hbDone(currentGame, p)
+          liveHoopShot(currentGame, p) &&
+          liveHoopShot(currentGame, p).r === hoopRoundsDone(currentGame, p)
         )
           upd(currentGame, patch);
       }, 60);
@@ -1671,13 +1699,13 @@ G.hoops = {
     if (action === 'hoops-start' || action === 'hoops-again') return this.start();
     if (action === 'hoops-go' && game && !game.hv) return HOOPS1.act(action, t, game);
     if (action === 'hoops-begin' && game && game.hv) {
-      const current = CV.cur;
-      if (!current || !current.st || current.st.ph !== 'card' || !hbCan(game, me)) return;
+      const current = canvasGame.cur;
+      if (!current || !current.st || current.st.ph !== 'card' || !canShootHoops(game, me)) return;
       const state = current.st;
       state.ph = 'play';
       state.t0 = now();
       state.tr = 0;
-      state.rnd = hbDone(game, me);
+      state.rnd = hoopRoundsDone(game, me);
       state.score = 0;
       state.shots = [];
       state.balls = [];
@@ -1686,10 +1714,10 @@ G.hoops = {
       if (!G.hoops.saveHook) {
         G.hoops.saveHook = true;
         const fl = () => {
-          const current = CV.cur,
+          const current = canvasGame.cur,
             game = cur();
           if (current && game && game.type === 'hoops' && game.hv && current.st && current.st.ph === 'play')
-            HB_CV.save(game, current.st, true);
+            hoopCanvas.save(game, current.st, true);
         };
         addEventListener('pagehide', fl);
         document.addEventListener('visibilitychange', () => {
@@ -1707,9 +1735,9 @@ G.hoops = {
       const element = $('#view');
       if (!element || element.querySelector('.hbsheet')) return;
       const opponent = other(me),
-        R = hbR(game),
+        R = hoopResults(game),
         row = p =>
-          `<tr class="${p}"><th>${nm(p)}</th>${[0, 1].map(i => `<td>${(R[p] || [])[i] && (i < hbBoth(game) || p === me) ? R[p][i].s : '–'}</td>`).join('')}<td><b>${hbTot(game, p, p === me ? 99 : hbBoth(game))}</b></td></tr>`;
+          `<tr class="${p}"><th>${nameHtml(p)}</th>${[0, 1].map(i => `<td>${(R[p] || [])[i] && (i < hoopRoundsBoth(game) || p === me) ? R[p][i].s : '–'}</td>`).join('')}<td><b>${hoopTotal(game, p, p === me ? 99 : hoopRoundsBoth(game))}</b></td></tr>`;
       element.insertAdjacentHTML(
         'beforeend',
         `<div class="cpdim" data-act="hoops-menux"></div><div class="gp-sheet hbsheet"><h3>Hoops${game.mode === 'moving' ? ' · Moving' : ''}</h3><p class="sub">Swipe the ball up at the hoop. You get 45 seconds a round and every basket is 1 point. Two rounds each; the higher total wins.</p>

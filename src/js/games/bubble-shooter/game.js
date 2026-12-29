@@ -48,7 +48,7 @@ arcDefine('bubble', {
     playEffect('pop', { vol: 0.5 });
   },
   stepBubbles(state, dt) {
-    const radius = bubR();
+    const radius = bubbleRadius();
     for (const pop of state.pops) pop.t += dt;
     state.pops = state.pops.filter(pop => pop.t < 0.3);
     for (const drop of state.drops) {
@@ -78,7 +78,7 @@ arcDefine('bubble', {
         for (let r = 0; r < state.g.length && !hit; r++)
           for (let c = 0; c < bubCols(state, r); c++) {
             if (state.g[r][c] == null) continue;
-            const [x, y] = bubXY(state, r, c);
+            const [x, y] = bubblePosition(state, r, c);
             if ((x - ball.x) ** 2 + (y - ball.y) ** 2 < (radius * 1.75) ** 2) {
               hit = true;
               break;
@@ -93,13 +93,13 @@ arcDefine('bubble', {
     }
   },
   landBubble(state, bubble) {
-    const radius = bubR();
+    const radius = bubbleRadius();
     let best = null,
       nearest = 1e9;
     for (let r = 0; r < state.g.length; r++)
       for (let c = 0; c < bubCols(state, r); c++) {
         if (state.g[r][c] != null) continue;
-        const [x, y] = bubXY(state, r, c);
+        const [x, y] = bubblePosition(state, r, c);
         const d = (x - bubble.x) ** 2 + (y - bubble.y) ** 2;
         if (d < nearest) {
           nearest = d;
@@ -113,7 +113,7 @@ arcDefine('bubble', {
     const [bestRow, bestColumn] = best;
     state.g[bestRow][bestColumn] = bubble.c;
     {
-      const q = bubXY(state, bestRow, bestColumn),
+      const q = bubblePosition(state, bestRow, bestColumn),
         speed = Math.hypot(bubble.vx, bubble.vy) || 1;
       state.gl = {
         r: bestRow,
@@ -144,7 +144,7 @@ arcDefine('bubble', {
     }
     if (grp.length >= 3) {
       for (const [r, c] of grp) {
-        const [x, y] = bubXY(state, r, c);
+        const [x, y] = bubblePosition(state, r, c);
         state.pops.push({
           x,
           y,
@@ -180,7 +180,7 @@ arcDefine('bubble', {
       for (let r = 0; r < state.g.length; r++)
         for (let c = 0; c < bubCols(state, r); c++) {
           if (state.g[r][c] != null && !keep.has(r + ',' + c)) {
-            const [x, y] = bubXY(state, r, c);
+            const [x, y] = bubblePosition(state, r, c);
             state.drops.push({
               x,
               y,
@@ -215,7 +215,7 @@ arcDefine('bubble', {
     }
     for (let r = 0; r < state.g.length; r++)
       for (let c = 0; c < bubCols(state, r); c++)
-        if (state.g[r][c] != null && bubXY(state, r, c)[1] > state.H - 26) {
+        if (state.g[r][c] != null && bubblePosition(state, r, c)[1] > state.H - 26) {
           state.over = true;
           arcPop(state, 'Too low!', 50, state.H * 0.5, '#FF5A5A', true);
         }
@@ -224,7 +224,7 @@ arcDefine('bubble', {
     if (!bubColors(state).includes(state.nxt)) state.nxt = bubNext(state);
   },
   drawBubbles(ctx, state, t) {
-    const radius = bubR(),
+    const radius = bubbleRadius(),
       height = state.H,
       lagoon = !!window.drawLagoon;
     if (lagoon) drawLagoon(ctx, state);
@@ -330,7 +330,7 @@ arcDefine('bubble', {
       for (let cc = 0; cc < bubCols(state, r); cc++) {
         const v = state.g[r][cc];
         if (v == null) continue;
-        const [x, y] = bubXY(state, r, cc),
+        const [x, y] = bubblePosition(state, r, cc),
           o9 = BubbleMotion.off(state, r, cc, x, y, radius);
         ball(x + o9[0], y + o9[1], v, radius);
         if (state.fish && state.fish[r + ',' + cc]) bubbleFish(ctx, state, x + o9[0], y + o9[1], radius, v);
@@ -437,7 +437,7 @@ arcDefine('bubble', {
     }
     if (state.ball) ball(sx + 17, sy + 3, state.cur, radius * 0.7);
     else ball(sx + 17, sy + 3, state.nxt, Math.max(0.01, radius * 0.7 * BubbleMotion.nx(state)));
-    ctx.font = mgFont(2.4, 800);
+    ctx.font = golfFont(2.4, 800);
     ctx.fillStyle = lagoon ? '#2A2D3A' : 'rgba(255,255,255,.6)';
     ctx.textAlign = 'center';
     if (state.wv == null) ctx.fillText('Next', sx + 17, sy + 8.5);

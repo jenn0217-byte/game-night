@@ -13,7 +13,7 @@
 html {
   font-synthesis-weight: none;
 }
-/* Blush behind every page that isn't a game board (was white, sky on Play) */
+/* Blush behind every page that isn't a game board */
 html:not(.dark) body:not(.ingame),
 html:not(.dark) body:not(.ingame):has(#view .gnsky) {
   background: var(--uni-blush) fixed !important;
@@ -46,7 +46,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
   height: 56px;
   background: var(--uni-logo) center/contain no-repeat;
 }
-/* one main button: Lavi Ink pill with white letters (was candy yellow) */
+/* one main button: Lavi Ink pill with white letters */
 .btn:not(.ghost):not([data-act='vb-go']) {
   background: var(--uni-ink);
   color: #fff;
@@ -434,7 +434,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
 .gnshoprow i {
   color: var(--coins-ink) !important;
 }
-/* the invite screen shows the real 3D Lavi waving (was the old flat winking head) */
+/* the invite screen shows the real 3D Lavi waving */
 .land .biglogo {
   background: url(gi/6fe01a67624f2f.webp?v=1) center/contain no-repeat !important;
   width: 132px !important;

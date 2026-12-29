@@ -1,6 +1,6 @@
 /* QB Toss: the play book, replays and the weather */
 /* plays, guesses, weather and replays in the phone game (the TV has its own copy, so all of this skips S.tv) */
-const PBOOK = [
+const PLAY_BOOK = [
   ['SLANTS', 0, ['slant', 'slant', 'in', 'drag', 'flat']],
   ['DEEP SHOT', 0, ['go', 'post', 'corner', 'seam', 'wheel']],
   ['CURL FLAT', 0, ['curl', 'out', 'curl', 'curl', 'flat']],
@@ -10,9 +10,9 @@ const PBOOK = [
   ['HB TOSS', 1, ['out', 'slant', 'go', 'flat', 'flat']],
   ['PLAY ACTION', 0, ['post', 'go', 'in', 'seam', 'flat']],
 ];
-const WXK = LSJ('gn-qb-wx', () => ({ w: 'random' }));
-const wxPick = w => {
-  w = w || WXK.get().w || 'random';
+const weatherChoice = LSJ('gn-qb-wx', () => ({ w: 'random' }));
+const pickWeather = w => {
+  w = w || weatherChoice.get().w || 'random';
   if (w === 'snow') w = 'clear';
   if (w !== 'random') return w;
   const r = Math.random();
@@ -22,15 +22,15 @@ const PT = (width, i, n) => {
   const sp = Math.min(width * 0.66, n * 120);
   return { x: Math.round(width / 2 - sp / 2 + (sp * (i + 0.5)) / n), y: 31, w: Math.round(sp / n) - 8, h: 15 };
 };
-const ptHit = (w, width, n) => {
-  for (let i = 0; i < n; i++) if (inB(w, PT(width, i, n))) return i;
+const pointHit = (w, width, n) => {
+  for (let i = 0; i < n; i++) if (isOnButton(w, PT(width, i, n))) return i;
   return -1;
 };
 Q.applyPlay = function (state, i) {
   const pk = state.pk;
   if (!pk || !pk.l[i] || !state.E) return;
   pk.s = i;
-  const pl = PBOOK.find(q => q[0] === pk.l[i]);
+  const pl = PLAY_BOOK.find(q => q[0] === pk.l[i]);
   if (!pl) return;
   state.E.forEach((q, j) => {
     const rn = pl[2][j];
@@ -49,7 +49,7 @@ Q.setupPlayBook = function (state) {
   state.pk = null;
   state.rd0 = 0;
   if (!state.dpos || state.live) {
-    const l = PBOOK.slice()
+    const l = PLAY_BOOK.slice()
       .sort(() => state.rnd() - 0.5)
       .slice(0, 3)
       .map(q => q[0]);
@@ -65,7 +65,7 @@ Q.setupPlayBook = function (state) {
 Q.init = function (state) {
   Q.initLive(state);
   if (state.tv) return;
-  state.wx = state.cfg.mode === 'live' && state.cfg.role === 'guest' ? null : wxPick(state.cfg.wx);
+  state.wx = state.cfg.mode === 'live' && state.cfg.role === 'guest' ? null : pickWeather(state.cfg.wx);
 };
 
 /* replays: keep the last 3 s of each play; big plays run again at half speed (both phones see it in a live game) */
@@ -162,7 +162,7 @@ Q.step = function (state, dt) {
   if (!state.res) state._rw = 0;
 };
 
-function wxDraw(ctx, state, width, t) {
+function drawWeather(ctx, state, width, t) {
   if (state.wx === 'night') {
     ctx.fillStyle = 'rgba(6,10,30,.45)';
     ctx.fillRect(0, 15, width, BH - 15);
@@ -197,8 +197,8 @@ function wxDraw(ctx, state, width, t) {
     }
   }
 }
-function xtraDraw(ctx, state, width, t) {
-  const role = vRole(state);
+function drawPlayExtras(ctx, state, width, t) {
+  const role = viewRole(state);
   ctx.globalAlpha = 1;
   if (state.ph === 'pre' && !state.res && !state.dlg) {
     if (role === 'o' && state.pk && state.pk.l)

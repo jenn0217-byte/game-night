@@ -1,6 +1,6 @@
 /* every game: on the TV or on this phone */
 (function () {
-  const P2T = {
+  const BOTH_WAYS_GAMES = {
     clue: 'tvclue',
     hang: 'tvhang',
     wordle: 'tvword',
@@ -62,10 +62,10 @@
     paintrush: 'tvarcade',
     dance: 'tvarcade',
   };
-  const T2P = {};
-  for (const [p, t] of Object.entries(P2T)) if (t !== 'tvarcade' && !T2P[t]) T2P[t] = p;
-  T2P.tvtennis = 'tennis';
-  T2P.tvisland = 'isl';
+  const PHONE_GAME_OF = {};
+  for (const [p, t] of Object.entries(BOTH_WAYS_GAMES)) if (t !== 'tvarcade' && !PHONE_GAME_OF[t]) PHONE_GAME_OF[t] = p;
+  PHONE_GAME_OF.tvtennis = 'tennis';
+  PHONE_GAME_OF.tvisland = 'isl';
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const TT = () => (window.TvLink && TvLink._T) || {};
   function title(k) {
@@ -84,12 +84,12 @@
     if (!modal || modal.hidden) return;
     const mk = (typeof ui !== 'undefined' && ui.modal) || '';
     const k = (mk.match(/^(?:vb-with-|new-)(.+)$/) || [])[1];
-    if (!k || k === 'tennis' || !P2T[k] || !TT().url) return;
+    if (!k || k === 'tennis' || !BOTH_WAYS_GAMES[k] || !TT().url) return;
     const sheet = modal.querySelector('.sheet');
     if (!sheet || sheet.querySelector('.bothtv')) return;
-    const arc = P2T[k] === 'tvarcade',
+    const arc = BOTH_WAYS_GAMES[k] === 'tvarcade',
       t = esc(title(k));
-    const b = `<button class="g3dbig bothtv" data-act="tv-open" data-tvk="${P2T[k]}"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${arc ? 'Arcade Party on the TV' : t + ' on the TV'}</b><small>${arc ? 'Playing together? Everyone plays at once, with every screen on the TV.' : 'Playing together? Everyone plays on the TV with their phone.'}</small></span><i>›</i></button>`;
+    const b = `<button class="g3dbig bothtv" data-act="tv-open" data-tvk="${BOTH_WAYS_GAMES[k]}"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${arc ? 'Arcade Party on the TV' : t + ' on the TV'}</b><small>${arc ? 'Playing together? Everyone plays at once, with every screen on the TV.' : 'Playing together? Everyone plays on the TV with their phone.'}</small></span><i>›</i></button>`;
     const element = sheet.querySelector('button.link[data-act="close"]');
     if (element) element.insertAdjacentHTML('beforebegin', b);
     else sheet.insertAdjacentHTML('beforeend', b);
@@ -106,7 +106,7 @@
   }
   function ask(tk, name) {
     close();
-    const phoneGame = T2P[tk],
+    const phoneGame = PHONE_GAME_OF[tk],
       element = document.createElement('div');
     element.className = 'bothsh';
     element.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${esc(name)}</h3>
@@ -129,7 +129,7 @@
     playSound('tap');
   }
   function phone(tk) {
-    const phoneGame = T2P[tk];
+    const phoneGame = PHONE_GAME_OF[tk];
     playSound('start');
     if (tk === 'headsup' && window.HeadsUpSheet) {
       HeadsUpSheet.open();
@@ -178,5 +178,5 @@
     },
     true,
   );
-  window.PhoneOrTv = { ask, phone, P2T, T2P };
+  window.PhoneOrTv = { ask, phone, P2T: BOTH_WAYS_GAMES, T2P: PHONE_GAME_OF };
 })();

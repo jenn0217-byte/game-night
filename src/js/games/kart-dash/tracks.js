@@ -12,7 +12,7 @@
   const link = {};
   window.KartTracks = link;
   let app = null;
-  const LS = 'gn-kart-trk';
+  const TRACK_KEY = 'gn-kart-trk';
   const T = (link.TRACKS = [
     { id: 'sunny', n: 'Sunny Circuit', bpm: 138 },
     {
@@ -94,14 +94,14 @@
   link.cur = T[0];
   link.saved = () => {
     try {
-      const v = Saved.get(LS);
+      const v = Saved.get(TRACK_KEY);
       return v === 'random' || T.find(t => t.id === v) ? v : 'sunny';
     } catch (_) {
       return 'sunny';
     }
   };
   link.save = id => {
-    Saved.set(LS, id);
+    Saved.set(TRACK_KEY, id);
   };
   /* which track this race uses */
   link.pick = state => {

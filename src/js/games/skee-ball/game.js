@@ -10,7 +10,7 @@
     N = 9,
     FONT = 'ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif';
   const skeeArt = {};
-  function roundRect(ctx, x, y, w, h, r) {
+  function roundRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
   }
@@ -28,7 +28,7 @@
     ctx.fillText(t, x, y);
   }
   /* geometry for a phone of height VH (pixels at VW=540) */
-  const SKH = [
+  const SKEE_HOLES = [
     [253, 137, 100, 44, 38],
     [652, 137, 100, 44, 38],
     [457, 168, 100, 50, 32],
@@ -39,12 +39,12 @@
     [457, 598, 10, 62, 40],
   ];
   const laneSpan = 400,
-    SKK = laneSpan / 913;
+    skeeScale = laneSpan / 913;
   function geo(VH) {
     const mT = 34,
       mH = Math.round(VH * 0.09),
       boardBottom = Math.round(VH * 0.5),
-      sh = 705 * SKK,
+      sh = 705 * skeeScale,
       sy = boardBottom + 10 - sh,
       boardTop = sy + 40,
       lT = boardBottom + 6,
@@ -52,7 +52,7 @@
       cx = designWidth / 2,
       targetWidth = 163;
     const sx = cx - laneSpan / 2,
-      P = (x, y) => [sx + x * SKK, sy + y * SKK];
+      P = (x, y) => [sx + x * skeeScale, sy + y * skeeScale];
     const top0 = boardTop + (boardBottom - boardTop) * 0.3,
       R = [
         [50, 0.17, 3],
@@ -74,12 +74,12 @@
       sy,
       sh,
       P,
-      holes: SKH.map(([x, y, v, rx, ry]) => {
+      holes: SKEE_HOLES.map(([x, y, v, rx, ry]) => {
         const [X, Y] = P(x, y);
-        return { x: X, y: Y, v, rx: rx * SKK, ry: ry * SKK };
+        return { x: X, y: Y, v, rx: rx * skeeScale, ry: ry * skeeScale };
       }),
-      ring: [P(457, 388), 272 * SKK, 238 * SKK],
-      inner: [P(457, 385), 185 * SKK, 105 * SKK],
+      ring: [P(457, 388), 272 * skeeScale, 238 * skeeScale],
+      inner: [P(457, 385), 185 * skeeScale, 105 * skeeScale],
       rings: R.map(([v, r, i]) => ({ v, r: targetWidth * r, x: cx, y: top0 + i * 7 + targetWidth * r * 0.8 })),
       cups: [
         [cx - targetWidth * 0.78, boardTop + (boardBottom - boardTop) * 0.14],
@@ -101,16 +101,16 @@
   }
   const lerp = (a, b, p) => a + (b - a) * p;
   /* holes first; a ball that misses a hole drains down its ring: inside the inner ring 30, the outer band 20, the rest 10 */
-  const inE = ([[cx, cy], rx, ry], x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
+  const isInEllipse = ([[cx, cy], rx, ry], x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
   function score(G, x, y) {
     for (const hole of G.holes) if (((x - hole.x) / hole.rx) ** 2 + ((y - hole.y) / hole.ry) ** 2 < 1) return hole.v;
-    if (inE(G.inner, x, y)) return 30;
-    if (inE(G.ring, x, y)) return 20;
+    if (isInEllipse(G.inner, x, y)) return 30;
+    if (isInEllipse(G.ring, x, y)) return 20;
     return 10;
   }
   /* skee-holes-nov28 */
-  const SKDT = 0.34;
-  const SKO = [
+  const SKEE_STEP = 0.34;
+  const SKEE_OPENINGS = [
     [42, 37],
     [42, 37],
     [45, 25],
@@ -120,19 +120,19 @@
     [45, 26],
     [50, 29],
   ];
-  function skOp(geometry, hole) {
+  function skeeOpening(geometry, hole) {
     const i = geometry.holes.indexOf(hole),
-      o = SKO[i < 0 ? 7 : i];
-    return [o[0] * SKK, o[1] * SKK];
+      o = SKEE_OPENINGS[i < 0 ? 7 : i];
+    return [o[0] * skeeScale, o[1] * skeeScale];
   }
-  function skNear(geometry, x, y) {
+  function nearestSkeeHole(geometry, x, y) {
     let hole = geometry.holes[0];
     for (const h of geometry.holes) if (Math.hypot(h.x - x, h.y - y) < Math.hypot(hole.x - x, hole.y - y)) hole = h;
     return hole;
   }
   /* a real hole: metal lip, lit back wall, dark well, the number sits low in the well */
-  function skHole(ctx, geometry, hole) {
-    const [rx, ry] = skOp(geometry, hole),
+  function skeeHole(ctx, geometry, hole) {
+    const [rx, ry] = skeeOpening(geometry, hole),
       x = hole.x,
       y = hole.y,
       tube = (hole.v >= 30 && hole.v < 100) || (Math.abs(hole.x - geometry.cx) < 6 && hole.v === 100);
@@ -272,10 +272,10 @@
     const sp = window.SportScenery && SportScenery.skee0;
     if (sp && sp.ok) {
       ctx.drawImage(sp.img, geometry.sx, geometry.sy, laneSpan, geometry.sh);
-      for (const hole of geometry.holes) skHole(ctx, geometry, hole);
+      for (const hole of geometry.holes) skeeHole(ctx, geometry, hole);
     } else {
       ctx.fillStyle = '#1A1530';
-      roundRect(ctx, geometry.sx, geometry.sy, laneSpan, geometry.sh, 16);
+      roundRectPath(ctx, geometry.sx, geometry.sy, laneSpan, geometry.sh, 16);
       ctx.fill();
       for (const h of geometry.holes) {
         hole(ctx, h.x, h.y, h.rx, h.ry);
@@ -358,11 +358,11 @@
     }
     /* ball return trough */
     ctx.fillStyle = '#1A0D2B';
-    roundRect(ctx, 40, viewHeight - 46, designWidth - 80, 40, 20);
+    roundRectPath(ctx, 40, viewHeight - 46, designWidth - 80, 40, 20);
     ctx.fill();
     ctx.strokeStyle = '#C7CCD8';
     ctx.lineWidth = 3;
-    roundRect(ctx, 40, viewHeight - 46, designWidth - 80, 40, 20);
+    roundRectPath(ctx, 40, viewHeight - 46, designWidth - 80, 40, 20);
     ctx.stroke();
     /* marquee */
     const marqueeTop = geometry.mT,
@@ -371,11 +371,11 @@
     gradient.addColorStop(0, '#FF2E93');
     gradient.addColorStop(1, '#A0128E');
     ctx.fillStyle = gradient;
-    roundRect(ctx, MX0, marqueeTop, MX1 - MX0, marqueeHeight, 16);
+    roundRectPath(ctx, marbleLeft, marqueeTop, marbleRight - marbleLeft, marqueeHeight, 16);
     ctx.fill();
     ctx.strokeStyle = '#FFD60A';
     ctx.lineWidth = 4;
-    roundRect(ctx, MX0 + 6, marqueeTop + 6, MX1 - MX0 - 12, marqueeHeight - 12, 12);
+    roundRectPath(ctx, marbleLeft + 6, marqueeTop + 6, marbleRight - marbleLeft - 12, marqueeHeight - 12, 12);
     ctx.stroke();
     ctx.fillStyle = '#3A0636';
     ctx.fillRect(designWidth / 2 - 50, marqueeTop + marqueeHeight, 8, geometry.sy - marqueeTop - marqueeHeight + 6);
@@ -383,7 +383,7 @@
     txt(
       ctx,
       'SKEE-BALL',
-      (MX0 + 62 + MX1 - 136) / 2,
+      (marbleLeft + 62 + marbleRight - 136) / 2,
       marqueeTop + marqueeHeight / 2 + 2,
       Math.min(30, marqueeHeight * 0.32),
       '#fff',
@@ -391,11 +391,11 @@
       '#5A0F55',
     );
     ctx.fillStyle = '#120012';
-    roundRect(ctx, MX1 - 136, marqueeTop + 14, 118, marqueeHeight - 28, 8);
+    roundRectPath(ctx, marbleRight - 136, marqueeTop + 14, 118, marqueeHeight - 28, 8);
     ctx.fill();
   }
-  const MX0 = 88,
-    MX1 = designWidth - 88;
+  const marbleLeft = 88,
+    marbleRight = designWidth - 88;
   /* the arcade around the lane: carpet, ceiling lights, neon wall signs, neighbour Skee-Ball lanes */
   function neon(ctx, t, x, y, sz, col, rot) {
     ctx.save();
@@ -502,7 +502,7 @@
       gradient.addColorStop(0, side < 0 ? '#2E8BFF' : '#12A150');
       gradient.addColorStop(1, side < 0 ? '#1A3F9E' : '#0B5E2F');
       ctx.fillStyle = gradient;
-      roundRect(ctx, nx - laneSpan / 2 + 20, geometry.mT + 16, laneSpan - 40, geometry.mH - 6, 14);
+      roundRectPath(ctx, nx - laneSpan / 2 + 20, geometry.mT + 16, laneSpan - 40, geometry.mH - 6, 14);
       ctx.fill();
     }
     /* ceiling with spotlights */
@@ -543,7 +543,7 @@
     ctx.stroke();
     ctx.shadowBlur = 0;
   }
-  function skPlan(geometry, ball) {
+  function planSkeeRoll(geometry, ball) {
     const E = (hole, x, y) => ((x - hole.x) / hole.rx) ** 2 + ((y - hole.y) / hole.ry) ** 2 < 1,
       inH = !ball.over && geometry.holes.some(hole => E(hole, ball.x1, ball.y1)),
       mid = v => geometry.holes.find(hole => hole.v === v && Math.abs(hole.x - geometry.cx) < 6),
@@ -597,7 +597,7 @@
       'Rings score 10 on the outside up to 50 in the middle. The two small corner cups score 100.',
       'A medium swipe lands in the middle, a harder one goes higher. Too soft and it rolls back for 0.',
     ],
-    icon: arcIco(
+    icon: arcadeIcon(
       '#7B2CBF',
       '<circle cx="19" cy="15" r="9" fill="none" stroke="#FFD60A" stroke-width="1.6"/><circle cx="19" cy="15" r="5" fill="none" stroke="#FF7DB8" stroke-width="1.6"/><circle cx="19" cy="15" r="1.8" fill="#fff"/><circle cx="8" cy="7" r="2" fill="#FF3B30"/><circle cx="30" cy="7" r="2" fill="#FF3B30"/><circle cx="19" cy="31" r="3.4" fill="#C9A35A"/>',
     ),
@@ -661,7 +661,7 @@
               hh = Math.max(0.02, Math.min(1.08, h));
             [ball.x1, ball.y1] = geometry.P(457 + (ball.ang * 0.92 + ball.j) * 260, 650 - hh * 540);
             ball.over = h > 1.04;
-            skPlan(geometry, ball);
+            planSkeeRoll(geometry, ball);
           }
         }
       } else if (ball.ph === 'back') {
@@ -686,7 +686,7 @@
           playEffect('thunk', { vol: 0.5, pitch: 1.2 });
         }
       } else if (ball.ph === 'drop') {
-        if (ball.t >= SKDT) this.land(state, ball.pts, ball.hx, ball.hy);
+        if (ball.t >= SKEE_STEP) this.land(state, ball.pts, ball.hx, ball.hy);
       }
     },
     land(state, pts, x, y) {
@@ -748,7 +748,7 @@
       }
       /* marquee bulbs + LED score */
       for (let i = 0; i < 18; i++) {
-        const x = MX0 + 14 + i * ((MX1 - MX0 - 28) / 17),
+        const x = marbleLeft + 14 + i * ((marbleRight - marbleLeft - 28) / 17),
           on = (Math.floor(t * 6) + i) % 2;
         ctx.fillStyle = on ? '#FFF3A0' : '#B8860B';
         ctx.beginPath();
@@ -759,7 +759,7 @@
       ctx.font = `900 ${Math.round(geometry.mH * 0.44)}px ui-monospace,Menlo,Consolas,monospace`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      const sx = MX1 - 24,
+      const sx = marbleRight - 24,
         sy = geometry.mT + geometry.mH * 0.42;
       ctx.fillStyle = 'rgba(255,60,60,.12)';
       ctx.fillText('8888', sx, sy);
@@ -847,10 +847,10 @@
         ctx.fill();
         ball(ctx, x, y - 6.5, 13, 10.8 + k * 9);
       } else if (ballNow.ph === 'drop') {
-        const T = SKDT,
+        const T = SKEE_STEP,
           k = Math.min(1, ballNow.t / T),
-          h = skNear(geometry, ballNow.hx, ballNow.hy),
-          [orx, ory] = skOp(geometry, h),
+          h = nearestSkeeHole(geometry, ballNow.hx, ballNow.hy),
+          [orx, ory] = skeeOpening(geometry, h),
           e = k * k * (1.6 - 0.6 * k),
           r = 13 * (1 - e * 0.3),
           wob = Math.sin(k * Math.PI * 3) * (1 - k) * Math.min(2.2, orx * 0.12),

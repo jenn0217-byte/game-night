@@ -6,12 +6,12 @@ Z.drawMatch = function (context, state, t) {
     state.cel && state.t - state.cel.t < 0.45 && state.ph === 'after' ? Math.round(Math.sin(state.t * 90) * 2) : 0;
   const wrap = state.FBW,
     PPM = state.PPM;
-  if (!FBUF) FBUF = document.createElement('canvas');
-  if (FBUF.width !== wrap || FBUF.height !== BH) {
-    FBUF.width = wrap;
-    FBUF.height = BH;
+  if (!fieldBuffer) fieldBuffer = document.createElement('canvas');
+  if (fieldBuffer.width !== wrap || fieldBuffer.height !== BH) {
+    fieldBuffer.width = wrap;
+    fieldBuffer.height = BH;
   }
-  const ctx = FBUF.getContext('2d');
+  const ctx = fieldBuffer.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -28,7 +28,7 @@ Z.drawMatch = function (context, state, t) {
     /* goals (back net first) */
     const goalD = (gx, s, front) => {
       // a goal with depth: posts lean back a little so the frame reads in 3D
-      const k = GH * ZS,
+      const k = GHOST_KEY * ZS,
         lean = -s * Math.round(k * 0.32),
         frontX = X(gx),
         backX = X(gx - s * 2.2),
@@ -222,7 +222,7 @@ Z.drawMatch = function (context, state, t) {
     context.translate(100, 0);
     context.rotate(Math.PI / 2);
   } else context.scale(geometry.k, geometry.k);
-  context.drawImage(FBUF, 0, 0, geometry.W, 100);
+  context.drawImage(fieldBuffer, 0, 0, geometry.W, 100);
   context.restore();
   context.imageSmoothingEnabled = true;
   const hud = document.getElementById('archud');

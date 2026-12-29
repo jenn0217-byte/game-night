@@ -406,7 +406,7 @@ const KT = (function () {
   `;
   const WHEEL = `<svg viewBox="-100 -100 200 200"><g class="wg"><circle r="86" fill="none" stroke="#2A2540" stroke-width="22"/><circle r="86" fill="none" stroke="#6A63A8" stroke-width="15"/><path d="M-78 -18 A80 80 0 0 1 78 -18" fill="none" stroke="#F2559A" stroke-width="7" stroke-linecap="round"/><rect x="-5" y="-96" width="10" height="18" rx="4" fill="#FF4D5E"/><path d="M-76 8 L-26 14 L-18 46 L18 46 L26 14 L76 8" fill="none" stroke="#3B355C" stroke-width="20" stroke-linejoin="round"/><circle r="28" fill="#3B355C"/><circle r="20" fill="#F2559A"/></g></svg>`;
   let geo = null,
-    brkId = null;
+    brakePointer = null;
   function racing() {
     return (
       typeof ARS !== 'undefined' &&
@@ -436,15 +436,15 @@ const KT = (function () {
       bb.addEventListener('pointerdown', event => {
         event.preventDefault();
         event.stopPropagation();
-        brkId = event.pointerId;
+        brakePointer = event.pointerId;
         attempt(() => bb.setPointerCapture(event.pointerId));
         bb.classList.add('dn');
         attempt(() => (KartArt.brk = 'kw'));
         navigator.vibrate(12);
       });
       const bu = event => {
-        if (event.pointerId !== brkId) return;
-        brkId = null;
+        if (event.pointerId !== brakePointer) return;
+        brakePointer = null;
         bb.classList.remove('dn');
         attempt(() => {
           if (KartArt.brk === 'kw') KartArt.brk = null;

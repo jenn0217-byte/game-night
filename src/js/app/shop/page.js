@@ -1,7 +1,7 @@
 /* The shop page */
 function open() {
   attempt(() => Models3d());
-  if (isPrac()) {
+  if (isPractice()) {
     toast('The shop opens in a real game room');
     return;
   }
@@ -24,13 +24,13 @@ function open() {
   element?.focus();
 }
 function close() {
-  if (gi3v) {
-    gi3v.dispose();
-    gi3v = null;
+  if (itemViewer) {
+    itemViewer.dispose();
+    itemViewer = null;
   }
-  gi3dt = null;
-  wdt = null;
-  wyaw = null;
+  openPictureItem = null;
+  openItem = null;
+  itemTurn = null;
   if (ov) {
     ov.remove();
     ov = null;
@@ -91,36 +91,36 @@ document.addEventListener(
     if (!ov || !ov.contains(target)) return;
     event.stopPropagation();
     if (target.matches('[data-gni3]')) {
-      gi3dt = target.dataset.gni3;
+      openPictureItem = target.dataset.gni3;
       ask = '';
       draw();
       playSound('tap');
       return;
     }
     if (target.matches('[data-gni3x]')) {
-      gi3dt = null;
+      openPictureItem = null;
       draw();
       return;
     }
     if (target.matches('[data-gnwo]')) {
-      wdt = target.dataset.gnwo;
-      wyaw = null;
+      openItem = target.dataset.gnwo;
+      itemTurn = null;
       ask = '';
       draw();
       playSound('tap');
       return;
     }
     if (target.matches('[data-gnwx]')) {
-      wdt = null;
+      openItem = null;
       draw();
       return;
     }
     if (target.matches('[data-gnwc]')) {
-      wSet(target.dataset.gnwc);
+      setItemColor(target.dataset.gnwc);
       return;
     }
     if (target.matches('[data-gnwy]')) {
-      wyaw = +target.dataset.gnwy;
+      itemTurn = +target.dataset.gnwy;
       draw();
       return;
     }
@@ -148,7 +148,7 @@ document.addEventListener(
     if (target.matches('[data-gnbuy]')) {
       const i = BY[target.dataset.gnbuy];
       if (!i || !i.price) return;
-      if (req(i) && !req(i).ok) return;
+      if (requirementOf(i) && !requirementOf(i).ok) return;
       if (left() < i.price) {
         attempt(() => toast(`You need ${i.price - left()} more coins. Play a few games!`));
         return;
@@ -223,9 +223,9 @@ document.addEventListener(
 );
 document.addEventListener('keydown', event => {
   if (ov && event.key === 'Escape') {
-    if (gi3dt || wdt) {
-      gi3dt = null;
-      wdt = null;
+    if (openPictureItem || openItem) {
+      openPictureItem = null;
+      openItem = null;
       draw();
     } else close();
   }
@@ -240,4 +240,4 @@ document.addEventListener('keydown', event => {
   }
 });
 /* put what you wear on screen: frame on your picture, title under your name, rain when you win */
-let dT = 0;
+let drawTimer = 0;

@@ -1,6 +1,6 @@
 /* Bowling: its sounds */
 /* bowling sounds. Rolling rumble (filtered noise), release thud, a clatter per pin as it falls. */
-const bwSnd = {
+const playBowlingSound = {
   ac() {
     if (SoundState.muted) return null;
     const audio = sharedAudio();

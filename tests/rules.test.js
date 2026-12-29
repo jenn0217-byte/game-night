@@ -23,7 +23,7 @@ function rules(file, names, around = {}) {
 const plain = x => JSON.parse(JSON.stringify(x));
 
 test('Gin Rummy: leftovers go where they save the most points', () => {
-  const { grLayoff, grAnswer } = rules('gin-rummy/game.js', ['GR_V', 'grMelds', 'grLayoff', 'grAnswer'], {
+  const { ginLayoff, ginAnswer } = rules('gin-rummy/game.js', ['cardPoints', 'ginMelds', 'ginLayoff', 'ginAnswer'], {
     RANKS: ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'],
     rankOf: c => c.slice(0, -1),
     suitOf: c => c.slice(-1),
@@ -33,14 +33,14 @@ test('Gin Rummy: leftovers go where they save the most points', () => {
     ['5H', '6H', '7H'],
   ];
   // on the run, the 8 of hearts lets the 9 and 10 follow
-  assert.deepEqual(plain(grLayoff(table, ['8H', '9H', '10H']).rest), []);
+  assert.deepEqual(plain(ginLayoff(table, ['8H', '9H', '10H']).rest), []);
   // three kings stay a group and the 7 goes on the knocker's sevens
-  const answer = grAnswer([['7S', '7D', '7C']], ['KS', 'KD', 'KC', '7H']);
+  const answer = ginAnswer([['7S', '7D', '7C']], ['KS', 'KD', 'KC', '7H']);
   assert.equal(answer.dw, 0);
 });
 
 test('8 Ball: the break and the last ball', () => {
-  const { poolResolve } = rules('pool/game.js', ['PL', 'ptype', 'spotEight', 'poolResolve'], {
+  const { poolResolve } = rules('pool/game.js', ['PL', 'ballKind', 'spotEight', 'poolResolve'], {
     me: 'p1',
     other: p => (p === 'p1' ? 'p2' : 'p1'),
     nameOf: p => p,
@@ -74,53 +74,56 @@ test('Jenga: there is always a block to pull', () => {
       .readFileSync(path.join(__dirname, '../src/js/games/jenga/rules.js'), 'utf8')
       .matchAll(/^(?:const|function) (\w+)/gm),
   ];
-  const { twCan, twRiskOf, twFail } = rules(
+  const { canPullBlock, towerRiskOf, towerFail } = rules(
     'jenga/rules.js',
     names.map(m => m[1]),
   );
-  const can = tower => tower.flatMap((row, lv) => [0, 1, 2].filter(i => twCan(tower, lv, i)).map(i => [lv, i]));
+  const can = tower => tower.flatMap((row, lv) => [0, 1, 2].filter(i => canPullBlock(tower, lv, i)).map(i => [lv, i]));
   const worn = ['101', '010', '101', '010', '101', '111'];
   assert.ok(can(worn).length > 0);
-  for (const [lv, i] of can(worn)) assert.ok(twFail(twRiskOf(worn, lv, i, 5)) > 1); // and that one makes it fall
+  for (const [lv, i] of can(worn)) assert.ok(towerFail(towerRiskOf(worn, lv, i, 5)) > 1); // and that one makes it fall
   const fresh = Array(8).fill('111');
-  for (const [lv, i] of can(fresh)) assert.ok(twFail(twRiskOf(fresh, lv, i, 5)) < 0.2);
+  for (const [lv, i] of can(fresh)) assert.ok(towerFail(towerRiskOf(fresh, lv, i, 5)) < 0.2);
 });
 
 test('Candy Land: a color with no squares left leads to the castle', () => {
   const colors = [0, 1, 2, 0, 1, 2, 3];
-  const { cdlMove } = rules('candy-land/game.js', ['cdlNext', 'cdlMove'], { CDL_C: colors, CDL_N: colors.length });
-  assert.equal(cdlMove(0, 's0'), 3);
-  assert.equal(cdlMove(3, 's0'), 6);
-  assert.equal(cdlMove(0, 'd0'), 6);
-  assert.equal(cdlMove(5, 'p2'), 2);
+  const { candyMove } = rules('candy-land/game.js', ['candyNext', 'candyMove'], {
+    CANDY_COLORS: colors,
+    CANDY_SQUARES: colors.length,
+  });
+  assert.equal(candyMove(0, 's0'), 3);
+  assert.equal(candyMove(3, 's0'), 6);
+  assert.equal(candyMove(0, 'd0'), 6);
+  assert.equal(candyMove(5, 'p2'), 2);
 });
 
 test('Mexican Train: the round goes on while a pass opens a train somebody can use', async () => {
   let ended = false,
     saved = null;
-  const { mtPass } = rules('dominos/game.js', ['mtPass'], {
+  const { trainPass } = rules('dominos/game.js', ['trainPass'], {
     me: 'p1',
     other: () => 'p2',
     // a train can be used by its owner, or by anybody once it is open
-    mtLegal: (g, p) =>
+    trainLegal: (g, p) =>
       g.hands[p].flatMap(s =>
         Object.keys(g.trains).filter(t => s.includes(g.trains[t].end) && (t === p || g.trains[t].open)),
       ),
-    mtRoundEnd: () => (ended = true),
+    trainRoundEnd: () => (ended = true),
     shotId: () => 1,
     ui: { g: {} },
     setTimeout: () => 0,
     upd: (_, patch) => (saved = patch),
-    rplc: (_, patch) => patch,
+    replaceFields: (_, patch) => patch,
   });
   const game = mine => ({
     bone: [],
     hands: { p1: [mine], p2: ['3-4'] },
     trains: { p1: { end: 9, open: false }, p2: { end: 1, open: false } },
   });
-  await mtPass(game('1-2'), {});
+  await trainPass(game('1-2'), {});
   assert.deepEqual([ended, saved.turn], [false, 'p2']);
-  await mtPass(game('5-6'), {});
+  await trainPass(game('5-6'), {});
   assert.equal(ended, true);
 });
 
@@ -161,7 +164,7 @@ test('Bowling: known games, and random ones counted a second way', () => {
 });
 
 test('Mancala: no seed is lost, a lap skips the other store, the last seeds go to their owner', () => {
-  const { mcSow } = rules('mancala/game.js', ['mcSow']);
+  const { sowPits } = rules('mancala/game.js', ['sowPits']);
   for (let game = 0; game < 500; game++) {
     let b = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0],
       who = 'p1',
@@ -169,7 +172,7 @@ test('Mancala: no seed is lost, a lap skips the other store, the last seeds go t
     for (let move = 0; move < 500 && !over; move++) {
       const pits = [0, 1, 2, 3, 4, 5].map(i => i + (who === 'p1' ? 0 : 7)).filter(i => b[i]);
       assert.ok(pits.length, 'the player on turn always has a move');
-      const r = mcSow(b, pits[Math.floor(Math.random() * pits.length)], who);
+      const r = sowPits(b, pits[Math.floor(Math.random() * pits.length)], who);
       assert.equal(
         r.b.reduce((x, y) => x + y),
         48,
@@ -181,13 +184,13 @@ test('Mancala: no seed is lost, a lap skips the other store, the last seeds go t
     assert.ok(over);
     assert.equal(b[6] + b[13], 48);
   }
-  const lap = mcSow([0, 1, 0, 0, 0, 8, 0, 1, 1, 1, 1, 1, 1, 0], 5, 'p1');
+  const lap = sowPits([0, 1, 0, 0, 0, 8, 0, 1, 1, 1, 1, 1, 1, 0], 5, 'p1');
   assert.equal(lap.b[13], 0);
 });
 
 test('Word Duel: a letter is marked only as often as the word has it', () => {
-  const { wFeedback } = rules('word-duel/game.js', ['wFeedback']);
-  assert.equal(wFeedback('LLAMA', 'HELLO').join(''), 'ppaaa');
-  assert.equal(wFeedback('ALLEY', 'HELLO').join(''), 'apcpa');
-  assert.equal(wFeedback('HELLO', 'HELLO').join(''), 'ccccc');
+  const { wordFeedback } = rules('word-duel/game.js', ['wordFeedback']);
+  assert.equal(wordFeedback('LLAMA', 'HELLO').join(''), 'ppaaa');
+  assert.equal(wordFeedback('ALLEY', 'HELLO').join(''), 'apcpa');
+  assert.equal(wordFeedback('HELLO', 'HELLO').join(''), 'ccccc');
 });

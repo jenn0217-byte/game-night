@@ -1,10 +1,10 @@
 /* TURN CANVAS helper (a full-height canvas in the usual game header; world is 100 wide, y grows down, H from the screen) */
-const TCV = { id: null, S: null, loop: 0 };
-function tcvShell(game, title, cls, cap, note, av1, av2, foot) {
+const turnCanvas = { id: null, S: null, loop: 0 };
+function turnCanvasHtml(game, title, cls, cap, note, av1, av2, foot) {
   const opp = other(me);
-  return `${head(title)}<div class="tsc tcvsc ${cls}"><div class="thud">${tttAv(me, 'You', '', av1, '')}<div class="tmid">${cap}<small class="tnote" id="tcvnote">${note}</small></div>${tttAv(opp, nm(opp), '', av2, '')}</div><div class="tcvhost" id="tcvhost"><canvas id="tcvcv"></canvas></div>${foot || ''}</div>`;
+  return `${head(title)}<div class="tsc tcvsc ${cls}"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', av1, '')}<div class="tmid">${cap}<small class="tnote" id="tcvnote">${note}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', av2, '')}</div><div class="tcvhost" id="tcvhost"><canvas id="tcvcv"></canvas></div>${foot || ''}</div>`;
 }
-function tcvCap(game, yourCap, waitCap) {
+function turnCanvasCaption(game, yourCap, waitCap) {
   const opp = other(me);
   if (game.status === 'done')
     return game.winner === 'tie'
@@ -16,12 +16,12 @@ function tcvCap(game, yourCap, waitCap) {
     ? `<span class="tcap go">${yourCap}</span>`
     : `<span class="tcap">${waitCap || 'Waiting for ' + esc(nameOf(opp)) + '...'}</span>`;
 }
-function tcvFoot(game, key) {
+function turnCanvasFoot(game, key) {
   return game.status === 'done'
-    ? `<div class="tfoot tcvfoot">${wgAgain(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
+    ? `<div class="tfoot tcvfoot">${rematchButton(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
     : '';
 }
-function tcvMount(game, d) {
+function mountTurnCanvas(game, d) {
   const element = document.getElementById('tcvcv'),
     host = document.getElementById('tcvhost'),
     sc = host && host.closest('.tsc');
@@ -38,12 +38,12 @@ function tcvMount(game, d) {
   element.height = Math.round(height * dpr);
   element.style.width = width + 'px';
   element.style.height = height + 'px';
-  if (TCV.id !== game.id || !TCV.S || TCV.S.key !== game.type) {
-    TCV.id = game.id;
-    TCV.S = { key: game.type, fx: [], t: 0 };
-    d.init(TCV.S, game);
+  if (turnCanvas.id !== game.id || !turnCanvas.S || turnCanvas.S.key !== game.type) {
+    turnCanvas.id = game.id;
+    turnCanvas.S = { key: game.type, fx: [], t: 0 };
+    d.init(turnCanvas.S, game);
   }
-  const state = TCV.S;
+  const state = turnCanvas.S;
   state.k = width / 100;
   state.dpr = dpr;
   state.H = height / state.k;
@@ -59,29 +59,29 @@ function tcvMount(game, d) {
   element.addEventListener('pointerdown', event => {
     event.preventDefault();
     attempt(() => element.setPointerCapture(event.pointerId));
-    d.down?.(TCV.S, pt(event));
+    d.down?.(turnCanvas.S, pt(event));
   });
   element.addEventListener('pointermove', event => {
-    if (event.buttons || event.pointerType === 'touch') d.move?.(TCV.S, pt(event));
+    if (event.buttons || event.pointerType === 'touch') d.move?.(turnCanvas.S, pt(event));
   });
   const onRelease = e => {
-    d.up?.(TCV.S, pt(e));
+    d.up?.(turnCanvas.S, pt(e));
   };
   element.addEventListener('pointerup', onRelease);
   element.addEventListener('pointercancel', onRelease);
-  if (!TCV.loop) {
-    TCV.loop = 1;
+  if (!turnCanvas.loop) {
+    turnCanvas.loop = 1;
     let last = performance.now();
     const tick = t => {
       const element = document.getElementById('tcvcv');
-      if (!element || !TCV.S) {
-        TCV.loop = 0;
+      if (!element || !turnCanvas.S) {
+        turnCanvas.loop = 0;
         return;
       }
-      const state = TCV.S,
-        dd = TCVD[state.key];
+      const state = turnCanvas.S,
+        dd = turnCanvasGames[state.key];
       if (!dd) {
-        TCV.loop = 0;
+        turnCanvas.loop = 0;
         return;
       }
       const dt = Math.min(0.033, (t - last) / 1000);
@@ -108,7 +108,7 @@ function tcvMount(game, d) {
         const e = (t - f.t) / 900;
         if (e > 1) continue;
         ctx.globalAlpha = Math.min(1, 2 - 2 * e);
-        ctx.font = mgFont(f.big ? 6 : 3.8, 900);
+        ctx.font = golfFont(f.big ? 6 : 3.8, 900);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 0.8;
@@ -124,11 +124,11 @@ function tcvMount(game, d) {
     requestAnimationFrame(tick);
   }
 }
-const TCVD = {};
-function tcvPop(state, txt, x, y, col, big) {
+const turnCanvasGames = {};
+function popText(state, txt, x, y, col, big) {
   state.fx.push({ txt, x, y, col, big, t: performance.now() });
 }
-function tcvRng(seed) {
+function seededRandom(seed) {
   let s = seed >>> 0 || 1;
   return () => {
     s ^= s << 13;

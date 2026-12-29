@@ -2,31 +2,31 @@
 /* the whole tower pre-rendered into an offscreen canvas (54 textured blocks), then ONE drawImage per frame.
    It is rebuilt only when the tower changes, and the next states are pre-built a few blocks per frame while you drag, so the
    change never stalls a frame. Never rebuilt while a finger is down. */
-function twCompKey(T, top, scale, dpr, dim, excl) {
+function towerPictureKey(T, top, scale, dpr, dim, excl) {
   let leg = '';
   if (dim)
     for (let level = 0; level < top; level++)
-      for (let i = 0; i < 3; i++) leg += T[level][i] === '1' && !twCan(T, level, i) ? 'd' : '-';
+      for (let i = 0; i < 3; i++) leg += T[level][i] === '1' && !canPullBlock(T, level, i) ? 'd' : '-';
   return { key: `${T.join()}|${top}|${scale.toFixed(2)}|${dpr}|${leg}|${excl ? excl.lv + ',' + excl.i : ''}`, leg };
 }
-function twCompJob(state, T, scale, dpr, dim, excl, maxLv) {
+function towerPictureJob(state, T, scale, dpr, dim, excl, maxLv) {
   const count = T.length,
     top = maxLv == null ? count : Math.min(count, maxLv),
-    { key, leg } = twCompKey(T, top, scale, dpr, dim, excl),
-    comps = TWV.comps || (TWV.comps = {});
+    { key, leg } = towerPictureKey(T, top, scale, dpr, dim, excl),
+    comps = towerView.comps || (towerView.comps = {});
   if (comps[key]) {
     comps[key].at = performance.now();
     return comps[key];
   }
-  const { CX, SY, LH } = TW3,
+  const { CX, SY, LH } = TOWER_VIEW,
     x0 = -3 * CX * scale - 6,
     y0 = -1.5 * scale - top * LH * scale - 6,
     w = Math.ceil(6 * CX * scale + 12),
     h = Math.ceil((3 + top * LH) * scale + 12);
-  const ks = Object.keys(comps);
-  if (ks.length >= 6) {
-    ks.sort((p, q) => comps[p].at - comps[q].at);
-    delete comps[ks[0]];
+  const keyStates = Object.keys(comps);
+  if (keyStates.length >= 6) {
+    keyStates.sort((p, q) => comps[p].at - comps[q].at);
+    delete comps[keyStates[0]];
   }
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * dpr);
@@ -62,14 +62,14 @@ function twCompJob(state, T, scale, dpr, dim, excl, maxLv) {
     done: false,
     at: performance.now(),
   });
-  TWV.cr = (TWV.cr || 0) + 1;
+  towerView.cr = (towerView.cr || 0) + 1;
   return e;
 }
-function twCompRun(st, job, ms) {
+function towerPictureRun(st, job, ms) {
   const startTime = performance.now();
   while (job.k < job.list.length) {
     const [lv, i, o] = job.list[job.k++];
-    twBox(job.c, job.dpr, job.prj, job.s, twBlk(lv, i, st.seed), o);
+    towerBox(job.c, job.dpr, job.prj, job.s, towerBlock(lv, i, st.seed), o);
     if (ms != null && performance.now() - startTime > ms) break;
   }
   if (job.k >= job.list.length) {
@@ -78,37 +78,37 @@ function twCompRun(st, job, ms) {
   }
   return job.done;
 }
-function twComposite(state, THREE, s, dpr, dim, excl, maxLv) {
-  const e = twCompJob(state, THREE, s, dpr, dim, excl, maxLv);
-  if (!e.done) twCompRun(state, e, null);
+function composeTower(state, THREE, s, dpr, dim, excl, maxLv) {
+  const e = towerPictureJob(state, THREE, s, dpr, dim, excl, maxLv);
+  if (!e.done) towerPictureRun(state, e, null);
   return e;
 }
 /* the layers above the pull tumble (at most 8 layers = 24 blocks, so the fall stays cheap to draw); the rest stands */
-const twFixN = (n, level) => Math.max(n - 8, Math.min(Math.floor(n * 0.45), Math.max(0, level - 1)));
-function twPrebuild(state, THREE, s, dpr, dim, excl, maxLv) {
-  if (!TWV.W) return;
-  const e = twCompJob(state, THREE, s, dpr, dim, excl, maxLv == null ? null : maxLv);
+const fixedTowerLevels = (n, level) => Math.max(n - 8, Math.min(Math.floor(n * 0.45), Math.max(0, level - 1)));
+function towerPrebuild(state, THREE, s, dpr, dim, excl, maxLv) {
+  if (!towerView.W) return;
+  const e = towerPictureJob(state, THREE, s, dpr, dim, excl, maxLv == null ? null : maxLv);
   if (!e.done) {
-    (TWV.jobs || (TWV.jobs = [])).push(e);
+    (towerView.jobs || (towerView.jobs = [])).push(e);
   }
 }
-function twJobs(tower, spare) {
-  const jobs = TWV.jobs;
+function towerJobs(tower, spare) {
+  const jobs = towerView.jobs;
   if (!jobs || !jobs.length) return false;
   const job = jobs[0];
-  if (job.done || !TWV.comps[job.key] || twCompRun(tower, job, spare)) jobs.shift();
+  if (job.done || !towerView.comps[job.key] || towerPictureRun(tower, job, spare)) jobs.shift();
   return true;
 }
 /* draw the composite; during the one sway it is drawn in horizontal strips, each shifted by its height (a shear) */
-function twDrawComp(ctx, C, cx, by, f, sway, dpr) {
+function towerDrawPicture(ctx, C, cx, by, f, sway, dpr) {
   const x = cx + C.x0 * f,
     y = by + C.y0 * f;
   if (!sway) {
     ctx.drawImage(C.cv, x, y, C.w * f, C.h * f);
     return;
   }
-  const topZ = Math.max(TW3.LH, C.top * TW3.LH),
-    bh = Math.max(14, TW3.LH * C.s * 0.5),
+  const topZ = Math.max(TOWER_VIEW.LH, C.top * TOWER_VIEW.LH),
+    bh = Math.max(14, TOWER_VIEW.LH * C.s * 0.5),
     n = Math.ceil(C.h / bh);
   for (let k = 0; k < n; k++) {
     const sy = k * bh,
@@ -129,11 +129,11 @@ function twDrawComp(ctx, C, cx, by, f, sway, dpr) {
     );
   }
 }
-const TWQ = { flatFall: true, fail: null };
-const twRoll = r => (TWQ.fail != null ? !!TWQ.fail : twRnd() < twFail(r));
+const towerQuality = { flatFall: true, fail: null };
+const towerRoll = r => (towerQuality.fail != null ? !!towerQuality.fail : towerRandomFrom() < towerFail(r));
 
-function twFrame(state, game) {
-  const view = TWV,
+function towerFrame(state, game) {
+  const view = towerView,
     ctx = view.ctx,
     width = view.W,
     height = view.H,
@@ -141,9 +141,9 @@ function twFrame(state, game) {
     time = performance.now();
   if (!ctx || !width) return;
   const dt = Math.min(0.05, Math.max(0, (time - (state.lt || time)) / 1000));
-  twStep(state, time);
-  const { CX, SY, LH } = TW3,
-    cam = twCam(state, time),
+  towerStep(state, time);
+  const { CX, SY, LH } = TOWER_VIEW,
+    cam = towerCamera(state, time),
     scale = cam.s;
   let by = cam.by,
     cx = width / 2;
@@ -176,15 +176,15 @@ function twFrame(state, game) {
   ctx.fillRect(0, 0, width, height);
   const rk = width + 'x' + height + 'x' + dpr;
   if (view.roomKey !== rk) {
-    view.room = twRoom(width, height, Math.min(2, dpr));
+    view.room = towerRoom(width, height, Math.min(2, dpr));
     view.roomKey = rk;
   }
   ctx.drawImage(view.room.cv, 0, by - view.room.A, width, view.room.RH);
   const prj = sx => p => [cx + (p[0] - p[1]) * CX * scale + sx, by + ((p[0] + p[1] - 3) * SY - p[2]) * scale],
     f0 = prj(0);
-  const sway = twSwayAt(state, time),
+  const sway = towerSwayAt(state, time),
     risk = sel ? sel.r || 0 : 0,
-    sR = twCamTarget(state, state.cam.mode).s,
+    sR = towerCameraTarget(state, state.cam.mode).s,
     f = scale / sR;
   state.hits = [];
   state.selPolys = null;
@@ -196,11 +196,11 @@ function twFrame(state, game) {
     ctx.fill();
     let fixN = 0;
     for (const body of state.bodies) if (body.fixed) fixN = Math.max(fixN, body.lv + 1);
-    if (fixN) twDrawComp(ctx, twComposite(state, state.tower, sR, dpr, false, null, fixN), cx, by, f, 0, dpr);
+    if (fixN) towerDrawPicture(ctx, composeTower(state, state.tower, sR, dpr, false, null, fixN), cx, by, f, 0, dpr);
     const ord = state.bodies
       .filter(body => !body.fixed)
       .sort((a, b) => a.p[0] + a.p[1] + a.p[2] * 0.9 - (b.p[0] + b.p[1] + b.p[2] * 0.9));
-    for (const b of ord) twBox(ctx, dpr, f0, scale, b, { flat: TWQ.flatFall });
+    for (const b of ord) towerBox(ctx, dpr, f0, scale, b, { flat: towerQuality.flatFall });
   } else {
     const post = ['out', 'place', 'snap', 'check'].includes(phase) && state.next,
       T = post ? state.next.nt : state.tower,
@@ -241,21 +241,27 @@ function twFrame(state, game) {
       allN = 0;
     const dots = [];
     const excl = slot && phase !== 'check' ? slot : null;
-    twDrawComp(ctx, twComposite(state, T, sR, dpr, false, excl, null), cx, by, f, sway, dpr);
+    towerDrawPicture(ctx, composeTower(state, T, sR, dpr, false, excl, null), cx, by, f, sway, dpr);
     /* the block being pulled: the tower image still holds it in place; only the part outside the tower is drawn on top */
     if (sel && !post) {
       const level = sel.lv,
         i = sel.i,
-        block = twBlk(level, i, state.seed),
+        block = towerBlock(level, i, state.seed),
         pj = prj(sway * (block.p[2] / topZ)),
         d = state.e * 3.05;
       block.p = [block.p[0] + block.A[0] * d, block.p[1] + block.A[1] * d, block.p[2]];
       const o = {
         dimTop: 1,
         dimSide: 1,
-        line: state.remote ? PCOL[other(me)] : twRisky(risk) ? '#FF3B30' : state.e > 0.05 ? '#34C759' : null,
+        line: state.remote
+          ? PLAYER_COLORS[other(me)]
+          : towerRisky(risk)
+            ? '#FF3B30'
+            : state.e > 0.05
+              ? '#34C759'
+              : null,
       };
-      const polys = twBox(ctx, dpr, pj, scale, block, { only: true });
+      const polys = towerBox(ctx, dpr, pj, scale, block, { only: true });
       state.selPolys = [polys[0]];
       state.selEnd = pj([block.p[0] + block.A[0] * block.ha, block.p[1] + block.A[1] * block.ha, block.p[2]]);
       state.selU = [(block.A[0] - block.A[1]) * CX, (block.A[0] + block.A[1]) * SY];
@@ -265,7 +271,7 @@ function twFrame(state, game) {
         const ob = Object.assign({}, block, { ha: (block.ha - out0) / 2 }),
           mid = (block.ha + out0) / 2;
         ob.p = [block.p[0] + block.A[0] * mid, block.p[1] + block.A[1] * mid, block.p[2]];
-        const hull = twBox(ctx, dpr, pj, scale, ob, { only: true });
+        const hull = towerBox(ctx, dpr, pj, scale, ob, { only: true });
         ctx.save();
         ctx.beginPath();
         hull.forEach(q => {
@@ -274,7 +280,7 @@ function twFrame(state, game) {
           ctx.closePath();
         });
         ctx.clip();
-        twBox(ctx, dpr, pj, scale, block, o);
+        towerBox(ctx, dpr, pj, scale, block, o);
         ctx.restore();
       } else if (o.line) {
         ctx.strokeStyle = o.line;
@@ -286,26 +292,26 @@ function twFrame(state, game) {
       }
     }
     if (slot) {
-      const b = twBlk(slot.lv, slot.i, state.seed),
+      const b = towerBlock(slot.lv, slot.i, state.seed),
         pj = prj(0),
         o = { dimTop: 1, dimSide: slot.i < 2 ? 0.68 : 1 };
       if (phase === 'place') {
-        twBox(ctx, dpr, pj, scale, b, { ghost: 0.3 });
+        towerBox(ctx, dpr, pj, scale, b, { ghost: 0.3 });
         const hv = Object.assign({}, b, { p: [b.p[0], b.p[1], b.p[2] + 1.15] });
-        twBox(ctx, dpr, pj, scale, hv, o);
+        towerBox(ctx, dpr, pj, scale, hv, o);
       } else if (phase === 'snap') {
         const k = Math.min(1, (time - state.pt0) / 350);
-        b.p = [b.p[0], b.p[1], b.p[2] + (1 - twEaseOut(k)) * 1.15];
-        twBox(ctx, dpr, pj, scale, b, o);
+        b.p = [b.p[0], b.p[1], b.p[2] + (1 - towerEaseOut(k)) * 1.15];
+        towerBox(ctx, dpr, pj, scale, b, o);
       }
     }
     if (phase === 'out' && state.selDone) {
       const k = Math.min(1, (time - state.pt0) / 420);
       if (k < 1) {
-        const b = twBlk(state.selDone.lv, state.selDone.i, state.seed),
+        const b = towerBlock(state.selDone.lv, state.selDone.i, state.seed),
           d = 3.05 + k * 1.2;
         b.p = [b.p[0] + b.A[0] * d, b.p[1] + b.A[1] * d, b.p[2] + k * 0.6];
-        twBox(ctx, dpr, prj(0), scale, b, { alpha: 1 - k, dimTop: 1, dimSide: 1 });
+        towerBox(ctx, dpr, prj(0), scale, b, { alpha: 1 - k, dimTop: 1, dimSide: 1 });
       }
     }
     if (hitOn)
@@ -313,12 +319,12 @@ function twFrame(state, game) {
         const row = T[level];
         for (let i = 0; i < 3; i++) {
           if (row[i] !== '1') continue;
-          const b = twBlk(level, i, state.seed),
+          const b = towerBlock(level, i, state.seed),
             pj = prj(sway * (b.p[2] / topZ)),
             isSel = sel && sel.lv === level && sel.i === i;
           if (my) {
             allN++;
-            if (twCan(T, level, i)) {
+            if (canPullBlock(T, level, i)) {
               legalN++;
               legalTop = Math.max(legalTop, level);
               const yy = pj(b.p)[1];
@@ -327,7 +333,7 @@ function twFrame(state, game) {
             }
           }
           if (isSel) continue;
-          const polys = twBox(ctx, dpr, pj, scale, b, { only: true }),
+          const polys = towerBox(ctx, dpr, pj, scale, b, { only: true }),
             hp = polys.filter(q => q.k !== 2 || level === count - 1),
             poly = polys[0],
             ce = [(poly[0][0] + poly[2][0]) / 2, (poly[0][1] + poly[2][1]) / 2];
@@ -336,7 +342,7 @@ function twFrame(state, game) {
            * on my turn, blocks I can't pull are shaded (drawn over the tower image, so the image
            * itself never changes with the turn)
            */
-          if (my && !twCan(T, level, i)) {
+          if (my && !canPullBlock(T, level, i)) {
             const above = level + 1 < count ? T[level + 1] : '000';
             ctx.fillStyle = 'rgba(40,24,10,.42)';
             for (const q of polys) {
@@ -366,8 +372,8 @@ function twFrame(state, game) {
     /* nothing pullable on screen at the start of my turn: glide to the nearest legal layer */
     if (my && phase === 'idle' && state.legalOff && state.autoPan !== state.moves && !state.ptr && !state.cam.from) {
       state.autoPan = state.moves;
-      twPanTo(state, legalTop);
-      twCamTo(state, 'def', 550);
+      towerPanTo(state, legalTop);
+      towerCameraTo(state, 'def', 550);
       state.dirty = 3;
     }
   }
@@ -390,8 +396,8 @@ function twFrame(state, game) {
     x1 += 6;
     y1 += 6;
 
-    const red = twRisky(risk) && !state.remote,
-      col = state.remote ? PCOL[other(me)] : '#FFFFFF',
+    const red = towerRisky(risk) && !state.remote,
+      col = state.remote ? PLAYER_COLORS[other(me)] : '#FFFFFF',
       L = Math.min(12, (x1 - x0) / 3, (y1 - y0) / 2);
     ctx.save();
     ctx.strokeStyle = col;
@@ -440,7 +446,7 @@ function twFrame(state, game) {
       }
       ctx.globalAlpha = 1;
       /* first-time hint: a finger shows the drag until this phone has pulled once */
-      if (!twDragged() && state.e < 0.05) {
+      if (!towerDragged() && state.e < 0.05) {
         const k = (time / 1300) % 1,
           fx = selEnd[0] + ux * (4 + k * 62),
           fy = selEnd[1] + uy * (4 + k * 62) + 14;
@@ -493,10 +499,10 @@ function twFrame(state, game) {
       vis = Math.max(28, (th * height) / (height + state.panMax)),
       y = ty0 + (th - vis) * (1 - state.pan / state.panMax);
     ctx.fillStyle = 'rgba(30,20,12,.18)';
-    rrect(ctx, width - 9, ty0, 4, th, 2);
+    roundedRect(ctx, width - 9, ty0, 4, th, 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(30,20,12,.55)';
-    rrect(ctx, width - 9, y, 4, vis, 2);
+    roundedRect(ctx, width - 9, y, 4, vis, 2);
     ctx.fill();
   }
   const wkY = 112; // one centre chip: what is happening now
@@ -505,7 +511,7 @@ function twFrame(state, game) {
     const w2 = Math.min(width - 24, ctx.measureText(txt).width + 30),
       x2 = (width - w2) / 2;
     ctx.fillStyle = bg;
-    rrect(ctx, x2, y, w2, 28, 14);
+    roundedRect(ctx, x2, y, w2, 28, 14);
     ctx.fill();
     ctx.fillStyle = fg;
     ctx.textAlign = 'center';
@@ -513,12 +519,12 @@ function twFrame(state, game) {
     ctx.textAlign = 'left';
   };
 
-  if (sel && ['sel', 'auto'].includes(phase) && !state.remote && (twRisky(risk) || state.e > 0.05))
+  if (sel && ['sel', 'auto'].includes(phase) && !state.remote && (towerRisky(risk) || state.e > 0.05))
     chip(
-      twRisky(risk)
+      towerRisky(risk)
         ? 'Risky block' + (state.e > 0.05 ? ` · ${Math.round(state.e * 100)}% out` : '')
         : `${Math.round(state.e * 100)}% out`,
-      twRisky(risk) ? 'rgba(255,59,48,.9)' : 'rgba(30,20,12,.7)',
+      towerRisky(risk) ? 'rgba(255,59,48,.9)' : 'rgba(30,20,12,.7)',
       '#fff',
       wkY,
     );
@@ -528,7 +534,7 @@ function twFrame(state, game) {
       x2 = (width - w2) / 2,
       y2 = wkY;
     ctx.fillStyle = 'rgba(30,20,12,.7)';
-    rrect(ctx, x2, y2, w2, 34, 12);
+    roundedRect(ctx, x2, y2, w2, 34, 12);
     ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.font = font(900, 13);
@@ -536,10 +542,10 @@ function twFrame(state, game) {
     ctx.fillText('Holding steady…', width / 2, y2 + 16);
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,.2)';
-    rrect(ctx, x2 + 14, y2 + 23, w2 - 28, 4, 2);
+    roundedRect(ctx, x2 + 14, y2 + 23, w2 - 28, 4, 2);
     ctx.fill();
     ctx.fillStyle = '#34C759';
-    rrect(ctx, x2 + 14, y2 + 23, (w2 - 28) * k, 4, 2);
+    roundedRect(ctx, x2 + 14, y2 + 23, (w2 - 28) * k, 4, 2);
     ctx.fill();
   } else if (state.recap && !state.remote && phase === 'idle' && game.status === 'active') {
     ctx.font = font(900, 13);
@@ -547,9 +553,9 @@ function twFrame(state, game) {
       rx = (width - rw) / 2,
       ry = wkY;
     ctx.fillStyle = 'rgba(30,20,12,.74)';
-    rrect(ctx, rx, ry, rw, 28, 14);
+    roundedRect(ctx, rx, ry, rw, 28, 14);
     ctx.fill();
-    ctx.fillStyle = PCOL[other(me)] || '#fff';
+    ctx.fillStyle = PLAYER_COLORS[other(me)] || '#fff';
     ctx.beginPath();
     ctx.arc(rx + 13, ry + 14, 4, 0, 7);
     ctx.fill();
@@ -558,12 +564,12 @@ function twFrame(state, game) {
     ctx.fillText(state.recap, width / 2 + 5, ry + 18.5, width - 48);
     ctx.textAlign = 'left';
   }
-  const hintT = phase === 'idle' && state.legalOff ? 'Swipe up to see the blocks you can pull ↑' : TWV.hint;
+  const hintT = phase === 'idle' && state.legalOff ? 'Swipe up to see the blocks you can pull ↑' : towerView.hint;
   if (hintT && !['collapse', 'check', 'snap', 'place', 'out'].includes(phase)) {
     ctx.font = font(900, 14);
     const tw3 = Math.min(width - 24, ctx.measureText(hintT).width + 28);
     ctx.fillStyle = 'rgba(255,255,255,.94)';
-    rrect(ctx, (width - tw3) / 2, height - 46, tw3, 32, 16);
+    roundedRect(ctx, (width - tw3) / 2, height - 46, tw3, 32, 16);
     ctx.fill();
     ctx.fillStyle = '#2A1A0C';
     ctx.textAlign = 'center';

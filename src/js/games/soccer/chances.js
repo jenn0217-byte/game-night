@@ -19,8 +19,8 @@ Z.nextChance = function (state) {
   state.ch = Object.assign({}, chance);
   state.min = chance.min;
   this.place(state);
-  const nmT = chance.t ? state.M.op.name : state.M.my.name,
-    teamName = String(nmT).toUpperCase();
+  const chanceTeamName = chance.t ? state.M.op.name : state.M.my.name,
+    teamName = String(chanceTeamName).toUpperCase();
   if (state.ci === state.list.length && Math.abs(state.M.sc[0] - state.M.sc[1]) <= 1) {
     this.tick(
       state,

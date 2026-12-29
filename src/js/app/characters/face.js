@@ -1,7 +1,7 @@
 /* face */
-const FACE_N = ['Round', 'Oval', 'Heart', 'Square', 'Long', 'Chubby'];
+const FACE_NAMES = ['Round', 'Oval', 'Heart', 'Square', 'Long', 'Chubby'];
 function face(p, skin) {
-  skin = GR('skin', skin);
+  skin = gradientFill('skin', skin);
   const t = `transform="translate(100 112) scale(${p.fw} 1) translate(-100 -112)"`;
   let front;
   switch (p.face) {
@@ -26,8 +26,8 @@ function face(p, skin) {
   }
   return `<g ${t}>${front}</g>`;
 }
-const earX = parts => [62, 56, 62, 60, 56, 66][parts.face] * parts.fw;
-const PAINT_N = ['None', 'Heart', 'Star', 'Hearts', 'Whiskers', 'Rainbow'];
+const earSide = parts => [62, 56, 62, 60, 56, 66][parts.face] * parts.fw;
+const PAINT_NAMES = ['None', 'Heart', 'Star', 'Hearts', 'Whiskers', 'Rainbow'];
 function paint(p) {
   switch (p.paint) {
     case 1:
@@ -55,9 +55,9 @@ function paint(p) {
 }
 
 /* eyes */
-const EYE_N = ['Dot', 'Big', 'Lashes', 'Sleepy', 'Smiley', 'Wide', 'Cat eye', 'Sparkle'];
+const EYE_NAMES = ['Dot', 'Big', 'Lashes', 'Sleepy', 'Smiley', 'Wide', 'Cat eye', 'Sparkle'];
 function eye(parts, s, mood, skin) {
-  const c = EYEC[parts.ec],
+  const c = EYE_COLORS[parts.ec],
     lineColor = '#22182A';
   let eye = parts.eye;
   if (mood === 'cheer') eye = 4;
@@ -120,7 +120,7 @@ function eye(parts, s, mood, skin) {
     k = parts.es * 0.86;
   return `<g class="cheye"><g transform="translate(${x} ${y}) rotate(${s * parts.et}) scale(${s * k * (parts.ew || 1)} ${k})">${sh}${shape}</g></g>`;
 }
-const BROW_N = ['Thin', 'Thick', 'Arched', 'Straight', 'Bushy', 'Soft dots'];
+const BROW_NAMES = ['Thin', 'Thick', 'Arched', 'Straight', 'Bushy', 'Soft dots'];
 function brow(parts, s, mood, c) {
   const D = [
       'M-10 2 Q0 -3 10 1',
@@ -135,7 +135,7 @@ function brow(parts, s, mood, c) {
     dy = mood === 'cheer' || mood === 'shocked' ? -6 : mood === 'angry' ? 4 : 0;
   return `<g transform="translate(${100 + s * (parts.eg + (parts.bg || 0))} ${102 + parts.ey + parts.by + dy}) scale(${s * (parts.bs || 1)} ${parts.bs || 1}) rotate(${rot + (parts.bt || 0)})"><path d="${D}" stroke="${c}" stroke-width="${mood === 'angry' ? W + 1.5 : W}" fill="none" stroke-linecap="round"/></g>`;
 }
-const NOSE_N = ['Button', 'Line', 'Dots', 'None', 'Round', 'Pointy'];
+const NOSE_NAMES = ['Button', 'Line', 'Dots', 'None', 'Round', 'Pointy'];
 function nose(parts, skin) {
   const k = parts.ns,
     d = shade(skin, -0.22),
@@ -155,9 +155,9 @@ function nose(parts, skin) {
       return `<path transform="${t}" d="M0 -10 L6 4 L-3 4" stroke="${d}" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
 }
-const MOUTH_N = ['Smile', 'Grin', 'Open', 'Smirk', 'Small', 'Full lips', 'Tongue', 'Cat'];
+const MOUTH_NAMES = ['Smile', 'Grin', 'Open', 'Smirk', 'Small', 'Full lips', 'Tongue', 'Cat'];
 function mouth(parts, mood) {
-  const c = LIPC[parts.lc],
+  const c = LIP_COLORS[parts.lc],
     t = `translate(100 ${163 + parts.my}) scale(${parts.ms * (parts.mw || 1)} ${parts.ms})`;
   let m = { cheer: 2, pout: 8, angry: 9, cry: 10, shocked: 11, smug: 3, sleepy: 4 }[mood];
   if (m === undefined) m = parts.mouth;
@@ -178,7 +178,7 @@ function mouth(parts, mood) {
   ][m];
   return `<g transform="${t}">${g}</g>`;
 }
-const FH_N = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard'];
+const FACIAL_HAIR_NAMES = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard'];
 function facialHair(parts, c) {
   switch (parts.fh) {
     case 1:
@@ -192,10 +192,10 @@ function facialHair(parts, c) {
   }
   return '';
 }
-const GL_N = ['None', 'Round', 'Square', 'Heart shades', 'Cat eye', 'Big shades', 'Star shades'];
+const GLASSES_NAMES = ['None', 'Round', 'Square', 'Heart shades', 'Cat eye', 'Big shades', 'Star shades'];
 function glasses(parts) {
   if (!parts.gl) return '';
-  const frameColor = GLC[parts.gc],
+  const frameColor = GLASSES_COLORS[parts.gc],
     leftX = 100 - parts.eg,
     rightX = 100 + parts.eg,
     y = 124 + parts.ey,
@@ -234,7 +234,7 @@ function glasses(parts) {
     }
   }
 }
-const EAR_N = ['None', 'Studs', 'Hoops', 'Dangles'];
+const EARRING_NAMES = ['None', 'Studs', 'Hoops', 'Dangles'];
 function earrings(parts, ex) {
   const xs = [100 - ex, 100 + ex];
   switch (parts.ear) {
@@ -252,7 +252,7 @@ function earrings(parts, ex) {
   }
   return '';
 }
-const HAT_N = [
+const HAT_NAMES = [
   'None',
   'Beanie',
   'Cap',
@@ -287,7 +287,7 @@ function isLockedLook(chips, i, preview) {
 function hat(parts) {
   if (!parts.hat) return '';
   const hatColor = CLOTH[parts.hatc],
-    fill = GR('hair', hatColor),
+    fill = gradientFill('hair', hatColor),
     dark = shade(hatColor, -0.2),
     light = shade(hatColor, 0.25);
   switch (parts.hat) {
@@ -334,7 +334,7 @@ function hat(parts) {
     case 14:
       return `<path d="M62 60 L68 40 L82 50 L100 24 L118 50 L132 40 L138 60 Q100 52 62 60Z" fill="#EEF1F8" stroke="#A8B0C4" stroke-width="2" stroke-linejoin="round"/><path d="M100 30 Q106 40 100 48 Q94 40 100 30Z" fill="${hatColor}"/><circle cx="74" cy="51" r="3.8" fill="#7FC8FF"/><circle cx="126" cy="51" r="3.8" fill="#7FC8FF"/><circle cx="100" cy="24" r="3.4" fill="#fff"/><path d="M146 30 l2 -6 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2Z" fill="#FFE27A"/>`;
     case 15: {
-      const ex = earX(parts);
+      const ex = earSide(parts);
       return `<path d="M${100 - ex - 2} 112 Q${100 - ex - 4} 22 100 22 Q${100 + ex + 4} 22 ${100 + ex + 2} 112" stroke="${dark}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${100 - ex + 8} 60 Q100 24 ${100 + ex - 8} 60" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="${100 - ex - 16}" y="98" width="26" height="44" rx="12" fill="${fill}"/><rect x="${100 + ex - 10}" y="98" width="26" height="44" rx="12" fill="${fill}"/><rect x="${100 - ex - 11}" y="106" width="9" height="28" rx="4.5" fill="${light}"/><rect x="${100 + ex + 2}" y="106" width="9" height="28" rx="4.5" fill="${light}"/>`;
     }
     case 16:
@@ -350,12 +350,12 @@ function hat(parts) {
 
 function head(parts, mood, part) {
   const skin = SKIN[parts.skin],
-    hairColor = HAIRC[parts.hc],
-    ex = earX(parts),
+    hairColor = HAIR_COLORS[parts.hc],
+    ex = earSide(parts),
     fl = parts.flip ? 'transform="translate(200 0) scale(-1 1)"' : '';
   const back = `<g ${fl}>${hairBack(parts, hairColor)}</g>`;
   if (part === 'back') return back;
-  const bl = BLUSHC[parts.blc],
+  const bl = BLUSH_COLORS[parts.blc],
     blush =
       parts.blush || mood === 'cheer' || mood === 'cry'
         ? `<ellipse cx="${100 - parts.eg - 8}" cy="148" rx="11" ry="6.5" fill="${bl}" opacity=".42"/><ellipse cx="${100 + parts.eg + 8}" cy="148" rx="11" ry="6.5" fill="${bl}" opacity=".42"/>`
@@ -376,7 +376,7 @@ function head(parts, mood, part) {
   const dimp = parts.dimp
     ? `<path d="M${100 - 26 * parts.ms} ${162 + parts.my} q-3 3 0 6 M${100 + 26 * parts.ms} ${162 + parts.my} q3 3 0 6" stroke="${shade(skin, -0.25)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
     : '';
-  const ears = `<circle cx="${100 - ex}" cy="120" r="12" fill="${GR('skin', skin)}"/><circle cx="${100 + ex}" cy="120" r="12" fill="${GR('skin', skin)}"/><circle cx="${100 - ex}" cy="120" r="6" fill="${shade(skin, -0.12)}"/><circle cx="${100 + ex}" cy="120" r="6" fill="${shade(skin, -0.12)}"/>`;
+  const ears = `<circle cx="${100 - ex}" cy="120" r="12" fill="${gradientFill('skin', skin)}"/><circle cx="${100 + ex}" cy="120" r="12" fill="${gradientFill('skin', skin)}"/><circle cx="${100 - ex}" cy="120" r="6" fill="${shade(skin, -0.12)}"/><circle cx="${100 + ex}" cy="120" r="6" fill="${shade(skin, -0.12)}"/>`;
   const nring = parts.nring
     ? `<circle cx="${106 * 1}" cy="${146 + parts.ny}" r="3.4" fill="none" stroke="#C9C9D2" stroke-width="1.6"/>`
     : '';
@@ -392,5 +392,5 @@ function head(parts, mood, part) {
     fx = `<text x="150" y="62" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#7064E0">z</text><text x="162" y="44" font-family="Fredoka,sans-serif" font-weight="700" font-size="24" fill="#7064E0">Z</text>`;
   if (mood === 'smug') fx = `<path d="M154 70 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4Z" fill="#FFC93C"/>`;
   const fhc = shade(hairColor, -0.1);
-  return `${part === 'front' ? '' : back}${ears}${earrings(parts, ex)}${face(parts, skin)}${flush}${blush}${fr}${mole}${dimp}${paint(parts)}${facialHair(parts, fhc)}${eye(parts, -1, mood, skin)}${eye(parts, 1, mood, skin)}${brow(parts, -1, mood, parts.bc < 0 ? shade(hairColor, -0.15) : HAIRC[parts.bc])}${brow(parts, 1, mood, parts.bc < 0 ? shade(hairColor, -0.15) : HAIRC[parts.bc])}${nose(parts, skin)}${nring}${mouth(parts, mood)}${parts.gl ? `<g transform="translate(0 ${parts.gy || 0}) translate(100 ${124 + parts.ey}) scale(${parts.gs || 1}) translate(-100 ${-124 - parts.ey})">${glasses(parts)}</g>` : ''}<g ${fl}>${hairFront(parts, hairColor)}</g>${hairAcc(parts)}${hat(parts)}${fx}`;
+  return `${part === 'front' ? '' : back}${ears}${earrings(parts, ex)}${face(parts, skin)}${flush}${blush}${fr}${mole}${dimp}${paint(parts)}${facialHair(parts, fhc)}${eye(parts, -1, mood, skin)}${eye(parts, 1, mood, skin)}${brow(parts, -1, mood, parts.bc < 0 ? shade(hairColor, -0.15) : HAIR_COLORS[parts.bc])}${brow(parts, 1, mood, parts.bc < 0 ? shade(hairColor, -0.15) : HAIR_COLORS[parts.bc])}${nose(parts, skin)}${nring}${mouth(parts, mood)}${parts.gl ? `<g transform="translate(0 ${parts.gy || 0}) translate(100 ${124 + parts.ey}) scale(${parts.gs || 1}) translate(-100 ${-124 - parts.ey})">${glasses(parts)}</g>` : ''}<g ${fl}>${hairFront(parts, hairColor)}</g>${hairClipArt(parts)}${hat(parts)}${fx}`;
 }

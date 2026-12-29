@@ -1,7 +1,7 @@
 /* art: chunky shaded kids in parkas, drawn once per colour and pose and reused (facing left; mirrored when they face right) */
-const SF_SKIN = ['#FCE6D6', '#F2C4A6', '#D99A78'],
-  SF_BOOT = '#3E3383';
-function sfBall3(ctx, x, y, r, col, lt, dk) {
+const SNOWBALL_SKIN = ['#FCE6D6', '#F2C4A6', '#D99A78'],
+  SNOWBALL_BOOT = '#3E3383';
+function snowballBall3(ctx, x, y, r, col, lt, dk) {
   const gradient = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r * 1.05);
   gradient.addColorStop(0, lt);
   gradient.addColorStop(0.5, col);
@@ -9,10 +9,10 @@ function sfBall3(ctx, x, y, r, col, lt, dk) {
   ctx.fillStyle = gradient;
   return gradient;
 }
-function sfKidArt0(ctx, col, pose, back) {
-  const light = sfShade(col, 0.5),
-    dark = sfShade(col, -0.42),
-    middle = sfShade(col, -0.15);
+function snowballKidArt0(ctx, col, pose, back) {
+  const light = snowballShade(col, 0.5),
+    dark = snowballShade(col, -0.42),
+    middle = snowballShade(col, -0.15);
   const ellipse = (x, y, rx, ry, f, rot) => {
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, rot || 0, 0, 7);
@@ -20,7 +20,7 @@ function sfKidArt0(ctx, col, pose, back) {
     ctx.fill();
   };
   const ball = (x, y, r, a, b, d) => {
-    sfBall3(ctx, x, y, r, a, b, d);
+    snowballBall3(ctx, x, y, r, a, b, d);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, 7);
     ctx.fill();
@@ -32,11 +32,11 @@ function sfKidArt0(ctx, col, pose, back) {
     gradient.addColorStop(0.6, col);
     gradient.addColorStop(1, dark);
     ellipse(1, -3.6, 9.2, 4.6, gradient);
-    ellipse(10.6, -5.6, 2.6, 2, SF_BOOT);
-    ellipse(11.4, -2.2, 2.6, 2, sfShade(SF_BOOT, -0.3));
+    ellipse(10.6, -5.6, 2.6, 2, SNOWBALL_BOOT);
+    ellipse(11.4, -2.2, 2.6, 2, snowballShade(SNOWBALL_BOOT, -0.3));
     const hg = ctx.createRadialGradient(-11, -6, 0.5, -10, -4, 5.4);
-    hg.addColorStop(0, SF_SKIN[0]);
-    hg.addColorStop(1, SF_SKIN[2]);
+    hg.addColorStop(0, SNOWBALL_SKIN[0]);
+    hg.addColorStop(1, SNOWBALL_SKIN[2]);
     ellipse(-10, -4.2, 5, 4.4, hg);
     ctx.strokeStyle = '#5A3A2A';
     ctx.lineWidth = 0.55;
@@ -67,10 +67,10 @@ function sfKidArt0(ctx, col, pose, back) {
   const snowball = (x, y, r) => ball(x, y, r, '#FFFFFF', '#EEF2F7', '#AEB9C8');
   if (back) {
     /* seen from behind: round hood, white pompom, one white mitten out to the side */
-    ellipse(3.2 + walk * 1.4, -1.7 - (walk > 0 ? 1 : 0), 3.5, 2.2, sfShade(SF_BOOT, -0.25));
-    ellipse(-2.6 - walk * 1.4, -1.6 - (walk < 0 ? 1 : 0), 3.6, 2.3, SF_BOOT);
+    ellipse(3.2 + walk * 1.4, -1.7 - (walk > 0 ? 1 : 0), 3.5, 2.2, snowballShade(SNOWBALL_BOOT, -0.25));
+    ellipse(-2.6 - walk * 1.4, -1.6 - (walk < 0 ? 1 : 0), 3.6, 2.3, SNOWBALL_BOOT);
     const gradient = ctx.createRadialGradient(-3.4, -17 + bob, 1, 0, -12 + bob, 12.5);
-    gradient.addColorStop(0, sfShade(col, 0.25));
+    gradient.addColorStop(0, snowballShade(col, 0.25));
     gradient.addColorStop(0.48, middle);
     gradient.addColorStop(1, dark);
     ellipse(0, -11.8 + bob, 8.7, 9.1, gradient);
@@ -87,7 +87,7 @@ function sfKidArt0(ctx, col, pose, back) {
       ctx.stroke();
       snowball(8 - walk * 0.6, -9.2 + bob, 2.3);
     }
-    ellipse(-8, -22.6 + bob, 1.1, 1.6, SF_SKIN[1]);
+    ellipse(-8, -22.6 + bob, 1.1, 1.6, SNOWBALL_SKIN[1]);
     ctx.globalAlpha = 0.35;
     ellipse(0, -16.6 + bob, 6.2, 1.6, dark);
     ctx.globalAlpha = 1;
@@ -110,7 +110,7 @@ function sfKidArt0(ctx, col, pose, back) {
       ctx.lineTo(7, -28.4 + bob);
       ctx.stroke();
       snowball(7.4, -30.2 + bob, 2.3);
-      sfBall3(ctx, 8.2, -33.4 + bob, 2.7, '#fff', '#fff', '#B8C9DA');
+      snowballBall3(ctx, 8.2, -33.4 + bob, 2.7, '#fff', '#fff', '#B8C9DA');
       ctx.beginPath();
       ctx.arc(8.2, -33.4 + bob, 2.7, 0, 7);
       ctx.fill();
@@ -141,8 +141,8 @@ function sfKidArt0(ctx, col, pose, back) {
     return;
   }
   // boots
-  ellipse(3.2 + walk * 1.4, -1.7 - (walk > 0 ? 1 : 0), 3.5, 2.2, sfShade(SF_BOOT, -0.25));
-  ellipse(-2.6 - walk * 1.4, -1.6 - (walk < 0 ? 1 : 0), 3.6, 2.3, SF_BOOT);
+  ellipse(3.2 + walk * 1.4, -1.7 - (walk > 0 ? 1 : 0), 3.5, 2.2, snowballShade(SNOWBALL_BOOT, -0.25));
+  ellipse(-2.6 - walk * 1.4, -1.6 - (walk < 0 ? 1 : 0), 3.6, 2.3, SNOWBALL_BOOT);
   ellipse(-3.4 - walk * 1.4, -2.4 - (walk < 0 ? 1 : 0), 1.6, 0.7, 'rgba(255,255,255,.22)');
   // back arm
   if (pose === 'ch') {
@@ -154,7 +154,7 @@ function sfKidArt0(ctx, col, pose, back) {
     ctx.lineTo(7.2, -27.5 + bob);
     ctx.stroke();
     snowball(7.6, -29.4 + bob, 2.3);
-    sfBall3(ctx, 8.6, -32.6 + bob, 2.7, '#fff', '#fff', '#B8C9DA');
+    snowballBall3(ctx, 8.6, -32.6 + bob, 2.7, '#fff', '#fff', '#B8C9DA');
     ctx.beginPath();
     ctx.arc(8.6, -32.6 + bob, 2.7, 0, 7);
     ctx.fill();
@@ -170,9 +170,9 @@ function sfKidArt0(ctx, col, pose, back) {
   ctx.globalAlpha = 1;
   // head + brimmed cap
   const fg = ctx.createRadialGradient(-4.4, -24.6 + bob, 0.6, -1, -22.6 + bob, 8.4);
-  fg.addColorStop(0, SF_SKIN[0]);
-  fg.addColorStop(0.7, SF_SKIN[1]);
-  fg.addColorStop(1, SF_SKIN[2]);
+  fg.addColorStop(0, SNOWBALL_SKIN[0]);
+  fg.addColorStop(0.7, SNOWBALL_SKIN[1]);
+  fg.addColorStop(1, SNOWBALL_SKIN[2]);
   ellipse(-0.6, -22.8 + bob, 7.4, 7.2, fg);
   if (pose === 'hit') {
     ctx.strokeStyle = '#2A1B14';
@@ -253,7 +253,7 @@ function sfKidArt0(ctx, col, pose, back) {
   }
   ctx.restore();
 }
-function sfSpriteOld(col, pose, back) {
+function snowballKidDrawn(col, pose, back) {
   const state = SnowballState,
     key = col + pose + (back ? 'b' : 'f');
   let sp = state.cache[key];
@@ -265,11 +265,11 @@ function sfSpriteOld(col, pose, back) {
   const ctx = canvas.getContext('2d');
   ctx.scale(ppl, ppl);
   ctx.translate(23, 38);
-  sfKidArt(ctx, col, pose, back);
+  snowballKidArt(ctx, col, pose, back);
   state.cache[key] = canvas;
   return canvas;
 }
-function sfFortSprite0(fort, cx, cy) {
+function snowballFortSprite0(fort, cx, cy) {
   const state = SnowballState,
     kk = 'fort' + cx;
   let sp = state.cache[kk];
@@ -333,16 +333,16 @@ function sfFortSprite0(fort, cx, cy) {
   state.cache[kk] = canvas;
   return canvas;
 }
-function sfKidPose(K, THREE) {
+function snowballKidPose(K, THREE) {
   if (K.down) return 'dn';
-  if (THREE - K.hitT < SF.STUN * 1000) return 'hit';
+  if (THREE - K.hitT < SNOWBALL_FIELD.STUN * 1000) return 'hit';
   if (K.chg) return 'ch';
   if (THREE - K.throwT < 260) return 'th';
   if (K.moving) return Math.floor(K.walk * 6.5) % 2 ? 'w1' : 'w2';
   return 'st';
 }
 /* the snowfield: soft blue shading toward the edges, wind-blown drifts, snow grain and sparkle (drawn once per size) */
-const SF_DECO = [
+const SNOWBALL_DECO = [
   ['tree', 136, 11, 1],
   ['tree', 150, 15, 1.15],
   ['tree', 124, 8, 0.8],
@@ -352,11 +352,11 @@ const SF_DECO = [
   ['man', 27, 80, 1],
   ['bush', 9, 74, 0.9],
 ];
-function sfRand(n) {
+function snowballRandom(n) {
   let x = Math.sin(n * 127.1) * 43758.5453;
   return x - Math.floor(x);
 }
-function sfBg0() {
+function snowballBackgroundBase() {
   const state = SnowballState,
     key = 'bg' + state.cv.width + 'x' + state.cv.height + (state.rot ? 'r' : '');
   if (state.cache[key]) return state.cache[key];
@@ -366,14 +366,14 @@ function sfBg0() {
   const ctx = canvas.getContext('2d'),
     landWidth = state.Lw,
     landHeight = state.Lh;
-  sfLand(ctx, 1, 0, 0);
+  snowballLand(ctx, 1, 0, 0);
   const base = ctx.createLinearGradient(0, 0, 0, landHeight);
   base.addColorStop(0, '#EEF4FB');
   base.addColorStop(0.35, '#FBFDFF');
   base.addColorStop(1, '#F3F8FD');
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, landWidth, landHeight);
-  sfLand(ctx, state.sc, state.ox, state.oy);
+  snowballLand(ctx, state.sc, state.ox, state.oy);
   /* drifts: long soft mounds lit from the upper left */
   [
     [30, 20, 26, 5, -0.25],
@@ -407,23 +407,23 @@ function sfBg0() {
   });
   /* grain: thousands of tiny blue-grey flecks and dimples */
   for (let i = 0; i < 1600; i++) {
-    const x = sfRand(i) * SF.W,
-      y = sfRand(i + 9e3) * SF.H,
-      r = 0.12 + sfRand(i + 5e3) * 0.32;
-    ctx.fillStyle = `rgba(${(120 + sfRand(i + 7) * 40) | 0},${(150 + sfRand(i + 8) * 40) | 0},205,${0.05 + sfRand(i + 3e3) * 0.11})`;
+    const x = snowballRandom(i) * SNOWBALL_FIELD.W,
+      y = snowballRandom(i + 9e3) * SNOWBALL_FIELD.H,
+      r = 0.12 + snowballRandom(i + 5e3) * 0.32;
+    ctx.fillStyle = `rgba(${(120 + snowballRandom(i + 7) * 40) | 0},${(150 + snowballRandom(i + 8) * 40) | 0},205,${0.05 + snowballRandom(i + 3e3) * 0.11})`;
     ctx.beginPath();
     ctx.ellipse(x, y, r * 1.6, r * 0.8, 0, 0, 7);
     ctx.fill();
   }
   for (let i = 0; i < 260; i++) {
-    const x = sfRand(i + 2e4) * SF.W,
-      y = sfRand(i + 3e4) * SF.H;
+    const x = snowballRandom(i + 2e4) * SNOWBALL_FIELD.W,
+      y = snowballRandom(i + 3e4) * SNOWBALL_FIELD.H;
     ctx.fillStyle = 'rgba(255,255,255,.95)';
     ctx.beginPath();
-    ctx.arc(x, y, 0.18 + sfRand(i + 4e4) * 0.2, 0, 7);
+    ctx.arc(x, y, 0.18 + snowballRandom(i + 4e4) * 0.2, 0, 7);
     ctx.fill();
   }
-  sfLand(ctx, 1, 0, 0);
+  snowballLand(ctx, 1, 0, 0);
   const gradient = ctx.createRadialGradient(
     landWidth * 0.52,
     landHeight * 0.52,
@@ -441,7 +441,7 @@ function sfBg0() {
   return canvas;
 }
 /* scenery in the quiet corners: snowy pines, a bush, a snowman */
-function sfDeco0(ctx, [k, x, y, s]) {
+function snowballDeco0(ctx, [k, x, y, s]) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
@@ -555,17 +555,17 @@ function sfDeco0(ctx, [k, x, y, s]) {
   ctx.restore();
 }
 /* light snowfall in front of everything */
-function sfSnowfall(ctx, THREE) {
+function snowballSnowfall(ctx, THREE) {
   const state = SnowballState;
   if (!state.flakes)
     state.flakes = Array.from({ length: 70 }, (_, i) => [
-      sfRand(i + 5e4),
-      sfRand(i + 6e4),
-      0.4 + sfRand(i + 7e4) * 0.8,
-      0.15 + sfRand(i + 8e4) * 0.28,
-      sfRand(i + 9e4) * 6.28,
+      snowballRandom(i + 5e4),
+      snowballRandom(i + 6e4),
+      0.4 + snowballRandom(i + 7e4) * 0.8,
+      0.15 + snowballRandom(i + 8e4) * 0.28,
+      snowballRandom(i + 9e4) * 6.28,
     ]);
-  sfLand(ctx, 1, 0, 0);
+  snowballLand(ctx, 1, 0, 0);
   ctx.fillStyle = 'rgba(255,255,255,.9)';
   const t = THREE / 1000;
   for (const flake of state.flakes) {
@@ -577,10 +577,10 @@ function sfSnowfall(ctx, THREE) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-  sfLand(ctx, state.sc, state.ox, state.oy);
+  snowballLand(ctx, state.sc, state.ox, state.oy);
 }
 /* tips show the first few times only: throw first, then walking */
-function sfCoach(done) {
+function snowballCoach(done) {
   let v = +Saved.get('gn-snow-tips') || 0;
   if (done) {
     const n = done === 'throw' ? Math.max(v, 1) : v >= 1 ? 2 : v;
@@ -592,7 +592,7 @@ function sfCoach(done) {
   return v === 0 ? 'throw' : v === 1 ? 'walk' : '';
 }
 /* a wrapped present that bobs on the snow, with what is inside shown above it */
-function sfGift(ctx, gift, THREE) {
+function snowballGift(ctx, gift, THREE) {
   const bob = Math.sin(THREE / 260 + gift.x) * 0.35,
     x = gift.x,
     y = gift.y;
@@ -606,11 +606,11 @@ function sfGift(ctx, gift, THREE) {
   ctx.fill();
   const col = { big: '#2F7FE0', triple: '#FF7A1F', cocoa: '#D7263D' }[gift.k],
     gradient = ctx.createLinearGradient(x - 1.8, 0, x + 1.8, 0);
-  gradient.addColorStop(0, sfShade(col, 0.25));
-  gradient.addColorStop(1, sfShade(col, -0.25));
+  gradient.addColorStop(0, snowballShade(col, 0.25));
+  gradient.addColorStop(1, snowballShade(col, -0.25));
   ctx.fillStyle = gradient;
   ctx.fillRect(x - 1.8, y - 3.2 + bob, 3.6, 3.2);
-  ctx.fillStyle = sfShade(col, 0.35);
+  ctx.fillStyle = snowballShade(col, 0.35);
   ctx.fillRect(x - 2, y - 3.9 + bob, 4, 0.9);
   ctx.fillStyle = '#FFD23F';
   ctx.fillRect(x - 0.35, y - 3.9 + bob, 0.7, 3.9);

@@ -13,7 +13,7 @@ G.clue = {
   },
   title: 'Clue',
   blurb: 'The classic mansion mystery. Real rules, with the Witness as a third hand.',
-  busy: game => performance.now() < KQ_BUSY || !!kqScene(game) || !!kqAccU(game) || !!kqDealU(game),
+  busy: game => performance.now() < clueIsBusy || !!clueScene(game) || !!clueAccuseOpen(game) || !!clueDealOpen(game),
   modal() {
     const clue = ui.opt.clue;
     return `<h2>New game of Clue</h2>
@@ -41,7 +41,7 @@ G.clue = {
       ],
       String(clue.chm == null ? '1' : clue.chm),
     )}</div>
-    <div class="panel" style="gap:8px"><h3>Real rules</h3><p class="sub" style="margin:0">You each pick a suspect. The 18 cards are dealt three ways: 6 to you, 6 to ${nm(other(me || 'p1'))}, and 6 to the Witness. Roll and walk the halls, step into a room and suggest who did it and with what. ${nm(other(me || 'p1'))} shows you a card in secret, and if ${nm(other(me || 'p1'))} can’t, the Witness does. Accuse from inside a room when you’re sure. A wrong accusation puts you out.</p></div>
+    <div class="panel" style="gap:8px"><h3>Real rules</h3><p class="sub" style="margin:0">You each pick a suspect. The 18 cards are dealt three ways: 6 to you, 6 to ${nameHtml(other(me || 'p1'))}, and 6 to the Witness. Roll and walk the halls, step into a room and suggest who did it and with what. ${nameHtml(other(me || 'p1'))} shows you a card in secret, and if ${nameHtml(other(me || 'p1'))} can’t, the Witness does. Accuse from inside a room when you’re sure. A wrong accusation puts you out.</p></div>
     ${startRow('clue')}`;
   },
   async start(theme, dice) {
@@ -100,13 +100,13 @@ G.clue = {
       l = (game.log || [])[0];
     if (game.status === 'done')
       return game.winner ? (game.winner === me ? 'You solved it' : `${o} solved it`) : 'Nobody solved it';
-    const a = kqAccU(game);
+    const a = clueAccuseOpen(game);
     if (a && a.by !== me) return `${o} made an accusation`;
     if (game.pending)
       return game.pending.by === me ? `Waiting for ${o} to show a card` : `${o} asked you to show a card`;
     if (clueUnseen(game)) return l && l.from === 'witness' ? 'The Witness showed you a card' : `${o} showed you a card`;
     if (isOut(game, me)) return `You’re out · ${o} is still playing`;
-    if (l) return kqResult(game, l).replace(/<[^>]+>/g, '');
+    if (l) return clueResult(game, l).replace(/<[^>]+>/g, '');
     return `${CLUE_THEMES[game.theme]?.label || ''} · turn ${(game.turns || 0) + 1}`;
   },
   viewCase(game) {
@@ -115,10 +115,10 @@ G.clue = {
     const opp = other(me),
       k = clueKnown(game, me),
       notes = (game.notes && game.notes[me]) || {},
-      pick = ui.g.pick || (ui.g.pick = kqPickLoad(game));
+      pick = ui.g.pick || (ui.g.pick = loadCluePicks(game));
     const setup = game.status === 'setup',
-      iOut = isOut(game, me),
-      myTurn = game.status === 'active' && !game.pending && game.turn === me && !iOut,
+      amOut = isOut(game, me),
+      myTurn = game.status === 'active' && !game.pending && game.turn === me && !amOut,
       spot = pawnPos(game, me) || 'x0_0';
     const blocked = new Set(Object.values(game.tok).filter(v => v[0] === 'x' && v !== spot));
     const reach = myTurn && game.phase === 'move' && !ui.g.acc ? clueReach(spot, game.roll, blocked) : null;
@@ -128,66 +128,66 @@ G.clue = {
       bot = '',
       sheet = '';
     const mine = myPawn(game, me),
-      mySub = mine ? esc(shortN(game.cats.s[+mine.slice(1)])) : '',
+      mySub = mine ? esc(suspectShortName(game.cats.s[+mine.slice(1)])) : '',
       pawn = myPawn(game, opp),
-      oppSub = pawn ? esc(shortN(game.cats.s[+pawn.slice(1)])) : '';
-    const scene = kqScene(game),
-      acc = kqAccU(game),
+      opponentLine = pawn ? esc(suspectShortName(game.cats.s[+pawn.slice(1)])) : '';
+    const scene = clueScene(game),
+      acc = clueAccuseOpen(game),
       late = '';
-    if (acc) kqAccArm(game, acc);
-    const accH = !!acc;
+    if (acc) clueAccuseArm(game, acc);
+    const accuseSheet = !!acc;
     if (setup) {
       const taken = game.who[opp];
       if (game.who[me]) {
-        pill = `Waiting for ${nm(opp)} to pick`;
+        pill = `Waiting for ${nameHtml(opp)} to pick`;
         bot = `<div class="gp-bot"></div>`;
       } else {
         pill = 'Pick your suspect';
         bot = '<div class="gp-bot"></div>';
-        sheet = `<div class="gp-sheet csheet kqsh"><h3>Who are you this game?</h3><p class="sub">${taken ? `${nm(opp)} is ${cn(game, taken)}. ` : ''}${cn(game, 's0')} always goes first.</p><div class="cprow big">${game.cats.s
+        sheet = `<div class="gp-sheet csheet kqsh"><h3>Who are you this game?</h3><p class="sub">${taken ? `${nameHtml(opp)} is ${cn(game, taken)}. ` : ''}${cn(game, 's0')} always goes first.</p><div class="cprow big">${game.cats.s
           .map((n, i) => {
             const t = taken === 's' + i;
-            return `<button class="cpk2 kqs kqpk${t ? ' dim' : ''}" data-act="clue-pickpawn" data-s="s${i}" ${t ? 'aria-disabled="true"' : ''} aria-label="${esc(n)}${t ? ', taken' : ''}"><i>${(game.theme || 'manor') === 'manor' && (window.GameArt || {})['cs_' + i] ? `<span class="kqpor" style="--c:${SUS_COL[i]}"><img src="${GameArt['cs_' + i]}" alt="" draggable="false"></span>` : kqPawn(SUS_COL[i])}</i><small>${esc(shortN(n))}</small>${t ? `<em>${nm(opp)}</em>` : ''}</button>`;
+            return `<button class="cpk2 kqs kqpk${t ? ' dim' : ''}" data-act="clue-pickpawn" data-s="s${i}" ${t ? 'aria-disabled="true"' : ''} aria-label="${esc(n)}${t ? ', taken' : ''}"><i>${(game.theme || 'manor') === 'manor' && (window.GameArt || {})['cs_' + i] ? `<span class="kqpor" style="--c:${SUS_COL[i]}"><img src="${GameArt['cs_' + i]}" alt="" draggable="false"></span>` : cluePawn(SUS_COL[i])}</i><small>${esc(suspectShortName(n))}</small>${t ? `<em>${nameHtml(opp)}</em>` : ''}</button>`;
           })
           .join('')}</div></div>`;
-        sheet = kqPkWrap(game, sheet);
-        if (KQ_SWAPID === game.id && kqStage('pk|' + game.id, 1) < 1) sheet = '';
+        sheet = cluePickingWrap(game, sheet);
+        if (clueSwapGame === game.id && clueStageAt('pk|' + game.id, 1) < 1) sheet = '';
       }
     } else if (game.status === 'done') {
       pill = game.winner
         ? game.winner === me
           ? '<b>You won!</b> You cracked the case'
-          : `<b>${esc(nameOf(game.winner))} won!</b> ${nm(game.winner)} cracked the case`
+          : `<b>${esc(nameOf(game.winner))} won!</b> ${nameHtml(game.winner)} cracked the case`
         : '<b>Case unsolved</b> Nobody solved it';
       bot = `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="clue-case">See the case file</button><button class="gp-x" data-act="clue-again">Play again</button></div></div>`;
       if (ui.g.caseOpen)
-        sheet = `<div class="gp-sheet csheet kqsh kqcase"><div class="kqcfh"><h3>The case file</h3><button class="kqx" data-act="clue-casex" aria-label="Close">✕</button></div><div class="cardset${ui.g.caseShown ? '' : ' flipin'}">${[game.sol.s, game.sol.w, game.sol.r].map((c, j) => `<span class="cflip" style="--d:${0.4 + j * 0.5}s"><span class="cback"><b>?</b></span>${cardHtml(game, c)}</span>`).join('')}</div><p class="sub kqcase">${kqLine(game, [game.sol.s, game.sol.w, game.sol.r])}.</p>${(
+        sheet = `<div class="gp-sheet csheet kqsh kqcase"><div class="kqcfh"><h3>The case file</h3><button class="kqx" data-act="clue-casex" aria-label="Close">✕</button></div><div class="cardset${ui.g.caseShown ? '' : ' flipin'}">${[game.sol.s, game.sol.w, game.sol.r].map((c, j) => `<span class="cflip" style="--d:${0.4 + j * 0.5}s"><span class="cback"><b>?</b></span>${cardHtml(game, c)}</span>`).join('')}</div><p class="sub kqcase">${clueLine(game, [game.sol.s, game.sol.w, game.sol.r])}.</p>${(
           game.accs || []
         )
           .filter(a => !a.correct)
-          .map(a => `<p class="sub">${a.by === me ? 'You' : nm(a.by)} guessed ${kqLine(game, a.ask)}.</p>`)
+          .map(a => `<p class="sub">${a.by === me ? 'You' : nameHtml(a.by)} guessed ${clueLine(game, a.ask)}.</p>`)
           .join(
             '',
           )}<div class="row"><button class="btn" data-act="clue-again">Play again</button><button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
     } else if (game.pending) {
-      const ask = kqLine(game, game.pending.ask);
+      const ask = clueLine(game, game.pending.ask);
       if (game.pending.by === me) {
-        pill = `${nm(opp)} is checking their cards`;
+        pill = `${nameHtml(opp)} is checking their cards`;
         bot = `<div class="gp-bot"><div class="cwait kq-check">You suggested ${ask}<span class="kq-dots"><i></i><i></i><i></i></span></div></div>`;
       } else {
         const mineC = game.pending.ask.filter(c => game.hands[me].includes(c));
-        pill = `Show ${nm(game.pending.by)} a card`;
+        pill = `Show ${nameHtml(game.pending.by)} a card`;
         bot = `<div class="gp-bot"></div>`;
-        sheet = `<div class="gp-sheet csheet kqsh"${late}><h3>Show ${nm(game.pending.by)} one card</h3><p class="sub">“${ask}?” You have ${mineC.length === 1 ? 'one of these' : mineC.length + ' of these'}. Only ${nm(game.pending.by)} sees the card you pick.</p><div class="cardset">${mineC
+        sheet = `<div class="gp-sheet csheet kqsh"${late}><h3>Show ${nameHtml(game.pending.by)} one card</h3><p class="sub">“${ask}?” You have ${mineC.length === 1 ? 'one of these' : mineC.length + ' of these'}. Only ${nameHtml(game.pending.by)} sees the card you pick.</p><div class="cardset">${mineC
           .map(c => {
             const before = (game.log || []).some(e => e.from === me && e.card === c);
             return `<button class="cardbtn${before ? ' kqbefore' : ''}" data-act="clue-show" data-c="${c}">${cardHtml(game, c)}${before ? '<em>Shown before</em>' : ''}</button>`;
           })
           .join('')}</div></div>`;
       }
-    } else if (iOut) {
-      pill = `You’re out. ${nm(opp)} keeps going`;
-      bot = `<div class="gp-bot"><div class="cwait">You still show cards when ${nm(opp)} suggests</div></div>`;
+    } else if (amOut) {
+      pill = `You’re out. ${nameHtml(opp)} keeps going`;
+      bot = `<div class="gp-bot"><div class="cwait">You still show cards when ${nameHtml(opp)} suggests</div></div>`;
     } else if (myTurn && ui.g.acc) {
       const A = ui.g.acc,
         ready = A.s && A.w && A.r;
@@ -202,7 +202,7 @@ G.clue = {
                 : '';
             })()}<p class="sub">You’ll open the envelope. If you’re wrong, you’re out of the game but still show cards.</p><div class="row"><button class="btn ghost" data-act="clue-accback">Back</button><button class="btn danger" data-act="clue-accgo">Open the envelope</button></div>`
           : `<p class="sub">Pick one of each. Cards you’ve seen have a ✓.</p>${(() => {
-              const sg = kqStage('as|' + game.id + '|' + (A._t || (A._t = Date.now())), 2);
+              const sg = clueStageAt('as|' + game.id + '|' + (A._t || (A._t = Date.now())), 2);
               return (
                 cluePickRow(game, 's', A.s, 'clue-accpick', k) +
                 (sg > 0 ? cluePickRow(game, 'w', A.w, 'clue-accpick', k) : '') +
@@ -220,12 +220,12 @@ G.clue = {
           : inRoom
             ? `In the ${cn(game, spot)}: ${canStay ? 'stay, roll or accuse' : 'roll or accuse'}`
             : isOut(game, opp)
-              ? `Your turn: roll (${nm(opp)} is out)`
+              ? `Your turn: roll (${nameHtml(opp)} is out)`
               : 'Your turn: roll';
       bot = `<div class="gp-bot kqbot n${1 + (ps != null) + !!canStay + inRoom}">${ps != null ? `<button class="gp-btn ghost" data-act="clue-passage">Passage</button>` : ''}${canStay ? '<button class="gp-btn ghost" data-act="clue-stay">Stay</button>' : ''}${inRoom ? '<button class="gp-btn ghost kqacc" data-act="clue-accuse">Accuse</button>' : ''}<button class="gp-btn croll" data-act="clue-roll">${clueDie(5, '', game.dice === 2 ? { dice: 2, rd: [5, 2] } : null)} Roll</button></div>`;
     } else if (myTurn && game.phase === 'move') {
       const any = reach && (reach.cells.size || reach.rooms.size);
-      const rolling = kqR0(game) < 780;
+      const rolling = lastRollKey(game) < 780;
       pill = rolling
         ? 'Rolling'
         : any
@@ -236,32 +236,32 @@ G.clue = {
       pill = `In the ${cn(game, spot)}: suggest`;
       bot = '<div class="gp-bot"></div>';
       sheet = `<div class="gp-sheet csheet kqsh"><h3>Suggest in the ${cn(game, spot)}</h3><p class="sub">Who did it, and with what? They’ll be moved in here.</p>${(() => {
-        const sg = kqStage('sg|' + game.id + '|' + (game.turns || 0) + '|' + spot, 3);
+        const sg = clueStageAt('sg|' + game.id + '|' + (game.turns || 0) + '|' + spot, 3);
         return (
           (sg > 1 ? cluePickRow(game, 's', pick.s, 'clue-pick', k) : '') +
           (sg > 2 ? cluePickRow(game, 'w', pick.w, 'clue-pick', k) : '')
         );
       })()}<div class="row">${game.moveFrom && game.moveFrom.pos ? '<button class="btn ghost cundo" data-act="clue-undo" aria-label="Undo move">↶</button>' : ''}<button class="btn ghost" data-act="clue-end">Skip</button><button class="btn cgo" data-act="clue-ask" ${pick.s && pick.w ? '' : 'aria-disabled="true"'}>Suggest</button></div><button class="link cacc" data-act="clue-accuse">Make an accusation instead</button></div>`;
-      if (kqStage('sg|' + game.id + '|' + (game.turns || 0) + '|' + spot, 3) < 1) sheet = '';
+      if (clueStageAt('sg|' + game.id + '|' + (game.turns || 0) + '|' + spot, 3) < 1) sheet = '';
     } else if (myTurn && game.phase === 'after') {
-      pill = latest && latest.by === me ? kqResult(game, latest).replace(/^[^.]* had none\. /, '') : 'Your turn';
+      pill = latest && latest.by === me ? clueResult(game, latest).replace(/^[^.]* had none\. /, '') : 'Your turn';
       bot = `<div class="gp-bot kqbot"><button class="gp-btn ghost kqacc" data-act="clue-accuse">Accuse</button><button class="gp-btn" data-act="clue-end">End turn</button></div>`;
     } else {
       pill = sent
         ? 'Sent'
         : latest && latest.by === opp && game.status === 'active'
-          ? kqResult(game, latest).replace(/^[^.]* had none\. /, '')
-          : `${nm(opp)}’s turn`;
+          ? clueResult(game, latest).replace(/^[^.]* had none\. /, '')
+          : `${nameHtml(opp)}’s turn`;
       bot = `<div class="gp-bot">${clueDie(1, 'dim', game.dice === 2 ? { dice: 2, rd: game.rd && game.rd.length ? game.rd : [1, 1] } : { rd: [game.roll && game.roll <= 6 ? game.roll : 1] })}</div>`;
     }
-    if (accH) {
-      pill = acc.by === me ? 'Opening the envelope' : `${nm(acc.by)} opens the envelope`;
+    if (accuseSheet) {
+      pill = acc.by === me ? 'Opening the envelope' : `${nameHtml(acc.by)} opens the envelope`;
       bot = '<div class="gp-bot"></div>';
     }
-    const deal = kqDealU(game);
+    const deal = clueDealOpen(game);
     if (scene || acc || deal) sheet = '';
     if (ui.g.help) sheet = clueHelp();
-    const pkx = kqPkHid(game, setup && !game.who[me] && !ui.g.help && !scene && !acc && !deal);
+    const pickingHidden = cluePickingHidden(game, setup && !game.who[me] && !ui.g.help && !scene && !acc && !deal);
     const hold = c =>
       (game.hands[me] || []).includes(c)
         ? me
@@ -280,9 +280,9 @@ G.clue = {
         if (game.v5 && !e.card) e.ask.forEach(c => L('w', c));
       } else if (game.v5 && !e.card) e.ask.forEach(c => L('w', c));
     });
-    const wMaybe = {};
+    const maybeWeapons = {};
     (game.log || []).forEach(e => {
-      if (e.by === opp && e.from === 'witness') e.ask.forEach(c => (wMaybe[c] = 1));
+      if (e.by === opp && e.from === 'witness') e.ask.forEach(c => (maybeWeapons[c] = 1));
     });
     const pad = `<div class="pad kqpad kqsimple"><div class="padtop"><span>Detective notes</span></div><div class="padhead"><span>Find the 3 cards hidden in the envelope. A crossed off card can't be in it. Your own cards and every card you are shown cross off by themselves. Tap a name to cross it off yourself. Tap it again to mark ✓ for your guess.</span></div>${[
       's',
@@ -305,7 +305,7 @@ G.clue = {
                 : h === 'w'
                   ? 'the Witness showed you'
                   : h
-                    ? nm(opp) + ' showed you'
+                    ? nameHtml(opp) + ' showed you'
                     : 'ruled out'
               : '';
             const cls = lead ? 'lead' : auto || note === 'x' ? 'out' : note === 'c' ? 'chk' : '';
@@ -320,39 +320,46 @@ G.clue = {
         .slice(0, 14)
         .map(
           e =>
-            `<li class="${e.by}">${e.by === me ? 'You' : nm(e.by)} suggested ${kqLine(game, e.ask)}. ${kqResult(game, e)}.</li>`,
+            `<li class="${e.by}">${e.by === me ? 'You' : nameHtml(e.by)} suggested ${clueLine(game, e.ask)}. ${clueResult(game, e)}.</li>`,
         )
         .join('') +
       (game.accs || [])
         .filter(a => !a.correct)
         .map(
           a =>
-            `<li class="${a.by} kqlacc">${a.by === me ? 'You' : nm(a.by)} accused ${kqLine(game, a.ask)}. Wrong.</li>`,
+            `<li class="${a.by} kqlacc">${a.by === me ? 'You' : nameHtml(a.by)} accused ${clueLine(game, a.ask)}. Wrong.</li>`,
         )
         .join('');
     ui.g._pad = pad;
     ui.g._log = log;
     const rev = !acc && !scene && !deal ? clueUnseen(game) : null;
     const reveal = rev
-      ? `<div class="creveal" data-act="clue-revok" data-at="${rev.at}"><div class="crv-in"><p>${rev.from === 'witness' ? 'The Witness shows you' : nm(rev.from) + ' shows you'}</p><span class="cflip one"><span class="cback"><b>?</b></span>${cardHtml(game, rev.card)}</span><p class="kqcap"><b>✓</b>Crossed off in your notes</p><small class="kqtapx">Tap anywhere to close</small></div></div>`
+      ? `<div class="creveal" data-act="clue-revok" data-at="${rev.at}"><div class="crv-in"><p>${rev.from === 'witness' ? 'The Witness shows you' : nameHtml(rev.from) + ' shows you'}</p><span class="cflip one"><span class="cback"><b>?</b></span>${cardHtml(game, rev.card)}</span><p class="kqcap"><b>✓</b>Crossed off in your notes</p><small class="kqtapx">Tap anywhere to close</small></div></div>`
       : '';
-    if (ui.g.cards && game.status !== 'setup' && !scene && !acc && !deal) sheet = kqCardsSheet(game, pad, log);
-    const over = acc ? kqAccHtml(game, acc) : deal ? kqDealHtml(game) : scene ? kqSceneHtml(game, scene) : reveal;
+    if (ui.g.cards && game.status !== 'setup' && !scene && !acc && !deal) sheet = clueCardsSheet(game, pad, log);
+    const over = acc
+      ? clueAccuseHtml(game, acc)
+      : deal
+        ? clueDealHtml(game)
+        : scene
+          ? clueSceneHtml(game, scene)
+          : reveal;
     if (ui.g.kqTip && Date.now() < ui.g.kqTip.u) pill = '<span class="kqtip">' + esc(ui.g.kqTip.m) + '</span>';
-    const top = `<div class="gp-top">${gpAv(me, 'You', mySub, accH ? acc.by === me : myTurn || (game.pending && game.pending.by !== me), mine ? kqAv(game, me, mine) : null)}<div class="gp-pill${accH ? '' : game.status === 'done' ? (game.winner === me ? ' kqwon' : ' kqlost') : (myTurn || (game.pending && game.pending.by !== me) || (setup && !game.who[me])) && !sent ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), isOut(game, opp) && !(accH && acc.by === opp) ? 'out' : oppSub, accH ? acc.by === opp : game.status === 'active' && !game.pending && game.turn === opp, pawn ? kqAv(game, opp, pawn) : null)}</div>`;
+    const top = `<div class="gp-top">${playerBadge(me, 'You', mySub, accuseSheet ? acc.by === me : myTurn || (game.pending && game.pending.by !== me), mine ? cluePlayerBadge(game, me, mine) : null)}<div class="gp-pill${accuseSheet ? '' : game.status === 'done' ? (game.winner === me ? ' kqwon' : ' kqlost') : (myTurn || (game.pending && game.pending.by !== me) || (setup && !game.who[me])) && !sent ? ' go' : ''}">${pill}</div>${playerBadge(opp, nameHtml(opp), isOut(game, opp) && !(accuseSheet && acc.by === opp) ? 'out' : opponentLine, accuseSheet ? acc.by === opp : game.status === 'active' && !game.pending && game.turn === opp, pawn ? cluePlayerBadge(game, opp, pawn) : null)}</div>`;
     const cap = '';
-    const kqV = `<div class="gp gp-clue kq">${top}<div class="gp-mid"><div class="cbw">${clueBoard(game, reach)}${clueTokens(accH ? { ...game, status: 'active', pending: null, turn: acc.by, out: { ...(game.out || {}), [acc.by]: 0 } } : game)}</div>${cap}</div>${bot}<button class="gp-c l kqcb" data-act="clue-cards" aria-label="Your cards and notes">${KQ_CARDS_ICO}</button><button class="gp-c r" data-act="clue-help" aria-label="How to play">?</button></div>${pkx}${sheet}${over}`;
-    const kqD = `${markedPiece('cardsp', `<div class="panel cardsp">${clueShownTo(game)}<span class="lbl">Your cards${mine ? ' · you are ' + cn(game, mine) : ''}</span><div class="cardset">${markedPiece('hand', (game.hands[me] || []).map(c => cardHtml(game, c)).join(''), 0, !ui.drawerOpen)}</div>${game.v5 ? '<p class="sub kqwnote"><b>The Witness</b> holds the extra 6 cards and shows one when ' + nm(other(me)) + ' can’t.</p>' : ''}</div>`, 1, !ui.drawerOpen)}${markedPiece('pad', pad, 1, !ui.drawerOpen)}${log ? markedPiece('logp', `<div class="panel logp"><h3>Case log</h3><ul class="log">${log}</ul></div>`, 1, !ui.drawerOpen) : ''}`;
-    return kqHead(kqD) + kqV;
+    const clueView = `<div class="gp gp-clue kq">${top}<div class="gp-mid"><div class="cbw">${clueBoard(game, reach)}${clueTokens(accuseSheet ? { ...game, status: 'active', pending: null, turn: acc.by, out: { ...(game.out || {}), [acc.by]: 0 } } : game)}</div>${cap}</div>${bot}<button class="gp-c l kqcb" data-act="clue-cards" aria-label="Your cards and notes">${CARDS_ICON}</button><button class="gp-c r" data-act="clue-help" aria-label="How to play">?</button></div>${pickingHidden}${sheet}${over}`;
+    const clueDetails = `${markedPiece('cardsp', `<div class="panel cardsp">${clueShownTo(game)}<span class="lbl">Your cards${mine ? ' · you are ' + cn(game, mine) : ''}</span><div class="cardset">${markedPiece('hand', (game.hands[me] || []).map(c => cardHtml(game, c)).join(''), 0, !ui.drawerOpen)}</div>${game.v5 ? '<p class="sub kqwnote"><b>The Witness</b> holds the extra 6 cards and shows one when ' + nameHtml(other(me)) + ' can’t.</p>' : ''}</div>`, 1, !ui.drawerOpen)}${markedPiece('pad', pad, 1, !ui.drawerOpen)}${log ? markedPiece('logp', `<div class="panel logp"><h3>Case log</h3><ul class="log">${log}</ul></div>`, 1, !ui.drawerOpen) : ''}`;
+    return cluePickingHead(clueDetails) + clueView;
   },
   async onTap(action, element, game) {
-    const upd = (gg, p) => store.update(gg.id, rplc(gg, p, ['sug', 'pending', 'lastRoll', 'moveFrom', 'accusation']));
+    const upd = (gg, p) =>
+      store.update(gg.id, replaceFields(gg, p, ['sug', 'pending', 'lastRoll', 'moveFrom', 'accusation']));
     const focused = document.activeElement;
     if (focused && focused !== document.body && focused.blur && focused.closest && focused.closest('#view'))
       focused.blur();
     {
-      const q = KQ_ACT_SND[action];
-      if (q) kqFx(q[0], q[1]);
+      const q = CLUE_ACTION_SOUNDS[action];
+      if (q) clueEffects(q[0], q[1]);
     }
     if (action === 'clue-start') return this.start();
     if (!game) return;
@@ -380,7 +387,7 @@ G.clue = {
       return;
     }
     if (action === 'clue-dealok') {
-      kqLS('gn-clue-deal-' + game.id + '-' + me, 1);
+      clueSceneStore('gn-clue-deal-' + game.id + '-' + me, 1);
       ui.g.dealSeen = 1;
       render();
       return;
@@ -396,18 +403,18 @@ G.clue = {
       return;
     }
     if (action === 'clue-scok') {
-      kqSceneSeen(game, +element.dataset.at);
+      clueSceneSeen(game, +element.dataset.at);
       if (practice) {
         const k2 = 'gn-clue-sc-' + game.id + '-' + other(me);
-        kqLS(k2, Math.max(kqLS(k2), +element.dataset.at));
+        clueSceneStore(k2, Math.max(clueSceneStore(k2), +element.dataset.at));
       }
 
       render();
       return;
     }
     if (action === 'clue-acok') {
-      const u = kqAccU(game);
-      if (u && !kqAccRv(game, u)) {
+      const u = clueAccuseOpen(game);
+      if (u && !clueAccuseRevealed(game, u)) {
         attempt(() => {
           const element = document.querySelector('#view .kq-envelope');
           if (element && element.animate && !LESS_MOTION)
@@ -415,7 +422,7 @@ G.clue = {
         });
         return;
       }
-      kqAccSeen(game, +element.dataset.at);
+      clueAccuseSeen(game, +element.dataset.at);
       render();
       return;
     }
@@ -428,7 +435,7 @@ G.clue = {
       const s = element.dataset.s,
         opp = other(me);
       if (game.who[opp] === s) {
-        kqFx('thup', { vol: 0.45 });
+        clueEffects('thup', { vol: 0.45 });
         toast('Taken. Pick another suspect');
         return;
       }
@@ -450,10 +457,10 @@ G.clue = {
     switch (action) {
       case 'clue-roll':
         if (myTurn && game.phase === 'roll') {
-          const d = game.dice === 2 ? [1 + rnd(6), 1 + rnd(6)] : [1 + rnd(6)],
+          const d = game.dice === 2 ? [1 + randomInt(6), 1 + randomInt(6)] : [1 + randomInt(6)],
             r = d.reduce((a, b) => a + b, 0),
             at = now();
-          if (practice) kqLS('gn-clue-lr-' + game.id + '-' + other(me), at);
+          if (practice) clueSceneStore('gn-clue-lr-' + game.id + '-' + other(me), at);
           await upd(game, { roll: r, rd: d, phase: 'move', pulled: { [me]: 0 }, lastRoll: { by: me, n: r, d, at } });
         }
         break;
@@ -488,12 +495,12 @@ G.clue = {
       case 'clue-tap': {
         if (!myTurn || game.phase !== 'move') break;
         const pv = element && element.isPreview ? element : null;
-        if (!pv && performance.now() - KQ_PVAT < 450) break;
-        if (performance.now() < KQ_BUSY - 300) {
+        if (!pv && performance.now() - cluePreviewAt < 450) break;
+        if (performance.now() < clueIsBusy - 300) {
           const lx = lastTap.x,
             ly = lastTap.y,
-            wait = KQ_BUSY - 300 - performance.now();
-          kqFx('tick', { pitch: 0.9, vol: 0.6 });
+            wait = clueIsBusy - 300 - performance.now();
+          clueEffects('tick', { pitch: 0.9, vol: 0.6 });
           attempt(() => {
             const element = document.createElement('i');
             element.className = 'kqrip';
@@ -502,8 +509,8 @@ G.clue = {
             document.body.appendChild(element);
             setTimeout(() => element.remove(), 520);
           });
-          clearTimeout(KQ_QT);
-          KQ_QT = setTimeout(() => {
+          clearTimeout(clueQuietTime);
+          clueQuietTime = setTimeout(() => {
             const gameState = cur();
             if (
               gameState &&
@@ -526,16 +533,16 @@ G.clue = {
         point.y = lastTap.y;
         const matrix = svg.getScreenCTM();
         const q = matrix ? point.matrixTransform(matrix.inverse()) : { x: 0, y: 0 };
-        const ux = q.x - CPAD,
-          uy = q.y - CPAD,
-          col = ux / CU,
-          row = uy / CU,
+        const ux = q.x - BOARD_PADDING,
+          uy = q.y - BOARD_PADDING,
+          col = ux / CELL_UNIT,
+          row = uy / CELL_UNIT,
           reach = clueReachFor(game);
-        const ri = ROOMS.findIndex(Rm => inRect(Math.floor(row), Math.floor(col), Rm));
-        const hit = pv ? pv.k : kqHit(reach, row, col);
+        const ri = ROOMS.findIndex(Rm => isInRoom(Math.floor(row), Math.floor(col), Rm));
+        const hit = pv ? pv.k : clueHit(reach, row, col);
         if (hit && hit[0] === 'r') return this.act('clue-move', { dataset: { c: hit } }, game);
         if (hit) return this.act('clue-step', { dataset: { c: hit } }, game);
-        kqMiss(ri >= 0);
+        clueMiss(ri >= 0);
         break;
       }
       case 'clue-move':
@@ -593,7 +600,7 @@ G.clue = {
             (game.log || []).filter(e => e.from === 'witness' && e.by === me && e.card).map(e => e.card),
           );
           const wpf = wh.filter(c => wsh.has(c));
-          const card = wh.length ? (wpf.length ? wpf[rnd(wpf.length)] : wh[rnd(wh.length)]) : null;
+          const card = wh.length ? (wpf.length ? wpf[randomInt(wpf.length)] : wh[randomInt(wh.length)]) : null;
           Object.assign(patch, {
             phase: 'after',
             log: [{ by: me, from: card ? 'witness' : null, opp, ask, card, at }, ...(game.log || [])].slice(0, 40),
@@ -646,7 +653,7 @@ G.clue = {
       }
       case 'clue-accuse':
         if (myTurn && spot[0] !== 'r') {
-          kqFx('thup', { vol: 0.45 });
+          clueEffects('thup', { vol: 0.45 });
           toast('You can only accuse from inside a room');
           break;
         }
@@ -710,10 +717,10 @@ G.clue = {
  * Press-preview: touch down shows where the pawn will go, sliding adjusts, lifting commits, sliding
  * away cancels. Synthetic clicks (no pointer events) still work.
  */
-let KQ_PV = null,
-  KQ_PVAT = 0;
-function kqHit(reach, row, col) {
-  const ri = ROOMS.findIndex(Rm => inRect(Math.floor(row), Math.floor(col), Rm));
+let cluePreview = null,
+  cluePreviewAt = 0;
+function clueHit(reach, row, col) {
+  const ri = ROOMS.findIndex(Rm => isInRoom(Math.floor(row), Math.floor(col), Rm));
   if (ri >= 0 && reach.rooms.has(ri)) return 'r' + ri;
   let best = null,
     bd = 1.25;
@@ -727,8 +734,8 @@ function kqHit(reach, row, col) {
   });
   return best ? 'x' + best : null;
 }
-function kqMiss(room) {
-  kqFx('tok', { pitch: 0.6, vol: 0.3 });
+function clueMiss(room) {
+  clueEffects('tok', { pitch: 0.6, vol: 0.3 });
   attempt(() => {
     const element = document.createElement('i');
     element.className = 'kqrip kqmiss';
@@ -745,7 +752,7 @@ function kqMiss(room) {
   });
   if (room) toast('That room is too far this turn');
 }
-function kqPvClear() {
+function cluePreviewClear() {
   const element = document.querySelector('#view .cbw>.kqpv');
   if (element) element.remove();
 }

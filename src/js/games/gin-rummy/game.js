@@ -1,15 +1,15 @@
 /* GIN RUMMY (10 cards, knock at 10 or less, gin +25, undercut +25, first to 100) */
-const GR_V = c => {
+const cardPoints = c => {
     const rank = rankOf(c);
     return rank === 'A' ? 1 : 'JQK'.includes(rank) ? 10 : +rank;
   },
-  GR_I = c => RANKS.indexOf(rankOf(c));
-function grDeck() {
+  cardRank = c => RANKS.indexOf(rankOf(c));
+function ginDeck() {
   const d = [];
   for (const s of SUITS) for (const r of RANKS) d.push(r + s);
   return shuffle(d);
 }
-function grMelds(h) {
+function ginMelds(h) {
   const out = [];
   const byR = {},
     byS = {};
@@ -27,10 +27,10 @@ function grMelds(h) {
     }
   }
   for (const s in byS) {
-    const a = byS[s].slice().sort((x, y) => GR_I(x) - GR_I(y));
+    const a = byS[s].slice().sort((x, y) => cardRank(x) - cardRank(y));
     for (let i = 0; i < a.length; i++) {
       let run = [a[i]];
-      for (let j = i + 1; j < a.length && GR_I(a[j]) === GR_I(run[run.length - 1]) + 1; j++) {
+      for (let j = i + 1; j < a.length && cardRank(a[j]) === cardRank(run[run.length - 1]) + 1; j++) {
         run.push(a[j]);
         if (run.length >= 3) out.push(run.slice());
       }
@@ -38,12 +38,12 @@ function grMelds(h) {
   }
   return out;
 }
-function grBest(h) {
-  const M = grMelds(h);
-  let best = { dw: h.reduce((a, c) => a + GR_V(c), 0), melds: [] };
+function ginBest(h) {
+  const M = ginMelds(h);
+  let best = { dw: h.reduce((a, c) => a + cardPoints(c), 0), melds: [] };
   const rec = (i, used, chosen) => {
     const left = h.filter(c => !used.has(c)),
-      dw = left.reduce((a, c) => a + GR_V(c), 0);
+      dw = left.reduce((a, c) => a + cardPoints(c), 0);
     if (dw < best.dw) best = { dw, melds: chosen.slice() };
     for (let k = i; k < M.length; k++) {
       if (M[k].some(c => used.has(c))) continue;
@@ -56,15 +56,15 @@ function grBest(h) {
   };
   rec(0, new Set(), []);
   const inM = new Set(best.melds.flat());
-  best.dead = h.filter(c => !inM.has(c)).sort((a, b) => GR_I(a) - GR_I(b));
+  best.dead = h.filter(c => !inM.has(c)).sort((a, b) => cardRank(a) - cardRank(b));
   return best;
 }
 /*
  * Which of the leftovers go on the knocker's groups. A card can fit a set and a run at once (the 8 of hearts on
  * three 8s, or between a 7 and a 9 on a hearts run), so every way to fill the sets is tried and the best one stays.
  */
-function grLayoff(melds, dead) {
-  const points = cards => cards.reduce((a, c) => a + GR_V(c), 0),
+function ginLayoff(melds, dead) {
+  const points = cards => cards.reduce((a, c) => a + cardPoints(c), 0),
     isSet = meld => rankOf(meld[0]) === rankOf(meld[1]),
     runs = melds.filter(meld => !isSet(meld)),
     forSets = dead.filter(c => melds.some(meld => isSet(meld) && meld.length < 4 && rankOf(meld[0]) === rankOf(c)));
@@ -73,12 +73,14 @@ function grLayoff(melds, dead) {
     const laid = forSets.filter((_, i) => pick & (1 << i));
     let rest = dead.filter(c => !laid.includes(c));
     for (const m of runs) {
-      let low = Math.min(...m.map(GR_I)),
-        high = Math.max(...m.map(GR_I)),
+      let low = Math.min(...m.map(cardRank)),
+        high = Math.max(...m.map(cardRank)),
         c;
-      while ((c = rest.find(x => suitOf(x) === suitOf(m[0]) && (GR_I(x) === low - 1 || GR_I(x) === high + 1)))) {
-        low = Math.min(low, GR_I(c));
-        high = Math.max(high, GR_I(c));
+      while (
+        (c = rest.find(x => suitOf(x) === suitOf(m[0]) && (cardRank(x) === low - 1 || cardRank(x) === high + 1)))
+      ) {
+        low = Math.min(low, cardRank(c));
+        high = Math.max(high, cardRank(c));
         laid.push(c);
         rest = rest.filter(x => x !== c);
       }
@@ -88,14 +90,14 @@ function grLayoff(melds, dead) {
   return top;
 }
 /* the other player groups their cards the way that leaves the fewest points once their leftovers are laid off */
-function grAnswer(melds, h) {
-  const all = grMelds(h);
+function ginAnswer(melds, h) {
+  const all = ginMelds(h);
   let top = null;
   const go = (from, chosen) => {
     const used = chosen.flat(),
-      dead = h.filter(c => !used.includes(c)).sort((x, y) => GR_I(x) - GR_I(y)),
-      { rest, laid } = grLayoff(melds, dead),
-      dw = rest.reduce((a, c) => a + GR_V(c), 0);
+      dead = h.filter(c => !used.includes(c)).sort((x, y) => cardRank(x) - cardRank(y)),
+      { rest, laid } = ginLayoff(melds, dead),
+      dw = rest.reduce((a, c) => a + cardPoints(c), 0);
     if (!top || dw < top.dw || (dw === top.dw && laid.length < top.laid.length))
       top = { melds: chosen, dead: rest, laid, dw };
     for (let k = from; k < all.length; k++) if (!all[k].some(c => used.includes(c))) go(k + 1, [...chosen, all[k]]);
@@ -103,8 +105,8 @@ function grAnswer(melds, h) {
   go(0, []);
   return top;
 }
-function grDeal(first, score, hn) {
-  const d = grDeck();
+function ginDeal(first, score, hn) {
+  const d = ginDeck();
   return {
     hp1: d.slice(0, 10),
     hp2: d.slice(10, 20),
@@ -120,15 +122,15 @@ function grDeal(first, score, hn) {
     took: null,
   };
 }
-function grSorted(mine) {
-  const b = grBest(mine);
-  return { b, cards: [...b.melds.flatMap(meld => meld.slice().sort((x, y) => GR_I(x) - GR_I(y))), ...b.dead] };
+function ginSorted(mine) {
+  const b = ginBest(mine);
+  return { b, cards: [...b.melds.flatMap(meld => meld.slice().sort((x, y) => cardRank(x) - cardRank(y))), ...b.dead] };
 }
 G.gin = {
   title: 'Gin Rummy',
   blurb: 'Make sets and runs. Knock low, or go Gin. First to 100.',
   async start() {
-    await create(base('gin', grDeal(me)));
+    await create(base('gin', ginDeal(me)));
   },
   myMove: game => game.status === 'active' && (game.res ? !(game.next || {})[me] : game.turn === me),
   sub: game => `${nameOf('p1')} ${game.sc.p1} · ${nameOf('p2')} ${game.sc.p2} · to 100`,
@@ -138,18 +140,18 @@ G.gin = {
       theirs = game['h' + opp] || [],
       can = game.status === 'active' && !game.res && game.turn === me,
       sel = ui.g.grSel && ui.g.grSel.id === game.id ? ui.g.grSel.c : null;
-    const state = grSorted(mine),
+    const state = ginSorted(mine),
       inMeld = new Set(state.b.melds.flat()),
       mi = {};
     state.b.melds.forEach((meld, k) => meld.forEach(c => (mi[c] = k)));
     const top = game.disc[game.disc.length - 1],
-      dwAfter = sel && mine.length === 11 ? grBest(mine.filter(c => c !== sel)).dw : null;
+      deadwoodAfter = sel && mine.length === 11 ? ginBest(mine.filter(c => c !== sel)).dw : null;
     const fresh = ui.g.grNew && ui.g.grNew.id === game.id ? ui.g.grNew.c : null;
     const count = state.cards.length,
       hand = state.cards
         .map(
           (card, i) =>
-            `<button class="grc${inMeld.has(card) ? ' m m' + (mi[card] % 4) : ''}${card === sel ? ' sel' : ''}${card === fresh ? ' new' : ''}" style="--c:${(k => (i < k ? i - (k - 1) / 2 : i - k - (count - k - 1) / 2))(Math.ceil(count / 2))};--n:${Math.ceil(count / 2)};--r:${i < Math.ceil(count / 2) ? 0 : 1}" ${can && game.ph === 'discard' ? `data-act="gin-pick" data-c="${card}"` : 'disabled'} aria-label="${card}">${fsCardSvg(card)}</button>`,
+            `<button class="grc${inMeld.has(card) ? ' m m' + (mi[card] % 4) : ''}${card === sel ? ' sel' : ''}${card === fresh ? ' new' : ''}" style="--c:${(k => (i < k ? i - (k - 1) / 2 : i - k - (count - k - 1) / 2))(Math.ceil(count / 2))};--n:${Math.ceil(count / 2)};--r:${i < Math.ceil(count / 2) ? 0 : 1}" ${can && game.ph === 'discard' ? `data-act="gin-pick" data-c="${card}"` : 'disabled'} aria-label="${card}">${fishCardSvg(card)}</button>`,
         )
         .join('');
     const back = k => `<span class="grbk" style="--c:${k - (theirs.length - 1) / 2}"></span>`;
@@ -170,33 +172,33 @@ G.gin = {
       note = can
         ? game.ph === 'draw'
           ? (events && events.by === opp
-              ? `${nm(opp)} ${events.from === 'disc' ? 'took the ' + events.c + ' and ' : ''}threw the ${events.d}. `
+              ? `${nameHtml(opp)} ${events.from === 'disc' ? 'took the ' + events.c + ' and ' : ''}threw the ${events.d}. `
               : '') + 'Tap the deck or the face-up card'
           : sel
-            ? dwAfter <= 10
-              ? dwAfter === 0
+            ? deadwoodAfter <= 10
+              ? deadwoodAfter === 0
                 ? 'Gin! Tap GIN to win the hand'
-                : `Leftovers ${dwAfter}: you can knock`
-              : `Leftover points after: ${dwAfter}`
+                : `Leftovers ${deadwoodAfter}: you can knock`
+              : `Leftover points after: ${deadwoodAfter}`
             : 'Tap the card you want to throw away'
         : events && events.by === me
           ? `You threw the ${events.d}`
           : '';
     }
     const pileTop = top
-      ? `<button class="grpile${can && game.ph === 'draw' ? ' ok' : ''}" ${can && game.ph === 'draw' ? 'data-act="gin-disc"' : 'disabled'} aria-label="Take ${top}">${fsCardSvg(top)}</button>`
+      ? `<button class="grpile${can && game.ph === 'draw' ? ' ok' : ''}" ${can && game.ph === 'draw' ? 'data-act="gin-disc"' : 'disabled'} aria-label="Take ${top}">${fishCardSvg(top)}</button>`
       : '<span class="grpile empty"></span>';
     const stock = `<button class="grstock${can && game.ph === 'draw' ? ' ok' : ''}" ${can && game.ph === 'draw' ? 'data-act="gin-stock"' : 'disabled'} aria-label="Draw from the deck"><span></span><b>${game.stock.length}</b></button>`;
     let btns = '';
     if (can && game.ph === 'discard' && sel) {
-      btns = `<div class="grbtns"><button class="btn" data-act="gin-throw">Discard ${esc(sel)}</button>${dwAfter <= 10 ? `<button class="btn grknock" data-act="gin-knock">${dwAfter === 0 ? 'GIN!' : 'Knock (' + dwAfter + ')'}</button>` : ''}</div>`;
+      btns = `<div class="grbtns"><button class="btn" data-act="gin-throw">Discard ${esc(sel)}</button>${deadwoodAfter <= 10 ? `<button class="btn grknock" data-act="gin-knock">${deadwoodAfter === 0 ? 'GIN!' : 'Knock (' + deadwoodAfter + ')'}</button>` : ''}</div>`;
     }
     let panel = '';
     if (result) {
       const line = (p, lab) => {
         const h = result.h[p];
         const group = (cards, kind) =>
-          `<span class="${kind}">${cards.map(card => `<i>${fsCardSvg(card)}</i>`).join('')}</span>`;
+          `<span class="${kind}">${cards.map(card => `<i>${fishCardSvg(card)}</i>`).join('')}</span>`;
         return `<div class="grrow${p === result.win ? ' ahead' : ''}"><b>${lab}</b><div class="grmini">${h.melds.map(meld => group(meld, 'grm')).join('')}${h.dead.length ? group(h.dead, 'grd') : ''}</div><em>${h.dw} leftover${h.dw === 1 ? '' : 's'}${h.laid && h.laid.length ? ` (laid off ${h.laid.length})` : ''}</em></div>`;
       };
       const next = game.next || {},
@@ -204,16 +206,16 @@ G.gin = {
       panel = `<div class="grres">${result.draw ? '<h2 class="grword">Nobody knocked</h2><p>The deck ran out. Nobody scores.</p>' : `<h2 class="grword${result.win === me ? ' win' : ''}">${result.gin ? 'GIN!' : result.under ? 'Undercut!' : `${result.by === me ? 'You' : esc(nameOf(result.by))} knocked`}</h2><p class="grpts">${result.win === me ? 'You' : esc(nameOf(result.win))} score${result.win === me ? '' : 's'} <b>+${result.pts}</b></p>`}
         ${result.draw ? '' : line(result.by, result.by === me ? 'You' : esc(nameOf(result.by))) + line(other(result.by), other(result.by) === me ? 'You' : esc(nameOf(other(result.by))))}
         <p class="grtot">You ${game.sc[me]} · ${esc(nameOf(opp))} ${game.sc[opp]} <small>first to 100</small></p>
-        ${done ? `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="gin-again">New match</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : next[me] ? `<p class="grwait">Waiting for ${esc(nameOf(opp))} to tap Next hand…</p>` : '<button class="btn" data-act="gin-next">Next hand →</button>'}</div>`;
+        ${done ? `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="gin-again">New match</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : next[me] ? `<p class="grwait">Waiting for ${esc(nameOf(opp))} to tap Next hand…</p>` : '<button class="btn" data-act="gin-next">Next hand →</button>'}</div>`;
     }
-    return `${head('Gin Rummy')}${FS_DEFS}<div class="tsc grsc"><div class="thud">${tttAv(me, 'You', '', can, `<span class="mcsc1">${game.sc[me]}</span>`)}<div class="tmid">${cap}<small class="tnote">${note || `Hand ${game.hn}`}</small></div>${tttAv(opp, nm(opp), '', game.status === 'active' && !result && game.turn === opp, `<span class="mcsc1">${game.sc[opp]}</span>`)}</div>
+    return `${head('Gin Rummy')}${FISH_DEFS}<div class="tsc grsc"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, `<span class="mcsc1">${game.sc[me]}</span>`)}<div class="tmid">${cap}<small class="tnote">${note || `Hand ${game.hn}`}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && !result && game.turn === opp, `<span class="mcsc1">${game.sc[opp]}</span>`)}</div>
       <div class="grtable"><div class="gropp">${theirs.map((_, k) => back(k)).join('')}</div>
         ${panel || `<div class="grmid">${stock}${pileTop}</div>`}
         ${result ? '' : `<div class="grdw">${state.b.melds.length ? `${state.b.melds.length} ${state.b.melds.length > 1 ? 'groups' : 'group'} · leftover` : 'Leftover'} points <b>${state.b.dw}</b></div>`}
         ${btns}<div class="grhand${result ? ' dim' : ''}">${hand}</div></div></div>`;
   },
   after(game) {
-    wgRmToast(game);
+    showRematchToast(game);
     const element = document.querySelector('#view .grsc');
     if (!element) return;
     const viewport = window.visualViewport,
@@ -228,7 +230,7 @@ G.gin = {
     if (game.res && game.status === 'active' && next.p1 && next.p2 && !ui.g.grDeal) {
       ui.g.grDeal = 1;
       const f = other(game.first);
-      store.update(game.id, grDeal(f, game.sc, game.hn + 1)).finally(() => {
+      store.update(game.id, ginDeal(f, game.sc, game.hn + 1)).finally(() => {
         ui.g.grDeal = 0;
       });
     }
@@ -242,7 +244,7 @@ G.gin = {
     if (action === 'gin-start') return this.start();
     if (!game) return;
     if (action === 'gin-again') {
-      await wgRematch(game, () => create(base('gin', grDeal(other(game.by)))));
+      await startRematch(game, () => create(base('gin', ginDeal(other(game.by)))));
       return;
     }
     if (action === 'gin-next' && game.res) {
@@ -303,11 +305,11 @@ G.gin = {
       return;
     }
     if (action === 'gin-knock') {
-      const knockerBest = grBest(nh);
+      const knockerBest = ginBest(nh);
       if (knockerBest.dw > 10) return;
       const opponent = other(me),
         gin = knockerBest.dw === 0,
-        ob = gin ? grBest(game['h' + opponent]) : grAnswer(knockerBest.melds, game['h' + opponent]),
+        ob = gin ? ginBest(game['h' + opponent]) : ginAnswer(knockerBest.melds, game['h' + opponent]),
         deadwood = ob.dw;
       let win,
         pts,

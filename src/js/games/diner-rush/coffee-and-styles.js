@@ -239,16 +239,16 @@ FOOD[6] = 'cake';
 /* upgrades */
 const svg = b => `<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true">${b}</svg>`,
   sk = 'stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"';
-UPICO.oven = svg(
+UPGRADE_ICONS.oven = svg(
   `<path d="M6 11a4 4 0 012-7.5A4.5 4.5 0 0116 3.5a4 4 0 012 7.5v3H6z" fill="#fff" ${sk}/><rect x="6" y="14" width="12" height="5" rx="1" fill="#fff" ${sk}/><path d="M9 14v-3M15 14v-3" ${sk}/>`,
 );
-UPICO.menu = svg(
+UPGRADE_ICONS.menu = svg(
   `<rect x="5" y="3" width="14" height="18" rx="2" fill="#FFE14A" ${sk}/><path d="M8 8h8M8 12h8M8 16h5" ${sk}/>`,
 );
-UPICO.coffee = svg(
+UPGRADE_ICONS.coffee = svg(
   `<path d="M4 9h12v6a5 5 0 01-5 5H9a5 5 0 01-5-5z" fill="#fff" ${sk}/><path d="M16 11h2a2.5 2.5 0 010 5h-2" fill="none" ${sk}/><ellipse cx="10" cy="9" rx="6" ry="1.6" fill="#6B3A1E" ${sk}/><path d="M8 5c-1-1 1-2 0-3M12 5c-1-1 1-2 0-3" fill="none" ${sk}/>`,
 );
-UPICO.sign = svg(
+UPGRADE_ICONS.sign = svg(
   `<rect x="3" y="5" width="18" height="10" rx="2" fill="#FF6FB0" ${sk}/><path d="M7 15v5M17 15v5" ${sk}/><circle cx="8" cy="10" r="1.5" fill="#FFE14A"/><circle cx="12" cy="10" r="1.5" fill="#FFE14A"/><circle cx="16" cy="10" r="1.5" fill="#FFE14A"/>`,
 );
 
@@ -257,7 +257,7 @@ const JAR = `<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertic
 const HOUSE = svg(
   `<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1H4a1 1 0 01-1-1z" fill="#FFE14A" ${sk}/><rect x="9.5" y="14" width="5" height="7" fill="#E5322B" ${sk}/>`,
 );
-const UPD = {
+const SERVER_UPGRADES = {
   shoes: ['Fast shoes', 'Walk faster', 5, 'Waitress'],
   tray: ['Big tray', 'Carry one more thing', 2, 'Waitress'],
   oven: ['Better cook', 'The cook works faster', 5, 'Kitchen'],
@@ -268,7 +268,9 @@ const UPD = {
   sign: ['Bright sign', 'More guests come in', 5, 'Guests'],
 };
 UPS.length = 0;
-Object.keys(UPD).forEach(k => UPS.push([k, UPD[k][0], UPD[k][1], UPD[k][2]]));
+Object.keys(SERVER_UPGRADES).forEach(k =>
+  UPS.push([k, SERVER_UPGRADES[k][0], SERVER_UPGRADES[k][1], SERVER_UPGRADES[k][2]]),
+);
 /* restaurant styles: a new look for every room. Each one you own also makes guests a little more patient */
 const STY = [
     [
@@ -333,7 +335,7 @@ const STY = [
       },
     ],
   ],
-  STYC = 1000;
+  STYLE_COST = 1000;
 const owned = progress => Object.keys((progress && progress.sty) || {}).filter(k => STY.some(s => s[0] === k)).length;
 
 window.dinerRestaurant = state => {
@@ -342,11 +344,11 @@ window.dinerRestaurant = state => {
   return s ? Object.assign({}, b, s[2]) : b;
 };
 
-const lvOf = (state, k) => (state && state.up && state.up[k]) || 0;
+const upgradeLevel = (state, k) => (state && state.up && state.up[k]) || 0;
 
 D.initStyles = function (state, seed, dn0) {
   D.initShift(state, seed, dn0);
-  const progress = dnProg(),
+  const progress = dinerProgress(),
     dinerGame = dn0 || (ARS && ARS.dn) || null;
   state.sty = dinerGame && progress.styOn && (progress.sty || {})[progress.styOn] ? progress.styOn : '';
   state.decor = dinerGame ? owned(progress) : 0;
@@ -358,7 +360,7 @@ window.dinerPatienceDrain = state => 1 - 0.03 * ((state && state.decor) || 0);
 
 /* coffee */
 window.dinerPourCoffee = (state, F, T, x, y) => {
-  const lv = lvOf(state, 'coffee');
+  const lv = upgradeLevel(state, 'coffee');
   F.drink = 0;
   state.drinkMax = 12 * (1 - 0.14 * lv) * dinerBonus(state, 'pod');
   state.drinkCd = state.drinkMax;
@@ -447,12 +449,12 @@ window.dinerQueue = (ctx, state, layout) => {
     if (!server) return;
     server.q.forEach((q, k) => {
       if (!q.clr) return;
-      const p = qSpot(state, layout, q);
+      const p = queueSpot(state, layout, q);
       if (!p) return;
       const x = p[0] + 3.6,
         y = p[1] - 2.6;
       ctx.fillStyle = '#fff';
-      ctx.strokeStyle = HUDT.ink;
+      ctx.strokeStyle = HUD_THEME.ink;
       ctx.lineWidth = 0.45;
       ctx.beginPath();
       ctx.ellipse(x, y, 2.9, 1.9, 0, 0, 7);
@@ -484,7 +486,7 @@ window.dinerQueue = (ctx, state, layout) => {
 
 window.dinerOvenSigns = (ctx, state, layout, t) => {
   window.dinerCoffeeSigns(ctx, state, layout, t);
-  const n = lvOf(state, 'oven');
+  const n = upgradeLevel(state, 'oven');
   if (!n) return;
   const cx = layout.chef[0] + Math.sin(t / 1100) * 8,
     y = layout.K - 25.5;
@@ -507,7 +509,7 @@ window.dinerOvenSigns = (ctx, state, layout, t) => {
 
 /* rewards: first clear of levels 2, 4, 6, 8 in each restaurant gives a free pick */
 /* menus scroll inside their card (the page itself is locked while a game is open) */
-const dnFit = () => {
+const fitDinerText = () => {
   document.querySelectorAll('#view .dnscr2').forEach(element => {
     if (!element.TiltState) {
       element.TiltState = 1;
@@ -529,21 +531,21 @@ const dnFit = () => {
     }
   });
 };
-const dnFitSoon = () => {
+const fitDinerSoon = () => {
   requestAnimationFrame(() => {
-    dnFit();
-    setTimeout(dnFit, 120);
+    fitDinerText();
+    setTimeout(fitDinerText, 120);
   });
 };
 addEventListener('resize', () => {
-  if (document.querySelector('#view .dnscr')) dnFit();
+  if (document.querySelector('#view .dnscr')) fitDinerText();
 });
 document.addEventListener(
   'click',
   event => {
     const button = event.target && event.target.closest && event.target.closest('[data-act]');
     if (button && button.dataset.act === 'home') {
-      DNUI.shop = null;
+      dinerUi.shop = null;
     }
   },
   true,
@@ -554,14 +556,14 @@ const save = P => {
 
 window.dnSaveStyles = (game, dn, state) => {
   const level = state.cfg.lv,
-    b = ((dnProg()[dn.mode] || {}).s || {})[level] || 0;
+    b = ((dinerProgress()[dn.mode] || {}).s || {})[level] || 0;
   window.dnSaveLevel(game, dn, state);
   const stars = starsOf(state.cfg, state.score);
   if (!b && stars > 0 && level < 50 && [1, 3, 5, 7].includes(level % 10)) {
-    const progress = dnProg();
+    const progress = dinerProgress();
     progress.rw = (progress.rw || 0) + 1;
     save(progress);
-    if (DNUI.res) DNUI.res.rw = 1;
+    if (dinerUi.res) dinerUi.res.rw = 1;
   }
 };
 
@@ -588,10 +590,10 @@ const can = P => {
   return UPS.some(u => (up[u[0]] || 0) < u[3] && coins >= upCost(up[u[0]] || 0, u[0]));
 };
 window.dinerShopWants = () => {
-  const progress = dnProg();
+  const progress = dinerProgress();
   return (progress.rw || 0) > 0 || can(progress);
 };
-const btnS = (on, y) =>
+const buttonStyle = (on, y) =>
   `border:2px solid ${on ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${on ? y || '#FFD400' : '#F6F5F9'};color:${on ? '#2A2035' : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;min-height:44px;cursor:${on ? 'pointer' : 'default'}`;
 const optCard = (k, progress) => {
   if (k.startsWith('tips')) return { ic: JAR, nm: '300 tips', ds: 'Straight into your tip jar' };
@@ -599,9 +601,9 @@ const optCard = (k, progress) => {
     const s = STY.find(x => x[0] === k.slice(4));
     return { ic: sw(s), nm: s[1] + ' style', ds: 'A new look for your diner' };
   }
-  const u = UPD[k],
+  const u = SERVER_UPGRADES[k],
     lv = (progress.up || {})[k] || 0;
-  return { ic: UPICO[k], nm: u[0] + (u[2] > 1 ? ' ' + (lv + 1) : ''), ds: u[1] };
+  return { ic: UPGRADE_ICONS[k], nm: u[0] + (u[2] > 1 ? ' ' + (lv + 1) : ''), ds: u[1] };
 };
 const sw = s =>
   `<span style="display:inline-block;width:1.3em;height:1.3em;border-radius:50%;border:2px solid #2A2035;background:linear-gradient(135deg,${s[2].stripe} 0 50%,${s[2].floor} 50%);vertical-align:-.25em"></span>`;

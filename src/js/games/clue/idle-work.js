@@ -1,7 +1,7 @@
 /* Clue: work done while nobody is waiting for it */
 /* the warm-up copy of the Suggest rows has every chip selected (the first scaled raster of each picture is paid at idle) */
 {
-  around(kqWarmJobs, (next, ...args) => {
+  around(clueWarmJobs, (next, ...args) => {
     const W = next(...args);
     attempt(() => {
       if (W.length === 11) {
@@ -25,14 +25,14 @@ G.clue.view = function (game) {
   return typeof h === 'string' ? h.replace(/<img (?!decoding)/g, '<img decoding="async" ') : h;
 };
 
-let KQ_SWAP = null,
-  KQ_SWAPID = '';
+let clueSwap = null,
+  clueSwapGame = '';
 {
   around(create, (next, ...args) => {
     const [doc] = args;
     try {
       const game = cur();
-      KQ_SWAP =
+      clueSwap =
         doc &&
         doc.type === 'clue' &&
         game &&
@@ -42,14 +42,14 @@ let KQ_SWAP = null,
           ? { from: game.id, t: performance.now() }
           : null;
     } catch (_) {
-      KQ_SWAP = null;
+      clueSwap = null;
     }
     return next(...args);
   });
 }
 {
   const swap = (id, v) => {
-    KQ_SWAPID = id;
+    clueSwapGame = id;
     route = { screen: 'game', id };
     ui.g = {};
     ui.enter = false;
@@ -68,8 +68,8 @@ let KQ_SWAP = null,
     try {
       const gameState = cur(),
         view = document.getElementById('view'),
-        state = KQ_SWAP;
-      KQ_SWAP = null;
+        state = clueSwap;
+      clueSwap = null;
       if (
         gameState &&
         state &&
@@ -143,9 +143,9 @@ let KQ_SWAP = null,
 })();
 
 /* Clue: */
-/* frame clock: when the last rAF ran, and when the last render / kqLite ended */
-let KQ9_RAF = 0,
-  KQ9_REND = 0;
+/* frame clock: when the last rAF ran, and when the last render / clueLightUpdate ended */
+let clueIdleFrame = 0,
+  clueLastRender = 0;
 {
   let on = false;
   const want = () => {
@@ -157,7 +157,7 @@ let KQ9_RAF = 0,
     }
   };
   const f = t => {
-    KQ9_RAF = performance.now();
+    clueIdleFrame = performance.now();
     if (want()) requestAnimationFrame(f);
     else on = false;
   };
@@ -174,28 +174,28 @@ let KQ9_RAF = 0,
     try {
       return next(...args);
     } finally {
-      KQ9_REND = performance.now();
+      clueLastRender = performance.now();
       attempt(() => clueWake());
     }
   });
 }
 {
-  around(kqLite, (next, ...args) => {
+  around(clueLightUpdate, (next, ...args) => {
     try {
       return next(...args);
     } finally {
-      KQ9_REND = performance.now();
+      clueLastRender = performance.now();
     }
   });
 }
 /* staged steps skip a frame (at most 2) when the frame they would run in is already heavy */
-function kqStage(k, max) {
+function clueStageAt(k, max) {
   if (k.slice(-3) === '|-7') return max;
-  let state = KQ_STG.get(k);
+  let state = clueStages.get(k);
   if (!state) {
-    if (KQ_STG.size > 24) KQ_STG.clear();
+    if (clueStages.size > 24) clueStages.clear();
     state = { n: 0, p: 0 };
-    KQ_STG.set(k, state);
+    clueStages.set(k, state);
   }
   if (state.n < max && !state.p) {
     state.p = 1;
@@ -204,17 +204,17 @@ function kqStage(k, max) {
     const go = () => {
       if (done) return;
       const time = performance.now();
-      if (tries < 2 && !document.hidden && (time - KQ9_RAF > 8 || time - KQ9_REND < 4)) {
+      if (tries < 2 && !document.hidden && (time - clueIdleFrame > 8 || time - clueLastRender < 4)) {
         tries++;
         requestAnimationFrame(() => setTimeout(go, 0));
         return;
       }
       done = true;
       state.p = 0;
-      if (KQ_STG.get(k) !== state) return;
+      if (clueStages.get(k) !== state) return;
       state.n++;
       const game = cur();
-      if (game && game.type === 'clue' && route.screen === 'game' && !drag) kqLite();
+      if (game && game.type === 'clue' && route.screen === 'game' && !drag) clueLightUpdate();
     };
     requestAnimationFrame(() => setTimeout(go, 0));
     setTimeout(() => {
@@ -225,17 +225,17 @@ function kqStage(k, max) {
   return state.n;
 }
 /* warm-up: build the hidden copy in one idle task, insert it in another */
-let KQ9_WTOK = 0;
-const kq9Idle = (tok, min, f) => {
+let clueWarmToken = 0;
+const whenClueIdle = (tok, min, f) => {
   if (!window.requestIdleCallback) {
-    KQ_WT = setTimeout(() => {
-      if (tok === KQ9_WTOK) f();
+    clueWarmTimer = setTimeout(() => {
+      if (tok === clueWarmToken) f();
     }, 40);
     return;
   }
   let n = 0;
   const w = d => {
-    if (tok !== KQ9_WTOK) return;
+    if (tok !== clueWarmToken) return;
     if (d.timeRemaining() < min && n++ < 12) {
       requestIdleCallback(w, { timeout: 600 });
       return;
@@ -244,62 +244,68 @@ const kq9Idle = (tok, min, f) => {
   };
   requestIdleCallback(w, { timeout: 600 });
 };
-function kqWarmStep() {
-  clearTimeout(KQ_WT);
-  const tok = ++KQ9_WTOK;
+function clueWarmStep() {
+  clearTimeout(clueWarmTimer);
+  const tok = ++clueWarmToken;
   const gameState = cur(),
     view = document.getElementById('view');
   let element = document.getElementById('kqwarm');
   if (
-    !KQ_WQ.length ||
+    !clueWarmQueue.length ||
     !gameState ||
     gameState.type !== 'clue' ||
     route.screen !== 'game' ||
     !view ||
-    KQ_WFOR !== gameState.id
+    clueWarmGame !== gameState.id
   ) {
-    KQ_WQ = [];
+    clueWarmQueue = [];
     if (element) element.remove();
     return;
   }
   const time = performance.now();
   if (
-    time < KQ_BUSY + 250 ||
-    time - KQ_TAPAT < 700 ||
+    time < clueIsBusy + 250 ||
+    time - clueLastTap < 700 ||
     document.hidden ||
     drag ||
     (navigator.scheduling && navigator.scheduling.isInputPending && navigator.scheduling.isInputPending())
   ) {
-    KQ_WT = setTimeout(kqWarmStep, 300);
+    clueWarmTimer = setTimeout(clueWarmStep, 300);
     return;
   }
-  kq9Idle(tok, 12, () => {
+  whenClueIdle(tok, 12, () => {
     const game = cur();
-    if (!game || game.id !== gameState.id || route.screen !== 'game' || KQ_WFOR !== gameState.id || !KQ_WQ.length) {
-      kqWarmStep();
+    if (
+      !game ||
+      game.id !== gameState.id ||
+      route.screen !== 'game' ||
+      clueWarmGame !== gameState.id ||
+      !clueWarmQueue.length
+    ) {
+      clueWarmStep();
       return;
     }
     const time = performance.now();
-    if (time < KQ_BUSY + 250 || time - KQ_TAPAT < 700 || drag) {
-      KQ_WT = setTimeout(kqWarmStep, 300);
+    if (time < clueIsBusy + 250 || time - clueLastTap < 700 || drag) {
+      clueWarmTimer = setTimeout(clueWarmStep, 300);
       return;
     }
     let h = '';
-    attempt(() => (h = KQ_WQ.shift()(game) || ''));
+    attempt(() => (h = clueWarmQueue.shift()(game) || ''));
     h = String(h).replace(/ (?:data-act|data-at|id)="[^"]*"/g, '');
     if (!h) {
-      KQ_WT = setTimeout(kqWarmStep, 0);
+      clueWarmTimer = setTimeout(clueWarmStep, 0);
       return;
     }
     const startTime = performance.now();
-    kq9Idle(tok, 8, () => {
-      if (KQ_TAPAT >= startTime) return;
+    whenClueIdle(tok, 8, () => {
+      if (clueLastTap >= startTime) return;
       // a tap since the build cancelled the warm-up
       const view = document.getElementById('view');
       let element = document.getElementById('kqwarm');
       const g3 = cur();
       if (!view || !g3 || g3.id !== gameState.id || route.screen !== 'game') {
-        kqWarmStep();
+        clueWarmStep();
         return;
       }
       if (!element || element.parentNode !== view) {
@@ -315,29 +321,35 @@ function kqWarmStep() {
       element.innerHTML = h;
       let dn = false;
       const next = () => {
-        if (dn || tok !== KQ9_WTOK) return;
+        if (dn || tok !== clueWarmToken) return;
         dn = true;
-        clearTimeout(KQ_WT);
-        KQ_WT = setTimeout(() => {
-          if (tok !== KQ9_WTOK) return;
+        clearTimeout(clueWarmTimer);
+        clueWarmTimer = setTimeout(() => {
+          if (tok !== clueWarmToken) return;
           const element = document.getElementById('kqwarm');
           if (element) element.innerHTML = '';
-          kqWarmStep();
+          clueWarmStep();
         }, 0);
       };
-      KQ_WT = setTimeout(next, 400);
+      clueWarmTimer = setTimeout(next, 400);
       requestAnimationFrame(next);
     });
   });
 }
 /* rematch in place: the bar colour cached for the old game id is the colour of the same table */
 {
-  const t9 = instead(gbarTint, function () {
+  const t9 = instead(tintTopBar, function () {
     attempt(() => {
-      const colorsNow = gbarTint.colorsNow || t9.colorsNow;
-      if (colorsNow && route.screen === 'game' && colorsNow.id !== route.id && KQ_SWAPID && route.id === KQ_SWAPID) {
+      const colorsNow = tintTopBar.colorsNow || t9.colorsNow;
+      if (
+        colorsNow &&
+        route.screen === 'game' &&
+        colorsNow.id !== route.id &&
+        clueSwapGame &&
+        route.id === clueSwapGame
+      ) {
         colorsNow.id = route.id;
-        gbarTint.colorsNow = colorsNow;
+        tintTopBar.colorsNow = colorsNow;
       }
     });
     return t9.apply(this, arguments);

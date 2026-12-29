@@ -207,7 +207,7 @@ test('every achievement, badge and trophy can be earned', async () => {
     const c = window.PlayerStats.compute();
     delete c.memo.a2;
     const t = window.Wallet.trophies(),
-      a = window.Wallet.achCalc();
+      a = window.Wallet.countAchievements();
     return {
       missing: a.list.filter(x => !x.ok).map(x => [x.id, x.cur, x.max]),
       badges: a.coins - a.list.reduce((sum, x) => sum + (x.ok ? x.coins : 0), 0),
@@ -298,7 +298,8 @@ test('Stats and the Trophy Room show every game once, and no cup is lost', async
   await page.evaluate(() => document.querySelector('.gss-t[data-k=bowl]').click());
   await page.waitForSelector('.gss-gp');
   const text = await page.locator('.gss-gp').innerText();
-  for (const words of ['165', 'best score', 'Won with 165', '1 win', '9 more wins for Silver']) assert.ok(text.includes(words), words);
+  for (const words of ['165', 'best score', 'Won with 165', '1 win', '9 more wins for Silver'])
+    assert.ok(text.includes(words), words);
   await page.evaluate(() => TrophyRoom.room('tro'));
   await page.waitForSelector('.trs-tg');
   const shelf = await page.evaluate(() => [

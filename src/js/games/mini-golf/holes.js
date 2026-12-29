@@ -8,7 +8,7 @@
  * bumper). A turn is a whole hole: you putt until you sink it, then it is sent. The game creator
  * leads every hole; each player watches the other's hole (dimmed) before playing.
  */
-const MGH = [
+const GOLF_HOLES = [
   {
     id: 'a1',
     floor: [170, 188, 190],
@@ -126,7 +126,7 @@ const MGH = [
   },
 ];
 /* measured sizes (tile units) and feel */
-const MG = {
+const GOLF_PHYSICS = {
   R: 0.052,
   CUP: 0.068,
   WALL: 0.1,
@@ -155,8 +155,8 @@ const MG = {
   GREEN: '#029327',
 };
 /* themed courses: five per theme, their own shapes, hazards and moving things */
-const mgSq = (x, y, s, a) => ['sq', x, y, s, a || 0];
-MGH.push(
+const golfSquare = (x, y, s, a) => ['sq', x, y, s, a || 0];
+GOLF_HOLES.push(
   /* Congo River */
   {
     id: 'j1',
@@ -246,10 +246,10 @@ MGH.push(
     cup: [3, 1.3],
     map: ['######', '######', '######', '.####.', '.####.', '######', '######', '..##..'],
     ob: [
-      mgSq(1.2, 5.4, 0.45),
-      mgSq(4.8, 5.4, 0.45),
-      mgSq(2, 3.8, 0.4, 0.3),
-      mgSq(4, 3.8, 0.4, -0.3),
+      golfSquare(1.2, 5.4, 0.45),
+      golfSquare(4.8, 5.4, 0.45),
+      golfSquare(2, 3.8, 0.4, 0.3),
+      golfSquare(4, 3.8, 0.4, -0.3),
       ['stick', 0.6, 2.6, 1.4, 2.9],
       ['circ', 5.1, 0.8, 0.3],
     ],
@@ -343,7 +343,7 @@ MGH.push(
     tee: [1, 7.4],
     cup: [3.8, 0.6],
     map: ['#####', '#####', '#####', 'xxxxx', 'xxxxx', '#####', '#####', '#####'],
-    ob: [mgSq(2.5, 6.2, 0.4, 0.6), ['stick', 3, 1.5, 4.4, 1.2]],
+    ob: [golfSquare(2.5, 6.2, 0.4, 0.6), ['stick', 3, 1.5, 4.4, 1.2]],
     mv: [
       { k: 'tp', a: [3.8, 6.2], b: [1.2, 1.8], r: 0.26 },
       { k: 'ufo', path: 'line', a: [0.6, 2.6], b: [4.4, 2.6], T: 4, r: 0.22 },
@@ -390,7 +390,7 @@ MGH.push(
     tee: [3.5, 6.45],
     cup: [0.6, 0.5],
     map: ['###..', '####.', '#####', 'rrrr#', '#####', '.####', '..###'],
-    ob: [mgSq(2.4, 1.6, 0.45, 0.4), mgSq(1.5, 4.4, 0.4, -0.2)],
+    ob: [golfSquare(2.4, 1.6, 0.45, 0.4), golfSquare(1.5, 4.4, 0.4, -0.2)],
     mv: [
       { k: 'well', x: 3.6, y: 1.3, R: 0.85, G: 4, core: 0.13 },
       { k: 'tp', a: [4.4, 4.6], b: [0.6, 2.4], r: 0.22 },
@@ -479,13 +479,13 @@ MGH.push(
     ],
   },
 );
-const mgPool = th => {
-  const p = MGH.filter(h => (th === 'classic' ? !h.th : h.th === th));
-  return p.length >= 5 ? p : MGH.filter(h => !h.th);
+const golfPool = th => {
+  const p = GOLF_HOLES.filter(h => (th === 'classic' ? !h.th : h.th === th));
+  return p.length >= 5 ? p : GOLF_HOLES.filter(h => !h.th);
 };
-const MGT = (() => {
+const GOLF_THEME_HOLES = (() => {
   const T = {};
-  MGH.forEach((h, i) => (T[h.id] = i));
+  GOLF_HOLES.forEach((h, i) => (T[h.id] = i));
   return T;
 })();
-const mgHole = id => MGH[MGT[id]] || MGH[0];
+const golfHole = id => GOLF_HOLES[GOLF_THEME_HOLES[id]] || GOLF_HOLES[0];

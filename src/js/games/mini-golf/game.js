@@ -1,18 +1,18 @@
 /* Mini Golf: the game */
 /* camera: s = screen units per tile; (cx,cy) = world point drawn at (50, yc) */
-function mgOver(grid, height) {
-  return Math.min(MG.SMAXO, 93 / (grid.cols + 0.2), (0.6 * height) / (grid.rows + 0.2));
+function golfOver(grid, height) {
+  return Math.min(GOLF_PHYSICS.SMAXO, 93 / (grid.cols + 0.2), (0.6 * height) / (grid.rows + 0.2));
 }
-function mgCamTarget(state, grid, height) {
+function golfCameraTarget(state, grid, height) {
   const mode = state.cam.mode;
-  if (mode === 'over') return { s: mgOver(grid, height), cx: grid.cols / 2, cy: grid.rows / 2, yc: 0.47 * height };
+  if (mode === 'over') return { s: golfOver(grid, height), cx: grid.cols / 2, cy: grid.rows / 2, yc: 0.47 * height };
   const camBall = state.camBall || state.pos || [grid.cols / 2, grid.rows / 2];
-  if (mode === 'start') return { s: MG.SSTART, cx: camBall[0], cy: camBall[1], yc: 0.65 * height };
+  if (mode === 'start') return { s: GOLF_PHYSICS.SSTART, cx: camBall[0], cy: camBall[1], yc: 0.65 * height };
   /* rolling: x on the ball; y halfway between the ball and the middle of the course, at half height */
-  return { s: MG.SCLOSE, cx: camBall[0], cy: (camBall[1] + grid.rows / 2) / 2, yc: 0.5 * height };
+  return { s: GOLF_PHYSICS.SCLOSE, cx: camBall[0], cy: (camBall[1] + grid.rows / 2) / 2, yc: 0.5 * height };
 }
 /* the canvas spec */
-const MGCV = {
+const golfCanvas = {
   W: 100,
   H: 186,
   init(view, game) {
@@ -60,29 +60,29 @@ const MGCV = {
     const state = view.st;
     state.queue = [];
     const opponent = other(me),
-      holeCount = mgN(game),
-      doneNow = mgDone(game, me),
-      O = mgDone(game, opponent),
+      holeCount = golfHolesIn(game),
+      doneNow = golfHolesDone(game, me),
+      O = golfHolesDone(game, opponent),
       J = Math.min(doneNow, O),
-      sj = mgSeenJ(game);
+      sj = golfSeenHole(game);
     state.planO = O;
     if (game.status === 'active' && doneNow >= holeCount && O >= holeCount) {
-      const a = mgTot(game, 'p1'),
-        b = mgTot(game, 'p2');
+      const a = golfTotal(game, 'p1'),
+        b = golfTotal(game, 'p2');
       upd(game, { status: 'done', winner: a === b ? 'tie' : a < b ? 'p1' : 'p2' });
     }
     const done = game.status === 'done' || (doneNow >= holeCount && O >= holeCount);
-    state.dispTot = mgDisp(game);
+    state.dispTot = golfShown(game);
     for (let j = sj + 1; j < J; j++) state.queue.push({ k: 'intro', hole: j }, { k: 'jrep', hole: j });
     const unseen = state.queue.length > 0;
     if (done) state.queue.push({ k: 'result' });
-    else if (mgCan(game, me)) state.queue.push({ k: 'intro', hole: doneNow, play: true }, { k: 'play' });
+    else if (canPutt(game, me)) state.queue.push({ k: 'intro', hole: doneNow, play: true }, { k: 'play' });
     else state.queue.push({ k: 'wait' });
-    if (first && !unseen && doneNow > 0 && !(mgCan(game, me) && !done)) {
+    if (first && !unseen && doneNow > 0 && !(canPutt(game, me) && !done)) {
       // waiting or finished: the hole you just played, ball in the cup
       const h = Math.min(doneNow, holeCount) - 1;
       state.hole = h;
-      state.pos = mgHole(game.holes[h]).cup.slice();
+      state.pos = golfHole(game.holes[h]).cup.slice();
       state.sunkMe = true;
       state.flag = 0;
       state.cam.mode = 'over';
@@ -105,13 +105,13 @@ const MGCV = {
       state.flag = 1;
       state.dim = 0;
       state.dimTo = 0;
-      state.mills = mgMills(game, job.hole);
+      state.mills = golfWindmills(game, job.hole);
       state.res = null;
       state.jrLast = null;
     } else if (job.k === 'jrep') {
       const hole = job.hole,
         hid = game.holes[hole],
-        tee = mgHole(hid).tee;
+        tee = golfHole(hid).tee;
       state.hole = hole;
       state.pos = null;
       state.sim = null;
@@ -119,13 +119,13 @@ const MGCV = {
       state.flag = 1;
       state.mills = null;
       state.dimTo = 0;
-      state.dispTot = { [me]: mgSum(game, me, hole), [other(me)]: mgSum(game, other(me), hole) };
+      state.dispTot = { [me]: golfSum(game, me, hole), [other(me)]: golfSum(game, other(me), hole) };
       state.jr = {
         hole: hole,
         hid,
         t0: now,
         L: [me, other(me)].map(p => {
-          const pl = mgLog(game, p, hole);
+          const pl = golfLog(game, p, hole);
           return { p, pl, i: 0, tn: now, pos: tee.slice(), sim: null, done: !pl, gone: !pl, cup: false };
         }),
       };
@@ -135,12 +135,12 @@ const MGCV = {
       state.jr = null;
       state.jrLast = null;
       state.dimTo = 0;
-      const done = mgDone(game, me),
-        run = mgRun(game, me);
+      const done = golfHolesDone(game, me),
+        run = currentGolfRun(game, me);
       state.hole = done;
-      state.pos = run ? run.pos.slice() : mgHole(game.holes[done]).tee.slice();
+      state.pos = run ? run.pos.slice() : golfHole(game.holes[done]).tee.slice();
       state.camBall = state.pos;
-      state.mills = mgMills(game, done);
+      state.mills = golfWindmills(game, done);
       state.ring = !run || !run.n;
       state.ring0 = now;
       state.cam.mode = state.ring ? 'start' : 'over';
@@ -158,7 +158,7 @@ const MGCV = {
     const state = view.st,
       jury = state.jr;
     if (!jury) return;
-    mgSeenJSet(game, jury.hole);
+    setGolfSeenHole(game, jury.hole);
     jury.L.forEach(L => {
       if (L.sim) {
         L.sim = null;
@@ -173,7 +173,7 @@ const MGCV = {
     state.flag = jury.L.some(L => L.cup) ? 0 : state.flag;
     state.jrLast = jury;
     state.jr = null;
-    state.dispTot = mgDisp(game);
+    state.dispTot = golfShown(game);
     this.next(view, game);
   },
   bind(view) {
@@ -193,7 +193,7 @@ const MGCV = {
         const rect = canvas.getBoundingClientRect();
         state.rect = { l: rect.left, t: rect.top, s: view.s };
         const point = toU(event),
-          height = MGCV.H;
+          height = golfCanvas.H;
         if (Math.hypot(point.x - 92.9, point.y - (height - 9.3)) < 7) {
           state.expand = !state.expand;
           return;
@@ -208,7 +208,7 @@ const MGCV = {
           performance.now() - state.jr.t0 > 900 &&
           Math.hypot(point.x - 50, point.y - (height - 36.9)) < 8
         ) {
-          MGCV.jrEnd(view, game);
+          golfCanvas.jrEnd(view, game);
           return;
         }
         if (
@@ -217,8 +217,8 @@ const MGCV = {
           state.sim ||
           state.sink ||
           state.sent != null ||
-          !mgCan(game, me) ||
-          state.hole !== mgDone(game, me)
+          !canPutt(game, me) ||
+          state.hole !== golfHolesDone(game, me)
         )
           return;
         state.ptr = event.pointerId;
@@ -255,7 +255,7 @@ const MGCV = {
           aim.x = point.x;
           aim.y = point.y;
         }
-        MGCV.shoot(view, aim, cur());
+        golfCanvas.shoot(view, aim, cur());
       }
       state.gest = false;
       if (ui.needRender) {
@@ -265,7 +265,7 @@ const MGCV = {
       if (state.refit) {
         state.refit = false;
         const game = cur();
-        if (game && game.type === 'golf' && game.gv) mgFit(game);
+        if (game && game.type === 'golf' && game.gv) golfFit(game);
       }
     };
     canvas.addEventListener('pointerup', end);
@@ -274,25 +274,32 @@ const MGCV = {
   },
   aimVec(view, aim) {
     const state = view.st,
-      grid = mgGeo(mgHole(cur().holes[state.hole]));
+      grid = golfHoleGeometry(golfHole(cur().holes[state.hole]));
     let dx = aim.x0 - aim.x,
       dy = aim.y0 - aim.y,
       distance = Math.hypot(dx, dy);
-    if (distance > MG.DRAGMAX) {
-      dx *= MG.DRAGMAX / distance;
-      dy *= MG.DRAGMAX / distance;
-      distance = MG.DRAGMAX;
+    if (distance > GOLF_PHYSICS.DRAGMAX) {
+      dx *= GOLF_PHYSICS.DRAGMAX / distance;
+      dy *= GOLF_PHYSICS.DRAGMAX / distance;
+      distance = GOLF_PHYSICS.DRAGMAX;
     }
-    const so = mgOver(grid, MGCV.H);
+    const so = golfOver(grid, golfCanvas.H);
     return { dx: dx / so, dy: dy / so, L: distance / so, Ls: distance };
   },
   shoot(view, a, game) {
     const state = view.st;
-    if (!game || !mgCan(game, me) || state.hole !== mgDone(game, me) || !state.ph || state.ph.k !== 'play' || state.sim)
+    if (
+      !game ||
+      !canPutt(game, me) ||
+      state.hole !== golfHolesDone(game, me) ||
+      !state.ph ||
+      state.ph.k !== 'play' ||
+      state.sim
+    )
       return;
     const aimed = this.aimVec(view, a);
     if (aimed.Ls < 2.2) return;
-    const sp = Math.min(MG.MAXV, MG.VK * aimed.L),
+    const sp = Math.min(GOLF_PHYSICS.MAXV, GOLF_PHYSICS.VK * aimed.L),
       ux = aimed.dx / aimed.L,
       uy = aimed.dy / aimed.L,
       vx = +(ux * sp).toFixed(4),
@@ -301,11 +308,11 @@ const MGCV = {
       ma = (state.mills || []).map(mill => +(+mill).toFixed(4));
     const id = shotId(),
       hole = state.hole,
-      run = mgRun(game, me) || { n: 0, shots: [] },
+      run = currentGolfRun(game, me) || { n: 0, shots: [] },
       n = (run.n || 0) + 1,
       rk = 'r_' + me;
     const ph = +((state.wc || 0) % 1000).toFixed(3);
-    state.sim = mgSim(game.holes[hole], from, vx, vy, ma, ph);
+    state.sim = stepGolfBall(game.holes[hole], from, vx, vy, ma, ph);
     state.simBy = me;
     state.cam.mode = 'follow';
     state.dispTot[me] += 1;
@@ -317,12 +324,12 @@ const MGCV = {
       const shots = [...(run.shots || []), shot],
         round = cur() || game,
         opponent = other(me),
-        N = mgN(round);
-      if (rolled.inCup || n >= MG.MAXN) {
+        N = golfHolesIn(round);
+      if (rolled.inCup || n >= GOLF_PHYSICS.MAXN) {
         const mine = [...((round.card || {})[me] || []), n],
           pl = { n, shots, pick: rolled.inCup ? 0 : 1 },
           D2 = hole + 1,
-          O = mgDone(round, opponent);
+          O = golfHolesDone(round, opponent);
         const patch = {
           card: { [me]: mine },
           log: { [me]: { [hole]: pl } },
@@ -333,8 +340,8 @@ const MGCV = {
         if (round.run && round.run.by === me) patch.run = null;
         if (D2 >= N && O >= N) {
           const t = { card: { ...round.card, [me]: mine } },
-            x = mgTot(t, 'p1'),
-            y = mgTot(t, 'p2');
+            x = golfTotal(t, 'p1'),
+            y = golfTotal(t, 'p2');
           patch.status = 'done';
           patch.winner = x === y ? 'tie' : x < y ? 'p1' : 'p2';
         }
@@ -344,21 +351,21 @@ const MGCV = {
           state.busy = false;
           state.sent = 0;
         }
-        await upd(round, rplc(round, patch, [rk, 'run']));
+        await upd(round, replaceFields(round, patch, [rk, 'run']));
       } else {
-        await upd(round, rplc(round, { [rk]: { hole, n, pos, ma: mills, shots } }, [rk]));
+        await upd(round, replaceFields(round, { [rk]: { hole, n, pos, ma: mills, shots } }, [rk]));
         state.busy = false;
       }
     };
   },
   /* test hook: aim with a world vector (tiles) */
   fire(dx, dy) {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       game = cur();
     if (!current || !game) return false;
     const state = current.st,
-      grid = mgGeo(mgHole(game.holes[state.hole])),
-      so = mgOver(grid, MGCV.H);
+      grid = golfHoleGeometry(golfHole(game.holes[state.hole])),
+      so = golfOver(grid, golfCanvas.H);
     if (!state.ph || state.ph.k !== 'play' || state.sim || state.sink || state.sent != null || state.intro)
       return false;
     state.ring = false;
@@ -366,7 +373,7 @@ const MGCV = {
     return true;
   },
   dbg() {
-    const current = CV.cur;
+    const current = canvasGame.cur;
     if (!current) return null;
     const state = current.st,
       game = cur();
@@ -390,7 +397,7 @@ const MGCV = {
       ball: state.sim ? state.sim.pos() : state.pos,
       cam: state.cam,
       dim: state.dim,
-      H: MGCV.H,
+      H: golfCanvas.H,
       s: current.s,
     };
   },
@@ -415,8 +422,8 @@ const MGCV = {
       return;
     /* the other phone finished a hole (or the game) while you wait: replan */
     if (state.ph && (state.ph.k === 'wait' || state.ph.k === 'result')) {
-      const O = mgDone(game, other(me));
-      if (O !== state.planO || (state.ph.k === 'wait' && (mgCan(game, me) || game.status === 'done'))) {
+      const O = golfHolesDone(game, other(me));
+      if (O !== state.planO || (state.ph.k === 'wait' && (canPutt(game, me) || game.status === 'done'))) {
         state.wait = false;
         this.plan(view, game, false);
       }
@@ -427,7 +434,7 @@ const MGCV = {
       game = cur();
     if (!game || game.type !== 'golf' || !game.gv) return;
     const now = performance.now(),
-      grid = mgGeo(mgHole(game.holes[state.hole]));
+      grid = golfHoleGeometry(golfHole(game.holes[state.hole]));
     state.t += dt;
     {
       const Ls = state.jr && state.jr.L.find(L => L.sim);
@@ -438,7 +445,7 @@ const MGCV = {
     state.dim += (state.dimTo - state.dim) * Math.min(1, dt / 0.12);
     if (state.intro) {
       const e = (now - state.intro.t0) / 1000;
-      if (e > MG.INTRO + MG.XFADE) {
+      if (e > GOLF_PHYSICS.INTRO + GOLF_PHYSICS.XFADE) {
         state.intro = null;
         this.next(view, game);
       }
@@ -457,7 +464,7 @@ const MGCV = {
         state.camBall = state.pos;
         if (sim.inCup) {
           state.sink = { t0: now, by: state.simBy };
-          state.pos = grid && mgHole(game.holes[state.hole]).cup.slice();
+          state.pos = grid && golfHole(game.holes[state.hole]).cup.slice();
           state.camBall = state.pos;
           navigator.vibrate(25);
           playEffect('clunk');
@@ -473,8 +480,8 @@ const MGCV = {
     }
     if (state.sink) {
       const e = (now - state.sink.t0) / 1000;
-      state.flag = Math.max(0, 1 - e / MG.SINKF);
-      if (e > MG.SENTAT) {
+      state.flag = Math.max(0, 1 - e / GOLF_PHYSICS.SINKF);
+      if (e > GOLF_PHYSICS.SENTAT) {
         const by = state.sink.by;
         state.sink = null;
         state.sunkMe = by === me;
@@ -493,7 +500,9 @@ const MGCV = {
       state.sent += dt;
       const game = cur(),
         cont =
-          game && mgDone(game, me) > state.hole && (game.status === 'done' || mgDone(game, other(me)) > state.hole);
+          game &&
+          golfHolesDone(game, me) > state.hole &&
+          (game.status === 'done' || golfHolesDone(game, other(me)) > state.hole);
       if (cont && state.sent > 0.8) {
         state.sent = null;
         state.wait = false;
@@ -528,10 +537,10 @@ const MGCV = {
         } else {
           const shots = lane.pl.shots || [];
           if (lane.i < shots.length) {
-            if ((now - lane.tn) / 1000 > (lane.i ? MG.GAP : 0.3)) {
+            if ((now - lane.tn) / 1000 > (lane.i ? GOLF_PHYSICS.GAP : 0.3)) {
               const shot = shots[lane.i++];
               lane.pos = shot.from.slice();
-              lane.sim = mgSim(jury.hid, shot.from, shot.vx, shot.vy, shot.ma, shot.ph);
+              lane.sim = stepGolfBall(jury.hid, shot.from, shot.vx, shot.vy, shot.ma, shot.ph);
               state.dispTot[lane.p] += 1;
               state.cam.mode = 'follow';
             }
@@ -544,7 +553,7 @@ const MGCV = {
           }
         }
       }
-      if (jury.sunk) state.flag = Math.max(0, 1 - (now - jury.sunk) / 1000 / MG.SINKF);
+      if (jury.sunk) state.flag = Math.max(0, 1 - (now - jury.sunk) / 1000 / GOLF_PHYSICS.SINKF);
       const mv = jury.L.filter(L => L.sim).map(L => L.sim.pos()),
         pts = mv.length ? mv : jury.L.filter(L => !L.gone && !L.cup).map(L => L.pos);
       if (pts.length)
@@ -561,15 +570,20 @@ const MGCV = {
     }
     /* camera follows its target with a short lag (0.11 s) */
     {
-      const height = MGCV.H,
-        tg = mgCamTarget(state, grid, height),
+      const height = golfCanvas.H,
+        tg = golfCameraTarget(state, grid, height),
         camera = state.cam;
       if (state.expand && !state.aim && !state.sim)
         Object.assign(
           tg,
           camera.mode === 'over'
-            ? { s: MG.SCLOSE, cx: (state.pos || tg)[0] || tg.cx, cy: (state.pos || [0, tg.cy])[1], yc: 0.47 * height }
-            : { s: mgOver(grid, height), cx: grid.cols / 2, cy: grid.rows / 2, yc: 0.47 * height },
+            ? {
+                s: GOLF_PHYSICS.SCLOSE,
+                cx: (state.pos || tg)[0] || tg.cx,
+                cy: (state.pos || [0, tg.cy])[1],
+                yc: 0.47 * height,
+              }
+            : { s: golfOver(grid, height), cx: grid.cols / 2, cy: grid.rows / 2, yc: 0.47 * height },
         );
       if (camera.snap) {
         camera.s = tg.s;
@@ -591,26 +605,26 @@ const MGCV = {
       game = cur();
     if (!game || game.type !== 'golf' || !game.gv) return;
     const now = performance.now(),
-      height = MGCV.H,
-      h = mgHole(game.holes[state.hole]),
-      grid = mgGeo(h),
+      height = golfCanvas.H,
+      h = golfHole(game.holes[state.hole]),
+      grid = golfHoleGeometry(h),
       cam = state.cam,
       pixelScale = view.s * view.dpr;
-    MGC.s = pixelScale;
+    golfDrawCache.s = pixelScale;
     const uk = pixelScale.toFixed(3);
-    if (MGC.uiKey !== uk) {
-      MGC.uiKey = uk;
-      MGC.ui.clear();
+    if (golfDrawCache.uiKey !== uk) {
+      golfDrawCache.uiKey = uk;
+      golfDrawCache.ui.clear();
     }
     /* floor: the hole's colour, a touch darker at the edges */
-    const th = mgThOf(game),
-      TT = MGTH[th],
-      toX = x => 50 + (x - cam.cx) * cam.s,
+    const th = golfThemeOf(game),
+      TT = GOLF_THEMES[th],
+      toScreenX = x => 50 + (x - cam.cx) * cam.s,
       toY = y => cam.yc + (y - cam.cy) * cam.s,
       scale = cam.s;
-    if (!mgFloorTheme(ctx, th, height, toX, toY, scale)) {
+    if (!golfFloorTheme(ctx, th, height, toScreenX, toY, scale)) {
       const k = 'floor|' + h.id + '|' + height.toFixed(1),
-        distance = mgUi(k, 100, height, ctx => {
+        distance = golfUi(k, 100, height, ctx => {
           const [r, gg, b] = h.floor,
             gradient = ctx.createRadialGradient(
               50,
@@ -630,12 +644,12 @@ const MGCV = {
     /* course image at the right density for the close camera */
     /* two course images: one at the close camera's density, one at the overview's; only the visible part is copied */
     {
-      const hi = Math.min(220, Math.max(60, Math.round((MG.SCLOSE * pixelScale) / 20) * 20)),
-        so = mgOver(grid, height),
+      const hi = Math.min(220, Math.max(60, Math.round((GOLF_PHYSICS.SCLOSE * pixelScale) / 20) * 20)),
+        so = golfOver(grid, height),
         lo = Math.max(40, Math.round((so * pixelScale * 1.15) / 10) * 10),
         ppt = scale <= so * 1.2 ? lo : hi,
-        Ly = mgLayer(h, ppt, th);
-      const x0 = toX(-Ly.M),
+        Ly = golfCourseLayer(h, ppt, th);
+      const x0 = toScreenX(-Ly.M),
         y0 = toY(-Ly.M),
         k = scale / ppt,
         sx = Math.max(0, -x0 / k),
@@ -645,12 +659,12 @@ const MGCV = {
       if (ex > sx + 1 && ey > sy + 1)
         ctx.drawImage(Ly.cv, sx, sy, ex - sx, ey - sy, x0 + sx * k, y0 + sy * k, (ex - sx) * k, (ey - sy) * k);
     }
-    mgDrawDyn(ctx, h, grid, state.wc || 0, toX, toY, scale, th, state, now);
+    golfDrawMoving(ctx, h, grid, state.wc || 0, toScreenX, toY, scale, th, state, now);
     /* turnstiles */
     const mills = state.mills || grid.mills.map(mill => mill.a0);
     grid.mills.forEach((mill, i) => {
       const a = mills[i] || 0,
-        x = toX(mill.x),
+        x = toScreenX(mill.x),
         y = toY(mill.y),
         TM = TT.mill,
         RB = ['#E8141B', '#FFD23F', '#2F6BD8', '#1FB35A'];
@@ -661,20 +675,25 @@ const MGCV = {
         ctx.fillStyle = pass ? (TM && TM.arm) || '#fff' : 'rgba(0,0,0,.2)';
         for (let k = 0; k < 4; k++) {
           if (pass && TM && !TM.arm) ctx.fillStyle = RB[k];
-          ctx.fillRect(MG.HUB * 0.6 * scale, (-MG.ARMW / 2) * scale, (MG.ARM - MG.HUB * 0.6) * scale, MG.ARMW * scale);
+          ctx.fillRect(
+            GOLF_PHYSICS.HUB * 0.6 * scale,
+            (-GOLF_PHYSICS.ARMW / 2) * scale,
+            (GOLF_PHYSICS.ARM - GOLF_PHYSICS.HUB * 0.6) * scale,
+            GOLF_PHYSICS.ARMW * scale,
+          );
           ctx.rotate(Math.PI / 2);
         }
         ctx.fillStyle = pass ? (TM && TM.hub) || '#fff' : 'rgba(0,0,0,.2)';
         ctx.beginPath();
-        ctx.arc(0, 0, MG.HUB * scale, 0, 7);
+        ctx.arc(0, 0, GOLF_PHYSICS.HUB * scale, 0, 7);
         ctx.fill();
         ctx.restore();
       }
-      circ(ctx, x, y, 0.057 * scale, TM ? TM.mid : MG.GREEN);
+      circ(ctx, x, y, 0.057 * scale, TM ? TM.mid : GOLF_PHYSICS.GREEN);
     });
     /* balls: yours white, theirs grey */
     const ball = (x, y, p, a) => {
-      const r = MG.R * scale,
+      const r = GOLF_PHYSICS.R * scale,
         grey = p !== me;
       ctx.save();
       if (a != null) ctx.globalAlpha = a;
@@ -697,13 +716,13 @@ const MGCV = {
     };
     const sinking = state.sink;
     let ballPoint = null,
-      bby = null;
+      ballFromY = null;
     if (state.sim) {
       ballPoint = state.sim.pos();
-      bby = state.simBy;
+      ballFromY = state.simBy;
     } else if (state.pos) {
       ballPoint = state.pos;
-      bby = state.rp ? state.rp.pl.by : me;
+      ballFromY = state.rp ? state.rp.pl.by : me;
     }
     /* the replay: both balls (or where they ended) */
     {
@@ -717,22 +736,35 @@ const MGCV = {
             return;
           }
           const p = L.sim ? L.sim.pos() : L.pos;
-          if (p) ball(toX(p[0]), toY(p[1]), L.p);
+          if (p) ball(toScreenX(p[0]), toY(p[1]), L.p);
         });
-        if (cupBy) circ(ctx, toX(h.cup[0]), toY(h.cup[1]), MG.R * 0.9 * scale, cupBy === me ? '#E9E9EC' : '#8E8E94');
+        if (cupBy)
+          circ(
+            ctx,
+            toScreenX(h.cup[0]),
+            toY(h.cup[1]),
+            GOLF_PHYSICS.R * 0.9 * scale,
+            cupBy === me ? '#E9E9EC' : '#8E8E94',
+          );
       }
     }
     if (ballPoint && !state.jr && !(state.intro && !state.intro.play)) {
       const inCup = sinking || state.sunkMe || Math.hypot(ballPoint[0] - h.cup[0], ballPoint[1] - h.cup[1]) < 0.01;
       if (inCup) {
-        circ(ctx, toX(h.cup[0]), toY(h.cup[1]), MG.R * 0.9 * scale, bby === me ? '#E9E9EC' : '#8E8E94');
-      } else ball(toX(ballPoint[0]), toY(ballPoint[1]), bby || me);
+        circ(
+          ctx,
+          toScreenX(h.cup[0]),
+          toY(h.cup[1]),
+          GOLF_PHYSICS.R * 0.9 * scale,
+          ballFromY === me ? '#E9E9EC' : '#8E8E94',
+        );
+      } else ball(toScreenX(ballPoint[0]), toY(ballPoint[1]), ballFromY || me);
     }
     /* the flag: white pole, red pennant; it lifts out and fades when the ball drops */
     {
       const flag = state.flag;
       if (flag > 0.01) {
-        const x = toX(h.cup[0]),
+        const x = toScreenX(h.cup[0]),
           y = toY(h.cup[1]) - (1 - flag) * 0.08 * scale,
           pl = 0.46 * scale;
         ctx.save();
@@ -768,7 +800,7 @@ const MGCV = {
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 0.025 * scale;
       ctx.beginPath();
-      ctx.arc(toX(state.pos[0]), toY(state.pos[1]), (0.307 + 0.037 * ph) * scale, 0, 7);
+      ctx.arc(toScreenX(state.pos[0]), toY(state.pos[1]), (0.307 + 0.037 * ph) * scale, 0, 7);
       ctx.stroke();
       ctx.restore();
     }
@@ -776,7 +808,7 @@ const MGCV = {
     if (state.aim && state.pos) {
       const v = this.aimVec(view, state.aim);
       if (v.Ls > 1) {
-        const bx = toX(state.pos[0]),
+        const bx = toScreenX(state.pos[0]),
           by = toY(state.pos[1]),
           ux = v.dx / v.L,
           uy = v.dy / v.L;
@@ -795,17 +827,17 @@ const MGCV = {
       ctx.fillRect(0, 0, 100, height);
     }
     /* SENT, then the waiting box (both dim 15%) */
-    const yW = 0.5 * height;
+    const pillY = 0.5 * height;
     if (state.sent != null) {
       const sent = state.sent;
       ctx.fillStyle = `rgba(0,0,0,${0.15 * Math.min(1, sent / 0.1)})`;
       ctx.fillRect(0, 0, 100, height);
       if (sent < 1.3) {
-        const L = mgSentBox(),
+        const L = golfSentBox(),
           k = Math.min(1, sent / 0.15),
           sc = 0.55 + 0.45 * (1 - Math.pow(1 - k, 3));
         ctx.save();
-        ctx.translate(50, yW);
+        ctx.translate(50, pillY);
         ctx.scale(sc, sc);
         ctx.drawImage(L.cv, -13.7, -5.15, 27.4, 10.3);
         const cp = Math.max(0, Math.min(1, (sent - 0.15) / 0.2));
@@ -835,15 +867,15 @@ const MGCV = {
           eased = 1 - Math.pow(1 - u, 3),
           w = 27.4 + (68.6 - 27.4) * eased,
           hh = 10.3 + 0.1 * eased;
-        rrect(ctx, 50 - w / 2, yW - hh / 2, w, hh, 1.3);
+        roundedRect(ctx, 50 - w / 2, pillY - hh / 2, w, hh, 1.3);
         ctx.fillStyle = `rgba(0,0,0,${0.95 - 0.29 * eased})`;
         ctx.fill();
       }
     } else if (state.wait && game.status === 'active') {
       ctx.fillStyle = 'rgba(0,0,0,.15)';
       ctx.fillRect(0, 0, 100, height);
-      const L = mgBox('Waiting for opponent..');
-      ctx.drawImage(L.cv, 50 - L.w / 2, yW - L.h / 2, L.w, L.h);
+      const L = golfBox('Waiting for opponent..');
+      ctx.drawImage(L.cv, 50 - L.w / 2, pillY - L.h / 2, L.w, L.h);
     }
     /* result: dim, then the box; the winner's avatar glows */
     let glow = null;
@@ -854,10 +886,10 @@ const MGCV = {
       const win = game.winner === me,
         resultBox =
           game.winner === 'tie'
-            ? mgResBox('It’s a tie!', '#2A2D3A', '#FFFFFF')
+            ? golfResultBox('It’s a tie!', '#2A2D3A', '#FFFFFF')
             : win
-              ? mgResBox('You won!', '#C93A80', '#FFFFFF')
-              : mgResBox(nameOf(game.winner) + ' won!', '#2A2D3A', '#FFFFFF');
+              ? golfResultBox('You won!', '#C93A80', '#FFFFFF')
+              : golfResultBox(nameOf(game.winner) + ' won!', '#2A2D3A', '#FFFFFF');
       if (win) {
         // pink glow along every edge: ~27% at the edge, 11% 13 units in, gone by 36
         [
@@ -883,7 +915,7 @@ const MGCV = {
         const k = Math.min(1, (e - 0.35) / 0.25),
           sc = 0.3 + 0.7 * (1 - Math.pow(1 - k, 3));
         ctx.save();
-        ctx.translate(50, yW);
+        ctx.translate(50, pillY);
         ctx.scale(sc, sc);
         ctx.drawImage(resultBox.cv, -resultBox.w / 2, -resultBox.h / 2, resultBox.w, resultBox.h);
         ctx.restore();
@@ -900,13 +932,13 @@ const MGCV = {
         !state.intro &&
         !state.jr &&
         state.sent == null &&
-        mgCan(game, me) &&
+        canPutt(game, me) &&
         game.status === 'active'
       ) {
-        const bx = toX(state.pos[0]),
-          by = toY(state.pos[1]) - MG.R * scale - 2.2 - Math.abs(Math.sin(now / 280)) * 1.8;
+        const bx = toScreenX(state.pos[0]),
+          by = toY(state.pos[1]) - GOLF_PHYSICS.R * scale - 2.2 - Math.abs(Math.sin(now / 280)) * 1.8;
         ctx.save();
-        ctx.fillStyle = PCOL[me] || '#E875A5';
+        ctx.fillStyle = PLAYER_COLORS[me] || '#E875A5';
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 0.6;
         ctx.lineJoin = 'round';
@@ -919,14 +951,14 @@ const MGCV = {
         ctx.stroke();
         ctx.restore();
       }
-      mgPlate(ctx, game, state);
+      golfPlate(ctx, game, state);
     }
-    mgHud(ctx, game, state, glow);
+    golfHud(ctx, game, state, glow);
     /* bottom: the prompt when you can putt, the zoom button, the menu */
     if (state.jr && !state.intro) {
       const e = (now - state.jr.t0) / 1000;
       if (e > 0.9) {
-        const L = mgSkipBtn();
+        const L = golfSkipButton();
         ctx.save();
         ctx.globalAlpha = 0.42 * Math.min(1, (e - 0.9) / 0.2);
         ctx.drawImage(L.cv, 50 - 6.5, height - 36.9 - 6.5, 13, 13);
@@ -941,39 +973,47 @@ const MGCV = {
       state.sent == null &&
       !state.aim &&
       !state.intro &&
-      mgCan(game, me) &&
+      canPutt(game, me) &&
       game.status === 'active' &&
       !state.busy
     ) {
-      const L = mgPrompt();
+      const L = golfPrompt();
       ctx.drawImage(L.cv, 50 - 22, height - 8.8 - 3, 44, 6);
     }
     if (!state.intro) {
-      mgBtn(ctx, 92.9, height - 9.3, 'exp');
-      mgBtn(ctx, 7.1, height - 9.3, 'menu');
+      golfButton(ctx, 92.9, height - 9.3, 'exp');
+      golfButton(ctx, 7.1, height - 9.3, 'menu');
     }
     if (state.prebuild != null && state.intro && now - state.intro.t0 > 120) {
-      const hh = mgHole(game.holes[state.prebuild]),
-        QQ = mgGeo(hh);
+      const hh = golfHole(game.holes[state.prebuild]),
+        QQ = golfHoleGeometry(hh);
       state.prebuild = null;
-      mgLayer(hh, Math.min(220, Math.max(60, Math.round((MG.SCLOSE * pixelScale) / 20) * 20)), mgThOf(game));
-      mgLayer(hh, Math.max(40, Math.round((mgOver(QQ, height) * pixelScale * 1.15) / 10) * 10), mgThOf(game));
+      golfCourseLayer(
+        hh,
+        Math.min(220, Math.max(60, Math.round((GOLF_PHYSICS.SCLOSE * pixelScale) / 20) * 20)),
+        golfThemeOf(game),
+      );
+      golfCourseLayer(
+        hh,
+        Math.max(40, Math.round((golfOver(QQ, height) * pixelScale * 1.15) / 10) * 10),
+        golfThemeOf(game),
+      );
     }
     /* hole card: white screen with the flag and "Hole n/N", then it fades into the course */
     if (state.intro) {
       const e = (now - state.intro.t0) / 1000,
-        a = e < MG.INTRO ? 1 : Math.max(0, 1 - (e - MG.INTRO) / MG.XFADE);
+        a = e < GOLF_PHYSICS.INTRO ? 1 : Math.max(0, 1 - (e - GOLF_PHYSICS.INTRO) / GOLF_PHYSICS.XFADE);
       if (a > 0) {
         ctx.save();
         ctx.globalAlpha = a;
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, 100, height);
-        const L = mgIntroArt(state.hole + 1, mgN(game));
+        const L = golfIntroArt(state.hole + 1, golfHolesIn(game));
         ctx.drawImage(L.cv, 34.8, 0.5 * height - 7.9, 40, 16);
         {
-          const hn = mgHole(game.holes[state.hole]).name;
+          const hn = golfHole(game.holes[state.hole]).name;
           if (hn) {
-            ctx.font = mgFont(3.4, 700);
+            ctx.font = golfFont(3.4, 700);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#555';
@@ -998,7 +1038,7 @@ G.golf = {
       'circus',
     ]
       .map(k => {
-        const T = MGTH[k],
+        const T = GOLF_THEMES[k],
           on = (ui.opt.golfTh || 'classic') === k,
           sw = {
             classic: ['#AABCBE', '#029327', '#FFFFFF'],
@@ -1013,8 +1053,8 @@ G.golf = {
   },
   async start() {
     const n = ui.opt.golfN || 5,
-      th = MGTH[ui.opt.golfTh] ? ui.opt.golfTh : 'classic',
-      holes = shuffle(mgPool(th).map(h => h.id)).slice(0, n);
+      th = GOLF_THEMES[ui.opt.golfTh] ? ui.opt.golfTh : 'classic',
+      holes = shuffle(golfPool(th).map(h => h.id)).slice(0, n);
     await create(
       base('golf', {
         gv: 3,
@@ -1032,9 +1072,9 @@ G.golf = {
       }),
     );
   },
-  myMove: game => (game.gv ? mgCan(game, me) : game.status === 'active' && game.turn === me),
+  myMove: game => (game.gv ? canPutt(game, me) : game.status === 'active' && game.turn === me),
   busy() {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       state = current && current.st;
     return !!(
       state &&
@@ -1050,34 +1090,34 @@ G.golf = {
   },
   sub(game) {
     if (!game.gv) return GOLF1.sub(game);
-    const holeCount = mgN(game),
-      d = mgDisp(game);
-    return `Hole ${Math.min(mgDone(game, me) + 1, holeCount)} of ${holeCount} · You ${d[me]} · ${nameOf(other(me))} ${d[other(me)]}`;
+    const holeCount = golfHolesIn(game),
+      d = golfShown(game);
+    return `Hole ${Math.min(golfHolesDone(game, me) + 1, holeCount)} of ${holeCount} · You ${d[me]} · ${nameOf(other(me))} ${d[other(me)]}`;
   },
   view(game) {
     if (!game.gv) return GOLF1.view(game);
     return `<div class="cpstage mgstage"><div class="cvwrap mgwrap" id="cv-host"></div><p class="sr-only" role="status">${esc(this.sr(game))}</p>${game.status === 'done' ? `<div class="cpdone">${doneRow(game)}</div>` : ''}</div>`;
   },
   sr(game) {
-    const holeCount = mgN(game);
+    const holeCount = golfHolesIn(game);
     if (game.status === 'done')
       return game.winner === 'tie' ? 'It’s a tie!' : game.winner === me ? 'You won!' : nameOf(game.winner) + ' won!';
-    return `Hole ${Math.min(mgDone(game, me) + 1, holeCount)} of ${holeCount}. ${mgCan(game, me) ? 'Your turn. Pull back and release.' : 'Waiting for ' + nameOf(other(me)) + '.'}`;
+    return `Hole ${Math.min(golfHolesDone(game, me) + 1, holeCount)} of ${holeCount}. ${canPutt(game, me) ? 'Your turn. Pull back and release.' : 'Waiting for ' + nameOf(other(me)) + '.'}`;
   },
   after(game) {
     if (!game.gv) return GOLF1.after(game);
-    mgFit(game);
+    golfFit(game);
     requestAnimationFrame(() => {
       const game = cur();
-      if (game && game.type === 'golf' && game.gv) mgFit(game);
+      if (game && game.type === 'golf' && game.gv) golfFit(game);
     });
     setTimeout(() => {
       const game = cur();
-      if (game && game.type === 'golf' && game.gv) mgFit(game);
+      if (game && game.type === 'golf' && game.gv) golfFit(game);
     }, 120);
     setTimeout(() => {
       const game = cur();
-      if (game && game.type === 'golf' && game.gv) mgFit(game);
+      if (game && game.type === 'golf' && game.gv) golfFit(game);
     }, 450);
   },
   async act(a, element, game) {
@@ -1103,7 +1143,7 @@ G.golf = {
       element.insertAdjacentHTML(
         'beforeend',
         `<div class="cpdim" data-act="golf-menux"></div><div class="gp-sheet mgsheet"><h3>Mini Golf</h3><p class="sub">Pull back from anywhere and let go. Play each hole until the ball drops. When you have both finished a hole you watch both balls, then play the next one. You can be one hole ahead of ${esc(nameOf(opponent))}. Lowest total wins.</p>
-        ${game && game.gv ? mgCardHtml(game) : ''}<button class="btn ghost" data-act="rules">How to play</button><button class="btn" data-act="home">Back to Lavi Games</button>${practice ? `<button class="btn ghost" data-act="switch">Play as ${esc(nameOf(opponent))}</button>` : ''}<button class="btn ghost" data-act="golf-menux">Close</button></div>`,
+        ${game && game.gv ? golfCardHtml(game) : ''}<button class="btn ghost" data-act="rules">How to play</button><button class="btn" data-act="home">Back to Lavi Games</button>${practice ? `<button class="btn ghost" data-act="switch">Play as ${esc(nameOf(opponent))}</button>` : ''}<button class="btn ghost" data-act="golf-menux">Close</button></div>`,
       );
       return;
     }
@@ -1113,33 +1153,33 @@ G.golf = {
 Object.defineProperty(G.golf, 'cv', {
   get() {
     const game = cur();
-    return game && game.type === 'golf' && !game.gv ? GOLF1.cv : MGCV;
+    return game && game.type === 'golf' && !game.gv ? GOLF1.cv : golfCanvas;
   },
   configurable: true,
 });
-function mgCardHtml(game) {
-  const holeCount = mgN(game),
+function golfCardHtml(game) {
+  const holeCount = golfHolesIn(game),
     card = game.card || {};
   return `<div class="mgcard"><table><tr><th>Hole</th>${Array.from({ length: holeCount }, (_, i) => `<th>${i + 1}</th>`).join('')}<th>Tot</th></tr>${[
     me,
     other(me),
   ]
     .map(p => {
-      const k = p === me || game.status === 'done' ? holeCount : mgSeenJ(game) + 1,
-        d = game.status === 'done' ? { [p]: mgTot(game, p) } : mgDisp(game);
-      return `<tr class="${p}"><th>${p === me ? 'You' : nm(p)}</th>${Array.from({ length: holeCount }, (_, i) => `<td>${i < k ? ((card[p] || [])[i] ?? '') : ''}</td>`).join('')}<td><b>${d[p]}</b></td></tr>`;
+      const k = p === me || game.status === 'done' ? holeCount : golfSeenHole(game) + 1,
+        d = game.status === 'done' ? { [p]: golfTotal(game, p) } : golfShown(game);
+      return `<tr class="${p}"><th>${p === me ? 'You' : nameHtml(p)}</th>${Array.from({ length: holeCount }, (_, i) => `<td>${i < k ? ((card[p] || [])[i] ?? '') : ''}</td>`).join('')}<td><b>${d[p]}</b></td></tr>`;
     })
     .join('')}</table></div>`;
 }
 /* height in 100-wide units */
-function mgFit(game) {
+function golfFit(game) {
   const host = document.getElementById('cv-host'),
     wrap = document.querySelector('.wrap');
   if (!host || !wrap) return;
   host.style.maxWidth = '';
   host.style.width = '';
   host.style.marginInline = '';
-  const state = CV.cur && CV.cur.st;
+  const state = canvasGame.cur && canvasGame.cur.st;
   if (state && state.ptr != null) {
     state.refit = true;
     return;
@@ -1153,9 +1193,9 @@ function mgFit(game) {
   if (stage) stage.style.marginBottom = -pad + 'px';
   const avail = vh - host.getBoundingClientRect().top,
     H = Math.max(120, Math.min(230, Math.floor((avail / width) * 100 * 4) / 4));
-  if (Math.abs(H - MGCV.H) > 0.2 || !CV.cur || CV.cur.canvas.parentNode !== host) {
-    MGCV.H = H;
+  if (Math.abs(H - golfCanvas.H) > 0.2 || !canvasGame.cur || canvasGame.cur.canvas.parentNode !== host) {
+    golfCanvas.H = H;
     host.style.aspectRatio = `100 / ${H}`;
-    if (CV.cur) cvMount(game, MGCV);
+    if (canvasGame.cur) mountCanvas(game, golfCanvas);
   }
 }

@@ -25,11 +25,11 @@
    * each start is its own small job
    */
   const queue = [];
-  let sraf = 0;
+  let queueFrame = 0;
   function soon(ms, fn) {
     queue.push({ t: clock() + ms, fn, G: ui.g });
-    if (!sraf) {
-      sraf = 1;
+    if (!queueFrame) {
+      queueFrame = 1;
       requestAnimationFrame(stick);
     }
   }
@@ -46,12 +46,12 @@
     }
     queue.length = k;
     if (k) requestAnimationFrame(stick);
-    else sraf = 0;
+    else queueFrame = 0;
   }
 
   /* the view: end-of-game row in the HUD, tray untouched */
   let FOOT_OK = true;
-  const btnOn = game => ui.g.wseLive !== game.id || !!ui.g.wseBtn;
+  const isButtonOn = game => ui.g.wseLive !== game.id || !!ui.g.wseBtn;
   function doneFix(game, html) {
     const A = '<div class="row wgrow">',
       i = html.indexOf(A),
@@ -78,7 +78,7 @@
     }
     html = html
       .replace(' data-nc="1"', '')
-      .replace('data-st="done"', 'data-st="done" data-e="1"' + (btnOn(game) ? ' data-btn="1"' : ''));
+      .replace('data-st="done"', 'data-st="done" data-e="1"' + (isButtonOn(game) ? ' data-btn="1"' : ''));
     if (game.resigned)
       html = html.replace(
         new RegExp('(<div class="wgav[^"]*" data-p="' + game.resigned + '">[\\s\\S]*?<small>)[^<]*(</small>)'),
@@ -114,14 +114,14 @@
     const fit = ui.g.wscFit;
     if (fit && fit.gid === game.id) fit.csD = fit.cs;
   };
-  wsOnHtml((html, game) => {
+  wordSearchOnHtml((html, game) => {
     if (game.status === 'done') return doneFix(game, html);
     grabReady(game);
     return html;
   });
   /* the fit keeps one chip size for the whole game */
   {
-    around(wsFit, (next, ...args) => {
+    around(fitWordSearch, (next, ...args) => {
       let game = null;
       attempt(() => {
         game = cur();
@@ -252,7 +252,7 @@
       const c = CH.get(seat);
       return game.winner === seat ? c.win || 'cheer' : c.lose || 'pout';
     }
-    if (ui.g.wseLow && game.status === 'active' && game.mode !== 'speed' && game.timer > 0 && !wsOver(game))
+    if (ui.g.wseLow && game.status === 'active' && game.mode !== 'speed' && game.timer > 0 && !wordSearchOver(game))
       return 'shocked';
     return '';
   }
@@ -313,8 +313,8 @@
     }
   }, 500);
   /* my miss: a pout and a head shake */
-  if (typeof wsbMiss === 'function') {
-    around(wsbMiss, (next, ...args) => {
+  if (typeof wordDragMiss === 'function') {
+    around(wordDragMiss, (next, ...args) => {
       const r = next(...args);
       attempt(() => {
         if (me) react(me, 'pout', 760, 'no');
@@ -324,7 +324,7 @@
   }
 
   /* the board's own effects layer (banner, shade, flash) */
-  function fxNode() {
+  function effectsNode() {
     const element = document.getElementById('ws-board') || document.getElementById('ws-bpre');
     if (!element) return null;
     let box = element.querySelector(':scope>.wse-fx');
@@ -339,7 +339,7 @@
   }
   function banApply() {
     const B = ui.g.wseBan,
-      element = B || find('#view .wse-fx .wse-ban.on') ? fxNode() : null;
+      element = B || find('#view .wse-fx .wse-ban.on') ? effectsNode() : null;
     if (!element) return;
     const el = element.querySelector('.wse-ban');
     const t = B ? clock() - B.t0 : 1e9;
@@ -398,7 +398,7 @@
   function shadeApply() {
     const state = ui.g.wseShade,
       on = !!state && clock() < state.until,
-      element = on || find('#view .wse-fx .wse-shade.on') ? fxNode() : null;
+      element = on || find('#view .wse-fx .wse-shade.on') ? effectsNode() : null;
     if (!element) return;
     const el = element.querySelector('.wse-shade');
     if (on !== el.classList.contains('on')) el.classList.toggle('on', on);
@@ -413,7 +413,7 @@
     }, ms + 20);
   }
   function flash() {
-    const element = fxNode();
+    const element = effectsNode();
     if (!element) return;
     const el = element.querySelector('.wse-flash');
     if (el.animate)
@@ -513,7 +513,7 @@
   {
     const MS = 600,
       SH = 360;
-    wsbMissApply = function () {
+    wordDragMissApply = function () {
       const state = ui.g && ui.g.wsbMiss;
       if (!state) return;
       const el = performance.now() - state.t0;
@@ -521,7 +521,7 @@
         ui.g.wsbMiss = null;
         return;
       }
-      const element = wsDragLine();
+      const element = wordSearchDragLine();
       if (!element) return;
       const geometry = state.geo;
       if (element.getAnimations)
@@ -609,36 +609,36 @@
   }
 
   /* status pill: messages that do not fit get smaller, then wrap to two lines */
-  let mcx = null,
-    MIDW = { k: '', w: 0, ff: '' };
-  function midW() {
+  let measureContext = null,
+    middleWidthCache = { k: '', w: 0, ff: '' };
+  function middleWidth() {
     const k = String(ui.vpKey || '');
-    if (MIDW.k === k && MIDW.w) return MIDW;
+    if (middleWidthCache.k === k && middleWidthCache.w) return middleWidthCache;
     const m = find('#view .wsc .wgmid');
-    if (!m) return { w: Math.max(150, Math.min(innerWidth, 520) - 168), ff: MIDW.ff || 'system-ui' };
-    MIDW = { k, w: m.clientWidth, ff: getComputedStyle(m).fontFamily };
-    return MIDW;
+    if (!m) return { w: Math.max(150, Math.min(innerWidth, 520) - 168), ff: middleWidthCache.ff || 'system-ui' };
+    middleWidthCache = { k, w: m.clientWidth, ff: getComputedStyle(m).fontFamily };
+    return middleWidthCache;
   }
-  function fitCls(html, cls) {
+  function fittedClass(html, cls) {
     if (/wsb-|wse-/.test(cls || '')) return '';
     const txt = String(html)
       .replace(/<[^>]*>/g, '')
       .replace(/&amp;/g, '&')
       .replace(/&[a-z#0-9]+;/g, 'x');
     if (txt.length < 14) return '';
-    const M = midW(),
+    const M = middleWidth(),
       fs = /\b(opp|hintmsg)\b|\bwsn p[12]\b/.test(cls || '') ? 13 : 14;
-    if (!mcx) mcx = document.createElement('canvas').getContext('2d');
-    mcx.font = `900 ${fs}px ${M.ff}`;
-    const textWidth = mcx.measureText(txt).width * 1.04;
+    if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
+    measureContext.font = `900 ${fs}px ${M.ff}`;
+    const textWidth = measureContext.measureText(txt).width * 1.04;
     if (textWidth + 28 <= M.w) return '';
     if ((textWidth * 12.5) / fs + 20 <= M.w) return ' wse-f1';
     if ((textWidth * 11.5) / fs + 16 <= M.w) return ' wse-f2';
     return ' wse-two';
   }
   {
-    const msg1 = instead(wsMsg, function (html, cls, ms) {
-      attempt(() => (cls = (cls || '') + fitCls(html, cls)));
+    const msg1 = instead(showWordSearchMessage, function (html, cls, ms) {
+      attempt(() => (cls = (cls || '') + fittedClass(html, cls)));
       const r = msg1.call(this, html, cls, ms);
       const game = ui.g;
       setTimeout(
@@ -658,7 +658,7 @@
       if (!mid || drag) return;
       const s = ui.g.wsStart,
         game = cur();
-      if (s != null && game && game.type === 'ws' && game.status === 'active' && !wsOver(game)) {
+      if (s != null && game && game.type === 'ws' && game.status === 'active' && !wordSearchOver(game)) {
         if (ui.g.oppMsg && ui.g.oppMsg.until > now()) return;
         const L = String(game.letters[s] || '');
         if (mid.className !== 'wsmid wsb-pv wse-wait' || mid.textContent !== L) {
@@ -679,7 +679,7 @@
   });
 
   /* GO: the face-down chips flip to their words */
-  const FKF = [
+  const FLIP_FRAMES = [
       { transform: 'perspective(260px) rotateX(0deg)', easing: 'ease-in' },
       { transform: 'perspective(260px) rotateX(89deg)', offset: 0.5, easing: 'ease-out' },
       { transform: 'perspective(260px) rotateX(0deg)' },
@@ -705,7 +705,7 @@
       if (el < d + fadeTime / 2 && !element.classList.contains('wse-fd')) element.classList.add('wse-fd');
       if (element.flashFor !== startTime && element.animate && el < d + fadeTime) {
         element.flashFor = startTime;
-        seekTo(element.animate(FKF, { duration: fadeTime, delay: d, easing: 'linear', fill: 'backwards' }), el);
+        seekTo(element.animate(FLIP_FRAMES, { duration: fadeTime, delay: d, easing: 'linear', fill: 'backwards' }), el);
       }
     }
     if (!ui.g.wseFlipRaf) {
@@ -749,7 +749,7 @@
       if (!game || game.mode === 'speed' || game.resigned) return 200;
       const sd = ui.g.wsbSnd;
       if (!sd || clock() - sd.t > 1500) return 200;
-      const c = wsCounts(game),
+      const c = wordSearchCounts(game),
         m = c[me] - c[other(me)];
       return m >= 0 && m <= 2 ? 800 : 200;
     } catch (_) {
@@ -792,7 +792,7 @@
       };
   }
   /* the button row comes once the card is up (or is not coming) */
-  function btnWatch(game) {
+  function watchButton(game) {
     const id = game.id,
       G0 = ui.g,
       startTime = clock();
@@ -895,7 +895,7 @@
         move(other(c2.winner), 'droop');
       }
     }, 62 + d);
-    btnWatch(game);
+    watchButton(game);
   }
   /* time's up: banner across the board, the grid dims, both faces are startled, then the result */
   {
@@ -918,7 +918,7 @@
   }
 
   /* after every render */
-  wsOnDraw((game, fresh) => {
+  wordSearchOnDraw((game, fresh) => {
     post(game, fresh);
   });
   function post(game, fresh) {
@@ -1050,18 +1050,18 @@
     return next(...args);
   });
   /* 2. when did anyone last touch the screen, when did the scene last change state */
-  let touchT = 0;
+  let lastTouch = 0;
   addEventListener(
     'pointerdown',
     () => {
-      touchT = clock();
+      lastTouch = clock();
     },
     true,
   );
   addEventListener(
     'pointerup',
     () => {
-      touchT = clock();
+      lastTouch = clock();
     },
     true,
   );
@@ -1076,7 +1076,7 @@
         WordSearchFaces.qT = clock();
       }
       return (
-        clock() - touchT > 400 &&
+        clock() - lastTouch > 400 &&
         clock() - (WordSearchFaces.qT || 0) > (state === 'play' ? 2500 : 700) &&
         (state === 'ready' || state === 'spre' || state === 'play') &&
         !document.querySelector('body>.chres')
@@ -1099,7 +1099,7 @@
         !drag &&
         !document.querySelector('body>.chres') &&
         state !== 'cd' &&
-        clock() - touchT > (state === 'play' ? 900 : 350);
+        clock() - lastTouch > (state === 'play' ? 900 : 350);
     });
     if (ok) {
       attempt(() => jobs.shift()());
@@ -1110,10 +1110,10 @@
     jobs.push(fn);
     if (!jt) jt = setTimeout(pump, 200);
   };
-  let mwarm = 0;
+  let warmingMeasure = 0;
   function measureWarm() {
-    if (mwarm) return;
-    mwarm = 1;
+    if (warmingMeasure) return;
+    warmingMeasure = 1;
     WordSearchFaces.job(() => {
       const canvas = document.createElement('canvas').getContext('2d');
       canvas.font = '800 12px Fredoka, system-ui, sans-serif';
@@ -1131,7 +1131,7 @@
     return r;
   });
   let fw = null;
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     const element = document.querySelector('#view>.wgw.ws.wsc'),
       state = element && element.dataset.st;
     if (state && state !== WordSearchFaces.qSt) {
@@ -1139,7 +1139,7 @@
       WordSearchFaces.qT = clock();
     }
   });
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     const element = document.getElementById('ws-pre');
     if (element && !element.isWaving && element.firstElementChild && element.firstElementChild.animate) {
       element.isWaving = 1;
@@ -1149,7 +1149,7 @@
       );
     }
   });
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     if (fw !== ui.g) {
       fw = ui.g;
       const game = ui.g,

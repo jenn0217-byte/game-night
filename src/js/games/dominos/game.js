@@ -12,7 +12,7 @@
  * on the only train it fits, or tap the glowing train you want; one big DRAW button only when you
  * have nothing to play.
  */
-const MT_COL = [
+const TRAIN_COLORS = [
   '#B9B9C0',
   '#29A9EE',
   '#2DB34A',
@@ -27,7 +27,7 @@ const MT_COL = [
   '#455A64',
   '#111114',
 ];
-const MT_PIP = (() => {
+const TRAIN_PIPS = (() => {
   const g3 = [0.25, 0.5, 0.75],
     g4 = [0.2, 0.4, 0.6, 0.8],
     c = (x, y) => [x, y];
@@ -48,29 +48,29 @@ const MT_PIP = (() => {
   L[12] = g4.flatMap(y => g3.map(x => c(x, y)));
   return L;
 })();
-const mtT = s => s.split('-').map(Number),
-  mtS = (a, b) => a + '-' + b,
-  mtPips = h =>
+const tileEnds = s => s.split('-').map(Number),
+  tileKey = (a, b) => a + '-' + b,
+  trainPips = h =>
     (h || []).reduce((n, s) => {
-      const [a, b] = mtT(s);
+      const [a, b] = tileEnds(s);
       return n + a + b;
     }, 0);
-const mtEng = game => 12 - ((game.round || 0) % 13);
-const mtEnd = (game, tr) => {
+const trainEngine = game => 12 - ((game.round || 0) % 13);
+const trainEnd = (game, tr) => {
   const t = (game.trains[tr] || {}).t || [];
-  return t.length ? t[t.length - 1][1] : mtEng(game);
+  return t.length ? t[t.length - 1][1] : trainEngine(game);
 };
 /* every legal play for p right now: {s,tr,flip} */
-function mtLegal(game, p) {
+function trainLegal(game, p) {
   const hand = game.hands[p] || [],
     opponent = other(p),
     out = [];
   const pend = game.pend && game.pend.tr ? game.pend : null;
   const trs = pend ? [pend.tr] : [p, 'mx', ...(game.trains[opponent] && game.trains[opponent].open ? [opponent] : [])];
   for (const s of hand) {
-    const [a, b] = mtT(s);
+    const [a, b] = tileEnds(s);
     for (const tr of trs) {
-      const e = mtEnd(game, tr);
+      const e = trainEnd(game, tr);
       if (a === e || b === e) out.push({ s, tr });
     }
   }
@@ -80,12 +80,12 @@ function mtLegal(game, p) {
  * the round's double is in the deal. Whoever holds it sets it in the hub and goes first; if nobody
  * has it, players draw from the boneyard in turn (starting with first) until it turns up.
  */
-function mtDeal(round, first, highest) {
+function trainDeal(round, first, highest) {
   highest = highest || 15;
   const E = 12 - (round % 13),
-    eng = mtS(E, E),
+    eng = tileKey(E, E),
     all = [];
-  for (let a = 0; a <= 12; a++) for (let b = a; b <= 12; b++) all.push(mtS(a, b));
+  for (let a = 0; a <= 12; a++) for (let b = a; b <= 12; b++) all.push(tileKey(a, b));
   const d = shuffle(all),
     hands = { p1: d.slice(0, highest), p2: d.slice(highest, 2 * highest) },
     bone = d.slice(2 * highest);
@@ -120,22 +120,22 @@ function mtDeal(round, first, highest) {
 }
 /* train plan: line up your tiles in the order you mean to play them on your train. Private to this phone. */
 /* table zoom: pinch, drag to look around, +/- buttons, ⤢ fits the whole table again. Kept per game on this phone. */
-const MTZ = {};
-function mtZ(game) {
-  if (!MTZ[game.id]) {
+const trainZooms = {};
+function trainZoomOf(game) {
+  if (!trainZooms[game.id]) {
     let z = null;
     z = Saved.json('gn-mt-z-' + game.id, null);
-    MTZ[game.id] = z && z.s ? z : { s: 1, x: 0, y: 0 };
+    trainZooms[game.id] = z && z.s ? z : { s: 1, x: 0, y: 0 };
   }
-  return MTZ[game.id];
+  return trainZooms[game.id];
 }
-function mtZSave(game) {
-  MTZ[game.id].user = true;
-  Saved.set('gn-mt-z-' + game.id, JSON.stringify(MTZ[game.id]));
+function saveTrainZoom(game) {
+  trainZooms[game.id].user = true;
+  Saved.set('gn-mt-z-' + game.id, JSON.stringify(trainZooms[game.id]));
 }
 /* until you zoom yourself, the table frames whatever has been played so short trains are big and readable */
-function mtZAuto(game) {
-  const z = mtZ(game);
+function autoTrainZoom(game) {
+  const z = trainZoomOf(game);
   if (z.user) return;
   const element = document.querySelector('#view .mttable'),
     svg = element && element.querySelector('svg');
@@ -173,11 +173,11 @@ function mtZAuto(game) {
   z.s = s;
   z.x = -cx * s;
   z.y = -cy * s;
-  mtZClamp(z, rect.width, rect.height);
+  clampTrainZoom(z, rect.width, rect.height);
   z.user = false;
-  mtZApply(game);
+  applyTrainZoom(game);
 }
-function mtZClamp(z, width, height) {
+function clampTrainZoom(z, width, height) {
   z.s = Math.max(1, Math.min(3.5, z.s));
   const mx = ((z.s - 1) * width) / 2,
     my = ((z.s - 1) * height) / 2;
@@ -189,15 +189,16 @@ function mtZClamp(z, width, height) {
     z.y = 0;
   }
 }
-const mtZoomCss = game => {
-  const z = mtZ(game);
+const trainZoomCss = game => {
+  const z = trainZoomOf(game);
   return `transform:translate(${z.x}px,${z.y}px) scale(${z.s})`;
 };
-function mtZApply(game) {
+function applyTrainZoom(game) {
   const element = document.querySelector('.mttable .mtzw');
-  if (element) element.style.transform = `translate(${mtZ(game).x}px,${mtZ(game).y}px) scale(${mtZ(game).s})`;
+  if (element)
+    element.style.transform = `translate(${trainZoomOf(game).x}px,${trainZoomOf(game).y}px) scale(${trainZoomOf(game).s})`;
 }
-function mtZBind(game) {
+function bindTrainZoom(game) {
   const element = document.querySelector('#view .mttable');
   if (!element || element._z) return;
   element._z = 1;
@@ -211,7 +212,7 @@ function mtZBind(game) {
   };
   element.addEventListener('dblclick', event => {
     if (event.target.closest('.mtzoom')) return;
-    const z = mtZ(game),
+    const z = trainZoomOf(game),
       rect = element.getBoundingClientRect(),
       [w, h] = [rect.width, rect.height];
     if (z.s > 1.05) {
@@ -225,15 +226,15 @@ function mtZBind(game) {
       z.x = -px;
       z.y = -py;
     }
-    mtZClamp(z, w, h);
-    mtZSave(game);
-    mtZApply(game);
+    clampTrainZoom(z, w, h);
+    saveTrainZoom(game);
+    applyTrainZoom(game);
     render();
   });
   element.addEventListener('pointerdown', event => {
     if (event.target.closest('.mtzoom')) return;
     pts.set(event.pointerId, [event.clientX, event.clientY]);
-    const z = mtZ(game);
+    const z = trainZoomOf(game);
     moved = false;
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
@@ -250,7 +251,7 @@ function mtZBind(game) {
   element.addEventListener('pointermove', event => {
     if (!pts.has(event.pointerId) || !state) return;
     pts.set(event.pointerId, [event.clientX, event.clientY]);
-    const z = mtZ(game),
+    const z = trainZoomOf(game),
       [w, h] = sz();
     if (pts.size >= 2 && state.d) {
       const [a, b] = [...pts.values()],
@@ -270,18 +271,18 @@ function mtZBind(game) {
         z.y = state.y + dy;
       }
     }
-    mtZClamp(z, w, h);
-    mtZApply(game);
+    clampTrainZoom(z, w, h);
+    applyTrainZoom(game);
   });
   const onRelease = event => {
     pts.delete(event.pointerId);
     if (pts.size < 2 && state && state.d) {
       const p = [...pts.values()][0];
-      state = p ? { px: p[0], py: p[1], x: mtZ(game).x, y: mtZ(game).y, s: mtZ(game).s } : null;
+      state = p ? { px: p[0], py: p[1], x: trainZoomOf(game).x, y: trainZoomOf(game).y, s: trainZoomOf(game).s } : null;
     }
     if (!pts.size) {
       if (moved) {
-        mtZSave(game);
+        saveTrainZoom(game);
         element._swallow = Date.now();
       }
     }
@@ -300,15 +301,15 @@ function mtZBind(game) {
     true,
   );
 }
-const mtPlanK = game => 'gn-mt-plan-' + game.id + '-' + me + '-' + (game.round || 0);
-function mtPlan(game) {
-  let a = Saved.json(mtPlanK(game), []);
+const trainPlanKey = game => 'gn-mt-plan-' + game.id + '-' + me + '-' + (game.round || 0);
+function trainPlan(game) {
+  let a = Saved.json(trainPlanKey(game), []);
   const hand = new Set(game.hands[me] || []);
-  let cur = mtEnd(game, me);
+  let cur = trainEnd(game, me);
   const out = [];
   for (const s of a) {
     if (!hand.has(s)) continue;
-    const [x, y] = mtT(s);
+    const [x, y] = tileEnds(s);
     if (x === cur) {
       out.push({ s, a: x, b: y });
       cur = y;
@@ -319,10 +320,10 @@ function mtPlan(game) {
   }
   return { list: out, end: cur };
 }
-const mtPlanSet = (game, arr) => {
-  attempt(() => Saved.set(mtPlanK(game), JSON.stringify(arr)));
+const trainPlanSet = (game, arr) => {
+  attempt(() => Saved.set(trainPlanKey(game), JSON.stringify(arr)));
 };
-function mtAutoPlan(hand, e) {
+function trainAutoPlan(hand, e) {
   let best = [],
     n = 0;
   const used = new Set();
@@ -331,7 +332,7 @@ function mtAutoPlan(hand, e) {
     if (path.length > best.length) best = path.slice();
     for (const s of hand) {
       if (used.has(s)) continue;
-      const [x, y] = mtT(s);
+      const [x, y] = tileEnds(s);
       if (x !== cur && y !== cur) continue;
       used.add(s);
       path.push(s);
@@ -343,12 +344,12 @@ function mtAutoPlan(hand, e) {
   go(e, []);
   return best;
 }
-function mtPlanPanel(game, plan) {
-  const e = mtEnd(game, me),
+function trainPlanPanel(game, plan) {
+  const e = trainEnd(game, me),
     tiles = plan.list
       .map(
         (t, i) =>
-          `<button class="mtpt" data-act="mtrain-pcut" data-i="${i}" aria-label="Remove ${t.s} and after">${mtTile(t.a + '-' + t.b, { w: 44, v: t.a === t.b })}<i>${i + 1}</i></button>`,
+          `<button class="mtpt" data-act="mtrain-pcut" data-i="${i}" aria-label="Remove ${t.s} and after">${trainTile(t.a + '-' + t.b, { w: 44, v: t.a === t.b })}<i>${i + 1}</i></button>`,
       )
       .join('');
   const left = (game.hands[me] || []).length - plan.list.length;
@@ -356,10 +357,10 @@ function mtPlanPanel(game, plan) {
     <div class="mtprow">${tiles || '<em>Tap tiles in your hand to line them up, starting with a ' + e + '.</em>'}${plan.list.length ? `<span class="mtpend">ends on ${plan.end}</span>` : ''}</div>
     <div class="mtpbtns"><button class="btn ghost" data-act="mtrain-pauto">Plan it for me</button><button class="btn ghost" data-act="mtrain-pclear">Clear</button><button class="btn" data-act="mtrain-plan">Done</button></div></div>`;
 }
-const mtSeen = id => {
+const trainSeen = id => {
   return Saved.get('gn-mt-seen-' + id + '-' + me);
 };
-const mtSeenSet = (id, v) => {
+const trainSeenSet = (id, v) => {
   Saved.set('gn-mt-seen-' + id + '-' + me, v);
 };
 /*
@@ -384,7 +385,7 @@ const mtSeenSet = (id, v) => {
  * two-tier rack.
  */
 /* one tile drawn into a parent SVG. vertical: a on top, b below; horizontal: a left, b right. L = long side */
-function mtTileG(engine, eng, x, y, L, vert, cls) {
+function trainTileGroup(engine, eng, x, y, L, vert, cls) {
   const W = L / 2,
     w = vert ? W : L,
     h = vert ? L : W,
@@ -393,11 +394,11 @@ function mtTileG(engine, eng, x, y, L, vert, cls) {
   /* recessed painted pip: darker rim, flat colour, a little inner shade at the top */
   const half = (n, ox, oy) => {
     const r = W * (n <= 5 ? 0.098 : n <= 9 ? 0.084 : 0.074);
-    return (MT_PIP[n] || [])
+    return (TRAIN_PIPS[n] || [])
       .map(([px, py]) => {
         const cx = ox + px * W,
           cy = oy + py * W;
-        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 1.12).toFixed(2)}" fill="#000" opacity=".22"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="${MT_COL[n]}"/><path d="M${(cx - r * 0.82).toFixed(1)} ${(cy - r * 0.2).toFixed(1)}a${(r * 0.82).toFixed(2)} ${(r * 0.82).toFixed(2)} 0 0 1 ${(r * 1.64).toFixed(2)} 0" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="${(r * 0.32).toFixed(2)}"/>`;
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 1.12).toFixed(2)}" fill="#000" opacity=".22"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="${TRAIN_COLORS[n]}"/><path d="M${(cx - r * 0.82).toFixed(1)} ${(cy - r * 0.2).toFixed(1)}a${(r * 0.82).toFixed(2)} ${(r * 0.82).toFixed(2)} 0 0 1 ${(r * 1.64).toFixed(2)} 0" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="${(r * 0.32).toFixed(2)}"/>`;
       })
       .join('');
   };
@@ -411,45 +412,45 @@ function mtTileG(engine, eng, x, y, L, vert, cls) {
   return `<g class="mtg${cls ? ' ' + cls : ''}"><rect x="${(x + W * 0.05).toFixed(1)}" y="${(y + ed + W * 0.06).toFixed(1)}" width="${w}" height="${h}" rx="${R}" fill="rgba(0,0,0,.3)"/><rect x="${x}" y="${(y + ed).toFixed(1)}" width="${w}" height="${h}" rx="${R}" fill="#C9BFA8"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${R}" fill="url(#mtface)" stroke="#BDB39C" stroke-width="${(W * 0.025).toFixed(2)}"/><rect x="${(x + W * 0.05).toFixed(1)}" y="${(y + W * 0.04).toFixed(1)}" width="${(w - W * 0.1).toFixed(1)}" height="${(W * 0.05).toFixed(2)}" rx="${(W * 0.025).toFixed(2)}" fill="#fff" opacity=".7"/>${bar}${half(engine, x, y)}${half(eng, vert ? x : x + W, vert ? y + W : y)}${spin}</g>`;
 }
 /* standalone tile (hand, hub card): upright unless o.v false */
-function mtTile(s, options) {
+function trainTile(s, options) {
   options = options || {};
-  const [a0, b0] = mtT(s),
+  const [a0, b0] = tileEnds(s),
     [a, b] = options.flip ? [b0, a0] : [a0, b0],
     v = options.v !== false,
     width = options.w || 60,
     W = width / 2,
     w = v ? W : width,
     h = v ? width : W;
-  return `<svg class="mtile${options.cls ? ' ' + options.cls : ''}" viewBox="-1 -1 ${w + 3} ${h + 4}" width="${w + 3}" height="${h + 4}" aria-label="${a} and ${b}" ${options.attr || ''}>${MT_DEFS}${mtTileG(a, b, 0, 0, width, v)}</svg>`;
+  return `<svg class="mtile${options.cls ? ' ' + options.cls : ''}" viewBox="-1 -1 ${w + 3} ${h + 4}" width="${w + 3}" height="${h + 4}" aria-label="${a} and ${b}" ${options.attr || ''}>${TRAIN_DEFS}${trainTileGroup(a, b, 0, 0, width, v)}</svg>`;
 }
-const MT_DEFS = `<defs><linearGradient id="mtface" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset=".55" stop-color="#F8F3E6"/><stop offset="1" stop-color="#EAE1CC"/></linearGradient></defs>`;
+const TRAIN_DEFS = `<defs><linearGradient id="mtface" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset=".55" stop-color="#F8F3E6"/><stop offset="1" stop-color="#EAE1CC"/></linearGradient></defs>`;
 /* glossy plastic engine (the train marker). x,y = centre bottom, s = scale, dir = 1 faces right */
-function mtLocoG(col, x, y, s, dir) {
+function trainEngineArt(col, x, y, s, dir) {
   const d = dir || 1;
   return `<g class="mtloco" transform="translate(${x} ${y}) scale(${s * d} ${s})"><ellipse cx="0" cy="1" rx="13" ry="3" fill="rgba(0,0,0,.3)"/>
   <rect x="-12" y="-11" width="15" height="10" rx="2" fill="${col}"/><rect x="1" y="-17" width="10" height="16" rx="2.2" fill="${col}"/><rect x="-9" y="-19" width="4" height="8" rx="1" fill="${col}"/>
   <path d="M-13 -1h4l-2 -4h-2z" fill="${col}"/><circle cx="-7" cy="-1" r="3.2" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><circle cx="1" cy="-1" r="3.2" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><circle cx="8" cy="-1" r="3.2" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>
   <rect x="3" y="-15" width="6" height="5" rx="1" fill="rgba(0,0,0,.35)"/><rect x="-11" y="-10" width="13" height="3" rx="1.5" fill="#fff" opacity=".45"/><rect x="2" y="-16.5" width="2" height="12" rx="1" fill="#fff" opacity=".5"/><rect x="-8.5" y="-18.5" width="1.2" height="6" fill="#fff" opacity=".5"/></g>`;
 }
-const MT_MX = '#F2A900';
+const TRAIN_MEXICAN_COLOR = '#F2A900';
 /* the table: one SVG, 440 units high, hub in the middle. Each train follows its own path out of the hub and turns a corner
    (like the photos), so 5-6 tiles show before older ones fold into a +N count by the hub. */
-let MT_VB = [400, 440],
-  MT_H = [200, 220];
-const MT_HR = 44,
-  MT_L = 50;
+let trainViewSize = [400, 440],
+  trainCenter = [200, 220];
+const TRAIN_HUB_RADIUS = 44,
+  TRAIN_TILE_LENGTH = 50;
 /* smallest tile before older ones fold into a +N count, in table units (0 = table.js decides) */
 let MT_FOLD = 0;
 /* the table fills its box: width follows the box's shape, 440 units high */
-function mtSetVB(game) {
+function setTrainView(game) {
   const shape = ui.g.mtAR || 0.9;
   MT_FOLD = 0;
   if (shape > 1.6) return mtLowTable(game, shape);
   mtTableSize(Math.round(Math.max(340, 440 * shape)), 440);
 }
 function mtTableSize(width, height) {
-  MT_VB = [width, height];
-  MT_H = [width / 2, height / 2];
+  trainViewSize = [width, height];
+  trainCenter = [width / 2, height / 2];
 }
 /* phone held sideways: a low, wide table. It is only as high as the trains need, so the tiles stay big */
 function mtLowTable(game, shape) {
@@ -458,8 +459,8 @@ function mtLowTable(game, shape) {
   let best = null;
   for (const height of [200, 240, 290, 350, 440]) {
     mtTableSize(Math.round(height * shape), height);
-    MT_FOLD = Math.min(MT_L, Math.ceil((18 * height) / onScreen));
-    const fit = mtFit(game, opponent),
+    MT_FOLD = Math.min(TRAIN_TILE_LENGTH, Math.ceil((18 * height) / onScreen));
+    const fit = trainFit(game, opponent),
       folded = Object.values(fit.hid).some(Boolean),
       size = (fit.L * onScreen) / height - (folded ? 100 : 0);
     if (!best || size > best.size + 0.5) best = { size, height, fold: MT_FOLD };
@@ -479,18 +480,25 @@ function mtLowTable(game, shape) {
  *    stepping down), shared = right column (stub right, then columns running up/down, stepping right).
  *    Pile sits left of the hub.
  */
-function mtAreas(opponent, dominoSmallestTile) {
-  const VW = MT_VB[0],
-    [hubX, hubY] = MT_H,
-    A = MT_HR * 0.924,
+function trainAreas(opponent, dominoSmallestTile) {
+  const VW = trainViewSize[0],
+    [hubX, hubY] = trainCenter,
+    A = TRAIN_HUB_RADIUS * 0.924,
     R = hubX + A - 12;
   return {
     [opponent]: { x: hubX, y: hubY - A, s: [0, -1], d: [-1, 0], t: [0, -1], r: [6, 6, R, hubY - A + 0.5] },
-    mx: { x: hubX + A, y: hubY, s: [1, 0], d: [0, -1], t: [1, 0], r: [hubX + A - 0.5, 6, VW - 6, MT_VB[1] - 6] },
-    [me]: { x: hubX, y: hubY + A, s: [0, 1], d: [-1, 0], t: [0, 1], r: [6, hubY + A - 0.5, R, MT_VB[1] - 6] },
+    mx: {
+      x: hubX + A,
+      y: hubY,
+      s: [1, 0],
+      d: [0, -1],
+      t: [1, 0],
+      r: [hubX + A - 0.5, 6, VW - 6, trainViewSize[1] - 6],
+    },
+    [me]: { x: hubX, y: hubY + A, s: [0, 1], d: [-1, 0], t: [0, 1], r: [6, hubY + A - 0.5, R, trainViewSize[1] - 6] },
   };
 }
-function mtSnake(t, train, dominoSmallestTile) {
+function trainSnake(t, train, dominoSmallestTile) {
   const tileWidth = dominoSmallestTile / 2,
     r = train.r,
     out = [];
@@ -507,7 +515,7 @@ function mtSnake(t, train, dominoSmallestTile) {
       : k % 2 === 0
         ? { d: train.t, one: 1 }
         : { d: ((k - 1) / 2) % 2 ? [-train.d[0], -train.d[1]] : train.d, one: 0 };
-  const inR = (cx, cy, w, h) =>
+  const isInBox = (cx, cy, w, h) =>
     cx - w / 2 >= r[0] - 0.01 && cx + w / 2 <= r[2] + 0.01 && cy - h / 2 >= r[1] - 0.01 && cy + h / 2 <= r[3] + 0.01;
   const place = (al, ac) => {
     for (let guard = 0; guard < 80; guard++) {
@@ -519,7 +527,7 @@ function mtSnake(t, train, dominoSmallestTile) {
           cy = y + (dy * al) / 2,
           w = dx ? al : ac,
           h = dx ? ac : al;
-        if (inR(cx, cy, w, h)) {
+        if (isInBox(cx, cy, w, h)) {
           x += dx * al;
           y += dy * al;
           band = ac / 2;
@@ -539,8 +547,8 @@ function mtSnake(t, train, dominoSmallestTile) {
     }
     return null;
   };
-  const [HX0, HY0] = MT_H,
-    PX0 = Math.max(40, (HX0 - MT_HR) / 2),
+  const [HX0, HY0] = trainCenter,
+    PX0 = Math.max(40, (HX0 - TRAIN_HUB_RADIUS) / 2),
     OB = [
       { cx: PX0 + 4, cy: HY0 - 17, w: 64, h: 60 },
       { cx: PX0, cy: HY0 + 24, w: 100, h: 40 },
@@ -557,15 +565,15 @@ function mtSnake(t, train, dominoSmallestTile) {
   if (!slot || hit(slot, 1)) return null;
   return { tiles: out, slot };
 }
-function mtFit(game, opponent) {
+function trainFit(game, opponent) {
   const trs = [opponent, 'mx', me],
     T = tr => (game.trains[tr] || {}).t || [];
-  for (let L = MT_L; L >= (MT_FOLD || window.dominoSmallestTile || 40); L -= 2) {
-    const A = mtAreas(opponent, L),
+  for (let L = TRAIN_TILE_LENGTH; L >= (MT_FOLD || window.dominoSmallestTile || 40); L -= 2) {
+    const A = trainAreas(opponent, L),
       lays = {};
     let ok = true;
     for (const tr of trs) {
-      lays[tr] = mtSnake(T(tr), A[tr], L);
+      lays[tr] = trainSnake(T(tr), A[tr], L);
       if (!lays[tr]) {
         ok = false;
         break;
@@ -574,31 +582,31 @@ function mtFit(game, opponent) {
     if (ok) return { L, lays, hid: {} };
   }
   const dominoSmallestTile = MT_FOLD || window.dominoSmallestTile || 40,
-    A = mtAreas(opponent, dominoSmallestTile),
+    A = trainAreas(opponent, dominoSmallestTile),
     lays = {},
     hid = {};
   for (const tr of trs) {
     let h = 0,
       t = T(tr),
-      l = mtSnake(t, A[tr], dominoSmallestTile);
+      l = trainSnake(t, A[tr], dominoSmallestTile);
     while (!l && h < t.length) {
       h++;
-      l = mtSnake(t.slice(h), A[tr], dominoSmallestTile);
+      l = trainSnake(t.slice(h), A[tr], dominoSmallestTile);
     }
     lays[tr] = l;
     hid[tr] = h;
   }
   return { L: dominoSmallestTile, lays, hid };
 }
-function mtTable(game, sel, legal, fresh) {
-  const [hubX, hubY] = MT_H,
-    hubRadius = MT_HR,
-    eng = mtEng(game),
+function trainTable(game, sel, legal, fresh) {
+  const [hubX, hubY] = trainCenter,
+    hubRadius = TRAIN_HUB_RADIUS,
+    eng = trainEngine(game),
     opponent = other(me),
-    F = mtFit(game, opponent),
+    F = trainFit(game, opponent),
     L = F.L,
     W = L / 2,
-    A = mtAreas(opponent, L);
+    A = trainAreas(opponent, L);
   const oct = k =>
     Array.from({ length: 8 }, (_, i) => {
       const a = Math.PI / 8 + (i * Math.PI) / 4;
@@ -618,7 +626,7 @@ function mtTable(game, sel, legal, fresh) {
       train = A[owner],
       t = (game.trains[owner] || {}).t || [],
       open = owner === 'mx' || (game.trains[owner] && game.trains[owner].open),
-      col = owner === 'mx' ? MT_MX : PCOL[owner];
+      col = owner === 'mx' ? TRAIN_MEXICAN_COLOR : PLAYER_COLORS[owner];
     const pend = game.pend && game.pend.tr === owner,
       can = sel && legal.some(m => m.s === sel && m.tr === owner);
     let tiles = '';
@@ -629,7 +637,7 @@ function mtTable(game, sel, legal, fresh) {
       const [a, c] = back ? [tile.p[1], tile.p[0]] : [tile.p[0], tile.p[1]],
         tv = tile.h > tile.w;
       const theirLast = last && game.last && game.last.kind === 'play' && game.last.by !== me && game.last.tr === owner;
-      tiles += `<g class="mtpiece${last && fresh && fresh.tr === owner ? ' new' : ''}${pend && last ? ' pend' : ''}${theirLast ? ' theirs-last' : ''}" style="--ox:${-tile.d[0] * 14}px;--oy:${-tile.d[1] * 14}px">${mtTileG(a, c, +(tile.cx - tile.w / 2).toFixed(1), +(tile.cy - tile.h / 2).toFixed(1), L, tv)}</g>`;
+      tiles += `<g class="mtpiece${last && fresh && fresh.tr === owner ? ' new' : ''}${pend && last ? ' pend' : ''}${theirLast ? ' theirs-last' : ''}" style="--ox:${-tile.d[0] * 14}px;--oy:${-tile.d[1] * 14}px">${trainTileGroup(a, c, +(tile.cx - tile.w / 2).toFixed(1), +(tile.cy - tile.h / 2).toFixed(1), L, tv)}</g>`;
     });
     /* track: from the hub edge through every piece to the open end */
     const pts = [[train.x, train.y], ...lay.tiles.map(tile => [tile.cx, tile.cy]), [lay.slot.cx, lay.slot.cy]]
@@ -637,17 +645,17 @@ function mtTable(game, sel, legal, fresh) {
       .join(' ');
     tracks += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-opacity="${owner === me ? 0.45 : 0.36}" stroke-width="${(W + 5).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/>`;
     const slotNow = lay.slot,
-      end = mtEnd(game, owner);
+      end = trainEnd(game, owner);
     const slot = `<g class="mtslot${can ? ' can' : ''}"><rect x="${(slotNow.cx - slotNow.w / 2).toFixed(1)}" y="${(slotNow.cy - slotNow.h / 2).toFixed(1)}" width="${slotNow.w.toFixed(1)}" height="${slotNow.h.toFixed(1)}" rx="${(Math.min(slotNow.w, slotNow.h) / 2).toFixed(1)}" fill="${col}" stroke="${can ? '#fff' : 'rgba(255,255,255,.85)'}" stroke-width="${can ? 2.2 : 1.4}"/><text x="${slotNow.cx.toFixed(1)}" y="${(slotNow.cy + Math.min(13, W * 0.55) * 0.36).toFixed(1)}" text-anchor="middle" class="mtslotn" style="font-size:${Math.min(13, W * 0.55).toFixed(1)}px">${end}</text></g>`;
     /* the train marker sits on the black hub right above the train's first domino; on = that train is open */
     const loco = open
       ? train.s[0]
-        ? mtLocoG(col, hubX + 30, hubY - 14, 1, 1)
+        ? trainEngineArt(col, hubX + 30, hubY - 14, 1, 1)
         : train.s[1] < 0
-          ? mtLocoG(col, hubX, hubY - 15, 1.25, 1)
-          : mtLocoG(col, hubX - 27, hubY + 30, 1.05, 1)
+          ? trainEngineArt(col, hubX, hubY - 15, 1.25, 1)
+          : trainEngineArt(col, hubX - 27, hubY + 30, 1.05, 1)
       : '';
-    const lab = owner === 'mx' ? 'Shared' : owner === me ? 'You' : nm(owner);
+    const lab = owner === 'mx' ? 'Shared' : owner === me ? 'You' : nameHtml(owner);
     const more = hid
       ? `<text x="${(train.x + (train.s[0] ? 4 : 8)).toFixed(1)}" y="${(train.y + (train.s[1] > 0 ? 14 : train.s[1] < 0 ? -6 : -16)).toFixed(1)}" class="mtmore">+${hid}</text>`
       : '';
@@ -664,8 +672,8 @@ function mtTable(game, sel, legal, fresh) {
   const bone = count
     ? `<g class="mtbonepile">${pile}<text x="${pileX}" y="${hubY + 20}" text-anchor="middle" class="mtbonen">${count}</text><text x="${pileX}" y="${hubY + 34}" text-anchor="middle" class="mtbonel">Pick up pile</text></g>`
     : '';
-  const hub = `<polygon points="${oct(hubRadius + 3)}" fill="rgba(0,0,0,.28)" transform="translate(2 4)"/><polygon points="${oct(hubRadius)}" fill="url(#mthub)"/><polygon points="${oct(hubRadius - 6)}" fill="none" stroke="#2c2c31" stroke-width="1.2"/>${notches}${mtTileG(eng, eng, hubX - 25, hubY - 12.5, 50, false, 'eng')}`;
-  return `<svg class="mtsvg" viewBox="0 0 ${MT_VB[0]} ${MT_VB[1]}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Table: hub ${eng}-${eng}">${MT_DEFS}<defs><radialGradient id="mthub" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2a2a2f"/><stop offset="1" stop-color="#0e0e10"/></radialGradient></defs>${tracks}${hub}${bone}${out}</svg>`;
+  const hub = `<polygon points="${oct(hubRadius + 3)}" fill="rgba(0,0,0,.28)" transform="translate(2 4)"/><polygon points="${oct(hubRadius)}" fill="url(#mthub)"/><polygon points="${oct(hubRadius - 6)}" fill="none" stroke="#2c2c31" stroke-width="1.2"/>${notches}${trainTileGroup(eng, eng, hubX - 25, hubY - 12.5, 50, false, 'eng')}`;
+  return `<svg class="mtsvg" viewBox="0 0 ${trainViewSize[0]} ${trainViewSize[1]}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Table: hub ${eng}-${eng}">${TRAIN_DEFS}<defs><radialGradient id="mthub" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2a2a2f"/><stop offset="1" stop-color="#0e0e10"/></radialGradient></defs>${tracks}${hub}${bone}${out}</svg>`;
 }
 G.mtrain = {
   title: 'Dominos',
@@ -697,7 +705,7 @@ G.mtrain = {
     const R = ui.opt.mtR || 3,
       H = ui.opt.mtH || 12;
     await create(
-      base('mtrain', { v: 1, R, H, scores: { p1: [], p2: [] }, last: null, rend: null, ...mtDeal(0, me, H) }),
+      base('mtrain', { v: 1, R, H, scores: { p1: [], p2: [] }, last: null, rend: null, ...trainDeal(0, me, H) }),
     );
   },
   myMove: game => game.status === 'active' && game.turn === me,
@@ -705,19 +713,22 @@ G.mtrain = {
   sub(game) {
     const t = p => (game.scores[p] || []).reduce((a, b) => a + b, 0);
     return game.status === 'done'
-      ? `Final · You ${t(me)} · ${nm(other(me))} ${t(other(me))}`
+      ? `Final · You ${t(me)} · ${nameHtml(other(me))} ${t(other(me))}`
       : `Round ${(game.round || 0) + 1} of ${game.R} · ${(game.hands[me] || []).length} tile${(game.hands[me] || []).length === 1 ? '' : 's'} left`;
   },
   view(game) {
     const opponent = other(me),
       can = game.status === 'active' && game.turn === me,
-      legal = can ? mtLegal(game, me) : [],
+      legal = can ? trainLegal(game, me) : [],
       tot = p => (game.scores[p] || []).reduce((a, b) => a + b, 0);
     const sel = ui.g.mtSel && ui.g.mtSel.id === game.id && legal.some(m => m.s === ui.g.mtSel.s) ? ui.g.mtSel.s : null;
     const last = game.last,
-      seenK = last ? last.id : '',
-      fresh = last && last.tr && (last.by === me ? ui.g.mtMine === last.id : mtSeen(game.id) !== seenK) ? last : null;
-    if (last && last.by !== me) mtSeenSet(game.id, seenK);
+      lastRoundKey = last ? last.id : '',
+      fresh =
+        last && last.tr && (last.by === me ? ui.g.mtMine === last.id : trainSeen(game.id) !== lastRoundKey)
+          ? last
+          : null;
+    if (last && last.by !== me) trainSeenSet(game.id, lastRoundKey);
     const sent = ui.g.mtSent && ui.g.mtSent.id === game.id && Date.now() - ui.g.mtSent.t < 1300;
     let cap;
     if (game.status === 'done') {
@@ -726,23 +737,25 @@ G.mtrain = {
     } else if (sent) cap = `<span class="mtcap sent">DONE ✓</span>`;
     else if (can)
       cap = `<span class="mtcap go">${game.pend ? 'Cover the double' : sel ? 'Tap a glowing train' : 'Your turn'}</span>`;
-    else cap = `<span class="mtcap">${esc(nm(opponent))}’s turn</span>`;
+    else cap = `<span class="mtcap">${esc(nameHtml(opponent))}’s turn</span>`;
     const side = p =>
-      `<div class="mtside ${p}${game.status === 'active' && game.turn === p ? ' on' : ''}"><span class="mtav">${ava(p)}</span><small>${p === me ? 'You' : nm(p)}</small><b>${tot(p)}</b><span class="mtcnt">${(game.hands[p] || []).length} tile${(game.hands[p] || []).length === 1 ? '' : 's'}</span></div>`;
-    const plan = mtPlan(game),
-      pidx = new Map(plan.list.map((t, i) => [t.s, i + 1])),
+      `<div class="mtside ${p}${game.status === 'active' && game.turn === p ? ' on' : ''}"><span class="mtav">${ava(p)}</span><small>${p === me ? 'You' : nameHtml(p)}</small><b>${tot(p)}</b><span class="mtcnt">${(game.hands[p] || []).length} tile${(game.hands[p] || []).length === 1 ? '' : 's'}</span></div>`;
+    const plan = trainPlan(game),
+      planIndex = new Map(plan.list.map((t, i) => [t.s, i + 1])),
       planning = !!ui.g.mtPlan && game.status === 'active',
-      nextP = plan.list[0] && plan.list[0].s;
+      nextPlanned = plan.list[0] && plan.list[0].s;
     if (ui.g.mtSort == null) {
       ui.g.mtSort = Saved.get('gn-mt-sort') || 'tot';
     }
-    const byNum = ui.g.mtSort === 'num',
+    const byNumber = ui.g.mtSort === 'num',
       hand = (window.dominoHandOrder || ((game, h) => h))(
         game,
         (game.hands[me] || []).slice().sort((x, y) => {
-          const [a, b] = mtT(x),
-            [c, d] = mtT(y);
-          return byNum ? Math.max(c, d) - Math.max(a, b) || Math.min(c, d) - Math.min(a, b) : a + b - (c + d) || a - c;
+          const [a, b] = tileEnds(x),
+            [c, d] = tileEnds(y);
+          return byNumber
+            ? Math.max(c, d) - Math.max(a, b) || Math.min(c, d) - Math.min(a, b)
+            : a + b - (c + d) || a - c;
         }),
       ),
       pl = new Set(legal.map(m => m.s));
@@ -767,7 +780,7 @@ G.mtrain = {
     const rows = Array.from({ length: tiers }, (_, r) => hand.slice(r * per, (r + 1) * per))
       .map(
         row =>
-          `<div class="mtrow">${row.map(s => `<button class="mth${planning ? (pidx.has(s) ? ' inplan' : ' ok') : pl.has(s) ? ' ok' : can ? ' no' : ''}${s === sel ? ' sel' : ''}${!planning && can && s === nextP && pl.has(s) ? ' nextp' : ''}${ui.g.mtNew && ui.g.mtNew.id === game.id && ui.g.mtNew.s === s ? ' newt' : ''}" ${planning ? `data-act="mtrain-padd" data-s="${s}"` : can && pl.has(s) ? `data-act="mtrain-pick" data-s="${s}"` : `aria-disabled="true" data-s="${s}"`} aria-label="${s.replace('-', ' and ')}">${mtTile(s, { w: TL })}${pidx.has(s) ? `<i class="mtpn">${pidx.get(s)}</i>` : ''}</button>`).join('')}</div>`,
+          `<div class="mtrow">${row.map(s => `<button class="mth${planning ? (planIndex.has(s) ? ' inplan' : ' ok') : pl.has(s) ? ' ok' : can ? ' no' : ''}${s === sel ? ' sel' : ''}${!planning && can && s === nextPlanned && pl.has(s) ? ' nextp' : ''}${ui.g.mtNew && ui.g.mtNew.id === game.id && ui.g.mtNew.s === s ? ' newt' : ''}" ${planning ? `data-act="mtrain-padd" data-s="${s}"` : can && pl.has(s) ? `data-act="mtrain-pick" data-s="${s}"` : `aria-disabled="true" data-s="${s}"`} aria-label="${s.replace('-', ' and ')}">${trainTile(s, { w: TL })}${planIndex.has(s) ? `<i class="mtpn">${planIndex.get(s)}</i>` : ''}</button>`).join('')}</div>`,
       )
       .join('');
     const noPlay = can && !legal.length;
@@ -779,31 +792,31 @@ G.mtrain = {
             ? `<button class="btn mtdraw" data-act="mtrain-draw">Pick up a tile</button>`
             : `<button class="btn mtdraw" data-act="mtrain-pass">PASS</button>`
           : '';
-    const roundResult = game.rend && mtSeen(game.id + '-r') !== String(game.rend.round) ? game.rend : null;
-    const rsheet = roundResult
-      ? `<div class="cpdim" data-act="mtrain-rok"></div><div class="gp-sheet mtrs"><h3>Round ${roundResult.round + 1} done</h3><p class="sub">${roundResult.out ? (roundResult.out === me ? 'You' : esc(nameOf(roundResult.out))) + ' went out.' : 'Blocked: nobody could play.'}</p><table><tr><th></th><th>This round</th><th>Total</th></tr>${[me, opponent].map(p => `<tr><th>${p === me ? 'You' : nm(p)}</th><td>${roundResult.pips[p]}</td><td><b>${tot(p)}</b></td></tr>`).join('')}</table><button class="btn" data-act="mtrain-rok">${game.status === 'done' ? 'See result' : 'Next round'}</button></div>`
+    const roundResult = game.rend && trainSeen(game.id + '-r') !== String(game.rend.round) ? game.rend : null;
+    const roundSheet = roundResult
+      ? `<div class="cpdim" data-act="mtrain-rok"></div><div class="gp-sheet mtrs"><h3>Round ${roundResult.round + 1} done</h3><p class="sub">${roundResult.out ? (roundResult.out === me ? 'You' : esc(nameOf(roundResult.out))) + ' went out.' : 'Blocked: nobody could play.'}</p><table><tr><th></th><th>This round</th><th>Total</th></tr>${[me, opponent].map(p => `<tr><th>${p === me ? 'You' : nameHtml(p)}</th><td>${roundResult.pips[p]}</td><td><b>${tot(p)}</b></td></tr>`).join('')}</table><button class="btn" data-act="mtrain-rok">${game.status === 'done' ? 'See result' : 'Next round'}</button></div>`
       : '';
     const eg =
       game.eng && !(game.trains[me].t.length || game.trains[opponent].t.length || game.trains.mx.t.length)
         ? game.eng.drawn < 0
-          ? `The ${mtEng(game)}-${mtEng(game)} came from the pile · ${game.eng.by === me ? 'you go' : esc(nm(game.eng.by)) + ' goes'} first`
-          : `${game.eng.by === me ? 'You' : esc(nm(game.eng.by))} had the ${mtEng(game)}-${mtEng(game)}${game.eng.drawn ? ` (picked up ${game.eng.drawn})` : ''} and ${game.eng.by === me ? 'go' : 'goes'} first`
+          ? `The ${trainEngine(game)}-${trainEngine(game)} came from the pile · ${game.eng.by === me ? 'you go' : esc(nameHtml(game.eng.by)) + ' goes'} first`
+          : `${game.eng.by === me ? 'You' : esc(nameHtml(game.eng.by))} had the ${trainEngine(game)}-${trainEngine(game)}${game.eng.drawn ? ` (picked up ${game.eng.drawn})` : ''} and ${game.eng.by === me ? 'go' : 'goes'} first`
         : 'lowest score wins';
     const openTrain = ui.g.mtSee && game.trains[ui.g.mtSee] ? ui.g.mtSee : null,
-      seT = openTrain ? game.trains[openTrain].t || [] : [];
+      openTrainTiles = openTrain ? game.trains[openTrain].t || [] : [];
     const seeSheet = openTrain
-      ? `<div class="cpdim" data-act="mtrain-seex"></div><div class="gp-sheet mtsee"><h3>${openTrain === 'mx' ? 'Shared train' : openTrain === me ? 'Your train' : esc(nm(openTrain)) + '’s train'} · ${seT.length} tile${seT.length === 1 ? '' : 's'}</h3><div class="mtseeall"><span class="mtseeh">${mtTile(mtS(mtEng(game), mtEng(game)), { w: 44, v: false })}</span>${seT.map(p => mtTile(mtS(p[0], p[1]), { w: 44, v: p[0] === p[1] })).join('')}<i class="mtslotc">${mtEnd(game, openTrain)}</i></div><button class="btn" data-act="mtrain-seex">Done</button></div>`
+      ? `<div class="cpdim" data-act="mtrain-seex"></div><div class="gp-sheet mtsee"><h3>${openTrain === 'mx' ? 'Shared train' : openTrain === me ? 'Your train' : esc(nameHtml(openTrain)) + '’s train'} · ${openTrainTiles.length} tile${openTrainTiles.length === 1 ? '' : 's'}</h3><div class="mtseeall"><span class="mtseeh">${trainTile(tileKey(trainEngine(game), trainEngine(game)), { w: 44, v: false })}</span>${openTrainTiles.map(p => trainTile(tileKey(p[0], p[1]), { w: 44, v: p[0] === p[1] })).join('')}<i class="mtslotc">${trainEnd(game, openTrain)}</i></div><button class="btn" data-act="mtrain-seex">Done</button></div>`
       : '';
     const lm =
       last && last.by !== me && game.status === 'active'
         ? last.kind === 'play'
-          ? `${esc(nm(last.by))} played ${last.s} on ${last.tr === 'mx' ? 'the Mexican Train' : last.tr === me ? 'your train' : 'their train'}`
-          : `${esc(nm(last.by))} couldn’t play · their train is open`
+          ? `${esc(nameHtml(last.by))} played ${last.s} on ${last.tr === 'mx' ? 'the Mexican Train' : last.tr === me ? 'your train' : 'their train'}`
+          : `${esc(nameHtml(last.by))} couldn’t play · their train is open`
         : '';
-    const round = `Round ${(game.round || 0) + 1} of ${game.R} · ${eg}${game.pend && !can && game.status === 'active' ? ` · ${esc(nm(game.turn))} must cover the double` : ''}`;
+    const round = `Round ${(game.round || 0) + 1} of ${game.R} · ${eg}${game.pend && !can && game.status === 'active' ? ` · ${esc(nameHtml(game.turn))} must cover the double` : ''}`;
     return `${head('Dominos')}<div class="mtwrap"><div class="mthud">${side(me)}<div class="mtmid">${cap}<small>${lm ? `Round ${(game.round || 0) + 1} of ${game.R} · <b class="mtlast">${lm}</b>` : round}</small></div>${side(opponent)}</div>
-      <div class="mttable"><div class="mtzw" style="${mtZoomCss(game)}">${(mtSetVB(game), mtTable(game, sel, legal, fresh))}</div></div>
-      ${planning ? mtPlanPanel(game, plan) : game.status === 'active' ? `<div class="mttools"><button class="mtplanbtn" data-act="mtrain-plan">${plan.list.length ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="8" height="8" rx="1.6"/><rect x="13" y="8" width="8" height="8" rx="1.6"/><path d="M7 4v4M17 16v4"/></svg>Train plan · ${plan.list.length} · next ${plan.list[0].s}` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="8" height="8" rx="1.6"/><rect x="13" y="8" width="8" height="8" rx="1.6"/><path d="M7 4v4M17 16v4"/></svg>Plan my train'}</button><button class="mtsortbtn" data-act="mtrain-sort" aria-label="Change how your tiles are sorted">${byNum ? 'Sort: number' : 'Sort: total'}</button><span class="mtpts">${mtPips(game.hands[me])} pts</span><span class="mtzb"><button data-act="mtrain-zout" aria-label="Zoom out">−</button><button data-act="mtrain-zin" aria-label="Zoom in">+</button>${mtZ(game).user ? '<button data-act="mtrain-z0" aria-label="Back to auto view" class="fit">⤢</button>' : ''}</span></div>` : ''}<div class="mtrack${can || planning ? ' can' : ''}" style="--tw:${tw}px">${rows}<i class="mtlip"></i></div>${act ? `<div class="mtact">${act}</div>` : ''}</div>${rsheet}${seeSheet}`;
+      <div class="mttable"><div class="mtzw" style="${trainZoomCss(game)}">${(setTrainView(game), trainTable(game, sel, legal, fresh))}</div></div>
+      ${planning ? trainPlanPanel(game, plan) : game.status === 'active' ? `<div class="mttools"><button class="mtplanbtn" data-act="mtrain-plan">${plan.list.length ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="8" height="8" rx="1.6"/><rect x="13" y="8" width="8" height="8" rx="1.6"/><path d="M7 4v4M17 16v4"/></svg>Train plan · ${plan.list.length} · next ${plan.list[0].s}` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="8" height="8" rx="1.6"/><rect x="13" y="8" width="8" height="8" rx="1.6"/><path d="M7 4v4M17 16v4"/></svg>Plan my train'}</button><button class="mtsortbtn" data-act="mtrain-sort" aria-label="Change how your tiles are sorted">${byNumber ? 'Sort: number' : 'Sort: total'}</button><span class="mtpts">${trainPips(game.hands[me])} pts</span><span class="mtzb"><button data-act="mtrain-zout" aria-label="Zoom out">−</button><button data-act="mtrain-zin" aria-label="Zoom in">+</button>${trainZoomOf(game).user ? '<button data-act="mtrain-z0" aria-label="Back to auto view" class="fit">⤢</button>' : ''}</span></div>` : ''}<div class="mtrack${can || planning ? ' can' : ''}" style="--tw:${tw}px">${rows}<i class="mtlip"></i></div>${act ? `<div class="mtact">${act}</div>` : ''}</div>${roundSheet}${seeSheet}`;
   },
   after(game) {
     const element = document.querySelector('#view .mtwrap');
@@ -831,8 +844,8 @@ G.mtrain = {
     }
     const box = element.querySelector('.mtpiece.new');
     if (box) box.addEventListener('animationend', () => box.classList.remove('new'), { once: true });
-    mtZBind(game);
-    mtZAuto(game);
+    bindTrainZoom(game);
+    autoTrainZoom(game);
   },
   async act(action, element, game) {
     if (action === 'mtrain-start' || action === 'mtrain-again') return this.start();
@@ -858,7 +871,7 @@ G.mtrain = {
       return;
     }
     if (action === 'mtrain-rok') {
-      mtSeenSet(game.id + '-r', String(game.rend && game.rend.round));
+      trainSeenSet(game.id + '-r', String(game.rend && game.rend.round));
       render();
       return;
     }
@@ -874,14 +887,14 @@ G.mtrain = {
       return;
     }
     if (action === 'mtrain-zin' || action === 'mtrain-zout' || action === 'mtrain-z0') {
-      const z = mtZ(game),
+      const z = trainZoomOf(game),
         element = document.querySelector('#view .mttable'),
         rect = element ? element.getBoundingClientRect() : { width: 300, height: 300 };
       if (action === 'mtrain-z0') {
         z.s = 1;
         z.x = 0;
         z.y = 0;
-        mtZSave(game);
+        saveTrainZoom(game);
         z.user = false;
         Saved.remove('gn-mt-z-' + game.id);
         render();
@@ -892,32 +905,32 @@ G.mtrain = {
         z.x *= f;
         z.y *= f;
       }
-      mtZClamp(z, rect.width, rect.height);
-      mtZSave(game);
+      clampTrainZoom(z, rect.width, rect.height);
+      saveTrainZoom(game);
       render();
       return;
     }
     if (action === 'mtrain-padd') {
-      const P = mtPlan(game),
+      const P = trainPlan(game),
         s = element.dataset.s,
         arr = P.list.map(x => x.s);
       if (arr.includes(s)) {
         toast('Already in your plan. Tap it in the plan to take it out.');
         return;
       }
-      const [x, y] = mtT(s);
+      const [x, y] = tileEnds(s);
       if (x !== P.end && y !== P.end) {
         toast(`That one doesn't connect. Your plan needs a ${P.end}.`);
         return;
       }
       arr.push(s);
-      mtPlanSet(game, arr);
+      trainPlanSet(game, arr);
       render();
       return;
     }
     if (action === 'mtrain-pcut') {
-      const P = mtPlan(game);
-      mtPlanSet(
+      const P = trainPlan(game);
+      trainPlanSet(
         game,
         P.list.slice(0, +element.dataset.i).map(x => x.s),
       );
@@ -925,23 +938,23 @@ G.mtrain = {
       return;
     }
     if (action === 'mtrain-pclear') {
-      mtPlanSet(game, []);
+      trainPlanSet(game, []);
       render();
       return;
     }
     if (action === 'mtrain-pauto') {
-      const best = mtAutoPlan(game.hands[me] || [], mtEnd(game, me));
-      mtPlanSet(game, best);
+      const best = trainAutoPlan(game.hands[me] || [], trainEnd(game, me));
+      trainPlanSet(game, best);
       toast(
         best.length
           ? `Planned ${best.length} tile${best.length === 1 ? '' : 's'} in a row`
-          : `Nothing in your hand matches a ${mtEnd(game, me)} yet`,
+          : `Nothing in your hand matches a ${trainEnd(game, me)} yet`,
       );
       render();
       return;
     }
     if (game.status !== 'active' || game.turn !== me) return;
-    const legal = mtLegal(game, me);
+    const legal = trainLegal(game, me);
     if (action === 'mtrain-pick') {
       const s = element.dataset.s,
         fits = legal.filter(m => m.s === s);
@@ -954,7 +967,7 @@ G.mtrain = {
     if (action === 'mtrain-play') {
       const s = ui.g.mtSel && ui.g.mtSel.s,
         m = legal.find(x => x.s === s && x.tr === element.dataset.tr);
-      if (m) return mtPlay(game, m);
+      if (m) return trainPlay(game, m);
       return;
     }
     if (action === 'mtrain-draw') {
@@ -963,15 +976,15 @@ G.mtrain = {
         s = bone.pop(),
         hand = [...game.hands[me], s];
       const g2 = { ...game, hands: { ...game.hands, [me]: hand }, bone, drew: 1 };
-      const fits = mtLegal(g2, me).filter(m => m.s === s);
+      const fits = trainLegal(g2, me).filter(m => m.s === s);
       ui.g.mtNew = { id: game.id, s };
       toast(fits.length ? 'You picked up a tile that plays' : 'No play, so your train is open');
       if (fits.length) return upd(game, { hands: { [me]: hand }, bone, drew: 1 });
-      return mtPass(game, { hands: { [me]: hand }, bone });
+      return trainPass(game, { hands: { [me]: hand }, bone });
     }
     if (action === 'mtrain-pass') {
       if (legal.length || (game.bone.length && !game.drew)) return;
-      return mtPass(game, {});
+      return trainPass(game, {});
     }
   },
 };
@@ -979,7 +992,7 @@ setTimeout(() => {
   const prev = window.holdResultCard;
   window.holdResultCard = game =>
     game && game.type === 'mtrain'
-      ? !!(game.rend && mtSeen(game.id + '-r') !== String(game.rend.round))
+      ? !!(game.rend && trainSeen(game.id + '-r') !== String(game.rend.round))
       : prev
         ? prev(game)
         : false;
@@ -1002,18 +1015,18 @@ setTimeout(() => {
         );
       });
     if (off) {
-      const z = mtZ(game);
+      const z = trainZoomOf(game);
       z.s = 1;
       z.x = 0;
       z.y = 0;
       z.user = false;
       attempt(() => Saved.remove('gn-mt-z-' + game.id));
-      mtZApply(game);
-      mtZAuto(game);
+      applyTrainZoom(game);
+      autoTrainZoom(game);
     }
   };
 }, 0);
-async function mtPass(game, extra) {
+async function trainPass(game, extra) {
   const opponent = other(me),
     bone = extra.bone || game.bone,
     hands0 = { ...game.hands, ...(extra.hands || {}) },
@@ -1027,7 +1040,7 @@ async function mtPass(game, extra) {
     };
   /* blocked: boneyard empty and nobody can play, not even once a pass has opened the other player's train too */
   const g3 = { ...g2, trains: { ...g2.trains, [opponent]: { ...game.trains[opponent], open: true } } },
-    blocked = !bone.length && !mtLegal(g3, opponent).length && !mtLegal(g3, me).length;
+    blocked = !bone.length && !trainLegal(g3, opponent).length && !trainLegal(g3, me).length;
   const patch = {
     ...extra,
     trains: { [me]: { open: true } },
@@ -1038,23 +1051,23 @@ async function mtPass(game, extra) {
   };
   if (blocked) {
     const hands = { ...game.hands, ...(extra.hands || {}) };
-    return mtRoundEnd(game, patch, hands, null);
+    return trainRoundEnd(game, patch, hands, null);
   }
   ui.g.mtSent = { id: game.id, t: Date.now() };
   setTimeout(() => render(), 1350);
-  return upd(game, rplc(game, patch, ['last']));
+  return upd(game, replaceFields(game, patch, ['last']));
 }
 /* a tile lands on the table, a double lands twice */
-function mtClack(dbl) {
+function trainClack(dbl) {
   playEffect('clack', { pitch: 0.85, vol: 0.9 });
   if (dbl) playEffect('tok', { pitch: 1.15, vol: 0.8, at: 0.09, nohap: 1 });
 }
-async function mtPlay(game, move) {
-  mtClack(move.s.split('-')[0] === move.s.split('-')[1]);
+async function trainPlay(game, move) {
+  trainClack(move.s.split('-')[0] === move.s.split('-')[1]);
   const opponent = other(me),
     hand = game.hands[me].filter(x => x !== move.s),
-    [end, b] = mtT(move.s),
-    e = mtEnd(game, move.tr),
+    [end, b] = tileEnds(move.s),
+    e = trainEnd(game, move.tr),
     piece = end === e ? [end, b] : [b, end],
     dbl = end === b;
   const t = [...((game.trains[move.tr] || {}).t || []), piece],
@@ -1072,7 +1085,7 @@ async function mtPlay(game, move) {
     passes: 0,
     last: { id, by: me, kind: 'play', tr: move.tr, s: move.s },
   };
-  if (!hand.length) return mtRoundEnd(game, patch, { ...game.hands, [me]: hand }, me);
+  if (!hand.length) return trainRoundEnd(game, patch, { ...game.hands, [me]: hand }, me);
   if (dbl) {
     patch.pend = { tr: move.tr, v: end };
     patch.turn = me;
@@ -1082,11 +1095,11 @@ async function mtPlay(game, move) {
     ui.g.mtSent = { id: game.id, t: Date.now() };
     setTimeout(() => render(), 1350);
   }
-  return upd(game, rplc(game, patch, ['last', 'pend']));
+  return upd(game, replaceFields(game, patch, ['last', 'pend']));
 }
 /* round over: score pips, deal the next round (the other player starts), or finish */
-async function mtRoundEnd(game, patch, hands, out) {
-  const pips = { p1: out === 'p1' ? 0 : mtPips(hands.p1), p2: out === 'p2' ? 0 : mtPips(hands.p2) };
+async function trainRoundEnd(game, patch, hands, out) {
+  const pips = { p1: out === 'p1' ? 0 : trainPips(hands.p1), p2: out === 'p2' ? 0 : trainPips(hands.p2) };
   const scores = { p1: [...(game.scores.p1 || []), pips.p1], p2: [...(game.scores.p2 || []), pips.p2] },
     round = game.round || 0;
   const rend = { round, out, pips };
@@ -1108,8 +1121,8 @@ async function mtRoundEnd(game, patch, hands, out) {
     p2 = { ...p2, status: 'done', winner: a === b ? 'tie' : a < b ? 'p1' : 'p2', turn: game.turn };
   } else {
     const first = other(game.rstart || game.by || 'p1'),
-      d = mtDeal(round + 1, first, game.H || 15);
+      d = trainDeal(round + 1, first, game.H || 15);
     p2 = { ...p2, ...d };
   }
-  return upd(game, rplc(game, p2, done ? ['last', 'pend', 'rend'] : ['last', 'pend', 'rend', 'trains']));
+  return upd(game, replaceFields(game, p2, done ? ['last', 'pend', 'rend'] : ['last', 'pend', 'rend', 'trains']));
 }

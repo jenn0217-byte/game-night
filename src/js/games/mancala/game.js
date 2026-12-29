@@ -1,4 +1,4 @@
-function mcSow(pits, pit, who) {
+function sowPits(pits, pit, who) {
   pits = pits.slice();
   const myStore = who === 'p1' ? 6 : 13,
     skip = who === 'p1' ? 13 : 6;
@@ -47,7 +47,7 @@ G.mancala = {
     if (a === 'mancala-start') return this.start();
     if (!game) return;
     if (a === 'mancala-again') {
-      await wgRematch(game, () =>
+      await startRematch(game, () =>
         create(base('mancala', { b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn: other(game.by), mv: null })),
       );
       return;
@@ -56,7 +56,7 @@ G.mancala = {
       const i = +element.dataset.i,
         bs = me === 'p1' ? 0 : 7;
       if (i < bs || i > bs + 5 || !game.b[i]) return;
-      const r = mcSow(game.b, i, me),
+      const r = sowPits(game.b, i, me),
         time = Date.now();
       const patch = {
         b: r.b,

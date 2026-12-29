@@ -8,7 +8,7 @@
         a.namespaceURI === b.namespaceURI &&
         (a.id || '') === (b.id || '') &&
         a.getAttribute('data-act') === b.getAttribute('data-act')));
-  const attrs = (element, b) => {
+  const copyAttributes = (element, b) => {
     const attributes = b.attributes;
     for (let i = 0; i < attributes.length; i++) {
       const n = attributes[i].name,
@@ -20,7 +20,7 @@
       const n = aa[i].name;
       if (!b.hasAttribute(n) && n !== 'style') element.removeAttribute(n);
     }
-  }; // a style attribute the view did not write was set at runtime by the game's own fit code (gpFit height, board size, token transforms): leave it, the fit code sets it again, and an unchanged value means no relayout
+  }; // a style attribute the view did not write was set at runtime by the game's own fit code (fitGameHeight height, board size, token transforms): leave it, the fit code sets it again, and an unchanged value means no relayout
   function kids(element, pb) {
     let firstChild = element.firstChild,
       node = pb.firstChild;
@@ -34,7 +34,7 @@
       else if (firstChild.isEqualNode(node)) firstChild = firstChild.nextSibling;
       else if (same(firstChild, node)) {
         if (firstChild.nodeType === 1) {
-          attrs(firstChild, node);
+          copyAttributes(firstChild, node);
           kids(firstChild, node);
         } else if (firstChild.data !== node.data) firstChild.data = node.data;
         firstChild = firstChild.nextSibling;

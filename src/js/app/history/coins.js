@@ -1,6 +1,6 @@
 /* Coins: what each game paid (the rates are in coin-rates.js), daily challenges and Game Night */
 const COIN = { rec: 15, day: 20, night: 50 };
-const COINSVG =
+const COIN_SVG =
   '<svg class="gnw-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#FFC21A" stroke="#B9800A" stroke-width="1.6"/><circle cx="12" cy="12" r="7.4" fill="#FFD95A" stroke="#E0A417" stroke-width="1.1"/><path d="M12 7.3l1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="#fff" stroke="#E0A417" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="8.6" cy="7.6" rx="2.2" ry="1.1" fill="#fff" opacity=".55" transform="rotate(-35 8.6 7.6)"/></svg>';
 const scoreOf = (e, seat) => {
   try {
@@ -63,7 +63,7 @@ const POOL = [
   'bb',
   'surgeon',
 ];
-const CATF = [
+const CATEGORY_GAMES = [
   ['board game', ['clue', 'race', 'life', 'trail', 'slides', 'battle', 'who', 'mtrain']],
   ['party game', ['tanks', 'knock', 'paint', 'simon', 'dg', 'bb', 'pong', 'hockey', 'rps', 'ice', 'surgeon', 'bingo']],
   ['sports game', ['cornhole', 'pool', 'golf', 'bowl', 'hoops', 'cup', 'archery']],
@@ -81,7 +81,7 @@ const rng = seed => {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 };
-const gTitle = k => {
+const gameTitleOf = k => {
   try {
     return (G[k] && G[k].title) || (window.titleOfGame ? titleOfGame(k) : k);
   } catch (_) {
@@ -91,7 +91,7 @@ const gTitle = k => {
 function dayCh(n) {
   const r = rng(n * 2654435761);
   const g = POOL[Math.floor(r() * POOL.length)],
-    cf = CATF[Math.floor(r() * CATF.length)];
+    cf = CATEGORY_GAMES[Math.floor(r() * CATEGORY_GAMES.length)];
   const B = [
     { k: 'cat', need: 1, cat: cf[1], txt: 'Play a ' + cf[0], ic: '🎲' },
     { k: 'n', need: 3, txt: 'Play 3 games', ic: '🎮' },
@@ -105,7 +105,7 @@ function dayCh(n) {
   ];
   let ci = Math.floor(r() * Cs.length);
   if (Cs[ci].k === B.k) ci = (ci + 1) % Cs.length;
-  return [{ k: 'g', need: 1, type: g, txt: 'Play ' + gTitle(g), ic: '🎯' }, B, Cs[ci]].map((q, i) => ({
+  return [{ k: 'g', need: 1, type: g, txt: 'Play ' + gameTitleOf(g), ic: '🎯' }, B, Cs[ci]].map((q, i) => ({
     ...q,
     id: n + '-' + i,
     coins: COIN.day,
@@ -115,7 +115,7 @@ function dayCh(n) {
  * one game system: a TV game or a game vs Bot is the same game as on the phone. Frozen list, like
  * the ones above: add at the end only.
  */
-const TVF = {
+const SCREEN_TWINS = {
   tvclue: 'clue',
   tvhang: 'hang',
   tvword: 'wordle',
@@ -173,11 +173,11 @@ const fam = t => {
   if (t.startsWith('tv-vb-')) t = t.slice(6);
   else if (t.startsWith('tv-')) {
     t = t.slice(3);
-    return TVF[t] || 'tv-' + t;
+    return SCREEN_TWINS[t] || 'tv-' + t;
   } else return t;
-  return TVF[t] || t;
+  return SCREEN_TWINS[t] || t;
 };
-const famW = stats => {
+const winsByFamily = stats => {
   const o = {};
   for (const k of Object.keys(stats.per)) {
     const f = fam(k);

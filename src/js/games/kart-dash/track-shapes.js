@@ -124,13 +124,13 @@ function build(r) {
 /* background */
 const ART = {};
 function pano(HY) {
-  const c0 = pano0(HY);
+  const c0 = paintTrackPanorama(HY);
   attempt(() => {
     if (window.KartPictures) KartPictures.pano(c0, HY);
   });
   return c0;
 }
-function pano0(horizonY) {
+function paintTrackPanorama(horizonY) {
   const canvas = document.createElement('canvas');
   canvas.width = 1600;
   canvas.height = Math.round(horizonY + 50);
@@ -338,10 +338,10 @@ const RIVALS = [
   ['#06D6A0', '#F3DD9A'],
   ['#E63946', '#1F1A17'],
 ];
-const PLI = {};
-function placeImg(place) {
+const placePictures = {};
+function placeBadge(place) {
   const plateKey = place + (window.kartWordsHidden && kartWordsHidden() ? 'q' : '');
-  if (PLI[plateKey]) return PLI[plateKey];
+  if (placePictures[plateKey]) return placePictures[plateKey];
   const canvas = document.createElement('canvas'),
     ctx = canvas.getContext('2d');
   ctx.font = `900 128px ${FONT}`;
@@ -390,7 +390,7 @@ function placeImg(place) {
   ctx.font = `900 54px ${FONT}`;
   ctx.strokeText(suf, width + 2, 0);
   ctx.fillText(suf, width + 2, 0);
-  return (PLI[plateKey] = { cv: canvas, w, h });
+  return (placePictures[plateKey] = { cv: canvas, w, h });
 }
 
 const KV = p => {

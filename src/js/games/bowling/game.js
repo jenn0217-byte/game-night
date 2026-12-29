@@ -1,6 +1,6 @@
 /* Bowling: the game */
 /* trailing strikes for DOUBLE / TURKEY */
-function bowlRunX(rolls, N) {
+function bowlingRunFrame(rolls, N) {
   const s = bowlScore(rolls, N),
     flat = [].concat(...s.mk);
   let k = 0;
@@ -64,7 +64,7 @@ G.bowl = {
     const sheet = `<div class="scard"><table><tr><th></th>${Array.from({ length: frames }, (_, i) => `<th>${i + 1}</th>`).join('')}<th>Tot</th></tr>${P.map(
       p => {
         const s = bowlScore(game.rolls[p] || [], frames);
-        return `<tr class="${p}"><th>${nm(p)}</th>${Array.from({ length: frames }, (_, i) => `<td><span class="mk">${(s.mk[i] || []).join(' ')}</span><br>${s.fr[i] ?? ''}</td>`).join('')}<td><b>${s.tot}</b></td></tr>`;
+        return `<tr class="${p}"><th>${nameHtml(p)}</th>${Array.from({ length: frames }, (_, i) => `<td><span class="mk">${(s.mk[i] || []).join(' ')}</span><br>${s.fr[i] ?? ''}</td>`).join('')}<td><b>${s.tot}</b></td></tr>`;
       },
     ).join('')}</table></div>`;
     G.bowl._sheet = sheet;
@@ -79,7 +79,7 @@ G.bowl = {
     init(view, game) {
       this._cv = view;
       view.stMe = me;
-      BW.H = this.H;
+      bowlingLane.H = this.H;
       const sn = bowlSeenGet(game.id),
         lastShot = game.lastShot,
         seen =
@@ -172,7 +172,7 @@ G.bowl = {
       }
     },
     sync(view, game) {
-      BW.H = this.H;
+      bowlingLane.H = this.H;
       if (view.stMe !== me && !view.st.play && !(view.st.rest > 0)) this.init(view, game);
       const state = view.st,
         lastShot = game.lastShot;
@@ -194,7 +194,7 @@ G.bowl = {
     begin(state, ball, by) {
       const run = bowlRun(ball.pins, ball.x, ball.vx, ball.vy, ball.spin),
         rollTime = 2.05;
-      attempt(() => bwSnd.roll(rollTime, Math.hypot(ball.vx, ball.vy)));
+      attempt(() => playBowlingSound.roll(rollTime, Math.hypot(ball.vx, ball.vy)));
       const falls = {};
       let lastT = rollTime;
       for (const i in run.hit) {
@@ -313,7 +313,7 @@ G.bowl = {
       state.fitT += dt;
       if (state.fitT > 0.5 && !state.gest) {
         state.fitT = 0;
-        const vh = bwVH(),
+        const vh = bowlingViewHeight(),
           host = view.canvas.parentNode,
           g = cur();
         if (host && g && g.type === 'bowl' && (state.vh !== vh || state.vw !== host.clientWidth)) {
@@ -350,7 +350,7 @@ G.bowl = {
         const slow = run.strk && run.t > run.TR - 0.05 && run.t < run.TR + 0.35 ? 0.32 : 1;
         const startTime = run.t;
         run.t += dt * slow;
-        attempt(() => bwSnd.tick(run, startTime, run.t));
+        attempt(() => playBowlingSound.tick(run, startTime, run.t));
         const [bx, by, gone] = this.ballAt(run, run.t);
         if (run.lastY != null) state.rot += Math.max(0, run.lastY - by) * 0.2;
         run.lastY = by;
@@ -376,7 +376,7 @@ G.bowl = {
       const state = view.st;
       state.gest = null;
       if (!this.live(view, game)) return;
-      if (p.y < 0.42 * BW.H) return;
+      if (p.y < 0.42 * bowlingLane.H) return;
       state.gest = { id, pts: [p], mode: null, bx0: state.ballX };
     },
     onMove(view, p) {
@@ -393,12 +393,12 @@ G.bowl = {
         gs.mode = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'drag' : 'swipe';
       }
       if (gs.mode === 'drag') {
-        const s = bwS(BW.BY);
-        state.ballX = Math.max(14, Math.min(46, gs.bx0 + dx / (BW.A * s)));
+        const s = laneScale(bowlingLane.BY);
+        state.ballX = Math.max(14, Math.min(46, gs.bx0 + dx / (bowlingLane.A * s)));
         return;
       }
-      const e = bwInv(p.x, Math.min(p.y, bwP(30, 150)[1]));
-      state.aim = Math.atan2((e[0] - state.ballX) * 0.5, BW.BY - e[1]);
+      const e = laneUnproject(p.x, Math.min(p.y, lanePoint(30, 150)[1]));
+      state.aim = Math.atan2((e[0] - state.ballX) * 0.5, bowlingLane.BY - e[1]);
     },
     onUp(view, game) {
       const state = view.st,
@@ -409,16 +409,16 @@ G.bowl = {
         state.aim = 0;
         return;
       }
-      const bowlSwipe = bowlSwipeOf(gs.pts, BW.H);
+      const bowlSwipe = bowlSwipeOf(gs.pts, bowlingLane.H);
       if (!bowlSwipe) {
         state.aim = 0;
         return;
       }
       const end = bowlSwipe.end,
-        e = bwInv(end.x, Math.min(end.y, bwP(30, 150)[1])),
+        e = laneUnproject(end.x, Math.min(end.y, lanePoint(30, 150)[1])),
         ballX = state.ballX,
         dxl = (e[0] - ballX) * 0.5,
-        dyl = e[1] - BW.BY,
+        dyl = e[1] - bowlingLane.BY,
         distance = Math.hypot(dxl, dyl) || 1;
       const sp = Math.max(95, Math.min(230, 70 + 95 * bowlSwipe.p)),
         wob =
@@ -451,7 +451,7 @@ G.bowl = {
           fresh = before.every(v => v),
           strike = k === 10 && fresh && fm[fm.length - 1] === 'X',
           clear = after.every(v => !v);
-        state.pop = this.popFor(k, strike, clear, run.gutter, strike ? bowlRunX(rolls, game.n) : 0);
+        state.pop = this.popFor(k, strike, clear, run.gutter, strike ? bowlingRunFrame(rolls, game.n) : 0);
         const msg = strike
           ? 'Strike!'
           : clear
@@ -520,49 +520,49 @@ G.bowl = {
         ].join('|');
       if (state.stripKey === key) return false;
       state.stripKey = key;
-      const rowH = 5.8,
+      const rowHeight = 5.8,
         wp = Math.round(100 * view.s * view.dpr),
-        [cvS, ctx] = bwLayer(wp, Math.round(12.4 * view.s * view.dpr), 100);
-      state.strip = cvS;
+        [canvasScore, ctx] = makeLayer(wp, Math.round(12.4 * view.s * view.dpr), 100);
+      state.strip = canvasScore;
       if (!ctx) return true;
-      const curP = game.turn,
-        pos = bowlPos(game.rolls[curP] || [], frames),
+      const currentPlayer = game.turn,
+        pos = bowlPos(game.rolls[currentPlayer] || [], frames),
         y0 = 0.3,
-        nameW = 11,
-        totW = 8,
-        cellWidth = (100 - nameW - totW - 1) / frames;
+        nameWidth = 11,
+        totalWidth = 8,
+        cellWidth = (100 - nameWidth - totalWidth - 1) / frames;
       ctx.fillStyle = '#0D0B12';
-      ctx.fillRect(0, 0, 100, rowH * 2 + 0.9);
+      ctx.fillRect(0, 0, 100, rowHeight * 2 + 0.9);
       ctx.fillStyle = 'rgba(255,255,255,.12)';
-      ctx.fillRect(0, rowH * 2 + 0.6, 100, 0.3);
+      ctx.fillRect(0, rowHeight * 2 + 0.6, 100, 0.3);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       P.forEach((seat, ri) => {
-        const y = y0 + ri * rowH,
+        const y = y0 + ri * rowHeight,
           s = bowlScore(game.rolls[seat] || [], frames),
           on = game.status === 'active' && game.turn === seat;
-        circ(ctx, 5.5, y + rowH / 2, 2.4, PCOL[seat]);
+        circ(ctx, 5.5, y + rowHeight / 2, 2.4, PLAYER_COLORS[seat]);
         if (on) {
           ctx.strokeStyle = '#FFD60A';
           ctx.lineWidth = 0.45;
           ctx.beginPath();
-          ctx.arc(5.5, y + rowH / 2, 2.85, 0, 7);
+          ctx.arc(5.5, y + rowHeight / 2, 2.85, 0, 7);
           ctx.stroke();
         }
-        if (!CH.drawHead(ctx, seat, 5.5, y + rowH / 2, 2.25)) {
+        if (!CH.drawHead(ctx, seat, 5.5, y + rowHeight / 2, 2.25)) {
           ctx.fillStyle = '#fff';
           ctx.font = `900 ${seat === me ? 1.7 : 2.6}px Nunito,"Arial Black",sans-serif`;
-          ctx.fillText(seat === me ? 'YOU' : nameOf(seat).charAt(0).toUpperCase(), 5.5, y + rowH / 2 + 0.1);
+          ctx.fillText(seat === me ? 'YOU' : nameOf(seat).charAt(0).toUpperCase(), 5.5, y + rowHeight / 2 + 0.1);
         }
         for (let f = 0; f < frames; f++) {
-          const x = nameW + f * cellWidth,
+          const x = nameWidth + f * cellWidth,
             act = on && !pos.done && pos.f === f;
           ctx.fillStyle = act ? '#3A3216' : '#1C1924';
-          ctx.fillRect(x + 0.2, y + 0.25, cellWidth - 0.4, rowH - 0.5);
+          ctx.fillRect(x + 0.2, y + 0.25, cellWidth - 0.4, rowHeight - 0.5);
           if (act) {
             ctx.strokeStyle = '#FFD60A';
             ctx.lineWidth = 0.3;
-            ctx.strokeRect(x + 0.35, y + 0.4, cellWidth - 0.7, rowH - 0.8);
+            ctx.strokeRect(x + 0.35, y + 0.4, cellWidth - 0.7, rowHeight - 0.8);
           }
           const mk = s.mk[f] || [],
             bw2 = Math.min(2.6, (cellWidth - 0.6) / 3);
@@ -583,12 +583,12 @@ G.bowl = {
             ctx.fillText(String(s.fr[f]), x + cellWidth / 2, y + 4.1);
           }
         }
-        const tx = 100 - totW - 0.5;
+        const tx = 100 - totalWidth - 0.5;
         ctx.fillStyle = '#2A2340';
-        ctx.fillRect(tx, y + 0.25, totW, rowH - 0.5);
+        ctx.fillRect(tx, y + 0.25, totalWidth, rowHeight - 0.5);
         ctx.fillStyle = on ? '#FFD60A' : '#fff';
         ctx.font = '900 2.7px Nunito,"Arial Black",sans-serif';
-        ctx.fillText(String(s.tot), tx + totW / 2, y + rowH / 2 + 0.15);
+        ctx.fillText(String(s.tot), tx + totalWidth / 2, y + rowHeight / 2 + 0.15);
       });
       return true;
     },
@@ -634,7 +634,7 @@ G.bowl = {
           }
           const dur = fly ? 0.75 : soft ? 0.62 : 0.42,
             us = Math.max(0, Math.min(1, T / (fly ? 0.75 : 0.6))),
-            e = fly ? us : bwEase(us),
+            e = fly ? us : laneEase(us),
             x = PINS[pin.i][0] + (fall.ex - PINS[pin.i][0]) * e,
             y = PINS[pin.i][1] + (fall.ey - PINS[pin.i][1]) * e;
           let tilt,
@@ -648,7 +648,7 @@ G.bowl = {
           if (fly) {
             const u = Math.min(1, T / dur),
               turns = (sp > 235 ? 2 : 1) * Math.PI * 2;
-            tilt = fall.dir * (LY + turns) * bwEase(u) + fall.dir * 0.18 * bounce;
+            tilt = fall.dir * (LY + turns) * laneEase(u) + fall.dir * 0.18 * bounce;
             h = Math.sin(Math.PI * u) * (7 + Math.min(10, (sp - 170) * 0.1)) + Math.abs(bounce) * 2.4;
             k = u < 1 ? 0.3 + 0.7 * u * u : 1;
           } else if (soft) {
@@ -663,7 +663,7 @@ G.bowl = {
             tilt =
               fall.dir * LY * u * u -
               fall.dir * 0.2 * bounce +
-              fall.dir * 0.55 * bwEase(Math.max(0, Math.min(1, sinceImpact / 0.5)));
+              fall.dir * 0.55 * laneEase(Math.max(0, Math.min(1, sinceImpact / 0.5)));
             h = Math.abs(bounce) * 1.6;
             k = u;
           }
@@ -680,8 +680,8 @@ G.bowl = {
       return list;
     },
     pinRect(q) {
-      const p = bwP(q.x, q.y),
-        sc = BW.A * p[2],
+      const p = lanePoint(q.x, q.y),
+        sc = bowlingLane.A * p[2],
         w = (q.tilt ? 17 : 4) * sc,
         up = (20 + (q.h || 0)) * sc;
       return [p[0] - w, p[1] - up, 2 * w, up + 12 * sc];
@@ -691,9 +691,9 @@ G.bowl = {
         game = cur(),
         height = this.H;
       if (!game || game.type !== 'bowl') return;
-      BW.H = height;
+      bowlingLane.H = height;
       const wp = Math.round(100 * view.s * view.dpr),
-        aspect = BW.A,
+        aspect = bowlingLane.A,
         k = wp / 100;
       let full = false;
       if (!state.bg || state.bgW !== wp || state.bgH !== height) {
@@ -711,18 +711,18 @@ G.bowl = {
         run = state.play,
         list = this.pinList(state);
       const bx = run ? run.bx : state.ballX,
-        by = run ? run.by : BW.BY,
+        by = run ? run.by : bowlingLane.BY,
         showBall = (run && !run.gone && by > -8) || live,
         gut = run && run.run.gutter && by < 170;
-      const _bp = run ? run.byP : me,
-        _b3 = window.wornGlove3d && wornGlove3d(_bp, 'bowl');
+      const ballOwner = run ? run.byP : me,
+        ballGlove = window.wornGlove3d && wornGlove3d(ballOwner, 'bowl');
       const ballCol =
-        _b3 && playerItemPicture(_bp, 'bowl', itemSpin.bowl)
-          ? ['3d', _b3.id, _b3.c, _b3.f].join('|')
-          : (PCOL[_bp] || '#333') + (window.wornGlove ? wornGlove(_bp, 'bowl') : '');
-      const ballPoint = bwP(bx, by, 0),
+        ballGlove && playerItemPicture(ballOwner, 'bowl', itemSpin.bowl)
+          ? ['3d', ballGlove.id, ballGlove.c, ballGlove.f].join('|')
+          : (PLAYER_COLORS[ballOwner] || '#333') + (window.wornGlove ? wornGlove(ballOwner, 'bowl') : '');
+      const ballPoint = lanePoint(bx, by, 0),
         ballRadius = 4.2 * aspect * ballPoint[2],
-        bcy = ballPoint[1] - ballRadius * (gut ? 0.55 : 1);
+        ballCenterY = ballPoint[1] - ballRadius * (gut ? 0.55 : 1);
       /* 1. dirty boxes */
       const RS = [],
         add = (x, y, w, h) => {
@@ -730,9 +730,9 @@ G.bowl = {
         };
       const ballBox = [
         ballPoint[0] - ballRadius * 1.3,
-        bcy - ballRadius * 1.1,
+        ballCenterY - ballRadius * 1.1,
         ballRadius * 2.6,
-        ballRadius * 2.1 + (ballPoint[1] - bcy) + ballRadius * 1.6,
+        ballRadius * 2.1 + (ballPoint[1] - ballCenterY) + ballRadius * 1.6,
       ];
       const bkey = showBall ? [bx.toFixed(2), by.toFixed(1), state.rot.toFixed(2)].join() : 'off';
       if (bkey !== state.bkey) {
@@ -741,8 +741,8 @@ G.bowl = {
       }
       const pinsKey = run ? 'play' : state.pins.join('') + (state.lying ? 'L' + state.lying.length : '');
       if (pinsKey !== 'play' && pinsKey !== state.pinsKey) {
-        const a = bwP(2, 52),
-          b = bwP(58, -8, 17);
+        const a = lanePoint(2, 52),
+          b = lanePoint(58, -8, 17);
         add(a[0], b[1], b[0] - a[0], a[1] - b[1] + 2);
       }
       state.pinsKey = pinsKey;
@@ -759,7 +759,10 @@ G.bowl = {
             [46, 1.1],
             [0, 1.1],
           ].map(([u, w]) =>
-            bwP(bx + Math.sin(ang) * (u + 8) + Math.cos(ang) * w, BW.BY - Math.cos(ang) * (u + 8) + Math.sin(ang) * w),
+            lanePoint(
+              bx + Math.sin(ang) * (u + 8) + Math.cos(ang) * w,
+              bowlingLane.BY - Math.cos(ang) * (u + 8) + Math.sin(ang) * w,
+            ),
           );
         let x0 = 1e9,
           y0 = 1e9,
@@ -845,10 +848,10 @@ G.bowl = {
       }
       if (!boxes.length) return;
       /* 2. redraw inside each box */
-      const L0 = bwP(10, -2),
-        L1 = bwP(50, -2),
-        R0 = bwP(10, 200),
-        R1 = bwP(50, 200);
+      const L0 = lanePoint(10, -2),
+        L1 = lanePoint(50, -2),
+        R0 = lanePoint(10, 200),
+        R1 = lanePoint(50, 200);
       for (const box of boxes) {
         ctx.save();
         ctx.beginPath();
@@ -875,13 +878,13 @@ G.bowl = {
         ctx.closePath();
         ctx.clip();
         for (const q of list) {
-          const p = bwP(q.x, q.y);
+          const p = lanePoint(q.x, q.y);
           if (p[1] + 14 * aspect * p[2] < box[1] || p[1] > box[3]) continue;
-          bowlPinRefl(ctx, p[0], p[1], aspect * p[2], q.tilt, q.a, q.k);
+          bowlPinReflection(ctx, p[0], p[1], aspect * p[2], q.tilt, q.a, q.k);
         }
         if (showBall && !gut && ballPoint[1] < box[3]) {
           ctx.save();
-          ctx.translate(ballPoint[0], 2 * ballPoint[1] - bcy);
+          ctx.translate(ballPoint[0], 2 * ballPoint[1] - ballCenterY);
           ctx.rotate(-state.rot);
           ctx.drawImage(bowlBallSprite(ballCol, true), -ballRadius, -ballRadius, 2 * ballRadius, 2 * ballRadius);
           ctx.restore();
@@ -909,18 +912,18 @@ G.bowl = {
         let drawn = !showBall;
         for (const q of list) {
           if (!drawn && q.y > by) {
-            bowlBallS(ctx, ballPoint[0], bcy, ballRadius, ballCol, state.rot);
+            drawBowlBall(ctx, ballPoint[0], ballCenterY, ballRadius, ballCol, state.rot);
             drawn = true;
           }
-          const p = bwP(q.x, q.y);
+          const p = lanePoint(q.x, q.y);
           if (p[1] + 2 < box[1] || p[1] - 18 * aspect * p[2] > box[3]) continue;
           ctx.fillStyle = `rgba(0,0,0,${0.3 * q.a})`;
           ctx.beginPath();
           ctx.ellipse(p[0] + 0.2, p[1], 2.2 * aspect * p[2], 0.6 * aspect * p[2], 0, 0, 7);
           ctx.fill();
-          bowlPinS(ctx, p[0], p[1] - (q.h || 0) * aspect * p[2], aspect * p[2], q.tilt, q.a, q.k);
+          drawBowlPin(ctx, p[0], p[1] - (q.h || 0) * aspect * p[2], aspect * p[2], q.tilt, q.a, q.k);
         }
-        if (!drawn) bowlBallS(ctx, ballPoint[0], bcy, ballRadius, ballCol, state.rot);
+        if (!drawn) drawBowlBall(ctx, ballPoint[0], ballCenterY, ballRadius, ballCol, state.rot);
         if (box[1] < 12.6 && state.strip) ctx.drawImage(state.strip, 0, 0, 100, 12.4);
         /* capsules */
         ctx.textAlign = 'center';
@@ -930,9 +933,9 @@ G.bowl = {
           const textWidth = ctx.measureText(txt).width + (big ? 10 : 7),
             hh = big ? 9.5 : 6;
           ctx.fillStyle = 'rgba(0,0,0,.25)';
-          rrect(ctx, 50 - textWidth / 2, y - hh / 2 + 0.7, textWidth, hh, hh / 2);
+          roundedRect(ctx, 50 - textWidth / 2, y - hh / 2 + 0.7, textWidth, hh, hh / 2);
           ctx.fill();
-          rrect(ctx, 50 - textWidth / 2, y - hh / 2, textWidth, hh, hh / 2);
+          roundedRect(ctx, 50 - textWidth / 2, y - hh / 2, textWidth, hh, hh / 2);
           ctx.fillStyle = bg;
           ctx.fill();
           ctx.fillStyle = fg;
@@ -944,7 +947,7 @@ G.bowl = {
         else if (state.pop) {
           const t = state.pop.t,
             ein = Math.min(1, t / 0.25),
-            sc = 0.5 + 0.5 * bwEase(ein),
+            sc = 0.5 + 0.5 * laneEase(ein),
             a = Math.min(1, (1.15 - t) / 0.3);
           ctx.save();
           ctx.globalAlpha = Math.max(0, a);
@@ -984,7 +987,7 @@ G.bowl = {
           ctx.fillText(state.pop.txt, 0, 0);
           ctx.restore();
         }
-        bwOverlay(ctx, height, overlay);
+        bowlingOverlay(ctx, height, overlay);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.restore();

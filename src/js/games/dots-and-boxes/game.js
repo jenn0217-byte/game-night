@@ -1,24 +1,24 @@
 /* DOTS & BOXES */
 /* Lines are plain rounded bars, boxes fill with the owner's colour. */
 /* first-time hint capsule: shown once per phone, never again */
-let DTHINT = null;
-const dtHintOn = () => {
-  if (DTHINT == null) {
-    DTHINT = Saved.get('gn-hint-dots') !== '1';
+let dotsHintState = null;
+const dotsHintOn = () => {
+  if (dotsHintState == null) {
+    dotsHintState = Saved.get('gn-hint-dots') !== '1';
   }
-  return DTHINT;
+  return dotsHintState;
 };
-const dtHintDone = () => {
-  if (DTHINT === false) return;
-  DTHINT = false;
+const dotsHintDone = () => {
+  if (dotsHintState === false) return;
+  dotsHintState = false;
   Saved.set('gn-hint-dots', '1');
 };
-const dtLS = (k, v) => {
+const dotsStore = (k, v) => {
   if (v === undefined) return Saved.get(k);
   Saved.set(k, v);
   return null;
 };
-const dtCount = game => {
+const dotsCount = game => {
   const c = { p1: 0, p2: 0 };
   Object.values(game.boxes || {}).forEach(box => {
     if (c[box] != null) c[box]++;
@@ -26,16 +26,16 @@ const dtCount = game => {
   return c;
 };
 /* what the other player did since this phone last looked: one short line */
-function dtSince(game) {
+function dotsSince(game) {
   const k = 'gn2-dots-seen-' + game.id + '-' + me;
   let sn = null;
   try {
-    sn = JSON.parse(dtLS(k) || 'null');
+    sn = JSON.parse(dotsStore(k) || 'null');
   } catch (_) {
     sn = null;
   }
   const lineCount = Object.values(game.lines || {}).length,
-    counts = dtCount(game),
+    counts = dotsCount(game),
     opponent = other(me);
   const out = sn
     ? {
@@ -43,7 +43,7 @@ function dtSince(game) {
         boxes: counts[opponent] - (sn.ob || 0),
       }
     : null;
-  dtLS(
+  dotsStore(
     k,
     JSON.stringify({
       ol: Object.values(game.lines || {}).filter(line => line === opponent).length,
@@ -53,15 +53,15 @@ function dtSince(game) {
   );
   if (!out) {
     return game.last && (game.lines || {})[game.last] === opponent && game.turn === me
-      ? `${nm(opponent)} drew a line`
+      ? `${nameHtml(opponent)} drew a line`
       : '';
   }
   if (out.lines <= 0) return '';
-  if (out.boxes > 0) return `${nm(opponent)} took ${out.boxes} box${out.boxes === 1 ? '' : 'es'}`;
-  return out.lines === 1 ? `${nm(opponent)} drew a line` : `${nm(opponent)} drew ${out.lines} lines`;
+  if (out.boxes > 0) return `${nameHtml(opponent)} took ${out.boxes} box${out.boxes === 1 ? '' : 'es'}`;
+  return out.lines === 1 ? `${nameHtml(opponent)} drew a line` : `${nameHtml(opponent)} drew ${out.lines} lines`;
 }
 /* in-scene status line swap without a re-render (keeps the practice hand-off timer untouched) */
-function dtSay(txt, cls, ms) {
+function dotsSay(txt, cls, ms) {
   const element = document.querySelector('#view .dots-sc .dcap');
   if (!element) return;
   const old = element.className,
@@ -100,13 +100,13 @@ G.dots = {
   },
   myMove: game => game.status === 'active' && game.turn === me,
   sub(game) {
-    const counts = dtCount(game);
+    const counts = dotsCount(game);
     return `${game.n}×${game.n} · ${nameOf('p1')} ${counts.p1}, ${nameOf('p2')} ${counts.p2}`;
   },
   view(game) {
     const n = game.n,
       N = 2 * n + 1,
-      counts = dtCount(game),
+      counts = dotsCount(game),
       can = game.status === 'active' && game.turn === me,
       opponent = other(me);
     const init = ui.g.dotsInit,
@@ -130,13 +130,13 @@ G.dots = {
           h += `<span class="box ${box || ''}${nb ? ' new' : ''}${!box && can ? ' tapbox' : ''}" ${!box && can ? `data-act="dots-box" data-b="${bk}"` : ''}>${box ? `<b class="wkf">${ava(box)}</b>` : ''}</span>`;
         }
       }
-    const tpl = `repeat(${n},16px minmax(0,1fr)) 16px`;
-    const since = init ? (dtSince(game), '') : dtSince(game);
+    const gridColumns = `repeat(${n},16px minmax(0,1fr)) 16px`;
+    const since = init ? (dotsSince(game), '') : dotsSince(game);
     ui.g.dotsInit = true;
     ui.g.dotsLast = game.last;
     const st = game.status,
       av = p =>
-        `<div class="dav ${p}${st === 'active' && game.turn === p ? ' on' : ''}"><span class="dring">${ava(p)}</span><em>${p === me ? 'You' : nm(p)}</em><b class="dsc">${counts[p]}</b></div>`;
+        `<div class="dav ${p}${st === 'active' && game.turn === p ? ' on' : ''}"><span class="dring">${ava(p)}</span><em>${p === me ? 'You' : nameHtml(p)}</em><b class="dsc">${counts[p]}</b></div>`;
     let cap;
     if (st === 'done') {
       cap =
@@ -144,31 +144,31 @@ G.dots = {
           ? '<span class="dcap">It’s a tie!</span>'
           : game.winner === me
             ? '<span class="dcap win">You won!</span>'
-            : `<span class="dcap lose">${nm(game.winner)} won!</span>`;
+            : `<span class="dcap lose">${nameHtml(game.winner)} won!</span>`;
     } else
       cap = can
         ? game.again && (game.lines || {})[game.last] === me
           ? `<span class="dcap go">${game.again > 1 ? 'DOUBLE! ' : ''}GO AGAIN!</span>`
           : '<span class="dcap go">Your turn</span>'
-        : `<span class="dcap">Waiting for ${nm(game.turn)}...</span>`;
+        : `<span class="dcap">Waiting for ${nameHtml(game.turn)}...</span>`;
     const left = n * n - counts.p1 - counts.p2;
     const sub =
       st === 'done'
         ? `${Math.max(counts.p1, counts.p2)} boxes to ${Math.min(counts.p1, counts.p2)}`
         : since ||
-          (can && dtHintOn()
+          (can && dotsHintOn()
             ? 'Tap between two dots to draw a line. Close a box to go again.'
             : `${left} box${left === 1 ? '' : 'es'} left`);
     const foot =
       st === 'done'
-        ? `<div class="dfoot">${wgAgain(game, `<button class="btn" data-act="dots-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
+        ? `<div class="dfoot">${rematchButton(game, `<button class="btn" data-act="dots-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : '';
     return `${head('Dots &amp; Boxes')}<div class="dots-sc">
       <div class="dhud">${av(me)}<div class="dmid">${cap}<small class="${since ? 'dsince' : ''}">${sub}</small></div>${av(opponent)}</div>
-      <div class="dstage"><div class="dots${can ? ' can' : ''}" style="grid-template-columns:${tpl};grid-template-rows:${tpl}">${h}</div></div>${foot}</div>`;
+      <div class="dstage"><div class="dots${can ? ' can' : ''}" style="grid-template-columns:${gridColumns};grid-template-rows:${gridColumns}">${h}</div></div>${foot}</div>`;
   },
   after(game) {
-    wgRmToast(game);
+    showRematchToast(game);
     const element = document.querySelector('#view .dots-sc');
     if (!element) return;
     /* fit by measurement: the scene takes the real height under the header; the board is the largest square left */
@@ -177,19 +177,19 @@ G.dots = {
       top = element.getBoundingClientRect().top,
       pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
     element.style.height = Math.max(240, Math.floor(vh - top - pb)) + 'px';
-    const stg = element.querySelector('.dstage'),
-      dots = stg && stg.querySelector('.dots');
+    const dotsStage = element.querySelector('.dstage'),
+      dots = dotsStage && dotsStage.querySelector('.dots');
     if (!dots) return;
-    const rect = stg.getBoundingClientRect(),
-      style = getComputedStyle(stg),
+    const rect = dotsStage.getBoundingClientRect(),
+      style = getComputedStyle(dotsStage),
       aw = rect.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
       ah = rect.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const w = Math.max(150, Math.floor(Math.min(aw, ah)));
     dots.style.width = w + 'px';
     dots.style.height = w + 'px';
-    if (game.status === 'active' && game.turn === me && Object.keys(game.lines || {}).length) dtHintDone();
+    if (game.status === 'active' && game.turn === me && Object.keys(game.lines || {}).length) dotsHintDone();
     if (ui.g.dtSent && Date.now() - ui.g.dtSent < 900) {
-      dtSay('Sent', 'sent', Math.max(100, 800 - (Date.now() - ui.g.dtSent)));
+      dotsSay('Sent', 'sent', Math.max(100, 800 - (Date.now() - ui.g.dtSent)));
       ui.g.dtSent = 0;
     }
     /* taps anywhere on the board pick the nearest open line (within half a box, so every line has a band >= 40px) */
@@ -224,7 +224,7 @@ G.dots = {
   async act(a, element, game) {
     if (a === 'dots-start') return this.start();
     if (!game) return;
-    if (a === 'dots-again') return wgRematch(game, () => this.start(game.n));
+    if (a === 'dots-again') return startRematch(game, () => this.start(game.n));
     if (a === 'dots-box') {
       // tap inside a box: the nearest open side lights up, then it is drawn
       const [br, bc] = element.dataset.b.split('-').map(Number),

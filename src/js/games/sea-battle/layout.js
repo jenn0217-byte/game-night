@@ -1,6 +1,6 @@
 /* Sea Battle: how the screen fits, and what moves on it */
-/* Sea Battle CG1 */
-function sbSfx(k) {
+/* Sea Battle */
+function seaBattleSound(k) {
   const m = {
     turn: ['tick', { pitch: 1.1 }],
     drop: ['clack', { vol: 0.7 }],
@@ -15,7 +15,7 @@ function sbSfx(k) {
   }[k];
   if (m) playEffect(m[0], m[1]);
 }
-function sbNudge(el, px) {
+function seaBattleNudge(el, px) {
   if (!el || !el.animate || LESS_MOTION) return;
   const a = px || 3;
   attempt(() =>
@@ -31,11 +31,11 @@ function sbNudge(el, px) {
     ),
   );
 }
-let sbHint; // see games/sea-battle/game.js
-function sbSay(msg) {
+let seaBattleHint; // see games/sea-battle/game.js
+function sayAtSea(msg) {
   ui.g.sbSay = { msg, until: performance.now() + 1300 };
 }
-function sbSayApply() {
+function showSeaMessage() {
   const s = ui.g.sbSay,
     element = document.querySelector('#sea-main .sb-title');
   if (!s || !element) return;
@@ -45,7 +45,7 @@ function sbSayApply() {
   }
   element.textContent = s.msg;
   element.classList.add('warn');
-  sbNudge(element, 4);
+  seaBattleNudge(element, 4);
   clearTimeout(window.seaBattleSayTimer);
   window.seaBattleSayTimer = setTimeout(
     () => {
@@ -53,17 +53,17 @@ function sbSayApply() {
       const element = document.querySelector('#sea-main .sb-title');
       if (element && element.classList.contains('warn')) {
         element.classList.remove('warn');
-        element.textContent = sbHint();
+        element.textContent = seaBattleHint();
       }
     },
     Math.max(50, s.until - performance.now()),
   );
 }
-function sbTail(game) {
+function resultCardSpace(game) {
   return game && game.status === 'done' ? 120 : 350;
 }
 /* the result card is up, or still coming: then the grid shows no result of its own */
-function sbCardPending(game) {
+function seaBattleCardPending(game) {
   try {
     if (document.querySelector('body>.chres')) return true;
     if ((game.updatedAt || 0) < 1793386000000) return false;
@@ -72,7 +72,11 @@ function sbCardPending(game) {
     if (ui.g.sbEnd0 === game.id) return false;
     if (ui.g.sbEnd1 !== game.id) {
       ui.g.sbEnd1 = game.id;
-      if ((Saved.get('gn-chres-' + game.id) || Saved.get('gn-chres-' + me + game.id)) && !SB_FX.run && !ui.g.rp) {
+      if (
+        (Saved.get('gn-chres-' + game.id) || Saved.get('gn-chres-' + me + game.id)) &&
+        !SEA_BATTLE_EFFECTS.run &&
+        !ui.g.rp
+      ) {
         ui.g.sbEnd0 = game.id;
         return false;
       }
@@ -82,17 +86,17 @@ function sbCardPending(game) {
     return false;
   }
 }
-function sbEndBox(game) {
-  if (sbCardPending(game)) return '';
+function seaBattleEndBox(game) {
+  if (seaBattleCardPending(game)) return '';
   return game.winner === me ? 'You won!' : esc(nameOf(game.winner)) + ' won!';
 }
-function sbEndPill(game) {
-  if (sbCardPending(game)) return '';
+function seaBattleEndPill(game) {
+  if (seaBattleCardPending(game)) return '';
   return `<button class="sb-pill go sb-again" data-act="battle-again">Play again</button>`;
 }
 /* lay the screen out to its height: the face and the pill row grow with spare height, the grid stays centred */
-function sbFit2(...args) {
-  return throughSteps(sbFit2, fitSea, args);
+function fitSeaAgain(...args) {
+  return throughSteps(fitSeaAgain, fitSea, args);
 }
 function fitSea(sea, element, sv) {
   if (!sea || !element || !sv) return;
@@ -105,13 +109,13 @@ function fitSea(sea, element, sv) {
   const k = vb.height / vb.width,
     style = sea.style,
     fc = parseFloat(style.getPropertyValue('--sbf')) || f0,
-    pc = parseFloat(style.getPropertyValue('--sbph')) || p0;
+    pendingChange = parseFloat(style.getPropertyValue('--sbph')) || p0;
   /* worked out once per viewport and sea size (both seas get the same rows, so a sea switch changes no layout) */
-  const key = innerWidth + 'x' + innerHeight + 'x' + SB_N + (small ? 's' : '');
+  const key = innerWidth + 'x' + innerHeight + 'x' + seaBattleSize + (small ? 's' : '');
   let seaBattleFit = window.seaBattleFit;
   if (!seaBattleFit || seaBattleFit.key !== key) {
     const rect = element.getBoundingClientRect(),
-      base = rect.height + (fc - f0) + (pc - p0),
+      base = rect.height + (fc - f0) + (pendingChange - p0),
       spare = base - rect.width * k;
     seaBattleFit = window.seaBattleFit = {
       key,
@@ -121,7 +125,7 @@ function fitSea(sea, element, sv) {
   }
   const ef = seaBattleFit.ef,
     ep = seaBattleFit.ep;
-  if (ef !== fc - f0 || ep !== pc - p0 || !style.getPropertyValue('--sbf')) {
+  if (ef !== fc - f0 || ep !== pendingChange - p0 || !style.getPropertyValue('--sbf')) {
     style.setProperty('--sbf', f0 + ef + 'px');
     style.setProperty('--sbph', p0 + ep + 'px');
     style.setProperty('--sbpl', l0 + Math.round(ep * 0.5) + 'px');
@@ -140,7 +144,7 @@ function fitSea(sea, element, sv) {
   }
 }
 /* the fleet strip follows a sinking at once */
-function sbTrackNow(r) {
+function seaBattleTrackNow(r) {
   const element = document.querySelector('#sea-main .sb-track');
   if (!element) return;
   const g = cur();
@@ -153,14 +157,19 @@ function sbTrackNow(r) {
   r.q.slice(r.k + 1).forEach(x => {
     delete sh[x.i];
   });
-  const sk = sbSunk(F, sh),
+  const sk = sunkShips(F, sh),
     left = sk.filter(v => !v).length;
   const box = document.createElement('div');
-  box.innerHTML = sbTrack(F, sk, en, en ? `${nm(opp)}’s fleet · ${left} afloat` : `Your fleet · ${left} afloat`);
+  box.innerHTML = seaBattleTrack(
+    F,
+    sk,
+    en,
+    en ? `${nameHtml(opp)}’s fleet · ${left} afloat` : `Your fleet · ${left} afloat`,
+  );
   const child = box.firstElementChild;
   if (child) element.replaceWith(child);
 }
-function sbMarkWin(game, q, options) {
+function seaBattleMarkWin(game, q, options) {
   if (!q || !q.length || !game || !game.fleet) return;
   const last = q[q.length - 1];
   if (!last.ship) return;
@@ -170,21 +179,21 @@ function sbMarkWin(game, q, options) {
     q.forEach(x => {
       sh[x.i] = x.hit ? 1 : 0;
     });
-    if (F.length && sbSunk(F, sh).every(Boolean)) last.win = true;
+    if (F.length && sunkShips(F, sh).every(Boolean)) last.win = true;
   } else {
     const F = game.fleet[me] || [],
       sh = { ...((game.shots && game.shots[options.by]) || {}) };
-    if (game.status === 'done' && F.length && sbSunk(F, sh).every(Boolean)) last.win = true;
+    if (game.status === 'done' && F.length && sunkShips(F, sh).every(Boolean)) last.win = true;
   }
 }
 /* placement: ships glide / turn into their new spots */
-function sbFlipRun(Q) {
+function seaBattleFlipRun(Q) {
   const fleet = ui.g.fleet;
   if (!Q || !Q.old || !fleet) return;
   const bb = c => {
-    const h = sbHoriz(c),
-      r = Math.floor(c[0] / SB_N),
-      cc = c[0] % SB_N;
+    const h = isShipLevel(c),
+      r = Math.floor(c[0] / seaBattleSize),
+      cc = c[0] % seaBattleSize;
     return { h, cx: cc * 10 + (h ? c.length * 5 : 5), cy: r * 10 + (h ? 5 : c.length * 5) };
   };
   fleet.forEach((s, k) => {
@@ -192,7 +201,7 @@ function sbFlipRun(Q) {
       element = document.getElementById('sbship-' + k);
     if (!o || !element) return;
     if (Q.nope === k) {
-      sbNudge(element, 1.6);
+      seaBattleNudge(element, 1.6);
       return;
     }
     if (LESS_MOTION) return;
@@ -233,7 +242,9 @@ function sbFlipRun(Q) {
   battle.holdDing = game => {
     try {
       return (
-        route.screen === 'game' && route.id === game.id && (!!ui.g.rp || !!(SB_FX.run && SB_FX.run.gid === game.id))
+        route.screen === 'game' &&
+        route.id === game.id &&
+        (!!ui.g.rp || !!(SEA_BATTLE_EFFECTS.run && SEA_BATTLE_EFFECTS.run.gid === game.id))
       );
     } catch (_) {
       return false;
@@ -247,9 +258,9 @@ function sbFlipRun(Q) {
     }
   };
   /* shot start: mark the winning shot; a replay that hands me the turn dings when it ends (not when the move arrives) */
-  around(sbFxStart, (next, game, q, options) => {
+  around(startSeaEffects, (next, game, q, options) => {
     options = options || {};
-    attempt(() => sbMarkWin(game, q, options));
+    attempt(() => seaBattleMarkWin(game, q, options));
     if (options.by && options.by !== me) {
       const onDone = options.onDone;
       options.onDone = function () {
@@ -267,7 +278,7 @@ function sbFlipRun(Q) {
     return next(game, q, options);
   });
   /* impact: fleet strip now; the winning bomb gets the reward in its own frame */
-  around(sbFxLand, (next, r, shot, grid) => {
+  around(seaBattleEffectsLand, (next, r, shot, grid) => {
     const it = (r && r.q && r.q[r.k]) || {},
       win = !!it.win;
     if (win && !LESS_MOTION) r.last = performance.now() + 110;
@@ -278,7 +289,7 @@ function sbFlipRun(Q) {
           b.g.setAttribute('transform', (b.g.getAttribute('transform') || '').replace(/scale\([^)]*\)/, 'scale(1.45)'));
       });
     const x = next(r, shot, grid);
-    if (shot && shot.ship) attempt(() => sbTrackNow(r));
+    if (shot && shot.ship) attempt(() => seaBattleTrackNow(r));
     if (win) {
       attempt(() => {
         const g = cur();
@@ -346,7 +357,7 @@ function sbFlipRun(Q) {
     try {
       const element = sea.querySelector('.sb-gridwrap'),
         box = element && element.querySelector('svg.sb-svg');
-      sbFit2(sea, element, box);
+      fitSeaAgain(sea, element, box);
       /* slide between the seas */
       const sl = ui.g.sbSlide;
       ui.g.sbSlide = null;
@@ -424,8 +435,8 @@ function sbFlipRun(Q) {
       if (game.status === 'setup') {
         const Q = ui.g.sbFlipQ;
         ui.g.sbFlipQ = null;
-        if (Q) sbFlipRun(Q);
-        sbSayApply();
+        if (Q) seaBattleFlipRun(Q);
+        showSeaMessage();
       }
       /* the game goes live */
       const st = ui.g.sbSt;
@@ -448,7 +459,7 @@ function sbFlipRun(Q) {
         }
       }
       /* the end: the card first, then the box + Rematch */
-      if (game.status === 'done' && !ui.g.sbEndW && sbCardPending(game)) {
+      if (game.status === 'done' && !ui.g.sbEndW && seaBattleCardPending(game)) {
         const id = game.id,
           startTime = performance.now();
         let seen = 0;
@@ -487,7 +498,7 @@ function sbFlipRun(Q) {
             const el = sea.querySelector('[data-act=battle-aim][data-i="' + v.i + '"]');
             if (el) {
               ui.g.aim = v.i;
-              if (!sbAimFast(v.i)) setTimeout(render, 0);
+              if (!aimFast(v.i)) setTimeout(render, 0);
             }
           }
         });
@@ -502,10 +513,10 @@ function sbFlipRun(Q) {
     const busy = battle.busy();
     if (action === 'battle-shuffle') {
       ui.g.sbFlipQ = { old: ui.g.fleet && ui.g.fleet.map(s => s.slice()) };
-      sbSfx('shuffle');
-    } else if (action === 'battle-skip') sbSfx('skip');
-    else if (action === 'battle-gear') sbSfx('gear');
-    else if (action === 'battle-pref') sbSfx('tog');
+      seaBattleSound('shuffle');
+    } else if (action === 'battle-skip') seaBattleSound('skip');
+    else if (action === 'battle-gear') seaBattleSound('gear');
+    else if (action === 'battle-pref') seaBattleSound('tog');
     else if (action === 'battle-tab') {
       if (busy) {
         attempt(() => window.seaBattleToken?.());
@@ -516,11 +527,11 @@ function sbFlipRun(Q) {
         element.dataset.t &&
         !document.querySelector('#sea-main' + (element.dataset.t === 'them' ? '.fog' : ':not(.fog)'))
       )
-        sbSfx('sea');
+        seaBattleSound('sea');
     } else if (action === 'battle-ready') ui.g.sbReadyT = performance.now();
     else if (action === 'battle-fire' && busy) {
       attempt(() => window.seaBattleToken?.());
-      sbNudge(element && element.closest ? element.closest('.sb-pill') : null, 5);
+      seaBattleNudge(element && element.closest ? element.closest('.sb-pill') : null, 5);
       return;
     }
     if ((action === 'battle-helpx' || action === 'battle-gearx') && !LESS_MOTION) {
@@ -528,7 +539,7 @@ function sbFlipRun(Q) {
         box = document.querySelector('#view .sb-dim');
       if (element && !element.isLeaving) {
         element.isLeaving = 1;
-        if (action === 'battle-gearx') sbSfx('done');
+        if (action === 'battle-gearx') seaBattleSound('done');
         attempt(() => {
           const movedUp = element.movedUp || 0;
           element.animate([{ transform: `translateY(${movedUp}px)` }, { transform: 'translateY(105%)' }], {
@@ -540,7 +551,7 @@ function sbFlipRun(Q) {
         });
         await new Promise(res => setTimeout(res, 185));
       }
-    } else if (action === 'battle-gearx') sbSfx('done');
+    } else if (action === 'battle-gearx') seaBattleSound('done');
     const fire = action === 'battle-fire' && ui.g.aim != null && game && game.turn === me;
     const res = battle.onAim(...[action, element, game]);
     if (action === 'battle-aim' && ui.g.aim != null && game)
@@ -593,7 +604,7 @@ function sbFlipRun(Q) {
       const game = cur();
       if (!game || game.type !== 'battle' || route.screen !== 'game' || game.status === 'done') return;
       if (game.status === 'setup') {
-        if (!d.ship && !sbDrag && d.sv.classList.contains('sb-place')) {
+        if (!d.ship && !seaBattleDrag && d.sv.classList.contains('sb-place')) {
           playEffect('tok', { vol: 0.6 });
         }
         return;
@@ -603,7 +614,7 @@ function sbFlipRun(Q) {
       if (mine && d.fog) return;
       if (battle.busy() && game.turn === me && d.fog && !ui.g.rp) return;
       attempt(() => window.seaBattleToken?.());
-      sbNudge(d.sv, 2.5);
+      seaBattleNudge(d.sv, 2.5);
       if (mine && !d.fog) {
         const element = document.querySelector('#sea-main .sb-pill.pick');
         if (element && element.animate && !LESS_MOTION)
@@ -639,7 +650,7 @@ function sbFlipRun(Q) {
     },
     { passive: true },
   );
-  const swEnd = event => {
+  const endSwipe = event => {
     if (!swipe || (event && event.pointerId !== swipe.id)) return;
     const s = swipe;
     swipe = null;
@@ -660,12 +671,11 @@ function sbFlipRun(Q) {
       );
     }
   };
-  document.addEventListener('pointerup', swEnd);
-  document.addEventListener('pointercancel', swEnd);
+  document.addEventListener('pointerup', endSwipe);
+  document.addEventListener('pointercancel', endSwipe);
   /*
    * Rematch / Join / Open rematch use the shell's staged open: a sea-blue cover slides in on the tap
-   * frame and the new placement screen is built under it a piece per frame (it was one 176-217 ms
-   * task at 4x CPU)
+   * frame and the new placement screen is built under it a piece per frame
    */
   setTimeout(() => {
     if (window.StagedOpen) {

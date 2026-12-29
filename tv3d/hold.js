@@ -1,4 +1,4 @@
-/* (sports round 28): a real pause for the games that run on one phone. The game's own clock (Date.now, performance.now, timers, animation frames) stops while the app is in the background or the "Leave this game?" / "How to play" sheet is open, and goes on from the same moment. Fast games wait for a tap when you come back. Loaded before every other script. */
+/* A real pause for the games that run on one phone. The game's own clock (Date.now, performance.now, timers, animation frames) stops while the app is in the background or the "Leave this game?" / "How to play" sheet is open, and goes on from the same moment. Fast games wait for a tap when you come back. Loaded before every other script. */
 (function () {
   'use strict';
   if (window.WaitingRoom) return;
@@ -20,40 +20,40 @@
   };
   const D0 = Date.now.bind(Date),
     P0 = performance.now.bind(performance),
-    RAF = window.requestAnimationFrame.bind(window),
-    CAF = window.cancelAnimationFrame.bind(window),
+    plainRequestFrame = window.requestAnimationFrame.bind(window),
+    plainCancelFrame = window.cancelAnimationFrame.bind(window),
     ST = window.setTimeout.bind(window),
-    CT = window.clearTimeout.bind(window),
+    plainClearTimeout = window.clearTimeout.bind(window),
     SI = window.setInterval.bind(window),
-    CI = window.clearInterval.bind(window);
-  let offD = 0,
-    offP = 0,
-    atD = 0,
-    atP = 0,
+    plainClearInterval = window.clearInterval.bind(window);
+  let dateOffset = 0,
+    performanceOffset = 0,
+    heldDate = 0,
+    heldClock = 0,
     on = false,
     drawing = false, // after a refresh: the clock stands still but the picture is still drawn behind the card
     id = 1e9;
   const why = new Set(),
     T = new Map(),
     F = new Map();
-  const nowP = () => (on ? atP : P0()) - offP;
-  Date.now = () => Math.round((on ? atD : D0()) - offD);
-  performance.now = nowP;
+  const heldPerformanceNow = () => (on ? heldClock : P0()) - performanceOffset;
+  Date.now = () => Math.round((on ? heldDate : D0()) - dateOffset);
+  performance.now = heldPerformanceNow;
 
   function fire(k) {
     const o = T.get(k);
     if (!o || on) return;
-    if (o.due - nowP() > 3) return arm(k, o);
+    if (o.due - heldPerformanceNow() > 3) return arm(k, o);
     T.delete(k);
     o.fn.apply(window, o.a);
   }
   function arm(k, o) {
-    o.r = ST(fire, Math.max(0, o.due - nowP()), k);
+    o.r = ST(fire, Math.max(0, o.due - heldPerformanceNow()), k);
   }
   window.setTimeout = function (fn, ms) {
     if (typeof fn !== 'function') return ST(fn, ms);
     const k = ++id,
-      o = { fn, a: [].slice.call(arguments, 2), due: nowP() + (+ms || 0) };
+      o = { fn, a: [].slice.call(arguments, 2), due: heldPerformanceNow() + (+ms || 0) };
     T.set(k, o);
     if (!on) arm(k, o);
     return k;
@@ -61,9 +61,9 @@
   window.clearTimeout = window.clearInterval = k => {
     const o = T.get(k);
     if (o) {
-      CT(o.r);
+      plainClearTimeout(o.r);
       T.delete(k);
-    } else CI(k);
+    } else plainClearInterval(k);
   };
   window.setInterval = function (fn, ms) {
     if (typeof fn !== 'function') return SI(fn, ms);
@@ -75,14 +75,14 @@
   const ask = (k, cb) => {
     F.set(k, {
       cb,
-      r: RAF(t => {
+      r: plainRequestFrame(t => {
         if (on && !drawing) {
           const o = F.get(k);
           if (o) o.r = 0;
           return;
         }
         if (!F.delete(k)) return;
-        cb(on ? nowP() : t - offP);
+        cb(on ? heldPerformanceNow() : t - performanceOffset);
       }),
     });
   };
@@ -95,23 +95,23 @@
   window.cancelAnimationFrame = k => {
     const o = F.get(k);
     if (o) {
-      if (o.r) CAF(o.r);
+      if (o.r) plainCancelFrame(o.r);
       F.delete(k);
-    } else CAF(k);
+    } else plainCancelFrame(k);
   };
 
   function hold(w, yes) {
     if (yes) why.add(w);
     else why.delete(w);
     if (why.size && !on) {
-      atD = D0();
-      atP = P0();
+      heldDate = D0();
+      heldClock = P0();
       on = true;
-      for (const o of T.values()) CT(o.r);
+      for (const o of T.values()) plainClearTimeout(o.r);
       document.documentElement.classList.add('held');
     } else if (!why.size && on) {
-      offD += D0() - atD;
-      offP += P0() - atP;
+      dateOffset += D0() - heldDate;
+      performanceOffset += P0() - heldClock;
       on = drawing = false;
       document.documentElement.classList.remove('held');
       T.forEach((o, k) => arm(k, o));

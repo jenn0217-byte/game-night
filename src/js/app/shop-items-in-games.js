@@ -48,7 +48,7 @@
     return `rgb(${f(r)},${f(g)},${f(b)})`;
   };
   element.shade = shade;
-  const starP = (ctx, x, y, r, k) => {
+  const starPath = (ctx, x, y, r, k) => {
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
       const a = -Math.PI / 2 + (i * Math.PI) / 5,
@@ -182,7 +182,7 @@
       ctx.lineWidth = 6;
       ctx.stroke();
       ctx.fillStyle = '#fff';
-      starP(ctx, w / 2, h / 2, 28);
+      starPath(ctx, w / 2, h / 2, 28);
       ctx.fill();
     }
   };
@@ -306,7 +306,7 @@
       ctx.fillStyle = col;
       ctx.fillRect(0, 0, 128, 128);
       ctx.fillStyle = '#fff';
-      starP(ctx, 64, 64, 30);
+      starPath(ctx, 64, 64, 30);
       ctx.fill();
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 10;
@@ -791,9 +791,9 @@
       }
       ctx.globalAlpha = 1;
       ctx.fillStyle = '#FFE680';
-      starP(ctx, 38, 40, 14);
+      starPath(ctx, 38, 40, 14);
       ctx.fill();
-      starP(ctx, 220, 214, 10);
+      starPath(ctx, 220, 214, 10);
       ctx.fill();
       ctx.font = '170px Lilita, sans-serif';
       ctx.textAlign = 'center';
@@ -1093,31 +1093,31 @@
 
   /* shop pictures: 2D items drawn live, 3D items recoloured from two renders (W: colour parts grey, K: black), like items3d */
   element.BASE = './items3d/r3/';
-  const IMG = new Map();
+  const shopImages = new Map();
   const img = n => {
-    if (!IMG.has(n))
-      IMG.set(
+    if (!shopImages.has(n))
+      shopImages.set(
         n,
         new Promise((ok, no) => {
           const image = new Image();
           image.onload = () => ok(image);
           image.onerror = () => {
-            IMG.delete(n);
+            shopImages.delete(n);
             no(new Error('gngi: missing ' + n));
           };
           image.src = element.BASE + n;
         }),
       );
-    return IMG.get(n);
+    return shopImages.get(n);
   };
-  const S2L = v => {
+  const toLinear = v => {
       v /= 255;
       return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     },
-    L2S = v => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
-  const LUT = new Float32Array(256);
-  for (let i = 0; i < 256; i++) LUT[i] = S2L(i);
-  const GL = [0xbc, 0xbc, 0xbb].map(S2L);
+    fromLinear = v => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+  const LINEAR_TABLE = new Float32Array(256);
+  for (let i = 0; i < 256; i++) LINEAR_TABLE[i] = toLinear(i);
+  const GL = [0xbc, 0xbc, 0xbb].map(toLinear);
   const rgb = c => {
     const n = parseInt(String(c).replace('#', ''), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -1139,19 +1139,19 @@
       ctx.drawImage(L, 0, 0);
       return ctx.getImageData(0, 0, imageWidth, imageHeight).data;
     });
-    const cs = cols.map(([, c]) => rgb(c).map((v, j) => LUT[v] / GL[j])),
+    const cs = cols.map(([, c]) => rgb(c).map((v, j) => LINEAR_TABLE[v] / GL[j])),
       pixelCount = imageData.data;
     for (let i = 0; i < pixelCount.length; i += 4) {
       if (!pixelCount[i + 3] && lds.every(L => !L[i + 3])) continue;
       let a = pixelCount[i + 3];
       for (const L of lds) a = Math.max(a, L[i + 3]);
       for (let j = 0; j < 3; j++) {
-        const k = LUT[pixelCount[i + j]];
+        const k = LINEAR_TABLE[pixelCount[i + j]];
         let r = k;
         lds.forEach((L, n) => {
-          r += (LUT[L[i + j]] - k) * cs[n][j];
+          r += (LINEAR_TABLE[L[i + j]] - k) * cs[n][j];
         });
-        pixelCount[i + j] = L2S(Math.max(0, Math.min(1, r)));
+        pixelCount[i + j] = fromLinear(Math.max(0, Math.min(1, r)));
       }
       pixelCount[i + 3] = a;
     }

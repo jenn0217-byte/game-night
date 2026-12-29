@@ -1,6 +1,6 @@
 /* play with anyone (one private room per pair, personal links, invites) */
-const PPL = { pkey: null, person: null, rooms: [], sum: {}, reg: null, ready: false };
-const rkey = () => {
+const peopleStore = { pkey: null, person: null, rooms: [], sum: {}, reg: null, ready: false };
+const randomRoomKey = () => {
   const a = new Uint8Array(18);
   crypto.getRandomValues(a);
   return btoa(String.fromCharCode(...a))
@@ -8,23 +8,23 @@ const rkey = () => {
     .replace(/\//g, '_')
     .replace(/=/g, '');
 };
-function pplLoad() {
-  PPL.rooms = Saved.json('gn-rooms', []);
-  PPL.off = Saved.json('gn-off', {});
-  PPL.pkey = Saved.get('gn-person') || null;
+function loadPeople() {
+  peopleStore.rooms = Saved.json('gn-rooms', []);
+  peopleStore.off = Saved.json('gn-off', {});
+  peopleStore.pkey = Saved.get('gn-person') || null;
 }
-function pplSave() {
-  Saved.set('gn-rooms', JSON.stringify(PPL.rooms));
-  if (PPL.pkey) Saved.set('gn-person', PPL.pkey);
+function savePeople() {
+  Saved.set('gn-rooms', JSON.stringify(peopleStore.rooms));
+  if (peopleStore.pkey) Saved.set('gn-person', peopleStore.pkey);
 }
-function pplAddRoom(k, seat, extra) {
-  let room = PPL.rooms.find(room => room.k === k);
+function addPeopleRoom(k, seat, extra) {
+  let room = peopleStore.rooms.find(room => room.k === k);
   if (!room) {
     room = { k, seat: seat || null };
-    PPL.rooms.push(room);
+    peopleStore.rooms.push(room);
   } else if (seat) room.seat = seat;
   Object.assign(room, extra || {});
-  pplSave();
+  savePeople();
   return room;
 }
 const multi = () => !!window.firebaseTools && !practice && !!window.FAMILY_ROOM;
@@ -61,17 +61,17 @@ function docAnswer(db, path) {
 const orNoConnection = work =>
   Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error(NO_CONNECTION)), 9000))]);
 /* other rooms: a light listener each, so home can show every game with everyone */
-async function pplWatch() {
-  for (const room of PPL.rooms) {
-    if (room.k === window.FAMILY_ROOM || PPL.sum[room.k]) continue;
-    const state = (PPL.sum[room.k] = {
+async function watchPeople() {
+  for (const room of peopleStore.rooms) {
+    if (room.k === window.FAMILY_ROOM || peopleStore.sum[room.k]) continue;
+    const state = (peopleStore.sum[room.k] = {
       games: [],
       names: {},
       chars: null,
       ...KnownPlayers.load(room.k),
       seat: room.seat,
     });
-    const db = await fbDb(room.k);
+    const db = await roomDatabase(room.k);
     if (!db) continue;
     db.collection('games').onSnapshot(
       s => {
@@ -79,7 +79,7 @@ async function pplWatch() {
         state.games = s.docs
           .filter(doc => doc.exists)
           .map(doc => isArchived({ id: doc.id, ...doc.data(), _room: room.k }, state.seat || room.seat));
-        pplRender();
+        renderPeopleSoon();
       },
       () => {},
     );
@@ -95,7 +95,7 @@ async function pplWatch() {
             linkSame(room.k, d);
           }
           if (d.invite) state.invite = d.invite;
-          pplRender();
+          renderPeopleSoon();
         }
       },
       () => {},
@@ -106,24 +106,24 @@ async function pplWatch() {
         if (d) {
           state.chars = d;
           KnownPlayers.keep(room.k, { chars: d });
-          pplRender();
+          renderPeopleSoon();
         }
       },
       () => {},
     );
   }
 }
-let pplRT = 0;
-function pplRender() {
-  clearTimeout(pplRT);
-  pplRT = setTimeout(() => {
+let peopleRenderTimer = 0;
+function renderPeopleSoon() {
+  clearTimeout(peopleRenderTimer);
+  peopleRenderTimer = setTimeout(() => {
     if (route.screen === 'home') render();
   }, 120);
 }
 /* run fn as if this phone were in another room (names, seat and characters swap for a moment) */
 function withRoom(k, fn) {
   if (!k || k === window.FAMILY_ROOM) return fn();
-  const state = PPL.sum[k];
+  const state = peopleStore.sum[k];
   if (!state) return '';
   const keep = { names, me, chars: window.chars };
   try {
@@ -137,13 +137,13 @@ function withRoom(k, fn) {
     window.chars = keep.chars;
   }
 }
-function pplPeople() {
+function peopleList() {
   // one entry per room: who you play with there
   const out = [];
-  for (const room of PPL.rooms) {
-    if ((PPL.off || {})[room.k]) continue;
+  for (const room of peopleStore.rooms) {
+    if ((peopleStore.off || {})[room.k]) continue;
     const act = room.k === window.FAMILY_ROOM,
-      state = act ? { games, names, chars: window.chars, seat: me } : PPL.sum[room.k];
+      state = act ? { games, names, chars: window.chars, seat: me } : peopleStore.sum[room.k];
     if (!state) continue;
     const seat = act ? me : state.seat || room.seat;
     if (!seat) continue;
@@ -152,7 +152,11 @@ function pplPeople() {
     let turns = 0;
     withRoom(act ? null : room.k, () => {
       turns = gs.filter(
-        game => game.status !== 'done' && (mmv(game) || livev(game)) && !oldgOld(game) && !oldgIsHid(game),
+        game =>
+          game.status !== 'done' &&
+          (isMyMove(game) || isLiveGame(game)) &&
+          !isOlderGame(game) &&
+          !isOlderGameHidden(game),
       ).length;
     });
     out.push({
@@ -176,12 +180,12 @@ function pplPeople() {
       p.u ||
       p.act ||
       played(p) ||
-      now() - last(p) < OLDG_MS ||
+      now() - last(p) < OLDER_GAMES_MS ||
       out.filter(x => sameName(x.name, p.name)).sort(best)[0] === p,
   );
 }
 function roomSwitch(k, then) {
-  const room = PPL.rooms.find(room => room.k === k);
+  const room = peopleStore.rooms.find(room => room.k === k);
   if (!room) return;
   Visit.set('gn-active', k);
   if (room.seat) Saved.set('gn2-me', room.seat);
@@ -194,7 +198,7 @@ function roomSwitch(k, then) {
   document.body.appendChild(element);
   setTimeout(() => location.reload(), 60);
 }
-function pplThen() {
+function afterPeople() {
   let t = null;
   attempt(() => {
     t = JSON.parse(Visit.get('gn-then') || 'null');
@@ -211,7 +215,7 @@ function pplThen() {
   if (t.newk) {
     setTimeout(async () => {
       const k = t.newk;
-      if (NOSHEET.has(k) && G[k]) await G[k].start();
+      if (NO_SHEET_GAMES.has(k) && G[k]) await G[k].start();
       else openModal('new-' + k);
     }, 400);
   }
@@ -222,14 +226,14 @@ function pplThen() {
 }
 /* this phone's own name (its person record, else its first room) */
 async function openMyName() {
-  if (PPL.pkey) {
-    const d = await fbDb(PPL.pkey);
+  if (peopleStore.pkey) {
+    const d = await roomDatabase(peopleStore.pkey);
     const P = d && (await docOnce(d, 'meta/me'));
     if (P && P.name) return P.name;
   }
-  const room = PPL.rooms.find(room => room.seat);
+  const room = peopleStore.rooms.find(room => room.seat);
   if (!room) return '';
-  const d = await fbDb(room.k);
+  const d = await roomDatabase(room.k);
   const P = d && (await docOnce(d, 'meta/players'));
   return (P && P.names && P.names[room.seat]) || '';
 }
@@ -258,7 +262,7 @@ function openMergeQuestion(their, mine) {
 async function openPinSheet() {
   if (!multi() || !me) return;
   try {
-    const pk = await pplMine();
+    const pk = await myPeopleRecord();
     if (pk && location.hash !== '#p=' + pk)
       history.replaceState(null, '', location.pathname + location.search + '#p=' + pk);
   } catch (error) {
@@ -271,7 +275,7 @@ async function openMerge() {
   window.openSeatMerge = null;
   try {
     if (openSeatMerge.add.length) {
-      const db = await fbDb(openSeatMerge.into);
+      const db = await roomDatabase(openSeatMerge.into);
       const P = await docAnswer(db, 'meta/me');
       const rooms = ((P && P.rooms) || []).filter(x => !openSeatMerge.add.some(a => a.k === x.k));
       openSeatMerge.add.forEach(a => rooms.push(a));
@@ -283,7 +287,7 @@ async function openMerge() {
   const carry = openSeatMerge.carry;
   if (!carry) return;
   try {
-    const od = await fbDb(carry.from.k);
+    const od = await roomDatabase(carry.from.k);
     const ch = await docOnce(od, 'meta/chars'),
       pl = await docOnce(od, 'meta/players');
     const look = ch && ch[carry.from.seat],
@@ -292,7 +296,7 @@ async function openMerge() {
       let k = 'gn-carry-' + t.k;
       if (Saved.get(k)) continue;
       Saved.set(k, '1');
-      const nd = await fbDb(t.k);
+      const nd = await roomDatabase(t.k);
       if (!nd) continue;
       if (look) await nd.doc('meta/chars').update({ [t.seat]: look });
       if (nmv) await nd.doc('meta/players').update({ names: { [t.seat]: nmv } });

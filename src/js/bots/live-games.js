@@ -1,6 +1,6 @@
 /* bots, Cornhole, Tanks, and the live games that already had a practice computer (Ping Pong, Air Hockey, Snowball) */
 (() => {
-  const bots = VB.B,
+  const bots = botEngine.B,
     gauss = () => {
       let u = 0,
         v = 0;
@@ -8,7 +8,7 @@
       while (!v) v = Math.random();
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     };
-  const lvOf = () => {
+  const levelOfGame = () => {
     try {
       const g = cur();
       return (g && g.bot && g.bot.lvl) || 'med';
@@ -29,7 +29,7 @@
     for (let p = 0.3; p <= 1; p += 0.01) {
       let v = 0;
       for (let n = 0; n < 40; n++) {
-        const r = bagThrow(p, 0, tcvRng(1 + n * 7919));
+        const r = bagThrow(p, 0, seededRandom(1 + n * 7919));
         v += r.res === 'hole' ? 3 : r.res === 'board' ? 1 : 0;
       }
       if (v > bv) {
@@ -43,7 +43,7 @@
     think: 1700,
     noCands: true,
     wait: game => {
-      const state = TCV.S;
+      const state = turnCanvas.S;
       return !!(state && state.play);
     },
     pick(game, choices, level) {
@@ -54,7 +54,7 @@
         fn: async game => {
           if (game.status !== 'active' || game.turn !== me) return;
           const seed = Date.now() % 2147483646,
-            r0 = bagThrow(pow, aim, tcvRng(seed)),
+            r0 = bagThrow(pow, aim, seededRandom(seed)),
             time = Date.now(),
             ph = bagFlight(r0, game.bags, time),
             r = ph.r;
@@ -80,7 +80,7 @@
 
   /* Tanks: tries angles and powers with the real shell flight (wind included), picks the one that lands nearest your tank,
    then adds aim wobble that shrinks each shot as it "finds the range" (Hard tightens fastest) */
-  const tkPlan = (game, level, memo) => {
+  const tankPlan = (game, level, memo) => {
     const opponent = other(me),
       M = tankMap(game),
       tx = M.X[opponent],
@@ -125,11 +125,11 @@
     think: 1800,
     noCands: true,
     wait: game => {
-      const state = TCV.S;
+      const state = turnCanvas.S;
       return !!(state && (state.play || state.firing));
     },
     pick(game, choices, level, memo) {
-      const s = tkPlan(game, level, memo);
+      const s = tankPlan(game, level, memo);
       return {
         fn: async game => {
           if (game.status !== 'active' || game.turn !== me) return;
@@ -141,14 +141,14 @@
   };
 
   /* live games: in a bot game the game's own computer player takes the other paddle / mallet / kids. Level sets its speed. */
-  bots.tanks.plan = tkPlan;
+  bots.tanks.plan = tankPlan;
   bots.tanks.fire = tankFire;
   bots.pong = { noCands: true, pick: () => null };
   bots.hockey = { noCands: true, pick: () => null };
   bots.bb = { lv: false, noCands: true, pick: () => null };
   around(pongBot, (next, dt) => {
-    const L = lvOf(),
-      state = PONG_S,
+    const L = levelOfGame(),
+      state = pingPongState,
       ball = state.ball;
     if (L === 'med') return next(dt);
     const sp = L === 'easy' ? 2.5 : 7.5,
@@ -159,10 +159,10 @@
     }
     const goal = ball ? ball.x + state.bj : 50;
     state.otx += (goal - state.otx) * Math.min(1, dt * sp);
-    state.otx = Math.max(PP.PW / 2, Math.min(PP.W - PP.PW / 2, state.otx));
+    state.otx = Math.max(PING_PONG.PW / 2, Math.min(PING_PONG.W - PING_PONG.PW / 2, state.otx));
   });
   around(ahBot, (next, dt) => {
-    const L = lvOf();
+    const L = levelOfGame();
     return next(dt * (L === 'easy' ? 0.62 : L === 'hard' ? 1.3 : 1));
   });
 })();

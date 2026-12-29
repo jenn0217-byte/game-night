@@ -1,8 +1,8 @@
 /* Bowling: the balls */
-let BWBALL = {};
+let bowlingBallSprites = {};
 function bowlBallSprite(col0, refl) {
   const key = col0 + (refl ? 'r' : '');
-  if (BWBALL[key]) return BWBALL[key];
+  if (bowlingBallSprites[key]) return bowlingBallSprites[key];
   const size = 144,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -29,10 +29,10 @@ function bowlBallSprite(col0, refl) {
         ctx.scale(1, -1);
         ctx.drawImage(canvas, 0, 0);
       }
-      BWBALL[key] = cv2;
+      bowlingBallSprites[key] = cv2;
       return cv2;
     }
-    BWBALL[key] = canvas;
+    bowlingBallSprites[key] = canvas;
     return canvas;
   }
   const [col, dz] = String(col0).split('|');
@@ -82,16 +82,16 @@ function bowlBallSprite(col0, refl) {
       ctx.scale(1, -1);
       ctx.drawImage(canvas, 0, 0);
     }
-    BWBALL[key] = cv2;
+    bowlingBallSprites[key] = cv2;
     return cv2;
   }
-  BWBALL[key] = canvas;
+  bowlingBallSprites[key] = canvas;
   return canvas;
 }
 /* shop ball designs, always in the bowler's colour so you can tell whose ball it is */
 function bowlDesign(ctx, dz, col, x, y, r, size) {
   let k = 7;
-  const rnd = () => {
+  const randomInt = () => {
     k = (k * 16807) % 2147483647;
     return k / 2147483647;
   };
@@ -112,14 +112,14 @@ function bowlDesign(ctx, dz, col, x, y, r, size) {
     for (let i = 0; i < 40; i++) {
       ctx.fillStyle = i % 5 ? '#fff' : '#FFE27A';
       ctx.beginPath();
-      ctx.arc(rnd() * size, rnd() * size, 0.6 + rnd() * 1.8, 0, 7);
+      ctx.arc(randomInt() * size, randomInt() * size, 0.6 + randomInt() * 1.8, 0, 7);
       ctx.fill();
     }
   } else if (dz === 'disco') {
     const s = size / 9;
     for (let i = 0; i < 9; i++)
       for (let j = 0; j < 9; j++) {
-        const v = rnd();
+        const v = randomInt();
         ctx.fillStyle = v < 0.25 ? '#fff' : v < 0.6 ? col : v < 0.85 ? '#C9CED8' : '#8A90A6';
         ctx.fillRect(i * s + 0.8, j * s + 0.8, s - 1.6, s - 1.6);
       }
@@ -183,7 +183,7 @@ function bowlDesign(ctx, dz, col, x, y, r, size) {
     ctx.globalAlpha = 1;
   }
 }
-function bowlBallS(ctx, x, y, ballRadius, col, rot) {
+function drawBowlBall(ctx, x, y, ballRadius, col, rot) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot || 0);
@@ -195,7 +195,7 @@ function bowlBallS(ctx, x, y, ballRadius, col, rot) {
   ctx.fill();
   ctx.restore();
 }
-const bwVH = () => {
+const bowlingViewHeight = () => {
   let height = window.innerHeight || 0;
   attempt(() => {
     if (window.visualViewport && visualViewport.height)
@@ -217,7 +217,7 @@ function bowlFit(game) {
     (parseFloat(getComputedStyle(wrap).paddingBottom) || 0) +
     (parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0);
   if (stage) stage.style.marginBottom = -pad + 'px';
-  const avail = bwVH() - host.getBoundingClientRect().top,
+  const avail = bowlingViewHeight() - host.getBoundingClientRect().top,
     H = Math.max(110, Math.min(230, Math.floor((avail / width) * 100 * 4) / 4));
   const element = document.querySelector('.bwmenu'),
     s = width / 100;
@@ -230,23 +230,24 @@ function bowlFit(game) {
   }
   if (Math.abs(H - spec.H) > 0.3) {
     spec.H = H;
-    BW.H = H;
+    bowlingLane.H = H;
     host.style.aspectRatio = `100 / ${H}`;
-    if (CV.cur) {
-      CV.cur.st.bg = null;
-      cvMount(game, spec);
+    if (canvasGame.cur) {
+      canvasGame.cur.st.bg = null;
+      mountCanvas(game, spec);
     }
   }
 }
 /* system font */
-const bwFont = px => `800 ${px}px -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
-function bwBoxText(ctx, txt, cx, cy, w, maxW, col) {
+const bowlingFont = px =>
+  `800 ${px}px -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
+function bowlingBoxText(ctx, txt, cx, cy, w, maxW, col) {
   let f = 3.7;
-  ctx.font = bwFont(f);
+  ctx.font = bowlingFont(f);
   const width = ctx.measureText(txt).width;
   if (width > maxW) {
     f *= maxW / width;
-    ctx.font = bwFont(f);
+    ctx.font = bowlingFont(f);
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

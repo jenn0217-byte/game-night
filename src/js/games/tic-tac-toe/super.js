@@ -1,6 +1,6 @@
 /* SUPER TIC TAC TOE (nine little boards; where you play sends them) */
-const UT_W = width => {
-  for (const l of TTT_L)
+const superWinner = width => {
+  for (const l of TIC_TAC_TOE_LINES)
     if (width[l[0]] !== '.' && width[l[0]] !== 'T' && width[l[0]] === width[l[1]] && width[l[1]] === width[l[2]])
       return l;
   return null;
@@ -28,13 +28,13 @@ G.uttt = {
   view(game) {
     const can = game.status === 'active' && game.turn === me,
       opp = other(me),
-      myM = game.x === me ? 'X' : 'O',
-      opM = myM === 'X' ? 'O' : 'X',
+      myMark = game.x === me ? 'X' : 'O',
+      opponentMark = myMark === 'X' ? 'O' : 'X',
       allowed = can ? utAllowed(game) : utAllowed(game);
     const seen = ui.g.utSeen && ui.g.utSeen.id === game.id ? ui.g.utSeen.b : null;
     ui.g.utSeen = { id: game.id, b: game.b };
     const fresh = i => seen != null && seen[i] === '.' && game.b[i] !== '.';
-    const big = UT_W(game.W) || [],
+    const big = superWinner(game.W) || [],
       own = c => (c === 'X' ? game.x : other(game.x));
     /* geometry: 300x300, boards 96 wide with 6 gaps */
     const bx = k => 3 + (k % 3) * 99,
@@ -102,9 +102,9 @@ G.uttt = {
           : game.winner === me
             ? '<span class="tcap win">You won!</span>'
             : `<span class="tcap lose">${esc(nameOf(game.winner))} won!</span>`;
-    else if (can) cap = `<span class="tcap go">Your turn · ${myM}</span>`;
+    else if (can) cap = `<span class="tcap go">Your turn · ${myMark}</span>`;
     else cap = `<span class="tcap">Waiting for ${esc(nameOf(opp))}...</span>`;
-    const where = k => TTT_SPOT[k];
+    const where = k => TIC_TAC_TOE_SPOT[k];
     const note =
       game.status === 'done'
         ? ''
@@ -120,14 +120,14 @@ G.uttt = {
     const won = p => [...game.W].filter(c => c === (game.x === p ? 'X' : 'O')).length;
     const foot =
       game.status === 'done'
-        ? `<div class="tfoot">${wgAgain(game, `<button class="btn" data-act="uttt-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
+        ? `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="uttt-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : '';
     return `${head('Super Tic Tac Toe')}<div class="tsc utsc chalk">
-      <div class="thud">${tttAv(me, 'You', myM, can, tttPips(me, Math.min(3, won(me))))}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), opM, game.status === 'active' && game.turn === opp, tttPips(opp, Math.min(3, won(opp))))}</div>
+      <div class="thud">${ticTacToePlayerBadge(me, 'You', myMark, can, ticTacToePips(me, Math.min(3, won(me))))}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), opponentMark, game.status === 'active' && game.turn === opp, ticTacToePips(opp, Math.min(3, won(opp))))}</div>
       <div class="tbw"><div class="tbd utbd"><svg class="tsv" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${svg}</g></svg><div class="utcells">${cells.join('')}</div></div></div>${foot}</div>`;
   },
   after(game) {
-    wgRmToast(game);
+    showRematchToast(game);
     const element = document.querySelector('#view .tsc');
     if (!element) return;
     const viewport = window.visualViewport,
@@ -147,7 +147,7 @@ G.uttt = {
     if (a === 'uttt-start') return this.start();
     if (!game) return;
     if (a === 'uttt-again') {
-      await wgRematch(game, () =>
+      await startRematch(game, () =>
         create(
           base('uttt', {
             b: '.'.repeat(81),
@@ -170,11 +170,11 @@ G.uttt = {
         b = game.b.slice(0, i) + ch + game.b.slice(i + 1);
       let width = game.W;
       const sm = utSmall(b, k);
-      if (TTT_L.some(l => sm[l[0]] === ch && sm[l[1]] === ch && sm[l[2]] === ch))
+      if (TIC_TAC_TOE_LINES.some(l => sm[l[0]] === ch && sm[l[1]] === ch && sm[l[2]] === ch))
         width = width.slice(0, k) + ch + width.slice(k + 1);
       else if (!sm.includes('.')) width = width.slice(0, k) + 'T' + width.slice(k + 1);
       const patch = { b, W: width, last: i, next: c };
-      if (UT_W(width)) {
+      if (superWinner(width)) {
         patch.status = 'done';
         patch.winner = me;
       } else if (!width.includes('.')) {

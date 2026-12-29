@@ -5,14 +5,14 @@
 window.GNXD =
   window.GNXD ||
   function (element, spotsFn) {
-    const SP0 = [
+    const LEAVE_SPOTS = [
       { l: 10, t: 10 },
       { l: 10, t: 64 },
       { r: 10, t: 10 },
       { l: 10, b: 72 },
       { r: 10, b: 72 },
     ];
-    const TXT =
+    const TEXT_TAGS =
       /^(IMG|SVG|svg|BUTTON|INPUT|A|LABEL|B|I|SPAN|SMALL|P|H1|H2|H3|H4|STRONG|EM|path|circle|rect|text|use|g)$/;
     function faint(element, defaultView) {
       for (let e = element; e && e.nodeType === 1; e = e.parentElement) {
@@ -38,7 +38,7 @@ window.GNXD =
           return false;
         }
         if (/^(CANVAS|HTML|BODY|VIDEO)$/.test(element.tagName)) return false;
-        if (TXT.test(element.tagName)) return true;
+        if (TEXT_TAGS.test(element.tagName)) return true;
         for (const node of element.childNodes) if (node.nodeType === 3 && node.textContent.trim()) return true;
         const style = defaultView.getComputedStyle(element),
           rect = element.getBoundingClientRect();
@@ -73,7 +73,7 @@ window.GNXD =
         if (hit(document, x0 + fx * z, y0 + fy * z, 0)) return true;
       return false;
     }
-    let startPage = SP0;
+    let startPage = LEAVE_SPOTS;
     const key = sp => JSON.stringify(sp);
     function spots() {
       try {
@@ -82,7 +82,7 @@ window.GNXD =
       } catch (error) {
         report(error);
       }
-      return SP0;
+      return LEAVE_SPOTS;
     }
     function put(sp) {
       element.style.left = sp.l != null ? `calc(${sp.l}px + env(safe-area-inset-left,0px))` : 'auto';

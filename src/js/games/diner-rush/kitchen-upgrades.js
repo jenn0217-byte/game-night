@@ -1,14 +1,14 @@
 /* Diner Rush: saved progress, equipment and what each upgrade does */
-const K13 = 'gn-diner-prog',
-  BAK = 'gn-diner-prog-bak';
+const DINER_KEY = 'gn-diner-prog',
+  DINER_BACKUP_KEY = 'gn-diner-prog-bak';
 /* online copy of your progress, so a lost or wiped phone never loses it */
-let pushT = 0;
-const dnPush = P => {
+let pushTimer = 0;
+const pushDinerProgress = P => {
   try {
     if (typeof store === 'undefined' || !store.db || !me || (typeof practice !== 'undefined' && practice)) return;
     const c = JSON.parse(JSON.stringify(P));
-    clearTimeout(pushT);
-    pushT = setTimeout(() => {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => {
       store.db
         .doc('meta/diner')
         .set({ [me]: c }, { merge: true })
@@ -19,7 +19,7 @@ const dnPush = P => {
   }
 };
 let pulled = 0;
-const dnPull = () => {
+const pullDinerProgress = () => {
   if (pulled) return;
   try {
     if (typeof store === 'undefined' || !store.db || !me || (typeof practice !== 'undefined' && practice)) return;
@@ -31,9 +31,9 @@ const dnPull = () => {
         const d = s && s.exists ? s.data() : null,
           R = d && d[me];
         if (!R || typeof R !== 'object') return;
-        const L = dnProg();
+        const L = dinerProgress();
         if (!Object.keys(L).length || (R.at || 0) > (L.at || 0) + 2000) {
-          Saved.set(K13, JSON.stringify(R));
+          Saved.set(DINER_KEY, JSON.stringify(R));
           attempt(() => render());
         }
       })
@@ -52,12 +52,12 @@ attempt(() => {
     const getItem = model.getItem,
       setItem = model.setItem;
     model.setItem = function (k, v) {
-      if (k === K13 && this === window.localStorage) {
+      if (k === DINER_KEY && this === window.localStorage) {
         attempt(() => {
-          const o = getItem.call(this, K13);
+          const o = getItem.call(this, DINER_KEY);
           if (o) {
             JSON.parse(o);
-            setItem.call(this, BAK, o);
+            setItem.call(this, DINER_BACKUP_KEY, o);
           }
         });
         attempt(() => {
@@ -66,7 +66,7 @@ attempt(() => {
             P.v = 2;
             P.at = Date.now();
             v = JSON.stringify(P);
-            dnPush(P);
+            pushDinerProgress(P);
           }
         });
       }
@@ -74,14 +74,14 @@ attempt(() => {
     };
     model.getItem = function (k) {
       const v = getItem.call(this, k);
-      if (k === K13 && this === window.localStorage) {
+      if (k === DINER_KEY && this === window.localStorage) {
         let ok = false;
         attempt(() => {
           const P = JSON.parse(v);
           ok = !!P && typeof P === 'object';
         });
         if (!ok) {
-          const b = getItem.call(this, BAK);
+          const b = getItem.call(this, DINER_BACKUP_KEY);
           if (b) return b;
         }
       }
@@ -91,7 +91,7 @@ attempt(() => {
 });
 
 /* six more upgrades (tips), 2 levels each */
-Object.assign(UPD, {
+Object.assign(SERVER_UPGRADES, {
   pad: ['Order pad', 'Guests choose 15% faster per level', 2, 'Waitress'],
   serve: ['Friendly smile', 'Waiting tables 10% calmer per level, more hearts', 2, 'Waitress'],
   clear: ['Bus tub', 'Carry one more dirty plate per level', 2, 'Waitress'],
@@ -109,31 +109,32 @@ window.DINER_UPGRADES = {
 };
 UPS.length = 0;
 ['Waitress', 'Kitchen', 'Guests'].forEach(gp =>
-  Object.keys(UPD).forEach(k => {
-    if (UPD[k][3] === gp) UPS.push([k, UPD[k][0], UPD[k][1], UPD[k][2]]);
+  Object.keys(SERVER_UPGRADES).forEach(k => {
+    if (SERVER_UPGRADES[k][3] === gp)
+      UPS.push([k, SERVER_UPGRADES[k][0], SERVER_UPGRADES[k][1], SERVER_UPGRADES[k][2]]);
   }),
 );
-UPICO.pad = svg(
+UPGRADE_ICONS.pad = svg(
   `<rect x="6" y="3" width="12" height="18" rx="2" fill="#fff" ${sk}/><path d="M9 8h6M9 12h6M9 16h4" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round"/>`,
 );
-UPICO.serve = svg(
+UPGRADE_ICONS.serve = svg(
   `<circle cx="12" cy="12" r="9" fill="#FFE14A" ${sk}/><circle cx="9" cy="10" r="1.2" fill="#2A2035"/><circle cx="15" cy="10" r="1.2" fill="#2A2035"/><path d="M8 14c2 3 6 3 8 0" fill="none" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round"/>`,
 );
-UPICO.clear = svg(
+UPGRADE_ICONS.clear = svg(
   `<path d="M3 9h18l-2 10H5z" fill="#9BD8FF" ${sk}/><ellipse cx="12" cy="9" rx="7" ry="2" fill="#fff" ${sk}/>`,
 );
-UPICO.station = svg(
+UPGRADE_ICONS.station = svg(
   `<path d="M7 11a4 4 0 113-6 4 4 0 117 3 3 3 0 01-2 5H8a3 3 0 01-1-2z" fill="#fff" ${sk}/><rect x="8" y="13" width="9" height="7" rx="1" fill="#fff" ${sk}/>`,
 );
-UPICO.tables = svg(
+UPGRADE_ICONS.tables = svg(
   `<rect x="3" y="8" width="18" height="4" rx="1.5" fill="#C98A4B" ${sk}/><path d="M6 12v8M18 12v8" ${sk}/>`,
 );
-UPICO.equip = svg(
+UPGRADE_ICONS.equip = svg(
   `<circle cx="12" cy="13" r="8" fill="#fff" ${sk}/><path d="M12 8v5l3 2" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M10 3h4" ${sk}/>`,
 );
 
 /* restaurant equipment, bought with stars */
-const EQ = [
+const EQUIPMENT_ITEMS = [
     [
       ['grill', 'Double burger grill', 'Food cooks 10% faster', 'cook'],
       ['soda', 'Faster soda fountain', 'Podium and coffee 10% quicker', 'equip'],
@@ -160,7 +161,7 @@ const EQ = [
       ['espr', 'Espresso machine', 'Podium and coffee 10% quicker', 'equip'],
     ],
   ],
-  EQC = [4, 6, 8];
+  EQUIPMENT_COSTS = [4, 6, 8];
 const earned = (progress, m) => Object.values((progress[m] || {}).s || {}).reduce((a, b) => a + (+b || 0), 0);
 const allStars = progress => earned(progress, 'solo') + earned(progress, 'co');
 const wallet = progress => Math.max(0, allStars(progress) + (progress.sb || 0) - (progress.ssp || 0));
@@ -195,7 +196,7 @@ const g13 = progress => {
   return false;
 };
 /* new kinds of guests, opened by your total stars (solo shifts) */
-const CT = [
+const CUSTOMER_KINDS = [
   ['exec', 10, 'EXECUTIVE', '#1F4FA8', 'In a hurry, but tips double'],
   ['gen', 20, 'BIG TIPPER', '#1F8A3B', 'Keep them happy for a huge tip'],
   ['spec', 35, 'SPECIAL ORDER', '#D97F08', 'Their food takes longer, tips double'],
@@ -203,7 +204,7 @@ const CT = [
 ];
 
 /* each restaurant's own twist in its later levels (levels 6-10) */
-const MECH = [
+const DINER_LESSONS = [
   [
     'shake',
     'Milkshakes!',
@@ -223,7 +224,7 @@ const MECH = [
   ['spot', 'Spotlight!', 'Collect the check from the table in the spotlight for almost double tips'],
 ];
 attempt(() =>
-  MECH.forEach((m, r) => {
+  DINER_LESSONS.forEach((m, r) => {
     const n = r * 10 + 5;
     NEWS[n] = (NEWS[n] ? NEWS[n] + ' ' : '') + m[1] + ' ' + m[2] + '.';
   }),
@@ -234,7 +235,7 @@ window.dinerTick = (state, layout, dt) => {
     if (!m || state.phase === 'intro') return;
     if (!state.mi && state.t > 0.3) {
       state.mi = 1;
-      const d = MECH.find(x => x[0] === m);
+      const d = DINER_LESSONS.find(x => x[0] === m);
       dnPop(state, 'NEW HERE: ' + d[1].toUpperCase(), layout.W / 2, 34, '#FFE14A', true);
       playEffect('chime');
     }
@@ -397,7 +398,7 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
 const has = (state, e) => !!(state && state.eqs && state.eqs.includes(e));
 window.dinerBonus = (state, kind, x) => {
   try {
-    const upgrade = k => lvOf(state, k);
+    const upgrade = k => upgradeLevel(state, k);
     let factor = 1;
     if (kind === 'menu') return 1 + 0.15 * upgrade('pad');
     if (kind === 'eat') return (1 + 0.1 * upgrade('tables')) * (has(state, 'eat') ? 1.1 : 1);
@@ -453,7 +454,7 @@ window.dinerBonus = (state, kind, x) => {
   }
 };
 window.dinerServeBonus = (state, T) => {
-  let h = 0.4 * lvOf(state, 'serve');
+  let h = 0.4 * upgradeLevel(state, 'serve');
   attempt(() => {
     if (state.mech === 'hot' && T && T.c && T.hotT != null && state.t - T.hotT < 8) {
       T.c.hot = 1;
@@ -509,12 +510,12 @@ window.dinerGuestExtras = (state, game) => {
     if (!state.seen13) state.seen13 = {};
     if (!state.seen13[k]) {
       state.seen13[k] = 1;
-      const progress = dnProg();
+      const progress = dinerProgress();
       progress.cseen = progress.cseen || {};
       if (!progress.cseen[k]) {
         progress.cseen[k] = 1;
         save(progress);
-        const d = CT.find(x => x[0] === k),
+        const d = CUSTOMER_KINDS.find(x => x[0] === k),
           layout = D.lay(state);
         dnPop(state, 'NEW GUEST: ' + d[2] + '!', layout.W / 2, 36, d[3], true);
         setTimeout(() => {
@@ -533,7 +534,7 @@ D.init = function (state, seed, dn0) {
   D.initStyles(state, seed, dn0);
   try {
     const dinerGame = dn0 || (ARS && ARS.dn) || null;
-    state.mech = dinerGame && state.cfg && state.cfg.k >= 5 ? (MECH[state.cfg.r] || [''])[0] : '';
+    state.mech = dinerGame && state.cfg && state.cfg.k >= 5 ? (DINER_LESSONS[state.cfg.r] || [''])[0] : '';
     state.tor = 14;
     state.torOut = 0;
     state.spot = null;
@@ -543,15 +544,15 @@ D.init = function (state, seed, dn0) {
     state.ct = [];
     state.ease = 0;
     state.bg = 0;
-    window.dinerClearLevel = lvOf(state, 'clear');
+    window.dinerClearLevel = upgradeLevel(state, 'clear');
     if (!dinerGame) return;
-    const progress = dnProg(),
+    const progress = dinerProgress(),
       r = (state.cfg && state.cfg.r) || 0,
       own = (progress.eq || {})[r] || {};
-    state.eqs = (EQ[r] || []).filter(e => own[e[0]]).map(e => e[3]);
+    state.eqs = (EQUIPMENT_ITEMS[r] || []).filter(e => own[e[0]]).map(e => e[3]);
     if (dinerGame.mode === 'solo' && !state.cfg.co) {
       const tot = allStars(progress);
-      state.ct = CT.filter(c => tot >= c[1]).map(c => c[0]);
+      state.ct = CUSTOMER_KINDS.filter(c => tot >= c[1]).map(c => c[0]);
       const e = ((progress.ad || {})[r] || {}).e || 0;
       if (e > 0) {
         state.cfg.rate *= 1 - e;

@@ -1,6 +1,6 @@
 /* Retro Soccer: the season, the cup and the records */
-const SVS = LSJ('gn-rs-season', () => null);
-const SVnew = () => {
+const seasonStore = LSJ('gn-rs-season', () => null);
+const newCupSeason = () => {
   const kit = KITK.get().k,
     ts = [{ name: nameOf(me) === 'Jen' || !nameOf(me) ? 'Tampa Bay' : nameOf(me) + ' FC', kit, str: 3 }].concat(
       TEAMS.map(a => ({ name: a[0], kit: a[1] === kit ? (kit + 2) % KITS.length : a[1], str: a[2] })),
@@ -32,7 +32,7 @@ const tbl = season =>
   season.tab
     .map((r, i) => Object.assign({ i, pts: r.w * 3 + r.d, gd: r.gf - r.ga }, r))
     .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
-const simG = (a, b, random) => {
+const simulateGame = (a, b, random) => {
   const g = s => {
     let n = 0;
     const lam = 1.15 + 0.28 * s;
@@ -41,14 +41,14 @@ const simG = (a, b, random) => {
   };
   return [g(a.str - b.str), g(b.str - a.str)];
 };
-function SVafter(season, my, op) {
+function afterCupGame(season, my, op) {
   const pr = season.wk[season.w],
     mine = pr.find(p => p[0] === 0 || p[1] === 0);
   pr.forEach(p => {
     let a, b;
     if (p === mine) {
       [a, b] = p[0] === 0 ? [my, op] : [op, my];
-    } else [a, b] = simG(season.ts[p[0]], season.ts[p[1]], Math.random);
+    } else [a, b] = simulateGame(season.ts[p[0]], season.ts[p[1]], Math.random);
     const A = season.tab[p[0]],
       B = season.tab[p[1]];
     A.p++;
@@ -79,21 +79,21 @@ function SVafter(season, my, op) {
     } else season.champ = 0;
   }
 }
-function SVcup(season, my, op, pw) {
+function saveCupGame(season, my, op, pw) {
   season.last = { my, op, vs: season.ts[season.cup.op].name, cup: 1 };
   season.champ = pw === 0 ? 1 : 0;
   season.cup = null;
 }
-const RSUI = { pick: null };
-const kitSw = (cur, act) =>
+const soccerUi = { pick: null };
+const kitSwatches = (cur, act) =>
   `<div class="qbsw">${KITS.map((k, i) => `<button class="${i === cur ? 'on' : ''}" style="background:linear-gradient(90deg,${k[0]} 60%,${k[1]} 60%)" data-act="${act}" data-k="${i}" aria-label="Kit ${i + 1}"></button>`).join('')}</div>`;
-const wxChips = () =>
-  `<div class="qbsw" style="gap:6px">${['random', 'clear', 'rain', 'snow', 'night'].map(w => `<button class="${WXK.get().w === w ? 'on' : ''}" style="width:auto;height:auto;border-radius:12px;padding:5px 9px;font:800 .72rem var(--body);background:#fff" data-act="soccer-wx" data-w="${w}">${{ random: '🎲', clear: '☀️', rain: '🌧️', snow: '❄️', night: '🌙' }[w]} ${w}</button>`).join('')}</div>`;
+const weatherChips = () =>
+  `<div class="qbsw" style="gap:6px">${['random', 'clear', 'rain', 'snow', 'night'].map(w => `<button class="${weatherChoice.get().w === w ? 'on' : ''}" style="width:auto;height:auto;border-radius:12px;padding:5px 9px;font:800 .72rem var(--body);background:#fff" data-act="soccer-wx" data-w="${w}">${{ random: '🎲', clear: '☀️', rain: '🌧️', snow: '❄️', night: '🌙' }[w]} ${w}</button>`).join('')}</div>`;
 function seasonHTML() {
-  let season = SVS.get();
+  let season = seasonStore.get();
   if (!season) {
-    season = SVnew();
-    SVS.set(season);
+    season = newCupSeason();
+    seasonStore.set(season);
   }
   const t = tbl(season),
     me0 = season.ts[0];
@@ -110,7 +110,7 @@ function seasonHTML() {
   } else
     h += `<div class="qbbox"><small>Season over</small>${season.champ ? `<img src="${RSART.trophy}" alt="" style="width:72px;height:84px;image-rendering:pixelated;border-radius:10px;align-self:center">` : ''}<b>${season.champ ? 'Cup winners!' : season.pos <= 2 ? 'Lost the final' : `Finished ${season.pos}${['st', 'nd', 'rd'][season.pos - 1] || 'th'}`}</b><span>${season.lg ? 'League champions too.' : `League: ${season.pos}${['st', 'nd', 'rd'][season.pos - 1] || 'th'}`}</span><button class="btn arcplay" data-act="soccer-snext">▶ Next season</button></div>`;
   h += `<div class="qbbox"><small>Table</small><div style="font:700 .78rem var(--body);display:grid;grid-template-columns:1.4em 1fr 2em 2.4em 2.2em;gap:2px 6px">${t.map((r, i) => `<span>${i + 1}</span><span style="${r.i === 0 ? 'color:#1E2233;font-weight:900' : ''}">${esc(season.ts[r.i].name)}</span><span>${r.p}</span><span>${r.gd > 0 ? '+' : ''}${r.gd}</span><b style="font-size:.85rem">${r.pts}</b>`).join('')}</div></div>`;
-  h += `<div class="qbbox"><small>Weather</small>${wxChips()}<small style="margin-top:6px">Your kit</small>${kitSw(season.ts[0].kit, 'soccer-skit')}</div><button class="btn ghost" data-act="soccer-back">← Back</button></div>`;
+  h += `<div class="qbbox"><small>Weather</small>${weatherChips()}<small style="margin-top:6px">Your kit</small>${kitSwatches(season.ts[0].kit, 'soccer-skit')}</div><button class="btn ghost" data-act="soccer-back">← Back</button></div>`;
   return h;
 }
 function recLine() {

@@ -1,10 +1,10 @@
-function sfKidArt(ctx, col, pose, back) {
-  sfKidArt0(ctx, col, pose, back);
+function snowballKidArt(ctx, col, pose, back) {
+  snowballKidArt0(ctx, col, pose, back);
   if (pose === 'dn') return;
-  const light = sfShade(col, 0.5),
-    middle = sfShade(col, -0.15),
-    dark = sfShade(col, -0.6),
-    st = sfShade(col, -0.25),
+  const light = snowballShade(col, 0.5),
+    middle = snowballShade(col, -0.15),
+    dark = snowballShade(col, -0.6),
+    st = snowballShade(col, -0.25),
     walk = pose === 'w1' ? 1 : pose === 'w2' ? -1 : 0,
     bob = walk ? -0.6 : 0,
     lean = pose === 'hit' ? 0.22 : 0,
@@ -173,8 +173,8 @@ function sfKidArt(ctx, col, pose, back) {
   }
   ctx.restore();
 }
-function sfFortSpriteOld(fort, cx, cy) {
-  const canvas = sfFortSprite0(fort, cx, cy);
+function snowballFortDrawn(fort, cx, cy) {
+  const canvas = snowballFortSprite0(fort, cx, cy);
   if (canvas._d) return canvas;
   canvas._d = 1;
   const state = SnowballState,
@@ -210,21 +210,21 @@ function sfFortSpriteOld(fort, cx, cy) {
   }
   return canvas;
 }
-function sfBg() {
-  const canvas = sfBg0();
+function snowballBackground() {
+  const canvas = snowballBackgroundBase();
   if (canvas._d) return canvas;
   canvas._d = 1;
   const state = SnowballState,
     ctx = canvas.getContext('2d');
-  sfLand(ctx, state.sc, state.ox, state.oy);
+  snowballLand(ctx, state.sc, state.ox, state.oy);
   ctx.lineCap = 'round';
-  const mid = (x, y) => Math.abs(x / SF.W + y / SF.H - 1);
+  const mid = (x, y) => Math.abs(x / SNOWBALL_FIELD.W + y / SNOWBALL_FIELD.H - 1);
   // little mounds
   for (let i = 0; i < 26; i++) {
-    const x = 6 + sfRand(i + 11e4) * 148,
-      y = 8 + sfRand(i + 12e4) * 78,
-      w = 1.4 + sfRand(i + 13e4) * 1.6;
-    if (mid(x, y) < 0.1 || sfInFort(x, y, 9)) continue;
+    const x = 6 + snowballRandom(i + 11e4) * 148,
+      y = 8 + snowballRandom(i + 12e4) * 78,
+      w = 1.4 + snowballRandom(i + 13e4) * 1.6;
+    if (mid(x, y) < 0.1 || snowballInFort(x, y, 9)) continue;
     ctx.fillStyle = 'rgba(132,165,210,.24)';
     ctx.beginPath();
     ctx.ellipse(x + 0.5, y + 0.38, w * 1.1, w * 0.3, 0, 0, 7);
@@ -330,15 +330,15 @@ function sfBg() {
   ctx.restore();
   // dry grass poking through
   for (let i = 0; i < 54; i++) {
-    const x = 4 + sfRand(i + 21e4) * 152,
-      y = 7 + sfRand(i + 22e4) * 80;
-    if (mid(x, y) < 0.1 || sfInFort(x, y, 7)) continue;
-    ctx.strokeStyle = sfRand(i + 23e4) < 0.5 ? 'rgba(140,118,70,.75)' : 'rgba(96,120,78,.7)';
+    const x = 4 + snowballRandom(i + 21e4) * 152,
+      y = 7 + snowballRandom(i + 22e4) * 80;
+    if (mid(x, y) < 0.1 || snowballInFort(x, y, 7)) continue;
+    ctx.strokeStyle = snowballRandom(i + 23e4) < 0.5 ? 'rgba(140,118,70,.75)' : 'rgba(96,120,78,.7)';
     ctx.lineWidth = 0.17;
     [-0.5, -0.12, 0.3, 0.62].forEach((a, j) => {
       ctx.beginPath();
       ctx.moveTo(x + j * 0.16, y);
-      ctx.lineTo(x + j * 0.16 + a * 1.1, y - 1 - sfRand(i + j) * 0.6);
+      ctx.lineTo(x + j * 0.16 + a * 1.1, y - 1 - snowballRandom(i + j) * 0.6);
       ctx.stroke();
     });
     ctx.fillStyle = '#FFFFFF';
@@ -367,7 +367,7 @@ function sfBg() {
   });
   return canvas;
 }
-SF_DECO.push(
+SNOWBALL_DECO.push(
   ['fence', 34, 6, 1],
   ['fence', 48, 6, 1],
   ['fence', 106, 5.6, 1],
@@ -390,9 +390,9 @@ SF_DECO.push(
   ['bush', 171, 60, 1],
   ['tree', 172, 27, 1],
 );
-function sfDecoOld(ctx, decoration) {
+function snowballDecoDrawn(ctx, decoration) {
   const k = decoration[0];
-  if (k === 'tree' || k === 'bush' || k === 'man') return sfDeco0(ctx, decoration);
+  if (k === 'tree' || k === 'bush' || k === 'man') return snowballDeco0(ctx, decoration);
   const x = decoration[1],
     y = decoration[2],
     s = decoration[3];
@@ -604,7 +604,7 @@ function sfDecoOld(ctx, decoration) {
       ctx.stroke();
     });
   } else if (k === 'flag') {
-    const col = sfCol(decoration[4]),
+    const col = snowballColor(decoration[4]),
       w = Math.sin(performance.now() / 330 + x) * 0.45;
     ctx.strokeStyle = '#6B4A2F';
     ctx.lineWidth = 0.42;
@@ -613,8 +613,8 @@ function sfDecoOld(ctx, decoration) {
     ctx.lineTo(0, -12.4);
     ctx.stroke();
     const gradient = ctx.createLinearGradient(0, 0, 5.6, 0);
-    gradient.addColorStop(0, sfShade(col, 0.15));
-    gradient.addColorStop(1, sfShade(col, -0.25));
+    gradient.addColorStop(0, snowballShade(col, 0.15));
+    gradient.addColorStop(1, snowballShade(col, -0.25));
     ctx.fillStyle = gradient;
     ctx.beginPath();
     ctx.moveTo(0, -12.2);
@@ -635,7 +635,7 @@ function sfDecoOld(ctx, decoration) {
   }
   ctx.restore();
 }
-const SF_KIDS = {
+const SNOWBALL_KIDS = {
   'f-stand': ['gi/d1b5d0bd679f7b.webp?v=1', 'gi/33a13945c315c4.webp?v=1', 94, 150],
   'f-walk1': ['gi/034195297f99e1.webp?v=1', 'gi/c0bc2a3dfc54b5.webp?v=1', 96, 150],
   'f-walk2': ['gi/a077492d5146b0.webp?v=1', 'gi/142d9f246b5e9b.webp?v=1', 93, 150],
@@ -649,7 +649,7 @@ const SF_KIDS = {
   'b-walk2': ['gi/4f510452fdcdb3.webp?v=1', 'gi/8676556da8255e.webp?v=1', 99, 150],
   'b-wind': ['gi/ece1d20fd7ead7.webp?v=1', 'gi/f6e6234ca229bc.webp?v=1', 114, 150],
 };
-const SF_PROPS = {
+const SNOWBALL_PROPS = {
   'fort-front': ['gi/8bd8a80f36adc2.webp?v=1', 253, 150],
   'fort-back': ['gi/b0422ef24a0a02.webp?v=1', 262, 150],
   pile: ['gi/c3290e65d4d624.webp?v=1', 108, 90],
@@ -660,24 +660,30 @@ const SF_PROPS = {
   lamp: ['gi/abc7c92685132b.webp?v=1', 144, 220],
 };
 /* Art only. Falls back to the drawn versions until the pictures have loaded. Data in 89_snowball_sprites_data.js. */
-const SFA = { n: 0, need: 0, k: {}, p: {} };
+const snowballArt = { n: 0, need: 0, k: {}, p: {} };
 (() => {
   const ld = (src, cb) => {
-    SFA.need++;
+    snowballArt.need++;
     const image = new Image();
     image.onload = () => {
-      SFA.n++;
+      snowballArt.n++;
       cb && cb();
     };
     image.src = src;
     return image;
   };
-  for (const n in SF_KIDS)
-    SFA.k[n] = { b: ld(SF_KIDS[n][0]), t: ld(SF_KIDS[n][1]), w: SF_KIDS[n][2], h: SF_KIDS[n][3] };
-  for (const n in SF_PROPS) SFA.p[n] = { i: ld(SF_PROPS[n][0]), w: SF_PROPS[n][1], h: SF_PROPS[n][2] };
+  for (const n in SNOWBALL_KIDS)
+    snowballArt.k[n] = {
+      b: ld(SNOWBALL_KIDS[n][0]),
+      t: ld(SNOWBALL_KIDS[n][1]),
+      w: SNOWBALL_KIDS[n][2],
+      h: SNOWBALL_KIDS[n][3],
+    };
+  for (const n in SNOWBALL_PROPS)
+    snowballArt.p[n] = { i: ld(SNOWBALL_PROPS[n][0]), w: SNOWBALL_PROPS[n][1], h: SNOWBALL_PROPS[n][2] };
 })();
-const sfArtReady = () => SFA.need > 0 && SFA.n >= SFA.need;
-const SF_POSE = {
+const snowballArtReady = () => snowballArt.need > 0 && snowballArt.n >= snowballArt.need;
+const SNOWBALL_POSE = {
   f: {
     st: 'f-stand',
     w1: 'f-walk1',
@@ -690,13 +696,13 @@ const SF_POSE = {
   },
   b: { st: 'b-stand', w1: 'b-walk1', w2: 'b-walk2', ch: 'b-wind', th: 'b-walk1', hit: 'b-stand', dn: 'down' },
 };
-function sfSprite(col, pose, back) {
-  if (!sfArtReady()) return sfSpriteOld(col, pose, back);
+function snowballSprite(col, pose, back) {
+  if (!snowballArtReady()) return snowballKidDrawn(col, pose, back);
   const state = SnowballState,
     key = 'n' + col + pose + (back ? 'b' : 'f');
   let sp = state.cache[key];
   if (sp) return sp;
-  const sprite = SFA.k[SF_POSE[back ? 'b' : 'f'][pose] || (back ? 'b-stand' : 'f-stand')],
+  const sprite = snowballArt.k[SNOWBALL_POSE[back ? 'b' : 'f'][pose] || (back ? 'b-stand' : 'f-stand')],
     ppl = state.res / 34,
     canvas = document.createElement('canvas');
   canvas.width = Math.ceil(46 * ppl);
@@ -742,8 +748,8 @@ function sfSprite(col, pose, back) {
   state.cache[key] = canvas;
   return canvas;
 }
-function sfFortSprite(P, cx, cy) {
-  if (!sfArtReady()) return sfFortSpriteOld(P, cx, cy);
+function snowballFortSprite(P, cx, cy) {
+  if (!snowballArtReady()) return snowballFortDrawn(P, cx, cy);
   const state = SnowballState,
     kk = 'nfort' + cx;
   let sp = state.cache[kk];
@@ -756,7 +762,7 @@ function sfFortSprite(P, cx, cy) {
   ctx.scale(ppl, ppl);
   // my fort is seen from inside (wall on the far side), theirs from outside
   const mine = cx > 80,
-    A = SFA.p[mine ? 'fort-back' : 'fort-front'],
+    A = snowballArt.p[mine ? 'fort-back' : 'fort-front'],
     w = 31,
     h = (w * A.h) / A.w,
     yc = mine ? 9.2 : 16.6;
@@ -769,7 +775,7 @@ function sfFortSprite(P, cx, cy) {
   state.cache[kk] = canvas;
   return canvas;
 }
-function sfDeco(ctx, d) {
+function snowballDeco(ctx, d) {
   const k = d[0],
     M = {
       tree: ['tree', 15.5],
@@ -779,8 +785,8 @@ function sfDeco(ctx, d) {
       lamp: ['lamp', 14],
       pile: ['pile', 4.2],
     }[k];
-  if (!M || !sfArtReady()) return sfDecoOld(ctx, d);
-  const A = SFA.p[M[0]],
+  if (!M || !snowballArtReady()) return snowballDecoDrawn(ctx, d);
+  const A = snowballArt.p[M[0]],
     h = M[1] * d[3],
     w = (h * A.w) / A.h,
     x = d[1],
@@ -802,7 +808,7 @@ function sfDeco(ctx, d) {
 }
 /* the three fence pieces of the detail pass become one piece each; redraw the cached field once the art is in */
 setTimeout(function chk() {
-  if (sfArtReady()) {
+  if (snowballArtReady()) {
     if (window.SnowballState && SnowballState.cache)
       for (const k in SnowballState.cache)
         if (/^(bg|fort)/.test(k) === false && k[0] !== 'n' && !/^bg/.test(k)) delete SnowballState.cache[k];

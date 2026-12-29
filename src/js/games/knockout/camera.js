@@ -1,6 +1,6 @@
 /* Knockout: a closer camera and a jolt when they crash, SPLASH, and the ones that fell in float in rubber rings */
 (() => {
-  const knock = TCVD.knock;
+  const knock = turnCanvasGames.knock;
   if (!knock) return;
   const reducedMotion = () => {
       return LESS_MOTION;
@@ -61,7 +61,7 @@
   const koPink = seat => {
     let kr = seat === 'p1';
     attempt(() => {
-      const c = q => parseInt(PCOL[q].slice(1, 3), 16),
+      const c = q => parseInt(PLAYER_COLORS[q].slice(1, 3), 16),
         a = c('p1'),
         b = c('p2');
       if (a !== b) kr = (seat === 'p1') === a > b;
@@ -186,7 +186,7 @@
       if (!z || z.said || framePosition < z.o + 8) return;
       z.said = 1;
       const [X, Y] = knock.m(state, z.x + z.vx * 6.4, z.y + z.vy * 6.4);
-      tcvPop(
+      popText(
         state,
         'SPLASH!',
         Math.max(16, Math.min(84, X)),
@@ -227,13 +227,13 @@
       ['knock', ''],
       ['paint', 'wkpb'],
     ]) {
-      const T = TCVD[k];
+      const T = turnCanvasGames[k];
       if (!T) continue;
       const f = state => {
           attempt(() => {
             if (state.play) state.wkL = now();
             const element = document.querySelector('#view .tcvsc');
-            if (element && TCV.S === state) {
+            if (element && turnCanvas.S === state) {
               const on = !!(
                 state.g &&
                 state.g.status === 'done' &&
@@ -264,8 +264,8 @@
         startTime = 0,
         busy = 0;
       Reactions.hold(k, game => {
-        const state = TCV.S;
-        if (route.screen !== 'game' || route.id !== game.id || !state || TCV.id !== game.id) return false;
+        const state = turnCanvas.S;
+        if (route.screen !== 'game' || route.id !== game.id || !state || turnCanvas.id !== game.id) return false;
         const n = now();
         if (id !== game.id) {
           id = game.id;

@@ -1271,7 +1271,7 @@
   };
   let state = null,
     element = null,
-    tmr = 0,
+    roundTimer = 0,
     raf = 0,
     tilt = null;
   function load() {
@@ -1282,7 +1282,7 @@
   }
   function close() {
     stopTilt();
-    clearInterval(tmr);
+    clearInterval(roundTimer);
     cancelAnimationFrame(raf);
     if (element) element.remove();
     element = null;
@@ -1546,12 +1546,12 @@
     state.flip = false;
     draw();
     sfx('tap');
-    clearInterval(tmr);
-    tmr = setInterval(() => {
+    clearInterval(roundTimer);
+    roundTimer = setInterval(() => {
       if (!state) return;
       state.cd--;
       if (state.cd <= 0) {
-        clearInterval(tmr);
+        clearInterval(roundTimer);
         go();
         return;
       }

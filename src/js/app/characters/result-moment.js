@@ -61,7 +61,7 @@ window.KeptPictures = (() => {
   };
 })();
 window.DanceSteps = (() => {
-  const SL = {
+  const SLOT_GROUPS = {
       g: [12, 'grin'],
       a: [9, 'grin'],
       a2: [8.5, ''],
@@ -78,7 +78,7 @@ window.DanceSteps = (() => {
       m: [13, 'oh'],
       w: [15, 'grin'],
     },
-    ALL = Object.keys(SL),
+    ALL = Object.keys(SLOT_GROUPS),
     by = new Map();
   let gamePlayers = null,
     emo = null,
@@ -119,7 +119,7 @@ window.DanceSteps = (() => {
     for (const n of names) {
       if (options.im[n]) continue;
       const L = gamePlayers.look(ch),
-        [sl, mo] = SL[n];
+        [sl, mo] = SLOT_GROUPS[n];
       if (mo) L.mouth = mo;
       options.im[n] = await gamePlayers.snapshotSoon(
         { c3: L },
@@ -659,13 +659,13 @@ function quietResult(game) {
     return false;
   }
 }
-const IMG = {};
+const shopImages = {};
 function img(p, mood) {
   const c = get(p),
     k = p + '|' + (mood || '') + '|' + JSON.stringify(c) + '|' + (window.C3D ? C3D.ver : 0);
-  let e = IMG[k];
+  let e = shopImages[k];
   if (!e) {
-    e = IMG[k] = new Image();
+    e = shopImages[k] = new Image();
     e.src =
       'data:image/svg+xml;charset=utf-8,' +
       encodeURIComponent(svgBust(seas(c), mood || '').replace('<svg ', '<svg width="264" height="264" '));
@@ -716,11 +716,11 @@ return {
   },
   pupData: parts => {
     const skin = SKIN[parts.skin],
-      hairColor = HAIRC[parts.hc],
-      ex = earX(parts),
-      VB = '<svg viewBox="14 2 172 194" xmlns="http://www.w3.org/2000/svg">';
+      hairColor = HAIR_COLORS[parts.hc],
+      ex = earSide(parts),
+      botEngine = '<svg viewBox="14 2 172 194" xmlns="http://www.w3.org/2000/svg">';
     const backHead =
-      VB +
+      botEngine +
       hairBack(parts, hairColor) +
       face(parts, skin) +
       `<circle cx="${100 - ex}" cy="120" r="12" fill="${skin}"/><circle cx="${100 + ex}" cy="120" r="12" fill="${skin}"/>` +
@@ -778,7 +778,7 @@ return {
         hacc: 0,
         haccc: 0,
         eye: r(8),
-        ec: r(EYEC.length),
+        ec: r(EYE_COLORS.length),
         es: f(0.9, 1.1),
         ey: 0,
         eg: 22 + r(6),
@@ -791,7 +791,7 @@ return {
         ns: 1,
         ny: 0,
         mouth: r(8),
-        lc: r(LIPC.length),
+        lc: r(LIP_COLORS.length),
         ms: 1,
         my: 0,
         fh: r(4) === 0 ? 1 + r(4) : 0,

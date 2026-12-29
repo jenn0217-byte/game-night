@@ -1,16 +1,16 @@
-const BBI = {};
-function sfImgBB(seat, mood) {
+const kidPictures = {};
+function snowballKidPicture(seat, mood) {
   const ch = CH.get(seat),
     k = seat + '|' + mood + '|' + JSON.stringify(ch);
   const v3 = (window.C3D && C3D.ver) || 0;
-  let e = BBI[k],
+  let e = kidPictures[k],
     o3 = null;
   if (e && e._v !== v3) {
     o3 = e.complete && e.naturalWidth ? e : e._o;
     e = null;
   }
   if (!e) {
-    e = BBI[k] = new Image();
+    e = kidPictures[k] = new Image();
     e._v = v3;
     e._o = o3;
     const svg = CH.svgFull(ch, mood);
@@ -28,7 +28,7 @@ function sfImgBB(seat, mood) {
  * my own: levels vs the computer, one more kid each level. Live: you and the other player, three kids
  * each, first to win 2 rounds. Always landscape (drawn sideways on an upright phone).
  */
-const SF = {
+const SNOWBALL_FIELD = {
   W: 160,
   H: 90,
   KH: 10,
@@ -42,7 +42,7 @@ const SF = {
   COOL: 0.35,
   WIN: 2,
 };
-const sfFort = (fx, fy) => {
+const snowballFort = (fx, fy) => {
   const b = -Math.PI / 2 - 0.2,
     P = [];
   for (let i = 0; i < 9; i++) {
@@ -51,29 +51,30 @@ const sfFort = (fx, fy) => {
   }
   return P;
 };
-const SF_F1 = sfFort(110, 58),
-  SF_F2 = SF_F1.map(([x, y]) => [SF.W - x, SF.H - y]),
-  SF_FP = [...SF_F1, ...SF_F2];
-const SF_START = [
+const SNOWBALL_FORT_LEFT = snowballFort(110, 58),
+  SNOWBALL_FORT_RIGHT = SNOWBALL_FORT_LEFT.map(([x, y]) => [SNOWBALL_FIELD.W - x, SNOWBALL_FIELD.H - y]),
+  SNOWBALL_FORT_PARTS = [...SNOWBALL_FORT_LEFT, ...SNOWBALL_FORT_RIGHT];
+const SNOWBALL_START = [
   [138, 40],
   [110, 60],
   [134, 75],
 ];
-const sfMine = (x, y) => x / SF.W + y / SF.H >= 1.12;
-function sfClamp(x, y, mine) {
-  x = Math.max(5, Math.min(SF.W - 5, x));
-  y = Math.max(10, Math.min(SF.H - 3, y));
-  const s = x / SF.W + y / SF.H,
+const snowballMine = (x, y) => x / SNOWBALL_FIELD.W + y / SNOWBALL_FIELD.H >= 1.12;
+function snowballClamp(x, y, mine) {
+  x = Math.max(5, Math.min(SNOWBALL_FIELD.W - 5, x));
+  y = Math.max(10, Math.min(SNOWBALL_FIELD.H - 3, y));
+  const s = x / SNOWBALL_FIELD.W + y / SNOWBALL_FIELD.H,
     lim = mine ? 1.12 : 0.88;
   if (mine ? s < lim : s > lim) {
-    const d = (lim - s) / (1 / SF.W ** 2 + 1 / SF.H ** 2);
-    x += d / SF.W;
-    y += d / SF.H;
+    const d = (lim - s) / (1 / SNOWBALL_FIELD.W ** 2 + 1 / SNOWBALL_FIELD.H ** 2);
+    x += d / SNOWBALL_FIELD.W;
+    y += d / SNOWBALL_FIELD.H;
   }
   return [x, y];
 }
-const sfInFort = (x, y, r) => SF_FP.some(([px, py]) => (x - px) ** 2 + ((y - py) / 0.62) ** 2 < r * r);
-function sfKid(x, y, mine) {
+const snowballInFort = (x, y, r) =>
+  SNOWBALL_FORT_PARTS.some(([px, py]) => (x - px) ** 2 + ((y - py) / 0.62) ** 2 < r * r);
+function snowballKid(x, y, mine) {
   return {
     x,
     y,
@@ -97,7 +98,7 @@ function sfKid(x, y, mine) {
     seed: Math.random() * 99,
   };
 }
-const sfShade = (hex, f) => {
+const snowballShade = (hex, f) => {
   const n = parseInt(hex.slice(1), 16);
   let r = n >> 16,
     g = (n >> 8) & 255,
@@ -109,7 +110,7 @@ const sfShade = (hex, f) => {
   b = Math.round(b + (m - b) * a);
   return `rgb(${r},${g},${b})`;
 };
-const SF_PAL = [
+const SNOWBALL_COLORS = [
   ['Pink', '#FF2D87'],
   ['Blue', '#1F6BFF'],
   ['Red', '#D7263D'],
@@ -119,45 +120,45 @@ const SF_PAL = [
   ['Purple', '#7B3FE4'],
   ['Teal', '#0FA3A3'],
 ];
-const sfIsK = p => {
+const usesPinkKid = p => {
   const a = wantsPink(p),
     b = wantsPink(other(p));
   return a || (!a && !b && p === 'p2');
 };
-function sfRaw(p) {
+function snowballRawColor(p) {
   const g = cur(),
     c = g && g.type === 'bb' && g.bb && g.bb.col && g.bb.col[p];
   if (c) return c;
   if (p === me) {
     try {
       const l = Saved.get('gn-snow-col-' + me);
-      if (l && (sfIsK(p) || l !== '#FF2D87')) return l;
+      if (l && (usesPinkKid(p) || l !== '#FF2D87')) return l;
     } catch (error) {
       report(error);
     }
   }
-  return sfIsK(p) ? '#FF2D87' : '#1F6BFF';
+  return usesPinkKid(p) ? '#FF2D87' : '#1F6BFF';
 }
-function sfColOf(p) {
-  const c = sfRaw(p),
-    o = sfRaw(other(p));
+function snowballColorOf(p) {
+  const c = snowballRawColor(p),
+    o = snowballRawColor(other(p));
   if (c !== o) return c;
-  if (sfIsK(p)) return c;
-  return SF_PAL.map(x => x[1]).find(x => x !== o && x !== '#FF2D87');
+  if (usesPinkKid(p)) return c;
+  return SNOWBALL_COLORS.map(x => x[1]).find(x => x !== o && x !== '#FF2D87');
 }
-const sfCol = w => {
+const snowballColor = w => {
   const state = SnowballState;
-  if (w === 'me') return sfColOf(me);
-  if (state && state.mode === 'live') return sfColOf(other(me));
-  return sfColOf(me) === '#2E9E3E' ? '#D7263D' : '#2E9E3E';
+  if (w === 'me') return snowballColorOf(me);
+  if (state && state.mode === 'live') return snowballColorOf(other(me));
+  return snowballColorOf(me) === '#2E9E3E' ? '#D7263D' : '#2E9E3E';
 };
-const sfBest = {
+const snowballBest = {
   get() {
     return +Saved.get('gn-snow-best') || 0;
   },
   set(v) {
     attempt(() => {
-      if (v > sfBest.get()) Saved.set('gn-snow-best', String(v));
+      if (v > snowballBest.get()) Saved.set('gn-snow-best', String(v));
     });
   },
 };
@@ -187,7 +188,7 @@ G.bb = {
     })()}</div>`;
   },
   after(game) {
-    sfMount(game);
+    snowballMount(game);
   },
   async act(a, element, game) {
     if (a === 'bb-start' || a === 'bb-again') return this.start();
@@ -199,9 +200,9 @@ G.bb = {
       if (SnowballState) SnowballState.ui = null;
       return upd(game, { bb: { col: { [me]: c } } });
     }
-    if (a === 'bb-solo') return sfSolo(game);
-    if (a === 'bb-live') return sfLive(game);
-    if (a === 'bb-menu') return sfMenu(game);
+    if (a === 'bb-solo') return snowballSolo(game);
+    if (a === 'bb-live') return snowballLive(game);
+    if (a === 'bb-menu') return snowballMenu(game);
   },
 };
 document.addEventListener(
@@ -216,18 +217,18 @@ document.addEventListener(
   },
   true,
 );
-function sfLivePath(id, p) {
+function snowballLivePath(id, p) {
   return 'live/' + id + '_' + p;
 }
-function sfNew(game) {
+function snowballNew(game) {
   if (SnowballState && SnowballState.unsub) attempt(() => SnowballState.unsub());
   SnowballState = {
     id: game.id,
     mode: 'menu',
     phase: 'menu',
     level: 0,
-    mine: SF_START.map(([x, y]) => sfKid(x, y, true)),
-    them: SF_START.map(([x, y]) => sfKid(SF.W - x, SF.H - y, false)),
+    mine: SNOWBALL_START.map(([x, y]) => snowballKid(x, y, true)),
+    them: SNOWBALL_START.map(([x, y]) => snowballKid(SNOWBALL_FIELD.W - x, SNOWBALL_FIELD.H - y, false)),
     balls: [],
     fx: [],
     marks: [],
@@ -257,10 +258,10 @@ attempt(() => {
   }, 600);
   addEventListener('resize', () => {
     const g = cur && cur();
-    if (g && g.type === 'bb' && document.getElementById('sfcv')) setTimeout(() => sfMount(g), 60);
+    if (g && g.type === 'bb' && document.getElementById('sfcv')) setTimeout(() => snowballMount(g), 60);
   });
 });
-function sfMount(game) {
+function snowballMount(game) {
   const element = document.getElementById('sfcv');
   if (!element) return;
   document.body.classList.add('gn-sfwide');
@@ -281,7 +282,7 @@ function sfMount(game) {
   element.height = Math.round(h * dpr);
   element.style.width = width + 'px';
   element.style.height = h + 'px';
-  if (!SnowballState || SnowballState.id !== game.id) sfNew(game);
+  if (!SnowballState || SnowballState.id !== game.id) snowballNew(game);
   const state = SnowballState;
   state.cv = element;
   state.dpr = dpr;
@@ -290,10 +291,10 @@ function sfMount(game) {
   state.rot = h > width;
   state.Lw = state.rot ? h : width;
   state.Lh = state.rot ? width : h;
-  state.sc = Math.min(state.Lw / SF.W, state.Lh / SF.H);
-  state.ox = (state.Lw - SF.W * state.sc) / 2;
-  state.oy = (state.Lh - SF.H * state.sc) / 2;
-  const res = Math.round(SF.KH * state.sc * dpr);
+  state.sc = Math.min(state.Lw / SNOWBALL_FIELD.W, state.Lh / SNOWBALL_FIELD.H);
+  state.ox = (state.Lw - SNOWBALL_FIELD.W * state.sc) / 2;
+  state.oy = (state.Lh - SNOWBALL_FIELD.H * state.sc) / 2;
+  const res = Math.round(SNOWBALL_FIELD.KH * state.sc * dpr);
   if (state.res !== res) {
     state.res = res;
     state.cache = {};
@@ -311,8 +312,8 @@ function sfMount(game) {
     });
   }
   state.ui = null;
-  sfUI();
-  sfInput(element);
+  drawSnowballUi();
+  snowballInput(element);
   if (!state.loop) {
     state.loop = 1;
     let last = performance.now();
@@ -328,8 +329,8 @@ function sfMount(game) {
       const dt = Math.min(0.05, (t - last) / 1000);
       last = t;
       try {
-        sfStep(dt, t);
-        sfDraw(t);
+        snowballStep(dt, t);
+        snowballDraw(t);
       } catch (error) {
         console.error(error);
       }
@@ -339,7 +340,7 @@ function sfMount(game) {
   }
 }
 /* screen <-> field */
-function sfToW(event) {
+function snowballToField(event) {
   const state = SnowballState,
     rect = state.cv.getBoundingClientRect(),
     sx = event.clientX - rect.left,
@@ -348,14 +349,14 @@ function sfToW(event) {
     ly = state.rot ? state.cw - sx : sy;
   return [(lx - state.ox) / state.sc, (ly - state.oy) / state.sc];
 }
-function sfLand(ctx, k, ox, oy) {
+function snowballLand(ctx, k, ox, oy) {
   const state = SnowballState,
     dpr = state.dpr;
   if (state.rot) ctx.setTransform(0, dpr * k, -dpr * k, 0, dpr * (state.cw - oy), dpr * ox);
   else ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
 }
 /* touch: tap your kid to pick them, tap the snow to walk, press and hold to wind up, let go to throw toward your finger */
-function sfInput(element) {
+function snowballInput(element) {
   if (element._sf) return;
   element._sf = 1;
   element.addEventListener('pointerdown', event => {
@@ -363,7 +364,7 @@ function sfInput(element) {
     if (!state || !['play', 'level', 'count'].includes(state.phase) || state.press) return;
     event.preventDefault();
     attempt(() => element.setPointerCapture(event.pointerId));
-    const [x, y] = sfToW(event);
+    const [x, y] = snowballToField(event);
     let on = -1,
       best = (state.gifts || []).some(gift => Math.hypot(gift.x - x, gift.y - 2 - y) < 4) ? 0 : 7.5;
     state.mine.forEach((K, i) => {
@@ -383,7 +384,7 @@ function sfInput(element) {
   element.addEventListener('pointermove', event => {
     const state = SnowballState;
     if (!state || !state.press || event.pointerId !== state.press.id) return;
-    const [x, y] = sfToW(event);
+    const [x, y] = snowballToField(event);
     state.press.x = x;
     state.press.y = y;
   });
@@ -396,9 +397,9 @@ function sfInput(element) {
     if (!thrower) return;
     if (press.chg) {
       if (thrower.chg && state.phase === 'play') {
-        const aim = sfAim(thrower, press.x, press.y);
-        sfThrow(thrower, aim.x, aim.y, aim.pw, 'me');
-        sfCoach('throw');
+        const aim = snowballAim(thrower, press.x, press.y);
+        snowballThrow(thrower, aim.x, aim.y, aim.pw, 'me');
+        snowballCoach('throw');
       } else {
         thrower.chg = false;
         thrower.charge = 0;
@@ -406,11 +407,11 @@ function sfInput(element) {
       return;
     }
     if (!press.on && state.phase === 'play' && !thrower.down && thrower.stun <= 0) {
-      const [tx, ty] = sfClamp(press.x, press.y, true);
+      const [tx, ty] = snowballClamp(press.x, press.y, true);
       thrower.tx = tx;
       thrower.ty = ty;
       thrower.moving = true;
-      sfCoach('walk');
+      snowballCoach('walk');
       state.marks.push({ x: tx, y: ty, t: performance.now() });
       state.dirty = true;
     }
@@ -429,7 +430,7 @@ function sfInput(element) {
   });
 }
 /* aim: the ball lands where you let go; on or near an enemy kid it locks onto that kid's feet, leading a walking kid */
-function sfAim(thrower, x, y) {
+function snowballAim(thrower, x, y) {
   const state = SnowballState;
   let locked = null,
     nearest = 1e9;
@@ -438,8 +439,8 @@ function sfAim(thrower, x, y) {
     const ks = enemy.big ? 1.35 : 1,
       ex = x - enemy.x,
       ey = y - enemy.y;
-    if (Math.abs(ex) < 6.2 * ks && ey > -(SF.KH + 3) * ks && ey < 4.2) {
-      const d = Math.abs(ex) + Math.abs(ey + SF.KH * ks * 0.4) * 0.6;
+    if (Math.abs(ex) < 6.2 * ks && ey > -(SNOWBALL_FIELD.KH + 3) * ks && ey < 4.2) {
+      const d = Math.abs(ex) + Math.abs(ey + SNOWBALL_FIELD.KH * ks * 0.4) * 0.6;
       if (d < nearest) {
         nearest = d;
         locked = enemy;
@@ -457,15 +458,20 @@ function sfAim(thrower, x, y) {
     if (distance > 0.4) {
       const d0 = Math.hypot(tx - thrower.x, ty - thrower.y),
         fl = 0.3 + d0 / 118,
-        ld = Math.min(distance, SF.SPD * (locked.big ? 0.7 : 1) * fl * 0.85);
+        ld = Math.min(distance, SNOWBALL_FIELD.SPD * (locked.big ? 0.7 : 1) * fl * 0.85);
       tx += (mx / distance) * ld;
       ty += (my / distance) * ld;
     }
   }
   const distance = Math.hypot(tx - thrower.x, ty - thrower.y);
-  return { x: tx, y: ty, pw: Math.max(0, Math.min(1, (distance - SF.RMIN) / (SF.RMAX - SF.RMIN))), lock: locked };
+  return {
+    x: tx,
+    y: ty,
+    pw: Math.max(0, Math.min(1, (distance - SNOWBALL_FIELD.RMIN) / (SNOWBALL_FIELD.RMAX - SNOWBALL_FIELD.RMIN))),
+    lock: locked,
+  };
 }
-function sfThrow(kid, ax, ay, charge, by) {
+function snowballThrow(kid, ax, ay, charge, by) {
   const state = SnowballState;
   let dx = ax - kid.x,
     dy = ay - kid.y,
@@ -486,7 +492,7 @@ function sfThrow(kid, ax, ay, charge, by) {
     state.dirty = true;
   }
   if (kid.big && Math.random() < 0.5) big = 1;
-  const dist = SF.RMIN + Math.max(0, Math.min(1, charge)) * (SF.RMAX - SF.RMIN);
+  const dist = SNOWBALL_FIELD.RMIN + Math.max(0, Math.min(1, charge)) * (SNOWBALL_FIELD.RMAX - SNOWBALL_FIELD.RMIN);
   for (const a of angs) {
     const ux = dx * Math.cos(a) - dy * Math.sin(a),
       uy = dx * Math.sin(a) + dy * Math.cos(a),
@@ -518,40 +524,40 @@ function sfThrow(kid, ax, ay, charge, by) {
   }
   kid.chg = false;
   kid.charge = 0;
-  kid.cool = SF.COOL;
+  kid.cool = SNOWBALL_FIELD.COOL;
   kid.throwT = performance.now();
   kid.fx = dx < 0 ? -1 : 1;
   kid.moving = false;
   kid.tx = kid.x;
   kid.ty = kid.y;
-  sfSnd(big ? 'big' : 'throw');
-  if (by === 'me' && state.mode === 'live') sfSend(true);
+  playSnowballSound(big ? 'big' : 'throw');
+  if (by === 'me' && state.mode === 'live') snowballSend(true);
 }
 /* a hit: knocks, combo and score for your throws, and a word that pops up */
-function sfHit(kid, ball, THREE, n) {
+function snowballHit(kid, ball, THREE, n) {
   const state = SnowballState,
     counts = state.mode === 'solo' || ball.by === 'opp';
   if (counts) {
-    kid.hits = Math.min(kid.mh || SF.HITS, kid.hits + n);
+    kid.hits = Math.min(kid.mh || SNOWBALL_FIELD.HITS, kid.hits + n);
     kid.hitT = THREE;
-    kid.stun = SF.STUN;
+    kid.stun = SNOWBALL_FIELD.STUN;
     kid.chg = false;
     kid.charge = 0;
     kid.moving = false;
     kid.tx = kid.x;
     kid.ty = kid.y;
-    sfSnd('hit');
+    playSnowballSound('hit');
     if (kid.mine) {
       state.shakeT = THREE;
       state.dirty = true;
       hitFeel('light');
     }
-    if (kid.hits >= (kid.mh || SF.HITS)) {
+    if (kid.hits >= (kid.mh || SNOWBALL_FIELD.HITS)) {
       kid.down = 1;
       kid.downT = THREE;
-      sfSnd('down');
+      playSnowballSound('down');
     }
-  } else sfSnd('hit');
+  } else playSnowballSound('hit');
   if (ball.by === 'me') {
     state.combo = THREE - (state.lastHitT || 0) < 2500 ? (state.combo || 1) + 1 : 1;
     state.lastHitT = THREE;
@@ -562,22 +568,22 @@ function sfHit(kid, ball, THREE, n) {
     }
     (state.pops || (state.pops = [])).push({
       x: kid.x,
-      y: kid.y - SF.KH * (kid.big ? 1.35 : 1) - 3,
+      y: kid.y - SNOWBALL_FIELD.KH * (kid.big ? 1.35 : 1) - 3,
       t: THREE,
       w,
       big: state.combo > 1 || kid.down,
     });
   }
 }
-function sfSplash(ball, x, y, THREE, skip) {
+function snowballSplash(ball, x, y, THREE, skip) {
   const state = SnowballState,
     tgt = ball.by === 'me' ? state.them : state.mine;
   for (const K of tgt) {
     if (K === skip || K.down) continue;
-    if (Math.hypot(K.x - x, (K.y - y) * 1.3) < (ball.by === 'ai' ? 6 : 7.5)) sfHit(K, ball, THREE, 1);
+    if (Math.hypot(K.x - x, (K.y - y) * 1.3) < (ball.by === 'ai' ? 6 : 7.5)) snowballHit(K, ball, THREE, 1);
   }
 }
-function sfSnd(k) {
+function playSnowballSound(k) {
   attempt(() => {
     const audio = window.gameAudio || (window.gameAudio = new (window.AudioContext || window.webkitAudioContext)()),
       t = audio.currentTime;

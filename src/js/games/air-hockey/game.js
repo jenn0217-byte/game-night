@@ -37,7 +37,7 @@ function ahListen(id) {
     store.db.doc(ahPath(id, other(me), i)).onSnapshot(
       s => {
         const d = s.exists ? s.data() : null;
-        if (d) ahOnOpp(d);
+        if (d) airHockeyOnOpponent(d);
       },
       () => {},
     ),
@@ -166,7 +166,7 @@ function ahMount(game) {
       AHS.press = performance.now();
       AHS.down = 1;
       onMove(event);
-      ahSnd('grab');
+      airHockeySound('grab');
     });
     element.addEventListener('pointermove', event => {
       if (event.buttons || event.pointerType === 'touch') onMove(event);
@@ -287,7 +287,7 @@ function ahAdopt(pk, lagMs) {
     state.pe.y = 0;
   }
 }
-function ahOnOpp(update) {
+function airHockeyOnOpponent(update) {
   const state = AHS;
   if (!state || state.phase === 'over') return;
   const age = update.at ? now() - update.at : 0,
@@ -352,7 +352,7 @@ const AH_SOUNDS = {
   goal: () => ['score', 1, 0.9],
   ouch: () => ['miss', 1, 0.9],
 };
-function ahSnd(k, volume) {
+function airHockeySound(k, volume) {
   const [name, pitch, vol] = AH_SOUNDS[k](volume == null ? 0.6 : Math.max(0.12, Math.min(1, volume)));
   playEffect(name, { pitch, vol, nohap: 1 });
 }
@@ -389,7 +389,7 @@ function ahHit(puck, mallet, mine, quiet) {
   if (now - (state.lastHit || 0) > 90) {
     state.lastHit = now;
     const speed = Math.min(1, Math.hypot(puck.vx, puck.vy) / AH.VMAX);
-    if (!quiet) ahSnd('hit', 0.35 + 0.65 * speed);
+    if (!quiet) airHockeySound('hit', 0.35 + 0.65 * speed);
     if (mine) ahBuzz(speed > 0.6 ? 22 : 12);
     state.sq[mallet === state.m ? 'm' : 'o'] = now;
     const cx = mallet.x + nx * AH.MR,
@@ -430,15 +430,15 @@ function ahGoal(scorer, THREE) {
       vy: Math.sin(a) * s,
       t: THREE,
       l: 500 + 400 * Math.random(),
-      c: PCOL[scorer],
+      c: PLAYER_COLORS[scorer],
       scr: 1,
     });
   }
   if (scorer === me) {
-    ahSnd('goal');
+    airHockeySound('goal');
     ahBuzz([20, 40, 60]);
   } else {
-    ahSnd('ouch');
+    airHockeySound('ouch');
     ahBuzz(40);
   }
 }
@@ -474,11 +474,11 @@ function ahStep(dt, THREE) {
     const n = Math.ceil((state.goAt - THREE) / 1000);
     if (n !== state.beep && n > 0) {
       state.beep = n;
-      ahSnd('count');
+      airHockeySound('count');
     }
     if (THREE >= state.goAt) {
       state.phase = 'play';
-      ahSnd('go');
+      airHockeySound('go');
     }
   }
   /* my mallet chases the finger (fast spring), velocity remembered for hits */
@@ -569,13 +569,13 @@ function ahStep(dt, THREE) {
         vy: theirs.vy,
       };
     if (ahMine(puck.y)) {
-      if (ahHitS(puck, mm, mine, true)) state.hitNow = 1;
-    } else if (!state.live) ahHitS(puck, oo, theirs, false);
-    else if (state.phase === 'play' && state.ohere) ahHitS(puck, oo, theirs, false, 1);
+      if (airHockeyHitSound(puck, mm, mine, true)) state.hitNow = 1;
+    } else if (!state.live) airHockeyHitSound(puck, oo, theirs, false);
+    else if (state.phase === 'play' && state.ohere) airHockeyHitSound(puck, oo, theirs, false, 1);
   }
   if (wall > 6 && THREE - state.wallT > 70) {
     state.wallT = THREE;
-    ahSnd('wall', (wall / AH.VMAX) * 1.4);
+    airHockeySound('wall', (wall / AH.VMAX) * 1.4);
   }
   if (state.hitNow) {
     state.hitNow = 0;
@@ -658,7 +658,7 @@ function ahStep(dt, THREE) {
     } else {
       if (!state.slotT || THREE - state.slotT > 800) {
         state.slotT = THREE;
-        ahSnd('slot');
+        airHockeySound('slot');
       }
       Object.assign(puck, { vx: 0, vy: 0, y: me === 'p1' ? -AH.PR * 3 : AH.H + AH.PR * 3 });
       state.tr = [];
@@ -666,7 +666,7 @@ function ahStep(dt, THREE) {
   }
   ahSend(false);
 }
-function ahHitS(puck, mm, mallet, mine, quiet) {
+function airHockeyHitSound(puck, mm, mallet, mine, quiet) {
   // hit against a swept copy, then hand the squash/spark state to the real mallet
   const r = ahHit(puck, mm, mine, quiet);
   if (r && mm.x !== mallet.x) {
@@ -803,8 +803,8 @@ function ahFace(ctx, seat, mood, x, y, r, t, ppu) {
     ctx.beginPath();
     ctx.arc(x, y, r * 0.9, 0, 7);
     ctx.fill();
-    ctx.fillStyle = PCOL[seat];
-    ctx.font = mgFont(r * 1.1, 900);
+    ctx.fillStyle = PLAYER_COLORS[seat];
+    ctx.font = golfFont(r * 1.1, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
@@ -819,7 +819,7 @@ function ahFace(ctx, seat, mood, x, y, r, t, ppu) {
 function ahArt(state) {
   // the static picture: arena, bands, table. Cached per pixel size and player colours
   const canvas = state.cv,
-    key = [canvas.width, canvas.height, state.sc.toFixed(4), PCOL.p1, PCOL.p2, me].join('|');
+    key = [canvas.width, canvas.height, state.sc.toFixed(4), PLAYER_COLORS.p1, PLAYER_COLORS.p2, me].join('|');
   if (AH.art && AH.art.key === key) return AH.art.c;
   const layer = document.createElement('canvas');
   layer.width = canvas.width;
@@ -827,8 +827,8 @@ function ahArt(state) {
   const ctx = layer.getContext('2d'),
     k = state.k * state.dpr,
     viewHeight = state.VH,
-    mine = PCOL[me],
-    their = PCOL[other(me)];
+    mine = PLAYER_COLORS[me],
+    their = PLAYER_COLORS[other(me)];
   ctx.setTransform(k, 0, 0, k, 0, 0);
   const gradient = ctx.createLinearGradient(0, 0, 0, viewHeight);
   gradient.addColorStop(0, '#FDEFF5');
@@ -859,9 +859,9 @@ function ahArt(state) {
   ctx.setTransform(k * state.sc, 0, 0, k * state.sc, state.ox * k, state.oy * k);
   // rails: outer shadow, dark rim, bright face
   ctx.fillStyle = 'rgba(150,40,90,.22)';
-  rrect(ctx, -3, -2, AH.W + 6, AH.H + 6, 8);
+  roundedRect(ctx, -3, -2, AH.W + 6, AH.H + 6, 8);
   ctx.fill();
-  rrect(ctx, -3, -3, AH.W + 6, AH.H + 6, 8);
+  roundedRect(ctx, -3, -3, AH.W + 6, AH.H + 6, 8);
   const rg = ctx.createLinearGradient(-3, 0, AH.W + 3, 0);
   rg.addColorStop(0, '#FFFFFF');
   rg.addColorStop(0.5, '#FFF6FA');
@@ -870,9 +870,9 @@ function ahArt(state) {
   ctx.fill();
   ctx.strokeStyle = '#F2A7C8';
   ctx.lineWidth = 1.2;
-  rrect(ctx, -2.2, -2.2, AH.W + 4.4, AH.H + 4.4, 7.2);
+  roundedRect(ctx, -2.2, -2.2, AH.W + 4.4, AH.H + 4.4, 7.2);
   ctx.stroke();
-  rrect(ctx, 0, 0, AH.W, AH.H, 5);
+  roundedRect(ctx, 0, 0, AH.W, AH.H, 5);
   const tg = ctx.createLinearGradient(0, 0, 0, AH.H);
   tg.addColorStop(0, '#FAFDFF');
   tg.addColorStop(0.5, '#DCEBFA');
@@ -880,7 +880,7 @@ function ahArt(state) {
   ctx.fillStyle = tg;
   ctx.fill();
   ctx.save();
-  rrect(ctx, 0, 0, AH.W, AH.H, 5);
+  roundedRect(ctx, 0, 0, AH.W, AH.H, 5);
   ctx.clip();
   // each end tinted by its owner
   const et = (y0, y1, col) => {
@@ -920,13 +920,13 @@ function ahArt(state) {
   for (let i = 0; i < 6; i++) {
     ctx.strokeStyle = 'rgba(40,80,150,.05)';
     ctx.lineWidth = 2 + i * 1.6;
-    rrect(ctx, 0, 0, AH.W, AH.H, 5);
+    roundedRect(ctx, 0, 0, AH.W, AH.H, 5);
     ctx.stroke();
   }
   // inner edge shade
   ctx.strokeStyle = 'rgba(10,40,90,.18)';
   ctx.lineWidth = 2.2;
-  rrect(ctx, 0, 0, AH.W, AH.H, 5);
+  roundedRect(ctx, 0, 0, AH.W, AH.H, 5);
   ctx.stroke();
   ctx.restore();
   ctx.strokeStyle = 'rgba(229,50,43,.6)';
@@ -953,7 +953,7 @@ function ahArt(state) {
   ctx.stroke();
   // goal slots
   const slot = y => {
-    rrect(ctx, 50 - AH.GW / 2, y, AH.GW, 3.4, 1.4);
+    roundedRect(ctx, 50 - AH.GW / 2, y, AH.GW, 3.4, 1.4);
     ctx.fillStyle = '#07132A';
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.12)';
@@ -999,8 +999,8 @@ function ahDraw(THREE) {
     const top = f.who === me,
       y0 = top ? 0 : AH.H,
       gradient = ctx.createLinearGradient(0, y0, 0, top ? 45 : AH.H - 45);
-    gradient.addColorStop(0, PCOL[f.who] + 'aa');
-    gradient.addColorStop(1, PCOL[f.who] + '00');
+    gradient.addColorStop(0, PLAYER_COLORS[f.who] + 'aa');
+    gradient.addColorStop(1, PLAYER_COLORS[f.who] + '00');
     ctx.globalAlpha = 1 - e;
     ctx.fillStyle = gradient;
     ctx.fillRect(0, top ? 0 : AH.H - 45, AH.W, 45);
@@ -1072,7 +1072,7 @@ function ahDraw(THREE) {
     ctx.beginPath();
     ctx.ellipse(x + 0.9, y + 1.6, radius, radius * 0.92, 0, 0, 7);
     ctx.fill();
-    ctx.fillStyle = PCOL[p];
+    ctx.fillStyle = PLAYER_COLORS[p];
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 7);
     ctx.fill();
@@ -1085,7 +1085,7 @@ function ahDraw(THREE) {
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.78, 0, 7);
     ctx.fill();
-    ctx.fillStyle = PCOL[p];
+    ctx.fillStyle = PLAYER_COLORS[p];
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.66, 0, 7);
     ctx.fill();
@@ -1128,14 +1128,14 @@ function ahDraw(THREE) {
     ctx.translate(50, AH.H / 2);
     ctx.scale(s, s);
     ctx.globalAlpha = e > 0.85 ? Math.max(0, 1 - (e - 0.85) / 0.25) : 1;
-    ctx.font = mgFont(15, 900);
+    ctx.font = golfFont(15, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 3.2;
     ctx.strokeStyle = '#fff';
     ctx.strokeText('GOAL!', 0, 0);
-    ctx.fillStyle = PCOL[f.who];
+    ctx.fillStyle = PLAYER_COLORS[f.who];
     ctx.fillText('GOAL!', 0, 0);
     ctx.restore();
     ctx.globalAlpha = 1;
@@ -1156,12 +1156,12 @@ function ahDraw(THREE) {
       ctx.beginPath();
       ctx.arc(fx, yc, flameRadius + 0.7, 0, 7);
       ctx.fill();
-      ctx.fillStyle = PCOL[seat];
+      ctx.fillStyle = PLAYER_COLORS[seat];
       ctx.beginPath();
       ctx.arc(fx, yc, flameRadius, 0, 7);
       ctx.fill();
       ahFace(ctx, seat, mood, fx, yc + flameRadius * 0.05, flameRadius * 0.92, mt, k);
-      ctx.font = mgFont(3.7, 900);
+      ctx.font = golfFont(3.7, 900);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#2A2D3A';
@@ -1170,10 +1170,10 @@ function ahDraw(THREE) {
       ctx.save();
       ctx.translate(76, yc);
       ctx.scale(ps, ps);
-      rrect(ctx, -6.5, -4.6, 13, 9.2, 4.6);
-      ctx.fillStyle = PCOL[seat];
+      roundedRect(ctx, -6.5, -4.6, 13, 9.2, 4.6);
+      ctx.fillStyle = PLAYER_COLORS[seat];
       ctx.fill();
-      ctx.font = mgFont(6.6, 900);
+      ctx.font = golfFont(6.6, 900);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
       ctx.fillText(String(sv), 0, 0.4);
@@ -1184,7 +1184,7 @@ function ahDraw(THREE) {
   // centre captions
   const mid = state.oy + (AH.H * state.sc) / 2,
     cap = (txt, y, f, col) => {
-      ctx.font = mgFont(f || 4, 900);
+      ctx.font = golfFont(f || 4, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -1195,9 +1195,9 @@ function ahDraw(THREE) {
       ctx.fillText(txt, 50, y);
     };
   const pill = (txt, y, col) => {
-    ctx.font = mgFont(3.4, 900);
+    ctx.font = golfFont(3.4, 900);
     const textWidth = ctx.measureText(txt).width + 8;
-    rrect(ctx, 50 - textWidth / 2, y - 4, textWidth, 8, 4);
+    roundedRect(ctx, 50 - textWidth / 2, y - 4, textWidth, 8, 4);
     ctx.fillStyle = col || 'rgba(14,30,60,.88)';
     ctx.fill();
     ctx.fillStyle = '#fff';
@@ -1222,7 +1222,7 @@ function ahDraw(THREE) {
     ctx.translate(50, mid - 22);
     ctx.scale(s, s);
     ctx.translate(-50, -(mid - 22));
-    cap(String(n), mid - 22, 20, PCOL[me]);
+    cap(String(n), mid - 22, 20, PLAYER_COLORS[me]);
     ctx.restore();
     if (state.otaken + state.taken === 0) pill('Drag to move your mallet', mid + 14);
   } else if (state.phase === 'play' && THREE - state.goAt < 500) {
@@ -1233,7 +1233,7 @@ function ahDraw(THREE) {
     const s = 1 + 0.3 * e;
     ctx.scale(s, s);
     ctx.translate(-50, -(mid - 22));
-    cap('GO!', mid - 22, 16, PCOL[me]);
+    cap('GO!', mid - 22, 16, PLAYER_COLORS[me]);
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -1243,7 +1243,11 @@ function ahDraw(THREE) {
     if (!state.res0) state.res0 = THREE + 700;
     if (THREE >= state.res0) {
       ctx.setTransform(k, 0, 0, k, 0, 0);
-      bwOverlay(ctx, viewHeight, { k: 'res', t: (THREE - state.res0) / 1000, w: game.winner === me ? 'win' : 'lose' });
+      bowlingOverlay(ctx, viewHeight, {
+        k: 'res',
+        t: (THREE - state.res0) / 1000,
+        w: game.winner === me ? 'win' : 'lose',
+      });
     }
     if (!state.beat && THREE >= state.res0 + 350) {
       state.beat = 1;

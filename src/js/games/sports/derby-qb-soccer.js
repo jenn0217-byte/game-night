@@ -5,7 +5,7 @@ arcDefine('derby', {
   blurb: 'Ten pitches. Most home runs wins.',
   c1: '#2D6A4F',
   c2: '#1B4332',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#2D6A4F',
     '<path d="M4 34L19 18 34 34z" fill="#C9A35A"/><path d="M19 22l2 2-2 2-2-2z" fill="#fff"/><path d="M8 10l12 12" stroke="#E8C07D" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="9" r="3" fill="#fff"/>',
   ),
@@ -17,7 +17,7 @@ arcDefine('qb', {
   blurb: 'Lead your receivers. Hit them in stride.',
   c1: '#6A994E',
   c2: '#386641',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#6A994E',
     '<path d="M4 8h30M4 16h30M4 24h30" stroke="#fff" stroke-width=".8" opacity=".6"/><ellipse cx="19" cy="20" rx="7" ry="4.4" fill="#8B4513" transform="rotate(-30 19 20)"/><path d="M16 21l6-3" stroke="#fff" stroke-width=".9"/>',
   ),
@@ -47,7 +47,7 @@ arcDefine('soccer', {
   blurb: 'Pass, shoot and slide tackle through the big moments of the match.',
   c1: '#38B000',
   c2: '#007200',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#38B000',
     '<rect x="9" y="5" width="20" height="9" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="19" cy="27" r="5" fill="#fff"/><path d="M19 24l2.4 1.8-1 2.8h-2.8l-1-2.8z" fill="#1E2233"/>',
   ),

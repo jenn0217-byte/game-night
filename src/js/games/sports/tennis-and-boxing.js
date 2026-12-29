@@ -4,7 +4,7 @@ arcDefine('tennis', {
   blurb: 'Swipe to swing. Your player runs to the ball for you.',
   c1: '#80B918',
   c2: '#2B9348',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#2B9348',
     '<path d="M8 4h22l6 30H2z" fill="#4A9E3F"/><path d="M19 4v30M5 19h28" stroke="#fff" stroke-width=".8"/><circle cx="26" cy="12" r="2.6" fill="#E9FF70"/><ellipse cx="12" cy="27" rx="4" ry="5" fill="none" stroke="#FF2D87" stroke-width="1.4"/>',
   ),
@@ -26,7 +26,7 @@ arcDefine('boxing', {
   blurb: 'Three rounds. Jab, dodge, block, knock them down.',
   c1: '#D00000',
   c2: '#370617',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#D00000',
     '<circle cx="19" cy="14" r="8" fill="#FFE0B8"/><circle cx="16" cy="13" r="1" fill="#333"/><circle cx="22" cy="13" r="1" fill="#333"/><ellipse cx="9" cy="27" rx="6" ry="5" fill="#FF2D87"/><ellipse cx="29" cy="27" rx="6" ry="5" fill="#3D7BFF"/>',
   ),
@@ -42,7 +42,7 @@ arcDefine('boxing', {
   },
 });
 
-const WII = (() => {
+const sportsFigures = (() => {
   const SKIN = [
     '#FFEFE4',
     '#FDE2CF',
@@ -57,7 +57,7 @@ const WII = (() => {
     '#6A3E26',
     '#472A19',
   ];
-  const HAIRC = [
+  const HAIR_COLORS = [
     '#1F1A17',
     '#3A2418',
     '#4A2E1F',
@@ -107,12 +107,12 @@ const WII = (() => {
     '#2DBE8C',
     '#C9302C',
   ];
-  const IC = {};
+  const sportsPictures = {};
   const img = k => {
-    if (!IC[k]) {
-      IC[k] = gamePicture(k);
+    if (!sportsPictures[k]) {
+      sportsPictures[k] = gamePicture(k);
     }
-    const i = IC[k];
+    const i = sportsPictures[k];
     return i.complete && i.naturalWidth ? i : null;
   };
   const col = p => {
@@ -120,7 +120,7 @@ const WII = (() => {
     attempt(() => (c = CH.get(p) || {}));
     return {
       skin: SKIN[c.skin ?? 4] || SKIN[4],
-      hair: HAIRC[c.hc ?? 3] || HAIRC[3],
+      hair: HAIR_COLORS[c.hc ?? 3] || HAIR_COLORS[3],
       shirt: CLOTH[c.tc ?? 0] || CLOTH[0],
       pants: PANTS[c.pc ?? 0] || PANTS[0],
     };
@@ -197,7 +197,7 @@ const WII = (() => {
     ctx.restore();
   }
   function face(c, p, x, y, w, mood) {
-    const im = sfImgBB(p, mood || 'happy');
+    const im = snowballKidPicture(p, mood || 'happy');
     if (!im) return;
     const h = (w * im._h) / 200;
     c.drawImage(im, x - w / 2, y - h, w, h);
@@ -219,7 +219,7 @@ const WII = (() => {
       c2 = '#E0317D';
     }
     ctx.save();
-    ctx.font = mgFont(s, 900);
+    ctx.font = golfFont(s, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';

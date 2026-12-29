@@ -1,6 +1,6 @@
 /* The Stats tab and the strip on the result card */
 /* helpers for drawing */
-const fmt = n => Number(n).toLocaleString('en-US');
+const formatTime = n => Number(n).toLocaleString('en-US');
 const RM = () => {
   return LESS_MOTION;
 };
@@ -19,7 +19,7 @@ function spark(pts, w, h, opt) {
 }
 const face = (k, p) => {
   try {
-    return withRoom(k, () => CH.mini(p || otherS(me), '')) || '';
+    return withRoom(k, () => CH.mini(p || otherSeat(me), '')) || '';
   } catch (_) {
     return '';
   }
@@ -40,24 +40,24 @@ function strip(game) {
   const earned = api.gameEv(game.id);
   if (!earned) return '';
   const stats = compute(),
-    L0 = lvl(earned.xpBefore),
-    L1 = lvl(earned.xpAfter),
+    L0 = levelFromPoints(earned.xpBefore),
+    L1 = levelFromPoints(earned.xpAfter),
     type = earned.type,
     ttl = esc(titleOfGame(type));
   let h = '';
-  if (earned.n < RATE_N) {
-    const left = RATE_N - earned.n;
+  if (earned.n < RATED_AFTER) {
+    const left = RATED_AFTER - earned.n;
     h = `<div class="gss-rs gss-rs-new"><b>${ttl} skill</b><span>Play ${left} more to get your score</span><i class="gss-dots">${[0, 1, 2].map(i => `<em class="${i < earned.n ? 'on' : ''}"></em>`).join('')}</i></div>`;
   } else {
     const d = earned.after - earned.before,
       pts = stats.hist[type]
         .slice(0, earned.hi + 1)
-        .filter(x => x.n >= RATE_N)
+        .filter(x => x.n >= RATED_AFTER)
         .slice(-10)
         .map(x => x.after);
     const pro = earned.after >= PRO,
       newPro = pro && earned.before < PRO;
-    h = `<div class="gss-rs"><div class="gss-rs-top"><span class="gss-rs-l">${ttl} skill${pro ? ' ' + proTag : ''}</span><span class="gss-rs-n" data-from="${earned.before}" data-to="${earned.after}">${fmt(RM() ? earned.after : earned.before)}</span><i class="gss-chip ${d >= 0 ? 'up' : 'dn'}">${earned.n === RATE_N ? 'NEW' : (d >= 0 ? '+' : '−') + Math.abs(d)}</i></div>${pts.length > 1 ? spark(pts, 280, 46) : ''}<small>${newPro ? '⭐ You went Pro!' : pro ? 'Pro level' : fmt(PRO - earned.after) + ' to Pro'}</small></div>`;
+    h = `<div class="gss-rs"><div class="gss-rs-top"><span class="gss-rs-l">${ttl} skill${pro ? ' ' + proTag : ''}</span><span class="gss-rs-n" data-from="${earned.before}" data-to="${earned.after}">${formatTime(RM() ? earned.after : earned.before)}</span><i class="gss-chip ${d >= 0 ? 'up' : 'dn'}">${earned.n === RATED_AFTER ? 'NEW' : (d >= 0 ? '+' : '−') + Math.abs(d)}</i></div>${pts.length > 1 ? spark(pts, 280, 46) : ''}<small>${newPro ? '⭐ You went Pro!' : pro ? 'Pro level' : formatTime(PRO - earned.after) + ' to Pro'}</small></div>`;
   }
   const pills = [];
   if (L1.L > L0.L) pills.push(`<i class="gss-pill lv">⬆️ Level ${L1.L}!</i>`);
@@ -89,7 +89,7 @@ function countUp(box) {
   if (!element) return;
   try {
     if (LESS_MOTION) {
-      element.textContent = fmt(+element.dataset.to);
+      element.textContent = formatTime(+element.dataset.to);
       return;
     }
   } catch (error) {
@@ -104,7 +104,7 @@ function countUp(box) {
     if (!startTime) startTime = t;
     const k = Math.min(1, (t - startTime) / D),
       v = Math.round(a + (b - a) * (1 - Math.pow(1 - k, 3)));
-    element.textContent = fmt(v);
+    element.textContent = formatTime(v);
     if (k < 1) requestAnimationFrame(step);
     else {
       element.classList.add('pop');
@@ -172,7 +172,7 @@ function view() {
     } catch (_) {
       return '';
     }
-  })()}</span><b class="gss-lv">${level.L}</b></span><div class="gss-mt"><b>${nm(ME())}</b><span>Level ${level.L} · ${level.title}</span><small>${fmt(level.games)} game${level.games === 1 ? '' : 's'} · ${fmt(level.wins)} win${level.wins === 1 ? '' : 's'}${level.pro ? ` · ${level.pro} Pro` : ''}</small><i class="gss-xp"><em style="width:${pct}%"></em></i><small>${level.need ? `${level.need - level.into} XP to level ${level.L + 1}` : 'Top level!'}</small>${window.Wallet ? Wallet.chip() : ''}</div></div>`;
+  })()}</span><b class="gss-lv">${level.L}</b></span><div class="gss-mt"><b>${nameHtml(ME())}</b><span>Level ${level.L} · ${level.title}</span><small>${formatTime(level.games)} game${level.games === 1 ? '' : 's'} · ${formatTime(level.wins)} win${level.wins === 1 ? '' : 's'}${level.pro ? ` · ${level.pro} Pro` : ''}</small><i class="gss-xp"><em style="width:${pct}%"></em></i><small>${level.need ? `${level.need - level.into} XP to level ${level.L + 1}` : 'Top level!'}</small>${window.Wallet ? Wallet.chip() : ''}</div></div>`;
   if (!stats.ev.length)
     return (
       h +
@@ -185,7 +185,7 @@ function view() {
       })()}</span><b>No finished games yet</b><span>Finish a game to get your level, your skill for that game and a rivalry card.</span><button class="gss-play" data-act="tab" data-t="new">Pick a game</button></div></div>`
     );
   const thisWeek = week();
-  h += `<div class="gss-week"><span class="gss-wt">🏆</span><span><b>This week</b> · ${thisWeek.rank === 1 ? (thisWeek.wins ? (thisWeek.list.filter(x => x.rank === 1).length > 1 ? 'tied for #1' : 'you’re #1!') : 'nobody has won yet') : 'you’re #' + thisWeek.rank}</span><em>${thisWeek.rank === 1 ? (thisWeek.wins ? fmt(thisWeek.wins) + ' win' + (thisWeek.wins === 1 ? '' : 's') : 'Go win one') : thisWeek.toFirst + ' win' + (thisWeek.toFirst === 1 ? '' : 's') + ' to tie #1'}</em></div>`;
+  h += `<div class="gss-week"><span class="gss-wt">🏆</span><span><b>This week</b> · ${thisWeek.rank === 1 ? (thisWeek.wins ? (thisWeek.list.filter(x => x.rank === 1).length > 1 ? 'tied for #1' : 'you’re #1!') : 'nobody has won yet') : 'you’re #' + thisWeek.rank}</span><em>${thisWeek.rank === 1 ? (thisWeek.wins ? formatTime(thisWeek.wins) + ' win' + (thisWeek.wins === 1 ? '' : 's') : 'Go win one') : thisWeek.toFirst + ' win' + (thisWeek.toFirst === 1 ? '' : 's') + ' to tie #1'}</em></div>`;
   h += `<div class="gss-chips" role="tablist"><button class="gss-c${roomFilter ? '' : ' on'}" data-gss="f" data-k="" role="tab" aria-selected="${!roomFilter}">Everyone</button>${R.map(r => `<button class="gss-c${roomFilter === r.k ? ' on' : ''}" data-gss="f" data-k="${esc(r.k)}" role="tab" aria-selected="${roomFilter === r.k}"><span class="gss-cf">${face(r.k, r.o)}</span>${esc(r.name)}</button>`).join('')}</div>`;
   if (roomFilter) h += rivalCard(roomFilter, stats);
   let rows = Object.values(byGame());
@@ -211,11 +211,11 @@ function tile(row, person) {
       ? `<span class="gss-n">${against.w}–${against.l}${ties ? `<small class="gss-tt">+${ties}</small>` : ''}</span>`
       : `<span class="gss-nn">${ties}</span>`
     : skill != null
-      ? `<span class="gss-n">${fmt(skill)}</span>`
+      ? `<span class="gss-n">${formatTime(skill)}</span>`
       : `<span class="gss-nn">play ${row.toSkill} more<span class="gss-lg"> to get a score!</span></span>`;
   const full = person
       ? api.pct(against)
-      : Math.min(100, Math.round(skill != null ? (skill / PRO) * 100 : (1 - row.toSkill / RATE_N) * 100)),
+      : Math.min(100, Math.round(skill != null ? (skill / PRO) * 100 : (1 - row.toSkill / RATED_AFTER) * 100)),
     fresh = !person && skill == null;
   return `<button class="gss-t${fresh ? ' un' : ''}" data-gss="g" data-k="${esc(row.key)}" style="--c:${fresh ? '#5E6A84' : col(row.key)}"><span class="gss-ic${crown && crown.who === 'me' ? ' crown' : ''}">${icon(row.key)}</span><span class="gss-tb"><span class="gss-tr"><b>${esc(row.title)}</b>${pro ? proTag : ''}${right}</span><i class="gss-m"><em style="width:${full}%"${pro ? ' class="gold"' : ''}></em></i></span></button>`;
 }
@@ -234,7 +234,7 @@ function rivalCard(roomFilter, stats) {
     } catch (_) {
       return '';
     }
-  })()}</span><small>${nm(ME())}</small></div><div class="gss-rsc"><b>${v.w}</b><i>–</i><b>${v.l}</b></div><div><span class="gss-rf">${face(roomFilter, r.o)}</span><small>${esc(v.name)}</small></div></div>
+  })()}</span><small>${nameHtml(ME())}</small></div><div class="gss-rsc"><b>${v.w}</b><i>–</i><b>${v.l}</b></div><div><span class="gss-rf">${face(roomFilter, r.o)}</span><small>${esc(v.name)}</small></div></div>
      <small class="gss-rsub">All-time wins${v.t ? ` · ${v.t} tie${v.t === 1 ? '' : 's'}` : ''}${v.n ? ` · ${lead === 0 ? 'all square' : lead > 0 ? 'you’re ' + lead + ' ahead' : esc(v.name) + ' is ' + -lead + ' ahead'}` : ''}</small>
      ${v.last5.length ? `<div class="gss-l5"><span>Last ${v.last5.length} →</span>${v.last5.map(s => `<em class="${s === 1 ? 'w' : s === 0 ? 'l' : 't'}">${s === 1 ? 'W' : s === 0 ? 'L' : '='}</em>`).join('')}</div>` : ''}
      ${better.length ? `<div class="gss-bw"><div class="gss-bk"><b>Who’s better at what</b><span><i class="a"></i>You <i class="b"></i>${esc(v.name)}</span></div>${better.map(([row, x]) => `<div><span class="gss-bi">${icon(row.key)}</span><b>${esc(row.title)}</b><i class="gss-bb"><em style="flex:${x.w || 0.001}"></em><em style="flex:${x.l || 0.001}"></em></i><small>${x.w}–${x.l}</small></div>`).join('')}</div>` : ''}</div>`;
@@ -254,19 +254,19 @@ const wayOf = type =>
 function waysCard(row, stats) {
   const ways = {};
   for (const type of row.types) {
-    const way = (ways[wayOf(type)] ||= { n: 0, w: 0, skill: null, more: RATE_N }),
+    const way = (ways[wayOf(type)] ||= { n: 0, w: 0, skill: null, more: RATED_AFTER }),
       mine = stats.my[type];
     way.n += mine.n;
     way.w += stats.per[type].w;
-    if (mine.n >= RATE_N) way.skill = Math.max(way.skill || 0, Math.round(mine.r));
-    way.more = Math.min(way.more, RATE_N - mine.n);
+    if (mine.n >= RATED_AFTER) way.skill = Math.max(way.skill || 0, Math.round(mine.r));
+    way.more = Math.min(way.more, RATED_AFTER - mine.n);
   }
   const list = Object.entries(ways).sort((a, b) => b[1].n - a[1].n);
   if (list.length < 2) return '';
   return `<div class="gss-card"><b class="gss-ch">How you played it</b>${list
     .map(
       ([name, way]) =>
-        `<div class="gss-op"><div><b>${name}</b><small>${way.n} played · ${way.w} won</small></div><span class="gss-wl">${way.skill != null ? `${fmt(way.skill)}<small>skill</small>` : `<small>${way.more} more for a skill</small>`}</span></div>`,
+        `<div class="gss-op"><div><b>${name}</b><small>${way.n} played · ${way.w} won</small></div><span class="gss-wl">${way.skill != null ? `${formatTime(way.skill)}<small>skill</small>` : `<small>${way.more} more for a skill</small>`}</span></div>`,
     )
     .join('')}</div>`;
 }
@@ -284,7 +284,7 @@ function lastGames(row, stats) {
     .map(item => {
       const [mark, word] = item.S === 1 ? ['w', 'Won'] : item.S === 0 ? ['l', 'Lost'] : ['t', 'Tied'],
         points = pointsOf(item.g, stats.R.find(r => r.k === item.room).seat);
-      return `<div class="gss-op"><i class="gss-how ${mark}">${mark === 't' ? '=' : mark.toUpperCase()}</i><div><b>${word}${points > 0 ? ` with ${fmt(points)}` : ''}</b><small>${dayOf(item.t)} · ${esc(against(item))}</small></div><span class="gss-got">${Wallet.COINSVG}+${fmt(paid(item).n)}</span></div>`;
+      return `<div class="gss-op"><i class="gss-how ${mark}">${mark === 't' ? '=' : mark.toUpperCase()}</i><div><b>${word}${points > 0 ? ` with ${formatTime(points)}` : ''}</b><small>${dayOf(item.t)} · ${esc(against(item))}</small></div><span class="gss-got">${Wallet.COINSVG}+${formatTime(paid(item).n)}</span></div>`;
     })
     .join('')}</div>`;
 }
@@ -293,17 +293,17 @@ function gamePage(key, stats) {
   const { skill, record } = row,
     pro = skill != null && skill >= PRO,
     crown = crownOf(row),
-    rated = row.top ? stats.hist[row.top].filter(e => e.n >= RATE_N) : [],
+    rated = row.top ? stats.hist[row.top].filter(e => e.n >= RATED_AFTER) : [],
     pts = rated.map(e => e.after);
-  let h = `<div class="gss gss-gp" style="--c:${col(row.key)}"><div class="bar gss-gh"><button class="back" data-gss="back" aria-label="Back to Stats">←</button><span class="gss-ic big${crown && crown.who === 'me' ? ' crown' : ''}">${icon(row.key)}</span><div><b>${esc(row.title)}</b><span>${skill != null ? `Skill ${fmt(skill)} ${pro ? proTag : '· ' + fmt(PRO - skill) + ' to Pro'}` : `Play ${row.toSkill} more to get your skill`}</span></div></div>`;
+  let h = `<div class="gss gss-gp" style="--c:${col(row.key)}"><div class="bar gss-gh"><button class="back" data-gss="back" aria-label="Back to Stats">←</button><span class="gss-ic big${crown && crown.who === 'me' ? ' crown' : ''}">${icon(row.key)}</span><div><b>${esc(row.title)}</b><span>${skill != null ? `Skill ${formatTime(skill)} ${pro ? proTag : '· ' + formatTime(PRO - skill) + ' to Pro'}` : `Play ${row.toSkill} more to get your skill`}</span></div></div>`;
   h += `<div class="gss-box3"><div style="--k:#FF4D8D"><b>${api.pct(row)}%</b><span>wins</span></div><div style="--k:#E8701E"><b>${row.best}${row.best >= 3 ? ' 🔥' : ''}</b><span>best streak</span></div>${
     record
-      ? `<div style="--k:#1E9A5C"><b>${fmt(record.points)}</b><span>best score</span></div>`
+      ? `<div style="--k:#1E9A5C"><b>${formatTime(record.points)}</b><span>best score</span></div>`
       : `<div style="--k:#1E9A5C"><b>${row.n}</b><span>played</span></div>`
   }</div>`;
   if (window.TrophyRoom) h += TrophyRoom.cupsOf(row.key);
   if (pts.length > 1)
-    h += `<div class="gss-card"><div class="gss-glab"><span>${pro ? '⭐ Pro!' : '⭐ Pro is 1,000'}</span><span>Your skill${row.types.length > 1 ? ' ' + wayOf(row.top).toLowerCase() : ''}</span></div>${spark(pts, 320, 110, { fill: 'rgba(47,123,255,.12)' })}<div class="gss-glab gss-gx"><span>${dayOf(rated[0].t)} · ${fmt(pts[0])}</span><span>${pts.length} games</span><span>${dayOf(rated[rated.length - 1].t)} · ${fmt(pts[pts.length - 1])}</span></div></div>`;
+    h += `<div class="gss-card"><div class="gss-glab"><span>${pro ? '⭐ Pro!' : '⭐ Pro is 1,000'}</span><span>Your skill${row.types.length > 1 ? ' ' + wayOf(row.top).toLowerCase() : ''}</span></div>${spark(pts, 320, 110, { fill: 'rgba(47,123,255,.12)' })}<div class="gss-glab gss-gx"><span>${dayOf(rated[0].t)} · ${formatTime(pts[0])}</span><span>${pts.length} games</span><span>${dayOf(rated[rated.length - 1].t)} · ${formatTime(pts[pts.length - 1])}</span></div></div>`;
   if (crown)
     h += `<div class="gss-crown">👑 <span>${crown.who === 'me' ? 'You won last, so you hold the crown' : esc(crown.name) + ' won last and holds the crown'}${crown.def ? ` · kept ${crown.def} time${crown.def === 1 ? '' : 's'}` : ''}</span></div>`;
   const people = Object.entries(row.opp).sort((a, b) => b[1].w + b[1].l + b[1].t - (a[1].w + a[1].l + a[1].t));
@@ -312,9 +312,9 @@ function gamePage(key, stats) {
       .map(([k, x]) => {
         const r = stats.R.find(y => y.k === k) || { name: 'Friend', o: 'p2' },
           theirs = Object.entries(stats.opp[k] || {})
-            .filter(([type, o]) => gameOf(type) === row.key && !/^tv-vb-/.test(type) && o.n >= RATE_N)
+            .filter(([type, o]) => gameOf(type) === row.key && !/^tv-vb-/.test(type) && o.n >= RATED_AFTER)
             .map(([, o]) => Math.round(o.r));
-        return `<div class="gss-op"><span class="gss-of">${face(k, r.o)}</span><div><b>${esc(r.name)}</b><small>${theirs.length ? 'skill against you ' + fmt(Math.max(...theirs)) : 'new at this'}</small></div><span class="gss-wl">${x.w}–${x.l}${x.t ? `<small>${x.t} tie${x.t === 1 ? '' : 's'}</small>` : ''}</span><i class="gss-pc ${api.pct(x) >= 50 ? 'g' : 'r'}">${api.pct(x)}%</i></div>`;
+        return `<div class="gss-op"><span class="gss-of">${face(k, r.o)}</span><div><b>${esc(r.name)}</b><small>${theirs.length ? 'skill against you ' + formatTime(Math.max(...theirs)) : 'new at this'}</small></div><span class="gss-wl">${x.w}–${x.l}${x.t ? `<small>${x.t} tie${x.t === 1 ? '' : 's'}</small>` : ''}</span><i class="gss-pc ${api.pct(x) >= 50 ? 'g' : 'r'}">${api.pct(x)}%</i></div>`;
       })
       .join('')}</div>`;
   h += lastGames(row, stats) + waysCard(row, stats);

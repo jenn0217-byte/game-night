@@ -48,7 +48,7 @@ CP.cams = {
 CP.MZ = CP.ZN + CP.TL;
 CP.kcap = 1.12;
 const cpM = (x, z) => [-x, CP.MZ - z];
-function cpCam(material) {
+function cupCamera(material) {
   CP.Dc = -material.Zc;
   CP.Hc = material.Hc;
   CP.th = material.th;
@@ -58,23 +58,23 @@ function cpCam(material) {
   CP.cy = material.cy0 - CP.SH;
   CP.kcap = material === CP.cams.std ? 1.12 : 9;
 }
-function cpCamMix(rep, material, u) {
+function cupCameraMix(rep, material, u) {
   const m = k => rep[k] + (material[k] - rep[k]) * u;
   return { Zc: m('Zc'), Hc: m('Hc'), th: m('th'), F: m('F'), cy0: m('cy0') };
 }
-function cpSetH(height) {
+function cupSetHeight(height) {
   CP.H = height;
   CP.SH = Math.max(0, 178 - height);
-  cpCam(CP.cams.std);
-  CP.kN = cpProj(0, 0, CP.Z0)[2];
-  const P = cpPos(10);
+  cupCamera(CP.cams.std);
+  CP.kN = cupProject(0, 0, CP.Z0)[2];
+  const P = cupRackPositions(10);
   CP.ZC = P.reduce((t, q) => t + q[1], 0) / P.length;
 }
-function cpView() {
-  cpCam(CP.cams.std);
+function cupGameView() {
+  cupCamera(CP.cams.std);
 }
 /* each player picks a cup colour; it is stored in the game so both phones agree. */
-const CPCOLS = {
+const CUP_COLORS = {
   b: ['Blue', '#1C3BA7'],
   r: ['Red', '#CC0B09'],
   k: ['Black', '#3A3A3A'],
@@ -84,10 +84,10 @@ const CPCOLS = {
   o: ['Orange', '#F07A1A'],
   y: ['Yellow', '#F2C21A'],
 };
-function cpCol(p, game) {
+function cupColor(p, game) {
   game = game || cur();
   const k = game && game.col && game.col[p];
-  if (CPCOLS[k]) return k;
+  if (CUP_COLORS[k]) return k;
   let kr = p === 'p2';
   attempt(() => {
     if (typeof wantsPink === 'function') {
@@ -98,7 +98,7 @@ function cpCol(p, game) {
   });
   return kr ? 'p' : 'b';
 }
-function cpProj(X, Y, Z) {
+function cupProject(X, Y, Z) {
   const dz = Z + CP.Dc,
     dy = Y - CP.Hc,
     dep = dz * CP.ct - dy * CP.st,
@@ -106,11 +106,11 @@ function cpProj(X, Y, Z) {
     k = CP.F / dep;
   return [50 + X * k, CP.cy - up * k, k];
 }
-const cpK = (Z, Y) => CP.F / ((Z + CP.Dc) * CP.ct - ((Y || 0) - CP.Hc) * CP.st);
+const cupScaleAt = (Z, Y) => CP.F / ((Z + CP.Dc) * CP.ct - ((Y || 0) - CP.Hc) * CP.st);
 /* rack layouts, rims touching (2R apart, rows 2R*sin60 apart), back row near the far edge */
-const CPPOS = {};
-function cpPos(n) {
-  if (CPPOS[n]) return CPPOS[n].map(q => q.slice());
+const cupPositions = {};
+function cupRackPositions(n) {
+  if (cupPositions[n]) return cupPositions[n].map(q => q.slice());
   const out = [],
     S = CP.S,
     RZ = S * 0.866,
@@ -133,27 +133,27 @@ function cpPos(n) {
   } else if (n === 2) {
     out.push([0, ZB], [0, ZB - S]);
   } else for (let i = 0; i < n; i++) out.push([0, ZB - 2 - i * S]);
-  CPPOS[n] = out;
+  cupPositions[n] = out;
   return out.map(q => q.slice());
 }
-const cpLeft = a => (a || []).filter(Boolean).length;
-const cpRack = () => [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+const cupLeft = a => (a || []).filter(Boolean).length;
+const cupRack = () => [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 /* otherwise cups stay where they are */
-function cpRerack(after) {
-  const left = cpLeft(after),
+function cupRerack(after) {
+  const left = cupLeft(after),
     count = after.length;
   for (const k of [6, 3]) if (left === k && count > k) return Array(k).fill(1);
   return after;
 }
-const cpSeen = new Set();
-function cpSeenLoad(id) {
+const cupSeen = new Set();
+function cupSeenLoad(id) {
   attempt(() => {
     const s = JSON.parse(Saved.get('gn-cup-seen-' + id) || '[]');
-    s.forEach(x => cpSeen.add(x));
+    s.forEach(x => cupSeen.add(x));
   });
 }
-function cpSeenAdd(gid, sid) {
-  cpSeen.add(sid);
+function cupSeenAdd(gid, sid) {
+  cupSeen.add(sid);
   attempt(() => {
     const k = 'gn-cup-seen-' + gid,
       s = JSON.parse(Saved.get(k) || '[]');
@@ -163,8 +163,8 @@ function cpSeenAdd(gid, sid) {
 }
 /* the throw: a = X where it comes down at depth d. Deterministic fixed substeps, so both phones see the same arc.
    v>=4: high arc, 0.8-0.9s flight, one bounce and a quick roll-out. Older shots keep their flatter arc. */
-function cpSim(cups, throwX, d, toolLevel) {
-  const P = cpPos(cups.length),
+function simulateCupThrow(cups, throwX, d, toolLevel) {
+  const P = cupRackPositions(cups.length),
     nv = (toolLevel || 0) >= 4,
     n7 = (toolLevel || 0) >= 8,
     n9 = (toolLevel || 0) >= 9,
@@ -300,7 +300,7 @@ function cpSim(cups, throwX, d, toolLevel) {
  * the swipe: direction aims (the ball comes down on the screen ray the finger drew), length plus
  * release speed set the distance
  */
-function cpAim(path) {
+function cupAim(path) {
   if (!path || path.length < 2) return null;
   const a = path[0],
     z = path[path.length - 1],
@@ -323,9 +323,9 @@ function cpAim(path) {
     speed = ((Math.hypot(ze.x - q.x, ze.y - q.y) / dt) * 1000) / height;
   const P = (Math.hypot(dx, dy) / height) * (0.9 + 0.1 * Math.min(1, speed / 0.5)) + 0.08 * Math.min(speed, 4),
     Z = Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, CP.ZC + (P - CP.P0) * CP.GAIN));
-  const b = cpProj(0, CP.br, CP.Z0),
-    sy = cpProj(0, CP.CH, Z)[1],
-    k = cpK(Z, CP.CH),
+  const b = cupProject(0, CP.br, CP.Z0),
+    sy = cupProject(0, CP.CH, Z)[1],
+    k = cupScaleAt(Z, CP.CH),
     sx = b[0] + (dx / dy) * (b[1] - sy);
   return { X: Math.max(-60, Math.min(60, (sx - 50) / k)), Z, P, sp: speed };
 }
@@ -333,8 +333,8 @@ function cpAim(path) {
  * a few px of finger error is a whole row in perspective: depth eases toward the live cups, the
  * landing is drawn a little toward the nearest cup
  */
-function cpAssist(cups, X, Z) {
-  const P = cpPos(cups.length),
+function assistCupThrow(cups, X, Z) {
+  const P = cupRackPositions(cups.length),
     live = P.filter((_, i) => cups[i]);
   if (!live.length) return { X, Z };
   const zc = live.reduce((t, q) => t + q[1], 0) / live.length,
@@ -358,15 +358,15 @@ function cpAssist(cups, X, Z) {
   }
   return { X, Z };
 }
-let CPHINT = null;
-const cpHintOn = () => {
-  if (CPHINT == null) {
-    CPHINT = Saved.get('gn-hint-cup') !== '1';
+let cupHintState = null;
+const cupHintOn = () => {
+  if (cupHintState == null) {
+    cupHintState = Saved.get('gn-hint-cup') !== '1';
   }
-  return CPHINT;
+  return cupHintState;
 };
-const cpHintDone = () => {
-  if (CPHINT === false) return;
-  CPHINT = false;
+const cupHintDone = () => {
+  if (cupHintState === false) return;
+  cupHintState = false;
   Saved.set('gn-hint-cup', '1');
 };

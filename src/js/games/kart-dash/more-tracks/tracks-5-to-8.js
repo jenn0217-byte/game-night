@@ -25,7 +25,7 @@
       Saved.set(k, v);
     };
   /* wheels */
-  const WH = [
+  const WHEEL_KINDS = [
     { id: 'std', n: 'STANDARD', lv: 1, m: 1, o: 1, s: 1 },
     { id: 'slick', n: 'SLICK', lv: 3, m: 1.012, o: 0.9, s: 0.9 },
     { id: 'off', n: 'OFF-ROAD', lv: 6, m: 0.992, o: 1.18, s: 1.2 },
@@ -39,10 +39,10 @@
   };
   link.wheel = () => {
     const v = get('gn-kart-wh');
-    const w = WH.find(x => x.id === v) || WH[0];
-    return w.lv <= link.level() ? w : WH[0];
+    const w = WHEEL_KINDS.find(x => x.id === v) || WHEEL_KINDS[0];
+    return w.lv <= link.level() ? w : WHEEL_KINDS[0];
   };
-  link.wheels = () => WH.map(w => ({ ...w, locked: w.lv > link.level() }));
+  link.wheels = () => WHEEL_KINDS.map(w => ({ ...w, locked: w.lv > link.level() }));
   link.pickWheel = id => put('gn-kart-wh', id);
   link.wm = () => link.wheel().m;
   link.wo = () => link.wheel().o;

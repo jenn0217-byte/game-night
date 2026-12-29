@@ -6,7 +6,7 @@ function liveBox(game) {
   let rec = '';
   if (Lw && (width[me] || width[opponent]))
     rec = `<span>Live wins: ${esc(nameOf(me))} ${width[me] || 0} · ${esc(nameOf(opponent))} ${width[opponent] || 0}</span>`;
-  return `<div class="qbbox"><small>Play live together</small><span>Both phones at once. Whoever has the chance attacks, the other defends.</span>${rec}<small style="margin-top:6px">Weather</small>${wxChips()}<small style="margin-top:6px">Your kit</small>${kitSw(KITK.get().k, 'soccer-kit')}<button class="btn arcplay" data-act="soccer-live">▶ Play live</button></div>`;
+  return `<div class="qbbox"><small>Play live together</small><span>Both phones at once. Whoever has the chance attacks, the other defends.</span>${rec}<small style="margin-top:6px">Weather</small>${weatherChips()}<small style="margin-top:6px">Your kit</small>${kitSwatches(KITK.get().k, 'soccer-kit')}<button class="btn arcplay" data-act="soccer-live">▶ Play live</button></div>`;
 }
 {
   const soccer = G.soccer,
@@ -19,7 +19,7 @@ function liveBox(game) {
     const i = html.indexOf('<div class="arccard">');
     if (i < 0) return html;
     let card;
-    if (RSUI.pick === 'season') card = seasonHTML();
+    if (soccerUi.pick === 'season') card = seasonHTML();
     else
       card = html
         .slice(i + '<div class="arccard">'.length)
@@ -32,7 +32,7 @@ function liveBox(game) {
       .slice(0, i)
       .replace(
         'You both get the same level. Higher score wins.',
-        RSUI.pick === 'season'
+        soccerUi.pick === 'season'
           ? 'Your season vs the computer'
           : 'Take turns: you both play the same match vs the computer. 100 a goal, minus 50 a goal against.',
       );
@@ -40,7 +40,7 @@ function liveBox(game) {
   };
   soccer.act = async function (action, element, game) {
     if (action === 'soccer-wx') {
-      WXK.set({ w: element.dataset.w });
+      weatherChoice.set({ w: element.dataset.w });
       render();
       return;
     }
@@ -50,43 +50,43 @@ function liveBox(game) {
       return;
     }
     if (action === 'soccer-skit') {
-      const season = SVS.get();
+      const season = seasonStore.get();
       if (season) {
         season.ts[0].kit = +element.dataset.k;
         season.ts.forEach((q, i) => {
           if (i && q.kit === season.ts[0].kit) q.kit = (q.kit + 3) % KITS.length;
         });
-        SVS.set(season);
+        seasonStore.set(season);
       }
       KITK.set({ k: +element.dataset.k });
       render();
       return;
     }
     if (action === 'soccer-season') {
-      RSUI.pick = 'season';
+      soccerUi.pick = 'season';
       render();
       return;
     }
     if (action === 'soccer-back') {
-      RSUI.pick = null;
+      soccerUi.pick = null;
       render();
       return;
     }
     if (action === 'soccer-snext') {
-      const o = SVS.get(),
-        n = SVnew();
+      const o = seasonStore.get(),
+        n = newCupSeason();
       n.yr = ((o && o.yr) || 0) + 1;
       if (o) n.ts[0] = o.ts[0];
-      SVS.set(n);
+      seasonStore.set(n);
       render();
       return;
     }
     if (action === 'soccer-sgo' && game) {
-      const season = SVS.get();
+      const season = seasonStore.get();
       if (!season) return;
       if (season.cup) {
         const o = season.ts[season.cup.op];
-        RSUI.pick = null;
+        soccerUi.pick = null;
         ARS = {
           gid: game.id,
           key: 'soccer',
@@ -108,7 +108,7 @@ function liveBox(game) {
       if (season.w >= season.wk.length) return;
       const p = season.wk[season.w].find(p => p[0] === 0 || p[1] === 0),
         o = season.ts[p[0] === 0 ? p[1] : p[0]];
-      RSUI.pick = null;
+      soccerUi.pick = null;
       ARS = {
         gid: game.id,
         key: 'soccer',
@@ -133,7 +133,7 @@ function liveBox(game) {
       let done = false,
         un = null;
       const go = role => {
-        RSUI.pick = null;
+        soccerUi.pick = null;
         ARS = {
           gid: game.id,
           key: 'soccer',
@@ -181,7 +181,7 @@ function liveBox(game) {
         return;
       }
       const S = ARS.S;
-      if (S) rsStop(S);
+      if (S) soccerStop(S);
       ARS = null;
       render();
       return;
@@ -194,7 +194,7 @@ window.rsDone = async (game, m, state) => {
     if (m.mode === 'live') {
       const role = state.net ? state.net.role : m.role,
         liveRes = state.liveRes;
-      rsStop(state);
+      soccerStop(state);
       if (!liveRes || role !== 'host') return;
       const opponent = other(me),
         win = liveRes.w === 0 ? me : opponent;
@@ -208,22 +208,22 @@ window.rsDone = async (game, m, state) => {
       return;
     }
     if (m.mode === 'season') {
-      const season = SVS.get();
+      const season = seasonStore.get();
       if (!season) return;
       if (m.cup && season.cup) {
-        SVcup(
+        saveCupGame(
           season,
           state.M.sc[0],
           state.M.sc[1],
           state.liveRes ? state.liveRes.w : state.M.sc[0] > state.M.sc[1] ? 0 : 1,
         );
-        SVS.set(season);
-        RSUI.pick = 'season';
+        seasonStore.set(season);
+        soccerUi.pick = 'season';
         return;
       }
-      SVafter(season, state.M.sc[0], state.M.sc[1]);
-      SVS.set(season);
-      RSUI.pick = 'season';
+      afterCupGame(season, state.M.sc[0], state.M.sc[1]);
+      seasonStore.set(season);
+      soccerUi.pick = 'season';
       return;
     }
   } catch (error) {

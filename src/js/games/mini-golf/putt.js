@@ -1,6 +1,6 @@
 /* Mini Golf: the shape of a hole and how the ball rolls */
 /* geometry: tile polygons, boundary edges (chained into loops), physics segments, obstacle shapes */
-function mgGeo(h) {
+function golfHoleGeometry(h) {
   if (h._g) return h._g;
   const rows = h.map.length,
     cols = Math.max(...h.map.map(r => r.length));
@@ -122,7 +122,7 @@ function mgGeo(h) {
       });
     else if (t === 'circ') circs.push({ x: obstacle[1], y: obstacle[2], r: obstacle[3] });
     else if (t === 'mill') mills.push({ x: obstacle[1], y: obstacle[2], a0: obstacle[3] });
-    else if (t === 'bump') bumps.push({ x: obstacle[1], y: obstacle[2], r: MG.BUMP });
+    else if (t === 'bump') bumps.push({ x: obstacle[1], y: obstacle[2], r: GOLF_PHYSICS.BUMP });
   }
   const oseg = [];
   obstacles.forEach(options => {
@@ -137,7 +137,7 @@ function mgGeo(h) {
     .map(obstacle => [obstacle.P[0][0], obstacle.P[0][1], obstacle.P[1][0], obstacle.P[1][1]]);
   return (h._g = { rows, cols, tiles, polys, loops, segs, ob: obstacles, oseg, sticks, circs, mills, bumps });
 }
-const mgTile = (grid, x, y) => {
+const golfTile = (grid, x, y) => {
   const c = Math.floor(x),
     r = Math.floor(y);
   if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows) return '.';
@@ -147,7 +147,7 @@ const mgTile = (grid, x, y) => {
     fy = y - r;
   return (tile === '1' ? fx + fy < 1 : tile === '2' ? fx > fy : tile === '3' ? fy > fx : fx + fy > 1) ? '#' : '.';
 };
-const MGDIR = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+const GOLF_DIRECTIONS = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 /*
  * themed pieces: water currents (U D L R push hard along the flow), hazards (x water/void/pit, W
  * waterfall: the ball splashes and goes back to where it was hit from, one stroke), moving things
@@ -155,8 +155,8 @@ const MGDIR = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
  * wormholes that move the ball. Moving things are a function of time only: each shot stores the clock
  * it started at (ph), so both phones replay it exactly.
  */
-const MGCUR = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
-function mgMvPos(mover, THREE) {
+const GOLF_CURRENTS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+function golfMoverPosition(mover, THREE) {
   const u = (((THREE / mover.T + (mover.p0 || 0)) % 1) + 1) % 1;
   if (mover.path === 'orbit') {
     const a = u * 2 * Math.PI * (mover.dir || 1);
@@ -173,8 +173,8 @@ function mgMvPos(mover, THREE) {
   return { x, y, ang: Math.atan2(mover.b[1] - mover.a[1], mover.b[0] - mover.a[0]) + (fw < 0 ? Math.PI : 0) };
 }
 /* the circles that make a moving thing solid (a gator is a chain of three) */
-function mgMvBodies(mover, THREE) {
-  const p = mgMvPos(mover, THREE),
+function golfMoverBodies(mover, THREE) {
+  const p = golfMoverPosition(mover, THREE),
     n = mover.n || 1,
     out = [];
   for (let i = 0; i < n; i++) {
@@ -191,11 +191,11 @@ function mgMvBodies(mover, THREE) {
  * simulation: fixed 240 steps/s in tile units, accumulated from elapsed time, interpolated for
  * drawing; deterministic (no randomness) so replays match
  */
-function mgSim(hole, from, vx, vy, ma, phase) {
-  const h = mgHole(hole),
-    grid = mgGeo(h),
+function stepGolfBall(hole, from, vx, vy, ma, phase) {
+  const h = golfHole(hole),
+    grid = golfHoleGeometry(h),
     cup = h.cup,
-    radius = MG.R,
+    radius = GOLF_PHYSICS.R,
     MV = h.mv || [],
     T0 = +phase || 0;
   const ball = { x: from[0], y: from[1], vx, vy, r: radius, m: 1 },
@@ -236,16 +236,16 @@ function mgSim(hole, from, vx, vy, ma, phase) {
       this.t += step;
       const sp0 = Math.hypot(ball.vx, ball.vy);
       if (sp0 > 0) {
-        const ns = Math.max(0, sp0 - (sp0 * MG.FK + MG.FC) * step);
+        const ns = Math.max(0, sp0 - (sp0 * GOLF_PHYSICS.FK + GOLF_PHYSICS.FC) * step);
         ball.vx *= ns / sp0;
         ball.vy *= ns / sp0;
       }
-      const tile = mgTile(grid, ball.x, ball.y),
-        sd = MGDIR[tile],
-        current = MGCUR[tile];
+      const tile = golfTile(grid, ball.x, ball.y),
+        sd = GOLF_DIRECTIONS[tile],
+        current = GOLF_CURRENTS[tile];
       if (sd) {
-        ball.vx += sd[0] * MG.SLOPE * step;
-        ball.vy += sd[1] * MG.SLOPE * step;
+        ball.vx += sd[0] * GOLF_PHYSICS.SLOPE * step;
+        ball.vy += sd[1] * GOLF_PHYSICS.SLOPE * step;
       }
       if (current) {
         ball.vx += current[0] * 7 * step;
@@ -305,8 +305,8 @@ function mgSim(hole, from, vx, vy, ma, phase) {
           }
           continue;
         }
-        const A = mgMvBodies(mover, TT),
-          B = mgMvBodies(mover, TT + 0.002);
+        const A = golfMoverBodies(mover, TT),
+          B = golfMoverBodies(mover, TT + 0.002);
         A.forEach((c, i) =>
           ballHit(
             { x: c.x, y: c.y, r: c.r, vx: (B[i].x - c.x) / 0.002, vy: (B[i].y - c.y) / 0.002, m: 1e9 },
@@ -317,12 +317,12 @@ function mgSim(hole, from, vx, vy, ma, phase) {
       }
       ball.x += ball.vx * step;
       ball.y += ball.vy * step;
-      for (const w of grid.segs) segHit(ball, w[0], w[1], w[2], w[3], MG.EW);
-      for (const w of grid.oseg) segHit(ball, w[0], w[1], w[2], w[3], MG.EO);
-      ball.r = radius + MG.STK;
-      for (const stick of grid.sticks) segHit(ball, stick[0], stick[1], stick[2], stick[3], MG.EO);
+      for (const w of grid.segs) segHit(ball, w[0], w[1], w[2], w[3], GOLF_PHYSICS.EW);
+      for (const w of grid.oseg) segHit(ball, w[0], w[1], w[2], w[3], GOLF_PHYSICS.EO);
+      ball.r = radius + GOLF_PHYSICS.STK;
+      for (const stick of grid.sticks) segHit(ball, stick[0], stick[1], stick[2], stick[3], GOLF_PHYSICS.EO);
       ball.r = radius;
-      for (const c of grid.circs) ballHit({ x: c.x, y: c.y, r: c.r, vx: 0, vy: 0, m: 1e9 }, ball, MG.EO);
+      for (const c of grid.circs) ballHit({ x: c.x, y: c.y, r: c.r, vx: 0, vy: 0, m: 1e9 }, ball, GOLF_PHYSICS.EO);
       for (const bump of grid.bumps)
         if (ballHit({ x: bump.x, y: bump.y, r: bump.r, vx: 0, vy: 0, m: 1e9 }, ball, 1)) {
           const distance = Math.hypot(ball.vx, ball.vy);
@@ -341,22 +341,22 @@ function mgSim(hole, from, vx, vy, ma, phase) {
           const nw = Math.max(0, wa - (wa * 0.9 + 0.35) * step);
           millNow.w = Math.sign(millNow.w) * nw;
         }
-        ballHit({ x: mill.x, y: mill.y, r: MG.HUB, vx: 0, vy: 0, m: 1e9 }, ball, MG.EO);
+        ballHit({ x: mill.x, y: mill.y, r: GOLF_PHYSICS.HUB, vx: 0, vy: 0, m: 1e9 }, ball, GOLF_PHYSICS.EO);
         for (let k = 0; k < 4; k++) {
           const a = millNow.a + (k * Math.PI) / 2,
-            ex = mill.x + Math.cos(a) * MG.ARM,
-            ey = mill.y + Math.sin(a) * MG.ARM,
+            ex = mill.x + Math.cos(a) * GOLF_PHYSICS.ARM,
+            ey = mill.y + Math.sin(a) * GOLF_PHYSICS.ARM,
             dx = ex - mill.x,
             dy = ey - mill.y,
             LL = dx * dx + dy * dy;
           let t = ((ball.x - mill.x) * dx + (ball.y - mill.y) * dy) / LL;
-          t = Math.max((MG.HUB / MG.ARM) * 0.5, Math.min(1, t));
+          t = Math.max((GOLF_PHYSICS.HUB / GOLF_PHYSICS.ARM) * 0.5, Math.min(1, t));
           const px = mill.x + dx * t,
             py = mill.y + dy * t;
           let nx = ball.x - px,
             ny = ball.y - py;
           const distance = Math.hypot(nx, ny),
-            rr = radius + MG.ARMW / 2;
+            rr = radius + GOLF_PHYSICS.ARMW / 2;
           if (distance >= rr || distance === 0) continue;
           nx /= distance;
           ny /= distance;
@@ -383,18 +383,18 @@ function mgSim(hole, from, vx, vy, ma, phase) {
         dy = cup[1] - ball.y,
         distance = Math.hypot(dx, dy),
         speed = Math.hypot(ball.vx, ball.vy);
-      if (distance < MG.CUP && speed < 3.2) {
+      if (distance < GOLF_PHYSICS.CUP && speed < 3.2) {
         this.inCup = true;
         this.ent = [ball.x, ball.y];
         ball.vx = ball.vy = 0;
         this.done = true;
         return;
       }
-      if (distance < MG.CUP + radius && speed < 3.2) {
+      if (distance < GOLF_PHYSICS.CUP + radius && speed < 3.2) {
         ball.vx += dx * 40 * step;
         ball.vy += dy * 40 * step;
       }
-      if (mgTile(grid, ball.x, ball.y) !== '.') this.last = [ball.x, ball.y];
+      if (golfTile(grid, ball.x, ball.y) !== '.') this.last = [ball.x, ball.y];
       else {
         ball.x = this.last[0];
         ball.y = this.last[1];

@@ -98,7 +98,7 @@
       return '';
     }
   };
-  const CK =
+  const CHECK_ICON =
     '<svg class="trs-e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2BA56A"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const EM = {
     '🎯': 'i-c_game',
@@ -124,7 +124,7 @@
     ['more', 'Extras'],
     ['mine', 'Mine'],
   ];
-  const SL = {
+  const SLOT_GROUPS = {
     head: 'hat',
     hair: 'hat',
     face: 'face',
@@ -138,7 +138,7 @@
   };
   const cat = i =>
     i.kind === 'wear'
-      ? SL[i.look.s] || 'more'
+      ? SLOT_GROUPS[i.look.s] || 'more'
       : i.kind === 'game'
         ? i.look.g === 'win'
           ? 'win'
@@ -199,7 +199,7 @@
     ],
   };
   /* the newest shop items: first in their row, with a New tag for a few weeks */
-  const N24 =
+  const NEW_ITEMS =
     Date.now() < Date.UTC(2027, 0, 12)
       ? new Set(
           'w-sun w-beret w-cowb w-cat w-flcr w-bclip w-glst w-glct w-hearts w-pearl w-locket w-scarf w-wings w-vars w-socc w-strp w-tied w-hswt w-fldr w-dotd w-mary w-comb w-hsnk w-crown w-frog w-straw w-uni w-glbig w-bowt w-band w-cape w-drag w-guit gm-disco gm-robot gm-floss gm-guitar gm-flex gm-sprinkler gm-stars gm-run gi-heart gi-daisy gi-lovefly gi-butterfly gi-bunny gi-robot gi-berry gi-dondice gi-flower gi-donut'.split(
@@ -212,8 +212,8 @@
     body: { frame: '', y0: 0.16, y1: 1.1, yaw: 0.35, el: 0.06 },
     legs: { frame: '', y0: -0.06, y1: 1.1, yaw: 0.35, el: 0.05 },
   };
-  const AGE = new Map([...N24].map((id, n) => [id, n < 23 ? 1 : 2]));
-  const nFirst = l => [...l].sort((a, b) => (AGE.get(b.id) || 0) - (AGE.get(a.id) || 0));
+  const AGE = new Map([...NEW_ITEMS].map((id, n) => [id, n < 23 ? 1 : 2]));
+  const newestFirst = l => [...l].sort((a, b) => (AGE.get(b.id) || 0) - (AGE.get(a.id) || 0));
   let state = null; // {ov,root,tab,sel,ask,live,v3,fin,grip}
   const on = i => {
     const saved = shopNow().load();
@@ -224,7 +224,7 @@
       i = g && shopNow().BY[g];
     return i && i.price && !shopNow().has(i, shopNow().load()) ? i : null;
   };
-  const PW = {
+  const PACK_WORDS = {
       adv: 'QUEST',
       marvel: 'HERO',
       nature: 'WILD',
@@ -234,14 +234,14 @@
       tvnight: 'TV',
       world: 'WORLD',
     },
-    PK = ['#D63384', '#2F7FD1', '#1F8A5B', '#8A4FD0', '#C2571A'];
+    PACK_COLORS = ['#D63384', '#2F7FD1', '#1F8A5B', '#8A4FD0', '#C2571A'];
   function pack(i) {
     const k = i.id.slice(3),
-      w = (PW[k] || k).toUpperCase().slice(0, 5),
+      w = (PACK_WORDS[k] || k).toUpperCase().slice(0, 5),
       L = 'LAVIGMESORTPCNEHUBDK';
     let h = 0;
     for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const c = PK[h % PK.length],
+    const c = PACK_COLORS[h % PACK_COLORS.length],
       off = Math.floor((5 - w.length) / 2);
     let o = '';
     for (let r = 0; r < 4; r++)
@@ -342,7 +342,7 @@
               .replace('Find a secret achievement', 'Secret'),
           )}</span>`
         : `<span class="q${lf < i.price ? ' poor' : ''}">${wallet().COINSVG}${i.price}</span>`;
-    return `<button class="trs-c${state.sel === i.id ? ' on' : ''}${lk ? ' lock' : ''}" data-ti="${i.id}" aria-pressed="${state.sel === i.id}" aria-label="${esc(i.name)}, ${own ? 'yours' : lk ? esc(r.txt) : i.price + ' coins'}">${state.fresh.includes(i.id) || (N24.has(i.id) && !own) ? '<em class="trs-new">New</em>' : ''}${thumb(i)}<b>${esc(i.name)}</b>${q}</button>`;
+    return `<button class="trs-c${state.sel === i.id ? ' on' : ''}${lk ? ' lock' : ''}" data-ti="${i.id}" aria-pressed="${state.sel === i.id}" aria-label="${esc(i.name)}, ${own ? 'yours' : lk ? esc(r.txt) : i.price + ' coins'}">${state.fresh.includes(i.id) || (NEW_ITEMS.has(i.id) && !own) ? '<em class="trs-new">New</em>' : ''}${thumb(i)}<b>${esc(i.name)}</b>${q}</button>`;
   }
   const grid = l => `<div class="trs-g">${l.map(card).join('')}</div>`;
   function body() {
@@ -358,7 +358,7 @@
         lf = shopNow().left();
       if (currentGoal)
         h += `<h4>Saving for</h4><button class="trs-goal" data-ti="${currentGoal.id}">${thumb(currentGoal)}<span><b>${esc(currentGoal.name)}</b><small>${lf >= currentGoal.price ? 'You have enough!' : withCommas(currentGoal.price - lf) + ' more coins'}</small><span class="trs-pb"><i style="width:${Math.min(100, (lf / currentGoal.price) * 100)}%"></i></span></span></button>`;
-      const newItems = shopItems.filter(shopItem => N24.has(shopItem.id) && !shopNow().has(shopItem, saved)),
+      const newItems = shopItems.filter(shopItem => NEW_ITEMS.has(shopItem.id) && !shopNow().has(shopItem, saved)),
         dy = Math.floor(Date.now() / 864e5);
       const n6 =
         newItems.length > 6
@@ -418,17 +418,17 @@
     } else {
       const l = shopItems.filter(shopItem => cat(shopItem) === tab);
       if (tab === 'game') {
-        const rows = Object.keys(shopNow().GAMEN).map(game => [game, nFirst(l.filter(i => i.look.g === game))]),
+        const rows = Object.keys(shopNow().GAMEN).map(game => [game, newestFirst(l.filter(i => i.look.g === game))]),
           fresh = ([, q]) => (q[0] && AGE.get(q[0].id)) || 0;
         for (const [g, q] of rows.sort((a, b) => fresh(b) - fresh(a))) {
           if (q.length) h += `<h4>${shopNow().GAMEN[g]}</h4>` + grid(q);
         }
       } else if (SUB[tab])
         for (const [n, f] of SUB[tab]) {
-          const q = nFirst(l.filter(f));
+          const q = newestFirst(l.filter(f));
           if (q.length) h += `<h4>${n}</h4>` + grid(q);
         }
-      else h += grid(nFirst(l));
+      else h += grid(newestFirst(l));
     }
     return h;
   }
@@ -441,7 +441,7 @@
           .map(id => shopNow().BY[id])
           .filter(x => x && shopNow().has(x, have)),
         fill = shopNow()
-          .IT.filter(x => x.kind === 'wear' && !shopNow().isCh(x) && !shopNow().has(x, have) && N24.has(x.id))
+          .IT.filter(x => x.kind === 'wear' && !shopNow().isCh(x) && !shopNow().has(x, have) && NEW_ITEMS.has(x.id))
           .slice(Math.floor(Date.now() / 864e5) % 6),
         six = (worn.length ? worn : fill).slice(0, 6);
       return `<h3>${worn.length ? 'You’re wearing' : 'Try these on'}</h3><div class="trs-worn">${six
@@ -541,7 +541,7 @@
     try {
       const models = await Models3d();
       if (!models || !canvas.isConnected) {
-        if (canvas.isConnected) noGL();
+        if (canvas.isConnected) showWithout3d();
         return;
       }
       await models.preload(look());
@@ -642,10 +642,10 @@
       if (state.sel) stage();
     } catch (error) {
       console.warn('trs live', error);
-      noGL();
+      showWithout3d();
     }
   }
-  function noGL() {
+  function showWithout3d() {
     const element = state && $(state.root, '.trs-view');
     if (!element) return;
     const s = $(element, '.gnw-wsp');
@@ -927,7 +927,7 @@
       element = document.createElement('div');
     element.className = 'trs-cs';
     element.innerHTML = `<div class="trs-hd"><h2>Your coins</h2><button class="trs-x" data-tkx aria-label="Close">${X}</button></div><div class="trs-body"><div class="trs-bal">${w.COINSVG}<span><b>${withCommas(l)}</b><small>to spend</small><small>${withCommas(e)} earned, ${withCommas(Math.max(0, e - l))} spent so far</small></span></div>
-   <h4>Today’s challenges</h4><ul class="trs-l">${t.list.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.ok ? CK : w.dayPic(q)}<span>${esc(q.txt)}<small>${q.ok ? 'Done' : q.cur + ' of ' + q.need}</small></span>${em(q.coins)}</li>`).join('')}</ul>
+   <h4>Today’s challenges</h4><ul class="trs-l">${t.list.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.ok ? CHECK_ICON : w.dayPic(q)}<span>${esc(q.txt)}<small>${q.ok ? 'Done' : q.cur + ' of ' + q.need}</small></span>${em(q.coins)}</li>`).join('')}</ul>
    <h4>How to earn coins</h4><ul class="trs-l">${[
      ['i-start10', 'Finish any game', 'Win or lose. Longer games pay more', range('done')],
      ['i-victory', 'Win it', 'On top of that', range('win')],
@@ -946,9 +946,9 @@
     tierClasses = ['t-b', 't-s', 't-g', 't-d'],
     NEED = [1, 10, 25],
     AR = { cup: 't-night', lv10: 't-l10', lv25: 't-l25', lv50: 't-l50' },
-    CT = { A: 'First steps', B: 'Winning', C: 'Playing together', E: 'Big milestones', D: 'Secret and silly' };
+    CHAPTERS = { A: 'First steps', B: 'Winning', C: 'Playing together', E: 'Big milestones', D: 'Secret and silly' };
   const keys = () => {
-    const a = wallet().achCalc(),
+    const a = wallet().countAchievements(),
       t = wallet().trophies(),
       o = [];
     ((a && a.list) || []).forEach(q => q.ok && o.push('a:' + q.id));
@@ -1000,7 +1000,9 @@
   /* the cups on one game's page in Stats */
   function cupsOf(key) {
     const row = cupRows().find(row => row.key === key);
-    return row ? `<div class="trs-tg gss-card"><div class="r"><b>Cups</b>${cups(row)}</div>${cupProgress(row)}</div>` : '';
+    return row
+      ? `<div class="trs-tg gss-card"><div class="r"><b>Cups</b>${cups(row)}</div>${cupProgress(row)}</div>`
+      : '';
   }
   const nextCups = rows =>
     rows
@@ -1024,7 +1026,7 @@
     if (!game.got[3]) return { i: 3, cur: 0, max: 0, txt: 'Reach Pro skill' };
     return null;
   }
-  function troBody() {
+  function trophyBody() {
     const t = wallet().trophies();
     if (!t) return '';
     const s = sum(t);
@@ -1062,12 +1064,11 @@
             `<div class="trs-tg"><div class="r"><span class="trs-gi">${row.icon}</span><b>${esc(row.title)}${isNew(row) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${cups(row)}</div>${cupProgress(row)}</div>`,
         )
         .join('');
-    if (some.length < rows.length)
-      h += `<button class="trs-more" data-tall>Show all ${rows.length} games</button>`;
+    if (some.length < rows.length) h += `<button class="trs-more" data-tall>Show all ${rows.length} games</button>`;
     return h;
   }
   function achBody() {
-    const a = wallet().achCalc();
+    const a = wallet().countAchievements();
     if (!a || !a.list) return '';
     let h = '';
     const nw = q => roomNow.fr.includes('a:' + q.id),
@@ -1077,9 +1078,9 @@
         .slice(0, 5);
     if (nr.length)
       h += `<h4>Almost there</h4><div class="trs-row">${nr.map(q => `<button class="trs-nx" data-ta="${q.id}">${iconHtml('i-' + q.id)}<span class="t"><b>${esc(q.t)}</b><small>${withCommas(q.cur)} of ${withCommas(q.max)}</small><span class="trs-pb"><i style="width:${(q.cur / q.max) * 100}%"></i></span></span></button>`).join('')}</div>`;
-    for (const c in CT) {
+    for (const c in CHAPTERS) {
       const l = a.list.filter(q => q.cat === c);
-      h += `<h4>${CT[c]} <small>${l.filter(q => q.ok).length} of ${l.length}</small></h4><div class="trs-g">${l
+      h += `<h4>${CHAPTERS[c]} <small>${l.filter(q => q.ok).length} of ${l.length}</small></h4><div class="trs-g">${l
         .slice()
         .sort((x, y) => nw(y) - nw(x) || y.ok - x.ok)
         .map(q => medal(q, nw(q)))
@@ -1096,12 +1097,12 @@
       element.setAttribute('aria-selected', o);
     });
     const element = $(root, '.trs-body');
-    element.innerHTML = roomNow.tab === 'tro' ? troBody() : achBody();
+    element.innerHTML = roomNow.tab === 'tro' ? trophyBody() : achBody();
     element.scrollTop = 0;
   }
   function detail(id) {
     const q = wallet()
-      .achCalc()
+      .countAchievements()
       .list.find(x => x.id === id);
     if (!q) return;
     const element = $(roomNow.root, '.trs-det');
@@ -1119,7 +1120,7 @@
         const parts = k.split(':');
         if (parts[0] === 'a') {
           const q = wallet()
-            .achCalc()
+            .countAchievements()
             .list.find(x => x.id === parts[1]);
           return q && { im: 'i-' + q.id, t: q.t, s: `Achievement, ${q.coins} coins` };
         }
@@ -1166,7 +1167,7 @@
   function room(tab) {
     if (roomNow) return;
     const t = wallet().trophies(),
-      a = wallet().achCalc();
+      a = wallet().countAchievements();
     if (!t || !a) return;
     const element = document.createElement('div');
     element.className = 'trs-room';
@@ -1199,7 +1200,7 @@
   /* Stats card (the "Trophies" shelf) */
   function cardIn(element, fig) {
     const t = wallet().trophies(),
-      a = wallet().achCalc();
+      a = wallet().countAchievements();
     if (!t || !a) return false;
     if (!remember('gn-trseen-' + myId())) remember('gn-trseen-' + myId(), keys());
     const s = sum(t),
@@ -1369,6 +1370,6 @@
     room,
     cardIn,
     cupsOf,
-    em: e => (e === '✅' ? CK : EM[e] ? iconHtml(EM[e], 'trs-e') : e),
+    em: e => (e === '✅' ? CHECK_ICON : EM[e] ? iconHtml(EM[e], 'trs-e') : e),
   };
 })();

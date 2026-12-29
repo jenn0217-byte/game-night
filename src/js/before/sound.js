@@ -71,7 +71,7 @@ function setMuted(on) {
 }
 
 /* how a game sound feels in the hand; the ones not named here are only heard */
-const FX_BUZZ = {
+const EFFECT_VIBRATIONS = {
   tick: 'light',
   tok: 'light',
   tap: 'light',
@@ -94,12 +94,12 @@ const FX_BUZZ = {
   crunch: 'heavy',
   win: 'win',
 };
-const SFX_BUZZ = { tap: 8, ding: [12, 40, 12], win: [20, 40, 20, 40, 60] };
+const SOUND_VIBRATIONS = { tap: 8, ding: [12, 40, 12], win: [20, 40, 20, 40, 60] };
 const WIN_WAIT = 350; // ms: the result card's win tune gets this long to take the place of the short win sound
 const DING_GAP = 300;
 
 function playEffect(name, options = {}) {
-  const buzz = FX_BUZZ[name],
+  const buzz = EFFECT_VIBRATIONS[name],
     faint = buzz === 'light' && options.vol != null && options.vol < 0.5;
   if (buzz && !faint && !options.nohap) PhoneBuzz.play(buzz);
   if (SoftVoices.leavesOut(name)) return;
@@ -110,24 +110,24 @@ function playEffect(name, options = {}) {
 }
 
 function playSound(name) {
-  if (name !== 'win') return playSfx(name);
+  if (name !== 'win') return playSoundEffect(name);
   if (WinTune.isPlaying()) return;
   setTimeout(() => {
-    if (!WinTune.isPlaying()) playSfx('win');
+    if (!WinTune.isPlaying()) playSoundEffect('win');
   }, WIN_WAIT);
 }
-function playSfx(name) {
+function playSoundEffect(name) {
   const now = performance.now();
   if (name === 'ding') {
-    if (now - playSfx.lastDing < DING_GAP) return;
-    playSfx.lastDing = now;
+    if (now - playSoundEffect.lastDing < DING_GAP) return;
+    playSoundEffect.lastDing = now;
   }
   SoundState.lastAt = now;
-  navigator.vibrate(SFX_BUZZ[name] || 30);
+  navigator.vibrate(SOUND_VIBRATIONS[name] || 30);
   if (SoundState.muted || (name === 'tap' && SoftVoices.tapPlayed())) return;
   SoundKit.play(name);
 }
-playSfx.lastDing = -Infinity;
+playSoundEffect.lastDing = -Infinity;
 
 /*
  * Recordings: files in snd/, fetched and unpacked once and then played from memory. Until a file is there,

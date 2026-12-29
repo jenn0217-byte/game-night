@@ -1,6 +1,6 @@
 /* Pinball */
 /* Pinball */
-function pbSegHit(ball, s, r) {
+function flipperHit(ball, s, r) {
   const [x1, y1, x2, y2] = s,
     dx = x2 - x1,
     dy = y2 - y1,
@@ -20,7 +20,7 @@ arcDefine('pinball', {
   blurb: 'Flip, finish goals, light the 4 stars for 2 balls at once.',
   c1: '#7B2CBF',
   c2: '#240046',
-  icon: arcIco(
+  icon: arcadeIcon(
     '#5A189A',
     '<circle cx="13" cy="12" r="4" fill="#FF7DB8"/><circle cx="25" cy="12" r="4" fill="#7FE3FF"/><circle cx="19" cy="20" r="4" fill="#FFD60A"/><path d="M8 31l8-3M30 31l-8-3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="19" cy="27" r="2.2" fill="#E5E7EB"/>',
   ),
@@ -30,8 +30,8 @@ arcDefine('pinball', {
 (() => {
   const pinball = ARC.pinball;
   if (!pinball || !(window.GameArt || {}).bg_pinball) return;
-  const IMG = new Image();
-  IMG.src = GameArt.bg_pinball;
+  const tablePicture = new Image();
+  tablePicture.src = GameArt.bg_pinball;
 })();
 
 /*
@@ -41,9 +41,9 @@ arcDefine('pinball', {
 (() => {
   const pinball = ARC.pinball;
   if (!pinball) return;
-  const IMG = new Image();
-  if ((window.GameArt || {}).bg_pinball) IMG.src = GameArt.bg_pinball;
-  const PCx = p => {
+  const tablePicture = new Image();
+  if ((window.GameArt || {}).bg_pinball) tablePicture.src = GameArt.bg_pinball;
+  const gloveColor = p => {
       try {
         return wantsPink(p) ? '#FF2D87' : '#1F6BFF';
       } catch (_) {
@@ -268,7 +268,7 @@ arcDefine('pinball', {
         ball.x += ball.vx * h;
         ball.y += ball.vy * h;
         for (const s of geometry.seg) {
-          const c = pbSegHit(ball, s, radius);
+          const c = flipperHit(ball, s, radius);
           if (!c) continue;
           ball.x += c.nx * c.pen;
           ball.y += c.ny * c.pen;
@@ -288,7 +288,7 @@ arcDefine('pinball', {
         }
         for (const k of ['L', 'R']) {
           const s = this.flipSeg(state, k, geometry),
-            c = pbSegHit(ball, s, radius + 0.8);
+            c = flipperHit(ball, s, radius + 0.8);
           if (!c) continue;
           ball.x += c.nx * c.pen;
           ball.y += c.ny * c.pen;
@@ -481,7 +481,7 @@ arcDefine('pinball', {
     ctx.globalAlpha = 1;
   };
 
-  const starP = (ctx, x, y, r) => {
+  const starPath = (ctx, x, y, r) => {
     ctx.beginPath();
     for (let j = 0; j < 10; j++) {
       const rr = j % 2 ? r * 0.45 : r,
@@ -721,14 +721,14 @@ arcDefine('pinball', {
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.3)';
-        starP(ctx, m(q ? 20 : 17), tableHeight * 0.945, 5);
+        starPath(ctx, m(q ? 20 : 17), tableHeight * 0.945, 5);
         ctx.fill();
       }
       return B84;
     };
     const say84 = (ctx, t, x, y, s, col, bg) => {
       ctx.save();
-      ctx.font = mgFont(s, 600);
+      ctx.font = golfFont(s, 600);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const textWidth = Math.min(92, ctx.measureText(t).width + s * 1.5);
@@ -752,7 +752,7 @@ arcDefine('pinball', {
         height = state.H,
         T = state.t,
         reducedMotion = LESS_MOTION,
-        col = PCx(me),
+        col = gloveColor(me),
         mission = missions[state.mi % missions.length],
         pulse = reducedMotion ? 0.6 : 0.5 + 0.5 * Math.sin(t / 180);
       ctx.drawImage(table(height), 0, 0, 100, height);
@@ -856,10 +856,10 @@ arcDefine('pinball', {
         if (star) glow(ctx, x, y, 8.5, 'rgba(255,220,110,1)', 0.9);
         ctx.save();
         ctx.lineJoin = 'round';
-        starP(ctx, x, y + 0.5, 4.1);
+        starPath(ctx, x, y + 0.5, 4.1);
         ctx.fillStyle = 'rgba(30,10,70,.35)';
         ctx.fill();
-        starP(ctx, x, y, 4.1);
+        starPath(ctx, x, y, 4.1);
         ctx.fillStyle = star ? '#FFCF3F' : '#6A55B4';
         ctx.fill();
         ctx.lineWidth = 1;
@@ -915,7 +915,7 @@ arcDefine('pinball', {
         ctx.fillStyle = '#fff';
         ctx.save();
         ctx.lineJoin = 'round';
-        starP(ctx, x, y - 0.4, r * 0.42);
+        starPath(ctx, x, y - 0.4, r * 0.42);
         ctx.lineWidth = 0.9;
         ctx.strokeStyle = '#fff';
         ctx.stroke();
@@ -976,7 +976,7 @@ arcDefine('pinball', {
           ctx.arc(x, y, r - 1.3, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * state.mc) / mission.n);
           ctx.stroke();
         }
-        ctx.font = mgFont(3.7, 600);
+        ctx.font = golfFont(3.7, 600);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#2A2D3A';

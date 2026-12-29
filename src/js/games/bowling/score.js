@@ -70,10 +70,10 @@ const bowlSeenGet = id => {
 const bowlSeenSet = (id, sid) => {
   Saved.set('gn-bowl-seen-' + id, sid);
 };
-let BWHINT = null;
+let bowlingHintOn = null;
 const bowlHintDone = () => {
-  if (BWHINT === false) return;
-  BWHINT = false;
+  if (bowlingHintOn === false) return;
+  bowlingHintOn = false;
   Saved.set('gn-hint-bowl', '1');
 };
 const BOARD = x => 10 + (x * 40) / 39;

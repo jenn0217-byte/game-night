@@ -86,7 +86,7 @@ body.ingame.gn-mt #toast {
 .mttable {
   min-height: 160px;
 }
-/* their tile drops onto the train with a little settle (was a 14 px slide) */
+/* their tile drops onto the train with a little settle */
 .mtpiece.new {
   animation: mtin2 0.42s cubic-bezier(0.3, 1.25, 0.5, 1) both !important;
   transform-box: fill-box;

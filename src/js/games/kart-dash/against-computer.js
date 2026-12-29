@@ -10,7 +10,7 @@ const KART_LEVEL = {
 const KartAgainst = {
   init(G) {
     const g = cur();
-    if (!VB.on(g) || g.type !== 'kart' || G.kl || G.tt) return;
+    if (!botEngine.on(g) || g.type !== 'kart' || G.kl || G.tt) return;
     const level = KART_LEVEL[g.bot.lvl] || KART_LEVEL.med;
     for (const rival of G.cpu) rival.top *= level.pace;
     const rival = [...G.cpu].sort((a, b) => b.top - a.top)[level.from];

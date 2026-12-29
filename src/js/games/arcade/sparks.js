@@ -18,7 +18,7 @@ const mix = (a, b, k) => {
 };
 const mine = () => {
   try {
-    return PCOL[me] || '#FF2D87';
+    return PLAYER_COLORS[me] || '#FF2D87';
   } catch (_) {
     return '#FF2D87';
   }

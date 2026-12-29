@@ -95,7 +95,7 @@ body.ingame #toast {
   width: 44px !important;
   height: 44px !important;
 }
-/* draw deck lifts off the board with a soft shadow + a subtle top sheen (was flat) */
+/* draw deck lifts off the board with a soft shadow + a subtle top sheen */
 .rhdeck.live {
   box-shadow:
     0 1cqw 2.2cqw rgba(43, 35, 80, 0.38),
@@ -149,7 +149,7 @@ body.ingame #toast {
 .mtzb button.fit {
   font-size: 17px;
 }
-/* "Make an accusation instead" link gets a 44px tap target (was 27px) */
+/* "Make an accusation instead" is a 44px tap target */
 .kq .link.cacc,
 .kqsh .link.cacc {
   display: flex;
@@ -264,7 +264,7 @@ body.ingame #toast {
     animation: none;
   }
 }
-/* Sorry!: 44px chips (split row was 40px, All-moves list 36px) */
+/* Sorry!: chips are 44px tap targets */
 .rhsplit .opt {
   min-height: 44px;
   min-width: 44px;

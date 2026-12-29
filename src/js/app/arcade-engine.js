@@ -59,10 +59,10 @@ function arcDefine(key, definition) {
           key === 'kart'
             ? 'Same track for both of you. The best race wins.'
             : 'You both get the same level. Higher score wins.';
-      return `${head(definition.title)}<div class="tsc arcsc${game.status === 'active' && result[me] ? ' waiting' : ''}" style="--ac1:${definition.c1};--ac2:${definition.c2}"><div class="thud">${tttAv(me, 'You', '', !result[me] && game.status === 'active', '')}<div class="tmid"><span class="tcap${!result[me] && game.status === 'active' ? ' go' : ''}">${game.status === 'done' ? 'Final' : result[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(opponent, nm(opponent), '', !result[opponent] && game.status === 'active', '')}</div>
+      return `${head(definition.title)}<div class="tsc arcsc${game.status === 'active' && result[me] ? ' waiting' : ''}" style="--ac1:${definition.c1};--ac2:${definition.c2}"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', !result[me] && game.status === 'active', '')}<div class="tmid"><span class="tcap${!result[me] && game.status === 'active' ? ' go' : ''}">${game.status === 'done' ? 'Final' : result[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${ticTacToePlayerBadge(opponent, nameHtml(opponent), '', !result[opponent] && game.status === 'active', '')}</div>
         ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p>${esc(definition.how)}</p>` : game.status === 'done' ? resultPanel(game, definition, result, opponent, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p class="acblurb">${esc(definition.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(definition.how)}</p>`}`}
         <div class="arcsc2"><div class="${game.winner === me ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(me)}</div><div class="${game.winner === opponent ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(opponent) : ''}<span>${esc(nameOf(opponent))}</span>${best(opponent)}</div></div>
-        ${game.status === 'active' && !result[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${wgAgain(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : ''}
+        ${game.status === 'active' && !result[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : ''}
         ${key === 'kart' && game.status === 'active' && !result[me] ? KartSetup.button : ''}${key === 'kart' && window.KartLive ? KartLive.btn(game) : ''}</div></div>`;
     },
     /* the card at the end says both scores */
@@ -74,7 +74,7 @@ function arcDefine(key, definition) {
         : '';
     },
     after(game) {
-      wgRmToast(game);
+      showRematchToast(game);
       const element = document.querySelector('#view .tsc.arcsc');
       if (element) {
         const viewport = window.visualViewport,
@@ -89,7 +89,7 @@ function arcDefine(key, definition) {
       if (action === key + '-start') return this.start();
       if (!game) return;
       if (action === key + '-again') {
-        await wgRematch(game, () => this.start());
+        await startRematch(game, () => this.start());
         return;
       }
       if ((action === key + '-live' || action === key + '-liveteam') && window.KartLive) {
@@ -318,7 +318,7 @@ function arcMount(game) {
         const e = (t - f.t) / (f.big ? 1250 : 800);
         if (e > 1) continue;
         ctx.globalAlpha = Math.min(1, 2 - e * 2); // solid for the first half, so it can be read
-        ctx.font = mgFont(f.big ? 6 : 3.6, 900);
+        ctx.font = golfFont(f.big ? 6 : 3.6, 900);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 1.3;
@@ -381,7 +381,7 @@ function arcSignDraw(ctx, state, t) {
     grow = still ? 1 : age < 0.14 ? 0.5 + Math.max(0, age) * 4.6 : 1 + 0.14 * Math.exp(-(age - 0.14) * 11),
     size = Math.min(13, 118 / Math.max(6, sign.word.length));
   const outlined = (txt, y, px, col) => {
-    ctx.font = mgFont(px, 800);
+    ctx.font = golfFont(px, 800);
     ctx.lineWidth = px * 0.34;
     ctx.strokeStyle = '#fff';
     ctx.strokeText(txt, 0, y);
@@ -467,7 +467,7 @@ async function arcFinish(game) {
     patch.status = 'done';
     patch.winner = shownScore > r[opponent].score ? me : shownScore < r[opponent].score ? opponent : 'tie';
   } else patch.turn = opponent;
-  const rival = VB.on(game) && ARC[game.type].rival?.(state);
+  const rival = botEngine.on(game) && ARC[game.type].rival?.(state);
   if (rival != null && rival !== false) patch.rival = rival; // how the computer player did in the same race
   playSound(r[opponent] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
   await store.update(game.id, patch);
@@ -476,11 +476,11 @@ async function arcFinish(game) {
 
 /* Bubble Shooter (arcade) */
 const BUB = { C: 9, COLS: ['#FF3B5C', '#FFC400', '#2BB673', '#1F8BFF', '#9B5CFF'], SPD: 190, SHOTS: 45 };
-function bubR() {
+function bubbleRadius() {
   return 100 / (BUB.C * 2); // a full row reaches from side to side
 }
-function bubXY(state, r, c) {
-  const R = bubR(),
+function bubblePosition(state, r, c) {
+  const R = bubbleRadius(),
     odd = (r + state.shift) % 2;
   return [R + c * 2 * R + (odd ? R : 0) + (odd ? 0 : 0), state.top + R + r * R * 1.74];
 }

@@ -7,7 +7,7 @@
 (function () {
   if (window.SoundKit) return;
   const soundKit = (window.SoundKit = { vol: 1, muted: () => false });
-  const getAC = () => {
+  const sharedAudioContext = () => {
     try {
       return (soundKit.ac && soundKit.ac()) || sharedAudio();
     } catch (_) {
@@ -390,13 +390,13 @@
   const RUN = { coin: 1, ding: 1, score: 1 },
     STEP = [1, 1.122, 1.26, 1.335, 1.498],
     VARY = { hit: 1, tok: 1, clack: 1, thud: 1, bighit: 1, drop: 1, throw: 1, flick: 1, plop: 1, bounce: 1 };
-  let runN = 0,
-    runT = 0;
+  let runLength = 0,
+    runTime = 0;
   const shape = (n, p, now) => {
     if (RUN[n]) {
-      runN = now - runT < 2200 ? Math.min(4, runN + 1) : 0;
-      runT = now;
-      return p * STEP[runN];
+      runLength = now - runTime < 2200 ? Math.min(4, runLength + 1) : 0;
+      runTime = now;
+      return p * STEP[runLength];
     }
     return VARY[n] ? p * (0.965 + Math.random() * 0.07) : p;
   };
@@ -410,7 +410,7 @@
     heard[name] = { count, at: now };
     return Math.max(0.5, 1 - Math.max(0, count - OFTEN) * 0.07);
   };
-  let lastK = '',
+  let lastKey = '',
     lastT = 0;
   soundKit.play = function (k, options) {
     options = options || {};
@@ -421,12 +421,12 @@
     } catch (error) {
       report(error);
     }
-    const audio = options.ac || getAC();
+    const audio = options.ac || sharedAudioContext();
     if (!audio) return false;
     if (audio.state !== 'running') attempt(() => audio.resume());
     const now = performance.now();
-    if (n === lastK && now - lastT < 45) return false;
-    lastK = n;
+    if (n === lastKey && now - lastT < 45) return false;
+    lastKey = n;
     lastT = now; // same sound twice in one frame stacks into a harsh click
     try {
       const out = audio.createGain();

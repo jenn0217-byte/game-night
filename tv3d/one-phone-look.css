@@ -588,7 +588,7 @@ html.ph body .cqph .cqtabs button.on {
   }
 }
 
-/* 15. the big "hold" button is the same pink in every swing game (was yellow, blue, green or brown) */
+/* 15. the big "hold" button is the same pink in every swing game */
 html.ph body .skpad {
   --sk1: #f2559a !important;
   --sk2: #c2337a !important;
@@ -1050,7 +1050,7 @@ html.ph body :is(.bwctl, .chctl) .two button {
   color: #2a2d3a !important;
   box-shadow: 0 4px 0 #f3c9dc !important;
 }
-/* one phone (tv3d): small words were 5 to 9 px on a phone. Bigger, or gone when the pad below already says it */
+/* one phone: small words are bigger, or gone when the pad below already says it */
 html.tv3d body #gm .chhd b {
   font-size: 30px !important;
 }

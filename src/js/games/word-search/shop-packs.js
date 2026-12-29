@@ -191,20 +191,20 @@
         },
       ],
     ],
-    OLDN = { 'bp-xmas': 'Christmas pack', 'bp-cozy': 'Cozy pack', 'bp-adv': 'Adventure pack' };
-  for (const [gn, t] of WS_GROUPS) {
+    OLD_PACK_NAMES = { 'bp-xmas': 'Christmas pack', 'bp-cozy': 'Cozy pack', 'bp-adv': 'Adventure pack' };
+  for (const [gn, t] of WORD_SEARCH_GROUPS) {
     if (FREE[gn]) Object.assign(t, FREE[gn]);
   }
-  const bi = WS_GROUPS.findIndex(([gn]) => gn === 'Bonus packs');
-  const old = bi >= 0 ? WS_GROUPS.splice(bi, 1)[0][1] : {};
+  const bi = WORD_SEARCH_GROUPS.findIndex(([gn]) => gn === 'Bonus packs');
+  const old = bi >= 0 ? WORD_SEARCH_GROUPS.splice(bi, 1)[0][1] : {};
   Object.assign(old, FIX);
   const byPack = {};
   for (const [k, v] of Object.entries(old)) {
-    const p = WS_PACK[k] || '';
+    const p = WORD_SEARCH_PACK[k] || '';
     (byPack[p] = byPack[p] || {})[k] = v;
   }
-  for (const p of Object.keys(OLDN)) if (byPack[p]) WS_GROUPS.push([OLDN[p], byPack[p]]);
-  Object.assign(WS_PACK, {
+  for (const p of Object.keys(OLD_PACK_NAMES)) if (byPack[p]) WORD_SEARCH_GROUPS.push([OLD_PACK_NAMES[p], byPack[p]]);
+  Object.assign(WORD_SEARCH_PACK, {
     bm_unicorn: 'bp-magic',
     bm_mermaid: 'bp-magic',
     bm_dragon: 'bp-magic',
@@ -236,7 +236,7 @@
     bpe_bunny: 'bp-pets',
     bpe_fish: 'bp-pets',
   });
-  for (const g of NEW) WS_GROUPS.push(g);
+  for (const g of NEW) WORD_SEARCH_GROUPS.push(g);
 })();
 /* fandom Word Search packs (Marvel, Universal lands, TV shows). Each pack is its own group */
 (() => {
@@ -417,7 +417,7 @@
       },
     ],
   ];
-  Object.assign(WS_PACK, {
+  Object.assign(WORD_SEARCH_PACK, {
     fm_avengers: 'bp-marvel',
     fm_spidey: 'bp-marvel',
     fm_xmen: 'bp-marvel',
@@ -454,5 +454,5 @@
     fs_gilmore: 'bp-tvnight',
     fs_bake: 'bp-tvnight',
   });
-  for (const g of NEW) WS_GROUPS.push(g);
+  for (const g of NEW) WORD_SEARCH_GROUPS.push(g);
 })();

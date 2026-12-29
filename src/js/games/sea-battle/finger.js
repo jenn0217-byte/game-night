@@ -2,18 +2,18 @@
 (() => {
   const battle = G.battle;
   if (!battle) return;
-  const sbSprM = {};
-  around(sbSprite, (next, L, options) => {
+  const seaBattleSprites = {};
+  around(shipSprite, (next, L, options) => {
     options = options || {};
     const k = L + '|' + (options.sunk ? 1 : 0) + (options.sil ? 1 : 0);
-    return sbSprM[k] || (sbSprM[k] = next(L, options));
+    return seaBattleSprites[k] || (seaBattleSprites[k] = next(L, options));
   });
   /* tall screens: the fleet strip is on unless switched off in Settings */
   window.sbTall = () => {
     return innerHeight >= innerWidth * 2;
   };
   /* the fit: bigger rows on tall screens, a 24 px gap above the pills (measured once per viewport) */
-  around(sbFit2, (next, sea, element, sv) => {
+  around(fitSeaAgain, (next, sea, element, sv) => {
     const r = next(sea, element, sv);
     try {
       const seaBattleFit = window.seaBattleFit;
@@ -115,19 +115,19 @@
       const p = sbFinalPt(element, clientX, clientY),
         c = Math.floor(p.x / 10),
         r = Math.floor(p.y / 10);
-      if (c < 0 || r < 0 || c >= SB_N || r >= SB_N) return null;
-      return element.querySelector('[data-act=battle-aim][data-i="' + (r * SB_N + c) + '"]');
+      if (c < 0 || r < 0 || c >= seaBattleSize || r >= seaBattleSize) return null;
+      return element.querySelector('[data-act=battle-aim][data-i="' + (r * seaBattleSize + c) + '"]');
     } catch (_) {
       return null;
     }
   };
 
   /* Fire needs a tap of its own: a click on Fire from a touch that started on the sea is dropped */
-  let dn0 = { sea: false, t: 0 };
+  let pointerDown = { sea: false, t: 0 };
   window.addEventListener(
     'pointerdown',
     event => {
-      dn0 = {
+      pointerDown = {
         sea: !!(
           event.target &&
           event.target.closest &&
@@ -143,7 +143,7 @@
     event => {
       const button = event.target && event.target.closest && event.target.closest('#sea-main [data-act=battle-fire]');
       if (!button) return;
-      if (dn0.sea && performance.now() - dn0.t < 1200) {
+      if (pointerDown.sea && performance.now() - pointerDown.t < 1200) {
         event.stopImmediatePropagation();
         event.preventDefault();
       }
@@ -163,12 +163,12 @@
     return battle.onShuffle(...arguments);
   };
   /* aim turns the pick pill into Fire in place */
-  around(sbAimFast, (next, i) => {
+  around(aimFast, (next, i) => {
     attempt(() => {
       const pills = document.querySelector('#sea-main .sb-pills'),
         element = pills && pills.querySelector('.sb-pill.pick');
       if (element && !pills.querySelector('.sb-pill.fire')) {
-        const lab = sbPref('coords') ? `Fire at ${sbCoord(i)}!` : 'Fire!';
+        const lab = seaBattleSetting('coords') ? `Fire at ${seaSquareName(i)}!` : 'Fire!';
         (element.getAnimations ? element.getAnimations() : []).forEach(a => a.cancel());
         element.className = 'sb-pill fire';
         element.dataset.act = 'battle-fire';
@@ -192,12 +192,12 @@
   });
 
   /* one-time wiggle instead of the text tip */
-  sbHint = function () {
+  seaBattleHint = function () {
     return 'Arrange your ships.';
   };
 
   /* at the impact */
-  around(sbFxLand, (next, r, shot, grid) => {
+  around(seaBattleEffectsLand, (next, r, shot, grid) => {
     if (shot && shot.ship && !LESS_MOTION) {
       const it = (r && r.q && r.q[r.k]) || {};
       if (!it.win) r.last = performance.now() + 70;
@@ -244,7 +244,7 @@
     return x;
   });
   /* Reduce Motion: no jet / bomb / debris / drops */
-  around(sbFxBegin, (next, r) => {
+  around(seaBattleEffectsBegin, (next, r) => {
     const x = next(r);
     attempt(() => {
       if (LESS_MOTION && r && r.shot && !r.shot.rm) {
@@ -260,7 +260,7 @@
     });
     return x;
   });
-  around(sbFxFrame, (next, r) => {
+  around(seaBattleEffectsFrame, (next, r) => {
     const x = next(r);
     attempt(() => {
       if (LESS_MOTION && r && r.shot) sbRmHide(r.shot);
@@ -289,9 +289,9 @@
   };
 
   /* the after: D1 pill reset, D20 wiggle */
-  const af1 = battle.after;
+  const plainAfter = battle.after;
   battle.after = function (game) {
-    const r = af1.apply(this, arguments);
+    const r = plainAfter.apply(this, arguments);
     try {
       const sea = document.getElementById('sea-main');
       if (!sea) return r;
@@ -332,7 +332,7 @@
           }, 250);
         }
       }
-      if (game.status === 'setup' && !sbLS('gn-sb-hint') && ui.g.sbWig !== game.id && !LESS_MOTION) {
+      if (game.status === 'setup' && !seaBattleStore('gn-sb-hint') && ui.g.sbWig !== game.id && !LESS_MOTION) {
         ui.g.sbWig = game.id;
         setTimeout(() => {
           const fleet = ui.g.fleet;
@@ -340,11 +340,11 @@
           let k = fleet.findIndex(s => s.length === 4);
           if (k < 0) k = 0;
           const host = document.getElementById('sbship-' + k);
-          if (!host || !host.animate || sbDrag) return;
+          if (!host || !host.animate || seaBattleDrag) return;
           const s = fleet[k],
-            h = sbHoriz(s),
-            cx = (s[0] % SB_N) * 10 + (h ? s.length * 5 : 5),
-            cy = Math.floor(s[0] / SB_N) * 10 + (h ? 5 : s.length * 5);
+            h = isShipLevel(s),
+            cx = (s[0] % seaBattleSize) * 10 + (h ? s.length * 5 : 5),
+            cy = Math.floor(s[0] / seaBattleSize) * 10 + (h ? 5 : s.length * 5);
           host.style.transformOrigin = cx + 'px ' + cy + 'px';
           host.animate(
             [

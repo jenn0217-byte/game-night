@@ -1,16 +1,16 @@
 /* THIN ICE */
-const ICE_R = 3,
+const ICE_RADIUS = 3,
   ICE_CELLS = (() => {
     const c = [];
-    for (let q = -ICE_R; q <= ICE_R; q++)
-      for (let r = -ICE_R; r <= ICE_R; r++) {
+    for (let q = -ICE_RADIUS; q <= ICE_RADIUS; q++)
+      for (let r = -ICE_RADIUS; r <= ICE_RADIUS; r++) {
         const s = -q - r;
-        if (Math.abs(s) <= ICE_R) c.push([q, r]);
+        if (Math.abs(s) <= ICE_RADIUS) c.push([q, r]);
       }
     return c;
   })();
 const ICE_KEY = (q, r) => q + '_' + r,
-  ICE_DIRS = [
+  ICE_DIRECTIONS = [
     [1, 0],
     [1, -1],
     [0, -1],
@@ -29,9 +29,9 @@ function iceSettle(ice) {
     for (const [a, b] of ICE_CELLS) {
       const k = ICE_KEY(a, b);
       if (!has(k)) continue;
-      const edge = ICE_DIRS.some(([dq, dr]) => {
+      const edge = ICE_DIRECTIONS.some(([dq, dr]) => {
         const n = [a + dq, b + dr];
-        return Math.max(Math.abs(n[0]), Math.abs(n[1]), Math.abs(-n[0] - n[1])) > ICE_R;
+        return Math.max(Math.abs(n[0]), Math.abs(n[1]), Math.abs(-n[0] - n[1])) > ICE_RADIUS;
       });
       if (edge) {
         sup[k] = 1;
@@ -40,7 +40,7 @@ function iceSettle(ice) {
     }
     while (q.length) {
       const [a, b] = q.shift();
-      for (const [dq, dr] of ICE_DIRS) {
+      for (const [dq, dr] of ICE_DIRECTIONS) {
         const k = ICE_KEY(a + dq, b + dr);
         if (has(k) && !sup[k]) {
           sup[k] = 1;
@@ -52,10 +52,10 @@ function iceSettle(ice) {
       const k = ICE_KEY(a, b);
       if (!has(k)) continue;
       let n = 0;
-      for (const [dq, dr] of ICE_DIRS) {
+      for (const [dq, dr] of ICE_DIRECTIONS) {
         const x = a + dq,
           y = b + dr;
-        if (Math.max(Math.abs(x), Math.abs(y), Math.abs(-x - y)) > ICE_R) n++;
+        if (Math.max(Math.abs(x), Math.abs(y), Math.abs(-x - y)) > ICE_RADIUS) n++;
         else if (has(ICE_KEY(x, y))) n++;
       }
       if (!sup[k] || n < 2) {
@@ -109,10 +109,10 @@ function iceHexView(game) {
         : null,
     mark = tp ? `<polygon class="icelast" points="${poly(...hx(tp[0], tp[1]))}"/>` : '';
   const top = fallen
-    ? banner(game.winner, `${nm(other(game.winner))} dropped the penguin. ${nm(game.winner)} won!`)
+    ? banner(game.winner, `${nameHtml(other(game.winner))} dropped the penguin. ${nameHtml(game.winner)} won!`)
     : can
       ? banner('go', 'Your turn. Tap a block')
-      : banner('wait', `${nm(game.turn)} is choosing a block`);
+      : banner('wait', `${nameHtml(game.turn)} is choosing a block`);
   return `${head('Don’t Break the Ice')}${top}<svg class="icebox" viewBox="-142 -124 284 248" role="img" aria-label="Ice tray"><defs><linearGradient id="iceg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2FBFF"/><stop offset="1" stop-color="#BFE6FA"/></linearGradient></defs>
       <polygon points="${Array.from({ length: 6 }, (_, i) => {
         const a = (Math.PI / 180) * (60 * i);
@@ -131,17 +131,17 @@ function iceHexView(game) {
  * Weakly wedged blocks next to a hit can be knocked loose (rnd).
  */
 const IN = 6,
-  ICEC = (x, y) => x >= 2 && x <= 3 && y >= 2 && y <= 3;
+  isIceCenter = (x, y) => x >= 2 && x <= 3 && y >= 2 && y <= 3;
 const iceKeys = () => {
   const k = [];
-  for (let y = 0; y < IN; y++) for (let x = 0; x < IN; x++) if (!ICEC(x, y)) k.push(x + '_' + y);
+  for (let y = 0; y < IN; y++) for (let x = 0; x < IN; x++) if (!isIceCenter(x, y)) k.push(x + '_' + y);
   k.push('C');
   return k;
 };
 const iceAt = (ice, x, y) =>
   x < 0 || y < 0 || x >= IN || y >= IN
     ? 'rim'
-    : ICEC(x, y)
+    : isIceCenter(x, y)
       ? ice.C === 1
         ? 'C'
         : null
@@ -181,7 +181,7 @@ function iceAxes(b, ice, hold) {
   return (an('L') && an('R') ? 1 : 0) + (an('U') && an('D') ? 1 : 0);
 }
 /* remove unsupported blocks until stable. returns keys that fell, in order */
-function iceSettleSq(broken) {
+function iceSettleSquare(broken) {
   const fell = [];
   let ch = true;
   while (ch) {
@@ -200,7 +200,7 @@ function iceSettleSq(broken) {
   return fell;
 }
 /* a tap: knock k out; neighbours that are only wedged on one axis may get jarred loose (chance from rnd); then settle */
-function iceTapSq(ice, k, rnd) {
+function iceTapSquare(ice, k, rnd) {
   const broken = { ...ice };
   broken[k] = 0;
   const fell = [k];
@@ -224,7 +224,7 @@ function iceTapSq(ice, k, rnd) {
         fell.push(ice);
       }
     }
-  fell.push(...iceSettleSq(broken));
+  fell.push(...iceSettleSquare(broken));
   /* centre: thin bridge = few neighbours left; may give way */
   if (broken.C === 1) {
     let n = 0;
@@ -248,13 +248,13 @@ function iceTapSq(ice, k, rnd) {
   return { b: broken, fell };
 }
 /* the toy seen from above at a steeper angle so the grid reads as a grid. Thin tray, short icicle legs. */
-const ICEG = { C: 40, R: 17, k: 0.68, TZ: 14, RZ: 17, BZ: -5, FZ: -62 };
-const iceP = (X, Y, Z) => [X, Y * ICEG.k - Z];
-const icePt = (X, Y, rimZ) => {
-  const p = iceP(X, Y, rimZ);
+const ICE_VIEW = { C: 40, R: 17, k: 0.68, TZ: 14, RZ: 17, BZ: -5, FZ: -62 };
+const iceProject = (X, Y, Z) => [X, Y * ICE_VIEW.k - Z];
+const icePoint = (X, Y, rimZ) => {
+  const p = iceProject(X, Y, rimZ);
   return p[0].toFixed(1) + ',' + p[1].toFixed(1);
 };
-const icePoly = (pts, attrs) => `<polygon points="${pts.map(p => icePt(...p)).join(' ')}" ${attrs}/>`;
+const icePoly = (pts, attrs) => `<polygon points="${pts.map(p => icePoint(...p)).join(' ')}" ${attrs}/>`;
 const iceHash = s => {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -263,17 +263,17 @@ const iceHash = s => {
   }
   return (h >>> 0) / 4294967296;
 };
-function iceRect(block) {
-  const cellSize = ICEG.C;
+function iceHitBox(block) {
+  const cellSize = ICE_VIEW.C;
   if (block === 'C') return [2 * cellSize, 2 * cellSize, 2 * cellSize, 2 * cellSize];
   const [x, y] = block.split('_').map(Number);
   return [x * cellSize, y * cellSize, cellSize, cellSize];
 }
 /* one snowy beveled block: top face + front face, hollow look on the front */
 function iceBlock(block, extra) {
-  const [left, topNow, w, h] = iceRect(block),
+  const [left, topNow, w, h] = iceHitBox(block),
     g = 1.1,
-    topZ = ICEG.TZ,
+    topZ = ICE_VIEW.TZ,
     x0 = left + g,
     y0 = topNow + g,
     x1 = left + w - g,
@@ -359,19 +359,19 @@ function iceBlock(block, extra) {
       .map(i => {
         const a = iceHash(block + i),
           b = iceHash(i + block);
-        return `<circle cx="${(x0 + bevel + 3 + (x1 - x0 - 2 * bevel - 6) * a).toFixed(1)}" cy="${((y0 + bevel + 3 + (y1 - y0 - 2 * bevel - 6) * b) * ICEG.k - topZ).toFixed(1)}" r="${(0.7 + r * 0.8).toFixed(1)}" fill="#fff" opacity=".9"/>`;
+        return `<circle cx="${(x0 + bevel + 3 + (x1 - x0 - 2 * bevel - 6) * a).toFixed(1)}" cy="${((y0 + bevel + 3 + (y1 - y0 - 2 * bevel - 6) * b) * ICE_VIEW.k - topZ).toFixed(1)}" r="${(0.7 + r * 0.8).toFixed(1)}" fill="#fff" opacity=".9"/>`;
       })
       .join('');
-  const gl1 = iceP(x0 + bevel + 3, y0 + bevel + 9, topZ),
-    gl2 = iceP(x0 + bevel + 9, y0 + bevel + 3, topZ),
-    gl3 = iceP(x0 + bevel + 3, y0 + bevel + 15, topZ),
-    gl4 = iceP(x0 + bevel + 15, y0 + bevel + 3, topZ); // glint
+  const gl1 = iceProject(x0 + bevel + 3, y0 + bevel + 9, topZ),
+    gl2 = iceProject(x0 + bevel + 9, y0 + bevel + 3, topZ),
+    gl3 = iceProject(x0 + bevel + 3, y0 + bevel + 15, topZ),
+    gl4 = iceProject(x0 + bevel + 15, y0 + bevel + 3, topZ); // glint
   const glint = `<path d="M${gl1[0].toFixed(1)} ${gl1[1].toFixed(1)}L${gl2[0].toFixed(1)} ${gl2[1].toFixed(1)}M${gl3[0].toFixed(1)} ${gl3[1].toFixed(1)}L${gl4[0].toFixed(1)} ${gl4[1].toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>`;
   return `<g class="iceb" ${extra || ''}>${front}${top}${bl}${inner}${sp}${glint}</g>`;
 }
 /* the figure: a little penguin on the big block */
-function icePeng(cls, px, py, rot) {
-  const [cx, cy] = px == null ? iceP(120, 124, ICEG.TZ) : [px, py];
+function icePenguin(cls, px, py, rot) {
+  const [cx, cy] = px == null ? iceProject(120, 124, ICE_VIEW.TZ) : [px, py];
   const gameArt = window.GameArt || {};
   if (gameArt.pg_ice && gameArt.pg_fall) {
     const fall = rot && Math.abs(rot) > 20;
@@ -455,22 +455,22 @@ function iceWeak(game) {
   return out;
 }
 function iceCrack(block, lv) {
-  const [left, top, w, h] = iceRect(block),
-    topZ = ICEG.TZ,
+  const [left, top, w, h] = iceHitBox(block),
+    topZ = ICE_VIEW.TZ,
     r = i => iceHash(block + 'c' + i);
   let d = '';
   const lines = lv > 1 ? 3 : 2;
   for (let j = 0; j < lines; j++) {
     let x = left + w * (0.2 + 0.6 * r(j)),
       y = top + h * (0.15 + 0.2 * r(j + 5));
-    const p0 = iceP(x, y, topZ);
+    const p0 = iceProject(x, y, topZ);
     d += `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}`;
     for (let s2 = 0; s2 < 4; s2++) {
       x += (r(j * 7 + s2) - 0.5) * w * 0.35;
       y += h * (0.12 + 0.08 * r(j * 3 + s2));
       x = Math.max(left + 3, Math.min(left + w - 3, x));
       y = Math.min(top + h - 3, y);
-      const p = iceP(x, y, topZ);
+      const p = iceProject(x, y, topZ);
       d += `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
     }
   }
@@ -478,8 +478,8 @@ function iceCrack(block, lv) {
 }
 /* cracks that grow out from the hit point, and a block that breaks into shards */
 function iceHitCrack(k) {
-  const [X, Y, w, h] = iceRect(k),
-    topZ = ICEG.TZ,
+  const [X, Y, w, h] = iceHitBox(k),
+    topZ = ICE_VIEW.TZ,
     cx = X + w / 2,
     cy = Y + h / 2,
     r = i => iceHash(k + 'h' + i);
@@ -489,7 +489,7 @@ function iceHitCrack(k) {
     let a = (j / N) * Math.PI * 2 + r(j) * 0.7,
       x = cx,
       y = cy;
-    const p0 = iceP(x, y, topZ);
+    const p0 = iceProject(x, y, topZ);
     d += `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}`;
     const L = w * (0.35 + r(j + 9) * 0.35),
       n = 4;
@@ -497,15 +497,15 @@ function iceHitCrack(k) {
       a += (r(j * 5 + s2) - 0.5) * 0.9;
       x += (Math.cos(a) * L) / n;
       y += (Math.sin(a) * L) / n;
-      const p = iceP(x, y, topZ);
+      const p = iceProject(x, y, topZ);
       d += `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
     }
   }
   return `<path class="ihitcrack" pathLength="100" d="${d}"/>`;
 }
 function iceShards(block, dl) {
-  const [left, top, w, h] = iceRect(block),
-    topZ = ICEG.TZ,
+  const [left, top, w, h] = iceHitBox(block),
+    topZ = ICE_VIEW.TZ,
     r = i => iceHash(block + 's' + i),
     cx = left + w * (0.4 + r(1) * 0.2),
     cy = top + h * (0.4 + r(2) * 0.2);
@@ -516,7 +516,7 @@ function iceShards(block, dl) {
       [left, top + h],
     ],
     project = (cam, y, z) => {
-      const p = iceP(cam, y, z);
+      const p = iceProject(cam, y, z);
       return p[0].toFixed(1) + ',' + p[1].toFixed(1);
     };
   let svg = '';
@@ -539,7 +539,7 @@ function iceShards(block, dl) {
       [0, 1],
       [-1, 0],
     ][i];
-    const c0 = iceP(left + w / 2, top + h / 2, topZ),
+    const c0 = iceProject(left + w / 2, top + h / 2, topZ),
       tg = (window.iceChunks && window.iceChunks[block] && window.iceChunks[block][i]) || [
         c0[0] + dir[0] * 10,
         c0[1] + 110,
@@ -548,7 +548,7 @@ function iceShards(block, dl) {
   }
   return svg;
 }
-function iceDefs() {
+function icePictureDefs() {
   return `<defs>
   <linearGradient id="iceWall" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#6FB4EC"/><stop offset=".8" stop-color="#BFE0FA"/><stop offset="1" stop-color="#EAF5FE"/></linearGradient>
   <linearGradient id="iceTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".12" stop-color="#EAF3FD"/><stop offset=".5" stop-color="#CFE0F5"/></linearGradient><linearGradient id="iceHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9DDF4"/></linearGradient><radialGradient id="icePool"><stop offset="0" stop-color="#2E86C9"/><stop offset=".75" stop-color="#56B3E6"/><stop offset="1" stop-color="#9BDCF7"/></radialGradient>
@@ -564,19 +564,19 @@ function iceDefs() {
   <linearGradient id="iceHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5DB2FF"/><stop offset="1" stop-color="#1960D2"/></linearGradient></defs>`;
 }
 
-const ICV = { el: null, key: '', dkey: '', W: 0, H: 0 };
+const iceView = { el: null, key: '', dkey: '', W: 0, H: 0 };
 /* static scene: wall, table, back legs, tray body, rim, well floor. Built once per game. */
 function iceStaticBack() {
-  const cellSize = ICEG.C,
-    rim = ICEG.R,
-    topZ = ICEG.TZ,
-    rimZ = ICEG.RZ,
-    bottomZ = ICEG.BZ,
-    FZ = ICEG.FZ,
+  const cellSize = ICE_VIEW.C,
+    rim = ICE_VIEW.R,
+    topZ = ICE_VIEW.TZ,
+    rimZ = ICE_VIEW.RZ,
+    bottomZ = ICE_VIEW.BZ,
+    FZ = ICE_VIEW.FZ,
     span = 6 * cellSize;
   let svg = '';
-  svg += `<rect x="-700" y="-900" width="1700" height="1100" fill="url(#iceWall)"/><rect x="-700" y="${(iceP(0, 0, FZ)[1] - 34).toFixed(1)}" width="1700" height="1200" fill="url(#iceTable)"/>
-    <rect x="-700" y="${(iceP(0, 0, FZ)[1] - 34).toFixed(1)}" width="1700" height="3" fill="#B7CDE8" opacity=".55"/>`;
+  svg += `<rect x="-700" y="-900" width="1700" height="1100" fill="url(#iceWall)"/><rect x="-700" y="${(iceProject(0, 0, FZ)[1] - 34).toFixed(1)}" width="1700" height="1200" fill="url(#iceTable)"/>
+    <rect x="-700" y="${(iceProject(0, 0, FZ)[1] - 34).toFixed(1)}" width="1700" height="3" fill="#B7CDE8" opacity=".55"/>`;
   {
     const tree = (x, y, k) =>
       `<g transform="translate(${x},${y}) scale(${k})"><rect x="-3" y="-6" width="6" height="10" fill="#7A5238"/>${[
@@ -599,7 +599,7 @@ function iceStaticBack() {
     svg += `<path d="M-700 -8Q-380 -70 -120 -40T170 -46T420 -36T1000 -30V90H-700Z" fill="url(#iceHill)"/>`;
   }
   for (let i = 0; i < 7; i++) {
-    const yy = iceP(0, 0, FZ)[1] - 20 + i * i * 9 + i * 14;
+    const yy = iceProject(0, 0, FZ)[1] - 20 + i * i * 9 + i * 14;
     svg += `<path d="M-700 ${yy}H1000" stroke="#A9C3E2" stroke-width="${0.8 + i * 0.2}" opacity=".3"/>`;
   }
   for (let i = 0; i < 18; i++) {
@@ -607,7 +607,7 @@ function iceStaticBack() {
       y = -160 + iceHash('y' + i) * 150;
     svg += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1 + iceHash('r' + i) * 2.2).toFixed(1)}" fill="#fff" opacity="${(0.5 + iceHash('o' + i) * 0.5).toFixed(2)}"/>`;
   }
-  const shadow = iceP(span / 2, span / 2 + rim, FZ);
+  const shadow = iceProject(span / 2, span / 2 + rim, FZ);
   svg += `<ellipse cx="${shadow[0]}" cy="${(shadow[1] + 4).toFixed(1)}" rx="${span * 0.7}" ry="${span * 0.2}" fill="#fff"/><ellipse cx="${shadow[0]}" cy="${(shadow[1] + 7).toFixed(1)}" rx="${span * 0.66}" ry="${span * 0.175}" fill="#8DB9DD"/><ellipse cx="${shadow[0]}" cy="${(shadow[1] + 9).toFixed(1)}" rx="${span * 0.645}" ry="${span * 0.162}" fill="url(#icePool)"/><path d="M${(shadow[0] - span * 0.42).toFixed(1)} ${(shadow[1] + 20).toFixed(1)}q24 7 52 2M${(shadow[0] + span * 0.16).toFixed(1)} ${(shadow[1] + 30).toFixed(1)}q20 5 44 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".7"/>`;
   svg += iceLeg(-rim + 16, -rim + 16, 1) + iceLeg(span + rim - 16, -rim + 16, 1);
   const outerStart = -rim,
@@ -624,13 +624,13 @@ function iceStaticBack() {
   );
   for (let i = 1; i < 18; i++) {
     const x = outerStart + ((outerEnd - outerStart) * i) / 18,
-      a = iceP(x, outerEnd, rimZ - 2),
-      b = iceP(x, outerEnd, bottomZ + 2);
+      a = iceProject(x, outerEnd, rimZ - 2),
+      b = iceProject(x, outerEnd, bottomZ + 2);
     svg += `<path d="M${a[0]} ${a[1]}V${b[1]}" stroke="#0B4FB0" stroke-width="2" opacity=".28"/><path d="M${a[0] + 1.6} ${a[1]}V${b[1]}" stroke="#7FC0FF" stroke-width="1" opacity=".45"/>`;
   }
-  svg += `<path d="M${icePt(outerStart, outerEnd, bottomZ)} L${icePt(outerEnd, outerEnd, bottomZ)}" stroke="#0A3F8F" stroke-width="2.5"/>`;
+  svg += `<path d="M${icePoint(outerStart, outerEnd, bottomZ)} L${icePoint(outerEnd, outerEnd, bottomZ)}" stroke="#0A3F8F" stroke-width="2.5"/>`;
   /* rim ring with ridges */
-  const ring = `M${icePt(outerStart, outerStart, rimZ)} L${icePt(outerEnd, outerStart, rimZ)} L${icePt(outerEnd, outerEnd, rimZ)} L${icePt(outerStart, outerEnd, rimZ)}Z M${icePt(0, 0, rimZ)} L${icePt(0, span, rimZ)} L${icePt(span, span, rimZ)} L${icePt(span, 0, rimZ)}Z`;
+  const ring = `M${icePoint(outerStart, outerStart, rimZ)} L${icePoint(outerEnd, outerStart, rimZ)} L${icePoint(outerEnd, outerEnd, rimZ)} L${icePoint(outerStart, outerEnd, rimZ)}Z M${icePoint(0, 0, rimZ)} L${icePoint(0, span, rimZ)} L${icePoint(span, span, rimZ)} L${icePoint(span, 0, rimZ)}Z`;
   svg += `<path d="${ring}" fill="url(#iceRim)" fill-rule="evenodd"/>`;
   let ridges = '';
   for (let i = 0; i <= 24; i++) {
@@ -640,12 +640,12 @@ function iceStaticBack() {
       [-rim * 0.5, t, -rim * 0.95, t],
       [span + rim * 0.5, t, span + rim * 0.95, t],
     ].forEach(([a, b, c, d]) => {
-      const p = iceP(a, b, rimZ),
-        q = iceP(c, d, rimZ);
+      const p = iceProject(a, b, rimZ),
+        q = iceProject(c, d, rimZ);
       ridges += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
     });
   }
-  svg += `<path d="${ridges}" stroke="#0E58C2" stroke-width="2.2" opacity=".55" stroke-linecap="round"/><path d="M${icePt(outerStart + 2, outerStart + 2, rimZ)} L${icePt(outerEnd - 2, outerStart + 2, rimZ)}" stroke="#BFE3FF" stroke-width="2" opacity=".9"/>`;
+  svg += `<path d="${ridges}" stroke="#0E58C2" stroke-width="2.2" opacity=".55" stroke-linecap="round"/><path d="M${icePoint(outerStart + 2, outerStart + 2, rimZ)} L${icePoint(outerEnd - 2, outerStart + 2, rimZ)}" stroke="#BFE3FF" stroke-width="2" opacity=".9"/>`;
   /* inner lip + well floor (holes look down to the dark table under the tray) */
   svg += icePoly(
     [
@@ -677,9 +677,9 @@ function iceStaticBack() {
   return svg;
 }
 function iceLeg(X, Y, back) {
-  const { BZ, FZ } = ICEG,
-    t = iceP(X, Y, BZ + 2),
-    b = iceP(X, Y, FZ),
+  const { BZ, FZ } = ICE_VIEW,
+    t = iceProject(X, Y, BZ + 2),
+    b = iceProject(X, Y, FZ),
     w = 12;
   let d = `M${t[0] - w} ${t[1]}`;
   const n = 5;
@@ -699,9 +699,9 @@ function iceLeg(X, Y, back) {
 }
 /* front lip over the blocks + front legs: static, drawn above the blocks */
 function iceStaticFront() {
-  const cellSize = ICEG.C,
-    rim = ICEG.R,
-    rimZ = ICEG.RZ,
+  const cellSize = ICE_VIEW.C,
+    rim = ICE_VIEW.R,
+    rimZ = ICE_VIEW.RZ,
     span = 6 * cellSize,
     outerStart = -rim,
     outerEnd = span + rim;
@@ -720,22 +720,22 @@ function iceStaticFront() {
       let d = '';
       for (let i = 0; i <= 24; i++) {
         const t = (i / 24) * span,
-          p = iceP(t, span + rim * 0.5, rimZ),
-          q = iceP(t, span + rim * 0.95, rimZ);
+          p = iceProject(t, span + rim * 0.5, rimZ),
+          q = iceProject(t, span + rim * 0.95, rimZ);
         d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
       }
       return d;
     })()}" stroke="#0E58C2" stroke-width="2.2" opacity=".55" stroke-linecap="round"/>` +
-    `<path d="M${icePt(0, span, rimZ)} L${icePt(span, span, rimZ)}" stroke="#0A3F8F" stroke-width="1.5" opacity=".7"/>`;
+    `<path d="M${icePoint(0, span, rimZ)} L${icePoint(span, span, rimZ)}" stroke="#0A3F8F" stroke-width="1.5" opacity=".7"/>`;
   svg += iceLeg(-rim + 16, span + rim - 16, 0) + iceLeg(span + rim - 16, span + rim - 16, 0);
   return svg;
 }
 /* what changes: blocks, holes, rubble, the figure, hit targets, the mallet */
 function iceDynamic(game, can, hit, fresh, order) {
-  const cellSize = ICEG.C,
-    rim = ICEG.R,
-    topZ = ICEG.TZ,
-    FZ = ICEG.FZ,
+  const cellSize = ICE_VIEW.C,
+    rim = ICE_VIEW.R,
+    topZ = ICE_VIEW.TZ,
+    FZ = ICE_VIEW.FZ,
     span = 6 * cellSize,
     fallen = game.status === 'done',
     plunge = fallen && fresh.includes('C');
@@ -753,7 +753,7 @@ function iceDynamic(game, can, hit, fresh, order) {
   const hgt = {};
   window.iceChunks = {};
   fallingNow.forEach(k => {
-    const [X, , w] = iceRect(k),
+    const [X, , w] = iceHitBox(k),
       isNew = fresh.includes(k),
       d0 = plunge ? 8 + order.indexOf(k) * 0.5 : order.indexOf(k) * 0.12,
       big = k === 'C';
@@ -774,7 +774,7 @@ function iceDynamic(game, can, hit, fresh, order) {
       hgt[bin - 1] = Math.max(hgt[bin - 1] || 0, hh * 0.6);
       hgt[bin + 1] = Math.max(hgt[bin + 1] || 0, hh * 0.6);
       const z = FZ + 2 + hh * 4.2,
-        p = iceP(px, py, z),
+        p = iceProject(px, py, z),
         rad = (big ? 10 : 7) + r(3) * 3,
         rot = r(4) * 360;
       pts.push(p);
@@ -809,12 +809,12 @@ function iceDynamic(game, can, hit, fresh, order) {
     }
     body += iceBlock(block, `data-k="${block}"`);
     if (on && weak[block]) body += iceCrack(block, weak[block]);
-    if (block === 'C') body += icePeng('');
+    if (block === 'C') body += icePenguin('');
   }
   const lk = order[0];
   let mark = '';
   if (can && lk && lk !== 'C' && game.ice[lk] !== 1 && game.taps && !fresh.length) {
-    const [X, Y, w, h] = iceRect(lk);
+    const [X, Y, w, h] = iceHitBox(lk);
     mark = icePoly(
       [
         [X + 2, Y + 2, topZ],
@@ -829,10 +829,10 @@ function iceDynamic(game, can, hit, fresh, order) {
   return svg;
 }
 function iceOverlay(game, can, hit, fresh) {
-  const cellSize = ICEG.C,
-    rim = ICEG.R,
-    topZ = ICEG.TZ,
-    FZ = ICEG.FZ,
+  const cellSize = ICE_VIEW.C,
+    rim = ICE_VIEW.R,
+    topZ = ICE_VIEW.TZ,
+    FZ = ICE_VIEW.FZ,
     span = 6 * cellSize,
     fallen = game.status === 'done',
     plunge = fallen && fresh.includes('C');
@@ -841,7 +841,7 @@ function iceOverlay(game, can, hit, fresh) {
   if (can && !hit)
     for (const k of iceKeys()) {
       if (k === 'C' || game.ice[k] !== 1) continue;
-      const [X, Y, w, h] = iceRect(k);
+      const [X, Y, w, h] = iceHitBox(k);
       svg += icePoly(
         [
           [X, Y, topZ + 2],
@@ -853,13 +853,13 @@ function iceOverlay(game, can, hit, fresh) {
       );
     }
   if (fallen && game.ice.C !== 1) {
-    const p = iceP(150, span + rim + 30, FZ);
-    svg += `<g class="${plunge ? 'ipengdown' : ''}">${icePeng('', p[0], p[1] + 6, -80)}</g>`;
+    const p = iceProject(150, span + rim + 30, FZ);
+    svg += `<g class="${plunge ? 'ipengdown' : ''}">${icePenguin('', p[0], p[1] + 6, -80)}</g>`;
   }
   /* mallet: resting on the table on my turn, one tap onto the block on a hit */
   if (hit) {
-    const [X, Y, w, h] = iceRect(hit.k),
-      p = iceP(X + w / 2, Y + h / 2, topZ);
+    const [X, Y, w, h] = iceHitBox(hit.k),
+      p = iceProject(X + w / 2, Y + h / 2, topZ);
     svg += iceMallet(p[0] - 3, p[1] + 3, 'swing');
     let sh = '';
     for (let i = 0; i < 7; i++) {
@@ -871,16 +871,16 @@ function iceOverlay(game, can, hit, fresh) {
       iceHitCrack(hit.k) +
       `<g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><circle class="iflash" r="14" fill="#fff"/>${sh}</g>`;
   } else if (can) {
-    const p = iceP(span * 0.5, span + rim + 40, FZ);
+    const p = iceProject(span * 0.5, span + rim + 40, FZ);
     svg += iceMallet(p[0] + 30, p[1] - 30, 'rest', -100);
   }
   return svg;
 }
-function iceAv(p, lab) {
+function icePlayerBadge(p, lab) {
   const on = lab.on;
   return `<div class="iav ${p}${on ? ' on' : ''}"><i>${ava(p)}</i><span>${lab.t}</span></div>`;
 }
-function iceSqView(game) {
+function iceSquareView(game) {
   const can = game.status === 'active' && game.turn === me,
     fallen = game.status === 'done',
     left = iceKeys().filter(k => k !== 'C' && game.ice[k] === 1).length;
@@ -890,7 +890,7 @@ function iceSqView(game) {
     cap =
       game.winner === me
         ? `<div class="icap win">You won!</div>`
-        : `<div class="icap lose">${nm(game.winner)} won!</div>`;
+        : `<div class="icap lose">${nameHtml(game.winner)} won!</div>`;
   else if (sent) cap = `<div class="icap sent">Sent</div>`;
   else if (can) cap = `<div class="icap go">Your turn · tap a block</div>`;
   else cap = `<div class="icap wait">Waiting for ${esc(nameOf(game.turn))}…</div>`;
@@ -901,7 +901,7 @@ function iceSqView(game) {
     who = lastBy === me ? 'You' : esc(nameOf(lastBy)),
     crk = Object.keys(iceWeak(game)).length;
   const msg = fallen
-    ? `${nm(other(game.winner))} dropped the penguin`
+    ? `${nameHtml(other(game.winner))} dropped the penguin`
     : !game.taps
       ? can
         ? 'Tap a block to knock it out'
@@ -919,7 +919,7 @@ function iceSqView(game) {
   const md = p => (fallen ? (game.winner === p ? 'cheer' : 'sad') : left < 14 && game.turn === p ? 'pout' : 'happy'),
     fg = (p, c) =>
       `<div class="wkic ${c}${!fallen && game.turn === p ? ' on' : ''}${fallen && game.winner === p ? ' win' : ''}"><i>${CH.full(p, md(p))}</i></div>`;
-  return `${head('Don’t Break the Ice')}<div class="icest w${fallen || left > 24 ? 0 : left > 14 ? 1 : 2}" id="ice-st"><div class="wkics" aria-hidden="true">${fg(me, 'a')}${fg(opp, 'b')}</div><div class="ihud">${iceAv(me, { t: 'You', on: game.turn === me && !fallen })}${cap}${iceAv(opp, { t: nm(opp), on: game.turn === opp && !fallen })}</div>${pop}
+  return `${head('Don’t Break the Ice')}<div class="icest w${fallen || left > 24 ? 0 : left > 14 ? 1 : 2}" id="ice-st"><div class="wkics" aria-hidden="true">${fg(me, 'a')}${fg(opp, 'b')}</div><div class="ihud">${icePlayerBadge(me, { t: 'You', on: game.turn === me && !fallen })}${cap}${icePlayerBadge(opp, { t: nameHtml(opp), on: game.turn === opp && !fallen })}</div>${pop}
     <div class="ifoot"><span class="icol">${tip}<span class="ichip">${msg}</span></span>${fallen ? '' : `<span class="ichip n">${left}<small>left</small></span>`}</div></div>${fallen ? `<div class="actionbar icebar">${doneRow(game)}</div>` : ''}`;
 }
 /*
@@ -943,7 +943,7 @@ function icePressBind(element) {
 function iceMount(game) {
   const host = document.getElementById('ice-st');
   if (!host) return;
-  const view = ICV;
+  const view = iceView;
   const wrap = host.closest('.wrap'),
     height = host.getBoundingClientRect().height,
     bot = wrap ? wrap.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight;
@@ -956,7 +956,7 @@ function iceMount(game) {
     view.el.setAttribute('role', 'img');
     view.el.setAttribute('aria-label', 'Ice block tray');
     view.el.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    view.el.innerHTML = `${iceDefs()}<g class="iback"></g><g class="idyn"></g><g class="ifront"></g><g class="iover"></g>`;
+    view.el.innerHTML = `${icePictureDefs()}<g class="iback"></g><g class="idyn"></g><g class="ifront"></g><g class="iover"></g>`;
   }
   if (view.el.parentNode !== host) host.insertBefore(view.el, host.firstChild);
   icePressBind(view.el);
@@ -966,13 +966,13 @@ function iceMount(game) {
     view.H = fullHeight;
     const vw = 264,
       vh = (vw * fullHeight) / width,
-      cy = iceP(120, 118, ICEG.TZ)[1];
+      cy = iceProject(120, 118, ICE_VIEW.TZ)[1];
     view.el.setAttribute(
       'viewBox',
       `${(120 - vw / 2).toFixed(1)} ${(cy - vh * 0.46).toFixed(1)} ${vw} ${vh.toFixed(1)}`,
     );
     // room under the tray for the players
-    const ft = iceP(0, 6 * ICEG.C + ICEG.R, ICEG.BZ)[1],
+    const ft = iceProject(0, 6 * ICE_VIEW.C + ICE_VIEW.R, ICE_VIEW.BZ)[1],
       y = ((ft - (cy - vh * 0.46)) * width) / vw;
     host.style.setProperty('--wkh', Math.round(Math.max(84, Math.min(250, width * 0.46, fullHeight - y - 8))) + 'px');
   }
@@ -1011,7 +1011,7 @@ G.ice = {
   myMove: game => game.status === 'active' && game.turn === me,
   sub: game => `${Object.entries(game.ice).filter(([k, v]) => v && k !== 'C').length} blocks left`,
   view(game) {
-    return game.sq ? iceSqView(game) : iceHexView(game);
+    return game.sq ? iceSquareView(game) : iceHexView(game);
   },
   after(game) {
     if (!game.sq) {
@@ -1050,9 +1050,9 @@ G.ice = {
     if (ui.g.iceHit) return;
     ui.g.iceHit = { id: game.id, k };
     /* the mallet appears at once by touching only the overlay layer (no full re-render under the finger) */
-    if (ICV.el && ICV.el.isConnected) {
-      ICV.el.querySelector('.iover').innerHTML = iceOverlay(game, false, ui.g.iceHit, []);
-      ICV.dkey = '';
+    if (iceView.el && iceView.el.isConnected) {
+      iceView.el.querySelector('.iover').innerHTML = iceOverlay(game, false, ui.g.iceHit, []);
+      iceView.dkey = '';
     } else render();
     /* one mallet tap (250ms), then the block drops */
     setTimeout(() => {
@@ -1061,7 +1061,7 @@ G.ice = {
     }, 210);
     await new Promise(r => setTimeout(r, 400));
     ui.g.iceHit = null;
-    const r = iceTapSq(game.ice, k, Math.random),
+    const r = iceTapSquare(game.ice, k, Math.random),
       fell = r.fell;
     attempt(() => {
       playEffect('crunch', { vol: fell.length > 1 ? 1 : 0.7 });

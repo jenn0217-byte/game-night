@@ -1,5 +1,5 @@
 /* SLIDES & LADDERS */
-const SL_JUMP = {
+const LADDER_JUMP = {
   1: 38,
   4: 14,
   9: 31,
@@ -24,9 +24,9 @@ const SL_JUMP = {
  * layouts: 1 = classic (all saved games), 2 = tidy board with no crossing pieces (new games default).
  * g.quick: spins count double and reaching 100 wins
  */
-const SLQ = [2, 3, 5, 8, 11, 12]; // quick spinner, odd and even
-const SL_LAYOUTS = {
-  1: SL_JUMP,
+const QUICK_SPINS = [2, 3, 5, 8, 11, 12]; // quick spinner, odd and even
+const LADDER_LAYOUTS = {
+  1: LADDER_JUMP,
   2: {
     11: 30,
     15: 35,
@@ -47,8 +47,8 @@ const SL_LAYOUTS = {
     93: 67,
   },
 };
-const slJ = game => SL_LAYOUTS[(game && game.lay) || 1] || SL_JUMP;
-const slXY = land => {
+const ladderJumps = game => LADDER_LAYOUTS[(game && game.lay) || 1] || LADDER_JUMP;
+const ladderPosition = land => {
   const i = land - 1,
     row = Math.floor(i / 10),
     col = row % 2 ? 9 - (i % 10) : i % 10;
@@ -103,80 +103,80 @@ G.slides = {
     const can = game.status === 'active' && game.turn === me,
       opp = other(me),
       move = game.mv;
-    const A = slBoardArt((game && game.lay) || 1);
+    const A = ladderBoardArt((game && game.lay) || 1);
     const board = `<div class="slbw"><div class="slcam"><svg class="slb" viewBox="0 0 320 352" role="img" aria-label="Slides and Ladders board">${A}</svg><div class="slpawns">${P.map(p => `<div class="slpw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}" id="slpw-${p}"><i>${ava(p)}</i></div>`).join('')}</div></div></div>`;
     const theirs =
       move && move.by === opp && can
         ? move.to > move.land
-          ? `${nm(opp)} climbed to ${move.to} · your turn`
+          ? `${nameHtml(opp)} climbed to ${move.to} · your turn`
           : move.to < move.land
-            ? `${nm(opp)} slid to ${move.to} · your turn`
+            ? `${nameHtml(opp)} slid to ${move.to} · your turn`
             : move.land === move.from
-              ? `${nm(opp)} spun ${game.quick ? SLQ[move.s - 1] : move.s} · your turn`
-              : `${nm(opp)} moved to ${move.to} · your turn`
+              ? `${nameHtml(opp)} spun ${game.quick ? QUICK_SPINS[move.s - 1] : move.s} · your turn`
+              : `${nameHtml(opp)} moved to ${move.to} · your turn`
         : null;
     const pill =
       game.status === 'done'
         ? game.winner === me
           ? 'You won!'
-          : `${nm(game.winner)} won!`
+          : `${nameHtml(game.winner)} won!`
         : can
           ? theirs || 'Your turn: tap the spinner'
-          : `Waiting for ${nm(opp)}`;
-    const top = `<div class="gp-top">${gpAv(me, 'You', game.pos[me] ? 'on ' + game.pos[me] : 'start', can)}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), game.pos[opp] ? 'on ' + game.pos[opp] : 'start', game.status === 'active' && game.turn === opp)}</div>`;
-    const wedges = SL_WC.map((c, k) => {
+          : `Waiting for ${nameHtml(opp)}`;
+    const top = `<div class="gp-top">${playerBadge(me, 'You', game.pos[me] ? 'on ' + game.pos[me] : 'start', can)}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${playerBadge(opp, nameHtml(opp), game.pos[opp] ? 'on ' + game.pos[opp] : 'start', game.status === 'active' && game.turn === opp)}</div>`;
+    const wedges = LADDER_WHEEL_COLORS.map((c, k) => {
       const a0 = k * 60 - 90,
         a1 = a0 + 60,
         Pt = (a, r) => [50 + r * Math.cos((a * Math.PI) / 180), 50 + r * Math.sin((a * Math.PI) / 180)],
         [x0, y0] = Pt(a0, 46),
         [x1, y1] = Pt(a1, 46),
         [tx, ty] = Pt(a0 + 30, 36);
-      return `<path d="M50 50L${x0.toFixed(2)} ${y0.toFixed(2)}A46 46 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${c}"/><text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Fredoka,Arial,sans-serif">${game.quick ? SLQ[k] : k + 1}</text>`;
+      return `<path d="M50 50L${x0.toFixed(2)} ${y0.toFixed(2)}A46 46 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${c}"/><text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Fredoka,Arial,sans-serif">${game.quick ? QUICK_SPINS[k] : k + 1}</text>`;
     }).join('');
-    const spinner = `<button class="slspin${can ? '' : ' idle'}" ${can ? 'data-act="slides-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="slspg" cx=".5" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#3A0A2A" stop-opacity=".22"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#E45A99"/><circle cx="50" cy="50" r="48" fill="#fff"/>${wedges}<circle cx="50" cy="50" r="46" fill="url(#slspg)"/><circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-width="3.4"/><g class="slarrow" id="sl-disc" style="transform:rotate(${slRest(game.spin)}deg)"><path d="M50 21.5L58 40H42Z" fill="#fff" stroke="#2A2035" stroke-width="2" stroke-linejoin="round"/></g><circle cx="50" cy="50" r="16" fill="#fff" stroke="#2A2035" stroke-width="2"/><text id="sl-hub" x="50" text-anchor="middle" font-weight="700" fill="#C2337A" font-family="Fredoka,Arial,sans-serif"></text></svg></button>`;
+    const spinner = `<button class="slspin${can ? '' : ' idle'}" ${can ? 'data-act="slides-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="slspg" cx=".5" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#3A0A2A" stop-opacity=".22"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#E45A99"/><circle cx="50" cy="50" r="48" fill="#fff"/>${wedges}<circle cx="50" cy="50" r="46" fill="url(#slspg)"/><circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-width="3.4"/><g class="slarrow" id="sl-disc" style="transform:rotate(${ladderRest(game.spin)}deg)"><path d="M50 21.5L58 40H42Z" fill="#fff" stroke="#2A2035" stroke-width="2" stroke-linejoin="round"/></g><circle cx="50" cy="50" r="16" fill="#fff" stroke="#2A2035" stroke-width="2"/><text id="sl-hub" x="50" text-anchor="middle" font-weight="700" fill="#C2337A" font-family="Fredoka,Arial,sans-serif"></text></svg></button>`;
     const bot =
       game.status === 'done'
         ? `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="slides-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`
         : `<div class="gp-bot slbot">${spinner}</div>`;
     const cap =
       game.status === 'done'
-        ? `<div class="gp-msg ${game.winner === me ? 'win' : 'lose'}" id="sl-cap">${game.winner === me ? 'You won!' : nm(game.winner) + ' won!'}</div>`
+        ? `<div class="gp-msg ${game.winner === me ? 'win' : 'lose'}" id="sl-cap">${game.winner === me ? 'You won!' : nameHtml(game.winner) + ' won!'}</div>`
         : '';
     return `${head('Chutes and Ladders')}<div class="gp gp-sl">${top}<div class="gp-mid">${board}${cap}</div>${bot}</div>`;
   },
   after(game) {
     const element = document.querySelector('#view .gp-sl');
     if (!element) return;
-    gpFit(element);
-    slFit();
+    fitGameHeight(element);
+    fitLadderBoard();
     const id = game.id || 'x',
       key = game.spinN || 0;
-    let seen = SL_SEEN[id];
+    let seen = LADDER_SEEN[id];
     if (seen == null) {
       let ls = Saved.get('gn-sl-seen-' + id);
       seen = ls == null || isNaN(+ls) ? (game.mv && game.mv.by !== me && game.turn === me ? key - 1 : key) : +ls;
     }
-    const A = SL_ANIM[id];
+    const A = LADDER_MOTION[id];
     if (key > seen && game.mv && !(A && A.key === key)) {
-      SL_ANIM[id] = {
+      LADDER_MOTION[id] = {
         t0: performance.now(),
         key,
-        a0: slRest(A ? A.spin : ui.g.slSpinPrev),
-        a1: slRest(game.spin) + 360 * 3,
+        a0: ladderRest(A ? A.spin : ui.g.slSpinPrev),
+        a1: ladderRest(game.spin) + 360 * 3,
         spin: game.spin,
         mv: game.mv,
         done: false,
       };
     }
-    SL_SEEN[id] = key;
+    LADDER_SEEN[id] = key;
     Saved.set('gn-sl-seen-' + id, String(key));
-    const B = SL_ANIM[id];
-    if (B && B.key === key && !B.done) slRun(game, B);
+    const B = LADDER_MOTION[id];
+    if (B && B.key === key && !B.done) runLadderMove(game, B);
     else {
-      slPlace(game);
-      slHub(game.status === 'active' && game.turn === me ? 'SPIN' : game.spin ? slStep(game, game.spin) : '');
+      placeLadderPawns(game);
+      ladderHub(game.status === 'active' && game.turn === me ? 'SPIN' : game.spin ? ladderStep(game, game.spin) : '');
     }
-    if (game.status === 'active' && game.turn === me && !ui.g.slHinted && gpOnce('gn-sl-hint')) {
+    if (game.status === 'active' && game.turn === me && !ui.g.slHinted && showOnce('gn-sl-hint')) {
       ui.g.slHinted = 1;
       element.insertAdjacentHTML('beforeend', '<div class="gp-hint">Tap the spinner to take your turn</div>');
       setTimeout(() => {
@@ -192,11 +192,11 @@ G.slides = {
       return;
     }
     if (a !== 'slides-spin' || !game || game.turn !== me || game.status !== 'active') return;
-    const A = SL_ANIM[game.id];
+    const A = LADDER_MOTION[game.id];
     if (A && !A.done) return;
-    const J = slJ(game),
-      s = 1 + rnd(6),
-      step = game.quick ? SLQ[s - 1] : s;
+    const J = ladderJumps(game),
+      s = 1 + randomInt(6),
+      step = game.quick ? QUICK_SPINS[s - 1] : s;
     const from = game.pos[me] || 0;
     let square = from,
       msg,
@@ -229,15 +229,15 @@ G.slides = {
     await upd(game, patch);
   },
 };
-const SL_WC = ['#F2437F', '#FF8C3A', '#F2B21B', '#2DB67C', '#2E86EE', '#9257DB'],
-  SL_SEEN = {},
-  SL_ANIM = {},
-  SL_SPIN_MS = 1600,
-  SL_HOP_MS = 380,
-  SL_RIDE_MS = 2000;
-const slStep = (game, spin) => (game.quick ? SLQ[spin - 1] : spin);
+const LADDER_WHEEL_COLORS = ['#F2437F', '#FF8C3A', '#F2B21B', '#2DB67C', '#2E86EE', '#9257DB'],
+  LADDER_SEEN = {},
+  LADDER_MOTION = {},
+  LADDER_SPIN_MS = 1600,
+  LADDER_HOP_MS = 380,
+  LADDER_RIDE_MS = 2000;
+const ladderStep = (game, spin) => (game.quick ? QUICK_SPINS[spin - 1] : spin);
 /* the middle of the spinner: Spin on your turn, then the number it landed on */
-function slHub(t) {
+function ladderHub(t) {
   const element = document.getElementById('sl-hub');
   if (!element) return;
   t = String(t);
@@ -246,18 +246,18 @@ function slHub(t) {
   element.setAttribute('y', word ? 53.4 : 57);
   if (element.textContent !== t) element.textContent = t;
 }
-const slRest = spin => (spin ? (spin - 1) * 60 + 30 : 0);
+const ladderRest = spin => (spin ? (spin - 1) * 60 + 30 : 0);
 /* pawn spot in board units (320 x 352; start strip at the bottom) */
-function slAt(n, opponent, pos) {
+function ladderAt(n, opponent, pos) {
   if (!n) return [opponent === 'p1' ? 22 : 48, 336];
-  const [x, y] = slXY(n);
+  const [x, y] = ladderPosition(n);
   const o = pos && pos.p1 === pos.p2 && pos.p1 ? (opponent === 'p1' ? -6 : 6) : 0;
   return [x + o, y + (o ? 2 : 0)];
 }
 /* slide geometry: S-curve cubic from top square to bottom square, shared by the art and the ride */
-function slSlide(land, t) {
-  const [x1, y1] = slXY(land),
-    [x2, y2] = slXY(t),
+function ladderSlide(land, t) {
+  const [x1, y1] = ladderPosition(land),
+    [x2, y2] = ladderPosition(t),
     dx = x2 - x1,
     dy = y2 - y1,
     distance = Math.hypot(dx, dy),
@@ -277,32 +277,32 @@ function slSlide(land, t) {
     },
   };
 }
-function slCurve(land, t) {
+function ladderCurve(land, t) {
   if (t > land) {
-    const [x1, y1] = slXY(land),
-      [x2, y2] = slXY(t);
+    const [x1, y1] = ladderPosition(land),
+      [x2, y2] = ladderPosition(t);
     return u => [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u];
   }
-  return slSlide(land, t).at;
+  return ladderSlide(land, t).at;
 }
 /* flat vector board, built once per layout */
-let SL_ART = {}; // modelled look: pillowy squares, tube chutes, turned-wood ladders
-const SL_SLC = [
+let LADDER_ART = {}; // modelled look: pillowy squares, tube chutes, turned-wood ladders
+const SLIDE_COLORS = [
   ['#FF6F9F', '#E0357F', '#8E1650'],
   ['#5AA6FF', '#2E77E6', '#173F96'],
   ['#B685F7', '#8A4FD8', '#4B2391'],
   ['#4FD6B4', '#1FA988', '#0B5F4B'],
   ['#FF9A5C', '#EE6A24', '#93380A'],
 ];
-function slBoardArt(lay) {
+function ladderBoardArt(lay) {
   lay = lay || 1;
-  if (SL_ART[lay]) return SL_ART[lay];
-  const J = SL_LAYOUTS[lay] || SL_JUMP;
+  if (LADDER_ART[lay]) return LADDER_ART[lay];
+  const J = LADDER_LAYOUTS[lay] || LADDER_JUMP;
   let sq = '',
     num = '';
   const PAL = ['#FFD0DF', '#FFE9B8', '#C9E6FA', '#D2F0C6', '#FFDDBD', '#E6D6F8', '#FFF5D4', '#C6F0E7'];
   for (let n = 1; n <= 100; n++) {
-    const [x, y] = slXY(n),
+    const [x, y] = ladderPosition(n),
       i = n - 1,
       row = Math.floor(i / 10),
       col = row % 2 ? 9 - (i % 10) : i % 10;
@@ -310,7 +310,7 @@ function slBoardArt(lay) {
     num += `<text x="${x - 12.6}" y="${y - 6}" class="slnum">${n}</text>`;
   }
   {
-    const [x, y] = slXY(100);
+    const [x, y] = ladderPosition(100);
     let st = '';
     for (let j = 0; j < 10; j++) {
       const a = -Math.PI / 2 + (j * Math.PI) / 5,
@@ -326,8 +326,8 @@ function slBoardArt(lay) {
   for (const [f0, t] of Object.entries(J)) {
     const f = +f0;
     if (t > f) {
-      let [x1, y1] = slXY(f),
-        [x2, y2] = slXY(t);
+      let [x1, y1] = ladderPosition(f),
+        [x2, y2] = ladderPosition(t);
       const dx = x2 - x1,
         dy = y2 - y1,
         distance = Math.hypot(dx, dy),
@@ -354,10 +354,10 @@ function slBoardArt(lay) {
       }
       lad += `<g fill="none" stroke-linecap="round"><path d="${rg}" stroke="#6E3A16" stroke-width="4.2"/><path d="${rg}" stroke="#C98243" stroke-width="2.8"/><path d="${rg}" stroke="#F3C48A" stroke-width=".9" transform="translate(-.3 -.7)"/><path d="${rails}" stroke="#6E3A16" stroke-width="5.4"/><path d="${rails}" stroke="#DD9A56" stroke-width="3.9"/><path d="${rails}" stroke="#FFE0B0" stroke-width="1.1" transform="translate(-.8 -.6)"/><g fill="#7A431B" stroke="none">${nl}</g></g>`;
     } else {
-      const state = slSlide(f, t),
-        [ex, ey] = slXY(t),
-        [sx, sy] = slXY(f),
-        [c1, c2, c3] = SL_SLC[k++ % SL_SLC.length];
+      const state = ladderSlide(f, t),
+        [ex, ey] = ladderPosition(t),
+        [sx, sy] = ladderPosition(f),
+        [c1, c2, c3] = SLIDE_COLORS[k++ % SLIDE_COLORS.length];
       const q0 = state.at(1),
         q1 = state.at(0.95),
         ang2 = (Math.atan2(q0[1] - q1[1], q0[0] - q1[0]) * 180) / Math.PI;
@@ -382,22 +382,22 @@ function slBoardArt(lay) {
     }
   }
   const strip = `<rect x="0" y="324" width="320" height="28" rx="10" fill="#fff" fill-opacity=".9"/><rect x="0" y="324" width="320" height="28" rx="10" fill="url(#slsq)"/><text x="80" y="341.6" class="slstart">START</text><path d="M120 338h18m-4.5-4.5l4.5 4.5-4.5 4.5" stroke="#E0357F" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  SL_ART[lay] =
+  LADDER_ART[lay] =
     `<defs><linearGradient id="slsq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".7" stop-color="#A33A6C" stop-opacity=".05"/><stop offset="1" stop-color="#A33A6C" stop-opacity=".2"/></linearGradient><linearGradient id="slgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE071"/><stop offset="1" stop-color="#FFB21A"/></linearGradient><linearGradient id="slring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><linearGradient id="slfr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB3D3"/><stop offset="1" stop-color="#E45A99"/></linearGradient><filter id="slsh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="2.2" dy="4.2" stdDeviation="2.2" flood-color="#5A1238" flood-opacity=".46"/></filter></defs><rect x="0" y="0" width="320" height="320" rx="6" fill="#F49BC0"/>${sq}<g filter="url(#slsh)">${lad}${sld}</g>${num}${strip}`;
-  return SL_ART[lay];
+  return LADDER_ART[lay];
 }
 /* board scale + pawn placement (pawns are HTML, moved with CSS transforms) */
-function slK() {
+function ladderBoardScale() {
   const element = document.querySelector('.gp-sl .slbw');
   return element && element.offsetWidth ? { k: element.offsetWidth / 320, ox: 0, oy: 0 } : null;
 }
 /* the picture moves in on a pawn while it climbs or slides (at = board units), then back out */
-const SL_CAM = { z: 1, x: 160, y: 176, t: 0 };
-function slCam(at, now) {
+const LADDER_CAMERA = { z: 1, x: 160, y: 176, t: 0 };
+function ladderCamera(at, now) {
   const element = document.querySelector('.gp-sl .slcam'),
-    K = slK();
+    K = ladderBoardScale();
   if (!element || !K) return;
-  const c = SL_CAM,
+  const c = LADDER_CAMERA,
     k = 1 - Math.exp(-Math.min(100, now - c.t) / 260);
   c.t = now;
   c.z += ((at ? 1.6 : 1) - c.z) * k;
@@ -412,11 +412,11 @@ function slCam(at, now) {
       : `translate(${edge(c.x, 320).toFixed(1)}px,${edge(c.y, 352).toFixed(1)}px) scale(${c.z.toFixed(4)})`;
 }
 /* one happy word where a ride starts */
-function slWord(land, up) {
+function ladderWord(land, up) {
   const cam = document.querySelector('.gp-sl .slcam'),
-    K = slK();
+    K = ladderBoardScale();
   if (!cam || !K) return;
-  const [x, y] = slXY(land),
+  const [x, y] = ladderPosition(land),
     element = document.createElement('div');
   element.className = 'slword' + (up ? ' up' : '');
   element.textContent = up ? 'Up we go!' : 'Wheeee!';
@@ -425,7 +425,7 @@ function slWord(land, up) {
   cam.appendChild(element);
   setTimeout(() => element.remove(), 1500);
 }
-function slFit() {
+function fitLadderBoard() {
   const mid = document.querySelector('.gp-sl .gp-mid'),
     element = mid && mid.querySelector('.slbw');
   if (!element) return;
@@ -434,29 +434,29 @@ function slFit() {
   element.style.width = Math.floor(320 * k) + 'px';
   element.style.height = Math.floor(352 * k) + 'px';
 }
-function slSet(opponent, x, y, extra) {
+function setLadderPawn(opponent, x, y, extra) {
   const element = document.getElementById('slpw-' + opponent),
-    K = slK();
+    K = ladderBoardScale();
   if (!element || !K) return;
   element.style.transform = `translate(${(K.ox + x * K.k).toFixed(1)}px,${(K.oy + y * K.k).toFixed(1)}px) translate(-50%,-50%)${extra || ''}`;
 }
-function slPlace(game) {
+function placeLadderPawns(game) {
   P.forEach(p => {
-    const [x, y] = slAt(game.pos[p], p, game.pos);
-    slSet(p, x, y);
+    const [x, y] = ladderAt(game.pos[p], p, game.pos);
+    setLadderPawn(p, x, y);
   });
 }
-function slRun(game, run) {
+function runLadderMove(game, run) {
   const disc = document.getElementById('sl-disc'),
     move = run.mv,
     seat = move.by,
     opponent = other(seat);
   const hops = move.land > move.from ? move.land - move.from : 0,
     ride = move.to !== move.land,
-    T1 = SL_SPIN_MS + 450,
-    T2 = T1 + hops * SL_HOP_MS,
+    T1 = LADDER_SPIN_MS + 450,
+    T2 = T1 + hops * LADDER_HOP_MS,
     TP = T2 + (ride ? 500 : 0),
-    T3 = TP + (ride ? SL_RIDE_MS : 0),
+    T3 = TP + (ride ? LADDER_RIDE_MS : 0),
     END = T3 + 250;
   const easeOut = u => 1 - Math.pow(1 - u, 4),
     io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
@@ -469,12 +469,12 @@ function slRun(game, run) {
     };
   if (pill && !pill.dataset.after) pill.dataset.after = pill.textContent;
   const mover = seat === me ? 'You' : nameOf(seat),
-    spun = slStep(game, game.spin),
+    spun = ladderStep(game, game.spin),
     wheel = disc && disc.closest('.slspin');
   if (wheel) wheel.classList.remove('idle');
   {
-    const [ox, oy] = slAt(game.pos[opponent], opponent, {});
-    slSet(opponent, ox, oy);
+    const [ox, oy] = ladderAt(game.pos[opponent], opponent, {});
+    setLadderPawn(opponent, ox, oy);
   }
   const tick = now => {
     const t = (now - run.t0) * animationSpeed();
@@ -484,7 +484,7 @@ function slRun(game, run) {
       return;
     }
     if (disc && disc.isConnected) {
-      const u = Math.min(1, t / SL_SPIN_MS),
+      const u = Math.min(1, t / LADDER_SPIN_MS),
         ang = run.a0 + (run.a1 - run.a0) * easeOut(u);
       disc.style.transform = `rotate(${ang}deg)`;
       const slot = Math.floor(ang / 60);
@@ -493,19 +493,19 @@ function slRun(game, run) {
       }
       run.rk = slot;
     }
-    say(t < SL_SPIN_MS ? (seat === me ? 'Spinning…' : `${mover} is spinning…`) : `${mover} spun ${spun}`);
-    slHub(t < SL_SPIN_MS ? '' : spun);
+    say(t < LADDER_SPIN_MS ? (seat === me ? 'Spinning…' : `${mover} is spinning…`) : `${mover} spun ${spun}`);
+    ladderHub(t < LADDER_SPIN_MS ? '' : spun);
     let x,
       y,
       lift = 0;
     if (t < T1) {
-      [x, y] = slAt(move.from, seat, {});
+      [x, y] = ladderAt(move.from, seat, {});
     } else if (t < T2) {
-      const s = (t - T1) / SL_HOP_MS,
+      const s = (t - T1) / LADDER_HOP_MS,
         k = Math.floor(s),
         u = s - k;
-      const [ax, ay] = slAt(move.from + k, seat, {}),
-        [bx, by] = slAt(move.from + k + 1, seat, {});
+      const [ax, ay] = ladderAt(move.from + k, seat, {}),
+        [bx, by] = ladderAt(move.from + k + 1, seat, {});
       const e = k === hops - 1 ? 1 - Math.pow(1 - u, 2) : u;
       x = ax + (bx - ax) * e;
       y = ay + (by - ay) * e;
@@ -515,16 +515,16 @@ function slRun(game, run) {
         playEffect('note', { pitch: 1 + k * 0.07 });
       }
     } else if (t < TP) {
-      [x, y] = slAt(move.land, seat, {});
+      [x, y] = ladderAt(move.land, seat, {});
       if (!popped) {
         popped = true;
-        slGlow(move.land, move.to > move.land ? '#2DB34A' : '#E5322B');
-        slWord(move.land, move.to > move.land);
+        ladderGlow(move.land, move.to > move.land ? '#2DB34A' : '#E5322B');
+        ladderWord(move.land, move.to > move.land);
       }
     } else if (t < T3) {
-      const u = (t - TP) / SL_RIDE_MS,
+      const u = (t - TP) / LADDER_RIDE_MS,
         up = move.to > move.land,
-        c = slCurve(move.land, move.to);
+        c = ladderCurve(move.land, move.to);
       [x, y] = c(io(u));
       if (up) {
         const r = Math.floor(io(u) * 7);
@@ -538,19 +538,24 @@ function slRun(game, run) {
       }
       if (!popped) {
         popped = true;
-        slGlow(move.land, up ? '#2DB34A' : '#E5322B');
-        slWord(move.land, up);
+        ladderGlow(move.land, up ? '#2DB34A' : '#E5322B');
+        ladderWord(move.land, up);
       }
     } else {
-      [x, y] = slAt(move.to, seat, game.pos);
+      [x, y] = ladderAt(move.to, seat, game.pos);
       if (!hinted) {
         hinted = true;
-        slGlow(move.to, PCOL[seat]);
+        ladderGlow(move.to, PLAYER_COLORS[seat]);
       }
     }
-    slSet(seat, x, y, lift ? ` translateY(${(-lift).toFixed(1)}px) scale(1.3)` : t > T1 && t < T3 ? ' scale(1.3)' : '');
-    slCam(ride && t > T2 && t < T3 ? [x, y] : null, now);
-    if (t < END || SL_CAM.z !== 1) requestAnimationFrame(tick);
+    setLadderPawn(
+      seat,
+      x,
+      y,
+      lift ? ` translateY(${(-lift).toFixed(1)}px) scale(1.3)` : t > T1 && t < T3 ? ' scale(1.3)' : '',
+    );
+    ladderCamera(ride && t > T2 && t < T3 ? [x, y] : null, now);
+    if (t < END || LADDER_CAMERA.z !== 1) requestAnimationFrame(tick);
     else {
       run.done = true;
       if (wheel) wheel.classList.toggle('idle', !(game.status === 'active' && game.turn === me));
@@ -558,9 +563,9 @@ function slRun(game, run) {
         say(pill.dataset.after);
         delete pill.dataset.after;
       }
-      if (game.status === 'active' && game.turn === me) slHub('SPIN');
-      if (disc && disc.isConnected) disc.style.transform = `rotate(${slRest(game.spin)}deg)`;
-      slPlace(game);
+      if (game.status === 'active' && game.turn === me) ladderHub('SPIN');
+      if (disc && disc.isConnected) disc.style.transform = `rotate(${ladderRest(game.spin)}deg)`;
+      placeLadderPawns(game);
       if (game.status === 'done') {
         const element = document.getElementById('sl-cap');
         if (element) element.classList.add('show');
@@ -578,11 +583,11 @@ function slRun(game, run) {
   requestAnimationFrame(tick);
 }
 /* one calm landing glow on a square */
-function slGlow(land, col) {
+function ladderGlow(land, col) {
   const element = document.querySelector('.gp-sl .slcam'),
-    K = slK();
+    K = ladderBoardScale();
   if (!element || !K || !land) return;
-  const [x, y] = slXY(land);
+  const [x, y] = ladderPosition(land);
   const box = document.createElement('div');
   box.className = 'slglow';
   box.style.setProperty('--c', col);

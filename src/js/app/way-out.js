@@ -200,21 +200,21 @@
   element.id = 'coins-wipe';
   element.innerHTML = '<i></i>';
   document.body.appendChild(element);
-  let inG = document.body.classList.contains('ingame'),
-    wT = 0;
+  let isInGame = document.body.classList.contains('ingame'),
+    watchTimer = 0;
   function sweep() {
     if (element.classList.contains('go')) {
       element.classList.remove('go');
       void element.offsetWidth;
     }
     element.classList.add('go');
-    clearTimeout(wT);
-    wT = setTimeout(() => element.classList.remove('go'), 700);
+    clearTimeout(watchTimer);
+    watchTimer = setTimeout(() => element.classList.remove('go'), 700);
   }
   new MutationObserver(() => {
     const n = document.body.classList.contains('ingame');
-    if (n !== inG) {
-      inG = n;
+    if (n !== isInGame) {
+      isInGame = n;
       if (!document.getElementById('g3d')) sweep();
     }
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });

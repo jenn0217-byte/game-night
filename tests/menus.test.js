@@ -75,7 +75,7 @@ test('the shop makes the character’s stage lower while looking down the list',
 
 test('"The Whole Collection" asks for exactly the games in the list', async () => {
   const [whole, listed] = await page.evaluate(() => [
-    window.Wallet.achCalc().list.find(q => q.id === 'whole'),
+    window.Wallet.countAchievements().list.find(q => q.id === 'whole'),
     Number(document.querySelector('.hc-all span').textContent),
   ]);
   assert.equal(whole.max, listed);

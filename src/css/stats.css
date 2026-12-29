@@ -724,7 +724,7 @@ html.dark .gss-glab span:first-child {
     height: 55px;
   }
 }
-/* g1 fixes */
+/* sizes and contrast */
 .gss {
   position: relative;
 }
@@ -851,7 +851,7 @@ html.dark .gss-bk span {
     height: 30px;
   }
 }
-/* g2 fixes */
+/* sizes and contrast */
 .gss-crown span {
   white-space: normal;
 }
@@ -889,7 +889,7 @@ html.dark .gss-bk span {
   box-shadow: 0 2px 0 #444e64;
 }
 
-/* g4 fixes: tile names are large bold text (>=18.7px bold) so 3:1 applies */
+/* tile names are large bold text (>=18.7px bold) so 3:1 applies */
 .gss-tr b {
   font: 700 19px var(--gf) !important;
 }
@@ -915,7 +915,7 @@ html.dark .gss-bk span {
     gap: 6px;
   }
 }
-/* g5 fixes */
+/* sizes and contrast */
 .gss-nn {
   opacity: 1 !important;
 }
@@ -933,7 +933,7 @@ html.dark .gss-gh span {
 .gss-bk b {
   white-space: normal;
 }
-/* g6 fixes */
+/* sizes and contrast */
 .gss-n small.gss-tt {
   text-align: right;
   margin-top: -2px;
@@ -947,7 +947,7 @@ html.dark .gss-gh span {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-/* g7 fixes */
+/* sizes and contrast */
 .gss-wl,
 .gss-n {
   white-space: nowrap;

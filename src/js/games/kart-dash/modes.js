@@ -11,8 +11,8 @@
   const link = {};
   window.KartModes = link;
   let app = null;
-  const LS = 'gn-kart-mode',
-    GH = 'gn-kart-gh-';
+  const MODE_KEY = 'gn-kart-mode',
+    GHOST_KEY = 'gn-kart-gh-';
   const MODES = (link.MODES = [
     { id: 'race', n: 'RACE' },
     { id: 'team', n: 'TEAM RACE' },
@@ -20,13 +20,13 @@
     { id: 'cup1', n: 'LAVI CUP', cup: ['sunny', 'beach', 'snow'] },
     { id: 'cup2', n: 'MOON CUP', cup: ['city', 'snow', 'sunny'] },
   ]);
-  const PTS = [15, 12, 10, 9, 8, 7, 6, 5];
+  const PLACE_POINTS = [15, 12, 10, 9, 8, 7, 6, 5];
   link.env = e => {
     app = e;
   };
   link.mode = () => {
     try {
-      const v = Saved.get(LS);
+      const v = Saved.get(MODE_KEY);
       return MODES.find(m => m.id === v) || MODES[0];
     } catch (_) {
       return MODES[0];
@@ -62,7 +62,7 @@
   link.init = (state, G) => {
     if (!state.tt) return;
     const trk = window.KartTracks ? KartTracks.cur.id : 'sunny';
-    let best = Saved.json(GH + trk, null);
+    let best = Saved.json(GHOST_KEY + trk, null);
     G.tt = { trk, best, rec: [], last: -1 };
     const rival = G.cpu[0];
     G.cpu = [rival];
@@ -114,7 +114,7 @@
       const time = race.fin.time;
       if (!T.best || time < T.best.t) {
         T.rec.push([Math.round(mine.tot + app.PZ), +mine.x.toFixed(2)]);
-        attempt(() => Saved.set(GH + T.trk, JSON.stringify({ t: +time.toFixed(2), p: T.rec })));
+        attempt(() => Saved.set(GHOST_KEY + T.trk, JSON.stringify({ t: +time.toFixed(2), p: T.rec })));
 
         attempt(() => app.pop(race, 'NEW RECORD!', '#FFD24A', 64));
       }
@@ -140,7 +140,7 @@
         prix.last = {};
         fin.order.forEach((racer, i) => {
           const k = racer.me ? 'YOU' : racer.n;
-          prix.pts[k] = (prix.pts[k] || 0) + (PTS[i] || 0);
+          prix.pts[k] = (prix.pts[k] || 0) + (PLACE_POINTS[i] || 0);
           prix.col = prix.col || {};
           prix.col[k] = racer.col;
           prix.last[k] = i;
@@ -204,7 +204,9 @@
         ctx.fillStyle = '#fff';
         ctx.font = `800 13px ${FONT}`;
         ctx.fillText(
-          best ? 'BEST ' + fmt(best.t) + '  ·  NOW ' + fmt(race.rt) : 'NO GHOST YET · ' + fmt(race.rt),
+          best
+            ? 'BEST ' + lapTimeText(best.t) + '  ·  NOW ' + lapTimeText(race.rt)
+            : 'NO GHOST YET · ' + lapTimeText(race.rt),
           viewWidth / 2,
           79,
         );
@@ -276,7 +278,7 @@
       ctx.restore();
     }
   };
-  const fmt = t => {
+  const lapTimeText = t => {
     const m = Math.floor(t / 60),
       s = (t % 60).toFixed(2).padStart(5, '0');
     return m + ':' + s;

@@ -32,7 +32,7 @@
       game.closePath();
       game.fill();
     },
-    roundRect = (game, x, y, w, h, r, f) => {
+    fillRoundRect = (game, x, y, w, h, r, f) => {
       if (f) game.fillStyle = f;
       game.beginPath();
       game.roundRect(x, y, w, h, r);
@@ -147,7 +147,7 @@
   /* Snake: garden, lagoon, blossom park, snow, moonlight */
   const top = 17,
     columns = 13,
-    SN = [
+    SCENE_NAMES = [
       ['Garden'],
       ['Lagoon', '#F6DFA6', '#E9C982', '#C6F0EE', '#B2E6E8', 'rgba(40,130,150,.30)'],
       ['Blossom Park', '#D77FB4', '#B85F9C', '#EBDDF9', '#DFCDF3', 'rgba(120,70,160,.28)'],
@@ -155,7 +155,7 @@
       ['Moonlight', '#2C2F6B', '#1D2050', '#9384D0', '#8676C6', 'rgba(15,15,60,.4)'],
     ];
   const snakePaint = (z, height, R) => game => {
-    const T = SN[z],
+    const T = SCENE_NAMES[z],
       cellSize = 100 / (columns + 1),
       x0 = cellSize / 2,
       w = cellSize * columns,
@@ -195,7 +195,7 @@
           circ(game, X, Y, 3.5, c[k % 3]);
           circ(game, X - 0.9, Y - 1, 1.9, 'rgba(255,255,255,' + (z === 4 ? 0.07 : 0.28) + ')');
         }
-    roundRect(
+    fillRoundRect(
       game,
       x0 - 1.5,
       top - 1.5,
@@ -322,7 +322,7 @@
       circ(game, 49.1, by + 5.8, 0.35, '#2A2D3A');
       circ(game, 50.9, by + 5.8, 0.35, '#2A2D3A');
       poly(game, '#FF9A3D', 50, by + 6.3, 50, by + 7, 52.4, by + 6.8);
-      roundRect(game, 47.6, by + 7.9, 4.8, 1, 0.5, '#FF5C93');
+      fillRoundRect(game, 47.6, by + 7.9, 4.8, 1, 0.5, '#FF5C93');
     }
     if (z === 4) {
       for (let i = 0; i < 40; i++)
@@ -340,7 +340,7 @@
       for (let i = 0; i < 7; i++) {
         const x = 9 + i * 13.6,
           y = by + 10 + (i % 2) * 1.5;
-        roundRect(game, x - 0.7, y - 2, 1.4, 3, 0.5, '#F4EBFF');
+        fillRoundRect(game, x - 0.7, y - 2, 1.4, 3, 0.5, '#F4EBFF');
         ell(game, x, y - 2.2, 2.6, 1.9, ['#FF7DB0', '#7FD8FF', '#C08CFF'][i % 3]);
         circ(game, x - 0.8, y - 2.8, 0.42, '#fff');
         circ(game, x + 0.9, y - 2.1, 0.36, '#fff');
@@ -352,7 +352,7 @@
   scenery.snake = (ctx, state, t, R, garden) => {
     const height = state.H,
       z = snakeZone(state.n || 0);
-    say(state, z, SN[z][0] + '!', state.H * 0.3);
+    say(state, z, SCENE_NAMES[z][0] + '!', state.H * 0.3);
     const h = state.sn[0],
       cellSize = 100 / (columns + 1);
     show(
@@ -414,7 +414,7 @@
     [2700, '#141547', '#4A3A93'],
     [4200, '#0B0C2E', '#2B4A8F'],
   ];
-  const HZ = [
+  const HEIGHT_ZONES = [
       [0, 'Hills'],
       [350, 'Sky Islands'],
       [1000, 'Cloud Castles'],
@@ -518,11 +518,11 @@
       ell(game, 22, 20, 18.5, 5, '#5DBB5A');
       ell(game, 22, 18.8, 18, 4.2, '#8EDD74');
       if (n === 0) {
-        roundRect(game, 13, 9, 10, 9.5, 0.8, '#FFF3E0');
+        fillRoundRect(game, 13, 9, 10, 9.5, 0.8, '#FFF3E0');
         poly(game, '#FF7DB0', 11, 10, 18, 3, 25, 10);
-        roundRect(game, 16.4, 13, 3, 5.5, 1.2, '#8A5C48');
-        roundRect(game, 20.2, 12, 2, 2, 0.4, '#7FD0FF');
-        roundRect(game, 30, 10, 1.6, 8, 0.4, '#8A5C48');
+        fillRoundRect(game, 16.4, 13, 3, 5.5, 1.2, '#8A5C48');
+        fillRoundRect(game, 20.2, 12, 2, 2, 0.4, '#7FD0FF');
+        fillRoundRect(game, 30, 10, 1.6, 8, 0.4, '#8A5C48');
         circ(game, 30.8, 8.6, 4.6, '#3FA968');
         circ(game, 29.6, 7.3, 2.3, '#6CCB85');
       } else if (n === 1) {
@@ -531,12 +531,12 @@
           [22, 1.35],
           [31, 0.95],
         ]) {
-          roundRect(game, x - 0.7, 13, 1.4, 5.5, 0.4, '#8A5C48');
+          fillRoundRect(game, x - 0.7, 13, 1.4, 5.5, 0.4, '#8A5C48');
           circ(game, x, 12 - s * 2, 4 * s, '#FF9CC6');
           circ(game, x - 1.2, 11 - s * 2.4, 2 * s, '#FFC6DE');
         }
       } else {
-        roundRect(game, 20, 2, 4.4, 17, 0.6, '#fff');
+        fillRoundRect(game, 20, 2, 4.4, 17, 0.6, '#fff');
         for (let i = 0; i < 3; i++) ((game.fillStyle = '#FF6FA8'), game.fillRect(20, 4.4 + i * 5, 4.4, 2.4));
         poly(game, '#7B5BE0', 19, 2.6, 22.2, -1, 25.4, 2.6);
         circ(game, 32, 14.5, 3.4, '#3FA968');
@@ -574,22 +574,30 @@
         game.lineTo(11 + side * 2.4, 26);
         game.stroke();
       }
-      roundRect(game, 8.2, 25.6, 5.6, 4.4, 1, '#C98B52');
-      roundRect(game, 8.2, 25.6, 5.6, 1.2, 0.6, '#8A5C48');
+      fillRoundRect(game, 8.2, 25.6, 5.6, 4.4, 1, '#C98B52');
+      fillRoundRect(game, 8.2, 25.6, 5.6, 1.2, 0.6, '#8A5C48');
     });
   const castle = () =>
     spr('castle', 60, 58, game => {
       const tw = (x, y, w, h, r) => {
-        roundRect(game, x - w / 2, y, w, h, 0.6, fillGradient(game, x - w / 2, 0, x + w / 2, 0, '#FFF7FB', '#E9C9E6'));
+        fillRoundRect(
+          game,
+          x - w / 2,
+          y,
+          w,
+          h,
+          0.6,
+          fillGradient(game, x - w / 2, 0, x + w / 2, 0, '#FFF7FB', '#E9C9E6'),
+        );
         poly(game, r, x - w * 0.72, y + 0.4, x, y - w * 1.35, x + w * 0.72, y + 0.4);
-        roundRect(game, x - w * 0.13, y + 3, w * 0.26, 3.6, 0.7, '#8E6BD8');
+        fillRoundRect(game, x - w * 0.13, y + 3, w * 0.26, 3.6, 0.7, '#8E6BD8');
       };
       tw(16, 24, 8, 28, '#FF7DB0');
       tw(44, 24, 8, 28, '#FF7DB0');
-      roundRect(game, 18, 30, 24, 22, 0.6, '#FCE6F3');
-      for (let i = 0; i < 5; i++) roundRect(game, 18 + i * 5.2, 27.6, 3.2, 3.2, 0.3, '#FCE6F3');
+      fillRoundRect(game, 18, 30, 24, 22, 0.6, '#FCE6F3');
+      for (let i = 0; i < 5; i++) fillRoundRect(game, 18 + i * 5.2, 27.6, 3.2, 3.2, 0.3, '#FCE6F3');
       tw(30, 14, 10, 38, '#7B5BE0');
-      roundRect(game, 26.4, 40, 7.2, 12, 3.4, '#8E6BD8');
+      fillRoundRect(game, 26.4, 40, 7.2, 12, 3.4, '#8E6BD8');
       game.fillStyle = '#FFD25E';
       game.fillRect(29.8, -1, 0.5, 3);
       for (const [x, y, r] of [
@@ -629,7 +637,7 @@
       game.lineTo(5.6, 16);
       game.closePath();
       game.fill();
-      roundRect(game, 5.4, 15.4, 5.2, 1, 0.4, '#B35A2E');
+      fillRoundRect(game, 5.4, 15.4, 5.2, 1, 0.4, '#B35A2E');
     });
   const planet = n =>
     spr('planet' + n, 46, 34, game => {
@@ -725,8 +733,8 @@
   scenery.hop = (ctx, state, t, h) => {
     const height = state.H;
     let z = 0;
-    while (z < 4 && h >= HZ[z + 1][0]) z++;
-    say(state, z, HZ[z][1] + '!', height * 0.34);
+    while (z < 4 && h >= HEIGHT_ZONES[z + 1][0]) z++;
+    say(state, z, HEIGHT_ZONES[z][1] + '!', height * 0.34);
     const ry = height * 0.86 - 34 + h * 0.13;
     if (ry < height + 34) {
       ctx.globalAlpha = 0.9;
@@ -798,7 +806,14 @@
   };
 
   /* Piano Tiles: a new place every 25 tiles */
-  const PN = ['Concert Hall', 'Sunset Beach', 'City Lights', 'Blossom Garden', 'Northern Lights', 'Starry Space'];
+  const PIANO_SCENES = [
+    'Concert Hall',
+    'Sunset Beach',
+    'City Lights',
+    'Blossom Garden',
+    'Northern Lights',
+    'Starry Space',
+  ];
   const beams = (game, height, a) => {
     for (const [x, k] of [
       [12, 0.22],
@@ -874,7 +889,7 @@
       ctx.fillStyle = fillGradient(ctx, 0, height * 0.55, 0, lineY + 4, '#FF9E8C', '#3E8FC4');
       ctx.fillRect(0, height * 0.55, 100, height * 0.45);
       for (let i = 0; i < 14; i++)
-        roundRect(
+        fillRoundRect(
           ctx,
           50 - (11 - i * 0.5) + ((i * 13) % 7) - 3,
           height * 0.56 + i * 2.6,
@@ -947,7 +962,7 @@
         [8, 1],
         [92, 1.1],
       ]) {
-        roundRect(ctx, x - 2, height * 0.36, 4, lineY - height * 0.36, 1, '#8A5C48');
+        fillRoundRect(ctx, x - 2, height * 0.36, 4, lineY - height * 0.36, 1, '#8A5C48');
         for (let i = 0; i < 15; i++) {
           const a = i * 2.4,
             r = 3 + i * 0.95;
@@ -1050,7 +1065,7 @@
   scenery.piano = (ctx, state, t, lineY) => {
     const z = Math.floor(state.score / 25) % 6,
       height = state.H;
-    if (state._zn == null || state.score % 50) say(state, z, PN[z] + '!', height * 0.32);
+    if (state._zn == null || state.score % 50) say(state, z, PIANO_SCENES[z] + '!', height * 0.32);
     show(
       ctx,
       state,
@@ -1067,8 +1082,8 @@
   };
 
   /* Paintball Rush: the field changes twice in the 75 seconds */
-  const PF = ['Meadow', 'Beach', 'Night Game'],
-    PB = [
+  const FIELD_NAMES = ['Meadow', 'Beach', 'Night Game'],
+    FIELD_COLORS = [
       ['#1F6A43', '#2E8A52'],
       ['#1C7F9E', '#2FA9C4'],
       ['#17304F', '#23566B'],
@@ -1144,7 +1159,7 @@
         [36, 0.62],
       ]) {
         ell(game, x, h * y, 6, 3.4, 'rgba(0,60,90,.14)');
-        roundRect(game, x - 6, h * y - 3.4, 12, 6, 1, '#FF7DB0');
+        fillRoundRect(game, x - 6, h * y - 3.4, 12, 6, 1, '#FF7DB0');
         game.fillStyle = '#fff';
         for (let j = 0; j < 3; j++) game.fillRect(x - 4 + j * 3.6, h * y - 3.4, 1.5, 6);
       }
@@ -1186,7 +1201,7 @@
   const pz = state => Math.min(2, Math.floor(Math.max(0, Math.min(74.9, state.t)) / 25));
   scenery.turf = (c, state, t, H, turf) => {
     const z = pz(state);
-    say(state, z, PF[z] + '!', H * 0.36);
+    say(state, z, FIELD_NAMES[z] + '!', H * 0.36);
     show(
       c,
       state,
@@ -1201,7 +1216,7 @@
       (H + 22) / 2,
     );
   };
-  scenery.bar = (state, i) => PB[pz(state)][i];
+  scenery.bar = (state, i) => FIELD_COLORS[pz(state)][i];
   scenery.air = (ctx, state, t, top) => {
     if (reducedMotion()) return;
     const z = pz(state),

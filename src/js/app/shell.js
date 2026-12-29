@@ -14,7 +14,7 @@ const syncHomeState = (() => {
       ['ice-st', 'hs-ice'],
       ['sg-stage', 'hs-sg'],
     ],
-    CLS = [
+    SCREEN_CLASSES = [
       ['dots-sc', 'hs-dots'],
       ['cpstage', 'hs-cp'],
       ['fsc', 'hs-fsc'],
@@ -26,7 +26,7 @@ const syncHomeState = (() => {
       let k = '';
       for (const [id, c] of IDS) if (document.getElementById(id)) k += c + ' ';
       if (document.querySelector('.dots-sc,.cpstage,.fsc,.mtwrap'))
-        for (const [cl, c] of CLS) if (document.querySelector('.' + cl)) k += c + ' ';
+        for (const [cl, c] of SCREEN_CLASSES) if (document.querySelector('.' + cl)) k += c + ' ';
       const toast = document.getElementById('toast');
       if (toast && !toast.hidden) k += 'hs-toast ';
       if (document.querySelector('body>.chres')) k += 'hs-chres ';
@@ -79,9 +79,9 @@ const syncHomeState = (() => {
     const [id, bot] = want.split('|');
     if (!me || !allHere) return false;
     if (bot && !practice) {
-      if (!VB.list().some(game => game.id === id)) return false;
+      if (!botEngine.list().some(game => game.id === id)) return false;
       want = ''; // entering draws the page again
-      VB.enter();
+      botEngine.enter();
     }
     const game = games.find(game => game.id === id && !game.archived);
     if (!game || !G[game.type]) return false;

@@ -107,7 +107,7 @@
       .replace(/[_]+/g, ' ')
       .trim()
       .slice(0, 40) || 'My song';
-  const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  const minutesText = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
   function busy(on, txt) {
     let element = document.getElementById('rkbusy');
     if (!on) {
@@ -293,7 +293,7 @@
     element.style.cssText =
       'position:fixed;inset:0;z-index:10000;background:rgba(10,4,20,.6);display:flex;align-items:flex-end;justify-content:center';
     const row = r =>
-      `<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><button data-rkuse="${r.id}" style="flex:1;min-height:48px;text-align:left;padding:8px 14px;border-radius:14px;border:2px solid #eadff0;background:#fff;color:#2b1440;font:800 16px system-ui;cursor:pointer">🎵 ${esc(r.name)} <span style="font-weight:600;opacity:.6">${mmss(r.d)}</span></button><button data-rkdel="${r.id}" aria-label="Remove ${esc(r.name)}" style="width:44px;height:44px;border-radius:50%;border:0;background:#f3e9f7;color:#6b4a7a;font:800 18px system-ui;cursor:pointer">✕</button></div>`;
+      `<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><button data-rkuse="${r.id}" style="flex:1;min-height:48px;text-align:left;padding:8px 14px;border-radius:14px;border:2px solid #eadff0;background:#fff;color:#2b1440;font:800 16px system-ui;cursor:pointer">🎵 ${esc(r.name)} <span style="font-weight:600;opacity:.6">${minutesText(r.d)}</span></button><button data-rkdel="${r.id}" aria-label="Remove ${esc(r.name)}" style="width:44px;height:44px;border-radius:50%;border:0;background:#f3e9f7;color:#6b4a7a;font:800 18px system-ui;cursor:pointer">✕</button></div>`;
     element.innerHTML = `<div role="dialog" aria-label="My songs" style="width:100%;max-width:520px;max-height:80vh;overflow:auto;background:#fff7fb;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)">
     <div style="display:flex;align-items:center;justify-content:space-between"><b style="font:900 20px system-ui;color:#2b1440">My songs</b><button data-rkclose style="border:0;background:none;font:800 16px system-ui;color:#7a5a8a;min-height:44px;padding:0 6px;cursor:pointer">Close</button></div>
     <p style="margin:4px 0 10px;font:600 14px/1.35 system-ui;color:#6b4a7a">Your songs stay on this phone. They are never uploaded.</p>
@@ -375,7 +375,7 @@
     },
   };
   /* game cards */
-  const ownBtn = txt =>
+  const ownButton = txt =>
     `<label class="btn ghost rkown" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:8px;cursor:pointer">${txt}${fileIn}</label>`;
   for (const key of KEYS) {
     const GR = G[key],
@@ -404,7 +404,7 @@
         if (!ready && game.status === 'active' && !result[me]) {
           h = h.replace(
             new RegExp(`<button class="btn arcplay" data-act="${key}-play">[\\s\\S]*?<\\/button>`),
-            ownBtn(`🎵 Load "${esc(game.own.name)}" to play`),
+            ownButton(`🎵 Load "${esc(game.own.name)}" to play`),
           );
           autoLoad(game);
         }

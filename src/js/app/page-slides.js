@@ -1,10 +1,10 @@
-/* shell::has classes, vpKey cache, faithful slide clone, tab bar host, idle warm-ups */
+/* shell::has classes, viewportKey cache, faithful slide clone, tab bar host, idle warm-ups */
 (() => {
   const clock = () => performance.now(),
     root = document.documentElement;
-  const H86 = (window.HeadExtras = {});
+  const headClasses = (window.HeadExtras = {});
   /* 1. classes on <html> that stand in for `#view:has(X)` */
-  const HV = [
+  const VIEW_CLASSES = [
     ['.fsc', 'hv-fsc'],
     ['#sea-main', 'hv-seamain'],
     ['.cpstage', 'hv-cpstage'],
@@ -19,57 +19,60 @@
     ['.slwrap', 'hv-slwrap'],
     ['.raceb', 'hv-raceb'],
   ];
-  const HVALL = HV.map(x => x[0]).join(',');
-  let hvWas = '';
-  function hvSync() {
+  const VIEW_CLASS_LIST = VIEW_CLASSES.map(x => x[0]).join(',');
+  let lastViewClass = '';
+  function syncViewClass() {
     try {
       const view = document.getElementById('view');
       let k = '';
-      if (view && HVALL && view.querySelector(HVALL)) for (const x of HV) if (view.querySelector(x[0])) k += x[1] + ' ';
-      if (k === hvWas) return;
+      if (view && VIEW_CLASS_LIST && view.querySelector(VIEW_CLASS_LIST))
+        for (const x of VIEW_CLASSES) if (view.querySelector(x[0])) k += x[1] + ' ';
+      if (k === lastViewClass) return;
       const a = new Set(k.split(' ')),
-        b = new Set(hvWas.split(' '));
-      hvWas = k;
+        b = new Set(lastViewClass.split(' '));
+      lastViewClass = k;
       for (const c of b) if (c && !a.has(c)) root.classList.remove(c);
       for (const c of a) if (c && !b.has(c)) root.classList.add(c);
     } catch (error) {
       report(error);
     }
   }
-  H86.hvSync = hvSync;
-  if (HV.length) {
+  headClasses.hvSync = syncViewClass;
+  if (VIEW_CLASSES.length) {
     around(layoutGame, (next, ...args) => {
-      hvSync();
+      syncViewClass();
       return next(...args);
     });
     attempt(() => {
       const view = document.getElementById('view');
       const hit = element =>
-        element && element.nodeType === 1 && (element.matches(HVALL) || !!element.querySelector(HVALL));
+        element &&
+        element.nodeType === 1 &&
+        (element.matches(VIEW_CLASS_LIST) || !!element.querySelector(VIEW_CLASS_LIST));
       new MutationObserver(ms => {
         try {
           for (const m of ms) {
             for (const node of m.addedNodes)
               if (hit(node)) {
-                hvSync();
+                syncViewClass();
                 return;
               }
             for (const removedNode of m.removedNodes)
               if (hit(removedNode)) {
-                hvSync();
+                syncViewClass();
                 return;
               }
           }
         } catch (_) {
-          hvSync();
+          syncViewClass();
         }
       }).observe(view, { childList: true, subtree: true });
     });
   }
-  /* 2. vpKey: read the viewport once, then only after it changed */
+  /* 2. viewportKey: read the viewport once, then only after it changed */
   attempt(() => {
     let vpC = null;
-    around(vpKey, next => {
+    around(viewportKey, next => {
       if (vpC == null) vpC = next();
       return vpC;
     });
@@ -82,7 +85,7 @@
       visualViewport.addEventListener('resize', vpX);
       visualViewport.addEventListener('scroll', vpX);
     }
-    H86.vpX = vpX;
+    headClasses.vpX = vpX;
   });
   /* 3. the slide clone keeps the look of the screen it was copied from */
   const OWN = [
@@ -105,7 +108,7 @@
     'textAlign',
     'userSelect',
   ];
-  around(navSnap, (next, ...args) => {
+  around(snapshotPage, (next, ...args) => {
     const view = document.getElementById('view');
     let inG = false,
       bg = '';
@@ -168,7 +171,7 @@
           }
         });
         if (inG) child.classList.add('nvg');
-        for (const x of HV) if (root.classList.contains(x[1])) child.classList.add(x[1]);
+        for (const x of VIEW_CLASSES) if (root.classList.contains(x[1])) child.classList.add(x[1]);
         /* the page colour the screen stood on (a game tints the page; Home is on the plain page) */
         const bb = getComputedStyle(document.body),
           bh = getComputedStyle(root);
@@ -213,20 +216,20 @@
       report(error);
     }
   }
-  H86.tabSync = tabSync;
-  let tabT = 0;
+  headClasses.tabSync = tabSync;
+  let tabTimer = 0;
 
   around(render, (next, ...args) => {
     let dir = ui.navDir || 0;
     const out = next(...args);
-    hvSync();
+    syncViewClass();
     tabSync();
     attempt(() => {
       if (route.screen === 'home' && homeTab === 'new') {
         const view = document.getElementById('view');
         if (view) {
-          cvApply(view);
-          cvLater();
+          applyHeights(view);
+          measureLater();
         }
       }
     });
@@ -243,10 +246,10 @@
           host = tabHost(0);
         if (host) {
           host.classList.remove('under', 'fwd');
-          clearTimeout(tabT);
+          clearTimeout(tabTimer);
           if (element && element.isConnected) {
             host.classList.add(dir < 0 ? 'under' : 'fwd');
-            tabT = setTimeout(() => host.classList.remove('under', 'fwd'), 470);
+            tabTimer = setTimeout(() => host.classList.remove('under', 'fwd'), 470);
           }
         }
       }
@@ -254,12 +257,12 @@
     return out;
   });
   /* 5. idle work after launch: sound samples, the New game tab */
-  let touchT = 0;
+  let lastTouch = 0;
   for (const ty of ['pointerdown', 'pointerup', 'keydown', 'click', 'touchstart'])
     addEventListener(
       ty,
       () => {
-        touchT = clock();
+        lastTouch = clock();
       },
       true,
     );
@@ -273,7 +276,7 @@
         !ui.prof &&
         !drag &&
         !document.hidden &&
-        clock() - touchT > 300 &&
+        clock() - lastTouch > 300 &&
         !document.getElementById('splash') &&
         !(window.StagedOpen && (StagedOpen.run || StagedOpen.wait || StagedOpen.pre || StagedOpen.warmOn))
       );
@@ -281,7 +284,7 @@
       return false;
     }
   };
-  H86.idle = idle;
+  headClasses.idle = idle;
   const jobs = [];
   let tries = 0;
   function pump() {
@@ -294,7 +297,7 @@
     attempt(() => job());
     if (jobs.length) setTimeout(() => requestAnimationFrame(pump), 60);
   }
-  H86.job = f => {
+  headClasses.job = f => {
     jobs.push(f);
     if (jobs.length === 1) setTimeout(pump, 60);
   };
@@ -304,7 +307,7 @@
    *    middle of a game flips document.fonts.status and re-lays the page out when it arrives:
    *    'Bricolage Grotesque 700' did so on
    *    the first result screen of every session (Word Search: its fit was measured again twice, 22-25
-   *    ms each at 4x).
+   *    ms each).
    *    Loading is off the main thread, so it starts as soon as the first faces are in, and once more a
    *    little later
    */
@@ -329,8 +332,8 @@
   /* the New game tab, built once at 1 % opacity (first-use costs: its pictures, fonts, the script that builds it) */
   jobs.push(() => {
     try {
-      if (typeof homeTab === 'undefined' || homeTab === 'new' || H86.newWarm) return;
-      H86.newWarm = 1;
+      if (typeof homeTab === 'undefined' || homeTab === 'new' || headClasses.newWarm) return;
+      headClasses.newWarm = 1;
       const keep = homeTab;
       let h = '';
       try {
@@ -355,7 +358,7 @@
       };
       requestAnimationFrame(() =>
         setTimeout(() => {
-          if (element.isConnected) cvMeasure(element);
+          if (element.isConnected) measureHeights(element);
         }, 0),
       );
       for (const ty of ['pointerdown', 'keydown']) addEventListener(ty, off, { capture: true, once: true });
@@ -366,7 +369,7 @@
   });
   /* 6. the result card: each of its two characters is about 100 SVG shapes. They are laid out in frames of their own (the
    card's own frame carries the card), on the unseen copy q53 lays out first and on the card itself */
-  H86.figs = function (element) {
+  headClasses.figs = function (element) {
     try {
       const svgs = [...element.querySelectorAll('.chrespair svg')];
       if (!svgs.length) return;
@@ -439,7 +442,7 @@
       return false;
     }
   };
-  let preT = 0;
+  let prefetchTimer = 0;
   PRE.closed = function (element) {
     attempt(() => {
       element.previewShown = 0;
@@ -447,8 +450,8 @@
       element.removeAttribute('aria-hidden');
       element.previewHtml = null;
     });
-    clearTimeout(preT);
-    preT = setTimeout(preTry, 500);
+    clearTimeout(prefetchTimer);
+    prefetchTimer = setTimeout(preTry, 500);
   };
   function preKind() {
     try {
@@ -469,7 +472,7 @@
   function preQuiet() {
     try {
       if (
-        clock() - touchT < 450 ||
+        clock() - lastTouch < 450 ||
         (window.StagedOpen && (StagedOpen.run || StagedOpen.wait || StagedOpen.pre || StagedOpen.warmOn)) ||
         document.getElementById('splash') ||
         document.querySelector('body>.chres')
@@ -486,17 +489,17 @@
     }
   }
   function preTry() {
-    clearTimeout(preT);
+    clearTimeout(prefetchTimer);
     const modal = document.getElementById('modal');
     if (!modal) return;
     const kind = preKind();
     if (!kind) {
-      preT = setTimeout(preTry, 1500);
+      prefetchTimer = setTimeout(preTry, 1500);
       return;
     }
     if (modal.classList.contains('gnprem') && modal.previewKind === kind) return;
     if (!preQuiet()) {
-      preT = setTimeout(preTry, 350);
+      prefetchTimer = setTimeout(preTry, 350);
       return;
     }
     /* frame 1: the markup, its blocks not displayed; then one block per frame; a touch stops it (it starts again later) */
@@ -539,10 +542,10 @@
       walk(sheet);
       for (const part of parts) part.classList.add('gnpre0');
     }
-    const startTime = touchT,
+    const startTime = lastTouch,
       step = () => {
         if (!modal.classList.contains('gnprem') || modal.previewKind !== kind) return;
-        if (touchT !== startTime || ui.modal) {
+        if (lastTouch !== startTime || ui.modal) {
           // interrupted: finish at once so the sheet is whole if it is the one being opened
           for (const part of parts) part.classList.remove('gnpre0');
           return;
@@ -557,8 +560,8 @@
     requestAnimationFrame(step);
   }
   PRE.kick = () => {
-    clearTimeout(preT);
-    preT = setTimeout(preTry, 300);
+    clearTimeout(prefetchTimer);
+    prefetchTimer = setTimeout(preTry, 300);
   };
   attempt(() => {
     const modal = document.getElementById('modal');
@@ -576,22 +579,22 @@
    (content-visibility:auto) once their real height is known, so the tab opens, repaints and commits a screenful, not the
    whole list. Heights are measured (never guessed): from the unseen copy built at idle, and again whenever the tab sits
    still; they are kept per screen width. A section whose height is not known is left alone. */
-  const CVK = 'gn-cvh1';
-  let CVH = null;
-  const cvOn = () => {
+  const HEIGHTS_KEY = 'gn-cvh1';
+  let savedHeights = null;
+  const canSkipHidden = () => {
     try {
       return !!(window.CSS && CSS.supports && CSS.supports('content-visibility', 'auto')) && true;
     } catch (_) {
       return false;
     }
   };
-  const cvLoad = () => {
-    if (CVH) return CVH;
-    CVH = Saved.json(CVK, {});
-    return CVH;
+  const loadHeights = () => {
+    if (savedHeights) return savedHeights;
+    savedHeights = Saved.json(HEIGHTS_KEY, {});
+    return savedHeights;
   };
-  const cvW = () => String(ui.vpKey || '').split('x')[0] || '0';
-  const cvKey = (sec, w) =>
+  const screenWidthKey = () => String(ui.vpKey || '').split('x')[0] || '0';
+  const heightKey = (sec, w) =>
     w +
     '|' +
     sec.children.length +
@@ -599,13 +602,13 @@
     String((sec.previousElementSibling && sec.previousElementSibling.textContent) || '').slice(0, 24) +
     '|' +
     ((sec.firstElementChild && sec.firstElementChild.dataset && sec.firstElementChild.dataset.k) || '');
-  function cvApply(root) {
+  function applyHeights(root) {
     try {
-      if (!cvOn()) return;
-      const H = cvLoad(),
-        w = cvW();
+      if (!canSkipHidden()) return;
+      const H = loadHeights(),
+        w = screenWidthKey();
       for (const sec of root.querySelectorAll(':scope>.tiles3')) {
-        const h = H[cvKey(sec, w)];
+        const h = H[heightKey(sec, w)];
         if (h > 0) {
           sec.style.contentVisibility = 'auto';
           sec.style.containIntrinsicSize = 'auto ' + h + 'px';
@@ -615,11 +618,11 @@
       report(error);
     }
   }
-  function cvMeasure(root) {
+  function measureHeights(root) {
     try {
-      if (!cvOn()) return;
-      const H = cvLoad(),
-        w = cvW();
+      if (!canSkipHidden()) return;
+      const H = loadHeights(),
+        w = screenWidthKey();
       let ch = false,
         n = 0;
       for (const sec of root.querySelectorAll(':scope>.tiles3')) {
@@ -629,7 +632,7 @@
         /* the row's own room around it (for shadows) is not part of the height the browser asks for */
         const style = getComputedStyle(sec),
           h = Math.round((rect.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) * 100) / 100,
-          k = cvKey(sec, w);
+          k = heightKey(sec, w);
         if (h > 0 && H[k] !== h) {
           H[k] = h;
           ch = true;
@@ -641,26 +644,26 @@
         if (keys.length > 400) {
           for (const k of keys.slice(0, 200)) delete H[k];
         }
-        Saved.set(CVK, JSON.stringify(H));
+        Saved.set(HEIGHTS_KEY, JSON.stringify(H));
       }
       return n;
     } catch (_) {
       return 0;
     }
   }
-  H86.cvApply = cvApply;
-  H86.cvMeasure = cvMeasure;
-  let cvT = 0;
-  const cvLater = () => {
-    clearTimeout(cvT);
-    cvT = setTimeout(() => {
+  headClasses.cvApply = applyHeights;
+  headClasses.cvMeasure = measureHeights;
+  let measureTimer = 0;
+  const measureLater = () => {
+    clearTimeout(measureTimer);
+    measureTimer = setTimeout(() => {
       if (route.screen === 'home' && homeTab === 'new' && !ui.modal && !document.hidden) {
-        if (clock() - touchT < 400) {
-          cvLater();
+        if (clock() - lastTouch < 400) {
+          measureLater();
           return;
         }
         const view = document.getElementById('view');
-        if (view) cvMeasure(view);
+        if (view) measureHeights(view);
       }
     }, 700);
   };

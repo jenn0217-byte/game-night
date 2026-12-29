@@ -10,9 +10,9 @@
 (() => {
   const boxing = ARC.boxing;
   if (!boxing) return;
-  const OPP = new Image();
-  if ((window.GameArt || {}).dj_m3) OPP.src = GameArt.dj_m3;
-  const PCx = p => {
+  const opponentPicture = new Image();
+  if ((window.GameArt || {}).dj_m3) opponentPicture.src = GameArt.dj_m3;
+  const gloveColor = p => {
       try {
         return wantsPink(p) ? '#FF2D87' : '#1F6BFF';
       } catch (_) {
@@ -20,8 +20,8 @@
       }
     },
     roundTime = 45,
-    ONAME = 'Rocco';
-  const OPPCH = (() => {
+    OPPONENT_NAME = 'Rocco';
+  const OPPONENT_LOOK = (() => {
     try {
       return CH.npc(12, { hat: 0, gl: 0, hb: 0, fh: 0, blush: 0 });
     } catch (_) {
@@ -336,7 +336,7 @@
     ctx.beginPath();
     ctx.ellipse(x + 1, y + r * 0.9, r * 0.9, r * 0.3, 0, 0, 7);
     ctx.fill();
-    WII.ball(ctx, x, y, r, col);
+    sportsFigures.ball(ctx, x, y, r, col);
     if (col !== '#E23B4A') {
       ctx.fillStyle = '#F4F4F4';
       ctx.beginPath();
@@ -351,7 +351,7 @@
   boxing.draw = function (ctx, state, t) {
     const height = state.H,
       foe = state.f;
-    WII.bg(ctx, height, 'bg_boxing', '#2E5BD8');
+    sportsFigures.bg(ctx, height, 'bg_boxing', '#2E5BD8');
     const hitR = state.hitF && state.t - state.hitF.t < 0.18,
       shake = hitR ? (Math.random() - 0.5) * (state.hitF.dmg > 10 ? 3.5 : 1.6) : 0,
       dodx = -state.dodge * 10;
@@ -380,10 +380,10 @@
                 ? [100 + side * 50, 240]
                 : [100 + side * 34, 156];
     const mood = down || stun ? 'sad' : wind ? 'angry' : state.cheerT && state.t - state.cheerT < 0.9 ? 'cheer' : null;
-    if (OPPCH) {
+    if (OPPONENT_LOOK) {
       ctx.save();
       if (down) ctx.globalAlpha = 0.92;
-      Figures.draw(ctx, OPPCH, fx, feetY + (down ? height * 0.05 : 0), hgt, {
+      Figures.draw(ctx, OPPONENT_LOOK, fx, feetY + (down ? height * 0.05 : 0), hgt, {
         view: 'front',
         mood,
         hands: [handM(-1), handM(1)],
@@ -512,12 +512,20 @@
       ctx.fill();
       ctx.stroke();
       ctx.restore();
-      WII.bigText(ctx, 'SWIPE ' + (dir > 0 ? 'RIGHT' : 'LEFT'), 50 + dir * 22, height * 0.7, 4.2, '#FFFFFF', '#1E2233');
+      sportsFigures.bigText(
+        ctx,
+        'SWIPE ' + (dir > 0 ? 'RIGHT' : 'LEFT'),
+        50 + dir * 22,
+        height * 0.7,
+        4.2,
+        '#FFFFFF',
+        '#1E2233',
+      );
     }
     /* my gloves: solid, my colour */
     const punchNow = state.punch,
       pa = punchNow ? Math.max(0, 1 - (state.t - punchNow.t) / (punchNow.up ? 0.32 : punchNow.hook ? 0.26 : 0.18)) : 0,
-      me_ = PCx(me),
+      me_ = gloveColor(me),
       mdx = state.dodge * 12;
     const GL = [-1, 1].map(side => {
       let x = 50 + side * 24 + mdx,
@@ -563,7 +571,7 @@
       layer.setTransform(transform);
       Figures.draw(layer, me, mx, my, mh, {
         view: 'back',
-        pants: PCx(me),
+        pants: gloveColor(me),
         hands: GL.map(([x, y]) => [100 + (x - mx) / ms, 308 + (y - my) / ms]),
         lean: state.dodge * 0.12 + (hit ? 0.06 : 0),
       });
@@ -591,13 +599,13 @@
     const by = height - 13;
     ctx.fillStyle = 'rgba(20,30,70,.85)';
     ctx.fillRect(0, by, 100, 13);
-    ctx.font = mgFont(2.6, 900);
+    ctx.font = golfFont(2.6, 900);
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'left';
     ctx.fillText('You', 4, by + 4);
     ctx.textAlign = 'right';
-    ctx.fillText(ONAME, 96, by + 4);
+    ctx.fillText(OPPONENT_NAME, 96, by + 4);
     const pie = (x, v, col) => {
       const y = by + 6.5,
         r = 4.6;
@@ -617,7 +625,7 @@
       ctx.arc(x, y, r, 0, 7);
       ctx.stroke();
     };
-    pie(30, state.hp, PCx(me));
+    pie(30, state.hp, gloveColor(me));
     pie(70, (foe.hp * 100) / 140, '#E23B4A');
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = i < state.rd ? '#FFD60A' : 'rgba(255,255,255,.3)';
@@ -642,24 +650,33 @@
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 0.5;
     ctx.stroke();
-    ctx.font = mgFont(2.2, 900);
+    ctx.font = golfFont(2.2, 900);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fff';
     ctx.fillText('RD ' + state.rd, 0, -2);
-    ctx.font = mgFont(3.2, 900);
+    ctx.font = golfFont(3.2, 900);
     const left = Math.max(0, Math.ceil(state.rt));
     ctx.fillText('0:' + String(left).padStart(2, '0'), 0, 2.2);
     ctx.restore();
     /* count, banner, one word at a time */
-    if (state.kd && !state.ko) WII.bigText(ctx, String(state.kd.n || 1), 50, height * 0.42, 22, '#FFFFFF', '#9BB4D6');
+    if (state.kd && !state.ko)
+      sportsFigures.bigText(ctx, String(state.kd.n || 1), 50, height * 0.42, 22, '#FFFFFF', '#9BB4D6');
     if (state.banner)
-      WII.bigText(ctx, state.banner, 50, height * 0.4, state.banner.length > 8 ? 9 : 13, '#FFE14A', '#F08A12');
+      sportsFigures.bigText(
+        ctx,
+        state.banner,
+        50,
+        height * 0.4,
+        state.banner.length > 8 ? 9 : 13,
+        '#FFE14A',
+        '#F08A12',
+      );
     const word = state.word;
     if (word && state.t - word.t < 0.8 && !state.banner) {
       const a = (state.t - word.t) / 0.8;
       ctx.save();
       ctx.globalAlpha = 1 - Math.max(0, a - 0.6) / 0.4;
-      WII.bigText(
+      sportsFigures.bigText(
         ctx,
         word.txt,
         50,
@@ -672,7 +689,7 @@
     }
     if (state.guard) {
       ctx.save();
-      ctx.font = mgFont(3, 900);
+      ctx.font = golfFont(3, 900);
       ctx.textAlign = 'center';
       ctx.lineWidth = 1;
       ctx.strokeStyle = '#1E2233';
@@ -689,7 +706,7 @@
       ctx.beginPath();
       ctx.roundRect(14, height * 0.085, 72, 23, 4);
       ctx.fill();
-      ctx.font = mgFont(3.3, 700);
+      ctx.font = golfFont(3.3, 700);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       [

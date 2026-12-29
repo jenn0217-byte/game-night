@@ -28,9 +28,9 @@
     WHITE = [255, 255, 255],
     BLACK = [0, 0, 0],
     CAPA = 0.4;
-  const COLC = {};
+  const colorCache = {};
   function cols(c) {
-    if (COLC[c]) return COLC[c];
+    if (colorCache[c]) return colorCache[c];
     const b = hex(c);
     let fill = b,
       ink = WHITE,
@@ -56,12 +56,12 @@
       t += 0.02;
       txt = mix(b, BLACK, t);
     }
-    return (COLC[c] = { fill: rgb(fill), ink: rgb(ink), txt: rgb(txt), deep: rgb(mix(fill, BLACK, 0.38)) });
+    return (colorCache[c] = { fill: rgb(fill), ink: rgb(ink), txt: rgb(txt), deep: rgb(mix(fill, BLACK, 0.38)) });
   }
   WordSearchLayout.cols = cols;
   /* a found letter can sit where the two players' capsules cross: its ink must read there too */
   const PAIR = {};
-  function pairTxt(c1, c2) {
+  function pairText(c1, c2) {
     const k = c1 + c2;
     if (PAIR[k]) return PAIR[k];
     const a = hex(c1),
@@ -80,13 +80,13 @@
     return (PAIR[k] = rgb(txt));
   }
   const colVars = () => {
-    const a = cols(PCOL.p1),
-      b = cols(PCOL.p2);
-    return `--wf1:${a.fill};--wi1:${a.ink};--wt1:${pairTxt(PCOL.p1, PCOL.p2)};--wd1:${a.deep};--wf2:${b.fill};--wi2:${b.ink};--wt2:${pairTxt(PCOL.p2, PCOL.p1)};--wd2:${b.deep}`;
+    const a = cols(PLAYER_COLORS.p1),
+      b = cols(PLAYER_COLORS.p2);
+    return `--wf1:${a.fill};--wi1:${a.ink};--wt1:${pairText(PLAYER_COLORS.p1, PLAYER_COLORS.p2)};--wd1:${a.deep};--wf2:${b.fill};--wi2:${b.ink};--wt2:${pairText(PLAYER_COLORS.p2, PLAYER_COLORS.p1)};--wd2:${b.deep}`;
   };
 
   /* faces: one string per player and mood for the whole game */
-  const cface = (p, m) => {
+  const clockFace = (p, m) => {
     const C = ui.g.wsbFace || (ui.g.wsbFace = {}),
       k = p + '|' + (m || '');
     return C[k] || (C[k] = CH.mini(p, m || ''));
@@ -100,21 +100,22 @@
   };
   const avatar = (opponent, val, sub) => {
     const mood = moodOf(opponent);
-    return `<div class="wgav ${opponent}${opponent === me ? ' me' : ''}" data-p="${opponent}"><span class="ring"><i class="chface"${mood ? ` data-m="${mood}"` : ''}>${cface(opponent, mood)}</i><b class="sc">${val}</b></span><em>${opponent === me ? 'You' : nm(opponent)}</em><small>${sub || ''}</small></div>`;
+    return `<div class="wgav ${opponent}${opponent === me ? ' me' : ''}" data-p="${opponent}"><span class="ring"><i class="chface"${mood ? ` data-m="${mood}"` : ''}>${clockFace(opponent, mood)}</i><b class="sc">${val}</b></span><em>${opponent === me ? 'You' : nameHtml(opponent)}</em><small>${sub || ''}</small></div>`;
   };
   const TICK =
     '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 6.4l2.5 2.5 4.8-5.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const BULB =
     '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a5.5 5.5 0 0 0-3.2 10c.6.5.9 1.1.9 1.8V15h4.6v-.7c0-.7.3-1.3.9-1.8A5.5 5.5 0 0 0 10 2.5z" fill="currentColor"/><rect x="7.6" y="16" width="4.8" height="1.8" rx=".9" fill="currentColor"/></svg>';
-  const metaOf = game => `${WS_THEMES[game.theme]?.label || ''} · ${WS_DIFF[game.diff]?.label || ''}`;
-  const durOf = x =>
-    x && x.end ? (WordSearchStart.ten ? WordSearchStart.ten(x.end - x.start) : fmt(x.end - x.start)) : null;
+  const metaOf = game =>
+    `${WORD_SEARCH_THEMES[game.theme]?.label || ''} · ${WORD_SEARCH_LEVELS[game.diff]?.label || ''}`;
+  const raceSeconds = x =>
+    x && x.end ? (WordSearchStart.ten ? WordSearchStart.ten(x.end - x.start) : formatTime(x.end - x.start)) : null;
 
   /* the two faces with their state, used by the ready card and the Speed start card */
-  const vsRow = (game, stat) => {
+  const versusRow = (game, stat) => {
     const one = p => {
       const s = stat(p);
-      return `<span class="wsrd ${p}${s.on ? ' on' : ''}"><i class="chface">${cface(p, '')}</i><em>${p === me ? 'You' : nm(p)}</em><b>${s.on ? TICK : ''}${s.t}</b></span>`;
+      return `<span class="wsrd ${p}${s.on ? ' on' : ''}"><i class="chface">${clockFace(p, '')}</i><em>${p === me ? 'You' : nameHtml(p)}</em><b>${s.on ? TICK : ''}${s.t}</b></span>`;
     };
     return `<div class="wsrdrow">${one(me)}<u aria-hidden="true">VS</u>${one(other(me))}</div>`;
   };
@@ -158,7 +159,7 @@
   /* who owns what on screen, which letters are tinted, which finds are new since the last look */
   function scan(game) {
     const n = game.n,
-      own = wsOwn(game),
+      own = wordSearchOwn(game),
       tint = {};
     game.words.forEach(word => {
       const f = own[word.w];
@@ -199,7 +200,7 @@
             : 'play';
   };
   WordSearchLayout.activeOf = game =>
-    game.status === 'active' && !(game.mode === 'speed' && ((game.times || {})[me] || {}).end) && !wsOver(game);
+    game.status === 'active' && !(game.mode === 'speed' && ((game.times || {})[me] || {}).end) && !wordSearchOver(game);
   WordSearchLayout.lineAttrs = word => ({
     x1: String(word.c + 0.5),
     y1: String(word.r + 0.5),
@@ -213,12 +214,12 @@
     );
     if (firstTip) return 'Drag across a word';
     if (game.mode === 'speed') return `${Object.keys(own).length} of ${game.words.length} found`;
-    const c = wsCountsView(game);
+    const c = wordSearchCountsView(game);
     return `${c.p1 + c.p2} of ${game.words.length} found`;
   };
 
   /* the HUD while the grid is up: scores, sub-labels and the middle (status capsule, clock or progress, Hint). */
-  function playHud(game, own) {
+  function playingHud(game, own) {
     const speed = game.mode === 'speed',
       opponent = other(me),
       total = game.words.length,
@@ -239,15 +240,15 @@
         base,
         sc: { [me]: mine, [opponent]: count },
         sub: {
-          [me]: time.end ? durOf(time) : `of ${total}`,
-          [opponent]: theirTimes.end ? durOf(theirTimes) : theirTimes.start ? 'playing' : 'not started',
+          [me]: time.end ? raceSeconds(time) : `of ${total}`,
+          [opponent]: theirTimes.end ? raceSeconds(theirTimes) : theirTimes.start ? 'playing' : 'not started',
         },
         mid:
           cap +
-          `<div class="wsmidrow"><span class="wgcap timer" id="ws-timer" data-start="${time.start}">${fmt(now() - time.start)}</span>${hintBtn}</div>`,
+          `<div class="wsmidrow"><span class="wgcap timer" id="ws-timer" data-start="${time.start}">${formatTime(now() - time.start)}</span>${hintBtn}</div>`,
       };
     }
-    const c = wsCountsView(game),
+    const c = wordSearchCountsView(game),
       pw = { [me]: `${(c[me] / total) * 100}%`, [opponent]: `${(c[opponent] / total) * 100}%` };
     return {
       base,
@@ -256,19 +257,19 @@
       pw,
       mid:
         cap +
-        `<div class="wsmidrow">${wsTimed(game) ? wsRing(game) : `<div class="prog"><i class="${me}" style="width:${pw[me]}"></i><i class="${opponent}" style="width:${pw[opponent]}"></i></div>`}${hintBtn}</div>`,
+        `<div class="wsmidrow">${wordSearchTimed(game) ? wordSearchClockRing(game) : `<div class="prog"><i class="${me}" style="width:${pw[me]}"></i><i class="${opponent}" style="width:${pw[opponent]}"></i></div>`}${hintBtn}</div>`,
     };
   }
-  WordSearchLayout.playHud = playHud;
+  WordSearchLayout.playHud = playingHud;
   function doneMid(game) {
     const winner = game.winner,
       opponent = other(me),
-      cap = `<span class="wgcap res ${winner === 'tie' ? 'tie' : winner === me ? 'win' : 'lose'}">${winner === 'tie' ? 'It’s a tie!' : winner === me ? 'You won!' : nm(winner) + ' won!'}</span>`;
+      cap = `<span class="wgcap res ${winner === 'tie' ? 'tie' : winner === me ? 'win' : 'lose'}">${winner === 'tie' ? 'It’s a tie!' : winner === me ? 'You won!' : nameHtml(winner) + ' won!'}</span>`;
     if (game.mode === 'speed') return cap + `<span class="wsmeta"></span>`;
-    const c = wsCountsView(game);
+    const c = wordSearchCountsView(game);
     return (
       cap +
-      `<span class="wsmeta">${game.resigned ? (game.resigned === me ? 'You' : nm(game.resigned)) + ' resigned' : c[me] + ' to ' + c[opponent]}</span>`
+      `<span class="wsmeta">${game.resigned ? (game.resigned === me ? 'You' : nameHtml(game.resigned)) + ' resigned' : c[me] + ' to ' + c[opponent]}</span>`
     );
   }
   WordSearchLayout.doneMid = doneMid;
@@ -294,11 +295,11 @@
           `<span class="wgcap go">Speed round</span><span class="wsmeta">${metaOf(game)}</span>`,
           avatar(
             opponent,
-            theirTimes.end ? durOf(theirTimes) : '0',
+            theirTimes.end ? raceSeconds(theirTimes) : '0',
             theirTimes.end ? 'finished' : theirTimes.start ? 'playing' : 'not started',
           ),
         );
-        over = `<div class="wsover"><h3>Speed round</h3>${vsRow(game, p => (p === me ? { on: false, t: 'Not started' } : theirTimes.end ? { on: true, t: durOf(theirTimes) } : { on: false, t: theirTimes.start ? 'Playing now' : 'Not started' }))}<button class="btn wgbtn" data-act="ws-go">Start my clock</button></div>`;
+        over = `<div class="wsover"><h3>Speed round</h3>${versusRow(game, p => (p === me ? { on: false, t: 'Not started' } : theirTimes.end ? { on: true, t: raceSeconds(theirTimes) } : { on: false, t: theirTimes.start ? 'Playing now' : 'Not started' }))}<button class="btn wgbtn" data-act="ws-go">Start my clock</button></div>`;
       } else if (status === 'ready') {
         const ready = game.ready || {},
           timed = game.timer > 0;
@@ -308,9 +309,9 @@
           avatar(opponent, 0, ready[opponent] ? 'ready' : ''),
         );
         const btn = ready[me]
-          ? `<p class="wswait">Waiting for ${nm(opponent)}<i class="wsdots" aria-hidden="true"><i></i><i></i><i></i></i></p><button class="btn ghost wsany" data-act="ws-clock">Start without ${nm(opponent)}</button>`
+          ? `<p class="wswait">Waiting for ${nameHtml(opponent)}<i class="wsdots" aria-hidden="true"><i></i><i></i><i></i></i></p><button class="btn ghost wsany" data-act="ws-clock">Start without ${nameHtml(opponent)}</button>`
           : `<button class="btn wgbtn" data-act="ws-ready">I’m ready</button>`;
-        over = `<div class="wsover"><h3>${total} hidden words</h3>${vsRow(game, p => (ready[p] ? { on: true, t: 'Ready' } : { on: false, t: 'Not yet' }))}${btn}</div>`;
+        over = `<div class="wsover"><h3>${total} hidden words</h3>${versusRow(game, p => (ready[p] ? { on: true, t: 'Ready' } : { on: false, t: 'Not yet' }))}${btn}</div>`;
       } else {
         const left = at - now(),
           k = left > 3000 ? '' : String(Math.max(1, Math.ceil(left / 1000)));
@@ -339,12 +340,12 @@
       if (box) box.id = 'ws-grid';
     }
     const { own, tint } = scan(game),
-      active = !done && !(speed && time.end) && !wsOver(game);
-    const hudNow = playHud(game, own);
+      active = !done && !(speed && time.end) && !wordSearchOver(game);
+    const hudNow = playingHud(game, own);
     let mid = hudNow.mid;
     if (done) mid = doneMid(game);
     else if (speed && time.end)
-      mid = `<span class="wgcap">${theirTimes.end ? 'Finished' : 'Waiting for ' + nm(opponent) + '...'}</span><span class="wsmeta"></span>`;
+      mid = `<span class="wgcap">${theirTimes.end ? 'Finished' : 'Waiting for ' + nameHtml(opponent) + '...'}</span><span class="wsmeta"></span>`;
     const hud = hudOf(
       avatar(me, hudNow.sc[me], hudNow.sub[me]),
       mid,
@@ -367,7 +368,7 @@
     if (!active) ui.g.wsStart = null;
     let foot = '';
     if (done) {
-      const r = wgRematchOf(game);
+      const r = rematchGameOf(game);
       const main = !r
         ? `<button class="btn wgbtn" data-act="ws-again">Play again</button>`
         : r.by === me
@@ -386,25 +387,25 @@
   };
   G.ws.view = game => {
     WordSearchStart.settleFit(game);
-    return wsFinishHtml(game, screenOf(game));
+    return wordSearchFinishHtml(game, screenOf(game));
   };
 
   /* fit: measured once per game and screen size; after that the view writes the numbers itself */
   attempt(() => delete LAYOUT.ws);
   const SIZES = [1.7, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1],
     FOOT = 46,
-    TPAD = 12;
+    TILE_PADDING = 12;
   /* what the screen gives (same for every game at one screen size): measured once, then a new game's fit is arithmetic */
   const GEO = {};
-  let mcv = null;
+  let measureCanvas = null;
   const geoKey = () => ui.vpKey + '|' + ((document.fonts && document.fonts.status) || '');
   const fitKey = game => [geoKey(), game.id, game.words.length].join('|');
-  function chipW(game, geo) {
-    if (!mcv) mcv = document.createElement('canvas').getContext('2d');
-    mcv.font = geo.font;
+  function chipWidth(game, geo) {
+    if (!measureCanvas) measureCanvas = document.createElement('canvas').getContext('2d');
+    measureCanvas.font = geo.font;
     return game.words.map(
       word =>
-        mcv.measureText(window.WordSearchTimings ? WordSearchTimings.disp(word.w, game) : word.w).width +
+        measureCanvas.measureText(window.WordSearchTimings ? WordSearchTimings.disp(word.w, game) : word.w).width +
         geo.ls * (window.WordSearchTimings ? WordSearchTimings.disp(word.w, game) : word.w).length +
         geo.padX,
     );
@@ -428,8 +429,8 @@
       return Math.ceil(rows * RH * s + (rows - 1) * RG * s);
     };
     const h1 = hAt(1),
-      B = Math.max(150, Math.floor(Math.min(geo.W, geo.H - geo.fixed - Math.max(h1, FOOT - 6) - TPAD))),
-      inner = geo.H - geo.fixed - B - TPAD;
+      B = Math.max(150, Math.floor(Math.min(geo.W, geo.H - geo.fixed - Math.max(h1, FOOT - 6) - TILE_PADDING))),
+      inner = geo.H - geo.fixed - B - TILE_PADDING;
     let csP = 1,
       csD = 0;
     for (const s of SIZES) {
@@ -455,7 +456,7 @@
     const geo = GEO[geoKey()];
     if (!geo || geo.bad) return C0 && C0.gid === game.id ? C0 : null;
     try {
-      const C = calc(geo, chipW(game, geo));
+      const C = calc(geo, chipWidth(game, geo));
       C.key = key;
       C.gid = game.id;
       C.est = 1;
@@ -465,7 +466,7 @@
       return null;
     }
   }
-  plainWsFit = function () {
+  plainWordSearchFit = function () {
     const game = cur();
     if (!game || game.type !== 'ws') return;
     const key = fitKey(game),
@@ -482,7 +483,7 @@
           if (!currentGame || currentGame.id !== game.id || !box || !tr || ui.g.wscFit !== C0 || drag) return;
           if (
             (box.offsetHeight &&
-              box.offsetHeight > tr.clientHeight - TPAD + 1 + (currentGame.status === 'done' ? -FOOT : 0)) ||
+              box.offsetHeight > tr.clientHeight - TILE_PADDING + 1 + (currentGame.status === 'done' ? -FOOT : 0)) ||
             tr.getBoundingClientRect().bottom >
               element.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(element).paddingBottom) || 0) + 1
           ) {
@@ -533,7 +534,7 @@
     };
     const cw = [...box.children].map(child => child.getBoundingClientRect().width);
     try {
-      const est = chipW(game, geo);
+      const est = chipWidth(game, geo);
       if (est.some((e, i) => Math.abs(e - cw[i]) > 1.2)) geo.bad = 1;
     } catch (_) {
       geo.bad = 1;
@@ -568,7 +569,7 @@
    */
   addEventListener('load', () => {
     for (const k in GEO) delete GEO[k];
-    gbarTint.colorsNow = null;
+    tintTopBar.colorsNow = null;
     const g = cur();
     if (g && g.type === 'ws' && document.querySelector('#view .wgw.ws')) {
       ui.g.wscFit = null;
@@ -579,9 +580,9 @@
   });
 
   /* start sheet: sticker cards, an X instead of the Cancel bar */
-  const IC_RACE =
+  const RACE_ICON =
     '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-9 24 24)"><path d="M12 6v37" stroke="#1B1B1F" stroke-width="4.5" stroke-linecap="round"/><path d="M13.5 8.5h29v20h-29z" fill="#fff" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><path d="M13.5 8.5h9.7v6.7h-9.7zM32.8 8.5h9.7v6.7h-9.7zM23.2 15.2h9.6v6.6h-9.6zM13.5 21.8h9.7v6.7h-9.7zM32.8 21.8h9.7v6.7h-9.7z" fill="#1B1B1F"/></g></svg>';
-  const IC_SPEED =
+  const SPEED_ICON =
     '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19.5 4.5h9v6h-9z" fill="#FF5A5A" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><path d="M36.5 13.5l3.5-3.5" stroke="#1B1B1F" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="28" r="15.5" fill="#fff" stroke="#1B1B1F" stroke-width="3"/><path d="M24 28V16.5A11.5 11.5 0 0 1 34.6 23.5z" fill="#FF5A5A"/><path d="M24 28V17.5M24 28l7.5-3.6" stroke="#1B1B1F" stroke-width="3" stroke-linecap="round"/><path d="M13.5 24a11 11 0 0 1 5-8" fill="none" stroke="#BFE9FF" stroke-width="2.6" stroke-linecap="round"/></svg>';
   const card = (v, ic, title, note, tag) =>
     `<button class="wsmode ${v}" data-act="ws-play" data-v="${v}"><i class="wsmi">${ic}</i><b>${title}</b><span>${note}</span>${tag ? `<em>${tag}</em>` : ''}</button>`;
@@ -599,12 +600,12 @@
       options.theme = 'auto';
       options.diff = 'med';
     }
-    if (!WS_DIFF[options.diff]) options.diff = 'med';
-    if (options.theme !== 'auto' && !WS_THEMES[options.theme]) options.theme = 'auto';
-    if (wsLocked(options.theme)) options.theme = 'auto';
+    if (!WORD_SEARCH_LEVELS[options.diff]) options.diff = 'med';
+    if (options.theme !== 'auto' && !WORD_SEARCH_THEMES[options.theme]) options.theme = 'auto';
+    if (wordSearchLocked(options.theme)) options.theme = 'auto';
     const opt = (v, l) =>
-      `<option value="${v}"${options.theme === v ? ' selected' : ''}>${wsLocked(v) ? '🔒 ' : ''}${esc(l)}${wsLocked(v) ? ' (Shop)' : ''}</option>`;
-    const sel = `<select id="ws-theme" class="wssel" data-opt="ws.theme" aria-label="Theme">${opt('auto', 'Surprise me')}${WS_GROUPS.map(
+      `<option value="${v}"${options.theme === v ? ' selected' : ''}>${wordSearchLocked(v) ? '🔒 ' : ''}${esc(l)}${wordSearchLocked(v) ? ' (Shop)' : ''}</option>`;
+    const sel = `<select id="ws-theme" class="wssel" data-opt="ws.theme" aria-label="Theme">${opt('auto', 'Surprise me')}${WORD_SEARCH_GROUPS.map(
       ([gname, t]) =>
         `<optgroup label="${esc(gname)}">${Object.entries(t)
           .map(([k, [l]]) => opt(k, l))
@@ -615,7 +616,7 @@
       if (element && !element.dataset.on) {
         element.dataset.on = 1;
         element.addEventListener('change', () => {
-          if (wsLocked(element.value)) {
+          if (wordSearchLocked(element.value)) {
             element.value = 'auto';
             ui.opt.ws.theme = 'auto';
             attempt(() => window.Wallet?.shopOpen?.());
@@ -634,16 +635,16 @@
     <div class="field"><span class="lbl">Difficulty</span>${optChips(
       'ws',
       'diff',
-      Object.entries(WS_DIFF).map(([k, s]) => [k, s.label]),
+      Object.entries(WORD_SEARCH_LEVELS).map(([k, s]) => [k, s.label]),
       options.diff,
-    )}<p class="sub wsdnote">${options.theme === 'custom' ? OWN_WORDS[options.diff] : WS_DIFF[options.diff].note}</p></div>
+    )}<p class="sub wsdnote">${options.theme === 'custom' ? OWN_WORDS[options.diff] : WORD_SEARCH_LEVELS[options.diff].note}</p></div>
     <div class="field"><span class="lbl">Timer (Race only)</span>${optChips(
       'ws',
       'timer',
-      Object.entries(WS_TIMERS).map(([k, s]) => [k, s.label]),
+      Object.entries(WORD_SEARCH_TIMERS).map(([k, s]) => [k, s.label]),
       options.timer,
     )}</div>
-    <div class="field wsmf"><span class="lbl">Tap one to play</span><div class="wsmodes">${card('race', IC_RACE, 'Race', 'Same grid, live. Most words wins.', options.timer === '3' ? '3 min' : 'No limit')}${card('speed', IC_SPEED, 'Speed', 'Your own copy, any time. Fastest wins.', 'Own clock')}</div></div>`;
+    <div class="field wsmf"><span class="lbl">Tap one to play</span><div class="wsmodes">${card('race', RACE_ICON, 'Race', 'Same grid, live. Most words wins.', options.timer === '3' ? '3 min' : 'No limit')}${card('speed', SPEED_ICON, 'Speed', 'Your own copy, any time. Fastest wins.', 'Own clock')}</div></div>`;
   };
 })();
 
@@ -669,10 +670,10 @@
   };
 
   /* the shell's own bookkeeping, a little after a targeted update */
-  let setT = 0;
+  let settleTimer = 0;
   function settle() {
-    clearTimeout(setT);
-    setT = setTimeout(() => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
       attempt(() => pushWatch());
       attempt(() => {
         const g = cur();
@@ -808,7 +809,7 @@
       WordSearchLayout.head() !== ui.g.wscHead
     )
       return false;
-    if (Object.keys(wsOwn(game)).length) return false; // words already found (I came late): build the real view
+    if (Object.keys(wordSearchOwn(game)).length) return false; // words already found (I came late): build the real view
     const { own } = WordSearchLayout.scan(game),
       hud = WordSearchLayout.playHud(game, own),
       midEl = element.querySelector('.wgmid'),
@@ -848,7 +849,7 @@
   }
 
   /* the end: the result capsule lands first; the tray (buttons, smaller chips) and the shell follow in the next frame */
-  function endHud(game, element) {
+  function endingHud(game, element) {
     const midEl = element.querySelector('.wgmid');
     if (!midEl || !WordSearchLayout.doneMid) return false;
     const { own } = WordSearchLayout.scan(game);
@@ -904,13 +905,13 @@
       c.id = 'ws-pre';
     }
   }
-  let rsz = 0;
-  const onRsz = () => {
-    rsz = 1;
+  let wasResized = 0;
+  const onResized = () => {
+    wasResized = 1;
   };
-  addEventListener('resize', onRsz);
-  addEventListener('orientationchange', onRsz);
-  if (window.visualViewport) visualViewport.addEventListener('resize', onRsz);
+  addEventListener('resize', onResized);
+  addEventListener('orientationchange', onResized);
+  if (window.visualViewport) visualViewport.addEventListener('resize', onResized);
   function decide(sync) {
     if (WordSearchLayout.swap) {
       attempt(() => swapPrep());
@@ -922,8 +923,8 @@
     const element = scene(game);
     if (!element) return render0();
     /* a real resize is always a full render (the fit is made again) */
-    if (rsz || WordSearchLayout.force) {
-      rsz = 0;
+    if (wasResized || WordSearchLayout.force) {
+      wasResized = 0;
       WordSearchLayout.force = 0;
       return full();
     }
@@ -955,7 +956,7 @@
         ran = 0;
       });
       try {
-        if (endHud(game, element)) {
+        if (endingHud(game, element)) {
           later();
           return;
         }
@@ -1073,7 +1074,7 @@
   });
 
   /* after: my own capsule settles from the drag capsule's full strength; warm-up once */
-  wsOnDraw((game, fresh) => {
+  wordSearchOnDraw((game, fresh) => {
     for (const { p, f, prev } of fresh) {
       if (f !== me || prev || LESS_MOTION) continue;
       const ln = document.querySelector(`#ws-board .hl[data-w="${p.w}"]`);
@@ -1087,7 +1088,7 @@
       }
     }
   });
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     warmSoon();
   });
 
@@ -1119,7 +1120,7 @@
 <ul class="words wschips" style="position:absolute;left:0;top:244px;width:240px"><li class="p1"><span>ABC</span></li><li class="p2"><span>ABC</span></li><li class="gone"><span>ABC</span></li><li><span>ABC</span></li></ul>
 <div class="wscw-cd" style="position:absolute;left:0;top:280px;width:240px;height:130px"><b>3</b><b>2</b><b>1</b></div>
 <div class="wscw-go" style="position:absolute;left:0;top:410px;width:240px;height:110px"><b>GO!</b></div>
-<span class="wgcap res win" style="position:absolute;left:0;top:524px;animation:none">You won! It’s a tie!</span><span class="wgcap res lose" style="position:absolute;left:0;top:560px;animation:none">${nm(other(me))} won!</span>
+<span class="wgcap res win" style="position:absolute;left:0;top:524px;animation:none">You won! It’s a tie!</span><span class="wgcap res lose" style="position:absolute;left:0;top:560px;animation:none">${nameHtml(other(me))} won!</span>
 <div class="wstray" style="position:absolute;left:0;top:598px;width:240px;height:56px"><div class="row wgrow"><button class="btn wgbtn" tabindex="-1">Play again</button></div></div>
 <ul class="words wschips" style="position:absolute;left:0;top:656px;width:240px;--cs:${(ui.g.wscFit && ui.g.wscFit.csD) || 1}"><li class="p1"><span>ABCDEFGHIJKLM</span></li><li class="p2"><span>NOPQRSTUVWXYZ</span></li><li class="gone"><span>ABCDEFGHIJKLM</span></li><li class="gone"><span>NOPQRSTUVWXYZ</span></li></ul>
 <i class="gnspk" style="left:200px;top:140px;--dx:6px;--dy:6px;--c:#FFD60A;position:absolute"></i>`;
@@ -1254,7 +1255,7 @@
               const element = document.createElement('template'),
                 c = CH.get(seat);
               element.innerHTML = CH.svgFull(
-                { ...c, tcx: PCOL[seat] },
+                { ...c, tcx: PLAYER_COLORS[seat] },
                 k === 'tie' ? 'happy' : c[k] || (k === 'win' ? 'cheer' : 'pout'),
               );
             },

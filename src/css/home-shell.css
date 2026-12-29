@@ -579,7 +579,7 @@ body:not(.ingame) {
     stroke-dashoffset: 0 !important;
   }
 }
-/* New game tab: the category chips row was squashed to 16px by the flex column (pre-existing bug) */
+/* New game tab: the row of category chips keeps its height in the flex column */
 #view > .cats {
   flex-shrink: 0;
 }

@@ -1,5 +1,5 @@
 /* convex hull (screen points) for shadows */
-function cpHull(pts) {
+function cupHull(pts) {
   pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lo = [],
@@ -17,44 +17,47 @@ function cpHull(pts) {
   lo.pop();
   return lo.concat(up);
 }
-const CPN = 28,
-  CPC = [...Array(CPN)].map((_, i) => [Math.cos((i / CPN) * Math.PI * 2), Math.sin((i / CPN) * Math.PI * 2)]);
-const cpRing = (X, Y, Z, r, up) =>
-  CPC.map(([a, b]) => {
-    const p = cpProj(X + a * r, Y, Z + b * r);
+const CUP_POINTS = 28,
+  CUP_CIRCLE = [...Array(CUP_POINTS)].map((_, i) => [
+    Math.cos((i / CUP_POINTS) * Math.PI * 2),
+    Math.sin((i / CUP_POINTS) * Math.PI * 2),
+  ]);
+const cupRing = (X, Y, Z, r, up) =>
+  CUP_CIRCLE.map(([a, b]) => {
+    const p = cupProject(X + a * r, Y, Z + b * r);
     return [p[0], p[1] - (up || 0)];
   });
 /* the cup's shadow on the table: hull of its base and its rim pushed along the light */
-function cpCupShadow(X, Z) {
-  return cpHull(cpRing(X, 0, Z, CP.rb).concat(cpRing(X + CP.AX * CP.CH, 0, Z + CP.AZ * CP.CH, CP.R)));
+function cupShadow(X, Z) {
+  return cupHull(cupRing(X, 0, Z, CP.rb).concat(cupRing(X + CP.AX * CP.CH, 0, Z + CP.AZ * CP.CH, CP.R)));
 }
 /* body gradients: red and blue are the sampled ones; the others take the red cup's light-to-dark shape and tint it */
-const CPCOL = { r: CPGP.red.map(([u, h]) => [u, '#' + h]), b: CPGP.blue.map(([u, h]) => [u, '#' + h]) };
+const CUP_SHADES = { r: CUP_ART.red.map(([u, h]) => [u, '#' + h]), b: CUP_ART.blue.map(([u, h]) => [u, '#' + h]) };
 {
-  const lum = CPGP.red.map(([u, h]) => [u, parseInt(h.slice(0, 2), 16) / 204]);
-  for (const k in CPCOLS) {
-    if (CPCOL[k]) continue;
-    const c = CPCOLS[k][1],
+  const lum = CUP_ART.red.map(([u, h]) => [u, parseInt(h.slice(0, 2), 16) / 204]);
+  for (const k in CUP_COLORS) {
+    if (CUP_SHADES[k]) continue;
+    const c = CUP_COLORS[k][1],
       R = parseInt(c.slice(1, 3), 16),
       G = parseInt(c.slice(3, 5), 16),
       B = parseInt(c.slice(5, 7), 16);
-    CPCOL[k] = lum.map(([u, l]) => {
+    CUP_SHADES[k] = lum.map(([u, l]) => {
       const f = k === 'k' ? 0.45 + 0.55 * l : 0.4 + 0.6 * l;
       return [u, `rgb(${Math.round(R * f)},${Math.round(G * f)},${Math.round(B * f)})`];
     });
   }
 }
-const cpPath = (ctx, pts) => {
+const cupPath = (ctx, pts) => {
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.closePath();
 };
-function cpCup(ctx, X, Z, up, alpha, shadow, col) {
+function drawPartyCup(ctx, X, Z, up, alpha, shadow, col) {
   up = up || 0;
   if (alpha != null) ctx.globalAlpha = alpha;
-  const rim = cpRing(X, CP.CH, Z, CP.R, up),
-    base = cpRing(X, 0, Z, CP.rb, up);
+  const rim = cupRing(X, CP.CH, Z, CP.R, up),
+    base = cupRing(X, 0, Z, CP.rb, up);
   let rimLeft = 0,
     rimRight = 0,
     baseLeft = 0,
@@ -76,8 +79,8 @@ function cpCup(ctx, X, Z, up, alpha, shadow, col) {
       bx += p[0];
       by += p[1];
     }
-    bx /= CPN;
-    by /= CPN;
+    bx /= CUP_POINTS;
+    by /= CUP_POINTS;
     bw = base[baseRight][0] - base[baseLeft][0];
     const r = bw * 0.75,
       gradient = ctx.createRadialGradient(bx, by + bw * 0.12, bw * 0.2, bx, by + bw * 0.12, r);
@@ -96,33 +99,33 @@ function cpCup(ctx, X, Z, up, alpha, shadow, col) {
   /* body: rim left -> base left -> near side of the base -> base right -> rim right -> far side of the rim */
   const pts = [rim[rimLeft]];
   let i = baseLeft;
-  for (let n = 0; n < CPN; n++) {
+  for (let n = 0; n < CUP_POINTS; n++) {
     pts.push(base[i]);
     if (i === baseRight) break;
-    i = (i + CPN - 1) % CPN;
+    i = (i + CUP_POINTS - 1) % CUP_POINTS;
   }
   const near = pts.slice(1);
   if (near.length > 2 && near[Math.floor(near.length / 2)][1] < base[baseLeft][1]) {
     pts.length = 1;
     i = baseLeft;
-    for (let n = 0; n < CPN; n++) {
+    for (let n = 0; n < CUP_POINTS; n++) {
       pts.push(base[i]);
       if (i === baseRight) break;
-      i = (i + 1) % CPN;
+      i = (i + 1) % CUP_POINTS;
     }
   }
   pts.push(rim[rimRight]);
   let j = rimRight;
-  for (let n = 0; n < CPN; n++) {
-    j = (j + 1) % CPN;
+  for (let n = 0; n < CUP_POINTS; n++) {
+    j = (j + 1) % CUP_POINTS;
     if (j === rimLeft) break;
     pts.push(rim[j]);
   }
   const x0 = rim[rimLeft][0],
     x1 = rim[rimRight][0],
     gradient = ctx.createLinearGradient(x0, 0, x1, 0);
-  for (const [u, cc] of CPCOL[col] || CPCOL.r) gradient.addColorStop(u, cc);
-  cpPath(ctx, pts);
+  for (const [u, cc] of CUP_SHADES[col] || CUP_SHADES.r) gradient.addColorStop(u, cc);
+  cupPath(ctx, pts);
   ctx.fillStyle = gradient;
   ctx.fill();
   /* lip and inside */
@@ -172,8 +175,8 @@ function cpCup(ctx, X, Z, up, alpha, shadow, col) {
   if (alpha != null) ctx.globalAlpha = 1;
   return { tx, ty, rx: irx, ry: iry };
 }
-function cpBallSprite() {
-  return cpLayer('ball3', 16, 16, ctx => {
+function cupBallSprite() {
+  return cupLayer('ball3', 16, 16, ctx => {
     const gradient = ctx.createRadialGradient(6.2, 5.6, 0.5, 7.4, 7.4, 9.4);
     gradient.addColorStop(0, '#FFFFFF');
     gradient.addColorStop(0.55, '#FEFEFE');
@@ -185,8 +188,8 @@ function cpBallSprite() {
     ctx.fill();
   });
 }
-function cpGraySprite() {
-  return cpLayer('ball-g', 16, 16, ctx => {
+function cupGraySprite() {
+  return cupLayer('ball-g', 16, 16, ctx => {
     const gradient = ctx.createRadialGradient(10, 7, 0.5, 9, 8, 9);
     gradient.addColorStop(0, '#AAACAA');
     gradient.addColorStop(0.65, '#A4A6A4');
@@ -197,20 +200,20 @@ function cpGraySprite() {
     ctx.fill();
   });
 }
-const cpBallR = k => CP.br * Math.min(k, CP.kN * CP.kcap);
-function cpBall(ctx, X, Y, Z, alpha, gray) {
-  const p = cpProj(X, Y, Z),
-    r = cpBallR(p[2]),
-    state = gray ? cpGraySprite() : cpBallSprite();
+const cupBallRadius = k => CP.br * Math.min(k, CP.kN * CP.kcap);
+function cupBall(ctx, X, Y, Z, alpha, gray) {
+  const p = cupProject(X, Y, Z),
+    r = cupBallRadius(p[2]),
+    state = gray ? cupGraySprite() : cupBallSprite();
   if (alpha != null) ctx.globalAlpha = alpha;
   ctx.drawImage(state.cv, p[0] - r, p[1] - r, 2 * r, 2 * r);
   if (alpha != null) ctx.globalAlpha = 1;
   return r;
 }
 /* hard shadow of the ball on the table, pushed along the light by its height */
-function cpBallShadow(ctx, X, Y, Z, a) {
-  const p = cpProj(X + CP.AX * Y, 0, Z + CP.AZ * Y),
-    r = cpBallR(p[2]);
+function cupBallShadow(ctx, X, Y, Z, a) {
+  const p = cupProject(X + CP.AX * Y, 0, Z + CP.AZ * Y),
+    r = cupBallRadius(p[2]);
   const cx = p[0] - r * 0.45,
     cy = p[1] + r * 0.35,
     gradient = ctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 1.5);
@@ -239,7 +242,7 @@ const CPK = { a: 0.4, b: 0.57, c: 0.7, d: 0.83, e: 1.03, f: 1.1, end: 1.25 };
  * in 0.2s leaning 4 degrees left; holds 0.07s; then flung right at ~1w per frame, leaning 11 degrees
  * right, rising slightly, gone in 0.13s. The shadow stays on the table until the fling.
  */
-function cpSinkPose(sink, w) {
+function cupSinkPose(sink, w) {
   const eo = u => 1 - Math.pow(1 - u, 3),
     io = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
     K = CPK;
@@ -268,24 +271,24 @@ function cpSinkPose(sink, w) {
     lean: 11 * Math.min(1, u / 0.07),
   };
 }
-function cpSinkDraw(ctx, X, Z, sink, col) {
-  const a = cpProj(X - CP.R, CP.CH, Z),
-    b = cpProj(X + CP.R, CP.CH, Z),
+function cupSinkDraw(ctx, X, Z, sink, col) {
+  const a = cupProject(X - CP.R, CP.CH, Z),
+    b = cupProject(X + CP.R, CP.CH, Z),
     w = Math.abs(b[0] - a[0]),
-    p = cpSinkPose(sink, w);
+    p = cupSinkPose(sink, w);
   if (p.sh) {
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.32)';
     ctx.shadowBlur = 0.7 * (ctx.getTransform ? ctx.getTransform().a : 3);
     ctx.shadowOffsetX = 4000 * (ctx.getTransform ? ctx.getTransform().a : 3);
     ctx.translate(-4000, 0);
-    cpPath(ctx, cpCupShadow(X, Z));
+    cupPath(ctx, cupShadow(X, Z));
     ctx.fillStyle = 'rgba(0,0,0,0.001)';
     ctx.fill();
     ctx.restore();
   }
   /* scale and lean about the cup's base point on screen */
-  const bp = cpProj(X, 0, Z),
+  const bp = cupProject(X, 0, Z),
     cx = bp[0] + p.dx,
     cy = bp[1] - p.up;
   ctx.save();
@@ -293,15 +296,15 @@ function cpSinkDraw(ctx, X, Z, sink, col) {
   ctx.scale(p.sc, p.sc);
   ctx.rotate((p.lean * Math.PI) / 180);
   ctx.translate(-bp[0], -bp[1]);
-  const r = cpCup(ctx, X, Z, 0, 1, false, col);
+  const r = drawPartyCup(ctx, X, Z, 0, 1, false, col);
   ctx.restore();
   return r;
 }
 /* Widths in screen units: Balls Back 33, REDEMPTION 52.8 */
-const CPBW = { 'Balls Back': 33, REDEMPTION: 52.8, OVERTIME: 45 };
-function cpBan(txt) {
-  const W = CPBW[txt] || 40;
-  return cpLayer('ban|' + txt, W + 4, 13, ctx => {
+const CUP_BANNER_WIDTHS = { 'Balls Back': 33, REDEMPTION: 52.8, OVERTIME: 45 };
+function cupBanner(txt) {
+  const W = CUP_BANNER_WIDTHS[txt] || 40;
+  return cupLayer('ban|' + txt, W + 4, 13, ctx => {
     let f = 8;
     ctx.font = `900 ${f}px Nunito,"Arial Black",sans-serif`;
     const width = ctx.measureText(txt).width;
@@ -325,9 +328,9 @@ function cpBan(txt) {
     ctx.fillText(txt, 0, 0);
   });
 }
-function cpSentBox() {
-  return cpLayer('sentbox', 25, 7, ctx => {
-    rrect(ctx, 0, 0, 25, 7, 1.2);
+function cupSentBox() {
+  return cupLayer('sentbox', 25, 7, ctx => {
+    roundedRect(ctx, 0, 0, 25, 7, 1.2);
     ctx.fillStyle = 'rgba(0,0,0,.92)';
     ctx.fill();
     ctx.font = '900 2.9px Nunito,"Arial Black",sans-serif';
@@ -337,9 +340,9 @@ function cpSentBox() {
     ctx.fillText('Sent', 14.2, 3.65);
   });
 }
-function cpResBox(txt, bg) {
-  return cpLayer('res|' + txt, 43.4, 10.4, ctx => {
-    rrect(ctx, 0, 0, 43.4, 10.4, 1.3);
+function cupResultBox(txt, bg) {
+  return cupLayer('res|' + txt, 43.4, 10.4, ctx => {
+    roundedRect(ctx, 0, 0, 43.4, 10.4, 1.3);
     ctx.fillStyle = bg;
     ctx.fill();
     let f = 3.6;
@@ -363,29 +366,29 @@ function cpResBox(txt, bg) {
   });
 }
 /* fill every cache this size will need (both cameras, every row, the words) so no frame mid-animation pays for it */
-function cpWarm(view, game) {
+function cupWarm(view, game) {
   if (game) {
     const opp = other(me);
     for (const t of [me, opp])
-      cpHud(
+      cupHud(
         { ...game, turn: t, status: 'active' },
-        `hud|${nameOf(me)}|${nameOf(opp)}|${t}|active|${PCOL[me]}`,
+        `hud|${nameOf(me)}|${nameOf(opp)}|${t}|active|${PLAYER_COLORS[me]}`,
         me,
         opp,
       );
   }
-  cpBallSprite();
-  cpGraySprite();
-  for (const t of Object.keys(CPBW)) cpBan(t);
-  cpCap('Swipe up to throw', 'rgba(0,0,0,.5)', '#fff');
-  cpSentBox();
-  cpResBox(nameOf(other(me)) + ' won!', '#2A2D3A');
-  cpResBox('You won!', '#C93A80');
-  cpBox('Waiting for opponent...');
+  cupBallSprite();
+  cupGraySprite();
+  for (const t of Object.keys(CUP_BANNER_WIDTHS)) cupBanner(t);
+  cupCapsule('Swipe up to throw', 'rgba(0,0,0,.5)', '#fff');
+  cupSentBox();
+  cupResultBox(nameOf(other(me)) + ' won!', '#2A2D3A');
+  cupResultBox('You won!', '#C93A80');
+  cupBox('Waiting for opponent...');
 }
-function cpBox(txt) {
-  return cpLayer('box2|' + txt, 66, 11, ctx => {
-    rrect(ctx, 0.1, 0, 64.2, 10.6, 1);
+function cupBox(txt) {
+  return cupLayer('box2|' + txt, 66, 11, ctx => {
+    roundedRect(ctx, 0.1, 0, 64.2, 10.6, 1);
     ctx.fillStyle = 'rgba(0,0,0,.62)';
     ctx.fill();
     let f = 4.6;
@@ -401,17 +404,17 @@ function cpBox(txt) {
     ctx.fillText(txt, 32.2, 5.55);
   });
 }
-function cpCap(txt, bg, fg, big) {
+function cupCapsule(txt, bg, fg, big) {
   const key = `c|${txt}|${bg}|${fg}|${big ? 1 : 0}`,
     size = big ? 5.4 : 3.3,
     hh = big ? 9.5 : 6,
     w = txt.length * size * 0.66 + (big ? 10 : 7) + 2;
-  return cpLayer(key, w, hh + 2, ctx => {
+  return cupLayer(key, w, hh + 2, ctx => {
     ctx.font = `900 ${size}px Nunito,"Arial Black",sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const textWidth = ctx.measureText(txt).width + (big ? 10 : 7);
-    rrect(ctx, w / 2 - textWidth / 2, 1, textWidth, hh, hh / 2);
+    roundedRect(ctx, w / 2 - textWidth / 2, 1, textWidth, hh, hh / 2);
     ctx.fillStyle = bg;
     ctx.fill();
     ctx.fillStyle = fg;
@@ -434,8 +437,8 @@ function avatarKey() {
     return '';
   }
 }
-function cpHud(game, hk, me, opp, noOpp, glow) {
-  return cpLayer(hk + avatarKey(), 100, 25, ctx => {
+function cupHud(game, hk, me, opp, noOpp, glow) {
+  return cupLayer(hk + avatarKey(), 100, 25, ctx => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (glow) {
@@ -455,7 +458,7 @@ function cpHud(game, hk, me, opp, noOpp, glow) {
         r = 5.5;
       const gradient = ctx.createRadialGradient(x - 2, y - 2.2, 1, x, y, r);
       gradient.addColorStop(0, '#fff');
-      gradient.addColorStop(1, PCOL[p]);
+      gradient.addColorStop(1, PLAYER_COLORS[p]);
       ctx.fillStyle = gradient;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, 7);

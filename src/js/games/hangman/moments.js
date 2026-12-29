@@ -1,9 +1,7 @@
-/*
- * Hangman: Sounds, juice, ending beat, card hold, one Play again, small-text and title fixes.
- */
-const HG10 = { end: {}, live: {}, snd: 0, vis: {} };
+/* Hangman: sounds, small motions, the ending beat and the result card */
+const hangmanMoments = { end: {}, live: {}, snd: 0, vis: {} };
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) HG10.vis = {};
+  if (document.hidden) hangmanMoments.vis = {};
 });
 /* sound: own tiny voices on the app's audio context (muted with the app) */
 function ropeSound(k, v) {
@@ -29,8 +27,8 @@ function ropeSound(k, v) {
       oscillator.start(t + at);
       oscillator.stop(t + at + d + 0.03);
     };
-    HG10.nb =
-      HG10.nb ||
+    hangmanMoments.nb =
+      hangmanMoments.nb ||
       (() => {
         const n = Math.floor(audio.sampleRate * 0.5),
           buffer = audio.createBuffer(1, n, audio.sampleRate),
@@ -41,7 +39,7 @@ function ropeSound(k, v) {
     const noise = (d, f, q, g0, at, type) => {
       at = at || 0;
       const source = audio.createBufferSource();
-      source.buffer = HG10.nb;
+      source.buffer = hangmanMoments.nb;
       const filter = audio.createBiquadFilter();
       filter.type = type || 'bandpass';
       filter.frequency.value = f;
@@ -100,7 +98,7 @@ const gallowsBuzz = p => {
 (() => {
   const sync = () => {
     const on = !!document.querySelector('#view .wgw.hang');
-    if (!on) HG10.vis = {};
+    if (!on) hangmanMoments.vis = {};
     document.body.classList.toggle('hgon', on);
     const element = document.querySelector('body>.chres');
     document.body.classList.toggle('hgcard', on && !!element);
@@ -137,7 +135,7 @@ setTimeout(() => {
   const prev = window.holdResultCard;
   window.holdResultCard = game => {
     if (game && game.type === 'hang') {
-      const e = HG10.end[game.id];
+      const e = hangmanMoments.end[game.id];
       if (!e) return route.screen === 'game' && route.id === game.id;
       return performance.now() - e.t < e.ms - 450;
     }
@@ -145,21 +143,21 @@ setTimeout(() => {
   };
 }, 0);
 /* view: done row waits for the beat; blank tiles get a chalk line */
-const _hgView = G.hang.view;
+const hangmanView = G.hang.view;
 G.hang.view = function (game) {
   const k = game.id,
     guesses = game.guesses || '',
     was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
-  if (game.status !== 'done') HG10.live[k] = 1;
-  else if (!HG10.end[k]) {
+  if (game.status !== 'done') hangmanMoments.live[k] = 1;
+  else if (!hangmanMoments.end[k]) {
     const won = game.winner !== game.setter,
-      live = !!HG10.live[k] || (was != null && guesses.length > was);
+      live = !!hangmanMoments.live[k] || (was != null && guesses.length > was);
 
-    HG10.end[k] = { t: performance.now(), ms: !live ? 900 : won ? 1500 : 1950, won, live, fresh: 1 };
+    hangmanMoments.end[k] = { t: performance.now(), ms: !live ? 900 : won ? 1500 : 1950, won, live, fresh: 1 };
   }
-  let html = _hgView.call(this, game);
+  let html = hangmanView.call(this, game);
   if (game.status === 'done') {
-    const e = HG10.end[k],
+    const e = hangmanMoments.end[k],
       left = e ? Math.max(0, e.ms + (practice || !e.live ? 0 : 900) - (performance.now() - e.t)) : 0;
     if (left > 0)
       html = html.replace(
@@ -179,10 +177,10 @@ G.hang.view = function (game) {
       );
   }
   /* the setter watching live: no "since you last looked" line, the keyboard already shows it */
-  if (game.setter === me && HG10.vis[k] != null && guesses.length > HG10.vis[k] && !document.hidden)
+  if (game.setter === me && hangmanMoments.vis[k] != null && guesses.length > hangmanMoments.vis[k] && !document.hidden)
     html = html.replace(
       /<p class="hgnote hgsince">[\s\S]*?<\/p>/,
-      `<p class="hgnote">${nm(other(game.setter))}’s guesses show here as they tap.</p>`,
+      `<p class="hgnote">${nameHtml(other(game.setter))}’s guesses show here as they tap.</p>`,
     );
   html = html.replace(/<span class="hghelp">[^<]*<\/span>/, '');
   if (game.solo) {
@@ -199,9 +197,9 @@ G.hang.view = function (game) {
 /*
  * fit cache: the measured fit (height, key height, tile size, title size) is remembered per screen
  * size and layout, so opening a game or a re-render writes styles without reading layout (the open
- * was laid out 3-4 times: ~100 ms at 4x)
+ * was laid out 3-4 times: ~100 ms)
  */
-HG10.fit = {};
+hangmanMoments.fit = {};
 
 const keyBoxSize = () => {
   const game = cur(),
@@ -224,10 +222,10 @@ instead(hangFit, function () {
   const element = document.querySelector('.wgw.hang');
   if (!element) return;
   const k = keyBoxSize(),
-    fit = HG10.fit[k];
-  HG10.fk = k;
+    fit = hangmanMoments.fit[k];
+  hangmanMoments.fk = k;
   if (fit) {
-    HG10.hit = 1;
+    hangmanMoments.hit = 1;
     element.style.height = fit.h;
     if (fit.kh) element.style.setProperty('--kh', fit.kh);
     const sl = element.querySelector('.hgslots');
@@ -239,31 +237,31 @@ instead(hangFit, function () {
   /* a game just opened with no fit known yet: paint it at the full height now, measure in the next task after the first paint
      (layout is clean then, so the reads are free; the open's own long task no longer carries the fit) */
   const gid = (cur() || {}).id;
-  if (HG10.openId !== gid) {
-    HG10.openId = gid;
+  if (hangmanMoments.openId !== gid) {
+    hangmanMoments.openId = gid;
     const sk = innerWidth + 'x' + innerHeight,
-      T = HG10.top[sk];
+      T = hangmanMoments.top[sk];
     element.style.height =
       Math.max(240, Math.floor((T ? T.vh : innerHeight) - (T ? T.top : 62) - (T ? T.pb : 0))) + 'px';
-    HG10.hit = 1;
+    hangmanMoments.hit = 1;
     requestAnimationFrame(() =>
       setTimeout(() => {
-        if (!document.querySelector('.wgw.hang') || HG10.fk !== k) return;
-        HG10.hit = 0;
+        if (!document.querySelector('.wgw.hang') || hangmanMoments.fk !== k) return;
+        hangmanMoments.hit = 0;
         fitAll();
         rememberFit();
       }, 0),
     );
     return;
   }
-  HG10.hit = 0;
+  hangmanMoments.hit = 0;
   fitAll();
 });
 /* the original fit, minus the first forced layout: the header height and page padding are remembered per screen size */
-HG10.top = {};
+hangmanMoments.top = {};
 addEventListener('resize', () => {
-  HG10.top = {};
-  HG10.fit = {};
+  hangmanMoments.top = {};
+  hangmanMoments.fit = {};
 });
 /*
  * one measure pass: read everything once, work out keys and
@@ -275,10 +273,10 @@ function fitAll() {
   const element = document.querySelector('.wgw.hang');
   if (!element) return;
   const sk = innerWidth + 'x' + innerHeight;
-  let T = HG10.top[sk];
+  let T = hangmanMoments.top[sk];
   if (!T) {
     const viewport = window.visualViewport;
-    T = HG10.top[sk] = {
+    T = hangmanMoments.top[sk] = {
       vh: viewport ? viewport.height : innerHeight,
       top: element.getBoundingClientRect().top,
       pb: parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0,
@@ -361,12 +359,12 @@ function fitSlots() {
   }
 }
 function rememberFit() {
-  if (HG10.hit || !HG10.fk) return;
+  if (hangmanMoments.hit || !hangmanMoments.fk) return;
   const element = document.querySelector('.wgw.hang');
   if (!element) return;
   const sl = element.querySelector('.hgslots'),
     box = document.querySelector('#view .gbar h1');
-  HG10.fit[HG10.fk] = {
+  hangmanMoments.fit[hangmanMoments.fk] = {
     h: element.style.height,
     kh: element.style.getPropertyValue('--kh'),
     fs: sl && sl.style.getPropertyValue('--fs'),
@@ -374,25 +372,25 @@ function rememberFit() {
   };
 }
 /* after: sounds, reactions, ending beat */
-const _hgAfter = G.hang.after;
+const hangmanAfter = G.hang.after;
 G.hang.after = function (game) {
   const k = game.id,
     guesses = game.guesses || '',
     was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
-  if (HG10.vis[k] == null) HG10.vis[k] = guesses.length;
-  _hgAfter.call(this, game);
-  if (!HG10.hit) rememberFit();
-  /* warm the sound voices once, off the tap (the first hit built them inside the tap: 60-80 ms at 4x) */
-  if (!HG10.warm && SoundState.context) {
-    HG10.warm = 1;
+  if (hangmanMoments.vis[k] == null) hangmanMoments.vis[k] = guesses.length;
+  hangmanAfter.call(this, game);
+  if (!hangmanMoments.hit) rememberFit();
+  /* the sound voices are built once ahead of time, not inside the first tap */
+  if (!hangmanMoments.warm && SoundState.context) {
+    hangmanMoments.warm = 1;
     (window.requestIdleCallback || setTimeout)(() => {
       const context = SoundState.context;
-      if (!HG10.nb) {
+      if (!hangmanMoments.nb) {
         const n = Math.floor(context.sampleRate * 0.5),
           buffer = context.createBuffer(1, n, context.sampleRate),
           samples = buffer.getChannelData(0);
         for (let i = 0; i < n; i++) samples[i] = Math.random() * 2 - 1;
-        HG10.nb = buffer;
+        hangmanMoments.nb = buffer;
       }
     });
   }
@@ -424,7 +422,7 @@ G.hang.after = function (game) {
       if (guesser) gallowsBuzz(24);
     }
   }
-  const ending = HG10.end[k];
+  const ending = hangmanMoments.end[k];
   if (game.status === 'done' && ending && ending.fresh) {
     ending.fresh = 0;
     requestAnimationFrame(() => {
@@ -494,7 +492,7 @@ document.addEventListener(
       !game ||
       game.type !== 'hang' ||
       game.solo ||
-      wgRematchOf(game) ||
+      rematchGameOf(game) ||
       (game.rematchId && games.some(x => x.id === game.rematchId && x.status !== 'done' && !x.archived))
     )
       return;
@@ -520,7 +518,7 @@ document.addEventListener(
   },
   true,
 );
-const _hgAct = G.hang.act;
+const hangmanAct = G.hang.act;
 G.hang.act = async function (action, element, game) {
   if (action === 'hang-key' && game && game.status === 'active' && game.setter !== me) {
     const L = element.dataset.l;
@@ -537,11 +535,11 @@ G.hang.act = async function (action, element, game) {
     return store.update(game.id, p);
   }
   if (action === 'hang-solo') {
-    const [w, h] = HANG_BANK[rnd(HANG_BANK.length)];
+    const [w, h] = HANG_BANK[randomInt(HANG_BANK.length)];
     await create(base('hang', { setter: other(me), word: w, hint: h, guesses: '', solo: true, chm: 0 }));
     return;
   }
-  return _hgAct.call(this, action, element, game);
+  return hangmanAct.call(this, action, element, game);
 };
 /* the word field's red error border clears as soon as they type again */
 document.addEventListener('input', event => {

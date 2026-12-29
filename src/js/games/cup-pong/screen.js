@@ -1,5 +1,5 @@
 /* Cup Pong: the screen and its buttons */
-function cpFit(game) {
+function fitCupScreen(game) {
   const host = document.getElementById('cv-host'),
     wrap = document.querySelector('.wrap'),
     spec = G.cup.cv;
@@ -15,7 +15,7 @@ function cpFit(game) {
       element.style.top = Math.round(10.0 * s - _sz / 2) + 'px';
     }
   }
-  const state = CV.cur && CV.cur.st;
+  const state = canvasGame.cur && canvasGame.cur.st;
   if (state && state.path) {
     state.refit = true;
     return;
@@ -43,7 +43,7 @@ function cpFit(game) {
     spec._vk = vk;
   }
   if (Math.abs(sceneHeight - spec.H) > 0.2) {
-    const fresh = !(CV.cur && CV.cur.st && CV.cur.st.bgN) || spec._vk !== vk,
+    const fresh = !(canvasGame.cur && canvasGame.cur.st && canvasGame.cur.st.bgN) || spec._vk !== vk,
       now = performance.now();
     if (!fresh && !(spec._pH === sceneHeight && now - spec._pT >= 350)) {
       if (spec._pH !== sceneHeight) {
@@ -53,18 +53,18 @@ function cpFit(game) {
       clearTimeout(spec._pTm);
       spec._pTm = setTimeout(() => {
         const game = cur();
-        if (game && game.type === 'cup') cpFit(game);
+        if (game && game.type === 'cup') fitCupScreen(game);
       }, 380);
       return;
     }
     spec._vk = vk;
     spec._pH = null;
     spec.H = sceneHeight;
-    cpSetH(sceneHeight);
+    cupSetHeight(sceneHeight);
     host.style.aspectRatio = `100 / ${sceneHeight}`;
-    if (CV.cur) {
-      CV.cur.st.bg = null;
-      cvMount(game, spec);
+    if (canvasGame.cur) {
+      canvasGame.cur.st.bg = null;
+      mountCanvas(game, spec);
     }
   }
 }
@@ -121,7 +121,7 @@ G.cup = {
   async start() {
     await create(
       base('cup', {
-        cups: { p1: cpRack(), p2: cpRack() },
+        cups: { p1: cupRack(), p2: cupRack() },
         turn: me,
         throws: 2,
         made: 0,
@@ -135,7 +135,7 @@ G.cup = {
   myMove: game => game.status === 'active' && game.turn === me,
   /* practice hand-off waits for the throw, the cup lift, the replay and the SENT capsule */
   busy() {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       state = current && current.st;
     return !!(
       state &&
@@ -159,30 +159,30 @@ G.cup = {
           : '';
     return game.redeem === me && game.turn === me
       ? 'Redemption! Clear their cups'
-      : `You ${cpLeft(cups[me])} cups · ${nameOf(other(me))} ${cpLeft(cups[other(me)])}${m}`;
+      : `You ${cupLeft(cups[me])} cups · ${nameOf(other(me))} ${cupLeft(cups[other(me)])}${m}`;
   },
   /* a finished game keeps the full table; Play again fades in at the bottom once the result box is up */
   view(game) {
     return `<div class="cpstage"><div class="cvwrap cupwrap" id="cv-host"></div><button class="cpmenu" data-act="cup-menu" aria-label="Menu"><i></i></button>${game.status === 'done' ? `<div class="cpdone">${doneRow(game)}</div>` : ''}</div>`;
   },
   after(game) {
-    cpFit(game);
+    fitCupScreen(game);
     requestAnimationFrame(() => {
       const game = cur();
-      if (game && game.type === 'cup') cpFit(game);
+      if (game && game.type === 'cup') fitCupScreen(game);
     });
     setTimeout(() => {
       const game = cur();
-      if (game && game.type === 'cup') cpFit(game);
+      if (game && game.type === 'cup') fitCupScreen(game);
     }, 120);
     setTimeout(() => {
       const game = cur();
-      if (game && game.type === 'cup') cpFit(game);
+      if (game && game.type === 'cup') fitCupScreen(game);
     }, 450);
   },
   async resolve(game, shot, sim) {
     const opp = other(me),
-      before = (game.cups || {})[opp] || cpRack();
+      before = (game.cups || {})[opp] || cupRack();
     let after = before.slice();
     if (sim.made >= 0) after[sim.made] = 0;
     const made = (game.made || 0) + (sim.made >= 0 ? 1 : 0),
@@ -192,8 +192,8 @@ G.cup = {
     const prev = (
       game.replay && game.replay.by === me && game.replay.tn === turnNumber ? game.replay.shots || [] : []
     ).filter(x => x.id !== shot.id);
-    const left = cpLeft(after);
-    if (sim.made >= 0 && left) after = cpRerack(after);
+    const left = cupLeft(after);
+    if (sim.made >= 0 && left) after = cupRerack(after);
     const patch = { cups: { [opp]: after }, replay: { by: me, tn: turnNumber, shots: [...prev, shot].slice(-8) } };
     let event = null;
     if (!left) {
@@ -245,7 +245,7 @@ G.cup = {
       patch.throws = th;
       patch.made = made;
     }
-    await cpSave(game, patch);
+    await cupSave(game, patch);
     return { ev: event, rerack: after.length !== before.length };
   },
   cv: {
@@ -253,8 +253,8 @@ G.cup = {
     H: 175,
     init(view, game) {
       view.stMe = me;
-      cpSetH(this.H);
-      cpSeenLoad(game.id);
+      cupSetHeight(this.H);
+      cupSeenLoad(game.id);
       view.st = {
         react: null,
         overFx: 0,
@@ -330,7 +330,7 @@ G.cup = {
           if (state.refit) {
             state.refit = false;
             const g = cur();
-            if (g && g.type === 'cup') cpFit(g);
+            if (g && g.type === 'cup') fitCupScreen(g);
           }
         };
         const upH = end(false),
@@ -342,7 +342,7 @@ G.cup = {
     },
     target(game) {
       const cups = game.cups || {};
-      return (game.turn === me ? cups[other(me)] : cups[me]) || cpRack();
+      return (game.turn === me ? cups[other(me)] : cups[me]) || cupRack();
     },
     banner(view, txt, col, ink, dur) {
       view.st.ban = { txt, t: 0, col: col || '#FFFFFF', ink: ink || 'rgba(17,17,20,.9)', dur: dur || 1.25 };
@@ -354,12 +354,12 @@ G.cup = {
       if (view.stMe !== me && !view.st.sim && !view.st.busy) this.init(view, game);
       const state = view.st,
         replay = game.replay;
-      cpSetH(this.H);
+      cupSetHeight(this.H);
       if (replay && replay.by !== me && replay.shots)
         for (const shot of replay.shots)
-          if ((shot.v || 0) < 8) cpSeen.add(shot.id);
+          if ((shot.v || 0) < 8) cupSeen.add(shot.id);
           else if (
-            !cpSeen.has(shot.id) &&
+            !cupSeen.has(shot.id) &&
             !state.queue.some(q => q.id === shot.id) &&
             !(state.play && state.play.id === shot.id)
           )
@@ -369,9 +369,9 @@ G.cup = {
     },
     /* cups changed shape (re-rack): remaining cups slide into the new formation. */
     mkSlide(old, arr) {
-      if (old && arr && old.length > arr.length && cpLeft(old) === arr.length && arr.length > 0) {
-        const P0 = cpPos(old.length),
-          P1 = cpPos(arr.length),
+      if (old && arr && old.length > arr.length && cupLeft(old) === arr.length && arr.length > 0) {
+        const P0 = cupRackPositions(old.length),
+          P1 = cupRackPositions(arr.length),
           from = [];
         let j = 0;
         for (let i = 0; i < old.length; i++)
@@ -398,11 +398,11 @@ G.cup = {
         state.keep = null;
         state.trans = null;
         state.near = null;
-        cpSeenAdd(game.id, s.id);
-        this.setCups(state, s.from || cpRack());
+        cupSeenAdd(game.id, s.id);
+        this.setCups(state, s.from || cupRack());
         state.rest = (state.queue.length ? 0.22 : state.play && state.playN ? 0.26 : 0.42) + (state.slide ? 0.35 : 0);
         state.playN = (state.playN || 0) + 1;
-        state.pendingSim = cpSim(state.cups, s.a, s.d, s.v);
+        state.pendingSim = simulateCupThrow(state.cups, s.a, s.d, s.v);
         state.seenTop = false;
         return;
       }
@@ -411,7 +411,7 @@ G.cup = {
       state.play = null;
       state.playN = 0;
       if (was && game.status === 'active' && game.turn === me) {
-        const mine = ((game.cups || {})[me] || cpRack()).slice();
+        const mine = ((game.cups || {})[me] || cupRack()).slice();
         state.nslide = this.mkSlide(state.cups, mine);
         state.near = mine;
         state.slide = null;
@@ -520,7 +520,7 @@ G.cup = {
       const sim = state.sim;
       if (!sim) return;
       const rims = sim.rims || 0,
-        bb0 = sim.bounces || 0;
+        bouncesBefore = sim.bounces || 0;
       {
         sim._a = (sim._a || 0) + dt * 1.08;
         const n = Math.floor(sim._a * 240 + 1e-6);
@@ -531,7 +531,7 @@ G.cup = {
         playEffect('tick', { pitch: 1.3 });
         playEffect('plip', { vol: 0.5 });
       }
-      if ((sim.bounces || 0) > bb0) {
+      if ((sim.bounces || 0) > bouncesBefore) {
         playEffect('tok', { pitch: 0.72, vol: 0.45 });
       }
       if (sim.done) {
@@ -574,11 +574,11 @@ G.cup = {
           const gx = cur();
           if (gx && gx.id === state.gid) {
             const th = (gx.throws == null ? 2 : gx.throws) - 1,
-              cs = ((gx.cups || {})[other(me)] || cpRack()).map((v, i) => (i === sim.made ? 0 : v));
-            if (gx.redeem !== me && ((th <= 0 && !(gx.made || 0)) || cpLeft(cs) === 0)) {
+              cs = ((gx.cups || {})[other(me)] || cupRack()).map((v, i) => (i === sim.made ? 0 : v));
+            if (gx.redeem !== me && ((th <= 0 && !(gx.made || 0)) || cupLeft(cs) === 0)) {
               state.sentE = 1;
               setTimeout(() => {
-                if (CV.cur === view && state.sent == null && state.sentE) {
+                if (canvasGame.cur === view && state.sent == null && state.sentE) {
                   state.sent = 0;
                   playEffect('pop', { pitch: 1.15, vol: 0.35 });
                   navigator.vibrate(10);
@@ -595,13 +595,13 @@ G.cup = {
               shots = (gx && gx.replay && gx.replay.shots) || [],
               k = shots.findIndex(shot => shot.id === state.play.id);
             if (ok && k > 0 && shots[k].n === 1 && shots[k].mk && shots[k - 1].mk && shots[k - 1].n === 2)
-              bbR = cpLeft(state.cups.map((cup, i) => (i === sim.made ? 0 : cup))) > 0;
+              bbR = cupLeft(state.cups.map((cup, i) => (i === sim.made ? 0 : cup))) > 0;
           });
           setTimeout(
             () => {
               state.busy = false;
               const game = cur();
-              if (game && game.id === state.gid && CV.cur === view) {
+              if (game && game.id === state.gid && canvasGame.cur === view) {
                 if (state.sink) {
                   state.cups[state.sink.i] = 0;
                   state.sink = null;
@@ -654,7 +654,7 @@ G.cup = {
                     game.status === 'active' &&
                     game.redeem &&
                     game.redeem !== me &&
-                    CV.cur === view &&
+                    canvasGame.cur === view &&
                     !state.play &&
                     !state.queue.length
                   )
@@ -664,7 +664,7 @@ G.cup = {
             }
           }
           const currentGame = cur();
-          if (currentGame && currentGame.id === state.gid && CV.cur === view) {
+          if (currentGame && currentGame.id === state.gid && canvasGame.cur === view) {
             state.tnSeen = currentGame.tn + '/' + currentGame.turn + '/' + currentGame.status;
             this.next(view, currentGame);
           }
@@ -700,11 +700,11 @@ G.cup = {
     finish(view, path, game) {
       const state = view.st;
       if (!path || path.length < 2 || !this.canThrow(view, game)) return;
-      const r = cpAim(path);
+      const r = cupAim(path);
       if (!r) return;
-      const as = cpAssist(state.cups || this.target(game), r.X, r.Z);
+      const as = assistCupThrow(state.cups || this.target(game), r.X, r.Z);
       state.lastIn = { raw: r, as };
-      cpHintDone();
+      cupHintDone();
       this.throwAt(view, as.X, Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, as.Z)));
     },
     throwAt(view, throwX, d) {
@@ -714,7 +714,7 @@ G.cup = {
       d = +d.toFixed(1);
       state.myShot = { id: shotId(), a: throwX, d, v: 9, from: state.cups.slice() };
       try {
-        const s2 = cpSim(state.cups, throwX, d, 9);
+        const s2 = simulateCupThrow(state.cups, throwX, d, 9);
         let n = 0;
         while (!s2.done && n++ < 4000) s2.sub(1 / 240);
         state.preSk = s2.made >= 0 ? s2.made : null;
@@ -725,7 +725,7 @@ G.cup = {
         state.preSk = null;
       }
       state.rPdone = 0;
-      cpSeenAdd(state.gid, state.myShot.id);
+      cupSeenAdd(state.gid, state.myShot.id);
       if (!practice && store.db) {
         const gq = cur();
         if (gq && gq.id === state.gid) {
@@ -741,11 +741,11 @@ G.cup = {
       }
       playEffect('whoosh', { vol: 0.3 });
       navigator.vibrate(6);
-      state.sim = cpSim(state.cups, throwX, d, 9);
+      state.sim = simulateCupThrow(state.cups, throwX, d, 9);
     },
     /* rack positions with a re-rack slide applied (slide.t below 0 is the wait before it starts) */
     slid(n, sl) {
-      return cpPos(n).map((q, i) => {
+      return cupRackPositions(n).map((q, i) => {
         if (sl && sl.from[i]) {
           const progress = Math.max(0, Math.min(1, sl.t / 0.2)),
             eased = 1 - Math.pow(1 - progress, 3),
@@ -763,7 +763,7 @@ G.cup = {
         ctx.fillStyle = '#000';
         ctx.beginPath();
         for (const [X, Z] of list) {
-          const pts = cpCupShadow(X, Z);
+          const pts = cupShadow(X, Z);
           ctx.moveTo(pts[0][0], pts[0][1]);
           for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
           ctx.closePath();
@@ -792,7 +792,7 @@ G.cup = {
         ctx.fillStyle = '#000';
         ctx.beginPath();
         for (const [X, Z] of list) {
-          const pts = cpCupShadow(X, Z);
+          const pts = cupShadow(X, Z);
           ctx.moveTo(pts[0][0], pts[0][1]);
           for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
           ctx.closePath();
@@ -814,7 +814,7 @@ G.cup = {
         ctx.translate(-4000, 0);
         ctx.beginPath();
         for (const [X, Z] of list) {
-          const pts = cpCupShadow(X, Z);
+          const pts = cupShadow(X, Z);
           ctx.moveTo(pts[0][0], pts[0][1]);
           for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
           ctx.closePath();
@@ -841,8 +841,8 @@ G.cup = {
         height = this.H,
         bufferWidth = Math.round(100 * view.s * view.dpr);
       const io = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
-        cam = rep ? CP.cams.rep : cpCamMix(CP.cams.rep, CP.cams.std, io(Math.min(1, state.trans.t / 0.8)));
-      cpCam(cam);
+        cam = rep ? CP.cams.rep : cupCameraMix(CP.cams.rep, CP.cams.std, io(Math.min(1, state.trans.t / 0.8)));
+      cupCamera(cam);
       if (rep) {
         if (!state.bgR || state.bgRW !== bufferWidth || state.bgRH !== height) {
           const canvas = document.createElement('canvas');
@@ -851,41 +851,41 @@ G.cup = {
           const ctx = canvas.getContext('2d');
           if (ctx) {
             ctx.scale(bufferWidth / 100, bufferWidth / 100);
-            cpRoom3(ctx);
+            cupRoomDraw(ctx);
           }
           state.bgR = canvas;
           state.bgRW = bufferWidth;
           state.bgRH = height;
         }
         ctx.drawImage(state.bgR, 0, 0, 100, height);
-      } else cpRoom3(ctx);
+      } else cupRoomDraw(ctx);
       const thrower = state.play ? state.play.by : opp,
-        farArr = rep ? cups[thrower] || cpRack() : state.cups || this.target(game),
-        farCol = cpCol(rep ? thrower : opp);
+        farCups = rep ? cups[thrower] || cupRack() : state.cups || this.target(game),
+        farCol = cupColor(rep ? thrower : opp);
       const playing = rep && (state.play || state.pendingSim),
-        nearArr = playing ? state.cups || cpRack() : state.near || cups[me] || cpRack(),
-        nearSl = playing ? state.slide : state.nslide,
-        nearCol = cpCol(me);
+        nearCups = playing ? state.cups || cupRack() : state.near || cups[me] || cupRack(),
+        nearSlide = playing ? state.slide : state.nslide,
+        nearCol = cupColor(me);
       const fz = 13.6 * (rep ? 1 : 1 - io(Math.min(1, state.trans.t / 0.8))),
-        farPoints = cpPos(farArr.length).map(q => [q[0], q[1] + fz]),
-        nearPoints = this.slid(nearArr.length, nearSl).map(q => cpM(q[0], q[1]));
+        farPoints = cupRackPositions(farCups.length).map(q => [q[0], q[1] + fz]),
+        nearPoints = this.slid(nearCups.length, nearSlide).map(q => cpM(q[0], q[1]));
       const vis = (X, Z) => {
-        const p = cpProj(X, CP.CH, Z);
+        const p = cupProject(X, CP.CH, Z);
         return p[1] < height + 12 && p[1] > -30 && p[0] > -20 && p[0] < 120;
       };
-      const sink = playing && state.sink && state.sink.n === nearArr.length ? state.sink : null,
+      const sink = playing && state.sink && state.sink.n === nearCups.length ? state.sink : null,
         sim = playing ? state.sim : null,
         ball = sim ? sim.b : null,
         inCup = ball && sim.made >= 0;
       const items = [],
         sh = [];
-      farArr.forEach((v, i) => {
+      farCups.forEach((v, i) => {
         if (v && vis(farPoints[i][0], farPoints[i][1])) {
           items.push({ z: farPoints[i][1], X: farPoints[i][0], col: farCol });
           sh.push(farPoints[i]);
         }
       });
-      nearArr.forEach((v, i) => {
+      nearCups.forEach((v, i) => {
         if (!v || !vis(nearPoints[i][0], nearPoints[i][1])) return;
         const sk = sink && sink.i === i;
         items.push({
@@ -902,85 +902,85 @@ G.cup = {
       let bx = 0,
         by = 0,
         bz = 0,
-        showB = false;
+        isBallShown = false;
       if (ball) {
         const m = cpM(ball.x, ball.z);
         bx = m[0];
         by = ball.y;
         bz = m[1];
-        const p = cpProj(bx, by, bz);
+        const p = cupProject(bx, by, bz);
         if (p[1] < -1) state.seenTop = true;
-        showB = !inCup && (state.seenTop || sim.t > 0.45);
-        if (showB && Math.abs(bx) <= CP.TW && bz >= CP.MZ - CP.TL && bz <= CP.TL && ball.y > -1)
-          cpBallShadow(ctx, bx, Math.max(0, by), bz, 0.5 * sim.alpha);
-        if (showB) items.push({ z: bz + CP.R * 0.2, ball: 1 });
+        isBallShown = !inCup && (state.seenTop || sim.t > 0.45);
+        if (isBallShown && Math.abs(bx) <= CP.TW && bz >= CP.MZ - CP.TL && bz <= CP.TL && ball.y > -1)
+          cupBallShadow(ctx, bx, Math.max(0, by), bz, 0.5 * sim.alpha);
+        if (isBallShown) items.push({ z: bz + CP.R * 0.2, ball: 1 });
       }
       if (!rep) {
         // your next ball waits at its spot during the glide
-        cpBallShadow(ctx, 0, CP.br, CP.Z0, 0.5);
+        cupBallShadow(ctx, 0, CP.br, CP.Z0, 0.5);
         items.push({ z: CP.Z0, idle: 1 });
       }
       items.sort((p, q) => q.z - p.z);
       for (const item of items) {
         if (item.ball) {
-          cpBall(ctx, bx, by, bz, sim.alpha);
+          cupBall(ctx, bx, by, bz, sim.alpha);
           continue;
         }
         if (item.idle) {
-          cpBall(ctx, 0, CP.br, CP.Z0);
+          cupBall(ctx, 0, CP.br, CP.Z0);
           continue;
         }
         if (item.sink != null) {
-          cpSinkDraw(ctx, item.X, item.z, item.sink, item.col);
+          cupSinkDraw(ctx, item.X, item.z, item.sink, item.col);
           continue;
         }
-        const rim = cpCup(ctx, item.X, item.z, 0, null, true, item.col);
+        const rim = drawPartyCup(ctx, item.X, item.z, 0, null, true, item.col);
         if (item.made) {
           const m = cpM(ball.x, ball.z);
           ctx.save();
           ctx.beginPath();
           ctx.ellipse(rim.tx, rim.ty, rim.rx, rim.ry * 1.05, 0, 0, Math.PI * 2);
           ctx.clip();
-          cpBall(ctx, m[0], ball.y, m[1]);
+          cupBall(ctx, m[0], ball.y, m[1]);
           ctx.restore();
         }
       }
-      cpCam(CP.cams.std);
+      cupCamera(CP.cams.std);
     },
     draw(view, ctx) {
       const state = view.st,
         game = cur(),
         height = this.H;
       if (!game || game.type !== 'cup') return;
-      if (CP.H !== height) cpSetH(height);
-      cpScale(view);
+      if (CP.H !== height) cupSetHeight(height);
+      cupScale(view);
       const bufferWidth = Math.round(100 * view.s * view.dpr);
-      if (state.warm !== CPL.key) {
-        state.warm = CPL.key;
-        cpWarm(view, game);
+      if (state.warm !== cupLayers.key) {
+        state.warm = cupLayers.key;
+        cupWarm(view, game);
       }
-      cpCam(CP.cams.std);
+      cupCamera(CP.cams.std);
       /* both room pictures are painted up front, so neither the replay nor the end of the glide pays for it mid-animation */
       if (!state.bgN || state.bgW !== bufferWidth || state.bgH !== height) {
         const hp = Math.round(height * view.s * view.dpr);
-        state.bgN = cpBg(bufferWidth, hp);
+        state.bgN = cupBackground(bufferWidth, hp);
         state.bgW = bufferWidth;
         state.bgH = height;
       }
       if (!state.bgR || state.bgRW !== bufferWidth || state.bgRH !== height) {
-        cpCam(CP.cams.rep);
+        cupCamera(CP.cams.rep);
         const canvas = document.createElement('canvas');
         canvas.width = bufferWidth;
         canvas.height = Math.round(height * view.s * view.dpr);
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.scale(bufferWidth / 100, bufferWidth / 100);
-          cpRoom3(ctx);
+          cupRoomDraw(ctx);
         }
         state.bgR = canvas;
         state.bgRW = bufferWidth;
         state.bgRH = height;
-        cpCam(CP.cams.std);
+        cupCamera(CP.cams.std);
       }
       const opp = other(me),
         trans = state.trans,
@@ -994,14 +994,14 @@ G.cup = {
       else {
         if (!state.bgN || state.bgW !== bufferWidth || state.bgH !== height) {
           const hp = Math.round(height * view.s * view.dpr);
-          state.bgN = cpBg(bufferWidth, hp);
+          state.bgN = cupBackground(bufferWidth, hp);
           state.bgW = bufferWidth;
           state.bgH = height;
         }
         ctx.drawImage(state.bgN, 0, 0, 100, height);
         /* cup colours stay with each player: the rack on the table is theirs on your turn, yours while you wait */
         const owner = game.turn === me || state.keep ? opp : me,
-          col = cpCol(owner);
+          col = cupColor(owner);
         const cups = state.cups || this.target(game),
           ball = sim ? sim.b : null,
           points = this.slid(cups.length, state.slide);
@@ -1018,7 +1018,7 @@ G.cup = {
             .map((cup, i) => i)
             .filter(i => cups[i] && i !== skip)
             .sort((p, q) => points[q][1] - points[p][1])
-            .forEach(i => cpCup(ctx, points[i][0], points[i][1], 0, null, true, col));
+            .forEach(i => drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col));
         };
         const live = cups.map((cup, i) => (cup ? points[i][1] : 1e9)),
           minZ = Math.min(...live),
@@ -1096,7 +1096,7 @@ G.cup = {
               } else {
                 for (let n = 0; n < 2 && J.i < J.ord.length; n++, J.i++) {
                   const i = J.ord[J.i];
-                  cpCup(ctx, points[i][0], points[i][1], 0, null, true, col);
+                  drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col);
                 }
                 if (J.i >= J.ord.length) {
                   state.rPk = J.k2;
@@ -1107,19 +1107,19 @@ G.cup = {
             }
           }
           if (sinking >= 0) {
-            cpSinkDraw(ctx, points[sinking][0], points[sinking][1], state.sink.t, col);
+            cupSinkDraw(ctx, points[sinking][0], points[sinking][1], state.sink.t, col);
             // 14. while the made cup sits and starts to rise it is behind the cups nearer the camera
             if (state.sink.t < CPK.b)
               cups
                 .map((cup, i) => i)
                 .filter(i => cups[i] && i !== sinking && points[i][1] < points[sinking][1] - 0.01)
                 .sort((p, q) => points[q][1] - points[p][1])
-                .forEach(i => cpCup(ctx, points[i][0], points[i][1], 0, null, true, col));
+                .forEach(i => drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col));
           }
           if (ball && !inCup) {
             if (Math.abs(ball.x) <= CP.TW && ball.z >= CP.ZN && ball.z <= CP.TL && ball.y > -1)
-              cpBallShadow(ctx, ball.x, Math.max(0, ball.y), ball.z, 0.5 * sim.alpha);
-            if (!(ball.z > CP.TL && ball.y < 0)) cpBall(ctx, ball.x, ball.y, ball.z, sim.alpha);
+              cupBallShadow(ctx, ball.x, Math.max(0, ball.y), ball.z, 0.5 * sim.alpha);
+            if (!(ball.z > CP.TL && ball.y < 0)) cupBall(ctx, ball.x, ball.y, ball.z, sim.alpha);
           }
         } else {
           this.shadows(view, ctx, cups.map((cup, i) => (cup && i !== sinking ? points[i] : null)).filter(Boolean));
@@ -1130,24 +1130,24 @@ G.cup = {
           if (ball && !inCup) items.push({ z: ball.z - CP.R * 0.2, ball: 1 });
           items.sort((p, q) => q.z - p.z);
           if (ball && !inCup && Math.abs(ball.x) <= CP.TW && ball.z >= CP.ZN && ball.z <= CP.TL && ball.y > -1)
-            cpBallShadow(ctx, ball.x, Math.max(0, ball.y), ball.z, 0.5 * sim.alpha);
+            cupBallShadow(ctx, ball.x, Math.max(0, ball.y), ball.z, 0.5 * sim.alpha);
           for (const item of items) {
             if (item.ball) {
-              if (!(ball.z > CP.TL && ball.y < 0)) cpBall(ctx, ball.x, ball.y, ball.z, sim.alpha);
+              if (!(ball.z > CP.TL && ball.y < 0)) cupBall(ctx, ball.x, ball.y, ball.z, sim.alpha);
               continue;
             }
             const cup = item.cup;
             if (cup === sinking) {
-              cpSinkDraw(ctx, points[cup][0], points[cup][1], state.sink.t, col);
+              cupSinkDraw(ctx, points[cup][0], points[cup][1], state.sink.t, col);
               continue;
             }
-            const rim = cpCup(ctx, points[cup][0], points[cup][1], 0, null, true, col);
+            const rim = drawPartyCup(ctx, points[cup][0], points[cup][1], 0, null, true, col);
             if (inCup && sim.made === cup) {
               ctx.save();
               ctx.beginPath();
               ctx.ellipse(rim.tx, rim.ty, rim.rx, rim.ry * 1.05, 0, 0, Math.PI * 2);
               ctx.clip();
-              cpBall(ctx, ball.x, ball.y, ball.z);
+              cupBall(ctx, ball.x, ball.y, ball.z);
               ctx.restore();
             }
           }
@@ -1157,7 +1157,7 @@ G.cup = {
         idle = myTurn && !sim && !state.busy && !state.sink && !state.slide;
         if (idle && state.ballT >= 0.3) {
           const k0 = Math.min(1, (state.ballT - 0.3) / 0.07),
-            p = cpProj(0, CP.br, CP.Z0);
+            p = cupProject(0, CP.br, CP.Z0);
           let k = k0,
             ox = 0,
             oy = 0;
@@ -1183,18 +1183,18 @@ G.cup = {
             oy = (state.goy || 0) * grab;
             k = k0 * (1 + 0.12 * grab);
           }
-          cpBallShadow(ctx, 0, CP.br, CP.Z0, 0.5 * k0);
+          cupBallShadow(ctx, 0, CP.br, CP.Z0, 0.5 * k0);
           ctx.save();
           ctx.translate(p[0] + ox, p[1] + oy);
           ctx.scale(k, k);
           ctx.translate(-p[0], -p[1]);
-          cpBall(ctx, 0, CP.br, CP.Z0);
+          cupBall(ctx, 0, CP.br, CP.Z0);
           ctx.restore();
         }
         if (myTurn && th === 2 && !(sim && !state.busy)) {
           // the spare ball waits on the table at the left edge, grey (measured: centre 4.15,171.3)
-          cpBallShadow(ctx, -20.1, CP.br, -12.9, 0.5);
-          cpBall(ctx, -20.1, CP.br, -12.9, null, true);
+          cupBallShadow(ctx, -20.1, CP.br, -12.9, 0.5);
+          cupBall(ctx, -20.1, CP.br, -12.9, null, true);
         }
       }
       const waitBox =
@@ -1219,29 +1219,32 @@ G.cup = {
       }
       /* HUD: avatars, counts, capsules (all cached layers) */
       const glow = over && game.winner && game.winner !== 'tie' ? game.winner : null,
-        hk = `hud|${nameOf(me)}|${nameOf(opp)}|${game.turn}|${game.status}|${PCOL[me]}|${glow || ''}`;
-      const hud = cpHud(game, hk + (waitBox ? '|w' : ''), me, opp, waitBox, glow);
+        hk = `hud|${nameOf(me)}|${nameOf(opp)}|${game.turn}|${game.status}|${PLAYER_COLORS[me]}|${glow || ''}`;
+      const hud = cupHud(game, hk + (waitBox ? '|w' : ''), me, opp, waitBox, glow);
       ctx.drawImage(hud.cv, 0, 0, hud.w, hud.h);
-      cpFaces(ctx, state, game, me, opp, over, waitBox, view.s * view.dpr);
+      cupFaces(ctx, state, game, me, opp, over, waitBox, view.s * view.dpr);
       if (!state.sim && !state.sink && !state.slide) {
         Reactions.warm(6.2, view.s * view.dpr);
         Reactions.warm(6.2, view.s * view.dpr, ['pout']);
         if (state.bw !== view.s) {
           state.bw = view.s;
-          attempt(() => ['Balls Back', 'REDEMPTION', 'OVERTIME'].forEach(cpBan));
+          attempt(() => ['Balls Back', 'REDEMPTION', 'OVERTIME'].forEach(cupBanner));
         }
       }
       const cap = (txt, y, bg, fg, big) => {
-        const L = cpCap(txt, bg, fg, big);
+        const L = cupCapsule(txt, bg, fg, big);
         ctx.drawImage(L.cv, 50 - L.w / 2, y - L.h / 2, L.w, L.h);
       };
-      const yW = 101.8 - CP.SH;
+      const wallTop = 101.8 - CP.SH;
       if (over) {
         const winner = game.winner,
           L =
             winner === 'tie'
-              ? cpCap('It’s a tie!', '#2A2D3A', '#fff', 1)
-              : cpResBox(winner === me ? 'You won!' : nameOf(winner) + ' won!', winner === me ? '#C93A80' : '#2A2D3A'),
+              ? cupCapsule('It’s a tie!', '#2A2D3A', '#fff', 1)
+              : cupResultBox(
+                  winner === me ? 'You won!' : nameOf(winner) + ' won!',
+                  winner === me ? '#C93A80' : '#2A2D3A',
+                ),
           k = Math.min(1, (state.over - 0.35) / 0.15),
           sc = 0.5 + 0.5 * (1 - Math.pow(1 - k, 3));
         ctx.save();
@@ -1250,18 +1253,18 @@ G.cup = {
         ctx.globalAlpha = Math.min(1, k * 1.5);
         ctx.drawImage(L.cv, -L.w / 2, -L.h / 2, L.w, L.h);
         ctx.restore();
-      } else if (false && idle && state.ballT >= 0.54 && cpHintOn())
-        cap('Swipe up to throw', cpProj(0, CP.br, CP.Z0)[1] - 11, 'rgba(0,0,0,.5)', '#fff');
+      } else if (false && idle && state.ballT >= 0.54 && cupHintOn())
+        cap('Swipe up to throw', cupProject(0, CP.br, CP.Z0)[1] - 11, 'rgba(0,0,0,.5)', '#fff');
       else if (state.sent != null) {
         const sent = state.sent;
         ctx.fillStyle = `rgba(0,0,0,${0.15 * Math.min(1, sent / 0.1)})`;
         ctx.fillRect(0, 0, 100, height);
         if (sent < 1.3) {
-          const L = cpSentBox(),
+          const L = cupSentBox(),
             k = Math.min(1, sent / 0.15),
             sc = 0.55 + 0.45 * (1 - Math.pow(1 - k, 3));
           ctx.save();
-          ctx.translate(50, yW);
+          ctx.translate(50, wallTop);
           ctx.scale(sc, sc);
           ctx.drawImage(L.cv, -12.5, -3.5, 25, 7);
           const cp = Math.max(0, Math.min(1, (sent - 0.15) / 0.2));
@@ -1291,14 +1294,14 @@ G.cup = {
             eased = 1 - Math.pow(1 - u, 3),
             w = 25 + (64.2 - 25) * eased,
             h = 7 + (10.6 - 7) * eased;
-          rrect(ctx, 50 - w / 2, yW - h / 2, w, h, 1.2 - 0.2 * eased);
+          roundedRect(ctx, 50 - w / 2, wallTop - h / 2, w, h, 1.2 - 0.2 * eased);
           ctx.fillStyle = `rgba(0,0,0,${0.92 - 0.3 * eased})`;
           ctx.fill();
         }
       } else if (waitBox) {
         {
-          const Q = cpLayer('qpill', 14, 11, ctx => {
-            rrect(ctx, 0.2, 0.2, 13.1, 9.8, 4.9);
+          const Q = cupLayer('qpill', 14, 11, ctx => {
+            roundedRect(ctx, 0.2, 0.2, 13.1, 9.8, 4.9);
             ctx.fillStyle = '#D9D9D9';
             ctx.fill();
             ctx.font = '900 7.2px Nunito,"Arial Black",sans-serif';
@@ -1311,7 +1314,7 @@ G.cup = {
         }
         ctx.fillStyle = 'rgba(0,0,0,.15)';
         ctx.fillRect(0, 0, 100, height);
-        const L = cpBox(practice ? nameOf(game.turn) + "'s turn" : 'Waiting for opponent...');
+        const L = cupBox(practice ? nameOf(game.turn) + "'s turn" : 'Waiting for opponent...');
         ctx.drawImage(L.cv, 50 - L.w / 2, 101.8 - CP.SH - 5.3, L.w, L.h);
       }
       /* Balls Back / REDEMPTION / OVERTIME: pop up from 30% in 0.25s, hold, then shrink away in 0.08s */
@@ -1321,7 +1324,7 @@ G.cup = {
           ein = Math.min(1, t / 0.25),
           eout = Math.max(0, Math.min(1, (d - t) / 0.08)),
           sc = (0.3 + 0.7 * (1 - Math.pow(1 - ein, 3))) * (0.6 + 0.4 * eout),
-          L = cpBan(state.ban.txt);
+          L = cupBanner(state.ban.txt);
         ctx.save();
         ctx.globalAlpha = Math.min(1, t / 0.06) * eout;
         ctx.translate(50, 0.525 * height);
@@ -1332,13 +1335,13 @@ G.cup = {
     },
   },
   dbg() {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       g = cur();
     if (!current || !g || g.type !== 'cup') return null;
     const state = current.st,
       cups = state.cups || this.cv.target(g),
-      P = cpPos(cups.length),
-      b = cpProj(0, CP.br, CP.Z0);
+      P = cupRackPositions(cups.length),
+      b = cupProject(0, CP.br, CP.Z0);
     return {
       s: current.s,
       H: CP.H,
@@ -1346,20 +1349,27 @@ G.cup = {
       rep: !!(state.play || state.pendingSim),
       ball: b,
       can: this.cv.canThrow(current, g),
-      cups: P.map((q, i) => (cups[i] ? cpProj(q[0], CP.CH, q[1]) : null)),
+      cups: P.map((q, i) => (cups[i] ? cupProject(q[0], CP.CH, q[1]) : null)),
       last: state.lastIn || null,
       why: state.why || null,
     };
   },
   test(a, d) {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       g = cur();
     if (current && g && g.type === 'cup' && this.cv.canThrow(current, g)) this.cv.throwAt(current, a, d);
   },
   _cv() {
-    return CV.cur;
+    return canvasGame.cur;
   },
-  _cp: { CP, cpProj, cpPos, cpAim, cpAssist, cpView },
+  _cp: {
+    CP,
+    cpProj: cupProject,
+    cpPos: cupRackPositions,
+    cpAim: cupAim,
+    cpAssist: assistCupThrow,
+    cpView: cupGameView,
+  },
   async act(a, element, game) {
     if (a === 'cup-start' || a === 'cup-again') return this.start();
     if (a === 'cup-menux') {
@@ -1375,11 +1385,11 @@ G.cup = {
         `<div class="cpdim" data-act="cup-menux"></div><div class="gp-sheet cpsheet"><h3>Cup Pong</h3>
 
         <div class="cpcols"><span class="cpcl">Your cups<small>what ${esc(nameOf(opponent))} aims at</small></span>${Object.keys(
-          CPCOLS,
+          CUP_COLORS,
         )
           .map(
             k =>
-              `<button class="cpcol${cpCol(me, game) === k ? ' on' : ''}" data-act="cup-col" data-col="${k}" style="background:${CPCOLS[k][1]}" aria-label="${CPCOLS[k][0]}"></button>`,
+              `<button class="cpcol${cupColor(me, game) === k ? ' on' : ''}" data-act="cup-col" data-col="${k}" style="background:${CUP_COLORS[k][1]}" aria-label="${CUP_COLORS[k][0]}"></button>`,
           )
           .join('')}</div>
         <button class="btn ghost" data-act="rules" onclick="setTimeout(()=>document.querySelectorAll('.cpdim,.cpsheet').forEach(e=>e.remove()),0)">How to play</button><button class="btn ghost" data-act="home">Back to Lavi Games</button>${practice ? `<button class="btn ghost" data-act="switch">Play as ${esc(nameOf(opponent))}</button>` : ''}<button class="btn" data-act="cup-menux">Close</button></div>`,
@@ -1388,9 +1398,9 @@ G.cup = {
     }
     if (a === 'cup-col') {
       const color = element && element.dataset && element.dataset.col;
-      if (!CPCOLS[color] || !game) return;
+      if (!CUP_COLORS[color] || !game) return;
       await upd(game, { col: { [me]: color } });
-      const current = CV.cur;
+      const current = canvasGame.cur;
       if (current && current.st) current.st.rk = null;
       // the view re-renders on the update, so put the sheet back
       setTimeout(() => {
@@ -1408,7 +1418,7 @@ G.cup = {
  * save a throw without waiting for the server round trip: go on as soon as this phone's copy
  * has it (Firestore shows its own write at once)
  */
-function cpSave(game, patch) {
+function cupSave(game, patch) {
   const pr = store.update(game.id, patch);
   if (practice || !store.db) return pr;
   const updatedAt = patch.updatedAt || 0;
@@ -1426,7 +1436,7 @@ function cpSave(game, patch) {
   ]);
 }
 /* A make: the thrower cheers, the other is shocked. Game over: winner cheers, loser pouts. */
-function cpFaces(ctx, state, game, me, opp, over, noOpp, ppu) {
+function cupFaces(ctx, state, game, me, opp, over, noOpp, ppu) {
   const done = over && game.winner && game.winner !== 'tie',
     react = state.react;
   if (!done && !react) return;
@@ -1458,7 +1468,7 @@ function cpFaces(ctx, state, game, me, opp, over, noOpp, ppu) {
  * replay first)
  */
 Reactions.hold('cup', game => {
-  const current = CV.cur,
+  const current = canvasGame.cur,
     state = current && current.st;
   if (!state || state.gid !== game.id || route.screen !== 'game' || route.id !== game.id) return false;
   return (

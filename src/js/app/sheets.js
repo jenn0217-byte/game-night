@@ -35,13 +35,13 @@
  * is on). Now nothing is touched when it is already right
  */
 (() => {
-  around(holApply, (next, ...args) => {
+  around(applyHoliday, (next, ...args) => {
     try {
       const h = holiday(),
-        want = h ? HOL[h][2] : null,
+        want = h ? HOLIDAYS[h][2] : null,
         classList = document.documentElement.classList,
         element = document.getElementById('holfx');
-      if (Object.values(HOL).every(x => classList.contains(x[2]) === (x[2] === want))) {
+      if (Object.values(HOLIDAYS).every(x => classList.contains(x[2]) === (x[2] === want))) {
         if (!h) {
           if (element) element.remove();
           return;

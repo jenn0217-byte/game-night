@@ -20,26 +20,26 @@ function newLeague(team, pal) {
   lg.forEach(t => (rec[t.id] = { w: 0, l: 0, t: 0, pf: 0, pa: 0 }));
   return { lg, sched: wk, res: {}, rec, wk: 0, po: null, champ: null };
 }
-function SVnew(name, pal) {
-  const R = DEFROS();
+function newSeason(name, pal) {
+  const R = defaultRoster();
   R.QB = { n: nameOf(me) || 'You', s: 3 };
   const SV = Object.assign(
     { v: 2, yr: 1, team: { name, pal }, ros: R, hist: [], streak: 0, last: null },
     newLeague(name, pal),
   );
-  SVS.set(SV);
+  seasonStore.set(SV);
   return SV;
 }
-function SVnext() {
-  const season = SVS.get();
+function nextSeasonGame() {
+  const season = seasonStore.get();
   if (!season) return;
   season.hist.push({ yr: season.yr, rec: season.rec[0], champ: season.champ });
   const league = newLeague(season.team.name, season.team.pal);
   Object.assign(season, league, { yr: season.yr + 1, last: null, press: null, streak: 0 });
-  SVS.set(season);
+  seasonStore.set(season);
 }
 const teamOf = (season, id) => season.lg.find(t => t.id === id);
-function simPts(off, def) {
+function simPoints(off, def) {
   const random = Math.random;
   let p = 0;
   for (let i = 0; i < 5; i++) {
@@ -53,8 +53,8 @@ function simPts(off, def) {
 function simGame(season, a, b, po) {
   const team = teamOf(season, a),
     B = teamOf(season, b);
-  let sa = simPts(team.off, B.def),
-    sb = simPts(B.off, team.def);
+  let sa = simPoints(team.off, B.def),
+    sb = simPoints(B.off, team.def);
   if (sa === sb && (po || Math.random() < 0.6)) {
     if (Math.random() < 0.5) sa += 3;
     else sb += 3;
@@ -157,7 +157,7 @@ const PRESS = {
     ],
   ],
 };
-function SVafter(season, my, opponentPoints, state) {
+function afterSeasonGame(season, my, opponentPoints, state) {
   const ng = nextGame(season);
   if (!ng) return [];
   const won = my > opponentPoints,
@@ -212,18 +212,18 @@ function SVafter(season, my, opponentPoints, state) {
   };
   return all;
 }
-function SVpress(i) {
-  const season = SVS.get();
+function pressSeason(i) {
+  const season = seasonStore.get();
   if (!season || !season.press) return;
   const P = PRESS[season.press.k],
     a = P[1][i];
   season.fans = clamp(season.fans + a[1], 0, 100);
   season.morale = clamp((season.morale || 60) + a[2], 0, 100);
   season.press = null;
-  SVS.set(season);
+  seasonStore.set(season);
 }
-function SVup(k) {
-  const season = SVS.get();
+function upgradeSeason(k) {
+  const season = seasonStore.get();
   if (!season) return;
   const p = season.ros[k];
   if (!p || p.s >= 5) return;
@@ -234,11 +234,11 @@ function SVup(k) {
   }
   season.cc -= cost;
   p.s++;
-  SVS.set(season);
+  seasonStore.set(season);
   playSound('ding');
 }
 /* menus */
-const QBUI = { pick: null, tab: 'home', col: 0 };
+const qbUi = { pick: null, tab: 'home', col: 0 };
 const css = document.createElement('style');
 css.textContent = `
   .qbs {
@@ -375,7 +375,7 @@ css.textContent = `
   }
 `;
 document.head.appendChild(css);
-const KLAB = {
+const SCORE_LABELS = {
   td: 'Touchdown',
   xp: 'Touchdown',
   fg: 'Field goal',

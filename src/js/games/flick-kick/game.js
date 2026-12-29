@@ -22,7 +22,7 @@
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   }
-  function fkStatic(ctx, height, rnd) {
+  function kickStillPicture(ctx, height, rnd) {
     const goal = fkG(height);
     let gradient = ctx.createLinearGradient(0, 0, 0, height * 0.3);
     gradient.addColorStop(0, '#0B1630');
@@ -167,7 +167,7 @@
         ctx.fillRect(x + boardWidth - 0.25, boardY, 0.25, boardHeight);
         if (k === 't') {
           ctx.fillStyle = INK;
-          ctx.font = mgFont(boardHeight * 0.58, 900);
+          ctx.font = golfFont(boardHeight * 0.58, 900);
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('LAVI', cx, cy + 0.2);
@@ -290,23 +290,23 @@
     post(goal.gL, goal.gT, goal.gR, goal.gT);
     return goal;
   }
-  const FKW = new Image();
-  FKW.src = 'gi/7d1b188ee1fbbd.webp?v=1';
-  function fkWallP(ctx, x, y) {
-    if (FKW.complete && FKW.naturalWidth) {
+  const goalPicture = new Image();
+  goalPicture.src = 'gi/7d1b188ee1fbbd.webp?v=1';
+  function kickWallPicture(ctx, x, y) {
+    if (goalPicture.complete && goalPicture.naturalWidth) {
       const h = 25,
-        w = (h * FKW.naturalWidth) / FKW.naturalHeight;
+        w = (h * goalPicture.naturalWidth) / goalPicture.naturalHeight;
       ctx.fillStyle = 'rgba(0,0,0,.25)';
       ctx.beginPath();
       ctx.ellipse(x, y, 5.6, 1.4, 0, 0, 7);
       ctx.fill();
       const imageSmoothingEnabled = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(FKW, x - w / 2, y - h + 0.4, w, h);
+      ctx.drawImage(goalPicture, x - w / 2, y - h + 0.4, w, h);
       ctx.imageSmoothingEnabled = imageSmoothingEnabled;
-    } else fkPlayer(ctx, x, y, 1, '#E63946', 'wall');
+    } else kickPlayer(ctx, x, y, 1, '#E63946', 'wall');
   }
-  function fkPlayer(ctx, x, y, s, shirt, pose, skin) {
+  function kickPlayer(ctx, x, y, s, shirt, pose, skin) {
     /* little footballer, feet at (x,y), height ~14*s */
     ctx.save();
     ctx.translate(x, y);
@@ -336,7 +336,7 @@
     ctx.fill();
     ctx.restore();
   }
-  function fkBall(ctx, x, y, r, rot) {
+  function kickBall(ctx, x, y, r, rot) {
     const sp = window.SportScenery && SportScenery.keeper3;
     if (sp && sp.ok) {
       ctx.save();
@@ -394,7 +394,7 @@
       'Curve your swipe to bend the ball.',
       'Goal 10, top corner 30, through the gold target 50. The keeper gets quicker each kick.',
     ],
-    icon: arcIco(
+    icon: arcadeIcon(
       '#2BB673',
       '<rect x="6" y="7" width="26" height="13" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M6 7l26 13M32 7L6 20" stroke="rgba(255,255,255,.3)" stroke-width=".6"/><circle cx="19" cy="29" r="4.2" fill="#fff"/><path d="M19 25l2 2.4-2 2.4-2-2.4z" fill="#1E2233"/>',
     ),
@@ -421,12 +421,12 @@
       /* the score pill sits over the canvas: a tap there explains scoring */
       if (p.y < 11 && p.x > 18 && p.x < 82) {
         toast('Goal 10 · top corner 30 · gold target 50');
-        fkSnd('touch');
+        playKickSound('touch');
         return;
       }
       if (!state.ball && !state.wait) {
         state.sw = [{ ...p, t: performance.now() }];
-        fkSnd('touch');
+        playKickSound('touch');
       }
     },
     move(state, p) {
@@ -481,7 +481,7 @@
         pw: Math.min(1, sp / 9),
       };
       state.kfx = { t: performance.now(), x: state.bx, y: goal.bY, pw: state.ball.pw };
-      fkSnd('kick', state.ball.pw);
+      playKickSound('kick', state.ball.pw);
       navigator.vibrate(14);
     },
     /* keeper: decides once, dives so his glove meets the ball (save) or stretches and just misses */
@@ -577,7 +577,7 @@
           txt = 'MISS';
         if (saved) {
           txt = 'SAVED!';
-          fkSnd('save');
+          playKickSound('save');
         } else if (inG) {
           const corner =
             Math.hypot(gx - (goal.gL + 9), gy - (goal.gT + 7)) < 10 ||
@@ -591,12 +591,12 @@
             const cx = gx < 50 ? goal.gL + 9 : goal.gR - 9;
             state.burst = { t: performance.now(), x: cx, y: goal.gT + 7, c: ['#F2559A', '#FFFFFF'], n: 'x3' };
           }
-          fkSnd(tg ? 'bull' : corner ? 'bins' : 'goal');
+          playKickSound(tg ? 'bull' : corner ? 'bins' : 'goal');
           hitFeel(pts >= 30 ? 'win' : 'light');
         } else if (gx > goal.gL - 1 && gx < goal.gR + 1 && gy > goal.gT - 1.5 && gy < goal.gT + 1) {
           txt = 'CROSSBAR!';
-          fkSnd('bar');
-        } else fkSnd('miss');
+          playKickSound('bar');
+        } else playKickSound('miss');
         this.fin(state, pts, txt, gx);
       }
     },
@@ -650,7 +650,7 @@
         canvas.height = Math.round(height * transform.d);
         const ctx = canvas.getContext('2d');
         ctx.setTransform(transform.a, 0, 0, transform.d, 0, 0);
-        flickKick.G = fkStatic(ctx, height, arcRng(7));
+        flickKick.G = kickStillPicture(ctx, height, arcRng(7));
         flickKick.bg = canvas;
         flickKick.key = key;
       }
@@ -677,7 +677,7 @@
         ctx.beginPath();
         ctx.arc(0, 0, R0, 0, 7);
         ctx.stroke();
-        ctx.font = mgFont(R0 * 0.55, 900);
+        ctx.font = golfFont(R0 * 0.55, 900);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 0.8;
@@ -707,8 +707,8 @@
         return [x, gy - lift * (1 - eased * 0.3), 7 - 3.4 * eased, ball.y0 + (goal.gB - ball.y0) * eased];
       };
       const gl = this.glove(state),
-        keeperPose = kPose(state, goal, ball, gl, now),
-        KH = kHands(keeperPose.P),
+        keeperPose = keeperPoseNow(state, goal, ball, gl, now),
+        KH = keeperHands(keeperPose.P),
         hand = [keeperPose.hx + KH[0], keeperPose.hy + KH[1]];
       let bp = null,
         net = null,
@@ -788,7 +788,7 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(sx, sy);
-        fkBall(ctx, 0, 0, r, (ball.res ? Math.min(ball.t, ball.tr + 1) : Math.min(1, ball.t)) * 14);
+        kickBall(ctx, 0, 0, r, (ball.res ? Math.min(ball.t, ball.tr + 1) : Math.min(1, ball.t)) * 14);
         ctx.restore();
         ctx.globalAlpha = 1;
       };
@@ -833,7 +833,7 @@
           7,
         );
         ctx.fill();
-        kDraw(ctx, keeperPose.P, keeperPose.hx, keeperPose.hy, keeperPose.mood, keeperPose.look, now);
+        drawKeeper(ctx, keeperPose.P, keeperPose.hx, keeperPose.hy, keeperPose.mood, keeperPose.look, now);
       }
       /* wall */
       const wy = goal.bY - (goal.bY - goal.gB) * 0.55;
@@ -842,7 +842,7 @@
         const wx = this.wallX(state);
         ctx.save();
         ctx.globalAlpha = 0.5;
-        for (let i = 0; i < state.wall; i++) fkWallP(ctx, wx + (i - (state.wall - 1) / 2) * 8, wy);
+        for (let i = 0; i < state.wall; i++) kickWallPicture(ctx, wx + (i - (state.wall - 1) / 2) * 8, wy);
         ctx.restore();
       };
       const behind = ball && ball.t > 0.55;
@@ -915,8 +915,16 @@
         ctx.globalAlpha = Math.min(1, a * 6) * (a > end ? Math.max(0, 1 - (a - end) * 4) : 1);
         ctx.translate(50, height * 0.6);
         ctx.scale(pop, pop);
-        WII.bigText(ctx, flash.txt, 0, 0, big, flash.pts ? '#FFD60A' : '#FFFFFF', flash.pts ? '#F08A12' : '#9BB4D6');
-        if (flash.pts) WII.bigText(ctx, '+' + flash.pts, 0, 10, 6, '#FFFFFF', '#9BB4D6');
+        sportsFigures.bigText(
+          ctx,
+          flash.txt,
+          0,
+          0,
+          big,
+          flash.pts ? '#FFD60A' : '#FFFFFF',
+          flash.pts ? '#F08A12' : '#9BB4D6',
+        );
+        if (flash.pts) sportsFigures.bigText(ctx, '+' + flash.pts, 0, 10, 6, '#FFFFFF', '#9BB4D6');
         ctx.restore();
       }
       if (!ball && !state.over && !state.wait) {
@@ -936,8 +944,9 @@
           ctx.stroke();
           ctx.restore();
         }
-        fkBall(ctx, state.bx, goal.bY, r0, 0);
-        if (!state.kick) WII.bigText(ctx, 'Swipe up from the ball', 50, height * 0.66, 5, '#FFFFFF', '#9BB4D6');
+        kickBall(ctx, state.bx, goal.bY, r0, 0);
+        if (!state.kick)
+          sportsFigures.bigText(ctx, 'Swipe up from the ball', 50, height * 0.66, 5, '#FFFFFF', '#9BB4D6');
       }
       /* kick pips */
       state.res.forEach((ok, i) => {
@@ -992,26 +1001,26 @@
     slump: { rot: 0, aL: [-0.12, -0.02], aR: [0.12, 0.02], lL: [-0.18, 0.05], lR: [0.18, -0.05] },
     phew: { rot: 0, aL: [-1.4, -2.6], aR: [1.4, 2.6], lL: [-0.25, 0], lR: [0.25, 0] },
   };
-  const kMir = P => ({
+  const mirrorPose = P => ({
     rot: -P.rot,
     aL: [-P.aR[0], -P.aR[1]],
     aR: [-P.aL[0], -P.aL[1]],
     lL: [-P.lR[0], -P.lR[1]],
     lR: [-P.lL[0], -P.lL[1]],
   });
-  const kLerp = (A, B, e) => {
+  const blendPose = (A, B, e) => {
     const l = (a, b) => a + (b - a) * e,
       v = (a, b) => [l(a[0], b[0]), l(a[1], b[1])];
     return { rot: l(A.rot, B.rot), aL: v(A.aL, B.aL), aR: v(A.aR, B.aR), lL: v(A.lL, B.lL), lR: v(A.lR, B.lR) };
   };
   const keeperScale = 1.22; // keeper size
-  function kRig(P) {
-    const rig = kRig0(P),
+  function keeperRig(P) {
+    const rig = keeperRigBase(P),
       m = q => [q[0] * keeperScale, q[1] * keeperScale];
     for (const k in rig) rig[k] = rig[k].map(m);
     return rig;
   }
-  function kRig0(P) {
+  function keeperRigBase(P) {
     const THREE = limbs.T,
       J = {};
     const limb = (o, a1, a2, l1, l2) => {
@@ -1026,26 +1035,26 @@
     J.legR = limb([limbs.HW, 0], P.lR[0], P.lR[1], limbs.TH, limbs.SH);
     return J;
   }
-  const kW = (P, p) => {
+  const keeperPoint = (P, p) => {
     const c = Math.cos(P.rot),
       s = Math.sin(P.rot);
     return [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
   };
   /* hip y that puts the lower boot on the grass */
-  function kStandHip(P, gy) {
-    const J = kRig(P);
-    const f = Math.max(kW(P, J.legL[2])[1], kW(P, J.legR[2])[1]);
+  function standingHip(P, gy) {
+    const J = keeperRig(P);
+    const f = Math.max(keeperPoint(P, J.legL[2])[1], keeperPoint(P, J.legR[2])[1]);
     return gy - f - 1;
   }
-  function kHands(P) {
-    const J = kRig(P),
-      a = kW(P, J.armL[2]),
-      b = kW(P, J.armR[2]);
+  function keeperHands(P) {
+    const J = keeperRig(P),
+      a = keeperPoint(P, J.armL[2]),
+      b = keeperPoint(P, J.armR[2]);
     return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   }
   /* draw: two passes (ink outline, then fills) so the whole figure reads as one sticker */
-  function kDraw(ctx, P, hx, hy, mood, look, t) {
-    const rig = kRig0(P),
+  function drawKeeper(ctx, P, hx, hy, mood, look, t) {
+    const rig = keeperRigBase(P),
       THREE = limbs.T;
     ctx.save();
     ctx.translate(hx, hy);
@@ -1095,16 +1104,16 @@
     const torso = o => {
       const g = o ? 0.45 : 0;
       ctx.fillStyle = o ? colors.ink : colors.shirt;
-      rrK(ctx, -3.1 - g, -THREE - 0.6 - g, 6.2 + 2 * g, THREE + 1.6 + 2 * g, 1.8 + g);
+      keeperRoundRect(ctx, -3.1 - g, -THREE - 0.6 - g, 6.2 + 2 * g, THREE + 1.6 + 2 * g, 1.8 + g);
       ctx.fill();
       if (!o) {
         ctx.fillStyle = colors.shirtL;
-        rrK(ctx, -2.4, -THREE + 0.4, 1.4, THREE - 1.6, 0.7);
+        keeperRoundRect(ctx, -2.4, -THREE + 0.4, 1.4, THREE - 1.6, 0.7);
         ctx.fill();
         ctx.fillStyle = 'rgba(42,32,53,.25)';
         ctx.fillRect(-3.1, -THREE * 0.45, 6.2, 0.55);
         ctx.fillStyle = '#fff';
-        ctx.font = mgFont(2.6, 900);
+        ctx.font = golfFont(2.6, 900);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('1', 0.4, -THREE * 0.62);
@@ -1113,7 +1122,7 @@
     const shorts = o => {
       const g = o ? 0.45 : 0;
       ctx.fillStyle = o ? colors.ink : colors.shorts;
-      rrK(ctx, -3 - g, -0.9 - g, 6 + 2 * g, 2.9 + 2 * g, 1 + g);
+      keeperRoundRect(ctx, -3 - g, -0.9 - g, 6 + 2 * g, 2.9 + 2 * g, 1 + g);
       ctx.fill();
     };
     const head = o => {
@@ -1236,7 +1245,7 @@
     }
     ctx.restore();
   }
-  function rrK(ctx, x, y, w, h, r) {
+  function keeperRoundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -1246,7 +1255,7 @@
     ctx.closePath();
   }
   /* the keeper's pose this frame: shuffle, set, dive/catch to the planned glove point, land, react */
-  function kPose(state, goal, ball, glide, now) {
+  function keeperPoseNow(state, goal, ball, glide, now) {
     const keeper = state.gk,
       dive = keeper.dv,
       gy = goal.gB,
@@ -1256,7 +1265,7 @@
       sR = Math.max(0, -Math.sin(ph)),
       moving = !dive,
       set = keeper.set || 0;
-    let base = kLerp(poses.ready, poses.set, set);
+    let base = blendPose(poses.ready, poses.set, set);
     if (moving) {
       base = {
         ...base,
@@ -1273,11 +1282,11 @@
       if (dive && dive.idle) {
         x = keeper.x + (ball ? Math.max(-2, Math.min(2, (ball.tx - keeper.x) * 0.08)) : 0);
         if (ball && ball.res && ball.t > ball.tr + 0.25) {
-          P = kLerp(base, poses.phew, Math.min(1, (ball.t - ball.tr - 0.25) * 3));
+          P = blendPose(base, poses.phew, Math.min(1, (ball.t - ball.tr - 0.25) * 3));
           mood = 'phew';
         }
       }
-      return { P, hx: x, hy: kStandHip(P, gy), mood, look };
+      return { P, hx: x, hy: standingHip(P, gy), mood, look };
     }
     const side = dive.side,
       glideTime = glide ? glide.u : 0,
@@ -1287,26 +1296,30 @@
       /* catch / block without diving: step in, aim both hands at the ball, hop if it's high */
       const e = ee(Math.min(1, glideTime * 1.15)),
         hx = keeper.x + (glide.x - keeper.x) * e * 0.8;
-      let hy = kStandHip(base, gy);
+      let hy = standingHip(base, gy);
       const shy = hy - (limbs.T - 1) * keeperScale,
         hop = Math.min(7, Math.max(0, shy - glide.y - 5.5)) * Math.sin(Math.min(1, glideTime) * Math.PI * 0.5);
       hy -= hop;
       const angle = Math.atan2(glide.x - (hx - limbs.SHW * keeperScale), glide.y - (hy - (limbs.T - 1) * keeperScale)),
         aR = Math.atan2(glide.x - (hx + limbs.SHW * keeperScale), glide.y - (hy - (limbs.T - 1) * keeperScale));
-      const reachP = kLerp(base, { rot: 0, aL: [angle, angle], aR: [aR, aR], lL: [-0.3, 0.05], lR: [0.3, -0.05] }, e);
+      const reachP = blendPose(
+        base,
+        { rot: 0, aL: [angle, angle], aR: [aR, aR], lL: [-0.3, 0.05], lR: [0.3, -0.05] },
+        e,
+      );
       let P = reachP,
         mood = glideTime > 0.1 ? 'strain' : 'focus';
       if (after) {
         const back = Math.min(1, after * 2.5);
-        hy += (kStandHip(base, gy) - hy) * back;
+        hy += (standingHip(base, gy) - hy) * back;
         if (dive.save) {
-          P = kLerp(reachP, poses.hold, Math.min(1, Math.max(0, (after - 0.2) * 3)));
+          P = blendPose(reachP, poses.hold, Math.min(1, Math.max(0, (after - 0.2) * 3)));
           mood = 'happy';
-          hy = kStandHip(P, gy);
+          hy = standingHip(P, gy);
           if (after > 0.6) hy -= Math.abs(Math.sin((after - 0.6) * 9)) * 1.6;
         } else {
-          P = kLerp(reachP, poses.slump, Math.min(1, after * 2));
-          hy = kStandHip(P, gy);
+          P = blendPose(reachP, poses.slump, Math.min(1, after * 2));
+          hy = standingHip(P, gy);
           mood = 'sad';
         }
       }
@@ -1314,18 +1327,18 @@
     }
     /* dive: tilt so the arms point at the glove spot, launch after a quick crouch */
     const sx = keeper.x,
-      sy = kStandHip(poses.set, gy) - limbs.T * keeperScale;
+      sy = standingHip(poses.set, gy) - limbs.T * keeperScale;
     const th = Math.max(0.4, Math.min(1.5, Math.atan2(Math.abs(dive.tx - sx), sy - dive.ty)));
-    const D0 = side > 0 ? poses.dive : kMir(poses.dive),
+    const D0 = side > 0 ? poses.dive : mirrorPose(poses.dive),
       Dv = { ...D0, rot: side * th },
-      hd = kHands(Dv);
+      hd = keeperHands(Dv);
     const tgt = [glide.x - hd[0], Math.min(gy - 2.2, glide.y - hd[1])];
     const pre = Math.min(1, glideTime / 0.16),
       go = Math.max(0, (glideTime - 0.16) / 0.84),
       e = ee(go);
-    const crouch = { ...kLerp(base, poses.set, pre), rot: side * 0.18 * pre },
-      stand = [keeper.x + side * 0.6 * pre, kStandHip(poses.set, gy) + 0.8 * pre];
-    let pose = kLerp(crouch, Dv, e),
+    const crouch = { ...blendPose(base, poses.set, pre), rot: side * 0.18 * pre },
+      stand = [keeper.x + side * 0.6 * pre, standingHip(poses.set, gy) + 0.8 * pre];
+    let pose = blendPose(crouch, Dv, e),
       hx = stand[0] + (tgt[0] - stand[0]) * e,
       hy = stand[1] + (tgt[1] - stand[1]) * e - Math.sin(e * Math.PI) * 1.5,
       mood = go > 0 ? 'strain' : 'focus';
@@ -1333,9 +1346,9 @@
       /* land on the grass, then react */
       const progress = Math.min(1, Math.max(0, (after - 0.3) / 0.45)),
         fe = progress * progress;
-      const L0 = side > 0 ? poses.lie : kMir(poses.lie),
+      const L0 = side > 0 ? poses.lie : mirrorPose(poses.lie),
         L = { ...L0, rot: side * 1.52 };
-      pose = kLerp(pose, L, fe);
+      pose = blendPose(pose, L, fe);
       hy += (gy - 2.3 - hy) * fe;
       if (progress >= 1) {
         const k = after - 0.75;
@@ -1355,7 +1368,7 @@
     return { P: pose, hx, hy, mood, look: side };
   }
   /* FlickKick3d sounds: the soft bubble / wood / chime family (voices), no samples */
-  function fkSnd(moment, power = 0.5) {
+  function playKickSound(moment, power = 0.5) {
     if (SoundState.muted) return;
     const say = SoftVoices.sound;
     const thump = () => say('wood', 0.3, 0.62, true);

@@ -1,37 +1,37 @@
 (() => {
   /* 41: holiday pieces: 4, small, slow, soft; the host sits behind the page (z-index -1 in the CSS) */
-  const Q74H = [
+  const HEART_SHAPES = [
     [11, -4, 30, 14],
     [37, -19, 38, 17],
     [63, -11, 26, 13],
     [87, -27, 34, 18],
   ];
 
-  around(holApply, (next, ...args) => {
+  around(applyHoliday, (next, ...args) => {
     const r = next(...args);
     attempt(() => {
       const element = document.getElementById('holfx');
       if (element && element.dataset.h && element.dataset.forGame !== element.dataset.h) {
         const height = element.dataset.h;
         element.dataset.forGame = height;
-        element.innerHTML = Q74H.map(
+        element.innerHTML = HEART_SHAPES.map(
           ([l, d, t, z]) =>
-            `<i style="left:${l}%;animation-delay:${d}s;animation-duration:${t}s;font-size:${z}px">${HOL[height][1]}</i>`,
+            `<i style="left:${l}%;animation-delay:${d}s;animation-duration:${t}s;font-size:${z}px">${HOLIDAYS[height][1]}</i>`,
         ).join('');
       }
     });
     return r;
   });
   /* 42: the other player's colour is locked */
-  const gcTheirs = v => {
+  const theirGameColor = v => {
     try {
       const p = me || 'p1';
-      return +v === gcIdx(other(p)) && +v !== gcIdx(p);
+      return +v === gameColorIndex(other(p)) && +v !== gameColorIndex(p);
     } catch (_) {
       return false;
     }
   };
-  const gcNope = el => {
+  const gameColorTaken = el => {
     playEffect('tok');
     navigator.vibrate(12);
     attempt(() => {
@@ -49,10 +49,10 @@
     });
   };
 
-  around(gcSet, async (next, ...args) => {
+  around(setGameColor, async (next, ...args) => {
     const [v] = args;
-    if (gcTheirs(v)) {
-      gcNope(
+    if (theirGameColor(v)) {
+      gameColorTaken(
         document.querySelector('#modal .gcsw[data-v="' + +v + '"]') ||
           document.querySelector('.gcsw[data-v="' + +v + '"]'),
       );
@@ -60,7 +60,7 @@
     }
     return next(...args);
   });
-  const gcMark = () => {
+  const markGameColor = () => {
     attempt(() => {
       document.querySelectorAll('.gcsw').forEach(element => {
         const t = element.classList.contains('theirs');
@@ -68,7 +68,7 @@
           t ? element.setAttribute('aria-disabled', 'true') : element.removeAttribute('aria-disabled');
       });
       document.querySelectorAll('[data-chk=gcol]').forEach(element => {
-        const t = gcTheirs(element.dataset.chv);
+        const t = theirGameColor(element.dataset.chv);
         if (t !== element.classList.contains('theirs')) {
           element.classList.toggle('theirs', t);
           t ? element.setAttribute('aria-disabled', 'true') : element.removeAttribute('aria-disabled');
@@ -80,15 +80,15 @@
     'click',
     event => {
       const button = event.target && event.target.closest && event.target.closest('[data-chk=gcol]');
-      if (button && gcTheirs(button.dataset.chv)) {
+      if (button && theirGameColor(button.dataset.chv)) {
         event.stopImmediatePropagation();
         event.preventDefault();
         button.classList.add('theirs');
-        gcNope(button);
+        gameColorTaken(button);
         return;
       }
       if (event.target.closest && event.target.closest('.chsw,.chtile,.gcsw,[data-act=chars],[data-act=rules]'))
-        setTimeout(gcMark, 0);
+        setTimeout(markGameColor, 0);
     },
     true,
   );
@@ -96,22 +96,22 @@
   around(renderModal, (next, ...args) => {
     const r = next(...args);
     attempt(() => {
-      if (document.querySelector('#modal .gcsw')) gcMark();
+      if (document.querySelector('#modal .gcsw')) markGameColor();
     });
     return r;
   });
   /* 43: a colour change from the other phone shows at once (Word Search's render wrapper may skip the shell render) */
-  let gk74 = null;
+  let gameKeySeen = null;
 
   around(render, (next, ...args) => {
     let ch = false;
     attempt(() => {
-      const k = gcIdx('p1') + '|' + gcIdx('p2');
-      if (k !== gk74) {
-        ch = gk74 !== null;
-        gk74 = k;
+      const k = gameColorIndex('p1') + '|' + gameColorIndex('p2');
+      if (k !== gameKeySeen) {
+        ch = gameKeySeen !== null;
+        gameKeySeen = k;
         if (ch) {
-          gcApply();
+          applyGameColor();
           if (ui.g) ui.g.wscHtml = null;
         }
       }
@@ -123,13 +123,13 @@
       });
     }
     attempt(() => {
-      if (document.querySelector('#modal .gcsw,[data-chk=gcol]')) gcMark();
+      if (document.querySelector('#modal .gcsw,[data-chk=gcol]')) markGameColor();
     });
     return r;
   });
   /* 47: outside games the toast drops in under the header, not on it */
 
-  let tt74 = 0;
+  let toastSeenAt = 0;
   around(toast, (next, ...args) => {
     const r = next(...args);
     requestAnimationFrame(() => {
@@ -144,8 +144,8 @@
           }
           toast.style.top = bottom > 0 ? Math.round(bottom + 6) + 'px' : '';
         }
-        clearTimeout(tt74);
-        tt74 = setTimeout(() => {
+        clearTimeout(toastSeenAt);
+        toastSeenAt = setTimeout(() => {
           if (toast.hidden) toast.style.top = '';
         }, 2700);
       }

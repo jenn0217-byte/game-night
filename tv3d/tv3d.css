@@ -2064,7 +2064,7 @@ html:root .snopt .snseg {
 html:root .bxopt button {
   flex: 1;
 }
-/* the X is on the right of every start card: titles start at the left edge, and the Boxing X is no longer half off the screen */
+/* the X is on the right of every start card and titles start at the left edge */
 body[data-ph='setup'] #gm h1:first-of-type {
   padding-left: 0 !important;
   padding-right: 58px !important;
@@ -2114,7 +2114,7 @@ html.once #tvstage:has(.dutv) {
   html.focus #tvstage .pgtv .pgside {
     display: flex !important;
   }
-} /* they fit now (round 15 hid them) */
+} /* these fit on every phone */
 html.focus .pgtv .pgside {
   left: 36px !important;
   width: 1150px !important;
@@ -2925,7 +2925,7 @@ html.tv body .lfside .lflog {
     display: none;
   }
 }
-/* Clue guess: the faces no longer sit on top of the card names */
+/* Clue guess: the faces stand clear of the card names */
 html.tv body .cqmo:has(.watch) .cards {
   top: 23.2rem;
   transform: scale(0.85);
@@ -3950,7 +3950,7 @@ html:root .hddist {
   border-color: #fff !important;
   color: #fff !important;
 }
-/* sp55 the end-of-turn cards on an upright phone: the Derby card ran off both sides, the Cornhole card was too small and dark to read */
+/* the end-of-turn cards on an upright phone: the Derby card stays inside the screen, the Cornhole card is large enough to read */
 html:root:not(.land) body #tvstage .hdtally {
   width: max-content;
   max-width: 1000px;
@@ -4549,7 +4549,7 @@ html.tv3d:not(.land) body #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) {
     box-shadow: 0 0 0 6px var(--pc, #f2559a) !important;
   }
 }
-/* Bingo on one phone: the round X sat on the G and O rows of the number board, now it stands at the foot of the page */
+/* Bingo on one phone: the round X stands at the foot of the page, clear of the number board */
 html:not(.land):has(.bgtv.play) body:not([data-ph='setup']) #t3x {
   left: auto !important;
   right: 10px !important;
@@ -4880,7 +4880,7 @@ html.tv3d body .sxp .hd .sxcard b {
     }
   }
 }
-/* Who Stole Christmas?, phone held sideways: the notebook was shrunk to fit beside the picture, now it has the whole screen, one column each for who, where and how */
+/* Who Stole Christmas?, phone held sideways: the notebook has the whole screen, one column each for who, where and how */
 @media (orientation: landscape) and (max-height: 560px) {
   html.tv3d.land:not(.big):has(#gm > .mynbs) {
     & #tvwrap {

@@ -6,9 +6,9 @@
  * drawn sideways.
  */
 const UNI = LSJ('gn-qb-uni', () => ({ p: 0 }));
-const UB = width => ({ x: Math.round(width / 2), y: 112, w: 70, h: 16 });
-const isG = state => !!(state && state.live && state.net && state.net.role === 'guest');
-const vRole = state =>
+const undoBadge = width => ({ x: Math.round(width / 2), y: 112, w: 70, h: 16 });
+const isGuest = state => !!(state && state.live && state.net && state.net.role === 'guest');
+const viewRole = state =>
   state.tv
     ? state.live
       ? 'tv'
@@ -22,7 +22,7 @@ const vRole = state =>
       : !!(state.net && state.net.role === 'guest') === (state.persp === 1)
         ? 'o'
         : 'd';
-const hostPts = state => (state.persp ? [opPts(state), myPts(state)] : [myPts(state), opPts(state)]);
+const hostPoints = state => (state.persp ? [opPoints(state), myPoints(state)] : [myPoints(state), opPoints(state)]);
 Q.uniCycle = function (state) {
   const m = state.M.my;
   let pal = m.pal;
@@ -34,12 +34,12 @@ Q.uniCycle = function (state) {
   playEffect('tok');
   attempt(() => {
     if (state.M.mode === 'season') {
-      const season = SVS.get();
+      const season = seasonStore.get();
       if (season) {
         season.team.pal = pal;
         const T0 = season.lg.find(x => x.id === 0);
         if (T0) T0.pal = pal;
-        SVS.set(season);
+        seasonStore.set(season);
       }
     } else UNI.set({ p: pal });
   });
@@ -64,17 +64,17 @@ Q.liveInit = function (state) {
   state.M.op = { name: nameOf(gn), pal: host ? alt : myPal, off: 3, def: 3 };
   state.M.playoff = true;
   state.M.mode = 'live';
-  state.ros = DEFROS();
+  state.ros = defaultRoster();
   state.ros.QB.n = nameOf(hn);
-  state.ros2 = DEFROS();
+  state.ros2 = defaultRoster();
   state.ros2.QB.n = nameOf(gn);
   state.ph = 'lobby';
   state.toss = null;
   qbNet(state, host ? 'host' : 'guest');
 };
 Q.swapP = function (state) {
-  const points = myPts(state),
-    b = opPts(state);
+  const points = myPoints(state),
+    b = opPoints(state);
   state.persp ^= 1;
   const m = state.M.my;
   state.M.my = state.M.op;
@@ -91,10 +91,10 @@ Q.swapP = function (state) {
 };
 Q.liveKick = function (state) {
   const rec = state.rnd() < 0.5 ? 0 : 1,
-    nm = rec ? state.M.op.name : state.M.my.name;
+    receivingTeam = rec ? state.M.op.name : state.M.my.name;
   if (rec) this.swapP(state);
   state.M.pi = 0;
-  state.M.last = `${nm} won the toss`;
+  state.M.last = `${receivingTeam} won the toss`;
   state.M.next = { kick: 1 };
   this.startMine(state, { kick: 1 });
 };
@@ -127,11 +127,11 @@ Q.possEnd = function (state) {
 
 Q.finish = function (state) {
   if (!state.live) return Q.finishSolo(state);
-  if (myPts(state) === opPts(state)) {
+  if (myPoints(state) === opPoints(state)) {
     if (state.rnd() < 0.5) state.score += 3;
     else state.M.sc[1] += 3;
   }
-  const [a, b] = hostPts(state),
+  const [a, b] = hostPoints(state),
     hn = state.persp ? state.M.op.name : state.M.my.name,
     gn = state.persp ? state.M.my.name : state.M.op.name;
   state.liveRes = { h: a, g: b };
@@ -161,7 +161,7 @@ Q.stepLive = function (state, dt) {
     return;
   }
   if (net.role === 'guest') {
-    gStep(state, dt);
+    guestStep(state, dt);
     qbSend(state);
     return;
   }
@@ -206,7 +206,7 @@ Q.gEv = function (state, k, p, extra) {
 };
 Q.gDown = function (state, p) {
   if (state.ph === 'lobby' || state.ph === 'count') return;
-  const r = vRole(state),
+  const r = viewRole(state),
     net = state.net,
     x = {};
   if (

@@ -209,7 +209,7 @@
   }
 }
 /* Sea Battle */
-/* Sea Battle CG1 */
+/* Sea Battle */
 #sea-main .sb-top {
   position: relative;
 }
@@ -425,7 +425,7 @@
     padding: 9px 12px;
   }
 }
-/* Sea Battle CG1 look */
+/* Sea Battle: colours and materials */
 /* Sea Battle */
 #sea-main .sb-pill.fire::after {
   border-color: rgba(255, 255, 255, 0.95);

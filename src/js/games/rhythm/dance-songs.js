@@ -1,8 +1,8 @@
 /* Arrow Dance: the songs */
 const D = ARC.dance;
 if (!D) return;
-const BG = new Image();
-if ((window.GameArt || {}).bg_dance) BG.src = GameArt.bg_dance;
+const roomBackground = new Image();
+if ((window.GameArt || {}).bg_dance) roomBackground.src = GameArt.bg_dance;
 const ROT = [Math.PI / 2, 0, Math.PI, -Math.PI / 2]; // arrow shape points down at rotation 0: left, down, up, right
 const QC = {
   4: ['#FF5A5A', '#E0101E', '#7A0008'],
@@ -74,15 +74,16 @@ function makeSong(state) {
   const events = [],
     notes = [],
     busy = [-9, -9, -9, -9];
-  let lastL = 1,
+  let lastLetter = 1,
     lastNote = -9;
   const free = (l, t) => {
-    for (let k = 0; k < 4 && (busy[l] > t - 0.01 || (l === lastL && t - lastNote < beat * 0.6)); k++) l = (l + 1) % 4;
+    for (let k = 0; k < 4 && (busy[l] > t - 0.01 || (l === lastLetter && t - lastNote < beat * 0.6)); k++)
+      l = (l + 1) % 4;
     return l;
   };
   const lane = (n, prev, t) => {
     let l = n > prev ? (random() < 0.5 ? 2 : 3) : n < prev ? (random() < 0.5 ? 0 : 1) : Math.floor(random() * 4);
-    if (l === lastL && (t - lastNote < beat * 0.6 || random() < 0.6)) l = (l + 1 + Math.floor(random() * 3)) % 4;
+    if (l === lastLetter && (t - lastNote < beat * 0.6 || random() < 0.6)) l = (l + 1 + Math.floor(random() * 3)) % 4;
     return l;
   };
   let prevN = 0;
@@ -128,7 +129,7 @@ function makeSong(state) {
       let l = lane(m.n, prevN, t);
       prevN = m.n;
       l = free(l, t);
-      lastL = l;
+      lastLetter = l;
       lastNote = t;
       const nt = { t, l };
       if (m.d >= 1.5 && section === 'chorus' && t + dur < state.len - beat) {
@@ -147,9 +148,9 @@ function makeSong(state) {
         random() < (section === 'chorus' ? 0.85 : 0.6)
       ) {
         let l = Math.floor(random() * 4);
-        if (l === lastL) l = (l + 2) % 4;
+        if (l === lastLetter) l = (l + 2) % 4;
         l = free(l, t);
-        lastL = l;
+        lastLetter = l;
         lastNote = t;
         notes.push({ t, l });
       }

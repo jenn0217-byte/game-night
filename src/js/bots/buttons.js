@@ -1,6 +1,6 @@
 /* bots, games driven through their own buttons (trial) */
 (() => {
-  const bots = VB.B;
+  const bots = botEngine.B;
   bots.life = {
     lv: false,
     think: 1300,

@@ -88,7 +88,7 @@ function noResignWhileWaiting() {
    * Speed round, my copy done, waiting for the other player: no Resign flag in the HUD. The bar
    * keeps Back, Nudge and How to play.
    */
-  wsOnHtml((html, game) => {
+  wordSearchOnHtml((html, game) => {
     if (game.mode !== 'speed' || !html.includes('wsflagh')) return html;
     return html
       .replace(/<button class="wsflag wsflagh"[\s\S]*?<\/button>/, '')
@@ -138,8 +138,8 @@ function firstTable() {
    * to ghost. Buttons in the copy have no data-act or id. The word pills are left out (the real
    * ones depend on the new words), so the tray fades in alone.
    */
-  const LK = 'gn-ws-lobcard4';
-  let LOB = Saved.json(LK, {});
+  const shopKey = 'gn-ws-lobcard4';
+  let LOB = Saved.json(shopKey, {});
   let OPENMODE = null;
   const om = e => {
     attempt(() => {
@@ -175,12 +175,12 @@ function firstTable() {
         bs: box.getAttribute('style') || '',
         html,
       };
-      Saved.set(LK, JSON.stringify(LOB));
+      Saved.set(shopKey, JSON.stringify(LOB));
     } catch (error) {
       report(error);
     }
   };
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     if (game && game.status === 'active') {
       const go = () => lobRec();
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 });
@@ -222,7 +222,7 @@ function firstTable() {
         try {
           const opponent = other(me),
             one = p =>
-              `<span class="wsrd ${p}"><i class="chface">${CH.mini(p, '')}</i><em>${p === me ? 'You' : esc(nm(p))}</em><b>${mode === 'speed' ? 'Not started' : 'Not yet'}</b></span>`;
+              `<span class="wsrd ${p}"><i class="chface">${CH.mini(p, '')}</i><em>${p === me ? 'You' : esc(nameHtml(p))}</em><b>${mode === 'speed' ? 'Not started' : 'Not yet'}</b></span>`;
           let cv = '';
           attempt(() => (cv = WordSearchLayout.colVars()));
           savedLayout = {
@@ -262,7 +262,7 @@ function firstTable() {
       attempt(() => {
         const lab = (x, tx) =>
           `<div style="position:absolute;left:${Math.round(x - 48)}px;top:${cy + 121}px;width:96px;text-align:center;font:800 12px system-ui;color:#3A2410">${esc(tx)}</div>`;
-        o += lab(mid - 68, 'You') + lab(mid + 68, nm(other(me)));
+        o += lab(mid - 68, 'You') + lab(mid + 68, nameHtml(other(me)));
       });
       if (0 && found) {
         const [ul, ut, uw, uh] = [found[1], found[2], found[3], found[4]].map(Number),
@@ -396,7 +396,7 @@ function startMyClock() {
     }
     return act0.apply(this, arguments);
   };
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     if (countdown) attach();
   });
 }
@@ -427,8 +427,8 @@ function loneTap() {
       if (!g || g.type !== 'ws' || route.screen !== 'game') return;
       ui.g.wsStart = null;
       last = null;
-      attempt(() => wsDot(null));
-      wsbPvOff();
+      attempt(() => wordSearchDot(null));
+      wordDragPreviewOff();
       playEffect('tick', { vol: 0.45, pitch: 0.8 });
     }
   }, 250);
@@ -452,7 +452,7 @@ function pageMarks() {
     tagBar();
     return r;
   });
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     tagBar();
   });
   let coverOn = false,
@@ -484,7 +484,7 @@ function pageMarks() {
     }).observe(document.body, { childList: true }),
   );
   /* a card first drawn just after the cover left (the open builds it a piece per frame) does not fade in either */
-  wsOnDraw(() => {
+  wordSearchOnDraw(() => {
     if (coverOn || performance.now() - offAt < 900) tagCard();
   });
   tagBar();
@@ -494,19 +494,19 @@ function pageMarks() {
 function hintTaken() {
   /* when the other player takes your hinted word and the hint comes back, say so (capsule + soft ding) */
   const HS = {};
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     if (game && game.type === 'ws' && game.status === 'active' && game.mode !== 'speed') {
       const st = WordSearchStart.hintState(game),
         pv = HS[game.id];
       HS[game.id] = st;
       if (pv && pv !== 'new' && st === 'new') {
-        wsMsg('Your hint is back', 'say', 2000);
+        showWordSearchMessage('Your hint is back', 'say', 2000);
         playEffect('ding', { vol: 0.7, pitch: 1.2 });
       }
     }
   });
 }
-function wsAfterLoad() {
+function wordSearchAfterLoad() {
   oneBigMoment();
   cardSpring();
   noResignWhileWaiting();
@@ -516,5 +516,5 @@ function wsAfterLoad() {
   pageMarks();
   hintTaken();
 }
-if (document.readyState === 'complete') setTimeout(wsAfterLoad, 60);
-else addEventListener('load', () => setTimeout(wsAfterLoad, 60));
+if (document.readyState === 'complete') setTimeout(wordSearchAfterLoad, 60);
+else addEventListener('load', () => setTimeout(wordSearchAfterLoad, 60));

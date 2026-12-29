@@ -3,19 +3,20 @@ const SLOT = { cel: 'cel', frame: 'frame', title: 'title' };
 const slotOf = i => (i.kind === 'game' ? 'g-' + i.look.g : i.kind === 'wear' ? 'w-' + i.look.s : SLOT[i.kind]);
 const isCh = i => i.kind === 'shoes' || i.kind === 'hat' || i.kind === 'outfit';
 const DEF = { shs: 0, hat: 0, top: 0 };
-const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const escapeAttribute = s =>
+  String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const meId = () => {
   return me;
 };
-const isPrac = () => {
+const isPractice = () => {
   return !!practice;
 };
-const LK = () => 'gn-shop-' + meId(),
-  SK = () => 'gn-shop-seen-' + meId();
+const shopKey = () => 'gn-shop-' + meId(),
+  shopSeenKey = () => 'gn-shop-seen-' + meId();
 function load() {
   const char = (window.chars || {})[meId()];
   const shop = (char && char.shop) || null;
-  let s2 = Saved.json(LK(), null);
+  let s2 = Saved.json(shopKey(), null);
   const own = [...new Set([...((shop && shop.own) || []), ...((s2 && s2.own) || [])])].filter(
     id => BY[id] && BY[id].price > 0,
   );
@@ -24,11 +25,11 @@ function load() {
   return { own, wear, gcol };
 }
 function save(s, ch) {
-  Saved.set(LK(), JSON.stringify(s));
+  Saved.set(shopKey(), JSON.stringify(s));
   /* only onto a character that already exists, so the welcome / make-your-character steps still run for new players */
   attempt(() => {
     const char = (window.chars || {})[meId()];
-    if (char && !isPrac()) store.setChar(meId(), { ...char, ...(ch || {}), shop: s });
+    if (char && !isPractice()) store.setChar(meId(), { ...char, ...(ch || {}), shop: s });
   });
   /* the character maker is open: keep its copy in step so its Save can't undo a purchase */
   attempt(() => {
@@ -64,17 +65,17 @@ function left() {
   const saved = load();
   return Math.max(0, W.coins() - spent(saved));
 }
-function lvNow() {
+function levelNow() {
   try {
     return window.PlayerStats.level().L || 1;
   } catch (_) {
     return 1;
   }
 }
-function req(shopItem) {
+function requirementOf(shopItem) {
   if (!shopItem.un) return null;
   if (shopItem.un.lv) {
-    const L = lvNow();
+    const L = levelNow();
     return {
       ok: L >= shopItem.un.lv,
       txt: `Reach level ${shopItem.un.lv}`,
@@ -82,7 +83,7 @@ function req(shopItem) {
       max: shopItem.un.lv,
     };
   }
-  const a = W.achCalc();
+  const a = W.countAchievements();
   const q = a && a.list ? a.list.find(x => x.id === shopItem.un.a) : null;
   if (!q) return { ok: false, txt: 'Earn an achievement', cur: 0, max: 1 };
   return {
@@ -94,7 +95,7 @@ function req(shopItem) {
   };
 }
 function has(i, s) {
-  return i.price > 0 ? s.own.includes(i.id) : !!(req(i) || {}).ok;
+  return i.price > 0 ? s.own.includes(i.id) : !!(requirementOf(i) || {}).ok;
 }
 /* the maker asks this: is this hat / top / shoe style a shop item you don't have yet? */
 /*

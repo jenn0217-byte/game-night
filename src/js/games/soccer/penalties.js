@@ -55,7 +55,7 @@ Z.penUp = function (state, t, b) {
     len = hyp(dx, dy);
   input.pd = null;
   if (len < 10) return;
-  const [ux, uy] = wdir(dx, dy),
+  const [ux, uy] = walkDirection(dx, dy),
     direction = dirOf(state, t),
     p = clamp(len / (state.FBW * 0.24), 0.1, 1);
   const ang = Math.atan2(uy, Math.max(0.05, ux * direction)),
@@ -78,7 +78,7 @@ Z.penKick = function (state, cy, p) {
   ball.vz = (cz + 4.9 * tc * tc) / tc;
   ball.kt = state.t;
   const zone = cy < MID - 1.2 ? -1 : cy > MID + 1.2 ? 1 : 0,
-    on = cy > G0 && cy < G1 && cz < GH,
+    on = cy > G0 && cy < G1 && cz < GHOST_KEY,
     save = on && zone === pen.dv && state.rnd() < (Math.abs(cy - MID) > 3 ? 0.55 : 0.85);
   pen.save = save;
   pen.on = on;
@@ -95,7 +95,7 @@ Z.penStep = function (state, dt) {
     gx = goalX(state, t),
     direction = dirOf(state, t);
   if (!pen.kick) {
-    mvP(tk, ball.x - direction * 0.8, ball.y, 3, dt);
+    movePlayer(tk, ball.x - direction * 0.8, ball.y, 3, dt);
     if (!state.hum[t] && state.t - state.gr > 2.2)
       this.penKick(state, MID + (state.rnd() - 0.5) * (GW + 2), 0.55 + state.rnd() * 0.3);
     if (state.hum[t] && state.t - state.gr > 9 && !state.in[t].pd)
@@ -104,7 +104,7 @@ Z.penStep = function (state, dt) {
     return;
   }
   const e = state.t - pen.kick.t0;
-  if (pen.dv != null) mvP(K, gx + direction * 0.2, MID + pen.dv * 3, 8, dt);
+  if (pen.dv != null) movePlayer(K, gx + direction * 0.2, MID + pen.dv * 3, 8, dt);
   if (e < 0.5) {
     ball.x += ball.vx * dt;
     ball.y += ball.vy * dt;

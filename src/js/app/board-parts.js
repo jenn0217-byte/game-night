@@ -1,5 +1,5 @@
 /* Small pieces the board games share. */
-function gpFit(element) {
+function fitGameHeight(element) {
   if (!element) return 0;
   scrollTo(0, 0);
   const H = Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight),
@@ -13,15 +13,15 @@ function gpFit(element) {
   }
   return h;
 }
-function gpAv(p, lab, sub, on, inner) {
+function playerBadge(p, lab, sub, on, inner) {
   return `<div class="gp-av ${p}${on ? ' on' : ''}"><i>${inner || ava(p)}</i><b>${lab}</b>${sub != null ? `<small>${sub}</small>` : ''}</div>`;
 }
-function gpOnce(key) {
+function showOnce(key) {
   if (Saved.get(key) === '1') return false;
   Saved.set(key, '1');
   return true;
 }
-function wgFitModal() {
+function fitModal() {
   const modal = document.getElementById('modal'),
     viewport = window.visualViewport;
   if (!modal) return;

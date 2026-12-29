@@ -1,81 +1,84 @@
 /* board, tokens, motion */
-const cellXY = k => {
+const cellPosition = k => {
   const [r, c] = k.split('_').map(Number);
-  return [CPAD + c * CU + CU / 2, CPAD + r * CU + CU / 2];
+  return [BOARD_PADDING + c * CELL_UNIT + CELL_UNIT / 2, BOARD_PADDING + r * CELL_UNIT + CELL_UNIT / 2];
 };
 const roomMid = i => {
   const R = ROOMS[i];
-  return [CPAD + R.c * CU + (R.w * CU) / 2, CPAD + R.r * CU + (R.h * CU) / 2];
+  return [
+    BOARD_PADDING + R.c * CELL_UNIT + (R.w * CELL_UNIT) / 2,
+    BOARD_PADDING + R.r * CELL_UNIT + (R.h * CELL_UNIT) / 2,
+  ];
 };
 /* ms since this phone started tumbling the die for the current roll (0 = it is about to; 9e3 = long ago / already seen) */
-function kqR0(game) {
+function lastRollKey(game) {
   const lastRoll = game.lastRoll;
   if (lastRoll && lastRoll.at) {
     const rk = game.id + ':lr:' + lastRoll.at;
-    if (KQ_ROLL && KQ_ROLL.key === rk) return performance.now() - KQ_ROLL.t0;
-    return !KQ_ROLLSEEN.has(rk) && kqLS('gn-clue-lr-' + game.id + '-' + me) < lastRoll.at ? 0 : 9e3;
+    if (clueRoll && clueRoll.key === rk) return performance.now() - clueRoll.t0;
+    return !clueRollsSeen.has(rk) && clueSceneStore('gn-clue-lr-' + game.id + '-' + me) < lastRoll.at ? 0 : 9e3;
   }
   const rk = game.id + ':' + game.turns + ':' + game.roll;
-  if (KQ_ROLL && KQ_ROLL.key === rk) return performance.now() - KQ_ROLL.t0;
-  return KQ_ROLLSEEN.has(rk) ? 9e3 : 0;
+  if (clueRoll && clueRoll.key === rk) return performance.now() - clueRoll.t0;
+  return clueRollsSeen.has(rk) ? 9e3 : 0;
 }
 function clueBoard(game, reach) {
-  const W = BC * CU + CPAD * 2,
-    H = BR * CU + CPAD * 2;
+  const W = BOARD_COLUMNS * CELL_UNIT + BOARD_PADDING * 2,
+    H = BOARD_ROWS * CELL_UNIT + BOARD_PADDING * 2;
   let lit = '';
   if (reach) {
     reach.cells.forEach(cell => {
       const [r, c] = cell.split('_').map(Number);
-      const x = CPAD + c * CU,
-        y = CPAD + r * CU;
-      lit += `<rect class="clit" x="${x - 1}" y="${y - 1}" width="${CU + 2}" height="${CU + 2}" rx="3"/>`;
+      const x = BOARD_PADDING + c * CELL_UNIT,
+        y = BOARD_PADDING + r * CELL_UNIT;
+      lit += `<rect class="clit" x="${x - 1}" y="${y - 1}" width="${CELL_UNIT + 2}" height="${CELL_UNIT + 2}" rx="3"/>`;
     });
     reach.rooms.forEach(room => {
       const R = ROOMS[room],
-        x = CPAD + R.c * CU,
-        y = CPAD + R.r * CU,
-        w = R.w * CU,
-        h = R.h * CU;
+        x = BOARD_PADDING + R.c * CELL_UNIT,
+        y = BOARD_PADDING + R.r * CELL_UNIT,
+        w = R.w * CELL_UNIT,
+        h = R.h * CELL_UNIT;
       lit += `<rect class="croom" x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" rx="2"/>`;
     });
     // wait for the dice to land before showing where you can go
-    if (lit) lit = kqR0(game) < 780 ? '' : `<g class="kqlitg">${lit}</g>`;
+    if (lit) lit = lastRollKey(game) < 780 ? '' : `<g class="kqlitg">${lit}</g>`;
   }
   const here = pawnPos(game, me);
   let mine = '';
   if (here && here[0] === 'r') {
     const R = ROOMS[+here.slice(1)],
-      x = CPAD + R.c * CU,
-      y = CPAD + R.r * CU;
-    mine = `<rect x="${x + 1.2}" y="${y + 1.2}" width="${R.w * CU - 2.4}" height="${R.h * CU - 2.4}" rx="2" fill="none" stroke="${PCOL[me]}" stroke-width="1.6" stroke-dasharray="4 2.4" opacity=".95"/>`;
+      x = BOARD_PADDING + R.c * CELL_UNIT,
+      y = BOARD_PADDING + R.r * CELL_UNIT;
+    mine = `<rect x="${x + 1.2}" y="${y + 1.2}" width="${R.w * CELL_UNIT - 2.4}" height="${R.h * CELL_UNIT - 2.4}" rx="2" fill="none" stroke="${PLAYER_COLORS[me]}" stroke-width="1.6" stroke-dasharray="4 2.4" opacity=".95"/>`;
   }
-  return `<svg class="cb" id="clue-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${reach ? 'data-act="clue-tap"' : ''} role="img" aria-label="Game board">${markedPiece('art', kqArt(game))}${mine}${lit}${reach ? `<rect class="kqhit" x="0" y="0" width="${W}" height="${H}" fill="none" pointer-events="all"/>` : ''}</svg>`;
+  return `<svg class="cb" id="clue-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ${reach ? 'data-act="clue-tap"' : ''} role="img" aria-label="Game board">${markedPiece('art', clueArt(game))}${mine}${lit}${reach ? `<rect class="kqhit" x="0" y="0" width="${W}" height="${H}" fill="none" pointer-events="all"/>` : ''}</svg>`;
 }
 /* token spots in board units: pawns sit low in a room, weapons sit just under the name plaque */
 function clueTokens(game) {
   const owner = s => P.find(p => game.who && game.who[p] === s);
-  const goP = game.status === 'active' && !game.pending ? myPawn(game, game.turn) : null;
+  const goPlain = game.status === 'active' && !game.pending ? myPawn(game, game.turn) : null;
   return `<div class="ctoks">${Object.keys(game.tok)
     .map(s => {
       const o = owner(s),
         i = +s.slice(1);
-      return `<div class="cpw k${i}${o ? ' own' : ''}${o && game.chm ? ' chown' : ''}${s === goP ? ' go' : ''}${o && isOut(game, o) ? ' out' : ''}" id="ctk-${s}" style="--c:${SUS_COL[i]}${o ? ';--pc:' + PCOL[o] : ''}"><i>${markedPiece('tk-' + s, o ? (game.chm ? `<span class="chava">${CH.mini(o)}</span>` : ini(o)) : kqPawn(SUS_COL[i]))}</i></div>`;
+      return `<div class="cpw k${i}${o ? ' own' : ''}${o && game.chm ? ' chown' : ''}${s === goPlain ? ' go' : ''}${o && isOut(game, o) ? ' out' : ''}" id="ctk-${s}" style="--c:${SUS_COL[i]}${o ? ';--pc:' + PLAYER_COLORS[o] : ''}"><i>${markedPiece('tk-' + s, o ? (game.chm ? `<span class="chava">${CH.mini(o)}</span>` : initialHtml(o)) : cluePawn(SUS_COL[i]))}</i></div>`;
     })
     .join('')}${Object.keys(game.wpn || {})
-    .map(w => `<div class="cwp" id="ctk-${w}">${markedPiece('wp-' + w, wGlyph(+w.slice(1), game))}</div>`)
+    .map(w => `<div class="cwp" id="ctk-${w}">${markedPiece('wp-' + w, weaponGlyph(+w.slice(1), game))}</div>`)
     .join('')}</div>`;
 }
 /* walks and slides survive re-renders: each one remembers when it started */
-let KQ_WALK = {},
-  KQ_BUSY = 0,
-  KQ_ROLL = null;
-const KQ_ROLLSEEN = new Set();
+let clueWalk = {},
+  clueIsBusy = 0,
+  clueRoll = null;
+const clueRollsSeen = new Set();
 /* sound: every Clue action makes a sound, timed to its frame */
-let KQ_QT = 0;
-let KQ_ST = [];
-const kqFx = (k, o, at) => {
+let clueQuietTime = 0;
+let clueSoundTimers = [];
+const clueEffects = (k, o, at) => {
   if (at > 0) {
-    KQ_ST.push(
+    clueSoundTimers.push(
       setTimeout(() => {
         playEffect(k, o);
       }, at),
@@ -84,35 +87,35 @@ const kqFx = (k, o, at) => {
     playEffect(k, o);
   }
 };
-const kqBuzz = p => {
+const clueVibrate = p => {
   const userActivation = navigator.userActivation;
   if (userActivation && !userActivation.hasBeenActive) return;
   navigator.vibrate(p);
 };
-function kqDiceSnd(n) {
+function clueDiceSound(n) {
   [0, 95, 200, 320, 455, 600].forEach((d, i) =>
-    kqFx('clack', { pitch: 0.8 + ((i * 7) % 5) * 0.09, vol: 0.5 - i * 0.04 }, d),
+    clueEffects('clack', { pitch: 0.8 + ((i * 7) % 5) * 0.09, vol: 0.5 - i * 0.04 }, d),
   );
-  for (let i = 0; i < (n || 1); i++) kqFx('tok', { pitch: 0.9 + i * 0.12, vol: 0.9 }, 760 + i * 70);
-  KQ_ST.push(setTimeout(() => kqBuzz(24), 760));
+  for (let i = 0; i < (n || 1); i++) clueEffects('tok', { pitch: 0.9 + i * 0.12, vol: 0.9 }, 760 + i * 70);
+  clueSoundTimers.push(setTimeout(() => clueVibrate(24), 760));
 }
-function kqWalkSnd(n, dur, walk) {
+function clueWalkSound(n, dur, walk) {
   if (!walk) {
-    kqFx('whoosh', { vol: 0.22 });
-    kqFx('tok', { pitch: 0.8, vol: 0.5 }, Math.max(0, dur - 140));
+    clueEffects('whoosh', { vol: 0.22 });
+    clueEffects('tok', { pitch: 0.8, vol: 0.5 }, Math.max(0, dur - 140));
     return;
   }
   for (let i = 1; i <= n; i++) {
     const last = i === n;
-    kqFx(
+    clueEffects(
       last ? 'tok' : 'tick',
       last ? { pitch: 0.75, vol: 0.7 } : { pitch: 0.55 + (i % 2) * 0.07, vol: 0.6 },
       Math.round((i * dur) / n) - 20,
     );
   }
-  KQ_ST.push(setTimeout(() => kqBuzz(20), dur));
+  clueSoundTimers.push(setTimeout(() => clueVibrate(20), dur));
 }
-const KQ_ACT_SND = {
+const CLUE_ACTION_SOUNDS = {
   'clue-pickpawn': ['pop'],
   'clue-dealok': ['thwip', { vol: 0.7 }],
   'clue-show': ['thwip', { vol: 0.8 }],
@@ -140,9 +143,9 @@ const KQ_ACT_SND = {
   'clue-undo': ['tick', { pitch: 0.7 }],
   'clue-notes': ['tick'],
 };
-const KQ_STEP = 240;
+const CLUE_STEP = 240;
 function cluePlace(game, from, hold) {
-  const board = clueK();
+  const board = clueBoardScale();
   if (!board) return;
   const spots = clueSpots(game),
     time = performance.now();
@@ -163,11 +166,11 @@ function cluePlace(game, from, hold) {
     if (from && from[id]) {
       const pts = from[id],
         walk = pts.length > 1;
-      const dur = walk ? Math.min(4600, pts.length * KQ_STEP + 260) : 900;
-      w = KQ_WALK[id] = { pts, walk, dur, t0: time, key };
-      kqWalkSnd(pts.length, dur, walk);
-      KQ_BUSY = Math.max(KQ_BUSY, time + dur + 300);
-    } else if (KQ_WALK[id] && KQ_WALK[id].key === key && time - KQ_WALK[id].t0 < KQ_WALK[id].dur) w = KQ_WALK[id];
+      const dur = walk ? Math.min(4600, pts.length * CLUE_STEP + 260) : 900;
+      w = clueWalk[id] = { pts, walk, dur, t0: time, key };
+      clueWalkSound(pts.length, dur, walk);
+      clueIsBusy = Math.max(clueIsBusy, time + dur + 300);
+    } else if (clueWalk[id] && clueWalk[id].key === key && time - clueWalk[id].t0 < clueWalk[id].dur) w = clueWalk[id];
     if (!w || !element.animate) return;
     const fr = w.pts.map(p => T(p[0], p[1]));
     fr.push(to);
@@ -206,17 +209,17 @@ function clueFit(...args) {
 /* tumbling die: random faces while it rolls in, then it lands on the real number */
 const pipsHtml = n =>
   Array.from({ length: 9 }, (_, i) => `<i class="${(PIPS[n] || PIPS[1]).includes(i) ? 'on' : ''}"></i>`).join('');
-const kqFaces = game =>
+const clueFaces = game =>
   game && game.rd && game.rd.length
     ? game.rd
     : [game && game.roll && game.roll <= 6 ? game.roll : 5].concat(
         game && game.dice === 2 && !(game.rd && game.rd.length) ? [2] : [],
       );
-function kqTumble(...args) {
-  return throughSteps(kqTumble, plainKqTumble, args);
+function clueTumble(...args) {
+  return throughSteps(clueTumble, plainClueTumble, args);
 }
-function plainKqTumble(element) {
-  const roll = KQ_ROLL;
+function plainClueTumble(element) {
+  const roll = clueRoll;
   if (!roll) return;
   const el = performance.now() - roll.t0;
   if (el > 1450) return;
@@ -225,7 +228,7 @@ function plainKqTumble(element) {
   const F = roll.d && roll.d.length ? roll.d : [roll.n];
   const box = document.createElement('div');
   box.className = 'kq-roll' + (el > 1100 ? ' out' : '');
-  box.innerHTML = `<div class="kq-dice">${F.map((f, i) => `<span class="cdie kq-d" style="--t:-${Math.round(el) + i * 90}ms">${pipsHtml(el > 760 ? f : 1 + rnd(6))}</span>`).join('')}</div>${roll.by && roll.by !== me ? `<b class="kq-rcap" style="opacity:${el > 760 ? 1 : 0}">${esc(nameOf(roll.by))} rolled ${roll.n}</b>` : F.length > 1 ? `<b class="kq-rcap" style="opacity:${el > 760 ? 1 : 0}">${roll.n}</b>` : ''}`;
+  box.innerHTML = `<div class="kq-dice">${F.map((f, i) => `<span class="cdie kq-d" style="--t:-${Math.round(el) + i * 90}ms">${pipsHtml(el > 760 ? f : 1 + randomInt(6))}</span>`).join('')}</div>${roll.by && roll.by !== me ? `<b class="kq-rcap" style="opacity:${el > 760 ? 1 : 0}">${esc(nameOf(roll.by))} rolled ${roll.n}</b>` : F.length > 1 ? `<b class="kq-rcap" style="opacity:${el > 760 ? 1 : 0}">${roll.n}</b>` : ''}`;
   mid.appendChild(box);
   const ds = [...box.querySelectorAll('.kq-d')];
   let last = 0;
@@ -235,7 +238,7 @@ function plainKqTumble(element) {
     if (e < 760) {
       if (e - last > 80) {
         last = e;
-        ds.forEach(element => (element.innerHTML = pipsHtml(1 + rnd(6))));
+        ds.forEach(element => (element.innerHTML = pipsHtml(1 + randomInt(6))));
       }
       requestAnimationFrame(step);
     } else {
@@ -255,7 +258,7 @@ function plainCluePickRow(game, cat, sel, act, k) {
   return `<div class="cprow">${game.cats[cat]
     .map((n, i) => {
       const id = cat + i;
-      return `<button class="cpk2 kq${cat}${sel === id ? ' on' : ''}${k && k[id] ? ' dim kqseen' : ''}" data-act="${act}" data-cat="${cat}" data-c="${id}" aria-label="${esc(n)}${k && k[id] ? ', seen' : ''}">${k && k[id] ? '<em class="kqck" aria-hidden="true">✓</em>' : ''}<i${cat === 'r' ? ` style="--c:${kqFloor(ckind(game, i))[0]}"` : ''}>${cat === 'w' ? wGlyph(i, game) : cat === 's' ? ((game.theme || 'manor') === 'manor' && (window.GameArt || {})['cs_' + i] ? `<span class="kqps" style="--c:${SUS_COL[i]}"><img src="${GameArt['cs_' + i]}" alt="" draggable="false"></span>` : kqPawn(SUS_COL[i])) : (window.GameArt || {})['cr_' + ckind(game, i)] ? `<img class="kqrp" src="${GameArt['cr_' + ckind(game, i)]}" alt="" draggable="false">` : '<b>' + esc(n.charAt(0)) + '</b>'}</i><small>${esc(cat === 's' ? shortN(n) : n.replace(/ Room$/, ''))}</small></button>`;
+      return `<button class="cpk2 kq${cat}${sel === id ? ' on' : ''}${k && k[id] ? ' dim kqseen' : ''}" data-act="${act}" data-cat="${cat}" data-c="${id}" aria-label="${esc(n)}${k && k[id] ? ', seen' : ''}">${k && k[id] ? '<em class="kqck" aria-hidden="true">✓</em>' : ''}<i${cat === 'r' ? ` style="--c:${clueFloor(roomKindOf(game, i))[0]}"` : ''}>${cat === 'w' ? weaponGlyph(i, game) : cat === 's' ? ((game.theme || 'manor') === 'manor' && (window.GameArt || {})['cs_' + i] ? `<span class="kqps" style="--c:${SUS_COL[i]}"><img src="${GameArt['cs_' + i]}" alt="" draggable="false"></span>` : cluePawn(SUS_COL[i])) : (window.GameArt || {})['cr_' + roomKindOf(game, i)] ? `<img class="kqrp" src="${GameArt['cr_' + roomKindOf(game, i)]}" alt="" draggable="false">` : '<b>' + esc(n.charAt(0)) + '</b>'}</i><small>${esc(cat === 's' ? suspectShortName(n) : n.replace(/ Room$/, ''))}</small></button>`;
     })
     .join('')}</div>`;
 }
@@ -291,14 +294,14 @@ function cardArt(game, card) {
     if (ap) return `<svg viewBox="0 0 40 44" class="cart" preserveAspectRatio="xMidYMid slice">${ap}</svg>`;
     if ((game.theme || 'manor') === 'manor' && (window.GameArt || {})['cs_' + i])
       return `<span class="kq-sfr kq-simg" style="--c:${SUS_COL[i]}"><img src="${GameArt['cs_' + i]}" alt="" draggable="false"></span>`;
-    return `<span class="kq-sfr" style="--c:${SUS_COL[i]}">${kqPawn(SUS_COL[i])}</span>`;
+    return `<span class="kq-sfr" style="--c:${SUS_COL[i]}">${cluePawn(SUS_COL[i])}</span>`;
   }
-  if (t === 'w') return `<span class="kq-wfr">${wGlyph(i, game)}</span>`;
-  return kqRoomPic(game, i);
+  if (t === 'w') return `<span class="kq-wfr">${weaponGlyph(i, game)}</span>`;
+  return clueRoomPicture(game, i);
 }
 const cardHtml = (game, card, extra = '') => {
   const t = card[0],
     i = +card.slice(1);
-  const band = t === 's' ? SUS_COL[i] : t === 'w' ? '#8C939C' : kqFloor(ckind(game, i))[1];
+  const band = t === 's' ? SUS_COL[i] : t === 'w' ? '#8C939C' : clueFloor(roomKindOf(game, i))[1];
   return `<span class="ccard kqc ${t}${extra}" style="--band:${band}"><small>${CAT1[t]}</small><span class="cfr">${cardArt(game, card)}</span><b${cn(game, card).length > 11 ? ' class="lg"' : ''}>${cn(game, card)}</b></span>`;
 };

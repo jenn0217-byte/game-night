@@ -3,16 +3,16 @@
  * 2.5D renderer: orthographic iso view. World x/y = floor plane (tower footprint 0..3), z = up.
  * Visible sides are +x (right) and +y (left).
  */
-const TW3 = { CX: 0.8660254, SY: 0.5, LH: 0.6, HA: 1.47, HB: 0.482, HC: 0.288, L: [-0.36, 0.52, 0.78] };
-const TWV = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, room: null, roomKey: '', tex: null };
-const twRand = seed => {
+const TOWER_VIEW = { CX: 0.8660254, SY: 0.5, LH: 0.6, HA: 1.47, HB: 0.482, HC: 0.288, L: [-0.36, 0.52, 0.78] };
+const towerView = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, room: null, roomKey: '', tex: null };
+const towerRandom = seed => {
   let s = seed >>> 0 || 1;
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
     return s / 4294967296;
   };
 };
-const twHash = str => {
+const towerHash = str => {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
     h ^= str.charCodeAt(i);
@@ -20,19 +20,19 @@ const twHash = str => {
   }
   return h >>> 0;
 };
-const twEase = k => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-const twRnd = () => Math.random();
-const twVib = p => {
+const towerEase = k => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+const towerRandomFrom = () => Math.random();
+const towerVibrate = p => {
   navigator.vibrate(p);
 };
-const twRerender = () =>
+const redrawTowerLater = () =>
   setTimeout(() => {
     const g = cur();
     if (g && g.type === 'tower') render();
   }, 0);
-function twNext(tower, level, i) {
+function towerNext(tower, level, i) {
   const nt = tower.slice();
-  nt[level] = twAfter(nt[level], i);
+  nt[level] = towerAfter(nt[level], i);
   const tp = nt.length - 1;
   let slot;
   if (nt[tp] === '111') {
@@ -44,10 +44,10 @@ function twNext(tower, level, i) {
   }
   return { nt, slot };
 }
-function twBlk(level, i, seed) {
+function towerBlock(level, i, seed) {
   const even = level % 2 === 0,
-    z = level * TW3.LH + TW3.LH / 2,
-    random = twRand((seed ^ Math.imul(level + 1, 2654435761) ^ Math.imul(i + 1, 40503)) >>> 0);
+    z = level * TOWER_VIEW.LH + TOWER_VIEW.LH / 2,
+    random = towerRandom((seed ^ Math.imul(level + 1, 2654435761) ^ Math.imul(i + 1, 40503)) >>> 0);
   random();
   const j1 = (random() - 0.5) * 0.04,
     j2 = (random() - 0.5) * 0.12,
@@ -58,9 +58,9 @@ function twBlk(level, i, seed) {
     A: even ? [1, 0, 0] : [0, 1, 0],
     B: even ? [0, 1, 0] : [1, 0, 0],
     C: [0, 0, 1],
-    ha: TW3.HA,
-    hb: TW3.HB,
-    hc: TW3.HC,
+    ha: TOWER_VIEW.HA,
+    hb: TOWER_VIEW.HB,
+    hc: TOWER_VIEW.HC,
     rgb: [238 - 36 * t + warm, 214 - 54 * t + warm * 0.6, 172 - 66 * t],
     gv: (random() * 4) | 0,
     ev: (random() * 2) | 0,
@@ -68,8 +68,8 @@ function twBlk(level, i, seed) {
     i,
   };
 }
-function twTex() {
-  if (TWV.tex) return TWV.tex;
+function towerTexture() {
+  if (towerView.tex) return towerView.tex;
   const mk = (w, h, f) => {
     const canvas = document.createElement('canvas');
     canvas.width = w;
@@ -80,7 +80,7 @@ function twTex() {
   };
   const long = [0, 1, 2, 3].map(k =>
     mk(384, 72, (ctx, w, h) => {
-      const r = twRand(91 + k * 977);
+      const r = towerRandom(91 + k * 977);
       for (let n = 0; n < 38; n++) {
         const y0 = r() * h,
           a = 0.6 + r() * 2.6,
@@ -137,7 +137,7 @@ function twTex() {
   );
   const end = [0, 1].map(k =>
     mk(96, 58, (ctx, w, h) => {
-      const r = twRand(311 + k * 131);
+      const r = towerRandom(311 + k * 131);
       ctx.fillStyle = 'rgba(124,72,26,.16)';
       ctx.fillRect(0, 0, w, h);
       const ox = k ? w + 18 + r() * 20 : -18 - r() * 20,
@@ -164,10 +164,10 @@ function twTex() {
       }
     }),
   );
-  return (TWV.tex = { long, end });
+  return (towerView.tex = { long, end });
 }
 /* the room: wall, red sofa, plant, framed print, light hardwood. Cached per stage size; row A sits at the tower base. */
-function twRoom(width, height, dpr) {
+function towerRoom(width, height, dpr) {
   let ctx;
   const roomHeight = Math.round(height * 3),
     roomWidth = height * 2.2,
@@ -178,7 +178,7 @@ function twRoom(width, height, dpr) {
   if (!ctx) return { cv: canvas, A: roomWidth, RH: roomHeight };
   ctx.scale(dpr, dpr);
   const hz = roomWidth - height * 0.36,
-    r = twRand(7331);
+    r = towerRandom(7331);
   let gradient = ctx.createLinearGradient(0, 0, 0, hz);
   gradient.addColorStop(0, '#D9CBB8');
   gradient.addColorStop(0.55, '#E9DFD1');
@@ -216,7 +216,7 @@ function twRoom(width, height, dpr) {
     frameHeight = height * 0.25;
   for (let k = 0; k < 5; k++) {
     ctx.fillStyle = 'rgba(70,42,18,.055)';
-    rrect(ctx, fx + 2 - k, fy + 5 - k, frameWidth + 4 + k * 2, frameHeight + 5 + k * 2, 4 + k);
+    roundedRect(ctx, fx + 2 - k, fy + 5 - k, frameWidth + 4 + k * 2, frameHeight + 5 + k * 2, 4 + k);
     ctx.fill();
   }
   gradient = ctx.createLinearGradient(fx, fy, fx, fy + frameHeight);
@@ -371,7 +371,7 @@ function twRoom(width, height, dpr) {
   // a puffy piece of the sofa: round shading, a dark seam around it and a lit upper edge
   const puff = (x, y, w, h, rad, [lit, mid, deep, seam]) => {
     ctx.save();
-    rrect(ctx, x, y, w, h, rad);
+    roundedRect(ctx, x, y, w, h, rad);
     ctx.fillStyle = mid;
     ctx.fill();
     ctx.clip();
@@ -401,7 +401,7 @@ function twRoom(width, height, dpr) {
     ctx.restore();
     ctx.strokeStyle = seam;
     ctx.lineWidth = Math.max(1.5, height * 0.004);
-    rrect(ctx, x, y, w, h, rad);
+    roundedRect(ctx, x, y, w, h, rad);
     ctx.stroke();
     ctx.strokeStyle = 'rgba(255,205,190,.42)';
     ctx.lineWidth = Math.max(1, height * 0.003);
@@ -567,7 +567,14 @@ function twRoom(width, height, dpr) {
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = gradient;
-  rrect(ctx, px - potWidth * 1.08, potBottom - potHeight * 1.04, potWidth * 2.16, potHeight * 0.2, potHeight * 0.05);
+  roundedRect(
+    ctx,
+    px - potWidth * 1.08,
+    potBottom - potHeight * 1.04,
+    potWidth * 2.16,
+    potHeight * 0.2,
+    potHeight * 0.05,
+  );
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,222,196,.6)';
   ctx.lineWidth = Math.max(1, height * 0.003);
@@ -591,12 +598,12 @@ function twRoom(width, height, dpr) {
  * one wooden block (any orientation). Faces are parallelograms in an orthographic view, so the grain
  * maps on with an affine transform.
  */
-function twBox(ctx, dpr, prj, scale, block, options) {
+function towerBox(ctx, dpr, prj, scale, block, options) {
   options = options || {};
-  const { CX, SY, L } = TW3,
+  const { CX, SY, L } = TOWER_VIEW,
     p = block.p,
     pv = v => [(v[0] - v[1]) * CX * scale, ((v[0] + v[1]) * SY - v[2]) * scale],
-    tex = twTex(),
+    tex = towerTexture(),
     polys = options.polys || options.only ? [] : null;
   const F = [
     [block.A, block.ha, block.B, block.hb, block.C, block.hc, 0],

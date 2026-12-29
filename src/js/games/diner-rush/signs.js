@@ -1,6 +1,6 @@
 /* Diner Rush: the signs, the clock and the cards on top of the room */
 /* Diner Dash design and interface passes */
-const HUDT = {
+const HUD_THEME = {
   ink: '#2A2035',
   gold: '#FFD21F',
   chalk: '#2F3B36',
@@ -9,7 +9,7 @@ const HUDT = {
   red: '#E5322B',
   green: '#3DB65A',
 };
-const fmtT = left => Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+const formatClock = left => Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
 const star5 = (ctx, x, y, r, fill, stroke, lw) => {
   ctx.beginPath();
   for (let j = 0; j < 10; j++) {
@@ -29,7 +29,7 @@ const star5 = (ctx, x, y, r, fill, stroke, lw) => {
   }
 };
 /* where a queued job points, so the player sees her plan on the room itself */
-const qSpot = (state, layout, q) =>
+const queueSpot = (state, layout, q) =>
   q.k === 'tab'
     ? [layout.tab[q.i][0] - 9.5, layout.tab[q.i][1] - 21]
     : q.k === 'clip'
@@ -86,15 +86,15 @@ window.dinerGuestQueue = (ctx, state, layout) => {
   const server = state.fl[state.meI];
   if (!server) return;
   server.q.forEach((q, k) => {
-    const p = qSpot(state, layout, q);
+    const p = queueSpot(state, layout, q);
     if (!p) return;
     const r = k ? 2.1 : 2.5;
     ctx.fillStyle = 'rgba(0,0,0,.25)';
     ctx.beginPath();
     ctx.arc(p[0] + 0.3, p[1] + 0.5, r, 0, 7);
     ctx.fill();
-    ctx.fillStyle = k ? '#fff' : HUDT.gold;
-    ctx.strokeStyle = HUDT.ink;
+    ctx.fillStyle = k ? '#fff' : HUD_THEME.gold;
+    ctx.strokeStyle = HUD_THEME.ink;
     ctx.lineWidth = 0.45;
     ctx.beginPath();
     ctx.arc(p[0], p[1], r, 0, 7);
@@ -103,7 +103,7 @@ window.dinerGuestQueue = (ctx, state, layout) => {
     ctx.font = dnF(k ? 2.5 : 3, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = HUDT.ink;
+    ctx.fillStyle = HUD_THEME.ink;
     ctx.fillText(String(k + 1), p[0], p[1] + 0.15);
   });
 };
@@ -146,13 +146,13 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   /* tip jar + chalkboard */
   spr(ctx, 'dn_jar', px - 5.5, 15, 9.5);
   ctx.fillStyle = '#5A4634';
-  ctx.strokeStyle = HUDT.ink;
+  ctx.strokeStyle = HUD_THEME.ink;
   ctx.lineWidth = 0.5;
   ctx.beginPath();
   ctx.roundRect(px, 1.5, 29, 15, 1.8);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = HUDT.chalk;
+  ctx.fillStyle = HUD_THEME.chalk;
   ctx.beginPath();
   ctx.roundRect(px + 1.3, 2.8, 26.4, 12.4, 1.1);
   ctx.fill();
@@ -181,14 +181,22 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
         on = score >= g,
         pop =
           on && state.flash && state.goalHit === k + 1 ? Math.max(0, 1 - (performance.now() - state.flash) / 500) : 0;
-      star5(ctx, x, by, 1.9 + pop * 1.6, on ? HUDT.gold : '#56645C', on ? HUDT.ink : 'rgba(255,255,255,.35)', 0.3);
+      star5(
+        ctx,
+        x,
+        by,
+        1.9 + pop * 1.6,
+        on ? HUD_THEME.gold : '#56645C',
+        on ? HUD_THEME.ink : 'rgba(255,255,255,.35)',
+        0.3,
+      );
     });
     ctx.font = dnF(2.45, 900);
-    ctx.fillStyle = HUDT.mint;
+    ctx.fillStyle = HUD_THEME.mint;
     ctx.fillText(nx ? 'NEXT STAR ' + dinerWithCommas(nx) : 'ALL 3 STARS!', px + 14.5, 14);
   } else {
     ctx.font = dnF(2.5, 900);
-    ctx.fillStyle = HUDT.mint;
+    ctx.fillStyle = HUD_THEME.mint;
     ctx.fillText(dinerGoal(state), px + 14.5, 5.8);
     ctx.font = dnF(5, 900);
     ctx.fillStyle = '#FFE14A';
@@ -198,7 +206,7 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   {
     const n = state.stars == null ? 3 : state.stars;
     ctx.fillStyle = 'rgba(255,255,255,.92)';
-    ctx.strokeStyle = HUDT.ink;
+    ctx.strokeStyle = HUD_THEME.ink;
     ctx.lineWidth = 0.3;
     ctx.beginPath();
     ctx.roundRect(px - 0.6, 17, 29.4, 5.2, 2.6);
@@ -206,15 +214,15 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
     ctx.stroke();
     ctx.font = dnF(2.3, 900);
     ctx.textAlign = 'left';
-    ctx.fillStyle = HUDT.ink;
+    ctx.fillStyle = HUD_THEME.ink;
     ctx.fillText('WALK-OUTS', px + 1.2, 19.7);
     ctx.textAlign = 'center';
     for (let k = 0; k < 3; k++) {
       const x = px + 18.8 + k * 4.1,
         y = 19.6,
         lost = k < 3 - n;
-      ctx.fillStyle = lost ? HUDT.red : '#fff';
-      ctx.strokeStyle = HUDT.ink;
+      ctx.fillStyle = lost ? HUD_THEME.red : '#fff';
+      ctx.strokeStyle = HUD_THEME.ink;
       ctx.lineWidth = 0.4;
       ctx.beginPath();
       ctx.arc(x, y, 1.9, 0, 7);
@@ -238,17 +246,17 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   ctx.translate(8, 7.6);
   ctx.rotate(-0.06);
   ctx.fillStyle = '#FFF2A8';
-  ctx.strokeStyle = HUDT.ink;
+  ctx.strokeStyle = HUD_THEME.ink;
   ctx.lineWidth = 0.4;
   ctx.beginPath();
   ctx.roundRect(-5.6, -5.6, 11.2, 11.4, 0.8);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = HUDT.red;
+  ctx.fillStyle = HUD_THEME.red;
   ctx.beginPath();
   ctx.arc(0, -5.2, 0.9, 0, 7);
   ctx.fill();
-  ctx.fillStyle = HUDT.ink;
+  ctx.fillStyle = HUD_THEME.ink;
   ctx.font = dnF(2.35, 900);
   ctx.fillText('LEVEL', 0, -2.5);
   ctx.font = dnF(5, 900);
@@ -284,19 +292,19 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
     ctx.arc(0.4, 0.8, r + 0.6, 0, 7);
     ctx.fill();
     ctx.fillStyle = '#F7F3EA';
-    ctx.strokeStyle = HUDT.ink;
+    ctx.strokeStyle = HUD_THEME.ink;
     ctx.lineWidth = 0.6;
     ctx.beginPath();
     ctx.arc(0, 0, r + 0.6, 0, 7);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = hot ? HUDT.red : '#F3A93B';
+    ctx.fillStyle = hot ? HUD_THEME.red : '#F3A93B';
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, r - 0.5, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = HUDT.ink;
+    ctx.strokeStyle = HUD_THEME.ink;
     ctx.lineWidth = 0.35;
     for (let k = 0; k < 12; k++) {
       const a = (k * Math.PI) / 6;
@@ -305,7 +313,7 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
       ctx.lineTo(Math.cos(a) * (r - 1.2), Math.sin(a) * (r - 1.2));
       ctx.stroke();
     }
-    ctx.strokeStyle = HUDT.ink;
+    ctx.strokeStyle = HUD_THEME.ink;
     ctx.lineWidth = 0.7;
     ctx.lineCap = 'round';
     const ha = -Math.PI / 2 + fr * Math.PI * 2;
@@ -313,13 +321,13 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
     ctx.moveTo(0, 0);
     ctx.lineTo(Math.cos(ha) * (r - 1.6), Math.sin(ha) * (r - 1.6));
     ctx.stroke();
-    ctx.fillStyle = HUDT.ink;
+    ctx.fillStyle = HUD_THEME.ink;
     ctx.beginPath();
     ctx.arc(0, 0, 0.8, 0, 7);
     ctx.fill();
     ctx.restore();
     ctx.fillStyle = '#fff';
-    ctx.strokeStyle = HUDT.ink;
+    ctx.strokeStyle = HUD_THEME.ink;
     ctx.lineWidth = 0.4;
     ctx.beginPath();
     ctx.roundRect(cx - 6.4, cy + 8.2, 12.8, 5.4, 2.7);
@@ -328,8 +336,8 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
     ctx.font = dnF(3, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = hot ? HUDT.red : HUDT.ink;
-    ctx.fillText(left > 0 ? fmtT(left) : ((ctx.font = dnF(2.5, 900)), 'CLOSED'), cx, cy + 11);
+    ctx.fillStyle = hot ? HUD_THEME.red : HUD_THEME.ink;
+    ctx.fillText(left > 0 ? formatClock(left) : ((ctx.font = dnF(2.5, 900)), 'CLOSED'), cx, cy + 11);
   }
   /* the stop button lives in the bottom-left corner in both phone positions */
   {
@@ -362,7 +370,7 @@ const plaque = (ctx, s, x, y) => {
     plateWidths.set(s, w);
   }
   ctx.fillStyle = 'rgba(255,255,255,.96)';
-  ctx.strokeStyle = HUDT.ink;
+  ctx.strokeStyle = HUD_THEME.ink;
   ctx.lineWidth = 0.35;
   ctx.beginPath();
   ctx.roundRect(x - w / 2, y - 2.45, w, 4.9, 1.3);
@@ -370,14 +378,14 @@ const plaque = (ctx, s, x, y) => {
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = HUDT.ink;
+  ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText(s, x, y + 0.1);
 };
 window.dinerWallSigns = (ctx, state, L, t) => {
-  const floorY = L.K;
-  plaque(ctx, 'ORDERS', L.clip[0], floorY - 4.1);
-  plaque(ctx, 'PICK UP', (L.pass[0][0] + L.pass[2][0]) / 2, floorY - 4.1);
-  plaque(ctx, 'COFFEE', L.x1 - 6, floorY - 4.1);
+  const orderRailY = L.K;
+  plaque(ctx, 'ORDERS', L.clip[0], orderRailY - 4.1);
+  plaque(ctx, 'PICK UP', (L.pass[0][0] + L.pass[2][0]) / 2, orderRailY - 4.1);
+  plaque(ctx, 'COFFEE', L.x1 - 6, orderRailY - 4.1);
   plaque(ctx, 'DISHES', L.tub[0], L.tub[1] - 8.7);
   if (state.cfg && state.cfg.baby) plaque(ctx, 'HIGH CHAIRS', L.W * 0.255, 68.6);
   (state.rip || []).forEach(r => {
@@ -402,14 +410,14 @@ const panel = (ctx, x, y, w, h, r, fill) => {
   ctx.roundRect(x + 0.9, y + 1.6, w, h, r);
   ctx.fill();
   ctx.fillStyle = fill || '#FFF9EC';
-  ctx.strokeStyle = HUDT.ink;
+  ctx.strokeStyle = HUD_THEME.ink;
   ctx.lineWidth = 0.7;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fill();
   ctx.stroke();
 };
-const dnCard = (ctx, state, W, t, hint) => {
+const drawDinerCard = (ctx, state, W, t, hint) => {
   const settings = state.cfg || {},
     R = REST[settings.r || 0],
     nw = NEWS[settings.lv],
@@ -433,7 +441,7 @@ const dnCard = (ctx, state, W, t, hint) => {
   ctx.fillStyle = 'rgba(255,255,255,.14)';
   for (let x = x0; x < x0 + cardWidth; x += 6) ctx.fillRect(x, y0, 3, 12.5);
   ctx.restore();
-  ctx.strokeStyle = HUDT.ink;
+  ctx.strokeStyle = HUD_THEME.ink;
   ctx.lineWidth = 0.5;
   ctx.beginPath();
   ctx.moveTo(x0, y0 + 12.5);
@@ -443,11 +451,11 @@ const dnCard = (ctx, state, W, t, hint) => {
   ctx.fillStyle = '#fff';
   ctx.lineWidth = 0.9;
   ctx.strokeStyle = 'rgba(0,0,0,.35)';
-  const nm = R.name.toUpperCase() + (settings.co ? '  ·  TOGETHER' : '');
-  ctx.strokeText(nm, cx, y0 + 6.5);
-  ctx.fillText(nm, cx, y0 + 6.5);
+  const signName = R.name.toUpperCase() + (settings.co ? '  ·  TOGETHER' : '');
+  ctx.strokeText(signName, cx, y0 + 6.5);
+  ctx.fillText(signName, cx, y0 + 6.5);
   ctx.font = dnF(9.5, 900);
-  ctx.fillStyle = HUDT.ink;
+  ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText('LEVEL ' + ((settings.k || 0) + 1), cx, y0 + 22.5);
   if (settings.kind) {
     const s =
@@ -476,9 +484,17 @@ const dnCard = (ctx, state, W, t, hint) => {
     ctx.fill();
     ctx.stroke();
     for (let j = 0; j < 3; j++)
-      star5(ctx, x + (j - 1) * 5, gy + 4.2, 2.1, j <= k ? HUDT.gold : '#E6E0D0', j <= k ? HUDT.ink : null, 0.3);
+      star5(
+        ctx,
+        x + (j - 1) * 5,
+        gy + 4.2,
+        2.1,
+        j <= k ? HUD_THEME.gold : '#E6E0D0',
+        j <= k ? HUD_THEME.ink : null,
+        0.3,
+      );
     ctx.font = dnF(4.2, 900);
-    ctx.fillStyle = HUDT.ink;
+    ctx.fillStyle = HUD_THEME.ink;
     ctx.fillText(game.toLocaleString(), x, gy + 9.6);
   });
   if (nw) {
@@ -490,7 +506,7 @@ const dnCard = (ctx, state, W, t, hint) => {
     ctx.roundRect(x0 + 6, ny, cardWidth - 12, 12.5, 3);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = HUDT.red;
+    ctx.fillStyle = HUD_THEME.red;
     ctx.beginPath();
     ctx.roundRect(x0 + 9, ny - 1.8, 11, 4, 2);
     ctx.fill();
@@ -498,7 +514,7 @@ const dnCard = (ctx, state, W, t, hint) => {
     ctx.fillStyle = '#fff';
     ctx.fillText('NEW', x0 + 14.5, ny + 0.3);
     ctx.font = dnF(2.9, 900);
-    ctx.fillStyle = HUDT.ink;
+    ctx.fillStyle = HUD_THEME.ink;
     const lines = [];
     {
       const parts = nw.split(' ');
@@ -536,7 +552,7 @@ const dnCard = (ctx, state, W, t, hint) => {
   ctx.fillText(hint, 0, 0.1);
   ctx.restore();
 };
-const dnEnd = (ctx, state, W, t) => {
+const dinerEnd = (ctx, state, W, t) => {
   const settings = state.cfg,
     stars = starsOf(settings, state.score),
     cw = 110,
@@ -549,7 +565,7 @@ const dnEnd = (ctx, state, W, t) => {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = dnF(6.4, 900);
-  ctx.fillStyle = stars ? '#1F8A3B' : HUDT.red;
+  ctx.fillStyle = stars ? '#1F8A3B' : HUD_THEME.red;
   ctx.fillText(
     stars === 3
       ? state.left
@@ -564,13 +580,13 @@ const dnEnd = (ctx, state, W, t) => {
     y0 + 11,
   );
   for (let k = 0; k < 3; k++)
-    star5(ctx, W / 2 + (k - 1) * 15, y0 + 25, 6, k < stars ? HUDT.gold : '#E6E0D0', HUDT.ink, 0.5);
+    star5(ctx, W / 2 + (k - 1) * 15, y0 + 25, 6, k < stars ? HUD_THEME.gold : '#E6E0D0', HUD_THEME.ink, 0.5);
   ctx.font = dnF(4, 900);
-  ctx.fillStyle = HUDT.ink;
+  ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText(state.score.toLocaleString(), W / 2, y0 + 38.5);
 };
 /* menus */
-const UPICO = {
+const UPGRADE_ICONS = {
   shoes:
     '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l3 1c1 2 3 3 6 3 2 0 3 1 3 3v1H3z" fill="#4C8DF0" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 18h18" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   oven: '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><path d="M12 3c3 4 6 6 6 11a6 6 0 01-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-2 0-5 0-7z" fill="#FF8A1F" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -588,36 +604,36 @@ const levelFlag = n => {
   return `<span class="wk5f"><i>${ava(me)}</i>${n > 1 ? `<i>${ava(o)}</i>` : ''}</span>`;
 };
 const homeCard = () => {
-  const progress = dnProg(),
+  const progress = dinerProgress(),
     tot = m => Object.values((progress[m] || {}).s || {}).reduce((a, b) => a + b, 0),
     pill = n =>
       `<span style="background:#FFF5CC;border-radius:99px;padding:3px 9px;font-weight:900;font-size:.8rem;white-space:nowrap">★ ${n}</span>`;
   return `<div style="width:100%;margin:6px 0 4px">${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two waitresses, live', pill(tot('co') + ' / 180'))}</div><div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">Or a quick match</div><p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`;
 };
 const picker2 = mode => {
-  const progress = dnProg(),
+  const progress = dinerProgress(),
     M = progress[mode] || { u: 0, b: {} },
-    S_ = M.s || {},
-    levelIndex = Math.min(NLV - 1, M.u || 0),
+    savedStars = M.s || {},
+    levelIndex = Math.min(DINER_LEVELS - 1, M.u || 0),
     up = progress.up || {},
     coins = progress.coins || 0,
-    tot = Object.values(S_).reduce((a, b) => a + b, 0),
+    tot = Object.values(savedStars).reduce((a, b) => a + b, 0),
     cr = Math.floor(levelIndex / 10),
-    openR = DNUI.open == null ? cr : DNUI.open;
-  let h = `<h3 style="margin-bottom:2px">${mode === 'co' ? 'Play together' : 'Play on my own'}</h3><p style="margin:0 0 10px">${stars3(3)} <b>${tot}</b> of ${NLV * 3}${(progress.streak || 0) > 1 ? ` &nbsp;·&nbsp; 🔥 ${progress.streak} perfect in a row` : ''}</p>
+    openRestaurant = dinerUi.open == null ? cr : dinerUi.open;
+  let h = `<h3 style="margin-bottom:2px">${mode === 'co' ? 'Play together' : 'Play on my own'}</h3><p style="margin:0 0 10px">${stars3(3)} <b>${tot}</b> of ${DINER_LEVELS * 3}${(progress.streak || 0) > 1 ? ` &nbsp;·&nbsp; 🔥 ${progress.streak} perfect in a row` : ''}</p>
   <button class="btn arcplay" style="width:100%" data-act="diner-go" data-l="${levelIndex}"><svg width="11" height="12" viewBox="0 0 11 12" style="vertical-align:-1px;margin-right:6px" aria-hidden="true"><path d="M1 1.2v9.6c0 .7.8 1.1 1.4.7l7.3-4.8c.5-.3.5-1.1 0-1.4L2.4.5C1.8.1 1 .5 1 1.2z" fill="currentColor"/></svg>${levelIndex ? 'Continue' : 'Start'} &nbsp;·&nbsp; ${esc(REST[cr].name)} ${(levelIndex % 10) + 1}</button>${mode === 'co' ? '<p style="margin:8px 0 0"><small>The level starts when you are both in.</small></p>' : ''}`;
   REST.forEach((R, r) => {
     const unl = levelIndex >= r * 10,
-      rs = dinerRestaurantStars(S_, r),
-      isOpen = unl && r === openR,
+      rs = dinerRestaurantStars(savedStars, r),
+      isOpen = unl && r === openRestaurant,
       col = R.pat === 'diamond' ? R.cf : R.stripe || '#D7262E';
     h += `<div style="width:100%;border:2px solid ${unl ? '#2A2035' : '#D8D5DF'};border-radius:16px;margin-top:10px;overflow:hidden;background:#fff"><button ${unl ? '' : 'disabled'} data-act="diner-rest" data-r="${r}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:${unl ? col : '#F1EFF5'};color:${unl ? '#fff' : '#9A96A8'};padding:10px 12px;font:inherit;font-weight:900;text-align:left;cursor:${unl ? 'pointer' : 'default'}"><span style="flex:1">${r + 1}. ${esc(R.name)}</span><span style="background:rgba(255,255,255,${unl ? 0.92 : 0.6});color:#2A2035;border-radius:99px;padding:2px 9px;font-size:.8rem">${unl ? (rs === 36 ? '🏆 ' : '★ ') + rs + ' / 36' : '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Finish ' + esc(REST[r - 1].name)}</span>${unl ? `<span>${isOpen ? '▾' : '▸'}</span>` : ''}</button>`;
     if (isOpen) {
       h += `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:10px">`;
       for (let k = 0; k < 12; k++) {
         const n = dinerLevelNumber(r, k),
-          open = dinerIsOpen(S_, levelIndex, n),
-          st = S_[n] || 0,
+          open = dinerIsOpen(savedStars, levelIndex, n),
+          st = savedStars[n] || 0,
           cur = n === levelIndex && !st,
           sp =
             k === 11
@@ -639,7 +655,7 @@ const picker2 = mode => {
       cost = upCost(lv, k),
       full = lv >= mx,
       can = !full && coins >= cost;
-    h += `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;${i ? 'border-top:1px solid #E4E1EA;' : ''}text-align:left;background:#fff"><span style="font-size:1.3rem">${UPICO[k] || '⭐'}</span><span style="flex:1;min-width:0"><b>${nm}</b> <span style="letter-spacing:1px;color:#2A2035">${'●'.repeat(lv)}<span style="color:#D8D5DF">${'●'.repeat(mx - lv)}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${ds}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${can ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${nm} for ${cost} tips" style="border:2px solid ${can ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${can ? '#FFD400' : '#F6F5F9'};color:${can ? '#2A2035' : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;cursor:${can ? 'pointer' : 'default'}">${cost.toLocaleString()}</button>`}</div>`;
+    h += `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;${i ? 'border-top:1px solid #E4E1EA;' : ''}text-align:left;background:#fff"><span style="font-size:1.3rem">${UPGRADE_ICONS[k] || '⭐'}</span><span style="flex:1;min-width:0"><b>${nm}</b> <span style="letter-spacing:1px;color:#2A2035">${'●'.repeat(lv)}<span style="color:#D8D5DF">${'●'.repeat(mx - lv)}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${ds}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${can ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${nm} for ${cost} tips" style="border:2px solid ${can ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${can ? '#FFD400' : '#F6F5F9'};color:${can ? '#2A2035' : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;cursor:${can ? 'pointer' : 'default'}">${cost.toLocaleString()}</button>`}</div>`;
   });
   return h + `</div><button class="link" data-act="diner-back" style="margin-top:16px">Back</button>`;
 };
@@ -647,7 +663,7 @@ window.dinerMenu = { homeCard, picker: picker2 };
 
 /* result screen in the same style, with a bar to the next star */
 const resultCard2 = () => {
-  const result = DNUI.res,
+  const result = dinerUi.res,
     nx = dinerNextLevel(result.lv),
     open = nx != null && dinerOpen(result.mode, nx),
     need = result.st === 0 ? result.goal : result.st === 1 ? result.g2 : result.st === 2 ? result.expert : null,

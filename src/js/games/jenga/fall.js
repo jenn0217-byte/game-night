@@ -1,21 +1,21 @@
 /* Jenga: how the tower falls */
-function twCollapseInit(state, pulled) {
+function startTowerCollapse(state, pulled) {
   const tower = state.tower,
     count = tower.length,
-    topZ = Math.max(1, count * TW3.LH),
-    random = twRand(state.seed ^ 0x9e3779b9);
+    topZ = Math.max(1, count * TOWER_VIEW.LH),
+    random = towerRandom(state.seed ^ 0x9e3779b9);
   const a = (random() < 0.5 ? -Math.PI / 4 : (Math.PI * 3) / 4) + (random() - 0.5) * 0.9,
     dir = [Math.cos(a), Math.sin(a)];
   const fixN = pulled
-      ? Math.min(3, twFixN(count, pulled.lv))
+      ? Math.min(3, fixedTowerLevels(count, pulled.lv))
       : Math.max(count - 8, Math.min(Math.floor(count * 0.45), 3)),
-    zFix = fixN * TW3.LH;
+    zFix = fixN * TOWER_VIEW.LH;
   state.stub = zFix;
   const bodies = [];
   for (let level = 0; level < count; level++)
     for (let i = 0; i < 3; i++) {
       if (tower[level][i] !== '1') continue;
-      const b = twBlk(level, i, state.seed);
+      const b = towerBlock(level, i, state.seed);
       if (pulled && pulled.lv === level && pulled.i === i) {
         const d = (pulled.e || 0.6) * 3.05;
         b.p = [b.p[0] + b.A[0] * d, b.p[1] + b.A[1] * d, b.p[2]];
@@ -37,33 +37,33 @@ function twCollapseInit(state, pulled) {
     }
   state.bodies = bodies;
   state.simT = 0;
-  state.hm = new Float32Array(TWHM.N * TWHM.N);
-  for (const body of bodies) if (body.fixed) twHmPut(state, body);
+  state.hm = new Float32Array(TOWER_HEIGHT_MAP.N * TOWER_HEIGHT_MAP.N);
+  for (const body of bodies) if (body.fixed) raiseTowerHeightMap(state, body);
 }
-const TWHM = { N: 84, O: -9, C: 0.25 };
-function twExt(body) {
+const TOWER_HEIGHT_MAP = { N: 84, O: -9, C: 0.25 };
+function bodyExtent(body) {
   return [
     Math.abs(body.A[0]) * body.ha + Math.abs(body.B[0]) * body.hb + Math.abs(body.C[0]) * body.hc,
     Math.abs(body.A[1]) * body.ha + Math.abs(body.B[1]) * body.hb + Math.abs(body.C[1]) * body.hc,
     Math.abs(body.A[2]) * body.ha + Math.abs(body.B[2]) * body.hb + Math.abs(body.C[2]) * body.hc,
   ];
 }
-function twCells(body, e, f) {
-  const { N, O, C } = TWHM,
+function eachTowerCell(body, e, f) {
+  const { N, O, C } = TOWER_HEIGHT_MAP,
     x0 = Math.max(0, Math.floor((body.p[0] - e[0] * 0.85 - O) / C)),
     x1 = Math.min(N - 1, Math.floor((body.p[0] + e[0] * 0.85 - O) / C)),
     y0 = Math.max(0, Math.floor((body.p[1] - e[1] * 0.85 - O) / C)),
     y1 = Math.min(N - 1, Math.floor((body.p[1] + e[1] * 0.85 - O) / C));
   for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) f(x * N + y);
 }
-function twHmPut(state, body) {
-  const e = twExt(body),
+function raiseTowerHeightMap(state, body) {
+  const e = bodyExtent(body),
     top = body.p[2] + e[2];
-  twCells(body, e, k => {
+  eachTowerCell(body, e, k => {
     if (state.hm[k] < top) state.hm[k] = top;
   });
 }
-function twRot(v, width, th) {
+function rotateBody(v, width, th) {
   const c = Math.cos(th),
     s = Math.sin(th),
     d = width[0] * v[0] + width[1] * v[1] + width[2] * v[2],
@@ -74,7 +74,7 @@ function twRot(v, width, th) {
     v[2] * c + x[2] * s + width[2] * d * (1 - c),
   ];
 }
-function twSim(state, dt) {
+function stepTowerFall(state, dt) {
   let n = Math.ceil(dt * 60);
   const h = dt / Math.max(1, n);
   while (n-- > 0) {
@@ -88,14 +88,14 @@ function twSim(state, dt) {
       body.p[2] += body.v[2] * h;
       if (body.om > 0.01) {
         const th = body.om * h;
-        body.A = twRot(body.A, body.w, th);
-        body.B = twRot(body.B, body.w, th);
-        body.C = twRot(body.C, body.w, th);
+        body.A = rotateBody(body.A, body.w, th);
+        body.B = rotateBody(body.B, body.w, th);
+        body.C = rotateBody(body.C, body.w, th);
       }
-      const E = twExt(body),
+      const E = bodyExtent(body),
         ext = E[2];
       let fz = 0;
-      twCells(body, E, k => {
+      eachTowerCell(body, E, k => {
         if (state.hm[k] > fz) fz = state.hm[k];
       });
       fz = Math.min(fz, state.stub + 1.1);
@@ -105,7 +105,7 @@ function twSim(state, dt) {
         if (Math.hypot(body.v[0], body.v[1], body.v[2]) < 1.3 || body.hits > 90) {
           body.rest = true;
           body.p[2] = fz + ext;
-          twHmPut(state, body);
+          raiseTowerHeightMap(state, body);
           continue;
         }
         body.p[2] += fz - mz;
@@ -127,9 +127,9 @@ function twSim(state, dt) {
         if (distance > 1e-3) {
           const th = Math.asin(Math.min(1, distance)) * Math.min(1, h * 9),
             kk = [k[0] / distance, k[1] / distance, 0];
-          body.A = twRot(body.A, kk, th);
-          body.B = twRot(body.B, kk, th);
-          body.C = twRot(body.C, kk, th);
+          body.A = rotateBody(body.A, kk, th);
+          body.B = rotateBody(body.B, kk, th);
+          body.C = rotateBody(body.C, kk, th);
         }
       }
     }

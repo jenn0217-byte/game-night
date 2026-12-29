@@ -1,12 +1,12 @@
 /* ROCK PAPER SCISSORS (best of 5: first to 3; both pick in secret, then the characters throw) */
-const RPS_E0 = { r: '✊', p: '✋', s: '✌️' },
-  RPS_N = { r: 'Rock', p: 'Paper', s: 'Scissors' },
-  RPS_E = new Proxy(
+const RPS_EMOJI = { r: '✊', p: '✋', s: '✌️' },
+  RPS_NAMES = { r: 'Rock', p: 'Paper', s: 'Scissors' },
+  RPS_PICTURES = new Proxy(
     {},
     {
       get: (_, k) => {
         const u = (window.GameArt || {})['rps_' + { r: 'rock', p: 'paper', s: 'scissors' }[k]];
-        return u ? `<img src="${u}" alt="" draggable="false">` : RPS_E0[k];
+        return u ? `<img src="${u}" alt="" draggable="false">` : RPS_EMOJI[k];
       },
     },
   ),
@@ -57,7 +57,7 @@ G.rps = {
             ? CH.get(p).win || 'cheer'
             : CH.get(p).lose || 'pout';
     const fig = p =>
-      `<div class="rpsfig ${p === me ? 'me' : 'op'}">${CH.full(p, mood(p)).replace('<svg ', `<svg class="chm-${mood(p)}" `)}${show && last ? `<span class="rpshand${fresh ? ' shoot' : ''}">${RPS_E[pickOf(p)]}</span>` : ''}<b>${p === me ? 'You' : esc(nameOf(p))}</b></div>`;
+      `<div class="rpsfig ${p === me ? 'me' : 'op'}">${CH.full(p, mood(p)).replace('<svg ', `<svg class="chm-${mood(p)}" `)}${show && last ? `<span class="rpshand${fresh ? ' shoot' : ''}">${RPS_PICTURES[pickOf(p)]}</span>` : ''}<b>${p === me ? 'You' : esc(nameOf(p))}</b></div>`;
     let cap;
     if (game.status === 'done')
       cap =
@@ -69,25 +69,25 @@ G.rps = {
     const res =
       show && last
         ? last.w === 'tie'
-          ? `Tie! Both threw ${RPS_N[last.a]}`
-          : `${RPS_N[last.w === 'p1' ? last.a : last.b]} beats ${RPS_N[last.w === 'p1' ? last.b : last.a]}. ${last.w === me ? 'Point to you!' : esc(nameOf(last.w)) + ' gets the point'}`
+          ? `Tie! Both threw ${RPS_NAMES[last.a]}`
+          : `${RPS_NAMES[last.w === 'p1' ? last.a : last.b]} beats ${RPS_NAMES[last.w === 'p1' ? last.b : last.a]}. ${last.w === me ? 'Point to you!' : esc(nameOf(last.w)) + ' gets the point'}`
         : `Round ${game.rn || 1} · first to 3`;
     const pips = p =>
       `<span class="tpips ${p}">${[0, 1, 2].map(i => `<i class="${i < (score[p] || 0) ? 'on' : ''}"></i>`).join('')}</span>`;
     const btns =
       game.status === 'active'
         ? mine
-          ? `<div class="rpslock">Locked in: <b>${RPS_E[mine]} ${RPS_N[mine]}</b><span>${theirs ? 'Revealing…' : esc(nameOf(opp)) + ' hasn’t picked yet'}</span></div>`
-          : `<div class="rpsbtns">${['r', 'p', 's'].map(k => `<button class="rpsb" data-act="rps-pick" data-k="${k}"><span>${RPS_E[k]}</span><b>${RPS_N[k]}</b></button>`).join('')}</div>`
-        : `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="rps-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
+          ? `<div class="rpslock">Locked in: <b>${RPS_PICTURES[mine]} ${RPS_NAMES[mine]}</b><span>${theirs ? 'Revealing…' : esc(nameOf(opp)) + ' hasn’t picked yet'}</span></div>`
+          : `<div class="rpsbtns">${['r', 'p', 's'].map(k => `<button class="rpsb" data-act="rps-pick" data-k="${k}"><span>${RPS_PICTURES[k]}</span><b>${RPS_NAMES[k]}</b></button>`).join('')}</div>`
+        : `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="rps-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
     const theirState =
       game.status === 'active' ? `<span class="rpsst">${theirs ? '✓ picked' : 'thinking…'}</span>` : '';
     return `${head('Rock Paper Scissors')}<div class="tsc rpssc">
-      <div class="thud">${tttAv(me, 'You', '', game.status === 'active' && !mine, pips(me))}<div class="tmid">${cap}<small class="tnote">${res}</small></div>${tttAv(opp, nm(opp), '', game.status === 'active' && !theirs, pips(opp) + theirState)}</div>
+      <div class="thud">${ticTacToePlayerBadge(me, 'You', '', game.status === 'active' && !mine, pips(me))}<div class="tmid">${cap}<small class="tnote">${res}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && !theirs, pips(opp) + theirState)}</div>
       <div class="rpsstage">${fig(me)}<span class="rpsvs">VS</span>${fig(opp)}</div>${btns}</div>`;
   },
   after(game) {
-    wgRmToast(game);
+    showRematchToast(game);
     {
       const element = document.querySelector('#view .tsc.rpssc');
       if (element) {
@@ -124,7 +124,7 @@ G.rps = {
   async act(a, element, game) {
     if (a === 'rps-start' || a === 'rps-again') {
       if (game && a === 'rps-again') {
-        await wgRematch(game, () => this.start());
+        await startRematch(game, () => this.start());
         return;
       }
       return this.start();

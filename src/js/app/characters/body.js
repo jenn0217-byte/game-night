@@ -1,5 +1,5 @@
 /* body: a rounded little person. Soft vinyl shading, round mitten hands, short pill legs, rounded shoes */
-const TOP_N = [
+const TOP_NAMES = [
   'Tee',
   'Hoodie',
   'Striped',
@@ -17,7 +17,7 @@ const TOP_N = [
   'Princess gown',
   'Superhero',
 ];
-const SHOE_N = [
+const SHOE_NAMES = [
   'Sneakers',
   'High-tops',
   'Rain boots',
@@ -29,7 +29,7 @@ const SHOE_N = [
   'Gold sneakers',
   'Snow boots',
 ];
-const TFIX = { 11: '#FAFAF7', 13: '#2A2E3A' };
+const FIXED_TOP_COLORS = { 11: '#FAFAF7', 13: '#2A2E3A' };
 /* shoe styles: s = -1 left foot, 1 right foot */
 function shoeArt(parts, direction, build, floorY, shoe, shadeColor) {
   const fx = 100 + direction * 12 * build,
@@ -99,7 +99,7 @@ function shoeArt(parts, direction, build, floorY, shoe, shadeColor) {
       return dome(shadeColor, floorY - 6);
   }
 }
-const BOT_N = ['Pants', 'Shorts', 'Skirt'];
+const BOTTOM_NAMES = ['Pants', 'Shorts', 'Skirt'];
 const BT1 = 182;
 function torsoPath(sx, wx, shoulderY, hipY) {
   return `M${100 - sx} ${shoulderY + 20} Q${100 - sx} ${shoulderY} ${100 - sx + 20} ${shoulderY - 2} L${100 + sx - 20} ${shoulderY - 2} Q${100 + sx} ${shoulderY} ${100 + sx} ${shoulderY + 20} L${100 + wx} ${hipY - 9} Q${100 + wx} ${hipY + 1} ${100 + wx - 10} ${hipY + 1} L${100 - wx + 10} ${hipY + 1} Q${100 - wx} ${hipY + 1} ${100 - wx} ${hipY - 9}Z`;
@@ -107,10 +107,10 @@ function torsoPath(sx, wx, shoulderY, hipY) {
 function body(parts, mood) {
   const skin = SKIN[parts.skin],
     ac = parts.tcx || CLOTH[parts.tc],
-    c = TFIX[parts.top] || ac,
+    c = FIXED_TOP_COLORS[parts.top] || ac,
     sleeveColor = CLOTH[parts.tc2],
     darkColor = shade(c, -0.18),
-    pc = PANTS[parts.pc],
+    pendingChange = PANTS[parts.pc],
     build = parts.b,
     height = parts.h,
     shoe = CLOTH[parts.shoe];
@@ -120,10 +120,10 @@ function body(parts, mood) {
     sx = 40 * build,
     wx = 44 * build,
     dress = parts.top === 6 || parts.top === 14,
-    sk = GR('skin', skin),
+    sk = gradientFill('skin', skin),
     aw = 17 * build;
   const top = parts.top === 4 ? sleeveColor : c,
-    tg = GR('cloth', top);
+    tg = gradientFill('cloth', top);
   const arm = side => {
     const x0 = 100 + side * (sx - 9),
       y0 = shoulderY + 12;
@@ -185,7 +185,7 @@ function body(parts, mood) {
     deco = `<path d="M${100 - wx + 2} ${shoulderY + 34 * height} ${z}" stroke="${sleeveColor}" stroke-width="3" fill="none"/><path d="M100 ${shoulderY + 40 * height} l-9 16 h18Z" fill="#2DBE8C"/><circle cx="100" cy="${shoulderY + 38 * height}" r="2.6" fill="#FFC93C"/>`;
   }
   if (parts.top === 4)
-    deco = `<rect x="${100 - 23 * build}" y="${shoulderY + 24 * height}" width="${46 * build}" height="${hipY - shoulderY - 24 * height + 1}" rx="7" fill="${GR('cloth', c)}"/><path d="M${100 - 21 * build} ${shoulderY + 26 * height} L${100 - 27 * build} ${shoulderY} M${100 + 21 * build} ${shoulderY + 26 * height} L${100 + 27 * build} ${shoulderY}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="${100 - 15 * build}" cy="${shoulderY + 31 * height}" r="3" fill="#FFC93C"/><circle cx="${100 + 15 * build}" cy="${shoulderY + 31 * height}" r="3" fill="#FFC93C"/>`;
+    deco = `<rect x="${100 - 23 * build}" y="${shoulderY + 24 * height}" width="${46 * build}" height="${hipY - shoulderY - 24 * height + 1}" rx="7" fill="${gradientFill('cloth', c)}"/><path d="M${100 - 21 * build} ${shoulderY + 26 * height} L${100 - 27 * build} ${shoulderY} M${100 + 21 * build} ${shoulderY + 26 * height} L${100 + 27 * build} ${shoulderY}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="${100 - 15 * build}" cy="${shoulderY + 31 * height}" r="3" fill="#FFC93C"/><circle cx="${100 + 15 * build}" cy="${shoulderY + 31 * height}" r="3" fill="#FFC93C"/>`;
   if (parts.top === 5)
     deco = `<path d="M${100 - sx + 7} ${shoulderY + 6} L${100 - sx + 7} ${hipY - 6} M${100 + sx - 7} ${shoulderY + 6} L${100 + sx - 7} ${hipY - 6}" stroke="${sleeveColor}" stroke-width="4"/><text x="100" y="${shoulderY + 46 * height}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${26 * height}" fill="${sleeveColor}">${parts.num || 7}</text>`;
   if (parts.top === 6)
@@ -282,13 +282,13 @@ function body(parts, mood) {
     cape = `<path d="M${100 - sx + 6} ${shoulderY + 2} L${100 - sx - 20 * build} ${hipY + 42 * height} Q100 ${hipY + 50 * height} ${100 + sx + 20 * build} ${hipY + 42 * height} L${100 + sx - 6} ${shoulderY + 2}Z" fill="${sleeveColor}"/><path d="M${100 - sx + 6} ${shoulderY + 2} L${100 - sx - 20 * build} ${hipY + 42 * height} Q100 ${hipY + 50 * height} ${100 + sx + 20 * build} ${hipY + 42 * height}" stroke="${shade(sleeveColor, -0.25)}" stroke-width="2" fill="none"/>`;
     deco = `<circle cx="100" cy="${shoulderY + 30 * height}" r="${15 * build}" fill="#FFC93C"/>${spark(100, shoulderY + 30 * height, 11 * build, sleeveColor)}<rect x="${100 - wx + 2}" y="${hipY - 15 * height}" width="${2 * wx - 4}" height="${8 * height}" fill="#FFC93C"/><rect x="${100 - 6 * build}" y="${hipY - 16 * height}" width="${12 * build}" height="${10 * height}" rx="2" fill="${shade('#FFC93C', -0.2)}"/><path d="M${100 - sx + 6} ${shoulderY + 2} L${100 - sx + 14} ${shoulderY + 12} M${100 + sx - 6} ${shoulderY + 2} L${100 + sx - 14} ${shoulderY + 12}" stroke="${sleeveColor}" stroke-width="6" stroke-linecap="round"/>`;
   }
-  const sg = GR('shoe', shoe),
+  const sg = gradientFill('shoe', shoe),
     shoes = [-1, 1].map(s => shoeArt(parts, s, build, footY, shoe, sg)).join('');
   const leg = (x, fill, y0, y1) =>
     `<rect x="${x}" y="${y0}" width="${21 * build}" height="${y1 - y0}" rx="${9 * build}" fill="${fill}"/>`;
   let legs;
   const bot = dress ? 2 : parts.bot,
-    bottomColor = dress ? tg : GR('pants', pc);
+    bottomColor = dress ? tg : gradientFill('pants', pendingChange);
   const lx1 = 100 - 22 * build,
     lx2 = 100 + 1 * build;
   const hips = `<rect x="${100 - wx + 2}" y="${hipY - 12}" width="${2 * wx - 4}" height="${22 * height}" rx="${10 * build}" fill="${bottomColor}"/>`;
@@ -316,13 +316,13 @@ function body(parts, mood) {
  */
 function bust(p, mood) {
   const ac = p.tcx || CLOTH[p.tc],
-    c = TFIX[p.top] || ac,
+    c = FIXED_TOP_COLORS[p.top] || ac,
     top = p.top === 4 ? CLOTH[p.tc2] : c,
     skin = SKIN[p.skin],
     sx = 40;
-  const sh = `<path d="M${100 - sx - 22} 232 Q${100 - sx - 22} 190 ${100 - sx + 6} 186 L${100 + sx - 6} 186 Q${100 + sx + 22} 190 ${100 + sx + 22} 232Z" fill="${GR('cloth', top)}"/>`;
+  const sh = `<path d="M${100 - sx - 22} 232 Q${100 - sx - 22} 190 ${100 - sx + 6} 186 L${100 + sx - 6} 186 Q${100 + sx + 22} 190 ${100 + sx + 22} 232Z" fill="${gradientFill('cloth', top)}"/>`;
   const coll =
-    bColl(p, c, ac) ||
+    collarArt(p, c, ac) ||
     (p.top === 1
       ? `<path d="M72 188 Q100 206 128 188" stroke="${shade(c, -0.18)}" stroke-width="9" fill="none" stroke-linecap="round"/>`
       : p.top === 7
@@ -338,16 +338,16 @@ function bust(p, mood) {
     head(p, mood, 'front')
   );
 }
-const BUSTVB = '18 26 164 164',
-  HTOP = { 10: 14, 11: 0, 12: -14, 13: 2, 14: 18, 17: -4, 18: 4, 19: 10 };
-function bustVB(p) {
-  const y = HTOP[p.hat];
-  if (y == null) return BUSTVB;
+const BUST_VIEW = '18 26 164 164',
+  HAT_TOPS = { 10: 14, 11: 0, 12: -14, 13: 2, 14: 18, 17: -4, 18: 4, 19: 10 };
+function bustView(p) {
+  const y = HAT_TOPS[p.hat];
+  if (y == null) return BUST_VIEW;
   const z = 190 - y;
   return `${100 - z / 2} ${y} ${z} ${z}`;
 }
 
-function bColl(p, c, ac) {
+function collarArt(p, c, ac) {
   const t = p.top,
     sleeveColor = CLOTH[p.tc2];
   if (t === 13)
@@ -369,27 +369,27 @@ function bColl(p, c, ac) {
   return '';
 }
 function svgWrap(vb, inner, attrs) {
-  let body = GDEFS() + inner;
-  const h = GHASH(vb + body);
+  let body = gradientDefs() + inner;
+  const h = gradientHash(vb + body);
   body = body.split('GQZ_').join('g' + h.toString(36) + '_');
   attrs = attrs.replace('--chd:@', `--chd:-${((h % 9) * 0.61).toFixed(2)}s`);
   return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" ${attrs}>${body}</svg>`;
 }
 function svgFull(p, mood, pose) {
-  const s = svgFull2D(p, mood, pose);
+  const s = fullFigureSvg(p, mood, pose);
   try {
     return window.C3D ? C3D.swap(s, p, pose || mood, 'full') : s;
   } catch (_) {
     return s;
   }
 }
-function svgFull2D(p, mood, pose) {
-  GBEGIN();
+function fullFigureSvg(p, mood, pose) {
+  beginGradients();
   const bd = body(p, pose || mood);
   const pm = pose || mood,
     top = Math.min(
       pm === 'cheer' || pm === 'shocked' || pm === 'cry' ? -6 : 0,
-      HTOP[p.hat] == null ? 0 : HTOP[p.hat] - 4,
+      HAT_TOPS[p.hat] == null ? 0 : HAT_TOPS[p.hat] - 4,
     );
   const inner = `<g class="chall"><g class="chhd">${head(p, mood, 'back')}</g>${bd.svg}<g class="chhd">${head(p, mood, 'front')}</g></g>`;
   return svgWrap(
@@ -399,7 +399,7 @@ function svgFull2D(p, mood, pose) {
   );
 }
 function svgHead(p, mood, vb = '14 2 172 194') {
-  GBEGIN();
+  beginGradients();
   const inner = head(p, mood || '');
   return svgWrap(vb, inner, 'aria-hidden="true"');
 }
@@ -407,8 +407,8 @@ function svgHead(p, mood, vb = '14 2 172 194') {
  * game circles: the finished bust is drawn once into an image and reused (2 DOM nodes per avatar
  * instead of ~60, same picture)
  */
-const BIMG = new Map();
-function mfDedupe(s) {
+const bustPictures = new Map();
+function withoutDoubleAttributes(s) {
   const e = s.indexOf('>');
   if (e < 0) return s;
   const seen = new Set();
@@ -419,39 +419,39 @@ function mfDedupe(s) {
   });
   return h + s.slice(e);
 }
-function svgBustImg(p, mood) {
-  const s = mfDedupe(svgBust(p, mood)),
+function bustPictureSvg(p, mood) {
+  const s = withoutDoubleAttributes(svgBust(p, mood)),
     c3m = /\sdata-c3([kw])="([^"]+)"/.exec(s.slice(0, s.indexOf('>'))),
     c3k = c3m && c3m[2];
   /* a finished 3D picture goes in as it is: a picture inside a picture file can come out empty */
   const ready = /^<svg\b[^>]*\sdata-c3="1"[^>]*><image href="(data:image\/[^"]+)"/.exec(s);
-  let u = ready ? ready[1] : BIMG.get(s);
+  let u = ready ? ready[1] : bustPictures.get(s);
   if (!u) {
     try {
       u = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
     } catch (_) {
       u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
     }
-    if (BIMG.size > 400) BIMG.clear();
-    BIMG.set(s, u);
+    if (bustPictures.size > 400) bustPictures.clear();
+    bustPictures.set(s, u);
   }
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img"${c3k ? ` data-c3${c3m[1]}="${c3k}"` : ''}><image href="${u}" width="100" height="100"/></svg>`;
 }
 function svgBust(p, mood) {
-  const s = svgBust2D(p, mood);
+  const s = bustSvg(p, mood);
   try {
     return window.C3D ? C3D.swap(s, p, mood, 'bust') : s;
   } catch (_) {
     return s;
   }
 }
-function svgBust2D(p, mood) {
-  GBEGIN();
+function bustSvg(p, mood) {
+  beginGradients();
   const inner = bust(p, mood || '');
-  return svgWrap(bustVB(p), inner, `aria-hidden="true" data-ch="bust" style="--chd:@"`);
+  return svgWrap(bustView(p), inner, `aria-hidden="true" data-ch="bust" style="--chd:@"`);
 }
 
-const ADJ = {
+const SLIDER_LABELS = {
   es: ['Size', 'Smaller', 'Bigger'],
   ey: ['Up / down', 'Up', 'Down'],
   eg: ['Spacing', 'Closer', 'Farther'],
@@ -565,7 +565,7 @@ if (typeof document !== 'undefined') {
         opacity: 0.4;
       }
     }
-    /* Mii-style life (Nov 27 round 4): breathe, blink, head tilt; hop on a win, slump when sad. Only where a character is the point of the screen (maker, result card, splash, TV); game circles are still pictures. */
+    /* small signs of life: breathe, blink, head tilt; hop on a win, slump when sad. Only where a character is the point of the screen (maker, result card, splash, TV); game circles are still pictures. */
     @media (prefers-reduced-motion: no-preference) {
       :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-ch] .cheye {
         transform-box: fill-box;
@@ -702,19 +702,19 @@ const TABS = {
   hair: {
     n: 'Hair',
     parts: [
-      T('hb', 'Length and shape', HB_N, { hairOnly: 1 }),
-      T('hf', 'Bangs', HF_N, { hairOnly: 1 }),
-      { sw: 'hc', n: 'Color', cols: HAIRC },
+      T('hb', 'Length and shape', HAIR_BACK_NAMES, { hairOnly: 1 }),
+      T('hf', 'Bangs', HAIR_FRONT_NAMES, { hairOnly: 1 }),
+      { sw: 'hc', n: 'Color', cols: HAIR_COLORS },
       { sw: 'streak', n: 'Streak', cols: STREAK },
       { tog: [['flip', 'Flip part']] },
-      T('hacc', 'Hair accessory', HACC_N, { none: 0 }),
-      { sw: 'haccc', n: 'Accessory color', cols: ACC },
+      T('hacc', 'Hair accessory', HAIR_CLIP_NAMES, { none: 0 }),
+      { sw: 'haccc', n: 'Accessory color', cols: HAIR_CLIP_COLORS },
     ],
   },
   face: {
     n: 'Face',
     parts: [
-      T('face', 'Shape', FACE_N, { bald: 1 }),
+      T('face', 'Shape', FACE_NAMES, { bald: 1 }),
       { sw: 'skin', n: 'Skin', cols: SKIN },
       { sl: [['fw', 'Width', 0.88, 1.12, 0.01]] },
       {
@@ -725,15 +725,15 @@ const TABS = {
           ['dimp', 'Dimples'],
         ],
       },
-      { sw: 'blc', n: 'Blush color', cols: BLUSHC },
-      T('paint', 'Face paint', PAINT_N, { none: 0, zoomCheek: 1 }),
+      { sw: 'blc', n: 'Blush color', cols: BLUSH_COLORS },
+      T('paint', 'Face paint', PAINT_NAMES, { none: 0, zoomCheek: 1 }),
     ],
   },
   eyes: {
     n: 'Eyes',
     parts: [
-      T('eye', 'Style', EYE_N, { zoom: 1 }),
-      { sw: 'ec', n: 'Color', cols: EYEC },
+      T('eye', 'Style', EYE_NAMES, { zoom: 1 }),
+      { sw: 'ec', n: 'Color', cols: EYE_COLORS },
       { sw: 'shadow', n: 'Eyeshadow', cols: SHADOW },
       {
         sl: [
@@ -749,8 +749,8 @@ const TABS = {
   brows: {
     n: 'Brows',
     parts: [
-      T('brow', 'Style', BROW_N, { zoom: 1 }),
-      { sw: 'bc', n: 'Color', cols: [null, ...HAIRC], off: 1 },
+      T('brow', 'Style', BROW_NAMES, { zoom: 1 }),
+      { sw: 'bc', n: 'Color', cols: [null, ...HAIR_COLORS], off: 1 },
       {
         sl: [
           ['bs', 'Size', 0.7, 1.4, 0.01],
@@ -765,7 +765,7 @@ const TABS = {
   nose: {
     n: 'Nose',
     parts: [
-      T('nose', 'Style', NOSE_N, { zoom: 1, none: 3 }),
+      T('nose', 'Style', NOSE_NAMES, { zoom: 1, none: 3 }),
       {
         sl: [
           ['ns', 'Size', 0.7, 1.5, 0.01],
@@ -778,8 +778,8 @@ const TABS = {
   mouth: {
     n: 'Mouth',
     parts: [
-      T('mouth', 'Style', MOUTH_N, { zoom: 1 }),
-      { sw: 'lc', n: 'Lip color', cols: LIPC },
+      T('mouth', 'Style', MOUTH_NAMES, { zoom: 1 }),
+      { sw: 'lc', n: 'Lip color', cols: LIP_COLORS },
       {
         sl: [
           ['ms', 'Size', 0.7, 1.4, 0.01],
@@ -787,32 +787,32 @@ const TABS = {
           ['mw', 'Width', 0.7, 1.4, 0.01],
         ],
       },
-      T('fh', 'Facial hair', FH_N, { none: 0 }),
+      T('fh', 'Facial hair', FACIAL_HAIR_NAMES, { none: 0 }),
     ],
   },
   extras: {
     n: 'Glasses',
     parts: [
-      T('gl', 'Glasses', GL_N, { zoom: 1, none: 0 }),
-      { sw: 'gc', n: 'Frame color', cols: GLC },
+      T('gl', 'Glasses', GLASSES_NAMES, { zoom: 1, none: 0 }),
+      { sw: 'gc', n: 'Frame color', cols: GLASSES_COLORS },
       {
         sl: [
           ['gs', 'Size', 0.8, 1.25, 0.01],
           ['gy', 'Up / down', -6, 6, 1],
         ],
       },
-      T('ear', 'Earrings', EAR_N, { none: 0 }),
+      T('ear', 'Earrings', EARRING_NAMES, { none: 0 }),
     ],
   },
   outfit: {
     n: 'Outfit',
     parts: [
-      { chips: 'top', n: 'Top', opts: TOP_N },
+      { chips: 'top', n: 'Top', opts: TOP_NAMES },
       { sw: 'tc', n: 'Main color', cols: CLOTH },
       { sw: 'tc2', n: 'Second color', cols: CLOTH },
-      { chips: 'bot', n: 'Bottoms', opts: BOT_N },
+      { chips: 'bot', n: 'Bottoms', opts: BOTTOM_NAMES },
       { sw: 'pc', n: 'Bottoms color', cols: PANTS },
-      { chips: 'shs', n: 'Shoe style', opts: SHOE_N },
+      { chips: 'shs', n: 'Shoe style', opts: SHOE_NAMES },
       { sw: 'shoe', n: 'Shoe color', cols: CLOTH },
       {
         sl: [
@@ -822,7 +822,7 @@ const TABS = {
       },
     ],
   },
-  hat: { n: 'Hat', parts: [T('hat', 'Hat', HAT_N, { none: 0 }), { sw: 'hatc', n: 'Color', cols: CLOTH }] },
+  hat: { n: 'Hat', parts: [T('hat', 'Hat', HAT_NAMES, { none: 0 }), { sw: 'hatc', n: 'Color', cols: CLOTH }] },
   moods: {
     n: 'Moods',
     parts: [
@@ -835,7 +835,7 @@ const TABS = {
   },
 };
 
-function tileVB(part, preview) {
+function tileView(part, preview) {
   if (part.zoom) return `${100 - preview.eg - 28} ${70 + preview.ey} ${2 * preview.eg + 56} ${112}`;
   if (part.zoomCheek) return '60 110 100 70';
   if (part.k === 'hb') return '-4 -6 208 260';

@@ -6,11 +6,11 @@ function lifeRun(game, run, lifeCam) {
     box = document.getElementById('lp-wh'),
     ptr = document.getElementById('lp-ptr'),
     pill = document.getElementById('lp-pill');
-  const xsNow = [lifeCarXY(fromPlace)],
+  const xsNow = [lifeCarPosition(fromPlace)],
     xsI = [null];
   const s0 = fromPlace.pos == null ? (toPlace.path === 'career' ? 10 : 0) : fromPlace.pos + 1;
   for (let i = s0; i <= toPlace.pos; i++) {
-    xsNow.push(lifeXY(i));
+    xsNow.push(lifePosition(i));
     xsI.push(i);
   }
   if (fromPlace.pos == null && toPlace.path === 'career' && toPlace.pos === 9) {
@@ -32,7 +32,7 @@ function lifeRun(game, run, lifeCam) {
     .forEach(element => element.classList.toggle('on', element.classList.contains(mover)));
   const opponent = other(mover);
   {
-    const [ox, oy, oa] = lifeCarXY(game.pl[opponent]);
+    const [ox, oy, oa] = lifeCarPosition(game.pl[opponent]);
     lifeSetCar(opponent, ox, oy, oa);
   }
   if (pill && spin) {
@@ -47,7 +47,7 @@ function lifeRun(game, run, lifeCam) {
     lifeCam.init = 1;
     lifeSnap(lifeCam, x0, y0 + 18);
   } else lifeTarget(lifeCam, x0, y0 + 18);
-  const ev = toPlace.pos != null && LIFE_SP[toPlace.pos] ? LIFE_SP[toPlace.pos].t : '',
+  const ev = toPlace.pos != null && LIFE_SPACES[toPlace.pos] ? LIFE_SPACES[toPlace.pos].t : '',
     nNew = ev === 'T' ? 2 : ev === 'B' || ev === 'M' ? 1 : 0,
     nAll = Math.min(6, 1 + player.married + player.kids);
   const newPegs = () =>
@@ -80,7 +80,7 @@ function lifeRun(game, run, lifeCam) {
       }
       if (progress >= 1 && !run.hub) {
         run.hub = 1;
-        lgFx('hub');
+        lifeGolfSound('hub');
         (game.sx || []).forEach((x, k) =>
           setTimeout(() => {
             if (element.isConnected) lifeCall(element, x.t, x.c + ' hi');
@@ -89,7 +89,7 @@ function lifeRun(game, run, lifeCam) {
         const box = document.getElementById('lp-hub'),
           hc = document.getElementById('lp-hubc');
         if (box && hc) {
-          hc.setAttribute('fill', LIFE_WC[(game.spin || 1) - 1]);
+          hc.setAttribute('fill', LIFE_WHEEL_COLORS[(game.spin || 1) - 1]);
           box.setAttribute('fill', '#fff');
           box.setAttribute('font-size', '14');
           box.setAttribute('y', '5');
@@ -118,11 +118,15 @@ function lifeRun(game, run, lifeCam) {
       const at = Math.round(s);
       if (at > 0 && at < n && !fired[at]) {
         fired[at] = 1;
-        lgFx('step', { pitch: 1 + Math.min(at, 10) * 0.025 });
+        lifeGolfSound('step', { pitch: 1 + Math.min(at, 10) * 0.025 });
         const sq = xsI[at];
-        if (sq != null && LIFE_SP[sq] && LIFE_SP[sq].t === 'P' && player.career) {
-          lgFx('pay');
-          lifeCall(element, (mover === me ? 'You' : nm(mover)) + ' · PAY DAY +' + lifeMoney(player.career[1]), 'pay');
+        if (sq != null && LIFE_SPACES[sq] && LIFE_SPACES[sq].t === 'P' && player.career) {
+          lifeGolfSound('pay');
+          lifeCall(
+            element,
+            (mover === me ? 'You' : nameHtml(mover)) + ' · PAY DAY +' + lifeMoney(player.career[1]),
+            'pay',
+          );
         }
       }
     }
@@ -133,7 +137,7 @@ function lifeRun(game, run, lifeCam) {
       lifePlaceCars(game, true);
       if (!run.ld) {
         run.ld = 1;
-        lgFx('land');
+        lifeGolfSound('land');
       }
       const f = lifeFocus(game);
       let popped = false;
@@ -166,7 +170,7 @@ function lifeRun(game, run, lifeCam) {
         if (c) c.classList.add('show');
       };
       const hold =
-        toPlace.pos != null && LIFE_SP[toPlace.pos] && !(fromPlace.pos == null && toPlace.path === 'career')
+        toPlace.pos != null && LIFE_SPACES[toPlace.pos] && !(fromPlace.pos == null && toPlace.path === 'career')
           ? lifeEvent(element, game, mover, toPlace.pos, finish)
           : 0;
       if (hold) {
@@ -223,13 +227,13 @@ function lifeBreak(game) {
     `<tr class="${cls}"><th>${lab}</th>${P.map(p => `<td class="${p}">${f(game.pl[p])}</td>`).join('')}</tr>`;
   const fn = game.fin
     ? P.filter(p => game.fin[p])
-        .map(p => `<p class="lpfin ${p}">${p === me ? 'You' : nm(p)}: ${esc(game.fin[p])}</p>`)
+        .map(p => `<p class="lpfin ${p}">${p === me ? 'You' : nameHtml(p)}: ${esc(game.fin[p])}</p>`)
         .join('')
     : '';
   return (
     fn +
-    `<table class="lpbreak"><thead><tr><th></th>${P.map(p => `<th class="${p}">${p === me ? 'You' : nm(p)}</th>`).join('')}</tr></thead><tbody>
-    ${row('Cash', v => lifeK(v.cash))}${row('House sold', v => (v.house ? '+' + lifeK(v.house.sale) : '—'))}${row('Life tiles', v => `<span class="lptl">${(v.tiles || []).map(tile => `<i>${lifeMoney(tile)}</i>`).join('') || '—'}</span>`)}${row('', v => ((v.tiles || []).length ? '+' + lifeK((v.tiles || []).reduce((a, b) => a + b, 0)) : ''))}${row('Retired to', v => (v.home2 === 'estates' ? 'Estates' : v.home2 === 'acres' ? 'Acres' : '—'))}${row('Loans +25%', v => (v.loans ? '−' + lifeK(Math.round(v.loans * 1.25)) : '—'))}${row('Total', v => `<b>${lifeK(lifeNet(v))}</b>`, 'tot')}</tbody></table>`
+    `<table class="lpbreak"><thead><tr><th></th>${P.map(p => `<th class="${p}">${p === me ? 'You' : nameHtml(p)}</th>`).join('')}</tr></thead><tbody>
+    ${row('Cash', v => lifeShortMoney(v.cash))}${row('House sold', v => (v.house ? '+' + lifeShortMoney(v.house.sale) : '—'))}${row('Life tiles', v => `<span class="lptl">${(v.tiles || []).map(tile => `<i>${lifeMoney(tile)}</i>`).join('') || '—'}</span>`)}${row('', v => ((v.tiles || []).length ? '+' + lifeShortMoney((v.tiles || []).reduce((a, b) => a + b, 0)) : ''))}${row('Retired to', v => (v.home2 === 'estates' ? 'Estates' : v.home2 === 'acres' ? 'Acres' : '—'))}${row('Loans +25%', v => (v.loans ? '−' + lifeShortMoney(Math.round(v.loans * 1.25)) : '—'))}${row('Total', v => `<b>${lifeShortMoney(lifeNet(v))}</b>`, 'tot')}</tbody></table>`
   );
 }
 
@@ -311,17 +315,17 @@ function fitBoard(cfg) {
     element.style.marginInline = 'auto';
   }
 }
-let relayT = null;
-function vpKey(...args) {
-  return throughSteps(vpKey, plainVpKey, args);
+let relayoutTimer = null;
+function viewportKey(...args) {
+  return throughSteps(viewportKey, plainViewportKey, args);
 }
-function plainVpKey() {
+function plainViewportKey() {
   return innerWidth + 'x' + innerHeight + 'x' + Math.round(window.visualViewport ? visualViewport.height : innerHeight);
 }
 function relayout() {
-  clearTimeout(relayT);
-  relayT = setTimeout(() => {
-    if (route.screen === 'game' && !drag && vpKey() !== ui.vpKey) render();
+  clearTimeout(relayoutTimer);
+  relayoutTimer = setTimeout(() => {
+    if (route.screen === 'game' && !drag && viewportKey() !== ui.vpKey) render();
   }, 60);
 }
 window.addEventListener('resize', relayout);

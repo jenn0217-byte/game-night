@@ -3,20 +3,20 @@
 window.dinerRoomOf = level => (level >= 50 ? (level - 50) >> 1 : Math.floor(level / 10));
 window.dinerNumberInRoom = level => (level >= 50 ? 10 + ((level - 50) & 1) : level % 10);
 window.dinerLevelNumber = (r, k) => (k < 10 ? r * 10 + k : 50 + r * 2 + (k - 10));
-const dnTabN = n => {
+const dinerTabCount = n => {
   n = n >= 50 ? dinerRoomOf(n) * 10 + 9 : n;
   const r = Math.floor(n / 10),
     k = n % 10;
   if (r === 0) return k < 2 ? 4 : k < 4 ? 5 : k < 6 ? 6 : k < 8 ? 7 : 8;
   return k < 3 ? 6 : k < 6 ? 7 : 8;
 };
-const dnTS = (state, width) => {
+const dinerTableSize = (state, width) => {
   const tables = (state.cfg && state.cfg.tables) || 6;
   if (tables <= 6) return 1;
   const sp = (width - 17 - width * (state.cfg && state.cfg.ctr ? 0.42 : 0.375)) / 3;
   return Math.min(0.82, sp / 46);
 };
-const dnCap = (tables, i) =>
+const dinerSeatsAt = (tables, i) =>
   tables === 5
     ? i === 4
       ? 2
@@ -26,7 +26,7 @@ const dnCap = (tables, i) =>
       : tables >= 7
         ? [4, 2, 4, 2, 2, 4, 2, 4][i]
         : 4;
-const dnTabs = (state, width, cx, c4, ry) => {
+const dinerTabs = (state, width, cx, c4, ry) => {
   const tables = (state.cfg && state.cfg.tables) || 6;
   if (tables === 4)
     return [
@@ -58,7 +58,7 @@ const dnTabs = (state, width, cx, c4, ry) => {
       [columns[2], ry[1]],
       [columns[3], ry[1]],
     ].slice(0, tables);
-  if (state.cfg && state.cfg.ctr) dnCtrX(state, width).forEach(x => o.push([x, 50.5]));
+  if (state.cfg && state.cfg.ctr) dinerCounterX(state, width).forEach(x => o.push([x, 50.5]));
   return o;
 };
 window.dinerBigTables = state => state.tab.filter(T => !T.ctr && (T.cap || 4) >= 3).length;
@@ -78,11 +78,11 @@ window.dinerSize = (state, settings) => {
   if (random() < pb) return 3 + Math.floor(random() * (hi - 2));
   return lo <= 1 && random() < 0.35 ? 1 : 2;
 };
-const dnFits = (state, T) => {
+const dinerFits = (state, T) => {
   const g = state.L[state.sel];
   return !g || g.n <= (T.cap || 4);
 };
-const dnTooBig = (state, T, i, x, y) => {
+const dinerTooBig = (state, T, i, x, y) => {
   T.no = performance.now();
   playEffect('thunk', { vol: 0.34, pitch: 0.75 });
   setTimeout(() => {
@@ -96,7 +96,7 @@ const dnTooBig = (state, T, i, x, y) => {
     '#FF8A80',
   );
 };
-const dnTabDraw = (ctx, state, T, i, x, y, t) => {
+const dinerTabDraw = (ctx, state, T, i, x, y, t) => {
   const s = T.ctr ? state._cs || 1 : state._ts || 1;
   if (s === 1) return tableAt(ctx, state, T, i, x, y, t);
   ctx.save();
@@ -108,26 +108,26 @@ const dnTabDraw = (ctx, state, T, i, x, y, t) => {
 };
 
 /* the counter. Two stools, one diner each, between the line and the tables. Only the last levels have it. */
-const dnCS = (state, width) => {
-  const ts = dnTS(state, width),
+const dinerChairSize = (state, width) => {
+  const ts = dinerTableSize(state, width),
     r = width * 0.42 - 17 * ts - 0.5;
   return Math.max(0.4, Math.min(1, (r - width * 0.2) / 29));
 };
-const dnCtrX = (state, width) => {
-  const ts = dnTS(state, width),
-    cs = dnCS(state, width),
+const dinerCounterX = (state, width) => {
+  const ts = dinerTableSize(state, width),
+    cs = dinerChairSize(state, width),
     r = width * 0.42 - 17 * ts - 0.5,
     s2 = r - 7 * cs;
   return [s2 - 13 * cs, s2];
 };
-const dnStool = (ctx, state, T, i, x, y, t) => {
+const dinerStool = (ctx, state, T, i, x, y, t) => {
   const customer = T.c,
     n = customer ? customer.n : 0,
     ty = customer ? tyOf(customer) : null,
     mad = customer && customer.p < 2 && T.st !== 'eat';
   if (mad) x += Math.sin(t / 45) * 0.35;
   const first = state.tab[i - 1] && !state.tab[i - 1].ctr;
-  if (T.st === 'free' && state.sel >= 0 && dnFits(state, T)) {
+  if (T.st === 'free' && state.sel >= 0 && dinerFits(state, T)) {
     ctx.strokeStyle = 'rgba(255,210,31,' + (0.65 + 0.35 * Math.sin(t / 150)) + ')';
     ctx.lineWidth = 1.1;
     ctx.setLineDash([3, 1.8]);
@@ -209,7 +209,7 @@ const dnStool = (ctx, state, T, i, x, y, t) => {
     ctx.restore();
   }
   if (T.st !== 'order' && T.st !== 'dirty' && T.st !== 'check' && !(T.st === 'menu' && n))
-    numCard(ctx, px, my + 0.6, i + 1);
+    drawNumberCard(ctx, px, my + 0.6, i + 1);
   if (mad) {
     const ax = x + 7,
       ay = y - 24;
@@ -269,7 +269,7 @@ const dnStool = (ctx, state, T, i, x, y, t) => {
 };
 
 /* when each end-card star lands: the moment the counting score passes it */
-const dnStarAt = (state, k) => {
+const dinerStarAt = (state, k) => {
   const settings = state.cfg || {},
     th = [settings.goal, settings.g2, settings.expert][k],
     score = state.score || 1;
@@ -281,8 +281,8 @@ D.lay = function (state) {
   const geometry = geo(state),
     width = geometry.W,
     hasPicture = dinerHasRoomPicture(state),
-    K0 = hasPicture ? 33 : 30,
-    drop = K0 - 30,
+    counterTop = hasPicture ? 33 : 30,
+    drop = counterTop - 30,
     x0 = width * (hasPicture ? 0.325 : 0.31),
     x1 = width * (hasPicture ? 0.695 : 0.7),
     cx = [width * 0.405, width * 0.638, width * 0.871],
@@ -295,10 +295,10 @@ D.lay = function (state) {
     BG: hasPicture,
     x0,
     x1,
-    K: K0,
+    K: counterTop,
     A1: 41 + drop,
     A2: hasPicture ? 71 : 69.5,
-    tab: dnTabs(state, width, cx, c4, ry),
+    tab: dinerTabs(state, width, cx, c4, ry),
     line: (hasPicture ? [97, 44.5] : [96.5, 39]).reduce((a, b) =>
       Array.from({ length: 6 }, (_, k) => {
         const y = a + ((b - a) * k) / 5;
@@ -442,7 +442,7 @@ const heart = (ctx, hx, hy, on, s) => {
 /* tiny bitmap cache for things drawn many times a frame that look the same each time (hearts rows, table numbers) */
 const letterWidths = new Map();
 document.fonts?.addEventListener?.('loadingdone', () => letterWidths.clear());
-const bmDraw = (ctx, key, ox, oy, w, h, x, y, draw) => {
+const drawFromBitmap = (ctx, key, ox, oy, w, h, x, y, draw) => {
   const transform = ctx.getTransform(),
     q = Math.max(1, Math.round(Math.hypot(transform.a, transform.b) * 2) / 2),
     k = key + '@' + q;
@@ -464,16 +464,16 @@ const hearts = (c, x, y, p, s) => {
   s = s || 1;
   let n = 0;
   for (let k = 0; k < 5; k++) if (p > k + 0.05) n++;
-  bmDraw(c, 'h' + n + '_' + s, -7.8 * s - 0.4, -1.8 * s - 0.4, 15.6 * s + 0.8, 3.3 * s + 0.8, x, y, game => {
+  drawFromBitmap(c, 'h' + n + '_' + s, -7.8 * s - 0.4, -1.8 * s - 0.4, 15.6 * s + 0.8, 3.3 * s + 0.8, x, y, game => {
     for (let k = 0; k < 5; k++) heart(game, (k - 2) * 2.7 * s, 0, k < n, s);
   });
 };
-const numCard = (ctx, x, y, n) =>
-  bmDraw(ctx, 'n' + n, -4.2, -13, 8.4, 14.5, x, y, g => {
+const drawNumberCard = (ctx, x, y, n) =>
+  drawFromBitmap(ctx, 'n' + n, -4.2, -13, 8.4, 14.5, x, y, g => {
     g.scale(1.55, 1.55);
-    numCard0(g, 0, 0, n);
+    paintNumberCard(g, 0, 0, n);
   });
-const numCard0 = (ctx, x, y, n) => {
+const paintNumberCard = (ctx, x, y, n) => {
   ctx.strokeStyle = '#8E99A3';
   ctx.lineWidth = 0.7;
   ctx.beginPath();
@@ -500,21 +500,21 @@ const numCard0 = (ctx, x, y, n) => {
 };
 const room = (ctx, state, layout, t) => {
   const width = layout.W,
-    floorY = layout.K,
+    floorTop = layout.K,
     x0 = layout.x0,
     x1 = layout.x1;
   const theme = dinerRestaurant(state),
-    BG = dinerRoom(ctx, state, layout, width, floorY, t);
-  if (!BG) {
+    roomBackground = dinerRoom(ctx, state, layout, width, floorTop, t);
+  if (!roomBackground) {
     {
       const paint = ctx => {
         ctx.fillStyle = theme.floor || '#EBCB8E';
         ctx.fillRect(0, 0, width, 100);
         ctx.strokeStyle = theme.plank || 'rgba(150,100,40,.28)';
         ctx.lineWidth = 0.3;
-        if (theme.pat) dinerPattern(ctx, theme, width, floorY);
+        if (theme.pat) dinerPattern(ctx, theme, width, floorTop);
         else
-          for (let y = floorY - 12, r = 0; y < 100; y += 5.2, r++) {
+          for (let y = floorTop - 12, r = 0; y < 100; y += 5.2, r++) {
             ctx.beginPath();
             ctx.moveTo(0, y);
             ctx.lineTo(width, y);
@@ -528,13 +528,13 @@ const room = (ctx, state, layout, t) => {
           }
         /* back wall */
         ctx.fillStyle = theme.wall || '#F6EEDC';
-        ctx.fillRect(0, 0, width, floorY - 12);
+        ctx.fillRect(0, 0, width, floorTop - 12);
         ctx.fillStyle = theme.stripe || '#D7262E';
-        ctx.fillRect(0, floorY - 15.5, width, 2.2);
+        ctx.fillRect(0, floorTop - 15.5, width, 2.2);
         ctx.fillStyle = '#8E1219';
-        ctx.fillRect(0, floorY - 13.3, width, 1.3);
+        ctx.fillRect(0, floorTop - 13.3, width, 1.3);
         ctx.fillStyle = theme.tint || 'rgba(215,38,46,.10)';
-        for (let x = 0; x < width; x += 6) ctx.fillRect(x, 0, 3, floorY - 15.5);
+        for (let x = 0; x < width; x += 6) ctx.fillRect(x, 0, 3, floorTop - 15.5);
         /* door */
         {
           const dx = width * 0.135;
@@ -542,12 +542,12 @@ const room = (ctx, state, layout, t) => {
           ctx.strokeStyle = OL;
           ctx.lineWidth = 0.4;
           ctx.beginPath();
-          ctx.roundRect(dx - 10, 1.5, 20, floorY - 13.5, [4, 4, 0, 0]);
+          ctx.roundRect(dx - 10, 1.5, 20, floorTop - 13.5, [4, 4, 0, 0]);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#C8202B';
-          ctx.fillRect(dx - 8.5, 3, 8, floorY - 15);
-          ctx.fillRect(dx + 0.5, 3, 8, floorY - 15);
+          ctx.fillRect(dx - 8.5, 3, 8, floorTop - 15);
+          ctx.fillRect(dx + 0.5, 3, 8, floorTop - 15);
           ctx.fillStyle = '#BFE6F5';
           ctx.beginPath();
           ctx.roundRect(dx - 7.3, 4.2, 5.6, 6.5, 1);
@@ -561,39 +561,39 @@ const room = (ctx, state, layout, t) => {
         }
         /* floor light */
         {
-          let gradient = ctx.createLinearGradient(0, floorY - 12, 0, floorY + 4);
+          let gradient = ctx.createLinearGradient(0, floorTop - 12, 0, floorTop + 4);
           gradient.addColorStop(0, 'rgba(60,25,20,.26)');
           gradient.addColorStop(1, 'rgba(60,25,20,0)');
           ctx.fillStyle = gradient;
-          ctx.fillRect(0, floorY - 12, width, 16);
+          ctx.fillRect(0, floorTop - 12, width, 16);
           gradient = ctx.createRadialGradient(
             width / 2,
-            (floorY + 100) / 2,
+            (floorTop + 100) / 2,
             8,
             width / 2,
-            (floorY + 100) / 2,
+            (floorTop + 100) / 2,
             width * 0.55,
           );
           gradient.addColorStop(0, 'rgba(255,255,255,.26)');
           gradient.addColorStop(0.6, 'rgba(255,255,255,0)');
           gradient.addColorStop(1, 'rgba(60,25,20,.13)');
           ctx.fillStyle = gradient;
-          ctx.fillRect(0, floorY - 12, width, 112 - floorY);
+          ctx.fillRect(0, floorTop - 12, width, 112 - floorTop);
         }
         /* red carpet */
         {
           const dx = width * 0.135;
           ctx.fillStyle = '#E2B84E';
-          ctx.fillRect(dx - 13, floorY - 12, 26, 100);
+          ctx.fillRect(dx - 13, floorTop - 12, 26, 100);
           ctx.fillStyle = theme.carpet || '#C61F2A';
-          ctx.fillRect(dx - 12, floorY - 12, 24, 100);
+          ctx.fillRect(dx - 12, floorTop - 12, 24, 100);
           ctx.fillStyle = 'rgba(0,0,0,.10)';
-          for (let y = floorY - 12; y < 100; y += 8) ctx.fillRect(dx - 12, y, 24, 4);
+          for (let y = floorTop - 12; y < 100; y += 8) ctx.fillRect(dx - 12, y, 24, 4);
         }
         ctx.save();
         window.dinerDoorDrawing = 'st';
         try {
-          dinerDecor(ctx, state, layout, width, floorY, 0);
+          dinerDecor(ctx, state, layout, width, floorTop, 0);
         } finally {
           window.dinerDoorDrawing = 0;
           ctx.restore();
@@ -605,7 +605,7 @@ const room = (ctx, state, layout, t) => {
         chh = ctx.canvas.height,
         key = [
           width,
-          floorY,
+          floorTop,
           (state.cfg && state.cfg.r) || 0,
           state.sty || '',
           sc.toFixed(3),
@@ -648,25 +648,25 @@ const room = (ctx, state, layout, t) => {
     }
     window.dinerDoorDrawing = 'live';
     try {
-      dinerDecor(ctx, state, layout, width, floorY, t);
+      dinerDecor(ctx, state, layout, width, floorTop, t);
     } finally {
       window.dinerDoorDrawing = 0;
     }
-    spr(ctx, 'df_jukebox', width * 0.265, floorY - 9, 11);
+    spr(ctx, 'df_jukebox', width * 0.265, floorTop - 9, 11);
     /* kitchen pass-through window */
     ctx.fillStyle = '#6B7680';
     ctx.strokeStyle = OL;
     ctx.lineWidth = 0.4;
     ctx.beginPath();
-    ctx.roundRect(x0 + 2, 1.5, x1 - x0 - 4, floorY - 14, 1.5);
+    ctx.roundRect(x0 + 2, 1.5, x1 - x0 - 4, floorTop - 14, 1.5);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#B8C2CA';
-    ctx.fillRect(x0 + 3, 2.5, x1 - x0 - 6, floorY - 16);
-    spr(ctx, 'df_oven', x0 + 12, floorY - 12.2, 9);
-    spr(ctx, 'df_griddle', x0 + 25, floorY - 12.4, 11);
-    spr(ctx, 'df_fryer', x1 - 24, floorY - 12.2, 8);
-    spr(ctx, 'df_fridge', x1 - 10, floorY - 12.2, 8);
+    ctx.fillRect(x0 + 3, 2.5, x1 - x0 - 6, floorTop - 16);
+    spr(ctx, 'df_oven', x0 + 12, floorTop - 12.2, 9);
+    spr(ctx, 'df_griddle', x0 + 25, floorTop - 12.4, 11);
+    spr(ctx, 'df_fryer', x1 - 24, floorTop - 12.2, 8);
+    spr(ctx, 'df_fridge', x1 - 10, floorTop - 12.2, 8);
     {
       const cx = layout.chef[0] + Math.sin(t / 1100) * 8,
         ci = im(DNP.chef2(t) || DNP.chef());
@@ -676,39 +676,45 @@ const room = (ctx, state, layout, t) => {
           vh = h * 0.6;
         ctx.save();
         ctx.beginPath();
-        ctx.rect(cx - w / 2, floorY - 12.5 - vh, w, vh);
+        ctx.rect(cx - w / 2, floorTop - 12.5 - vh, w, vh);
         ctx.clip();
-        ctx.drawImage(ci, cx - w / 2, floorY - 12.5 - vh * (DNP.chef2(t) ? 1.22 : 1) + Math.sin(t / 300) * 0.25, w, h);
+        ctx.drawImage(
+          ci,
+          cx - w / 2,
+          floorTop - 12.5 - vh * (DNP.chef2(t) ? 1.22 : 1) + Math.sin(t / 300) * 0.25,
+          w,
+          h,
+        );
         ctx.restore();
       }
     }
     /* counter */
     ctx.fillStyle = 'rgba(60,30,0,.22)';
-    ctx.fillRect(x0 - 1, floorY + 0.3, x1 - x0 + 3, 2);
+    ctx.fillRect(x0 - 1, floorTop + 0.3, x1 - x0 + 3, 2);
     ctx.fillStyle = theme.cf || '#B51C24';
     ctx.strokeStyle = OL;
     ctx.lineWidth = 0.45;
     ctx.beginPath();
-    ctx.roundRect(x0, floorY - 8.5, x1 - x0, 8.7, [0, 0, 1.5, 1.5]);
+    ctx.roundRect(x0, floorTop - 8.5, x1 - x0, 8.7, [0, 0, 1.5, 1.5]);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = theme.cs || '#E0343C';
-    for (let x = x0 + 1.6; x < x1 - 2; x += 4.2) ctx.fillRect(x, floorY - 7.4, 2.6, 6.6);
+    for (let x = x0 + 1.6; x < x1 - 2; x += 4.2) ctx.fillRect(x, floorTop - 7.4, 2.6, 6.6);
     ctx.fillStyle = '#FBF4E4';
     ctx.beginPath();
-    ctx.roundRect(x0 - 1.5, floorY - 14.5, x1 - x0 + 3, 6.4, 1.4);
+    ctx.roundRect(x0 - 1.5, floorTop - 14.5, x1 - x0 + 3, 6.4, 1.4);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#DCCFB2';
-    ctx.fillRect(x0 - 1, floorY - 9.5, x1 - x0 + 2, 1);
+    ctx.fillRect(x0 - 1, floorTop - 9.5, x1 - x0 + 2, 1);
   }
   if (!(state.drinkCd > 0) && !state.flo.drink) {
     ctx.fillStyle = 'rgba(255,210,31,' + (0.45 + 0.3 * Math.sin(t / 200)) + ')';
     ctx.beginPath();
-    ctx.ellipse(x1 - 6, floorY - 15, 5.6, 6.4, 0, 0, 7);
+    ctx.ellipse(x1 - 6, floorTop - 15, 5.6, 6.4, 0, 0, 7);
     ctx.fill();
   }
-  spr(ctx, 'df_coffee', x1 - 6.5, floorY - 10.6, 8.4);
+  spr(ctx, 'df_coffee', x1 - 6.5, floorTop - 10.6, 8.4);
   /* ticket wheel */
   {
     const wx = layout.clip[0],
@@ -892,7 +898,7 @@ const tableAt = (ctx, state, T, i, x, y, t) => {
       DNP.tot +
       (T.st === 'eat' ? '|e' + (Math.floor(performance.now() / 420) % 2) : '');
     let bad = 0;
-    bmDraw(ctx, key, -27, -37, 54, 46, x, y, game => {
+    drawFromBitmap(ctx, key, -27, -37, 54, 46, x, y, game => {
       window.dinerPictureMissing = 0;
       tableAt0(game, state, T, i, 0, 0, t);
       bad = window.dinerPictureMissing;
@@ -903,7 +909,7 @@ const tableAt = (ctx, state, T, i, x, y, t) => {
   return tableAt0(ctx, state, T, i, x, y, t);
 };
 const tableAt0 = (ctx, state, T, i, x, y, t) => {
-  if (T.ctr) return dnStool(ctx, state, T, i, x, y, t);
+  if (T.ctr) return dinerStool(ctx, state, T, i, x, y, t);
   const customer = T.c,
     n = customer ? customer.n : 0,
     ty = customer ? tyOf(customer) : null,
@@ -920,7 +926,7 @@ const tableAt0 = (ctx, state, T, i, x, y, t) => {
   ctx.beginPath();
   ctx.ellipse(x, y - 0.5, 20, 3.2, 0, 0, 7);
   ctx.fill();
-  if (T.st === 'free' && state.sel >= 0 && dnFits(state, T)) {
+  if (T.st === 'free' && state.sel >= 0 && dinerFits(state, T)) {
     ctx.strokeStyle = 'rgba(255,210,31,' + (0.65 + 0.35 * Math.sin(t / 150)) + ')';
     ctx.lineWidth = 1.1;
     ctx.setLineDash([3, 1.8]);
@@ -1019,7 +1025,7 @@ const tableAt0 = (ctx, state, T, i, x, y, t) => {
       ctx.restore();
     });
   }
-  if (T.st !== 'order') numCard(ctx, x, my + 1.2, i + 1);
+  if (T.st !== 'order') drawNumberCard(ctx, x, my + 1.2, i + 1);
   if (mad) {
     const ax = x + 13,
       ay = y - 24 - (n > 2 ? 7 : 0);

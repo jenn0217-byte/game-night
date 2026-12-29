@@ -5,7 +5,7 @@
 /* Rhythm Rock / Arrow Dance: Play always reachable. The song list scrolls by itself. */
 (function () {
   const root = document.documentElement;
-  function rkFit() {
+  function fitRankings() {
     const element = document.querySelector('#view .tsc.arcsc'),
       card = element && element.querySelector('.arccard');
     root.classList.remove('rk-tight', 'rk-tight2', 'rk-tight3');
@@ -77,12 +77,12 @@
     const after = T.after;
     T.after = function () {
       const r = after ? after.apply(this, arguments) : undefined;
-      attempt(() => rkFit());
+      attempt(() => fitRankings());
       setTimeout(() => {
-        rkFit();
+        fitRankings();
       }, 300);
       setTimeout(() => {
-        rkFit();
+        fitRankings();
       }, 1200);
       return r;
     };
@@ -91,7 +91,7 @@
   const re = () => {
     clearTimeout(rt);
     rt = setTimeout(() => {
-      rkFit();
+      fitRankings();
     }, 120);
   };
   addEventListener('resize', re);
@@ -278,7 +278,7 @@ document.addEventListener('click', event => {
 function holiday() {
   let m = Saved.get('gn-hol') || 'auto';
   if (m === 'off') return null;
-  if (typeof HOL !== 'undefined' && HOL[m]) return m;
+  if (typeof HOLIDAYS !== 'undefined' && HOLIDAYS[m]) return m;
   const date = new Date(),
     mo = date.getMonth() + 1,
     da = date.getDate();
@@ -291,7 +291,7 @@ function holiday() {
   if (mo === 7 && da === 4) return 'jul';
   return null;
 }
-const HOL = {
+const HOLIDAYS = {
   xmas: ['🎄 Merry Christmas', '❄', 'hol-xmas'],
   ny: ['🎉 Happy New Year', '✨', 'hol-ny'],
   val: ['💘 Happy Valentine’s Day', '❤', 'hol-val'],
@@ -300,18 +300,18 @@ const HOL = {
   stp: ['☘️ Happy St. Patrick’s Day', '☘', 'hol-stp'],
   jul: ['🎆 Happy Fourth of July', '✦', 'hol-jul'],
 };
-function holApply(...args) {
-  return throughSteps(holApply, plainHolApply, args);
+function applyHoliday(...args) {
+  return throughSteps(applyHoliday, plainApplyHoliday, args);
 }
-function plainHolApply() {
+function plainApplyHoliday() {
   const h = holiday();
-  document.documentElement.classList.remove(...Object.values(HOL).map(x => x[2]));
+  document.documentElement.classList.remove(...Object.values(HOLIDAYS).map(x => x[2]));
   let element = document.getElementById('holfx');
   if (!h) {
     if (element) element.remove();
     return;
   }
-  document.documentElement.classList.add(HOL[h][2]);
+  document.documentElement.classList.add(HOLIDAYS[h][2]);
   if (!element) {
     element = document.createElement('div');
     element.id = 'holfx';
@@ -323,7 +323,7 @@ function plainHolApply() {
     element.innerHTML = Array.from(
       { length: 14 },
       (_, i) =>
-        `<i style="left:${(i * 71) % 100}%;animation-delay:${-(i * 1.7) % 12}s;animation-duration:${9 + (i % 5) * 2}s;font-size:${12 + (i % 4) * 5}px">${HOL[h][1]}</i>`,
+        `<i style="left:${(i * 71) % 100}%;animation-delay:${-(i * 1.7) % 12}s;animation-duration:${9 + (i % 5) * 2}s;font-size:${12 + (i % 4) * 5}px">${HOLIDAYS[h][1]}</i>`,
     ).join('');
   }
   element.hidden = !(route.screen === 'home' && (typeof homeTab === 'undefined' || homeTab === 'play') && !ui.prof);
@@ -386,10 +386,10 @@ function splashOn() {
 /* slide between screens, swipe from the left edge to go back */
 
 /* frame + motion pass */
-function navSnap(...args) {
-  return throughSteps(navSnap, plainNavSnap, args);
+function snapshotPage(...args) {
+  return throughSteps(snapshotPage, plainSnapshotPage, args);
 }
-function plainNavSnap() {
+function plainSnapshotPage() {
   const view = document.getElementById('view');
   if (!view || LESS_MOTION || !view.firstElementChild) return null;
   const rect = view.getBoundingClientRect(),
@@ -473,10 +473,10 @@ function fillColorOf(el) {
   }
   return null;
 }
-function gbarTint(...args) {
-  return throughSteps(gbarTint, plainGbarTint, args);
+function tintTopBar(...args) {
+  return throughSteps(tintTopBar, plainTintTopBar, args);
 }
-function plainGbarTint() {
+function plainTintTopBar() {
   const meta = document.querySelector('meta[name=theme-color]');
   const set = c => {
     if (meta) meta.setAttribute('content', c);
@@ -490,7 +490,7 @@ function plainGbarTint() {
   }
   let col;
   {
-    const colorsNow = gbarTint.colorsNow,
+    const colorsNow = tintTopBar.colorsNow,
       sibling = bar.nextElementSibling,
       dk = document.documentElement.classList.contains('dark'),
       cl = sibling ? String(sibling.getAttribute('class') || '') : '';
@@ -513,7 +513,7 @@ function plainGbarTint() {
       )
         nx = nx.nextElementSibling;
       col = nx && fillColorOf(nx);
-      gbarTint.colorsNow = col ? { bar: bar, n0: sibling, cl: cl, dk: dk, id: route.id, col: col } : null;
+      tintTopBar.colorsNow = col ? { bar: bar, n0: sibling, cl: cl, dk: dk, id: route.id, col: col } : null;
     }
   }
   if (!col || /255, 255, 255\)|#fff\b|#ffffff/i.test(col)) {
@@ -534,7 +534,7 @@ function plainGbarTint() {
   document.documentElement.classList.add('gtinted');
   set(col);
 }
-function navSlide(dir) {
+function slidePage(dir) {
   const view = document.getElementById('view');
   const zoomFrom = ui.zoomFrom;
   ui.zoomFrom = null;
@@ -549,8 +549,8 @@ function navSlide(dir) {
     view.style.setProperty('--zy', Math.round(zoomFrom.y - rect.top) + 'px');
     view.classList.add('zoomin');
   } else view.classList.add(dir > 0 ? 'slidein' : 'slideback');
-  clearTimeout(navSlide.t);
-  navSlide.t = setTimeout(() => {
+  clearTimeout(slidePage.t);
+  slidePage.t = setTimeout(() => {
     view.classList.remove('slidein', 'slideback', 'zoomin');
     view.style.transformOrigin = '';
   }, 400);
@@ -589,7 +589,7 @@ function navSlide(dir) {
 })();
 /* settings screen */
 function viewSettings() {
-  const F = homePrefs(),
+  const F = homeChoices(),
     dk = Saved.get('gn-dark') || 'auto',
     hl = Saved.get('gn-hol') || 'auto';
   const seg = (act, cur, opts) =>
@@ -599,7 +599,7 @@ function viewSettings() {
   return `<div class="bar"><button class="back" data-act="set-back">←</button><h1>Settings</h1></div><div class="setw">
   <div class="setcard"><div class="setme"><span class="setfig">${CH.full(me, 'happy')}</span><div><b>${esc(nameOf(me))}</b><small>${practice ? 'Practice: you play both sides' : 'Your player on this phone'}</small><div class="row"><button class="btn ghost" data-act="chars">Edit character</button><button class="btn ghost" data-act="prof" data-p="${me}">My profile</button></div></div></div></div>
   <h3 class="sethd">You</h3><div class="setcard">${row('Your name', esc(nameOf(me)), nameFixed() ? '' : '<button class="btn ghost" data-act="names">Change</button>')}${window.LaviJoin && multi() ? row('Password', ...LaviJoin.settings()) + (LaviJoin.signedIn() ? row('Log out', 'Your games and coins stay in your account', '<button class="btn ghost" data-lj="logout">Log out</button>') : '') : ''}</div>
-  ${pushOn() ? `<h3 class="sethd">Notifications</h3><div class="setcard">${wpRow()}${wpCan() && !pushMyTopic() ? '' : pushMyTopic() ? `<div class="pushset"><p>Get a lock-screen alert when ${esc(nameOf(other(me)))} challenges you or it's your turn.</p><ol><li>Get the free <a href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy app</a> (no account).</li><li>In ntfy tap <b>+</b>, paste your code, tap Subscribe. Allow notifications.</li></ol><div class="pushcode"><code>${esc(pushMyTopic())}</code><button class="btn ghost" data-act="push-copy">Copy</button></div><button class="btn" data-act="push-test">Send me a test</button><small class="pushnote">Keep your code private: anyone with it can see your game alerts.</small></div>` : row('Lock-screen alerts', `Know when ${esc(nameOf(other(me)))} challenges you`, '<button class="btn" data-act="push-setup">Set up</button>')}</div>` : ''}
+  ${pushOn() ? `<h3 class="sethd">Notifications</h3><div class="setcard">${alertsRow()}${canUseAlerts() && !pushMyTopic() ? '' : pushMyTopic() ? `<div class="pushset"><p>Get a lock-screen alert when ${esc(nameOf(other(me)))} challenges you or it's your turn.</p><ol><li>Get the free <a href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy app</a> (no account).</li><li>In ntfy tap <b>+</b>, paste your code, tap Subscribe. Allow notifications.</li></ol><div class="pushcode"><code>${esc(pushMyTopic())}</code><button class="btn ghost" data-act="push-copy">Copy</button></div><button class="btn" data-act="push-test">Send me a test</button><small class="pushnote">Keep your code private: anyone with it can see your game alerts.</small></div>` : row('Lock-screen alerts', `Know when ${esc(nameOf(other(me)))} challenges you`, '<button class="btn" data-act="push-setup">Set up</button>')}</div>` : ''}
   <h3 class="sethd">Sound and look</h3><div class="setcard">${row(
     'Sound',
     'Clicks, turn chime, win and lose tunes',
@@ -705,7 +705,7 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
   let busy = false,
     tries = 0,
     timer = 0;
-  const verOf = t => {
+  const versionOf = t => {
     const match = t.match(/GN_VER\s*=\s*'(\d+)'/);
     return match ? +match[1] : 0;
   };
@@ -721,7 +721,7 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
     try {
       for (const k of await caches.keys()) {
         const match = await (await caches.open(k)).match('./');
-        if (match) v = Math.max(v, verOf(await match.text()));
+        if (match) v = Math.max(v, versionOf(await match.text()));
       }
     } catch (error) {
       report(error);
@@ -781,7 +781,9 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
 function updateBadge() {
   try {
     if (!navigator.setAppBadge || !me || practice) return;
-    const count = games.filter(game => G[game.type] && game.status !== 'done' && !game.archived && mmv(game)).length;
+    const count = games.filter(
+      game => G[game.type] && game.status !== 'done' && !game.archived && isMyMove(game),
+    ).length;
     if (count !== updateBadge.n) {
       updateBadge.n = count;
       count ? navigator.setAppBadge(count) : navigator.clearAppBadge();
@@ -790,14 +792,14 @@ function updateBadge() {
     report(error);
   }
 }
-function homePrefs() {
+function homeChoices() {
   let f = { fav: [], hide: [] };
   attempt(() => (f = JSON.parse(Saved.get('gn-home-prefs') || 'null') || f));
   f.fav = f.fav || [];
   f.hide = f.hide || [];
   return f;
 }
-function homePrefsSet(f) {
+function setHomeChoices(f) {
   Saved.set('gn-home-prefs', JSON.stringify(f));
 }
 function renderChips() {
@@ -807,14 +809,14 @@ function renderChips() {
   element.drawnHtml = h;
   element.innerHTML = h;
 }
-let pracT = null;
+let practiceTimer = null;
 function practiceHandoff(...args) {
   return throughSteps(practiceHandoff, plainPracticeHandoff, args);
 }
 function plainPracticeHandoff() {
-  clearTimeout(pracT);
+  clearTimeout(practiceTimer);
   if (!practice) return;
-  pracT = setTimeout(() => {
+  practiceTimer = setTimeout(() => {
     const game = cur();
     if (!game || game.status === 'done' || ui.modal || !me) return;
     if (drag) {
@@ -839,7 +841,7 @@ function plainPracticeHandoff() {
       me = other(keep);
       ui.g = {};
       ui.enter = true;
-      cvDestroy();
+      closeCanvas();
       render();
       if (!G[game.type].cv && game.type !== 'tower') toast(nameOf(me) + '’s turn');
     }

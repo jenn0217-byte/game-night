@@ -2,20 +2,20 @@
    a new game is always the one in game.js. */
 /* Scene: W=100 wide, H set to fill the screen. Floor perspective: screen scale s=1/Z (Z=1 at the ball, ~3.03 at the rim).
    y on the floor = HPy0 + HPc*s; a point h units above the floor is drawn h*s higher; x = 50 + X*s. */
-const HP = { T: 45, r: 7.2, Zr: 3.03, Zb: 3.2, Zp: 3.3, Zw: 3.4, rimRx: 5.6, rimRy: 1.45, boardW: 23, win: 80 };
-const hoopDur = game => (game && game.dur) || 30;
+const HOOP_COURT = { T: 45, r: 7.2, Zr: 3.03, Zb: 3.2, Zp: 3.3, Zw: 3.4, rimRx: 5.6, rimRy: 1.45, boardW: 23, win: 80 };
+const hoopDuration = game => (game && game.dur) || 30;
 const hoopStarted = game => ((game && game.started) || {})[me] || null;
 const hoopLive = game => ((game && game.live) || {})[me] || 0;
 const hoopLeft = game => {
   const s0 = hoopStarted(game);
-  return s0 ? hoopDur(game) - (now() - s0) / 1000 : hoopDur(game);
+  return s0 ? hoopDuration(game) - (now() - s0) / 1000 : hoopDuration(game);
 };
 function hoopGeo(height) {
-  const c = (0.225 * height + HP.r) / (1 - 1 / HP.Zw),
-    y0 = 0.635 * height - c / HP.Zw,
+  const c = (0.225 * height + HOOP_COURT.r) / (1 - 1 / HOOP_COURT.Zw),
+    y0 = 0.635 * height - c / HOOP_COURT.Zw,
     fy = s => y0 + c * s,
     rimY = 0.36 * height,
-    hr = (fy(1 / HP.Zr) - rimY) * HP.Zr;
+    hr = (fy(1 / HOOP_COURT.Zr) - rimY) * HOOP_COURT.Zr;
   return {
     H: height,
     c,
@@ -47,7 +47,7 @@ function hoopShotOf(pts, height) {
   while (i < pts.length - 1 && a.y - pts[i].y < dy * 0.25) i++;
   const b = pts[Math.max(0, i - 1)];
   const ang = Math.atan2(z.x - b.x, Math.max(1, b.y - z.y));
-  const startTime = z.t - HP.win;
+  const startTime = z.t - HOOP_COURT.win;
   let j = pts.length - 1;
   while (j > 0 && pts[j].t > startTime) j--;
   let p0 = pts[j];
@@ -86,22 +86,22 @@ function hoopOutcome(sh, streak, rnd) {
     return { kind: 'rimin', X: Math.sign(X || 1) * Math.min(13, Math.max(10, aX)) };
   return { kind: p < 0.55 ? 'short' : p > 1.65 ? 'board' : 'rimout', X, why };
 }
-let HPHINT = null;
+let hoopHintState = null;
 const hoopHintOn = () => {
-  if (HPHINT == null) {
-    HPHINT = Saved.get('gn-hint-hoops') !== '1';
+  if (hoopHintState == null) {
+    hoopHintState = Saved.get('gn-hint-hoops') !== '1';
   }
-  return HPHINT;
+  return hoopHintState;
 };
 const hoopHintDone = () => {
-  if (HPHINT === false) return;
-  HPHINT = false;
+  if (hoopHintState === false) return;
+  hoopHintState = false;
   Saved.set('gn-hint-hoops', '1');
 };
-const hoopPts = streak => (streak >= 6 ? 3 : streak >= 3 ? 2 : 1);
-const hpEase = u => 1 - (1 - u) * (1 - u) * (1 - u);
+const hoopPoints = streak => (streak >= 6 ? 3 : streak >= 3 ? 2 : 1);
+const courtEase = u => 1 - (1 - u) * (1 - u) * (1 - u);
 /* seven-segment digits */
-const HP7 = {
+const SEGMENTS_OF_DIGIT = {
   0: 'abcdef',
   1: 'bc',
   2: 'abged',
@@ -115,7 +115,7 @@ const HP7 = {
   '-': 'g',
   ' ': '',
 };
-function hp7polys(x, y, w, h) {
+function segmentShapes(x, y, w, h) {
   const t = Math.min(w, h) * 0.2,
     g = t * 0.18,
     m = h / 2,
@@ -142,8 +142,8 @@ function hp7polys(x, y, w, h) {
     M = y + m;
   return { a: Hs(L, T, R), g: Hs(L, M, R), d: Hs(L, B, R), f: V(L, T, M), b: V(R, T, M), e: V(L, M, B), c: V(R, M, B) };
 }
-const hp7w = (str, w, gap) => [...str].reduce((a, ch) => a + (ch === ':' ? w * 0.5 : w) + gap, 0) - gap;
-function hp7(ctx, str, x, y, w, h, gap, on, off) {
+const segmentTextWidth = (str, w, gap) => [...str].reduce((a, ch) => a + (ch === ':' ? w * 0.5 : w) + gap, 0) - gap;
+function drawSegmentText(ctx, str, x, y, w, h, gap, on, off) {
   ctx.save();
   const glow =
     on === '#FF2A1F' ? 'rgba(255,42,31,.3)' : on === '#FFD60A' ? 'rgba(255,214,10,.3)' : 'rgba(255,90,42,.3)';
@@ -159,8 +159,8 @@ function hp7(ctx, str, x, y, w, h, gap, on, off) {
       ctx.fill();
       continue;
     }
-    const P = hp7polys(cx, y, w, h),
-      lit = HP7[ch] || '';
+    const P = segmentShapes(cx, y, w, h),
+      lit = SEGMENTS_OF_DIGIT[ch] || '';
     for (const k of 'abcdefg') {
       const p = P[k].map(([px, py]) => [px - (py - y - h / 2) * 0.09, py]);
       ctx.beginPath();
@@ -181,7 +181,7 @@ function hp7(ctx, str, x, y, w, h, gap, on, off) {
   }
   ctx.restore();
 }
-function hpLayer(wp, hp, units) {
+function courtLayer(wp, hp, units) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, wp);
   canvas.height = Math.max(1, hp);
@@ -190,7 +190,7 @@ function hpLayer(wp, hp, units) {
   return [canvas, ctx];
 }
 function hoopBoardPath(ctx, rx, top, i) {
-  const w = HP.boardW / 2,
+  const w = HOOP_COURT.boardW / 2,
     L = rx - w + i,
     R = rx + w - i,
     T = top + i,
@@ -217,13 +217,13 @@ function hoopBoardPath(ctx, rx, top, i) {
   ctx.closePath();
 }
 /* wall + court + pole + backboard, painted once per size (everything that never moves) */
-function hoopBg(wp, hp, height) {
-  const [cv, ctx] = hpLayer(wp, hp, 100);
+function hoopBackground(wp, hp, height) {
+  const [cv, ctx] = courtLayer(wp, hp, 100);
   if (!ctx) return cv;
   const geometry = hoopGeo(height),
     seam = geometry.seam;
   let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const randomInt = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   /* brick wall */
   ctx.fillStyle = '#6E2A1C';
   ctx.fillRect(0, 0, 100, seam);
@@ -234,9 +234,9 @@ function hoopBg(wp, hp, height) {
     const y = r * brickHeight,
       off = r % 2 ? -brickWidth / 2 : 0;
     for (let x = off - brickWidth; x < 100 + brickWidth; x += brickWidth) {
-      const hue = 6 + rnd() * 9,
-        sat = 46 + rnd() * 16,
-        lit = 31 + rnd() * 11;
+      const hue = 6 + randomInt() * 9,
+        sat = 46 + randomInt() * 16,
+        lit = 31 + randomInt() * 11;
       ctx.fillStyle = `hsl(${hue},${sat}%,${lit}%)`;
       const bx = x + mo / 2,
         by = y + mo / 2,
@@ -252,13 +252,23 @@ function hoopBg(wp, hp, height) {
       ctx.fillRect(bx, by, ww, hh);
       for (let k = 0; k < 12; k++) {
         ctx.fillStyle =
-          rnd() < 0.55 ? `rgba(30,5,0,${0.12 + rnd() * 0.2})` : `rgba(255,200,170,${0.06 + rnd() * 0.12})`;
-        ctx.fillRect(bx + rnd() * ww, by + rnd() * hh, 0.2 + rnd() * 0.5, 0.15 + rnd() * 0.3);
+          randomInt() < 0.55
+            ? `rgba(30,5,0,${0.12 + randomInt() * 0.2})`
+            : `rgba(255,200,170,${0.06 + randomInt() * 0.12})`;
+        ctx.fillRect(bx + randomInt() * ww, by + randomInt() * hh, 0.2 + randomInt() * 0.5, 0.15 + randomInt() * 0.3);
       }
-      if (rnd() < 0.15) {
+      if (randomInt() < 0.15) {
         ctx.fillStyle = 'rgba(20,0,0,.2)';
         ctx.beginPath();
-        ctx.ellipse(bx + rnd() * ww, by + rnd() * hh, 0.8 + rnd() * 1.6, 0.4 + rnd() * 0.7, 0, 0, 7);
+        ctx.ellipse(
+          bx + randomInt() * ww,
+          by + randomInt() * hh,
+          0.8 + randomInt() * 1.6,
+          0.4 + randomInt() * 0.7,
+          0,
+          0,
+          7,
+        );
         ctx.fill();
       }
     }
@@ -279,7 +289,7 @@ function hoopBg(wp, hp, height) {
   ctx.fillRect(0, seam - 12, 100, 12);
   /* floor */
   const floorEnd = (height - geometry.y0) / geometry.c + 0.05,
-    floorStart = 1 / HP.Zw,
+    floorStart = 1 / HOOP_COURT.Zw,
     floorPoint = (X, s) => [50 + X * s, geometry.fy(s)];
   const quad = (x0, x1, s0, s1) => {
     const a = floorPoint(x0, s0),
@@ -294,20 +304,20 @@ function hoopBg(wp, hp, height) {
     ctx.closePath();
   };
   const span = 118,
-    PW = 7.2;
+    PACK_WORDS = 7.2;
   const planks = stain => {
     for (let i = -60; i < 60; i++) {
-      const x0 = i * PW;
-      const tone = rnd();
-      quad(x0, x0 + PW, floorStart, floorEnd);
+      const x0 = i * PACK_WORDS;
+      const tone = randomInt();
+      quad(x0, x0 + PACK_WORDS, floorStart, floorEnd);
       ctx.fillStyle = stain
         ? `hsl(${5 + tone * 6},${56 + tone * 12}%,${44 + tone * 8}%)`
         : `hsl(${24 + tone * 8},${40 + tone * 10}%,${77 + tone * 7}%)`;
       ctx.fill();
-      let depth = floorStart + rnd() * 0.05;
+      let depth = floorStart + randomInt() * 0.05;
       while (depth < floorEnd) {
-        const s2 = Math.min(floorEnd, depth + 0.1 + rnd() * 0.22);
-        quad(x0, x0 + PW, depth, s2);
+        const s2 = Math.min(floorEnd, depth + 0.1 + randomInt() * 0.22);
+        quad(x0, x0 + PACK_WORDS, depth, s2);
         const a = floorPoint(0, depth)[1],
           b = floorPoint(0, s2)[1],
           gradient = ctx.createLinearGradient(0, a, 0, b);
@@ -316,7 +326,7 @@ function hoopBg(wp, hp, height) {
         ctx.fillStyle = gradient;
         ctx.fill();
         const p0 = floorPoint(x0, s2),
-          p1 = floorPoint(x0 + PW, s2);
+          p1 = floorPoint(x0 + PACK_WORDS, s2);
         ctx.strokeStyle = stain ? 'rgba(70,10,0,.35)' : 'rgba(120,70,45,.3)';
         ctx.lineWidth = 0.14;
         ctx.beginPath();
@@ -451,10 +461,10 @@ function hoopBg(wp, hp, height) {
   pg.addColorStop(0.38, '#FFFFFF');
   pg.addColorStop(1, '#9EA1A9');
   ctx.fillStyle = pg;
-  ctx.fillRect(48.9, bb, 2.2, geometry.fy(1 / HP.Zp) - bb);
+  ctx.fillRect(48.9, bb, 2.2, geometry.fy(1 / HOOP_COURT.Zp) - bb);
   ctx.fillStyle = 'rgba(0,0,0,.28)';
   ctx.beginPath();
-  ctx.ellipse(50.6, geometry.fy(1 / HP.Zp) + 0.2, 3.4, 0.7, 0, 0, 7);
+  ctx.ellipse(50.6, geometry.fy(1 / HOOP_COURT.Zp) + 0.2, 3.4, 0.7, 0, 0, 7);
   ctx.fill();
   /* backboard (static; a hit only flashes a tint over it) */
   const rx = 50,
@@ -506,12 +516,12 @@ function hoopBg(wp, hp, height) {
   return cv;
 }
 /* ball sprite (texture + seams) and a separate shading sprite so the highlight stays put while the ball spins */
-let HPBALL = null,
-  HPSHADE = null,
-  HPGLOW = null,
-  HPGLOW2 = null;
+let courtBallCache = null,
+  courtShadeCache = null,
+  courtGlowCache = null,
+  courtRedGlowCache = null;
 function hoopBallSprite() {
-  if (HPBALL) return HPBALL;
+  if (courtBallCache) return courtBallCache;
   const size = 160,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -524,11 +534,11 @@ function hoopBallSprite() {
   ctx.fillStyle = '#E06A1A';
   ctx.fillRect(0, 0, size, size);
   let sd = 3;
-  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const randomInt = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 1600; i++) {
-    ctx.fillStyle = rnd() < 0.6 ? 'rgba(110,40,0,.22)' : 'rgba(255,190,120,.18)';
+    ctx.fillStyle = randomInt() < 0.6 ? 'rgba(110,40,0,.22)' : 'rgba(255,190,120,.18)';
     ctx.beginPath();
-    ctx.arc(rnd() * size, rnd() * size, 0.6 + rnd() * 0.8, 0, 7);
+    ctx.arc(randomInt() * size, randomInt() * size, 0.6 + randomInt() * 0.8, 0, 7);
     ctx.fill();
   }
   ctx.strokeStyle = '#140903';
@@ -548,11 +558,11 @@ function hoopBallSprite() {
   ctx.beginPath();
   ctx.arc(size + half * 0.52, half, half * 1.02, Math.PI - 1.15, Math.PI + 1.15);
   ctx.stroke();
-  HPBALL = canvas;
+  courtBallCache = canvas;
   return canvas;
 }
 function hoopShadeSprite() {
-  if (HPSHADE) return HPSHADE;
+  if (courtShadeCache) return courtShadeCache;
   const size = 160,
     canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -568,11 +578,11 @@ function hoopShadeSprite() {
   ctx.beginPath();
   ctx.arc(half, half, half, 0, 7);
   ctx.fill();
-  HPSHADE = canvas;
+  courtShadeCache = canvas;
   return canvas;
 }
 function hoopGlowSprite(soft) {
-  const have = soft ? HPGLOW2 : HPGLOW;
+  const have = soft ? courtRedGlowCache : courtGlowCache;
   if (have) return have;
   const size = 128,
     canvas = document.createElement('canvas');
@@ -587,8 +597,8 @@ function hoopGlowSprite(soft) {
   gradient.addColorStop(1, 'rgba(255,60,0,0)');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size, size);
-  if (soft) HPGLOW2 = canvas;
-  else HPGLOW = canvas;
+  if (soft) courtRedGlowCache = canvas;
+  else courtGlowCache = canvas;
   return canvas;
 }
 function hoopDrawBall(ctx, x, y, r, rot, heat, a) {
@@ -611,7 +621,7 @@ function hoopDrawBall(ctx, x, y, r, rot, heat, a) {
   ctx.restore();
 }
 /* make the scene fill the space between the header and the bottom of the screen; measured, never cached */
-const hpVH = () => {
+const courtViewHeight = () => {
   let height = window.innerHeight || 0;
   attempt(() => {
     if (window.visualViewport && visualViewport.height)
@@ -627,12 +637,12 @@ function hoopFit(game) {
   host.style.maxWidth = '';
   const width = host.clientWidth || 340,
     other = wrap.offsetHeight - host.offsetHeight,
-    avail = hpVH() - other - 1,
+    avail = courtViewHeight() - other - 1,
     H = Math.max(118, Math.min(190, Math.floor((avail / width) * 100 * 4) / 4));
   if (Math.abs(H - spec.H) > 0.3) {
     spec.H = H;
     host.style.aspectRatio = `100 / ${H}`;
-    if (CV.cur) cvMount(game, spec);
+    if (canvasGame.cur) mountCanvas(game, spec);
   }
 }
 const HOOPS1 = {
@@ -642,7 +652,7 @@ const HOOPS1 = {
     return `<h2>New Hoops</h2><p class="sub">You each get one timed round. Flick the ball up at the hoop as fast as you like. A make is +1; three in a row heats up to +2, six in a row is on fire for +3. A miss resets it. Highest score wins.</p>${startRow('hoops')}`;
   },
   async start() {
-    await create(base('hoops', { scores: { p1: null, p2: null }, dur: HP.T }));
+    await create(base('hoops', { scores: { p1: null, p2: null }, dur: HOOP_COURT.T }));
   },
   myMove: game => game.status === 'active' && (game.scores || {})[me] == null,
   sub(game) {
@@ -665,7 +675,7 @@ const HOOPS1 = {
     init(view, game) {
       this._cv = view;
       view.stMe = me;
-      const T = hoopDur(game),
+      const T = hoopDuration(game),
         s0 = hoopStarted(game),
         sc = hoopLive(game);
       view.st = {
@@ -771,7 +781,7 @@ const HOOPS1 = {
       if (!state.playing && HOOPS1.mode(game) === 'play') {
         state.playing = true;
         state.t0 = hoopStarted(game) || now();
-        state.T = hoopDur(game);
+        state.T = hoopDuration(game);
         state.t = state.T;
       }
     },
@@ -790,7 +800,7 @@ const HOOPS1 = {
     score(state, b) {
       state.streak++;
       state.makes++;
-      const pts = hoopPts(state.streak);
+      const pts = hoopPoints(state.streak);
       state.score += pts;
       this.pop(state, '+' + pts, pts === 3 ? '#F2559A' : pts === 2 ? '#FF9CC8' : '#FFFFFF', pts > 1);
       if (state.streak === 3) this.pop(state, 'HEATING UP!', '#FF9CC8', 1);
@@ -808,13 +818,13 @@ const HOOPS1 = {
       const T = Math.max(1, Math.min(1.2, 1.2 - (0.2 * (sh.p - 0.8)) / 0.7));
       state.shots++;
       const end = {
-        swish: [HP.Zr, 0],
-        make: [HP.Zr, 0],
-        rimin: [HP.Zr, 1.2],
-        rimout: [HP.Zr, 1.2],
+        swish: [HOOP_COURT.Zr, 0],
+        make: [HOOP_COURT.Zr, 0],
+        rimin: [HOOP_COURT.Zr, 1.2],
+        rimout: [HOOP_COURT.Zr, 1.2],
         short: [2.86, -13],
-        board: [HP.Zb - 0.02, 18 + Math.min(14, (sh.p - 1.6) * 30)],
-        wide: [HP.Zr, 4],
+        board: [HOOP_COURT.Zb - 0.02, 18 + Math.min(14, (sh.p - 1.6) * 30)],
+        wide: [HOOP_COURT.Zr, 4],
       }[outcome.kind];
       state.balls.push({
         ph: 'fly',
@@ -827,7 +837,7 @@ const HOOPS1 = {
         dh: end[1],
         X: 0,
         Z: 1,
-        h: HP.r,
+        h: HOOP_COURT.r,
         rot: 0,
         spin: -(6 + sh.p * 3),
         heat: state.streak >= 6 ? 2 : state.streak >= 3 ? 1 : 0,
@@ -840,7 +850,7 @@ const HOOPS1 = {
       const state = view.st,
         game = cur();
       if (!game || game.type !== 'hoops') return;
-      const Gm = hoopGeo(this.H);
+      const courtGeometry = hoopGeo(this.H);
       state.clock += dt;
       state.pops.forEach(pop => (pop.t += dt));
       state.pops = state.pops.filter(pop => pop.t < 0.9);
@@ -853,7 +863,7 @@ const HOOPS1 = {
       state.fitT += dt;
       if (state.fitT > 0.5 && !state.gest) {
         state.fitT = 0;
-        const vh = hpVH(),
+        const vh = courtViewHeight(),
           host = view.canvas.parentNode;
         if (host && (state.vh !== vh || state.vw !== host.clientWidth)) {
           state.vh = vh;
@@ -872,7 +882,7 @@ const HOOPS1 = {
         }
       }
       const g0 = 900,
-        hr = Gm.hr;
+        hr = courtGeometry.hr;
       for (const ball of state.balls) {
         ball.u += dt;
         ball.rot += dt * ball.spin;
@@ -882,10 +892,10 @@ const HOOPS1 = {
           ball.X = ball.X1 * t;
           ball.Z = 1 / s;
           /* screen-space arc: even shrink, one parabola that peaks just above the rim, lands exactly on the world end point */
-          const ballY = Gm.ballY,
-            y1 = Gm.fy(1 / ball.Z1) - (hr + ball.dh) / ball.Z1,
+          const ballY = courtGeometry.ballY,
+            y1 = courtGeometry.fy(1 / ball.Z1) - (hr + ball.dh) / ball.Z1,
             y = ballY + (y1 - ballY) * t - 4 * (0.27 * this.H) * t * (1 - t);
-          ball.h = (Gm.fy(s) - y) / s;
+          ball.h = (courtGeometry.fy(s) - y) / s;
           if (t >= 1) {
             ball.u = 0;
             const kind = ball.kind;
@@ -943,7 +953,7 @@ const HOOPS1 = {
           const k = Math.min(1, ball.u / 0.34);
           ball.X = ball.X0 * (1 - k);
           ball.h = hr - k * k * 22;
-          ball.Z = HP.Zr;
+          ball.Z = HOOP_COURT.Zr;
           if (k >= 1) {
             ball.ph = 'loose';
             ball.vX = (Math.random() - 0.5) * 24;
@@ -957,16 +967,16 @@ const HOOPS1 = {
           ball.h += ball.vh * dt;
           ball.Z += ball.vZ * dt;
           ball.life += dt;
-          if (ball.h < HP.r && ball.vh < 0) {
-            ball.h = HP.r;
+          if (ball.h < HOOP_COURT.r && ball.vh < 0) {
+            ball.h = HOOP_COURT.r;
             ball.vh = -ball.vh * 0.42;
             ball.vX *= 0.8;
             ball.vZ *= 0.8;
             ball.bounces = (ball.bounces || 0) + 1;
             if (ball.vh < 30) ball.vh = 0;
           }
-          if (ball.Z > HP.Zw - 0.03) {
-            ball.Z = HP.Zw - 0.03;
+          if (ball.Z > HOOP_COURT.Zw - 0.03) {
+            ball.Z = HOOP_COURT.Zw - 0.03;
             ball.vZ = -Math.abs(ball.vZ) * 0.5;
           }
           if (ball.Z < 1.35 || ball.life > 0.9 || ball.bounces >= 2) ball.a = Math.max(0, ball.a - dt / 0.35);
@@ -994,7 +1004,7 @@ const HOOPS1 = {
         if (hoopStarted(game) || (game.scores || {})[me] != null) return;
         state.playing = true;
         state.t0 = now();
-        state.T = hoopDur(game);
+        state.T = hoopDuration(game);
         state.t = state.T;
         HOOPS1.act('hoops-go', null, game);
       }
@@ -1005,18 +1015,18 @@ const HOOPS1 = {
     hud(view, game, m, state, add) {
       const scores = game.scores || {},
         score = scores[other(me)],
-        myv = m === 'play' || m === 'pre' ? state.score : scores[me],
-        my = myv == null ? '--' : String(myv).padStart(2, '0'),
+        myScoreShown = m === 'play' || m === 'pre' ? state.score : scores[me],
+        my = myScoreShown == null ? '--' : String(myScoreShown).padStart(2, '0'),
         op = score == null ? '--' : String(score).padStart(2, '0');
-      const tl = m === 'play' ? Math.max(0, Math.ceil(state.t)) : m === 'pre' ? hoopDur(game) : 0,
+      const tl = m === 'play' ? Math.max(0, Math.ceil(state.t)) : m === 'pre' ? hoopDuration(game) : 0,
         tm = `00:${String(Math.min(99, tl)).padStart(2, '0')}`,
         lowT = m === 'play' && tl <= 5 && Math.floor(state.clock * 4) % 2,
         on = nameOf(other(me));
       const wp = Math.round(100 * view.s * view.dpr),
-        fkey = on + '|' + me + '|' + wp;
-      if (!state.hudF || state.hudFK !== fkey) {
-        state.hudFK = fkey;
-        const [cvF, hF] = hpLayer(wp, Math.round(20 * view.s * view.dpr), 100);
+        frameKey = on + '|' + me + '|' + wp;
+      if (!state.hudF || state.hudFK !== frameKey) {
+        state.hudFK = frameKey;
+        const [cvF, hF] = courtLayer(wp, Math.round(20 * view.s * view.dpr), 100);
         state.hudF = cvF;
         if (hF) this.hudFrame(hF, on);
         add(0, 0, 100, 20.5);
@@ -1043,12 +1053,12 @@ const HOOPS1 = {
         dW = 2.7,
         dG = 0.9,
         wid = opponent => opponent.length * (dW + dG) - dG;
-      hp7(c, my, 32.1 - wid(my) / 2, 6, dW, 5.6, dG, '#FF2A1F', 'rgba(255,40,30,.12)');
-      hp7(c, opponent, 67.9 - wid(opponent) / 2, 6, dW, 5.6, dG, '#FF2A1F', 'rgba(255,40,30,.12)');
-      hp7(
+      drawSegmentText(c, my, 32.1 - wid(my) / 2, 6, dW, 5.6, dG, '#FF2A1F', 'rgba(255,40,30,.12)');
+      drawSegmentText(c, opponent, 67.9 - wid(opponent) / 2, 6, dW, 5.6, dG, '#FF2A1F', 'rgba(255,40,30,.12)');
+      drawSegmentText(
         c,
         team,
-        50 - hp7w(team, 2.8, 0.6) / 2,
+        50 - segmentTextWidth(team, 2.8, 0.6) / 2,
         4.4,
         2.8,
         6.6,
@@ -1085,10 +1095,10 @@ const HOOPS1 = {
         pg2.addColorStop(0, '#F2F2F6');
         pg2.addColorStop(1, '#8E8E96');
         ctx.fillStyle = pg2;
-        rrect(ctx, x, y, w, height, 0.7);
+        roundedRect(ctx, x, y, w, height, 0.7);
         ctx.fill();
         ctx.fillStyle = '#120606';
-        rrect(ctx, x + 0.5, y + 0.5, w - 1, height - 1, 0.35);
+        roundedRect(ctx, x + 0.5, y + 0.5, w - 1, height - 1, 0.35);
         ctx.fill();
       };
       panel(25, 4.6, 14.2, 8.2);
@@ -1108,7 +1118,7 @@ const HOOPS1 = {
         ctx.arc(x, 8, 5.5, 0, 7);
         const gradient = ctx.createRadialGradient(x - 2, 6, 1, x, 8, 5.5);
         gradient.addColorStop(0, '#fff');
-        gradient.addColorStop(1, PCOL[p]);
+        gradient.addColorStop(1, PLAYER_COLORS[p]);
         ctx.fillStyle = gradient;
         ctx.fill();
         ctx.clip();
@@ -1152,7 +1162,7 @@ const HOOPS1 = {
         bw = Math.round(100 * view.s * view.dpr);
       let full = false;
       if (!state.bg || state.bgW !== bw || state.bgH !== height) {
-        state.bg = hoopBg(bw, Math.round(height * view.s * view.dpr), height);
+        state.bg = hoopBackground(bw, Math.round(height * view.s * view.dpr), height);
         state.bgW = bw;
         state.bgH = height;
         full = true;
@@ -1164,10 +1174,10 @@ const HOOPS1 = {
       }
       const rx = 50,
         rimY = geometry.rimY,
-        RR = HP.rimRx,
-        ry = HP.rimRy,
-        ru = Math.min(1, state.rimK / 0.35),
-        shake = ru < 1 ? Math.sin(ru * Math.PI) * (1 - ru) * 0.5 : 0,
+        RR = HOOP_COURT.rimRx,
+        ry = HOOP_COURT.rimRy,
+        rimShake = Math.min(1, state.rimK / 0.35),
+        shake = rimShake < 1 ? Math.sin(rimShake * Math.PI) * (1 - rimShake) * 0.5 : 0,
         bu = Math.min(1, state.board / 0.3),
         nu = Math.min(1, state.net / 0.45),
         nk = nu < 1 ? Math.sin(nu * Math.PI) : 0,
@@ -1185,14 +1195,14 @@ const HOOPS1 = {
           r[0] + r[2] > hoopBox[0] &&
           r[1] < hoopBox[1] + hoopBox[3] &&
           r[1] + r[3] > hoopBox[1];
-      let hoopDirty = ru < 1 || nu < 1 || bu < 1;
+      let hoopDirty = rimShake < 1 || nu < 1 || bu < 1;
       for (const ball of state.balls) {
         const s = 1 / ball.Z,
           x = 50 + ball.X * s,
           y = geometry.fy(s) - ball.h * s,
-          r = HP.r * s * (ball.heat ? 1.45 : 1.05),
+          r = HOOP_COURT.r * s * (ball.heat ? 1.45 : 1.05),
           fy = geometry.fy(s),
-          r0 = HP.r * s;
+          r0 = HOOP_COURT.r * s;
         const bx = [x - r, y - r, 2 * r, 2 * r];
         add(...bx);
         add(x - r0 * 1.2, fy - r0 * 0.4, r0 * 2.4, r0 * 0.8);
@@ -1206,44 +1216,45 @@ const HOOPS1 = {
       ) {
         state.heatK = heat;
         state.showK = (mode === 'play' && !state.over) || mode === 'pre';
-        add(50 - HP.r * 2, geometry.ballY - HP.r * 2.1, HP.r * 4, HP.r * 4.3);
+        add(50 - HOOP_COURT.r * 2, geometry.ballY - HOOP_COURT.r * 2.1, HOOP_COURT.r * 4, HOOP_COURT.r * 4.3);
       }
       if (state.pops.length || state.hadPops) {
         state.hadPops = state.pops.length > 0;
         add(15, rimY - 38, 70, 30);
       }
       this.hud(view, game, mode, state, add);
-      const capY = geometry.seam + (geometry.ballY - geometry.seam) * 0.42;
+      const captionTop = geometry.seam + (geometry.ballY - geometry.seam) * 0.42;
       let caps = [];
       if (mode === 'pre') {
-        caps.push(['Your turn: flick the ball up', capY, '#DB3A85', '#fff', 1]);
+        caps.push(['Your turn: flick the ball up', captionTop, '#DB3A85', '#fff', 1]);
         const score = scores[other(me)];
         caps.push([
           score != null
             ? `${nameOf(other(me))} scored ${score}. Beat it!`
-            : `${hoopDur(game)} seconds. The clock starts on your first flick.`,
-          capY + 8.5,
+            : `${hoopDuration(game)} seconds. The clock starts on your first flick.`,
+          captionTop + 8.5,
           'rgba(17,17,20,.72)',
           '#fff',
         ]);
       } else if (mode === 'play') {
-        if (!state.shots && hoopHintOn()) caps.push(['Flick up from the ball', capY, 'rgba(17,17,20,.72)', '#fff']);
+        if (!state.shots && hoopHintOn())
+          caps.push(['Flick up from the ball', captionTop, 'rgba(17,17,20,.72)', '#fff']);
         if (state.streak >= 6) caps.push(['ON FIRE  +3', geometry.seam - 4, 'rgba(255,90,0,.85)', '#fff']);
         else if (state.streak >= 3) caps.push(['HEATING UP  +2', geometry.seam - 4, 'rgba(255,170,0,.85)', '#111']);
       } else if (mode === 'wait') {
         if (state.sent > 0 || (state.over && state.clock < 1))
-          caps.push(['Sent', capY, 'rgba(17,17,20,.8)', '#fff', 1]);
-        else caps.push(['Waiting for opponent...', capY, 'rgba(17,17,20,.72)', '#fff']);
+          caps.push(['Sent', captionTop, 'rgba(17,17,20,.8)', '#fff', 1]);
+        else caps.push(['Waiting for opponent...', captionTop, 'rgba(17,17,20,.72)', '#fff']);
       } else {
         const winner = game.winner;
-        if (winner === 'tie') caps.push(['It’s a tie!', capY, '#FFFFFF', '#111', 1]);
-        else if (winner === me) caps.push(['You won!', capY, '#DB3A85', '#fff', 1]);
-        else caps.push([nameOf(game.winner) + ' won!', capY, '#FF3B30', '#fff', 1]);
+        if (winner === 'tie') caps.push(['It’s a tie!', captionTop, '#FFFFFF', '#111', 1]);
+        else if (winner === me) caps.push(['You won!', captionTop, '#DB3A85', '#fff', 1]);
+        else caps.push([nameOf(game.winner) + ' won!', captionTop, '#FF3B30', '#fff', 1]);
       }
       const capKey = caps.map(cap => cap[0]).join('|');
       if (capKey !== state.capKey) {
         state.capKey = capKey;
-        add(0, geometry.seam - 9, 100, capY + 14 - (geometry.seam - 9));
+        add(0, geometry.seam - 9, 100, captionTop + 14 - (geometry.seam - 9));
       }
       const prev = state.prevR || [];
       state.prevR = RS.map(r => r.slice());
@@ -1296,8 +1307,8 @@ const HOOPS1 = {
           const s = 1 / ball.Z,
             x = 50 + ball.X * s,
             y = geometry.fy(s),
-            r = HP.r * s,
-            kk = Math.max(0.1, 1 - (ball.h - HP.r) / 140);
+            r = HOOP_COURT.r * s,
+            kk = Math.max(0.1, 1 - (ball.h - HOOP_COURT.r) / 140);
           ctx.fillStyle = `rgba(0,0,0,${0.32 * kk * ball.a})`;
           ctx.beginPath();
           ctx.ellipse(x, y, r * (1.1 - 0.3 * kk), r * 0.3, 0, 0, 7);
@@ -1384,14 +1395,14 @@ const HOOPS1 = {
           const s = 1 / b.Z,
             x = 50 + b.X * s,
             y = geometry.fy(s) - b.h * s,
-            r = HP.r * s;
+            r = HOOP_COURT.r * s;
           hoopDrawBall(ctx, x, y, r, b.rot, b.heat, b.a);
         };
         const inHoop = b =>
           b.ph === 'net' ||
           (b.ph === 'rattle' && b.h < geometry.hr + 2.5) ||
-          (b.ph === 'loose' && b.Z >= HP.Zr - 0.05 && b.h > geometry.hr - 26 && Math.abs(b.X) < RR * 3);
-        const behind = b => b.Z > HP.Zr + 0.02 && !inHoop(b);
+          (b.ph === 'loose' && b.Z >= HOOP_COURT.Zr - 0.05 && b.h > geometry.hr - 26 && Math.abs(b.X) < RR * 3);
+        const behind = b => b.Z > HOOP_COURT.Zr + 0.02 && !inHoop(b);
         /* rim + net pre-rendered at 6 swing phases; a make picks the phase, the rim swing shifts the sprite */
         const box = hoopBox,
           hk = Math.round(box[2] * k) | 0;
@@ -1402,7 +1413,7 @@ const HOOPS1 = {
             netPts(phase / 5, 0);
             state.hoopL.push(
               [0, 1].map(f => {
-                const [cv2, c2] = hpLayer(hk, Math.round(box[3] * k), box[2]);
+                const [cv2, c2] = courtLayer(hk, Math.round(box[3] * k), box[2]);
                 if (!c2) return cv2;
                 c2.translate(-box[0], -box[1]);
                 const sv = ctx;
@@ -1432,13 +1443,13 @@ const HOOPS1 = {
           .forEach(drawB);
         /* the next ball at the bottom (pops in over 0.25s, nothing moves on it while you aim) */
         if (state.showK) {
-          const pk = state.spawn > 0 ? hpEase(1 - state.spawn / 0.25) : 1,
-            r = HP.r * (0.6 + 0.4 * pk);
+          const pk = state.spawn > 0 ? courtEase(1 - state.spawn / 0.25) : 1,
+            r = HOOP_COURT.r * (0.6 + 0.4 * pk);
           ctx.fillStyle = 'rgba(0,0,0,.3)';
           ctx.beginPath();
           ctx.ellipse(50, geometry.fy(1), r * 1.05, r * 0.3, 0, 0, 7);
           ctx.fill();
-          hoopDrawBall(ctx, 50, geometry.ballY + (HP.r - r), r, 0, heat);
+          hoopDrawBall(ctx, 50, geometry.ballY + (HOOP_COURT.r - r), r, 0, heat);
         }
         /* popups at the rim: rise and fade, 0.9s */
         ctx.textAlign = 'center';
@@ -1446,8 +1457,8 @@ const HOOPS1 = {
         let stack = 0;
         for (const pop of state.pops) {
           const kk = pop.t / 0.9,
-            y = rimY - 14 - hpEase(kk) * 9 - stack * 7.5,
-            scl = pop.t < 0.15 ? 0.7 + 0.3 * hpEase(pop.t / 0.15) : 1;
+            y = rimY - 14 - courtEase(kk) * 9 - stack * 7.5,
+            scl = pop.t < 0.15 ? 0.7 + 0.3 * courtEase(pop.t / 0.15) : 1;
           ctx.save();
           ctx.globalAlpha = Math.min(1, (1 - kk) * 3);
           ctx.translate(rx, y);
@@ -1469,9 +1480,9 @@ const HOOPS1 = {
           const textWidth = ctx.measureText(txt).width + (big ? 10 : 7),
             hh = big ? 9.5 : 6;
           ctx.fillStyle = 'rgba(0,0,0,.25)';
-          rrect(ctx, 50 - textWidth / 2, y - hh / 2 + 0.7, textWidth, hh, hh / 2);
+          roundedRect(ctx, 50 - textWidth / 2, y - hh / 2 + 0.7, textWidth, hh, hh / 2);
           ctx.fill();
-          rrect(ctx, 50 - textWidth / 2, y - hh / 2, textWidth, hh, hh / 2);
+          roundedRect(ctx, 50 - textWidth / 2, y - hh / 2, textWidth, hh, hh / 2);
           ctx.fillStyle = bg;
           ctx.fill();
           if (big) {
@@ -1518,8 +1529,8 @@ const HOOPS1 = {
       live = game.live || {};
     for (const p of P) {
       if (scores[p] != null || !started[p]) continue;
-      if ((now() - started[p]) / 1000 < hoopDur(game) + (p === me ? 0 : 6)) continue;
-      if (p === me && CV.cur && CV.cur.id === game.id && !CV.cur.st.over) continue;
+      if ((now() - started[p]) / 1000 < hoopDuration(game) + (p === me ? 0 : 6)) continue;
+      if (p === me && canvasGame.cur && canvasGame.cur.id === game.id && !canvasGame.cur.st.over) continue;
       const s2 = { ...scores, [p]: live[p] || 0 },
         patch = { scores: { [p]: live[p] || 0 } };
       if (s2[other(p)] != null) {
@@ -1543,7 +1554,7 @@ const HOOPS1 = {
       if (!HOOPS1.saveHook) {
         HOOPS1.saveHook = true;
         const fl = () => {
-          const current = CV.cur,
+          const current = canvasGame.cur,
             game = cur();
           if (current && game && game.type === 'hoops' && current.st && current.st.score != null)
             HOOPS1.cv.save(current.st, true);

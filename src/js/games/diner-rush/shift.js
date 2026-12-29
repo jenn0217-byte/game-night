@@ -120,8 +120,8 @@ D.tapFloor = function (state, p0) {
         : near(point, x, y - 11 * textScale, 18 * textScale, 14 * textScale))
     )
       continue;
-    if (state.sel >= 0 && state.L[state.sel] && T.st === 'free' && !dnFits(state, T)) {
-      dnTooBig(state, T, i, x, y);
+    if (state.sel >= 0 && state.L[state.sel] && T.st === 'free' && !dinerFits(state, T)) {
+      dinerTooBig(state, T, i, x, y);
       return;
     }
     if (state.sel >= 0 && state.L[state.sel] && T.st === 'free') {
@@ -202,7 +202,7 @@ D.up = function (state, p0) {
         : near(point, x, y - 12 * textScale, 21 * textScale, 19 * textScale))
     ) {
       if (customer.n > (state.tab[i].cap || 4)) {
-        dnTooBig(state, state.tab[i], i, x, y);
+        dinerTooBig(state, state.tab[i], i, x, y);
         state._sd = 2;
         break;
       }
@@ -234,7 +234,7 @@ const waitStep = (state, layout, server, pi, dt) => {
     task.k === 'hc'
       ? [layout.W * 0.255 + 9, 66]
       : task.k === 'mop'
-        ? dnSpot(state, task.i, server)
+        ? dinerSpot(state, task.i, server)
         : task.k === 'tab'
           ? [
               layout.tab[task.i][0] + (state.fl.length > 1 ? (pi ? 5 : -5) : 0),
@@ -332,7 +332,7 @@ const waitStep = (state, layout, server, pi, dt) => {
       love(state, T.c, 0.8 + dinerServeBonus(state, T), x, y - 22);
       act(state, 'serve', 30, x, y - 30);
       playEffect('clunk');
-      dnImpact('light');
+      dinerImpact('light');
     } else if (T.st === 'check') {
       const ty = tyOf(T.c),
         tip = Math.round(
@@ -349,7 +349,7 @@ const waitStep = (state, layout, server, pi, dt) => {
         );
       state.served += T.c.n;
       state.tips[pi] += act(state, 'check', tip, x, y - 30, '#7CFF8A');
-      dnReview(state, T.c, x, y);
+      dinerReview(state, T.c, x, y);
       T.st = 'dirty';
       T.c = null;
       T.hc = 0;
@@ -495,7 +495,7 @@ const sim = (state, dt) => {
         cols = [];
       for (let k = 0; k < n; k++) cols.push(mix && k >= Math.ceil(n / 2) ? c2 : c1);
       state.L.push(
-        dnFlags(state, {
+        dinerFlags(state, {
           id: ++state.gid,
           p: 5,
           n,
@@ -553,7 +553,7 @@ const sim = (state, dt) => {
     } else if (T.st === 'eat') {
       T.t -= dt * dinerBonus(state, 'eat');
       if (T.t <= 0) {
-        dnAte(state, T, i, layout);
+        onDinerAte(state, T, i, layout);
         if (!T.c) return;
       }
     }
@@ -575,7 +575,7 @@ const sim = (state, dt) => {
         (1 - 0.07 * (state.up.snack || 0)) *
         dinerBonus(state, 'pat', T) *
         (window.dinerPatienceDrain ? dinerPatienceDrain(state) : 1);
-    customer.p -= dt * dnNoise(state, i);
+    customer.p -= dt * dinerNoise(state, i);
     if (customer.p <= 0) {
       state.left++;
       state.stars = Math.max(0, state.stars - 1);
@@ -594,7 +594,7 @@ const sim = (state, dt) => {
       playEffect('thunk', { pitch: 0.7 });
     }
   });
-  dnWorld(state, layout, dt, closed);
+  dinerWorld(state, layout, dt, closed);
   window.dinerTick?.(state, layout, dt);
   state.kit.forEach(k => (k.t -= dt * dinerBonus(state, 'kit', k)));
   for (let n = state.kit.length - 1; n >= 0; n--) {
@@ -622,6 +622,6 @@ D.stepShift = function (state, dt) {
   }
   if (state.net && !netStep(state, dt)) return;
   sim(state, dt);
-  dnAfter(state);
+  dinerAfter(state);
   if (state.over && state.net) netSend(state, true);
 };

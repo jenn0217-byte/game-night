@@ -90,7 +90,7 @@ window.KartArt = (() => {
     if (u.brk) ped(u.brk, 'BRAKE', '#E5322B', kartArt.brk != null);
     ctx.restore();
   };
-  const inC = (p, x, y) => p && Math.hypot(x - p[0], y - p[1]) <= p[2] + 10;
+  const isInCircle = (p, x, y) => p && Math.hypot(x - p[0], y - p[1]) <= p[2] + 10;
   /* pedals: their own finger, so you can hold BRAKE or GAS and steer with the other thumb */
   const at = event => {
     const target = event.target,
@@ -113,8 +113,8 @@ window.KartArt = (() => {
       if (!q) return;
       const u = kartArt.ui;
       let w = null;
-      if (inC(u.brk, q[0], q[1])) w = 'brk';
-      else if (inC(u.ped, q[0], q[1])) w = 'gp';
+      if (isInCircle(u.brk, q[0], q[1])) w = 'brk';
+      else if (isInCircle(u.ped, q[0], q[1])) w = 'gp';
       if (!w) return;
       kartArt[w] = event.pointerId;
       event.stopImmediatePropagation();

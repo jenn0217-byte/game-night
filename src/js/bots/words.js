@@ -1,9 +1,9 @@
 /* bots, Word Duel (you pick the bot's word, it picks yours; both guess) */
 (() => {
-  const bots = VB.B,
-    pk = VB.pickR;
+  const bots = botEngine.B,
+    pk = botEngine.pickR;
   const LIST = () =>
-    (Array.isArray(WD_PICK) ? WD_PICK : String(WD_PICK).split(/[\s,]+/))
+    (Array.isArray(WORD_DUEL_PICK) ? WORD_DUEL_PICK : String(WORD_DUEL_PICK).split(/[\s,]+/))
       .map(w => String(w).toUpperCase())
       .filter(w => /^[A-Z]{5}$/.test(w));
   const fb = (gs, t) => {
@@ -43,7 +43,7 @@
         };
       }
       if (game.status !== 'active') return null;
-      const state = wStat(game, me),
+      const state = wordDuelStatus(game, me),
         T = String(game.secret[other(me)] || '').toUpperCase();
       if (state.done || !T) return null;
       let cand = LIST();
@@ -54,7 +54,7 @@
       cand = cand.filter(w => !state.gs.includes(w));
       if (!cand.length) {
         // not one of the everyday words: any real word that fits the colours
-        for (const word of WD_WORDS) {
+        for (const word of WORD_DUEL_WORDS) {
           if (!state.gs.includes(word) && state.gs.every(x => fb(x, word) === fb(x, T))) cand.push(word);
         }
       }
@@ -66,11 +66,11 @@
       if (!w) return null;
       return {
         fn: async round => {
-          const arr = [...wStat(round, me).gs, w],
+          const arr = [...wordDuelStatus(round, me).gs, w],
             ng = { ...round, guesses: { ...round.guesses, [me]: arr } },
             patch = { guesses: { [me]: arr } },
-            a1 = wStat(ng, me),
-            a2 = wStat(ng, other(me));
+            a1 = wordDuelStatus(ng, me),
+            a2 = wordDuelStatus(ng, other(me));
           if (a1.done && a2.done) {
             patch.status = 'done';
             patch.winner = a1.score === a2.score ? 'tie' : a1.score < a2.score ? me : other(me);
@@ -84,12 +84,12 @@
 
 /* bots, Word Search, Jenga, Operation */
 (() => {
-  const bots = VB.B,
-    pk = VB.pickR;
+  const bots = botEngine.B,
+    pk = botEngine.pickR;
   /* Word Search. Race: the bot looks for one word at a time (Easy ~16s, Medium ~14s, Hard ~11s), on its own steady clock.
    Like you it is quicker on a small grid and slower on a slanted word, and it starts looking when the race starts.
    Speed: the bot waits for your time, then posts its own (Easy mostly slower, Medium half and half, Hard mostly faster). */
-  const WSI = { easy: [12500, 6500], med: [11000, 5000], hard: [8500, 5000] },
+  const WORD_SEARCH_PACE = { easy: [12500, 6500], med: [11000, 5000], hard: [8500, 5000] },
     GRID = { easy: 0.7, med: 1, hard: 1.05, expert: 1.3 },
     SLANTED = { easy: 1.3, med: 1.2, hard: 1.1 };
   bots.ws = {
@@ -99,7 +99,7 @@
     jitter: 0,
     wait: game => {
       try {
-        return game.mode !== 'speed' && wsCountdown(game);
+        return game.mode !== 'speed' && wordSearchCountdown(game);
       } catch (_) {
         return false;
       }
@@ -112,24 +112,24 @@
           time = times[opponent] || {},
           mt = times[me] || {};
         if (mt.end || !time.end) return null;
-        const dur = Math.max(20000, Math.round((time.end - time.start) / VB.next(level))),
+        const dur = Math.max(20000, Math.round((time.end - time.start) / botEngine.next(level))),
           end = now();
         const sf = {};
         game.words.forEach(word => (sf[word.w] = 1));
         return { fn: round => upd(round, { sf: { [me]: sf }, times: { [me]: { start: end - dur, end } } }) };
       }
-      if (wsTimed(game) && !game.endsAt) {
+      if (wordSearchTimed(game) && !game.endsAt) {
         const ready = game.ready || {};
         if (ready[me]) return null;
         return { a: 'ws-ready', ds: {} };
       }
-      if (wsOver(game)) return null;
+      if (wordSearchOver(game)) return null;
       const f = wsF(game),
         left = game.words.filter(word => !f[word.w]);
       if (!left.length) return null;
       const looking = left.find(p => p.w === mem.word),
         next = pk(left.filter(p => p !== looking)),
-        [least, more] = WSI[level] || WSI.med,
+        [least, more] = WORD_SEARCH_PACE[level] || WORD_SEARCH_PACE.med,
         taken = mem.word && !looking; // you found that one first: it already knows the grid a little
       if (next)
         bots.ws.think =
@@ -146,7 +146,7 @@
           if (f2[width] || game.status !== 'active') return;
           await upd(game, { found: { [width]: me }, ft: { [width]: { [me]: now() } } });
           const g2 = games.find(x => x.id === game.id) || game,
-            p = wsEndPatch(g2);
+            p = wordSearchEndPatch(g2);
           if (p) await upd(g2, p);
         },
       };
@@ -170,7 +170,7 @@
       for (let lv2 = 0; lv2 < tower.length; lv2++)
         for (let i = 0; i < 3; i++) {
           attempt(() => {
-            if (twCan(tower, lv2, i)) list.push({ lv: lv2, i, r: twRiskOf(tower, lv2, i, game.moves) });
+            if (canPullBlock(tower, lv2, i)) list.push({ lv: lv2, i, r: towerRiskOf(tower, lv2, i, game.moves) });
           });
         }
       if (!list.length) return null;
@@ -179,7 +179,7 @@
       if (level === 'hard') m = list[Math.floor(Math.random() * Math.min(2, list.length))];
       else if (level === 'med') m = list[Math.floor(Math.random() * Math.max(1, Math.ceil(list.length * 0.4)))];
       else m = pk(list);
-      const fail = Math.random() < twFail(m.r) * (level === 'easy' ? 1.6 : level === 'hard' ? 0.85 : 1);
+      const fail = Math.random() < towerFail(m.r) * (level === 'easy' ? 1.6 : level === 'hard' ? 0.85 : 1);
       return {
         fn: async game => {
           if (game.status !== 'active' || game.turn !== me) return;
@@ -187,7 +187,7 @@
             await upd(game, { status: 'done', winner: other(me), last: { by: me, lv: m.lv, i: m.i } });
             return;
           }
-          const nx = twNext(game.tower, m.lv, m.i);
+          const nx = towerNext(game.tower, m.lv, m.i);
           await upd(game, { tower: nx.nt, moves: game.moves + 1, turn: other(me), last: { by: me, lv: m.lv, i: m.i } });
         },
       };
@@ -222,19 +222,19 @@
     WRITE = 900;
   let spot = null;
   const gaps = (game, cells) => cells.filter(cell => !game['x' + cell]);
-  VB.B.xword = {
+  botEngine.B.xword = {
     steady: true,
     noCands: true,
     think: 9000,
     jitter: 0,
     also: game => game.status === 'active', // there are no turns
     pick(game, choices, level) {
-      const { sol, words, cols } = xwBuild(game.seed, game.mini),
+      const { sol, words, cols } = crosswordBuild(game.seed, game.mini),
         yours = G.xword.at && G.xword.at.id === game.id ? G.xword.at.w : -1; // never the word you are on
       const open = words
-        .map((word, k) => ({ k, gaps: gaps(game, xwCells(word, cols)) }))
+        .map((word, k) => ({ k, gaps: gaps(game, crosswordCells(word, cols)) }))
         .filter(options => options.gaps.length && options.k !== yours);
-      const word = open.find(o => spot && spot.id === game.id && spot.k === o.k) || VB.pickR(open);
+      const word = open.find(o => spot && spot.id === game.id && spot.k === o.k) || botEngine.pickR(open);
       if (!word) return null;
       spot = { id: game.id, k: word.k };
       const cell = word.gaps[0],

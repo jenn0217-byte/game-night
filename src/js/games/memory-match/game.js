@@ -33,7 +33,7 @@ function mmTrayPic(game, f) {
   MM_TRAY.add(k);
   return `<i${fresh ? ' class="new"' : ''}>${mmFace(f)}</i>`;
 }
-const MM_PEEK_MS = 3000;
+const MEMORY_PEEK_MS = 3000;
 function mmPeekOn(game) {
   if (!game.peek || game.status !== 'active') return false;
   let t = MM_PEEKED.get(game.id);
@@ -43,7 +43,7 @@ function mmPeekOn(game) {
     if (!Array.isArray(a)) a = [];
     if (a.includes(game.id)) t = 0;
     else {
-      t = Date.now() + MM_PEEK_MS;
+      t = Date.now() + MEMORY_PEEK_MS;
       a.push(game.id);
       attempt(() => Saved.set('gn-mm-peeked', JSON.stringify(a.slice(-40))));
     }
@@ -130,7 +130,7 @@ G.memory = {
               : '';
     const foot =
       game.status === 'done'
-        ? `<div class="tfoot">${wgAgain(game, '<button class="btn" data-act="memory-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
+        ? `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="memory-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : '';
     const won = p =>
       `<div class="mmwon ${p}">${[
@@ -142,12 +142,12 @@ G.memory = {
       ]
         .map(f => mmTrayPic(game, f))
         .join('')}</div>`;
-    return `${head('Memory Match')}<div class="tsc mmsc"><div class="thud">${tttAv(me, 'You', '', can, `<span class="mcsc1">${cnt(me)}</span>`)}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), '', game.status === 'active' && game.turn === opp, `<span class="mcsc1">${cnt(opp)}</span>`)}</div>
+    return `${head('Memory Match')}<div class="tsc mmsc"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, `<span class="mcsc1">${cnt(me)}</span>`)}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && game.turn === opp, `<span class="mcsc1">${cnt(opp)}</span>`)}</div>
       <div class="mmtray">${won(me)}${won(opp)}</div>
       <div class="mmbw"><div class="mmgrid mmn${game.cards.length}${peeking ? ' mmpeek' : ''}${up.length || showMiss.length ? ' two' : ''}">${cards}</div>${peeking ? '<div class="mmpeekbar"><i></i></div>' : ''}</div>${foot}</div>`;
   },
   after(game) {
-    wgRmToast(game);
+    showRematchToast(game);
     const element = document.querySelector('#view .mmsc');
     if (!element) return;
     const viewport = window.visualViewport,
@@ -196,7 +196,7 @@ G.memory = {
     if (a === 'memory-again') {
       const x = { cards: mmDeal(game.cards.length / 2), got: {}, up: [], turn: other(game.by), miss: null };
       if (game.peek) x.peek = 1;
-      await wgRematch(game, () => create(base('memory', x)));
+      await startRematch(game, () => create(base('memory', x)));
       return;
     }
     if (a !== 'memory-flip' || game.status !== 'active' || game.turn !== me || mmPeekOn(game)) return;

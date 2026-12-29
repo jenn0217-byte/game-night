@@ -1,6 +1,6 @@
 /* Shows the frames, titles and effects a player wears */
 function deco() {
-  if (isPrac()) return;
+  if (isPractice()) return;
   const f = worn('frame'),
     t = worn('title');
   document.querySelectorAll('.gnme,.gss-av').forEach(element => {
@@ -40,9 +40,9 @@ const lookWatch = new MutationObserver(changes => {
     lookWatch.takeRecords();
     return;
   }
-  if (dT) return;
-  dT = requestAnimationFrame(() => {
-    dT = 0;
+  if (drawTimer) return;
+  drawTimer = requestAnimationFrame(() => {
+    drawTimer = 0;
     deco();
   });
 });
@@ -56,7 +56,7 @@ W.S = {
   load,
   save,
   has,
-  req,
+  req: requirementOf,
   left,
   slotOf,
   isCh,
@@ -68,16 +68,16 @@ W.S = {
   gi3Pick,
   GI3PAL,
   GI3FIN,
-  GI3FX,
-  WPAL,
-  wpOpt,
+  GI3FX: ITEM_EFFECTS,
+  WPAL: WEAR_COLORS,
+  wpOpt: wearPictureOptions,
   meId,
   GAMEN,
-  pcol: () => PCOL[meId()],
+  pcol: () => PLAYER_COLORS[meId()],
 };
 /* result-card pill counts in game coins; shift it so it matches the coins-left number everywhere else */
 W.off = () => {
-  const a = W.achCalc();
+  const a = W.countAchievements();
   return (a ? a.coins : 0) - spent(load());
 };
 W.items = IT;

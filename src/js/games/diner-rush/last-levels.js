@@ -31,7 +31,7 @@
         ? ((S_ || {})[dinerRoomOf(n) * 10 + 9] || 0) > 0
         : ((S_ || {})[n - 1] || 0) > 0;
   window.dinerOpen = (mode, n) => {
-    const M = dnProg()[mode] || {};
+    const M = dinerProgress()[mode] || {};
     return dinerIsOpen(M.s || {}, Math.min(49, M.u || 0), n);
   };
   window.dinerRestaurantStars = (S_, r) => {
@@ -45,7 +45,7 @@
    * her catalog: restaurant upgrades (shared) and server upgrades (yours). Same keys and levels
    * as before, so nothing owned is lost
    */
-  Object.assign(UPD, {
+  Object.assign(SERVER_UPGRADES, {
     host: ['Host stand', 'Guests sit down happier: +⅓ heart per level', 3, 'Guests'],
     skill: ['Serving skills', 'Walk 10% faster per level while carrying food', 2, 'Waitress'],
   });
@@ -66,22 +66,23 @@
     equip: 'Podium and coffee 10% quicker per level',
   };
   Object.keys(DS).forEach(k => {
-    if (UPD[k]) UPD[k][1] = DS[k];
+    if (SERVER_UPGRADES[k]) SERVER_UPGRADES[k][1] = DS[k];
   });
   UPS.length = 0;
   ['Waitress', 'Kitchen', 'Guests'].forEach(gp =>
-    Object.keys(UPD).forEach(k => {
-      if (UPD[k][3] === gp) UPS.push([k, UPD[k][0], UPD[k][1], UPD[k][2]]);
+    Object.keys(SERVER_UPGRADES).forEach(k => {
+      if (SERVER_UPGRADES[k][3] === gp)
+        UPS.push([k, SERVER_UPGRADES[k][0], SERVER_UPGRADES[k][1], SERVER_UPGRADES[k][2]]);
     }),
   );
-  UPICO.host = svg(
+  UPGRADE_ICONS.host = svg(
     `<rect x="7" y="9" width="10" height="11" rx="1.5" fill="#C98A4B" ${sk}/><path d="M5 9h14" ${sk}/><path d="M9 6h6v3H9z" fill="#fff" ${sk}/><circle cx="12" cy="14.5" r="2" fill="#FF6FB0" ${sk}/>`,
   );
-  UPICO.skill = svg(
+  UPGRADE_ICONS.skill = svg(
     `<ellipse cx="12" cy="15" rx="8" ry="2.6" fill="#E8EDF1" ${sk}/><path d="M6 14a6 6 0 0112 0z" fill="#FFB347" ${sk}/><path d="M2 9h4M1 12h4" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round"/>`,
   );
   const SRV = ['shoes', 'tray', 'pad', 'serve', 'clear', 'skill'];
-  window.dinerRestaurantUpgrades = Object.keys(UPD).filter(k => !SRV.includes(k));
+  window.dinerRestaurantUpgrades = Object.keys(SERVER_UPGRADES).filter(k => !SRV.includes(k));
   const SC5 = [2, 3, 5, 7, 9],
     SCP = {
       tray: [4, 7],
@@ -95,8 +96,8 @@
       host: [3, 5, 8],
     },
     STYS = 8;
-  window.DINER_UPGRADES = Object.fromEntries(Object.keys(UPD).map(k => [k, SCP[k] || SC5]));
-  window.dinerHostBonus = state => 0.35 * lvOf(state, 'host');
+  window.DINER_UPGRADES = Object.fromEntries(Object.keys(SERVER_UPGRADES).map(k => [k, SCP[k] || SC5]));
+  window.dinerHostBonus = state => 0.35 * upgradeLevel(state, 'host');
 
   /* one time: leftover tips become bonus stars (250 tips = 1 star, up to 60) */
   const conv = progress => {
@@ -126,7 +127,7 @@
 
   /* Together: the guest sends upgrades + equipment; the host's room uses the best of both */
   window.dinerSharedUpgrades = () => {
-    const progress = dnProg();
+    const progress = dinerProgress();
     return Object.assign({}, progress.up || {}, { equipment: progress.eq || {} });
   };
   window.dinerMergeEquipment = (state, u) => {
@@ -134,14 +135,14 @@
       const r = (state.cfg && state.cfg.r) || 0,
         o = ((u && u.equipment) || {})[r] || {};
       state.eqs = state.eqs || [];
-      (EQ[r] || []).forEach(e => {
+      (EQUIPMENT_ITEMS[r] || []).forEach(e => {
         if (o[e[0]] && !state.eqs.includes(e[3])) state.eqs.push(e[3]);
       });
     });
   };
 
   window.dinerShopWants = () => {
-    const progress = dnProg(),
+    const progress = dinerProgress(),
       w = wallet(progress);
     return (
       (progress.rw || 0) > 0 ||
@@ -154,19 +155,19 @@
 
   /* the shop */
   const row = (k, P, w) => {
-    const u = UPD[k],
+    const u = SERVER_UPGRADES[k],
       l = (P.up || {})[k] || 0,
       mx = u[2],
       cost = upCost(l, k),
       full = l >= mx,
       ok = !full && w >= cost;
-    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${UPICO[k] || '⭐'}</span><span style="flex:1;min-width:0"><b style="white-space:nowrap">${esc(u[0])}</b> <span style="font-size:.7rem;white-space:nowrap">${'●'.repeat(l)}<span style="color:#D8D5DF">${'●'.repeat(Math.max(0, mx - l))}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${esc(u[1])}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${esc(u[0])} for ${cost} stars" style="${btnS(ok)}">★ ${cost}</button>`}</div>`;
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${UPGRADE_ICONS[k] || '⭐'}</span><span style="flex:1;min-width:0"><b style="white-space:nowrap">${esc(u[0])}</b> <span style="font-size:.7rem;white-space:nowrap">${'●'.repeat(l)}<span style="color:#D8D5DF">${'●'.repeat(Math.max(0, mx - l))}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${esc(u[1])}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${esc(u[0])} for ${cost} stars" style="${buttonStyle(ok)}">★ ${cost}</button>`}</div>`;
   };
   const sec = (t, s) =>
     `<div style="grid-column:1/-1;background:#F1EFF5;padding:5px 10px;text-align:left;font-weight:900;font-size:.75rem;letter-spacing:.06em;color:#6C6A78;text-transform:uppercase">${t}${s ? ` <span style="text-transform:none;letter-spacing:0;font-weight:700">· ${s}</span>` : ''}</div>`;
   const shop15 = () => {
-    const shop = DNUI.shop,
-      progress = dnProg(),
+    const shop = dinerUi.shop,
+      progress = dinerProgress(),
       w = wallet(progress),
       rw = progress.rw || 0,
       level = shop.lv,
@@ -189,15 +190,15 @@
     dinerRestaurantUpgrades.forEach(dinerRestaurantUpgrade => (h += row(dinerRestaurantUpgrade, progress, w)));
     h += sec('Your server upgrades', 'just yours: they go with your waitress');
     SRV.forEach(k => (h += row(k, progress, w)));
-    h += eqRows();
+    h += equipmentRows();
     h += sec('Restaurant style', 'each one owned: guests 3% more patient');
     const styOn = progress.styOn || '',
       mine = progress.sty || {};
-    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${HOUSE}</span><span style="flex:1"><b>Each restaurant's own look</b></span>${styOn ? `<button data-act="diner-sty" data-s="" style="${btnS(1, '#fff')}">Use</button>` : '<span style="font-weight:900;color:#1F8A3B">In use</span>'}</div>`;
+    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${HOUSE}</span><span style="flex:1"><b>Each restaurant's own look</b></span>${styOn ? `<button data-act="diner-sty" data-s="" style="${buttonStyle(1, '#fff')}">Use</button>` : '<span style="font-weight:900;color:#1F8A3B">In use</span>'}</div>`;
     STY.forEach(s => {
       const has = mine[s[0]],
         ok = w >= STYS;
-      h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff">${sw(s)}<span style="flex:1"><b>${s[1]}</b></span>${has ? (styOn === s[0] ? '<span style="font-weight:900;color:#1F8A3B">In use</span>' : `<button data-act="diner-sty" data-s="${s[0]}" style="${btnS(1, '#fff')}">Use</button>`) : `<button ${ok ? '' : 'disabled'} data-act="diner-stybuy" data-s="${s[0]}" aria-label="Buy ${s[1]} for ${STYS} stars" style="${btnS(ok)}">★ ${STYS}</button>`}</div>`;
+      h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff">${sw(s)}<span style="flex:1"><b>${s[1]}</b></span>${has ? (styOn === s[0] ? '<span style="font-weight:900;color:#1F8A3B">In use</span>' : `<button data-act="diner-sty" data-s="${s[0]}" style="${buttonStyle(1, '#fff')}">Use</button>`) : `<button ${ok ? '' : 'disabled'} data-act="diner-stybuy" data-s="${s[0]}" aria-label="Buy ${s[1]} for ${STYS} stars" style="${buttonStyle(ok)}">★ ${STYS}</button>`}</div>`;
     });
     h += '</div>';
     const ft = `<div style="display:flex;gap:10px;align-items:center"><button class="btn ghost" style="flex:0 0 auto;min-width:96px;margin:0" data-act="diner-levels">Levels</button><button class="btn arcplay" style="flex:1;margin:0" data-act="diner-shopgo"><svg width="11" height="12" viewBox="0 0 11 12" style="vertical-align:-1px;margin-right:6px" aria-hidden="true"><path d="M1 1.2v9.6c0 .7.8 1.1 1.4.7l7.3-4.8c.5-.3.5-1.1 0-1.4L2.4.5C1.8.1 1 .5 1 1.2z" fill="currentColor"/></svg>Start ${esc(R.name)} ${dinerNumberInRoom(level) + 1}</button></div>`;
@@ -207,19 +208,19 @@
   {
     const picker = window.dinerMenu.picker;
     window.dinerMenu.picker = mode => {
-      const progress = dnProg();
+      const progress = dinerProgress();
       if (conv(progress)) save(progress);
-      convSay(dnProg());
+      convSay(dinerProgress());
       return picker(mode).replace(
         'Upgrades and styles</button>',
-        'Upgrades <span style="opacity:.8">· ★ ' + wallet(dnProg()) + ' to spend</span></button>',
+        'Upgrades <span style="opacity:.8">· ★ ' + wallet(dinerProgress()) + ' to spend</span></button>',
       );
     };
   }
 
   window.dnDone = (game, dn, state) => {
     {
-      const P0 = dnProg();
+      const P0 = dinerProgress();
       if (conv(P0)) save(P0);
     }
     window.dnSaveAchievements(game, dn, state);
@@ -232,7 +233,7 @@
     diner.view = function (game) {
       let h = view.call(this, game);
       try {
-        if (DNUI.shop && typeof h === 'string') {
+        if (dinerUi.shop && typeof h === 'string') {
           const i = h.indexOf('<div class="dnshopo"');
           if (i >= 0) h = h.slice(0, i) + shop15();
         }
@@ -242,14 +243,14 @@
       return h;
     };
     diner.act = async function (action, element, game) {
-      if (DNUI.shop && /^diner-(buy|stybuy|free)$/.test(action) && performance.now() - (DNUI.shop.at || 0) < 450)
+      if (dinerUi.shop && /^diner-(buy|stybuy|free)$/.test(action) && performance.now() - (dinerUi.shop.at || 0) < 450)
         return;
       if (action === 'diner-shop') {
-        const progress = dnProg();
+        const progress = dinerProgress();
         if (conv(progress)) save(progress);
       }
       if (action === 'diner-buy') {
-        const progress = dnProg();
+        const progress = dinerProgress();
         conv(progress);
         const up = (progress.up = progress.up || {}),
           u = UPS.find(x => x[0] === element.dataset.u);
@@ -269,7 +270,7 @@
         return;
       }
       if (action === 'diner-stybuy') {
-        const progress = dnProg();
+        const progress = dinerProgress();
         conv(progress);
         const s = element.dataset.s;
         if (STY.some(x => x[0] === s) && !(progress.sty || {})[s] && wallet(progress) >= STYS) {
@@ -283,7 +284,7 @@
         return;
       }
       if (action === 'diner-free' && String(element.dataset.u || '').startsWith('tips')) {
-        const progress = dnProg();
+        const progress = dinerProgress();
         if (!(progress.rw > 0)) return;
         progress.rw--;
         progress.rwN = (progress.rwN || 0) + 1;

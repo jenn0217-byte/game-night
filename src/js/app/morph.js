@@ -13,8 +13,8 @@
         (!!a.id || a.getAttribute('data-act') === b.getAttribute('data-act'))));
   const sig = n => n.tagName + '#' + (n.id || '') + '.' + (n.getAttribute('class') || '');
   /* style: written only when the view's value changed since the last render, so what the game's own fit code added at
-     runtime (gpFit height, board size, pawn transforms) stays and an unchanged value costs no restyle */
-  const attrs = (element, b) => {
+     runtime (fitGameHeight height, board size, pawn transforms) stays and an unchanged value costs no restyle */
+  const copyAttributes = (element, b) => {
     const attributes = b.attributes;
     let hs = false;
     for (let i = 0; i < attributes.length; i++) {
@@ -164,7 +164,7 @@
         }
         if (same(firstChild, node)) {
           if (firstChild.nodeType === 1) {
-            attrs(firstChild, node);
+            copyAttributes(firstChild, node);
             kids(firstChild, node);
           } else if (firstChild.data !== node.data) firstChild.data = node.data;
           firstChild = firstChild.nextSibling;

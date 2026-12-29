@@ -47,7 +47,7 @@ const lifeLookDef = p => {
       if (a || b) kr = wantsPink(p);
     }
   });
-  return { car: PCOL[p], me: kr ? '#FF7DB8' : '#5C9BFF', sp: kr ? '#5C9BFF' : '#FF7DB8' };
+  return { car: PLAYER_COLORS[p], me: kr ? '#FF7DB8' : '#5C9BFF', sp: kr ? '#5C9BFF' : '#FF7DB8' };
 };
 const lifeLook = (game, p) => Object.assign(lifeLookDef(p), (game && game['look_' + p]) || {});
 const lifeSaved = () => {
@@ -64,7 +64,7 @@ const lifeCarSvg = (p, v, L) => {
   const n = Math.min(6, 1 + v.married + v.kids),
     car = L.car,
     cd = lifeShade(car, 0.28),
-    PK = '#FF7DB8',
+    CAR_PINK = '#FF7DB8',
     BL = '#5C9BFF',
     mine = L.me,
     them = L.sp,
@@ -81,7 +81,7 @@ const lifeCarSvg = (p, v, L) => {
   const pegs = holes
     .map(([x, y], k) => {
       const col =
-        k >= n ? null : k === 0 ? mine : k === 1 && v.married ? them : (k + (p === 'p1' ? 0 : 1)) % 2 ? BL : PK;
+        k >= n ? null : k === 0 ? mine : k === 1 && v.married ? them : (k + (p === 'p1' ? 0 : 1)) % 2 ? BL : CAR_PINK;
       const pale = col === '#FFFFFF' || col === '#FFD43B';
       return `<circle cx="${x}" cy="${y}" r="2.9" fill="#000" opacity=".38"/>${
         col
@@ -121,7 +121,7 @@ function lifeWheel(can, ang) {
         a1 = ((k * 36 - 72) * Math.PI) / 180,
         m = ((k * 36 - 90) * Math.PI) / 180;
       const Pt = (rr, aa) => `${(rr * Math.cos(aa)).toFixed(2)} ${(rr * Math.sin(aa)).toFixed(2)}`;
-      return `<path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, a1)}Z" fill="${LIFE_WC[k]}"/><path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, (a0 + a1) / 2)}Z" fill="#fff" opacity=".1"/><text x="${(37 * Math.cos(m)).toFixed(2)}" y="${(37 * Math.sin(m) + 4.6).toFixed(2)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Nunito,sans-serif" stroke="#000" stroke-opacity=".25" stroke-width=".8" paint-order="stroke" transform="rotate(${k * 36} ${(37 * Math.cos(m)).toFixed(2)} ${(37 * Math.sin(m)).toFixed(2)})">${k + 1}</text>`;
+      return `<path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, a1)}Z" fill="${LIFE_WHEEL_COLORS[k]}"/><path d="M0 0L${Pt(r, a0)}A${r} ${r} 0 0 1 ${Pt(r, (a0 + a1) / 2)}Z" fill="#fff" opacity=".1"/><text x="${(37 * Math.cos(m)).toFixed(2)}" y="${(37 * Math.sin(m) + 4.6).toFixed(2)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Nunito,sans-serif" stroke="#000" stroke-opacity=".25" stroke-width=".8" paint-order="stroke" transform="rotate(${k * 36} ${(37 * Math.cos(m)).toFixed(2)} ${(37 * Math.sin(m)).toFixed(2)})">${k + 1}</text>`;
     }).join('');
   const sep = Array.from({ length: 10 }, (_, k) => {
     const a = ((k * 36 - 108) * Math.PI) / 180;
@@ -160,7 +160,7 @@ const lifeCard = (k, i, ico, name, lines, flip, act, val) =>
   `<button class="lpkard ${k}${flip ? ' flip' : ''}" style="--d:${0.12 + i * 0.16}s" data-act="${act || 'life-pick'}" ${val != null ? `data-v="${val}"` : `data-i="${i}"`}><span class="lpcf"><span class="lph">${{ career: 'CAREER', house: 'HOUSE', college: 'COLLEGE', job: 'CAREER', salary: 'SALARY', estate: 'RETIRE', acres: 'RETIRE' }[k]}</span><span class="lpart"><i>${ico}</i></span><b>${esc(name)}</b>${lines}</span><span class="lpcb"><i>LIFE<br>PATH</i></span></button>`;
 /* one event card after the car stops */
 function lifeEvent(element, game, seat, position, done) {
-  const square = LIFE_SP[position],
+  const square = LIFE_SPACES[position],
     player = game.pl[seat],
     mid = element.querySelector('.gp-mid');
   if (!square || !mid) return 0;

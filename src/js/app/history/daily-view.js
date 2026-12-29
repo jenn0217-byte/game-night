@@ -1,6 +1,6 @@
 /* The pages for achievements, daily challenges and Game Night */
 function achView() {
-  const a = achCalc();
+  const a = countAchievements();
   if (!a || !a.list) return '';
   const got = a.list.filter(q => q.ok).length;
   if (window.TrophyRoom) return dayView() + nightView();
@@ -11,7 +11,7 @@ function achView() {
   for (const q of a.list) {
     const hide = q.secret && !q.ok;
     const pct = q.max ? Math.round((q.cur / q.max) * 100) : 0;
-    h += `<div class="gnw-a${q.ok ? ' ok' : ''}${hide ? ' sec' : ''}"><i>${hide ? '❔' : q.ic}</i><b>${hide ? 'Secret' : q.t}</b><small>${hide ? 'Keep playing to find it' : q.d}</small>${q.ok ? `<em>${COINSVG}${q.coins}</em>` : hide || q.max <= 1 ? `<em class="lk">${COINSVG}${q.coins}</em>` : `<span class="gnw-pb"><span style="width:${pct}%"></span></span><em class="lk">${q.cur}/${q.max}</em>`}</div>`;
+    h += `<div class="gnw-a${q.ok ? ' ok' : ''}${hide ? ' sec' : ''}"><i>${hide ? '❔' : q.ic}</i><b>${hide ? 'Secret' : q.t}</b><small>${hide ? 'Keep playing to find it' : q.d}</small>${q.ok ? `<em>${COIN_SVG}${q.coins}</em>` : hide || q.max <= 1 ? `<em class="lk">${COIN_SVG}${q.coins}</em>` : `<span class="gnw-pb"><span style="width:${pct}%"></span></span><em class="lk">${q.cur}/${q.max}</em>`}</div>`;
   }
   return h + '</div>' + trophyView();
 }
@@ -19,7 +19,7 @@ function achView() {
 function achToast() {
   try {
     if ((typeof practice !== 'undefined' && practice) || !me) return;
-    const a = achCalc();
+    const a = countAchievements();
     if (!a || !a.list) return;
     const now = a.list.filter(q => q.ok).map(q => q.id),
       k = 'gn-ach2-' + me;
@@ -39,13 +39,14 @@ function achToast() {
     report(error);
   }
 }
-let atT = 0;
+let achievementCheckTimer = 0;
 new MutationObserver(() => {
-  clearTimeout(atT);
-  atT = setTimeout(achToast, 1200);
+  clearTimeout(achievementCheckTimer);
+  achievementCheckTimer = setTimeout(achToast, 1200);
 }).observe(document.body, { childList: true });
 /* views: today's challenges, Game Nights, trophy shelf */
-const esc3 = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+const escapeText = v =>
+  String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 /* a challenge about one game shows that game's own picture */
 const dayPic = q =>
   !q.ok && q.type && ICON[q.type]
@@ -61,7 +62,7 @@ function dayView() {
   let h = `<h2 class="hs gnw-ah">Today’s challenges <small>${got} of 3 done</small></h2><p class="gnw-sub2">New ones every day at midnight. Everyone gets the same three.</p><div class="gnw-dl">`;
   for (const q of t.list) {
     const pct = Math.round((q.cur / q.need) * 100);
-    h += `<div class="gnw-d${q.ok ? ' ok' : ''}"><i>${dayPic(q)}</i><span><b>${esc3(q.txt)}</b>${q.ok ? '<small>Done!</small>' : `<span class="gnw-pb"><span style="width:${pct}%"></span></span><small>${q.cur} of ${q.need}</small>`}</span><em class="${q.ok ? '' : 'lk'}">${COINSVG}${q.coins}</em></div>`;
+    h += `<div class="gnw-d${q.ok ? ' ok' : ''}"><i>${dayPic(q)}</i><span><b>${escapeText(q.txt)}</b>${q.ok ? '<small>Done!</small>' : `<span class="gnw-pb"><span style="width:${pct}%"></span></span><small>${q.cur} of ${q.need}</small>`}</span><em class="${q.ok ? '' : 'lk'}">${COIN_SVG}${q.coins}</em></div>`;
   }
   return h + '</div>';
 }
@@ -75,23 +76,23 @@ function nightView() {
   if (now)
     h += `<p><b>🎉 Game Night is on!</b> ${now.n} games so far tonight, ${now.w} wins for you. Keep going, it ends after 2 hours with no game.</p>`;
   else if (op)
-    h += `<p><b>Tonight: ${op.n} of ${NIGHT_GAMES} games</b> <span class="gnw-pb"><span style="width:${Math.round((op.n / NIGHT_GAMES) * 100)}%"></span></span>Play ${NIGHT_GAMES - op.n} more${op.ty.size < 2 ? ' (at least 2 different games)' : ''} for a Game Night and ${COINSVG}${COIN.night}.</p>`;
+    h += `<p><b>Tonight: ${op.n} of ${NIGHT_GAMES} games</b> <span class="gnw-pb"><span style="width:${Math.round((op.n / NIGHT_GAMES) * 100)}%"></span></span>Play ${NIGHT_GAMES - op.n} more${op.ty.size < 2 ? ' (at least 2 different games)' : ''} for a Game Night and ${COIN_SVG}${COIN.night}.</p>`;
   else
-    h += `<p>Play ${NIGHT_GAMES} games with the same person in one evening (at least 2 different games) to finish a Game Night and earn ${COINSVG}${COIN.night}. Whoever wins more takes the Game Night Cup.</p>`;
+    h += `<p>Play ${NIGHT_GAMES} games with the same person in one evening (at least 2 different games) to finish a Game Night and earn ${COIN_SVG}${COIN.night}. Whoever wins more takes the Game Night Cup.</p>`;
   return h + '</div>';
 }
 function trophyView() {
   const tr = trophies();
   if (!tr) return '';
   let h = `<h2 class="hs gnw-ah">Trophy shelf <small>${tr.n} trophies</small></h2><div class="gnw-tro">`;
-  h += `<div class="gnw-tr arc">${tr.arc.map(a => `<span class="gnw-t${a.n ? ' ok' : ''}" title="${esc3(a.d)}"><i>${a.ic}</i><b>${esc3(a.t)}${a.n > 1 ? ` ×${a.n}` : ''}</b><small>${a.n ? 'Earned' : esc3(a.d)}</small></span>`).join('')}</div>`;
+  h += `<div class="gnw-tr arc">${tr.arc.map(a => `<span class="gnw-t${a.n ? ' ok' : ''}" title="${escapeText(a.d)}"><i>${a.ic}</i><b>${escapeText(a.t)}${a.n > 1 ? ` ×${a.n}` : ''}</b><small>${a.n ? 'Earned' : escapeText(a.d)}</small></span>`).join('')}</div>`;
   if (!tr.games.length) h += `<p class="gnw-sub2">Win a game to put your first trophy on the shelf.</p>`;
   for (const game of tr.games)
-    h += `<div class="gnw-tg"><b>${esc3(game.title)}</b><span>${tr.TRO.map((t, i) => `<i class="${game.got[i] ? 'ok' : ''}" title="${t[2]}: ${t[3]}" aria-label="${t[2]} ${game.got[i] ? 'earned' : 'not yet: ' + t[3]}">${t[1]}</i>`).join('')}</span><small>${game.w} ${game.w === 1 ? 'win' : 'wins'}</small></div>`;
+    h += `<div class="gnw-tg"><b>${escapeText(game.title)}</b><span>${tr.TRO.map((t, i) => `<i class="${game.got[i] ? 'ok' : ''}" title="${t[2]}: ${t[3]}" aria-label="${t[2]} ${game.got[i] ? 'earned' : 'not yet: ' + t[3]}">${t[1]}</i>`).join('')}</span><small>${game.w} ${game.w === 1 ? 'win' : 'wins'}</small></div>`;
   return h + `</div><p class="gnw-sub2">🥉 1 win · 🥈 10 wins · 🥇 25 wins · 💎 Pro skill</p>`;
 }
 /* toasts once per phone for a finished challenge or Game Night (first run after the update only remembers) */
-function evToast() {
+function showEventToast() {
   if ((typeof practice !== 'undefined' && practice) || !me) return;
   const t = today(),
     ns = nights();
@@ -121,18 +122,18 @@ function evToast() {
     ),
   );
 }
-let evT = 0;
+let eventTimer = 0;
 new MutationObserver(() => {
-  clearTimeout(evT);
-  evT = setTimeout(evToast, 1300);
+  clearTimeout(eventTimer);
+  eventTimer = setTimeout(showEventToast, 1300);
 }).observe(document.body, { childList: true });
 const api = {
   fam,
   COIN,
   COIN_RATES,
   dayPic,
-  COINSVG,
-  achCalc,
+  COINSVG: COIN_SVG,
+  countAchievements,
   achView,
   dayView,
   dayCount: () => {
@@ -148,7 +149,7 @@ const api = {
 
   coins() {
     const w = calc(),
-      a = achCalc();
+      a = countAchievements();
     return (w ? w.total : 0) + (a ? a.coins : 0);
   },
   forEv(earned) {
@@ -156,7 +157,7 @@ const api = {
     return w && earned ? w.per[earned.room + '/' + earned.id] || null : null;
   },
   chip(cls) {
-    return `<span class="gnw-chip ${cls || ''}">${COINSVG}<b>${api.coins().toLocaleString('en-US')}</b><small>coins</small></span>`;
+    return `<span class="gnw-chip ${cls || ''}">${COIN_SVG}<b>${api.coins().toLocaleString('en-US')}</b><small>coins</small></span>`;
   },
 };
 window.Wallet = api;

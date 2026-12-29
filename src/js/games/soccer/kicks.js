@@ -6,18 +6,18 @@ Z.aimHere = function (state, t) {
     dy = input.c.by - input.d.by,
     len = hyp(dx, dy);
   if (len < 10) return null;
-  const [ux, uy] = wdir(dx, dy),
+  const [ux, uy] = walkDirection(dx, dy),
     p = clamp(len / (state.FBW * 0.24), 0.08, 1),
     carrier = state.P[state.ball.o],
     gx = goalX(state, t),
     direction = dirOf(state, t);
-  const toG = Math.abs(gx - carrier.x),
-    ty = ux * direction > 0.15 ? carrier.y + (uy / Math.abs(ux)) * toG : null,
-    shot = toG < 36 && ty != null && ty > G0 - 9 && ty < G1 + 9;
-  const crn = state.setp === 'corner',
-    shot2 = shot && !crn;
-  let dist = shot2 ? toG + 2 : 4 + p * 41,
-    loft = crn || (!shot && p > 0.74),
+  const distanceToGoal = Math.abs(gx - carrier.x),
+    ty = ux * direction > 0.15 ? carrier.y + (uy / Math.abs(ux)) * distanceToGoal : null,
+    shot = distanceToGoal < 36 && ty != null && ty > G0 - 9 && ty < G1 + 9;
+  const isCorner = state.setp === 'corner',
+    shot2 = shot && !isCorner;
+  let dist = shot2 ? distanceToGoal + 2 : 4 + p * 41,
+    loft = isCorner || (!shot && p > 0.74),
     ax = ux,
     ay = uy,
     mate = -1;
@@ -25,7 +25,7 @@ Z.aimHere = function (state, t) {
   if (!shot2) {
     const tx = carrier.x + ux * dist,
       ty0 = carrier.y + uy * dist;
-    let bd = crn ? 9 : 7;
+    let bd = isCorner ? 9 : 7;
     state.P.forEach(q => {
       if (q.t !== t || q === carrier || q.off || q.r === 'G') return;
       const d2 = hyp(q.x - tx, q.y - ty0);
@@ -45,7 +45,7 @@ Z.aimHere = function (state, t) {
         ax = vx / l;
         ay = vy / l;
         dist = l;
-        loft = crn || (loft && l > 18);
+        loft = isCorner || (loft && l > 18);
       } else mate = -1;
     }
   }
@@ -68,7 +68,7 @@ Z.kick = function (state, t, dx, dy, len, A0) {
     A0 ||
     this.aimInfo(state, t) ||
     (() => {
-      const [ux, uy] = wdir(dx, dy);
+      const [ux, uy] = walkDirection(dx, dy);
       return { ux, uy, p: clamp(len / (state.FBW * 0.24), 0.08, 1), shot: 0, dist: 20, loft: 0 };
     })();
   const ball = state.ball,
@@ -148,7 +148,7 @@ Z.shoot = function (state, t, kicker, cy, p, quick) {
   ball.y = kicker.y;
   state.stat.sh[t]++;
   const keeper = state.P.find(q => q.t !== t && q.r === 'G' && !q.off),
-    on = cy > G0 && cy < G1 && cz < GH;
+    on = cy > G0 && cy < G1 && cz < GHOST_KEY;
   let save = 0,
     par = 0;
   if (on && keeper) {
@@ -166,8 +166,8 @@ Z.shoot = function (state, t, kicker, cy, p, quick) {
   }
   const wood =
     !save &&
-    (((Math.abs(cy - G0) < 0.32 || Math.abs(cy - G1) < 0.32) && cz < GH) ||
-      (cz > GH - 0.18 && cz < GH + 0.3 && cy > G0 && cy < G1));
+    (((Math.abs(cy - G0) < 0.32 || Math.abs(cy - G1) < 0.32) && cz < GHOST_KEY) ||
+      (cz > GHOST_KEY - 0.18 && cz < GHOST_KEY + 0.3 && cy > G0 && cy < G1));
   if (on) state.stat.ot[t]++;
   state.shot = {
     t,
@@ -190,7 +190,7 @@ Z.shoot = function (state, t, kicker, cy, p, quick) {
 Z.dribble = function (state, t, dx, dy) {
   const ball = state.ball,
     c = state.P[ball.o];
-  const [ux, uy] = wdir(dx, dy);
+  const [ux, uy] = walkDirection(dx, dy);
 
   c.bx = ux;
   c.by = uy;
@@ -207,7 +207,7 @@ Z.dribble = function (state, t, dx, dy) {
 Z.slide = function (state, t, dx, dy) {
   const p = state.P[state.sel[t]];
   if (!p || p.sl > 0 || p.dn > 0) return;
-  let [ux, uy] = wdir(dx, dy);
+  let [ux, uy] = walkDirection(dx, dy);
   const ball = state.ball,
     bx = ball.x - p.x,
     by = ball.y - p.y,

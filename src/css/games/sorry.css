@@ -30,7 +30,7 @@
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
-/* solid (same tone as before on the purple strip) so they stay readable over a zoomed-in board */
+/* solid, so they stay readable over a zoomed-in board */
 .rhdock.rhfloat .rhsplit .opt:not([aria-pressed='true']) {
   background: #5b5391;
 }

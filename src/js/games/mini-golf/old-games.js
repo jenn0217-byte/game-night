@@ -168,16 +168,16 @@ const GOLF_BOX = [
   [95, 155, 5, 155],
   [5, 155, 5, 5],
 ];
-const GOLF_WR = 1.4,
-  GOLF_BR = 2.2,
-  GOLF_H = 1 / 240,
-  GOLF_VMAX = 205,
+const GOLF_WALL_RADIUS = 1.4,
+  GOLF_BALL_RADIUS = 2.2,
+  GOLF_STEP = 1 / 240,
+  GOLF_MAX_SPEED = 205,
   GOLF_SINK = 0.3,
   GOLF_STAMP = 1.2,
   GOLF_SENT = 0.8;
-const golfN = game => (game && game.n ? game.n : 6);
+const golfHoleCount = game => (game && game.n ? game.n : 6);
 /* the 100x160 course sits inside a world sized to the real free space (scene fills the screen); HUD band on top */
-const GD = { dx: 0, dy: 24, W: 100, H: 184, HUD: 24 };
+const GOLF_DESIGN = { dx: 0, dy: 24, W: 100, H: 184, HUD: 24 };
 const GOLF_CACHE = { layer: new Map(), tw: new Map(), mill: new Map() };
 function golfCacheGet(m, key, make, max) {
   let v = m.get(key);
@@ -195,7 +195,7 @@ function golfCacheGet(m, key, make, max) {
  */
 {
   around(render, (next, ...args) => {
-    const current = CV.cur;
+    const current = canvasGame.cur;
     if (current && current.st && current.st.gest && cur() && cur().type === 'golf') {
       ui.needRender = true;
       return;
@@ -203,7 +203,7 @@ function golfCacheGet(m, key, make, max) {
     return next(...args);
   });
 }
-function golfFreeH(host) {
+function golfFreeHeight(host) {
   const wrap = host.closest('.wrap'),
     v = host.parentNode;
   let after = 0;
@@ -223,11 +223,11 @@ function golfFreeH(host) {
 }
 const GOLF_GAP = 14;
 function golfSize(width, h) {
-  const k = Math.min(width / 100, h / (160 + GD.HUD + GOLF_GAP));
-  GD.W = +(width / k).toFixed(3);
-  GD.H = +(h / k).toFixed(3);
-  GD.dx = (GD.W - 100) / 2;
-  GD.dy = GD.HUD + Math.max(0, (GD.H - GD.HUD - 160 - GOLF_GAP) * 0.5);
+  const k = Math.min(width / 100, h / (160 + GOLF_DESIGN.HUD + GOLF_GAP));
+  GOLF_DESIGN.W = +(width / k).toFixed(3);
+  GOLF_DESIGN.H = +(h / k).toFixed(3);
+  GOLF_DESIGN.dx = (GOLF_DESIGN.W - 100) / 2;
+  GOLF_DESIGN.dy = GOLF_DESIGN.HUD + Math.max(0, (GOLF_DESIGN.H - GOLF_DESIGN.HUD - 160 - GOLF_GAP) * 0.5);
 }
 const golfBig = block => block[2] > 12 && block[3] > 12;
 function golfGeo(hole) {
@@ -250,7 +250,7 @@ function golfGeo(hole) {
     mill: H.mill || null,
   });
 }
-const inR = (b, r) => b.x > r.x && b.x < r.x + r.w && b.y > r.y && b.y < r.y + r.h;
+const isInBox = (b, r) => b.x > r.x && b.x < r.x + r.w && b.y > r.y && b.y < r.y + r.h;
 /*
  * Fixed 240 steps/s accumulated from elapsed ms (clamped at 50 ms, at most 14 steps per frame);
  * positions interpolated for drawing.
@@ -260,7 +260,7 @@ const inR = (b, r) => b.x > r.x && b.x < r.x + r.w && b.y > r.y && b.y < r.y + r
 function golfSim(hole, x, y, vx, vy, mp) {
   const geometry = golfGeo(hole),
     height = geometry.H,
-    b = { x, y, vx, vy, r: GOLF_BR, m: 1 };
+    b = { x, y, vx, vy, r: GOLF_BALL_RADIUS, m: 1 };
   return {
     b,
     px: x,
@@ -275,7 +275,7 @@ function golfSim(hole, x, y, vx, vy, mp) {
     done: false,
     near: 1e9,
     step(dt) {
-      const h = GOLF_H;
+      const h = GOLF_STEP;
       this.acc += Math.min(0.05, Math.max(0, dt));
       let n = 0;
       while (this.acc >= h && !this.done && n < 14) {
@@ -290,7 +290,7 @@ function golfSim(hole, x, y, vx, vy, mp) {
     pos() {
       const ball = this.b;
       if (this.done) return [ball.x, ball.y];
-      const k = Math.min(1, this.acc / GOLF_H);
+      const k = Math.min(1, this.acc / GOLF_STEP);
       return [this.px + (ball.x - this.px) * k, this.py + (ball.y - this.py) * k];
     },
     sub(h) {
@@ -303,12 +303,12 @@ function golfSim(hole, x, y, vx, vy, mp) {
           break;
         }
       for (const slope of geometry.slope)
-        if (inR(ball, slope)) {
+        if (isInBox(ball, slope)) {
           ball.vx += slope.d[0] * slope.k * h;
           ball.vy += slope.d[1] * slope.k * h;
         }
       for (const s of geometry.boost)
-        if (inR(ball, s)) {
+        if (isInBox(ball, s)) {
           const al = ball.vx * s.d[0] + ball.vy * s.d[1];
           if (al < 170) {
             ball.vx += s.d[0] * 520 * h;
@@ -317,12 +317,12 @@ function golfSim(hole, x, y, vx, vy, mp) {
         }
       ball.x += ball.vx * h;
       ball.y += ball.vy * h;
-      ball.r = GOLF_BR + GOLF_WR;
+      ball.r = GOLF_BALL_RADIUS + GOLF_WALL_RADIUS;
       for (const w of geometry.segs) segHit(ball, w[0], w[1], w[2], w[3], 0.72);
       if (geometry.mill) {
         const [cx, cy, L, sp] = geometry.mill;
         this.ma = (mp || 0) + sp * this.t;
-        ball.r = GOLF_BR + 1.2;
+        ball.r = GOLF_BALL_RADIUS + 1.2;
         for (let k = 0; k < 4; k++) {
           const a = this.ma + (k * Math.PI) / 2,
             ex = cx + Math.cos(a) * L,
@@ -343,7 +343,7 @@ function golfSim(hole, x, y, vx, vy, mp) {
           ball.vy += bvy;
         }
       }
-      ball.r = GOLF_BR;
+      ball.r = GOLF_BALL_RADIUS;
       for (const [cx, cy, cr] of geometry.posts) ballHit({ x: cx, y: cy, r: cr, vx: 0, vy: 0, m: 1e9 }, ball, 0.92);
       if (geometry.mill) ballHit({ x: geometry.mill[0], y: geometry.mill[1], r: 3, vx: 0, vy: 0, m: 1e9 }, ball, 0.8);
       geometry.kicks.forEach(([cx, cy, cr], i) => {
@@ -372,7 +372,7 @@ function golfSim(hole, x, y, vx, vy, mp) {
         ball.vx += (height.cup[0] - ball.x) * 40 * h;
         ball.vy += (height.cup[1] - ball.y) * 40 * h;
       }
-      const onSlope = geometry.slope.some(s => inR(ball, s));
+      const onSlope = geometry.slope.some(s => isInBox(ball, s));
       if ((speed < 1.2 && this.t > 0.05 && !onSlope) || this.t > 12) {
         ball.vx = ball.vy = 0;
         this.done = true;
@@ -410,7 +410,7 @@ function golfMissWord(from, cup, end) {
   return Math.abs(al) > Math.abs(ac) ? (al < 0 ? 'SHORT' : 'LONG') : ac > 0 ? 'LEFT' : 'RIGHT';
 }
 function golfCard(game, cls) {
-  const N = golfN(game),
+  const N = golfHoleCount(game),
     HS = HOLES.slice(0, N),
     tot = p => (game.card[p] || []).reduce((a, b) => a + b, 0);
   const cell = (p, i) => {
@@ -420,12 +420,12 @@ function golfCard(game, cls) {
       k = v === 1 ? 'ace' : d < 0 ? 'under' : d === 0 ? 'par' : d === 1 ? 'over' : 'over2';
     return `<td><span class="gst ${k}">${v}</span></td>`;
   };
-  return `<div class="${cls}"><table><tr><th>Hole</th>${HS.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Tot</th></tr><tr class="gpar"><th>Par</th>${HS.map(h => `<td>${h.par}</td>`).join('')}<td>${HS.reduce((a, h) => a + h.par, 0)}</td></tr>${P.map(p => `<tr class="${p}"><th>${nm(p)}</th>${HS.map((_, i) => cell(p, i)).join('')}<td><b>${tot(p)}</b></td></tr>`).join('')}</table>
+  return `<div class="${cls}"><table><tr><th>Hole</th>${HS.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Tot</th></tr><tr class="gpar"><th>Par</th>${HS.map(h => `<td>${h.par}</td>`).join('')}<td>${HS.reduce((a, h) => a + h.par, 0)}</td></tr>${P.map(p => `<tr class="${p}"><th>${nameHtml(p)}</th>${HS.map((_, i) => cell(p, i)).join('')}<td><b>${tot(p)}</b></td></tr>`).join('')}</table>
     <div class="gleg"><span><i class="gst ace">1</i>Ace</span><span><i class="gst under">2</i>Under</span><span><i class="gst par">3</i>Par</span><span><i class="gst over">4</i>Over</span></div></div>`;
 }
 function golfSurround(ctx, hole) {
-  const width = GD.W,
-    height = GD.H;
+  const width = GOLF_DESIGN.W,
+    height = GOLF_DESIGN.H;
   let sd = hole * 331 + 7;
   const random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const gradient = ctx.createLinearGradient(0, 0, 0, height);
@@ -435,13 +435,13 @@ function golfSurround(ctx, hole) {
   ctx.fillRect(0, 0, width, height);
   ctx.strokeStyle = 'rgba(120,124,135,.16)';
   ctx.lineWidth = 0.25;
-  for (let x = GD.dx % 10; x <= width; x += 10) {
+  for (let x = GOLF_DESIGN.dx % 10; x <= width; x += 10) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, height);
     ctx.stroke();
   }
-  for (let y = GD.dy % 10; y <= height; y += 10) {
+  for (let y = GOLF_DESIGN.dy % 10; y <= height; y += 10) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(width, y);
@@ -472,28 +472,29 @@ function golfSurround(ctx, hole) {
       circ(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.55, fc);
     }
   };
-  if (GD.dx > 4) {
+  if (GOLF_DESIGN.dx > 4) {
     for (const side of [0, 1]) {
-      const x0 = side ? GD.dx + 100 + 1.5 : 1,
-        w = GD.dx - 2.5;
+      const x0 = side ? GOLF_DESIGN.dx + 100 + 1.5 : 1,
+        w = GOLF_DESIGN.dx - 2.5;
       if (w < 3) continue;
-      for (let y = GD.dy + 6; y < GD.dy + 156; y += 22 + random() * 10) shrub(x0 + w / 2, y, Math.min(w * 0.45, 5.5));
+      for (let y = GOLF_DESIGN.dy + 6; y < GOLF_DESIGN.dy + 156; y += 22 + random() * 10)
+        shrub(x0 + w / 2, y, Math.min(w * 0.45, 5.5));
     }
   }
-  const hb = ctx.createLinearGradient(0, 0, 0, GD.dy);
+  const hb = ctx.createLinearGradient(0, 0, 0, GOLF_DESIGN.dy);
   hb.addColorStop(0, '#2F9A4F');
   hb.addColorStop(1, '#27873F');
   ctx.fillStyle = hb;
-  ctx.fillRect(0, 0, width, GD.dy - 3);
+  ctx.fillRect(0, 0, width, GOLF_DESIGN.dy - 3);
   for (let x = 0; x < width; x += 2.2) {
-    circ(ctx, x, GD.dy - 3, 1.8 + random() * 1.2, ['#2A8E47', '#33A353', '#24803C'][Math.floor(random() * 3)]);
+    circ(ctx, x, GOLF_DESIGN.dy - 3, 1.8 + random() * 1.2, ['#2A8E47', '#33A353', '#24803C'][Math.floor(random() * 3)]);
   }
   ctx.fillStyle = 'rgba(0,0,0,.12)';
-  ctx.fillRect(0, GD.dy - 1.4, width, 1.2);
+  ctx.fillRect(0, GOLF_DESIGN.dy - 1.4, width, 1.2);
   for (let i = 0; i < 70; i++) {
     ctx.fillStyle = random() < 0.5 ? 'rgba(190,240,170,.25)' : 'rgba(10,50,20,.2)';
     ctx.beginPath();
-    ctx.ellipse(random() * width, random() * (GD.dy - 4), 0.8, 0.4, random() * 3, 0, 6.28);
+    ctx.ellipse(random() * width, random() * (GOLF_DESIGN.dy - 4), 0.8, 0.4, random() * 3, 0, 6.28);
     ctx.fill();
   }
 }
@@ -504,7 +505,7 @@ function golfSurround(ctx, hole) {
 function golfLayer(view, hole) {
   const width = view.canvas.width,
     height = view.canvas.height,
-    key = hole + ':' + width + 'x' + height + ':' + GD.dx.toFixed(2) + ':' + GD.dy.toFixed(2);
+    key = hole + ':' + width + 'x' + height + ':' + GOLF_DESIGN.dx.toFixed(2) + ':' + GOLF_DESIGN.dy.toFixed(2);
   return golfCacheGet(
     GOLF_CACHE.layer,
     key,
@@ -514,16 +515,16 @@ function golfLayer(view, hole) {
       off.height = height;
       const ctx = off.getContext('2d');
       if (!ctx) return off;
-      ctx.scale(width / GD.W, height / GD.H);
+      ctx.scale(width / GOLF_DESIGN.W, height / GOLF_DESIGN.H);
       golfSurround(ctx, hole);
-      ctx.translate(GD.dx, GD.dy);
+      ctx.translate(GOLF_DESIGN.dx, GOLF_DESIGN.dy);
       const geometry = golfGeo(hole),
         holeNow = geometry.H;
       ctx.fillStyle = 'rgba(0,0,0,.16)';
-      rrect(ctx, 1.2, 2.2, 100, 160, 3);
+      roundedRect(ctx, 1.2, 2.2, 100, 160, 3);
       ctx.fill();
       ctx.fillStyle = '#D9DCE2';
-      rrect(ctx, 0, 0, 100, 160, 3);
+      roundedRect(ctx, 0, 0, 100, 160, 3);
       ctx.fill();
       ctx.strokeStyle = 'rgba(120,124,135,.13)';
       ctx.lineWidth = 0.25;
@@ -564,7 +565,7 @@ function golfLayer(view, hole) {
       }
       for (const r of geometry.rough) {
         ctx.fillStyle = '#1C8C40';
-        rrect(ctx, r[0], r[1], r[2], r[3], 2.5);
+        roundedRect(ctx, r[0], r[1], r[2], r[3], 2.5);
         ctx.fill();
         ctx.fillStyle = 'rgba(0,40,10,.22)';
         for (let i = 0; i < r[2] * r[3] * 0.5; i++)
@@ -612,14 +613,14 @@ function golfLayer(view, hole) {
       ctx.restore();
       const [tx, ty] = holeNow.tee;
       ctx.fillStyle = 'rgba(0,0,0,.12)';
-      rrect(ctx, tx - 8 + 0.5, ty - 5 + 0.7, 16, 10, 2);
+      roundedRect(ctx, tx - 8 + 0.5, ty - 5 + 0.7, 16, 10, 2);
       ctx.fill();
       ctx.fillStyle = '#5BD27E';
-      rrect(ctx, tx - 8, ty - 5, 16, 10, 2);
+      roundedRect(ctx, tx - 8, ty - 5, 16, 10, 2);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.55)';
       ctx.lineWidth = 0.4;
-      rrect(ctx, tx - 7, ty - 4, 14, 8, 1.5);
+      roundedRect(ctx, tx - 7, ty - 4, 14, 8, 1.5);
       ctx.stroke();
       circ(ctx, tx - 5.5, ty + 2.6, 0.8, '#fff');
       circ(ctx, tx + 5.5, ty + 2.6, 0.8, '#fff');
@@ -650,14 +651,14 @@ function golfLayer(view, hole) {
       /* boost tile bases (arrows animate per frame) */
       for (const s of geometry.boost) {
         ctx.fillStyle = 'rgba(0,0,0,.18)';
-        rrect(ctx, s.x + 0.5, s.y + 0.8, s.w, s.h, 2);
+        roundedRect(ctx, s.x + 0.5, s.y + 0.8, s.w, s.h, 2);
         ctx.fill();
         ctx.fillStyle = '#FFD60A';
-        rrect(ctx, s.x, s.y, s.w, s.h, 2);
+        roundedRect(ctx, s.x, s.y, s.w, s.h, 2);
         ctx.fill();
         ctx.strokeStyle = '#E8B800';
         ctx.lineWidth = 0.5;
-        rrect(ctx, s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1, 1.6);
+        roundedRect(ctx, s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1, 1.6);
         ctx.stroke();
       }
       ctx.lineCap = 'round';
@@ -686,7 +687,7 @@ function golfLayer(view, hole) {
       ctx.translate(1, 1.5);
       ctx.strokeStyle = 'rgba(0,30,10,.28)';
       ctx.fillStyle = 'rgba(0,30,10,.28)';
-      ctx.lineWidth = GOLF_WR * 2 + 0.4;
+      ctx.lineWidth = GOLF_WALL_RADIUS * 2 + 0.4;
       geometry.segs.forEach(drawWall);
       shapes(ctx);
       for (const [x, y, r] of geometry.posts) circ(ctx, x, y, r, 'rgba(0,30,10,.28)');
@@ -694,7 +695,7 @@ function golfLayer(view, hole) {
       ctx.fillStyle = '#FFFFFF';
       shapes(ctx);
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = GOLF_WR * 2;
+      ctx.lineWidth = GOLF_WALL_RADIUS * 2;
       geometry.segs.forEach(drawWall);
       ctx.strokeStyle = 'rgba(0,0,0,.07)';
       ctx.lineWidth = 0.35;
@@ -703,7 +704,7 @@ function golfLayer(view, hole) {
       geometry.segs.forEach(drawWall);
       ctx.restore();
       ctx.strokeStyle = 'rgba(255,255,255,1)';
-      ctx.lineWidth = GOLF_WR * 2 - 0.8;
+      ctx.lineWidth = GOLF_WALL_RADIUS * 2 - 0.8;
       geometry.segs.forEach(drawWall);
       ctx.save();
       ctx.translate(0.25, 0.45);
@@ -791,7 +792,7 @@ function golfMillSprite(millLength, pixelScale) {
       for (let k = 0; k < 4; k++) {
         ctx.rotate(Math.PI / 2);
         ctx.fillStyle = '#FFFFFF';
-        rrect(ctx, 1.5, -1.4, millLength - 1, 2.8, 0.8);
+        roundedRect(ctx, 1.5, -1.4, millLength - 1, 2.8, 0.8);
         ctx.fill();
         ctx.strokeStyle = '#C7CBD3';
         ctx.lineWidth = 0.3;
@@ -845,7 +846,7 @@ function golfBall(ctx, x, y, p, k, a, dz) {
   if (dz == null && window.playerItemPicture) {
     const im = playerItemPicture(p, 'golf', itemSpin.golf);
     if (im) {
-      const r = GOLF_BR * k;
+      const r = GOLF_BALL_RADIUS * k;
       ctx.save();
       if (a != null) ctx.globalAlpha = a;
       circ(ctx, x + 0.5 * k, y + 0.8 * k, r, 'rgba(0,0,0,.28)');
@@ -856,7 +857,7 @@ function golfBall(ctx, x, y, p, k, a, dz) {
     }
   }
   if (dz == null) dz = window.wornGlove ? wornGlove(p, 'golf').slice(1) : '';
-  const r = GOLF_BR * k;
+  const r = GOLF_BALL_RADIUS * k;
   ctx.save();
   if (a != null) ctx.globalAlpha = a;
   circ(ctx, x + 0.5 * k, y + 0.8 * k, r, 'rgba(0,0,0,.28)');
@@ -867,9 +868,9 @@ function golfBall(ctx, x, y, p, k, a, dz) {
   circ(ctx, x, y, r, null);
   ctx.fillStyle = gradient;
   ctx.fill();
-  if (dz) golfDesign(ctx, x, y, r, k, PCOL[p] || '#FF4F8B', dz);
+  if (dz) golfDesign(ctx, x, y, r, k, PLAYER_COLORS[p] || '#FF4F8B', dz);
   ctx.lineWidth = 0.75 * k;
-  ctx.strokeStyle = PCOL[p];
+  ctx.strokeStyle = PLAYER_COLORS[p];
   ctx.beginPath();
   ctx.arc(x, y, r - 0.38 * k, 0, Math.PI * 2);
   ctx.stroke();
@@ -946,10 +947,10 @@ function golfDesign(ctx, x, y, r, k, col, dz) {
   ctx.restore();
 }
 /* HUD layer: avatars, stroke pills, hole badge. Rebuilt only when its state key changes. */
-function golfHudLayer(view, game, state) {
-  const width = GD.W,
+function drawGolfHudLayer(view, game, state) {
+  const width = GOLF_DESIGN.W,
     cx = width / 2,
-    N = golfN(game),
+    N = golfHoleCount(game),
     hi = Math.min(state.hole, N - 1),
     H = HOLES[hi],
     act = game.status === 'active';
@@ -957,7 +958,7 @@ function golfHudLayer(view, game, state) {
     [
       view.canvas.width,
       view.canvas.height,
-      GD.dx.toFixed(2),
+      GOLF_DESIGN.dx.toFixed(2),
       hi,
       N,
       game.turn,
@@ -984,7 +985,7 @@ function golfHudLayer(view, game, state) {
   ctx.setTransform(ps, 0, 0, ps, 0, 0);
   const av = (x, seat, left) => {
     const on = act && game.turn === seat,
-      col = PCOL[seat];
+      col = PLAYER_COLORS[seat];
     if (on) {
       ctx.strokeStyle = '#FFD60A';
       ctx.lineWidth = 1.1;
@@ -1019,10 +1020,10 @@ function golfHudLayer(view, game, state) {
       n = String(game.strokes[seat] || 0),
       pillWidth = 12.5;
     ctx.fillStyle = 'rgba(0,0,0,.25)';
-    rrect(ctx, left ? px : px - pillWidth, 7.6, pillWidth, 6.4, 3.2);
+    roundedRect(ctx, left ? px : px - pillWidth, 7.6, pillWidth, 6.4, 3.2);
     ctx.fill();
     ctx.fillStyle = '#111114';
-    rrect(ctx, left ? px : px - pillWidth, 7, pillWidth, 6.4, 3.2);
+    roundedRect(ctx, left ? px : px - pillWidth, 7, pillWidth, 6.4, 3.2);
     ctx.fill();
     const ix = left ? px + 3.4 : px - pillWidth + 3.4;
     ctx.strokeStyle = '#FFD60A';
@@ -1033,7 +1034,7 @@ function golfHudLayer(view, game, state) {
     ctx.lineTo(ix - 0.4, 12);
     ctx.stroke();
     ctx.fillStyle = '#FFD60A';
-    rrect(ctx, ix - 1.8, 11.4, 2.8, 1.2, 0.5);
+    roundedRect(ctx, ix - 1.8, 11.4, 2.8, 1.2, 0.5);
     ctx.fill();
     ctx.lineCap = 'butt';
     ctx.fillStyle = '#fff';
@@ -1051,10 +1052,10 @@ function golfHudLayer(view, game, state) {
   av(9, me, true);
   av(width - 9, other(me), false);
   ctx.fillStyle = 'rgba(0,0,0,.22)';
-  rrect(ctx, cx - 10, 3.4, 20, 15, 3);
+  roundedRect(ctx, cx - 10, 3.4, 20, 15, 3);
   ctx.fill();
   ctx.fillStyle = 'rgba(17,17,20,.86)';
-  rrect(ctx, cx - 10, 2.6, 20, 15, 3);
+  roundedRect(ctx, cx - 10, 2.6, 20, 15, 3);
   ctx.fill();
   ctx.strokeStyle = '#fff';
   ctx.lineWidth = 0.45;
@@ -1081,7 +1082,7 @@ function golfHudLayer(view, game, state) {
   state.hudKey = key;
   return hud;
 }
-const golfTW = (ctx, font, txt) => {
+const golfTextWidth = (ctx, font, txt) => {
   const k = font + '|' + txt;
   let v = GOLF_CACHE.tw.get(k);
   if (v == null) {
@@ -1094,7 +1095,7 @@ const golfTW = (ctx, font, txt) => {
 };
 function golfCap(ctx, txt, cx, y, gold) {
   const font = '900 3.6px Nunito,sans-serif',
-    tw = golfTW(ctx, font, txt) + 9;
+    tw = golfTextWidth(ctx, font, txt) + 9;
   ctx.save();
   ctx.font = font;
   if (gold) {
@@ -1104,7 +1105,7 @@ function golfCap(ctx, txt, cx, y, gold) {
     gradient.addColorStop(1, '#C98700');
     ctx.fillStyle = gradient;
   } else ctx.fillStyle = 'rgba(17,17,20,.78)';
-  rrect(ctx, cx - tw / 2, y - 3.4, tw, 6.8, 3.4);
+  roundedRect(ctx, cx - tw / 2, y - 3.4, tw, 6.8, 3.4);
   ctx.fill();
   ctx.fillStyle = gold ? '#5A3A00' : '#fff';
   ctx.textAlign = 'center';
@@ -1180,10 +1181,10 @@ const GOLF1 = {
           ? ` · ${who} holed out in ${lastShot.n}`
           : ` · ${who} took stroke ${lastShot.n}`;
     }
-    return `Hole ${Math.min(game.hole + 1, golfN(game))} of ${golfN(game)}${m}`;
+    return `Hole ${Math.min(game.hole + 1, golfHoleCount(game))} of ${golfHoleCount(game)}${m}`;
   },
   view(game) {
-    const N = golfN(game),
+    const N = golfHoleCount(game),
       tot = p => (game.card[p] || []).reduce((a, b) => a + b, 0),
       act = game.status === 'active',
       can = act && game.turn === me,
@@ -1191,12 +1192,12 @@ const GOLF1 = {
       H = HOLES[hi];
     if (!act)
       return `${head('Mini Golf')}${winBanner(game, ` ${Math.min(tot('p1'), tot('p2'))} to ${Math.max(tot('p1'), tot('p2'))}`)}${golfCard(game, 'gsum')}${doneRow(game)}`;
-    const sr = `Hole ${hi + 1} of ${N}, par ${H.par}. ${can ? `Your putt, stroke ${(game.strokes[me] || 0) + 1}. Pull back and release.` : game.holed[me] ? 'You’re in. Waiting on ' + nm(other(me)) + '.' : nm(game.turn) + ' is putting.'}`;
+    const sr = `Hole ${hi + 1} of ${N}, par ${H.par}. ${can ? `Your putt, stroke ${(game.strokes[me] || 0) + 1}. Pull back and release.` : game.holed[me] ? 'You’re in. Waiting on ' + nameHtml(other(me)) + '.' : nameHtml(game.turn) + ' is putting.'}`;
     return `${head('Mini Golf')}<p class="sr-only" role="status">${sr}</p><div class="cvwrap gwrap bleed" id="cv-host"></div>${golfCard(game, 'scard')}`;
   },
   after(game) {
     const host = document.getElementById('cv-host');
-    if (!host || !CV.cur) return;
+    if (!host || !canvasGame.cur) return;
     host.style.maxWidth = '';
     host.style.width = '';
     host.style.marginInline = '';
@@ -1204,12 +1205,12 @@ const GOLF1 = {
       canvas = this.cv;
     const fit = h => {
       golfSize(width, h);
-      canvas.W = GD.W;
-      canvas.H = GD.H;
+      canvas.W = GOLF_DESIGN.W;
+      canvas.H = GOLF_DESIGN.H;
       host.style.aspectRatio = `${canvas.W} / ${canvas.H}`;
-      cvMount(game, canvas);
+      mountCanvas(game, canvas);
     };
-    const h = golfFreeH(host);
+    const h = golfFreeHeight(host);
     if (width < 100 || h < 150) return;
     fit(h);
     const over = document.documentElement.scrollHeight - window.innerHeight;
@@ -1227,16 +1228,16 @@ const GOLF1 = {
     return { inCup: s.inCup, x: +s.b.x.toFixed(2), y: +s.b.y.toFixed(2), t: +s.t.toFixed(2), near: +s.near.toFixed(2) };
   },
   dbg() {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       game = cur();
     if (!current || !game || game.type !== 'golf') return null;
     const state = current.st;
     return {
       s: current.s,
-      dx: GD.dx,
-      dy: GD.dy,
-      W: GD.W,
-      H: GD.H,
+      dx: GOLF_DESIGN.dx,
+      dy: GOLF_DESIGN.dy,
+      W: GOLF_DESIGN.W,
+      H: GOLF_DESIGN.H,
       hole: state.hole,
       pos: state.pos,
       drag: state.drag
@@ -1273,8 +1274,11 @@ const GOLF1 = {
       view.stMe = me;
       const fresh = !(game.strokes.p1 || game.strokes.p2);
       const sn = golfSeenGet(game.id),
-        ls0 = game.lastShot,
-        seen = ls0 && (ls0.by === me || sn === ls0.id || (sn == null && game.status !== 'active')) ? ls0.id : sn;
+        shotBefore = game.lastShot,
+        seen =
+          shotBefore && (shotBefore.by === me || sn === shotBefore.id || (sn == null && game.status !== 'active'))
+            ? shotBefore.id
+            : sn;
       view.st = {
         pos: clone(game.pos),
         hole: game.hole,
@@ -1299,17 +1303,17 @@ const GOLF1 = {
         hud: null,
         hudKey: null,
       };
-      if (ls0 && ls0.id !== seen && ls0.by !== me) {
+      if (shotBefore && shotBefore.id !== seen && shotBefore.by !== me) {
         const state = view.st;
         state.intro = 0;
-        if (ls0.hole !== game.hole) {
-          state.hole = ls0.hole;
+        if (shotBefore.hole !== game.hole) {
+          state.hole = shotBefore.hole;
           P.forEach(p => {
             state.hd[p] = 1;
           });
-          state.hd[ls0.by] = 0;
+          state.hd[shotBefore.by] = 0;
         }
-        state.pos[ls0.by] = ls0.from.slice();
+        state.pos[shotBefore.by] = shotBefore.from.slice();
       }
       if (!view.gfPtr) {
         view.gfPtr = true;
@@ -1328,7 +1332,10 @@ const GOLF1 = {
       canvas.style.touchAction = 'none';
       const toW = event => {
         const rect = view.st.rect;
-        return { x: (event.clientX - rect.l) / rect.s - GD.dx, y: (event.clientY - rect.t) / rect.s - GD.dy };
+        return {
+          x: (event.clientX - rect.l) / rect.s - GOLF_DESIGN.dx,
+          y: (event.clientY - rect.t) / rect.s - GOLF_DESIGN.dy,
+        };
       };
       canvas.addEventListener(
         'pointerdown',
@@ -1517,7 +1524,7 @@ const GOLF1 = {
       const near = Math.hypot(p.x - myBall[0], p.y - myBall[1]) < 20,
         rect = state.rect,
         oy = near ? myBall[1] : p.y,
-        room = (rect.vh - (rect.t + (oy + GD.dy) * view.s)) / view.s - 3;
+        room = (rect.vh - (rect.t + (oy + GOLF_DESIGN.dy) * view.s)) / view.s - 3;
       state.drag = { x: p.x, y: p.y, sx: p.x, sy: p.y, near, full: Math.max(24, Math.min(42, room)) };
     },
     vec(state) {
@@ -1539,13 +1546,13 @@ const GOLF1 = {
       const myBall = state.pos[me],
         full = drag.full || 42,
         pw = Math.min(len, full) / full,
-        v = pw * GOLF_VMAX,
+        v = pw * GOLF_MAX_SPEED,
         vx = +((dx / len) * v).toFixed(3),
         vy = +((dy / len) * v).toFixed(3),
         id = shotId(),
         from = [myBall[0], myBall[1]],
         mp = +(state.ma % (Math.PI * 2)).toFixed(4),
-        N = golfN(game);
+        N = golfHoleCount(game);
       const n = (game.strokes[me] || 0) + 1;
       state.myN = n;
       state.seen = id;
@@ -1606,11 +1613,11 @@ const GOLF1 = {
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(L, 0, 0);
-      const hl = golfHudLayer(view, game, state);
+      const hl = drawGolfHudLayer(view, game, state);
       ctx.drawImage(hl, 0, 0);
       ctx.restore();
       ctx.save();
-      ctx.translate(GD.dx, GD.dy);
+      ctx.translate(GOLF_DESIGN.dx, GOLF_DESIGN.dy);
       /* boost tile arrows (slow scroll) */
       for (const s of geometry.boost) {
         ctx.save();
@@ -1802,13 +1809,13 @@ const GOLF1 = {
           ctx.rotate(-0.14);
           ctx.scale(s, s);
           ctx.font = '900 9px Nunito,system-ui,sans-serif';
-          const tw = golfTW(ctx, '900 9px Nunito,system-ui,sans-serif', state.stamp.t) + 10;
+          const tw = golfTextWidth(ctx, '900 9px Nunito,system-ui,sans-serif', state.stamp.t) + 10;
           ctx.fillStyle = 'rgba(255,255,255,.94)';
-          rrect(ctx, -tw / 2, -8, tw, 16, 3);
+          roundedRect(ctx, -tw / 2, -8, tw, 16, 3);
           ctx.fill();
           ctx.strokeStyle = state.stamp.c;
           ctx.lineWidth = 1.2;
-          rrect(ctx, -tw / 2 + 1.4, -6.6, tw - 2.8, 13.2, 2.2);
+          roundedRect(ctx, -tw / 2 + 1.4, -6.6, tw - 2.8, 13.2, 2.2);
           ctx.stroke();
           ctx.fillStyle = state.stamp.c;
           ctx.textAlign = 'center';
@@ -1835,7 +1842,7 @@ const GOLF1 = {
         } else if (game.holed[me] && act) txt = `You’re in · waiting on ${nameOf(other(me))}`;
         else if (act) txt = 'Waiting for opponent...';
         if (txt) {
-          const gap = GD.H - GD.dy - 160,
+          const gap = GOLF_DESIGN.H - GOLF_DESIGN.dy - 160,
             yy = gap >= 8 ? 160 + gap / 2 : 150;
           golfCap(ctx, txt, 50, yy, gold);
         }
@@ -1854,10 +1861,10 @@ const GOLF1 = {
           ctx.translate(50, 74);
           ctx.scale(sc, sc);
           ctx.fillStyle = 'rgba(0,0,0,.2)';
-          rrect(ctx, -29, -15, 58, 34, 6);
+          roundedRect(ctx, -29, -15, 58, 34, 6);
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
-          rrect(ctx, -29, -17, 58, 34, 6);
+          roundedRect(ctx, -29, -17, 58, 34, 6);
           ctx.fill();
           ctx.strokeStyle = '#111114';
           ctx.lineWidth = 0.9;
@@ -1881,7 +1888,7 @@ const GOLF1 = {
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.font = '900 9px Nunito,system-ui,sans-serif';
-          ctx.fillText(`Hole ${state.hole + 1}/${golfN(game)}`, -7, -5);
+          ctx.fillText(`Hole ${state.hole + 1}/${golfHoleCount(game)}`, -7, -5);
           ctx.fillStyle = '#76767E';
           ctx.font = '800 5px Nunito,system-ui,sans-serif';
           ctx.fillText(`Par ${height.par}`, -7, 6);

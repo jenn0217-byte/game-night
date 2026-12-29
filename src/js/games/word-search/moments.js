@@ -17,7 +17,7 @@
   let BEAT = 0,
     TUP = null;
   const SET = {},
-    TUPD = {};
+    timeUpShown = {};
   /* the result card waits: for the end-of-game beat, and until the result has been the same for 0.8 s */
   WordSearchStart.hold = game => {
     if (!game || game.status !== 'done') return false;
@@ -43,8 +43,8 @@
   let RUN = 0,
     goSign = null,
     FB = 0,
-    ENDT = 0,
-    ENDAT = '';
+    endBannerTimer = 0,
+    endKeyShown = '';
   function punch(el) {
     try {
       if (LESS_MOTION || !el.animate) return;
@@ -60,7 +60,7 @@
       report(error);
     }
   }
-  function cdTick() {
+  function countdownTick() {
     const element = document.getElementById('ws-cd2');
     if (!element) {
       RUN = 0;
@@ -96,20 +96,20 @@
     }
     return true;
   }
-  function cdStart() {
+  function countdownStart() {
     const element = document.getElementById('ws-cd2');
     if (!element) return;
     if (!RUN) {
       RUN = 1;
       const loop = () => {
-        if (cdTick()) requestAnimationFrame(loop);
+        if (countdownTick()) requestAnimationFrame(loop);
       };
       requestAnimationFrame(loop);
     }
     clearTimeout(FB);
     FB = setTimeout(
       () => {
-        if (document.getElementById('ws-cd2')) cdTick();
+        if (document.getElementById('ws-cd2')) countdownTick();
       },
       Math.max(0, +element.dataset.at - now()) + 60,
     );
@@ -117,15 +117,15 @@
 
   /* time's up: bell, buzz, a beat on TIME'S UP before the result */
   WordSearchStart.timeUp = function (game) {
-    if (!game || TUPD[game.id]) return;
-    TUPD[game.id] = 1;
+    if (!game || timeUpShown[game.id]) return;
+    timeUpShown[game.id] = 1;
     BEAT = Math.max(BEAT, clock() + 1250);
     TUP = { id: game.id, t: clock() };
     WordSearchDraw.bell();
     setTimeout(() => WordSearchDraw.bell({ vol: 0.8 }), 190);
     buzz([40, 60, 40]);
     attempt(() => {
-      if (document.getElementById('ws-mid')) wsMsg('TIME’S UP!', 'wsn', 1300);
+      if (document.getElementById('ws-mid')) showWordSearchMessage('TIME’S UP!', 'wsn', 1300);
     });
     setTimeout(() => {
       if (window.WordSearchHud && WordSearchHud.oneEndRender && window.WordSearchDraw && WordSearchDraw.inBeat) return;
@@ -139,7 +139,7 @@
 
   /* other player's find / a lost grab */
 
-  around(wsMsg, (next, ...args) => {
+  around(showWordSearchMessage, (next, ...args) => {
     const [, cls] = args;
     attempt(() => {
       if (typeof cls === 'string' && /^opp\b/.test(cls)) {
@@ -155,11 +155,11 @@
     return next(...args);
   });
 
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     post(game);
   });
   function post(game) {
-    if (document.getElementById('ws-cd2')) cdStart();
+    if (document.getElementById('ws-cd2')) countdownStart();
     /* GO! over the board while the letters open from the centre (re-attached if a render lands mid-way) */
     if (goSign && goSign.id === game.id) {
       const el = clock() - goSign.t,
@@ -196,17 +196,17 @@
       game.mode !== 'speed' &&
       game.timer > 0 &&
       game.endsAt &&
-      !wsOver(game) &&
-      ENDAT !== game.id + game.endsAt
+      !wordSearchOver(game) &&
+      endKeyShown !== game.id + game.endsAt
     ) {
-      ENDAT = game.id + game.endsAt;
-      clearTimeout(ENDT);
-      ENDT = setTimeout(
+      endKeyShown = game.id + game.endsAt;
+      clearTimeout(endBannerTimer);
+      endBannerTimer = setTimeout(
         () => {
           const c = cur();
-          if (c && c.id === game.id && c.status === 'active' && wsOver(c) && me && ui.g.ending !== c.id) {
+          if (c && c.id === game.id && c.status === 'active' && wordSearchOver(c) && me && ui.g.ending !== c.id) {
             ui.g.ending = c.id;
-            wsFinish(c);
+            finishWordSearch(c);
             if (drag) ui.needRender = true;
             else if (window.WordSearchHud && WordSearchHud.endRender) WordSearchHud.endRender(c);
             else render();
@@ -217,7 +217,8 @@
     }
     /* did I watch this game end on time? (the other phone may be the one that wrote the result) */
     if (game.status === 'active') {
-      if (WordSearchStart.waiting && !WordSearchStart.waiting(game) && !wsCountdown(game)) ui.g.wsLive = game.id;
+      if (WordSearchStart.waiting && !WordSearchStart.waiting(game) && !wordSearchCountdown(game))
+        ui.g.wsLive = game.id;
     } else if (
       game.status === 'done' &&
       ui.g.wsLive === game.id &&
@@ -267,7 +268,7 @@
       s = (t % 600) / 10;
     return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
   });
-  const durOf = (game, p) => {
+  const playerSeconds = (game, p) => {
     const time = (game.times || {})[p] || {};
     return time.start && time.end ? time.end - time.start : null;
   };
@@ -276,12 +277,12 @@
     if (game.mode === 'speed') {
       const w = game.winner === 'p1' || game.winner === 'p2' ? game.winner : me,
         opponent = other(w),
-        a = durOf(game, w),
-        b = durOf(game, opponent),
+        a = playerSeconds(game, w),
+        b = playerSeconds(game, opponent),
         lb = p => (p === me ? 'You' : nameOf(p));
       return a == null || b == null ? '' : `${lb(w)} ${ten(a)} · ${lb(opponent)} ${ten(b)}`;
     }
-    const c = wsCounts(game),
+    const c = wordSearchCounts(game),
       w = game.winner === 'p1' || game.winner === 'p2' ? game.winner : me,
       opponent = other(w);
     return `${c[w]} to ${c[opponent]}`;
@@ -312,8 +313,8 @@
     if (element.dataset.base == null) {
       element.classList.add('wsline');
       if (game.mode === 'speed') {
-        const a = durOf(game, me),
-          b = durOf(game, other(me));
+        const a = playerSeconds(game, me),
+          b = playerSeconds(game, other(me));
         if (game.status === 'done' && game.resigned)
           element.textContent = game.resigned === me ? 'You resigned' : `${nameOf(game.resigned)} resigned`;
         else if (game.status === 'done' && a != null && b != null) {
@@ -354,7 +355,7 @@
     if (/^You resigned/.test(m)) return true;
     const mm = m.replace(/\. Tap Join\.$/, '').replace(/\.$/, '');
     if (document.getElementById('ws-mid')) {
-      wsMsg(esc(mm), 'say', 2600);
+      showWordSearchMessage(esc(mm), 'say', 2600);
       return true;
     }
     ui.g.say = { text: mm, until: clock() + 2600 };
@@ -397,7 +398,7 @@
     return next(...args);
   });
 
-  wsOnDraw(game => {
+  wordSearchOnDraw(game => {
     line(game);
     /* the result changed under an open card (a claim from the other phone landed late): show the right one */
     const element = document.querySelector('body>.chres');

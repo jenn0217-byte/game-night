@@ -18,7 +18,7 @@
   /* the TV button in the home row: a green dot when the big screen is on */
   function html() {
     const st = { on: 'TV is ready', wait: 'Turn on the TV', off: 'TV is off' }[T.st] || 'TV';
-    return `<button class="hc-d hc-tv ${T.st || ''}" data-act="tv-open"><span class="hc-c">${HCI.tv}<i></i></span><b>${st}</b></button>`;
+    return `<button class="hc-d hc-tv ${T.st || ''}" data-act="tv-open"><span class="hc-c">${CONSOLE_ICONS.tv}<i></i></span><b>${st}</b></button>`;
   }
   function paint() {
     const old = document.querySelector('.hc-tv');
@@ -160,7 +160,7 @@ window.IslandGame = {
       const id = me || 'p1',
         cfg = {
           me: id,
-          names: { p1: nm('p1'), p2: nm('p2') },
+          names: { p1: nameHtml('p1'), p2: nameHtml('p2') },
           room: window.FAMILY_ROOM || null,
           key: (window.firebaseTools || {}).apiKey || null,
         };
@@ -267,7 +267,8 @@ function saveOnePhoneGame(id, type, d, began) {
     updatedAt: end,
   };
   // only shown in Stats as the best score, it pays nothing
-  if (typeof d.score === 'number' && d.score > 0) Object.assign(doc, { points: { [seat]: d.score } }, d.low && { low: true });
+  if (typeof d.score === 'number' && d.score > 0)
+    Object.assign(doc, { points: { [seat]: d.score } }, d.low && { low: true });
   const name = 't3-' + id;
   if (!store.db || !shared) {
     attempt(() => GameOutbox.later(name, doc));
@@ -285,7 +286,7 @@ window.GolfOnPhone = {
       folder: 'golf3d/',
       title: 'Mini Golf',
       settingsName: 'G3DQ',
-      settings: () => ({ me: me || 'p1', name: nm(me), keep: keep && '1', wait: wait && '1' }),
+      settings: () => ({ me: me || 'p1', name: nameHtml(me), keep: keep && '1', wait: wait && '1' }),
     });
     return overlay;
   },
@@ -312,7 +313,8 @@ window.GolfOnPhone = {
 addEventListener('message', e => {
   const d = e.data;
   if (!d || !d.g3d) return;
-  if (d.g3d === 'over') saveOnePhoneGame(newId(), 'golf', { ...d, n: d.players, level: d.course, score: d.strokes, low: true }, Date.now());
+  if (d.g3d === 'over')
+    saveOnePhoneGame(newId(), 'golf', { ...d, n: d.players, level: d.course, score: d.strokes, low: true }, Date.now());
   if (d.g3d === 'close') {
     if (history.state && history.state.g3d) history.back();
     else GolfOnPhone.close();
@@ -334,8 +336,8 @@ document.addEventListener(
   true,
 );
 {
-  const vs0 = VB.sheet;
-  VB.sheet = function (k) {
+  const vs0 = botEngine.sheet;
+  botEngine.sheet = function (k) {
     const h = vs0.apply(this, arguments);
     if (k !== 'golf') return h;
     const card = `<button class="g3dbig" data-act="g3d-open"><span class="g3dic gic gic-golf"></span><span class="g3dtx"><b>3D Mini Golf</b><small>New courses: Pirate Cove, Neon Nights, Dino Valley, Christmas Village and Sunny Park. Play alone or against the computer.</small></span><i>›</i></button><p class="g3dor">or play classic golf</p>`;
@@ -356,7 +358,7 @@ window.TennisOnPhone = {
       folder: 'tennis3d/',
       title: 'Tennis',
       settingsName: 'TN3DQ',
-      settings: () => ({ me: me || 'p1', name: nm(me), keep: keep && '1', wait: wait && '1' }),
+      settings: () => ({ me: me || 'p1', name: nameHtml(me), keep: keep && '1', wait: wait && '1' }),
     });
     return overlay;
   },
@@ -415,8 +417,8 @@ document.addEventListener(
   true,
 );
 {
-  const vs1 = VB.sheet;
-  VB.sheet = function (k) {
+  const vs1 = botEngine.sheet;
+  botEngine.sheet = function (k) {
     const h = vs1.apply(this, arguments);
     if (k !== 'tennis') return h;
     const card = `<button class="g3dbig" data-act="tn3d-open"><span class="g3dic gic gic-ten"></span><span class="g3dtx"><b>3D Tennis</b><small>Doubles on the grass court with your own character. You and a computer partner against two computer players.</small></span><i>›</i></button>`; // 3D only: no classic 2D tennis
@@ -472,11 +474,11 @@ document.addEventListener(
       ornament: 'ornament',
       mystery: 'mystery',
     },
-    LVK = 'gn-tile-lv',
+    TILE_LEVEL_KEY = 'gn-tile-lv',
     esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   let cur = null;
   const lv = () => {
-    return Saved.get(LVK) || 'normal';
+    return Saved.get(TILE_LEVEL_KEY) || 'normal';
   };
   function page(id, pk, { keep, wait, duel } = {}) {
     const title = (G[pk] || {}).title || pk,
@@ -577,7 +579,7 @@ document.addEventListener(
       event.stopPropagation();
       event.preventDefault();
       if (button.dataset.tileLv) {
-        Saved.set(LVK, button.dataset.tileLv);
+        Saved.set(TILE_LEVEL_KEY, button.dataset.tileLv);
         button.parentNode
           .querySelectorAll('[data-tile-lv]')
           .forEach(element => element.classList.toggle('on', element === button));
@@ -589,8 +591,8 @@ document.addEventListener(
     },
     true,
   );
-  const sheet = VB.sheet;
-  VB.sheet = function (k) {
+  const sheet = botEngine.sheet;
+  botEngine.sheet = function (k) {
     const h = sheet.apply(this, arguments);
     if (!bigGameOf[k]) return h;
     const T = esc((G[k] || {}).title || k),
@@ -628,8 +630,8 @@ document.addEventListener(
     true,
   );
   /* golf: 3D Mini Golf is the only golf now, like Tennis */
-  const vg = VB.sheet;
-  VB.sheet = function (k) {
+  const vg = botEngine.sheet;
+  botEngine.sheet = function (k) {
     const h = vg.apply(this, arguments);
     if (k !== 'golf') return h;
     const tv = `<button class="g3dbig bothtv" data-act="tv-open" data-tvk="tvgolf"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>Mini Golf on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>`;
@@ -645,7 +647,7 @@ document.addEventListener(
 (function () {
   if (!window.OnePhoneGames) return;
   const K = OnePhoneGames.K,
-    ARCK = ['derby', 'skee', 'flick', 'qb'],
+    SCORE_GAMES = ['derby', 'skee', 'flick', 'qb'],
     WR = ['bowl', 'cornhole', 'archery'].concat(['boxing']);
   const T = k => (G[k] || {}).title || k;
   async function done(id, d) {
@@ -687,7 +689,7 @@ document.addEventListener(
       if (!game) return;
       if (
         (act === 'tile-duel-play' && game.t3) ||
-        (ARCK.includes(game.type) && act === game.type + '-play' && K[game.type])
+        (SCORE_GAMES.includes(game.type) && act === game.type + '-play' && K[game.type])
       ) {
         if (play(game)) {
           event.stopImmediatePropagation();
@@ -731,13 +733,13 @@ document.addEventListener(
       else if (result[opponent])
         msg = `${esc(nameOf(opponent))} scored ${Number(result[opponent].score).toLocaleString()}. Beat it!`;
       else msg = 'Same game for both of you. Higher score wins.';
-      return `${head(T(type))}<div class="tsc arcsc${game.status === 'active' && result[me] ? ' waiting' : ''}" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${tttAv(me, 'You', '', !result[me] && act, '')}<div class="tmid"><span class="tcap${!result[me] && act ? ' go' : ''}">${game.status === 'done' ? 'Final' : result[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(opponent, nm(opponent), '', !result[opponent] && act, '')}</div>
+      return `${head(T(type))}<div class="tsc arcsc${game.status === 'active' && result[me] ? ' waiting' : ''}" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', !result[me] && act, '')}<div class="tmid"><span class="tcap${!result[me] && act ? ' go' : ''}">${game.status === 'done' ? 'Final' : result[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${ticTacToePlayerBadge(opponent, nameHtml(opponent), '', !result[opponent] && act, '')}</div>
     ${game.status === 'done' ? resultPanel(game, { title: T(type) }, result, opponent, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(type, T(type)) : `<h3>${esc(T(type))}</h3>`}<p class="acblurb">${type === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.arcadeHowTo && arcadeHowTo(type)) || ''}`}
     <div class="arcsc2"><div class="${game.winner === me ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(result, me)}</div><div class="${game.winner === opponent ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(opponent) : ''}<span>${esc(nameOf(opponent))}</span>${best(result, opponent)}</div></div>
-    ${act && !result[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${wgAgain(game, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : ''}</div></div>`;
+    ${act && !result[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : ''}</div></div>`;
     },
     after(game) {
-      attempt(() => wgRmToast(game));
+      attempt(() => showRematchToast(game));
       const element = document.querySelector('#view .tsc.arcsc');
       if (element) {
         const viewport = window.visualViewport,
@@ -761,7 +763,7 @@ document.addEventListener(
     o.act = async function (action, t, game) {
       if (game && game.t3) {
         if (action === 'tile-duel-again') {
-          await wgRematch(game, () => o.start());
+          await startRematch(game, () => o.start());
           return;
         }
         if (action === 'tile-duel-play') {
@@ -775,13 +777,13 @@ document.addEventListener(
     o.start = async function () {
       await create(base(k, { t3: 1, res: {}, turn: me }));
     };
-    attempt(() => NOSHEET.add(k));
+    attempt(() => NO_SHEET_GAMES.add(k));
   }
 })();
 
 /* a game where both people are done always gets its result */
 (function () {
-  const NUM = score => typeof score === 'number' && isFinite(score);
+  const isNumber = score => typeof score === 'number' && isFinite(score);
   const fin = (a, b, low) => ({ status: 'done', winner: a === b ? 'tie' : (low ? a < b : a > b) ? 'p1' : 'p2' });
   const look = game => {
     if (!game || (game.bot && game.status === 'done')) return null;
@@ -789,9 +791,9 @@ document.addEventListener(
       return { status: 'active' };
     /* Candy Land: both picked a pawn at the same moment. One phone draws who goes first, and two of the same colour are split */
     if (game.type === 'trail' && game.status === 'setup' && game.pawn && game.pawn.p1 != null && game.pawn.p2 != null) {
-      const fd = cdlFirstDraw(),
+      const fd = candyFirstDraw(),
         q = { status: 'active', turn: fd.first, fd, one: 1 };
-      if (game.pawn.p1 === game.pawn.p2) q.pawn = { p2: (game.pawn.p1 + 1) % CDL_PAWN.length };
+      if (game.pawn.p1 === game.pawn.p2) q.pawn = { p2: (game.pawn.p1 + 1) % CANDY_PAWN.length };
       return q;
     }
     /* Clue: both picked a suspect at the same moment */
@@ -808,21 +810,23 @@ document.addEventListener(
     }
     if (game.status !== 'active' || game.solo) return null;
     const result = game.res;
-    if (result && result.p1 && result.p2 && NUM(result.p1.score) && NUM(result.p2.score))
+    if (result && result.p1 && result.p2 && isNumber(result.p1.score) && isNumber(result.p2.score))
       return fin(result.p1.score, result.p2.score);
     if (game.type === 'hoops') {
       if (game.hv) {
-        const R = hbR(game),
-          n = game.nr || HB.NR;
-        if ((R.p1 || []).length >= n && (R.p2 || []).length >= n) return fin(hbTot(game, 'p1'), hbTot(game, 'p2'));
+        const R = hoopResults(game),
+          n = game.nr || HOOP_VIEW.NR;
+        if ((R.p1 || []).length >= n && (R.p2 || []).length >= n)
+          return fin(hoopTotal(game, 'p1'), hoopTotal(game, 'p2'));
       } else {
         const scores = game.scores || {};
-        if (NUM(scores.p1) && NUM(scores.p2)) return fin(scores.p1, scores.p2);
+        if (isNumber(scores.p1) && isNumber(scores.p2)) return fin(scores.p1, scores.p2);
       }
     }
     if (game.type === 'golf' && game.gv) {
-      const n = mgN(game);
-      if (mgDone(game, 'p1') >= n && mgDone(game, 'p2') >= n) return fin(mgTot(game, 'p1'), mgTot(game, 'p2'), 1);
+      const n = golfHolesIn(game);
+      if (golfHolesDone(game, 'p1') >= n && golfHolesDone(game, 'p2') >= n)
+        return fin(golfTotal(game, 'p1'), golfTotal(game, 'p2'), 1);
     }
     return null;
   };
@@ -929,23 +933,23 @@ document.addEventListener(
     if (ui.modal && ui.modal.startsWith('vb-with-')) {
       const element = $('#modal'),
         k = ui.modal.slice(8);
-      if (!G[k] || !VB.can(k)) {
+      if (!G[k] || !botEngine.can(k)) {
         closeModal();
         return;
       }
-      const HH = `<div class="sheet shnew shvb" role="dialog" aria-modal="true">${VB.sheet(k)}</div>`;
+      const HH = `<div class="sheet shnew shvb" role="dialog" aria-modal="true">${botEngine.sheet(k)}</div>`;
       if (!(window.GamePreload && GamePreload.show && GamePreload.show(element, HH))) element.innerHTML = HH;
       element.hidden = false;
       return;
     }
     const out = next(...args);
     attempt(() => {
-      if (VB.pend && ui.modal === 'new-' + VB.pend.k) {
+      if (botEngine.pend && ui.modal === 'new-' + botEngine.pend.k) {
         const element = document.querySelector('#modal .sheet h2');
         if (element && !element.querySelector('.vbtag'))
           element.insertAdjacentHTML(
             'beforeend',
-            ` <span class="vbtag">vs the computer${G[VB.pend.k] && VB.B[VB.pend.k] && VB.B[VB.pend.k].lv === false ? '' : ' · ' + VB.lvName(VB.pend.lvl)}</span>`,
+            ` <span class="vbtag">vs the computer${G[botEngine.pend.k] && botEngine.B[botEngine.pend.k] && botEngine.B[botEngine.pend.k].lv === false ? '' : ' · ' + botEngine.lvName(botEngine.pend.lvl)}</span>`,
           );
       }
     });

@@ -21,7 +21,7 @@
 .gp-sheet.kqpkx {
   display: none !important;
 }
-/* Clue: the board svg keeps one touch-action (it flipped auto / none with data-act and the browser restyled all 411 art elements under it on every roll and move); the top rect blocks panning while a move can be made, as before */
+/* Clue: the board keeps one touch-action all game, because changing it makes the browser restyle every element of the board. The top rect blocks panning while a move can be made */
 #clue-svg,
 #clue-svg[data-act='clue-tap'] {
   touch-action: manipulation;

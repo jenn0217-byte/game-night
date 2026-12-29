@@ -8,7 +8,7 @@ const POCKETS = [
   [6, 184, 5],
   [94, 184, 5],
 ];
-const BCOL = {
+const BALL_COLORS = {
   1: '#F2C200',
   2: '#1F4FD8',
   3: '#E02A2A',
@@ -18,11 +18,11 @@ const BCOL = {
   7: '#8A1C1C',
   8: '#111114',
 };
-const bcol = n => BCOL[n > 8 ? n - 8 : n];
-const ptype = n => (n < 8 ? 'solid' : 'stripe');
+const ballColor = n => BALL_COLORS[n > 8 ? n - 8 : n];
+const ballKind = n => (n < 8 ? 'solid' : 'stripe');
 let PTX = 14,
-  PTY = 7;
-const PKITCH = 145;
+  POOL_MARGIN_Y = 7;
+const POOL_KITCHEN = 145;
 /*
  * The 128x204 design (table + side gutters) is centered in a world sized to the real free space, so
  * the scene fills the screen edge to edge.
@@ -54,7 +54,7 @@ function poolSize(width, ah) {
   poolDim.pl = sl >= 32;
   poolDim.dy = poolDim.pl ? Math.max(24, sl * 0.62) : sl / 2;
 }
-function poolFreeH(host) {
+function poolFreeHeight(host) {
   const wrap = host.closest('.wrap'),
     v = host.parentNode;
   let after = 0,
@@ -304,7 +304,7 @@ function poolResolve(game, shot, from) {
   const G0 = { p1: null, p2: null, ...(game.groups || {}) },
     myG = G0[me];
   const leftOf = (grp, arr) =>
-    arr.filter(options => options.n && options.n !== 8 && !options.in && ptype(options.n) === grp).length;
+    arr.filter(options => options.n && options.n !== 8 && !options.in && ballKind(options.n) === grp).length;
   const pk = shot.pk,
     onBreak = !game.lastShot, // the break never sets the groups, and the 8 falling on it is no loss
     scratch = pk.includes(0),
@@ -314,12 +314,12 @@ function poolResolve(game, shot, from) {
   if (!foul && myG) {
     if (shot.first === 8) {
       if (leftOf(myG, from) > 0) foul = true;
-    } else if (ptype(shot.first) !== myG) foul = true;
+    } else if (ballKind(shot.first) !== myG) foul = true;
   }
   if (!foul && !myG && shot.first === 8) foul = true;
   const groups = { ...G0 };
   if (!myG && objs.length && !foul && !onBreak) {
-    groups[me] = ptype(objs[0]);
+    groups[me] = ballKind(objs[0]);
     groups[other(me)] = groups[me] === 'solid' ? 'stripe' : 'solid';
   }
   const balls = shot.b.map(o => ({ n: o.n, x: +o.x.toFixed(2), y: +o.y.toFixed(2), in: o.in ? 1 : 0 }));
@@ -345,7 +345,7 @@ function poolResolve(game, shot, from) {
     patch.msg = `${nameOf(me)} sank the 8 ball${ok ? '' : last ? ' with a foul' : ' too early'}`;
     return patch;
   }
-  const mine = groups[me] ? objs.some(n => ptype(n) === groups[me]) : objs.length > 0 || eight,
+  const mine = groups[me] ? objs.some(n => ballKind(n) === groups[me]) : objs.length > 0 || eight,
     keep = !foul && mine;
   patch.turn = keep ? me : other(me);
   patch.hand = foul;
@@ -373,12 +373,12 @@ function noteBallIn(state, drop, game, now) {
   if (drop.n === 0) t = 'Cue ball in!';
   else if (drop.n === 8) {
     const left = grp
-      ? state.balls.filter(options => options.n && options.n !== 8 && !options.in && ptype(options.n) === grp).length
+      ? state.balls.filter(options => options.n && options.n !== 8 && !options.in && ballKind(options.n) === grp).length
       : 9;
     ok = !!grp && !left;
     t = sim.onBreak ? 'The 8 comes back' : ok ? 'The 8 is in!' : 'Too early!';
   } else {
-    ok = !grp || ptype(drop.n) === grp;
+    ok = !grp || ballKind(drop.n) === grp;
     if (ok) {
       sim.ballsInOne = (sim.ballsInOne || 0) + 1;
       t =
@@ -399,7 +399,7 @@ function noteBallIn(state, drop, game, now) {
     px: drop.px,
     py: drop.py,
     t0: now,
-    c: bcol(drop.n) || '#fff',
+    c: ballColor(drop.n) || '#fff',
   };
   if (ok && mine) attempt(() => playEffect('pop', { vol: 0.6, pitch: 1 + 0.12 * (sim.ballsInOne || 1) }));
 }
@@ -470,7 +470,7 @@ function drawPoolBall(ctx, x, y, n, r, shadow) {
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.clip();
-    ctx.fillStyle = bcol(n);
+    ctx.fillStyle = ballColor(n);
     ctx.beginPath();
     ctx.moveTo(x - r, y - r * 0.52);
     ctx.quadraticCurveTo(x, y - r * 0.66, x + r, y - r * 0.52);
@@ -479,7 +479,7 @@ function drawPoolBall(ctx, x, y, n, r, shadow) {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
-  } else circ(ctx, x, y, r, n === 0 ? '#FBF7EE' : bcol(n));
+  } else circ(ctx, x, y, r, n === 0 ? '#FBF7EE' : ballColor(n));
   if (n > 0) {
     circ(ctx, x, y, r * 0.58, '#FFFFFF');
     ctx.fillStyle = '#111';
@@ -532,10 +532,10 @@ function poolTableArt(scale) {
   wood.addColorStop(0.96, '#7B3520');
   wood.addColorStop(1, '#4A1E10');
   ctx.fillStyle = wood;
-  rrect(ctx, 0, 0, 100, 190, 5.5);
+  roundedRect(ctx, 0, 0, 100, 190, 5.5);
   ctx.fill();
   ctx.save();
-  rrect(ctx, 0, 0, 100, 190, 5.5);
+  roundedRect(ctx, 0, 0, 100, 190, 5.5);
   ctx.clip();
   for (let i = 0; i < 140; i++) {
     const vert = i % 2 === 0,
@@ -565,7 +565,7 @@ function poolTableArt(scale) {
   ctx.restore();
   ctx.strokeStyle = 'rgba(0,0,0,.5)';
   ctx.lineWidth = 0.5;
-  rrect(ctx, 0.25, 0.25, 99.5, 189.5, 5.4);
+  roundedRect(ctx, 0.25, 0.25, 99.5, 189.5, 5.4);
   ctx.stroke();
   /* cushions */
   ctx.fillStyle = '#14706F';
@@ -592,11 +592,11 @@ function poolTableArt(scale) {
   ctx.strokeStyle = 'rgba(255,255,255,.16)';
   ctx.lineWidth = 0.3;
   ctx.beginPath();
-  ctx.moveTo(PL.L, PKITCH);
-  ctx.lineTo(PL.R, PKITCH);
+  ctx.moveTo(PL.L, POOL_KITCHEN);
+  ctx.lineTo(PL.R, POOL_KITCHEN);
   ctx.stroke();
   circ(ctx, 50, 55, 0.45, 'rgba(255,255,255,.22)');
-  circ(ctx, 50, PKITCH, 0.45, 'rgba(255,255,255,.22)');
+  circ(ctx, 50, POOL_KITCHEN, 0.45, 'rgba(255,255,255,.22)');
   /* beveled cushions between pockets, cut at the jaws like a real table */
   const cush = (pts, ax, ay, bx, by) => {
     const gradient = ctx.createLinearGradient(ax, ay, bx, by);
@@ -630,7 +630,7 @@ function poolTableArt(scale) {
     cush([Rr + o, 100.5, Rr + o, 179.5, Rr, 177.5, Rr, 102], Rr + o, 0, Rr, 0);
     ctx.strokeStyle = 'rgba(255,210,170,.22)';
     ctx.lineWidth = 0.35;
-    rrect(ctx, 1.2, 1.2, 97.6, 187.6, 4.6);
+    roundedRect(ctx, 1.2, 1.2, 97.6, 187.6, 4.6);
     ctx.stroke();
     ctx.strokeStyle = 'rgba(0,0,0,.35)';
     ctx.lineWidth = 0.4;
@@ -679,7 +679,7 @@ function poolTableArt(scale) {
     gradient.addColorStop(0.55, '#F4E8CB');
     gradient.addColorStop(1, '#B9A57A');
     ctx.fillStyle = gradient;
-    rrect(ctx, x, y, w, h, side ? 1.6 : 3);
+    roundedRect(ctx, x, y, w, h, side ? 1.6 : 3);
     ctx.fill();
     ctx.strokeStyle = 'rgba(80,60,30,.45)';
     ctx.lineWidth = 0.3;
@@ -701,10 +701,10 @@ function poolTableArt(scale) {
   }
   return canvas;
 }
-/* Wooden cue: tip, ferrule, maple shaft, joint, inlaid forearm, wrap, butt. Drawn along +x from 0 (tip) to CUE_L (butt). */
-const CUE_L = 82;
+/* Wooden cue: tip, ferrule, maple shaft, joint, inlaid forearm, wrap, butt. Drawn along +x from 0 (tip) to CUE_LENGTH (butt). */
+const CUE_LENGTH = 82;
 function drawPoolCueArt(ctx, shadow) {
-  const cueLength = CUE_L;
+  const cueLength = CUE_LENGTH;
   const halfWidthAt = t => 0.42 + 0.55 * (t / cueLength);
   const seg = (a, b, fill) => {
     ctx.fillStyle = fill;
@@ -770,7 +770,7 @@ function drawPoolCueArt(ctx, shadow) {
 function poolCueSprite(scale) {
   const mk = sh => {
     const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil((CUE_L + 1) * scale);
+    canvas.width = Math.ceil((CUE_LENGTH + 1) * scale);
     canvas.height = Math.ceil(2.4 * scale);
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
@@ -788,24 +788,24 @@ function drawPoolCue(ctx, state, x, y, ang, back) {
   ctx.translate(x, y);
   ctx.rotate(ang + Math.PI);
   ctx.globalAlpha = 0.25;
-  ctx.drawImage(sp.sh, back - 0.5 + 1, -1.2 + 1.3, CUE_L + 1, 2.4);
+  ctx.drawImage(sp.sh, back - 0.5 + 1, -1.2 + 1.3, CUE_LENGTH + 1, 2.4);
   ctx.globalAlpha = 1;
-  ctx.drawImage(sp.cue, back - 0.5, -1.2, CUE_L + 1, 2.4);
+  ctx.drawImage(sp.cue, back - 0.5, -1.2, CUE_LENGTH + 1, 2.4);
   ctx.restore();
 }
-const poolTW = new Map();
+const poolTextWidths = new Map();
 function poolCapsule(ctx, x, y, txt, won) {
   ctx.font = '900 4px Nunito,sans-serif';
-  let w = poolTW.get(txt);
+  let w = poolTextWidths.get(txt);
   if (w == null) {
     w = ctx.measureText(txt).width + 9;
-    poolTW.set(txt, w);
+    poolTextWidths.set(txt, w);
   }
   ctx.fillStyle = 'rgba(0,0,0,.25)';
-  rrect(ctx, x - w / 2 + 0.3, y - 4.3 + 0.6, w, 8.6, 4.3);
+  roundedRect(ctx, x - w / 2 + 0.3, y - 4.3 + 0.6, w, 8.6, 4.3);
   ctx.fill();
   ctx.fillStyle = won ? '#C93A80' : 'rgba(17,17,20,.72)';
-  rrect(ctx, x - w / 2, y - 4.3, w, 8.6, 4.3);
+  roundedRect(ctx, x - w / 2, y - 4.3, w, 8.6, 4.3);
   ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
@@ -820,19 +820,19 @@ const poolSeenGet = id => {
 const poolSeenSet = (id, sid) => {
   Saved.set('gn-pool-seen-' + id, sid);
 };
-function poolAimPref() {
+function poolAimSetting() {
   return Saved.get('gn2-pool-aim') || 'long';
 }
-let PLHINT = null;
+let poolHintState = null;
 const poolHintOn = () => {
-  if (PLHINT == null) {
-    PLHINT = Saved.get('gn-hint-pool') !== '1';
+  if (poolHintState == null) {
+    poolHintState = Saved.get('gn-hint-pool') !== '1';
   }
-  return PLHINT;
+  return poolHintState;
 };
 const poolHintDone = () => {
-  if (PLHINT === false) return;
-  PLHINT = false;
+  if (poolHintState === false) return;
+  poolHintState = false;
   Saved.set('gn-hint-pool', '1');
 };
 /* ux: is a table point on the cue stick (behind the cue ball along the aim line)? */
@@ -858,7 +858,7 @@ const poolWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
  */
 {
   around(render, (next, ...args) => {
-    const current = CV.cur;
+    const current = canvasGame.cur;
     if (current && current.st && current.st.gest && cur() && cur().type === 'pool') {
       ui.needRender = true;
       return;
@@ -918,19 +918,19 @@ function poolSceneLayer(view, game, artScale) {
   const opp = other(me),
     active = game.status === 'active';
   const gut = (x0, seat) => {
-    const col = PCOL[seat],
+    const col = PLAYER_COLORS[seat],
       x = x0 + 7,
       on = active && game.turn === seat;
     if (on) {
       ctx.fillStyle = col;
       ctx.globalAlpha = 0.95;
-      rrect(ctx, x - 6.4, -1.2, 12.8, 24, 5);
+      roundedRect(ctx, x - 6.4, -1.2, 12.8, 24, 5);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
     if (seat === me) {
       ctx.fillStyle = '#8C8C94';
-      rrect(ctx, x - 5, 0.8, 10, 4.4, 1.2);
+      roundedRect(ctx, x - 5, 0.8, 10, 4.4, 1.2);
       ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.font = '900 3.1px Nunito,sans-serif';
@@ -967,7 +967,7 @@ function poolSceneLayer(view, game, artScale) {
     const grp = game.groups && game.groups[seat],
       sunk = grp
         ? game.balls
-            .filter(options => options.in && options.n && options.n !== 8 && ptype(options.n) === grp)
+            .filter(options => options.in && options.n && options.n !== 8 && ballKind(options.n) === grp)
             .map(ball => ball.n)
         : [];
     if (grp) {
@@ -975,7 +975,7 @@ function poolSceneLayer(view, game, artScale) {
       ctx.font = '900 2.4px Nunito,sans-serif';
       const textWidth = ctx.measureText(t).width + 3;
       ctx.fillStyle = 'rgba(17,17,20,.8)';
-      rrect(ctx, x - textWidth / 2, 22.6, textWidth, 4, 2);
+      roundedRect(ctx, x - textWidth / 2, 22.6, textWidth, 4, 2);
       ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.fillText(t, x, 25.5);
@@ -999,21 +999,21 @@ function poolSceneLayer(view, game, artScale) {
     w = w || 60;
     const y = -poolDim.dy / 2 - 9.5 + 1.5,
       h = 19,
-      col = PCOL[seat],
+      col = PLAYER_COLORS[seat],
       on = active && game.turn === seat,
       grp = game.groups && game.groups[seat],
       ids = grp ? (grp === 'solid' ? [1, 2, 3, 4, 5, 6, 7] : [9, 10, 11, 12, 13, 14, 15]) : [],
       isIn = n => game.balls.some(options => options.n === n && options.in);
     ctx.fillStyle = 'rgba(50,8,32,.35)';
-    rrect(ctx, x + 0.2, y + 1.2, w, h, 5.5);
+    roundedRect(ctx, x + 0.2, y + 1.2, w, h, 5.5);
     ctx.fill();
     ctx.fillStyle = on ? '#fff' : '#F9E9F1';
-    rrect(ctx, x, y, w, h, 5.5);
+    roundedRect(ctx, x, y, w, h, 5.5);
     ctx.fill();
     if (on) {
       ctx.strokeStyle = col;
       ctx.lineWidth = 1.1;
-      rrect(ctx, x + 0.55, y + 0.55, w - 1.1, h - 1.1, 5);
+      roundedRect(ctx, x + 0.55, y + 0.55, w - 1.1, h - 1.1, 5);
       ctx.stroke();
     }
     ctx.fillStyle = col;
@@ -1044,7 +1044,7 @@ function poolSceneLayer(view, game, artScale) {
     ctx.fillText(shortName, x + 19, y + 7.2);
     if (tag) {
       ctx.fillStyle = on ? col : '#EBD3DF';
-      rrect(ctx, x + w - 3 - textWidth, y + 3, textWidth, 5.4, 2.7);
+      roundedRect(ctx, x + w - 3 - textWidth, y + 3, textWidth, 5.4, 2.7);
       ctx.fill();
       ctx.fillStyle = on ? '#fff' : '#5B4552';
       ctx.font = '800 3.2px "Fredoka","Baloo 2",Nunito,sans-serif';
@@ -1084,22 +1084,22 @@ function poolSceneLayer(view, game, artScale) {
     ctx.restore();
   }
   ctx.fillStyle = 'rgba(0,0,0,.28)';
-  rrect(ctx, PTX + 0.6, PTY + 1, 100, 190, 5.5);
+  roundedRect(ctx, PTX + 0.6, POOL_MARGIN_Y + 1, 100, 190, 5.5);
   ctx.fill();
-  ctx.drawImage(view.st.art, PTX, PTY, 100, 190);
+  ctx.drawImage(view.st.art, PTX, POOL_MARGIN_Y, 100, 190);
   /* left: power meter track */
   const mine = active && game.turn === me;
   ctx.save();
   ctx.translate(-poolDim.dx / 2, 0);
   ctx.globalAlpha = mine ? 1 : 0.4;
   ctx.fillStyle = 'rgba(0,0,0,.12)';
-  rrect(ctx, 3.3, 88.6, 8, 94, 4);
+  roundedRect(ctx, 3.3, 88.6, 8, 94, 4);
   ctx.fill();
   ctx.fillStyle = '#C9C9D1';
-  rrect(ctx, 3, 88, 8, 94, 4);
+  roundedRect(ctx, 3, 88, 8, 94, 4);
   ctx.fill();
   ctx.fillStyle = '#9D9DA6';
-  rrect(ctx, 4, 89, 6, 92, 3);
+  roundedRect(ctx, 4, 89, 6, 92, 3);
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.restore();
@@ -1194,23 +1194,23 @@ G.pool = {
           ? 'It’s a tie!'
           : game.winner === me
             ? 'You won!'
-            : `${nm(game.winner)} won!`
+            : `${nameHtml(game.winner)} won!`
         : can
           ? this.canPlace(game) && game.lastShot
             ? 'Ball in hand: drag the cue ball'
             : 'Your shot'
-          : `${nm(game.turn)} is shooting`;
+          : `${nameHtml(game.turn)} is shooting`;
     return `${head('8 Ball')}<p class="sr-only" role="status">${sr}${game.msg ? '. ' + esc(game.msg) : ''}</p><div class="cvwrap felt poolwrap bleed" id="cv-host"></div>${game.status === 'done' ? doneRow(game) : ''}`;
   },
   /* size the world to the free space after mount: table + gutters fill the screen. Measured every render, never cached. */
   after(game) {
     const host = document.getElementById('cv-host');
-    if (!host || !CV.cur) return;
+    if (!host || !canvasGame.cur) return;
     host.style.maxWidth = '';
     host.style.width = '';
     host.style.marginInline = '';
     const width = host.clientWidth,
-      h = poolFreeH(host);
+      h = poolFreeHeight(host);
     if (width < 100 || h < 150) return;
     poolSize(width, h);
     const canvas = this.cv;
@@ -1219,19 +1219,19 @@ G.pool = {
       canvas.H = poolDim.H;
     }
     host.style.aspectRatio = `${canvas.W} / ${canvas.H}`;
-    cvMount(game, canvas);
+    mountCanvas(game, canvas);
     const over = document.documentElement.scrollHeight - window.innerHeight;
     if (over > 0) {
       poolSize(width, h - over);
       canvas.W = poolDim.W;
       canvas.H = poolDim.H;
       host.style.aspectRatio = `${canvas.W} / ${canvas.H}`;
-      cvMount(game, canvas);
+      mountCanvas(game, canvas);
     }
-    if (CV.cur && CV.cur.st) CV.cur.st.sceneKey = null;
+    if (canvasGame.cur && canvasGame.cur.st) canvasGame.cur.st.sceneKey = null;
   },
   fire(pow) {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       game = cur();
     if (
       !current ||
@@ -1274,18 +1274,18 @@ G.pool = {
   },
   simulation: poolSim,
   currentState() {
-    return CV.cur ? CV.cur.st : null;
+    return canvasGame.cur ? canvasGame.cur.st : null;
   },
 
   dbg() {
-    const current = CV.cur,
+    const current = canvasGame.cur,
       game = cur();
     if (!current || !game || game.type !== 'pool') return null;
     const state = current.st,
       cue = state.balls.find(ball => ball.n === 0);
     return {
       s: current.s,
-      cue: cue && [cue.x + PTX + poolDim.dx, cue.y + PTY + poolDim.dy],
+      cue: cue && [cue.x + PTX + poolDim.dx, cue.y + POOL_MARGIN_Y + poolDim.dy],
       aim: state.aim,
       power: state.power,
       mode: state.mode,
@@ -1462,30 +1462,30 @@ G.pool = {
       if (!game) return;
       point = { x: point.x - poolDim.dx, y: point.y - poolDim.dy };
       const gx = poolDim.dx / 2,
-        pL = point.x + gx,
-        pR = point.x - gx;
-      if (point.y > 184 && pL < 16) {
+        pocketLeft = point.x + gx,
+        pocketRight = point.x - gx;
+      if (point.y > 184 && pocketLeft < 16) {
         state.mode = 'gear';
         return;
       }
-      if (!poolDim.big && point.y > 184 && pR > 112) {
+      if (!poolDim.big && point.y > 184 && pocketRight > 112) {
         state.mode = 'help';
         return;
       }
       const can = game.turn === me && game.status === 'active' && !state.sim && !state.pending && !state.strike;
       if (!can) return;
       const tx = point.x - PTX,
-        ty = point.y - PTY;
+        ty = point.y - POOL_MARGIN_Y;
       if (
         poolDim.big
-          ? Math.hypot(pR - poolDim.sx, point.y - poolDim.sy) < 9.5
-          : pR > 114.5 && Math.abs(point.y - 104) < 8
+          ? Math.hypot(pocketRight - poolDim.sx, point.y - poolDim.sy) < 9.5
+          : pocketRight > 114.5 && Math.abs(point.y - 104) < 8
       ) {
         state.mode = 'spin';
-        this.setSpin(view, pR, point.y);
+        this.setSpin(view, pocketRight, point.y);
         return;
       }
-      if (pL < 18 && point.y > 78 && point.y <= 184) {
+      if (pocketLeft < 18 && point.y > 78 && point.y <= 184) {
         state.mode = 'power';
         state.py = point.y;
         state.power = 0;
@@ -1533,7 +1533,7 @@ G.pool = {
       if (!state.mode || !game) return;
       point = { x: point.x - poolDim.dx, y: point.y - poolDim.dy };
       const tx = point.x - PTX,
-        ty = point.y - PTY;
+        ty = point.y - POOL_MARGIN_Y;
       if (state.mode === 'aim') {
         const cue = state.balls.find(ball => ball.n === 0);
         if (!cue) return;
@@ -1570,7 +1570,7 @@ G.pool = {
         const r = PL.r,
           first = !game.lastShot;
         const x = Math.max(PL.L + r, Math.min(PL.R - r, tx + state.pdx)),
-          y = Math.max(first ? PKITCH : PL.T + r, Math.min(PL.B - r, ty + state.pdy));
+          y = Math.max(first ? POOL_KITCHEN : PL.T + r, Math.min(PL.B - r, ty + state.pdy));
         const pocketOk = POCKETS.every(([px, py, pr]) => Math.hypot(x - px, y - py) > pr + r);
         if (
           pocketOk &&
@@ -1594,7 +1594,7 @@ G.pool = {
           if (power > 0.8) setTimeout(() => hitFeel('light'), 110);
         } else state.power = 0;
       } else if (mode === 'gear') {
-        const al = poolAimPref();
+        const al = poolAimSetting();
         poolSheet(
           `<h2>Table settings</h2><p class="sub">Aim guide length</p><div class="opts"><button class="opt ${al === 'long' ? 'on' : ''}" data-act="pool-aim" data-v="long">Long</button><button class="opt ${al === 'short' ? 'on' : ''}" data-act="pool-aim" data-v="short">Short</button></div><div class="row"><button class="btn ghost" data-act="pool-spin0">Reset spin</button><button class="btn" data-act="close">Done</button></div>`,
         );
@@ -1643,7 +1643,7 @@ G.pool = {
       }
       ctx.drawImage(state.scene, 0, 0, poolDim.W, poolDim.H);
       ctx.save();
-      ctx.translate(poolDim.dx + PTX, poolDim.dy + PTY);
+      ctx.translate(poolDim.dx + PTX, poolDim.dy + POOL_MARGIN_Y);
       /* pocket drops: the ball slides into the pocket and shrinks, 360ms ease-out */
       for (const drop of state.drops) {
         const t = Math.min(1, (now - drop.t0) / 360),
@@ -1675,7 +1675,7 @@ G.pool = {
       if (myShot && cue && !cue.in) {
         const dx = Math.cos(state.aimV),
           dy = Math.sin(state.aimV),
-          long = poolAimPref() !== 'short';
+          long = poolAimSetting() !== 'short';
         if (G.pool.canPlace(game) && !state.strike) {
           const pul = 0.5 + 0.5 * Math.sin(now / 300);
           ctx.strokeStyle = `rgba(255,255,255,${0.4 + 0.35 * pul})`;
@@ -1687,7 +1687,7 @@ G.pool = {
           ctx.setLineDash([]);
           if (!game.lastShot) {
             ctx.fillStyle = 'rgba(255,255,255,.05)';
-            ctx.fillRect(PL.L, PKITCH, PL.R - PL.L, PL.B - PKITCH);
+            ctx.fillRect(PL.L, POOL_KITCHEN, PL.R - PL.L, PL.B - POOL_KITCHEN);
           }
         }
         if (!state.strike) {
@@ -1763,7 +1763,7 @@ G.pool = {
       else if (
         state.pending &&
         !state.ballNote &&
-        !(typeof VB !== 'undefined' && VB.BOTN && VB.BOTN.includes(nameOf(opp)))
+        !(typeof botEngine !== 'undefined' && botEngine.BOTN && botEngine.BOTN.includes(nameOf(opp)))
       )
         poolCapsule(ctx, 50, 28, 'Sent', false);
       else if (active && game.turn === me && !sim) {
@@ -1790,7 +1790,7 @@ G.pool = {
       ctx.restore();
       if (state.ballNote) {
         ctx.save();
-        ctx.translate(poolDim.dx + PTX, poolDim.dy + PTY);
+        ctx.translate(poolDim.dx + PTX, poolDim.dy + POOL_MARGIN_Y);
         drawBallNote(ctx, state, now);
         ctx.restore();
       }
@@ -1806,11 +1806,11 @@ G.pool = {
         gradient.addColorStop(0, '#8FD0FF');
         gradient.addColorStop(1, '#2F8BEA');
         ctx.fillStyle = gradient;
-        rrect(ctx, 4, 181 - hh, 6, hh, 3);
+        roundedRect(ctx, 4, 181 - hh, 6, hh, 3);
         ctx.fill();
       }
       ctx.save();
-      rrect(ctx, 4, 89, 6, 92, 3);
+      roundedRect(ctx, 4, 89, 6, 92, 3);
       ctx.clip();
       drawPoolCue(ctx, state, 7, 89 + pull * 60, -Math.PI / 2, 0);
       ctx.restore();
@@ -1840,10 +1840,10 @@ G.pool = {
           textWidth = Math.max(ctx.measureText(t1).width, ctx.measureText(t2 + ' ↓').width) + 6,
           x0 = 13.5;
         ctx.fillStyle = 'rgba(0,0,0,.25)';
-        rrect(ctx, x0 + 0.3, yy - 6.4, textWidth, 12.4, 3);
+        roundedRect(ctx, x0 + 0.3, yy - 6.4, textWidth, 12.4, 3);
         ctx.fill();
         ctx.fillStyle = '#2A2D3A';
-        rrect(ctx, x0, yy - 7, textWidth, 12.4, 3);
+        roundedRect(ctx, x0, yy - 7, textWidth, 12.4, 3);
         ctx.fill();
         ctx.beginPath();
         ctx.moveTo(x0 + 0.2, yy - 3);
@@ -1902,7 +1902,7 @@ G.pool = {
       return;
     }
     if (a === 'pool-spin0') {
-      if (CV.cur && CV.cur.st.spin) CV.cur.st.spin = { x: 0, y: 0 };
+      if (canvasGame.cur && canvasGame.cur.st.spin) canvasGame.cur.st.spin = { x: 0, y: 0 };
       closeModal();
       return;
     }

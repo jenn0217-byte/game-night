@@ -2,11 +2,11 @@
 const VW = 540,
   SEG = 200,
   RW = 2000,
-  CAMH = 1000,
-  camD = 1 / Math.tan((50 * Math.PI) / 180),
-  PZ = CAMH * camD * 1.25,
+  CAMERA_HEIGHT = 1000,
+  CAMERA_DEPTH = 1 / Math.tan((50 * Math.PI) / 180),
+  PZ = CAMERA_HEIGHT * CAMERA_DEPTH * 1.25,
   MAX = SEG * 60,
-  ACC = MAX / 4.2,
+  ACCELERATION = MAX / 4.2,
   LINE = 22;
 let DRAW = 104;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -311,7 +311,7 @@ function flowers() {
   });
 }
 const SPR = {};
-let SPR_OK = 0;
+let isKartSpriteReady = 0;
 function treeProps() {
   const sportScenery = window.SportScenery;
   if (
@@ -330,8 +330,8 @@ function treeProps() {
   SPR.pipe = sportScenery.props3.img;
 }
 function sprites() {
-  if (SPR_OK) return treeProps();
-  SPR_OK = 1;
+  if (isKartSpriteReady) return treeProps();
+  isKartSpriteReady = 1;
   Object.assign(SPR, {
     umb0: KX.umb(0),
     umb1: KX.umb(1),
@@ -355,12 +355,12 @@ function sprites() {
 }
 /* kart from behind. unit: kart is 100 wide, origin on the road */
 /* kart paint jobs */
-const KPAINT = new WeakMap();
+const kartPaints = new WeakMap();
 function kartPaint(T, dz, key) {
-  let paints = KPAINT.get(T);
+  let paints = kartPaints.get(T);
   if (!paints) {
     paints = {};
-    KPAINT.set(T, paints);
+    kartPaints.set(T, paints);
   }
   if (paints[dz]) return paints[dz];
   const out = document.createElement('canvas');

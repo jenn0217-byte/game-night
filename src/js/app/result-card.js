@@ -186,7 +186,7 @@
     },
     true,
   );
-  const swEnd = event => {
+  const endSwipe = event => {
     if (!swipe || (event.pointerId != null && event.pointerId !== swipe.id)) return;
     const s = swipe;
     swipe = null;
@@ -204,8 +204,8 @@
         });
     }
   };
-  document.addEventListener('pointerup', swEnd, true);
-  document.addEventListener('pointercancel', swEnd, true);
+  document.addEventListener('pointerup', endSwipe, true);
+  document.addEventListener('pointercancel', endSwipe, true);
   document.addEventListener(
     'touchmove',
     event => {

@@ -25,10 +25,10 @@ const CLUE_THEMES = {
 };
 const SUS_COL = ['#C8102E', '#E3A800', '#F2F0E6', '#1E8C45', '#1F55C8', '#7B3FA6'];
 const SUS_START = ['x0_16', 'x7_23', 'x24_14', 'x24_9', 'x18_0', 'x5_0'];
-const BR = 25,
-  BC = 24,
-  CU = 10,
-  CPAD = 7;
+const BOARD_ROWS = 25,
+  BOARD_COLUMNS = 24,
+  CELL_UNIT = 10,
+  BOARD_PADDING = 7;
 const ROOMS = [
   { r: 0, c: 0, h: 4, w: 7, doors: [[4, 6]] },
   {
@@ -105,13 +105,14 @@ const CLUE_VOID = new Set([
   '23_12',
   '23_13',
   '23_17',
-  ...Array.from({ length: BC }, (_, c) => '24_' + c).filter(k => k !== '24_9' && k !== '24_14'),
+  ...Array.from({ length: BOARD_COLUMNS }, (_, c) => '24_' + c).filter(k => k !== '24_9' && k !== '24_14'),
 ]);
-const inRect = (r, c, R) => r >= R.r && r < R.r + R.h && c >= R.c && c < R.c + R.w;
+const isInRoom = (r, c, R) => r >= R.r && r < R.r + R.h && c >= R.c && c < R.c + R.w;
 const HALL = [];
-for (let r = 0; r < BR; r++)
-  for (let c = 0; c < BC; c++)
-    HALL[r * BC + c] = !ROOMS.some(R => inRect(r, c, R)) && !inRect(r, c, CENTER) && !CLUE_VOID.has(r + '_' + c);
+for (let r = 0; r < BOARD_ROWS; r++)
+  for (let c = 0; c < BOARD_COLUMNS; c++)
+    HALL[r * BOARD_COLUMNS + c] =
+      !ROOMS.some(R => isInRoom(r, c, R)) && !isInRoom(r, c, CENTER) && !CLUE_VOID.has(r + '_' + c);
 const DOORS = {};
 ROOMS.forEach((room, i) =>
   room.doors.forEach(([r, c]) => {
@@ -123,7 +124,7 @@ ROOMS.forEach((room, i) =>
  * other pawns block squares
  */
 function clueReach(pos, roll, blocked) {
-  return kqReach(pos, roll, blocked);
+  return roomsInReach(pos, roll, blocked);
 }
 function clueReachFor(game) {
   const mp = pawnPos(game, me);
@@ -142,7 +143,7 @@ const CAT = { s: 'Suspects', w: 'Weapons', r: 'Rooms' },
   CAT1 = { s: 'Suspect', w: 'Weapon', r: 'Room' };
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const cn = (game, id) => esc(game.cats[id[0]][+id.slice(1)]);
-const shortN = n => String(n).replace(/^(Miss|Ms\.|Mrs\.|Mr\.|The|Colonel|Professor) /, '');
+const suspectShortName = n => String(n).replace(/^(Miss|Ms\.|Mrs\.|Mr\.|The|Colonel|Professor) /, '');
 const myPawn = (game, p) => game.who && game.who[p];
 const pawnPos = (game, p) => game.tok[myPawn(game, p)];
 const isOut = (game, p) => !!(game.out && game.out[p]);
@@ -156,18 +157,21 @@ function clueKnown(game, p) {
   return k;
 }
 /* shown-card reveal: stays until this player taps it (per game, per player, per phone) */
-const kqLS = (k, v) => {
+const clueSceneStore = (k, v) => {
   if (v === undefined) return +(Saved.get(k) || 0);
   Saved.set(k, String(v));
   return 0;
 };
 function clueSeenAt(game) {
-  const v = kqLS('gn-clue-rev-' + game.id + '-' + me);
+  const v = clueSceneStore('gn-clue-rev-' + game.id + '-' + me);
   return Math.max(v, ui.g.revSeen || 0);
 }
 function clueMarkSeen(game, at) {
   ui.g.revSeen = Math.max(ui.g.revSeen || 0, at);
-  kqLS('gn-clue-rev-' + game.id + '-' + me, Math.max(at, kqLS('gn-clue-rev-' + game.id + '-' + me)));
+  clueSceneStore(
+    'gn-clue-rev-' + game.id + '-' + me,
+    Math.max(at, clueSceneStore('gn-clue-rev-' + game.id + '-' + me)),
+  );
 }
 function clueUnseen(game) {
   if (!game || !game.log) return null;
@@ -176,25 +180,25 @@ function clueUnseen(game) {
   return e.at > clueSeenAt(game) ? e : null;
 }
 /* suggestion scene + accusation envelope: each plays once per phone */
-function kqScene(game) {
+function clueScene(game) {
   const suggestion = game && game.sug;
   if (!suggestion || !suggestion.at) return null;
-  if (Math.max(kqLS('gn-clue-sc-' + game.id + '-' + me), ui.g.scSeen || 0) >= suggestion.at) return null;
+  if (Math.max(clueSceneStore('gn-clue-sc-' + game.id + '-' + me), ui.g.scSeen || 0) >= suggestion.at) return null;
   return suggestion;
 }
-function kqSceneSeen(game, at) {
+function clueSceneSeen(game, at) {
   ui.g.scSeen = at;
-  kqLS('gn-clue-sc-' + game.id + '-' + me, at);
+  clueSceneStore('gn-clue-sc-' + game.id + '-' + me, at);
 }
-function kqAccU(game) {
+function clueAccuseOpen(game) {
   const a = game && game.accs && game.accs[game.accs.length - 1];
   if (!a) return null;
-  if (Math.max(kqLS('gn-clue-ac-' + game.id + '-' + me), ui.g.acSeen || 0) >= a.at) return null;
+  if (Math.max(clueSceneStore('gn-clue-ac-' + game.id + '-' + me), ui.g.acSeen || 0) >= a.at) return null;
   return a;
 }
-function kqAccSeen(game, at) {
+function clueAccuseSeen(game, at) {
   ui.g.acSeen = at;
-  kqLS('gn-clue-ac-' + game.id + '-' + me, at);
+  clueSceneStore('gn-clue-ac-' + game.id + '-' + me, at);
 }
 /* next turn: skips a player who made a wrong accusation */
 function clueAdvance(game, outAdd) {

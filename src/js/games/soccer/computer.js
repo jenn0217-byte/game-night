@@ -17,17 +17,23 @@ Z.ai = function (state, player, dt) {
       ).reduce((a, q) => (hyp(q.x - state.tg.x, q.y - state.tg.y) < hyp(a.x - state.tg.x, a.y - state.tg.y) ? q : a));
       if (nr === player) {
         const near = hyp(ball.x - state.tg.x, ball.y - state.tg.y) < 12 || hyp(ball.vx, ball.vy) < 6;
-        return mvP(player, near ? ball.x : state.tg.x, near ? ball.y : state.tg.y, pace, dt);
+        return movePlayer(player, near ? ball.x : state.tg.x, near ? ball.y : state.tg.y, pace, dt);
       }
     }
     if (ball.o < 0 && !state.shot) {
       const nr = state.P.filter(
         q => q.t === t && !q.off && q.r !== 'G' && !(q.i === ball.kp && state.t - ball.kt < 0.6),
       ).reduce((a, q) => (hyp(q.x - ball.x, q.y - ball.y) < hyp(a.x - ball.x, a.y - ball.y) ? q : a));
-      if (nr === player) return mvP(player, ball.x, ball.y, pace, dt);
+      if (nr === player) return movePlayer(player, ball.x, ball.y, pace, dt);
     }
     if (player.r === 'F') hx = direction > 0 ? Math.min(hx, L - 9) : Math.max(hx, 9);
-    mvP(player, clamp(hx, 2, L - 2), clamp(hy + Math.sin(state.t * 0.8 + player.i) * 3, 2, WD - 2), pace * 0.85, dt);
+    movePlayer(
+      player,
+      clamp(hx, 2, L - 2),
+      clamp(hy + Math.sin(state.t * 0.8 + player.i) * 3, 2, WD - 2),
+      pace * 0.85,
+      dt,
+    );
     return;
   }
   /* defending: nearest presses (and tackles), the rest hold shape */
@@ -39,7 +45,7 @@ Z.ai = function (state, player, dt) {
       : null;
   if (pr === player && !state.setp && state.chT > 1.2) {
     const carrier = ball.o >= 0 ? state.P[ball.o] : null;
-    mvP(
+    movePlayer(
       player,
       carrier ? carrier.x - direction * 0.6 : ball.x,
       carrier ? carrier.y : ball.y,
@@ -77,7 +83,7 @@ Z.ai = function (state, player, dt) {
   const nb = hyp(mk.x - ball.x, mk.y - ball.y) < 22;
   hx = hx * (nb ? 0.5 : 0.7) + (mk.x - direction * 2.4) * (nb ? 0.5 : 0.3);
   hy = hy * (nb ? 0.5 : 0.7) + mk.y * (nb ? 0.5 : 0.3);
-  mvP(player, clamp(hx, 1, L - 1), clamp(hy, 1, WD - 1), pace * 0.8, dt);
+  movePlayer(player, clamp(hx, 1, L - 1), clamp(hy, 1, WD - 1), pace * 0.8, dt);
 };
 /* replays */
 Z.rpF = function (state) {
@@ -138,4 +144,4 @@ Z.rpEnd = function (state) {
   state.gr = state.t - 1.6;
 };
 /* drawing */
-let FBUF = null;
+let fieldBuffer = null;

@@ -12,7 +12,7 @@
  *    covers (txt|car/home|amt),
  *    F you're fired, K mid-life crisis, N night school (optional)
  */
-const LIFE_SP = [
+const LIFE_SPACES = [
   '$-5|Buy textbooks',
   'L|Make the dean’s list',
   '$-10|Spring break trip',
@@ -124,7 +124,7 @@ const LIFE_CAREER = [
   ['Chef', 45],
   ['Pilot', 65],
 ];
-const LIFE_DEGJOBS = LIFE_COLLEGE.map(c => c[0]),
+const LIFE_COLLEGE_JOBS = LIFE_COLLEGE.map(c => c[0]),
   LIFE_JOBS = LIFE_CAREER.map(c => c[0]);
 const LIFE_SAL_DEG = [50, 60, 70, 80, 90, 100, 110, 120],
   LIFE_SAL = [30, 40, 50, 60, 70, 80, 90];
@@ -199,7 +199,7 @@ setTimeout(() => {
       : lb(w) + ' ' + lifeMoney(a) + ' · ' + lb(opponent) + ' ' + lifeMoney(b);
   };
 }, 0);
-const lifeK = v => lifeMoney(v);
+const lifeShortMoney = v => lifeMoney(v);
 const lifeRepay = pl => {
   if (!pl.loans || !pl.career) return 0;
   const r = Math.min(

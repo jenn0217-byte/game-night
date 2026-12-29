@@ -142,7 +142,7 @@
 
   /* screens */
   const tvEl = document.getElementById('tvstage'),
-    phEl = document.getElementById('gm');
+    phoneFrame = document.getElementById('gm');
   let pq = false;
   function push() {
     v++;
@@ -169,8 +169,8 @@
     if (over) return showOver(s);
     if (s.pub && s.pub.phase === 'setup') return setupCard(s);
     try {
-      phEl.drawnHtml = null;
-      GameViews.tvtennis.ph(phEl, s);
+      phoneFrame.drawnHtml = null;
+      GameViews.tvtennis.ph(phoneFrame, s);
     } catch (e) {
       console.error('pad', e);
     }
@@ -185,9 +185,9 @@
   }
   function setupCard(s) {
     const p = s.pub;
-    phEl.dataset.tn = '';
+    phoneFrame.dataset.tn = '';
     paintIf(
-      phEl,
+      phoneFrame,
       `<div class="tnset"><h1>Tennis</h1><p class="tnsub">Doubles on the grass court. You and a computer partner against two computer players.</p>
       <p class="tnlab">Match</p><div class="tnrow">${[
         [1, '1 game'],
@@ -218,16 +218,16 @@
       t = teamOfMe(p),
       o = t === 'A' ? 'B' : 'A',
       won = p.games[t] > p.games[o];
-    const h0 = phEl.drawnHtml,
+    const h0 = phoneFrame.drawnHtml,
       s4 = x => p.slots[x] && p.slots[x].s;
     paintIf(
-      phEl,
+      phoneFrame,
       `<div class="tnover">${window.GamePlayers3d && GamePlayers3d.overlay ? '<div class="tnfig"></div>' : ''}<h1>${won ? 'You won!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="quit">Done</button></div></div>`,
     );
-    phEl.dataset.tn = 'over';
+    phoneFrame.dataset.tn = 'over';
     /* you and your partner celebrate, or a winner beside you */
-    const box = phEl.querySelector('.tnfig');
-    if (box && phEl.drawnHtml !== h0)
+    const box = phoneFrame.querySelector('.tnfig');
+    if (box && phoneFrame.drawnHtml !== h0)
       try {
         const O = GamePlayers3d.overlay(box),
           k = { h: 4.3 },
@@ -339,9 +339,9 @@
   });
   function start(opts) {
     over = null;
-    phEl.drawnHtml = null;
-    phEl.innerHTML = '';
-    phEl.dataset.tn = '';
+    phoneFrame.drawnHtml = null;
+    phoneFrame.innerHTML = '';
+    phoneFrame.dataset.tn = '';
     keep.start(
       {
         gid: Math.random().toString(36).slice(2, 10),

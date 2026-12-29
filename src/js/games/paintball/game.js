@@ -1,5 +1,5 @@
 /* PAINTBALL (both plan a move and a shot in secret, then it all happens at once; 3 hits and you're out) */
-const PB = {
+const PAINTBALL_FIELD = {
   C: 7,
   R: 9,
   DIRS: [
@@ -13,26 +13,26 @@ const PB = {
     [-1, -1],
   ],
 };
-function pbCrates(seed) {
-  const random = tcvRng(seed),
+function paintballCrates(seed) {
+  const random = seededRandom(seed),
     set = new Set();
   const want = 9 + Math.floor(random() * 3);
   let tries = 0;
   while (set.size < want && tries++ < 200) {
-    const c = Math.floor(random() * PB.C),
-      r = 1 + Math.floor(random() * (PB.R - 2));
-    if (r === PB.R - 1 || r === 0) continue;
+    const c = Math.floor(random() * PAINTBALL_FIELD.C),
+      r = 1 + Math.floor(random() * (PAINTBALL_FIELD.R - 2));
+    if (r === PAINTBALL_FIELD.R - 1 || r === 0) continue;
     const k = c + ',' + r;
-    const mk = PB.C - 1 - c + ',' + (PB.R - 1 - r);
+    const mk = PAINTBALL_FIELD.C - 1 - c + ',' + (PAINTBALL_FIELD.R - 1 - r);
     set.add(k);
     set.add(mk);
   }
   return [...set].map(k => k.split(',').map(Number));
 }
-function pbIsCrate(game, c, r) {
+function paintballIsCrate(game, c, r) {
   return (game.cr || []).some(q => q[0] === c && q[1] === r);
 }
-function pbReach(game, from, steps) {
+function paintballReach(game, from, steps) {
   const seen = { [from + '']: 0 },
     q = [from],
     out = [from];
@@ -47,7 +47,14 @@ function pbReach(game, from, steps) {
       [-1, 0],
     ]) {
       const n = [cur[0] + dx, cur[1] + dy];
-      if (n[0] < 0 || n[1] < 0 || n[0] >= PB.C || n[1] >= PB.R || pbIsCrate(game, n[0], n[1]) || seen[n + ''] != null)
+      if (
+        n[0] < 0 ||
+        n[1] < 0 ||
+        n[0] >= PAINTBALL_FIELD.C ||
+        n[1] >= PAINTBALL_FIELD.R ||
+        paintballIsCrate(game, n[0], n[1]) ||
+        seen[n + ''] != null
+      )
         continue;
       seen[n + ''] = d + 1;
       q.push(n);
@@ -56,20 +63,20 @@ function pbReach(game, from, steps) {
   }
   return out;
 }
-function pbRay(game, from, dir) {
+function paintballRay(game, from, dir) {
   const cells = [];
   let c = from[0],
     r = from[1];
   for (let i = 0; i < 12; i++) {
     c += dir[0];
     r += dir[1];
-    if (c < 0 || r < 0 || c >= PB.C || r >= PB.R) return { cells, end: [c, r], crate: null };
-    if (pbIsCrate(game, c, r)) return { cells, end: [c, r], crate: [c, r] };
+    if (c < 0 || r < 0 || c >= PAINTBALL_FIELD.C || r >= PAINTBALL_FIELD.R) return { cells, end: [c, r], crate: null };
+    if (paintballIsCrate(game, c, r)) return { cells, end: [c, r], crate: [c, r] };
     cells.push([c, r]);
   }
   return { cells, end: [c, r], crate: null };
 }
-function pbResolve(game) {
+function paintballResolve(game) {
   if (!game.ap1 || !game.ap2 || game.status !== 'active') return null;
   let to = { p1: game.ap1.to, p2: game.ap2.to };
   if (to.p1[0] === to.p2[0] && to.p1[1] === to.p2[1]) to = { p1: game.pos.p1, p2: game.pos.p2 };
@@ -78,7 +85,7 @@ function pbResolve(game) {
     spl = (game.spl || []).slice();
   for (const seat of ['p1', 'p2']) {
     const opponent = other(seat),
-      ray = pbRay(game, to[seat], game['a' + seat].dir),
+      ray = paintballRay(game, to[seat], game['a' + seat].dir),
       h = ray.cells.findIndex(cell => cell[0] === to[opponent][0] && cell[1] === to[opponent][1]);
     rays[seat] = { ...ray, hitAt: h };
     if (h >= 0) hit[opponent] = 1;
@@ -110,12 +117,12 @@ function pbResolve(game) {
   }
   return patch;
 }
-function pbNew() {
+function paintballNew() {
   const seed = Math.floor(Math.random() * 2147483646) + 1;
   return {
     seed,
-    cr: pbCrates(seed),
-    pos: { p1: [3, PB.R - 1], p2: [3, 0] },
+    cr: paintballCrates(seed),
+    pos: { p1: [3, PAINTBALL_FIELD.R - 1], p2: [3, 0] },
     hp: { p1: 3, p2: 3 },
     rd: 1,
     ap1: null,
@@ -128,7 +135,7 @@ G.paint = {
   title: 'Paintball',
   blurb: 'Plan a move and a shot in secret. Then splat! 3 hits and you’re out.',
   async start() {
-    await create(base('paint', pbNew()));
+    await create(base('paint', paintballNew()));
   },
   myMove: game => game.status === 'active' && !game['a' + me],
   sub: game => `${nameOf('p1')} ${game.hp.p1}♥ · ${nameOf('p2')} ${game.hp.p2}♥`,
@@ -139,7 +146,7 @@ G.paint = {
       can = game.status === 'active' && !mineIn,
       plan = ui.g.pb && ui.g.pb.id === game.id && ui.g.pb.rd === game.rd ? ui.g.pb : null;
     const step = !plan || !plan.to ? 1 : !plan.dir ? 2 : 3;
-    const cap = tcvCap(
+    const cap = turnCanvasCaption(
       game,
       can ? (step === 1 ? '1. Pick where to move' : step === 2 ? '2. Pick where to shoot' : 'Ready?') : null,
       mineIn ? (theirsIn ? 'SPLAT!' : 'Locked in · waiting...') : null,
@@ -169,13 +176,13 @@ G.paint = {
           : `Round ${game.rd}${theirsIn ? '' : ' · ' + esc(nameOf(opp)) + ' is planning'}`;
     const foot = can
       ? `<div class="tkbar"><button class="btn tkgo" data-act="paint-go" ${step < 3 ? 'disabled' : ''}>Fire!</button><button class="tkw" data-act="paint-clear">Start over</button></div>`
-      : tcvFoot(game, 'paint');
-    return tcvShell(game, 'Paintball', 'pbsc', cap, note, can, game.status === 'active' && !theirsIn, foot);
+      : turnCanvasFoot(game, 'paint');
+    return turnCanvasHtml(game, 'Paintball', 'pbsc', cap, note, can, game.status === 'active' && !theirsIn, foot);
   },
   after(game) {
-    wgRmToast(game);
-    tcvMount(game, TCVD.paint);
-    const p = pbResolve(game);
+    showRematchToast(game);
+    mountTurnCanvas(game, turnCanvasGames.paint);
+    const p = paintballResolve(game);
     if (p && !ui.g.pbBusy) {
       const ok = me === 'p1' || (ui.g.pbWait && Date.now() - ui.g.pbWait > 2500);
       if (!ui.g.pbWait) ui.g.pbWait = Date.now();
@@ -192,7 +199,7 @@ G.paint = {
     if (a === 'paint-start') return this.start();
     if (!game) return;
     if (a === 'paint-again') {
-      await wgRematch(game, () => this.start());
+      await startRematch(game, () => this.start());
       return;
     }
     if (game.status !== 'active' || game['a' + me]) return;
@@ -209,7 +216,7 @@ G.paint = {
             ? ui.g.pb
             : (ui.g.pb = { id: game.id, rd: game.rd });
       if (!plan.to) {
-        if (pbReach(game, game.pos[me], 2).some(q => q[0] === c && q[1] === r)) {
+        if (paintballReach(game, game.pos[me], 2).some(q => q[0] === c && q[1] === r)) {
           plan.to = [c, r];
           playEffect('tick');
         } else {
@@ -228,7 +235,7 @@ G.paint = {
         const ang = Math.atan2(dy, dx),
           k = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8,
           map = [2, 3, 4, 5, 6, 7, 0, 1];
-        plan.dir = PB.DIRS[map[k]];
+        plan.dir = PAINTBALL_FIELD.DIRS[map[k]];
         playEffect('tick', { pitch: 1.3 });
       }
       render();
@@ -241,12 +248,12 @@ G.paint = {
       ui.g.pb = null;
       playEffect('pop');
       const ng = { ...game, ['a' + me]: plan },
-        p = pbResolve(ng);
+        p = paintballResolve(ng);
       await upd(game, p ? { ...p, ['a' + me]: null } : { ['a' + me]: plan });
     }
   },
 };
-TCVD.paint = {
+turnCanvasGames.paint = {
   init(state, game) {
     state.seenK = game.last ? game.last.k : 0;
   },
@@ -257,15 +264,15 @@ TCVD.paint = {
     }
   },
   geo(state) {
-    const cs = Math.min(100 / PB.C, (state.H - 4) / PB.R),
-      ox = (100 - cs * PB.C) / 2,
-      oy = (state.H - cs * PB.R) / 2;
+    const cs = Math.min(100 / PAINTBALL_FIELD.C, (state.H - 4) / PAINTBALL_FIELD.R),
+      ox = (100 - cs * PAINTBALL_FIELD.C) / 2,
+      oy = (state.H - cs * PAINTBALL_FIELD.R) / 2;
     return { cs, ox, oy };
   },
   cell(state, c, r) {
     const geometry = this.geo(state),
-      cc = me === 'p2' ? PB.C - 1 - c : c,
-      rr = me === 'p2' ? PB.R - 1 - r : r;
+      cc = me === 'p2' ? PAINTBALL_FIELD.C - 1 - c : c,
+      rr = me === 'p2' ? PAINTBALL_FIELD.R - 1 - r : r;
     return [geometry.ox + cc * geometry.cs + geometry.cs / 2, geometry.oy + rr * geometry.cs + geometry.cs / 2];
   },
   down(state, p) {
@@ -274,10 +281,10 @@ TCVD.paint = {
     const geometry = this.geo(state);
     let c = Math.floor((p.x - geometry.ox) / geometry.cs),
       r = Math.floor((p.y - geometry.oy) / geometry.cs);
-    if (c < 0 || r < 0 || c >= PB.C || r >= PB.R) return;
+    if (c < 0 || r < 0 || c >= PAINTBALL_FIELD.C || r >= PAINTBALL_FIELD.R) return;
     if (me === 'p2') {
-      c = PB.C - 1 - c;
-      r = PB.R - 1 - r;
+      c = PAINTBALL_FIELD.C - 1 - c;
+      r = PAINTBALL_FIELD.R - 1 - r;
     }
     G.paint.act('paint-cell', { c, r }, game);
   },
@@ -289,18 +296,18 @@ TCVD.paint = {
  * hazard tops, your own characters with ink tanks, ink-blob shots with trails. Rules unchanged.
  */
 (() => {
-  const paint = TCVD.paint;
-  const PB2 = {};
+  const paint = turnCanvasGames.paint;
+  const paintballPictures = {};
   /* modelled bunkers + a turf picture drawn once; the old drawings stay as the fallback */
-  const PBI = {},
-    PBN = ['pb_can', 'pb_pyr', 'pb_brick'],
-    PBW = [0.8, 1.14, 1.12];
-  const pbImg = n => {
+  const paintballImages = {},
+    PAINTBALL_PICTURE_NAMES = ['pb_can', 'pb_pyr', 'pb_brick'],
+    PAINTBALL_PICTURE_WIDTHS = [0.8, 1.14, 1.12];
+  const paintballPicture = n => {
     const u = (window.GameArt || {})[n];
     if (!u) return null;
-    let o = PBI[n];
+    let o = paintballImages[n];
     if (!o) {
-      o = PBI[n] = new Image();
+      o = paintballImages[n] = new Image();
       o.onerror = () => {
         o.bad = 1;
       };
@@ -308,14 +315,14 @@ TCVD.paint = {
     }
     return o.bad ? null : o;
   };
-  const pbTurf = () => {
-    if (PB2.T) return PB2.T;
+  const paintballTurf = () => {
+    if (paintballPictures.T) return paintballPictures.T;
     const canvas = document.createElement('canvas'),
       R = rng(3, 5, 9);
-    canvas.width = PB.C * 80;
-    canvas.height = PB.R * 80;
+    canvas.width = PAINTBALL_FIELD.C * 80;
+    canvas.height = PAINTBALL_FIELD.R * 80;
     const ctx = canvas.getContext('2d');
-    for (let r = 0; r < PB.R; r++) {
+    for (let r = 0; r < PAINTBALL_FIELD.R; r++) {
       const gradient = ctx.createLinearGradient(0, r * 80, 0, r * 80 + 80);
       gradient.addColorStop(0, r % 2 ? '#45B257' : '#5CCB69');
       gradient.addColorStop(1, r % 2 ? '#3CA54E' : '#50BF5F');
@@ -364,18 +371,18 @@ TCVD.paint = {
       ctx.fillStyle = edge;
       ctx.fillRect(Math.min(x, to), 0, 34, canvas.height);
     }
-    return (PB2.T = canvas);
+    return (paintballPictures.T = canvas);
   };
   /* above the field stands a padded wall, so a character in the far row is in front of something */
   const WALL = 0.82,
     FOOT = 0.56;
   paint.geo = function (state) {
-    const cs = Math.min(96 / PB.C, (state.H - 1) / (PB.R + WALL + FOOT)),
-      ox = (100 - cs * PB.C) / 2,
-      oy = Math.max(0.5, (state.H - cs * (PB.R + WALL + FOOT)) / 2) + cs * WALL;
+    const cs = Math.min(96 / PAINTBALL_FIELD.C, (state.H - 1) / (PAINTBALL_FIELD.R + WALL + FOOT)),
+      ox = (100 - cs * PAINTBALL_FIELD.C) / 2,
+      oy = Math.max(0.5, (state.H - cs * (PAINTBALL_FIELD.R + WALL + FOOT)) / 2) + cs * WALL;
     return { cs, ox, oy };
   };
-  function roundRect(ctx, x, y, w, h, r) {
+  function roundRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -437,11 +444,11 @@ TCVD.paint = {
    */
   const coat = {};
   function paintCoat(own, cellAt) {
-    const key = me + PCOL.p1 + PCOL.p2 + Object.entries(own).join(';');
+    const key = me + PLAYER_COLORS.p1 + PLAYER_COLORS.p2 + Object.entries(own).join(';');
     if (coat.key === key) return coat.cv;
     const unit = 72,
-      W = PB.C * unit,
-      HH = PB.R * unit,
+      W = PAINTBALL_FIELD.C * unit,
+      HH = PAINTBALL_FIELD.R * unit,
       sheet = () => {
         const canvas = document.createElement('canvas');
         canvas.width = W;
@@ -454,7 +461,7 @@ TCVD.paint = {
     for (const n of [1, 2]) {
       const cells = Object.keys(own).filter(k => own[k] === n);
       if (!cells.length) continue;
-      const col = n === 1 ? PCOL.p1 : PCOL.p2,
+      const col = n === 1 ? PLAYER_COLORS.p1 : PLAYER_COLORS.p2,
         shape = sheet(),
         context = shape.getContext('2d');
       context.fillStyle = context.strokeStyle = col;
@@ -568,11 +575,11 @@ TCVD.paint = {
   function spawnPads(self, ctx, state, cellSize) {
     /* spawn pads */
     for (const [p, row] of [
-      ['p1', PB.R - 1],
+      ['p1', PAINTBALL_FIELD.R - 1],
       ['p2', 0],
     ]) {
       const [x, y] = self.cell(state, 3, row);
-      ctx.strokeStyle = PCOL[p];
+      ctx.strokeStyle = PLAYER_COLORS[p];
       ctx.lineWidth = cellSize * 0.07;
       ctx.beginPath();
       ctx.arc(x, y, cellSize * 0.4, 0, 7);
@@ -585,10 +592,10 @@ TCVD.paint = {
       const [x, y] = self.cell(state, q[0], q[1]),
         v = (q[0] * 5 + q[1] * 3) % 3,
         size = cellSize * 1.16,
-        picture = pbImg(PBN[v]);
+        picture = paintballPicture(PAINTBALL_PICTURE_NAMES[v]);
       if (picture) {
         if (!picture.complete || !picture.naturalWidth) continue;
-        const iw = cellSize * PBW[v],
+        const iw = cellSize * PAINTBALL_PICTURE_WIDTHS[v],
           ih = (iw * picture.naturalHeight) / picture.naturalWidth,
           by = y + cellSize * 0.42;
         ctx.fillStyle = 'rgba(0,50,20,.30)';
@@ -695,13 +702,13 @@ TCVD.paint = {
           tx = x - bw / 2,
           ty = y - size * 0.32;
         ctx.fillStyle = W2;
-        roundRect(ctx, tx, ty + bh * 0.5, bw, bh * 0.5 + fh, size * 0.1);
+        roundRectPath(ctx, tx, ty + bh * 0.5, bw, bh * 0.5 + fh, size * 0.1);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = NV;
         ctx.fillRect(tx + size * 0.02, ty + bh + fh * 0.35, bw - size * 0.04, fh * 0.32);
         ctx.fillStyle = W1;
-        roundRect(ctx, tx, ty, bw, bh, size * 0.1);
+        roundRectPath(ctx, tx, ty, bw, bh, size * 0.1);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = YL;
@@ -710,9 +717,9 @@ TCVD.paint = {
         ctx.fillRect(tx + size * 0.08, ty + size * 0.06, bw * 0.22, size * 0.05);
       }
     }
-    for (const q of (game.spl || []).filter(s => pbIsCrate(game, s[0], s[1]))) {
+    for (const q of (game.spl || []).filter(s => paintballIsCrate(game, s[0], s[1]))) {
       const [x, y] = self.cell(state, q[0], q[1]);
-      splat(ctx, x, y - cellSize * 0.18, cellSize * 0.2, q[2] === 1 ? PCOL.p1 : PCOL.p2, 7);
+      splat(ctx, x, y - cellSize * 0.18, cellSize * 0.2, q[2] === 1 ? PLAYER_COLORS.p1 : PLAYER_COLORS.p2, 7);
     }
   }
   paint.draw = function (ctx, state, t) {
@@ -732,13 +739,13 @@ TCVD.paint = {
     }
     const x0 = geometry.ox,
       y0 = geometry.oy,
-      w = cellSize * PB.C,
-      h = cellSize * PB.R;
+      w = cellSize * PAINTBALL_FIELD.C,
+      h = cellSize * PAINTBALL_FIELD.R;
     ctx.fillStyle = 'rgba(0,0,0,.35)';
-    roundRect(ctx, x0 - 1.6, y0 - cellSize * WALL - 0.2, w + 3.2, h + cellSize * (WALL + FOOT) + 0.6, 2.2);
+    roundRectPath(ctx, x0 - 1.6, y0 - cellSize * WALL - 0.2, w + 3.2, h + cellSize * (WALL + FOOT) + 0.6, 2.2);
     ctx.fill();
     ctx.fillStyle = shade('#F2559A', -0.32);
-    roundRect(ctx, x0 - 1, y0 - cellSize * WALL + 0.3, w + 2, h + cellSize * (WALL + FOOT) - 0.6, 1.7);
+    roundRectPath(ctx, x0 - 1, y0 - cellSize * WALL + 0.3, w + 2, h + cellSize * (WALL + FOOT) - 0.6, 1.7);
     ctx.fill();
     {
       const n = 7,
@@ -751,14 +758,14 @@ TCVD.paint = {
         gradient.addColorStop(0, i % 2 ? '#FFFFFF' : '#FF8FBF');
         gradient.addColorStop(1, i % 2 ? '#E4DCEB' : '#EE5B9C');
         ctx.fillStyle = gradient;
-        roundRect(ctx, px + 0.12, top, pw - 0.24, ph + 0.6, 1.1);
+        roundRectPath(ctx, px + 0.12, top, pw - 0.24, ph + 0.6, 1.1);
         ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.45)';
-        roundRect(ctx, px + pw * 0.16, top + ph * 0.13, pw * 0.5, ph * 0.09, ph * 0.045);
+        roundRectPath(ctx, px + pw * 0.16, top + ph * 0.13, pw * 0.5, ph * 0.09, ph * 0.045);
         ctx.fill();
       }
     }
-    ctx.drawImage(pbTurf(), x0, y0, w, h);
+    ctx.drawImage(paintballTurf(), x0, y0, w, h);
     ctx.save();
     ctx.beginPath();
     ctx.rect(x0, y0, w, h);
@@ -768,28 +775,30 @@ TCVD.paint = {
       [other(me), y0, 1],
     ]) {
       const gradient = ctx.createLinearGradient(0, yy, 0, yy + dir * cellSize * 1.6);
-      gradient.addColorStop(0, PCOL[p] + '38');
-      gradient.addColorStop(1, PCOL[p] + '00');
+      gradient.addColorStop(0, PLAYER_COLORS[p] + '38');
+      gradient.addColorStop(1, PLAYER_COLORS[p] + '00');
       ctx.fillStyle = gradient;
       ctx.fillRect(x0, Math.min(yy, yy + dir * cellSize * 1.2), w, cellSize * 1.2);
-      ctx.fillStyle = PCOL[p];
+      ctx.fillStyle = PLAYER_COLORS[p];
       ctx.fillRect(x0, dir < 0 ? yy - cellSize * 0.12 : yy, w, cellSize * 0.12);
     }
     /* the new paint shows once the shots have flown */
     let fresh = 0;
     if (play && performance.now() - play.t0 < 1050)
       for (const seat of ['p1', 'p2']) {
-        const r = pbRay(play.pre, play.L.to[seat], (seat === 'p1' ? play.L.a1 : play.L.a2).dir),
+        const r = paintballRay(play.pre, play.L.to[seat], (seat === 'p1' ? play.L.a1 : play.L.a2).dir),
           o = play.L.to[other(seat)],
           at = r.cells.findIndex(cell => cell[0] === o[0] && cell[1] === o[1]);
         fresh += at >= 0 ? at + 1 : r.cells.length;
       }
     const own = {};
     for (const q of (game.ink || []).slice(0, fresh ? -fresh : undefined)) own[q[0] + ',' + q[1]] = q[2];
-    for (const s2 of game.spl || []) if (!pbIsCrate(game, s2[0], s2[1])) own[s2[0] + ',' + s2[1]] = s2[2];
+    for (const s2 of game.spl || []) if (!paintballIsCrate(game, s2[0], s2[1])) own[s2[0] + ',' + s2[1]] = s2[2];
     ctx.drawImage(
       paintCoat(own, (cx, cy, u) =>
-        me === 'p2' ? [(PB.C - 0.5 - cx) * u, (PB.R - 0.5 - cy) * u] : [(cx + 0.5) * u, (cy + 0.5) * u],
+        me === 'p2'
+          ? [(PAINTBALL_FIELD.C - 0.5 - cx) * u, (PAINTBALL_FIELD.R - 0.5 - cy) * u]
+          : [(cx + 0.5) * u, (cy + 0.5) * u],
       ),
       x0,
       y0,
@@ -816,12 +825,12 @@ TCVD.paint = {
     const plan = ui.g.pb && ui.g.pb.id === game.id && ui.g.pb.rd === game.rd ? ui.g.pb : null,
       can = game.status === 'active' && !game['a' + me] && !play;
     if (can && !(plan && plan.to)) {
-      for (const q of pbReach(game, game.pos[me], 2)) {
+      for (const q of paintballReach(game, game.pos[me], 2)) {
         const [x, y] = this.cell(state, q[0], q[1]);
         const pu = 0.5 + 0.5 * Math.sin(performance.now() / 320),
           k2 = 0.4 + 0.015 * pu;
         ctx.fillStyle = 'rgba(10,80,35,.30)';
-        roundRect(
+        roundRectPath(
           ctx,
           x - cellSize * k2,
           y - cellSize * k2 + cellSize * 0.05,
@@ -831,7 +840,7 @@ TCVD.paint = {
         );
         ctx.fill();
         ctx.fillStyle = 'rgba(176,255,170,' + (0.62 + 0.16 * pu) + ')';
-        roundRect(ctx, x - cellSize * k2, y - cellSize * k2, cellSize * k2 * 2, cellSize * k2 * 2, cellSize * 0.2);
+        roundRectPath(ctx, x - cellSize * k2, y - cellSize * k2, cellSize * k2 * 2, cellSize * k2 * 2, cellSize * 0.2);
         ctx.fill();
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = cellSize * 0.05;
@@ -848,7 +857,7 @@ TCVD.paint = {
     const player = (seat, pos, alpha, mood, motion) => {
       motion = motion || { x: 0, y: 0, r: 0, k: 0.012 * Math.sin(performance.now() / 420 + (seat === 'p1' ? 0 : 2)) };
       const [x, y] = pos,
-        col = PCOL[seat];
+        col = PLAYER_COLORS[seat];
       ctx.globalAlpha = alpha;
       const PT = window.tintedSprite && tintedSprite('paint4', col);
       if (PT) {
@@ -863,7 +872,7 @@ TCVD.paint = {
       }
 
       let figurePicture = null;
-      attempt(() => (figurePicture = sfImgBB(seat, mood || 'happy')));
+      attempt(() => (figurePicture = snowballKidPicture(seat, mood || 'happy')));
       const figureBounds = figurePicture && window.figureBox ? figureBox(figurePicture) : null,
         iw = (cellSize * 1.45 * 200) / (figureBounds ? figureBounds[1] - figureBounds[0] : 200),
         top = figurePicture ? cellSize * 1.3 : cellSize * 0.92;
@@ -887,12 +896,13 @@ TCVD.paint = {
         ctx.arc(x, y, cellSize * 0.32, 0, 7);
         ctx.fill();
       }
-      if (mood === 'cry') splat(ctx, x + cellSize * 0.05, y - cellSize * 0.25, cellSize * 0.34, PCOL[other(seat)], 9);
+      if (mood === 'cry')
+        splat(ctx, x + cellSize * 0.05, y - cellSize * 0.25, cellSize * 0.34, PLAYER_COLORS[other(seat)], 9);
       const hp = game.hp[seat] + (play && play.L.hit[seat] && performance.now() - play.t0 < 1100 ? 1 : 0),
         heartRadius = cellSize * 0.105,
         hy = Math.max(heartRadius * 1.6, y - top - heartRadius * 0.6);
       ctx.fillStyle = 'rgba(255,255,255,.94)';
-      roundRect(
+      roundRectPath(
         ctx,
         x - heartRadius * 4.3,
         hy - heartRadius * 1.45,
@@ -914,7 +924,7 @@ TCVD.paint = {
         e0 = Math.min(1, el / 0.5),
         eased = e0 * e0 * (3 - 2 * e0);
       const shot = p => {
-        const ray = pbRay(play.pre, lastShot.to[p], (p === 'p1' ? lastShot.a1 : lastShot.a2).dir),
+        const ray = paintballRay(play.pre, lastShot.to[p], (p === 'p1' ? lastShot.a1 : lastShot.a2).dir),
           opponent = other(p),
           hh = ray.cells.findIndex(
             cell => cell[0] === lastShot.to[opponent][0] && cell[1] === lastShot.to[opponent][1],
@@ -988,7 +998,7 @@ TCVD.paint = {
             ctx.stroke();
             ctx.globalAlpha = 1;
           }
-          ctx.fillStyle = PCOL[seat];
+          ctx.fillStyle = PLAYER_COLORS[seat];
           for (let i = 0; i < (got ? 26 : 10); i++) {
             const a = R() * 6.283,
               d = cellSize * (0.18 + R() * 0.55) * u * size,
@@ -1009,7 +1019,7 @@ TCVD.paint = {
         const f = Math.min(1, (el - 0.6) / 0.45);
         for (const seat of ['p1', 'p2']) {
           const pre = play.pre,
-            ray = pbRay(pre, lastShot.to[seat], (seat === 'p1' ? lastShot.a1 : lastShot.a2).dir),
+            ray = paintballRay(pre, lastShot.to[seat], (seat === 'p1' ? lastShot.a1 : lastShot.a2).dir),
             opponent = other(seat),
             hh = ray.cells.findIndex(
               cell => cell[0] === lastShot.to[opponent][0] && cell[1] === lastShot.to[opponent][1],
@@ -1019,7 +1029,7 @@ TCVD.paint = {
             target = this.cell(state, ...end);
           const bx = cell[0] + (target[0] - cell[0]) * f,
             by = cell[1] + (target[1] - cell[1]) * f;
-          ctx.strokeStyle = PCOL[seat];
+          ctx.strokeStyle = PLAYER_COLORS[seat];
           ctx.globalAlpha = 0.8;
           ctx.lineWidth = cellSize * 0.2;
           ctx.lineCap = 'round';
@@ -1033,7 +1043,7 @@ TCVD.paint = {
             }
           }
           ctx.globalAlpha = 1;
-          const DT = window.tintedSprite && tintedSprite('paint5', PCOL[seat]);
+          const DT = window.tintedSprite && tintedSprite('paint5', PLAYER_COLORS[seat]);
           if (DT && f < 1) {
             const w = cellSize * 0.34,
               h = (w * DT.height) / DT.width;
@@ -1042,7 +1052,7 @@ TCVD.paint = {
             ctx.rotate(Math.atan2(target[1] - cell[1], target[0] - cell[0]) - Math.PI / 2);
             ctx.drawImage(DT, -w / 2, -h * 0.62, w, h);
             ctx.restore();
-          } else splat(ctx, bx, by, cellSize * 0.16, PCOL[seat], 5);
+          } else splat(ctx, bx, by, cellSize * 0.16, PLAYER_COLORS[seat], 5);
         }
         if (!play.sh) {
           play.sh = 1;
@@ -1055,7 +1065,7 @@ TCVD.paint = {
           if (lastShot.hit[seat]) {
             const [x, y] = this.cell(state, ...lastShot.to[seat]);
             if (!state.open)
-              tcvPop(
+              popText(
                 state,
                 'SPLAT!',
                 Math.max(22, Math.min(78, x)),
@@ -1067,7 +1077,7 @@ TCVD.paint = {
             hitFeel(seat === me ? 'heavy' : 'light');
           }
         if (!lastShot.hit.p1 && !lastShot.hit.p2)
-          tcvPop(state, 'Missed!', 50, geometry.oy + cellSize * PB.R * 0.5, '#fff', true);
+          popText(state, 'Missed!', 50, geometry.oy + cellSize * PAINTBALL_FIELD.R * 0.5, '#fff', true);
         setTimeout(() => {
           if (state.play === play) state.play = null;
         }, 1100);
@@ -1084,10 +1094,10 @@ TCVD.paint = {
       from = game['a' + me] ? game['a' + me].to : myPos;
     if (game['a' + me]) player(me, this.cell(state, ...from), 1);
     if (dir) {
-      const ray = pbRay(game, from, dir),
+      const ray = paintballRay(game, from, dir),
         cell = this.cell(state, ...from),
         b = this.cell(state, ...(ray.cells.length ? ray.cells[ray.cells.length - 1] : from));
-      ctx.strokeStyle = PCOL[me];
+      ctx.strokeStyle = PLAYER_COLORS[me];
       ctx.globalAlpha = 0.85;
       ctx.lineWidth = cellSize * 0.1;
       ctx.lineCap = 'round';
@@ -1111,20 +1121,20 @@ TCVD.paint = {
       seen[q[0] + ',' + q[1]] = q[2];
     }
     for (const k in seen) cnt[seen[k]]++;
-    const tot = PB.C * PB.R,
+    const tot = PAINTBALL_FIELD.C * PAINTBALL_FIELD.R,
       a = cnt[1] / tot,
       b = cnt[2] / tot;
     if (!a && !b) return;
     const barHeight = geometry.cs * 0.2,
       w = geometry.cs * 5.4,
       x = 50 - w / 2,
-      y = geometry.oy + geometry.cs * PB.R + geometry.cs * (FOOT / 2) - barHeight / 2 - 0.2,
-      meters = me === 'p1' ? [a, PCOL.p1, b, PCOL.p2] : [b, PCOL.p2, a, PCOL.p1];
+      y = geometry.oy + geometry.cs * PAINTBALL_FIELD.R + geometry.cs * (FOOT / 2) - barHeight / 2 - 0.2,
+      meters = me === 'p1' ? [a, PLAYER_COLORS.p1, b, PLAYER_COLORS.p2] : [b, PLAYER_COLORS.p2, a, PLAYER_COLORS.p1];
     ctx.save();
     ctx.fillStyle = 'rgba(255,255,255,.95)';
-    roundRect(ctx, x - 0.6, y - 0.6, w + 1.2, barHeight + 1.2, barHeight / 2 + 0.6);
+    roundRectPath(ctx, x - 0.6, y - 0.6, w + 1.2, barHeight + 1.2, barHeight / 2 + 0.6);
     ctx.fill();
-    roundRect(ctx, x, y, w, barHeight, barHeight / 2);
+    roundRectPath(ctx, x, y, w, barHeight, barHeight / 2);
     ctx.clip();
     ctx.fillStyle = '#E9E1EE';
     ctx.fillRect(x, y, w, barHeight);

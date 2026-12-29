@@ -22,7 +22,7 @@ if (P) {
       state.next++;
       state.score++;
       state.started = true;
-      const n = PT_SONG[next % PT_SONG.length];
+      const n = PIANO_SONG[next % PIANO_SONG.length];
       fx('note', { pitch: Math.pow(2, [0, 2, 4, 5, 7, 9, 11][n] / 12) });
       buzz(8);
       const cx = lane * 25 + 12.5;
@@ -216,12 +216,12 @@ if (P) {
           sw = state.started ? (state.bl == null ? 1.5 : state.bl) - 1.5 : Math.sin(T * 2),
           up = state.started ? Math.sin(b * Math.PI) * 7 : Math.abs(Math.sin(T * 3)) * 2,
           w = 86,
-          i9 = sfImgBB(me, state.over ? 'pout' : state.started ? 'cheer' : 'happy'),
+          i9 = snowballKidPicture(me, state.over ? 'pout' : state.started ? 'cheer' : 'happy'),
           im = i9 && i9._h ? (state.im9 = i9) : state.im9;
         if (!state.pl9) {
           state.pl9 = 1;
-          sfImgBB(me, 'cheer');
-          sfImgBB(me, 'pout');
+          snowballKidPicture(me, 'cheer');
+          snowballKidPicture(me, 'pout');
         }
         if (im && im._h) {
           const h = (w * im._h) / 200;
@@ -349,7 +349,7 @@ if (P) {
         }
         dark(x, y + 0.6, w, h, bad, i === state.next);
         if (i === state.next && !state.started)
-          arcTxt(ctx, 'START', row * 25 + 12.5, y + tileHeight / 2, 4.6 * (1 + Math.sin(T * 5) * 0.05), '#fff');
+          arcadeText(ctx, 'START', row * 25 + 12.5, y + tileHeight / 2, 4.6 * (1 + Math.sin(T * 5) * 0.05), '#fff');
       }
       if (state.miss) {
         const e = (t - state.miss.t) / 1000;

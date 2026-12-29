@@ -7,7 +7,7 @@ const UPS = [
   ['snack', 'Snack bowls', 'Tables stay patient longer', 3],
   ['bench', 'Comfy bench', 'The line stays patient longer', 3],
 ];
-const dnFlags = (state, game) => {
+const dinerFlags = (state, game) => {
   const settings = state.cfg,
     random = state.rnd;
   if (settings.critic && !state.crit && state.t > state.T * 0.35) {
@@ -28,7 +28,7 @@ const dnFlags = (state, game) => {
   if (settings.thief && !game.baby && !game.vip && random() < 0.13) game.thief = 1;
   return window.dinerGuestExtras ? window.dinerGuestExtras(state, game) : game;
 };
-const dnNoise = (state, i) => {
+const dinerNoise = (state, i) => {
   const T = state.tab[i],
     cols = state.tab.length <= 4 ? 2 : state.tab.length <= 6 ? 3 : 4;
   let n = 0;
@@ -39,7 +39,7 @@ const dnNoise = (state, i) => {
   });
   return n && T.c.p > 1 ? n * 0.035 * (T.c.book ? 3 : 1) : 0;
 };
-const dnAte = (state, T, i, layout) => {
+const onDinerAte = (state, T, i, layout) => {
   const customer = T.c,
     [x, y] = layout.tab[i];
   if (customer.big && !customer.b2) {
@@ -80,7 +80,7 @@ const dnAte = (state, T, i, layout) => {
   }
   T.st = 'check';
 };
-const dnReview = (state, c, x, y) => {
+const dinerReview = (state, c, x, y) => {
   if (!c.critic) return;
   const pay = state.cfg.pay || 1;
   if (c.p >= 3.5) {
@@ -97,11 +97,11 @@ const dnReview = (state, c, x, y) => {
     dnPop(state, 'BAD REVIEW. THAT IS A STRIKE', x, y - 40, '#FF5A5A', true);
   }
 };
-const dnSpot = (state, id, server) => {
+const dinerSpot = (state, id, server) => {
   const s = state.spill.find(s => s.id === id);
   return s ? [s.x - 6, s.y] : [server.x, server.y * state.H];
 };
-const dnWorld = (state, layout, dt, closed) => {
+const dinerWorld = (state, layout, dt, closed) => {
   const settings = state.cfg;
   for (let k = state.run.length - 1; k >= 0; k--) {
     const r = state.run[k];
@@ -259,9 +259,9 @@ window.dinerTag = (ctx, state, server, fk, fx, fy) => {
   ctx.beginPath();
   ctx.ellipse(fx, fy, 7, 2, 0, 0, 7);
   ctx.stroke();
-  const nm = fk === state.meI ? 'YOU' : String(nameOf(server.who)).toUpperCase();
+  const visitorName = fk === state.meI ? 'YOU' : String(nameOf(server.who)).toUpperCase();
   ctx.font = dnF(2.2, 900);
-  const textWidth = ctx.measureText(nm).width + 3;
+  const textWidth = ctx.measureText(visitorName).width + 3;
   ctx.fillStyle = FCOL[fk];
   ctx.beginPath();
   ctx.roundRect(fx - textWidth / 2, fy - 27.6, textWidth, 3.8, 1.9);
@@ -269,7 +269,7 @@ window.dinerTag = (ctx, state, server, fk, fx, fy) => {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
-  ctx.fillText(nm, fx, fy - 25.6);
+  ctx.fillText(visitorName, fx, fy - 25.6);
 };
 window.dinerClaims = (ctx, state, layout) => {
   if (state.fl.length < 2) return;
@@ -320,7 +320,7 @@ window.dinerGoal = state =>
       ? 'EXPERT: ' + state.cfg.expert
       : 'GOAL: ' + state.cfg.goal
     : 'GOAL: ' + (GOAL + 750 * ((state.lvl || 1) - 1));
-const dnAfter = state => {
+const dinerAfter = state => {
   const settings = state.cfg;
   if (!settings || settings.goal == null) return;
   const stars = starsOf(settings, state.score);
@@ -333,7 +333,7 @@ const dnAfter = state => {
   }
 };
 /* first two levels: tell a new player what to tap next */
-const dnTut = (ctx, state, layout, width, t) => {
+const dinerTutorial = (ctx, state, layout, width, t) => {
   const server = state.fl[state.meI];
   let hint = null,
     spot = null;
@@ -451,7 +451,7 @@ window.dinerRushSigns = (ctx, state, width, t) => {
       ctx.fillRect(0, 0, width, 100);
     }
     if (settings.goal != null && !net && settings.lv < 1 && state.phase === 'play')
-      dnTut(ctx, state, D.lay(state), width, t);
+      dinerTutorial(ctx, state, D.lay(state), width, t);
     if (net && state.phase === 'play' && (net.gone || (net.ot && performance.now() - net.ot > 8000))) {
       ctx.fillStyle = 'rgba(30,22,40,.9)';
       ctx.beginPath();

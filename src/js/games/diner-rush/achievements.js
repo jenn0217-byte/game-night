@@ -6,7 +6,7 @@ const ACH13 = [
     '👩‍🍳',
     'Kitchen Commander',
     'Max out every Diner kitchen upgrade',
-    P => UPS.filter(u => UPD[u[0]][3] === 'Kitchen').every(u => ((P.up || {})[u[0]] || 0) >= u[3]),
+    P => UPS.filter(u => SERVER_UPGRADES[u[0]][3] === 'Kitchen').every(u => ((P.up || {})[u[0]] || 0) >= u[3]),
   ],
   [
     'dnFav',
@@ -61,7 +61,7 @@ const achReg = () => {
         a[3],
         (w, all, p) => {
           try {
-            return p === me && !!a[4](dnProg());
+            return p === me && !!a[4](dinerProgress());
           } catch (_) {
             return false;
           }
@@ -98,13 +98,13 @@ const achToast = got => {
 
 window.dnSaveAchievements = (game, dn, state) => {
   {
-    const P0 = dnProg();
+    const P0 = dinerProgress();
     if (g13(P0)) save(P0);
   }
   window.dnSaveStyles(game, dn, state);
   try {
     achReg();
-    const progress = dnProg(),
+    const progress = dinerProgress(),
       settings = state.cfg,
       stars = starsOf(settings, state.score),
       solo = dn.mode === 'solo';
@@ -129,7 +129,7 @@ window.dnSaveAchievements = (game, dn, state) => {
     if (!state.left && stars > 0) stats.nw = (stats.nw || 0) + 1;
     if (!state.left && stars === 3) stats.pf = (stats.pf || 0) + 1;
     const got = achGive(progress);
-    if (got.length && DNUI.res) DNUI.res.rw = 1;
+    if (got.length && dinerUi.res) dinerUi.res.rw = 1;
     save(progress);
     if (bonus) {
       toast('Bonus goal done: +2 stars to spend!');
@@ -145,7 +145,7 @@ const starBar = P => {
   const tot = allStars(P),
     w = wallet(P),
     solo = P.solo || {},
-    nx = CT.find(c => allStars(P) < c[1]);
+    nx = CUSTOMER_KINDS.find(c => allStars(P) < c[1]);
   let h = `<div style="width:100%;border:2px solid #2A2035;border-radius:14px;background:#FFF8DC;padding:8px 10px;margin:0 0 10px;text-align:left;font-weight:800;color:#2A2035"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span style="color:#F5B800">★</span> ${tot} stars earned</span><span>${w} to spend in the shop</span></div>`;
   if (solo.wait) {
     const need = GATE[solo.wait] - earned(P, 'solo');
@@ -158,8 +158,8 @@ const starBar = P => {
 {
   const pk1 = window.dinerMenu.picker;
   window.dinerMenu.picker = mode => {
-    dnPull();
-    const progress = dnProg();
+    pullDinerProgress();
+    const progress = dinerProgress();
     if (g13(progress)) {
       gate(progress);
       save(progress);
@@ -172,7 +172,7 @@ const starBar = P => {
     const h = pk1(mode);
     if ((mode || 'solo') !== 'solo') return h;
     const i = h.indexOf('<div class="dnscr">');
-    return i < 0 ? starBar(dnProg()) + h : h.slice(0, i + 19) + starBar(dnProg()) + h.slice(i + 19);
+    return i < 0 ? starBar(dinerProgress()) + h : h.slice(0, i + 19) + starBar(dinerProgress()) + h.slice(i + 19);
   };
 }
 
@@ -180,18 +180,18 @@ const starBar = P => {
 const MARK13 =
   '<div style="grid-column:1/-1;background:#F1EFF5;padding:5px 10px;text-align:left;font-weight:900;font-size:.75rem;letter-spacing:.06em;color:#6C6A78;text-transform:uppercase">Restaurant style';
 const STAR = `<span style="color:#F5B800">★</span>`;
-const eqRows = () => {
-  const progress = dnProg(),
+const equipmentRows = () => {
+  const progress = dinerProgress(),
     w = wallet(progress),
     open = Math.floor(Math.max((progress.solo || {}).u || 0, (progress.co || {}).u || 0) / 10);
   let h = `<div style="grid-column:1/-1;background:#F1EFF5;padding:5px 10px;text-align:left;font-weight:900;font-size:.75rem;letter-spacing:.06em;color:#6C6A78;text-transform:uppercase">Restaurant equipment <span style="text-transform:none;letter-spacing:0;font-weight:700">· bought with stars · you have ${STAR} ${w}</span></div>`;
-  EQ.forEach((list, r) => {
+  EQUIPMENT_ITEMS.forEach((list, r) => {
     if (r > open) return;
     list.forEach((e, i) => {
       const own = ((progress.eq || {})[r] || {})[e[0]],
-        c = EQC[i],
+        c = EQUIPMENT_COSTS[i],
         ok = !own && w >= c;
-      h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="flex:1;min-width:0"><b>${esc(e[1])}</b><small style="display:block;color:#6C6A78;font-weight:700">${esc(e[2])} in ${esc(REST[r].name)}</small></span>${own ? '<span style="font-weight:900;color:#1F8A3B">Owned</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-eq" data-e="${r}:${e[0]}" aria-label="Buy ${esc(e[1])} for ${c} stars" style="${btnS(ok)}">★ ${c}</button>`}</div>`;
+      h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="flex:1;min-width:0"><b>${esc(e[1])}</b><small style="display:block;color:#6C6A78;font-weight:700">${esc(e[2])} in ${esc(REST[r].name)}</small></span>${own ? '<span style="font-weight:900;color:#1F8A3B">Owned</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-eq" data-e="${r}:${e[0]}" aria-label="Buy ${esc(e[1])} for ${c} stars" style="${buttonStyle(ok)}">★ ${c}</button>`}</div>`;
     });
   });
   return h;
@@ -203,22 +203,22 @@ const eqRows = () => {
   diner.view = function (game) {
     let h = view.call(this, game);
     attempt(() => {
-      if (DNUI.shop && typeof h === 'string' && h.includes('dnshopo')) {
+      if (dinerUi.shop && typeof h === 'string' && h.includes('dnshopo')) {
         const lastIndex = h.lastIndexOf(MARK13);
-        if (lastIndex > 0) h = h.slice(0, lastIndex) + eqRows() + h.slice(lastIndex);
+        if (lastIndex > 0) h = h.slice(0, lastIndex) + equipmentRows() + h.slice(lastIndex);
       }
     });
     return h;
   };
   diner.act = async function (action, element, game) {
     if (action === 'diner-eq') {
-      if (DNUI.shop && performance.now() - (DNUI.shop.at || 0) < 450) return;
-      const progress = dnProg(),
+      if (dinerUi.shop && performance.now() - (dinerUi.shop.at || 0) < 450) return;
+      const progress = dinerProgress(),
         [r, k] = String(element.dataset.e || '').split(':'),
-        list = EQ[+r] || [],
+        list = EQUIPMENT_ITEMS[+r] || [],
         i = list.findIndex(e => e[0] === k);
       if (i >= 0) {
-        const c = EQC[i];
+        const c = EQUIPMENT_COSTS[i];
         progress.eq = progress.eq || {};
         const o = (progress.eq[r] = progress.eq[r] || {});
         if (!o[k] && wallet(progress) >= c) {
@@ -237,7 +237,7 @@ const eqRows = () => {
     if (action === 'diner-buy' || action === 'diner-free') {
       const r = await act.call(this, action, element, game);
       attempt(() => {
-        const progress = dnProg(),
+        const progress = dinerProgress(),
           got = achGive(progress);
         if (got.length) {
           save(progress);
@@ -249,23 +249,23 @@ const eqRows = () => {
     }
     /* a locked restaurant can't be started from the results card either */
     const lockMsg = l => {
-      const progress = dnProg();
+      const progress = dinerProgress();
       gate(progress);
       const solo = progress.solo || {};
-      if ((DNUI.pick || 'solo') === 'solo' && l > (solo.u || 0) && solo.wait) {
+      if ((dinerUi.pick || 'solo') === 'solo' && l > (solo.u || 0) && solo.wait) {
         const need = GATE[solo.wait] - earned(progress, 'solo');
         attempt(() =>
           toast('Earn ' + need + ' more star' + (need === 1 ? '' : 's') + ' to open ' + REST[solo.wait].name),
         );
-        DNUI.res = null;
-        DNUI.shop = null;
+        dinerUi.res = null;
+        dinerUi.shop = null;
         render();
         return true;
       }
       return false;
     };
     if (action === 'diner-go' && lockMsg(+element.dataset.l)) return;
-    if (action === 'diner-shopgo' && DNUI.shop && lockMsg(DNUI.shop.lv)) return;
+    if (action === 'diner-shopgo' && dinerUi.shop && lockMsg(dinerUi.shop.lv)) return;
     return act.call(this, action, element, game);
   };
 }

@@ -1,5 +1,5 @@
 /* the same groups on the phone and the TV */
-const M5G = [
+const GAME_GROUPS = [
   ['you', 'For you'],
   ['xmas', 'Christmas'],
   ['board', 'Board & cards'],
@@ -9,7 +9,7 @@ const M5G = [
   ['words', 'Words & trivia'],
   ['all', 'A to Z'],
 ];
-const M5K = {
+const GROUP_GAMES = {
   xmas: ['mystery', 'bb', 'sled', 'ornament', 'chimney', 'snowman'],
   board: [
     'life',
@@ -74,19 +74,19 @@ const M5K = {
   party: ['headsup', 'witty', 'bluff', 'judges', 'tvdance', 'tvlaser', 'cats', 'tvadv', 'ice', 'surgeon', 'rps'],
   words: ['ws', 'xword', 'hang', 'wordle', 'trivia', 'spooky', 'madlibs', 'codenames', 'dg'],
 };
-const m5Xmas = () => {
+const isChristmasGame = () => {
   const date = new Date(),
     month = date.getMonth(),
     a = date.getDate();
   return (month === 10 && a >= 15) || month === 11 || (month === 0 && a <= 1);
 };
-let m5Map = null;
-function m5Of(k) {
-  if (!m5Map) {
-    m5Map = {};
+let groupMap = null;
+function groupOf(k) {
+  if (!groupMap) {
+    groupMap = {};
     const put = (game, a) =>
       a.forEach(x => {
-        if (G[x]) m5Map[x] = game;
+        if (G[x]) groupMap[x] = game;
       });
     put('party', ORDER);
     CAT2.slice(1).forEach(([c]) =>
@@ -96,10 +96,10 @@ function m5Of(k) {
         cat2Keys(c),
       ),
     );
-    for (const g in M5K) if (g !== 'xmas') put(g, M5K[g]);
-    put('xmas', M5K.xmas);
+    for (const g in GROUP_GAMES) if (g !== 'xmas') put(g, GROUP_GAMES[g]);
+    put('xmas', GROUP_GAMES.xmas);
   }
-  return m5Map[k] || 'party';
+  return groupMap[k] || 'party';
 }
 /* how many tiles stand beside each other: four on a phone held upright, more on wider screens (sizes as in console-home.css) */
 let tilesFit = 0; // kept until the screen changes: measuring makes the phone lay out the page that is about to go
@@ -123,30 +123,37 @@ addEventListener('resize', () =>
     tilesWere = n;
   }, 200),
 );
-function m5All() {
-  m5Of('ttt');
-  return Object.keys(m5Map);
+function allGroupGames() {
+  groupOf('ttt');
+  return Object.keys(groupMap);
 }
-function m5Keys(game) {
-  const all = m5All();
+function groupKeys(game) {
+  const all = allGroupGames();
   if (game === 'all') return all.slice().sort((a, b) => String(G[a].title).localeCompare(String(G[b].title)));
-  const pre = (M5K[game] || []).filter(k => G[k]);
-  return game === 'xmas' ? pre : pre.concat(all.filter(k => m5Of(k) === game && !pre.includes(k)));
+  const pre = (GROUP_GAMES[game] || []).filter(k => G[k]);
+  return game === 'xmas' ? pre : pre.concat(all.filter(k => groupOf(k) === game && !pre.includes(k)));
 }
 const tvTag = k => (window.needsTv && needsTv(k) ? '<em class="tv-tag">TV</em>' : '');
-function m5Groups() {
-  return M5G.filter(([game]) => game !== 'xmas' || m5Xmas());
+function gameGroups() {
+  return GAME_GROUPS.filter(([game]) => game !== 'xmas' || isChristmasGame());
 }
-const M5PIC = { xmas: 'snowman', board: 'race', sports: 'hoops', arcade: 'pinball', party: 'headsup', words: 'ws' };
-function m5Tabs(sel) {
-  return `<div class="menu-g" role="group" aria-label="Kinds of games">${m5Groups()
+const GROUP_PICTURES = {
+  xmas: 'snowman',
+  board: 'race',
+  sports: 'hoops',
+  arcade: 'pinball',
+  party: 'headsup',
+  words: 'ws',
+};
+function gameGroupTabs(sel) {
+  return `<div class="menu-g" role="group" aria-label="Kinds of games">${gameGroups()
     .map(
       ([game, l]) =>
-        `<button class="menu-t${sel === game ? ' on' : ''}" data-act="menu-cat" data-g="${game}" aria-pressed="${sel === game}"><span class="menu-p">${game === 'you' ? HCI.star : game === 'all' ? HCI.az : ICON[M5PIC[game]] || ''}</span><b>${l}</b></button>`,
+        `<button class="menu-t${sel === game ? ' on' : ''}" data-act="menu-cat" data-g="${game}" aria-pressed="${sel === game}"><span class="menu-p">${game === 'you' ? CONSOLE_ICONS.star : game === 'all' ? CONSOLE_ICONS.az : ICON[GROUP_PICTURES[game]] || ''}</span><b>${l}</b></button>`,
     )
     .join('')}</div>`;
 }
-function m5Lately(n) {
+function lastPlayedGames(n) {
   const r = [];
   [...games]
     .filter(game => G[game.type])
@@ -156,14 +163,14 @@ function m5Lately(n) {
     });
   return r.slice(0, n);
 }
-function m5Sel() {
+function selectGroup() {
   let g = ui.m5 || null;
   if (!g) {
     g = Saved.get('gn-m5');
   }
-  return m5Groups().some(x => x[0] === g) ? g : 'you';
+  return gameGroups().some(x => x[0] === g) ? g : 'you';
 }
-function m5Set(game) {
+function setGroup(game) {
   ui.m5 = game;
   Saved.set('gn-m5', game);
 }
@@ -179,9 +186,11 @@ function viewHome() {
   const known = games.filter(game => G[game.type]);
 
   const byT = (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0);
-  const act = known.filter(game => game.status !== 'done' && !game.archived && !oldgIsHid(game));
-  const mine = act.filter(game => mmv(game) || livev(game)).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)),
-    wait = act.filter(game => !mmv(game) && !livev(game)).sort(byT);
+  const act = known.filter(game => game.status !== 'done' && !game.archived && !isOlderGameHidden(game));
+  const mine = act
+      .filter(game => isMyMove(game) || isLiveGame(game))
+      .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)),
+    wait = act.filter(game => !isMyMove(game) && !isLiveGame(game)).sort(byT);
   const done = known.filter(game => game.status === 'done');
   const wins = { p1: 0, p2: 0 };
   done.forEach(game => {
@@ -200,7 +209,7 @@ function viewHome() {
           ? 'Game over'
           : !practice && winner === me
             ? 'You won!'
-            : nm(winner) + ' won!';
+            : nameHtml(winner) + ' won!';
     const rb = r
       ? r.by === me || seenGet().ids[r.id]
         ? `<button class="btn ghost rb" data-act="open" data-id="${r.id}">Open next game</button>`
@@ -210,11 +219,11 @@ function viewHome() {
       paid = item && Wallet.forEv(item);
     return `<div class="rcard${isFresh(game) ? ' fresh' : ''}"><button class="rmain" data-act="open" data-id="${game.id}">${ICON[game.type] || ''}<span class="tx"><span class="tt">${titleOf(game.type)}${newB(game)}</span><span class="won w-${pw ? winner : 'tie'}">${pw ? `<i class="chwon">${CH.mini(winner, CH.get(winner).win || 'cheer')}</i>` : ''}${wt}${paid ? `<small class="rpaid">${Wallet.COINSVG}+${paid.n}</small>` : ''}</span></span></button>${rb}</div>`;
   };
-  const favorites = homePrefs(),
+  const favorites = homeChoices(),
     ed = !!ui.homeEdit,
     vis = k => ed || !favorites.hide.includes(k),
     rec = k => {
-      const r = h2h(k);
+      const r = headToHead(k);
       return r.p1 + r.p2 ? `<small class="tile-rec"><i class="p1">${r.p1}</i>–<i class="p2">${r.p2}</i></small>` : '';
     };
   const search = (ui.q || '').trim().toLowerCase(),
@@ -233,24 +242,24 @@ function viewHome() {
   const tab = homeTab;
   if (tab === 'play' && !ui.tstOn) {
     let top = '';
-    const ev = multi() && !ui.roomF && PPL.rooms.length > 1,
+    const ev = multi() && !ui.roomF && peopleStore.rooms.length > 1,
       xm = [],
       xw = [],
       xh = [];
     if (ev)
-      for (const room of PPL.rooms) {
-        if (room.k === window.FAMILY_ROOM || (PPL.off || {})[room.k]) continue;
-        const state = PPL.sum[room.k];
+      for (const room of peopleStore.rooms) {
+        if (room.k === window.FAMILY_ROOM || (peopleStore.off || {})[room.k]) continue;
+        const state = peopleStore.sum[room.k];
         if (!state || !state.seat) continue;
         withRoom(room.k, () => {
           for (const game of state.games) {
             if (!G[game.type] || game.archived || game.status === 'done') continue;
-            if (oldgIsHid(game)) {
+            if (isOlderGameHidden(game)) {
               xh.push({ g: game, k: room.k, t: game.updatedAt || 0 });
               continue;
             }
-            const my = mmv(game) || livev(game),
-              it = { g: game, k: room.k, t: game.updatedAt || 0, old: oldgOld(game) };
+            const my = isMyMove(game) || isLiveGame(game),
+              it = { g: game, k: room.k, t: game.updatedAt || 0, old: isOlderGame(game) };
             (my ? xm : xw).push(it);
           }
         });
@@ -262,12 +271,12 @@ function viewHome() {
     if (practice && Saved.get('gn-vb-auto') !== '1')
       top += `<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
     const allMine0 = [
-        ...mine.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: oldgOld(game) })),
+        ...mine.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: isOlderGame(game) })),
         ...xm,
       ].sort((a, b) => a.t - b.t),
       allMine = allMine0.filter(x => !x.old);
     const allWait0 = [
-      ...wait.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: oldgOld(game) })),
+      ...wait.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: isOlderGame(game) })),
       ...xw,
     ].sort((a, b) => b.t - a.t);
     {
@@ -283,32 +292,32 @@ function viewHome() {
     } catch (_) {
       window.newlySentGames = [];
     }
-    h += hcHome({
+    h += drawConsoleHome({
       top,
       mine: allMine,
       wait: allWait0.filter(x => !x.old),
       old: [...allMine0, ...allWait0].filter(x => x.old).sort((a, b) => b.t - a.t),
       hid: [
         ...known
-          .filter(game => game.status !== 'done' && !game.archived && oldgIsHid(game))
+          .filter(game => game.status !== 'done' && !game.archived && isOlderGameHidden(game))
           .map(game => ({ g: game, k: null, t: game.updatedAt || 0 })),
         ...xh,
       ],
-      results: res.filter(oldgResNew),
+      results: res.filter(isNewResult),
     });
   } else if (tab === 'new') {
-    const ALL = m5All();
+    const ALL = allGroupGames();
     h += `<div class="srow menu-sr"><label class="sfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${HOME_ICONS.dice}Surprise me</button></div>`;
-    const sel = m5Sel(),
-      lbl = (M5G.find(x => x[0] === sel) || [])[1];
+    const sel = selectGroup(),
+      lbl = (GAME_GROUPS.find(x => x[0] === sel) || [])[1];
     if (search) {
       const exact = ALL.filter(
         k =>
           vis(k) &&
           (titleOf(k).toLowerCase().includes(search) ||
-            (GALIAS[k] || '').includes(search) ||
-            gMeta(k)[0].toLowerCase() === search ||
-            String((M5G.find(x => x[0] === m5Of(k)) || [])[1])
+            (GAME_SEARCH_WORDS[k] || '').includes(search) ||
+            gameCountOf(k)[0].toLowerCase() === search ||
+            String((GAME_GROUPS.find(x => x[0] === groupOf(k)) || [])[1])
               .toLowerCase()
               .includes(search)),
       );
@@ -317,7 +326,7 @@ function viewHome() {
           ? exact
           : LaviFind(
               search,
-              ALL.filter(vis).map(k => [k, titleOf(k) + ' ' + (GALIAS[k] || '')]),
+              ALL.filter(vis).map(k => [k, titleOf(k) + ' ' + (GAME_SEARCH_WORDS[k] || '')]),
             );
       /* Lavi Island is a place, not one of the listed games, but people look for it here too */
       const island = !ed && window.IslandGame && search.length > 2 && 'lavi island town'.includes(search),
@@ -337,15 +346,15 @@ function viewHome() {
     } else if (ed) {
       h +=
         `<div class="hrow menu-h"><h2 class="hs">Your list</h2><button class="btn menu-done" data-act="home-edit">Done</button></div><p class="sub">Tap ★ to keep a game in For you, or Hide to take it off this phone.</p>` +
-        homeTiles(m5Keys('all'), tile);
+        homeTiles(groupKeys('all'), tile);
     } else {
       if (ui.playWith) h += `<h2 class="hs menu-h">Pick a game to play with ${esc(ui.playWith)}</h2>`;
-      h += m5Tabs(sel);
+      h += gameGroupTabs(sel);
       if (sel === 'you') {
         const favs = favorites.fav.filter(k => G[k] && !favorites.hide.includes(k)),
-          rt = m5Lately(8).filter(k => vis(k) && !favs.includes(k)),
+          rt = lastPlayedGames(8).filter(k => vis(k) && !favs.includes(k)),
           st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl', 'life', 'headsup', 'pinball', 'hoops']
-            .concat(m5Keys('all'))
+            .concat(groupKeys('all'))
             .filter(k => G[k] && vis(k) && !favs.includes(k) && !rt.includes(k)),
           /* full rows, so there is never a lonely tile beside an empty space */
           row = tilesInARow(),
@@ -355,7 +364,7 @@ function viewHome() {
         h +=
           `<h2 class="hs menu-h">${rt.length ? 'Played lately and more to try' : 'Good ones to start with'}</h2>` +
           homeTiles(full(rt), tile);
-      } else h += `<h2 class="hs menu-h">${lbl}</h2>` + homeTiles(m5Keys(sel).filter(vis), tile);
+      } else h += `<h2 class="hs menu-h">${lbl}</h2>` + homeTiles(groupKeys(sel).filter(vis), tile);
       h += `<button class="link more menu-ed" data-act="home-edit">Choose favorites or hide games${favorites.hide.length ? ` (${favorites.hide.length} hidden)` : ''}</button>`;
     }
   } else if (tab === 'people' || ui.tstOn) {
@@ -373,15 +382,15 @@ function viewHome() {
             '',
           )}</div>${res.length > 6 ? `<button class="link more" data-act="res-all">${ui.resAll ? 'Show fewer' : 'Show more'}</button>` : ''}`;
   }
-  let nMine = mine.filter(game => !oldgOld(game)).length;
+  let nMine = mine.filter(game => !isOlderGame(game)).length;
   attempt(() => {
-    if (multi()) nMine = pplPeople().reduce((a, p) => a + p.turns, 0);
+    if (multi()) nMine = peopleList().reduce((a, p) => a + p.turns, 0);
   });
   h += `<nav class="tabbar" aria-label="Sections">${[['play', 'Home', '<path d="M4 11.5L12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'], ['new', 'Games', '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'], ...(multi() ? [['people', 'People', '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 13.3c2.6-.4 4.6 1.4 5 4.7"/>']] : []), ...(window.Wallet && !practice && me ? [['shop', 'Shop', '<path d="M5 8h14l-1 11.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>']] : []), ['stats', 'Stats', '<path d="M6 19V11M12 19V5M18 19v-6"/>']].map(([t, l, ic]) => `<button class="tabb${(window.M5S ? 'shop' : tab) === t ? ' on' : ''}" ${t === 'shop' ? 'data-gnshop="1"' : `data-act="tab" data-t="${t}"`} aria-current="${(window.M5S ? 'shop' : tab) === t ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${t === 'play' && tab !== 'play' && nMine + finishedCount() ? `<em>${nMine + finishedCount()}</em>` : ''}</button>`).join('')}</nav>`;
   return h;
 }
 function surpriseKey() {
-  const favorites = homePrefs(),
+  const favorites = homeChoices(),
     recent = [...games]
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
       .slice(0, 8)
@@ -485,19 +494,19 @@ function plainRenderModal() {
   }
   let h = '';
   if (ui.modal === 'me' && me)
-    h = `<h2>This phone plays as ${nm(me)}</h2><p class="mnote">Moves made here count as ${nm(me)}’s.</p><div class="row"><button class="btn ghost" data-act="names">Change names</button></div><p class="phoneinfo">Screen ${innerWidth}×${innerHeight} · ${Math.round(window.visualViewport ? visualViewport.height : innerHeight)}vv · ${devicePixelRatio}x · ${(navigator.userAgent.match(/iPhone OS [0-9_]+|Android [0-9.]+|Mac OS X [0-9_]+|Windows NT [0-9.]+/) || ['?'])[0].replace(/_/g, '.')} · v15</p><button class="btn" data-act="close">Done</button>`;
+    h = `<h2>This phone plays as ${nameHtml(me)}</h2><p class="mnote">Moves made here count as ${nameHtml(me)}’s.</p><div class="row"><button class="btn ghost" data-act="names">Change names</button></div><p class="phoneinfo">Screen ${innerWidth}×${innerHeight} · ${Math.round(window.visualViewport ? visualViewport.height : innerHeight)}vv · ${devicePixelRatio}x · ${(navigator.userAgent.match(/iPhone OS [0-9_]+|Android [0-9.]+|Mac OS X [0-9_]+|Windows NT [0-9.]+/) || ['?'])[0].replace(/_/g, '.')} · v15</p><button class="btn" data-act="close">Done</button>`;
   else if (ui.modal === 'who' && !me && (h = helloHtml()));
   else if (ui.modal === 'who')
-    h = `<h2>Who’s playing on this phone?</h2><div class="who"><button class="p1" data-act="who" data-p="p1">${nm('p1')}</button><button class="p2" data-act="who" data-p="p2">${nm('p2')}</button></div><button class="link" data-act="names" style="align-self:flex-start">Change names</button>`;
+    h = `<h2>Who’s playing on this phone?</h2><div class="who"><button class="p1" data-act="who" data-p="p1">${nameHtml('p1')}</button><button class="p2" data-act="who" data-p="p2">${nameHtml('p2')}</button></div><button class="link" data-act="names" style="align-self:flex-start">Change names</button>`;
   else if (ui.modal === 'names' && me && !practice)
-    h = `<h2>Your name</h2><label class="f"><span>Everyone you play sees this name</span><input type="text" id="nme" value="${esc(nm(me))}" maxlength="16" autocomplete="off"></label><div class="row"><button class="btn" data-act="myname-save">Save</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
+    h = `<h2>Your name</h2><label class="f"><span>Everyone you play sees this name</span><input type="text" id="nme" value="${esc(nameHtml(me))}" maxlength="16" autocomplete="off"></label><div class="row"><button class="btn" data-act="myname-save">Save</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
   else if (ui.modal === 'names')
-    h = `<h2>Player names</h2><label class="f"><span>Player 1 (${colorNameOf('p1')})</span><input type="text" id="n1" value="${nm('p1')}" maxlength="16"></label><label class="f"><span>Player 2 (${colorNameOf('p2')})</span><input type="text" id="n2" value="${nm('p2')}" maxlength="16"></label><div class="row"><button class="btn" data-act="names-save">Save</button><button class="btn ghost" data-act="${me ? 'close' : 'back-who'}">Cancel</button></div>`;
-  else if (ui.modal === 'invite') h = invHtml();
+    h = `<h2>Player names</h2><label class="f"><span>Player 1 (${colorNameOf('p1')})</span><input type="text" id="n1" value="${nameHtml('p1')}" maxlength="16"></label><label class="f"><span>Player 2 (${colorNameOf('p2')})</span><input type="text" id="n2" value="${nameHtml('p2')}" maxlength="16"></label><div class="row"><button class="btn" data-act="names-save">Save</button><button class="btn ghost" data-act="${me ? 'close' : 'back-who'}">Cancel</button></div>`;
+  else if (ui.modal === 'invite') h = inviteHtml();
   else if (ui.modal === 'same') h = sameHtml();
   else if (ui.modal.startsWith('person-')) h = personHtml(ui.modal.slice(7));
   else if (ui.modal === 'with')
-    h = `<h2>Play ${titleOf(ui.pendingNew || '')} with?</h2><div class="withl">${pplPeople()
+    h = `<h2>Play ${titleOf(ui.pendingNew || '')} with?</h2><div class="withl">${peopleList()
       .map(
         human =>
           `<button class="prow wp" data-act="with-pick" data-k="${human.k}"><span class="pc">${withRoom(human.act ? null : human.k, () => ava(human.o))}</span><div class="ptx"><b>${esc(human.name)}</b></div><i>›</i></button>`,
@@ -519,7 +528,7 @@ function plainRenderModal() {
 }
 
 /* render */
-const UNDO_T = new Set([]); // no undo, moves send right away
+const UNDO_GAMES = new Set([]); // no undo, moves send right away
 function undoBar() {
   let element = document.getElementById('undobar');
   const ids = Object.keys(store.pend);
