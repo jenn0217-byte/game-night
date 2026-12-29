@@ -39,13 +39,15 @@ function c4FrameSVG() {
       rims += `<circle cx="${x}" cy="${y}" r="43.5" fill="none" stroke="url(#c4rim)" stroke-width="5"/>`;
     }
   const fy = 100,
-    fh = 654;
+    fh = 654,
+    front = `M30,${fy}h${C4W - 60}a30,30 0 0 1 30,30v${fh - 60}a30,30 0 0 1 -30,30h-${C4W - 60}a30,30 0 0 1 -30,-30v-${fh - 60}a30,30 0 0 1 30,-30z${holes}`;
   return `<svg class="c4frame" viewBox="0 0 ${C4W} ${C4H}" aria-hidden="true"><defs>
   <linearGradient id="c4body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D8BF2"/><stop offset="1" stop-color="#1D5FCF"/></linearGradient>
   <linearGradient id="c4rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A2E70" stop-opacity=".6"/><stop offset="1" stop-color="#A9CCFF" stop-opacity=".9"/></linearGradient>
-  <filter id="c4sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity=".28"/></filter></defs>
+  <filter id="c4sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity=".28"/></filter>
+  <radialGradient id="c4light" cx=".28" cy=".06" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
   <g filter="url(#c4sh)"><path d="M-6,${C4H}L40,${fy + fh - 8}h52l18,${C4H - (fy + fh - 8)}z" fill="#1849A8"/><path d="M${C4W + 6},${C4H}L${C4W - 40},${fy + fh - 8}h-52l-18,${C4H - (fy + fh - 8)}z" fill="#1849A8"/>
-  <path fill-rule="evenodd" fill="url(#c4body)" d="M30,${fy}h${C4W - 60}a30,30 0 0 1 30,30v${fh - 60}a30,30 0 0 1 -30,30h-${C4W - 60}a30,30 0 0 1 -30,-30v-${fh - 60}a30,30 0 0 1 30,-30z${holes}"/></g>
+  <path fill-rule="evenodd" fill="url(#c4body)" d="${front}"/><path fill-rule="evenodd" fill="url(#c4light)" d="${front}"/></g>
   ${rims}</svg>`;
 }
 function c4Hud(g, can) {

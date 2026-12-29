@@ -184,7 +184,9 @@ html.ingame:has(.dutv) #bubble {
   grid-auto-rows: var(--cs);
 }
 .dutv .c4d {
-  background: radial-gradient(circle at 50% 30%, #13265f, #0b1840);
+  background:
+    radial-gradient(circle at 50% 38%, transparent 26px, rgba(120, 160, 255, 0.2) 52px) 0 0 / var(--cs) var(--cs),
+    linear-gradient(#13265f, #0b1840);
   border-radius: 22px;
   overflow: hidden;
 }
@@ -192,7 +194,9 @@ html.ingame:has(.dutv) #bubble {
   position: absolute;
   inset: 26px;
   border-radius: 22px;
-  background: linear-gradient(165deg, #5c97ff, #2c64ee 45%, #1f4fc9);
+  background:
+    radial-gradient(ellipse 70% 55% at 28% 8%, rgba(255, 255, 255, 0.34), transparent 70%),
+    linear-gradient(165deg, #5c97ff, #2c64ee 45%, #1f4fc9);
   -webkit-mask: radial-gradient(circle at 50% 50%, transparent 51px, #000 52.5px) 0 0 / var(--cs) var(--cs);
   mask: radial-gradient(circle at 50% 50%, transparent 51px, #000 52.5px) 0 0 / var(--cs) var(--cs);
 }
@@ -990,7 +994,17 @@ html.ingame:has(.dutv) #bubble {
   width: 1286px;
   height: 640px;
   border-radius: 120px;
-  background: linear-gradient(165deg, #d29a5c, #9a612f 55%, #7a471f);
+  background:
+    radial-gradient(ellipse 70% 60% at 34% 12%, rgba(255, 236, 200, 0.4), transparent 70%),
+    repeating-linear-gradient(
+      1.2deg,
+      rgba(70, 32, 8, 0.16) 0 2px,
+      transparent 2px 13px,
+      rgba(255, 220, 170, 0.1) 13px 15px,
+      transparent 15px 31px
+    ),
+    repeating-linear-gradient(-0.7deg, transparent 0 41px, rgba(70, 32, 8, 0.14) 41px 45px, transparent 45px 97px),
+    linear-gradient(165deg, #d29a5c, #9a612f 55%, #7a471f);
   border: 7px solid #2a2035;
   box-shadow:
     inset 0 10px 0 rgba(255, 235, 200, 0.28),
@@ -1001,7 +1015,7 @@ html.ingame:has(.dutv) #bubble {
 .dutv .mc i {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 30%, #40230c, #6b4120 78%);
+  background: radial-gradient(ellipse at 50% 24%, #341a07, #6b4120 62%, #a06c3c 100%);
   box-shadow:
     inset 0 14px 14px rgba(0, 0, 0, 0.5),
     0 4px 0 rgba(255, 230, 190, 0.35);

@@ -1314,16 +1314,24 @@ function build3(el, T, S) {
   wood.width = wood.height = 512;
   {
     const x = wood.getContext('2d');
-    x.fillStyle = '#b97a45';
-    x.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 90; i++) {
-      x.strokeStyle = `rgba(${90 + Math.random() * 40},${50 + Math.random() * 20},20,.18)`;
-      x.lineWidth = 1 + Math.random() * 3;
-      x.beginPath();
-      const y = Math.random() * 512;
-      x.moveTo(0, y);
-      x.bezierCurveTo(170, y + Math.random() * 20 - 10, 340, y + Math.random() * 20 - 10, 512, y);
-      x.stroke();
+    // planks, each with its own tone, a dark seam and a thin light edge
+    for (let i = 0; i < 4; i++) {
+      const y = i * 128;
+      x.fillStyle = ['#bd7e48', '#b27340', '#c4864f', '#b87944'][i];
+      x.fillRect(0, y, 512, 128);
+      for (let k = 0; k < 26; k++) {
+        x.strokeStyle = `rgba(${90 + Math.random() * 40},${50 + Math.random() * 20},20,.2)`;
+        x.lineWidth = 1 + Math.random() * 2.5;
+        const g = y + 6 + Math.random() * 116;
+        x.beginPath();
+        x.moveTo(0, g);
+        x.bezierCurveTo(170, g + Math.random() * 12 - 6, 340, g + Math.random() * 12 - 6, 512, g);
+        x.stroke();
+      }
+      x.fillStyle = 'rgba(70,32,10,.5)';
+      x.fillRect(0, y, 512, 3);
+      x.fillStyle = 'rgba(255,224,180,.28)';
+      x.fillRect(0, y + 3, 512, 2);
     }
   }
   const wt = new T.CanvasTexture(wood);

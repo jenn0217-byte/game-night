@@ -260,11 +260,16 @@
   position: absolute;
   inset: -12px;
   border-radius: 24px;
-  background: linear-gradient(180deg, #7c58d6, #6440b8);
+  background:
+    radial-gradient(ellipse 80% 70% at 46% 30%, rgba(255, 255, 255, 0.18), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(30, 5, 90, 0.07) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #7c58d6, #6440b8);
   box-shadow:
     0 8px 0 #4b2c96,
-    0 18px 28px rgba(40, 15, 90, 0.35),
-    inset 0 0 0 3px #9d7bec;
+    0 20px 30px rgba(40, 15, 90, 0.5),
+    inset 0 0 0 3px #b79af6,
+    inset 0 7px 14px rgba(35, 10, 95, 0.5);
 }
 .mmgrid::after {
   inset: -6px;
