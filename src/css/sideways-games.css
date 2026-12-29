@@ -699,7 +699,7 @@
     display: none;
   }
   /* zooming: away from the spinner */
-  #view > .gp-sl .bzbtns {
+  #view > :is(.gp-sl, .gp-cdl) .bzbtns {
     left: var(--edge-l);
     right: auto;
   }
@@ -866,6 +866,216 @@
   }
   .kq-dl-in > p {
     max-width: none;
+  }
+}
+/* The end of a hand and of a game */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  /* Gin Rummy: both hands on the left, the points and the button on the right */
+  #view > .grsc:has(.grres) :is(.grhand, .grbtns) {
+    display: none;
+  }
+  #view > .grsc:has(.grres) .tnote {
+    display: none;
+  }
+  #view > .grsc .grtable:has(.grres) {
+    justify-content: center;
+  }
+  .grres:has(.grrow) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto auto 1fr;
+    gap: 6px 16px;
+    align-items: center;
+    width: min(100vw - 48px, 660px);
+    padding: 14px;
+    & > * {
+      grid-column: 2;
+      margin: 0;
+    }
+    & > .grword {
+      grid-row: 2;
+    }
+    & > .grpts {
+      grid-row: 3;
+    }
+    & > .grtot {
+      grid-row: 4;
+    }
+    & .grmini i {
+      width: 40px;
+    }
+    & .grmini i + i {
+      margin-left: -20px;
+    }
+    & > .grrow {
+      grid-area: 1 / 1 / 4 / 2;
+      align-self: stretch;
+      justify-content: center;
+      margin: 0;
+      padding: 8px 6px;
+    }
+    & > .grrow + .grrow {
+      grid-row: 4 / 7;
+    }
+    & > :last-child {
+      grid-row: 5;
+    }
+    & > .btn,
+    & > .tfoot {
+      width: 100%;
+    }
+    & > .tfoot {
+      display: flex;
+      gap: 6px;
+      padding: 0;
+      & > .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-inline: 4px;
+        font-size: 0.92rem;
+        white-space: nowrap;
+      }
+    }
+  }
+  /* long words on the buttons at the side */
+  html.ingame #view > :is(.bgsc, .rpssc) > .tfoot > .btn {
+    font-size: 0.85rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  #view > .gp-clue .gp-res {
+    width: calc(var(--side) - var(--edge-r) - 8px);
+    margin-left: auto;
+  }
+  #view > .gp-clue .gp-res > .gp-btn {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 1rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  html.ingame #view > .gp-clue.kq.kq .gp-pill {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    display: block;
+    -webkit-line-clamp: none;
+  }
+  /* Go Fish: the score stands where the pond's count was */
+  #view > .fsc:has(.ffoot) .fplab {
+    display: none;
+  }
+  #view > .fsc > .ffoot {
+    width: min(100vw - 48px, 520px);
+    margin-inline: auto;
+  }
+}
+/* In the middle of a game */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  /* The Game of Life: the shop beside the spinner, the van's page in two columns */
+  #view > .gp-life .lpshopb {
+    left: -46px;
+  }
+  .gp-sheet.lpgar.lpgar {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto auto;
+    gap: 5px 20px;
+    align-items: center;
+    padding-bottom: 14px;
+    & > * {
+      grid-column: 2;
+      margin: 0;
+    }
+    & > h3 {
+      grid-area: 1 / 1;
+    }
+    & > .lpgprev {
+      grid-area: 2 / 1 / 5 / 2;
+      height: 100%;
+    }
+    & > .lpgprev svg {
+      width: 150px;
+    }
+    & > .btn {
+      grid-area: 5 / 1 / 7 / 2;
+      width: 100%;
+    }
+  }
+  #view > .gp-life .lpp-t,
+  #view > .gp-life .lpp-t > * {
+    line-height: 1;
+  }
+  #view > .gp-life .lpp-t small {
+    height: 14px;
+    margin: 0;
+  }
+  /* Sorry!: the whole message */
+  html.ingame #view > .rhscene .rhbar > .rhmsg {
+    display: block;
+    -webkit-line-clamp: none;
+    overflow: visible;
+    padding-inline: 10px;
+    text-align: center;
+  }
+  html.ingame #view > .rhscene .rhbar > .rhmsg:empty {
+    display: none;
+  }
+  html.ingame #view > .rhscene .rhbar > .btn {
+    padding-inline: 6px;
+    font-size: 0.95rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  /* Rock Paper Scissors: what happened stands above the throws */
+  #view > .rpssc .tmid.tmid.tmid {
+    top: 158px !important;
+  }
+  #view > .rpssc .rpsfig {
+    padding-top: 4.2rem;
+  }
+  #view > .rpssc .rpshand {
+    top: 10px;
+    margin-left: -1.7rem;
+  }
+  #view > .rpssc .rpshand img {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+  #view > .rpssc .tnote {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  /* Mexican Train: the pick-up pile waits while a page is up */
+  body:has(#view .gp-sheet.mtrs) #nrpile {
+    visibility: hidden;
+  }
+  /* Sea Battle: who fires, above Skip */
+  #view > #sea-main > .sb-pills {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  #view > #sea-main > .sb-pills > .sb-pill {
+    flex: 0 1 auto;
+    min-width: min-content;
+    height: auto;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  /* Go Fish: a long hand lies flat */
+  #view > .fsc .fcard {
+    transform: translateY(calc(var(--c, 0) * var(--c, 0) * 0.3px)) rotate(calc(var(--c, 0) * var(--rot, 2deg) * 0.6));
+  }
+  #view > .fsc .fcard:not(:disabled):active {
+    transform: translateY(-14px);
+  }
+  /* Clue: long room names fit their card */
+  .gp-sheet.kqcards.kqcards .kqhand .ccard b,
+  .kq-deal.kq-deal .kq-dl-cards .ccard b {
+    font-size: 10.8px;
+    text-transform: none;
   }
 }
 /* Heads Up: this game is held sideways, so its own pages stand in two columns */

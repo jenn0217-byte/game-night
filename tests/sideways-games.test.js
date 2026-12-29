@@ -250,3 +250,48 @@ test('the pages of Clue', { concurrency: LANES, skip: ONLY.length > 0 && !ONLY.i
     ),
   );
 });
+
+/* the end of each game, with its result card closed, and Gin Rummy's points after a hand */
+test('the end of a game held sideways', { concurrency: LANES }, async t => {
+  const waiting = GAMES.filter(key => !['ws', 'xword', 'wordle'].includes(key)).concat(
+    GAMES.includes('gin') ? 'gin after a hand' : [],
+  );
+  await Promise.all(
+    apps.map(async app => {
+      for (let name; (name = waiting.shift());)
+        await t.test(name, async () => {
+          const page = await open(app, name.split(' ')[0]);
+          await page.evaluate(async over => {
+            window.BotGames.step = async () => {};
+            await window.BotGames.doAs(window.BotGames.cur(), {
+              fn: g => {
+                if (g.type === 'gin') {
+                  const cards = (hand, dw) => ({ melds: [hand.slice(0, 7)], dead: hand.slice(7, 10), dw, laid: [] });
+                  g.res = { by: 'p1', win: 'p1', pts: 38, h: { p1: cards(g.hp1, 6), p2: cards(g.hp2, 44) } };
+                }
+                if (over) Object.assign(g, { status: 'done', winner: 'p1' });
+              },
+            });
+          }, !name.includes('hand'));
+          if (!name.includes('hand')) {
+            const close = await page.waitForSelector('body > .chres button:text-is("Close")');
+            await close.evaluate(button => button.click());
+            await page.waitForFunction(() => !document.querySelector('body > .chres'));
+          }
+          /* Guess Who? shows their person first, until you tap */
+          await page.evaluate(() => document.querySelector('#view .wi-res')?.click());
+          await page.waitForTimeout(600);
+          const bad = await page.evaluate(outOfReach),
+            wide = await page.evaluate(() =>
+              [...document.querySelectorAll('#view :is(.btn, .gp-btn, .gp-x)')]
+                .filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 2)
+                .map(b => 'words cut: ' + b.textContent.trim()),
+            );
+          if (process.env.SHOTS)
+            await page.screenshot({ path: `${process.env.SHOTS}/end-${name.split(' ').pop()}.png` });
+          await page.context().close();
+          assert.deepEqual([...bad, ...wide], []);
+        });
+    }),
+  );
+});
