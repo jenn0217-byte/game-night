@@ -625,7 +625,8 @@ html body .sheet .prow.wp > i {
 @media (max-height: 372px) and (orientation: landscape) {
   .hc > .hc-top {
     position: relative;
-    z-index: 30;
+    /* over the logo's row (5), under the tabs (15) and every sheet (20) */
+    z-index: 6;
     margin: -52px 68px 10px 152px;
   }
   .hc-big {

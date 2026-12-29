@@ -468,3 +468,28 @@ test('the Trophy Room on a tablet is as wide as the shop', async () => {
   assert.ok(seen.wide >= 780, `${seen.wide} wide`);
   assert.ok(seen.row >= 5, `${seen.row} in a row`);
 });
+
+test('held sideways on a small phone, the level and the coins stay behind a game sheet', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 667, height: 331 });
+  await tab('play');
+  await page.waitForSelector('.hc-grid button');
+  const at = () =>
+    page.evaluate(() => {
+      const chip = document.querySelector('.hc-top .gnw-chip').getBoundingClientRect();
+      const top = document.elementFromPoint(chip.x + chip.width / 2, chip.y + chip.height / 2);
+      return top.closest('.gnw-chip') ? 'coins' : top.closest('#modal') ? 'sheet' : top.className;
+    });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const before = await at();
+  await page.evaluate(() => document.querySelector('.hc-grid button').click());
+  await page.waitForSelector('#modal:not([hidden]) .sheet');
+  const after = await at();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const modal = document.getElementById('modal');
+    if (!modal.hidden) window.history.back();
+  });
+  await page.setViewportSize(size);
+  assert.deepEqual([before, after], ['coins', 'sheet']);
+});
