@@ -1324,8 +1324,13 @@ body:not(.ingame):has(.tabbar):not(:has(#modal:not([hidden]) > .sheet)) #netbar 
     width: 100%;
     max-width: 800px;
   }
-  body.menu-shop .trs-g {
+  body.menu-shop .trs-g,
+  .trs-room .trs-g {
     grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+  /* and the Trophy Room */
+  .trs-room > .trs {
+    max-width: 800px;
   }
 }
 /* its colour goes on behind the tabs, so no strip of Home shows above them */

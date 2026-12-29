@@ -450,3 +450,21 @@ test('on a computer the row of games on Home can be pulled with the mouse, and l
   ]);
   await page.context().close();
 });
+
+test('the Trophy Room on a tablet is as wide as the shop', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await tab('stats');
+  await page.waitForSelector('.trs-card');
+  await page.click('.trs-card');
+  await page.click('.trs-room [data-tr=ach]');
+  await page.waitForSelector('.trs-room .trs-g');
+  const seen = await page.evaluate(() => ({
+    wide: document.querySelector('.trs-room > .trs').offsetWidth,
+    row: getComputedStyle(document.querySelector('.trs-room .trs-g')).gridTemplateColumns.split(' ').length,
+  }));
+  await page.click('.trs-room [data-trx]');
+  await page.setViewportSize(size);
+  assert.ok(seen.wide >= 780, `${seen.wide} wide`);
+  assert.ok(seen.row >= 5, `${seen.row} in a row`);
+});
