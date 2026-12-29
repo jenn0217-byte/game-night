@@ -10,7 +10,7 @@
  * get bots; they rely on that built-in empty-seat play.
  */
 'use strict';
-const RK_NEXT = new WeakMap();
+const RK_NEXT = new WeakMap(); // Rhythm Rock: how far each computer player is in the song, and how good it is. Not on the game itself: see keep.js
 const R = a => a[Math.floor(Math.random() * a.length)];
 const T = new Map(),
   Q = new Map(); // Q: queued inputs a bot sends one per tick // per seat "think" timers, so a bot acts a few seconds in, like a person
@@ -1032,10 +1032,9 @@ module.exports = {
       const G = require('./games/tvrock.js'),
         P = st.sc[s],
         C = (st.charts && st.charts[P.d]) || st.notes,
-        B = RK_NEXT.get(st) || {},
-        B0 = st.rkH || (st.rkH = {}),
+        B = RK_NEXT.get(st) || { hit: {} },
         t = (Date.now() - st.t0) / 1000,
-        hit = (B0[s] = B0[s] || byLevel(b, 0.76, 0.85, 0.91) + (Math.random() - 0.5) * 0.1);
+        hit = (B.hit[s] = B.hit[s] || byLevel(b, 0.76, 0.85, 0.91) + (Math.random() - 0.5) * 0.1);
       if (B[s] == null) B[s] = 0;
       RK_NEXT.set(st, B);
       while (B[s] < C.length && C[B[s]].t < t + 0.6) {

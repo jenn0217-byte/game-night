@@ -851,7 +851,7 @@
       kk = p.k + ':' + p.phase;
     if (D.k !== p.n + ':' + p.drawer) {
       D.k = p.n + ':' + p.drawer;
-      D.strokes = [];
+      D.strokes = p.phase === 'draw' && p.drawer === me ? (p.ink || []).slice() : []; // a phone that was refreshed gets its picture back
       D.cur = null;
       D.fill = [];
     }

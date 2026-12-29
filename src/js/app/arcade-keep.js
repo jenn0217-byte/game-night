@@ -100,7 +100,7 @@ const ArcadeKeep = (() => {
   function save() {
     const run = ARS;
     if (!run || !run.on || !run.S || run.S.over || run.done || run.gid === 'arcparty') return;
-    if (twoPhones(run) || run.S.own) return; // the other phone went on without us; an own song has to be loaded again
+    if (twoPhones(run)) return; // the other phone went on without us
     const began = clock.now(),
       { gid, key, counts, seed } = run,
       kept = { gid, key, counts, seed };
@@ -143,6 +143,16 @@ const ArcadeKeep = (() => {
     const kept = Saved.json(SLOT, null);
     if (!kept || kept.run.gid !== g.id || kept.run.key !== g.type || ARS) return;
     if (kept.run.counts && (g.status !== 'active' || (g.res && g.res[me]))) return forget(); // it was finished elsewhere
+    if (g.own && !OwnSongs.here(g)) {
+      // a song of your own is still on this phone, but it has to be read again first
+      return OwnSongs.fetch(g).then(found => {
+        const now = cur();
+        if (!now || now.id !== g.id || ARS) return;
+        if (!found) return forget();
+        open(now);
+        render();
+      });
+    }
     ARS = { ...kept.run, on: true, kept };
   }
   /* run.S is a fresh run: it becomes the kept one (the same object, its sounds already look after it) */

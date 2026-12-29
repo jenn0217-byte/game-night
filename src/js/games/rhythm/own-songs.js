@@ -337,27 +337,44 @@
   );
   /* partner: if I already have that song in my list, load it by itself */
   const tried = {};
-  async function autoLoad(g) {
-    if (tried[g.id]) return;
-    tried[g.id] = 1;
+  const loaded = g => OWN.gid === g.id && !!OWN.buf;
+  /* true when the song of this game was found in my list and is ready to play */
+  const fromList = g => (tried[g.id] = tried[g.id] || findSong(g));
+  async function findSong(g) {
     const r = await LIB.match(g.own.name, g.own.d).catch(() => null);
-    if (!r) return;
+    if (!r) return false;
     try {
       const buf = await decode(r.file);
-      if (Math.abs(buf.duration - g.own.d) > 2.5) return;
+      if (Math.abs(buf.duration - g.own.d) > 2.5) return false;
       const c = cur();
-      if (!c || c.id !== g.id) return;
+      if (!c || c.id !== g.id) return false;
       OWN.gid = g.id;
       OWN.buf = buf;
       OWN.name = g.own.name;
       r.used = Date.now();
       LIB.put(r).catch(() => {});
-      toast(`Loaded "${g.own.name}" from your songs`);
-      render();
+      return true;
     } catch (e) {
       report(e);
+      return false;
     }
   }
+  async function autoLoad(g) {
+    if (tried[g.id] || !(await fromList(g))) return;
+    toast(`Loaded "${g.own.name}" from your songs`);
+    render();
+  }
+  /* for a run that goes on after a refresh (see arcade-keep.js) */
+  const FETCH_MS = 20000;
+  window.OwnSongs = {
+    here: loaded,
+    async fetch(g) {
+      busy(1, 'Getting your song ready…');
+      const found = await Promise.race([fromList(g), new Promise(done => setTimeout(done, FETCH_MS, false))]);
+      busy(0);
+      return found;
+    },
+  };
   /* game cards */
   const ownBtn = txt =>
     `<label class="btn ghost rkown" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:8px;cursor:pointer">${txt}${fileIn}</label>`;
@@ -372,7 +389,7 @@
       const r = g.res || {},
         o = other(me);
       if (g.own) {
-        const loaded = OWN.gid === g.id && OWN.buf,
+        const ready = loaded(g),
           line = `<p class="achow rkownline" style="font-weight:800">🎵 ${esc(g.own.name)}<br><small style="font-weight:600;opacity:.85">${g.own.by === me ? 'Your song, from your phone' : esc(nameOf(g.own.by)) + "'s song. Load the same song from your phone to play."}</small></p>`;
         if (key === 'rock' && R.how)
           h = h
@@ -385,14 +402,14 @@
           .replace(/<p class="achow rksong">[\s\S]*?<\/p>/, '');
         const i = h.indexOf('<div class="arcsc2">');
         if (i >= 0) h = h.slice(0, i) + line + h.slice(i);
-        if (!loaded && g.status === 'active' && !r[me]) {
+        if (!ready && g.status === 'active' && !r[me]) {
           h = h.replace(
             new RegExp(`<button class="btn arcplay" data-act="${key}-play">[\\s\\S]*?<\\/button>`),
             ownBtn(`🎵 Load "${esc(g.own.name)}" to play`),
           );
           autoLoad(g);
         }
-        if (!loaded && r[me])
+        if (!ready && r[me])
           h = h.replace(
             new RegExp(`<button class="link"[^>]*data-act="${key}-practice"[^>]*>[\\s\\S]*?<\\/button>`),
             '',
@@ -410,7 +427,7 @@
       return h;
     };
     GR.act = async function (a, t, g) {
-      if (g && g.own && (a === key + '-play' || a === key + '-practice') && !(OWN.gid === g.id && OWN.buf)) {
+      if (g && g.own && (a === key + '-play' || a === key + '-practice') && !loaded(g)) {
         toast(`Load "${g.own.name}" first`);
         return;
       }
@@ -426,7 +443,7 @@
           t0: g.own.t0,
           v2: (g.own.v || 1) >= 2,
           notes: unpack(g.own.n),
-          buf: OWN.gid === g.id ? OWN.buf : null,
+          buf: loaded(g) ? OWN.buf : null,
         }
       : null;
 
@@ -597,6 +614,9 @@
       return true;
     };
 
+    D.again = function (S) {
+      if (S.own) S.oc = curOwn('dance'); // the song itself is not written down
+    };
     D.step = function (S, dt) {
       const missed = S.own ? S.notes.filter(n => n.s === 2).length : 0;
       D.stepMelody(S, dt);

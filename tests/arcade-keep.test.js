@@ -10,15 +10,46 @@ before(async () => {
 });
 after(() => app.close());
 
+/* half a minute of drums, as a sound file */
+function drums() {
+  const rate = 8000,
+    seconds = 30,
+    data = Buffer.alloc(rate * seconds * 2);
+  for (let i = 0; i < rate * seconds; i++) {
+    const t = (i / rate) % 0.5,
+      hit = Math.exp(-t * 30) * (Math.floor(i / rate / 0.5) % 2 ? Math.sin(i * 1.9) : Math.sin(t * 700));
+    data.writeInt16LE(Math.round(hit * 26000), i * 2);
+  }
+  const head = Buffer.alloc(44);
+  head.write('RIFF', 0);
+  head.writeUInt32LE(36 + data.length, 4);
+  head.write('WAVEfmt ', 8);
+  head.writeUInt32LE(16, 16);
+  head.writeUInt16LE(1, 20);
+  head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(rate, 24);
+  head.writeUInt32LE(rate * 2, 28);
+  head.writeUInt16LE(2, 32);
+  head.writeUInt16LE(16, 34);
+  head.write('data', 36);
+  head.writeUInt32LE(data.length, 40);
+  return { name: 'Our drums.wav', mimeType: 'audio/wav', buffer: Buffer.concat([head, data]) };
+}
+
 const RUN = () => {
   const run = window.arcadeState && window.arcadeState();
-  return run && run.S && { game: run.key, time: +run.S.t.toFixed(3), score: run.S.score, waits: !!run.hold };
+  return run && run.S && { game: run.key, time: +run.S.t.toFixed(3), score: run.S.score, waits: !!run.hold, own: !!run.S.own, sound: !!(run.S.X && run.S.X.src) };
 };
 
-for (const game of ['snake', 'tilt', 'rock']) {
-  test(`${game} goes on after a refresh`, async () => {
+for (const [game, own] of [['snake'], ['tilt'], ['rock'], ['rock', true], ['dance', true]]) {
+  test(`${game} goes on after a refresh${own ? ' with a song of your own' : ''}`, async () => {
     const page = await app.open();
     await page.evaluate(key => window.BotGames.start(key, 'med'), game);
+    if (own) {
+      await page.locator('[data-act=rk-mine]').first().dispatchEvent('click'); // the page may still be sliding in
+      await page.locator('#rksheet input[data-rkown]').setInputFiles(drums());
+      await page.locator('.rkownline').waitFor({ timeout: 60000 });
+    }
     await until(
       () =>
         page.evaluate(() => {
@@ -30,6 +61,7 @@ for (const game of ['snake', 'tilt', 'rock']) {
     );
     const before = await until(
       async () => {
+        if (game === 'dance') await page.mouse.click(195, 420); // how hard: only asked at the start
         const run = await page.evaluate(RUN);
         return run && run.time > 2 && run;
       },
@@ -43,6 +75,13 @@ for (const game of ['snake', 'tilt', 'rock']) {
     assert.ok(back.time >= before.time && back.score >= before.score, JSON.stringify([before, back]));
     await page.getByRole('button', { name: 'Keep playing' }).click();
     await until(async () => (await page.evaluate(RUN)).time > back.time + 0.3, 'the run goes on', 30000);
+    if (own) {
+      const on = await until(async () => {
+        const run = await page.evaluate(RUN);
+        return run.sound && run;
+      }, 'the song playing');
+      assert.ok(on.own && before.own, 'still our own song');
+    }
     assert.deepEqual(page.problems, []);
   });
 }
