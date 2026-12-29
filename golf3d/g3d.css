@@ -896,3 +896,46 @@ html.gpm .gfcard td.tot {
     display: none;
   }
 }
+/* held sideways: everything fits in one page; the round X goes back */
+@media (orientation: landscape) and (max-height: 480px) {
+  html.gpm .g3set {
+    width: min(94vw, 640px);
+    padding: 8px 14px 10px;
+    gap: 5px;
+  }
+  html.gpm .g3set h1 {
+    font-size: 24px;
+    line-height: 1.1;
+    margin: 0;
+  }
+  html.gpm .g3set p {
+    font-size: 14px;
+    line-height: 1.2;
+    margin: 0;
+  }
+  html.gpm .g3set .g3row .btn {
+    min-height: 0;
+    padding: 9px 4px;
+    font-size: 15px;
+  }
+  html.gpm .g3set .g3row [data-g3='course'] {
+    flex: 1 1 18%;
+    height: 48px;
+    font-size: 14px;
+    line-height: 1.1;
+    align-items: center;
+    padding: 0 4px;
+  }
+  html.gpm .g3set .g3row [data-g3='bots'] {
+    flex: 1 1 20%;
+  }
+  html.gpm .g3set [data-g3='go'] {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-block: 8px;
+  }
+  html.gpm .g3set [data-g3='quit'] {
+    display: none;
+  }
+}
