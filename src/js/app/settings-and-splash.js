@@ -781,9 +781,15 @@ if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol ==
 function updateBadge() {
   try {
     if (!navigator.setAppBadge || !me || practice) return;
-    const count = games.filter(
-      game => G[game.type] && game.status !== 'done' && !game.archived && isMyMove(game),
-    ).length;
+    let count = 0;
+    const add = list =>
+      (count += list.filter(
+        game => G[game.type] && game.status !== 'done' && !game.archived && !isOlderGame(game) && isMyMove(game),
+      ).length);
+    add(games);
+    for (const { k } of peopleStore.rooms)
+      if (k !== window.FAMILY_ROOM && peopleStore.sum[k] && !(peopleStore.off || {})[k])
+        withRoom(k, () => add(peopleStore.sum[k].games));
     if (count !== updateBadge.n) {
       updateBadge.n = count;
       count ? navigator.setAppBadge(count) : navigator.clearAppBadge();

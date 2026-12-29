@@ -89,6 +89,7 @@ async function watchPeople() {
         const list = s.docs.filter(doc => doc.exists).map(doc => ({ id: doc.id, ...doc.data() }));
         LastGames.keepOther(room.k, list).catch(report);
         state.games = list.map(game => isArchived({ ...game, _room: room.k }, state.seat || room.seat));
+        if (!s.unsure) farGameSent(room, state);
         renderPeopleSoon();
       },
       () => {},
@@ -124,11 +125,23 @@ async function watchPeople() {
   }
   refreshAlerts();
 }
+/* a friend of another room sends a game while I play: the same card slides down as for a game in this room */
+function farGameSent(room, state) {
+  const told = state.told;
+  state.told = new Set(state.games.map(game => game.id));
+  if (!told || practice || route.screen !== 'game' || document.hidden || (peopleStore.off || {})[room.k]) return;
+  const sent = state.games.find(
+    game => !told.has(game.id) && G[game.type] && game.by && game.by !== state.seat && game.status !== 'done',
+  );
+  if (!sent) return;
+  withRoom(room.k, () => showSentPop({ g: sent, k: sent.rematchOf ? 'rematch' : 'new', room: room.k }));
+}
 let peopleRenderTimer = 0;
 function renderPeopleSoon() {
   clearTimeout(peopleRenderTimer);
   peopleRenderTimer = setTimeout(() => {
     if (route.screen === 'home') render();
+    else updateBadge();
   }, 120);
 }
 /* run fn as if this phone were in another room (names, seat and characters swap for a moment) */

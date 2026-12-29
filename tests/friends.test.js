@@ -136,6 +136,28 @@ test('a tap on an alert opens its game, also one with someone else', async () =>
   assert.deepEqual(page.problems, []);
 });
 
+test('a game from another friend slides down while I play, and counts on the app’s icon', async () => {
+  const page = await openWith(
+    { ...two, [FAR + 'games/far']: game('far', { turn: 'p2' }), [HOME + 'games/near']: game('near') },
+    { kept: TWO_ROOMS },
+  );
+  await page.evaluate(() => (navigator.setAppBadge = async count => (window.badge = count)));
+  await page.locator('#view [data-id=near]').first().waitFor();
+  await page.locator('#view [data-id=far]').first().waitFor({ state: 'attached' });
+  await page.evaluate(() => document.querySelector('#view [data-act=open][data-id=near]').click());
+  await inGame('near')(page);
+  assert.equal(await page.locator('.alert-pop').count(), 0, 'games that were there before say nothing');
+  await page.evaluate(
+    ([at, game]) => firebase.firestore().doc(at).set(game),
+    [FAR + 'games/newone', game('newone', { updatedAt: Date.now() })],
+  );
+  await page.locator('.alert-pop b', { hasText: 'Robin sent you Tic Tac Toe!' }).waitFor();
+  await until(() => page.evaluate(() => window.badge === 2), 'both games are counted');
+  await page.evaluate(() => document.querySelector('.alert-pop [data-act=open]').click());
+  await page.waitForFunction(() => window.FAMILY_ROOM === 'otherroom1234'); // the pretend server forgets the game here
+  assert.deepEqual(page.problems, []);
+});
+
 test('games with every friend stand in the menu before the server has answered', async () => {
   const page = await openWith(two, { kept: TWO_ROOMS });
   await page.locator('#view [data-id=far]').first().waitFor();

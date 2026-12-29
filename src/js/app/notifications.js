@@ -196,6 +196,7 @@ function waitingTurnsOf(p) {
       game =>
         G[game.type] &&
         !game.archived &&
+        !isOlderGame(game) &&
         game.status === 'active' &&
         (() => {
           try {
@@ -222,8 +223,11 @@ async function tidyAlerts() {
   const registration = await navigator.serviceWorker.getRegistration();
   if (!registration) return;
   for (const note of await registration.getNotifications()) {
-    const game = games.find(game => gameTag(game.id) === note.tag);
-    if (game && (route.id === game.id || (game.status === 'active' && !isMyMove(game)))) note.close();
+    const about = game => gameTag(game.id) === note.tag,
+      done = game => route.id === game.id || (game.status === 'active' && !isMyMove(game)),
+      here = games.find(about),
+      far = !here && Object.keys(peopleStore.sum).find(k => peopleStore.sum[k].games.some(about));
+    if (here ? done(here) : far && withRoom(far, () => done(peopleStore.sum[far].games.find(about)))) note.close();
   }
 }
 document.addEventListener('visibilitychange', () => setTimeout(() => tidyAlerts().catch(report), 1500));
