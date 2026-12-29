@@ -831,12 +831,12 @@ const MGCV = {
       const win = g.winner === me,
         L =
           g.winner === 'tie'
-            ? mgResBox('It’s a tie!', '#010101', '#FFFFFF')
+            ? mgResBox('It’s a tie!', '#2A2D3A', '#FFFFFF')
             : win
-              ? mgResBox('You won!', '#FFD60A', '#111114')
-              : mgResBox(nameOf(g.winner) + ' won!', '#010101', '#F23654');
+              ? mgResBox('You won!', '#C93A80', '#FFFFFF')
+              : mgResBox(nameOf(g.winner) + ' won!', '#2A2D3A', '#FFFFFF');
       if (win) {
-        // yellow glow along every edge: ~27% at the edge, 11% 13 units in, gone by 36
+        // pink glow along every edge: ~27% at the edge, 11% 13 units in, gone by 36
         [
           [0, 0, 36, 0],
           [100, 0, 64, 0],
@@ -844,9 +844,9 @@ const MGCV = {
           [0, H, 0, H - 36],
         ].forEach(([x0, y0, x1, y1]) => {
           const vg = c.createLinearGradient(x0, y0, x1, y1);
-          vg.addColorStop(0, `rgba(255,214,10,${(0.27 * a).toFixed(3)})`);
-          vg.addColorStop(0.36, `rgba(255,214,10,${(0.11 * a).toFixed(3)})`);
-          vg.addColorStop(1, 'rgba(255,214,10,0)');
+          vg.addColorStop(0, `rgba(242,85,154,${(0.27 * a).toFixed(3)})`);
+          vg.addColorStop(0.36, `rgba(242,85,154,${(0.11 * a).toFixed(3)})`);
+          vg.addColorStop(1, 'rgba(242,85,154,0)');
           c.fillStyle = vg;
           c.fillRect(
             Math.min(x0, x1),

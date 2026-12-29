@@ -754,7 +754,7 @@ function drawPoolCue(c, st, x, y, ang, back) {
   c.restore();
 }
 const poolTW = new Map();
-function poolCapsule(c, x, y, txt, gold) {
+function poolCapsule(c, x, y, txt, won) {
   c.font = '900 4px Nunito,sans-serif';
   let w = poolTW.get(txt);
   if (w == null) {
@@ -764,21 +764,10 @@ function poolCapsule(c, x, y, txt, gold) {
   c.fillStyle = 'rgba(0,0,0,.25)';
   rrect(c, x - w / 2 + 0.3, y - 4.3 + 0.6, w, 8.6, 4.3);
   c.fill();
-  if (gold) {
-    const gg = c.createLinearGradient(0, y - 4, 0, y + 4);
-    gg.addColorStop(0, '#FFE680');
-    gg.addColorStop(0.5, '#F5B800');
-    gg.addColorStop(1, '#C98700');
-    c.fillStyle = gg;
-  } else c.fillStyle = 'rgba(17,17,20,.72)';
+  c.fillStyle = won ? '#C93A80' : 'rgba(17,17,20,.72)';
   rrect(c, x - w / 2, y - 4.3, w, 8.6, 4.3);
   c.fill();
-  if (gold) {
-    c.strokeStyle = '#FFF4C2';
-    c.lineWidth = 0.4;
-    c.stroke();
-  }
-  c.fillStyle = gold ? '#5A3A00' : '#fff';
+  c.fillStyle = '#fff';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(txt, x, y + 0.2);

@@ -1,4 +1,4 @@
-/* The buttons under a finished game, the same in every game: "Play again" dark, "Clear from list" white, both easy to read on any table */
+/* The buttons under a finished game, the same in every game: "Play again" pink, "Clear from list" white, both easy to read on any table */
 html body #view :is(.tfoot, .ffoot, .dfoot, .cpdone .row, .wgrow, .rhdock .row) > .btn.ghost[data-act='archive'] {
   background: #fff !important;
   color: #2a2d3a !important;
@@ -76,4 +76,28 @@ html body :is(#view, .navclone) .wsc[data-e] .wgmid > .wgcap.res {
     min-height: 44px;
     padding-block: 8px;
   }
+}
+
+/* the main button is pink in every game */
+html body #view :is(.gp-res, .wi-bot.fin, .lpdk.fin) > .gp-btn,
+html body #view .wsc[data-e] .wgrow > .wgbtn,
+html body #view .wgw.hang .btn[data-act^='hang-']:is([data-act$='solo'], [data-act$='again']) {
+  background: #c93a80 !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow:
+    0 4px 0 #9c2560,
+    0 8px 16px rgba(42, 45, 58, 0.18) !important;
+}
+/* Sea Battle: the same pink and dark signs as every other game */
+html body #sea-main .sb-box.won,
+html body #sea-main .sb-box.lost {
+  background: #c93a80;
+  color: #fff;
+  border-radius: 99px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 24px rgba(42, 45, 58, 0.3);
+}
+html body #sea-main .sb-box.lost {
+  background: #2a2d3a;
 }

@@ -336,10 +336,10 @@ function cpSentBox() {
     c.fillText('Sent', 14.2, 3.65);
   });
 }
-function cpResBox(txt, col) {
+function cpResBox(txt, bg) {
   return cpLayer('res|' + txt, 43.4, 10.4, c => {
     rrect(c, 0, 0, 43.4, 10.4, 1.3);
-    c.fillStyle = '#010101';
+    c.fillStyle = bg;
     c.fill();
     let f = 3.6;
     c.font = `900 ${f}px Nunito,"Arial Black",sans-serif`;
@@ -357,7 +357,7 @@ function cpResBox(txt, col) {
     }
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillStyle = col;
+    c.fillStyle = '#fff';
     c.fillText(txt, 21.7, 5.4);
   });
 }
@@ -373,8 +373,8 @@ function cpWarm(cv, g) {
   for (const t of Object.keys(CPBW)) cpBan(t);
   cpCap('Swipe up to throw', 'rgba(0,0,0,.5)', '#fff');
   cpSentBox();
-  cpResBox(nameOf(other(me)) + ' won!', '#F23654');
-  cpResBox('You won!', '#FFD60A');
+  cpResBox(nameOf(other(me)) + ' won!', '#2A2D3A');
+  cpResBox('You won!', '#C93A80');
   cpBox('Waiting for opponent...');
 }
 function cpBox(txt) {

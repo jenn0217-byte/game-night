@@ -970,16 +970,16 @@ function gameOver(c, S, { g, H, P, Y, TV, XL, XR, M }) {
   if (g.status === 'done' && !P && (!S.boomT || performance.now() - S.boomT > 1300)) {
     const won = TV || g.winner === me,
       gl = c.createLinearGradient(0, H, 0, H * 0.35);
-    gl.addColorStop(0, won ? 'rgba(235,225,60,.75)' : 'rgba(0,0,0,.5)');
-    gl.addColorStop(1, won ? 'rgba(235,225,60,0)' : 'rgba(0,0,0,0)');
+    gl.addColorStop(0, won ? 'rgba(242,85,154,.75)' : 'rgba(0,0,0,.5)');
+    gl.addColorStop(1, won ? 'rgba(242,85,154,0)' : 'rgba(0,0,0,0)');
     c.fillStyle = gl;
     c.fillRect(XL, 0, XR - XL, H);
     const by = Math.max(16, Y(M.top) - 12.4);
-    c.fillStyle = won ? '#D6277F' : '#E8E8EE';
+    c.fillStyle = won ? '#C93A80' : '#2A2D3A';
     c.beginPath();
     c.roundRect ? c.roundRect(32, by, 36, 7.2, 0.8) : c.rect(32, by, 36, 7.2);
     c.fill();
-    c.fillStyle = won ? '#FFFFFF' : '#14141C';
+    c.fillStyle = '#FFFFFF';
     c.font = mgFont(3, 900);
     c.textAlign = 'center';
     c.textBaseline = 'middle';

@@ -75,9 +75,9 @@ function bwOverlay(c, H, ov) {
         [0, H, 0, H - 36],
       ].forEach(([x0, y0, x1, y1]) => {
         const g = c.createLinearGradient(x0, y0, x1, y1);
-        g.addColorStop(0, `rgba(255,214,10,${(0.27 * a).toFixed(3)})`);
-        g.addColorStop(0.36, `rgba(255,214,10,${(0.11 * a).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(255,214,10,0)');
+        g.addColorStop(0, `rgba(242,85,154,${(0.27 * a).toFixed(3)})`);
+        g.addColorStop(0.36, `rgba(242,85,154,${(0.11 * a).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(242,85,154,0)');
         c.fillStyle = g;
         c.fillRect(
           Math.min(x0, x1),
@@ -94,7 +94,7 @@ function bwOverlay(c, H, ov) {
       c.translate(50, y);
       c.scale(sc, sc);
       rrect(c, -21.7, -5.2, 43.4, 10.4, 1.3);
-      c.fillStyle = win ? '#FFD60A' : '#010101';
+      c.fillStyle = win ? '#C93A80' : '#2A2D3A';
       c.fill();
       bwBoxText(
         c,
@@ -103,7 +103,7 @@ function bwOverlay(c, H, ov) {
         0,
         43.4,
         20.3,
-        win ? '#111114' : ov.w === 'tie' ? '#FFFFFF' : '#F23654',
+        '#FFFFFF',
       );
       c.restore();
     }

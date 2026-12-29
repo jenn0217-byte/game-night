@@ -169,7 +169,7 @@ G.cup = {
   },
   /* a finished game keeps the full table; Play again fades in at the bottom once the result box is up */
   view(g) {
-    return `<div class="cpstage"><div class="cvwrap cupwrap" id="cv-host"></div><button class="cpmenu" data-act="cup-menu" aria-label="Menu"><i></i></button>${g.status === 'done' ? `<div class="cpdone"><div class="row"><button class="btn" data-act="cup-again">Play again</button></div></div>` : ''}</div>`;
+    return `<div class="cpstage"><div class="cvwrap cupwrap" id="cv-host"></div><button class="cpmenu" data-act="cup-menu" aria-label="Menu"><i></i></button>${g.status === 'done' ? `<div class="cpdone">${doneRow(g)}</div>` : ''}</div>`;
   },
   after(g) {
     cpFit(g);
@@ -1231,8 +1231,8 @@ G.cup = {
         const w = g.winner,
           L =
             w === 'tie'
-              ? cpCap('It’s a tie!', '#010101', '#fff', 1)
-              : cpResBox(w === me ? 'You won!' : nameOf(w) + ' won!', w === me ? '#FFD60A' : '#F23654'),
+              ? cpCap('It’s a tie!', '#2A2D3A', '#fff', 1)
+              : cpResBox(w === me ? 'You won!' : nameOf(w) + ' won!', w === me ? '#C93A80' : '#2A2D3A'),
           k = Math.min(1, (st.over - 0.35) / 0.15),
           sc = 0.5 + 0.5 * (1 - Math.pow(1 - k, 3));
         c.save();
