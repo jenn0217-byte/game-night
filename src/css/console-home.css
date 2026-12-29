@@ -501,7 +501,7 @@ html body #view > .tiles3 > button.t3 b {
 /* ---- shop ---- */
 .trs-worn {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 64px));
   gap: 8px;
   margin-top: 10px;
 }
@@ -1264,6 +1264,15 @@ html.dark body #view .gss-tiles .gss-t .gss-n.gss-n {
   }
   html body #chx.m3 .maker-stage {
     height: 186px;
+  }
+}
+/* and on an open folding phone, which is as wide as it is high */
+@media (min-width: 600px) and (min-height: 621px) and (max-height: 760px) {
+  .wrap:has(#chx) > .top:not(#view) {
+    display: none;
+  }
+  html body #chx.m3 .maker-stage {
+    height: 230px;
   }
 }
 @media (max-width: 380px) {

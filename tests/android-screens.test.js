@@ -159,6 +159,19 @@ test('the phone takes the 3D picture away while a game loads: the game goes on w
   await page.context().close();
 });
 
+test('the shop on a tablet and an open folding phone: the words beside the character are whole', async () => {
+  for (const viewport of [FOLD, TABLET]) {
+    const page = await apps[0].open({ viewport });
+    await page.evaluate(() => document.querySelector('[data-gnshop]').click());
+    await page.waitForSelector('.trs-inf > p');
+    const [words, stage] = await page.evaluate(() =>
+      ['.trs-inf > p', '.trs-stage'].map(part => document.querySelector(part).getBoundingClientRect().bottom),
+    );
+    assert.ok(words <= stage, `at ${viewport.width} wide the words end ${words - stage} px below the stage`);
+    await page.context().close();
+  }
+});
+
 test('the character maker held sideways: every button shows and the choices have room', async () => {
   const page = await apps[0].open({ viewport: SIDEWAYS });
   await page.evaluate(() => document.querySelector('[data-act=tab][data-t=people]').click());
