@@ -399,6 +399,7 @@
     phEl = document.getElementById('gm');
   let pq = false;
   function push() {
+    window.quiet?.stir(); // something happened in the game
     v++;
     if (pq || keep.replaying) return;
     pq = true;

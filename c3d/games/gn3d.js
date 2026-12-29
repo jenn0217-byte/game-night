@@ -5141,6 +5141,7 @@ function ownShading(g) {
 }
 class Person {
   constructor(L, soon) {
+    this.owned = new Set(); // shapes made for this figure alone; dispose() frees them
     this.soon = !!soon; // the finer shading may come a moment later
     pjPool();
     this.root = new T.Group();
@@ -5177,6 +5178,7 @@ class Person {
     attempt(() => sitHook(this.bones, this.meshes));
     const head = this.meshes['jen_head'];
     if (head) {
+      this.sharedHead = head.geometry;
       head.geometry = ownShading(head.geometry);
       this.head = head;
     }
@@ -6368,6 +6370,31 @@ class Person {
     this.pjX = 1;
     this.mixer.stopAllAction();
     this.root.removeFromParent();
+    this.freeMemory();
+  }
+  /* a shape that only this figure uses, such as a hat's hair or a puffer coat */
+  own(shape) {
+    this.owned.add(shape);
+    return shape;
+  }
+  /*
+   * Everything the graphics card holds for this figure alone. The models themselves stay for the next one,
+   * and so do the lists the head borrows from them. Drawn again, it all simply comes back.
+   */
+  freeMemory() {
+    const { head, sharedHead } = this;
+    if (head) {
+      const mine = head.geometry;
+      for (const o of [head, ...this.outl]) if (o.geometry === mine) o.geometry = sharedHead;
+      const borrowed = new Set(Object.values(sharedHead.attributes));
+      for (const name in mine.attributes) if (borrowed.has(mine.attributes[name])) mine.deleteAttribute(name);
+      mine.setIndex(null);
+      mine.dispose();
+    }
+    this.root.traverse(o => o.skeleton && o.skeleton.dispose());
+    this.shadow.geometry.dispose();
+    if (this.beard) this.beard.geometry.dispose();
+    for (const shape of this.owned) shape.dispose();
   }
 }
 

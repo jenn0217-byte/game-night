@@ -879,7 +879,12 @@
     }, 100);
   })();
   let pq = false;
+  /* something happened in the game */
   function push() {
+    window.quiet?.stir();
+    refresh();
+  }
+  function refresh() {
     v++;
     if (pq || keep.replaying) return;
     pq = true;
@@ -1057,7 +1062,7 @@
     }
   }
   setInterval(() => {
-    if (st && !over) push();
+    if (st && !over) refresh();
   }, 250);
   let FB = null; /* frame the part of the TV picture that matters (measured live, so any number of players fits) */
   function fboxM() {

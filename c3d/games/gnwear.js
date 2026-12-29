@@ -455,7 +455,7 @@ function hairFx(P, fx) {
     }
     const M = rootM(P, ms[0]),
       Mi = M.clone().invert();
-    const g = src.clone();
+    const g = P.own(src.clone());
     const p = g.attributes.position,
       v = new T.Vector3(),
       n = p.count;
@@ -609,7 +609,7 @@ function legShape(P, m, n, src) {
     kind = c.baggy ? 'b' : c.flare ? 'f' : '';
   if (!kind) return src;
   if (m.userData.legKey === kind) return m.userData.legGeo;
-  const g = src.clone(),
+  const g = P.own(src.clone()),
     M = rootM(P, m),
     Mi = M.clone().invert(),
     p = g.attributes.position,
@@ -662,7 +662,7 @@ function jeansTuck(P, top) {
     m.userData.tuckKey = key;
     let g = base;
     if (top && (n === 'body_jeans' || n === 'body_jeans_seams')) {
-      g = base.clone();
+      g = P.own(base.clone());
       const M = rootM(P, m),
         Mi = M.clone().invert(),
         p = g.attributes.position,
@@ -1010,7 +1010,7 @@ function skirtFlare(P, amt, pl) {
     m.userData.flAmt = fk;
     let g = src;
     if (amt) {
-      g = src.clone();
+      g = P.own(src.clone());
       const M = rootM(P, m),
         Mi = M.clone().invert(),
         p = g.attributes.position,
@@ -1069,7 +1069,7 @@ function puff(P, amt) {
     m.userData.puffAmt = amt;
     let g = src;
     if (amt) {
-      g = src.clone();
+      g = P.own(src.clone());
       if (!g.attributes.normal) g.computeVertexNormals();
       const M = rootM(P, m),
         p = g.attributes.position,
@@ -1271,7 +1271,7 @@ export function refit(P) {
     for (const part of P.wearLoaded[k]) {
       const nk = /^nk([TKH])_/.exec(part.name);
       if (nk && nk[1] !== topShape(P, P.wearLoaded[k])) continue;
-      const geo = part.geo.clone();
+      const geo = P.own(part.geo.clone());
       const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)),
         how = rule && c.rules[rule];
       if (ears) earOut(geo, ears);
