@@ -22,7 +22,7 @@
   }
   function shelf(v) {
     const st = v.querySelector(':scope>.gss');
-    if (!st || v.querySelector('.home-shelf')) return;
+    if (!st || st.classList.contains('gss-gp') || v.querySelector('.home-shelf')) return; // not on one game's own page
     const as = [...v.querySelectorAll('.gnw-a')];
     const ok = as.filter(a => a.classList.contains('ok'));
     const cups = [];

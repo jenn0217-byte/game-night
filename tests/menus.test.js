@@ -227,3 +227,24 @@ test('in Edit list the star and Hide stay on their card with larger words on a s
   await page.setViewportSize(size);
   assert.deepEqual(out, []);
 });
+
+test("the phone's Back button goes back one page inside a tab", async () => {
+  const back = async () => {
+    await page.evaluate(() => history.back());
+    await page.waitForTimeout(700);
+  };
+  const shows = sel => page.evaluate(s => !!document.querySelector(s)?.getClientRects().length, sel);
+  await tab('stats');
+  await page.waitForSelector('.trs-card');
+  await page.evaluate(() => document.querySelector('.trs-card').click());
+  await page.waitForTimeout(800);
+  assert.ok(await shows('.trs-room'), 'the Trophy Room opens');
+  await back();
+  assert.ok(!(await shows('.trs-room')), 'Back closes the Trophy Room');
+  assert.ok(await shows('.trs-card'), 'and stays on Stats');
+  await tab('new');
+  await page.evaluate(() => document.querySelector('[data-act=home-edit]').click());
+  await page.waitForTimeout(800);
+  await back();
+  assert.ok(!(await shows('.t3.edit')) && (await shows('#hsearch')), 'Back closes Edit list and stays on Games');
+});

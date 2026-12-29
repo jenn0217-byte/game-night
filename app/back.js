@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   const FULLSCREEN = '#tv3d,#g3d,#gisl,#tn3d',
-    ASKS = '#chkeep,#gnask,#wsquit,.chideas';
+    ASKS = '#chkeep,#gnask,#wsquit,.chideas,.bothsh';
   const visible = el => el && el.getClientRects().length > 0;
   const click = sel => {
     const el = [...document.querySelectorAll(sel)].find(visible);
@@ -29,6 +29,11 @@
       open.push(
         () => click('[data-act="ch-back"],[data-act="set-back"],.bar .back[data-act="home"]') || window.LaviNav.home(),
       );
+    // a page inside a tab: one game's page in Stats, and Edit list in Games
+    const inside = ['.gss-gp [data-gss="back"]', '#view .menu-done'].find(sel => visible(document.querySelector(sel)));
+    if (inside) open.push(() => click(inside));
+    if (visible(document.querySelector('.trs-room'))) open.push(() => click('.trs-room [data-trx]'));
+    if (visible(document.querySelector('.profsheet'))) open.push(() => click('.profsheet [data-act="prof-x"]'));
     if (at.modal) open.push(() => window.LaviNav.closeSheet());
     if (visible(document.querySelector('.gnmenu'))) open.push(() => click('.gnme'));
     const ask = [...document.querySelectorAll(ASKS)].find(visible);
