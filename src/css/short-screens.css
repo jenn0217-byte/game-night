@@ -247,3 +247,9 @@ html.ingame.tall-game body {
     width: min(100%, 43dvh, 100dvh - 460px) !important;
   }
 }
+/* Arrow Dance and Rhythm Rock held sideways there: no "Your go" above the songs, so all of Play shows */
+@media (orientation: landscape) and (max-height: 330px) {
+  html body #view > .arcsc:has(> .rkfit) > .thud {
+    display: none;
+  }
+}

@@ -334,3 +334,12 @@ test('on a computer: every block of ice and the last row of keys in Crossword ar
     await page.context().close();
   }
 });
+
+test('Arrow Dance and Rhythm Rock held sideways: the whole Play button shows', async () => {
+  for (const key of ['dance', 'rock']) {
+    const page = await playing(SIDEWAYS, key);
+    const bottom = await page.$eval('.arcplay', button => button.getBoundingClientRect().bottom);
+    assert.ok(bottom <= SIDEWAYS.height, `${key}: Play ends at ${bottom}`);
+    await page.context().close();
+  }
+});
