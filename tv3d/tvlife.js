@@ -729,6 +729,24 @@ const carXY = v => (v.pos == null ? START_AT : v.pos === 9 && v.path === 'career
  * spinner, a dashboard per player, and a podium at retirement. The rules and the phone flow are
  * unchanged (server/games/tvlife.js).
  */
+/* the lawn: soft sunny and shady places instead of hard spots, and fine blades of grass */
+const softSpot = (id, color, strength) =>
+  `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${strength}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+const BLADES = [
+  [3, 9, 1],
+  [11, 20, -1],
+  [19, 7, 0.6],
+  [27, 16, -0.7],
+  [7, 28, 0.8],
+  [23, 30, -1],
+  [31, 26, 1],
+];
+const GRASS_LIGHT = `<defs>${softSpot('lifeSun', '#D6F58A', 0.55)}${softSpot('lifeShade', '#3F8F3A', 0.32)}<pattern id="lifeBlades" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="scale(.55)"><path d="${BLADES.map(([x, y, lean]) => `M${x} ${y}q${lean * 0.3}-2 ${lean}-3.6`).join('')}" stroke="#4F9C3A" stroke-opacity=".4" stroke-width=".9" stroke-linecap="round" fill="none"/></pattern></defs>`;
+// one lawn under everything, so no edge shows between the board and the land around it
+const lawn = margin => {
+  const all = `x="${-margin}" y="${-margin}" width="${BOARD_W + 2 * margin}" height="${BOARD_H + 2 * margin}"`;
+  return `${GRASS_LIGHT}<rect ${all} fill="#7CC657"/><rect ${all} fill="url(#lifeBlades)"/>`;
+};
 /*
  * the board once more, but split: a flat picture (grass, roads, spaces) for the table top, and a
  * list of things that stand up in 3D
@@ -740,12 +758,11 @@ function buildBoard3D() {
     props = [],
     top = '';
   const P3 = [];
-  bg += `<rect width="${BOARD_W}" height="${BOARD_H}" fill="#7CC657"/>`;
   for (let k = 0; k < 26; k++) {
     const x = random() * BOARD_W,
       y = 60 + random() * (BOARD_H - 60),
       r = 30 + random() * 60;
-    bg += `<ellipse cx="${oneDecimal(x)}" cy="${oneDecimal(y)}" rx="${oneDecimal(r)}" ry="${oneDecimal(r * 0.55)}" fill="${random() < 0.5 ? '#86CE60' : '#72BC4E'}"/>`;
+    bg += `<ellipse cx="${oneDecimal(x)}" cy="${oneDecimal(y)}" rx="${oneDecimal(r * 1.4)}" ry="${oneDecimal(r * 0.9)}" fill="url(#${random() < 0.5 ? 'lifeSun' : 'lifeShade'})"/>`;
   }
   for (let k = 0; k < 160; k++) {
     const x = random() * BOARD_W,
@@ -943,18 +960,18 @@ function buildBoard3D() {
   }
   keepRoadInView = 0;
   props.sort((a, b) => a[0] - b[0]);
-  return { flat: bg + roads, full: bg + roads + props.map(p => p[1]).join('') + top, P3 };
+  return { flat: bg + roads, full: lawn(0) + bg + roads + props.map(p => p[1]).join('') + top, P3 };
 }
 let LB = null;
 function groundAround() {
   const M = MARGIN;
-  let s = `<rect x="${-M}" y="${-M}" width="${BOARD_W + 2 * M}" height="${BOARD_H + 2 * M}" fill="#74BF52"/>`;
+  let s = lawn(M);
   for (let k = 0; k < 30; k++) {
     const L = k % 2,
       x = L ? BOARD_W + random() * M : -M + random() * M,
       y = 40 + random() * (BOARD_H + M),
       r = 18 + random() * 30;
-    s += `<ellipse cx="${oneDecimal(x)}" cy="${oneDecimal(y)}" rx="${oneDecimal(r)}" ry="${oneDecimal(r * 0.55)}" fill="${random() < 0.5 ? '#80C95B' : '#6AB64A'}"/>`;
+    s += `<ellipse cx="${oneDecimal(x)}" cy="${oneDecimal(y)}" rx="${oneDecimal(r * 1.4)}" ry="${oneDecimal(r * 0.9)}" fill="url(#${random() < 0.5 ? 'lifeSun' : 'lifeShade'})"/>`;
   }
   s += `<rect x="${-M}" y="${-M}" width="${BOARD_W + 2 * M}" height="${M + 30}" fill="#43A8EC"/><path d="M${-M} 30H0V46H${-M}Z M${BOARD_W} 30H${BOARD_W + M}V48H${BOARD_W}Z" fill="#F3DFA2"/><path d="M${-M} 30H0 M${BOARD_W} 30H${BOARD_W + M}" stroke="#fff" stroke-width="1.4" opacity=".5"/>`;
   return s;

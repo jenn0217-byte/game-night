@@ -189,7 +189,11 @@
       width: 100%;
       padding: 26px 24px 34px;
       border-radius: 34px;
-      background: linear-gradient(170deg, color-mix(in srgb, var(--pc) 92%, #fff), color-mix(in srgb, var(--pc) 70%, #000));
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.38), transparent 10px),
+        linear-gradient(0deg, rgba(10, 4, 30, 0.34), transparent 22px),
+        radial-gradient(80% 70% at 30% 6%, rgba(255, 255, 255, 0.3), transparent),
+        linear-gradient(170deg, color-mix(in srgb, var(--pc) 92%, #fff), color-mix(in srgb, var(--pc) 70%, #000));
       border: 6px solid #2a2035;
       box-shadow:
         0 12px 0 #2a2035,
@@ -243,7 +247,8 @@
       bottom: -8px;
       height: 10px;
       border-radius: 5px;
-      background: rgba(42, 32, 53, 0.55);
+      background: linear-gradient(180deg, rgba(20, 10, 34, 0.75), rgba(42, 32, 53, 0.45));
+      box-shadow: 0 3px 0 rgba(255, 255, 255, 0.22);
     }
     .gwtv .gwwho {
       display: flex;
