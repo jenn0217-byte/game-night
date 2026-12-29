@@ -192,7 +192,8 @@
     if (!G || G.intro > 0) return;
     const cv = c.canvas,
       Z = cv.width / VW,
-      VH = cv.height / Z;
+      VH = cv.height / Z,
+      sideways = VW > VH * 1.2;
     c.save();
     c.setTransform(Z, 0, 0, Z, 0, 0);
     try {
@@ -211,11 +212,11 @@
       if (G.tt && G.fin && G.tt.roomNew) {
         c.fillStyle = 'rgba(120,84,0,.85)';
         c.beginPath();
-        c.roundRect(VW / 2 - 140, 96, 280, 30, 15);
+        c.roundRect(VW / 2 - 140, sideways ? VH - 40 : 96, 280, 30, 15);
         c.fill();
         c.fillStyle = '#FFE08A';
         c.font = `900 14px ${FONT}`;
-        c.fillText('★ NEW ROOM RECORD · ' + fmt(G.fin.time), VW / 2, 111);
+        c.fillText('★ NEW ROOM RECORD · ' + fmt(G.fin.time), VW / 2, sideways ? VH - 25 : 111);
       }
       if (G.team && !(G.cd > 0)) {
         const sc = G.fin && G.fin.tsc ? G.fin.tsc : K.score(S, G),
@@ -223,7 +224,7 @@
         if (G.fin && !G.fin.tsc) G.fin.tsc = sc;
         const w = 230,
           x = VW / 2 - w / 2,
-          y = 92;
+          y = sideways && G.fin ? -60 : 92; // the banner below says the score by then
         c.globalAlpha = 0.92;
         c.fillStyle = 'rgba(28,27,58,.78)';
         c.beginPath();
@@ -246,24 +247,25 @@
           const win = sc[0] === sc[1] ? -1 : sc[0] > sc[1] ? 0 : 1,
             a = Math.min(1, (G.fin.t - 1) / 0.3);
           c.globalAlpha = a;
-          const by = VH * 0.755;
+          const by = sideways ? VH * 0.74 : VH * 0.755,
+            tall = sideways ? VH * 0.23 : 78;
           c.fillStyle = win < 0 ? '#5A4FB8' : TC[win];
           c.beginPath();
-          c.roundRect(VW * 0.1, by, VW * 0.8, 78, 20);
+          c.roundRect(VW * 0.1, by, VW * 0.8, tall, 20);
           c.fill();
           c.lineWidth = 4;
           c.strokeStyle = '#fff';
           c.stroke();
           c.fillStyle = '#fff';
           c.font = `900 30px ${FONT}`;
-          c.fillText(win < 0 ? 'TEAMS TIE!' : TN[win] + ' TEAM WINS!', VW / 2, by + 30);
+          c.fillText(win < 0 ? 'TEAMS TIE!' : TN[win] + ' TEAM WINS!', VW / 2, by + tall * 0.38);
           c.font = `800 16px ${FONT}`;
           c.fillText(
             win < 0
               ? sc[0] + ' to ' + sc[1]
               : (win === my ? 'Your team won ' : 'Your team lost ') + Math.max(...sc) + ' to ' + Math.min(...sc),
             VW / 2,
-            by + 58,
+            by + tall * 0.75,
           );
           c.globalAlpha = 1;
         }

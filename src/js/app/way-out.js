@@ -34,6 +34,7 @@
     /* the 3D game has its own X */ if (ov()) return true;
     if (!inGame()) return false;
     if (ui.modal) return false; // a sheet is open: it has its own close
+    if (document.querySelector('body > .chres')) return false; // so has the win or loss card
     for (const b of document.querySelectorAll('[data-act=home]')) if (seen(b)) return false;
     return true;
   }

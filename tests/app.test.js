@@ -68,3 +68,24 @@ test('the Colours setting reaches the whole Lavi Games look', async () => {
   const rules = await page.evaluate(() => { window.LaviColors.set('blue'); return document.getElementById('lthemecss').sheet.cssRules.length });
   assert.ok(rules > 150, `only ${rules} rules turned blue`);
 });
+
+test('the win card fits a phone held sideways, and a late picture never doubles the winner', async () => {
+  const page = await app.open();
+  await page.setViewportSize({ width: 667, height: 320 });
+  const seen = await page.evaluate(() => {
+    const card = document.createElement('div');
+    card.className = 'chres';
+    const person = '<div class="wkdn"><svg viewBox="0 0 100 200"></svg><span>Nico</span></div>';
+    card.innerHTML = `<div class="chrescard"><b class="chrescap win">You won!</b><small class="chresline">You 8,448 · Biscuit 8,120</small><div class="chrespair">${person}${person}</div><div class="chresbtns"><button class="btn">Play again</button><button class="btn ghost">Close</button></div></div>`;
+    document.body.append(card);
+    const inside = [...card.querySelectorAll('b, small, button, span')].every(e => {
+      const box = e.getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
+    });
+    const still = getComputedStyle(card.querySelector('svg')).visibility;
+    card.remove();
+    return { inside, still };
+  });
+  assert.deepEqual(seen, { inside: true, still: 'hidden' });
+  await page.context().close();
+});

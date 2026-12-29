@@ -423,6 +423,7 @@ const KT = (function () {
     const stage = document.querySelector('.cpstage.arcstage');
     if (!stage) return;
     const [L, R] = panels(stage, geo);
+    stage.classList.toggle('kart-over', !!ARS.S.G.fin); // nothing left to steer: the pedals and the wheel go away
     const w = L.querySelector('.wg'),
       ok = T.active();
     if (w) w.setAttribute('transform', `rotate(${(ok ? T.sx : 0) * 90})`);

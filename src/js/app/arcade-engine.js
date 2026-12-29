@@ -55,15 +55,22 @@ function arcDefine(key, d) {
         ${g.status === 'active' && !r[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}
         ${''}${key === 'kart' && window.KartLive ? KartLive.btn(g) : ''}</div></div>`;
     },
+    /* the card at the end says both scores */
+    resLine: g => {
+      const r = g.res || {},
+        o = other(me);
+      return r[me] && r[o] ? `You ${r[me].score.toLocaleString()} · ${nameOf(o)} ${r[o].score.toLocaleString()}` : '';
+    },
     after(g) {
       wgRmToast(g);
+      document.documentElement.style.setProperty('--game-bottom', d.c2);
       const sc = document.querySelector('#view .tsc.arcsc');
       if (sc) {
         const vv = window.visualViewport,
           vh = vv ? vv.height : innerHeight,
           top = sc.getBoundingClientRect().top,
           pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-        sc.style.minHeight = Math.max(300, Math.floor(vh - top - pb)) + 'px';
+        sc.style.minHeight = Math.max(innerWidth > innerHeight ? 200 : 300, Math.floor(vh - top - pb)) + 'px';
       }
       if (ARS && ARS.gid === g.id && ARS.on) arcMount(g);
     },

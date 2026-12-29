@@ -550,6 +550,64 @@ const KX = {
       c.restore();
     }
   },
+  /*
+   * Where everything stands on the results board. Upright: face, places, points, button from top to bottom.
+   * Sideways there is no height for that, so the places go beside the rest and grow to fill the board.
+   */
+  boardPlaces(VW, VH, teams) {
+    if (VW <= VH * 1.2) {
+      const px = VW * 0.1,
+        pw = VW * 0.8,
+        py = VH * 0.14,
+        rh = 38,
+        ph = 176 + rh * 8 + 104;
+      return {
+        px,
+        pw,
+        py,
+        ph,
+        rh,
+        big: 1,
+        mid: VW / 2,
+        face: py + 62,
+        cup: px + 24,
+        place: px + pw - 80,
+        title: py + 136,
+        lx: px,
+        lw: pw,
+        rows: py + 180,
+        points: py + ph - 80,
+        go: py + ph - 32,
+      };
+    }
+    const px = VW * 0.03,
+      pw = VW * 0.94,
+      py = VH * 0.03,
+      ph = VH * (teams ? 0.7 : 0.94), // the team banner stands under the board
+      col = Math.max(320, pw * 0.36),
+      mid = px + col / 2,
+      rh = (ph - 28) / 8,
+      lw = pw - col;
+    return {
+      side: true,
+      px,
+      pw,
+      py,
+      ph,
+      rh,
+      big: Math.min(rh / 38, lw / 330),
+      mid,
+      face: py + ph * 0.24,
+      cup: mid - 142,
+      place: mid + 98,
+      title: py + ph * 0.24 + 90,
+      lx: px + col,
+      lw,
+      rows: py + 14 + rh / 2,
+      points: py + ph * 0.68,
+      go: py + ph * 0.86,
+    };
+  },
   fin(c, S, G, VW, VH, t, dt, Z) {
     const F = G.fin;
     if (!F.order) {
@@ -586,11 +644,8 @@ const KX = {
     }
     const u = Math.min(1, Math.max(0, (F.t - 0.25) / 0.45)),
       k = u <= 0 ? 0 : this.ease.back(u),
-      px = VW * 0.1,
-      pw = VW * 0.8,
-      py = VH * 0.14,
-      rh = 38,
-      ph = 176 + rh * 8 + 104;
+      B = this.boardPlaces(VW, VH, G.team),
+      { px, pw, py, ph, rh, big, mid } = B;
     if (u <= 0) return;
     G.pops.length = 0;
     c.fillStyle = `rgba(12,10,40,${0.38 * Math.min(1, u * 2)})`;
@@ -617,16 +672,16 @@ const KX = {
         ft = F.t - 0.7;
       c.fillStyle = '#fff';
       c.beginPath();
-      c.arc(VW / 2, py + 62, 47, 0, 7);
+      c.arc(mid, B.face, 47, 0, 7);
       c.fill();
       c.lineWidth = 5;
       c.strokeStyle = F.place === 1 ? '#FFD24A' : '#fff';
       c.stroke();
-      this.face(c, M, VW / 2, py + 62, 43, ft > 0 && ft < 1 ? ft : -1, Z);
+      this.face(c, M, mid, B.face, 43, ft > 0 && ft < 1 ? ft : -1, Z);
       const PI = placeImg(F.place),
         ps = 0.62;
       c.save();
-      c.translate(px + pw - 80, py + 78);
+      c.translate(B.place, B.face + 16);
       c.rotate(-0.08);
       c.scale(ps, ps);
       c.drawImage(PI.cv, -PI.w / 2, -PI.h + 70, PI.w, PI.h);
@@ -635,48 +690,48 @@ const KX = {
       if (F.place <= 3 && TR && TR.complete && TR.naturalWidth) {
         const th = 78,
           tw = (th * TR.naturalWidth) / TR.naturalHeight;
-        c.drawImage(TR, px + 24, py + 22, tw, th);
+        c.drawImage(TR, B.cup, B.face - 40, tw, th);
       }
       txt(
         c,
         F.place === 1 ? 'YOU WIN!' : F.place <= 3 ? 'PODIUM!' : 'Finished',
-        VW / 2,
-        py + 136,
+        mid,
+        B.title,
         40,
         F.place === 1 ? '#FFD24A' : '#fff',
         'center',
         '#1C1B3A',
       );
       c.save();
-      rr(c, px + 4, py, pw - 8, ph, 22);
+      rr(c, B.lx + 4, py, B.lw - 8, ph, 22);
       c.clip();
       F.order.forEach((o, i) => {
         const a = F.t - 0.75 - i * 0.09;
         if (a <= 0) return;
         const e = this.ease.out(Math.min(1, a / 0.3)),
-          y = py + 180 + i * rh,
+          y = B.rows + i * rh,
           dx = (1 - e) * 60;
         c.globalAlpha = e;
         if (o.me) {
           c.fillStyle = '#FFD24A';
-          rr(c, px + 12 + dx, y - rh / 2 + 3, pw - 24, rh - 6, 12);
+          rr(c, B.lx + 12 + dx, y - rh / 2 + 3, B.lw - 24, rh - 6, 12);
           c.fill();
         }
-        txt(c, String(i + 1), px + 40 + dx, y + 1, 24, o.me ? '#1C1B3A' : '#fff', 'center');
+        txt(c, String(i + 1), B.lx + 12 + 28 * big + dx, y + 1, 24 * big, o.me ? '#1C1B3A' : '#fff', 'center');
         if (o.me) {
           c.fillStyle = '#fff';
           c.beginPath();
-          c.arc(px + 80 + dx, y, 14, 0, 7);
+          c.arc(B.lx + 12 + 68 * big + dx, y, 14 * big, 0, 7);
           c.fill();
-          this.face(c, M, px + 80 + dx, y, 12.5, -1, Z);
-        } else this.npcFace(c, o.nid, i === 0 ? 'cheer' : '', px + 80 + dx, y, 12, o.col);
-        txt(c, o.n, px + 104 + dx, y + 1, 22, o.me ? '#1C1B3A' : '#fff', 'left');
+          this.face(c, M, B.lx + 12 + 68 * big + dx, y, 12.5 * big, -1, Z);
+        } else this.npcFace(c, o.nid, i === 0 ? 'cheer' : '', B.lx + 12 + 68 * big + dx, y, 12 * big, o.col);
+        txt(c, o.n, B.lx + 12 + 92 * big + dx, y + 1, 22 * big, o.me ? '#1C1B3A' : '#fff', 'left');
         txt(
           c,
           '+' + (KartItems.PTS[i] || 0),
-          px + pw - (o.me ? 122 : 28) + dx,
+          B.lx + B.lw - 12 - (o.me ? 110 : 16) * big + dx,
           y + 1,
-          20,
+          20 * big,
           o.me ? '#B2560A' : '#FFD24A',
           'right',
         );
@@ -684,7 +739,7 @@ const KX = {
           const tm = F.time,
             mm = Math.floor(tm / 60),
             ss = (tm % 60).toFixed(2).padStart(5, '0');
-          txt(c, `${mm}:${ss}`, px + pw - 28 + dx, y + 1, 20, '#1C1B3A', 'right');
+          txt(c, `${mm}:${ss}`, B.lx + B.lw - 12 - 16 * big + dx, y + 1, 20 * big, '#1C1B3A', 'right');
         }
         c.globalAlpha = 1;
       });
@@ -713,7 +768,7 @@ const KX = {
       }
       const sc = e >= 1 ? 1 + 0.18 * Math.max(0, 1 - (ca - 0.8) / 0.25) : 1;
       c.save();
-      c.translate(VW / 2, py + ph - 80);
+      c.translate(mid, B.points);
       c.scale(sc, sc);
       txt(c, v.toLocaleString() + ' points', 0, 0, 30, '#fff', 'center', '#1C1B3A');
       c.restore();
@@ -721,7 +776,7 @@ const KX = {
     if (F.t > 2.8) {
       const pu = 1 + 0.04 * Math.sin(F.t * 5);
       c.save();
-      c.translate(VW / 2, py + ph - 32);
+      c.translate(mid, B.go);
       c.scale(pu, pu);
       c.fillStyle = '#FFD24A';
       rr(c, -110, -20, 220, 40, 20);
@@ -735,7 +790,7 @@ const KX = {
       c.save();
       c.beginPath();
       c.rect(0, 0, VW, VH);
-      rr(c, px, py, pw, 170, 26);
+      rr(c, px, py, pw, B.side ? ph : 170, 26);
       c.clip('evenodd');
       this.drawParts(c, G);
       c.restore();
