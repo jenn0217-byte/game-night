@@ -119,6 +119,28 @@ test('a one-phone game is still there after a refresh, and forgotten after leavi
   await until(() => page.evaluate(() => !localStorage.getItem('lavi-keep')), 'the game is forgotten');
 });
 
+test('the small Shop tag beside the coins follows the Colours setting', async () => {
+  const page = await app.open();
+  const [pink, blue, right] = await page.evaluate(() => {
+    const element = document.createElement('span');
+    element.className = 'gnw-chip';
+    element.dataset.gnshop = '1';
+    document.body.append(element);
+    const tag = () => getComputedStyle(element, '::after').backgroundColor.replace(/ /g, '');
+    const { LaviColors } = window;
+    LaviColors.set('pink');
+    const before = tag();
+    LaviColors.set('blue');
+    const after = tag();
+    LaviColors.set('pink');
+    element.remove();
+    return [before, after, LaviColors.color(before, 'blue').replace(/ /g, '')];
+  });
+  assert.equal(pink, 'rgb(255,122,182)');
+  assert.equal(blue, right);
+  assert.notEqual(blue, pink);
+});
+
 test('the Colours setting reaches the whole Lavi Games look, and dark pages stay dark', async () => {
   const page = await app.open();
   const seen = await page.evaluate(() => {

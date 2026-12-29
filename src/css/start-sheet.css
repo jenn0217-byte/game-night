@@ -802,6 +802,10 @@ html.dark .trs-gift::before {
 .trs:focus {
   outline: none;
 }
+/* here and not with the wallet, so it follows the Colors setting */
+.gnw-chip[data-gnshop]::after {
+  background: #ff7ab6;
+}
 html body .gss .gnw-chip {
   background: #fff !important;
   border-color: #fff !important;
