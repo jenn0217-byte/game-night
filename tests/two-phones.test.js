@@ -186,3 +186,36 @@ test('the line of a live match: only the newest waits, the last word keeps the r
   assert.deepEqual(got, { first: 4, newest: ['set', 20], last: 'update', reopened: 4, same: 4, returned: 0 });
   assert.deepEqual(page.problems, []);
 });
+
+/* both pressed "Play again" and this phone got no answer, so it started a game of its own */
+test('two new games after "Play again" become one, unless the second is being played', async () => {
+  const again = (by, more) => ({ ...game, by, b: '.........', rematchOf: 'one', ...more }),
+    second = ROOM + 'games/onerp1x',
+    add = (page, docs) =>
+      page.evaluate(
+        all => Promise.all(Object.entries(all).map(([at, doc]) => window.firebase.firestore().doc(at).set(doc))),
+        docs,
+      );
+  const start = async twinOf => {
+    const page = await openApp();
+    await add(page, { [GAME]: { ...game, status: 'done', winner: 'p1' }, [second]: again('p1', { twinOf }) });
+    const card = page.locator('#view [data-act=open][data-id=onerp1x]').first();
+    await card.waitFor({ state: 'attached' });
+    await card.evaluate(button => button.click());
+    await page.waitForFunction(
+      () => window.LaviNav.at().id === 'onerp1x' || document.body.classList.contains('ingame'),
+    );
+    await add(page, { [ROOM + 'games/oner']: again('p2') });
+    return page;
+  };
+  const page = await start('oner');
+  await until(() => page.evaluate(at => (window.__db[at].arch || {}).p2, second), 'the second game goes away');
+  assert.equal(await page.evaluate(at => window.__db[at].rematchId, GAME), 'oner');
+  await until(() => page.evaluate(() => window.RoomPresence.dbg().id === 'oner'), 'this phone opens the first one');
+  assert.deepEqual(page.problems, []);
+
+  const played = await start(null);
+  await played.waitForTimeout(600);
+  assert.equal(await played.evaluate(at => window.__db[at].arch, second), undefined);
+  assert.equal(await played.evaluate(() => window.RoomPresence.dbg().id), 'onerp1x');
+});

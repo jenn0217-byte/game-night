@@ -497,6 +497,7 @@ const store = {
       }
     }
     LastGames.arrived();
+    if (window.RoomPresence) RoomPresence.oneRematch();
   },
   /* a move shows on this phone at once, also before the server has answered for the first time */
   showBefore(id, change) {

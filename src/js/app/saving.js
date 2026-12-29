@@ -96,6 +96,7 @@ window.createDocIfAbsent = function (fs, d, x) {
     }
     return { id: from + 'r' + Date.now().toString(36), open: false };
   };
+  const left = new Set(); // second games that went away again
   RoomPresence.make = async function (from, doc) {
     const s = RoomPresence.idFor(from);
     if (s.open) return { id: s.id, made: false };
@@ -103,12 +104,36 @@ window.createDocIfAbsent = function (fs, d, x) {
     let made = await store.createIfAbsent(s.id, doc);
     clearTimeout(slow);
     if (made === null) {
+      doc.twinOf = s.id;
       s.id += me + Date.now().toString(36);
       await store.create(s.id, doc);
-      made = true;
+      made = !left.has(s.id);
+      if (!made) s.id = doc.twinOf;
     }
     RoomPresence.last = { id: s.id, made, from, t: Date.now() };
     return { id: s.id, made };
+  };
+  /*
+   * Both pressed "Play again" while this phone got no answer: now there are two new games and each player waits in
+   * their own. As long as nobody has moved in mine, mine goes away and both play the other one.
+   */
+  RoomPresence.oneRematch = function () {
+    if (practice || !me || !store.db) return;
+    for (const mine of games) {
+      const first = mine.twinOf;
+      if (!first || !mine.id.startsWith(first + me) || !alive(mine) || left.has(mine.id)) continue;
+      const theirs = games.find(game => game.id === first);
+      if (!alive(theirs)) continue;
+      left.add(mine.id);
+      const write = (id, change) =>
+        store.run(
+          db => db.doc('games/' + id).update(change),
+          () => {},
+        );
+      if (mine.rematchOf) write(mine.rematchOf, { rematchId: first, rematch: { id: first, by: theirs.by } });
+      write(mine.id, { arch: { p1: true, p2: true } });
+      if (route.screen === 'game' && route.id === mine.id) go(first);
+    }
   };
   /* the other player's rematch won the race: open it as soon as it is in the list (nothing of mine was written) */
   RoomPresence.join = function (id, from) {
@@ -123,7 +148,10 @@ window.createDocIfAbsent = function (fs, d, x) {
         if (!(route.screen === 'game' && route.id === id)) go(id);
         return;
       }
-      if (performance.now() - startTime > 9000) {
+      const waited = performance.now() - startTime;
+      // it is in the room, only this phone does not hear of it
+      if (waited > 2500) Line.again();
+      if (waited > 20000) {
         RoomPresence.want = null;
         toast('Couldn’t open the next game. Try again.');
         return;

@@ -76,6 +76,8 @@ const MoveNotes = {
       stamp = this.stamp(),
       known = games.find(game => game.id === match[2]);
     if (match[1] === window.FAMILY_ROOM && P.includes(me)) x = { ...x, sent: { ...(x.sent || {}), [me]: stamp } };
+    // a second "Play again" game that is being played stays (see oneRematch in saving.js)
+    if (op === 'up' && known && known.twinOf && !x.arch) x = { ...x, twinOf: null };
     const move = { op, x, at: stamp, visit: this.visit, seat: me };
     // earlier moves of this game are still waiting: this one goes after them
     if (op !== 'new' && note && note.moves.some(move => this.leftBehind(move))) {

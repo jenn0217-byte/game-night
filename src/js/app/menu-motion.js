@@ -330,7 +330,7 @@
   window.GameMusic = {
     has: c => mode() === 'on' && (now === c || !!buffers[c] || (want === c && !(bad[c] > 2))),
     rate(r) {
-      attempt(() => src.s.playbackRate.setTargetAtTime(r, audio.currentTime, 0.3));
+      if (src) attempt(() => src.s.playbackRate.setTargetAtTime(r, audio.currentTime, 0.3));
     },
   };
 })();
