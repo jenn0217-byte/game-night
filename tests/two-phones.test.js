@@ -266,10 +266,7 @@ test('without an answer every try to connect again gets more time than the one b
   const page = await openApp();
   await page.clock.install();
   await openAgain(page, { [GAME]: game });
-  await square(page, 0)
-    .or(page.locator('#view [data-act=open][data-id=one]'))
-    .first()
-    .waitFor();
+  await square(page, 0).or(page.locator('#view [data-act=open][data-id=one]')).first().waitFor();
   await page.evaluate(() => (window.connectionLost = true));
   await play(page, 0);
   await page.evaluate(() => (window.redials = []));
@@ -279,4 +276,43 @@ test('without an answer every try to connect again gets more time than the one b
   assert.ok(gaps.length >= 3, `it keeps trying: ${gaps}`);
   assert.ok(gaps[1] >= 22 && gaps[2] >= 45, `more time each time: ${gaps}`);
   assert.ok(Math.max(...gaps) <= 64, `never more than about a minute: ${gaps}`);
+});
+
+test('a match on two phones opens also when the room does not answer', async () => {
+  const page = await openApp();
+  await openAgain(page, { [GAME]: { ...game, type: 'diner', b: null } });
+  const together = page.locator('#view [data-act=diner-co]').first();
+  await page.locator('#view [data-act=open][data-id=one]').or(together).first().waitFor();
+  await page.evaluate(() => document.querySelector('#view [data-act=open][data-id=one]')?.click());
+  await together.waitFor();
+  await page.evaluate(() => {
+    window.connectionLost = true;
+    document.querySelector('#view [data-act=diner-co]').click();
+  });
+  await page.locator('#view [data-act=diner-go]').first().waitFor({ timeout: 8000 });
+  assert.deepEqual(page.problems, []);
+});
+
+test('Diner Rush: a new phone gets its stars back from the room, and the other player keeps theirs', async () => {
+  const page = await openApp(),
+    stars = n => ({
+      solo: { u: n, s: Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 3])), b: {} },
+      coins: n,
+    });
+  await openAgain(page, {
+    [GAME]: { ...game, type: 'diner', b: null },
+    [ROOM + 'meta/diner']: { p1: stars(4), p2: stars(7) },
+  });
+  const alone = page.locator('#view [data-act=diner-solo]').first();
+  await page.locator('#view [data-act=open][data-id=one]').or(alone).first().waitFor();
+  await page.evaluate(() => document.querySelector('#view [data-act=open][data-id=one]')?.click());
+  await alone.waitFor();
+  await page.evaluate(() => document.querySelector('#view [data-act=diner-solo]').click());
+  const own = () => page.evaluate(() => JSON.parse(localStorage.getItem('gn-diner-prog') || '{}'));
+  await until(async () => (await own()).solo?.u === 4, 'the stars are back on this phone');
+  await page.waitForTimeout(2500);
+  const room = await page.evaluate(at => window.__db[at], ROOM + 'meta/diner');
+  assert.equal(room.p1.solo.u, 4);
+  assert.equal(room.p2.solo.u, 7);
+  assert.deepEqual(page.problems, []);
 });

@@ -126,12 +126,6 @@ function liveBox(game) {
       return;
     }
     if (action === 'soccer-live' && game) {
-      if (!store.db) {
-        toast('Playing live needs you both online');
-        return;
-      }
-      let done = false,
-        un = null;
       const go = role => {
         soccerUi.pick = null;
         ARS = {
@@ -149,22 +143,7 @@ function liveBox(game) {
         };
         render();
       };
-      try {
-        un = store.db.doc('live/' + game.id + '_rs_' + other(me)).onSnapshot(
-          s => {
-            if (done) return;
-            done = true;
-            setTimeout(() => {
-              un && un();
-            }, 0);
-            const d = s.exists ? s.data() : null;
-            go(d && d.rs && d.host && !d.bye && Math.abs(now() - d.at) < 6000 ? 'guest' : 'host');
-          },
-          () => toast('Could not connect'),
-        );
-      } catch (_) {
-        toast('Could not connect');
-      }
+      LiveLink.join(game, 'live/' + game.id + '_rs_' + other(me), match => go(match && match.rs ? 'guest' : 'host'));
       return;
     }
     if (action === 'soccer-quit' && ARS && ARS.rsm) {

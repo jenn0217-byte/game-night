@@ -158,7 +158,7 @@ const starBar = P => {
 {
   const pk1 = window.dinerMenu.picker;
   window.dinerMenu.picker = mode => {
-    pullDinerProgress();
+    DinerBackup.ask();
     const progress = dinerProgress();
     if (g13(progress)) {
       gate(progress);

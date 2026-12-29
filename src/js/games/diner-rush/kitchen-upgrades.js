@@ -1,48 +1,56 @@
 /* Diner Rush: saved progress, equipment and what each upgrade does */
 const DINER_KEY = 'gn-diner-prog',
   DINER_BACKUP_KEY = 'gn-diner-prog-bak';
-/* online copy of your progress, so a lost or wiped phone never loses it */
-let pushTimer = 0;
-const pushDinerProgress = P => {
-  try {
-    if (typeof store === 'undefined' || !store.db || !me || (typeof practice !== 'undefined' && practice)) return;
-    const c = JSON.parse(JSON.stringify(P));
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => {
-      store.db
-        .doc('meta/diner')
-        .set({ [me]: c }, { merge: true })
-        .catch(() => {});
+/* A copy of your progress in the shared room, so a new or wiped phone never starts from nothing. */
+const DinerBackup = {
+  known: null, // your copy in the room, once the room has answered
+  asking: null,
+  timer: 0,
+  canAsk: () => !!store.db && !!me && !practice,
+  stars(progress) {
+    let sum = 0;
+    for (const mode of ['solo', 'co']) for (const n of Object.values(progress?.[mode]?.s || {})) sum += n;
+    return sum;
+  },
+  /* the copy with more stars, and from the other one what was better there: nothing goes down */
+  best(more, less) {
+    const highest = (into = {}, from = {}) => {
+        const all = { ...into };
+        for (const [k, n] of Object.entries(from)) all[k] = Math.max(all[k] || 0, n);
+        return all;
+      },
+      all = { ...more, up: highest(more.up, less.up), coins: Math.max(more.coins || 0, less.coins || 0) };
+    for (const mode of ['solo', 'co']) {
+      const a = more[mode] || {},
+        b = less[mode] || {};
+      all[mode] = { ...b, ...a, u: Math.max(a.u || 0, b.u || 0), b: highest(a.b, b.b), s: highest(a.s, b.s) };
+    }
+    return all;
+  },
+  /* asks the room once; the copy comes to this phone when it has more stars */
+  ask() {
+    if (!this.canAsk()) return Promise.resolve();
+    return (this.asking ||= docAnswer(store.db, 'meta/diner').then(
+      copies => {
+        this.known = copies?.[me] || {};
+        const own = dinerProgress();
+        if (this.stars(this.known) <= this.stars(own)) return;
+        Saved.set(DINER_KEY, JSON.stringify(this.best(this.known, own)));
+        attempt(() => render());
+      },
+      () => (this.asking = null), // no connection: asked again next time
+    ));
+  },
+  keep() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(async () => {
+      await this.ask();
+      const own = dinerProgress();
+      if (!this.canAsk() || !this.known || this.stars(own) < this.stars(this.known)) return;
+      await store.db.doc('meta/diner').seat(me, own).catch(report);
+      this.known = own;
     }, 1500);
-  } catch (error) {
-    report(error);
-  }
-};
-let pulled = 0;
-const pullDinerProgress = () => {
-  if (pulled) return;
-  try {
-    if (typeof store === 'undefined' || !store.db || !me || (typeof practice !== 'undefined' && practice)) return;
-    pulled = 1;
-    store.db
-      .doc('meta/diner')
-      .get()
-      .then(s => {
-        const d = s && s.exists ? s.data() : null,
-          R = d && d[me];
-        if (!R || typeof R !== 'object') return;
-        const L = dinerProgress();
-        if (!Object.keys(L).length || (R.at || 0) > (L.at || 0) + 2000) {
-          Saved.set(DINER_KEY, JSON.stringify(R));
-          attempt(() => render());
-        }
-      })
-      .catch(() => {
-        pulled = 0;
-      });
-  } catch (error) {
-    report(error);
-  }
+  },
 };
 /* every save keeps the one before it, and a damaged save falls back to that copy */
 attempt(() => {
@@ -66,7 +74,7 @@ attempt(() => {
             P.v = 2;
             P.at = Date.now();
             v = JSON.stringify(P);
-            pushDinerProgress(P);
+            DinerBackup.keep();
           }
         });
       }

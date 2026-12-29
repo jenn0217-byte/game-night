@@ -8,36 +8,15 @@ const startRun = dn => {
   ARS = { gid: g.id, key: 'diner', on: true, counts: false, seed: Math.floor(Math.random() * 1e9) + 1, dn };
   render();
 };
-const startCoop = (game, lv) => {
-  if (!store.db) {
-    toast('Playing together needs you both online');
-    return;
-  }
-  let done = false,
-    un = null;
-  try {
-    un = store.db.doc('live/' + game.id + '_' + other(me)).onSnapshot(
-      s => {
-        if (done) return;
-        done = true;
-        setTimeout(() => {
-          un && un();
-        }, 0);
-        const d = s.exists ? s.data() : null;
-        if (d && d.dn && d.host && !d.bye && Math.abs(now() - d.at) < 6000)
-          startRun({ mode: 'co', role: 'guest', lv: d.lv || 0, g: game });
-        else if (lv == null) {
-          dinerUi.pick = 'co';
-          dinerUi.res = null;
-          render();
-        } else startRun({ mode: 'co', role: 'host', lv, g: game });
-      },
-      () => toast('Could not connect'),
-    );
-  } catch (_) {
-    toast('Could not connect');
-  }
-};
+const startCoop = (game, lv) =>
+  LiveLink.join(game, 'live/' + game.id + '_' + other(me), match => {
+    if (match && match.dn) startRun({ mode: 'co', role: 'guest', lv: match.lv || 0, g: game });
+    else if (lv == null) {
+      dinerUi.pick = 'co';
+      dinerUi.res = null;
+      render();
+    } else startRun({ mode: 'co', role: 'host', lv, g: game });
+  });
 window.dnSaveLevel = (game, dn, state) => {
   const settings = state.cfg,
     stars = starsOf(settings, state.score),

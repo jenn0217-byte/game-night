@@ -34,6 +34,21 @@ const LiveLink = {
       },
     };
   },
+  /*
+   * Looks if the other phone has this match open, then opens it here: open(their match, or null when there is none).
+   * Without an answer in 2.5 seconds this phone opens one itself: two hosts find each other as soon as the line works
+   * (see givesWay).
+   */
+  looking: false,
+  async join(game, path, open) {
+    if (!store.db) return toast('Playing live needs you both online');
+    if (this.looking) return;
+    this.looking = true;
+    const match = await Promise.race([docOnce(store.db, path), new Promise(done => setTimeout(done, 2500, null))]);
+    this.looking = false;
+    if (route.id !== game.id) return;
+    open(match && match.host && !match.bye && Math.abs(now() - match.at) < 6000 ? match : null);
+  },
   /* A match that is opened again can be here before the connection is: the line starts as soon as it is there. */
   open(state, line) {
     if (store.db) attempt(() => line(store.db));

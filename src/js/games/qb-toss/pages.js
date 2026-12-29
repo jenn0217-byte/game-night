@@ -211,12 +211,6 @@ function headToHeadHtml(game) {
       return;
     }
     if (action === 'qb-live' && game) {
-      if (!store.db) {
-        toast('Playing live needs you both online');
-        return;
-      }
-      let done = false,
-        un = null;
       const go = role => {
         qbUi.pick = null;
         ARS = {
@@ -229,22 +223,7 @@ function headToHeadHtml(game) {
         };
         render();
       };
-      try {
-        un = store.db.doc('live/' + game.id + '_' + other(me)).onSnapshot(
-          s => {
-            if (done) return;
-            done = true;
-            setTimeout(() => {
-              un && un();
-            }, 0);
-            const d = s.exists ? s.data() : null;
-            go(d && d.qb && d.host && !d.bye && Math.abs(now() - d.at) < 6000 ? 'guest' : 'host');
-          },
-          () => toast('Could not connect'),
-        );
-      } catch (_) {
-        toast('Could not connect');
-      }
+      LiveLink.join(game, 'live/' + game.id + '_' + other(me), match => go(match && match.qb ? 'guest' : 'host'));
       return;
     }
     if (action === 'qb-quit' && ARS && ARS.qbm && ARS.qbm.mode === 'live') {
