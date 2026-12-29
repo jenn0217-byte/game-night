@@ -3307,7 +3307,7 @@ function fkKeeper() {
       shoes: 'sneakers',
       shoecol: 'black',
       legs: 'bare',
-      wear: (L0.wear || []).filter(w => w && /^w-(frk|gems|stars)/.test(w.id || '')),
+      wear: GamePlayers3d.wearWithKit(L0),
     });
   return { key: (ks || 'bot') + '|' + JSON.stringify(c3), ch: { c3 } };
 }

@@ -207,9 +207,11 @@
       shoecol: String(k.boots || '#2A2A30').replace('#', ''),
     });
     if (k.sleeve) o.topcol2 = null;
-    o.wear = (L.wear || []).filter(({ id }) => ON_FACE.test(id) || (!k.helmet && ON_HEAD.test(id)));
+    o.wear = wearWithKit(L, k.helmet);
     return o;
   }
+  const wearWithKit = (L, helmet) =>
+    (L.wear || []).filter(({ id }) => ON_FACE.test(id) || (!helmet && ON_HEAD.test(id)));
   function kitMat(m, k, part, H) {
     const kk = part + JSON.stringify(k);
     if (!m || KM.get(m) === kk) return m;
@@ -1437,6 +1439,7 @@
     return O;
   }
   window.GamePlayers3d = {
+    wearWithKit,
     overlay,
     load,
     fig,
