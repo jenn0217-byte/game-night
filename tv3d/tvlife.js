@@ -3774,7 +3774,7 @@ function phone(el, S) {
       R = p.P.slice().sort((a, b) => sc[b] - sc[a]),
       n = R.filter(q => sc[q] > sc[me]).length + 1,
       w = p.over.winner;
-    body = `<div class="lfwait">${L.av(w === 'tie' || !p.pl[w] ? me : w)}<b>${w === me ? 'You retired richest!' : w === 'tie' ? "It's a tie!" : esc(N[w] || '') + ' retired richest!'}</b><span>${w === me ? 'You won The Game of Life.' : 'You came ' + n + (['th', 'st', 'nd', 'rd'][n] || 'th') + '.'}</span><div class="player-rows">${R.map(q => `<div class="player-row${q === me ? ' me' : ''}">${L.av(q)}<span class="player-name">${q === me ? 'You' : esc(N[q] || q)}</span><b>${lpMoney(Math.round(sc[q] / 1000))}</b></div>`).join('')}</div></div>`;
+    body = `<div class="lfwait">${L.av(w === 'tie' || !p.pl[w] ? me : w)}<b>${w === me ? 'You won!' : w === 'tie' ? "It's a tie!" : esc(N[w] || '') + ' won!'}</b><span>${w === me ? 'You retired richest.' : 'You came ' + n + (['th', 'st', 'nd', 'rd'][n] || 'th') + '.'}</span><div class="player-rows">${R.map(q => `<div class="player-row${q === me ? ' me' : ''}">${L.av(q)}<span class="player-name">${q === me ? 'You' : esc(N[q] || q)}</span><b>${lpMoney(Math.round(sc[q] / 1000))}</b></div>`).join('')}</div></div>`;
   } else if (p.phase !== 'play')
     body = `<div class="lfwait">${L.av(me)}<b>Retirement!</b><span>See who retired richest on the TV.</span></div>`;
   else if (p.offer && p.offer.k === 's2w' && !p.offer.done && p.busy)

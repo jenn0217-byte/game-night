@@ -1136,7 +1136,7 @@ L.game('tvbingo', {
     if (p.over)
       return paint(
         el,
-        `<div class="bgwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won !' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
+        `<div class="bgwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
       );
     if (!p.P.includes(me)) return paint(el, `<div class="bgwait"><b>Watch the TV</b><span>Bingo is on</span></div>`);
     if (p.phase === 'setup') {

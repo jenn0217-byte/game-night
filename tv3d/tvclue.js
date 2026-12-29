@@ -4014,7 +4014,7 @@ function phone(el, S) {
       ? `<div class="cqwait"><span class="big">${kqPawn(SUS_COL[+p.who[me].slice(1)])}</span><b>You are ${esc(myS)}</b><span>Waiting for everyone to pick…</span></div>`
       : `<p class="cqq">Who will you be?</p><p class="cqhint">Miss Scarlet goes first. The order goes around from there.</p>${grid('s', null, 'cq-pick', {}, { dis: c => taken.includes(c) })}`;
   } else if (p.phase === 'end')
-    body = `<div class="cqwait">${L.av(me)}<b>${p.winner === me ? 'You solved it!' : p.winner ? `${esc(N[p.winner] || '')} solved it` : 'Nobody solved it'}</b><span>The envelope is open on the TV.</span></div>`;
+    body = `<div class="cqwait">${L.av(me)}<b>${p.winner === me ? 'You won!' : p.winner ? `${esc(N[p.winner] || '')} won!` : 'Nobody solved it'}</b><span>${p.winner === me ? 'You solved the case. ' : ''}The envelope is open on the TV.</span></div>`;
   else if (ui.tab === 'note') body = notes(p, pv, K);
   else if (pv.canShow) {
     const ask = p.sug ? p.sug.ask : pv.canShow;

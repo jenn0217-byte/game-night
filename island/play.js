@@ -394,7 +394,7 @@ export function initPlay(E) {
             ? `Time! You caught ${best} fish 🎉`
             : w
               ? `🏆 ${nm(w)} wins the fishing race with ${best} fish!`
-              : `It's a tie ! ${best} fish each`,
+              : `It's a tie! ${best} fish each`,
         5000,
         '#ffb400',
       );
