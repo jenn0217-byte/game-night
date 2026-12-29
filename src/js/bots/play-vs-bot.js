@@ -495,10 +495,15 @@ VB.look = g => {
 VB.sync = function () {
   const g = VB.cur();
   if (g) {
-    const s = g.bot.seat;
-    if (!VB.real || VB.real.seat !== s) {
+    const s = g.bot.seat,
+      now = (window.chars || {})[s];
+    if (VB.real && VB.real.seat === s) {
+      // the player's real name or character arrived while the computer has their seat: that is the one to give back
+      if (now && !now.__vb) VB.real.char = now;
+      if (names[s] !== VB.NAME) VB.real.name = names[s];
+    } else {
       VB.unsync();
-      VB.real = { seat: s, name: names[s], char: (window.chars || {})[s] };
+      VB.real = { seat: s, name: names[s], char: now };
     }
     VB.NAME = VB.nameFor(g);
     if (names[s] !== VB.NAME) names = { ...names, [s]: VB.NAME };

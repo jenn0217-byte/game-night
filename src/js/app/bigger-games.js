@@ -7,6 +7,18 @@
  * Lavi Island: island/index.html in an overlay (srcdoc + base, never navigated to, so sw.js can't
  * mistake it for the app page)
  */
+/* a game's own page, once the players' characters are here too: the game copies them when it starts */
+async function gamePage(address) {
+  const [page] = await Promise.all([
+    fetch(address, { cache: 'no-cache' }).then(r => {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }),
+    KnownPlayers.ready(),
+  ]);
+  return page;
+}
+
 /* Shop card on the home screen */
 function gnShopCard() {
   const n = Wallet.left ? Wallet.left() : 0;
@@ -174,10 +186,7 @@ window.IslandGame = {
       o.id = 'gisl';
       o.innerHTML = '<div class="g3dload"><b>Lavi Island</b><span>Rowing over…</span></div>';
       document.body.appendChild(o);
-      let h = await fetch('island/index.html', { cache: 'no-cache' }).then(r => {
-        if (!r.ok) throw new Error(r.status);
-        return r.text();
-      });
+      let h = await gamePage('island/index.html');
       const id = me || 'p1',
         cfg = {
           me: id,
@@ -281,10 +290,7 @@ window.GolfOnPhone = {
       o.id = 'g3d';
       o.innerHTML = '<div class="g3dload"><b>Mini Golf</b><span>Mowing the course…</span></div>';
       document.body.appendChild(o);
-      let h = await fetch('golf3d/page.html', { cache: 'no-cache' }).then(r => {
-        if (!r.ok) throw new Error(r.status);
-        return r.text();
-      });
+      let h = await gamePage('golf3d/page.html');
       const q = new URLSearchParams();
       try {
         q.set('me', me || 'p1');
@@ -379,10 +385,7 @@ window.TennisOnPhone = {
       o.id = 'tn3d';
       o.innerHTML = '<div class="g3dload"><b>Tennis</b><span>Rolling out the court…</span></div>';
       document.body.appendChild(o);
-      let h = await fetch('tennis3d/page.html', { cache: 'no-cache' }).then(r => {
-        if (!r.ok) throw new Error(r.status);
-        return r.text();
-      });
+      let h = await gamePage('tennis3d/page.html');
       const q = new URLSearchParams();
       try {
         q.set('me', me || 'p1');
@@ -545,10 +548,7 @@ document.addEventListener(
       o.id = 'tv3d';
       o.innerHTML = '<div class="g3dload"><b>' + esc(T) + '</b><span>Getting the game ready…</span></div>';
       document.body.appendChild(o);
-      let h = await fetch('tv3d/page.html', { cache: 'no-cache' }).then(r => {
-        if (!r.ok) throw new Error(r.status);
-        return r.text();
-      });
+      let h = await gamePage('tv3d/page.html');
       const q = new URLSearchParams();
       q.set('g', tk);
       q.set('lv', opt.duel ? 'normal' : lv());

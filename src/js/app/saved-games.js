@@ -1,3 +1,36 @@
+/*
+ * Everyone's name and character, kept on this phone for each room. They are shown at once the next time,
+ * while the newest ones are still on their way: nobody has to look like a stand-in in the meantime.
+ */
+const KnownPlayers = {
+  slot: room => 'gn-players-' + room,
+  load(room) {
+    try {
+      return JSON.parse(Saved.get(this.slot(room))) || {};
+    } catch (e) {
+      report(e);
+      return {};
+    }
+  },
+  keep(room, part) {
+    if (!room) return;
+    const all = JSON.stringify({ ...this.load(room), ...part });
+    if (all !== Saved.get(this.slot(room))) Saved.set(this.slot(room), all);
+  },
+  show(room) {
+    const { names: n, chars } = this.load(room);
+    if (n) names = { ...names, ...n };
+    if (chars && !window.charactersLoaded) window.chars = chars;
+    if (n || chars) render();
+  },
+  /* a game copies the characters when it opens, so it waits a moment for the real ones */
+  async ready() {
+    const end = Date.now() + (window.chars ? 1200 : 5000);
+    while (!window.charactersLoaded && Date.now() < end) await new Promise(done => setTimeout(done, 40));
+  },
+};
+window.KnownPlayers = KnownPlayers;
+
 /* The games on this phone and in the shared room */
 const store = {
   db: null,
@@ -51,8 +84,10 @@ const store = {
   pushLocal() {
     games = Object.entries(this.local.games).map(([id, d]) => ({ id, ...clone(d) }));
     if (this.local.meta && this.local.meta.names) names = { ...names, ...this.local.meta.names };
-    if (this.local.meta && this.local.meta.chars && !this.db) window.chars = this.local.meta.chars;
-    if (!this.db) window.charactersLoaded = 1;
+    if (!window.firebaseTools) {
+      if (this.local.meta && this.local.meta.chars) window.chars = this.local.meta.chars;
+      window.charactersLoaded = 1;
+    }
     render();
   },
   async start() {
@@ -212,6 +247,7 @@ const store = {
         }, 250);
       else if (ui.modal === 'who') closeModal();
       window.GN_ROOM = k;
+      KnownPlayers.show(k);
       db = await fbDb();
       if (!db) {
         toast('Couldn’t reach the game server. Check your connection and reload.');
@@ -219,6 +255,7 @@ const store = {
     }
     NET.tried = 1;
     if (!db) {
+      window.charactersLoaded = 1;
       shared = false;
       splashOff();
       renderChips();
@@ -273,6 +310,7 @@ const store = {
         window.accountOwners = (d && d.acct) || {};
         if (d && d.names) {
           names = { ...names, ...d.names };
+          KnownPlayers.keep(window.GN_ROOM, { names: d.names });
           if (d.reg && !PPL.reg) PPL.reg = d.reg;
           render();
         }
@@ -330,6 +368,7 @@ const store = {
         window.charactersLoaded = 1;
         const d = s.exists ? s.data() : null;
         if (d) {
+          KnownPlayers.keep(window.GN_ROOM, { chars: d });
           window.chars = d;
           CH.preload();
           render();
@@ -511,6 +550,7 @@ const store = {
     d = this.keepOwn(d, (window.chars || {})[p]);
     const all = { ...(window.chars || {}), [p]: d };
     window.chars = all;
+    KnownPlayers.keep(window.GN_ROOM, { chars: all });
     if (practice && this.db) {
       return this.putChar(this.db, p, d, 1).catch(() => {});
     }

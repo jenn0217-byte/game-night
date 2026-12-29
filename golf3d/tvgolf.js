@@ -95,7 +95,7 @@ body:has(.p2ttl,.n3ttl,.d3ttl) .gftitle{opacity:0!important;animation:none} /* o
   const GA = { ok: false, ld: null, glb: {}, mats: {}, hull: new WeakMap(), anim: [] };
   GA.load = T =>
     GA.ld ||
-    (GA.ld = Promise.all([import('./vendor/clue3d/GLTFLoader.js'), import('./vendor/clue3d/BufferGeometryUtils.js')])
+    (GA.ld = Promise.all([import('../c3d/vendor/clue3d/GLTFLoader.js'), import('../c3d/vendor/clue3d/BufferGeometryUtils.js')])
       .then(([GL, BU]) => {
         GA.T = T;
         GA.BU = BU;
@@ -176,6 +176,31 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     return (GA._ink = m);
   };
   // swap the exported plain materials for the toon ones and give every mesh its outline shell (smooth normals so it never cracks)
+  /* the shape alone, with corners in the same place made one: what mergeVertices(shape, 1e-4) gives, but each corner is looked at once */
+  GA.weld = geo => {
+    const from = geo.attributes.position,
+      index = geo.index,
+      seen = new Int32Array(from.count).fill(-1),
+      places = new Map(),
+      kept = [],
+      corners = new Array(index ? index.count : from.count),
+      snap = v => ~~(v * 1e4 + 0.5);
+    for (let i = 0; i < corners.length; i++) {
+      const v = index ? index.getX(i) : i;
+      if (seen[v] < 0) {
+        const place = `${snap(from.getX(v))},${snap(from.getY(v))},${snap(from.getZ(v))}`;
+        if (!places.has(place)) places.set(place, kept.push(v) - 1);
+        seen[v] = places.get(place);
+      }
+      corners[i] = seen[v];
+    }
+    const to = new from.constructor(new from.array.constructor(kept.length * 3), 3, from.normalized);
+    kept.forEach((v, i) => to.setXYZ(i, from.getX(v), from.getY(v), from.getZ(v)));
+    const g = new GA.T.BufferGeometry();
+    g.setAttribute('position', to);
+    g.setIndex(corners);
+    return g;
+  };
   GA.dress = (root, opt) => {
     const T = GA.T,
       ink = GA.inkM(),
@@ -194,10 +219,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (thin) return;
       let hg = GA.hull.get(o.geometry);
       if (!hg) {
-        const g = new T.BufferGeometry();
-        g.setAttribute('position', o.geometry.attributes.position);
-        g.setIndex(o.geometry.index);
-        hg = GA.BU.mergeVertices(g, 1e-4);
+        hg = GA.weld(o.geometry);
         hg.computeVertexNormals();
         GA.hull.set(o.geometry, hg);
       }
@@ -413,11 +435,11 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
   GA.load2 = T =>
     GA.ld2 ||
     (GA.ld2 = GA.load(T)
-      .then(() => import('./vendor/clue3d/GLTFLoader.js'))
+      .then(() => import('../c3d/vendor/clue3d/GLTFLoader.js'))
       .then(GL => {
         const ld = new GL.GLTFLoader();
         return Promise.all(
-          ['xmill', 'xprops', 'falls', 'resort'].map(k =>
+          ['falls', 'resort'].map(k =>
             ld.loadAsync('./art/golf/' + k + '.glb?v=7f').then(g => {
               GA.glb[k] = g.scene;
             }),
@@ -431,7 +453,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         console.warn('golfxmas', e);
         GA.xok = false;
       }));
-  GA.xm = h => GA.xok && h && h.course === 'xmas';
+  GA.xm = h => GA.xok && GA.glb.xmill && GA.glb.xprops && h && h.course === 'xmas';
   GA.pal = (h, map) =>
     (map ? !!h && h.course === 'xmas' : GA.xm(h))
       ? {
@@ -1038,10 +1060,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (thin || (opt && opt.soft)) return;
       let hg = GA.hull.get(o.geometry);
       if (!hg) {
-        const g = new T.BufferGeometry();
-        g.setAttribute('position', o.geometry.attributes.position);
-        g.setIndex(o.geometry.index);
-        hg = GA.BU.mergeVertices(g, 1e-4);
+        hg = GA.weld(o.geometry);
         hg.computeVertexNormals();
         GA.hull.set(o.geometry, hg);
       }
@@ -1698,16 +1717,20 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     stairs: [[7.0, -17.3], [7.0, -20.3], 2.08],
   };
   GA.dseg = (x, z, P) => {
-    let d = 1e9;
+    let least = 1e18;
     for (let i = 0; i + 1 < P.length; i++) {
-      const [a, b] = P[i],
-        [c, e] = P[i + 1],
-        dx = c - a,
-        dz = e - b,
-        t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1)));
-      d = Math.min(d, Math.hypot(x - a - dx * t, z - b - dz * t));
+      const p = P[i],
+        q = P[i + 1],
+        ax = x - p[0],
+        az = z - p[1],
+        dx = q[0] - p[0],
+        dz = q[1] - p[1],
+        t = Math.max(0, Math.min(1, (ax * dx + az * dz) / (dx * dx + dz * dz || 1))),
+        ex = ax - dx * t,
+        ez = az - dz * t;
+      least = Math.min(least, ex * ex + ez * ez);
     }
-    return d;
+    return Math.sqrt(least);
   };
   GA.FP = [
     [-12.0, -9.7, 2.1],
@@ -3639,17 +3662,26 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     (h.mill ? [{ x0: -h.mill.w / 2, x1: h.mill.w / 2, y0: h.mill.y - 0.2, y1: h.mill.y + 0.9 }] : []).concat(
       GA.CAVE[h.name] != null ? [{ x0: -2.2, x1: 2.2, y0: GA.CAVE[h.name] - 1.3, y1: GA.CAVE[h.name] + 1.3 }] : [],
     );
+  const GREEN = new WeakMap(); // a hole's rectangles, put together once: slotD runs hundreds of thousands of times
   GA.slotD = (s, h, x, z) => {
-    const c = Math.cos(s.rot),
-      n = Math.sin(s.rot),
-      dx = x - s.X,
+    if (s.turn !== s.rot) {
+      s.turn = s.rot;
+      s.cos = Math.cos(s.rot);
+      s.sin = Math.sin(s.rot);
+    }
+    let green = GREEN.get(h);
+    if (!green) GREEN.set(h, (green = h.felt.concat(GA.xtra(h))));
+    const dx = x - s.X,
       dz = z - s.Z,
-      lx = dx * c - dz * n,
-      ly = -(dx * n + dz * c);
-    let d = 1e9;
-    for (const r of h.felt.concat(GA.xtra(h)))
-      d = Math.min(d, Math.hypot(Math.max(r.x0 - lx, 0, lx - r.x1), Math.max(r.y0 - ly, 0, ly - r.y1)));
-    return d;
+      lx = dx * s.cos - dz * s.sin,
+      ly = -(dx * s.sin + dz * s.cos);
+    let least = 1e18;
+    for (const r of green) {
+      const ex = Math.max(r.x0 - lx, 0, lx - r.x1),
+        ey = Math.max(r.y0 - ly, 0, ly - r.y1);
+      least = Math.min(least, ex * ex + ey * ey);
+    }
+    return Math.sqrt(least);
   };
   GA.mkLay = key => {
     const lay = (() => {
@@ -3971,15 +4003,64 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     return { lay: GA.lay, L: GA.L, FP: GA.FP };
   };
   GA.L0 = GA.L;
-  GA.LAYS = { park: GA.mkLay('park'), xmas: GA.mkLay('xmas') };
+  GA.LAYS = {};
+  /* phones build a layout only when asked (save/restore what mkLay sets) */ GA.layLazy = k => {
+    let v = null;
+    Object.defineProperty(GA.LAYS, k, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        if (!v) {
+          const sv = [GA.lay, GA.L, GA.FP];
+          v = GA.mkLay(k);
+          GA.lay = sv[0];
+          GA.L = sv[1];
+          GA.FP = sv[2];
+        }
+        return v;
+      },
+      set(x) {
+        v = x;
+      },
+    });
+  };
+  ['park', 'xmas'].forEach(GA.layLazy);
+  let unl = null;
   GA.setLay = key => {
+    if (unl) unl();
     const o = GA.LAYS[key];
     GA._lk = key;
     GA.lay = o.lay;
     GA.L = o.L;
     GA.FP = o.FP;
   };
-  GA.setLay('park');
+  {
+    /* the park layout is built the first time golf asks for it, not while another game loads */ const KEY = [
+        'lay',
+        'L',
+        'FP',
+      ],
+      old = KEY.map(q => GA[q]),
+      put = (q, v) => Object.defineProperty(GA, q, { value: v, writable: true, configurable: true, enumerable: true });
+    GA._lk = 'park';
+    unl = () => {
+      unl = null;
+      KEY.forEach((q, i) => put(q, old[i]));
+    };
+    for (const q of KEY)
+      Object.defineProperty(GA, q, {
+        configurable: true,
+        enumerable: true,
+        get() {
+          GA.setLay('park');
+          return GA[q];
+        },
+        set(v) {
+          if (unl) unl();
+          GA[q] = v;
+        },
+      });
+  }
   GA.feltD = (x, z, hs) => {
     let d = 1e9;
     (hs || GA.HD[GA._lk]).forEach((h, i) => {
@@ -5925,7 +6006,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     GA.kitP = {};
     /* a themed kit loads only when its course is picked */ GA.kit = k =>
       GA.kitP[k] ||
-      (GA.kitP[k] = import('./vendor/clue3d/GLTFLoader.js').then(GL =>
+      (GA.kitP[k] = import('../c3d/vendor/clue3d/GLTFLoader.js').then(GL =>
         Promise.all([
           new GL.GLTFLoader()
             .loadAsync('./art/golf/' + k + '.glb?v=5f')
@@ -5936,12 +6017,24 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
           k === 'pirate' && GA.pwLoad ? GA.pwLoad() : 0,
         ]),
       ));
-    GA.kitNeed = k => (TK.includes(k) && !GA.kitP[k] ? GA.kit(k) : null);
+    const xmasKit = () =>
+      (GA.kitP.xmas = import('../c3d/vendor/clue3d/GLTFLoader.js').then(GL =>
+        Promise.all(
+          ['xmill', 'xprops'].map(k =>
+            new GL.GLTFLoader()
+              .loadAsync('./art/golf/' + k + '.glb?v=7f')
+              .then(g => {
+                GA.glb[k] = g.scene;
+              })
+              .catch(e => console.warn('golf kit', k, e)),
+          ),
+        ),
+      ));
+    GA.kitNeed = k => (GA.kitP[k] ? null : k === 'xmas' ? xmasKit() : TK.includes(k) ? GA.kit(k) : null);
     GA.load2 = T => GA.ld3 || (GA.ld3 = ld0(T));
   }
   // layouts of the 9 holes of each new course (same row layout as the park), the park layout put back as the current one
-  for (const k of TK) if (GA.HD[k]) GA.LAYS[k] = GA.mkLay(k);
-  GA.setLay('park');
+  for (const k of TK) if (GA.HD[k]) GA.layLazy(k);
   const kp = (k, name) => {
     const o = GA.glb[k] && GA.glb[k].getObjectByName('K_' + name);
     return o ? GA.dress(o.clone(true)) : new GA.T.Group();
@@ -13274,7 +13367,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     {
       GA.pwLoad = () =>
         GA.pwP ||
-        (GA.pwP = import('./vendor/clue3d/GLTFLoader.js')
+        (GA.pwP = import('../c3d/vendor/clue3d/GLTFLoader.js')
           .then(GL => new GL.GLTFLoader().loadAsync('./art/golf/pirate_world.glb?v=2f'))
           .then(g => {
             GA.glb.pworld = g.scene;

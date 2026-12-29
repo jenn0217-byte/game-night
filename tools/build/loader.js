@@ -23,6 +23,17 @@
     all.textContent = '';
   }
 
+  /* An update came in while this page was opening, so the rest of it can no longer be had. The new page is
+     already on the phone: open that, but never twice in a row. */
+  function openNewest() {
+    try {
+      const last = +sessionStorage.getItem('gn-reopened') || 0;
+      if (Date.now() - last < 20000) return;
+      sessionStorage.setItem('gn-reopened', Date.now());
+    } catch (e) { return console.warn('reopen', e) } // without a note of it this could go round forever
+    location.reload();
+  }
+
   /* needed before it arrived: read the page once more, waiting for it */
   function fetchNow() {
     window.__lzs.miss++;
@@ -36,6 +47,7 @@
 
   window.__lz = function (id, scope) {
     if (waiting[id] === undefined) { takeArrived(); if (waiting[id] === undefined) fetchNow() }
+    if (waiting[id] === undefined) { openNewest(); throw new Error('Later code ' + id + ' is not here') }
     return scope[id] = scope(waiting[id].split('\x02').join(''));
   };
 

@@ -57,7 +57,7 @@ function docOnce(db, path) {
 async function pplWatch() {
   for (const r of PPL.rooms) {
     if (r.k === window.GN_ROOM || PPL.sum[r.k]) continue;
-    const S = (PPL.sum[r.k] = { games: [], names: {}, chars: null, seat: r.seat });
+    const S = (PPL.sum[r.k] = { games: [], names: {}, chars: null, ...KnownPlayers.load(r.k), seat: r.seat });
     const db = await fbDb(r.k);
     if (!db) continue;
     db.collection('games').onSnapshot(
@@ -74,6 +74,7 @@ async function pplWatch() {
         const d = s.exists ? s.data() : null;
         if (d && d.names) {
           S.names = d.names;
+          KnownPlayers.keep(r.k, { names: d.names });
           S.acct = d.acct || {};
           if (d.invite) S.invite = d.invite;
           pplRender();
@@ -83,10 +84,10 @@ async function pplWatch() {
     );
     db.doc('meta/chars').onSnapshot(
       s => {
-        window.charactersLoaded = 1;
         const d = s.exists ? s.data() : null;
         if (d) {
           S.chars = d;
+          KnownPlayers.keep(r.k, { chars: d });
           pplRender();
         }
       },
@@ -110,7 +111,7 @@ function withRoom(k, fn) {
   try {
     names = { ...window.defaultNames, ...S.names };
     me = S.seat || me;
-    window.chars = S.chars || window.chars;
+    window.chars = S.chars || { [me]: keep.chars && keep.chars[keep.me] };
     return fn();
   } finally {
     names = keep.names;

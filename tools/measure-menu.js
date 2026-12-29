@@ -24,10 +24,18 @@ function styleRules(page) {
   return [...new Set(all)];
 }
 
+/* games to list on Home: my turn, theirs, and a finished one */
+const addGames = page => page.evaluate(() => {
+  const game = { type: 'ttt', status: 'active', winner: null, by: 'p1', createdAt: Date.now(), updatedAt: Date.now(), b: '.........', x: 'p1', turn: 'p1', series: { n: 1, w: { p1: 0, p2: 0 } } };
+  const add = (id, change) => window.firebase.firestore().doc(`gn/testroom1234/games/${id}`).set({ ...game, ...change });
+  return Promise.all([add('mine', {}), add('theirs', { turn: 'p2' }), add('over', { status: 'done', winner: 'p1' })]);
+});
+
 async function walkTheMenu(page, look) {
   const tap = async selector => { await page.locator(selector).last().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(900); await look() };
   const close = async () => { await page.evaluate(() => { const b = document.querySelector('#modal [data-act=close]'); if (b) b.click() }); await page.waitForTimeout(400) };
-  await page.waitForTimeout(2500); await look();
+  await look(); await page.waitForTimeout(2500); await look(); // first while the pictures of the characters are still being drawn
+  await addGames(page); await page.waitForTimeout(900); await look();
   for (const tab of ['new', 'stats', 'play']) await tap(`[data-act=tab][data-t=${tab}]:visible`);
   await tap('[data-act=tab][data-t=new]:visible');
   await tap('.t3:visible'); await close();
@@ -36,26 +44,48 @@ async function walkTheMenu(page, look) {
   await tap('[data-act=settings]:visible'); await close();
 }
 
+/* what a phone says before the app starts: alerts could be asked for; on a new phone nobody has played yet */
+const askable = () => { Object.defineProperty(window.Notification, 'permission', { get: () => 'default' }) };
+const newPhone = () => { if (window.top === window && location.protocol !== 'about:') localStorage.clear() };
+const VISITS = [
+  { before: [askable], walk: walkTheMenu },
+  { before: [askable, newPhone], walk: async (page, look) => { for (let i = 0; i < 3; i++) { await page.waitForTimeout(1200); await look() } } },
+];
+
+/* runs in the page: which of these rules' selectors find something, in the light, in the dark and with larger words */
+function findAll(selectors) {
+  const root = document.documentElement.classList, was = root.value, hits = selectors.map(() => false);
+  for (const kind of ['', 'dark', 'gnbig']) {
+    root.value = was; if (kind) root.add(kind);
+    selectors.forEach((s, i) => { try { if (!hits[i]) hits[i] = !!document.querySelector(s) } catch (e) { hits[i] = true } });
+  }
+  root.value = was; return hits;
+}
+
 async function measure() {
   const whole = await build({ split: false });
   const copy = path.join(os.tmpdir(), 'lavi-whole.html'); fs.writeFileSync(copy, whole);
-  const app = await start(), wanted = styleRules(whole), seen = new Set(), ran = new Set();
-  try {
+  const app = await start(), wanted = styleRules(whole), selectors = wanted.map(lookups), seen = new Set(), ran = new Set();
+  const visit = async ({ before, walk }) => {
     const page = await app.open({
       file: copy,
-      ready: async page => page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousScripts: false }),
+      ready: async page => {
+        for (const script of before) await page.addInitScript(script);
+        await page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousScripts: false });
+      },
     });
-    const selectors = wanted.map(lookups);
-    await walkTheMenu(page, async () => {
-      const found = await page.evaluate(list => list.map(s => { try { return !!document.querySelector(s) } catch (e) { return true } }), selectors);
-      found.forEach((hit, i) => { if (hit) seen.add(wanted[i]) });
+    await walk(page, async () => {
+      (await page.evaluate(findAll, selectors)).forEach((hit, i) => { if (hit) seen.add(wanted[i]) });
     });
     for (const script of await page.coverage.stopJSCoverage())
       for (const fn of script.functions || []) {
         const range = fn.ranges[0];
-        if (range.count) ran.add(script.source.slice(range.startOffset, range.endOffset));
+        if (!range.count) continue;
+        const text = script.source.slice(range.startOffset, range.endOffset);
+        ran.add(text).add(text.slice(text.indexOf('('))); // for a method the browser counts its name too, functionsIn does not
       }
-  } finally { await app.close(); fs.unlinkSync(copy) }
+  };
+  try { await Promise.all(VISITS.map(visit)) } finally { await app.close(); fs.unlinkSync(copy) }
   const js = new Set(), keep = new Set();
   for (const [, code] of whole.matchAll(/<script>([^]*?)<\/script>/g))
     for (const { text, print } of functionsIn(code)) if (text.length >= SMALLEST) (ran.has(text) ? keep : js).add(print);

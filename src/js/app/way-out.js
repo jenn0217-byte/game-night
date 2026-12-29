@@ -15,7 +15,7 @@
   document.body.appendChild(X);
   const ov = () => document.getElementById('g3d') || document.getElementById('gisl') || document.getElementById('tn3d');
   const inGame = () => {
-    return route && route.screen === 'game';
+    return route && route.screen === 'game' && !!cur();
   };
   const seen = e => {
     const r = e.getBoundingClientRect();
