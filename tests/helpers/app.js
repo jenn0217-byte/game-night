@@ -63,6 +63,8 @@ async function start() {
     page.setDefaultTimeout(20000);
     page.problems = []; // anything the page reports as broken
     page.on('pageerror', e => page.problems.push(e.message));
+    // a mistake in the code that the game caught by itself, as when a 3D picture stays black
+    page.on('console', m => /(Type|Reference)Error: (?!Failed to fetch|Load failed)/.test(m.text()) && page.problems.push(m.text()));
     await context.route(LOCAL_ONLY, route => {
       const address = route.request().url();
       if (address.includes('firebase-app-compat'))

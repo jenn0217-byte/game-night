@@ -120,6 +120,7 @@
               info.cut++;
               return false;
             },
+            intersectsSphere: ball => base.intersectsSphere(ball), // a whole player at once (src/three/fewer-switches.js)
           }
         : base;
     if (!SM.extraShadows) {
