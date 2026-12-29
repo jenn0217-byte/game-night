@@ -123,3 +123,71 @@ test('Mexican Train: the round goes on while a pass opens a train somebody can u
   await mtPass(game('5-6'), {});
   assert.equal(ended, true);
 });
+
+test('Bowling: known games, and random ones counted a second way', () => {
+  const { bowlScore } = rules('bowling/score.js', ['bowlScore']);
+  const total = (rolls, frames = 10) => bowlScore(rolls, frames).tot;
+  // the plain way: ten pins in a frame earn the next one or two rolls as well
+  const count = (rolls, frames) => {
+    let sum = 0,
+      at = 0;
+    for (let f = 0; f < frames; f++) {
+      const [a, b, c = 0] = rolls.slice(at);
+      sum += a + b + (a === 10 || a + b === 10 ? c : 0);
+      at += a === 10 ? 1 : 2;
+    }
+    return sum;
+  };
+  assert.equal(total(Array(12).fill(10)), 300);
+  assert.equal(total(Array(21).fill(5)), 150);
+  assert.equal(total([...Array(18).fill(0), 10, 0, 10]), 20);
+  for (let game = 0; game < 2000; game++) {
+    const rolls = [],
+      frames = 1 + (game % 10),
+      hit = pins => (Math.random() < 0.4 ? pins : Math.floor(Math.random() * (pins + 1)));
+    for (let f = 0; f < frames; f++) {
+      const a = hit(10);
+      rolls.push(a);
+      if (f < frames - 1) {
+        if (a < 10) rolls.push(hit(10 - a));
+        continue;
+      }
+      const b = hit(a === 10 ? 10 : 10 - a);
+      rolls.push(b);
+      if (a === 10 || a + b === 10) rolls.push(hit(a === 10 && b < 10 ? 10 - b : 10));
+    }
+    assert.equal(total(rolls, frames), count(rolls, frames), rolls.join(' '));
+  }
+});
+
+test('Mancala: no seed is lost, a lap skips the other store, the last seeds go to their owner', () => {
+  const { mcSow } = rules('mancala/game.js', ['mcSow']);
+  for (let game = 0; game < 500; game++) {
+    let b = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0],
+      who = 'p1',
+      over = false;
+    for (let move = 0; move < 500 && !over; move++) {
+      const pits = [0, 1, 2, 3, 4, 5].map(i => i + (who === 'p1' ? 0 : 7)).filter(i => b[i]);
+      assert.ok(pits.length, 'the player on turn always has a move');
+      const r = mcSow(b, pits[Math.floor(Math.random() * pits.length)], who);
+      assert.equal(
+        r.b.reduce((x, y) => x + y),
+        48,
+      );
+      b = r.b;
+      over = r.done;
+      if (!r.extra) who = who === 'p1' ? 'p2' : 'p1';
+    }
+    assert.ok(over);
+    assert.equal(b[6] + b[13], 48);
+  }
+  const lap = mcSow([0, 1, 0, 0, 0, 8, 0, 1, 1, 1, 1, 1, 1, 0], 5, 'p1');
+  assert.equal(lap.b[13], 0);
+});
+
+test('Word Duel: a letter is marked only as often as the word has it', () => {
+  const { wFeedback } = rules('word-duel/game.js', ['wFeedback']);
+  assert.equal(wFeedback('LLAMA', 'HELLO').join(''), 'ppaaa');
+  assert.equal(wFeedback('ALLEY', 'HELLO').join(''), 'apcpa');
+  assert.equal(wFeedback('HELLO', 'HELLO').join(''), 'ccccc');
+});
