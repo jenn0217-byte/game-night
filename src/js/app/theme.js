@@ -107,12 +107,18 @@
   const LOOK = new Set(
     (
       'brand fonts dark-mode home home-grid home-sections home-and-shop game-tiles game-bar character-maker home-menu-and-results ' +
-      'start-sheet captions kart-wheel console-home menus shop-wear'
+      'start-sheet captions kart-wheel console-home menus shop-wear ' +
+      'settings sent-games menu-motion dark-colours home-small-icons'
     )
       .split(' ')
       .map(name => name + '.css'),
   );
-  const mine = sheet => !!sheet.ownerNode && LOOK.has(sheet.ownerNode.dataset.css);
+  function mine(sheet) {
+    const node = sheet.ownerNode;
+    if (!node) return false;
+    if (node.dataset.css) return LOOK.has(node.dataset.css);
+    return !node.id && node.textContent.includes('#chx.m3'); // the character maker brings its own
+  }
   /* Every pink is changed in the rule it stands in, so dark mode, larger text and small screens still win
      over the light rules just as they do in pink. pinks = rule -> its own values, to change or put back. */
   const pinks = new Map(),
@@ -121,9 +127,14 @@
     for (const rule of rules) {
       if (rule.cssRules) collect(rule.cssRules);
       if (!rule.style) continue;
-      const own = [];
-      for (const name of rule.style) {
+      const own = [],
+        names = new Set(rule.style);
+      // with a var() inside, only the short form ("background") has the value
+      for (const short of ['background', 'border'])
+        if ([...names].some(name => name.startsWith(short) && !rule.style.getPropertyValue(name))) names.add(short);
+      for (const name of names) {
         const value = rule.style.getPropertyValue(name);
+        if (/^--p[12]/.test(name)) continue; // the players' own colours
         if (value && /#|rgb/i.test(value) && T.color(value, 'blue') !== value)
           own.push([name, value, rule.style.getPropertyPriority(name)]);
       }
