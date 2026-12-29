@@ -116,7 +116,19 @@ html.hu1on body {
   padding: 8px 4px;
 }
 .hu1 .hxmini .hudk {
+  height: 76px;
   cursor: pointer;
+}
+.hu1 .hxmini .hudk .oval {
+  width: 38px;
+  height: 32px;
+  margin-top: 4px;
+}
+.hu1 .hxmini .hudk .oval i {
+  font-size: 20px;
+}
+.hu1 .hxmini .hudk .face b {
+  margin-top: 2px;
 }
 .hu1nm {
   font-size: 44px !important;

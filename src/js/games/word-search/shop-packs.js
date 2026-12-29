@@ -102,7 +102,7 @@
           ],
           bw_japan: [
             'Japan',
-            'TOKYO SUSHI RAMEN KIMONO TEMPLE BLOSSOM ORIGAMI LANTERN NOODLES FUJI KOI BULLET TRAIN PANDA BENTO',
+            'TOKYO SUSHI RAMEN KIMONO TEMPLE BLOSSOM ORIGAMI LANTERN NOODLES FUJI KOI BULLET TRAIN MATCHA BENTO',
           ],
           bw_mexico: [
             'Mexico',
