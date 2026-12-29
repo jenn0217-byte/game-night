@@ -252,4 +252,21 @@ html.ingame.tall-game body {
   html body #view > .arcsc:has(> .rkfit) > .thud {
     display: none;
   }
+  /* Gin Rummy: what the hand is worth stands above the cards, not behind them */
+  html body #view > .grsc .grdw {
+    top: 112px;
+  }
+  /* Home: smaller pictures, so Play stands above the tabs */
+  html body #view .hc-row {
+    padding-bottom: 12px;
+  }
+  html body #view .hc-big {
+    width: 76px;
+  }
+  html body #view .hc-all {
+    font-size: 0.8rem;
+    & span {
+      font-size: 1.6rem;
+    }
+  }
 }

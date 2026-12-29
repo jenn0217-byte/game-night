@@ -343,3 +343,25 @@ test('Arrow Dance and Rhythm Rock held sideways: the whole Play button shows', a
     await page.context().close();
   }
 });
+
+test('held sideways: the points of a Gin Rummy hand stand above the cards', async () => {
+  const page = await playing(SIDEWAYS, 'gin');
+  const [points, hand] = await page.evaluate(() => [
+    document.querySelector('.grdw').getBoundingClientRect().bottom,
+    document.querySelector('.grhand').getBoundingClientRect().top,
+  ]);
+  assert.ok(points <= hand, `the points end at ${points}, the cards start at ${hand}`);
+  await page.context().close();
+});
+
+test('held sideways: Play on Home stands above the tabs', async () => {
+  const page = await apps[0].open({ viewport: SIDEWAYS });
+  await page.waitForSelector('.hc-bar button');
+  await page.waitForTimeout(600);
+  const [play, tabs] = await page.evaluate(() => [
+    document.querySelector('.hc-bar button:last-child').getBoundingClientRect().bottom,
+    document.querySelector('.tabbar').getBoundingClientRect().top,
+  ]);
+  assert.ok(play <= tabs, `Play ends at ${play}, the tabs start at ${tabs}`);
+  await page.context().close();
+});
