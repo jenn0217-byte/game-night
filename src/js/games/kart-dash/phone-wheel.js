@@ -32,8 +32,8 @@
     newGrip = '',
     newGripAt = 0;
 
-  function gripOf([x, y]) {
-    if (Math.hypot(x, y) < 0.35) return ''; // nearly flat: gravity does not say
+  function gripOf([x, y], least = 0.35) {
+    if (Math.hypot(x, y) < least) return ''; // nearly flat: gravity does not say
     if (Math.abs(x) > Math.abs(y) * 1.15) return x > 0 ? 'L' : 'R';
     if (Math.abs(y) > Math.abs(x) * 1.15) return y > 0 ? 'P' : 'D';
     return '';
@@ -63,19 +63,21 @@
   }
 
   function readGrip(now) {
-    const seen = gripOf(up);
-    if (!wheel.grip) {
-      if (seen) wheel.grip = seen;
-      return;
-    }
-    if (!seen || seen === wheel.grip || Math.abs(angleFrom(wheel.grip)) < 65) {
+    // picked up nearly flat, gravity does not say yet how it is held: go by the screen
+    // (in the countdown it is held still, so less is enough)
+    const seen = gripOf(up, now < followUntil ? 0.2 : 0.35),
+      mine = wheel.grip || gripOfScreen();
+    if (seen && seen === mine) wheel.grip = seen;
+    // a phone nearly level with one side pushed down looks turned as well: that is a turn of the wheel
+    const unsure = sideways(mine) && !sideways(seen) && Math.hypot(up[0], up[1]) < 0.6;
+    if (!seen || seen === mine || unsure || Math.abs(angleFrom(mine)) < 65) {
       newGrip = '';
       return;
     }
     if (seen !== newGrip) {
       newGrip = seen;
       newGripAt = now;
-    } else if (now - newGripAt > patience(wheel.grip, seen, now)) {
+    } else if (now - newGripAt > patience(mine, seen, now)) {
       wheel.grip = seen;
       wheel.straight = 0;
       newGrip = '';
