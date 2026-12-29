@@ -4979,6 +4979,26 @@ html.tv3d body .sxp .hd .sxcard b {
   html.tv3d.land:not(.big) #gm .bxvsbar > :not(.me, .foe) {
     font-size: 16px;
   }
+  /* all three punches stay inside their button, also when the last one takes two lines */
+  html.tv3d.land:not(.big) #gm .bxpad .bxglove {
+    max-height: 24px;
+  }
+  html.tv3d.land:not(.big) #gm .bxpad span {
+    line-height: 1.12;
+  }
+  /* Sled Race: the words of the present button end above its round foot */
+  html.tv3d.land:not(.big) #gm .sledpad .sled-item i {
+    width: 48px;
+    height: 48px;
+  }
+  html.tv3d.land:not(.big) #gm .sledpad .sled-item b {
+    font-size: 17px;
+    line-height: 1.1;
+  }
+  html.tv3d.land:not(.big) #gm .sledpad .sled-item small {
+    font-size: 15px;
+    line-height: 1.1;
+  }
   /* Scribble Party: the longest thing to draw still leaves room for I'm done */
   html.tv3d.land:not(.big) #gm .dwph .ypt {
     padding: 6px 10px;
