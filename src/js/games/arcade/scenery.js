@@ -429,36 +429,74 @@
     s = s || 1;
     c.drawImage(v, x - (v._w * s) / 2, y - (v._h * s) / 2, v._w * s, v._h * s);
   };
+  // a pine tree in three layers, light from the left
+  const pine = (g, x, foot, tall, light, dark) => {
+    for (let k = 0; k < 3; k++) {
+      const wide = tall * (0.36 - k * 0.075),
+        low = foot - tall * k * 0.25,
+        tip = low - tall * 0.5;
+      poly(g, dark, x - wide, low, x, tip, x + wide, low);
+      poly(g, light, x - wide, low, x, tip, x + wide * 0.12, low);
+    }
+  };
   const ridge = () =>
     spr('ridge', 100, 64, g => {
-      const m = (x, y, w, a, b) => {
-        poly(g, a, x - w, 64, x, y, x + w, 64);
-        poly(g, b, x, y, x + w, 64, x + w * 0.25, 64);
+      const m = (x, y, w, light, lightLow, shade, shadeLow) => {
+        const at = (u, v) => [x + w * u, y + (64 - y) * v];
+        poly(g, lg(g, 0, y, 0, 64, light, lightLow), ...at(-1, 1), x, y, ...at(1, 1));
         poly(
           g,
-          '#fff',
+          lg(g, 0, y, 0, 64, shade, shadeLow),
           x,
           y,
-          x - w * 0.26,
-          y + (64 - y) * 0.26,
-          x - w * 0.1,
-          y + (64 - y) * 0.2,
-          x + w * 0.02,
-          y + (64 - y) * 0.3,
-          x + w * 0.13,
-          y + (64 - y) * 0.2,
-          x + w * 0.26,
-          y + (64 - y) * 0.26,
+          ...at(1, 1),
+          ...at(0.18, 1),
+          ...at(0.1, 0.62),
+          ...at(0.2, 0.4),
+        );
+        // ridges running down both sides
+        poly(g, 'rgba(255,255,255,.16)', ...at(-0.3, 0.42), ...at(-0.36, 0.72), ...at(-0.62, 1), ...at(-0.72, 0.84));
+        poly(
+          g,
+          'rgba(40,70,140,.12)',
+          ...at(-0.16, 0.36),
+          ...at(-0.1, 0.7),
+          ...at(-0.3, 1),
+          ...at(-0.08, 1),
+          ...at(0.02, 0.6),
+        );
+        poly(g, 'rgba(255,255,255,.12)', ...at(0.34, 0.4), ...at(0.4, 0.74), ...at(0.66, 1), ...at(0.52, 0.66));
+        // the snow on top, in the light and in the shade
+        const snow = [
+          [-0.29, 0.29],
+          [-0.2, 0.25],
+          [-0.13, 0.33],
+          [-0.05, 0.24],
+          [0.03, 0.35],
+        ];
+        poly(g, '#fff', x, y, ...snow.flatMap(p => at(...p)), ...at(0.1, 0.18));
+        poly(
+          g,
+          '#D3E0F8',
+          x,
+          y,
+          ...at(0.1, 0.18),
+          ...at(0.03, 0.35),
+          ...at(0.13, 0.25),
+          ...at(0.2, 0.32),
+          ...at(0.29, 0.29),
         );
       };
-      m(20, 12, 34, '#9DB8E8', '#86A3DA');
-      m(78, 4, 40, '#A9C2EE', '#8FABE0');
-      m(50, 24, 30, '#8CC0D8', '#76AECB');
-      for (let i = 0; i < 16; i++) {
-        const x = i * 6.8,
-          y = 58 - ((i * 7) % 5);
-        poly(g, i % 2 ? '#5FB58A' : '#6CC296', x - 4.4, 66, x, y - 10, x + 4.4, 66);
-      }
+      m(20, 12, 34, '#A8C2F0', '#BFD8F4', '#7F9CD6', '#A6C4EC');
+      m(78, 4, 40, '#B2C9F3', '#C6DDF6', '#86A2DC', '#ACC8EE');
+      m(50, 24, 30, '#96C9E0', '#B4E0E6', '#6DA6C8', '#98CCDC');
+      // thin haze at their feet
+      g.fillStyle = lg(g, 0, 40, 0, 60, 'rgba(224,246,255,0)', 'rgba(224,246,255,.6)');
+      g.globalCompositeOperation = 'source-atop';
+      g.fillRect(0, 38, 100, 26);
+      g.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 17; i++) pine(g, i * 6.5 - 2, 66 - ((i * 7) % 4), 13 + ((i * 5) % 6), '#8FD3B0', '#6DBB97');
+      for (let i = 0; i < 14; i++) pine(g, i * 7.6 + 1.5, 68 - ((i * 5) % 3), 10 + ((i * 3) % 5), '#62BE8A', '#469E70');
     });
   const isle = n =>
     spr('isle' + n, 44, 46, g => {

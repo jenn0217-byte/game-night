@@ -152,6 +152,65 @@ function rr(c, x, y, w, h, r) {
   c.closePath();
 }
 
+/*
+ * What makes a painted field look like a real lawn: soft lighter and darker patches, places worn thin by
+ * running, and light from one side. Painted small and stretched over the field, so it costs next to nothing.
+ * worn = [across, down, wide, high, how much], all parts of the field (0 to 1).
+ */
+function lawnLight(g, x, y, wide, high, worn) {
+  const W = 320,
+    H = Math.max(40, Math.round((W * high) / wide)),
+    small = document.createElement('canvas');
+  small.width = W;
+  small.height = H;
+  const c = small.getContext('2d');
+  let seed = 4711;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const patch = (px, py, rx, ry, color, strength) => {
+    c.save();
+    c.translate(px, py);
+    c.rotate(r() * 0.8 - 0.4);
+    c.scale(rx, ry);
+    const soft = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    soft.addColorStop(0, `rgba(${color},${strength})`);
+    soft.addColorStop(1, `rgba(${color},0)`);
+    c.fillStyle = soft;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  };
+  for (let i = 0; i < 90; i++)
+    patch(
+      r() * W,
+      r() * H,
+      14 + r() * 42,
+      9 + r() * 22,
+      ['206,232,96', '10,66,44', '150,214,92', '4,54,30'][i % 4],
+      (i % 2 ? 0.045 : 0.07) + r() * 0.07,
+    );
+  for (const [u, v, rx, ry, much] of worn || [])
+    for (let i = 0; i < 26; i++)
+      patch(
+        (u + (r() - 0.5) * rx * 1.5) * W,
+        (v + (r() - 0.5) * ry * 1.5) * H,
+        4 + r() * 16,
+        3 + r() * 9,
+        i % 3 ? '196,188,96' : '168,146,84',
+        much * (0.4 + r() * 0.6),
+      );
+  const sun = c.createLinearGradient(0, 0, W, H);
+  sun.addColorStop(0, 'rgba(255,244,170,.17)');
+  sun.addColorStop(0.45, 'rgba(255,244,170,0)');
+  sun.addColorStop(0.6, 'rgba(0,38,52,0)');
+  sun.addColorStop(1, 'rgba(0,38,52,.20)');
+  c.fillStyle = sun;
+  c.fillRect(0, 0, W, H);
+  g.save();
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(small, x, y, wide, high);
+  g.restore();
+}
+
 // the floodlights
 function floodlights(c, H) {
   /* floodlights */
@@ -631,6 +690,41 @@ function fkStatic(c, H, rnd) {
   g.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = g;
   c.fillRect(0, top, 100, H - top);
+  // light over the pitch, and the worn places in front of the goal and round the ball
+  if (TH === 0)
+    lawnLight(c, 0, top, 100, H - top, [
+      [0.5, 0.1, 0.24, 0.05, 0.16],
+      [0.5, 0.74, 0.12, 0.07, 0.13],
+    ]);
+  // the rooftop court shines under its lamps; the beach is sunny on one side
+  const pool = (x, y, wide, high, color) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(wide, high);
+    const soft = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    soft.addColorStop(0, color);
+    soft.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = soft;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  };
+  if (TH) {
+    c.save();
+    c.beginPath();
+    c.rect(0, top, 100, H - top);
+    c.clip();
+    const low = H - top;
+    if (TH === 2) {
+      pool(24, top + low * 0.3, 40, low * 0.24, 'rgba(176,196,255,.34)');
+      pool(78, top + low * 0.26, 38, low * 0.2, 'rgba(255,214,240,.26)');
+      pool(52, top + low * 0.76, 56, low * 0.3, 'rgba(150,176,255,.26)');
+    } else {
+      pool(20, top + low * 0.4, 60, low * 0.42, 'rgba(255,250,214,.5)');
+      pool(92, top + low * 0.86, 46, low * 0.4, 'rgba(168,108,40,.26)');
+      pool(50, top + low * 0.76, 12, low * 0.05, 'rgba(150,96,36,.3)');
+    }
+    c.restore();
+  }
   /* lines: goal line, six-yard box, 18-yard box, penalty arc */
   c.strokeStyle = 'rgba(255,255,255,.85)';
   c.lineWidth = 0.45;

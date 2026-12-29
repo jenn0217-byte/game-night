@@ -99,24 +99,93 @@
     v.width = 240;
     v.height = 110;
     const g = v.getContext('2d');
-    g.fillStyle = '#fff';
-    for (const [x, y, r] of [
-      [60, 72, 32],
-      [104, 52, 42],
-      [150, 58, 36],
-      [186, 76, 26],
-      [120, 80, 30],
-    ]) {
+    const puffs = [
+      [60, 72, 30],
+      [104, 50, 40],
+      [150, 58, 35],
+      [186, 76, 25],
+      [120, 80, 28],
+    ];
+    // every puff is a soft ball: bright where the sun is, a little blue below
+    for (const [x, y, r] of puffs) {
+      const soft = g.createRadialGradient(x - r * 0.3, y - r * 0.45, r * 0.1, x, y, r);
+      soft.addColorStop(0, '#fff');
+      soft.addColorStop(0.62, '#FBFDFF');
+      soft.addColorStop(1, '#DCE9FA');
+      g.fillStyle = soft;
       g.beginPath();
       g.arc(x, y, r, 0, 7);
       g.fill();
     }
     g.globalCompositeOperation = 'source-atop';
-    const q = g.createLinearGradient(0, 20, 0, 108);
+    const q = g.createLinearGradient(0, 34, 0, 108);
     q.addColorStop(0, 'rgba(255,255,255,0)');
-    q.addColorStop(1, 'rgba(120,150,220,.38)');
+    q.addColorStop(1, 'rgba(116,150,224,.5)');
     g.fillStyle = q;
     g.fillRect(0, 0, 240, 110);
+    return v;
+  };
+  // the hill you start from: two soft hills with mown light, tufts and flowers, painted once
+  let hillPicture = null;
+  const hill = () => {
+    if (hillPicture) return hillPicture;
+    const v = (hillPicture = document.createElement('canvas'));
+    v.width = 1000;
+    v.height = 440;
+    const g = v.getContext('2d');
+    g.scale(10, 10);
+    let seed = 77;
+    const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const bump = (x, y, wide, high, light, deep) => {
+      const q = g.createRadialGradient(x - wide * 0.25, y - high, 2, x, y - high * 0.2, wide * 1.05);
+      q.addColorStop(0, light);
+      q.addColorStop(1, deep);
+      g.save();
+      g.beginPath();
+      g.ellipse(x, y, wide, high, 0, 0, 7);
+      g.fillStyle = q;
+      g.fill();
+      g.clip();
+      g.strokeStyle = 'rgba(240,255,190,.55)';
+      g.lineWidth = 0.9;
+      g.beginPath();
+      g.ellipse(x, y + 0.4, wide, high, 0, 0, 7);
+      g.stroke();
+      g.lineWidth = 0.22;
+      g.lineCap = 'round';
+      for (let i = 0; i < 150; i++) {
+        const a = r() * 100,
+          b = y - high + 2 + r() * 30,
+          tall = 0.8 + r() * 1.1;
+        g.strokeStyle = i % 2 ? 'rgba(38,120,62,.3)' : 'rgba(226,255,170,.42)';
+        g.beginPath();
+        g.moveTo(a, b);
+        g.lineTo(a + (r() - 0.5) * 0.8, b - tall);
+        g.stroke();
+      }
+      g.restore();
+    };
+    bump(22, 38, 62, 36, '#C4F0A0', '#7CC96A');
+    bump(84, 42, 66, 36, '#A6E286', '#58B45A');
+    const petals = ['#FF8FBE', '#FFFFFF', '#FFD25E'];
+    for (let n = 0; n < 15; n++) {
+      const x = (n * 29 + 7) % 100,
+        y = 15.5 + ((n * 13) % 15);
+      g.fillStyle = 'rgba(24,92,50,.22)';
+      g.beginPath();
+      g.ellipse(x + 0.2, y + 1.1, 1.3, 0.5, 0, 0, 7);
+      g.fill();
+      g.fillStyle = petals[n % 3];
+      for (let k = 0; k < 5; k++) {
+        g.beginPath();
+        g.arc(x + Math.cos(k * 1.257) * 0.72, y + Math.sin(k * 1.257) * 0.72, 0.56, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = n % 3 === 2 ? '#fff' : '#FFC93C';
+      g.beginPath();
+      g.arc(x, y, 0.46, 0, 7);
+      g.fill();
+    }
     return v;
   };
   const wrapY = (y, m) => ((y % m) + m) % m;
@@ -204,23 +273,7 @@
     /* the hill you start from */
     const gy = H * 0.86 + h * 0.8;
     if (gy < H + 30) {
-      c.fillStyle = '#A9E08C';
-      c.beginPath();
-      c.ellipse(22, gy + 34, 62, 36, 0, 0, 7);
-      c.fill();
-      c.fillStyle = '#86CE6C';
-      c.beginPath();
-      c.ellipse(84, gy + 38, 66, 36, 0, 0, 7);
-      c.fill();
-      const F = ['#FF8FBE', '#FFFFFF', '#FFD25E'];
-      for (let n = 0; n < 13; n++) {
-        const x = (n * 29 + 7) % 100,
-          y = gy + 12 + ((n * 13) % 14);
-        c.fillStyle = F[n % 3];
-        c.beginPath();
-        c.arc(x, y, 0.95, 0, 7);
-        c.fill();
-      }
+      c.drawImage(hill(), 0, gy - 4, 100, 44);
     }
   };
   const P = ARC.hopper;

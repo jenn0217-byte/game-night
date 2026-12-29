@@ -355,11 +355,14 @@ html .dmrow .dmnm small {
   flex: 1;
   margin: 1.6vh 2.2vw 1vh;
   border-radius: 3vh;
-  background: radial-gradient(ellipse at 40% 45%, #2f8a57 0%, #1f6b42 55%, #17553a 100%);
+  background:
+    radial-gradient(ellipse 60% 56% at 44% 32%, rgba(206, 255, 196, 0.26), transparent 72%),
+    radial-gradient(ellipse at 44% 42%, #2f9a5f 0%, #1f7547 55%, #125536 100%);
   box-shadow:
     inset 0 0 0 0.6vh #6b3f1e,
     inset 0 0 0 1.2vh #8a5428,
-    inset 0 1.8vh 4vh rgba(0, 0, 0, 0.35),
+    inset 0 3vh 3vh -1vh rgba(0, 24, 10, 0.55),
+    inset 0 0 9vh rgba(0, 34, 16, 0.4),
     0 1vh 3vh rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
@@ -368,7 +371,9 @@ html .dmrow .dmnm small {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: repeating-linear-gradient(35deg, rgba(255, 255, 255, 0.018) 0 3px, transparent 3px 7px);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgba(0, 30, 12, 0.06) 0 2px, transparent 2px 5px);
   pointer-events: none;
 }
 .dmwire {
@@ -476,8 +481,12 @@ html .dmrow .dmnm small {
   height: calc(var(--th) * 0.5);
   transform: translateY(-50%);
   border-radius: 99px;
-  background: var(--c);
-  opacity: 0.28;
+  /* a groove pressed into the felt, in the player's colour */
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 55%, rgba(255, 255, 255, 0.16)), var(--c);
+  box-shadow:
+    inset 0 0.5vh 0.7vh rgba(0, 0, 0, 0.6),
+    0 0.25vh 0 rgba(255, 255, 255, 0.45);
+  opacity: 0.36;
 }
 .dmrow svg.dmtrain {
   position: relative;

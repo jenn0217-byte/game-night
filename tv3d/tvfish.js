@@ -51,12 +51,19 @@
       width: 1300px;
       height: 1000px;
       border-radius: 60px;
-      background: radial-gradient(ellipse at 50% 42%, #2fa866, #1b7a45 60%, #125a33);
-      border: 14px solid #5a3418;
+      background:
+        radial-gradient(ellipse 58% 50% at 45% 34%, rgba(206, 255, 196, 0.3), transparent 72%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 2px, transparent 2px 5px),
+        repeating-linear-gradient(-45deg, rgba(0, 30, 12, 0.06) 0 2px, transparent 2px 5px),
+        radial-gradient(ellipse at 46% 40%, #2fa866, #1b7a45 58%, #0f5230);
+      border: 14px solid #6b4122;
       box-shadow:
-        inset 0 0 60px rgba(0, 0, 0, 0.45),
+        inset 0 20px 26px -8px rgba(0, 24, 10, 0.55),
+        inset 0 0 90px rgba(0, 34, 16, 0.42),
+        inset 0 0 0 3px rgba(20, 8, 0, 0.35),
+        0 -3px 0 #a8703f,
         0 12px 0 #3a2010,
-        0 26px 40px rgba(0, 0, 0, 0.45);
+        0 30px 44px rgba(20, 8, 0, 0.5);
       box-sizing: border-box;
     }
     .gqc {

@@ -358,8 +358,12 @@ addStyles(
     `
         .hgtv {
           background:
-            radial-gradient(50% 40% at 22% 24%, rgba(255, 255, 255, 0.1), transparent 70%),
-            radial-gradient(40% 36% at 66% 74%, rgba(255, 255, 255, 0.07), transparent 70%), linear-gradient(#34695a, #28503f) !important;
+            radial-gradient(46% 12% at 20% 21%, rgba(255, 255, 255, 0.1), transparent 72%),
+            radial-gradient(38% 9% at 34% 52%, rgba(255, 255, 255, 0.07), transparent 72%),
+            radial-gradient(44% 11% at 64% 68%, rgba(255, 255, 255, 0.08), transparent 72%),
+            radial-gradient(30% 8% at 60% 12%, rgba(255, 255, 255, 0.07), transparent 72%),
+            repeating-linear-gradient(98deg, rgba(255, 255, 255, 0.014) 0 5px, transparent 5px 17px, rgba(0, 20, 12, 0.03) 17px 24px),
+            radial-gradient(ellipse 74% 78% at 40% 36%, #3f7a68, #2f5f50 58%, #214538) !important;
         }
         .hgtv::before {
           display: none !important;

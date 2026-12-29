@@ -812,6 +812,98 @@ html.ph:root body .skpad .hdsign u {
   height: 30px;
 }
 `);
+/*
+ * Makes a repeated ground picture look like one big lawn (or one big dirt field): soft lighter, warmer places
+ * and darker, cooler ones that never repeat with the picture, and fine blades close to the camera.
+ * One small picture is laid over the ground twice, so it costs two look-ups and nothing else.
+ */
+function groundPicture(T) {
+  const size = 256,
+    c = document.createElement('canvas'),
+    g = c.getContext('2d');
+  c.width = c.height = size;
+  let seed = 9176;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, size, size);
+  // red = the big soft places
+  for (let i = 0; i < 70; i++) {
+    const x = r() * size,
+      y = r() * size,
+      wide = 16 + r() * 38,
+      light = i % 2;
+    for (const dx of [-size, 0, size])
+      for (const dy of [-size, 0, size]) {
+        const soft = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, wide);
+        soft.addColorStop(0, light ? 'rgba(255,128,128,.2)' : 'rgba(0,128,128,.2)');
+        soft.addColorStop(1, light ? 'rgba(255,128,128,0)' : 'rgba(0,128,128,0)');
+        g.fillStyle = soft;
+        g.fillRect(x + dx - wide, y + dy - wide, wide * 2, wide * 2);
+      }
+  }
+  // green = the blades
+  const places = g.getImageData(0, 0, size, size);
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 2400; i++) {
+    const x = r() * size,
+      y = r() * size,
+      tall = 5 + r() * 10,
+      v = (90 + r() * 80) | 0;
+    g.strokeStyle = `rgb(${v},${v},${v})`;
+    g.lineWidth = 1 + r() * 1.3;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + (r() - 0.5) * 7, y - tall);
+    g.stroke();
+  }
+  const blades = g.getImageData(0, 0, size, size);
+  for (let i = 0; i < blades.data.length; i += 4) blades.data[i] = places.data[i];
+  g.putImageData(blades, 0, 0);
+  const picture = new T.CanvasTexture(c);
+  picture.wrapS = picture.wrapT = T.RepeatWrapping;
+  picture.anisotropy = 8;
+  return picture;
+}
+// metres = how wide the soft places repeat, blades = how strong the fine blades are (0 for dirt)
+function groundLight(T, picture, material, metres, blades) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = function (shader, renderer) {
+    before?.call(this, shader, renderer);
+    Object.assign(shader.uniforms, {
+      groundPicture: { value: picture },
+      groundWide: { value: 1 / metres },
+      groundBlades: { value: blades },
+    });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 groundAt;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\ngroundAt = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 groundAt; uniform sampler2D groundPicture; uniform float groundWide; uniform float groundBlades;',
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        {
+          float place = texture2D(groundPicture, groundAt.xz * groundWide).r;
+          float blade = texture2D(groundPicture, groundAt.xz * 0.55).g;
+          diffuseColor.rgb *= mix(vec3(0.66, 0.78, 0.8), vec3(1.34, 1.2, 0.98), smoothstep(0.2, 0.8, place));
+          diffuseColor.rgb *= 1.0 + (blade - 0.5) * groundBlades;
+        }`,
+      );
+  };
+  const key = material.customProgramCacheKey;
+  material.customProgramCacheKey = function () {
+    return `${key.call(this)}ground`;
+  };
+  material.needsUpdate = true;
+}
+
 // real little fans instead of coloured dots
 function littleFans(crowd) {
   if (window.finishLook) {
@@ -1071,6 +1163,10 @@ async function build(el, T) {
   inner.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
   inner.position.set(0, 0.02, -19.4);
   scene.add(inner);
+  const light = groundPicture(T);
+  groundLight(T, light, ground.material, 46, 0.9);
+  groundLight(T, light, inner.material, 46, 0.9);
+  groundLight(T, light, dirtM, 19, 0.16);
   const circ = (r, z, y) => {
     const m = new T.Mesh(new T.CircleGeometry(r, 40), dirtM);
     m.rotation.x = -Math.PI / 2;

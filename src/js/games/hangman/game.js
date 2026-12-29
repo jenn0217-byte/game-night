@@ -469,8 +469,11 @@ const hangSvg = (m, prev, state) => drawGallows(m, prev, state, 'hang-svg hgscen
     `
       html:not(#z1):not(#z2) .wgw.hang {
         background:
-          radial-gradient(60% 30% at 24% 16%, rgba(255, 255, 255, 0.09), transparent 70%),
-          radial-gradient(50% 24% at 78% 34%, rgba(255, 255, 255, 0.07), transparent 70%), linear-gradient(#34695a, #28503f) !important;
+          radial-gradient(66% 7% at 30% 20%, rgba(255, 255, 255, 0.1), transparent 72%),
+          radial-gradient(54% 6% at 72% 37%, rgba(255, 255, 255, 0.08), transparent 72%),
+          radial-gradient(60% 7% at 26% 56%, rgba(255, 255, 255, 0.07), transparent 72%),
+          repeating-linear-gradient(98deg, rgba(255, 255, 255, 0.014) 0 3px, transparent 3px 9px, rgba(0, 20, 12, 0.03) 9px 13px),
+          radial-gradient(ellipse 90% 62% at 44% 36%, #3d7665, #2f5f50 60%, #244a3c) !important;
       }
       html:not(#z1):not(#z2) .hgslate {
         background: none !important;
