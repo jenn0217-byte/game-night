@@ -354,6 +354,25 @@ Object.assign(window.TV3D_CFG, {
   add('tvbowl', 'Line up on your phone, then hold the big button and bowl', 'Hold and swipe up to bowl');
   add('tvskee', 'Hold the big button and roll the ball', 'Swipe up to roll');
   add('tvdarts', 'Aim on your phone, then hold the big button and throw', 'Aim, then swipe up to throw');
+  add(
+    'tvdarts',
+    'Hold the big button and flick your phone forward like a dart, then let go\\.',
+    'Hold the big button and swipe up to throw.',
+  );
+  add(
+    'tvderby',
+    'Swing your phone like a bat when the ball reaches the plate\\.',
+    'Hold the big button, then let go to swing when the ball reaches the plate.',
+  );
+  add('tvbox', 'Your phone is your gloves: tap', 'Tap');
+  add('tvbox', 'Tilt or tap the arrows', 'Tap the arrows');
+  add(
+    'tvsnow',
+    'Hold the big button and throw your phone hand forward',
+    'Hold the big button to wind up, let go to throw',
+  );
+  add('ornament', 'Swipe up on your phone to toss', 'Swipe up to toss');
+  add('chimney', 'Tap your phone to drop', 'Tap to drop');
 })();
 (C => {
   for (const [k, f] of [
