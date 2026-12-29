@@ -280,11 +280,13 @@ function saveOnePhoneGame(id, type, d, began) {
     .catch(e => console.warn('one-phone result', e && e.message));
 }
 /* the coins and the cup, above "Play again" on the game's end page, as soon as both the page and the result are there */
+let lookForEndPage = 0;
 function showWhatItPaid(name) {
   const until = Date.now() + 15000,
     pill = words =>
       `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:#ffe3f0;color:#8a1c55;font:600 14px Fredoka,sans-serif">${words}</span>`;
-  const look = setInterval(() => {
+  clearInterval(lookForEndPage); // only the newest result belongs on the end page
+  const look = (lookForEndPage = setInterval(() => {
     if (Date.now() > until) return clearInterval(look);
     const frame = document.querySelector('#tv3d iframe,#g3d iframe,#tn3d iframe'),
       page = frame?.contentDocument?.querySelector('.tvover,.g3over,.tnover'),
@@ -308,7 +310,7 @@ function showWhatItPaid(name) {
       figures.style.position = 'relative';
       figures.append(line);
     }
-  }, 120);
+  }, 120));
 }
 window.GolfOnPhone = {
   /* builds its page in an overlay called `id`; with `wait` the game starts when it is picked */
