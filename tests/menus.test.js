@@ -418,11 +418,35 @@ test('in the dark, the words on a score card with one person stay light', async 
   await page.waitForSelector('.gss-riv .gss-rsub');
   const dim = await page.evaluate(() => {
     const words = [...document.querySelectorAll('.gss-rr small, .gss-rsub, .gss-l5 span, .gss-tt')];
-    const light = e => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).every(n => n > 215);
+    const light = e =>
+      getComputedStyle(e)
+        .color.match(/\d+/g)
+        .slice(0, 3)
+        .every(n => n > 215);
     const dim = words.filter(e => !light(e)).map(e => e.innerText);
     document.querySelector('.gss-chips .gss-c').click();
     return dim;
   });
   await page.evaluate(() => document.documentElement.classList.remove('dark'));
   assert.deepEqual(dim, []);
+});
+
+test('on a computer the row of games on Home can be pulled with the mouse, and letting go opens nothing', async () => {
+  const page = await app.open({ viewport: { width: 1440, height: 800 } });
+  await page.waitForSelector('.hc-row');
+  const { x, y } = await page.$eval('.hc-row', row => {
+    const { left, width, top, height } = row.getBoundingClientRect();
+    return { x: left + width * 0.7, y: top + height / 2 };
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 350, y, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  assert.ok((await page.$eval('.hc-row', row => row.scrollLeft)) > 200, 'the row moved');
+  assert.deepEqual(await page.evaluate(() => [window.LaviNav.at().screen, !!window.LaviNav.at().modal]), [
+    'home',
+    false,
+  ]);
+  await page.context().close();
 });
