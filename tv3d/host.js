@@ -1686,9 +1686,11 @@
   });
   function fit() {
     // the TV picture is laid out for 1920 wide: scale it to the phone
-    const C = (window.TV3D_CFG || {})[KEY] || {},
+    const asked = (window.TV3D_CFG || {})[KEY] || {},
       w = innerWidth,
       h = innerHeight,
+      /* a short phone gives the buttons more room, a thumb needs them that big */
+      C = h > w && h < 620 && asked.shortPad ? { ...asked, pad: asked.shortPad } : asked,
       land = w > h,
       R = document.documentElement;
     const big = R.classList.contains('big'),
@@ -1817,6 +1819,8 @@
     tvEl.style.width = W + 'px';
     tvEl.style.height = H + 'px';
     tvEl.style.transform = `translate(0,0)${rot} scale(${sc})`;
+    /* Sled Race on a short phone: nothing of the other half beside yours */
+    tvEl.style.clipPath = near && C.snug ? `inset(0 ${1920 - C.focus[0] - C.focus[2]}px 0 ${C.focus[0]}px)` : '';
   }
   /* on a tall phone, a wide TV picture can be tapped to see it sideways, full size; tap again to go back */
   document.getElementById('tvwrap').addEventListener('click', e => {

@@ -312,6 +312,9 @@ if (/g=sled/.test(window.TV3DQ || location.search)) {
     'html.focus #t3x{left:10px!important;right:auto!important;top:calc(19vw + 10px)!important;bottom:auto!important}';
   document.head.appendChild(s);
 }
+Object.entries({ tvbowl: 0.46, tvcorn: 0.5, tvbox: 0.42 }).forEach(([key, shortPad]) => {
+  Object.assign((window.TV3D_CFG[key] ??= {}), { shortPad });
+});
 /* Darts on one phone */ Object.assign(window.TV3D_MAP, {
   tvdarts: ['shop-looks', 'swingkit', 'gn3dgames', 'tvdarts'],
 });
