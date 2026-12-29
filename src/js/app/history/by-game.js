@@ -4,7 +4,12 @@ const gameOf = type => {
   const name = (window.Wallet ? Wallet.fam(type) : String(type)).replace(/^tv-(vb-)?/, '');
   return name === 'tvdg' ? 'dg' : name;
 };
-const pointsOf = (game, seat) => game.points?.[seat] ?? game.res?.[seat]?.score ?? null;
+/* games where more points is a better game. In the others the points only say who won: Sorry! always ends at 4 pawns
+   home, and Mini Golf has more strokes with more holes */
+const SCORE_GAMES =
+  'archery bluff bowl chimney derby dg hoops ornament qb skee snowman trivia tvarcade tvlaser witty ws'.split(' ');
+const pointsOf = (game, seat) =>
+  game.res?.[seat]?.score ?? (SCORE_GAMES.includes(gameOf(game.type)) ? game.points?.[seat] : null) ?? null;
 
 /* game -> what all its types add up to; items = its finished games, oldest first */
 function byGame() {
@@ -39,13 +44,8 @@ function byGame() {
       against[{ 1: 'w', 0: 'l', 0.5: 't' }[item.duel]]++;
     }
     const seat = stats.R.find(r => r.k === item.room).seat,
-      points = pointsOf(item.g, seat),
-      low = !!item.g.low;
-    if (typeof points === 'number' && points > 0) {
-      const { record } = row;
-      if (!record || (low === record.low && (low ? points < record.points : points > record.points)))
-        row.record = { points, low, t: item.t };
-    }
+      points = pointsOf(item.g, seat);
+    if (typeof points === 'number' && points > (row.record ? row.record.points : 0)) row.record = { points, t: item.t };
   }
   for (const row of Object.values(all)) {
     // the skill to show is the best one: a new way to play the same game never makes it look worse

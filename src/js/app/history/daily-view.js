@@ -91,7 +91,30 @@ function trophyView() {
     h += `<div class="gnw-tg"><b>${escapeText(game.title)}</b><span>${tr.TRO.map((t, i) => `<i class="${game.got[i] ? 'ok' : ''}" title="${t[2]}: ${t[3]}" aria-label="${t[2]} ${game.got[i] ? 'earned' : 'not yet: ' + t[3]}">${t[1]}</i>`).join('')}</span><small>${game.w} ${game.w === 1 ? 'win' : 'wins'}</small></div>`;
   return h + `</div><p class="gnw-sub2">🥉 1 win · 🥈 10 wins · 🥇 25 wins · 💎 Pro skill</p>`;
 }
-/* toasts once per phone for a finished challenge or Game Night (first run after the update only remembers) */
+/* cups won since the last look on this phone, as lines to say; one per game and cup, however the game was played.
+   Only today's: the games may arrive in parts, and an old cup is no news */
+function newCupLines() {
+  const shelf = trophies(),
+    key = 'gn-cups-' + me,
+    seen = Saved.json(key, null),
+    fresh = [];
+  if (!shelf) return [];
+  const mine = new Set(seen || []);
+  for (const { type, got } of shelf.games) {
+    const game = PlayerStats.gameOf(type),
+      row = PlayerStats.byGame()[game];
+    got.forEach((has, i) => {
+      if (!has || mine.has(`${game}:${i}`)) return;
+      mine.add(`${game}:${i}`);
+      const won = (row.cups.find(cup => cup.tier === i) || row.items.at(-1)).t;
+      if (Date.now() - won < 864e5)
+        fresh.push(`${shelf.TRO[i][1]} ${shelf.TRO[i][2]} cup in ${row.title}! See it in your Trophy Room`);
+    });
+  }
+  if (!seen || mine.size > seen.length) Saved.set(key, JSON.stringify([...mine]));
+  return seen ? fresh : [];
+}
+/* toasts once per phone for a finished challenge, a Game Night or a cup (first run after the update only remembers) */
 function showEventToast() {
   if ((typeof practice !== 'undefined' && practice) || !me) return;
   const t = today(),
@@ -102,10 +125,9 @@ function showEventToast() {
     ...ns.filter(s => s.won).map(s => 'w' + s.done),
   ];
   const k = 'gn-ev2-' + me;
-  let seen = Saved.json(k, null);
+  const seen = Saved.json(k, now);
   Saved.set(k, JSON.stringify(now.slice(-60)));
-  if (seen === null) return;
-  const say = [];
+  const say = newCupLines();
   t.list.forEach(q => {
     if (q.ok && !seen.includes('d' + q.id)) say.push(`🎯 Daily challenge done: ${q.txt}! +${q.coins} coins`);
   });

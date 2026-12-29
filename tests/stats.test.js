@@ -292,9 +292,9 @@ test('Stats and the Trophy Room show every game once, and no cup is lost', async
   assert.deepEqual(rows, ['c4', 'bowl', 'golf']);
   const add = await page.evaluate(() => {
     const row = PlayerStats.byGame();
-    return [row.c4.w, row.c4.best, row.bowl.record.points, row.golf.record.points, Wallet.trophies().n];
+    return [row.c4.w, row.c4.best, row.bowl.record.points, row.golf.record, Wallet.trophies().n];
   });
-  assert.deepEqual(add, [3, 3, 165, 28, 5]);
+  assert.deepEqual(add, [3, 3, 165, null, 5]);
   await page.evaluate(() => document.querySelector('.gss-t[data-k=bowl]').click());
   await page.waitForSelector('.gss-gp');
   const text = await page.locator('.gss-gp').innerText();
@@ -323,4 +323,42 @@ test('Darts on one phone and on the big screen share their cups from now on, nev
   };
   assert.equal(await cups(NOON - 5 * DAY), 2); // as it always was: a bronze cup each
   assert.equal(await cups(NOON), 3); // twelve wins: silver too
+});
+test('cups won since the last look are said one after the other, and only once', async () => {
+  const at = ago => ({ createdAt: Date.now() - ago - MINUTE, finishedAt: Date.now() - ago }),
+    nine = Object.fromEntries(Array.from({ length: 9 }, (_, i) => ['w' + i, game('c4', 'p1', at((9 - i) * DAY))]));
+  const page = await phone(nine, { kept: { 'gn-cups-p1': '["c4:0"]' } });
+  await page.evaluate(() => {
+    window.said = [];
+    new MutationObserver(() => {
+      const text = (document.querySelector('#toast:not([hidden])') || {}).textContent;
+      if (text && text !== said.at(-1)) said.push(text);
+    }).observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+  const cups = () => page.evaluate(() => said.filter(text => / cup in /.test(text)));
+  // the tenth win here and a first one on the big screen; the one of last week is no news
+  await page.evaluate(
+    list => {
+      for (const [id, game] of Object.entries(list))
+        firebase
+          .firestore()
+          .doc('gn/testroom1234/games/' + id)
+          .set(game);
+    },
+    { tenth: game('c4', 'p1', at(0)), other: tv('tvbowl', 'p1', at(0)), old: game('hoops', 'p1', at(7 * DAY)) },
+  );
+  await until(() => page.evaluate(() => PlayerStats.compute().ev.length === 12), 'the games');
+  await page.evaluate(() => document.body.append(document.createElement('i'))); // a result card comes or goes
+  await until(async () => (await cups()).length === 2, 'both cups');
+  assert.deepEqual(
+    (await cups()).sort(),
+    [
+      '🥈 Silver cup in Connect 4! See it in your Trophy Room',
+      '🥉 Bronze cup in Bowling! See it in your Trophy Room',
+    ].sort(),
+  );
+  await page.evaluate(() => document.body.append(document.createElement('i')));
+  await page.waitForTimeout(6000);
+  assert.equal((await cups()).length, 2);
+  assert.deepEqual(page.problems, []);
 });

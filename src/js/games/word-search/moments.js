@@ -414,27 +414,40 @@
     }
   });
 })();
-/* achievements: after the result card, never on top of it, and not over another running game */
-window.sayAchievement = function (msg) {
-  const startTime = Date.now();
-  let clear = 0;
-  const tick = () => {
-    try {
-      const game = cur(),
-        card = !!document.querySelector('body>.chres'),
-        hold = card || !!(game && game.status === 'done' && window.holdResultCard && window.holdResultCard(game)),
-        busy = !!ui.modal || (route.screen === 'game' && game && game.status !== 'done');
-      if (hold || busy) clear = 0;
-      else if (!clear) clear = Date.now();
-      if (clear && Date.now() - clear >= 600 && Date.now() - startTime >= 2600) {
-        toast(msg);
-        playSound('ding');
-        return;
+/* achievements and cups: after the result card, never on top of it, not over another running game, and one after the
+   other when a game brought several */
+window.sayAchievement = (() => {
+  const line = [];
+  let free = 0; // when the one before has been read
+  return function (msg) {
+    const startTime = Date.now(),
+      mine = { msg };
+    let clear = 0;
+    line.push(mine);
+    const leave = () => line.splice(line.indexOf(mine), 1);
+    const tick = () => {
+      try {
+        const now = Date.now(),
+          game = cur(),
+          card = !!document.querySelector('body>.chres'),
+          hold = card || !!(game && game.status === 'done' && window.holdResultCard && window.holdResultCard(game)),
+          busy = !!ui.modal || (route.screen === 'game' && game && game.status !== 'done');
+        if (hold || busy) clear = 0;
+        else if (!clear) clear = now;
+        if (line[0] === mine && clear && now - clear >= 600 && now - startTime >= 2600 && now >= free) {
+          free = now + Math.max(2900, msg.length * 75 + 300);
+          leave();
+          toast(msg);
+          playSound('ding');
+          return;
+        }
+        if (now - startTime < 900000) setTimeout(tick, 300);
+        else leave();
+      } catch (error) {
+        leave();
+        report(error);
       }
-      if (Date.now() - startTime < 900000) setTimeout(tick, 300);
-    } catch (error) {
-      report(error);
-    }
+    };
+    setTimeout(tick, 2600);
   };
-  setTimeout(tick, 2600);
-};
+})();
