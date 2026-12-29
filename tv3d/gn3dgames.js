@@ -187,9 +187,13 @@
   /*
    * game outfits. opt.kit = { shirt, shorts, socks, boots, num, helmet, mask, stripe, pants } -> your
    * own character in the team kit (tee in the team colour, shorts cut from the jeans, socks,
-   * boots/cleats, number on the back, football helmet). Face, hair and skin stay yours.
+   * boots/cleats, number on the back, football helmet). Face, hair and skin stay yours, and so do
+   * your glasses, freckles and face gems. A helmet covers the rest; without one your hat, hair pieces,
+   * earrings and necklace stay on too.
    */
-  const KEEP = /^w-(gl|frk|gems|hoops|stars)/,
+  const ON_FACE = /^(glasses_|freckles|face_gems)/,
+    ON_HEAD =
+      /(^cap|^hoops|_earrings|_hat|_ears|_band|^beanie|^beret|crown|^tiara|^antlers|^headphones|^bow|^bow_tie|_clips|necklace|locket|scarf|^bandana)$/,
     KM = new WeakMap(),
     KS = new WeakMap();
   function kitLook(L, k) {
@@ -203,8 +207,7 @@
       shoecol: String(k.boots || '#2A2A30').replace('#', ''),
     });
     if (k.sleeve) o.topcol2 = null;
-    o.wear = (L.wear || []).filter(w => w && KEEP.test(w.id || ''));
-    if (!o.wear.length) o.wear = [];
+    o.wear = (L.wear || []).filter(({ id }) => ON_FACE.test(id) || (!k.helmet && ON_HEAD.test(id)));
     return o;
   }
   function kitMat(m, k, part, H) {
@@ -405,6 +408,9 @@
         src = h0 && h0.material && (Array.isArray(h0.material) ? h0.material[0] : h0.material);
       if (hm && src && !hm.color.equals(src.color)) hm.color.copy(src.color);
     }
+    // the ears are under it too, with their outlines
+    const ears = [p.meshes.jen_earL, p.meshes.jen_earR].filter(Boolean);
+    for (const m of [...ears, ...(p.outl || []).filter(o => ears.includes(o.userData.src))]) m.visible = false;
     for (const m of p.hairM || []) m.visible = false; // hair under a helmet is not drawn at all (faster with many players)
     for (const m of p.hairM || []) {
       if (!m.material || m.userData.helm === g) continue;
@@ -1367,7 +1373,11 @@
           await new Promise(requestAnimationFrame);
           const people = Object.values(W.figures3D || {});
           while (inTime() && people.some(r => r.p.busy)) await new Promise(requestAnimationFrame);
-          if (g.madeReady) await Promise.race([g.madeReady(R, scene, cam), new Promise(ok => setTimeout(ok, late - performance.now()))]);
+          if (g.madeReady)
+            await Promise.race([
+              g.madeReady(R, scene, cam),
+              new Promise(ok => setTimeout(ok, late - performance.now())),
+            ]);
           for (const { p } of people) {
             const move = p.acts[p.anim];
             if (move && move.timeScale) move.time = 0; // the dance starts now, not while nobody saw it

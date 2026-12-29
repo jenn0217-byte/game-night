@@ -318,9 +318,12 @@
         }
         return new Promise(ready => {
           asked.set(k, [...(asked.get(k) || []), ready]);
+          // a game on screen shows an empty circle until this one is drawn: it goes before the pictures of the menu
+          const at = queue.findIndex(job => job.k === k);
+          if (at > 0) queue.unshift(...queue.splice(at, 1));
           if (want.has(k)) return;
           want.add(k);
-          queue.push({ k, pk, L, m, kind, fill: () => '' });
+          queue.unshift({ k, pk, L, m, kind, fill: () => '' });
           pump();
         });
       }),

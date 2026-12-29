@@ -122,3 +122,24 @@ test('a character whose hair did not load is not kept as a picture, it is drawn 
   offline = false;
   await until(async () => (await kept()) > 0, 'the pictures, once the hair is there', 40000);
 });
+
+test('a team shirt changes the clothes, not what I wear on my head and face', async () => {
+  const page = await app.open(),
+    worn = { 'w-head': 'w-cap', 'w-face': 'w-glr', 'w-ears': 'w-hoops', 'w-back': 'w-pack', 'w-body': 'w-vars' };
+  await save(page, { p1: { c3: { beard: 'full' }, shop: { wear: worn } } });
+  await until(async () => (await beard(page, 'p1')) === 'full', 'the saved character');
+  await page.evaluate(() => window.OnePhoneGames.open('bowl'));
+  const body = page.locator('#tv3d iframe').first().contentFrame().locator('body');
+  await until(() => body.evaluate(() => window.GamePlayers3d && !!window.chars?.p1).catch(() => false), 'the game');
+  const wearing = kit =>
+    body.evaluate(async (_, k) => {
+      const G = await window.GamePlayers3d.load(),
+        scene = { scene: new G.T.Scene() };
+      window.GamePlayers3d.fig(scene, 'p1', 'idle', { kit: k });
+      const { L } = window.GamePlayers3d.rec(scene, 'p1').p;
+      window.GamePlayers3d.stop?.(scene);
+      return [L.top, ...L.wear.map(w => w.id)];
+    }, kit);
+  assert.deepEqual(await wearing({ shirt: '#2A62E8' }), ['tshirt', 'cap', 'glasses_round', 'hoops']);
+  assert.deepEqual(await wearing({ shirt: '#2A62E8', helmet: '#2A62E8' }), ['tshirt', 'glasses_round']);
+});

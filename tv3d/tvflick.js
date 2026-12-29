@@ -3270,6 +3270,7 @@ function fkBot(base, key) {
     lash: r(2),
     freck: 0,
     c3: null,
+    shop: null, // what that player bought stays theirs
     wear: [],
   });
 }

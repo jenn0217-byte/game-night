@@ -1108,6 +1108,7 @@ function qbBotChar(key) {
     lash: r(2),
     freck: r(4) === 0 ? 1 : 0,
     c3: null,
+    shop: null, // what that player bought stays theirs
     wear: [],
   });
 }

@@ -190,7 +190,12 @@ function hairPts(P, bare) {
   if (!bare && P.head && R.head) add(P.head.geometry, R.head);
   return out;
 }
-export function radiusMap(pts) {
+// the head alone
+function headPts(P) {
+  const all = hairPts(P);
+  return all.slice(hairPts(P, 1).length);
+}
+export function radiusMap(pts, holes) {
   const M = Array.from({ length: NE }, () => new Float32Array(AZ));
   for (let i = 0; i < pts.length; i += 3) {
     const [r, az, el] = sph(pts[i], pts[i + 1], pts[i + 2]);
@@ -199,7 +204,7 @@ export function radiusMap(pts) {
     const a = ((Math.round(az / 5) % AZ) + AZ) % AZ;
     if (r > M[e][a]) M[e][a] = r;
   }
-  for (let it = 0; it < 6; it++)
+  for (let it = 0; it < (holes ? 0 : 6); it++)
     for (let e = 0; e < NE; e++)
       for (let a = 0; a < AZ; a++)
         if (!M[e][a]) {
@@ -288,8 +293,64 @@ function bandDelta(D, clip) {
   c.mean = c.reduce((s, x) => s + x, 0) / AZ;
   return c;
 }
+/*
+ * a hat hides the hair under it, so nothing but the hat itself covers the top of the head: where the
+ * head would come through, this says how much further out the hat has to sit (one value per direction)
+ */
+const HAT_OUT = new Map();
+function headRoom(P, id, parts, col, lim) {
+  if (!P.head || !P.wearRest.head) return null;
+  if (!HAT_OUT.has(id))
+    HAT_OUT.set(
+      id,
+      radiusMap(
+        parts.reduce((a, q) => a.concat(Array.from(q.geo.attributes.position.array)), []),
+        1,
+      ),
+    );
+  const hat = HAT_OUT.get(id),
+    head = P.wearRest.headMap || (P.wearRest.headMap = radiusMap(headPts(P)));
+  let any = false;
+  const need = hat.map((row, e) =>
+    row.map((r, a) => {
+      const el = EL0 + e * DE;
+      if (!r || el < 25) return 0;
+      const n = head[e][a] + 0.008 - r - fitAt(col, a * 5, el, lim);
+      if (n > 0) any = true;
+      return Math.max(0, n);
+    }),
+  );
+  if (!any) return null;
+  const near = (M, e, a, f) => {
+    let v = M[e][a];
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++) v = f(v, M[Math.max(0, Math.min(NE - 1, e + i))][(a + j + AZ) % AZ]);
+    return v;
+  };
+  // each spot takes the most its neighbours need, then the steps are smoothed away
+  let M = need.map((row, e) => row.map((x, a) => near(need, e, a, Math.max)));
+  for (let it = 0; it < 2; it++) {
+    const F = M;
+    M = F.map((row, e) => row.map((x, a) => near(F, e, a, (sum, y) => sum + y / 9) - x));
+  }
+  // straight above the head all directions meet, so the very top moves as one piece
+  const top = Math.max(...M.flat());
+  return M.map((row, e) => {
+    const w = sm(30, 65, EL0 + e * DE);
+    return row.map(x => x * (1 - w) + top * w);
+  });
+}
+// how far out a hat sits in one direction: its band follows the hair, its top moves as one piece
+function fitAt(col, az, el, lim) {
+  const fa = (((az % 360) + 360) % 360) / 5,
+    j = Math.floor(fa) % AZ,
+    u = fa - Math.floor(fa),
+    w = sm(15, 60, el),
+    d = (col[j] * (1 - u) + col[(j + 1) % AZ] * u) * (1 - w) + Math.max(0, col.mean) * w;
+  return Math.max(lim[0], Math.min(lim[1], d));
+}
 // fits on item geometry (root space)
-function deform(geo, D, lim, col) {
+function deform(geo, D, lim, col, room) {
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -297,15 +358,8 @@ function deform(geo, D, lim, col) {
       z = p.getZ(i);
     const [r, az, el] = sph(x, y, z);
     let d;
-    if (col) {
-      const fa = (((az % 360) + 360) % 360) / 5,
-        j = Math.floor(fa) % AZ,
-        u = fa - Math.floor(fa);
-      d = col[j] * (1 - u) + col[(j + 1) % AZ] * u;
-      const w = sm(15, 60, el);
-      d = d * (1 - w) + Math.max(0, col.mean) * w;
-    } else d = hR(D, az, el);
-    d = Math.max(lim[0], Math.min(lim[1], d));
+    if (col) d = fitAt(col, az, el, lim) + (room ? hR(room, az, el) : 0);
+    else d = Math.max(lim[0], Math.min(lim[1], hR(D, az, el)));
     const k = d / r;
     p.setXYZ(i, x + (x - HC[0]) * k, y + (y - HC[1]) * k, z + (z - HC[2]) * k);
   }
@@ -612,13 +666,15 @@ function jeansTuck(P, top) {
       const M = rootM(P, m),
         Mi = M.clone().invert(),
         p = g.attributes.position,
+        slim = src.attributes.position,
         v = new T.Vector3();
       for (let i = 0; i < p.count; i++) {
+        // wide legs reach past the middle: the slim cut says which leg the cloth belongs to
+        const s = v.fromBufferAttribute(slim, i).applyMatrix4(M).x < -0.0028 ? -1 : 1;
         v.fromBufferAttribute(p, i).applyMatrix4(M);
         const w = 1 - sm(top - 0.012, top + 0.02, v.y);
         if (w <= 0) continue;
         const e = legE(Math.max(0.06, v.y)),
-          s = v.x < -0.0028 ? -1 : 1,
           cx = s * (e[1] + 0.0028) - 0.0028,
           cz = -e[2],
           dx = v.x - cx,
@@ -1062,6 +1118,19 @@ export function afterLook(P) {
   if (P.wearFeet) hideShoes(P);
   outfitFx(P);
 }
+// a puffer coat is thicker than the hoodie its neck pieces were made for: a scarf or a necklace lies on top of it
+const OVER_PUFFER = { bandana: 0.016, cozy_scarf: 0.032, heart_locket: 0.013, pearl_necklace: 0.018 };
+function overPuffer(geo, out) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      z = p.getZ(i),
+      r = Math.hypot(x, z) || 1;
+    p.setX(i, x + (x / r) * out);
+    p.setZ(i, z + (z / r) * out);
+  }
+  p.needsUpdate = true;
+}
 // public: put items on a person (call right after G.make), re-fits by itself when the hair changes
 /* true when every piece is there */
 export function preload(items) {
@@ -1197,6 +1266,7 @@ export function refit(P) {
     const off = c.anchor ? anchorOff(curF(), c.anchor) : null;
     const inv = BM.clone().invert();
     const col = c.clip ? bandDelta(DF(), c.clip) : null,
+      room = col ? headRoom(P, it.id, P.wearLoaded[k], col, c.deform) : null,
       ears = c.ear ? earPlan(P, P.wearLoaded[k]) : null;
     for (const part of P.wearLoaded[k]) {
       const nk = /^nk([TKH])_/.exec(part.name);
@@ -1205,6 +1275,7 @@ export function refit(P) {
       const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)),
         how = rule && c.rules[rule];
       if (ears) earOut(geo, ears);
+      if (OVER_PUFFER[it.id] && P.wearItems.some(w => w.id === 'puffer')) overPuffer(geo, OVER_PUFFER[it.id]);
       if (how === 'side') {
         const sd = /-1$/.test(part.name) ? -1 : 1,
           o2 = anchorOff(curF(), [sd * 90, -5]);
@@ -1221,7 +1292,7 @@ export function refit(P) {
             /^(headphones|cat_ears|bunny_ears)$/.test(it.id) && P.hairK === 'whiteBun'
               ? [-0.03, HPB + (it.id === 'headphones' ? 0 : BNB[1])]
               : c.deform || [-0.03, 0.08];
-        deform(geo, lf ? DF().map(r => r.map(x => x + lf)) : DF(), lf ? [lm[0], lm[1] + lf] : lm, col);
+        deform(geo, lf ? DF().map(r => r.map(x => x + lf)) : DF(), lf ? [lm[0], lm[1] + lf] : lm, col, room);
         if (it.id === 'flower_crown' && P.hairK === 'whiteBun') {
           const p = geo.attributes.position;
           for (let i = 0; i < p.count; i++) {
