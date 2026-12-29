@@ -65,13 +65,6 @@ function dayView() {
   }
   return h + '</div>';
 }
-function dayHome() {
-  if (typeof practice !== 'undefined' && practice) return '';
-  const t = today();
-  const got = t.list.filter(q => q.ok).length;
-  const nx = t.list.find(q => !q.ok);
-  return `<button class="gnwk gnday" data-act="tab" data-t="stats"><i class="gnday-i" aria-hidden="true">${dayPic(nx || { ok: true })}</i><span><b>Today’s challenges</b> · ${got === 3 ? 'all done!' : nx ? esc3(nx.txt) : ''}</span><em class="${got === 3 ? 'all' : ''}">${got} of 3</em></button>`;
-}
 function nightView() {
   const ns = nights();
   const w = calc();
@@ -140,7 +133,10 @@ const api = {
   achCalc,
   achView,
   dayView,
-  dayHome,
+  dayCount: () => {
+    const t = today().list;
+    return { got: t.filter(q => q.ok).length, of: t.length };
+  },
   nightView,
   trophyView,
   trophies,

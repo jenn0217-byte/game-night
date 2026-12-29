@@ -32,8 +32,8 @@ export const CFG = {
   glasses_round: { bone: 'head' },
   glasses_heart: { bone: 'head' },
   glasses_aviator: { bone: 'head' },
-  hoops: { bone: 'head', tuck: 1 },
-  star_earrings: { bone: 'head', tuck: 1 },
+  hoops: { bone: 'head', ear: 1 },
+  star_earrings: { bone: 'head', ear: 1 },
   wizard_hat: { bone: 'head', deform: [-0.02, 0.07], clip: { n: [0, 0.1, 1], p: [0, -0.18, 0.925] } },
   pirate_hat: { bone: 'head', deform: [-0.02, 0.07], clip: { n: [0, 0.1, 1], p: [0, -0.18, 0.93] } },
   tiara: { bone: 'head', ol: 0.0009, deform: [-0.03, 0.08] },
@@ -80,7 +80,7 @@ export const CFG = {
   butterfly_clips: { bone: 'head', deform: [-0.03, 0.08] },
   glasses_star: { bone: 'head' },
   glasses_cateye: { bone: 'head' },
-  heart_earrings: { bone: 'head', tuck: 1 },
+  heart_earrings: { bone: 'head', ear: 1 },
   pearl_necklace: { bone: 'chest' },
   heart_locket: { bone: 'chest' },
   cozy_scarf: { bone: 'chest' },
@@ -160,7 +160,7 @@ function sph(x, y, z) {
     r = Math.hypot(dx, dy, dz);
   return [r, (Math.atan2(dx, dz) * 180) / Math.PI, (Math.asin(dy / r) * 180) / Math.PI];
 }
-function hairPts(P) {
+function hairPts(P, bare) {
   const out = [],
     v = new T.Vector3();
   const R = P.wearRest;
@@ -173,7 +173,7 @@ function hairPts(P) {
   };
   for (const m of P.hairM || [])
     if (m.material && m.material.name === 'MAT-hair') add(m.userData.wearSrc || m.geometry, rootM(P, m));
-  if (P.head && R.head) add(P.head.geometry, R.head);
+  if (!bare && P.head && R.head) add(P.head.geometry, R.head);
   return out;
 }
 export function radiusMap(pts) {
@@ -310,6 +310,65 @@ function anchorOff(cur, an) {
     e = (an[1] * Math.PI) / 180;
   return [Math.sin(a) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d];
 }
+// earrings leave the hair alone: where hair covers the ear they peek out at its front edge, turned a little
+function earPlan(P, parts) {
+  const hair = hairPts(P, 1),
+    all = hairPts(P),
+    head = all.slice(hair.length),
+    plan = {},
+    high = (a, q) => a.sort((m, n) => m - n)[Math.floor(a.length * q)];
+  for (const sd of [1, -1]) {
+    const b = new T.Box3(),
+      v = new T.Vector3();
+    for (const { geo } of parts)
+      for (let i = 0; i < geo.attributes.position.count; i++) {
+        v.fromBufferAttribute(geo.attributes.position, i);
+        if (v.x * sd <= 0) continue;
+        v.x *= sd;
+        b.expandByPoint(v);
+      }
+    if (b.isEmpty()) continue;
+    const c = b.getCenter(new T.Vector3()),
+      over = new Set(),
+      front = [];
+    for (let i = 0; i < hair.length; i += 3) {
+      const x = hair[i] * sd,
+        y = hair[i + 1],
+        z = hair[i + 2];
+      // is the ear itself covered? (loose strands beside it do not count)
+      if (x > b.min.x && Math.abs(y - b.max.y - 0.035) < 0.045 && Math.abs(z - c.z) < 0.03)
+        over.add(Math.floor((y - b.max.y + 0.01) / 0.03) * 3 + Math.floor((z - c.z + 0.03) / 0.02));
+      if (x < 0.06 || y < b.min.y - 0.01 || y > b.max.y + 0.01) continue;
+      front.push(z);
+    }
+    if (over.size < 9 || !front.length) continue;
+    const r = (b.max.z - b.min.z) / 2,
+      z = high(front, 0.97) + r * 0.45;
+    let x = 0;
+    for (let i = 0; i < head.length; i += 3)
+      if (Math.abs(head[i + 2] - z) < r + 0.01 && head[i + 1] > b.min.y - 0.01 && head[i + 1] < b.max.y + 0.01)
+        x = Math.max(x, head[i] * sd);
+    x = (x || b.min.x) + 0.004;
+    plan[sd] = { c, r, x, z };
+  }
+  return plan;
+}
+function earOut(geo, plan) {
+  const p = geo.attributes.position,
+    cs = Math.cos(0.6),
+    sn = Math.sin(0.6);
+  for (let i = 0; i < p.count; i++) {
+    const sd = p.getX(i) > 0 ? 1 : -1,
+      e = plan[sd];
+    if (!e) continue;
+    const dx = p.getX(i) * sd - e.c.x,
+      dz = p.getZ(i) - e.c.z;
+    p.setX(i, sd * (e.x + e.r * sn + dx * cs - dz * sn));
+    p.setZ(i, e.z + dz * cs + dx * sn);
+  }
+  p.needsUpdate = true;
+  geo.computeVertexNormals();
+}
 const b2t = a => [a[0], a[2], -a[1]];
 // fits on the hair (bind space of each hair mesh)
 function hairFx(P, fx) {
@@ -321,7 +380,7 @@ function hairFx(P, fx) {
     groups.get(src).push(m);
   }
   for (const [src, ms] of groups) {
-    const any = fx.clip.length || fx.tuck || fx.drape;
+    const any = fx.clip.length || fx.drape;
     if (!any) {
       for (const m of ms) m.geometry = src;
       continue;
@@ -351,13 +410,6 @@ function hairFx(P, fx) {
             z += c.n[2] * k;
           }
         }
-      if (fx.tuck) {
-        const ax = Math.abs(x),
-          wx = sm(0.08, 0.125, ax),
-          wy = sm(0.5, 0.7, y) * (1 - sm(0.8, 0.95, y)),
-          zt = -0.078;
-        if (z > zt) z += (zt - z) * wx * wy;
-      }
       if (fx.drape) {
         const d = fx.drape,
           ax = Math.abs(x),
@@ -397,7 +449,7 @@ function hairFx(P, fx) {
         if (!(above(ix[t]) || above(ix[t + 1]) || above(ix[t + 2]))) keep.push(ix[t], ix[t + 1], ix[t + 2]);
       g.setIndex(keep);
     }
-    if (fx.tuck || fx.drape) g.computeVertexNormals();
+    if (fx.drape) g.computeVertexNormals();
     for (const m of ms) m.geometry = g;
   }
 }
@@ -1029,7 +1081,7 @@ export function refit(P) {
     D_ = null;
   const curF = () => cur_ || (cur_ = radiusMap(hairPts(P))),
     DF = () => D_ || (D_ = deltaMap(curF()));
-  const fx = { clip: [], tuck: 0, drape: null };
+  const fx = { clip: [], drape: null };
   P.wearFeet = P.wearItems.some(it => CFG[it.id] && CFG[it.id].feet);
   P.wearJeans = jeansOn(P);
   P.wearThick = thickTop(P);
@@ -1051,19 +1103,20 @@ export function refit(P) {
       BM = R.bone[c.bone];
     if (!bone || !BM) return;
     if (c.clip) fx.clip.push({ n: new T.Vector3(...b2t(c.clip.n)).normalize().toArray(), p: b2t(c.clip.p) });
-    if (c.tuck) fx.tuck = 1;
     const hd = P.meshes && P.meshes.body_hood,
       pk = it.id === 'backpack' ? (hd && hd.visible ? 0.02 : 0.042) : 0;
     if (c.drape) fx.drape = pk ? Object.assign({}, c.drape, { back: c.drape.back + pk * 0.5 }) : c.drape;
     const off = c.anchor ? anchorOff(curF(), c.anchor) : null;
     const inv = BM.clone().invert();
-    const col = c.clip ? bandDelta(DF(), c.clip) : null;
+    const col = c.clip ? bandDelta(DF(), c.clip) : null,
+      ears = c.ear ? earPlan(P, P.wearLoaded[k]) : null;
     for (const part of P.wearLoaded[k]) {
       const nk = /^nk([TK])_/.exec(part.name);
       if (nk && (nk[1] === 'K') !== P.wearThick) continue;
       const geo = part.geo.clone();
       const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)),
         how = rule && c.rules[rule];
+      if (ears) earOut(geo, ears);
       if (how === 'side') {
         const sd = /-1$/.test(part.name) ? -1 : 1,
           o2 = anchorOff(curF(), [sd * 90, -5]);

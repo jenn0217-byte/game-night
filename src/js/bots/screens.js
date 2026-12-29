@@ -107,25 +107,3 @@ VB.list = function () {
     .filter(x => x.bot && x.status !== 'done' && !x.archived && G[x.type])
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 };
-VB.home = function () {
-  if (practice || route.screen !== 'home' || !me) return;
-  const v = document.getElementById('view');
-  if (!v) return;
-  const old = v.querySelector('.vbstrip');
-  const L = VB.list().slice(0, 4);
-  if (!L.length) {
-    if (old) old.remove();
-    return;
-  }
-  const h = `<b class="vbst">Your games with the computer</b><div class="vbsl">${L.map(x => `<button class="vbsg" data-act="vb-open" data-id="${x.id}"><span>${titleOf(x.type)}</span><small>${esc(VB.lvName(x.bot.lvl) || 'Bot')}</small></button>`).join('')}</div>`;
-  if (old && old.__h === h) return;
-  const el = old || document.createElement('section');
-  el.className = 'vbstrip';
-  el.innerHTML = h;
-  el.__h = h;
-  if (!old) {
-    const at = v.querySelector('.gnfirst,.hsay,section');
-    if (at && at.parentElement) at.parentElement.insertBefore(el, at.nextSibling);
-    else v.appendChild(el);
-  }
-};

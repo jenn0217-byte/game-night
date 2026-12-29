@@ -8,6 +8,7 @@
         /[&<>"]/g,
         c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
       );
+  const MINE = ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me', 'gn-off', 'gn-links', 'gn-join'];
   let app = null,
     box = null,
     spareKey = null;
@@ -108,7 +109,7 @@
         await app.retire(s.pkey, s.u);
       }
       if (app) await app.moveInvite(s.pkey);
-      ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me'].forEach(k => localStorage.removeItem(k));
+      MINE.forEach(k => localStorage.removeItem(k));
       try {
         sessionStorage.removeItem('gn-active');
       } catch (error) {
@@ -126,7 +127,7 @@
   }
   function forgot() {
     show(`<div class="lj-bar"><button class="lj-back" data-lj="login" aria-label="Back"></button><h1>Forgot your password?</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
-      <div class="lj-card"><h2>Ask a friend for a new link</h2><p class="lj-note">Any friend you play with can open People and send you a new link. It opens your games with them again, and you pick a new name and password.</p><button class="lj-b" data-lj="login">Back to log in</button></div>`);
+      <div class="lj-card"><h2>Ask a friend for a new link</h2><p class="lj-note">Any friend you play with can open People, tap your name and send you a new sign-in link. It opens your games with them again, and you pick a new name and password.</p><button class="lj-b" data-lj="login">Back to log in</button></div>`);
   }
   function create(opt) {
     opt = opt || {};
@@ -208,7 +209,7 @@
   }
   function logout() {
     A.forget();
-    ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me'].forEach(k => localStorage.removeItem(k));
+    MINE.forEach(k => localStorage.removeItem(k));
     try {
       sessionStorage.removeItem('gn-active');
     } catch (error) {
@@ -296,10 +297,8 @@
   }
   function people() {
     if (!A.me()) return '';
-    return (
-      '<button class="pinv" data-lj="add"><span>@</span><div><b>Add by name</b><small>For friends who already play.</small></div></button>' +
-      (inbox.length
-        ? '<h2 class="hs">Wants to play with you</h2><div class="plist lj-asks">' +
+    return inbox.length
+      ? '<h2 class="hs">Wants to play with you</h2><div class="plist lj-asks">' +
           inbox
             .map(
               a =>
@@ -307,8 +306,7 @@
             )
             .join('') +
           '</div>'
-        : '')
-    );
+      : '';
   }
   document.addEventListener(
     'click',

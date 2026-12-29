@@ -422,8 +422,17 @@
   function info() {
     const i = S().BY[st.sel],
       lf = S().left();
-    if (!i)
-      return `<h3>${S().hasChar() ? 'Your look' : 'Try things on'}</h3><p>Tap anything below to try it on. Drag to turn around.</p><span class="sp"></span>`;
+    if (!i) {
+      const have = S().load(),
+        worn = [...new Set(Object.values(have.wear || {}))].map(id => S().BY[id]).filter(x => x && S().has(x, have)),
+        fill = S()
+          .IT.filter(x => x.kind === 'wear' && !S().isCh(x) && !S().has(x, have) && N24.has(x.id))
+          .slice(Math.floor(Date.now() / 864e5) % 6),
+        six = (worn.length ? worn : fill).slice(0, 6);
+      return `<h3>${worn.length ? 'You’re wearing' : 'Try these on'}</h3><div class="trs-worn">${six
+        .map(x => `<button data-ti="${x.id}" aria-label="${esc(x.name)}">${thumb(x)}</button>`)
+        .join('')}</div><span class="sp"></span><p>Tap things to try them on. Drag to turn around.</p>`;
+    }
     const s = S().load(),
       own = S().has(i, s),
       r = S().req(i),
@@ -694,6 +703,10 @@
   function paint(p) {
     const r = st.root;
     $(r, '.trs-inf').innerHTML = info();
+    if (!st.sel) {
+      pq.unshift(...$(r, '.trs-inf').querySelectorAll('[data-tp]'));
+      pump();
+    }
     swatches();
     $(r, '.trs-coin b').textContent = n0(S().left());
     if (p) {

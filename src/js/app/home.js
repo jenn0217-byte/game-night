@@ -129,60 +129,9 @@ function setTab(t) {
   homeTab = t;
   Saved.set('gn2-tab', t);
 }
-/* while you were away: the time this phone last looked at the app */
-let AWAY_FROM = 0,
-  BACK_AT = Date.now();
-AWAY_FROM = +Saved.get('gn2-seen-at') || 0;
-const awaySave = () => {
-  Saved.set('gn2-seen-at', String(now()));
-};
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) awaySave();
-  else {
-    AWAY_FROM = +Saved.get('gn2-seen-at') || AWAY_FROM;
-    BACK_AT = Date.now();
-    ui.awayX = 0;
-    if (route.screen === 'home') render();
-  }
+  if (!document.hidden && route.screen === 'home') render();
 });
-addEventListener('pagehide', awaySave);
-function awayEvents() {
-  if (practice || !me || !AWAY_FROM || ui.awayX) return null;
-  const o = other(me),
-    since = AWAY_FROM,
-    moved = [],
-    won = [],
-    lost = [],
-    started = [];
-  for (const g of games) {
-    if (!G[g.type] || g.archived || (g.updatedAt || 0) <= since || (g.updatedAt || 0) > BACK_AT + 4000) continue;
-    const t = titleOf(g.type);
-    if ((g.createdAt || 0) > since && g.by === o && g.status !== 'done') {
-      started.push(t);
-      continue;
-    }
-    if (g.status === 'done') {
-      if (g.winner === o) won.push(t);
-      else if (g.winner === me) lost.push(t);
-      continue;
-    }
-    if (mmv(g)) moved.push(t);
-  }
-  const L = a =>
-    a.length <= 1
-      ? a.join('')
-      : a.length === 2
-        ? a.join(' and ')
-        : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  const parts = [];
-  if (moved.length)
-    parts.push('moved in ' + L(moved.slice(0, 3)) + (moved.length > 3 ? ` and ${moved.length - 3} more` : ''));
-  if (won.length) parts.push('won ' + L(won.slice(0, 2)));
-  if (started.length) parts.push('started ' + L(started.slice(0, 2)));
-  let txt = parts.length ? esc(nameOf(o)) + ' ' + L(parts) + '.' : '';
-  if (lost.length) txt += (txt ? ' ' : '') + `You won ${esc(L(lost.slice(0, 2)))}!`;
-  return txt || null;
-}
 const agoS = ts => {
   if (!ts) return '';
   const s = Math.max(0, (now() - ts) / 1000);
@@ -222,32 +171,6 @@ function gnRow(g, room, mine) {
   const dr = room ? ` data-room="${room}"` : '';
   return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g) || ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine ? (oldgSentTxt(g) || (livev(g) ? 'Live now' : 'Your move')) + (g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : '') : `Sent to ${esc(nameOf(other(me)))} ✓` + (g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : '')}</small></span>${mine ? '<span class="go">Play</span>' : `<span class="wt">${GNI.clock}</span>`}</button>`;
 }
-function gnUp(g, room) {
-  const dr = room ? ` data-room="${room}"` : '',
-    mb = miniBoard(g),
-    art = mb || ICON[g.type] || '';
-  return `<section class="gnup"><div class="gnuph">${ICON[g.type] || ''}<span><b>${titleOf(g.type)}</b><small>${oldgSentTxt(g) || (livev(g) ? 'Live now' : 'Your move')}${g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : ''}</small></span></div>
-  <button class="gnupb" data-act="open" data-id="${g.id}"${dr} aria-label="Open ${titleOf(g.type)}">${art}<span class="hline">${esc(gnLine(g))}</span></button>
-  <button class="gncta" data-act="open" data-id="${g.id}"${dr}>${GNI.play}Play</button></section>`;
-}
-/* the game's status line without player names */
-function gnLine(g) {
-  let t = '';
-  try {
-    t = String(lineOf(g) || '');
-  } catch (e) {
-    report(e);
-  }
-  try {
-    for (const p of ['p1', 'p2']) {
-      const n = String(nm(p) || '');
-      if (n) t = t.split(n).join(p === me ? 'You' : 'Them');
-    }
-  } catch (e) {
-    report(e);
-  }
-  return t;
-}
 /* banner for games someone sent you that you have not opened yet */
 function gnSentNew(list) {
   const m = seenGet();
@@ -286,30 +209,6 @@ function gnSentPop(n) {
   } catch (e) {
     report(e);
   }
-}
-function gnTurns(list) {
-  const n = list.length;
-  let h = `<h1 class="gnyt">Your turn <span class="ct">${n}</span></h1>`;
-  h += withRoom(list[0].k, () => gnUp(list[0].g, list[0].k));
-  if (n > 1)
-    h += `<div class="gnlist">${list
-      .slice(1)
-      .map(x => withRoom(x.k, () => gnRow(x.g, x.k, true)))
-      .join('')}</div>`;
-  return h;
-}
-function gnResRow(g) {
-  const w = g.winner,
-    pw = w === 'p1' || w === 'p2',
-    r = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
-  const wt =
-    w === 'tie' ? 'Tie game' : !pw ? 'Game over' : practice ? nm(w) + ' won' : w === me ? 'You won!' : 'You lost';
-  const rb = r
-    ? r.by === me || seenGet().ids[r.id]
-      ? `<button class="rb2 ghost" data-act="open" data-id="${r.id}">Open next game</button>`
-      : `<button class="rb2" data-act="open" data-id="${r.id}">Join next game</button>`
-    : `<button class="rb2" data-act="rematch" data-id="${g.id}">Play again</button>`;
-  return `<div class="gnrw"><button class="gnrow" data-act="open" data-id="${g.id}">${ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small><span class="won${pw && w === me ? ' me' : ''}">${wt}</span>${g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : ''}</small></span></button>${rb}<button class="rx2" data-act="archive" data-id="${g.id}" aria-label="Clear from list">×</button></div>`;
 }
 /* new-player welcome: shows once, before the character exists */
 const gnWelKey = () => 'gn-welcomed-' + (me || '');
@@ -519,29 +418,12 @@ document.addEventListener(
   true,
 );
 
-/* helpers: greeting on the Play tab;.gnsky turns on the sky glow. Level, crowns and the weekly race wait for the stats work. */
-function gnHi() {
-  try {
-    if (!me || practice) return '<i class="gnsky"></i>';
-    const n = String(nm(me) || '').trim();
-    return (
-      '<i class="gnsky"></i><h1 class="gnhi">' +
-      (!n || /^Player [12]$/.test(n) ? 'Hi there!' : 'Hi ' + esc(n) + '!') +
-      '</h1>'
-    );
-  } catch (_) {
-    return '';
-  }
-}
-
 /*
  * level ring on your own avatar, level line, this week's race, crowns on game icons. Needs stats step
  * 1 (window.PlayerStats); without it nothing shows. Phone home shows only you.
  */
 const GNCRW =
   '<svg class="gncrown" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6.5l5 4.2L12 2l5 8.7 5-4.2-2.2 10.8H4.2z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/><circle cx="2" cy="6.3" r="1.7" fill="#FFC21A"/><circle cx="12" cy="1.9" r="1.7" fill="#FFC21A"/><circle cx="22" cy="6.3" r="1.7" fill="#FFC21A"/></svg>';
-const GNTRO =
-  '<svg class="gntro" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5.2a5 5 0 0 1-10 0z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 5.5H3.8a3.3 3.3 0 0 0 3.6 4.6M17 5.5h3.2a3.3 3.3 0 0 1-3.6 4.6" fill="none" stroke="#C98A00" stroke-width="1.6" stroke-linecap="round"/><path d="M12 13.7v3.3M8.3 20.5h7.4l-.8-3.5H9.1z" fill="#C98A00" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 function gnSt() {
   return (!practice && me && window.PlayerStats) || null;
 }
@@ -559,34 +441,6 @@ function gnRing() {
     C = 2 * Math.PI * 24;
   return `<svg class="gnring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" class="tr"/><circle cx="27" cy="27" r="24" class="fl" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/></svg><i class="gnlv" aria-label="Level ${v.L}">${v.L}</i>`;
 }
-function gnRace() {
-  const S = gnSt();
-  if (!S) return '';
-  let h = '';
-  try {
-    const v = S.level();
-    if (v && v.games) {
-      const rem = v.need ? Math.max(0, v.need - v.into) : 0,
-        n = Math.max(1, Math.ceil(rem / 15));
-      h += `<p class="gnlvl">Level ${v.L} · ${v.need ? `${n} ${n === 1 ? 'game' : 'games'} to level ${v.L + 1}` : esc(v.title || 'Legend')}${window.Wallet ? Wallet.chip() : ''}</p>`;
-    }
-    const w = S.week();
-    if (w && w.list && w.list.length > 1) {
-      const any = w.list.some(x => x.w > 0);
-      const tag =
-        w.rank === 1
-          ? w.list.filter(x => x.rank === 1).length > 1
-            ? 'Tied for #1'
-            : 'Leading'
-          : `${w.toFirst + 1} ${w.toFirst + 1 === 1 ? 'win' : 'wins'} to #1`;
-      h += `<button class="gnwk" data-act="tab" data-t="stats">${GNTRO}<span><b>This week</b> · ${any ? `you’re #${w.rank}` : 'first win takes #1'}</span>${any ? `<em>${tag}</em>` : ''}</button>`;
-    }
-    if (window.Wallet && Wallet.dayHome && v && v.games) h += Wallet.dayHome();
-  } catch (e) {
-    report(e);
-  }
-  return h;
-}
 /* crowns: drawn after each render on the icons of games you hold the crown in */
 function gnCrowns() {
   const S = gnSt(),
@@ -601,15 +455,14 @@ function gnCrowns() {
     return;
   }
   const mine = k => cr[k] && cr[k].who === 'me';
-  v.querySelectorAll('.t3[data-k]').forEach(b => {
+  v.querySelectorAll('.t3[data-k],.hc-t[data-k]').forEach(b => {
     if (mine(b.dataset.k)) b.insertAdjacentHTML('afterbegin', GNCRW);
   });
-  v.querySelectorAll('.gnrow[data-id],.gnup').forEach(b => {
+  v.querySelectorAll('.gnrow[data-id]').forEach(b => {
     const id = b.dataset.id || ((b.querySelector('[data-id]') || {}).dataset || {}).id;
     const g = id && games.find(x => x.id === id);
     if (g && mine(g.type)) {
-      const ic = b.querySelector('.gnuph') || b;
-      ic.insertAdjacentHTML('afterbegin', GNCRW);
+      b.insertAdjacentHTML('afterbegin', GNCRW);
     }
   });
 }
@@ -645,7 +498,7 @@ function gnCrowns() {
 })();
 
 /* old games fold away on the phone home. Hiding is this phone only and never deletes; history, stats and coins keep counting. */
-const OLDG_MS = 7 * 864e5;
+const OLDG_MS = 864e5;
 function oldgHid() {
   return Saved.json('gn-oldhide', {});
 }
@@ -665,11 +518,6 @@ function oldgIsHid(g) {
 }
 function oldgOld(g) {
   if (!g || practice) return false;
-  try {
-    if (g.by && g.by !== me && isFresh(g)) return false;
-  } catch (e) {
-    report(e);
-  }
   return now() - (g.updatedAt || g.createdAt || 0) > OLDG_MS;
 }
 function oldgSentTxt(g) {
@@ -692,20 +540,25 @@ function oldgResNew(g) {
 function oldgRow(x, btn) {
   return withRoom(x.k, () => `<div class="gnrw oldgr">${gnRow(x.g, x.k, !!(mmv(x.g) || livev(x.g)))}${btn}</div>`);
 }
-function oldgFold(L, H) {
-  if (practice || (!L.length && !H.length)) return '';
-  const open = !!ui.oldgOpen;
-  let h = `<button class="oldgf" data-oldg="t" aria-expanded="${open}"><span class="rt"><b>Older games <span class="ct">${L.length}</span></b><small>${L.length ? 'Nobody has played these in over a week.' : 'No old games right now.'}</small></span><i aria-hidden="true">${open ? '−' : '+'}</i></button>`;
-  if (open) {
-    if (L.length)
-      h += `<div class="gnlist oldgl">${L.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
-    if (H.length) {
-      h += `<button class="link oldgsh" data-oldg="s">${ui.oldgShow ? 'Close hidden games' : `Hidden games (${H.length})`}</button>`;
-      if (ui.oldgShow)
-        h += `<div class="gnlist oldgl">${H.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgu="${x.g.id}">Show</button>`)).join('')}</div>`;
-    }
+/* the list behind the Older games button */
+function oldgFold(L, H, bots) {
+  if (practice || !ui.oldgOpen || !(L.length + H.length + bots.length)) return '';
+  let h = `<section class="hc-old"><h2>Older games</h2><p>Nobody has played these in over a day. Tap one to pick it up again.</p>`;
+  if (L.length)
+    h += `<div class="gnlist oldgl">${L.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
+  if (bots.length)
+    h += `<div class="gnlist oldgl">${bots
+      .map(
+        g =>
+          `<button class="gnrow" data-act="vb-open" data-id="${g.id}">${ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small>With the computer · ${gnAgo(g.updatedAt)}</small></span><span class="go">Play</span></button>`,
+      )
+      .join('')}</div>`;
+  if (H.length) {
+    h += `<button class="link oldgsh" data-oldg="s">${ui.oldgShow ? 'Close hidden games' : `Hidden games (${H.length})`}</button>`;
+    if (ui.oldgShow)
+      h += `<div class="gnlist oldgl">${H.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgu="${x.g.id}">Show</button>`)).join('')}</div>`;
   }
-  return h;
+  return h + '</section>';
 }
 document.addEventListener(
   'click',

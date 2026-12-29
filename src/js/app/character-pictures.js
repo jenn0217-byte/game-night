@@ -31,9 +31,9 @@
    */
   const PV = (() => {
       try {
-        for (const t of Object.keys(localStorage)) /^c3d[345678]:/.test(t) && Saved.remove(t);
+        for (const t of Object.keys(localStorage)) /^c3d[3-9]:/.test(t) && Saved.remove(t);
       } catch (t) {}
-      return 'c3d9:';
+      return 'c3d10:';
     })(),
     pre = (look, mood, kind) =>
       PV +

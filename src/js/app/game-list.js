@@ -119,7 +119,7 @@ function m5Tabs(sel) {
   return `<div class="menu-g" role="group" aria-label="Kinds of games">${m5Groups()
     .map(
       ([g, l]) =>
-        `<button class="menu-t${sel === g ? ' on' : ''}" data-act="menu-cat" data-g="${g}" aria-pressed="${sel === g}"><span class="menu-p">${g === 'you' ? '<svg class="menu-s" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5.4 11.4 12.4 1.7-9.1 8.6 2.3 12.4L24 34l-11 6.1 2.3-12.4-9.1-8.6 12.4-1.7z" fill="#FFC94A" stroke="#E8A317" stroke-width="2.5" stroke-linejoin="round"/></svg>' : g === 'all' ? '<i class="menu-az">A-Z</i>' : ICON[M5PIC[g]] || ''}</span><b>${l}</b></button>`,
+        `<button class="menu-t${sel === g ? ' on' : ''}" data-act="menu-cat" data-g="${g}" aria-pressed="${sel === g}"><span class="menu-p">${g === 'you' ? HCI.star : g === 'all' ? HCI.az : ICON[M5PIC[g]] || ''}</span><b>${l}</b></button>`,
     )
     .join('')}</div>`;
 }
@@ -194,33 +194,18 @@ function viewHome() {
   const tile = k =>
     ed
       ? `<div class="t3 edit${FV.hide.includes(k) ? ' hid' : ''}">${ICON[k] || ''}<b>${titleOf(k)}</b><span class="tile-ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k) ? 'on' : ''}" aria-label="${FV.fav.includes(k) ? 'Unpin' : 'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k) ? 'on' : ''}" aria-label="${FV.hide.includes(k) ? 'Show' : 'Hide'}">${FV.hide.includes(k) ? 'Show' : 'Hide'}</button></span></div>`
-      : `<button class="t3" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${hl(titleOf(k))}</b><em class="tile-m">${gMeta(k)[1]} min</em>${rec(k)}</button>`;
+      : `<button class="t3" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${hl(titleOf(k))}</b>${rec(k)}</button>`;
   let h = '';
   const tab = homeTab;
   if (tab === 'play' && !ui.tstOn) {
-    h += gnHi();
-    try {
-      if (window.TvLink && !practice) h += TvLink.card();
-    } catch (e) {
-      report(e);
-    }
-    try {
-      if (window.Wallet && !practice && me) h += gnShopCard();
-    } catch (e) {
-      report(e);
-    }
-    try {
-      if (window.IslandGame && !practice) h += IslandGame.card();
-    } catch (e) {
-      report(e);
-    }
+    let top = '';
     const ev = multi() && !ui.roomF && PPL.rooms.length > 1,
       xm = [],
       xw = [],
       xh = [];
     if (ev)
       for (const r of PPL.rooms) {
-        if (r.k === window.GN_ROOM) continue;
+        if (r.k === window.GN_ROOM || (PPL.off || {})[r.k]) continue;
         const S = PPL.sum[r.k];
         if (!S || !S.seat) continue;
         withRoom(r.k, () => {
@@ -238,25 +223,17 @@ function viewHome() {
       }
     if (me && hereNow()) {
       const og = HERE.opp.gid && games.find(x => x.id === HERE.opp.gid);
-      h += `<div class="herebar"><i></i><b>On now</b>${og && G[og.type] ? `<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>` : ''}</div>`;
+      top += `<div class="herebar"><i></i><b>On now</b>${og && G[og.type] ? `<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>` : ''}</div>`;
     }
     if (practice && Saved.get('gn-vb-auto') !== '1')
-      h += `<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
-    const lv = isLiveNow();
-    if (lv && false)
-      h += `<div class="away live"><span class="awi" aria-hidden="true">🏁</span><span><b>Just now:</b> ${lv}</span><button class="awx" data-act="live-x" aria-label="Dismiss">×</button></div>`;
-    const aw = awayEvents();
-    if (aw && false)
-      h += `<div class="away"><span class="awi" aria-hidden="true">☾</span><span><b>While you were away:</b> ${aw}</span><button class="awx" data-act="away-x" aria-label="Dismiss">×</button></div>`;
-
+      top += `<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
     const allMine0 = [...mine.map(g => ({ g, k: null, t: g.updatedAt || 0, old: oldgOld(g) })), ...xm].sort(
         (a, b) => a.t - b.t,
       ),
       allMine = allMine0.filter(x => !x.old);
     const allWait0 = [...wait.map(g => ({ g, k: null, t: g.updatedAt || 0, old: oldgOld(g) })), ...xw].sort(
-        (a, b) => b.t - a.t,
-      ),
-      freshN = allMine.length + allWait0.filter(x => !x.old).length;
+      (a, b) => b.t - a.t,
+    );
     {
       const nw = gnSentNew(allMine);
       if (nw.length) {
@@ -270,36 +247,19 @@ function viewHome() {
     } catch (_) {
       window.newlySentGames = [];
     }
-    if (allMine.length) h += gnTurns(allMine);
-    else if (freshN)
-      h += `<div class="caught"><b>You're all caught up</b><span>Waiting on their move. Start something new while you wait?</span><div class="cbtn"><button class="btn" data-act="tab" data-t="new">New game</button><button class="btn ghost" data-act="surprise">${GNI.dice} Surprise me</button></div></div>`;
-    const allWait = allWait0.filter(x => !x.old);
-    if (allWait.length)
-      h += `<h2 class="hs">Their turn <span class="ct">${allWait.length}</span></h2><div class="gnlist">${allWait.map(x => withRoom(x.k, () => gnRow(x.g, x.k, false))).join('')}</div>`;
-    h += oldgFold(
-      [...allMine0, ...allWait0].filter(x => x.old).sort((a, b) => b.t - a.t),
-      [
+    h += hcHome({
+      top,
+      mine: allMine,
+      wait: allWait0.filter(x => !x.old),
+      old: [...allMine0, ...allWait0].filter(x => x.old).sort((a, b) => b.t - a.t),
+      hid: [
         ...known
           .filter(g => g.status !== 'done' && !g.archived && oldgIsHid(g))
           .map(g => ({ g, k: null, t: g.updatedAt || 0 })),
         ...xh,
       ],
-    );
-    h += gnAlertCard();
-    h += gnRace();
-    if (me && !(window.chars && window.chars[me]))
-      h += `<button class="chprompt" data-act="chars"><span class="chpf">${CH.full(me, 'happy')}</span><span><b>Make your character</b><small>Pick your color and look. It plays in every game.</small></span><i>›</i></button>`;
-    {
-      const L = m5Lately(8).filter(k => !FV.hide.includes(k)),
-        F = FV.fav.filter(k => G[k] && !FV.hide.includes(k)),
-        P = [...new Set([...L, ...F])].slice(0, 4);
-      const Q = P.length ? P : ['c4', 'golf', 'cup', 'mancala'].filter(k => G[k]);
-      h += `<section class="menu-home"><h2 class="hs">Pick a game</h2>${m5Tabs('')}<div class="qph"><h2 class="hs">${P.length ? 'Play again' : 'Good ones to start with'}</h2></div><div class="tiles3 qp menu-again">${Q.map(tile).join('')}</div></section>`;
-    }
-    const resNew = res.filter(oldgResNew);
-    if (resNew.length)
-      h += `<div class="hrow"><h2 class="hs">Results</h2><button class="link" data-act="tab" data-t="stats">All stats ›</button></div><div class="gnlist">${resNew.slice(0, 3).map(gnResRow).join('')}</div>`;
-    if (!practice && !act.length && !res.length) h += '';
+      results: res.filter(oldgResNew),
+    });
   } else if (tab === 'new') {
     const ALL = m5All();
     h += `<div class="srow menu-sr"><label class="sfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${GNI.dice}Surprise me</button></div>`;
@@ -339,12 +299,16 @@ function viewHome() {
       if (sel === 'you') {
         const favs = FV.fav.filter(k => G[k] && !FV.hide.includes(k)),
           rt = m5Lately(8).filter(k => vis(k) && !favs.includes(k)),
-          st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl']
-            .filter(k => G[k] && vis(k) && !favs.includes(k) && !rt.includes(k))
-            .slice(0, rt.length + favs.length > 4 ? 4 : 8);
+          st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl', 'life', 'headsup', 'pinball', 'trivia']
+            .concat(m5Keys('all'))
+            .filter(k => G[k] && vis(k) && !favs.includes(k) && !rt.includes(k)),
+          /* full rows of four, so there is never a lonely tile beside an empty space */
+          full = a =>
+            a.concat([...new Set(st)].slice(0, Math.max(0, Math.ceil(Math.max(a.length, 12) / 4) * 4 - a.length)));
         if (favs.length) h += `<h2 class="hs menu-h">Favorites</h2>` + homeTiles(favs, tile);
-        if (rt.length) h += `<h2 class="hs menu-h">Played lately</h2>` + homeTiles(rt, tile);
-        if (st.length) h += `<h2 class="hs menu-h">Try one of these</h2>` + homeTiles(st, tile);
+        h +=
+          `<h2 class="hs menu-h">${rt.length ? 'Played lately and more to try' : 'Good ones to start with'}</h2>` +
+          homeTiles(full(rt), tile);
       } else h += `<h2 class="hs menu-h">${lbl}</h2>` + homeTiles(m5Keys(sel).filter(vis), tile);
       h += `<button class="link more menu-ed" data-act="home-edit">Choose favorites or hide games${FV.hide.length ? ` (${FV.hide.length} hidden)` : ''}</button>`;
     }
@@ -492,12 +456,9 @@ function plainRenderModal() {
     h = `<h2>Your name</h2><label class="f"><span>Everyone you play sees this name</span><input type="text" id="nme" value="${esc(nm(me))}" maxlength="16" autocomplete="off"></label><div class="row"><button class="btn" data-act="myname-save">Save</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
   else if (ui.modal === 'names')
     h = `<h2>Player names</h2><label class="f"><span>Player 1 (${colorNameOf('p1')})</span><input type="text" id="n1" value="${nm('p1')}" maxlength="16"></label><label class="f"><span>Player 2 (${colorNameOf('p2')})</span><input type="text" id="n2" value="${nm('p2')}" maxlength="16"></label><div class="row"><button class="btn" data-act="names-save">Save</button><button class="btn ghost" data-act="${me ? 'close' : 'back-who'}">Cancel</button></div>`;
-  else if (ui.modal === 'invite')
-    h =
-      invHtml() ||
-      (ui.invRes
-        ? `<h2>Send ${esc(ui.invRes.name)} the link</h2><div class="invcard"><span class="biglogo sm"><i></i><i></i><i></i><i></i></span><div><b>${nm(me)} invited you to Lavi Games</b><small>Tap to play. No sign-up.</small></div></div><p class="mnote">The link is only for ${esc(ui.invRes.name)}. It opens straight in as them, and they can add it to their Home Screen.</p><div class="row"><button class="btn" data-act="inv-share">Send the link</button><button class="btn ghost" data-act="close">Later</button></div>`
-        : `<h2>Invite someone</h2><p class="mnote">You get your own games with them. Your games with ${multi() && PPL.rooms[0] ? esc(withRoom(PPL.rooms[0].k === window.GN_ROOM ? null : PPL.rooms[0].k, () => nameOf(other(me)))) : 'others'} stay private.</p><label class="f"><span>Their name</span><input type="text" id="inv-name" maxlength="16" placeholder="Mom" autocomplete="off"></label><div class="row"><button class="btn" data-act="inv-go">Make their link</button><button class="btn ghost" data-act="close">Cancel</button></div>`);
+  else if (ui.modal === 'invite') h = invHtml();
+  else if (ui.modal === 'same') h = sameHtml();
+  else if (ui.modal.startsWith('person-')) h = personHtml(ui.modal.slice(7));
   else if (ui.modal === 'with')
     h = `<h2>Play ${titleOf(ui.pendingNew || '')} with?</h2><div class="withl">${pplPeople()
       .map(

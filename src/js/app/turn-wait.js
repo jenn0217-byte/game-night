@@ -743,13 +743,7 @@ document.addEventListener('click', async e => {
       return;
     }
     case 'invite':
-      invReset();
-      ui.invRes = null;
       openModal('invite');
-      setTimeout(() => {
-        const i = document.getElementById('inv-name');
-        i && i.focus();
-      }, 80);
       return;
     case 'pmylink': {
       try {
@@ -776,38 +770,12 @@ document.addEventListener('click', async e => {
       }
       return;
     }
-    case 'inv-share2':
-      await invShare();
+    case 'link-share':
+      await linkShare();
       return;
-    case 'inv-copy':
-      await invCopy();
+    case 'link-copy':
+      await linkCopy();
       return;
-    case 'inv-go': {
-      const nmv = (document.getElementById('inv-name') || {}).value;
-      t.disabled = true;
-      const r = await pplInvite(nmv);
-      t.disabled = false;
-      if (r) {
-        ui.invRes = r;
-        renderModal();
-      }
-      return;
-    }
-    case 'inv-share':
-      if (ui.invRes) {
-        const r = await pplShare(ui.invRes.link, ui.invRes.name);
-        if (r !== 'cancel') {
-          closeModal();
-          setTab('people');
-          render();
-        }
-      }
-      return;
-    case 'plink': {
-      const r = await pplLinkFor(t.dataset.k);
-      if (r) await pplShare(r.link, r.name);
-      return;
-    }
     case 'preset': {
       const r = await pplResetLink(t.dataset.k);
       if (r) {
@@ -899,11 +867,6 @@ document.addEventListener('click', async e => {
     }
     case 'cat2':
       ui.cat2 = t.dataset.c;
-      render();
-      return;
-    case 'away-x':
-      ui.awayX = 1;
-      awaySave();
       render();
       return;
     case 'surprise': {

@@ -138,7 +138,7 @@
         }
         foc(r);
       });
-    const home = !!v.querySelector(':scope>.gnhi');
+    const home = !!v.querySelector(':scope>.hc');
     if (home) {
       const seen = new Set();
       v.querySelectorAll(':scope>.tiles3').forEach(r => {

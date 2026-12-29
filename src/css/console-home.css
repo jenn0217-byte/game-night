@@ -1,0 +1,596 @@
+/* The home screen as a game system: big game row, round system buttons, then every game. */
+:root {
+  --play: #c93a80;
+  --play-edge: #96225a;
+  --hc-card: #ffffff;
+  --hc-line: #f3cfe0;
+  --hc-text: #2a2d3a;
+  --hc-soft: #6c5a68;
+  --hc-ring: #e0428c;
+}
+html.dark {
+  --hc-card: #22232b;
+  --hc-line: #353743;
+  --hc-text: #f5f5f8;
+  --hc-soft: #b4b5c2;
+  --hc-ring: #ff6db0;
+}
+/* ---- one Play button for the whole app ---- */
+.play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 48px;
+  padding: 0 22px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--play);
+  color: #fff;
+  font: 700 1.06rem var(--body);
+  box-shadow: 0 4px 0 var(--play-edge);
+  cursor: pointer;
+}
+.play-btn .gnli {
+  width: 22px;
+  height: 22px;
+}
+.play-btn .gnli .f {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.play-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--play-edge);
+}
+/* ---- the page ---- */
+.hc {
+  color: var(--hc-text);
+  margin: 0;
+}
+.hc button {
+  font-family: var(--body);
+  -webkit-tap-highlight-color: transparent;
+}
+.hc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  font: 600 0.88rem var(--body);
+  color: var(--hc-soft);
+}
+.hc-row {
+  display: flex;
+  gap: 14px;
+  margin: 6px -16px 0;
+  padding: 10px 16px 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 16px;
+  scrollbar-width: none;
+}
+.hc-row::-webkit-scrollbar,
+.hc-chips::-webkit-scrollbar,
+.hc-dock::-webkit-scrollbar {
+  display: none;
+}
+.hc-big {
+  position: relative;
+  flex: none;
+  width: min(43vw, 178px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 23%;
+  background: var(--hc-card);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+.hc-big > :is(svg, img, .ico, i):not(.gncrown) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 23%;
+  scale: 1.05;
+}
+/* the picked tile wears a ring, like the cursor on a console */
+.hc-big.on {
+  outline: 4px solid var(--hc-ring);
+  outline-offset: 3px;
+}
+.hc-big em {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(20, 21, 27, 0.86);
+  color: #fff;
+  font: 600 0.84rem var(--body);
+}
+.hc-big.hot em {
+  background: var(--play);
+}
+.hc-all {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--hc-text);
+  font-size: 1.05rem;
+}
+.hc-all span {
+  font: 700 2.6rem/1 var(--body);
+  color: var(--hc-ring);
+}
+.hc-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.hc-now {
+  flex: 1;
+  min-width: 0;
+}
+.hc-now b {
+  display: block;
+  font: 700 1.5rem/1.15 var(--body);
+}
+.hc-now small {
+  display: block;
+  margin-top: 2px;
+  font: 500 0.92rem/1.25 var(--body);
+  color: var(--hc-soft);
+}
+/* ---- round buttons ---- */
+.hc-dock {
+  display: flex;
+  gap: 4px;
+  margin: 16px -16px 0;
+  padding: 14px 10px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 1px solid var(--hc-line);
+}
+.hc-d {
+  flex: 1 0 74px;
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hc-text);
+  cursor: pointer;
+}
+.hc-d b {
+  font: 600 0.78rem/1.15 var(--body);
+  text-align: center;
+}
+.hc-c {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--hc-card);
+  border: 2px solid var(--hc-line);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+}
+.hc-d:active .hc-c {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.hc-c > svg {
+  width: 34px;
+  height: 34px;
+}
+.hc-c > em {
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  min-width: 24px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--play);
+  color: #fff;
+  font: 700 0.74rem/1.2 var(--body);
+  text-align: center;
+}
+.hc-c > i {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #8b8d9a;
+  border: 2px solid var(--hc-card);
+}
+.hc-tv.on .hc-c > i {
+  background: #2ebd6b;
+}
+.hc-face,
+.hc-face > * {
+  display: block;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+/* ---- every game ---- */
+.hc-chips {
+  display: flex;
+  gap: 8px;
+  margin: 12px -16px 0;
+  padding: 4px 16px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hc-chips button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--hc-line);
+  border-radius: 999px;
+  background: var(--hc-card);
+  color: var(--hc-text);
+  font: 600 0.95rem var(--body);
+  cursor: pointer;
+}
+.hc-chips button.on {
+  background: var(--play);
+  border-color: var(--play);
+  color: #fff;
+}
+.hc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 14px 12px;
+  padding-bottom: 12px;
+}
+.hc-t {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hc-text);
+  cursor: pointer;
+}
+.hc-t > :is(svg, img, .ico):not(.gncrown) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 20px;
+}
+.hc-t:active {
+  transform: scale(0.95);
+}
+.hc-t b {
+  font: 600 0.8rem/1.15 var(--body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.hc-t .gncrown {
+  position: absolute;
+  right: -5px;
+  top: -8px;
+  width: 24px;
+  z-index: 1;
+}
+.hc-old {
+  margin-top: 10px;
+}
+.hc-old h2 {
+  margin: 0;
+  font: 700 1.2rem var(--body);
+}
+.hc-old p {
+  margin: 2px 0 0;
+  font: 500 0.9rem var(--body);
+  color: var(--hc-soft);
+}
+/* ---- buttons beside the Play button ---- */
+.line-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 2px solid var(--hc-ring);
+  border-radius: 999px;
+  background: var(--hc-card);
+  color: var(--hc-text);
+  font: 600 1rem var(--body);
+  cursor: pointer;
+}
+.line-btn:active {
+  transform: translateY(2px);
+}
+.wide {
+  width: 100%;
+}
+.play-btn:disabled,
+.line-btn:disabled {
+  opacity: 0.5;
+}
+:is(.play-btn, .line-btn) > svg:not(.gnli) {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sheet > :is(.play-btn, .line-btn).wide {
+  margin: 10px 0 0;
+}
+.sheet .mnote.mid {
+  text-align: center;
+}
+.link-qr {
+  display: grid;
+  place-items: center;
+  width: 210px;
+  height: 210px;
+  margin: 6px auto 0;
+  padding: 8px;
+  border-radius: 20px;
+  background: #fff;
+  color: #6c5a68;
+}
+.link-qr div,
+.link-qr svg {
+  width: 100%;
+  height: 100%;
+}
+/* ---- people ---- */
+.pp-add {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0 6px;
+}
+.pp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 12px 10px;
+  border: 1px solid var(--hc-line);
+  border-radius: 22px;
+  background: var(--hc-card);
+}
+.pp-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hc-text);
+  text-align: left;
+  cursor: pointer;
+}
+.pp-who .pc,
+.pp-who .pc > * {
+  display: block;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.pp-who .ptx {
+  flex: 1;
+  min-width: 0;
+}
+.pp-who b {
+  display: block;
+  font: 700 1.12rem var(--body);
+}
+.pp-who small {
+  display: block;
+  font: 500 0.9rem/1.25 var(--body);
+  color: var(--hc-soft);
+}
+.pp-who em {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--play);
+  color: #fff;
+  font: 600 0.8rem var(--body);
+}
+.pp-who > i {
+  font: 700 0.8rem var(--body);
+  letter-spacing: 1px;
+  color: var(--hc-soft);
+}
+.pphead .line-btn {
+  margin-left: auto;
+}
+/* ---- the same button look on every menu: pink = go, outlined = everything else ---- */
+html body:not(.ingame) :is(#view, #modal) .btn:not(.ghost):not(.play-btn),
+html body #modal .sheet .btn:not(.ghost),
+html body #view .gnrow .go,
+html body #view .gnrw .rb2:not(.ghost),
+html body .alert-pop .g4pp,
+html body #view .alert-list .g4ao,
+html body #view .gncta,
+html body .home-shelf .trs-card .btn {
+  background: var(--play) !important;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: 0 4px 0 var(--play-edge) !important;
+  border-radius: 999px !important;
+}
+html body #view .gnrow .go {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 18px;
+}
+html body:not(.ingame) :is(#view, #modal) .btn.ghost,
+html body #view .gnrw .rb2.ghost,
+html body #view > .srow.menu-sr .surp {
+  background: var(--hc-card) !important;
+  border: 2px solid var(--hc-ring) !important;
+  color: var(--hc-text) !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+/* ---- games page: pictures without boxes around them, four in a row ---- */
+html body #view > .tiles3:not(:has(.edit)) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important;
+  gap: 14px 12px !important;
+}
+html body #view > .tiles3 > button.t3 {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  min-height: 0 !important;
+  width: auto !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body #view > .tiles3 > button.t3 > :is(svg, img, .ico):not(.gncrown) {
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+  aspect-ratio: 1;
+  margin: 0 !important;
+}
+html body #view > .tiles3 > button.t3 b {
+  font: 600 0.8rem/1.15 var(--body) !important;
+  color: var(--hc-text) !important;
+  text-align: center;
+}
+/* ---- shop ---- */
+.trs-worn {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.trs .trs-worn button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--hc-line);
+  border-radius: 16px;
+  background: var(--hc-card);
+  overflow: hidden;
+}
+.trs .trs-worn .p,
+.trs .trs-worn .p img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+html body .trs .trs-tabs {
+  border-bottom: 2px solid var(--hc-line);
+}
+/* headings never stop half hidden under the row of tabs */
+html body .trs .trs-tabs + .trs-body {
+  padding-top: 0;
+  scroll-snap-type: y proximity;
+}
+html body .trs .trs-tabs + .trs-body h4 {
+  margin: 0 2px;
+  padding: 14px 0 8px;
+  scroll-snap-align: start;
+}
+.pp-who small span {
+  display: block;
+}
+.sheet .mnote > span + span::before {
+  content: ' · ';
+}
+.trs .trs-worn .gnw-wsp {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.trs .trs-worn button {
+  position: relative;
+}
+html body #view .home-sh .go,
+html body #view .trs-inf .trs-b:not(.wh),
+html body .trs .trs-b:not(.wh):not(.sure) {
+  background: var(--play) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 0 var(--play-edge) !important;
+}
+@media (max-width: 380px) {
+  .hc-top {
+    font-size: 0.8rem;
+    gap: 6px;
+  }
+  .hc-top > :first-child {
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  html body #view > .tiles3:not(:has(.edit)),
+  html:not(.gnbig) .hc-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px 10px !important;
+  }
+  html:not(.gnbig) .pp-row,
+  html:not(.gnbig) .pphead {
+    gap: 8px !important;
+    padding-inline: 10px !important;
+  }
+  html:not(.gnbig) .pp-who small,
+  html:not(.gnbig) .pphead small {
+    font-size: 0.78rem;
+  }
+}
+html.gnbig body #view > .tiles3:not(:has(.edit)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html body .sheet .g3dbig > i,
+html body .bothsh .g3dbig > i,
+html body .g3dbig > i {
+  background: var(--play) !important;
+  color: #fff !important;
+}
+html body .sheet .prow.wp > i {
+  background: var(--play) !important;
+  color: #fff !important;
+}
+.pp-who em {
+  white-space: nowrap;
+}

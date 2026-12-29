@@ -254,10 +254,10 @@ html.dark .trs {
   background: linear-gradient(#fbb1ce, #f59cc0);
 }
 html.dark .trs-stage {
-  background: radial-gradient(90% 80% at 26% 34%, #5b3c4d 0%, #43303c 55%, #32262f 100%);
+  background: radial-gradient(90% 80% at 26% 34%, #34353f 0%, #24252d 55%, #1c1d23 100%);
 }
 html.dark .trs-stage::before {
-  background: linear-gradient(#4b3341, #3d2b36);
+  background: linear-gradient(#2b2c35, #212229);
 }
 .trs-pod {
   position: absolute;
@@ -273,9 +273,9 @@ html.dark .trs-stage::before {
     0 14px 16px rgba(120, 40, 80, 0.25);
 }
 html.dark .trs-pod {
-  background: #6a5562;
+  background: #4a4c59;
   box-shadow:
-    0 8px 0 #4e3d48,
+    0 8px 0 #363843,
     0 14px 16px rgba(0, 0, 0, 0.4);
 }
 .trs-view {

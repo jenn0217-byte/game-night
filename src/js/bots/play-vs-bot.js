@@ -754,11 +754,6 @@ VB.memo = (g, seat) => {
     }
     const out = next();
     try {
-      VB.home();
-    } catch (e) {
-      report(e);
-    }
-    try {
       if (!VB.tPend && !VB.busy && VB.cur()) VB.tick();
     } catch (e) {
       report(e);

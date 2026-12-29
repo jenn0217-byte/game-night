@@ -148,6 +148,15 @@ const store = {
         if (m1) hp = m1[1];
         const m = /[#&]k=([A-Za-z0-9_-]{8,})/.exec(location.hash || '');
         if (m) hk = m[1];
+        const mj = /[#&]j=([A-Za-z0-9_-]{24,})/.exec(location.hash || '');
+        if (mj) {
+          hp = await linkOpen(mj[1]);
+          if (!hp && !PPL.rooms.length) {
+            splashOff();
+            landing('That link didn’t work. Ask your friend to send it again.');
+            return;
+          }
+        }
       } catch (e) {
         report(e);
       }
@@ -312,6 +321,7 @@ const store = {
           names = { ...names, ...d.names };
           KnownPlayers.keep(window.GN_ROOM, { names: d.names });
           if (d.reg && !PPL.reg) PPL.reg = d.reg;
+          linkSame(window.GN_ROOM, d);
           render();
         }
       },
@@ -330,6 +340,7 @@ const store = {
           } catch (e) {
             report(e);
           }
+          linkWatch();
         })();
         // join.js arrives after the page, so on a slow connection it may not be here yet
         if (window.LaviJoin) LaviJoin.ready(gnJoinApp);

@@ -20,10 +20,6 @@ async function gamePage(address) {
 }
 
 /* Shop card on the home screen */
-function gnShopCard() {
-  const n = Wallet.left ? Wallet.left() : 0;
-  return `<button class="gnshoprow" data-gnshop="1" aria-label="Shop, ${n} coins to spend"><span class="gnshic">${Wallet.COINSVG || ''}</span><span class="gnshtx"><b>Shop <em class="gnshnew">NEW</em></b><small><span class="gnshc">${Number(n).toLocaleString('en-US')} coins to spend</span> · hats, outfits, shoes, balls, karts and more</small></span><i>›</i></button>`;
-}
 /*
  * Play on the TV: one place for phone games and TV games. The TV server writes its join address to
  * gn/{room}/meta/tv. Only rooms with a TV get the card. Tap = this same window becomes the TV
@@ -31,20 +27,13 @@ function gnShopCard() {
  */
 (() => {
   const T = { url: null, st: null, room: null, at: 0, busy: 0, pingAt: 0 };
-  function stTxt() {
-    return T.st === 'on'
-      ? '<span class="tvst on">● TV is ready</span>'
-      : T.st === 'wait'
-        ? '<span class="tvst wait">● Turn on the TV screen</span>'
-        : T.st === 'off'
-          ? '<span class="tvst off">● TV is off right now</span>'
-          : '<span class="tvst">Checking the TV…</span>';
-  }
+  /* the TV button in the home row: a green dot when the big screen is on */
   function html() {
-    return `<div class="tvwrap"><button class="tvbig${T.st === 'off' ? ' off' : ''}" data-act="tv-open"><span class="tvic gic gic-tv"></span><span class="tvtx"><b>Join the TV</b><small>Open the big screen and join the game that's on. ${stTxt()}</small></span><i>›</i></button></div>`;
+    const st = { on: 'TV is ready', wait: 'Turn on the TV', off: 'TV is off' }[T.st] || 'TV';
+    return `<button class="hc-d hc-tv ${T.st || ''}" data-act="tv-open"><span class="hc-c">${HCI.tv}<i></i></span><b>${st}</b></button>`;
   }
   function paint() {
-    const old = document.querySelector('.tvwrap');
+    const old = document.querySelector('.hc-tv');
     if (!T.url) {
       if (old) old.remove();
       return;
@@ -53,11 +42,8 @@ function gnShopCard() {
       old.outerHTML = html();
       return;
     }
-    const at = document.querySelector('.gnhi');
-    if (at && homeOn()) at.insertAdjacentHTML('afterend', html());
-  }
-  function homeOn() {
-    return homeTab === 'play' && !practice;
+    const at = document.querySelector('.hc-dock');
+    if (at) at.insertAdjacentHTML('afterbegin', html());
   }
   async function ping() {
     if (!T.url) return;
@@ -171,9 +157,6 @@ window.IslandGame = {
     <circle cx="25.5" cy="18" r="1.9" fill="#7A4A2A"/>
     <circle cx="29" cy="18.6" r="1.9" fill="#7A4A2A"/>
   </svg>`,
-  card: function () {
-    return `<button class="islrow" data-act="isl-open"><span class="islic">${this.picture}</span><span class="isltx"><b>Lavi Island</b></span><i>›</i></button>`;
-  },
   open: async function () {
     try {
       if (document.getElementById('gisl')) return;

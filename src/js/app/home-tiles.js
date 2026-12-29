@@ -1,60 +1,6 @@
 (function () {
   if (window.homeTilesReady) return;
   window.homeTilesReady = 1;
-  function trio() {
-    const v = document.getElementById('view');
-    if (!v) return;
-    const sh = v.querySelector(':scope>.gnshoprow'),
-      is = v.querySelector(':scope>.islrow');
-    if (!sh && !is) return;
-    const ch = v.querySelector(':scope>.chprompt');
-    const items = [sh, is, ch].filter(Boolean);
-    if (items.length < 2) return;
-    const t = document.createElement('div');
-    t.className = 'home-buttons';
-    t.style.setProperty('--home-count', items.length);
-    items[0].before(t);
-    items.forEach(x => t.appendChild(x));
-    if (sh) {
-      const c = sh.querySelector('.gnshc');
-      if (c) {
-        const m = (c.textContent.match(/[\d,]+/) || ['0'])[0];
-        const sm = c.closest('small') || c;
-        sm.textContent = m + ' coins';
-        sm.classList.add('gnshc', 'home-caption');
-      }
-      const tx = sh.querySelector('.gnshtx b');
-      if (tx && !tx.dataset.tipped) {
-        tx.dataset.tipped = 1;
-        tx.childNodes.forEach(n => {
-          if (n.nodeType === 3) n.textContent = n.textContent.replace('Shop', 'Shop');
-        });
-      }
-    }
-    if (ch) {
-      const b = ch.querySelector('b');
-      if (b) b.textContent = 'My character';
-      const f = ch.querySelector('.chpf'),
-        a = document.querySelector('.gnme .chava');
-      if (f && a) {
-        const k = String(a.innerHTML.length);
-        if (f.dataset.mood !== k) {
-          f.innerHTML = a.innerHTML;
-          f.dataset.mood = k;
-          f.classList.add('motion-av');
-        }
-      }
-    }
-    if (is) {
-      const b = is.querySelector('b');
-      if (b) b.textContent = 'Lavi Island';
-    }
-    const wk = v.querySelector(':scope>.gnwk');
-    if (wk) {
-      wk.classList.add('home-week');
-      t.after(wk);
-    }
-  }
   function done() {
     const sv = document.querySelector('#view .chsave');
     let d = document.querySelector('.maker-done');
@@ -93,11 +39,6 @@
   function run() {
     if (busy) return;
     busy = 1;
-    try {
-      trio();
-    } catch (e) {
-      report(e);
-    }
     try {
       done();
     } catch (e) {

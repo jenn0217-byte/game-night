@@ -22,8 +22,8 @@
 .lj-h{min-height:18px;margin:4px 2px 0;font-size:14px;line-height:18px;color:#6E4C5E}.lj-h:empty{min-height:0;margin:0}
 .lj-h.good{color:#0B6B43}.lj-h.bad,.lj-err{color:#B3123A}
 .lj-err{margin:10px 0 0;font-size:15px;font-weight:700;text-align:center;line-height:1.35}.lj-err:empty{display:none}
-.lj-b{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:27px;background:#2A2D3A;color:#fff;font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;cursor:pointer}
-.lj-b.soft{background:#FFE1EC;color:#2A2D3A;margin-top:12px}.lj-b:active{transform:scale(.98)}.lj-b[disabled]{opacity:.6}
+.lj-b{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:27px;background:#C93A80;box-shadow:0 4px 0 #96225A;color:#fff;font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;cursor:pointer}
+.lj-b.soft,.lj-b.plain{background:#fff;color:#2A2D3A;border:2px solid #C93A80;box-shadow:none}.lj-b.soft{margin-top:14px}.lj-b:active{transform:scale(.98)}.lj-b[disabled]{opacity:.6}
 .lj-b:focus-visible,.lj-link:focus-visible,.lj-back:focus-visible{outline:3px solid #D43A80;outline-offset:2px}
 .lj-s{margin:12px 0 0;text-align:center;font-size:15px;color:#5E4452}
 .lj-link{border:0;background:none;color:#B31763;font-family:inherit;font-weight:700;font-size:15px;line-height:1.2;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer;margin-top:4px}.lj-link.in{padding:0 2px;margin:0}
@@ -37,7 +37,7 @@
 .lj-four img{display:block;width:86%;margin:8% auto 0}
 #lj .lj-four button{background:#fff!important}#lj .lj-four [aria-pressed=true]{border-color:#C93A80;background:#FFC4DD!important}
 .lj-four button:focus-visible{outline:3px solid #D43A80;outline-offset:2px}
-.lj-b.plain{background:#fff;color:#2A2D3A}.lj-gap{flex:1 0 0}
+.lj-gap{flex:1 0 0}
 @media (orientation:landscape) and (max-height:560px){.lj-look{display:grid;grid-template-columns:1fr 1.2fr;gap:10px 18px;max-width:none;align-content:center}.lj-big{grid-row:1/4;min-height:0;height:min(72vh,300px)}.lj-look .lj-b,.lj-four{margin-top:0}.lj-four button{aspect-ratio:auto;height:84px}.lj-gap{display:none}}
 /* People page */
 html:not(.dark) body .pinv,html:not(.dark) body .pinv b{color:#2A2D3A}html:not(.dark) body .pinv small{color:#5E4452}body .pinv>span{color:#fff}html.dark body .pinv{color:#f2f2f5}html.dark body .pinv small{color:#a3a3ad}html.dark body .pinv>span{background:#c93a80!important}

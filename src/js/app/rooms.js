@@ -10,6 +10,7 @@ const rkey = () => {
 };
 function pplLoad() {
   PPL.rooms = Saved.json('gn-rooms', []);
+  PPL.off = Saved.json('gn-off', {});
   PPL.pkey = Saved.get('gn-person') || null;
 }
 function pplSave() {
@@ -76,6 +77,10 @@ async function pplWatch() {
           S.names = d.names;
           KnownPlayers.keep(r.k, { names: d.names });
           S.acct = d.acct || {};
+          if (d.same) {
+            S.same = d.same;
+            linkSame(r.k, d);
+          }
           if (d.invite) S.invite = d.invite;
           pplRender();
         }
@@ -122,6 +127,7 @@ function withRoom(k, fn) {
 function pplPeople() {
   /* one entry per room: who you play with there */ const out = [];
   for (const r of PPL.rooms) {
+    if ((PPL.off || {})[r.k]) continue;
     const act = r.k === window.GN_ROOM,
       S = act ? { games, names, chars: window.chars, seat: me } : PPL.sum[r.k];
     if (!S) continue;
@@ -144,7 +150,18 @@ function pplPeople() {
       games: gs,
     });
   }
-  return out;
+  /* the same person invited twice: the empty copy stays off the list */
+  const played = p => p.games.filter(g => g.status === 'done').length,
+    last = p => Math.max(0, ...p.games.map(g => g.updatedAt || 0)),
+    best = (a, b) => !!b.u - !!a.u || played(b) - played(a) || last(b) - last(a);
+  return out.filter(
+    p =>
+      p.u ||
+      p.act ||
+      played(p) ||
+      now() - last(p) < OLDG_MS ||
+      out.filter(x => sameName(x.name, p.name)).sort(best)[0] === p,
+  );
 }
 function roomSwitch(k, then) {
   const r = PPL.rooms.find(x => x.k === k);

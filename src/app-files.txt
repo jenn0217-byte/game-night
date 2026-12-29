@@ -190,6 +190,7 @@ app/rooms
 vendor/qrcode
 app/invites
 app/home
+app/console-home
 app/game-list
 app/board-zoom
 app/settings-and-splash

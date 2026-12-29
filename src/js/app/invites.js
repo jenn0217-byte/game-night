@@ -1,9 +1,247 @@
 /*
- * 7: easier invites. One sheet: their name, Share invite (phone share sheet), Copy link, and a QR
- * code for someone nearby. The link is made while they type, so Share opens straight from the tap.
+ * One invite link per player. Anyone who opens it makes a name and a password (or logs in) and is
+ * then on this player's list. The link's own record holds a lock: new friends leave the key of the
+ * room they share in it, closed so that only the player who sent the link can read it.
  */
-const INV = { res: null, busy: null, name: '', t: 0 };
-function invQR(link) {
+const LINK = { key: null, url: '', busy: null, off: null, ask: null };
+const lkAlg = { name: 'ECDH', namedCurve: 'P-256' },
+  b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))),
+  unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)),
+  lkSecret = (mine, theirs) =>
+    crypto.subtle.deriveKey({ name: 'ECDH', public: theirs }, mine, { name: 'AES-GCM', length: 256 }, false, [
+      'encrypt',
+      'decrypt',
+    ]);
+async function lkClose(lock, value) {
+  const pair = await crypto.subtle.generateKey(lkAlg, true, ['deriveKey']),
+    lockKey = await crypto.subtle.importKey('jwk', JSON.parse(lock), lkAlg, false, []),
+    iv = crypto.getRandomValues(new Uint8Array(12)),
+    data = new TextEncoder().encode(JSON.stringify(value)),
+    shut = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lkSecret(pair.privateKey, lockKey), data);
+  return { e: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)), i: b64(iv), c: b64(shut) };
+}
+async function lkOpen(secret, note) {
+  const mine = await crypto.subtle.importKey('jwk', JSON.parse(secret), lkAlg, false, ['deriveKey']),
+    theirs = await crypto.subtle.importKey('jwk', JSON.parse(note.e), lkAlg, false, []),
+    key = await lkSecret(mine, theirs),
+    data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(note.i) }, key, unb64(note.c));
+  return JSON.parse(new TextDecoder().decode(data));
+}
+const myLogin = () => ((window.LaviAcct && LaviAcct.me()) || {}).u || '';
+/* my link, made the first time it is needed and the same ever after */
+async function myLink() {
+  if (LINK.url) return LINK.url;
+  if (!LINK.busy)
+    LINK.busy = (async () => {
+      const me1 = await fbDb(await pplMine()),
+        P = (await docOnce(me1, 'meta/me')) || {};
+      let key = P.link;
+      if (!key) {
+        const pair = await crypto.subtle.generateKey(lkAlg, true, ['deriveKey']);
+        key = rkey();
+        await (await fbDb(key)).doc('meta/link').set({
+          name: nameOf(me),
+          u: myLogin(),
+          lock: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)),
+          reg: pplReg(),
+          at: now(),
+        });
+        await me1
+          .doc('meta/me')
+          .update({ link: key, linkKey: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey)) });
+      } else (await fbDb(key)).doc('meta/link').update({ name: nameOf(me), u: myLogin() });
+      LINK.key = key;
+      LINK.url = appLink('j=' + key);
+      linkWatch();
+      return LINK.url;
+    })().finally(() => (LINK.busy = null));
+  return LINK.busy;
+}
+/* new friends who used my link: they go on my list by themselves */
+async function linkWatch() {
+  if (LINK.off || !multi()) return;
+  LINK.off = 1;
+  try {
+    const P = (await docOnce(await fbDb(await pplMine()), 'meta/me')) || {};
+    if (P.off) {
+      PPL.off = P.off;
+      Saved.set('gn-off', JSON.stringify(P.off));
+      render();
+    }
+    if (!P.link) {
+      LINK.off = null;
+      return;
+    }
+    const db = await fbDb(P.link);
+    LINK.key = P.link;
+    LINK.url = appLink('j=' + P.link);
+    db.doc('meta/joins').onSnapshot(
+      async s => {
+        const notes = Object.entries((s.exists && s.data()) || {}).filter(([, n]) => n && n.c);
+        for (const [id, note] of notes) {
+          try {
+            await linkJoined(await lkOpen(P.linkKey, note));
+          } catch (e) {
+            report(e);
+          }
+          await db.doc('meta/joins').update({ [id]: null });
+        }
+      },
+      () => {},
+    );
+  } catch (e) {
+    LINK.off = null;
+    report(e);
+  }
+}
+const sameName = (a, b) =>
+  String(a || '')
+    .trim()
+    .toLowerCase() ===
+  String(b || '')
+    .trim()
+    .toLowerCase();
+async function linkJoined(who) {
+  if (PPL.rooms.some(r => r.k === who.room)) return;
+  const P = pplPeople(),
+    db = await fbDb(who.room);
+  /* already on my list with the same account: nothing new to add */
+  const known = who.u && P.find(p => p.u === who.u);
+  if (known) {
+    await db.doc('meta/players').update({ same: known.k });
+    return;
+  }
+  const old = P.find(p => !p.u && sameName(p.name, who.name));
+  if (old && (await linkAskSame(who.name))) {
+    await (await fbDb(old.k)).doc('meta/players').update({ acct: { [old.o]: who.u || '' } });
+    await db.doc('meta/players').update({ same: old.k, sameSeat: old.o });
+    toast(who.name + ' is in. Your games together are still here.');
+    return;
+  }
+  const look = window.chars && window.chars[me];
+  await db.doc('meta/players').update({ names: { p1: nameOf(me) }, acct: { p1: myLogin() } });
+  if (look) await db.doc('meta/chars').update({ p1: look });
+  pplAddRoom(who.room, 'p1', { with: who.name, pl: 1 });
+  await pplPersonAddRoom(who.room, 'p1');
+  pplRegAdd(who.room, nameOf(me), who.name);
+  pplWatch();
+  render();
+  toast(who.name + ' joined with your link. You can play now.');
+}
+function linkAskSame(name) {
+  return new Promise(ok => {
+    LINK.ask = {
+      name,
+      ok: yes => {
+        LINK.ask = null;
+        closeModal();
+        ok(yes);
+      },
+    };
+    openModal('same');
+  });
+}
+function sameHtml() {
+  const n = esc((LINK.ask || {}).name || '');
+  return `<h2>${n} joined with your link</h2><p class="mnote">Is this the ${n} you already play with?</p><button class="play-btn wide" data-same="1">Yes, keep our games</button><button class="line-btn wide" data-same="0">No, someone new</button>`;
+}
+/*
+ * Someone opened a link (#j=…). On a new phone they get a room with the sender and the create
+ * account screen; someone who already plays here is added right away.
+ */
+async function linkOpen(key) {
+  const wait = Saved.json('gn-join', null);
+  if (wait && wait.key === key && !PPL.rooms.some(r => r.k !== wait.room)) return wait.pk;
+  const link = await docOnce(await fbDb(key), 'meta/link');
+  if (!link) return null;
+  const room = rkey(),
+    playing = PPL.rooms.some(r => r.seat);
+  if (playing) {
+    setTimeout(() => linkAdd(key, link, room), 1500);
+    return null;
+  }
+  const pk = rkey();
+  await (await fbDb(room)).doc('meta/players').set({
+    names: { p1: link.name, p2: '' },
+    acct: { p1: link.u || '' },
+    reg: link.reg || null,
+    by: link.name,
+    at: now(),
+  });
+  await (await fbDb(pk)).doc('meta/me').set({
+    name: '',
+    rooms: [{ k: room, seat: 'p2', with: link.name }],
+    by: link.name,
+    reg: link.reg || null,
+    at: now(),
+  });
+  Saved.set('gn-join', JSON.stringify({ key, room, pk }));
+  return pk;
+}
+async function linkAdd(key, link, room) {
+  if (LINK.key === key || (link.u && link.u === myLogin())) {
+    toast('This is your own link. Send it to a friend.');
+    return;
+  }
+  if (Saved.json('gn-links', {})[key] || (link.u && pplPeople().some(p => p.u === link.u))) {
+    toast('You already play with ' + link.name + '.');
+    return;
+  }
+  const look = window.chars && window.chars[me];
+  await (await fbDb(room)).doc('meta/players').set({
+    names: { p1: link.name, p2: nameOf(me) },
+    acct: { p1: link.u || '', p2: myLogin() },
+    reg: link.reg || null,
+    by: link.name,
+    at: now(),
+  });
+  if (look) await (await fbDb(room)).doc('meta/chars').set({ p2: look });
+  pplAddRoom(room, 'p2', { with: link.name, pl: 1 });
+  await pplPersonAddRoom(room, 'p2');
+  await linkTell(key, room);
+  pplWatch();
+  render();
+  toast('You and ' + link.name + ' can play now.');
+}
+/* leaves the note for the person whose link it was */
+async function linkTell(key, room, name) {
+  const db = await fbDb(key),
+    link = await docOnce(db, 'meta/link');
+  if (!link) return;
+  Saved.set('gn-links', JSON.stringify({ ...Saved.json('gn-links', {}), [key]: 1 }));
+  const note = await lkClose(link.lock, { name: name || nameOf(me), u: myLogin(), room });
+  await db.doc('meta/joins').update({ ['j' + rkey().replace(/\W/g, '')]: note });
+}
+async function linkDone(name) {
+  const wait = Saved.json('gn-join', null);
+  if (!wait) return;
+  Saved.remove('gn-join');
+  try {
+    await linkTell(wait.key, wait.room, name);
+  } catch (e) {
+    report(e);
+  }
+}
+/* a room that turned out to be someone I already play with: go back to our old one */
+async function linkSame(k, d) {
+  if (!d || !d.same || (PPL.off || {})[k]) return;
+  if (d.sameSeat && !PPL.rooms.some(r => r.k === d.same)) {
+    pplAddRoom(d.same, d.sameSeat, { with: d.names && d.names.p1, pl: 1 });
+    await (await fbDb(d.same)).doc('meta/players').update({ names: { [d.sameSeat]: nameOf(me) } });
+    await pplPersonAddRoom(d.same, d.sameSeat);
+  }
+  await pplHide(k, 1);
+  if (k === window.GN_ROOM && PPL.rooms.some(r => r.k === d.same)) roomSwitch(d.same);
+  else pplWatch();
+}
+/* off my list: scores and games are kept, and it can be brought back */
+async function pplHide(k, on) {
+  PPL.off = { ...PPL.off, [k]: on ? 1 : null };
+  Saved.set('gn-off', JSON.stringify(PPL.off));
+  render();
+  await (await fbDb(await pplMine())).doc('meta/me').update({ off: { [k]: on ? 1 : null } });
+}
+function linkQR(link) {
   try {
     const q = qrcode(0, 'M');
     q.addData(link);
@@ -13,145 +251,108 @@ function invQR(link) {
     return '';
   }
 }
-function invRename(r, name) {
-  r.name = name;
-  (async () => {
-    try {
-      const db = await fbDb(r.k);
-      await db.doc('meta/players').update({ names: { p2: name } });
-      const pk = (r.link.match(/p=([\w-]+)/) || [])[1];
-      if (pk) {
-        const pd = await fbDb(pk);
-        await pd.doc('meta/me').update({ name });
-      }
-      const rr = PPL.rooms.find(x => x.k === r.k);
-      if (rr) {
-        rr.with = name;
-        pplSave();
-      }
-      pplRegAdd(r.k, nameOf(me), name);
-    } catch (e) {
-      report(e);
-    }
-  })();
-}
-function invEnsure(name) {
-  name = (name || '').trim().slice(0, 16);
-  if (!name) return null;
-  if (INV.res) {
-    if (INV.res.name !== name) invRename(INV.res, name);
-    return INV.res;
-  }
-  if (!INV.busy)
-    INV.busy = pplInvite(name).then(
-      r => {
-        INV.busy = null;
-        if (r) {
-          INV.res = r;
-          const v = ((document.getElementById('inv-name') || {}).value || '').trim().slice(0, 16);
-          if (v && v !== r.name) invRename(r, v);
-        }
-        invPaint();
-        return r;
-      },
-      () => {
-        INV.busy = null;
-        return null;
+const SHARE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+function invHtml() {
+  if (!LINK.url)
+    myLink().then(
+      () => ui.modal === 'invite' && renderModal(),
+      e => {
+        report(e);
+        closeModal();
+        toast('Couldn’t reach the game server. Try again.');
       },
     );
-  return INV.busy;
+  return `<h2>Invite people</h2><p class="mnote">This is your link. It works for everyone. They open it, pick a name and a password, and you can play.</p>
+<div class="link-qr">${LINK.url ? `<div role="img" aria-label="QR code for your link">${linkQR(LINK.url)}</div>` : '<span>Getting your link…</span>'}</div><p class="mnote mid">Next to you? They can scan this with their camera.</p>
+<button class="play-btn wide" data-act="link-share"${LINK.url ? '' : ' disabled'}>${SHARE}Send my link</button><button class="line-btn wide" data-act="link-copy"${LINK.url ? '' : ' disabled'}>Copy link</button><button class="link" data-act="close">Done</button>`;
 }
-function invQrBox() {
-  const r = INV.res;
-  if (!r) return `<div class="invqe">${INV.busy ? 'Making their invite…' : 'Their QR code shows here'}</div>`;
-  return `<div class="invqi" role="img" aria-label="QR code for ${esc(r.name)}’s invite">${invQR(r.link)}</div><small>Next to you? They scan this with their camera.</small>`;
-}
-function invPaint() {
-  const q = document.getElementById('invq');
-  if (q) q.innerHTML = invQrBox();
-  const b = document.querySelector('[data-act="inv-share2"]');
-  if (b) b.classList.toggle('wait', !!INV.busy && !INV.res);
-}
-function invHtml() {
-  return `<h2>Invite someone</h2><p class="mnote">You get your own games with them. Type their name, then send it by text or let them scan it.</p>
-<label class="f"><span>Their name</span><input type="text" id="inv-name" maxlength="16" placeholder="Mom" autocomplete="off" enterkeyhint="send" value="${esc(INV.name || '')}"></label>
-<div class="invq" id="invq">${invQrBox()}</div>
-<button class="btn invsh" data-act="inv-share2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share invite</button>
-<div class="row"><button class="btn ghost" data-act="inv-copy">Copy link</button><button class="btn ghost" data-act="close">Done</button></div>
-<p class="pfine invfine">The link signs them in as them, so send it only to them.</p>`;
-}
-function invReset() {
-  INV.res = null;
-  INV.busy = null;
-  INV.name = '';
-  clearTimeout(INV.t);
-}
-document.addEventListener('input', e => {
-  if (!e.target || e.target.id !== 'inv-name') return;
-  INV.name = e.target.value;
-  clearTimeout(INV.t);
-  if (INV.res) {
-    if (INV.name.trim()) INV.t = setTimeout(() => invEnsure(INV.name), 500);
-    return;
-  }
-  if (INV.name.trim())
-    INV.t = setTimeout(() => {
-      invEnsure(INV.name);
-      invPaint();
-    }, 600);
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target && e.target.id === 'inv-name') {
-    e.preventDefault();
-    const b = document.querySelector('[data-act="inv-share2"]');
-    b && b.click();
-  }
-});
-async function invGet() {
-  const v = ((document.getElementById('inv-name') || {}).value || '').trim();
-  if (!v) {
-    toast('Type their name first');
-    const i = document.getElementById('inv-name');
-    i && i.focus();
-    return { r: null };
-  }
-  const ready = !!INV.res;
-  const r = ready ? invEnsure(v) : await invEnsure(v);
-  return { r, ready };
-}
-async function invShare() {
-  const { r, ready } = await invGet();
-  if (!r) return;
-  const text = `${nameOf(me)} invited you to Lavi Games. Tap to play:`;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'Lavi Games', text, url: r.link });
-      pplRender();
-      return;
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-      if (!ready) {
-        toast('Invite ready. Tap Share invite again.');
-        return;
-      }
-    }
-  }
-  await invCopy();
-}
-async function invCopy() {
-  const { r } = await invGet();
-  if (!r) return;
+async function linkCopy() {
   try {
-    await navigator.clipboard.writeText(r.link);
-    toast('Link copied. Paste it in a text to ' + r.name);
+    await navigator.clipboard.writeText(LINK.url);
+    toast('Link copied. Paste it in a text.');
   } catch (_) {
-    ui.showLink = r.link;
-    toast('Copy the link from the People tab');
+    ui.showLink = LINK.url;
     closeModal();
     setTab('people');
     render();
   }
 }
+async function linkShare() {
+  if (navigator.share)
+    try {
+      await navigator.share({
+        title: 'Lavi Games',
+        text: `Play games with ${nameOf(me)} on Lavi Games:`,
+        url: LINK.url,
+      });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  await linkCopy();
+}
+/* one person: the score, a new link if they are locked out, and taking them off the list */
+function personHtml(k) {
+  const p = pplPeople().find(x => x.k === k);
+  if (!p) return '';
+  const n = esc(p.name);
+  if (ui.personOff)
+    return `<h2>Remove ${n}?</h2><p class="mnote">${n} comes off your list. Your scores are kept, and you can bring ${n} back.</p><button class="play-btn wide" data-person="off" data-k="${k}">Remove</button><button class="line-btn wide" data-person="keep">Keep ${n}</button>`;
+  return `<h2>${n}</h2><p class="mnote">${pplScore(p)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${GNI.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
+}
+function pplScore(p, extra) {
+  const r = { w: 0, l: 0, t: 0 };
+  for (const g of p.games)
+    if (g.status === 'done') {
+      if (g.winner === p.seat) r.w++;
+      else if (g.winner === p.o) r.l++;
+      else if (g.winner === 'tie') r.t++;
+    }
+  const more = [r.t && r.w + r.l ? `${r.t} ${r.t > 1 ? 'ties' : 'tie'}` : '', extra].filter(Boolean).join(' · '),
+    first = !(r.w + r.l + r.t)
+      ? 'No finished games yet'
+      : !(r.w + r.l)
+        ? `${r.t} ${r.t > 1 ? 'tie games' : 'tie game'}`
+        : r.w > r.l
+          ? `You lead ${r.w} to ${r.l}`
+          : r.w < r.l
+            ? `${esc(p.name)} leads ${r.l} to ${r.w}`
+            : `Even, ${r.w} to ${r.l}`;
+  return `<span>${first}</span>${more ? `<span>${more}</span>` : ''}`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-person],[data-same]');
+  if (!t) return;
+  if (t.dataset.same) {
+    if (LINK.ask) LINK.ask.ok(t.dataset.same === '1');
+    return;
+  }
+  const k = t.dataset.k,
+    a = t.dataset.person;
+  gnSfx('tap');
+  if (a === 'play') {
+    closeModal();
+    const p = pplPeople().find(x => x.k === k);
+    if (p && !p.act) {
+      setTab('new');
+      roomSwitch(k);
+    } else {
+      setTab('new');
+      render();
+      scrollTo(0, 0);
+    }
+  } else if (a === 'off') {
+    const p = pplPeople().find(x => x.k === k),
+      next = pplPeople().find(x => x.k !== k);
+    closeModal();
+    pplHide(k, 1).then(() => p && p.act && next && roomSwitch(next.k));
+  } else if (a === 'back') pplHide(k, 0);
+  else {
+    ui.personOff = a === 'ask';
+    openModal('person-' + (k || ui.modal.slice(7)));
+  }
+});
 
 function pplReg() {
   return PPL.reg || (window.GN_ROOM ? 'reg-' + window.GN_ROOM : null);
@@ -213,6 +414,7 @@ const gnJoinApp = {
   toast: text => toast(text),
   isNew: () => !!gnJoinApp._new,
   done() {
+    linkDone();
     gnJoinApp._new = 0;
     if (ui.tour) Saved.set('gn-tour-' + ui.tour.pk, '1');
     Saved.set(gnWelKey(), '1');
@@ -333,6 +535,7 @@ const gnJoinApp = {
         report(e);
       }
     }
+    await linkDone(person.name);
   },
 };
 
@@ -347,51 +550,6 @@ async function pplPersonAddRoom(k, seat) {
   } catch (e) {
     report(e);
   }
-}
-/* invite: a fresh room where I'm pink (p1) and they're blue (p2), plus their own sign-in link */
-async function pplInvite(theirName) {
-  theirName = (theirName || '').trim().slice(0, 16);
-  if (!theirName) {
-    toast('Type their name first');
-    return null;
-  }
-  const k = rkey(),
-    pk = rkey(),
-    myName = nameOf(me),
-    db = await fbDb(k),
-    pdb = await fbDb(pk);
-  if (!db || !pdb) {
-    toast('Couldn’t reach the game server. Try again.');
-    return null;
-  }
-  await db
-    .doc('meta/players')
-    .set({ names: { p1: myName, p2: theirName }, invite: { p2: pk }, reg: pplReg(), by: myName, at: now() });
-  try {
-    const mine = window.chars && window.chars[me],
-      base = CH.get('zz'),
-      R = x => x[Math.floor(Math.random() * x.length)],
-      theirs = {
-        ...base,
-        skin: R([1, 3, 4, 6, 8]),
-        hc: R([0, 1, 2, 3, 6]),
-        hb: R([1, 2, 3, 4, 5]),
-        top: R([0, 1, 5, 6]),
-        tc: R([4, 6, 8, 9, 10]),
-        gl: 0,
-      };
-    await db.doc('meta/chars').set(mine ? { p1: mine, p2: theirs } : { p2: theirs });
-  } catch (e) {
-    report(e);
-  }
-  await pdb
-    .doc('meta/me')
-    .set({ name: theirName, rooms: [{ k, seat: 'p2', with: myName }], by: myName, reg: pplReg(), at: now() });
-  pplAddRoom(k, 'p1', { with: theirName, pl: 1 });
-  pplPersonAddRoom(k, 'p1');
-  pplRegAdd(k, myName, theirName);
-  pplWatch();
-  return { k, link: appLink('p=' + pk), name: theirName };
 }
 async function pplLinkFor(k) {
   /* their personal link for a room; made on demand for older rooms */ const act = k === window.GN_ROOM,
@@ -487,29 +645,26 @@ async function pplUseCode(c) {
 function viewPeople() {
   if (!multi())
     return `<div class="caught"><b>People</b><span>Open Lavi Games from your link to invite people.</span></div>`;
-  const P = pplPeople();
-  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>On this phone</small></div><button class="btn ghost" data-act="chars">Edit character</button></div>`;
-  h += `<button class="pinv" data-act="invite"><span>+</span><div><b>Invite someone</b><small>They tap your link and make an account.</small></div></button>`;
+  const P = pplPeople(),
+    going = p =>
+      p.games.filter(g => g.status !== 'done' && !oldgIsHid(g) && now() - (g.updatedAt || g.createdAt || 0) <= OLDG_MS)
+        .length;
+  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>On this phone</small></div><button class="line-btn" data-act="chars">Edit character</button></div>`;
+  h += `<div class="pp-add"><button class="play-btn wide" data-act="invite">${SHARE}Invite people</button>${window.LaviJoin && LaviJoin.signedIn() ? '<button class="line-btn wide" data-lj="add">Add by name</button>' : ''}</div>`;
   if (window.LaviJoin) h += LaviJoin.people();
-  h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(p => {
-    const rec = { w: 0, l: 0, t: 0 };
-    p.games.forEach(g => {
-      if (g.status === 'done') {
-        if (g.winner === p.seat) rec.w++;
-        else if (g.winner === p.o) rec.l++;
-        else if (g.winner === 'tie') rec.t++;
-      }
-    });
-    return `<div class="prow"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b><small>${p.u ? esc(p.u) + ' · ' : ''}${p.games.filter(g => g.status !== 'done' && !oldgIsHid(g) && now() - (g.updatedAt || g.createdAt || 0) <= OLDG_MS).length} going · you ${rec.w}–${rec.l}${rec.t ? ` · ${rec.t} tie${rec.t > 1 ? 's' : ''}` : ''}</small></div>${p.u ? '' : `<button class="btn ghost sm" data-act="plink" data-k="${p.k}">Send link</button>`}</div>`;
-  }).join(
-    '',
-  )}</div><p class="pfine">Did someone forget their password, or did a link go to the wrong person? ${P.map(p => `<button class="link" data-act="preset" data-k="${p.k}">New link for ${esc(p.name)}</button>`).join(' ')}</p>`;
+  h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(
+    p =>
+      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${pplScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${GNI.play}Play</button></div>`,
+  ).join('')}</div>`;
+  const gone = PPL.rooms.filter(r => (PPL.off || {})[r.k] && !(PPL.sum[r.k] || {}).same);
+  if (gone.length)
+    h += `<p class="pfine">${gone.map(r => `<button class="link" data-person="back" data-k="${r.k}">Bring back ${esc(r.with || 'a removed player')}</button>`).join(' ')}</p>`;
   if (ui.showLink)
     h += `<div class="pshow"><small>Copy this link and text it:</small><input id="pshowl" readonly value="${esc(ui.showLink)}" onclick="this.select()"></div>`;
   if (window.LaviJoin && LaviJoin.signedIn())
     h += `<h2 class="hs">Your phones</h2><div class="pcode"><div><b>Play on another phone</b><small>Open Lavi Games there and log in as ${esc(LaviJoin.loginName())}.</small></div></div>`;
   else
-    h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="btn ghost sm" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Lavi Games as you in any browser. Don’t send it to anyone.</small></div><button class="btn ghost sm" data-act="pmylink">Save link</button></div>`;
+    h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="line-btn" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Lavi Games as you in any browser. Don’t send it to anyone.</small></div><button class="line-btn" data-act="pmylink">Save link</button></div>`;
   if (isAdmin())
     h += `<button class="pinv tst" data-act="testers"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></span><div><b>Testers</b><small>Who joined and what they play. Only you see this.</small></div></button>`;
   return h;
