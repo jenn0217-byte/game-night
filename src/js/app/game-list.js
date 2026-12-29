@@ -101,6 +101,25 @@ function m5Of(k) {
   }
   return m5Map[k] || 'party';
 }
+/* how many tiles stand beside each other: four on a phone held upright, more on wider screens (sizes as in console-home.css) */
+function tilesInARow() {
+  const v = document.getElementById('view');
+  if (innerWidth < 600 || !v) return 4;
+  const c = getComputedStyle(v),
+    w = v.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight),
+    [tile, gap] = innerWidth >= 820 && innerHeight >= 600 ? [96, 16] : [76, 12];
+  return Math.max(4, Math.floor((w + gap) / (tile + gap)));
+}
+/* turning the phone or iPad changes how many fit */
+let tilesWere = 0;
+addEventListener('resize', () =>
+  setTimeout(() => {
+    const n = tilesInARow();
+    if (n !== tilesWere && homeTab === 'new' && !ui.q && document.querySelector('#view > .tiles3:not(:has(.edit))'))
+      render();
+    tilesWere = n;
+  }, 200),
+);
 function m5All() {
   m5Of('ttt');
   return Object.keys(m5Map);
@@ -304,8 +323,8 @@ function viewHome() {
           st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl', 'life', 'headsup', 'pinball', 'hoops']
             .concat(m5Keys('all'))
             .filter(k => G[k] && vis(k) && !favs.includes(k) && !rt.includes(k)),
-          /* full rows, so there is never a lonely tile beside an empty space: four in a row on a phone, seven on an iPad */
-          row = innerWidth >= 700 ? 7 : 4,
+          /* full rows, so there is never a lonely tile beside an empty space */
+          row = tilesInARow(),
           least = row * (row > 4 ? 4 : 3),
           full = a => a.concat([...new Set(st)].slice(0, Math.ceil(Math.max(a.length, least) / row) * row - a.length));
         if (favs.length) h += `<h2 class="hs menu-h">Favorites</h2>` + homeTiles(favs, tile);
