@@ -995,7 +995,7 @@
   function cupProgress(row) {
     const next = nextOf(row),
       full = !next ? 100 : next.max ? (next.cur / next.max) * 100 : Math.min(100, (row.skill || 0) / 10);
-    return `<small><span>${row.w} ${row.w === 1 ? 'win' : 'wins'}</span><span>${next ? (next.i === 3 ? 'Pro skill for Diamond' : next.txt + ' for ' + tierNames[next.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${full}%"></i></span>`;
+    return `<small><span>${row.w} ${row.w === 1 ? 'win' : 'wins'}</span><span>${next ? (next.i === 3 ? (row.skill > 0 && row.skill < 1000 ? `${Math.ceil(1000 - row.skill)} more skill for Diamond` : 'Pro skill for Diamond') : next.txt + ' for ' + tierNames[next.i]) : 'All four cups!'}</span></small><span class="trs-pb"><i style="width:${full}%"></i></span>`;
   }
   /* the cups on one game's page in Stats */
   function cupsOf(key) {
@@ -1004,6 +1004,9 @@
       ? `<div class="trs-tg gss-card"><div class="r"><b>Cups</b>${cups(row)}</div>${cupProgress(row)}</div>`
       : '';
   }
+  /* a tap opens the game's page in Stats; not over a game that has just ended, there is no menu behind it */
+  const opens = row =>
+    document.querySelector('.tabbar') ? ` data-tgame="${esc(row.key)}" role="button" tabindex="0"` : '';
   const nextCups = rows =>
     rows
       .map(row => ({ row, next: nextOf(row) }))
@@ -1021,7 +1024,7 @@
           i,
           cur: Math.min(game.w, NEED[i]),
           max: NEED[i],
-          txt: `${NEED[i] - game.w} more ${NEED[i] - game.w === 1 ? 'win' : 'wins'}`,
+          txt: game.w ? `${NEED[i] - game.w} more ${NEED[i] - game.w === 1 ? 'win' : 'wins'}` : '1 win', // the first cup
         };
     if (!game.got[3]) return { i: 3, cur: 0, max: 0, txt: 'Reach Pro skill' };
     return null;
@@ -1051,9 +1054,9 @@
       next = nextCups(rows).slice(0, 6),
       won = newCups(rows).slice(0, 6);
     if (next.length)
-      h += `<h4>Next cups</h4><div class="trs-row">${next.map(({ row, next }) => `<div class="trs-nx">${iconHtml(tierClasses[next.i])}<span class="t"><b>${esc(row.title)}</b><small>${next.txt} for ${tierNames[next.i]}</small><span class="trs-pb"><i style="width:${(next.cur / next.max) * 100}%"></i></span></span></div>`).join('')}</div>`;
+      h += `<h4>Next cups</h4><div class="trs-row">${next.map(({ row, next }) => `<div class="trs-nx"${opens(row)}>${iconHtml(tierClasses[next.i])}<span class="t"><b>${esc(row.title)}</b><small>${next.txt} for ${tierNames[next.i]}</small><span class="trs-pb"><i style="width:${(next.cur / next.max) * 100}%"></i></span></span></div>`).join('')}</div>`;
     if (won.length)
-      h += `<h4>Won last</h4><div class="trs-row">${won.map(({ row, tier, t }) => `<div class="trs-nx">${iconHtml(tierClasses[tier])}<span class="t"><b>${esc(row.title)}</b><small>${tierNames[tier]} · ${window.PlayerStats.dayOf(t)}</small></span></div>`).join('')}</div>`;
+      h += `<h4>Won last</h4><div class="trs-row">${won.map(({ row, tier, t }) => `<div class="trs-nx"${opens(row)}>${iconHtml(tierClasses[tier])}<span class="t"><b>${esc(row.title)}</b><small>${tierNames[tier]} · ${window.PlayerStats.dayOf(t)}</small></span></div>`).join('')}</div>`;
     const some = roomNow.all || rows.length <= 10 ? rows : rows.slice(0, 8),
       isNew = row => row.types.some(type => roomNow.fr.some(k => k.startsWith('t:' + type + ':')));
     h +=
@@ -1061,7 +1064,7 @@
       some
         .map(
           row =>
-            `<div class="trs-tg"><div class="r"><span class="trs-gi">${row.icon}</span><b>${esc(row.title)}${isNew(row) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${cups(row)}</div>${cupProgress(row)}</div>`,
+            `<div class="trs-tg"${opens(row)}><div class="r"><span class="trs-gi">${row.icon}</span><b>${esc(row.title)}${isNew(row) ? ' <em class="trs-new" style="position:static">New</em>' : ''}</b>${cups(row)}</div>${cupProgress(row)}</div>`,
         )
         .join('');
     if (some.length < rows.length) h += `<button class="trs-more" data-tall>Show all ${rows.length} games</button>`;
@@ -1073,7 +1076,7 @@
     let h = '';
     const nw = q => roomNow.fr.includes('a:' + q.id),
       nr = a.list
-        .filter(q => !q.ok && !q.secret && q.max > 1 && q.cur > 0)
+        .filter(q => !q.ok && !q.secret && q.max > 1 && q.cur >= q.max / 10)
         .sort((x, y) => y.cur / y.max - x.cur / x.max)
         .slice(0, 5);
     if (nr.length)
@@ -1209,7 +1212,7 @@
     element.classList.add('trs-card');
     element.setAttribute('tabindex', '0');
     element.setAttribute('aria-label', 'Open the Trophy Room');
-    element.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${count ? ` <span class="nw">${count} new</span>` : ''}</h3><div class="trs-c4">${tierClasses.map((tierClass, i) => `<span>${iconHtml(tierClass, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div>${soon ? `<p class="trs-soon"><b>${soon.next.txt}</b> for ${tierNames[soon.next.i]} in ${esc(soon.row.title)}<span class="trs-pb"><i style="width:${(soon.next.cur / soon.next.max) * 100}%"></i></span></p>` : ''}<div class="go">See all</div></div>`;
+    element.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${count ? ` <span class="nw">${count} new</span>` : ''}</h3><div class="trs-c4">${tierClasses.map((tierClass, i) => `<span>${iconHtml(tierClass, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div>${soon ? `<p class="trs-soon"><b>${soon.next.txt}</b> for ${tierNames[soon.next.i]} in ${esc(soon.row.title)}<span class="trs-pb"><i style="width:${(soon.next.cur / soon.next.max) * 100}%"></i></span></p>` : t.n ? '' : '<p class="trs-soon"><b>Win any game</b> for your first cup</p>'}<div class="go">See all</div></div>`;
     attempt(() => C3D.fill?.(element));
     element.addEventListener('click', () => room());
     element.addEventListener('keydown', event => {
@@ -1268,6 +1271,12 @@
           roomNow.tab = element.dataset.tr;
           sfx('tap');
           roomPaint();
+          return;
+        }
+        if ((element = h('[data-tgame]'))) {
+          sfx('tap');
+          roomClose();
+          window.PlayerStats.openGame(element.dataset.tgame);
           return;
         }
         if (h('[data-tall]')) {
@@ -1349,6 +1358,7 @@
   addEventListener(
     'keydown',
     event => {
+      if (roomNow && event.key === 'Enter' && event.target.matches('[data-tgame]')) event.target.click();
       if (event.key !== 'Escape') return;
       const r = roomNow ? roomNow.root : state && state.root && state.root.isConnected ? state.root : null;
       if (!r) return;

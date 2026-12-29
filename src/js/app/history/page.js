@@ -358,6 +358,16 @@ document.addEventListener(
   },
   true,
 );
+/* from the Trophy Room: this game's page in Stats, among everyone */
+api.openGame = key => {
+  document.querySelector('.tabbar [data-t=stats]').click();
+  S.k = key;
+  S.f = null;
+  Visit.set('gss-f', '');
+  ui.gssY = 0;
+  render();
+  scrollTo(0, 0);
+};
 /* keep the picked person chip in view */
 function showPickedPerson() {
   const element = document.querySelector('.gss-chips .gss-c.on');

@@ -1259,6 +1259,12 @@ html.dark .trs .no {
   color: var(--tm);
   margin: 6px 0 5px;
 }
+.trs [data-tgame] {
+  cursor: pointer;
+}
+.trs [data-tgame]:active {
+  transform: scale(0.98);
+}
 .trs-row {
   display: flex;
   gap: 10px;

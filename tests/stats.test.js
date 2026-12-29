@@ -307,6 +307,13 @@ test('Stats and the Trophy Room show every game once, and no cup is lost', async
     document.querySelector('.trs-room .trs-tg .trs-cup em').textContent,
   ]);
   assert.deepEqual(shelf, [['Connect 4', 'Mini Golf', 'Bowling'], '×3']);
+  // a tap on a game there opens its page
+  await page.evaluate(() => document.querySelector('.trs-tg[data-tgame=golf]').click());
+  await until(
+    () => page.evaluate(() => /Mini Golf/.test((document.querySelector('.gss-gp') || {}).innerText)),
+    'the page',
+  );
+  assert.equal(await page.evaluate(() => document.querySelector('.trs-room')), null);
   assert.deepEqual(page.problems, []);
 });
 test('Darts on one phone and on the big screen share their cups from now on, never with less than before', async () => {
