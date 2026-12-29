@@ -1154,8 +1154,10 @@ G.pool = {
     const sr =
       g.status === 'done'
         ? g.winner === 'tie'
-          ? 'It’s a tie'
-          : `${nm(g.winner)} wins`
+          ? 'It’s a tie!'
+          : g.winner === me
+            ? 'You won!'
+            : `${nm(g.winner)} won!`
         : can
           ? this.canPlace(g) && g.lastShot
             ? 'Ball in hand: drag the cue ball'

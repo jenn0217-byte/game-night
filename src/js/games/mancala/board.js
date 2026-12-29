@@ -264,11 +264,9 @@ window.mancalaPolish = function () {
     if (g.status === 'done')
       return g.winner === 'tie'
         ? '<span class="tcap mxcap tie">It’s a tie!</span>'
-        : practice
-          ? `<span class="tcap win mxcap">${esc(nameOf(g.winner))} won!</span>`
-          : g.winner === me
-            ? '<span class="tcap win mxcap">You won!</span>'
-            : `<span class="tcap lose mxcap">${esc(nameOf(g.winner))} won!</span>`;
+        : g.winner === me
+          ? '<span class="tcap win mxcap">You won!</span>'
+          : `<span class="tcap lose mxcap">${esc(nameOf(g.winner))} won!</span>`;
     return g.turn === me
       ? '<span class="tcap go mxcap">Your turn</span>'
       : `<span class="tcap mxcap">${esc(nameOf(opp))}’s turn</span>`;

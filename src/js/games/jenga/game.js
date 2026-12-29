@@ -413,7 +413,7 @@ G.tower = {
     TWV.hint = hint;
     const showPanel = fallen && (!st || st.panel);
     const panel = showPanel
-      ? `<div class="panel twend"><div class="twcap ${g.winner === me ? 'win' : 'lose'}">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div><span class="lbl">The tower fell at</span><div class="twh"><b>${g.tower.length}</b><span>levels</span><em>${g.moves} clean pull${g.moves === 1 ? '' : 's'}</em></div><p class="sub">${g.last && g.last.by ? `${nm(g.last.by)} pulled the last block. ` : ''}${nm(g.winner)} wins.</p>${doneRow(g)}</div>`
+      ? `<div class="panel twend"><div class="twcap ${g.winner === me ? 'win' : 'lose'}">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div><span class="lbl">The tower fell at</span><div class="twh"><b>${g.tower.length}</b><span>levels</span><em>${g.moves} clean pull${g.moves === 1 ? '' : 's'}</em></div><p class="sub">${g.last && g.last.by ? `${nm(g.last.by)} pulled the last block.` : ''}</p>${doneRow(g)}</div>`
       : '';
     return `${head('Jenga')}<div class="twstage" id="tw-stage">${wk89Hud(g, st)}${panel}</div>`;
   },

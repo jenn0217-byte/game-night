@@ -1232,9 +1232,7 @@ G.cup = {
           L =
             w === 'tie'
               ? cpCap('It’s a tie!', '#010101', '#fff', 1)
-              : practice
-                ? cpResBox(nameOf(w) + ' won!', '#FFD60A')
-                : cpResBox(w === me ? 'You won!' : nameOf(w) + ' won!', w === me ? '#FFD60A' : '#F23654'),
+              : cpResBox(w === me ? 'You won!' : nameOf(w) + ' won!', w === me ? '#FFD60A' : '#F23654'),
           k = Math.min(1, (st.over - 0.35) / 0.15),
           sc = 0.5 + 0.5 * (1 - Math.pow(1 - k, 3));
         c.save();

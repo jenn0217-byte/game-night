@@ -1,5 +1,5 @@
 /* The buttons under a finished game, the same in every game: "Play again" dark, "Clear from list" white, both easy to read on any table */
-html body #view :is(.tfoot, .ffoot, .dfoot, .cpdone .row) > .btn.ghost {
+html body #view :is(.tfoot, .ffoot, .dfoot, .cpdone .row, .wgrow, .rhdock .row) > .btn.ghost[data-act='archive'] {
   background: #fff !important;
   color: #2a2d3a !important;
   border-color: transparent;
@@ -38,4 +38,42 @@ html body :is(#view, .navclone) .wsc[data-e] .wgmid > .wgcap.res {
   background: #2a2d3a;
   color: #fff;
   box-shadow: 0 8px 24px rgba(42, 45, 58, 0.3);
+}
+/* Candy Land's table is light pink: dark words */
+#view .gp-cdl .gp-res .gp-x {
+  color: #2a2d3a;
+  text-shadow: none;
+}
+/* Small phones: the two buttons stay on one line and Bingo's fit under the card */
+@media (max-width: 360px) {
+  html body #view :is(.tfoot, .ffoot, .dfoot, .cpdone .row, .wgrow, .rhdock .row, .actionbar .row) > .btn {
+    padding-inline: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  html body #view .wgw.hang .wgcap.res.lose {
+    padding-inline: 8px !important;
+    font-size: 13px !important;
+    letter-spacing: 0 !important;
+  }
+}
+@media (max-width: 480px) and (max-height: 600px) {
+  #view .bgsc:has(> .tfoot) > .bgrail {
+    display: none;
+  }
+}
+/* The Game of Life held sideways: the whole final score fits, buttons included */
+@media (orientation: landscape) and (max-height: 480px) {
+  .lpsheet:has(> .lpbreak) {
+    gap: 4px;
+    padding-top: 8px;
+    max-height: 100dvh;
+  }
+  .lpsheet > .lpbreak :is(th, td) {
+    padding-block: 1px;
+  }
+  .lpsheet:has(> .lpbreak) > .row .btn {
+    min-height: 44px;
+    padding-block: 8px;
+  }
 }
