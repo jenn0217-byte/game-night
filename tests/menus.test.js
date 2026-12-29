@@ -372,3 +372,40 @@ test('without internet the note stays clear of the logo, and a game whose sign c
     modal.hidden = true;
   });
 });
+
+test('larger text on a tablet: more than three games in a row, group names inside their cards', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 640, height: 960 });
+  await tab('new');
+  await page.waitForSelector('#view > .menu-g b');
+  const seen = await page.evaluate(() => {
+    document.documentElement.classList.add('gnbig');
+    const columns = s => getComputedStyle(document.querySelector(s)).gridTemplateColumns.split(' ').length;
+    const names = [...document.querySelectorAll('#view > .menu-g b')];
+    return {
+      games: columns('#view > .tiles3'),
+      cut: names.filter(b => b.scrollWidth > b.parentElement.clientWidth).map(b => b.innerText),
+    };
+  });
+  await page.evaluate(() => document.documentElement.classList.remove('gnbig'));
+  await page.setViewportSize(size);
+  assert.ok(seen.games > 3, `${seen.games} in a row`);
+  assert.deepEqual(seen.cut, []);
+});
+
+test('larger text on a small phone: a name on People is never cut', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 640 });
+  await tab('people');
+  await page.waitForSelector('.pp-who b');
+  const cut = await page.evaluate(() => {
+    document.documentElement.classList.add('gnbig');
+    const names = [...document.querySelectorAll('.pp-who b')];
+    names[0].textContent = 'Maximilian';
+    const cut = names.filter(b => b.scrollWidth > b.clientWidth).map(b => b.innerText);
+    document.documentElement.classList.remove('gnbig');
+    return cut;
+  });
+  await page.setViewportSize(size);
+  assert.deepEqual(cut, []);
+});

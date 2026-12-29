@@ -1305,3 +1305,67 @@ body:not(.ingame):has(.tabbar):not(:has(#modal:not([hidden]) > .sheet)) #netbar 
     font-size: 0.86em;
   }
 }
+/* larger text on a tablet or a phone held sideways: as many games in a row as fit, not three big ones */
+@media (min-width: 560px) {
+  html.gnbig body #view > .tiles3:not(:has(.edit)) {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+  }
+}
+/* the groups above them: two rows of four, so "Christmas" stays inside its card */
+@media (min-width: 560px) and (max-width: 819px) and (min-height: 500px) {
+  html.gnbig body #view > .menu-g {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+/* the shop on a tablet: as wide as the other pages, more things in a row */
+@media (min-width: 820px) and (min-height: 600px) {
+  body.menu-shop > .gnw-ov > .gnw-sh.trs {
+    width: 100%;
+    max-width: 800px;
+  }
+  body.menu-shop .trs-g {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+}
+/* its colour goes on behind the tabs, so no strip of Home shows above them */
+body.menu-shop > .gnw-ov {
+  box-shadow: 0 6px 0 var(--shop-page, #ffeaf2);
+}
+html.dark body.menu-shop > .gnw-ov {
+  --shop-page: #17181d;
+}
+/* the character maker on a tablet: five in a row, not three big ones */
+@media (min-width: 820px) and (min-height: 600px) {
+  html body .chtiles.maker-tiles {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+/* larger text on a small phone: names on People stay whole, the buttons give up some room */
+@media (max-width: 400px) {
+  html.gnbig .pp-row {
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  html.gnbig .pp-row > .play-btn {
+    padding-inline: 12px !important;
+    & svg {
+      display: none;
+    }
+  }
+  html.gnbig .pp-who {
+    gap: 8px;
+  }
+  html.gnbig .pp-who .pc,
+  html.gnbig .pp-who .pc > * {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  html.gnbig .pp-who b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+  }
+  html.gnbig .pp-long {
+    display: none;
+  }
+}
