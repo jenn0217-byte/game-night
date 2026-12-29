@@ -1357,7 +1357,30 @@
           }
           return !!r.width;
         };
+        /* the first figures appear together and complete: no bald heads or black clothes while their pictures load */
+        let shown = false,
+          showing = null;
+        cv.style.opacity = 0;
+        const show = async () => {
+          const late = performance.now() + 6000,
+            inTime = () => cv.isConnected && performance.now() < late;
+          await new Promise(requestAnimationFrame);
+          const people = Object.values(W.figures3D || {});
+          while (inTime() && people.some(r => r.p.busy)) await new Promise(requestAnimationFrame);
+          if (g.madeReady) await Promise.race([g.madeReady(R, scene, cam), new Promise(ok => setTimeout(ok, late - performance.now()))]);
+          for (const { p } of people) {
+            const move = p.acts[p.anim];
+            if (move && move.timeScale) move.time = 0; // the dance starts now, not while nobody saw it
+          }
+          shown = true;
+          cv.style.opacity = '';
+        };
         O.place = (s, fx, fy, mood, opt) => {
+          showing ||= show().catch(error => {
+            report(error);
+            shown = true;
+            cv.style.opacity = '';
+          });
           if (!size()) return null;
           const o = Object.assign({ h: 1.25 }, opt || {});
           const f = fig(W, s, mood, o);
@@ -1395,7 +1418,7 @@
           before = now;
           if (!size(now)) return;
           odd = !odd;
-          if (pace > 28 && odd) return;
+          if (!shown || (pace > 28 && odd)) return;
           R.render(scene, cam);
         };
         requestAnimationFrame(loop);

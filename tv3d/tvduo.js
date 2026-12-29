@@ -3046,7 +3046,7 @@ const PH = {
       })
       .join(
         '',
-      )}</div></div><div class="st" style="--pc:${playerColor(S, me)}">${b[myStore]}<small>You</small></div></div><div class="hs" style="text-align:center">${my ? 'Tap a pit to drop its seeds one by one. End in your store to go again.' : 'Watch the seeds on the TV'}</div>`;
+      )}</div></div><div class="st" style="--pc:${playerColor(S, me)}">${b[myStore]}<small>You</small></div></div><div class="hs" style="text-align:center">${my ? 'Tap a pit in your color to drop its seeds. End in your store to go again.' : 'Watch the seeds on the TV'}</div>`;
   },
 };
 
