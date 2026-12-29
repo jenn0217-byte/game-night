@@ -135,3 +135,91 @@ html body .ahstage .cpdone .row {
     background: linear-gradient(#fff2f7, #ffd9e8) fixed;
   }
 }
+/* Sea Battle: Start in the same pink as every other Start */
+html body #sea-main .sb-pill.go {
+  background: #c93a80 !important;
+}
+/* Chutes and Ladders: the line under each name stands above the board */
+@media (orientation: portrait) {
+  .gp-sl .gp-top {
+    height: 88px;
+  }
+}
+/* Clue: "Conservatory" fits its card */
+html body .kq-dl-c .ccard b,
+html body .kq-dl-c .ccard b.lg {
+  font-size: 9.8px !important;
+  letter-spacing: -0.03em;
+  margin-inline: -3px;
+}
+/* Short phones, held upright */
+@media (orientation: portrait) and (max-height: 700px) {
+  /* Bingo: the card, both buttons and the switch fit without scrolling */
+  .bgsc .bgmini {
+    display: none;
+  }
+  .bgsc .bgsq {
+    min-height: min(44px, 6.6vh);
+  }
+  /* Gin Rummy: the number on the deck says enough, the words ran into the line below */
+  .grstock::after {
+    content: none;
+  }
+}
+/* an iPhone SE in Safari: 553 px between the bars */
+@media (orientation: portrait) and (max-height: 600px) {
+  .bgsc .bgrail {
+    min-height: 0;
+    margin-block: -10px -3px;
+  }
+  .bgsc .bgsq {
+    min-height: 32px;
+  }
+  .bgsc .bgctl > * {
+    min-height: 46px;
+  }
+  /* Gin Rummy: both rows of cards in sight */
+  .grsc .grtable {
+    gap: 4px;
+    padding-block: 0 6px;
+  }
+  .grsc .gropp {
+    height: 34px;
+  }
+  .grsc .grbk {
+    height: 34px;
+  }
+  .grsc :is(.grstock, .grpile) {
+    zoom: 0.72;
+  }
+  .grsc .grbtns .btn {
+    min-height: 40px;
+    padding-block: 6px;
+  }
+  .grsc .grhand:not(.dim) {
+    height: 158px !important;
+    margin-top: 0;
+  }
+  .grsc .grc {
+    --w: 58px !important;
+    height: 81px !important;
+    top: calc(8px + var(--r) * 68px) !important;
+  }
+  /* Sorry!: the names stand above the board */
+  html body .rhscene .rhpf {
+    min-width: 0 !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+/* Kart Dash's start page has one button more: both players a little smaller, so it stays in sight */
+@media (orientation: portrait) and (max-height: 830px) {
+  html body .ac2:has(> .kart-setup-open) .arcadeFirst {
+    --h: calc(21vh - 46px) !important;
+  }
+}
+html body .ac2 > .btn.ghost.kart-setup-open {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border-color: transparent !important;
+}

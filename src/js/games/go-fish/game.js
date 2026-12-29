@@ -271,7 +271,7 @@ function fsResult(g) {
     who = L.by === me ? 'You' : esc(nameOf(L.by)),
     r = rk ? rk[1] : '';
   let t;
-  if (got) t = `${who} got ${got[1]} ${fsPl(r)}${L.by === me ? '' : ' from you'}`;
+  if (got) t = `${who} got ${got[1] === '1' ? `the ${r}` : `${got[1]} ${fsPl(r)}`}${L.by === me ? '' : ' from you'}`;
   else if (/fished a .* goes again/.test(msg)) t = `${who} fished a ${r}, go${L.by === me ? '' : 'es'} again`;
   else if (/empty/.test(msg)) t = `${who} asked for ${fsPl(r)}. Pond empty`;
   else t = `${who} asked for ${fsPl(r)}. Go fish${L.by === me && L.fished ? ` · drew ${esc(L.fished)}` : ''}`;

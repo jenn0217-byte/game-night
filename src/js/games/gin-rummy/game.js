@@ -194,7 +194,7 @@ G.gin = {
     return `${head('Gin Rummy')}${FS_DEFS}<div class="tsc grsc"><div class="thud">${tttAv(me, 'You', '', can, `<span class="mcsc1">${g.sc[me]}</span>`)}<div class="tmid">${cap}<small class="tnote">${note || `Hand ${g.hn}`}</small></div>${tttAv(opp, nm(opp), '', g.status === 'active' && !R && g.turn === opp, `<span class="mcsc1">${g.sc[opp]}</span>`)}</div>
       <div class="grtable"><div class="gropp">${theirs.map((_, k) => back(k)).join('')}</div>
         ${panel || `<div class="grmid">${stock}${pileTop}</div>`}
-        ${R ? '' : `<div class="grdw">${S.b.melds.length ? `${S.b.melds.length} ${S.b.melds.length > 1 ? 'groups' : 'group'} · ` : ''}leftover points <b>${S.b.dw}</b></div>`}
+        ${R ? '' : `<div class="grdw">${S.b.melds.length ? `${S.b.melds.length} ${S.b.melds.length > 1 ? 'groups' : 'group'} · leftover` : 'Leftover'} points <b>${S.b.dw}</b></div>`}
         ${btns}<div class="grhand${R ? ' dim' : ''}">${hand}</div></div></div>`;
   },
   after(g) {
