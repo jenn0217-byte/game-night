@@ -281,3 +281,31 @@ test('the notebook of Who Stole Christmas can be read on a short phone', async (
   assert.ok(size > 10, `the words are ${size.toFixed(1)} pixels`);
   await page.context().close();
 });
+
+test('Guess Who with larger text on a small phone: the button and every name are written out', async () => {
+  const page = await playing(SMALL, 'who');
+  await page.evaluate(() => document.documentElement.classList.add('gnbig'));
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('.wi-main, .wi-front b')]
+      .filter(e => e.scrollWidth > e.clientWidth + 1)
+      .map(e => e.textContent),
+  );
+  assert.deepEqual(cut, []);
+  await page.context().close();
+});
+
+test('on a computer: every block of ice and the last row of keys in Crossword are in the window', async () => {
+  const COMPUTER = { width: 1366, height: 680 };
+  for (const [key, parts] of [
+    ['ice', '.icest'],
+    ['xword', '.xwkb .key'],
+  ]) {
+    const page = await playing(COMPUTER, key);
+    const boxes = await page.$$eval(parts, all =>
+      all.map(e => e.getBoundingClientRect()).map(({ width, bottom }) => ({ width, bottom })),
+    );
+    for (const { width, bottom } of boxes)
+      assert.ok(bottom <= COMPUTER.height + 2 && width < 600, `${key}: ${width} wide, ends at ${bottom}`);
+    await page.context().close();
+  }
+});

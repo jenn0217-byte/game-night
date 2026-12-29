@@ -60,6 +60,12 @@ html.gnbig body.ingame #modal {
   -webkit-text-size-adjust: 114%;
   text-size-adjust: 114%;
 }
+/* Firefox can't do that: there the measure that most words are written in grows */
+@supports (-moz-appearance: none) {
+  html.gnbig:has(body.ingame) {
+    font-size: 114%;
+  }
+}
 /* the larger text leaves less room for a row's words: tighter buttons, and the score may take a second line */
 html.gnbig body #view > .srow.menu-sr {
   margin-inline: -14px !important;

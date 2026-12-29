@@ -828,6 +828,16 @@ function viewTesters() {
     .join('');
   return h + '</div>';
 }
+/* how to put the app on the Home Screen, in the words of this phone's browser; nothing on a computer or when it is there */
+function homeScreenTip() {
+  if (isInstalledApp()) return '';
+  let how;
+  if (alertsOnApple()) how = 'tap Share at the bottom of Safari, then <strong>Add to Home Screen</strong>';
+  else if (/Android/.test(navigator.userAgent))
+    how = 'open your browser’s menu (three dots or lines), then tap <strong>Add to Home screen</strong>';
+  else return '';
+  return `<div class="tsteps hs2"><div><b>⇧</b><span>Put it on your Home Screen: ${how}. It opens like an app and remembers you.</span></div></div>`;
+}
 /* first open from an invite: the welcome tour */
 function tourHtml() {
   const tour = ui.tour;
@@ -842,7 +852,7 @@ function tourHtml() {
   else if (step === 1)
     html = `<h2>Make your character</h2><p>It plays in every game. You can change it any time.</p><div class="tch">${CH.full(me, 'happy')}</div>${dots}<button class="btn" data-act="tour-chars">Make my character</button><button class="link" data-act="tour-next">Skip for now</button>`;
   else if (step === 2)
-    html = `<h2>How it works</h2><div class="tsteps"><div><b>1</b>Take your turn whenever you want.</div><div><b>2</b>It shows up on ${esc(by)}'s phone. They play back.</div><div><b>3</b>Wins add up on your scoreboard together.</div></div>${navigator.standalone ? '' : `<div class="tsteps hs2"><div><b>⇧</b><span>Put it on your Home Screen: tap Share at the bottom of Safari, then <strong>Add to Home Screen</strong>. It opens like an app and remembers you.</span></div></div>`}${dots}<button class="btn" data-act="tour-next">Next</button>`;
+    html = `<h2>How it works</h2><div class="tsteps"><div><b>1</b>Take your turn whenever you want.</div><div><b>2</b>It shows up on ${esc(by)}'s phone. They play back.</div><div><b>3</b>Wins add up on your scoreboard together.</div></div>${homeScreenTip()}${dots}<button class="btn" data-act="tour-next">Next</button>`;
   else
     html = `<h2>Pick your first game</h2><p>${esc(by)} gets it on their phone right away.</p><div class="tgames">${[
       'ttt',

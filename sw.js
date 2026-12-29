@@ -37,7 +37,9 @@ const isNewest = saved =>
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(['./icon-180.png', './manifest.webmanifest']).catch(() => {})),
+    caches
+      .open(CACHE)
+      .then(cache => cache.addAll(['./icon-180.png', './alert-sign.png', './manifest.webmanifest']).catch(() => {})),
   );
   self.skipWaiting();
 });
@@ -141,7 +143,7 @@ async function showAlert(data) {
   await self.registration.showNotification(alert.title || 'Lavi Games', {
     body: alert.body || '',
     icon: './icon-192.png',
-    badge: './icon-192.png',
+    badge: './alert-sign.png', // only its shape shows: Android paints everything that is not see-through white
     data: { url: alert.url || './' },
     ...(alert.tag && { tag: alert.tag }),
   });

@@ -108,3 +108,9 @@ test('another folder with its own index.html does not get the app', async t => {
   state.files['/app/island/index.html'] = 'island';
   assert.equal(await read('island/index.html'), 'island');
 });
+
+test('the small sign of an alert is see-through around its shape: Android shows a full picture as a white square', async () => {
+  const [, sign] = /badge: '\.\/([\w-]+\.png)'/.exec(String(worker));
+  const picture = fs.readFileSync(path.join(__dirname, '..', sign));
+  assert.equal(picture[25], 6, 'a PNG with see-through parts');
+});
