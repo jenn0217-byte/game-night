@@ -592,16 +592,16 @@
     }
     return false;
   };
-  const hoopBotRound = (game, want) => {
+  const hoopBotRound = (game, want, seconds) => {
     const sh = [];
     let t = 900,
       made = 0;
-    const n = Math.max(want + 3, Math.round(26 + Math.random() * 6)),
-      gap = Math.min(1700, (HOOP_VIEW.T * 1000 - 1500) / n);
-    while (t < HOOP_VIEW.T * 1000 - 1200) {
+    const n = Math.max(want + 3, Math.round(((26 + Math.random() * 6) * seconds) / HOOP_VIEW.T)),
+      gap = Math.min(1700, (seconds * 1000 - 1500) / n);
+    while (t < seconds * 1000 - 1200) {
       const x = Math.round((12 + Math.random() * 76 - 50) * 10) / 10,
         need = want - made,
-        left = Math.max(1, Math.floor((HOOP_VIEW.T * 1000 - 1200 - t) / gap)),
+        left = Math.max(1, Math.floor((seconds * 1000 - 1200 - t) / gap)),
         go = Math.random() < need / left;
       let s = null;
       for (let k = 0; k < 14 && !s; k++) {
@@ -635,19 +635,14 @@
       state.day = state.day || botEngine.next(level);
       const x = theirs.s * state.day * (0.96 + Math.random() * 0.08),
         want = Math.max(0, state.day < 1 ? Math.floor(x) : Math.ceil(x)),
-        R = hoopBotRound(game, want);
+        R = hoopBotRound(game, want, hbLength(k));
       return {
         fn: async round => {
           if (!canShootHoops(round, me)) return;
           const mine = (hoopResults(round)[me] || []).concat([{ s: R.s, sh: R.sh }]),
             R2 = { ...hoopResults(round), [me]: mine },
-            patch = { r: { [me]: mine }, live: { [me]: null } };
-          if (R2.p1.length >= (round.nr || HOOP_VIEW.NR) && R2.p2.length >= (round.nr || HOOP_VIEW.NR)) {
-            const a = hoopTotal({ r: R2 }, 'p1'),
-              b = hoopTotal({ r: R2 }, 'p2');
-            patch.status = 'done';
-            patch.winner = a === b ? 'tie' : a > b ? 'p1' : 'p2';
-          } else patch.turn = opponent;
+            patch = { r: { [me]: mine }, live: { [me]: null }, ...hbAfterRound(round, R2) };
+          if (!patch.status) patch.turn = opponent;
           await upd(round, patch);
         },
       };

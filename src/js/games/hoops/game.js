@@ -8,6 +8,7 @@
 const HOOP_VIEW = {
   T: 45,
   NR: 2,
+  OVERTIME: 15, // seconds, when both have the same total after the last round (three times at most)
   R: 13.4,
   y0: 34.1,
   c: 142.3,
@@ -68,6 +69,17 @@ const hoopRoundsBoth = game => Math.min(hoopRoundsDone(game, 'p1'), hoopRoundsDo
 const hoopTotal = (game, p, n) =>
   (hoopResults(game)[p] || []).slice(0, n == null ? 99 : n).reduce((a, r) => a + ((r && r.s) || 0), 0);
 const liveHoopShot = (game, p) => ((game && game.live) || {})[p] || null;
+/* seconds in a round, the first round is 0 */
+const hbLength = round => (round < HOOP_VIEW.NR ? HOOP_VIEW.T : HOOP_VIEW.OVERTIME);
+/* what a finished round changes: another one, an overtime when both are level, or the winner */
+function hbAfterRound(game, rounds) {
+  const played = game.nr || HOOP_VIEW.NR;
+  if (rounds.p1.length < played || rounds.p2.length < played) return {};
+  const a = hoopTotal({ r: rounds }, 'p1'),
+    b = hoopTotal({ r: rounds }, 'p2');
+  if (a === b && played < HOOP_VIEW.NR + 3) return { nr: played + 1 };
+  return { status: 'done', winner: a === b ? 'tie' : a > b ? 'p1' : 'p2' };
+}
 function canShootHoops(game, p) {
   if (!game || game.status !== 'active') return false;
   const a = hoopRoundsDone(game, p),
@@ -559,7 +571,8 @@ function drawHoopBall(ctx, x, y, r, rot, a) {
 /* scoreboard: housing, labels, panels and avatars painted once; LED digits on top */
 
 /* the round card */
-function hoopCard(ctx, n) {
+const hbRoundName = round => (round < HOOP_VIEW.NR ? 'Round ' + (round + 1) : 'Overtime');
+function hoopCard(ctx, round) {
   // brand card: white sheet, pink tag, pink Start
   ctx.fillStyle = 'rgba(42,45,58,.5)';
   ctx.fillRect(-60, -10, 220, 400);
@@ -581,10 +594,14 @@ function hoopCard(ctx, n) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = F(700, 7.4);
-  ctx.fillText('Round ' + n, 50, 69.3);
+  ctx.fillText(hbRoundName(round), 50, 69.3);
   ctx.fillStyle = '#2A2D3A';
   ctx.font = F(600, 5);
-  ctx.fillText('45 seconds. Sink them all!', 50, 85.2);
+  ctx.fillText(
+    round < HOOP_VIEW.NR ? '45 seconds. Sink them all!' : `All level! ${HOOP_VIEW.OVERTIME} more seconds.`,
+    50,
+    85.2,
+  );
   ctx.fillStyle = '#5C6074';
   ctx.font = F(500, 3.7);
   ctx.fillText('Swipe up from the ball to shoot.', 50, 92);
@@ -727,7 +744,7 @@ function drawShotWords(ctx, state, dx) {
   }
   ctx.globalAlpha = 1;
   if (state.ph === 'play') {
-    const l = HOOP_VIEW.T - (state.tr || 0);
+    const l = hbLength(state.rnd) - (state.tr || 0);
     if (l <= 5 && l > 0) {
       const n = Math.ceil(l),
         f = n - l;
@@ -1033,11 +1050,7 @@ function drawArcheryHud(ctx, game, state, options) {
     s = hot ? 1 + Math.max(0, Math.sin(now / 160)) * 0.06 : 1;
   ctx.fillStyle = 'rgba(255,255,255,.92)';
   ctx.font = panelFont(2.9, 600);
-  ctx.fillText(
-    options.live ? 'Round ' + options.rd : game.status === 'done' ? 'Final' : 'Round ' + options.rd,
-    50,
-    6.6,
-  );
+  ctx.fillText(options.live || game.status !== 'done' ? hbRoundName(options.round) : 'Final', 50, 6.6);
   ctx.save();
   ctx.translate(50, 13);
   ctx.scale(s, s);
@@ -1104,7 +1117,7 @@ const hoopCanvas = {
       game.status === 'active' &&
       live &&
       live.r === hoopRoundsDone(game, me) &&
-      (now() - live.t0) / 1000 < HOOP_VIEW.T
+      (now() - live.t0) / 1000 < hbLength(live.r)
     ) {
       state.ph = 'play';
       state.rnd = live.r;
@@ -1150,7 +1163,7 @@ const hoopCanvas = {
       i: { p1: 0, p2: 0 },
       mk: { p1: 0, p2: 0 },
       rest: { p1: { x: q.p1[0] ? 50 + q.p1[0].x : 30, a: 1 }, p2: { x: q.p2[0] ? 50 + q.p2[0].x : 70, a: 1 } },
-      end: Math.max(HOOP_VIEW.T, ...P.map(p => (q[p].length ? q[p][q[p].length - 1].t / 1000 : 0))) + 2.4,
+      end: Math.max(hbLength(j), ...P.map(p => (q[p].length ? q[p][q[p].length - 1].t / 1000 : 0))) + 2.4,
     };
     state.ph = 'replay';
     state.balls = [];
@@ -1231,14 +1244,14 @@ const hoopCanvas = {
       if (Math.hypot(p.x - 50, p.y - 148) < 8) this.endReplay(view, game);
       return;
     }
-    if (state.ph !== 'play' || state.tr >= HOOP_VIEW.T) return;
+    if (state.ph !== 'play' || state.tr >= hbLength(state.rnd)) return;
     if (p.y > 0.42 * HOOP_VIEW.DH) state.gest = { id, pts: [p] };
   },
   up(view, game) {
     const state = view.st,
       gs = state.gest;
     state.gest = null;
-    if (!gs || state.ph !== 'play' || !game || state.tr >= HOOP_VIEW.T || state.rest.a < 0.6) return;
+    if (!gs || state.ph !== 'play' || !game || state.tr >= hbLength(state.rnd) || state.rest.a < 0.6) return;
     const hoopShot = hoopShotOf(gs.pts, HOOP_VIEW.DH);
     if (!hoopShot) return;
     state.lastIn = hoopShot;
@@ -1303,7 +1316,7 @@ const hoopCanvas = {
     };
     if (state.ph === 'play' || state.ph === 'end') {
       state.tr = (now() - state.t0) / 1000;
-      runBalls(state.balls, Math.min(state.tr, HOOP_VIEW.T + 4), b => {
+      runBalls(state.balls, Math.min(state.tr, hbLength(state.rnd) + 4), b => {
         state.score++;
         b.sh.m = 1;
         madeShot(state, b);
@@ -1315,15 +1328,15 @@ const hoopCanvas = {
         state.rest.a = Math.min(1, (state.clock - state.rest.at) / HOOP_VIEW.fade);
       if (state.ph === 'play') {
         this.save(game, state, false);
-        if (state.tr >= HOOP_VIEW.T) {
+        if (state.tr >= hbLength(state.rnd)) {
           state.ph = 'end';
           state.gest = null;
         }
       }
-      if (state.ph === 'end' && (state.balls.every(ball => ball.dec) || state.tr > HOOP_VIEW.T + 3.2))
+      if (state.ph === 'end' && (state.balls.every(ball => ball.dec) || state.tr > hbLength(state.rnd) + 3.2))
         this.finish(view, game);
     } else if (state.balls.length && state.t0) {
-      runBalls(state.balls, Math.min((now() - state.t0) / 1000, HOOP_VIEW.T + 6));
+      runBalls(state.balls, Math.min((now() - state.t0) / 1000, hbLength(state.rnd) + 6));
       state.balls = state.balls.filter(ball => ball.a > 0 && ball.t < 4);
     }
     if (state.ph === 'replay' && state.rp) {
@@ -1389,15 +1402,8 @@ const hoopCanvas = {
       sh: state.shots.map(shot => ({ t: shot.t, x: shot.x, a: shot.a, d: shot.d, T: shot.T })),
     });
     const R2 = { ...hoopResults(game), [me]: mine },
-      patch = { r: { [me]: mine }, live: { [me]: null } },
-      nr = game.nr || HOOP_VIEW.NR,
+      patch = { r: { [me]: mine }, live: { [me]: null }, ...hbAfterRound(game, R2) },
       bothNow = Math.min(R2.p1.length, R2.p2.length);
-    if (R2.p1.length >= nr && R2.p2.length >= nr) {
-      const a = hoopTotal({ r: R2 }, 'p1'),
-        b = hoopTotal({ r: R2 }, 'p2');
-      patch.status = 'done';
-      patch.winner = a === b ? 'tie' : a > b ? 'p1' : 'p2';
-    }
     state.after = bothNow > hoopRoundsBoth(game) ? 'replay' : 'plan';
     await upd(game, patch);
   },
@@ -1498,9 +1504,9 @@ const hoopCanvas = {
           : myPrevious,
       opponentScoreNow = replay ? opPrevious + replay.mk[opp] : opPrevious;
     const tl = replay
-      ? Math.max(0, Math.floor(HOOP_VIEW.T - Math.max(0, replay.t)))
+      ? Math.max(0, Math.floor(hbLength(replay.j) - Math.max(0, replay.t)))
       : state.ph === 'play'
-        ? Math.max(0, Math.floor(HOOP_VIEW.T - (state.tr || 0)))
+        ? Math.max(0, Math.floor(hbLength(state.rnd) - (state.tr || 0)))
         : 0;
     const opWait =
       !replay && (state.ph === 'play' || state.ph === 'end' || state.ph === 'card') && opponentScoreNow === 0;
@@ -1510,9 +1516,9 @@ const hoopCanvas = {
       opp,
       wait: opWait,
       hid: hoopRoundsDone(game, opp) > hoopRoundsDone(game, me),
-      tl: state.ph === 'card' || state.ph === 'idle' ? HOOP_VIEW.T : tl,
+      tl: state.ph === 'card' || state.ph === 'idle' ? hbLength(state.rnd) : tl,
       live: !!replay || state.ph === 'play' || state.ph === 'end' || state.ph === 'card',
-      rd: Math.min(game.nr || HOOP_VIEW.NR, (replay ? replay.j : state.rnd) + 1),
+      round: Math.min((game.nr || HOOP_VIEW.NR) - 1, replay ? replay.j : state.rnd),
     });
     /* balls, hoop layers in depth order */
     const ph = Math.min(1, state.net / 0.42),
@@ -1554,7 +1560,7 @@ const hoopCanvas = {
     else if (state.ph === 'idle' || state.ph === 'wait' || state.ph === 'sent') restBall(state.rest.x, 1, 0.3);
     if (!replay) drawShotWords(ctx, state, dx);
     if (replay) hoopSkip(ctx);
-    if (state.ph === 'card') hoopCard(ctx, state.rnd + 1);
+    if (state.ph === 'card') hoopCard(ctx, state.rnd);
     ctx.restore();
     if (state.ph === 'sent') bowlingOverlay(ctx, height, { k: 'sent', t: state.sentT || 0 });
     else if (state.ph === 'wait') bowlingOverlay(ctx, height, { k: 'wait' });
@@ -1637,7 +1643,7 @@ G.hoops = {
       b = hoopTotal(game, opponent, hoopRoundsBoth(game)),
       k = hoopRoundsDone(game, me);
     if (game.status === 'done') return `${a} to ${hoopTotal(game, opponent)}`;
-    if (canShootHoops(game, me)) return k ? `Round ${k + 1} is yours · ${a} to ${b}` : 'Your round is waiting';
+    if (canShootHoops(game, me)) return k ? `${hbRoundName(k)} is yours · ${a} to ${b}` : 'Your round is waiting';
     return `${nameOf(opponent)} is shooting · ${a} to ${b}`;
   },
   view(game) {
@@ -1660,11 +1666,10 @@ G.hoops = {
     }, 450);
     /* a round left open past its time (phone closed) is closed out with what was saved, by either phone */
     if (game.status !== 'active') return;
-    const nr = game.nr || HOOP_VIEW.NR;
     for (const p of P) {
       const lv = liveHoopShot(game, p);
       if (!lv || lv.r !== hoopRoundsDone(game, p)) continue;
-      if ((now() - lv.t0) / 1000 < HOOP_VIEW.T + (p === me ? 4 : 12)) continue;
+      if ((now() - lv.t0) / 1000 < hbLength(lv.r) + (p === me ? 4 : 12)) continue;
       if (
         p === me &&
         canvasGame.cur &&
@@ -1674,13 +1679,7 @@ G.hoops = {
         continue;
       const mine = (hoopResults(game)[p] || []).concat([{ s: lv.s || 0, sh: lv.sh || [] }]),
         R2 = { ...hoopResults(game), [p]: mine },
-        patch = { r: { [p]: mine }, live: { [p]: null } };
-      if (R2.p1.length >= nr && R2.p2.length >= nr) {
-        const a = hoopTotal({ r: R2 }, 'p1'),
-          b = hoopTotal({ r: R2 }, 'p2');
-        patch.status = 'done';
-        patch.winner = a === b ? 'tie' : a > b ? 'p1' : 'p2';
-      }
+        patch = { r: { [p]: mine }, live: { [p]: null }, ...hbAfterRound(game, R2) };
       clearTimeout(ui.hbAfterT);
       ui.hbAfterT = setTimeout(() => {
         const currentGame = cur();
@@ -1736,12 +1735,13 @@ G.hoops = {
       if (!element || element.querySelector('.hbsheet')) return;
       const opponent = other(me),
         R = hoopResults(game),
+        rounds = Array.from({ length: game.nr || HOOP_VIEW.NR }, (_, i) => i),
         row = p =>
-          `<tr class="${p}"><th>${nameHtml(p)}</th>${[0, 1].map(i => `<td>${(R[p] || [])[i] && (i < hoopRoundsBoth(game) || p === me) ? R[p][i].s : '–'}</td>`).join('')}<td><b>${hoopTotal(game, p, p === me ? 99 : hoopRoundsBoth(game))}</b></td></tr>`;
+          `<tr class="${p}"><th>${nameHtml(p)}</th>${rounds.map(i => `<td>${(R[p] || [])[i] && (i < hoopRoundsBoth(game) || p === me) ? R[p][i].s : '–'}</td>`).join('')}<td><b>${hoopTotal(game, p, p === me ? 99 : hoopRoundsBoth(game))}</b></td></tr>`;
       element.insertAdjacentHTML(
         'beforeend',
-        `<div class="cpdim" data-act="hoops-menux"></div><div class="gp-sheet hbsheet"><h3>Hoops${game.mode === 'moving' ? ' · Moving' : ''}</h3><p class="sub">Swipe the ball up at the hoop. You get 45 seconds a round and every basket is 1 point. Two rounds each; the higher total wins.</p>
-        <div class="scard"><table><tr><th></th><th>R1</th><th>R2</th><th>Tot</th></tr>${row(me)}${row(opponent)}</table></div><button class="btn ghost" data-act="rules">How to play</button><button class="btn" data-act="home">Back to Lavi Games</button>${practice ? `<button class="btn ghost" data-act="switch">Play as ${esc(nameOf(opponent))}</button>` : ''}<button class="btn ghost" data-act="hoops-menux">Close</button></div>`,
+        `<div class="cpdim" data-act="hoops-menux"></div><div class="gp-sheet hbsheet"><h3>Hoops${game.mode === 'moving' ? ' · Moving' : ''}</h3><p class="sub">Swipe the ball up at the hoop. You get 45 seconds a round and every basket is 1 point. Two rounds each; the higher total wins. Level at the end? Overtime of 15 seconds each.</p>
+        <div class="scard"><table><tr><th></th>${rounds.map(i => `<th>${i < HOOP_VIEW.NR ? 'R' + (i + 1) : 'OT'}</th>`).join('')}<th>Tot</th></tr>${row(me)}${row(opponent)}</table></div><button class="btn ghost" data-act="rules">How to play</button><button class="btn" data-act="home">Back to Lavi Games</button>${practice ? `<button class="btn ghost" data-act="switch">Play as ${esc(nameOf(opponent))}</button>` : ''}<button class="btn ghost" data-act="hoops-menux">Close</button></div>`,
       );
       return;
     }
