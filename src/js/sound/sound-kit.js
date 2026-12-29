@@ -400,6 +400,16 @@
     }
     return VARY[n] ? p * (0.965 + Math.random() * 0.07) : p;
   };
+  /* a sound that keeps coming back (hits in a long match, the bumps of eight sleds) steps back: half as loud at most */
+  const OFTEN = 5, // times within about SOON
+    SOON = 6000, // ms
+    heard = {};
+  const stepBack = (name, now) => {
+    const last = heard[name] || { count: 0, at: now };
+    const count = last.count * Math.exp((last.at - now) / SOON) + 1;
+    heard[name] = { count, at: now };
+    return Math.max(0.5, 1 - Math.max(0, count - OFTEN) * 0.07);
+  };
   let lastK = '',
     lastT = 0;
   K.play = function (k, o) {
@@ -420,7 +430,7 @@
     lastT = now; // same sound twice in one frame stacks into a harsh click
     try {
       const out = A.createGain();
-      out.gain.value = Math.max(0, Math.min(1.6, (o.vol != null ? o.vol : 1) * K.vol));
+      out.gain.value = Math.max(0, Math.min(1.6, (o.vol != null ? o.vol : 1) * K.vol * stepBack(n, now)));
       out.connect(bus(A));
       S[n](
         A,

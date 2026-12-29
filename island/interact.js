@@ -947,7 +947,7 @@ export function initIX(E) {
   let actx = null;
   function melody() {
     try {
-      if (window.SoundKit && window.SoundKit.muted) return;
+      if (window.SoundKit && window.SoundKit.muted()) return;
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       const n = [523, 659, 784, 659, 698, 880, 784, 523];
       n.forEach((f, i) => {

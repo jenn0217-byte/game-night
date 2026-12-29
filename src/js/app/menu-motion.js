@@ -297,6 +297,7 @@
     }
     if (src && now !== c) stop(c ? 0.6 : document.hidden ? 0.1 : 0.5);
     if (A && document.hidden && A.state === 'running' && !src) A.suspend();
+    if (src && A.state === 'suspended' && !document.hidden) A.resume().catch(() => {}); // the phone stopped it meanwhile
     if (!c || src) return;
     const dt = performance.now() - wantT;
     if (B[c]) {

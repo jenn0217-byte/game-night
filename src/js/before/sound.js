@@ -9,19 +9,36 @@
  */
 window.SoundState = { muted: Saved.get('gn-mute') === '1', acs: [], context: null, lastAt: 0 };
 
-/* every audio context is noted, so that mute also silences the games that make their own sounds */
-for (const name of ['AudioContext', 'webkitAudioContext']) {
-  const Context = window[name];
-  if (!Context) continue;
-  window[name] = class extends Context {
-    constructor(...args) {
-      super(...args);
-      SoundState.acs.push(this);
-      if (SoundState.muted) this.suspend();
-      this.addEventListener('statechange', () => (this.hasPlayed ||= this.state === 'running'));
-    }
-  };
+/*
+ * Every audio context is noted, so that mute also silences the games that make their own sounds. The 3D games run
+ * in a page of their own inside the app and ask for the same (tv3d/app-settings.js).
+ */
+function followSoundSwitch(page) {
+  const made = new Set();
+  for (const name of ['AudioContext', 'webkitAudioContext']) {
+    const Context = page[name];
+    if (!Context) continue;
+    page[name] = class extends Context {
+      constructor(...args) {
+        super(...args);
+        SoundState.acs.push(this);
+        made.add(this);
+        if (SoundState.muted) this.suspend();
+        this.addEventListener('statechange', () => (this.hasPlayed ||= this.state === 'running'));
+      }
+      resume() {
+        return SoundState.muted ? Promise.resolve() : super.resume();
+      }
+    };
+  }
+  for (const moment of ['touchend', 'click', 'visibilitychange'])
+    page.document.addEventListener(moment, wakeSound, { capture: true, passive: true });
+  if (page === window) return;
+  page.addEventListener('pagehide', () => {
+    SoundState.acs = SoundState.acs.filter(context => !made.has(context)); // the game is closed
+  });
 }
+followSoundSwitch(window);
 
 /*
  * iPhones let sound start only when a finger lifts, and stop it for a call, an alarm or a locked screen ('interrupted')
@@ -34,8 +51,6 @@ function wakeSound() {
     if (context.state === 'interrupted' || (context.state === 'suspended' && !context.hasPlayed))
       context.resume().catch(() => {}); // too early: the next tap tries again
 }
-for (const moment of ['touchend', 'click', 'visibilitychange'])
-  document.addEventListener(moment, wakeSound, { capture: true, passive: true });
 
 /* the audio context that all games share, made for the first sound */
 function sharedAudio() {

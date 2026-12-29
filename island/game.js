@@ -2713,7 +2713,7 @@ function ambTick(dt, night) {
   try {
     muted = !!(window.SoundKit && SoundKit.muted && SoundKit.muted());
   } catch (_) {}
-  const vol = muted ? 0 : 0.55 * ((window.SoundKit && SoundKit.vol) || 1);
+  const vol = muted ? 0 : 0.55;
   const pls = [...P.values()];
   let shore = 0,
     fire = 0;

@@ -285,7 +285,8 @@ const KA = {
       attempt(() => GameMusic.rate(1));
       return;
     }
-    if (!on) {
+    const isOff = window.MenuMusic && MenuMusic.mode() !== 'on';
+    if (!on || isOff) {
       M.on = 0;
       return;
     }
@@ -297,6 +298,7 @@ const KA = {
   },
   musTick() {
     const M = this.mus;
+    if (M.on && window.GameMusic?.has('kart')) M.on = 0; // the recorded song is here now
     if (!M.on) return;
     const A = this.A();
     if (!A) {

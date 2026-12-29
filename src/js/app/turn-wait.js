@@ -638,7 +638,7 @@ const TAPS = {
   mute() {
     setMuted(!SoundState.muted);
     if (!SoundState.muted) playSound('ding');
-    toast(SoundState.muted ? 'Sound and vibration off' : 'Sound and vibration on');
+    toast(SoundState.muted ? 'Sound is off' : 'Sound is on');
     renderChips();
   },
   'home-edit'() {

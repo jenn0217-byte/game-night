@@ -28,12 +28,22 @@
       c.ratio.value = 10;
       c.attack.value = 0.003;
       c.release.value = 0.2;
-      g.gain.value = X.mk;
+      const isMusic = A === window.L?.music?.ac; // music has its own volume
+      g.gain.value = isMusic ? X.mk : X.mk * level;
+      if (!isMusic) outputs.push(g);
       con.call(c, g);
       con.call(g, A.destination);
       return (A.softLimiter = c);
     };
     X.mk = 0.615;
+    /* how loud every sound of every game is, from 0 to 1 (the Sounds slider in Settings) */
+    let level = 1;
+    const outputs = [];
+    X.setLevel = to => {
+      if (to === level) return;
+      level = to;
+      for (const out of outputs) out.gain.setTargetAtTime(X.mk * level, out.context.currentTime, 0.05);
+    };
     const isOut = d => window.AudioDestinationNode && d instanceof AudioDestinationNode;
     const cb = (window.BaseAudioContext || window.AudioContext || {}).prototype;
     if (cb && cb.createBuffer) {

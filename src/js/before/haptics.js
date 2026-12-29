@@ -11,7 +11,7 @@ const LESS_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
  * or hit; heavy = big hit, crash, strike; burst = a make or score; win = winning; lose = losing.
  * navigator.vibrate(ms|pattern) and hitFeel are mapped onto the levels. Android plays the levels with navigator.vibrate.
  */
-const PhoneBuzz = (() => {
+window.PhoneBuzz = (() => {
   const H = { tl: null, armed: 0, want: 0, rmT: 0, busyUntil: 0, busyRank: -1, lastLight: 0, timers: [] };
   const native = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
   const iOS = (() => {

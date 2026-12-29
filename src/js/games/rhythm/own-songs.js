@@ -455,10 +455,13 @@
     return null;
   };
   const stopWhenDone = (S, X, gains) => {
+    const stopHidden = () => document.hidden && X && stopSong(X);
+    document.addEventListener('visibilitychange', stopHidden);
     const iv = setInterval(() => {
       let live = ARS && ARS.S === S && !!document.getElementById('arccv');
       if (live && !S.over) return;
       clearInterval(iv);
+      document.removeEventListener('visibilitychange', stopHidden);
       if (!X) return;
       attempt(() => {
         const t = X.ctx.currentTime;
@@ -486,8 +489,17 @@
       g.setTargetAtTime(base(), t + 0.22, 0.09);
     });
   }
+  /* the song belongs to the notes: when they stood still (a call, another app), it goes on from where they are now */
+  const APART = 0.08; // seconds
+  function stopSong(X) {
+    attempt(() => X.src?.stop());
+    X.src = null;
+  }
   function startSong(X, A0) {
+    if (document.hidden) return;
+    if (X.src && Math.abs(A0 - X.startedFor) > APART) stopSong(X);
     if (X.src) return;
+    X.startedFor = A0;
     attempt(() => {
       const A = X.ctx,
         s = A.createBufferSource();
@@ -548,7 +560,7 @@
       if (!S.own) return;
       const X = S.X;
       if (!X) return;
-      if (S.A0 != null && !X.src && !S.over) startSong(X, S.A0);
+      if (S.A0 != null && !S.over) startSong(X, S.A0);
       const mu = muted();
       if (mu !== S.mu) {
         S.mu = mu;
@@ -616,7 +628,7 @@
         }
       }
       const X = S.X;
-      if (S.A0 != null && !X.src && !S.res) startSong(X, S.A0);
+      if (S.A0 != null && !S.res) startSong(X, S.A0);
       const mu = muted();
       if (mu !== S.mu) {
         S.mu = mu;

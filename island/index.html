@@ -44,6 +44,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 <div id="pan"></div>
 <div id="load"><img class="lg" src="../gl/tvisland.svg" alt="Lavi Island"><div id="lt">Getting the island ready…</div><div class="bar"><i id="lb"></i></div></div></div>
 <script src="../tv3d/report.js?v=2"></script>
+<script>
+if (parent !== window && parent.followSoundSwitch) { // the app's Sound and Vibration settings count here too
+  parent.followSoundSwitch(window);
+  navigator.vibrate = pattern => parent.navigator.vibrate(pattern);
+}
+</script>
 <script src="../tv3d/ui/shine.js"></script>
 <script src="rules.js?v=2"></script>
 <script type="module">

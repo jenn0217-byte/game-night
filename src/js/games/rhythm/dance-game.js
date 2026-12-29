@@ -214,6 +214,7 @@ D.up = function (S, p) {
   }
 };
 D.move = function (S, p) {};
+const LONG_GAP = 0.25; // seconds
 D.stepArrows = function (S, dt) {
   if (S.pick) return;
   if (S.res) {
@@ -236,6 +237,8 @@ D.stepArrows = function (S, dt) {
         S.acS += dt;
         if (S.acS > 0.3) S.noA = 1;
       } else {
+        const gap = A.currentTime - S.acL;
+        if (gap > LONG_GAP) S.A0 += gap - dt; // the app was away: the dance goes on where it was
         S.acS = 0;
         S.acL = A.currentTime;
       }

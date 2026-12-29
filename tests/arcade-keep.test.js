@@ -76,6 +76,11 @@ for (const [game, own] of [['snake'], ['tilt'], ['rock'], ['rock', true], ['danc
     await page.getByRole('button', { name: 'Keep playing' }).click();
     await until(async () => (await page.evaluate(RUN)).time > back.time + 0.3, 'the run goes on', 30000);
     if (own) {
+      await page.evaluate(() => {
+        for (const end = performance.now() + 900; performance.now() < end; ); // the game stands still, the sound does not
+      });
+      const apart = () => page.evaluate(() => { const { S } = window.arcadeState(); return S.X.src && Math.abs(S.X.startedFor - S.A0); });
+      await until(async () => { const seconds = await apart(); return seconds != null && seconds < 0.1; }, 'the song and the notes together again');
       const on = await until(async () => {
         const run = await page.evaluate(RUN);
         return run.sound && run;
