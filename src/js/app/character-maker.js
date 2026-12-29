@@ -225,7 +225,7 @@ function shopTiles(slots, lbl, none) {
       mine
         .map(
           x =>
-            `<button type="button" class="chtile maker-t maker-shop ${w['w-' + sl] === x[0] ? 'on' : ''}" data-maker-w="${sl}" data-maker-wid="${x[0]}" aria-label="${x[1]}"><img data-maker-snap="${x[0]}" alt=""><span>${x[1]}</span></button>`,
+            `<button type="button" class="chtile maker-t ${w['w-' + sl] === x[0] ? 'on' : ''}" data-maker-w="${sl}" data-maker-wid="${x[0]}" aria-label="${x[1]}"><img data-maker-snap="${x[0]}" alt=""><span>${x[1]}</span></button>`,
         )
         .join('') +
       '</div>';
@@ -823,7 +823,8 @@ let liveT = 0,
   sc2 = null,
   cam2 = null,
   slowNet = false,
-  headBox = null;
+  headBox = null,
+  emptyInARow = 0;
 const liveLook = (kind, v) => {
   const L = kind === 'ready' ? readyLook(+v, c3()) : Object.assign({}, c3(), { [kind]: v });
   if (/^(eyes|brows|nose|mouth|top|bottom|shoes)$/.test(kind))
@@ -913,7 +914,9 @@ async function liveNext() {
     if (performance.now() - t0 > 3500) slowNet = true;
     if (tk !== liveT || R.domElement !== cv || !cv.isConnected || !P) return;
     const u = shoot(ch, SHOTS[job.kind]);
+    if (!u && ++emptyInARow > 6) return;
     if (u) {
+      emptyInARow = 0;
       if (LIVE.size > 160) LIVE.clear();
       LIVE.set(job.k, u);
       if (job.im.isConnected) {
@@ -925,7 +928,19 @@ async function liveNext() {
     console.warn('live tile', e && e.message);
     return;
   }
-  liveSoon(60);
+  liveSoon(emptyInARow ? 400 * emptyInARow : 60);
+}
+/* a busy phone can hand back an empty or a solid black picture: those are not kept */
+function isDrawn(picture) {
+  const small = document.createElement('canvas'),
+    n = 12;
+  small.width = small.height = n;
+  const pen = small.getContext('2d', { willReadFrequently: true });
+  pen.drawImage(picture, 0, 0, n, n);
+  const dots = pen.getImageData(0, 0, n, n).data;
+  for (let i = 0; i < dots.length; i += 4)
+    if (dots[i + 3] > 200 && dots[i] + dots[i + 1] + dots[i + 2] > 60) return true;
+  return false;
 }
 function shoot(ch, o) {
   const T = G.T,
@@ -982,7 +997,7 @@ function shoot(ch, o) {
   R.setViewport(0, 0, cv.width / px, cv.height / px);
   R.render(sc, cam);
   sc2.remove(S.root);
-  return c.toDataURL('image/png');
+  return isDrawn(c) ? c.toDataURL('image/png') : null;
 }
 addEventListener(
   'scroll',
@@ -1784,8 +1799,11 @@ html.dark #chx.m3 .maker-stage {
   font-size: 26px;
   opacity: 0.5;
 }
-#chx.m3 .maker-shop img {
+#chx.m3 .maker-t[data-maker-wid] img {
   background: #fff1f6;
+}
+#chx.m3 .maker-t img:not([src]) {
+  opacity: 0;
 }
 #chx.m3 .maker-t span {
   font: 800 11px var(--display, system-ui);

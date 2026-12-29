@@ -137,3 +137,37 @@ test('a game for the big screen only says what it needs and offers games for thi
   await page.evaluate(() => document.querySelector('.tv-first [data-close]').click());
   assert.equal(await page.evaluate(() => document.querySelector('.tv-first')), null);
 });
+
+test('held sideways, the shop shows a whole row of things to buy beside your character', async () => {
+  await tab('shop');
+  await page.waitForSelector('.trs-body [data-ti]');
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(400);
+  const [list, card, stage] = await page.evaluate(() =>
+    ['.trs-body', '.trs-body [data-ti]', '.trs-stage'].map(q => {
+      const r = document.querySelector(q).getBoundingClientRect();
+      return { left: r.left, right: r.right, height: r.height };
+    }),
+  );
+  await page.setViewportSize(size);
+  assert.ok(
+    list.height > card.height,
+    `the list is ${Math.round(list.height)} tall, one thing ${Math.round(card.height)}`,
+  );
+  assert.ok(stage.right <= list.left + 1, 'the character stands beside the list');
+  assert.deepEqual(page.problems, []);
+});
+
+test('held sideways on a small phone, the picked game’s Play button is above the bottom bar', async () => {
+  await tab('play');
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 667, height: 331 });
+  await page.waitForTimeout(400);
+  const [bar, menu] = await page.evaluate(() => [
+    document.querySelector('.hc-bar').getBoundingClientRect().bottom,
+    document.querySelector('nav').getBoundingClientRect().top,
+  ]);
+  await page.setViewportSize(size);
+  assert.ok(bar <= menu, `the name and Play end at ${Math.round(bar)}, the bottom bar starts at ${Math.round(menu)}`);
+});

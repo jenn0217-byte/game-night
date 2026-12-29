@@ -621,6 +621,17 @@ html body .sheet .prow.wp > i {
     margin-top: 0;
   }
 }
+/* a small one: the level and the coins move up beside the logo */
+@media (max-height: 372px) and (orientation: landscape) {
+  .hc > .hc-top {
+    position: relative;
+    z-index: 30;
+    margin: -52px 68px 10px 152px;
+  }
+  .hc-big {
+    width: 98px;
+  }
+}
 /* tablets and computers: use the room */
 @media (min-width: 820px) and (min-height: 600px) {
   body:not(.ingame) .wrap:has(> #view) {
@@ -1057,4 +1068,55 @@ html.dark .trs-m.ok .trs-md::before {
 html body #view .t3[data-act='isl-open'] > svg {
   background: #a9e2f5;
   border-radius: 22%;
+}
+/* the shop on a phone held sideways: your character on the left, the things to buy on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gnw-sh.trs:has(> .trs-stage) {
+    display: grid;
+    width: min(100%, 940px);
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    grid-template: auto auto minmax(0, 1fr) / minmax(270px, 38%) minmax(0, 1fr);
+    & > .trs-hd {
+      grid-area: 1 / 1;
+    }
+    & > .trs-stage {
+      grid-area: 2 / 1 / 4 / 2;
+      height: auto;
+      margin: 0 0 12px 16px;
+    }
+    & > .trs-tabs {
+      grid-area: 1 / 2;
+      min-width: 0;
+    }
+    & > .trs-sw {
+      grid-area: 2 / 2;
+      min-width: 0;
+      padding-bottom: 6px;
+    }
+    & > .trs-body {
+      grid-area: 3 / 2;
+      min-width: 0;
+    }
+    & .trs-view {
+      height: auto;
+    }
+    & .trs-pod,
+    & .trs-stage::before,
+    & .trs-inf p {
+      visibility: visible;
+    }
+    & .trs-worn {
+      gap: 6px;
+    }
+    & .trs-worn > :nth-child(n + 4) {
+      display: block;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
+  .gnw-sh.trs:has(> .trs-stage) .trs-g {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
