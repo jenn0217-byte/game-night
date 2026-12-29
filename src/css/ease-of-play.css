@@ -216,8 +216,9 @@ html.dark .pushcode code {
 }
 .fcard .fx {
   position: absolute;
-  right: -4px;
-  top: -6px;
+  /* beside the card's number, where the next card never covers it */
+  left: 17px;
+  top: -5px;
   min-width: 22px;
   height: 22px;
   border-radius: 11px;
@@ -230,8 +231,7 @@ html.dark .pushcode code {
   z-index: 2;
 }
 .fcard .fx.hot {
-  background: #ffd60a;
-  color: #3a2e00;
+  background: #c93a80;
 }
 .dggal {
   display: grid;

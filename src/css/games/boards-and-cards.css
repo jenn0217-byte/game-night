@@ -1473,19 +1473,19 @@ html.dark .gcsw {
   transform: scale(1.18);
 }
 
+/* the woven cloth of the card tables */
+.fsc,
+.grsc {
+  --cloth:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+}
 /* go fish r2 */
 :is(#view, .navclone) .fsc {
-  background: radial-gradient(120% 80% at 50% 45%, #22a060 0, #178049 55%, #0e5a33 100%) !important;
-}
-:is(#view, .navclone) .fsc::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.22;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px);
+  background:
+    radial-gradient(75% 40% at 50% 42%, rgba(255, 240, 150, 0.09), transparent),
+    var(--cloth),
+    radial-gradient(105% 72% at 50% 42%, #1d8248, #0e5a31 68%, #083a20) !important;
 }
 :is(#view, .navclone) .fsc::after {
   content: '';
@@ -1848,7 +1848,11 @@ html.dark .gcsw {
 }
 /* gin rummy */
 .tsc.grsc {
-  background: radial-gradient(120% 80% at 50% 40%, #1f8a4c, #0f5530);
+  /* a lamp over the cards, soft cloth, darker edges */
+  background:
+    radial-gradient(75% 30% at 50% 37%, rgba(255, 240, 150, 0.11), transparent),
+    var(--cloth),
+    radial-gradient(105% 72% at 50% 38%, #1d8248, #0e5a31 68%, #083a20);
   display: flex;
   flex-direction: column;
 }

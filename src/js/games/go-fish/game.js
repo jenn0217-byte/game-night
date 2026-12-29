@@ -165,7 +165,7 @@ function fishCardSvg(cd) {
   else if (FISH_PIP_LAYOUT[rank])
     mid = FISH_PIP_LAYOUT[rank]
       .map(([cx, cy]) =>
-        fishPip(suit, 17 + cx * 13, 17 + cy * 12.5, rank === '10' || rank === '9' ? 0.88 : 0.95, cy > 2, col),
+        fishPip(suit, 19.5 + cx * 10.5, 17 + cy * 12.5, rank === '10' || rank === '9' ? 0.74 : 0.8, cy > 2, col),
       )
       .join('');
   else mid = fishCourt(rank, suit, col);
