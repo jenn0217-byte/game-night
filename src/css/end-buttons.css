@@ -101,3 +101,18 @@ html body #sea-main .sb-box.lost {
 html body #sea-main .sb-box.lost {
   background: #2a2d3a;
 }
+/* Sea Battle's "Play again" in the same pink */
+html body #sea-main .sb-pill.sb-again {
+  background: #c93a80 !important;
+}
+/* Air Hockey: the buttons are in the middle of the rink, nothing to stand beside */
+html body .ahstage .cpdone .row {
+  padding-left: 0;
+}
+/* iPads and computers: pink beside a tall game instead of plain white */
+@media (min-width: 620px) {
+  html.ingame:not(.dark):is(.hv-cpstage, .hv-wgwwd),
+  html.ingame:not(.dark):is(.hv-cpstage, .hv-wgwwd) body {
+    background: linear-gradient(#fff2f7, #ffd9e8) fixed;
+  }
+}

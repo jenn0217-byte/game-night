@@ -482,7 +482,7 @@ function ppDraw(T) {
     cap(`${nameOf(other(me)).toUpperCase()} LOST CONNECTION`, mid + 14, 3.6, true);
   if (g.status === 'done') {
     if (!S.res0) S.res0 = T;
-    bwOverlay(c, VH - 40, {
+    bwOverlay(c, VH - 27, {
       k: 'res',
       t: (T - S.res0) / 1000,
       w: g.winner === me ? 'win' : g.winner === 'tie' ? 'tie' : 'lose',
