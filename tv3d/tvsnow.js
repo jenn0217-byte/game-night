@@ -1026,6 +1026,12 @@ function yardLook(T, { scene, sun, ground, field, pond, capM, snowM, woodM, part
       sun.intensity *= TH === 1 ? 0.72 : 0.95;
     }
   };
+  if (!TH)
+    // daylight: a little less glow, so the drifts and footprints show instead of one flat white
+    [ground, field].forEach(o => {
+      o.material.emissiveIntensity = 0.14;
+      o.material.color.set(0xf3f7ff);
+    });
   if (TH) {
     scene.children.forEach(lights);
     scene.fog.color.set(TH === 1 ? 0x2a3770 : 0xf0c4e6);
@@ -1244,6 +1250,21 @@ function build(root, T) {
     g.addColorStop(1, 'rgba(244,249,255,0)');
     x.fillStyle = g;
     x.fillRect(0, 0, w, h);
+    // low drifts: each one has a blue side away from the sun and a bright side towards it
+    const drift = (cx, cy, r, color, strength) => {
+      const soft = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      soft.addColorStop(0, `rgba(${color},${strength})`);
+      soft.addColorStop(1, `rgba(${color},0)`);
+      x.fillStyle = soft;
+      x.fillRect(cx - r, cy - r, r * 2, r * 2);
+    };
+    for (let i = 0; i < 30; i++) {
+      const cx = Math.random() * w,
+        cy = Math.random() * h,
+        r = 30 + Math.random() * 46;
+      drift(cx + r * 0.35, cy + r * 0.3, r, '112,152,220', 0.15);
+      drift(cx - r * 0.2, cy - r * 0.2, r * 0.8, '255,255,255', 0.4);
+    }
     for (let i = 0; i < 900; i++) {
       x.fillStyle = `rgba(120,150,200,${Math.random() * 0.12})`;
       x.fillRect(Math.random() * w, Math.random() * h, 6, 2);

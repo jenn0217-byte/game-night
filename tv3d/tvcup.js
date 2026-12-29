@@ -2262,6 +2262,30 @@ function scnPad(V, x) {
   strip(800, 606, 412, (612 * (77.397 - zn)) / 167.397, 28.154, 77.397, zn, z => P(0, 0, z), 520);
   return true;
 }
+/* the lamp over the table: a soft pool of light on the green, a little shade at the ends (painted once) */
+function tableLight(x) {
+  const zn = Math.max(CP.ZN + CP.TLo - CP.TL, 2 - CP.Dc),
+    corners = [
+      [-CP.TW, zn],
+      [CP.TW, zn],
+      [CP.TW, CP.TL],
+      [-CP.TW, CP.TL],
+    ].map(([X, Z]) => K.cpProj(X, 0, Z)),
+    near = corners[0][1],
+    far = corners[2][1],
+    long = Math.abs(near - far),
+    middle = (corners[0][0] + corners[1][0]) / 2,
+    midY = far + long * 0.4,
+    lamp = x.createRadialGradient(middle + 3, midY, 2, middle, midY, Math.max(24, long * 0.75));
+  lamp.addColorStop(0, 'rgba(205,255,220,.30)');
+  lamp.addColorStop(0.4, 'rgba(160,245,200,.12)');
+  lamp.addColorStop(0.7, 'rgba(0,70,48,.08)');
+  lamp.addColorStop(1, 'rgba(0,50,40,.30)');
+  x.fillStyle = lamp;
+  x.beginPath();
+  corners.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b)));
+  x.fill();
+}
 function scnRoom(V, x, Hu) {
   if (!window.SceneryPainter) return false;
   if (V.phone && (Hu > 199 || Math.abs(CP.F - 213.6296) > 0.01)) return scnPad(V, x);
@@ -2343,6 +2367,7 @@ function frame(V, tn) {
       x.fillStyle = '#3A2410';
       x.fillRect(0, 0, 100, Hu);
       if (!scnRoom(V, x, Hu)) K.cpRoom3(x);
+      tableLight(x);
     }
     V.bg = b;
   }

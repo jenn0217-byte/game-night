@@ -772,6 +772,7 @@
 /* dominoes */
 .mtwrap {
   background:
+    radial-gradient(95% 55% at 50% 38%, rgba(255, 214, 150, 0.26), rgba(255, 190, 120, 0.1) 60%, transparent),
     var(--wooddark) center/cover,
     #5a361c !important;
   box-shadow: inset 0 0 80px rgba(20, 8, 0, 0.55) !important;
