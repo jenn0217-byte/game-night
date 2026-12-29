@@ -376,7 +376,9 @@ function s2wFree(o) {
 const s2wWant = (o, q) => (q === o.by ? 2 : 1);
 function s2wPick(st, q, n, ctx) {
   const o = st.offer;
-  if (!o || o.k !== 's2w' || o.done || st.busy || !st.P.includes(q)) return; // picks open once the TV has shown the space n = +n; if (!(n >= 1 && n <= 10) || !s2wFree(o).includes(n)) return
+  if (!o || o.k !== 's2w' || o.done || st.busy || !st.P.includes(q)) return; // picks open once the TV has shown the space
+  n = +n;
+  if (!s2wFree(o).includes(n)) return; // 1 to 10, and nobody has it yet
   const mine = (o.picks[q] = o.picks[q] || []);
   if (mine.length >= s2wWant(o, q)) return;
   mine.push(n);
@@ -458,6 +460,7 @@ function act(st, s, m, ctx) {
     m.a === 'stock' &&
     !st.offer &&
     !me.stock &&
+    Number.isInteger(+m.n) &&
     m.n >= 1 &&
     m.n <= 10 &&
     !others(st, s).some(q => st.pl[q].stock === +m.n)

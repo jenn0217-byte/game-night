@@ -991,8 +991,9 @@ async function mtPass(g, extra) {
       pend: g.pend,
       drew: 0,
     };
-  /* blocked: boneyard empty and the other player can't play either (even on my now-open train) */
-  const blocked = !bone.length && !mtLegal(g2, o).length;
+  /* blocked: boneyard empty and nobody can play, not even once a pass has opened the other player's train too */
+  const g3 = { ...g2, trains: { ...g2.trains, [o]: { ...g.trains[o], open: true } } },
+    blocked = !bone.length && !mtLegal(g3, o).length && !mtLegal(g3, me).length;
   const patch = {
     ...extra,
     trains: { [me]: { open: true } },

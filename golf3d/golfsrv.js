@@ -1685,7 +1685,7 @@ function putt(st, ctx, t, auto) {
       st.gold[s] = (st.gold[s] || 0) + 1;
     }
   const card = st.card[s];
-  card[st.hi] = (card[st.hi] || 0) + 1 + (r.water ? 1 : 0);
+  card[st.hi] = Math.min(MAXS, (card[st.hi] || 0) + 1 + (r.water ? 1 : 0)); // a splash never costs more than the most a hole can cost
   const shot = {
     k: st.k,
     s,

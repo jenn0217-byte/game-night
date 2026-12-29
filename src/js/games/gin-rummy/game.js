@@ -59,34 +59,49 @@ function grBest(h) {
   best.dead = h.filter(c => !inM.has(c)).sort((a, b) => GR_I(a) - GR_I(b));
   return best;
 }
-function grLayoff(melds, dead) {
-  melds = melds.map(m => m.slice());
-  let rest = dead.slice(),
-    moved = true,
-    laid = [];
-  while (moved) {
-    moved = false;
-    for (const c of rest) {
-      for (const m of melds) {
-        const isSet = m.every(x => rankOf(x) === rankOf(m[0]));
-        let ok = false;
-        if (isSet) ok = rankOf(c) === rankOf(m[0]) && m.length < 4;
-        else if (suitOf(c) === suitOf(m[0])) {
-          const is = m.map(GR_I).sort((a, b) => a - b);
-          ok = GR_I(c) === is[0] - 1 || GR_I(c) === is[is.length - 1] + 1;
-        }
-        if (ok) {
-          m.push(c);
-          rest = rest.filter(x => x !== c);
-          laid.push(c);
-          moved = true;
-          break;
-        }
+/*
+ * Which of the leftovers go on the knocker's groups. A card can fit a set and a run at once (the 8 of hearts on
+ * three 8s, or between a 7 and a 9 on a hearts run), so every way to fill the sets is tried and the best one stays.
+ */
+function grLayoff(ms, dead) {
+  const points = cards => cards.reduce((a, c) => a + GR_V(c), 0),
+    isSet = m => rankOf(m[0]) === rankOf(m[1]),
+    runs = ms.filter(m => !isSet(m)),
+    forSets = dead.filter(c => ms.some(m => isSet(m) && m.length < 4 && rankOf(m[0]) === rankOf(c)));
+  let top = null;
+  for (let pick = 0; pick < 1 << forSets.length; pick++) {
+    const laid = forSets.filter((_, i) => pick & (1 << i));
+    let rest = dead.filter(c => !laid.includes(c));
+    for (const m of runs) {
+      let low = Math.min(...m.map(GR_I)),
+        high = Math.max(...m.map(GR_I)),
+        c;
+      while ((c = rest.find(x => suitOf(x) === suitOf(m[0]) && (GR_I(x) === low - 1 || GR_I(x) === high + 1)))) {
+        low = Math.min(low, GR_I(c));
+        high = Math.max(high, GR_I(c));
+        laid.push(c);
+        rest = rest.filter(x => x !== c);
       }
-      if (moved) break;
     }
+    if (!top || points(rest) < points(top.rest)) top = { rest, laid };
   }
-  return { rest, laid };
+  return top;
+}
+/* the other player groups their cards the way that leaves the fewest points once their leftovers are laid off */
+function grAnswer(ms, h) {
+  const all = grMelds(h);
+  let top = null;
+  const go = (from, chosen) => {
+    const used = chosen.flat(),
+      dead = h.filter(c => !used.includes(c)).sort((x, y) => GR_I(x) - GR_I(y)),
+      { rest, laid } = grLayoff(ms, dead),
+      dw = rest.reduce((a, c) => a + GR_V(c), 0);
+    if (!top || dw < top.dw || (dw === top.dw && laid.length < top.laid.length))
+      top = { melds: chosen, dead: rest, laid, dw };
+    for (let k = from; k < all.length; k++) if (!all[k].some(c => used.includes(c))) go(k + 1, [...chosen, all[k]]);
+  };
+  go(0, []);
+  return top;
 }
 function grDeal(first, sc, hn) {
   const d = grDeck();
@@ -291,15 +306,9 @@ G.gin = {
       const kb = grBest(nh);
       if (kb.dw > 10) return;
       const o = other(me),
-        ob = grBest(g['h' + o]),
-        gin = kb.dw === 0;
-      let od = ob.dw,
-        laid = [];
-      if (!gin) {
-        const L = grLayoff(kb.melds, ob.dead);
-        laid = L.laid;
-        od = L.rest.reduce((s, c) => s + GR_V(c), 0);
-      }
+        gin = kb.dw === 0,
+        ob = gin ? grBest(g['h' + o]) : grAnswer(kb.melds, g['h' + o]),
+        od = ob.dw;
       let win,
         pts,
         under = false;
@@ -328,7 +337,7 @@ G.gin = {
             pts,
             h: {
               [me]: { melds: kb.melds, dead: kb.dead, dw: kb.dw },
-              [o]: { melds: ob.melds, dead: ob.dead.filter(c => !laid.includes(c)), dw: od, laid },
+              [o]: { melds: ob.melds, dead: ob.dead, dw: od, laid: ob.laid || [] },
             },
           },
         };

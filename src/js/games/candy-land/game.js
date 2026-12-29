@@ -514,7 +514,6 @@ const cdlCardName = code => {
       : (t === 'd' ? 'double ' : '') + CDL_NAME[v].toLowerCase();
 };
 /* move: next square of that color (twice for a double); no more of that color ahead means you reach the castle */
-/* exact landing. No square of that color ahead means you stay put; the last square (purple) is the castle door */
 function cdlNext(p, c) {
   let q = p + 1;
   while (q < CDL_N && CDL_C[q] !== c) q++;
@@ -527,7 +526,7 @@ function cdlMove(pos, code) {
   let p = pos;
   for (let k = 0; k < (t === 'd' ? 2 : 1); k++) {
     const q = cdlNext(p, v);
-    if (q == null) return null;
+    if (q == null) return CDL_N - 1; // no more squares of this color: the last, rainbow square takes every color
     p = q;
   }
   return p;

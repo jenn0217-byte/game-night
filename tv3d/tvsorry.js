@@ -1168,7 +1168,7 @@ function sideHTML(S) {
   else if (p.phase === 'pick')
     m = `${playerName(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : (/^(8|11)$/.test(String(p.card)) ? 'an ' : 'a ') + p.card}<small class="sxdoes">${esc((CARD[p.card] || [])[1] || 'Picking a move')}</small>`;
   else if (p.phase === 'none' && lt)
-    m = `${playerName(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : (/^(8|11)$/.test(String(lt.card)) ? 'an ' : 'a ') + lt.card}<small>No move with that card${lt.card === 2 ? '. Draws again' : ''}</small>`;
+    m = `${playerName(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : (/^(8|11)$/.test(String(lt.card)) ? 'an ' : 'a ') + lt.card}<small>${lt.skip ? 'Stays where they are' : 'No move with that card'}${lt.card === 2 ? '. Draws again' : ''}</small>`;
   else if (lt)
     m = `${playerName(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}<small>${lt.bumped && lt.bumped.length ? lt.bumped.map(b => playerName(S, b.p)).join(', ') + ' back to Start!' : lt.slide ? 'Down the slide!' : esc((lt.t || '').replace(/^./, c => c.toUpperCase()))}</small>`;
   const c = p.phase === 'draw' ? null : p.card,

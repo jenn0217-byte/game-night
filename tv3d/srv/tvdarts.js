@@ -189,7 +189,7 @@ function end(st, ctx, won) {
       : P.length === 1
         ? `${ctx.names[P[0]]} scored ${st.scores[P[0]]}`
         : w === 'tie'
-          ? `Tied at ${st.scores[P[0]]}`
+          ? `Tied at ${Math.max(...P.map(val))}`
           : `${ctx.names[w]} wins with ${st.scores[w]}`;
   const hl = [];
   const most = (o, t) => {

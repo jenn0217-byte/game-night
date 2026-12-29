@@ -120,6 +120,7 @@ function options(st, p) {
           }),
         );
     });
+    if (out.length && out.every(o => o.swap)) out.push({ t: 'Stay where you are', moves: [], skip: 1 }); // a swap is never a must
     return out;
   }
   if (card === 7) {
@@ -168,7 +169,7 @@ const prog = (st, p, v) =>
   v === -1 ? 0 : v === HOME ? 66 : v >= 100 ? 60 + (v - 100) : 1 + (((v - exit(st, p) + st.N) % st.N) * 60) / st.N;
 function score(st, p, o) {
   // simple helper for an automatic move: home > bump/sorry > safety > progress
-  if (o.skip) return -999;
+  if (o.skip) return 0; // better than a swap that loses ground
   let pw = st.pawns,
     sc = 0;
   if (o.swap) {
@@ -233,12 +234,7 @@ function draw(st, s, ctx, auto) {
   st.opts = options(st, s);
   const real = st.opts.filter(o => !o.skip);
   if (!real.length) {
-    st.phase = 'none';
-    st.last = { by: s, card: st.card, none: 1, n: ++st.mvN };
-    ctx.cancel(st.tm);
-    st.dl = Date.now() + 2600;
-    st.tm = ctx.after(2600, () => next(st, ctx, st.card === 2));
-    return;
+    return stay(st, s, ctx, 0);
   }
   st.phase = 'pick';
   st.sel = -1;
@@ -249,6 +245,14 @@ function draw(st, s, ctx, auto) {
     () => go(st, s, best(st, s, ctx), ctx, true),
     auto ? null : s,
   );
+}
+// no pawn moves: the card can't be used, or it is an 11 and the player keeps their place
+function stay(st, s, ctx, skip) {
+  st.phase = 'none';
+  st.last = { by: s, card: st.card, none: 1, skip, n: ++st.mvN };
+  ctx.cancel(st.tm);
+  st.dl = Date.now() + 2600;
+  st.tm = ctx.after(2600, () => next(st, ctx, st.card === 2));
 }
 const best = (st, s, ctx) => {
   const lv = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'hard',
@@ -270,6 +274,7 @@ function go(st, s, i, ctx, auto) {
   if (st.phase !== 'pick' || st.P[st.ti] !== s) return;
   const o = st.opts[i];
   if (!o) return;
+  if (o.skip) return stay(st, s, ctx, 1);
   const before = {};
   st.P.forEach(q => (before[q] = st.pawns[q].slice()));
   let notes = [],

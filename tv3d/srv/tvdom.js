@@ -121,7 +121,10 @@ function pass(st, p, ctx) {
   st.sel = null;
   st.newTile = null;
   mark(st, { by: p, kind: 'pass', tr: p });
-  if (!st.bone.length && st.P.every(q => !legal(st, q).length)) return roundEnd(st, null, ctx); // blocked: nobody can play and the pile is empty
+  // blocked: the pile is empty and nobody can play, not even once every pass has opened its train
+  const allOpen = { ...st, trains: { ...st.trains } };
+  for (const q of st.P) allOpen.trains[q] = { ...st.trains[q], open: true };
+  if (!st.bone.length && st.P.every(q => !legal(allOpen, q).length)) return roundEnd(st, null, ctx);
   st.turn = nextOf(st, p);
   lock(st, ctx);
 }
@@ -359,7 +362,7 @@ module.exports = {
       newTile: st.newTile && st.newTile.p === s ? st.newTile : null,
     };
   },
-  _t: { legal, deal, engOf, pips, handSize, botMove, endOf }, // for the self-test
+  _t: { legal, pass, deal, engOf, pips, handSize, botMove, endOf }, // for the self-test
 };
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvdom"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvdom"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvdom"})||module.exports})();

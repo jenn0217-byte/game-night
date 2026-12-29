@@ -148,7 +148,7 @@ function ask(st, s, to, r, ctx) {
   st.busy = 1;
   st.tm = ctx.after(STEP_MS, () => {
     st.busy = 0;
-    if (!L.again || !st.hands[s].length) st.turn = st.P[(st.P.indexOf(s) + 1) % st.P.length];
+    if (!L.again || (!st.hands[s].length && !st.deck.length)) st.turn = st.P[(st.P.indexOf(s) + 1) % st.P.length];
     if (fix(st, ctx)) arm(st, ctx);
   });
 }

@@ -1,0 +1,125 @@
+// The rare cases of the rules in the phone's own games. The rules are taken out of the game's file and run without the app.
+'use strict';
+const { test } = require('node:test'),
+  assert = require('node:assert/strict'),
+  fs = require('node:fs'),
+  path = require('node:path'),
+  vm = require('node:vm');
+
+/* these functions and constants of a game, as they stand in its file */
+function rules(file, names, around = {}) {
+  const code = fs.readFileSync(path.join(__dirname, '../src/js/games', file), 'utf8'),
+    parts = names.map(name => {
+      const at = code.search(new RegExp(`^(async )?(function|const) ${name}\\b`, 'm'));
+      assert.ok(at >= 0, `${name} is not in ${file}`);
+      const rest = code.slice(at),
+        end = rest.startsWith('const') ? rest.search(/;\n(?=\S|$)/) + 1 : rest.search(/\n}\n/) + 2;
+      return rest.slice(0, end);
+    });
+  const box = vm.createContext({ ...around });
+  vm.runInContext(`${parts.join('\n')}\nthis.out = { ${names.join(', ')} };`, box);
+  return box.out;
+}
+const plain = x => JSON.parse(JSON.stringify(x));
+
+test('Gin Rummy: leftovers go where they save the most points', () => {
+  const { grLayoff, grAnswer } = rules('gin-rummy/game.js', ['GR_V', 'grMelds', 'grLayoff', 'grAnswer'], {
+    RANKS: ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'],
+    rankOf: c => c.slice(0, -1),
+    suitOf: c => c.slice(-1),
+  });
+  const table = [
+    ['8S', '8D', '8C'],
+    ['5H', '6H', '7H'],
+  ];
+  // on the run, the 8 of hearts lets the 9 and 10 follow
+  assert.deepEqual(plain(grLayoff(table, ['8H', '9H', '10H']).rest), []);
+  // three kings stay a group and the 7 goes on the knocker's sevens
+  const answer = grAnswer([['7S', '7D', '7C']], ['KS', 'KD', 'KC', '7H']);
+  assert.equal(answer.dw, 0);
+});
+
+test('8 Ball: the break and the last ball', () => {
+  const { poolResolve } = rules('pool/game.js', ['PL', 'ptype', 'spotEight', 'poolResolve'], {
+    me: 'p1',
+    other: p => (p === 'p1' ? 'p2' : 'p1'),
+    nameOf: p => p,
+  });
+  const balls = down => Array.from({ length: 16 }, (_, n) => ({ n, x: 12 + n * 5, y: 120, in: down.includes(n) }));
+  const shot = (g, pk, first, before = []) =>
+    poolResolve({ groups: {}, ...g }, { pk, first, b: balls([...before, ...pk]) }, balls(before));
+  const solids = { groups: { p1: 'solid', p2: 'stripe' }, lastShot: { id: 1 } },
+    low = [1, 2, 3, 4, 5, 6, 7];
+
+  const eightOnBreak = shot({}, [8], 1);
+  assert.equal(eightOnBreak.status, undefined);
+  assert.equal(eightOnBreak.balls[8].in, 0);
+  assert.equal(eightOnBreak.turn, 'p1');
+  const withCue = shot({}, [8, 0], 1);
+  assert.deepEqual([withCue.status, withCue.turn, withCue.hand], [undefined, 'p2', true]);
+
+  const oneOnBreak = shot({}, [3], 1);
+  assert.deepEqual([oneOnBreak.groups.p1, oneOnBreak.turn], [null, 'p1']);
+  assert.equal(shot({ lastShot: { id: 1 } }, [3], 3).groups.p1, 'solid');
+
+  assert.equal(shot(solids, [8], 8, low).winner, 'p1');
+  assert.equal(shot(solids, [8], 12, low).winner, 'p2'); // hit the other player's ball first
+  assert.equal(shot(solids, [8, 0], 8, low).winner, 'p2');
+  assert.equal(shot(solids, [8], 1, low.slice(1)).winner, 'p2');
+});
+
+test('Jenga: there is always a block to pull', () => {
+  const names = [
+    ...fs
+      .readFileSync(path.join(__dirname, '../src/js/games/jenga/rules.js'), 'utf8')
+      .matchAll(/^(?:const|function) (\w+)/gm),
+  ];
+  const { twCan, twRiskOf, twFail } = rules(
+    'jenga/rules.js',
+    names.map(m => m[1]),
+  );
+  const can = tower => tower.flatMap((row, lv) => [0, 1, 2].filter(i => twCan(tower, lv, i)).map(i => [lv, i]));
+  const worn = ['101', '010', '101', '010', '101', '111'];
+  assert.ok(can(worn).length > 0);
+  for (const [lv, i] of can(worn)) assert.ok(twFail(twRiskOf(worn, lv, i, 5)) > 1); // and that one makes it fall
+  const fresh = Array(8).fill('111');
+  for (const [lv, i] of can(fresh)) assert.ok(twFail(twRiskOf(fresh, lv, i, 5)) < 0.2);
+});
+
+test('Candy Land: a color with no squares left leads to the castle', () => {
+  const colors = [0, 1, 2, 0, 1, 2, 3];
+  const { cdlMove } = rules('candy-land/game.js', ['cdlNext', 'cdlMove'], { CDL_C: colors, CDL_N: colors.length });
+  assert.equal(cdlMove(0, 's0'), 3);
+  assert.equal(cdlMove(3, 's0'), 6);
+  assert.equal(cdlMove(0, 'd0'), 6);
+  assert.equal(cdlMove(5, 'p2'), 2);
+});
+
+test('Mexican Train: the round goes on while a pass opens a train somebody can use', async () => {
+  let ended = false,
+    saved = null;
+  const { mtPass } = rules('dominos/game.js', ['mtPass'], {
+    me: 'p1',
+    other: () => 'p2',
+    // a train can be used by its owner, or by anybody once it is open
+    mtLegal: (g, p) =>
+      g.hands[p].flatMap(s =>
+        Object.keys(g.trains).filter(t => s.includes(g.trains[t].end) && (t === p || g.trains[t].open)),
+      ),
+    mtRoundEnd: () => (ended = true),
+    shotId: () => 1,
+    ui: { g: {} },
+    setTimeout: () => 0,
+    upd: (_, patch) => (saved = patch),
+    rplc: (_, patch) => patch,
+  });
+  const game = mine => ({
+    bone: [],
+    hands: { p1: [mine], p2: ['3-4'] },
+    trains: { p1: { end: 9, open: false }, p2: { end: 1, open: false } },
+  });
+  await mtPass(game('1-2'), {});
+  assert.deepEqual([ended, saved.turn], [false, 'p2']);
+  await mtPass(game('5-6'), {});
+  assert.equal(ended, true);
+});

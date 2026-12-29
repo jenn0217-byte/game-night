@@ -279,11 +279,24 @@ function poolSim(balls, ang, pow, sp) {
   };
   return S;
 }
+/* The 8 went in on the break: it goes back on its spot, or as close behind it as there is room. */
+function spotEight(balls) {
+  const r = PL.r,
+    eight = balls.find(b => b.n === 8),
+    free = y => balls.every(b => b === eight || b.in || Math.hypot(b.x - 50, b.y - y) >= 2 * r + 0.1);
+  let y = 55 - 3.56 * r;
+  while (y > PL.T + r && !free(y)) y -= 0.5;
+  while (y < PL.B - r && !free(y)) y += 0.5;
+  eight.in = 0;
+  eight.x = 50;
+  eight.y = +y.toFixed(2);
+}
 function poolResolve(g, s, from) {
   const G0 = { p1: null, p2: null, ...(g.groups || {}) },
     myG = G0[me];
   const leftOf = (grp, arr) => arr.filter(o => o.n && o.n !== 8 && !o.in && ptype(o.n) === grp).length;
   const pk = s.pk,
+    onBreak = !g.lastShot, // the break never sets the groups, and the 8 falling on it is no loss
     scratch = pk.includes(0),
     eight = pk.includes(8),
     objs = pk.filter(n => n && n !== 8);
@@ -295,12 +308,13 @@ function poolResolve(g, s, from) {
   }
   if (!foul && !myG && s.first === 8) foul = true;
   const groups = { ...G0 };
-  if (!myG && objs.length && !foul) {
+  if (!myG && objs.length && !foul && !onBreak) {
     groups[me] = ptype(objs[0]);
     groups[other(me)] = groups[me] === 'solid' ? 'stripe' : 'solid';
   }
   const balls = s.b.map(o => ({ n: o.n, x: +o.x.toFixed(2), y: +o.y.toFixed(2), in: o.in ? 1 : 0 }));
-  if (scratch && !eight) {
+  if (eight && onBreak) spotEight(balls);
+  if (scratch && (!eight || onBreak)) {
     const cue = balls.find(o => o.n === 0);
     cue.in = 0;
     cue.x = 50;
@@ -310,14 +324,15 @@ function poolResolve(g, s, from) {
     cue.y = Math.min(y, PL.B - PL.r);
   }
   const patch = { balls, groups, hand: false };
-  if (eight) {
-    const ok = myG && leftOf(myG, from) === 0 && !scratch;
+  if (eight && !onBreak) {
+    const last = myG && leftOf(myG, from) === 0,
+      ok = last && !foul;
     patch.status = 'done';
     patch.winner = ok ? me : other(me);
-    patch.msg = ok ? `${nameOf(me)} sank the 8 ball` : `${nameOf(me)} sank the 8 ball too early`;
+    patch.msg = `${nameOf(me)} sank the 8 ball${ok ? '' : last ? ' with a foul' : ' too early'}`;
     return patch;
   }
-  const mine = groups[me] ? objs.some(n => ptype(n) === groups[me]) : objs.length > 0,
+  const mine = groups[me] ? objs.some(n => ptype(n) === groups[me]) : objs.length > 0 || eight,
     keep = !foul && mine;
   patch.turn = keep ? me : other(me);
   patch.hand = foul;
@@ -325,11 +340,13 @@ function poolResolve(g, s, from) {
     ? `${nameOf(me)} scratched. Ball in hand`
     : foul
       ? `Foul by ${nameOf(me)}. Ball in hand`
-      : keep
-        ? `${nameOf(me)} sank one and shoots again`
-        : objs.length
-          ? `${nameOf(me)} sank the wrong ball`
-          : `${nameOf(me)} missed`;
+      : eight
+        ? 'The 8 went in on the break and is back on the table'
+        : keep
+          ? `${nameOf(me)} sank one and shoots again`
+          : objs.length
+            ? `${nameOf(me)} sank the wrong ball`
+            : `${nameOf(me)} missed`;
   return patch;
 }
 function noteBallIn(st, d, g, now) {
@@ -344,7 +361,7 @@ function noteBallIn(st, d, g, now) {
   else if (d.n === 8) {
     const left = grp ? st.balls.filter(o => o.n && o.n !== 8 && !o.in && ptype(o.n) === grp).length : 9;
     ok = !!grp && !left;
-    t = ok ? 'The 8 is in!' : 'Too early!';
+    t = k.onBreak ? 'The 8 comes back' : ok ? 'The 8 is in!' : 'Too early!';
   } else {
     ok = !grp || ptype(d.n) === grp;
     if (ok) {
@@ -1212,6 +1229,7 @@ G.pool = {
     st.place = null;
     st.aimV = st.aim;
     st.sim = poolSim(from, ang, pow, spin ? sp : null);
+    st.sim.onBreak = !g.lastShot;
     st.onDone = s => {
       const patch = poolResolve(g, s, from);
       st.balls = patch.balls;
@@ -1359,6 +1377,7 @@ G.pool = {
         poolSeenSet(g.id, ls.id);
         if (ls.by !== me) {
           st.sim = poolSim(ls.from, ls.a, ls.p, ls.sp);
+          st.sim.onBreak = !g.balls.some(o => o.n === 8 && o.in);
           st.onDone = () => {
             const gg = cur();
             st.balls = clone(gg && gg.id === g.id ? gg.balls : g.balls);
@@ -1542,7 +1561,7 @@ G.pool = {
         );
       } else if (m === 'help')
         poolSheet(
-          `<h2>How to play 8 Ball</h2><p class="sub"><b>Aim:</b> drag anywhere on the table to turn the cue around the cue ball. Drag far from the ball for finer control.</p><p class="sub"><b>Shoot:</b> pull the cue stick back from the cue ball and let go, or pull the cue on the left edge down. Further back hits harder.</p><p class="sub"><b>Spin:</b> drag the red dot on the small cue ball at the right edge. Top follows, bottom draws back, sides bend off the rails.</p><p class="sub"><b>Rules:</b> first ball sunk sets your group. Hit your own group first. A foul gives the other player ball in hand: drag the cue ball anywhere. Clear your group, then sink the 8.</p><div class="row"><button class="btn" data-act="close">Got it</button></div>`,
+          `<h2>How to play 8 Ball</h2><p class="sub"><b>Aim:</b> drag anywhere on the table to turn the cue around the cue ball. Drag far from the ball for finer control.</p><p class="sub"><b>Shoot:</b> pull the cue stick back from the cue ball and let go, or pull the cue on the left edge down. Further back hits harder.</p><p class="sub"><b>Spin:</b> drag the red dot on the small cue ball at the right edge. Top follows, bottom draws back, sides bend off the rails.</p><p class="sub"><b>Rules:</b> first ball sunk after the break sets your group. Hit your own group first. A foul gives the other player ball in hand: drag the cue ball anywhere. Clear your group, then sink the 8.</p><div class="row"><button class="btn" data-act="close">Got it</button></div>`,
         );
     },
     draw(cv, c) {
