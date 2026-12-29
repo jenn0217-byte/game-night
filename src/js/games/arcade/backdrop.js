@@ -22,7 +22,7 @@
     try {
       const v = V();
       const e = v && [...v.children].find(x => /(^|\s)(tsc|gp|[a-z]+-sc)(\s|$)/.test(x.className || ''));
-      if (innerWidth < 600 || !e || !document.body.classList.contains('ingame')) {
+      if (!e || !document.body.classList.contains('ingame') || innerWidth < 600) {
         if (el || bg) clear();
         return;
       }

@@ -113,6 +113,10 @@
   };
   st();
 })();
+if (window.firebaseTools && me && !practice && store.opensAtOnce()) {
+  store.drawnLater = true;
+  setTimeout(() => store.drawNow(), 2000);
+}
 render();
 if (!me) {
   if (practice) {

@@ -9,6 +9,7 @@
         c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
       );
   const MINE = ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me', 'gn-off', 'gn-links', 'gn-join'];
+  const forgetGames = () => window.caches && caches.delete('gn-last').catch(error => report(error));
   let app = null,
     box = null,
     spareKey = null;
@@ -112,6 +113,7 @@
       }
       if (app) await app.moveInvite(s.pkey);
       MINE.forEach(k => localStorage.removeItem(k));
+    forgetGames();
       try {
         sessionStorage.removeItem('gn-active');
       } catch (error) {
@@ -212,6 +214,7 @@
   function logout() {
     A.forget();
     MINE.forEach(k => localStorage.removeItem(k));
+    forgetGames();
     try {
       sessionStorage.removeItem('gn-active');
     } catch (error) {

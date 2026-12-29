@@ -271,6 +271,7 @@ const RunningAnimations = {
   },
 };
 function render(...args) {
+  if (store.drawnLater) return;
   return throughSteps(render, plainRender, args);
 }
 function plainRender() {

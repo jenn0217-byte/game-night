@@ -246,10 +246,11 @@ async function sendGamesLater(page, waiting) {
     '__BUILD__',
     id,
   );
+  /* inside a template they are not part of the page: their arrival gives the phone nothing to lay out again */
   const tail =
-    `<script type="text/plain" id="gnlzs" data-b="${id}">${styles.full.join(BETWEEN)}</script><style>${styles.laterFonts}</style>` +
+    `<template id="gnlz"><script type="text/plain" id="gnlzs" data-b="${id}">${styles.full.join(BETWEEN)}</script>` +
     packs.map((text, i) => `<script type="text/plain" id="gnlz${i}">${text}</script>`).join('') +
-    '<script>__lzend()</script>';
+    `</template><style>${styles.laterFonts}</style><script>__lzend()</script>`;
   page = page.replace('<head>', () => `<head><script>${loader}</script><style>${styles.menuFonts}</style>`);
   const end = page.lastIndexOf('</body>');
   return page.slice(0, end) + tail + page.slice(end);

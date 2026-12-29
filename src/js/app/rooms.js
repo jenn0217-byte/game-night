@@ -71,7 +71,7 @@ async function pplWatch() {
         const d = s.exists ? s.data() : null;
         if (d && d.names) {
           S.names = d.names;
-          KnownPlayers.keep(r.k, { names: d.names });
+          KnownPlayers.keep(r.k, { names: d.names, acct: d.acct || {} });
           S.acct = d.acct || {};
           if (d.same) {
             S.same = d.same;
@@ -183,7 +183,7 @@ function pplThen() {
   if (!t) return;
   if (t.open) {
     const go2 = () => {
-      if (games.some(x => x.id === t.open)) go(t.open);
+      if (!window.gamesOnTheWay && games.some(x => x.id === t.open)) go(t.open);
       else setTimeout(go2, 250);
     };
     setTimeout(go2, 200);

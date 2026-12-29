@@ -435,6 +435,7 @@
       return (
         route.screen === 'home' &&
         !!me &&
+        (!window.__lzs || window.__lzs.complete) && // the rest of the app comes first
         !ui.modal &&
         !ui.tour &&
         !ui.prof &&

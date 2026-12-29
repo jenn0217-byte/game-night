@@ -102,7 +102,10 @@ function m5Of(k) {
   return m5Map[k] || 'party';
 }
 /* how many tiles stand beside each other: four on a phone held upright, more on wider screens (sizes as in console-home.css) */
-function tilesInARow() {
+let tilesFit = 0; // kept until the screen changes: measuring makes the phone lay out the page that is about to go
+addEventListener('resize', () => (tilesFit = 0));
+const tilesInARow = () => (tilesFit = tilesFit || measureTiles());
+function measureTiles() {
   const v = document.getElementById('view');
   if (innerWidth < 600 || !v) return 4;
   const c = getComputedStyle(v),

@@ -33,27 +33,41 @@ function styleRules(page) {
   return [...new Set(all)];
 }
 
-/* games to list on Home: my turn, theirs, and a finished one */
-const addGames = page =>
+/* a room where two people have played for months: open games, finished ones, names, characters and bought things */
+const fullRoom = page =>
   page.evaluate(() => {
-    const game = {
-      type: 'ttt',
-      status: 'active',
-      winner: null,
-      by: 'p1',
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      b: '.........',
-      x: 'p1',
-      turn: 'p1',
-      series: { n: 1, w: { p1: 0, p2: 0 } },
-    };
-    const add = (id, change) =>
-      window.firebase
-        .firestore()
-        .doc(`gn/testroom1234/games/${id}`)
-        .set({ ...game, ...change });
-    return Promise.all([add('mine', {}), add('theirs', { turn: 'p2' }), add('over', { status: 'done', winner: 'p1' })]);
+    const day = 864e5,
+      now = Date.now(),
+      games = {
+        ttt: { b: '.........', x: 'p1', series: { n: 1, w: { p1: 0, p2: 0 } } },
+        simon: { seq: [1, 2], best: 4 },
+        ice: { sq: 1, ice: [], taps: 3, fell: [] },
+        mancala: { b: [0, 0, 1, 0, 2, 0, 24, 0, 0, 1, 0, 0, 0, 20], mv: null },
+        c4: { board: '.'.repeat(30) + '121212121212', last: 3 },
+        rps: { pkp1: '', pkp2: '', sc: { p1: 2, p2: 3 }, hist: [], rn: 5 },
+        hang: { setter: 'p2', word: 'LAVI', hint: '', guesses: 'A', chm: 0 },
+      },
+      save = (path, value) => window.firebase.firestore().doc('gn/testroom1234/' + path).set(value),
+      list = Object.entries(games).flatMap(([type, state]) =>
+        ['p1', 'p2', 'p1', 'p2', 'tie'].map((who, i) => [type, state, who, i]),
+      );
+    return Promise.all([
+      save('meta/players', { names: { p1: 'Nico', p2: 'Ziggy' } }),
+      save('meta/chars', {
+        p1: { hair: 'bob', top: 'hoodie', shop: { own: ['hat_crown'] } },
+        p2: { top: 'tshirt' },
+      }),
+      ...list.map(([type, state, who, i], n) =>
+        save('games/' + type + i, {
+          type,
+          by: n % 2 ? 'p1' : 'p2',
+          createdAt: now - n * day - 6e5,
+          updatedAt: now - n * day,
+          ...state,
+          ...(i < 2 ? { status: 'active', winner: null, turn: who } : { status: 'done', winner: who, turn: 'p1' }),
+        }),
+      ),
+    ]);
   });
 
 async function walkTheMenu(page, look) {
@@ -76,8 +90,8 @@ async function walkTheMenu(page, look) {
   await look();
   await page.waitForTimeout(2500);
   await look(); // first while the pictures of the characters are still being drawn
-  await addGames(page);
-  await page.waitForTimeout(900);
+  await fullRoom(page);
+  await page.waitForTimeout(4500); // long enough for the phone to keep the games
   await look();
   for (const tab of ['new', 'stats', 'play']) await tap(`[data-act=tab][data-t=${tab}]:visible`);
   await tap('[data-act=tab][data-t=new]:visible');
@@ -97,8 +111,19 @@ const askable = () => {
 const newPhone = () => {
   if (window.top === window && location.protocol !== 'about:') localStorage.clear();
 };
+/* the app is opened anew in the same room: the kept games show at once, the newest come later */
+const comeBack = async (page, look) => {
+  await fullRoom(page);
+  await page.waitForTimeout(4500);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('.tabbar'));
+  await page.waitForTimeout(1500);
+  await fullRoom(page);
+  await walkTheMenu(page, look);
+};
 const VISITS = [
   { before: [askable], walk: walkTheMenu },
+  { before: [askable], walk: comeBack },
   {
     before: [askable, newPhone],
     walk: async (page, look) => {

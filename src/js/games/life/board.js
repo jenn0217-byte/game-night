@@ -111,8 +111,10 @@ const lifeMoney = k => (k < 0 ? '−' : '') + '$' + (Math.abs(k) * 1000).toLocal
 const GP_MAP =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
 /* the board, drawn once */
-/* distance to the nearest road, on a 6-unit grid (cheap scatter checks) */
-const LIFE_DG = (() => {
+/* distance to the nearest road, on a 6-unit grid (cheap scatter checks), worked out when the board is first drawn */
+let lifeRoads = null;
+const LIFE_DG = (x, y) => (lifeRoads = lifeRoads || lifeMeasureRoads())(x, y);
+function lifeMeasureRoads() {
   const S = 6,
     cw = Math.ceil(LIFE_W / S) + 1,
     ch = Math.ceil(LIFE_H / S) + 1,
@@ -136,7 +138,7 @@ const LIFE_DG = (() => {
     if (gx < 0 || gy < 0 || gx >= cw || gy >= ch) return 999;
     return D[gy * cw + gx];
   };
-})();
+}
 const lifeRnd = (
   s => () =>
     (s = (s * 16807) % 2147483647) / 2147483647

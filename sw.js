@@ -24,7 +24,7 @@ self.addEventListener('activate', e => {
     (async () => {
       const ks = await caches.keys();
       const had = ks.includes('gn-v1');
-      await Promise.all(ks.filter(k => k !== C && k !== 'gn-nrm' && k !== 'gn-figs').map(k => caches.delete(k)));
+      await Promise.all(ks.filter(k => k !== C && !['gn-nrm', 'gn-figs', 'gn-last'].includes(k)).map(k => caches.delete(k)));
       await self.clients.claim();
       if (had) {
         const cl = await self.clients.matchAll({ type: 'window' });

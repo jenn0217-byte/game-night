@@ -12,13 +12,17 @@ const KnownPlayers = {
       return {};
     }
   },
+  /* says whether anything is new */
   keep(room, part) {
-    if (!room) return;
+    if (!room) return true;
     const all = JSON.stringify({ ...this.load(room), ...part });
-    if (all !== Saved.get(this.slot(room))) Saved.set(this.slot(room), all);
+    if (all === Saved.get(this.slot(room))) return false;
+    Saved.set(this.slot(room), all);
+    return true;
   },
   show(room) {
-    const { names: n, chars } = this.load(room);
+    const { names: n, chars, acct } = this.load(room);
+    if (acct && !window.accountOwners) window.accountOwners = acct;
     if (n) names = { ...names, ...n };
     if (chars && !window.charactersLoaded) window.chars = chars;
     if (n || chars) render();
@@ -31,8 +35,53 @@ const KnownPlayers = {
 };
 window.KnownPlayers = KnownPlayers;
 
+/*
+ * After the first visit the address holds this phone's own link. Its rooms are known here, so the app opens without
+ * asking the server first. The server's list is looked at afterwards: with anything new in it the app opens the long way, once.
+ */
+const LONG_WAY = 'gn-long-way';
+const ownLink = key => !!key && !Visit.get(LONG_WAY) && key === Saved.get('gn-person') && PPL.rooms.some(r => r.seat);
+async function checkOwnRooms(key) {
+  const db = await fbDb(key),
+    person = db && (await docOnce(db, 'meta/me'));
+  if (!person || !person.rooms) return;
+  PPL.person = person;
+  PPL.reg = PPL.reg || person.reg || null;
+  if (!person.acct) {
+    joinedApp._new = 1;
+    joinedApp._by = person.by || '';
+  }
+  const here = room => PPL.rooms.some(r => r.k === room.k && r.seat === room.seat);
+  if (person.rooms.every(here)) {
+    const add = PPL.rooms
+      .filter(r => r.seat && !person.rooms.some(x => x.k === r.k))
+      .map(r => ({ k: r.k, seat: r.seat }));
+    if (add.length) window.openSeatMerge = { into: key, add, carry: null };
+    return;
+  }
+  const openLongWay = () => {
+    if (route.screen !== 'home' || ui.modal || document.querySelector('#tv3d,#g3d,#gisl,#tn3d'))
+      return setTimeout(openLongWay, 3000);
+    Visit.set(LONG_WAY, '1');
+    location.reload();
+  };
+  openLongWay();
+}
+
 /* The games on this phone and in the shared room */
 const store = {
+  /* the page is drawn once, when what this phone knows is all there, not again for each part of it */
+  drawnLater: false,
+  opensAtOnce() {
+    const link = /[#&]p=([\w-]+)/.exec(location.hash);
+    pplLoad();
+    return !!LastGames.room && !/[#&]j=/.test(location.hash) && (!link || ownLink(link[1]));
+  },
+  drawNow() {
+    if (!this.drawnLater) return;
+    this.drawnLater = false;
+    render();
+  },
   db: null,
   local: { games: {}, meta: null },
   remote: [],
@@ -113,7 +162,8 @@ const store = {
           '<style id="gnlandst">.tabbar{display:none!important}#chips{display:none!important}</style>',
         );
     };
-    let db = null;
+    let db = null,
+      ownRooms = null;
     if (window.firebaseTools) {
       /* hosted copy: the room key arrives once in the link (#k=...), then lives on this phone */
       let k = null,
@@ -152,13 +202,15 @@ const store = {
       } catch (e) {
         report(e);
       }
-      if (hp) {
+      const mine = ownLink(hp);
+      if (mine) ownRooms = checkOwnRooms(hp).catch(report);
+      if (hp && !mine) {
         const pdb = await fbDb(hp),
           P = pdb && (await docOnce(pdb, 'meta/me'));
         if (P && P.rooms && P.rooms.length) {
           // 1: a phone never switches who it plays as. Rooms it already sits in keep their seat; new rooms join this phone's own identity
-          const mine = PPL.rooms.filter(r => r.seat),
-            clash = P.rooms.filter(x => mine.some(r => r.k === x.k && r.seat !== x.seat));
+          const seated = PPL.rooms.filter(r => r.seat),
+            clash = P.rooms.filter(x => seated.some(r => r.k === x.k && r.seat !== x.seat));
           let use = clash.length ? [] : P.rooms;
           // you sit across from this person somewhere, so it is not you
           if (clash.length)
@@ -167,8 +219,8 @@ const store = {
                 toast('That link is for ' + (P.name || 'someone else') + '. This phone stays you. Send it to them.'),
               1500,
             );
-          if (mine.length) {
-            const fresh = use.filter(x => !mine.some(r => r.k === x.k));
+          if (seated.length) {
+            const fresh = use.filter(x => !seated.some(r => r.k === x.k));
             if (fresh.length) {
               let mn = '';
               try {
@@ -182,8 +234,8 @@ const store = {
             }
           }
           if (use.length) {
-            const old = mine.filter(r => !use.some(x => x.k === r.k)).map(r => ({ k: r.k, seat: r.seat })),
-              fresh = use.filter(x => !mine.some(r => r.k === x.k)),
+            const old = seated.filter(r => !use.some(x => x.k === r.k)).map(r => ({ k: r.k, seat: r.seat })),
+              fresh = use.filter(x => !seated.some(r => r.k === x.k)),
               own = PPL.pkey && PPL.pkey !== hp ? PPL.pkey : null;
             if (!own) {
               PPL.pkey = hp;
@@ -246,8 +298,20 @@ const store = {
       else if (ui.modal === 'who') closeModal();
       window.FAMILY_ROOM = k;
       KnownPlayers.show(k);
-      db = await fbDb();
+      const link = fbDb(),
+        last = !practice && route.screen !== 'game' && (await LastGames.load(k));
+      if (last) {
+        LastGames.wait(() => this.db);
+        games = last;
+        this.drawnLater = true;
+        const splash = document.getElementById('splash');
+        if (splash) splash.remove();
+      }
+      this.drawNow();
+      db = await link;
       if (!db) {
+        if (window.gamesOnTheWay) this.pushLocal();
+        LastGames.arrived();
         toast('Couldn’t reach the game server. Check your connection and reload.');
       }
     }
@@ -262,7 +326,7 @@ const store = {
     }
     this.db = db;
     shared = true;
-    if (!practice) {
+    if (!practice && !window.gamesOnTheWay) {
       games = [];
       render();
     }
@@ -276,7 +340,9 @@ const store = {
           const d = this.remote.find(x => x.id === id);
           if (d) deepMerge(d, clone(P.patch));
         });
-        if (!practice) {
+        const fresh = !window.FAMILY_ROOM || LastGames.keep(window.FAMILY_ROOM, this.remote);
+        if (!practice && !fresh) games = this.remote;
+        else if (!practice) {
           games = this.remote;
           let tw = false;
           attempt(() => {
@@ -297,6 +363,7 @@ const store = {
               }
           }
         }
+        LastGames.arrived();
       },
       () => toast('Lost the connection. Reload to reconnect.'),
     );
@@ -306,16 +373,18 @@ const store = {
         window.accountOwners = (d && d.acct) || {};
         if (d && d.names) {
           names = { ...names, ...d.names };
-          KnownPlayers.keep(window.FAMILY_ROOM, { names: d.names });
+          const fresh = KnownPlayers.keep(window.FAMILY_ROOM, { names: d.names, acct: d.acct || {} });
           if (d.reg && !PPL.reg) PPL.reg = d.reg;
           linkSame(window.FAMILY_ROOM, d);
-          render();
+          if (fresh) render();
         }
       },
       () => {},
     );
     if (window.firebaseTools) {
-      setTimeout(() => {
+      setTimeout(async () => {
+        pplWatch();
+        await ownRooms;
         (async () => {
           try {
             await openMerge();
@@ -332,7 +401,6 @@ const store = {
         // join.js arrives after the page, so on a slow connection it may not be here yet
         if (window.LaviJoin) LaviJoin.ready(joinedApp);
         else addEventListener('DOMContentLoaded', () => LaviJoin.ready(joinedApp));
-        pplWatch();
         pplThen();
         if (ui.tourPending && me) {
           ui.tour = { by: ui.tourPending.by, pk: ui.tourPending.pk, step: 0, known: ui.tourPending.known };
@@ -366,10 +434,12 @@ const store = {
         window.charactersLoaded = 1;
         const d = s.exists ? s.data() : null;
         if (d) {
-          KnownPlayers.keep(window.FAMILY_ROOM, { chars: d });
+          const fresh = KnownPlayers.keep(window.FAMILY_ROOM, { chars: d });
           window.chars = d;
-          CH.preload();
-          render();
+          if (fresh) {
+            CH.preload();
+            render();
+          }
         }
       },
       () => {},
@@ -398,6 +468,7 @@ const store = {
     if (!on) toast('Back to real games with ' + nameOf(other(me || 'p1')) + '.');
   },
   async run(fn, localFn) {
+    while (window.gamesOnTheWay && !this.db && !practice) await new Promise(done => setTimeout(done, 50));
     if (this.db && !practice) {
       try {
         await fn(this.db);

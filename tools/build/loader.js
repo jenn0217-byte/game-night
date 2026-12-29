@@ -19,9 +19,15 @@
       waiting[item.slice(0, i)] = item.slice(i + 1);
     });
 
+  /* the later code lies in a template at the end of the page */
+  const part = id => {
+    const box = document.getElementById('gnlz');
+    return box && box.content.getElementById(id);
+  };
+
   function takeArrived() {
     for (;;) {
-      const pack = document.getElementById('gnlz' + next);
+      const pack = part('gnlz' + next);
       if (!pack || !(complete || pack.nextSibling)) return;
       add(pack.textContent);
       pack.textContent = '';
@@ -30,7 +36,7 @@
   }
 
   function fullStyles() {
-    const all = document.getElementById('gnlzs');
+    const all = part('gnlzs');
     if (!all) return;
     all.textContent.split('\x01').forEach((css, i) => {
       const style = document.querySelector('style[data-lz="' + i + '"]');
@@ -81,11 +87,10 @@
     return (scope[id] = scope(waiting[id].split('\x02').join('')));
   };
 
-  window.__lzend = function () {
-    complete = true;
-    takeArrived();
-    fullStyles();
-    ready();
+  /* taps wait while the games' code or the newest games are still on their way */
+  const mayTap = () => complete && !window.gamesOnTheWay;
+  window.releaseTap = function () {
+    if (!mayTap()) return;
     if (note) {
       note.remove();
       note = null;
@@ -104,6 +109,14 @@
     }, 0);
   };
 
+  window.__lzend = function () {
+    complete = window.__lzs.complete = true;
+    takeArrived();
+    fullStyles();
+    ready();
+    window.releaseTap();
+  };
+
   window.loadFigures = () => window.__lzok.then(() => import((window.models3dRoot || '/') + 'games/gn3d.js'));
 
   addEventListener('load', () =>
@@ -120,7 +133,7 @@
   addEventListener(
     'click',
     e => {
-      if (complete) return;
+      if (mayTap()) return;
       const button = e.target.closest && e.target.closest('button,a,[data-act],[data-a],[data-k]');
       if (!button || button.matches('a[href^="http"]')) return;
       if (/^(tab|nav)/.test(button.dataset.act || '')) {
