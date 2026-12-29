@@ -107,7 +107,7 @@ test('a one-phone game is still there after a refresh, and forgotten after leavi
       .first()
       .contentFrame()
       .locator('body')
-      .evaluate(() => window.__tv3d && window.__tv3d.st() && { id: window.__tv3d.st().gid, kept: !!window.__tv3d.kept })
+      .evaluate(() => window.tvGame && window.tvGame.st() && { id: window.tvGame.st().gid, kept: !!window.tvGame.kept })
       .catch(() => null);
   await page.evaluate(() => window.OnePhoneGames.open('ttt'));
   const first = await until(running, 'the game');
@@ -165,7 +165,7 @@ test('a tennis match and a sled race wait for a tap after a refresh', async () =
         .catch(() => null);
     const seen = () =>
       inside(() => {
-        const s = (window.Tennis3D || window.__tv3d).st();
+        const s = (window.Tennis3D || window.tvGame).st();
         return s && !/setup|ready|intro/.test(s.phase) && { id: s.gid, phase: s.phase };
       });
     await page.evaluate(open);
@@ -174,7 +174,7 @@ test('a tennis match and a sled race wait for a tap after a refresh', async () =
         inside(() => {
           const go = document.querySelector('[data-t3=go]');
           if (go) go.click();
-          return !!(window.Tennis3D || window.__tv3d).st();
+          return !!(window.Tennis3D || window.tvGame).st();
         }),
       'the game',
     );

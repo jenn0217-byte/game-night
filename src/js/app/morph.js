@@ -20,8 +20,8 @@
         v = ba[i].value;
       if (n === 'style') {
         hs = true;
-        if (a.__vs === v) continue;
-        a.__vs = v;
+        if (a.styleSet === v) continue;
+        a.styleSet = v;
         if (a.getAttribute(n) !== v) a.setAttribute(n, v);
         continue;
       }
@@ -31,8 +31,8 @@
     for (let i = aa.length - 1; i >= 0; i--) {
       const n = aa[i].name;
       if (n === 'style') {
-        if (!hs && a.__vs != null) {
-          a.__vs = null;
+        if (!hs && a.styleSet != null) {
+          a.styleSet = null;
           a.removeAttribute(n);
         }
       } else if (!b.hasAttribute(n)) a.removeAttribute(n);
@@ -45,7 +45,7 @@
   };
   /* a template node that is about to enter the page whole must not carry a stub: a stub is only valid where its live range is */
   const ins = b => {
-    if (b.__st) throw new Error('gnmk');
+    if (b.keepsNode) throw new Error('gnmk');
   };
   function kids(pa, pb) {
     let a = pa.firstChild,
@@ -117,7 +117,7 @@
         pa.removeChild(a);
         a = na;
         continue;
-      } else if (!b.__st && a.isEqualNode(b)) a = a.nextSibling;
+      } else if (!b.keepsNode && a.isEqualNode(b)) a = a.nextSibling;
       else {
         if (a.nodeType === 1 && b.nodeType === 1) {
           const sa = sig(a),
@@ -191,7 +191,8 @@
       const tw = document.createTreeWalker(t.content, 128);
       let c;
       while ((c = tw.nextNode())) {
-        if (c.data === 'mk=') for (let p = c.parentNode; p && p.nodeType === 1 && !p.__st; p = p.parentNode) p.__st = 1;
+        if (c.data === 'mk=')
+          for (let p = c.parentNode; p && p.nodeType === 1 && !p.keepsNode; p = p.parentNode) p.keepsNode = 1;
       }
     }
     kids(root, t.content);

@@ -69,14 +69,14 @@ const SNK = [
 ];
 function qbSnap(S) {
   const Z = {};
-  S.O.forEach((q, i) => (q.__i = 'O' + i));
-  S.D.forEach((q, i) => (q.__i = 'D' + i));
-  if (S.qb) S.qb.__i = 'Q';
+  S.O.forEach((q, i) => (q.liveId = 'O' + i));
+  S.D.forEach((q, i) => (q.liveId = 'D' + i));
+  if (S.qb) S.qb.liveId = 'Q';
   SNK.forEach(k => (Z[k] = S[k]));
   Z.go = S.net.goAt ? Math.max(0, S.net.goAt - performance.now()) : 0;
   return JSON.stringify(Z, function (k, v) {
-    if (v && typeof v === 'object' && v.__i && !(this === S.O || this === S.D || (this === Z && k === 'qb')))
-      return { $r: v.__i };
+    if (v && typeof v === 'object' && v.liveId && !(this === S.O || this === S.D || (this === Z && k === 'qb')))
+      return { $r: v.liveId };
     if (typeof v === 'number') return Math.round(v * 100) / 100;
     return v;
   });
@@ -85,12 +85,12 @@ function qbApply(S, z) {
   const N = S.net,
     old = {};
   [].concat(S.O || [], S.D || [], S.qb ? [S.qb] : []).forEach(q => {
-    if (q.__i) old[q.__i] = q;
+    if (q.liveId) old[q.liveId] = q;
   });
   const mp = {};
-  (z.O || []).forEach(q => (mp[q.__i] = q));
-  (z.D || []).forEach(q => (mp[q.__i] = q));
-  if (z.qb && z.qb.__i) mp[z.qb.__i] = z.qb;
+  (z.O || []).forEach(q => (mp[q.liveId] = q));
+  (z.D || []).forEach(q => (mp[q.liveId] = q));
+  if (z.qb && z.qb.liveId) mp[z.qb.liveId] = z.qb;
   const fix = v => {
     if (Array.isArray(v)) {
       for (let i = 0; i < v.length; i++) v[i] = fix(v[i]);

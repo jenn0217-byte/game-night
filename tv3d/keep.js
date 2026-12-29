@@ -256,7 +256,7 @@
         replaying = false;
         const now = stateOf(),
           same = brief(now) === s.brief;
-        window.__keepExact = sum(now) === s.sum;
+        window.keptExactly = sum(now) === s.sum;
         if (!same) {
           for (const id of [...timers.keys()]) cancel(id);
           head = null;

@@ -28,9 +28,9 @@
     } catch (_) {
       return;
     }
-    if (!doc || doc.__nozoom) return;
-    doc.__nozoom = 1;
-    attempt(() => (w.__nozoom = 1));
+    if (!doc || doc.zoomIsOff) return;
+    doc.zoomIsOff = 1;
+    attempt(() => (w.zoomIsOff = 1));
     vp(doc);
     try {
       var st = doc.createElement('style');
@@ -119,8 +119,8 @@
         var fs = doc.querySelectorAll('iframe');
         for (var i = 0; i < fs.length; i++) {
           var f = fs[i];
-          if (f.__nzf) continue;
-          f.__nzf = 1;
+          if (f.zoomIsOff) continue;
+          f.zoomIsOff = 1;
           f.addEventListener('load', function () {
             guard(this.contentWindow);
           });

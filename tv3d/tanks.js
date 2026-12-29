@@ -561,22 +561,22 @@ function preview(cv, p) {
   if (!cv || !X()) return;
   const g = previewG(p),
     sig = g.map + g.tod + g.seed;
-  if (!cv.__S || cv.__sig !== sig) {
-    cv.__sig = sig;
-    cv.__S = { g, tv: 1 };
-    X().D.init(cv.__S, g);
+  if (!cv.tankScene || cv.drawnKey !== sig) {
+    cv.drawnKey = sig;
+    cv.tankScene = { g, tv: 1 };
+    X().D.init(cv.tankScene, g);
   }
-  if (cv.__raf) return;
+  if (cv.frameRequest) return;
   const loop = now => {
     if (!cv.isConnected) {
-      cv.__raf = 0;
+      cv.frameRequest = 0;
       return;
     }
-    X().D.step(cv.__S, 1 / 60);
-    frame(cv, cv.__S, now);
-    cv.__raf = requestAnimationFrame(loop);
+    X().D.step(cv.tankScene, 1 / 60);
+    frame(cv, cv.tankScene, now);
+    cv.frameRequest = requestAnimationFrame(loop);
   };
-  cv.__raf = requestAnimationFrame(loop);
+  cv.frameRequest = requestAnimationFrame(loop);
 }
 
 // Tanks: a new game, a shot and what it hits
@@ -706,7 +706,7 @@ function overlay(el, S, F) {
     ]) {
       const e = el.querySelector(q),
         v = `calc(${size} * ${by})`;
-      if (e.__size !== v) e.style.fontSize = e.__size = v;
+      if (e.fittedSize !== v) e.style.fontSize = e.fittedSize = v;
     }
   }
   for (const [q, s] of [
@@ -1183,8 +1183,8 @@ function tpHud(S) {
     tn = g ? g.turn : p.first;
   const set = (q, h) => {
     const e = el.querySelector(q);
-    if (e.__q !== h) {
-      e.__q = h;
+    if (e.htmlNow !== h) {
+      e.htmlNow = h;
       e.innerHTML = h;
     }
     return e;
@@ -1197,15 +1197,15 @@ function tpHud(S) {
   ]) {
     const e = el.querySelector(q);
     e.classList.toggle('t', tn === s);
-    if (!e.__a) {
-      e.__a = 1;
+    if (!e.hasListener) {
+      e.hasListener = 1;
       e.style.setProperty('--pc', COL[s][0]);
       e.innerHTML = `${L.av(s)}<div><b>${esc(n[s])}</b><p></p></div>`;
     }
     const h = tpPips(S, s),
       b = e.querySelector('p');
-    if (b.__q !== h) {
-      b.__q = h;
+    if (b.htmlNow !== h) {
+      b.htmlNow = h;
       b.innerHTML = h;
     }
   }
@@ -1954,8 +1954,8 @@ L.game('tanks', {
               ? `${n[o]} hit you!`
               : `${n[o]} missed.`
           : '';
-    if (sh && !p.fly && el.__k !== sh.k) {
-      el.__k = sh.k;
+    if (sh && !p.fly && el.shotSeen !== sh.k) {
+      el.shotSeen = sh.k;
       if (sh.by !== me && sh.dmg && sh.dmg[me]) hap([60, 40, 120]);
       else if (sh.by === me && sh.dmg && sh.dmg[o]) hap([25, 30, 25]);
     }

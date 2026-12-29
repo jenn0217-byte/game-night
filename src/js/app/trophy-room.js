@@ -835,7 +835,7 @@
       },
       RM() ? 0 : 800,
     );
-    g.__i = i;
+    g.product = i;
     setTimeout(() => {
       const z = $(g, '[data-tz]');
       if (z) z.focus({ preventScroll: true });
@@ -1089,7 +1089,7 @@
       g.setAttribute('role', 'alertdialog');
       g.setAttribute('aria-label', 'New: ' + x.t);
       g.innerHTML = `${ic('i-gift', 'bx')}<span class="pz${x.im[0] === 'i' ? ' i' : ''}">${ic(x.im)}</span><span class="tx"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><button class="trs-b" data-tz>${more > 0 ? 'Next' : 'Put it on the shelf'}</button>`;
-      g.__nx = () => {
+      g.nextShelf = () => {
         n++;
         if (n < Math.min(l.length, 5)) show();
       };
@@ -1178,8 +1178,8 @@
       if (h('[data-gnshx]')) return;
       ev.stopPropagation();
       if ((b = h('.trs-gift'))) {
-        const nx = b.__nx,
-          i = b.__i;
+        const nx = b.nextShelf,
+          i = b.product;
         b.remove();
         sfx('tap');
         if (nx) nx();

@@ -119,8 +119,8 @@ function sbReact(p, m, ms) {
     const f = document.querySelector('#sea-main .sb-big[data-p="' + p + '"] .sb-face');
     if (!f) return;
     f.innerHTML = sbFaceHtml(p, m);
-    clearTimeout(f.__t);
-    f.__t = setTimeout(() => {
+    clearTimeout(f.hideTimer);
+    f.hideTimer = setTimeout(() => {
       const f2 = document.querySelector('#sea-main .sb-big[data-p="' + p + '"] .sb-face');
       if (f2 && !(cur() && cur().status === 'done')) f2.innerHTML = sbFaceHtml(p, '');
     }, ms || 1300);
@@ -165,9 +165,9 @@ function aimAtSquare(i) {
   } else xh.setAttribute('transform', `translate(${x} ${y})`);
   const inn = xh.firstElementChild;
   attempt(() => {
-    if (xh.__a) xh.__a.cancel();
+    if (xh.moving) xh.moving.cancel();
     if (!LESS_MOTION && inn.animate)
-      xh.__a = inn.animate(
+      xh.moving = inn.animate(
         [
           { transform: 'scale(2.1)', opacity: 0 },
           { transform: 'scale(.86)', opacity: 1, offset: 0.62 },

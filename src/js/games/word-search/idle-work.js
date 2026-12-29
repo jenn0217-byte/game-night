@@ -481,10 +481,10 @@
   /* long names shrink, then wrap */
   function fitName(el, min) {
     try {
-      if (!el || el.__jfit === el.textContent) return;
+      if (!el || el.fittedText === el.textContent) return;
       const t = el.textContent || '';
       if (t.length < 9) {
-        el.__jfit = t;
+        el.fittedText = t;
         return;
       }
       if (!el.clientWidth) {
@@ -510,7 +510,7 @@
         const sm = el.nextElementSibling;
         if (sm && sm.tagName === 'SMALL' && !sm.textContent.trim()) sm.style.minHeight = '0';
       }
-      el.__jfit = t;
+      el.fittedText = t;
     } catch (e) {
       report(e);
     }

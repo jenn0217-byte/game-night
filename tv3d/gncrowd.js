@@ -3,12 +3,11 @@
  * crowd reaction after a throw (Darts, Archery, Cornhole): a small framed picture, bottom left, with
  * the thrower and the other players' own 3D characters in front of a stand of fans who jump, clap or
  * slump. CrowdReactions.cue(W, 'win'|'clap'|'sad', thrower, players, ms) starts it; CrowdReactions.frame(W, now) draws it
- * after the game's own picture. __gncrOff
+ * after the game's own picture.
  */
 (() => {
   if (window.CrowdReactions) return;
-  const on = () => true,
-    L = () => window.L;
+  const L = () => window.L;
   const css = document.createElement('style');
   css.textContent = `
       .gncr {
@@ -145,7 +144,7 @@
     }
   }
   function cue(W, mood, who, all, ms) {
-    if (!on() || !W || !W.R || !W.cv) return;
+    if (!W || !W.R || !W.cv) return;
     const C = W.crowd || make(W);
     C.mood = LOOK[mood] ? mood : 'clap';
     C.t0 = performance.now() + 160;
@@ -181,7 +180,7 @@
   /* get the stand and the players' figures ready between throws, one at a time, so nothing stops when a throw lands */
   function warm(W, now) {
     const p = L() && L().state && L().state.pub;
-    if (!p || !p.P || p.phase === 'fly' || p.phase === 'show' || p.phase === 'end' || !on()) return;
+    if (!p || !p.P || p.phase === 'fly' || p.phase === 'show' || p.phase === 'end') return;
     if (now < (W.crWt || 0)) return;
     W.crWt = now + 220;
     const C = W.crowd || make(W),
@@ -209,7 +208,7 @@
     if (W && !W.crW && !(W.crowd && W.crowd.t1)) warm(W, now);
     const C = W && W.crowd;
     if (!C || !C.t1) return;
-    if (now > C.t1 || !on()) return stop(W);
+    if (now > C.t1) return stop(W);
     if (now < C.t0) return;
     if (!C.said) {
       C.said = true;
@@ -279,5 +278,5 @@
       R.shadowMap.autoUpdate = au;
     }
   }
-  window.CrowdReactions = { cue, frame, stop, on };
+  window.CrowdReactions = { cue, frame, stop };
 })();

@@ -158,8 +158,8 @@
       lead(S, n);
     } else buzz(S);
   };
-  R.__lead = lead;
-  R.__buzz = buzz;
+  R.lead = lead;
+  R.buzz = buzz;
   R.stepSong = function (S, dt) {
     clock(S, dt);
     sched(S);
@@ -568,8 +568,8 @@
   };
   for (const key of ['rock', 'dance']) {
     const T = G[key];
-    if (!T || T.__sp) continue;
-    T.__sp = 1;
+    if (!T || T.isSplit) continue;
+    T.isSplit = 1;
     const v0 = T.view;
     T.view = function (g) {
       const h = v0.call(this, g);

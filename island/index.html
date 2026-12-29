@@ -59,7 +59,7 @@ const coins = () => R0.coinsLeft(store.st()); // the island's own tokens, one sh
 const store = makeStore({ me, room: cfg.room || q.get('room'), key: cfg.key || q.get('key') });
 prog(25); await store.load(); prog(45);
 const pan = document.getElementById('pan'); let open = null;
-const isl = await startIsland({ canvas: document.getElementById('c'), hud: document.getElementById('hud'), mode: 'phone', root: ROOT, reURL: q.get('re') || undefined, st: store.st, ver: store.ver, keep: q.has('shot'),
+const isl = await startIsland({ canvas: document.getElementById('c'), hud: document.getElementById('hud'), mode: 'phone', root: ROOT, st: store.st, ver: store.ver, keep: q.has('shot'),
   coins, send: op => store.send(op), unpanel: id => { if (id === me && open) { open = null; pan.style.display = 'none'; pan.innerHTML = '' } }, panel: (id, name, data) => showPanel(name, data), buzz: (id, p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (_) { } } });
 prog(85);
 await isl.addPlayer(me, { name: names[me] || 'You', ch: cfg.ch || { c3: looks[me] || looks.p1 }, col: me === 'p2' ? '#e7478f' : '#8e63d2' });

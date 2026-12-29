@@ -2239,11 +2239,11 @@ function frame(el, S) {
   if (host.classList.contains('cywarm')) {
     if (host.querySelector('.cy3dcv')) host.classList.remove('cywarm');
     else {
-      host.__t0 = host.__t0 || performance.now();
+      host.waitingSince = host.waitingSince || performance.now();
       if (
         /[?&]cy3d=0/.test(location.search) ||
         (window.CandyScene3d && window.CandyScene3d.off) ||
-        performance.now() - host.__t0 > 30000
+        performance.now() - host.waitingSince > 30000
       )
         host.classList.remove('cywarm', 'cy3');
     }
@@ -2253,8 +2253,8 @@ function frame(el, S) {
   // gum traps on the board, ringed in the color of whoever dropped them
   const dyn = el.querySelector('svg.dyn'),
     th = JSON.stringify(p.traps);
-  if (dyn.__th !== th) {
-    dyn.__th = th;
+  if (dyn.drawnTheme !== th) {
+    dyn.drawnTheme = th;
     dyn.innerHTML = Object.keys(p.traps)
       .map(k => {
         const [x, y] = CDL.SQ[+k];
@@ -2291,9 +2291,9 @@ function frame(el, S) {
   const calls = el.querySelector('.cycalls');
   if (ms) {
     const key = mv.n + ':' + ms.st;
-    if (el.__st !== key) {
-      const first = el.__st == null;
-      el.__st = key;
+    if (el.drawnStep !== key) {
+      const first = el.drawnStep == null;
+      el.drawnStep = key;
       if (!first)
         attempt(() => {
           if (ms.st.startsWith('hop')) L.sfx('tick');
@@ -2302,13 +2302,13 @@ function frame(el, S) {
         });
       if (ms.st === 'done') {
         const c = callText(S, mv);
-        if (c && calls.__n !== mv.n) {
-          calls.__n = mv.n;
+        if (c && calls.moveSeen !== mv.n) {
+          calls.moveSeen = mv.n;
           calls.innerHTML = `<div class="cycall ${c[1]}">${c[0]}</div>`;
           L.sfx(c[1] === 'win' ? 'win' : c[1] === 'bad' ? 'wrong' : 'ding');
           setTimeout(
             () => {
-              if (calls.__n === mv.n) calls.innerHTML = '';
+              if (calls.moveSeen === mv.n) calls.innerHTML = '';
             },
             (p.timing.call || 1100) + 900,
           );
@@ -2317,13 +2317,13 @@ function frame(el, S) {
         }
       }
     }
-    if (ms.st === 'card' && el.__flip !== mv.n) {
-      el.__flip = mv.n;
+    if (ms.st === 'card' && el.flipShown !== mv.n) {
+      el.flipShown = mv.n;
       L.sfx('reveal');
     }
   } else if (calls.innerHTML && p.phase === 'turn') {
     calls.innerHTML = '';
-    calls.__n = null;
+    calls.moveSeen = null;
   } // never into the next turn
 }
 
@@ -2761,18 +2761,18 @@ function cy3(el, S, p, ms, mv, base) {
 }
 (function rxf() {
   if (!window.CrowdMoments || !CrowdMoments.in) return setTimeout(rxf, 500);
-  if (CrowdMoments.in.__cy) return;
+  if (CrowdMoments.in.hasCandyMoments) return;
   const o = CrowdMoments.in;
   CrowdMoments.in = function (m) {
     if (m && m.k === 'score' && L.state && L.state.key === 'tvcandy') {
       const t = Date.now(),
-        ok = !CrowdMoments.__cyLead || t - CrowdMoments.__cyLead > 25000;
+        ok = !CrowdMoments.leadSaidAt || t - CrowdMoments.leadSaidAt > 25000;
       m = Object.assign({}, m, { ev: ok ? (m.ev || []).filter(e => e.lead).slice(0, 1) : [] });
-      if (m.ev.length) CrowdMoments.__cyLead = t;
+      if (m.ev.length) CrowdMoments.leadSaidAt = t;
     }
     return o.call(this, m);
   };
-  CrowdMoments.in.__cy = 1;
+  CrowdMoments.in.hasCandyMoments = 1;
 })();
 
 // Candy Trail: the game itself
@@ -2785,15 +2785,15 @@ L.game('tvcandy', {
     const run = () => {
       const S2 = L.state;
       if (!S2 || S2.key !== 'tvcandy' || !el.isConnected) {
-        el.__raf = 0;
+        el.frameRequest = 0;
         return;
       }
-      el.__rt = performance.now();
+      el.ranAt = performance.now();
       if (S2.pub) frame(el, S2);
-      el.__raf = requestAnimationFrame(run);
+      el.frameRequest = requestAnimationFrame(run);
     };
-    if (el.__raf && performance.now() - el.__rt < 700) return;
-    cancelAnimationFrame(el.__raf);
+    if (el.frameRequest && performance.now() - el.ranAt < 700) return;
+    cancelAnimationFrame(el.frameRequest);
     run();
   },
   ph(el, S) {

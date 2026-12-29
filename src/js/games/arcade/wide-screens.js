@@ -3,7 +3,7 @@ window.arcadeGlow = (cv, t) => {
   try {
     const h = cv.parentElement,
       st = h && h.closest('.cpstage');
-    if (!st || cv.__rot) return;
+    if (!st || cv.turnedBy) return;
     let a = st.querySelector('#wkamb');
     const r = h.getBoundingClientRect();
     if (r.width >= innerWidth - 16 || r.height < innerHeight * 0.6) {
@@ -26,12 +26,12 @@ window.arcadeGlow = (cv, t) => {
       h.style.zIndex = 1;
       h.style.boxShadow = '0 0 0 3px rgba(255,255,255,.5),0 0 44px rgba(20,10,50,.4)';
     }
-    if (a.__t && t - a.__t < 450) return;
+    if (a.drawnAt && t - a.drawnAt < 450) return;
     const c = a.getContext('2d');
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = 'high';
-    c.globalAlpha = a.__t ? 0.45 : 1;
-    a.__t = t;
+    c.globalAlpha = a.drawnAt ? 0.45 : 1;
+    a.drawnAt = t;
     c.drawImage(cv, -1, -1, 16, 24);
     c.globalAlpha = 1;
     c.fillStyle = 'rgba(255,255,255,.05)';

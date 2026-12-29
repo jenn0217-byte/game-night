@@ -1189,12 +1189,12 @@
   };
   /* the shop's 3D picker uses items3d; route the new items here (same view/snapshot calls) */
   G.wrapI3 = function (m) {
-    if (!m || m.__gngi) return m;
+    if (!m || m.hasRoomLight) return m;
     const card2 = (id, o) => G.card(id, o.col, o.col2 || (G.col2Of && G.col2Of(id)));
     const base = {};
     for (const k of Object.keys(m)) base[k] = m[k]; // a module namespace can't be extended: copy it
     return Object.assign(base, {
-      __gngi: 1,
+      hasRoomLight: 1,
       snapshot(id, o) {
         if (!G.IDS[id]) return m.snapshot ? m.snapshot(id, o) : Promise.reject(new Error('items3d off'));
         return card2(id, o).then(cv => {

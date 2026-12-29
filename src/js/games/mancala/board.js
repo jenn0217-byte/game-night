@@ -831,9 +831,9 @@ window.mancalaPolish = function () {
   };
   const inst = () => {
     const prev = window.holdResultCard;
-    if (prev && prev.__mx) return;
+    if (prev && prev.isCopy) return;
     const f = g => (g && g.type === 'mancala' ? hold(g) : prev ? prev(g) : false);
-    f.__mx = 1;
+    f.isCopy = 1;
     window.holdResultCard = f;
   };
   inst();

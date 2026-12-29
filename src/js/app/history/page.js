@@ -114,8 +114,8 @@ function countUp(el) {
 }
 function addStrip(o) {
   try {
-    if (!o || o.__gss || practice) return;
-    o.__gss = 1;
+    if (!o || o.isCounted || practice) return;
+    o.isCounted = 1;
     const g = games.find(x => x.id === o.dataset.gid);
     if (!g) return;
     const s = strip(g);
@@ -137,8 +137,8 @@ new MutationObserver(ms => {
       if (n.nodeType === 1 && n.classList && n.classList.contains('chres')) addStrip(n);
       else if (n.nodeType === 1 && n.classList && n.classList.contains('chrespre')) {
         const c = n.querySelector('.chres');
-        if (c && !c.__gss) {
-          c.__gss = 1;
+        if (c && !c.isCounted) {
+          c.isCounted = 1;
           attempt(() => {
             const g = games.find(x => x.id === c.dataset.gid);
             const s = g && strip(g);

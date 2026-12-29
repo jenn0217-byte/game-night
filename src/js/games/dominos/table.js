@@ -153,7 +153,7 @@ window.mexicanTrainRails = function () {
       status: beat ? 'active' : g.status,
       turn: '_',
       drew: 0,
-      __fin: R,
+      lastRound: R,
     };
   };
   const v1 = TM.view;
@@ -186,12 +186,12 @@ window.mexicanTrainRails = function () {
     if (h0) {
       attempt(() => {
         const tt = document.getElementById('toast');
-        if (tt && !tt.hidden && !held['x' + g.id + h0.__fin.round]) {
-          held['x' + g.id + h0.__fin.round] = 1;
+        if (tt && !tt.hidden && !held['x' + g.id + h0.lastRound.round]) {
+          held['x' + g.id + h0.lastRound.round] = 1;
           tt.hidden = true;
         }
       });
-      const R = h0.__fin,
+      const R = h0.lastRound,
         cap = R.out ? (R.out === me ? 'You went out!' : esc(nameOf(R.out)) + ' went out!') : 'BLOCKED!';
       h = h
         .replace(/<span class="mtcap[^"]*">[^<]*<\/span>/, `<span class="mtcap go mtfin">${cap}</span>`)
@@ -734,7 +734,7 @@ window.mexicanTrainRails = function () {
     attempt(() => {
       h = h.replace(/ nextp(?=[ "])/g, '');
       h = h.replace(/<i class="mtpn">\d+<\/i>/g, '').replace(/ inplan(?=[ "])/g, '');
-      if (g.status === 'active' && !g.__fin)
+      if (g.status === 'active' && !g.lastRound)
         h = h.replace(
           /<button class="mtplanbtn"[\s\S]*?<\/button>/,
           '<span class="mthint" aria-live="polite">Drag tiles to plan</span>',
@@ -749,7 +749,7 @@ window.mexicanTrainRails = function () {
         );
       }
       /* PICK UP A TILE / PASS takes the tools row's place, so the board keeps its size when you have no play */
-      if (g.status === 'active' && !g.__fin) {
+      if (g.status === 'active' && !g.lastRound) {
         const tm = h.match(/<div class="mttools">[\s\S]*?<\/div>/),
           am = h.match(/<div class="mtact">[\s\S]*?<\/div>/);
         let row = tm && tm[0];
@@ -1171,7 +1171,7 @@ window.mexicanTrainRails = function () {
     /* rows that scroll sideways keep sideways swipes for scrolling; you lift a tile up to move it */
     /* the plan: tiles at the start of your hand that link up from your train's open end get numbered (1, 2, 3...) */
     const hint = w.querySelector('.mthint');
-    if (g.status === 'active' && !g.__fin && !(g.pend && g.pend.tr && g.pend.tr !== me)) {
+    if (g.status === 'active' && !g.lastRound && !(g.pend && g.pend.tr && g.pend.tr !== me)) {
       const tl = rackTiles();
       let e = mtEnd(g, me),
         n = 0;
@@ -1198,7 +1198,7 @@ window.mexicanTrainRails = function () {
     for (const tr of [me, o]) {
       const k = g.id + '-' + (g.round || 0) + '-' + tr,
         op = !!(g.trains && g.trains[tr] && g.trains[tr].open);
-      if (openSeen[k] === false && op && !g.__fin) {
+      if (openSeen[k] === false && op && !g.lastRound) {
         LOCO[k] = performance.now();
         [0, 190].forEach(d =>
           setTimeout(() => {
@@ -1237,7 +1237,7 @@ window.mexicanTrainRails = function () {
         }
       }
       /* playing on your own train again: its marker sinks back into the hub (kept going through re-renders) */
-      if (openSeen[k] === true && !op && !g.__fin && !RM()) {
+      if (openSeen[k] === true && !op && !g.lastRound && !RM()) {
         SINK[k] = performance.now();
         fx('note', { vol: 0.2, pitch: 0.9 });
       }

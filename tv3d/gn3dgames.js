@@ -38,7 +38,7 @@
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       for (const r of live) {
-        if (!r.wrap.parent || (r.W.alive && !r.W.alive()) || (r.W.R || r.W.renderer || r).__gone) {
+        if (!r.wrap.parent || (r.W.alive && !r.W.alive()) || (r.W.R || r.W.renderer || r).isDisposed) {
           live.delete(r);
           G.people.delete(r.p);
           r.p.slp = 0;
@@ -48,12 +48,12 @@
         {
           const R2 = r.W.R || r.W.renderer,
             d = R2 && R2.domElement;
-          if (d && d.__wasOn) {
-            if (!(now - (d.__pfVt || -1e9) < 300)) {
-              d.__pfVt = now;
-              d.__pfV = d.isConnected && d.getClientRects().length > 0;
+          if (d && d.wasOnPage) {
+            if (!(now - (d.lookedAt || -1e9) < 300)) {
+              d.lookedAt = now;
+              d.isOnPage = d.isConnected && d.getClientRects().length > 0;
             }
-            if (!d.__pfV) continue;
+            if (!d.isOnPage) continue;
           }
         }
         {
@@ -844,7 +844,7 @@
     const h = P && P.head;
     if (!h || !h.geometry || !h.morphTargetDictionary) return;
     const want = FACEM[mood] ? mood : '';
-    if (P.__fCur === want) return;
+    if (P.faceNow === want) return;
     const mm = P.meshes || {};
     const g = h.geometry,
       d = h.morphTargetDictionary,
@@ -852,13 +852,13 @@
       side = q => ['L', 'R'].map(x => mm[q + x]).filter(m => m && m.morphTargetInfluences);
     const eyes = [...side('jen_eye'), ...side('jen_liner'), ...side('jen_lashes')],
       brows = side('jen_brow');
-    if (!P.__fB || P.__fB.g !== g) {
+    if (!P.faceBefore || P.faceBefore.g !== g) {
       const A = {};
       for (const k of ['mk_lips', 'mk_line', 'mk_fill', 'mk_teeth']) A[k] = g.attributes[k];
-      P.__fB = { g, A, inf: inf.slice(), m: [...eyes, ...brows].map(m => [m, m.morphTargetInfluences.slice()]) };
+      P.faceBefore = { g, A, inf: inf.slice(), m: [...eyes, ...brows].map(m => [m, m.morphTargetInfluences.slice()]) };
     }
-    const B = P.__fB;
-    P.__fCur = want;
+    const B = P.faceBefore;
+    P.faceNow = want;
     for (const k in d) if (/^(MOUTH|EYES)_/.test(k)) inf[d[k]] = B.inf[d[k]];
     for (const [m, b] of B.m) for (let i = 0; i < b.length; i++) m.morphTargetInfluences[i] = b[i];
     for (const k in B.A) if (B.A[k]) g.setAttribute(k, B.A[k]);
@@ -1303,8 +1303,8 @@
    */
   function overlay(host) {
     if (off || !host) return null;
-    if (host.__nrO) return host.__nrO;
-    const O = (host.__nrO = {
+    if (host.overlayCanvas) return host.overlayCanvas;
+    const O = (host.overlayCanvas = {
       on: false,
       q: [],
       place() {
@@ -1322,7 +1322,7 @@
         cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
         host.appendChild(cv);
         const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-        R.__wmAny = 1; // made ready bit by bit
+        R.warmUpAlways = true; // made ready bit by bit
         R.setClearColor(0, 0);
         R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
         R.outputColorSpace = T.SRGBColorSpace;
@@ -1337,7 +1337,7 @@
         sun.position.set(3, 6, 8);
         scene.add(sun);
         const W = (O.W = { scene, cam, R, alive: () => cv.isConnected });
-        R.domElement.__wasOn = 1;
+        R.domElement.wasOnPage = true;
         const pl = new T.Plane(new T.Vector3(0, 0, 1), 0),
           rc = new T.Raycaster(),
           v = new T.Vector3();

@@ -470,9 +470,9 @@
   function gpPad(s, c) {
     const p = s.pub,
       key = p.hi + ':' + p.cur + ':' + p.k;
-    if (phEl.dataset.g === 'gp' && phEl.__key === key) return;
+    if (phEl.dataset.g === 'gp' && phEl.drawnKey === key) return;
     phEl.dataset.g = 'gp';
-    phEl.__key = key;
+    phEl.drawnKey = key;
     phEl.drawnHtml = null;
     const tipN = +(localStorage.gpTipN || 0);
     phEl.innerHTML = `<div class="gptip"${tipN >= 3 && humans.size < 2 ? ' style="display:none"' : ''}>${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Pull back anywhere, let go to putt</div><div class="gpring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><div class="gpfing"></div>`;
@@ -799,7 +799,7 @@
   function start(opts) {
     over = null;
     phEl.drawnHtml = null;
-    phEl.__key = null;
+    phEl.drawnKey = null;
     keep.start(
       {
         gid: Math.random().toString(36).slice(2, 10),

@@ -84,13 +84,13 @@ if (window.L && !L.motion)
   function figImg(s, mood) {
     const k = s + (mood || '') + JSON.stringify((window.chars || {})[s] || '');
     let e = FIG[k];
-    if (e && e.__bl != null && window.C3D && C3D.ver !== e.__bl) e = null;
+    if (e && e.drawnWith != null && window.C3D && C3D.ver !== e.drawnWith) e = null;
     // look again once the picture is ready
     if (!e) {
       e = FIG[k] = new Image();
       attempt(() => {
         const svg = CH.full(s, mood || '');
-        e.__bl = /data-c3[wk]=/.test(svg) && window.C3D ? C3D.ver : null;
+        e.drawnWith = /data-c3[wk]=/.test(svg) && window.C3D ? C3D.ver : null;
         const m = /viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/.exec(svg);
         e.ar = m ? +m[3] / +m[4] : 0.75;
         const sv = svg.replace('<svg ', '<svg width="400" height="' + Math.round(400 / (e.ar || 0.75)) + '" ');
@@ -889,8 +889,8 @@ if (window.L && !L.motion)
           if (!splitBody && oy > ch * 0.04 && oy * 2 < ch) {
             // one calm colour, the middle one of 24 spots along the edge
             const kk = sim.gid + cw + 'x' + ch;
-            let q = run.__q;
-            if (!q || q.kk !== kk) q = run.__q = { kk, n: 0, col: [] };
+            let q = run.drawQueue;
+            if (!q || q.kk !== kk) q = run.drawQueue = { kk, n: 0, col: [] };
             if (q.n++ % 20 === 0) {
               const t = document.createElement('canvas');
               t.width = 24;

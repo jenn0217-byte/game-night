@@ -992,7 +992,9 @@ function tv(el, S) {
   const fresh =
       p.last &&
       p.last.kind === 'hit' &&
-      (el.__hgk !== p.last.k ? ((el.__hgk = p.last.k), (el.__hgt = Date.now()), true) : Date.now() - el.__hgt < 520)
+      (el.guessSeen !== p.last.k
+        ? ((el.guessSeen = p.last.k), (el.guessSeenAt = Date.now()), true)
+        : Date.now() - el.guessSeenAt < 520)
         ? p.last.c
         : null,
     lost = p.phase === 'end' && !p.won,

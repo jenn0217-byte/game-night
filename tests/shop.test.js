@@ -140,7 +140,7 @@ test('bought game looks show in the games played on one phone', async () => {
   const shown = {};
   for (const [key, game] of Object.entries(looks)) {
     const one = await app.game(key);
-    await one.waitForFunction(() => window.__tv3d && window.__tv3d.st());
+    await one.waitForFunction(() => window.tvGame && window.tvGame.st());
     shown[game] = await one.evaluate(
       ([game, wear]) => {
         window.chars.p1 = { shop: { own: ['gb-galaxy'], wear } };

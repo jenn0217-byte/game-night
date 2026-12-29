@@ -17,12 +17,12 @@
   const sync0 = window.syncCharacterRow;
   window.syncCharacterRow = function (o) {
     const r = sync0 ? sync0.apply(this, arguments) : undefined;
-    if (o && o.addEventListener && !o.__fade) {
-      o.__fade = 1;
+    if (o && o.addEventListener && !o.fadesIn) {
+      o.fadesIn = 1;
       o.addEventListener('click', e => {
         try {
-          if (o.isConnected || o.__gone) return;
-          o.__gone = 1;
+          if (o.isConnected || o.wasRemoved) return;
+          o.wasRemoved = 1;
           let hold = false,
             old = null;
           attempt(() => {
@@ -86,8 +86,8 @@
   const closable = () => !!ui.modal && (ui.modal.indexOf('new-') === 0 || ui.modal.indexOf('rules-') === 0);
   function slideOut(sh, from) {
     if (sh) {
-      if (sh.__out) return;
-      sh.__out = 1;
+      if (sh.isLeaving) return;
+      sh.isLeaving = 1;
     }
     playEffect('tick', { pitch: 0.7 });
     const fin = () => {
@@ -97,9 +97,9 @@
       attempt(() => {
         const m = document.getElementById('modal');
         if (m) m.style.pointerEvents = '';
-        if (sh && sh.__mA) {
-          const x = sh.__mA;
-          sh.__mA = null;
+        if (sh && sh.slideIn) {
+          const x = sh.slideIn;
+          sh.slideIn = null;
           x.cancel();
         }
       });
@@ -118,7 +118,7 @@
       const m = document.getElementById('modal');
       if (m && m.animate) {
         m.style.pointerEvents = 'none';
-        sh.__mA = m.animate(
+        sh.slideIn = m.animate(
           [{ backgroundColor: getComputedStyle(m).backgroundColor }, { backgroundColor: 'rgba(17,17,20,0)' }],
           { duration: 190, easing: 'linear', fill: 'forwards' },
         );
@@ -224,8 +224,8 @@
           sh.querySelectorAll('ol,ul').forEach(l => {
             const more = l.scrollHeight > l.clientHeight + 2 && l.scrollTop + l.clientHeight < l.scrollHeight - 2;
             l.classList.toggle('wsmore', more);
-            if (!l.__cue) {
-              l.__cue = 1;
+            if (!l.cueGiven) {
+              l.cueGiven = 1;
               l.addEventListener('scroll', cue, { passive: true });
             }
           });

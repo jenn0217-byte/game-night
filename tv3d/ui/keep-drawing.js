@@ -12,7 +12,7 @@
   let again = null; // functions asked for again while a frame runs
   function put() {
     const under = window.requestAnimationFrame;
-    if (under.__net) return;
+    if (under.keepsDrawing) return;
     const net = function (cb) {
       if (typeof cb !== 'function') return under.call(window, cb);
       if (again) again.add(cb);
@@ -39,7 +39,7 @@
         }
       });
     };
-    net.__net = 1;
+    net.keepsDrawing = 1;
     window.requestAnimationFrame = net;
   }
   put();

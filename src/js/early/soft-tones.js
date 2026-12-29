@@ -3,7 +3,7 @@
   try {
     var P = window.OscillatorNode && OscillatorNode.prototype,
       d = P && Object.getOwnPropertyDescriptor(P, 'type');
-    if (d && d.set && !P.__uni)
+    if (d && d.set && !P.isUnified)
       Object.defineProperty(P, 'type', {
         configurable: true,
         enumerable: d.enumerable,
@@ -12,7 +12,7 @@
           d.set.call(this, v === 'square' || v === 'sawtooth' ? 'triangle' : v);
         },
       });
-    P.__uni = 1;
+    P.isUnified = 1;
   } catch (e) {
     report(e);
   }

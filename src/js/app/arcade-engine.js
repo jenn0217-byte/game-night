@@ -239,7 +239,7 @@ function arcMount(g) {
   } else ARS.S.H = ARS.H;
   if (ARS.hold) ArcadeKeep.cover(host);
   const pt = e => {
-    if (cv.__rot && window.kartPointer) {
+    if (cv.turnedBy && window.kartPointer) {
       const q = kartPointer(e, cv);
       return { x: q[0] * 100, y: q[1] * ARS.H };
     }

@@ -23,7 +23,7 @@ V.draw = function (c, S, X) {
     // my kart
     const pz = d.z + X.PZ,
       myX = d.x;
-    const st = (G.__kv = G.__kv || {
+    const st = (G.viewState = G.viewState || {
       h: null,
       sx: 0,
       fov: 0,

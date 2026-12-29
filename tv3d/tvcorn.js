@@ -957,7 +957,7 @@ function build(el, T, C) {
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.0;
   R.autoClear = false;
-  const scene = Object.assign(new T.Scene(), { __aw: 1 });
+  const scene = Object.assign(new T.Scene(), { skipUnready: true });
   scene.fog = new T.Fog('#cdeeff', 30, 80);
   const SCN1 = window.SceneryPainter ? SceneryPainter : null;
   if (SCN1) {
@@ -1973,7 +1973,7 @@ function camUpdate(dt) {
       0.2 + Math.max(0, p.y - 0.2) * 0.75 * near,
       Math.max(p.z - 1.5, HZ + 0.25),
     );
-  } else if (W.mode === 'show' && window.CrowdReactions && CrowdReactions.on() && W.showP) {
+  } else if (W.mode === 'show' && window.CrowdReactions && W.showP) {
     const q = W.showP,
       u = W.cam.aspect < 1.1 ? 1.5 : 1;
     camTo(q[0] + 0.42 * u, q[1] + 0.62 * u, q[2] + 1.15 * u, q[0], q[1], q[2]);
@@ -2443,12 +2443,12 @@ L.game('tvcorn', {
     }
     const h = el.querySelector('.chhud');
     if (!W) {
-      if (!el.__chLoading) {
-        el.__chLoading = 1;
+      if (!el.isLoading) {
+        el.isLoading = 1;
         paint(h, '<div class="chload">Setting up the boards…</div>');
         libs()
           .then(({ T, C }) => {
-            el.__chLoading = 0;
+            el.isLoading = 0;
             if (!el.isConnected) return;
             build(el.querySelector('.chtv'), T, C);
             const S2 = L.state;
@@ -2459,7 +2459,7 @@ L.game('tvcorn', {
             }
           })
           .catch(e => {
-            el.__chLoading = 0;
+            el.isLoading = 0;
             console.error(e);
             paint(h, '<div class="chload">The 3D backyard could not start on this screen.</div>');
           });
@@ -2563,8 +2563,8 @@ L.game('tvcorn', {
         `<div class="waitbox"><b>In the air…</b><span>${esc(p.throw && p.throw.auto ? 'Time ran out, so it tossed for you' : feel(LAST.ch) || 'Watch the TV')}</span></div>`,
       );
     if (p.phase === 'show' && r && r.seat === me) {
-      if (el.__chk !== r.k) {
-        el.__chk = r.k;
+      if (el.throwSeen !== r.k) {
+        el.throwSeen = r.k;
         if (r.mark === 'cornhole' || r.mark === 'airmail') L.buzz?.([40, 50, 40, 50, 120]);
         else if (r.mark === 'on') L.buzz?.([40]);
       }

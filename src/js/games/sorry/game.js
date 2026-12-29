@@ -1420,7 +1420,7 @@ function rhQuick() {
     ui.needRender = true;
     return;
   }
-  if (!g || g.type !== 'race' || route.screen !== 'game' || !v || !M || !M.begin || v.__mg !== g.id) {
+  if (!g || g.type !== 'race' || route.screen !== 'game' || !v || !M || !M.begin || v.waitGame !== g.id) {
     render();
     return;
   }
@@ -1636,9 +1636,9 @@ function rhReact(p, kind, md) {
 function rhTween(el, K, dur) {
   const t0 = performance.now(),
     ez = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
-  el.__rt = t0;
+  el.textSetAt = t0;
   const step = now => {
-    if (el.__rt !== t0 || !el.isConnected) return;
+    if (el.textSetAt !== t0 || !el.isConnected) return;
     const u = Math.min(1, Math.max(0, (now - t0) / dur));
     let i = 1;
     while (i < K.length - 1 && K[i][0] < u) i++;

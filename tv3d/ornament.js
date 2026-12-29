@@ -157,7 +157,7 @@ window.OrnamentToss = function (E) {
       cv = c.canvas,
       h = cv && cv.parentNode;
     if (!GN || !GN.overlay || !h || !h.isConnected) return false;
-    const O = h.__ornO || (h.__ornO = GN.overlay(h));
+    const O = h.overlayCanvas || (h.overlayCanvas = GN.overlay(h));
     if (!O || !O.on) return false;
     const a = h.getBoundingClientRect(),
       b = cv.getBoundingClientRect();

@@ -134,7 +134,7 @@
             if (w) {
               w.style.setProperty('--cs', C.cs);
               w.removeAttribute('data-nc');
-              w.__vs = null;
+              w.styleSet = null;
             }
           }
         }
@@ -336,8 +336,8 @@
       if (B) ui.g.wseBan = null;
       return;
     }
-    if (el.__wseB === B.t0) return;
-    el.__wseB = B.t0;
+    if (el.burstFor === B.t0) return;
+    el.burstFor = B.t0;
     el.className = 'wse-ban on ' + B.kind;
     el.firstChild.textContent = B.text;
     if (!el.animate) return;
@@ -688,8 +688,8 @@
       const li = lis[i],
         d = i * step;
       if (el < d + FD / 2 && !li.classList.contains('wse-fd')) li.classList.add('wse-fd');
-      if (li.__wseF !== t0 && li.animate && el < d + FD) {
-        li.__wseF = t0;
+      if (li.flashFor !== t0 && li.animate && el < d + FD) {
+        li.flashFor = t0;
         at(li.animate(FKF, { duration: FD, delay: d, easing: 'linear', fill: 'backwards' }), el);
       }
     }
@@ -793,7 +793,7 @@
         const w = scene();
         if (w && w.dataset.gid === id && w.dataset.e) {
           w.dataset.btn = '1';
-          w.__vs = null;
+          w.styleSet = null;
           G0.wscHtml = null;
         }
         return;
@@ -1121,8 +1121,8 @@
   });
   wsOnDraw(() => {
     const pc = document.getElementById('ws-pre');
-    if (pc && !pc.__wseW && pc.firstElementChild && pc.firstElementChild.animate) {
-      pc.__wseW = 1;
+    if (pc && !pc.isWaving && pc.firstElementChild && pc.firstElementChild.animate) {
+      pc.isWaving = 1;
       pc.firstElementChild.animate(
         [{ transform: 'translateX(0px)' }, { transform: 'translateX(.02px)' }, { transform: 'translateX(0px)' }],
         { duration: 220, easing: 'ease-out' },

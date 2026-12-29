@@ -3838,7 +3838,7 @@ function pjInk(L, B) {
   m = PJP.length > PJM.size ? PJP[PJM.size] : L[0].o.material.clone();
   m.emissive.copy(L[0].o.material.emissive);
   m.userData = {};
-  m.__awN = 1;
+  m.neverSkip = true;
   m.onBeforeCompile = s => {
     s.vertexShader =
       'attribute float pjW;\n' +
@@ -5058,8 +5058,7 @@ class Live {
       I = { value: g.userData.swI };
     if (src.userData.swOn !== U) {
       mt.userData.swOn = U;
-      mt.__awN = 1;
-      mt.__awN = 1;
+      mt.neverSkip = true;
       mt.onBeforeCompile = (sh, r) => {
         if (ob) ob.call(src, sh, r);
         sh.uniforms.uSw = U.uSw;
@@ -5129,7 +5128,7 @@ class Person {
     this.soon = !!soon; // the finer shading may come a moment later
     pjPool();
     this.root = new T.Group();
-    this.root.__wmWhole = true; // a figure appears with all its parts, never piece by piece
+    this.root.appearsWhole = true; // a figure appears with all its parts, never piece by piece
     this.body = SK.clone(A.root);
     this.root.add(this.body);
     shareSk(this.body);
@@ -5266,7 +5265,7 @@ class Person {
     this.mats = mats;
     this.eyeU = mats.eyeU;
     delete mats.eyeU;
-    for (const k in mats) mats[k].userData.glwT = 1;
+    for (const k in mats) mats[k].userData.fades = true;
     for (const n in this.meshes) {
       const m = this.meshes[n],
         nm = m.userData.mat0 || (m.userData.mat0 = (m.material && m.material.name) || '');
@@ -5802,7 +5801,7 @@ class Person {
     const mat = std(hexOf(OPT.haircol, this.L.hair, 'darkbrown'), { roughness: 0.5, side: T.DoubleSide });
     mat.name = 'MAT-hair';
     this.mats['MAT-hair'] = mat;
-    mat.userData.glwT = 1;
+    mat.userData.fades = true;
     lk9(mat);
     if (mat.userData.lk9) hairBody(mat, this, mat.userData.lk9.U);
     let h3t = h3tex(HAIRS.find(q => q.name === this.hairK));
@@ -6561,3 +6560,4 @@ const API = {
   },
 }; // emotes
 export default API;
+

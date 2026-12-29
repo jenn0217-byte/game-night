@@ -2420,9 +2420,9 @@ const T3P = () =>
   (window.clueParts = Promise.all(
     [
       '../c3d/vendor/three.module.min.js',
-      './vendor/clue3d/GLTFLoader.js',
-      './vendor/clue3d/RoomEnvironment.js',
-      './vendor/clue3d/meshopt_decoder.module.js',
+      '../c3d/vendor/clue3d/GLTFLoader.js',
+      '../c3d/vendor/clue3d/RoomEnvironment.js',
+      '../c3d/vendor/clue3d/meshopt_decoder.module.js',
     ].map(u => import(u)),
   ));
 const GLBP = {}; // room models, loaded once per TV page
@@ -3118,7 +3118,7 @@ async function world(V) {
   host.appendChild(R.domElement);
   /* the mini map from straight above, taken by tick() once the mansion is really drawn */
   V.takeMap = () => {
-    if (sc.__glw && sc.__glw.p) return;
+    if (sc.warmUp && !sc.warmUp.shown) return;
     V.takeMap = null;
     pieces.visible = false;
     const a = R.domElement.width / R.domElement.height,
@@ -3150,7 +3150,7 @@ async function world(V) {
 const CLC = { cell: U * 9 };
 function plainG(T, g) {
   g.traverse(o => {
-    if (!o.isMesh || !o.geometry || o.geometry.__pl) return;
+    if (!o.isMesh || !o.geometry || o.geometry.isPlaced) return;
     const G = o.geometry,
       at = G.attributes;
     for (const n of Object.keys(at)) {
@@ -3162,7 +3162,7 @@ function plainG(T, g) {
       for (let i = 0; i < c; i++) for (let j = 0; j < k; j++) r[i * k + j] = a.getComponent(i, j);
       G.setAttribute(n, new T.BufferAttribute(r, k));
     }
-    G.__pl = 1;
+    G.isPlaced = 1;
   });
 }
 function resize3(V) {
@@ -3635,9 +3635,9 @@ function hud(S) {
     const LD = V.lastDice,
       dk = LD ? LD.n + ':' + (LD.by === s ? 1 : 0) : 'none',
       dEl = R0.querySelector('.cqdice');
-    if (dEl.__k !== dk) {
-      const fresh = dEl.__k && LD && LD.by === s && dEl.__k.split(':')[0] !== String(LD.n);
-      dEl.__k = dk;
+    if (dEl.drawnKey !== dk) {
+      const fresh = dEl.drawnKey && LD && LD.by === s && dEl.drawnKey.split(':')[0] !== String(LD.n);
+      dEl.drawnKey = dk;
       dEl.innerHTML = LD
         ? LD.d.map((d, j) => die3c(d, LD.by !== s ? 'idle' : fresh ? 'roll' : '', j)).join('')
         : die3c(5, 'idle', 0) + die3c(2, 'idle', 1);
@@ -4099,8 +4099,8 @@ L.game('tvclue', {
     css();
     phone(el, S);
     const b = el.querySelector('.cqmini');
-    if (b && !b.__t) {
-      b.__t = 1;
+    if (b && !b.hasListener) {
+      b.hasListener = 1;
       b.addEventListener('click', e => tapBoard(e, b));
     }
   },

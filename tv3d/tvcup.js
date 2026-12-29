@@ -2080,11 +2080,11 @@ const reach = Z => {
 
 // Cup Pong: the picture, and a throw
 function mk(host, phone) {
-  let V = host.__cp;
+  let V = host.cupView;
   if (V && V.cv.isConnected) return V;
   const cv = document.createElement('canvas');
   host.appendChild(cv);
-  V = host.__cp = { cv, phone, seen: null, anim: null, dirty: 1, lt: 0 };
+  V = host.cupView = { cv, phone, seen: null, anim: null, dirty: 1, lt: 0 };
   const loop = t => {
     if (!cv.isConnected) return;
     try {
@@ -2507,8 +2507,8 @@ function tv(el, S) {
   const p = S.pub;
   if (!p || !p.T) return;
   const key = 'cp:' + p.gid;
-  if (el.__ck !== key || !el.querySelector('.pgtv')) {
-    el.__ck = key;
+  if (el.drawnKey !== key || !el.querySelector('.pgtv')) {
+    el.drawnKey = key;
     L.paint(
       el,
       `<div class="pgtv"><div class="pgworld"><div class="pgstage"></div></div><div class="pgcap"></div><div class="pgpopw"></div><div class="pgsw"></div></div>`,
@@ -2592,7 +2592,7 @@ function ph(el, S) {
   const myT = teamOf(p, me),
     mine = p.shooter === me && p.team === myT && (p.phase === 'aim' || p.phase === 'fly');
   if (!mine) {
-    el.__ck = null;
+    el.drawnKey = null;
     const left = ((p.phase === 'fly' && p.last && p.last.team !== myT && p.last.from) || p.cups[myT]) // the count waits for the ball
         .filter(Boolean).length,
       mates = p.T[myT].filter(s => s !== me);
@@ -2602,8 +2602,8 @@ function ph(el, S) {
     );
   }
   const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];
-  if (el.__ck !== key || !el.querySelector('.pgph')) {
-    el.__ck = key;
+  if (el.drawnKey !== key || !el.querySelector('.pgph')) {
+    el.drawnKey = key;
     el.drawnPage = null;
     L.paint(
       el,

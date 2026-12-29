@@ -121,7 +121,7 @@ const offScreen = () =>
 
 async function onePhone(app, key, viewport = { width: 667, height: 375 }) {
   const page = await app.game(key, { viewport });
-  await page.waitForFunction(() => window.__tv3d && window.__tv3d.st());
+  await page.waitForFunction(() => window.tvGame && window.tvGame.st());
   await page.waitForTimeout(3000);
   await page.evaluate(() => {
     const go = [...document.querySelectorAll('#gm [data-a], #t3qs')].find(b => /go$/.test(b.dataset.a || ''));

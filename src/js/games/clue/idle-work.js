@@ -56,7 +56,7 @@ let KQ_SWAP = null,
     ui.navDir = 0;
     ui.zoomFrom = null;
     closeModal();
-    v.__mg = id;
+    v.waitGame = id;
     document.querySelectorAll('body>.chres').forEach(e => e.remove());
     render();
     scrollTo(0, 0);
@@ -78,7 +78,7 @@ let KQ_SWAP = null,
         c.id !== id &&
         route.screen === 'game' &&
         v &&
-        v.__mg === c.id &&
+        v.waitGame === c.id &&
         v.querySelector(':scope>.gp-clue') &&
         !(window.StagedOpen && (StagedOpen.run || StagedOpen.pre || StagedOpen.wait))
       ) {
@@ -327,10 +327,10 @@ function kqWarmStep() {
 {
   const t9 = instead(gbarTint, function () {
     attempt(() => {
-      const m = gbarTint.__m || t9.__m;
+      const m = gbarTint.colorsNow || t9.colorsNow;
       if (m && route.screen === 'game' && m.id !== route.id && KQ_SWAPID && route.id === KQ_SWAPID) {
         m.id = route.id;
-        gbarTint.__m = m;
+        gbarTint.colorsNow = m;
       }
     });
     return t9.apply(this, arguments);

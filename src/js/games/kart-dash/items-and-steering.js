@@ -607,7 +607,7 @@ const KT = (function () {
       }
       setStyle(geo);
       const c = document.getElementById('arccv');
-      if (c) c.__rot = rot;
+      if (c) c.turnedBy = rot;
       if (mode && !was) {
         T.level();
         say('Wheel on: turn to steer');
@@ -643,7 +643,7 @@ const KT = (function () {
   /* pointer position on the game canvas, in fractions, also when the layout is turned */
   window.kartPointer = (e, cv) => {
     const r = cv.getBoundingClientRect(),
-      rot = cv.__rot || 0;
+      rot = cv.turnedBy || 0;
     if (rot > 0) return [(e.clientY - r.top) / r.height, (r.right - e.clientX) / r.width];
     if (rot < 0) return [(r.bottom - e.clientY) / r.height, (e.clientX - r.left) / r.width];
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];

@@ -1030,7 +1030,7 @@ function build(el, T) {
   R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   R.toneMapping = T.ACESFilmicToneMapping;
   R.setScissorTest(true);
-  const scene = Object.assign(new T.Scene(), { __aw: 1 });
+  const scene = Object.assign(new T.Scene(), { skipUnready: true });
   scene.background = new T.Color('#140b18');
   scene.fog = new T.Fog('#140b18', 9, 26);
   scene.add(new T.HemisphereLight('#ffe9f6', '#2a1238', 1.1));
@@ -2131,12 +2131,12 @@ L.game('tvbox', {
     }
     const h = el.querySelector('.bxhud');
     if (!W) {
-      if (!el.__bxLoading) {
-        el.__bxLoading = 1;
+      if (!el.isLoading) {
+        el.isLoading = 1;
         paint(h, '<div class="bxload">Lacing up the gloves…</div>');
         K.libs(false)
           .then(({ T }) => {
-            el.__bxLoading = 0;
+            el.isLoading = 0;
             if (!el.isConnected) return;
             build(el.querySelector('.bxtv'), T);
             const S2 = L.state;
@@ -2147,7 +2147,7 @@ L.game('tvbox', {
             }
           })
           .catch(e => {
-            el.__bxLoading = 0;
+            el.isLoading = 0;
             console.error(e);
             paint(h, '<div class="bxload">This TV could not draw 3D</div>');
           });
@@ -2156,10 +2156,10 @@ L.game('tvbox', {
     }
     sync(S);
     paint(h, hud(S));
-    clearInterval(el.__bxT);
-    el.__bxT = setInterval(() => {
+    clearInterval(el.readyTimer);
+    el.readyTimer = setInterval(() => {
       const s = L.state;
-      if (!s || s.key !== 'tvbox' || !W) return clearInterval(el.__bxT);
+      if (!s || s.key !== 'tvbox' || !W) return clearInterval(el.readyTimer);
       if (['fight', 'down'].includes(s.pub.phase)) {
         W.fx = W.fx.filter(x => performance.now() - x.t < 900);
         paint(h, hud(s));
@@ -2247,8 +2247,8 @@ function feel(el, f, me) {
   const c = el.querySelector('.bxc'),
     info = el.querySelector('.bxinfo');
   if (!c || !info) return;
-  const old = c.__acts;
-  c.__acts = new Set(f.acts.filter(a => a.res).map(a => a.k + ':' + a.res));
+  const old = c.punchesSeen;
+  c.punchesSeen = new Set(f.acts.filter(a => a.res).map(a => a.k + ':' + a.res));
   if (!old) return;
   for (const a of f.acts) {
     if (!a.res || old.has(a.k + ':' + a.res)) continue;
@@ -2324,8 +2324,8 @@ function gloves(el, S) {
       };
       const guard = () => {
         const on = Object.keys(held).length >= 2;
-        if (on !== !!c.__g) {
-          c.__g = on;
+        if (on !== !!c.glows) {
+          c.glows = on;
           c.classList.toggle('guard', on);
           L.g('guard', { on: on ? 1 : 0 });
           info.textContent = on ? 'GUARD UP' : 'Hold both to guard';
@@ -2429,11 +2429,11 @@ function gloves(el, S) {
     if (clk) {
       const tick = () => {
         const g = L.state && L.state.key === 'tvbox' && L.state.pub.f;
-        if (!g || !clk.isConnected) return clearInterval(clk.__t);
+        if (!g || !clk.isConnected) return clearInterval(clk.clockTimer);
         clk.textContent = L.state.pub.phase === 'fight' ? clock(g.rEnd - L.now()) : 'Round ' + g.round;
       };
-      clearInterval(clk.__t);
-      clk.__t = setInterval(tick, 250);
+      clearInterval(clk.clockTimer);
+      clk.clockTimer = setInterval(tick, 250);
       tick();
     }
     feel(el, f, me);

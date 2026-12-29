@@ -4,8 +4,8 @@ const N = ARC.snake;
 if (N) {
   const OY = 17,
     CO = 13;
-  N.__at = (S, q) => at(S, q);
-  N.__burst = (...a) => burst(...a);
+  N.spotOf = (S, q) => at(S, q);
+  N.burst = (...a) => burst(...a);
   N.how =
     'Swipe to turn. Each fruit makes you longer and a little faster. Every fifth one is golden and worth 30. Hit a wall or yourself and it’s over.';
 

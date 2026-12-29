@@ -2,7 +2,7 @@
 // Kart Dash in 3D: engine and wind
 // engine note with gears: pitch climbs through 3 gears, dips on each shift, whines higher on a boost
 V.eng = function (G, d, pct, off, dt) {
-  const s = (G.__kvE = G.__kvE || { g: 0, sh: 0 }),
+  const s = (G.engineShake = G.engineShake || { g: 0, sh: 0 }),
     GE = [0, 0.34, 0.64, 1.02];
   let g = 0;
   while (g < 2 && pct >= GE[g + 1]) g++;

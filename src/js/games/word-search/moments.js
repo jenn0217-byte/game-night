@@ -178,7 +178,7 @@
           );
         }
         const c = document.getElementById('ws-grid');
-        if (c && el < 500 && !LESS_MOTION && !c.__hrip) {
+        if (c && el < 500 && !LESS_MOTION && !c.ripples) {
           c.classList.add('wsrip');
           c.style.animationDelay = `-${Math.round(el)}ms`;
           setTimeout(() => {

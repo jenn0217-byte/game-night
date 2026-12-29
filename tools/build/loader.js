@@ -8,8 +8,8 @@
     note = null,
     heldTap = null,
     ready;
-  window.__lzs = { miss: 0 };
-  window.__lzok = new Promise(done => {
+  window.restOfApp = { miss: 0 };
+  window.restIsReady = new Promise(done => {
     ready = done;
   });
 
@@ -60,7 +60,7 @@
 
   /* needed before it arrived: read the page once more, waiting for it */
   function fetchNow() {
-    window.__lzs.miss++;
+    window.restOfApp.miss++;
     try {
       const request = new XMLHttpRequest();
       request.open('GET', location.href.split('#')[0], false);
@@ -75,7 +75,7 @@
     }
   }
 
-  window.__lz = function (id, scope) {
+  window.loadLater = function (id, scope) {
     if (waiting[id] === undefined) {
       takeArrived();
       if (waiting[id] === undefined) fetchNow();
@@ -109,15 +109,15 @@
     }, 0);
   };
 
-  window.__lzend = function () {
-    complete = window.__lzs.complete = true;
+  window.restArrived = function () {
+    complete = window.restOfApp.complete = true;
     takeArrived();
     fullStyles();
     ready();
     window.releaseTap();
   };
 
-  window.loadFigures = () => window.__lzok.then(() => import((window.models3dRoot || '/') + 'games/gn3d.js'));
+  window.loadFigures = () => window.restIsReady.then(() => import((window.models3dRoot || '/') + 'games/gn3d.js'));
 
   addEventListener('load', () =>
     setTimeout(() => {

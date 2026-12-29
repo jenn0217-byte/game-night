@@ -181,7 +181,7 @@ G.c4 = {
             if (!drag) render();
           }, 0);
         }
-        if (!d.__hit) {
+        if (!d.wasHit) {
           navigator.vibrate(12);
           playEffect('clack', { pitch: 1.15, vol: 0.55 });
         }
@@ -198,8 +198,8 @@ G.c4 = {
         let y;
         if (t < tFall) y = y0 + V0 * t + 0.5 * G * t * t;
         else if (t < tot) {
-          if (!d.__hit) {
-            d.__hit = 1;
+          if (!d.wasHit) {
+            d.wasHit = 1;
             attempt(() => window.connectFourHit?.());
             navigator.vibrate(12);
             playEffect('clack', { pitch: 1.15, vol: 0.55 });

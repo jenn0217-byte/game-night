@@ -777,7 +777,7 @@
       report(error);
     }
   }, 3000);
-  window.__tv3d = { st: () => st, tvS, phS, key: KEY };
+  window.tvGame = { st: () => st, tvS, phS, key: KEY };
   L.seat = ME;
   L.real = ME;
   L.off = 0;
@@ -854,7 +854,7 @@
   (function () {
     let cover = null;
     setInterval(() => {
-      const waiting = performance.now() - (window.__wmWait || -1e9) < 260;
+      const waiting = performance.now() - (window.warmingUpAt || -1e9) < 260;
       if (waiting && !cover) {
         cover = document.createElement('div');
         cover.id = 'opening';
@@ -917,11 +917,11 @@
     let n;
     while ((n = tw.nextNode())) {
       const t = n.nodeValue;
-      if (t.length < 4 || n.__w === t) continue;
+      if (t.length < 4 || n.fittedText === t) continue;
       let u = t;
       for (const [re, r] of WORDS) u = u.replace(re, r);
       if (u !== t) n.nodeValue = u;
-      n.__w = u;
+      n.fittedText = u;
     }
   }
   function render() {
@@ -1295,7 +1295,7 @@
         .then(r => (r && Date.now() - +r.headers.get('x-t') < DAY3 ? r.blob() : null))
         .then(b => {
           if (b && b.size > 500) {
-            window.__figc = (window.__figc || 0) + 1;
+            window.figuresDrawn = (window.figuresDrawn || 0) + 1;
             return b;
           }
           return null;
@@ -1643,8 +1643,8 @@
     if (mode === 'set') qoff();
     else qstart(mode === 'again');
   }
-  window.__tv3d.start = start;
-  window.__tv3d.finishNow = w => {
+  window.tvGame.start = start;
+  window.tvGame.finishNow = w => {
     try {
       ctx.finish(w || ME, 'Test finish');
     } catch (e) {
@@ -1654,10 +1654,10 @@
   };
   addEventListener('resize', fit);
   fit();
-  window.__tv3d.kept = !!KEPT0 && keep.resume(KEPT);
-  if (window.__tv3d.kept) {
+  window.tvGame.kept = !!KEPT0 && keep.resume(KEPT);
+  if (window.tvGame.kept) {
     render();
-    window.__HOLD && window.__HOLD.welcome();
+    window.WaitingRoom && window.WaitingRoom.welcome();
   } else start();
   function fit() {
     // the TV picture is laid out for 1920 wide: scale it to the phone

@@ -79,7 +79,7 @@ G.cup = {
     attempt(() => {
       const nv = navigator,
         v0 = nv.vibrate && nv.vibrate.bind(nv);
-      if (v0 && !nv.__gnv) {
+      if (v0 && !nv.isNewView) {
         let lt = 0;
         nv.vibrate = x => {
           const t = performance.now();
@@ -87,7 +87,7 @@ G.cup = {
           if (Array.isArray(x)) lt = t;
           return v0(x);
         };
-        nv.__gnv = 1;
+        nv.isNewView = 1;
       }
     });
     attempt(() => {
@@ -278,11 +278,11 @@ G.cup = {
         ballT: 9,
       };
       {
-        const o = this.__old || {};
+        const o = this.lastState || {};
         for (const k of ['bgN', 'bgW', 'bgH', 'bgR', 'bgRW', 'bgRH', 'warm', 'rC', 'rk', 'shL', 'shK'])
           if (o[k] != null) cv.st[k] = o[k];
       }
-      this.__old = cv.st;
+      this.lastState = cv.st;
       if (!cv.cpL) {
         cv.cpL = true;
         const canvas = cv.canvas,

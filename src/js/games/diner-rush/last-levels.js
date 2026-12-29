@@ -127,12 +127,12 @@
   /* Together: the guest sends upgrades + equipment; the host's room uses the best of both */
   window.dinerSharedUpgrades = () => {
     const P = dnProg();
-    return Object.assign({}, P.up || {}, { __eq: P.eq || {} });
+    return Object.assign({}, P.up || {}, { equipment: P.eq || {} });
   };
   window.dinerMergeEquipment = (S, u) => {
     attempt(() => {
       const r = (S.cfg && S.cfg.r) || 0,
-        o = ((u && u.__eq) || {})[r] || {};
+        o = ((u && u.equipment) || {})[r] || {};
       S.eqs = S.eqs || [];
       (EQ[r] || []).forEach(e => {
         if (o[e[0]] && !S.eqs.includes(e[3])) S.eqs.push(e[3]);

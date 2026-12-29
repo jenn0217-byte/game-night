@@ -960,8 +960,8 @@ attempt(() =>
   new MutationObserver(() => {
     let u = 0;
     for (const e of document.querySelectorAll('[data-pzdl]'))
-      if (!e.__sy) {
-        e.__sy = 1;
+      if (!e.hasSway) {
+        e.hasSway = 1;
         u = 1;
       }
     if (u) {
@@ -1457,14 +1457,14 @@ function mk(key) {
           wd = l && l.ok !== false && p.words.find(w => (key === 'tvws' ? w.w === l.w : w.id === l.id)),
           k = wd && p.phase === 'play' ? p.gid + ':' + (wd.w || wd.id) : '';
         const n = performance.now();
-        if (k && el.__hop !== k) {
-          el.__hop = k;
-          el.__ht = n;
+        if (k && el.hopShown !== k) {
+          el.hopShown = k;
+          el.hopStartedAt = n;
         }
         const g = el.querySelector('.wsg,.xwg'),
-          el0 = n - el.__ht;
-        if (k && g && el0 < 700 + wd.cells.length * 85 && el.__hg !== g) {
-          el.__hg = g;
+          el0 = n - el.hopStartedAt;
+        if (k && g && el0 < 700 + wd.cells.length * 85 && el.hopGame !== g) {
+          el.hopGame = g;
           const is = el.querySelectorAll(key === 'tvws' ? '.wsg i' : '.xwg i'),
             col = playerColor(S, l.by);
           if (is.length >= wd.cells.length)

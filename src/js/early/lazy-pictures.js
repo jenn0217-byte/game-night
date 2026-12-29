@@ -12,15 +12,15 @@
       configurable: true,
       enumerable: d.enumerable,
       get: function () {
-        return this.__lz != null ? this.__lz : d.get.call(this);
+        return this.waitingAddress != null ? this.waitingAddress : d.get.call(this);
       },
       set: function (v) {
         if (!on && typeof v === 'string' && re.test(v) && !this.isConnected) {
-          if (this.__lz == null) Q.push(this);
-          this.__lz = v;
+          if (this.waitingAddress == null) Q.push(this);
+          this.waitingAddress = v;
           return;
         }
-        this.__lz = null;
+        this.waitingAddress = null;
         d.set.call(this, v);
       },
     });
@@ -54,9 +54,9 @@
       (function pump() {
         for (var n = 0; !window.holdLazyPictures && i < Q.length && n < 3; n++) {
           var im = Q[i++];
-          if (im.__lz != null) {
-            var v = im.__lz;
-            im.__lz = null;
+          if (im.waitingAddress != null) {
+            var v = im.waitingAddress;
+            im.waitingAddress = null;
             d.set.call(im, v);
           }
         }

@@ -560,7 +560,7 @@ function build(el, T) {
   R.shadowMap.type = T.PCFSoftShadowMap;
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.05;
-  const scene = Object.assign(new T.Scene(), { __aw: 1 }),
+  const scene = Object.assign(new T.Scene(), { skipUnready: true }),
     C = K.canvasTex;
   scene.background = C(T, 4, 256, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h);
@@ -1057,7 +1057,7 @@ function loop(now) {
         if (window.CrowdReactions && S9 && S9.phase === 'fly')
           CrowdReactions.cue(W, f.ar.v >= 9 ? 'win' : f.ar.v >= 4 ? 'clap' : 'sad', S9.P[S9.cur], S9.P, 1500);
       }
-      if (f.ar.v > 0 && window.CrowdReactions && CrowdReactions.on())
+      if (f.ar.v > 0 && window.CrowdReactions)
         camTo(
           [f.ar.x * 0.9 + 0.16, TY + f.ar.y * 0.9 + 0.2, -W.D + 1.55],
           [f.ar.x * 0.9 - 0.16, TY + f.ar.y * 0.9 - 0.06, -W.D + 0.1],
@@ -1423,12 +1423,12 @@ L.game('tvarch', {
     }
     const h = el.querySelector('.arhud');
     if (!W) {
-      if (!el.__arLoading) {
-        el.__arLoading = 1;
+      if (!el.isLoading) {
+        el.isLoading = 1;
         paint(h, '<div class="arload">Setting up the range…</div>');
         K.libs()
           .then(({ T }) => {
-            el.__arLoading = 0;
+            el.isLoading = 0;
             if (!el.isConnected) return;
             build(el.querySelector('.artv'), T);
             const S2 = L.state;
@@ -1439,7 +1439,7 @@ L.game('tvarch', {
             }
           })
           .catch(e => {
-            el.__arLoading = 0;
+            el.isLoading = 0;
             console.error(e);
             paint(h, '<div class="arload">This TV could not draw 3D</div>');
           });
@@ -1448,13 +1448,13 @@ L.game('tvarch', {
     }
     sync(S);
     paint(h, hud(S));
-    clearInterval(el.__arT);
+    clearInterval(el.readyTimer);
     if (S.pub.phase === 'fly') {
       let n = 0;
-      el.__arT = setInterval(() => {
-        if (!L.state || L.state.key !== 'tvarch' || !W || ++n > 25) return clearInterval(el.__arT);
+      el.readyTimer = setInterval(() => {
+        if (!L.state || L.state.key !== 'tvarch' || !W || ++n > 25) return clearInterval(el.readyTimer);
         paint(h, hud(L.state));
-        if (!W.fly || W.fly.hit) clearInterval(el.__arT);
+        if (!W.fly || W.fly.hit) clearInterval(el.readyTimer);
       }, 150);
     }
   },
@@ -1527,8 +1527,8 @@ L.game('tvarch', {
     if (p.phase === 'fly' && last && Date.now() - el.callShownAt < 980 + (p.dist || 20) * 18 - 15)
       return paint(el, `<div class="waitbox"><b>Arrow away…</b><span>Watch the TV</span></div>`);
     if (mine && (p.phase === 'fly' || p.phase === 'tally')) {
-      if (last && el.__ark !== last.k) {
-        el.__ark = last.k;
+      if (last && el.shotSeen !== last.k) {
+        el.shotSeen = last.k;
         if (last.v >= 10) L.buzz?.([40, 50, 40, 50, 120]);
       }
       const mood = !last ? 'happy' : last.v <= 4 ? 'sad' : last.v >= 9 ? 'cheer' : 'happy';

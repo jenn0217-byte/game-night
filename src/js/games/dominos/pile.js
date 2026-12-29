@@ -21,8 +21,8 @@
       r = sv.getBoundingClientRect();
     el.style.top = (sb ? sb.getBoundingClientRect().top - 46 : Math.max(64, r.bottom - 60)) + 'px';
     const t = '<i></i><span>Pick-up pile</span><b>' + (n.textContent || '').replace(/[<>&]/g, '') + '</b>';
-    if (el.__t !== t) {
-      el.__t = t;
+    if (el.textShown !== t) {
+      el.textShown = t;
       el.innerHTML = t;
     }
   }

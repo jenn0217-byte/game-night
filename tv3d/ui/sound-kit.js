@@ -20,7 +20,7 @@
   };
   /* one master chain per audio context: gentle top cut + a soft compressor so nothing ever gets sharp or loud */
   const bus = A => {
-    if (A.__lsk) return A.__lsk;
+    if (A.soundKitOut) return A.soundKitOut;
     const lp = A.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.value = 5200;
@@ -34,7 +34,7 @@
     const g = A.createGain();
     g.gain.value = 0.9;
     lp.connect(cp).connect(g).connect(A.destination);
-    return (A.__lsk = lp);
+    return (A.soundKitOut = lp);
   };
   /* building blocks */
   const tone = (A, out, t, f, f2, d, v, type, atk) => {
@@ -53,7 +53,7 @@
   const air = (A, out, t, d, f, v, f2) => {
     /* soft breath of air: lowpassed noise, slow rise and fall (never a hiss) */
     const n = Math.floor(A.sampleRate * d),
-      C = A.__lskN || (A.__lskN = {});
+      C = A.soundKitNoises || (A.soundKitNoises = {});
     const b =
       C[n] ||
       (C[n] = (() => {

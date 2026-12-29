@@ -274,9 +274,9 @@ L.solo = (() => {
   }
 })();
 /* steady clock: the quickest replies are the honest ones, and a correction glides in instead of making moving pieces jump */
-L.__ck = [];
-L.__clk = (o, rtt) => {
-  const C = L.__ck;
+L.clockSamples = [];
+L.readClock = (o, rtt) => {
+  const C = L.clockSamples;
   if (C.length && Math.abs(o - C[C.length - 1].o) > 1500) C.length = 0;
   C.push({ o, rtt });
   if (C.length > 12) C.shift();
@@ -288,13 +288,13 @@ L.__clk = (o, rtt) => {
 L.now = () => {
   const t = Date.now(),
     o = L.off || 0;
-  if (L.__co == null || Math.abs(o - L.__co) > 400 || t < L.__ct) L.__co = o;
+  if (L.steadyOffset == null || Math.abs(o - L.steadyOffset) > 400 || t < L.steadyAt) L.steadyOffset = o;
   else {
-    const m = Math.min(500, t - L.__ct) * 0.03;
-    L.__co += Math.max(-m, Math.min(m, o - L.__co));
+    const m = Math.min(500, t - L.steadyAt) * 0.03;
+    L.steadyOffset += Math.max(-m, Math.min(m, o - L.steadyOffset));
   }
-  L.__ct = t;
-  return t + L.__co;
+  L.steadyAt = t;
+  return t + L.steadyOffset;
 };
 L.connect = function (role, onState, onOther) {
   L.role = role;
@@ -302,7 +302,7 @@ L.connect = function (role, onState, onOther) {
     tries = 0,
     pingT;
   const open = () => {
-    clearTimeout(L.__rt);
+    clearTimeout(L.reconnectTimer);
     if (ws && ws.readyState < 2) {
       ws.onclose = null;
       ws.onmessage = null;
@@ -333,8 +333,8 @@ L.connect = function (role, onState, onOther) {
         if (ws.readyState !== 1) return;
         const me = ws;
         me.send(JSON.stringify({ t: 'ping', c: Date.now() }));
-        clearTimeout(L.__pw);
-        L.__pw = setTimeout(() => {
+        clearTimeout(L.pongTimer);
+        L.pongTimer = setTimeout(() => {
           if (L.ws !== me || me.readyState !== 1) return;
           me.onclose = null;
           attempt(() => me.close());
@@ -344,7 +344,7 @@ L.connect = function (role, onState, onOther) {
           open();
         }, 6000);
       };
-      L.__ping = ping;
+      L.pingServer = ping;
       ping();
       clearInterval(pingT);
       pingT = setInterval(ping, 10000);
@@ -373,10 +373,10 @@ L.connect = function (role, onState, onOther) {
         return;
       } // character reactions
       if (m.t === 'pong') {
-        clearTimeout(L.__pw);
+        clearTimeout(L.pongTimer);
         const rtt = Date.now() - m.c,
           o = m.now + rtt / 2 - Date.now();
-        L.off = L.__clk(o, rtt);
+        L.off = L.readClock(o, rtt);
         return;
       }
       if (m.t === 'pass') {
@@ -406,7 +406,7 @@ L.connect = function (role, onState, onOther) {
       if (m.t === 'state') {
         if (!L.state) {
           L.off = m.now - Date.now();
-          L.__co = null;
+          L.steadyOffset = null;
         }
         L.state = m;
 
@@ -455,8 +455,8 @@ L.connect = function (role, onState, onOther) {
       L.online = false;
       document.documentElement.classList.add('offline');
       clearInterval(pingT);
-      clearTimeout(L.__rt);
-      L.__rt = setTimeout(open, Math.min(4000, 400 * ++tries));
+      clearTimeout(L.reconnectTimer);
+      L.reconnectTimer = setTimeout(open, Math.min(4000, 400 * ++tries));
     };
   };
   open();
@@ -472,12 +472,12 @@ L.connect = function (role, onState, onOther) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && ws) {
       if (ws.readyState > 1) open();
-      else L.__ping?.();
+      else L.pingServer?.();
     }
   }); // recheck on unlock
   addEventListener('online', () => {
     if (ws && ws.readyState > 1) open();
-    else L.__ping?.();
+    else L.pingServer?.();
   });
 };
 L.send = m => {
@@ -568,7 +568,7 @@ L.paint = function (el, html) {
             ra.forEach(k => els[k].classList.remove('on'));
             rb.forEach(k => els[k].classList.add('on'));
             el.drawnHtml = html;
-            L.__fastN = (L.__fastN || 0) + 1;
+            L.fastFrames = (L.fastFrames || 0) + 1;
             return true;
           }
         }
@@ -603,13 +603,13 @@ L.paint = function (el, html) {
   return true;
 };
 // countdowns: any element with data-dl="<server ms deadline>" shows seconds left; data-bar shows a shrinking bar
-let __dv = 1,
-  __dc = 0,
-  __DL = [],
-  __BR = []; // find countdowns again only when the page changed
+let pageChanges = 1,
+  pageChangesSeen = 0,
+  countdownsShown = [],
+  timeBars = []; // find countdowns again only when the page changed
 try {
   new MutationObserver(() => {
-    __dv++;
+    pageChanges++;
   }).observe(document.documentElement, {
     childList: true,
     subtree: true,
@@ -617,25 +617,25 @@ try {
     attributeFilter: ['data-dl', 'data-bar'],
   });
 } catch (_) {
-  __dv = NaN;
+  pageChanges = NaN;
 }
 (function tick() {
   const n = L.now();
-  if (__dc !== __dv) {
-    __dc = __dv;
-    __DL = L.$$('[data-dl]');
-    __BR = L.$$('[data-bar]');
+  if (pageChangesSeen !== pageChanges) {
+    pageChangesSeen = pageChanges;
+    countdownsShown = L.$$('[data-dl]');
+    timeBars = L.$$('[data-bar]');
   }
-  __DL.forEach(e => {
+  countdownsShown.forEach(e => {
     const left = Math.max(0, Math.ceil((+e.dataset.dl - n) / 1000));
-    if (e.__l !== left) {
-      e.__l = left;
+    if (e.secondsShown !== left) {
+      e.secondsShown = left;
       e.textContent = left;
       e.classList.toggle('low', left <= 5);
       if (left <= 5 && left > 0 && e.dataset.tick && L.sfx) L.sfx('tick');
     }
   });
-  __BR.forEach(e => {
+  timeBars.forEach(e => {
     const [a, b] = e.dataset.bar.split(',').map(Number);
     const f = Math.max(0, Math.min(1, (b - n) / (b - a)));
     e.style.transform = `scaleX(${f})`;
@@ -792,8 +792,8 @@ L.sfx = function (name, options = {}) {
 };
 L.fxOut = (k, seat) => {
   const n = performance.now();
-  if (n - (L.__fxT || 0) < 110) return;
-  L.__fxT = n;
+  if (n - (L.lastSparkAt || 0) < 110) return;
+  L.lastSparkAt = n;
   L.send({ t: 'fx', k: SoundKit.name(k), seat: seat || null });
 };
 /* phone: a buzz for a hit/score that happened on the TV (skipped if this phone just buzzed for it itself) */

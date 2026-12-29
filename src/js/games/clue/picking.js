@@ -128,7 +128,7 @@ const kqPvUp = (e, cancel) => {
   KQ_PVAT = performance.now();
   window.boardTouchedAt = KQ_PVAT;
   lastTap = { x: e.clientX, y: e.clientY };
-  attempt(() => G.clue.act('clue-tap', { __pv: 1, k: P.k, dataset: {} }, g));
+  attempt(() => G.clue.act('clue-tap', { isPreview: 1, k: P.k, dataset: {} }, g));
 };
 document.addEventListener('pointerup', e => kqPvUp(e, false), true);
 document.addEventListener('pointercancel', e => kqPvUp(e, true), true);

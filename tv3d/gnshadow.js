@@ -122,15 +122,15 @@
             },
           }
         : base;
-    if (!SM.__gnsh) {
+    if (!SM.extraShadows) {
       const r0 = SM.render,
-        list = (SM.__gnsh = []);
+        list = (SM.extraShadows = []);
       SM.render = function (A, sc, cam) {
         for (const f of list) f(cam, A);
         return r0.apply(this, arguments);
       };
     }
-    SM.__gnsh.push((cam, A) => {
+    SM.extraShadows.push((cam, A) => {
       try {
         if (!A.includes(L)) return;
         const go = SM.autoUpdate || SM.needsUpdate;

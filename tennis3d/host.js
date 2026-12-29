@@ -370,7 +370,7 @@
   window.Tennis3D.kept = !!kept && keep.resume(KEPT);
   if (window.Tennis3D.kept) {
     render();
-    window.__HOLD && window.__HOLD.welcome();
+    window.WaitingRoom && window.WaitingRoom.welcome();
   } else start();
   function fit() {
     // the TV view is laid out for 1920 wide: scale it to the phone and keep the real pixel count low

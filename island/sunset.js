@@ -306,6 +306,7 @@ ground.receiveShadow = true;
 WORLD.add(ground);
 
 await turn();
+
 // Sunset Isle: the rock face around the hill
 /* isl-s2d: a real rock face round the hill (layers, ledges, cracks) instead of stretched ground colour */
 {
@@ -407,6 +408,7 @@ await turn();
 } // soft grass lip over the cliff edge
 
 await turn();
+
 // Sunset Isle: the pond on the hill and its stream
 /* water up on the hill (the sea plane covers the lagoon and rock pools already) */
 const wm = new T.MeshStandardMaterial({ color: 0x5ccbe0, transparent: true, opacity: 0.85, roughness: 0.1 });
@@ -475,6 +477,7 @@ const wm = new T.MeshStandardMaterial({ color: 0x5ccbe0, transparent: true, opac
 }
 
 await turn();
+
 // Sunset Isle: the waterfall
 /* the waterfall: from the top of the cliff into the lagoon, in front of the cave mouth */
 const fu = FALLS[0],
@@ -819,6 +822,7 @@ out.mouth = P(mu, mv + 0.55);
 }
 
 await turn();
+
 // Sunset Isle: stones to walk on
 /* stepping stones from the beach to the mouth */
 {
@@ -835,6 +839,7 @@ await turn();
 }
 
 await turn();
+
 // Sunset Isle: the hot spring
 /* hot spring: a ring of round stones, warm water, steam */
 {
@@ -1118,6 +1123,7 @@ if (E.signpost)
   );
 
 await turn();
+
 // Sunset Isle: rocks on the shore and in the pools
 /* rocks on the shore and round the rock pools */
 {
@@ -1251,6 +1257,7 @@ await turn();
 }
 
 await turn();
+
 // Sunset Isle: the palms
 /* palms, bushes, flowers */
 const keep = (u, v) => {
@@ -1321,6 +1328,7 @@ const PALMS = [];
 out.palms = PALMS.map(([u, v]) => P(u, v));
 
 await turn();
+
 // Sunset Isle: the fire pit, torches and driftwood
 /* the middle: a fire pit with log seats, tiki torches along the paths, driftwood, grass tufts */
 {
@@ -1544,6 +1552,7 @@ await turn();
 }
 
 await turn();
+
 // Sunset Isle: flowers
 {
   const jobs = [];
@@ -1581,6 +1590,7 @@ await turn();
 }
 
 await turn();
+
 // Sunset Isle: the rocks in front of the steps
 /* rocks that block the hill slope until the steps are built */
 {
@@ -1600,6 +1610,7 @@ await turn();
 }
 
 await turn();
+
 // Sunset Isle: the cave
 /* the cave room (far away) — isl-s2d detailed cave */
 {

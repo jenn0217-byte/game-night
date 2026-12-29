@@ -1780,8 +1780,8 @@ function shake(b) {
 /* drag a tile: reorder your hand (plan), or drop it on a glowing train to play it */
 function bindDrag(el) {
   const hd = el.querySelector('.dmhand');
-  if (!hd || hd.__dm) return;
-  hd.__dm = 1;
+  if (!hd || hd.hasListener) return;
+  hd.hasListener = 1;
   hd.addEventListener('pointerdown', e => {
     const b = e.target.closest('.dmh');
     if (!b) return;

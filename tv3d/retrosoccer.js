@@ -740,8 +740,8 @@
         );
       }
       if (p.phase === 'setup' && !R) {
-        clearTimeout(this.__kw);
-        this.__kw = setTimeout(() => {
+        clearTimeout(this.keyTimer);
+        this.keyTimer = setTimeout(() => {
           const S2 = L.state;
           if (el.isConnected && S2 && S2.key === 'retrosoccer' && S2.pub && S2.pub.phase === 'setup') this.ph(el, S2);
         }, 250);

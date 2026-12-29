@@ -808,14 +808,14 @@ const KX = {
  */
 KX.mip = function (img, px) {
   if (!img || !img.width) return img;
-  let m = img.__mips;
+  let m = img.smallerCopies;
   if (!m) {
     if (
       img.complete === false ||
       (img.naturalWidth === 0 && img.complete !== undefined && !(img instanceof HTMLCanvasElement))
     )
       return img;
-    m = img.__mips = [img];
+    m = img.smallerCopies = [img];
     let cur = img,
       w = img.width,
       h = img.height;
@@ -1169,8 +1169,8 @@ KX.ras = function (img, w, h) {
     q = v => Math.max(4, Math.round(Math.pow(1.12, Math.ceil(Math.log(Math.max(4, v)) / Math.log(1.12))))),
     W = q(w * Z),
     H = Math.round((W * h) / w);
-  let m = img.__kr;
-  if (!m) m = img.__kr = new Map();
+  let m = img.recolored;
+  if (!m) m = img.recolored = new Map();
   let cv = m.get(W * 10000 + H);
   if (!cv) {
     cv = document.createElement('canvas');
@@ -1192,10 +1192,10 @@ function project(p, cx, cy, cz, VH, HY) {
   p.s.w = (p.s.sc * RW * VW) / 2;
   p.cz = z;
 }
-const __kvCK = {};
-function __kvKey(o) {
+const charKeys = {};
+function charKeyOf(o) {
   const k = o || 'me' + me,
-    e = __kvCK[k];
+    e = charKeys[k];
   const n = performance.now();
   if (e && n - e.t < 2500) return e.v;
   let v = '';
@@ -1204,10 +1204,10 @@ function __kvKey(o) {
   } catch (_) {
     v = '';
   }
-  __kvCK[k] = { t: n, v };
+  charKeys[k] = { t: n, v };
   return v;
 }
-function __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
+function viewOptions(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
   return {
     G,
     VW,
@@ -1244,7 +1244,7 @@ function __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
         return null;
       }
     },
-    charKey: C => (C ? 'n' + C.nid : 'me' + me) + '|' + __kvKey(C ? C.nid : null),
+    charKey: C => (C ? 'n' + C.nid : 'me' + me) + '|' + charKeyOf(C ? C.nid : null),
     paintOf: () => {
       // shop kart paint for your kart in 3D
       try {
@@ -1289,7 +1289,7 @@ function __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
     },
   };
 }
-function __kvPost(c, S, G, d, VW, VH, t, dt) {
+function finishPicture(c, S, G, d, VW, VH, t, dt) {
   const myY = G.myY || VH * 0.7,
     mx = G.myX || VW / 2;
   attempt(() => KartItems.draw(c, G, d, mx, myY, ((((0.36 * RW * VW) / 2) * camD) / PZ) * KartArt.camK(), t));

@@ -2573,16 +2573,16 @@ Q.draw = function (c, S, t) {
     FBUF.width = V.W;
     FBUF.height = BH;
   }
-  MSG = S.__3d ? [] : null;
+  MSG = S.drawnIn3d ? [] : null;
   const b = WB.getContext('2d');
   b.imageSmoothingEnabled = false;
   b.setTransform(1, 0, 0, 1, 0, 0);
-  if (!S.__3d) world(b, S, t, V);
+  if (!S.drawnIn3d) world(b, S, t, V);
   const d = FBUF.getContext('2d');
   d.imageSmoothingEnabled = false;
   d.setTransform(1, 0, 0, 1, 0, 0);
   d.drawImage(WB, 0, 0, V.VW, V.VH, 0, 0, V.VW * V.z, V.VH * V.z);
-  if (!S.__3d) {
+  if (!S.drawnIn3d) {
     hud(d, S, V.W);
     kickHud(d, S, V.W);
   }
@@ -2654,9 +2654,9 @@ Q.draw = function (c, S, t) {
     d.fillRect(0, 15, W, BH - 15);
     band(d, W, 'PAUSED', 'Press START on a phone to keep playing');
   }
-  S.__msgs = MSG;
+  S.fieldMessages = MSG;
   MSG = null;
-  if (!S.__3d) {
+  if (!S.drawnIn3d) {
     c.save();
     c.imageSmoothingEnabled = false;
     if (G.rot) {

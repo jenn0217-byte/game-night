@@ -2752,7 +2752,7 @@ function rbDraw(c, S, now, A, dpr, r, p) {
       let res,
         ph,
         done = false;
-      S.__3d = 1;
+      S.drawnIn3d = 1;
       try {
         if (G.rp) {
           const fr = G.rp.f,
@@ -2778,7 +2778,7 @@ function rbDraw(c, S, now, A, dpr, r, p) {
           ban: G.ban,
         });
       } finally {
-        S.__3d = 0;
+        S.drawnIn3d = 0;
         if (G.rp) {
           S.res = res;
           S.ph = ph;
@@ -3193,8 +3193,8 @@ L.game('retrobowl', {
       );
     }
     if (p.phase === 'setup' && !R) {
-      clearTimeout(this.__kw);
-      this.__kw = setTimeout(() => {
+      clearTimeout(this.keyTimer);
+      this.keyTimer = setTimeout(() => {
         const S2 = L.state;
         if (el.isConnected && S2 && S2.key === 'retrobowl' && S2.pub && S2.pub.phase === 'setup') this.ph(el, S2);
       }, 250);

@@ -66,11 +66,11 @@
       let w9 = false;
       attempt(() => (w9 = !!(window.resultDelay && window.resultDelay())));
       const k9 = S.key + ':' + S.pub.gid;
-      if (w9 && ScorePanel.drawnHtml && ScorePanel.__k === k9) return ScorePanel.drawnHtml;
+      if (w9 && ScorePanel.drawnHtml && ScorePanel.drawnKey === k9) return ScorePanel.drawnHtml;
       const h9 = ScorePanel.turn0(S, o);
       if (!w9) {
         ScorePanel.drawnHtml = h9;
-        ScorePanel.__k = k9;
+        ScorePanel.drawnKey = k9;
       }
       return h9;
     },

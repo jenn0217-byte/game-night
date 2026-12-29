@@ -96,7 +96,7 @@
   function preHud(g, w) {
     if (RM() || document.hidden) return;
     const midEl = w.querySelector('.wgmid');
-    if (!midEl || midEl.__hMid != null || midEl.querySelector('#ws-mid')) return;
+    if (!midEl || midEl.middleHeight != null || midEl.querySelector('#ws-mid')) return;
     if (
       Object.keys(wsOwn(g)).length ||
       WordSearchLayout.colVars() !== ui.g.wscCols ||
@@ -107,7 +107,7 @@
       H = WordSearchLayout.playHud(g, own);
     if (!H || !H.mid) return;
     midEl.innerHTML = H.mid;
-    midEl.__hMid = H.mid;
+    midEl.middleHeight = H.mid;
     cnt('preHud');
   }
   let cdW = 0;
@@ -185,7 +185,7 @@
   /* frame 0 (called by the render in place of lift): only what the eye needs; frame +1: the lift itself */
   WordSearchHud.lift = function (g, w, lift0) {
     try {
-      if (w.__hgo) return true;
+      if (w.hintGone) return true;
       const pb = document.getElementById('ws-bpre'),
         pc = document.getElementById('ws-pre'),
         GO = WordSearchHud.go,
@@ -206,7 +206,7 @@
         Object.keys(wsOwn(g)).length
       )
         return lift0(g, w);
-      w.__hgo = 1;
+      w.hintGone = 1;
       for (const e of pb.children) if (!e.classList.contains('ws-paper')) e.style.visibility = 'hidden';
       cnt('go0');
       /* GO! and the letter fade: the same node and class the after-hook makes (it finds them and leaves them alone) */
@@ -260,9 +260,9 @@
           };
           a.onfinish = off;
           setTimeout(off, 460);
-          pc.__hrip = 1;
+          pc.ripples = 1;
           setTimeout(() => {
-            pc.__hrip = 0;
+            pc.ripples = 0;
           }, 620);
           faded = true;
         });
@@ -270,16 +270,16 @@
       if (!faded) {
         pc.classList.add('wsrip');
         pc.style.animationDelay = `-${Math.round(el)}ms`;
-        pc.__hrip = 1;
+        pc.ripples = 1;
         setTimeout(() => {
           pc.classList.remove('wsrip');
           pc.style.animationDelay = '';
-          pc.__hrip = 0;
+          pc.ripples = 0;
         }, 540 - el);
       }
       const G0 = ui.g;
       nf(() => {
-        w.__hgo = 0;
+        w.hintGone = 0;
         if (ui.g !== G0 || !w.isConnected) return;
         let g2 = g,
           ok = false;
@@ -300,7 +300,7 @@
       return true;
     } catch (_) {
       try {
-        w.__hgo = 0;
+        w.hintGone = 0;
       } catch (__) {}
       return lift0(g, w);
     }

@@ -1162,7 +1162,7 @@ function build(root, T) {
     R = new T.WebGLRenderer({ canvas: cv, antialias: true });
   R.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   R.outputColorSpace = T.SRGBColorSpace;
-  const scene = Object.assign(new T.Scene(), { __aw: 1 });
+  const scene = Object.assign(new T.Scene(), { skipUnready: true });
   scene.background = K.canvasTex(T, 4, 256, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#7fb6ef');
@@ -1554,7 +1554,7 @@ function frame(cam, ar) {
     const m = (W && W.kids && W.kids[L.seat]) || null,
       x = Math.max(-9, Math.min(9, m ? m.x : 0)),
       z = m ? m.z : FB * 0.8,
-      g = cam.__g || (cam.__g = [x, z]);
+      g = cam.groundSpot || (cam.groundSpot = [x, z]);
     g[0] += (x - g[0]) * 0.08;
     g[1] += (z - g[1]) * 0.08;
     cam.fov = 73;
@@ -1582,7 +1582,7 @@ function frame(cam, ar) {
     x = ((left + right) / 2) * shift;
     z = ((back + front) / 2) * shift;
   }
-  const v = cam.__view || (cam.__view = [1, 0, 0]);
+  const v = cam.viewNow || (cam.viewNow = [1, 0, 0]);
   v[0] += (near - v[0]) * 0.025;
   v[1] += (x - v[1]) * 0.025;
   v[2] += (z - v[2]) * 0.025;
@@ -2196,8 +2196,8 @@ function label(S, k, o, out, duck, hold) {
     box.appendChild(el);
   }
   const sig = [k.name, k.hits, out, o.ammo, duck, kcol(S, k)].join('|');
-  if (el.__s !== sig) {
-    el.__s = sig;
+  if (el.drawnKey !== sig) {
+    el.drawnKey = sig;
     el.style.setProperty('--pc', kcol(S, k));
     el.classList.toggle('out', out);
     el.innerHTML = `${duck && !out ? '<span class="tag">Packing snow</span>' : ''}<span class="nm">${esc(k.name)}</span>${out ? '<span class="tag">Out</span>' : `<span class="ht">${HEART(3 - k.hits, 3)}</span><span class="am">${'<i></i>'.repeat(o.ammo || 0)}</span>`}`;
@@ -2205,15 +2205,15 @@ function label(S, k, o, out, duck, hold) {
   const v = new W.T.Vector3(o.x, out ? 0.9 : duck ? 1.9 : KH + (o.is3 || k.bot ? 0.75 : 1.25), o.z).project(W.cam),
     w = W.wide,
     h = W.tall;
-  if (el.__ws !== sig) {
-    el.__ws = sig;
-    el.__hw = el.offsetWidth / 2 + 8;
-    el.__hh = el.offsetHeight + 12;
+  if (el.worldKey !== sig) {
+    el.worldKey = sig;
+    el.signHalfWidth = el.offsetWidth / 2 + 8;
+    el.signHeight = el.offsetHeight + 12;
   }
   // names stay clear of the buttons on a phone, and never run off the side
-  const edge = el.__hw + (document.documentElement.classList.contains('ph') ? 72 : 0),
+  const edge = el.signHalfWidth + (document.documentElement.classList.contains('ph') ? 72 : 0),
     lx = Math.max(edge, Math.min(w - edge, ((v.x + 1) / 2) * w));
-  el.style.transform = `translate(${lx}px,${Math.max(el.__hh, ((1 - v.y) / 2) * h)}px) translate(-50%,-100%)`;
+  el.style.transform = `translate(${lx}px,${Math.max(el.signHeight, ((1 - v.y) / 2) * h)}px) translate(-50%,-100%)`;
 }
 function aimLines(S, ks, now) {
   const T = W.T;
@@ -2443,11 +2443,11 @@ L.game('tvsnow', {
     }
     const h = el.querySelector('.snhud');
     if (!W) {
-      if (!el.__snLoading) {
-        el.__snLoading = 1;
+      if (!el.isLoading) {
+        el.isLoading = 1;
         paint(h, '<div class="snload">Packing the snow…</div>');
         K.libs(false).then(({ T }) => {
-          el.__snLoading = 0;
+          el.isLoading = 0;
           if (!el.isConnected) return;
           h.drawnPage = null;
           build(el.querySelector('.sntv'), T);
@@ -2462,10 +2462,10 @@ L.game('tvsnow', {
     }
     if ((S.pub.kids || []).length) ensure(S);
     paint(h, hud(S));
-    clearInterval(el.__snT);
-    el.__snT = setInterval(() => {
+    clearInterval(el.readyTimer);
+    el.readyTimer = setInterval(() => {
       const S2 = L.state;
-      if (!S2 || S2.key !== 'tvsnow' || !W) return clearInterval(el.__snT);
+      if (!S2 || S2.key !== 'tvsnow' || !W) return clearInterval(el.readyTimer);
       const hh = document.querySelector('.snhud');
       if (hh) paint(hh, hud(S2));
     }, 250);
@@ -2493,10 +2493,7 @@ L.game('tvsnow', {
       const o = W.kids[m.v];
       if (b) removeBall(m.id);
       if (o) {
-        if (
-          m.e === 'out' &&
-          !(window.GN_RM || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches))
-        )
+        if (m.e === 'out' && !window.matchMedia?.('(prefers-reduced-motion:reduce)').matches)
           W.shakeT = performance.now() + 420;
         o.hitT = performance.now() + 450;
         puff(o.x, 1.2, o.z, m.e === 'out' ? 22 : 12, m.e === 'out');
@@ -2686,7 +2683,6 @@ function controller(el, S, k) {
     tg.drawnHtml = ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, '');
     tg.innerHTML = ts;
   }
-  el.__sw = k.sw;
   const u = el.querySelector('.snmeter u');
   u.style.left = clamp(k.sw - 0.16, 0, 1) * 100 + '%';
   u.style.width = 32 + '%';
@@ -2790,9 +2786,9 @@ function bind(el, me) {
   };
   st.addEventListener('pointerup', up);
   st.addEventListener('pointercancel', up);
-  clearInterval(el.__snMv);
-  el.__snMv = setInterval(() => {
-    if (!el.isConnected || !el.querySelector('.snc')) return clearInterval(el.__snMv);
+  clearInterval(el.moveTimer);
+  el.moveTimer = setInterval(() => {
+    if (!el.isConnected || !el.querySelector('.snc')) return clearInterval(el.moveTimer);
     if (sid != null) send(true);
   }, 400); // keep walking while the thumb rests
   // duck

@@ -348,8 +348,15 @@ function noteBallIn(st, d, g, now) {
   } else {
     ok = !grp || ptype(d.n) === grp;
     if (ok) {
-      k.__w = (k.__w || 0) + 1;
-      t = k.__w === 1 ? (mine ? 'Nice shot!' : 'It’s in!') : k.__w === 2 ? 'Two in one!' : k.__w + ' in one!';
+      k.ballsInOne = (k.ballsInOne || 0) + 1;
+      t =
+        k.ballsInOne === 1
+          ? mine
+            ? 'Nice shot!'
+            : 'It’s in!'
+          : k.ballsInOne === 2
+            ? 'Two in one!'
+            : k.ballsInOne + ' in one!';
     } else t = 'Wrong ball';
   }
   st.ballNote = {
@@ -362,7 +369,7 @@ function noteBallIn(st, d, g, now) {
     t0: now,
     c: bcol(d.n) || '#fff',
   };
-  if (ok && mine) attempt(() => playEffect('pop', { vol: 0.6, pitch: 1 + 0.12 * (k.__w || 1) }));
+  if (ok && mine) attempt(() => playEffect('pop', { vol: 0.6, pitch: 1 + 0.12 * (k.ballsInOne || 1) }));
 }
 function drawBallNote(c, st, now) {
   const w = st.ballNote;
@@ -1218,8 +1225,8 @@ G.pool = {
       }, 800);
     };
   },
-  __sim: poolSim,
-  __st() {
+  simulation: poolSim,
+  currentState() {
     return CV.cur ? CV.cur.st : null;
   },
 

@@ -424,13 +424,13 @@ const heart = (c, hx, hy, on, s) => {
 };
 
 /* tiny bitmap cache for things drawn many times a frame that look the same each time (hearts rows, table numbers) */
-const __bmC = new Map();
-document.fonts?.addEventListener?.('loadingdone', () => __bmC.clear());
+const letterWidths = new Map();
+document.fonts?.addEventListener?.('loadingdone', () => letterWidths.clear());
 const bmDraw = (c, key, ox, oy, w, h, x, y, draw) => {
   const m = c.getTransform(),
     q = Math.max(1, Math.round(Math.hypot(m.a, m.b) * 2) / 2),
     k = key + '@' + q;
-  let e = __bmC.get(k);
+  let e = letterWidths.get(k);
   if (!e) {
     e = document.createElement('canvas');
     e.width = Math.ceil(w * q) + 2;
@@ -439,8 +439,8 @@ const bmDraw = (c, key, ox, oy, w, h, x, y, draw) => {
     g.setTransform(q, 0, 0, q, 1, 1);
     g.translate(-ox, -oy);
     draw(g);
-    if (__bmC.size > 90) __bmC.delete(__bmC.keys().next().value);
-    __bmC.set(k, e);
+    if (letterWidths.size > 90) letterWidths.delete(letterWidths.keys().next().value);
+    letterWidths.set(k, e);
   }
   c.drawImage(e, x + ox - 1 / q, y + oy - 1 / q, e.width / q, e.height / q);
 };
@@ -874,7 +874,7 @@ const tableAt = (c, S, T, i, x, y, t) => {
       tableAt0(g, S, T, i, 0, 0, t);
       bad = window.dinerPictureMissing;
     });
-    if (bad) for (const k of [...__bmC.keys()]) if (k.startsWith(key + '@')) __bmC.delete(k);
+    if (bad) for (const k of [...letterWidths.keys()]) if (k.startsWith(key + '@')) letterWidths.delete(k);
     return;
   }
   return tableAt0(c, S, T, i, x, y, t);

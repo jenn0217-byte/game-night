@@ -1072,9 +1072,9 @@ L.game('tvbingo', {
       // caller: a ding and Lavi reads the ball; a fanfare on BINGO
       const nb = p.balls ? p.balls.length : 0,
         k = p.g + ':' + nb;
-      if (el.__ball !== k) {
-        const first = el.__ball == null;
-        el.__ball = k;
+      if (el.ballShown !== k) {
+        const first = el.ballShown == null;
+        el.ballShown = k;
         if (!first && nb && p.phase === 'call') {
           const n = p.balls[nb - 1];
           attempt(() =>
@@ -1086,9 +1086,9 @@ L.game('tvbingo', {
         }
       }
       const ns = (p.shout || []).length + ':' + p.g;
-      if (el.__sh !== ns) {
-        const first = el.__sh == null;
-        el.__sh = ns;
+      if (el.shoutsSeen !== ns) {
+        const first = el.shoutsSeen == null;
+        el.shoutsSeen = ns;
         if (!first && p.shout && p.shout.length) {
           attempt(() => {
             L.sfx('win');
@@ -1097,8 +1097,8 @@ L.game('tvbingo', {
         }
       }
       const sig = S2.v + ':' + (p.phase === 'call' ? '' : p.dl ? Math.ceil((p.dl - L.now()) / 1000) : '');
-      if (el.__sig !== sig) {
-        el.__sig = sig;
+      if (el.drawnKey !== sig) {
+        el.drawnKey = sig;
         tvPaint(el, S2);
       }
       const sb = el.querySelector('.bgstrip');
@@ -1110,9 +1110,9 @@ L.game('tvbingo', {
       return true;
     };
     draw();
-    clearInterval(el.__bgT);
-    el.__bgT = setInterval(() => {
-      if (!draw()) clearInterval(el.__bgT);
+    clearInterval(el.readyTimer);
+    el.readyTimer = setInterval(() => {
+      if (!draw()) clearInterval(el.readyTimer);
     }, 150);
   },
   ph(el, S) {

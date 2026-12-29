@@ -60,8 +60,8 @@
     const more = o.scrollHeight > o.clientHeight + 2;
     o.classList.toggle('rkmore', more && o.scrollTop + o.clientHeight < o.scrollHeight - 4);
     f.querySelector('.rkhint').style.display = more ? '' : 'none';
-    if (!o.__rk) {
-      o.__rk = 1;
+    if (!o.hasRankSound) {
+      o.hasRankSound = 1;
       o.addEventListener(
         'scroll',
         () => o.classList.toggle('rkmore', o.scrollTop + o.clientHeight < o.scrollHeight - 4),
@@ -72,8 +72,8 @@
 
   for (const k of ['rock', 'dance']) {
     const T = G[k];
-    if (!T || T.__rkfit) continue;
-    T.__rkfit = 1;
+    if (!T || T.rankFits) continue;
+    T.rankFits = 1;
     const a0 = T.after;
     T.after = function () {
       const r = a0 ? a0.apply(this, arguments) : undefined;
@@ -392,14 +392,14 @@ function plainNavSnap() {
       });
       c.appendChild(kc);
     }
-    c.__mf = 1;
+    c.hasMouseFix = 1;
   } else {
     c = v.cloneNode(true);
     c.removeAttribute('id');
     c.className = 'navclone';
     c.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0`;
   }
-  if (!c.__mf) {
+  if (!c.hasMouseFix) {
     const src = v.querySelectorAll('canvas'),
       dst = c.querySelectorAll('canvas');
     src.forEach((x, i) => {
@@ -454,7 +454,7 @@ function plainGbarTint() {
   }
   let col;
   {
-    const M = gbarTint.__m,
+    const M = gbarTint.colorsNow,
       n0 = bar.nextElementSibling,
       dk = document.documentElement.classList.contains('dark'),
       cl = n0 ? String(n0.getAttribute('class') || '') : '';
@@ -469,7 +469,7 @@ function plainGbarTint() {
       )
         nx = nx.nextElementSibling;
       col = nx && fillColorOf(nx);
-      gbarTint.__m = col ? { bar: bar, n0: n0, cl: cl, dk: dk, id: route.id, col: col } : null;
+      gbarTint.colorsNow = col ? { bar: bar, n0: n0, cl: cl, dk: dk, id: route.id, col: col } : null;
     }
   }
   if (!col || /255, 255, 255\)|#fff\b|#ffffff/i.test(col)) {

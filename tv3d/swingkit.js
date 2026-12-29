@@ -733,7 +733,7 @@
   const libs = async physics => {
     const [T, C] = await Promise.all([
       import('../c3d/vendor/three.module.min.js'),
-      physics === false ? null : import('./vendor/cannon-es.js'),
+      physics === false ? null : import('../c3d/vendor/cannon-es.js'),
     ]);
     return { T, C };
   };

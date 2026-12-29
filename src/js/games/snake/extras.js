@@ -29,7 +29,7 @@
     S.lastBite = S.t;
     if (S.streak < 2) return;
     S.score += 5;
-    const e = N.__at(S, head);
+    const e = N.spotOf(S, head);
     arcPop(S, 'Quick +5', e[0], e[1] + 7, '#BDEBFF');
     fx('note', { vol: 0.4, pitch: 1 + Math.min(8, S.streak) * 0.09 });
   };
@@ -38,7 +38,7 @@
     if (S.bst == null) S.bst = +Saved.get(bestKey) || 0;
     const game = ARS && games.find(g => g.id === ARS.gid),
       theirs = game && game.res && game.res[other(me)];
-    const e = N.__at(S, head);
+    const e = N.spotOf(S, head);
     if (theirs && !S.passed && S.score > theirs.score) {
       S.passed = 1;
       arcPop(S, 'In the lead!', 50, S.H * 0.42, '#8FF0B4', true);
@@ -48,7 +48,7 @@
       S.record = 1;
       arcPop(S, 'New best!', 50, S.H * 0.36, '#FF8FBE', true);
       fx('chime', { vol: 0.7, pitch: 1.25 });
-      N.__burst(S, e[0], e[1], 26, ['#FF8FBE', '#fff', '#8FD8FF'], 46, { s: 1, l: 1 });
+      N.burst(S, e[0], e[1], 26, ['#FF8FBE', '#fff', '#8FD8FF'], 46, { s: 1, l: 1 });
     }
   };
   N.step = function (S, dt) {
@@ -81,10 +81,10 @@
           B.p = q;
       }
       if (same(h, B.p) || (same(h, B.o) && B.mt < 0.2)) {
-        const e = N.__at(S, B.p);
+        const e = N.spotOf(S, B.p);
         S.score += 50;
         arcPop(S, '+50', e[0], e[1] - 6, '#FF9CC8', true);
-        N.__burst(S, e[0], e[1], 20, ['#FF8FBE', '#fff', '#C9A6FF'], 36, { r: 0.9, s: 1 });
+        N.burst(S, e[0], e[1], 20, ['#FF8FBE', '#fff', '#C9A6FF'], 36, { r: 0.9, s: 1 });
         fx('chime', { vol: 0.5, pitch: 1.25 });
         S.eat = performance.now();
         S.bf = null;
@@ -94,12 +94,12 @@
     if (C) {
       C.t += dt;
       if (same(h, C.p)) {
-        const e = N.__at(S, C.p),
+        const e = N.spotOf(S, C.p),
           cut = Math.min(5, S.sn.length - 4);
         for (let i = 0; i < cut; i++) {
           const z = S.sn.pop(),
-            a = N.__at(S, z);
-          N.__burst(S, a[0], a[1], 5, ['#fff', '#BFE8FF'], 20, { r: 0.8 });
+            a = N.spotOf(S, z);
+          N.burst(S, a[0], a[1], 5, ['#fff', '#BFE8FF'], 20, { r: 0.8 });
         }
         S._pv = S._cur = null;
         arcPop(S, 'SNIP!', e[0], e[1] - 6, '#BDEBFF', true);
@@ -114,7 +114,7 @@
     const out = (t, l) => t > l - 2.4 && Math.sin(T * 16) > 0.2;
     const C = S.clp;
     if (C && !out(C.t, 12)) {
-      const [x, y] = N.__at(S, C.p),
+      const [x, y] = N.spotOf(S, C.p),
         a = RM() ? 0.45 : 0.3 + 0.25 * Math.abs(Math.sin(T * 4)),
         r = cs * 0.5 * Math.min(1, C.t * 4);
       c.fillStyle = 'rgba(255,255,255,.5)';
@@ -156,8 +156,8 @@
     }
     const B = S.bf;
     if (B && !out(B.t, 11)) {
-      const a = N.__at(S, B.o || B.p),
-        b = N.__at(S, B.p),
+      const a = N.spotOf(S, B.o || B.p),
+        b = N.spotOf(S, B.p),
         k = Math.min(1, B.mt / 0.3),
         x = a[0] + (b[0] - a[0]) * k,
         y = a[1] + (b[1] - a[1]) * k - Math.sin(T * 6) * 0.6,

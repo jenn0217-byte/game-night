@@ -260,7 +260,7 @@
     });
     steps.push(() => {
       mark('home off');
-      v.__mg = null;
+      v.waitGame = null;
       v.textContent = '';
       v.classList.remove(...NCLS);
       v.classList.add('gnstg');
@@ -435,7 +435,7 @@
       return (
         route.screen === 'home' &&
         !!me &&
-        (!window.__lzs || window.__lzs.complete) && // the rest of the app comes first
+        (!window.restOfApp || window.restOfApp.complete) && // the rest of the app comes first
         !ui.modal &&
         !ui.tour &&
         !ui.prof &&

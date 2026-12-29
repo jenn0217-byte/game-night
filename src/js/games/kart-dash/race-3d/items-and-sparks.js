@@ -171,7 +171,7 @@ function particles() {
 }
 // particles live per view (each racer's view has its own sparks), stored on the race state
 function emit(G, p, v, col, size, life, kind) {
-  const L = kind === 'dust' ? (G.__kvD = G.__kvD || []) : (G.__kvP = G.__kvP || []);
+  const L = kind === 'dust' ? (G.dustSpots = G.dustSpots || []) : (G.puffSpots = G.puffSpots || []);
   if (L.length > (kind === 'dust' ? 380 : 850)) L.shift();
   L.push({
     x: p.x,
@@ -188,7 +188,7 @@ function emit(G, p, v, col, size, life, kind) {
   });
 }
 function stepParts(G, dt) {
-  for (const key of ['__kvP', '__kvD']) {
+  for (const key of ['puffSpots', 'dustSpots']) {
     const L = G[key];
     if (!L) continue;
     for (const q of L) {
@@ -205,7 +205,7 @@ function stepParts(G, dt) {
 }
 function drawParts(G) {
   const P = particles(),
-    L = G.__kvP || [],
+    L = G.puffSpots || [],
     pos = P.g.attributes.position.array,
     cl = P.g.attributes.color.array,
     sz = P.g.attributes.size.array;
@@ -225,7 +225,7 @@ function drawParts(G) {
   }
   P.g.setDrawRange(0, n);
   P.g.attributes.position.needsUpdate = P.g.attributes.color.needsUpdate = P.g.attributes.size.needsUpdate = true;
-  const D = G.__kvD || [],
+  const D = G.dustSpots || [],
     p2 = P.g2.attributes.position.array,
     s2 = P.g2.attributes.size.array,
     a2 = P.g2.attributes.alpha.array;

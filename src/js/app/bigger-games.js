@@ -176,7 +176,6 @@ window.IslandGame = {
       const q = new URLSearchParams();
       q.set('cfg', JSON.stringify(cfg));
       q.set('root', window.models3dRoot || new URL('c3d/', location.href).href);
-      q.set('re', new URL('island/vendor/RoomEnvironment.js', location.href).href);
       const base = new URL('island/', location.href).href;
       h = h.replace(
         '<head>',

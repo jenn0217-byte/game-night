@@ -997,7 +997,7 @@ function build(el, T) {
   R.shadowMap.type = T.PCFSoftShadowMap;
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.1;
-  const scene = Object.assign(new T.Scene(), { __aw: 1 });
+  const scene = Object.assign(new T.Scene(), { skipUnready: true });
   scene.background = new T.Color('#10231b');
   scene.fog = new T.Fog('#10231b', 7, 16);
   const cam = new T.PerspectiveCamera(38, 16 / 9, 0.02, 40);
@@ -1348,7 +1348,7 @@ function loop(now) {
       lightUp(f.d);
       if (L.state && L.state.key === 'tvdarts') chalkUp(L.state);
       // close-up on the dart
-      if (window.CrowdReactions && CrowdReactions.on() && L.state && L.state.pub.phase === 'fly') {
+      if (window.CrowdReactions && L.state?.pub?.phase === 'fly') {
         const far = Math.hypot(f.b.x, f.b.y - BY) > 0.24,
           S9 = L.state.pub;
         camTo(
@@ -1638,12 +1638,12 @@ L.game('tvdarts', {
     }
     const h = el.querySelector('.dthud');
     if (!W) {
-      if (!el.__dtLoading) {
-        el.__dtLoading = 1;
+      if (!el.isLoading) {
+        el.isLoading = 1;
         paint(h, '<div class="dtload">Setting up the board…</div>');
         K.libs()
           .then(({ T }) => {
-            el.__dtLoading = 0;
+            el.isLoading = 0;
             if (!el.isConnected) return;
             build(el.querySelector('.dttv'), T);
             const S2 = L.state;
@@ -1654,7 +1654,7 @@ L.game('tvdarts', {
             }
           })
           .catch(e => {
-            el.__dtLoading = 0;
+            el.isLoading = 0;
             console.error(e);
             paint(h, '<div class="dtload">This TV could not draw 3D</div>');
           });
@@ -1663,9 +1663,9 @@ L.game('tvdarts', {
     }
     sync(S);
     paint(h, hud(S));
-    clearTimeout(el.__dtT);
+    clearTimeout(el.throwTimer);
     if (S.pub.phase === 'fly')
-      el.__dtT = setTimeout(() => {
+      el.throwTimer = setTimeout(() => {
         if (L.state && L.state.key === 'tvdarts' && W) paint(h, hud(L.state));
       }, 600);
   },
@@ -1741,8 +1741,8 @@ L.game('tvdarts', {
     if (p.phase === 'fly' && last && Date.now() - el.callShownAt < 620 - 15)
       return paint(el, `<div class="waitbox"><b>Dart away…</b><span>Watch the TV</span></div>`);
     if (mine && (p.phase === 'fly' || p.phase === 'tally')) {
-      if (last && el.__dtk !== last.k) {
-        el.__dtk = last.k;
+      if (last && el.throwSeen !== last.k) {
+        el.throwSeen = last.k;
         if (last.ring === 'bull' || last.ring === 'treble') L.buzz?.([40, 50, 40, 50, 120]);
       }
       const good =

@@ -3040,7 +3040,7 @@ function bank(c, sg, clip, n) {
   }
 }
 function mip(img, s) {
-  const key = '__m' + s;
+  const key = 'smaller' + s;
   if (img[key]) return img[key];
   const w = Math.max(1, Math.round(img.width / s)),
     h = Math.max(1, Math.round(img.height / s)),

@@ -2121,8 +2121,8 @@ function frame(el, S) {
 /* a goal is felt on the phones of the two it is about */
 function goalSaid(pad, p, me) {
   const g = p.last;
-  if (!g || pad.__n === g.n) return;
-  pad.__n = g.n;
+  if (!g || pad.goalsSeen === g.n) return;
+  pad.goalsSeen = g.n;
   if (g.by !== me && g.on !== me) return;
   const old = pad.querySelector('.say'),
     say = document.createElement('div'),
@@ -2146,15 +2146,15 @@ L.game('tvhockey', {
     const run = () => {
       const S2 = L.state;
       if (!S2 || S2.key !== 'tvhockey' || !el.isConnected) {
-        el.__raf = 0;
+        el.frameRequest = 0;
         return;
       }
-      el.__rt = performance.now();
+      el.ranAt = performance.now();
       if (S2.pub) frame(el, S2);
-      el.__raf = requestAnimationFrame(run);
+      el.frameRequest = requestAnimationFrame(run);
     };
-    if (el.__raf && performance.now() - el.__rt < 700) return;
-    cancelAnimationFrame(el.__raf);
+    if (el.frameRequest && performance.now() - el.ranAt < 700) return;
+    cancelAnimationFrame(el.frameRequest);
     run();
   },
   tvMsg(m) {
@@ -2208,9 +2208,9 @@ L.game('tvhockey', {
     );
     el.querySelector('.hyhd').drawnPage = head;
     const pad = el.querySelector('.hypad');
-    if (!pad || pad.__on) return;
-    pad.__on = 1;
-    pad.__n = p.last ? p.last.n : 0;
+    if (!pad || pad.hasListener) return;
+    pad.hasListener = 1;
+    pad.goalsSeen = p.last ? p.last.n : 0;
     let sent = 0,
       last = null,
       timer = null;

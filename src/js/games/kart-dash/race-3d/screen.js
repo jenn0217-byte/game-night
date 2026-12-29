@@ -19,9 +19,9 @@ const SCREEN = {
   beforeFrame({ G }) {
     if (!kartReady) V.prefetch();
     lastRaceFrame = performance.now();
-    if (!G || G.__kvGo) return false;
+    if (!G || G.hasStarted) return false;
     if (!(G.intro > 0 && turnCard(G))) {
-      G.__kvGo = 1;
+      G.hasStarted = 1;
       closeTurn();
       return false;
     }
@@ -32,7 +32,7 @@ const SCREEN = {
   },
   frameStarts({ G }) {
     waitingDrivers.shift()?.();
-    if (G?.__kvGo) window.race3dShownAt = performance.now();
+    if (G?.hasStarted) window.race3dShownAt = performance.now();
   },
   keepFast: drawLighterWhenSlow,
   // the card is up and the race is not ready behind it: draw nothing

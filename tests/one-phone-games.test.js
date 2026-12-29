@@ -37,7 +37,7 @@ async function playABit(page, taps) {
     await page.waitForTimeout(150);
   }
 }
-const ready = page => page.waitForFunction(() => window.__tv3d && window.__tv3d.st());
+const ready = page => page.waitForFunction(() => window.tvGame && window.tvGame.st());
 
 test('one-phone games', { concurrency: LANES }, async t => {
   const waiting = [...GAMES];
@@ -52,11 +52,11 @@ async function check(app, key) {
   const page = await app.game(key);
   await ready(page);
   await playABit(page, 10);
-  const over = await page.evaluate(() => !!window.__tv3d.st().over);
+  const over = await page.evaluate(() => !!window.tvGame.st().over);
   await page.goto('about:blank');
   await page.goto(app.gameUrl(key, true));
   await ready(page);
-  if (!over) assert.ok(await page.evaluate(() => window.__tv3d.kept), 'the game was lost in the refresh');
+  if (!over) assert.ok(await page.evaluate(() => window.tvGame.kept), 'the game was lost in the refresh');
   assert.deepEqual(page.problems, []);
   await page.context().close();
 }

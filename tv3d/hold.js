@@ -1,7 +1,7 @@
 /* (sports round 28): a real pause for the games that run on one phone. The game's own clock (Date.now, performance.now, timers, animation frames) stops while the app is in the background or the "Leave this game?" / "How to play" sheet is open, and goes on from the same moment. Fast games wait for a tap when you come back. Loaded before every other script. */
 (function () {
   'use strict';
-  if (window.__HOLD) return;
+  if (window.WaitingRoom) return;
   const Q = new URLSearchParams(window.TV3DQ || location.search);
   if (Q.get('hold') === '0') return;
   const KEY = Q.get('g') || (/tennis3d/.test(document.baseURI) ? 'tvtennis' : 'tvbowl');
@@ -187,7 +187,7 @@
     hold('card', true);
     card('Welcome back', 'Your game is just as you left it.');
   }
-  window.__HOLD = {
+  window.WaitingRoom = {
     hold,
     welcome,
     get on() {

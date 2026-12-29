@@ -479,7 +479,7 @@ G.clue = {
       }
       case 'clue-tap': {
         if (!myTurn || g.phase !== 'move') break;
-        const pv = t && t.__pv ? t : null;
+        const pv = t && t.isPreview ? t : null;
         if (!pv && performance.now() - KQ_PVAT < 450) break;
         if (performance.now() < KQ_BUSY - 300) {
           const lx = lastTap.x,

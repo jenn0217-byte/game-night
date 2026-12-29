@@ -144,7 +144,7 @@ class Splitter {
     const method = parent.type === 'Property' && parent.method;
     if (method && (fn.async || fn.generator)) return;
     const id = this.later.length,
-      call = `(${helper()}[${id}]||__lz(${id},${helper()}))`;
+      call = `(${helper()}[${id}]||loadLater(${id},${helper()}))`;
     const standIn = fn.type === 'ArrowFunctionExpression' ? this.arrow(fn, call) : this.plain(fn, call, method);
     this.edits.push({ start: fn.start, end: fn.end, text: standIn.stub });
     this.later.push(standIn.real);
@@ -250,7 +250,7 @@ async function sendGamesLater(page, waiting) {
   const tail =
     `<template id="gnlz"><script type="text/plain" id="gnlzs" data-b="${id}">${styles.full.join(BETWEEN)}</script>` +
     packs.map((text, i) => `<script type="text/plain" id="gnlz${i}">${text}</script>`).join('') +
-    `</template><style>${styles.laterFonts}</style><script>__lzend()</script>`;
+    `</template><style>${styles.laterFonts}</style><script>restArrived()</script>`;
   page = page.replace('<head>', () => `<head><script>${loader}</script><style>${styles.menuFonts}</style>`);
   const end = page.lastIndexOf('</body>');
   return page.slice(0, end) + tail + page.slice(end);

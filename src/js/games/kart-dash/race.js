@@ -1,6 +1,6 @@
 // the race itself: in 3D, or drawn flat on a phone without it
 function drawRace(c, S, t, { G, Z, VH, HY, dt, d, segs, N, FZ, FH, CZ, base, bp, py }) {
-  if (!(window.Kart3D && Kart3D.on && Kart3D.draw(c, S, __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH)))) {
+  if (!(window.Kart3D && Kart3D.on && Kart3D.draw(c, S, viewOptions(S, G, d, VW, VH, Z, t, dt, FZ, FH)))) {
     c.save();
     if (d.shake > 0) c.translate(Math.sin(t * 70) * d.shake * 10, Math.cos(t * 57) * d.shake * 6);
     {
@@ -456,7 +456,7 @@ function drawRace(c, S, t, { G, Z, VH, HY, dt, d, segs, N, FZ, FH, CZ, base, bp,
     c.restore();
   } else {
     try {
-      __kvPost(c, S, G, d, VW, VH, t, dt);
+      finishPicture(c, S, G, d, VW, VH, t, dt);
     } catch (e) {
       console.warn('kv3 post', e);
     }
@@ -468,8 +468,8 @@ function raceButtons(c, t, { G, Z, d, N, hudWidth, hudHeight }) {
     const bs = 88,
       bx = 18,
       by = 84,
-      __ie = !d.item && !(d.roul > 0) && !!(window.kartMode && kartMode());
-    if (__ie) {
+      itemsEmpty = !d.item && !(d.roul > 0) && !!(window.kartMode && kartMode());
+    if (itemsEmpty) {
       /* empty: the ITEM button shows it */
     } else if (window.kartWordsHidden && kartWordsHidden()) {
       const cx = bx + bs / 2,
@@ -1440,7 +1440,7 @@ arcDefine('kart', {
     const G = S.G;
     if (!G) return;
     try {
-      this.__d(c, S, t);
+      this.drawFlat(c, S, t);
     } finally {
       if (G.intro > 0 && window.Kart3D && Kart3D.on) {
         attempt(() => KT.tick());
@@ -1456,7 +1456,7 @@ arcDefine('kart', {
       attempt(() => KartExtras.draw(c, S, VW, FONT));
     }
   },
-  __d(c, S, t) {
+  drawFlat(c, S, t) {
     const G = S.G;
     {
       const hd = document.getElementById('archud');

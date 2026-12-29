@@ -971,7 +971,9 @@ function colAt(x, z, h, slope) {
   if (d > 0.88) c = shade(0xf3e2b3).clone();
   if (d <= 0.88) {
     const n = gnoise(x, z);
-    c = shade(0x47953f).clone().lerp(shade(0x7dc257), Math.min(1, Math.max(0, n)));
+    c = shade(0x47953f)
+      .clone()
+      .lerp(shade(0x7dc257), Math.min(1, Math.max(0, n)));
     {
       const n2 = 0.5 + 0.5 * Math.sin(x * 2.3 + Math.sin(z * 1.9) * 1.6) * Math.sin(z * 2.1 - x * 0.7),
         hs = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453,
@@ -993,11 +995,15 @@ function colAt(x, z, h, slope) {
   if (slope > 0.5 && slope <= 0.9 && h > -0.1 && d < 0.88) c.lerp(shade(0x3a7f36), sst(0.5, 0.9, slope) * 0.75); // isl-r5t dark grass lip at the top of each drop
   if (slope > 0.9) {
     const b = 0.5 + 0.5 * Math.sin(h * 13 + Math.sin(x * 1.7 + z) * 1.2);
-    c = shade(0xc29a70).clone()
+    c = shade(0xc29a70)
+      .clone()
       .lerp(shade(0x86664c), b > 0.62 ? 0.85 : b > 0.3 ? 0.35 : 0)
       .lerp(shade(0xe0c49a), b > 0.9 ? 0.5 : 0);
   } /* isl-r5t crisp rock layers: three clear bands instead of a brown blur */ /* layered cliff rock */
-  if (d > 1.0) c = shade(0xe9d39b).clone().lerp(shade(0x2f9fbc), sst(1.04, 1.3, d));
+  if (d > 1.0)
+    c = shade(0xe9d39b)
+      .clone()
+      .lerp(shade(0x2f9fbc), sst(1.04, 1.3, d));
   return c;
 }
 

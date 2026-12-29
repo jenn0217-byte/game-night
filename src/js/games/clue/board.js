@@ -134,7 +134,7 @@ function plainClueFit() {
   const bot = !!(mid.parentElement && mid.parentElement.querySelector(':scope>.gp-bot')),
     F = kqFitCalc(r.width, r.height - (bot ? 0 : 96)),
     sy = Math.abs(F.sy - KQ_SY) <= 0.03 ? KQ_SY : F.sy;
-  mid.__kqf = F.m;
+  mid.boardFit = F.m;
   {
     const ms = mid.style,
       jc = F.m === 'g' ? 'flex-start' : '',
@@ -179,15 +179,15 @@ function kqFitNeed(sc) {
   return (
     Math.abs(Math.floor(W * F.k) - parseFloat(bw.style.width || 0)) > 1.5 ||
     Math.abs(Math.floor(HH * F.k * sy) - parseFloat(bw.style.height || 0)) > 1.5 ||
-    mid.__kqf !== F.m
+    mid.boardFit !== F.m
   );
 }
 function kqFitKeep(sc) {
   const mid = sc.querySelector(':scope>.gp-mid'),
     bw = mid && mid.querySelector(':scope>.cbw');
-  if (!bw || !bw.style.width || !bw.style.height || !mid.__kqf) return false;
+  if (!bw || !bw.style.width || !bw.style.height || !mid.boardFit) return false;
   const ms = mid.style,
-    f = mid.__kqf;
+    f = mid.boardFit;
   return (
     ms.paddingBottom === (f === 'u' ? '52px' : '') &&
     ms.paddingLeft === (f === 'g' ? '4px' : '') &&
@@ -384,13 +384,13 @@ function kqLocked(t, msg) {
 }
 /* one exit for every sheet close */
 function kqSheetOut(sh, from, fin) {
-  if (!sh || sh.__out) {
+  if (!sh || sh.isLeaving) {
     return;
   }
-  sh.__out = 1;
+  sh.isLeaving = 1;
   const done = () => {
-    if (sh.__done) return;
-    sh.__done = 1;
+    if (sh.isDone) return;
+    sh.isDone = 1;
     sh.remove(); /* the page drawn next must not reuse the one that just slid away */
     fin();
   };
@@ -420,10 +420,10 @@ G.clue.act = function (a, t, g) {
     if (g && g.type === 'clue') {
       if (a === 'clue-cardsx' || a === 'clue-helpx' || a === 'clue-casex') {
         const sh = kqOpenSheet();
-        if (sh && !(t && t.__kqfin)) {
+        if (sh && !(t && t.isFinish)) {
           kqSheetOut(sh, 0, () => {
             const c = cur();
-            if (c && c.id === g.id) G.clue.act(a, { __kqfin: 1, dataset: {} }, c);
+            if (c && c.id === g.id) G.clue.act(a, { isFinish: 1, dataset: {} }, c);
           });
           return;
         }
@@ -494,7 +494,7 @@ G.clue.act = function (a, t, g) {
       const g = cur();
       if (!g || g.type !== 'clue') return;
       const sh = kqOpenSheet();
-      if (!sh || sh.__out) return;
+      if (!sh || sh.isLeaving) return;
       const t = e.target;
       if (t && t.closest && t.closest('.gp-sheet') === sh) {
         if (t.closest('button,a,input,[data-act]')) return;
@@ -539,7 +539,7 @@ G.clue.act = function (a, t, g) {
             s.sh.style.transform = '';
             kqSheetOut(s.sh, s.dy, () => {
               const c = cur();
-              if (c && g && c.id === g.id) G.clue.act(kqCloseAct(s.sh), { __kqfin: 1, dataset: {} }, c);
+              if (c && g && c.id === g.id) G.clue.act(kqCloseAct(s.sh), { isFinish: 1, dataset: {} }, c);
             });
           } else {
             s.sh.style.transform = '';
@@ -562,7 +562,7 @@ G.clue.act = function (a, t, g) {
       ey = e.clientY;
       kqSheetOut(o.sh, 0, () => {
         const c = cur();
-        if (c && c.id === g.id) G.clue.act(kqCloseAct(o.sh), { __kqfin: 1, dataset: {} }, c);
+        if (c && c.id === g.id) G.clue.act(kqCloseAct(o.sh), { isFinish: 1, dataset: {} }, c);
       });
     } catch (e) {
       report(e);
@@ -846,8 +846,8 @@ const kqSoft = n =>
           const more = hp.scrollHeight > hp.clientHeight + 2 && hp.scrollTop + hp.clientHeight < hp.scrollHeight - 6;
           hp.classList.toggle('kqmore', more);
         };
-        if (!hp.__cue) {
-          hp.__cue = 1;
+        if (!hp.cueGiven) {
+          hp.cueGiven = 1;
           hp.addEventListener('scroll', cue, { passive: true });
         }
         cue();

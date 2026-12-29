@@ -41,8 +41,8 @@ window.GNCH = CH;
 VB.face = () => {
   try {
     const c = window.chars || (window.chars = {});
-    c.__vb = VB.look();
-    return CH.mini('__vb', 'happy');
+    c.isBot = VB.look();
+    return CH.mini('isBot', 'happy');
   } catch (_) {
     return '';
   }
@@ -495,7 +495,7 @@ VB.sync = function () {
       now = (window.chars || {})[s];
     if (VB.real && VB.real.seat === s) {
       // the player's real name or character arrived while the computer has their seat: that is the one to give back
-      if (now && !now.__vb) VB.real.char = now;
+      if (now && !now.isBot) VB.real.char = now;
       if (names[s] !== VB.NAME) VB.real.name = names[s];
     } else {
       VB.unsync();
@@ -507,7 +507,7 @@ VB.sync = function () {
     if (L) {
       const c = window.chars || (window.chars = {});
       const keep = VB.real.char && VB.real.char.gcol != null ? { gcol: VB.real.char.gcol } : {};
-      if (!c[s] || !c[s].__vb || c[s].__vbid !== g.id) c[s] = { ...L, ...keep, __vb: 1, __vbid: g.id };
+      if (!c[s] || !c[s].isBot || c[s].botGame !== g.id) c[s] = { ...L, ...keep, isBot: 1, botGame: g.id };
     }
     document.body.classList.add('vbon');
   } else VB.unsync();
@@ -521,7 +521,7 @@ VB.unsync = function () {
     else n[R.seat] = R.name;
     names = n;
     const c = window.chars || {};
-    if (c[R.seat] && c[R.seat].__vb) {
+    if (c[R.seat] && c[R.seat].isBot) {
       if (R.char) c[R.seat] = R.char;
       else delete c[R.seat];
     }

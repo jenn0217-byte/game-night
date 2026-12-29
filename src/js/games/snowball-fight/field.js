@@ -580,17 +580,17 @@ function sfSnd(k) {
   attempt(() => {
     const A = window.gameAudio || (window.gameAudio = new (window.AudioContext || window.webkitAudioContext)()),
       t = A.currentTime;
-    if (!A.__nz) {
+    if (!A.noiseSound) {
       const b = A.createBuffer(1, A.sampleRate * 0.5, A.sampleRate),
         d = b.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      A.__nz = b;
+      A.noiseSound = b;
     }
     const noise = (dur, type, f0, f1, vol, q) => {
       const s = A.createBufferSource(),
         f = A.createBiquadFilter(),
         g = A.createGain();
-      s.buffer = A.__nz;
+      s.buffer = A.noiseSound;
       f.type = type;
       f.Q.value = q || 1;
       f.frequency.setValueAtTime(f0, t);

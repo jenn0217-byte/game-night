@@ -70,12 +70,12 @@
   const TT = () => (window.TvLink && TvLink._T) || {};
   function title(k) {
     try {
-      return (__G()[k] || {}).title || k;
+      return (titlesByGame()[k] || {}).title || k;
     } catch (_) {
       return k;
     }
   }
-  function __G() {
+  function titlesByGame() {
     return G;
   }
   /* 1) phone start sheet: "<Game> on the TV" */
@@ -143,7 +143,7 @@
       IslandGame.open();
       return;
     }
-    if (pk && __G()[pk]) {
+    if (pk && titlesByGame()[pk]) {
       const e = document.createElement('button');
       e.dataset.act = 'new';
       e.dataset.k = pk;

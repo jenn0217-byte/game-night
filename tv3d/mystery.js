@@ -222,8 +222,8 @@
             .join('')}</div></div></div>`,
       );
       const k = p.gid + ':' + p.log.length + p.step + p.phase;
-      if (el.__k !== k) {
-        el.__k = k;
+      if (el.drawnKey !== k) {
+        el.drawnKey = k;
         if (p.step === 'seen') L.sfx(p.shown && p.shown.from ? 'pop' : 'drum');
         if (p.step === 'move') L.sfx('drum');
         if (over) L.sfx(p.acc.ok ? 'win' : 'buzz');

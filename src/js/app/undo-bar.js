@@ -62,8 +62,8 @@
   /* takes the bar away (Undo, or after 5 s) with el.remove: in the list the slot eases shut instead, so rows do not jump */
   const rmP = Element.prototype.remove;
   function closeSlot(el) {
-    if (el.__cl) return;
-    el.__cl = 1;
+    if (el.isClosed) return;
+    el.isClosed = 1;
     if (held === el) held = null;
     try {
       if (LESS_MOTION || !el.animate || !el.isConnected) {
@@ -114,7 +114,7 @@
     attempt(() => {
       const el = held;
       if (el) {
-        if (el.__cl || !A || performance.now() - A.t > 5600) held = null;
+        if (el.isClosed || !A || performance.now() - A.t > 5600) held = null;
         else if (!el.isConnected && !place(el)) held = null;
       }
     });

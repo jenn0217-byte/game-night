@@ -126,7 +126,7 @@ function plainKqLite() {
     !M ||
     !M.begin ||
     !v ||
-    v.__mg !== g.id ||
+    v.waitGame !== g.id ||
     ui.modal ||
     v.querySelector('.kq-roll,.gp-hint')
   ) {

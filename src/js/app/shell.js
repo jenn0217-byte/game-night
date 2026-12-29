@@ -119,7 +119,7 @@ const syncHomeState = (() => {
     }
     return x;
   });
-  Promise.resolve(window.__lzok).then(() => {
+  Promise.resolve(window.restIsReady).then(() => {
     allHere = true;
     if (want) render();
   });

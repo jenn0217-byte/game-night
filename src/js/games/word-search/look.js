@@ -309,13 +309,13 @@
       if (el) el.remove();
       return;
     }
-    if (el && el.__i === i && el.parentNode === p) return;
+    if (el && el.letterAt === i && el.parentNode === p) return;
     if (el) el.remove();
     el = document.createElement('div');
     el.id = 'wsg-rays';
     el.className = 'wsg-rays gnkeep';
     el.setAttribute('aria-hidden', 'true');
-    el.__i = i;
+    el.letterAt = i;
     const r0 = Math.floor(i / n),
       c0 = i % n;
     let h = '';

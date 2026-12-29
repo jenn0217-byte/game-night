@@ -41,7 +41,7 @@ function makeCard() {
     el.addEventListener(kind, event => event.stopPropagation(), { passive: true });
   el.querySelector('button').addEventListener('click', event => {
     CARD.tapped = true;
-    if (CARD.race) CARD.race.__kvAck = 1;
+    if (CARD.race) CARD.race.cardTapped = 1;
     event.target.textContent = 'Loading…';
   });
   document.body.append(el);
@@ -94,7 +94,7 @@ function turnCard(G) {
   if (!CARD) makeCard();
   CARD.seen = performance.now();
   CARD.race = G;
-  if (G.__kvAck) CARD.tapped = true;
+  if (G.cardTapped) CARD.tapped = true;
   if (!CARD.hasFace && V.ok && G3) attempt(() => showMyFace());
   const waited = (performance.now() - CARD.since) / 1000,
     busy = stillLoading(),

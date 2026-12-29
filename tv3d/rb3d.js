@@ -69,7 +69,7 @@ async function build() {
   const G = await window.GamePlayers3d.load();
   if (!G) throw new Error('no 3D');
   const T = G.T;
-  const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
+  const { RoomEnvironment } = await import('../c3d/vendor/clue3d/RoomEnvironment.js');
   const cv = document.createElement('canvas');
   cv.className = 'rb3dcv';
   cv.width = 1920;
@@ -88,7 +88,7 @@ async function build() {
   R.toneMappingExposure = 1;
   R.shadowMap.enabled = true;
   R.shadowMap.type = T.PCFSoftShadowMap;
-  const sc = Object.assign(new T.Scene(), { __aw: 1 });
+  const sc = Object.assign(new T.Scene(), { skipUnready: true });
   const pm = new T.PMREMGenerator(R);
   sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   sc.environmentIntensity = 0.5;
@@ -1000,8 +1000,8 @@ function botSwap(w, items, n, h) {
     // bots can do their own win move too
     if (r && r.p && r.p.mixer) {
       r.p.mixer.timeScale = mv ? 1.8 : 1;
-      if (!r.__ofs) {
-        r.__ofs = 1;
+      if (!r.hasOwnFrame) {
+        r.hasOwnFrame = 1;
         attempt(() => r.p.mixer.update(Math.random() * 3));
       }
     }
@@ -1926,8 +1926,8 @@ function winRibbon(host, on, title, sub, col) {
     host.appendChild(r);
   }
   const k = title + '|' + (sub || '') + '|' + (col || '');
-  if (r.__k !== k) {
-    r.__k = k;
+  if (r.drawnKey !== k) {
+    r.drawnKey = k;
     const e = s =>
       String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     r.innerHTML = `<div class="rb"><i>★</i>${col ? `<span class="dot" style="background:${e(col)}"></span>` : ''}${e(title)}<i>★</i></div>${sub ? `<small>${e(sub)}</small>` : ''}`;
@@ -3177,7 +3177,7 @@ function hud(host, S, info, now) {
     '.dn',
     pl ? `${qn[Math.min(3, S.down - 1)]} &amp; ${S.fd <= 10 ? 'Goal' : Math.max(1, Math.round(S.los - S.fd))}` : '',
   ).style.display = pl ? '' : 'none';
-  const msgs = (S.__msgs || []).slice();
+  const msgs = (S.fieldMessages || []).slice();
   if (info.ban && performance.now() - info.ban.t < 1400) msgs.push({ k: 'box', s: info.ban.txt, col: '#FFE14A' });
   const bd = msgs.find(m => m.k === 'band'),
     dl = msgs.find(m => m.k === 'dlg'),

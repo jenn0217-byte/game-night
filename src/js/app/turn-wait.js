@@ -253,10 +253,10 @@ const RunningAnimations = {
         t = A.length ? Math.min(...A.map(a => +a.currentTime || 0)) : 1e6;
       m.set(this.k(e), t);
     }
-    return { m, was, g: v.__mg };
+    return { m, was, g: v.waitGame };
   },
   keep(v, o) {
-    if (!o || route.screen !== 'game' || v.__mg !== o.g) return;
+    if (!o || route.screen !== 'game' || v.waitGame !== o.g) return;
     for (const e of v.querySelectorAll(this.q)) {
       if (o.was.has(e)) continue;
       const t = o.m.get(this.k(e));
@@ -296,7 +296,7 @@ function plainRender() {
     document.body.classList.remove('ingame');
     document.documentElement.classList.remove('ingame');
     cvDestroy();
-    v.__mg = null;
+    v.waitGame = null;
     v.innerHTML = viewSettings();
   } else if (route.screen === 'chars' && me) {
     document.body.classList.remove('ingame');
@@ -314,7 +314,7 @@ function plainRender() {
         M = T.morph && window.morphInto && window.morphInto.begin ? window.morphInto : null;
       if (!M) v.innerHTML = T.view(g);
       else {
-        const can = v.__mg === g.id,
+        const can = v.waitGame === g.id,
           pp = t => {
             layoutGame(g, t);
             if (T.mprep) T.mprep(t, v);
@@ -345,7 +345,7 @@ function plainRender() {
         if (!ok) v.innerHTML = h;
         M.end(true);
       }
-      v.__mg = g.id;
+      v.waitGame = g.id;
     }
     layoutGame(g);
     rulesAuto(g);
@@ -360,7 +360,7 @@ function plainRender() {
     document.documentElement.classList.remove('ingame');
     cvDestroy();
     if (route.screen !== 'game' || g) route = { screen: 'home', id: null };
-    v.__mg = null;
+    v.waitGame = null;
     v.innerHTML = viewHome();
   }
   if (fid) {

@@ -2457,7 +2457,7 @@ function aimFrame(S) {
     can = p.phase === 'aim' && !pv.locked && !p.out[me],
     B = el.querySelector('.sxb'),
     own = f === me;
-  if (!SX.dr || B.__dk !== SX.dr) {
+  if (!SX.dr || B.drawnDrag !== SX.dr) {
     const D = SX.dr;
     let fl = own ? pv.fleet || [] : p.fleetEnd ? p.fleetEnd[f] : null,
       fx = '';
@@ -2473,7 +2473,7 @@ function aimFrame(S) {
       fx,
     });
     sxPaint('.sxb', h);
-    B.__dk = D;
+    B.drawnDrag = D;
     if (D) sxDrag();
   }
   B.classList.toggle('sxmine', own);
@@ -2609,18 +2609,18 @@ L.game('tvsea', {
         (k.t != null ? Math.floor((k.t - k.cur * S2.pub.shotMs) / (S2.pub.shotMs * 0.5)) : '') +
         ':' +
         (S2.pub.dl ? Math.ceil((S2.pub.dl - L.now()) / 1000) : '');
-      if (el.__sig === sig) return true;
+      if (el.drawnKey === sig) return true;
       const coveredSea = SX.el && SX.el.isConnected && !S2.pub.over && el.firstChild;
       if (coveredSea) return true;
-      el.__sig = sig;
+      el.drawnKey = sig;
       paint(el, tvHTML(S2));
       if (S2.pub.phase === 'reveal') SeaShots.start();
       return true;
     };
     draw();
-    clearInterval(el.__seT);
-    el.__seT = setInterval(() => {
-      if (!draw()) clearInterval(el.__seT);
+    clearInterval(el.readyTimer);
+    el.readyTimer = setInterval(() => {
+      if (!draw()) clearInterval(el.readyTimer);
     }, 120);
   },
   ph(el, S) {
@@ -2673,8 +2673,8 @@ L.game('tvsea', {
         `<div class="sewait">${L.fig(me, 'sad')}<b>Your fleet sank</b><span>Watch the TV to see who wins.</span></div>${mine}`,
       );
     if (p.phase === 'aim' && !pv.locked) {
-      let tab = el.__seTab;
-      if (!rivals.includes(tab)) tab = el.__seTab = rivals[0];
+      let tab = el.openTab;
+      if (!rivals.includes(tab)) tab = el.openTab = rivals[0];
       const picks = pv.picks || [],
         left = p.spv - picks.length;
       return paint(
@@ -2711,7 +2711,7 @@ L.game('tvsea', {
     if (a === 'se-tab') {
       const el = document.getElementById('gm');
       if (el) {
-        el.__seTab = d.t;
+        el.openTab = d.t;
         el.drawnPage = null;
         GameViews.tvsea.ph(el, L.state);
       }

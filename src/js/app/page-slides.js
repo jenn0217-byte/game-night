@@ -408,22 +408,23 @@
     try {
       if (PRE.building) {
         m.innerHTML = html;
-        m.__preH = html;
+        m.previewHtml = html;
         return true;
       }
-      const hit = m.__preH === html && m.classList.contains('gnprem') && !!m.firstChild && !m.querySelector('.gnpre0');
+      const hit =
+        m.previewHtml === html && m.classList.contains('gnprem') && !!m.firstChild && !m.querySelector('.gnpre0');
       m.removeAttribute('aria-hidden');
-      m.__preH = null;
+      m.previewHtml = null;
       if (!hit) {
         m.classList.remove('gnprem');
         return false;
       }
       /* the tap's own frame carries the tap (hit test, pressed look, the click); the sheet starts in the next one */
       PRE.hits++;
-      m.__preShow = 1;
+      m.previewShown = 1;
       const go = () => {
-        if (!m.__preShow) return;
-        m.__preShow = 0;
+        if (!m.previewShown) return;
+        m.previewShown = 0;
         m.classList.remove('gnprem');
       };
       requestAnimationFrame(go);
@@ -436,10 +437,10 @@
   let preT = 0;
   PRE.closed = function (m) {
     attempt(() => {
-      m.__preShow = 0;
+      m.previewShown = 0;
       m.classList.remove('gnprem');
       m.removeAttribute('aria-hidden');
-      m.__preH = null;
+      m.previewHtml = null;
     });
     clearTimeout(preT);
     preT = setTimeout(preTry, 500);
@@ -488,7 +489,7 @@
       preT = setTimeout(preTry, 1500);
       return;
     }
-    if (m.classList.contains('gnprem') && m.__preKind === kind) return;
+    if (m.classList.contains('gnprem') && m.previewKind === kind) return;
     if (!preQuiet()) {
       preT = setTimeout(preTry, 350);
       return;
@@ -509,12 +510,12 @@
     m.hidden = true;
     if (!ok || !m.firstChild) {
       m.innerHTML = '';
-      m.__preH = null;
+      m.previewHtml = null;
       return;
     }
     m.classList.add('gnprem');
     m.setAttribute('aria-hidden', 'true');
-    m.__preKind = kind;
+    m.previewKind = kind;
     PRE.n++;
     const sh = m.querySelector('.sheet'),
       parts = [];
@@ -531,7 +532,7 @@
     }
     const t0 = touchT,
       step = () => {
-        if (!m.classList.contains('gnprem') || m.__preKind !== kind) return;
+        if (!m.classList.contains('gnprem') || m.previewKind !== kind) return;
         if (touchT !== t0 || ui.modal) {
           // interrupted: finish at once so the sheet is whole if it is the one being opened
           for (const c of parts) c.classList.remove('gnpre0');
@@ -554,10 +555,10 @@
     const m = document.getElementById('modal');
     /* another writer opened #modal (a sheet that sets its own markup): never leave the prebuilt state on it */
     new MutationObserver(() => {
-      if (!m.hidden && !m.__preShow && m.classList.contains('gnprem')) {
+      if (!m.hidden && !m.previewShown && m.classList.contains('gnprem')) {
         m.classList.remove('gnprem');
         m.removeAttribute('aria-hidden');
-        m.__preH = null;
+        m.previewHtml = null;
         m.querySelectorAll('.gnpre0').forEach(c => c.classList.remove('gnpre0'));
       }
     }).observe(m, { attributes: true, attributeFilter: ['hidden'] });

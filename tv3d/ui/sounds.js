@@ -254,12 +254,12 @@
     while (e && !e.gameView && i++ < 6) e = e.parentElement;
     const A = e && e.gameView && e.gameView.anim;
     if (!A || !A.sim) return;
-    if ((A.sim.rims || 0) > (A.__r || 0)) {
-      A.__r = A.sim.rims;
+    if ((A.sim.rims || 0) > (A.rimsHeard || 0)) {
+      A.rimsHeard = A.sim.rims;
       say('tok', 0, 0.8);
     }
-    if (A.sim.done && !A.__d) {
-      A.__d = 1;
+    if (A.sim.done && !A.endHeard) {
+      A.endHeard = 1;
       if (A.sim.made >= 0) {
         say('plop', 0, 1);
         say('coin', 240, 0.9, A.L && A.L.by);

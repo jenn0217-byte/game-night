@@ -38,8 +38,8 @@
   const CK = { s: [] };
   function listenToClock() {
     const ws = L.ws;
-    if (!ws || ws.__tmk) return;
-    ws.__tmk = 1;
+    if (!ws || ws.keepsTime) return;
+    ws.keepsTime = 1;
     ws.addEventListener('message', e => {
       if (typeof e.data !== 'string' || e.data.indexOf('pong') < 0) return;
       let m;
@@ -67,8 +67,8 @@
     return { off: r.reduce((a, x) => a + x.off, 0) / r.length, rtt: r[0].rtt, n: CK.s.length };
   }
   (function () {
-    if (L.__tmkOff) return;
-    L.__tmkOff = 1;
+    if (L.timeKeepingOff) return;
+    L.timeKeepingOff = 1;
     let raw = L.off || 0;
     attempt(() =>
       Object.defineProperty(L, 'off', {

@@ -838,9 +838,9 @@
     const [a, b] = p.P;
     // every tap redraws the table: the NO stamp slammed down again each time and the tiles jumped flat. Now the stamp lands once and each tile falls once
     const now = performance.now(),
-      dt = (el.__dt = (el.__gid === p.gid && el.__dt) || {}),
-      first = el.__gid !== p.gid;
-    el.__gid = p.gid;
+      dt = (el.cardsDown = (el.drawnGame === p.gid && el.cardsDown) || {}),
+      first = el.drawnGame !== p.gid;
+    el.drawnGame = p.gid;
     let fell = 0;
     const board = (s, side) => {
       const dn = new Set((p.downAt || {})[s] || []),
@@ -863,14 +863,14 @@
       const sec = p.secrets || {},
         w = p.over && p.over.winner;
       const gs = p.guess;
-      if (el.__end !== p.gid) {
-        el.__end = p.gid;
-        el.__endT = now;
+      if (el.endShownFor !== p.gid) {
+        el.endShownFor = p.gid;
+        el.endShownAt = now;
       }
       const card = (s, side, i) => {
         const oops = (p.slips || []).filter(x => x.by === s),
           c = p.cast[sec[s]];
-        return `<div class="gwend ${side}" style="--pc:${playerColor(S, s)};--fd:${Math.round(i * 500 + 250 - (now - el.__endT)) / 1000}s"><div><img src="${img(c)}" alt=""><i>?</i></div><b>${nmC(c)}</b><small>${playerName(S, s)}’s person</small>${oops.length ? `<u>Oops, ${playerName(S, s)} said ${oops[0].a ? 'Yes' : 'No'} to “${esc(QS[oops[0].q])}”${oops.length > 1 ? ` and ${oops.length - 1} more` : ''}</u>` : ''}</div>`;
+        return `<div class="gwend ${side}" style="--pc:${playerColor(S, s)};--fd:${Math.round(i * 500 + 250 - (now - el.endShownAt)) / 1000}s"><div><img src="${img(c)}" alt=""><i>?</i></div><b>${nmC(c)}</b><small>${playerName(S, s)}’s person</small>${oops.length ? `<u>Oops, ${playerName(S, s)} said ${oops[0].a ? 'Yes' : 'No'} to “${esc(QS[oops[0].q])}”${oops.length > 1 ? ` and ${oops.length - 1} more` : ''}</u>` : ''}</div>`;
       };
       return fit(
         el,
@@ -895,7 +895,7 @@
       q = box(
         op(p.last.by),
         `${playerName(S, p.last.by)} asked “${qL(p.last)}”`,
-        `${playerName(S, op(p.last.by))} says<span class="ans ${p.last.a ? 'y' : 'n'}"${now - (el.__ak !== 'a' + p.k ? now : el.__akT || 0) < 510 ? '' : ' style="animation:none"'}>${p.last.a ? 'Yes' : 'No'}</span>`,
+        `${playerName(S, op(p.last.by))} says<span class="ans ${p.last.a ? 'y' : 'n'}"${now - (el.answerShown !== 'a' + p.k ? now : el.answerShownAt || 0) < 510 ? '' : ' style="animation:none"'}>${p.last.a ? 'Yes' : 'No'}</span>`,
         `${playerName(S, p.turn)}’s turn to ask or guess`,
       );
     else
@@ -906,17 +906,17 @@
         'Ask on your phone',
       );
     const ak = p.last ? 'a' + p.k : 0;
-    if (el.__ak !== ak) el.__akT = now;
-    const akE = now - (el.__akT || 0),
+    if (el.answerShown !== ak) el.answerShownAt = now;
+    const akE = now - (el.answerShownAt || 0),
       stamp = p.pend
         ? '<div class="gwstamp q">?</div>'
         : p.last
           ? `<div class="gwstamp ${p.last.a ? 'y' : 'n'}${akE < 560 ? ` new" style="animation-delay:-${Math.round(akE)}ms` : ''}" data-k="${ak}">${p.last.a ? 'Yes' : 'No'}</div>`
           : '';
-    if (el.__ak !== undefined && ak && el.__ak !== ak) {
+    if (el.answerShown !== undefined && ak && el.answerShown !== ak) {
       attempt(() => L.sfx(p.last.a ? 'right' : 'wrong'));
     }
-    el.__ak = ak;
+    el.answerShown = ak;
     const H = (p.asked || [])
       .filter(x => x.a != null)
       .slice(-5)

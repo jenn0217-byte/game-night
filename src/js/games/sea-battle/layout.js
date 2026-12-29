@@ -514,11 +514,11 @@ function sbFlipRun(Q) {
     if ((a === 'battle-helpx' || a === 'battle-gearx') && !LESS_MOTION) {
       const sh = document.querySelector('#view .sb-helpsh'),
         dm = document.querySelector('#view .sb-dim');
-      if (sh && !sh.__out) {
-        sh.__out = 1;
+      if (sh && !sh.isLeaving) {
+        sh.isLeaving = 1;
         if (a === 'battle-gearx') sbSfx('done');
         attempt(() => {
-          const y = sh.__dy || 0;
+          const y = sh.movedUp || 0;
           sh.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(105%)' }], {
             duration: 190,
             easing: 'cubic-bezier(.4,0,1,1)',
@@ -621,7 +621,7 @@ function sbFlipRun(Q) {
       if (!sw || e.pointerId !== sw.id) return;
       sw.dy = Math.max(0, e.clientY - sw.y);
       sw.sh.style.transform = `translateY(${sw.dy}px)`;
-      sw.sh.__dy = sw.dy;
+      sw.sh.movedUp = sw.dy;
     },
     { passive: true },
   );
@@ -637,7 +637,7 @@ function sbFlipRun(Q) {
     } else {
       const y = s.dy;
       s.sh.style.transform = '';
-      s.sh.__dy = 0;
+      s.sh.movedUp = 0;
       attempt(() =>
         s.sh.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(0)' }], {
           duration: 180,

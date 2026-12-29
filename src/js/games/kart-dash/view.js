@@ -96,7 +96,7 @@ window.KartArt = (() => {
     const cv = e.target,
       A = window.arcadeState && window.arcadeState();
     if (!cv || cv.id !== 'arccv' || !A || A.key !== 'kart' || !A.S || !A.S.G) return null;
-    if (cv.__rot && window.kartPointer) {
+    if (cv.turnedBy && window.kartPointer) {
       const q = kartPointer(e, cv);
       return [q[0] * (K.VW || 540), q[1] * (K.VH || 960)];
     }

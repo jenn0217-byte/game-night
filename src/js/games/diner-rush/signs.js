@@ -352,13 +352,13 @@ D.tapWithRipple = function (S, p0) {
   return D.tapFloor(S, p0);
 };
 
-const __plW = new Map();
+const plateWidths = new Map();
 const plaque = (c, s, x, y) => {
   c.font = dnF(2.75, 900);
-  let w = __plW.get(s);
+  let w = plateWidths.get(s);
   if (w === undefined) {
     w = c.measureText(s).width + 3;
-    __plW.set(s, w);
+    plateWidths.set(s, w);
   }
   c.fillStyle = 'rgba(255,255,255,.96)';
   c.strokeStyle = HUDT.ink;

@@ -203,7 +203,7 @@ function disposeWorld() {
     if (o.material) {
       const ms = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of ms) {
-        if (m.map && !m.map.__keep) m.map.dispose();
+        if (m.map && !m.map.isShared) m.map.dispose();
         m.dispose();
       }
     }
@@ -329,8 +329,8 @@ function kerbs({ TR, root, N, segs, wW, cap, wallH, wcol }) {
 // up to 2 extra ramps on long straights and a boost pad inside the 2 tightest turns
 function moreJumps(G, N, segs) {
   // more jumps: up to 2 extra ramps on long straights (the race itself jumps on them too), and a boost pad on the inside line of the 2 tightest turns
-  if (!G.__kvJ) {
-    G.__kvJ = 1;
+  if (!G.hasJoined) {
+    G.hasJoined = 1;
     const has = i => {
       for (let k = -70; k <= 70; k++) {
         const q = segs[(i + k + N) % N];

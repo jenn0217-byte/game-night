@@ -339,8 +339,8 @@ const RIVALS = [
 ];
 const PLI = {};
 function placeImg(pl) {
-  const __pk = pl + (window.kartWordsHidden && kartWordsHidden() ? 'q' : '');
-  if (PLI[__pk]) return PLI[__pk];
+  const plateKey = pl + (window.kartWordsHidden && kartWordsHidden() ? 'q' : '');
+  if (PLI[plateKey]) return PLI[plateKey];
   const cv = document.createElement('canvas'),
     c = cv.getContext('2d');
   c.font = `900 128px ${FONT}`;
@@ -389,7 +389,7 @@ function placeImg(pl) {
   c.font = `900 54px ${FONT}`;
   c.strokeText(suf, w1 + 2, 0);
   c.fillText(suf, w1 + 2, 0);
-  return (PLI[__pk] = { cv, w, h });
+  return (PLI[plateKey] = { cv, w, h });
 }
 
 const KV = p => {

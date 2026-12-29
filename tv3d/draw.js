@@ -2054,8 +2054,8 @@ function root(el) {
   const w = el.clientWidth || innerWidth,
     h = el.clientHeight || innerHeight,
     z = L.onePhone ? w / 1920 : Math.min(w / 1920, (h / 1080) * 1.0001);
-  if (r.__z !== z + ':' + h) {
-    r.__z = z + ':' + h;
+  if (r.fittedFor !== z + ':' + h) {
+    r.fittedFor = z + ':' + h;
     r.style.zoom = z;
     r.style.width = w / z + 'px';
     r.style.height = h / z + 'px';
@@ -2078,14 +2078,14 @@ L.game('draw', {
     const R = root(el),
       C = R.querySelector('.dwc');
     const key = [p.gid, p.phase, p.round, p.di, p.step].join(':'),
-      fresh = C.__k !== key;
-    if (C.__g !== p.gid) {
-      C.__g = p.gid;
+      fresh = C.drawnKey !== key;
+    if (C.gameSeen !== p.gid) {
+      C.gameSeen = p.gid;
       for (const k in FC) delete FC[k];
     }
     if (fresh) {
-      C.__k = key;
-      C.__seen = new Set(
+      C.drawnKey = key;
+      C.cardsSeen = new Set(
         p.phase === 'draw'
           ? p.drew || []
           : p.phase === 'write'
@@ -2102,8 +2102,8 @@ L.game('draw', {
       C.classList.toggle('ystill', !fresh);
       paint(C, h);
       C.querySelectorAll('.ypbody[data-t0]').forEach(f => {
-        if (f.__set) return;
-        f.__set = 1;
+        if (f.fontIsSet) return;
+        f.fontIsSet = 1;
         const D = Math.max(1, +f.dataset.dl - +f.dataset.t0);
         f.style.animationDuration = D + 'ms';
         f.style.animationDelay = -Math.min(D, Math.max(0, Date.now() - +f.dataset.t0)) + 'ms';
@@ -2112,8 +2112,8 @@ L.game('draw', {
     const popIn = list => {
       const out = new Set();
       for (const s of list)
-        if (!C.__seen.has(s)) {
-          C.__seen.add(s);
+        if (!C.cardsSeen.has(s)) {
+          C.cardsSeen.add(s);
           out.add(s);
         }
       return out;
@@ -2236,7 +2236,7 @@ L.game('draw', {
       me = L.seat,
       pv = S.priv || {};
     const W = h => {
-        el.__k = null;
+        el.drawnKey = null;
         paint(el, `<div class="dwph">${h}</div>`);
         phoneArt(el, p);
       },
@@ -2267,8 +2267,8 @@ L.game('draw', {
         pad.send(key);
         return wait('Pencils down!', 'Sending your drawing');
       }
-      if (el.__k === key && el.querySelector('.ypad canvas')) return;
-      el.__k = key;
+      if (el.drawnKey === key && el.querySelector('.ypad canvas')) return;
+      el.drawnKey = key;
       const cols = pv.cols || ['#1E2233', '#E8344E'];
       el.innerHTML = `<div class="dwph"><div class="ypt"><small>Draw</small><b>${esc(pv.prompt || '')}</b><span class="ytm"><b data-dl="${p.dl}"></b><small>sec</small></span></div>
           <div class="ypad"><canvas></canvas></div>

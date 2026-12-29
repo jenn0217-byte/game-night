@@ -55,11 +55,11 @@
       }
       if (M.gapD > 0) {
         const zh = parseFloat(sv.style.height);
-        if (zh && sv.__gh !== sv.style.height) {
+        if (zh && sv.heightSet !== sv.style.height) {
           const h2 = zh - M.gapD;
           sv.style.height = h2 + 'px';
           sv.style.width = h2 / k + 'px';
-          sv.__gh = sv.style.height;
+          sv.heightSet = sv.style.height;
         }
         sv.style.marginBottom = M.gapD + 'px';
       }
@@ -210,9 +210,9 @@
           fill: 'backwards',
         });
       if (s && s.ship && L && L.marks) {
-        const ds = [...L.marks.querySelectorAll('.sb-miss.auto')].filter(e => !pre.has(e) && !e.__in);
+        const ds = [...L.marks.querySelectorAll('.sb-miss.auto')].filter(e => !pre.has(e) && !e.cameIn);
         ds.forEach((e, k) => {
-          e.__in = 1;
+          e.cameIn = 1;
           if (e.animate)
             attempt(() =>
               e.animate([{ opacity: 0 }, { opacity: 1 }], {

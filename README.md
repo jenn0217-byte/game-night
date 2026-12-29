@@ -24,27 +24,27 @@ They run by themselves on GitHub for every change.
 
 The app is written in `src/`. `npm run build` puts it together into `index.html`, the one page that players download.
 
-| Folder | What it holds |
-| --- | --- |
-| `src/js/app/` | the menus, players, shop, saving and the parts that every game shares |
-| `src/js/games/` | one folder for each game |
-| `src/js/bots/` | the computer players |
-| `src/css/` | the styles, by screen and by game |
+| Folder              | What it holds                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `src/js/app/`       | the menus, players, shop, saving and the parts that every game shares                  |
+| `src/js/games/`     | one folder for each game                                                               |
+| `src/js/bots/`      | the computer players                                                                   |
+| `src/css/`          | the styles, by screen and by game                                                      |
 | `src/app-files.txt` | the order the files run in; files between `(` and `)` share names only with each other |
-| `tools/` | the build and the code check |
-| `tests/` | the tests |
+| `tools/`            | the build and the code check                                                           |
+| `tests/`            | the tests                                                                              |
 
 Outside `src/`, these are used as they are:
 
-| Folder | What it holds |
-| --- | --- |
-| `app/` | the Back button, search, and carrying on after a refresh |
-| `join/` | names, passwords, invites |
-| `c3d/` | the 3D characters, their hair and clothes |
-| `tv3d/` | big screen games played on one phone; `tv3d/srv/` holds their rules and is generated |
-| `golf3d/`, `tennis3d/`, `island/`, `salon/` | Mini Golf, Tennis, Lavi Island, Pet Salon |
-| `gi/`, `gl/`, `items3d/`, `splash/`, `snd/` | pictures and sounds |
-| `lib/` | other people's code, unchanged (three.js) |
-| `sw.js` | keeps the app on the phone so it opens at once |
+| Folder                                      | What it holds                                                                                 |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `app/`                                      | the Back button, search, and carrying on after a refresh                                      |
+| `join/`                                     | names, passwords, invites                                                                     |
+| `c3d/`                                      | the 3D characters, their hair and clothes; `c3d/vendor/` holds the 3D library every game uses |
+| `tv3d/`                                     | big screen games played on one phone; `tv3d/srv/` holds their rules and is generated          |
+| `golf3d/`, `tennis3d/`, `island/`, `salon/` | Mini Golf, Tennis, Lavi Island, Pet Salon                                                     |
+| `gi/`, `gl/`, `items3d/`, `splash/`, `snd/` | pictures and sounds                                                                           |
+| `lib/`                                      | the physics library planck.js, unchanged                                                      |
+| `sw.js`                                     | keeps the app on the phone so it opens at once                                                |
 
 Made by Jen. The cat model is based on work by JonasDichelle (Blend Swap 18519, CC-BY).

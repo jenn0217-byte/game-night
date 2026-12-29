@@ -1,14 +1,14 @@
 /* the fit styles are still on the nodes (a re-created node has none) */
 function kqFit(sc) {
   const key = kqFitKey() + (sc.querySelector(':scope>.gp-bot') ? 'b' : '-'); // the bottom bar is missing on the pick screen: the board area is taller there
-  if (sc.__kqfit === key && sc.style.height && kqFitKeep(sc)) {
+  if (sc.fittedFor === key && sc.style.height && kqFitKeep(sc)) {
     clearTimeout(KQ_FITT);
     KQ_FITT = setTimeout(() => {
       const c = cur(),
         s2 = document.querySelector('#view .gp-clue');
       if (!c || c.type !== 'clue' || route.screen !== 'game' || !s2 || drag || ui.modal) return;
-      if (s2.__kqfit.slice(0, -1) !== kqFitKey() || kqFitNeed(s2)) {
-        s2.__kqfit = '';
+      if (s2.fittedFor.slice(0, -1) !== kqFitKey() || kqFitNeed(s2)) {
+        s2.fittedFor = '';
         render();
       }
     }, 250);
@@ -16,7 +16,7 @@ function kqFit(sc) {
   }
   gpFit(sc);
   clueFit();
-  sc.__kqfit = key;
+  sc.fittedFor = key;
 }
 function clueAfter(g) {
   const sc = document.querySelector('#view .gp-clue');

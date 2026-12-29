@@ -63,7 +63,7 @@ async function comeBack(server) {
 test('the kept games show before the server answers, and a tap on one waits for it', async () => {
   const { page, answer } = await comeBack(() => ({ [ROOM + 'games/one']: { ...game, best: 5 } }));
   assert.equal(await page.locator('#splash').count(), 0, 'the opening picture is gone');
-  await page.waitForFunction(() => window.__lzs.complete);
+  await page.waitForFunction(() => window.restOfApp.complete);
   const inGame = () => page.evaluate(() => document.body.classList.contains('ingame'));
   await page.evaluate(() => document.querySelector('#view [data-act=open][data-id=one]').click());
   await page.waitForTimeout(500);

@@ -20,7 +20,7 @@ function watchSpeed(R, { ownShadows = false } = {}) {
     usual = 16, // ms between pictures
     last = 0;
   (function next() {
-    if (R.__gone) return;
+    if (R.isDisposed) return;
     tick++;
     requestAnimationFrame(next);
   })();

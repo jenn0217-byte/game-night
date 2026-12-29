@@ -91,7 +91,7 @@ const Reactions = {
     this.holds[type] = fn;
     const put = () => {
       const cur0 = window.holdResultCard;
-      if (cur0 && cur0.__gnr) return;
+      if (cur0 && cur0.isLeaving) return;
       const prev = cur0;
       const w = g => {
         const f = g && Reactions.holds[g.type];
@@ -104,7 +104,7 @@ const Reactions = {
         }
         return prev ? prev(g) : false;
       };
-      w.__gnr = 1;
+      w.isLeaving = 1;
       window.holdResultCard = w;
     };
     setTimeout(put, 0);

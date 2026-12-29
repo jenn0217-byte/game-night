@@ -676,11 +676,11 @@
     } else if (p.phase === 'guess') {
       paper = svgArt(p.ink);
       msg = `${playerName(S, gs)}, spell it on your phone${p.wrong ? `<small>${p.miss ? `Not ${esc(p.miss)}. Try again!` : `${p.wrong} wrong guess${p.wrong === 1 ? '' : 'es'}`}</small>` : ''}`;
-      if (p.miss && el.__miss !== p.k) {
+      if (p.miss && el.missShown !== p.k) {
         cls = 'miss';
-        if (el.__missAt !== p.k) {
-          el.__missAt = p.k;
-          setTimeout(() => (el.__miss = p.k), 500); // it shakes once
+        if (el.missSoundFor !== p.k) {
+          el.missSoundFor = p.k;
+          setTimeout(() => (el.missShown = p.k), 500); // it shakes once
         }
       }
     } else if (p.phase === 'result' && p.last) {
@@ -896,8 +896,8 @@
       D.c +
       D.s +
       (v.choices || []).join();
-    if (el.__dgk !== key || !el.firstChild) {
-      el.__dgk = key;
+    if (el.drawnKey !== key || !el.firstChild) {
+      el.drawnKey = key;
       el.drawnPage = null;
       el.innerHTML = `<div class="ddph">${h}</div>`;
     }
@@ -909,7 +909,7 @@
     L.buzz?.(12);
     const el = document.getElementById('gm'),
       rer = () => {
-        el.__dgk = null;
+        el.drawnKey = null;
         ph(el, S);
       };
     if (a === 'dg') {

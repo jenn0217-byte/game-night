@@ -126,9 +126,9 @@ V.face = C => {
     const lc = ren.localClippingEnabled,
       tm = ren.toneMapping,
       bg = scene.background,
-      aw0 = scene.__aw;
+      skipped = scene.skipUnready;
     ren.localClippingEnabled = false;
-    scene.__aw = 0;
+    scene.skipUnready = false;
     const kids = scene.children.slice();
     const hidden = [];
     for (const k of kids)
@@ -159,7 +159,7 @@ V.face = C => {
     ren.localClippingEnabled = lc;
     ren.toneMapping = tm;
     root.visible = vis;
-    scene.__aw = aw0;
+    scene.skipUnready = skipped;
     R.grp.visible = gv;
     const px = new Uint8Array(S * S * 4);
     ren.readRenderTargetPixels(faceRT, 0, 0, S, S, px);
@@ -380,11 +380,11 @@ function racerRig(id, vk, ch, col, chKey, hair, fin, paint) {
         const up0 = P.update;
         P.update = function (dt) {
           if (performance.now() - (R.fullT || 0) > 250) {
-            P.__acc = Math.min(0.25, (P.__acc || 0) + dt);
+            P.timeLeft = Math.min(0.25, (P.timeLeft || 0) + dt);
             return;
           }
-          const a = P.__acc || 0;
-          P.__acc = 0;
+          const a = P.timeLeft || 0;
+          P.timeLeft = 0;
           return up0.call(P, dt + a);
         };
 

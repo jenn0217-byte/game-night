@@ -147,8 +147,8 @@ function winRibbon(host, on, title, sub, col) {
     host.appendChild(r);
   }
   const k = title + '|' + (sub || '') + '|' + (col || '');
-  if (r.__k !== k) {
-    r.__k = k;
+  if (r.drawnKey !== k) {
+    r.drawnKey = k;
     const e = s =>
       String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     r.innerHTML = `<div class="rb"><i>★</i>${col ? `<span class="dot" style="background:${e(col)}"></span>` : ''}${e(title)}<i>★</i></div>${sub ? `<small>${e(sub)}</small>` : ''}`;
@@ -161,7 +161,7 @@ async function build(CDL) {
   const G = await window.GamePlayers3d.load();
   if (!G) throw new Error('no 3D');
   const T = G.T;
-  const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
+  const { RoomEnvironment } = await import('../c3d/vendor/clue3d/RoomEnvironment.js');
   try {
     await Promise.all([document.fonts.load('80px "Lavi Display"'), document.fonts.load('40px "Lavi Text"')]);
   } catch (error) {
@@ -185,7 +185,7 @@ async function build(CDL) {
   R.toneMappingExposure = 0.95;
   R.shadowMap.enabled = true;
   R.shadowMap.type = T.PCFSoftShadowMap;
-  const sc = Object.assign(new T.Scene(), { __aw: 1 });
+  const sc = Object.assign(new T.Scene(), { skipUnready: true });
   const pm = new T.PMREMGenerator(R);
   sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   sc.environmentIntensity = 0.55;

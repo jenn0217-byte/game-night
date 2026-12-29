@@ -547,7 +547,7 @@
      * the diff render remembers the last style string the view wrote; these numbers were set behind
      * its back, so make it write the next one
      */
-    w.__vs = null;
+    w.styleSet = null;
     WordSearchLayout.fits = (WordSearchLayout.fits || 0) + 1;
   };
 
@@ -557,7 +557,7 @@
    */
   addEventListener('load', () => {
     for (const k in GEO) delete GEO[k];
-    gbarTint.__m = null;
+    gbarTint.colorsNow = null;
     const g = cur();
     if (g && g.type === 'ws' && document.querySelector('#view .wgw.ws')) {
       ui.g.wscFit = null;
@@ -807,14 +807,14 @@
     pc.id = 'ws-grid';
     pb.classList.remove('pre');
     for (const e of [...pb.children]) if (!e.classList.contains('ws-paper')) e.remove();
-    if (midEl.__hMid != null && midEl.querySelector('#ws-mid') && window.morphInto) {
+    if (midEl.middleHeight != null && midEl.querySelector('#ws-mid') && window.morphInto) {
       try {
-        if (midEl.__hMid !== H.mid) window.morphInto(midEl, H.mid);
+        if (midEl.middleHeight !== H.mid) window.morphInto(midEl, H.mid);
       } catch (_) {
         midEl.innerHTML = H.mid;
       }
     } else midEl.innerHTML = H.mid;
-    midEl.__hMid = null;
+    midEl.middleHeight = null;
     for (const p of ['p1', 'p2']) {
       const a = w.querySelector(`.wgav[data-p="${p}"]`);
       if (!a) continue;
@@ -883,7 +883,7 @@
     if (!w || route.screen !== 'game' || route.id !== id) return;
     ui.enter = false;
     ui.navDir = 0;
-    v.__mg = id;
+    v.waitGame = id;
     const b = document.getElementById('ws-board'),
       c = document.getElementById('ws-grid');
     if (b) {
@@ -1058,13 +1058,13 @@
     for (const { p, f, prev } of fresh) {
       if (f !== me || prev || LESS_MOTION) continue;
       const ln = document.querySelector(`#ws-board .hl[data-w="${p.w}"]`);
-      if (ln && ln.animate && !ln.__wscO) {
-        ln.__wscO = 1;
+      if (ln && ln.animate && !ln.hasOpened) {
+        ln.hasOpened = 1;
         const an = ln.animate([{ strokeOpacity: 1 }, { strokeOpacity: 1, offset: 0.3 }, { strokeOpacity: 0.4 }], {
           duration: 300,
           easing: 'ease-out',
         });
-        an.__wsb = 1;
+        an.isFoundWord = 1;
       }
     }
   });

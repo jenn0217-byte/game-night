@@ -1942,9 +1942,9 @@ const sfx = (k, ms) =>
 // plays a sound once per move on the TV: fn runs only when the move counter goes up in the same game
 function onMove(el, p, fn) {
   const id = p.gid + ':' + (p.g || 0),
-    m = el.__bdk;
+    m = el.boardBefore;
   if (m && m.id === id && p.k > m.k) fn();
-  el.__bdk = { id, k: p.k };
+  el.boardBefore = { id, k: p.k };
 }
 /*
  * a word over the board, and a line through the winning row; drawn in a layer over the
@@ -2080,7 +2080,7 @@ const MC = (() => {
         '',
       )}${Array.from({ length: 48 }, (_, k) => `<u style="--sc:${SC[(k * 7 + Math.floor(k / 5)) % 6]}"></u>`).join('')}</div><div class="mclab r" data-s="${a}" style="--pc:${playerColor(S, a)}">${L.av(a)}<span>${playerName(S, a)}’s side ▶</span></div></div></div><div class="mcside"></div>`,
     );
-    const M = (el.__mc = {
+    const M = (el.mancalaView = {
       gid: p.gid,
       root: el.querySelector('.dutv'),
       k: p.k,
@@ -2196,7 +2196,7 @@ const MC = (() => {
     const skip = sd ? 6 : 13,
       own = sd ? 13 : 6,
       pits = [...el.querySelectorAll('.mc i')],
-      alive = () => el.__mc === M && M.root.isConnected;
+      alive = () => el.mancalaView === M && M.root.isConnected;
     let i = src;
     const r0 = at(src);
     hand.forEach((e, k) => {
@@ -2296,7 +2296,7 @@ const MC = (() => {
   }
   return {
     tv(el, S, p) {
-      let M = el.__mc;
+      let M = el.mancalaView;
       if (!M || M.gid !== p.gid || !el.contains(M.root)) {
         el.drawnPage = null;
         el.drawnHtml = null;
@@ -2314,7 +2314,7 @@ const discLook = seat => (window.GameItems && GameItems.disc ? GameItems.disc(se
 function hover(el, S, p, wait) {
   const disc = el.querySelector('.c4hov'),
     lit = el.querySelector('.c4lit');
-  clearTimeout(el.__hover);
+  clearTimeout(el.hoverTimer);
   const show = () => {
     const now = L.state && L.state.key === 'tvc4' ? L.state.pub : p,
       on = now.phase === 'play' && !now.over,
@@ -2325,9 +2325,9 @@ function hover(el, S, p, wait) {
     disc.classList.toggle('on', on);
     lit.classList.toggle('on', on && now.aim != null);
   };
-  if (wait) el.__hoverAt = Date.now() + wait;
-  const left = (el.__hoverAt || 0) - Date.now();
-  if (left > 0) el.__hover = setTimeout(show, left);
+  if (wait) el.hoverUntil = Date.now() + wait;
+  const left = (el.hoverUntil || 0) - Date.now();
+  if (left > 0) el.hoverTimer = setTimeout(show, left);
   else show();
 }
 // three wins take the match
@@ -2419,7 +2419,7 @@ const TV = {
   },
   tvuttt(el, S, p) {
     const win = new Set(p.line || []),
-      psw = el.__usw && el.__usw.g === p.gid ? el.__usw.sw : p.sw;
+      psw = el.switchesBefore && el.switchesBefore.g === p.gid ? el.switchesBefore.sw : p.sw;
     const tc = p.turn ? playerColor(S, p.turn) : '#FFB21A';
     let moved = false;
     onMove(el, p, () => {
@@ -2460,7 +2460,7 @@ const TV = {
           : wonMsg(S, p, 'won!'),
       )}`,
     );
-    el.__usw = { g: p.gid, sw: p.sw.slice() };
+    el.switchesBefore = { g: p.gid, sw: p.sw.slice() };
     // the square you played flies out and becomes the next board, so the rule explains itself
     if (moved && p.nb != null && p.phase === 'play' && p.last != null) {
       const u = el.querySelector('.nine-boards'),
@@ -2526,7 +2526,7 @@ const TV = {
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const BEAT = 460;
 function table(t, S, p) {
-  const T = t.__rps || (t.__rps = { round: '', timers: [], done: '' }),
+  const T = t.handsShown || (t.handsShown = { round: '', timers: [], done: '' }),
     round = p.gid + ':' + p.rd,
     $ = q => t.querySelector(q),
     side = s => (s === p.P[0] ? 'a' : 'b'),
@@ -2567,10 +2567,10 @@ function table(t, S, p) {
       const box = $('.rpt-who.' + side(s)),
         won = p.wins[s] - (p.show && p.show.w === s && T.done !== round ? 1 : 0),
         key = playerName(S, s) + won;
-      if (box.__key === key) continue;
-      const grew = box.__key && won > box.__won;
-      box.__key = key;
-      box.__won = won;
+      if (box.drawnKey === key) continue;
+      const grew = box.drawnKey && won > box.wonShown;
+      box.drawnKey = key;
+      box.wonShown = won;
       box.innerHTML = `${L.av(s)}<div><b>${playerName(S, s)}</b><p>${[0, 1, 2].map(i => `<i class="${i < won ? 'on' : ''}${grew && i === won - 1 ? ' new' : ''}"></i>`).join('')}</p></div>`;
     }
   }
@@ -3003,8 +3003,8 @@ const PH = {
   },
   tvrps(S, p, me) {
     if (p.show && told(p) > L.now()) {
-      clearTimeout(PH.__rt);
-      PH.__rt = setTimeout(
+      clearTimeout(PH.redrawTimer);
+      PH.redrawTimer = setTimeout(
         () => {
           const S2 = L.state,
             el = document.querySelector('.duph');
@@ -3408,8 +3408,8 @@ function duelScore(S) {
     const c = duelPart(q),
       n = p.wins[s] - (p.show && p.show.w === s && RX.done !== id ? 1 : 0),
       k = playerName(S, s) + n;
-    if (c.__k !== k) {
-      c.__k = k;
+    if (c.cellKey !== k) {
+      c.cellKey = k;
       c.style.setProperty('--pc', playerColor(S, s));
       c.innerHTML = `${L.av(s)}<div><b>${s === me ? 'You' : playerName(S, s)}</b><p>${[0, 1, 2].map(i => `<i class="${i < n ? 'x' : ''}"></i>`).join('')}</p></div>`;
     }
@@ -4094,8 +4094,8 @@ function show(el, k, p, m) {
 }
 KEYS.forEach(k => {
   const g = GameViews[k];
-  if (!g || !g.tv || g.__tb) return;
-  g.__tb = 1;
+  if (!g || !g.tv || g.hasTurnBanner) return;
+  g.hasTurnBanner = 1;
   const t0 = g.tv;
   let R = {},
     M = null,

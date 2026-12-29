@@ -17,7 +17,7 @@
       attempt(() => (an.currentTime = el));
     },
     mk = an => {
-      an.__wsb = 1;
+      an.isFoundWord = 1;
       return an;
     };
   /*
@@ -110,10 +110,10 @@
       /* drop the game's yellow -> fixed pink settle and go to the colour this capsule really has */
       if (ln.getAnimations)
         ln.getAnimations().forEach(x => {
-          if (!x.__wsb) x.cancel();
+          if (!x.isFoundWord) x.cancel();
         });
-      const again = ln.__wsbT === a.t0;
-      ln.__wsbT = a.t0;
+      const again = ln.lineFor === a.t0;
+      ln.lineFor = a.t0;
       if (!a.col) {
         const hc = window.WordSearchJobs && WordSearchJobs.hl ? WordSearchJobs.hl(ln) : null;
         if (hc) {
@@ -160,12 +160,12 @@
       }
     }
     /* the chip: a quick colour change (the game's own 350 ms blend sat on an unreadable grey half way) and a pop */
-    const cagain = !!chip && chip.__wsbT === a.t0;
-    if (chip) chip.__wsbT = a.t0;
+    const cagain = !!chip && chip.lineFor === a.t0;
+    if (chip) chip.lineFor = a.t0;
     if (chip && chip.animate && !a.prev) {
       if (chip.getAnimations)
         chip.getAnimations().forEach(x => {
-          if (!x.__wsb) x.cancel();
+          if (!x.isFoundWord) x.cancel();
         });
       if (!cagain && el < 160) {
         if (!a.cbg) {
@@ -217,8 +217,8 @@
         el,
       );
     const sc = q(`.wgw.ws .wgav[data-p="${a.f}"] .sc`);
-    if (sc && sc.animate && sc.__wsbT !== a.t0 && el < 340) {
-      sc.__wsbT = a.t0;
+    if (sc && sc.animate && sc.lineFor !== a.t0 && el < 340) {
+      sc.lineFor = a.t0;
       at(
         sc.animate(
           [
@@ -265,8 +265,8 @@
         fc.dataset.m = s.m;
       }
       const el = t - s.t0;
-      if (ring && ring.animate && !RM() && el < 560 && ring.__wsbM !== s.t0) {
-        ring.__wsbM = s.t0;
+      if (ring && ring.animate && !RM() && el < 560 && ring.ringFor !== s.t0) {
+        ring.ringFor = s.t0;
         at(
           ring.animate(
             s.m === 'cheer'
@@ -366,7 +366,7 @@
     GK.push({ opacity: 0, transform: 'scale(1)', offset: 1 });
     if (rm) K[0].transform = 'scale(1)';
     const an = h.animate(K, { duration: HINT_MS, easing: 'linear' });
-    an.__wsb = 1;
+    an.isFoundWord = 1;
     at(an, el);
     an.onfinish = () => {
       if (ui.g.wsbHint === st) hintOff();
@@ -439,7 +439,9 @@
             const h2 = q('#ws-hint');
             if (
               shown(h2) &&
-              (!ui.g.wsbHint || ui.g.wsbHint !== st0 || (h2.getAnimations && h2.getAnimations().some(x => !x.__wsb)))
+              (!ui.g.wsbHint ||
+                ui.g.wsbHint !== st0 ||
+                (h2.getAnimations && h2.getAnimations().some(x => !x.isFoundWord)))
             )
               hintNew(h2);
           },

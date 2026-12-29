@@ -1365,7 +1365,7 @@ function build(el, T, C) {
   R.shadowMap.type = T.PCFSoftShadowMap;
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.05;
-  const scene = Object.assign(new T.Scene(), { __aw: 1 });
+  const scene = Object.assign(new T.Scene(), { skipUnready: true });
   scene.background = new T.Color('#16224a');
   scene.fog = new T.Fog('#16224a', 26, 60);
   const cam = new T.PerspectiveCamera(42, 16 / 9, 0.05, 120);
@@ -2730,12 +2730,12 @@ L.game('tvbowl', {
     }
     const h = el.querySelector('.bwhud');
     if (!W) {
-      if (!el.__bwLoading) {
-        el.__bwLoading = 1;
+      if (!el.isLoading) {
+        el.isLoading = 1;
         paint(h, '<div class="bwload">Setting up the lane…</div>');
         libs()
           .then(({ T, C }) => {
-            el.__bwLoading = 0;
+            el.isLoading = 0;
             if (!el.isConnected) return;
             build(el.querySelector('.bwtv'), T, C);
             const S2 = L.state;
@@ -2746,7 +2746,7 @@ L.game('tvbowl', {
             }
           })
           .catch(e => {
-            el.__bwLoading = 0;
+            el.isLoading = 0;
             console.error(e);
             paint(h, '<div class="bwload">The 3D lane could not start on this screen.</div>');
           });
@@ -2755,9 +2755,9 @@ L.game('tvbowl', {
     }
     sync(S);
     paint(h, hud(S));
-    clearTimeout(el.__bwT);
+    clearTimeout(el.rollTimer);
     if (S.pub.phase === 'show')
-      el.__bwT = setTimeout(() => {
+      el.rollTimer = setTimeout(() => {
         if (L.state && L.state.key === 'tvbowl' && W) paint(h, hud(L.state));
       }, 1550);
   },
@@ -2834,8 +2834,8 @@ L.game('tvbowl', {
         `<div class="waitbox bwwait"><b>Rolling…</b><span>${esc(p.throw && p.throw.auto ? 'Time ran out, so it threw for you' : feel(LAST.bw) || 'Watch the TV')}</span>${phoneSheet(S)}</div>`,
       );
     if (mine && p.phase === 'show') {
-      if (el.__bwk !== r.k) {
-        el.__bwk = r.k;
+      if (el.rollSeen !== r.k) {
+        el.rollSeen = r.k;
         if (['strike', 'double', 'turkey'].includes(r.mark)) L.buzz?.([40, 50, 40, 50, 120]);
         else if (r.mark === 'spare') L.buzz?.([40, 60, 80]);
       }

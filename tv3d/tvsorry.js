@@ -1605,9 +1605,9 @@ function frame(el, S) {
   const p = S.pub;
   if (!p || !p.P) return;
   if (p.phase === 'setup') {
-    if (el.__G) {
-      attempt(() => el.__G.R.dispose());
-      el.__G = null;
+    if (el.boardView) {
+      attempt(() => el.boardView.R.dispose());
+      el.boardView = null;
     }
     return paint(
       el,
@@ -1619,29 +1619,25 @@ function frame(el, S) {
     );
   }
   const key = p.K + ':' + p.P.join(',') + ':' + p.np + ':' + p.P.map(s => playerColor(S, s)).join(',');
-  if (!el.querySelector('.sxtv.play') || el.__key !== key) {
-    el.__key = key;
+  if (!el.querySelector('.sxtv.play') || el.boardKey !== key) {
+    el.boardKey = key;
     el.drawnPage = null;
-    if (el.__G) {
-      attempt(() => el.__G.R.dispose());
-      el.__G = null;
+    if (el.boardView) {
+      attempt(() => el.boardView.R.dispose());
+      el.boardView = null;
     }
     L.paint(
       el,
       `<div class="sxtv play"><canvas class="sx3d" width="1140" height="1080"></canvas><div class="sxfx"></div><div class="sxside lsb"></div><div class="sxslam"></div></div>`,
     );
-    el.__wait = true;
     Promise.all([loadT(), document.fonts ? document.fonts.load('40px "Lavi Display"').catch(() => {}) : 0])
       .then(([T]) => {
-        el.__wait = false;
-        if (el.querySelector('canvas.sx3d') && el.__key === key) el.__G = build3(el, T, L.state);
+        if (el.querySelector('canvas.sx3d') && el.boardKey === key) el.boardView = build3(el, T, L.state);
       })
-      .catch(() => {
-        el.__wait = false;
-      });
+      .catch(() => {});
   }
   paint(el.querySelector('.sxside'), sideHTML(S));
-  const G = el.__G;
+  const G = el.boardView;
   // preview of the picked move: ghost pawns on the board
   const o = p.phase === 'pick' ? p.opts[p.sel >= 0 ? p.sel : p.best] : null;
   const ghostAt = [];
@@ -1809,15 +1805,15 @@ function frame(el, S) {
     return [((G.v.x + 1) / 2) * 1140, ((1 - G.v.y) / 2) * 1080];
   };
   // sounds + popups + the SORRY! slam, once per move
-  if (lt && lt.n !== el.__lastN) {
-    const first = el.__lastN == null;
-    el.__lastN = lt.n;
-    el.__fx = { n: lt.n, done: {}, first };
+  if (lt && lt.n !== el.moveSeen) {
+    const first = el.moveSeen == null;
+    el.moveSeen = lt.n;
+    el.effectsNow = { n: lt.n, done: {}, first };
     if (!first) {
       L.sfx('tap');
     }
   }
-  const fx = el.__fx;
+  const fx = el.effectsNow;
   if (fx && lt && fx.n === lt.n && t < 6000) {
     const pop = (k, txt, at) => {
       if (fx.done[k]) return;
@@ -1847,8 +1843,8 @@ function frame(el, S) {
                 sl,
                 `<div class="sxslam-in">${lt.bumped.map(b => `<span style="--pc:${playerColor(S, b.p)}">${L.av(b.p)}</span>`).join('')}<div><b>SORRY!${'\u200b'.repeat(7)}</b><em>${L.andList(lt.bumped.map(b => playerName(S, b.p)))} back to Start</em></div></div>`,
               );
-              clearTimeout(el.__slT);
-              el.__slT = setTimeout(() => {
+              clearTimeout(el.slideTimer);
+              el.slideTimer = setTimeout(() => {
                 if (sl.isConnected) sl.innerHTML = '';
               }, 2400);
             }
@@ -1882,7 +1878,7 @@ function frame(el, S) {
 }
 window.sorryScene = () => {
   const el = document.querySelector('.sxtv') && document.querySelector('.sxtv').parentNode;
-  return el && el.__G;
+  return el && el.boardView;
 };
 
 // Sorry!: the game itself
@@ -1895,19 +1891,19 @@ L.game('tvsorry', {
     const run = () => {
       const S2 = L.state;
       if (!S2 || S2.key !== 'tvsorry' || !el.isConnected) {
-        el.__raf = 0;
-        const g = el.__G;
-        el.__G = null;
-        el.__key = null;
+        el.frameRequest = 0;
+        const g = el.boardView;
+        el.boardView = null;
+        el.boardKey = null;
         attempt(() => g?.R.dispose());
         return;
       }
-      el.__rt = performance.now();
+      el.ranAt = performance.now();
       frame(el, S2);
-      el.__raf = requestAnimationFrame(run);
+      el.frameRequest = requestAnimationFrame(run);
     };
-    if (el.__raf && performance.now() - el.__rt < 700) return;
-    cancelAnimationFrame(el.__raf);
+    if (el.frameRequest && performance.now() - el.ranAt < 700) return;
+    cancelAnimationFrame(el.frameRequest);
     run();
   },
   ph(el, S) {
@@ -1947,7 +1943,10 @@ L.game('tvsorry', {
         `<div class="sxp"><div class="hd"><b>${p.again ? 'Draw again!' : 'Your turn!'}</b></div><button class="sxdraw" data-a="sx-draw">${cardHTML(null)}<span>Tap to draw a card</span></button>${L.onePhone ? mine : mapHTML(S)}</div>`,
       );
     if (myTurn && p.phase === 'pick') {
-      const sel = el.__sxSel != null && el.__sxSelK === p.dl && el.__sxSel < p.opts.length ? el.__sxSel : p.best;
+      const sel =
+        el.optionPicked != null && el.optionPickedFor === p.dl && el.optionPicked < p.opts.length
+          ? el.optionPicked
+          : p.best;
       const list = p.opts
         .map(
           (o, i) =>
@@ -2000,8 +1999,8 @@ L.game('tvsorry', {
       const el = document.getElementById('gm'),
         S = L.state;
       if (el) {
-        el.__sxSel = +d.i;
-        el.__sxSelK = S.pub.dl;
+        el.optionPicked = +d.i;
+        el.optionPickedFor = S.pub.dl;
         el.drawnPage = null;
         GameViews.tvsorry.ph(el, S);
       }

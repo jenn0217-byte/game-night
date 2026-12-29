@@ -44,11 +44,11 @@ const DNP = (() => {
     const T = G.T,
       w = o.w,
       h = o.h;
-    if (!G.__mR) {
-      G.__mR = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-      G.__mR.outputColorSpace = T.SRGBColorSpace;
+    if (!G.meshRenderer) {
+      G.meshRenderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      G.meshRenderer.outputColorSpace = T.SRGBColorSpace;
     }
-    const R = G.__mR;
+    const R = G.meshRenderer;
     R.setSize(w, h, false);
     const sc = new T.Scene();
     G.lights(sc);

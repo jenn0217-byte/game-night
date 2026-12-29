@@ -130,7 +130,7 @@ const T = G.T;
   TEX.woodN = ld('wood_n.jpg');
   TEX.carpet = ld('carpet_n.jpg');
 } // textures from the adventure game
-const { RoomEnvironment } = await import(o.reURL || ROOT + 'vendor/clue3d/RoomEnvironment.js');
+const { RoomEnvironment } = await import(ROOT + 'vendor/clue3d/RoomEnvironment.js');
 const { GLTFLoader } = await import(ROOT + 'vendor/clue3d/GLTFLoader.js');
 const BGU = await import(ROOT + 'vendor/clue3d/BufferGeometryUtils.js');
 
@@ -4982,6 +4982,7 @@ function mrgSnap() {
     });
   return s;
 }
+
 // Lavi Island: many still things drawn as one
 function* mrgRun(keep) {
   const t0 = performance.now();
@@ -5930,7 +5931,7 @@ return {
     },
     trees: () => trees.filter(t => t.built === 'tree').map(t => ({ x: t.x, z: t.z })),
   }, // test hooks (read-only views + start a shooting star)
-  shown: () => !sc.__warm || !!sc.__warm.shown, // the first picture is up
+  shown: () => !sc.warmUp || !!sc.warmUp.shown, // the first picture is up
   shot() {
     rend.shadowMap.needsUpdate = true;
     rend.render(sc, cam);
