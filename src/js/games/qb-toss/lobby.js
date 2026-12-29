@@ -87,7 +87,7 @@ function lobbyDraw(c, S, t) {
     msg = 'CONNECTING...';
   } else {
     msg = `Waiting for ${String(B.name)}`;
-    sub = 'Ask her to open QB Toss and tap Play live';
+    sub = `Ask ${nameOf(other(me))} to open QB Toss and tap Play live`;
   }
   T(d, msg, W / 2, BH - 26, S.ph === 'count' ? 14 : 9, '#FFE14A', 'center', '#123A9A');
   if (sub) T(d, sub, W / 2, BH - 11, 6, '#fff', 'center');

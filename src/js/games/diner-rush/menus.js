@@ -24,7 +24,7 @@ const coGo = (g, lv) => {
           un && un();
         }, 0);
         const d = s.exists ? s.data() : null;
-        if (d && d.dn && d.host && !d.bye && Math.abs(Date.now() - d.at) < 6000)
+        if (d && d.dn && d.host && !d.bye && Math.abs(now() - d.at) < 6000)
           startRun({ mode: 'co', role: 'guest', lv: d.lv || 0, g });
         else if (lv == null) {
           DNUI.pick = 'co';

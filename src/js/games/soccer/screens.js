@@ -158,7 +158,7 @@ function liveBox(g) {
               un && un();
             }, 0);
             const d = s.exists ? s.data() : null;
-            go(d && d.rs && d.host && !d.bye && Math.abs(Date.now() - d.at) < 6000 ? 'guest' : 'host');
+            go(d && d.rs && d.host && !d.bye && Math.abs(now() - d.at) < 6000 ? 'guest' : 'host');
           },
           () => toast('Could not connect'),
         );

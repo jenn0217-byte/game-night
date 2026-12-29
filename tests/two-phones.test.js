@@ -120,3 +120,40 @@ test('opened without internet the games are there, and a move made then arrives 
   await until(async () => (await inRoom(page)).b === 'X...O....', 'the move is in the room');
   assert.deepEqual(page.problems, []);
 });
+
+test('a live match goes on with the same score after the app was closed, and ends when the other phone is gone', async () => {
+  const page = await app.open();
+  const match = { ...game, type: 'hockey', ah: { in: { p1: 1, p2: 1 } } };
+  await page.evaluate(() => {
+    localStorage.setItem('gn-live', '{"one":{"taken":3}}');
+    localStorage.setItem('gn-rules-hockey', '1');
+  });
+  await openAgain(page, { [GAME]: match });
+  await page.locator('#view [data-act=open][data-id=one]').first().waitFor();
+  // the other phone: it lost 7 points; the two clocks are 20 seconds apart
+  await page.evaluate(at => {
+    window.clockOffset = 20000;
+    let n = 0;
+    setInterval(() => {
+      const state = { n: ++n, mx: 50, my: 20, pk: null, taken: 7, rd: 1, sid: 5, at: Date.now() + 20000 };
+      window.firebase.firestore().doc(at).set(state);
+    }, 300);
+  }, ROOM + 'live/one_p2');
+  await page.evaluate(() => document.querySelector('#view [data-act=open][data-id=one]').click());
+  const mine = await until(
+    () => page.evaluate(at => window.__db[at], ROOM + 'live/one_p1'),
+    'this phone tells its score',
+  );
+  assert.equal(mine.taken, 3);
+  const end = await until(
+    async () => {
+      const now = await inRoom(page);
+      return now.status === 'done' && now;
+    },
+    'the match is over',
+    40000,
+  );
+  assert.equal(end.winner, 'p1');
+  assert.deepEqual(end.ah.score, { p1: 7, p2: 3 });
+  assert.deepEqual(page.problems, []);
+});

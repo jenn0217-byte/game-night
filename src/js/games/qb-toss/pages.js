@@ -232,7 +232,7 @@ function h2hHTML(g) {
               un && un();
             }, 0);
             const d = s.exists ? s.data() : null;
-            go(d && d.qb && d.host && !d.bye && Math.abs(Date.now() - d.at) < 6000 ? 'guest' : 'host');
+            go(d && d.qb && d.host && !d.bye && Math.abs(now() - d.at) < 6000 ? 'guest' : 'host');
           },
           () => toast('Could not connect'),
         );

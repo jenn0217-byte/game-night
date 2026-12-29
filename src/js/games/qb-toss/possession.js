@@ -91,7 +91,7 @@ Q.afterToss = function (S, rec) {
     if (rec === 0) return this.startMine(S, { kick: 1 });
     S.h2hOut = S.tossLost ? { tossLost: 1 } : { kickChoice: 1 };
     S.final = 1;
-    S.res = { t: S.t, txt: `${String(nameOf(other(me))).toUpperCase()} RECEIVES`, sub: 'Her drive is next' };
+    S.res = { t: S.t, txt: `${String(nameOf(other(me))).toUpperCase()} RECEIVES`, sub: 'Their drive is next' };
     S.ph = 'res';
     return;
   }

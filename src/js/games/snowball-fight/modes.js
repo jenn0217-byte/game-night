@@ -7,7 +7,7 @@ function sfMenu(g) {
     S.unsub = null;
   }
   if (S.myDoc) {
-    attempt(() => S.myDoc.set({ gone: 1, at: Date.now() }));
+    attempt(() => S.myDoc.set({ gone: 1, lost: S.myLost, at: now() }));
     S.myDoc = null;
   }
   S.mode = 'menu';
@@ -72,7 +72,7 @@ function sfLive(g) {
   const S = SnowballState;
   if (!S || !store.db || practice) return sfSolo(g);
   S.mode = 'live';
-  S.myLost = 0;
+  S.myLost = (LiveScore.read(g.id) || { taken: 0 }).taken;
   S.oppLost = 0;
   S.opp = { here: false, t: 0, ready: false, seen: {}, lost: 0 };
   S.th = [];
@@ -135,7 +135,7 @@ function sfSend(force) {
       lost: S.myLost,
       ready: 1,
       ph: S.phase,
-      at: Date.now(),
+      at: now(),
     })
     .catch(() => {});
 }
@@ -151,6 +151,8 @@ function sfOnOpp(d) {
   O.t = n;
   O.ready = !!d.ready;
   O.ph = d.ph;
+  // they came back in the middle of a round: it starts again for both
+  if (d.ph === 'lobby' && S.phase === 'play') sfRound();
   S.oppGifts = (d.gf || []).map(([x, y, k]) => ({ x: SF.W - x, y: SF.H - y, k }));
   (d.k || []).forEach((a, i) => {
     const K = S.them[i];
@@ -247,6 +249,7 @@ function sfStep(dt, T) {
         if (S.myLost >= SF.WIN && S.oppLost >= SF.WIN) {
           if (me === 'p1') upd(g, { status: 'done', winner: 'tie', bb: { score: sc } });
         } else if (S.myLost >= SF.WIN) upd(g, { status: 'done', winner: other(me), bb: { score: sc } });
+        else LiveScore.settle(S, g, { status: 'done', winner: me, bb: { score: sc } });
       }
     } else sfRound();
   }
@@ -455,6 +458,7 @@ function sfStep(dt, T) {
       }
     } else if (S.mode === 'live' && mineOut) {
       S.myLost++;
+      LiveScore.keep(g.id, { taken: S.myLost });
       S.dirty = true;
       sfSend(true);
       sfRoundEnd(false);

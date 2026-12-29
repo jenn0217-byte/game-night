@@ -66,22 +66,27 @@ function pongMount(g) {
       hits: 0,
       bot: { x: 50 },
     };
+    const score = g.status === 'done' && g.pp && g.pp.score,
+      kept = live && LiveScore.read(g.id);
+    if (score) Object.assign(PONG_S, { otaken: score[me] || 0, taken: score[other(me)] || 0 });
+    else if (kept) Object.assign(PONG_S, kept, { back: true });
     if (live) {
       PONG_S.myDoc = store.db.doc(pongPath(g.id, me));
-      attempt(
-        () =>
-          (PONG_S.unsub = store.db.doc(pongPath(g.id, other(me))).onSnapshot(
-            s => {
-              const d = s.exists ? s.data() : null;
-              if (d) pongOnOpp(d);
-            },
-            () => {},
-          )),
-      );
       pongSend(true);
     }
     if (g.status === 'active' && !(g.pp && g.pp.in && g.pp.in[me])) upd(g, { pp: { in: { [me]: 1 } } });
   }
+  if (live && !PONG_S.unsub)
+    attempt(
+      () =>
+        (PONG_S.unsub = store.db.doc(pongPath(g.id, other(me))).onSnapshot(
+          s => {
+            const d = s.exists ? s.data() : null;
+            if (d) pongOnOpp(d);
+          },
+          () => {},
+        )),
+    );
   PONG_S.cv = cv;
   PONG_S.k = w / PP.W;
   PONG_S.dpr = dpr;
@@ -139,12 +144,15 @@ function pongSend(force) {
   if (!force && (!S.dirty || n - S.last < 80)) return;
   S.last = n;
   S.dirty = false;
-  S.myDoc.set({ x: +S.mx.toFixed(1), ev: S.ev || null, taken: S.taken, ready: 1, at: Date.now() }).catch(() => {});
+  S.myDoc.set({ x: +S.mx.toFixed(1), ev: S.ev || null, taken: S.taken, ready: 1, at: now() }).catch(() => {});
 }
 function pongOnOpp(d) {
   const S = PONG_S;
   S.otx = d.x;
-  if (!S.ohere) S.ox = d.x;
+  if (!S.ohere) {
+    S.ox = d.x;
+    if (S.back) S.otaken = Math.max(S.otaken, d.taken || 0);
+  }
   S.ohere = true;
   S.ot = performance.now();
   if ((d.taken || 0) > S.otaken) {
@@ -172,7 +180,13 @@ function pongLaunch(x, y, vx, vy) {
   S.ev = { s: S.seq, x: +x.toFixed(2), y: +y.toFixed(2), vx: +vx.toFixed(2), vy: +vy.toFixed(2) };
   S.ball = { x, y, vx, vy, mine: true };
   S.dirty = true;
+  pongKeep(false);
   pongSend(true);
+}
+/* the match as it is after my hit or miss; oseq: the last ball of theirs that I answered */
+function pongKeep(serve) {
+  const { id, live, taken, seq, oseq, ev } = PONG_S;
+  if (live) LiveScore.keep(id, { taken, seq, oseq, ev, serve });
 }
 function pongServe() {
   const S = PONG_S,
@@ -195,8 +209,9 @@ function pongStep(dt, T) {
     }
   } else if (S.phase === 'count' && T >= S.goAt) {
     S.phase = 'play';
-    if (me === 'p1' || !S.live) S.serveAt = T + 300;
-    S.server = 'p1';
+    // back in a match: I serve only if I had just missed
+    S.server = !S.back ? 'p1' : S.serve ? me : other(me);
+    if (S.server === me || !S.live) S.serveAt = T + 300;
   }
   S.ox += (S.otx - S.ox) * Math.min(1, dt * 14);
   if (!S.live && S.phase === 'play') pongBot(dt);
@@ -249,6 +264,7 @@ function pongStep(dt, T) {
       S.taken++;
       S.dirty = true;
       S.ev = null;
+      pongKeep(true);
       pongSend(true);
       pongSnd('miss');
       S.fx.push({ k: 'pt', t: T, who: other(me), out: 1, x: b.x, y: me === 'p1' ? PP.H : 0 });
@@ -294,6 +310,8 @@ function pongStep(dt, T) {
       }
     }
   }
+  if (S.live && S.otaken >= PP.WIN)
+    LiveScore.settle(S, g, { status: 'done', winner: me, pp: { score: { [me]: S.otaken, [other(me)]: S.taken } } });
   pongSend(false);
 }
 function pongBot(...args) {

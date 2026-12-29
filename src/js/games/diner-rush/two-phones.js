@@ -67,11 +67,11 @@ const netSend = (S, force) => {
     N.my
       .set(
         host
-          ? { dn: 1, host: 1, lv: S.cfg.lv, at: Date.now(), s: snapOf(S) }
+          ? { dn: 1, host: 1, lv: S.cfg.lv, at: now(), s: snapOf(S) }
           : {
               dn: 1,
               host: 0,
-              at: Date.now(),
+              at: now(),
               acts: JSON.stringify(N.out),
               up: JSON.stringify(window.dinerSharedUpgrades ? dinerSharedUpgrades() : dnProg().up || {}),
             },
@@ -81,7 +81,7 @@ const netSend = (S, force) => {
 };
 const netIn = (S, d) => {
   const N = S.net,
-    fresh = !d.bye && Math.abs(Date.now() - d.at) < 8000;
+    fresh = !d.bye && Math.abs(now() - d.at) < 8000;
   if (N.role === 'host') {
     if (d.host) {
       // we both started one: p2 gives way and joins p1

@@ -179,8 +179,8 @@ function qbSend(S, force) {
     N.my
       .set(
         host
-          ? { qb: 1, host: 1, at: Date.now(), pal: N.pal, s: qbSnap(S) }
-          : { qb: 1, host: 0, at: Date.now(), pal: N.pal, acts: JSON.stringify(N.out) },
+          ? { qb: 1, host: 1, at: now(), pal: N.pal, s: qbSnap(S) }
+          : { qb: 1, host: 0, at: now(), pal: N.pal, acts: JSON.stringify(N.out) },
       )
       .catch(() => {}),
   );
@@ -188,7 +188,7 @@ function qbSend(S, force) {
 function qbIn(S, d) {
   const N = S.net;
   if (!d || !d.qb) return;
-  const fresh = !d.bye && Math.abs(Date.now() - d.at) < 8000;
+  const fresh = !d.bye && Math.abs(now() - d.at) < 8000;
   if (N.role === 'host') {
     if (d.host) {
       if (fresh && S.ph === 'lobby' && me === 'p2') {

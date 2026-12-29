@@ -30,6 +30,20 @@ function ahLayout(S) {
   S.bandT = top;
   S.bandB = VH - top - th;
 }
+const AH_SILENT = 2500; // ms without a word from the other phone
+const ahPath = (id, p, i) => 'live/' + id + '_' + p + (i ? '_' + i : '');
+function ahListen(id) {
+  const stop = [0, 1, 2].map(i =>
+    store.db.doc(ahPath(id, other(me), i)).onSnapshot(
+      s => {
+        const d = s.exists ? s.data() : null;
+        if (d) ahOnOpp(d);
+      },
+      () => {},
+    ),
+  );
+  AHS.unsub = () => stop.forEach(f => attempt(f));
+}
 function ahMount(g) {
   const cv = document.getElementById('ahcv');
   if (!cv) return;
@@ -93,44 +107,10 @@ function ahMount(g) {
        * my state rotates over 3 docs so no single doc gets more than ~4 writes a second (one hot doc
        * throttles and queues: that was the lag)
        */
-      const path = (p, i) => 'live/' + g.id + '_' + p + (i ? '_' + i : '');
-      AHS.myDocs = [0, 1, 2].map(i => store.db.doc(path(me, i)));
+      AHS.myDocs = [0, 1, 2].map(i => store.db.doc(ahPath(g.id, me, i)));
       AHS.myDoc = AHS.myDocs[0];
-      /* a reload must not wipe my conceded count: read my own live docs once */
-      [0, 1, 2].forEach(i => {
-        attempt(() => {
-          let un = null;
-          un = store.db.doc(path(me, i)).onSnapshot(
-            s => {
-              const d = s && s.exists ? s.data() : null;
-              if (d && AHS && AHS.id === g.id && g.status === 'active' && (d.taken || 0) > AHS.taken)
-                AHS.taken = d.taken;
-              setTimeout(() => {
-                un && un();
-              }, 0);
-            },
-            () => {},
-          );
-        });
-      });
-      const uns = [];
-      [0, 1, 2].forEach(i => {
-        attempt(() =>
-          uns.push(
-            store.db.doc(path(other(me), i)).onSnapshot(
-              s => {
-                const d = s.exists ? s.data() : null;
-                if (d) ahOnOpp(d);
-              },
-              () => {},
-            ),
-          ),
-        );
-      });
-      AHS.unsub = () =>
-        uns.forEach(u => {
-          attempt(() => u && u());
-        });
+      const kept = LiveScore.read(g.id);
+      if (kept) AHS.taken = kept.taken;
       ahSend(true);
     } else {
       const sc = g.ah && g.ah.score;
@@ -151,6 +131,7 @@ function ahMount(g) {
     }
     if (g.status === 'active' && !(g.ah && g.ah.in && g.ah.in[me])) store.update(g.id, { ah: { in: { [me]: 1 } } });
   }
+  if (live && !AHS.unsub) attempt(() => ahListen(g.id));
 
   AHS.cv = cv;
   AHS.k = w / AH.W;
@@ -254,7 +235,7 @@ function ahSend(force, hit) {
       taken: S.taken,
       rd: ui.modal ? 0 : 1,
       sid: S.sid,
-      at: Date.now(),
+      at: now(),
     })
     .catch(() => {});
 }
@@ -308,7 +289,7 @@ function ahAdopt(pk, lagMs) {
 function ahOnOpp(d) {
   const S = AHS;
   if (!S || S.phase === 'over') return;
-  const age = d.at ? Date.now() - d.at : 0,
+  const age = d.at ? now() - d.at : 0,
     fresh = !d.at || Math.abs(age) < 4000;
   if (!fresh && !S.ohere) return;
   // three docs arrive in any order: keep only the newest message of the current session
@@ -336,8 +317,9 @@ function ahOnOpp(d) {
   }
   S.ohere = true;
   if (fresh) S.ot = Math.max(S.ot || 0, performance.now() - Math.max(0, Math.min(3000, age)));
-  const lag = d.at ? Math.max(0, Date.now() - d.at) : 80;
+  const lag = d.at ? Math.max(0, now() - d.at) : 80;
 
+  S.theyHaveIt = !!d.pk;
   if ((d.taken || 0) > S.otaken) {
     const first = S.otaken === 0 && S.phase === 'lobby';
     S.otaken = d.taken;
@@ -468,6 +450,7 @@ function ahStep(dt, T) {
           ahGoal(me, T);
         }
         S.taken = Math.max(S.taken, sc[other(me)] || 0);
+        if (S.live) LiveScore.correct(g, 'ah', S.taken);
       }
     }
   } else if (S.phase === 'lobby') {
@@ -515,6 +498,18 @@ function ahStep(dt, T) {
     S.pe.y *= d;
   }
   if (S.phase !== 'play') {
+    ahSend(false);
+    return;
+  }
+  /* after a lost connection each phone can think the other one has the puck: then it is player 1's */
+  if (S.live && !ahMine(S.puck.y) && !S.theyHaveIt && T - S.ot < 1000) {
+    S.nobodyAt = S.nobodyAt || T;
+    if (me === 'p1' && T - S.nobodyAt > 1500) Object.assign(S.puck, { x: 50, y: 112, vx: 0, vy: 0 });
+  } else S.nobodyAt = 0;
+  if (S.live && S.otaken >= AH.WIN)
+    LiveScore.settle(S, g, { status: 'done', winner: me, ah: { score: { [me]: S.otaken, [other(me)]: S.taken } } });
+  /* the other phone is silent: the puck waits for it, or both phones would count goals on their own */
+  if (S.live && T - S.ot > AH_SILENT) {
     ahSend(false);
     return;
   }
@@ -603,6 +598,7 @@ function ahStep(dt, T) {
     intoTheirs = me === 'p1' ? P.y < -AH.PR : P.y > AH.H + AH.PR;
   if (intoMine) {
     S.taken++;
+    if (S.live) LiveScore.keep(S.id, { taken: S.taken });
     ahGoal(other(me), T);
     // I conceded: the puck comes back to my side, standing still
     Object.assign(P, {
@@ -1193,7 +1189,7 @@ function ahDraw(T) {
     c.restore();
     c.globalAlpha = 1;
   }
-  if (S.live && (S.phase === 'play' || S.phase === 'count') && S.ot && T - S.ot > 3000)
+  if (S.live && (S.phase === 'play' || S.phase === 'count') && S.ot && T - S.ot > AH_SILENT)
     pill(`${String(nameOf(op))} lost connection…`, mid + 14, 'rgba(229,50,43,.92)');
   if (g.status === 'done') {
     if (!S.res0) S.res0 = T + 700;

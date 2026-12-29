@@ -18,7 +18,7 @@
   K.env = e => {
     E = e;
   };
-  const nowMs = () => Date.now();
+  const nowMs = () => Date.now() + (window.clockOffset || 0);
   const path = (gid, p, i) => 'live/' + gid + '_k_' + p + '_' + i;
   /* a computer player never joins a live race, so that game only has Play */
   K.btn = g =>

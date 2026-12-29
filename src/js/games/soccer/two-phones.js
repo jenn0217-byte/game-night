@@ -93,17 +93,17 @@ function rsSend(S, force) {
     body = {
       rs: 1,
       host: 1,
-      at: Date.now(),
+      at: now(),
       kit: S.M.my.kit,
       s: JSON.stringify(Zs, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)),
     };
-  } else body = { rs: 1, host: 0, at: Date.now(), kit: KITK.get().k, acts: JSON.stringify(N.out) };
+  } else body = { rs: 1, host: 0, at: now(), kit: KITK.get().k, acts: JSON.stringify(N.out) };
   attempt(() => N.my.set(body).catch(() => {}));
 }
 function rsIn(S, d) {
   const N = S.net;
   if (!d || !d.rs) return;
-  const fresh = !d.bye && Math.abs(Date.now() - d.at) < 8000;
+  const fresh = !d.bye && Math.abs(now() - d.at) < 8000;
   if (N.role === 'host') {
     if (d.host) {
       if (fresh && S.ph === 'lobby' && me === 'p2') {
@@ -348,7 +348,7 @@ Z.draw = function (c, S, t) {
     c.font = '4px PS2P';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(N.gone ? 'SHE LEFT THE GAME' : 'LOST CONNECTION...', G.W / 2, 48);
+    c.fillText(N.gone ? `${String(nameOf(other(me))).toUpperCase()} LEFT THE GAME` : 'LOST CONNECTION...', G.W / 2, 48);
     c.font = '2.6px PS2P';
     c.fillText(N.gone ? 'Tap the menu button to leave' : 'Waiting for their phone', G.W / 2, 54.5);
     c.restore();
