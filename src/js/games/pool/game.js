@@ -575,17 +575,28 @@ function poolTableArt(scale) {
   ctx.fillRect(PL.L - 2.4, PL.T - 2.4, 0.5, PL.B - PL.T + 4.8);
   const felt = ctx.createRadialGradient(50, 95, 8, 50, 95, 112);
   felt.addColorStop(0, '#2CA5A2');
-  felt.addColorStop(0.65, '#22918F');
-  felt.addColorStop(1, '#16716F');
+  felt.addColorStop(0.6, '#1F8A88');
+  felt.addColorStop(1, '#0F5F5E');
   ctx.fillStyle = felt;
   ctx.fillRect(PL.L, PL.T, PL.R - PL.L, PL.B - PL.T);
   for (let i = 0; i < 900; i++) {
     ctx.fillStyle = random() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.04)';
     ctx.fillRect(PL.L + random() * (PL.R - PL.L), PL.T + random() * (PL.B - PL.T), 0.35, 0.35);
   }
-  ctx.fillStyle = 'rgba(0,0,0,.18)';
-  ctx.fillRect(PL.L, PL.T, PL.R - PL.L, 0.9);
-  ctx.fillRect(PL.L, PL.T, 0.9, PL.B - PL.T);
+  // the cushions stand over the cloth: a soft shadow along each, deeper on the side away from the lamps
+  for (const [x, y, toX, toY, strength] of [
+    [PL.L, PL.T, 0, 5, 0.34],
+    [PL.L, PL.T, 5, 0, 0.3],
+    [PL.L, PL.B, 0, -3.5, 0.2],
+    [PL.R, PL.T, -3.5, 0, 0.2],
+  ]) {
+    const shade = ctx.createLinearGradient(x, y, x + toX, y + toY);
+    shade.addColorStop(0, `rgba(0,30,34,${strength})`);
+    shade.addColorStop(0.4, `rgba(0,30,34,${strength * 0.35})`);
+    shade.addColorStop(1, 'rgba(0,30,34,0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(PL.L, PL.T, PL.R - PL.L, PL.B - PL.T);
+  }
   ctx.fillStyle = 'rgba(255,255,255,.08)';
   ctx.fillRect(PL.L, PL.B - 0.6, PL.R - PL.L, 0.6);
   ctx.fillRect(PL.R - 0.6, PL.T, 0.6, PL.B - PL.T);
@@ -639,9 +650,11 @@ function poolTableArt(scale) {
       [50, 48],
       [50, 142],
     ].forEach(([lx, ly]) => {
-      const gradient = ctx.createRadialGradient(lx, ly, 0, lx, ly, 40);
-      gradient.addColorStop(0, 'rgba(255,255,255,.06)');
-      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+      // two lamps hang over the table
+      const gradient = ctx.createRadialGradient(lx, ly, 0, lx, ly, 52);
+      gradient.addColorStop(0, 'rgba(226,255,240,.2)');
+      gradient.addColorStop(0.45, 'rgba(226,255,240,.1)');
+      gradient.addColorStop(1, 'rgba(226,255,240,0)');
       ctx.fillStyle = gradient;
       ctx.fillRect(L, THREE, Rr - L, B - THREE);
     });
@@ -1083,9 +1096,16 @@ function poolSceneLayer(view, game, artScale) {
     gut(114, opp);
     ctx.restore();
   }
-  ctx.fillStyle = 'rgba(0,0,0,.28)';
-  roundedRect(ctx, PTX + 0.6, POOL_MARGIN_Y + 1, 100, 190, 5.5);
+  // the table stands on the carpet
+  ctx.save();
+  ctx.shadowColor = 'rgba(46,4,32,.6)';
+  ctx.shadowBlur = 7 * artScale;
+  ctx.shadowOffsetX = 1.2 * artScale;
+  ctx.shadowOffsetY = 2.4 * artScale;
+  ctx.fillStyle = '#4A1E10';
+  roundedRect(ctx, PTX, POOL_MARGIN_Y, 100, 190, 5.5);
   ctx.fill();
+  ctx.restore();
   ctx.drawImage(view.st.art, PTX, POOL_MARGIN_Y, 100, 190);
   /* left: power meter track */
   const mine = active && game.turn === me;

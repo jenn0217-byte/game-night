@@ -6,7 +6,7 @@
   const style = document.createElement('style');
   style.textContent = `
     #view .tsc.smsc.wks {
-      background: linear-gradient(#2a1460, #4a1f86 38%, #7a2c93 62%, #2b1257 62.2%, #1b0b3e) !important;
+      background: linear-gradient(#2a1460, #4a1f86 38%, #6a2789 56%, #2b1257 74%, #1b0b3e) !important;
       position: relative;
       overflow: hidden;
       padding-left: 0 !important;
@@ -15,6 +15,10 @@
     .wks > * {
       position: relative;
       z-index: 2;
+    }
+    /* the curtain hangs behind the names */
+    .wks > .wkst {
+      z-index: 0;
     }
     .wks .thud {
       padding-left: 12px;
@@ -40,6 +44,17 @@
       pointer-events: none;
       -webkit-mask: linear-gradient(transparent, #000 150px);
       mask: linear-gradient(transparent, #000 150px);
+      /* a velvet curtain: light from the stage at its foot, dark at the sides, soft folds */
+      background:
+        radial-gradient(70% 46% at 50% 100%, rgba(255, 150, 214, 0.5), transparent),
+        linear-gradient(90deg, rgba(20, 6, 52, 0.62), transparent 26% 74%, rgba(20, 6, 52, 0.62)),
+        repeating-linear-gradient(
+          90deg,
+          rgba(24, 6, 60, 0.5) 0,
+          rgba(255, 170, 235, 0.13) 13px,
+          rgba(255, 170, 235, 0.05) 21px,
+          rgba(24, 6, 60, 0.5) 34px
+        );
     }
     .wkst .bk u {
       position: absolute;
@@ -81,7 +96,10 @@
       bottom: -16px;
       height: 34px;
       border-radius: 50%;
-      background: linear-gradient(#ffd9ec, #e58cc0);
+      background:
+        radial-gradient(26% 60% at 32% 34%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(26% 60% at 68% 34%, rgba(255, 255, 255, 0.85), transparent),
+        linear-gradient(#ffd9ec, #e07fb8);
       box-shadow:
         0 9px 0 #8e2f78,
         0 22px 34px rgba(0, 0, 0, 0.45);
