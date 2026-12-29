@@ -48,6 +48,17 @@ test('one-phone games', { concurrency: LANES }, async t => {
   );
 });
 
+test('a tap where a swipe is needed says what to do', { skip: ONLY.length && !ONLY.includes('tvbowl') }, async () => {
+  const page = await apps[0].game('tvbowl');
+  await ready(page);
+  await page.click('[data-a="go"], #gm button.pink');
+  const pad = page.locator('.bwpad');
+  await pad.waitFor();
+  await pad.click();
+  await page.waitForSelector('body > .toast:has-text("swipe up")');
+  await page.context().close();
+});
+
 async function check(app, key) {
   const page = await app.game(key);
   await ready(page);

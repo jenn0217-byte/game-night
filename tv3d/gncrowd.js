@@ -146,6 +146,7 @@
   function cue(W, mood, who, all, ms) {
     if (!W || !W.R || !W.cv) return;
     const C = W.crowd || make(W);
+    if (!C.ready) return; // an empty frame is worse than none, the next throw has the crowd
     C.mood = LOOK[mood] ? mood : 'clap';
     C.t0 = performance.now() + 160;
     C.t1 = C.t0 + (ms || 1500);
@@ -198,10 +199,17 @@
         return;
       }
     } else if (G && (W.crN = (W.crN || 0) + 1) < 60) return;
-    W.crW = 1;
     const m = C.figures3D || {};
+    if (Object.values(m).some(r => r.p.busy)) return; // hair and clothes are still loading
+    W.crW = 1;
     for (const s in m) m[s].wrap.visible = true;
-    attempt(() => W.R.compile(C.scene, C.cam));
+    const characters = G && G.G,
+      done = () => (C.ready = true);
+    if (characters && characters.madeReady) characters.madeReady(W.R, C.scene, C.cam).then(done, done);
+    else {
+      attempt(() => W.R.compile(C.scene, C.cam));
+      done();
+    }
     for (const s in m) m[s].wrap.visible = false;
   }
   function frame(W, now) {

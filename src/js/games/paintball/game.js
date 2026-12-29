@@ -162,7 +162,7 @@ G.paint = {
         ? ''
         : can
           ? step === 1
-            ? `${res ? res + ' · ' : ''}Tap a green square (or stay put)`
+            ? `${res ? res + ' · ' : ''}Tap a white square (or stay put)`
             : step === 2
               ? 'Tap any square to aim that way'
               : 'Tap Fire to lock it in'
@@ -210,7 +210,7 @@ G.paint = {
           pl.to = [c, r];
           playEffect('tick');
         } else {
-          toast('You can move up to 2 squares');
+          toast('Tap one of the white squares');
           return;
         }
       } else {

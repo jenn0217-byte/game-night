@@ -334,7 +334,8 @@ Object.assign(window.TV3D_CFG, {
 /* one phone = no "on your phone" */ (function (C) {
   const w = [
     [': can reach.*$', ''],
-    ['PICK ON YOUR PHONE', 'PICK BELOW'],
+    [' ON YOUR PHONE', ''],
+    [' a number on their phone', ' a number'],
     ['pick on your phone', 'pick below'],
     ['Everyone pick a number on your phone', 'Pick a number'],
     [': college or career\\? Pick on your phone', ': college or career?'],
@@ -352,7 +353,8 @@ Object.assign(window.TV3D_CFG, {
       if (c) (c.words = c.words || []).push([a, b]);
     };
   add('tvcorn', 'line up on your phone, then hold the big button and toss', 'swipe up to toss');
-  add('tvbowl', 'Line up on your phone, then hold the big button and bowl', 'Hold and swipe up to bowl');
+  add('tvbowl', 'Line up on your phone, then hold the big button, swing and let go', 'Hold and swipe up to bowl');
+  add('tvwho', 'Ask on your phone', 'Ask below');
   add('tvskee', 'Hold the big button and roll the ball', 'Swipe up to roll');
   add('tvdarts', 'Aim on your phone, then hold the big button and throw', 'Aim, then swipe up to throw');
   add(

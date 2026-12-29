@@ -798,6 +798,16 @@
     push();
   };
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
+  /* a short message in the middle: how to throw, whose turn it is */
+  L.toast = (text, ms) => {
+    document.querySelector('body > .toast')?.remove();
+    const d = document.createElement('div');
+    d.className = 'toast';
+    d.setAttribute('role', 'status');
+    d.textContent = text;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), ms || 2200);
+  };
   L.live = (a, x) => L.send(Object.assign({ t: 'live', a }, x || {}));
   // computer players that need to be told what to do (most games play empty seats on their own)
   const BOT = (window.TV3D_BOTS || {})[KEY];

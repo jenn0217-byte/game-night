@@ -6878,13 +6878,13 @@ html.tv .triv.tvN .tpc .tpf svg {
 .sxwatch .sxcard span {
   display: none;
 }
-.sxwatch .sxnow div b {
+.sxwatch .sxnow div:not(.sxcard) b {
   display: block;
   font:
     600 25px/1.1 'Lavi Display',
     sans-serif;
 }
-.sxwatch .sxnow div > span {
+.sxwatch .sxnow div:not(.sxcard) > span {
   display: block;
   margin-top: 4px;
   font-size: 17px;

@@ -1376,7 +1376,7 @@ html.once #gm .duph .u9p .ub .big {
     bottom: -28px;
   }
   html:not(.land) #tvstage .bwmini {
-    zoom: 1.5;
+    zoom: 1.2; /* the X stands on its left */
   }
   #gm .waitbox.bwwait span {
     font-size: 26px !important;
@@ -5044,4 +5044,13 @@ html.tv3d body .sxp .hd .sxcard b {
     flex: none;
     margin: 0;
   }
+}
+/* a message stands over the picture, not under the finger on the big button */
+body > .toast {
+  top: 36%;
+  bottom: auto;
+  width: max-content;
+  max-width: 86%;
+  font-size: 17px;
+  pointer-events: none;
 }
