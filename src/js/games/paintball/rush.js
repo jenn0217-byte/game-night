@@ -349,6 +349,38 @@
       q.lineTo(x + a, y - l);
       q.stroke();
     }
+    /* soft lighter and darker patches, sun from the upper left */
+    for (let i = 0; i < 40; i++) {
+      const x = rn() * 800,
+        y = rn() * h,
+        r = 60 + rn() * 130,
+        soft = q.createRadialGradient(x, y, 0, x, y, r),
+        tone = i % 2 ? '10,96,48' : '190,255,150';
+      soft.addColorStop(0, `rgba(${tone},${0.07 + rn() * 0.07})`);
+      soft.addColorStop(1, `rgba(${tone},0)`);
+      q.fillStyle = soft;
+      q.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    const sun = q.createLinearGradient(0, 0, 800, h);
+    sun.addColorStop(0, 'rgba(255,255,200,.18)');
+    sun.addColorStop(0.5, 'rgba(255,255,200,0)');
+    sun.addColorStop(1, 'rgba(0,60,50,.18)');
+    q.fillStyle = sun;
+    q.fillRect(0, 0, 800, h);
+    /* the bunkers never move: their long soft shade is part of the grass */
+    for (const b of BUNK(H))
+      for (const grow of [2.2, 1.4, 0.7]) {
+        q.fillStyle = 'rgba(0,54,30,.13)';
+        q.beginPath();
+        q.roundRect(
+          (b.x - b.w / 2 - grow + 1.4) * 8,
+          (b.y - b.h / 2 - 21 - grow + 2.4) * 8,
+          (b.w + grow * 2) * 8,
+          (b.h + grow * 2) * 8,
+          (Math.min(b.w, b.h) * 0.4 + grow) * 8,
+        );
+        q.fill();
+      }
     return T;
   };
   /* top-down arena. bunkers are rounded boxes [x,y,w,h,colour] in a mirrored layout */

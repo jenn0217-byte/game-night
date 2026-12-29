@@ -185,30 +185,51 @@ function twRoom(W, H, dpr) {
   gr.addColorStop(1, '#E3D6C4');
   c.fillStyle = gr;
   c.fillRect(0, 0, W, hz + 2);
-  c.save();
-  c.globalAlpha = 0.2;
-  c.fillStyle = '#FFF7E6';
-  for (let k = 0; k < 3; k++) {
-    const x0 = -W * 0.35 + k * W * 0.24;
-    c.beginPath();
-    c.moveTo(x0, hz - H * 1.25);
-    c.lineTo(x0 + W * 0.13, hz - H * 1.25);
-    c.lineTo(x0 + W * 0.7, hz);
-    c.lineTo(x0 + W * 0.48, hz);
-    c.closePath();
-    c.fill();
-  }
-  c.restore();
+  // the sun comes in through a window behind us: its light on the wall, four panes, leaning with the sun
+  const sunOnWall = (x, y, w, h) => {
+    const lean = h * 0.22;
+    for (const [u, v] of [
+      [0, 0],
+      [0.52, 0],
+      [0, 0.52],
+      [0.52, 0.52],
+    ]) {
+      const px0 = x + u * w - v * lean,
+        py0 = y + v * h,
+        g2 = c.createLinearGradient(px0, py0, px0 + w * 0.48, py0 + h * 0.48);
+      g2.addColorStop(0, 'rgba(255,248,226,.62)');
+      g2.addColorStop(1, 'rgba(255,240,206,.30)');
+      c.fillStyle = g2;
+      c.beginPath();
+      c.moveTo(px0, py0);
+      c.lineTo(px0 + w * 0.48, py0 + h * 0.05);
+      c.lineTo(px0 + w * 0.48 - lean * 0.48, py0 + h * 0.53);
+      c.lineTo(px0 - lean * 0.48, py0 + h * 0.48);
+      c.closePath();
+      c.fill();
+    }
+  };
+  sunOnWall(W * 0.62, hz - H * 0.72, W * 0.34, H * 0.56);
   const fx = W * 0.1,
     fy = hz - H * 0.7,
     fw = W * 0.4,
     fh = H * 0.25;
-  c.fillStyle = 'rgba(60,40,20,.18)';
-  c.fillRect(fx + 4, fy + 6, fw, fh);
-  c.fillStyle = '#6E4C2F';
+  for (let k = 0; k < 5; k++) {
+    c.fillStyle = 'rgba(70,42,18,.055)';
+    rrect(c, fx + 2 - k, fy + 5 - k, fw + 4 + k * 2, fh + 5 + k * 2, 4 + k);
+    c.fill();
+  }
+  gr = c.createLinearGradient(fx, fy, fx, fy + fh);
+  gr.addColorStop(0, '#8E6440');
+  gr.addColorStop(0.08, '#74502F');
+  gr.addColorStop(1, '#583A21');
+  c.fillStyle = gr;
   c.fillRect(fx, fy, fw, fh);
-  c.fillStyle = '#F4EDE1';
-  c.fillRect(fx + 5, fy + 5, fw - 10, fh - 10);
+  c.fillStyle = '#F7F1E6';
+  c.fillRect(fx + 6, fy + 6, fw - 12, fh - 12);
+  c.fillStyle = 'rgba(70,42,18,.16)';
+  c.fillRect(fx + 6, fy + 6, fw - 12, 3);
+  c.fillRect(fx + 6, fy + 6, 3, fh - 12);
   const ax = fx + fw * 0.18,
     ay = fy + fh * 0.18,
     aw = fw * 0.64,
@@ -272,10 +293,49 @@ function twRoom(W, H, dpr) {
       c.stroke();
     }
   }
-  c.fillStyle = '#F3EEE6';
-  c.fillRect(0, hz - H * 0.03, W, H * 0.03);
-  c.fillStyle = 'rgba(90,60,30,.18)';
-  c.fillRect(0, hz, W, 2);
+  // the same window on the floor, drawn along the boards, and a little shade where the floor meets the wall
+  c.save();
+  c.globalCompositeOperation = 'soft-light';
+  for (const [xa, xb] of [
+    [W * 0.5, W * 0.78],
+    [W * 0.82, W * 1.1],
+  ])
+    for (const [ya, yb] of [
+      [hz + H * 0.1, hz + H * 0.2],
+      [hz + H * 0.215, hz + H * 0.37],
+    ]) {
+      c.fillStyle = 'rgba(255,250,225,.6)';
+      c.beginPath();
+      c.moveTo(xAt(xa, ya), ya);
+      c.lineTo(xAt(xb, ya), ya);
+      c.lineTo(xAt(xb, yb) - W * 0.03, yb);
+      c.lineTo(xAt(xa, yb) - W * 0.03, yb);
+      c.closePath();
+      c.fill();
+    }
+  c.restore();
+  gr = c.createLinearGradient(0, hz, 0, hz + H * 0.09);
+  gr.addColorStop(0, 'rgba(96,58,24,.30)');
+  gr.addColorStop(1, 'rgba(96,58,24,0)');
+  c.fillStyle = gr;
+  c.fillRect(0, hz, W, H * 0.09);
+  gr = c.createLinearGradient(0, hz - H * 0.036, 0, hz);
+  gr.addColorStop(0, '#FFFDF8');
+  gr.addColorStop(0.16, '#F6F0E6');
+  gr.addColorStop(0.2, '#E6DCCB');
+  gr.addColorStop(0.3, '#F3ECE0');
+  gr.addColorStop(1, '#DED2BF');
+  c.fillStyle = gr;
+  c.fillRect(0, hz - H * 0.036, W, H * 0.036);
+  c.fillStyle = 'rgba(80,50,24,.16)';
+  c.fillRect(0, hz - H * 0.039, W, H * 0.004);
+  c.fillStyle = 'rgba(80,50,24,.34)';
+  c.fillRect(0, hz - 1, W, 2.5);
+  gr = c.createRadialGradient(W * 0.5, A, 0, W * 0.5, A, W * 0.85);
+  gr.addColorStop(0, 'rgba(255,250,236,.34)');
+  gr.addColorStop(1, 'rgba(255,250,236,0)');
+  c.fillStyle = gr;
+  c.fillRect(0, hz, W, RH - hz);
   const main = c,
     ly0 = hz - H * 0.75,
     ly1 = hz + H * 0.2,
@@ -291,67 +351,138 @@ function twRoom(W, H, dpr) {
     sx1 = W * 0.7,
     arm = W * 0.1,
     sh = H;
-  c.fillStyle = 'rgba(60,30,15,.28)';
-  c.beginPath();
-  c.ellipse((sx0 + sx1) / 2, sb + 2, (sx1 - sx0) * 0.55, H * 0.025, 0, 0, 7);
-  c.fill();
-  c.fillStyle = '#3A2418';
-  [sx0 + arm * 0.6, sx1 - arm * 0.6, (sx0 + sx1) / 2].forEach(x => c.fillRect(x - 3, sb - H * 0.03, 6, H * 0.03));
-  const red = (y0, y1) => {
-    const g2 = c.createLinearGradient(0, y0, 0, y1);
-    g2.addColorStop(0, '#C8433A');
-    g2.addColorStop(0.5, '#AE2E28');
-    g2.addColorStop(1, '#83201D');
-    return g2;
+  // a soft shadow under something standing on the floor: darkest where it touches
+  const floorShade = (x, y, rx, ry, dark) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(rx, ry);
+    const g2 = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g2.addColorStop(0, `rgba(66,34,14,${dark})`);
+    g2.addColorStop(0.6, `rgba(66,34,14,${dark * 0.7})`);
+    g2.addColorStop(1, 'rgba(66,34,14,0)');
+    c.fillStyle = g2;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
   };
-  c.fillStyle = red(sb - sh * 0.31, sb - sh * 0.12);
-  rrect(c, sx0 + arm * 0.7, sb - sh * 0.31, sx1 - sx0 - arm * 1.4, sh * 0.21, sh * 0.03);
-  c.fill();
-  c.strokeStyle = 'rgba(80,15,12,.45)';
-  c.lineWidth = 2;
-  c.beginPath();
-  c.moveTo((sx0 + sx1) / 2, sb - sh * 0.29);
-  c.lineTo((sx0 + sx1) / 2, sb - sh * 0.14);
-  c.stroke();
-  c.fillStyle = '#E4A93C';
-  c.save();
-  c.translate(sx0 + arm + W * 0.08, sb - sh * 0.17);
-  c.rotate(-0.18);
-  rrect(c, -W * 0.07, -sh * 0.07, W * 0.14, sh * 0.11, 8);
-  c.fill();
-  c.restore();
-  c.fillStyle = '#F1E6D2';
-  c.save();
-  c.translate(sx1 - arm - W * 0.07, sb - sh * 0.165);
-  c.rotate(0.14);
-  rrect(c, -W * 0.06, -sh * 0.06, W * 0.12, sh * 0.1, 8);
-  c.fill();
-  c.restore();
-  c.fillStyle = red(sb - sh * 0.15, sb - sh * 0.02);
-  rrect(c, sx0 + arm * 0.6, sb - sh * 0.15, sx1 - sx0 - arm * 1.2, sh * 0.13, sh * 0.025);
-  c.fill();
-  c.fillStyle = 'rgba(255,170,150,.18)';
-  rrect(c, sx0 + arm * 0.7, sb - sh * 0.148, sx1 - sx0 - arm * 1.4, sh * 0.022, 6);
-  c.fill();
-  c.strokeStyle = 'rgba(80,15,12,.4)';
-  c.beginPath();
-  c.moveTo((sx0 + sx1) / 2, sb - sh * 0.15);
-  c.lineTo((sx0 + sx1) / 2, sb - sh * 0.03);
-  c.stroke();
-  [sx0, sx1 - arm].forEach(x => {
-    c.fillStyle = red(sb - sh * 0.21, sb - sh * 0.02);
-    rrect(c, x, sb - sh * 0.21, arm, sh * 0.19, arm * 0.45);
+  // a puffy piece of the sofa: round shading, a dark seam around it and a lit upper edge
+  const puff = (x, y, w, h, rad, [lit, mid, deep, seam]) => {
+    c.save();
+    rrect(c, x, y, w, h, rad);
+    c.fillStyle = mid;
     c.fill();
-    c.fillStyle = 'rgba(255,180,160,.16)';
-    rrect(c, x + arm * 0.15, sb - sh * 0.205, arm * 0.7, sh * 0.03, arm * 0.3);
+    c.clip();
+    let g2 = c.createLinearGradient(0, y, 0, y + h);
+    g2.addColorStop(0, lit);
+    g2.addColorStop(0.45, mid);
+    g2.addColorStop(1, deep);
+    c.fillStyle = g2;
+    c.fillRect(x, y, w, h);
+    g2 = c.createLinearGradient(x, 0, x + w, 0);
+    const side = Math.min(0.2, (rad * 1.4) / w);
+    g2.addColorStop(0, 'rgba(60,8,10,.34)');
+    g2.addColorStop(side, 'rgba(60,8,10,0)');
+    g2.addColorStop(1 - side, 'rgba(60,8,10,0)');
+    g2.addColorStop(1, 'rgba(60,8,10,.34)');
+    c.fillStyle = g2;
+    c.fillRect(x, y, w, h);
+    c.save();
+    c.translate(x + w * 0.62, y + h * 0.3);
+    c.scale(w * 0.42, h * 0.38);
+    g2 = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g2.addColorStop(0, 'rgba(255,190,170,.30)');
+    g2.addColorStop(1, 'rgba(255,190,170,0)');
+    c.fillStyle = g2;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+    c.restore();
+    c.strokeStyle = seam;
+    c.lineWidth = Math.max(1.5, H * 0.004);
+    rrect(c, x, y, w, h, rad);
+    c.stroke();
+    c.strokeStyle = 'rgba(255,205,190,.42)';
+    c.lineWidth = Math.max(1, H * 0.003);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(x + rad * 1.1, y + H * 0.006);
+    c.lineTo(x + w - rad * 1.1, y + H * 0.006);
+    c.stroke();
+  };
+  const RED = ['#DB554A', '#BE3831', '#8C2320', '#6B1817'],
+    REDDARK = ['#A92F2A', '#93261F', '#6E1A18', '#561212'],
+    mx = (sx0 + sx1) / 2;
+  floorShade(mx, sb + H * 0.004, (sx1 - sx0) * 0.6, H * 0.05, 0.5);
+  [sx0 + arm * 0.6, sx1 - arm * 0.6, mx].forEach(x => {
+    gr = c.createLinearGradient(x - 4, 0, x + 4, 0);
+    gr.addColorStop(0, '#7A4E30');
+    gr.addColorStop(1, '#3A2214');
+    c.fillStyle = gr;
+    c.beginPath();
+    c.moveTo(x - W * 0.012, sb - H * 0.035);
+    c.lineTo(x + W * 0.012, sb - H * 0.035);
+    c.lineTo(x + W * 0.007, sb + H * 0.004);
+    c.lineTo(x - W * 0.007, sb + H * 0.004);
+    c.closePath();
     c.fill();
   });
+  // back, two back cushions, the front board, two seats, then the arms
+  const in0 = sx0 + arm * 0.72,
+    in1 = sx1 - arm * 0.72;
+  puff(in0, sb - sh * 0.325, in1 - in0, sh * 0.25, sh * 0.035, REDDARK);
+  puff(in0 + 2, sb - sh * 0.305, mx - in0 - 3, sh * 0.19, sh * 0.034, RED);
+  puff(mx + 1, sb - sh * 0.305, in1 - mx - 3, sh * 0.19, sh * 0.034, RED);
+  const pillow = (x, y, w, h, turn, [lit, mid, deep]) => {
+    c.save();
+    c.translate(x, y);
+    c.rotate(turn);
+    const shape = grow => {
+      const a = w / 2 + grow,
+        b = h / 2 + grow;
+      c.beginPath();
+      c.moveTo(-a, -b);
+      c.quadraticCurveTo(0, -b * 0.8, a, -b);
+      c.quadraticCurveTo(a * 0.86, 0, a, b);
+      c.quadraticCurveTo(0, b * 0.9, -a, b);
+      c.quadraticCurveTo(-a * 0.86, 0, -a, -b);
+      c.closePath();
+    };
+    c.save();
+    c.translate(W * 0.008, H * 0.01);
+    shape(2);
+    c.fillStyle = 'rgba(60,8,10,.30)';
+    c.fill();
+    c.restore();
+    shape(0);
+    const g2 = c.createRadialGradient(w * 0.12, -h * 0.18, 0, 0, 0, w * 0.72);
+    g2.addColorStop(0, lit);
+    g2.addColorStop(0.55, mid);
+    g2.addColorStop(1, deep);
+    c.fillStyle = g2;
+    c.fill();
+    c.strokeStyle = deep;
+    c.lineWidth = Math.max(1.4, H * 0.0035);
+    c.lineJoin = 'round';
+    c.stroke();
+    c.restore();
+  };
+  pillow(sx0 + arm + W * 0.085, sb - sh * 0.185, W * 0.15, sh * 0.125, -0.18, ['#F6CB74', '#E4A93C', '#B87C20']);
+  pillow(sx1 - arm - W * 0.075, sb - sh * 0.18, W * 0.13, sh * 0.115, 0.14, ['#FFFAF0', '#F1E6D2', '#CDBB9C']);
+  puff(in0, sb - sh * 0.09, in1 - in0, sh * 0.07, sh * 0.014, REDDARK);
+  puff(in0 + 2, sb - sh * 0.155, mx - in0 - 3, sh * 0.085, sh * 0.03, RED);
+  puff(mx + 1, sb - sh * 0.155, in1 - mx - 3, sh * 0.085, sh * 0.03, RED);
+  [sx0, sx1 - arm].forEach(x => puff(x, sb - sh * 0.215, arm, sh * 0.197, arm * 0.42, RED));
   const px = W * 0.9,
     pb = hz + H * 0.085,
     ph = H * 0.12,
     pt = W * 0.1,
     pbw = W * 0.075;
-  const lc = ['#2F6B3B', '#3E7D46', '#4F9A55', '#2A5E35', '#5AA35E'];
+  // each leaf: its colour, its lit half, its shaded half
+  const lc = [
+    ['#2F7440', '#4C9A58', '#245C33'],
+    ['#3E8549', '#62AE66', '#2F6C3B'],
+    ['#4F9F56', '#7CC479', '#3C8546'],
+    ['#2B673A', '#468F52', '#205230'],
+    ['#5AAA5F', '#8ACD84', '#458F4D'],
+  ];
   for (let k = 0; k < 15; k++) {
     const a = -Math.PI * (0.16 + 0.68 * (k / 14)) + (r() - 0.5) * 0.25,
       len = H * (0.16 + r() * 0.17),
@@ -368,48 +499,73 @@ function twRoom(W, H, dpr) {
     c.save();
     c.translate(tx, ty);
     c.rotate(a + (Math.PI / 2) * (r() < 0.5 ? 0.15 : -0.15));
-    c.fillStyle = lc[k % lc.length];
+
     const lw = H * (0.045 + r() * 0.025),
       ll = H * (0.07 + r() * 0.04);
     c.beginPath();
     c.moveTo(0, ll * 0.2);
     c.bezierCurveTo(lw, ll * 0.1, lw * 0.9, -ll * 0.8, 0, -ll);
     c.bezierCurveTo(-lw * 0.9, -ll * 0.8, -lw, ll * 0.1, 0, ll * 0.2);
+    const leafLit = c.createLinearGradient(-lw, -ll * 0.6, lw, -ll * 0.2);
+    leafLit.addColorStop(0, lc[k % lc.length][1]);
+    leafLit.addColorStop(0.49, lc[k % lc.length][0]);
+    leafLit.addColorStop(0.51, lc[k % lc.length][2]);
+    leafLit.addColorStop(1, lc[k % lc.length][0]);
+    c.fillStyle = leafLit;
     c.fill();
-    c.strokeStyle = 'rgba(220,240,200,.35)';
-    c.lineWidth = 0.8;
+    c.strokeStyle = 'rgba(22,58,30,.55)';
+    c.lineWidth = Math.max(1, H * 0.0022);
+    c.stroke();
+    c.strokeStyle = 'rgba(226,246,206,.5)';
+    c.lineWidth = Math.max(0.8, H * 0.0016);
     c.beginPath();
     c.moveTo(0, ll * 0.15);
     c.lineTo(0, -ll * 0.9);
+    for (const q of [0.2, 0.42, 0.62])
+      for (const sd of [-1, 1]) {
+        c.moveTo(0, -ll * q);
+        c.lineTo(sd * lw * 0.52, -ll * (q + 0.16));
+      }
     c.stroke();
     c.restore();
   }
-  c.fillStyle = 'rgba(60,30,15,.25)';
-  c.beginPath();
-  c.ellipse(px, pb + 2, pt * 0.9, H * 0.015, 0, 0, 7);
-  c.fill();
+  floorShade(px - W * 0.015, pb + H * 0.002, pt * 1.35, H * 0.032, 0.55);
   gr = c.createLinearGradient(px - pt, 0, px + pt, 0);
-  gr.addColorStop(0, '#A9532F');
-  gr.addColorStop(0.4, '#D47A4C');
-  gr.addColorStop(1, '#8E4325');
+  gr.addColorStop(0, '#9A4926');
+  gr.addColorStop(0.18, '#C96C40');
+  gr.addColorStop(0.55, '#E08A5A');
+  gr.addColorStop(0.72, '#EDA073');
+  gr.addColorStop(0.82, '#CB6E43');
+  gr.addColorStop(1, '#8E4022');
   c.fillStyle = gr;
   c.beginPath();
   c.moveTo(px - pt, pb - ph);
   c.lineTo(px + pt, pb - ph);
-  c.lineTo(px + pbw, pb);
-  c.lineTo(px - pbw, pb);
+  c.lineTo(px + pbw, pb - H * 0.006);
+  c.quadraticCurveTo(px, pb + H * 0.008, px - pbw, pb - H * 0.006);
   c.closePath();
   c.fill();
-  c.fillStyle = '#C9714A';
-  c.fillRect(px - pt * 1.04, pb - ph, pt * 2.08, ph * 0.14);
+  // the rim throws a little shade on the pot and catches the light on top
+  c.fillStyle = 'rgba(92,36,14,.38)';
+  c.beginPath();
+  c.moveTo(px - pt, pb - ph * 0.86);
+  c.lineTo(px + pt, pb - ph * 0.86);
+  c.lineTo(px + pt * 0.965, pb - ph * 0.74);
+  c.lineTo(px - pt * 0.965, pb - ph * 0.74);
+  c.closePath();
+  c.fill();
+  c.fillStyle = gr;
+  rrect(c, px - pt * 1.08, pb - ph * 1.04, pt * 2.16, ph * 0.2, ph * 0.05);
+  c.fill();
+  c.strokeStyle = 'rgba(255,222,196,.6)';
+  c.lineWidth = Math.max(1, H * 0.003);
+  c.beginPath();
+  c.moveTo(px - pt * 1.02, pb - ph * 1.02);
+  c.lineTo(px + pt * 1.02, pb - ph * 1.02);
+  c.stroke();
   c = main;
   c.imageSmoothingEnabled = true;
   c.drawImage(lay, 0, ly0, W, ly1 - ly0);
-  gr = c.createRadialGradient(W * 0.5, A, 0, W * 0.5, A, W * 0.85);
-  gr.addColorStop(0, 'rgba(255,250,236,.34)');
-  gr.addColorStop(1, 'rgba(255,250,236,0)');
-  c.fillStyle = gr;
-  c.fillRect(0, hz, W, RH - hz);
   gr = c.createLinearGradient(0, 0, W, 0);
   gr.addColorStop(0, 'rgba(40,24,10,.16)');
   gr.addColorStop(0.18, 'rgba(40,24,10,0)');

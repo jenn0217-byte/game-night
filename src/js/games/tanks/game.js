@@ -461,63 +461,8 @@ function clouds(c, S, N, SS) {
       });
       return;
     }
-    const lit = c.createLinearGradient(0, k.y - 9 * k.s, 0, k.y + 5 * k.s);
-    lit.addColorStop(0, SS ? 'rgba(255,232,220,.85)' : 'rgba(255,255,255,.96)');
-    lit.addColorStop(1, SS ? 'rgba(226,140,160,.35)' : 'rgba(214,234,248,.75)');
-    c.fillStyle = lit;
-    c.beginPath();
-    for (const [dx, dy, r] of [
-      [-1, 0.6, 4],
-      [4.5, -2.4, 5.6],
-      [11, -1.4, 4.8],
-      [16, 1, 3.6],
-    ]) {
-      c.moveTo(k.x + (dx + r) * k.s, k.y + dy * k.s);
-      c.arc(k.x + dx * k.s, k.y + dy * k.s, r * k.s, 0, 7);
-    }
-    c.roundRect(k.x - 5 * k.s, k.y - 0.4 * k.s, 24.6 * k.s, 5 * k.s, 2.5 * k.s);
-    c.fill('nonzero');
+    c.drawImage(TankPicture.cloudPicture(SS), k.x - 9 * k.s, k.y - 11 * k.s, 34 * k.s, 18 * k.s);
   });
-}
-// hills in the distance
-function farHills(c, { H, Y, XL, XR, N, SS }) {
-  for (const [up, wave, col] of N
-    ? [
-        [27, 0.05, '#101750'],
-        [18, 0.085, '#0A0F38'],
-      ]
-    : SS
-      ? [
-          [27, 0.05, '#9A4F7C'],
-          [18, 0.085, '#6E3B66'],
-        ]
-      : [
-          [27, 0.05, '#9CCBE4'],
-          [18, 0.085, '#6FB3A4'],
-        ]) {
-    const base = Y(TK.LO + up);
-    c.fillStyle = col;
-    c.beginPath();
-    c.moveTo(XL - 1, H);
-    for (let x = XL - 1; x <= XR + 1; x += 1)
-      c.lineTo(x, base + Math.sin(x * wave + up) * 6 + Math.sin(x * wave * 2.7 + up * 2) * 2.4);
-    c.lineTo(XR + 1, H);
-    c.fill();
-  }
-}
-// pebbles in the earth
-function pebbles(c, { g, Y, PAL, M }) {
-  /* pebbles in the earth */
-  const R = tcvRng((g.seed >>> 0) + 21);
-  c.fillStyle = PAL.peb;
-  for (let i = 0; i < 34; i++) {
-    const x = R() * 100,
-      top = M.ground(me === 'p2' ? 100 - x : x) - 5,
-      y = R() * top;
-    c.beginPath();
-    c.ellipse(x, Y(y), 0.7 + R() * 1.3, 0.5 + R() * 0.7, 0, 0, 7);
-    c.fill();
-  }
 }
 // hit pips, you on the left
 function hitPips(c, { XL, XR, COL, hpS, opp }) {
@@ -1147,143 +1092,7 @@ TCVD.tanks = {
       }
     }
   },
-  drawObs(c, S, M, brk, PAL, N, mx, Y, BL, t) {
-    for (const o of M.obs) {
-      const live = o.ci.filter(k => !brk.has(k));
-      if (!live.length) continue;
-      c.save();
-      c.beginPath();
-      for (const k of live) {
-        const q = M.cells[k],
-          a = mx(q.x0),
-          b = mx(q.x1);
-        c.rect(Math.min(a, b) - 0.03, Y(q.y1) - 0.03, Math.abs(b - a) + 0.06, q.y1 - q.y0 + 0.06);
-      }
-      c.clip();
-      const X0 = Math.min(mx(o.x0), mx(o.x1)),
-        W = Math.abs(mx(o.x1) - mx(o.x0)),
-        top = Y(o.y1),
-        bot = Y(o.y0) + 0.6,
-        bodyTop = Y(o.y0 + o.rows * TK.B);
-      if (o.st === 'stone' || o.st === 'wall') {
-        const tg = c.createLinearGradient(X0, 0, X0 + W, 0);
-        tg.addColorStop(0, PAL.sd);
-        tg.addColorStop(0.28, PAL.st);
-        tg.addColorStop(0.55, PAL.st);
-        tg.addColorStop(0.85, PAL.sd);
-        tg.addColorStop(1, PAL.sl);
-        c.fillStyle = o.st === 'wall' ? PAL.st : tg;
-        c.fillRect(X0, top, W, bot - top);
-        if (o.st === 'wall') {
-          c.strokeStyle = PAL.sl;
-          c.lineWidth = 0.3;
-          for (let y = bodyTop; y < bot; y += 2.5) {
-            c.beginPath();
-            c.moveTo(X0, y);
-            c.lineTo(X0 + W, y);
-            c.stroke();
-            const off = (Math.round((y - bodyTop) / 2.5) % 2) * 2.5;
-            for (let x = X0 + off; x < X0 + W; x += 5) {
-              c.beginPath();
-              c.moveTo(x, y);
-              c.lineTo(x, y + 2.5);
-              c.stroke();
-            }
-          }
-          c.fillStyle = 'rgba(0,0,0,.18)';
-          c.fillRect(X0, top, W, 1.2);
-        }
-        {
-          const R = tcvRng(Math.round(o.x0 * 7) + 3);
-          for (let k = 0; k < Math.round((W * (bot - top)) / 9); k++) {
-            const x = X0 + R() * (W - 2),
-              y = top + 2 + R() * (bot - top - 3),
-              bw = 1 + R() * 2.2;
-            c.fillStyle = R() < 0.6 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.05)';
-            c.fillRect(x, y, bw, 0.7 + R() * 0.6);
-          }
-        }
-        c.fillStyle = 'rgba(0,0,0,.35)';
-        c.fillRect(X0, bodyTop - 0.5, W, 0.5);
-        c.fillStyle = 'rgba(255,255,255,.06)';
-        c.fillRect(X0, bodyTop, W, 0.4);
-        c.fillStyle = '#050B14';
-        for (const [fx, fy, s] of o.win || []) {
-          const x = mx(o.x0 + (o.x1 - o.x0) * fx),
-            y = bodyTop + (bot - bodyTop) * fy;
-          c.beginPath();
-          c.moveTo(x - 0.9 * s, y + 3.6 * s);
-          c.lineTo(x - 0.9 * s, y + 0.9 * s);
-          c.arc(x, y + 0.9 * s, 0.9 * s, Math.PI, 0);
-          c.lineTo(x + 0.9 * s, y + 3.6 * s);
-          c.closePath();
-          c.fill();
-        }
-        if (o.st === 'stone')
-          for (const [fx, fy] of [
-            [0.55, 0.36],
-            [0.2, 0.8],
-          ]) {
-            const x = X0 + W * fx,
-              y = bodyTop + (bot - bodyTop) * fy;
-            c.fillStyle = 'rgba(5,10,20,.55)';
-            [
-              [0, 0, 2.2, 1],
-              [1, 1, 2.4, 1],
-              [-0.3, 2, 2, 1],
-            ].forEach(([a, b, cw, ch]) => c.fillRect(x + a, y + b, cw, ch));
-          }
-      }
-      if (o.st === 'mill') {
-        const pl = N ? '#5D5866' : '#E2D6B8',
-          ps = N ? '#47434F' : '#C4B694';
-        const tg = c.createLinearGradient(X0, 0, X0 + W, 0);
-        tg.addColorStop(0, ps);
-        tg.addColorStop(0.4, pl);
-        tg.addColorStop(1, ps);
-        c.fillStyle = tg;
-        c.fillRect(X0, top, W, bot - top);
-        c.strokeStyle = N ? '#2C2A33' : '#8A7458';
-        c.lineWidth = 0.45;
-        [
-          [0.2, 0.2],
-          [0.5, 0.5],
-          [0.8, 0.8],
-        ].forEach(([f]) => {
-          c.beginPath();
-          c.moveTo(X0, top + (bot - top) * f);
-          c.lineTo(X0 + W, top + (bot - top) * f);
-          c.stroke();
-        });
-        c.fillStyle = N ? '#1D1B22' : '#5B4632';
-        c.beginPath();
-        c.moveTo(X0 + W / 2 - 1.4, bot);
-        c.lineTo(X0 + W / 2 - 1.4, bot - 3.4);
-        c.arc(X0 + W / 2, bot - 3.4, 1.4, Math.PI, 0);
-        c.lineTo(X0 + W / 2 + 1.4, bot);
-        c.closePath();
-        c.fill();
-        c.fillRect(X0 + W / 2 - 0.7, top + 5, 1.4, 1.8);
-      }
-      if (o.st === 'rock') {
-        const rg = c.createLinearGradient(0, top, 0, bot);
-        rg.addColorStop(0, N ? '#5B5F6B' : '#A7A9AE');
-        rg.addColorStop(1, N ? '#2E313A' : '#6F7279');
-        c.fillStyle = rg;
-        c.fillRect(X0, top, W, bot - top);
-        c.strokeStyle = N ? '#1E2028' : '#55585F';
-        c.lineWidth = 0.35;
-        for (const q of o.ci.map(k => M.cells[k])) {
-          const a = Math.min(mx(q.x0), mx(q.x1));
-          c.beginPath();
-          c.moveTo(a + 0.4, Y(q.y1) + 0.4);
-          c.lineTo(a + 1.6, Y(q.y1) + 1.4);
-          c.lineTo(a + 1.1, Y(q.y0) - 0.3);
-          c.stroke();
-        }
-      }
-      c.restore();
-    }
+  drawBlades(c, S, M, N, mx, Y, BL) {
     if (BL) {
       if (S.bladeA == null) S.bladeA = BL.a0;
       let d = BL.a0 - S.bladeA;
@@ -1427,25 +1236,33 @@ TCVD.tanks = {
         p1: TANK_K('p1') ? ['#FF2D87', '#B8105F'] : ['#1F7FE0', '#155CA6'],
         p2: TANK_K('p1') ? ['#1F7FE0', '#155CA6'] : ['#FF2D87', '#B8105F'],
       };
-    /* sky */ const sk = c.createLinearGradient(0, 0, 0, H);
-    sk.addColorStop(0, PAL.s0);
-    sk.addColorStop(0.55, PAL.s1);
-    sk.addColorStop(1, PAL.s2);
-    c.fillStyle = sk;
-    c.fillRect(XL, 0, XR - XL, H);
-    {
-      const R = tcvRng((g.seed >>> 0) + 5);
-      for (let i = 0; i < 14; i++) {
-        const x = R() * 110 - 5,
-          y = R() * H * 0.7,
-          r = 10 + R() * 18,
-          gr = c.createRadialGradient(x, y, 0, x, y, r);
-        gr.addColorStop(0, PAL.blot);
-        gr.addColorStop(1, PAL.blot.replace(/[^,]+\)$/, '0)'));
-        c.fillStyle = gr;
-        c.fillRect(x - r, y - r, r * 2, r * 2);
+    // what stands still is painted once and kept: the sky, the land, the stones
+    const V = TankPicture.fromMySide(M),
+      still = (name, what, paint) =>
+        TankPicture.paintedOnce(c, S, name, [TOD, g.seed, g.map, me, what].join(), { XL, XR, H }, paint);
+    still('sky', '', c => {
+      const sk = c.createLinearGradient(0, 0, 0, H);
+      sk.addColorStop(0, PAL.s0);
+      sk.addColorStop(0.55, PAL.s1);
+      sk.addColorStop(1, PAL.s2);
+      c.fillStyle = sk;
+      c.fillRect(XL, 0, XR - XL, H);
+      {
+        const R = tcvRng((g.seed >>> 0) + 5);
+        for (let i = 0; i < 14; i++) {
+          const x = R() * 110 - 5,
+            y = R() * H * 0.7,
+            r = 10 + R() * 18,
+            gr = c.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, PAL.blot);
+          gr.addColorStop(1, PAL.blot.replace(/[^,]+\)$/, '0)'));
+          c.fillStyle = gr;
+          c.fillRect(x - r, y - r, r * 2, r * 2);
+        }
       }
-    }
+      if (N) TankPicture.drawStars(c, 0, { g, H, XL, XR, twinkling: false });
+    });
+    if (N) TankPicture.drawStars(c, t, { g, H, XL, XR, twinkling: true });
     sunOrMoon(c, { H, N, SS, PAL });
     clouds(c, S, N, SS);
     // little birds
@@ -1460,51 +1277,15 @@ TCVD.tanks = {
       c.lineTo(b.x + 1.6, b.y - f);
       c.stroke();
     });
-    /* stars at night, then two rows of hills far behind */
-    if (N) {
-      const R = tcvRng((g.seed >>> 0) + 9);
-      for (let i = 0; i < 46; i++) {
-        c.fillStyle = `rgba(255,255,255,${0.35 + R() * 0.55})`;
-        c.beginPath();
-        c.arc(XL + R() * (XR - XL), R() * H * 0.6, 0.18 + R() * 0.3, 0, 7);
-        c.fill();
-      }
-    }
-    farHills(c, { H, Y, XL, XR, N, SS });
-    // ground
-    c.fillStyle = PAL.gr;
-    c.beginPath();
-    c.moveTo(XL - 1, H + 1);
-    for (let x = XL - 1; x <= XR + 1; x += 0.5) c.lineTo(x, Y(M.ground(me === 'p2' ? 100 - x : x)));
-    c.lineTo(XR + 1, H + 1);
-    c.closePath();
-    c.fill();
-    /* a thick strip of grass on top, a light edge where the sun hits it */
-    c.lineJoin = 'round';
-    for (const [drop, width, col] of [
-      [1.1, 2.6, PAL.edge],
-      [0.2, 0.7, PAL.lit],
-    ]) {
-      c.strokeStyle = col;
-      c.lineWidth = width;
-      c.beginPath();
-      for (let x = XL - 1; x <= XR + 1; x += 0.5) {
-        const y = Y(M.ground(me === 'p2' ? 100 - x : x)) + drop;
-        x === XL - 1 ? c.moveTo(x, y) : c.lineTo(x, y);
-      }
-      c.stroke();
-    }
-    pebbles(c, { g, Y, PAL, M });
-    if (!N) {
-      const gg = c.createLinearGradient(0, Y(TK.LO), 0, H);
-      gg.addColorStop(0, 'rgba(0,0,0,0)');
-      gg.addColorStop(1, 'rgba(0,0,0,.35)');
-      c.fillStyle = gg;
-      c.fillRect(XL, Y(TK.LO + 18), XR - XL, H);
-    }
+    still('land', '', c => {
+      TankPicture.drawHills(c, { H, Y, XL, XR, N, SS, M: V });
+      TankPicture.drawGround(c, { H, Y, XL, XR, PAL, M: V });
+      TankPicture.drawSoil(c, { g, H, Y, XL, XR, N, SS, M: V, PAL });
+    });
     // stone and windmill: before the shell lands, the stone as it was
     const brk = new Set((P && !P.boom ? P.pre.br : g.br) || []);
-    this.drawObs(c, S, M, brk, PAL, N, mx, Y, tankBlades(P && !P.boom ? P.pre : g), t);
+    still('stones', [...brk].join('.'), c => TankPicture.drawStoneworks(c, { M: V, brk, PAL, N, Y }));
+    this.drawBlades(c, S, M, N, mx, Y, tankBlades(P && !P.boom ? P.pre : g));
     // ghost of your last shot
     const myTurn = !TV && g.status === 'active' && g.turn === me && !P;
     const ghp = TV ? g.turn : me;
@@ -1530,10 +1311,14 @@ TCVD.tanks = {
       if (g.status === 'done' && !tankHp(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
       const wx = M.X[p],
         x0t = mx(wx),
-        y0t = Y(M.ground(wx)),
-        [cA, cD, cL] = COL[p];
+        y0t = Y(M.ground(wx));
       c.save();
       c.translate(x0t, y0t);
+      // the shadow it stands on
+      c.fillStyle = 'rgba(10,6,24,.3)';
+      c.beginPath();
+      c.ellipse(0.5, 0.3, 4.6 * TANK_SIZE, 0.55 * TANK_SIZE, 0, 0, 7);
+      c.fill();
       c.scale(TANK_SIZE, TANK_SIZE);
       const x = 0,
         y = 0,
@@ -1565,13 +1350,7 @@ TCVD.tanks = {
         );
         c.rotate(-sd * 0.07 * kick + hd * 0.13 * jolt);
       }
-      c.strokeStyle = cD;
-      c.lineWidth = 0.9;
-      c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(x, y - 2.6);
-      c.lineTo(bx, by);
-      c.stroke();
+      TankPicture.drawBarrel(c, x, y - 2.6, bx, by, sa, COL[p]);
       if (tf < 0.7) {
         const ux = Math.cos(sa),
           uy = -Math.sin(sa),
@@ -1609,29 +1388,7 @@ TCVD.tanks = {
           c.arc(x - 1.4 + Math.sin(f * 4 + k * 2) * 0.4 + f * 0.6, y - 2.6 - f * 4.2, 0.4 + f * 0.9, 0, 7);
           c.fill();
         }
-      c.fillStyle = '#1E1E24';
-      c.beginPath();
-      c.roundRect ? c.roundRect(x - 3.4, y - 1.3, 6.8, 1.5, 0.75) : c.rect(x - 3.4, y - 1.3, 6.8, 1.5);
-      c.fill();
-      c.fillStyle = cA;
-      c.beginPath();
-      c.moveTo(x - 3.2, y - 1.2);
-      c.lineTo(x + 3.2, y - 1.2);
-      c.lineTo(x + 2.4, y - 2.4);
-      c.lineTo(x - 2.4, y - 2.4);
-      c.closePath();
-      c.fill();
-      c.beginPath();
-      c.arc(x, y - 2.4, 1.6, Math.PI, 0);
-      c.fill();
-      c.fillStyle = cL;
-      c.fillRect(x - 2.2, y - 2.35, 3.2, 0.35);
-      c.fillStyle = '#3A3A44';
-      for (let k = -2; k <= 2; k++) {
-        c.beginPath();
-        c.arc(x + k * 1.3, y - 0.55, 0.38, 0, 7);
-        c.fill();
-      }
+      TankPicture.drawHull(c, COL[p]);
       if (P && landed && P.dmg && P.dmg[p] && (performance.now() - P.t0) / 1000 < P.shots[0].length * TK.DT * 2 + 0.5) {
         c.fillStyle = 'rgba(255,255,255,.55)';
         c.beginPath();

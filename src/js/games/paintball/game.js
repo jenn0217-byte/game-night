@@ -332,6 +332,35 @@ TCVD.paint = {
       q.lineTo(x + a, y - l);
       q.stroke();
     }
+    /* soft patches, worn places at both ends and in the middle, sun from the upper left */
+    for (let i = 0; i < 46; i++) {
+      const x = R() * T.width,
+        y = R() * T.height,
+        rad = 50 + R() * 130,
+        soft = q.createRadialGradient(x, y, 0, x, y, rad),
+        tone = ['190,255,150', '10,96,48'][i % 2];
+      soft.addColorStop(0, `rgba(${tone},${0.05 + R() * 0.06})`);
+      soft.addColorStop(1, `rgba(${tone},0)`);
+      q.fillStyle = soft;
+      q.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    const sun = q.createLinearGradient(0, 0, T.width, T.height);
+    sun.addColorStop(0, 'rgba(255,255,200,.16)');
+    sun.addColorStop(0.5, 'rgba(255,246,180,0)');
+    sun.addColorStop(1, 'rgba(0,60,50,.16)');
+    q.fillStyle = sun;
+    q.fillRect(0, 0, T.width, T.height);
+    /* the padded sides throw a little shade on the grass */
+    for (const [x, to] of [
+      [0, 34],
+      [T.width, T.width - 34],
+    ]) {
+      const edge = q.createLinearGradient(x, 0, to, 0);
+      edge.addColorStop(0, 'rgba(8,50,28,.34)');
+      edge.addColorStop(1, 'rgba(8,50,28,0)');
+      q.fillStyle = edge;
+      q.fillRect(Math.min(x, to), 0, 34, T.height);
+    }
     return (PB2.T = T);
   };
   /* above the field stands a padded wall, so a character in the far row is in front of something */

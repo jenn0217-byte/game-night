@@ -127,6 +127,7 @@ games/memory-match/game
 games/gin-rummy/game
 games/simon-says/game
 app/turn-canvas
+games/tanks/picture
 games/tanks/game
 games/knockout/ice-floe
 games/knockout/game

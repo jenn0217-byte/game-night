@@ -538,6 +538,17 @@ function cpRows(rl, y0) {
   return out;
 }
 /* vertical edges lean toward the vanishing point 273 units down */
+// the lamp over the table: a soft pool of light on the felt, darker towards both ends
+function cpLamp(c, farY, nearY) {
+  const long = Math.abs(nearY - farY),
+    midY = farY + long * 0.42,
+    pool = c.createRadialGradient(54, midY, 2, 50, midY, Math.max(40, long * 0.62));
+  pool.addColorStop(0, 'rgba(196,255,214,.26)');
+  pool.addColorStop(0.45, 'rgba(150,240,190,.10)');
+  pool.addColorStop(0.75, 'rgba(0,70,48,.08)');
+  pool.addColorStop(1, 'rgba(0,50,40,.30)');
+  return pool;
+}
 function cpBg(wp, hp) {
   const cv = document.createElement('canvas');
   cv.width = wp;
@@ -727,6 +738,8 @@ function cpBg(wp, hp) {
     c.fillStyle = g;
     c.fillRect(-1, Y(186), 102, H);
   }
+  c.fillStyle = cpLamp(c, P(0, CP.TL)[1], P(0, CP.ZN)[1]);
+  c.fillRect(-1, -1, 102, H + 2);
   c.restore();
   quad(-0.4, 0.4, CP.ZN, CP.TL);
   c.fillStyle = '#FFFFFF';
@@ -963,6 +976,8 @@ function cpRoom3(c) {
   ])
     fg.addColorStop(u, col);
   c.fillStyle = fg;
+  c.fill();
+  c.fillStyle = cpLamp(c, P(0, 0, CP.TL)[1], P(0, 0, Math.max(zn, 0))[1]);
   c.fill();
   quad(-0.28, 0.28, zn + (CP.TLo - CP.TL), CP.TL);
   c.fillStyle = '#F4F4F4';

@@ -151,14 +151,27 @@ if (N) {
     c.fillRect(0, 0, 100, H);
     /* hedge: rows of leafy puffs around the lawn */
     const puff = (x, y, r, k) => {
-      c.fillStyle = k ? '#3FA968' : '#379C5E';
+      const lit = c.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r);
+      lit.addColorStop(0, k ? '#74D08A' : '#62C27C');
+      lit.addColorStop(0.55, k ? '#3FA968' : '#379C5E');
+      lit.addColorStop(1, '#2A8450');
+      c.fillStyle = lit;
       c.beginPath();
       c.arc(x, y, r, 0, 7);
       c.fill();
-      c.fillStyle = 'rgba(255,255,255,.10)';
-      c.beginPath();
-      c.arc(x - r * 0.25, y - r * 0.3, r * 0.55, 0, 7);
-      c.fill();
+      /* a few leaves on it */
+      c.lineCap = 'round';
+      c.lineWidth = 0.5;
+      for (let j = 0; j < 5; j++) {
+        const a = j * 1.26 + k + x,
+          lx = x + Math.cos(a) * r * 0.55,
+          ly = y + Math.sin(a) * r * 0.55;
+        c.strokeStyle = ly < y ? 'rgba(178,240,170,.55)' : 'rgba(18,84,48,.38)';
+        c.beginPath();
+        c.moveTo(lx, ly);
+        c.lineTo(lx + Math.cos(a * 3) * 0.8, ly + Math.sin(a * 3) * 0.8);
+        c.stroke();
+      }
     };
     let k = 0;
     for (let y = OY - 13; y < H + 4; y += 4.6)
@@ -178,15 +191,29 @@ if (N) {
     c.clip();
     for (let y = 0; y < R; y++)
       for (let x = 0; x < CO; x++) {
-        c.fillStyle = (x + y) % 2 ? '#A6E3A1' : '#97DA95';
+        c.fillStyle = (x + y) % 2 ? '#A2E197' : '#8CD688';
         c.fillRect(x0 + x * cs - (x ? 0 : 1), OY + y * cs - (y ? 0 : 1), cs + 1.1, cs + 1.1);
       }
     c.lineCap = 'round';
     c.lineWidth = 0.34;
-    c.strokeStyle = 'rgba(60,145,80,.42)';
-    for (let i = 0; i < 34; i++) {
+    /* tufts of grass, light and dark, with a clover or a daisy between them */
+    for (let i = 0; i < 64; i++) {
       const gx = x0 + (((i * 37) % CO) + 0.25 + ((i * 13) % 5) * 0.1) * cs,
         gy = OY + (((i * 53) % R) + 0.75) * cs;
+      if (i % 9 === 4) {
+        c.fillStyle = 'rgba(255,255,255,.75)';
+        for (let j = 0; j < 5; j++) {
+          c.beginPath();
+          c.arc(gx + Math.cos(j * 1.257) * 0.55, gy + Math.sin(j * 1.257) * 0.55, 0.36, 0, 7);
+          c.fill();
+        }
+        c.fillStyle = '#FFD98A';
+        c.beginPath();
+        c.arc(gx, gy, 0.32, 0, 7);
+        c.fill();
+        continue;
+      }
+      c.strokeStyle = i % 3 ? 'rgba(54,140,74,.42)' : 'rgba(224,255,196,.62)';
       c.beginPath();
       c.moveTo(gx, gy);
       c.lineTo(gx - 0.8, gy - 1.7);
@@ -207,7 +234,7 @@ if (N) {
     c.fillStyle = g;
     c.fillRect(x0 - 1, OY, 5, h);
     g = c.createRadialGradient(28, OY + h * 0.2, 4, 50, OY + h * 0.5, h * 0.75);
-    g.addColorStop(0, 'rgba(255,255,220,.30)');
+    g.addColorStop(0, 'rgba(255,255,210,.34)');
     g.addColorStop(1, 'rgba(255,255,220,0)');
     c.fillStyle = g;
     c.fillRect(0, OY, 100, h);

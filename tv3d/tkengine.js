@@ -484,6 +484,30 @@ function skyAndGroundColors(g) {
   return { PAL, N, TH, SS };
 }
 
+// Tanks: parts of the picture that stand still are painted once and kept
+/*
+ * Sky, hills, ground and stones do not change from frame to frame. Each is painted into its own canvas, and a frame only
+ * copies it. `what` says when it has to be painted again (another map, another time of day, a stone fell).
+ */
+function paintedOnce(c, S, name, what, { XL, XR, H }, paint) {
+  const kept = S.painted || (S.painted = {}),
+    now = c.getTransform().a, // screen pixels for one step of the battlefield
+    w = XR - XL + 4,
+    key = [what, XL, XR, H].join();
+  let p = kept[name];
+  if (!p || p.key !== key || now > p.scale * 1.8 || now < p.scale * 0.5) {
+    const scale = Math.min(now * 1.1, Math.sqrt(5e6 / (w * H))),
+      cv = p ? p.cv : document.createElement('canvas');
+    cv.width = Math.ceil(w * scale); // this also wipes it
+    cv.height = Math.ceil(H * scale);
+    const into = cv.getContext('2d');
+    into.setTransform(scale, 0, 0, scale, (2 - XL) * scale, 0);
+    paint(into);
+    p = kept[name] = { cv, key, scale: now, drawn: scale };
+  }
+  c.drawImage(p.cv, XL - 2, 0, p.cv.width / p.drawn, p.cv.height / p.drawn);
+}
+
 // Tanks: the sky
 // the sky, with stars at night
 function drawSky(c, t, { g, H, XL, XR, N, PAL }) {
@@ -506,18 +530,27 @@ function drawSky(c, t, { g, H, XL, XR, N, PAL }) {
       c.fillRect(x - r, y - r, r * 2, r * 2);
     }
   }
-  if (N) {
-    const R = tcvRng((g.seed >>> 0) + 77);
-    for (let i = 0; i < 90; i++) {
-      const x = XL + R() * (XR - XL),
-        y = R() * H * 0.62,
-        r = 0.12 + R() * 0.26,
-        tw = 0.45 + 0.55 * Math.abs(Math.sin(t / 900 + i * 1.7));
-      c.fillStyle = `rgba(${(225 + R() * 30) | 0},${(225 + R() * 30) | 0},255,${(0.35 + R() * 0.6) * tw})`;
-      c.beginPath();
-      c.arc(x, y, r, 0, 7);
-      c.fill();
-    }
+  if (N) drawStars(c, 0, { g, H, XL, XR, twinkling: false });
+}
+// most stars stand still in the kept picture; every fifth one twinkles
+function drawStars(c, t, { g, H, XL, XR, twinkling }) {
+  const R = tcvRng((g.seed >>> 0) + 77);
+  for (let i = 0; i < 110; i++) {
+    const x = XL + R() * (XR - XL),
+      y = R() * H * 0.62,
+      r = 0.12 + R() * 0.26,
+      bright = 0.35 + R() * 0.6;
+    if ((i % 5 === 0) !== twinkling) continue;
+    const glow = twinkling ? 0.4 + 0.6 * Math.abs(Math.sin(t / 900 + i * 1.7)) : 0.8;
+    c.fillStyle = `rgba(236,238,255,${bright * glow})`;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+    if (!twinkling) continue;
+    // a small cross of light
+    c.fillStyle = `rgba(236,238,255,${0.5 * glow})`;
+    c.fillRect(x - r * 4, y - 0.05, r * 8, 0.1);
+    c.fillRect(x - 0.05, y - r * 4, 0.1, r * 8);
   }
 }
 // the sun, the moon, or the earth seen from the moon
@@ -599,6 +632,53 @@ function drawSunOrMoon(c, S, { H, N, SS, TH }) {
     c.fill();
   }
 }
+// one cloud: round puffs, lit from the upper left, with a soft shadow underneath. Painted once, then reused.
+const cloudPictures = {};
+function cloudPicture(SS) {
+  const key = SS ? 'sunset' : 'day';
+  if (cloudPictures[key]) return cloudPictures[key];
+  const K = 16,
+    cv = document.createElement('canvas');
+  cv.width = 34 * K;
+  cv.height = 18 * K;
+  const c = cv.getContext('2d'),
+    [light, middle, shade] = SS ? ['#FFEFE2', '#F9BDB4', '#B9628C'] : ['#FFFFFF', '#F3FAFF', '#A9CFEA'];
+  c.scale(K, K);
+  c.translate(9, 11);
+  const puffs = [
+    [-3.4, 1.8, 3.2],
+    [19.4, 1.9, 3],
+    [14.6, -1, 4.6],
+    [1.2, -1, 4.8],
+    [8, -3.6, 6.4],
+    [4.4, 1.2, 4],
+    [11.6, 1.4, 4],
+  ];
+  for (const [x, y, r] of puffs) {
+    const lit = c.createRadialGradient(x - r * 0.3, y - r * 0.6, r * 0.2, x - r * 0.1, y - r * 0.2, r * 1.35);
+    lit.addColorStop(0, light);
+    lit.addColorStop(0.62, middle);
+    lit.addColorStop(1, shade);
+    c.fillStyle = lit;
+    c.globalAlpha = 0.96;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-atop';
+  // a flat, darker belly, and light over the tops so the puffs read as one cloud
+  const belly = c.createLinearGradient(0, -9, 0, 5.4);
+  belly.addColorStop(0, light);
+  belly.addColorStop(0.45, SS ? 'rgba(255,225,210,.45)' : 'rgba(255,255,255,.55)');
+  belly.addColorStop(0.8, 'rgba(255,255,255,0)');
+  belly.addColorStop(1, shade);
+  c.fillStyle = belly;
+  c.fillRect(-9, -11, 34, 18);
+  c.globalCompositeOperation = 'destination-out';
+  c.fillRect(-9, 4.6, 34, 4);
+  return (cloudPictures[key] = cv);
+}
 // clouds and little birds
 function drawCloudsAndBirds(c, S, t, { N, SS, TH }) {
   (TH === 2 ? [] : S.clouds || []).forEach(k => {
@@ -619,23 +699,7 @@ function drawCloudsAndBirds(c, S, t, { N, SS, TH }) {
       });
       return;
     }
-    /* puffs on a flat base, lit from above */
-    const lit = c.createLinearGradient(0, k.y - 9 * k.s, 0, k.y + 5 * k.s);
-    lit.addColorStop(0, SS ? 'rgba(255,232,220,.85)' : 'rgba(255,255,255,.96)');
-    lit.addColorStop(1, SS ? 'rgba(226,140,160,.35)' : 'rgba(214,234,248,.75)');
-    c.fillStyle = lit;
-    c.beginPath();
-    for (const [dx, dy, r] of [
-      [-1, 0.6, 4],
-      [4.5, -2.4, 5.6],
-      [11, -1.4, 4.8],
-      [16, 1, 3.6],
-    ]) {
-      c.moveTo(k.x + (dx + r) * k.s, k.y + dy * k.s);
-      c.arc(k.x + dx * k.s, k.y + dy * k.s, r * k.s, 0, 7);
-    }
-    c.roundRect(k.x - 5 * k.s, k.y - 0.4 * k.s, 24.6 * k.s, 5 * k.s, 2.5 * k.s);
-    c.fill('nonzero');
+    c.drawImage(cloudPicture(SS), k.x - 9 * k.s, k.y - 11 * k.s, 34 * k.s, 18 * k.s);
   });
   // little birds
   c.strokeStyle = N ? 'rgba(210,215,240,.55)' : SS ? 'rgba(40,24,50,.75)' : 'rgba(30,40,60,.7)';
@@ -657,42 +721,60 @@ function drawFarAway(c, S, { H, Y, XL, XR, N, SS, TH, M }) {
   // dark hills far behind
   c.fillStyle = N ? 'rgba(2,4,20,.75)' : SS ? 'rgba(70,40,70,.45)' : 'rgba(70,120,150,.35)';
   if (TH === 1) {
-    // mesas
-    const bb = H - TK.LO;
-    for (const [x0, w, h, f] of [
-      [-26, 22, 30, 0.5],
-      [14, 16, 24, 0.42],
-      [58, 26, 34, 0.46],
-      [104, 20, 27, 0.5],
-    ]) {
-      const col = SS ? `rgba(96,36,78,${f + 0.2})` : `rgba(196,104,66,${f + 0.12})`;
-      c.fillStyle = col;
-      c.beginPath();
-      c.moveTo(x0 - 4, bb + 2);
-      c.lineTo(x0 + 1, bb - h * 0.55);
-      c.lineTo(x0 + 2, bb - h);
-      c.lineTo(x0 + w - 2, bb - h);
-      c.lineTo(x0 + w, bb - h * 0.6);
-      c.lineTo(x0 + w + 5, bb + 2);
-      c.closePath();
-      c.fill();
-      c.fillStyle = 'rgba(255,220,170,.16)';
-      c.fillRect(x0 + 2, bb - h, w - 4, 1);
-      c.fillRect(x0 + 1.6, bb - h * 0.72, w - 3, 0.7);
-    }
+    const foot = H - TK.LO + 2;
+    // a pale row of table mountains far away, then the near ones
+    const FAR = [
+      [-40, 26, 15],
+      [-6, 18, 21],
+      [36, 24, 17],
+      [82, 20, 23],
+      [122, 26, 16],
+    ];
+    const NEAR = [
+      [-26, 22, 30],
+      [14, 16, 24],
+      [58, 26, 34],
+      [104, 20, 27],
+    ];
+    for (const m of FAR)
+      tableMountain(c, m, foot, SS ? ['#C4607F', '#A84A74', '#8E3E6C'] : ['#E9B48A', '#DDA079', '#CB8C6C']);
+    for (const m of NEAR)
+      tableMountain(c, m, foot, SS ? ['#A2456C', '#7C2F5C', '#5C2250'] : ['#E08A58', '#C46C45', '#A25238']);
   }
   if (TH === 2) {
     // far craters rims + base domes
-    c.fillStyle = 'rgba(74,70,120,.75)';
     for (const [x0, r, h] of [
       [-14, 26, 13],
       [34, 30, 17],
       [82, 34, 14],
       [126, 24, 16],
     ]) {
+      const lit = c.createLinearGradient(x0 - r, H - TK.LO - h, x0 + r, H - TK.LO);
+      lit.addColorStop(0, '#8E8AC0');
+      lit.addColorStop(0.35, '#5F5A96');
+      lit.addColorStop(1, '#2E2A5E');
+      c.fillStyle = lit;
       c.beginPath();
       c.ellipse(x0, H - TK.LO + 1, r, h, 0, Math.PI, 0);
       c.fill();
+      // small craters on its side
+      for (const [dx, dy, q] of [
+        [-0.35, 0.55, 2.2],
+        [0.12, 0.72, 1.5],
+        [0.42, 0.42, 1.9],
+      ]) {
+        const x = x0 + r * dx,
+          y = H - TK.LO + 1 - h * dy;
+        c.fillStyle = 'rgba(28,24,66,.5)';
+        c.beginPath();
+        c.ellipse(x, y, q, q * 0.45, 0, 0, 7);
+        c.fill();
+        c.strokeStyle = 'rgba(190,186,236,.5)';
+        c.lineWidth = 0.3;
+        c.beginPath();
+        c.ellipse(x, y + 0.15, q, q * 0.45, 0, 0.2, Math.PI - 0.2);
+        c.stroke();
+      }
     }
     for (const [x0, r] of [
       [30, 4.6],
@@ -719,20 +801,122 @@ function drawFarAway(c, S, { H, Y, XL, XR, N, SS, TH, M }) {
     else {
       /* two rows of hills right across, the near one a little darker */
       const hi = Math.max(M.ground(M.X.p1), M.ground(M.X.p2));
-      [
-        [N ? '#141D55' : SS ? '#A4527F' : '#9CD0EA', 1, 15, 0.062, 8.1],
-        [N ? '#0F1744' : SS ? '#7E3F6C' : '#7DBFA8', -2, 11, 0.09, 3.7],
-      ].forEach(([col, base, h, f, ph]) => {
-        c.fillStyle = col;
+      const row = (colors, base, h, f, ph, trees) => {
+        const top = x =>
+          Y(hi + base + h * (0.5 + 0.5 * Math.sin(x * f + ph)) + h * 0.1 * Math.sin(x * f * 3.1 + ph * 2));
+        const lit = c.createLinearGradient(0, Y(hi + base + h * 1.1), 0, Y(hi - 6));
+        lit.addColorStop(0, colors[0]);
+        lit.addColorStop(1, colors[1]);
+        c.fillStyle = lit;
         c.beginPath();
         c.moveTo(XL - 1, H + 1);
-        for (let x = XL - 1; x <= XR + 1; x += 1)
-          c.lineTo(x, Y(hi + base + h * (0.5 + 0.5 * Math.sin(x * f + ph)) + h * 0.1 * Math.sin(x * f * 3.1 + ph * 2)));
+        for (let x = XL - 1; x <= XR + 1; x += 1) c.lineTo(x, top(x));
         c.lineTo(XR + 1, H + 1);
         c.fill();
-      });
+        // round trees and firs along the crest
+        const R = tcvRng(Math.round(f * 1000) + 5);
+        for (let x = XL; x < XR && trees; x += 1.6 + R() * (R() < 0.3 ? 9 : 2.2)) {
+          const y = top(x) + 0.4 + R() * 2.5,
+            q = trees * (0.7 + R() * 0.6);
+          farTree(c, x, y, q, colors, R() < 0.45);
+        }
+      };
+      row(N ? ['#22307C', '#141D55'] : SS ? ['#C9648B', '#8E4478'] : ['#B9E2F2', '#86C3DD'], 1, 15, 0.062, 8.1, 0);
+      row(N ? ['#1B2A66', '#0B1236'] : SS ? ['#984E7C', '#5C2C58'] : ['#9AD6B4', '#5FAE8E'], -2, 11, 0.09, 3.7, 1.5);
     }
   }
+}
+// one table mountain: a sunny face, a face in the shade, and bands of rock
+function tableMountain(c, [x0, w, h], foot, [light, middle, shade]) {
+  const top = foot - 2 - h,
+    outline = () => {
+      c.beginPath();
+      c.moveTo(x0 - 5, foot);
+      c.quadraticCurveTo(x0 - 0.5, foot - h * 0.3, x0 + 0.6, foot - h * 0.6);
+      c.lineTo(x0 + 1.6, top + 1);
+      c.quadraticCurveTo(x0 + 1.8, top, x0 + 3, top);
+      c.lineTo(x0 + w - 3, top + 0.3);
+      c.quadraticCurveTo(x0 + w - 1.6, top + 0.3, x0 + w - 1.4, top + 1.4);
+      c.lineTo(x0 + w, foot - h * 0.56);
+      c.quadraticCurveTo(x0 + w + 1.4, foot - h * 0.26, x0 + w + 6, foot);
+      c.closePath();
+    };
+  c.save();
+  outline();
+  c.clip();
+  const across = c.createLinearGradient(x0, 0, x0 + w, 0);
+  across.addColorStop(0, light);
+  across.addColorStop(0.55, middle);
+  across.addColorStop(1, shade);
+  c.fillStyle = across;
+  c.fillRect(x0 - 6, top - 1, w + 14, h + 4);
+  // bands of rock
+  for (const [f, thick, col] of [
+    [0.1, 1.1, 'rgba(255,236,205,.28)'],
+    [0.24, 0.7, 'rgba(60,16,40,.16)'],
+    [0.38, 1.4, 'rgba(255,236,205,.16)'],
+    [0.56, 0.8, 'rgba(60,16,40,.18)'],
+    [0.7, 1.2, 'rgba(255,236,205,.1)'],
+  ]) {
+    c.strokeStyle = col;
+    c.lineWidth = thick;
+    c.beginPath();
+    for (let x = x0 - 6; x <= x0 + w + 7; x += 1) c.lineTo(x, top + h * f + Math.sin(x * 0.9 + f * 20) * 0.22);
+    c.stroke();
+  }
+  // cracks running down
+  const R = tcvRng(Math.round((x0 + 60) * 13) + w);
+  c.strokeStyle = 'rgba(60,16,40,.2)';
+  c.lineWidth = 0.35;
+  for (let x = x0 + 3 + R() * 2; x < x0 + w - 1; x += 2.4 + R() * 3) {
+    const y = top + h * R() * 0.3;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + 0.5, y + h * 0.18);
+    c.lineTo(x + 0.1, y + h * (0.28 + R() * 0.2));
+    c.stroke();
+  }
+  // darker towards the foot, light along the top edge
+  const down = c.createLinearGradient(0, top, 0, foot);
+  down.addColorStop(0, 'rgba(255,230,190,.2)');
+  down.addColorStop(0.3, 'rgba(255,230,190,0)');
+  down.addColorStop(1, 'rgba(50,10,50,.22)');
+  c.fillStyle = down;
+  c.fillRect(x0 - 6, top - 1, w + 14, h + 4);
+  c.restore();
+  c.strokeStyle = 'rgba(255,240,214,.55)';
+  c.lineWidth = 0.4;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x0 + 2, top + 0.25);
+  c.lineTo(x0 + w - 2.6, top + 0.5);
+  c.stroke();
+}
+// a tree on the far hills
+function farTree(c, x, y, q, [light, dark], fir) {
+  c.fillStyle = dark;
+  c.beginPath();
+  if (fir) {
+    for (const [w, h] of [
+      [1.1, 0],
+      [0.9, 0.9],
+      [0.6, 1.8],
+    ]) {
+      c.moveTo(x - w * q, y - h * q);
+      c.lineTo(x, y - (h + 1.7) * q);
+      c.lineTo(x + w * q, y - h * q);
+    }
+    c.fill();
+    return;
+  }
+  c.ellipse(x, y - 1.1 * q, 1.25 * q, 1.35 * q, 0, 0, 7);
+  c.fill();
+  c.fillStyle = light;
+  c.globalAlpha = 0.45;
+  c.beginPath();
+  c.ellipse(x - 0.35 * q, y - 1.5 * q, 0.6 * q, 0.55 * q, 0, 0, 7);
+  c.fill();
+  c.globalAlpha = 1;
 }
 // the ground
 function drawGround(c, { H, Y, XL, XR, PAL, M }) {
@@ -744,17 +928,9 @@ function drawGround(c, { H, Y, XL, XR, PAL, M }) {
   c.lineTo(XR + 1, H + 1);
   c.closePath();
   c.fill();
-  c.strokeStyle = PAL.edge;
-  c.lineWidth = 0.6;
-  c.beginPath();
-  for (let x = XL - 1; x <= XR + 1; x += 0.5) {
-    const y = Y(M.ground(x));
-    x === XL - 1 ? c.moveTo(x, y) : c.lineTo(x, y);
-  }
-  c.stroke();
 }
 // soil layers, stones and grass
-function drawSoil(c, { g, H, Y, XL, XR, N, SS, TH, M }) {
+function drawSoil(c, { g, H, Y, XL, XR, N, SS, TH, M, PAL }) {
   /* detail pass: soil layers, stones and grass on every map and time of day */
   const gx = x => Y(M.ground(x));
   c.save();
@@ -791,16 +967,49 @@ function drawSoil(c, { g, H, Y, XL, XR, N, SS, TH, M }) {
     c.fill();
   });
   const R = tcvRng((g.seed >>> 0) + 911);
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 70; i++) {
     const x = XL + R() * (XR - XL),
-      d = 4 + R() * 40,
-      y = gx(x) + d,
-      r = 0.25 + R() * 0.7;
-    c.fillStyle = R() < 0.5 ? 'rgba(255,255,255,' + (N ? 0.07 : 0.12) + ')' : 'rgba(0,0,0,.28)';
+      y = gx(x) + 5 + R() * 34,
+      r = 0.35 + R() * R() * 1.5,
+      turn = R() - 0.5;
+    c.fillStyle = 'rgba(0,0,0,.22)';
     c.beginPath();
-    c.ellipse(x, y, r * 1.5, r, 0, 0, 7);
+    c.ellipse(x + 0.1, y + 0.22, r * 1.45, r, turn, 0, 7);
+    c.fill();
+    const lit = c.createLinearGradient(x, y - r, x, y + r);
+    lit.addColorStop(0, N && !TH ? '#4B5470' : PAL.st);
+    lit.addColorStop(1, PAL.sl);
+    c.fillStyle = lit;
+    c.beginPath();
+    c.ellipse(x, y, r * 1.4, r * 0.95, turn, 0, 7);
+    c.fill();
+    c.fillStyle = `rgba(255,255,255,${N ? 0.12 : 0.26})`;
+    c.beginPath();
+    c.ellipse(x - r * 0.35, y - r * 0.4, r * 0.6, r * 0.24, turn, 0, 7);
     c.fill();
   }
+  // a thick top layer with a wavy underside: grass, sand or moon dust
+  const under = x => gx(x) + 2 + Math.sin(x * 0.55) * 0.45 + Math.sin(x * 1.3 + 1) * 0.3,
+    lip = (dy, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(XL - 1, 0);
+      for (let x = XL - 1; x <= XR + 1; x += 0.25) c.lineTo(x, under(x) + dy);
+      c.lineTo(XR + 1, 0);
+      c.closePath();
+      c.fill();
+    };
+  lip(0.7, 'rgba(0,0,0,.22)');
+  lip(0, TH ? PAL.gr : N ? '#1F5A34' : SS ? '#5E7A3C' : '#4E9E38');
+  const sun = (dy, width, col) => {
+    c.strokeStyle = col;
+    c.lineWidth = width;
+    c.beginPath();
+    for (let x = XL - 1; x <= XR + 1; x += 0.5) c.lineTo(x, gx(x) + dy);
+    c.stroke();
+  };
+  sun(0.5, 1.2, PAL.edge);
+  sun(0.12, 0.35, `rgba(255,255,255,${N && !TH ? 0.16 : 0.4})`);
   c.restore();
   const R2 = tcvRng((g.seed >>> 0) + 415);
   c.lineCap = 'round';
@@ -909,16 +1118,124 @@ function drawLastShot(c, { g, P, Y, ghp }) {
     c.stroke();
   }
 }
+// the barrel: a round tube with a lit upper side and a ring at the end
+function drawBarrel(c, x, y, bx, by, turn, [main, dark, light]) {
+  const line = (width, col, x0, y0, x1, y1) => {
+    c.strokeStyle = col;
+    c.lineWidth = width;
+    c.beginPath();
+    c.moveTo(x0, y0);
+    c.lineTo(x1, y1);
+    c.stroke();
+  };
+  const ux = Math.cos(turn),
+    uy = -Math.sin(turn),
+    up = ux < 0 ? -1 : 1, // the side of the tube that looks at the sky
+    nx = uy * 0.24 * up,
+    ny = -ux * 0.24 * up;
+  c.lineCap = 'round';
+  line(1.3, 'rgba(24,12,34,.55)', x, y, bx, by);
+  line(1.05, dark, x, y, bx, by);
+  line(0.42, main, x + nx, y + ny, bx + nx, by + ny);
+  c.lineCap = 'butt';
+  line(1.55, dark, bx - ux * 0.75, by - uy * 0.75, bx + ux * 0.3, by + uy * 0.3);
+  line(
+    0.45,
+    light,
+    bx - ux * 0.75 + nx * 1.6,
+    by - uy * 0.75 + ny * 1.6,
+    bx + ux * 0.3 + nx * 1.6,
+    by + uy * 0.3 + ny * 1.6,
+  );
+  c.lineCap = 'round';
+}
+// tracks, wheels, body and hatch
+function drawHull(c, [main, dark, light]) {
+  const lit = (y0, y1, ...stops) => {
+    const q = c.createLinearGradient(0, y0, 0, y1);
+    stops.forEach(([at, col]) => q.addColorStop(at, col));
+    return q;
+  };
+  // the track, with its treads
+  c.fillStyle = lit(-1.5, 0.3, [0, '#4A4A58'], [0.4, '#2A2A34'], [1, '#15151C']);
+  c.beginPath();
+  c.roundRect(-3.6, -1.5, 7.2, 1.75, 0.87);
+  c.fill();
+  c.fillStyle = '#5A5A6A';
+  for (let k = -3; k <= 3; k += 0.75) {
+    c.fillRect(k - 0.14, -1.6, 0.28, 0.26);
+    c.fillRect(k - 0.14, 0.08, 0.28, 0.24);
+  }
+  // wheels
+  for (let k = -2; k <= 2; k++) {
+    c.fillStyle = '#0F0F15';
+    c.beginPath();
+    c.arc(k * 1.28, -0.6, 0.58, 0, 7);
+    c.fill();
+    c.fillStyle = dark;
+    c.beginPath();
+    c.arc(k * 1.28, -0.6, 0.44, 0, 7);
+    c.fill();
+    c.fillStyle = light;
+    c.beginPath();
+    c.arc(k * 1.28 - 0.1, -0.7, 0.17, 0, 7);
+    c.fill();
+  }
+  // the body
+  c.fillStyle = lit(-2.8, -1.1, [0, light], [0.35, main], [1, dark]);
+  c.beginPath();
+  c.moveTo(-3.75, -1.15);
+  c.quadraticCurveTo(-3.7, -1.75, -3.2, -1.95);
+  c.lineTo(-2.5, -2.6);
+  c.lineTo(2.5, -2.6);
+  c.lineTo(3.2, -1.95);
+  c.quadraticCurveTo(3.7, -1.75, 3.75, -1.15);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = 'rgba(24,12,34,.4)';
+  c.lineWidth = 0.14;
+  c.stroke();
+  // a seam with rivets
+  c.strokeStyle = 'rgba(24,12,34,.22)';
+  c.beginPath();
+  c.moveTo(-3.3, -1.72);
+  c.lineTo(3.3, -1.72);
+  c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  for (const k of [-2.6, -1.3, 0, 1.3, 2.6]) {
+    c.beginPath();
+    c.arc(k, -1.44, 0.11, 0, 7);
+    c.fill();
+  }
+  // the hatch: a glossy dome
+  const dome = c.createRadialGradient(-0.6, -3.5, 0.1, 0, -2.6, 2);
+  dome.addColorStop(0, light);
+  dome.addColorStop(0.45, main);
+  dome.addColorStop(1, dark);
+  c.fillStyle = dome;
+  c.beginPath();
+  c.arc(0, -2.5, 1.7, Math.PI, 0);
+  c.fill();
+  c.strokeStyle = 'rgba(24,12,34,.4)';
+  c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.6)';
+  c.beginPath();
+  c.ellipse(-0.72, -3.48, 0.42, 0.2, -0.6, 0, 7);
+  c.fill();
+}
 // both tanks
 function drawTanks(c, S, t, { g, P, Y, N, M, COL, landed }) {
   for (const p of ['p1', 'p2']) {
     if (g.status === 'done' && !healthOf(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
     const wx = M.X[p],
       x0t = wx,
-      y0t = Y(M.ground(wx)),
-      [cA, cD, cL] = COL[p];
+      y0t = Y(M.ground(wx));
     c.save();
     c.translate(x0t, y0t);
+    c.fillStyle = 'rgba(10,6,24,.3)';
+    c.beginPath();
+    c.ellipse(0.5, 0.3, 4.6 * (S.tkS || 1.5), 0.55 * (S.tkS || 1.5), 0, 0, 7);
+    c.fill();
     c.scale(S.tkS || 1.5, S.tkS || 1.5); // big
     const x = 0,
       y = 0,
@@ -946,13 +1263,7 @@ function drawTanks(c, S, t, { g, P, Y, N, M, COL, landed }) {
       c.rotate(-sd * 0.07 * kick + hd * 0.13 * jolt);
     }
     if (S.drv) S.drv(c, p, t, Math.sign(M.X[p === 'p1' ? 'p2' : 'p1'] - wx));
-    c.strokeStyle = cD;
-    c.lineWidth = 0.9;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(x, y - 2.6);
-    c.lineTo(bx, by);
-    c.stroke();
+    drawBarrel(c, x, y - 2.6, bx, by, sa, COL[p]);
     if (tf < 0.7) {
       const ux = Math.cos(sa),
         uy = -Math.sin(sa),
@@ -990,29 +1301,7 @@ function drawTanks(c, S, t, { g, P, Y, N, M, COL, landed }) {
         c.arc(x - 1.4 + Math.sin(f * 4 + k * 2) * 0.4 + f * 0.6, y - 2.6 - f * 4.2, 0.4 + f * 0.9, 0, 7);
         c.fill();
       }
-    c.fillStyle = '#1E1E24';
-    c.beginPath();
-    c.roundRect ? c.roundRect(x - 3.4, y - 1.3, 6.8, 1.5, 0.75) : c.rect(x - 3.4, y - 1.3, 6.8, 1.5);
-    c.fill();
-    c.fillStyle = cA;
-    c.beginPath();
-    c.moveTo(x - 3.2, y - 1.2);
-    c.lineTo(x + 3.2, y - 1.2);
-    c.lineTo(x + 2.4, y - 2.4);
-    c.lineTo(x - 2.4, y - 2.4);
-    c.closePath();
-    c.fill();
-    c.beginPath();
-    c.arc(x, y - 2.4, 1.6, Math.PI, 0);
-    c.fill();
-    c.fillStyle = cL;
-    c.fillRect(x - 2.2, y - 2.35, 3.2, 0.35);
-    c.fillStyle = '#3A3A44';
-    for (let k = -2; k <= 2; k++) {
-      c.beginPath();
-      c.arc(x + k * 1.3, y - 0.55, 0.38, 0, 7);
-      c.fill();
-    }
+    drawHull(c, COL[p]);
     if (P && landed && P.dmg && P.dmg[p] && (performance.now() - P.t0) / 1000 < P.shots[0].length * TK.DT * 2 + 0.5) {
       c.fillStyle = 'rgba(255,255,255,.55)';
       c.beginPath();
@@ -1355,6 +1644,58 @@ function drawWinner(c, S, { g, H, P, Y, XL, XR, M }) {
 }
 
 // Tanks: one frame, and what moves by itself
+// a wall of separate stones: each a little different, with a lit upper edge and a shaded lower one
+function drawStones(c, { X0, W, top, bot, bodyTop, PAL, seed, round }) {
+  c.fillStyle = PAL.sl;
+  c.fillRect(X0, top, W, bot - top);
+  const R = tcvRng(seed),
+    rowH = TK.B,
+    rows = Math.ceil((bot - top) / rowH);
+  for (let row = 0; row < rows; row++) {
+    const y = bodyTop - rowH + row * rowH;
+    if (y + rowH < top - 0.1) continue;
+    const crown = y < bodyTop - 0.1; // the teeth along the top
+    for (let x = X0 - (crown || row % 2 ? 0 : TK.B); x < X0 + W - 0.1; x += crown ? TK.B : TK.B * 2) {
+      const w = crown ? TK.B : TK.B * 2,
+        tone = R();
+      c.fillStyle = tone < 0.3 ? PAL.sd : PAL.st;
+      c.beginPath();
+      c.roundRect(x + 0.12, y + 0.12, w - 0.24, rowH - 0.24, 0.42);
+      c.fill();
+      c.fillStyle = tone > 0.75 ? 'rgba(255,255,255,.12)' : `rgba(0,0,0,${0.02 + tone * 0.08})`;
+      c.fill();
+      c.fillStyle = 'rgba(255,255,255,.3)';
+      c.beginPath();
+      c.roundRect(x + 0.35, y + 0.22, w - 0.7, 0.32, 0.16);
+      c.fill();
+      c.fillStyle = 'rgba(20,8,24,.2)';
+      c.beginPath();
+      c.roundRect(x + 0.35, y + rowH - 0.6, w - 0.7, 0.36, 0.18);
+      c.fill();
+      if (tone > 0.55 && tone < 0.68) {
+        // a chip out of the stone
+        c.fillStyle = 'rgba(20,8,24,.22)';
+        c.beginPath();
+        c.ellipse(x + w * (0.3 + tone * 0.4), y + rowH * 0.5, 0.42, 0.26, tone * 5, 0, 7);
+        c.fill();
+      }
+    }
+  }
+  // light from the left; a tower is round, so both its edges turn away
+  const side = c.createLinearGradient(X0, 0, X0 + W, 0);
+  side.addColorStop(0, round ? 'rgba(20,8,34,.34)' : 'rgba(255,240,220,.12)');
+  side.addColorStop(0.3, 'rgba(255,240,220,.14)');
+  side.addColorStop(0.6, 'rgba(20,8,34,.04)');
+  side.addColorStop(1, `rgba(20,8,34,${round ? 0.5 : 0.24})`);
+  c.fillStyle = side;
+  c.fillRect(X0, top, W, bot - top);
+  // darker where it meets the ground
+  const foot = c.createLinearGradient(0, bot - 5, 0, bot);
+  foot.addColorStop(0, 'rgba(20,8,34,0)');
+  foot.addColorStop(1, 'rgba(20,8,34,.32)');
+  c.fillStyle = foot;
+  c.fillRect(X0, bot - 5, W, 5);
+}
 const Battlefield = {
   init(S, g) {
     S.birds = [0, 1, 2].map(i => ({ x: -10 - i * 7, y: 18 + i * 4, v: 6 + i, ph: i }));
@@ -1376,7 +1717,7 @@ const Battlefield = {
       if (c.x > 135) c.x = -45;
     });
   },
-  drawObs(c, S, M, brk, PAL, N, Y, BL, t) {
+  drawStoneworks(c, { M, brk, PAL, N, Y }) {
     for (const o of M.obs) {
       const live = o.ci.filter(k => !brk.has(k));
       if (!live.length) continue;
@@ -1395,51 +1736,11 @@ const Battlefield = {
         bot = Y(o.y0) + 0.6,
         bodyTop = Y(o.y0 + o.rows * TK.B);
       if (o.st === 'stone' || o.st === 'wall') {
-        const tg = c.createLinearGradient(X0, 0, X0 + W, 0);
-        tg.addColorStop(0, PAL.sd);
-        tg.addColorStop(0.28, PAL.st);
-        tg.addColorStop(0.55, PAL.st);
-        tg.addColorStop(0.85, PAL.sd);
-        tg.addColorStop(1, PAL.sl);
-        c.fillStyle = o.st === 'wall' ? PAL.st : tg;
-        c.fillRect(X0, top, W, bot - top);
-        if (o.st === 'wall') {
-          c.strokeStyle = PAL.sl;
-          c.lineWidth = 0.3;
-          for (let y = bodyTop; y < bot; y += 2.5) {
-            c.beginPath();
-            c.moveTo(X0, y);
-            c.lineTo(X0 + W, y);
-            c.stroke();
-            const off = (Math.round((y - bodyTop) / 2.5) % 2) * 2.5;
-            for (let x = X0 + off; x < X0 + W; x += 5) {
-              c.beginPath();
-              c.moveTo(x, y);
-              c.lineTo(x, y + 2.5);
-              c.stroke();
-            }
-          }
-          c.fillStyle = 'rgba(0,0,0,.18)';
-          c.fillRect(X0, top, W, 1.2);
-        }
-        {
-          const R = tcvRng(Math.round(o.x0 * 7) + 3);
-          for (let k = 0; k < Math.round((W * (bot - top)) / 9); k++) {
-            const x = X0 + R() * (W - 2),
-              y = top + 2 + R() * (bot - top - 3),
-              bw = 1 + R() * 2.2;
-            c.fillStyle = R() < 0.6 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.05)';
-            c.fillRect(x, y, bw, 0.7 + R() * 0.6);
-          }
-        }
-        c.fillStyle = 'rgba(0,0,0,.35)';
-        c.fillRect(X0, bodyTop - 0.5, W, 0.5);
-        c.fillStyle = 'rgba(255,255,255,.06)';
-        c.fillRect(X0, bodyTop, W, 0.4);
-        c.fillStyle = '#050B14';
+        drawStones(c, { X0, W, top, bot, bodyTop, PAL, seed: Math.round(o.x0 * 7) + 3, round: o.st === 'stone' });
         for (const [fx, fy, s] of o.win || []) {
           const x = o.x0 + (o.x1 - o.x0) * fx,
             y = bodyTop + (bot - bodyTop) * fy;
+          c.fillStyle = '#050B14';
           c.beginPath();
           c.moveTo(x - 0.9 * s, y + 3.6 * s);
           c.lineTo(x - 0.9 * s, y + 0.9 * s);
@@ -1447,21 +1748,13 @@ const Battlefield = {
           c.lineTo(x + 0.9 * s, y + 3.6 * s);
           c.closePath();
           c.fill();
+          // the stone sill catches the light
+          c.strokeStyle = PAL.sl;
+          c.lineWidth = 0.35;
+          c.stroke();
+          c.fillStyle = 'rgba(255,255,255,.35)';
+          c.fillRect(x - 1.3 * s, y + 3.5 * s, 2.6 * s, 0.35);
         }
-        if (o.st === 'stone')
-          for (const [fx, fy] of [
-            [0.55, 0.36],
-            [0.2, 0.8],
-          ]) {
-            const x = X0 + W * fx,
-              y = bodyTop + (bot - bodyTop) * fy;
-            c.fillStyle = 'rgba(5,10,20,.55)';
-            [
-              [0, 0, 2.2, 1],
-              [1, 1, 2.4, 1],
-              [-0.3, 2, 2, 1],
-            ].forEach(([a, b, cw, ch]) => c.fillRect(x + a, y + b, cw, ch));
-          }
       }
       if (o.st === 'mill') {
         const pl = N ? '#5D5866' : '#E2D6B8',
@@ -1495,24 +1788,39 @@ const Battlefield = {
         c.fillRect(X0 + W / 2 - 0.7, top + 5, 1.4, 1.8);
       }
       if (o.st === 'rock') {
-        const rg = c.createLinearGradient(0, top, 0, bot);
-        rg.addColorStop(0, N ? '#5B5F6B' : '#A7A9AE');
-        rg.addColorStop(1, N ? '#2E313A' : '#6F7279');
-        c.fillStyle = rg;
+        // boulders on top of each other
+        c.fillStyle = N ? '#1E2028' : '#55585F';
         c.fillRect(X0, top, W, bot - top);
-        c.strokeStyle = N ? '#1E2028' : '#55585F';
-        c.lineWidth = 0.35;
+        const R = tcvRng(Math.round(o.x0 * 7) + o.rows);
         for (const q of o.ci.map(k => M.cells[k])) {
-          const a = Math.min(q.x0, q.x1);
+          const x = Math.min(q.x0, q.x1),
+            y = Y(q.y1),
+            tone = R(),
+            lit = c.createLinearGradient(x, y, x + TK.B * 0.5, y + TK.B);
+          lit.addColorStop(0, N ? '#727889' : '#C6C8CE');
+          lit.addColorStop(0.5, N ? '#4E5361' : '#9A9DA5');
+          lit.addColorStop(1, N ? '#2E313A' : '#6A6D76');
+          c.fillStyle = lit;
           c.beginPath();
-          c.moveTo(a + 0.4, Y(q.y1) + 0.4);
-          c.lineTo(a + 1.6, Y(q.y1) + 1.4);
-          c.lineTo(a + 1.1, Y(q.y0) - 0.3);
+          c.roundRect(x + 0.08, y + 0.08, TK.B - 0.16, TK.B - 0.16, [0.9, 0.6 + tone * 0.6, 0.8, 0.5 + tone * 0.5]);
+          c.fill();
+          c.fillStyle = `rgba(255,255,255,${N ? 0.16 : 0.38})`;
+          c.beginPath();
+          c.ellipse(x + 0.95, y + 0.55, 0.6, 0.2, -0.25, 0, 7);
+          c.fill();
+          c.strokeStyle = 'rgba(20,16,30,.28)';
+          c.lineWidth = 0.18;
+          c.beginPath();
+          c.moveTo(x + 0.7 + tone, y + 0.9);
+          c.lineTo(x + 1.1 + tone * 0.6, y + 1.5);
+          c.lineTo(x + 0.8 + tone, y + 2);
           c.stroke();
         }
       }
       c.restore();
     }
+  },
+  drawBlades(c, S, { M, N, Y, BL }) {
     if (BL) {
       if (S.bladeA == null) S.bladeA = BL.a0;
       let d = BL.a0 - S.bladeA;
@@ -1587,16 +1895,26 @@ const Battlefield = {
     const M = mapOf(g),
       pink = pinkSeat(),
       COL = { [pink]: ['#FF4F9A', '#B0235F', '#FF9CC6'], [other(pink)]: ['#2B74C4', '#18477F', '#5FA4EA'] };
-    drawSky(c, t, { g, H, XL, XR, N, PAL });
-    drawSunOrMoon(c, S, { H, N, SS, TH });
+    const size = { XL, XR, H },
+      place = [g.seed, g.map, N, TH, SS, S.sky || 0, S.bg ? 'own hills' : ''].join();
+    paintedOnce(c, S, 'sky', place, size, to => {
+      drawSky(to, t, { g, H, XL: XL - 2, XR: XR + 2, N, PAL });
+      drawSunOrMoon(to, S, { H, N, SS, TH });
+    });
+    if (N) drawStars(c, t, { g, H, XL, XR, twinkling: true });
     drawCloudsAndBirds(c, S, t, { N, SS, TH });
-    drawFarAway(c, S, { H, Y, XL, XR, N, SS, TH, M });
-    drawGround(c, { H, Y, XL, XR, PAL, M });
-    drawSoil(c, { g, H, Y, XL, XR, N, SS, TH, M });
-    darkenGround(c, { H, Y, XL, XR, N });
+    paintedOnce(c, S, 'land', place, size, to => {
+      drawFarAway(to, S, { H, Y, XL, XR, N, SS, TH, M });
+      drawGround(to, { H, Y, XL, XR, PAL, M });
+      drawSoil(to, { g, H, Y, XL, XR, N, SS, TH, M, PAL });
+      darkenGround(to, { H, Y, XL, XR, N });
+    });
     // stone and windmill: before the shell lands, the stone as it was
-    const brk = new Set((P && !P.boom ? P.pre.br : g.br) || []);
-    this.drawObs(c, S, M, brk, PAL, N, Y, bladesOf(P && !P.boom ? P.pre : g), t);
+    const broken = (P && !P.boom ? P.pre.br : g.br) || [];
+    paintedOnce(c, S, 'stones', place + broken.join('.'), size, to => {
+      this.drawStoneworks(to, { M, brk: new Set(broken), PAL, N, Y });
+    });
+    this.drawBlades(c, S, { M, N, Y, BL: bladesOf(P && !P.boom ? P.pre : g) });
     /* ghost of your last shot */
     const ghp = g.turn;
     drawLastShot(c, { g, P, Y, ghp });

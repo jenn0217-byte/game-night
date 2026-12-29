@@ -475,6 +475,9 @@ window.tiltPhysics =
       fl: ['#F3E6C4', '#EBDBB2'],
       top: '#63C96F',
       side: '#2C8447',
+      rim: '#2C8447',
+      lit: '#7CD57F',
+      deep: '#236A3A',
       dot: '#A6EBA0',
       dash: [0.1, 2.1],
       dw: 1,
@@ -487,6 +490,9 @@ window.tiltPhysics =
       fl: ['#FFE9BE', '#F9DBA2'],
       top: '#FF8FB8',
       side: '#C24A80',
+      rim: '#DC6A99',
+      lit: '#FFAACA',
+      deep: '#9C3767',
       dot: '#FFFFFF',
       dash: [1.5, 2.3],
       dw: 0.75,
@@ -500,6 +506,9 @@ window.tiltPhysics =
       fl: ['#41358A', '#382D7A'],
       top: '#8E7BFF',
       side: '#4B37B4',
+      rim: '#6C58DA',
+      lit: '#A999FF',
+      deep: '#382891',
       dot: '#FFE1F0',
       dash: [0.1, 3.1],
       dw: 0.95,
@@ -537,6 +546,89 @@ window.tiltPhysics =
     });
     return P;
   };
+  /* the tops of the walls, painted once per maze: a leafy hedge in the garden, rounded rails elsewhere */
+  function wallTops(S, W) {
+    const M = S.mz,
+      k = S.fl79.width / 100,
+      L = document.createElement('canvas');
+    L.width = S.fl79.width;
+    L.height = S.fl79.height;
+    const c = L.getContext('2d'),
+      line = (dx, dy, col, w, dash) => {
+        c.save();
+        c.translate(dx, dy);
+        c.strokeStyle = col;
+        c.lineWidth = w;
+        c.setLineDash(dash || []);
+        c.stroke(S.wp);
+        c.restore();
+      };
+    c.scale(k, k);
+    c.lineCap = c.lineJoin = 'round';
+    line(0, 0, W.rim, 2.5);
+    line(0, -0.1, W.top, 2.1);
+    if (S.thm) {
+      line(-0.15, -0.35, W.lit, 1.25);
+      line(-0.2, -0.75, 'rgba(255,255,255,.6)', 0.35);
+      line(0.1, 0.25, W.rim, W.dw * 1.15, W.dash);
+      line(0, 0.1, W.dot, W.dw, W.dash);
+      return L;
+    }
+    const runs = [],
+      leaves = (each, wide, down, colors, size, seed) => {
+        runs.forEach(([x, y, right, along], n) => {
+          for (let j = 0; j < each; j++) {
+            const q = n * 97 + j * 13 + seed,
+              at = ((j + rh(q)) / each) * M.cs,
+              off = (rh(q + 1) - 0.5) * wide;
+            c.fillStyle = colors[Math.floor(rh(q + 2) * colors.length)];
+            c.beginPath();
+            c.ellipse(
+              x + right * at + along * off,
+              y + along * at + right * off + down,
+              size * (0.8 + rh(q + 3) * 0.5),
+              size * (0.5 + rh(q + 4) * 0.2),
+              rh(q + 5) * 3.14,
+              0,
+              7,
+            );
+            c.fill();
+          }
+        });
+      };
+    M.cells.forEach((q, i) => {
+      const x = (i % M.C) * M.cs,
+        y = M.oy + Math.floor(i / M.C) * M.cs;
+      if (q.w[0]) runs.push([x, y, 1, 0]);
+      if (q.w[3]) runs.push([x, y, 0, 1]);
+      if (i % M.C === M.C - 1 && q.w[1]) runs.push([x + M.cs, y, 0, 1]);
+      if (i >= M.C * (M.R - 1) && q.w[2]) runs.push([x, y + M.cs, 1, 0]);
+    });
+    leaves(14, 2.4, 0.35, ['#3FA455', '#49B05E', '#338E4C'], 0.66, 1);
+    leaves(13, 1.8, 0, ['#5CC268', '#66CB71', '#55B963'], 0.62, 5000);
+    leaves(7, 1.1, -0.35, ['#8ADD8A', '#9BE696', '#7CD57F'], 0.46, 9000);
+    runs.forEach(([x, y, right, along], n) => {
+      if (rh(n + 31) > 0.3) return;
+      const at = (0.2 + rh(n + 77) * 0.6) * M.cs,
+        fx = x + right * at,
+        fy = y + along * at;
+      c.fillStyle = 'rgba(20,70,35,.45)';
+      c.beginPath();
+      c.arc(fx + 0.15, fy + 0.3, 0.8, 0, 7);
+      c.fill();
+      c.fillStyle = n % 2 ? '#FFFFFF' : '#FFB3D0';
+      for (let j = 0; j < 5; j++) {
+        c.beginPath();
+        c.arc(fx + Math.cos(j * 1.257) * 0.5, fy + Math.sin(j * 1.257) * 0.5, 0.4, 0, 7);
+        c.fill();
+      }
+      c.fillStyle = '#F2559A';
+      c.beginPath();
+      c.arc(fx, fy, 0.3, 0, 7);
+      c.fill();
+    });
+    return L;
+  }
   const again0 = D.again;
   D.again = S => {
     again0(S);
@@ -550,7 +642,7 @@ window.tiltPhysics =
     S.thm = Math.min(2, S.lv);
     S.nxt = 0;
     S.fall = null;
-    S.fl79 = null;
+    S.fl79 = S.tops = null;
     S.trl = null;
     S.got = [];
     S.bn = performance.now();
@@ -778,6 +870,26 @@ window.tiltPhysics =
           c.fill();
         }
       }
+    // where the walls stand the ground is darker, and the light falls in from the upper left
+    c.lineCap = c.lineJoin = 'round';
+    for (const [w, dark] of [
+      [6.6, 0.05],
+      [5.2, 0.06],
+      [3.9, 0.08],
+    ]) {
+      c.strokeStyle = S.thm === 2 ? `rgba(5,3,25,${dark * 1.8})` : `rgba(80,44,22,${dark})`;
+      c.lineWidth = w;
+      c.save();
+      c.translate(0.3, 0.7);
+      c.stroke(S.wp);
+      c.restore();
+    }
+    const sun = c.createLinearGradient(0, by, 100, by + bh);
+    sun.addColorStop(0, S.thm === 2 ? 'rgba(190,170,255,.18)' : 'rgba(255,255,240,.30)');
+    sun.addColorStop(0.5, 'rgba(255,255,255,0)');
+    sun.addColorStop(1, S.thm === 2 ? 'rgba(10,4,40,.30)' : 'rgba(120,70,20,.17)');
+    c.fillStyle = sun;
+    c.fillRect(0, by, 100, bh);
     // start mat
     const sx = cs / 2,
       sy = by + (M.R - 0.5) * cs;
@@ -863,7 +975,11 @@ window.tiltPhysics =
       by = M.oy,
       bh = M.R * cs,
       now = performance.now();
-    if (!S.fl79 || S.fl79.width !== Math.ceil(100 * (ARS.k || 4) * (ARS.dpr || 1))) S.fl79 = floor79(S, W);
+    if (!S.fl79 || S.fl79.width !== Math.ceil(100 * (ARS.k || 4) * (ARS.dpr || 1))) {
+      S.fl79 = floor79(S, W);
+      S.tops = null;
+    }
+    if (!S.tops) S.tops = wallTops(S, W);
     c.drawImage(S.fl79, 0, 0, 100, S.H);
     const ox = -S.sx * 0.045,
       oy = -S.sy * 0.03;
@@ -948,23 +1064,17 @@ window.tiltPhysics =
     /* raised walls: a shadow, the side, then the painted top; the top slides a little as you tilt */
     const P = S.wp,
       LF = 2,
-      lay = (dx, dy, col, w, dash, off) => {
+      lay = (dx, dy, col, w) => {
         c.save();
         c.translate(dx, dy);
         c.strokeStyle = col;
         c.lineWidth = w;
-        if (dash) {
-          c.setLineDash(dash);
-          c.lineDashOffset = off || 0;
-        }
         c.stroke(P);
         c.restore();
       };
     const walls = () => {
-      for (let i = 0; i < 4; i++) lay((ox * i) / 4, (oy * i) / 4 - (LF * i) / 4, W.side, bw);
-      lay(ox, oy - LF, W.top, bw);
-      lay(ox - 0.1, oy - LF - 0.55, 'rgba(255,255,255,.38)', 0.55);
-      lay(ox, oy - LF + 0.1, W.dot, W.dw, W.dash, 0);
+      for (let i = 0; i < 4; i++) lay((ox * i) / 4, (oy * i) / 4 - (LF * i) / 4, i ? W.side : W.deep, bw);
+      c.drawImage(S.tops, ox, oy - LF, 100, S.H);
     };
     lay(1.1 - ox * 0.6, 1.7 - oy * 0.6, 'rgba(30,15,60,.22)', bw + 0.6);
     const b = S.b,

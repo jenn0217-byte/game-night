@@ -185,9 +185,17 @@ function stadium(w) {
       g.fillStyle = snow ? '#4f9147' : '#25752a';
       /* deeper */ /* snow pitch stays green */ g.fillRect(0, 0, Wd, H);
       for (let i = 0; i < 20; i++) {
-        g.fillStyle = snow ? (i % 2 ? '#5a9d52' : '#4f9147') : i % 2 ? '#2f8a32' : '#216a27'; // deeper green, clearer mowing stripes
-        g.fillRect(x((i * L) / 20), y(-2), (L / 20) * PX + 1, (WD + 4) * PX);
+        // deeper green, clear mowing stripes
+        const color = snow ? (i % 2 ? '#5a9d52' : '#4f9147') : i % 2 ? '#37912f' : '#226c2b';
+        mownBand(g, x((i * L) / 20), y(-2), (L / 20) * PX, (WD + 4) * PX, color);
       }
+      // worn in front of both goals and around the middle spot
+      const at = v => (v + MX) / TW;
+      lawnLight(g, 0, 0, Wd, H, [
+        [at(5), 0.5, 0.045, 0.13, 0.26],
+        [at(L - 5), 0.5, 0.045, 0.13, 0.26],
+        [0.5, 0.5, 0.03, 0.06, 0.16],
+      ]);
       if (snow)
         for (let i = 0; i < 9000; i++) {
           g.fillStyle = `rgba(255,255,255,${0.15 + Math.random() * 0.3})`;
@@ -1557,6 +1565,78 @@ function grassDetail(T, mat, perM, k) {
   };
   mat.customProgramCacheKey = () => 'gd1';
   mat.needsUpdate = true;
+}
+
+// The painted field: mown bands, worn places, sun from one side
+/*
+ * What makes a painted field look like a real lawn: soft lighter and darker patches, places worn thin by
+ * running, and light from one side. Painted small and stretched over the field, so it costs next to nothing.
+ * worn = [across, down, wide, high, how much], all parts of the field (0 to 1).
+ */
+function lawnLight(g, x, y, wide, high, worn) {
+  const W = 320,
+    H = Math.max(40, Math.round((W * high) / wide)),
+    small = document.createElement('canvas');
+  small.width = W;
+  small.height = H;
+  const c = small.getContext('2d');
+  let seed = 4711;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const patch = (px, py, rx, ry, color, strength) => {
+    c.save();
+    c.translate(px, py);
+    c.rotate(r() * 0.8 - 0.4);
+    c.scale(rx, ry);
+    const soft = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    soft.addColorStop(0, `rgba(${color},${strength})`);
+    soft.addColorStop(1, `rgba(${color},0)`);
+    c.fillStyle = soft;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  };
+  for (let i = 0; i < 90; i++)
+    patch(
+      r() * W,
+      r() * H,
+      14 + r() * 42,
+      9 + r() * 22,
+      ['206,232,96', '10,66,44', '150,214,92', '4,54,30'][i % 4],
+      (i % 2 ? 0.045 : 0.07) + r() * 0.07,
+    );
+  for (const [u, v, rx, ry, much] of worn || [])
+    for (let i = 0; i < 26; i++)
+      patch(
+        (u + (r() - 0.5) * rx * 1.5) * W,
+        (v + (r() - 0.5) * ry * 1.5) * H,
+        4 + r() * 16,
+        3 + r() * 9,
+        i % 3 ? '196,188,96' : '168,146,84',
+        much * (0.4 + r() * 0.6),
+      );
+  const sun = c.createLinearGradient(0, 0, W, H);
+  sun.addColorStop(0, 'rgba(255,244,170,.17)');
+  sun.addColorStop(0.45, 'rgba(255,244,170,0)');
+  sun.addColorStop(0.6, 'rgba(0,38,52,0)');
+  sun.addColorStop(1, 'rgba(0,38,52,.20)');
+  c.fillStyle = sun;
+  c.fillRect(0, 0, W, H);
+  g.save();
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(small, x, y, wide, high);
+  g.restore();
+}
+// one mown band: brighter along its middle, so the bands look brushed and not painted
+function mownBand(g, x, y, wide, high, color) {
+  g.fillStyle = color;
+  g.fillRect(x, y, wide + 1, high);
+  const sheen = g.createLinearGradient(x, 0, x + wide, 0);
+  sheen.addColorStop(0, 'rgba(0,40,10,.13)');
+  sheen.addColorStop(0.3, 'rgba(220,255,150,.05)');
+  sheen.addColorStop(0.6, 'rgba(220,255,150,.08)');
+  sheen.addColorStop(1, 'rgba(0,40,10,.13)');
+  g.fillStyle = sheen;
+  g.fillRect(x, y, wide + 1, high);
 }
 
 // Many small pieces drawn at once
