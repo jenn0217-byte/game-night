@@ -305,7 +305,7 @@ function gamePage(key, stats) {
   if (pts.length > 1)
     h += `<div class="gss-card"><div class="gss-glab"><span>${pro ? '⭐ Pro!' : '⭐ Pro is 1,000'}</span><span>Your skill${row.types.length > 1 ? ' ' + wayOf(row.top).toLowerCase() : ''}</span></div>${spark(pts, 320, 110, { fill: 'rgba(47,123,255,.12)' })}<div class="gss-glab gss-gx"><span>${dayOf(rated[0].t)} · ${fmt(pts[0])}</span><span>${pts.length} games</span><span>${dayOf(rated[rated.length - 1].t)} · ${fmt(pts[pts.length - 1])}</span></div></div>`;
   if (crown)
-    h += `<div class="gss-crown">👑 <span>${crown.who === 'me' ? 'You hold the crown' : esc(crown.name) + ' holds the crown'}${crown.def ? ` · kept ${crown.def} time${crown.def === 1 ? '' : 's'}` : ''}</span></div>`;
+    h += `<div class="gss-crown">👑 <span>${crown.who === 'me' ? 'You won last, so you hold the crown' : esc(crown.name) + ' won last and holds the crown'}${crown.def ? ` · kept ${crown.def} time${crown.def === 1 ? '' : 's'}` : ''}</span></div>`;
   const people = Object.entries(row.opp).sort((a, b) => b[1].w + b[1].l + b[1].t - (a[1].w + a[1].l + a[1].t));
   if (people.length)
     h += `<div class="gss-card"><b class="gss-ch">Against each person</b>${people
