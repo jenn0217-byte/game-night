@@ -12,10 +12,15 @@ const LastGames = {
     this.first = this.first || this.read(room);
     return this.first;
   },
-  async text(room) {
-    const box = await this.box(),
-      kept = box && (await box.match(this.at(room)));
-    return kept ? kept.text() : null;
+  /* the phone's store may never answer while a page is just opening: it is asked once more, and then the app goes on */
+  text(room) {
+    const ask = async () => {
+        const box = await this.box(),
+          kept = box && (await box.match(this.at(room)));
+        return kept ? kept.text() : null;
+      },
+      after = (ms, what) => new Promise((done, no) => setTimeout(() => what().then(done, no), ms));
+    return Promise.race([ask(), after(400, ask), after(1500, async () => null)]);
   },
   async read(room) {
     try {

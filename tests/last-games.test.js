@@ -99,3 +99,21 @@ test('a friend added on another phone still arrives when the app is opened with 
   await page.waitForFunction(() => (localStorage.getItem('gn-rooms') || '').includes('otherroom1234'));
   assert.deepEqual(page.problems, []);
 });
+
+test('the app opens and connects also when the phone’s own store never answers', async () => {
+  const page = await app.open({
+    ready: async page => {
+      await page.context().route(/firebase-app-compat/, route =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          body: `${FAKE_DB};Object.assign(window.__db,${JSON.stringify({ ...NAMES, [ROOM + 'games/one']: game })})`,
+        }),
+      );
+      await page.addInitScript(() => (CacheStorage.prototype.open = () => new Promise(() => {})));
+    },
+  });
+  await page.locator('#view [data-act=open][data-id=one]').first().waitFor();
+  await page.evaluate(() => document.querySelector('#view [data-act=open][data-id=one]').click());
+  await page.waitForFunction(() => document.body.classList.contains('ingame'));
+  assert.deepEqual(page.problems, []);
+});
