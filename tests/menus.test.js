@@ -409,3 +409,20 @@ test('larger text on a small phone: a name on People is never cut', async () => 
   await page.setViewportSize(size);
   assert.deepEqual(cut, []);
 });
+
+test('in the dark, the words on a score card with one person stay light', async () => {
+  await page.evaluate(() => document.documentElement.classList.add('dark'));
+  await tab('stats');
+  await page.waitForSelector('.gss-chips .gss-c:nth-child(2)');
+  await page.click('.gss-chips .gss-c:nth-child(2)');
+  await page.waitForSelector('.gss-riv .gss-rsub');
+  const dim = await page.evaluate(() => {
+    const words = [...document.querySelectorAll('.gss-rr small, .gss-rsub, .gss-l5 span, .gss-tt')];
+    const light = e => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).every(n => n > 215);
+    const dim = words.filter(e => !light(e)).map(e => e.innerText);
+    document.querySelector('.gss-chips .gss-c').click();
+    return dim;
+  });
+  await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  assert.deepEqual(dim, []);
+});

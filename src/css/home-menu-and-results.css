@@ -1036,6 +1036,11 @@ svg[viewBox='0 0 100 100']:is([data-c3k], [data-c3w]):not([data-c3]) {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='50' cy='42' r='19'/%3E%3Cpath d='M14 100c0-22 16-33 36-33s36 11 36 33z'/%3E%3C/g%3E%3C/svg%3E")
     center / contain no-repeat;
 }
+/* the whole character on the Trophy Room card, the same way */
+.trs-card .home-me svg:is([data-c3k], [data-c3w]):not([data-c3]) {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 348'%3E%3Cg fill='%23ffe6ef'%3E%3Ccircle cx='100' cy='104' r='46'/%3E%3Cpath d='M100 140c34 0 46 26 46 62 0 14-18 14-20 2v98c0 14-23 14-24 0v-52h-4v52c-1 14-24 14-24 0v-98c-2 12-20 12-20-2 0-36 12-62 46-62z'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
 body:not(.ingame) #view .gnrow .rt small {
   white-space: nowrap;
 }

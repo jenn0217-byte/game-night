@@ -54,7 +54,7 @@ html.dark
 }
 html.dark
   :is(.wsmode, .opt, .gnw-a, .gnw-d, .gnw-gn, .gss)
-  :is(span, small, p):not([class*='pill']):not(.gss-crown span, .gss-wl) {
+  :is(span, small, p):not([class*='pill']):not(.gss-crown span, .gss-wl, .gnw-chip small, .gss-tt, .gss-rsub, .gss-rr small, .gss-l5 span) {
   color: var(--muted) !important;
 }
 html.dark b.gss-lv {
@@ -259,6 +259,9 @@ html.dark .gss-tiles .gss-t :is(b, .gss-n) {
 }
 html.dark svg[viewBox='0 0 100 100']:is([data-c3k], [data-c3w]):not([data-c3]) {
   background-color: #4a3440;
+}
+html.dark .trs-card .home-me svg:is([data-c3k], [data-c3w]):not([data-c3]) {
+  opacity: 0.1;
 }
 html.dark body #view .prow b {
   color: var(--ink);

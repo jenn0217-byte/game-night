@@ -854,6 +854,7 @@ html.dark .gss-bk span {
 /* sizes and contrast */
 .gss-crown span {
   white-space: normal;
+  text-wrap: balance;
 }
 @media (max-height: 620px) {
   .gss-pills {
