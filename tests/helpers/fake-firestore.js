@@ -108,6 +108,10 @@
     doc,
     settings() {},
     async enablePersistence() {},
+    async disableNetwork() {
+      (window.redials = window.redials || []).push(Date.now());
+    },
+    async enableNetwork() {},
     runTransaction: async f =>
       f({
         get: r => r.get(),

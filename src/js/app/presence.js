@@ -19,7 +19,7 @@ function hereBeat() {
 function hereStart() {
   if (HERE.on || !store.db || !me) return;
   HERE.on = 1;
-  attempt(() => store.db.hears('here/' + me, () => (Line.beatAt = 0)));
+  attempt(() => store.db.hears('here/' + me, () => Line.works()));
   attempt(() =>
     store.db.doc('here/' + other(me)).onSnapshot(
       s => {

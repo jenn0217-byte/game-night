@@ -261,3 +261,22 @@ test('both start the same game at the same moment: the later one goes over, unle
   assert.equal((await start([fresh('p1', at, { updatedAt: at + 50 }), fresh('p2', at - 900)], 'mine')).arch, undefined);
   assert.equal((await start([fresh('p1', at), fresh('p2', at - 60000)], 'mine')).arch, undefined, 'not a minute apart');
 });
+
+test('without an answer every try to connect again gets more time than the one before', async () => {
+  const page = await openApp();
+  await page.clock.install();
+  await openAgain(page, { [GAME]: game });
+  await square(page, 0)
+    .or(page.locator('#view [data-act=open][data-id=one]'))
+    .first()
+    .waitFor();
+  await page.evaluate(() => (window.connectionLost = true));
+  await play(page, 0);
+  await page.evaluate(() => (window.redials = []));
+  for (let second = 0; second < 150; second += 2) await page.clock.fastForward(2000);
+  const redials = await page.evaluate(() => window.redials),
+    gaps = redials.slice(1).map((at, i) => Math.round((at - redials[i]) / 1000));
+  assert.ok(gaps.length >= 3, `it keeps trying: ${gaps}`);
+  assert.ok(gaps[1] >= 22 && gaps[2] >= 45, `more time each time: ${gaps}`);
+  assert.ok(Math.max(...gaps) <= 64, `never more than about a minute: ${gaps}`);
+});

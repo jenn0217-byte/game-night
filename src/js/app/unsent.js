@@ -93,6 +93,7 @@ const MoveNotes = {
       .then(
         done => {
           this.drop(key, mine);
+          Line.works();
           Alerts.go();
           return done;
         },
@@ -201,8 +202,18 @@ const Line = {
   hiddenAt: 0,
   last: 0,
   beatAt: 0, // when the "I am here" was sent that has not come back yet
+  tries: 0, // since the room last answered
+  works() {
+    this.tries = 0;
+    this.beatAt = 0;
+  },
+  /* on a very slow connection one try can take half a minute: each gets more time than the one before */
+  timeForTry() {
+    return Math.min(12000 * 2 ** Math.max(this.tries - 1, 0), 60000);
+  },
   async again() {
-    if (!store.db || !store.db.reconnect || Date.now() - this.last < 12000) return;
+    if (!store.db || !store.db.reconnect || Date.now() - this.last < this.timeForTry()) return;
+    this.tries++;
     this.last = Date.now();
     this.beatAt = 0;
     await store.db.reconnect().catch(report);
@@ -218,8 +229,12 @@ const Line = {
 setInterval(() => Line.look(), 2000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) Line.hiddenAt = Date.now();
-  else if (Date.now() - Line.hiddenAt > 5000) Line.again();
+  else if (Date.now() - Line.hiddenAt > 5000) {
+    Line.tries = 0;
+    Line.again();
+  }
 });
+addEventListener('online', () => (Line.tries = 0));
 
 /* waits for the shared room, but not for long: the move is on this phone already and goes on by itself */
 function notForLong(work, ms = 700) {
