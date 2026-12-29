@@ -320,7 +320,7 @@ const store = {
       window.FAMILY_ROOM = k;
       KnownPlayers.show(k);
       const link = roomDatabase(),
-        known = await LastGames.load(k),
+        known = await LastGames.load(k).then(async last => (await showKnownRooms(), last)),
         last = !practice && route.screen !== 'game' && known;
       this.asLastTime = known || [];
       if (last) {
@@ -413,6 +413,7 @@ const store = {
       s => {
         const d = s.exists ? s.data() : null;
         turnAlerts.s = d || {};
+        turnAlerts.heard = true;
         setTimeout(() => {
           refreshAlerts();
         }, 1500);

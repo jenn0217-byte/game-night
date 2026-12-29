@@ -251,6 +251,7 @@ function notForLong(work, ms = 700) {
 const Alerts = {
   SLOT: 'gn-alerts',
   MOMENT: 3600,
+  APART: 15000, // two moves in the same game shortly after each other are one alert
   timers: {},
   key: id => window.FAMILY_ROOM + '/' + id,
   all: () => Saved.json('gn-alerts', {}),
@@ -318,12 +319,12 @@ const Alerts = {
       return;
     }
     const since = Date.now() - (PUSH.last[id] || 0);
-    if (!leaving && since < 45000 && alert.kind === 'turn' && game.status === 'active')
-      return this.later(id, 45000 - since);
+    if (!leaving && since < this.APART && alert.kind === 'turn' && game.status === 'active')
+      return this.later(id, this.APART - since);
     const before = PUSH.last[id];
     PUSH.last[id] = Date.now();
     if (leaving) this.put(id, null);
-    const ok = await pushSend(other(me), ...this.words(game, alert.kind));
+    const ok = await pushSend(other(me), ...this.words(game, alert.kind), { id });
     const has = this.all()[this.key(id)];
     if (ok) {
       if (has && has.at === alert.at) this.put(id, null);

@@ -12,12 +12,15 @@ const LastGames = {
     this.first = this.first || this.read(room);
     return this.first;
   },
+  async text(room) {
+    const box = await this.box(),
+      kept = box && (await box.match(this.at(room)));
+    return kept ? kept.text() : null;
+  },
   async read(room) {
     try {
-      const box = await this.box(),
-        kept = box && (await box.match(this.at(room)));
-      if (!kept) return null;
-      const text = await kept.text();
+      const text = await this.text(room);
+      if (!text) return null;
       this.shown = room + text;
       return JSON.parse(text);
     } catch (error) {
@@ -41,6 +44,25 @@ const LastGames = {
     }, 3000);
     return true;
   },
+  /* the games with everyone else: they stand in the menu at once too */
+  others: {},
+  async loadOthers() {
+    await Promise.all(
+      Saved.json('gn-rooms', [])
+        .filter(room => room.k !== this.room)
+        .map(async ({ k }) => (this.others[k] = await this.text(k))),
+    );
+  },
+  other(room) {
+    return JSON.parse(this.others[room] || '[]');
+  },
+  async keepOther(room, list) {
+    const text = JSON.stringify(list);
+    if (this.others[room] === text) return;
+    this.others[room] = text;
+    const box = await this.box();
+    if (box) await box.put(this.at(room), new Response(text));
+  },
   /* until the newest games are here; once the server answers they get 4 seconds */
   wait(server) {
     window.gamesOnTheWay = true;
@@ -56,4 +78,7 @@ const LastGames = {
     if (window.releaseTap) window.releaseTap();
   },
 };
-if (LastGames.room) LastGames.load(LastGames.room);
+if (LastGames.room) {
+  LastGames.load(LastGames.room);
+  LastGames.othersRead = LastGames.loadOthers().catch(report);
+}

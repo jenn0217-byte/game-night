@@ -60,25 +60,35 @@ function docAnswer(db, path) {
 /* a write that has to be there before the next step: after 9 seconds it counts as no connection */
 const orNoConnection = work =>
   Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error(NO_CONNECTION)), 9000))]);
+/* what this phone knows about another room, before anything has come in */
+function knownRoom(room) {
+  return (peopleStore.sum[room.k] = peopleStore.sum[room.k] || {
+    names: {},
+    chars: null,
+    ...KnownPlayers.load(room.k),
+    games: LastGames.other(room.k).map(game => isArchived({ ...game, _room: room.k }, room.seat)),
+    seat: room.seat,
+  });
+}
+/* the games with everyone else as this phone last saw them, for the first picture of the menu */
+async function showKnownRooms() {
+  await Promise.race([LastGames.othersRead, new Promise(done => setTimeout(done, 80))]);
+  for (const room of peopleStore.rooms) if (room.seat && room.k !== window.FAMILY_ROOM) attempt(() => knownRoom(room));
+}
 /* other rooms: a light listener each, so home can show every game with everyone */
 async function watchPeople() {
   for (const room of peopleStore.rooms) {
-    if (room.k === window.FAMILY_ROOM || peopleStore.sum[room.k]) continue;
-    const state = (peopleStore.sum[room.k] = {
-      games: [],
-      names: {},
-      chars: null,
-      ...KnownPlayers.load(room.k),
-      seat: room.seat,
-    });
+    if (room.k === window.FAMILY_ROOM || (peopleStore.sum[room.k] || {}).listening) continue;
+    const state = knownRoom(room);
+    state.listening = true;
     const db = await roomDatabase(room.k);
     if (!db) continue;
     db.collection('games').onSnapshot(
       s => {
         if (s.unsure && !s.docs.length) return; // no answer yet, which is not the same as no games
-        state.games = s.docs
-          .filter(doc => doc.exists)
-          .map(doc => isArchived({ id: doc.id, ...doc.data(), _room: room.k }, state.seat || room.seat));
+        const list = s.docs.filter(doc => doc.exists).map(doc => ({ id: doc.id, ...doc.data() }));
+        LastGames.keepOther(room.k, list).catch(report);
+        state.games = list.map(game => isArchived({ ...game, _room: room.k }, state.seat || room.seat));
         renderPeopleSoon();
       },
       () => {},
@@ -112,6 +122,7 @@ async function watchPeople() {
       () => {},
     );
   }
+  refreshAlerts();
 }
 let peopleRenderTimer = 0;
 function renderPeopleSoon() {
@@ -149,7 +160,7 @@ function peopleList() {
     if (!seat) continue;
     const o = seat === 'p1' ? 'p2' : 'p1';
     const gs = (act ? games : state.games).filter(game => G[game.type] && !game.archived);
-    let turns = 0;
+    let turns = [];
     withRoom(act ? null : room.k, () => {
       turns = gs.filter(
         game =>
@@ -157,7 +168,7 @@ function peopleList() {
           (isMyMove(game) || isLiveGame(game)) &&
           !isOlderGame(game) &&
           !isOlderGameHidden(game),
-      ).length;
+      );
     });
     out.push({
       k: room.k,
@@ -166,7 +177,8 @@ function peopleList() {
       o,
       name: (state.names && state.names[o]) || room.with || (window.defaultNames || {})[o],
       u: ((act ? window.accountOwners : state.acct) || {})[o] || '',
-      turns,
+      turns: turns.length,
+      waiting: turns.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0], // my turn, the newest first
       games: gs,
       all: act ? games : state.games, // for the score: also what was played on the big screen
     });

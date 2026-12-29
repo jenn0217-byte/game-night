@@ -221,7 +221,8 @@
       app.toast('Password changed');
     });
   }
-  function logout() {
+  async function logout() {
+    if (app) await app.leave();
     A.forget();
     MINE.forEach(k => localStorage.removeItem(k));
     forgetGames();

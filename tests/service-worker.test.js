@@ -114,3 +114,29 @@ test('the small sign of an alert is see-through around its shape: Android shows 
   const picture = fs.readFileSync(path.join(__dirname, '..', sign));
   assert.equal(picture[25], 6, 'a PNG with see-through parts');
 });
+
+test('a newer alert about a game takes the place of the older one, and a tap opens that game', async t => {
+  const { page } = await openSite(t);
+  const [phone] = page.context().serviceWorkers();
+  await page.evaluate(() => navigator.serviceWorker.addEventListener('message', e => (window.asked = e.data)));
+  // the lock screen of a test phone is a list
+  const shown = await phone.evaluate(async () => {
+    const notes = (self.notes = []);
+    self.registration.getNotifications = async ({ tag } = {}) => notes.filter(note => !tag || note.tag === tag);
+    self.registration.showNotification = async (title, { body, tag }) =>
+      notes.push({ title, body, tag, close: () => notes.splice(0, 1) });
+    for (const body of ['one', 'two']) await showAlert({ json: () => ({ title: 'Your turn', body, tag: 'game-abc' }) });
+    return notes.map(note => note.body);
+  });
+  assert.deepEqual(shown, ['two']);
+  await phone.evaluate(async () => {
+    WindowClient.prototype.focus = async function () {
+      return this;
+    };
+    const event = new ExtendableEvent('notificationclick');
+    event.notification = self.notes[0];
+    self.dispatchEvent(event);
+  });
+  await page.waitForFunction(() => window.asked);
+  assert.deepEqual(await page.evaluate(() => window.asked), { openGame: 'abc' });
+});

@@ -140,6 +140,8 @@ async function showAlert(data) {
   } catch {
     alert = { body: data.text() }; // plain text, not JSON
   }
+  // the one before about the same game goes first: put in its place, a phone would show the new one without a sound
+  if (alert.tag) for (const old of await self.registration.getNotifications({ tag: alert.tag })) old.close();
   await self.registration.showNotification(alert.title || 'Lavi Games', {
     body: alert.body || '',
     icon: './icon-192.png',
@@ -153,16 +155,19 @@ async function showAlert(data) {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  event.waitUntil(openApp(event.notification.data?.url || './'));
+  const [, game] = /^game-([\w-]+)$/.exec(event.notification.tag) || [];
+  event.waitUntil(openApp(event.notification.data?.url || './', game));
 });
 
-async function openApp(address) {
+async function openApp(address, game) {
   for (const page of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
     try {
-      return await page.focus();
+      await page.focus();
+      if (game) page.postMessage({ openGame: game });
+      return page;
     } catch {
       // this one can't come to the front: try the next
     }
   }
-  return self.clients.openWindow(address);
+  return self.clients.openWindow(game ? `${address}#g=${game}` : address);
 }

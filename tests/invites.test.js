@@ -32,8 +32,11 @@ async function openLink(page, docs, lost) {
       body: `${FAKE_DB};Object.assign(window.__db,${JSON.stringify(docs)});window.connectionLost=${!!lost};`,
     }),
   );
-  await page.goto(page.url().split('#')[0] + '#j=' + KEY);
-  await page.reload({ waitUntil: 'commit' });
+  await page.evaluate(key => {
+    window.before = true;
+    location.hash = 'j=' + key; // the app starts again by itself
+  }, KEY);
+  await page.waitForFunction(() => !window.before);
 }
 const newPhone = async () => {
   const page = await app.open();

@@ -42,24 +42,46 @@ const endpointHash = endpoint => {
   for (let i = 0; i < endpoint.length; i++) h = ((h * 33) ^ endpoint.charCodeAt(i)) >>> 0;
   return 's' + h.toString(36);
 };
-async function saveAlerts(sub) {
-  const j = sub.toJSON ? sub.toJSON() : sub,
-    v = { endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, at: Date.now() },
-    h = endpointHash(j.endpoint);
-  const rooms =
-    typeof peopleStore !== 'undefined' && peopleStore.rooms ? peopleStore.rooms.filter(room => room.seat) : [];
-  if (!rooms.length) {
-    if (store.db && me) await store.db.doc('meta/webpush').update({ [me]: { [h]: v } });
-    return;
-  }
-  for (const room of rooms) {
-    try {
-      const db = room.k === window.FAMILY_ROOM ? store.db : await roomDatabase(room.k);
-      if (db) await db.doc('meta/webpush').update({ [room.seat]: { [h]: v } });
-    } catch (error) {
-      report(error);
-    }
-  }
+/* where alerts for this phone go, as the other phones need to know it */
+function alertAddress(sub) {
+  const { endpoint, keys } = sub.toJSON ? sub.toJSON() : sub;
+  return { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, at: Date.now() };
+}
+/* the rooms that know where alerts for this phone go */
+const AlertRooms = {
+  SLOT: 'gn-wp-rooms',
+  known(h) {
+    const kept = Saved.json(this.SLOT, null);
+    return kept && kept.h === h ? kept.rooms : [];
+  },
+  async put(room, address) {
+    const h = endpointHash(address.endpoint),
+      db = room.k === window.FAMILY_ROOM ? store.db : await roomDatabase(room.k);
+    if (!db) return;
+    await db.doc('meta/webpush').update({ [room.seat]: { [h]: address } });
+    Saved.set(this.SLOT, JSON.stringify({ h, rooms: [...new Set([...this.known(h), room.k])] }));
+  },
+  /* logging out: this phone gets no more alerts for that player */
+  async leave() {
+    const { h, rooms } = Saved.json(this.SLOT, null) || {};
+    Saved.remove(this.SLOT);
+    if (!h) return;
+    Saved.remove('gn-wp-on');
+    const seats = peopleStore.rooms.filter(room => room.seat && rooms.includes(room.k));
+    await Promise.all(
+      seats.map(async room => (await roomDatabase(room.k)).doc('meta/webpush').update({ [room.seat]: { [h]: null } })),
+    );
+  },
+};
+/* every friend's room gets to know this phone, also one that was added later */
+async function saveAlerts(sub, again) {
+  const address = (turnAlerts.mine = alertAddress(sub)),
+    known = again ? [] : AlertRooms.known(endpointHash(address.endpoint)),
+    rooms = peopleStore.rooms.filter(room => room.seat);
+  if (!rooms.length && store.db && me) rooms.push({ k: window.FAMILY_ROOM, seat: me });
+  await Promise.all(
+    rooms.filter(room => !known.includes(room.k)).map(room => AlertRooms.put(room, address).catch(report)),
+  );
 }
 async function registerAlerts() {
   let registration = await navigator.serviceWorker.getRegistration();
@@ -122,9 +144,10 @@ async function turnAlertsOn() {
       sub = null;
     }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await saveAlerts(sub);
+    await saveAlerts(sub, true);
     Saved.set('gn-wp-on', '1');
     Saved.set('gn-wp-key', key);
+    linkFresh();
     toast('Alerts are on 🎉');
     playSound('ding');
     postAlerts(
@@ -152,9 +175,11 @@ async function refreshAlerts() {
       render();
       return;
     }
-    const j = sub.toJSON(),
-      mine = (turnAlerts.s[me] || {})[endpointHash(j.endpoint)];
-    if (!mine) await saveAlerts(sub);
+    const address = alertAddress(sub),
+      here = peopleStore.rooms.find(room => room.k === window.FAMILY_ROOM && room.seat);
+    if (turnAlerts.heard && here && !(turnAlerts.s[me] || {})[endpointHash(address.endpoint)])
+      await AlertRooms.put(here, address);
+    await saveAlerts(sub);
   } catch (error) {
     report(error);
   }
@@ -186,6 +211,45 @@ function waitingTurnsOf(p) {
   }
   return n;
 }
+/*
+ * An alert about a game carries the game's name in its tag: a newer one takes the place of the older one, and a tap
+ * opens that game (sw.js).
+ */
+const gameTag = id => 'game-' + id;
+/* alerts that are still on the lock screen about a game that is open now, or that is no longer waiting for me */
+async function tidyAlerts() {
+  if (!alertsAreOn() || document.hidden || !store.synced) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  if (!registration) return;
+  for (const note of await registration.getNotifications()) {
+    const game = games.find(game => gameTag(game.id) === note.tag);
+    if (game && (route.id === game.id || (game.status === 'active' && !isMyMove(game)))) note.close();
+  }
+}
+document.addEventListener('visibilitychange', () => setTimeout(() => tidyAlerts().catch(report), 1500));
+/* an alert was tapped: open its game, also when it is with someone else than the last one */
+async function openAsked(id) {
+  if (document.querySelector('#tv3d,#g3d,#gisl,#tn3d')) {
+    history.back(); // as the phone's Back button does: the full screen game closes
+    await new Promise(done => setTimeout(done, 300));
+  }
+  for (const end = Date.now() + 12000; Date.now() < end; await new Promise(done => setTimeout(done, 100))) {
+    if (route.screen === 'game' && route.id === id) return;
+    if (!window.gamesOnTheWay && games.some(game => game.id === id)) return go(id);
+    const room = Object.keys(peopleStore.sum).find(k => peopleStore.sum[k].games.some(game => game.id === id));
+    if (room) return roomSwitch(room, { open: id });
+  }
+}
+const askedGame = (/[#&]g=([\w-]+)/.exec(location.hash) || [])[1];
+if (askedGame) {
+  history.replaceState(null, '', location.pathname + location.search);
+  setTimeout(() => openAsked(askedGame).catch(report), 0);
+}
+if (canUseAlerts())
+  navigator.serviceWorker.addEventListener('message', event => {
+    const id = event.data && event.data.openGame;
+    if (id) openAsked(id).catch(report);
+  });
 async function sendAlert(p, title, msg, tag) {
   const subs = alertPhones(p);
   if (!subs.length) return false;
@@ -240,10 +304,10 @@ function alertsRow() {
   }
   return `<div class="setrow"><div><b>Alerts</b><small>${esc(st)}</small></div>${html}</div>`;
 }
-function pushSend(p, title, msg, test) {
+function pushSend(p, title, msg, { test, id } = {}) {
   if (!pushOn()) return Promise.resolve(false);
   const tp = PUSH.t[p],
-    wb = sendAlert(p, title, msg).catch(() => false);
+    wb = sendAlert(p, title, msg, id && gameTag(id)).catch(() => false);
   if (!tp) return wb;
   return Promise.all([
     wb,
@@ -255,7 +319,7 @@ function pushSend(p, title, msg, test) {
         title,
         message: msg,
         tags: ['game_die'],
-        click: location.origin + location.pathname,
+        click: location.origin + location.pathname + (id ? '#g=' + id : ''),
         priority: test ? 3 : 4,
       }),
     })

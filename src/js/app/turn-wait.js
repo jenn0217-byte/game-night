@@ -581,7 +581,7 @@ const TAPS = {
     }
   },
   async 'push-test'() {
-    const ok = await pushSend(me, 'Lavi Games', 'Notifications work! 🎲', true);
+    const ok = await pushSend(me, 'Lavi Games', 'Notifications work! 🎲', { test: true });
     toast(ok ? 'Test sent. Check your lock screen.' : 'Could not reach ntfy. Check your connection.');
   },
   'set-hc'(element) {

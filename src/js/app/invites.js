@@ -48,8 +48,7 @@ async function myLink() {
         const pair = await crypto.subtle.generateKey(KEY_KIND, true, ['deriveKey']);
         key = randomRoomKey();
         await (await roomDatabase(key)).doc('meta/link').set({
-          name: nameOf(me),
-          u: myLogin(),
+          ...linkCard(),
           lock: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)),
           reg: peopleRegister(),
           at: now(),
@@ -57,13 +56,49 @@ async function myLink() {
         await me1
           .doc('meta/me')
           .update({ link: key, linkKey: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey)) });
-      } else (await roomDatabase(key)).doc('meta/link').update({ name: nameOf(me), u: myLogin() });
+      }
       LINK.key = key;
       LINK.url = appLink('j=' + key);
+      linkFresh();
       linkWatch();
       return LINK.url;
     })().finally(() => (LINK.busy = null));
   return LINK.busy;
+}
+/*
+ * What a new friend needs to know about me before my phone has seen that they joined: my name, my character and
+ * where my alerts go. So their first game reaches me, also when my app is closed.
+ */
+const linkCard = () => ({
+  name: nameOf(me),
+  u: myLogin(),
+  // as text: a part that is saved again takes the place of the old one whole
+  look: JSON.stringify((window.chars && window.chars[me]) || null),
+  alerts: JSON.stringify(
+    alertsAreOn() && turnAlerts.mine
+      ? { [endpointHash(turnAlerts.mine.endpoint)]: { ...turnAlerts.mine, at: 0 } }
+      : null,
+  ),
+});
+async function linkFresh() {
+  if (!LINK.key || !window.charactersLoaded) return;
+  const card = linkCard(),
+    said = LINK.key + JSON.stringify(card);
+  if (said === Saved.get('gn-link-card')) return;
+  try {
+    await (await roomDatabase(LINK.key)).doc('meta/link').update(card);
+    Saved.set('gn-link-card', said);
+  } catch (error) {
+    report(error);
+  }
+}
+/* what my new friend finds in the room we share */
+async function linkMeet(room, link, mine) {
+  const db = await roomDatabase(room),
+    look = JSON.parse(link.look || 'null'),
+    alerts = JSON.parse(link.alerts || 'null');
+  if (look || mine) await db.doc('meta/chars').update({ ...(look && { p1: look }), ...(mine && { p2: mine }) });
+  if (alerts) await db.doc('meta/webpush').update({ p1: alerts });
 }
 /* new friends who used my link: they go on my list by themselves */
 async function linkWatch() {
@@ -85,6 +120,7 @@ async function linkWatch() {
     LINK.key = P.link;
     LINK.url = appLink('j=' + P.link);
     const busy = new Set();
+    setTimeout(linkFresh, 4000); // by then this phone knows where its alerts go
     db.doc('meta/joins').onSnapshot(
       async s => {
         const notes = Object.entries((s.exists && s.data()) || {}).filter(([id, n]) => n && n.c && !busy.has(id));
@@ -192,6 +228,7 @@ async function linkOpen(key) {
       reg: link.reg || null,
       at: now(),
     }),
+    linkMeet(join.room, link),
   ]);
   await orNoConnection(made);
   Saved.set('gn-join', JSON.stringify({ key, room: join.room, pk: join.pk }));
@@ -216,16 +253,15 @@ async function linkAdd() {
       (Saved.json('gn-links', {})[key] || (link.u && peopleList().some(human => human.u === link.u)))
     )
       return done('You already play with ' + link.name + '.');
-    const look = window.chars && window.chars[me],
-      db = await roomDatabase(room);
-    await db.doc('meta/players').update({
+    const look = window.chars && window.chars[me];
+    await (await roomDatabase(room)).doc('meta/players').update({
       names: { p1: link.name, p2: nameOf(me) },
       acct: { p1: link.u || '', p2: myLogin() },
       reg: link.reg || null,
       by: link.name,
       at: now(),
     });
-    if (look) await db.doc('meta/chars').update({ p2: look });
+    await linkMeet(room, link, look);
     addPeopleRoom(room, 'p2', { with: link.name, pl: 1 });
     await addRoomToPerson(room, 'p2');
     linkTell(key, room);
@@ -261,6 +297,8 @@ const JoinNotes = {
             .doc('meta/joins')
             .update({ ['j' + room.replace(/\W/g, '')]: await sealForLink(link.lock, { name, u, room }) });
         Saved.set(this.SLOT, JSON.stringify(Saved.json(this.SLOT, []).filter(n => n.room !== room)));
+        const alerts = Object.values(JSON.parse((link && link.alerts) || 'null') || {});
+        if (alerts.length) postAlerts(alerts, `${name} joined with your link`, 'Tap to play together.', 'joined', null);
       }
     } catch (error) {
       report(error);
@@ -288,6 +326,10 @@ const linksGoOn = () => {
 setTimeout(linksGoOn, 3000);
 setInterval(linksGoOn, 10000);
 addEventListener('online', linksGoOn);
+/* an invite opened where the app is open already only changes the end of the address: start again with it */
+addEventListener('hashchange', () => {
+  if (/[#&]j=/.test(location.hash)) location.reload();
+});
 /* a room that turned out to be someone I already play with: go back to our old one */
 async function linkSame(k, d) {
   if (!d || !d.same || (peopleStore.off || {})[k]) return;
@@ -365,7 +407,12 @@ function personHtml(k) {
   const n = esc(human.name);
   if (ui.personOff)
     return `<h2>Remove ${n}?</h2><p class="mnote">${n} comes off your list. Your scores are kept, and you can bring ${n} back.</p><button class="play-btn wide" data-person="off" data-k="${k}">Remove</button><button class="line-btn wide" data-person="keep">Keep ${n}</button>`;
-  return `<h2>${n}</h2><p class="mnote">${peopleScore(human)}</p><button class="play-btn wide" data-person="play" data-k="${k}">${HOME_ICONS.play}Play</button><button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
+  const game = human.waiting,
+    room = human.act ? '' : ` data-room="${k}"`,
+    play = game
+      ? `<button class="play-btn wide" data-act="open" data-id="${game.id}"${room}>${HOME_ICONS.play}Your turn in ${titleOf(game.type)}</button><button class="line-btn wide" data-person="play" data-k="${k}">Pick another game</button>`
+      : `<button class="play-btn wide" data-person="play" data-k="${k}">${HOME_ICONS.play}Play</button>`;
+  return `<h2>${n}</h2><p class="mnote">${peopleScore(human)}</p>${play}<button class="line-btn wide" data-act="preset" data-k="${k}">${SHARE}Send a new sign-in link</button><p class="mnote mid">For when ${n} forgot the password or got a new phone. It opens your games together, so send it only to ${n}.</p><button class="line-btn wide" data-person="ask">Remove from my list</button><button class="link" data-act="close">Done</button>`;
 }
 function peopleScore(human, extra) {
   const r = { w: 0, l: 0, t: 0 };
@@ -586,6 +633,8 @@ const joinedApp = {
     if (old && old !== key)
       await (await roomDatabase(old)).doc('meta/me').set({ name: '', rooms: [], gone: 1, at: now() });
   },
+  /* logging out: no more alerts for this player on this phone */
+  leave: () => Promise.race([AlertRooms.leave().catch(report), new Promise(done => setTimeout(done, 2500))]),
   /* logging in from an invite: the invite's games move into the account */
   async moveInvite(key) {
     const invite = peopleStore.pkey;
@@ -736,7 +785,7 @@ function viewPeople() {
   if (window.LaviJoin) h += LaviJoin.people();
   h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(
     p =>
-      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${peopleScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${HOME_ICONS.play}Play</button></div>`,
+      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${peopleScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns > 1 ? p.turns + ' games' : titleOf(p.waiting.type)}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" ${p.waiting ? `data-act="open" data-id="${p.waiting.id}"${p.act ? '' : ` data-room="${p.k}"`}` : `data-person="play" data-k="${p.k}"`}>${HOME_ICONS.play}Play</button></div>`,
   ).join('')}</div>`;
   const gone = peopleStore.rooms.filter(
     room => (peopleStore.off || {})[room.k] === 1 && !(peopleStore.sum[room.k] || {}).same,
