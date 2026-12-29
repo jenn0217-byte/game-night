@@ -180,7 +180,7 @@
   });
   /* 4. the tab bar lives outside #view */
   function tabHost(mk) {
-    let element = document.getElementById('gntab');
+    let element = document.querySelector('body > #gntab');
     if (!element && mk) {
       element = document.createElement('div');
       element.id = 'gntab';

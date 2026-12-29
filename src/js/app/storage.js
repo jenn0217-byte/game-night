@@ -32,7 +32,7 @@ if (practice && Saved.get('gn-vb-auto') !== '1') {
 const ui = {
   modal: null,
   needRender: false,
-  enter: true,
+  enter: false, // the first page stands there at once, later ones slide in
   g: {},
   opt: {
     ws: { theme: 'date', size: 'm', diff: 'med', mode: 'race', timer: '3', custom: '' },

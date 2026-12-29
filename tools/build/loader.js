@@ -88,9 +88,11 @@
   };
 
   /* taps wait while the games' code or the newest games are still on their way */
-  const mayTap = () => complete && !window.gamesOnTheWay;
+  const lastMenu = () => document.getElementById('last-menu'),
+    turnsPage = button => /^(tab|nav)/.test(button.dataset.act || ''),
+    mayTap = button => !lastMenu() && ((button && turnsPage(button)) || (complete && !window.gamesOnTheWay));
   window.releaseTap = function () {
-    if (!mayTap()) return;
+    if (!mayTap(heldTap)) return;
     if (note) {
       note.remove();
       note = null;
@@ -102,9 +104,9 @@
       // the page may have drawn that button again since
       const same = b => JSON.stringify(b.dataset) === JSON.stringify(tapped.dataset);
       const button =
-        tapped.isConnected || !tapped.dataset.act
+        tapped.isConnected || !Object.keys(tapped.dataset).length
           ? tapped
-          : [...document.querySelectorAll('[data-act="' + tapped.dataset.act + '"]')].find(same);
+          : [...document.querySelectorAll(tapped.localName)].find(same);
       if (button && button.isConnected) button.click();
     }, 0);
   };
@@ -133,10 +135,9 @@
   addEventListener(
     'click',
     e => {
-      if (mayTap()) return;
       const button = e.target.closest && e.target.closest('button,a,[data-act],[data-a],[data-k]');
       if (!button || button.matches('a[href^="http"]')) return;
-      if (/^(tab|nav)/.test(button.dataset.act || '')) {
+      if (mayTap(button)) {
         heldTap = null;
         if (note) {
           note.remove();

@@ -366,6 +366,7 @@ function netBar() {
 }
 /* splash: logo + both characters while it connects */
 function splashOff() {
+  LastMenu.gone();
   const splash = document.getElementById('splash');
   if (!splash || splash.classList.contains('out')) return;
   splash.classList.add('out');
@@ -373,7 +374,7 @@ function splashOff() {
 }
 function splashOn() {
   let splash = document.getElementById('splash');
-  if (splash && splash.querySelector('.splchars')) return;
+  if (LastMenu.standing || (splash && splash.querySelector('.splchars'))) return;
   if (!splash) {
     splash = document.createElement('div');
     splash.id = 'splash';

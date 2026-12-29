@@ -313,6 +313,7 @@ const store = {
         if (splash) splash.remove();
       }
       this.drawNow();
+      if (last) LastMenu.gone();
       database = await link;
     }
     NET.tried = 1;

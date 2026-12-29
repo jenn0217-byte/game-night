@@ -22,6 +22,7 @@
     queue = [],
     want = new Set(),
     asked = new Map() /* games waiting for a face, by its key */,
+    sameAs = new Map() /* other looks that come out as the same picture: it is kept for them too */,
     pend = [];
   let busy = false,
     pid = 0;
@@ -266,6 +267,8 @@
           done.set(j.k, picture.toDataURL('image/png'));
           C3D.ver++;
           if (j.pk) save(j.pk, done.get(j.k));
+          for (const pk of sameAs.get(j.k) || []) save(pk, done.get(j.k));
+          sameAs.delete(j.k);
           for (const el of document.querySelectorAll(`[data-c3k="${j.k}"]`)) {
             if (el.getAttribute('data-ch') === 'img') {
               putInWrapper(el, done.get(j.k));
@@ -390,9 +393,11 @@
       if (u) {
         if (!done.has(kit.k)) done.set(kit.k, u);
         lastOf.set(who(look, kind), u);
+        if (!sv) save(pk, u);
         return svgOf(src, viewBox, u);
       }
-      if (!want.has(kit.k)) {
+      if (want.has(kit.k)) sameAs.set(kit.k, new Set([...(sameAs.get(kit.k) || []), pk]));
+      else {
         want.add(kit.k);
         queue.push({
           k: kit.k,
