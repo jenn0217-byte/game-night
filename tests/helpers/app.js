@@ -101,9 +101,10 @@ async function start() {
       );
       return page;
     },
-    /* one game by itself; keep: as after a refresh */
-    gameUrl: (key, keep) => `${base}/tv3d/page.html?g=${key}&me=p1&name=Nico${keep ? '&keep=1' : ''}`,
-    game: (key, options) => phone(`/tv3d/page.html?g=${key}&me=p1&name=Nico`, options),
+    /* one game by itself; keep: as after a refresh. In the app its page has no address of its own: with /tv in it some
+       games would show their big screen page, so here it stands under /one-phone/ */
+    gameUrl: (key, keep) => `${base}/one-phone/page.html?g=${key}&me=p1&name=Nico${keep ? '&keep=1' : ''}`,
+    game: (key, options) => phone(`/one-phone/page.html?g=${key}&me=p1&name=Nico`, options),
     async close() {
       await browser.close();
       server.close();

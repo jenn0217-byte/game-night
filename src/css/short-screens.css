@@ -190,3 +190,12 @@ html.ingame.tall-game body {
     grid-template-rows: repeat(3, minmax(0, 1fr));
   }
 }
+/* the shop's first page on a short phone: both lines under the hats stay on the stage */
+@media (orientation: portrait) and (max-height: 700px) {
+  html body .trs .trs-inf {
+    padding-block: 8px 6px;
+  }
+  html body .trs .trs-inf > .trs-worn ~ p {
+    line-height: 1.2;
+  }
+}

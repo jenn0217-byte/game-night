@@ -22,7 +22,7 @@ function serve(port = 0) {
   const server = http.createServer((req, res) => {
     let file;
     try {
-      file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+      file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/one-phone\//, '/tv3d/'));
     } catch {
       res.writeHead(400).end();
       return;

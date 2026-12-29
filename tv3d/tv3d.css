@@ -775,6 +775,7 @@ html.focus .fkside .fkkey {
 }
 html.focus .fkside .fkrows {
   flex-direction: row;
+  margin-left: 176px;
   flex-wrap: wrap;
 }
 html.focus .fkside .fkrow {
@@ -2343,7 +2344,11 @@ html:not(.land) #gm .turnbox span {
   max-width: 320px;
 }
 
-@media (orientation: portrait) and (min-height: 740px) {
+/* Flick Kick: room for the big score table, with the X beside "Up now"; on a shorter phone the X stands beside the scores */
+@media (orientation: portrait) and (min-height: 740px) and (max-aspect-ratio: 8/15) {
+  html.focus .fkside .fkrows {
+    margin-left: 0;
+  }
   html.focus:has(.fktv.play) body:not([data-ph='setup']) #t3x {
     left: 10px !important;
     top: calc(84vw + 16px) !important;
@@ -5053,6 +5058,7 @@ body > .toast {
   max-width: 86%;
   font-size: 17px;
   pointer-events: none;
+  z-index: 2147483647; /* over the round X, which stays tappable through it */
 }
 
 /* Folding phones, tablets and short phones: every part of these pads stays on the screen */
@@ -5212,4 +5218,35 @@ html.land #gm .gwph .gwdock .btn {
     box-sizing: border-box;
     padding-right: 14%;
   }
+}
+/* Bowling on a short phone: after a throw the pins stand beside the words, so neither is cut off */
+@media (max-height: 760px) and (orientation: portrait) {
+  #gm .bwwait:has(.bwpins) {
+    display: grid;
+    grid-template-columns: auto auto;
+    place-content: center;
+    place-items: center start;
+    gap: 2px 22px;
+  }
+  #gm .bwwait .bwpins {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  #gm .bwwait:has(.bwpins) b {
+    align-self: end;
+  }
+  #gm .bwwait:has(.bwpins) span {
+    align-self: start;
+  }
+}
+/* Tanks held sideways: calls such as "HIT!" are sized for a real big screen and came out as specks. Names, hearts and
+   wind stand beside the picture already. */
+#tvstage .tktv .tkh {
+  visibility: hidden;
+}
+#tvstage .tktv .tkpop {
+  font-size: 130px !important;
+}
+/* Boxing: the faces beside the health bars keep to their circle when it is small (it had a column of 38 pixels) */
+#gm .bxvsbar .av {
+  grid-template-columns: 100% !important;
 }
