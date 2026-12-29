@@ -81,9 +81,14 @@ html:not(#z1) .c4scene .c4-side b {
 /* Tic Tac Toe + Super Tic Tac Toe */
 html:not(#z1) .chalk .tbd {
   border-radius: 9%;
-  background: linear-gradient(#fff, #f6e9f0);
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 16%, #fff, transparent 70%),
+    linear-gradient(#fbf1f6, #f1dbe6);
   box-shadow:
+    inset 0 6px 10px rgba(150, 40, 95, 0.28),
+    inset 0 -3px 0 rgba(255, 255, 255, 0.9),
     0 0 0 10px #fb8fbc,
+    0 -2px 0 10px #ffc4dc,
     0 10px 0 10px #c2337a,
     0 22px 26px 6px rgba(0, 0, 0, 0.35);
 }

@@ -840,8 +840,8 @@ function ahArt(S) {
   rrect(c, -3, -3, AH.W + 6, AH.H + 6, 8);
   const rg = c.createLinearGradient(-3, 0, AH.W + 3, 0);
   rg.addColorStop(0, '#FFFFFF');
-  rg.addColorStop(0.5, '#FFFFFF');
-  rg.addColorStop(1, '#FFFFFF');
+  rg.addColorStop(0.5, '#FFF6FA');
+  rg.addColorStop(1, '#F6DDE9');
   c.fillStyle = rg;
   c.fill();
   c.strokeStyle = '#F2A7C8';
@@ -875,6 +875,30 @@ function ahArt(S) {
       c.arc(x, y, 0.42, 0, 7);
       c.fill();
     }
+  // lamps mirrored in the ice: two slanted bands of light and a soft shine
+  for (const [x, wide, strength] of [
+    [-6, 20, 0.5],
+    [22, 7, 0.38],
+  ]) {
+    const shine = c.createLinearGradient(0, 0, 0, AH.H);
+    shine.addColorStop(0, `rgba(255,255,255,${strength})`);
+    shine.addColorStop(0.55, `rgba(255,255,255,${strength / 2})`);
+    shine.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = shine;
+    c.beginPath();
+    c.moveTo(x + 62, 0);
+    c.lineTo(x + 62 + wide, 0);
+    c.lineTo(x + wide, AH.H);
+    c.lineTo(x, AH.H);
+    c.fill();
+  }
+  // the rail throws a soft shadow on the table
+  for (let i = 0; i < 6; i++) {
+    c.strokeStyle = 'rgba(40,80,150,.05)';
+    c.lineWidth = 2 + i * 1.6;
+    rrect(c, 0, 0, AH.W, AH.H, 5);
+    c.stroke();
+  }
   // inner edge shade
   c.strokeStyle = 'rgba(10,40,90,.18)';
   c.lineWidth = 2.2;

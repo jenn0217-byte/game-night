@@ -266,8 +266,9 @@ function rhStatic(g) {
       const [x, y] = rhT(g, c + 0.5, r + 0.5);
       return [x - S / 2, y - S / 2];
     };
-  let o = `<defs><g id="rhT"><rect x="1.3" y="2.3" width="17.4" height="17.4" rx="3.2" fill="rgba(40,30,80,.16)"/><rect x="1.3" y="1.3" width="17.4" height="17.4" rx="3.2" fill="#FFFFFF" stroke="rgba(43,35,80,.22)" stroke-width=".6"/></g>
-    <clipPath id="rhCl"><rect x="3" y="3" width="314" height="314" rx="12"/></clipPath><linearGradient id="rhBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F1ECE1"/></linearGradient></defs>
+  let o = `<defs><g id="rhT"><rect x="1.3" y="2.7" width="17.4" height="17.4" rx="3.2" fill="rgba(90,55,20,.26)"/><rect x="1.3" y="1.3" width="17.4" height="17.4" rx="3.2" fill="url(#rhTile)" stroke="rgba(43,35,80,.22)" stroke-width=".6"/></g>
+    <clipPath id="rhCl"><rect x="3" y="3" width="314" height="314" rx="12"/></clipPath><linearGradient id="rhTile" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#EFE4D6"/></linearGradient>
+    <radialGradient id="rhBase" cx=".36" cy=".24" r=".95"><stop offset="0" stop-color="#FFFEFA"/><stop offset=".55" stop-color="#FBF1E0"/><stop offset="1" stop-color="#EBD9BC"/></radialGradient></defs>
     <rect width="320" height="320" rx="14" fill="#2B2350"/><rect x="3" y="3" width="314" height="314" rx="12" fill="url(#rhBase)"/>
     <g clip-path="url(#rhCl)">${[0, 1, 2, 3]
       .map(s => {

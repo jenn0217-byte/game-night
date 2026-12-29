@@ -652,6 +652,26 @@ const MGTH = {
   },
 };
 /* the Classic course in the house look */
+// sunny and shady places on grass; `repeats` lets them run on over the edges of a tile
+function softPlaces(c, R, wide, high, count, repeats) {
+  const edge = repeats ? [-1, 0, 1] : [0];
+  for (let i = 0; i < count; i++) {
+    const x = R() * wide,
+      y = R() * high,
+      r = 0.5 + R() * 0.9,
+      light = i % 2 ? '235,255,150' : '0,60,40';
+    for (const across of edge)
+      for (const down of edge) {
+        const cx = x + across * wide,
+          cy = y + down * high,
+          g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, `rgba(${light},${repeats ? 0.08 : 0.13})`);
+        g.addColorStop(1, `rgba(${light},0)`);
+        c.fillStyle = g;
+        c.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+  }
+}
 Object.assign(MGTH.classic, {
   turf: '#3fb23c',
   seam: 'rgba(255,255,255,.045)',
@@ -677,9 +697,11 @@ Object.assign(MGTH.classic, {
       c.fillStyle = R() < 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(0,50,0,.08)';
       c.fillRect(R() * Q.cols, R() * Q.rows, 0.035, 0.012);
     }
+    softPlaces(c, R, Q.cols, Q.rows, Math.ceil(Q.cols * Q.rows * 0.4), false);
   },
   tile(c, R) {
     // garden around the course: darker grass, tufts, flowers, pebbles
+    softPlaces(c, R, 4, 4, 14, true);
     for (let i = 0; i < 70; i++) {
       c.strokeStyle = R() < 0.5 ? 'rgba(20,80,20,.35)' : 'rgba(190,240,150,.3)';
       c.lineWidth = 0.012;

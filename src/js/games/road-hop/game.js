@@ -377,9 +377,9 @@ arcDefine('roadhop', {
           y + 0.5 + w,
           z + z1,
           sh(col, f),
-          sh(col, f * 1.08),
-          sh(col, f * 0.88),
-          sh(col, f * 0.72),
+          sh(col, f * 1.2),
+          sh(col, f * 0.9),
+          sh(col, f * 0.66),
         );
     if (b === 1 && y >= 0) {
       if (v < 0.3) {
