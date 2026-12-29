@@ -1228,6 +1228,7 @@ G.pool = {
     if (!host || !canvasGame.cur) return;
     host.style.maxWidth = '';
     host.style.width = '';
+    host.style.height = '';
     host.style.marginInline = '';
     const width = host.clientWidth,
       h = poolFreeHeight(host);
@@ -1238,14 +1239,19 @@ G.pool = {
       canvas.W = poolDim.W;
       canvas.H = poolDim.H;
     }
-    host.style.aspectRatio = `${canvas.W} / ${canvas.H}`;
+    // Safari takes the height for a narrower box when only the shape is given, and cuts off the end of the table
+    const fit = () => {
+      host.style.aspectRatio = `${canvas.W} / ${canvas.H}`;
+      host.style.height = (width * canvas.H) / canvas.W + 'px';
+    };
+    fit();
     mountCanvas(game, canvas);
     const over = document.documentElement.scrollHeight - window.innerHeight;
     if (over > 0) {
       poolSize(width, h - over);
       canvas.W = poolDim.W;
       canvas.H = poolDim.H;
-      host.style.aspectRatio = `${canvas.W} / ${canvas.H}`;
+      fit();
       mountCanvas(game, canvas);
     }
     if (canvasGame.cur && canvasGame.cur.st) canvasGame.cur.st.sceneKey = null;
