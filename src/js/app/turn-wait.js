@@ -276,7 +276,7 @@ const RunningAnimations = {
   },
 };
 function render(...args) {
-  if (store.drawnLater) return;
+  if (store.drawnLater || MenuRests.holds()) return;
   return throughSteps(render, plainRender, args);
 }
 function plainRender() {

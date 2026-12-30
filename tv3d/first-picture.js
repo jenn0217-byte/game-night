@@ -1,7 +1,11 @@
 /* A game's first moments on one phone: the app's loading page goes away as soon as there is something to see, and a
  * countdown before a game doesn't last longer than the game needs to get ready. */
 'use strict';
+let pageIsSeen;
 window.FirstPicture = {
+  /* kept once the player sees the game's first page: long work, such as the characters, waits for it */
+  seen: new Promise(done => (pageIsSeen = done)),
+
   /* a game that loads behind the app's sheet has everything ready, but starts when it is picked */
   whenPicked(asked, begin) {
     if (asked.get('wait') !== '1') return begin({});
@@ -14,11 +18,16 @@ window.FirstPicture = {
 
   /* the game's first page is on the screen: the app can take its "Getting the game ready" page away */
   async shown() {
-    if (window.parent === window) return;
+    if (window.parent === window) return pageIsSeen();
     const words = document.fonts ? document.fonts.ready : null,
       late = new Promise(done => setTimeout(done, 400));
     await Promise.race([words, late]);
-    requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage({ gameShown: true }, '*')));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        parent.postMessage({ gameShown: true }, '*');
+        pageIsSeen();
+      }),
+    );
   },
 
   /*

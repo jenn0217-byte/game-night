@@ -133,6 +133,31 @@ for (const { name, sheet, button, id } of [
   });
 }
 
+test('the menu under a game that opens is drawn again only once the game shows its first page', async () => {
+  const page = await app.open(),
+    ready = () => page.frames().find(f => f.url() === 'about:srcdoc');
+  await page.evaluate(() => window.openOneList('tvdarts'));
+  await until(
+    () =>
+      ready()
+        ?.evaluate(() => !!window.tvGame)
+        .catch(() => false),
+    'the game to stand ready',
+    30000,
+  );
+  await page.evaluate(() => {
+    window.order = [];
+    addEventListener('message', e => e.data?.gameShown && window.order.push('game'));
+    new MutationObserver(() => window.order.push('menu')).observe(document.querySelector('#view'), { childList: true });
+    // the other player starts a game at the same moment: the menu wants to be drawn
+    firebase.firestore().doc(`gn/${window.FAMILY_ROOM}/here/p2`).set({ at: Date.now(), gid: 'another' });
+    document.querySelector('.bothsh [data-where="ph"]').click();
+  });
+  await until(() => page.evaluate(() => window.order.includes('menu')), 'the menu to be drawn after all');
+  assert.equal((await page.evaluate(() => window.order))[0], 'game');
+  await page.context().close();
+});
+
 // Safari's engine on a computer doesn't know this style, only the one on an iPhone
 const noTextSize = process.env.BROWSER === 'webkit';
 test('"Text size: Larger" reaches the words in every game, not the picture on top', { skip: noTextSize }, async () => {
@@ -156,24 +181,28 @@ test('"Text size: Larger" reaches the words in every game, not the picture on to
   await page.context().close();
 });
 
-test('Crossword with larger text: the last row of keys is on the screen of small phones', { skip: noTextSize }, async () => {
-  for (const [width, height] of [
-    [375, 667],
-    [375, 553],
-    [360, 640],
-  ]) {
-    const page = await app.open({ viewport: { width, height } });
-    await page.evaluate(() => {
-      Saved.set('gn-bigtext', '1');
-      document.documentElement.classList.add('gnbig');
-      window.BotGames.start('xword', 'med');
-    });
-    await page.waitForTimeout(500);
-    await page.evaluate(() => document.querySelector('#modal [data-act="xword-start"]')?.click());
-    const key = await page.waitForSelector('[data-act="xword-check"]');
-    await page.waitForTimeout(600);
-    const box = await key.boundingBox();
-    assert.ok(box.y + box.height <= height, `${width} x ${height}: the keys end at ${box.y + box.height}`);
-    await page.context().close();
-  }
-});
+test(
+  'Crossword with larger text: the last row of keys is on the screen of small phones',
+  { skip: noTextSize },
+  async () => {
+    for (const [width, height] of [
+      [375, 667],
+      [375, 553],
+      [360, 640],
+    ]) {
+      const page = await app.open({ viewport: { width, height } });
+      await page.evaluate(() => {
+        Saved.set('gn-bigtext', '1');
+        document.documentElement.classList.add('gnbig');
+        window.BotGames.start('xword', 'med');
+      });
+      await page.waitForTimeout(500);
+      await page.evaluate(() => document.querySelector('#modal [data-act="xword-start"]')?.click());
+      const key = await page.waitForSelector('[data-act="xword-check"]');
+      await page.waitForTimeout(600);
+      const box = await key.boundingBox();
+      assert.ok(box.y + box.height <= height, `${width} x ${height}: the keys end at ${box.y + box.height}`);
+      await page.context().close();
+    }
+  },
+);

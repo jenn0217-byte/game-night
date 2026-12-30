@@ -88,6 +88,7 @@ const EarlyGame = {
     clearInterval(watch);
     this.now = null;
     overlay.id = id;
+    MenuRests.whileOpening(frame);
     const begin = () => frame.contentWindow.postMessage({ beginGame: true, ...settings }, '*');
     begin();
     frame.addEventListener('load', begin); // it wasn't listening yet

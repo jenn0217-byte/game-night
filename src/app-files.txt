@@ -4,6 +4,7 @@ before/haptics
 before/effects
 before/life-and-golf-effects
 app/around
+app/menu-rests
 app/result-card-wait
 app/storage
 app/unsent
