@@ -148,7 +148,9 @@ test('the menu under a game that opens is drawn again only once the game shows i
   await page.evaluate(() => {
     window.order = [];
     addEventListener('message', e => e.data?.gameShown && window.order.push('game'));
-    new MutationObserver(() => window.order.push('menu')).observe(document.querySelector('#view'), { childList: true });
+    // a drawing puts something in; the hidden page that warms the menu up is only taken away now and then
+    const drawn = changes => changes.some(change => change.addedNodes.length) && window.order.push('menu');
+    new MutationObserver(drawn).observe(document.querySelector('#view'), { childList: true });
     // the other player starts a game at the same moment: the menu wants to be drawn
     firebase.firestore().doc(`gn/${window.FAMILY_ROOM}/here/p2`).set({ at: Date.now(), gid: 'another' });
     document.querySelector('.bothsh [data-where="ph"]').click();
