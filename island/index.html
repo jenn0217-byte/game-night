@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="only light">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lavi Island</title>
-<link rel="stylesheet" href="island.css?v=5">
+<link rel="stylesheet" href="island.css?v=6">
 <style>
 @font-face{font-family:Lilita;src:url(LilitaOne.woff2)}@font-face{font-family:Fredoka;src:url(Fredoka.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 </style><style>#load{background:linear-gradient(#FFE9F2,#FFD6E7);color:#2A2D3A}#load .lg{height:clamp(56px,17cqh,130px);max-width:86%;margin:0 0 18px;display:block}#load .bar{max-width:420px}#load .bar i{background:#F2559A}</style></head><body>
 <div id="rot"><canvas id="c"></canvas><div id="hud"></div>
 <div class="joy" id="joy"><b></b></div><div class="turn"><button id="btl" aria-label="Turn the view left">⟲</button><button id="btr" aria-label="Turn the view right">⟳</button></div>
-<div class="btns"><button id="ba">A<small id="bal"></small></button><button id="bb">B<small>wave</small></button></div>
+<div class="btns"><button id="ba">A<small id="bal"></small></button><button id="bb">B<small id="bbl">wave</small></button></div>
 <div class="menu"><button data-p="home" id="bhome" style="display:none"><span>🏠</span>Home</button><button data-p="book"><span>📖</span>Book</button><button data-p="bag"><span>🧺</span>Basket</button><button data-p="map"><span>🗺️</span>Map</button><button data-p="tasks"><span>📋</span>Tasks</button><button data-p="mail"><span>💌</span>Mail</button><button data-p="build"><span>🔨</span>Build</button></div>
 <div id="pan"></div>
 <div id="load"><img class="lg" src="../gl/tvisland.svg" alt="Lavi Island"><div id="lt">Getting the island ready…</div><div class="bar"><i id="lb"></i></div></div></div>
@@ -60,7 +60,7 @@ window.models3dRoot = window.models3dRoot || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
 // full addresses: inside the phone app Safari looks for './store.js' beside the app, not beside this page
 const part = file => import(new URL(file, document.baseURI).href);
-const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=5'); const { startIsland } = await part('game.js?v=16'); const { thumbStick } = await part('stick.js?v=1');
+const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=6'); const { startIsland } = await part('game.js?v=18'); const { thumbStick } = await part('stick.js?v=1');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };
@@ -96,7 +96,7 @@ const keys = {}; addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 
 document.getElementById('ba').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'a'); try { navigator.vibrate && navigator.vibrate(8) } catch (_) { } });
 document.getElementById('bb').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'b') });
 document.getElementById('btl').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'l') }); document.getElementById('btr').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'r') }); addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'q') isl.press(me, 'l'); if (k === 'e') isl.press(me, 'r') });
-(function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = pl && (pl.hint || (pl.near && pl.near.txt) || ''); const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } } /* whole words, two lines */)();
+(function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = pl && (pl.hint || (pl.near && pl.near.txt) || ''); const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } const wb = isl.wordB(me), bbl = document.getElementById('bbl'); if (bbl.textContent !== wb) bbl.textContent = wb; } /* whole words, two lines */)();
 window.islandState = { isl, store, showPanel, closePanel };
 window.DONE = 1;
 </script></body></html>

@@ -1031,6 +1031,8 @@
   overflow: hidden;
   background: #7cc3ee;
   aspect-ratio: 70/52;
+  width: min(100%, calc((100vmin - 84px) * 70 / 52)); /* the whole island at once */
+  margin: 0 auto;
   box-shadow: 0 0 0 3px #fff inset;
 }
 .ipanel .imap img {
@@ -1153,7 +1155,7 @@
   transform: none;
   top: 9.6vmin;
   border-width: 0.35vmin;
-  font-size: 2.3vmin;
+  font-size: 2.9vmin;
   padding: 0.8vmin 1.8vmin;
 }
 .ihud.itv .ipill.itut.mini {

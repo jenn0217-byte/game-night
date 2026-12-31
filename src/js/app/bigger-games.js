@@ -154,7 +154,7 @@ window.IslandGame = {
       attempt(() => closeModal());
       const element = document.createElement('div');
       element.id = 'gisl';
-      element.innerHTML = '<div class="g3dload"><b>Lavi Island</b><span>Rowing over…</span></div>';
+      element.innerHTML = '<div class="g3dload"><b>Lavi Island</b><span>Getting the island ready…</span></div>';
       document.body.appendChild(element);
       let h = await gamePage('island/index.html');
       const id = me || 'p1',

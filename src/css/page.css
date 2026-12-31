@@ -43,9 +43,9 @@ img {
   display: grid;
   place-content: center;
   text-align: center;
-  color: #4a3560;
+  color: #2a2d3a;
   z-index: 2;
-  background: linear-gradient(#bfe6f7, #ffe9f2);
+  background: linear-gradient(#ffe9f2, #ffd6e7);
   font-weight: 700;
 }
 #gisl .g3dload b {
