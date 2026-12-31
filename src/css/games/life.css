@@ -1240,3 +1240,8 @@ button.lpp-t {
     width: 54px;
   }
 }
+
+/* under the pages that open over a game (20): How to play covers the cards */
+.gp-sheet:is(.lpsheet, .lptiles) {
+  z-index: 19;
+}

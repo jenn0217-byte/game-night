@@ -68,7 +68,9 @@ G.life = {
             : game.offer
               ? lifeOfferPill(game.offer)
               : 'Choose your road'
-          : `${nameHtml(opp)}’s turn`;
+          : ov.path && !game.offer
+            ? `${nameHtml(opp)}’s turn`
+            : `${nameHtml(opp)} ${{ night: 'is thinking', retire: 'is retiring' }[(game.offer || {}).k] || 'is picking a ' + (game.offer ? game.offer.k : 'road')}`;
     const top = `<div class="lptop">${lifePlates(game)}</div>`;
     const solo = can && ov.retired && myPlayer.path;
     const wheel = `<button class="lpwheel${canSpin ? '' : ' idle'}" ${canSpin ? 'data-act="life-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}>${lifeWheel(canSpin, ui.g.wAng)}</button>`;

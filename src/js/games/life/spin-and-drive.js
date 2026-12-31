@@ -39,7 +39,7 @@ function lifeRun(game, run, lifeCam) {
   }
   if (pill && spin) {
     pill.classList.remove('go');
-    pill.textContent = (mover === me ? 'You spun ' : nameOf(mover) + ' spun ') + game.spin;
+    pill.textContent = mover === me ? 'You are spinning…' : nameOf(mover) + ' is spinning…';
     lifePillFade();
   }
   const [x0, y0, r0] = xsNow[0];
@@ -94,6 +94,8 @@ function lifeRun(game, run, lifeCam) {
       if (progress >= 1 && !run.hub) {
         run.hub = 1;
         lifeGolfSound('hub');
+        if (pill) pill.textContent = (mover === me ? 'You spun ' : nameOf(mover) + ' spun ') + game.spin;
+        lifePillFade();
         (game.sx || []).forEach((x, k) =>
           setTimeout(() => {
             if (element.isConnected) lifeCall(element, x.t, x.c + ' hi');
