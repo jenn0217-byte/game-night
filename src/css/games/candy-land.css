@@ -355,12 +355,6 @@
     transform: rotateX(180deg);
   }
 }
-.cdl-show > b {
-  font: 800 1.05rem var(--display);
-  color: #fff;
-  text-shadow: 0 2px 6px rgba(80, 0, 40, 0.6);
-  animation: cdlfade2 0.3s ease calc(0.8s + var(--t, 0ms)) both;
-}
 @keyframes cdlfade2 {
   from {
     opacity: 0;

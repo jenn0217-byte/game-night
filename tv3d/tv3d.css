@@ -595,9 +595,9 @@ body[data-ph='setup'] #gm > .wkhero {
   color: #fff;
 }
 body[data-ph='setup'] #gm > div:not(.rskits):not(.wkhero) button.on {
-  background: #2a2d3a !important;
+  background: #c93a80 !important;
   color: #fff !important;
-  border-color: #2a2d3a !important;
+  border-color: #c93a80 !important;
   box-shadow: none;
 }
 body[data-ph='setup'] #gm > div:not(.rskits):not(.wkhero) button:not(.on):not(.btn):not([style]) {

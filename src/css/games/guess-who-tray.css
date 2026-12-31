@@ -76,20 +76,8 @@
 .gp-av.on i {
   box-shadow:
     0 0 0 3px #fff,
-    0 0 0 5px rgba(255, 255, 255, 0.3),
+    0 0 0 6px #f2559a,
     0 3px 8px rgba(0, 0, 0, 0.28);
-}
-.gp-av.on::after {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  margin-left: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #ffd60a;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 .gp-pill {
   position: absolute;

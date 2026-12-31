@@ -931,7 +931,7 @@ function runCandyMove(game, run) {
         const box = document.createElement('div');
         box.className = 'cdl-show';
         box.style.setProperty('--t', `-${Math.round(el)}ms`);
-        box.innerHTML = `<div class="cdl-flip">${candyCard(null)}${candyCard(move.card, 1)}</div><b>${seat === me ? 'You' : esc(nameOf(seat))} drew ${candyCardName(move.card)}</b>`;
+        box.innerHTML = `<div class="cdl-flip">${candyCard(null)}${candyCard(move.card, 1)}</div>`;
         element.appendChild(box);
         setTimeout(() => box.remove(), CARD - el);
       }
