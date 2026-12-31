@@ -5645,6 +5645,8 @@ body[data-ph='setup'] #gm:has(> .howrows) .btn:not(.ghost, .pink) {
     line-height: 1.25;
     text-wrap: balance;
   }
+}
+
 /* Cup Pong held sideways: the table fills the height; whose throw it is stands beside the X, the cups are in the picture */
 html.land .pgtv :is(.pgside, .pghint, .pgban) {
   display: none !important;
