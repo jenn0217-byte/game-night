@@ -1,6 +1,7 @@
 /* Board games on the phone: the main button is pink, the zoom buttons stand in the bar under the board */
 html body #view .gp:is(.gp-cdl, .gp-clue, .gp-who, .gp-sl) .gp-btn:not(.ghost, .red),
 html body #view .gp-sheet .btn:not(.ghost, .red),
+html body #view .kq-deal .btn:not(.ghost, .red),
 html body #view .rhscene .rhbar .rhgo {
   background: #c93a80 !important;
   color: #fff !important;

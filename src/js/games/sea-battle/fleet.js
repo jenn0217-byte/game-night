@@ -123,9 +123,9 @@ function drawSeaShip(length, options = {}) {
   };
   if (options.sil)
     return `<path d="${hull()}" fill="rgba(255,255,255,.9)" stroke="rgba(0,30,90,.35)" stroke-width=".5"/><path d="${hull(0.78)}" fill="none" stroke="rgba(0,40,110,.28)" stroke-width=".45"/>`;
-  const dark = options.sunk ? '#06140F' : '#1A332F',
-    mid = options.sunk ? '#0E241F' : '#245549',
-    lt = options.sunk ? '#173A32' : '#3D8C7D';
+  const dark = options.sunk ? '#06140F' : '#1E453C',
+    mid = options.sunk ? '#0E241F' : '#4F9280',
+    lt = options.sunk ? '#173A32' : '#A5D9C8';
   const tur = (x, d = 1, r = 1.35) =>
     `<g transform="translate(${x} ${cy})"><path d="M0 -.62h${2.3 * d}M0 .62h${2.3 * d}" stroke="${dark}" stroke-width=".5" stroke-linecap="round"/><circle r="${r}" fill="${mid}" stroke="${dark}" stroke-width=".32"/><circle r="${r * 0.55}" cx="${-0.25 * d}" fill="${lt}"/><circle r=".22" cx="${0.5 * d}" fill="${dark}"/></g>`;
   const bridge = (x, w, h = 3.4) =>
@@ -135,7 +135,7 @@ function drawSeaShip(length, options = {}) {
   const boats = (x0, x1) => {
     let r = '';
     for (let x = x0; x < x1; x += 2.6)
-      r += `<rect x="${x}" y="${cy - hy + 0.55}" width="1.9" height=".6" rx=".3" fill="${options.sunk ? '#173A32' : '#8FC3B4'}"/><rect x="${x}" y="${cy + hy - 1.15}" width="1.9" height=".6" rx=".3" fill="${options.sunk ? '#173A32' : '#8FC3B4'}"/>`;
+      r += `<rect x="${x}" y="${cy - hy + 0.55}" width="1.9" height=".6" rx=".3" fill="${options.sunk ? '#173A32' : '#F4FBF7'}"/><rect x="${x}" y="${cy + hy - 1.15}" width="1.9" height=".6" rx=".3" fill="${options.sunk ? '#173A32' : '#F4FBF7'}"/>`;
     return r;
   };
   const hatch = (x, y, w = 1.2, h = 0.9) =>
@@ -185,7 +185,7 @@ function drawSeaShip(length, options = {}) {
       gunDot(alongX(0.69), cy + 2.3) +
       gunDot(alongX(0.33), cy) +
       `<circle cx="${alongX(0.035) + 1.3}" cy="${cy}" r="1.3" fill="none" stroke="#C9D6D0" stroke-width=".22" opacity=".8"/>`;
-  return `<path d="${hull()}" transform="translate(.5 .8)" fill="rgba(0,30,80,.28)"/><path d="${hull()}" fill="url(#sbHull${options.sunk ? 'S' : ''})" stroke="${options.sunk ? '#16352E' : '#4A8A7C'}" stroke-width=".55"/><path d="${hull(0.8)}" fill="${mid}" opacity=".55"/><path d="M${inset + 2} ${cy}H${deckWidth - inset - bt}" stroke="${dark}" stroke-width=".15" opacity=".5"/><path d="${Array.from({ length: Math.floor((deckWidth - 2 * inset - bt - 1.5) / 1.6) }, (_, k) => `M${(inset + 2 + k * 1.6).toFixed(1)} ${(cy - hy * 0.78).toFixed(2)}v${(hy * 1.56).toFixed(2)}`).join('')}" stroke="${dark}" stroke-width=".07" opacity=".55"/><path d="${hull(0.93)}" fill="none" stroke="#5E9D8F" stroke-width=".22" opacity="${options.sunk ? 0.15 : 0.8}"/><path d="${hull()}" fill="url(#sbDeck)" opacity=".8"/>${det}${options.sunk ? `<path d="${hull()}" fill="rgba(4,14,11,.35)"/>` : ''}`;
+  return `<path d="${hull()}" transform="translate(.5 .8)" fill="rgba(0,24,70,.42)"/><path d="${hull()}" fill="url(#sbHull${options.sunk ? 'S' : ''})" stroke="${options.sunk ? '#16352E' : '#E4F5EC'}" stroke-width=".55"/><path d="${hull(0.8)}" fill="${mid}" opacity=".55"/><path d="M${inset + 2} ${cy}H${deckWidth - inset - bt}" stroke="${dark}" stroke-width=".15" opacity=".5"/><path d="${Array.from({ length: Math.floor((deckWidth - 2 * inset - bt - 1.5) / 1.6) }, (_, k) => `M${(inset + 2 + k * 1.6).toFixed(1)} ${(cy - hy * 0.78).toFixed(2)}v${(hy * 1.56).toFixed(2)}`).join('')}" stroke="${dark}" stroke-width=".07" opacity=".55"/><path d="${hull(0.93)}" fill="none" stroke="#C4E8DA" stroke-width=".22" opacity="${options.sunk ? 0.15 : 0.8}"/><path d="${hull()}" fill="url(#sbDeck)" opacity=".8"/>${det}${options.sunk ? `<path d="${hull()}" fill="rgba(4,14,11,.35)"/>` : ''}`;
 }
 function seaBattleShip(cells, o = {}) {
   const cellCount = cells.length,
@@ -212,7 +212,7 @@ const seaBattleDeadMark = i => {
   const [x, y] = seaBattlePosition(i);
   return `<g class="sb-dead sb-deadx" data-m="${i}"><path d="M${x - 1.5} ${y - 1.5}l3 3M${x + 1.5} ${y - 1.5}l-3 3" stroke="#E3301C" stroke-width=".95" stroke-linecap="round"/></g>`;
 };
-const SEA_BATTLE_GRADS = `<linearGradient id="sbHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26594C"/><stop offset=".42" stop-color="#357867"/><stop offset=".58" stop-color="#2D6A5B"/><stop offset="1" stop-color="#1F4C41"/></linearGradient><linearGradient id="sbHullS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11302A"/><stop offset=".5" stop-color="#16352E"/><stop offset="1" stop-color="#0B211D"/></linearGradient><linearGradient id="sbDeck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>`;
+const SEA_BATTLE_GRADS = `<linearGradient id="sbHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A9F8C"/><stop offset=".42" stop-color="#86C7B2"/><stop offset=".58" stop-color="#74B7A2"/><stop offset="1" stop-color="#478674"/></linearGradient><linearGradient id="sbHullS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11302A"/><stop offset=".5" stop-color="#16352E"/><stop offset="1" stop-color="#0B211D"/></linearGradient><linearGradient id="sbDeck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>`;
 const seaBattleFireSymbol = `<symbol id="sbFire" overflow="visible"><path d="M0 2.5C-2.4 2.5 -3 .4 -2.1 -1.2C-1.6 -.2 -.9 0 -.8 -.6C-1 -2.2 -.2 -3.6 .9 -4.4C.8 -3 1.7 -2.4 2.2 -1.4C2.6 -.6 3 .8 2.2 1.7C1.6 2.3 .8 2.5 0 2.5Z" fill="#FF4A1C"/><path d="M0 2.3C-1.5 2.3 -1.9 1 -1.3 -.1C-.9 .5 -.4 .5 -.3 0C-.4 -1.1 .2 -2 .9 -2.6C.9 -1.6 1.5 -1.1 1.7 -.4C2 .4 1.7 1.3 1.2 1.8C.8 2.1 .4 2.3 0 2.3Z" fill="#FFB21A"/><path d="M0 2.1C-.8 2.1 -1 1.3 -.6 .7C-.3 1 0 1 .1 .6C.1 0 .4 -.5 .8 -.8C.9 -.1 1.2 .3 1.2 .8C1.2 1.6 .6 2.1 0 2.1Z" fill="#FFF1A8"/></symbol>`;
 const seaBattleLabels = aim => {
   const ac = aim >= 0 ? aim % seaBattleSize : -1,

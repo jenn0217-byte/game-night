@@ -283,19 +283,15 @@ function clueAccuseHtml(game, accusation) {
 }
 function clueHelp() {
   return `<div class="gp-sheet csheet kqsh kqhelp"><h3>How to play Clue</h3><ol>
-  <li><b>${(cur() || {}).theme === 'apt' ? 'Solve the mystery.' : 'Solve the murder.'}</b> The suspect, weapon and room are sealed in the envelope in the middle.</li>
-  <li><b>Roll and walk.</b> Tap a glowing square, or a room whose door you can reach. Corner rooms have secret passages across the board.</li>
-  <li><b>Suggest in a room.</b> Name a suspect and weapon. They’re moved into that room with you.</li>
-  <li><b>Disprove.</b> If ${esc(nameHtml(other(me)))} has any of the three cards, ${esc(nameHtml(other(me)))} must show you one in secret. Their phone only offers the cards they really hold, so nothing can be hidden. If they have none, the Witness checks its cards.</li>
-  <li><b>Take notes.</b> Your own cards and every card you’re shown get crossed off for you. Tap the cards button to see your hand any time.</li>
-  <li><b>Accuse when you’re sure,</b> on your turn while you’re inside a room. You can name any room. Right wins. Wrong puts you out, but you still show cards.</li>
-  <li><b>One suggestion per visit.</b> If you get pulled into a room, you can suggest there next turn without rolling.</li></ol>
+  <li><b>${(cur() || {}).theme === 'apt' ? 'Solve the mystery.' : 'Solve the murder.'}</b> Who, where and with what? Three cards are hidden in the envelope.</li>
+  <li><b>Roll and walk.</b> Tap a glowing square or room. Corner rooms have secret passages.</li>
+  <li><b>Suggest in a room.</b> Name a suspect and a weapon. If ${esc(nameHtml(other(me)))} holds one of those cards, you get to see one.</li>
+  <li><b>Your notes fill in by themselves.</b> Tap the cards button to see your hand and notes.</li>
+  <li><b>Accuse when you’re sure,</b> from inside any room. Right wins, wrong puts you out.</li></ol>
   <div class="kqwit"><h4>The Witness <span>2-player rule</span></h4>
-  <p>Real Clue needs 3 or more players, so the cards are dealt three ways: 6 to you, 6 to ${esc(nameHtml(other(me)))}, and 6 to the Witness, a pretend third player the game runs for you.</p>
-  <ul><li>When ${esc(nameHtml(other(me)))} can’t disprove your suggestion, the Witness checks its 6 cards and shows you one. It shows the same card again whenever it can, the way a real player would.</li>
-  <li>If the Witness has none either, you’ll see “Nobody could disprove it!” Those cards aren’t in anyone’s hand, so they’re a big clue to what’s in the envelope.</li>
-  <li>Cards the Witness shows you cross off in your notes just like the rest, so you can always see what’s left.</li>
-  <li>Without the Witness, every card would be in one of your two hands and the case would be solved in a couple of turns.</li></ul></div>
+  <p>The cards are dealt three ways: 6 to you, 6 to ${esc(nameHtml(other(me)))} and 6 to the Witness. When ${esc(nameHtml(other(me)))} can’t show you a card, the Witness does.</p>
+  <ul><li>“Nobody could disprove it!” means those cards are in nobody’s hand: a big clue.</li>
+  <li>If someone’s suggestion pulls you into a room, you can suggest there next turn without rolling.</li></ul></div>
   <div class="row gphf"><button class="btn" data-act="clue-helpx">Got it</button></div></div>`;
 }
 let clueFitTimer = 0;

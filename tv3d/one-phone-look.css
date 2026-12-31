@@ -1527,7 +1527,7 @@ html.ph:root body .bfrc:not(.jex) .pts {
   color: #c2337a !important;
 }
 html.ph:root:root body .cqph .cqtabs button.on {
-  background: #2a2d3a !important;
+  background: #c93a80 !important;
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
@@ -1585,7 +1585,7 @@ html.ph:root:root
   )
   button:is(.on, [aria-pressed='true']) {
   -webkit-text-fill-color: #fff !important;
-  background: #2a2d3a !important;
+  background: #c93a80 !important;
   color: #fff !important;
 }
 html.ph:root:root body .dpph :is(.note, .gr, .tapb) {
