@@ -142,7 +142,6 @@ const angryMark = (ctx, x, y) => {
 const dinerStool = (ctx, state, T, i, x, y, t) => {
   const customer = T.c,
     n = customer ? customer.n : 0,
-    ty = customer ? tyOf(customer) : null,
     mad = customer && customer.p < 2 && T.st !== 'eat';
   if (mad) x += Math.sin(t / 45) * 0.35;
   const first = state.tab[i - 1] && !state.tab[i - 1].ctr;
@@ -183,7 +182,7 @@ const dinerStool = (ctx, state, T, i, x, y, t) => {
     for (let k = L + 3.5; k < R - 1; k += 3.5) ctx.fillRect(k - 0.2, y - 8.6, 0.4, 5.2);
   }
   const sx = x - 2.6;
-  if (n) sprE(ctx, 'dn_s' + ty.seat[(customer.sd || 0) % ty.seat.length] + (customer.cols[0] || 'p'), sx, y, 20, false);
+  if (n) sprE(ctx, guestPicture(customer, 0, seatedPose(T, 0)), sx, y, 20, false);
   else {
     ctx.fillStyle = '#5A4A60';
     ctx.fillRect(sx - 0.4, y - 6.4, 0.8, 6);
@@ -197,22 +196,6 @@ const dinerStool = (ctx, state, T, i, x, y, t) => {
     px = x + 3.6;
   if (T.st === 'dirty') spr(ctx, 'dn_dirty', px, my + 1.6, 6);
   if (T.st === 'eat' && n) drawMeal(ctx, T, px, my + 1.2, 5.6, -1);
-  if (T.st === 'menu' && n) {
-    ctx.save();
-    ctx.translate(px, my);
-    ctx.rotate(0.15);
-    ctx.fillStyle = '#8A4B2A';
-    ctx.strokeStyle = OL;
-    ctx.lineWidth = 0.35;
-    ctx.beginPath();
-    ctx.roundRect(-2, -2.8, 4, 5.4, 0.6);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#F4E3C1';
-    ctx.fillRect(-1.2, -1.6, 2.4, 0.5);
-    ctx.fillRect(-1.2, -0.4, 2.4, 0.45);
-    ctx.restore();
-  }
   if (T.st === 'check') {
     ctx.save();
     ctx.translate(px, my);
@@ -670,18 +653,12 @@ const room = (ctx, state, layout, t) => {
       if (ci.complete && ci.naturalWidth) {
         const w = 19,
           h = (w * ci.naturalHeight) / ci.naturalWidth,
-          vh = h * 0.6;
+          vh = DNP.chef2(t) ? 14.4 : h * 0.6;
         ctx.save();
         ctx.beginPath();
         ctx.rect(cx - w / 2, floorTop - 12.5 - vh, w, vh);
         ctx.clip();
-        ctx.drawImage(
-          ci,
-          cx - w / 2,
-          floorTop - 12.5 - vh * (DNP.chef2(t) ? 1.22 : 1) + Math.sin(t / 300) * 0.25,
-          w,
-          h,
-        );
+        ctx.drawImage(ci, cx - w / 2, floorTop - 12.5 - vh + Math.sin(t / 300) * 0.25, w, h);
         ctx.restore();
       }
     }
@@ -891,18 +868,22 @@ const tableAt = (ctx, state, T, i, x, y, t) => {
   }
   return drawTable(ctx, state, T, i, x, y, t);
 };
+/* the menu, the fork, or arms folded when it takes too long */
+const seatedPose = (T, k) =>
+  T.st === 'menu'
+    ? 'read'
+    : T.st === 'eat'
+      ? Math.floor(performance.now() / 420 + k * 0.7) % 2
+        ? 'eat'
+        : 'sit'
+      : T.c.p < 2
+        ? 'crossSit'
+        : 'sit';
 const drawTable = (ctx, state, T, i, x, y, t) => {
   if (T.ctr) return dinerStool(ctx, state, T, i, x, y, t);
   const customer = T.c,
     n = customer ? customer.n : 0,
-    ty = customer ? tyOf(customer) : null,
-    ids = customer
-      ? [0, 1, 2, 3].map(k => {
-          const b = ty.seat[(k + (customer.sd || 0)) % ty.seat.length] + (customer.cols[k] || 'p'),
-            pk = T.st === 'menu' ? 'r' : T.st === 'eat' && Math.floor(performance.now() / 420 + k) % 2 ? 'e' : null;
-          return pk && DNP.mv('dn_' + pk + b) ? pk + b : 's' + b;
-        })
-      : [],
+    ids = customer ? [0, 1, 2, 3].map(k => guestPicture(customer, k, seatedPose(T, k))) : [],
     mad = customer && customer.p < 2 && T.st !== 'eat';
   if (mad) x += Math.sin(t / 45) * 0.35;
   ctx.fillStyle = 'rgba(90,50,10,.20)';
@@ -923,7 +904,7 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
     if (k >= (T.cap || 4)) return;
     const sx = SEAT[k][0],
       rear = k > 1;
-    if (k < n) sprE(ctx, 'dn_' + ids[k], x + sx * (rear ? 2.4 : 2.8), rear ? y - 9 : y, rear ? 18.5 : 20, sx > 0, part);
+    if (k < n) sprE(ctx, ids[k], x + sx * (rear ? 2.4 : 2.8), rear ? y - 9 : y, rear ? 18.5 : 20, sx > 0, part);
     else if (part !== 'up')
       spr(
         ctx,
@@ -970,26 +951,6 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   if (T.st === 'eat' && n) {
     drawMeal(ctx, T, x - 5.6, my + 2.2, 6, -1);
     if (n > 1) drawMeal(ctx, T, x + 5.6, my + 2.2, 6, 1);
-  }
-  if (T.st === 'menu' && n) {
-    const up = ids[0] && ids[0][0] === 'r';
-    [-5.6, 5.6].slice(0, Math.min(2, n)).forEach((dx, k) => {
-      ctx.save();
-      ctx.translate(x + dx * (up ? 0.95 : 1), my - 0.2 - (up ? 6.2 : 0));
-      ctx.rotate(up ? (k ? 0.08 : -0.08) : k ? 0.2 : -0.2);
-      if (up) ctx.scale(1.25, 1.25);
-      ctx.fillStyle = '#8A4B2A';
-      ctx.strokeStyle = OL;
-      ctx.lineWidth = 0.35;
-      ctx.beginPath();
-      ctx.roundRect(-2, -2.8, 4, 5.4, 0.6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#F4E3C1';
-      ctx.fillRect(-1.2, -1.6, 2.4, 0.5);
-      ctx.fillRect(-1.2, -0.4, 2.4, 0.45);
-      ctx.restore();
-    });
   }
   if (T.st === 'check') {
     [

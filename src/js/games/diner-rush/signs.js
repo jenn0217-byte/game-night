@@ -200,7 +200,7 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
     ctx.fillText(dinerGoal(state), px + 14.5, 5.8);
     ctx.font = dnF(5, 900);
     ctx.fillStyle = '#FFE14A';
-    ctx.fillText(String(score), px + 14.5, 10.8);
+    ctx.fillText(dinerWithCommas(score), px + 14.5, 10.8);
   }
   /* strikes (walk-outs) under the board; in the match game these are the three lives */
   {

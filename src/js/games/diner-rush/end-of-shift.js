@@ -272,7 +272,11 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       }
       const g = cur(),
         dn = ARS && ARS.dn;
-      if (!g || !dn) return;
+      if (!g) return;
+      if (!dn) {
+        document.getElementById('gnx').click();
+        return;
+      }
       if (b.k === 'restart') {
         go(state, 'retry', { lv: dn.lv, mode: dn.mode }, g);
         return;
@@ -319,10 +323,10 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       ctx.restore();
       if (glad) heart(ctx, x, y0 + 26 - hop, true, 2.6);
     };
-    const server = F => DNP.mv('dn_fi_' + F.who) || DNP.flo(F.who);
+    const server = F => DNP.mv('dn_fw_' + F.who + '_s') || DNP.flo(F.who);
     stand(server(state.fl[0]), -1, 25);
     if (state.fl[1]) stand(server(state.fl[1]), 1, 25);
-    else if (stars) stand('dn_t11p', 1, 11.5);
+    else if (stars) stand('guest:lady:p:stand', 1, 11.5);
   };
   const card = (ctx, state, viewWidth, t) => {
     const endRes = state.endRes || {},
@@ -545,14 +549,45 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     crew(ctx, state, elapsed, endSt, x0, y0, cardWidth);
     ctx.restore();
   };
+  /* a quick match ends with its score; the app's page with both scores follows by itself */
+  D.endMs = 900;
+  window.dinerQuickEnd = (ctx, state, viewWidth) => {
+    state.endAt ||= performance.now();
+    D.endMs = 2800;
+    const elapsed = performance.now() - state.endAt,
+      cardWidth = Math.min(viewWidth - 16, 128),
+      x0 = viewWidth / 2 - cardWidth / 2,
+      y0 = 14,
+      come = easeB(elapsed / 320);
+    ctx.fillStyle = 'rgba(20,14,26,' + 0.6 * easeO(elapsed / 250) + ')';
+    ctx.fillRect(-60, 0, viewWidth + 120, 100);
+    ctx.save();
+    ctx.translate(viewWidth / 2, 50);
+    ctx.scale(0.85 + 0.15 * come, 0.85 + 0.15 * come);
+    ctx.translate(-viewWidth / 2, -50);
+    panel(ctx, x0, y0, cardWidth, 72, 5);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = dnF(8, 900);
+    ctx.fillStyle = '#1F8A3B';
+    ctx.fillText('SHIFT DONE!', viewWidth / 2, y0 + 17);
+    ctx.font = dnF(14, 900);
+    ctx.fillStyle = HUD_THEME.ink;
+    ctx.fillText(Math.round(state.score * easeO((elapsed - 250) / 700)).toLocaleString(), viewWidth / 2, y0 + 35);
+    ctx.font = dnF(fz(state, 3), 900);
+    ctx.fillStyle = '#4A4658';
+    ctx.fillText('Served ' + (state.served || 0) + '   ·   Walked out ' + (state.left || 0), viewWidth / 2, y0 + 50);
+    crew(ctx, state, elapsed, 1, x0, y0 - 1, cardWidth);
+    ctx.restore();
+  };
   const pbtns = (state, width) => {
     const cx = width / 2,
       h = buttonHeight(state),
       g = h - 11.5;
     return [
       { k: 'resume', s: 'RESUME', x: cx, y: 43, w: 60, h, big: 1 },
-      { k: 'restart', s: 'RESTART', x: cx - 17, y: 59 + g, w: 30, h },
-      { k: 'quit', s: 'QUIT', x: cx + 17, y: 59 + g, w: 30, h },
+      ...(ARS && !ARS.dn ? [] : [{ k: 'restart', s: 'RESTART', x: cx - 17, y: 59 + g, w: 30, h }]),
+      { k: 'quit', s: 'QUIT', x: ARS && !ARS.dn ? cx : cx + 17, y: 59 + g, w: 30, h },
     ];
   };
   const pcard = (ctx, state, width, t) => {
@@ -628,7 +663,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
   {
     const diner = G.diner;
     addStep(diner, 'act', async (next, action, element, game) => {
-      const state = ARS && ARS.dn && ARS.S;
+      const state = ARS && action.startsWith('diner-') && ARS.S;
       if (/^diner-(go|lvl|rest|levels|back|solo|co|buy)$/.test(action)) {
         playEffect('tick', { pitch: action === 'diner-go' ? 1.2 : 1 });
       }
@@ -660,6 +695,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       if (
         action === 'diner-quit' &&
         state &&
+        !ARS.quitAsk &&
         state.phase === 'play' &&
         !state.over &&
         !state.net &&
@@ -685,7 +721,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       element.style.height = '44px';
     }
     /* alone, this button pauses and its card has the way out. Together, the X is the way out */
-    const alone = !!(ARS && ARS.dn) && !state.net,
+    const alone = !state.net,
       pauses = alone && state.phase !== 'intro';
     if (element.classList.contains('own-way-out') !== pauses) element.classList.toggle('own-way-out', pauses);
     if (state.net && !element.classList.contains('x-only')) element.classList.add('x-only');

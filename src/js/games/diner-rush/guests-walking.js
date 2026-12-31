@@ -26,11 +26,13 @@ const startLeaving = (walks, layout, guest, x, y, cross) => {
   path.push([door.x, door.y]);
   walks.leaving.push({ guest, x, y, cross, path, way: 0, alpha: 1 });
 };
-/* the pictures of a group on its chairs, asked for while it still stands in the line */
-const askForSeated = guest => {
-  const { seat } = tyOf(guest);
-  for (let k = 0; k < guest.n; k++) im('dn_s' + seat[(k + (guest.sd || 0)) % seat.length] + (guest.cols[k] || 'p'));
-};
+/* somebody in the line: walking up, waiting, or arms folded because it takes too long */
+const linePose = (walk, guest, k) =>
+  guestPicture(
+    guest,
+    k,
+    walk.moving ? 'walk' + (Math.floor(walk.way / 2.8 + k * 2) % GUEST_STEPS) : guest.p < 2 ? 'cross' : 'stand',
+  );
 /* where every guest stands in this frame: compares the line and the tables with the frame before */
 const guestWalks = (state, layout) => {
   const now = performance.now(),
@@ -56,7 +58,6 @@ const guestWalks = (state, layout) => {
     let walk = walks.line.get(guest.id);
     if (!walk) {
       walks.line.set(guest.id, (walk = { x: door.x, y: door.y, way: 0, heartX }));
-      askForSeated(guest);
     }
     walk.guest = guest;
     const far = Math.hypot(x - walk.x, y - walk.y);
@@ -106,24 +107,14 @@ const drawSeating = (ctx, state, T, seating, x, y, drawTableEmpty) => {
     { done } = seating,
     size = T.ctr ? state._cs || 1 : state._ts || 1,
     part = done * done * (3 - 2 * done),
-    stand = tyOf(guest).stand,
-    frame = Math.floor((done * seating.lasts) / 95);
+    frame = Math.floor((done * seating.lasts) / 75);
   const person = k => {
-    const colour = guest.cols[k] || 'p',
-      fromX = seating.x + (k - (guest.n - 1) / 2) * 4.2,
+    const fromX = seating.x + (k - (guest.n - 1) / 2) * 4.2,
       toX = x + (T.ctr ? -6 : (k % 2 ? 13 : -13) * size),
       toY = k > 1 ? y - 9 * size : y,
       px = fromX + (toX - fromX) * part,
       py = seating.y + (toY - seating.y) * part - Math.abs(Math.sin(frame / 1.6 + k)) * 0.7;
-    spr(
-      ctx,
-      DNP.mv('dn_w' + stand + colour + ((frame + k) % 4)) || 'dn_t' + stand + colour,
-      px,
-      py,
-      6.6,
-      0,
-      toX < fromX,
-    );
+    spr(ctx, guestPicture(guest, k, 'walk' + ((frame + k * 2) % GUEST_STEPS)), px, py, 6.6, 0, toX < fromX);
   };
   for (let k = 2; k < guest.n; k++) person(k);
   drawTableEmpty();
@@ -131,19 +122,16 @@ const drawSeating = (ctx, state, T, seating, x, y, drawTableEmpty) => {
 };
 const drawLeaving = (ctx, walk) => {
   const { guest, x, y } = walk,
-    stand = tyOf(guest).stand,
-    frame = Math.floor(walk.way / 4.2) % 4;
+    frame = Math.floor(walk.way / 2.8);
   ctx.globalAlpha = walk.alpha;
   ctx.fillStyle = 'rgba(40,20,20,.22)';
   ctx.beginPath();
   ctx.ellipse(x, y - 0.3, 3.4 + guest.n * 1.9, 1.7, 0, 0, 7);
   ctx.fill();
   for (let k = guest.n - 1; k >= 0; k--) {
-    const colour = guest.cols[k] || 'p',
-      walking = DNP.mv('dn_w' + stand + colour + ((frame + k) % 4));
     spr(
       ctx,
-      walking || 'dn_t' + stand + colour,
+      guestPicture(guest, k, 'walk' + ((frame + k * 2) % GUEST_STEPS)),
       x + (k - (guest.n - 1) / 2) * 4.2,
       y - (k % 2) * 1.1 - Math.abs(Math.sin(walk.way / 4.2 + k)) * 0.6,
       6.6,

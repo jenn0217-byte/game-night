@@ -1,4 +1,63 @@
 /* Diner Rush: one picture of the shift */
+/* where the open hands of the server are, from their feet: the near one in front, the far one up at the shoulder */
+const HANDS = {
+    one: [[2.6, 8.4]],
+    more: [
+      [1.7, 7.5],
+      [5.7, 10.8],
+    ],
+  },
+  thingsInHand = new WeakMap();
+/* every plate stands on a hand, more of them on top; a new one glides up from the counter into the hand */
+const carryThings = (ctx, server, things, x, y, side) => {
+  const hands = things.length > 1 ? HANDS.more : HANDS.one,
+    now = performance.now(),
+    before = thingsInHand.get(server) || [],
+    held = things.map((thing, k) => {
+      const [handX, handY] = hands[k % hands.length],
+        level = Math.floor(k / hands.length),
+        goal = { x: handX, y: handY + level * 3.4 },
+        known = before.find(old => old.picture === thing.picture && old.table === thing.table && !old.taken);
+      if (!known) return { ...thing, ...goal, from: { x: goal.x + 2.4, y: goal.y - 2.6 }, at: now };
+      known.taken = true;
+      const moved = known.goal.x !== goal.x || known.goal.y !== goal.y;
+      return {
+        ...known,
+        ...thing,
+        taken: false,
+        ...(moved ? { from: { x: known.x, y: known.y }, at: now } : {}),
+        goal,
+      };
+    });
+  held.forEach(thing => {
+    if (!thing.goal) thing.goal = { x: thing.x, y: thing.y };
+    const part = Math.min(1, (now - thing.at) / 170),
+      ease = 1 - (1 - part) ** 3;
+    thing.x = thing.from.x + (thing.goal.x - thing.from.x) * ease;
+    thing.y = thing.from.y + (thing.goal.y - thing.from.y) * ease;
+  });
+  thingsInHand.set(server, held);
+  /* the far hand first, so the near plate is in front */
+  [...held]
+    .sort((a, b) => b.goal.x - a.goal.x)
+    .forEach(thing => {
+      const thingX = x + side * thing.x,
+        thingY = y - thing.y;
+      spr(ctx, thing.picture, thingX, thingY + 0.9, thing.size, 0);
+      if (!thing.table) return;
+      const badgeX = thingX + side * 2.9,
+        badgeY = thingY - 1.6;
+      ctx.fillStyle = OL;
+      ctx.beginPath();
+      ctx.arc(badgeX, badgeY, 1.6, 0, 7);
+      ctx.fill();
+      ctx.font = dnF(2.3, 900);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(String(thing.table), badgeX, badgeY + 0.1);
+    });
+};
 D.draw = function (ctx, state, t) {
   const geometry = geo(state),
     layout = this.lay(state),
@@ -57,8 +116,7 @@ D.draw = function (ctx, state, t) {
         if (e >= 1) state._back = null;
       }
     }
-    const ty = tyOf(customer),
-      mad = customer.p < 2,
+    const mad = customer.p < 2,
       jx = mad ? Math.sin(t / 45 + i) * 0.35 : 0,
       gap = customer.n > 3 ? 3.7 : 4.4,
       step = walk.moving ? k => Math.abs(Math.sin(walk.way / 3.2 + k * 0.9)) * 1.1 : () => 0;
@@ -82,12 +140,12 @@ D.draw = function (ctx, state, t) {
         for (let k = customer.n - 1; k >= 0; k--)
           spr(
             ctx,
-            'dn_t' + ty.stand + customer.cols[k],
+            linePose(walk, customer, k),
             x + jx + (k - (customer.n - 1) / 2) * gap,
             y - (k % 2) * 1.1 - step(k),
             6.6,
             0,
-            k % 2 === 1,
+            !walk.moving && k % 2 === 1,
           );
         ctx.globalAlpha = 1;
       },
@@ -204,7 +262,7 @@ D.draw = function (ctx, state, t) {
           for (let k = customer.n - 1; k >= 0; k--)
             spr(
               ctx,
-              'dn_t' + ty.stand + customer.cols[k],
+              guestPicture(customer, k, 'stand'),
               dx + (k - (customer.n - 1) / 2) * 4.4,
               dy - (k % 2) * 1.1,
               7.4,
@@ -227,47 +285,24 @@ D.draw = function (ctx, state, t) {
         ctx.beginPath();
         ctx.ellipse(fx, fy, 6, 1.6, 0, 0, 7);
         ctx.fill();
-        {
-          const k2 = DNP.flo2(server, t),
-            wa = k2 ? 0 : server.walk ? (server.face || 1) * 0.07 + Math.sin(server.ph || t / 90) * 0.035 : 0,
-            dp = server.busy > 0 ? Math.sin(Math.min(1, server.busy / 0.18) * Math.PI) * 0.06 : 0;
-          ctx.save();
-          ctx.translate(fx, fy - (k2 ? bob * 0.5 : bob));
-          ctx.rotate(wa);
-          ctx.scale(1 + dp, 1 - dp);
-          spr(ctx, k2 || DNP.flo(server.who), 0, 0, 15, 0, server.face < 0);
-          ctx.restore();
-        }
-        {
-          // Diner Dash: Flo walks empty-handed
-          const mv2 = !!DNP.flo2(server, t),
-            tx = fx + (server.face < 0 ? -4.3 : 4.3) * (mv2 ? 1.15 : 1),
-            ty = fy - bob - (mv2 ? 7.2 : 10),
-            dr = server.face < 0 ? 1 : -1;
-          let k = 0;
-          const tg = [];
-          server.hand.forEach(h => {
-            const hx = tx - dr * k * 1.4,
-              hy = ty - k * 3.6;
-            spr(ctx, 'dn_' + FOOD[h.f], hx, hy, 5.2);
-            tg.push([hx + dr * (k ? -3.4 : 3.4), hy - 3, h.i]);
-            k++;
-          });
-          if (server.dish) spr(ctx, 'dn_dirty', tx - dr * k * 1.4, ty - k * 3.6 + 0.6, 5.6);
-          tg.forEach(([x, y, i]) => {
-            ctx.fillStyle = OL;
-            ctx.beginPath();
-            ctx.arc(x, y, 1.6, 0, 7);
-            ctx.fill();
-            ctx.font = dnF(2.3, 900);
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#fff';
-            ctx.fillText(String(i + 1), x, y + 0.1);
-          });
-        }
-        if (server.drink) spr(ctx, 'dn_cup', fx + (server.face < 0 ? 4.6 : -4.6), fy - 10.5 - bob, 5.4, 'c');
-        if (server.order && server.order.length) spr(ctx, 'dn_clip', fx + 6, fy - 11, 5, 'c');
+        const things = [
+            ...server.hand.map(h => ({ picture: 'dn_' + FOOD[h.f], size: 5.2, table: h.i + 1 })),
+            ...(server.dish ? [{ picture: 'dn_dirty', size: 5.6 }] : []),
+            ...(server.drink ? [{ picture: 'dn_cup', size: 4.6 }] : []),
+            ...(server.order && server.order.length ? [{ picture: 'dn_clip', size: 4.6 }] : []),
+          ],
+          picture = DNP.flo2(server, t, things.length),
+          side = server.face < 0 ? -1 : 1,
+          lean = picture ? 0 : server.walk ? side * 0.07 + Math.sin(server.ph || t / 90) * 0.035 : 0,
+          dip = server.busy > 0 ? Math.sin(Math.min(1, server.busy / 0.18) * Math.PI) * 0.06 : 0,
+          lift = picture ? bob * 0.5 : bob;
+        ctx.save();
+        ctx.translate(fx, fy - lift);
+        ctx.rotate(lean);
+        ctx.scale(1 + dip, 1 - dip);
+        spr(ctx, picture || DNP.flo(server.who), 0, 0, 15, 0, side < 0);
+        ctx.restore();
+        carryThings(ctx, server, things, fx, fy - lift, side);
         dinerTag(ctx, state, server, fk, fx, fy);
       },
     ]),

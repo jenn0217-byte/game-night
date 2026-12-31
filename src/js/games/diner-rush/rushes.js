@@ -224,7 +224,8 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
       const ag = state.t - M[kk];
       if (tag && (T.st === 'baby' || ag < 4)) {
         ctx.globalAlpha = T.st === 'baby' ? 1 : Math.max(0, Math.min(1, (4 - ag) / 0.5));
-        pill(ctx, tag[0], x, Math.min(y + 2.4, 95.4), tag[1]);
+        /* below the hearts, or above them at the edge of the screen */
+        pill(ctx, tag[0], x, y + 2.4 > 95.4 ? y - 6.7 : y + 2.4, tag[1]);
         ctx.globalAlpha = 1;
       }
     }
@@ -232,7 +233,15 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
   (state.run || []).forEach(r => {
     const bob = Math.abs(Math.sin(t / 70)) * 1.2;
     for (let k = r.n - 1; k >= 0; k--)
-      spr(ctx, 'dn_t' + TY[r.ty].stand + r.cols[k], r.x + (k - (r.n - 1) / 2) * 4, r.y - bob, 6.6, 0, true);
+      spr(
+        ctx,
+        guestPicture(r, k, 'walk' + ((Math.floor(t / 70) + k) % GUEST_STEPS)),
+        r.x + (k - (r.n - 1) / 2) * 4,
+        r.y - bob,
+        6.6,
+        0,
+        true,
+      );
     pill(ctx, 'THIEF! TAP!', r.x, r.y - 19 - bob, '#E5322B');
   });
   state.fl.forEach(server => {
@@ -433,6 +442,7 @@ window.dinerRushSigns = (ctx, state, width, t) => {
         Math.max(1, Math.ceil((net.role === 'host' ? net.goAt - performance.now() : net.go || 0) / 1000)),
     );
   else if (state.over && settings.goal != null) dinerGuestCheck(ctx, state, width, t);
+  else if (state.over && !net) dinerQuickEnd(ctx, state, width);
   else {
     if (state.flash && performance.now() - state.flash < 500) {
       ctx.fillStyle = 'rgba(255,225,74,' + 0.28 * (1 - (performance.now() - state.flash) / 500) + ')';

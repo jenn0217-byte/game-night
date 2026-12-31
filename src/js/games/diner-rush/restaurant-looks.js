@@ -336,7 +336,7 @@ window.dinerRoom = (ctx, state, layout, width, floorY, t) => {
       ctx.beginPath();
       ctx.rect(layout.x0 + 2, top, layout.x1 - layout.x0 - 4, bot - top);
       ctx.clip();
-      ctx.drawImage(ci, cx - w / 2, bot - h * (DNP.chef2(t) ? 0.76 : 0.62) + Math.sin(t / 300) * 0.25, w, h);
+      ctx.drawImage(ci, cx - w / 2, bot - h * (DNP.chef2(t) ? 0.68 : 0.62) + Math.sin(t / 300) * 0.25, w, h);
       ctx.restore();
     }
   }
