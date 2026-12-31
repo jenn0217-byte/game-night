@@ -57,7 +57,9 @@ function outOfReach() {
       bad.push('off the screen: ' + name);
     else if (!sheet) {
       const top = document.elementFromPoint(x, y);
-      if (top && !b.contains(top) && !top.contains(b))
+      // two Queens lie close together in Go Fish: tapping either asks for Queens
+      const same = top && b.dataset.r && top.closest('button')?.dataset.r === b.dataset.r;
+      if (top && !same && !b.contains(top) && !top.contains(b))
         bad.push(`under ${top.tagName}.${top.getAttribute('class')}: ${name}`);
     }
   }

@@ -262,6 +262,7 @@ const fishHintDone = () => {
   fishHintState = false;
   Saved.set('gn-hint-fish', '1');
 };
+const fishOne = r => ({ A: 'an Ace', 8: 'an 8', J: 'a Jack', Q: 'a Queen', K: 'a King' })[r] || 'a ' + r;
 /* one-line result of a move, from this phone's point of view */
 function fishResult(game) {
   const last = game.last;
@@ -269,13 +270,13 @@ function fishResult(game) {
   const msg = last.msg || '',
     got = /and got (\d)/.exec(msg),
     book = /New book of (\w+)s/.exec(msg),
-    match = /asked for (\w+)s/.exec(msg),
+    match = /asked for (\w+)s|fished a (\w+)/.exec(msg),
     who = last.by === me ? 'You' : esc(nameOf(last.by)),
-    r = match ? match[1] : '';
+    r = match ? match[1] || match[2] : '';
   let t;
   if (got)
-    t = `${who} got ${got[1] === '1' ? `the ${r}` : `${got[1]} ${fishPlural(r)}`}${last.by === me ? '' : ' from you'}`;
-  else if (/fished a .* goes again/.test(msg)) t = `${who} fished a ${r}, go${last.by === me ? '' : 'es'} again`;
+    t = `${who} got ${got[1] === '1' ? `the ${fishPlural(r).slice(0, -1)}` : `${got[1]} ${fishPlural(r)}`}${last.by === me ? '' : ' from you'}`;
+  else if (/fished a .* goes again/.test(msg)) t = `${who} fished ${fishOne(r)}, go${last.by === me ? '' : 'es'} again`;
   else if (/empty/.test(msg)) t = `${who} asked for ${fishPlural(r)}. Pond empty`;
   else
     t = `${who} asked for ${fishPlural(r)}. Go fish${last.by === me && last.fished ? ` · drew ${esc(last.fished)}` : ''}`;
@@ -300,6 +301,59 @@ function fishSay(txt, cls, ms) {
       }
     }, ms);
 }
+/* My hand in as few rows as fit. A tap asks for a rank, so cards of one rank lie close together like one card
+   and every rank keeps a band of at least 44 px for the finger. */
+function layFishHand(scene, dealt) {
+  const holder = scene.querySelector('.fhand'),
+    cards = [...scene.querySelectorAll('.fcard')];
+  if (!holder || !cards.length) return;
+  const NEAR = 15,
+    BAND = 44,
+    roomy = scene.clientHeight >= 620,
+    tablet = roomy && holder.clientWidth >= 620,
+    WIDEST = tablet ? 84 : 58,
+    cardWidth = tablet ? 108 : roomy ? 76 : 64,
+    room = holder.clientWidth - cardWidth - 4,
+    ranks = [];
+  sortHand(dealt).forEach((card, k) => {
+    const last = ranks[ranks.length - 1];
+    if (last && last.rank === rankOf(card)) last.cards.push(cards[k]);
+    else ranks.push({ rank: rankOf(card), cards: [cards[k]] });
+  });
+  const lengthOf = (row, band) =>
+    row.reduce((sum, r) => sum + (r.cards.length - 1) * NEAR, 0) + (row.length - 1) * band;
+  let rows;
+  for (let many = 1; ; many++) {
+    const each = Math.ceil(ranks.length / many);
+    rows = Array.from({ length: many }, (_, r) => ranks.slice(r * each, (r + 1) * each)).filter(row => row.length);
+    if (each === 1 || rows.every(row => lengthOf(row, BAND) <= room)) break;
+  }
+  holder.style.setProperty('--rows', rows.length);
+  holder.classList.toggle('roomy', roomy && rows.length < 3);
+  holder.classList.toggle('large', roomy);
+  holder.classList.toggle('tablet', tablet);
+  rows.forEach((row, r) => {
+    const near = lengthOf(row, 0),
+      band = Math.min(WIDEST, row.length > 1 ? (room - near) / (row.length - 1) : 0),
+      length = lengthOf(row, band),
+      flat = length > room - 30;
+    let x = 0,
+      k = 0;
+    row.forEach(({ cards }) => {
+      cards.forEach((card, i) => {
+        if (i) x += NEAR;
+        const from = x - length / 2;
+        card.style.setProperty('--x', from.toFixed(1) + 'px');
+        card.style.setProperty('--c', (from / 46).toFixed(2));
+        card.style.setProperty('--row', r);
+        card.style.setProperty('--rot', flat ? '0.6deg' : '2deg');
+        card.style.zIndex = r * 20 + ++k;
+      });
+      x += band;
+    });
+  });
+}
+
 G.fish = {
   title: 'Go Fish',
   blurb: 'Ask for ranks and collect sets of four.',
@@ -394,7 +448,7 @@ G.fish = {
         : can
           ? `<span class="fpill go">Your turn</span>`
           : `<span class="fpill">Waiting for ${esc(nameOf(opp))}...</span>`;
-    /* my hand: fanned rows (row split is done by measurement in after so every card keeps a >= 44px band) */
+    /* my hand: fanned rows, laid out by measurement in after() */
     const n = hand.length;
     const rankCounts = {};
     hand.forEach(cd => {
@@ -405,7 +459,7 @@ G.fish = {
       .map((cd, k) => {
         const rank = rankOf(cd),
           lastOf = k === n - 1 || rankOf(hand[k + 1]) !== rank;
-        return `<button class="fcard${seen && !seen.includes(cd) ? ' new' : ''}" style="--c:0;--row:0;z-index:${k + 1}" ${can ? `data-act="fish-ask" data-r="${rank}"` : 'disabled'} aria-label="${rank} of ${suitOf(cd)}">${fishCardSvg(cd)}${lastOf && rankCounts[rank] > 1 ? `<i class="fx${rankCounts[rank] === 3 ? ' hot' : ''}" aria-hidden="true">×${rankCounts[rank]}</i>` : ''}</button>`;
+        return `<button class="fcard${seen && !seen.includes(cd) ? ' new' : ''}" style="--c:0;--row:0;z-index:${k + 1}" data-r="${rank}" ${can ? 'data-act="fish-ask"' : 'disabled'} aria-label="${rank} of ${suitOf(cd)}">${fishCardSvg(cd)}${lastOf && rankCounts[rank] > 1 ? `<i class="fx${rankCounts[rank] === 3 ? ' hot' : ''}" aria-hidden="true">×${rankCounts[rank]}</i>` : ''}</button>`;
       })
       .join('');
     const foot =
@@ -430,30 +484,7 @@ G.fish = {
       pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
     element.style.height = Math.max(240, Math.floor(vh - top - pb)) + 'px';
     fishSwim(element.querySelector('.fpond'));
-    /* hand rows: as many cards per row as keep a 44px band each; rows stack 46px apart */
-    const hd = element.querySelector('.fhand'),
-      cards = [...element.querySelectorAll('.fcard')];
-    if (hd && cards.length) {
-      const width = hd.clientWidth,
-        cw = 64,
-        per = Math.max(1, Math.floor((width - cw - 4) / 44) + 1),
-        count = cards.length,
-        rows = Math.ceil(count / per),
-        pr = Math.ceil(count / rows);
-      hd.style.setProperty('--rows', rows);
-      hd.style.setProperty('--hw', width + 'px');
-      cards.forEach((card, k) => {
-        const row = Math.floor(k / pr),
-          i = k % pr,
-          m = Math.min(pr, count - row * pr);
-        card.style.setProperty('--c', (i - (m - 1) / 2).toFixed(2));
-        card.style.setProperty('--m', m);
-        card.style.setProperty('--row', row);
-        card.style.setProperty('--pad', m >= 8 ? '4px' : '24px');
-        card.style.setProperty('--rot', m >= 8 ? '0deg' : '2deg');
-        card.style.zIndex = row * 20 + i + 1;
-      });
-    }
+    layFishHand(element, game.hands[me] || []);
     if (game.turn === me && game.last) fishHintDone();
     const prev = ui.g.fishPrev && ui.g.fishPrev.id === game.id ? ui.g.fishPrev : null,
       last = game.last;

@@ -93,9 +93,7 @@
   border-radius: 4px;
   background: #fff;
   color: #1a1a22;
-  font:
-    900 0.7rem/24px Georgia,
-    serif;
+  font: 900 0.8rem/24px var(--display);
   text-align: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
 }
@@ -236,6 +234,12 @@
   pointer-events: none;
   z-index: 5;
 }
+/* the last answer stands under the cards that float in the pond */
+.fmsg:not(:has(.fcap)) {
+  top: auto;
+  bottom: 30px;
+  transform: translateX(-50%);
+}
 .fmsg small {
   display: flex;
   flex-direction: column;
@@ -349,18 +353,29 @@
   position: relative;
   flex: none;
   z-index: 4;
-  height: calc(108px + (var(--rows, 1) - 1) * 46px);
+  --row-step: 46px;
+  --w: 64px;
+  --h: 90px;
+  height: calc(var(--h) + 18px + (var(--rows, 1) - 1) * var(--row-step));
   margin: 0 -4px;
-  --hw: 330px;
+}
+.fhand.large {
+  --w: 76px;
+  --h: 107px;
+}
+.fhand.roomy {
+  --row-step: 66px;
+}
+.fhand.tablet {
+  --w: 108px;
+  --h: 152px;
 }
 .fcard {
-  --w: 64px;
-  --step: min(46px, calc((var(--hw) - var(--w) - var(--pad, 24px)) / max(var(--m, 1) - 1, 1)));
   position: absolute;
-  left: calc(50% + var(--c, 0) * var(--step) - var(--w) / 2);
-  top: calc(var(--row, 0) * 46px + 2px);
+  left: calc(50% + var(--x, 0px) - var(--w) / 2);
+  top: calc(var(--row, 0) * var(--row-step) + 2px);
   width: var(--w);
-  height: 90px;
+  height: var(--h);
   padding: 0;
   border: 0;
   background: none;

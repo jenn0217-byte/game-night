@@ -641,11 +641,32 @@ body.hgon .chres.out .chrescard {
 .mxs {
   position: absolute;
   inset: 0;
+  container-type: size;
+}
+.mxr1 {
+  --stone: min(50cqh, 19cqw);
+}
+.mxr2 {
+  --stone: min(42cqh, 15.5cqw);
+}
+.mxr3 {
+  --stone: min(30cqh, 12.5cqw);
+}
+.mxst .mxr1 {
+  --stone: min(46cqh, 10cqw);
+}
+.mxst .mxr2 {
+  --stone: min(38cqh, 7cqw);
+}
+.mxst .mxr3 {
+  --stone: min(29cqh, 5cqw);
 }
 .mxs i {
   position: absolute;
-  width: clamp(12px, min(4cqh, 7.4cqw), 27px);
-  height: clamp(12px, min(4cqh, 7.4cqw), 27px);
+  left: calc(50% + var(--stone) * var(--x));
+  top: calc(50% + var(--stone) * var(--y));
+  width: var(--stone);
+  height: var(--stone);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
@@ -656,10 +677,6 @@ body.hgon .chres.out .chrescard {
     color-mix(in srgb, var(--c) 65%, #000)
   );
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
-}
-.mxst .mxs i {
-  width: clamp(11px, min(3.4cqh, 6.2cqw), 23px);
-  height: clamp(11px, min(3.4cqh, 6.2cqw), 23px);
 }
 .mxs i.nw {
   animation: mxnew 0.26s cubic-bezier(0.3, 1.7, 0.5, 1);
@@ -715,7 +732,7 @@ body.hgon .chres.out .chrescard {
 .mxst small {
   position: absolute;
   right: 26px;
-  bottom: 7px;
+  bottom: -3px;
   font: 800 11px/1 var(--body, system-ui);
   color: #fff;
   background: color-mix(in srgb, var(--oc, #8a5a2e) 85%, #000);
@@ -736,7 +753,7 @@ body.hgon .chres.out .chrescard {
 }
 .mxst.opp small {
   bottom: auto;
-  top: 7px;
+  top: -3px;
 }
 .mxn.bump {
   animation: mxbump 0.3s ease-out;

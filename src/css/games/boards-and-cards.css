@@ -146,7 +146,7 @@
   width: 100%;
 }
 .mmc {
-  aspect-ratio: 4/5;
+  aspect-ratio: 1 / var(--tall, 1.25);
   border: 0;
   padding: 0;
   background: none;

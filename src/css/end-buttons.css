@@ -152,6 +152,12 @@ html body .kq-dl-c .ccard b.lg {
   letter-spacing: -0.03em;
   margin-inline: -3px;
 }
+/* Tall phones: Gin Rummy's deck and thrown cards fill the middle of the table */
+@media (orientation: portrait) and (min-height: 760px) {
+  .grsc .grmid {
+    zoom: 1.35;
+  }
+}
 /* Short phones, held upright */
 @media (orientation: portrait) and (max-height: 700px) {
   /* Bingo: the card, both buttons and the switch fit without scrolling */

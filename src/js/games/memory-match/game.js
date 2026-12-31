@@ -168,6 +168,11 @@ G.memory = {
           game.cards.length < 20 ? Math.max(300, rect.width * 0.97) : 1e9,
         );
       gr.style.width = w + 'px';
+      // on a tall phone the cards grow as tall as playing cards instead of leaving empty bands
+      const gap = parseFloat(getComputedStyle(gr).rowGap) || 0,
+        cardWidth = (w - gap * (columns - 1)) / columns,
+        most = (rect.height - 60 - gap * (rows - 1)) / rows / cardWidth;
+      gr.style.setProperty('--tall', Math.max(1.25, Math.min(1.42, most)).toFixed(3));
     }
     if (game.peek && !ui.g.mmPkT) {
       const t = MM_PEEKED.get(game.id);

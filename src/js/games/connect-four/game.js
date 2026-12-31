@@ -149,7 +149,7 @@ G.c4 = {
     view.style.height = Math.max(300, Math.floor(vh - top - 10)) + 'px';
     const bounds = box.getBoundingClientRect();
     rig.style.width =
-      Math.max(160, Math.min(bounds.width, (bounds.height * CONNECT_FOUR_WIDTH) / CONNECT_FOUR_HEIGHT)) + 'px';
+      Math.max(160, Math.min(bounds.width - 16, (bounds.height * CONNECT_FOUR_WIDTH) / CONNECT_FOUR_HEIGHT)) + 'px';
     /* time-based drop with gravity: ~0.5s to the bottom row, one small bounce (elapsed ms, dt clamped to 50) */
     const disc = rig.querySelector('.c4d.drop');
     if (disc && !ui.g.c4anim && window.matchMedia && LESS_MOTION) {

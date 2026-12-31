@@ -147,7 +147,7 @@ function autoTrainZoom(game) {
     x1 = -1e9,
     y1 = -1e9;
   for (const child of svg.children) {
-    if (child.tagName === 'defs') continue;
+    if (child.tagName === 'defs' || getComputedStyle(child).display === 'none') continue;
     let b;
     try {
       b = child.getBBox();
@@ -165,14 +165,16 @@ function autoTrainZoom(game) {
   const rect = element.getBoundingClientRect(),
     k = Math.min(rect.width / viewBox[2], rect.height / viewBox[3]),
     pad = 22,
+    // on tall phones the sign with the pick-up pile covers the table's lowest strip
+    sign = rect.height > 330 && rect.width < 700 ? 40 : 0,
     bw = (x1 - x0) * k + pad * 2,
     bh = (y1 - y0) * k + pad * 2;
-  const s = Math.max(1, Math.min(3, Math.min(rect.width / bw, rect.height / bh)));
+  const s = Math.max(1, Math.min(2.2, rect.width / bw, (rect.height - sign) / bh));
   const cx = ((x0 + x1) / 2 - viewBox[0] - viewBox[2] / 2) * k,
     cy = ((y0 + y1) / 2 - viewBox[1] - viewBox[3] / 2) * k;
   z.s = s;
   z.x = -cx * s;
-  z.y = -cy * s;
+  z.y = -cy * s - sign / 2;
   clampTrainZoom(z, rect.width, rect.height);
   z.user = false;
   applyTrainZoom(game);
@@ -775,7 +777,7 @@ G.mtrain = {
               ? 2
               : 1,
       per = Math.ceil(hand.length / tiers) || 1;
-    const tw = short ? 33 : Math.max(22, Math.min(36, Math.floor((Math.min(innerWidth, 560) - 44) / per) - 4)),
+    const tw = short ? 33 : Math.max(22, Math.min(innerHeight < 760 ? 36 : 44, Math.floor((Math.min(innerWidth, 560) - 44) / per) - 4)),
       TL = tw * 2;
     const rows = Array.from({ length: tiers }, (_, r) => hand.slice(r * per, (r + 1) * per))
       .map(

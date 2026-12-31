@@ -153,22 +153,32 @@ window.mancalaPolish = function () {
     const v = Math.sin(a * 91.3 + b * 17.17 + 3.1) * 43758.5453;
     return v - Math.floor(v);
   };
-  function stones(n, i, st, neu) {
-    const cap = st ? 34 : 14,
-      sh = Math.min(n, cap),
-      o = [];
-    for (let k = 0; k < sh; k++) {
-      const f = Math.sqrt((k + 0.6) / (cap + 0.6)),
-        a = k * 2.39996 + seedHash(i, k) * 0.5,
-        rx = st ? 40 : 34,
-        ry = st ? 36 : 30;
-      const x = 50 + Math.cos(a) * f * rx,
-        y = 50 + Math.sin(a) * f * ry;
-      o.push(
-        `<i class="${neu != null && k >= neu ? 'nw' : ''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${COLS[Math.floor(seedHash(k * 3 + 1, i + 7) * COLS.length)]}"></i>`,
-      );
-    }
-    return o.join('');
+  /* stones lie side by side in one, two or three rows, so four stones look like four */
+  const rowsOf = (n, store) => {
+    const rows = store ? (n < 8 ? 1 : n < 21 ? 2 : 3) : n < 5 ? 1 : n < 10 ? 2 : 3,
+      each = Math.floor(n / rows),
+      over = n % rows;
+    if (rows === 1) return [n];
+    if (rows === 2) return [each, each + over];
+    return [each, each + (over ? 1 : 0), each + (over > 1 ? 1 : 0)];
+  };
+  function stones(n, i, st, fresh) {
+    const shown = Math.min(n, st ? 48 : 18),
+      rows = rowsOf(shown, st),
+      out = [];
+    let k = 0;
+    rows.forEach((many, r) => {
+      // rows of the same length lie shifted, each stone in the gap between two others
+      const shift = rows.length > 1 && many % 2 === rows[(r + 1) % rows.length] % 2 ? (r % 2 ? 0.25 : -0.25) : 0;
+      for (let c = 0; c < many; c++, k++) {
+        const x = c - (many - 1) / 2 + shift + (seedHash(i, k) - 0.5) * 0.12,
+          y = (r - (rows.length - 1) / 2) * 0.88 + (seedHash(k, i) - 0.5) * 0.16;
+        out.push(
+          `<i class="${fresh != null && k >= fresh ? 'nw' : ''}" style="--x:${x.toFixed(2)};--y:${y.toFixed(2)};--c:${COLS[Math.floor(seedHash(k * 3 + 1, i + 7) * COLS.length)]}"></i>`,
+        );
+      }
+    });
+    return `<span class="mxr${rows.length}">${out.join('')}</span>`;
   }
 
   /* move script: every step's board, so any re-render mid-move draws the right picture */
@@ -280,7 +290,7 @@ window.mancalaPolish = function () {
       return game.turn === me
         ? 'Tap a glowing pit. Stones travel toward your store.'
         : `${nameHtml(other(me))} goes first.`;
-    if (practice && game.turn !== me && !m.extra) return `${nameHtml(game.turn)}’s turn…`;
+    if (practice && game.turn !== me && !m.extra) return '';
     if (m.by === me)
       return m.extra
         ? 'Last stone in your store. Go again!'
@@ -604,7 +614,7 @@ window.mancalaPolish = function () {
         lastCaption = tx;
       }
     }
-    setNote(sowing.by === me ? 'Sowing…' : `${nameOf(sowing.by)} is moving…`);
+    setNote(sowing.by === me ? 'One stone in each pit…' : `${nameOf(sowing.by)} is moving…`);
     sowing.R = pitRects();
     if (!sowing.R) {
       sowing.fin = 1;

@@ -107,8 +107,6 @@
 }
 /* game action buttons in Lavi Ink, not yellow (brand: no yellow Start buttons) */
 .gp-btn:not(.ghost):not(.red),
-.bgcall:not(:disabled),
-.mtdraw,
 .hxbtn:not(.p),
 .wgbtn,
 .wgjoin,
@@ -126,11 +124,23 @@
   text-shadow: none !important;
 }
 .gp-btn:not(.ghost):not(.red):active,
-.bgcall:active,
-.mtdraw:active,
 .hxbtn:not(.p):active,
 .wgbtn:active {
   box-shadow: 0 1px 0 #14161e !important;
+}
+/* your next step in Bingo and Dominos: the same pink as Play again */
+.bgcall:not(:disabled),
+.btn.mtdraw.mtdraw {
+  background: linear-gradient(160deg, #de4288 0, #c2337a 100%) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow:
+    0 4px 0 #96235b,
+    0 8px 16px rgba(0, 0, 0, 0.18) !important;
+}
+.bgcall:not(:disabled):active,
+.btn.mtdraw.mtdraw:active {
+  box-shadow: 0 1px 0 #96235b !important;
 }
 /* arcade games stop from the X, so the round menu button next to it goes */
 .arcstage.one-way-out > .cpmenu {

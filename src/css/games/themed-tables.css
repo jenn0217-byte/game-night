@@ -98,6 +98,13 @@ html:not(#z1):not(#z2) .mxsc > * {
     margin-bottom: 26px;
   }
 }
+/* on a tall phone the board stands in the middle between the players and the things on the table */
+@media (min-height: 760px) and (orientation: portrait) {
+  .tsc.chalk:not(:has(.tfoot)) .tbw,
+  .dots-sc:not(:has(.dfoot)) .dstage {
+    margin-bottom: 92px;
+  }
+}
 html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) {
   --tbf: clamp(58px, 20vw, 82px);
 }
