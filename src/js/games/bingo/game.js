@@ -106,8 +106,15 @@ G.bingo = {
       game.status === 'done' && game.winner === me
         ? lines.find(line => line.every(i => dd(i) && (i === 12 || called.has(card[i])))) || []
         : [];
-    const seen = ui.g.bgSeen && ui.g.bgSeen.id === game.id ? ui.g.bgSeen.n : balls.length;
-    ui.g.bgSeen = { id: game.id, n: balls.length };
+    /* new balls keep rolling when the page is drawn again while they do */
+    const roll =
+      ui.g.bgSeen && ui.g.bgSeen.id === game.id
+        ? ui.g.bgSeen
+        : { id: game.id, n: balls.length, from: balls.length, at: 0 };
+    if (roll.n !== balls.length) Object.assign(roll, { from: roll.n, n: balls.length, at: Date.now() });
+    ui.g.bgSeen = roll;
+    const rolledFor = Date.now() - roll.at,
+      seen = rolledFor < 700 ? roll.from : balls.length;
     const head5 = BINGO_LETTERS.split('')
       .map((L, i) => `<b style="background:${BINGO_COLOR[i]}">${L}</b>`)
       .join('');
@@ -149,7 +156,7 @@ G.bingo = {
     return `${head('Bingo')}<div class="tsc bgsc">
       <div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, `<span class="bgnear${needMe <= 1 ? ' hot' : ''}">${near(needMe)}</span>`)}<div class="tmid">${cap}<small class="tnote">${BINGO_PATTERNS[game.pat].n} · ${balls.length} of 75 called</small></div>
         <div class="tav ${opp}${game.status === 'active' && game.turn === opp ? ' on' : ''}"><span class="tring"><b>${ava(opp)}</b></span><span class="tnm">${nameHtml(opp)}</span><span class="bgmini" aria-label="${esc(nameOf(opp))}'s card">${mini}</span><span class="bgnear${needOpponent <= 1 ? ' hot' : ''}">${near(needOpponent)}</span></div></div>
-      <div class="bgrail">${last || '<span class="bgempty">No balls yet</span>'}</div>
+      <div class="bgrail" style="--gone:-${Math.min(rolledFor, 700)}ms">${last || '<span class="bgempty">No balls yet</span>'}</div>
       <div class="bgcard"><div class="bghd">${head5}</div><div class="bggrid">${sq}</div></div>${ctl}</div>`;
   },
   after(game) {
@@ -184,7 +191,8 @@ G.bingo = {
       }
     }
     const element = document.querySelector('#view .bgball.big.new');
-    if (element) {
+    if (element && ui.g.bgSeen.heard !== ui.g.bgSeen.n) {
+      ui.g.bgSeen.heard = ui.g.bgSeen.n;
       playSound('ding');
     }
   },

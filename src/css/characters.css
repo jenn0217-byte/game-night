@@ -824,9 +824,6 @@ html.dark .arcsc2 b {
 .bgball.big small {
   font-size: 0.7rem;
 }
-.bgball.new {
-  animation: bgroll 0.6s var(--ease) both;
-}
 @keyframes bgroll {
   from {
     transform: translateX(-80px) rotate(-200deg);
