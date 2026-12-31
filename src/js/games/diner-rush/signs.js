@@ -625,7 +625,12 @@ const levelPicker = mode => {
     tot = Object.values(savedStars).reduce((a, b) => a + b, 0),
     cr = Math.floor(levelIndex / 10),
     openRestaurant = dinerUi.open == null ? cr : dinerUi.open;
-  let h = `<h3 style="margin-bottom:2px">${mode === 'co' ? 'Play together' : 'Play on my own'}</h3><p style="margin:0 0 10px">${stars3(3)} <b>${tot}</b> of ${DINER_LEVELS * 3}${(progress.streak || 0) > 1 ? ` &nbsp;·&nbsp; 🔥 ${progress.streak} perfect in a row` : ''}</p>
+  let h = `<p style="margin:0 0 10px">${[
+    mode === 'co' && `${stars3(3)} <b>${tot}</b> of ${DINER_LEVELS * 3}`,
+    (progress.streak || 0) > 1 && `🔥 ${progress.streak} perfect in a row`,
+  ]
+    .filter(Boolean)
+    .join(' &nbsp;·&nbsp; ')}</p>
   <button class="btn arcplay" style="width:100%" data-act="diner-go" data-l="${levelIndex}"><svg width="11" height="12" viewBox="0 0 11 12" style="vertical-align:-1px;margin-right:6px" aria-hidden="true"><path d="M1 1.2v9.6c0 .7.8 1.1 1.4.7l7.3-4.8c.5-.3.5-1.1 0-1.4L2.4.5C1.8.1 1 .5 1 1.2z" fill="currentColor"/></svg>${levelIndex ? 'Continue' : 'Start'} &nbsp;·&nbsp; ${esc(REST[cr].name)} ${(levelIndex % 10) + 1}</button>${mode === 'co' ? '<p style="margin:8px 0 0"><small>The level starts when you are both in.</small></p>' : ''}`;
   REST.forEach((R, r) => {
     const unl = levelIndex >= r * 10,

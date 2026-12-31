@@ -87,14 +87,12 @@ D.tapFloor = function (state, p0) {
       sendAct(state, { a: 'q', o });
       playEffect('tick', { vol: 0.4 });
     };
-  for (let i = 0; i < state.L.length && i < 6; i++) {
-    const [x, y] = layout.line[i];
-    if (near(point, x, y - 8.5, 12, i < 5 ? 5.8 : 10)) {
-      state.drag = { i, x: point.x, y: point.y, was: state.sel === i, moved: false };
-      state.sel = i;
-      playEffect('tick');
-      return;
-    }
+  const group = guestAt(state, layout, point);
+  if (group >= 0) {
+    state.drag = { i: group, x: point.x, y: point.y, was: state.sel === group, moved: false };
+    state.sel = group;
+    playEffect('tick');
+    return;
   }
   for (const r of state.run)
     if (near(point, r.x, r.y - 8, 10, 11)) {

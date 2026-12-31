@@ -248,7 +248,8 @@
   box-shadow: 10px 0 0 #c2337a;
 }
 .cpmenu[data-act='diner-quit'].x-only,
-body:has(.cpmenu.own-way-out) #gnx {
+body:has(.cpmenu.own-way-out) #gnx,
+body:has(.dnshopo) #gnx {
   display: none !important;
 }
 .cpdim {

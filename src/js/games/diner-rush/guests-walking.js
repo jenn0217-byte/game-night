@@ -26,12 +26,17 @@ const startLeaving = (walks, layout, guest, x, y, cross) => {
   path.push([door.x, door.y]);
   walks.leaving.push({ guest, x, y, cross, path, way: 0, alpha: 1 });
 };
+/* the pictures of a group on its chairs, asked for while it still stands in the line */
+const askForSeated = guest => {
+  const { seat } = tyOf(guest);
+  for (let k = 0; k < guest.n; k++) im('dn_s' + seat[(k + (guest.sd || 0)) % seat.length] + (guest.cols[k] || 'p'));
+};
 /* where every guest stands in this frame: compares the line and the tables with the frame before */
 const guestWalks = (state, layout) => {
   const now = performance.now(),
     door = doorOf(layout);
   let walks = walksOf.get(state);
-  if (!walks) walksOf.set(state, (walks = { at: now, line: new Map(), seated: [], leaving: [] }));
+  if (!walks) walksOf.set(state, (walks = { at: now, line: new Map(), seated: [], seating: [], leaving: [] }));
   const dt = state.phase === 'play' ? Math.min(0.1, (now - walks.at) / 1000) : 0;
   walks.at = now;
   const inLine = new Set(state.L.map(guest => guest.id)),
@@ -39,13 +44,20 @@ const guestWalks = (state, layout) => {
   walks.line.forEach((walk, id) => {
     if (inLine.has(id)) return;
     walks.line.delete(id);
-    if (!atTable.has(id)) startLeaving(walks, layout, walk.guest, walk.x, walk.y, walk.guest.p <= 0.1);
+    if (!atTable.has(id)) return startLeaving(walks, layout, walk.guest, walk.x, walk.y, walk.guest.p <= 0.1);
+    const i = state.tab.findIndex(T => T.c && T.c.id === id),
+      from = state._drop && now - state._drop.t < 400 ? state._drop : walk,
+      far = Math.hypot(layout.tab[i][0] - from.x, layout.tab[i][1] - from.y);
+    walks.seating[i] = { id, x: from.x, y: from.y, at: now, lasts: Math.max(260, Math.min(950, far * 7.5)) };
   });
   state.L.slice(0, 6).forEach((guest, i) => {
     const [x, y] = layout.line[i],
       heartX = layout.W * 0.135 + (i % 2 ? 13.8 : -14.4);
     let walk = walks.line.get(guest.id);
-    if (!walk) walks.line.set(guest.id, (walk = { x: door.x, y: door.y, way: 0, heartX }));
+    if (!walk) {
+      walks.line.set(guest.id, (walk = { x: door.x, y: door.y, way: 0, heartX }));
+      askForSeated(guest);
+    }
     walk.guest = guest;
     const far = Math.hypot(x - walk.x, y - walk.y);
     walk.moving = far > 0.2 && dt > 0;
@@ -79,6 +91,44 @@ const guestWalks = (state, layout) => {
   walks.door = Math.max(0, Math.min(1, (walks.door || 0) + dt * (open ? 7 : -4)));
   return walks;
 };
+/* the group that is on its way to this table, or null once they sit */
+const guestSeating = (state, T, i) => {
+  const walks = walksOf.get(state),
+    seating = walks && walks.seating[i];
+  if (!seating) return null;
+  seating.done = (performance.now() - seating.at) / seating.lasts;
+  if (T.c && T.c.id === seating.id && seating.done < 1) return seating;
+  walks.seating[i] = null;
+  return null;
+};
+const drawSeating = (ctx, state, T, seating, x, y, drawTableEmpty) => {
+  const guest = T.c,
+    { done } = seating,
+    size = T.ctr ? state._cs || 1 : state._ts || 1,
+    part = done * done * (3 - 2 * done),
+    stand = tyOf(guest).stand,
+    frame = Math.floor((done * seating.lasts) / 95);
+  const person = k => {
+    const colour = guest.cols[k] || 'p',
+      fromX = seating.x + (k - (guest.n - 1) / 2) * 4.2,
+      toX = x + (T.ctr ? -6 : (k % 2 ? 13 : -13) * size),
+      toY = k > 1 ? y - 9 * size : y,
+      px = fromX + (toX - fromX) * part,
+      py = seating.y + (toY - seating.y) * part - Math.abs(Math.sin(frame / 1.6 + k)) * 0.7;
+    spr(
+      ctx,
+      DNP.mv('dn_w' + stand + colour + ((frame + k) % 4)) || 'dn_t' + stand + colour,
+      px,
+      py,
+      6.6,
+      0,
+      toX < fromX,
+    );
+  };
+  for (let k = 2; k < guest.n; k++) person(k);
+  drawTableEmpty();
+  for (let k = Math.min(1, guest.n - 1); k >= 0; k--) person(k);
+};
 const drawLeaving = (ctx, walk) => {
   const { guest, x, y } = walk,
     stand = tyOf(guest).stand,
@@ -103,6 +153,17 @@ const drawLeaving = (ctx, walk) => {
   }
   if (walk.cross) angryMark(ctx, x + guest.n * 2.1 + 2, y - 19);
   ctx.globalAlpha = 1;
+};
+/* the group of the line under a finger: the one you see there, so a head never picks the group behind it */
+const guestAt = (state, layout, point) => {
+  const walks = walksOf.get(state),
+    line = state.L.slice(0, 6),
+    seen = line.findIndex((guest, i) => {
+      const at = (walks && walks.line.get(guest.id)) || { x: layout.line[i][0], y: layout.line[i][1] };
+      return Math.abs(point.x - at.x) < guest.n * 2 + 4 && point.y > at.y - 18 && point.y < at.y + 2;
+    });
+  if (seen >= 0) return seen;
+  return line.findIndex((guest, i) => near(point, layout.line[i][0], layout.line[i][1] - 8.5, 14, i < 5 ? 5.8 : 10));
 };
 /* patience of a group in the line, five hearts on top of each other */
 const lineHearts = (ctx, x, y, patience, shake) => {

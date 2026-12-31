@@ -205,7 +205,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       }
     },
     buttonHeight = state => Math.max(11.5, 48 / upx(state)),
-    fz = (state, f) => Math.max(f, 10 / upx(state));
+    fz = (state, f) => Math.max(f, 12.5 / upx(state));
   const btns = (state, width) => {
     const endRes = state.endRes,
       cw = Math.min(width - 16, 128),
@@ -452,7 +452,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     ctx.fillText(
       'Served ' + (state.served || 0) + '   ·   Walked out ' + (state.left || 0) + '   ·   Tips ' + tips,
       cx,
-      y0 + 53,
+      y0 + 53.2,
     );
     const need = endSt === 0 ? settings.goal : endSt === 1 ? settings.g2 : endSt === 2 ? settings.expert : null;
     ctx.font = dnF(fz(state, 2.6), 800);
@@ -463,14 +463,17 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
           ? (need - state.score).toLocaleString() + ' more for ' + (endSt ? 'the next star' : 'the first star')
           : 'All three stars!',
         cx,
-        y0 + 58.6,
+        y0 + 59.2,
       );
-    if (elapsed > 700 && (endRes.coins || endRes.perfect)) {
+    const earned = Math.max(0, (endRes.st || 0) - (endRes.ws || 0));
+    if (elapsed > 700 && (earned || endRes.perfect)) {
       const pe = easeB((elapsed - 700) / 300),
         s =
-          (endRes.perfect ? 'NO WALK-OUTS!   ' : '') + '+' + (endRes.coins || 0).toLocaleString() + ' TO YOUR TIP JAR';
+          (endRes.perfect ? 'NO WALK-OUTS!' : '') +
+          (endRes.perfect && earned ? '   ' : '') +
+          (earned ? '+' + earned + (earned > 1 ? ' STARS' : ' STAR') + ' TO SPEND' : '');
       ctx.save();
-      ctx.translate(cx, y0 + 65);
+      ctx.translate(cx, y0 + 66.4);
       ctx.scale(pe, pe);
       ctx.font = dnF(fz(state, 2.8), 900);
       const textWidth = ctx.measureText(s).width + 6,
@@ -672,29 +675,9 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
               ctx.restore();
             }
           : draw0;
-    const w = T.wi,
-      e = w ? (performance.now() - w.t) / 420 : 2;
-    if (e >= 1 || !T.c) {
-      if (w && e >= 1) T.wi = null;
-      return draw(T);
-    }
-    draw(Object.assign({}, T, { c: null, st: 'free' }));
-    const customer = T.c,
-      ty = tyOf(customer),
-      k = easeO(e),
-      px = w.x + (x - w.x) * k,
-      py = w.y + (y + 3.5 - w.y) * k,
-      bob = Math.abs(Math.sin(e * Math.PI * 3)) * 1.2;
-    for (let j = customer.n - 1; j >= 0; j--)
-      spr(
-        ctx,
-        'dn_t' + ty.stand + customer.cols[j],
-        px + (j - (customer.n - 1) / 2) * 4.4 * (1 - k * 0.4),
-        py - bob - (j % 2) * 1.1,
-        6.6,
-        0,
-        j % 2 === 1,
-      );
+    const seating = guestSeating(state, T, i);
+    if (!seating) return draw(T);
+    drawSeating(ctx, state, T, seating, x, y, () => draw(Object.assign({}, T, { c: null, st: 'free' })));
   };
 }
 /* screen shake: shake the game itself when it fills the screen, so the picture never jumps to the side */

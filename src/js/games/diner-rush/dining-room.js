@@ -392,14 +392,6 @@ const planPath = (state, layout, server, tgt) => {
   return (V[0] || chains[0]).map(q => q.slice());
 };
 const seatAt = (state, i, x, y, pick) => {
-  {
-    const layout = D.lay(state),
-      dg =
-        state._drop && performance.now() - state._drop.t < 400
-          ? [state._drop.x, state._drop.y]
-          : layout.line[Math.max(0, Math.min(state.sel, 5))] || [x, y];
-    state.tab[i].wi = { x: dg[0], y: dg[1], t: performance.now() };
-  }
   const T = state.tab[i],
     customer = state.L.splice(state.sel, 1)[0],
     ty = tyOf(customer);
@@ -847,39 +839,6 @@ const SEAT = [
 ];
 const tableAt = (ctx, state, T, i, x, y, t) => {
   const customer = T.c;
-  // walk in to the table
-  if (customer && !T.ctr) {
-    if (T._wid !== customer.id) {
-      T._wid = customer.id;
-      T._wt = state.t > 1 && T.st === 'menu' ? performance.now() : 0;
-    }
-    const walkIn = T._wt ? (performance.now() - T._wt) / 700 : 1;
-    if (walkIn < 1) {
-      const ty = tyOf(customer),
-        fr = Math.floor(performance.now() / 110) % 4,
-        ks = [];
-      for (let k = 0; k < customer.n; k++) {
-        const kk = DNP.mv('dn_w' + ty.stand + (customer.cols[k] || 'p') + fr);
-        if (!kk) {
-          ks.length = 0;
-          break;
-        }
-        ks.push(kk);
-      }
-      if (ks.length) {
-        drawTable(ctx, state, Object.assign({}, T, { c: null, st: 'free' }), i, x, y, t);
-        ks.forEach((kk, k) => {
-          const sx = SEAT[k][0],
-            tx = x + sx * (k > 1 ? 2.4 : 2.8) + (sx > 0 ? 6 : -6),
-            ty2 = k > 1 ? y - 9 : y,
-            fx = x - 34 - k * 4.4,
-            e = walkIn * walkIn * (3 - 2 * walkIn);
-          spr(ctx, kk, fx + (tx - fx) * e, ty2 - Math.abs(Math.sin(walkIn * Math.PI * 3)) * 0.6, 6.6, 0, false);
-        });
-        return;
-      }
-    }
-  }
   if (
     !T.ctr &&
     state.t > 3 &&
