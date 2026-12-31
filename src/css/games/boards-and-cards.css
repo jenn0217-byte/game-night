@@ -896,13 +896,13 @@
   height: 44px !important;
   font-family: 'Fredoka', 'Arial Black', system-ui, sans-serif !important;
 }
-.bgball.new {
-  animation: bgroll 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+/* the two new balls push the earlier ones along */
+.bgrail.rolls .bgball {
+  animation: bingo-ball-along 0.45s cubic-bezier(0.25, 0.9, 0.3, 1) both;
   animation-delay: var(--gone, 0ms);
 }
-/* the two new balls push the earlier ones along */
-.bgrail:has(.new) .bgball:not(.new) {
-  animation: bingo-ball-along 0.45s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+.bgrail.rolls .bgball.new {
+  animation: bgroll 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both;
   animation-delay: var(--gone, 0ms);
 }
 @keyframes bingo-ball-along {

@@ -1243,3 +1243,39 @@
     }
   }
 }
+/* The board fills the height, and what belongs together stands together */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  html.ingame #view > .c4scene.norow {
+    padding-bottom: 0 !important;
+  }
+  /* Go Fish: a wide pond with every card in it */
+  #view > .fsc > .fpond {
+    align-self: center;
+    width: min(300px, 40vw);
+    &::before {
+      background-size: 100% 100%;
+    }
+    & > .fback {
+      width: 36px;
+      height: 50px;
+    }
+    & > .fmsg {
+      width: min(640px, 80vw);
+    }
+  }
+  /* Bingo: only whole balls beside the card, the newest first */
+  #view > .bgsc .bgrail {
+    justify-content: center;
+    &::before {
+      display: none;
+    }
+    & > .bgball:nth-child(n + 4) {
+      display: none;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 780px) and (pointer: coarse) {
+  #view > .bgsc .bgrail > .bgball:nth-child(n + 2) {
+    display: none;
+  }
+}

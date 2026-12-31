@@ -156,7 +156,7 @@ G.bingo = {
     return `${head('Bingo')}<div class="tsc bgsc">
       <div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, `<span class="bgnear${needMe <= 1 ? ' hot' : ''}">${near(needMe)}</span>`)}<div class="tmid">${cap}<small class="tnote">${BINGO_PATTERNS[game.pat].n} · ${balls.length} of 75 called</small></div>
         <div class="tav ${opp}${game.status === 'active' && game.turn === opp ? ' on' : ''}"><span class="tring"><b>${ava(opp)}</b></span><span class="tnm">${nameHtml(opp)}</span><span class="bgmini" aria-label="${esc(nameOf(opp))}'s card">${mini}</span><span class="bgnear${needOpponent <= 1 ? ' hot' : ''}">${near(needOpponent)}</span></div></div>
-      <div class="bgrail" style="--gone:-${Math.min(rolledFor, 700)}ms">${last || '<span class="bgempty">No balls yet</span>'}</div>
+      <div class="bgrail${rolledFor < 700 ? ' rolls' : ''}" style="--gone:-${Math.min(rolledFor, 700)}ms">${last || '<span class="bgempty">No balls yet</span>'}</div>
       <div class="bgcard"><div class="bghd">${head5}</div><div class="bggrid">${sq}</div></div>${ctl}</div>`;
   },
   after(game) {

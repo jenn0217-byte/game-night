@@ -213,7 +213,7 @@ html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc
 }
 @keyframes tbnod {
   50% {
-    transform: scale(1.1) rotate(5deg);
+    transform: translateY(4px) scale(1.08) rotate(5deg);
   }
 }
 html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tnm, .dav em) {
