@@ -320,6 +320,11 @@
   background: #8e63d2;
   box-shadow: 0 5px 0 #6a44ad;
 }
+.ipanel .ibtn.quiet {
+  background: #ece2f8;
+  color: #6a4a9a;
+  box-shadow: 0 5px 0 #cbb8e4;
+}
 .ipanel .ibtn:disabled {
   background: #cfc4d8;
   box-shadow: 0 5px 0 #a99cb4;
@@ -348,6 +353,21 @@
   box-shadow: 0 0 0 2px #eadcf5 inset;
   padding: 10px 12px;
   margin-bottom: 8px;
+}
+.ipanel .irow.next {
+  box-shadow: 0 0 0 3px #e7478f inset;
+}
+.ipanel .irow .inext,
+.ipanel .irow .idone {
+  flex: none;
+  border-radius: 12px;
+  padding: 5px 12px;
+  background: #e7478f;
+  color: #fff;
+  font: 400 16px Lilita;
+}
+.ipanel .irow .idone {
+  background: #2a9a72;
 }
 .ipanel .irow .iv {
   width: 52px;
