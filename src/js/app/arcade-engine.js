@@ -341,11 +341,13 @@ function arcMount(game) {
             result = (game && game.res) || {},
             ro = result[opponent],
             ho = card.hud ? card.hud(state) : '',
+            // long numbers are drawn smaller, five digits only when both players have them
+            long = (score, beside) => score > 99999 || (score > 9999 && beside && beside.score > 9999),
             cl = p => `var(--${p}c,${p === 'p1' ? '#FF2D87' : '#7C5CE0'})`;
           const h =
-            `<div class="score-panel-card on" style="--c:${cl(me)}"><div class="score-panel-face">${ava(me)}</div><div class="score-panel-text"><b>You</b><small>${esc((ho || (ARS.counts ? 'Playing' : 'Practice')).replace(/(\d) of (\d)/, '$1/$2'))}</small></div><div class="score-panel-score${state.score > 99999 ? ' sx' : ''}">${state.score.toLocaleString()}</div></div>` +
+            `<div class="score-panel-card on" style="--c:${cl(me)}"><div class="score-panel-face">${ava(me)}</div><div class="score-panel-text"><b>You</b><small>${esc((ho || (ARS.counts ? 'Playing' : 'Practice')).replace(/(\d) of (\d)/, '$1/$2'))}</small></div><div class="score-panel-score${long(state.score, ro) ? ' sx' : ''}">${state.score.toLocaleString()}</div></div>` +
             (game && opponent && ARS.counts
-              ? `<div class="score-panel-card r" style="--c:${cl(opponent)}"><div class="score-panel-face">${ava(opponent)}</div><div class="score-panel-text"><b>${esc(String(nameOf(opponent)).replace(/^Bot\s+(?=\S)/, ''))}</b><small>${ro ? 'Beat ' + ro.score.toLocaleString() : /^Bot\s/.test(nameOf(opponent)) ? 'Bot' : 'Not yet'}</small></div><div class="score-panel-score${ro && ro.score > 99999 ? ' sx' : ''}">${ro ? ro.score.toLocaleString() : '–'}</div></div>`
+              ? `<div class="score-panel-card r" style="--c:${cl(opponent)}"><div class="score-panel-face">${ava(opponent)}</div><div class="score-panel-text"><b>${esc(String(nameOf(opponent)).replace(/^Bot\s+(?=\S)/, ''))}</b><small>${ro ? 'Beat ' + ro.score.toLocaleString() : /^Bot\s/.test(nameOf(opponent)) ? 'Bot' : 'Not yet'}</small></div><div class="score-panel-score${ro && long(ro.score, state) ? ' sx' : ''}">${ro ? ro.score.toLocaleString() : '–'}</div></div>`
               : '');
           if (hud.drawnHtml !== h) {
             hud.drawnHtml = h;

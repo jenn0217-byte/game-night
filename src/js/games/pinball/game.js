@@ -139,7 +139,7 @@ arcDefine('pinball', {
       dir = side === 'L' ? 1 : -1;
     return [px, py, px + Math.cos(ang) * len * dir, py + Math.sin(ang) * len];
   };
-  pinball.hud = state => `ball ${Math.min(3, state.ballN)} of 3${state.mult > 1 ? ' · points x' + state.mult : ''}`;
+  pinball.hud = state => `ball ${Math.min(3, state.ballN)} of 3`;
   const say = (state, txt, sub, col) => {
     state.msg = { txt, sub: sub || '', t: state.t, col: col || '#FFD400' };
   };

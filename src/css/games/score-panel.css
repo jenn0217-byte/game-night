@@ -80,6 +80,12 @@
 #archud.score-panel-phone .score-panel-text b {
   font-size: 13px;
 }
+/* games with the round X alone: the scores begin right beside it */
+@media (orientation: portrait) {
+  html:not(.arcparty) .one-way-out > #archud.score-panel-phone {
+    left: calc(62px + env(safe-area-inset-left, 0px));
+  }
+}
 @media (max-width: 480px) {
   #archud.score-panel-phone .score-panel-card:has(.sx) .score-panel-face {
     display: none;
@@ -93,6 +99,11 @@
   #archud.score-panel-phone .score-panel-card.on:has(+ .r),
   #archud.score-panel-phone .score-panel-card.on + .r {
     flex: 1 1 auto;
+  }
+  /* the other player's name stays whole; your own small line gives way first */
+  #archud.score-panel-phone .score-panel-card.on + .r {
+    flex-shrink: 0;
+    max-width: 52%;
   }
   #archud.score-panel-phone .score-panel-card.r .score-panel-score {
     min-width: 22px;
