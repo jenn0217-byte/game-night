@@ -134,6 +134,15 @@ function ginThrown(game, top) {
     gone = Date.now() - ginPile.since;
   return by && gone < GIN_FLIGHT_MS ? { name: by === me ? 'from-me' : 'from-them', gone } : null;
 }
+/* the other player's new card goes from the deck or the pile to their hand, once */
+let ginTheirDraw = null;
+function ginTheirNewCard(game, count) {
+  const key = [game.hn, game.stock.length, game.disc.length, count].join(' ');
+  if (!ginTheirDraw || ginTheirDraw.id !== game.id) ginTheirDraw = { id: game.id, key, since: 0 };
+  else if (ginTheirDraw.key !== key) ginTheirDraw = { id: game.id, key, since: Date.now() };
+  const gone = Date.now() - ginTheirDraw.since;
+  return count === 11 && gone < GIN_FLIGHT_MS ? { name: game.took ? 'from-pile' : 'from-deck', gone } : null;
+}
 function ginSorted(mine) {
   const b = ginBest(mine);
   return { b, cards: [...b.melds.flatMap(meld => meld.slice().sort((x, y) => cardRank(x) - cardRank(y))), ...b.dead] };
@@ -167,7 +176,11 @@ G.gin = {
             `<button class="grc${inMeld.has(card) ? ' m m' + (mi[card] % 4) : ''}${card === sel ? ' sel' : ''}${card === fresh ? (freshGone < GIN_FLIGHT_MS ? ' new drawn' : ' new') : ''}" style="${card === fresh ? `--gone:-${freshGone}ms;` : ''}--c:${(k => (i < k ? i - (k - 1) / 2 : i - k - (count - k - 1) / 2))(Math.ceil(count / 2))};--n:${Math.ceil(count / 2)};--r:${i < Math.ceil(count / 2) ? 0 : 1}" ${can && game.ph === 'discard' ? `data-act="gin-pick" data-c="${card}"` : 'disabled'} aria-label="${card}">${fishCardSvg(card)}</button>`,
         )
         .join('');
-    const back = k => `<span class="grbk" style="--c:${k - (theirs.length - 1) / 2}"></span>`;
+    const theirNew = ginTheirNewCard(game, theirs.length);
+    const back = k => {
+      const flies = theirNew && k === theirs.length - 1;
+      return `<span class="grbk${flies ? ' flies ' + theirNew.name : ''}" style="--c:${k - (theirs.length - 1) / 2}${flies ? `;--gone:-${theirNew.gone}ms` : ''}"></span>`;
+    };
     let cap,
       note = '';
     const result = game.res;
