@@ -281,9 +281,28 @@ if (P) {
         ctx.strokeStyle = next ? '#FF7DB0' : 'rgba(255,255,255,.55)';
         ctx.lineWidth = next ? 1.1 : 0.45;
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,.2)';
+        ctx.fillStyle = 'rgba(255,255,255,.34)';
         ctx.beginPath();
         ctx.roundRect(x + 1.5, y + 1.2, w - 3, 2.2, 1.1);
+        ctx.fill();
+        if (bad) return;
+        // polished like a grand piano: a slanted shine, and the stage lights along the lower edge
+        const shine = ctx.createLinearGradient(x, y, x + w, y + h * 0.5);
+        shine.addColorStop(0, 'rgba(255,255,255,.24)');
+        shine.addColorStop(1, 'rgba(255,255,255,.03)');
+        ctx.fillStyle = shine;
+        ctx.beginPath();
+        ctx.moveTo(x + 1.5, y + 4.4);
+        ctx.lineTo(x + w * 0.62, y + 4.4);
+        ctx.lineTo(x + w * 0.3, y + h - 3);
+        ctx.lineTo(x + 1.5, y + h - 3);
+        ctx.fill();
+        const glow = ctx.createLinearGradient(0, y + h - 11, 0, y + h);
+        glow.addColorStop(0, 'rgba(255,125,176,0)');
+        glow.addColorStop(1, 'rgba(255,125,176,.5)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.roundRect(x + 0.5, y + h - 11, w - 1, 10.6, [0, 0, 2.6, 2.6]);
         ctx.fill();
       };
       for (let i = Math.max(0, state.next - 6); i < state.next + 8; i++) {
