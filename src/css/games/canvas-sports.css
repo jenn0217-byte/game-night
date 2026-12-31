@@ -235,6 +235,19 @@
   transform: scale(0.92);
 }
 /* Diner Rush: a pause button that looks like the X, and only one of the two at a time */
+/* Hoops and Cup Pong: the menu button looks like the X above it and stands right under it */
+.cpstage > .cpmenu:is([data-act='hoops-menu'], [data-act='cup-menu'], [data-act='bowl-menu']) {
+  left: calc(10px + env(safe-area-inset-left, 0px)) !important;
+  background: #fff;
+  border: 2px solid #f2559a;
+  box-shadow: 0 3px 10px rgba(120, 40, 90, 0.22);
+}
+.cpstage > .cpmenu:is([data-act='hoops-menu'], [data-act='cup-menu'], [data-act='bowl-menu']) i {
+  background: #c9377c;
+  box-shadow:
+    0 -5.4px 0 #c9377c,
+    0 5.4px 0 #c9377c;
+}
 .cpmenu[data-act='diner-quit'] {
   background: #fff;
   border: 2.5px solid #f2559a;
