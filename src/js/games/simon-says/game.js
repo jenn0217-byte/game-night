@@ -60,6 +60,7 @@ G.simon = {
     showRematchToast(game);
     const element = document.querySelector('#view .smsc');
     if (!element) return;
+    this.showGlow(); // the page was drawn again under a lit pad
     const viewport = window.visualViewport,
       vh = viewport ? viewport.height : innerHeight,
       top = element.getBoundingClientRect().top,
@@ -73,12 +74,20 @@ G.simon = {
       b.style.width = b.style.height = k + 'px';
     }
   },
+  glow: null, // the lit pad: { k }
+  showGlow() {
+    for (const pad of document.querySelectorAll('#view .smp'))
+      pad.classList.toggle('lit', !!this.glow && pad.classList.contains('smp' + this.glow.k));
+  },
   lightPad(k, ms) {
-    const element = document.querySelector(`#view .smp${k}`);
     playEffect('note', { pitch: SIMON_PITCHES[k], vol: 0.8 });
-    if (!element) return;
-    element.classList.add('lit');
-    setTimeout(() => element.classList.remove('lit'), ms || 280);
+    const glow = (this.glow = { k });
+    this.showGlow();
+    setTimeout(() => {
+      if (this.glow !== glow) return;
+      this.glow = null;
+      this.showGlow();
+    }, ms || 280);
   },
   async act(a, element, game) {
     if (a === 'simon-start') return this.start();
@@ -145,6 +154,29 @@ G.simon = {
     render();
   },
 };
+
+/* A pad answers the moment a finger lands on it, not when it lifts; the click that follows is dropped. */
+(() => {
+  let pressed = -1000;
+  const padOf = event => event.target.closest && event.target.closest('#view [data-act="simon-pad"]');
+  document.addEventListener('pointerdown', event => {
+    const pad = event.button ? null : padOf(event),
+      game = pad && cur();
+    if (!game || game.type !== 'simon') return;
+    pressed = event.timeStamp;
+    G.simon.act('simon-pad', pad, game);
+  });
+  document.addEventListener(
+    'click',
+    event => {
+      // a click made by a keyboard or a reader has detail 0 and still counts
+      if (!event.detail || event.timeStamp - pressed > 1500 || !event.target.closest?.('#view .smb')) return;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    true,
+  );
+})();
 
 RULES['simon'] = [
   "Don't slip",
