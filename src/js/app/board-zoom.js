@@ -36,6 +36,7 @@ function boardZoom(game) {
   const z = boardZoomOf(game.id);
   const apply = () => {
     element.style.transformOrigin = '50% 50%';
+    box.closest('.gp')?.classList.toggle('board-zoomed', z.s > 1);
     element.style.transform = z.s > 1 ? `translate(${z.x}px,${z.y}px) scale(${z.s})` : '';
     btns.querySelector('.fit').hidden = z.s <= 1;
     if (btns.children[1]) btns.children[1].hidden = z.s <= 1;

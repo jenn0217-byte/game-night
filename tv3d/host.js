@@ -1832,7 +1832,8 @@
        the whole picture fits there */
     const nearPad = Math.round(h * (document.body.dataset.wait || document.body.dataset.idle ? 0.22 : C.pad || 0.34)),
       nearOk = C.focus && !land && !(C.wide && w / C.focus[2] > ((h - nearPad) / C.focus[3]) * 1.15),
-      near = nearOk && !['setup', 'over'].includes(document.body.dataset.ph);
+      near = nearOk && !['setup', 'over'].includes(document.body.dataset.ph),
+      boardOnly = land && C.boardOnly && !['setup', 'over'].includes(document.body.dataset.ph);
     let sc,
       W,
       H,
@@ -1860,6 +1861,11 @@
       sc = C.tall ? h / 1080 : Math.min((w - pw) / 1920, h / 1080);
       W = C.tall ? Math.round((w - pw) / sc) : 1920;
       H = 1080;
+      /* the board alone, as high as the phone: the list beside it says what the pad says */
+      if (boardOnly) {
+        sc = Math.min((w - pw) / C.focus[2], h / 1080);
+        left = Math.round((w - pw - C.focus[2] * sc) / 2);
+      }
       top = Math.round((h - 1080 * sc) / 2);
     } else if (SLIM) {
       sc = w / 1920;
@@ -1948,7 +1954,7 @@
     tvEl.style.height = H + 'px';
     tvEl.style.transform = `translate(0,0)${rot} scale(${sc})`;
     /* Sled Race on a short phone: nothing of the other half beside yours */
-    tvEl.style.clipPath = near && C.snug ? `inset(0 ${1920 - C.focus[0] - C.focus[2]}px 0 ${C.focus[0]}px)` : '';
+    tvEl.style.clipPath = (near && C.snug) || boardOnly ? `inset(0 ${1920 - C.focus[0] - C.focus[2]}px 0 ${C.focus[0]}px)` : '';
   }
   /* on a tall phone, a wide TV picture can be tapped to see it sideways, full size; tap again to go back */
   document.getElementById('tvwrap').addEventListener('click', e => {

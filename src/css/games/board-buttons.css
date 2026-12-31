@@ -61,3 +61,9 @@ html body #view .gp:is(.gp-cdl, .gp-sl) .gp-av small {
 html body .kart-set ~ .btn {
   background: #c93a80;
 }
+/* Held sideways and closer up: the board takes the place of the picture beside it */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gp-sl.board-zoomed .gp-av:last-child {
+    display: none;
+  }
+}

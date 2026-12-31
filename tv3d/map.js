@@ -133,7 +133,7 @@ window.TV3D_CFG = {
   mystery: { wide: 1, n: 4, fbox: { sel: '.mymap', max: 0.36 } },
   tvlife: { wide: 1, crop: 1, pad: 0.45, minw: 900 },
   tvcandy: {},
-  tvsorry: { wide: 1, focus: [0, 0, 1140, 1080] },
+  tvsorry: { wide: 1, focus: [0, 0, 1140, 1080], boardOnly: 1 },
   tvc4: { wide: 1, once: { tv: '.c4', map: [['.c4c > *', '.c4']] }, words: [[' on your phone', '']] },
   tvttt: { wide: 1, slim: ['play', 'won'], words: [[' on your phone', '']] },
   tvuttt: { wide: 1, slim: ['play', 'won'], words: [[' on your phone', '']] },
