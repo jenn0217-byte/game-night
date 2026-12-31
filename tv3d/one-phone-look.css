@@ -3744,9 +3744,10 @@ html.ph.ph body .btn.pink.pink.pink:not(:disabled) {
   background: #c93a80 !important;
   color: #fff !important;
 }
-/* What is chosen is pink (how many pawns in Sorry!), and so is Ask in Guess Who */
+/* What is chosen is pink (how many pawns in Sorry!), and so are Ask in Guess Who and Clue's main button */
 html.ph.ph body .sxseg button.on.on,
-html.ph.ph body .gwsh .btn.gwaskb.gwaskb {
+html.ph.ph body .gwsh .btn.gwaskb.gwaskb,
+html.ph.ph body .cqph.cqph .cqbtn:not(.alt, .red, [disabled], [data-a='cq-accuse']) {
   border-color: #c93a80 !important;
   background: #c93a80 !important;
   color: #fff !important;
