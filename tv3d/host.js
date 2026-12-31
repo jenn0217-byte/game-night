@@ -1579,7 +1579,7 @@
             .sort((a, b) => sc[b] - sc[a])
             .map(
               x =>
-                `<span class="${x === ME ? 'me' : ''}"><i style="background:${L.pcol[x] || '#ccc'}"></i>${L.esc(names[x] || x)}<b>${sc[x]}</b></span>`,
+                `<span class="${x === ME ? 'me' : ''}"><i style="background:${L.pcol[x] || '#ccc'}"></i>${L.esc(names[x] || x)}<b>${KEY === 'tvlife' ? (sc[x] < 0 ? '−$' : '$') + Math.abs(sc[x]).toLocaleString('en-US') : sc[x]}</b></span>`,
             )
             .join('')}</div>`
         : '';
