@@ -29,6 +29,8 @@
     return !!t && (t === element || element.contains(t));
   };
   const islandPanel = () => document.querySelector('#gisl iframe')?.contentDocument?.querySelector('.ipanel');
+  /* the dark ground behind a panel of the game: a tap on it closes the panel */
+  const OWN_PANELS = '#view :is(.wi-dim, .cpdim, .sb-dim, .cdl-fd)[data-act]';
   function need() {
     if (document.querySelector('.bottom-sheet, #gnxs')) return false;
     if (document.getElementById('tv3d')) return false;
@@ -38,6 +40,7 @@
     if (!inGame()) return false;
     if (ui.modal) return false; // a sheet is open: it has its own close
     if (document.querySelector('body > .chres')) return false; // so has the win or loss card
+    for (const panel of document.querySelectorAll(OWN_PANELS)) if (panel.offsetHeight) return false; // and the game's own panels
     for (const b of document.querySelectorAll('[data-act=home]')) if (seen(b)) return false;
     return true;
   }

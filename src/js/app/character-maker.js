@@ -2030,6 +2030,21 @@ addStyles(`
   padding: 0 8px;
   white-space: nowrap;
 }
+@media (max-width: 430px) {
+  #chx.m3 .maker-sub {
+    gap: 0;
+  }
+  #chx.m3 .maker-subt {
+    flex: 1 0 auto;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 374px) {
+  #chx.m3 .maker-subt {
+    padding: 0 3px;
+    font-size: 12px;
+  }
+}
 #chx.m3 .maker-subt.on {
   background: #fff;
   color: #c2337a;

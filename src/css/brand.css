@@ -189,7 +189,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
     .sb-pill,
     .fpill
   ):is(.go, .mine, .me) {
-  background: var(--coins-pink) !important;
+  background: var(--turn-sign, var(--coins-pink)) !important;
   color: #fff !important;
   box-shadow: 0 4px 14px rgba(242, 85, 154, 0.35) !important;
 }

@@ -108,7 +108,8 @@
     (
       'brand fonts dark-mode home home-grid home-sections home-and-shop game-tiles game-bar character-maker home-menu-and-results ' +
       'start-sheet captions kart-wheel console-home menus shop-wear ' +
-      'settings sent-games menu-motion dark-colours home-small-icons'
+      'settings sent-games menu-motion dark-colours home-small-icons ' +
+      'result-card result-people results-sideways end-buttons side-panels steps way-out'
     )
       .split(' ')
       .map(name => name + '.css'),

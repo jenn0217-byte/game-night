@@ -1179,8 +1179,10 @@ html body #view .t3.edit {
     align-self: stretch;
   }
 }
-/* the skill number is white on its coloured bar, in dark mode too */
-html.dark body #view .gss-tiles .gss-t .gss-n.gss-n {
+/* the skill number and "play 2 more" are white on their coloured bar, in dark mode too */
+html.dark body #view .gss-tiles .gss-t .gss-n.gss-n,
+html.dark body #view .gss-tiles .gss-t .gss-nn.gss-nn,
+html.dark body #view .gss-tiles .gss-t .gss-nn.gss-nn .gss-lg {
   color: #fff !important;
 }
 /* start sheet: four or more people stand side by side, so playing on this phone stays in reach */

@@ -60,6 +60,37 @@ html.gnbig body.ingame #modal {
   -webkit-text-size-adjust: 114%;
   text-size-adjust: 114%;
 }
+/* what stands over the page (shop, trophy room, character maker, results, name menu, messages, the bar below) too */
+html.gnbig :is(.gnw-ov, .trs-room, .chres, .tabbar, #chx, #toast),
+html.gnbig .gnmenu {
+  -webkit-text-size-adjust: 114%;
+  text-size-adjust: 114%;
+}
+@media (max-width: 460px) {
+  html.gnbig #chx :is(.chtab, .maker-subt) {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+html.gnbig .trs-tab {
+  white-space: nowrap;
+}
+html.gnbig .trs-seg button {
+  padding-inline: 0;
+  font-size: min(14px, 3.8vw);
+  white-space: nowrap;
+}
+html.gnbig .trs-worn ~ p {
+  font-size: 0.8em;
+}
+@media (max-width: 350px) {
+  html.gnbig .trs-worn ~ p {
+    display: none;
+  }
+  html.gnbig .trs-room .trs-hd h2 {
+    font-size: 20px;
+  }
+}
 /* Firefox can't do that: there the measure that most words are written in grows */
 @supports (-moz-appearance: none) {
   html.gnbig:has(body.ingame) {

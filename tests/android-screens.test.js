@@ -410,3 +410,54 @@ test('on a tablet the table of a game reaches both sides, without a strip down t
     await page.context().close();
   }
 });
+
+test('text size Larger: shop, Trophy Room and character maker grow too, and their tabs stay whole', async () => {
+  const page = await apps[0].open({ viewport: SMALL });
+  const height = part => page.evaluate(s => document.querySelector(s).getBoundingClientRect().height, part);
+  const small = await height('.tabb span');
+  await page.evaluate(() => document.documentElement.classList.add('gnbig'));
+  assert.ok((await height('.tabb span')) > small, 'the words on the bar below grow');
+  await page.evaluate(() => window.TrophyRoom.room('ach'));
+  await page.waitForSelector('.trs-seg button.on');
+  const wide = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.trs-seg button, .maker-subt')]
+        .filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1)
+        .map(b => b.textContent),
+    );
+  assert.deepEqual(await wide(), []);
+  await page.evaluate(() => document.querySelector('.trs-x').click());
+  await page.evaluate(() => document.querySelector('[data-act=tab][data-t=people]').click());
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelector('.pphead [data-act=chars]').click());
+  await page.waitForSelector('#chx [data-maker-g=face]');
+  await page.evaluate(() => document.querySelector('#chx [data-maker-g=face]').click());
+  await page.waitForSelector('.maker-subt');
+  assert.deepEqual(await wide(), []);
+  await page.context().close();
+});
+
+test('no round X over a panel the game opened itself', async () => {
+  const page = await apps[0].open({ viewport: SHORT });
+  await page.evaluate(() => window.BotGames.start('life', 'easy'));
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelector('#modal [data-act="life-start"]')?.click());
+  await page.waitForFunction(() => window.LaviNav.at().screen === 'game');
+  await page.waitForTimeout(1500);
+  const shown = panel =>
+    page.evaluate(async panel => {
+      document.querySelectorAll('#view .test-panel').forEach(e => e.remove());
+      if (panel) {
+        const ground = document.createElement('button');
+        ground.className = 'wi-dim test-panel';
+        ground.dataset.act = 'life-tiles-x';
+        document.querySelector('#view').append(ground);
+      }
+      document.querySelectorAll('#view [data-act=home]').forEach(e => (e.style.visibility = 'hidden'));
+      await new Promise(done => setTimeout(done, 1000));
+      return !document.getElementById('gnx').hidden;
+    }, panel);
+  assert.equal(await shown(false), true, 'without a panel the X shows');
+  assert.equal(await shown(true), false, 'with a panel it is gone');
+  await page.context().close();
+});

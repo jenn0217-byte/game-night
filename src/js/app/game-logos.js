@@ -173,13 +173,18 @@
     missing.clear();
     pass();
   });
+  /* a game's name sign in the color picked in Settings; raise the number when the signs change */
+  window.signPicture = k => {
+    const color = window.LaviColors?.cur || 'pink';
+    return `gl/${color === 'pink' ? '' : color + '/'}${k}.svg?v=5`;
+  };
   function pass() {
     for (const element of document.querySelectorAll(
       '.sheet h2:not(.sign-phone), #modal h2:not(.sign-phone), .bothsh h3:not(.sign-phone), .bar.gbar>h1:not(.sign-phone)',
     )) {
       const k = key(element.textContent);
       if (!k || missing.has(k)) continue;
-      const address = 'gl/' + k + '.svg?v=5';
+      const address = signPicture(k);
       askFor(k, address);
       element.style.setProperty('--sign-picture', `url(${address})`);
       element.classList.add('sign-phone');

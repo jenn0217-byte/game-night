@@ -227,6 +227,9 @@ html.dark :is(.gnshoprow small, .gnshc) {
 html.dark :is(.gnw-ah small, .gnw-sub2) {
   color: var(--muted) !important;
 }
+html[data-ltheme='green'] {
+  --turn-sign: #1f8a4c; /* white words need a darker green than the bright one */
+}
 html[data-ltheme='green']:not(.dark) :is(.gss-me, .gnfirst) {
   background: linear-gradient(160deg, #1f8a55 0, #17774a 100%) !important;
   box-shadow: 0 5px 0 #0f5a37 !important;

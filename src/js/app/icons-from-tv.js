@@ -21,7 +21,7 @@
   };
   window.arcadeBest = (k, n) => {
     const e = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-    return `<img class="arcadeBest" src="gl/${TV[k] || k}.svg" alt="${e(n)}" onerror="const h=document.createElement('h3');h.textContent=this.alt;this.replaceWith(h)">`;
+    return `<img class="arcadeBest" src="${signPicture(TV[k] || k)}" alt="${e(n)}" onerror="const h=document.createElement('h3');h.textContent=this.alt;this.replaceWith(h)">`;
   };
   window.arcadeFirst = opponent => {
     try {
