@@ -161,7 +161,9 @@ function lifePlatesCatchUp(game) {
   const step = now => {
     const done = Math.min(1, Math.max(0, now - from) / 800);
     amounts.forEach(({ element, a, b }) => {
-      element.textContent = lifeMoney(done < 1 ? Math.round(a + (b - a) * (1 - Math.pow(1 - done, 3))) : b);
+      const shown = done < 1 ? Math.round(a + (b - a) * (1 - Math.pow(1 - done, 3))) : b;
+      element.textContent = lifeMoney(shown);
+      element.classList.toggle('owes', shown < 0);
     });
     if (done < 1 && top.isConnected) requestAnimationFrame(step);
   };
@@ -172,7 +174,8 @@ function lifePlate(game, p, lab) {
   const player = lifeShown(game)[p],
     on =
       game.status === 'active' && (window.LifeMover.u > performance.now() ? window.LifeMover.p === p : game.turn === p),
-    count = (player.tiles || []).length;
+    count = (player.tiles || []).length,
+    money = game.status === 'done' && EndMoments['c' + game.id] ? lifeNet(player) : player.cash;
   const job = player.career
     ? LIFE_SHORT[player.career[0]] || player.career[0]
     : player.path === 'college'
@@ -186,7 +189,7 @@ function lifePlate(game, p, lab) {
     player.loans ? `<i class="ln">IOU $${player.loans}K</i>` : '',
     player.retired ? '<i>🏖️</i>' : '',
   ].join('');
-  return `<div class="lpp ${p}${on ? ' on' : ''}">${p === me && game.status === 'active' ? `<button class="lpp-car mine" data-act="life-garage" aria-label="Change your van">${lifeCarSvg(p, player, lifeLook(game, p))}<i>🎨</i></button>` : `<span class="lpp-car">${lifeCarSvg(p, player, lifeLook(game, p))}</span>`}<button class="lpp-t" data-act="life-tiles" data-p="${p}" aria-label="See ${lab === 'You' ? 'your' : esc(lab) + '’s'} Life tiles"><b>${lab}${job ? `<span class="lpjb"> · ${esc(job)}</span>` : ''}</b><em>${lifeMoney(game.status === 'done' && EndMoments['c' + game.id] ? lifeNet(player) : player.cash)}</em><small>${chips || (player.path ? '' : '<s>Not started</s>')}</small></button></div>`;
+  return `<div class="lpp ${p}${on ? ' on' : ''}">${p === me && game.status === 'active' ? `<button class="lpp-car mine" data-act="life-garage" aria-label="Change your van">${lifeCarSvg(p, player, lifeLook(game, p))}<i>🎨</i></button>` : `<span class="lpp-car">${lifeCarSvg(p, player, lifeLook(game, p))}</span>`}<button class="lpp-t" data-act="life-tiles" data-p="${p}" aria-label="See ${lab === 'You' ? 'your' : esc(lab) + '’s'} Life tiles"><b>${lab}${job ? `<span class="lpjb"> · ${esc(job)}</span>` : ''}</b><em${money < 0 ? ' class="owes"' : ''}>${lifeMoney(money)}</em><small>${chips || (player.path ? '' : '<s>Not started</s>')}</small></button></div>`;
 }
 /* a dealt card (career, house, path choice) */
 const lifeCard = (k, i, ico, name, lines, flip, act, val) =>

@@ -235,8 +235,8 @@
   transform-box: view-box;
 }
 .gp-life .gp-c.l.on {
-  background: #ffd60a;
-  color: #111;
+  background: #c9377f;
+  color: #fff;
 }
 .gp-life .gp-btn.lpauto {
   min-width: 0;
@@ -1196,4 +1196,47 @@ button.lpp-t {
 }
 .gp-life:has(.lpev) .lp-pill {
   opacity: 0;
+}
+/* Life tiles while nobody may see their value: two side by side, and Done always in view */
+.lptn.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+}
+.gp-life ~ .gp-sheet.lptiles,
+.gp-sheet.lptiles {
+  flex-flow: column nowrap !important;
+  max-height: 88vh !important;
+  overflow-y: auto;
+}
+.lptiles > * {
+  flex: none;
+}
+@media (max-height: 480px) {
+  .lptn.two {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .lptiles .lptn-sum {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+  }
+}
+.lptiles > .btn {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  flex: none;
+}
+.gp-life .lpp .lpp-t em.owes {
+  color: #d92b2b !important;
+}
+.gp-life .lpp:not(.on) .lpp-t em.owes {
+  color: #ff9a9a !important;
+}
+@media (max-width: 370px) {
+  .lpshopb {
+    left: 58px;
+    width: 54px;
+  }
 }
