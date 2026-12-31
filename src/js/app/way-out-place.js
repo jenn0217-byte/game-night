@@ -129,6 +129,8 @@ window.GNXD =
   const element = document.getElementById('gnx');
   if (element && window.GNXD)
     GNXD(element, () => {
+      /* the island lies on its side on an upright phone: always the corner before its clock */
+      if (document.getElementById('gisl')) return [innerWidth > innerHeight ? { l: 10, t: 10 } : { r: 10, t: 10 }];
       /* canvas games draw "You" and faces at the top, out of reach of a page check: sit just above the round menu button, bottom-left */ /* a TV game on one phone: the names sit at the top of its picture, so use its bottom corners */ for (const element of document.querySelectorAll(
         'iframe',
       )) {

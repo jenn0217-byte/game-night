@@ -129,15 +129,6 @@ window.islandCardStyle = `
       color: #2a2d3a !important;
       box-shadow: 0 3px 10px rgba(42, 45, 58, 0.16) !important;
     }
-    /* the app's close button sits top-left: keep the clock clear of it */
-    @media (orientation: landscape) {
-      .ihud .itime {
-        left: calc(2.4vmin + 54px) !important;
-      }
-      .ipanel .ih {
-        padding-left: 64px !important;
-      }
-    }
     .ihud :is(.ipill.itut, .ipill.ievt, .itoast) {
       border-color: #f2559a !important;
     }
@@ -433,14 +424,12 @@ window.islandCardStyle = `
       pointer-events: none !important;
     }
     /* island: clock clearly apart from the close button; B button in the pink family (A filled pink, B white with pink) */
-    @media (orientation: landscape) {
-      .ihud .itime {
-        left: calc(2.4vmin + 66px) !important;
-      }
-      .ihud .ipill.itut.mini {
-        left: calc(2.4vmin + 66px) !important;
-        top: 44px !important;
-      }
+    .ihud .itime {
+      left: calc(2.4vmin + 66px) !important;
+    }
+    .ihud .ipill.itut.mini {
+      left: calc(2.4vmin + 66px) !important;
+      top: 44px !important;
     }
     #bb {
       background: #fff !important;

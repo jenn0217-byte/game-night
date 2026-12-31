@@ -427,6 +427,22 @@
   color: #7a6a8a;
   margin: 6px 2px;
 }
+/* an empty page: a picture and one line in the middle */
+.ipanel .inote.ino {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 360px;
+  margin: 8vh auto 0;
+  font-size: 17px;
+  line-height: 1.35;
+  text-align: center;
+}
+.ipanel .inote.ino i {
+  font-size: 52px;
+  font-style: normal;
+  line-height: 1;
+}
 .ipanel input[type='text'] {
   width: 100%;
   box-sizing: border-box;

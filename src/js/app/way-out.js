@@ -28,9 +28,11 @@
     const t = document.elementFromPoint(cx, cy);
     return !!t && (t === element || element.contains(t));
   };
+  const islandPanel = () => document.querySelector('#gisl iframe')?.contentDocument?.querySelector('.ipanel');
   function need() {
     if (document.querySelector('.bottom-sheet, #gnxs')) return false;
     if (document.getElementById('tv3d')) return false;
+    if (islandPanel()) return false; // the island's cards have an X of their own
     // the 3D game has its own X
     if (ov()) return true;
     if (!inGame()) return false;
@@ -47,6 +49,7 @@
     if (button.hidden === n) button.hidden = !n;
   }
   setInterval(tick, 400);
+  addEventListener('message', event => event.data?.isl === 'panel' && tick());
   /* the rules of the game that is on: Mini Golf and Tennis run in their own page and have no entry of their own */
   const TENNIS = [
     'Win more games than they do',
