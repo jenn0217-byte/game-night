@@ -36,7 +36,7 @@ function fitCupScreen(game) {
     const oth = wrap.offsetHeight - host.offsetHeight;
     avail = vh - oth - 1;
   }
-  const sceneHeight = Math.max(105, Math.min(212, Math.floor((avail / width) * 100 * 100) / 100));
+  const sceneHeight = Math.max(105, Math.min(232, Math.floor((avail / width) * 100 * 100) / 100));
   const vk = innerWidth + 'x' + Math.round(vh);
   if (Math.abs(sceneHeight - spec.H) <= 0.2) {
     spec._pH = null;
@@ -1262,7 +1262,7 @@ G.cup = {
         if (sent < 1.3) {
           const L = cupSentBox(),
             k = Math.min(1, sent / 0.15),
-            sc = 0.55 + 0.45 * (1 - Math.pow(1 - k, 3));
+            sc = 1.7 * (0.55 + 0.45 * (1 - Math.pow(1 - k, 3)));
           ctx.save();
           ctx.translate(50, wallTop);
           ctx.scale(sc, sc);

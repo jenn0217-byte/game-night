@@ -801,7 +801,7 @@ function fitHoops(game) {
       Math.min(window.innerHeight || 0, window.visualViewport && visualViewport.height ? visualViewport.height : 1e9) ||
       600,
     avail = vh - host.getBoundingClientRect().top,
-    H = Math.max(110, Math.min(240, Math.floor((avail / width) * 100 * 4) / 4));
+    H = Math.max(110, Math.min(240, Math.ceil((avail / width) * 100 * 4) / 4));
   const layout = hoopLayout(H),
     s = width / 100,
     element = document.querySelector('.hbmenu');
@@ -834,6 +834,7 @@ function loadHudPicture() {
       });
     };
     image.src = hoopWallPicture.src;
+    void image.complete; // asked for, so it doesn't wait behind the menu's pictures (early/lazy-pictures.js)
   }
   return hoopWallPicture.ok ? hoopWallPicture.im : null;
 }
@@ -1648,6 +1649,7 @@ G.hoops = {
   },
   view(game) {
     if (!game.hv) return HOOPS1.view(game);
+    loadHudPicture(); // the gym is on its way before the first picture is painted
     return `<div class="cpstage hbstage"><div class="cvwrap hpwrap hbwrap" id="cv-host"></div><button class="cpmenu hbmenu" data-act="hoops-menu" aria-label="Menu"><i></i></button>${game.status === 'done' ? `<div class="cpdone hbdone">${doneRow(game)}</div>` : ''}</div>`;
   },
   after(game) {

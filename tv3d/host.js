@@ -1156,6 +1156,11 @@
         ['time', 'Let go when the ball reaches the plate'],
         ['side', 'Early goes left, late goes right'],
       ],
+      tvsnow: [
+        ['hold', 'Hold to wind up, let go in the green to throw'],
+        ['side', 'Walk with the stick, tap a face to aim'],
+        ['star', "Three hits and you're out. Last one standing wins"],
+      ],
     }[KEY];
   function showSteps() {
     if (!HOW || over || document.body.dataset.ph !== 'setup' || phoneFrame.querySelector('.howrows')) return;
@@ -1362,7 +1367,7 @@
     if (!walkingHero) {
       walkingHero = document.createElement('div');
       walkingHero.className = 'wkhero';
-      walkingHero.innerHTML = `<i></i><b>VS</b><span>${L.esc(names[ME])}</span><span>${L.esc(names[SEATS[1]])}</span>`;
+      walkingHero.innerHTML = `<i></i><b>VS</b><span>${L.esc(names[ME])}</span><span>${L.esc(names[SEATS[1]])}</span>${[ME, SEATS[1]].map(s => `<u data-first="${L.esc([...names[s]][0] || '')}">${L.av(s)}</u>`).join('')}`; // round faces until the figures stand there
       const box = walkingHero.firstChild;
       loadGamePlayers3d().then(g => {
         const O = g && g.overlay && g.overlay(box);

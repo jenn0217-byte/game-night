@@ -331,7 +331,7 @@ function cupBanner(txt) {
 function cupSentBox() {
   return cupLayer('sentbox', 25, 7, ctx => {
     roundedRect(ctx, 0, 0, 25, 7, 1.2);
-    ctx.fillStyle = 'rgba(0,0,0,.92)';
+    ctx.fillStyle = '#c93a80';
     ctx.fill();
     ctx.font = '900 2.9px Nunito,"Arial Black",sans-serif';
     ctx.textAlign = 'right';

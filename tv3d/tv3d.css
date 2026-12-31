@@ -5506,3 +5506,53 @@ html:root body .rbtv {
 #gm > .padstays :is(button, canvas, svg:not(.skgrip *)) {
   opacity: 0.6;
 }
+/* the two players before a game: round faces until their figures stand there */
+.wkhero u {
+  position: absolute;
+  left: 25%;
+  top: calc(50% - 15px);
+  width: 92px;
+  height: 92px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fde7ef;
+  box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(42, 45, 58, 0.14);
+  text-decoration: none;
+  transition: opacity 0.25s;
+}
+.wkhero u + u {
+  left: 75%;
+}
+.wkhero u::before {
+  content: attr(data-first);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #1f6bff;
+  font:
+    700 42px Fredoka,
+    system-ui,
+    sans-serif;
+}
+.wkhero u + u::before {
+  color: #e0317d;
+}
+html:root:root body #gm .wkhero u > .av,
+html:root:root body #gm .wkhero u > .av > svg {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  zoom: 1;
+}
+.wkhero u > .av:not(:has([data-c3='1'])) {
+  opacity: 0;
+}
+.wkhero:has(.nrfig:not([style*='opacity: 0'])) u {
+  opacity: 0;
+}
