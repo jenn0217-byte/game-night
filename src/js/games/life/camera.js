@@ -114,7 +114,8 @@ function lifePlaceCars(game, slide) {
     const player = game.pl[p],
       [x, y, a] = lifeCarPosition(player);
     const park = player.pos != null && player.pos >= 0 && !(player.pos === 9 && player.path === 'career');
-    const bk = park && same ? 34 : 0,
+    /* two cars on one space stand behind it, so its picture shows; at the end of the road they park past it */
+    const bk = !(park && same) ? 0 : player.pos === LIFE_SPACES.length - 1 ? -34 : 34,
       o = park ? (same ? (p === 'p1' ? -17 : 17) : 17 * lifeParkSide(player.pos)) : same ? (p === 'p1' ? -20 : 20) : 0;
     const element = document.getElementById('lpcar-' + p);
     if (element && slide) {
