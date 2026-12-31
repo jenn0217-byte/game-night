@@ -284,6 +284,7 @@ D.draw = function (ctx, state, t) {
   /* HUD: tip jar + score plaque, timer */
   dinerHud(ctx, state, layout, width, t);
   dinerQueue(ctx, state, layout);
+  const shown = [];
   (state.dp || []).forEach(f => {
     const e = (performance.now() - f.t) / 1100;
     if (e > 1) return;
@@ -292,10 +293,12 @@ D.draw = function (ctx, state, t) {
     const textWidth = ctx.measureText(f.s).width + 5.4,
       hh = f.big ? 7.4 : 6.6,
       fx = Math.max(textWidth / 2 + 2, Math.min(width - textWidth / 2 - 2, f.x)),
-      /* below the clock and score on the right; and a second-row table's points stay off the table above it */
-      top = fx + textWidth / 2 > width * 0.76 ? 32 : 22,
-      fy = Math.max(top, f.y - (1 - Math.pow(1 - e, 3)) * (f.y > 60 ? 3 : 10)),
+      /* below the counter's signs and the score; a second-row table's points stay off the table above it */
+      rises = Math.max(34.5, f.y - (1 - Math.pow(1 - e, 3)) * (f.y > 60 ? 3 : 10)),
+      below = shown.filter(o => Math.abs(o.x - fx) < (o.w + textWidth) / 2 && Math.abs(o.y - rises) < 7.2),
+      fy = below.length ? Math.min(...below.map(o => o.y)) - 7.6 : rises,
       ps = e < 0.1 ? 0.55 + (e / 0.1) * 0.6 : e < 0.18 ? 1.15 - ((e - 0.1) / 0.08) * 0.15 : 1;
+    shown.push({ x: fx, y: fy, w: textWidth });
     ctx.save();
     ctx.translate(fx, fy);
     ctx.scale(ps, ps);

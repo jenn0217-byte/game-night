@@ -33,6 +33,7 @@ const DNP = (() => {
     },
     done = {},
     queue = [],
+    later = [],
     ver = {};
   let tot = 0,
     kit = null,
@@ -77,6 +78,8 @@ const DNP = (() => {
     attempt(() => figure.dispose());
     return canvas;
   };
+  /* a breath between two pictures, so the page keeps moving under the finger */
+  const rest = () => new Promise(r => setTimeout(r, 20));
   const uni = cs => {
     let r = null;
     for (const c of cs) {
@@ -194,7 +197,11 @@ const DNP = (() => {
       } catch (error) {
         report(error);
       }
-      const cvs = [0, 1, 2, 3].map(j => snapO(ch, { w: 300, h: 420, anim: 'walk', t: j / 4, yaw: 1.25 }));
+      const cvs = [];
+      for (let j = 0; j < 4; j++) {
+        cvs.push(snapO(ch, { w: 300, h: 420, anim: 'walk', t: j / 4, yaw: 1.25 }));
+        await rest();
+      }
       setOut(
         [0, 1, 2, 3].map(j => 'dn_w' + n + col + j),
         cvs,
@@ -220,6 +227,7 @@ const DNP = (() => {
           cvs.push(
             snapO(ch, { w: 300, h: 420, anim: 'walk', t: j / 4, yaw: 1.2, over: kd === 'c' ? overlays.carry : null }),
           );
+          await rest();
         }
       ks.push('dn_fh_' + who + '_0');
       cvs.push(snapO(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.9, over: overlays.carry }));
@@ -241,6 +249,7 @@ const DNP = (() => {
         report(error);
       }
       for (let j = 0; j < 3; j++) {
+        await rest();
         const c = crop(snapO(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.25, over: overlays['ck' + j] }));
         if (!c) continue;
         const canvas = document.createElement('canvas');
@@ -401,7 +410,8 @@ const DNP = (() => {
     ver[k] = (ver[k] || 0) + 1;
     tot++;
   }
-  /* finished pictures stay on the phone for this app version, three days at most */
+  /* finished pictures stay on the phone for three days. Another look of the guests needs another number here */
+  const GUEST_PICTURES = 1;
   const KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
     KU = k => {
       const match = tsAt(k),
@@ -409,10 +419,7 @@ const DNP = (() => {
       let h = 0;
       const t = who ? JSON.stringify(flCh(who)) : '';
       for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
-      return new URL(
-        'dnpic/' + (typeof GN_VER !== 'undefined' ? GN_VER : 0) + '/' + k + '-' + (h >>> 0),
-        document.baseURI,
-      ).href;
+      return new URL('dnpic/guests-' + GUEST_PICTURES + '/' + k + '-' + (h >>> 0), document.baseURI).href;
     },
     kGet = async k => {
       try {
@@ -434,8 +441,7 @@ const DNP = (() => {
     kPut = async (k, p, u) => {
       try {
         const c = await KC();
-        for (const x of await c.keys())
-          if (!x.url.includes('/dnpic/' + (typeof GN_VER !== 'undefined' ? GN_VER : 0) + '/')) await c.delete(x);
+        for (const x of await c.keys()) if (!x.url.includes('/dnpic/guests-' + GUEST_PICTURES + '/')) await c.delete(x);
         await c.put(
           u,
           new Response(JSON.stringify({ t: Date.now(), p }), { headers: { 'content-type': 'application/json' } }),
@@ -450,15 +456,21 @@ const DNP = (() => {
     return k ? k !== 'diner' : !!document.querySelector('#gisl,#g3d,#tn3d,#tv3d');
   };
   async function pump() {
-    if (busy || fail || !queue.length) return;
+    if (busy || fail || !(queue.length || later.length)) return;
     busy = true;
     try {
-      while (queue.length) {
+      while (queue.length || later.length) {
+        if (!queue.length && (window.arcadePlaying() || !document.querySelector('.dnscr'))) return;
         if (otherGame()) {
           await new Promise(r => setTimeout(r, 1500));
           continue;
         }
-        const k = queue.shift();
+        let k = queue.shift();
+        if (!k) {
+          k = later.shift();
+          if (done[k]) continue;
+          done[k] = 1;
+        }
         if (await kGet(k)) {
           await new Promise(r => setTimeout(r, 0));
           continue;
@@ -540,9 +552,22 @@ const DNP = (() => {
       setTimeout(pump, 0);
     },
     ver: k => ver[k] || 0,
+    /* every guest standing, walking, sitting, reading and eating: made one by one while the list of levels is open */
     all() {
-      for (const n of [4, 5, 6, 7, 8, 9]) for (const c of 'pgyb') this.want('dn_s' + n + c);
-      for (const n of [10, 11, 12, 13]) for (const c of 'pgyb') this.want('dn_t' + n + c);
+      setTimeout(pump, 700);
+      if (this.asked) return;
+      this.asked = true;
+      later.push('dn_fw_' + me + '_0', 'dn_chf_0');
+      for (const [stand, ...seats] of [
+        [11, 4, 9],
+        [10, 8],
+        [12, 5, 7],
+        [13, 6],
+      ])
+        for (const c of 'pgyb') {
+          later.push('dn_t' + stand + c, 'dn_w' + stand + c + '0');
+          for (const seat of seats) later.push('dn_s' + seat + c, 'dn_r' + seat + c, 'dn_e' + seat + c);
+        }
     },
     get busy() {
       return busy || queue.length > 0;

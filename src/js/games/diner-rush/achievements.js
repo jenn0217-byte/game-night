@@ -157,6 +157,7 @@ const starBar = P => {
 };
 addStep(dinerMenu, 'picker', (next, mode) => {
   DinerBackup.ask();
+  DNP.all();
   const progress = dinerProgress();
   if (g13(progress)) {
     gate(progress);

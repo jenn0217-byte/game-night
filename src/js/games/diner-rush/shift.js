@@ -67,7 +67,10 @@ const doAct = (state, act, playerIndex) => {
 };
 const sendAct = (state, a) => {
   if (state.net && state.net.role === 'guest') {
-    state.net.out.push(Object.assign({ n: ++state.net.seq }, a));
+    const tap = Object.assign({ n: ++state.net.seq }, a);
+    state.net.out.push(tap);
+    (state.net.shown = state.net.shown || []).push({ ...tap, at: performance.now() });
+    showTap(state, tap);
     if (state.net.out.length > 14) state.net.out.shift();
     netSend(state, true);
   } else doAct(state, a, state.meI);

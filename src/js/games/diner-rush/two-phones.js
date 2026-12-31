@@ -40,6 +40,7 @@ const snapOf = state =>
     over: state.over ? 1 : 0,
     cfg: state.cfg,
     pops: state.net.pl,
+    seen: state.net.seen,
     fl: state.fl.map(F => ({
       x: +F.x.toFixed(1),
       y: +(F.y * state.H).toFixed(1),
@@ -136,7 +137,11 @@ const netIn = (state, packet) => {
   }
   const selId = state.sel >= 0 && state.L[state.sel] ? state.L[state.sel].id : null;
   if (!state.cfg || state.cfg.lv !== z.cfg.lv || state.tab.length !== z.tab.length) state.cfg = z.cfg;
-  const sx = D.lay(state).W / z.W;
+  const sx = D.lay(state).W / z.W,
+    since = (net.ot - (net.heard || 0)) / 1000;
+  net.heard = net.ot;
+  /* seconds between two messages: a server walks evenly to where the last one saw her */
+  net.gap = since < 1 ? (net.gap || 0.17) * 0.8 + Math.max(0.1, since) * 0.2 : 0.17;
   state.t = z.t;
   state.T = z.T;
   state.score = z.sc;
@@ -164,6 +169,8 @@ const netIn = (state, packet) => {
     }
     F.tx = f.x * sx;
     F.ty = f.y / state.H;
+    F.vx = (F.tx - F.x) / net.gap;
+    F.vy = (F.ty - F.y) / net.gap;
     if (Math.abs(F.tx - F.x) > 40) {
       F.x = F.tx;
       F.y = F.ty;
@@ -178,6 +185,7 @@ const netIn = (state, packet) => {
     F.who = f.who;
     F.q = f.q;
   });
+  showTaps(state, z.seen);
   state.flo = state.fl[0];
   state.q = state.fl[1] ? state.fl[1].q : [];
   state.sel = selId != null ? state.L.findIndex(c => c.id === selId) : -1;
@@ -208,9 +216,9 @@ const netStep = (state, dt) => {
     if (state.phase !== 'play') state.t = 0;
     state.fl.forEach(server => {
       if (server.tx == null) return;
-      const k = Math.min(1, dt * 12);
-      server.x += (server.tx - server.x) * k;
-      server.y += (server.ty - server.y) * k;
+      const step = (at, to, speed) => (Math.abs(to - at) <= Math.abs(speed) * dt ? to : at + speed * dt);
+      server.x = step(server.x, server.tx, server.vx);
+      server.y = step(server.y, server.ty, server.vy);
     });
     netSend(state);
     return false;
@@ -235,6 +243,30 @@ const netStep = (state, dt) => {
   }
   netSend(state);
   return true;
+};
+/* The phone that does not run the shift shows its own taps at once and does not wait for the other phone to answer:
+   the walk that was asked for gets its number, the group sits down. The next answers have the true picture. */
+const showTap = (state, tap) => {
+  const server = state.fl[state.meI];
+  if (tap.a === 'q') {
+    const { k, i = -1, j = -1 } = tap.o;
+    if (!server || server.q.length >= 8 || server.q.some(q => q.k === k && q.i === i && q.j === j)) return;
+    server.q.push({ k, i, j });
+  }
+  if (tap.a === 'seat') {
+    const at = state.L.findIndex(guest => guest.id === tap.g),
+      T = state.tab[tap.i];
+    if (at < 0 || !T || T.st !== 'free') return;
+    const [guest] = state.L.splice(at, 1);
+    Object.assign(T, { st: 'menu', c: { ...guest, cols: tap.pick || guest.cols } });
+  }
+};
+/* the taps that the other phone has not answered yet; on a very slow line a tap is shown for 1.5 seconds */
+const showTaps = (state, seen) => {
+  const { net } = state,
+    time = performance.now();
+  net.shown = (net.shown || []).filter(tap => tap.n > (seen || 0) && time - tap.at < 1500);
+  net.shown.forEach(tap => showTap(state, tap));
 };
 const netStop = state => {
   const net = state && state.net;
