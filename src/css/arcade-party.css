@@ -19,3 +19,8 @@ html.arcparty #archud .score-panel-card.r {
 html.arcparty #archud.score-panel-phone {
   right: 118px;
 }
+html.arcparty .cpstage {
+  position: fixed;
+  inset: 0;
+  margin: 0 !important;
+}

@@ -1232,7 +1232,7 @@
     step(state, dt) {
       if (state.wait > 0) {
         // your own figure comes first, then "Ready?"
-        if (state.wait === READY && !RUSH_MAP.ready('me') && (state.dressing = (state.dressing || 0) + dt) < 3) {
+        if (state.wait === READY && !RUSH_MAP.ready('me') && (state.dressing = (state.dressing || 0) + dt) < 2) {
           state.t -= dt;
           rushFollow(state, dt);
           return;

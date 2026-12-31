@@ -213,8 +213,9 @@ function arcMount(game) {
       (parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0);
     stage.style.marginBottom = -pad + 'px';
   }
-  let width = host.clientWidth || 360,
-    h = Math.max(Math.round(width * 1.4), Math.round(vh - host.getBoundingClientRect().top));
+  const party = document.documentElement.classList.contains('arcparty'); // the whole phone, whatever the page still does
+  let width = (party ? innerWidth : host.clientWidth) || 360,
+    h = Math.max(Math.round(width * 1.4), Math.round(vh - (party ? 0 : host.getBoundingClientRect().top)));
   const dpr = Math.min(2, devicePixelRatio || 1);
   window.remountArcade = () => {
     attempt(() => {
