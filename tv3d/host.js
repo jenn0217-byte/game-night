@@ -1867,6 +1867,12 @@
         left = Math.round((w - pw - C.focus[2] * sc) / 2);
       }
       top = Math.round((h - 1080 * sc) / 2);
+      /* Cup Pong: the table without the empty floor beside it, as tall as the phone */
+      if (KEY === 'tvcup') {
+        sc = Math.max(h / 1080, (w - pw) / 1360);
+        left = Math.round((w - pw) / 2 - 680 * sc);
+        top = Math.round((h - 1080 * sc) / 2);
+      }
     } else if (SLIM) {
       sc = w / 1920;
       W = 1920;

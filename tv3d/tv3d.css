@@ -5644,4 +5644,46 @@ body[data-ph='setup'] #gm:has(> .howrows) .btn:not(.ghost, .pink) {
     line-height: 1.25;
     text-wrap: balance;
   }
+/* Cup Pong held sideways: the table fills the height; whose throw it is stands beside the X, the cups are in the picture */
+html.land .pgtv :is(.pgside, .pghint, .pgban) {
+  display: none !important;
+}
+html.land #tvstage .pgtv .pgcap {
+  left: 110px !important;
+  top: 175px !important;
+  width: max-content !important;
+  white-space: nowrap;
+}
+html.land #tvstage .pgtv .pgcap b {
+  font-size: 54px !important;
+}
+html.land #tvstage .pgtv .pgcap span {
+  font-size: 36px !important;
+  width: max-content;
+}
+/* Held sideways, before a game: the rules stand beside Start, so the card in the picture shows only the name and who plays */
+html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup) > p {
+  display: none !important;
+}
+html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup) :is(.ppl, .bwppl) {
+  font-size: 44px !important;
+  gap: 60px !important;
+  margin: 12px 0 0 !important;
+}
+html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup) .fig {
+  width: 230px !important;
+  height: 320px !important;
+}
+html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup) :is(.ppl, .bwppl) > div {
+  font-size: 44px !important;
+}
+html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup) :is(.ppl, .bwppl):has(> :nth-child(4)) {
+  gap: 20px !important;
+}
+html.land.ph #tvstage
+  :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup)
+  :is(.ppl, .bwppl):has(> :nth-child(4))
+  .fig {
+  width: 160px !important;
+  height: 224px !important;
 }
