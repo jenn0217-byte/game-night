@@ -844,6 +844,12 @@ function poolCapsule(ctx, x, y, txt, won) {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
 }
+/* what they did and that it is your turn, as long as both fit on the table */
+function withYourShot(ctx, news) {
+  const both = news + '. Your shot';
+  ctx.font = '900 4px Nunito,sans-serif';
+  return ctx.measureText(both).width < 84 ? both : news;
+}
 const poolSeenGet = id => {
   return Saved.get('gn-pool-seen-' + id);
 };
@@ -1823,7 +1829,7 @@ G.pool = {
             ctx,
             50,
             118,
-            game.msg && game.lastShot && game.lastShot.by !== me ? game.msg : 'Your shot',
+            game.msg && game.lastShot && game.lastShot.by !== me ? withYourShot(ctx, game.msg) : 'Your shot',
             false,
           );
           ctx.globalAlpha = 1;
