@@ -179,7 +179,7 @@
     )) {
       const k = key(element.textContent);
       if (!k || missing.has(k)) continue;
-      const address = 'gl/' + k + '.svg?v=4';
+      const address = 'gl/' + k + '.svg?v=5';
       askFor(k, address);
       element.style.setProperty('--sign-picture', `url(${address})`);
       element.classList.add('sign-phone');
