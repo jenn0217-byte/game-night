@@ -988,6 +988,10 @@ turnCanvasGames.tanks = {
       again: 1,
     };
   },
+  /* on a tall phone the land stands higher, so the fight is not all at the bottom under an empty sky */
+  landLift(state) {
+    return state.tv ? 0 : Math.max(0, Math.min(24, (state.H - 128) * 0.42));
+  },
   sx(x) {
     return me === 'p2' ? 100 - x : x;
   },
@@ -1056,7 +1060,7 @@ turnCanvasGames.tanks = {
         wx = M.X[me],
         gy = M.ground(wx) + 2.6,
         sx = this.sx(wx),
-        sy = state.H - gy;
+        sy = state.H - this.landLift(state) - gy;
       let dx = p.x - sx,
         dy = sy - p.y;
       if (dy < 0) dy = 0;
@@ -1188,7 +1192,8 @@ turnCanvasGames.tanks = {
       height = state.H,
       play = state.play,
       mx = x => this.sx(x),
-      toY = y => height - y,
+      landLift = this.landLift(state),
+      toY = y => height - landLift - y,
       onTv = !!state.tv,
       leftNow = -(state.ext || 0),
       right = 100 + (state.ext || 0);

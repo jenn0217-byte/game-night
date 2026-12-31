@@ -962,15 +962,19 @@
           race.cpu.filter(C => !C.hide).map(C => ({ n: C.name, col: C.col })),
         );
         ctx.textAlign = 'left';
+        // held sideways the names stand in the bar above, off the karts and the track
+        const inBar = viewWidth > viewHeight,
+          perRow = inBar ? 4 : 1,
+          plate = inBar ? Math.min(170, (viewWidth - 62) / perRow) : 170,
+          left = inBar ? (viewWidth - perRow * plate - (perRow - 1) * 10) / 2 : 16;
         L.forEach((o, i) => {
           const progress = Math.max(0, Math.min(1, (p - 0.08 - i * 0.05) * 6)),
-            kw2 = viewHeight * 0.12 + L.length * 42 > viewHeight - 96,
-            x = -180 + progress * 196 + (kw2 ? (i % 2) * 180 * progress : 0),
-            y = viewHeight * 0.12 + (kw2 ? i >> 1 : i) * 42;
+            x = -180 + progress * (180 + left + (i % perRow) * (plate + 10)),
+            y = inBar ? 8 + Math.floor(i / perRow) * 40 : viewHeight * 0.12 + i * 42;
           ctx.globalAlpha = progress * 0.95;
           ctx.fillStyle = 'rgba(255,255,255,.94)';
           ctx.beginPath();
-          ctx.roundRect(x, y, 170, 34, 17);
+          ctx.roundRect(x, y, plate, 34, 17);
           ctx.fill();
           ctx.fillStyle = o.col;
           ctx.beginPath();

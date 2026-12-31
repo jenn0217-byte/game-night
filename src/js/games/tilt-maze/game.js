@@ -469,7 +469,7 @@ window.tiltPhysics =
   }
   function btn(ctx, r, txt, main) {
     roundRectPath(ctx, r[0], r[1], r[2], r[3], r[3] / 2);
-    ctx.fillStyle = main ? '#2A2D3A' : '#FFE3EE';
+    ctx.fillStyle = main ? '#C2337A' : '#FFE3EE';
     ctx.fill();
     ctx.font = golfFont(3.6, 800);
     ctx.textAlign = 'center';
@@ -1305,11 +1305,12 @@ window.tiltPhysics =
       const modeNow = mode(state);
       ctx.fillStyle = 'rgba(30,16,50,.42)';
       ctx.fillRect(0, 0, 100, state.H);
-      const py = state.H * 0.28;
+      const py = state.H * 0.28,
+        sheetHeight = modeNow === 'pending' ? 39 : ['ask', 'ready', 'look'].includes(modeNow) ? 55.5 : 49;
       ctx.fillStyle = 'rgba(40,20,50,.25)';
-      roundRectPath(ctx, 6, py + 1.4, 88, 54, 7);
+      roundRectPath(ctx, 6, py + 1.4, 88, sheetHeight, 7);
       ctx.fill();
-      roundRectPath(ctx, 6, py, 88, 54, 7);
+      roundRectPath(ctx, 6, py, 88, sheetHeight, 7);
       ctx.fillStyle = '#fff';
       ctx.fill();
       const sway = Math.sin(t / 380);
