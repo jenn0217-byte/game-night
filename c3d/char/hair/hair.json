@@ -15,74 +15,174 @@
    "tex": "creBeatriceCurls.webp"
   },
   {
+   "name": "mBuzz",
+   "file": "mBuzz.glb",
+   "v": 1,
+   "bytes": 67192,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mCrew",
+   "file": "mCrew.glb",
+   "v": 1,
+   "bytes": 108168,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mSidePart",
+   "file": "mSidePart.glb",
+   "v": 1,
+   "bytes": 182928,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mQuiff",
+   "file": "mQuiff.glb",
+   "v": 1,
+   "bytes": 133692,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mSlickBack",
+   "file": "mSlickBack.glb",
+   "v": 1,
+   "bytes": 134560,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mCurlyTop",
+   "file": "mCurlyTop.glb",
+   "v": 1,
+   "bytes": 152124,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mAfro",
+   "file": "mAfro.glb",
+   "v": 1,
+   "bytes": 448732,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mTwists",
+   "file": "mTwists.glb",
+   "v": 1,
+   "bytes": 114588,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mShaggy",
+   "file": "mShaggy.glb",
+   "v": 1,
+   "bytes": 136696,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "mCurtains",
+   "file": "mCurtains.glb",
+   "v": 1,
+   "bytes": 164428,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
    "name": "culturalibrehair01",
    "file": "culturalibrehair01.glb",
-   "v": 2,
-   "bytes": 431828,
+   "v": 3,
+   "bytes": 298272,
    "objects": [
-    "GEO-opt_hair_culturalibrehair01",
-    "GEO-opt_cap_culturalibrehair01"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "elvsdoublemhbraid",
    "file": "elvsdoublemhbraid.glb",
-   "v": 2,
-   "bytes": 400452,
+   "v": 3,
+   "bytes": 212984,
    "objects": [
-    "GEO-opt_hair_elvsdoublemhbraid",
-    "GEO-opt_cap_elvsdoublemhbraid"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "elvsfrenchbraidvariation",
    "file": "elvsfrenchbraidvariation.glb",
-   "v": 2,
-   "bytes": 393148,
+   "v": 3,
+   "bytes": 171332,
    "objects": [
-    "GEO-opt_hair_elvsfrenchbraidvariation",
-    "GEO-opt_cap_elvsfrenchbraidvariation"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "elvsislandprincesshair",
    "file": "elvsislandprincesshair.glb",
-   "v": 2,
-   "bytes": 404276,
+   "v": 3,
+   "bytes": 336888,
    "objects": [
-    "GEO-opt_hair_elvsislandprincesshair",
-    "GEO-opt_cap_elvsislandprincesshair"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "elvslarahair",
    "file": "elvslarahair.glb",
-   "v": 2,
-   "bytes": 385704,
+   "v": 3,
+   "bytes": 150344,
    "objects": [
-    "GEO-opt_hair_elvslarahair",
-    "GEO-opt_cap_elvslarahair"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "elvsmaxwellhair",
    "file": "elvsmaxwellhair.glb",
-   "v": 2,
-   "bytes": 369004,
+   "v": 3,
+   "bytes": 116636,
    "objects": [
-    "GEO-opt_hair_elvsmaxwellhair",
-    "GEO-opt_cap_elvsmaxwellhair"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "midD2",
    "file": "midD2.glb",
-   "v": 2,
-   "bytes": 388892,
+   "v": 3,
+   "bytes": 245784,
    "objects": [
-    "GEO-opt_hair_midD2",
-    "GEO-opt_cap_midD2"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "nimxxShort",
@@ -101,62 +201,62 @@
   {
    "name": "pBlondeBob",
    "file": "pBlondeBob.glb",
-   "v": 2,
-   "bytes": 398856,
+   "v": 3,
+   "bytes": 272572,
    "objects": [
-    "GEO-opt_hair_pBlondeBob",
-    "GEO-opt_cap_pBlondeBob"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "pLongStraight",
    "file": "pLongStraight.glb",
-   "v": 2,
-   "bytes": 424376,
+   "v": 3,
+   "bytes": 292216,
    "objects": [
-    "GEO-opt_hair_pLongStraight",
-    "GEO-opt_cap_pLongStraight"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "pWavyBuns",
    "file": "pWavyBuns.glb",
-   "v": 2,
-   "bytes": 457124,
+   "v": 3,
+   "bytes": 390936,
    "objects": [
-    "GEO-opt_hair_pWavyBuns",
-    "GEO-opt_cap_pWavyBuns"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "toigobluntbob",
    "file": "toigobluntbob.glb",
-   "v": 2,
-   "bytes": 380412,
+   "v": 3,
+   "bytes": 212536,
    "objects": [
-    "GEO-opt_hair_toigobluntbob",
-    "GEO-opt_cap_toigobluntbob"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "toigobluntbobwithbangs",
    "file": "toigobluntbobwithbangs.glb",
-   "v": 2,
-   "bytes": 380520,
+   "v": 3,
+   "bytes": 264344,
    "objects": [
-    "GEO-opt_hair_toigobluntbobwithbangs",
-    "GEO-opt_cap_toigobluntbobwithbangs"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "upLayeredFlip",
    "file": "upLayeredFlip.glb",
-   "v": 3,
-   "bytes": 652976,
+   "v": 4,
+   "bytes": 173096,
    "objects": [
-    "GEO-keep_upLayeredFlip_scalp",
-    "GEO-keep_upLayeredFlip_hair"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "upLongWavyBangs",
@@ -172,32 +272,32 @@
   {
    "name": "vBobBuns",
    "file": "vBobBuns.glb",
-   "v": 2,
-   "bytes": 390232,
+   "v": 3,
+   "bytes": 240592,
    "objects": [
-    "GEO-opt_hair_vBobBuns",
-    "GEO-opt_cap_vBobBuns"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "vHalfBuns",
    "file": "vHalfBuns.glb",
-   "v": 2,
-   "bytes": 429732,
+   "v": 3,
+   "bytes": 317228,
    "objects": [
-    "GEO-opt_hair_vHalfBuns",
-    "GEO-opt_cap_vHalfBuns"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "vHighPony",
    "file": "vHighPony.glb",
-   "v": 2,
-   "bytes": 368472,
+   "v": 3,
+   "bytes": 205588,
    "objects": [
-    "GEO-opt_hair_vHighPony",
-    "GEO-opt_cap_vHighPony"
-   ]
+    "locks"
+   ],
+   "made": 1
   },
   {
    "name": "whiteBun",
@@ -240,14 +340,12 @@
   {
    "name": "zepWavyBangsS",
    "file": "zepWavyBangsS.glb",
-   "v": 3,
-   "bytes": 177092,
+   "v": 4,
+   "bytes": 321676,
    "objects": [
-    "GEO-keep_zepWavyBangsS_scalp",
-    "GEO-keep_zepWavyBangsS_hair.001",
-    "GEO-keep_zepWavyBangsS_hair"
+    "locks"
    ],
-   "tex": "zepWavyBangsS.webp"
+   "made": 1
   }
  ]
 }
