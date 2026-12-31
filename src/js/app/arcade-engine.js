@@ -60,7 +60,7 @@ function arcDefine(key, definition) {
             ? 'Same track for both of you. The best race wins.'
             : 'You both get the same level. Higher score wins.';
       return `${head(definition.title)}<div class="tsc arcsc${game.status === 'active' && result[me] ? ' waiting' : ''}" style="--ac1:${definition.c1};--ac2:${definition.c2}"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', !result[me] && game.status === 'active', '')}<div class="tmid"><span class="tcap${!result[me] && game.status === 'active' ? ' go' : ''}">${game.status === 'done' ? 'Final' : result[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${ticTacToePlayerBadge(opponent, nameHtml(opponent), '', !result[opponent] && game.status === 'active', '')}</div>
-        ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p>${esc(definition.how)}</p>` : game.status === 'done' ? resultPanel(game, definition, result, opponent, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p class="acblurb">${esc(definition.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(definition.how)}</p>`}`}
+        ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p>${esc(definition.how)}</p>` : game.status === 'done' ? resultPanel(game, definition, result, opponent, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p class="acblurb">${esc(definition.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(definition.how)}</p>`}${window.arcadeKeysLine && !result[me] ? arcadeKeysLine(key) : ''}`}
         <div class="arcsc2"><div class="${game.winner === me ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(me)}</div><div class="${game.winner === opponent ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(opponent) : ''}<span>${esc(nameOf(opponent))}</span>${best(opponent)}</div></div>
         ${game.status === 'active' && !result[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : ''}
         ${key === 'kart' && game.status === 'active' && !result[me] ? KartSetup.button : ''}${key === 'kart' && window.KartLive ? KartLive.btn(game) : ''}</div></div>`;
@@ -298,6 +298,7 @@ function arcMount(game) {
         } catch (error) {
           console.error('game step', error);
         }
+        if (card.leadSignAt) arcLead(state, card.leadSignAt);
       }
       if (state.over && !state.finQ) {
         state.finQ = 1;
@@ -347,7 +348,7 @@ function arcMount(game) {
           const h =
             `<div class="score-panel-card on" style="--c:${cl(me)}"><div class="score-panel-face">${ava(me)}</div><div class="score-panel-text"><b>You</b><small>${esc((ho || (ARS.counts ? 'Playing' : 'Practice')).replace(/(\d) of (\d)/, '$1/$2'))}</small></div><div class="score-panel-score${long(state.score, ro) ? ' sx' : ''}">${state.score.toLocaleString()}</div></div>` +
             (game && opponent && ARS.counts
-              ? `<div class="score-panel-card r" style="--c:${cl(opponent)}"><div class="score-panel-face">${ava(opponent)}</div><div class="score-panel-text"><b>${esc(String(nameOf(opponent)).replace(/^Bot\s+(?=\S)/, ''))}</b><small>${ro ? 'Beat ' + ro.score.toLocaleString() : /^Bot\s/.test(nameOf(opponent)) ? 'Bot' : 'Not yet'}</small></div><div class="score-panel-score${ro && long(ro.score, state) ? ' sx' : ''}">${ro ? ro.score.toLocaleString() : '–'}</div></div>`
+              ? `<div class="score-panel-card r" style="--c:${cl(opponent)}"><div class="score-panel-face">${ava(opponent)}</div><div class="score-panel-text"><b>${esc(String(nameOf(opponent)).replace(/^Bot\s+(?=\S)/, ''))}</b><small>${ro ? (state.score > ro.score ? 'Passed!' : 'Beat ' + ro.score.toLocaleString()) : /^Bot\s/.test(nameOf(opponent)) ? 'Bot' : 'Not yet'}</small></div><div class="score-panel-score${ro && long(ro.score, state) ? ' sx' : ''}">${ro ? ro.score.toLocaleString() : '–'}</div></div>`
               : '');
           if (hud.drawnHtml !== h) {
             hud.drawnHtml = h;
@@ -418,6 +419,14 @@ function arcRival() {
       .replace(/^Bot\s+/, '')
       .slice(0, 12),
   };
+}
+/* once in a run, the moment you pass the other player's score; `leadSignAt` of a game says how far down it shows */
+function arcLead(state, y) {
+  const rival = state.passed ? null : arcRival();
+  if (!rival || !rival.score || state.score <= rival.score) return;
+  state.passed = 1;
+  arcSign(state, 'In the lead!', `${rival.name} got ${rival.score.toLocaleString()}`, { rank: 3, ms: 1500, y });
+  playEffect('chime', { vol: 0.6, pitch: 1.1 });
 }
 async function arcFinish(game) {
   if (!ARS || ARS.done) return;

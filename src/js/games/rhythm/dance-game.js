@@ -6,6 +6,7 @@ function danceChoiceTops(height) {
   const first = Math.max(height * 0.215, danceTitleTop(height) + 13.6);
   return [first, first + height * 0.185, height * 0.165];
 }
+D.choiceTops = danceChoiceTops;
 D.init = function (state) {
   makeSong(state);
   state.pick = 1;

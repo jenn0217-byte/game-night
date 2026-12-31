@@ -1,6 +1,7 @@
 /* Sky Hopper */
 arcDefine('hopper', {
   title: 'Sky Hopper',
+  leadSignAt: 0.3,
   blurb: 'Bounce up the grassy ledges. Don’t fall.',
   c1: '#7FB8FF',
   c2: '#3D62D8',

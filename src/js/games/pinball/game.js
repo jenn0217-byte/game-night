@@ -17,6 +17,7 @@ function flipperHit(ball, s, r) {
 }
 arcDefine('pinball', {
   title: 'Pinball',
+  leadSignAt: 0.62,
   blurb: 'Flip, finish goals, light the 4 stars for 2 balls at once.',
   c1: '#7B2CBF',
   c2: '#240046',

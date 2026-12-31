@@ -116,6 +116,7 @@ games/rock-paper-scissors/game
 games/air-hockey/game
 app/arcade-engine
 app/arcade-keep
+app/arcade-keys
 games/kart-dash/setup
 games/bubble-shooter/game
 games/crossword/game

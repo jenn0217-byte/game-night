@@ -1,5 +1,6 @@
 arcDefine('bubble', {
   title: 'Bubble Shooter',
+  leadSignAt: 0.56,
   blurb: 'Aim, bounce, pop three or more. Same level for both.',
   c1: '#3D7BFF',
   c2: '#1B2E7A',

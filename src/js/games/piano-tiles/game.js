@@ -5,6 +5,7 @@ const PIANO_SONG = [
 ]; // an original-ish nursery tune, as scale steps
 arcDefine('piano', {
   title: 'Piano Tiles',
+  leadSignAt: 0.2,
   blurb: 'Tap the dark tiles in order. Don’t tap an empty lane.',
   c1: '#2A2F42',
   c2: '#0D0F18',

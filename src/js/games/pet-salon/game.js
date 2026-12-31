@@ -7,6 +7,7 @@ const SALON_STEPS = [
 ];
 arcDefine('salon', {
   title: 'Pet Salon',
+  leadSignAt: 0.2,
   blurb: 'Scrub, dry, brush and bow. Pamper as many pets as you can.',
   c1: '#F783AC',
   c2: '#A61E4D',

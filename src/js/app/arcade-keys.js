@@ -1,0 +1,214 @@
+/*
+ * On a computer: the quick arcade games with the keyboard. A key does what a finger does on the glass
+ * (the same down, move and up of the game), so scores stay fair between a phone and a keyboard.
+ */
+(function () {
+  'use strict';
+  const DIRECTIONS = {
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    ArrowUp: 'up',
+    ArrowDown: 'down',
+    KeyA: 'left',
+    KeyD: 'right',
+    KeyW: 'up',
+    KeyS: 'down',
+  };
+  const STEP = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+  const DANCE_LANES = ['left', 'down', 'up', 'right'];
+  const PLUNGER_SECONDS = 0.9;
+  const held = new Map(); // key code: what happens when it is let go
+  const running = () =>
+    typeof ARS !== 'undefined' && ARS && ARS.S && !ARS.S.over && !ARS.hold && ARS.hasPictures ? ARS : null;
+  const isGo = code => code === 'Space' || code === 'Enter';
+
+  /* calls back in every picture until the key is let go or the run ends */
+  function whileHeld(code, state, each) {
+    const from = performance.now();
+    const next = now => {
+      if (!held.has(code) || !running() || ARS.S !== state) return;
+      each((now - from) / 1000);
+      requestAnimationFrame(next);
+    };
+    requestAnimationFrame(next);
+  }
+  function swipe(card, state, [dx, dy]) {
+    const at = { x: 50, y: state.H / 2, id: 'key' },
+      to = { x: 50 + dx * 10, y: state.H / 2 + dy * 10, id: 'key' };
+    card.down(state, at);
+    card.move(state, to);
+    card.up(state, to);
+  }
+  function press(card, state, code, x, y) {
+    const finger = { x, y, id: code };
+    card.down(state, finger);
+    if (card.up) held.set(code, () => card.up(state, finger));
+  }
+
+  /* each game answers true when the key means something to it */
+  const PLAY = {
+    snake(card, state, code) {
+      const direction = DIRECTIONS[code];
+      if (direction) swipe(card, state, STEP[direction]);
+      return !!direction;
+    },
+    roadhop(card, state, code) {
+      const direction = DIRECTIONS[code] || (isGo(code) && 'up');
+      if (direction) swipe(card, state, STEP[direction]);
+      return !!direction;
+    },
+    stack(card, state, code) {
+      if (!isGo(code) && code !== 'ArrowDown') return false;
+      card.down(state, { x: 50, y: state.H / 2, id: code });
+      return true;
+    },
+    hopper(card, state, code) {
+      const direction = DIRECTIONS[code];
+      if (direction === 'left' || direction === 'right') {
+        const side = STEP[direction][0];
+        held.set(code, () => {
+          state.tx = state.p.x;
+        });
+        whileHeld(code, state, () => {
+          state.tx = state.p.x + side * 18;
+        });
+        return true;
+      }
+      if (direction !== 'up' && !isGo(code)) return false;
+      const at = { x: state.p.x, y: state.p.y, id: code };
+      card.down(state, at);
+      card.up(state, at);
+      return true;
+    },
+    pinball(card, state, code) {
+      const direction = DIRECTIONS[code];
+      if (direction === 'left' || direction === 'right') {
+        if (!state.wait) press(card, state, code, direction === 'left' ? 20 : 80, state.H * 0.8);
+        return true;
+      }
+      if (direction !== 'down' && !isGo(code)) return false;
+      if (!state.wait || state.pull) return true;
+      const finger = { x: 95, y: state.H * 0.6, id: code };
+      card.down(state, finger);
+      held.set(code, () => card.up(state, finger));
+      whileHeld(code, state, seconds => {
+        const pulled = Math.min(1, seconds / PLUNGER_SECONDS);
+        card.move(state, { ...finger, y: finger.y + pulled * state.H * 0.22 });
+      });
+      return true;
+    },
+    piano(card, state, code) {
+      const lane = Math.max(
+        ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(code),
+        ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(code),
+      );
+      if (lane < 0) return false;
+      const y = state.H - state.TH * (state.next + 1.7) + state.y;
+      if (y > 14) press(card, state, code, lane * 25 + 12.5, y); // a tile that is still under the scores can't be played
+      return true;
+    },
+    rock(card, state, code) {
+      const lane = Math.max(
+        ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(code),
+        ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'].indexOf(code),
+      );
+      if (lane < 0) return false;
+      press(card, state, code, card.geo(state, 0, lane)[0], state.H * 0.9);
+      return true;
+    },
+    dance(card, state, code) {
+      const direction = DIRECTIONS[code];
+      if (state.pick) {
+        if (isGo(code)) {
+          const [easy, full, tall] = card.choiceTops(state.H),
+            top = Saved.get('gn-dance-diff') === 'BASIC' ? full : easy;
+          card.down(state, { x: 50, y: top + tall / 2, id: code });
+        } else if (direction === 'up' || direction === 'down')
+          Saved.set('gn-dance-diff', direction === 'up' ? 'BEGINNER' : 'BASIC');
+        else return false;
+        return true;
+      }
+      if (!direction) return false;
+      press(card, state, code, DANCE_LANES.indexOf(direction) * 25 + 12.5, state.H * 0.8);
+      return true;
+    },
+    paintrush(card, state, code) {
+      const direction = DIRECTIONS[code];
+      if (!direction && !isGo(code)) return false;
+      const thumb = (x, y) => ({ id: 'keys', x0: x, y0: y, x, y, t: performance.now(), mv: 0 });
+      if (direction) {
+        held.set(code, () => run());
+        const run = () => {
+          let dx = 0,
+            dy = 0;
+          for (const key of held.keys()) {
+            const step = STEP[DIRECTIONS[key]];
+            if (step) [dx, dy] = [dx + step[0], dy + step[1]];
+          }
+          const far = Math.hypot(dx, dy);
+          if (state.js && state.js.id !== 'keys') return;
+          state.js = far
+            ? { ...thumb(20, state.H - 20), x: 20 + (dx / far) * 13, y: state.H - 20 + (dy / far) * 13, mv: 13 }
+            : null;
+        };
+        run();
+        return true;
+      }
+      if (state.aj) return true;
+      const aim = (state.aj = thumb(80, state.H - 20));
+      held.set(code, () => {
+        if (state.aj !== aim) return;
+        state.aj = null;
+        if (performance.now() - aim.t < 260 && !state.over) card.tapShot(state, aim.x, aim.y);
+      });
+      return true;
+    },
+  };
+
+  addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const now = running();
+    if (now && PLAY[now.key]) {
+      if (event.target.closest?.('button') && isGo(event.code)) return; // the X was reached with Tab
+      if (
+        event.repeat ? held.has(event.code) || DIRECTIONS[event.code] : PLAY[now.key](ARC[now.key], now.S, event.code)
+      )
+        event.preventDefault();
+      return;
+    }
+    // Enter starts the run from the page before it
+    const start = document.querySelector('#view .arcplay');
+    if (event.code === 'Enter' && !event.repeat && start && !document.querySelector('#modal .sheet, .chres')) {
+      if (event.target.closest?.('button, a')) return;
+      event.preventDefault();
+      start.click();
+    }
+  });
+  const letGo = code => {
+    const end = held.get(code);
+    if (!held.delete(code)) return;
+    end();
+  };
+  addEventListener('keyup', event => letGo(event.code));
+  addEventListener('blur', () => {
+    for (const code of [...held.keys()]) letGo(code);
+  });
+
+  const KEYS = {
+    snake: 'arrow keys',
+    roadhop: 'arrow keys',
+    stack: 'space bar',
+    hopper: '← → steer, space shoots',
+    pinball: '← → flip, hold space to launch',
+    piano: 'D, F, J, K',
+    rock: 'A, S, D, F, G',
+    dance: 'arrow keys',
+    paintrush: 'arrows run, space shoots',
+  };
+  /* one line on the page before a run, only where there is a mouse */
+  window.arcadeKeysLine = key =>
+    KEYS[key] && matchMedia('(hover: hover) and (pointer: fine)').matches
+      ? `<p class="arckeys">Keyboard: ${KEYS[key]}</p>`
+      : '';
+})();
