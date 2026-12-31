@@ -158,9 +158,32 @@ G.life = {
     {
       const box = element.querySelector('.lpwheel:not(.idle)');
       if (box) {
-        let s0 = null;
+        /* the wheel follows the finger; letting go after a real pull spins it from there */
+        let s0 = null,
+          last = 0,
+          turned = 0;
+        const wheel = box.querySelector('.lp-wh'),
+          show = degrees => (wheel.style.transform = `rotate(${degrees.toFixed(1)}deg)`),
+          angle = event => {
+            const rect = box.getBoundingClientRect();
+            return (
+              (Math.atan2(event.clientY - rect.top - rect.height / 2, event.clientX - rect.left - rect.width / 2) *
+                180) /
+              Math.PI
+            );
+          };
         box.addEventListener('pointerdown', event => {
           s0 = [event.clientX, event.clientY];
+          last = angle(event);
+          turned = 0;
+          attempt(() => box.setPointerCapture(event.pointerId));
+        });
+        box.addEventListener('pointermove', event => {
+          if (!s0) return;
+          const now = angle(event);
+          turned += ((now - last + 540) % 360) - 180;
+          last = now;
+          show((ui.g.wAng || 0) + turned);
         });
         box.addEventListener('pointerup', event => {
           if (!s0) return;
@@ -168,10 +191,12 @@ G.life = {
           s0 = null;
           if (distance > 14) {
             const game = cur();
+            ui.g.wAng = (ui.g.wAng || 0) + turned;
             if (game) G.life.act('life-spin', { dataset: {} }, game);
-          }
+          } else show(ui.g.wAng || 0);
         });
         box.addEventListener('pointercancel', () => {
+          if (s0) show(ui.g.wAng || 0);
           s0 = null;
         });
       }

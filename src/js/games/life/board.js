@@ -60,6 +60,58 @@ const LIFE_POS = Array.from({ length: 80 }, (_, i) =>
   i < 10 ? LIFE_COLLEGE_ROAD.at(16 + i * LIFE_COLLEGE_STEP) : LIFE_MAIN.at(18 + (i - 10) * LIFE_MAIN_STEP),
 );
 const lifePosition = i => (i == null || i < 0 ? LIFE_START : LIFE_POS[Math.max(0, Math.min(79, i))]);
+/* a drive along the middle of the road: how far each space is, and where the car stands after any distance */
+function lifeRoute(from, spaces) {
+  const parts = [],
+    marks = [0];
+  let road = from.pos === 9 && from.path === 'career' ? LIFE_CAREER_ROAD : from.pos != null && from.pos > 9 ? LIFE_MAIN : LIFE_COLLEGE_ROAD,
+    at = road === LIFE_CAREER_ROAD || from.pos == null || from.pos < 0 ? 0 : from.pos < 10 ? 16 + from.pos * LIFE_COLLEGE_STEP : 18 + (from.pos - 10) * LIFE_MAIN_STEP,
+    length = 0;
+  const go = to => {
+    parts.push({ road, from: at, start: length });
+    length += Math.max(0, to - at);
+    at = to;
+  };
+  spaces.forEach(i => {
+    if (i > 9 && road !== LIFE_MAIN) {
+      go(road.L);
+      road = LIFE_MAIN;
+      at = 0;
+    }
+    go(i < 10 ? 16 + i * LIFE_COLLEGE_STEP : 18 + (i - 10) * LIFE_MAIN_STEP);
+    marks.push(length);
+  });
+  const point = d => {
+    let k = parts.length - 1;
+    while (k > 0 && parts[k].start > d) k--;
+    return parts[k].road.at(parts[k].from + Math.max(0, d) - parts[k].start);
+  };
+  return {
+    length,
+    marks,
+    place(d) {
+      const [x, y] = point(d),
+        back = point(Math.max(0, d - 7)),
+        ahead = point(Math.min(length, d + 7));
+      return [x, y, Math.atan2(ahead[1] - back[1], ahead[0] - back[0])];
+    },
+  };
+}
+/* part of the way from one direction to another, the short way round */
+const lifeTurnTo = (from, to, part) => {
+  const by = ((((to - from) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+  return from + by * Math.min(1, part);
+};
+/* a car gets going, rolls and brakes: how much of the way is done after this part of the time */
+function lifeDriveEase(time) {
+  const start = 0.14,
+    brake = 0.26,
+    top = 1 / (1 - start / 2 - brake / 2);
+  if (time < start) return (top * time * time) / (2 * start);
+  if (time < 1 - brake) return top * (time - start / 2);
+  const left = 1 - time;
+  return 1 - (top * left * left) / (2 * brake);
+}
 const lifeCarPosition = v =>
   v.pos == null ? LIFE_START : v.pos === 9 && v.path === 'career' ? LIFE_OFFICE : lifePosition(v.pos);
 const LIFE_WHEEL_COLORS = [

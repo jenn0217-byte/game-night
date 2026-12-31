@@ -79,7 +79,10 @@ const lifeFocus = game => {
   const [x, y] = lifeCarPosition(game.pl[p]);
   return [x, y + 18];
 };
+/* where each car stood last, for a smooth start from the side of the road */
+const LIFE_STOOD = {};
 function lifeSetCar(opponent, x, y, a, lift) {
+  LIFE_STOOD[opponent] = [x, y, a];
   const element = document.getElementById('lpcar-' + opponent);
   if (element)
     element.style.transform = `translate(${x.toFixed(1)}px,${(y - (lift || 0)).toFixed(1)}px) translate(-50%,-50%) rotate(${((a * 180) / Math.PI).toFixed(1)}deg)`;

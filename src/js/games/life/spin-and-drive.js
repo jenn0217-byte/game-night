@@ -19,6 +19,8 @@ function lifeRun(game, run, lifeCam) {
     xsI.length = 0;
     xsI.push(null, null);
   }
+  const spaces = xsI.filter(i => i != null),
+    route = spaces.length ? lifeRoute(fromPlace, spaces) : null;
   const n = xsNow.length - 1,
     spin = game.spin && fromPlace.pos != null,
     T0 = run.t0 + (spin ? LIFE_SPIN_MS + 400 : 150),
@@ -42,6 +44,17 @@ function lifeRun(game, run, lifeCam) {
   }
   const [x0, y0, r0] = xsNow[0];
   lifePillFade();
+  {
+    /* a car that stood beside the other one first rolls to the middle of the road */
+    const car = document.getElementById('lpcar-' + mover),
+      stood = LIFE_STOOD[mover];
+    if (car && spin && stood && Math.hypot(stood[0] - x0, stood[1] - y0) < 60) {
+      lifeSetCar(mover, ...stood);
+      void car.getBoundingClientRect();
+      car.style.transition = 'transform .4s ease-in-out';
+      setTimeout(() => (car.style.transition = ''), 450);
+    }
+  }
   lifeSetCar(mover, x0, y0, r0);
   if (!lifeCam.init) {
     lifeCam.init = 1;
@@ -111,11 +124,22 @@ function lifeRun(game, run, lifeCam) {
       const e = k === n - 1 ? 1 - Math.pow(1 - u, 2) : u;
       const X = P0[0] + (P1[0] - P0[0]) * e,
         Y = P0[1] + (P1[1] - P0[1]) * e;
-      lifeSetCar(mover, X, Y, P0[2] + da * e, Math.sin(u * Math.PI) * 2.4);
-      lifeCam.tx = X;
-      lifeCam.ty = Y + 18;
+      let at = Math.round(s);
+      if (route) {
+        const gone = route.length * lifeDriveEase(progress),
+          [x, y, turn] = route.place(gone),
+          ahead = route.place(Math.min(route.length, gone + 16));
+        lifeSetCar(mover, x, y, lifeTurnTo(xsNow[0][2], turn, gone / 16));
+        lifeCam.tx = ahead[0];
+        lifeCam.ty = ahead[1] + 18;
+        at = 0;
+        while (at < n && route.marks[at + 1] <= gone + 3) at++;
+      } else {
+        lifeSetCar(mover, X, Y, P0[2] + da * e);
+        lifeCam.tx = X;
+        lifeCam.ty = Y + 18;
+      }
       if (!lifeCam.raf) lifeDrive(lifeCam);
-      const at = Math.round(s);
       if (at > 0 && at < n && !fired[at]) {
         fired[at] = 1;
         lifeGolfSound('step', { pitch: 1 + Math.min(at, 10) * 0.025 });
