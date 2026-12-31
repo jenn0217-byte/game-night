@@ -47,3 +47,35 @@ test('the same lean gives the same push in every grip', async () => {
     assert.ok(Math.abs(y - 12) < 0.5, `held at ${slant} degrees, 12 toward you feels like ${y}`);
   }
 });
+
+test('the ball glides evenly on a 90 Hz screen and does not race after a hiccup', async () => {
+  const page = await app.open();
+  await page.evaluate(() => window.BotGames.start('tilt', 'med'));
+  await page.waitForSelector('[data-act="tilt-play"]');
+  const seen = await page.evaluate(() => {
+    const tilt = window.ArcadeGames.tilt,
+      state = { W: 100, H: 160, rnd: () => 0.5, score: 0, t: 0, over: false, fx: [] };
+    tilt.init(state);
+    Object.assign(state, { go: true, mode: 'finger', drag: null, stars: [], sink: null, lt: 0 });
+    /* no walls in the way: the ball rolls freely */
+    for (let b = state.pw.getBodyList(); b; ) {
+      const next = b.getNext();
+      if (b !== state.pb) state.pw.destroyBody(b);
+      b = next;
+    }
+    state.pb.setLinearVelocity(planck.Vec2(3, 0));
+    const moved = dt => {
+      const x = state.b.x;
+      tilt.stepBall(state, dt);
+      return state.b.x - x;
+    };
+    for (let i = 0; i < 5; i++) moved(1 / 90);
+    const even = Array.from({ length: 12 }, () => moved(1 / 90));
+    moved(1.5); // a hiccup
+    return { even, after: moved(1 / 60), normal: moved(1 / 60) };
+  });
+  const least = Math.min(...seen.even),
+    most = Math.max(...seen.even);
+  assert.ok(most / least < 1.15, `every picture moves the ball about as far: ${least} to ${most}`);
+  assert.ok(seen.after < seen.normal * 1.3, `after a hiccup ${seen.after}, usually ${seen.normal}`);
+});

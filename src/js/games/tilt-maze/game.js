@@ -147,6 +147,7 @@ window.tiltPhysics =
     const world = new physics.World({ gravity: physics.Vec2(0, 0) });
     state.pw = world;
     state.acc = 0;
+    state.stepFrom = null; // where the ball was one step earlier
     const walls = world.createBody({ type: 'static' }),
       T = (1.7 * toMeters) / 2;
     const box = (x1, y1, x2, y2) => {
@@ -392,16 +393,17 @@ window.tiltPhysics =
       ax = acc(tx);
       ay = acc(ty);
     }
-    state.sx += (tx - state.sx) * 0.15;
-    state.sy += (ty - state.sy) * 0.15;
+    const lean = 1 - Math.exp(-dt * 10);
+    state.sx += (tx - state.sx) * lean;
+    state.sy += (ty - state.sy) * lean;
     state.pw.setGravity(planck.Vec2(ax * toMeters, ay * toMeters));
     state.pb.setAwake(true);
-    state.acc += dt;
-    let n = 0;
-    while (state.acc >= 1 / 120 && n < 6) {
+    state.acc = Math.min(state.acc + dt, 6 / 120); // after a hiccup the ball goes on, it does not race to catch up
+    while (state.acc >= 1 / 120) {
+      const at = state.pb.getPosition();
+      state.stepFrom = { x: at.x, y: at.y };
       state.pw.step(1 / 120, 8, 3);
       state.acc -= 1 / 120;
-      n++;
     }
     const linearVelocity = state.pb.getLinearVelocity(),
       speed = Math.hypot(linearVelocity.x, linearVelocity.y) / toMeters;
@@ -410,8 +412,11 @@ window.tiltPhysics =
       state.pb.setLinearVelocity(planck.Vec2(linearVelocity.x * k, linearVelocity.y * k));
     }
     const position = state.pb.getPosition();
-    ball.x = position.x / toMeters;
-    ball.y = position.y / toMeters;
+    /* drawn between the last two steps of the physics, so it glides on every screen, 60 or 120 pictures a second */
+    const from = state.stepFrom || position,
+      part = Math.min(1, state.acc * 120);
+    ball.x = (from.x + (position.x - from.x) * part) / toMeters;
+    ball.y = (from.y + (position.y - from.y) * part) / toMeters;
     ball.vx = linearVelocity.x / toMeters;
     ball.vy = linearVelocity.y / toMeters;
     state.rot = (state.rot || 0) + (speed * dt) / (cellSize * 0.28);
