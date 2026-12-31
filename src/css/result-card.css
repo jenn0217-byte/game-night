@@ -14,7 +14,7 @@ html .chres .chrescap.win {
 /* result card: feet stand on the step with a soft shadow, the winner jumps and gets the crown, the other one slumps */
 .chres .chrespair > div > svg {
   position: relative;
-  top: 27px;
+  top: clamp(14px, calc(14px + (100vw - 320px) * 0.19), 27px); /* narrower phones draw smaller figures */
   z-index: 1;
   transform-origin: 50% 94%;
 }

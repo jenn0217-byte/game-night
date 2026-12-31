@@ -181,21 +181,24 @@ test('a shop picture is drawn once and kept for the next visit', async () => {
       portrait: async look => (asked.push(Object.values(look.shop.wear)[0]), 'data:image/gif;base64,R0lGODlhAQABAAAAACw='),
       preload: () => new Promise(() => {}),
     });
-    const visit = async () => {
-      document.querySelector('[data-gnshop]').click();
-      const from = performance.now();
-      while (!document.querySelector('.trs [data-dn]') && performance.now() - from < 8000)
-        await new Promise(next => setTimeout(next, 50));
-      await new Promise(next => setTimeout(next, 600));
-    };
+    const kept = async () => (await (await caches.open('gn-shop')).keys()).length,
+      visit = async () => {
+        document.querySelector('[data-gnshop]').click();
+        for (let quiet = 0, last = -1, tries = 0; quiet < 8 && tries < 200; tries++) {
+          await new Promise(next => setTimeout(next, 100));
+          const now = document.querySelector('.trs [data-dn]') && (await kept()) >= asked.length ? asked.length : -1;
+          quiet = now >= 0 && now === last ? quiet + 1 : 0;
+          last = now;
+        }
+      };
     await visit();
     const first = asked.length,
-      kept = (await (await caches.open('gn-shop')).keys()).length;
+      saved = await kept();
     document.querySelector('[data-act=tab][data-t=play]').click();
     await visit();
     window.Models3d = real;
-    return { first, kept, twice: asked.length - new Set(asked).size };
+    return { first, saved, twice: asked.length - new Set(asked).size };
   });
-  assert.ok(drawn.first > 0 && drawn.kept >= drawn.first, JSON.stringify(drawn));
+  assert.ok(drawn.saved > 0 && drawn.saved >= drawn.first, JSON.stringify(drawn));
   assert.equal(drawn.twice, 0, JSON.stringify(drawn));
 });
