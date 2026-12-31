@@ -91,3 +91,31 @@ body:has(#kvturn) :is(#gnx, #gnxs) {
 #kwL:has(~ #kwR .kws.go:not([hidden])) #kwW {
   display: none;
 }
+/* very narrow side panels (a small phone): the words stay inside their buttons */
+#kwL,
+#kwR {
+  container-type: inline-size;
+}
+@container (max-width: 66px) {
+  #kwL .kwb {
+    padding-inline: 2px;
+  }
+  #kwR .kwb {
+    padding-inline: 0;
+  }
+  #kwR .kwb.drf b {
+    font-size: 28cqi;
+  }
+  #kwR .kwb.brk {
+    font-size: 24cqi;
+  }
+  #kwR .kws.go {
+    padding: 8px 0;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  #kwR .kws.go svg {
+    display: block;
+    margin: 0 auto 3px;
+  }
+}
