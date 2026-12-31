@@ -235,21 +235,6 @@ html body #view.home-sw > h3.cat {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 }
-html body #view .t3 > img.oico {
-  box-sizing: border-box !important;
-  padding: 5px !important;
-  object-fit: contain !important;
-  background: linear-gradient(160deg, #fff0f6, #f8c6db) !important;
-  box-shadow: inset 0 -3px 0 rgba(194, 51, 122, 0.12) !important;
-}
-html.dark body #view .t3 > img.oico {
-  background: linear-gradient(160deg, #4a2d3d, #2e1f2a) !important;
-}
-html body #view .t3 > img.oico[src^='data:image/svg'] {
-  padding: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
-}
 html body #view > .srow {
   margin-left: -16px !important;
   margin-right: -16px !important;

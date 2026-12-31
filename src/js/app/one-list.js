@@ -5,38 +5,12 @@
  */
 (function () {
   if (!window.PhoneOrTv) return;
-  const LIST_ICONS = {
-    headsup: 'gi/fb4bfef70f6104.svg?v=1',
-    bluff: 'gi/76671060853e15.webp?v=1',
-    trivia: 'gi/412d923782a18e.webp?v=1',
-    judges: 'gi/1a5e48d0f215bc.webp?v=1',
-    tvdance: 'gi/bc44a65dc20b34.svg?v=1',
-    tvlaser: 'gi/4bbd312440d9ba.svg?v=1',
-    tvadv: 'gi/23d41035829bf7.svg?v=1',
-    madlibs: 'gi/6167e4cce568c0.webp?v=1',
-    mystery: 'gi/03265a0747c832.webp?v=1',
-    ornament: 'gi/f2e2b13d8976bc.webp?v=1',
-    chimney: 'gi/3db3c2f67f2f12.webp?v=1',
-    snowman: 'gi/a77af5b5d69cbf.webp?v=1',
-    sled: 'gi/bc143b2a7e0889.webp?v=1',
-    tvdarts: 'gi/84194fb660b44a.svg?v=1',
-    retrobowl: 'gi/228b398df010d1.svg?v=1',
-    cats: 'gi/edabcb9a3dafdf.webp?v=1',
-    codenames: 'gi/160d9dd55fd288.webp?v=1',
-    jigsaw: 'gi/2574c11314f237.webp?v=1',
-    spooky: 'gi/1a53cf41b6a7de.webp?v=1',
-    tvparty: 'gi/77c0dd5aacce5e.webp?v=1',
-    witty: 'gi/70b644c1d1e9a8.webp?v=1',
-  };
   const sea = (() => {
     const date = new Date(),
       m = date.getMonth() + 1,
       day = date.getDate();
     return m === 12 || (m === 11 && day >= 15) || (m === 1 && day <= 1);
   })();
-  const img = k => `<img class="ico oico" src="${LIST_ICONS[k]}" alt="" draggable="false">`;
-  const emo = (e, c) =>
-    `<svg class="ico" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="${c}"/><text x="19" y="26.5" font-size="19" text-anchor="middle">${e}</text></svg>`;
   /* key, title, category, mode, minutes, blurb, christmas only */
   const L = [
     [
@@ -183,7 +157,6 @@
     };
     ONE.add(k);
     attempt(() => (GAME_COUNTS[k] = [mode, mn]));
-    attempt(() => (ICON[k] = LIST_ICONS[k] ? img(k) : emo('🎲', '#1F6BFF')));
     attempt(() => NO_SHEET_GAMES.add(k));
     attempt(() => {
       const c = CATS.find(c => c[0] === cat);

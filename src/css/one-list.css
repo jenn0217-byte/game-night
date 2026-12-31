@@ -1,5 +1,5 @@
-img.ico.oico {
+/* a game's picture has its own rounded corners and light */
+img.game-picture {
   object-fit: contain;
-  border-radius: 9px;
-  background: transparent;
+  background: none;
 }
