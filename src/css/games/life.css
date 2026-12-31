@@ -867,6 +867,9 @@ button.lpp-car i {
   color: #c0392b;
   margin-top: 2px;
 }
+.lpev.special .lpev-n {
+  color: #4b5063;
+}
 .lpp-t b {
   display: flex;
   min-width: 0;
@@ -1244,4 +1247,33 @@ button.lpp-t {
 /* under the pages that open over a game (20): How to play covers the cards */
 .gp-sheet:is(.lpsheet, .lptiles) {
   z-index: 19;
+}
+
+/* the drawing on an event card */
+.lifepic {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* the drawing of a Life tile */
+.lptn .lptn-i {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  margin-right: 8px;
+}
+.lptn-i .lifepic {
+  width: 30px;
+  height: 30px;
+}
+/* a card in its space's own color */
+.lpev.special .lpev-c {
+  --cc: var(--space);
+  --ct: color-mix(in srgb, var(--space) 16%, #fff);
+}
+.lpev.special:not(.loss) .lpev-c em {
+  color: var(--space);
 }

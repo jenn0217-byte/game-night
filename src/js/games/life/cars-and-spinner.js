@@ -155,9 +155,11 @@ function lifePlatesCatchUp(game) {
   if (!top || !old || old.key === (game.spinId || 0)) return;
   top.innerHTML = lifePlates(game);
   const from = performance.now(),
-    amounts = P.map(p => ({ element: top.querySelector(`.lpp.${p} em`), a: old.pl[p].cash, b: game.pl[p].cash })).filter(
-      x => x.element && x.a !== x.b,
-    );
+    amounts = P.map(p => ({
+      element: top.querySelector(`.lpp.${p} em`),
+      a: old.pl[p].cash,
+      b: game.pl[p].cash,
+    })).filter(x => x.element && x.a !== x.b);
   const step = now => {
     const done = Math.min(1, Math.max(0, now - from) / 800);
     amounts.forEach(({ element, a, b }) => {
@@ -196,7 +198,7 @@ const lifeCard = (k, i, ico, name, lines, flip, act, val) =>
   `<button class="lpkard ${k}${flip ? ' flip' : ''}" style="--d:${0.12 + i * 0.16}s" data-act="${act || 'life-pick'}" ${val != null ? `data-v="${val}"` : `data-i="${i}"`}><span class="lpcf"><span class="lph">${{ career: 'CAREER', house: 'HOUSE', college: 'COLLEGE', job: 'CAREER', salary: 'SALARY', estate: 'RETIRE', acres: 'RETIRE' }[k]}</span><span class="lpart"><i>${ico}</i></span><b>${esc(name)}</b>${lines}</span><span class="lpcb"><i>LIFE<br>PATH</i></span></button>`;
 /* one event card after the car stops */
 function lifeEvent(element, game, seat, position, done) {
-  const square = LIFE_SPACES[position],
+  const square = LIFE_SPACES[position] && { ...LIFE_SPACES[position], txt: lifeHappening(game, seat, position) },
     player = game.pl[seat],
     mid = element.querySelector('.gp-mid');
   if (!square || !mid) return 0;
@@ -283,6 +285,13 @@ function lifeEvent(element, game, seat, position, done) {
     t = esc(square.txt);
     big = e.big;
     note = esc(e.note);
+  } else if ('CYSO+'.includes(square.t)) {
+    const event = game.ev && game.ev.i === position ? game.ev : { big: '', note: '' };
+    k = /^−|lost$/.test(event.big) ? 'loss special' : 'life special';
+    h = { C: 'PARTY', Y: 'FAMILY', S: 'STOCK MARKET', O: 'DREAM TRIP', '+': 'LUCKY BREAK' }[square.t];
+    t = esc(square.txt);
+    big = event.big;
+    note = esc(event.note);
   } else if (square.t === 'F') {
     k = 'stop';
     h = 'YOU’RE FIRED';
@@ -302,9 +311,11 @@ function lifeEvent(element, game, seat, position, done) {
     t = 'Go back to school?';
     big = 'Your choice';
   }
+  if (LIFE_FACES[position]) ico = lifePicture(position);
   document.querySelectorAll('#view .gp-life .lpcall').forEach(sign => sign.remove()); // the card has the word now
   const box = document.createElement('div');
   box.className = 'lpev ' + k;
+  if (LIFE_COLORS[square.t]) box.style.setProperty('--space', LIFE_COLORS[square.t]);
   box.innerHTML = `<div class="lpev-c"><span class="lph">${h}</span><span class="lpart"><i>${ico}</i></span><b>${t}</b>${big ? `<em>${big}</em>` : ''}${note ? `<span class="lpev-n">${note}</span>` : ''}<small>${who}</small></div>`;
   box.querySelector('.lpev-c').insertAdjacentHTML('beforeend', '<span class="lpev-x">Tap to close</span>');
   let closed = false;

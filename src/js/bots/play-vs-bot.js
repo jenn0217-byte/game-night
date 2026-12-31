@@ -587,8 +587,9 @@ botEngine.cands = function (game) {
   element.content.querySelectorAll('[data-act]').forEach(element => {
     if (element.disabled || element.getAttribute('aria-disabled') === 'true') return;
     const act = element.dataset.act;
-    const allow = (botEngine.B[game.type] || {}).allow;
+    const { allow, skip } = botEngine.B[game.type] || {};
     if (!act.startsWith(game.type + '-') || (allow ? !allow.test(act) : botEngine.SKIP.test(act))) return;
+    if (skip && skip(game, act, element.dataset)) return;
     out.push({ a: act, ds: { ...element.dataset } });
   });
   return out;

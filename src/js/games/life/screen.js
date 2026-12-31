@@ -70,7 +70,7 @@ G.life = {
               : 'Choose your road'
           : ov.path && !game.offer
             ? `${nameHtml(opp)}’s turn`
-            : `${nameHtml(opp)} ${{ night: 'is thinking', retire: 'is retiring' }[(game.offer || {}).k] || 'is picking a ' + (game.offer ? game.offer.k : 'road')}`;
+            : `${nameHtml(opp)} ${{ night: 'is thinking', dream: 'is thinking', retire: 'is retiring' }[(game.offer || {}).k] || 'is picking a ' + (game.offer ? game.offer.k : 'road')}`;
     const top = `<div class="lptop">${lifePlates(game)}</div>`;
     const solo = can && ov.retired && myPlayer.path;
     const wheel = `<button class="lpwheel${canSpin ? '' : ' idle'}" ${canSpin ? 'data-act="life-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}>${lifeWheel(canSpin, ui.g.wAng)}</button>`;
@@ -632,6 +632,16 @@ G.life = {
           );
         return;
       }
+      if (offer.k === 'dream') {
+        if (i === 0) {
+          me_.cash -= offer.amt;
+          lifeFix(me_);
+          me_.tiles = [...(me_.tiles || []), LIFE_TILES[randomInt(LIFE_TILES.length)]];
+        }
+        msg = `${nameOf(me)} ${i === 0 ? 'takes the trip: +1 Life tile' : 'stays home'}`;
+        await lifeUpdate(game, pass({ pl: players, offer: null, msg }));
+        return;
+      }
       if (offer.k === 'retire') {
         me_.home2 = i === 0 ? 'estates' : 'acres';
         if (i === 1) me_.tiles = [...(me_.tiles || []), LIFE_TILES[randomInt(LIFE_TILES.length)]];
@@ -681,7 +691,7 @@ G.life = {
         if (pos >= 79) break;
       }
       me_.pos = pos;
-      const square = LIFE_SPACES[pos];
+      const square = { ...LIFE_SPACES[pos], txt: lifeHappening(game, me, pos) };
       let offer = null,
         wg = null,
         again = 0,
@@ -753,6 +763,44 @@ G.life = {
           event = { big: '−' + lifeMoney(square.amt), note: `No ${square.ins} insurance` };
         }
         msg += `${square.txt}: ${event.big}`;
+      } else if (square.t === 'C') {
+        const gift = Math.min(square.amt, Math.max(0, players[opp].cash));
+        players[opp].cash -= gift;
+        me_.cash += gift;
+        event = gift
+          ? { big: '+' + lifeMoney(gift), note: `A gift from ${nameOf(opp)}` }
+          : { big: '$0', note: `${nameOf(opp)} has no cash` };
+        msg += `${square.txt}: ${event.big}`;
+      } else if (square.t === 'Y') {
+        const sum = me_.kids * square.amt;
+        me_.cash += sum;
+        event = sum
+          ? { big: (sum > 0 ? '+' : '') + lifeMoney(sum), note: `${lifeMoney(Math.abs(square.amt))} for each kid` }
+          : { big: '$0', note: 'No kids yet' };
+        msg += `${square.txt}: ${event.big}`;
+      } else if (square.t === 'S' && square.amt > 0) {
+        if (me_.stock) {
+          me_.cash += square.amt;
+          event = { big: '+' + lifeMoney(square.amt), note: 'The stock went up' };
+        } else {
+          me_.stock = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => x !== players[opp].stock))[0];
+          event = { big: 'Free stock', note: `Lucky number ${me_.stock}: $10,000 each time it is spun` };
+        }
+        msg += `${square.txt} ${event.big}`;
+      } else if (square.t === 'S') {
+        event = me_.stock
+          ? { big: 'Stock lost', note: `Lucky number ${me_.stock} is gone` }
+          : { big: '$0', note: 'No stock, no loss' };
+        me_.stock = 0;
+        msg += `${square.txt}: ${event.note}`;
+      } else if (square.t === '+') {
+        again = 1;
+        event = { big: 'Spin again', note: '' };
+        msg += `${square.txt}. Spin again`;
+      } else if (square.t === 'O') {
+        offer = { k: 'dream', amt: square.amt, txt: square.txt, i: pos };
+        event = { big: 'Your choice', note: `${lifeMoney(square.amt)} for a Life tile` };
+        msg += `${square.txt}?`;
       } else if (square.t === 'F' || square.t === 'K') {
         offer = { k: 'career', o: lifeDealJobs(me_, players[opp]), why: square.t === 'F' ? 'fired' : 'crisis' };
         msg += square.t === 'F' ? 'Fired! Time for a new career' : 'Mid-life crisis! Time for a new career';

@@ -123,6 +123,24 @@ function lifeOfferSheet(game, flip) {
             ),
           2,
         );
+  if (offer.k === 'dream')
+    return wrap(
+      esc(offer.txt) + '?',
+      lifeCard(
+        'house',
+        0,
+        lifePicture(offer.i),
+        'Go for it',
+        `${money('Cost', offer.amt, 'neg')}<span class="lpln">Get a Life tile, worth $50,000 to $250,000</span>`,
+        flip,
+      ).replace('>HOUSE<', '>DREAM TRIP<') +
+        lifeCard('acres', 1, '🛋️', 'Stay home', '<span class="lpln">Keep your money</span>', flip).replace(
+          '>RETIRE<',
+          '>HOME<',
+        ),
+      2,
+      `<p class="lpsub">You have ${lifeMoney(myPlayer.cash)}</p>`,
+    );
   if (offer.k === 'retire') {
     const less = ov.retired ? '' : ` (${esc(nameOf(opp))} is still playing)`;
     return wrap(
@@ -156,13 +174,13 @@ function lifeOfferSheet(game, flip) {
 function lifeTilesSheet(game, p) {
   const player = game.pl[p],
     mine = p === me,
-    names = lifeTileNames(player.tiles),
+    names = lifeTileNames(game, p),
     show = game.status !== 'active';
   const who = mine ? 'Your' : esc(nameOf(p)) + '’s';
   const rows = names
     .map(
-      (n, k) =>
-        `<li><i class="lptn-i">⭐</i><strong>${esc(n)}</strong><i class="lptn-v">${show ? lifeMoney(player.tiles[k]) : '?'}</i></li>`,
+      ([name, picture], k) =>
+        `<li><i class="lptn-i">${lifeDrawing(picture)}</i><strong>${esc(name)}</strong><i class="lptn-v">${show ? lifeMoney(player.tiles[k]) : '?'}</i></li>`,
     )
     .join('');
   return `<button class="wi-dim lpdim" data-act="life-tiles-x" aria-label="Close"></button><div class="gp-sheet lptiles"><h3>${who} life so far</h3>
@@ -191,7 +209,7 @@ function lifeShopSheet(game) {
         )}</div><button class="btn lpbuy" data-act="life-stock" ${sel ? '' : 'disabled'}>${sel ? `Buy number ${sel}` : 'Pick a number'}</button>`;
   const ins = (k, ico, name, cost, covers, has) =>
     `<div class="lpshop-row"><span class="lpshop-ico">${ico}</span><div><b>${name} · ${lifeMoney(cost)}</b><small>${covers}</small></div>${has ? '<span class="lpok">Covered</span>' : `<button class="btn ghost lpbuy2" data-act="life-ins" data-k="${k}">Buy</button>`}</div>`;
-  return `<button class="wi-dim lpdim" data-act="life-shop-x" aria-label="Close"></button><div class="gp-sheet lpsheet lpshop"><h3>Before you spin</h3>${stock}${ins('car', '🚗', 'Car insurance', 10, 'Covers Flat tire and Car accident', v.carIns)}${v.house ? ins('home', '🏠', 'Home insurance', lifeHomeIns(v.house), 'Covers Tornado damage and Roof leaks', v.homeIns) : ''}<button class="btn" data-act="life-shop-x">Done</button></div>`;
+  return `<button class="wi-dim lpdim" data-act="life-shop-x" aria-label="Close"></button><div class="gp-sheet lpsheet lpshop"><h3>Before you spin</h3>${stock}${ins('car', '🚗', 'Car insurance', 10, 'Covers flat tires, accidents and other car trouble', v.carIns)}${v.house ? ins('home', '🏠', 'Home insurance', lifeHomeIns(v.house), 'Covers storms, leaks and other damage', v.homeIns) : ''}<button class="btn" data-act="life-shop-x">Done</button></div>`;
 }
 /* the end: Millionaire Estates and Countryside Acres */
 function lifeFinish(players) {

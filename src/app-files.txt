@@ -232,6 +232,7 @@ games/guess-who/game
 games/sorry/game
 games/dominos/game
 games/life/cards
+games/life/events
 games/life/board
 games/life/cars-and-spinner
 games/life/camera

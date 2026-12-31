@@ -32,19 +32,19 @@ const LIFE_SPACES = [
   'L|Run a marathon',
   'J|Concert tickets|Entertainer|10',
   'P',
-  'L|Volunteer at a shelter',
+  'C|Birthday party|10',
   'F|You’re fired!',
   'L|Learn to salsa',
   'M|Get married!',
   'J|Honeymoon flight|Pilot|15',
   'P',
   'B|It’s a baby!',
-  'L|Plant a garden',
+  '+|Find a shortcut',
   '$+25|Win a cooking contest',
   'P',
   'D|Taxes due',
   'B|It’s a baby!',
-  'L|Family vacation',
+  'O|African safari|100',
   '$+30|Find buried treasure',
   'P',
   'J|Vet bill|Veterinarian|15',
@@ -52,7 +52,7 @@ const LIFE_SPACES = [
   'T|Twins!',
   'P',
   'A|Tornado damage|home|25',
-  'L|Coach Little League',
+  'Y|Kids’ lemonade stand|5',
   '$+40|Invent a gadget',
   'P',
   'B|It’s a baby!',
@@ -63,7 +63,7 @@ const LIFE_SPACES = [
   'A|Car accident|car|30',
   'L|Learn to skydive',
   'P',
-  'B|It’s a baby!',
+  'Y|Summer camp|-5',
   'J|Doctor visit|Doctor|20',
   'J|Big game tickets|Pro Athlete|15',
   'P',
@@ -77,20 +77,20 @@ const LIFE_SPACES = [
   'P',
   'K|Mid-life crisis!',
   'L|Grandkids visit',
-  '$+60|Stocks soar',
+  'S|Stock market zooms!|60',
   'P',
   'A|Roof leaks|home|20',
   'J|New phone|Salesperson|10',
   'P',
   'J|Tutoring|Teacher|10',
-  'D|Taxes due',
+  'S|Stock market slumps|-1',
   'L|Tour Europe',
   'P',
   '$+40|Hit the lottery',
   'J|Dinner party|Chef|15',
   'L|Teach a grandkid to fish',
   'P',
-  '$+20|Rare stamp',
+  'C|Golden anniversary|20',
   'L|Retirement party',
   'R|Retire!',
 ].map(x => {
@@ -100,7 +100,7 @@ const LIFE_SPACES = [
   if (t === 'A') return { t, txt: parts[1], ins: parts[2], amt: +parts[3] };
   return {
     t,
-    amt: t === '$' ? +parts[0].slice(1) : 0,
+    amt: t === '$' ? +parts[0].slice(1) : +parts[2] || 0,
     txt: parts[1] || (t === 'P' ? 'Pay Day' : t === 'D' ? 'Taxes due' : ''),
   };
 });
@@ -165,25 +165,77 @@ const LIFE_HOUSES = [
 ];
 const LIFE_TILES = [50, 100, 100, 150, 150, 200, 250, 50, 100, 200, 250, 150, 100, 50, 200];
 /* each Life tile is a life achievement; the name comes from its value and how many of that value you already hold */
+/* Life tiles: what you did in life and its picture (a key of LIFE_ART), ten for each value */
 const LIFE_TILE_NAMES = {
-  50: ['Learned to bake bread', 'Ran a 5K', 'Planted a tree', 'Read 100 books', 'Learned to knit'],
-  100: [
-    'Adopted a rescue dog',
-    'Learned a new language',
-    'Volunteered all summer',
-    'Built a treehouse',
-    'Saved a stranger’s cat',
+  50: [
+    ['Learned to bake bread', '🍳'],
+    ['Ran a 5K', 'flag'],
+    ['Planted a tree', '🌄'],
+    ['Read 100 books', 'books'],
+    ['Knitted for everyone', 'gift'],
+    ['Caught a giant fish', 'fish'],
+    ['Learned to surf', '🏖'],
+    ['Made the best coffee in town', 'coffee'],
+    ['Flew the highest kite', 'kite'],
+    ['Baked a wedding cake', 'cake'],
   ],
-  150: ['Climbed a mountain', 'Ran a marathon', 'Started a book club', 'Fostered kittens', 'Painted a mural'],
-  200: ['Wrote a novel', 'Opened a bakery', 'Won a science prize', 'Coached a winning team', 'Built a school'],
-  250: ['Won the Nobel Prize', 'Cured a disease', 'Saved the rainforest', 'Became an astronaut', 'Won an Olympic gold'],
+  100: [
+    ['Adopted a rescue dog', 'dog'],
+    ['Learned a new language', 'openbook'],
+    ['Volunteered all summer', 'club'],
+    ['Built a treehouse', '🔧'],
+    ['Saved a stranger’s cat', '🐾'],
+    ['Camped in every state', 'tent'],
+    ['Hosted a radio show', 'radio'],
+    ['Won a dance contest', 'music'],
+    ['Traced the family tree', 'frame'],
+    ['Learned to fly a plane', '✈'],
+  ],
+  150: [
+    ['Climbed a mountain', '🌄'],
+    ['Ran a marathon', 'flag'],
+    ['Started a book club', 'books'],
+    ['Fostered kittens', '🐾'],
+    ['Painted a mural', '🏅'],
+    ['Jumped out of a plane', 'parachute'],
+    ['Played in a rock band', '🎤'],
+    ['Crossed the sea in a balloon', 'balloon'],
+    ['Found pirate gold', 'chest'],
+    ['Danced under the Eiffel Tower', 'tower'],
+  ],
+  200: [
+    ['Wrote a novel', 'openbook'],
+    ['Opened a bakery', 'cake'],
+    ['Won a science prize', 'bulb'],
+    ['Coached a winning team', 'trophy'],
+    ['Built a school', '📐'],
+    ['Hosted a TV show', 'tv'],
+    ['Traveled around the world', 'globe'],
+    ['Started a music festival', 'music'],
+    ['Opened an animal shelter', 'dog'],
+    ['Invented a new toy', 'kite'],
+  ],
+  250: [
+    ['Won the Nobel Prize', '🏅'],
+    ['Cured a disease', '🩺'],
+    ['Saved the rainforest', 'globe'],
+    ['Invented clean power', 'bulb'],
+    ['Won an Olympic gold', 'trophy'],
+    ['Became president', '⚖'],
+    ['Won a movie award', 'tv'],
+    ['Discovered a dinosaur', 'chest'],
+    ['Filled a stadium with fans', '🎤'],
+    ['Swam across the ocean', '🏖'],
+  ],
 };
-const lifeTileNames = tiles => {
-  const seen = {};
-  return (tiles || []).map(tile => {
-    const L = LIFE_TILE_NAMES[tile] || ['Life achievement'],
+/* a tile's name never tells its value before the end, and the two players start at different names */
+const lifeTileNames = (game, seat) => {
+  const seen = {},
+    start = (Math.floor(+game.createdAt / 1000) || 0) + (seat === 'p2' ? 5 : 0);
+  return (game.pl[seat].tiles || []).map(tile => {
+    const list = LIFE_TILE_NAMES[tile] || [['Life achievement', '🏅']],
       k = (seen[tile] = (seen[tile] || 0) + 1);
-    return L[(k - 1) % L.length];
+    return list[(start + tile / 50 + k * 3) % list.length];
   });
 };
 const lifeNet = pl =>

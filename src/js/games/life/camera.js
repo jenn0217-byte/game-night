@@ -234,4 +234,6 @@ const lifeOfferPill = offer =>
             ? (g0 => (g0 && g0.pl[me].path !== 'college' ? 'Trade school?' : 'Night school?'))(cur())
             : offer.k === 'retire'
               ? 'Where will you retire?'
-              : '';
+              : offer.k === 'dream'
+                ? 'Go on the trip?'
+                : '';

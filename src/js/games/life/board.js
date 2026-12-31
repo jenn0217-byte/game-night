@@ -64,8 +64,18 @@ const lifePosition = i => (i == null || i < 0 ? LIFE_START : LIFE_POS[Math.max(0
 function lifeRoute(from, spaces) {
   const parts = [],
     marks = [0];
-  let road = from.pos === 9 && from.path === 'career' ? LIFE_CAREER_ROAD : from.pos != null && from.pos > 9 ? LIFE_MAIN : LIFE_COLLEGE_ROAD,
-    at = road === LIFE_CAREER_ROAD || from.pos == null || from.pos < 0 ? 0 : from.pos < 10 ? 16 + from.pos * LIFE_COLLEGE_STEP : 18 + (from.pos - 10) * LIFE_MAIN_STEP,
+  let road =
+      from.pos === 9 && from.path === 'career'
+        ? LIFE_CAREER_ROAD
+        : from.pos != null && from.pos > 9
+          ? LIFE_MAIN
+          : LIFE_COLLEGE_ROAD,
+    at =
+      road === LIFE_CAREER_ROAD || from.pos == null || from.pos < 0
+        ? 0
+        : from.pos < 10
+          ? 16 + from.pos * LIFE_COLLEGE_STEP
+          : 18 + (from.pos - 10) * LIFE_MAIN_STEP,
     length = 0;
   const go = to => {
     parts.push({ road, from: at, start: length });
@@ -262,6 +272,8 @@ const LIFE_ICONS = {
   baby: '<circle cx="-2.6" cy="-.6" r="2.3" fill="#FF7DB8" stroke="#9A2950" stroke-width=".5"/><rect x="-3.8" y="1.4" width="2.4" height="3" rx=".8" fill="#FF7DB8"/><circle cx="2.8" cy="-.6" r="2.3" fill="#5C9BFF" stroke="#1E4F9A" stroke-width=".5"/><rect x="1.6" y="1.4" width="2.4" height="3" rx=".8" fill="#5C9BFF"/>',
   stop: '<path d="M-2.4-6h4.8L6-2.4v4.8L2.4 6h-4.8L-6 2.4v-4.8z" fill="#fff"/><path d="M-1.9-4.8h3.8L4.8-1.9v3.8L1.9 4.8h-3.8L-4.8 1.9v-3.8z" fill="#E0243A"/>',
 };
+/* party, spin again, dream trip, kids, stock market */
+const LIFE_COLORS = { C: '#D6409F', '+': '#7B3FE4', O: '#0E9AA7', Y: '#F06FA8', S: '#3F51C7' };
 function lifeSquare(square, i) {
   const [x, y, a] = lifePosition(i),
     deg = ((a * 180) / Math.PI).toFixed(1),
@@ -280,7 +292,9 @@ function lifeSquare(square, i) {
               ? '#2F86DE'
               : square.t === 'F' || square.t === 'K'
                 ? '#8E44C9'
-                : '#F06FA8';
+                : LIFE_COLORS[square.t]
+                  ? LIFE_COLORS[square.t]
+                  : '#F06FA8';
   let ico = stop
     ? LIFE_ICONS.stop
     : square.t === 'P'
@@ -304,6 +318,8 @@ function lifeSquare(square, i) {
   }[square.t];
   if (emo)
     ico = `<text y="4" text-anchor="middle" font-size="11" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${emo}</text>`;
+  const face = LIFE_FACES[i];
+  if (face) ico = `<g transform="translate(-6.6,-8) scale(.41)">${lifeShape(i)}</g>`;
   const lab = stop
     ? { G: 'GRADUATE', M: 'MARRY', H: 'HOUSE', R: 'RETIRE' }[square.t]
     : square.t === 'P'
@@ -320,8 +336,8 @@ function lifeSquare(square, i) {
                 ? 'CRISIS'
                 : square.t === 'N'
                   ? 'SCHOOL'
-                  : square.t === 'L'
-                    ? 'LIFE'
+                  : face && face[1]
+                    ? face[1]
                     : square.t === 'T'
                       ? 'TWINS'
                       : 'BABY';
