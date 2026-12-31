@@ -196,6 +196,7 @@ const dinerStool = (ctx, state, T, i, x, y, t) => {
   const my = y - 14.6,
     px = x + 3.6;
   if (T.st === 'dirty') spr(ctx, 'dn_dirty', px, my + 1.6, 6);
+  if (T.st === 'eat' && n) drawMeal(ctx, T, px, my + 1.2, 5.6, -1);
   if (T.st === 'menu' && n) {
     ctx.save();
     ctx.translate(px, my);
@@ -227,7 +228,7 @@ const dinerStool = (ctx, state, T, i, x, y, t) => {
     ctx.fill();
     ctx.restore();
   }
-  if (T.st !== 'order' && T.st !== 'dirty' && T.st !== 'check' && !(T.st === 'menu' && n))
+  if (T.st !== 'order' && T.st !== 'dirty' && T.st !== 'eat' && T.st !== 'check' && !(T.st === 'menu' && n))
     drawNumberCard(ctx, px, my + 0.6, i + 1);
   if (mad) {
     angryMark(ctx, x + 7, y - 24);
@@ -837,6 +838,25 @@ const SEAT = [
   [-1, -10],
   [1, -10],
 ];
+/* the meal gets smaller while they eat: 3 = all of it, 1 = the last bites */
+const mealLeft = T => Math.max(1, Math.min(3, Math.ceil((3 * T.t) / tyOf(T.c).eat)));
+/* a plate with what is left of the meal, eaten from the side where the guest sits */
+const drawMeal = (ctx, T, x, y, w, side) => {
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 0.3;
+  ctx.beginPath();
+  ctx.ellipse(x, y, w * 0.6, w * 0.22, 0, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  const eaten = w * [0, 0.55, 0.3, 0][mealLeft(T)];
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - w / 2 + (side < 0 ? eaten : 0), y - w * 1.5, w - eaten, w * 2);
+  ctx.clip();
+  spr(ctx, 'dn_' + FOOD[T.c.f], x, y + w * 0.12, w * 0.9);
+  ctx.restore();
+};
 const tableAt = (ctx, state, T, i, x, y, t) => {
   const customer = T.c;
   if (
@@ -859,7 +879,7 @@ const tableAt = (ctx, state, T, i, x, y, t) => {
       ((state.cfg && state.cfg.r) || 0) +
       '|' +
       DNP.tot +
-      (T.st === 'eat' ? '|e' + (Math.floor(performance.now() / 420) % 2) : '');
+      (T.st === 'eat' ? '|e' + mealLeft(T) + (Math.floor(performance.now() / 420) % 2) : '');
     let bad = 0;
     drawFromBitmap(ctx, key, -27, -37, 54, 46, x, y, game => {
       window.dinerPictureMissing = 0;
@@ -946,6 +966,10 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   if (T.st === 'dirty') {
     spr(ctx, 'dn_dirty', x - 5.4, my + 2.4, 6.6);
     spr(ctx, 'dn_dirty', x + 5.4, my + 2.4, 6.6);
+  }
+  if (T.st === 'eat' && n) {
+    drawMeal(ctx, T, x - 5.6, my + 2.2, 6, -1);
+    if (n > 1) drawMeal(ctx, T, x + 5.6, my + 2.2, 6, 1);
   }
   if (T.st === 'menu' && n) {
     const up = ids[0] && ids[0][0] === 'r';
