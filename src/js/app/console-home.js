@@ -238,5 +238,5 @@ function drawConsoleHome({ mine, wait, old, hid, results, top }) {
 /* what a round button just opened may be below the edge of a small phone: glide to it */
 function bringIntoView(sel) {
   const card = document.querySelector('#view ' + sel);
-  if (card && card.getBoundingClientRect().top + 120 > innerHeight - 70) showPart(sel, 0);
+  if (card && card.getBoundingClientRect().top + 120 > innerHeight - 90) showPart(sel, 0);
 }

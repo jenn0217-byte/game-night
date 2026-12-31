@@ -215,7 +215,7 @@ html body #view > .gnwk {
   order: 6;
 }
 body.menu-shop > .gnw-ov {
-  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  bottom: 0;
   background: #ffeaf2;
   animation: none;
 }

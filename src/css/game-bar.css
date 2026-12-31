@@ -267,9 +267,6 @@ html:not(#z1) .c4over .c4wl {
 html:not(#z1) .wgw.hang .key.last {
   outline: 3px solid #f2559a !important;
 }
-.tabbar {
-  backdrop-filter: blur(14px);
-}
 .maker-shop {
   display: block;
   width: 100%;

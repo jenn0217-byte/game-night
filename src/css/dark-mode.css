@@ -190,9 +190,6 @@ html.dark .gnfirst {
   box-shadow: 0 6px 0 #1a1217 !important;
 }
 /* small grey words are a step darker in all five colours, so they stay readable */
-html:not(.dark) .tabbar .tabb:not(.on) {
-  color: #50515c !important;
-}
 html:not(.dark) :is(.gnw-sub2, .gnw small, .gnwk small) {
   color: #555b70 !important;
 }

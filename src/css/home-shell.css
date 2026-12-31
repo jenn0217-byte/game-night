@@ -396,12 +396,6 @@ body:not(.ingame) {
   height: 20px;
   margin-right: 4px;
 }
-.tabb.on {
-  color: var(--ink, #111114);
-}
-.tabb.on::before {
-  background: var(--gn-acc) !important;
-}
 /* welcome + saved (new players) */
 
 .gnwel {
@@ -954,7 +948,7 @@ html.dark body:not(.ingame):has(#view .gnsky) {
 
 #updbar {
   top: auto !important;
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: var(--dock-room) !important;
   background: #1b2033 !important;
   padding: 6px 6px 6px 18px !important;
   font: 600 15px var(--gn-fun, var(--body)) !important;

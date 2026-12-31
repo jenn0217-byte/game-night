@@ -1,37 +1,61 @@
 /* tabs + new home */
+/* the dock floats over the page; --dock-room = what a page keeps free for it at the bottom */
+:root {
+  --dock-low: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px));
+  --dock-tall: 62px;
+  --dock-room: calc(var(--dock-low) + var(--dock-tall) + 12px);
+}
 body:not(.ingame) .wrap {
-  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--dock-room) + 12px);
 }
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: var(--dock-low);
   z-index: 15;
   display: flex;
   justify-content: center;
-  gap: 4px;
-  padding: 6px max(12px, env(safe-area-inset-left, 0px)) calc(8px + env(safe-area-inset-bottom, 0px));
-  background: color-mix(in srgb, var(--surface, #fff) 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--hair, #e7e8ee);
+  box-sizing: border-box;
+  height: var(--dock-tall);
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 31px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--hc-line),
+    0 8px 22px rgba(90, 20, 55, 0.22);
+}
+html.dark .tabbar {
+  background: #2a2b35;
+  box-shadow:
+    0 0 0 1px #40424f,
+    0 8px 22px rgba(0, 0, 0, 0.6);
 }
 .tabb {
   flex: 1;
-  max-width: 150px;
+  min-width: 0;
   border: 0;
+  border-radius: 25px;
   background: none;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  padding: 6px 4px 2px;
-  color: var(--muted, #7a7d8a);
-  font: 800 0.72rem var(--body);
+  padding: 0;
+  color: #50515c;
+  font: 600 12px var(--body);
   position: relative;
   cursor: pointer;
-  min-height: 48px;
+}
+html.dark .tabb {
+  color: #c3c4cf;
+}
+.tabbar .tabb.on {
+  background: var(--play);
+  color: #fff;
 }
 .tabb svg {
   width: 24px;
@@ -46,30 +70,39 @@ body:not(.ingame) .wrap {
   fill: currentColor;
   stroke-width: 1.6;
 }
-.tabb.on::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 28px;
-  height: 3px;
-  border-radius: 2px;
-}
 .tabb em {
   position: absolute;
-  top: 2px;
+  top: 0;
   left: calc(50% + 6px);
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #ff3b30;
+  background: var(--play);
   color: #fff;
-  font: 900 0.68rem/18px var(--body);
-  font-style: normal;
-  box-shadow: 0 0 0 2px var(--surface, #fff);
+  font: 700 11.5px/18px var(--body);
+  box-shadow: 0 0 0 2px #fff;
+}
+html.dark .tabb em {
+  box-shadow: 0 0 0 2px #2a2b35;
 }
 .tabb:active {
   transform: scale(0.94);
+}
+/* held sideways there is little height: the names stand beside the pictures */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --dock-low: max(6px, calc(env(safe-area-inset-bottom, 0px) - 12px));
+    --dock-tall: 52px;
+  }
+  .tabb {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .tabb em {
+    top: -4px;
+    left: calc(50% - 16px);
+  }
 }
 body.ingame .tabbar {
   display: none;
