@@ -12,6 +12,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 #load .bar{width:60%;height:12px;border-radius:8px;background:#fff;overflow:hidden;margin-top:14px}#load .bar i{display:block;height:100%;width:10%;background:linear-gradient(90deg,#b98be0,#e7478f);transition:width .4s}
 .joy{position:absolute;left:18px;bottom:22px;width:150px;height:150px;border-radius:50%;background:#ffffff55;box-shadow:inset 0 0 0 3px #ffffff99;z-index:20}
 .joy b{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:#8e63d2;box-shadow:0 5px 0 #6a44ad}
+.joy{transition:opacity .2s,translate .18s ease-out}.joy.held{transition:none}
 .turn{position:absolute;left:24px;bottom:186px;display:flex;gap:10px;z-index:20}
 .turn button{width:44px;height:44px;border:0;border-radius:50%;background:#fffaf0;color:#8e63d2;font:700 22px Fredoka;box-shadow:0 4px 0 #0002}
 .btns{position:absolute;right:16px;bottom:26px;width:180px;height:150px;z-index:20}
@@ -59,7 +60,7 @@ window.models3dRoot = window.models3dRoot || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
 // full addresses: inside the phone app Safari looks for './store.js' beside the app, not beside this page
 const part = file => import(new URL(file, document.baseURI).href);
-const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=2'); const { startIsland } = await part('game.js?v=9');
+const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=2'); const { startIsland } = await part('game.js?v=10'); const { thumbStick } = await part('stick.js?v=1');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };
@@ -86,11 +87,10 @@ function closePanel() { open = null; pan.style.display = 'none'; pan.innerHTML =
 document.querySelectorAll('.menu button').forEach(b => b.onclick = () => b.dataset.p === 'home' ? parent.postMessage({ isl: 'close' }, '*') : b.dataset.p === 'map' ? isl.plAct(me, 'map') : showPanel(b.dataset.p)); // isl-pl map
 if (INAPP) document.getElementById('bhome').style.display = '';
 // joystick: screen up = into the island (camera looks north)
-const joy = document.getElementById('joy'), nub = joy.querySelector('b'); let jid = null, jx = 0, jz = 0;
+const joy = document.getElementById('joy'), nub = joy.querySelector('b'); let jx = 0, jz = 0;
 const rotd = () => { try { return matchMedia('(orientation: portrait)').matches } catch (_) { return false } };
-function jmove(e) { const r = joy.getBoundingClientRect(), dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2), up = rotd(); let x = up ? dy : dx, y = up ? -dx : dy; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m } jx = x; jz = y; nub.style.transform = `translate(${x * 75}%,${y * 75}%)` }
-joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); jmove(e) }); joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e) });
-const jend = e => { if (e.pointerId !== jid) return; jid = null; jx = jz = 0; nub.style.transform = '' }; joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
+const view = document.getElementById('rot');
+thumbStick({ view, joy, upright: rotd, open: target => target.id === 'c' || target.id === 'hud' || target === joy || target === nub, move(x, z) { jx = x; jz = z }, turn: part => isl.turnBy(part * 3) });
 const keys = {}; addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === ' ' || e.key === 'Enter') isl.press(me, 'a'); if (e.key === 'Shift' || e.key.toLowerCase() === 'x') isl.press(me, 'b'); if (e.key === 'Escape') closePanel() }); addEventListener('keyup', e => keys[e.key.toLowerCase()] = 0);
 document.getElementById('ba').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'a'); try { navigator.vibrate && navigator.vibrate(8) } catch (_) { } });
 document.getElementById('bb').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'b') });
