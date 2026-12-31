@@ -97,6 +97,12 @@ function poolRack() {
 const PH = { h: 1 / 120, n: 4, K: 1.75, C: 10, E: 0.93, W: 0.76, STOP: 0.3 };
 PH.hs = PH.h / PH.n;
 PH.F = Math.exp(-PH.K * PH.hs);
+/* The opening break. All 15 balls still touch, so the push of the cue ball has to spread through
+   the whole rack: for a moment they spring apart, and they roll a little longer on the way out. */
+const breakShot = { K: 1.1, C: 10, E: 1.35, spread: 0.1 };
+breakShot.F = Math.exp(-breakShot.K * PH.hs);
+const stillRacked = ball => !ball.in && ball.y < 58 && Math.abs(ball.x - 50) < 13;
+const isBreak = balls => balls.length === 16 && balls.every(ball => ball.n === 0 || stillRacked(ball));
 /* sp=[x,y] english from the spin disc (x side, y<0 follow, y>0 draw). Missing sp = no spin, same as old shots. */
 function poolSim(balls, ang, pow, sp) {
   const moved = balls.map(ball => ({
@@ -119,11 +125,13 @@ function poolSim(balls, ang, pow, sp) {
     dy0 = Math.sin(ang),
     D = 2 * PL.r,
     D2 = D * D;
+  const roll = isBreak(moved) ? breakShot : PH;
   let eng = sx,
     cush = 0;
   const S = {
     b: moved,
     first: null,
+    hitAt: Infinity, // when the cue ball first touched another ball
     pk: [],
     drops: [],
     t: 0,
@@ -171,7 +179,7 @@ function poolSim(balls, ang, pow, sp) {
         ball.y += ball.vy * hs;
         let speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
         if (speed > 0) {
-          const nv = Math.max(0, speed * PH.F - PH.C * hs);
+          const nv = Math.max(0, speed * roll.F - roll.C * hs);
           const k = nv / speed;
           ball.vx *= k;
           ball.vy *= k;
@@ -223,7 +231,14 @@ function poolSim(balls, ang, pow, sp) {
             else ball.vx -= k * hy;
             eng *= 0.55;
           }
-        } else if (ball.x < 1.5 || ball.x > 98.5 || ball.y < 1.5 || ball.y > 188.5) {
+        } else if (
+          ball.x < 1.5 ||
+          ball.x > 98.5 ||
+          ball.y < 1.5 ||
+          ball.y > 188.5 ||
+          // it came to rest in the mouth of a pocket, past the cushion: it falls in
+          (speed <= PH.STOP && (ball.x < PL.L || ball.x > PL.R || ball.y < PL.T || ball.y > PL.B))
+        ) {
           this.drops.push({ n: ball.n, x: ball.x, y: ball.y, px: ball.x, py: ball.y });
           ball.in = true;
           ball.vx = ball.vy = 0;
@@ -262,12 +277,14 @@ function poolSim(balls, ang, pow, sp) {
             if (rv < 0) {
               const isCue = first.n === 0 || second.n === 0,
                 pre = isCue && this.first == null ? Math.sqrt(cue.vx * cue.vx + cue.vy * cue.vy) : 0;
-              const jn = (-(1 + PH.E) * rv) / 2;
+              const spreading = roll === breakShot && this.t < this.hitAt + breakShot.spread;
+                const jn = (-(1 + (spreading ? breakShot.E : PH.E)) * rv) / 2;
               first.vx -= jn * nx;
               first.vy -= jn * ny;
               second.vx += jn * nx;
               second.vy += jn * ny;
               if (this.first == null && isCue) {
+                this.hitAt = this.t;
                 this.first = first.n === 0 ? second.n : first.n;
                 if (sy) {
                   const k = -sy * 0.6 * pre;
