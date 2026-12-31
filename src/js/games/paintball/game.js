@@ -281,7 +281,11 @@ turnCanvasGames.paint = {
     const geometry = this.geo(state);
     let c = Math.floor((p.x - geometry.ox) / geometry.cs),
       r = Math.floor((p.y - geometry.oy) / geometry.cs);
-    if (c < 0 || r < 0 || c >= PAINTBALL_FIELD.C || r >= PAINTBALL_FIELD.R) return;
+    if (ui.g.pb && ui.g.pb.id === game.id && ui.g.pb.rd === game.rd && ui.g.pb.to) {
+      // aiming is only a direction: a tap past the edge, such as on the other player's head, counts too
+      c = Math.max(0, Math.min(PAINTBALL_FIELD.C - 1, c));
+      r = Math.max(0, Math.min(PAINTBALL_FIELD.R - 1, r));
+    } else if (c < 0 || r < 0 || c >= PAINTBALL_FIELD.C || r >= PAINTBALL_FIELD.R) return;
     if (me === 'p2') {
       c = PAINTBALL_FIELD.C - 1 - c;
       r = PAINTBALL_FIELD.R - 1 - r;
