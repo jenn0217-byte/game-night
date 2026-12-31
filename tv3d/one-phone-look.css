@@ -655,6 +655,9 @@ html.tv body .gfban :is(b, span, small) {
   text-shadow: none !important;
   font-family: Fredoka, ui-rounded, sans-serif !important;
 }
+html.tv body .gfban b {
+  font-weight: 700 !important; /* the name was thin beside everything else */
+}
 html.tv body .gfprompt {
   border-color: #f2559a !important;
   box-shadow: 0 8px 22px rgba(60, 20, 50, 0.25) !important;
