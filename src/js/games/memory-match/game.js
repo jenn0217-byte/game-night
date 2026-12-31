@@ -33,6 +33,22 @@ function mmTrayPic(game, f) {
   MM_TRAY.add(k);
   return `<i${fresh ? ' class="new"' : ''}>${mmFace(f)}</i>`;
 }
+/* what every card showed last and since when: the page is drawn again after each move, and only a card that
+   changed may turn. A page drawn in the middle of a turn goes on where the card was. */
+const MEMORY_SHOWN = new Map();
+const MEMORY_TURN_MS = 480;
+function memoryCardMove(game, i, shows) {
+  if (!MEMORY_SHOWN.has(game.id)) MEMORY_SHOWN.set(game.id, []);
+  const cards = MEMORY_SHOWN.get(game.id),
+    was = cards[i];
+  if (!was) cards[i] = { shows, from: shows, since: 0 };
+  else if (was.shows !== shows) cards[i] = { shows, from: was.shows, since: Date.now() };
+  const { from, since } = cards[i],
+    gone = Date.now() - since;
+  if (gone >= MEMORY_TURN_MS) return { name: '', style: '' };
+  const name = shows === 'back' ? ' turns-back' : from === 'back' ? ' turns-up' : shows === 'won' ? ' is-won' : '';
+  return { name, style: `style="--gone:-${gone}ms"` };
+}
 const MEMORY_PEEK_MS = 3000;
 function mmPeekOn(game) {
   if (!game.peek || game.status !== 'active') return false;
@@ -101,7 +117,8 @@ G.memory = {
       .map((card, i) => {
         const open = got[i] || up.includes(i) || showMiss.includes(i) || peeking,
           ok = can && !open && up.length < 2;
-        return `<button class="mmc${open ? ' open' : ''}${got[i] ? ' got ' + got[i] : ''}${showMiss.includes(i) ? ' miss' : ''}" ${ok ? `data-act="memory-flip" data-i="${i}"` : 'disabled'} aria-label="${open ? (card.startsWith('mm') ? 'Picture' : card) : 'Card'}"><span class="mmin"><span class="mmb"></span><span class="mmf">${mmFace(card)}</span></span></button>`;
+        const move = memoryCardMove(game, i, got[i] ? 'won' : open ? 'up' : 'back');
+        return `<button ${move.style} class="mmc${move.name}${open ? ' open' : ''}${got[i] ? ' got ' + got[i] : ''}${showMiss.includes(i) ? ' miss' : ''}" ${ok ? `data-act="memory-flip" data-i="${i}"` : 'disabled'} aria-label="${open ? (card.startsWith('mm') ? 'Picture' : card) : 'Card'}"><span class="mmin"><span class="mmb"></span><span class="mmf">${mmFace(card)}</span></span></button>`;
       })
       .join('');
     let cap;

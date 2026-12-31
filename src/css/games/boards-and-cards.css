@@ -537,24 +537,33 @@
   perspective: 900px;
 }
 .mmin {
-  transition: transform 0.5s cubic-bezier(0.25, 0.9, 0.25, 1.08);
+  transition: transform 0.15s;
 }
 .mmc:not([disabled]):active .mmin {
   transform: scale(0.95);
 }
 .mmc.open .mmin {
   transform: rotateY(180deg);
-  animation: mmLift 0.5s cubic-bezier(0.25, 0.9, 0.25, 1);
 }
-@keyframes mmLift {
+/* a card lifts off the table, turns about its own middle and lands */
+.mmc:is(.turns-up, .turns-back) {
+  z-index: 2;
+}
+.mmc.turns-up .mmin {
+  animation: memory-turn 0.48s cubic-bezier(0.35, 0.1, 0.25, 1) var(--gone, 0s) both;
+}
+.mmc.turns-back .mmin {
+  animation: memory-turn 0.42s cubic-bezier(0.35, 0.1, 0.25, 1) var(--gone, 0s) both reverse;
+}
+@keyframes memory-turn {
   0% {
-    transform: rotateY(0);
+    transform: translateZ(0) rotateY(0) scale(1);
   }
   50% {
-    transform: rotateY(90deg) translateZ(30px) scale(1.06);
+    transform: translateZ(60px) rotateY(90deg) scale(1.04);
   }
   100% {
-    transform: rotateY(180deg);
+    transform: translateZ(0) rotateY(180deg) scale(1);
   }
 }
 .mmc .mmb {
@@ -597,8 +606,8 @@
     0 4px 0 var(--p2),
     0 0 0 3px rgba(31, 107, 255, 0.35) !important;
 }
-.mmc.got .mmin {
-  animation: mmGot 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+.mmc.is-won .mmin {
+  animation: mmGot 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) var(--gone, 0s);
 }
 @keyframes mmGot {
   0% {
