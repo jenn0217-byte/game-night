@@ -238,6 +238,14 @@ arcDefine('roadhop', {
     ];
   };
   function quad(ctx, a, b, d, e, col) {
+    if (
+      bounds &&
+      (Math.max(a[0], b[0], d[0], e[0]) < bounds[0] ||
+        Math.min(a[0], b[0], d[0], e[0]) > bounds[1] ||
+        Math.max(a[1], b[1], d[1], e[1]) < bounds[2] ||
+        Math.min(a[1], b[1], d[1], e[1]) > bounds[3])
+    )
+      return; // nothing of it on the screen
     ctx.fillStyle = col;
     ctx.beginPath();
     ctx.moveTo(a[0], a[1]);
@@ -248,7 +256,8 @@ arcDefine('roadhop', {
     ctx.fill();
   }
   /* a block: x0..x1 across, y0..y1 forward, z0..z1 up. Shows its top, front (-y) and left (-x) faces */
-  let bounds = null;
+  let bounds = null,
+    screen = null; // how the game's units lie on the real pixels
   const roadHopVisible = (ctx, height) => {
     bounds = null;
 
@@ -256,7 +265,8 @@ arcDefine('roadhop', {
       const transform = ctx.getTransform(),
         width = ctx.canvas.width,
         height = ctx.canvas.height;
-      if (transform.b || transform.c || !(transform.a > 0 && transform.d > 0)) return;
+      if (transform.b || transform.c || !(transform.a > 0 && Math.abs(transform.d - transform.a) < 0.01)) return;
+      screen = { scale: transform.a, left: transform.e, top: transform.f };
       bounds = [
         -transform.e / transform.a - 1,
         (width - transform.e) / transform.a + 1,
@@ -372,7 +382,47 @@ arcDefine('roadhop', {
       const v = Math.sin(a * 127.1 + row * 311.7 + 3.1) * 43758.5453;
       return v - Math.floor(v);
     };
+  /*
+   * The view never turns, so a kind of tree looks the same everywhere: it is painted once and then
+   * stamped. Five heights per kind.
+   */
+  const treePictures = new Map(),
+    TREE_KINDS = [0.12, 0.15, 0.3, 0.34, 0.55, 0.62, 0.7, 0.8];
   function tree(ctx, state, x, y, h) {
+    if (!bounds) return paintTree(ctx, state, x, y, h);
+    const [px, py] = project(state, x, y + 0.5, laneHeight.grass),
+      side = 1.4 * unit,
+      up = 3 * unit,
+      down = 1.1 * unit;
+    if (px + side < bounds[0] || px - side > bounds[1] || py + down < bounds[2] || py - up > bounds[3]) return;
+    const { scale, left, top } = screen,
+      height = Math.round(h * 4) / 4,
+      kind = TREE_KINDS.filter(k => roadHash(x, y) >= k).length,
+      key = [bi80(y), kind, height, y < 0, scale].join();
+    let picture = treePictures.get(key);
+    if (!picture) {
+      if (treePictures.size > 60) treePictures.clear();
+      picture = document.createElement('canvas');
+      picture.width = Math.ceil(2 * side * scale);
+      picture.height = Math.ceil((up + down) * scale);
+      const brush = picture.getContext('2d'),
+        whole = bounds;
+      brush.setTransform(scale, 0, 0, scale, (side - px) * scale, (up - py) * scale);
+      bounds = null; // nothing is left out while the picture is made
+      paintTree(brush, state, x, y, height);
+      bounds = whole;
+      treePictures.set(key, picture);
+    }
+    // on whole pixels, so it stays sharp
+    ctx.drawImage(
+      picture,
+      (Math.round((px - side) * scale + left) - left) / scale,
+      (Math.round((py - up) * scale + top) - top) / scale,
+      picture.width / scale,
+      picture.height / scale,
+    );
+  }
+  function paintTree(ctx, state, x, y, h) {
     const grass = laneHeight.grass,
       blockY = bi80(y),
       height = roadHash(x, y),
