@@ -572,6 +572,18 @@ function replayButton(ctx, { g: game, P, TV, PAL, U }) {
   }
 }
 // your controls: the glowing aim line with its angle, the power slider and Fire!
+/* the angle beside the end of the aim line, away from the tank, with a dark edge so it reads over the tower too */
+function angleSign(ctx, angle, x, y, toTheLeft) {
+  const degrees = Math.round(angle > 90 ? 180 - angle : angle) + '°',
+    left = x + (toTheLeft ? -2 : 2);
+  ctx.textAlign = toTheLeft ? 'right' : 'left';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 0.9;
+  ctx.strokeStyle = 'rgba(28,27,58,.55)';
+  ctx.strokeText(degrees, left, y);
+  ctx.fillText(degrees, left, y);
+}
 function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, myTurn, opp, U: controls, left }) {
   /* your controls: glowing aim line with the angle, power slider with − and +, Fire! */
   if (myTurn) {
@@ -606,9 +618,7 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
     ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.font = golfFont(3.6, 800);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(Math.round(state.ang > 90 ? 180 - state.ang : state.ang) + '°', ex + 2, ey);
+    angleSign(ctx, state.ang, ex, ey, ux < 0);
     const kx = controls.sl.x0 + ((controls.sl.x1 - controls.sl.x0) * state.pow) / 100;
     ctx.fillStyle = '#fff';
     ctx.font = golfFont(3.6, 800);
@@ -708,13 +718,9 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
     ctx.lineTo(bx, by);
     ctx.closePath();
     ctx.fill();
-    const a = Math.round(state.tvAim.ang),
-      al = a > 90 ? 180 - a : a;
     ctx.fillStyle = '#fff';
     ctx.font = golfFont(2.4, 800);
-    ctx.textAlign = ex > x ? 'left' : 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(al + '°', ex + (ex > x ? 2 : -2), ey);
+    angleSign(ctx, state.tvAim.ang, ex, ey, ex < x);
     ctx.textAlign = 'center';
     ctx.font = golfFont(2.3, 800);
     ctx.fillText('Power ' + Math.round(state.tvAim.pow), x, y - 5.2);
@@ -962,7 +968,12 @@ turnCanvasGames.tanks = {
     state.pow = L ? L.p : 50;
     state.drag = null;
     state.bladeA = null;
-    state.birds = [0, 1, 2].map(i => ({ x: -10 - i * 7, y: 18 + i * 4, v: 6 + i, ph: i }));
+    // a small loose flock that stays together
+    state.birds = [
+      { x: -10, y: 20, v: 6.5, ph: 0 },
+      { x: -16, y: 17, v: 6.4, ph: 1 },
+      { x: -19.5, y: 23, v: 6.5, ph: 2 },
+    ];
     state.clouds = [0, 1].map(i => ({ x: i * 60 + 10, y: 22 + i * 16, s: 1 + i * 0.4 }));
   },
   sync(state, game) {
