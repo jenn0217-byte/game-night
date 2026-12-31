@@ -129,6 +129,7 @@ function lifePlaceCars(game, slide) {
 function lifeCall(element, txt, cls) {
   const mid = element.querySelector('.gp-mid');
   if (!mid) return;
+  mid.querySelectorAll('.lpcall').forEach(older => older.remove()); // one sign at a time
   const box = document.createElement('div');
   box.className = 'lpcall ' + (cls || '');
   box.textContent = txt;

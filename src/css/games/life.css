@@ -1190,3 +1190,10 @@ button.lpp-t {
   color: #1e8c45;
   padding-left: 8px;
 }
+/* the sign for the next turn waits until the card about this turn is closed */
+.gp-life .lp-pill {
+  transition: opacity 0.2s;
+}
+.gp-life:has(.lpev) .lp-pill {
+  opacity: 0;
+}

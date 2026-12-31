@@ -299,6 +299,7 @@ function lifeEvent(element, game, seat, position, done) {
     t = 'Go back to school?';
     big = 'Your choice';
   }
+  document.querySelectorAll('#view .gp-life .lpcall').forEach(sign => sign.remove()); // the card has the word now
   const box = document.createElement('div');
   box.className = 'lpev ' + k;
   box.innerHTML = `<div class="lpev-c"><span class="lph">${h}</span><span class="lpart"><i>${ico}</i></span><b>${t}</b>${big ? `<em>${big}</em>` : ''}${note ? `<span class="lpev-n">${note}</span>` : ''}<small>${who}</small></div>`;
