@@ -5,20 +5,18 @@
   {
    "name": "creBeatriceCurls",
    "file": "creBeatriceCurls.glb",
-   "v": 3,
-   "bytes": 379956,
+   "v": 4,
+   "bytes": 540848,
    "objects": [
-    "GEO-keep_creBeatriceCurls_scalp",
-    "GEO-keep_creBeatriceCurls_hair",
-    "GEO-keep_creBeatriceCurls_cap"
+    "locks"
    ],
-   "tex": "creBeatriceCurls.webp"
+   "made": 1
   },
   {
    "name": "mBuzz",
    "file": "mBuzz.glb",
-   "v": 1,
-   "bytes": 67192,
+   "v": 2,
+   "bytes": 67364,
    "objects": [
     "locks"
    ],
@@ -27,8 +25,8 @@
   {
    "name": "mCrew",
    "file": "mCrew.glb",
-   "v": 1,
-   "bytes": 108168,
+   "v": 2,
+   "bytes": 150268,
    "objects": [
     "locks"
    ],
@@ -37,8 +35,8 @@
   {
    "name": "mSidePart",
    "file": "mSidePart.glb",
-   "v": 1,
-   "bytes": 182928,
+   "v": 2,
+   "bytes": 111456,
    "objects": [
     "locks"
    ],
@@ -47,8 +45,8 @@
   {
    "name": "mQuiff",
    "file": "mQuiff.glb",
-   "v": 1,
-   "bytes": 133692,
+   "v": 2,
+   "bytes": 122372,
    "objects": [
     "locks"
    ],
@@ -57,8 +55,8 @@
   {
    "name": "mSlickBack",
    "file": "mSlickBack.glb",
-   "v": 1,
-   "bytes": 134560,
+   "v": 2,
+   "bytes": 136244,
    "objects": [
     "locks"
    ],
@@ -67,8 +65,8 @@
   {
    "name": "mCurlyTop",
    "file": "mCurlyTop.glb",
-   "v": 1,
-   "bytes": 152124,
+   "v": 2,
+   "bytes": 200500,
    "objects": [
     "locks"
    ],
@@ -77,8 +75,8 @@
   {
    "name": "mAfro",
    "file": "mAfro.glb",
-   "v": 1,
-   "bytes": 448732,
+   "v": 2,
+   "bytes": 319356,
    "objects": [
     "locks"
    ],
@@ -87,8 +85,8 @@
   {
    "name": "mTwists",
    "file": "mTwists.glb",
-   "v": 1,
-   "bytes": 114588,
+   "v": 2,
+   "bytes": 165820,
    "objects": [
     "locks"
    ],
@@ -97,8 +95,8 @@
   {
    "name": "mShaggy",
    "file": "mShaggy.glb",
-   "v": 1,
-   "bytes": 136696,
+   "v": 2,
+   "bytes": 137176,
    "objects": [
     "locks"
    ],
@@ -107,8 +105,8 @@
   {
    "name": "mCurtains",
    "file": "mCurtains.glb",
-   "v": 1,
-   "bytes": 164428,
+   "v": 2,
+   "bytes": 180068,
    "objects": [
     "locks"
    ],
@@ -117,8 +115,8 @@
   {
    "name": "culturalibrehair01",
    "file": "culturalibrehair01.glb",
-   "v": 3,
-   "bytes": 298272,
+   "v": 4,
+   "bytes": 324660,
    "objects": [
     "locks"
    ],
@@ -127,8 +125,8 @@
   {
    "name": "elvsdoublemhbraid",
    "file": "elvsdoublemhbraid.glb",
-   "v": 3,
-   "bytes": 212984,
+   "v": 4,
+   "bytes": 262480,
    "objects": [
     "locks"
    ],
@@ -137,8 +135,8 @@
   {
    "name": "elvsfrenchbraidvariation",
    "file": "elvsfrenchbraidvariation.glb",
-   "v": 3,
-   "bytes": 171332,
+   "v": 4,
+   "bytes": 216120,
    "objects": [
     "locks"
    ],
@@ -147,8 +145,8 @@
   {
    "name": "elvsislandprincesshair",
    "file": "elvsislandprincesshair.glb",
-   "v": 3,
-   "bytes": 336888,
+   "v": 4,
+   "bytes": 397460,
    "objects": [
     "locks"
    ],
@@ -157,8 +155,8 @@
   {
    "name": "elvslarahair",
    "file": "elvslarahair.glb",
-   "v": 3,
-   "bytes": 150344,
+   "v": 4,
+   "bytes": 150608,
    "objects": [
     "locks"
    ],
@@ -167,8 +165,8 @@
   {
    "name": "elvsmaxwellhair",
    "file": "elvsmaxwellhair.glb",
-   "v": 3,
-   "bytes": 116636,
+   "v": 4,
+   "bytes": 150856,
    "objects": [
     "locks"
    ],
@@ -177,8 +175,8 @@
   {
    "name": "midD2",
    "file": "midD2.glb",
-   "v": 3,
-   "bytes": 245784,
+   "v": 4,
+   "bytes": 294768,
    "objects": [
     "locks"
    ],
@@ -187,22 +185,18 @@
   {
    "name": "nimxxShort",
    "file": "nimxxShort.glb",
-   "v": 3,
-   "bytes": 160336,
+   "v": 4,
+   "bytes": 300556,
    "objects": [
-    "GEO-keep_nimxxShort_scalp",
-    "GEO-keep_nimxxShort_hair.003",
-    "GEO-keep_nimxxShort_hair.002",
-    "GEO-keep_nimxxShort_hair.001",
-    "GEO-keep_nimxxShort_hair"
+    "locks"
    ],
-   "tex": "nimxxShort.webp"
+   "made": 1
   },
   {
    "name": "pBlondeBob",
    "file": "pBlondeBob.glb",
-   "v": 3,
-   "bytes": 272572,
+   "v": 4,
+   "bytes": 273328,
    "objects": [
     "locks"
    ],
@@ -211,8 +205,8 @@
   {
    "name": "pLongStraight",
    "file": "pLongStraight.glb",
-   "v": 3,
-   "bytes": 292216,
+   "v": 4,
+   "bytes": 318452,
    "objects": [
     "locks"
    ],
@@ -221,8 +215,8 @@
   {
    "name": "pWavyBuns",
    "file": "pWavyBuns.glb",
-   "v": 3,
-   "bytes": 390936,
+   "v": 4,
+   "bytes": 404188,
    "objects": [
     "locks"
    ],
@@ -231,8 +225,8 @@
   {
    "name": "toigobluntbob",
    "file": "toigobluntbob.glb",
-   "v": 3,
-   "bytes": 212536,
+   "v": 4,
+   "bytes": 232512,
    "objects": [
     "locks"
    ],
@@ -241,8 +235,8 @@
   {
    "name": "toigobluntbobwithbangs",
    "file": "toigobluntbobwithbangs.glb",
-   "v": 3,
-   "bytes": 264344,
+   "v": 4,
+   "bytes": 268380,
    "objects": [
     "locks"
    ],
@@ -251,8 +245,8 @@
   {
    "name": "upLayeredFlip",
    "file": "upLayeredFlip.glb",
-   "v": 4,
-   "bytes": 173096,
+   "v": 5,
+   "bytes": 173312,
    "objects": [
     "locks"
    ],
@@ -261,19 +255,18 @@
   {
    "name": "upLongWavyBangs",
    "file": "upLongWavyBangs.glb",
-   "v": 3,
-   "bytes": 207168,
+   "v": 4,
+   "bytes": 385788,
    "objects": [
-    "GEO-keep_upLongWavyBangs_scalp",
-    "GEO-keep_upLongWavyBangs_hair"
+    "locks"
    ],
-   "tex": "upLongWavyBangs.webp"
+   "made": 1
   },
   {
    "name": "vBobBuns",
    "file": "vBobBuns.glb",
-   "v": 3,
-   "bytes": 240592,
+   "v": 4,
+   "bytes": 256992,
    "objects": [
     "locks"
    ],
@@ -282,8 +275,8 @@
   {
    "name": "vHalfBuns",
    "file": "vHalfBuns.glb",
-   "v": 3,
-   "bytes": 317228,
+   "v": 4,
+   "bytes": 343660,
    "objects": [
     "locks"
    ],
@@ -292,8 +285,8 @@
   {
    "name": "vHighPony",
    "file": "vHighPony.glb",
-   "v": 3,
-   "bytes": 205588,
+   "v": 4,
+   "bytes": 240596,
    "objects": [
     "locks"
    ],
@@ -302,46 +295,38 @@
   {
    "name": "whiteBun",
    "file": "whiteBun.glb",
-   "v": 3,
-   "bytes": 146036,
+   "v": 4,
+   "bytes": 200692,
    "objects": [
-    "GEO-keep_whiteBun_scalp",
-    "GEO-keep_whiteBun_hair",
-    "GEO-keep_whiteBun_cap"
+    "locks"
    ],
-   "tex": "whiteBun.webp"
+   "made": 1
   },
   {
    "name": "zepBratzCurls",
    "file": "zepBratzCurls.glb",
-   "v": 3,
-   "bytes": 292464,
+   "v": 4,
+   "bytes": 352296,
    "objects": [
-    "GEO-keep_zepBratzCurls_scalp",
-    "GEO-keep_zepBratzCurls_hair.002",
-    "GEO-keep_zepBratzCurls_hair.001",
-    "GEO-keep_zepBratzCurls_hair"
+    "locks"
    ],
-   "tex": "zepBratzCurls.webp"
+   "made": 1
   },
   {
    "name": "zepBratzCurlsS",
    "file": "zepBratzCurlsS.glb",
-   "v": 3,
-   "bytes": 280184,
+   "v": 4,
+   "bytes": 342120,
    "objects": [
-    "GEO-keep_zepBratzCurlsS_scalp",
-    "GEO-keep_zepBratzCurlsS_hair.002",
-    "GEO-keep_zepBratzCurlsS_hair.001",
-    "GEO-keep_zepBratzCurlsS_hair"
+    "locks"
    ],
-   "tex": "zepBratzCurlsS.webp"
+   "made": 1
   },
   {
    "name": "zepWavyBangsS",
    "file": "zepWavyBangsS.glb",
-   "v": 4,
-   "bytes": 321676,
+   "v": 5,
+   "bytes": 350348,
    "objects": [
     "locks"
    ],

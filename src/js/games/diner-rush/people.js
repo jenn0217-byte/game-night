@@ -411,7 +411,7 @@ const DNP = (() => {
     tot++;
   }
   /* finished pictures stay on the phone for three days. Another look of the guests needs another number here */
-  const GUEST_PICTURES = 1;
+  const GUEST_PICTURES = 2;
   const KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
     KU = k => {
       const match = tsAt(k),
