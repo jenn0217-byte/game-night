@@ -184,11 +184,11 @@
       });
       h += '</div></div>';
     }
-    h += `<p style="margin:0 0 8px;text-align:left;color:#6C6A78;font-weight:700;font-size:.85rem">Earn stars by reaching star goals. A level only pays for stars you haven't earned there yet.</p>`;
+    h += `<p style="margin:0 0 8px;text-align:left;color:#6C6A78;font-weight:700;font-size:.85rem">Every new star you earn in a level is one to spend here.</p>`;
     h += `<div class="dnupg" style="width:100%;border:2px solid #2A2035;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));background:#fff">`;
-    h += sec('Restaurant upgrades', 'shared: playing together, the diner uses the best of both of yours');
+    h += sec('Restaurant upgrades', 'shared when together');
     dinerRestaurantUpgrades.forEach(dinerRestaurantUpgrade => (h += row(dinerRestaurantUpgrade, progress, w)));
-    h += sec('Your server upgrades', 'just yours: they go with your waitress');
+    h += sec('Your server upgrades', 'yours alone');
     SRV.forEach(k => (h += row(k, progress, w)));
     h += equipmentRows();
     h += sec('Restaurant style', 'each one owned: guests 3% more patient');

@@ -625,7 +625,7 @@ const levelPicker = mode => {
     tot = Object.values(savedStars).reduce((a, b) => a + b, 0),
     cr = Math.floor(levelIndex / 10),
     openRestaurant = dinerUi.open == null ? cr : dinerUi.open;
-  let h = `<p style="margin:0 0 10px">${[
+  let h = `<p style="margin:0 auto 10px;width:100%;max-width:none;text-align:center">${[
     mode === 'co' && `${stars3(3)} <b>${tot}</b> of ${DINER_LEVELS * 3}`,
     (progress.streak || 0) > 1 && `🔥 ${progress.streak} perfect in a row`,
   ]

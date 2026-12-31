@@ -594,7 +594,7 @@ window.dinerShopWants = () => {
   return (progress.rw || 0) > 0 || can(progress);
 };
 const buttonStyle = (on, y) =>
-  `border:2px solid ${on ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${on ? y || '#FFD400' : '#F6F5F9'};color:${on ? '#2A2035' : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;min-height:44px;cursor:${on ? 'pointer' : 'default'}`;
+  `border:2px solid ${on ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${on ? y || mainColor('#C9387F') : '#F6F5F9'};color:${on ? (y ? '#2A2035' : '#fff') : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;min-height:44px;cursor:${on ? 'pointer' : 'default'}`;
 const optCard = (k, progress) => {
   if (k.startsWith('tips')) return { ic: JAR, nm: '300 tips', ds: 'Straight into your tip jar' };
   if (k.startsWith('sty:')) {
