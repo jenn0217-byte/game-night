@@ -333,7 +333,7 @@ G.tanks = {
           ? `${tankHealth(game, me)} to ${tankHealth(game, opp)} · ${TANK_MAP_NAMES[tankMapName(game)]}`
           : can
             ? Saved.get('gn-tanks-aimed') === '1'
-              ? 'Your shot'
+              ? TANK_MAP_NAMES[tankMapName(game)]
               : 'Drag to aim, set the power, tap Fire!'
             : `${nameHtml(opp)} is aiming…`;
     return turnCanvasHtml(
@@ -724,7 +724,7 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
     ctx.textAlign = 'center';
     ctx.font = golfFont(2.3, 800);
     ctx.fillText('Power ' + Math.round(state.tvAim.pow), x, y - 5.2);
-  } else if (!TV && game.status === 'active' && game.turn !== me && (!P || P.by === me)) {
+  } else if (!TV && !game.bot && game.status === 'active' && game.turn !== me && (!P || P.by === me)) {
     const sent = P && P.by === me,
       half = sent ? 12 : 32;
     ctx.fillStyle = 'rgba(0,0,0,.6)';
@@ -744,6 +744,23 @@ function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, m
       50,
       H * 0.42,
     );
+  }
+}
+/* while a shell flies the sign on top says whose shot it is; the next turn or the winner comes when it has landed */
+function shotWords(by) {
+  const note = document.getElementById('tcvnote'),
+    sign = note && note.previousElementSibling;
+  if (!sign) return;
+  if (by && !sign.keep) {
+    sign.keep = { cls: sign.className, words: sign.innerHTML, note: note.innerHTML };
+    sign.className = 'tcap' + (by === me ? ' go' : '');
+    sign.textContent = by === me ? 'Your shot' : nameOf(by) + '’s shot';
+    note.innerHTML = '&nbsp;';
+  } else if (!by && sign.keep) {
+    sign.className = sign.keep.cls;
+    sign.innerHTML = sign.keep.words;
+    note.innerHTML = sign.keep.note;
+    sign.keep = null;
   }
 }
 // the shell in the air and the explosion
@@ -1463,6 +1480,7 @@ turnCanvasGames.tanks = {
     const hpS = p =>
         landed ? tankHealth(game, p) : Math.min(3, tankHealth(game, p) + (play && play.dmg ? play.dmg[p] : 0)),
       opp = other(me);
+    if (!onTv) shotWords(play && !landed ? play.by : null);
     hitPips(ctx, { XL: leftNow, XR: right, COL, hpS, opp });
     const U = windBar(this, ctx, state, { g: game, P: play, PAL });
     replayButton(ctx, { g: game, P: play, TV: onTv, PAL, U });
