@@ -63,20 +63,14 @@ G.uttt = {
           cy = y0 + cell / 2 + Math.floor(c / 3) * cell,
           r = 7.5,
           cl = `tm utm ${own(ch)}${fresh(i) ? ' fresh' : ''}${i === game.last ? ' utlast' : ''}`;
-        svg +=
-          ch === 'X'
-            ? `<g class="${cl}"><path pathLength="1" d="M${cx - r} ${cy - r}L${cx + r} ${cy + r}"/><path pathLength="1" style="--d:.17s" d="M${cx + r} ${cy - r}L${cx - r} ${cy + r}"/></g>`
-            : `<g class="${cl}"><circle pathLength="1" cx="${cx}" cy="${cy}" r="${r + 1}" transform="rotate(-90 ${cx} ${cy})"/></g>`;
+        svg += ticTacToeMark(ch, cx, cy, ch === 'X' ? r : r + 1, cl);
       }
       if (w === 'X' || w === 'O') {
         const cx = x0 + 48,
           cy = y0 + 48,
           r = 30,
           cl = `tm utbig ${own(w)}${big.includes(k) ? ' w' : ''}${seen && ui.g.utW && ui.g.utW[k] === '.' ? ' fresh' : ''}`;
-        svg +=
-          w === 'X'
-            ? `<g class="${cl}"><path pathLength="1" d="M${cx - r} ${cy - r}L${cx + r} ${cy + r}"/><path pathLength="1" style="--d:.17s" d="M${cx + r} ${cy - r}L${cx - r} ${cy + r}"/></g>`
-            : `<g class="${cl}"><circle pathLength="1" cx="${cx}" cy="${cy}" r="${r + 4}" transform="rotate(-90 ${cx} ${cy})"/></g>`;
+        svg += ticTacToeMark(w, cx, cy, w === 'X' ? r : r + 4, cl);
       }
     }
     ui.g.utW = game.W;

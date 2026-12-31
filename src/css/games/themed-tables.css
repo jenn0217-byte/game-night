@@ -104,6 +104,14 @@ html:not(#z1):not(#z2) .mxsc > * {
   .dots-sc:not(:has(.dfoot)) .dstage {
     margin-bottom: 92px;
   }
+  .tsc.mmsc:not(:has(.tfoot)) .mmbw {
+    margin-bottom: 49px;
+  }
+  /* the buttons take their place from the space under it: the board does not move when a game ends */
+  .tsc.chalk:has(.tfoot) .tbw,
+  .dots-sc:has(.dfoot) .dstage {
+    margin-bottom: 43px;
+  }
 }
 html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) {
   --tbf: clamp(58px, 20vw, 82px);

@@ -973,9 +973,9 @@ function iceSquareView(game) {
   const tip = can && !ui.g.iceHit && crk ? `<span class="ichip tip">Cracked ice can drop when hit nearby</span>` : '';
   const pop =
     fx && game.lastFell > 1 && !fallen
-      ? `<div class="ipop">${game.lastFell} FELL</div>`
+      ? `<div class="ipop">${game.lastFell} fell!</div>`
       : fx && fallen
-        ? `<div class="ipop big">SPLASH!</div>`
+        ? `<div class="ipop big">Splash!</div>`
         : '';
   const md = p => (fallen ? (game.winner === p ? 'cheer' : 'sad') : left < 14 && game.turn === p ? 'pout' : 'happy'),
     fg = (p, c) =>
@@ -1027,14 +1027,17 @@ function iceMount(game) {
     view.H = fullHeight;
     const vw = 264,
       vh = (vw * fullHeight) / width,
-      cy = iceProject(120, 118, ICE_VIEW.TZ)[1];
+      cy = iceProject(120, 118, ICE_VIEW.TZ)[1],
+      // the buttons at the end take room from below: the tray stays where it was during the game
+      bar = game.status === 'done' && document.querySelector('#view > .actionbar'),
+      top = cy - (vh + (bar ? ((bar.getBoundingClientRect().height + 10) * vw) / width : 0)) * 0.46;
     view.el.setAttribute(
       'viewBox',
-      `${(120 - vw / 2).toFixed(1)} ${(cy - vh * 0.46).toFixed(1)} ${vw} ${vh.toFixed(1)}`,
+      `${(120 - vw / 2).toFixed(1)} ${top.toFixed(1)} ${vw} ${vh.toFixed(1)}`,
     );
     // room under the tray for the players
     const ft = iceProject(0, 6 * ICE_VIEW.C + ICE_VIEW.R, ICE_VIEW.BZ)[1],
-      y = ((ft - (cy - vh * 0.46)) * width) / vw;
+      y = ((ft - top) * width) / vw;
     host.style.setProperty('--wkh', Math.round(Math.max(84, Math.min(250, width * 0.46, fullHeight - y - 8))) + 'px');
   }
   const skey = 'v14';

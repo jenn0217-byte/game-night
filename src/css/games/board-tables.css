@@ -23,7 +23,7 @@ html:not(#z1):not(#z2) .c4scene::before {
 }
 /* the board stands above the snacks when there is room for both */
 @media (min-height: 700px) {
-  html:not(#z1):not(#z2) .c4scene:not(:has(> .row)) .c4stage {
+  html:not(#z1):not(#z2) .c4scene .c4stage {
     margin-bottom: 104px;
   }
 }

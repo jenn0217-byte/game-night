@@ -69,6 +69,20 @@ function ticTacToeSay(txt, cls, ms) {
     }, ms);
 }
 
+/* an X or O drawn like a glossy sticker: a dark edge, the color, a light shine. New ones draw themselves */
+function ticTacToeMark(c, x, y, r, cl) {
+  if (c === 'O') {
+    const ring = name =>
+      `<circle class="${name}" pathLength="1" cx="${x}" cy="${y}" r="${r}" transform="rotate(-90 ${x} ${y})"/>`;
+    const a = r * 1.07;
+    return `<g class="${cl}">${ring('xo-edge')}${ring('xo-fill')}<path class="xo-shine" d="M${x - a * 0.92} ${y - a * 0.39}A${a} ${a} 0 0 1 ${x - a * 0.26} ${y - a * 0.966}"/></g>`;
+  }
+  const cross = name =>
+    `<path class="${name}" pathLength="1" d="M${x - r} ${y - r}L${x + r} ${y + r}"/><path class="${name}" pathLength="1" style="--d:.17s" d="M${x + r} ${y - r}L${x - r} ${y + r}"/>`;
+  const up = r * 0.1;
+  return `<g class="${cl}">${cross('xo-edge')}${cross('xo-fill')}<path class="xo-shine" d="M${x - r} ${y - r - up}L${x - r * 0.45} ${y - r * 0.45 - up}M${x + r - up} ${y - r - up}L${x + r * 0.45} ${y - r * 0.45 - up}"/></g>`;
+}
+
 G.ttt = {
   title: 'Tic Tac Toe',
   blurb: 'Three in a row. Quick and classic.',
@@ -108,9 +122,7 @@ G.ttt = {
           cy = 50 + Math.floor(i / 3) * 100,
           own = c === 'X' ? game.x : other(game.x),
           cl = `tm ${own}${fresh(i) ? ' fresh' : ''}${win.includes(i) ? ' w' : ''}${game.status === 'active' && i === game.last && own !== me ? ' lastopp' : ''}`;
-        return c === 'X'
-          ? `<g class="${cl}"><path pathLength="1" d="M${cx - 26} ${cy - 26}L${cx + 26} ${cy + 26}"/><path pathLength="1" style="--d:.17s" d="M${cx + 26} ${cy - 26}L${cx - 26} ${cy + 26}"/></g>`
-          : `<g class="${cl}"><circle pathLength="1" cx="${cx}" cy="${cy}" r="28" transform="rotate(-90 ${cx} ${cy})"/></g>`;
+        return ticTacToeMark(c, cx, cy, c === 'X' ? 26 : 28, cl);
       })
       .join('');
     let strike = '';

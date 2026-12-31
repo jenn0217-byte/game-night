@@ -449,3 +449,47 @@ html[data-ltheme='green'] body .wd .wboard .wt.c {
     border-radius: 18px;
   }
 }
+/* X and O: a dark edge around the color and a light shine, the same marks as on the big screen */
+html:not(#z1) .chalk .tm:is(.p1, .p2) .xo-edge {
+  stroke: color-mix(in srgb, var(--mark) 62%, #1c1230) !important;
+  stroke-width: 21;
+}
+.tm.p1 {
+  --mark: var(--p1c, #ff2d87);
+}
+.tm.p2 {
+  --mark: var(--p2c, #1f6bff);
+}
+html:not(#z1) .chalk .tm:is(.p1, .p2) .xo-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55) !important;
+  stroke-width: 3.6;
+  stroke-dasharray: none;
+  animation: none;
+}
+html:not(#z1) .chalk .tm.fresh .xo-shine {
+  animation: xoshine 0.2s ease-out 0.32s backwards;
+}
+@keyframes xoshine {
+  from {
+    opacity: 0;
+  }
+}
+html:not(#z1) .chalk .tm.utm .xo-edge {
+  stroke-width: 7.4 !important;
+}
+html:not(#z1) .chalk .tm.utm .xo-fill {
+  stroke-width: 4.4 !important;
+}
+html:not(#z1) .chalk .tm.utm .xo-shine {
+  display: none;
+}
+/* the things on the table make room for the buttons at the end */
+html:not(#z1):not(#z2) .tsc.chalk::before,
+html:not(#z1):not(#z2) .dots-sc::before {
+  transition: opacity 0.3s;
+}
+html:not(#z1):not(#z2) .tsc.chalk:has(.tfoot)::before,
+html:not(#z1):not(#z2) .dots-sc:has(.dfoot)::before {
+  opacity: 0;
+}
