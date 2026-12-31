@@ -28,8 +28,17 @@ html body #view .gp:is(.gp-cdl, .gp-sl) .gp-av small {
   padding: 0 66px 0 14px;
 }
 /* one button in the bar: closer, then the whole board again */
+.rhscene .rhmid > .bzbtns:has(> .fit:not([hidden])) > button:not(.fit),
 .gp:is(.gp-cdl, .gp-sl) > .bzbtns:has(> .fit:not([hidden])) > button:not(.fit) {
   display: none;
+}
+/* closer up in Sorry! the button stands in the upper corner, away from your own pawns */
+.rhscene .rhmid > .bzbtns:has(> .fit:not([hidden])) {
+  top: 10px;
+  bottom: auto;
+}
+.rhscene .rhmid:has(> .bzbtns > .fit:not([hidden]))::before {
+  opacity: 0;
 }
 @media (orientation: portrait) {
   .gp-sl > .bzbtns {

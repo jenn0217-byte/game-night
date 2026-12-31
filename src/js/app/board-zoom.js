@@ -2,6 +2,7 @@
 const ZOOM_BOARDS = { clue: '.cbw', race: '.raceb', trail: '.cdl-bw', slides: '.slbw' },
   /* the zoom buttons stand in the bar under the board here, never on the board */
   ZOOM_BUTTONS_IN_BAR = ['trail', 'slides'],
+  ZOOM_IN_ONE_STEP = [...ZOOM_BUTTONS_IN_BAR, 'race'],
   boardZooms = {};
 function boardZoomOf(gid) {
   if (!boardZooms[gid]) {
@@ -94,9 +95,9 @@ function boardZoom(game) {
     };
     bi.addEventListener('click', event => {
       event.stopPropagation();
-      const mine = z.s === 1 && host.querySelector(`#slpw-${me}, #cdl-pw-${me}`);
+      const mine = z.s === 1 && host.querySelector(`.rpw.mv, #slpw-${me}, #cdl-pw-${me}`);
       if (mine) lookAt(mine);
-      step(ZOOM_BUTTONS_IN_BAR.includes(game.type) ? 1.8 : 1.4);
+      step(ZOOM_IN_ONE_STEP.includes(game.type) ? 1.8 : 1.4);
     });
     bo.addEventListener('click', event => {
       event.stopPropagation();
@@ -172,15 +173,15 @@ function boardZoom(game) {
     { passive: false },
   );
   /* closer up, the view goes along when a pawn walks out of sight */
-  if (host !== box) {
+  if (ZOOM_IN_ONE_STEP.includes(game.type)) {
     const stood = {};
     const timer = setInterval(() => {
       if (!element.isConnected) return clearInterval(timer);
       const camera = element.querySelector('.slcam');
       if (z.s <= 1 || pts.size || document.hidden || (camera && camera.style.transform.includes('scale'))) return;
       const frame = box.getBoundingClientRect();
-      for (const pawn of element.querySelectorAll('.slpw, .cdl-pw')) {
-        const spot = pawn.style.transform;
+      for (const pawn of element.querySelectorAll('.slpw, .cdl-pw, .rpw')) {
+        const spot = pawn.style.transform || pawn.getAttribute('transform');
         if (stood[pawn.id] === spot) continue;
         const known = pawn.id in stood;
         stood[pawn.id] = spot;

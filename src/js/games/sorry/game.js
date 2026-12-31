@@ -782,7 +782,7 @@ G.race = {
     const center = `<div class="rhcenter"><button id="rhdk" class="rhdeck${drawable ? ' live' : ''}" ${drawable ? 'data-act="race-draw" aria-label="Draw a card"' : 'tabindex="-1" aria-hidden="true"'}><span class="rhcnt">${deck.length}</span>${drawable ? '<span class="rhtap">TAP</span>' : ''}</button>
       <div class="rhpile"><div class="rhwarm" aria-hidden="true"><div class="rhface"><div class="rharc"><b>0123456789</b><b class="rhsor">Sorry!</b></div><div class="rhact">MOVE +−</div><div class="rhsub">or start a pawn. Draw again backward split it in two back swap places from Start, take their pawn’s place</div></div></div>${shown != null ? sorryCardHtml(shown, (flip ? 'flip' : '') + (game.card == null ? ' old' : '')).replace('<div class="rhcard', '<div id="rhc-' + (cardKey ? cardKey.replace(':', '-') : deck.length + '-' + shown) + '" class="rhcard') : ''}</div></div>`;
     const board = `<div class="raceb">${svg}${center}<div class="rhfx" aria-hidden="true"></div><div class="rhwarm rhwarm2" aria-hidden="true"><div class="rhban bump"><span>SORRY!</span></div><div class="rhban swap"><span>SWAP!</span></div></div></div>`;
-    const sent = !can && ui.g.rhSent && (ui.g.rhSentHold || Date.now() - ui.g.rhSent < 900);
+    const sent = !can && !game.bot && ui.g.rhSent && (ui.g.rhSentHold || Date.now() - ui.g.rhSent < 900);
     let cap;
     if (game.status === 'done')
       cap =

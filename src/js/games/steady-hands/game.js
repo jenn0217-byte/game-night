@@ -1923,7 +1923,7 @@ G.surgeon = {
       });
     }
     const state = ui.g.sg;
-    if (state && state.id === game.id) state.sentT = performance.now();
+    if (state && state.id === game.id && !game.bot) state.sentT = performance.now();
   },
   async act(a) {
     if (a === 'surgeon-start' || a === 'surgeon-again') return this.start();

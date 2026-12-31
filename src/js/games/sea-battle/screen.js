@@ -59,7 +59,7 @@ G.battle = {
       if (game.fleet && game.fleet[me]) {
         const mf = game.fleet[me];
         return `${head('Sea Battle')}${seaBoardHtml(seaBattleOcean({ ships: mf }), {
-          box: 'Waiting for opponent...',
+          box: `${nameHtml(opp)} places the ships`,
           track: seaBattleTrack(
             mf,
             mf.map(() => false),
@@ -195,7 +195,7 @@ G.battle = {
       : sent
         ? 'DONE ✓'
         : !can && !replay && !fx && game.status === 'active'
-          ? 'Waiting for opponent...'
+          ? `${nameHtml(opp)} takes aim`
           : '';
     const captionText = done ? '' : replay || fx ? cap : '';
     return `${head('Sea Battle')}${seaBoardHtml(ocean, { owner, fog: tab === 'them', on: !done && game.turn === owner, switchTo: sw, switchLabel: fleetSwitchLabel, cap: captionText, capCls, box, boxCls: done ? (game.winner === me ? 'won' : 'lost') : sent ? 'sent' : '', duo: true, msg, track, pills })}${bar}${helpSheet}`;
