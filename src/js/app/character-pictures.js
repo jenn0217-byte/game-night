@@ -297,6 +297,9 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(' ')}"${at} data-c3="1"><image href="${url}" x="${viewBox[0]}" y="${viewBox[1]}" width="${viewBox[2]}" height="${viewBox[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`;
   }
   const Characters3d = (window.C3D = {
+    /* the look of all drawn characters: other kept pictures of them are out of date when it changes */
+    pictureKey: PICTURE_KEY,
+    hash,
     snap: (look, o) => {
       if (off || !gamePlayers) return Promise.resolve(null);
       const c = { c3: gamePlayers.look(look || {}) };

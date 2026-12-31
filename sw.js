@@ -8,7 +8,7 @@
  * saved copy is used when the phone is offline or the answer takes too long.
  */
 const CACHE = 'gn-v2';
-const OTHER_CACHES = ['gn-nrm', 'gn-figs', 'gn-last']; // the app's own: pictures, figures, last games
+const OTHER_CACHES = ['gn-nrm', 'gn-figs', 'gn-last', 'gn-dnpics', 'gn-shop']; // the app's own: pictures, figures, last games, game and shop pictures
 const ANSWER_WITHIN = 2500; // milliseconds to wait for the server before the saved copy is used
 const SLOW_FOR = 20000; // after a late answer: how long to go straight to the saved copies
 const TRUST_FOR = 180000; // how long the time of the newest version counts as known

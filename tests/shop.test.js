@@ -172,3 +172,30 @@ test('Mini Golf on a phone asks for models that are there', () => {
   assert.ok(code.includes('../c3d/wear/putter_blade.glb'));
   assert.ok(fs.existsSync(path.join(FOLDER, 'c3d/wear/putter_blade.glb')));
 });
+
+test('a shop picture is drawn once and kept for the next visit', async () => {
+  const drawn = await page.evaluate(async () => {
+    const asked = [];
+    const real = window.Models3d;
+    window.Models3d = async () => ({
+      portrait: async look => (asked.push(Object.values(look.shop.wear)[0]), 'data:image/gif;base64,R0lGODlhAQABAAAAACw='),
+      preload: () => new Promise(() => {}),
+    });
+    const visit = async () => {
+      document.querySelector('[data-gnshop]').click();
+      const from = performance.now();
+      while (!document.querySelector('.trs [data-dn]') && performance.now() - from < 8000)
+        await new Promise(next => setTimeout(next, 50));
+      await new Promise(next => setTimeout(next, 600));
+    };
+    await visit();
+    const first = asked.length,
+      kept = (await (await caches.open('gn-shop')).keys()).length;
+    document.querySelector('[data-act=tab][data-t=play]').click();
+    await visit();
+    window.Models3d = real;
+    return { first, kept, twice: asked.length - new Set(asked).size };
+  });
+  assert.ok(drawn.first > 0 && drawn.kept >= drawn.first, JSON.stringify(drawn));
+  assert.equal(drawn.twice, 0, JSON.stringify(drawn));
+});

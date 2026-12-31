@@ -255,8 +255,10 @@
   }
   /* small picture; 3D ones are filled in when they scroll into view */
   function thumb(currentGoal) {
-    if (currentGoal.kind === 'wear' || (currentGoal.kind === 'game' && currentGoal.look.g !== 'win'))
-      return `<span class="p" data-tp="${currentGoal.id}"><i class="gnw-wsp"></i></span>`;
+    if (currentGoal.kind === 'wear' || (currentGoal.kind === 'game' && currentGoal.look.g !== 'win')) {
+      const ready = window.C3D && shopPictures.ready.get(shopPictures.address(currentGoal));
+      return `<span class="p" data-tp="${currentGoal.id}"${ready ? ' data-dn="1"' : ''}>${ready ? `<img src="${ready}" alt="">` : '<i class="gnw-wsp"></i>'}</span>`;
+    }
     if (currentGoal.kind === 'game')
       return `<span class="p"><img src="items3d/moves/${currentGoal.look.d}.gif" alt="" loading="lazy"></span>`;
     return `<span class="p">${flat(currentGoal)}</span>`;
@@ -273,6 +275,57 @@
       k = ((shopNow().load().gcol || {})[i.id] || {}).c;
     return { ...look, shop: { wear: { [shopNow().slotOf(i)]: i.id }, gcol: k ? { [i.id]: { c: k } } : {} } };
   };
+  /* small pictures stay on the phone for a week, by your look and by the color you picked: the shop opens with them */
+  const shopPictures = {
+    week: 6048e5,
+    ready: new Map(), // read or drawn since the app opened
+    folder: i =>
+      '/shop-pictures/' +
+      C3D.hash(C3D.pictureKey + (i.kind === 'wear' ? JSON.stringify({ ...shopNow().myLook(), shop: 0 }) : '')) +
+      '/',
+    address(i) {
+      const color = i.kind === 'wear' ? (shopNow().load().gcol || {})[i.id] : shopNow().gi3Pick(i.id);
+      return new URL('.' + this.folder(i) + i.id + '-' + C3D.hash(JSON.stringify(color || 0)), document.baseURI).href;
+    },
+    async get(address) {
+      if (!window.caches) return null;
+      const found = await (await caches.open('gn-shop')).match(address);
+      if (!found || Date.now() - +found.headers.get('x-t') > this.week) return null;
+      const picture = await found.text();
+      this.ready.set(address, picture);
+      return picture;
+    },
+    /* every kept picture of this page at once, before the 3D character starts */
+    fill(elements) {
+      if (!window.C3D) return;
+      for (const element of elements) {
+        this.get(this.address(shopNow().BY[element.dataset.tp]))
+          .then(picture => {
+            if (picture && !element.dataset.dn) show(element, picture);
+          })
+          .catch(report);
+      }
+    },
+    async put(address, picture) {
+      this.ready.set(address, picture);
+      if (!window.caches || !picture.startsWith('data:')) return;
+      const kept = await caches.open('gn-shop');
+      if (!this.tidy) {
+        this.tidy = true; // pictures of an older look make room
+        const now = ['wear', 'game'].map(kind => this.folder({ kind }));
+        for (const old of await kept.keys()) if (!now.some(folder => old.url.includes(folder))) await kept.delete(old);
+      }
+      await kept.put(address, new Response(picture, { headers: { 'x-t': String(Date.now()) } }));
+    },
+  };
+  async function smallPicture(i) {
+    const address = window.C3D && shopPictures.address(i),
+      kept = address && (shopPictures.ready.get(address) || (await shopPictures.get(address).catch(() => null)));
+    if (kept) return kept;
+    const picture = await pic(i);
+    if (address && picture) shopPictures.put(address, picture).catch(report);
+    return picture;
+  }
   async function pic(i, sz) {
     if (i.kind === 'wear') {
       const models = await Models3d();
@@ -284,6 +337,10 @@
     const m = await itemPictures();
     return m.snapshot(i.id, { col: k.c, fin: k.f, col2: k.h, size: sz || 168 });
   }
+  function show(element, picture) {
+    element.dataset.dn = 1;
+    element.innerHTML = `<img src="${picture}" alt="">`;
+  }
   let pictureQueue = [],
     pb = false;
   async function pump() {
@@ -294,11 +351,8 @@
       if (!element.isConnected || element.dataset.dn) continue;
       const i = shopNow().BY[element.dataset.tp];
       try {
-        const u = await pic(i);
-        if (u && element.isConnected) {
-          element.dataset.dn = 1;
-          element.innerHTML = `<img src="${u}" alt="">`;
-        }
+        const u = await smallPicture(i);
+        if (u && element.isConnected) show(element, u);
       } catch (error) {
         element.innerHTML = iconHtml('i-gift');
         console.warn('trs pic', i && i.id, error);
@@ -322,6 +376,7 @@
       },
       { root: null, rootMargin: '160px' },
     );
+    shopPictures.fill(root.querySelectorAll('[data-tp]:not([data-dn])'));
     root.querySelectorAll('[data-tp]').forEach(e => observer.observe(e));
   }
   function card(i) {
@@ -588,7 +643,8 @@
           }
         },
       });
-      $(state.root, '.trs-view>.gnw-wsp').hidden = true;
+      await models.madeReady(renderer, scene, cam); // in small steps, so the shop scrolls meanwhile
+      $(canvas.parentNode, '.gnw-wsp').hidden = true;
       let startTime = performance.now(),
         w0 = 0,
         h0 = 0,
