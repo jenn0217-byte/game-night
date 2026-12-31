@@ -143,3 +143,8 @@ async function check(app, key) {
   assert.deepEqual(page.problems, []);
   await page.context().close();
 }
+
+test('Clue has a picture for every person and weapon', { skip: ONLY.length && !ONLY.includes('tvclue') }, () => {
+  const cards = path.join(__dirname, '../tv3d/art/clue3d/cards');
+  for (const kind of 'sw') for (let i = 0; i < 6; i++) assert.ok(fs.existsSync(path.join(cards, `${kind}${i}.jpg`)), `${kind}${i}.jpg`);
+});
