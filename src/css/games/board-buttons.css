@@ -67,3 +67,20 @@ html body .kart-set ~ .btn {
     display: none;
   }
 }
+/* Sorry! on a short phone: the dots for pawns at home stand beside the face, the board covers the place under the name */
+@media (orientation: portrait) and (max-height: 699px) {
+  .rhscene .rhav {
+    position: relative;
+  }
+  .rhscene .rhdots {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 32px);
+    flex-direction: column;
+    margin: 0;
+  }
+  .rhscene .rhav.opp .rhdots {
+    right: calc(50% + 32px);
+    left: auto;
+  }
+}

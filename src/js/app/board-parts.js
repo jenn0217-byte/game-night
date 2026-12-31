@@ -16,6 +16,11 @@ function fitGameHeight(element) {
 function playerBadge(p, lab, sub, on, inner) {
   return `<div class="gp-av ${p}${on ? ' on' : ''}"><i>${inner || ava(p)}</i><b>${lab}</b>${sub != null ? `<small>${sub}</small>` : ''}</div>`;
 }
+/* the line under a player's name; a move being shown keeps the old square there until the pawn arrives */
+function badgeLine(player, text) {
+  const line = document.querySelector(`#view .gp-top .gp-av.${player} small`);
+  if (line && line.textContent !== text) line.textContent = text;
+}
 function showOnce(key) {
   if (Saved.get(key) === '1') return false;
   Saved.set(key, '1');

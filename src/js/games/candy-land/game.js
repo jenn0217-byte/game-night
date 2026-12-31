@@ -844,6 +844,13 @@ function runCandyMove(game, run) {
     setCandyPawn(opponent, ox, oy);
   }
   const io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+  const squareName = at => `Square ${Math.max(0, Math.min(CANDY_SQUARES, at + 1))}`;
+  badgeLine(seat, squareName(move.from));
+  if (move.swap) badgeLine(opponent, squareName(move.to));
+  const arrived = () => {
+    badgeLine(seat, squareName(move.to));
+    if (move.swap) badgeLine(opponent, squareName(move.from));
+  };
   let cutPts = null;
   if (cut) {
     const [x0, y0] = candyPosition(move.via),
@@ -869,6 +876,7 @@ function runCandyMove(game, run) {
       if (t < run.end) requestAnimationFrame(sw);
       else {
         run.done = true;
+        arrived();
         placeCandyPawns(game);
         candyLand(game, move);
       }
@@ -916,6 +924,7 @@ function runCandyMove(game, run) {
       if (t < END) requestAnimationFrame(tick);
       else {
         run.done = true;
+        arrived();
         placeCandyPawns(game);
         candyLand(game, move);
       }

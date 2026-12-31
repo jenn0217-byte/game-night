@@ -476,6 +476,8 @@ function runLadderMove(game, run) {
     const [ox, oy] = ladderAt(game.pos[opponent], opponent, {});
     setLadderPawn(opponent, ox, oy);
   }
+  const squareName = n => (n ? 'Square ' + n : 'Start');
+  badgeLine(seat, squareName(move.from));
   const tick = now => {
     const t = (now - run.t0) * animationSpeed();
     const el = document.getElementById('slpw-' + seat);
@@ -545,6 +547,7 @@ function runLadderMove(game, run) {
       [x, y] = ladderAt(move.to, seat, game.pos);
       if (!hinted) {
         hinted = true;
+        badgeLine(seat, squareName(move.to));
         ladderGlow(move.to, PLAYER_COLORS[seat]);
       }
     }
