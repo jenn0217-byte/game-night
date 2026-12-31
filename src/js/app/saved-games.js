@@ -709,8 +709,11 @@ const store = {
       },
     );
   },
-  /* only this player's part is written, and nothing bought is ever dropped */
+  /* only this player's part is written, and nothing bought or given is ever dropped */
   keepOwn(character, o) {
+    const gift = +(o && o.shop && o.shop.gift) || 0;
+    if (character && gift > (+(character.shop && character.shop.gift) || 0))
+      character = { ...character, shop: { ...(character.shop || o.shop), gift } };
     const a = o && o.shop && o.shop.own;
     if (!character || !Array.isArray(a) || !a.length) return character;
     const shop = character.shop || {},

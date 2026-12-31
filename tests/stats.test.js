@@ -288,6 +288,45 @@ test('coins, trophies and what was bought are the same on a new phone', async ()
   assert.deepEqual(await see(next), first);
   await next.context().close();
 });
+test('coins given as a gift can be spent, stay after a purchase and leave the history alone', async () => {
+  const list = { w0: game('c4', 'p1'), w1: game('ttt', 'p1') },
+    look = gift => ({ p1: { skin: 1, shop: { own: ['w-cape'], wear: {}, gcol: {}, ...gift } } }),
+    see = page =>
+      page.evaluate(() => ({
+        left: window.Wallet.S.left(),
+        off: window.Wallet.off(),
+        played: window.Wallet.coins(),
+        trophies: window.Wallet.trophies().n,
+        xp: window.PlayerStats.level().xp,
+      }));
+  const seen = [];
+  for (const gift of [{}, { gift: 5000 }]) {
+    const page = await phone(list, { chars: look(gift) });
+    await until(() => page.evaluate(() => window.Wallet.S.load().own.length), 'what was bought');
+    seen.push(await see(page));
+    if (gift.gift) {
+      // buying something, and an old copy of the character without the gift, both keep it
+      const kept = await page.evaluate(async () => {
+        const shop = window.Wallet.S.load(),
+          soon = () => new Promise(done => setTimeout(done, 400));
+        window.Wallet.S.save({ ...shop, own: [...shop.own, 'h-party'] });
+        await soon();
+        window.Wallet.S.save({ own: ['w-cape'], wear: {}, gcol: {} });
+        await soon();
+        return window.__db['gn/testroom1234/meta/chars'].p1.shop;
+      });
+      assert.equal(kept.gift, 5000);
+      assert.deepEqual(kept.own.sort(), ['h-party', 'w-cape']);
+    }
+    assert.deepEqual(page.problems, []);
+    await page.context().close();
+  }
+  const [before, after] = seen;
+  assert.equal(after.off - before.off, 5000);
+  assert.ok(after.left > 4000 && after.left <= 5000 + before.played);
+  for (const same of ['played', 'trophies', 'xp']) assert.equal(after[same], before[same]);
+});
+
 test('two others tie for first place: a loss for the last one, on both phones', async () => {
   const games = {
     a: tv('tvbowl', 'tie', { first: ['p2'], with: ['Ann'], n: 3 }), // p2 and Ann, p1 came last
@@ -322,8 +361,10 @@ test('Stats and the Trophy Room show every game once, and no cup is lost', async
   const rows = await page.evaluate(() => [...document.querySelectorAll('.gss-t')].map(e => e.dataset.k));
   assert.deepEqual(rows, ['c4', 'bowl', 'golf']);
   const add = await page.evaluate(() => {
-    const row = PlayerStats.byGame();
-    return [row.c4.w, row.c4.best, row.bowl.record.points, row.golf.record, Wallet.trophies().n];
+    const row = PlayerStats.byGame(),
+      { n, arc } = Wallet.trophies(),
+      gameCups = n - arc.reduce((sum, cup) => sum + cup.n, 0); // whether that evening's Game Night is over depends on the day of the test
+    return [row.c4.w, row.c4.best, row.bowl.record.points, row.golf.record, gameCups];
   });
   assert.deepEqual(add, [3, 3, 165, null, 5]);
   await page.evaluate(() => document.querySelector('.gss-t[data-k=bowl]').click());

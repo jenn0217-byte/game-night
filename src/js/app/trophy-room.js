@@ -976,13 +976,14 @@
       coin = w.COIN,
       l = shopNow().left(),
       e = w.earned.call(w),
+      gift = w.gift(),
       t = w.today(),
       em = n => `<em>${w.COINSVG}+${n}</em>`,
       paid = k => w.COIN_RATES.map(r => r[k]),
       range = k => Math.min(...paid(k)) + ' to ' + Math.max(...paid(k)),
       element = document.createElement('div');
     element.className = 'trs-cs';
-    element.innerHTML = `<div class="trs-hd"><h2>Your coins</h2><button class="trs-x" data-tkx aria-label="Close">${X}</button></div><div class="trs-body"><div class="trs-bal">${w.COINSVG}<span><b>${withCommas(l)}</b><small>to spend</small><small>${withCommas(e)} earned, ${withCommas(Math.max(0, e - l))} spent so far</small></span></div>
+    element.innerHTML = `<div class="trs-hd"><h2>Your coins</h2><button class="trs-x" data-tkx aria-label="Close">${X}</button></div><div class="trs-body"><div class="trs-bal">${w.COINSVG}<span><b>${withCommas(l)}</b><small>to spend</small><small>${withCommas(e - gift)} earned, ${gift ? withCommas(gift) + ' as a gift, ' : ''}${withCommas(Math.max(0, e - l))} spent so far</small></span></div>
    <h4>Today’s challenges</h4><ul class="trs-l">${t.list.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.ok ? CHECK_ICON : w.dayPic(q)}<span>${esc(q.txt)}<small>${q.ok ? 'Done' : q.cur + ' of ' + q.need}</small></span>${em(q.coins)}</li>`).join('')}</ul>
    <h4>How to earn coins</h4><ul class="trs-l">${[
      ['i-start10', 'Finish any game', 'Win or lose. Longer games pay more', range('done')],

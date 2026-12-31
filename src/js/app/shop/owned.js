@@ -22,7 +22,9 @@ function load() {
   );
   const wear = { ...((s2 && s2.wear) || {}), ...((shop && shop.wear) || {}) };
   const gcol = { ...((s2 && s2.gcol) || {}), ...((shop && shop.gcol) || {}) };
-  return { own, wear, gcol };
+  /* coins somebody was given: kept beside what they bought, never part of a game's result */
+  const gift = Math.max(0, +(shop && shop.gift) || 0, +(s2 && s2.gift) || 0);
+  return { own, wear, gcol, ...(gift && { gift }) };
 }
 function save(s, ch) {
   Saved.set(shopKey(), JSON.stringify(s));
@@ -63,7 +65,7 @@ function spent(s) {
 }
 function left() {
   const saved = load();
-  return Math.max(0, W.coins() - spent(saved));
+  return Math.max(0, W.coins() + (saved.gift || 0) - spent(saved));
 }
 function levelNow() {
   try {

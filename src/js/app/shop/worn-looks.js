@@ -48,7 +48,8 @@ const lookWatch = new MutationObserver(changes => {
 });
 lookWatch.observe(document.body, { childList: true, subtree: true });
 /* the coin count you see is coins left to spend; tap it to open the shop */
-W.earned = W.coins;
+W.earned = () => W.coins() + W.gift();
+W.gift = () => load().gift || 0;
 W.left = left;
 W.S = {
   IT,
@@ -77,8 +78,9 @@ W.S = {
 };
 /* result-card pill counts in game coins; shift it so it matches the coins-left number everywhere else */
 W.off = () => {
-  const a = W.countAchievements();
-  return (a ? a.coins : 0) - spent(load());
+  const a = W.countAchievements(),
+    saved = load();
+  return (a ? a.coins : 0) + (saved.gift || 0) - spent(saved);
 };
 W.items = IT;
 W.shopOpen = open;
