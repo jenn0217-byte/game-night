@@ -938,24 +938,32 @@
       if (race.intro > 0) {
         const p = 1 - race.intro / INTRO;
         // letterbox
-        const barHeight = Math.min(1, p * 6, race.intro * 4) * 90;
+        // held sideways the lower bar is one line, so more of the track shows
+        const sideways = viewWidth > viewHeight,
+          open = Math.min(1, p * 6, race.intro * 4),
+          barHeight = open * 90,
+          footHeight = open * (sideways ? 50 : 90);
         ctx.fillStyle = '#FFEAF3';
         ctx.fillRect(0, 0, viewWidth, barHeight);
-        ctx.fillRect(0, viewHeight - barHeight, viewWidth, barHeight);
+        ctx.fillRect(0, viewHeight - footHeight, viewWidth, footHeight);
         const tn = (window.KartTracks && KartTracks.cur && KartTracks.cur.n) || '';
-        ctx.globalAlpha = Math.min(1, p * 5);
+        ctx.globalAlpha = Math.min(1, p * 5, race.intro * 4);
         ctx.fillStyle = '#C2337A';
-        ctx.font = `700 30px ${FONT}`;
-        ctx.textAlign = 'center';
+        ctx.font = `700 ${sideways ? 26 : 30}px ${FONT}`;
+        ctx.textAlign = sideways ? 'left' : 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(tn, viewWidth / 2, viewHeight - barHeight * 0.62);
+        const titleY = viewHeight - footHeight * (sideways ? 0.5 : 0.62);
+        ctx.fillText(tn, sideways ? 20 : viewWidth / 2, titleY);
+        const titleWidth = ctx.measureText(tn).width;
         const cup = state.gp
           ? (((window.KartModes && KartModes.MODES) || []).find(kartMode => kartMode.id === state.gp.cup) || {}).n
           : '';
         if (cup) {
           ctx.font = `800 15px ${FONT}`;
           ctx.fillStyle = '#2A2D3A';
-          ctx.fillText(cup + ' · RACE ' + (state.gp.r + 1) + '/3', viewWidth / 2, viewHeight - barHeight * 0.62 - 28);
+          const words = cup + ' · RACE ' + (state.gp.r + 1) + '/3';
+          if (sideways) ctx.fillText(words, 20 + titleWidth + 14, titleY + 2);
+          else ctx.fillText(words, viewWidth / 2, titleY - 28);
         }
         // racers
         const L = [{ n: app.myName ? app.myName() : 'YOU', col: app.myCol ? app.myCol() : '#FF2D87', me: 1 }].concat(
@@ -963,15 +971,15 @@
         );
         ctx.textAlign = 'left';
         // held sideways the names stand in the bar above, off the karts and the track
-        const inBar = viewWidth > viewHeight,
+        const inBar = sideways,
           perRow = inBar ? 4 : 1,
           plate = inBar ? Math.min(170, (viewWidth - 62) / perRow) : 170,
           left = inBar ? (viewWidth - perRow * plate - (perRow - 1) * 10) / 2 : 16;
         L.forEach((o, i) => {
           const progress = Math.max(0, Math.min(1, (p - 0.08 - i * 0.05) * 6)),
-            x = -180 + progress * (180 + left + (i % perRow) * (plate + 10)),
-            y = inBar ? 8 + Math.floor(i / perRow) * 40 : viewHeight * 0.12 + i * 42;
-          ctx.globalAlpha = progress * 0.95;
+            x = left + (i % perRow) * (plate + 10) - (inBar ? 0 : (1 - progress) * 196),
+            y = inBar ? 8 + Math.floor(i / perRow) * 40 + (1 - progress) * 10 : viewHeight * 0.12 + i * 42;
+          ctx.globalAlpha = Math.min(progress * 0.95, race.intro * 4);
           ctx.fillStyle = 'rgba(255,255,255,.94)';
           ctx.beginPath();
           ctx.roundRect(x, y, plate, 34, 17);
@@ -987,11 +995,15 @@
           ctx.font = `700 17px ${FONT}`;
           ctx.fillText((o.n || '').slice(0, 12), x + 36, y + 18);
         });
-        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(p * 18);
-        ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.min(0.8 + 0.2 * Math.sin(p * 18), race.intro * 4);
+        ctx.textAlign = sideways ? 'right' : 'center';
         ctx.fillStyle = '#2A2D3A';
         ctx.font = `700 16px ${FONT}`;
-        ctx.fillText('Tap to skip', viewWidth / 2, viewHeight - barHeight * 0.2);
+        ctx.fillText(
+          'Tap to skip',
+          sideways ? viewWidth - 20 : viewWidth / 2,
+          viewHeight - footHeight * (sideways ? 0.46 : 0.2),
+        );
         ctx.globalAlpha = 1;
       }
     } finally {
