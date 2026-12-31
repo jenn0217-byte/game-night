@@ -339,7 +339,9 @@ function sorryPawnSvg(col) {
 function sorryPlayerBadge(game, p) {
   const on = game.status === 'active' && game.turn === p,
     pawn = game.pawns[p],
-    home = pawn.filter(v => v === 105).length,
+    moving = SORRY_MOVE.run,
+    onTheWay = (moving && moving.gid === game.id && moving.homeBefore && moving.homeBefore[p]) ?? null,
+    home = onTheWay ?? pawn.filter(v => v === 105).length,
     c = PLAYER_COLORS[p];
   const dots = [0, 1, 2, 3].map(k => `<i class="${k < home ? 'in' : ''}"></i>`).join('');
   const sn = game.status === 'done' ? ui.g.rhSeen || sorrySnapshotGet(game) : null,
@@ -1364,8 +1366,13 @@ function animateSorry(game, movers, bumped, settle) {
     scl(e, m.a);
   });
   const both = new Set(movers.map(mover => mover.p)).size > 1;
-  const run0 = { gid: game.id };
+  const run0 = { gid: game.id, homeBefore: {} };
   SORRY_MOVE.run = run0;
+  movers.forEach(mover => {
+    if (mover.b !== 105) return;
+    run0.homeBefore[mover.p] = game.pawns[mover.p].filter(v => v === 105).length - 1;
+    showSorryHome(mover.p, run0.homeBefore[mover.p]);
+  });
   if (!drag) drag = { rh: 1 };
   showSorryBusy(game, movers, 1);
   const element = document.querySelector('.raceb .rhfx');
@@ -1424,6 +1431,7 @@ function animateSorry(game, movers, bumped, settle) {
     }
     if (SORRY_MOVE.run === run0) {
       SORRY_MOVE.run = null;
+      movers.forEach(mover => showSorryHome(mover.p, game.pawns[mover.p].filter(v => v === 105).length));
       showSorryBusy(game, movers, 0);
     }
     const hold = ui.g.rhSentHold;
@@ -1709,10 +1717,19 @@ function sorryTween(element, K, dur) {
   };
   requestAnimationFrame(step);
 }
+/* the dots under a player's name: one for each pawn that has arrived at home */
+function showSorryHome(player, count) {
+  const row = document.querySelector('#view .rhav.' + (player === me ? 'me' : 'opp') + ' .rhdots');
+  if (!row) return;
+  [...row.children].forEach((dot, k) => dot.classList.toggle('in', k < count));
+  row.setAttribute('aria-label', count + ' of 4 home');
+}
 function sorryHomeEffects(board) {
   attempt(() => {
     const hp = (board.id || '').split('-')[1],
       game = cur();
+    if (SORRY_MOVE.run) delete SORRY_MOVE.run.homeBefore[hp];
+    if (game && game.type === 'race') showSorryHome(hp, game.pawns[hp].filter(v => v === 105).length);
     setTimeout(() => sorryReact(hp, 'cheer'), 70);
     if (
       game &&

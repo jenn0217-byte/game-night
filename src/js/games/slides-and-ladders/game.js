@@ -430,7 +430,7 @@ function fitLadderBoard() {
     element = mid && mid.querySelector('.slbw');
   if (!element) return;
   const rect = mid.getBoundingClientRect();
-  const k = Math.min((rect.width - 26) / 320, (rect.height - 30) / 352);
+  const k = Math.min((rect.width - 26) / 320, (rect.height - (innerHeight > 700 ? 30 : 16)) / 352);
   element.style.width = Math.floor(320 * k) + 'px';
   element.style.height = Math.floor(352 * k) + 'px';
 }
