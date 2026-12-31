@@ -1873,6 +1873,12 @@
         left = Math.round((w - pw) / 2 - 680 * sc);
         top = Math.round((h - 1080 * sc) / 2);
       }
+      /* Air Hockey, QB Toss: the middle of the picture as high as the phone, C.middle wide at least */
+      if (C.middle && !['setup', 'over'].includes(document.body.dataset.ph)) {
+        sc = Math.min(h / 1080, (w - pw) / C.middle);
+        left = Math.round((w - pw) / 2 - 960 * sc);
+        top = Math.round((h - 1080 * sc) / 2);
+      }
     } else if (SLIM) {
       sc = w / 1920;
       W = 1920;

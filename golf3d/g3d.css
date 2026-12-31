@@ -545,8 +545,8 @@ html.gpm .g3set .btn.big {
   color: #2a2d3a;
 }
 .tnset .tnchip.on {
-  background: #2a2d3a;
-  border-color: #2a2d3a;
+  background: #c93a80;
+  border-color: #c93a80;
   color: #fff;
 }
 .g3set .g3row .btn:not(.pink):not([data-g3='course']) {
@@ -555,7 +555,7 @@ html.gpm .g3set .btn.big {
   box-shadow: none;
 }
 .g3set .g3row .btn:not(.ghost):not(.pink):not([data-g3='course']) {
-  background: #2a2d3a !important;
+  background: #c93a80 !important;
   color: #fff !important;
 }
 .tnbig {

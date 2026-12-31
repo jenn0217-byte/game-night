@@ -1645,7 +1645,7 @@ G.pool = {
       } else if (mode === 'gear') {
         const al = poolAimSetting();
         poolSheet(
-          `<h2>Table settings</h2><p class="sub">Aim guide length</p><div class="opts"><button class="opt ${al === 'long' ? 'on' : ''}" data-act="pool-aim" data-v="long">Long</button><button class="opt ${al === 'short' ? 'on' : ''}" data-act="pool-aim" data-v="short">Short</button></div><div class="row"><button class="btn ghost" data-act="pool-spin0">Reset spin</button><button class="btn" data-act="close">Done</button></div>`,
+          `<h2>Table settings</h2><p class="sub">Aim guide length</p><div class="opts"><button class="opt" aria-pressed="${al === 'long'}" data-act="pool-aim" data-v="long">Long</button><button class="opt" aria-pressed="${al === 'short'}" data-act="pool-aim" data-v="short">Short</button></div><div class="row"><button class="btn ghost" data-act="pool-spin0">Reset spin</button><button class="btn" data-act="close">Done</button></div>`,
         );
       } else if (mode === 'help')
         poolSheet(

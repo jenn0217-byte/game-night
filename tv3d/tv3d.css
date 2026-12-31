@@ -4497,13 +4497,13 @@ html.tv3d:not(.land) body #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) {
   html.land:not(.big):has(#tvstage :is(.bwtv, .chtv, .sbtv, .artv, .hdtv, .dttv)) #tvstage .score-panel-tag {
     display: none;
   }
-  html.land:not(.big):has(#tvstage .bxtv) body:not([data-ph='setup']) #t3x {
+  html.land:not(.big):has(#tvstage :is(.bxtv, .hytv)) body:not([data-ph='setup']) #t3x {
     top: auto !important;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   }
   html.land:not(.big) #tvstage .qbcam {
     left: auto;
-    right: 30px;
+    right: 264px;
     margin: 0;
     top: 30px;
   }
@@ -4511,7 +4511,7 @@ html.tv3d:not(.land) body #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) {
 /* QB Toss held sideways: the scores in one row, with names */
 @media (orientation: landscape) {
   html.land:not(.big) #tvstage .qbhud {
-    left: 150px;
+    left: 264px;
     top: 20px;
     gap: 20px;
   }
