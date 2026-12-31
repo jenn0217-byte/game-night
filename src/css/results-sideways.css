@@ -68,11 +68,6 @@ html.dark.gtinted:has(> body > .chres:not(.out, .chgone)) {
 #view > .bar.gbar.tint.tint {
   border-image: linear-gradient(#fff1f7, #ffe3ee) 0 fill / 0 / 0 100vw;
 }
-/* the pink goes on to the very bottom */
-html.dark.gtinted:has(#view .tsc.arcsc),
-html.dark.gtinted:has(#view .tsc.arcsc) body {
-  background: #fce3ee;
-}
 /* nothing to steer once the race is over */
 .kart-over :is(#kwL, #kwR) > *,
 .kart-over > .cpmenu {
@@ -154,6 +149,10 @@ html.dark.gtinted:has(#view .tsc.arcsc) body {
     justify-self: center;
     margin-top: 0;
     margin-bottom: 0;
+  }
+  /* the song list is cut to the room there is, so it has to begin at the top */
+  #view .arcsc .arccard.ac2.rkfit {
+    align-content: start;
   }
   #view .arcsc .arccard.ac2 > .acburst {
     grid-column: 1 / -1;

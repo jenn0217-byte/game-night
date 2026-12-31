@@ -1,4 +1,11 @@
 /* Arrow Dance: the game */
+/* the page that asks "How do you want to dance?": below the scores, also on a short phone */
+const danceTitleTop = height => Math.max(height * 0.125, 20.5);
+/* where its two cards begin, and how tall each one is */
+function danceChoiceTops(height) {
+  const first = Math.max(height * 0.215, danceTitleTop(height) + 13.6);
+  return [first, first + height * 0.185, height * 0.165];
+}
 D.init = function (state) {
   makeSong(state);
   state.pick = 1;
@@ -166,8 +173,9 @@ function drawDancer(ctx, state, t, h, y, al) {
 
 D.tapLane = function (state, p) {
   if (state.pick) {
-    if (p.y < state.H * 0.2 || p.y > state.H * 0.6) return;
-    const d = p.y < state.H * 0.39 ? 'BEGINNER' : 'BASIC';
+    const [easy, full, tall] = danceChoiceTops(state.H);
+    if (p.y < easy - 2 || p.y > full + tall + 4) return;
+    const d = p.y < full - 1 ? 'BEGINNER' : 'BASIC';
     Saved.set('gn-dance-diff', d);
     danceDifficulty(state, d);
     state.pick = 0;
@@ -743,20 +751,21 @@ D.hud = state =>
   };
   const pick85 = (ctx, state, t) => {
     const height = state.H,
-      top = Math.max(height * 0.125, 20.5); /* below the scores, also on a short phone */
+      top = danceTitleTop(height),
+      tops = danceChoiceTops(height);
     pill(ctx, state.title, 50, top, 6.4, pink, '#fff', 80);
     ctx.font = golfFont(3.5, 600);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
-    ctx.fillText('How do you want to dance?', 50, Math.min(top + 10.5, height * 0.215 - 3.2));
+    ctx.fillText('How do you want to dance?', 50, tops[0] - 4.2);
     let pref = Saved.get('gn-dance-diff') || 'BEGINNER';
     [
       ['BEGINNER', 'One arrow at a time.|You can’t fail.', [1]],
       ['BASIC', 'More arrows, and|long ones to hold.', [0, 2, 3]],
     ].forEach(([d, a, ls], i) => {
-      const h = height * 0.165,
-        y = height * (i ? 0.4 : 0.215),
+      const h = tops[2],
+        y = tops[i],
         on = d === pref;
       ctx.fillStyle = 'rgba(50,15,80,.28)';
       ctx.beginPath();

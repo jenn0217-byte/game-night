@@ -1,0 +1,53 @@
+/* The page before and after an arcade run, in dark mode: charcoal ground under the pink title bar */
+html.dark.gtinted:has(#view .tsc.arcsc),
+html.dark.gtinted:has(#view .tsc.arcsc) body {
+  background: linear-gradient(#ffe3ee 100px, #17181d 100px);
+}
+html:root.dark body .tsc.arcsc {
+  background: linear-gradient(#24252d, #17181d) !important;
+}
+html:root.dark body .arcsc .thud .tnote.tnote {
+  color: #c9c9d3 !important;
+}
+html:root.dark body .arcsc .thud .tcap:not(.go) {
+  background: #34353f !important;
+  color: #f2f2f5 !important;
+}
+html:root.dark body .arcsc:has(> .ac2) .ac2 :is(h3, .acblurb, .achow) {
+  color: #f2f2f5 !important;
+}
+html:root.dark body .arcsc:has(> .ac2) .wksteps li {
+  background: #2a2b34;
+  color: #f2f2f5;
+  box-shadow: none;
+}
+html:root.dark body .arcsc:has(> .ac2) .wksteps i {
+  background: #ffdcea;
+}
+html:root.dark body .arcsc:has(> .ac2) .ac2 .arcsc2 {
+  background: linear-gradient(115deg, #2b3650, #2a2b34 42%, #2a2b34 58%, #4a2b3d);
+  box-shadow: none;
+}
+html:root.dark body .arcsc:has(> .ac2) .ac2 .arcsc2::after {
+  background: #f2f2f5;
+  color: #2a2d3a;
+}
+html:root.dark body .arcsc:has(> .ac2) .ac2 .arcsc2 span {
+  color: #f2f2f5;
+}
+html:root.dark body .arcsc:has(> .ac2) .ac2 .arcsc2 b:not(.arcadeFirst) {
+  color: #ff8fc0;
+}
+html:root.dark body .arcsc:has(> .ac2) .ac2 .arcsc2 i {
+  color: #b9b9c4;
+}
+html:root.dark .rksong > .lbl {
+  color: #ff8fc0 !important;
+}
+html:root.dark .arcsc .rksong .opt[aria-pressed='false'] {
+  background: #34353f !important;
+  color: #f2f2f5 !important;
+}
+html:root.dark body .arcsc .rkhint {
+  color: #b9b9c4 !important;
+}

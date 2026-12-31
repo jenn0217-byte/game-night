@@ -667,7 +667,10 @@ if (N) {
     if (window.snakeTopLayer) snakeTopLayer(ctx, state, cellSize, T);
     parts(ctx, state, dt);
     if (!state.go) {
-      const y = top + R * cellSize * 0.68,
+      // the sign and its four arrows stand under the tail, or above the head where the garden is short
+      const tail = (state.sn[2][1] + 1) * cellSize + 14,
+        below = Math.max(R * cellSize * 0.68, tail),
+        y = top + (below + 12 < R * cellSize ? below : state.sn[0][1] * cellSize - 14),
         b = Math.sin(T * 3) * 0.8;
       ctx.fillStyle = 'rgba(42,45,58,.88)';
       ctx.beginPath();

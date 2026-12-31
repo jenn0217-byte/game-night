@@ -248,10 +248,12 @@ html.ingame.tall-game body {
   }
 }
 /* Arrow Dance and Rhythm Rock held sideways there: no "Your go" above the songs, so all of Play shows */
-@media (orientation: landscape) and (max-height: 330px) {
+@media (orientation: landscape) and (max-height: 345px) {
   html body #view > .arcsc:has(> .rkfit) > .thud {
     display: none;
   }
+}
+@media (orientation: landscape) and (max-height: 330px) {
   /* Gin Rummy: what the hand is worth stands above the cards, not behind them */
   html body #view > .grsc .grdw {
     top: 112px;
