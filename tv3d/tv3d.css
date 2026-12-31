@@ -5622,3 +5622,15 @@ html.tv3d:root #tvstage .hdsetup h1 {
   text-align: center !important;
   text-wrap: balance;
 }
+/* Bowling, Darts, Cornhole: the chosen option is pink like on every other start page */
+body[data-ph='setup'] #gm:has(> .howrows) .btn:not(.ghost, .pink) {
+  background: #c93a80 !important;
+  border-color: #c93a80 !important;
+}
+/* Darts on a shorter phone: both lines on the big button */
+@media (max-height: 720px) and (orientation: portrait) {
+  html.tv3d.ph #gm .dtc .skpad span {
+    font-size: 17px !important;
+    line-height: 1.15 !important;
+  }
+}
