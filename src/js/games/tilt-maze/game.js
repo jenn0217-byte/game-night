@@ -99,24 +99,39 @@ window.tiltPhysics =
         : window.orientation || 0;
     return ((a % 360) + 360) % 360;
   }
-  function rawTilt(state) {
-    /* degrees, relative to the Start pose, in screen x/y */
-    const db = tiltNow.b - state.cb,
-      dg = tiltNow.g - state.cg,
-      a = orient();
-    let x = dg,
-      y = db;
-    if (a === 90) {
-      x = db;
-      y = -dg;
-    } else if (a === 270) {
-      x = -db;
-      y = dg;
-    } else if (a === 180) {
-      x = -dg;
-      y = -db;
+  /* Level is the way the phone was held at Start, flat, slanted or upright. Gravity is measured against that:
+     the same turn of the hand rolls the ball equally fast in every grip. */
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function upNow() {
+    const b = (tiltNow.b * Math.PI) / 180,
+      g = (tiltNow.g * Math.PI) / 180;
+    return [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)];
+  }
+  function setLevel(state) {
+    const up = upNow(),
+      right = { 90: [0, -1, 0], 180: [-1, 0, 0], 270: [0, 1, 0] }[orient()] || [1, 0, 0],
+      top = [-right[1], right[0], 0];
+    /* an edge of the screen, laid flat against the way up */
+    const flat = edge => {
+      const lying = edge.map((v, i) => v - dot(edge, up) * up[i]),
+        length = Math.hypot(...lying) || 1;
+      return lying.map(v => v / length);
+    };
+    if (Math.abs(dot(right, up)) < 0.85) {
+      state.levelRight = flat(right);
+      state.levelTop = cross(up, state.levelRight);
+    } else {
+      state.levelTop = flat(top);
+      state.levelRight = cross(state.levelTop, up);
     }
-    return [x, y];
+  }
+  function rawTilt(state) {
+    /* degrees away from level, in screen x/y */
+    if (!state.levelRight) setLevel(state);
+    const up = upNow(),
+      degrees = v => (Math.asin(Math.max(-1, Math.min(1, v))) * 180) / Math.PI;
+    return [-degrees(dot(up, state.levelRight)), degrees(dot(up, state.levelTop))];
   }
   const acc = d => {
     const s = Math.sign(d),
@@ -275,9 +290,9 @@ window.tiltPhysics =
   tilt.wake = () => needAsk() && tiltNow.perm !== 'granted' && ask();
   tilt.goOn = state => {
     if (state.mode !== 'tilt') return;
-    state.cb = tiltNow.b; // level is how the phone is held now
-    state.cg = tiltNow.g;
+    setLevel(state); // level is how the phone is held now
   };
+  tilt.leaning = rawTilt;
   tilt.hud = state =>
     state.go ? `${Math.min(3, (state.thm || 0) + 1)}/3  ${Math.max(0, 60 - Math.floor(state.lt))}s` : '3 mazes';
   const isApple =
@@ -295,8 +310,7 @@ window.tiltPhysics =
     state.mode = m;
     state.lt = 0;
     if (m === 'tilt') {
-      state.cb = tiltNow.b;
-      state.cg = tiltNow.g;
+      setLevel(state);
     }
     playEffect('pop');
     attempt(() => sharedAudio());
@@ -315,8 +329,7 @@ window.tiltPhysics =
       };
     if (state.go) {
       if (state.mode === 'tilt' && isInBox(point, state.btRe)) {
-        state.cb = tiltNow.b;
-        state.cg = tiltNow.g;
+        setLevel(state);
         arcPop(state, 'LEVEL', 50, state.H * 0.42, '#fff');
         playEffect('tick');
       }
@@ -362,8 +375,9 @@ window.tiltPhysics =
     if (state.mode === 'tilt' && tiltNow.b != null) {
       PhoneWheel.stayAwake(); // no finger touches the screen, so the phone would go dark
       const [x, y] = rawTilt(state);
-      state.tx += (x - state.tx) * 0.3;
-      state.ty += (y - state.ty) * 0.3;
+      const follow = 1 - Math.exp(-dt * 24); // the same on slow and fast screens
+      state.tx += (x - state.tx) * follow;
+      state.ty += (y - state.ty) * follow;
       tx = state.tx;
       ty = state.ty;
       ax = acc(tx);
