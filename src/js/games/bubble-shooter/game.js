@@ -358,11 +358,10 @@ arcDefine('bubble', {
       sy = height - 12;
     if (
       state.aim &&
-      !state.ball &&
       state.aim.y < sy - 4 &&
       !(state.wv != null && window.bubbleAim && bubbleAim(ctx, state, sx, sy, radius))
     ) {
-      // dotted aim with one bounce
+      // dotted aim with one bounce, also while the last bubble still flies
       let angle = Math.atan2(state.aim.y - sy, state.aim.x - sx);
       angle = Math.max(-Math.PI + 0.17, Math.min(-0.17, angle));
       let x = sx,

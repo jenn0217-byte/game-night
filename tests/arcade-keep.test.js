@@ -38,7 +38,17 @@ function drums() {
 
 const RUN = () => {
   const run = window.arcadeState && window.arcadeState();
-  return run && run.S && { game: run.key, time: +run.S.t.toFixed(3), score: run.S.score, waits: !!run.hold, own: !!run.S.own, sound: !!(run.S.X && run.S.X.src) };
+  return (
+    run &&
+    run.S && {
+      game: run.key,
+      time: +run.S.t.toFixed(3),
+      score: run.S.score,
+      waits: !!run.hold,
+      own: !!run.S.own,
+      sound: !!(run.S.X && run.S.X.src),
+    }
+  );
 };
 
 for (const [game, own] of [['snake'], ['tilt'], ['rock'], ['rock', true], ['dance', true]]) {
@@ -77,10 +87,17 @@ for (const [game, own] of [['snake'], ['tilt'], ['rock'], ['rock', true], ['danc
     await until(async () => (await page.evaluate(RUN)).time > back.time + 0.3, 'the run goes on', 30000);
     if (own) {
       await page.evaluate(() => {
-        for (const end = performance.now() + 900; performance.now() < end; ); // the game stands still, the sound does not
+        for (const end = performance.now() + 900; performance.now() < end;); // the game stands still, the sound does not
       });
-      const apart = () => page.evaluate(() => { const { S } = window.arcadeState(); return S.X.src && Math.abs(S.X.startedFor - S.A0); });
-      await until(async () => { const seconds = await apart(); return seconds != null && seconds < 0.1; }, 'the song and the notes together again');
+      const apart = () =>
+        page.evaluate(() => {
+          const { S } = window.arcadeState();
+          return S.X.src && Math.abs(S.X.startedFor - S.A0);
+        });
+      await until(async () => {
+        const seconds = await apart();
+        return seconds != null && seconds < 0.1;
+      }, 'the song and the notes together again');
       const on = await until(async () => {
         const run = await page.evaluate(RUN);
         return run.sound && run;
@@ -90,3 +107,43 @@ for (const [game, own] of [['snake'], ['tilt'], ['rock'], ['rock', true], ['danc
     assert.deepEqual(page.problems, []);
   });
 }
+
+/* what the page is told when another app comes to the front, and when it is left again */
+const showPage = (page, shown) =>
+  page.evaluate(shown => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => !shown });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, shown);
+
+test('a run waits while another app is in front, then counts down', async () => {
+  const page = await app.open();
+  await page.evaluate(() => window.BotGames.start('stack', 'med'));
+  await until(
+    () =>
+      page.evaluate(() => {
+        const play = [...document.querySelectorAll('#view [data-act]')].find(b => /-play$/.test(b.dataset.act));
+        if (play) play.click();
+        return !!play;
+      }),
+    'the Play button',
+  );
+  await until(async () => ((await page.evaluate(RUN)) || {}).time > 0.5, 'a run', 30000);
+
+  await showPage(page, false);
+  const left = await page.evaluate(RUN);
+  await page.waitForTimeout(300);
+  await showPage(page, true); // only a glance: it goes straight on
+  assert.equal(await page.locator('.arcback').count(), 0);
+  await until(async () => (await page.evaluate(RUN)).time > left.time + 0.2, 'the run after a glance');
+
+  await showPage(page, false);
+  const away = await page.evaluate(RUN);
+  await page.waitForTimeout(1300);
+  await showPage(page, true);
+  assert.equal((await page.evaluate(RUN)).time, away.time, 'it stood still');
+  await page.locator('.arcback .btn').click();
+  await page.waitForTimeout(700);
+  assert.equal((await page.evaluate(RUN)).time, away.time, 'and it still does while it counts');
+  await until(async () => (await page.evaluate(RUN)).time > away.time + 0.2, 'the run after the count', 8000);
+  assert.equal(await page.locator('.arcback').count(), 0);
+});

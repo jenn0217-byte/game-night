@@ -741,7 +741,7 @@
     };
     window.bubbleAim = (ctx, state, sx, sy, radius) => {
       const a = Math.max(-Math.PI + 0.17, Math.min(-0.17, Math.atan2(state.aim.y - sy, state.aim.x - sx))),
-        key = a.toFixed(4) + state.shots + state.cur + state.top,
+        key = [a.toFixed(4), state.shots, state.cur, state.top, !!state.ball].join(),
         saved = state._sm && state._sm.key === key ? state._sm : (state._sm = Object.assign(sim(state, a), { key })),
         col = state.cur === 5 ? '#FF6FB0' : BUB.COLS[state.cur],
         off = reducedMotion() ? 0 : ((state.t || 0) * 16) % 4.4;

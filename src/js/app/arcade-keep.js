@@ -240,5 +240,27 @@ const ArcadeKeep = (() => {
     const sound = sharedAudio();
     if (sound && sound.state === 'running') sound.suspend();
   }
+  /*
+   * A call, a message, another app: the run stands still at once, and after more than a moment away it asks
+   * "Keep playing" and counts 3, 2, 1. A run that already stands still (the X was open) stays as it is.
+   */
+  const MOMENT_MS = 1000;
+  let left = null; // the run that was left, and when
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (!canPause() || ARS.hold) return;
+      left = { run: ARS, at: Date.now() };
+      pause();
+      return;
+    }
+    const host = document.getElementById('archost'),
+      back = left;
+    left = null;
+    if (!back || ARS !== back.run || !ARS.hold || !host) return;
+    if (Date.now() - back.at > MOMENT_MS) return cover(host);
+    ARS.hold = 0;
+    for (const page of document.querySelectorAll('.arcback')) page.remove();
+    sharedAudio();
+  });
   return { open, fill, cover, save, ownMenu, canPause, pause, goOn };
 })();
