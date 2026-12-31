@@ -847,8 +847,8 @@ G.race = {
         LEDGE = 64,
         band = height - (width - 2 * S) >= frame + LEDGE + 8;
       const boardWidth = Math.max(200, Math.floor(band ? width - 2 * S : Math.min(width - 2 * S, height - 2 * frame))),
-        th = frame + boardWidth + (band ? LEDGE : frame),
-        topGap = Math.max(0, (height - th) / 2),
+        th = 2 * frame + boardWidth,
+        topGap = Math.max(0, (height - th - (band ? LEDGE : 0)) / 2),
         bx = (width - boardWidth) / 2,
         px = v => v.toFixed(1) + 'px',
         set = (element, k, v) => {
@@ -861,9 +861,9 @@ G.race = {
       set(mid, '--tt', px(topGap));
       set(mid, '--tw', px(boardWidth + 2 * frame));
       set(mid, '--th', px(th));
-      set(mid, '--bzb', px(height - (topGap + th) + 8));
+      set(mid, '--bzb', px(height - (topGap + th) - 52));
       set(mid, '--bzr', px(bx - frame + 10));
-      set(element, '--chb', px(height - (topGap + th) + 12));
+      set(element, '--chb', px(height - (topGap + th) - 48));
       set(element, '--chl', px(bx - frame + 10));
       const mc = band ? 'bzrow' : 'bznone';
       if (!mid.classList.contains(mc)) {

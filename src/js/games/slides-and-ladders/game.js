@@ -123,7 +123,7 @@ G.slides = {
         : can
           ? theirs || 'Your turn: tap the spinner'
           : `Waiting for ${nameHtml(opp)}`;
-    const top = `<div class="gp-top">${playerBadge(me, 'You', game.pos[me] ? 'on ' + game.pos[me] : 'start', can)}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${playerBadge(opp, nameHtml(opp), game.pos[opp] ? 'on ' + game.pos[opp] : 'start', game.status === 'active' && game.turn === opp)}</div>`;
+    const top = `<div class="gp-top">${playerBadge(me, 'You', game.pos[me] ? 'Square ' + game.pos[me] : 'Start', can)}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${playerBadge(opp, nameHtml(opp), game.pos[opp] ? 'Square ' + game.pos[opp] : 'Start', game.status === 'active' && game.turn === opp)}</div>`;
     const wedges = LADDER_WHEEL_COLORS.map((c, k) => {
       const a0 = k * 60 - 90,
         a1 = a0 + 60,
@@ -554,7 +554,7 @@ function runLadderMove(game, run) {
       y,
       lift ? ` translateY(${(-lift).toFixed(1)}px) scale(1.3)` : t > T1 && t < T3 ? ' scale(1.3)' : '',
     );
-    ladderCamera(ride && t > T2 && t < T3 ? [x, y] : null, now);
+    ladderCamera(ride && t > T2 && t < T3 && boardZoomOf(game.id).s === 1 ? [x, y] : null, now);
     if (t < END || LADDER_CAMERA.z !== 1) requestAnimationFrame(tick);
     else {
       run.done = true;

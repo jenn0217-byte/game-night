@@ -1,5 +1,7 @@
 /* board zoom: pinch, drag when zoomed, double-tap, +/- and ⤢, for the board games. Per game on this phone. */
 const ZOOM_BOARDS = { clue: '.cbw', race: '.raceb', trail: '.cdl-bw', slides: '.slbw' },
+  /* the zoom buttons stand in the bar under the board here, never on the board */
+  ZOOM_BUTTONS_IN_BAR = ['trail', 'slides'],
   boardZooms = {};
 function boardZoomOf(gid) {
   if (!boardZooms[gid]) {
@@ -28,7 +30,8 @@ function boardZoom(game) {
   if (!sel) return;
   const element = document.querySelector('#view ' + sel);
   if (!element) return;
-  const box = element.parentElement;
+  const box = element.parentElement,
+    host = ZOOM_BUTTONS_IN_BAR.includes(game.type) ? box.parentElement : box;
   const z = boardZoomOf(game.id);
   const apply = () => {
     element.style.transformOrigin = '50% 50%';
@@ -64,13 +67,21 @@ function boardZoom(game) {
     box._bzp = 1;
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
   }
-  let btns = box.querySelector(':scope > .bzbtns');
+  /* moves the view so that a pawn stands in the middle */
+  const lookAt = pawn => {
+    const board = element.getBoundingClientRect(),
+      rect = pawn.getBoundingClientRect(),
+      seen = board.width / element.offsetWidth || 1;
+    z.x = ((board.left + board.width / 2 - rect.left - rect.width / 2) / seen) * z.s;
+    z.y = ((board.top + board.height / 2 - rect.top - rect.height / 2) / seen) * z.s;
+  };
+  let btns = host.querySelector(':scope > .bzbtns');
   if (!btns) {
     btns = document.createElement('div');
     btns.className = 'bzbtns';
     btns.innerHTML =
       '<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button" class="fit" aria-label="Show the whole board">⤢</button>';
-    box.appendChild(btns);
+    host.appendChild(btns);
     const [bi, bo, bf] = btns.querySelectorAll('button');
     const step = f => {
       const rect = element.getBoundingClientRect();
@@ -83,7 +94,9 @@ function boardZoom(game) {
     };
     bi.addEventListener('click', event => {
       event.stopPropagation();
-      step(1.4);
+      const mine = z.s === 1 && host.querySelector(`#slpw-${me}, #cdl-pw-${me}`);
+      if (mine) lookAt(mine);
+      step(ZOOM_BUTTONS_IN_BAR.includes(game.type) ? 1.8 : 1.4);
     });
     bo.addEventListener('click', event => {
       event.stopPropagation();
@@ -158,6 +171,36 @@ function boardZoom(game) {
     },
     { passive: false },
   );
+  /* closer up, the view goes along when a pawn walks out of sight */
+  if (host !== box) {
+    const stood = {};
+    const timer = setInterval(() => {
+      if (!element.isConnected) return clearInterval(timer);
+      const camera = element.querySelector('.slcam');
+      if (z.s <= 1 || pts.size || document.hidden || (camera && camera.style.transform.includes('scale'))) return;
+      const frame = box.getBoundingClientRect();
+      for (const pawn of element.querySelectorAll('.slpw, .cdl-pw')) {
+        const spot = pawn.style.transform;
+        if (stood[pawn.id] === spot) continue;
+        const known = pawn.id in stood;
+        stood[pawn.id] = spot;
+        const rect = pawn.getBoundingClientRect(),
+          edge = 24;
+        if (
+          !known ||
+          (rect.left > frame.left + edge &&
+            rect.right < frame.right - edge &&
+            rect.top > frame.top + edge &&
+            rect.bottom < frame.bottom - edge)
+        )
+          continue;
+        lookAt(pawn);
+        clampBoardZoom(z, frame.width, frame.height);
+        ease();
+        break;
+      }
+    }, 300);
+  }
   const onRelease = event => {
     const had = pts.delete(event.pointerId);
     if (had && !pts.size) {

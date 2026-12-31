@@ -1,0 +1,40 @@
+/* Board games on the phone: the main button is pink, the zoom buttons stand in the bar under the board */
+html body #view .gp:is(.gp-cdl, .gp-clue, .gp-who, .gp-sl) .gp-btn:not(.ghost, .red),
+html body #view .gp-sheet .btn:not(.ghost, .red),
+html body #view .rhscene .rhbar .rhgo {
+  background: #c93a80 !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow:
+    0 4px 0 #9c2560,
+    0 8px 16px rgba(42, 45, 58, 0.18) !important;
+}
+html body #view .gp:is(.gp-cdl, .gp-clue, .gp-who) .gp-btn:not(.ghost, .red):active,
+html body #view .gp-sheet .btn:not(.ghost, .red):active,
+html body #view .rhscene .rhbar .rhgo:active {
+  box-shadow: 0 1px 0 #9c2560 !important;
+}
+html body #view .gp:is(.gp-cdl, .gp-sl) .gp-av small {
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+.gp-cdl > .bzbtns,
+.gp-sl > .bzbtns {
+  bottom: 26px;
+  right: 14px;
+}
+.gp-cdl .gp-bot.cdl-bot {
+  padding: 0 66px 0 14px;
+}
+/* one button in the bar: closer, then the whole board again */
+.gp:is(.gp-cdl, .gp-sl) > .bzbtns:has(> .fit:not([hidden])) > button:not(.fit) {
+  display: none;
+}
+@media (orientation: portrait) {
+  .gp-sl > .bzbtns {
+    top: auto;
+  }
+  .gp-cdl .gp-top {
+    height: 92px;
+  }
+}

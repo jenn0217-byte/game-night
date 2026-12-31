@@ -595,8 +595,13 @@ function candyBoardScale() {
   const element = document.querySelector('.gp-cdl svg.cdl-b');
   if (!element) return null;
   const rect = element.getBoundingClientRect(),
-    bounds = element.parentElement.getBoundingClientRect();
-  return { k: rect.width / CANDY_WIDTH, ox: rect.left - bounds.left, oy: rect.top - bounds.top };
+    bounds = element.parentElement.getBoundingClientRect(),
+    zoom = bounds.width / element.parentElement.offsetWidth || 1;
+  return {
+    k: rect.width / zoom / CANDY_WIDTH,
+    ox: (rect.left - bounds.left) / zoom,
+    oy: (rect.top - bounds.top) / zoom,
+  };
 }
 function fitCandyBoard() {
   const mid = document.querySelector('.gp-cdl .gp-mid'),
@@ -999,18 +1004,15 @@ function candyConfetti(element) {
 }
 function candyHelp() {
   return `<div class="gp-sheet csheet cdl-help"><h3>How to play Candy Land</h3><ol>
-  <li><b>Race to the Candy Castle.</b> First one there wins.</li>
-  <li><b>Draw a card.</b> Hop to the next square of that color. A double card hops to the second square of that color.</li>
-  <li><b>Picture cards</b> send you straight to that pink square, even if it’s behind you.</li>
-  <li><b>Shortcuts.</b> Land exactly on the orange square at the foot of the Rainbow Trail, or the yellow square at the foot of ${candyWordFor('pass')}, and you climb right up it.</li>
-  <li><b>${candyWordFor('Stuck')}.</b> Land on a ${candyWordFor('sq')} and you’re stuck until you draw that square’s color.</li>
-  <li><b>Sweet Swap.</b> One special card in the deck: whoever draws it trades places with the other player.</li>
-  <li><b>Land exactly on the castle.</b> The last square is purple. If your card would take you past it, you stay put.</li>
-  <li><b>Sugar Rush.</b> Land on a glowing star square and you draw again right away.</li>
-  <li><b>Gum trap.</b> Once per game, before you draw, tap Gum trap and drop a sticky blob on a square up to 20 ahead of the other player. Whoever lands there first gets stuck.</li>
-  <li><b>Comeback boost.</b> Fall 25 or more squares behind and your next draw is a free double.</li>
-  <li><b>Who goes first?</b> You each draw a card. Whoever’s card goes farther from START starts.</li></ol>
-  <p class="sub">The deck is 67 cards: 8 of each color, 2 doubles of each, 6 picture cards and the Sweet Swap. It reshuffles when it runs out.</p>
+  <li><b>Draw a card</b> and hop to the next square of that color. Two colors: the second one.</li>
+  <li><b>Picture cards</b> take you straight to that pink square, forward or back.</li>
+  <li><b>Shortcuts.</b> Land right at the foot of the Rainbow Trail or ${candyWordFor('pass')} and you climb it.</li>
+  <li><b>${candyWordFor('Stuck')}.</b> On a ${candyWordFor('sq')} you wait until you draw its color.</li>
+  <li><b>Star squares</b> let you draw again.</li>
+  <li><b>Sweet Swap</b> trades places with the other player.</li>
+  <li><b>Gum trap.</b> Once per game, put sticky gum up to 20 squares ahead of the other player.</li>
+  <li><b>Far behind?</b> 25 squares or more and your next card is a free double.</li>
+  <li><b>First to the Candy Castle wins.</b> A card that goes too far does not count.</li></ol>
   <div class="row gphf"><button class="btn" data-act="trail-helpx">Got it</button></div></div>`;
 }
 G.trail = {
@@ -1127,7 +1129,7 @@ G.trail = {
       ? `<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me, opp].map((p, j) => `<div class="cdl-fd-c" style="--d:${0.3 + j * 0.6}s"><div class="cdl-flip">${candyCard(null)}${candyCard(game.fd[p], 1)}</div><b>${p === me ? 'You' : nameHtml(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${game.fd.first === me ? 'You go first!' : nameHtml(game.fd.first) + ' goes first!'}</p><small>Tap to start</small></div></div>`
       : '';
     const av = p => (pawn[p] != null && !pawn3(p) ? `<span class="cdl-av">${pawnSvg(p)}</span>` : null);
-    const top = `<div class="gp-top">${playerBadge(me, 'You', setup ? '' : `${sq(me)}/${CANDY_SQUARES}`, game.status === 'active' && game.turn === me, av(me))}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : (game.status === 'active' && game.turn === me) || (setup && pawn[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${playerBadge(opp, nameHtml(opp), setup ? '' : `${sq(opp)}/${CANDY_SQUARES}`, game.status === 'active' && game.turn === opp, av(opp))}</div>`;
+    const top = `<div class="gp-top">${playerBadge(me, 'You', setup ? '' : `Square ${sq(me)}`, game.status === 'active' && game.turn === me, av(me))}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : (game.status === 'active' && game.turn === me) || (setup && pawn[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${playerBadge(opp, nameHtml(opp), setup ? '' : `Square ${sq(opp)}`, game.status === 'active' && game.turn === opp, av(opp))}</div>`;
     const pawns = P.map(p =>
       pawn[p] != null
         ? `<div class="cdl-pw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}${(game.stuck || {})[p] != null ? ' stuck' : ''}" id="cdl-pw-${p}" style="--pc:${PLAYER_COLORS[p]};--tc:${CANDY_PAWN[pawn[p]][0]}">${pawn3(p) ? `<span class="cdl-c3">${pawn3(p)}</span>` : pawnSvg(p)}</div>`
@@ -1137,7 +1139,7 @@ G.trail = {
       game.status === 'done'
         ? `<div class="gp-msg ${game.winner === me ? 'win' : 'lose'}" id="cdl-cap">${game.winner === me ? 'You won!' : nameHtml(game.winner) + ' won!'}</div>`
         : '';
-    return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CANDY_WIDTH} ${CANDY_HEIGHT}" role="img" aria-label="Candy Land board"${ui.g.place && game.turn === me ? ' data-act="trail-tap"' : ''}>${candyArt()}${candyPawnArt(game)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${firstDrawHtml ? '' : sheet}${firstDrawHtml}`;
+    return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CANDY_WIDTH} ${CANDY_HEIGHT}" role="img" aria-label="Candy Land board"${ui.g.place && game.turn === me ? ' data-act="trail-tap"' : ''}>${candyArt()}${candyPawnArt(game)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}</div>${firstDrawHtml ? '' : sheet}${firstDrawHtml}`;
   },
   after(game) {
     useCandyTheme(game);
