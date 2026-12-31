@@ -994,17 +994,20 @@
       }
     }
     if (over) return showOver(P);
+    keepPad(P, true);
     try {
       V().ph(phoneFrame, P);
     } catch (e) {
       console.error('pad', e);
     }
+    keepPad(P, false);
     if (/^tv(bowl|corn|skee|arch|qb|snow|darts)$/.test(KEY)) {
       /* sp36-idle: nothing to press (the ball is on its way, the result shows): the picture gets the room, not an empty pad */ const b =
         !document.body.dataset.wait &&
         !['setup', ''].includes(document.body.dataset.ph) &&
         (!!phoneFrame.querySelector('.qbpad.wait') ||
-          !phoneFrame.querySelector('button,[data-a],input,canvas,[class*="pad"]'))
+          !phoneFrame.querySelector('button,[data-a],input,canvas,[class*="pad"]')) &&
+        !padStays
           ? '1'
           : '';
       if ((document.body.dataset.idle || '') !== b) {
@@ -1023,6 +1026,7 @@
       report(error);
     }
     try {
+      showSteps();
       loadWalkingHero();
     } catch (error) {
       report(error);
@@ -1037,7 +1041,7 @@
       frameBox();
       fitScoreboard();
     }
-    if (controls.moved()) fitPad();
+    if (controls.moved() && !padStays) fitPad();
     showOverlayOnce();
   }
   function lookout(el, read) {
@@ -1067,6 +1071,103 @@
         return looks > 0 && looks-- > 0;
       },
     };
+  }
+  /* while your own throw is on its way the controls stay where they are, resting, and the button tells what happens: the picture never jumps */
+  const THROWS = /^tv(bowl|corn|skee|arch|darts)$/.test(KEY);
+  let padStays = null,
+    padCopy = null;
+  function keepPad(P, before) {
+    if (!THROWS) return;
+    const pub = P.pub || {},
+      mine = !document.body.dataset.wait && !['setup', 'over', ''].includes(pub.phase || '');
+    if (before) {
+      if (padStays) padStays.remove();
+      const live = phoneFrame.querySelector('.skpad, .bwpad, .chpad, .arpad');
+      if (!mine || /^(aim|ready)$/.test(pub.phase)) padCopy = null;
+      else if (live && !padCopy) padCopy = restingPad();
+      return;
+    }
+    const wait = mine && padCopy && phoneFrame.querySelector('.waitbox:not(:has(button))');
+    padStays = wait ? padCopy : null;
+    if (!wait) return;
+    const say = wait.querySelector('b, h1, h2'),
+      more = wait.querySelector('span, small, p'),
+      [title, line] = padCopy.told;
+    for (const [to, from] of [
+      [title, say],
+      [line, more],
+    ]) {
+      const text = from && !/^Watch the/.test(from.textContent) ? from.textContent : '';
+      if (to && to.textContent !== text) to.textContent = text;
+    }
+    phoneFrame.append(padCopy);
+  }
+  function restingPad() {
+    const copy = document.createElement('div');
+    copy.className = 'padstays';
+    for (const part of phoneFrame.children) copy.append(part.cloneNode(true));
+    const drawn = phoneFrame.querySelectorAll('canvas');
+    copy.querySelectorAll('canvas').forEach((canvas, i) => {
+      if (drawn[i].width && drawn[i].height) canvas.getContext('2d').drawImage(drawn[i], 0, 0);
+    });
+    copy.querySelectorAll('[data-a]').forEach(button => button.removeAttribute('data-a'));
+    const pad = copy.querySelector('.skpad, .bwpad, .chpad, .arpad');
+    pad.classList.remove('dn', 'full');
+    copy.told = [pad.querySelector('b'), pad.querySelector('span')];
+    copy.setAttribute('aria-hidden', 'true');
+    return copy;
+  }
+  /* the page before a throwing game explains itself in three rows with signs, like every other start page; a short phone keeps the plain sentences */
+  const SIGN = {
+      side: '<circle class="f" cx="12" cy="12" r="3.5"/><path d="M6 8l-4 4 4 4M18 8l4 4-4 4"/>',
+      up: '<circle class="f" cx="12" cy="19" r="3.5"/><path d="M12 13V3M7 8l5-5 5 5"/>',
+      hold: '<circle class="f" cx="12" cy="9" r="4.5"/><path d="M5 20h14M8 16.5h8"/>',
+      time: '<circle cx="12" cy="13" r="8.5"/><path class="p" d="M12 8.5V13l3 2M9.5 2h5"/>',
+      star: '<path class="f" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
+    },
+    HOW = {
+      tvbowl: [
+        ['side', 'Line up with the arrows'],
+        ['up', 'Hold and swipe up to roll'],
+        ['side', 'Bend the end of your swipe to curve it'],
+      ],
+      tvdarts: [
+        ['side', 'Drag on the little board to aim'],
+        ['up', 'Hold and swipe up to throw'],
+        ['star', 'A medium swipe hits where you aim'],
+      ],
+      tvcorn: [
+        ['side', 'Line up with the arrows'],
+        ['up', 'Hold and swipe up, faster goes farther'],
+        ['star', 'In the hole is 3, on the board is 1'],
+      ],
+      tvskee: [
+        ['side', 'Pick your spot with the arrows'],
+        ['up', 'Hold and swipe up to roll. Medium lands in the middle'],
+        ['star', 'Rings are 10 to 50, corner cups are 100'],
+      ],
+      tvarch: [
+        ['hold', 'Hold the button to draw your bow'],
+        ['side', 'Slide to aim, a little into the wind, then let go'],
+        ['star', 'The gold middle is worth 10'],
+      ],
+      tvderby: [
+        ['hold', 'Hold the button to load up'],
+        ['time', 'Let go when the ball reaches the plate'],
+        ['side', 'Early goes left, late goes right'],
+      ],
+    }[KEY];
+  function showSteps() {
+    if (!HOW || over || document.body.dataset.ph !== 'setup' || phoneFrame.querySelector('.howrows')) return;
+    const said = [...phoneFrame.querySelectorAll(':scope > p.hs')].filter(p => p.textContent.trim().endsWith('.'));
+    if (!said.length) return;
+    const rows = document.createElement('ul');
+    rows.className = 'howrows';
+    rows.innerHTML = HOW.map(
+      ([sign, text]) => `<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[sign]}</svg></i><span>${text}</span></li>`,
+    ).join('');
+    for (const p of said) p.classList.add('said');
+    said[said.length - 1].after(rows);
   }
   let drawings = 0;
   const picture = lookout(tvEl, () => ++drawings),

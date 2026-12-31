@@ -5422,3 +5422,87 @@ html.land #gm .gwph .gwdock .btn {
 html:root body .rbtv {
   background: #2f7a2a;
 }
+/* the page before a throwing game: three rows with signs instead of a paragraph */
+.howrows {
+  display: none;
+}
+@media (min-height: 640px) and (orientation: portrait) {
+  body[data-ph='setup'] #gm > .hs.said {
+    display: none;
+  }
+  body[data-ph='setup'] #gm > .howrows {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+.howrows li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 7px 14px 7px 8px;
+  border-radius: 16px;
+  background: #fff;
+  color: #2a2d3a;
+  box-shadow: 0 3px 10px rgba(194, 51, 122, 0.1);
+  font:
+    600 16px/1.25 Fredoka,
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+.howrows i {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fde7ef;
+}
+.howrows svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #2a2d3a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.howrows .f {
+  fill: #e0317d;
+  stroke: none;
+}
+.howrows .p {
+  stroke: #e0317d;
+}
+/* your own throw is on its way: the same controls, resting, over the waiting page (host.js keepPad) */
+#gm > .padstays {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  padding: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  background: #fde6f0;
+  pointer-events: none;
+  zoom: 1;
+}
+#gm > .padstays > * {
+  flex: 1;
+  min-height: 0;
+  zoom: var(--pz, 1);
+}
+#gm > .padstays :is(.skpad, .bwpad, .chpad, .arpad) {
+  opacity: 1;
+  filter: saturate(0.8);
+}
+#gm > .padstays :is(button, canvas, svg:not(.skgrip *)) {
+  opacity: 0.6;
+}

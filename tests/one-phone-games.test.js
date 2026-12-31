@@ -59,6 +59,27 @@ test('a tap where a swipe is needed says what to do', { skip: ONLY.length && !ON
   await page.context().close();
 });
 
+test('a gentle and a quick thumb both throw well', { skip: ONLY.length && !ONLY.includes('tvskee') }, async () => {
+  const page = await apps[0].game('tvskee');
+  await ready(page);
+  const speeds = await page.evaluate(() => {
+    /* a flick of `way` px in `ms`, then the thumb rests before it lets go */
+    const flick = (way, ms) => {
+        const points = Array.from({ length: 11 }, (_, i) => ({ x: 200, y: 700 - (way * i) / 10, t: (ms * i) / 10 }));
+        return SwingKit.readFlick([...points, { x: 200, y: 701 - way, t: ms + 120 }]).speed;
+      },
+      person = (way, ms) => {
+        localStorage.removeItem('gn-flicks');
+        return Array.from({ length: 8 }, () => flick(way, ms)).pop();
+      };
+    return { gentle: person(110, 120), quick: person(260, 90), tooShort: SwingKit.readFlick([{ x: 0, y: 9, t: 0 }, { x: 0, y: 1, t: 50 }]) };
+  });
+  for (const who of ['gentle', 'quick'])
+    assert.ok(speeds[who] > 0.42 && speeds[who] < 0.8, `${who} thumb: ${speeds[who]} should be a medium throw`);
+  assert.equal(speeds.tooShort, null);
+  await page.context().close();
+});
+
 test(
   'Super Tic Tac Toe: the map of all nine boards stays on the page',
   { skip: ONLY.length && !ONLY.includes('tvuttt') },
