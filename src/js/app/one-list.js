@@ -26,6 +26,7 @@
     jigsaw: 'gi/2574c11314f237.webp?v=1',
     spooky: 'gi/1a53cf41b6a7de.webp?v=1',
     tvparty: 'gi/77c0dd5aacce5e.webp?v=1',
+    witty: 'gi/70b644c1d1e9a8.webp?v=1',
   };
   const sea = (() => {
     const date = new Date(),
@@ -182,7 +183,7 @@
     };
     ONE.add(k);
     attempt(() => (GAME_COUNTS[k] = [mode, mn]));
-    attempt(() => (ICON[k] = LIST_ICONS[k] ? img(k) : k === 'witty' ? emo('😼', '#9B5CFF') : emo('🎲', '#1F6BFF')));
+    attempt(() => (ICON[k] = LIST_ICONS[k] ? img(k) : emo('🎲', '#1F6BFF')));
     attempt(() => NO_SHEET_GAMES.add(k));
     attempt(() => {
       const c = CATS.find(c => c[0] === cat);

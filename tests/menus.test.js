@@ -563,3 +563,22 @@ test('the result of a game against the computer stays with that game, a friendâ€
   });
   assert.deepEqual(cards, [false, true]);
 });
+
+test('every game in the list has a real picture, never a letter or an emoji (blank on iPhones)', async () => {
+  await tab('play');
+  await until(() => page.evaluate(() => document.querySelectorAll('[data-act=new][data-k] .ico').length > 60));
+  const wrong = await page.evaluate(async () => {
+    const bad = [];
+    for (const b of document.querySelectorAll('[data-act=new][data-k]')) {
+      const pic = b.querySelector('.ico');
+      if (!pic) bad.push(`${b.dataset.k}: none`);
+      else if (/\p{Extended_Pictographic}/u.test(pic.textContent)) bad.push(`${b.dataset.k}: emoji`);
+      else if (pic.tagName === 'IMG') {
+        const there = await fetch(pic.src).then(r => r.ok, () => false);
+        if (!there) bad.push(`${b.dataset.k}: missing file`);
+      }
+    }
+    return bad;
+  });
+  assert.deepEqual(wrong, []);
+});
