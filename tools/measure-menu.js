@@ -108,6 +108,20 @@ async function walkTheMenu(page, look) {
 const askable = () => {
   Object.defineProperty(window.Notification, 'permission', { get: () => 'default' });
 };
+/* on holidays the menu puts up a few extras; today counts as New Year's Eve */
+const onHoliday = () => {
+  const Real = Date,
+    ahead = new Real(new Real().getFullYear(), 11, 31, 15) - Real.now();
+  window.Date = class extends Real {
+    constructor(...when) {
+      if (when.length) super(...when);
+      else super(Real.now() + ahead);
+    }
+    static now() {
+      return Real.now() + ahead;
+    }
+  };
+};
 const newPhone = () => {
   if (window.top === window && location.protocol !== 'about:') localStorage.clear();
 };
@@ -123,6 +137,7 @@ const comeBack = async (page, look) => {
 };
 const VISITS = [
   { before: [askable], walk: walkTheMenu },
+  { before: [askable, onHoliday], walk: walkTheMenu },
   { before: [askable], walk: comeBack },
   {
     before: [askable, newPhone],

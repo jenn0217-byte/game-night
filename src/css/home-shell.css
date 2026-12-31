@@ -1013,6 +1013,19 @@ html.dark body:not(.ingame):has(#view .gnsky) {
   text-align: center;
   box-sizing: border-box;
 }
+/* a bought frame takes the place of the level ring here: one ring, and the number lies on top of it */
+.gnme[data-gnfr] .gnring {
+  display: none;
+}
+.gnme[data-gnfr]::after {
+  inset: -5px;
+}
+.gnme[data-gnfr]::before {
+  content: none;
+}
+.gnme .gnlv {
+  z-index: 2;
+}
 .gnlvl {
   margin: -2px 0 0;
   font: 700 14px var(--body);

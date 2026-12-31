@@ -514,13 +514,16 @@ function closeByItself(card, dances) {
 }
 const LAUNCH = 1793386000000;
 const TOGETHER = /^xword$/; // a game you finish as a team: nobody wins or ties
+/* a game against the computer ends on its own screen: once you leave it, the names and characters are your friend's again */
+const leftTheComputer = game => !!game.bot && !(practice && route.screen === 'game' && route.id === game.id);
 function resultMoment(game) {
   try {
     if (
       !game ||
       game.status !== 'done' ||
       !(game.winner === 'p1' || game.winner === 'p2' || (game.winner === 'tie' && !TOGETHER.test(game.type))) ||
-      (game.updatedAt || 0) < LAUNCH
+      (game.updatedAt || 0) < LAUNCH ||
+      leftTheComputer(game)
     )
       return;
     if (isResultCardHeld(game)) {
@@ -605,7 +608,7 @@ function resultMoment(game) {
      */
     setTimeout(
       () => {
-        if (route.screen === 'game' && route.id && route.id !== game.id) {
+        if (leftTheComputer(game) || (route.screen === 'game' && route.id && route.id !== game.id)) {
           if (pre) pre.remove();
           pre = null;
           return;

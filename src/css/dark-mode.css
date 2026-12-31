@@ -54,7 +54,7 @@ html.dark
 }
 html.dark
   :is(.wsmode, .opt, .gnw-a, .gnw-d, .gnw-gn, .gss)
-  :is(span, small, p):not([class*='pill']):not(.gss-crown span, .gss-wl, .gnw-chip small, .gss-tt, .gss-rsub, .gss-rr small, .gss-l5 span) {
+  :is(span, small, p):not([class*='pill'], .nw):not(.gss-crown span, .gss-wl, .gnw-chip small, .gss-tt, .gss-rsub, .gss-rr small, .gss-l5 span) {
   color: var(--muted) !important;
 }
 html.dark b.gss-lv {

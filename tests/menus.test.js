@@ -513,3 +513,53 @@ test('People on a small phone: whose turn it is stays clear of the buttons', asy
   await page.setViewportSize(size);
   assert.deepEqual(seen, { clear: true, cut: false });
 });
+
+test('the round button at the top: one ring with a bought frame, the level number whole, messages stand below it', async () => {
+  await tab('stats');
+  await page.waitForSelector('.gnme .gnlv');
+  const seen = await page.evaluate(async () => {
+    const message = document.querySelector('#toast');
+    message.textContent = '🎉 Game Night finished! +50 coins';
+    message.hidden = false;
+    await Promise.all(message.getAnimations().map(a => a.finished));
+    const button = document.querySelector('.gnme');
+    button.dataset.gnfr = 'gold';
+    const number = button.querySelector('.gnlv').getBoundingClientRect(),
+      at = document.elementsFromPoint(number.x + number.width / 2, number.y + number.height / 2);
+    const answer = {
+      ring: getComputedStyle(button.querySelector('.gnring')).display,
+      sign: getComputedStyle(button, '::before').content,
+      top: at[0].closest('.gnme') === button,
+      layer: getComputedStyle(button.querySelector('.gnlv')).zIndex,
+      gap: message.getBoundingClientRect().top - number.bottom,
+    };
+    delete button.dataset.gnfr;
+    message.hidden = true;
+    return answer;
+  });
+  assert.equal(seen.ring, 'none');
+  assert.equal(seen.sign, 'none');
+  assert.ok(seen.top);
+  assert.equal(seen.layer, '2');
+  assert.ok(seen.gap >= 0, `the message lies ${-seen.gap} px over the button`);
+});
+
+test('the result of a game against the computer stays with that game, a friend’s result shows on Home', async () => {
+  await tab('play');
+  const cards = await page.evaluate(async () => {
+    const characters = window.GNCH || window.CH,
+      over = { type: 'c4', status: 'done', winner: 'p1', updatedAt: Date.now() + 9e11 },
+      shown = async game => {
+        characters.resultMoment(game);
+        await new Promise(done => setTimeout(done, 1200));
+        const card = document.querySelector('body > .chres');
+        card?.remove();
+        return !!card;
+      };
+    return [
+      await shown({ ...over, id: 'left-computer', bot: { seat: 'p2', lvl: 'med' } }),
+      await shown({ ...over, id: 'with-friend' }),
+    ];
+  });
+  assert.deepEqual(cards, [false, true]);
+});

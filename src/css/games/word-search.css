@@ -1292,6 +1292,9 @@ body:not(.ingame) #toast {
   text-wrap: balance;
   animation-name: q74toast;
 }
+html body:not(.ingame) #toast {
+  top: calc(70px + env(safe-area-inset-top, 0px));
+}
 @keyframes q74toast {
   from {
     opacity: 0;
