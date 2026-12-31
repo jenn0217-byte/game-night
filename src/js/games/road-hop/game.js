@@ -1041,7 +1041,10 @@ arcDefine('roadhop', {
       HH = 280 * k;
     ctx.save();
     ctx.translate(p[0], p[1]);
-    if (flat) ctx.scale(1.35, 0.2);
+    // hit: pressed flat within a tenth of a second, springs up a little, then lies still
+    const press = Math.min(1, flat / 0.1),
+      spring = flat > 0.1 ? 0.12 * Math.exp(-(flat - 0.1) * 7) * Math.sin((flat - 0.1) * 26) : 0;
+    if (flat) ctx.scale(1 + 0.5 * press - spring, 1 - 0.74 * press + spring);
     else ctx.scale(1 / Math.sqrt(sq), sq);
     ctx.drawImage(im, -w / 2, -HH * 0.913, w, HH);
     ctx.restore();
@@ -1105,11 +1108,22 @@ arcDefine('roadhop', {
     state.p0 = { x: p.x, y: p.y };
     state.squash = 1;
   };
+  // a swipe hops as soon as its direction is clear, a tap when the finger lifts
+  R.move = function (state, p) {
+    const a = state.p0;
+    if (!a || a.hopped || Math.hypot(p.x - a.x, p.y - a.y) < 6) return;
+    a.hopped = 1;
+    state.squash = 0;
+    R.ask(state, a, p);
+  };
   R.up = function (state, p) {
     const a = state.p0;
     state.p0 = null;
     state.squash = 0;
-    if (!a || state.dead) return;
+    if (a && !a.hopped) R.ask(state, a, p);
+  };
+  R.ask = function (state, a, p) {
+    if (state.dead) return;
     const dx = p.x - a.x,
       dy = p.y - a.y;
     let m = [0, 1];
@@ -1236,7 +1250,12 @@ arcDefine('roadhop', {
           t: state.t,
         });
   };
-  R.step = function (state, dt) {
+  /* the moment somebody is hit plays slowly, so you see what it was */
+  const SLOW_HIT = 0.45,
+    SINK = 0.4; // seconds until a player who fell in is under water
+  R.step = function (state, realDt) {
+    const hit = state.dead && state.dead.k === 'car' && state.t - state.dead.t < SLOW_HIT,
+      dt = hit ? realDt * 0.2 : realDt;
     for (let r = Math.floor(state.camY) - 8; r < state.camY + 26; r++) {
       const lane = this.lane(state, r);
       if (lane.sp)
@@ -1549,7 +1568,10 @@ arcDefine('roadhop', {
         }
         const dead = state.dead,
           pv = dead ? dead.r : state.hop ? (state.hop.t / state.hop.d > 0.5 ? state.hop.r1 : state.hop.r0) : state.pr;
-        if (pv === row && !(dead && (dead.k === 'water' || (dead.k === 'eagle' && dead.gone)))) {
+        if (
+          pv === row &&
+          !(dead && ((dead.k === 'water' && state.t - dead.t > SINK) || (dead.k === 'eagle' && dead.gone)))
+        ) {
           let x = state.px,
             y = state.pr,
             z = laneHeight[this.lane(state, state.pr).type] + (state.ride ? 0.18 : 0),
@@ -1578,17 +1600,26 @@ arcDefine('roadhop', {
                     project(state, x - 0.3, y + 0.78, laneHeight[lane.type] + 0.002),
                     'rgba(0,0,0,.2)',
                   ));
+              const sunk = dead && dead.k === 'water' ? (state.t - dead.t) / SINK : 0;
+              if (sunk) {
+                const surface = project(state, x, y + 0.42, z)[1] + 1;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, 0, 100, surface);
+                ctx.clip();
+              }
               drawHeroModel(
                 ctx,
                 state,
                 x,
                 y,
-                z,
+                z - sunk * sunk * 1.6,
                 state.face,
                 sq,
-                dead && (dead.k === 'car' || dead.k === 'train'),
+                dead && (dead.k === 'car' || dead.k === 'train') ? Math.max(0.01, state.t - dead.t) : 0,
                 !!state.hop,
               );
+              if (sunk) ctx.restore();
               if (state.shield || state.safe > state.t) drawBubble(ctx, state, x, y, z, t);
             },
           ]);

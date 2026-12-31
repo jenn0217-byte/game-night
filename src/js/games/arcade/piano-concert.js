@@ -113,21 +113,26 @@ if (P) {
       LEN(state, 0);
       const next = state.next,
         score = state.score,
-        lane = Math.max(0, Math.min(3, Math.floor(p.x / 25)));
+        lane = Math.max(0, Math.min(3, Math.floor(p.x / 25))),
+        now = performance.now();
+      // one finger can touch the glass twice by accident: the second touch does not count
+      if (lane === state.tapLane && now - state.tapAt < 90) return;
       P.tapTile(state, p);
       if (state.score > score) {
         key(state, lane);
-        if (LEN(state, next) && state.next === next + 1) state.hd = { i: next + 1, l: lane, y: p.y };
+        state.tapLane = lane;
+        state.tapAt = now;
+        if (LEN(state, next) && state.next === next + 1) state.hd = { i: next + 1, l: lane, y: p.y, id: p.id };
       }
     };
     P.move = function (state, p) {
-      if (state.hd) {
+      if (state.hd && state.hd.id === p.id) {
         if (Math.abs(p.x - (state.hd.l * 25 + 12.5)) > 20) state.hd = null;
         else state.hd.y = p.y;
       }
     };
-    P.up = function (state) {
-      state.hd = null;
+    P.up = function (state, p) {
+      if (state.hd && state.hd.id === p.id) state.hd = null;
     };
     P.step = function (state, dt) {
       LEN(state, 0);

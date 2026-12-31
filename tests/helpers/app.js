@@ -109,6 +109,11 @@ async function start() {
        games would show their big screen page, so here it stands under /one-phone/ */
     gameUrl: (key, keep) => `${base}/one-phone/page.html?g=${key}&me=p1&name=Nico${keep ? '&keep=1' : ''}`,
     game: (key, options) => phone(`/one-phone/page.html?g=${key}&me=p1&name=Nico`, options),
+    /* one arcade game as Arcade Party on the big screen puts it on a player's phone */
+    party: key =>
+      phone(`/index.html?arcparty=${key}&seed=1`, {
+        ready: page => page.addInitScript(() => (window.L = { state: {}, seat: 'p1' })), // the page of the big screen around it
+      }),
     async close() {
       await browser.close();
       server.close();

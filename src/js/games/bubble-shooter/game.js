@@ -22,7 +22,7 @@ arcDefine('bubble', {
     state.pops = [];
     state.drops = [];
   },
-  hud: state => `${state.shots} shots`,
+  hud: state => `${state.shots} ${state.shots === 1 ? 'shot' : 'shots'}`,
   down(state, p) {
     state.aim = p;
   },

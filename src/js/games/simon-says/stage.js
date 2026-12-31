@@ -210,18 +210,22 @@
       z-index: 5;
       left: 0;
       right: 0;
-      bottom: calc(var(--wb, 300px) / 2 - 20px);
+      bottom: calc(var(--wb, 300px) * 0.33 + 8px);
       padding: 0 !important;
       margin: 0 !important;
       display: flex;
       justify-content: center;
     }
     .wks .tfoot [data-act="simon-watch"] {
-      width: auto !important;
+      width: calc(var(--wb, 300px) * 0.34) !important;
+      height: calc(var(--wb, 300px) * 0.34);
       flex: none !important;
-      padding: 0 26px !important;
-      min-height: 56px;
-      font-size: 1.1rem;
+      padding: 0 !important;
+      min-height: 0;
+      border-radius: 50% !important;
+      font-size: max(16px, calc(var(--wb, 300px) * 0.066)) !important;
+      line-height: 1.15;
+      white-space: normal;
       box-shadow:
         0 0 0 5px #fff,
         0 10px 24px rgba(0, 0, 0, 0.5) !important;

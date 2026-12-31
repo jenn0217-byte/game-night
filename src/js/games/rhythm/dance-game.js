@@ -10,6 +10,7 @@ D.init = function (state) {
   state.jc = { MARVELOUS: 0, PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0, OK: 0, NG: 0 };
   state.burst = [];
   state.held = [0, 0, 0, 0];
+  state.laneOfFinger = {};
   state.hold = [null, null, null, null];
   state.fj = [];
   state.A0 = null;
@@ -179,6 +180,7 @@ D.tapLane = function (state, p) {
   if (state.res) return;
   const lane = laneOf(p);
   state.held[lane] = 1;
+  state.laneOfFinger[p.id] = lane;
   state.press = [lane, state.t];
   const r = judge(state, lane);
   if (r) {
@@ -207,7 +209,9 @@ D.tapLane = function (state, p) {
 };
 D.up = function (state, p) {
   if (state.res) return;
-  const lane = laneOf(p);
+  // a finger lets go of the lane it pressed, wherever it slid to
+  const lane = state.laneOfFinger[p.id] ?? laneOf(p);
+  delete state.laneOfFinger[p.id];
   state.held[lane] = 0;
   const h = state.hold[lane];
   if (h && state.t < h.t + h.len - 0.12) {
@@ -232,7 +236,9 @@ D.stepArrows = function (state, dt) {
   if (audioNow && audioNow.state === 'running' && !state.noA) {
     try {
       if (state.A0 == null) {
-        state.A0 = audioNow.currentTime - state.t;
+        // earphones and speakers play a little late: the arrows follow what is heard
+        state.lat = Math.min(0.25, audioNow.outputLatency || audioNow.baseLatency || 0);
+        state.A0 = audioNow.currentTime - state.t - state.lat;
         state.out = audioNow.createGain();
         state.out.gain.value = 0.55;
         state.out.connect(audioNow.destination);
@@ -249,10 +255,11 @@ D.stepArrows = function (state, dt) {
         state.acL = audioNow.currentTime;
       }
       if (!state.noA) {
-        state.t = audioNow.currentTime - state.A0;
-        while (state.ei < state.ev.length && state.ev[state.ei].t < state.t + 0.25) {
+        const played = audioNow.currentTime - state.A0;
+        state.t = played - state.lat;
+        while (state.ei < state.ev.length && state.ev[state.ei].t < played + 0.25) {
           const e = state.ev[state.ei++];
-          if (e.t >= state.t - 0.02) play(audioNow, state.out, e, state.A0 + e.t);
+          if (e.t >= played - 0.02) play(audioNow, state.out, e, state.A0 + e.t);
         }
       }
     } catch (_) {

@@ -77,6 +77,7 @@ arcDefine('pinball', {
     state.bs = [];
     state.ball = null;
     state.fl = { L: 0, R: 0, l: 0, r: 0 };
+    state.fingers = {};
     state.stars = [0, 0, 0, 0];
     state.wait = 1;
     state.mult = 1;
@@ -171,27 +172,31 @@ arcDefine('pinball', {
     }
     playEffect('boing');
   };
+  // each flipper stays up while a finger holds its side
+  const raise = state => {
+    const held = Object.values(state.fingers).filter(finger => !finger.n);
+    for (const side of ['L', 'R']) state.fl[side] = held.some(finger => finger.side === side) ? 1 : 0;
+  };
   pinball.down = function (state, p) {
-    state.tp = { x: p.x, y: p.y, t: state.t, n: 0 };
     if (state.wait) {
-      state.pull = { y0: p.y, k: 0 };
+      // a tap meant for the flippers as the ball goes out does not launch the next one
+      if (!state.pull && state._pc - (state.outT ?? -9) > 0.4) state.pull = { y0: p.y, k: 0, id: p.id };
       return;
     }
-    if (p.x < 50) state.fl.L = 1;
-    else state.fl.R = 1;
+    state.fingers[p.id] = { x: p.x, y: p.y, t: state.t, n: 0, side: p.x < 50 ? 'L' : 'R' };
+    raise(state);
     playEffect('clack', { vol: 0.5 });
   };
   pinball.move = function (state, p) {
     if (state.pull) {
-      state.pull.k = Math.max(0, Math.min(1, (p.y - state.pull.y0) / (state.H * 0.22)));
+      if (state.pull.id === p.id) state.pull.k = Math.max(0, Math.min(1, (p.y - state.pull.y0) / (state.H * 0.22)));
       return;
     }
-    const T = state.tp;
+    const T = state.fingers[p.id];
     if (T && !T.n && T.y - p.y > state.H * 0.07 && state.t - T.t < 0.35 && state.t - state.nudgeT > 0.8) {
       T.n = 1;
       state.nudgeT = state.t;
-      state.fl.L = 0;
-      state.fl.R = 0;
+      raise(state);
       for (const ball of state.bs)
         if (ball.y > state.H * 0.55) {
           ball.vy -= 60;
@@ -202,14 +207,13 @@ arcDefine('pinball', {
     }
   };
   pinball.up = function (state, p) {
-    if (state.pull) {
+    delete state.fingers[p.id];
+    raise(state);
+    if (state.pull && state.pull.id === p.id) {
       const k = state.pull.k;
       state.pull = 0;
       if (state.wait) launch(state, k < 0.08 ? 0.55 : k);
-      return;
     }
-    state.fl.L = 0;
-    state.fl.R = 0;
   };
   pinball.step = function (state, dt) {
     state._pc += dt;
@@ -448,6 +452,7 @@ arcDefine('pinball', {
     if (gone.length) {
       state.bs = state.bs.filter(b => b.y <= height + 6);
       if (!state.bs.length) {
+        state.outT = state._pc;
         if (state._pc - state.saveT < SAVE) {
           state.wait = 1;
           state.saveUsed = 1;

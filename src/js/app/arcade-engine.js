@@ -245,12 +245,13 @@ function arcMount(game) {
   const pt = event => {
     if (canvas.turnedBy && window.kartPointer) {
       const q = kartPointer(event, canvas);
-      return { x: q[0] * 100, y: q[1] * ARS.H };
+      return { x: q[0] * 100, y: q[1] * ARS.H, id: event.pointerId };
     }
     const rect = canvas.getBoundingClientRect();
     return {
       x: ((event.clientX - rect.left) / rect.width) * 100,
       y: ((event.clientY - rect.top) / rect.height) * ARS.H,
+      id: event.pointerId,
     };
   };
   if (!canvas._arc) {

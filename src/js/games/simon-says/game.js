@@ -50,7 +50,7 @@ G.simon = {
       game.status === 'done'
         ? `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="simon-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : can && game.seq.length && phase === 'ready'
-          ? '<div class="tfoot"><button class="btn" data-act="simon-watch">Show me the pattern</button></div>'
+          ? '<div class="tfoot"><button class="btn" data-act="simon-watch" aria-label="Show me the pattern">Show<br>me</button></div>'
           : '';
     return `${head('Simon Says')}<div class="tsc smsc"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, '')}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && game.turn === opp, '')}</div>
       <div class="smdots" aria-hidden="true">${game.seq.length ? game.seq.map((k, i) => `<i class="${game.status === 'done' || (can && (phase === 'add' || (phase === 'rep' && i < state.i))) ? 'on' : ''}" style="--d:${SIMON_COLORS[k]}"></i>`).join('') + (phase === 'add' && can ? '<i class="plus">+</i>' : '') : ''}</div>
@@ -148,7 +148,7 @@ G.simon = {
 
 RULES['simon'] = [
   "Don't slip",
-  'Tap Show me the pattern and watch.',
+  'Tap Show me and watch the pattern.',
   'Tap it back in the same order.',
   'Then add one more color and pass it over.',
   'First person to get it wrong loses.',

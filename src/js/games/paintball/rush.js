@@ -1231,6 +1231,12 @@
     },
     step(state, dt) {
       if (state.wait > 0) {
+        // your own figure comes first, then "Ready?"
+        if (state.wait === READY && !RUSH_MAP.ready('me') && (state.dressing = (state.dressing || 0) + dt) < 3) {
+          state.t -= dt;
+          rushFollow(state, dt);
+          return;
+        }
         if (state.wait === READY) arcSign(state, 'Ready?', 'Left thumb runs, right thumb shoots', { ms: 1200, y: 0.4 });
         state.wait -= dt;
         state.t -= dt;
@@ -1685,7 +1691,13 @@
         const p = gp(event);
         j.x = p.x;
         j.y = p.y;
-        j.mv = Math.max(j.mv, Math.hypot(p.x - j.x0, p.y - j.y0));
+        const reach = Math.hypot(p.x - j.x0, p.y - j.y0);
+        j.mv = Math.max(j.mv, reach);
+        // the stick follows a thumb that slides away, so turning round is always one short move
+        if (reach > 14) {
+          j.x0 += ((p.x - j.x0) * (reach - 14)) / reach;
+          j.y0 += ((p.y - j.y0) * (reach - 14)) / reach;
+        }
       },
       true,
     );

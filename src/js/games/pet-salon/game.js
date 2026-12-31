@@ -43,7 +43,7 @@ arcDefine('salon', {
     };
   },
   move(state, p) {
-    if (!state.rub) return;
+    if (!state.rub || state.rub.id !== p.id) return;
     const distance = Math.hypot(p.x - state.rub.x, p.y - state.rub.y);
     state.rub = p;
     const pet = state.pet,
@@ -54,7 +54,7 @@ arcDefine('salon', {
     if (state.tool !== need) {
       if (!state.warnT || state.t - state.warnT > 1.2) {
         state.warnT = state.t;
-        arcPop(state, `USE ${SALON_STEPS[need][2].toUpperCase()}`, 50, state.H * 0.2, '#fff');
+        arcPop(state, `${SALON_STEPS[need][2]} first`, 50, state.H * 0.2, '#fff');
       }
       return;
     }
@@ -78,8 +78,8 @@ arcDefine('salon', {
       }
     }
   },
-  up(state) {
-    state.rub = null;
+  up(state, p) {
+    if (state.rub && state.rub.id === p.id) state.rub = null;
   },
   step(state, dt) {
     if (state.t >= state.T) state.over = true;

@@ -76,7 +76,7 @@ if (N) {
     state.t0p = p;
   };
   N.move = (state, p) => {
-    if (sw(state, p, 5)) state.t0p = p;
+    if (sw(state, p, 3.8)) state.t0p = p;
   };
   N.up = (state, p) => {
     sw(state, p, 2.5);
@@ -101,6 +101,12 @@ if (N) {
         n[1] >= state.rows() ||
         state.sn.some((q, i) => i < state.sn.length - 1 && q[0] === n[0] && q[1] === n[1])
       ) {
+        // a last moment to turn away before the crash counts
+        state.brink = (state.brink || 0) + dt;
+        if (state.brink < 0.1) {
+          state.acc = state.sp;
+          return;
+        }
         state.over = true;
         state.dead = performance.now();
         shake(state, 5);
@@ -122,6 +128,7 @@ if (N) {
         buzz(40);
         return;
       }
+      state.brink = 0;
       state.sn.unshift(n);
       if (n[0] === state.ap[0] && n[1] === state.ap[1]) {
         const pts = state.gold ? 30 : 10,

@@ -93,7 +93,10 @@
 
   hopper.step = function (state, dt) {
     for (const cloud of state.cl)
-      if (cloud.by != null && !reducedMotion()) cloud.y = cloud.by + Math.sin(state.t * 1.7 + cloud.bp) * 3.4;
+      if (cloud.by != null && !reducedMotion()) {
+        cloud.wasY = cloud.y;
+        cloud.y = cloud.by + Math.sin(state.t * 1.7 + cloud.bp) * 3.4;
+      }
     hopper.stepSparks(state, dt);
     if (!state.st) return;
     const player = state.p,

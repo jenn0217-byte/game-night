@@ -301,6 +301,7 @@ games/knockout/camera
 games/arcade/wide-screens
 games/simon-says/stage
 games/dominos/table
+app/pictures-ahead
 app/arcade-party
 app/way-out
 app/not-now
@@ -313,5 +314,4 @@ app/bot-coins
 games/heads-up/game
 app/one-list
 games/tic-tac-toe/reactions
-app/pictures-ahead
 app/keep-menu

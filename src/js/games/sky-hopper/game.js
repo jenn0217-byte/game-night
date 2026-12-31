@@ -123,7 +123,9 @@ arcDefine('hopper', {
     const player = state.p,
       height = state.H;
     if (state.hold && !state.hold.mv && state.t - state.hold.t > 0.15) state.tx = state.hold.x;
-    const dx = state.tx - player.x;
+    // the sides are joined: to the far side the way out through the nearer edge is shorter
+    let dx = state.tx - player.x;
+    if (Math.abs(dx) > 60) dx -= Math.sign(dx) * 100;
     player.face = dx < -1 ? -1 : dx > 1 ? 1 : player.face;
     player.x += dx * Math.min(1, dt * 7);
     if (player.x < 0) player.x += 100;
@@ -146,7 +148,11 @@ arcDefine('hopper', {
     if (player.vy > 0 && !player.fly)
       for (const cloud of state.cl) {
         if (cloud.broke || cloud.gone) continue;
-        if (py <= cloud.y && player.y >= cloud.y && Math.abs(player.x - cloud.x) < platformWidth / 2 + 2) {
+        if (
+          py <= Math.max(cloud.y, cloud.wasY ?? cloud.y) &&
+          player.y >= cloud.y &&
+          Math.abs(player.x - cloud.x) < platformWidth / 2 + 2
+        ) {
           if (cloud.k === 'r') {
             cloud.broke = 1;
             playEffect('crunch', { vol: 0.4 });
@@ -261,8 +267,8 @@ arcDefine('hopper', {
       ctx.stroke();
     }
     /* best-height lines */
-    const line = (hv, lab, col) => {
-      if (!hv) return;
+    const line = (hv, lab, col, shown = hv) => {
+      if (!hv || hv < 0) return;
       const y = state.top0 - hv + height * 0.5 - state.top;
       if (y < 23 || y > height) return;
       ctx.save();
@@ -274,15 +280,17 @@ arcDefine('hopper', {
       ctx.lineTo(100, y);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = golfFont(2.8, 900);
+      ctx.font = golfFont(3.3, 900);
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
       ctx.fillStyle = col;
-      ctx.fillText(lab + ' ' + hv.toLocaleString(), 98, y - 0.6);
+      ctx.fillText(lab + ' ' + shown.toLocaleString(), 98, y - 0.6);
       ctx.restore();
     };
-    line(state.best, 'YOUR BEST', '#1F6BFF');
-    line(state.obest, (state.oname || 'THEIR').toUpperCase() + '’S BEST', '#FF2D87');
+    line(state.best, 'Your best', '#1F6BFF');
+    // their score counts bonuses too: the line stands where your score passes it
+    if (state.obest)
+      line(state.obest - (state.score - state.hi), (state.oname || 'Their') + '’s score', '#FF2D87', state.obest);
     for (const cloud of state.cl) {
       const y = cloud.y - state.top + (cloud.fy || 0);
       if (y < -10 || y > height + 10) continue;
@@ -366,14 +374,16 @@ arcDefine('hopper', {
       ctx.arc(px, py - PUP * 0.42, PUP * 0.75, 0, 7);
       ctx.fill();
     }
-    spr(
-      ctx,
-      player.fly > 0 ? 'dj_jump' : player.vy < -40 ? 'dj_jump' : player.vy > 40 ? 'dj_fall' : 'dj_stand',
-      px,
-      py,
-      PUP,
-      player.face < 0,
-    );
+    // half out on one side, half in on the other
+    for (const x of px < 9 ? [px, px + 100] : px > 91 ? [px, px - 100] : [px])
+      spr(
+        ctx,
+        player.fly > 0 ? 'dj_jump' : player.vy < -40 ? 'dj_jump' : player.vy > 40 ? 'dj_fall' : 'dj_stand',
+        x,
+        py,
+        PUP,
+        player.face < 0,
+      );
     if (player.fly > 0)
       spr(
         ctx,
