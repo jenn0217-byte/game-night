@@ -624,7 +624,28 @@ const room = (ctx, state, layout, t) => {
         if (dinerSizes.size >= 4) dinerSizes.delete(dinerSizes.keys().next().value);
         dinerSizes.set(key, dinerSizeNow);
       }
-      ctx.drawImage(dinerSizeNow.o, 0, 0, width, dinerSizeNow.vh);
+      const { o: floorAndWall, vh } = dinerSizeNow,
+        side = layout.ox || 0;
+      if (side > 0) {
+        /* beside the room: its own edge, mirrored */
+        const part = (side / width) * floorAndWall.width;
+        ctx.save();
+        ctx.scale(-1, 1);
+        ctx.drawImage(floorAndWall, 0, 0, part, floorAndWall.height, -0.1, 0, side + 0.1, vh);
+        ctx.drawImage(
+          floorAndWall,
+          floorAndWall.width - part,
+          0,
+          part,
+          floorAndWall.height,
+          -width - side,
+          0,
+          side + 0.1,
+          vh,
+        );
+        ctx.restore();
+      }
+      ctx.drawImage(floorAndWall, 0, 0, width, vh);
     }
     window.dinerDoorDrawing = 'live';
     try {

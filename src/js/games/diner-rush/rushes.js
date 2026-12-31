@@ -425,7 +425,7 @@ window.dinerRushSigns = (ctx, state, width, t) => {
   ctx.textBaseline = 'middle';
   const dim = a => {
     ctx.fillStyle = 'rgba(20,14,26,' + a + ')';
-    ctx.fillRect(0, 0, width, 100);
+    ctx.fillRect(-60, 0, width + 120, 100);
   };
   const card = h => dinerCard(ctx, state, width, t, h);
   if (state.phase === 'intro') card(innerWidth > innerHeight ? 'Tap to start' : 'Turn your phone sideways, then tap');
@@ -446,7 +446,7 @@ window.dinerRushSigns = (ctx, state, width, t) => {
   else {
     if (state.flash && performance.now() - state.flash < 500) {
       ctx.fillStyle = 'rgba(255,225,74,' + 0.28 * (1 - (performance.now() - state.flash) / 500) + ')';
-      ctx.fillRect(0, 0, width, 100);
+      ctx.fillRect(-60, 0, width + 120, 100);
     }
     if (settings.goal != null && !net && settings.lv < 1 && state.phase === 'play')
       dinerTutorial(ctx, state, D.lay(state), width, t);

@@ -28,6 +28,10 @@ const fs = require('fs'),
         'big',
         'vip',
         'critic',
+        'book-2',
+        'phone-2',
+        'big-2',
+        'vip-2',
       ]) {
     const url = await page.evaluate(kind => dinerGuestSheet(kind), kind);
     fs.writeFileSync(path.join(out, 'guests-' + kind + '.png'), Buffer.from(url.split(',')[1], 'base64'));

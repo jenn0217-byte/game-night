@@ -361,7 +361,10 @@ const DNP = (() => {
     /* everybody who can come in tonight, asked for while the list of levels is open */
     all() {
       TY.forEach(({ k }) => [k, k + '-2'].forEach(guestSheet));
-      setTimeout(() => Object.keys(GUEST_SHEETS).forEach(guestSheet), 2500);
+      setTimeout(
+        () => Object.keys(GUEST_SHEETS).forEach(k => (k === 'critic' ? [k] : [k, k + '-2']).forEach(guestSheet)),
+        2500,
+      );
       setTimeout(pump, 700);
       if (this.asked) return;
       this.asked = true;
@@ -457,12 +460,12 @@ const guestKind = guest =>
             : guest.exec
               ? 'biz'
               : TY[guest.ty || 0].k;
-/* a second guest of the same colour is another person: a couple, not twins */
+/* a second guest of the same colour is another person: a couple, not twins (four of them sit crosswise) */
 const guestPicture = (guest, k, pose) => {
   const kind = guestKind(guest),
     colour = guest.cols[k] || 'p',
     before = guest.cols.slice(0, k).filter(other => other === colour).length,
-    second = before % 2 && TY.some(type => type.k === kind) ? '-2' : '';
+    second = (before % 4) % 3 && kind !== 'critic' ? '-2' : '';
   return 'guest:' + kind + second + ':' + colour + ':' + pose;
 };
 /* the piece of a picture that shows `k` */
@@ -601,11 +604,28 @@ const love = (state, customer, d, x, y) => {
 window.dnPopOne = (state, s, x, y, col, big) => {
   (state.dp = state.dp || []).push({ s, x, y, col, big, t: performance.now() });
 };
+/* pixels a phone held sideways loses to its camera on the left or right; measured once per screen size */
+const cameraEdge = { size: '', px: 0 };
+const cameraSide = () => {
+  const size = innerWidth + 'x' + innerHeight;
+  if (cameraEdge.size !== size) {
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+    document.body.append(probe);
+    const style = getComputedStyle(probe);
+    cameraEdge.px = Math.max(parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0) * 0.85;
+    cameraEdge.size = size;
+    probe.remove();
+  }
+  return cameraEdge.px;
+};
 /* logical landscape space: LW x 100 */
 const geo = state => {
   if (innerWidth > innerHeight) {
     const Wf = (100 * innerWidth) / innerHeight,
-      W = Math.min(Wf, window.dinerHasRoomPicture && window.dinerHasRoomPicture(state) ? 192 : Wf);
+      clear = Math.max(Math.min(176, Wf), Wf - (200 * cameraSide()) / innerHeight),
+      W = Math.min(clear, window.dinerHasRoomPicture && window.dinerHasRoomPicture(state) ? 192 : clear);
     if (Wf < 176) return { rot: 0, full: 1, W: 176, ox: 0, k: Wf / 176 };
     return { rot: 0, full: 1, W, ox: (Wf - W) / 2, k: 1 };
   }

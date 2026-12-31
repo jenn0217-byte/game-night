@@ -387,7 +387,8 @@ window.dinerWallSigns = (ctx, state, L, t) => {
   plaque(ctx, 'PICK UP', (L.pass[0][0] + L.pass[2][0]) / 2, orderRailY - 4.1);
   plaque(ctx, 'COFFEE', L.x1 - 6, orderRailY - 4.1);
   plaque(ctx, 'DISHES', L.tub[0], L.tub[1] - 8.7);
-  if (state.cfg && state.cfg.baby) plaque(ctx, 'HIGH CHAIRS', L.W * 0.255, 68.6);
+  /* on a narrow screen it moves aside for the hearts of the guests in line */
+  if (state.cfg && state.cfg.baby) plaque(ctx, 'HIGH CHAIRS', Math.max(L.W * 0.255, L.W * 0.135 + 25.4), 68.6);
   (state.rip || []).forEach(r => {
     const e = (performance.now() - r.t) / 380;
     if (e > 1) return;
