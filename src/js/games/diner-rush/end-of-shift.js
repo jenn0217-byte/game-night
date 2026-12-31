@@ -214,6 +214,12 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       y = 6 + 79 + (h - 11.5) / 2;
     if (!endRes) return [];
     const nx = dinerNextLevel(endRes.lv) != null && dinerOpen(endRes.mode, dinerNextLevel(endRes.lv));
+    if (nx && !endRes.st)
+      return [
+        { k: 'levels', s: 'LEVELS', x: cx - cw / 2 + 16, y, w: 26, h },
+        { k: 'retry', s: 'TRY AGAIN', x: cx, y, w: cw - 72, h, big: 1 },
+        { k: 'next', s: 'NEXT', x: cx + cw / 2 - 16, y, w: 26, h },
+      ];
     return nx
       ? [
           { k: 'retry', s: 'RETRY', x: cx - cw / 2 + 16, y, w: 26, h },
@@ -293,6 +299,30 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       state.endHit = { k: b.k, t: performance.now() };
       go(state, b.k);
     }
+  };
+  /* who worked the shift stands on the left; on the right the other server, or a guest who had a good meal */
+  const crew = (ctx, state, elapsed, stars, x0, y0, cardWidth) => {
+    const glad = stars && elapsed > dinerStarAt(state, stars - 1);
+    const stand = (picture, side, width) => {
+      const come = easeB((elapsed - 200 - (side > 0 ? 160 : 0)) / 380);
+      if (come <= 0) return;
+      const x = side < 0 ? x0 + 19 : x0 + cardWidth - 19,
+        hop = glad ? Math.abs(Math.sin(elapsed / 170 + side)) * Math.max(0, 1 - (elapsed - 2600) / 2600) * 2.4 : 0;
+      ctx.fillStyle = 'rgba(90,50,10,.16)';
+      ctx.beginPath();
+      ctx.ellipse(x, y0 + 65.5, 8 * come, 1.7, 0, 0, 7);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(x, y0 + 65.5 - hop);
+      ctx.scale(come, come);
+      spr(ctx, picture, 0, 0, width, 0, side > 0);
+      ctx.restore();
+      if (glad) heart(ctx, x, y0 + 26 - hop, true, 2.6);
+    };
+    const server = F => DNP.mv('dn_fi_' + F.who) || DNP.flo(F.who);
+    stand(server(state.fl[0]), -1, 25);
+    if (state.fl[1]) stand(server(state.fl[1]), 1, 25);
+    else if (stars) stand('dn_t11p', 1, 11.5);
   };
   const card = (ctx, state, viewWidth, t) => {
     const endRes = state.endRes || {},
@@ -512,9 +542,8 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         ctx.restore();
       });
     }
+    crew(ctx, state, elapsed, endSt, x0, y0, cardWidth);
     ctx.restore();
-    if (window.GameArt && GameArt.dn_host_wave && viewWidth - cardWidth > 60)
-      hostAt(ctx, endSt ? 'cash' : 'worry', x0 - 14, 98, endSt ? 30 : 24);
   };
   const pbtns = (state, width) => {
     const cx = width / 2,
