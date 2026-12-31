@@ -215,7 +215,7 @@ window.dinerFloor = (ctx, state, layout, t) => {
 window.dinerTopLayer = (ctx, state, layout, t) => {
   state.tab.forEach((T, i) => {
     const [x, y] = layout.tab[i];
-    if (T.hc) spr(ctx, 'df_highchair', x - 22.5, y - 9, 5.6);
+    if (T.hc) spr(ctx, 'df_highchair', x - 20 * (state._ts || 1) - 3, y - 3, 5.6);
     if (T.c) {
       const tag = tagOf(T.c, T.st),
         M = (state._tg = state._tg || {}),
@@ -227,18 +227,6 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
         pill(ctx, tag[0], x, Math.min(y + 2.4, 95.4), tag[1]);
         ctx.globalAlpha = 1;
       }
-    }
-  });
-  state.L.slice(0, 6).forEach((game, i) => {
-    const tag = tagOf(game, ''),
-      M = (state._tg = state._tg || {}),
-      kk = 'L' + game.id;
-    if (M[kk] == null) M[kk] = state.t;
-    const ag = state.t - M[kk];
-    if (false) {
-      ctx.globalAlpha = Math.max(0, Math.min(1, (3.5 - ag) / 0.5));
-      pill(ctx, tag[0], layout.line[i][0], Math.min(layout.line[i][1] - 1.2, 95.4), tag[1]);
-      ctx.globalAlpha = 1;
     }
   });
   (state.run || []).forEach(r => {

@@ -206,8 +206,6 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     },
     buttonHeight = state => Math.max(11.5, 48 / upx(state)),
     fz = (state, f) => Math.max(f, 10 / upx(state));
-  /* the main button follows the Colours setting */
-  const mainColor = hex => (window.LaviColors ? LaviColors.color(hex) : hex);
   const btns = (state, width) => {
     const endRes = state.endRes,
       cw = Math.min(width - 16, 128),
@@ -649,10 +647,17 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
   window.dinerHud = (ctx, state, layout, width, t) => {
     window.dinerHudByPause(ctx, state, layout, width, t);
     const element = document.querySelector('.cpmenu');
-    if (element && element.style.width !== '44px') {
+    if (!element) return;
+    if (element.style.width !== '44px') {
       element.style.width = '44px';
       element.style.height = '44px';
     }
+    /* alone, this button pauses and its card has the way out. Together, the X is the way out */
+    const alone = !!(ARS && ARS.dn) && !state.net,
+      pauses = alone && state.phase !== 'intro';
+    if (element.classList.contains('own-way-out') !== pauses) element.classList.toggle('own-way-out', pauses);
+    if (state.net && !element.classList.contains('x-only')) element.classList.add('x-only');
+    if (alone && element.getAttribute('aria-label') !== 'Pause') element.setAttribute('aria-label', 'Pause');
   };
 
   /* groups walk from the line to their table instead of popping into the chairs */

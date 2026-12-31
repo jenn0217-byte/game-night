@@ -234,6 +234,23 @@
 .cpmenu:active {
   transform: scale(0.92);
 }
+/* Diner Rush: a pause button that looks like the X, and only one of the two at a time */
+.cpmenu[data-act='diner-quit'] {
+  background: #fff;
+  border: 2.5px solid #f2559a;
+  box-shadow: 0 3px 10px rgba(120, 40, 90, 0.22);
+}
+.cpmenu[data-act='diner-quit'] i {
+  width: 5px;
+  height: 17px;
+  margin-left: -10px;
+  background: #c2337a;
+  box-shadow: 10px 0 0 #c2337a;
+}
+.cpmenu[data-act='diner-quit'].x-only,
+body:has(.cpmenu.own-way-out) #gnx {
+  display: none !important;
+}
 .cpdim {
   position: fixed;
   inset: 0;

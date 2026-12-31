@@ -1,0 +1,145 @@
+/*
+ * Diner Rush: guests come in through the door, move up the line and walk out again.
+ * Only the picture: the shift never waits for anybody's feet, and both phones of a game together work it out themselves.
+ */
+const LINE_SPEED = 64, // how far a group in the line walks in a second
+  LEAVE_SPEED = 56,
+  walksOf = new WeakMap();
+const doorOf = layout => ({ x: layout.W * (layout.BG ? 0.165 : 0.135), y: layout.K - 1 });
+/* moves something towards a place, and says how far it still has to go */
+const stepTo = (thing, x, y, far) => {
+  const dx = x - thing.x,
+    dy = y - thing.y,
+    distance = Math.hypot(dx, dy),
+    part = distance > far ? far / distance : 1;
+  thing.x += dx * part;
+  thing.y += dy * part;
+  return distance * (1 - part);
+};
+const startLeaving = (walks, layout, guest, x, y, cross) => {
+  const door = doorOf(layout),
+    path = [];
+  if (x > layout.W * 0.25) {
+    const aisle = y > 80 ? 99 : layout.A2;
+    path.push([x, aisle], [door.x + 13, aisle]);
+  }
+  path.push([door.x, door.y]);
+  walks.leaving.push({ guest, x, y, cross, path, way: 0, alpha: 1 });
+};
+/* where every guest stands in this frame: compares the line and the tables with the frame before */
+const guestWalks = (state, layout) => {
+  const now = performance.now(),
+    door = doorOf(layout);
+  let walks = walksOf.get(state);
+  if (!walks) walksOf.set(state, (walks = { at: now, line: new Map(), seated: [], leaving: [] }));
+  const dt = state.phase === 'play' ? Math.min(0.1, (now - walks.at) / 1000) : 0;
+  walks.at = now;
+  const inLine = new Set(state.L.map(guest => guest.id)),
+    atTable = new Set(state.tab.map(T => T.c && T.c.id));
+  walks.line.forEach((walk, id) => {
+    if (inLine.has(id)) return;
+    walks.line.delete(id);
+    if (!atTable.has(id)) startLeaving(walks, layout, walk.guest, walk.x, walk.y, walk.guest.p <= 0.1);
+  });
+  state.L.slice(0, 6).forEach((guest, i) => {
+    const [x, y] = layout.line[i],
+      heartX = layout.W * 0.135 + (i % 2 ? 13.8 : -14.4);
+    let walk = walks.line.get(guest.id);
+    if (!walk) walks.line.set(guest.id, (walk = { x: door.x, y: door.y, way: 0, heartX }));
+    walk.guest = guest;
+    const far = Math.hypot(x - walk.x, y - walk.y);
+    walk.moving = far > 0.2 && dt > 0;
+    if (walk.moving) {
+      const step = Math.min(far, dt * LINE_SPEED * Math.min(1, 0.35 + far / 9));
+      walk.way += step;
+      stepTo(walk, x, y, step);
+    }
+    walk.heartX += (heartX - walk.heartX) * Math.min(1, dt * 11);
+  });
+  state.tab.forEach((T, i) => {
+    const was = walks.seated[i];
+    if (was && !(T.c && T.c.id === was.guest.id) && !(was.guest.thief && was.st === 'eat')) {
+      const [x, y] = layout.tab[i];
+      startLeaving(walks, layout, was.guest, x, y + 1, was.guest.p <= 0.1);
+    }
+    walks.seated[i] = T.c ? { guest: T.c, st: T.st } : null;
+  });
+  walks.leaving = walks.leaving.filter(walk => {
+    const [x, y] = walk.path[0],
+      before = walk.x;
+    walk.way += dt * LEAVE_SPEED;
+    const left = stepTo(walk, x, y, dt * LEAVE_SPEED * (walk.cross ? 1.25 : 1));
+    if (Math.abs(walk.x - before) > 0.01) walk.right = walk.x > before;
+    if (walk.path.length === 1) walk.alpha = Math.min(1, left / 7);
+    if (left < 0.3) walk.path.shift();
+    return walk.path.length > 0;
+  });
+  const atDoor = walk => Math.hypot(walk.x - door.x, walk.y - door.y) < 15,
+    open = walks.leaving.some(atDoor) || [...walks.line.values()].some(walk => walk.moving && atDoor(walk));
+  walks.door = Math.max(0, Math.min(1, (walks.door || 0) + dt * (open ? 7 : -4)));
+  return walks;
+};
+const drawLeaving = (ctx, walk) => {
+  const { guest, x, y } = walk,
+    stand = tyOf(guest).stand,
+    frame = Math.floor(walk.way / 4.2) % 4;
+  ctx.globalAlpha = walk.alpha;
+  ctx.fillStyle = 'rgba(40,20,20,.22)';
+  ctx.beginPath();
+  ctx.ellipse(x, y - 0.3, 3.4 + guest.n * 1.9, 1.7, 0, 0, 7);
+  ctx.fill();
+  for (let k = guest.n - 1; k >= 0; k--) {
+    const colour = guest.cols[k] || 'p',
+      walking = DNP.mv('dn_w' + stand + colour + ((frame + k) % 4));
+    spr(
+      ctx,
+      walking || 'dn_t' + stand + colour,
+      x + (k - (guest.n - 1) / 2) * 4.2,
+      y - (k % 2) * 1.1 - Math.abs(Math.sin(walk.way / 4.2 + k)) * 0.6,
+      6.6,
+      0,
+      !walk.right,
+    );
+  }
+  if (walk.cross) angryMark(ctx, x + guest.n * 2.1 + 2, y - 19);
+  ctx.globalAlpha = 1;
+};
+/* patience of a group in the line, five hearts on top of each other */
+const lineHearts = (ctx, x, y, patience, shake) => {
+  let full = 0;
+  for (let k = 0; k < 5; k++) if (patience > k + 0.05) full++;
+  if (shake) x += Math.sin(shake / 45) * 0.35;
+  drawFromBitmap(ctx, 'line' + full, -2.6, -8.4, 5.2, 16.8, x, y, game => {
+    game.fillStyle = full < 2 ? '#FFE3E3' : 'rgba(255,255,255,.94)';
+    game.strokeStyle = full < 2 ? '#E5322B' : 'rgba(42,32,53,.55)';
+    game.lineWidth = full < 2 ? 0.5 : 0.25;
+    game.beginPath();
+    game.roundRect(-2.2, -8, 4.4, 16, 2.2);
+    game.fill();
+    game.stroke();
+    for (let k = 0; k < 5; k++) heart(game, 0, 5.8 - k * 2.9, k < full, 0.95);
+  });
+};
+/* the door swings open while somebody walks through it */
+const drawOpenDoor = (ctx, state, layout, walks) => {
+  if (!walks.door || layout.BG) return;
+  const { x } = doorOf(layout),
+    look = dinerLook(state),
+    height = layout.K - 15,
+    leaf = 8.5 * (1 - 0.74 * walks.door);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x - 8.5, 3, 17, height, look.gold ? [8, 8, 0, 0] : [2.5, 2.5, 0, 0]);
+  ctx.clip();
+  ctx.fillStyle = look.gold ? '#1B1638' : '#BFE3F2';
+  ctx.fillRect(x - 8.5, 3, 17, height);
+  ctx.fillStyle = look.gold ? '#2E2658' : '#8FC58A';
+  ctx.fillRect(x - 8.5, height - 2, 17, 6);
+  ctx.fillStyle = look.door2 || '#C8202B';
+  ctx.fillRect(x - 8.5, 3, leaf, height);
+  ctx.fillRect(x + 8.5 - leaf, 3, leaf, height);
+  ctx.fillStyle = 'rgba(0,0,0,.18)';
+  ctx.fillRect(x - 8.5 + leaf - 0.8, 3, 0.8, height);
+  ctx.fillRect(x + 8.5 - leaf, 3, 0.8, height);
+  ctx.restore();
+};

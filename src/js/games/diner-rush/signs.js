@@ -161,11 +161,11 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
       nx = stars === 0 ? settings.goal : stars === 1 ? settings.g2 : stars === 2 ? settings.expert : null,
       bx = px + 3.2,
       bw = 22.6,
-      by = 11.2,
+      by = 10,
       fr = Math.min(1, score / settings.expert);
     ctx.font = dnF(5.4, 900);
     ctx.fillStyle = '#FFE14A';
-    ctx.fillText(dinerWithCommas(score), px + 14.5, 6.4);
+    ctx.fillText(dinerWithCommas(score), px + 14.5, 5.9);
     ctx.fillStyle = 'rgba(255,255,255,.16)';
     ctx.beginPath();
     ctx.roundRect(bx, by - 0.9, bw, 1.8, 0.9);
@@ -185,15 +185,15 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
         ctx,
         x,
         by,
-        1.9 + pop * 1.6,
-        on ? HUD_THEME.gold : '#56645C',
-        on ? HUD_THEME.ink : 'rgba(255,255,255,.35)',
+        1.75 + pop * 1.6,
+        on ? HUD_THEME.gold : '#6F8077',
+        on ? HUD_THEME.ink : 'rgba(20,28,24,.55)',
         0.3,
       );
     });
     ctx.font = dnF(2.45, 900);
     ctx.fillStyle = HUD_THEME.mint;
-    ctx.fillText(nx ? 'NEXT STAR ' + dinerWithCommas(nx) : 'ALL 3 STARS!', px + 14.5, 14);
+    ctx.fillText(nx ? 'NEXT STAR ' + dinerWithCommas(nx) : 'ALL 3 STARS!', px + 14.5, 13.6);
   } else {
     ctx.font = dnF(2.5, 900);
     ctx.fillStyle = HUD_THEME.mint;
@@ -417,12 +417,15 @@ const panel = (ctx, x, y, w, h, r, fill) => {
   ctx.fill();
   ctx.stroke();
 };
+/* the main button follows the Colours setting */
+const mainColor = hex => (window.LaviColors ? LaviColors.color(hex) : hex);
+const dinerCardHeight = settings => (NEWS[settings.lv] ? 75 : 62) + (settings.kind ? 4 : 0);
 const drawDinerCard = (ctx, state, W, t, hint) => {
   const settings = state.cfg || {},
     R = REST[settings.r || 0],
     nw = NEWS[settings.lv],
     cardWidth = Math.min(W - 20, 132),
-    ch = nw ? 80 : settings.kind ? 66 : 58,
+    ch = dinerCardHeight(settings),
     cx = W / 2,
     x0 = cx - cardWidth / 2,
     y0 = (100 - ch) / 2,
@@ -538,15 +541,17 @@ const drawDinerCard = (ctx, state, W, t, hint) => {
   ctx.save();
   ctx.translate(cx, by + 4);
   ctx.scale(p, p);
-  // dnstart: Lavi Ink, no yellow buttons
-  ctx.fillStyle = '#15171F';
+  ctx.fillStyle = mainColor('#A82862');
   ctx.beginPath();
   ctx.roundRect(-bw / 2, -3.3, bw, 8.4, 4.2);
   ctx.fill();
-  ctx.fillStyle = '#2A2D3A';
+  ctx.fillStyle = mainColor('#D93A80');
+  ctx.strokeStyle = HUD_THEME.ink;
+  ctx.lineWidth = 0.6;
   ctx.beginPath();
   ctx.roundRect(-bw / 2, -4.2, bw, 8.4, 4.2);
   ctx.fill();
+  ctx.stroke();
   ctx.font = dnF(hint.length > 26 ? 2.7 : 3.4, 900);
   ctx.fillStyle = '#fff';
   ctx.fillText(hint, 0, 0.1);

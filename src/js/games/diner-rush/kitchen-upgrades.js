@@ -272,12 +272,12 @@ window.dinerTick = (state, layout, dt) => {
       });
     if (m === 'spot') {
       if (state.spot != null && !(state.tab[state.spot] && state.tab[state.spot].c))
-        state.spT = Math.min(state.spT, 0.8);
-      state.spT -= dt;
-      if (state.spT <= 0) {
+        state.spotTime = Math.min(state.spotTime, 0.8);
+      state.spotTime -= dt;
+      if (state.spotTime <= 0) {
         const occ = state.tab.map((T, i) => (T.c && T.st !== 'dirty' ? i : -1)).filter(i => i >= 0);
         state.spot = occ.length ? occ[Math.floor(state.rnd() * occ.length)] : null;
-        state.spT = 12;
+        state.spotTime = 12;
       }
     }
   } catch (error) {
@@ -546,7 +546,7 @@ D.init = function (state, seed, dn0) {
     state.tor = 14;
     state.torOut = 0;
     state.spot = null;
-    state.spT = 3;
+    state.spotTime = 3;
     state.mi = 0;
     state.eqs = [];
     state.ct = [];

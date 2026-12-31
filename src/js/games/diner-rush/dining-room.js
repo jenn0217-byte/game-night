@@ -10,10 +10,12 @@ const dinerTabCount = n => {
   if (r === 0) return k < 2 ? 4 : k < 4 ? 5 : k < 6 ? 6 : k < 8 ? 7 : 8;
   return k < 3 ? 6 : k < 6 ? 7 : 8;
 };
+/* the last column's distance from the right side, so its chairs stay on the screen */
+const TABLE_EDGE = 19;
 const dinerTableSize = (state, width) => {
   const tables = (state.cfg && state.cfg.tables) || 6;
   if (tables <= 6) return 1;
-  const sp = (width - 17 - width * (state.cfg && state.cfg.ctr ? 0.42 : 0.375)) / 3;
+  const sp = (width - TABLE_EDGE - width * (state.cfg && state.cfg.ctr ? 0.42 : 0.375)) / 3;
   return Math.min(0.82, sp / 46);
 };
 const dinerSeatsAt = (tables, i) =>
@@ -45,7 +47,7 @@ const dinerTabs = (state, width, cx, c4, ry) => {
       [cx[2], ry[1]],
     ].slice(0, tables);
   const a = width * (state.cfg && state.cfg.ctr ? 0.42 : 0.375),
-    b = width - 17,
+    b = width - TABLE_EDGE,
     sp = (b - a) / 3,
     columns = [a, a + sp, a + 2 * sp, b],
     o = [
@@ -58,7 +60,7 @@ const dinerTabs = (state, width, cx, c4, ry) => {
       [columns[2], ry[1]],
       [columns[3], ry[1]],
     ].slice(0, tables);
-  if (state.cfg && state.cfg.ctr) dinerCounterX(state, width).forEach(x => o.push([x, 50.5]));
+  if (state.cfg && state.cfg.ctr) dinerCounterX(state, width).forEach(x => o.push([x, 51.5]));
   return o;
 };
 window.dinerBigTables = state => state.tab.filter(T => !T.ctr && (T.cap || 4) >= 3).length;
@@ -111,7 +113,7 @@ const dinerTabDraw = (ctx, state, T, i, x, y, t) => {
 const dinerChairSize = (state, width) => {
   const ts = dinerTableSize(state, width),
     r = width * 0.42 - 17 * ts - 0.5;
-  return Math.max(0.4, Math.min(1, (r - width * 0.2) / 29));
+  return Math.max(0.4, Math.min(ts, (r - width * 0.2) / 29));
 };
 const dinerCounterX = (state, width) => {
   const ts = dinerTableSize(state, width),
@@ -119,6 +121,23 @@ const dinerCounterX = (state, width) => {
     r = width * 0.42 - 17 * ts - 0.5,
     s2 = r - 7 * cs;
   return [s2 - 13 * cs, s2];
+};
+/* the red mark of somebody who is about to walk out */
+const angryMark = (ctx, x, y) => {
+  ctx.strokeStyle = '#E5322B';
+  ctx.lineWidth = 0.9;
+  ctx.lineCap = 'round';
+  [
+    [-1.6, -1.6],
+    [1.6, -1.6],
+    [-1.6, 1.6],
+    [1.6, 1.6],
+  ].forEach(([dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(x + dx * 0.45, y + dy * 0.45);
+    ctx.quadraticCurveTo(x + dx * 0.2, y + dy * 1.1, x + dx * 1.25, y + dy * 1.1);
+    ctx.stroke();
+  });
 };
 const dinerStool = (ctx, state, T, i, x, y, t) => {
   const customer = T.c,
@@ -211,22 +230,7 @@ const dinerStool = (ctx, state, T, i, x, y, t) => {
   if (T.st !== 'order' && T.st !== 'dirty' && T.st !== 'check' && !(T.st === 'menu' && n))
     drawNumberCard(ctx, px, my + 0.6, i + 1);
   if (mad) {
-    const ax = x + 7,
-      ay = y - 24;
-    ctx.strokeStyle = '#E5322B';
-    ctx.lineWidth = 0.9;
-    ctx.lineCap = 'round';
-    [
-      [-1.6, -1.6],
-      [1.6, -1.6],
-      [-1.6, 1.6],
-      [1.6, 1.6],
-    ].forEach(([dx, dy]) => {
-      ctx.beginPath();
-      ctx.moveTo(ax + dx * 0.45, ay + dy * 0.45);
-      ctx.quadraticCurveTo(ax + dx * 0.2, ay + dy * 1.1, ax + dx * 1.25, ay + dy * 1.1);
-      ctx.stroke();
-    });
+    angryMark(ctx, x + 7, y - 24);
   }
   if (customer) {
     ctx.fillStyle = 'rgba(255,255,255,.92)';
@@ -1027,22 +1031,7 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   }
   if (T.st !== 'order') drawNumberCard(ctx, x, my + 1.2, i + 1);
   if (mad) {
-    const ax = x + 13,
-      ay = y - 24 - (n > 2 ? 7 : 0);
-    ctx.strokeStyle = '#E5322B';
-    ctx.lineWidth = 0.9;
-    ctx.lineCap = 'round';
-    [
-      [-1.6, -1.6],
-      [1.6, -1.6],
-      [-1.6, 1.6],
-      [1.6, 1.6],
-    ].forEach(([dx, dy]) => {
-      ctx.beginPath();
-      ctx.moveTo(ax + dx * 0.45, ay + dy * 0.45);
-      ctx.quadraticCurveTo(ax + dx * 0.2, ay + dy * 1.1, ax + dx * 1.25, ay + dy * 1.1);
-      ctx.stroke();
-    });
+    angryMark(ctx, x + 13, y - 24 - (n > 2 ? 7 : 0));
   }
   if (customer) {
     ctx.fillStyle = 'rgba(255,255,255,.92)';

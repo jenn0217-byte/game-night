@@ -144,6 +144,7 @@ games/diner-rush/about
 (
 games/diner-rush/people
 games/diner-rush/dining-room
+games/diner-rush/guests-walking
 games/diner-rush/shift-drawing
 games/diner-rush/levels
 games/diner-rush/shift

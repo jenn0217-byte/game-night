@@ -28,6 +28,8 @@ D.draw = function (ctx, state, t) {
     state.exH = ex;
   } else state.exH = 0;
   room(ctx, state, layout, t);
+  const walks = guestWalks(state, layout);
+  drawOpenDoor(ctx, state, layout, walks);
   dinerFloor(ctx, state, layout, t);
   dinerGlow(ctx, state, layout, t);
   const items = [];
@@ -43,7 +45,8 @@ D.draw = function (ctx, state, t) {
     ]);
   });
   state.L.slice(0, 6).forEach((customer, i) => {
-    let [x, y] = layout.line[i];
+    const walk = walks.line.get(customer.id);
+    let { x, y } = walk;
     {
       const bk = state._back;
       if (bk && bk.id === customer.id) {
@@ -56,13 +59,15 @@ D.draw = function (ctx, state, t) {
     }
     const ty = tyOf(customer),
       mad = customer.p < 2,
-      jx = mad ? Math.sin(t / 45 + i) * 0.35 : 0;
+      jx = mad ? Math.sin(t / 45 + i) * 0.35 : 0,
+      gap = customer.n > 3 ? 3.7 : 4.4,
+      step = walk.moving ? k => Math.abs(Math.sin(walk.way / 3.2 + k * 0.9)) * 1.1 : () => 0;
     items.push([
       y,
       () => {
         ctx.fillStyle = 'rgba(60,10,15,.28)';
         ctx.beginPath();
-        ctx.ellipse(x, y - 0.4, 10.5, 2.3, 0, 0, 7);
+        ctx.ellipse(x, y - 0.4, 3.4 + customer.n * 1.9, 2.1, 0, 0, 7);
         ctx.fill();
         if (state.sel === i) {
           ctx.strokeStyle = '#FFD21F';
@@ -73,24 +78,17 @@ D.draw = function (ctx, state, t) {
         }
         const dg = state.drag && state.drag.moved && state.drag.i === i;
         if (dg) ctx.globalAlpha = 0.3;
+        else if (walk.way < 5) ctx.globalAlpha = walk.way / 5;
         for (let k = customer.n - 1; k >= 0; k--)
           spr(
             ctx,
             'dn_t' + ty.stand + customer.cols[k],
-            x + jx + (k - (customer.n - 1) / 2) * 4.4,
-            y - (k % 2) * 1.1,
+            x + jx + (k - (customer.n - 1) / 2) * gap,
+            y - (k % 2) * 1.1 - step(k),
             6.6,
             0,
             k % 2 === 1,
           );
-        ctx.fillStyle = 'rgba(255,255,255,.9)';
-        ctx.strokeStyle = 'rgba(42,32,53,.55)';
-        ctx.lineWidth = 0.25;
-        ctx.beginPath();
-        ctx.roundRect(x - 7.6, y - 24.6, 15.2, 4.3, 2.15);
-        ctx.fill();
-        ctx.stroke();
-        hearts(ctx, x, y - 22.45, customer.p, 0.88);
         ctx.globalAlpha = 1;
       },
     ]);
@@ -217,6 +215,7 @@ D.draw = function (ctx, state, t) {
         },
       ]);
   });
+  walks.leaving.forEach(guest => items.push([guest.y, () => drawLeaving(ctx, guest)]));
   state.fl.forEach((server, fk) =>
     items.push([
       server.y * state.H,
@@ -274,6 +273,11 @@ D.draw = function (ctx, state, t) {
     ]),
   );
   items.sort((a, b) => a[0] - b[0]).forEach(it => it[1]());
+  /* the line's hearts stand beside the carpet, so they never hide a face of the group behind */
+  state.L.slice(0, 6).forEach(customer => {
+    const walk = walks.line.get(customer.id);
+    lineHearts(ctx, walk.heartX, walk.y - 9.6, customer.p, customer.p < 2 ? t : 0);
+  });
   dinerColorStreakFlags(ctx, state, layout);
   dinerTopLayer(ctx, state, layout, t);
   dinerClaims(ctx, state, layout);

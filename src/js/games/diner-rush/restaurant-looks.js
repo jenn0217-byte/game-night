@@ -369,7 +369,7 @@ const hostAt = (ctx, k, x, y, w, flip) => spr(ctx, 'dn_host_' + k, x, y, w, 0, f
     oc(ctx, state, W, t, hint);
     const settings = state.cfg || {},
       cardWidth = Math.min(W - 20, 132),
-      ch = NEWS[settings.lv] ? 80 : settings.kind ? 66 : 58,
+      ch = dinerCardHeight(settings),
       x0 = W / 2 - cardWidth / 2,
       y0 = (100 - ch) / 2;
     if ((window.GameArt || {}).dn_host_wave) hostAt(ctx, 'wave', x0 - 1, y0 + ch + 6, 25);

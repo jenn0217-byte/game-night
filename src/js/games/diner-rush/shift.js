@@ -241,7 +241,7 @@ const waitStep = (state, layout, server, pi, dt) => {
               layout.tab[task.i][1] - (state.tab[task.i].ctr ? -2.5 : behind(layout.tab[task.i][1])),
             ]
           : task.k === 'clip'
-            ? [layout.clip[0] + 2, layout.clip[1] + 17]
+            ? [layout.clip[0] + 11, layout.clip[1] + 17]
             : task.k === 'tub'
               ? [layout.tub[0] - 13, layout.tub[1] + 3]
               : task.k === 'pod'
