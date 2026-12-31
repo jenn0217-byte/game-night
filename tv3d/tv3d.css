@@ -5556,3 +5556,69 @@ html:root:root body #gm .wkhero u > .av > svg {
 .wkhero:has(.nrfig:not([style*='opacity: 0'])) u {
   opacity: 0;
 }
+/* Snowball Fight on one phone: who hit whom stays at the left, the buttons are on the right */
+html.tv3d #tvstage .snfeed {
+  right: auto;
+  align-items: flex-start;
+}
+@media (orientation: landscape) {
+  html.tv3d #tvstage .snfeed {
+    left: 34px;
+    top: 150px !important;
+  }
+}
+/* Home Run Derby, Snowball Fight: the same light cards as on the big screen */
+html.tv3d:root #tvstage :is(.hdsetup, .snset, .snrend, .hdtally, .hdboard) {
+  background: linear-gradient(#ffffff, #fff0f6) !important;
+  color: #2a2d3a !important;
+  border-color: #f7b6d2 !important;
+  box-shadow:
+    0 8px 0 rgba(194, 58, 120, 0.14),
+    0 16px 38px rgba(0, 0, 0, 0.14) !important;
+  text-shadow: none !important;
+}
+html.tv3d:root #tvstage :is(.hdsetup, .snset, .snrend, .hdtally) :is(h1, h2) {
+  color: #e0357f !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html.tv3d:root #tvstage .hdboard h3 {
+  color: #c2337a !important;
+}
+html.tv3d:root #tvstage :is(.hdsetup, .snset, .snrend, .hdtally, .hdboard) :is(p, div, span, small, b) {
+  color: #2a2d3a;
+  text-shadow: none !important;
+}
+/* a phone held sideways: the page before a throwing game fits without scrolling */
+@media (orientation: landscape) and (max-height: 480px) {
+  body[data-ph='setup'] #gm:has(> .howrows) {
+    gap: 7px;
+  }
+  body[data-ph='setup'] #gm:has(> .howrows) > .hs {
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+  }
+  body[data-ph='setup'] #gm:has(> .howrows) .btn small {
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+  }
+  body[data-ph='setup'] #gm:has(> .howrows) > :not(:last-child) button,
+  body[data-ph='setup'] #gm:has(> .howrows) > button:not(.pink) {
+    min-height: 0;
+    padding-block: 7px;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+}
+@media (orientation: landscape) and (max-width: 720px) {
+  html:root body[data-ph='setup'] #gm:has(> .howrows) > h1:first-of-type {
+    max-width: calc(100% - 54px) !important;
+    background-size: contain !important;
+    background-position: left center !important;
+  }
+}
+html.tv3d:root #tvstage .hdsetup h1 {
+  text-align: center !important;
+  text-wrap: balance;
+}
