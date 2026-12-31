@@ -215,8 +215,8 @@
 .grstock b {
   border: 2px solid #2a2035;
 }
-.grc.new {
-  animation: gnDraw 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+.grc.drawn {
+  animation: gnDraw 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--gone, 0s) both;
 }
 @keyframes gnDraw {
   0% {
@@ -1948,6 +1948,28 @@ html.dark .gcsw {
   height: 100%;
   display: block;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+}
+.grthrown {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  animation: gin-throw 0.5s cubic-bezier(0.25, 0.8, 0.35, 1) var(--gone, 0s) both;
+}
+.grthrown.from-me {
+  --from-y: 230px;
+  --tilt: 9deg;
+}
+.grthrown.from-them {
+  --from-y: -120px;
+  --tilt: -10deg;
+}
+@keyframes gin-throw {
+  from {
+    transform: translateY(var(--from-y)) rotate(var(--tilt)) scale(0.82);
+  }
+  70% {
+    transform: translateY(0) rotate(calc(var(--tilt) * -0.2)) scale(1.06);
+  }
 }
 .grpile.empty {
   border: 2px dashed rgba(255, 255, 255, 0.4);

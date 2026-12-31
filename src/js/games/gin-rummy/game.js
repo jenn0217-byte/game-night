@@ -122,6 +122,18 @@ function ginDeal(first, score, hn) {
     took: null,
   };
 }
+/* The card on top of the pile flies there from whoever threw it. The page is drawn again after every tap,
+   so the flight goes on where it was (--gone) and never starts over. */
+const GIN_FLIGHT_MS = 500;
+let ginPile = null;
+function ginThrown(game, top) {
+  const key = [game.hn, game.disc.length, top].join(' ');
+  if (!ginPile || ginPile.id !== game.id) ginPile = { id: game.id, key, since: 0 };
+  else if (ginPile.key !== key) ginPile = { id: game.id, key, since: Date.now() };
+  const by = game.ev && game.ev.d === top && game.ev.by,
+    gone = Date.now() - ginPile.since;
+  return by && gone < GIN_FLIGHT_MS ? { name: by === me ? 'from-me' : 'from-them', gone } : null;
+}
 function ginSorted(mine) {
   const b = ginBest(mine);
   return { b, cards: [...b.melds.flatMap(meld => meld.slice().sort((x, y) => cardRank(x) - cardRank(y))), ...b.dead] };
@@ -146,12 +158,13 @@ G.gin = {
     state.b.melds.forEach((meld, k) => meld.forEach(c => (mi[c] = k)));
     const top = game.disc[game.disc.length - 1],
       deadwoodAfter = sel && mine.length === 11 ? ginBest(mine.filter(c => c !== sel)).dw : null;
-    const fresh = ui.g.grNew && ui.g.grNew.id === game.id ? ui.g.grNew.c : null;
+    const fresh = ui.g.grNew && ui.g.grNew.id === game.id ? ui.g.grNew.c : null,
+      freshGone = fresh ? Date.now() - ui.g.grNew.since : 0;
     const count = state.cards.length,
       hand = state.cards
         .map(
           (card, i) =>
-            `<button class="grc${inMeld.has(card) ? ' m m' + (mi[card] % 4) : ''}${card === sel ? ' sel' : ''}${card === fresh ? ' new' : ''}" style="--c:${(k => (i < k ? i - (k - 1) / 2 : i - k - (count - k - 1) / 2))(Math.ceil(count / 2))};--n:${Math.ceil(count / 2)};--r:${i < Math.ceil(count / 2) ? 0 : 1}" ${can && game.ph === 'discard' ? `data-act="gin-pick" data-c="${card}"` : 'disabled'} aria-label="${card}">${fishCardSvg(card)}</button>`,
+            `<button class="grc${inMeld.has(card) ? ' m m' + (mi[card] % 4) : ''}${card === sel ? ' sel' : ''}${card === fresh ? (freshGone < GIN_FLIGHT_MS ? ' new drawn' : ' new') : ''}" style="${card === fresh ? `--gone:-${freshGone}ms;` : ''}--c:${(k => (i < k ? i - (k - 1) / 2 : i - k - (count - k - 1) / 2))(Math.ceil(count / 2))};--n:${Math.ceil(count / 2)};--r:${i < Math.ceil(count / 2) ? 0 : 1}" ${can && game.ph === 'discard' ? `data-act="gin-pick" data-c="${card}"` : 'disabled'} aria-label="${card}">${fishCardSvg(card)}</button>`,
         )
         .join('');
     const back = k => `<span class="grbk" style="--c:${k - (theirs.length - 1) / 2}"></span>`;
@@ -185,8 +198,14 @@ G.gin = {
           ? `You threw the ${events.d}`
           : '';
     }
+    const flight = top && ginThrown(game, top),
+      below = flight && game.disc[game.disc.length - 2];
     const pileTop = top
-      ? `<button class="grpile${can && game.ph === 'draw' ? ' ok' : ''}" ${can && game.ph === 'draw' ? 'data-act="gin-disc"' : 'disabled'} aria-label="Take ${top}">${fishCardSvg(top)}</button>`
+      ? `<button class="grpile${can && game.ph === 'draw' ? ' ok' : ''}" ${can && game.ph === 'draw' ? 'data-act="gin-disc"' : 'disabled'} aria-label="Take ${top}">${
+          flight
+            ? `${below ? fishCardSvg(below) : ''}<span class="grthrown ${flight.name}" style="--gone:-${flight.gone}ms">${fishCardSvg(top)}</span>`
+            : fishCardSvg(top)
+        }</button>`
       : '<span class="grpile empty"></span>';
     const stock = `<button class="grstock${can && game.ph === 'draw' ? ' ok' : ''}" ${can && game.ph === 'draw' ? 'data-act="gin-stock"' : 'disabled'} aria-label="Draw from the deck"><span></span><b>${game.stock.length}</b></button>`;
     let btns = '';
@@ -268,7 +287,7 @@ G.gin = {
         patch = { disc: game.disc.slice(0, -1) };
       }
       playEffect('thwip');
-      ui.g.grNew = { id: game.id, c };
+      ui.g.grNew = { id: game.id, c, since: Date.now() };
       ui.g.grSel = null;
       await upd(game, { ...patch, [hk]: [...h, c], ph: 'discard', took: action === 'gin-disc' ? c : null });
       return;
