@@ -3101,7 +3101,9 @@ html.tv body #tvstage .cqsp.free .who {
   color: #8a8596 !important;
 }
 
-body[data-wait='1'] #tvstage :is(.bwprompt, .sbprompt, .arprompt, .chprompt, .hdprompt, .dtprompt) {
+body[data-wait='1'] #tvstage .hdprompt,
+/* one phone: the big button below says the same, and the hint stood in front of the pins, the board and the target */
+html body #tvstage :is(.bwprompt, .sbprompt, .arprompt, .chprompt, .dtprompt) {
   display: none !important;
 }
 body[data-wait='1'][data-ph='aim'] #tvstage .fkcall {
