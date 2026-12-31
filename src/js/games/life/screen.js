@@ -111,7 +111,7 @@ G.life = {
     const cap = !act
       ? `<div class="gp-msg ${game.winner === me ? 'win' : game.winner === 'tie' ? '' : 'lose'}">${game.winner === me ? 'You won!' : game.winner === 'tie' ? 'It’s a tie!' : String(nameHtml(game.winner)) + ' won!'}</div>`
       : '';
-    return `${head('The Game of Life')}<div class="gp gp-life">${top}<div class="gp-mid">${world}${act ? `<div class="lp-pill${can ? ' go' : ''}" id="lp-pill">${pill}</div>` : ''}${cap}</div>${bot}<button class="gp-c l${lifeCam.map ? ' on' : ''}" data-act="life-map" aria-label="Whole board">${MAP_ICON}</button><button class="gp-c r" data-act="life-help" aria-label="How to play">?</button></div>${sheet}`;
+    return `${head('The Game of Life')}<div class="gp gp-life">${top}<div class="gp-mid">${world}${act ? `<div class="lp-pill${can ? ' go' : ''}" id="lp-pill">${pill}</div>` : ''}${cap}</div>${bot}<button class="gp-c l${lifeCam.map ? ' on' : ''}" data-act="life-map" aria-label="Whole board">${MAP_ICON}</button></div>${sheet}`;
   },
   after(game) {
     const element = document.querySelector('#view .gp-life');
@@ -401,10 +401,6 @@ G.life = {
   },
   async act(action, element, game) {
     if (action === 'life-start' || action === 'life-again') return this.start();
-    if (action === 'life-help') {
-      openModal('rules-life');
-      return;
-    }
     if (action === 'life-score') {
       ui.g.lpScore = true;
       render();
