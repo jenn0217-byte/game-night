@@ -939,3 +939,20 @@ html.gpm .gfcard td.tot {
     display: none;
   }
 }
+/* held sideways the result word stays between the name and the scores */
+@media (orientation: landscape) {
+  html.gpm .gfpop.gfpop {
+    font-size: 165px;
+    -webkit-text-stroke-width: 11px;
+  }
+  html.gpm .gfpop.gfpop.long {
+    font-size: 145px;
+  }
+}
+/* the ball is in: nobody is putting any more */
+.g3bar {
+  transition: opacity 0.2s;
+}
+body.gfshot .g3bar:not(:has(button)) {
+  opacity: 0;
+}
