@@ -30,6 +30,9 @@
   };
   bots.clue = {
     think: 1500,
+    /* writing in your notes does not hold it up */
+    steady: game =>
+      JSON.stringify([game.status, game.turn, game.phase, game.tok, game.pending, game.who, (game.log || []).length]),
     noCands: true,
     pick(game, choices, level) {
       if (game.status === 'setup') {

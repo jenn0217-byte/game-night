@@ -207,6 +207,7 @@
   /* Guess Who?: asks the question that splits the faces still standing best (Hard), a sensible one (Medium) or any (Easy) */
   bots.who = {
     think: 1300,
+    steady: game => JSON.stringify([game.status, game.turn, game.pend]) /* flipping faces does not hold it up */,
     pick(game, choices, level, state) {
       whoUse(game);
       const opp = other(me);

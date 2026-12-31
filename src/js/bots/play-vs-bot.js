@@ -622,7 +622,11 @@ botEngine.delay = game => {
 };
 botEngine.tick = function () {
   const game = botEngine.cur();
-  if (game && game.status !== 'done' && (botEngine.B[game.type] || {}).steady && botEngine.tPend) return;
+  /* steady: a tap of yours does not start its thinking time again. As a function it names what the bot is thinking about. */
+  const { steady } = (game && botEngine.B[game.type]) || {},
+    about = typeof steady === 'function' ? game.id + steady(game) : '';
+  if (steady && game.status !== 'done' && botEngine.tPend && about === botEngine.about) return;
+  botEngine.about = about;
   clearTimeout(botEngine.t);
   botEngine.tPend = 0;
   if (!game || game.status === 'done') return;
