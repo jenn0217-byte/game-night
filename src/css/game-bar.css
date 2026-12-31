@@ -110,6 +110,12 @@ html:not(#z1) .chalk .utbg.on {
   stroke: #f2559a;
   filter: none !important;
 }
+/* where the other player has to play: outlined, without the glow of your own turn */
+html:not(#z1) .chalk .utbg.onx {
+  fill: #fff1f7;
+  stroke: #f07fb3;
+  stroke-width: 2;
+}
 html:not(#z1) .chalk .utbg.done {
   fill: #f1e6ec;
 }
