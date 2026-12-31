@@ -208,6 +208,7 @@
   pointer-events: none;
 }
 .ichip {
+  text-wrap: balance;
   background: rgba(255, 255, 255, 0.92);
   color: #3a2410;
   font-weight: 900;

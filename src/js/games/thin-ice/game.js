@@ -981,7 +981,7 @@ function iceSquareView(game) {
     fg = (p, c) =>
       `<div class="wkic ${c}${!fallen && game.turn === p ? ' on' : ''}${fallen && game.winner === p ? ' win' : ''}"><i>${CH.full(p, md(p))}</i></div>`;
   return `${head('Don’t Break the Ice')}<div class="icest w${fallen || left > 24 ? 0 : left > 14 ? 1 : 2}" id="ice-st"><div class="wkics" aria-hidden="true">${fg(me, 'a')}${fg(opp, 'b')}</div><div class="ihud">${icePlayerBadge(me, { t: 'You', on: game.turn === me && !fallen })}${cap}${icePlayerBadge(opp, { t: nameHtml(opp), on: game.turn === opp && !fallen })}</div>${pop}
-    <div class="ifoot"><span class="icol">${tip}<span class="ichip">${msg}</span></span>${fallen ? '' : `<span class="ichip n">${left}<small>left</small></span>`}</div></div>${fallen ? `<div class="actionbar icebar">${doneRow(game)}</div>` : ''}`;
+    <div class="ifoot"><span class="icol">${tip}<span class="ichip">${msg}</span></span>${fallen ? '' : `<span class="ichip n">${left}<small>${left === 1 ? 'block' : 'blocks'} left</small></span>`}</div></div>${fallen ? `<div class="actionbar icebar">${doneRow(game)}</div>` : ''}`;
 }
 /*
  * the SVG element lives on between renders (so a running drop animation is never restarted); only the
