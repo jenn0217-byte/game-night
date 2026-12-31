@@ -24,6 +24,7 @@ arcDefine('bubble', {
   },
   hud: state => `${state.shots} ${state.shots === 1 ? 'shot' : 'shots'}`,
   down(state, p) {
+    state.waiting = null; // aiming again takes a shot back that has not left yet
     state.aim = p;
   },
   move(state, p) {
@@ -31,6 +32,8 @@ arcDefine('bubble', {
   },
   up(state, p) {
     if (state.ball || state.shots <= 0 || !state.aim) {
+      // let go while the last bubble still flies: this one leaves as soon as that one has landed
+      if (state.ball && state.aim && p.y <= state.H - 16) state.waiting = p;
       state.aim = null;
       return;
     }
@@ -86,8 +89,15 @@ arcDefine('bubble', {
           }
       }
       if (hit) {
+        const color = state.cur,
+          waiting = state.waiting;
         this.land(state, ball);
         state.ball = null;
+        state.waiting = null;
+        if (waiting && !state.over && state.cur === color) {
+          state.aim = waiting;
+          this.up(state, waiting);
+        }
         return;
       }
     }
