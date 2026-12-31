@@ -256,3 +256,25 @@ html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc
     animation: none !important;
   }
 }
+/* Connect 4 and Memory Match on tall phones: faces as large as in the other board games */
+@media (orientation: portrait) and (min-height: 740px) {
+  html:not(#z1):not(#z2) #view > .c4scene .c4-av,
+  html:not(#z1):not(#z2) #view > .mmsc .tring {
+    width: 74px !important;
+    height: 74px !important;
+  }
+  html:not(#z1):not(#z2) #view > .c4scene .c4-hud {
+    height: 132px !important;
+  }
+  html:not(#z1):not(#z2) #view > .c4scene .c4-side,
+  html:not(#z1):not(#z2) #view > .mmsc .tav {
+    width: 88px !important;
+  }
+}
+/* the tablecloth reaches the edge of the screen, like the other boards */
+@media (orientation: portrait) {
+  html:not(#z1):not(#z2) #view > .c4scene {
+    margin-bottom: -10px;
+    padding-bottom: 76px !important;
+  }
+}

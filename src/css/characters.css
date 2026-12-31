@@ -1020,11 +1020,23 @@ html.dark .arcsc2 b {
   position: relative;
   z-index: 1;
 }
+/* on or off, a switch */
 .bgauto input {
-  width: 20px;
-  height: 20px;
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 42px;
+  height: 24px;
   margin: 0;
-  accent-color: #ffd60a;
+  border-radius: 99px;
+  background:
+    radial-gradient(circle, #fff 9px, transparent 9.6px) -9px 0 / 100% 100% no-repeat,
+    rgba(255, 255, 255, 0.34);
+  transition: background 0.2s;
+}
+.bgauto input:checked {
+  background-color: #f2559a;
+  background-position: 9px 0;
 }
 html.dark .bgcard {
   background: #1e2233;

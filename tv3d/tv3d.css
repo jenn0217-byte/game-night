@@ -5623,8 +5623,9 @@ html.tv3d:root #tvstage .hdsetup h1 {
   text-align: center !important;
   text-wrap: balance;
 }
-/* Bowling, Darts, Cornhole: the chosen option is pink like on every other start page */
-body[data-ph='setup'] #gm:has(> .howrows) .btn:not(.ghost, .pink) {
+/* Bowling, Darts, Cornhole, Dominos: the chosen option is pink like on every other start page */
+body[data-ph='setup'] #gm:has(> .howrows) .btn:not(.ghost, .pink),
+html:root body[data-ph='setup'] #gm > .dmph .dmopts .btn:not(.ghost) {
   background: #c93a80 !important;
   border-color: #c93a80 !important;
 }
@@ -5689,4 +5690,76 @@ html.land.ph #tvstage
   .fig {
   width: 160px !important;
   height: 224px !important;
+}
+/* Go Fish and Dominoes held sideways: the table fills the height, without the list the buttons beside it already show */
+@media (orientation: landscape) {
+  html.tv3d.ph:not(.big) .gqtv .gqmsg {
+    left: 200px;
+    right: 200px;
+  }
+  html.tv3d.ph:not(.big) .gqtv .gqmsg b {
+    font-size: 64px;
+  }
+  html.tv3d.ph:not(.big) .dmroot :is(.dmlogo, .dmmeta, .dmbot, .dmhub i) {
+    display: none !important;
+  }
+  html.tv3d.ph:not(.big) .dmroot .dmban b {
+    font-size: 46px !important;
+  }
+  html.tv3d.ph:not(.big) .dmroot .dmban .dmav {
+    width: 64px;
+    height: 64px;
+  }
+  html.tv3d.ph:not(.big) #tvstage .dmrow[style*='--nw:0px'] .dmnm {
+    display: none !important;
+  }
+  html.tv3d.ph:not(.big) .dmsetup p {
+    display: none;
+  }
+  html.tv3d.ph:not(.big) .dmsetup h1 {
+    font-size: 110px !important;
+  }
+  html:root.ph body #gm .dmph .dmchip {
+    gap: 2px;
+    padding: 6px 4px 6px 7px !important;
+  }
+  html:root.ph body #gm#gm .dmph .dmchip .dmcn small {
+    font-size: 12px !important;
+    text-overflow: clip;
+    letter-spacing: -0.02em;
+  }
+  html:root.ph body #gm .dmph .dmchip .dmce {
+    min-width: 26px;
+    height: 26px;
+    line-height: 26px;
+    padding: 0 2px;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  html.tv3d.ph #gm .dmph > .hs:not(:has(+ .dmopts)) {
+    display: none;
+  }
+  html:root.ph body #gm .dmph .dmopts button {
+    min-height: 56px;
+    padding: 4px;
+    font-size: 15px;
+  }
+}
+/* Bingo: marking by itself is a switch */
+html.ph #gm .bgp .bgauto input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: 99px;
+  background:
+    radial-gradient(circle, #fff 9px, transparent 9.6px) -9px 0 / 100% 100% no-repeat,
+    #cfc3d6;
+  transition: background 0.2s;
+}
+html.ph #gm .bgp .bgauto input:checked {
+  background-color: #f2559a;
+  background-position: 9px 0;
 }
