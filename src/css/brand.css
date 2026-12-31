@@ -111,7 +111,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
 .chres.tie .chrespair > div > span {
   background: linear-gradient(#f4b73a, var(--uni-gold));
   color: #fff;
-  padding-bottom: 16px;
+  padding-block: 11px 12px;
 }
 .chres:not(.tie) .chrespair > div:first-child::before {
   content: '';

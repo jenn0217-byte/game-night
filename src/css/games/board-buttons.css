@@ -1,8 +1,9 @@
-/* Board games on the phone: the main button is pink, the zoom buttons stand in the bar under the board */
+/* Games on the phone: the main button is pink, the zoom buttons stand in the bar under the board */
 html body #view .gp:is(.gp-cdl, .gp-clue, .gp-who, .gp-sl) .gp-btn:not(.ghost, .red),
 html body #view .gp-sheet .btn:not(.ghost, .red),
 html body #view .kq-deal .btn:not(.ghost, .red),
-html body #view .rhscene .rhbar .rhgo {
+html body #view .rhscene .rhbar .rhgo,
+html body #view .tkbar .btn.tkgo {
   background: #c93a80 !important;
   color: #fff !important;
   border-color: transparent !important;
@@ -12,7 +13,8 @@ html body #view .rhscene .rhbar .rhgo {
 }
 html body #view .gp:is(.gp-cdl, .gp-clue, .gp-who) .gp-btn:not(.ghost, .red):active,
 html body #view .gp-sheet .btn:not(.ghost, .red):active,
-html body #view .rhscene .rhbar .rhgo:active {
+html body #view .rhscene .rhbar .rhgo:active,
+html body #view .tkbar .btn.tkgo:active {
   box-shadow: 0 1px 0 #9c2560 !important;
 }
 html body #view .gp:is(.gp-cdl, .gp-sl) .gp-av small {
@@ -47,4 +49,7 @@ html body #view .gp:is(.gp-cdl, .gp-sl) .gp-av small {
   .gp-cdl .gp-top {
     height: 92px;
   }
+}
+html body .kart-set ~ .btn {
+  background: #c93a80;
 }

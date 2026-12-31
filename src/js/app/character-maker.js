@@ -614,15 +614,28 @@ const hello = () => {
  * change the same figure instead of building a new one; new hair is put on once its file is here,
  * so nobody goes bald for a moment
  */
+let topOfHat = null;
+/* how high the figure reaches with its hat: hats hang on the head bone as pieces of their own */
+function highest() {
+  if (topOfHat === null) {
+    const box = new G.T.Box3();
+    P.root.updateMatrixWorld(true);
+    P.bones.head.traverse(piece => piece.isMesh && piece.visible && box.expandByObject(piece));
+    topOfHat = box.isEmpty() ? 0 : box.max.y;
+  }
+  return topOfHat;
+}
 function dress(ch) {
   const n = ++wearN,
     put = () => {
       if (n !== wearN || !sc) return;
       if (P) {
         P.setLook(G.look(ch));
+        topOfHat = null;
         return;
       }
       P = G.make(ch);
+      topOfHat = null;
       P.root.rotation.y = yaw;
       P.shadow && (P.shadow.visible = true);
       sc.add(P.root);
@@ -1380,6 +1393,7 @@ function rebuild() {
   pk = k;
   dress(lookCh(look));
 }
+const HALF_VIEW = Math.tan((15 * Math.PI) / 180); // the camera sees 30 degrees from top to bottom
 function frame(dt) {
   const height = G.height,
     mv = !!moveKeys(),
@@ -1387,9 +1401,15 @@ function frame(dt) {
   zoom += (want - zoom) * Math.min(1, dt * 6);
   if (mv && !drag) yaw += (0 - yaw) * Math.min(1, dt * 8); // moving face parts: face the player
   const fz = Math.max(0, zoom - 1) / 0.32,
-    cy = height * (0.56 + 0.21 * zoom) - height * 0.085 * fz,
-    dist = height * (2.35 - 1.05 * zoom) * (1 - (window.shopFaceZoom ?? 0.055) * (1 - Math.min(1, zoom))); // a closer look at the face for moving its parts
-  const cy2 = cy + height * (window.shopFaceDrop || 0) * (1 - Math.min(1, zoom));
+    cy = height * (0.56 + 0.21 * zoom) - height * 0.085 * fz;
+  let dist =
+    height * (2.35 - 1.05 * zoom) * (1 - (window.shopFaceZoom ?? 0.055) * (1 - Math.min(1, zoom))); // a closer look at the face for moving its parts
+  const far = 1 - Math.min(1, zoom),
+    cy1 = cy + height * (window.shopFaceDrop || 0) * far,
+    /* a tall hat stays in the picture: the whole figure steps back a little, its feet stay where they are */
+    above = Math.max(0, highest() + 0.03 - (cy1 + dist * 0.9 * HALF_VIEW)) * far,
+    cy2 = cy1 + above / 2;
+  dist += above / 2 / HALF_VIEW;
   cam.position.set(0, cy2 + height * 0.04, dist);
   cam.lookAt(0, cy2, 0);
 }

@@ -582,3 +582,36 @@ test('every game in the list has a real picture, never a letter or an emoji (bla
   });
   assert.deepEqual(wrong, []);
 });
+
+test('the result card: dark in the dark, one crown only; a message in a game stands on the title', async () => {
+  const seen = await page.evaluate(() => {
+    const dark = document.documentElement.classList,
+      was = dark.contains('dark'),
+      card = document.createElement('div');
+    dark.add('dark');
+    card.className = 'chres';
+    card.innerHTML =
+      '<div class="chrescard"><b class="chrescap win">You won!</b><div class="chrespair"><div class="crowned"><span>Nico</span></div><div><span>Ziggy</span></div></div></div>';
+    document.body.append(card);
+    const color = getComputedStyle(card.querySelector('.chrescard')).backgroundColor,
+      crown = getComputedStyle(card.querySelector('.crowned'), '::before').content;
+    card.remove();
+    dark.toggle('dark', was);
+    const bar = Object.assign(document.createElement('div'), { className: 'bar gbar' }),
+      message = document.querySelector('#toast');
+    document.querySelector('#view').append(bar);
+    document.body.classList.add('ingame');
+    message.textContent = 'O 67 hasn’t been called yet';
+    message.hidden = false;
+    message.style.animation = 'none';
+    const place = message.getBoundingClientRect();
+    message.hidden = true;
+    message.style.animation = '';
+    document.body.classList.remove('ingame');
+    bar.remove();
+    return { color, crown, top: place.top, bottom: place.bottom };
+  });
+  assert.equal(seen.color, 'rgb(27, 28, 34)');
+  assert.equal(seen.crown, 'none');
+  assert.ok(seen.top >= 0 && seen.bottom <= 62, `the message stands from ${seen.top} to ${seen.bottom}`);
+});

@@ -106,3 +106,46 @@ html.dark #modal .sheet .gcsw.on {
     line-height: 1.28;
   }
 }
+/* the board games' own how to play sheets count their steps like the shared one */
+.gp-sheet:is(.cdl-help, .kqhelp, .sb-helpsh) > ol {
+  list-style: none;
+  padding: 0 !important;
+  gap: 9px;
+  counter-reset: step;
+}
+.gp-sheet:is(.cdl-help, .kqhelp, .sb-helpsh) > ol > li {
+  counter-increment: step;
+  position: relative;
+  min-height: 26px;
+  padding: 2px 0 0 36px;
+  text-align: left;
+}
+.gp-sheet:is(.cdl-help, .kqhelp, .sb-helpsh) > ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  border-radius: 50%;
+  background: #2a2d3a;
+  color: #fff;
+  font: 700 0.85rem/26px var(--body, 'Fredoka');
+  text-align: center;
+}
+/* in a game a message stands on the title for a moment: whose turn it is and the hint below stay readable */
+body.ingame:has(#view .bar.gbar) #toast:not(#_, [hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  min-height: 44px;
+  max-width: calc(100% - 132px) !important;
+  top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+  margin-top: 0;
+  padding: 6px 16px !important;
+  line-height: 1.2;
+  white-space: normal !important;
+  text-wrap: balance;
+}
