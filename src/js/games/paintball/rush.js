@@ -1139,11 +1139,11 @@
     blurb: 'Top-down paintball. Splat them before they splat you.',
     c1: '#3DBE6B',
     c2: '#1E7A47',
-    how: 'Two thumbs: left side of the screen runs, right side shoots. Drag your right thumb to aim and keep it down to keep firing. Tap the right side to shoot at that spot. Hide behind the bunkers, and grab what captains drop. 75 seconds, 3 lives.',
+    how: 'Two thumbs: left side of the screen runs, right side shoots. Drag your right thumb to aim and keep it down to keep firing. Tap SHOOT to fire at the nearest player, or tap a spot to shoot there. Hide behind the bunkers, and grab what captains drop. 75 seconds, 3 lives.',
     rules: [
       'Most points wins',
       'Left thumb (left half of the screen): drag to run.',
-      'Right thumb (right half): drag to aim, hold to keep firing. Hold still to fire at the nearest player you can see. Quick tap to shoot at that spot. You shoot faster standing still.',
+      'Right thumb (right half): drag to aim, hold to keep firing. Hold still to fire at the nearest player you can see. Tap SHOOT for one shot at the nearest player, or tap a spot to shoot there. You shoot faster standing still.',
       'Bunkers block paint. Their captain takes two hits and is worth more.',
       'Knock out a captain (gold ring) and a power-up drops: triple shot, shield or an extra heart.',
       'Three hits on you and the round is over.',
@@ -1188,6 +1188,30 @@
     down(state, p) {},
     move(state, p) {},
     up(state, p) {},
+    /* where to shoot to hit the nearest player: one in plain sight first, a little ahead of where they run */
+    nearest(state) {
+      const player = state.me;
+      let best = null;
+      for (const enemy of state.en) {
+        if (enemy.out) continue;
+        const far = Math.hypot(enemy.x - player.x, enemy.y - player.y),
+          seen = los(state.B, player.x, player.y, enemy.x, enemy.y);
+        if (far < 150 && (!best || (seen === best.seen ? far < best.far : seen))) best = { enemy, far, seen };
+      }
+      if (!best) return null;
+      const lead = best.far / 95;
+      return [best.enemy.x + (best.enemy.vx || 0) * lead, best.enemy.y + (best.enemy.vy || 0) * lead];
+    },
+    /* a quick tap: on the SHOOT corner it goes to the nearest player, anywhere else to that spot */
+    tapShot(state, x, y) {
+      const player = state.me,
+        camera = rushCamera(state),
+        spot = [camera.ix(x), camera.iy(y) + 3],
+        onSomebody = state.en.some(enemy => !enemy.out && Math.hypot(enemy.x - spot[0], enemy.y - spot[1]) < 10),
+        corner = y > state.H - 42 && !onSomebody,
+        ahead = [player.x + (player.ax || 0) * 40, player.y + (player.ay ?? -1) * 40];
+      this.fire(state, player, ...(corner ? this.nearest(state) || ahead : spot), true);
+    },
     fire(state, o, tx, ty, mine) {
       const distance = Math.hypot(tx - o.x, ty - o.y) || 1,
         sp = mine ? 95 : 44;
@@ -1309,31 +1333,8 @@
             ty = player.y + uy * 40;
           }
         } else if (performance.now() - aim.t > 260) {
-          let best = null,
-            bd = 150,
-            alt = null,
-            ab = 150;
-          for (const enemy of state.en) {
-            if (enemy.out) continue;
-            const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-            if (distance < ab) {
-              ab = distance;
-              alt = enemy;
-            }
-            if (distance < bd && los(blocks, player.x, player.y, enemy.x, enemy.y)) {
-              bd = distance;
-              best = enemy;
-            }
-          }
-          if (!best && alt) {
-            best = alt;
-            bd = ab;
-          }
-          if (best) {
-            const lead = bd / 95;
-            tx = best.x + (best.vx || 0) * lead;
-            ty = best.y + (best.vy || 0) * lead;
-          }
+          const near = this.nearest(state);
+          if (near) [tx, ty] = near;
         }
         if (tx != null) {
           this.fire(state, player, tx, ty, true);
@@ -1710,10 +1711,7 @@
       if (!j || j.id !== event.pointerId) return;
       state[side] = null;
       if (side === 'aj' && j.mv < 3 && performance.now() - j.t < 260 && !state.over && ARC.paintrush)
-        (() => {
-          const m = rushCamera(state);
-          ARC.paintrush.fire(state, state.me, m.ix(j.x0), m.iy(j.y0) + 3, true);
-        })();
+        ARC.paintrush.tapShot(state, j.x0, j.y0);
     };
     document.addEventListener('pointerup', onRelease, true);
     document.addEventListener('pointercancel', onRelease, true);
