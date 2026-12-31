@@ -135,8 +135,41 @@ function lifeWheel(can, ang) {
   );
 }
 /* a player's bar: car with pegs, name, cash, what they have */
+/* while a car still drives, the two cards on top keep the money and family from before its move */
+const LIFE_SHOWN = {};
+function lifeShown(game) {
+  const id = game.id || 'x',
+    key = game.spinId || 0,
+    run = lifeMotion[id],
+    shown = LIFE_SHOWN[id];
+  if (shown && key > shown.key && !(run && run.key === key && run.done)) return shown.pl;
+  LIFE_SHOWN[id] = { key, pl: clone(game.pl) };
+  return game.pl;
+}
+/* the car has stopped: the cards catch up and the money counts to its new amount */
+function lifePlatesCatchUp(game) {
+  const id = game.id || 'x',
+    old = LIFE_SHOWN[id],
+    top = document.querySelector('#view .gp-life .lptop');
+  LIFE_SHOWN[id] = { key: game.spinId || 0, pl: clone(game.pl) };
+  if (!top || !old || old.key === (game.spinId || 0)) return;
+  top.innerHTML = lifePlates(game);
+  const from = performance.now(),
+    amounts = P.map(p => ({ element: top.querySelector(`.lpp.${p} em`), a: old.pl[p].cash, b: game.pl[p].cash })).filter(
+      x => x.element && x.a !== x.b,
+    );
+  const step = now => {
+    const done = Math.min(1, Math.max(0, now - from) / 800);
+    amounts.forEach(({ element, a, b }) => {
+      element.textContent = lifeMoney(done < 1 ? Math.round(a + (b - a) * (1 - Math.pow(1 - done, 3))) : b);
+    });
+    if (done < 1 && top.isConnected) requestAnimationFrame(step);
+  };
+  if (amounts.length) step(from);
+}
+const lifePlates = game => lifePlate(game, me, 'You') + lifePlate(game, other(me), nameHtml(other(me)));
 function lifePlate(game, p, lab) {
-  const player = game.pl[p],
+  const player = lifeShown(game)[p],
     on =
       game.status === 'active' && (window.LifeMover.u > performance.now() ? window.LifeMover.p === p : game.turn === p),
     count = (player.tiles || []).length;

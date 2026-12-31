@@ -150,6 +150,8 @@ const LIFE_PAY = {
 const lifeDegree = v => v.path === 'college';
 const lifeTax = v => (v.career ? Math.max(5, Math.round((v.career[1] * 0.2) / 5) * 5) : 0);
 const lifeHomeIns = h => (h ? Math.max(10, Math.round((h.buy * 0.15) / 5) * 5) : 0);
+/* a Doctor, an Engineer */
+const withArticle = word => (/^[AEIOU]/.test(word) ? 'an ' : 'a ') + word;
 const LIFE_HOUSES = [
   ['Mobile Home', 40],
   ['Starter Home', 60],

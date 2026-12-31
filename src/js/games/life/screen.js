@@ -69,7 +69,7 @@ G.life = {
               ? lifeOfferPill(game.offer)
               : 'Choose your road'
           : `${nameHtml(opp)}’s turn`;
-    const top = `<div class="lptop">${lifePlate(game, me, 'You')}${lifePlate(game, opp, nameHtml(opp))}</div>`;
+    const top = `<div class="lptop">${lifePlates(game)}</div>`;
     const solo = can && ov.retired && myPlayer.path;
     const wheel = `<button class="lpwheel${canSpin ? '' : ' idle'}" ${canSpin ? 'data-act="life-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}>${lifeWheel(canSpin, ui.g.wAng)}</button>`;
     const bot = !act
@@ -224,6 +224,7 @@ G.life = {
       lifeRun(game, spin, lifeCam);
     } else {
       if (box) box.style.transform = `rotate(${(ui.g.wAng || 0).toFixed(1)}deg)`;
+      lifePlatesCatchUp(game);
       lifePlaceCars(game);
       const f = lifeFocus(game);
       if (!lifeCam.init) {
@@ -536,7 +537,7 @@ G.life = {
       if (offer.k === 'career') {
         if (Array.isArray(offer.o[0])) {
           me_.career = offer.o[i];
-          msg = `${nameOf(me)} became a ${offer.o[i][0]}`;
+          msg = `${nameOf(me)} became ${withArticle(offer.o[i][0])}`;
           if (me_.pos === 9 && me_.path === 'career') {
             await lifeUpdate(game, { pl: players, offer: null, msg });
           } else await lifeUpdate(game, pass({ pl: players, offer: null, msg }));
@@ -561,7 +562,7 @@ G.life = {
           return;
         }
         me_.career = [offer.job, offer.o[i]];
-        msg = `${nameOf(me)} became a ${offer.job} (${lifeMoney(offer.o[i])} salary)`;
+        msg = `${nameOf(me)} became ${withArticle(offer.job)} (${lifeMoney(offer.o[i])} salary)`;
         if (offer.why === 'start' || offer.why === 'grad')
           await lifeUpdate(game, { pl: players, offer: null, again: offer.why === 'grad' ? 1 : 0, msg });
         else await lifeUpdate(game, pass({ pl: players, offer: null, again: 0, msg }));
@@ -731,7 +732,7 @@ G.life = {
         msg += `${square.txt}: ${event.big}`;
       } else if (square.t === 'F' || square.t === 'K') {
         offer = { k: 'career', o: lifeDealJobs(me_, players[opp]), why: square.t === 'F' ? 'fired' : 'crisis' };
-        msg += square.t === 'F' ? 'You’re fired!' : 'Mid-life crisis!';
+        msg += square.t === 'F' ? 'Fired! Time for a new career' : 'Mid-life crisis! Time for a new career';
       } else if (square.t === 'N') {
         offer = { k: 'night' };
         msg += me_.path === 'college' ? 'Night school?' : 'Trade school?';

@@ -6486,6 +6486,30 @@ html.tv .triv.tvN .tpc .tpf svg {
   color: #c2337a;
   font-weight: 600;
 }
+.life-news {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.life-news li {
+  border-left: 4px solid var(--pc);
+  padding: 2px 0 2px 9px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #2a2d3a;
+  text-align: left;
+}
+.life-news li:not(:first-child) {
+  opacity: 0.72;
+}
+/* a low phone keeps its room for the road */
+@media (max-height: 640px) {
+  .life-news li:not(:first-child) {
+    display: none;
+  }
+}
 .life-lane.far span {
   left: auto;
   right: calc(100% - (100% - 36px) * var(--at) / 100 + 10px);

@@ -134,6 +134,7 @@ function lifeRun(game, run, lifeCam) {
     else {
       run.done = true;
       if (ptr) ptr.style.transform = '';
+      lifePlatesCatchUp(cur() || game);
       lifePlaceCars(game, true);
       if (!run.ld) {
         run.ld = 1;
@@ -196,14 +197,8 @@ function lifeRun(game, run, lifeCam) {
                 : txt;
           lifePillFade();
         } else if (mover === me) {
-          pill.textContent = 'Sent';
+          pill.textContent = nameOf(other(me)) + '’s turn';
           lifePillFade();
-          setTimeout(() => {
-            if (pill.isConnected) {
-              pill.textContent = nameOf(other(me)) + '’s turn';
-              lifePillFade();
-            }
-          }, 900);
         }
       }
     }

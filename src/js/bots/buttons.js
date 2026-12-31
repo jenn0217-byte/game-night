@@ -3,7 +3,7 @@
   const bots = botEngine.B;
   bots.life = {
     lv: false,
-    think: 1300,
+    think: 900,
     allow: /^life-(spin|pick|path|ins|stockpick|look-done)$/,
     wait: game => {
       try {

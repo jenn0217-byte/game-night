@@ -30,7 +30,8 @@ function lifeApply(lifeCam) {
     ty = Math.max(cyv * 2 - LIFE_HEIGHT * s, Math.min(0, cyv - lifeCam.y * s));
   element.style.transform = `translate(${(lifeCam.map ? (V.W - LIFE_WIDTH * s) / 2 : tx).toFixed(1)}px,${(lifeCam.map ? (V.H - LIFE_HEIGHT * s) / 2 : ty).toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
-const lifeZoom = V => V.W / 300;
+/* close enough to see who sits in the car; the map button shows the whole board */
+const lifeZoom = V => V.W / 240;
 function lifeTarget(lifeCam, x, y) {
   lifeCam.tx = x;
   lifeCam.ty = y;
@@ -137,7 +138,7 @@ const LIFE_SCORED = {},
   lifeMotion = {},
   LIFE_SPIN_MS = 2400,
   LIFE_TILE_MS = 330,
-  LIFE_CARD_MS = 3400;
+  LIFE_CARD_MS = 2800;
 function lifeDealJobs(v, o) {
   const pool = (lifeDegree(v) ? LIFE_COLLEGE_JOBS.concat(LIFE_JOBS) : LIFE_JOBS).filter(
     j => !(o.career && o.career[0] === j) && !(v.career && v.career[0] === j),
