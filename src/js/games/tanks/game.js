@@ -1040,6 +1040,7 @@ turnCanvasGames.tanks = {
       this.move(state, point);
       return;
     }
+    if (point.y > Math.min(controls.sl.y - 7, controls.fire.y - 4)) return; // a tap beside a button is not an aim
     state.drag = { k: 'aim' };
     this.move(state, point);
   },
@@ -1063,6 +1064,8 @@ turnCanvasGames.tanks = {
         sy = state.H - this.landLift(state) - gy;
       let dx = p.x - sx,
         dy = sy - p.y;
+      if (dy > 0) drag.above = true;
+      else if (!drag.above) return; // a finger that starts under the tank aims once it is above it
       if (dy < 0) dy = 0;
       if (Math.hypot(dx, dy) < 2) return;
       const sa = Math.max(0, Math.min(180, (Math.atan2(dy, dx) * 180) / Math.PI));
