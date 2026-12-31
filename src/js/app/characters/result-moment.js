@@ -266,6 +266,7 @@ const wearsCrown = character => {
 /* the winner on the result card dances: the win move they picked, or our own dance when they have none */
 function winnerDance(element, looks) {
   if (!winnerDances(looks)) return;
+  const sharedWin = looks.length > 1; // a tie: both dance, the crown goes to nobody
   const SEQ = ['a', 'b', 'a', 'b', 'l2', 'l1', 'l2', 'l1', 'l0', 'l3', 'l0', 'l3'],
     N = ['a2', 'a', 'b2', 'b', 'l22', 'l2', 'l12', 'l1', 'l02', 'l0', 'l32', 'l3'],
     BT = 430;
@@ -396,7 +397,7 @@ function winnerDance(element, looks) {
           ctx.translate(canvasWidth / 2, CH_ - 8 - hop);
           ctx.scale(1 / Math.sqrt(sq), sq);
           ctx.drawImage(im, -190 * q, -faceBox.b * q, 380 * q, 400 * q);
-          const h = !wearsCrown(character) && box(im);
+          const h = !(sharedWin || wearsCrown(character)) && box(im);
           if (h) {
             const s = fig * gr * 0.0062;
             ctx.translate((h.x - 190) * q, (h.t - faceBox.b) * q + s * 2.5);
@@ -462,7 +463,7 @@ function winnerDance(element, looks) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(show.canvas, 0, 0);
         ctx.setTransform(dp, 0, 0, dp, 0, 0);
-        if (wearsCrown(character)) return;
+        if (sharedWin || wearsCrown(character)) return;
         const at = show.crown(),
           s = fig * 0.0068;
         ctx.translate(at.x, at.y + s * 2.5);
