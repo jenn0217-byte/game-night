@@ -220,7 +220,7 @@ const DNP = (() => {
     }
   }
   /* finished pictures stay on the phone for three days. Another look of the server or the cook needs another number here */
-  const PEOPLE_PICTURES = 3;
+  const PEOPLE_PICTURES = 4;
   const KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
     KU = k => {
       const match = tsAt(k),
@@ -441,7 +441,7 @@ const guestSheet = kind => {
     sheet = guestSheets[kind] = new Image();
     sheet.decoding = 'async';
     sheet.onerror = () => setTimeout(() => delete guestSheets[kind], 4000);
-    sheet.src = 'gi/diner/guests-' + kind + '.webp?v=1';
+    sheet.src = 'gi/diner/guests-' + kind + '.webp?v=2';
   }
   return sheet;
 };
