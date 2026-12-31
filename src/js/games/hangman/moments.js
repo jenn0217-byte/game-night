@@ -147,7 +147,7 @@ addStep(G.hang, 'view', (next, game) => {
     const won = game.winner !== game.setter,
       live = !!hangmanMoments.live[k] || (was != null && guesses.length > was);
 
-    hangmanMoments.end[k] = { t: performance.now(), ms: !live ? 900 : won ? 1500 : 1950, won, live, fresh: 1 };
+    hangmanMoments.end[k] = { t: performance.now(), ms: !live ? 900 : won ? 1500 : 2800, won, live, fresh: 1 };
   }
   let html = next(game);
   if (game.status === 'done') {

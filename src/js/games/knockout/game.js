@@ -198,7 +198,12 @@ function confirmedTwice(k) {
     return true;
   }
   ui.g.c2 = { k, t: now };
-  toast('No aims set. Tap Go again to stay put');
+  // the button itself asks, so no message covers the ice or the sign above it
+  const button = document.querySelector('.tkgo');
+  if (button) {
+    button.textContent = 'Stay put? Tap again';
+    setTimeout(() => button.isConnected && (button.textContent = 'Go!'), 2500);
+  }
   return false;
 }
 turnCanvasGames.knock = {

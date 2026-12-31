@@ -1390,3 +1390,16 @@ html.dark body.menu-shop > .gnw-ov {
     }
   }
 }
+/* Rock Paper Scissors on a tall phone: the two players fill the arena */
+@media (min-height: 700px) and (max-width: 500px) and (orientation: portrait) {
+  .rpsfig {
+    width: 45vw;
+  }
+  .rpsfig > :is(svg, .c3live) {
+    scale: 1.55;
+  }
+  .rpsfig > .rpshand {
+    top: -10%;
+    font-size: 4.4rem;
+  }
+}

@@ -319,7 +319,7 @@ G.wordle = {
         : '';
     const hint =
       !done && !state.done && !state.gs.length && wordDuelHintOn()
-        ? `<span class="wdhelp">Type a 5-letter word, then ENTER. Green is right, yellow is close.</span>`
+        ? `<span class="wdhelp">Green: right spot. Yellow: wrong spot.</span>`
         : '';
     const foot =
       !done && !state.done
