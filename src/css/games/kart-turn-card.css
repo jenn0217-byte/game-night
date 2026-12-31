@@ -142,6 +142,7 @@
   white-space: nowrap;
   letter-spacing: 0.02em;
 }
+/* its place is there from the start, so the button never moves when the face arrives */
 #kvturn .mp {
   width: 92px;
   height: 92px;
@@ -150,10 +151,11 @@
   border: 5px solid #de4288;
   object-fit: cover;
   box-sizing: border-box;
-  display: none;
+  opacity: 0;
+  transition: opacity 0.25s;
 }
 #kvturn .mp.on {
-  display: block;
+  opacity: 1;
 }
 #kvturn p.s {
   font-size: 15px;

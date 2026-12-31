@@ -31,7 +31,7 @@ function showTrack(element) {
 function makeCard() {
   const element = document.createElement('div');
   element.id = 'kvturn';
-  element.innerHTML = `<div class="tk"><b></b></div><img class="mp" alt=""><div class="ph"><i></i></div>
+  element.innerHTML = `<div class="tk"><b></b></div><img class="mp" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div class="ph"><i></i></div>
     <h2 class="t">Turn your phone sideways</h2><p class="t">Hold it like a steering wheel</p>
     <h2 class="l" style="display:none">Getting the karts ready</h2><p class="s">Slow internet: still loading your kart</p>
     <div class="bar"><b></b></div><button type="button">Ready</button>`;
