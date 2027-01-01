@@ -47,6 +47,12 @@
   #view .arcsc.waiting .arcadeFirst {
     --h: calc(100vh - 236px);
   }
+  #view .arcsc.waiting:has(.tfoot) .arcadeFirst {
+    --h: calc(100vh - 292px);
+  }
+  #view .arcsc.waiting .arccard.ac2:has(.tfoot) {
+    gap: 10px;
+  }
   #view .arcsc.waiting .arcsc2 {
     max-width: 460px;
     padding-top: 10px;

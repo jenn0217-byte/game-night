@@ -260,7 +260,7 @@ h2.sign-phone > .vbtag {
     --h: 18vh;
   }
 }
-.arccard:has(.rksong) .arcadeFirst {
+.arcsc:not(.waiting) .arccard:has(.rksong) .arcadeFirst {
   display: none !important;
 }
 html:root .rksong > .lbl {

@@ -9,6 +9,11 @@ function nudgeButton() {
   if (mine) return '<span class="nudge nudge-slot" aria-hidden="true"></span>';
   return `<button class="nudge" data-act="nudge" aria-label="Text ${esc(nameOf(other(me)))} it's their turn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 20 17H10l-4.5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5z" fill="currentColor"/></svg></button>`;
 }
+/* the page while the other person has not played yet: a text to them, or on to another game */
+function waitingFoot(game) {
+  if (game.bot || !nudgeButton().includes('data-act="nudge"')) return '';
+  return `<div class="tfoot"><button class="btn" data-act="nudge">Text ${esc(nameOf(other(me)))}</button><button class="btn ghost" data-act="home">Back to games</button></div>`;
+}
 function nudgeSend() {
   const g = cur();
   if (!g) return;

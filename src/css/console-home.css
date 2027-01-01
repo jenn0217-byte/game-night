@@ -804,7 +804,7 @@ html.dark body .tile-lv.tile-lv button:not(.on) {
   color: var(--hc-text) !important;
 }
 /* Play again after a game: the same pink */
-html body .btn:is([data-act='rematch'], [data-act$='-again']):not(.ghost) {
+html body .btn:is([data-act='rematch'], [data-act='nudge'], [data-act$='-again']):not(.ghost) {
   border-color: transparent !important;
   background: var(--play) !important;
   color: #fff !important;
