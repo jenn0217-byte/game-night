@@ -20,6 +20,20 @@ const arcadeStandIn = (ctx, x, y, tall, col) => {
   });
   ctx.restore();
 };
+/* the same at a large size: a soft figure of light, standing on (0, 0) */
+const softFigure = (ctx, tall) => {
+  const figure = new Path2D(
+    'M100 140c34 0 46 26 46 62 0 14-18 14-20 2v98c0 14-23 14-24 0v-52h-4v52c-1 14-24 14-24 0v-98c-2 12-20 12-20-2 0-36 12-62 46-62z',
+  );
+  figure.arc(100, 99, 46, 0, 7);
+  ctx.save();
+  ctx.globalAlpha *= 0.3;
+  ctx.scale(tall / 251, tall / 251);
+  ctx.translate(-100, -304);
+  ctx.fillStyle = '#fff';
+  ctx.fill(figure);
+  ctx.restore();
+};
 const arcadeText = (ctx, t, x, y, f, col, al) => {
   ctx.font = golfFont(f, 900);
   ctx.textAlign = al || 'center';

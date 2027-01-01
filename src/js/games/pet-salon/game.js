@@ -55,7 +55,7 @@ arcDefine('salon', {
     if (state.tool !== need) {
       if (!state.warnT || state.t - state.warnT > 1.2) {
         state.warnT = state.t;
-        arcPop(state, `${SALON_STEPS[need][2]} first`, 50, state.H * 0.2, '#fff');
+        arcPop(state, `${SALON_STEPS[need][2]} comes next`, 50, state.H * 0.2, '#fff');
       }
       return;
     }
@@ -66,6 +66,8 @@ arcDefine('salon', {
     if (pet.prog >= 1) {
       pet.prog = 0;
       pet.i++;
+      // the finger is still rubbing: time to pick the next tool before the reminder comes
+      state.warnT = state.t;
       playEffect('pop');
       if (pet.i >= pet.steps.length) {
         const tm = state.t - pet.t0,

@@ -120,12 +120,12 @@ const pickDanceFrame = (state, k, f) => {
 };
 function drawDancerPicture(ctx, state, t, h, y, al) {
   let im = null;
-  attempt(() => (im = DanceSteps.get(CH.get(me))));
+  attempt(() => (im = DanceSteps.get(CH.get(me)) || DanceSteps.early(CH.get(me))));
   if (!im) return 0;
   const b = state.res ? 0 : state.t > 0 && !state.pick ? state.t / state.b : t / 520,
     k = Math.floor(b),
     f = b - k,
-    v = im[pickDanceFrame(state, k, f)],
+    v = im[pickDanceFrame(state, k, f)] || im.g,
     z = h / (400 * 0.835),
     up = Math.abs(Math.sin(Math.PI * f)),
     low = 1 - up,
@@ -153,7 +153,9 @@ function drawDancer(ctx, state, t, h, y, al) {
     md = state.pick ? (k % 4 < 2 ? 'happy' : 'cheer') : mis ? 'shocked' : hot || k % 4 === 3 ? 'cheer' : 'happy',
     im = snowballKidPicture(me, md);
   if (!im) return;
-  const B = window.figureBox ? figureBox(im) : [0, im._h],
+  const box = window.figureBox && figureBox(im),
+    blank = !box || !box[0], // the character is still being drawn: a soft figure dances so long
+    B = box || [0, im._h],
     z = h / Math.max(1, B[1] - B[0]),
     up = Math.abs(Math.sin(Math.PI * f)),
     sd = k % 2 ? 1 : -1,
@@ -168,7 +170,8 @@ function drawDancer(ctx, state, t, h, y, al) {
   ctx.translate(50 + sw * h * 0.05, y - up * h * (hot ? 0.07 : 0.04));
   ctx.rotate(sw * 0.1);
   ctx.scale((k % 8 > 5 ? -1 : 1) * (1 + (1 - up) * 0.05), 1 - (1 - up) * 0.05);
-  ctx.drawImage(im, -100 * z, -B[1] * z, 200 * z, im._h * z);
+  if (blank) softFigure(ctx, h);
+  else ctx.drawImage(im, -100 * z, -B[1] * z, 200 * z, im._h * z);
   ctx.restore();
 }
 

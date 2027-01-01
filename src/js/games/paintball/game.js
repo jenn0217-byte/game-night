@@ -734,7 +734,7 @@ turnCanvasGames.paint = {
       play = state.play;
     turf(ctx, state, height);
     /* a hit shakes the field for a moment */
-    if (play && (play.L.hit.p1 || play.L.hit.p2)) {
+    if (play && !LESS_MOTION && (play.L.hit.p1 || play.L.hit.p2)) {
       const q = (performance.now() - play.t0) / 1000 - 1.05;
       if (q > 0 && q < 0.45) {
         const a = cellSize * 0.1 * Math.exp(-q * 9);

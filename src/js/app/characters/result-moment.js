@@ -155,6 +155,11 @@ window.DanceSteps = (() => {
       }
       return null;
     },
+    /* the first few are enough to sway to the beat while the rest are made */
+    early(ch) {
+      const o = ch && by.get(JSON.stringify(ch));
+      return o && o.im.b2 ? o.im : null;
+    },
   };
 })();
 /* the win move a player picked in the shop (Moonwalk, Spin...), drawn live from their own 3D character */

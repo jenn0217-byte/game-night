@@ -1493,7 +1493,8 @@
         camera = rushCamera(state);
       if (newLook) {
         ctx.save();
-        if (state.shk > 0) ctx.translate((Math.random() - 0.5) * state.shk * 7, (Math.random() - 0.5) * state.shk * 7);
+        if (state.shk > 0 && !LESS_MOTION)
+          ctx.translate((Math.random() - 0.5) * state.shk * 7, (Math.random() - 0.5) * state.shk * 7);
         ctx.translate(-camera.ox * camera.Z, RUSH_TOP - camera.oy * camera.Z);
         ctx.scale(camera.Z, camera.Z);
       }
