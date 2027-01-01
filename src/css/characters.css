@@ -1197,8 +1197,8 @@ html.dark .bgsq {
 .dgb {
   border: 0;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: #fff;
+  color: #2a2d3a;
   font: 800 0.85rem var(--body);
   padding: 10px 12px;
   min-height: 40px;
@@ -1211,9 +1211,15 @@ html.dark .bgsq {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(70, 14, 44, 0.32);
   border-radius: 20px;
   padding: 14px;
+}
+.dgsc .tnote {
+  color: #fff;
+  background: rgba(70, 14, 44, 0.4);
+  border-radius: 99px;
+  padding: 2px 9px;
 }
 .dgpick h3 {
   margin: 0;
@@ -1334,11 +1340,15 @@ html.dark .bgsq {
   color: #fff;
   text-align: center;
 }
+.dglast.ok,
+.dglast.no {
+  color: #fff;
+}
 .dglast.ok {
-  background: #2bb673;
+  background: #14804f;
 }
 .dglast.no {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(30, 34, 51, 0.75);
 }
 .dgwait {
   color: #fff;
