@@ -59,6 +59,9 @@
       transform: none !important;
       z-index: 40;
     }
+    & > .bar.gbar::before {
+      content: none !important;
+    }
     & > .bar .back,
     & > .bar .hq {
       position: absolute;

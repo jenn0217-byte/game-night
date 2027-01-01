@@ -653,7 +653,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 0 64px 0 14px;
+  padding: 0 14px;
   position: relative;
   z-index: 4;
 }

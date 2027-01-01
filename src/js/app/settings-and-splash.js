@@ -460,13 +460,23 @@ function showSentTick() {
   navigator.vibrate(10);
   setTimeout(() => element.remove(), 1100);
 }
+/* a mixed colour is given as color(srgb 0.1 0.4 0.9): written the usual way, as rgb(26, 102, 230) */
+const plainColors = text =>
+  text.replace(
+    /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)\)/g,
+    (_, ...parts) =>
+      `rgb(${parts
+        .slice(0, 3)
+        .map(part => Math.round(part * 255))
+        .join(', ')})`,
+  );
 function fillColorOf(el) {
   for (let k = 0; el && k < 3; k++, el = el.firstElementChild) {
     const style = getComputedStyle(el);
     if (style.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(style.backgroundColor))
       return style.backgroundColor;
     const match = /(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8})/.exec(
-      (style.backgroundImage || '').replace(/rgba\([^)]*,\s*(0|0?\.[0-4]\d*)\)/g, ''),
+      plainColors(style.backgroundImage || '').replace(/rgba\([^)]*,\s*(0|0?\.[0-4]\d*)\)/g, ''),
     );
     if (match) return match[1];
   }

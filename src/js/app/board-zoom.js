@@ -14,12 +14,15 @@ function boardZoomOf(gid) {
 function saveBoardZoom(id) {
   Saved.set('gn-bz-' + id, JSON.stringify(boardZooms[id]));
 }
-function clampBoardZoom(z, w, h) {
+/* keeps the board in its frame: an edge of the board never comes further in than the edge of the frame */
+function clampBoardZoom(z, board, frame) {
   z.s = Math.max(1, Math.min(3, z.s));
-  const mx = ((z.s - 1) * w) / 2,
-    my = ((z.s - 1) * h) / 2;
-  z.x = Math.max(-mx, Math.min(mx, z.x));
-  z.y = Math.max(-my, Math.min(my, z.y));
+  const [width, height] = [board.offsetWidth, board.offsetHeight],
+    [left, top] = [board.offsetLeft, board.offsetTop],
+    growX = ((z.s - 1) * width) / 2,
+    growY = ((z.s - 1) * height) / 2;
+  z.x = Math.max(-Math.max(0, growX - (frame.clientWidth - left - width)), Math.min(Math.max(0, growX - left), z.x));
+  z.y = Math.max(-Math.max(0, growY - (frame.clientHeight - top - height)), Math.min(Math.max(0, growY - top), z.y));
   if (z.s <= 1.001) {
     z.s = 1;
     z.x = 0;
@@ -86,11 +89,10 @@ function boardZoom(game) {
     host.appendChild(btns);
     const [bi, bo, bf] = btns.querySelectorAll('button');
     const step = f => {
-      const rect = element.getBoundingClientRect();
       z.s *= f;
       z.x *= f;
       z.y *= f;
-      clampBoardZoom(z, rect.width / Math.max(1, z.s / f), rect.height / Math.max(1, z.s / f));
+      clampBoardZoom(z, element, box);
       saveBoardZoom(game.id);
       ease();
     };
@@ -119,10 +121,6 @@ function boardZoom(game) {
   const pts = new Map();
   let state = null,
     moved = false;
-  const base = () => {
-    const rect = box.getBoundingClientRect();
-    return [rect.width, rect.height];
-  };
   box.addEventListener('pointerdown', event => {
     if (event.target.closest('.bzbtns')) return;
     if (element._bzE) {
@@ -149,7 +147,6 @@ function boardZoom(game) {
     event => {
       if (!pts.has(event.pointerId) || !state) return;
       pts.set(event.pointerId, [event.clientX, event.clientY]);
-      const [w, h] = base();
       if (pts.size >= 2 && state.d) {
         const [a, b] = [...pts.values()],
           distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -168,7 +165,7 @@ function boardZoom(game) {
           event.preventDefault();
         }
       } else return;
-      clampBoardZoom(z, w, h);
+      clampBoardZoom(z, element, box);
       apply();
     },
     { passive: false },
@@ -197,7 +194,7 @@ function boardZoom(game) {
         )
           continue;
         lookAt(pawn);
-        clampBoardZoom(z, frame.width, frame.height);
+        clampBoardZoom(z, element, box);
         ease();
         break;
       }
@@ -241,7 +238,7 @@ function boardZoom(game) {
       z.x = -(event.clientX - rect.left - rect.width / 2);
       z.y = -(event.clientY - rect.top - rect.height / 2);
     }
-    clampBoardZoom(z, rect.width, rect.height);
+    clampBoardZoom(z, element, box);
     saveBoardZoom(game.id);
     ease();
   });

@@ -128,3 +128,15 @@ html body .kart-set ~ .btn {
     height: 106px;
   }
 }
+/* On a tablet the board games use the whole width */
+@media (min-width: 600px) and (min-height: 700px) {
+  body.ingame .wrap:has(.gp-cdl, .gp-sl, .gp-who, .gp-clue, .rhscene, #sea-main, .sb-set, .jenga-turn) {
+    max-width: 900px;
+  }
+}
+/* Held sideways while you pick who you are: the page says what to do, the turn sign would stand half behind it */
+@media (orientation: landscape) and (max-height: 520px) {
+  body:has(.gp-sheet:is(.cdl-pick, .kqsh)) .gp .gp-pill {
+    visibility: hidden;
+  }
+}
