@@ -34,3 +34,19 @@ test('the boards of the classic games fill a tablet', { concurrency: 3 }, async 
     await app.close();
   }
 });
+
+test('Don’t Break the Ice: the count of blocks stands above an iPhone’s home line', async () => {
+  const app = await start();
+  try {
+    const page = await app.open({ viewport: { width: 390, height: 797 } });
+    const tools = await page.context().newCDPSession(page);
+    await tools.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right: 0, bottom: 34, left: 0 } });
+    await page.evaluate(() => window.BotGames.start('ice', 'easy'));
+    await page.waitForSelector('#view .ichip.n');
+    await page.waitForTimeout(800);
+    const low = await page.evaluate(() => document.querySelector('#view .ichip.n').getBoundingClientRect().bottom);
+    assert.ok(low <= 797 - 34, `the count ends at ${Math.round(low)}`);
+  } finally {
+    await app.close();
+  }
+});

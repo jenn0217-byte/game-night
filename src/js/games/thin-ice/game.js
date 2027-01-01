@@ -1008,7 +1008,9 @@ function iceMount(game) {
   const wrap = host.closest('.wrap'),
     height = host.getBoundingClientRect().height,
     bot = wrap ? wrap.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight;
-  const fullHeight = Math.max(260, Math.floor(height + (innerHeight - bot) - 1));
+  // an iPhone's home line keeps its own strip at the bottom: the count of blocks stands above it
+  const strip = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
+  const fullHeight = Math.max(260, Math.floor(height + (innerHeight - strip - bot) - 1));
   host.style.height = fullHeight + 'px';
   const width = host.clientWidth;
   if (!view.el) {

@@ -457,3 +457,41 @@ html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc
     zoom: 1.3;
   }
 }
+/* An iPhone keeps a strip for its home line under the page: it has the color the table ends with */
+html.ingame:has(#view > :is(.chalk, .dots-sc, .c4scene, .mxsc, .mmsc, .bgsc, .grsc, .fsc, .icest)) {
+  --strip: #e9bf82;
+  background: linear-gradient(var(--strip), var(--strip)) bottom / 100% calc(env(safe-area-inset-bottom, 0px) + 1px)
+    no-repeat var(--gtint, #fff);
+}
+html.ingame:has(#view > .chalk) {
+  --strip: #d3eaf9;
+}
+html.ingame:has(#view > .utsc) {
+  --strip: #d3f5e7;
+}
+html.ingame:has(#view > .c4scene) {
+  --strip: #ffc68c;
+}
+html.ingame:has(#view > .mxsc) {
+  --strip: #7fd6ee;
+}
+html.ingame:has(#view > .mmsc) {
+  --strip: #704dc1;
+}
+html.ingame:has(#view > .bgsc) {
+  --strip: #132f86;
+}
+html.ingame:has(#view > :is(.grsc, .fsc)) {
+  --strip: #0b4726;
+}
+html.ingame:has(#view > .icest) {
+  --strip: #d5e4f4;
+}
+html.ingame:has(#view > .icebar) {
+  --strip: #8cc0ef;
+}
+@media (orientation: portrait) {
+  html:not(#z1):not(#z2) .c4scene::before {
+    translate: 0 calc(0px - env(safe-area-inset-bottom, 0px));
+  }
+}

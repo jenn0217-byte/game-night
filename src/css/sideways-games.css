@@ -1282,3 +1282,14 @@
     display: none;
   }
 }
+/* Tic Tac Toe, Super Tic Tac Toe, Dots and Boxes: the whole pink frame with its thick lower edge is in sight */
+@media (orientation: landscape) and (max-height: 560px) {
+  #view > .chalk .tbw {
+    scale: 0.99;
+    translate: 0 -6px;
+  }
+  #view > .dots-sc .dstage .dots {
+    scale: 0.97;
+    translate: 0 -3px;
+  }
+}
