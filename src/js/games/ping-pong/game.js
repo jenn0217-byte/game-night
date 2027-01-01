@@ -113,7 +113,8 @@ function pongMount(game) {
       onMove(event);
     });
     element.addEventListener('pointermove', event => {
-      if (event.buttons || event.pointerType === 'touch') onMove(event);
+      // a mouse moves the paddle without holding its button
+      if (event.buttons || event.pointerType !== 'pen') onMove(event);
     });
   }
   if (!pingPongState.loop) {

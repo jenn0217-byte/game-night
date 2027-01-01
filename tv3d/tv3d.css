@@ -970,6 +970,53 @@ html.foc .hgtv .hgsky {
   width: 470px;
   height: 560px;
 }
+/* two phones, one match: what this phone waits for */
+#livewait {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(#fff1f7, #ffd9ea);
+  color: #2b2230;
+  text-align: center;
+}
+#livewait b {
+  display: block;
+  font-size: 26px;
+  line-height: 1.2;
+}
+#livewait p {
+  max-width: 300px;
+  margin: 8px auto 18px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+#livewait i {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+#livewait u {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e8499a;
+  animation: livewait 1.1s ease-in-out infinite;
+}
+#livewait u:nth-child(2) {
+  animation-delay: 0.15s;
+}
+#livewait u:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes livewait {
+  50% {
+    transform: translateY(-9px);
+  }
+}
 html.foc .hgtv .hgmain {
   left: 540px;
   right: auto;

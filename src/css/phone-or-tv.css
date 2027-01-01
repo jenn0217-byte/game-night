@@ -35,6 +35,20 @@
 .bothtv {
   margin-top: 4px;
 }
+/* Boxing live: the other way to play, under the large button */
+html:root body .arcsc .box-apart {
+  display: block;
+  margin: 2px auto 0;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: #8a1c55;
+  font: 700 14px/1.3 Fredoka, sans-serif;
+  text-decoration: underline;
+}
+html.dark:root body .arcsc .box-apart {
+  color: #ffc2de;
+}
 /* a game for the big screen only: what it needs, and three games for right now */
 .tv-first .bsin {
   max-height: 100%;

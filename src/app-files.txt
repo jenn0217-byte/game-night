@@ -10,6 +10,7 @@ app/storage
 app/unsent
 app/live-score
 app/live-link
+app/live-match
 app/shared-clock
 app/characters/colors-and-timing
 CH = (

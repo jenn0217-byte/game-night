@@ -10,7 +10,11 @@
       }
     })();
   const KEY = Q.get('g') || 'tvbowl',
-    G = (window.TV3D_SRV || {})[KEY],
+    RULES = (window.TV3D_SRV || {})[KEY],
+    /* two phones, one match (app/live-match.js): 'host' runs the rules, 'guest' gets the match from the host's phone */
+    LIVE = PAR && PAR.LiveMatch ? Q.get('live') || '' : '',
+    GUEST = LIVE === 'guest',
+    G = GUEST ? { pub: state => state, input() {} } : RULES,
     V = () => (window.GameViews || {})[KEY];
   const ME = /^p[1-8]$/.test(Q.get('me') || '') ? Q.get('me') : 'p1';
   const SOLO =
@@ -449,9 +453,14 @@
       gy: 0,
     },
   };
-  const SEATS = [ME].concat(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME).slice(0, BOT_COUNT));
+  const THEM = ME === 'p1' ? 'p2' : 'p1';
+  const SEATS = [ME].concat(
+    LIVE ? [THEM] : ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME).slice(0, BOT_COUNT),
+  );
   const names = {};
-  SEATS.forEach((s, i) => (names[s] = i ? BOT_NAMES[i - 1] : Q.get('name') || 'You'));
+  SEATS.forEach(
+    (s, i) => (names[s] = i ? (LIVE ? Q.get('them') || 'Friend' : BOT_NAMES[i - 1]) : Q.get('name') || 'You'),
+  );
   const KEPT0 = Q.get('keep') === '1' && window.LaviKeep.last(KEY); /* a refresh in the middle of a game */
   let LV = KEPT0
     ? KEPT0.lv
@@ -464,6 +473,8 @@
       window.chars = {};
       const v = C.get(Q.get('look') || ME);
       if (v) window.chars[ME] = JSON.parse(JSON.stringify(v));
+      const friend = LIVE && C.get(THEM);
+      if (friend) window.chars[THEM] = JSON.parse(JSON.stringify(friend));
     }
   } catch (error) {
     report(error);
@@ -539,13 +550,17 @@
     real: s => s,
     lab: s => s,
     bank: n => (window.TV3D_BANK || {})[n] || [],
-    isOn: s => s === ME || (SEATS.includes(s) && !!((window.TV3D_BOTS || {})[KEY] || {}).wait),
-    /* party games wait for a bot like a person */ isBot: s => s !== ME,
+    isOn: s =>
+      s === ME ||
+      (LIVE && line?.here()) || // gone for a while: the rules box for them
+      (SEATS.includes(s) && !!((window.TV3D_BOTS || {})[KEY] || {}).wait),
+    /* party games wait for a bot like a person */ isBot: s => s !== ME && !LIVE,
     cu: () => 1,
     get level() {
       return LV;
     },
     onePhone: true,
+    lag: LIVE ? 120 : 0, // a punch takes this long to be seen on the other phone
     len: 'quick',
     tmul: 1,
     pick3: q => q,
@@ -618,7 +633,7 @@
     },
   };
   const seatObject = () =>
-    Object.fromEntries(SEATS.map(s => [s, { on: true, name: names[s], col: cols[s], bot: s !== ME }]));
+    Object.fromEntries(SEATS.map(s => [s, { on: true, name: names[s], col: cols[s], bot: s !== ME && !LIVE }]));
   const base = () => ({
     t: 'state',
     key: KEY,
@@ -798,6 +813,7 @@
     if (!st || !m) return;
     const x = Object.assign({}, m);
     delete x.t;
+    if (GUEST) return m.t === 'g' && line?.do(x);
     const who = SCREEN_ACTIONS.has(x.a) ? null : ME;
     const was = m.t === 'g' && inSetup();
     try {
@@ -860,7 +876,7 @@
       console.error(e);
     }
   });
-  if (botFunction)
+  if (botFunction && !LIVE)
     setInterval(() => {
       if (st && !st.over) keep.do('bots');
     }, 400);
@@ -894,6 +910,7 @@
   /* something happened in the game */
   function push() {
     window.quiet?.stir();
+    if (LIVE === 'host' && line && st?.f) line.tell({ now: Date.now(), pub: phoneState().pub });
     refresh();
   }
   function refresh() {
@@ -1186,7 +1203,8 @@
     const rows = document.createElement('ul');
     rows.className = ['tvdarts', 'tvsnow'].includes(KEY) ? 'howrows long' : 'howrows';
     rows.innerHTML = HOW.map(
-      ([sign, text]) => `<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[sign]}</svg></i><span>${text}</span></li>`,
+      ([sign, text]) =>
+        `<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[sign]}</svg></i><span>${text}</span></li>`,
     ).join('');
     for (const p of said) p.classList.add('said');
     said[said.length - 1].after(rows);
@@ -1548,20 +1566,20 @@
     }, 2500);
   }
   /* a sent Boxing game: your punches, knockdowns and a win against the computer make your score */
-  const duelBox = () => {
+  const duelBox = (who = ME) => {
     const f = KEY === 'tvbox' && Q.get('duel') && st && st.f;
     if (!f) return null;
-    const o = f.a === ME ? f.b : f.a,
-      l = f.landed[ME] || 0,
+    const o = f.a === who ? f.b : f.a,
+      l = f.landed[who] || 0,
       k = f.kd[o] || 0,
-      w = !!over && over.winner === ME;
+      w = !!over && over.winner === who;
     return {
       n: l + 50 * k + (w ? 100 : 0),
       t: `${l} punch${l === 1 ? '' : 'es'}, ${k} knockdown${k === 1 ? '' : 's'}${w ? ' and the win' : ''}`,
     };
   };
   function showOver(s) {
-    if (Q.get('duel')) {
+    if (Q.get('duel') && !LIVE) {
       const dB = duelBox(),
         sc = dB
           ? dB.n
@@ -1606,7 +1624,7 @@
             )
             .join('')}</div>`
         : '';
-    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You won!' : tie ? "It's a tie!" : kid || w === 'cpu' ? 'The computer won!' : wseat ? L.esc(names[wseat] || '') + ' won!' : 'Good game'}</h1><p>${L.esc(L.past(over.summary).replace(/\bYou (score|lead)s\b/, 'You $1'))}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${hasQuickSetup && canQuickStart ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv"><svg data-wk28tv viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
+    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You won!' : tie ? "It's a tie!" : kid || w === 'cpu' ? 'The computer won!' : wseat ? L.esc(names[wseat] || '') + ' won!' : 'Good game'}</h1><p>${L.esc(L.past(over.summary).replace(/\bYou (score|lead)s\b/, 'You $1'))}</p>${rows}${LIVE ? '<button class="btn pink big" data-t3="quit">Done</button></div>' : `<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${hasQuickSetup && canQuickStart ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv"><svg data-wk28tv viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`}`;
     if (phoneFrame.drawnHtml === h) return;
     paintIf(phoneFrame, h);
     const box = phoneFrame.querySelector('.tvfig');
@@ -1668,6 +1686,8 @@
           }
         })(),
         duel: Q.get('duel') || null,
+        live: LIVE,
+        scores: LIVE && { [ME]: duelBox(ME)?.n || 0, [THEM]: duelBox(THEM)?.n || 0 },
         ms: keep.played(),
       };
     try {
@@ -1815,6 +1835,99 @@
     if (mode === 'set') stopQuickStart();
     else startQuickStart(mode === 'again');
   }
+  /* live with the other phone: a page that says what we are waiting for, until both are ready */
+  let line = null;
+  const Match = {
+    ready: false, // this phone has its picture
+    theirs: false, // so has the other one
+    began: false,
+    say(title, text) {
+      let page = document.getElementById('livewait');
+      if (!title) return page?.remove();
+      if (!page) {
+        page = document.createElement('div');
+        page.id = 'livewait';
+        page.setAttribute('role', 'status');
+        page.innerHTML =
+          '<div><b></b><p></p><i><u></u><u></u><u></u></i><button type="button" class="tvchip" data-t3="quit">Leave</button></div>';
+        document.body.appendChild(page);
+      }
+      page.querySelector('b').textContent = title;
+      page.querySelector('p').textContent = text;
+    },
+    look() {
+      const friend = names[THEM];
+      if (over) return this.say();
+      if (!line.here()) {
+        this.theirs = false;
+        if (!this.began && !this.stopped)
+          return this.say(`Waiting for ${friend}`, `${friend} opens Boxing and taps “Box live” too.`);
+        if (LIVE === 'host' && !line.left()) return; // the rules box for them until they are back
+        return this.say(
+          line.left() ? `${friend} left the ring` : `Looking for ${friend}`,
+          'The fight goes on when they are back.',
+        );
+      }
+      if (!this.ready || !this.theirs) return this.say(`${friend} is here!`, 'Getting the ring ready…');
+      this.say();
+      if (LIVE === 'host' && !this.began) this.begin();
+    },
+    begin() {
+      this.began = true;
+      if (this.stopped) start(); // they left and came back: a new fight
+      this.stopped = false;
+      keep.do('tap', [ME, { a: 'rounds', v: 3 }]);
+      keep.do('tap', [ME, { a: 'go' }]);
+      push();
+    },
+    heard(message) {
+      if (message.a === 'ready') {
+        this.theirs = true;
+        return this.look();
+      }
+      if (LIVE === 'host') {
+        if (this.began && !over) keep.do('tap', [THEM, message]);
+        return push();
+      }
+      if (!message.pub) return;
+      this.theirs = this.began = true;
+      // the other phone's clock, as the quickest message so far tells it
+      const ahead = message.now - Date.now();
+      if (this.gid !== message.pub.gid || ahead > L.off || L.off - ahead > 1500) L.off = ahead;
+      if (this.gid !== message.pub.gid) {
+        this.gid = message.pub.gid;
+        over = null;
+      }
+      st = message.pub;
+      if (st.over && !over) {
+        over = { ...st.over, at: Date.now() };
+        sendResult();
+      }
+      this.look();
+      push();
+    },
+    open() {
+      line = PAR.LiveMatch.open(Q.get('duel'), {
+        heard: message => this.heard(message),
+        changed: () => {
+          if (line && this.ready && line.here()) line.do({ a: 'ready' });
+          if (line?.left() && LIVE === 'host' && this.began && !over) {
+            this.began = false;
+            this.stopped = true;
+            keep.end();
+            line.tell(null);
+          }
+          if (line) this.look();
+        },
+      });
+      this.look();
+      window.FirstPicture.whenReady(600, 9000, () => {
+        this.ready = true;
+        if (line.here()) line.do({ a: 'ready' });
+        this.look();
+      });
+    },
+  };
   window.tvGame.start = start;
   window.tvGame.finishNow = w => {
     try {
@@ -1834,7 +1947,13 @@
     if (window.tvGame.kept) {
       render();
       window.WaitingRoom && window.WaitingRoom.welcome();
+    } else if (GUEST) {
+      /* the ring, empty, until the host's phone sends the match */
+      st = RULES.pub(RULES.create(ctx, {}));
+      st.gid = 'waiting';
+      push();
     } else start();
+    if (LIVE) Match.open();
     window.FirstPicture.shown();
   });
   /* a phone held sideways loses this much at the left and right to its camera. The page around the game knows it for sure */
@@ -1853,7 +1972,9 @@
       'position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
     page.body.append(probe);
     const style = getComputedStyle(probe);
-    cameraSide.px = Math.round(Math.max(parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0) * 0.85);
+    cameraSide.px = Math.round(
+      Math.max(parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0) * 0.85,
+    );
     cameraSide.size = size;
     cameraSide.at = now;
     probe.remove();
@@ -1883,7 +2004,8 @@
       nearPad = Math.round(h * (onePad || (resting ? 0.22 : C.pad || 0.34))),
       nearOk = C.focus && !land && !(C.wide && w / C.focus[2] > ((h - nearPad) / C.focus[3]) * 1.15),
       near = nearOk && !['setup', 'over'].includes(document.body.dataset.ph),
-      boardOnly = land && C.boardOnly && !['setup', 'over'].includes(document.body.dataset.ph) && (C.focus || C.boardOnly);
+      boardOnly =
+        land && C.boardOnly && !['setup', 'over'].includes(document.body.dataset.ph) && (C.focus || C.boardOnly);
     let sc,
       W,
       H,
@@ -2327,6 +2449,23 @@
             'Three laps.',
           ],
         }[KEY];
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const WITH_KEYS = {
+        tvbox: {
+          1: 'Jab with F (left) or J (right).',
+          2: 'D and K are uppercuts, S and L are hooks.',
+          3: 'Hold space to guard. Dodge with ←, ↓ and →.',
+        },
+        retrobowl: {
+          2: 'Drag back on the left and let go to throw, or press A to run.',
+          4: 'On defense, guess run or pass with X or Y, then steer with the arrow keys. A jumps for passes.',
+          5: 'To kick, press A to stop the power in the green, then A again when the line looks right.',
+        },
+        retrosoccer: { 3: 'On defense, run with the arrow keys. A slides at the ball, but never from behind.' },
+        tvhockey: { 1: 'Move the mouse to move your mallet.' },
+      };
+      if (HOW && WITH_KEYS[KEY]) Object.assign(HOW, WITH_KEYS[KEY]);
+    }
     if (KEY === 'sled' && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       HOW[1] = 'Turn with ← and →. Keep holding to drift.';
       HOW[2] = 'Drive through a present to get an item, then press space to use it.';
@@ -2381,7 +2520,7 @@
       report(error);
     } // the TV game draws its names and scores at the top of its picture, out of reach of a page check: sit at the picture's bottom corner
     setInterval(() => {
-      let o = !!document.querySelector('.tvover,#t3xs');
+      let o = !!document.querySelector('.tvover,#t3xs,#livewait');
       try {
         const g = window.parent !== window && window.parent.document.getElementById('gnx');
         if (g && !g.hidden) o = true;

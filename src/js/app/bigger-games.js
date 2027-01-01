@@ -514,7 +514,7 @@ document.addEventListener(
   const lv = () => {
     return Saved.get(TILE_LEVEL_KEY) || 'normal';
   };
-  function page(id, pk, { keep, wait, duel } = {}) {
+  function page(id, pk, { keep, wait, duel, live } = {}) {
     const title = (G[pk] || {}).title || pk,
       overlay = gameOverlay(id, title, 'Getting the game ready…');
     overlay.filled = fillGameOverlay(overlay, {
@@ -524,11 +524,13 @@ document.addEventListener(
       settings: () => ({
         g: bigGameOf[pk],
         lv: duel ? 'normal' : lv(),
-        me: 'p1',
+        me: live ? me : 'p1',
         keep: keep && '1',
         wait: wait && '1',
-        solo: duel && '1',
+        solo: duel && !live && '1',
         duel,
+        live: live && (me === 'p1' ? 'host' : 'guest'),
+        them: live && nameOf(other(me)),
         look: me || 'p1',
         name: nameOf(me) || 'You',
       }),
@@ -539,10 +541,22 @@ document.addEventListener(
   function prepare(pk, sheetIsOpen) {
     if (bigGameOf[pk]) EarlyGame.prepare(pk, { sheetIsOpen, page: (id, asked) => page(id, pk, asked) });
   }
+  /* a game with the other player is on the screen: its 3D page loads behind it, so Play starts at once */
+  const earlyKey = (pk, { duel, live }) => [pk, duel, live ? 'live' : ''].join(':');
+  function prepareDuel(pk, asked, stillOpen) {
+    EarlyGame.prepare(earlyKey(pk, asked), {
+      sheetIsOpen: stillOpen,
+      page: (id, opt) => page(id, pk, { ...opt, ...asked }),
+    });
+  }
   async function open(pk, opt = {}) {
     if (!bigGameOf[pk] || document.getElementById('tv3d')) return;
     try {
-      const ready = opt.duel || opt.keep ? EarlyGame.drop() : EarlyGame.take(pk, 'tv3d', { level: lv() });
+      const ready = opt.duel
+        ? EarlyGame.take(earlyKey(pk, opt), 'tv3d')
+        : opt.keep
+          ? EarlyGame.drop()
+          : EarlyGame.take(pk, 'tv3d', { level: lv() });
       attempt(() => closeModal());
       if (!ready) await page('tv3d', pk, opt).filled;
       cur = {
@@ -561,6 +575,7 @@ document.addEventListener(
   }
   function close() {
     const element = document.getElementById('tv3d');
+    LiveMatch.close();
     if (element) element.remove();
     cur = null;
     attempt(() => render());
@@ -676,7 +691,7 @@ document.addEventListener(
     if (a < 0 || lastIndex < a) return h;
     return h.slice(0, a) + tv + h.slice(lastIndex);
   });
-  window.OnePhoneGames = { open, close, prepare, K: bigGameOf };
+  window.OnePhoneGames = { open, close, prepare, prepareDuel, K: bigGameOf };
 })();
 
 /* "Send it" plays the new 3D sports games: each plays alone on their own phone, higher score wins */
@@ -689,6 +704,7 @@ document.addEventListener(
   async function done(id, d) {
     const game = (games || []).find(game => game.id === id);
     if (!game || game.status !== 'active') return;
+    if (d.live) return liveDone(game, d);
     const sc = Math.max(0, Math.round(+d.score || 0)),
       opponent = other(me),
       result = game.res || {};
@@ -706,7 +722,41 @@ document.addEventListener(
     }
     attempt(() => render());
   }
+  /* a live match: player 1's phone ran it and writes it down, the other one only if that did not happen */
+  async function liveDone(game, d) {
+    playSound(d.win ? 'win' : 'lose');
+    if (me !== 'p1') await new Promise(wait => setTimeout(wait, 5000));
+    if ((games || []).find(one => one.id === game.id)?.status !== 'active') return;
+    const at = now(),
+      winner = d.tie ? 'tie' : d.win ? me : other(me),
+      score = player => ({ score: Math.max(0, Math.round(+d.scores[player] || 0)), at });
+    try {
+      await store.update(game.id, { status: 'done', winner, live: 1, res: { p1: score('p1'), p2: score('p2') } });
+    } catch (error) {
+      console.warn('live match', error && error.message);
+    }
+    attempt(() => render());
+  }
   window.TileDuel = { done };
+  /* Boxing with nobody's score yet can be fought live, each on their own phone */
+  const canBoxLive = game =>
+    game.type === 'boxing' && game.status === 'active' && !game.bot && !Object.keys(game.res || {}).length;
+  const isInRing = (game, player) => now() - (game.ring?.[player] || 0) < 120000;
+  const boxLive = game => {
+    if (!store.db) return toast('Boxing live needs you both online');
+    playSound('start');
+    store.update(game.id, { ring: { [me]: now() } }).catch(() => {});
+    OnePhoneGames.open(game.type, { duel: game.id, live: true });
+  };
+  /* in another part of the app: the other one stands in the ring */
+  const told = new Set();
+  setInterval(() => {
+    if (!me || document.querySelector('#tv3d')) return;
+    const game = (games || []).find(one => canBoxLive(one) && isInRing(one, other(me)));
+    if (!game || told.has(game.ring[other(me)]) || (route.screen === 'game' && route.id === game.id)) return;
+    told.add(game.ring[other(me)]);
+    toast(`${nameOf(other(me))} is in the ring! Open Boxing to fight.`);
+  }, 2000);
   const play = game => {
     if (!game || game.status !== 'active' || (game.res && game.res[me])) return false;
     playSound('start');
@@ -723,6 +773,11 @@ document.addEventListener(
       let game = null;
       attempt(() => (game = cur()));
       if (!game) return;
+      if (act === 'box-live' && canBoxLive(game)) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        return boxLive(game);
+      }
       if (
         (act === 'tile-duel-play' && game.t3) ||
         (SCORE_GAMES.includes(game.type) && act === game.type + '-play' && K[game.type])
@@ -735,6 +790,23 @@ document.addEventListener(
     },
     true,
   );
+  /* its page is open and it is this phone's go: the 3D game loads behind it, so it starts at once */
+  const canStart = game => !!game && game.status === 'active' && !game.bot && !(game.res && game.res[me]);
+  function loadEarly(game) {
+    if (!canStart(game)) return;
+    const live = canBoxLive(game),
+      stillOpen = () => {
+        const open = cur();
+        return canStart(open) && open.id === game.id && canBoxLive(open) === live && !ARS?.on;
+      };
+    setTimeout(() => stillOpen() && OnePhoneGames.prepareDuel(game.type, { duel: game.id, live }, stillOpen), 350);
+  }
+  for (const k of SCORE_GAMES)
+    if (G[k] && K[k])
+      addStep(G[k], 'after', (next, ...args) => {
+        loadEarly(args[0]);
+        return next(...args);
+      });
   /* Bowling, Cornhole, Archery: new games are score duels with the 3D game */
   const best = (r, p) => (r[p] ? `<b>${Number(r[p].score).toLocaleString()}</b>` : '<i>not yet</i>');
   const D = {
@@ -748,7 +820,11 @@ document.addEventListener(
           ? `${nameOf(opponent)} scored ${result[opponent].score}. Your go!`
           : result[me]
             ? `You scored ${result[me].score}. Waiting for ${nameOf(opponent)}`
-            : 'Same game for both. Higher score wins';
+            : canBoxLive(game)
+              ? isInRing(game, opponent)
+                ? `${nameOf(opponent)} is in the ring!`
+                : 'Box each other live'
+              : 'Same game for both. Higher score wins';
     },
     resLine: game => {
       const result = game.res || {},
@@ -760,7 +836,8 @@ document.addEventListener(
       const type = game.type,
         result = game.res || {},
         opponent = other(me),
-        act = game.status === 'active';
+        act = game.status === 'active',
+        live = canBoxLive(game);
       let msg;
       if (game.status === 'done')
         msg =
@@ -768,14 +845,17 @@ document.addEventListener(
       else if (result[me]) msg = `Waiting for ${esc(nameOf(opponent))} to play`;
       else if (result[opponent])
         msg = `${esc(nameOf(opponent))} scored ${Number(result[opponent].score).toLocaleString()}. Beat it!`;
+      else if (live)
+        msg = isInRing(game, opponent) ? `${esc(nameOf(opponent))} is in the ring!` : 'You two, in one ring.';
       else msg = 'Same game for both of you. Higher score wins.';
-      return `${head(T(type))}<div class="tsc arcsc${game.status === 'active' && result[me] ? ' waiting' : ''}" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', !result[me] && act, '')}<div class="tmid"><span class="tcap${!result[me] && act ? ' go' : ''}">${game.status === 'done' ? 'Final' : result[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${ticTacToePlayerBadge(opponent, nameHtml(opponent), '', !result[opponent] && act, '')}</div>
-    ${game.status === 'done' ? resultPanel(game, { title: T(type) }, result, opponent, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(type, T(type)) : `<h3>${esc(T(type))}</h3>`}<p class="acblurb">${type === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.arcadeHowTo && arcadeHowTo(type)) || ''}`}
+      return `${head(T(type))}<div class="tsc arcsc${game.status === 'active' && result[me] ? ' waiting' : ''}" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', !result[me] && act, '')}<div class="tmid"><span class="tcap${!result[me] && act ? ' go' : ''}">${game.status === 'done' ? 'Final' : live ? 'Live' : result[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${ticTacToePlayerBadge(opponent, nameHtml(opponent), '', !result[opponent] && act, '')}</div>
+    ${game.status === 'done' ? resultPanel(game, { title: T(type) }, result, opponent, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(type, T(type)) : `<h3>${esc(T(type))}</h3>`}<p class="acblurb">${live ? 'Box each other at the same moment, each on your own phone.' : type === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.arcadeHowTo && arcadeHowTo(type)) || ''}`}
     <div class="arcsc2"><div class="${game.winner === me ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(result, me)}</div><div class="${game.winner === opponent ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(opponent) : ''}<span>${esc(nameOf(opponent))}</span>${best(result, opponent)}</div></div>
-    ${act && !result[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : waitingFoot(game)}</div></div>`;
+    ${live ? `<button class="btn arcplay" data-act="box-live">Box ${esc(nameOf(opponent))} live</button><button class="link box-apart" data-act="tile-duel-play">Not at the same time? Each box the computer</button>` : act && !result[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : waitingFoot(game)}</div></div>`;
     },
     after(game) {
       attempt(() => showRematchToast(game));
+      loadEarly(game);
       const element = document.querySelector('#view .tsc.arcsc');
       if (element) {
         const viewport = window.visualViewport,
