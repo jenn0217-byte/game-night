@@ -1101,11 +1101,11 @@
     blurb: 'Top-down paintball. Splat them before they splat you.',
     c1: '#3DBE6B',
     c2: '#1E7A47',
-    how: 'Two thumbs: left side of the screen runs, right side shoots. Drag your right thumb to aim and keep it down to keep firing. Tap SHOOT to fire at the nearest player, or tap a spot to shoot there. Hide behind the bunkers, and grab what captains drop. 75 seconds, 3 lives.',
+    how: 'Two thumbs: left side of the screen runs, right side shoots. Drag your right thumb to aim and keep it down to keep firing. Tap Shoot to fire at the nearest player, or tap a spot to shoot there. Hide behind the bunkers, and grab what captains drop. 75 seconds, 3 lives.',
     rules: [
       'Most points wins',
       'Left thumb (left half of the screen): drag to run.',
-      'Right thumb (right half): drag to aim, hold to keep firing. Hold still to fire at the nearest player you can see. Tap SHOOT for one shot at the nearest player, or tap a spot to shoot there. You shoot faster standing still.',
+      'Right thumb (right half): drag to aim, hold to keep firing. Hold still to fire at the nearest player you can see. Tap Shoot for one shot at the nearest player, or tap a spot to shoot there. You shoot faster standing still.',
       'Bunkers block paint. Their captain takes two hits and is worth more.',
       'Knock out a captain (gold ring) and a power-up drops: triple shot, shield or an extra heart.',
       'Three hits on you and the round is over.',

@@ -216,8 +216,8 @@
     setInterval(() => {
       let s = '';
       attempt(() => {
-        const route = cupPong().route;
-        s = route.screen + '/' + route.id + '/' + cupPong().me;
+        const { route, me } = cupPong();
+        if (route) s = route.screen + '/' + route.id + '/' + me; // Arcade Party's frame has no pages of its own
       });
       if (s !== scr) {
         scr = s;

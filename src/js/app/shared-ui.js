@@ -380,7 +380,11 @@ function miniBoard(game) {
   return '';
 }
 /* an arcade game carries its own rules, the others are in the list above */
-const rulesOf = k => (ARC[k] && ARC[k].rules) || RULES[k];
+const rulesOf = k => {
+  const rules = (ARC[k] && ARC[k].rules) || RULES[k],
+    keys = window.arcadeKeys?.[k];
+  return rules && keys ? [rules[0], `Keyboard: ${keys}.`, ...rules.slice(1)] : rules;
+};
 function rulesHtml(k) {
   const rules = rulesOf(k);
   if (!rules) return '';

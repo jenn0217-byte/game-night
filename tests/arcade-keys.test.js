@@ -218,3 +218,27 @@ for (const key of ['chimney', 'snowman'])
     assert.ok((await page.evaluate(() => window.sent)).includes('drop'));
     assert.deepEqual(page.problems, []);
   });
+
+test('pinball: the arrow up bumps the table, and the rules name the keys', async () => {
+  const page = await app.open({ mouse: true });
+  await page.evaluate(() => window.BotGames.start('pinball', 'med'));
+  await page.locator('#view .arcplay').waitFor();
+  await page.locator('.hq').first().click();
+  assert.match(await page.locator('.rules').innerText(), /Keyboard: hold space/);
+  await page.locator('.rules [data-act=close]').click();
+  await page.locator('.rules').waitFor({ state: 'detached' });
+  await page.evaluate(() => document.activeElement.blur());
+  await page.locator('body').press('Enter');
+  const run = () =>
+    page.evaluate(() => {
+      const now = window.arcadeState && window.arcadeState();
+      return now && now.S && now.hasPictures ? { waits: now.S.wait, bumped: now.S.nudgeT > 0 } : null;
+    });
+  await until(run, 'the run', 30000);
+  await until(async () => {
+    if ((await run()).waits) await page.keyboard.press('Space', { delay: 500 });
+    await page.keyboard.press('ArrowUp');
+    return (await run()).bumped;
+  }, 'the bump');
+  assert.deepEqual(page.problems, []);
+});

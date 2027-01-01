@@ -1053,6 +1053,9 @@
           y = q.y + Math.sin(a * 7) * 2.2 - a * 6;
         fish(ctx, x, y, radius * 2.3, q.s, Math.sin(a * 14) * 0.12);
       }
+      // until the first bubble flies: how to shoot
+      if (state.shots === BUB.SHOTS && !state.ball && !state.aim)
+        scorePill(ctx, handWords('Drag to aim, let go to shoot', '← → aim · space shoots'), height * 0.66);
       pill82(ctx, 33, height - 8, 17, 6);
       for (let i = 0; i < state.fn; i++)
         fish(ctx, 33 + (i - (state.fn - 1) / 2) * 4.9, height - 8, 5, 1, 0, i < state.fr ? 1 : 0.22);

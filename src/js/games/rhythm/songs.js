@@ -321,6 +321,16 @@
         ctx.globalAlpha = 1;
       }
     }
+    // until the first press: what the five colors are for
+    if (!state.press)
+      arcadeText(
+        ctx,
+        handWords('Tap a color as its note lands on it', 'Press the letter as its note lands'),
+        50,
+        height - 9,
+        4,
+        '#FFFFFF',
+      );
     /* gems */
     for (let i = state.notes.length - 1; i >= 0; i--) {
       const note = state.notes[i],

@@ -468,7 +468,20 @@ arcDefine('salon', {
       }
       ctx.restore();
     }
-    if (state.rub) tool(ctx, state.tool, state.rub.x, state.rub.y - 4, 1.5, pet.bowC);
+    if (state.rub) {
+      state.rubbedAt = state.t;
+      tool(ctx, state.tool, state.rub.x, state.rub.y - 4, 1.5, pet.bowC);
+      return;
+    }
+    // nobody rubs for a while: the right tool shows by itself how it goes, see-through
+    const waited = state.t - Math.max(state.rubbedAt || 0, state.tpop || 0, pet.t0) - (state.done ? 4 : 1.5);
+    if (state.tool === need && waited > 0 && !state.over) {
+      const sway = LESS_MOTION ? 0 : Math.sin(waited * 3.4);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, waited * 2) * 0.72;
+      tool(ctx, need, 50 + sway * 15, CY(height) + Math.cos(waited * 1.7) * (LESS_MOTION ? 0 : 5), 1.5, pet.bowC);
+      ctx.restore();
+    }
   };
 })();
 

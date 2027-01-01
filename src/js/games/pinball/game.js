@@ -1080,14 +1080,14 @@ arcDefine('pinball', {
           orb(ctx, bx, py - 3.5, radius * 0.95, '#fff', '#A7AFC8');
           const show = !state.pull;
           if (show) {
-            const y = height * 0.655;
+            const y = height * 0.64;
             say84(ctx, handWords('Pull down, let go', 'Hold space, let go'), 46, y, 3.9, '#fff', PK);
             if (state.ballN === 1 && !state.score)
               say84(
                 ctx,
                 handWords('Then tap left or right to flip', 'Then flip with ← and →'),
                 46,
-                y + 8.4,
+                y + 7.8,
                 3.1,
                 '#2A2D3A',
               );
@@ -1115,9 +1115,13 @@ arcDefine('pinball', {
           } else
             say84(
               ctx,
-              k >= 0.68 && k <= 0.86 ? 'Perfect, let go!' : k > 0.86 ? 'Too far' : 'Pull to the green',
+              k >= 0.68 && k <= 0.86
+                ? 'Perfect, let go!'
+                : k > 0.86
+                  ? 'Too far'
+                  : handWords('Pull to the green', 'Hold until the green'),
               46,
-              height * 0.655,
+              height * 0.64,
               3.9,
               k >= 0.68 && k <= 0.86 ? '#fff' : '#2A2D3A',
               k >= 0.68 && k <= 0.86 ? '#22A866' : '#fff',

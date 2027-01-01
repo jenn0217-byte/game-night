@@ -125,6 +125,17 @@
         if (!state.wait) press(card, state, code, direction === 'left' ? 20 : 80, state.H * 0.8);
         return true;
       }
+      if (direction === 'up') {
+        // a short swipe up bumps the table
+        const from = { x: 80, y: state.H * 0.8, id: code },
+          to = { ...from, y: state.H * 0.7 };
+        if (!state.wait) {
+          card.down(state, from);
+          card.move(state, to);
+          card.up(state, to);
+        }
+        return true;
+      }
       if (direction !== 'down' && !isGo(code)) return false;
       if (!state.wait || state.pull) return true;
       const finger = { x: 95, y: state.H * 0.6, id: code };
@@ -306,4 +317,20 @@
   addEventListener('blur', () => {
     for (const code of [...held.keys()]) letGo(code);
   });
+
+  /* the first line of a game's rules, only where there is a keyboard */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+    window.arcadeKeys = {
+      snake: 'the arrow keys turn',
+      roadhop: 'the arrow keys hop',
+      stack: 'space drops the block',
+      hopper: '← → steer, space shoots',
+      bubble: '← → aim, space shoots, ↓ swaps the two bubbles',
+      pinball: 'hold space and let go to launch, ← → flip, ↑ nudges',
+      piano: 'D, F, J, K are the four rows',
+      rock: 'A, S, D, F, G are the five colors',
+      dance: 'the arrow keys are the arrows',
+      paintrush: 'the arrows run, space shoots at the nearest player you can see',
+      simon: '1 to 4 are the four colors, space shows the pattern',
+    };
 })();
