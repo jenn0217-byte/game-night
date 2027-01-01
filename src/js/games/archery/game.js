@@ -1734,7 +1734,7 @@ G.archery = {
             game.winner === me,
           );
         else if (game.turn !== me && !state.rp && !state.fly && state.hold <= 0 && !state.land)
-          cap('Waiting for opponent...', bannerY);
+          whiteSign(ctx, `Waiting for ${nameOf(other(me))}`, 50, bannerY, 3.4);
 
         if (state.sum) cap(state.sum.txt, bannerY - 11, false);
         if (state.tip) cap(state.tip.txt, bannerY - 22, true);

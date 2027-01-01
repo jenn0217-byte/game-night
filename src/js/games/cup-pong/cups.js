@@ -330,19 +330,19 @@ function cupBanner(txt) {
 }
 function cupSentBox() {
   return cupLayer('sentbox', 25, 7, ctx => {
-    roundedRect(ctx, 0, 0, 25, 7, 1.2);
-    ctx.fillStyle = '#c93a80';
+    roundedRect(ctx, 0, 0, 25, 7, 3.5);
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    ctx.font = '900 2.9px Nunito,"Arial Black",sans-serif';
+    ctx.font = '600 3.4px Fredoka,Nunito,sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = '#2A2D3A';
     ctx.fillText('Sent', 14.2, 3.65);
   });
 }
 function cupResultBox(txt, bg) {
   return cupLayer('res|' + txt, 43.4, 10.4, ctx => {
-    roundedRect(ctx, 0, 0, 43.4, 10.4, 1.3);
+    roundedRect(ctx, 0, 0, 43.4, 10.4, 5.2);
     ctx.fillStyle = bg;
     ctx.fill();
     let f = 3.6;
@@ -384,25 +384,10 @@ function cupWarm(view, game) {
   cupSentBox();
   cupResultBox(nameOf(other(me)) + ' won!', '#2A2D3A');
   cupResultBox('You won!', '#C93A80');
-  cupBox('Waiting for opponent...');
+  cupBox(`Waiting for ${nameOf(other(me))}`);
 }
 function cupBox(txt) {
-  return cupLayer('box2|' + txt, 66, 11, ctx => {
-    roundedRect(ctx, 0.1, 0, 64.2, 10.6, 1);
-    ctx.fillStyle = 'rgba(0,0,0,.62)';
-    ctx.fill();
-    let f = 4.6;
-    ctx.font = `900 ${f}px Nunito,"Arial Black",sans-serif`;
-    const textWidth = ctx.measureText(txt).width;
-    if (textWidth > 0) {
-      f *= 52.5 / textWidth;
-      ctx.font = `900 ${f}px Nunito,"Arial Black",sans-serif`;
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(txt, 32.2, 5.55);
-  });
+  return cupLayer('box3|' + txt, 84, 11, ctx => whiteSign(ctx, txt, 42, 5.2));
 }
 function cupCapsule(txt, bg, fg, big) {
   const key = `c|${txt}|${bg}|${fg}|${big ? 1 : 0}`,
@@ -481,9 +466,9 @@ function cupHud(game, hk, me, opp, noOpp, glow) {
         ctx.font = '900 3.9px Nunito,"Arial Black",sans-serif';
         ctx.lineJoin = 'round';
         ctx.lineWidth = 0.75;
-        ctx.strokeStyle = 'rgba(30,52,18,.92)';
+        ctx.strokeStyle = 'rgba(42,45,58,.92)';
         ctx.strokeText(lbl, x + 0.05, 18.9);
-        ctx.fillStyle = '#C2D9A6';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillText(lbl, x + 0.05, 18.9);
       }
     };

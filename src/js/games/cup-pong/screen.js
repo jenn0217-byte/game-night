@@ -1220,7 +1220,7 @@ G.cup = {
       /* HUD: avatars, counts, capsules (all cached layers) */
       const glow = over && game.winner && game.winner !== 'tie' ? game.winner : null,
         hk = `hud|${nameOf(me)}|${nameOf(opp)}|${game.turn}|${game.status}|${PLAYER_COLORS[me]}|${glow || ''}`;
-      const hud = cupHud(game, hk + (waitBox ? '|w' : ''), me, opp, waitBox, glow);
+      const hud = cupHud(game, hk, me, opp, false, glow);
       ctx.drawImage(hud.cv, 0, 0, hud.w, hud.h);
       cupFaces(ctx, state, game, me, opp, over, waitBox, view.s * view.dpr);
       if (!state.sim && !state.sink && !state.slide) {
@@ -1282,39 +1282,21 @@ G.cup = {
               const e = (d - distance) / l2;
               ctx.lineTo(p1[0] + (p2[0] - p1[0]) * e, p1[1] + (p2[1] - p1[1]) * e);
             }
-            ctx.strokeStyle = '#fff';
-            ctx.lineWidth = 0.55;
+            ctx.strokeStyle = '#C93A80';
+            ctx.lineWidth = 0.7;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.stroke();
           }
           ctx.restore();
         } else {
-          const u = Math.min(1, (sent - 1.3) / 0.15),
-            eased = 1 - Math.pow(1 - u, 3),
-            w = 25 + (64.2 - 25) * eased,
-            h = 7 + (10.6 - 7) * eased;
-          roundedRect(ctx, 50 - w / 2, wallTop - h / 2, w, h, 1.2 - 0.2 * eased);
-          ctx.fillStyle = `rgba(0,0,0,${0.92 - 0.3 * eased})`;
-          ctx.fill();
+          const L = cupBox(practice ? nameOf(game.turn) + "'s turn" : `Waiting for ${nameOf(other(me))}`);
+          ctx.drawImage(L.cv, 50 - L.w / 2, wallTop - 5.3, L.w, L.h);
         }
       } else if (waitBox) {
-        {
-          const Q = cupLayer('qpill', 14, 11, ctx => {
-            roundedRect(ctx, 0.2, 0.2, 13.1, 9.8, 4.9);
-            ctx.fillStyle = '#D9D9D9';
-            ctx.fill();
-            ctx.font = '900 7.2px Nunito,"Arial Black",sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#8E8E8E';
-            ctx.fillText('?', 6.75, 5.6);
-          });
-          ctx.drawImage(Q.cv, 85.1, 4.9, Q.w, Q.h);
-        }
         ctx.fillStyle = 'rgba(0,0,0,.15)';
         ctx.fillRect(0, 0, 100, height);
-        const L = cupBox(practice ? nameOf(game.turn) + "'s turn" : 'Waiting for opponent...');
+        const L = cupBox(practice ? nameOf(game.turn) + "'s turn" : `Waiting for ${nameOf(other(me))}`);
         ctx.drawImage(L.cv, 50 - L.w / 2, 101.8 - CP.SH - 5.3, L.w, L.h);
       }
       /* Balls Back / REDEMPTION / OVERTIME: pop up from 30% in 0.25s, hold, then shrink away in 0.08s */

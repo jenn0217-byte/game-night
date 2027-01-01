@@ -763,19 +763,28 @@ function drawShotWords(ctx, state, dx) {
   }
   ctx.restore();
 }
+/* while both rounds are shown once more: what you see, and a button to go on */
 function hoopSkip(ctx) {
-  ctx.fillStyle = 'rgba(30,30,32,.62)';
+  whiteSign(ctx, `You and ${nameOf(other(me))} together`, 50, 137, 3.2);
+  ctx.fillStyle = 'rgba(60,20,45,.22)';
   ctx.beginPath();
-  ctx.arc(50, 148, 4.6, 0, 7);
+  ctx.arc(50, 148.5, 5.4, 0, 7);
   ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.moveTo(48.2, 145.9);
-  ctx.lineTo(51.2, 148);
-  ctx.lineTo(48.2, 150.1);
+  ctx.arc(50, 148, 5.1, 0, 7);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.lineWidth = 0.55;
+  ctx.strokeStyle = '#E0468F';
+  ctx.stroke();
+  ctx.fillStyle = '#C93A80';
+  ctx.beginPath();
+  ctx.moveTo(48.2, 145.7);
+  ctx.lineTo(51.4, 148);
+  ctx.lineTo(48.2, 150.3);
   ctx.closePath();
   ctx.fill();
-  ctx.fillRect(51.6, 145.9, 0.75, 4.2);
+  ctx.fillRect(51.7, 145.7, 0.85, 4.6);
 }
 /* layout scale: k<1 shrinks the 185-tall design to a short screen; ox centres it */
 const hoopLayout = height => {

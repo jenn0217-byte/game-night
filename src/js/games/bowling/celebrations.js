@@ -1,4 +1,5 @@
 /* Bowling: strikes, spares and gutter balls */
+const waitingSign = (ctx, y) => whiteSign(ctx, `Waiting for ${nameOf(other(me))}`, 50, y);
 function bowlingOverlay(ctx, viewHeight, overlay) {
   if (!overlay) return;
   const y = 0.5 * viewHeight;
@@ -12,8 +13,8 @@ function bowlingOverlay(ctx, viewHeight, overlay) {
       ctx.save();
       ctx.translate(50, y);
       ctx.scale(sc, sc);
-      roundedRect(ctx, -13.7, -5.15, 27.4, 10.3, 1.3);
-      ctx.fillStyle = 'rgba(0,0,0,.95)';
+      roundedRect(ctx, -13.7, -5.15, 27.4, 10.3, 5.15);
+      ctx.fillStyle = '#FFFFFF';
       ctx.fill();
       ctx.font = bowlingFont(3.7);
       const width = ctx.measureText('Sent').width,
@@ -21,7 +22,7 @@ function bowlingOverlay(ctx, viewHeight, overlay) {
       ctx.font = bowlingFont(f);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = '#2A2D3A';
       ctx.fillText('Sent', -7.3, 0.15);
       const cp = Math.max(0, Math.min(1, (t - 0.15) / 0.2));
       if (cp > 0) {
@@ -40,30 +41,18 @@ function bowlingOverlay(ctx, viewHeight, overlay) {
           const e = (d - distance) / l2;
           ctx.lineTo(p1[0] + (p2[0] - p1[0]) * e, p1[1] + (p2[1] - p1[1]) * e);
         }
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 0.75;
+        ctx.strokeStyle = '#C93A80';
+        ctx.lineWidth = 0.95;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.stroke();
       }
       ctx.restore();
-    } else {
-      const u = Math.min(1, (t - 1.3) / 0.15),
-        eased = 1 - Math.pow(1 - u, 3),
-        w = 27.4 + (68.6 - 27.4) * eased,
-        hh = 10.3 + 0.1 * eased;
-      roundedRect(ctx, 50 - w / 2, y - hh / 2, w, hh, 1.3);
-      ctx.fillStyle = `rgba(0,0,0,${0.95 - 0.29 * eased})`;
-      ctx.fill();
-      if (u >= 1) bowlingBoxText(ctx, 'Waiting for opponent..', 50, y, 68.6, 50.8, '#fff');
-    }
+    } else waitingSign(ctx, y);
   } else if (overlay.k === 'wait') {
     ctx.fillStyle = 'rgba(0,0,0,.15)';
     ctx.fillRect(0, 0, 100, viewHeight);
-    roundedRect(ctx, 50 - 34.3, y - 5.2, 68.6, 10.4, 1.3);
-    ctx.fillStyle = 'rgba(0,0,0,.66)';
-    ctx.fill();
-    bowlingBoxText(ctx, 'Waiting for opponent..', 50, y, 68.6, 50.8, '#fff');
+    waitingSign(ctx, y);
   } else if (overlay.k === 'res') {
     const e = overlay.t,
       a = Math.min(1, e / 0.5),
@@ -94,7 +83,7 @@ function bowlingOverlay(ctx, viewHeight, overlay) {
       ctx.save();
       ctx.translate(50, y);
       ctx.scale(sc, sc);
-      roundedRect(ctx, -21.7, -5.2, 43.4, 10.4, 1.3);
+      roundedRect(ctx, -21.7, -5.2, 43.4, 10.4, 5.2);
       ctx.fillStyle = win ? '#C93A80' : '#2A2D3A';
       ctx.fill();
       bowlingBoxText(

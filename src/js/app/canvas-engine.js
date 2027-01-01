@@ -151,6 +151,27 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
+/* a white sign with rounded ends in a game's picture, like the signs around it */
+function whiteSign(ctx, text, x, y, size = 4) {
+  ctx.save();
+  const font = px => `600 ${px}px Fredoka,Nunito,sans-serif`;
+  ctx.font = font(size);
+  const wide = ctx.measureText(text).width;
+  if (wide > 70) ctx.font = font((size * 70) / wide);
+  const w = Math.min(70, wide) + size * 2.6,
+    h = size * 2.3;
+  roundedRect(ctx, x - w / 2, y - h / 2 + 0.5, w, h, h / 2);
+  ctx.fillStyle = 'rgba(60,20,45,.22)';
+  ctx.fill();
+  roundedRect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#2A2D3A';
+  ctx.fillText(text, x, y + size * 0.06);
+  ctx.restore();
+}
 function circ(ctx, x, y, r, fill) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
