@@ -249,7 +249,7 @@ function plainClueWarmJobs(game) {
     tabOf('log'),
     () => clueHelp(),
     g2 =>
-      `<div class="gp-sheet csheet kqsh acc"><h3>Accuse</h3><p class="sub">Pick one of each. Cards you’ve seen have a ✓.</p>${cluePickRow(g2, 'r', null, 'clue-accpick', {})}<div class="kqwarn">⚠ You’ve already seen <b>${cn(g2, 's0')}</b>, so it can’t be in the envelope. This accusation will lose.</div><div class="row"><button class="btn ghost">Cancel</button><button class="btn danger">Accuse</button></div></div>`,
+      `<div class="gp-sheet csheet kqsh acc"><h3>Accuse</h3><p class="sub">Pick one of each. Cards you’ve seen have a ✕.</p>${cluePickRow(g2, 'r', null, 'clue-accpick', {})}<div class="kqwarn">⚠ You’ve already seen <b>${cn(g2, 's0')}</b>, so it can’t be in the envelope. This accusation will lose.</div><div class="row"><button class="btn ghost">Cancel</button><button class="btn danger">Accuse</button></div></div>`,
     g2 => {
       const o = clueAccuseStart;
       clueAccuseStart = -7;

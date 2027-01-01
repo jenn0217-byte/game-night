@@ -258,7 +258,7 @@ function plainCluePickRow(game, cat, sel, act, k) {
   return `<div class="cprow">${game.cats[cat]
     .map((n, i) => {
       const id = cat + i;
-      return `<button class="cpk2 kq${cat}${sel === id ? ' on' : ''}${k && k[id] ? ' dim kqseen' : ''}" data-act="${act}" data-cat="${cat}" data-c="${id}" aria-label="${esc(n)}${k && k[id] ? ', seen' : ''}">${k && k[id] ? '<em class="kqck" aria-hidden="true">✓</em>' : ''}<i${cat === 'r' ? ` style="--c:${clueFloor(roomKindOf(game, i))[0]}"` : ''}>${cat === 'w' ? weaponGlyph(i, game) : cat === 's' ? ((game.theme || 'manor') === 'manor' && (window.GameArt || {})['cs_' + i] ? `<span class="kqps" style="--c:${SUS_COL[i]}"><img src="${GameArt['cs_' + i]}" alt="" draggable="false"></span>` : cluePawn(SUS_COL[i])) : (window.GameArt || {})['cr_' + roomKindOf(game, i)] ? `<img class="kqrp" src="${GameArt['cr_' + roomKindOf(game, i)]}" alt="" draggable="false">` : '<b>' + esc(n.charAt(0)) + '</b>'}</i><small>${esc(cat === 's' ? suspectShortName(n) : n.replace(/ Room$/, ''))}</small></button>`;
+      return `<button class="cpk2 kq${cat}${sel === id ? ' on' : ''}${k && k[id] ? ' dim kqseen' : ''}" data-act="${act}" data-cat="${cat}" data-c="${id}" aria-label="${esc(n)}${k && k[id] ? ', seen' : ''}">${k && k[id] ? '<em class="kqck" aria-hidden="true">✕</em>' : ''}<i${cat === 'r' ? ` style="--c:${clueFloor(roomKindOf(game, i))[0]}"` : ''}>${cat === 'w' ? weaponGlyph(i, game) : cat === 's' ? ((game.theme || 'manor') === 'manor' && (window.GameArt || {})['cs_' + i] ? `<span class="kqps" style="--c:${SUS_COL[i]}"><img src="${GameArt['cs_' + i]}" alt="" draggable="false"></span>` : cluePawn(SUS_COL[i])) : (window.GameArt || {})['cr_' + roomKindOf(game, i)] ? `<img class="kqrp" src="${GameArt['cr_' + roomKindOf(game, i)]}" alt="" draggable="false">` : '<b>' + esc(n.charAt(0)) + '</b>'}</i><small>${esc(cat === 's' ? suspectShortName(n) : n.replace(/ Room$/, ''))}</small></button>`;
     })
     .join('')}</div>`;
 }
@@ -303,5 +303,5 @@ const cardHtml = (game, card, extra = '') => {
   const t = card[0],
     i = +card.slice(1);
   const band = t === 's' ? SUS_COL[i] : t === 'w' ? '#8C939C' : clueFloor(roomKindOf(game, i))[1];
-  return `<span class="ccard kqc ${t}${extra}" style="--band:${band}"><small>${CAT1[t]}</small><span class="cfr">${cardArt(game, card)}</span><b${cn(game, card).length > 11 ? ' class="lg"' : ''}>${cn(game, card)}</b></span>`;
+  return `<span class="ccard kqc ${t}${extra}" style="--band:${band}"><small>${CAT1[t]}</small><span class="cfr">${cardArt(game, card)}</span><b${cn(game, card).length > 11 ? ` class="lg${/\S{11}/.test(cn(game, card)) ? ' longword' : ''}"` : ''}>${cn(game, card)}</b></span>`;
 };

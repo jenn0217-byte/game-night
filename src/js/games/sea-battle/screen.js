@@ -78,7 +78,7 @@ G.battle = {
           false,
           'Your fleet',
         ),
-        pills: `<button class="sb-shuf" data-act="battle-shuffle" aria-label="Shuffle">${SHUFFLE_ICON}</button><button class="sb-pill go" data-act="battle-ready">START</button>`,
+        pills: `<button class="sb-shuf" data-act="battle-shuffle" aria-label="Shuffle">${SHUFFLE_ICON}</button><button class="sb-pill go" data-act="battle-ready">Start</button>`,
       })}${helpSheet}`;
     }
     const myShots = game.shots[me] || {},
@@ -155,7 +155,7 @@ G.battle = {
         : esc(nameOf(game.winner)) + ' won!'
       : replay || fx
         ? tab === 'mine'
-          ? `${esc(nameOf(opp).toUpperCase())} FIRES AT YOU`
+          ? `${esc(nameOf(opp))} fires at you`
           : 'Firing…'
         : can
           ? tab === 'them'
@@ -193,7 +193,7 @@ G.battle = {
     const box = done
       ? seaBattleEndBox(game)
       : sent
-        ? 'DONE ✓'
+        ? 'Done ✓'
         : !can && !replay && !fx && game.status === 'active'
           ? `${nameHtml(opp)} takes aim`
           : '';
@@ -262,7 +262,7 @@ G.battle = {
       startSeaEffects(game, queue, {
         by: opp,
 
-        capText: (k, n) => `${nameOf(opp).toUpperCase()} FIRES AT YOU${n > 1 ? ` · ${k + 1}/${n}` : ''}`,
+        capText: (k, n) => `${nameOf(opp)} fires at you${n > 1 ? ` · ${k + 1}/${n}` : ''}`,
         onLand: s => {
           const game = cur();
           if (!game || game.id !== gid) return;
@@ -385,7 +385,7 @@ G.battle = {
         by: me,
         autoDots: true,
 
-        capText: () => `FIRING AT ${coord}`,
+        capText: () => `Firing at ${coord}`,
         onDone: () => {
           if (!hit) ui.g.sbSent = Date.now();
           ui.g.tab = hit ? 'them' : undefined;

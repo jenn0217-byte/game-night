@@ -201,7 +201,7 @@ G.clue = {
                 ? `<div class="kqwarn">⚠ You’ve already seen ${kn.map(c => '<b>' + cn(game, c) + '</b>').join(' and ')}, so ${kn.length > 1 ? 'they can’t' : 'it can’t'} be in the envelope. This accusation will lose.</div>`
                 : '';
             })()}<p class="sub">You’ll open the envelope. If you’re wrong, you’re out of the game but still show cards.</p><div class="row"><button class="btn ghost" data-act="clue-accback">Back</button><button class="btn danger" data-act="clue-accgo">Open the envelope</button></div>`
-          : `<p class="sub">Pick one of each. Cards you’ve seen have a ✓.</p>${(() => {
+          : `<p class="sub">Pick one of each. Cards you’ve seen have a ✕.</p>${(() => {
               const sg = clueStageAt('as|' + game.id + '|' + (A._t || (A._t = Date.now())), 2);
               return (
                 cluePickRow(game, 's', A.s, 'clue-accpick', k) +

@@ -132,6 +132,34 @@ function towerDrawPicture(ctx, C, cx, by, f, sway, dpr) {
 const towerQuality = { flatFall: true, fail: null };
 const towerRoll = r => (towerQuality.fail != null ? !!towerQuality.fail : towerRandomFrom() < towerFail(r));
 
+/* the blocks that stay put on your turn, as one dark layer of its own: drawn from back to front like the tower,
+   so that a block in front covers the shade of those behind it */
+let towerShadeCanvas = null;
+function towerShadeLayer(canvas, dpr) {
+  const layer = (towerShadeCanvas = towerShadeCanvas || document.createElement('canvas'));
+  if (layer.width !== canvas.width || layer.height !== canvas.height) {
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+  }
+  const shade = layer.getContext('2d');
+  shade.setTransform(1, 0, 0, 1, 0, 0);
+  shade.clearRect(0, 0, layer.width, layer.height);
+  shade.setTransform(dpr, 0, 0, dpr, 0, 0);
+  shade.lineJoin = 'round';
+  shade.fillStyle = shade.strokeStyle = 'rgb(40,24,10)';
+  return shade;
+}
+function shadeTowerBlock(shade, polys, dark) {
+  shade.beginPath();
+  for (const q of polys) {
+    q.forEach((P, k) => (k ? shade.lineTo(P[0], P[1]) : shade.moveTo(P[0], P[1])));
+    shade.closePath();
+  }
+  shade.globalCompositeOperation = dark ? 'source-over' : 'destination-out';
+  shade.lineWidth = dark ? 0.6 : 1;
+  shade.fill();
+  shade.stroke();
+}
 function towerFrame(state, game) {
   const view = towerView,
     ctx = view.ctx,
@@ -263,6 +291,7 @@ function towerFrame(state, game) {
       };
       const polys = towerBox(ctx, dpr, pj, scale, block, { only: true });
       state.selPolys = [polys[0]];
+      state.selFaces = polys;
       state.selEnd = pj([block.p[0] + block.A[0] * block.ha, block.p[1] + block.A[1] * block.ha, block.p[2]]);
       state.selU = [(block.A[0] - block.A[1]) * CX, (block.A[0] + block.A[1]) * SY];
       state.selS = scale;
@@ -314,6 +343,7 @@ function towerFrame(state, game) {
         towerBox(ctx, dpr, prj(0), scale, b, { alpha: 1 - k, dimTop: 1, dimSide: 1 });
       }
     }
+    const shade = hitOn && my ? towerShadeLayer(ctx.canvas, dpr) : null;
     if (hitOn)
       for (let level = 0; level < count; level++) {
         const row = T[level];
@@ -332,30 +362,26 @@ function towerFrame(state, game) {
               if (!isSel) dots.push([b, pj]);
             }
           }
-          if (isSel) continue;
+          if (isSel) {
+            if (my && state.selFaces) shadeTowerBlock(shade, state.selFaces, false);
+            continue;
+          }
           const polys = towerBox(ctx, dpr, pj, scale, b, { only: true }),
             hp = polys.filter(q => q.k !== 2 || level === count - 1),
             poly = polys[0],
             ce = [(poly[0][0] + poly[2][0]) / 2, (poly[0][1] + poly[2][1]) / 2];
           if (hp.length) state.hits.push({ lv: level, i, polys: hp, c: ce });
-          /*
-           * on my turn, blocks I can't pull are shaded (drawn over the tower image, so the image
-           * itself never changes with the turn)
-           */
-          if (my && !canPullBlock(T, level, i)) {
-            const above = level + 1 < count ? T[level + 1] : '000';
-            ctx.fillStyle = 'rgba(40,24,10,.42)';
-            for (const q of polys) {
-              if (q.k === 1 && i < 2 && row[i + 1] === '1') continue;
-              if (q.k === 2 && above === '111') continue;
-              ctx.beginPath();
-              q.forEach((P, k) => (k ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1])));
-              ctx.closePath();
-              ctx.fill();
-            }
-          }
+          /* on my turn, blocks I can't pull are shaded; a block in front of them keeps its own color */
+          if (my) shadeTowerBlock(shade, polys, !canPullBlock(T, level, i));
         }
       }
+    if (hitOn && my) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(shade.canvas, 0, 0);
+      ctx.restore();
+    }
     /* once the tower is gappy, mark every block you may pull with a pink dot on its visible end */
     if (legalN && legalN <= allN * 0.6)
       for (const [b, pj] of dots) {

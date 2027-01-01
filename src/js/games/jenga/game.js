@@ -406,7 +406,7 @@ G.tower = {
     await create(base('tower', { tower: Array(18).fill('111'), moves: 0, turn: me, last: null }));
   },
   myMove: game => game.status === 'active' && game.turn === me,
-  sub: game => `${game.tower.length} levels · ${game.moves} pulls`,
+  sub: game => `${game.tower.length} layers · ${game.moves} pulls`,
   view(game) {
     const state = ui.g.tw && ui.g.tw.id === game.id ? ui.g.tw : null,
       ph = state ? state.phase : 'idle',
@@ -427,7 +427,7 @@ G.tower = {
     towerView.hint = hint;
     const showPanel = fallen && (!state || state.panel);
     const panel = showPanel
-      ? `<div class="panel twend"><div class="twcap ${game.winner === me ? 'win' : 'lose'}">${game.winner === me ? 'You won!' : nameHtml(game.winner) + ' won!'}</div><span class="lbl">The tower fell at</span><div class="twh"><b>${game.tower.length}</b><span>levels</span><em>${game.moves} clean pull${game.moves === 1 ? '' : 's'}</em></div><p class="sub">${game.last && game.last.by ? `${nameHtml(game.last.by)} pulled the last block.` : ''}</p>${doneRow(game)}</div>`
+      ? `<div class="panel twend"><div class="twcap ${game.winner === me ? 'win' : 'lose'}">${game.winner === me ? 'You won!' : nameHtml(game.winner) + ' won!'}</div><span class="lbl">The tower fell at</span><div class="twh"><b>${game.tower.length}</b><span>layers</span><em>${game.moves} clean pull${game.moves === 1 ? '' : 's'}</em></div><p class="sub">${game.last && game.last.by ? `${nameHtml(game.last.by)} pulled the last block.` : ''}</p>${doneRow(game)}</div>`
       : '';
     return `${head('Jenga')}<div class="twstage" id="tw-stage">${drawTowerHud(game, state)}${panel}</div>`;
   },
