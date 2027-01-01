@@ -64,11 +64,13 @@
     't-night': 'gi/dc7e08f27ae6c1.webp?v=1',
     't-s': 'gi/bb531f68bdfdd6.webp?v=1',
   };
+  /* the cups first, they are on the Stats page */
+  window.addEventListener('load', () => window.fetchAhead(Object.values(A).reverse()));
   const wallet = () => window.Wallet,
     shopNow = () => wallet().S,
     $ = (element, q) => element.querySelector(q),
     esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const iconHtml = (k, c) => `<img src="${A[k] || A['i-q']}" alt=""${c ? ` class="${c}"` : ''}>`,
+  const iconHtml = (k, c) => `<img decoding="sync" src="${A[k] || A['i-q']}" alt=""${c ? ` class="${c}"` : ''}>`,
     withCommas = v => window.withCommas(v);
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const reducedMotion = () => {

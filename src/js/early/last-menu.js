@@ -66,30 +66,58 @@ const LastMenu = {
   },
   gone() {
     this.over = true;
-    if (!this.standing) return;
-    this.standing.remove();
-    this.standing = null;
-    window.releaseTap?.();
+    if (!this.standing || this.leaving) return;
+    /* the real menu is drawn beneath by now; its pictures come a moment later, and nobody should see it without */
+    this.leaving = Promise.race([
+      Promise.all(this.gamesInSight().map(image => image.decode().catch(() => {}))),
+      new Promise(done => setTimeout(done, 600)),
+    ]).then(() => {
+      this.standing.remove();
+      this.standing = null;
+      window.releaseTap?.();
+    });
   },
-  /* faces drawn by this page have an address (blob:) that is gone with the page: the picture itself is kept instead */
-  async withPictures(html) {
-    for (const address of new Set(html.match(/blob:[^"')\s&]+/g))) {
-      const picture = await (await fetch(address)).blob(),
-        whole = await new Promise((done, failed) => {
-          const reader = new FileReader();
-          reader.onload = () => done(reader.result);
-          reader.onerror = failed;
-          reader.readAsDataURL(picture);
-        });
-      html = html.replaceAll(address, whole);
+  gamesInSight: () =>
+    [...document.querySelectorAll('#view img.game-picture')].filter(image => {
+      const place = image.getBoundingClientRect();
+      return place.top + scrollY < innerHeight && place.left < innerWidth && place.right > 0;
+    }),
+  /* The menu holds its pictures itself, so that it stands there whole: the games that can be seen, and the faces,
+     which were drawn by this page and have an address (blob:) that is gone with it */
+  pictures: new Map(),
+  wholePicture(address) {
+    if (!this.pictures.has(address)) {
+      const reading = fetch(address)
+        .then(answer => (answer.ok ? answer.blob() : Promise.reject(new Error(`no picture: ${address.slice(0, 60)}`))))
+        .then(
+          picture =>
+            new Promise((done, failed) => {
+              const reader = new FileReader();
+              reader.onload = () => done(reader.result);
+              reader.onerror = failed;
+              reader.readAsDataURL(picture);
+            }),
+        );
+      reading.catch(() => this.pictures.delete(address));
+      this.pictures.set(address, reading);
     }
-    return html;
+    return this.pictures.get(address);
+  },
+  async withPictures(html, games) {
+    for (const address of new Set(html.match(/blob:[^"')\s&]+/g)))
+      html = html.replaceAll(address, await this.wholePicture(address));
+    for (const address of games) {
+      const whole = await this.wholePicture(address).catch(() => null);
+      if (whole) html = html.replaceAll(`src="${address}"`, `src="${whole}"`);
+    }
+    return html.replace(/(<img [^>]*src="data:[^>]*) loading="lazy" decoding="async"/g, '$1 decoding="sync"');
   },
   /* `atMenu`: the player is looking at the menu's first page, and nothing lies on it */
   async keep(atMenu) {
     Saved.set('gn-left-at-menu', atMenu ? '1' : '');
     if (!atMenu || this.standing) return;
     const root = document.documentElement,
+      games = this.gamesInSight().map(image => image.getAttribute('src')),
       menu = {
         of: this.belongsTo(),
         classes: [...root.classList],
@@ -98,7 +126,7 @@ const LastMenu = {
       };
     const now = JSON.stringify(menu);
     if (now === this.saved) return;
-    menu.html = await this.withPictures(menu.html);
+    menu.html = await this.withPictures(menu.html, new Set(games));
     this.saved = now;
     const text = JSON.stringify(menu);
     const box = await LastGames.box();
