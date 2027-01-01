@@ -693,6 +693,7 @@ const room = (ctx, state, layout, t) => {
   }
   drawEquipment(ctx, state, layout, width, floorTop);
   signLights(ctx, bought(state, 'sign'), width * 0.135, floorTop, t);
+  waitingBench(ctx, theme, bought(state, 'bench'), Math.max(5, width * 0.135 - 19), floorTop + 9);
   if (!firstShift(state) && !(state.drinkCd > 0) && !state.flo.drink) {
     ctx.fillStyle = 'rgba(255,210,31,' + (0.45 + 0.3 * Math.sin(t / 200)) + ')';
     ctx.beginPath();
@@ -867,6 +868,62 @@ const snackBowl = (ctx, level, x, y) => {
   ctx.quadraticCurveTo(x - 2.1, y + 1.7, x - 2.4, y - 0.3);
   ctx.fill();
   ctx.stroke();
+};
+/* the comfy bench beside the line: one more cushion with every level */
+const waitingBench = (ctx, theme, level, x, top) => {
+  if (!level) return;
+  const cushion = 9.4,
+    length = cushion * level;
+  ctx.fillStyle = 'rgba(40,20,20,.2)';
+  ctx.beginPath();
+  ctx.roundRect(x - 3.4, top + 1.4, 8, length + 3.2, 1.6);
+  ctx.fill();
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 0.35;
+  ctx.fillStyle = '#A8652B';
+  ctx.beginPath();
+  ctx.roundRect(x - 3.6, top - 0.8, 7.2, length + 4, 1.4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#C98A4B';
+  ctx.beginPath();
+  ctx.roundRect(x - 3.6, top - 0.8, 1.7, length + 2, 0.8);
+  ctx.fill();
+  ctx.stroke();
+  for (let k = 0; k < level; k++) {
+    const y = top + k * cushion;
+    ctx.fillStyle = theme.cs || '#E0343C';
+    ctx.beginPath();
+    ctx.roundRect(x - 1.8, y, 5, cushion - 0.5, 1.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.3)';
+    ctx.beginPath();
+    ctx.roundRect(x - 1.1, y + 0.7, 3.6, 1, 0.5);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath();
+    ctx.arc(x + 0.7, y + cushion / 2, 0.4, 0, 7);
+    ctx.fill();
+  }
+};
+/* comfy tables: lace along the front edge, from level 2 on with a ribbon through it */
+const tableLace = (ctx, level, x, y) => {
+  if (!level) return;
+  ctx.fillStyle = '#FFFDF8';
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 0.22;
+  ctx.beginPath();
+  ctx.moveTo(x - 12.3, y - 5.5);
+  for (let k = 0; k < 10; k++) ctx.arc(x - 11.07 + k * 2.46, y - 4.9, 1.23, Math.PI, 0, true);
+  ctx.lineTo(x + 12.3, y - 5.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  if (level > 1) {
+    ctx.fillStyle = '#FF6FA8';
+    ctx.fillRect(x - 12.2, y - 5.45, 24.4, 0.55);
+  }
 };
 /* where a restaurant's own equipment stands: [place, picture, width]; without a picture it is the one from the shop */
 const EQUIPMENT_PLACES = {
@@ -1078,6 +1135,7 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   ctx.fillStyle = 'rgba(60,30,5,.16)';
   for (let k = -2; k <= 2; k++) ctx.fillRect(x + k * 4.6 - 0.2, y - 4.2, 0.4, 3.2);
   dinerCloth(ctx, state, x, y);
+  tableLace(ctx, bought(state, 'tables'), x, y);
   const fullTable = T.st === 'eat' && n > 2;
   if (!fullTable) snackBowl(ctx, bought(state, 'snack'), x - 5.6, y - 16.4);
   const my = y - 12.4;

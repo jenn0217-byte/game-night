@@ -193,6 +193,7 @@ const nearestThing = (state, layout, point) => {
  * Q is the order rail, W the next dish that is ready, E the coffee, R the dishes, H the high chairs, T the podium.
  */
 window.dinerKey = (state, code) => {
+  if (window.dinerPageKey(state, code)) return true;
   const table = /^(?:Digit|Numpad)([1-9])$/.exec(code);
   if (!table && !/^(?:Space|Enter|Key[QWERHT])$/.test(code)) return false;
   if (state.phase === 'intro') {

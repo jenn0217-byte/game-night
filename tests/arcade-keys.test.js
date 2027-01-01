@@ -242,3 +242,30 @@ test('pinball: the arrow up bumps the table, and the rules name the keys', async
   }, 'the bump');
   assert.deepEqual(page.problems, []);
 });
+
+test('diner: space picks the guests, a number seats them', async () => {
+  const page = await app.open({ mouse: true, viewport: { width: 1280, height: 720 } });
+  await page.evaluate(() => window.BotGames.start('diner', 'med'));
+  await page.locator('#view [data-act=diner-solo]').first().click();
+  await page.locator('#view [data-act=diner-go]').first().click();
+  const shift = () =>
+    page.evaluate(() => {
+      const now = window.arcadeState && window.arcadeState();
+      return now && now.S && now.S.tab && now.hasPictures && !now.hold
+        ? { phase: now.S.phase, waiting: now.S.L.length, picked: now.S.sel, first: now.S.tab[0].st }
+        : null;
+    });
+  await until(shift, 'the level card', 30000);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press('Space');
+  await until(async () => (await shift()).phase === 'play' && (await shift()).waiting > 0, 'the first guests', 20000);
+  await page.keyboard.press('Space');
+  assert.equal((await shift()).picked, 0);
+  await page.keyboard.press('1');
+  await until(async () => (await shift()).first !== 'free', 'guests at the first table');
+  await page.keyboard.press('p');
+  assert.equal((await shift()).phase, 'pause');
+  await page.keyboard.press('Enter');
+  assert.equal((await shift()).phase, 'play');
+  assert.deepEqual(page.problems, []);
+});

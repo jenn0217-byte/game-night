@@ -334,6 +334,7 @@
       dance: 'the arrow keys are the arrows',
       paintrush: 'the arrows run, space shoots at the nearest player you can see',
       simon: '1 to 4 are the four colors, space shows the pattern',
-      diner: 'space picks the next guests, a number seats them or goes to that table, the signs name the other keys',
+      diner:
+        'space picks the next guests, a number seats them or goes to that table, the signs name the other keys, P pauses',
     };
 })();

@@ -737,6 +737,7 @@ const resultCard = () => {
     nx = dinerNextLevel(result.lv),
     open = nx != null && dinerOpen(result.mode, nx),
     need = result.st === 0 ? result.goal : result.st === 1 ? result.g2 : result.st === 2 ? result.expert : null,
+    earned = Math.max(0, result.st - (result.ws || 0)),
     fr = Math.min(1, result.score / result.expert),
     col = REST[dinerRoomOf(result.lv)],
     band = col.pat === 'diamond' ? col.cf : col.stripe || '#D7262E';
@@ -757,8 +758,8 @@ const resultCard = () => {
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 10px;width:100%">
     <div style="background:#F1EFF5;border-radius:12px;padding:8px 4px"><small>Served</small><br><b>${result.served}</b></div>
     <div style="background:${result.left ? '#FDECEC' : '#E6F8EA'};border-radius:12px;padding:8px 4px"><small>Walked out</small><br><b>${result.left}</b></div>
-    <div style="background:#FFF5CC;border-radius:12px;padding:8px 4px"><small>Tip jar</small><br><b>+${result.coins.toLocaleString()}</b></div></div>
-  ${result.perfect ? `<p style="margin:0 0 8px;font-weight:800;color:#1F8A3B">🔥 Nobody walked out${result.streak > 1 ? ' ' + result.streak + ' shifts in a row' : ''}: tips +${Math.min(5, result.streak) * 5}%</p>` : ''}${result.bonus ? `<p style="margin:0 0 8px;font-weight:800;color:#B8860B">🏆 ${esc(col.name)} finished! +${result.bonus.toLocaleString()} tips</p>` : ''}
+    <div style="background:#FFF5CC;border-radius:12px;padding:8px 4px"><small>New stars</small><br><b>${earned ? '+' + earned : 0}</b></div></div>
+  ${result.perfect ? `<p style="margin:0 0 8px;font-weight:800;color:#1F8A3B">🔥 Nobody walked out${result.streak > 1 ? ' ' + result.streak + ' shifts in a row' : ''}!</p>` : ''}${result.bonus ? `<p style="margin:0 0 8px;font-weight:800;color:#B8860B">🏆 ${esc(col.name)} finished!</p>` : ''}
   ${result.mode === 'co' ? `<p style="margin:0 0 8px"><small>${result.names.map((w, k) => esc(w === me ? 'You' : nameOf(w)) + ' ' + (result.tips[k] || 0).toLocaleString()).join(' · ')} in tips</small></p>` : ''}</div><div class="dnend-go">`;
   if (open)
     h += `<button class="btn arcplay" style="width:100%" data-act="diner-go" data-l="${nx}"><svg width="11" height="12" viewBox="0 0 11 12" style="vertical-align:-1px;margin-right:6px" aria-hidden="true"><path d="M1 1.2v9.6c0 .7.8 1.1 1.4.7l7.3-4.8c.5-.3.5-1.1 0-1.4L2.4.5C1.8.1 1 .5 1 1.2z" fill="currentColor"/></svg>Next level</button>`;

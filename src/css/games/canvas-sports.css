@@ -590,6 +590,22 @@ body.chres-on .cpdone {
     display: block;
   }
 }
+/* a wide window: the restaurant takes the place of the large name, which the bar above already shows */
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 680px) {
+  .arccard:has(> .diner-scene) {
+    padding-top: 12px;
+  }
+  .arccard:has(> .diner-scene) > .arcadeBest {
+    display: none;
+  }
+  .arccard > .diner-scene {
+    display: block;
+    margin: 0 0 8px;
+  }
+  .arccard:has(> .diner-scene) > p {
+    max-width: none;
+  }
+}
 /* the upgrades page lies over everything: what you just bought is said on top of it, above its buttons */
 body.ingame:has(#view .bar.gbar):has(.dnshopo) #toast:not(#_, [hidden]) {
   z-index: 70;

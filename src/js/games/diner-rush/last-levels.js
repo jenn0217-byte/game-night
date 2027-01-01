@@ -85,6 +85,8 @@
   /* upgrades you can see in the restaurant say so when you buy the first level */
   const NOW_IN_THE_ROOM = {
     snack: 'There are snack bowls on every table now!',
+    bench: 'The line has a comfy bench now!',
+    tables: 'Every table has a lace cloth now!',
     sign: 'Lights glow around your door now!',
     station: 'A second cook works in your kitchen now!',
   };

@@ -303,6 +303,32 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       go(state, b.k);
     }
   };
+  /* keys for the page after a level and the pause page: space or Enter is the big button, P pauses and goes on */
+  window.dinerPageKey = (state, code) => {
+    const yes = code === 'Space' || code === 'Enter';
+    if (state.phase === 'play' && code === 'KeyP') {
+      if (state.net) return false;
+      state.phase = 'pause';
+      state.pauseAt = performance.now();
+      state.drag = null;
+      playEffect('pop', { pitch: 0.8 });
+      return true;
+    }
+    if (state.phase === 'pause' && (yes || code === 'KeyP')) {
+      state.phase = 'play';
+      playEffect('pop');
+      return true;
+    }
+    if (state.phase !== 'end' || !yes) return false;
+    /* a key meant for the last guests does not press the button before the stars are seen */
+    const shown = performance.now() - state.endAt - AEND,
+      main = btns(state, D.lay(state).W).find(button => button.big);
+    if (shown > 500 && main) {
+      state.endHit = { k: main.k, t: performance.now() };
+      go(state, main.k);
+    }
+    return true;
+  };
   /* who worked the shift stands on the left; on the right the other server, or a guest who had a good meal */
   const crew = (ctx, state, elapsed, stars, x0, y0, cardWidth) => {
     const glad = stars && elapsed > dinerStarAt(state, stars - 1),
