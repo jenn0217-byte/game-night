@@ -249,7 +249,11 @@ const drawThief = (ctx, r, t) => {
     );
 };
 window.dinerTopLayer = (ctx, state, layout, t) => {
-  const tagPlaces = [];
+  /* the sign of the high chairs keeps its place, a tag next to it moves aside */
+  const tagPlaces =
+    state.cfg && state.cfg.baby
+      ? [{ x: Math.max(layout.W * 0.255, layout.W * 0.135 + 25.4), y: 68.6, half: HAS_KEYS ? 12.4 : 9.7 }]
+      : [];
   state.tab.forEach((T, i) => {
     const [x, y] = layout.tab[i];
     if (T.hc) spr(ctx, 'df_highchair', x - 20 * (state._ts || 1) - 3, y - 3, 5.6);
