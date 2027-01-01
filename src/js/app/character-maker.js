@@ -744,7 +744,7 @@ function readyTiles() {
     '<p class="chlbl">2. Tap a look you like, then change anything</p><div class="chtiles maker-tiles maker-hair maker-ready">' +
     READY.map(
       (r, i) =>
-        `<button type="button" class="chtile maker-t ${isReady(i, look) ? 'on' : ''}" data-maker-ready="${i}" aria-label="${r[0]} look"><img src="${liveSrc('ready', i) || TH + 'hair_' + r[1] + '.png?v=7'}" alt="" data-maker-live="ready"><span>${r[0]}</span></button>`,
+        `<button type="button" class="chtile maker-t ${isReady(i, look) ? 'on' : ''}" data-maker-ready="${i}" aria-label="${r[0]} look"><img src="${liveSrc('ready', i) || TH + 'hair_' + r[1] + '.png?v=8'}" alt="" data-maker-live="ready"><span>${r[0]}</span></button>`,
     ).join('') +
     '</div>'
   );
@@ -1198,7 +1198,7 @@ function panel() {
         part.opts
           .map(
             v =>
-              `<button type="button" class="chtile maker-t ${(look[part.tiles] || (part.tiles === 'beard' ? 'none' : '')) === v && !(OFF[part.tiles] && wornIn(OFF[part.tiles])) ? 'on' : ''}" data-maker-k="${part.tiles}" data-maker-v="${v}" aria-label="${nice(v)}"><img src="${liveSrc(part.tiles, v) || TH + part.img(v) + '.png?v=7'}" alt="" loading="lazy" data-maker-live="${part.tiles}">${part.wide ? '' : `<span>${nice(v)}</span>`}</button>`,
+              `<button type="button" class="chtile maker-t ${(look[part.tiles] || (part.tiles === 'beard' ? 'none' : '')) === v && !(OFF[part.tiles] && wornIn(OFF[part.tiles])) ? 'on' : ''}" data-maker-k="${part.tiles}" data-maker-v="${v}" aria-label="${nice(v)}"><img src="${liveSrc(part.tiles, v) || TH + part.img(v) + '.png?v=8'}" alt="" loading="lazy" data-maker-live="${part.tiles}">${part.wide ? '' : `<span>${nice(v)}</span>`}</button>`,
           )
           .join('') +
         '</div>';
