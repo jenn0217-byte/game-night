@@ -4612,6 +4612,9 @@ html.tv3d:not(.land) body #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) {
     font-size: 46px !important;
     height: 66px;
   }
+  html.land:not(.big) #tvstage .qbhud .lsb-chip em ~ * {
+    font-size: 32px !important;
+  }
   html.land:not(.big) #tvstage .qbhud .lsb-chip .av {
     width: 72px !important;
     height: 72px !important;
@@ -4621,6 +4624,47 @@ html.tv3d:not(.land) body #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) {
   }
   html.land:not(.big) #tvstage .qbhud .lsb-chip.up {
     box-shadow: 0 0 0 6px var(--pc, #f2559a) !important;
+  }
+}
+/* QB Toss held upright: only the middle of the picture shows, so the scores stand in it, beside the close-up */
+@media (orientation: portrait) {
+  html:not(.land, .big) #tvstage .qbhud {
+    left: auto;
+    right: 50%;
+    top: 44px;
+    margin-right: -338px;
+  }
+  html:not(.land, .big) #tvstage .qbhud .lsb-title {
+    display: none !important;
+  }
+  html:not(.land, .big) #tvstage .qbhud .lsb-row-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  html:not(.land, .big) #tvstage .qbhud .lsb-chip {
+    display: flex;
+    align-items: center;
+  }
+  html:not(.land, .big) #tvstage .qbhud .lsb-chip span {
+    font:
+      600 36px/1 Fredoka,
+      sans-serif;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html:not(.land, .big) #tvstage .qbhud .lsb-chip em {
+    font-size: 40px !important;
+    height: 58px;
+  }
+  html:not(.land, .big) #tvstage .qbhud .lsb-chip .av {
+    display: none;
+  }
+  html.tv3d #tvstage .qbhud .lsb-chip em ~ * {
+    font-size: 30px !important;
   }
 }
 /* Bingo on one phone: the round X stands at the foot of the page, clear of the number board */

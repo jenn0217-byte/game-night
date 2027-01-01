@@ -3773,13 +3773,16 @@ html.ph.ph body .cqph.cqph .cqbtn:not(.alt, .red, [disabled], [data-a='cq-accuse
   color: #fff !important;
 }
 /* Boxing, held upright: the count after a knockdown stands large above the ring; what to do is on the big button */
-html:not(.land, .big) #tvstage .bxcount.bxcount {
+html:not(.big) #tvstage .bxcount.bxcount {
   top: 22%;
 }
-html:not(.land, .big) #tvstage .bxcount.bxcount b {
+html.land:not(.big) #tvstage .bxcount.bxcount {
+  top: 31%;
+}
+html:not(.big) #tvstage .bxcount.bxcount b {
   font-size: 230px;
 }
-html:not(.land, .big) #tvstage .bxcount.bxcount b + span {
+html:not(.big) #tvstage .bxcount.bxcount b + span {
   display: none;
 }
 /* Boxing's start page, held sideways: the picture beside it already tells how to punch, here the words were cut off */
