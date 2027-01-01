@@ -539,3 +539,10 @@ G.pong = {
     if (a === 'pong-start' || a === 'pong-again') return this.start();
   },
 };
+/* the last point blinks on the score before the result card comes up */
+let pongEnd = { id: '', at: 0 };
+holdResultCard('pong', game => {
+  if (route.id !== game.id || !document.getElementById('ppcv')) return false;
+  if (pongEnd.id !== game.id) pongEnd = { id: game.id, at: performance.now() };
+  return performance.now() - pongEnd.at < 1500;
+});

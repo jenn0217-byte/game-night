@@ -1961,3 +1961,16 @@ G.pool = {
     }
   },
 };
+/* the last shot rolls out and the words on the cloth are read before the result card comes up */
+holdResultCard('pool', game => {
+  const state = route.id === game.id && document.getElementById('cv-host') && G.pool.currentState();
+  if (!state || !state.balls) return false;
+  const shot = game.lastShot,
+    now = performance.now();
+  if (state.sim || state.strike || (shot && shot.id !== state.seen)) {
+    state.restedAt = 0;
+    return true;
+  }
+  state.restedAt ||= now;
+  return now - state.restedAt < 1300;
+});

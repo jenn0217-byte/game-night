@@ -153,6 +153,7 @@ test('paint: the last shots land before the result card comes up', async () => {
   }
 });
 
+<<<<<<< ours
 test('Word Duel: the last guess turns over before the words, the keys or the card tell who won', async () => {
   const app = await start();
   try {
@@ -195,6 +196,54 @@ test('Word Duel: the last guess turns over before the words, the keys or the car
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.seen.at(-1).includes('card'), null, { timeout: 20000 });
     assert.deepEqual(await page.evaluate(() => window.seen), ['turning', 'turned', 'turned told', 'turned told card']);
+=======
+test('pool: the 8 ball drops and the words on the cloth are read before the result card comes up', async () => {
+  const app = await start();
+  try {
+    const page = await app.open({ viewport: { width: 390, height: 844 } });
+    await page.evaluate(() => window.BotGames.start('pool', 'easy'));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector('#modal [data-act="pool-start"]')?.click());
+    await page.waitForSelector('#cv-host canvas');
+    await page.evaluate(() => {
+      const kept = JSON.parse(localStorage['gn2-practice']);
+      const game = Object.values(kept.games).find(g => g.type === 'pool');
+      // the 8 stands in front of the corner pocket, the cue ball right below it
+      const places = { 0: [91, 80], 8: [91, 30], 14: [20, 20] };
+      for (const ball of game.balls) {
+        if (places[ball.n]) [ball.x, ball.y] = places[ball.n];
+        else ball.in = 1;
+      }
+      Object.assign(game, {
+        groups: { p1: 'solid', p2: 'stripe' },
+        turn: 'p1',
+        lastShot: { id: 'before', by: 'p1', from: game.balls, a: 0, p: 0.1 },
+      });
+      localStorage['gn2-practice'] = JSON.stringify(kept);
+    });
+    await page.reload();
+    await page.waitForSelector('#cv-host canvas');
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      window.seen = {};
+      setInterval(() => {
+        const game = Object.values(JSON.parse(localStorage['gn2-practice']).games).find(g => g.type === 'pool');
+        if (game.status === 'done') window.seen.won ||= performance.now();
+        if (document.querySelector('body > .chres')) window.seen.card ||= performance.now();
+      }, 10);
+    });
+    await page.mouse.move(390 * 0.055, 844 * 0.6);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(390 * 0.055, 844 * (0.6 + 0.02 * i));
+      await page.waitForTimeout(25);
+    }
+    await page.mouse.up();
+    await page.waitForSelector('body > .chres', { timeout: 20000 });
+    await page.waitForTimeout(50);
+    const { won, card } = await page.evaluate(() => window.seen);
+    assert.ok(card - won > 1200, `the words could be read (${Math.round(card - won)} ms)`);
+>>>>>>> theirs
   } finally {
     await app.close();
   }
