@@ -945,6 +945,13 @@
             ['tap your item to use it\\.', 'press space to use your item.'],
             ['Tap: (?=throws ahead|drops behind|big boost|super speed)', 'Space: '],
             ['Tap to drop', 'Press space to drop'],
+            // a mouse is flicked, not swiped
+            ...(['tvbowl', 'tvdarts', 'tvcorn', 'tvskee'].includes(KEY)
+              ? [
+                  ['Hold and swipe up', 'Hold the mouse button and flick up'],
+                  ['\\bswipe\\b', 'flick'],
+                ]
+              : []),
           ]
         : []),
     ])

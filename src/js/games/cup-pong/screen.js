@@ -1192,9 +1192,9 @@ G.cup = {
           ctx.restore();
         }
         if (myTurn && th === 2 && !(sim && !state.busy)) {
-          // the spare ball waits on the table at the left edge, grey (measured: centre 4.15,171.3)
-          cupBallShadow(ctx, -20.1, CP.br, -12.9, 0.5);
-          cupBall(ctx, -20.1, CP.br, -12.9, null, true);
+          // the spare ball waits on the table at the right edge, grey (at the left the menu button covered it)
+          cupBallShadow(ctx, 20.1, CP.br, -12.9, 0.5);
+          cupBall(ctx, 20.1, CP.br, -12.9, null, true);
         }
       }
       const waitBox =

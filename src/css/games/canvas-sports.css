@@ -424,6 +424,16 @@ body.chres-on .cpdone {
   top: 138px;
   margin-top: 0;
 }
+/* in a low, wide window (a computer, a tablet held sideways) the cups at the back were above the picture */
+@media (orientation: landscape) {
+  .cpstage .cvwrap.cupwrap {
+    max-width: calc(100dvh / 1.48);
+    margin-inline: auto;
+  }
+  html .cpstage > [data-act='cup-menu'].cpmenu {
+    left: max(6px, calc(50% - 100dvh / 2.96 + 6px)) !important;
+  }
+}
 /* beside an iPhone's camera and below the picture the room goes on, no white strip */
 @media (max-width: 619px) and (orientation: portrait) {
   html:root.ingame:has(.cvwrap.cupwrap),
