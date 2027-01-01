@@ -1888,6 +1888,12 @@
       sc = Math.min(w / 1920, h / 1080);
       W = /^retro/.test(KEY) && w / h > 1.8 ? Math.min(2480, Math.round(w / (h / 1080))) : 1920;
       if (W > 1920) sc = h / 1080;
+      /* a tablet: the field fills the whole screen instead of leaving dark bars above and below */
+      if (/^retro/.test(KEY) && h > 560 && w / h < 1.76) {
+        sc = h / 1080;
+        W = Math.max(1400, Math.round(w / sc));
+        sc = w / W;
+      }
       H = 1080;
       top = Math.round((h - 1080 * sc) / 2);
       left = Math.round((w - W * sc) / 2);
