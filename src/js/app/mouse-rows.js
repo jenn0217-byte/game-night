@@ -1,6 +1,6 @@
 /*
  * On a computer: a row that slides sideways (the games on Home, the kinds in the shop) can be pulled
- * along with the mouse, as a finger does on a phone.
+ * along with the mouse, as a finger does on a phone, and Escape closes an open sheet like its Cancel button.
  */
 (function () {
   'use strict';
@@ -59,5 +59,11 @@
   );
   addEventListener('dragstart', event => {
     if (row) event.preventDefault();
+  });
+
+  addEventListener('keydown', event => {
+    const sheet = document.getElementById('modal');
+    if (event.key !== 'Escape' || event.defaultPrevented || !sheet || sheet.hidden) return;
+    sheet.querySelector('[data-act="close"]')?.click();
   });
 })();

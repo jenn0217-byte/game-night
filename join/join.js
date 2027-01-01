@@ -13,7 +13,7 @@
   let app = null,
     box = null,
     spareKey = null;
-  const LOGO = '<span class="lj-logo"><img src="' + PIC + 'lavi.webp" alt="">Lavi Games</span>';
+  const LOGO = '<span class="lj-logo"><img src="' + PIC + 'lavi.webp?v=2" alt="">Lavi Games</span>';
   const field = (id, label, attr, hint) =>
     `<label class="lj-f" for="lj-${id}">${label}</label><input class="lj-i" id="lj-${id}" ${attr} aria-describedby="lj-${id}-h"><p class="lj-h" id="lj-${id}-h">${hint || ''}</p>`;
   const nameBox = (value, max) =>
@@ -93,15 +93,15 @@
   };
 
   function welcome(note) {
-    show(`<div class="lj-top">${LOGO}<img class="lj-crew" src="${PIC}crew.webp" alt=""></div>
+    show(`<div class="lj-top">${LOGO}<img class="lj-crew" src="${PIC}crew.webp?v=2" alt=""></div>
       <div class="lj-card"><h1>Welcome to Lavi Games</h1>${note ? `<p class="lj-note">${esc(note)}</p>` : ''}<button class="lj-b" data-lj="login">Log in</button><button class="lj-b soft" data-lj="new">Create account</button><p class="lj-s">You need an invite to create one.</p></div>`);
   }
   function needInvite() {
-    show(`<div class="lj-bar"><button class="lj-back" data-lj="welcome" aria-label="Back"></button><h1>Create account</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}one.webp" alt=""></div>
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="welcome" aria-label="Back"></button><h1>Create account</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}one.webp?v=2" alt=""></div>
       <div class="lj-card"><h2>Open your invite first</h2><p class="lj-note">Tap the link a friend sent you, and you can make your account there. No link yet? Ask someone who plays to send you one.</p><button class="lj-b" data-lj="welcome">OK</button></div>`);
   }
   function login(back) {
-    show(`<div class="lj-bar"><button class="lj-back" data-lj="${back || 'welcome'}" aria-label="Back"></button><h1>Log in</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="${back || 'welcome'}" aria-label="Back"></button><h1>Log in</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp?v=2" alt=""></div>
       <form class="lj-card" novalidate>${nameBox('', 15)}${passBox('pass', 'Password')}${err}<button class="lj-b lj-go">Log in</button><button type="button" class="lj-link" data-lj="forgot">Forgot your password?</button><button type="button" class="lj-link" data-lj="code">I have a code</button></form>`);
     onSubmit(async () => {
       const s = await A.login(val('user'), val('pass'));
@@ -131,7 +131,7 @@
   }
   /* the 6 numbers from "Get code" on the player's other phone */
   function code() {
-    show(`<div class="lj-bar"><button class="lj-back" data-lj="login" aria-label="Back"></button><h1>Use a code</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="login" aria-label="Back"></button><h1>Use a code</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp?v=2" alt=""></div>
       <form class="lj-card" novalidate>${field('code', 'Your code', 'inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" enterkeyhint="go"', 'On your other phone, open People and tap Get code.')}${err}<button class="lj-b lj-go">Sign in</button></form>`);
     onSubmit(async () => {
       const wrong = await window.LaviNav.useCode(val('code'));
@@ -140,13 +140,13 @@
     $('#lj-code').focus();
   }
   function forgot() {
-    show(`<div class="lj-bar"><button class="lj-back" data-lj="login" aria-label="Back"></button><h1>Forgot your password?</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="login" aria-label="Back"></button><h1>Forgot your password?</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp?v=2" alt=""></div>
       <div class="lj-card"><h2>Ask a friend for a new link</h2><p class="lj-note">Any friend you play with can open People, tap your name and send you a new sign-in link. It opens your games with them again, and you pick a new name and password.</p><button class="lj-b" data-lj="login">Back to log in</button></div>`);
   }
   function create(opt) {
     opt = opt || {};
     const fresh = opt.fresh;
-    show(`${fresh ? '' : '<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Your account</h1></div>'}<div class="lj-top small">${fresh ? LOGO + `<img class="lj-one" src="${PIC}one.webp" alt="">` : `<div class="lj-one lj-me">${app.figure()}</div>`}</div>
+    show(`${fresh ? '' : '<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Your account</h1></div>'}<div class="lj-top small">${fresh ? LOGO + `<img class="lj-one" src="${PIC}one.webp?v=2" alt="">` : `<div class="lj-one lj-me">${app.figure()}</div>`}</div>
       <form class="lj-card" novalidate><h1>${fresh && (opt.by || !app.name()) ? 'You’re invited to play' : 'Add a password'}</h1>${fresh && opt.by ? `<p class="lj-note">${esc(opt.by)} is waiting for you. Lavi Games is 80 games to play together on your phones or the TV.</p>` : fresh ? '' : '<p class="lj-note">Then you can log in on any phone with your name. Your games, coins and character stay the same.</p>'}
       ${nameBox(/^Player [12]$/.test(app.name()) ? '' : app.name().slice(0, 12), 12)}${passBox('pass', 'Password', true)}${err}<button class="lj-b lj-go">${fresh ? 'Create account' : 'Save'}</button>${fresh ? '<p class="lj-s">Have an account? <button type="button" class="lj-link in" data-lj="login-invite">Log in</button></p>' : ''}</form>`);
     let t = 0,
@@ -189,14 +189,14 @@
   }
   /* Four ready-made characters, so a new player is in within a tap. Everything can be changed later. */
   const LOOKS = [
-    { hairstyle: 'elvsmaxwellhair', hair: 'chestnut', top: 'hoodie', topcol: 'black', eye: 'hazel', skin: 'amber' },
+    { hairstyle: 'mQuiff', hair: 'chestnut', top: 'hoodie', topcol: 'black', eye: 'hazel', skin: 'amber' },
     { hairstyle: 'pLongStraight', hair: 'darkbrown', top: 'hoodie', topcol: 'white', eye: 'green', skin: 'warm_beige' },
     { hairstyle: 'pBlondeBob', hair: 'copper', top: 'hoodie', topcol: 'sky', eye: 'blue', skin: 'rosy' },
-    { hairstyle: 'elvsmaxwellhair', hair: 'black', top: 'hoodie', topcol: 'teal', eye: 'brown', skin: 'deep' },
+    { hairstyle: 'mTwists', hair: 'black', top: 'hoodie', topcol: 'teal', eye: 'brown', skin: 'deep' },
   ];
   function look(pick) {
     const n = pick || 0;
-    show(`<div class="lj-bar lj-in"><h1>Hi ${esc(app.name())}, pick a look</h1></div><div class="lj-look"><div class="lj-big"><img src="${PIC}look${n + 1}.webp" alt=""></div><div class="lj-four" role="group" aria-label="Looks">${LOOKS.map((_, i) => `<button data-ljlook="${i}" aria-label="Look ${i + 1}" aria-pressed="${i === n}"><img src="${PIC}look${i + 1}.webp" alt=""></button>`).join('')}</div>
+    show(`<div class="lj-bar lj-in"><h1>Hi ${esc(app.name())}, pick a look</h1></div><div class="lj-look"><div class="lj-big"><img src="${PIC}look${n + 1}.webp?v=2" alt=""></div><div class="lj-four" role="group" aria-label="Looks">${LOOKS.map((_, i) => `<button data-ljlook="${i}" aria-label="Look ${i + 1}" aria-pressed="${i === n}"><img src="${PIC}look${i + 1}.webp?v=2" alt=""></button>`).join('')}</div>
       <button class="lj-b plain" data-ljgo="edit">Change hair, face and clothes</button><span class="lj-gap"></span><button class="lj-b" data-ljgo="play">Start playing</button></div>`);
     box.onclick = e => {
       const element = e.target.closest('[data-ljlook]'),

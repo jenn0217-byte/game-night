@@ -486,10 +486,7 @@ test('held sideways on a small phone, the level and the coins stay behind a game
   await page.waitForSelector('#modal:not([hidden]) .sheet');
   const after = await at();
   await page.keyboard.press('Escape');
-  await page.evaluate(() => {
-    const modal = document.getElementById('modal');
-    if (!modal.hidden) window.history.back();
-  });
+  await page.waitForFunction(() => document.getElementById('modal').hidden);
   await page.setViewportSize(size);
   assert.deepEqual([before, after], ['coins', 'sheet']);
 });
