@@ -3,37 +3,6 @@
  * fire. Hold your cover to duck and reload.
  */
 (() => {
-  const IM = {};
-  for (const k in PLAYER_PICTURES) {
-    const image = new Image();
-    image.src = PLAYER_PICTURES[k];
-    IM[k] = image;
-  }
-  const tintedPictures = {};
-  const tinted = (k, col) => {
-    const id = k + col;
-    if (tintedPictures[id]) return tintedPictures[id];
-    const b = IM[k],
-      m = IM[k + 'T'];
-    if (!b.complete || !b.naturalWidth || !m.complete || !m.naturalWidth) return null;
-    const canvas = document.createElement('canvas');
-    canvas.width = b.naturalWidth;
-    canvas.height = b.naturalHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(m, 0, 0);
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = col;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.globalCompositeOperation = 'destination-in';
-    ctx.drawImage(m, 0, 0);
-    const o = document.createElement('canvas');
-    o.width = canvas.width;
-    o.height = canvas.height;
-    const y = o.getContext('2d');
-    y.drawImage(b, 0, 0);
-    y.drawImage(canvas, 0, 0);
-    return (tintedPictures[id] = o);
-  };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     lineColor = '#2A2035';
   const RIVAL_NUMBERS = [26, 31, 11, 7, 20, 8];
@@ -490,6 +459,22 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     return canvas;
   };
+  /* somebody whose picture is still being drawn: a small figure in their color, never an empty spot */
+  const drawStandIn = (ctx, x, y, col) => {
+    const shape = (fill, build) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      build();
+      ctx.fill();
+    };
+    shape('#3E4A6B', () => ctx.roundRect(x - 1.5, y - 2.6, 3, 2.8, 0.7));
+    shape(col, () => ctx.roundRect(x - 2, y - 5.6, 4, 3.7, 1.3));
+    shape('#F1C9A5', () => ctx.arc(x, y - 7.3, 2.3, 0, 7));
+    shape(col, () => {
+      ctx.arc(x, y - 7.6, 2.45, Math.PI, 0);
+      ctx.closePath();
+    });
+  };
   /* the marker: body, barrel, paint hopper */
   const drawRushGun = (ctx, x, y, ax, ay, col, kick) => {
     const angle = Math.atan2(ay * 0.62, ax),
@@ -816,7 +801,7 @@
             else gun(enemy.x, enemy.y, enemy.ax, enemy.ay);
           }
           const icon = rushPicture(enemy.lk || 0, enemy.out ? 'cry' : 'smug');
-          if (icon) {
+          if (icon && !(window.figureBox && !figureBox(icon)[0])) {
             ctx.strokeStyle = enemy.cap ? '#FFC83D' : paintColor;
             ctx.lineWidth = 0.5;
             ctx.beginPath();
@@ -835,22 +820,12 @@
             }
             ctx.restore();
           } else {
-            const im = tinted('stand', enemy.cap ? '#FFC83D' : paintColor),
-              hh = 9.5;
-            if (im) {
-              const w = (hh * im.width) / im.height;
-              ctx.save();
-              ctx.translate(enemy.x, enemy.y + 0.8);
-              if (enemy.out) ctx.rotate(enemy.out * 2);
-              const bob = enemy.vx || enemy.vy ? Math.sin(t / 70 + enemy.x) * 0.4 : 0;
-              ctx.drawImage(im, -w * 0.42, -hh + bob, w, hh);
-              ctx.restore();
-            } else {
-              ctx.fillStyle = paintColor;
-              ctx.beginPath();
-              ctx.arc(enemy.x, enemy.y - 3, 2.6, 0, 7);
-              ctx.fill();
-            }
+            const bob = enemy.vx || enemy.vy ? Math.sin(t / 70 + enemy.x) * 0.4 : 0;
+            ctx.save();
+            ctx.translate(enemy.x, enemy.y + 0.8);
+            if (enemy.out) ctx.rotate(enemy.out * 2);
+            drawStandIn(ctx, 0, bob, enemy.cap ? '#FFC83D' : paintColor);
+            ctx.restore();
           }
         }
         if (W6 && enemy.wd && !enemy.out) {
@@ -943,16 +918,17 @@
             if (pose.gun > 0) g9();
           }
         } else {
-          gun(player.x, player.y, player.ax, player.ay);
+          if (W6) g9();
+          else gun(player.x, player.y, player.ax, player.ay);
           if (oh) {
             const md = state.flash > 0 ? 'cry' : state.combo > 3 ? 'cheer' : 'happy',
               im = snowballKidPicture(me, md),
               figureBounds = im && window.figureBox ? figureBox(im) : null,
               by = player.y + 1 + (player.mv > 0.1 ? Math.sin(t / 70) * 0.4 : 0);
-            if (figureBounds) {
+            if (figureBounds && figureBounds[0] > 0) {
               const k = 9.6 / (figureBounds[1] - figureBounds[0]);
               ctx.drawImage(im, player.x - 100 * k, by - figureBounds[1] * k, 200 * k, im._h * k);
-            } else arcMe(ctx, player.x, by, 9.5, md);
+            } else drawStandIn(ctx, player.x, by, mc);
           }
           ctx.strokeStyle = mc;
           ctx.lineWidth = 0.5;

@@ -1,17 +1,5 @@
 /* shared art for arcade games */
 
-const arcMe = (ctx, x, y, w, mood) => {
-  const im = snowballKidPicture(me, mood || 'happy');
-  if (im) {
-    const h = (w * im._h) / 200;
-    ctx.drawImage(im, x - w / 2, y - h, w, h);
-  } else {
-    ctx.fillStyle = PLAYER_COLORS[me];
-    ctx.beginPath();
-    ctx.arc(x, y - w * 0.6, w * 0.4, 0, 7);
-    ctx.fill();
-  }
-};
 const arcadeText = (ctx, t, x, y, f, col, al) => {
   ctx.font = golfFont(f, 900);
   ctx.textAlign = al || 'center';

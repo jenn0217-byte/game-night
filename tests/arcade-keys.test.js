@@ -59,6 +59,10 @@ test('piano: D, F, J and K are the four lanes', async () => {
       return now && now.S && now.hasPictures && !now.hold ? now.S.rows[now.S.next] : null;
     });
   await until(async () => (await lane()) !== null, 'the tiles', 30000);
-  for (let i = 0; i < 3; i++) await page.keyboard.press(['d', 'f', 'j', 'k'][await lane()]);
-  assert.ok((await page.evaluate(() => window.arcadeState().S.next)) >= 3);
+  const played = () => page.evaluate(() => window.arcadeState().S.next);
+  // a tile that is still under the scores waits for the next try
+  await until(async () => {
+    await page.keyboard.press(['d', 'f', 'j', 'k'][await lane()]);
+    return (await played()) >= 3;
+  }, 'three tiles');
 });

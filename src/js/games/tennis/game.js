@@ -437,10 +437,3 @@
     }
   };
 })();
-
-const PLAYER_PICTURES = {
-  stand: 'gi/6b548c027e7b55.webp?v=1',
-  standT: 'gi/69b231f36ce217.webp?v=1',
-  crouch: 'gi/d0c7755c54eb49.webp?v=1',
-  crouchT: 'gi/abe1d4da0147e7.webp?v=1',
-};
