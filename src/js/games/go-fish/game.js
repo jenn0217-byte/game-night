@@ -467,10 +467,10 @@ G.fish = {
         ? `<div class="ffoot">${rematchButton(game, `<button class="btn" data-act="fish-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
         : '';
     return `${head('Go Fish')}${FISH_DEFS}<div class="fsc${can ? ' mine' : ''}">
-      <div class="fhud">${av(me)}<div class="ofan" aria-label="${nameHtml(opp)} has ${count} cards">${ofan}<span class="fcnt">${count}</span></div>${av(opp)}</div>
-      <div class="fpond" aria-label="Pond, ${pn} cards">${pond}${pn ? '' : '<span class="fempty">Pond is empty</span>'}<span class="fplab">${pn} left in the pond</span><div class="fmsg">${cap}${sub ? `<small>${sub}</small>` : ''}</div></div>
+      <div class="fhud">${av(me)}<div class="ofan" aria-label="${nameHtml(opp)} has ${count} cards">${ofan}${count ? `<span class="fcnt">${count}</span>` : ''}</div>${av(opp)}</div>
+      <div class="fpond" aria-label="Pond, ${pn} cards">${pond}${pn || cap || sub ? '' : '<span class="fempty">Pond is empty</span>'}${game.status === 'done' ? '' : `<span class="fplab">${pn} left in the pond</span>`}<div class="fmsg">${cap}${sub ? `<small>${sub}</small>` : ''}</div></div>
       <div class="fstat">${status}${hint}</div>
-      <div class="fhand" style="--rows:1">${handHtml || '<span class="fnone">No cards</span>'}</div>${foot}
+      <div class="fhand" style="--rows:1">${handHtml || (game.status === 'done' ? '' : '<span class="fnone">No cards</span>')}</div>${foot}
     </div>`;
   },
   after(game) {
