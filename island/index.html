@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 .joy{position:absolute;left:18px;bottom:22px;width:150px;height:150px;border-radius:50%;background:#ffffff55;box-shadow:inset 0 0 0 3px #ffffff99;z-index:20}
 .joy b{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:#8e63d2;box-shadow:0 5px 0 #6a44ad}
 .joy{transition:opacity .2s,translate .18s ease-out}.joy.held{transition:none}
-.turn{position:absolute;left:24px;bottom:186px;display:flex;gap:10px;z-index:20}
+.turn{position:absolute;left:24px;bottom:186px;display:flex;gap:10px;z-index:20} .indoors .turn{display:none}
 .turn button{width:44px;height:44px;border:0;border-radius:50%;background:#fffaf0;color:#8e63d2;font:700 22px Fredoka;box-shadow:0 4px 0 #0002}
 .btns{position:absolute;right:16px;bottom:26px;width:180px;height:150px;z-index:20}
 .btns button{position:absolute;border:0;border-radius:50%;color:#fff;font:400 34px Lilita;box-shadow:0 6px 0 #0003}
@@ -60,7 +60,7 @@ window.models3dRoot = window.models3dRoot || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
 // full addresses: inside the phone app Safari looks for './store.js' beside the app, not beside this page
 const part = file => import(new URL(file, document.baseURI).href);
-const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=8'); const { startIsland } = await part('game.js?v=22'); const { thumbStick } = await part('stick.js?v=1');
+const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=8'); const { startIsland } = await part('game.js?v=24'); const { thumbStick } = await part('stick.js?v=1');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };
@@ -96,7 +96,7 @@ const keys = {}; addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 
 document.getElementById('ba').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'a'); try { navigator.vibrate && navigator.vibrate(8) } catch (_) { } });
 document.getElementById('bb').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'b') });
 document.getElementById('btl').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'l') }); document.getElementById('btr').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'r') }); addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'q') isl.press(me, 'l'); if (k === 'e') isl.press(me, 'r') });
-(function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = pl && (pl.hint || (pl.near && pl.near.txt) || ''); const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } const wb = isl.wordB(me), bbl = document.getElementById('bbl'); if (bbl.textContent !== wb) bbl.textContent = wb; } /* whole words, two lines */)();
+(function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = (pl && (pl.hint || (pl.near && pl.near.txt)) || '').split(/(?: · )?<i>B/)[0]; const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } const wb = isl.wordB(me), bbl = document.getElementById('bbl'); if (bbl.textContent !== wb) bbl.textContent = wb; } /* whole words, two lines */)();
 window.islandState = { isl, store, showPanel, closePanel };
 window.DONE = 1;
 </script></body></html>
