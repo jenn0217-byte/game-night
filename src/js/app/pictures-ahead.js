@@ -5,6 +5,7 @@
  */
 {
   const FIRST = {
+    diner: /^(df_|dn_(burger|pancake|pie|pizza|salad|plate|dirty|dome|clip|jar|table|podium)$)/,
     hopper: /^dj_/,
     knock: /^pg_stand/,
     paint: /^pb_/,
@@ -17,11 +18,13 @@
     boxing: /^bg_boxing$/,
     tilt: /^wk_(gstar|ring)/,
   };
+  /* the diner can open before its last dish is there: fetched ahead, but its start button never waits */
+  const OPENS_AT_ONCE = new Set(['diner']);
   const picturesOf = key => Object.keys(GameArt).filter(name => FIRST[key].test(name));
   const waiting = {};
   /* false while the pictures of a game are still on their way, 5 seconds at most */
   window.picturesReady = key => {
-    if (!FIRST[key]) return true;
+    if (!FIRST[key] || OPENS_AT_ONCE.has(key)) return true;
     const run = (waiting[key] ||= { ready: false, since: performance.now() });
     run.ready ||= performance.now() - run.since > 5000 || picturesOf(key).every(name => gamePicture(name).complete);
     return run.ready;

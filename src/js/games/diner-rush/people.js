@@ -388,9 +388,10 @@ const im = k => {
   let i = personImages[k];
   const v = DNP.ver(k);
   if (!i) {
-    i = personImages[k] = new Image();
+    /* furniture and dishes come from the shared pictures, which are fetched while the first page is open */
+    i = personImages[k] = v || !GameArt[k] ? new Image() : gamePicture(k);
     i._v = v;
-    i.src = GameArt[k] || '';
+    if (v) i.src = GameArt[k] || '';
     return i;
   }
   if (i._v !== v) {

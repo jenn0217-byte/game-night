@@ -440,12 +440,12 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
     return `<div style="position:relative;width:100%;display:flex;flex-direction:column;align-items:center">${h}</div>`;
   });
 
-  addStep(dinerMenu, 'homeCard', next => {
+  addStep(dinerMenu, 'homeCard', (next, scored) => {
     const gameArt = window.GameArt || {};
     return (
       (gameArt.dn_host_wave
         ? `<img src="${gameArt.dn_host_wave}" alt="" style="height:110px;display:block;margin:-6px auto 0">`
-        : '') + next()
+        : '') + next(scored)
     );
   });
 }

@@ -137,7 +137,7 @@ const dinerWorld = (state, layout, dt, closed) => {
           y: state.rnd() < 0.5 ? layout.A1 : layout.A2,
         };
         state.spill.push(s);
-        dnPop(state, 'SPILL!', s.x, s.y - 6, '#9BD8FF');
+        dnPop(state, 'SPILL!', s.x, s.y + 4, '#9BD8FF');
       }
     }
   }
@@ -212,7 +212,22 @@ window.dinerFloor = (ctx, state, layout, t) => {
     spr(ctx, 'df_highchair', hx, 66, 7);
   }
 };
+/* guests who run without paying: drawn between the tables, so the hearts in front of them stay readable */
+const thiefBob = t => Math.abs(Math.sin(t / 70)) * 1.2;
+const drawThief = (ctx, r, t) => {
+  for (let k = r.n - 1; k >= 0; k--)
+    spr(
+      ctx,
+      guestPicture(r, k, 'walk' + ((Math.floor(t / 70) + k) % GUEST_STEPS)),
+      r.x + (k - (r.n - 1) / 2) * 4,
+      r.y - thiefBob(t),
+      6.6,
+      0,
+      true,
+    );
+};
 window.dinerTopLayer = (ctx, state, layout, t) => {
+  const tagPlaces = [];
   state.tab.forEach((T, i) => {
     const [x, y] = layout.tab[i];
     if (T.hc) spr(ctx, 'df_highchair', x - 20 * (state._ts || 1) - 3, y - 3, 5.6);
@@ -228,25 +243,19 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
         ctx.globalAlpha = waits ? 1 : Math.max(0, Math.min(1, (4 - ag) / 0.5));
         /* below the hearts, or above the number at the edge of the screen; food and money stay in view */
         const edge = state.exH > 6 ? 102 : 95.4;
-        pill(ctx, tag[0], x, y + 2.4 > edge ? y - (T.ctr ? 6.7 : 27 * (state._ts || 1)) : y + 2.4, tag[1]);
+        const tagY = y + 2.4 > edge ? y - (T.ctr ? 6.7 : 27 * (state._ts || 1)) : y + 2.4;
+        ctx.font = dnF(2.1, 900);
+        const half = (ctx.measureText(tag[0]).width + 3) / 2,
+          under = tagPlaces.find(p => Math.abs(p.y - tagY) < 4.4 && Math.abs(p.x - x) < p.half + half);
+        /* two rows close together: the second tag moves beside the first */
+        const tagX = under ? under.x + under.half + half + 0.8 : x;
+        tagPlaces.push({ x: tagX, y: tagY, half });
+        pill(ctx, tag[0], tagX, tagY, tag[1]);
         ctx.globalAlpha = 1;
       }
     }
   });
-  (state.run || []).forEach(r => {
-    const bob = Math.abs(Math.sin(t / 70)) * 1.2;
-    for (let k = r.n - 1; k >= 0; k--)
-      spr(
-        ctx,
-        guestPicture(r, k, 'walk' + ((Math.floor(t / 70) + k) % GUEST_STEPS)),
-        r.x + (k - (r.n - 1) / 2) * 4,
-        r.y - bob,
-        6.6,
-        0,
-        true,
-      );
-    pill(ctx, 'THIEF! TAP!', r.x, r.y - 19 - bob, '#E5322B');
-  });
+  (state.run || []).forEach(r => pill(ctx, 'THIEF! TAP!', r.x, r.y - 19 - thiefBob(t), '#E5322B'));
   state.fl.forEach(server => {
     if (server.hc) spr(ctx, 'df_highchair', server.x + 7, server.y * state.H - 3, 5.4);
   });

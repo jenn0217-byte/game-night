@@ -384,7 +384,7 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
             ctx,
             'HOT ' + Math.ceil(8 - (state.t - T.hotT)),
             layout.pass[j][0],
-            layout.pass[j][1] - 18.4,
+            layout.pass[j][1] - 17.3,
             '#FF7A1A',
             '#fff',
             1.2,

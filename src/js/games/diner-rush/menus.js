@@ -86,10 +86,20 @@ const upCost = (lv, k) =>
     if (dinerUi.res) return hd(dinerUi.res.mode) + '<div class="arccard">' + dinerMenu.result() + '</div></div>';
     if (dinerUi.pick)
       return hd(dinerUi.pick) + '<div class="arccard">' + dinerMenu.picker(dinerUi.pick) + '</div></div>';
-    return html
-      .replace(/(<span class="tcap[^"]*">)[^<]*/, '$1DINER RUSH')
-      .replace(/(<small class="tnote">)[^<]*/, '$1Pick how you want to play')
-      .replace(/(<div class="arccard">[\s\S]*?)<p>[\s\S]*?<\/p>/, (m, a) => a + dinerMenu.homeCard());
+    const scored = Object.keys(game.res || {}).length > 0;
+    /* once somebody has played the quick match, its scores and its button come first */
+    return (
+      scored
+        ? html
+            .replace(/(<span class="tcap[^"]*">)[^<]*/, '$1QUICK MATCH')
+            .replace('<div class="arccard">', '<div class="arccard quick-match-first">')
+        : html
+            .replace(/(<span class="tcap[^"]*">)[^<]*/, '$1DINER RUSH')
+            .replace(/(<small class="tnote">)[^<]*/, '$1Pick how you want to play')
+    ).replace(
+      /(<div class="arccard[^"]*">[\s\S]*?)<p>[\s\S]*?<\/p>/,
+      (m, before) => before + dinerMenu.homeCard(scored),
+    );
   });
   addStep(diner, 'act', async (next, action, element, game) => {
     if (action === 'diner-solo' && game) {

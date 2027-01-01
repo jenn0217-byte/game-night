@@ -499,3 +499,23 @@ body.chres-on .cpdone {
     margin: 0 -30px;
   }
 }
+
+/* Diner Dash's first page once the quick match has a score: scores and button above the other ways to play */
+#view .arccard.quick-match-first {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#view .quick-match-first > * {
+  order: 2;
+}
+#view .quick-match-first > .arcsc2 {
+  order: 0;
+}
+#view .quick-match-first > :is(.arcplay, .tfoot) {
+  order: 1;
+}
+/* the title at the top of the screen already names the game */
+#view .quick-match-first > .arcadeBest {
+  display: none;
+}

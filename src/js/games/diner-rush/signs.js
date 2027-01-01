@@ -611,12 +611,14 @@ const levelFlag = n => {
   const o = me === 'p2' ? 'p1' : 'p2';
   return `<span class="wk5f"><i>${ava(me)}</i>${n > 1 ? `<i>${ava(o)}</i>` : ''}</span>`;
 };
-const homeCard = () => {
+const smallHeading = text =>
+  `<div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">${text}</div>`;
+const homeCard = scored => {
   const progress = dinerProgress(),
     tot = m => Object.values((progress[m] || {}).s || {}).reduce((a, b) => a + b, 0),
     pill = n =>
       `<span style="background:#FFF5CC;border-radius:99px;padding:3px 9px;font-weight:900;font-size:.8rem;white-space:nowrap">★ ${n}</span>`;
-  return `<div style="width:100%;margin:6px 0 4px">${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two servers, live', pill(tot('co') + ' / 180'))}</div><div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">Or a quick match</div><p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`;
+  return `<div class="diner-ways" style="width:100%;margin:6px 0 4px">${scored ? smallHeading('More ways to play') : ''}${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two servers, live', pill(tot('co') + ' / 180'))}</div>${scored ? '' : `${smallHeading('Or a quick match')}<p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`}`;
 };
 const levelPicker = mode => {
   const progress = dinerProgress(),
@@ -656,7 +658,7 @@ const levelPicker = mode => {
                 : k === 9
                   ? '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M11 2a6 6 0 104 9A5 5 0 0111 2z" fill="#7A3FC4" stroke="#2A2035" stroke-width="1"/></svg>'
                   : '';
-        h += `<button ${open ? '' : 'disabled'} data-act="diner-go" data-l="${n}" aria-label="Level ${k + 1}${st ? ', ' + st + ' stars' : open ? '' : ', locked'}" style="position:relative;aspect-ratio:1;border-radius:14px;border:2px solid ${open ? '#2A2035' : '#E4E1EA'};background:${cur ? '#FFD400' : st === 3 ? '#FFF1B8' : open ? '#fff' : '#F6F5F9'};color:${open ? '#2A2035' : '#B5B1C2'};font-weight:900;font-size:1.1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:${open ? 'pointer' : 'default'};padding:0;${cur ? 'box-shadow:0 3px 0 #2A2035;' : ''}"><span>${open ? k + 1 : '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>'}</span>${open ? `<small style="font-size:.62rem;line-height:1">${stars3(st)}</small>` : ''}${sp && open ? `<span style="position:absolute;top:-7px;right:-5px;font-size:.8rem">${sp}</span>` : ''}</button>`;
+        h += `<button ${open ? '' : 'disabled'} data-act="diner-go" data-l="${n}" aria-label="Level ${k + 1}${st ? ', ' + st + ' stars' : open ? '' : ', locked'}" style="position:relative;aspect-ratio:1;border-radius:14px;border:2px solid ${open ? '#2A2035' : '#E4E1EA'};background:${cur ? '#FFD400' : st === 3 ? '#FFF1B8' : open ? '#fff' : '#F6F5F9'};color:${open ? '#2A2035' : '#B5B1C2'};font-weight:900;font-size:1.1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:${open ? 'pointer' : 'default'};padding:0;${cur ? 'box-shadow:0 3px 0 #2A2035;' : ''}"><span>${open ? k + 1 : '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>'}</span>${open ? `<small style="font-size:.62rem;line-height:1">${stars3(st)}</small>` : ''}${sp ? `<span style="position:absolute;top:-7px;right:-5px;font-size:.8rem">${sp}</span>` : ''}</button>`;
       }
       h += `</div><p style="margin:-2px 10px 10px;text-align:left"><small style="color:#7A7688"><svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M9 1L3 9h4l-1 6 6-8H8z" fill="#F5A300" stroke="#2A2035" stroke-width="1" stroke-linejoin="round"/></svg> rush hour &nbsp; <svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M11 2a6 6 0 104 9A5 5 0 0111 2z" fill="#7A3FC4" stroke="#2A2035" stroke-width="1"/></svg> grand night &nbsp; 👑 finale</small></p>`;
     }

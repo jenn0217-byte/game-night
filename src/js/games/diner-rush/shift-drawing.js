@@ -117,6 +117,7 @@ D.draw = function (ctx, state, t) {
           : dinerTabDraw(ctx, state, THREE, i, x, y, t),
     ]);
   });
+  (state.run || []).forEach(r => items.push([r.y, () => drawThief(ctx, r, t)]));
   state.L.slice(0, 6).forEach((customer, i) => {
     const walk = walks.line.get(customer.id);
     let { x, y } = walk;
