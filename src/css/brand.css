@@ -221,7 +221,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
   color: var(--coins-pink) !important;
 }
 #view .wi-pill.go {
-  background: var(--coins-pink) !important;
+  background: var(--turn-sign) !important;
   color: #fff !important;
 }
 /* 2. results: the coin pill matches the TV's + coins chip; the end card keeps gold for 1st */

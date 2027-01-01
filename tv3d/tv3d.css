@@ -6102,3 +6102,12 @@ html.tv3d.land body #tvstage .dmban {
     font-size: 10.5px;
   }
 }
+/* a person who is still being drawn: a soft figure, never an empty place */
+.fig[data-fk]:empty {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 50 120 264'%3E%3Cg fill='%23c79ac0' opacity='.42'%3E%3Cpath d='M100 140c34 0 46 26 46 62 0 14-18 14-20 2v98c0 14-23 14-24 0v-52h-4v52c-1 14-24 14-24 0v-98c-2 12-20 12-20-2 0-36 12-62 46-62z'/%3E%3Ccircle cx='100' cy='99' r='46'/%3E%3C/g%3E%3C/svg%3E")
+    center bottom / auto 94% no-repeat;
+}
+.cyfig > .fig:empty {
+  width: 100%;
+  aspect-ratio: 1;
+}

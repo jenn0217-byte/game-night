@@ -282,7 +282,7 @@
   opacity: 0.35;
 }
 .cpk2.dim small {
-  color: #9a9aa0;
+  color: #6b6b73;
   text-decoration: line-through;
 }
 .csheet .row {
@@ -313,7 +313,7 @@
   box-shadow: none;
 }
 .csheet .link.cacc {
-  color: var(--bad);
+  color: #c4261d;
   font-weight: 900;
   font-size: 0.8rem;
   background: none;
@@ -347,7 +347,7 @@
   order: 0;
   font-size: 0.5rem;
   letter-spacing: 0.14em;
-  color: #8a8a90;
+  color: #62626a;
   text-align: center;
   line-height: 1;
 }
@@ -523,7 +523,7 @@
 }
 .pad .padhead span {
   font-size: 0.7rem;
-  color: #8a7a50;
+  color: #6b5d38;
 }
 .padsec {
   padding: 0 10px 0 12px;
@@ -972,7 +972,7 @@
   font-size: 0.55rem;
   font-weight: 900;
   color: #fff;
-  background: #8a8a90;
+  background: #6b6b73;
   border-radius: 6px;
   padding: 1px 5px;
   margin-top: -2px;
@@ -1012,7 +1012,7 @@
     0 3px 10px rgba(0, 0, 0, 0.18);
 }
 .ccard.kqc small {
-  color: #8a7a50;
+  color: #6b5d38;
   font-weight: 900;
 }
 .ccard.kqc b {
@@ -1188,7 +1188,7 @@
 .kq-sc-in > small,
 .kq-env-in > small {
   font-size: 0.66rem;
-  color: #9a8e70;
+  color: #6b5d38;
   font-weight: 800;
   animation: cfade 0.4s ease calc(2.2s + var(--t, 0ms)) both;
 }
@@ -1611,7 +1611,7 @@
 }
 .kq-dl-tip {
   font-size: 0.74rem !important;
-  color: #8a7a50 !important;
+  color: #6b5d38 !important;
 }
 .kq-dl-in .btn {
   min-width: 160px;
@@ -1697,7 +1697,7 @@
 }
 .pad-s .padhead span {
   font-size: 0.7rem;
-  color: #8a7a50;
+  color: #6b5d38;
 }
 @media (max-height: 640px) {
   .kq-dl-c .ccard {
@@ -1717,7 +1717,7 @@
 }
 .kqno {
   font: 900 0.9rem var(--body);
-  color: #9a8e70;
+  color: #6b5d38;
 }
 .cardbtn.kqbefore {
   position: relative;

@@ -119,7 +119,7 @@ body.ingame #toast {
   filter: grayscale(0.5);
 }
 .cdl-pp.dim small {
-  color: #8a8a90;
+  color: #62626a;
 }
 /* ground the spinner in a soft dock tucked under the board so it isn't an orphan floating on blue */
 .gp-sl .slbot {
