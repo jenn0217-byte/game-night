@@ -663,21 +663,8 @@ const room = (ctx, state, layout, t) => {
     spr(ctx, 'df_griddle', x0 + 25, floorTop - 12.4, 11);
     spr(ctx, 'df_fryer', x1 - 24, floorTop - 12.2, 8);
     spr(ctx, 'df_fridge', x1 - 10, floorTop - 12.2, 8);
-    {
-      const cx = layout.chef[0] + Math.sin(t / 1100) * 8,
-        ci = im(DNP.chef2(t) || DNP.chef());
-      if (ci.complete && ci.naturalWidth) {
-        const w = 19,
-          h = (w * ci.naturalHeight) / ci.naturalWidth,
-          vh = DNP.chef2(t) ? 14.4 : h * 0.6;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(cx - w / 2, floorTop - 12.5 - vh, w, vh);
-        ctx.clip();
-        ctx.drawImage(ci, cx - w / 2, floorTop - 12.5 - vh + Math.sin(t / 300) * 0.25, w, h);
-        ctx.restore();
-      }
-    }
+    drawCook(ctx, cookPlace(state, layout, t), floorTop - 14, 13.6, t, state.kit.length > 0);
+    if (state.kit.length) steam(ctx, x0 + 25, floorTop - 17, t);
     /* counter */
     ctx.fillStyle = 'rgba(60,30,0,.22)';
     ctx.fillRect(x0 - 1, floorTop + 0.3, x1 - x0 + 3, 2);

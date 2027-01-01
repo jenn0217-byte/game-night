@@ -394,29 +394,29 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
     hint = 'Tap table ' + (i + 1) + ' to serve';
     spot = [layout.tab[i][0], layout.tab[i][1] - 24];
   } else if (server.order.length && T('order') < 0) {
-    hint = 'Tap the green ticket wheel';
+    hint = 'Tap ORDERS to send it in';
     spot = [layout.clip[0], layout.clip[1] - 16];
   } else if (T('order') >= 0) {
     const i = T('order');
-    hint = 'Tap the yellow card to take the order';
+    hint = 'Tap the yellow card';
     spot = [layout.tab[i][0], layout.tab[i][1] - 26];
   } else if (state.pass.some(x => x)) {
     const j = state.pass.findIndex(x => x);
-    hint = 'Food is up! Tap the dome';
+    hint = 'Food is up! Tap it';
     spot = [layout.pass[j][0], layout.pass[j][1] - 14];
   } else if (T('check') >= 0) {
     const i = T('check');
     hint = 'Tap the table to collect the tip';
     spot = [layout.tab[i][0], layout.tab[i][1] - 24];
   } else if (server.dish >= 2 || (server.dish && T('dirty') < 0)) {
-    hint = 'Drop the dishes in the cart';
+    hint = 'Tap DISHES to drop the plates';
     spot = [layout.tub[0], layout.tub[1] - 18];
   } else if (T('dirty') >= 0) {
     const i = T('dirty');
     hint = 'Tap the dirty table to clear it';
     spot = [layout.tab[i][0], layout.tab[i][1] - 24];
   } else if (state.L.length && T('free') >= 0) {
-    hint = 'Drag the customers to a table';
+    hint = 'Drag the guests to a table';
     const walks = walksOf.get(state),
       guests = (walks && walks.line.get(state.L[0].id)) || { x: layout.line[0][0], y: layout.line[0][1] };
     showDrag(ctx, guests, layout.tab[T('free')], state._ts || 1, t);
@@ -425,10 +425,21 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
   ctx.font = dnF(3.5, 900);
   const textWidth = ctx.measureText(hint).width + 7;
   const xr = Math.min(width - 2, layout.tub[0] - 13);
-  let bx = Math.max(layout.x0 + textWidth / 2, Math.min(xr - textWidth / 2, width * 0.6));
-  if (spot && spot[1] < 47 && Math.abs(spot[0] - bx) < textWidth / 2 + 6)
-    bx = spot[0] + 6.5 + textWidth <= xr ? spot[0] + 6.5 + textWidth / 2 : spot[0] - 6.5 - textWidth / 2;
-  bx = Math.max(textWidth / 2 + 1, Math.min(width - textWidth / 2 - 1, bx));
+  /* the free place nearest to the middle: beside the arrow and beside the server, never on top of them */
+  const taken = [
+      ...(spot && spot[1] < 47 ? [spot[0]] : []),
+      ...state.fl.filter(one => one.y * state.H > 34 && one.y * state.H < 64).map(one => one.x),
+    ],
+    hidden = x => taken.reduce((sum, one) => sum + Math.max(0, textWidth / 2 + 6.5 - Math.abs(one - x)), 0);
+  let bx = width * 0.6,
+    least = Infinity;
+  for (let x = width * 0.18 + textWidth / 2; x <= xr - textWidth / 2; x += 2) {
+    const cost = hidden(x) * 100 + Math.abs(x - width * 0.6);
+    if (cost < least) {
+      least = cost;
+      bx = x;
+    }
+  }
   ctx.fillStyle = 'rgba(30,22,40,.92)';
   ctx.beginPath();
   ctx.roundRect(bx - textWidth / 2, 32.4, textWidth, 7.4, 3.7);
@@ -460,12 +471,12 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
 D.rules = [
   'Most points wins. Each level is a short shift.',
   'Drag a group from the line onto a free table.',
-  'When they wave, tap their table to take the order, then tap the ticket wheel.',
-  'When their dome is up on the counter, tap it, then tap their table.',
-  'When they finish, tap the table for the tip, then tap again to clear the dishes. Double-tap to do both in one trip.',
-  'Hearts are patience. Tap the podium or the coffee maker to cheer people up. Out of hearts and they walk out. Three walk-outs shut the doors.',
+  'A yellow card on the table means they are ready. Tap the table to take the order, then tap ORDERS.',
+  'When their food is up at PICK UP, tap it, then tap their table.',
+  'When they finish, tap the table for the tip, tap it again to clear it, and take the plates to DISHES. Double-tap to do both in one trip.',
+  'Hearts are patience. Tap the podium to cheer up the line, or bring a table some COFFEE. Out of hearts and they walk out. Three walk-outs shut the doors.',
   'Bonus: do the same job table after table, and seat people on chairs that match their clothes.',
-  'Stars on the chalkboard light up as you pass each goal. One star opens the next level. New kinds of customers show up in later levels.',
+  'Stars on the chalkboard light up as you pass each goal. One star opens the next level. New kinds of guests show up in later levels.',
   'Together: you both serve the same diner at the same time for one shared score.',
 ];
 

@@ -511,7 +511,8 @@ const sim = (state, dt) => {
       const r = state.rnd(),
         late = state.t > 35,
         ty = settings.kinds
-          ? settings.kinds[Math.floor(r * settings.kinds.length)]
+          ? /* two kinds of guests: they take turns */
+            settings.kinds[settings.kinds.length === 2 ? state.gid % 2 : Math.floor(r * settings.kinds.length)]
           : r < (late ? 0.3 : 0.45)
             ? 0
             : r < (late ? 0.55 : 0.75)

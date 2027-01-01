@@ -194,7 +194,7 @@ const GOALS = /*GOALS*/ [
 ];
 const r50 = v => Math.round(v / 50) * 50;
 const NEWS = {
-  0: 'Drag customers to a table, then tap what lights up.',
+  0: 'Drag the guests to a table, then tap what lights up.',
   2: 'Teens hate waiting in line. Seniors are patient but slow.',
   3: 'Dessert! Happy tables order a sweet for a bigger tip.',
   4: 'A third color! Seat each group on chairs their color used last time for a streak bonus.',
@@ -246,7 +246,7 @@ const dinerLevelConfig = dinerGame => {
     ctr: n >= 45 ? 2 : 0,
     rate:
       (0.7 + k * 0.02 + dinerRoom * 0.04) * (n >= 45 ? 1.12 : 1) * (rush ? 1.25 : gala ? 1.1 : 1) * (coop ? 1.7 : 1),
-    kinds: n === 0 ? [0] : n === 1 ? [0, 2] : n === 2 ? [0, 1, 2] : [0, 1, 2, 3],
+    kinds: n < 2 ? [0, 2] : n === 2 ? [0, 1, 2] : [0, 1, 2, 3],
     minN: n >= 10 ? 1 : 2,
     maxN: n === 0 ? 2 : n === 1 ? 3 : 4,
     colors: n === 0 ? 1 : n < 4 ? 2 : n < 8 ? 3 : 4,

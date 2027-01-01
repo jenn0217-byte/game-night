@@ -13,3 +13,6 @@ for picture in Path(sys.argv[1]).glob("guests-*.png"):
     small = sheet.resize((sheet.width * 3 // 4, sheet.height * 3 // 4), Image.LANCZOS)
     for image, folder, quality in ((sheet, target, 82), (small, phone, 70)):
         image.save(folder / (picture.stem + ".webp"), quality=quality, alpha_quality=quality - 5, method=6)
+cook = Path(sys.argv[1]) / "chef.png"
+if cook.exists():
+    Image.open(cook).save(target / "chef.webp", quality=85, alpha_quality=82, method=6)

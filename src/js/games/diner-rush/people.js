@@ -37,7 +37,7 @@ const DNP = (() => {
     kit = null,
     busy = false,
     fail = false;
-  const tsAt = k => /^dn_(?:fl_(\w+)|(chef3)|f(w)_(\w+?)_\d|(chf)_\d)$/.exec(k);
+  const tsAt = k => /^dn_(?:fl_(\w+)|f(w)_(\w+?)_\d)$/.exec(k);
   const snapO = (ch, options) => {
     const THREE = kit.T,
       width = options.w,
@@ -87,9 +87,6 @@ const DNP = (() => {
       upper_armL: [['x', -78]],
       forearmL: [['x', -30]],
     },
-    ck0: { upper_armR: [['x', -48]], forearmR: [['x', -40]], upper_armL: [['x', -30]], forearmL: [['x', -75]] },
-    ck1: { upper_armR: [['x', -30]], forearmR: [['x', -80]], upper_armL: [['x', -50]], forearmL: [['x', -35]] },
-    ck2: { upper_armR: [['x', -40]], forearmR: [['x', -60]], upper_armL: [['x', -40]], forearmL: [['x', -60]] },
   };
   const flCh = who => {
     try {
@@ -143,9 +140,9 @@ const DNP = (() => {
   async function make(k) {
     const match = tsAt(k);
     if (!match) return;
-    if (match[3]) {
+    if (match[2]) {
       // the waitress: walk, walk carrying, standing carrying
-      const who = match[4],
+      const who = match[3],
         ch = flCh(who);
       if (!ch) return;
       try {
@@ -173,35 +170,6 @@ const DNP = (() => {
       tot++;
       return;
     }
-    if (match[5]) {
-      // chef at work
-      let ch = null;
-      attempt(() => (ch = CH.npc(877, { hat: 0, gl: 0, hacc: 0, fh: 1, skin: 5, hb: 0, hc: 1 })));
-      if (!ch) return;
-      ch.tcx = '#F7F5F0';
-      ch.c3 = { top: 'sweater', wear: [{ id: 'chef_coat' }, { id: 'chef_hat' }] };
-      try {
-        await kit.preload(ch);
-      } catch (error) {
-        report(error);
-      }
-      for (let j = 0; j < 3; j++) {
-        await rest();
-        const c = crop(snapO(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.25, over: overlays['ck' + j] }));
-        if (!c) continue;
-        const canvas = document.createElement('canvas');
-        canvas.width = 170;
-        canvas.height = 187;
-        const h = 187 * 1.3,
-          w = (h * c.w) / c.h;
-        canvas.getContext('2d').drawImage(c.cv, c.x, c.y, c.w, c.h, (170 - w) / 2, 2, w, h);
-        GameArt['dn_chf_' + j] = canvas.toDataURL('image/png');
-        ver['dn_chf_' + j] = (ver['dn_chf_' + j] || 0) + 1;
-        attempt(() => im('dn_chf_' + j));
-      }
-      tot++;
-      return;
-    }
     if (match[1]) {
       let ch = null;
       attempt(() => (ch = JSON.parse(JSON.stringify(CH.get(match[1])))));
@@ -218,37 +186,13 @@ const DNP = (() => {
       tot++;
       return;
     }
-    if (match[2]) {
-      let ch = null;
-      attempt(() => (ch = CH.npc(877, { hat: 0, gl: 0, hacc: 0, fh: 1, skin: 5, hb: 0, hc: 1 })));
-      if (!ch) return;
-      ch.tcx = '#F7F5F0';
-      ch.c3 = { top: 'sweater', wear: [{ id: 'chef_coat' }, { id: 'chef_hat' }] };
-      try {
-        await kit.preload(ch);
-      } catch (error) {
-        report(error);
-      }
-      const c = crop(await kit.snapshotSoon(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.25 }));
-      if (!c) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = 170;
-      canvas.height = 187;
-      const h = 187 * 1.3,
-        w = (h * c.w) / c.h;
-      canvas.getContext('2d').drawImage(c.cv, c.x, c.y, c.w, c.h, (170 - w) / 2, 2, w, h);
-      GameArt[k] = canvas.toDataURL('image/png');
-      ver[k] = (ver[k] || 0) + 1;
-      tot++;
-      return;
-    }
   }
   /* finished pictures stay on the phone for three days. Another look of the server or the cook needs another number here */
   const PEOPLE_PICTURES = 4;
   const KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
     KU = k => {
       const match = tsAt(k),
-        who = match && (match[1] || match[4]);
+        who = match && (match[1] || match[3]);
       let h = 0;
       const t = who ? JSON.stringify(flCh(who)) : '';
       for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
@@ -357,11 +301,6 @@ const DNP = (() => {
         k = 'dn_f' + (things > 1 ? 'd' : things ? 'c' : 'w') + '_' + who + '_' + (server.walk ? step : 's');
       return ok(k) ? k : null;
     },
-    chef2(t) {
-      this.want('dn_chf_0');
-      const k = 'dn_chf_' + [0, 2, 1, 2][Math.floor(t / 230) % 4];
-      return ok(k) ? k : null;
-    },
     flo(who) {
       const k = 'dn_fl_' + who;
       if (!who) return 'dn_flo0';
@@ -369,12 +308,6 @@ const DNP = (() => {
       if (!GameArt[k]) return 'dn_flo0';
       const i = im(k);
       return i.complete && i.naturalWidth ? k : 'dn_flo0';
-    },
-    chef() {
-      this.want('dn_chef3');
-      if (!GameArt.dn_chef3) return 'dn_chef';
-      const i = im('dn_chef3');
-      return i.complete && i.naturalWidth ? 'dn_chef3' : 'dn_chef';
     },
     want(k) {
       if (fail || done[k] || !tsAt(k)) return;
@@ -385,6 +318,7 @@ const DNP = (() => {
     ver: k => ver[k] || 0,
     /* everybody who can come in tonight, asked for while the pages of the game are open */
     all() {
+      cookSheet();
       TY.forEach(({ k }) => [k, k + '-2'].forEach(guestSheet));
       setTimeout(
         () => Object.keys(GUEST_SHEETS).forEach(k => (k === 'critic' ? [k] : [k, k + '-2']).forEach(guestSheet)),
@@ -393,7 +327,7 @@ const DNP = (() => {
       setTimeout(pump, 700);
       if (this.asked) return;
       this.asked = true;
-      later.push('dn_fw_' + me + '_0', 'dn_chf_0', 'dn_fw_' + other(me) + '_0');
+      later.push('dn_fw_' + me + '_0', 'dn_fw_' + other(me) + '_0');
     },
     get busy() {
       return busy || queue.length > 0;
@@ -427,6 +361,55 @@ const im = k => {
     window.dinerPictureMissing = 1;
   }
   return i;
+};
+/* the cook behind the counter: three poses side by side, made by tools/diner-guests/chef.js */
+let cook = null;
+const cookSheet = () => {
+  if (!cook) {
+    cook = new Image();
+    cook.decoding = 'async';
+    cook.onerror = () => setTimeout(() => (cook = null), 4000);
+    cook.src = 'gi/diner/chef.webp';
+  }
+  return cook;
+};
+/* to and fro while there is nothing to do, beside the grill as soon as an order is in */
+const cookPlace = (state, layout, t) => {
+  const busy = state.kit.length > 0,
+    to = busy ? layout.x0 + 35 + Math.sin(t / 260) * 1.2 : layout.chef[0] + Math.sin(t / 1100) * 8,
+    place = (state.cookPlace = state.cookPlace || { x: to, t });
+  place.x += (to - place.x) * Math.min(1, Math.max(0, t - place.t) / 260);
+  place.t = t;
+  return place.x;
+};
+const steam = (ctx, x, y, t) => {
+  for (let k = 0; k < 7; k++) {
+    const age = (t / 1500 + k / 7) % 1;
+    ctx.fillStyle = 'rgba(255,255,255,' + 0.34 * Math.sin(age * Math.PI) + ')';
+    ctx.beginPath();
+    ctx.arc(x + ((k * 3) % 7) - 3 + Math.sin(t / 400 + k * 2) * 0.6, y - age * 8, 1.1 + age * 1.9, 0, 7);
+    ctx.fill();
+  }
+};
+/* seen down to the coat: `bottom` is where the counter begins, `tall` how much of the window there is */
+const drawCook = (ctx, x, bottom, tall, t, busy) => {
+  const sheet = cookSheet();
+  if (!sheet.complete || !sheet.naturalWidth) return;
+  const wide = sheet.naturalWidth / 3,
+    seen = 0.92,
+    step = [0, 1, 2, 1][Math.floor(t / (busy ? 170 : 420)) % 4],
+    w = (tall / seen) * (wide / sheet.naturalHeight);
+  ctx.drawImage(
+    sheet,
+    wide * step,
+    0,
+    wide,
+    sheet.naturalHeight * seen,
+    x - w / 2,
+    bottom - tall + Math.sin(t / 300) * 0.15,
+    w,
+    tall,
+  );
 };
 /*
  * The guests: one picture per kind, made by tools/diner-guests. A row for each colour, a column for each pose.
@@ -667,4 +650,4 @@ const toL = (state, p) => {
     : { x: (p.x / 100) * (geometry.W + 2 * geometry.ox) - geometry.ox, y: ((p.y / state.H) * 100) / (geometry.k || 1) };
 };
 D.how =
-  'Turn your phone sideways. Seat each group, take their order to the ticket wheel, bring the food, collect the tip and clear the table. Do the same job back to back for chain bonuses. 2 minutes.';
+  'Turn your phone sideways. Seat each group, take their order to ORDERS, bring the food, collect the tip and clear the table. Do the same job back to back for chain bonuses. 2 minutes.';

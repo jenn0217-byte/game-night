@@ -323,23 +323,7 @@ window.dinerRoom = (ctx, state, layout, width, floorY, t) => {
   }
   ctx.drawImage(picture, 0, 0, imageWidth, sy, 0, 0, width, floorY + 0.15);
   ctx.drawImage(picture, 0, sy, imageWidth, imageHeight - sy, 0, floorY, width, 100 - floorY);
-  /* chef works behind the pass-through */
-  {
-    const cx = layout.chef[0] + Math.sin(t / 1100) * 9,
-      ci = im(DNP.chef2(t) || DNP.chef());
-    if (ci.complete && ci.naturalWidth) {
-      const w = 17,
-        h = (w * ci.naturalHeight) / ci.naturalWidth,
-        bot = floorY * 0.72,
-        top = floorY * 0.325;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(layout.x0 + 2, top, layout.x1 - layout.x0 - 4, bot - top);
-      ctx.clip();
-      ctx.drawImage(ci, cx - w / 2, bot - h * (DNP.chef2(t) ? 0.68 : 0.62) + Math.sin(t / 300) * 0.25, w, h);
-      ctx.restore();
-    }
-  }
+  drawCook(ctx, cookPlace(state, layout, t), floorY * 0.72, floorY * 0.395, t, state.kit.length > 0);
   if (state.t >= state.T && state.phase === 'play') {
     const dx = width * 0.165;
     ctx.save();

@@ -488,7 +488,7 @@ window.dinerOvenSigns = (ctx, state, layout, t) => {
   window.dinerCoffeeSigns(ctx, state, layout, t);
   const n = upgradeLevel(state, 'oven');
   if (!n) return;
-  const cx = layout.chef[0] + Math.sin(t / 1100) * 8,
+  const cx = cookPlace(state, layout, t),
     y = layout.K - 25.5;
   for (let k = 0; k < n; k++) {
     const x = cx + (k - (n - 1) / 2) * 2.6;
