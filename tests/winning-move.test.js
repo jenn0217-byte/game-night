@@ -153,7 +153,6 @@ test('paint: the last shots land before the result card comes up', async () => {
   }
 });
 
-<<<<<<< ours
 test('Word Duel: the last guess turns over before the words, the keys or the card tell who won', async () => {
   const app = await start();
   try {
@@ -196,7 +195,11 @@ test('Word Duel: the last guess turns over before the words, the keys or the car
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.seen.at(-1).includes('card'), null, { timeout: 20000 });
     assert.deepEqual(await page.evaluate(() => window.seen), ['turning', 'turned', 'turned told', 'turned told card']);
-=======
+  } finally {
+    await app.close();
+  }
+});
+
 test('pool: the 8 ball drops and the words on the cloth are read before the result card comes up', async () => {
   const app = await start();
   try {
@@ -243,7 +246,6 @@ test('pool: the 8 ball drops and the words on the cloth are read before the resu
     await page.waitForTimeout(50);
     const { won, card } = await page.evaluate(() => window.seen);
     assert.ok(card - won > 1200, `the words could be read (${Math.round(card - won)} ms)`);
->>>>>>> theirs
   } finally {
     await app.close();
   }
