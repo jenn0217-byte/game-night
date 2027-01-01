@@ -793,14 +793,16 @@ botEngine.sheet = function (k) {
         return [];
       }
     })();
+  const howTogether =
+    k === 'boxing' ? 'Box each other live, each on your own phone.' : 'Send it. Take turns on your own phones.';
   const people = ppl.length
     ? ppl
         .map(
           p =>
-            `<button class="prow wp" data-act="with-pick" data-k="${p.k}"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b><small>Send it. Take turns on your own phones.</small></div><i>›</i></button>`,
+            `<button class="prow wp" data-act="with-pick" data-k="${p.k}"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b><small>${howTogether}</small></div><i>›</i></button>`,
         )
         .join('')
-    : `<button class="prow wp" data-act="vb-human" data-k="${k}"><span class="pc">${ava(other(me || 'p1'))}</span><div class="ptx"><b>${nameHtml(other(me || 'p1'))}</b><small>Send it. Take turns on your own phones.</small></div><i>›</i></button>`;
+    : `<button class="prow wp" data-act="vb-human" data-k="${k}"><span class="pc">${ava(other(me || 'p1'))}</span><div class="ptx"><b>${nameHtml(other(me || 'p1'))}</b><small>${howTogether}</small></div><i>›</i></button>`;
   const lv =
     B.lv === false
       ? `<div class="vblv one"><button class="btn" data-act="vb-go" data-k="${k}" data-l="med">Play the computer</button></div>`

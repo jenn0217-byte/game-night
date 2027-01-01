@@ -16,8 +16,11 @@ after(() => app.close());
 const write = (page, at, doc) =>
   page.evaluate(([path, body]) => window.firebase.firestore().doc(path).set(body), [at, doc]);
 
-/* both phones with the same new game of Boxing on the screen; straight: may they talk without the room? */
-async function twoPhones({ straight, paint } = {}) {
+/*
+ * both phones with the same new game of Boxing on the screen; straight: may they talk without the room?
+ * slow: what they tell each other takes up to 0.6 seconds
+ */
+async function twoPhones({ straight, paint, slow } = {}) {
   const phones = [];
   for (const me of ['p1', 'p2'])
     phones.push(
@@ -37,8 +40,9 @@ async function twoPhones({ straight, paint } = {}) {
     );
   for (const [i, page] of phones.entries()) {
     const other = phones[1 - i];
-    await page.exposeFunction('carry', (at, text) =>
-      other
+    await page.exposeFunction('carry', async (at, text) => {
+      if (slow && at.includes('/live/')) await new Promise(done => setTimeout(done, 250 + Math.random() * 350));
+      await other
         .evaluate(
           ([path, body]) => {
             (window.carried = window.carried || {})[path] = body;
@@ -46,8 +50,8 @@ async function twoPhones({ straight, paint } = {}) {
           },
           [at, text],
         )
-        .catch(() => {}),
-    );
+        .catch(() => {});
+    });
   }
   const game = {
     type: 'boxing',
@@ -151,5 +155,37 @@ test('a boxer who leaves and comes back gets a new fight', async () => {
   for (const page of [one, two])
     await until(async () => (await fightNow(page))?.phase === 'fight', 'a new fight', 40000);
   assert.equal(await inGame(one, () => !!document.getElementById('livewait')), false);
+  assert.deepEqual([...one.problems, ...two.problems], []);
+});
+
+test('on a slow line your own punch shows at once, and every punch counts once', async () => {
+  const [one, two] = await twoPhones({ slow: true });
+  await boxLive(one);
+  await boxLive(two);
+  for (const page of [one, two])
+    await until(async () => (await fightNow(page))?.phase === 'fight', 'the fight is on', 40000);
+  const seen = await inGame(two, () => {
+    L.g('punch', { h: 'L', type: 'jab' });
+    L.g('dodge', { d: 'L' });
+    const { f } = window.tvGame.st();
+    return { punches: f.acts.filter(act => act.s === 'p2' && act.type === 'jab').length, dodge: f.dodge.p2?.d };
+  });
+  assert.deepEqual(seen, { punches: 1, dodge: 'L' });
+  await two.waitForTimeout(1500);
+  const before = (await fightNow(one)).f.thrown.p2;
+  for (let i = 0; i < 8; i++) {
+    await inGame(two, n => L.g('punch', { h: n % 2 ? 'L' : 'R', type: 'jab' }), i);
+    await two.waitForTimeout(260);
+  }
+  await two.waitForTimeout(2000);
+  const host = (await fightNow(one)).f,
+    guest = (await fightNow(two)).f,
+    jabs = fight => fight.acts.filter(act => act.s === 'p2' && act.type === 'jab').length;
+  assert.equal(host.thrown.p2 - before, 8);
+  assert.equal(jabs(guest), jabs(host), 'no punch is drawn twice');
+  assert.ok(
+    guest.acts.every(act => act.type !== 'jab' || act.res),
+    'each one got its answer',
+  );
   assert.deepEqual([...one.problems, ...two.problems], []);
 });

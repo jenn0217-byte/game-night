@@ -813,7 +813,11 @@
     if (!st || !m) return;
     const x = Object.assign({}, m);
     delete x.t;
-    if (GUEST) return m.t === 'g' && line?.do(x);
+    if (GUEST) {
+      if (m.t !== 'g' || !line) return;
+      line.do({ ...x, t: Math.round(performance.now()) });
+      return Mine.did(x);
+    }
     const who = SCREEN_ACTIONS.has(x.a) ? null : ME;
     const was = m.t === 'g' && inSetup();
     try {
@@ -1418,15 +1422,17 @@
       if (SEATS.length > 2) {
         walkingHero.classList.add('crowd');
         walkingHero.innerHTML = SEATS.map(
-          s => `<div><u data-first="${L.esc([...names[s]][0] || '')}">${L.av(s)}</u><span>${L.esc(names[s])}</span></div>`,
+          s =>
+            `<div><u data-first="${L.esc([...names[s]][0] || '')}">${L.av(s)}</u><span>${L.esc(names[s])}</span></div>`,
         ).join('');
-      } else loadGamePlayers3d().then(g => {
-        const O = g && g.overlay && g.overlay(box);
-        if (O) {
-          O.place(ME, 0.25, 0.97, 'cheer', { h: 4.3 });
-          O.place(SEATS[1], 0.75, 0.97, 'happy', { h: 4.3 });
-        }
-      });
+      } else
+        loadGamePlayers3d().then(g => {
+          const O = g && g.overlay && g.overlay(box);
+          if (O) {
+            O.place(ME, 0.25, 0.97, 'cheer', { h: 4.3 });
+            O.place(SEATS[1], 0.75, 0.97, 'happy', { h: 4.3 });
+          }
+        });
     }
     go.parentNode.insertBefore(walkingHero, go);
     fitHero();
@@ -1851,6 +1857,79 @@
     if (mode === 'set') stopQuickStart();
     else startQuickStart(mode === 'again');
   }
+  /*
+   * live with the other phone, which runs the rules: your own punch, dodge and guard show at once, not only when the
+   * other phone has answered. The answer then takes over (whether it landed is always the other phone's word)
+   */
+  const WIND = { jab: 350, hook: 500, upper: 570 },
+    REST = { jab: 380, hook: 650, upper: 760 };
+  const Mine = {
+    moves: [], // mine, newest last: { x, at, act, k }
+    count: 0,
+    did(x) {
+      const now = L.now(),
+        fight = st?.f;
+      if (!fight || st.phase !== 'fight' || fight.down) return;
+      if (x.a === 'guard') this.guard = { on: !!x.on, until: now + 1500 };
+      else if (x.a === 'dodge') {
+        if (fight.dodge[ME]?.next > now) return;
+        this.dodge = { d: ['L', 'R'].includes(x.d) ? x.d : 'B', until: now + 480, next: now + 950, at: now };
+      } else if (x.a === 'punch') {
+        const h = x.h === 'L' ? 'L' : 'R',
+          type = WIND[x.type] ? x.type : 'jab';
+        if (this.moves.some(m => m.h === h && now < m.at + REST[m.type])) return;
+        this.guard = null;
+        this.moves.push({ k: 'mine' + ++this.count, h, type, at: now });
+      } else return;
+      st = this.into(st);
+      push();
+    },
+    /* the match as it came, with what this phone did since */
+    into(match) {
+      const fight = match.f,
+        now = L.now();
+      if (!fight) return match;
+      if (this.fight !== fight.id) Object.assign(this, { fight: fight.id, moves: [], guard: null, dodge: null });
+      const acts = fight.acts.filter(act => !String(act.k).startsWith('mine'));
+      for (const act of acts) {
+        if (act.s !== ME || !WIND[act.type]) continue;
+        const move = this.moves.find(m =>
+          m.real ? m.real === act.k : m.h === act.h && m.type === act.type && act.t0 > m.at - 300,
+        );
+        if (move) move.real = act.k;
+      }
+      // no answer for so long: it didn't count
+      this.moves = this.moves.filter(m => (m.real ? acts.some(act => act.k === m.real) : now - m.at < 2500));
+      const shown = acts.map(act => {
+        const move = this.moves.find(m => m.real === act.k);
+        return move ? { ...act, k: move.k, t0: Math.min(move.at, act.t0) } : act;
+      });
+      if (match.phase === 'fight' && !fight.down)
+        for (const { real, k, h, type, at } of this.moves)
+          if (!real) shown.push({ k, s: ME, h, type, t0: at, land: at + WIND[type] });
+      const f = { ...fight, acts: shown };
+      if (this.guard && now < this.guard.until) f.guard = { ...f.guard, [ME]: this.guard.on };
+      if (this.dodge && now < this.dodge.at + 1600) f.dodge = { ...f.dodge, [ME]: this.dodge };
+      return { ...match, f };
+    },
+  };
+  /* the other phone's punches as far apart as they were thrown: on a slow line two can arrive at once */
+  const Theirs = {
+    tap: 0,
+    due: 0,
+    take({ t, ...message }) {
+      const now = performance.now(),
+        gap = t - this.tap;
+      this.due = gap > 0 && gap < 1000 ? Math.min(now + 300, Math.max(now, this.due + gap)) : now;
+      this.tap = t;
+      const play = () => {
+        if (Match.began && !over) keep.do('tap', [THEM, message]);
+        push();
+      };
+      if (this.due - now < 8) play();
+      else setTimeout(play, this.due - now);
+    },
+  };
   /* live with the other phone: a page that says what we are waiting for, until both are ready */
   let line = null;
   const Match = {
@@ -1901,10 +1980,7 @@
         this.theirs = true;
         return this.look();
       }
-      if (LIVE === 'host') {
-        if (this.began && !over) keep.do('tap', [THEM, message]);
-        return push();
-      }
+      if (LIVE === 'host') return Theirs.take(message);
       if (!message.pub) return;
       this.theirs = this.began = true;
       // the other phone's clock, as the quickest message so far tells it
@@ -1914,7 +1990,7 @@
         this.gid = message.pub.gid;
         over = null;
       }
-      st = message.pub;
+      st = Mine.into(message.pub);
       if (st.over && !over) {
         over = { ...st.over, at: Date.now() };
         sendResult();
