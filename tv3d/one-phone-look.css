@@ -3773,14 +3773,12 @@ html.ph.ph body .cqph.cqph .cqbtn:not(.alt, .red, [disabled], [data-a='cq-accuse
   color: #fff !important;
 }
 /* Boxing, held upright: the count after a knockdown stands large above the ring; what to do is on the big button */
-html:not(.big) #tvstage .bxcount.bxcount {
-  top: 22%;
-}
-html.land:not(.big) #tvstage .bxcount.bxcount {
-  top: 31%;
-}
 html:not(.big) #tvstage .bxcount.bxcount b {
+  top: 22%;
   font-size: 230px;
+}
+html.land:not(.big) #tvstage .bxcount.bxcount b {
+  top: 31%;
 }
 html:not(.big) #tvstage .bxcount.bxcount b + span {
   display: none;
