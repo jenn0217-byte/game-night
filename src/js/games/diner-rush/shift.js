@@ -55,7 +55,11 @@ const doAct = (state, act, playerIndex) => {
       const T = state.tab[o.i];
       if (!T) return;
       if (taken(q => q.k === 'tab' && q.i === o.i)) {
-        if (playerIndex === state.meI) dnPop(state, 'TAKEN', layout.tab[o.i][0], layout.tab[o.i][1] - 30, '#fff');
+        /* one sign is enough, however often the table is tapped */
+        if (playerIndex === state.meI && !(state.t - T.takenSign < 1.2)) {
+          T.takenSign = state.t;
+          dnPop(state, 'TAKEN', layout.tab[o.i][0], layout.tab[o.i][1] - 30, '#fff');
+        }
         return;
       }
     }

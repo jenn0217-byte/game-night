@@ -323,7 +323,7 @@ window.dinerRoom = (ctx, state, layout, width, floorY, t) => {
   }
   ctx.drawImage(picture, 0, 0, imageWidth, sy, 0, 0, width, floorY + 0.15);
   ctx.drawImage(picture, 0, sy, imageWidth, imageHeight - sy, 0, floorY, width, 100 - floorY);
-  drawCook(ctx, cookPlace(state, layout, t), floorY * 0.72, floorY * 0.395, t, state.kit.length > 0);
+  drawCooks(ctx, state, layout, floorY * 0.72, floorY * 0.395, t);
   if (state.t >= state.T && state.phase === 'play') {
     const dx = width * 0.165;
     ctx.save();

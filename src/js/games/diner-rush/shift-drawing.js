@@ -181,16 +181,13 @@ D.draw = function (ctx, state, t) {
         const dg = state.drag && state.drag.moved && state.drag.i === i;
         if (dg) ctx.globalAlpha = 0.3;
         else if (walk.way < 5) ctx.globalAlpha = walk.way / 5;
-        for (let k = customer.n - 1; k >= 0; k--)
-          spr(
-            ctx,
-            linePose(walk, customer, k),
-            x + jx + (k - (customer.n - 1) / 2) * gap,
-            y - (k % 2) * 1.1 - step(k),
-            6.6,
-            0,
-            !walk.moving && k % 2 === 1,
-          );
+        for (let k = customer.n - 1; k >= 0; k--) {
+          ctx.save();
+          ctx.translate(x + jx + (k - (customer.n - 1) / 2) * gap, y - (k % 2) * 1.1 - step(k));
+          if (!walk.moving) ctx.scale(1, breath(customer.id + k * 1.3));
+          spr(ctx, linePose(walk, customer, k), 0, 0, 6.6, 0, !walk.moving && k % 2 === 1);
+          ctx.restore();
+        }
         ctx.globalAlpha = 1;
       },
     ]);
@@ -343,7 +340,7 @@ D.draw = function (ctx, state, t) {
         ctx.save();
         ctx.translate(fx, fy - lift);
         ctx.rotate(lean);
-        ctx.scale(1 + dip, 1 - dip);
+        ctx.scale(1 + dip, (1 - dip) * (server.walk ? 1 : breath(fk * 2)));
         spr(ctx, picture || DNP.flo(server.who), 0, 0, 15, 0, side < 0);
         ctx.restore();
         carryThings(ctx, server, things, fx, fy - lift, side);

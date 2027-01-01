@@ -668,7 +668,7 @@ const room = (ctx, state, layout, t) => {
     spr(ctx, 'df_griddle', x0 + 25, floorTop - 12.4, 11);
     spr(ctx, 'df_fryer', x1 - 24, floorTop - 12.2, 8);
     spr(ctx, 'df_fridge', x1 - 10, floorTop - 12.2, 8);
-    drawCook(ctx, cookPlace(state, layout, t), floorTop - 14, 13.6, t, state.kit.length > 0);
+    drawCooks(ctx, state, layout, floorTop - 14, 13.6, t);
     if (state.kit.length) steam(ctx, x0 + 25, floorTop - 17, t);
     /* counter */
     ctx.fillStyle = 'rgba(60,30,0,.22)';
@@ -690,6 +690,7 @@ const room = (ctx, state, layout, t) => {
     ctx.fillStyle = '#DCCFB2';
     ctx.fillRect(x0 - 1, floorTop - 9.5, x1 - x0 + 2, 1);
   }
+  signLights(ctx, bought(state, 'sign'), width * 0.135, floorTop, t);
   if (!firstShift(state) && !(state.drinkCd > 0) && !state.flo.drink) {
     ctx.fillStyle = 'rgba(255,210,31,' + (0.45 + 0.3 * Math.sin(t / 200)) + ')';
     ctx.beginPath();
@@ -816,6 +817,51 @@ const room = (ctx, state, layout, t) => {
     layout.pod[1],
     (window.GameArt || {}).dn_pod2 ? 11 : 10,
   );
+};
+/* the Snack bowls upgrade: a bowl on every table, fuller with every level */
+const snackBowl = (ctx, level, x, y) => {
+  if (!level) return;
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 0.25;
+  for (let k = 0; k < 2 + level; k++) {
+    ctx.fillStyle = k % 2 ? '#F2B84B' : '#FFDB8A';
+    ctx.beginPath();
+    ctx.arc(x - 1.5 + ((k * 1.25) % 3.4), y - 0.5 - (k % 3) * 0.45, 0.75, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#E5484D';
+  ctx.beginPath();
+  ctx.moveTo(x - 2.4, y - 0.3);
+  ctx.lineTo(x + 2.4, y - 0.3);
+  ctx.quadraticCurveTo(x + 2.1, y + 1.7, x, y + 1.7);
+  ctx.quadraticCurveTo(x - 2.1, y + 1.7, x - 2.4, y - 0.3);
+  ctx.fill();
+  ctx.stroke();
+};
+/* the Bright sign upgrade: light bulbs round the door, more with every level, glowing in turn */
+const signLights = (ctx, level, x, floorTop, t) => {
+  if (!level) return;
+  const low = floorTop - 15,
+    bulbs = 5 + level * 2;
+  for (let k = 0; k < bulbs; k++) {
+    const along = (k / (bulbs - 1)) * 2 - 1,
+      side = 3 * along,
+      bx = x + 10 * Math.max(-1, Math.min(1, side)),
+      by = Math.abs(side) <= 1 ? 1.9 : 1.9 + ((Math.abs(side) - 1) / 2) * (low - 1.9),
+      bright = 0.5 + 0.5 * Math.sin(t / 420 + k * Math.PI);
+    ctx.fillStyle = 'rgba(255,222,120,' + (0.18 + 0.3 * bright) + ')';
+    ctx.beginPath();
+    ctx.arc(bx, by, 1.5, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = bright > 0.5 ? '#FFF6CF' : '#FFD765';
+    ctx.strokeStyle = OL;
+    ctx.lineWidth = 0.22;
+    ctx.beginPath();
+    ctx.arc(bx, by, 0.85, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+  }
 };
 const SEAT = [
   [-1, 0],
@@ -951,6 +997,7 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   ctx.fillStyle = 'rgba(60,30,5,.16)';
   for (let k = -2; k <= 2; k++) ctx.fillRect(x + k * 4.6 - 0.2, y - 4.2, 0.4, 3.2);
   dinerCloth(ctx, state, x, y);
+  snackBowl(ctx, bought(state, 'snack'), x - 5.6, y - 16.4);
   const my = y - 12.4;
   if (T.st === 'dirty') {
     spr(ctx, 'dn_dirty', x - 5.4, my + 2.4, 6.6);
@@ -983,7 +1030,7 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   }
   if (T.st !== 'order') drawNumberCard(ctx, x, my + 1.2, i + 1);
   if (mad) {
-    angryMark(ctx, n > 1 ? x + 13 : x - 8.6, y - 24 - (n > 2 ? 7 : 0));
+    angryMark(ctx, n > 1 ? x + 9.6 : x - 8.6, n > 2 ? y - 23.4 : n > 1 ? y - 21.4 : y - 24);
   }
   if (customer) {
     heartPlate(ctx, customer.p, t);

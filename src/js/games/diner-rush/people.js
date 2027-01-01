@@ -457,6 +457,21 @@ const drawCook = (ctx, x, bottom, tall, t, busy) => {
     tall,
   );
 };
+/* how many levels of an upgrade this restaurant has */
+const bought = (state, upgrade) => (state.up && state.up[upgrade]) || 0;
+/* everybody in the kitchen: the cook, and with the Second cook upgrade one more beside the fryer, who helps as soon as two orders are in */
+const drawCooks = (ctx, state, layout, bottom, tall, t) => {
+  if (bought(state, 'station')) {
+    const helps = state.kit.length > 1,
+      x = layout.x1 - 26 + (helps ? Math.sin(t / 240 + 2) : Math.sin(t / 1300 + 2) * 2);
+    ctx.save();
+    ctx.translate(2 * x, 0);
+    ctx.scale(-1, 1);
+    drawCook(ctx, x, bottom, tall * 0.95, t + 900, helps);
+    ctx.restore();
+  }
+  drawCook(ctx, cookPlace(state, layout, t), bottom, tall, t, state.kit.length > 0);
+};
 /*
  * The guests: one picture per kind, made by tools/diner-guests. A row for each colour, a column for each pose.
  * Standing guests fill a frame of 240 by 256, guests on a chair 200/225 of it.
@@ -571,16 +586,29 @@ const spr = (c, k, x, y, w, a, flip) => {
   c.drawImage(piece.image, piece.x, piece.y, piece.w, piece.h, -w / 2, a === 'c' ? -h / 2 : -h, w, h);
   c.restore();
 };
+/* people who wait breathe: how tall they are at this moment, each in their own time */
+const STILL_PEOPLE = matchMedia('(prefers-reduced-motion: reduce)');
+const breath = (who, strength = 1) =>
+  STILL_PEOPLE.matches ? 1 : 1 + 0.011 * strength * Math.sin(performance.now() / 480 + who * 1.7);
 /* somebody on a chair: the edge at the table is at ex; part 'up' = above the table line, 'lo' = below it */
+/* how much of somebody at the back of a table shows above it: just short of the cushion they sit on */
+const ABOVE_TABLE = 0.56;
 const sprE = (ctx, k, ex, y, h, flip, part) => {
   const piece = pieceOf(k);
   if (!piece) return;
   const w = (h * piece.w) / piece.h,
-    from = part === 'lo' ? 0.63 : 0,
-    to = part === 'up' ? 0.63 : 1;
+    from = part === 'lo' ? ABOVE_TABLE : 0,
+    to = part === 'up' ? ABOVE_TABLE : 1;
   ctx.save();
   ctx.translate(ex, y);
   if (flip) ctx.scale(-1, 1);
+  if (part !== 'lo') {
+    /* the legs stay where they are, the body rises from the edge of the table */
+    const still = part === 'up' ? -h * (1 - ABOVE_TABLE) : 0;
+    ctx.translate(0, still);
+    ctx.scale(1, breath(ex + y));
+    ctx.translate(0, -still);
+  }
   ctx.drawImage(
     piece.image,
     piece.x,
