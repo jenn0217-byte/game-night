@@ -166,7 +166,7 @@ window.IslandGame = {
         };
       attempt(() => {
         const c = CH.get(id);
-        if (c && c.c3) cfg.ch = c;
+        cfg.ch = c || {}; // an older or missing character looks as it does in the other games
       });
       const params = new URLSearchParams();
       params.set('cfg', JSON.stringify(cfg));
