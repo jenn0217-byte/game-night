@@ -66,7 +66,15 @@ const netSend = (state, force) => {
     net.my
       .set(
         host
-          ? { dn: 1, host: 1, on: state.phase === 'lobby' ? 0 : 1, lv: state.cfg.lv, at: now(), s: snapOf(state) }
+          ? {
+              dn: 1,
+              host: 1,
+              on: state.phase === 'lobby' ? 0 : 1,
+              over: state.over ? 1 : 0,
+              lv: state.cfg.lv,
+              at: now(),
+              s: snapOf(state),
+            }
           : {
               dn: 1,
               host: 0,

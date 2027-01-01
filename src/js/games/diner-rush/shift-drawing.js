@@ -58,6 +58,18 @@ const carryThings = (ctx, server, things, x, y, side) => {
       ctx.fillText(String(thing.table), badgeX, badgeY + 0.1);
     });
 };
+/* two servers waiting at the same spot are drawn next to each other; how far, in the room's units */
+const SERVER_ROOM = 12;
+const besideEachOther = (state, server, index) => {
+  const friend = state.fl[1 - index];
+  if (!friend) return 0;
+  const apart = Math.abs(friend.x - server.x),
+    together = !server.walk && !friend.walk && apart < SERVER_ROOM && Math.abs(friend.y - server.y) * state.H < 6,
+    first = server.x < friend.x || (server.x === friend.x && !index),
+    goal = together ? ((SERVER_ROOM - apart) / 2) * (first ? -1 : 1) : 0;
+  server.aside = (server.aside || 0) + (goal - (server.aside || 0)) * 0.18;
+  return server.aside;
+};
 D.draw = function (ctx, state, t) {
   const geometry = geo(state),
     layout = this.lay(state),
@@ -278,7 +290,7 @@ D.draw = function (ctx, state, t) {
     items.push([
       server.y * state.H,
       () => {
-        const fx = server.x,
+        const fx = server.x + besideEachOther(state, server, fk),
           fy = server.y * state.H,
           bob = server.walk ? Math.abs(Math.sin(server.ph || t / 90)) * 1.1 : 0;
         ctx.fillStyle = 'rgba(90,50,10,.25)';

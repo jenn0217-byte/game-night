@@ -606,4 +606,4 @@ const optCard = (k, progress) => {
   return { ic: UPGRADE_ICONS[k], nm: u[0] + (u[2] > 1 ? ' ' + (lv + 1) : ''), ds: u[1] };
 };
 const sw = s =>
-  `<span style="display:inline-block;width:1.3em;height:1.3em;border-radius:50%;border:2px solid #2A2035;background:linear-gradient(135deg,${s[2].stripe} 0 50%,${s[2].floor} 50%);vertical-align:-.25em"></span>`;
+  `<span style="display:block;width:30px;height:30px;margin:2px;border-radius:50%;box-shadow:0 0 0 2px #2A2035;background:linear-gradient(135deg,${s[2].stripe} 0 50%,${s[2].floor} 50%);vertical-align:-.25em"></span>`;

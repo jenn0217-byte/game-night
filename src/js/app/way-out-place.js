@@ -85,11 +85,15 @@ window.GNXD =
       return LEAVE_SPOTS;
     }
     function put(sp) {
+      element.dataset.nrx = key(sp);
+      if (sp.exact) {
+        Object.assign(element.style, { left: sp.l + 'px', top: sp.t + 'px', right: 'auto', bottom: 'auto' });
+        return;
+      }
       element.style.left = sp.l != null ? `calc(${sp.l}px + env(safe-area-inset-left,0px))` : 'auto';
       element.style.right = sp.r != null ? `calc(${sp.r}px + env(safe-area-inset-right,0px))` : 'auto';
       element.style.top = sp.t != null ? `calc(${sp.t}px + env(safe-area-inset-top,0px))` : 'auto';
       element.style.bottom = sp.b != null ? `calc(${sp.b}px + env(safe-area-inset-bottom,0px))` : 'auto';
-      element.dataset.nrx = key(sp);
     }
     startPage = spots();
     let cur = startPage[0],
@@ -164,13 +168,13 @@ window.GNXD =
         }
       }
       if (!document.querySelector('.cpstage canvas,#g3d')) return;
-      /* Diner Rush fills all three other corners: level card and menu, clock and score, last table */
-      const run = window.arcadeState && arcadeState();
-      if (run && run.S && run.S.fl && run.S.tab && innerWidth > innerHeight)
-        return [
-          { l: 10, b: 10 },
-          { l: 10, b: 64 },
-        ];
+      /* Diner Rush keeps a place free below its level card: its own pause button marks it */
+      const run = window.arcadeState && arcadeState(),
+        place = run && run.key === 'diner' && document.querySelector('.cpmenu.x-only');
+      if (place) {
+        const rect = place.getBoundingClientRect();
+        return [{ l: Math.round(rect.left), t: Math.round(rect.top), exact: 1 }];
+      }
       let bottom = 0;
       for (const element of document.querySelectorAll('.cpstage button,#g3d button')) {
         const rect = element.getBoundingClientRect();

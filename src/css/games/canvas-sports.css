@@ -260,7 +260,10 @@
   background: #c2337a;
   box-shadow: 10px 0 0 #c2337a;
 }
-.cpmenu[data-act='diner-quit'].x-only,
+/* the X stands exactly where this button would, so the button keeps its place unseen */
+.cpmenu[data-act='diner-quit'].x-only {
+  visibility: hidden !important;
+}
 body:has(.cpmenu.own-way-out) #gnx,
 body:has(.dnshopo) #gnx {
   display: none !important;

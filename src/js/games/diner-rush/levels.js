@@ -326,7 +326,8 @@ D.initShift = function (state, seed, dn0) {
     const layout = D.lay(state),
       height = state.H || 140;
     state.fl.forEach((server, k) => {
-      server.x = layout.home[0] + k * 9;
+      /* two servers: the second one waits in the aisle, so neither hides the other or a sign */
+      server.x = k ? (layout.tab[0][0] + layout.tab[1][0]) / 2 : layout.home[0];
       server.y = layout.home[1] / height;
     });
   });

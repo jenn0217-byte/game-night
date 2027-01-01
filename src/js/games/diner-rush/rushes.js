@@ -291,26 +291,32 @@ window.dinerClaims = (ctx, state, layout) => {
       }
     }),
   );
-  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  tipSign(ctx, state, layout.W * 0.135);
+};
+/* who earned which tips: a sign above the door */
+const tipSign = (ctx, state, middle) => {
+  const half = 9;
+  ctx.fillStyle = 'rgba(255,255,255,.96)';
   ctx.strokeStyle = OL;
-  ctx.lineWidth = 0.3;
+  ctx.lineWidth = 0.35;
   ctx.beginPath();
-  ctx.roundRect(1.2, 14.8, W_(state, layout), 9.4, 2);
+  ctx.roundRect(middle - half - 0.6, 0.8, half * 2 + 1.2, 4.8, 1.6);
   ctx.fill();
   ctx.stroke();
+  ctx.font = dnF(2.5, 900);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
   state.fl.forEach((server, fk) => {
+    const text = String(state.tips[fk] || 0),
+      left = middle + (fk - 0.5) * half - (ctx.measureText(text).width + 3) / 2;
     ctx.fillStyle = FCOL[fk];
     ctx.beginPath();
-    ctx.arc(3.4, 17.4 + fk * 4, 1.1, 0, 7);
+    ctx.arc(left + 1.1, 3.2, 1.1, 0, 7);
     ctx.fill();
-    ctx.font = dnF(2, 900);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
     ctx.fillStyle = OL;
-    ctx.fillText(String(state.tips[fk] || 0), 5.2, 17.5 + fk * 4);
+    ctx.fillText(text, left + 3, 3.4);
   });
 };
-const W_ = (state, layout) => 10.6;
 window.dinerGoal = state =>
   state.cfg && state.cfg.goal != null
     ? state.score >= state.cfg.goal

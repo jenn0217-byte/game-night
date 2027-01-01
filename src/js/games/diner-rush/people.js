@@ -2,6 +2,30 @@
 const D = ARC.diner;
 if (!D || !(window.GameArt || {}).dn_flo0) return;
 const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial,sans-serif`;
+/* a sentence in as few lines as fit the width, all of about the same length, so no word stands alone */
+const evenLinesOf = new Map();
+const evenLines = (ctx, text, widest) => {
+  const key = ctx.font + widest + text,
+    known = evenLinesOf.get(key);
+  if (known) return known;
+  const wrap = limit => {
+    const lines = [''];
+    for (const word of text.split(' ')) {
+      const longer = (lines.at(-1) + ' ' + word).trim();
+      if (lines.at(-1) && ctx.measureText(longer).width > limit) lines.push(word);
+      else lines[lines.length - 1] = longer;
+    }
+    return lines;
+  };
+  let lines = wrap(widest);
+  for (let limit = widest; limit > widest * 0.4; limit -= widest * 0.04) {
+    const narrower = wrap(limit);
+    if (narrower.length > lines.length) break;
+    lines = narrower;
+  }
+  evenLinesOf.set(key, lines);
+  return lines;
+};
 // customers = our own characters
 const personImages = {};
 const DNP = (() => {
@@ -368,7 +392,7 @@ const DNP = (() => {
       setTimeout(pump, 700);
       if (this.asked) return;
       this.asked = true;
-      later.push('dn_fw_' + me + '_0', 'dn_chf_0');
+      later.push('dn_fw_' + me + '_0', 'dn_chf_0', 'dn_fw_' + other(me) + '_0');
     },
     get busy() {
       return busy || queue.length > 0;

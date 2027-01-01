@@ -519,19 +519,7 @@ const drawDinerCard = (ctx, state, W, t, hint) => {
     ctx.fillText('NEW', x0 + 14.5, ny + 0.3);
     ctx.font = dnF(2.9, 900);
     ctx.fillStyle = HUD_THEME.ink;
-    const lines = [];
-    {
-      const parts = nw.split(' ');
-      let ln = '';
-      parts.forEach(part => {
-        const q = ln ? ln + ' ' + part : part;
-        if (ctx.measureText(q).width > cardWidth - 22 && ln) {
-          lines.push(ln);
-          ln = part;
-        } else ln = q;
-      });
-      if (ln) lines.push(ln);
-    }
+    const lines = evenLines(ctx, nw, cardWidth - 22);
     lines
       .slice(0, 2)
       .forEach((line, i) => ctx.fillText(line, cx, ny + 6.6 + (i - (Math.min(2, lines.length) - 1) / 2) * 3.9));
@@ -614,7 +602,7 @@ const homeCard = () => {
     tot = m => Object.values((progress[m] || {}).s || {}).reduce((a, b) => a + b, 0),
     pill = n =>
       `<span style="background:#FFF5CC;border-radius:99px;padding:3px 9px;font-weight:900;font-size:.8rem;white-space:nowrap">★ ${n}</span>`;
-  return `<div style="width:100%;margin:6px 0 4px">${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two waitresses, live', pill(tot('co') + ' / 180'))}</div><div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">Or a quick match</div><p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`;
+  return `<div style="width:100%;margin:6px 0 4px">${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two servers, live', pill(tot('co') + ' / 180'))}</div><div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">Or a quick match</div><p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`;
 };
 const levelPicker = mode => {
   const progress = dinerProgress(),

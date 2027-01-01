@@ -162,6 +162,7 @@ games/diner-rush/upgrade-shop
 games/diner-rush/kitchen-upgrades
 games/diner-rush/achievements
 games/diner-rush/last-levels
+games/diner-rush/partner-waiting
 }
 }
 )

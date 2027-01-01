@@ -81,7 +81,7 @@ const upCost = (lv, k) =>
         .replace(/(<span class="tcap[^"]*">)[^<]*/, '$1' + (m === 'co' ? 'TOGETHER' : 'ON MY OWN'))
         .replace(
           /(<small class="tnote">)[^<]*/,
-          '$1' + (m === 'co' ? 'One diner, two waitresses, one score' : '60 levels. 3 stars each.'),
+          '$1' + (m === 'co' ? 'One diner, two servers, one score' : '60 levels. 3 stars each.'),
         );
     if (dinerUi.res) return hd(dinerUi.res.mode) + '<div class="arccard">' + dinerMenu.result() + '</div></div>';
     if (dinerUi.pick)

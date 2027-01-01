@@ -1607,6 +1607,47 @@ html.dark .trs-card .go {
   color: #fff !important;
   box-shadow: 0 4px 12px rgba(224, 49, 125, 0.4) !important;
 }
+/* this card stays light in the dark, so its two scores do too */
+html.dark #view .arccard:has([data-act='diner-solo']) .arcsc2 > div:not(.w) {
+  background: #f1eff5 !important;
+}
+html.dark #view .arccard:has([data-act='diner-solo']) .arcsc2 > div:not(.w) :is(span, b, i) {
+  color: #5b5f73 !important;
+}
+/* the upgrades page: the same pink ground, white cards and soft shadows as the list of levels */
+.dnshopo > div {
+  border: 0 !important;
+  background: #fff4f9 !important;
+  box-shadow: 0 12px 40px rgba(42, 32, 53, 0.35);
+}
+.dnshopo [style*='2px solid #2A2035'] {
+  border-color: transparent !important;
+}
+.dnshopo span[style*='#FFF5CC'] {
+  background: #ffe3ef !important;
+  color: #b4185d !important;
+}
+.dnshopo .dnupg {
+  border: 0 !important;
+  box-shadow: 0 4px 16px rgba(224, 49, 125, 0.12);
+}
+.dnshopo .dnupg > [style*='#F1EFF5'] {
+  background: #ffe3ef !important;
+  color: #a3205b !important;
+  padding: 8px 12px !important;
+}
+.dnshopo .dnupg > [style*='border-top'] {
+  border-top-color: #fbe3ed !important;
+}
+.dnshopo .dnupg span[style*='letter-spacing'],
+.dnshopo .dnupg span[style*='.7rem'] {
+  color: #e0317d !important;
+}
+.dnshopo .dnupg > div > span:first-child > svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
 @media (max-width: 520px) and (orientation: portrait) {
   body.ingame .icest#ice-st,
   body.ingame .twstage#tw-stage {

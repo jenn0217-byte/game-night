@@ -66,17 +66,7 @@ window.dinerCard = (ctx, state, width, t, hint) => {
     y += 3.6;
     ctx.font = dnF(2.5, 900);
     ctx.fillStyle = '#FFF1B8';
-    const parts = nw.split(' '),
-      lines = [];
-    let ln = '';
-    parts.forEach(part => {
-      const q = ln ? ln + ' ' + part : part;
-      if (ctx.measureText(q).width > 35 && ln) {
-        lines.push(ln);
-        ln = part;
-      } else ln = q;
-    });
-    if (ln) lines.push(ln);
+    const lines = evenLines(ctx, nw, 35);
     lines.slice(0, 4).forEach((line, i) => ctx.fillText(line, 0, y + i * 3.4));
   }
   ctx.restore();
@@ -111,10 +101,10 @@ window.dnPop = (state, s, x, y, col, big) => {
   (state.dp || []).forEach(f => {
     if (now - f.t < 700 && Math.abs(f.x - x) < 30 && Math.abs(f.y - y) < 6) y = Math.min(y, f.y - 7);
   });
-  /* never on the face of the server at that table */
+  /* never on the server at that table */
   const facing = (state.fl || []).some(server => {
     const up = server.y * state.H - y;
-    return Math.abs(server.x - x) < 8 && up > 8 && up < 30;
+    return Math.abs(server.x - x) < 8 && up > 3 && up < 30;
   });
   if (facing) x += x > D.lay(state).W * 0.75 ? -15 : 15;
   window.dnPopForBoth(state, s, x, y, col, big);
