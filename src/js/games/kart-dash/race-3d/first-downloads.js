@@ -211,6 +211,8 @@ function downloadWhenQuiet() {
     const now = performance.now();
     if (now < 15000 || now - lastTap < 4000 || document.hidden) return;
     if (document.getElementById('arccv') || window.arcadePlaying?.()) return;
+    // any other game that is open, or opening, comes first
+    if (document.querySelector('body.ingame,#tv3d,#g3d,#tn3d,#gisl,#early-game,.bothsh,#splash')) return;
     clearInterval(timer);
     if (slow()) return;
     Promise.all([...bodyFiles().map(downloadEarly), ...rideFiles().map(downloadQuietly)])

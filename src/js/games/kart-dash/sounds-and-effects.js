@@ -753,7 +753,9 @@ const KX = {
     };
     /* once everything has landed the board is a still picture: paint it once */
     if (fin.t > 1.85 && k >= 1) {
-      if (!fin.cv) {
+      const drawn = window.C3D ? C3D.ver : 0; // a face that was still missing came in: paint it again
+      if (!fin.cv || fin.drawn !== drawn) {
+        fin.drawn = drawn;
         fin.cv = document.createElement('canvas');
         fin.cv.width = Math.round(viewWidth * zoom);
         fin.cv.height = Math.round(viewHeight * zoom);
@@ -785,10 +787,10 @@ const KX = {
       ctx.save();
       ctx.translate(mid, board.go);
       ctx.scale(pu, pu);
-      ctx.fillStyle = '#FFD24A';
+      ctx.fillStyle = '#c93a80';
       rr(ctx, -110, -20, 220, 40, 20);
       ctx.fill();
-      txt(ctx, 'Tap to continue', 0, 1, 21, '#1C1B3A', 'center');
+      txt(ctx, 'Tap to continue', 0, 1, 21, '#fff', 'center');
       ctx.restore();
     }
     ctx.restore();
@@ -1121,15 +1123,19 @@ KX.npcD = function (i) {
   };
   D = { ch, face: {} };
   attempt(() => (D.B = mk2(CH.pupData(ch).back, 172, 194)));
+  // a face asked for before its character was drawn is empty: ask again when a new one is ready
   D.img = m => {
-    if (!D.face[m]) {
+    const face = D.face[m] || (D.face[m] = { drawn: -1, next: null }),
+      drawn = window.C3D ? C3D.ver : 0;
+    if (!Reactions.whole(face.next) && face.drawn !== drawn) {
+      face.drawn = drawn;
       try {
-        D.face[m] = mk2(CH.svgBust(ch, m), 132, 132);
+        face.next = mk2(CH.svgBust(ch, m), 132, 132);
       } catch (_) {
-        D.face[m] = null;
+        face.next = null;
       }
     }
-    return D.face[m];
+    return Reactions.whole(face.next) ? face.next : null;
   };
   return (this.npcC[i] = D);
 };

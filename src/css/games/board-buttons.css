@@ -58,7 +58,7 @@ html body #view .gp:is(.gp-cdl, .gp-sl) .gp-av small {
     height: 92px;
   }
 }
-html body .kart-set ~ .btn {
+html body .bottom-sheet .kart-set ~ .btn[data-kart-set] {
   background: #c93a80;
 }
 /* Held sideways and closer up: the board takes the place of the picture beside it */

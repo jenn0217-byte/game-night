@@ -11,23 +11,30 @@ const Reactions = {
   /* CH.img builds a JSON key every call: remember the image per player+mood until the characters change */
   im: {},
   imC: null,
+  imV: 0,
   img(p, mood) {
-    if (this.imC !== window.chars) {
+    // a picture asked for before its character was drawn is empty: ask again when a new one is ready
+    const drawn = window.C3D ? C3D.ver : 0;
+    if (this.imC !== window.chars) this.im = {};
+    if (this.imC !== window.chars || this.imV !== drawn) {
       this.imC = window.chars;
-      this.im = {};
+      this.imV = drawn;
+      for (const kept of Object.values(this.im)) kept.old = true;
     }
-    const k = p + '|' + mood;
-    let e = this.im[k];
-    if (!e || !e.complete) {
+    const k = p + '|' + mood,
+      kept = this.im[k] || (this.im[k] = { old: true, shown: null, next: null });
+    if (kept.old || !kept.next) {
+      kept.old = false;
       try {
-        e = CH.img(p, mood);
+        kept.next = CH.img(p, mood);
       } catch (_) {
-        e = null;
+        kept.next = null;
       }
-      this.im[k] = e;
     }
-    return e && e.complete && e.naturalWidth ? e : null;
+    if (kept.next !== kept.shown && this.whole(kept.next)) kept.shown = kept.next;
+    return kept.shown;
   },
+  whole: image => !!(image && image.complete && image.naturalWidth && image.src.length > 2000),
   layer(e, p, mood, R, ppu) {
     let id = this.ids.get(e);
     if (!id) {
