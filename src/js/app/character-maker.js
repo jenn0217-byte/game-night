@@ -27,15 +27,7 @@ let openD = null,
   hist = [],
   zoom = 0,
   last = 0;
-const can = (() => {
-  try {
-    if (/[?&]no3d/.test(location.search)) return false;
-    const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-  } catch (_) {
-    return false;
-  }
-})();
+const can = window.canDraw3d; // tried once per phone (early/can-draw-3d.js)
 // the phone app clicks softly on every choice; next to the big screen the phone stays quiet
 const tapSound = () => window.playSound?.('tap');
 let off = false;

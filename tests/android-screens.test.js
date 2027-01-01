@@ -310,11 +310,17 @@ test('the notebook of Who Stole Christmas can be read on a short phone', async (
 test('Guess Who with larger text on a small phone: the button and every name are written out', async () => {
   const page = await playing(SMALL, 'who');
   await page.evaluate(() => document.documentElement.classList.add('gnbig'));
-  const cut = await page.evaluate(() =>
-    [...document.querySelectorAll('.wi-main, .wi-front b')]
-      .filter(e => e.scrollWidth > e.clientWidth + 1)
-      .map(e => e.textContent),
-  );
+  const cut = await page.evaluate(() => {
+    const own = document.querySelector('.wi-mini .wi-front b'),
+      tooLong = e => e.scrollWidth > e.clientWidth + 1,
+      found = [...document.querySelectorAll('.wi-main, .wi-front b')].filter(tooLong).map(e => e.textContent);
+    // your own person is picked at random: each of the long names takes a turn on that card
+    for (const name of ['Jasmine', 'Charlie', 'Marcus', 'Gloria']) {
+      own.textContent = name;
+      if (tooLong(own)) found.push('own card: ' + name);
+    }
+    return found;
+  });
   assert.deepEqual(cut, []);
   await page.context().close();
 });

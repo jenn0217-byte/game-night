@@ -364,6 +364,9 @@
   height: 12px;
   line-height: 12px;
   font-size: 0.52rem;
+  letter-spacing: 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 .wi-mt {
   min-width: 0;
