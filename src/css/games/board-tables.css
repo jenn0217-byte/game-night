@@ -144,3 +144,30 @@ html:not(#z1) :is(.gp-cdl, .gp-clue) .gp-av b {
   margin-top: 1px;
   max-width: 88px;
 }
+/* On a computer or a tablet the table and the sea reach both edges of the window:
+   the page paints them, the game's column lets them show through */
+@media (min-width: 600px) {
+  html.hv-rhscene body.ingame {
+    background:
+      linear-gradient(rgba(238, 170, 102, 0.62), rgba(214, 138, 72, 0.56)),
+      url(tv3d/art/wood-dark.webp) center/cover,
+      #a86a3c !important;
+  }
+  html.hs-sea body.ingame {
+    background:
+      linear-gradient(90deg, rgb(26, 110, 177, 0.9) 0, rgb(42, 135, 218, 0.62) 26% 74%, rgb(26, 110, 177, 0.9) 100%),
+      url(tv3d/art/sea/water.webp) center / 520px,
+      #2a87da !important;
+  }
+  /* an empty picture: it only names the color that the top of the phone takes */
+  html.hv-rhscene #view .rhscene {
+    background: linear-gradient(#a86a3c, #a86a3c) 0 0/0 0 no-repeat;
+  }
+  html.hs-sea #view #sea-main.sb-sea.gp16 {
+    background: linear-gradient(#2a87da, #2a87da) 0 0/0 0 no-repeat;
+  }
+  /* Jenga: the room fades into the page instead of ending at an edge */
+  html.hs-tw #view #tw-stage .twcv {
+    mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+  }
+}

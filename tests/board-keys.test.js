@@ -22,6 +22,9 @@ const GAMES = {
   gin: ['ArrowLeft', 'Enter'],
   fish: ['ArrowLeft', 'ArrowLeft', 'Enter'],
   ice: ['ArrowRight', 'ArrowRight', 'Enter'],
+  race: ['Enter'],
+  trail: ['Enter'],
+  slides: ['Space'],
 };
 for (const [key, keys] of Object.entries(GAMES)) {
   test(`${key}: a move with the keyboard`, async () => {
@@ -49,6 +52,27 @@ for (const [key, keys] of Object.entries(GAMES)) {
     await page.context().close();
   });
 }
+test('Guess Who and Candy Land: Enter alone plays my turn, the help button stays out of the way', async () => {
+  for (const [key, asked] of [
+    ['who', () => !!document.querySelector('.wi-log') || /You asked/i.test(document.querySelector('#view').innerText)],
+    ['trail', () => /You (draw|drew)/i.test(document.querySelector('#view').innerText)],
+  ]) {
+    const page = await app.open({ mouse: true, viewport: { width: 1280, height: 720 } });
+    await page.evaluate(game => window.BotGames.start(game, 'easy'), key);
+    await page.waitForTimeout(500);
+    await page.evaluate(game => document.querySelector(`#modal [data-act="${game}-start"]`)?.click(), key);
+    let played = false;
+    for (let press = 0; press < 80 && !played; press++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+      assert.equal(await page.locator('[data-act="trail-helpx"]').count(), 0, 'no rules over the board');
+      played = await page.evaluate(asked);
+    }
+    assert.equal(played, true, `${key}: my turn was played`);
+    assert.deepEqual(page.problems, []);
+    await page.context().close();
+  }
+});
 test('the card at the end: Enter plays again, Escape closes it', async () => {
   for (const key of ['Enter', 'Escape']) {
     const page = await app.open({ mouse: true, viewport: { width: 1280, height: 720 } });
@@ -76,7 +100,13 @@ test('the card at the end: Enter plays again, Escape closes it', async () => {
   }
 });
 test('a laptop with a low window: nothing needs scrolling', async () => {
-  const ENDS = { c4: '.c4rig', bingo: '.bgauto', gin: '.grhand', fish: '.fcard:last-child', memory: '.mmsc button:last-child' };
+  const ENDS = {
+    c4: '.c4rig',
+    bingo: '.bgauto',
+    gin: '.grhand',
+    fish: '.fcard:last-child',
+    memory: '.mmsc button:last-child',
+  };
   for (const [key, last] of Object.entries(ENDS)) {
     const page = await app.open({ mouse: true, viewport: { width: 1366, height: 620 } });
     await page.evaluate(game => window.BotGames.start(game, 'med'), key);

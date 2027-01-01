@@ -295,7 +295,8 @@
   gap: 12px;
   z-index: 9;
   pointer-events: none;
-  background: rgba(80, 10, 45, 0.28);
+  /* darkest behind the card, gone before the edges: no band across the page */
+  background: radial-gradient(min(50%, 180px) 50%, rgba(80, 10, 45, 0.42) 40%, rgba(80, 10, 45, 0));
   animation: cdlfade 1.7s ease var(--t, 0ms) both;
 }
 @keyframes cdlfade {

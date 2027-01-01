@@ -17,9 +17,21 @@
     gin: '[data-act^="gin-"]:not([data-act="gin-again"])',
     fish: '[data-act="fish-ask"]',
     ice: 'polygon[data-act="ice-tap"]',
+    race: '[data-act^="race-"]:not([data-act="race-list"], [data-act="race-help"])',
+    trail: '[data-act^="trail-"]:not([data-act="trail-tap"], [data-act="trail-help"], [data-act="trail-helpx"])',
+    slides: '[data-act="slides-spin"]',
+    who: '[data-act^="who-"]:not([data-act="who-peek"], [data-act="who-help"])',
   };
+  // in these a sheet or a card can lie over the board: only what is on top can be reached
+  const WITH_SHEETS = ['race', 'trail', 'slides', 'who'];
   window.BoardKeys = { has: key => key in PLAYED };
-  const STARTS_ON = { bingo: 'bingo-call', gin: 'gin-stock' };
+  const STARTS_ON = {
+    bingo: ['bingo-call'],
+    gin: ['gin-stock'],
+    race: ['race-draw'],
+    trail: ['trail-draw'],
+    who: ['who-confirm', 'who-ans', 'who-sheet'],
+  };
   const AFTERWARDS = '[data-act$="-again"], [data-act="gin-next"]';
   const SIDEWAYS = 0.9; // how much a step to the side weighs: between two lines of Dots and Boxes is the one across
   let ring = null, // the drawn ring, while the keyboard is in use
@@ -27,6 +39,7 @@
     told = null, // the last one that heard that the ring is on it
     place = null, // the middle of what the ring was on last, kept while the others play
     leaned = 0, // which side the last step leaned to: the next one leans back, so a row stays a row
+    began = '', // what this turn began with, in the games with sheets
     type = '';
 
   const playing = () => {
@@ -37,10 +50,16 @@
     const box = element.getBoundingClientRect();
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   };
+  function onTop(element) {
+    const at = middle(element),
+      there = document.elementFromPoint(at.x, at.y);
+    return !!there && (element.contains(there) || there.contains(element));
+  }
   function choices(game) {
-    const all = [...document.querySelectorAll(`#view :is(${PLAYED[game.type]}, ${AFTERWARDS})`)].filter(
+    let all = [...document.querySelectorAll(`#view :is(${PLAYED[game.type]}, ${AFTERWARDS})`)].filter(
       element => !element.disabled && element.getBoundingClientRect().width > 0,
     );
+    if (WITH_SHEETS.includes(game.type)) all = all.filter(onTop);
     // Go Fish asks for a number: one stop for all cards with it, on the card that lies on top
     return game.type === 'fish'
       ? all.filter(
@@ -55,8 +74,16 @@
     };
     return list.reduce((best, element) => (best && away(best) <= away(element) ? best : element), null);
   }
+  const startOf = (game, list) =>
+    (STARTS_ON[game.type] || []).map(act => list.find(element => element.dataset.act === act)).find(Boolean);
   function firstChoice(game, list) {
-    const start = list.find(element => element.dataset.act === STARTS_ON[game.type]);
+    const start = startOf(game, list);
+    if (start && place && WITH_SHEETS.includes(game.type)) {
+      // the same card drawn again keeps the ring, otherwise it goes to what the turn begins with
+      const same = nearest(list, place),
+        at = middle(same);
+      return Math.hypot(at.x - place.x, at.y - place.y) < 6 ? same : start;
+    }
     if (place || !start) return nearest(list, place || { x: innerWidth / 2, y: innerHeight / 2 });
     return start;
   }
@@ -93,6 +120,14 @@
       return;
     }
     if (!target?.isConnected || target.disabled || !target.dataset.act) target = null;
+    if (WITH_SHEETS.includes(type)) {
+      if (target && !onTop(target)) target = null;
+      // my turn begins: the ring goes to what it begins with, wherever it was while the other one played
+      const start = startOf(game, [...document.querySelectorAll('#view [data-act]')]),
+        act = start && !start.disabled && onTop(start) ? start.dataset.act : '';
+      if (act && act !== began) target = start;
+      began = act;
+    }
     const list = target ? null : choices(game);
     if (list) target = list.length ? firstChoice(game, list) : null;
     ring.hidden = !target;
@@ -138,7 +173,10 @@
     if (type !== game.type) place = null;
     if (!ring || !target) {
       if (!ring) show(game);
-      return;
+      // nothing to choose from (draw a card, spin): the first press plays it
+      const oneThing = element =>
+        element.dataset.act === target?.dataset.act && Object.keys(element.dataset).length === 1;
+      if (!go || !list.every(oneThing)) return;
     }
     if (go) play(game);
     else target = step(list, way) || target;
