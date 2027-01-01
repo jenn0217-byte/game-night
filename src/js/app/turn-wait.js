@@ -282,7 +282,7 @@ function render(...args) {
 function plainRender() {
   applyGameColor();
   attempt(() => pushWatch());
-  if (drag) {
+  if (drag || ui.penDown) {
     ui.needRender = true;
     return;
   }

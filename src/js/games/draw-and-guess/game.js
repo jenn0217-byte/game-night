@@ -598,7 +598,13 @@ function replayDrawing(canvas, state) {
 function bindDrawingCanvas(canvas, game) {
   if (canvas._dg) return;
   canvas._dg = 1;
-  let cur = null;
+  let cur = null,
+    frame = 0;
+  // the line under the finger is as round as the finished one
+  const showLine = () => {
+    frame = 0;
+    paintDrawing(canvas, drawingBoard.strokes, 1);
+  };
   const pt = event => {
     const rect = canvas.getBoundingClientRect();
     return [
@@ -609,6 +615,7 @@ function bindDrawingCanvas(canvas, game) {
   canvas.addEventListener('pointerdown', event => {
     event.preventDefault();
     attempt(() => canvas.setPointerCapture(event.pointerId));
+    ui.penDown = true; // the page waits with news: drawing it again now would cut the line off
     const [x, y] = pt(event);
     cur = [drawingBoard.tool.c, drawingBoard.tool.s, x, y];
     drawingBoard.strokes.push(cur);
@@ -616,20 +623,14 @@ function bindDrawingCanvas(canvas, game) {
   });
   canvas.addEventListener('pointermove', event => {
     if (!cur) return;
-    const [x, y] = pt(event),
-      count = cur.length;
-    if (Math.abs(x - cur[count - 2]) + Math.abs(y - cur[count - 1]) < 5) return;
-    cur.push(x, y);
-    const ctx = canvas.getContext('2d'),
-      k = canvas.width / 1000;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = DRAWING_COLOR[cur[0]];
-    ctx.lineWidth = DRAWING_SIZES[cur[1]] * k * 1.6;
-    ctx.beginPath();
-    ctx.moveTo(cur[count - 2] * k, cur[count - 1] * k);
-    ctx.lineTo(x * k, y * k);
-    ctx.stroke();
+    const from = cur.length,
+      all = event.getCoalescedEvents ? event.getCoalescedEvents() : []; // every point of a quick stroke
+    for (const one of all.length ? all : [event]) {
+      const [x, y] = pt(one);
+      if (Math.abs(x - cur.at(-2)) + Math.abs(y - cur.at(-1)) >= 8) cur.push(x, y);
+    }
+    if (cur.length === from) return;
+    frame ||= requestAnimationFrame(showLine);
   });
   const end = () => {
     if (!cur) return;
@@ -637,6 +638,11 @@ function bindDrawingCanvas(canvas, game) {
     cur = null;
     saveDrawing(game);
     paintDrawing(canvas, drawingBoard.strokes, 1);
+    ui.penDown = false;
+    if (ui.needRender) {
+      ui.needRender = false;
+      render();
+    }
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
