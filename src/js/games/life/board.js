@@ -274,7 +274,8 @@ const LIFE_ICONS = {
 };
 /* party, spin again, dream trip, kids, stock market */
 const LIFE_COLORS = { C: '#D6409F', '+': '#7B3FE4', O: '#0E9AA7', Y: '#F06FA8', S: '#3F51C7' };
-function lifeSquare(square, i) {
+function lifeSquare(item, i) {
+  const square = LIFE_SPACES[item];
   const [x, y, a] = lifePosition(i),
     deg = ((a * 180) / Math.PI).toFixed(1),
     stop = 'GMHR'.includes(square.t);
@@ -318,8 +319,8 @@ function lifeSquare(square, i) {
   }[square.t];
   if (emo)
     ico = `<text y="4" text-anchor="middle" font-size="11" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${emo}</text>`;
-  const face = LIFE_FACES[i];
-  if (face) ico = `<g transform="translate(-6.6,-8) scale(.41)">${lifeShape(i)}</g>`;
+  const face = LIFE_FACES[item];
+  if (face) ico = `<g transform="translate(-6.6,-8) scale(.41)">${lifeShape(item)}</g>`;
   const lab = stop
     ? { G: 'GRADUATE', M: 'MARRY', H: 'HOUSE', R: 'RETIRE' }[square.t]
     : square.t === 'P'
@@ -401,7 +402,7 @@ function lifeBuildBoard() {
     roads += `<path d="M-3-4.4L2 0L-3 4.4" transform="translate(${lifeFixed(x)},${lifeFixed(y)}) rotate(${lifeFixed((a * 180) / Math.PI)})" stroke="#D9479C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
   }
   roads += `<g transform="translate(${LIFE_START[0]},${LIFE_START[1]})"><circle r="15" fill="#fff"/><circle r="12" fill="#27A85A"/><path d="M-5-6v12M-5-6h9l-2 3 2 3h-9" stroke="#fff" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/></g>`;
-  roads += LIFE_SPACES.map(lifeSquare).join('');
+  roads += '<!--spaces-->';
   /* landmarks first (they get the best spots), then stops and gates */
   const land = (k, i, r, h, dx, dy) => {
     const [x, y] = lifePosition(i);
@@ -484,3 +485,8 @@ function lifeBuildBoard() {
   return background + roads + props.map(prop => prop[1]).join('') + top;
 }
 let LIFE_STATIC = null;
+/* the drawing with this game's spaces on the road */
+const lifeDrawn = game =>
+  LIFE_STATIC.replace('<!--spaces-->', () =>
+    Array.from({ length: 80 }, (_, i) => lifeSquare(lifeItem(game, i), i)).join(''),
+  );

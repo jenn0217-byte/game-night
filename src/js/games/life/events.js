@@ -50,6 +50,50 @@ const LIFE_FACES = {
   75: ['fish', 'FISHING'],
   77: ['gift', 'PARTY'],
   78: ['🌅', 'FAREWELL'],
+  80: ['pizza', ''],
+  81: ['bike', ''],
+  82: ['guitar', ''],
+  83: ['camera', ''],
+  84: ['ball', 'TEAM'],
+  85: ['🎉', 'DANCE'],
+  86: ['boat', 'LAKE'],
+  87: ['pizza', ''],
+  88: ['💰', ''],
+  89: ['guitar', 'BAND'],
+  90: ['flower', 'GARDEN'],
+  91: ['rocket', 'STARS'],
+  92: ['🎡', 'FAIR'],
+  93: ['bike', 'SPIN'],
+  94: ['📈', 'STOCKS'],
+  95: ['gift', 'GIFTS'],
+  96: ['flower', ''],
+  97: ['camera', ''],
+  98: ['👑', ''],
+  99: ['boat', 'DREAM'],
+  100: ['gift', 'GIFTS'],
+  101: ['📈', 'STOCKS'],
+  102: ['guitar', ''],
+  103: ['👑', ''],
+  104: ['boat', 'SAIL'],
+  105: ['🎡', 'FUN'],
+  106: ['bike', 'BIKE'],
+  107: ['rocket', 'SPACE'],
+  108: ['ball', 'KIDS'],
+  109: ['pizza', 'KIDS'],
+  110: ['🏖', 'DREAM'],
+  111: ['signpost', 'SPIN'],
+  112: ['ball', ''],
+  113: ['camera', ''],
+  114: ['rocket', 'SPACE'],
+  115: ['bike', 'HOBBY'],
+  116: ['🎓', 'KIDS'],
+  117: ['signpost', 'SPIN'],
+  118: ['💰', ''],
+  119: ['boat', 'CRUISE'],
+  120: ['flower', 'ROSES'],
+  121: ['guitar', 'MUSIC'],
+  122: ['balloon', 'DREAM'],
+  123: ['🎉', 'PARTY'],
 };
 const LIFE_HAPPENS = {
   0: ['Buy textbooks', 'Buy art supplies', 'Pay for lab gear', 'Return library books late'],
@@ -100,16 +144,138 @@ const LIFE_HAPPENS = {
   75: ['Teach a grandkid to fish', 'Build a treehouse', 'Fly kites with the grandkids', 'Teach a grandkid to bake'],
   77: ['Golden anniversary', 'Class reunion', 'Big birthday bash', 'Block party for you'],
   78: ['Retirement party', 'Get a gold watch', 'Sunset cruise', 'Pass on the family recipe'],
+  80: ['Pizza for the whole dorm', 'Late-night taco run', 'Movie night snacks', 'Cook for your roommates'],
+  81: ['Buy a bike', 'Fix a flat tire', 'New bike helmet', 'Bike tune-up'],
+  82: ['Play guitar at a café', 'Teach guitar lessons', 'Play at a wedding', 'Street music on Saturday'],
+  83: ['Win a photo contest', 'Take photos at a wedding', 'Sell your best photos', 'Take the class pictures'],
+  84: ['Make the soccer team', 'Score the winning goal', 'Win the penalty shootout', 'Captain the soccer team'],
+  85: ['Go to the big dance', 'Throw a toga party', 'Dance until sunrise', 'Win the costume contest'],
+  86: ['Learn to sail', 'Summer at the lake', 'Paddle down a river', 'Learn to water-ski'],
+  87: ['Win a pizza contest', 'Invent a pizza topping', 'Win a year of free pizza', 'Run a pizza stand'],
+  88: ['Find money in an old coat', 'Great day at the yard sale', 'Win at bingo', 'Sell an old guitar'],
+  89: ['Start a band', 'Play your first concert', 'Learn the drums', 'Write a love song'],
+  90: ['Plant a garden', 'Grow giant sunflowers', 'Keep bees', 'Start a vegetable patch'],
+  91: ['See a rocket launch', 'Watch a meteor shower', 'Spot Saturn with a telescope', 'Visit a space museum'],
+  92: ['Day at the fair', 'Win a giant teddy bear', 'Ride the tallest Ferris wheel', 'Enter the pumpkin race'],
+  93: ['Take the bike path', 'New bike, top speed', 'Downhill all the way', 'No traffic today'],
+  95: [
+    'Friends send presents',
+    'You move into your first home',
+    'Everybody loves your cooking',
+    'Friends pay you back',
+  ],
+  96: ['Win the garden show', 'Sell your best roses', 'Grow a rare orchid', 'Win best flower shop window'],
+  97: ['Your photo makes the cover', 'Your pet video goes viral', 'Win a film contest', 'Sell a painting'],
+  98: ['Win a talent contest', 'Crowned chess champion', 'Win the spelling bee', 'Win a dance trophy'],
+  99: ['Cruise around the world', 'Sail to a tropical island', 'Houseboat vacation', 'Swim with sea turtles'],
+  100: ['Baby shower', 'First anniversary', 'New home gifts', 'Big family dinner'],
+  102: ['Your song is in a commercial', 'Your band goes on tour', 'Sell out a concert', 'Write a movie theme'],
+  103: ['Win a national cook-off', 'Win a big design prize', 'Win a world record prize', 'Win business of the year'],
+  104: ['Sail to an island', 'See whales up close', 'Catch the big wave', 'Explore a shipwreck'],
+  105: ['Ride every roller coaster', 'See the circus', 'Night at the carnival', 'Ride a cable car'],
+  106: ['Bike along the coast', 'Ride a mountain trail', 'Finish a triathlon', 'Tandem ride at sunset'],
+  107: ['Float like an astronaut', 'Name a star', 'Build a model rocket', 'See a total eclipse'],
+  108: [
+    'Kids win the championship',
+    'Kids win the tournament',
+    'Kids win a sports prize',
+    'Kids score the winning goal',
+  ],
+  109: ['Kids’ pizza party', 'Pizza for the whole team', 'Birthday pizza for ten', 'Kids order extra cheese'],
+  110: ['Family beach vacation', 'Snorkel at a coral reef', 'Ride horses on the beach', 'Surf trip to Hawaii'],
+  111: ['Shortcut through the woods', 'Open road ahead', 'Free toll road', 'Early bird gets ahead'],
+  112: ['Your team wins the cup', 'Win the city league', 'Win the final match', 'Coach of the year prize'],
+  113: ['Star in a commercial', 'Sell your vacation photos', 'Your blog takes off', 'Win a nature photo prize'],
+  114: ['Discover a comet', 'Take a zero-gravity flight', 'Visit an observatory', 'Meet an astronaut'],
+  115: ['Restore an old motorcycle', 'Ride across the country', 'Join a motorcycle club', 'Build your own bike'],
+  116: ['Kids graduate', 'Kids get great jobs', 'Kids pay you back', 'Kids open a restaurant'],
+  117: ['Second wind', 'New shoes, big steps', 'Fast lane', 'Everything goes right today'],
+  118: [
+    'Inherit a coin collection',
+    'Sell your old records',
+    'Your old toys are worth a lot',
+    'Sell the family recipe',
+  ],
+  119: ['River cruise in Egypt', 'Cruise past the glaciers', 'Learn to fish at sea', 'Gondola ride in Venice'],
+  120: ['Grow a prize rose', 'Open your garden to the town', 'Plant a family tree', 'Win the village flower show'],
+  121: ['Learn the piano at last', 'Sing in a choir', 'Play in a jazz band', 'Dance at every wedding'],
+  122: ['Trip to Antarctica', 'Ride the longest train', 'Visit every continent', 'See the pyramids'],
+  123: ['Old friends visit', 'Your whole family visits', 'Street named after you', 'Party in the garden'],
 };
 /* the start is different in every game, and the two players never get the same one on a space; both phones work out the same */
 function lifeHappening(game, seat, i) {
-  const list = LIFE_HAPPENS[i];
-  if (!list) return LIFE_SPACES[i].txt;
+  const item = lifeItem(game, i),
+    list = LIFE_HAPPENS[item];
+  if (!list) return LIFE_SPACES[item].txt;
   const start = Math.floor(+game.createdAt / 1000) || 0;
-  return list[(start + i * 7 + (seat === 'p2' ? 1 : 0)) % list.length];
+  return list[(start + item * 7 + (seat === 'p2' ? 1 : 0)) % list.length];
 }
+/*
+ * the board of one game: a list of 80 numbers into LIFE_SPACES. Pay Days and stop signs keep their place. On each stretch of road
+ * the other spaces change places, and some are swapped for spare ones of the same kind, so careers and insurance always have theirs.
+ */
+const LIFE_STRETCHES = [
+  [0, 8],
+  [10, 21],
+  [23, 34],
+  [36, 52],
+  [53, 69],
+  [70, 78],
+];
+const lifeKind = square =>
+  square.t === '$'
+    ? square.amt > 0
+      ? 'win'
+      : 'cost'
+    : square.t === 'L'
+      ? 'life'
+      : 'CYSO+'.includes(square.t)
+        ? 'twist'
+        : '';
+function lifeDeal(random) {
+  const mix = list => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const k = Math.floor(random() * (i + 1));
+      [list[i], list[k]] = [list[k], list[i]];
+    }
+    return list;
+  };
+  const board = Array.from({ length: 80 }, (_, i) => i);
+  LIFE_STRETCHES.forEach(([from, to], stretch) => {
+    const places = board.slice(from, to + 1).filter(i => !'PGMHR'.includes(LIFE_SPACES[i].t)),
+      spare = LIFE_MORE.map((x, k) => [x[0], 80 + k]).filter(x => x[0] === stretch),
+      dealt = [];
+    for (const kind of ['', 'win', 'cost', 'life', 'twist']) {
+      const own = places.filter(i => lifeKind(LIFE_SPACES[i]) === kind),
+        more = kind ? spare.map(x => x[1]).filter(i => lifeKind(LIFE_SPACES[i]) === kind) : [];
+      dealt.push(...mix([...own, ...more]).slice(0, own.length));
+    }
+    mix(dealt).forEach((item, k) => (board[places[k]] = item));
+  });
+  return board;
+}
+/* a game that began before boards were dealt has the first one */
+const lifeItem = (game, i) => (game.board && game.board.length === 80 ? game.board[i] : i);
+const lifeSpace = (game, i) => LIFE_SPACES[lifeItem(game, i)];
 /* 32 x 32 drawings, the same as on the big screen */
 const LIFE_ART = {
+  bike: '<path fill="none" d="M7 21l5-9h9l4 9M12 12l5 9h-10M17 21l4-9M11 9h-3M20 8h4"  stroke-width="2.2"/><circle cx="7" cy="21" r="5" fill="none"/><circle cx="25" cy="21" r="5" fill="none"/><circle cx="17" cy="21" r="2" fill="#F2559A"/>',
+  guitar:
+    '<path fill="none" d="M19 13L27 5"  stroke-width="3.6"/><path fill="#A9693A" d="M25 3l4 4-2.5 2-4-4z"/><path fill="#F6B73C" d="M12 11q4-2 6 0t2 5q0 2-3 3 0 8-7 9-7 0-7-7 1-5 7-6 1-2 2-4z"/><circle cx="13" cy="19" r="2.6" fill="#2A2D3A"/><path fill="none" d="M8 24l3-3"/>',
+  pizza:
+    '<path fill="#F6B73C" d="M4 9Q16 2 28 9L16 29z"/><path fill="#A9693A" d="M3 9Q16 0 29 9l-1.5 3Q16 5 4.5 12z"/><circle cx="13" cy="14" r="2.2" fill="#E5503C"/><circle cx="19" cy="15" r="2.2" fill="#E5503C"/><circle cx="16" cy="21" r="2" fill="#E5503C"/>',
+  camera:
+    '<rect x="11" y="5" width="10" height="6" rx="2" fill="#2A2D3A"/><rect x="3" y="9" width="26" height="18" rx="3.5" fill="#C9CFDB"/><circle cx="16" cy="18" r="6.5" fill="#fff"/><circle cx="16" cy="18" r="4" fill="#4C9BF0"/><rect x="6" y="12" width="4" height="2.6" rx="1" fill="#E5503C"/><circle cx="25" cy="13" r="1.4" fill="#F6B73C"/>',
+  ball: '<circle cx="16" cy="16" r="12" fill="#fff"/><path fill="#2A2D3A" d="M16 11l5 3.6-2 5.800h-6l-2-5.800z"/><path fill="none" d="M16 11V4.500M21 14.600l6-2.600M19 20.400l3.5 5.500M13 20.400l-3.5 5.500M11 14.600l-6-2.6"/>',
+  boat: '<path fill="none" d="M16 3v20"/><path fill="#fff" d="M17.5 5q9 6 9 14h-9z"/><path fill="#F2559A" d="M14.5 8q-7 5-8 11h8z"/><path fill="#4C9BF0" d="M3 22h26q-2 7-7 7H10q-5 0-7-7z"/>',
+  flower:
+    '<path fill="none" d="M16 17v12M16 25q-5 0-6-4M16 27q5 0 6-4" stroke="#3FB56B" stroke-width="2.6"/><circle cx="16" cy="5.5" r="3.8" fill="#F2559A"/><circle cx="21.5" cy="9.5" r="3.8" fill="#F2559A"/><circle cx="19.5" cy="15.5" r="3.8" fill="#F2559A"/><circle cx="12.5" cy="15.5" r="3.8" fill="#F2559A"/><circle cx="10.5" cy="9.5" r="3.8" fill="#F2559A"/><circle cx="16" cy="11" r="3.4" fill="#F6B73C"/>',
+  rocket:
+    '<path fill="#E5503C" d="M10 17l-5 6 6-1zM22 17l5 6-6-1z"/><path fill="#fff" d="M16 2q7 6 6 20H10Q9 8 16 2z"/><circle cx="16" cy="12" r="3" fill="#4C9BF0"/><path fill="#F6B73C" d="M12.5 22h7L16 30z"/>',
+  '🎉': '<path fill="#F2559A" d="M4 28L11 10l11 11z"/><path fill="none" d="M7.5 19l5.5 5.5M9.5 14l8 8" stroke="#fff" stroke-width="2"/><path fill="none" d="M18 11q0-5 4-6M21 14q4-4 8-1"/><circle cx="27" cy="7" r="2" fill="#F6B73C"/><circle cx="15" cy="5" r="2" fill="#4C9BF0"/><circle cx="27" cy="20" r="2" fill="#3FB56B"/>',
+  '💰': '<path fill="#D9A15B" d="M12 9h8q8 7 8 13t-6 6H10q-6 0-6-6 0-6 8-13z"/><path fill="#D9A15B" d="M11 4h10l-2 5h-6z"/><path fill="none" d="M11.5 9h9" stroke="#F2559A" stroke-width="2.6"/><path fill="none" d="M19 16q-6-2-6 1.2 0 1.8 3 2.2t3 2.2q0 3-6 1.2M16 13.5v12" stroke="#fff" stroke-width="2.2"/>',
+  '🎡': '<path fill="#2A2D3A" d="M13 26h6l1.5 3.5h-9z"/><circle cx="16" cy="15" r="12" fill="#fff"/><g stroke-width="1"><path fill="#F2559A" d="M16 15V4.5A10.5 10.5 0 0 1 25.1 9.75z"/><path fill="#F6B73C" d="M16 15l9.1-5.25a10.5 10.5 0 0 1 0 10.5z"/><path fill="#3FB56B" d="M16 15l9.1 5.25A10.5 10.5 0 0 1 16 25.5z"/><path fill="#4C9BF0" d="M16 15v10.5a10.5 10.5 0 0 1-9.1-5.25z"/><path fill="#9B6BE0" d="M16 15l-9.1 5.25a10.5 10.5 0 0 1 0-10.5z"/><path fill="#E5503C" d="M16 15L6.9 9.75A10.5 10.5 0 0 1 16 4.5z"/></g><circle cx="16" cy="15" r="2.8" fill="#fff"/>',
+  '👑': '<path fill="#F6B73C" d="M4 25L2.5 9.5l7 5.5L16 5l6.5 10 7-5.5L28 25z"/><circle cx="16" cy="20" r="2.2" fill="#F2559A"/><circle cx="9" cy="20.5" r="1.5" fill="#4C9BF0"/><circle cx="23" cy="20.5" r="1.5" fill="#4C9BF0"/><path fill="none" stroke="#fff" stroke-width="1.8" opacity=".75" d="M6.5 15.5l.6 5"/>',
   books:
     '<rect x="4" y="21" width="22" height="7" rx="1.5" fill="#4C9BF0"/><rect x="7" y="13.5" width="20" height="7.5" rx="1.5" fill="#F2559A"/><rect x="5" y="6" width="19" height="7.5" rx="1.5" fill="#F6B73C"/><path fill="none" d="M9 21v7M12 13.5V21M9 6v7.5"/>',
   club: '<circle cx="9" cy="12" r="4" fill="#FFD9B8"/><circle cx="23" cy="12" r="4" fill="#FFD9B8"/><path fill="#4C9BF0" d="M2 27q0-9 7-9t7 9z"/><path fill="#3FB56B" d="M16 27q0-9 7-9t7 9z"/><circle cx="16" cy="9" r="4.6" fill="#FFD9B8"/><path fill="#F2559A" d="M8 28q0-11 8-11t8 11z"/>',

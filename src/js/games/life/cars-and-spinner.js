@@ -198,7 +198,7 @@ const lifeCard = (k, i, ico, name, lines, flip, act, val) =>
   `<button class="lpkard ${k}${flip ? ' flip' : ''}" style="--d:${0.12 + i * 0.16}s" data-act="${act || 'life-pick'}" ${val != null ? `data-v="${val}"` : `data-i="${i}"`}><span class="lpcf"><span class="lph">${{ career: 'CAREER', house: 'HOUSE', college: 'COLLEGE', job: 'CAREER', salary: 'SALARY', estate: 'RETIRE', acres: 'RETIRE' }[k]}</span><span class="lpart"><i>${ico}</i></span><b>${esc(name)}</b>${lines}</span><span class="lpcb"><i>LIFE<br>PATH</i></span></button>`;
 /* one event card after the car stops */
 function lifeEvent(element, game, seat, position, done) {
-  const square = LIFE_SPACES[position] && { ...LIFE_SPACES[position], txt: lifeHappening(game, seat, position) },
+  const square = LIFE_SPACES[position] && { ...lifeSpace(game, position), txt: lifeHappening(game, seat, position) },
     player = game.pl[seat],
     mid = element.querySelector('.gp-mid');
   if (!square || !mid) return 0;
@@ -311,7 +311,7 @@ function lifeEvent(element, game, seat, position, done) {
     t = 'Go back to school?';
     big = 'Your choice';
   }
-  if (LIFE_FACES[position]) ico = lifePicture(position);
+  if (LIFE_FACES[lifeItem(game, position)]) ico = lifePicture(lifeItem(game, position));
   document.querySelectorAll('#view .gp-life .lpcall').forEach(sign => sign.remove()); // the card has the word now
   const box = document.createElement('div');
   box.className = 'lpev ' + k;

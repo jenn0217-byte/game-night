@@ -129,7 +129,7 @@ function lifeOfferSheet(game, flip) {
       lifeCard(
         'house',
         0,
-        lifePicture(offer.i),
+        lifePicture(lifeItem(game, offer.i)),
         'Go for it',
         `${money('Cost', offer.amt, 'neg')}<span class="lpln">Get a Life tile, worth $50,000 to $250,000</span>`,
         flip,

@@ -26,6 +26,7 @@ G.life = {
     await create(
       base('life', {
         pl: { p1: mk(), p2: mk() },
+        board: lifeDeal(Math.random),
         turn: me,
         phase: 'play',
         offer: null,
@@ -145,13 +146,16 @@ G.life = {
     element.classList.toggle('tight', hh < 560);
     const lifeCam = lifeCamOf(game);
     {
-      const w = element.querySelector('.lpw');
-      if (w && !w.querySelector('.lpworld')) {
-        if (!window.lifeNode) {
+      const w = element.querySelector('.lpw'),
+        board = (game.board || []).join(); // each game has other spaces
+      if (w && !(w.querySelector('.lpworld') && window.lifeNode.dataset.board === board)) {
+        if (!window.lifeNode || window.lifeNode.dataset.board !== board) {
+          if (window.lifeNode) window.lifeNode.remove();
           if (!LIFE_STATIC) LIFE_STATIC = lifeBuildBoard();
           const element = document.createElement('div');
-          element.innerHTML = `<svg class="lpworld" viewBox="0 0 ${LIFE_WIDTH} ${LIFE_HEIGHT}" width="${LIFE_WIDTH}" height="${LIFE_HEIGHT}" aria-hidden="true">${LIFE_STATIC}</svg>`;
+          element.innerHTML = `<svg class="lpworld" viewBox="0 0 ${LIFE_WIDTH} ${LIFE_HEIGHT}" width="${LIFE_WIDTH}" height="${LIFE_HEIGHT}" aria-hidden="true">${lifeDrawn(game)}</svg>`;
           window.lifeNode = element.firstElementChild;
+          window.lifeNode.dataset.board = board;
         }
         w.insertBefore(window.lifeNode, w.firstChild);
       }
@@ -680,7 +684,7 @@ G.life = {
       }
       for (let k = 0; k < n; k++) {
         pos++;
-        const square = LIFE_SPACES[pos];
+        const square = lifeSpace(game, pos);
         if (square.t === 'P' && me_.career) {
           me_.cash += me_.career[1];
           const r = lifeRepay(me_);
@@ -691,7 +695,7 @@ G.life = {
         if (pos >= 79) break;
       }
       me_.pos = pos;
-      const square = { ...LIFE_SPACES[pos], txt: lifeHappening(game, me, pos) };
+      const square = { ...lifeSpace(game, pos), txt: lifeHappening(game, me, pos) };
       let offer = null,
         wg = null,
         again = 0,

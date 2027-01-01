@@ -60,7 +60,7 @@ function lifeRun(game, run, lifeCam) {
     lifeCam.init = 1;
     lifeSnap(lifeCam, x0, y0 + 18);
   } else lifeTarget(lifeCam, x0, y0 + 18);
-  const ev = toPlace.pos != null && LIFE_SPACES[toPlace.pos] ? LIFE_SPACES[toPlace.pos].t : '',
+  const ev = toPlace.pos != null && LIFE_SPACES[toPlace.pos] ? lifeSpace(game, toPlace.pos).t : '',
     nNew = ev === 'T' ? 2 : ev === 'B' || ev === 'M' ? 1 : 0,
     nAll = Math.min(6, 1 + player.married + player.kids);
   const newPegs = () =>
@@ -146,7 +146,7 @@ function lifeRun(game, run, lifeCam) {
         fired[at] = 1;
         lifeGolfSound('step', { pitch: 1 + Math.min(at, 10) * 0.025 });
         const sq = xsI[at];
-        if (sq != null && LIFE_SPACES[sq] && LIFE_SPACES[sq].t === 'P' && player.career) {
+        if (sq != null && LIFE_SPACES[sq] && lifeSpace(game, sq).t === 'P' && player.career) {
           lifeGolfSound('pay');
           lifeCall(
             element,
