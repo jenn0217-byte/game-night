@@ -184,16 +184,9 @@ const dinerStool = (ctx, state, T, i, x, y, t) => {
     for (let k = L + 3.5; k < R - 1; k += 3.5) ctx.fillRect(k - 0.2, y - 8.6, 0.4, 5.2);
   }
   const sx = x - 2.6;
-  if (n) sprE(ctx, guestPicture(customer, 0, seatedPose(T, 0)), sx, y, 20, false);
-  else {
-    ctx.fillStyle = '#5A4A60';
-    ctx.fillRect(sx - 0.4, y - 6.4, 0.8, 6);
-    ctx.fillStyle = '#3A2E40';
-    ctx.beginPath();
-    ctx.ellipse(sx, y - 0.4, 2.6, 0.8, 0, 0, 7);
-    ctx.fill();
-    spr(ctx, 'df_chair_' + (T.sc[0] || 'n'), sx, y - 2.4, 7.8, 0, false);
-  }
+  /* a seated guest's picture ends 13.6 to the right of the chair, as at the tables */
+  if (n) sprE(ctx, guestPicture(customer, 0, seatedPose(T, 0)), sx + 13.6, y, 20, false);
+  else spr(ctx, 'df_chair_' + (T.sc[0] || 'n'), sx, y + 0.4, 10.4, 0, false);
   const my = y - 14.6,
     px = x + 3.6;
   if (T.st === 'dirty') spr(ctx, 'dn_dirty', px, my + 1.6, 6);

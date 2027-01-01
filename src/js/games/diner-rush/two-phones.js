@@ -30,6 +30,7 @@ const snapOf = state =>
     tab: state.tab,
     pass: [0, 1, 2].map(j => state.pass[j] || null),
     kit: state.kit.length,
+    rule: [state.torOut ? 1 : 0, state.spot == null ? -1 : state.spot, window.dinerFlipDue(state) ? 1 : 0],
     pc: state.podCd > 0 ? 1 : 0,
     dc: state.drinkCd > 0 ? 1 : 0,
     tips: state.tips,
@@ -161,6 +162,12 @@ const netIn = (state, packet) => {
   state.tab = z.tab;
   state.pass = z.pass;
   state.kit = Array(z.kit).fill(0);
+  /* this restaurant's own rule: torch out, table in the spotlight, food to flip */
+  if (z.rule) {
+    state.torOut = z.rule[0];
+    state.spot = z.rule[1] < 0 ? null : z.rule[1];
+    state.flipSeen = z.rule[2];
+  }
   state.podCd = z.pc;
   state.drinkCd = z.dc;
   state.tips = z.tips;

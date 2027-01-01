@@ -142,14 +142,14 @@ const dinerWorld = (state, layout, dt, closed) => {
     }
   }
 };
-const pill = (ctx, s, x, y, bg, fg) => {
-  ctx.font = dnF(2.1, 900);
-  const textWidth = ctx.measureText(s).width + 3;
+const pill = (ctx, s, x, y, bg, fg, size = 1) => {
+  ctx.font = dnF(2.1 * size, 900);
+  const textWidth = ctx.measureText(s).width + 3 * size;
   ctx.fillStyle = bg;
   ctx.strokeStyle = OL;
   ctx.lineWidth = 0.3;
   ctx.beginPath();
-  ctx.roundRect(x - textWidth / 2, y - 2, textWidth, 4, 2);
+  ctx.roundRect(x - textWidth / 2, y - 2 * size, textWidth, 4 * size, 2 * size);
   ctx.fill();
   ctx.stroke();
   ctx.textAlign = 'center';
@@ -221,9 +221,11 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
         M = (state._tg = state._tg || {}),
         kk = 'T' + T.c.id;
       if (M[kk] == null) M[kk] = state.t;
-      const ag = state.t - M[kk];
-      if (tag && (T.st === 'baby' || ag < 4)) {
-        ctx.globalAlpha = T.st === 'baby' ? 1 : Math.max(0, Math.min(1, (4 - ag) / 0.5));
+      const ag = state.t - M[kk],
+        /* a wish stays up until it is granted */
+        waits = T.st === 'baby' || (T.c.shake && !T.c.shook);
+      if (tag && (waits || ag < 4)) {
+        ctx.globalAlpha = waits ? 1 : Math.max(0, Math.min(1, (4 - ag) / 0.5));
         /* below the hearts, or above them at the edge of the screen */
         pill(ctx, tag[0], x, y + 2.4 > 95.4 ? y - 6.7 : y + 2.4, tag[1]);
         ctx.globalAlpha = 1;

@@ -137,6 +137,10 @@ const tapAt = (state, layout, point) => {
     enqueue({ k: 'clip' });
     return true;
   }
+  if (window.dinerFlipDue(state) && point.y < layout.K - 13 && point.x > layout.x0 && point.x < layout.x1 - 12) {
+    enqueue({ k: 'clip' });
+    return true;
+  }
   if (near(point, layout.tub[0], layout.tub[1] - 6, 10, 10)) {
     enqueue({ k: 'tub' });
     return true;

@@ -213,20 +213,16 @@ const CUSTOMER_KINDS = [
 
 /* each restaurant's own twist in its later levels (levels 6-10) */
 const DINER_LESSONS = [
-  [
-    'shake',
-    'Milkshakes!',
-    'Pink MILKSHAKE guests want a shake. Grab a drink at the drink station and bring it over for a big tip',
-  ],
+  ['shake', 'Milkshakes!', 'Pink MILKSHAKE guests want a shake. Get a drink at COFFEE and bring it over for a big tip'],
   [
     'torch',
     'Tiki torches!',
-    'When the torch by the door goes out the line gets grumpy. Tap the podium to light it again',
+    'When the torch beside the podium goes out, the line gets grumpy. Tap the podium to light it again',
   ],
   [
     'flip',
     'Grill flip!',
-    'When FLIP! shows over the kitchen, tap the kitchen to flip the food. It cooks much faster. Wait too long and it burns',
+    'When FLIP! shows over the grill, tap it. The food is ready much sooner. Wait too long and it burns',
   ],
   ['hot', 'Hot pizza!', 'Serve food within 8 seconds of it reaching the counter for a HOT! bonus tip'],
   ['spot', 'Spotlight!', 'Collect the check from the table in the spotlight for almost double tips'],
@@ -244,7 +240,8 @@ window.dinerTick = (state, layout, dt) => {
     if (!state.mi && state.t > 0.3) {
       state.mi = 1;
       const d = DINER_LESSONS.find(x => x[0] === m);
-      dnPop(state, 'NEW HERE: ' + d[1].toUpperCase(), layout.W / 2, 34, '#FFE14A', true);
+      const firstTime = state.cfg.k === 5;
+      dnPop(state, (firstTime ? 'NEW HERE: ' : '') + d[1].toUpperCase(), layout.W / 2, 34, '#FFE14A', true);
       playEffect('chime');
     }
     if (m === 'torch' && !state.torOut) {
@@ -258,15 +255,15 @@ window.dinerTick = (state, layout, dt) => {
     if (m === 'flip')
       state.kit.forEach(k => {
         if (k.t0 == null) k.t0 = k.t;
-        if (!k.fl && k.t < k.t0 * 0.55) {
+        if (!k.fl && k.t < k.t0 * 0.8) {
           k.fl = 1;
-          k.fw = 3.5;
+          k.fw = 5;
         } else if (k.fl === 1) {
           k.fw -= dt;
           if (k.fw <= 0) {
             k.fl = 2;
             k.t += 1.5;
-            dnPop(state, 'BURNT!', layout.clip[0] + 4, layout.clip[1] - 22, '#9A96A8');
+            dnPop(state, 'BURNT!', grillSpot(layout).x, 34, '#C9C5D6');
           }
         }
       });
@@ -284,6 +281,9 @@ window.dinerTick = (state, layout, dt) => {
     report(error);
   }
 };
+/* food on the grill waits to be turned; a phone that only watches hears it from the other one */
+window.dinerFlipDue = state => state.mech === 'flip' && (!!state.flipSeen || state.kit.some(k => k.fl === 1));
+const grillSpot = layout => ({ x: layout.x0 + 25, y: layout.K - 18 });
 window.dinerFlipAll = (state, server) => {
   if (state.mech !== 'flip') return;
   let n = 0;
@@ -297,7 +297,7 @@ window.dinerFlipAll = (state, server) => {
   if (n) {
     attempt(() => {
       const layout = D.lay(state);
-      dnPop(state, 'FLIPPED!', layout.clip[0] + 4, layout.clip[1] - 22, '#FFB347');
+      dnPop(state, 'FLIPPED!', grillSpot(layout).x, 34, '#FFB347');
       playEffect('pop', { pitch: 1.3 });
     });
   }
@@ -334,7 +334,6 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
   try {
     const m = state.mech;
     if (!m || state.phase !== 'play') return;
-    const blink = Math.sin(t / 160) > 0;
     if (m === 'torch') {
       const x = layout.pod[0] - 8,
         y = layout.pod[1] + 2;
@@ -363,11 +362,19 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
           ctx.arc(x + q, y - 20 - ph * 6, 1.2 + ph, 0, 7);
           ctx.fill();
         }
-        if (blink) pill(ctx, 'Tap podium to relight', layout.pod[0] + 4, layout.pod[1] - 30, '#E5322B', '#fff');
+        pill(ctx, 'TAP TO RELIGHT', layout.pod[0] + 2, layout.pod[1] - 26, '#E5322B', '#fff', 1.3);
       }
     }
-    if (m === 'flip' && state.kit.some(k => k.fl === 1) && blink)
-      pill(ctx, 'FLIP!', layout.clip[0] + 6, layout.clip[1] - 24, '#FFB347', '#2A2035');
+    if (window.dinerFlipDue(state)) {
+      const grill = grillSpot(layout),
+        beat = 0.5 + 0.5 * Math.sin(t / 130);
+      ctx.strokeStyle = 'rgba(255,179,71,' + (0.55 + 0.45 * beat) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(grill.x, grill.y + 2, 8 + beat, 5.5 + beat, 0, 0, 7);
+      ctx.stroke();
+      pill(ctx, 'FLIP!', grill.x - 4.5, grill.y - 4, '#FFB347', '#2A2035', 1.6 + 0.15 * beat);
+    }
     if (m === 'hot')
       state.pass.forEach((o, j) => {
         if (!o) return;
@@ -377,9 +384,10 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
             ctx,
             'HOT ' + Math.ceil(8 - (state.t - T.hotT)),
             layout.pass[j][0],
-            layout.pass[j][1] - 12,
+            layout.pass[j][1] - 18.4,
             '#FF7A1A',
             '#fff',
+            1.2,
           );
       });
     if (m === 'spot' && state.spot != null && state.tab[state.spot] && state.tab[state.spot].c) {

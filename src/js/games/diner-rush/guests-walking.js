@@ -110,7 +110,7 @@ const drawSeating = (ctx, state, T, seating, x, y, drawTableEmpty) => {
     frame = Math.floor((done * seating.lasts) / 75);
   const person = k => {
     const fromX = seating.x + (k - (guest.n - 1) / 2) * 4.2,
-      toX = x + (T.ctr ? -6 : (k % 2 ? 13 : -13) * size),
+      toX = x + (T.ctr ? -2.6 * size : (k % 2 ? 13 : -13) * size),
       toY = k > 1 ? y - 9 * size : y,
       px = fromX + (toX - fromX) * part,
       py = seating.y + (toY - seating.y) * part - Math.abs(Math.sin(frame / 1.6 + k)) * 0.7;

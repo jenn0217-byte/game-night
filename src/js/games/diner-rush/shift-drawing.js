@@ -331,7 +331,15 @@ D.draw = function (ctx, state, t) {
   /* HUD: tip jar + score plaque, timer */
   dinerHud(ctx, state, layout, width, t);
   dinerQueue(ctx, state, layout);
-  const shown = [];
+  (state.hp || []).forEach(h => {
+    const e = (performance.now() - h.t) / 800;
+    if (e > 1) return;
+    ctx.globalAlpha = 1 - e;
+    heart(ctx, h.x, h.y - e * 9, true, 1.6 + e);
+    ctx.globalAlpha = 1;
+  });
+  /* the word on the cart stays readable */
+  const shown = [{ x: layout.tub[0], y: layout.tub[1] - 8.7, w: 12, sign: true }];
   (state.dp || []).forEach(f => {
     const e = (performance.now() - f.t) / 1100;
     if (e > 1) return;
@@ -343,7 +351,8 @@ D.draw = function (ctx, state, t) {
       /* below the counter's signs and the score; a second-row table's points stay off the table above it */
       rises = Math.max(34.5, f.y - (1 - Math.pow(1 - e, 3)) * (f.y > 60 ? 3 : 10)),
       below = shown.filter(o => Math.abs(o.x - fx) < (o.w + textWidth) / 2 && Math.abs(o.y - rises) < 7.2),
-      fy = below.length ? Math.min(...below.map(o => o.y)) - 7.6 : rises,
+      sign = below.find(o => o.sign),
+      fy = sign ? sign.y + 7.4 : below.length ? Math.min(...below.map(o => o.y)) - 7.6 : rises,
       ps = e < 0.1 ? 0.55 + (e / 0.1) * 0.6 : e < 0.18 ? 1.15 - ((e - 0.1) / 0.08) * 0.15 : 1;
     shown.push({ x: fx, y: fy, w: textWidth });
     ctx.save();
@@ -359,13 +368,6 @@ D.draw = function (ctx, state, t) {
     ctx.fillStyle = f.col || '#FFD21F';
     ctx.fillText(f.s, fx, fy + 0.2);
     ctx.restore();
-    ctx.globalAlpha = 1;
-  });
-  (state.hp || []).forEach(h => {
-    const e = (performance.now() - h.t) / 800;
-    if (e > 1) return;
-    ctx.globalAlpha = 1 - e;
-    heart(ctx, h.x, h.y - e * 9, true, 1.6 + e);
     ctx.globalAlpha = 1;
   });
   if (state.hp) state.hp = state.hp.filter(h => performance.now() - h.t < 800);

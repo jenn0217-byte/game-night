@@ -35,7 +35,7 @@ const queueSpot = (state, layout, q) =>
     : q.k === 'clip'
       ? [layout.clip[0] + 6, layout.clip[1] - 13]
       : q.k === 'tub'
-        ? [layout.tub[0] + 8, layout.tub[1] - 17]
+        ? [layout.tub[0] - 9, layout.tub[1] - 9]
         : q.k === 'pod'
           ? [layout.pod[0] + 5, layout.pod[1] - 13]
           : q.k === 'drink'
@@ -517,9 +517,13 @@ const drawDinerCard = (ctx, state, W, t, hint) => {
     ctx.font = dnF(2.3, 900);
     ctx.fillStyle = '#fff';
     ctx.fillText('NEW', x0 + 14.5, ny + 0.3);
-    ctx.font = dnF(2.9, 900);
+    ctx.font = dnF(3.4, 900);
     ctx.fillStyle = HUD_THEME.ink;
-    const lines = evenLines(ctx, nw, cardWidth - 22);
+    let lines = evenLines(ctx, nw, cardWidth - 16);
+    if (lines.length > 2) {
+      ctx.font = dnF(2.9, 900);
+      lines = evenLines(ctx, nw, cardWidth - 18);
+    }
     lines
       .slice(0, 2)
       .forEach((line, i) => ctx.fillText(line, cx, ny + 6.6 + (i - (Math.min(2, lines.length) - 1) / 2) * 3.9));
@@ -541,7 +545,7 @@ const drawDinerCard = (ctx, state, W, t, hint) => {
   ctx.roundRect(-bw / 2, -4.2, bw, 8.4, 4.2);
   ctx.fill();
   ctx.stroke();
-  ctx.font = dnF(hint.length > 26 ? 2.7 : 3.4, 900);
+  ctx.font = dnF(3.4, 900);
   ctx.fillStyle = '#fff';
   ctx.fillText(hint, 0, 0.1);
   ctx.restore();
