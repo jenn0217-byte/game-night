@@ -421,5 +421,5 @@ Object.assign(window.TV3D_CFG, {
   }
 })(window.TV3D_CFG || {});
 /* sports whose 3D picture fills any shape: on a phone held sideways they use the whole height */
-for (const k of ['tvbowl', 'tvcorn', 'tvskee', 'tvarch', 'tvderby', 'tvbox', 'tvdarts'])
+for (const k of ['tvbowl', 'tvcorn', 'tvskee', 'tvarch', 'tvderby', 'tvbox', 'tvdarts', 'tvsnow'])
   window.TV3D_CFG[k] = Object.assign({}, window.TV3D_CFG[k], { tall: 1 });

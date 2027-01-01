@@ -3974,7 +3974,12 @@ html.upr #tvstage .qbmsg .qbres em {
   font-size: 72px;
   line-height: 1;
 }
-html:root:not(.land):not(.big) #tvstage .sntv {
+/* Snowball Fight held sideways: the round and the clock stand beside the close button, not under it */
+html.land:not(.big) #tvstage .snban {
+  left: 150px !important;
+  top: 22px !important;
+}
+html:root:not(.big) #tvstage .sntv {
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
