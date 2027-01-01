@@ -1145,6 +1145,8 @@
       for (const k in RUSH_BUNKERS) rushArt(RUSH_BUNKERS[k][0]);
     },
     endMs: 1700,
+    scoreStep: 10,
+    scoreLeast: 100,
     hud: state => `${state.hits} ${state.hits === 1 ? 'splat' : 'splats'}`,
     down(state, p) {},
     move(state, p) {},

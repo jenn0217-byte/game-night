@@ -8,6 +8,7 @@ const SALON_STEPS = [
 arcDefine('salon', {
   title: 'Pet Salon',
   endMs: 1500,
+  scoreLeast: 28, // one pet with one step, without a tip for speed
   leadSignAt: 0.2,
   blurb: 'Scrub, dry, brush and bow. Pamper as many pets as you can.',
   c1: '#F783AC',

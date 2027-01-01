@@ -134,6 +134,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
   --coins-lvpt: url(gi/22fd935bac2e9d.webp?v=1);
   --coins-ink: #2a2d3a;
   --coins-pink: #f2559a;
+  --turn-sign: #c7467e; /* whose turn it is: dark enough for white words */
   --coins-rose: #b04a7a;
   --coins-gold: #e8a317;
   --coins-card: 0 4px 14px rgba(176, 74, 122, 0.14), 0 1px 3px rgba(42, 45, 58, 0.06);
@@ -189,7 +190,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
     .sb-pill,
     .fpill
   ):is(.go, .mine, .me) {
-  background: var(--turn-sign, var(--coins-pink)) !important;
+  background: var(--turn-sign) !important;
   color: #fff !important;
   box-shadow: 0 4px 14px rgba(242, 85, 154, 0.35) !important;
 }

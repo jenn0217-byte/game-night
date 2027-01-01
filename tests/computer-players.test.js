@@ -159,3 +159,48 @@ test('Word Search: the computer needs time for its first word, and its level cou
     assert.ok(easy < 0.995 && hard > 0.05, `${diff}: never a sure thing (${easy}, ${hard})`);
   }
 });
+
+test('arcade games: the computer only posts scores a run can really bring', async () => {
+  const posts = [],
+    arcade = vm.createContext({
+      Math,
+      Object,
+      Set,
+      console,
+      botEngine: { B: {}, pickR: pickOne, ls: () => null },
+      me: 'p2',
+      other,
+      ARS: null,
+      attempt: run => run(),
+      games: [],
+      store: { remote: [], update: async (id, patch) => posts.push(patch.res.p2.score) },
+      now: () => 0,
+      ARC: { snake: { scoreStep: 10 }, salon: { scoreLeast: 28 }, stack: {} },
+      G: { snake: {}, salon: {}, stack: {} },
+    });
+  vm.runInContext(read('bots/arcade.js'), arcade);
+  const scores = async (key, mine, level) => {
+    posts.length = 0;
+    for (let i = 0; i < 200; i++) {
+      const game = { id: 'g', type: key, status: 'active', res: { p1: { score: mine } } };
+      await arcade.botEngine.B[key].pick(game, [], level, {}).fn(game);
+    }
+    return posts.slice();
+  };
+  for (const mine of [0, 10, 40, 130, 900])
+    for (const level of ['easy', 'med', 'hard']) {
+      const snake = await scores('snake', mine, level);
+      assert(
+        snake.every(score => score >= 0 && score % 10 === 0),
+        `Snake after ${mine}: ${snake.find(s => s % 10)}`,
+      );
+      if (mine) assert(!snake.includes(mine), `Snake after ${mine}: no accidental ties`);
+      const salon = await scores('salon', mine, level);
+      assert(
+        salon.every(score => score === 0 || score >= 28),
+        `Pet Salon after ${mine}: ${salon.find(s => s && s < 28)}`,
+      );
+      if (mine > 40) assert(snake.some(s => s < mine) && snake.some(s => s > mine), 'neither side always wins');
+    }
+  assert((await scores('stack', 7, 'med')).every(score => Math.abs(score - 7) <= 2 && score !== 7));
+});

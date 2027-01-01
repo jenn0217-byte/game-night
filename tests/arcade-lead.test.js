@@ -36,7 +36,8 @@ for (const key of ['bubble', 'salon', 'piano', 'pinball', 'hopper']) {
         };
       }, score);
     await until(() => run(), 'the run', 30000);
-    assert.equal((await run(60)).sign === 'In the lead!', false, 'level is not ahead');
+    const level = await until(() => run(60), 'a level score'); // the panel can be between two drawings
+    assert.notEqual(level.sign, 'In the lead!', 'level is not ahead');
     const ahead = await until(async () => {
       const seen = await run(64);
       return seen && seen.sign === 'In the lead!' && seen.card === 'Passed!' && seen;

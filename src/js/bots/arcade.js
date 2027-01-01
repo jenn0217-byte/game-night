@@ -182,6 +182,12 @@ botEngine.next = lv => {
     if (v >= 1000) return Math.round(v / 10) * 10;
     return v;
   };
+  /* a score the game can really give: in its own steps, and never between nothing and its smallest win */
+  const possible = (key, score) => {
+    const { scoreStep = 1, scoreLeast = 0 } = ARC[key],
+      fitted = Math.max(0, Math.round(roundish(score) / scoreStep) * scoreStep);
+    return fitted >= scoreLeast ? fitted : fitted * 2 < scoreLeast ? 0 : scoreLeast;
+  };
   const post = async (game, score) => {
     const opponent = other(me),
       result = game.res || {},
@@ -221,15 +227,19 @@ botEngine.next = lv => {
           const old = scores.slice();
           const lastIndex = old.lastIndexOf(mine);
           if (lastIndex >= 0) old.splice(lastIndex, 1);
-          let sc = old.length >= 3 ? roundish(med(old) * x) : Math.max(0, Math.round(mine * x));
+          let sc = possible(k, med(old.length >= 3 ? old : [mine]) * x);
           if (old.length < 3) {
-            if (mine < 12) sc = Math.max(0, mine + (x < 1 ? -1 : 1) * (1 + Math.floor(Math.random() * 2)));
-            else sc = roundish(sc);
+            // a small score, or one that came out on the wrong side of yours, is one or two steps away
+            const step = ARC[k].scoreStep || 1,
+              side = x < 1 ? -1 : 1;
+            if (mine < 12 * step || (sc - mine) * side <= 0)
+              sc = Math.max(0, mine + side * step * (1 + Math.floor(Math.random() * 2)));
+            if (sc && sc < ARC[k].scoreLeast) sc = side < 0 ? 0 : ARC[k].scoreLeast;
           }
           return { fn: round => post(round, sc) };
         }
         if (!scores.length) return null;
-        return { fn: round => post(round, roundish(med(scores) * x)) };
+        return { fn: round => post(round, possible(k, med(scores) * x)) };
       },
     };
   });
