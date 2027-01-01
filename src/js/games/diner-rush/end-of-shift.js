@@ -1,9 +1,9 @@
 /* Diner Rush: the chalkboard, the pop-ups and the end of the shift */
 /* Diner Dash: chalkboard level card, thieves use the aisles, calmer pop-ups, stop button by the level tag */
 
-window.dinerCard = (ctx, state, width, t, hint) => {
+window.dinerCard = (ctx, state, width, t, hint, waiting) => {
   const gameArt = window.GameArt || {};
-  if (!gameArt.dn_board) return window.dinerPlainCard(ctx, state, width, t, hint);
+  if (!gameArt.dn_board) return window.dinerPlainCard(ctx, state, width, t, hint, waiting);
   const settings = state.cfg || {},
     R = REST[settings.r || 0],
     nw = NEWS[settings.lv],
@@ -101,12 +101,16 @@ window.dnPop = (state, s, x, y, col, big) => {
   (state.dp || []).forEach(f => {
     if (now - f.t < 700 && Math.abs(f.x - x) < 30 && Math.abs(f.y - y) < 6) y = Math.min(y, f.y - 7);
   });
-  /* never on the server at that table */
-  const facing = (state.fl || []).some(server => {
-    const up = server.y * state.H - y;
-    return Math.abs(server.x - x) < 8 && up > 3 && up < 30;
-  });
-  if (facing) x += x > D.lay(state).W * 0.75 ? -15 : 15;
+  /* never on a server: beside the spot instead, on the side where nobody stands */
+  const reach = Math.max(11, 5 + s.length * 1.1);
+  const covers = at =>
+    (state.fl || []).some(server => {
+      const up = server.y * state.H - Math.max(34.5, y);
+      return Math.abs(server.x - at) < reach && up > 1 && up < 32;
+    });
+  const width = D.lay(state).W,
+    places = (x > width * 0.75 ? [0, -1, -1.6] : [0, 1, -1, 1.6]).map(away => x + away * (reach + 5));
+  x = places.find(at => at > 10 && at < width - 8 && !covers(at)) ?? x;
   window.dnPopForBoth(state, s, x, y, col, big);
 };
 

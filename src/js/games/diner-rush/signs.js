@@ -431,7 +431,7 @@ const panel = (ctx, x, y, w, h, r, fill) => {
 /* the main button follows the Colours setting */
 const mainColor = hex => (window.LaviColors ? LaviColors.color(hex) : hex);
 const dinerCardHeight = settings => (NEWS[settings.lv] ? 75 : 62) + (settings.kind ? 4 : 0);
-const drawDinerCard = (ctx, state, W, t, hint) => {
+const drawDinerCard = (ctx, state, W, t, hint, waiting) => {
   const settings = state.cfg || {},
     R = REST[settings.r || 0],
     nw = NEWS[settings.lv],
@@ -440,7 +440,7 @@ const drawDinerCard = (ctx, state, W, t, hint) => {
     cx = W / 2,
     x0 = cx - cardWidth / 2,
     y0 = (100 - ch) / 2,
-    band = R.stripe || '#D7262E';
+    band = (R.pat === 'diamond' ? R.cf : R.stripe) || '#D7262E';
   ctx.fillStyle = 'rgba(20,14,26,.6)';
   ctx.fillRect(-60, 0, W + 120, 100);
   panel(ctx, x0, y0, cardWidth, ch, 5);
@@ -541,6 +541,24 @@ const drawDinerCard = (ctx, state, W, t, hint) => {
   const bw = Math.min(cardWidth - 14, ctx.measureText('').width + (hint.length > 16 ? 104 : 64)),
     by = y0 + ch - 11.5,
     p = 1 + 0.025 * Math.sin(t / 240);
+  if (waiting) {
+    /* news, not a button: flat, and with dots that keep walking while the other phone is awaited */
+    const dots = hint.startsWith('WAITING') ? 1 + (Math.floor(t / 450) % 3) : 0;
+    ctx.font = dnF(3.3, 900);
+    const wide = ctx.measureText(hint).width;
+    ctx.fillStyle = '#EFE6D2';
+    ctx.beginPath();
+    ctx.roundRect(cx - wide / 2 - 8, by - 0.2, wide + 16, 8.4, 4.2);
+    ctx.fill();
+    ctx.fillStyle = HUD_THEME.ink;
+    ctx.fillText(hint, cx - (dots ? 2 : 0), by + 4.1);
+    for (let k = 0; k < dots; k++) {
+      ctx.beginPath();
+      ctx.arc(cx + wide / 2 + k * 1.9, by + 5, 0.55, 0, 7);
+      ctx.fill();
+    }
+    return;
+  }
   ctx.save();
   ctx.translate(cx, by + 4);
   ctx.scale(p, p);
@@ -613,12 +631,23 @@ const levelFlag = n => {
 };
 const smallHeading = text =>
   `<div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">${text}</div>`;
+/* the restaurant you have reached, with its guests in line: the picture on the first page of an upright phone */
+const welcomeScene = restaurant => {
+  const guests = ['lady', 'teen-2', 'senior', 'biz-2', 'teen']
+    .map(
+      (kind, n) =>
+        `<i class="diner-scene-guest" style="left:${45 + n * 11.5}%;background-image:url(gi/diner/phone/guests-${kind}.webp?v=2);background-position:0 ${((n * 3) % 4) * 33.333}%"></i>`,
+    )
+    .join('');
+  return `<div class="diner-scene" aria-hidden="true" style="--front:${restaurant.cf || '#B51C24'};--front-stripe:${restaurant.cs || '#E0343C'};--floor:${restaurant.floor};--floor-square:${restaurant.floor2 || restaurant.floor}"><i class="diner-scene-cook"></i><i class="diner-scene-counter"></i><img src="${GameArt.dn_burger}" alt="" style="left:6%"><img src="${GameArt.dn_pancake}" alt="" style="left:28.5%">${guests}</div>`;
+};
 const homeCard = scored => {
   const progress = dinerProgress(),
     tot = m => Object.values((progress[m] || {}).s || {}).reduce((a, b) => a + b, 0),
     pill = n =>
       `<span style="background:#FFF5CC;border-radius:99px;padding:3px 9px;font-weight:900;font-size:.8rem;white-space:nowrap">★ ${n}</span>`;
-  return `<div class="diner-ways" style="width:100%;margin:6px 0 4px">${scored ? smallHeading('More ways to play') : ''}${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two servers, live', pill(tot('co') + ' / 180'))}</div>${scored ? '' : `${smallHeading('Or a quick match')}<p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`}`;
+  const reached = REST[Math.floor(Math.min(DINER_LEVELS - 1, (progress.solo || {}).u || 0) / 10)];
+  return `${scored ? '' : welcomeScene(reached)}<div class="diner-ways" style="width:100%;margin:6px 0 4px">${scored ? smallHeading('More ways to play') : ''}${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two servers, live', pill(tot('co') + ' / 180'))}</div>${scored ? '' : `${smallHeading('Or a quick match')}<p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`}`;
 };
 const levelPicker = mode => {
   const progress = dinerProgress(),

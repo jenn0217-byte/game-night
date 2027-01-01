@@ -349,8 +349,8 @@ const hostAt = (ctx, k, x, y, w, flip) => spr(ctx, 'dn_host_' + k, x, y, w, 0, f
 /* level card with the host */
 {
   const oc = drawDinerCard;
-  window.dinerPlainCard = (ctx, state, W, t, hint) => {
-    oc(ctx, state, W, t, hint);
+  window.dinerPlainCard = (ctx, state, W, t, hint, waiting) => {
+    oc(ctx, state, W, t, hint, waiting);
     const settings = state.cfg || {},
       cardWidth = Math.min(W - 20, 132),
       ch = dinerCardHeight(settings),

@@ -70,6 +70,34 @@ const besideEachOther = (state, server, index) => {
   server.aside = (server.aside || 0) + (goal - (server.aside || 0)) * 0.18;
   return server.aside;
 };
+/* a tall screen shows more floor: a low wall with plants and a cake counter closes the room at the front */
+const frontWall = (ctx, state, layout) => {
+  const room = 12;
+  if (!(state.exH > room)) return;
+  const theme = dinerRestaurant(state),
+    bottom = 100 + state.exH,
+    top = bottom - 8.5,
+    left = layout.x0 - 6,
+    right = layout.W + 3,
+    middle = (left + layout.W) / 2;
+  for (let n = 0; n < 4; n++) {
+    const along = (n < 2 ? 0.12 : 0.24) + n * 0.213;
+    spr(ctx, 'df_plant', left + (layout.W - left) * along, top + 3, 9.5);
+  }
+  spr(ctx, 'df_cakes', middle, top + 2.2, 15);
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 0.45;
+  ctx.fillStyle = theme.cf || '#B51C24';
+  ctx.fillRect(left, top + 1, right - left, 9);
+  ctx.strokeRect(left, top + 1, right - left, 9);
+  ctx.fillStyle = theme.cs || '#E0343C';
+  for (let x = left + 1.6; x < right; x += 4.2) ctx.fillRect(x, top + 3, 2.6, 7);
+  ctx.fillStyle = '#FBF4E4';
+  ctx.beginPath();
+  ctx.roundRect(left - 1, top - 0.6, right - left + 2, 3, 1.2);
+  ctx.fill();
+  ctx.stroke();
+};
 D.draw = function (ctx, state, t) {
   const geometry = geo(state),
     layout = this.lay(state),
@@ -103,6 +131,7 @@ D.draw = function (ctx, state, t) {
   room(ctx, state, layout, t);
   const walks = guestWalks(state, layout);
   drawOpenDoor(ctx, state, layout, walks);
+  frontWall(ctx, state, layout);
   dinerFloor(ctx, state, layout, t);
   dinerGlow(ctx, state, layout, t);
   const items = [];

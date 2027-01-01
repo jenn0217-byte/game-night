@@ -183,7 +183,29 @@ const tagOf = (game, st) =>
                         : game.party
                           ? ['BIRTHDAY', '#E0457B']
                           : null;
+/* with two servers, a table somebody is on the way to stands on a carpet of light in their colour */
+const claimedTables = (ctx, state, layout, t) => {
+  if (state.fl.length < 2) return;
+  state.fl.forEach((server, fk) =>
+    server.q.forEach(({ k, i }) => {
+      if (k !== 'tab' || !layout.tab[i]) return;
+      const [x, y] = layout.tab[i],
+        scale = state.tab[i].ctr ? 0.45 : state._ts || 1,
+        glow = 0.3 + 0.08 * Math.sin(t / 220);
+      ctx.beginPath();
+      ctx.ellipse(x, y - 4 * scale, 23 * scale, 7.5 * scale, 0, 0, 7);
+      ctx.fillStyle = FCOL[fk];
+      ctx.globalAlpha = glow;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = FCOL[fk];
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }),
+  );
+};
 window.dinerFloor = (ctx, state, layout, t) => {
+  claimedTables(ctx, state, layout, t);
   (state.spill || []).forEach(s => {
     ctx.fillStyle = 'rgba(110,190,240,.85)';
     ctx.strokeStyle = 'rgba(40,110,170,.7)';
@@ -284,16 +306,7 @@ window.dinerClaims = (ctx, state, layout) => {
   if (state.fl.length < 2) return;
   state.fl.forEach((server, fk) =>
     server.q.forEach(q => {
-      if (q.k === 'tab' && layout.tab[q.i]) {
-        const [x, y] = layout.tab[q.i];
-        ctx.strokeStyle = FCOL[fk];
-        ctx.lineWidth = 1.1;
-        ctx.setLineDash([2.4, 1.6]);
-        ctx.beginPath();
-        ctx.roundRect(x - 20, y - 29, 40, 31, 5);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      } else if (q.k === 'pass' && layout.pass[q.j]) {
+      if (q.k === 'pass' && layout.pass[q.j]) {
         const [x, y] = layout.pass[q.j];
         ctx.strokeStyle = FCOL[fk];
         ctx.lineWidth = 1;
@@ -500,7 +513,7 @@ window.dinerRushSigns = (ctx, state, width, t) => {
     ctx.fillStyle = 'rgba(20,14,26,' + a + ')';
     ctx.fillRect(-60, 0, width + 120, 100);
   };
-  const card = h => dinerCard(ctx, state, width, t, h);
+  const card = (words, waiting) => dinerCard(ctx, state, width, t, words, waiting);
   if (state.phase === 'intro') card(innerWidth > innerHeight ? 'Tap to start' : 'Turn your phone sideways, then tap');
   else if (net && state.phase === 'lobby') {
     if (!store.db) {
@@ -508,11 +521,12 @@ window.dinerRushSigns = (ctx, state, width, t) => {
       ctx.font = dnF(7, 900);
       ctx.fillStyle = '#FFD21F';
       ctx.fillText('NO CONNECTION', width / 2, 46);
-    } else card('WAITING FOR ' + String(o).toUpperCase() + ' TO TAP TOGETHER');
+    } else card('WAITING FOR ' + String(o).toUpperCase() + ' TO TAP TOGETHER', true);
   } else if (net && state.phase === 'count')
     card(
       'STARTING IN ' +
         Math.max(1, Math.ceil((net.role === 'host' ? net.goAt - performance.now() : net.go || 0) / 1000)),
+      true,
     );
   else if (state.over && settings.goal != null) dinerGuestCheck(ctx, state, width, t);
   else if (state.over && !net) dinerQuickEnd(ctx, state, width);
