@@ -702,6 +702,7 @@ document.addEventListener(
   const K = OnePhoneGames.K,
     SCORE_GAMES = ['derby', 'skee', 'flick', 'qb'],
     WR = ['bowl', 'cornhole', 'archery'].concat(['boxing']);
+  OnePhoneGames.isScoreGame = game => !!K[game.type] && (!!game.t3 || SCORE_GAMES.includes(game.type));
   const T = k => (G[k] || {}).title || k;
   async function done(id, d) {
     const game = (games || []).find(game => game.id === id);

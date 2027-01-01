@@ -189,3 +189,22 @@ test('on a slow line your own punch shows at once, and every punch counts once',
   );
   assert.deepEqual([...one.problems, ...two.problems], []);
 });
+
+test('the files of a fight that waits for you are fetched ahead, every one of them', async () => {
+  const [one] = await twoPhones(),
+    fetched = await one.evaluate(async () => {
+      window.GamesAhead.fetched.clear();
+      await window.GamesAhead.look();
+      return [...window.GamesAhead.fetched].map(file => new URL(file, location.href).pathname);
+    });
+  await boxLive(one);
+  await until(() => inGame(one, () => !!window.GamePlayers3d?.ready), 'the boxers stand there', 30000);
+  const asked = await inGame(one, () =>
+    performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname),
+  );
+  assert.ok(fetched.length > 60, `${fetched.length} files`);
+  const late = asked.filter(
+    file => /\.(js|css|glb|json)$/.test(file) && !/\/hair\/|\/wear\//.test(file) && !fetched.includes(file),
+  );
+  assert.deepEqual([...new Set(late)], []);
+});

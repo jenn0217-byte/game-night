@@ -2013,7 +2013,7 @@
         },
       });
       this.look();
-      window.FirstPicture.whenReady(600, 9000, () => {
+      window.FirstPicture.whenReady(200, 9000, () => {
         this.ready = true;
         if (line.here()) line.do({ a: 'ready' });
         this.look();

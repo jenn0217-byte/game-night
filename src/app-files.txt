@@ -286,6 +286,7 @@ bots/play-vs-bot
 app/game-frames
 app/island-together
 app/bigger-games
+app/games-ahead
 bots/screens
 bots/boards
 bots/live-games
