@@ -254,8 +254,8 @@ html.dark .alert-list .g4ao {
 html.dark body #modal .tile-lv {
   background: #1f2027;
 }
-html.dark .gss-tiles .gss-t :is(b, .gss-n) {
-  color: #fff !important;
+html.dark #view .gss-t .gss-n {
+  color: #ff8cc4 !important;
 }
 html.dark svg[viewBox='0 0 100 100']:is([data-c3k], [data-c3w]):not([data-c3]) {
   background-color: #4a3440;

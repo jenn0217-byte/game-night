@@ -110,6 +110,14 @@ button {
   align-items: center;
   gap: 9px;
 }
+.top > [hidden] {
+  display: none;
+}
+.page-name {
+  margin: 0;
+  color: var(--ink, #2a2d3a);
+  font: 600 24px/33px var(--body);
+}
 .brand .d {
   width: 28px;
   height: 28px;

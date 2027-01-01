@@ -433,7 +433,7 @@ function peopleScore(human, extra) {
           : r.w < r.l
             ? `${esc(human.name)} leads ${r.l} to ${r.w}`
             : `Even, ${r.w} to ${r.l}`;
-  return `<span>${first}</span>${more ? `<span>${more}</span>` : ''}`;
+  return `<span>${first}</span>${more ? `<span> · ${more}</span>` : ''}`;
 }
 document.addEventListener('click', event => {
   const target = event.target.closest && event.target.closest('[data-person],[data-same]');
@@ -783,17 +783,18 @@ function viewPeople() {
           now() - (game.updatedAt || game.createdAt || 0) <= OLDER_GAMES_MS,
       ).length;
   let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nameHtml(me)}</b><small>On this phone</small></div><button class="line-btn" data-act="chars">Edit<span class="pp-long">character</span></button></div>`;
-  h += `<div class="pp-add"><button class="play-btn wide" data-act="invite">${SHARE}Invite people</button>${window.LaviJoin && LaviJoin.signedIn() ? '<button class="line-btn wide" data-lj="add">Add by name</button>' : ''}</div>`;
   if (window.LaviJoin) h += LaviJoin.people();
   h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(
     p =>
-      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${peopleScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns > 1 ? p.turns + ' games' : titleOf(p.waiting.type)}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" ${p.waiting ? `data-act="open" data-id="${p.waiting.id}"${p.act ? '' : ` data-room="${p.k}"`}` : `data-person="play" data-k="${p.k}"`}>${HOME_ICONS.play}Play</button></div>`,
+      `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${peopleScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns > 1 ? p.turns + ' games' : titleOf(p.waiting.type)}</em>` : ''}</span></button><button class="play-btn" ${p.waiting ? `data-act="open" data-id="${p.waiting.id}"${p.act ? '' : ` data-room="${p.k}"`}` : `data-person="play" data-k="${p.k}"`}>${HOME_ICONS.play}Play</button></div>`,
   ).join('')}</div>`;
   const gone = peopleStore.rooms.filter(
     room => (peopleStore.off || {})[room.k] === 1 && !(peopleStore.sum[room.k] || {}).same,
   );
   if (gone.length)
     h += `<p class="pfine">${gone.map(r => `<button class="link" data-person="back" data-k="${r.k}">Bring back ${esc(r.with || 'a removed player')}</button>`).join(' ')}</p>`;
+  /* pink while there is nobody yet, then Play beside a name is the pink one */
+  h += `<div class="pp-add"><button class="${P.length ? 'line-btn' : 'play-btn'} wide" data-act="invite">${SHARE}Invite people</button>${window.LaviJoin && LaviJoin.signedIn() ? '<button class="line-btn wide" data-lj="add">Add by name</button>' : ''}</div>`;
   if (ui.showLink)
     h += `<div class="pshow"><small>Copy this link and text it:</small><input id="pshowl" readonly value="${esc(ui.showLink)}" onclick="this.select()"></div>`;
   if (window.LaviJoin && LaviJoin.signedIn())

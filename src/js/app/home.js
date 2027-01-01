@@ -122,6 +122,17 @@ function cat2Keys(c) {
   };
   return (by[c] || []).filter(k => G[k]);
 }
+/* Home carries the logo, every other page says its name there. The shop, a sheet over the page, has its own */
+const PAGE_NAMES = { new: 'Games', people: 'People', stats: 'Stats' };
+function namePage() {
+  if (document.body.dataset.page === homeTab) return;
+  document.body.dataset.page = homeTab;
+  const name = document.getElementById('page-name'),
+    words = PAGE_NAMES[homeTab] || '';
+  name.textContent = words;
+  name.hidden = !words;
+  document.querySelector('.top > .brand').hidden = !!words;
+}
 let homeTab = Saved.get('gn2-tab') || 'play';
 if (!['play', 'new', 'stats', 'people'].includes(homeTab)) homeTab = 'play';
 ui.roomF = Visit.get('gn-roomf') || null;

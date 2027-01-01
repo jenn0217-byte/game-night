@@ -75,7 +75,6 @@ html.dark {
   scrollbar-width: none;
 }
 .hc-row::-webkit-scrollbar,
-.hc-chips::-webkit-scrollbar,
 .hc-dock::-webkit-scrollbar {
   display: none;
 }
@@ -232,30 +231,24 @@ html.dark {
   border-radius: 50%;
   overflow: hidden;
 }
-/* ---- every game ---- */
-.hc-chips {
+/* ---- your games ---- */
+.hc-head {
   display: flex;
-  gap: 8px;
-  margin: 12px calc(-1 * var(--page-side, 16px)) 0;
-  padding: 4px 16px 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 12px;
 }
-.hc-chips button {
-  flex: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid var(--hc-line);
-  border-radius: 999px;
-  background: var(--hc-card);
+.hc-head h2 {
+  margin: 0;
+  font: 700 1.1rem var(--body);
   color: var(--hc-text);
-  font: 600 0.95rem var(--body);
-  cursor: pointer;
 }
-.hc-chips button.on {
-  background: var(--play);
-  border-color: var(--play);
-  color: #fff;
+.hc-head .link {
+  min-height: 44px;
+  padding: 0;
+  font: 600 1rem var(--body);
+  white-space: nowrap;
 }
 .hc-grid {
   display: grid;
@@ -372,7 +365,7 @@ html.dark {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin: 16px 0 6px;
+  margin: 12px 0 6px;
 }
 .pp-row {
   display: flex;
@@ -430,11 +423,6 @@ html.dark {
   /* beside the buttons a long one takes two lines, it never slips under them */
   max-width: 100%;
   white-space: normal;
-}
-.pp-who > i {
-  font: 700 0.8rem var(--body);
-  letter-spacing: 1px;
-  color: var(--hc-soft);
 }
 .pphead .line-btn {
   margin-left: auto;
@@ -535,12 +523,6 @@ html body .trs .trs-tabs + .trs-body h4 {
   margin: 0 2px;
   padding: 14px 0 8px;
 }
-.pp-who small span {
-  display: block;
-}
-.sheet .mnote > span + span::before {
-  content: ' · ';
-}
 .trs .trs-worn .gnw-wsp {
   position: absolute;
   inset: 0;
@@ -601,16 +583,6 @@ html body .sheet .prow.wp > i {
 }
 .hc-old .oldgl .gnrow {
   opacity: 1;
-}
-/* the "more" dots are a button too */
-.pp-who > i {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border: 2px solid var(--hc-line);
-  border-radius: 50%;
 }
 /* a phone held sideways: the picked game's name and Play button stay in view */
 @media (max-height: 480px) and (orientation: landscape) {
@@ -1038,7 +1010,13 @@ html.dark .trs-m.ok .trs-md::before {
     height: 26px;
   }
 }
-/* a long name never runs into the dots; a small phone gives the words more room */
+/* a small phone gives the words more room. The arrow says that a tap on the person opens more */
+.pp-who b::after {
+  content: '›';
+  margin-left: 6px;
+  color: var(--hc-soft);
+  font-weight: 500;
+}
 .pp-who b {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1057,11 +1035,6 @@ html.dark .trs-m.ok .trs-md::before {
   .pp-who .pc > * {
     width: 44px;
     height: 44px;
-  }
-  .pp-who > i {
-    width: 28px;
-    height: 28px;
-    font-size: 0.62rem;
   }
 }
 /* Lavi Island in the search looks like the other tiles */
@@ -1176,12 +1149,6 @@ html body #view .t3.edit {
     flex-direction: column;
     align-self: stretch;
   }
-}
-/* the skill number and "play 2 more" are white on their coloured bar, in dark mode too */
-html.dark body #view .gss-tiles .gss-t .gss-n.gss-n,
-html.dark body #view .gss-tiles .gss-t .gss-nn.gss-nn,
-html.dark body #view .gss-tiles .gss-t .gss-nn.gss-nn .gss-lg {
-  color: #fff !important;
 }
 /* start sheet: four or more people stand side by side, so playing on this phone stays in reach */
 #modal .sheet .withl:has(> .wp:nth-child(4)) {

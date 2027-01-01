@@ -203,13 +203,15 @@ html.ingame.tall-game body {
     grid-template-rows: repeat(3, minmax(0, 1fr));
   }
 }
-/* the shop's first page on a short phone: both lines under the hats stay on the stage */
+/* the shop on a phone held upright: a low stage leaves the room to what you can buy */
 @media (orientation: portrait) and (max-height: 700px) {
   html body .trs .trs-inf {
-    padding-block: 8px 6px;
+    padding-block: 10px 8px;
   }
+}
+@media (orientation: portrait) {
   html body .trs .trs-inf > .trs-worn ~ p {
-    line-height: 1.2;
+    display: none;
   }
 }
 /* Crossword with larger text: the grid gives the last row of keys its place */

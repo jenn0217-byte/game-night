@@ -118,7 +118,7 @@ let tilesWere = 0;
 addEventListener('resize', () =>
   setTimeout(() => {
     const n = tilesInARow();
-    if (n !== tilesWere && homeTab === 'new' && !ui.q && document.querySelector('#view > .tiles3:not(:has(.edit))'))
+    if (n !== tilesWere && !ui.q && document.querySelector('#view > .tiles3:not(:has(.edit)), #view .hc-grid'))
       render();
     tilesWere = n;
   }, 200),

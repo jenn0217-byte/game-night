@@ -74,10 +74,9 @@ const HomeRedraw = (() => {
         /* the bar of pages comes with every drawing: page-slides.js takes it to its own place */
         const stays = live.get(page);
         if (stays.parentNode !== view) {
-          /* back from another page: Home itself was kept, with its pictures ready; only its rows forget their place */
+          /* back from another page: Home itself was kept, with its pictures ready; only its row forgets its place */
           view.prepend(stays);
           stays.querySelector('.hc-row')?.scrollTo(consoleHome.x || 0, 0);
-          stays.querySelector('.hc-chips')?.scrollTo(consoleHome.cx || 0, 0);
         }
         samePick(stays, page);
         for (const part of [...view.childNodes]) if (part !== stays) part.remove();

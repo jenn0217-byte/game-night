@@ -13,7 +13,7 @@ const LastMenu = {
      update opens the app again, and that should not take longer. After renaming the menu's classes raise this number. */
   belongsTo: () =>
     [
-      'look 1',
+      'look 2',
       Saved.get('gn2-me'),
       (/[#&]p=([\w-]+)/.exec(location.hash) || [])[1] || Saved.get('gn-person'),
       window.FAMILY_ROOM || LastGames.room,

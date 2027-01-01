@@ -84,6 +84,11 @@ html.gnbig .trs-seg button {
 html.gnbig .trs-worn ~ p {
   font-size: 0.8em;
 }
+@media (orientation: portrait) {
+  html.gnbig .trs:not(.slim) .trs-stage {
+    min-height: 192px;
+  }
+}
 @media (max-width: 350px) {
   html.gnbig .trs-worn ~ p {
     display: none;

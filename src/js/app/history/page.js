@@ -236,7 +236,7 @@ function tile(row, person) {
       ? api.pct(against)
       : Math.min(100, Math.round(skill != null ? (skill / PRO) * 100 : (1 - row.toSkill / RATED_AFTER) * 100)),
     fresh = !person && skill == null;
-  return `<button class="gss-t${fresh ? ' un' : ''}" data-gss="g" data-k="${esc(row.key)}" style="--c:${fresh ? '#5E6A84' : col(row.key)}"><span class="gss-ic${crown && crown.who === 'me' ? ' crown' : ''}">${icon(row.key)}</span><span class="gss-tb"><span class="gss-tr"><b>${esc(row.title)}</b>${pro ? proTag : ''}${right}</span><i class="gss-m"><em style="width:${full}%"${pro ? ' class="gold"' : ''}></em></i></span></button>`;
+  return `<button class="gss-t${fresh ? ' un' : ''}" data-gss="g" data-k="${esc(row.key)}"><span class="gss-ic${crown && crown.who === 'me' ? ' crown' : ''}">${icon(row.key)}</span><span class="gss-tb"><span class="gss-tr"><b>${esc(row.title)}</b>${pro ? proTag : ''}${right}</span><i class="gss-m"><em style="width:${full}%"${pro ? ' class="gold"' : ''}></em></i></span></button>`;
 }
 function rivalCard(roomFilter, stats) {
   const v = rivalry(roomFilter),

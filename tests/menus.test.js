@@ -102,17 +102,38 @@ test('"Edit list" in Settings opens the list to edit, "Add a password" shows you
   assert.deepEqual(page.problems, []);
 });
 
-test('the picked group stays in sight on Home, and the search finds Lavi Island', async () => {
+test('Home ends with your own games in full rows, the full list is one tap away', async () => {
   await tab('play');
-  await page.waitForSelector('[data-hcg=words]');
-  await page.evaluate(() => [...document.querySelectorAll('[data-hcg]')].pop().click());
-  await page.waitForTimeout(300);
-  const seen = await page.evaluate(() => {
-    const r = document.querySelector('[data-hcg].on').getBoundingClientRect();
-    return r.left >= 0 && r.right <= innerWidth;
+  await page.waitForSelector('.hc-grid .hc-t');
+  const rows = await page.evaluate(() => {
+    const tops = [...document.querySelectorAll('#view .hc-grid .hc-t')].map(tile => tile.offsetTop);
+    return [...new Set(tops)].map(top => tops.filter(t => t === top).length);
   });
-  assert.ok(seen, 'the picked group is off the screen');
-  await page.evaluate(() => document.querySelector('[data-hcg=all]').click());
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0], rows[1], 'no lonely tile');
+  assert.ok(await page.evaluate(() => !document.querySelector('.top > .brand').hidden));
+  await page.click('#view .hc-head .link');
+  await page.waitForFunction(() => document.querySelectorAll('#view .t3').length > 70);
+});
+
+test('every page but Home says its name on top', async () => {
+  for (const [t, name] of [
+    ['new', 'Games'],
+    ['people', 'People'],
+    ['stats', 'Stats'],
+    ['play', ''],
+  ]) {
+    await tab(t);
+    const seen = await page.evaluate(() => [
+      document.getElementById('page-name').textContent,
+      document.getElementById('page-name').checkVisibility(),
+      document.querySelector('.top > .brand').checkVisibility(),
+    ]);
+    assert.deepEqual(seen, [name, !!name, !name]);
+  }
+});
+
+test('the search finds Lavi Island', async () => {
   await tab('new');
   await page.fill('#hsearch', 'island');
   await page.waitForSelector('#view .t3[data-act=isl-open]');
@@ -615,13 +636,7 @@ test('Home holds still when it is drawn again: same rows, same pictures, only wh
       await frame();
     }
     const kept = tiles.every(tile => tile.isConnected);
-    // another kind of games: the grid changes, the row on top stays
-    view.querySelectorAll('[data-hcg]')[2].click();
-    await frame();
-    const big = [...view.querySelectorAll('.hc-big')],
-      rowStays = tiles.filter(tile => tile.matches('.hc-big')).every((tile, i) => tile === big[i]);
-    const chosen = view.querySelector('.hc-chips .on').dataset.hcg,
-      names = [...view.querySelectorAll('.hc-grid [data-k]')].map(tile => tile.dataset.k).join();
+    const names = [...view.querySelectorAll('.hc-grid [data-k]')].map(tile => tile.dataset.k).join();
     // drawn from nothing it is the same page
     const words = view.innerText;
     document.querySelector('.tabbar [data-t="new"]').click();
@@ -631,13 +646,10 @@ test('Home holds still when it is drawn again: same rows, same pictures, only wh
     const fresh =
       view.innerText === words &&
       [...view.querySelectorAll('.hc-grid [data-k]')].map(tile => tile.dataset.k).join() === names;
-    view.querySelector('[data-hcg="all"]').click();
-    return { steady, kept, rowStays, chosen, fresh };
+    return { steady, kept, fresh };
   });
   assert.ok(seen.steady.every(Boolean), 'nothing moves: ' + seen.steady);
   assert.ok(seen.kept, 'the games are the same elements');
-  assert.ok(seen.rowStays);
-  assert.notEqual(seen.chosen, 'all');
   assert.ok(seen.fresh);
 });
 
@@ -653,7 +665,7 @@ test('People on a small phone: whose turn it is stays clear of the buttons', asy
     text.append(turn);
     const right = turn.getBoundingClientRect().right,
       cut = turn.scrollWidth > turn.clientWidth;
-    const button = text.parentElement.querySelector(':scope > i').getBoundingClientRect().left;
+    const button = text.closest('.pp-row').querySelector('.play-btn').getBoundingClientRect().left;
     turn.remove();
     return { clear: right <= button, cut };
   });
@@ -713,6 +725,7 @@ test('the result of a game against the computer stays with that game, a friendâ€
 
 test('every game in the list has a real picture, never a letter or an emoji (blank on iPhones)', async () => {
   await tab('play');
+  await page.evaluate(() => document.querySelector('#view .hc-head .link').click());
   await until(() => page.evaluate(() => document.querySelectorAll('[data-act=new][data-k] .ico').length > 60));
   const wrong = await page.evaluate(async () => {
     const bad = [];

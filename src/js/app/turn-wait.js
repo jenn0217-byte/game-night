@@ -372,6 +372,7 @@ function plainRender() {
     closeCanvas();
     if (route.screen !== 'game' || game) route = { screen: 'home', id: null };
     element.waitGame = null;
+    namePage();
     if (homeTab === 'play') HomeRedraw.draw(element, viewHome());
     else element.innerHTML = viewHome();
   }
@@ -680,6 +681,7 @@ const TAPS = {
   },
   tab(element) {
     setTab(element.dataset.t);
+    if (element.dataset.g) ui.m5 = element.dataset.g;
     ui.q = '';
     ui.homeEdit = false;
     ui.tstOn = 0;

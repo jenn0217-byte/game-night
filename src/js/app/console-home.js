@@ -1,8 +1,9 @@
 /*
  * The home screen, set up like a game system: one row of big game tiles (your turns first, then games
- * you are in the middle of, then what you play most), round system buttons under it, then every game.
+ * you are in the middle of, then what you play most), round system buttons under it, then what you played
+ * lately. All games are in Games.
  */
-const consoleHome = { x: 0, key: '', g: 'all' };
+const consoleHome = { x: 0, key: '' };
 const CONSOLE_ICONS = {
   tv: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="25" rx="5" fill="#3E7BFA"/><rect x="9" y="13" width="30" height="17" rx="2.5" fill="#CFE0FF"/><path d="M20 17v9l8-4.5z" fill="#3E7BFA"/><path d="M16 40h16M24 34v6" stroke="#8FA6D8" stroke-width="3.5" stroke-linecap="round"/></svg>',
   cup: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 9H6c0 9 4 12 10 13M34 9h8c0 9-4 12-10 13" fill="none" stroke="#E09A00" stroke-width="3.5" stroke-linecap="round"/><path d="M13 6h22v13a11 11 0 0 1-22 0z" fill="#FFC21A"/><path d="M18 9v9a6 6 0 0 0 3 5" fill="none" stroke="#FFE9A8" stroke-width="3" stroke-linecap="round"/><path d="M21 29h6l1 7h-8z" fill="#E09A00"/><rect x="13" y="36" width="22" height="6" rx="3" fill="#E09A00"/></svg>',
@@ -13,6 +14,7 @@ const CONSOLE_ICONS = {
   az: '<svg viewBox="0 0 38 38" aria-hidden="true"><defs><linearGradient id="hca1" x2="0" y2="1"><stop stop-color="#6FD0FF"/><stop offset="1" stop-color="#2B7BE8"/></linearGradient></defs><rect x="1" y="1" width="36" height="36" rx="9" fill="url(#hca1)"/><path d="M1 27h36v1a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9z" fill="#1F5FBE"/><g transform="rotate(-7 13 20)"><rect x="4.5" y="12" width="15" height="17" rx="3.5" fill="#D88A00"/><rect x="4.5" y="10" width="15" height="16" rx="3.5" fill="#FFC21A"/><path d="M8.8 22l3.2-8 3.2 8M9.9 19.5h4.2" fill="none" stroke="#6B3F00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(6 26 20)"><rect x="19" y="14" width="15" height="17" rx="3.5" fill="#B02468"/><rect x="19" y="12" width="15" height="16" rx="3.5" fill="#FF6DB0"/><path d="M23.5 16.2h6l-6 7.6h6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
 };
 const homeDay = 864e5;
+const FIRST_GAMES = ['c4', 'golf', 'kart', 'ws', 'bowl', 'cup', 'life', 'mancala', 'memory', 'headsup'];
 /* the games in the big row, each with one line about it and what a tap does */
 function homeItems(mine, wait, results) {
   const out = [],
@@ -76,10 +78,9 @@ function homeItems(mine, wait, results) {
       say: game ? 'Next game' : 'Play again',
     });
   }
-  const start = ['c4', 'golf', 'kart', 'ws', 'bowl', 'cup', 'life', 'mancala', 'memory', 'headsup'],
-    lately = lastPlayedGames(8),
+  const lately = lastPlayedGames(8),
     min = Math.max(12, out.length + 4);
-  for (const k of [...lately, ...favorites.fav, ...start]) {
+  for (const k of [...lately, ...favorites.fav, ...FIRST_GAMES]) {
     if (out.length >= min) break;
     if (used.has(k) || favorites.hide.includes(k) || !G[k]) continue;
     const r = headToHead(k),
@@ -114,7 +115,7 @@ function homeRow(L) {
       `<button class="hc-big${x === on ? ' on' : ''}${x.hot ? ' hot' : ''}" data-hk="${homeKey(x)}" ${x.at} aria-label="${titleOf(x.k)}${x.tag ? ', ' + x.tag : ''}">${ICON[x.k] || ''}${x.tag ? `<em>${x.tag}</em>` : ''}</button>`,
   ).join(
     '',
-  )}<button class="hc-big hc-all" data-act="tab" data-t="new"><span>${allGroupGames().length}</span><b>All games</b></button></div><div class="hc-bar">${homeBar(on)}</div>`;
+  )}<button class="hc-big hc-all" data-act="tab" data-t="new" data-g="all"><span>${allGroupGames().length}</span><b>All games</b></button></div><div class="hc-bar">${homeBar(on)}</div>`;
 }
 /* a shortcut to one part of a page: the page slides in first, then glides to that part */
 function showPart(sel, tries = 40) {
@@ -163,19 +164,18 @@ function homeTop() {
   const c = window.Wallet && !practice && me ? Wallet.chip() : '';
   return l || c ? `<div class="hc-top"><span>${l}</span>${c}</div>` : '';
 }
+/* two full rows: what you played lately, then favorites and games most people like */
 function homeGrid() {
-  const favorites = homeChoices(),
-    cats = [['all', 'All'], ...gameGroups().filter(([game]) => game !== 'you' && game !== 'all')];
-  if (!cats.some(cat => cat[0] === consoleHome.g)) consoleHome.g = 'all';
-  const L = groupKeys(consoleHome.g).filter(k => !favorites.hide.includes(k));
-  return `<div class="hc-chips" role="group" aria-label="Kinds of games">${cats
+  const { fav, hide } = homeChoices(),
+    lately = lastPlayedGames(99),
+    shown = [...new Set([...lately, ...fav, ...FIRST_GAMES, ...groupKeys('all')])]
+      .filter(k => G[k] && !hide.includes(k))
+      .slice(0, 2 * tilesInARow());
+  return `<div class="hc-head"><h2>${lately.length ? 'Played lately' : 'Games to try'}</h2><button class="link" data-act="tab" data-t="new" data-g="all">All ${allGroupGames().length} games</button></div><div class="hc-grid">${shown
     .map(
-      ([game, l]) =>
-        `<button class="${game === consoleHome.g ? 'on' : ''}" data-hcg="${game}" aria-pressed="${game === consoleHome.g}">${l}</button>`,
+      k => `<button class="hc-t" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${titleOf(k)}</b>${tvTag(k)}</button>`,
     )
-    .join('')}</div><div class="hc-grid">${L.map(
-    k => `<button class="hc-t" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${titleOf(k)}</b>${tvTag(k)}</button>`,
-  ).join('')}</div>`;
+    .join('')}</div>`;
 }
 function drawConsoleHome({ mine, wait, old, hid, results, top }) {
   const bots = homeBots().filter(game => now() - (game.updatedAt || 0) >= homeDay),
@@ -215,25 +215,15 @@ function drawConsoleHome({ mine, wait, old, hid, results, top }) {
       },
       { passive: true },
     );
-    const box = document.querySelector('.hc-chips');
-    if (box && consoleHome.cx) box.scrollLeft = consoleHome.cx;
-    if (box) box.addEventListener('scroll', () => (consoleHome.cx = box.scrollLeft), { passive: true });
   };
   new MutationObserver(arm).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('click', event => {
-    const target = event.target.closest && event.target.closest('[data-hcg],[data-hcbell]');
+    const target = event.target.closest && event.target.closest('[data-hcbell]');
     if (!target) return;
-    if (target.dataset.hcbell) ui.hcBell = !ui.hcBell;
-    else {
-      consoleHome.g = target.dataset.hcg;
-      /* the picked group stays in sight, with a bit of its neighbors */
-      const row = target.parentElement;
-      consoleHome.cx = Math.max(0, target.offsetLeft - row.offsetLeft - (row.clientWidth - target.offsetWidth) / 2);
-    }
+    ui.hcBell = !ui.hcBell;
     playSound('tap');
     render();
-    if (target.dataset.hcg) document.querySelector('.hc-chips')?.scrollTo({ left: consoleHome.cx, behavior: 'smooth' });
-    if (target.dataset.hcbell && ui.hcBell) bringIntoView('.alert-list');
+    if (ui.hcBell) bringIntoView('.alert-list');
   });
 })();
 /* what a round button just opened may be below the edge of a small phone: glide to it */
