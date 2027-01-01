@@ -79,3 +79,76 @@ test('who: the face turns over before the result card comes up', async () => {
     await app.close();
   }
 });
+
+test('simon: the right pad lights up before the result card comes up', async () => {
+  const app = await start();
+  try {
+    const page = await app.open({ viewport: { width: 390, height: 844 } });
+    await page.evaluate(() => window.BotGames.start('simon', 'easy'));
+    await page.waitForSelector('#view .smsc');
+    await page.evaluate(() => {
+      const kept = JSON.parse(localStorage['gn2-practice']);
+      Object.assign(
+        Object.values(kept.games).find(g => g.type === 'simon'),
+        { seq: [2], turn: 'p1' },
+      );
+      localStorage['gn2-practice'] = JSON.stringify(kept);
+    });
+    await page.reload();
+    await page.locator('#view [data-act="simon-watch"]').dispatchEvent('click');
+    await page.waitForSelector('#view .smb.live', { timeout: 10000 });
+    await page.evaluate(() => {
+      window.seen = [];
+      setInterval(() => {
+        const now = document.querySelector('body > .chres')
+          ? 'card'
+          : document.querySelector('#view .smp2.lit')
+            ? 'right pad'
+            : '';
+        if (now && window.seen.at(-1) !== now) window.seen.push(now);
+      }, 10);
+    });
+    await page.locator('#view .smp0').dispatchEvent('pointerdown');
+    await page.waitForSelector('body > .chres', { timeout: 10000 });
+    await page.waitForTimeout(50);
+    assert.deepEqual(await page.evaluate(() => window.seen), ['right pad', 'card']);
+  } finally {
+    await app.close();
+  }
+});
+
+test('paint: the last shots land before the result card comes up', async () => {
+  const app = await start();
+  try {
+    const page = await app.open({ paint: true, viewport: { width: 390, height: 844 } });
+    await page.evaluate(() => window.BotGames.start('paint', 'easy'));
+    await page.waitForSelector('#view .pbsc canvas');
+    await page.evaluate(() => {
+      const kept = JSON.parse(localStorage['gn2-practice']);
+      Object.assign(
+        Object.values(kept.games).find(g => g.type === 'paint'),
+        { rd: 20, cr: [], hp: { p1: 3, p2: 1 } },
+      );
+      localStorage['gn2-practice'] = JSON.stringify(kept);
+    });
+    await page.reload();
+    await page.waitForSelector('#view .pbsc canvas');
+    await page.waitForTimeout(1500);
+    const box = await page.locator('#view .pbsc canvas').boundingBox(),
+      unit = box.width / 100,
+      cell = Math.min(100 / 7, (box.height / unit - 4) / 9) * unit,
+      middle = box.x + box.width / 2,
+      bottom = box.y + (box.height + cell * 9) / 2;
+    await page.mouse.click(middle, bottom - cell / 2); // stays put
+    await page.waitForTimeout(200);
+    await page.mouse.click(middle, bottom - cell * 2.5); // aims ahead
+    await page.waitForSelector('#view [data-act="paint-go"]:not([disabled])');
+    await page.locator('#view [data-act="paint-go"]').dispatchEvent('click');
+    await page.waitForFunction(() => window.BotGames.cur().status === 'done', null, { timeout: 15000, polling: 20 });
+    const ended = Date.now();
+    await page.waitForSelector('body > .chres', { timeout: 10000 });
+    assert.ok(Date.now() - ended > 2000, `the last shots could be seen (${Date.now() - ended} ms)`);
+  } finally {
+    await app.close();
+  }
+});

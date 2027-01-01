@@ -1022,32 +1022,29 @@ arcDefine('roadhop', {
   }
   /* the player's own 3D character, seen from behind. RHF = frames per look */
   const HERO_TURNS = { 2: Math.PI + 0.35, 1: Math.PI / 2 + 0.3, '-1': -Math.PI / 2 + 0.3, 0: 0.35 };
+  const HERO_ORDER = [2, 1, -1, 0]; // from behind first: that one picture is enough to start with
   let heroFigure = null,
     heroFigureKey = '',
-    heroLoading = false,
-    heroTriedAt = 0;
+    heroLoading = false;
   function loadHeroFigure() {
     if (heroLoading) return null;
     let ch;
     attempt(() => (ch = CH.get(me)));
     if (!ch) return null;
     const k = JSON.stringify(ch);
-    if (k === heroFigureKey) return heroFigure && heroFigure.ok ? heroFigure : null;
+    if (k === heroFigureKey) return heroFigure && heroFigure.s2 ? heroFigure : null;
     heroFigureKey = k;
-    const o = (heroFigure = { ok: 0 });
+    const o = (heroFigure = {});
     (async () => {
       let hit = 1;
-      for (const f in HERO_TURNS)
+      for (const f of HERO_ORDER)
         for (const n of ['s', 'h'])
           if (hit) {
             const c = await KeptPictures.get(k, 'rh' + n + f);
             if (c) o[n + f] = c;
             else hit = 0;
           }
-      if (hit) {
-        o.ok = 1;
-        return;
-      }
+      if (hit) return;
       const models = window.Models3d ? await window.Models3d() : null;
       if (!models) {
         heroLoading = true;
@@ -1055,7 +1052,7 @@ arcDefine('roadhop', {
       }
       const L = models.look(JSON.parse(k));
       await models.preload({ c3: L });
-      for (const f in HERO_TURNS) {
+      for (const f of HERO_ORDER) {
         for (const [n, an, tt] of [
           ['s', 'idle', 0.4],
           ['h', 'run', 0.2],
@@ -1069,18 +1066,35 @@ arcDefine('roadhop', {
           await new Promise(r => setTimeout(r, 20));
         }
       }
-      o.ok = 1;
     })().catch(e => {
       heroLoading = true;
       console.warn('road hop', e && e.message);
     });
     return null;
   }
+  /* how far down a picture the shoes end, as a part of its height */
+  function feetOf(picture) {
+    const small = document.createElement('canvas'),
+      wide = (small.width = 65),
+      tall = (small.height = 70),
+      ctx = small.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(picture, 0, 0, wide, tall);
+    const dots = ctx.getImageData(0, 0, wide, tall).data;
+    let last = dots.length - 1;
+    while (last > 0 && dots[last] < 90) last -= 4;
+    return last > 0 ? Math.ceil((last + 1) / 4 / wide) / tall : 0.913;
+  }
   function drawHeroModel(ctx, state, x, y, z, face, sq, flat, hop) {
     const F = loadHeroFigure();
     if (!F) {
-      if (heroLoading || performance.now() - (heroTriedAt = heroTriedAt || performance.now()) > 3500)
-        drawCatModel(ctx, state, x, y, z, face, sq, flat);
+      // while the pictures are made a small figure in the player's colour stands there, without 3D the animal
+      if (heroLoading) return drawCatModel(ctx, state, x, y, z, face, sq, flat);
+      const at = project(state, x, y + 0.42, z);
+      ctx.save();
+      ctx.translate(at[0], at[1]);
+      ctx.scale(1 / Math.sqrt(sq), flat ? 0.3 : sq);
+      arcadeStandIn(ctx, 0, 0, 17, PLAYER_COLORS[me]);
+      ctx.restore();
       return;
     }
     const im = F[(hop ? 'h' : 's') + face] || F.s2,
@@ -1089,6 +1103,7 @@ arcDefine('roadhop', {
       k = h / 218,
       w = 260 * k,
       HH = 280 * k;
+    F.feet ||= feetOf(F.s2);
     ctx.save();
     ctx.translate(p[0], p[1]);
     // hit: pressed flat within a tenth of a second, springs up a little, then lies still
@@ -1096,7 +1111,7 @@ arcDefine('roadhop', {
       spring = flat > 0.1 ? 0.12 * Math.exp(-(flat - 0.1) * 7) * Math.sin((flat - 0.1) * 26) : 0;
     if (flat) ctx.scale(1 + 0.5 * press - spring, 1 - 0.74 * press + spring);
     else ctx.scale(1 / Math.sqrt(sq), sq);
-    ctx.drawImage(im, -w / 2, -HH * 0.913, w, HH);
+    ctx.drawImage(im, -w / 2, -HH * F.feet, w, HH);
     ctx.restore();
   }
   function eagle(ctx, state, x, y, z) {

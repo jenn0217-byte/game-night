@@ -1140,6 +1140,13 @@ turnCanvasGames.paint = {
   };
 })();
 
+/* the last shots fly and land before the result card comes up */
+holdResultCard('paint', game => {
+  const state = turnCanvas.S,
+    play = state && state.play;
+  return !!play && turnCanvas.id === game.id && performance.now() - play.t0 < 4000;
+});
+
 RULES['paint'] = [
   'Last one standing',
   'Each round, tap where to move (up to 2 squares), then tap a square to aim, then Fire.',

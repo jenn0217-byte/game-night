@@ -25,20 +25,21 @@ for (const key of ['bubble', 'salon', 'piano', 'pinball', 'hopper']) {
     await page.locator(`#view [data-act=${key}-play]`).dispatchEvent('click');
     const run = score =>
       page.evaluate(points => {
-        const now = window.arcadeState && window.arcadeState();
-        if (!now || !now.S || !(now.S.t > 0)) return null;
+        const now = window.arcadeState && window.arcadeState(),
+          card = document.querySelector('.score-panel-card.r small');
+        if (!now || !now.S || !(now.S.t > 0) || !card) return null;
         if (points) now.S.score = points;
         if (now.key === 'hopper') now.S.p.vy = -60; // nobody steers here: it must not fall
         return {
           sign: now.S.sign && now.S.sign.word,
-          card: document.querySelector('.score-panel-card.r small').textContent,
+          card: card.textContent,
         };
       }, score);
     await until(() => run(), 'the run', 30000);
     assert.equal((await run(60)).sign === 'In the lead!', false, 'level is not ahead');
     const ahead = await until(async () => {
       const seen = await run(64);
-      return seen.sign === 'In the lead!' && seen.card === 'Passed!' && seen;
+      return seen && seen.sign === 'In the lead!' && seen.card === 'Passed!' && seen;
     }, 'the sign');
     assert.ok(ahead);
     assert.deepEqual(page.problems, []);

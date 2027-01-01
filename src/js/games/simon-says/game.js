@@ -57,6 +57,7 @@ G.simon = {
       <div class="smw"><div class="smb${live ? ' live' : ''}">${pads}<div class="smhub"><b>${game.seq.length}</b><small>${game.seq.length === 1 ? 'step' : 'steps'}</small></div></div></div>${foot}</div>`;
   },
   after(game) {
+    this.showEnd(game);
     showRematchToast(game);
     const element = document.querySelector('#view .smsc');
     if (!element) return;
@@ -72,6 +73,18 @@ G.simon = {
       const rect = w.getBoundingClientRect(),
         k = Math.floor(Math.min(rect.width - 24, rect.height - 16, 420));
       b.style.width = b.style.height = k + 'px';
+    }
+  },
+  ending: { id: null, since: 0 },
+  /* a slip ends the game: the right pad lights up before anything covers it */
+  showEnd(game) {
+    const ending = this.ending;
+    if (game.status === 'active') {
+      ending.id = game.id;
+      ending.since = 0;
+    } else if (ending.id === game.id && !ending.since) {
+      ending.since = performance.now();
+      if (game.slip) setTimeout(() => this.flash(game.seq[game.slip.at], 900), 500);
     }
   },
   glow: null, // the lit pad: { k }
@@ -185,3 +198,7 @@ RULES['simon'] = [
   'Then add one more color and pass it over.',
   'First person to get it wrong loses.',
 ];
+holdResultCard('simon', game => {
+  const { id, since } = G.simon.ending;
+  return id === game.id && !!document.querySelector('#view .smsc') && (!since || performance.now() - since < 1800);
+});

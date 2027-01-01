@@ -194,7 +194,8 @@
         if (fail) return null;
         if (!asked[i]) {
           asked[i] = 1;
-          q.push(i);
+          if (i === 'me') q.unshift(i);
+          else q.push(i); // your own character first
           setTimeout(pump, 0);
         }
         return spots[i] || null;
