@@ -65,7 +65,7 @@ G.bingo = {
       'pat',
       Object.entries(BINGO_PATTERNS).map(([k, v]) => [k, v.n]),
       bingo.pat,
-    )}</div><p class="sub">${BINGO_PATTERNS[bingo.pat].d}. You each get your own card and take turns calling two balls. Daub your numbers, then tap BINGO.</p>${startRow('bingo')}`;
+    )}</div><p class="sub">${BINGO_PATTERNS[bingo.pat].d}. You each get your own card and take turns calling two balls. Mark your numbers, then tap BINGO.</p>${startRow('bingo')}`;
   },
   async start() {
     const bingo = ui.opt.bingo || { pat: 'line' };

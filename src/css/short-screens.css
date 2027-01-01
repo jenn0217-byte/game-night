@@ -240,8 +240,8 @@ html.ingame.tall-game body {
 /* on a computer or a tablet held sideways the ice and the crossword stay as tall as the window */
 @media (orientation: landscape) and (min-width: 700px) and (min-height: 521px) {
   html body.ingame #view > .icest {
-    width: min(100vw, max(560px, 74dvh));
-    margin-inline: calc(50% - min(100vw, max(560px, 74dvh)) / 2);
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
   }
   html body #view > .xwsc > .xwgrid {
     width: min(100%, 43dvh, 100dvh - 460px) !important;

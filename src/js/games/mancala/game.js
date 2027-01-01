@@ -38,7 +38,7 @@ function sowPits(pits, pit, who) {
 }
 G.mancala = {
   title: 'Mancala',
-  blurb: 'Scoop, sow and capture. Most stones in your store wins.',
+  blurb: 'Scoop, sow and capture. Most seeds in your store wins.',
 
   myMove: game => game.status === 'active' && game.turn === me,
   sub: game => `${nameOf('p1')} ${game.b[6]} · ${nameOf('p2')} ${game.b[13]}`,
@@ -82,9 +82,9 @@ G.mancala = {
   },
 };
 RULES['mancala'] = [
-  'Most stones in your store wins',
-  'Tap one of your pits. Its stones drop one by one toward your store.',
-  'Last stone in your store? You go again.',
-  'Last stone in an empty pit on your side captures the stones across from it.',
+  'Most seeds in your store wins',
+  'Tap one of your pits. Its seeds drop one by one toward your store.',
+  'Last seed in your store? You go again.',
+  'Last seed in an empty pit on your side captures the seeds across from it.',
   'When one side runs out, the other side keeps what is left.',
 ];

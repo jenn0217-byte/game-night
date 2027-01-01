@@ -1025,7 +1025,9 @@ function iceMount(game) {
   if (view.W !== width || view.H !== fullHeight) {
     view.W = width;
     view.H = fullHeight;
-    const vw = 264,
+    // on a wide screen the tray keeps the size it has in the middle column, more snow shows beside it
+    const middle = width > 700 && width > innerHeight ? Math.max(560, innerHeight * 0.74) : width,
+      vw = Math.round((264 * width) / Math.min(width, middle)),
       vh = (vw * fullHeight) / width,
       cy = iceProject(120, 118, ICE_VIEW.TZ)[1],
       // the buttons at the end take room from below: the tray stays where it was during the game

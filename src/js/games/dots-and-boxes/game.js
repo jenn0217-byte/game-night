@@ -83,7 +83,7 @@ G.dots = {
   blurb: 'Draw lines. Close a box to claim it and go again.',
   modal() {
     const dots = ui.opt.dots;
-    return `<h2>New Dots &amp; Boxes</h2><div class="field"><span class="lbl">Board</span>${optChips(
+    return `<h2>New Dots and Boxes</h2><div class="field"><span class="lbl">Board</span>${optChips(
       'dots',
       'n',
       [

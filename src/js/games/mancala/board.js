@@ -288,19 +288,19 @@ window.mancalaPolish = function () {
         : `Final score ${game.b[myS]} to ${game.b[opS]}`;
     if (!m)
       return game.turn === me
-        ? 'Tap a glowing pit. Stones travel toward your store.'
+        ? 'Tap a glowing pit. Seeds travel toward your store.'
         : `${nameHtml(other(me))} goes first.`;
     if (practice && game.turn !== me && !m.extra) return '';
     if (m.by === me)
       return m.extra
-        ? 'Last stone in your store. Go again!'
+        ? 'Last seed in your store. Go again!'
         : m.cap
           ? `You captured ${m.cap}!`
           : `Waiting for ${nameHtml(other(me))}`;
     return m.extra
       ? `${nameHtml(m.by)} landed in their store and goes again`
       : m.cap
-        ? `${nameHtml(m.by)} captured ${m.cap} of your stones`
+        ? `${nameHtml(m.by)} captured ${m.cap} of your seeds`
         : 'Your turn. Tap a glowing pit.';
   };
   mancala.view = function (game) {
@@ -329,7 +329,7 @@ window.mancalaPolish = function () {
         mine = i >= bs && i < bs + 6,
         ok = can && mine && game.b[i] > 0,
         lst = !anim && game.mv && game.mv.last === i && game.status !== 'done';
-      return `<button class="mxp ${OWN(i)}${mine ? ' mine' : ' opp'}${ok ? ' ok' : ''}${lst ? ' last' : ''}" data-i="${i}" ${ok ? `data-act="mancala-go"` : 'disabled'} aria-label="${n} stones"><span class="mxo"><span class="mxs">${stones(n, i)}</span></span><b class="mxn">${n}</b></button>`;
+      return `<button class="mxp ${OWN(i)}${mine ? ' mine' : ' opp'}${ok ? ' ok' : ''}${lst ? ' last' : ''}" data-i="${i}" ${ok ? `data-act="mancala-go"` : 'disabled'} aria-label="${n} seeds"><span class="mxo"><span class="mxs">${stones(n, i)}</span></span><b class="mxn">${n}</b></button>`;
     };
     const store = (i, lab) => {
       const w = game.status === 'done' && !anim && (game.winner === OWN(i) || game.winner === 'tie');
@@ -614,7 +614,7 @@ window.mancalaPolish = function () {
         lastCaption = tx;
       }
     }
-    setNote(sowing.by === me ? 'One stone in each pit…' : `${nameOf(sowing.by)} is moving…`);
+    setNote(sowing.by === me ? 'One seed in each pit…' : `${nameOf(sowing.by)} is moving…`);
     sowing.R = pitRects();
     if (!sowing.R) {
       sowing.fin = 1;
@@ -728,7 +728,7 @@ window.mancalaPolish = function () {
       const a = el(stepNow.i),
         o = el(stepNow.o);
       [a, o].forEach(element => element && element.classList.add('capt'));
-      setNote(sowing.by === me ? `Capture! ${stepNow.n} stones` : `${nameOf(sowing.by)} captures ${stepNow.n}!`);
+      setNote(sowing.by === me ? `Capture! ${stepNow.n} seeds` : `${nameOf(sowing.by)} captures ${stepNow.n}!`);
       react(sowing.by, 'cheer', 1100);
       react(other(sowing.by), 'shocked', 1100);
       buzz([20, 30, 20]);
@@ -780,12 +780,12 @@ window.mancalaPolish = function () {
       mancalaSounds.again();
       pop(rects[stepNow.to].x, rects[stepNow.to].y - rects[stepNow.to].h * 0.6, 'Go again!', 'again');
       react(sowing.by, 'cheer', 1000);
-      setNote(sowing.by === me ? 'Last stone in your store. Go again!' : `${nameOf(sowing.by)} goes again`);
+      setNote(sowing.by === me ? 'Last seed in your store. Go again!' : `${nameOf(sowing.by)} goes again`);
       setTimeout(step, Math.round(520 * fast));
       return;
     }
     if (stepNow.t === 'sweep') {
-      setNote('Out of stones! The rest go home…');
+      setNote('Out of seeds! The rest go home…');
       let n = 0,
         ms = Math.round(420 * fast);
       stepNow.fr.forEach((f, j) => {

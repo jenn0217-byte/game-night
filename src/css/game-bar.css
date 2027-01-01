@@ -493,3 +493,10 @@ html:not(#z1):not(#z2) .tsc.chalk:has(.tfoot)::before,
 html:not(#z1):not(#z2) .dots-sc:has(.dfoot)::before {
   opacity: 0;
 }
+/* the small X or O beside a face has its player's color */
+html:not(#z1):not(#z2) .tsc.chalk .tav.p1 .tmk {
+  color: var(--p1c, #ff2d87);
+}
+html:not(#z1):not(#z2) .tsc.chalk .tav.p2 .tmk {
+  color: var(--p2c, #1f6bff);
+}

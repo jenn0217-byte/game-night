@@ -1360,3 +1360,29 @@ html body .arcback .btn.btn {
   font: 700 120px var(--display);
   color: #e0317d;
 }
+/* On a tablet Bingo's card uses the width and its squares stay square */
+@media (min-width: 600px) and (min-height: 700px) {
+  .tsc.bgsc .bgcard {
+    max-width: 540px;
+    max-height: 640px;
+    margin-block: auto;
+    padding: 12px;
+  }
+  .tsc.bgsc .bgsq {
+    font-size: 1.7rem;
+  }
+  .tsc.bgsc .bghd b {
+    font-size: 1.5rem;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .bgauto {
+    margin-top: 0;
+    min-height: 24px;
+  }
+  .bgauto input {
+    width: 34px;
+    height: 20px;
+    background-size: 100% 100%;
+  }
+}

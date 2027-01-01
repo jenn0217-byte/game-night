@@ -322,7 +322,7 @@ test('Guess Who with larger text on a small phone: the button and every name are
 test('on a computer: every block of ice and the last row of keys in Crossword are in the window', async () => {
   const COMPUTER = { width: 1366, height: 680 };
   for (const [key, parts] of [
-    ['ice', '.icest'],
+    ['ice', '.icest .ihit'],
     ['xword', '.xwkb .key'],
   ]) {
     const page = await playing(COMPUTER, key);
