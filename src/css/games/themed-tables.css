@@ -554,3 +554,23 @@ html:not(#z1) #view .grres .btn.grnext {
   background: #2a2d3a !important;
   color: #fff !important;
 }
+/* a computer with a low window (a laptop with the bars of its browser): everything in sight without scrolling */
+@media (min-width: 900px) and (min-height: 480px) and (max-height: 700px) and (orientation: landscape) {
+  html:not(#z1):not(#z2) #view > .c4scene .c4rig {
+    width: min(544px, (100dvh - 152px) * 0.95);
+    margin-inline: auto;
+  }
+  html:not(#z1):not(#z2) #view > .bgsc .bgmini {
+    display: none;
+  }
+  html:not(#z1):not(#z2) #view > .bgsc .bgsq {
+    height: clamp(30px, (100dvh - 410px) / 5, 48px);
+    min-height: 0;
+  }
+  html:not(#z1):not(#z2) #view > .grsc .gropp {
+    margin-top: -40px;
+  }
+  html:not(#z1):not(#z2) #view > .grsc .grstock::after {
+    display: none;
+  }
+}

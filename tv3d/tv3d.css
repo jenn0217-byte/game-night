@@ -6202,3 +6202,45 @@ html.tv3d.land body #tvstage .dmban {
     display: none;
   }
 }
+/* On a computer: the page beside the picture uses its height, larger dominoes and a larger Bingo card */
+@media (orientation: landscape) and (min-height: 600px) and (min-width: 1100px) {
+  html.tv3d.land:root body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(13))) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    width: min(100%, (100dvh - 250px) * 0.714 + 24px);
+    margin-inline: auto;
+  }
+  html.tv3d.land:root body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(13))) .dmh {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 45 / 84;
+  }
+  html.tv3d.land:root body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(13))) .dmh .dmtile {
+    width: 100%;
+    height: auto;
+  }
+  html.tv3d.land:root body #gm .bgp .bgcard {
+    width: min(100%, 100dvh - 332px);
+  }
+  html.tv3d.land:root body #gm .bgp .bgsq.free span {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (min-height: 600px) and (max-height: 690px) and (min-width: 1100px) {
+  html.tv3d.land:root body .dmph .dmchip {
+    padding-inline: 7px 5px;
+    font-size: 13px;
+  }
+  html.tv3d.land:root body .dmph .dmchip .dmcn {
+    font-size: 12px;
+  }
+  html.tv3d.land:root body .dmph .dmchip .dmcn small {
+    font-size: 11px;
+  }
+  html.tv3d.land:root body .dmph .dmchip .dmce {
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+  }
+}

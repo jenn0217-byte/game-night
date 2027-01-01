@@ -301,7 +301,7 @@ window.mancalaPolish = function () {
       ? `${nameHtml(m.by)} landed in their store and goes again`
       : m.cap
         ? `${nameHtml(m.by)} captured ${m.cap} of your seeds`
-        : 'Your turn. Tap a glowing pit.';
+        : 'Tap a glowing pit';
   };
   mancala.view = function (game) {
     const opp = other(me),

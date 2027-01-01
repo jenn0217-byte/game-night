@@ -499,40 +499,40 @@
     },
   };
 
-  /* Go Fish: Medium/Hard ask for ranks you asked for (you must have them) and the rank they hold most of */
+  /*
+   * Go Fish: Easy asks for anything. Hard remembers what was asked: who asks for a number holds it, who
+   * was just asked for one has none left. Medium remembers half of the time.
+   */
+  /* how likely the other player holds this number, from what both have seen */
+  function likelyHeld(game, rank, mine) {
+    const opp = other(me),
+      log = game.log || []; // newest first
+    let drawn = 0; // cards they took since we last heard about this number
+    for (const entry of log) {
+      if (entry.by === opp && entry.r === rank) return entry.book === rank ? 0 : 1;
+      if (entry.by === me && entry.r === rank) break;
+      if (entry.by === opp) drawn += (entry.got?.length || 0) + (entry.f ? 1 : 0);
+    }
+    const askedBefore = log.some(entry => entry.by === me && entry.r === rank),
+      theirs = game.hands[opp].length,
+      unseen = theirs + game.deck.length,
+      couldBe = askedBefore ? Math.min(drawn, theirs) : theirs;
+    return unseen ? 1 - (1 - couldBe / unseen) ** (4 - mine) : 0;
+  }
   bots.fish = {
     think: 1200,
     pick(game, choices, level) {
       const moves = by(choices, 'fish-ask');
       if (!moves.length) return null;
-      if (level === 'easy') return pk(moves);
-      const opp = other(me),
-        askFor = r => moves.find(move => move.ds.r === r);
-      const mine = {};
-      (game.hands[me] || []).forEach(cd => {
-        const rank = rankOf(cd);
-        mine[rank] = (mine[rank] || 0) + 1;
-      });
-      const theyAsked = (game.log || []).filter(e => e.by === opp && !e.got?.length).map(e => e.r);
-      if (level === 'hard') {
-        const want = (game.log || [])
-          .filter(e => e.by === opp)
-          .map(e => e.r)
-          .find(
-            r =>
-              mine[r] &&
-              !(game.log || []).some(
-                e => e.by === me && e.r === r && e.t > ((game.log || []).find(x => x.by === opp && x.r === r) || {}).t,
-              ),
-          );
-        if (want && askFor(want)) return askFor(want);
+      if (odds(level, 1, 0.6, 0)) return pk(moves);
+      let best = null,
+        most = -1;
+      for (const move of moves) {
+        const mine = game.hands[me].filter(card => rankOf(card) === move.ds.r).length,
+          worth = likelyHeld(game, move.ds.r, mine) * (1 + mine) + Math.random() * 0.05;
+        if (worth > most) [best, most] = [move, worth];
       }
-      const ranks = moves.map(move => move.ds.r).sort((a, b) => (mine[b] || 0) - (mine[a] || 0));
-      if (theyAsked.length && odds(level, 0, 0.4, 0.7)) {
-        const r = theyAsked.find(r => askFor(r));
-        if (r) return askFor(r);
-      }
-      return askFor(ranks[0]) || pk(moves);
+      return best;
     },
   };
 })();

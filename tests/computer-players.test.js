@@ -95,6 +95,50 @@ for (const key of Object.keys(RULES))
     assert.ok(easy > 0, 'Hard never lost');
   });
 
+/* Go Fish is mostly luck, so it takes many games: Hard remembers who asked for what, and must be ahead of Easy */
+test('fish: Hard remembers what was asked and wins more than Easy', () => {
+  const rankOf = (page.rankOf = card => card.slice(0, -1)),
+    RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const won = { hard: 0, easy: 0 };
+  for (let round = 0; round < 1200; round++) {
+    const deck = RANKS.flatMap(rank => ['S', 'H', 'D', 'C'].map(suit => rank + suit))
+      .map(card => [Math.random(), card])
+      .sort((a, b) => a[0] - b[0])
+      .map(pair => pair[1]);
+    const levels = round % 2 ? { p1: 'hard', p2: 'easy' } : { p1: 'easy', p2: 'hard' },
+      books = { p1: 0, p2: 0 },
+      game = { hands: { p1: deck.splice(0, 7), p2: deck.splice(0, 7) }, deck, log: [] };
+    const layBooks = () => {
+      let laid = null;
+      for (const seat of ['p1', 'p2'])
+        for (const rank of RANKS)
+          if (game.hands[seat].filter(card => rankOf(card) === rank).length === 4) {
+            game.hands[seat] = game.hands[seat].filter(card => rankOf(card) !== rank);
+            books[seat]++;
+            laid = rank;
+          }
+      return laid;
+    };
+    layBooks();
+    let seat = round % 4 < 2 ? 'p1' : 'p2';
+    for (let asks = 0; asks < 1000 && books.p1 + books.p2 < 13; asks++) {
+      for (const who of ['p1', 'p2']) if (!game.hands[who].length && deck.length) game.hands[who].push(deck.shift());
+      if (!game.hands[seat].length) seat = other(seat);
+      page.me = seat;
+      const choices = [...new Set(game.hands[seat].map(rankOf))].map(r => ({ a: 'fish-ask', ds: { r } })),
+        r = brains.fish.pick(game, choices, levels[seat]).ds.r,
+        got = game.hands[other(seat)].filter(card => rankOf(card) === r),
+        f = got.length ? null : deck.shift() || null;
+      game.hands[other(seat)] = game.hands[other(seat)].filter(card => rankOf(card) !== r);
+      game.hands[seat].push(...got, ...(f ? [f] : []));
+      game.log = [{ by: seat, r, got, f, book: layBooks() }, ...game.log].slice(0, 12);
+      if (!got.length && (!f || rankOf(f) !== r)) seat = other(seat);
+    }
+    won[levels[books.p1 > books.p2 ? 'p1' : 'p2']]++;
+  }
+  assert.ok(won.hard > won.easy * 1.15, `Hard won ${won.hard}, Easy won ${won.easy}`);
+});
+
 /* Word Search against the clock: the computer looks for its words like a person, from the moment the race starts */
 const wordRace = (level, diff, yourSeconds) => {
   const words = Array.from({ length: { easy: 6, med: 8, expert: 12 }[diff] }, (_, i) => ({

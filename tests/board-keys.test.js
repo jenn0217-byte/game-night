@@ -75,3 +75,17 @@ test('the card at the end: Enter plays again, Escape closes it', async () => {
     await page.context().close();
   }
 });
+test('a laptop with a low window: nothing needs scrolling', async () => {
+  const ENDS = { c4: '.c4rig', bingo: '.bgauto', gin: '.grhand', fish: '.fcard:last-child', memory: '.mmsc button:last-child' };
+  for (const [key, last] of Object.entries(ENDS)) {
+    const page = await app.open({ mouse: true, viewport: { width: 1366, height: 620 } });
+    await page.evaluate(game => window.BotGames.start(game, 'med'), key);
+    await page.waitForTimeout(500);
+    await page.evaluate(game => document.querySelector(`#modal [data-act="${game}-start"]`)?.click(), key);
+    const element = page.locator(`#view ${last}`).last();
+    await element.waitFor();
+    const box = await element.boundingBox();
+    assert.ok(box.y + box.height <= 626, `${key} ends at ${box.y + box.height} of 620`);
+    await page.context().close();
+  }
+});
