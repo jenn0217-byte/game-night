@@ -921,6 +921,9 @@
 .gp-who.tight .wi-top {
   height: 72px;
 }
+.gp-who.tight .gp-av {
+  margin-top: 9px;
+}
 .gp-who.tight .wi-mini {
   width: 44px;
   height: 60px;
@@ -965,7 +968,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 12px;
-  margin: -4px 0 4px;
+  margin: 5px 0 2px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -1023,7 +1026,7 @@
 }
 .gp-who.tight .wi-log {
   height: 26px;
-  margin: -4px 0 2px;
+  margin: 3px 0 1px;
 }
 .gp-who.tight .wi-chip {
   height: 22px;
