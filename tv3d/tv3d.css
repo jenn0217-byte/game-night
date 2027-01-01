@@ -2439,6 +2439,23 @@ html:not(.land) #gm .turnbox span {
   }
 }
 
+/* the last GOAL! or KNOCKOUT! sign never stands on top of the result card */
+html.tv3d body:has(.tvover) #big-moment {
+  display: none;
+}
+/* Boxing, held upright, after the fight: the round X stands beside the table, not on its words, and the faces are large enough to know */
+html.tv3d:not(.land) body .bxcard.bxwin .bxsum {
+  padding-left: 110px;
+}
+html.tv3d body .bxcard.bxwin .bxsum .av {
+  width: 92px !important;
+  height: 92px !important;
+}
+html.tv3d body #gm .bxlist .av {
+  width: 32px !important;
+  height: 32px !important;
+}
+
 /* start cards on the little TV picture are white and pink like on the TV, no yellow pills */
 html body .pill.y {
   background: #f2559a !important;

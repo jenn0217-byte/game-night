@@ -222,7 +222,7 @@
       s4 = x => p.slots[x] && p.slots[x].s;
     paintIf(
       phoneFrame,
-      `<div class="tnover">${window.GamePlayers3d && GamePlayers3d.overlay ? '<div class="tnfig"></div>' : ''}<h1>${won ? 'You won!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="quit">Done</button></div></div>`,
+      `<div class="tnover">${window.GamePlayers3d && GamePlayers3d.overlay ? '<div class="tnfig"></div>' : ''}<h1>${won ? 'You won!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="set">Change settings</button><button class="tnchip" data-t3="quit">Done</button></div></div>`,
     );
     phoneFrame.dataset.tn = 'over';
     /* you and your partner celebrate, or a winner beside you */
@@ -297,9 +297,10 @@
       return;
     }
     if (a === 'go') keep.do('tap', { a: 'go' });
-    if (a === 'again') {
+    if (a === 'again' || a === 'set') {
       start({ bestOf: st.bestOf });
-      return;
+      if (a === 'set') return;
+      keep.do('tap', { a: 'go' }); // the same match again, at once
     }
     if (a === 'tv') {
       try {

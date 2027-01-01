@@ -684,7 +684,7 @@
     const h0 = phoneFrame.drawnHtml;
     paintIf(
       phoneFrame,
-      `<div class="g3over">${window.GamePlayers3d && GamePlayers3d.overlay ? `<div class="g3fig${P.length > 2 ? ' lo' : ''}"></div>` : ''}<h1>${head}</h1><p>${L.esc(L.past ? L.past(over.summary) : over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`,
+      `<div class="g3over">${window.GamePlayers3d && GamePlayers3d.overlay ? `<div class="g3fig${P.length > 2 ? ' lo' : ''}"></div>` : ''}<h1>${head}</h1><p>${L.esc(L.past ? L.past(over.summary) : over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="set">Change course</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`,
     );
     phoneFrame.dataset.g = 'over';
     document.body.dataset.ph = 'over';
@@ -774,9 +774,10 @@
       keep.do('tap', [P[0], { a: 'go' }]);
     }
     if (a === 'skip') keep.do('tap', [cur(), { a: 'skip' }]);
-    if (a === 'again') {
+    if (a === 'again' || a === 'set') {
       start({ n: st.n, course: st.course });
-      return;
+      if (a === 'set') return;
+      keep.do('tap', [P[0], { a: 'go' }]); // the same course again, at once
     }
     if (a === 'quit') {
       try {

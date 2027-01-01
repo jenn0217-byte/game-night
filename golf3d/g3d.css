@@ -684,7 +684,7 @@ html :is(.bxopt, .tnopt, .hdopt) button.on {
   min-width: 28px;
   text-align: right;
 }
-:is(.g3set, .g3over) .btn[data-g3='quit'] {
+:is(.g3set, .g3over) .btn:is([data-g3='quit'], [data-g3='set']) {
   background: #fce7f0 !important;
   color: #2a2d3a !important;
 }
@@ -955,4 +955,19 @@ html.gpm .gfcard td.tot {
 }
 body.gfshot .g3bar:not(:has(button)) {
   opacity: 0;
+}
+/* after a round: "Change course" and "Done" stand side by side */
+.g3over .btn:is([data-g3='set'], [data-g3='quit']) {
+  flex: 1 1 40%;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+/* held upright the name of the hole stands below the score, not under it */
+@media (orientation: portrait) {
+  html body .gftitle {
+    top: 32%;
+  }
+  html body :is(.p2ttl, .n3ttl, .d3ttl) {
+    top: 23%;
+  }
 }
