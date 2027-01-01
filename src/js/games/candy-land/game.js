@@ -1048,6 +1048,7 @@ function candyConfetti(element) {
 }
 function candyHelp() {
   return `<div class="gp-sheet csheet cdl-help"><h3>How to play Candy Land</h3><ol>
+  <li><b>First to the Candy Castle wins.</b> A card that goes too far does not count.</li>
   <li><b>Draw a card</b> and hop to the next square of that color. Two colors: the second one.</li>
   <li><b>Picture cards</b> take you straight to that pink square, forward or back.</li>
   <li><b>Shortcuts.</b> Land right at the foot of the Rainbow Trail or ${candyWordFor('pass')} and you climb it.</li>
@@ -1055,8 +1056,7 @@ function candyHelp() {
   <li><b>Star squares</b> let you draw again.</li>
   <li><b>Sweet Swap</b> trades places with the other player.</li>
   <li><b>Gum trap.</b> Once per game, put sticky gum up to 20 squares ahead of the other player.</li>
-  <li><b>Far behind?</b> 25 squares or more and your next card is a free double.</li>
-  <li><b>First to the Candy Castle wins.</b> A card that goes too far does not count.</li></ol>
+  <li><b>Far behind?</b> 25 squares or more and your next card is a free double.</li>${HAS_KEYS ? '<li><b>On a keyboard:</b> arrow keys to choose, Enter to play.</li>' : ''}</ol>
   <div class="row gphf"><button class="btn" data-act="trail-helpx">Got it</button></div></div>`;
 }
 const candySeenKey = game => 'gn-cdl-seen-' + game.id + '-' + me;

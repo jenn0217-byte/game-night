@@ -18,7 +18,7 @@
     fish: '[data-act="fish-ask"]',
     ice: 'polygon[data-act="ice-tap"]',
     race: '[data-act^="race-"]:not([data-act="race-list"], [data-act="race-help"])',
-    trail: '[data-act^="trail-"]:not([data-act="trail-tap"], [data-act="trail-help"], [data-act="trail-helpx"])',
+    trail: '[data-act^="trail-"]:not([data-act="trail-tap"], [data-act="trail-help"])',
     slides: '[data-act="slides-spin"]',
     who: '[data-act^="who-"]:not([data-act="who-peek"], [data-act="who-help"])',
   };
