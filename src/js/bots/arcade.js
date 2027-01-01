@@ -3,12 +3,12 @@
   const bots = botEngine.B,
     pk = botEngine.pickR;
 
-  /* Simon Says: repeats the pattern with a per-step chance to slip (Easy 8%, Medium 3.5%, Hard 1.8%), then adds a colour */
+  /* Simon Says: repeats the pattern with a chance to slip on every step (never while it is shorter than four), then adds a colour */
   bots.simon = {
     think: 1400,
     noCands: true,
     pick(game, choices, level) {
-      const miss = { easy: 0.08, med: 0.035, hard: 0.018 }[level] || 0.035;
+      const miss = game.seq.length < 4 ? 0 : { easy: 0.1, med: 0.045, hard: 0.02 }[level] || 0.045;
       let at = -1;
       for (let i = 0; i < game.seq.length; i++)
         if (Math.random() < miss) {
@@ -89,36 +89,53 @@
     },
   };
 
-  /* Paintball: Medium/Hard move where fewest of your shots could reach and shoot where you are most likely to be */
+  /*
+   * Paintball: the computer guesses your plan the way a person would (every square you can reach, every
+   * shot, the ones that cover most of its own squares more likely), then weighs each plan of its own:
+   * good when it hits you and you miss, bad when only you hit, and little won when both hit. It picks
+   * among the best ones by chance; the easier the level, the more often a weaker one.
+   */
+  const PAINT_LEVEL = {
+    // luck: how often a weaker plan; both, onlyMe: what it costs when both are hit, or only the computer
+    easy: { luck: 0.18, both: 0, onlyMe: 0.2 },
+    med: { luck: 0.11, both: 0.2, onlyMe: 0.3 },
+    hard: { luck: 0.08, both: 0.25, onlyMe: 0.7 },
+  };
+  const weigh = (plans, value, luck) => {
+    const best = Math.max(...plans.map(value));
+    for (const plan of plans) plan.chance = Math.exp((value(plan) - best) / luck);
+    return plans.reduce((sum, plan) => sum + plan.chance, 0);
+  };
+  const paintballPlans = (game, seat) => {
+    const square = at => at[0] * 100 + at[1],
+      reach = who => paintballReach(game, game.pos[who], 2).concat([game.pos[who]]),
+      theirs = new Set(reach(other(seat)).map(square)),
+      there = square(game.pos[other(seat)]);
+    return reach(seat).flatMap(to =>
+      PAINTBALL_FIELD.DIRS.map(dir => {
+        const shot = new Set(paintballRay(game, to, dir).cells.map(square));
+        let covers = shot.has(there) ? 1.5 : 0;
+        for (const at of shot) if (theirs.has(at)) covers++;
+        return { to, dir, at: square(to), shot, covers };
+      }),
+    );
+  };
   const paintballPlan = (game, level) => {
-    const opp = other(me),
-      mineTo = paintballReach(game, game.pos[me], 2).concat([game.pos[me]]),
-      theirTo = paintballReach(game, game.pos[opp], 2).concat([game.pos[opp]]);
-    const hitsFrom = (from, dir, set) => {
-      const R = paintballRay(game, from, dir);
-      return set.filter(q => R.cells.some(cell => cell[0] === q[0] && cell[1] === q[1])).length;
-    };
-    if (level === 'easy') return { to: pk(mineTo), dir: pk(PAINTBALL_FIELD.DIRS) };
-    let best = null,
-      bestScore = -1e9;
-    for (const to of mineTo) {
-      const danger = theirTo.reduce(
-        (s, f) => s + PAINTBALL_FIELD.DIRS.reduce((m, d) => Math.max(m, hitsFrom(f, d, [to])), 0),
-        0,
-      );
-      for (const dir of PAINTBALL_FIELD.DIRS) {
-        const gain = hitsFrom(to, dir, theirTo) + (hitsFrom(to, dir, [game.pos[opp]]) ? 1.5 : 0);
-        const v =
-          gain * (level === 'hard' ? 1 : 0.7) -
-          danger * (level === 'hard' ? 0.35 : 0.15) +
-          Math.random() * (level === 'hard' ? 0.3 : 1.2);
-        if (v > bestScore) {
-          bestScore = v;
-          best = { to, dir };
-        }
+    const yours = paintballPlans(game, other(me)),
+      mine = paintballPlans(game, me),
+      sum = weigh(yours, plan => plan.covers, 1.5),
+      { luck, both, onlyMe } = PAINT_LEVEL[level] || PAINT_LEVEL.med;
+    for (const plan of mine) {
+      plan.value = 0;
+      for (const guess of yours) {
+        const hit = plan.shot.has(guess.at),
+          gotHit = guess.shot.has(plan.at);
+        plan.value += ((hit ? (gotHit ? -both : 1) : gotHit ? -onlyMe : 0) * guess.chance) / sum;
       }
     }
-    return best || { to: game.pos[me], dir: PAINTBALL_FIELD.DIRS[0] };
+    let left = Math.random() * weigh(mine, plan => plan.value, luck);
+    const { to, dir } = mine.find(plan => (left -= plan.chance) <= 0) || mine[0];
+    return { to, dir };
   };
   bots.paint = {
     think: 1500,

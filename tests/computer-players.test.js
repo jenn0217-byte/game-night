@@ -248,3 +248,69 @@ test('arcade games: the computer only posts scores a run can really bring', asyn
     }
   assert((await scores('stack', 7, 'med')).every(score => Math.abs(score - 7) <= 2 && score !== 7));
 });
+
+/* Paintball against somebody who moves anywhere and mostly shoots at where the computer stands now */
+test('paintball: games have a winner, Easy lets you win and Hard is hard', () => {
+  const field = vm.createContext({ Math, Date, other, me: 'p1', KO: {}, G: {}, botEngine: { B: {}, pickR: pickOne } });
+  const turnCanvas = read('app/turn-canvas.js'),
+    at = turnCanvas.indexOf('function seededRandom');
+  vm.runInContext(turnCanvas.slice(at, turnCanvas.indexOf('\n}\n', at) + 3), field);
+  const rules = read('games/paintball/game.js'),
+    last = rules.indexOf('function paintballNew');
+  vm.runInContext(rules.slice(0, rules.indexOf('\n}\n', last) + 3), field);
+  vm.runInContext(
+    'globalThis.DIRS = PAINTBALL_FIELD.DIRS;' + read('bots/arcade.js').split('/*\n * bots, arcade')[0],
+    field,
+  );
+  const person = (game, seat) => {
+    const squares = field.paintballReach(game, game.pos[seat], 2).concat([game.pos[seat]]),
+      [x, y] = game.pos[other(seat)],
+      plans = squares.flatMap(to => [...field.DIRS].map(dir => ({ to, dir }))),
+      good = plans.filter(plan =>
+        field.paintballRay(game, plan.to, plan.dir).cells.some(cell => cell[0] === x && cell[1] === y),
+      );
+    return pickOne(good.length && Math.random() < 0.85 ? good : plans);
+  };
+  const play = level => {
+    const games = 240,
+      result = { person: 0, computer: 0, tie: 0 };
+    for (let i = 0; i < games; i++) {
+      const you = i % 2 ? 'p1' : 'p2',
+        game = { status: 'active', ...field.paintballNew() };
+      while (game.status === 'active') {
+        field.me = other(you);
+        let plan = null;
+        field.store = { update: async (id, patch) => (plan = patch['a' + field.me]) };
+        field.botEngine.B.paint.pick(game, [], level).fn(game);
+        Object.assign(
+          game,
+          field.paintballResolve({ ...game, ['a' + you]: person(game, you), ['a' + field.me]: plan }),
+        );
+      }
+      result[game.winner === 'tie' ? 'tie' : game.winner === you ? 'person' : 'computer'] += 1 / games;
+    }
+    return result;
+  };
+  const easy = play('easy'),
+    medium = play('med'),
+    hard = play('hard'),
+    all = JSON.stringify({ easy, medium, hard });
+  if (process.env.SHOW) console.log(all);
+  assert.ok(easy.person > easy.computer && hard.computer > hard.person, all);
+  assert.ok(medium.person > 0.15 && medium.computer > 0.2, all);
+  assert.ok(Math.max(easy.tie, medium.tie, hard.tie) < 0.5, all);
+});
+
+test('simon: the computer never slips on the first three colors, and Easy slips sooner than Hard', async () => {
+  const field = vm.createContext({ Math, other, me: 'p2', G: {}, attempt() {}, botEngine: { B: {}, pickR: pickOne } });
+  vm.runInContext(read('bots/arcade.js').split('/*\n * bots, arcade')[0], field);
+  const slips = async (length, level) => {
+    let count = 0;
+    field.store = { update: async (id, patch) => (count += patch.slip ? 1 : 0) };
+    const game = { id: 'one', seq: Array(length).fill(1) };
+    for (let i = 0; i < 400; i++) await field.botEngine.B.simon.pick(game, [], level).fn(game);
+    return count;
+  };
+  assert.equal(await slips(3, 'easy'), 0);
+  assert.ok((await slips(8, 'easy')) > (await slips(8, 'hard')) * 1.5);
+});
