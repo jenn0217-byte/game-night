@@ -134,6 +134,19 @@
       ['star', 'Punch 1, knockdown 50, win 100'],
     ],
   };
+  /* games that are tilted on a phone: with a mouse and a keyboard nothing is tilted */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    S.tilt = [
+      ['side', 'Roll the ball with the arrow keys'],
+      ['star', 'Grab stars, then reach the flag'],
+      ['hold', 'Or drag where it should roll'],
+    ];
+    S.kart = [
+      ['side', 'Steer with ← and →'],
+      ['hold', 'Hold space in a turn, let go to boost'],
+      ['star', 'Drive through ? boxes, press ↑ to use it'],
+    ];
+  }
   /* top and bottom of the drawn person inside its picture, measured once */
   window.figureBox = im => {
     if (im._bx) return im._bx;

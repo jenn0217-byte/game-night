@@ -1,7 +1,9 @@
 /* Tilt Maze */
 arcDefine('tilt', {
   title: 'Tilt Maze',
-  blurb: 'Tilt your phone to roll the ball through the maze.',
+  blurb: matchMedia('(hover: hover) and (pointer: fine)').matches
+    ? 'Roll the ball through the maze.'
+    : 'Tilt your phone to roll the ball through the maze.',
   c1: '#C68B59',
   c2: '#7F4F24',
   icon: arcadeIcon(

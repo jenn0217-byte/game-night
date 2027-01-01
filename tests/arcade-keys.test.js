@@ -21,6 +21,8 @@ const GAMES = {
   rock: ['KeyA', s => JSON.stringify([s.held, s.down, s.press]), 150],
   dance: ['Enter', s => s.pick, 0],
   paintrush: ['KeyD', s => s.me.x > 52, 500],
+  tilt: ['ArrowRight', s => !!s.go && !!s.drag && s.drag.x > s.b.x, 300],
+  kart: ['ArrowLeft', s => !!s.G && window.KartSteering.keys < 0, 300],
 };
 for (const [key, [code, told, ms]] of Object.entries(GAMES)) {
   test(`${key}: ${code} plays`, async () => {
@@ -104,5 +106,43 @@ test('bubble: Space sends the bubble, the arrow down swaps it; simon: 1 to 4 are
   await page.keyboard.press('1');
   await until(async () => (await pattern()).length > colors.length, 'a longer pattern');
   assert.deepEqual((await pattern()).slice(0, colors.length + 1), [...colors, 0]);
+  assert.deepEqual(page.problems, []);
+});
+
+test('tanks: the arrows turn the cannon and change the power, space fires', async () => {
+  const page = await app.open();
+  await page.evaluate(() => window.BotGames.start('tanks', 'med'));
+  const aim = () =>
+    page.evaluate(() => {
+      const state = window.turnCanvasState?.();
+      return state?.g ? [Math.round(state.ang), state.pow] : null;
+    });
+  await until(async () => (await aim()) !== null, 'the field', 20000);
+  const [angle, power] = await aim();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowUp');
+  const [turned, stronger] = await aim();
+  assert.equal(Math.abs(turned - angle), 1);
+  assert.equal(stronger, power + 1);
+  await page.keyboard.press('Space');
+  await until(() => page.evaluate(() => !!window.turnCanvasState().play), 'the shot', 6000);
+  assert.deepEqual(page.problems, []);
+});
+
+test('kart on a computer: a wide race with the keys on its buttons, all gone after leaving', async () => {
+  const page = await app.open({ mouse: true, viewport: { width: 1280, height: 760 } });
+  await page.evaluate(() => window.BotGames.start('kart', 'easy'));
+  await page.locator('#view .arcplay').waitFor();
+  await page.locator('body').press('Enter');
+  await page.locator('#kwL').waitFor({ timeout: 30000 });
+  const wholeRace = () => {
+    const race = document.getElementById('arccv').getBoundingClientRect();
+    return race.width > 1000 && Math.round(race.top) === 0 && Math.round(race.bottom) === innerHeight;
+  };
+  await until(() => page.evaluate(wholeRace), 'the wide race, down to the lap line', 15000);
+  assert.equal(await page.evaluate(() => document.querySelector('#kwR .go').hidden), true, 'no wheel to start');
+  await page.locator('#gnx').click();
+  await page.getByRole('button', { name: 'Leave game' }).click();
+  await until(() => page.evaluate(() => !document.querySelector('#kwL, #kwR, #kwsty')), 'no buttons of the race left', 8000);
   assert.deepEqual(page.problems, []);
 });

@@ -176,8 +176,9 @@ const KT = (function () {
   /* combined steering value -1..1 for the kart (wheel + thumb stick) */
   T.steer = function (state, stk) {
     T.sx = T.active() ? wheel.value() : 0;
-    return Math.max(-1, Math.min(1, T.sx + stk));
+    return Math.max(-1, Math.min(1, T.sx + stk + T.keys));
   };
+  T.keys = 0; // the arrow keys on a computer
   T.held = false;
   T.dm = () => T.mode > 0 && T.active();
   T.db = () => T.held;
@@ -419,6 +420,7 @@ const KT = (function () {
     );
   }
   function panels(stage, game) {
+    const fingers = touch();
     let element = document.getElementById('kwL'),
       box = document.getElementById('kwR');
     if (!element || element.parentElement !== stage) {
@@ -426,12 +428,15 @@ const KT = (function () {
       if (box) box.remove();
       element = document.createElement('div');
       element.id = 'kwL';
-      element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>swipe down: throw back</small></button>`;
+      element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>${fingers ? 'swipe down: throw back' : '↑ key'}</small></button>`;
+      element.classList.toggle('keys', !fingers);
       box = document.createElement('div');
       box.id = 'kwR';
-      box.innerHTML = `<button class="kws go" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg>Start the wheel</button><button class="kwb brk">BRAKE</button><button class="kwb drf"><b>DRIFT</b><small>hold</small></button>`;
+      box.innerHTML = `<button class="kws go" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg>Start the wheel</button><button class="kwb brk">BRAKE${fingers ? '' : ' ↓'}</button><button class="kwb drf"><b>DRIFT</b><small>${fingers ? 'hold' : 'hold space'}</small></button>`;
       stage.appendChild(element);
       stage.appendChild(box);
+      // a click on a button leaves the keyboard with the race: space drifts, it does not press the button again
+      for (const side of [element, box]) side.addEventListener('mousedown', event => event.preventDefault());
       const bb = box.querySelector('.brk');
       bb.addEventListener('pointerdown', event => {
         event.preventDefault();
@@ -538,6 +543,17 @@ const KT = (function () {
       element = document.createElement('style');
       element.id = 'kwsty';
       document.head.appendChild(element);
+      // left in the middle of a race nothing is drawn any more: without this the next page could not scroll
+      const left = setInterval(() => {
+        if (document.getElementById('arccv') && element.isConnected) return;
+        clearInterval(left);
+        if (!element.isConnected) return;
+        T.sig = '';
+        T.mode = 0;
+        geo = null;
+        setStyle(null);
+        wheel.unlock();
+      }, 250);
     }
     const [l, r] = game.camera,
       p = (game.W - game.cw - l - r) / 2;
@@ -600,7 +616,7 @@ const KT = (function () {
   /* called by arcMount: the canvas size to use while the wheel layout is up */
   T.fit = () => (geo ? { w: geo.cw, h: geo.H } : null);
   T.tick = function () {
-    if (!touch()) return;
+    const fingers = touch();
     const run = racing();
     if (run) {
       const G = ARS.S.G;
@@ -613,6 +629,7 @@ const KT = (function () {
       const land = innerWidth > innerHeight,
         side = (wheel.grip === 'L' || wheel.grip === 'R') && wheel.live();
       if (land) mode = 1;
+      else if (!fingers) mode = 0;
       else if (side) {
         mode = 2;
         rot = wheel.grip === 'L' ? 90 : -90;
@@ -647,7 +664,7 @@ const KT = (function () {
       if (canvas) canvas.turnedBy = rot;
       if (mode && !was) {
         T.level();
-        say('Wheel on: turn to steer');
+        if (fingers) say('Wheel on: turn to steer');
       }
       attempt(() => window.remountArcade?.());
     }
@@ -661,7 +678,7 @@ const KT = (function () {
     if (box) box.setAttribute('transform', `rotate(${(ok ? T.sx : 0) * 90})`);
     element.querySelector('#kwW').classList.toggle('on', ok && Math.abs(T.sx) > 0.08);
     const go = R.querySelector('.go'),
-      need = wheel.mustAsk() && wheel.permission !== 'denied'; // an iPhone that said no is not asked twice
+      need = fingers && wheel.mustAsk() && wheel.permission !== 'denied'; // an iPhone that said no is not asked twice
     if (go.hidden !== !need) go.hidden = !need;
     const me = ARS.S.G.me,
       it = me && me.roul > 0 ? '?' : (me && me.item) || '',
@@ -670,7 +687,13 @@ const KT = (function () {
     const em = it === '?' ? '🎲' : EM[it] || '';
     const b = itemButton.querySelector('b');
     if (b.textContent !== em) b.textContent = em;
-    const tip = ok ? 'tap the wheel to straighten' : need ? '' : 'No motion: drag on the race to steer',
+    const tip = !fingers
+        ? '← → steer'
+        : ok
+          ? 'tap the wheel to straighten'
+          : need
+            ? ''
+            : 'No motion: drag on the race to steer',
       tt = element.querySelector('.kwt');
     if (tt.textContent !== tip) tt.textContent = tip;
   };
@@ -701,3 +724,4 @@ const KT = (function () {
   window.kartFitScreen = () => T.fit();
   return T;
 })();
+window.KartSteering = KT; // the keyboard steers too (app/arcade-keys.js)

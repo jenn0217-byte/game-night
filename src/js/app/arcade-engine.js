@@ -214,8 +214,17 @@ function arcMount(game) {
     stage.style.marginBottom = -pad + 'px';
   }
   const party = document.documentElement.classList.contains('arcparty'); // the whole phone, whatever the page still does
-  let width = (party ? innerWidth : host.clientWidth) || 360,
-    h = Math.max(Math.round(width * 1.4), Math.round(vh - (party ? 0 : host.getBoundingClientRect().top)));
+  if (stage) stage.style.width = stage.style.marginInline = '';
+  let width = (party ? innerWidth : host.clientWidth) || 360;
+  /* a low window (a laptop, a tablet on its side): the game gets narrower instead of losing its bottom edge */
+  const room = vh - host.getBoundingClientRect().top,
+    tallest = Math.floor(room / (ARC[ARS.key].shape || 1.4));
+  if (stage && !party && ARS.key !== 'kart' && innerHeight >= 500 && tallest < width) {
+    width = tallest;
+    stage.style.width = width + 'px';
+    stage.style.marginInline = 'auto';
+  }
+  let h = Math.max(Math.round(width * 1.4), Math.round(vh - (party ? 0 : host.getBoundingClientRect().top)));
   const dpr = Math.min(2, devicePixelRatio || 1);
   window.remountArcade = () => {
     attempt(() => {

@@ -1,5 +1,6 @@
 /* TURN CANVAS helper (a full-height canvas in the usual game header; world is 100 wide, y grows down, H from the screen) */
 const turnCanvas = { id: null, S: null, loop: 0 };
+window.turnCanvasState = () => turnCanvas.S;
 function turnCanvasHtml(game, title, cls, cap, note, av1, av2, foot) {
   const opp = other(me);
   return `${head(title)}<div class="tsc tcvsc ${cls}"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', av1, '')}<div class="tmid">${cap}<small class="tnote" id="tcvnote">${note}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', av2, '')}</div><div class="tcvhost" id="tcvhost"><canvas id="tcvcv"></canvas></div>${foot || ''}</div>`;

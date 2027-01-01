@@ -57,8 +57,9 @@ async function start() {
   const browser = await (SAFARI ? startSafari() : startChrome());
   const base = `http://127.0.0.1:${server.address().port}`;
 
-  async function phone(url, { file, ready, paint, viewport } = {}) {
-    const context = await browser.newContext({ ...PHONE, viewport: viewport || PHONE.viewport }),
+  async function phone(url, { file, ready, paint, viewport, mouse } = {}) {
+    const computer = mouse ? { hasTouch: false, isMobile: false } : {}; // no fingers, a mouse and a keyboard
+    const context = await browser.newContext({ ...PHONE, ...computer, viewport: viewport || PHONE.viewport }),
       page = await context.newPage();
     page.setDefaultTimeout(20000);
     page.problems = []; // anything the page reports as broken

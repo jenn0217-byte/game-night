@@ -2325,6 +2325,14 @@ html.dark .gcsw {
 .tsc.tksc {
   background: linear-gradient(180deg, #141a4a, #060828);
 }
+/* a tablet or a computer: the field is a framed picture, like the quick games */
+@media (min-width: 600px) and (min-height: 600px) {
+  .tksc .tcvhost {
+    margin: 4px 0 12px;
+    border-radius: 20px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+  }
+}
 .tsc.kosc {
   background: linear-gradient(180deg, #1b4f8a, #0e2f55);
 }

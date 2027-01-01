@@ -298,6 +298,7 @@ window.tiltPhysics =
     state.go ? `${Math.min(3, (state.thm || 0) + 1)}/3  ${Math.max(0, 60 - Math.floor(state.lt))}s` : '3 mazes';
   const isApple =
     /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const withMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
   function mode(state) {
     if (state.go) return state.mode;
     if (tiltNow.ev && performance.now() - tiltNow.last < 1500) return 'ready';
@@ -317,6 +318,8 @@ window.tiltPhysics =
     attempt(() => sharedAudio());
     arcPop(state, 'GO!', 50, state.H * 0.42, '#FFD60A', true);
   }
+  tilt.begin = startPlay;
+  tilt.shape = 1.6; // at least so high for its width, or the lowest row of the maze is cut off
   const isInBox = (p, r) => r && p.x >= r[0] && p.x <= r[0] + r[2] && p.y >= r[1] && p.y <= r[1] + r[3];
   /* in-game buttons are drawn on the canvas; a real click (not pointerdown) so iOS lets us ask */
   document.addEventListener('click', event => {
@@ -1388,9 +1391,17 @@ window.tiltPhysics =
       } else {
         const off = tiltNow.perm === 'denied' && isApple;
         textLine(off ? 'Tilt is turned off' : 'Drag to roll the ball', 26.4, 4.8, 1);
-        textLine(off ? 'Close the app, open it, tap Allow.' : 'It rolls toward your finger.', 31.8, 3.7);
+        textLine(
+          off
+            ? 'Close the app, open it, tap Allow.'
+            : withMouse
+              ? 'Or roll it with the arrow keys.'
+              : 'It rolls toward your finger.',
+          31.8,
+          3.7,
+        );
         state.btA = tiltButton;
-        btn(ctx, tiltButton, 'Start with finger', true);
+        btn(ctx, tiltButton, withMouse ? 'Start' : 'Start with finger', true);
       }
     }
   };

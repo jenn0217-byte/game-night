@@ -29,10 +29,15 @@ function showTrack(element) {
   top.querySelector('b').textContent = track?.n || 'Kart Dash';
 }
 function makeCard() {
-  const element = document.createElement('div');
+  const element = document.createElement('div'),
+    withMouse = matchMedia('(hover: hover) and (pointer: fine)').matches,
+    device = Math.min(innerWidth, innerHeight) >= 600 ? 'tablet' : 'phone',
+    [title, hint] = withMouse
+      ? ['Ready to race?', 'Steer with the arrow keys']
+      : [`Turn your ${device} sideways`, 'Hold it like a steering wheel'];
   element.id = 'kvturn';
   element.innerHTML = `<div class="tk"><b></b></div><img class="mp" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div class="ph"><i></i></div>
-    <h2 class="t">Turn your phone sideways</h2><p class="t">Hold it like a steering wheel</p>
+    <h2 class="t">${title}</h2><p class="t">${hint}</p>
     <h2 class="l" style="display:none">Getting the karts ready</h2><p class="s">Slow internet: still loading your kart</p>
     <div class="bar"><b></b></div><button type="button">Ready</button>`;
   attempt(() => showTrack(element));

@@ -204,6 +204,68 @@
     },
   };
 
+  /* Kart Dash: ← → steer (a short tap turns a little), space drifts, ↑ uses the item, with ↓ held it goes backwards, ↓ brakes */
+  PLAY.kart = (card, state, code) => {
+    const race = state.G,
+      direction = DIRECTIONS[code];
+    if (!race) return false;
+    if (race.fin) {
+      if (!isGo(code)) return false;
+      press(card, state, 'end', 50, state.H / 2);
+      return true;
+    }
+    if (isGo(code)) {
+      if (race.intro > 0) press(card, state, code, 50, state.H / 2);
+      else {
+        // held at the right moment of 3, 2, 1 it gives the quick start, like a thumb
+        if (race.cd > 0) card.down(state, { x: 50, y: state.H / 2, id: code });
+        KartSteering.held = true;
+        held.set(code, () => {
+          KartSteering.held = false;
+          if (state.dr) card.up(state);
+        });
+      }
+    } else if (direction === 'up' || code === 'KeyE') card.use(state, KartArt.brk === 'key' ? -1 : undefined);
+    else if (direction === 'down') {
+      KartArt.brk = 'key';
+      held.set(code, () => {
+        if (KartArt.brk === 'key') KartArt.brk = null;
+      });
+    } else if (direction) {
+      const side = STEP[direction][0];
+      held.set(code, () => {
+        if (KartSteering.keys * side > 0) KartSteering.keys = 0;
+      });
+      whileHeld(code, state, seconds => {
+        // with both pressed the newer one counts
+        const newest = [...held.keys()].filter(key => STEP[DIRECTIONS[key]]?.[0]).pop();
+        if (newest === code) KartSteering.keys = side * Math.min(1, 0.35 + seconds * 3);
+      });
+    } else return false;
+    return true;
+  };
+  /* Tilt Maze: the arrows lean the board, two at once lean it to a corner */
+  PLAY.tilt = (card, state, code) => {
+    const direction = DIRECTIONS[code];
+    if (!direction && !(isGo(code) && !state.go)) return false;
+    if (!state.go) card.begin(state, 'finger');
+    if (state.mode !== 'finger' || !direction) return true;
+    held.set(code, () => {
+      if (![...held.keys()].some(key => DIRECTIONS[key])) state.drag = null;
+    });
+    whileHeld(code, state, () => {
+      let dx = 0,
+        dy = 0;
+      for (const key of held.keys()) {
+        const step = STEP[DIRECTIONS[key]];
+        if (step) [dx, dy] = [dx + step[0], dy + step[1]];
+      }
+      const far = Math.hypot(dx, dy);
+      state.drag = far ? { x: state.b.x + (dx / far) * 20, y: state.b.y + (dy / far) * 20 } : null;
+    });
+    return true;
+  };
+
   addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -256,6 +318,7 @@
     rock: 'A, S, D, F, G',
     dance: 'arrow keys',
     paintrush: 'arrows run, space shoots',
+    // Kart Dash and Tilt Maze name their keys in their three steps (app/steps.js)
   };
   /* one line on the page before a run, only where there is a mouse */
   window.arcadeKeysLine = key =>
