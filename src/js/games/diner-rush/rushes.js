@@ -443,7 +443,7 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
     const walks = walksOf.get(state),
       guests = (walks && walks.line.get(state.L[0].id)) || { x: layout.line[0][0], y: layout.line[0][1] };
     showDrag(ctx, guests, layout.tab[T('free')], state._ts || 1, t);
-  }
+  } else if (state.kit.length) hint = 'The ticket turns green while it cooks';
   if (!hint || server.q.length) return;
   ctx.font = dnF(3.5, 900);
   const textWidth = ctx.measureText(hint).width + 7;
@@ -474,7 +474,7 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
   if (spot) {
     const b = Math.abs(Math.sin(t / 220)) * 2.4,
       x = spot[0],
-      y = spot[1] - b;
+      y = Math.max(spot[1], 11.4) - b;
     ctx.fillStyle = '#FFD21F';
     ctx.strokeStyle = '#2A2035';
     ctx.lineWidth = 0.5;

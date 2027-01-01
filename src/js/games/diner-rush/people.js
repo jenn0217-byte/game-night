@@ -625,7 +625,7 @@ const sprE = (ctx, k, ex, y, h, flip, part) => {
   );
   ctx.restore();
 };
-const FOOD = ['burger', 'pancake', 'pie', 'pizza', 'salad', 'shake'],
+const FOOD = ['burger', 'pancake', 'pie', 'cake', 'salad', 'shake'],
   OL = '#2A2035',
   GOAL = 1500;
 /* customer types, like Diner Dash: each kind waits, orders, eats and tips differently */

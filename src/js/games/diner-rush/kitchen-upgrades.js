@@ -159,7 +159,7 @@ const EQUIPMENT_ITEMS = [
       ['catch', 'Fresh catch menu', 'Tips 8% bigger', 'tip'],
     ],
     [
-      ['brick', 'Brick pizza oven', 'Food cooks 10% faster', 'cook'],
+      ['brick', 'Brick oven', 'Food cooks 10% faster', 'cook'],
       ['bread', 'Breadstick basket', 'Guests 8% more patient', 'pat'],
       ['patio', 'Garden patio', 'Guests eat 10% faster', 'eat'],
     ],
@@ -224,7 +224,7 @@ const DINER_LESSONS = [
     'Grill flip!',
     'When FLIP! shows over the grill, tap it. The food is ready much sooner. Wait too long and it burns',
   ],
-  ['hot', 'Hot pizza!', 'Serve food within 8 seconds of it reaching the counter for a HOT! bonus tip'],
+  ['hot', 'Piping hot!', 'Serve food within 8 seconds of it reaching the counter for a HOT! bonus tip'],
   ['spot', 'Spotlight!', 'Collect the check from the table in the spotlight for almost double tips'],
 ];
 attempt(() =>

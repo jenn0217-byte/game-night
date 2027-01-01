@@ -27,7 +27,7 @@ const REST = [
     cs: '#3E7BE0',
   },
   {
-    name: 'Pizza Garden',
+    name: 'Garden Bistro',
     pat: 'check',
     floor: '#F6E7C8',
     floor2: '#EEDCC0',
