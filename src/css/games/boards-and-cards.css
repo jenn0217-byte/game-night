@@ -1510,8 +1510,7 @@ html.dark .gcsw {
 /* go fish r2 */
 :is(#view, .navclone) .fsc {
   background:
-    radial-gradient(75% 40% at 50% 42%, rgba(255, 240, 150, 0.09), transparent),
-    var(--cloth),
+    radial-gradient(75% 40% at 50% 42%, rgba(255, 240, 150, 0.09), transparent), var(--cloth),
     radial-gradient(105% 72% at 50% 42%, #1d8248, #0e5a31 68%, #083a20) !important;
 }
 :is(#view, .navclone) .fsc::after {
@@ -1877,8 +1876,7 @@ html.dark .gcsw {
 .tsc.grsc {
   /* a lamp over the cards, soft cloth, darker edges */
   background:
-    radial-gradient(75% 30% at 50% 37%, rgba(255, 240, 150, 0.11), transparent),
-    var(--cloth),
+    radial-gradient(75% 30% at 50% 37%, rgba(255, 240, 150, 0.11), transparent), var(--cloth),
     radial-gradient(105% 72% at 50% 38%, #1d8248, #0e5a31 68%, #083a20);
   display: flex;
   flex-direction: column;
@@ -2341,6 +2339,12 @@ html.dark .gcsw {
 }
 .tsc.pbsc {
   background: linear-gradient(180deg, #3e5c3f, #243824);
+}
+/* room for two lines, so the field stays where it is when the words change */
+@media (orientation: portrait) {
+  .tsc.pbsc .tnote {
+    min-height: 2lh;
+  }
 }
 .tkbar {
   display: flex;

@@ -176,7 +176,9 @@ G.paint = {
           : `Round ${game.rd}${theirsIn ? '' : ' · ' + esc(nameOf(opp)) + ' is planning'}`;
     const foot = can
       ? `<div class="tkbar"><button class="btn tkgo" data-act="paint-go" ${step < 3 ? 'disabled' : ''}>Fire!</button><button class="tkw" data-act="paint-clear">Start over</button></div>`
-      : turnCanvasFoot(game, 'paint');
+      : game.status === 'active'
+        ? '<div class="tkbar" style="visibility:hidden" aria-hidden="true"><button class="btn tkgo" disabled>Fire!</button></div>' // keeps the field where it is between two rounds
+        : turnCanvasFoot(game, 'paint');
     return turnCanvasHtml(game, 'Paintball', 'pbsc', cap, note, can, game.status === 'active' && !theirsIn, foot);
   },
   after(game) {
