@@ -298,6 +298,11 @@ G.c4 = {
       off = false;
       set(colAt(event.clientX));
     });
+    // the ring of the arrow keys (app/board-keys.js) takes the disc along
+    box.addEventListener('keyring', event => {
+      rect = rig.getBoundingClientRect();
+      set(+event.target.dataset.c);
+    });
     const end = event => {
       if (event.pointerId !== pid) return;
       pid = null;

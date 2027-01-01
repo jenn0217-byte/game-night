@@ -663,6 +663,7 @@
       tvarch: 1,
       tvflick: 1,
       tvderby: 1,
+      tvbingo: 1, // the page below cheers, the winning card stands on top
     };
   let cp = null,
     cheerBestScore = 0,

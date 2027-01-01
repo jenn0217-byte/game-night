@@ -394,6 +394,7 @@ function rulesHtml(k) {
     canRes = game && game.type === k && game.status === 'active' && !NO_RESIGN_GAMES.has(k) && !practice;
   return `<div class="rules"><p class="rk">How to play ${esc(title)}</p><h2>${esc(rules[0])}</h2><ol>${rules
     .slice(1)
+    .concat(HAS_KEYS && window.BoardKeys.has(k) ? 'On a keyboard: arrow keys to choose, Enter to play' : [])
     .map(rule => `<li>${esc(rule)}</li>`)
     .join(
       '',

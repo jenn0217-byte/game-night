@@ -6171,3 +6171,29 @@ html.tv3d.land body #tvstage .dmban {
   width: 100%;
   aspect-ratio: 1;
 }
+/* Bingo, upright: after a bingo the top shows the winning card large enough to read; the winner cheers below */
+@media (orientation: portrait) {
+  html.tv3d.ph #tvstage .bgover {
+    display: grid;
+    grid-template: 1fr auto auto 1fr / 1fr auto;
+    gap: 50px 60px;
+    padding: 0 90px;
+    place-items: center;
+  }
+  html.tv3d.ph #tvstage .bgover .shoutout {
+    grid-area: 2 / 1;
+  }
+  html.tv3d.ph #tvstage .bgover h2 {
+    grid-area: 3 / 1;
+    font-size: 92px;
+    line-height: 1.15;
+    text-align: center;
+  }
+  html.tv3d.ph #tvstage .bgover .cards {
+    grid-area: 1 / 2 / -1 / 2;
+    zoom: 1.9;
+  }
+  html.tv3d.ph #tvstage .bgover :is(.cheer, .tbl, .nx, .wc > b) {
+    display: none;
+  }
+}
