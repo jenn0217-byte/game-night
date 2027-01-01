@@ -2400,6 +2400,45 @@ html:not(.land) #gm .turnbox span {
   }
 }
 
+/* a shorter phone: who kicks and the scores under the picture were too small to read */
+@media (orientation: portrait) and (max-height: 739px), (orientation: portrait) and (min-aspect-ratio: 8/15) {
+  html.focus .fktv.play .fkside {
+    gap: 14px;
+  }
+  html.focus .fkside .fkup {
+    height: 92px;
+    box-sizing: border-box;
+    padding: 0 20px 0 28px;
+    border-radius: 46px;
+    box-shadow: none;
+  }
+  html.focus .fkside .fkup span {
+    font-size: 40px;
+  }
+  html.focus .fkside .fkup b {
+    font-size: 52px;
+  }
+  html.focus .fkside .fkup em {
+    font-size: 44px;
+    min-width: 76px;
+    height: 76px;
+  }
+  html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow {
+    min-height: 168px;
+    border-radius: 34px;
+  }
+  html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow .av {
+    width: 104px !important;
+    height: 104px !important;
+  }
+  html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow .mid {
+    zoom: 1.3;
+  }
+  html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow em {
+    font-size: 76px;
+  }
+}
+
 /* start cards on the little TV picture are white and pink like on the TV, no yellow pills */
 html body .pill.y {
   background: #f2559a !important;

@@ -23,6 +23,7 @@ const ballKind = n => (n < 8 ? 'solid' : 'stripe');
 let PTX = 14,
   POOL_MARGIN_Y = 7;
 const POOL_KITCHEN = 145;
+const CLOTH_FONT = 'Fredoka,"Baloo 2",Nunito,sans-serif'; // the words beside the table
 /*
  * The 128x204 design (table + side gutters) is centered in a world sized to the real free space, so
  * the scene fills the screen edge to edge.
@@ -966,12 +967,12 @@ function poolSceneLayer(view, game, artScale) {
     }
     if (seat === me) {
       ctx.fillStyle = '#8C8C94';
-      roundedRect(ctx, x - 5, 0.8, 10, 4.4, 1.2);
+      roundedRect(ctx, x - 5, 0.2, 10, 5, 1.6);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = '900 3.1px Nunito,sans-serif';
+      ctx.font = `700 4px ${CLOTH_FONT}`;
       ctx.textAlign = 'center';
-      ctx.fillText('You', x, 4);
+      ctx.fillText('You', x, 4.1);
     }
     ctx.fillStyle = 'rgba(0,0,0,.18)';
     ctx.beginPath();
@@ -1007,14 +1008,14 @@ function poolSceneLayer(view, game, artScale) {
             .map(ball => ball.n)
         : [];
     if (grp) {
-      const t = grp === 'solid' ? 'SOLIDS' : 'STRIPES';
-      ctx.font = '900 2.4px Nunito,sans-serif';
-      const textWidth = ctx.measureText(t).width + 3;
+      const t = grp === 'solid' ? 'Solids' : 'Stripes';
+      ctx.font = `600 3.7px ${CLOTH_FONT}`;
+      const textWidth = Math.min(13.6, ctx.measureText(t).width + 2.4);
       ctx.fillStyle = 'rgba(17,17,20,.8)';
-      roundedRect(ctx, x - textWidth / 2, 22.6, textWidth, 4, 2);
+      roundedRect(ctx, x - textWidth / 2, 22.4, textWidth, 5, 2.5);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.fillText(t, x, 25.5);
+      ctx.fillText(t, x, 26.1);
     }
     for (let i = 0; i < 7; i++) {
       const y = 31 + i * 7.6;
@@ -1157,7 +1158,10 @@ function poolSceneLayer(view, game, artScale) {
     ctx.font = '800 3.6px Fredoka,"Baloo 2",Nunito,sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('Spin', poolDim.sx - 9, poolDim.sy + 1.3);
-  } else ctx.fillText('SPIN', 121, 113.2);
+  } else {
+    ctx.font = `700 4.6px ${CLOTH_FONT}`;
+    ctx.fillText('Spin', 121, 114.2);
+  }
   ctx.textAlign = 'left';
   ctx.globalAlpha = 1;
   ctx.restore();
@@ -1169,14 +1173,14 @@ function poolSceneLayer(view, game, artScale) {
   ctx.save();
   ctx.translate(-poolDim.dx / 2, 0);
   rb(7, 194);
-  ctx.fillStyle = '#9A9AA2';
+  ctx.fillStyle = '#c93a80';
   ctx.save();
   ctx.translate(7, 194);
   for (let i = 0; i < 8; i++) {
     ctx.rotate(Math.PI / 4);
     ctx.fillRect(-0.55, -3.2, 1.1, 1.4);
   }
-  circ(ctx, 0, 0, 2.3, '#9A9AA2');
+  circ(ctx, 0, 0, 2.3, '#c93a80');
   circ(ctx, 0, 0, 1, '#fff');
   ctx.restore();
   ctx.restore();
@@ -1184,7 +1188,7 @@ function poolSceneLayer(view, game, artScale) {
     ctx.save();
     ctx.translate(poolDim.dx / 2, 0);
     rb(121, 194);
-    ctx.fillStyle = '#9A9AA2';
+    ctx.fillStyle = '#c93a80';
     ctx.font = '900 6px Nunito,sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('?', 121, 196.2);
@@ -1883,7 +1887,7 @@ G.pool = {
           yy = 148 + pulse * 4;
         ctx.save();
         ctx.globalAlpha = 0.8 + 0.2 * pulse;
-        ctx.font = '900 3.5px Nunito,sans-serif';
+        ctx.font = `600 4.2px ${CLOTH_FONT}`;
         const t1 = 'Pull the cue',
           t2 = 'down to shoot',
           textWidth = Math.max(ctx.measureText(t1).width, ctx.measureText(t2 + ' ↓').width) + 6,
