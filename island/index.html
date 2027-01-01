@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="only light">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lavi Island</title>
-<link rel="stylesheet" href="island.css?v=8">
+<link rel="stylesheet" href="island.css?v=9">
 <style>
 @font-face{font-family:Lilita;src:url(LilitaOne.woff2)}@font-face{font-family:Fredoka;src:url(Fredoka.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -60,7 +60,7 @@ window.models3dRoot = window.models3dRoot || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
 // full addresses: inside the phone app Safari looks for './store.js' beside the app, not beside this page
 const part = file => import(new URL(file, document.baseURI).href);
-const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=8'); const { startIsland } = await part('game.js?v=26'); const { thumbStick } = await part('stick.js?v=1');
+const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=8'); const { startIsland } = await part('game.js?v=27'); const { thumbStick } = await part('stick.js?v=1');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };

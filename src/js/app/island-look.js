@@ -105,6 +105,11 @@ window.islandCardStyle = `
       background: #2a2d3a !important;
       box-shadow: 0 4px 0 #111318 !important;
     }
+    .ipanel .ibtn.quiet {
+      background: #fff !important;
+      color: #b02a6b !important;
+      box-shadow: inset 0 0 0 2px #f3c3da !important;
+    }
     .ipanel .ibtn:disabled {
       background: #f3d3e1 !important;
       box-shadow: none !important;
