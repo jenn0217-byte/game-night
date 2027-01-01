@@ -1358,6 +1358,70 @@ html.dark .bgsq {
   border-radius: 14px;
   padding: 12px;
 }
+/* short screens (an iPhone with Safari's bars, a laptop): drawing, letters and buttons all fit without scrolling */
+@media (max-height: 760px), (min-width: 600px) and (max-height: 900px) {
+  .dgcvw {
+    width: min(100%, 420px, max(170px, calc(100dvh - 376px)));
+  }
+  .dgbank:has(> :nth-child(13)) {
+    grid-template-columns: repeat(9, 1fr);
+    max-width: 420px;
+  }
+  .dgbank:has(> :nth-child(19)) {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .dgbank:has(> :nth-child(25)) {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .dgbody:has(.dgt:nth-child(19)) > .dgcvw {
+    width: min(100%, 420px, max(170px, calc(100dvh - 424px)));
+  }
+  .dgt {
+    aspect-ratio: auto;
+    height: 42px;
+  }
+}
+@media (max-width: 400px) and (max-height: 760px) {
+  .dgbody:has(> .dgtools) > .dgcvw {
+    width: min(100%, max(170px, calc(100dvh - 328px)));
+  }
+  .dgtools .dgrow,
+  .dgcols {
+    gap: 5px;
+  }
+  .dgtools .dgs {
+    width: 34px;
+  }
+  .dgtools .dgb {
+    padding: 10px 9px;
+  }
+  .dgtools .dgsend {
+    padding: 0 16px;
+  }
+  .dgc {
+    width: 28px;
+    height: 28px;
+  }
+}
+/* a phone held sideways: the drawing on the left, everything else beside it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dgbody:has(> .dgcvw) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    column-gap: 16px;
+  }
+  .dgbody > .dgcvw {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: start;
+    width: max(170px, calc(100dvh - 184px));
+  }
+  .dgbody:has(> .dgcvw) > :not(.dgcvw) {
+    grid-column: 2;
+  }
+}
 /* an arcade run that goes on after a refresh waits behind this */
 .arcback {
   position: absolute;

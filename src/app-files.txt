@@ -121,6 +121,7 @@ app/arcade-fade
 games/kart-dash/setup
 games/bubble-shooter/game
 games/crossword/game
+app/word-keys
 app/arcade-art
 games/stack-up/game
 games/snake/game
