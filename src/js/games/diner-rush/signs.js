@@ -136,6 +136,56 @@ window.dinerWithCommas =
       return v;
     };
   })();
+/* a tip that was just picked up: its coins hop from the table into the tip jar, and the jar gives a little jump */
+const tipsOnTheWay = new WeakMap(),
+  TIP_FLIGHT = 560;
+const tipsIntoJar = (ctx, state, layout, jarX, jarY) => {
+  const now = performance.now(),
+    total = state.tips.reduce((sum, tip) => sum + tip, 0),
+    known = tipsOnTheWay.get(state),
+    tables = state.tab.map(T => T.st);
+  if (!known) {
+    tipsOnTheWay.set(state, { total, tables, flying: [] });
+    return 0;
+  }
+  if (total > known.total)
+    tables.forEach((status, i) => {
+      if (known.tables[i] !== 'check' || status === 'check') return;
+      const [x, y] = layout.tab[i];
+      for (let k = 0; k < 5; k++)
+        known.flying.push({ x: x + (k - 2) * 2.2, y: y - 13 + (k % 2) * 1.4, at: now + k * 65, high: 9 + (k % 3) * 3 });
+    });
+  known.total = total;
+  known.tables = tables;
+  known.flying = known.flying.filter(coin => now < coin.at + TIP_FLIGHT + 180);
+  let jump = 0;
+  ctx.save();
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 0.35;
+  known.flying.forEach(coin => {
+    const part = (now - coin.at) / TIP_FLIGHT;
+    if (part < 0) return;
+    if (part > 1) {
+      jump = Math.max(jump, Math.sin(Math.min(1, ((part - 1) * TIP_FLIGHT) / 180) * Math.PI));
+      return;
+    }
+    const along = part * part * (3 - 2 * part),
+      x = coin.x + (jarX - coin.x) * along,
+      y = coin.y + (jarY - coin.y) * along - Math.sin(part * Math.PI) * coin.high,
+      turn = 0.35 + 0.65 * Math.abs(Math.cos(part * 9 + coin.high));
+    ctx.fillStyle = '#FFC928';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 1.55 * turn, 1.55, 0, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFE58A';
+    ctx.beginPath();
+    ctx.ellipse(x - 0.2 * turn, y - 0.25, 0.8 * turn, 0.85, 0, 0, 7);
+    ctx.fill();
+  });
+  ctx.restore();
+  return jump;
+};
 window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   const settings = state.cfg || {},
     lv = settings.goal != null,
@@ -144,7 +194,8 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   /* tip jar + chalkboard */
-  spr(ctx, 'dn_jar', px - 5.5, 15, 9.5);
+  const jump = STILL_PEOPLE.matches ? 0 : tipsIntoJar(ctx, state, layout, px - 5.5, 7);
+  spr(ctx, 'dn_jar', px - 5.5, 15, 9.5 + jump * 1.1);
   ctx.fillStyle = '#5A4634';
   ctx.strokeStyle = HUD_THEME.ink;
   ctx.lineWidth = 0.5;

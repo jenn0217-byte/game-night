@@ -495,7 +495,7 @@ D.rules = [
   'Most points wins. Each level is a short shift.',
   'Drag a group from the line onto a free table.',
   'A yellow card on the table means they are ready. Tap the table to take the order, then tap ORDERS.',
-  'When their food is up at PICK UP, tap it, then tap their table.',
+  'The ticket turns green while it cooks. Tap the food at PICK UP, then their table.',
   'When they finish, tap the table for the tip, tap it again to clear it, and take the plates to DISHES. Double-tap to do both in one trip.',
   'Hearts are patience. Tap the podium to cheer up the line, or bring a table some COFFEE. Out of hearts and they walk out. Three walk-outs shut the doors.',
   'Bonus: do the same job table after table, and seat people on chairs that match their clothes.',
@@ -514,7 +514,7 @@ window.dinerRushSigns = (ctx, state, width, t) => {
     ctx.fillRect(-60, 0, width + 120, 100);
   };
   const card = (words, waiting) => dinerCard(ctx, state, width, t, words, waiting);
-  if (state.phase === 'intro') card(innerWidth > innerHeight ? 'Tap to start' : 'Turn your phone sideways, then tap');
+  if (state.phase === 'intro') card(innerWidth > innerHeight ? 'Tap to start' : turnSideways() + ', then tap');
   else if (net && state.phase === 'lobby') {
     if (!store.db) {
       dim(0.74);

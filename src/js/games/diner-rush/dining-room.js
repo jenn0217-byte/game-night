@@ -728,17 +728,9 @@ const room = (ctx, state, layout, t) => {
     ctx.beginPath();
     ctx.ellipse(wx, wy - 4, 3, 1.1, 0, 0, 7);
     ctx.fill();
-    const tk = state.kit.length;
-    for (let k = 0; k < Math.min(4, tk); k++) {
-      const a = k * 1.4 + 0.5,
-        tx = wx + Math.cos(a) * 5,
-        ty = wy - 3.4 + Math.sin(a) * 1.7;
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = OL;
-      ctx.lineWidth = 0.25;
-      ctx.fillRect(tx - 1, ty, 2, 3.2);
-      ctx.strokeRect(tx - 1, ty, 2, 3.2);
-    }
+    state.kit
+      .slice(0, 4)
+      .forEach((dish, k, shown) => orderTicket(ctx, dish, wx + (k - (shown.length - 1) / 2) * 4, wy - 3));
     if (count) {
       ctx.fillStyle = '#FFD21F';
       ctx.beginPath();
@@ -779,6 +771,7 @@ const room = (ctx, state, layout, t) => {
   /* bus cart */
   {
     const [bx, by] = layout.tub;
+    platesIntoCart(ctx, state, bx, by - 14);
     ctx.strokeStyle = OL;
     ctx.lineWidth = 0.4;
     ctx.fillStyle = '#55606A';
@@ -868,6 +861,49 @@ const snackBowl = (ctx, level, x, y) => {
   ctx.quadraticCurveTo(x - 2.1, y + 1.7, x - 2.4, y - 0.3);
   ctx.fill();
   ctx.stroke();
+};
+/* how far the kitchen is with a dish, 0 to 1 */
+const dishDone = dish => dish.done ?? (dish.whole ? Math.max(0, Math.min(1, 1 - dish.t / dish.whole)) : 0);
+/* an order on the rail: the number of its table, filling up green while the dish cooks */
+const orderTicket = (ctx, dish, x, y) => {
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.roundRect(x - 1.8, y, 3.6, 4.6, 0.5);
+  ctx.fill();
+  const done = dishDone(dish) * 4.6;
+  ctx.fillStyle = '#8FE3A6';
+  ctx.fillRect(x - 1.8, y + 4.6 - done, 3.6, done);
+  ctx.strokeStyle = OL;
+  ctx.lineWidth = 0.3;
+  ctx.stroke();
+  if (dish.i == null) return;
+  ctx.font = dnF(3.1, 900);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = OL;
+  ctx.fillText(String(dish.i + 1), x, y + 2.5);
+};
+/* dirty dishes a server just brought: they drop into the cart one after the other and sink behind its rim */
+const cartOf = new WeakMap();
+const platesIntoCart = (ctx, state, x, rim) => {
+  const now = performance.now(),
+    carried = state.fl.map(server => server.dish || 0),
+    cart = cartOf.get(state) || { carried, plates: [] };
+  cartOf.set(state, cart);
+  carried.forEach((count, k) => {
+    const brought = (cart.carried[k] || 0) - count;
+    for (let n = 0; n < Math.min(4, brought); n++)
+      cart.plates.push({ at: now + n * 110, x: (n - (brought - 1) / 2) * 2.6 });
+  });
+  cart.carried = carried;
+  cart.plates = cart.plates.filter(plate => now < plate.at + 1150);
+  cart.plates.forEach(plate => {
+    const age = now - plate.at;
+    if (age < 0) return;
+    const fall = Math.min(1, age / 240),
+      sink = Math.max(0, (age - 700) / 450);
+    spr(ctx, 'dn_dirty', x + plate.x, rim + 2.2 - 9 * (1 - fall * fall) + sink * 6, 6.6);
+  });
 };
 /* the comfy bench beside the line: one more cushion with every level */
 const waitingBench = (ctx, theme, level, x, top) => {

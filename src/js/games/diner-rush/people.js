@@ -720,6 +720,8 @@ const geo = state => {
   }
   return { rot: 1, W: state.H, ox: 0, k: 1 };
 };
+/* what to turn sideways: wider than any phone is a tablet */
+const turnSideways = () => `Turn your ${Math.min(innerWidth, innerHeight) > 600 ? 'tablet' : 'phone'} sideways`;
 const toL = (state, p) => {
   const geometry = geo(state);
   return geometry.rot

@@ -410,7 +410,7 @@ D.draw = function (ctx, state, t) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
-    ctx.fillText(geometry.rot ? 'Turn your phone sideways' : 'Drag a group onto a table', width / 2, 34.9);
+    ctx.fillText(geometry.rot ? turnSideways() : 'Drag a group onto a table', width / 2, 34.9);
   }
   dinerOverlay(ctx, state, width, t);
   ctx.restore();

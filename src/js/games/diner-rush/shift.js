@@ -453,11 +453,8 @@ const waitStep = (state, layout, server, pi, dt) => {
       server.order.forEach(options => {
         const T = state.tab[options.i];
         if (T.c && T.st === 'kitchen0') {
-          state.kit.push({
-            i: options.i,
-            f: options.f,
-            t: (tyOf(T.c).k === 'biz' ? 3.2 : 4.5) * state.cfg.cook * (1 - 0.09 * (state.up.oven || 0)),
-          });
+          const t = (tyOf(T.c).k === 'biz' ? 3.2 : 4.5) * state.cfg.cook * (1 - 0.09 * (state.up.oven || 0));
+          state.kit.push({ i: options.i, f: options.f, t, whole: t });
           T.st = 'kitchen';
         }
       });
