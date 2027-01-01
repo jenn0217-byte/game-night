@@ -1307,7 +1307,7 @@
 }
 /* The board fills the height, and what belongs together stands together */
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
-  html.ingame #view > .c4scene.norow {
+  html.ingame #view > .c4scene:not(:has(> .row)) {
     padding-bottom: 0 !important;
   }
   /* Go Fish: a wide pond with every card in it */

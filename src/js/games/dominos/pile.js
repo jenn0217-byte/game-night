@@ -29,7 +29,7 @@
     const table = sv.closest('.mttable');
     element.style.left = Math.max(0, table ? table.getBoundingClientRect().left : 0) + 12 + 'px';
     // on a short phone your train runs along the bottom: a slim sign stands left of the middle, where no train goes
-    const low = !!table && innerHeight > innerWidth && table.clientWidth > table.clientHeight * 1.05;
+    const low = !!table && innerHeight > 520 && table.clientWidth > table.clientHeight * 1.05;
     element.classList.toggle('slim', low);
     if (low) {
       const hub = sv.querySelector('polygon').getBoundingClientRect();

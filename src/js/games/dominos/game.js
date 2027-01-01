@@ -765,19 +765,30 @@ G.mtrain = {
     const short = innerHeight < 700,
       /* held sideways one long row fits, as many as the width holds */
       wide = heldSideways() && Math.floor((innerWidth - 40) / 41),
+      /* a tablet or a computer: the table is wide, one long row there too */
+      roomy = innerWidth >= 700 && innerHeight > 520,
       tiers = wide
         ? Math.ceil(hand.length / wide) || 1
-        : short
-          ? hand.length > 8
-            ? 2
-            : 1
-          : hand.length > 18
-            ? 3
-            : hand.length > 8
+        : roomy
+          ? Math.ceil(hand.length / 18) || 1
+          : short
+            ? hand.length > 8
               ? 2
-              : 1,
+              : 1
+            : hand.length > 18
+              ? 3
+              : hand.length > 8
+                ? 2
+                : 1,
       per = Math.ceil(hand.length / tiers) || 1;
-    const tw = short ? 33 : Math.max(22, Math.min(innerHeight < 760 ? 36 : 44, Math.floor((Math.min(innerWidth, 560) - 44) / per) - 4)),
+    const tw = roomy
+        ? Math.min(
+            innerHeight < 700 ? 44 : innerHeight < 850 ? 50 : 62,
+            Math.floor((Math.min(innerWidth, 1000) - 44) / per) - 4,
+          )
+        : short
+          ? 33
+          : Math.max(22, Math.min(innerHeight < 760 ? 36 : 44, Math.floor((Math.min(innerWidth, 560) - 44) / per) - 4)),
       TL = tw * 2;
     const rows = Array.from({ length: tiers }, (_, r) => hand.slice(r * per, (r + 1) * per))
       .map(
