@@ -4,12 +4,14 @@
  *
  * Gravity says which way is up inside the phone, so the wheel angle is how far the phone is turned in your hands.
  * Leaning it toward or away from you does not steer. Straight ahead is level, plus the small lean you hold still
- * during the countdown. Call follow() while the countdown runs, value() every picture (-1 left to 1 right).
+ * during the countdown. Some people turn a wheel gently and some turn it far, so the angle of the sharpest turn
+ * follows the person's own turns. Call follow() while the countdown runs, value() every picture (-1 left to 1 right).
  */
 (function () {
   const DEG = 180 / Math.PI;
   const DEAD_ZONE = 2; // degrees around straight ahead that do nothing
-  const FULL_LOCK = 30; // degrees for the sharpest turn
+  const LEAST_REACH = 21; // degrees for the sharpest turn, for a person who turns the phone gently
+  const MOST_REACH = 31; // and for one who turns it far
   const MOST_LEAN = 12; // degrees of a crooked grip that count as straight ahead
   const STILL = 25; // degrees a second: slower than this is holding, faster is steering
   const QUIET = 1500; // ms without a reading before the sensor counts as gone
@@ -29,6 +31,9 @@
     orientationAt = -1e9,
     followUntil = 0,
     speed = 0,
+    reach = 26, // degrees for the sharpest turn of the person who drives now
+    peak = 0, // the farthest point of the turn that is going on
+    turns = [], // and of the last ones
     newGrip = '',
     newGripAt = 0;
 
@@ -140,12 +145,29 @@
     wheel.straight = speed < STILL && Math.abs(wheel.angle) <= MOST_LEAN ? wheel.angle : 0;
   };
 
+  /*
+   * Learns from the last turns when the wheel is back near straight, so the steering never changes in the middle of
+   * one. The farthest of them, and a little more, becomes the sharpest turn: an easy bend alone says nothing.
+   */
+  function learnReach(size) {
+    if (size > 6) peak = Math.max(peak, size);
+    else if (size < 4 && peak) {
+      if (peak < 75) turns.push(peak); // more is picking the phone up, not steering
+      peak = 0;
+      if (turns.length < 3) return;
+      if (turns.length > 6) turns.shift();
+      reach += (clamp(Math.max(...turns) * 1.2, LEAST_REACH, MOST_REACH) - reach) * 0.4;
+    }
+  }
+
   wheel.value = () => {
     if (!wheel.live()) return 0;
     let turned = wheel.angle - wheel.straight;
     if (turned > 180) turned -= 360;
     if (turned < -180) turned += 360;
-    const n = clamp((Math.abs(turned) - DEAD_ZONE) / (FULL_LOCK - DEAD_ZONE), 0, 1);
+    const size = Math.abs(turned);
+    if (performance.now() > followUntil) learnReach(size);
+    const n = clamp((size - DEAD_ZONE) / (reach - DEAD_ZONE), 0, 1);
     return Math.sign(turned) * n * (0.6 + 0.4 * n);
   };
 
