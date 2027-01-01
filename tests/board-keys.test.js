@@ -33,7 +33,7 @@ for (const [key, keys] of Object.entries(GAMES)) {
     await page.waitForTimeout(500);
     await page.evaluate(game => document.querySelector(`#modal [data-act="${game}-start"]`)?.click(), key);
     await page.locator(`#view [data-act^="${key}-"]:not(:disabled)`).first().waitFor();
-    if (key === 'memory') await page.waitForTimeout(4000); // the first look at the cards
+    await page.waitForTimeout(key === 'memory' ? 4000 : 700); // the first look at the cards, the page slides in
     const state = () =>
       page.evaluate(() => {
         const { updated, ...game } = window.BotGames.cur();
