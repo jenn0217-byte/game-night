@@ -937,6 +937,14 @@
       ['Watch the TV[!.]?', 'Watch the game!'],
       ['Look at the TV[!.]?', 'Watch the picture!'],
       ["\\bYou's\\b", 'Your'] /* rv10 */,
+      // Sled Race on a computer
+      ...(matchMedia('(hover: hover) and (pointer: fine)').matches
+        ? [
+            ['Hold left or right to steer\\.', 'Steer with \u2190 and \u2192.'],
+            ['tap your item to use it\\.', 'press space to use your item.'],
+            ['Tap: (?=throws ahead|drops behind|big boost|super speed)', 'Space: '],
+          ]
+        : []),
     ])
     .map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) {
@@ -2295,6 +2303,10 @@
             'Three laps.',
           ],
         }[KEY];
+    if (KEY === 'sled' && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      HOW[1] = 'Turn with ← and →. Keep holding to drift.';
+      HOW[2] = 'Drive through a present to get an item, then press space to use it.';
+    }
     const X = document.createElement('button');
     X.id = 't3x';
     X.type = 'button';

@@ -1000,7 +1000,7 @@
         ctx.fillStyle = '#2A2D3A';
         ctx.font = `700 16px ${FONT}`;
         ctx.fillText(
-          'Tap to skip',
+          `${matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click' : 'Tap'} to skip`,
           sideways ? viewWidth - 20 : viewWidth / 2,
           viewHeight - footHeight * (sideways ? 0.46 : 0.2),
         );

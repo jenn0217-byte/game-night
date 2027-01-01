@@ -143,6 +143,36 @@ test('kart on a computer: a wide race with the keys on its buttons, all gone aft
   assert.equal(await page.evaluate(() => document.querySelector('#kwR .go').hidden), true, 'no wheel to start');
   await page.locator('#gnx').click();
   await page.getByRole('button', { name: 'Leave game' }).click();
-  await until(() => page.evaluate(() => !document.querySelector('#kwL, #kwR, #kwsty')), 'no buttons of the race left', 8000);
+  await until(
+    () => page.evaluate(() => !document.querySelector('#kwL, #kwR, #kwsty')),
+    'no buttons of the race left',
+    8000,
+  );
+  assert.deepEqual(page.problems, []);
+});
+
+test('sled race on a computer: the arrow keys turn, space uses the item', async () => {
+  const page = await app.game('sled', { mouse: true, viewport: { width: 900, height: 560 } });
+  const start = page.locator('#t3qs');
+  await until(
+    async () => {
+      if (await start.isVisible()) await start.click().catch(() => {});
+      return page.locator('.sledpad [data-xhold]').first().isVisible();
+    },
+    'the race',
+    30000,
+  );
+  await page.evaluate(() => {
+    const send = window.L.g;
+    window.sent = [];
+    window.L.g = (...what) => {
+      window.sent.push(what[0] + (what[1] ? what[1].v : ''));
+      return send(...what);
+    };
+  });
+  await page.keyboard.down('ArrowLeft');
+  await page.keyboard.up('ArrowLeft');
+  await page.keyboard.press('Space');
+  assert.deepEqual(await page.evaluate(() => window.sent), ['steer-1', 'steer0', 'item']);
   assert.deepEqual(page.problems, []);
 });

@@ -790,7 +790,15 @@ const KX = {
       ctx.fillStyle = '#c93a80';
       rr(ctx, -110, -20, 220, 40, 20);
       ctx.fill();
-      txt(ctx, 'Tap to continue', 0, 1, 21, '#fff', 'center');
+      txt(
+        ctx,
+        `${matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click' : 'Tap'} to continue`,
+        0,
+        1,
+        21,
+        '#fff',
+        'center',
+      );
       ctx.restore();
     }
     ctx.restore();
