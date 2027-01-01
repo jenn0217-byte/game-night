@@ -5635,7 +5635,9 @@ html:root body .rbtv {
   border-radius: 50%;
   overflow: hidden;
   background: #fde7ef;
-  box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(42, 45, 58, 0.14);
+  box-shadow:
+    0 0 0 4px #fff,
+    0 6px 16px rgba(42, 45, 58, 0.14);
   text-decoration: none;
   transition: opacity 0.25s;
 }
@@ -5830,10 +5832,14 @@ html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbs
 html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup) :is(.ppl, .bwppl) > div {
   font-size: 44px !important;
 }
-html.land.ph #tvstage :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup) :is(.ppl, .bwppl):has(> :nth-child(4)) {
+html.land.ph
+  #tvstage
+  :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup)
+  :is(.ppl, .bwppl):has(> :nth-child(4)) {
   gap: 20px !important;
 }
-html.land.ph #tvstage
+html.land.ph
+  #tvstage
   :is(.arsetup, .bwsetup, .chsetup, .dtsetup, .hdsetup, .sbsetup)
   :is(.ppl, .bwppl):has(> :nth-child(4))
   .fig {
@@ -5984,7 +5990,9 @@ html.tv3d.land body #tvstage .dmban {
 }
 /* a tablet held upright: larger cards, tiles and numbers under the table, the players' faces clear of their names */
 @media (orientation: portrait) and (min-width: 700px) and (min-height: 900px) {
-  html.tv3d:not(.land):not(.big):has(#tvstage :is(.gqtv, .dmban)) body:not([data-ph='setup']):not([data-ph='over']) #gm {
+  html.tv3d:not(.land):not(.big):has(#tvstage :is(.gqtv, .dmban))
+    body:not([data-ph='setup']):not([data-ph='over'])
+    #gm {
     zoom: var(--larger);
     height: calc(var(--tvpad) / var(--larger));
   }
@@ -6007,4 +6015,9 @@ html.tv3d.land body #tvstage .dmban {
     gap: 14px !important;
     padding-inline: 12px !important;
   }
+}
+/* a player's face that is still being drawn: a quiet pink head and shoulders, never an empty circle */
+#tvstage .av > svg:is([data-c3k], [data-c3w]):not([data-c3]) {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23f7a9cb'%3E%3Ccircle cx='50' cy='42' r='19'/%3E%3Cpath d='M14 100c0-22 16-33 36-33s36 11 36 33z'/%3E%3C/g%3E%3C/svg%3E")
+    top center / 100% auto no-repeat;
 }
