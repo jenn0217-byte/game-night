@@ -55,9 +55,11 @@
       there = document.elementFromPoint(at.x, at.y);
     return !!there && (element.contains(there) || there.contains(element));
   }
+  // "Play again" waits unseen until the last move has been played
+  const isShown = element => getComputedStyle(element).visibility !== 'hidden';
   function choices(game) {
     let all = [...document.querySelectorAll(`#view :is(${PLAYED[game.type]}, ${AFTERWARDS})`)].filter(
-      element => !element.disabled && element.getBoundingClientRect().width > 0,
+      element => !element.disabled && element.getBoundingClientRect().width > 0 && isShown(element),
     );
     if (WITH_SHEETS.includes(game.type)) all = all.filter(onTop);
     // Go Fish asks for a number: one stop for all cards with it, on the card that lies on top

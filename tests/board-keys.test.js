@@ -119,3 +119,20 @@ test('a laptop with a low window: nothing needs scrolling', async () => {
     await page.context().close();
   }
 });
+test('the ring passes over a button that is not shown yet', async () => {
+  const page = await app.open({ mouse: true, viewport: { width: 1280, height: 720 } });
+  await page.evaluate(() => window.BotGames.start('mancala', 'easy'));
+  await page.locator('#view [data-act="mancala-go"]:not(:disabled)').first().waitFor();
+  const unseen = await page.evaluate(() => {
+    const again = document.createElement('button');
+    again.dataset.act = 'mancala-again';
+    again.textContent = 'Play again';
+    again.style.cssText = 'visibility:hidden;min-height:44px';
+    document.querySelector('#view .mxfoot').append(again);
+    return again.getBoundingClientRect().top;
+  });
+  for (let k = 0; k < 9; k++) await page.keyboard.press('ArrowDown');
+  const ring = await page.locator('.keyring').boundingBox();
+  assert.ok(ring.y + ring.height < unseen + 10, 'the ring stays on the board');
+  await page.context().close();
+});

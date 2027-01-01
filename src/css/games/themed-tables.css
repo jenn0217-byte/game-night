@@ -589,3 +589,61 @@ html:not(#z1) #view .grres .btn.grnext {
     font-size: 16px;
   }
 }
+/* Gin Rummy on a tablet held sideways or a computer: your hand in one row of large cards */
+@media (min-width: 900px) and (min-height: 521px) and (orientation: landscape) {
+  body.ingame .wrap:has(#view > .grsc) {
+    max-width: 1000px;
+  }
+  html:not(#z1):not(#z2) #view > .grsc .grhand {
+    --tall: clamp(130px, 22dvh, 210px);
+    zoom: 1;
+    width: 100%;
+    max-width: none;
+    height: calc(var(--tall) + 34px) !important;
+  }
+  html:not(#z1):not(#z2) #view > .grsc .grc {
+    --w: calc(var(--tall) * 0.714) !important;
+    --step: min(calc(var(--w) + 6px), calc((var(--hw) - var(--w) - 12px) / 11)) !important;
+    left: calc(50% + (var(--c) + (var(--r) - 0.5) * var(--n)) * var(--step) - var(--w) / 2) !important;
+    top: 16px !important;
+    height: var(--tall) !important;
+  }
+}
+/* between two hands the whole page with its button is in sight */
+@media (min-width: 900px) and (min-height: 521px) and (orientation: landscape) {
+  html:not(#z1):not(#z2) #view > .grsc .grtable:has(.grres) {
+    justify-content: center;
+    & > .grhand {
+      display: none;
+    }
+    & > .grres {
+      zoom: clamp(1, calc((100dvh - 246px) / 490px), 1.6);
+    }
+  }
+}
+/* a board on a wide screen: both players stand beside it, so the board gets the height */
+@media (min-width: 900px) and (min-height: 521px) and (orientation: landscape) {
+  html:not(#z1):not(#z2) #view > :is(.tsc.chalk, .tsc.mxsc, .dots-sc) {
+    & > :is(.thud, .dhud) {
+      justify-content: center;
+      min-height: 72px;
+    }
+    & > :is(.thud, .dhud) > :is(.tav, .dav) {
+      position: absolute;
+      top: clamp(90px, 24dvh, 240px);
+      zoom: 1.25;
+    }
+    & > :is(.thud, .dhud) > :is(.tav, .dav):first-child {
+      left: -102px;
+    }
+    & > :is(.thud, .dhud) > :is(.tav, .dav):last-child {
+      right: -102px;
+    }
+    & > :is(.tbw, .dstage) {
+      padding-bottom: 14px;
+    }
+    & .mxbd {
+      width: min(100cqw, 68cqh, 540px);
+    }
+  }
+}
