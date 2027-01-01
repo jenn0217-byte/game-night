@@ -1,6 +1,7 @@
 /* Snake */
 arcDefine('snake', {
   title: 'Snake',
+  endMs: 1500,
   blurb: 'Eat the fruit, don’t bite your tail.',
   c1: '#22A653',
   c2: '#14532D',

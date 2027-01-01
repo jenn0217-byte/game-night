@@ -7,6 +7,7 @@ const SALON_STEPS = [
 ];
 arcDefine('salon', {
   title: 'Pet Salon',
+  endMs: 1500,
   leadSignAt: 0.2,
   blurb: 'Scrub, dry, brush and bow. Pamper as many pets as you can.',
   c1: '#F783AC',
@@ -85,7 +86,12 @@ arcDefine('salon', {
     if (state.rub && state.rub.id === p.id) state.rub = null;
   },
   step(state, dt) {
-    if (state.t >= state.T) state.over = true;
+    if (state.t >= state.T && !state.over) {
+      state.over = true;
+      const pets = state.done === 1 ? '1 pet done' : state.done + ' pets done';
+      arcSign(state, 'Time is up!', pets, { rank: 4, ms: 2000, y: 0.2 });
+      playEffect('ding');
+    }
   },
 });
 

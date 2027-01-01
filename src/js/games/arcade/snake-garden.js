@@ -109,6 +109,11 @@ if (N) {
         }
         state.over = true;
         state.dead = performance.now();
+        const wall = n[0] < 0 || n[1] < 0 || n[0] >= state.N || n[1] >= state.rows();
+        arcSign(state, wall ? 'Into the hedge!' : 'You bit your tail!', `${state.score.toLocaleString()} points`, {
+          rank: 4,
+          ms: 2000,
+        });
         shake(state, 5);
         const center = centerOf(state, h);
         burst(

@@ -17,6 +17,7 @@ function flipperHit(ball, s, r) {
 }
 arcDefine('pinball', {
   title: 'Pinball',
+  endMs: 1500,
   leadSignAt: 0.62,
   blurb: 'Flip, finish goals, light the 4 stars for 2 balls at once.',
   c1: '#7B2CBF',
@@ -464,8 +465,10 @@ arcDefine('pinball', {
           state.mult = 1;
           state.saveUsed = 0;
           playEffect('thunk', { pitch: 0.6 });
-          if (state.balls <= 0) state.over = true;
-          else {
+          if (state.balls <= 0) {
+            state.over = true;
+            arcSign(state, 'Last ball gone!', `${state.score.toLocaleString()} points`, { rank: 4, ms: 2000, y: 0.62 });
+          } else {
             state.ballN++;
             state.wait = 1;
             say(state, 'Ball lost', state.balls + ' left', '#FFFFFF');

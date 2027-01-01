@@ -1,6 +1,7 @@
 /* Sky Hopper */
 arcDefine('hopper', {
   title: 'Sky Hopper',
+  endMs: 1500,
   leadSignAt: 0.3,
   blurb: 'Bounce up the grassy ledges. Don’t fall.',
   c1: '#7FB8FF',
@@ -238,6 +239,7 @@ arcDefine('hopper', {
     gen(state);
     if (player.y > state.top + height + 8 && !state.over && !(window.hopperBubblePop && hopperBubblePop(state, 1))) {
       state.over = true;
+      arcSign(state, 'You fell!', `${state.hi.toLocaleString()} high`, { rank: 4, ms: 2000, y: 0.4 });
       playEffect('whoosh');
     }
     if (state.over && state.hi > state.best) {

@@ -1045,8 +1045,8 @@
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 0.6;
       for (const [x, lab] of [
-        [22, 'RUN'],
-        [78, 'SHOOT'],
+        [22, 'Run'],
+        [78, 'Shoot'],
       ]) {
         ctx.beginPath();
         ctx.arc(x, H - 18, 10, 0, 7);

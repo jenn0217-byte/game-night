@@ -10,6 +10,8 @@ if (P) {
   ];
 
   const topOf = (state, i) => state.H - state.TH * (i + 1) + state.y - state.TH * 1.2;
+  const endSign = (state, word) =>
+    arcSign(state, word, state.score === 1 ? '1 tile' : `${state.score.toLocaleString()} tiles`, { rank: 4, ms: 2000 });
   P.hud = state =>
     state.score >= 150 ? '3 stars' : state.score >= 100 ? '2 stars' : state.score >= 50 ? '1 star' : 'Star at 50';
   P.tapTile = function (state, touch) {
@@ -46,6 +48,7 @@ if (P) {
       return; // nothing is lost before the first tile
     else {
       state.over = true;
+      endSign(state, 'Wrong tile!');
       state.miss = { lane, y: touch.y, t: performance.now() };
       shake(state, 4);
       fx('clank');
@@ -58,6 +61,7 @@ if (P) {
     state.y += state.sp * dt;
     if (topOf(state, state.next) > state.H) {
       state.over = true;
+      endSign(state, 'You missed one!');
       state.late = { t: performance.now(), y: state.y };
       shake(state, 4);
       fx('clank');

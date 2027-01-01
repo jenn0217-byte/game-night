@@ -149,7 +149,7 @@ G.paint = {
     const cap = turnCanvasCaption(
       game,
       can ? (step === 1 ? '1. Pick where to move' : step === 2 ? '2. Pick where to shoot' : 'Ready?') : null,
-      mineIn ? (theirsIn ? 'SPLAT!' : 'Locked in · waiting...') : null,
+      mineIn ? (theirsIn ? 'Splat!' : 'Locked in · waiting...') : null,
     );
     const last = game.last,
       res =
@@ -1061,7 +1061,7 @@ turnCanvasGames.paint = {
             if (!state.open)
               popText(
                 state,
-                'SPLAT!',
+                'Splat!',
                 Math.max(22, Math.min(78, x)),
                 Math.max(12, y - cellSize * 1.5),
                 seat === me ? '#FF3B30' : '#fff',
