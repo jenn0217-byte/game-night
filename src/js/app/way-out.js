@@ -217,9 +217,45 @@
     clearTimeout(watchTimer);
     watchTimer = setTimeout(() => element.classList.remove('go'), 700);
   }
+  const changes = () => document.body.classList.contains('ingame') !== isInGame;
+  const shows = () => !LESS_MOTION && !document.getElementById('g3d');
+  let leaving = false;
+  window.pinkPanel = {
+    /* true while a page is drawn that the panel is about to sweep over */
+    covers: () => shows() && changes(),
+    whenCovered(done) {
+      const start = performance.now();
+      const look = () => {
+        const progress = element.getAnimations()[0]?.effect.getComputedTiming().progress;
+        if (progress >= 0.39 || performance.now() - start > 900) done();
+        else requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    },
+    /* out of a game: the panel comes first, and the page changes behind it */
+    goBehind(change) {
+      if (leaving) return;
+      if (!shows() || document.hidden) {
+        change();
+        return;
+      }
+      leaving = true;
+      sweep();
+      this.whenCovered(() => {
+        leaving = false;
+        isInGame = false; // this change has had its panel
+        ui.coveredChange = true;
+        try {
+          change();
+        } finally {
+          ui.coveredChange = false;
+        }
+      });
+    },
+  };
   new MutationObserver(() => {
     const n = document.body.classList.contains('ingame');
-    if (n !== isInGame) {
+    if (changes()) {
       isInGame = n;
       if (!document.getElementById('g3d')) sweep();
     }

@@ -56,6 +56,10 @@
 #navsnap.fwd {
   z-index: 5;
 }
+/* under the pink panel (#coins-wipe) and over everything else */
+#navsnap.still {
+  z-index: 100049;
+}
 #navsnap.back {
   z-index: 7;
   box-shadow: -12px 0 30px rgba(0, 0, 0, 0.18);

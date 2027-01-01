@@ -765,3 +765,54 @@ test('the result card: dark in the dark, one crown only; a message in a game sta
   assert.equal(seen.crown, 'none');
   assert.ok(seen.top >= 0 && seen.bottom <= 62, `the message stands from ${seen.top} to ${seen.bottom}`);
 });
+
+test('into a game and back only the pink panel moves: the page changes behind it', async () => {
+  await tab('play');
+  const film = press =>
+    page.evaluate(async press => {
+      const frames = [],
+        view = document.querySelector('#view'),
+        [button] = [...document.querySelectorAll(press)].filter(b => b.offsetHeight);
+      button.click();
+      const start = performance.now();
+      while (performance.now() - start < 1200) {
+        await new Promise(requestAnimationFrame);
+        const panel = document.querySelector('#coins-wipe').getBoundingClientRect(),
+          covers = panel.width > 0 && Math.abs(panel.left) < 2,
+          old = document.querySelector('#navsnap');
+        frames.push({
+          covers,
+          moves: /zoomin|slidein|slideback/.test(view.className),
+          game: document.body.classList.contains('ingame') && !old,
+        });
+      }
+      const first = frames[0].game,
+        change = frames.findIndex(frame => frame.game !== first);
+      return {
+        moves: frames.some(frame => frame.moves),
+        behind: change > 0 && (frames[change].covers || frames[change - 1].covers),
+        inGame: frames.at(-1).game,
+      };
+    }, press);
+  await page.evaluate(async () => {
+    await firebase
+      .firestore()
+      .collection('gn')
+      .doc('testroom1234')
+      .collection('games')
+      .doc('panel-test')
+      .set({
+        type: 'c4',
+        by: 'p1',
+        turn: 'p2',
+        status: 'active',
+        board: '.'.repeat(30) + '12'.repeat(6),
+        last: 3,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+  });
+  await until(() => page.evaluate(() => !!document.querySelector('[data-act=open][data-id=panel-test]')));
+  assert.deepEqual(await film('[data-act=open][data-id=panel-test]'), { moves: false, behind: true, inGame: true });
+  assert.deepEqual(await film('[data-act=home]'), { moves: false, behind: true, inGame: false });
+});

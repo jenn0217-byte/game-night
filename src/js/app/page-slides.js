@@ -171,12 +171,31 @@
           }
         });
         if (inG) child.classList.add('nvg');
+        /* the pictures are in memory: shown with the copy, not a moment after it */
+        for (const image of child.querySelectorAll('img')) {
+          image.decoding = 'sync';
+          image.loading = 'eager';
+        }
         for (const x of VIEW_CLASSES) if (root.classList.contains(x[1])) child.classList.add(x[1]);
         /* the page colour the screen stood on (a game tints the page; Home is on the plain page) */
         const bb = getComputedStyle(document.body),
           bh = getComputedStyle(root);
-        bg = /rgba\(0, 0, 0, 0\)|transparent/.test(bb.backgroundColor) ? bh.backgroundColor : bb.backgroundColor;
-        if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) element.style.background = bg;
+        const clear = /rgba\(0, 0, 0, 0\)|transparent/;
+        if (bb.backgroundImage !== 'none') element.style.background = bb.background;
+        else {
+          bg = clear.test(bb.backgroundColor) ? bh.backgroundColor : bb.backgroundColor;
+          if (bg && !clear.test(bg)) element.style.background = bg;
+        }
+        /* the bars at the top and the bottom stand beside #view, and are gone in a game */
+        for (const bar of [...view.parentElement.children, document.querySelector('body > #gntab > .tabbar')]) {
+          const place = bar?.getBoundingClientRect();
+          if (!place?.height || bar === view || place.bottom < 0) continue;
+          const copy = bar.cloneNode(true);
+          copy.removeAttribute('id');
+          copy.classList.add('navclone');
+          copy.style.cssText += `;position:absolute;left:${place.left}px;top:${place.top}px;width:${place.width}px;margin:0;display:${getComputedStyle(bar).display} !important`;
+          element.appendChild(copy);
+        }
       }
     });
     return element;
@@ -238,7 +257,7 @@
         if (host) {
           host.classList.remove('under', 'fwd');
           clearTimeout(tabTimer);
-          if (element && element.isConnected) {
+          if (element?.isConnected && !element.classList.contains('still')) {
             host.classList.add(dir < 0 ? 'under' : 'fwd');
             tabTimer = setTimeout(() => host.classList.remove('under', 'fwd'), 470);
           }

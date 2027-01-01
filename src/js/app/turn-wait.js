@@ -288,8 +288,9 @@ function plainRender() {
   }
   ui.vpKey = viewportKey();
   renderChips();
-  const navSnapEl = ui.navDir ? snapshotPage() : null;
   if (ui.navDir) ui.enter = false;
+  if (ui.coveredChange) ui.navDir = 0;
+  const navSnapEl = ui.navDir ? snapshotPage() : null;
   const element = $('#view'),
     focused = document.activeElement,
     fid = focused && focused.id && element.contains(focused) ? focused.id : null,
@@ -402,12 +403,18 @@ function plainRender() {
     netBar();
     updateBadge();
   });
+  /* into a game and out of it the pink panel sweeps across: the old page stands still until the panel covers it */
+  const covered = navSnapEl && window.pinkPanel?.covers();
   if (navSnapEl) {
-    navSnapEl.classList.add(ui.navDir > 0 ? 'fwd' : 'back');
+    navSnapEl.classList.add(covered ? 'still' : ui.navDir > 0 ? 'fwd' : 'back');
     document.body.appendChild(navSnapEl);
-    if (ui.navDir > 0) {
-      element.classList.add('navtop');
-    }
+  }
+  if (covered) {
+    window.pinkPanel.whenCovered(() => navSnapEl.remove());
+    ui.navDir = 0;
+    ui.zoomFrom = null;
+  } else if (navSnapEl) {
+    if (ui.navDir > 0) element.classList.add('navtop');
     setTimeout(() => {
       navSnapEl.remove();
       element.classList.remove('navtop');
@@ -852,12 +859,16 @@ const TAPS = {
     }
   },
   home() {
-    route = { screen: 'home', id: null };
-    ui.g = {};
-    ui.enter = true;
-    ui.navDir = -1;
-    render();
-    scrollTo(0, ui.homeY || 0);
+    const leave = () => {
+      route = { screen: 'home', id: null };
+      ui.g = {};
+      ui.enter = true;
+      ui.navDir = -1;
+      render();
+      scrollTo(0, ui.homeY || 0);
+    };
+    if (route.screen === 'game' && window.pinkPanel) window.pinkPanel.goBehind(leave);
+    else leave();
   },
   open(element) {
     if (element.dataset.room && element.dataset.room !== window.FAMILY_ROOM) {
