@@ -275,7 +275,7 @@ const waitStep = (state, layout, server, pi, dt) => {
           : task.k === 'clip'
             ? [layout.clip[0] + 11, layout.clip[1] + 17]
             : task.k === 'tub'
-              ? [layout.tub[0] - 13, layout.tub[1] + 3]
+              ? [layout.tub[0] - 13, layout.tub[1] + 6.5]
               : task.k === 'pod'
                 ? [layout.pod[0] + 11, layout.pod[1] - 1]
                 : task.k === 'drink'
@@ -638,7 +638,6 @@ const sim = (state, dt) => {
         state.pass[j] = { i: k.i, f: k.f };
         window.dinerPassed?.(state, k);
         state.kit.splice(n, 1);
-        playEffect('beep', { vol: 0.4 });
       }
     }
   }

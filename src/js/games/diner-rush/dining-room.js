@@ -124,10 +124,17 @@ const dinerCounterX = (state, width) => {
     s2 = r - 7 * cs;
   return [s2 - 13 * cs, s2];
 };
+/* the strip under the hearts turns red and beats when a table is about to walk out */
+const heartPlate = (ctx, patience, t) => {
+  const last = patience < 2;
+  ctx.fillStyle = last ? 'rgb(255,' + Math.round(214 + 20 * Math.sin(t / 170)) + ',218)' : 'rgba(255,255,255,.92)';
+  ctx.strokeStyle = last ? '#E5322B' : 'rgba(42,32,53,.5)';
+  ctx.lineWidth = last ? 0.55 : 0.25;
+};
 /* the red mark of somebody who is about to walk out */
 const angryMark = (ctx, x, y) => {
   ctx.strokeStyle = '#E5322B';
-  ctx.lineWidth = 0.9;
+  ctx.lineWidth = 1.1;
   ctx.lineCap = 'round';
   [
     [-1.6, -1.6],
@@ -209,12 +216,10 @@ const dinerStool = (ctx, state, T, i, x, y, t) => {
   if (T.st !== 'order' && T.st !== 'dirty' && T.st !== 'eat' && T.st !== 'check' && !(T.st === 'menu' && n))
     drawNumberCard(ctx, px, my + 0.6, i + 1);
   if (mad) {
-    angryMark(ctx, x + 7, y - 24);
+    angryMark(ctx, x + 2.6, y - 21);
   }
   if (customer) {
-    ctx.fillStyle = 'rgba(255,255,255,.92)';
-    ctx.strokeStyle = 'rgba(42,32,53,.5)';
-    ctx.lineWidth = 0.25;
+    heartPlate(ctx, customer.p, t);
     ctx.beginPath();
     ctx.roundRect(x - 6.6, y - 3.2, 13.2, 3.5, 1.75);
     ctx.fill();
@@ -978,12 +983,10 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   }
   if (T.st !== 'order') drawNumberCard(ctx, x, my + 1.2, i + 1);
   if (mad) {
-    angryMark(ctx, x + 13, y - 24 - (n > 2 ? 7 : 0));
+    angryMark(ctx, n > 1 ? x + 13 : x - 8.6, y - 24 - (n > 2 ? 7 : 0));
   }
   if (customer) {
-    ctx.fillStyle = 'rgba(255,255,255,.92)';
-    ctx.strokeStyle = 'rgba(42,32,53,.5)';
-    ctx.lineWidth = 0.25;
+    heartPlate(ctx, customer.p, t);
     ctx.beginPath();
     ctx.roundRect(x - 7.4, y - 4.5, 14.8, 3.7, 1.85);
     ctx.fill();

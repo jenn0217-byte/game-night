@@ -31,7 +31,7 @@ const star5 = (ctx, x, y, r, fill, stroke, lw) => {
 /* where a queued job points, so the player sees her plan on the room itself */
 const queueSpot = (state, layout, q) =>
   q.k === 'tab'
-    ? [layout.tab[q.i][0] - 9.5, layout.tab[q.i][1] - 21]
+    ? [layout.tab[q.i][0] - (state.tab[q.i].ctr ? 9.5 : 5.4), layout.tab[q.i][1] - 20.5]
     : q.k === 'clip'
       ? [layout.clip[0] + 6, layout.clip[1] - 13]
       : q.k === 'tub'
@@ -284,6 +284,16 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
       left = Math.max(0, Math.ceil(state.T - state.t)),
       hot = left <= 15 && left > 0,
       s = hot ? 1 + 0.06 * Math.sin(t / 90) : 1;
+    /* the last ten seconds are heard as well as seen, the doors shut with a knock */
+    if (state.lastTick > left && left < 10 && !state.over) {
+      if (left) playEffect('tick', { vol: 0.4, pitch: left <= 3 ? 1.5 : 1.15, nohap: true });
+      else playEffect('thunk', { vol: 0.4, pitch: 0.8 });
+    }
+    state.lastTick = Math.min(left, state.lastTick ?? left);
+    /* the kitchen bell: one more dish stands on the counter, heard on both phones */
+    const ready = state.pass.filter(Boolean).length;
+    if (ready > state.readyBefore) playEffect('ding', { vol: 0.45, pitch: 1.6, nohap: true });
+    state.readyBefore = ready;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(s, s);

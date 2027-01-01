@@ -226,8 +226,9 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
         waits = T.st === 'baby' || (T.c.shake && !T.c.shook);
       if (tag && (waits || ag < 4)) {
         ctx.globalAlpha = waits ? 1 : Math.max(0, Math.min(1, (4 - ag) / 0.5));
-        /* below the hearts, or above them at the edge of the screen */
-        pill(ctx, tag[0], x, y + 2.4 > 95.4 ? y - 6.7 : y + 2.4, tag[1]);
+        /* below the hearts, or above the number at the edge of the screen; food and money stay in view */
+        const edge = state.exH > 6 ? 102 : 95.4;
+        pill(ctx, tag[0], x, y + 2.4 > edge ? y - (T.ctr ? 6.7 : 27 * (state._ts || 1)) : y + 2.4, tag[1]);
         ctx.globalAlpha = 1;
       }
     }
@@ -334,7 +335,7 @@ const dinerAfter = state => {
     const width = D.lay(state).W;
     dnPop(state, stars === 1 ? 'GOAL REACHED!' : stars === 2 ? '2 STARS!' : '3 STARS!', width / 2, 46, '#FFE14A', true);
     state.flash = performance.now();
-    playEffect('coin');
+    playEffect('ding', { pitch: 1 + stars * 0.14 });
   }
 };
 /* first two levels: tell a new player what to tap next */

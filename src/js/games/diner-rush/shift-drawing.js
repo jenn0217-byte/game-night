@@ -93,7 +93,9 @@ D.draw = function (ctx, state, t) {
     ctx.beginPath();
     ctx.rect(-5, 100, width + 10, ex + 1);
     ctx.clip();
-    ctx.translate(0, ex);
+    /* more floor on a tall screen: the floor mirrored at its edge, so no seam shows */
+    ctx.translate(0, 200);
+    ctx.scale(1, -1);
     room(ctx, state, Object.assign({}, layout, { pod: [-99, 0] }), t);
     ctx.restore();
     state.exH = ex;
