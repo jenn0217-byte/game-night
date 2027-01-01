@@ -317,8 +317,12 @@ function plainRender() {
     {
       const T = G[game.type],
         morph = T.morph && window.morphInto && window.morphInto.begin ? window.morphInto : null;
-      if (!morph) element.innerHTML = T.view(game);
-      else {
+      if (!morph) {
+        const page = T.view(game);
+        // news during an arcade game leaves its picture and buttons alone: a thumb may be holding one of them
+        if (!(arcadeGoesOn(game) && element.runPage === page)) element.innerHTML = page;
+        element.runPage = ARS ? page : null;
+      } else {
         const can = element.waitGame === game.id,
           pp = t => {
             layoutGame(game, t);

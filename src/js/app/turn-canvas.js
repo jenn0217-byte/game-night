@@ -22,6 +22,23 @@ function turnCanvasFoot(game, key) {
     ? `<div class="tfoot tcvfoot">${rematchButton(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`
     : '';
 }
+/*
+ * While a finger is on the picture the page waits with news: drawing it again now would put a new canvas under the
+ * finger, and the game would never hear that it let go. What waited is drawn as soon as the finger is up.
+ */
+function keepPageWhileHeld(finger) {
+  ui.penDown = true;
+  const ends = ['pointerup', 'pointercancel', 'blur'];
+  const onEnd = event => {
+    if (event.type !== 'blur' && event.pointerId !== finger) return;
+    for (const kind of ends) removeEventListener(kind, onEnd);
+    ui.penDown = false;
+    if (!ui.needRender) return;
+    ui.needRender = false;
+    render();
+  };
+  for (const kind of ends) addEventListener(kind, onEnd);
+}
 function mountTurnCanvas(game, d) {
   const element = document.getElementById('tcvcv'),
     host = document.getElementById('tcvhost'),
@@ -55,11 +72,13 @@ function mountTurnCanvas(game, d) {
     return {
       x: ((event.clientX - rect.left) / rect.width) * 100,
       y: ((event.clientY - rect.top) / rect.height) * state.H,
+      id: event.pointerId,
     };
   };
   element.addEventListener('pointerdown', event => {
     event.preventDefault();
     attempt(() => element.setPointerCapture(event.pointerId));
+    keepPageWhileHeld(event.pointerId);
     d.down?.(turnCanvas.S, pt(event));
   });
   element.addEventListener('pointermove', event => {

@@ -200,6 +200,18 @@ function arcFresh(run) {
   state.t0 = performance.now();
   return state;
 }
+/* this very game is being played and its picture is on the page */
+function arcadeGoesOn(game) {
+  return !!(
+    ARS &&
+    ARS.on &&
+    ARS.gid === game.id &&
+    ARS.S &&
+    !ARS.S.over &&
+    !ARS.hold &&
+    document.getElementById('arccv')?._arc === ARS
+  );
+}
 function arcMount(game) {
   const canvas = document.getElementById('arccv');
   if (!canvas) return;
@@ -239,8 +251,8 @@ function arcMount(game) {
       h = F.h;
     }
   }
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(h * dpr);
+  if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
+  if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
   canvas.style.width = width + 'px';
   canvas.style.height = h + 'px';
   const card = ARC[ARS.key];
@@ -265,7 +277,7 @@ function arcMount(game) {
     };
   };
   if (!canvas._arc) {
-    canvas._arc = 1;
+    canvas._arc = ARS; // the run this picture belongs to
     canvas.addEventListener('pointerdown', event => {
       event.preventDefault();
       attempt(() => canvas.setPointerCapture(event.pointerId));

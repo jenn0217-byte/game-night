@@ -426,6 +426,12 @@ const KT = (function () {
     if (!element || element.parentElement !== stage) {
       if (element) element.remove();
       if (box) box.remove();
+      // new buttons: a thumb that held an old one is not heard any more when it lets go
+      T.held = false;
+      brakePointer = null;
+      attempt(() => {
+        if (KartArt.brk === 'kw') KartArt.brk = null;
+      });
       element = document.createElement('div');
       element.id = 'kwL';
       element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>${fingers ? 'swipe down: throw back' : '↑ key'}</small></button>`;

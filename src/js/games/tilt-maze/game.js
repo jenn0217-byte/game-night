@@ -358,13 +358,13 @@ window.tiltPhysics =
     }
   });
   tilt.down = function (state, p) {
-    if (state.go && state.mode === 'finger' && !isInBox(p, state.btRe)) state.drag = p;
+    if (state.go && state.mode === 'finger' && !state.drag && !isInBox(p, state.btRe)) state.drag = p;
   };
   tilt.move = function (state, p) {
-    if (state.drag) state.drag = p;
+    if (state.drag?.id === p.id) state.drag = p; // a second finger on the picture does not pull the ball away
   };
-  tilt.up = function (state) {
-    state.drag = null;
+  tilt.up = function (state, p) {
+    if (state.drag?.id === p.id) state.drag = null;
   };
   tilt.stepBall = function (state, dt) {
     const maze = state.mz,

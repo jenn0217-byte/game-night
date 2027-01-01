@@ -1050,7 +1050,7 @@ turnCanvasGames.tanks = {
     }
     if (game.status !== 'active' || game.turn !== me || state.play) return;
     if (this.hit(point, controls.fire, 2.5)) {
-      state.drag = { k: 'fire' };
+      state.drag = { id: point.id, k: 'fire' };
       return;
     }
     for (const [k, d] of [
@@ -1059,22 +1059,22 @@ turnCanvasGames.tanks = {
     ])
       if (Math.hypot(point.x - controls[k].x, point.y - controls[k].y) < 5.4) {
         state.pow = Math.max(0, Math.min(100, Math.round(state.pow) + d));
-        state.drag = { k: 'rep', d, t: performance.now(), n: 0 };
+        state.drag = { id: point.id, k: 'rep', d, t: performance.now(), n: 0 };
         playEffect('tick', { pitch: 1.2 });
         return;
       }
     if (point.y > controls.sl.y - 7 && point.x > controls.sl.x0 - 3 && point.x < controls.sl.x1 + 3) {
-      state.drag = { k: 'pow' };
+      state.drag = { id: point.id, k: 'pow' };
       this.move(state, point);
       return;
     }
     if (point.y > Math.min(controls.sl.y - 7, controls.fire.y - 4)) return; // a tap beside a button is not an aim
-    state.drag = { k: 'aim' };
+    state.drag = { id: point.id, k: 'aim' };
     this.move(state, point);
   },
   move(state, p) {
     const drag = state.drag;
-    if (!drag) return;
+    if (!drag || drag.id !== p.id) return; // the newest finger plays, another one resting on the picture does not
     const controls = this.ui(state);
     if (drag.k === 'pow') {
       state.pow = Math.max(
@@ -1102,8 +1102,8 @@ turnCanvasGames.tanks = {
   },
   up(state, p) {
     const drag = state.drag;
+    if (!drag || drag.id !== p.id) return;
     state.drag = null;
-    if (!drag) return;
     const controls = this.ui(state);
     if (drag.k === 'fire' && this.hit(p, controls.fire, 2.5)) G.tanks.act('tanks-fire', null, state.g);
   },
