@@ -636,7 +636,7 @@ const welcomeScene = restaurant => {
   const guests = ['lady', 'teen-2', 'senior', 'biz-2', 'teen']
     .map(
       (kind, n) =>
-        `<i class="diner-scene-guest" style="left:${45 + n * 11.5}%;background-image:url(gi/diner/phone/guests-${kind}.webp?v=2);background-position:0 ${((n * 3) % 4) * 33.333}%"></i>`,
+        `<i class="diner-scene-guest" style="left:${45 + n * 11.5}%;background-image:url(gi/diner/phone/guests-${kind}.webp?v=4);background-position:0 ${((n * 3) % 4) * 33.333}%"></i>`,
     )
     .join('');
   return `<div class="diner-scene" aria-hidden="true" style="--front:${restaurant.cf || '#B51C24'};--front-stripe:${restaurant.cs || '#E0343C'};--floor:${restaurant.floor};--floor-square:${restaurant.floor2 || restaurant.floor}"><i class="diner-scene-cook"></i><i class="diner-scene-counter"></i><img src="${GameArt.dn_burger}" alt="" style="left:6%"><img src="${GameArt.dn_pancake}" alt="" style="left:28.5%">${guests}</div>`;
