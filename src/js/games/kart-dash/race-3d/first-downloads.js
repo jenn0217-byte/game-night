@@ -190,11 +190,11 @@ const otherGameOpen = () =>
   !!document.getElementById('arccv') ||
   !!window.arcadePlaying?.() ||
   !!document.querySelector('body.ingame,#tv3d,#g3d,#tn3d,#gisl,#early-game,.bothsh,#splash');
-// the rivals' faces one by one, so that the very first race has them
-function drawRivalsQuietly(left = [...RIVALS]) {
+// the rivals' faces one by one, so that the very first race has them; while somebody taps through the menus they wait
+function drawRivalsQuietly(resting, left = [...RIVALS]) {
   if (!left.length || kartReady || otherGameOpen()) return;
-  drawRival(left.shift());
-  setTimeout(() => drawRivalsQuietly(left), 900);
+  if (resting()) drawRival(left.shift());
+  setTimeout(() => drawRivalsQuietly(resting, left), 900);
 }
 // once per phone and again when the characters look different, in a quiet moment on the home screen
 function downloadWhenQuiet() {
@@ -238,7 +238,7 @@ function downloadWhenQuiet() {
       })
       .then(() => {
         Saved.set(DONE, look);
-        drawRivalsQuietly();
+        drawRivalsQuietly(() => performance.now() - lastTap > 2500 && !document.hidden);
       })
       .catch(() => {});
   }, 1000);
