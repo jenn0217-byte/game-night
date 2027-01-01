@@ -82,6 +82,44 @@ test('games on a small Android phone', { concurrency: LANES }, t =>
   }),
 );
 
+test('held sideways, the button that texts your friend is whole and clear of every face', { concurrency: LANES }, t =>
+  side(
+    ['c4', 'gin', 'mancala', 'race', 'fish'].map(key => [key, { width: 667, height: 375 }]),
+    t,
+    async (app, key, viewport) => {
+      const page = await app.open({ viewport });
+      await page.evaluate(k => window.BotGames.start(k, 'easy'), key);
+      await page.waitForTimeout(500);
+      await page.evaluate(k => document.querySelector(`#modal [data-act="${k}-start"]`)?.click(), key);
+      await page.waitForFunction(() => window.LaviNav.at().screen === 'game');
+      await page.waitForTimeout(1500);
+      const found = await page.evaluate(() => {
+        document.body.classList.remove('vbon'); // a friend's game has the button, one against the computer hides it
+        document.querySelectorAll('.gbar .nudge').forEach(old => old.remove());
+        const text = Object.assign(document.createElement('button'), { className: 'nudge', textContent: 'Text' });
+        document.querySelector('.gbar .hq').after(text);
+        const box = text.getBoundingClientRect(),
+          faces = [...document.querySelectorAll('#view :is(.chmini, .tav, .c4-side) :is(img, svg)')]
+            .map(face => face.getBoundingClientRect())
+            .filter(face => face.width > 20);
+        return {
+          whole: box.width > 30 && box.top >= 0 && box.left >= 0 && box.right <= innerWidth,
+          faces: faces.length,
+          covered: faces.filter(
+            face =>
+              Math.min(face.right, box.right) - Math.max(face.left, box.left) > 6 &&
+              Math.min(face.bottom, box.bottom) - Math.max(face.top, box.top) > 6,
+          ).length,
+        };
+      });
+      assert.equal(found.whole, true);
+      assert.equal(found.covered, 0);
+      t.diagnostic(`${key}: ${found.faces} faces`);
+      await page.context().close();
+    },
+  ),
+);
+
 test('one-phone games on folding phones, tablets and sideways', { concurrency: LANES }, t =>
   side(ONE_PHONE, t, async (app, key, viewport) => {
     const page = await openOnePhone(app, key, viewport);

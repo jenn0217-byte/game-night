@@ -395,10 +395,12 @@ function surpriseKey() {
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
       .slice(0, 8)
       .map(game => game.type);
-  let pool = CATS.flatMap(c => c[1]).filter(
-    k => G[k] && !favorites.hide.includes(k) && !recent.includes(k) && !['bb', 'pong', 'hockey'].includes(k),
+  // without the big screen nobody is surprised with a game that needs it
+  const playable = CATS.flatMap(c => c[1]).filter(k => G[k] && (window.TvLink?._T?.url || !window.needsTv?.(k)));
+  let pool = playable.filter(
+    k => !favorites.hide.includes(k) && !recent.includes(k) && !['bb', 'pong', 'hockey'].includes(k),
   );
-  if (!pool.length) pool = CATS.flatMap(c => c[1]).filter(k => G[k]);
+  if (!pool.length) pool = playable;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 document.addEventListener('input', event => {

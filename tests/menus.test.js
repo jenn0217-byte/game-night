@@ -138,6 +138,31 @@ test('a game for the big screen only says what it needs and offers games for thi
   assert.equal(await page.evaluate(() => document.querySelector('.tv-first')), null);
 });
 
+test('"Surprise me" never picks a game that needs the big screen', async () => {
+  const picks = await page.evaluate(() => {
+    const { random } = Math,
+      { click } = HTMLElement.prototype,
+      keys = [];
+    const button = Object.assign(document.createElement('button'), { hidden: true });
+    button.dataset.act = 'surprise';
+    document.querySelector('#view').append(button);
+    HTMLElement.prototype.click = function () {
+      if (this.dataset.act === 'new') keys.push(this.dataset.k);
+      else click.call(this);
+    };
+    for (let i = 0; i < 400; i++) {
+      Math.random = () => i / 400;
+      button.click();
+    }
+    Object.assign(HTMLElement.prototype, { click });
+    Math.random = random;
+    button.remove();
+    return { different: new Set(keys).size, needTv: keys.filter(key => needsTv(key)) };
+  });
+  assert.ok(picks.different > 30, `${picks.different} games`);
+  assert.deepEqual(picks.needTv, []);
+});
+
 test('held sideways, the shop shows a whole row of things to buy beside your character', async () => {
   await tab('shop');
   await page.waitForSelector('.trs-body [data-ti]');

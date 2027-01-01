@@ -74,6 +74,59 @@
     & > .bar .hq {
       right: var(--edge-r);
     }
+    /* under the "?": the text to the one whose turn it is, and the sign that they have this game open */
+    & > .bar :is(.nudge, .herepill) {
+      position: absolute;
+      top: 60px;
+      right: var(--edge-r);
+      margin: 0;
+    }
+    & > .bar:has(.nudge:not(.nudge-slot)) .herepill {
+      top: 108px;
+    }
+    /* where a face stands under the "?", they go beside it */
+    &:has(
+        > :is(
+          .c4scene,
+          .chalk,
+          .tsc:not(.grsc),
+          .rhscene,
+          .dots-sc,
+          .mmsc,
+          .smsc,
+          .gp-sl,
+          .gp-cdl,
+          .mxsc,
+          .bgsc,
+          .rpssc,
+          .kosc,
+          .pbsc,
+          .gp-clue,
+          .wsc
+        )
+      )
+      > .bar {
+      & .nudge,
+      &:not(:has(.nudge:not(.nudge-slot))) .herepill {
+        top: 10px;
+        right: calc(var(--edge-r) + 50px);
+      }
+      &:not(:has(.nudge:not(.nudge-slot))) .herepill {
+        top: 20px;
+      }
+      &:has(.nudge:not(.nudge-slot)) .herepill {
+        top: 20px;
+        right: calc(var(--edge-r) + 98px);
+        padding: 5px;
+        & b {
+          display: none;
+        }
+      }
+    }
+    /* everybody's face stands beside the board already */
+    & > .bar .pill:not(.swap) {
+      display: none;
+    }
     & > .bar h1 {
       position: absolute;
       top: 13px;

@@ -764,6 +764,13 @@ button.lpp-car i {
     inset 0 -3px 0 rgba(0, 0, 0, 0.18),
     0 0 0 1px rgba(0, 0, 0, 0.12);
   transition: transform 0.15s;
+  position: relative;
+}
+/* a thumb may land a little beside a color */
+.lpsw button::after {
+  content: '';
+  position: absolute;
+  inset: -9px -3px;
 }
 .lpsw button.on {
   box-shadow:
