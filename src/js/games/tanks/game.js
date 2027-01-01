@@ -5,7 +5,7 @@ const TANK_MAPS = ['tower', 'wall', 'twin', 'mill', 'valley'];
 const TANK_MAP_NAMES = {
   tower: 'The Tower',
   wall: 'Castle Wall',
-  twin: 'Twin Towers',
+  twin: 'Two Castles',
   mill: 'Windmill Hill',
   valley: 'The Valley',
 };
