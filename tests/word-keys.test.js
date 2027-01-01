@@ -20,7 +20,8 @@ async function doodleDuo(page, change) {
     localStorage['gn2-practice'] = JSON.stringify(saved);
   }, change);
   await page.reload();
-  await page.waitForSelector(change.phase === 'guess' ? '#view .dgt' : '#view .dgtools');
+  const shows = { pick: '.dgown', guess: '.dgt', draw: '.dgtools' }[change.phase];
+  await page.waitForSelector(`#view ${shows}`);
 }
 
 test('the crossword takes letters, arrows and Backspace', async () => {
@@ -64,11 +65,16 @@ test('Doodle Duo fits a short screen without scrolling', async () => {
     [844, 390],
   ]) {
     const page = await app.open({ viewport: { width, height } });
-    for (const phase of ['guess', 'draw']) {
-      await doodleDuo(page, { ...GUESS, phase, drawer: phase === 'draw' ? 'p1' : 'p2' });
+    for (const phase of ['pick', 'guess', 'draw']) {
+      await doodleDuo(page, {
+        ...GUESS,
+        phase,
+        drawer: phase === 'guess' ? 'p2' : 'p1',
+        ...(phase === 'pick' && { choices: ['DOOR', 'LIGHTHOUSE', 'MOVING DAY'], word: '' }),
+      });
       const over = await page.evaluate(() =>
         Math.max(
-          ...[...document.querySelectorAll('.dgcv, .dgrow, .dgsend')].map(
+          ...[...document.querySelectorAll('.dgcv, .dgrow, .dgsend, .dgown')].map(
             box => box.getBoundingClientRect().bottom - innerHeight,
           ),
         ),

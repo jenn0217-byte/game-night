@@ -308,6 +308,25 @@ html body .wgw.wd {
     radial-gradient(circle at 98% 74%, rgba(255, 255, 255, 0.5) 0 28px, transparent 29px),
     linear-gradient(180deg, #ffe3ef, #ffc9df 60%, #fbb6d3) !important;
 }
+/* a tablet: one pink room to both sides, no strip down the middle */
+@media (min-width: 620px) and (min-height: 501px) {
+  html.ingame.hv-wgwwd:not(.dark) body {
+    background:
+      radial-gradient(circle at 6% 20%, rgba(255, 255, 255, 0.6) 0 34px, transparent 35px),
+      radial-gradient(circle at 95% 34%, rgba(255, 255, 255, 0.5) 0 52px, transparent 53px),
+      radial-gradient(circle at 4% 66%, rgba(255, 255, 255, 0.45) 0 46px, transparent 47px),
+      radial-gradient(circle at 97% 74%, rgba(255, 255, 255, 0.5) 0 28px, transparent 29px),
+      linear-gradient(180deg, #ffe3ef, #ffc9df 60%, #fbb6d3) !important;
+  }
+  html.ingame.hv-wgwwd:not(.dark) body .wgw.wd {
+    background: none !important;
+  }
+  /* and the title bar above them too */
+  html.ingame:is(.hv-wgwwd, .hv-wgwhang):not(.dark):not(#z1) #view > .bar.gbar:not(.tint)::before {
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+  }
+}
 .wd .wboard {
   position: relative;
   isolation: isolate;

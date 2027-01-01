@@ -241,7 +241,8 @@ async function playing(viewport, key, start = `${key}-start`) {
   const page = await apps[0].open({ viewport });
   await page.evaluate(k => window.BotGames.start(k, 'easy'), key);
   await page.waitForTimeout(500);
-  await page.evaluate(act => document.querySelector(`#modal [data-act="${act}"]`)?.click(), start);
+  for (const act of [start].flat())
+    await page.evaluate(act => document.querySelector(`#modal [data-act="${act}"]`)?.click(), act);
   await page.waitForFunction(() => window.LaviNav.at().screen === 'game');
   await page.waitForTimeout(2200);
   return page;
@@ -451,6 +452,27 @@ test('on a tablet the table of a game reaches both sides, without a strip down t
     });
     assert.deepEqual(table, ['none', 'rgba(0, 0, 0, 0)'], key);
     assert.match(room[0], /gradient/, key);
+    await page.context().close();
+  }
+});
+
+test('on a tablet the board of Hangman and the room of Word Duel reach both sides too', async () => {
+  for (const [key, scene, start] of [
+    ['hang', '.wgw.hang', 'hang-solo'],
+    ['wordle', '.wgw.wd', ['wordle-rand', 'wordle-start']],
+  ]) {
+    const page = await playing(TABLET, key, start);
+    const [table, room, wider] = await page.evaluate(
+      scene => [
+        getComputedStyle(document.querySelector(scene)).backgroundImage,
+        getComputedStyle(document.body).backgroundImage,
+        document.scrollingElement.scrollWidth - innerWidth,
+      ],
+      scene,
+    );
+    assert.equal(table, 'none', key);
+    assert.match(room, /radial-gradient/, key);
+    assert.ok(wider <= 0, `${key}: the page cannot be pulled sideways`);
     await page.context().close();
   }
 });

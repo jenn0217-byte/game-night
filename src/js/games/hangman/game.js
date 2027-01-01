@@ -470,13 +470,25 @@ const hangSvg = (m, prev, state) => drawGallows(m, prev, state, 'hang-svg hgscen
   style.textContent =
     HANGMAN_STYLE +
     `
-      html:not(#z1):not(#z2) .wgw.hang {
-        background:
+      html {
+        --slate:
           radial-gradient(66% 7% at 30% 20%, rgba(255, 255, 255, 0.1), transparent 72%),
           radial-gradient(54% 6% at 72% 37%, rgba(255, 255, 255, 0.08), transparent 72%),
           radial-gradient(60% 7% at 26% 56%, rgba(255, 255, 255, 0.07), transparent 72%),
           repeating-linear-gradient(98deg, rgba(255, 255, 255, 0.014) 0 3px, transparent 3px 9px, rgba(0, 20, 12, 0.03) 9px 13px),
-          radial-gradient(ellipse 90% 62% at 44% 36%, #3d7665, #2f5f50 60%, #244a3c) !important;
+          radial-gradient(ellipse 90% 62% at 44% 36%, #3d7665, #2f5f50 60%, #244a3c);
+      }
+      html:not(#z1):not(#z2) .wgw.hang {
+        background: var(--slate) !important;
+      }
+      /* a tablet: the board reaches both sides */
+      @media (min-width: 620px) and (min-height: 501px) {
+        html:not(#z1):not(#z2).ingame.hv-wgwhang body {
+          background: var(--slate) fixed !important;
+        }
+        html:not(#z1):not(#z2).ingame.hv-wgwhang .wgw.hang {
+          background: none !important;
+        }
       }
       html:not(#z1):not(#z2) .hgslate {
         background: none !important;

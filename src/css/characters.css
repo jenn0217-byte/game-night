@@ -1421,6 +1421,32 @@ html.dark .bgsq {
   .dgbody:has(> .dgcvw) > :not(.dgcvw) {
     grid-column: 2;
   }
+  /* the three words side by side: the sign at the top already says to pick one */
+  .dgpick {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dgpick h3 {
+    display: none;
+  }
+  .dgpick .dgw {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 8px;
+  }
+  .dgpick .dgw b {
+    flex: none;
+    font-size: 1rem;
+    text-align: center;
+  }
+  .dgpick .dgw span {
+    margin: 0;
+  }
+  .dgpick > :is(.dgown, .link) {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
 }
 /* an arcade run that goes on after a refresh waits behind this */
 .arcback {
