@@ -1,9 +1,20 @@
-/* camera: the world is a 400x900 layer moved with one CSS transform; cars are HTML inside it */
+/* camera: the world is a layer 400 wide moved with one CSS transform; cars are HTML inside it */
 const LIFE_CAM = {};
 function lifeCamOf(game) {
   const id = game.id;
   return (
-    LIFE_CAM[id] || (LIFE_CAM[id] = { x: 200, y: 800, s: 1, tx: 200, ty: 800, ts: 1, map: false, raf: 0, last: 0 })
+    LIFE_CAM[id] ||
+    (LIFE_CAM[id] = {
+      x: 200,
+      y: LIFE_HEIGHT - 100,
+      s: 1,
+      tx: 200,
+      ty: LIFE_HEIGHT - 100,
+      ts: 1,
+      map: false,
+      raf: 0,
+      last: 0,
+    })
   );
 }
 function lifeView() {
@@ -115,7 +126,7 @@ function lifePlaceCars(game, slide) {
       [x, y, a] = lifeCarPosition(player);
     const park = player.pos != null && player.pos >= 0 && !(player.pos === 9 && player.path === 'career');
     /* two cars on one space stand behind it, so its picture shows; at the end of the road they park past it */
-    const bk = !(park && same) ? 0 : player.pos === 79 ? -34 : 34,
+    const bk = !(park && same) ? 0 : player.pos === LIFE_POS.length - 1 ? -34 : 34,
       o = park ? (same ? (p === 'p1' ? -17 : 17) : 17 * lifeParkSide(player.pos)) : same ? (p === 'p1' ? -20 : 20) : 0;
     const element = document.getElementById('lpcar-' + p);
     if (element && slide) {
@@ -173,9 +184,11 @@ const lifeDealHouses = (v, o) =>
 const lifePaidOn = j =>
   j === 'Accountant'
     ? 'Taxes due'
-    : j === 'Police Officer'
-      ? 'Parking ticket and speeding'
-      : (LIFE_SPACES.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
+    : lifeIsWizard()
+      ? LIFE_WIZARD_HAPPENS[LIFE_SPACES.findIndex(s => s.t === 'J' && s.job === j)][0]
+      : j === 'Police Officer'
+        ? 'Parking ticket and speeding'
+        : (LIFE_SPACES.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
 /* the turn is only handed over on screen once the mover's spin, drive and event card have finished on this phone */
 function lifeHold(game) {
   if (
@@ -220,6 +233,7 @@ const LIFE_WHY = {
   fired: 'You’re fired! Pick a new career',
   crisis: 'Mid-life crisis! Pick a new career',
   night: 'Night school! Pick a career',
+  second: 'A new start! Pick a career',
 };
 const lifeOfferPill = offer =>
   !offer
@@ -236,4 +250,9 @@ const lifeOfferPill = offer =>
               ? 'Where will you retire?'
               : offer.k === 'dream'
                 ? 'Go on the trip?'
-                : '';
+                : {
+                    wand: 'Pick a wand',
+                    pet: 'Pick your pet',
+                    second: 'A new career?',
+                    vacation: 'Buy a vacation home?',
+                  }[offer.k] || '';

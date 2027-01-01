@@ -264,7 +264,6 @@ const NO_SHEET_GAMES = new Set([
   'bowl',
   'archery',
   'race',
-  'life',
   'trail',
   'who',
 ]);

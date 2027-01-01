@@ -1,4 +1,9 @@
 /* The Game of Life: the screen and its buttons */
+/* the board and the length chosen last */
+function lifePicked() {
+  const saved = Saved.json('gn-life-board', {});
+  return { theme: LIFE_WIZARD_OPEN && saved.theme === 'wizard' ? 'wizard' : 'classic', long: saved.long ? 1 : 0 };
+}
 G.life = {
   title: 'The Game of Life',
   holdTurn: game => lifeHold(game),
@@ -8,9 +13,19 @@ G.life = {
   },
   blurb: 'Spin the wheel through college, careers, family, and retirement.',
   modal() {
-    return `<h2>New Game of Life</h2><p class="sub">Spin and drive through life. Pick college or a career, collect Pay Days, get married, fill your car with kids, buy a house and gather Life tiles. Red spaces are stops. Most money at retirement wins. You go first.</p>${startRow('life')}`;
+    const pick = lifePicked(),
+      board = (key, name, text) =>
+        `<button class="lfboard${pick.theme === key ? ' chosen' : ''}" data-act="life-board" data-v="${key}" aria-pressed="${pick.theme === key}">${lifeLandPicture(key)}<b>${name}</b><small>${text}</small></button>`,
+      length = (long, name, text) =>
+        `<button class="${pick.long === long ? 'chosen' : ''}" data-act="life-length" data-v="${long}" aria-pressed="${pick.long === long}"><b>${name}</b><small>${text}</small></button>`;
+    const lives = (long, name, text, picture) =>
+      `<button class="lfboard${pick.long === long ? ' chosen' : ''}" data-act="life-length" data-v="${long}" aria-pressed="${pick.long === long}">${picture}<b>${name}</b><small>${text}</small></button>`;
+    const choices = LIFE_WIZARD_OPEN
+      ? `<div class="lfboards">${board('classic', 'Classic', 'The road you know')}${board('wizard', 'Wizard school', 'Brooms, wands and pets')}</div><div class="lflength">${length(0, 'Regular', '80 spaces')}${length(1, 'Long Life', '120 spaces, grandkids')}</div>`
+      : `<div class="lfboards">${lives(0, 'Regular', '80 spaces', lifeLandPicture('classic'))}${lives(1, 'Long Life', '120 spaces, grandkids', lifeLongPicture())}</div>`;
+    return `<h2>New Game of Life</h2>${choices}<p class="sub">Spin and drive through life. Red spaces are stops. Most money at retirement wins. You go first.</p>${startRow('life')}`;
   },
-  async start() {
+  async start({ theme, long } = lifePicked()) {
     const mk = () => ({
       pos: null,
       cash: 10,
@@ -26,7 +41,8 @@ G.life = {
     await create(
       base('life', {
         pl: { p1: mk(), p2: mk() },
-        board: lifeDeal(Math.random),
+        ...(theme === 'wizard' ? { theme } : {}),
+        board: lifeDeal(Math.random, long, theme === 'wizard'),
         turn: me,
         phase: 'play',
         offer: null,
@@ -38,13 +54,18 @@ G.life = {
   },
   myMove: game => game.status === 'active' && game.turn === me,
   sub: game => {
+    lifeUse(game);
     const myPlayer = game.pl[me],
       opponent = other(me),
       lm = game.lastBy && game.lastBy[opponent];
-    if (game.status === 'active' && game.turn === me && lm) return lm.length > 46 ? lm.slice(0, 45) + '…' : lm;
-    return myPlayer.career ? `${myPlayer.career[0]} · ${lifeMoney(myPlayer.cash)}` : 'Choosing a path';
+    if (game.status === 'active' && game.turn === me && lm) {
+      const said = lifeWords(lm);
+      return said.length > 46 ? said.slice(0, 45) + '…' : said;
+    }
+    return myPlayer.career ? `${lifeWords(myPlayer.career[0])} · ${lifeMoney(myPlayer.cash)}` : 'Choosing a path';
   },
   view(game) {
+    lifeUse(game);
     const hold = lifeHold(game);
     if (hold) lifeHoldPoll(game.id);
     const act = game.status === 'active',
@@ -71,7 +92,7 @@ G.life = {
               : 'Choose your road'
           : ov.path && !game.offer
             ? `${nameHtml(opp)}’s turn`
-            : `${nameHtml(opp)} ${{ night: 'is thinking', dream: 'is thinking', retire: 'is retiring' }[(game.offer || {}).k] || 'is picking a ' + (game.offer ? game.offer.k : 'road')}`;
+            : `${nameHtml(opp)} ${{ night: 'is thinking', dream: 'is thinking', second: 'is thinking', vacation: 'is thinking', retire: 'is retiring' }[(game.offer || {}).k] || 'is picking a ' + (game.offer ? game.offer.k : 'road')}`;
     const top = `<div class="lptop">${lifePlates(game)}</div>`;
     const solo = can && ov.retired && myPlayer.path;
     const wheel = `<button class="lpwheel${canSpin ? '' : ' idle'}" ${canSpin ? 'data-act="life-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}>${lifeWheel(canSpin, ui.g.wAng)}</button>`;
@@ -91,7 +112,7 @@ G.life = {
     if (act && (ui.g.lpGarage || firstLook)) {
       const L =
         ui.g.lpDraft || (ui.g.lpDraft = !game['look_' + me] && lifeSaved() ? { ...lifeSaved() } : lifeLook(game, me));
-      const prev = { ...myPlayer, married: 1, kids: 2 };
+      const prev = { ...myPlayer, married: 1, kids: 2, ...(lifeIsWizard() ? { pet: myPlayer.pet || 'Owl' } : {}) };
       const taken = lifeLook(game, opp).car;
       if (L.car === taken) L.car = LIFE_VANS.map(x => x[1]).find(c => c !== taken);
       const sw = (k, list) =>
@@ -101,11 +122,11 @@ G.life = {
             return `<button class="${L[k] === c ? 'on' : ''}${tk ? ' taken' : ''}" style="--c:${c}" ${tk ? `disabled aria-label="${n}, ${nameHtml(opp)}’s van"` : `data-act="life-look" data-k="${k}" data-c="${c}" aria-label="${n}"`} role="radio" aria-checked="${L[k] === c}">${tk ? initialHtml(opp) : ''}</button>`;
           })
           .join('')}</div>`;
-      sheet = `<div class="gp-sheet lpsheet lpgar${innerHeight < 640 ? ' tight' : ''}"><h3>Your van</h3><div class="lpgprev" id="lp-gprev">${lifeCarSvg(me, prev, L)}</div><p class="lpgl">Van</p>${sw('car', LIFE_VANS)}<p class="lpgl">You</p>${sw('me', LIFE_PEGS)}<p class="lpgl">Your spouse</p>${sw('sp', LIFE_PEGS)}<button class="btn" data-act="life-look-done">${firstLook ? 'Let’s go' : 'Done'}</button></div>`;
+      sheet = `<div class="gp-sheet lpsheet lpgar${innerHeight < 640 ? ' tight' : ''}"><h3>${lifeIsWizard() ? 'Your broom' : 'Your van'}</h3><div class="lpgprev" id="lp-gprev">${lifeCarSvg(me, prev, L)}</div><p class="lpgl">${lifeIsWizard() ? 'Basket' : 'Van'}</p>${sw('car', LIFE_VANS)}<p class="lpgl">You</p>${sw('me', LIFE_PEGS)}${lifeIsWizard() ? '' : `<p class="lpgl">Your spouse</p>${sw('sp', LIFE_PEGS)}`}<button class="btn" data-act="life-look-done">${firstLook ? 'Let’s go' : 'Done'}</button></div>`;
     } else if (!act && ui.g.lpScore)
       sheet = `<div class="gp-sheet lpsheet"><h3>${game.winner === 'tie' ? 'It’s a tie!' : game.winner === me ? 'You won!' : nameHtml(game.winner) + ' won!'}</h3>${lifeBreak(game)}<div class="row"><button class="btn" data-act="life-again">Play again</button><button class="btn ghost" data-act="life-score-x">See the board</button></div><button class="lpclr" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
     else if (can && !myPlayer.path)
-      sheet = `<div class="gp-sheet lpsheet"><h3>Choose your road</h3>${lifeRecap(game)}<div class="lpkards2">${lifeCard('college', 0, '🎓', 'College', `<span class="lpln">Bigger salaries after you graduate</span>${money('Loan', 100, 'neg')}`, flip, 'life-path', 'college')}${lifeCard('job', 1, '💼', 'Career', `<span class="lpln">Start working and earning now</span>${money('Loan', 0)}`, flip, 'life-path', 'career')}</div></div>`;
+      sheet = `<div class="gp-sheet lpsheet"><h3>Choose your road</h3>${lifeRecap(game)}<div class="lpkards2">${lifeCard('college', 0, lifeIsWizard() ? lifeDrawing('castle') : '🎓', 'College', `<span class="lpln">Bigger salaries after you graduate</span>${money('Loan', 100, 'neg')}`, flip, 'life-path', 'college')}${lifeCard('job', 1, lifeIsWizard() ? lifeDrawing('potion') : '💼', lifeIsWizard() ? 'Magic shop' : 'Career', `<span class="lpln">Start working and earning now</span>${money('Loan', 0)}`, flip, 'life-path', 'career')}</div></div>`;
     else if (can && game.offer) sheet = lifeOfferSheet(game, flip);
     else if (canSpin && ui.g.lpShop) sheet = lifeShopSheet(game);
     if (ui.g.lpTiles && !(can && game.offer) && !(act && (ui.g.lpGarage || firstLook)))
@@ -114,9 +135,10 @@ G.life = {
     const cap = !act
       ? `<div class="gp-msg ${game.winner === me ? 'win' : game.winner === 'tie' ? '' : 'lose'}">${game.winner === me ? 'You won!' : game.winner === 'tie' ? 'It’s a tie!' : String(nameHtml(game.winner)) + ' won!'}</div>`
       : '';
-    return `${head('The Game of Life')}<div class="gp gp-life">${top}<div class="gp-mid">${world}${act ? `<div class="lp-pill${can ? ' go' : ''}" id="lp-pill">${pill}</div>` : ''}${cap}</div>${bot}<button class="gp-c l${lifeCam.map ? ' on' : ''}" data-act="life-map" aria-label="Whole board">${MAP_ICON}</button></div>${sheet}`;
+    return `${head('The Game of Life')}${lifePage(`<div class="gp gp-life" style="--land:${lifeLand().grass}">${top}<div class="gp-mid">${world}${act ? `<div class="lp-pill${can ? ' go' : ''}" id="lp-pill">${pill}</div>` : ''}${cap}</div>${bot}<button class="gp-c l${lifeCam.map ? ' on' : ''}" data-act="life-map" aria-label="Whole board">${MAP_ICON}</button></div>${sheet}`)}`;
   },
   after(game) {
+    lifeUse(game);
     const element = document.querySelector('#view .gp-life');
     if (!element) return;
     lgFitTitle();
@@ -147,11 +169,10 @@ G.life = {
     const lifeCam = lifeCamOf(game);
     {
       const w = element.querySelector('.lpw'),
-        board = (game.board || []).join(); // each game has other spaces
+        board = (game.theme || '') + (game.board || []).join(); // each game has other spaces
       if (w && !(w.querySelector('.lpworld') && window.lifeNode.dataset.board === board)) {
         if (!window.lifeNode || window.lifeNode.dataset.board !== board) {
           if (window.lifeNode) window.lifeNode.remove();
-          if (!LIFE_STATIC) LIFE_STATIC = lifeBuildBoard();
           const element = document.createElement('div');
           element.innerHTML = `<svg class="lpworld" viewBox="0 0 ${LIFE_WIDTH} ${LIFE_HEIGHT}" width="${LIFE_WIDTH}" height="${LIFE_HEIGHT}" aria-hidden="true">${lifeDrawn(game)}</svg>`;
           window.lifeNode = element.firstElementChild;
@@ -406,7 +427,19 @@ G.life = {
     }
   },
   async act(action, element, game) {
-    if (action === 'life-start' || action === 'life-again') return this.start();
+    if (action === 'life-board' || action === 'life-length') {
+      const picked = { ...lifePicked() };
+      if (action === 'life-board') picked.theme = element.dataset.v;
+      else picked.long = +element.dataset.v;
+      Saved.set('gn-life-board', JSON.stringify(picked));
+      renderModal();
+      return;
+    }
+    if (action === 'life-start') return this.start();
+    /* the same board and length as the game that has just ended */
+    if (action === 'life-again')
+      return this.start(game ? { theme: game.theme || 'classic', long: lifeCount(game) > 80 ? 1 : 0 } : undefined);
+    if (game) lifeUse(game);
     if (action === 'life-score') {
       ui.g.lpScore = true;
       render();
@@ -433,7 +466,12 @@ G.life = {
         b.setAttribute('aria-checked', on);
       });
       const box = document.getElementById('lp-gprev');
-      if (box) box.innerHTML = lifeCarSvg(me, { ...game.pl[me], married: 1, kids: 2 }, L);
+      if (box)
+        box.innerHTML = lifeCarSvg(
+          me,
+          { ...game.pl[me], married: 1, kids: 2, ...(lifeIsWizard() ? { pet: game.pl[me].pet || 'Owl' } : {}) },
+          L,
+        );
       return;
     }
     if (action === 'life-look-done') {
@@ -478,6 +516,7 @@ G.life = {
       opp = other(me);
     const plainUpdate = upd,
       lifeUpdate = (game, patch) => {
+        if (patch && patch.msg) patch.msg = lifeWords(patch.msg);
         if (patch && patch.msg) patch.lastBy = { [me]: patch.msg };
         return plainUpdate(game, replaceFields(game, patch, ['offer', 'ev', 'wg', 'mv', 'fin']));
       };
@@ -497,6 +536,21 @@ G.life = {
     };
     if (action === 'life-path') {
       me_.path = element.dataset.v;
+      const wizard = lifeIsWizard();
+      let sorted = '';
+      if (wizard) {
+        /* the hat puts the second player into another school house most of the time */
+        const free = LIFE_SCHOOL_HOUSES.map((_, k) => k).filter(k => k !== players[opp].order);
+        me_.order =
+          Math.random() < 0.25 && players[opp].order != null ? players[opp].order : free[randomInt(free.length)];
+        sorted = `: house ${LIFE_SCHOOL_HOUSES[me_.order][0]}!`;
+      }
+      const wands = () =>
+        shuffle(
+          LIFE_WANDS.map((name, k) => [name, k + 1]).filter(
+            ([, n]) => n !== players[opp].stock && n !== players[opp].wand,
+          ),
+        ).slice(0, 3);
       let sv = !game['look_' + me] && lifeSaved();
       if (sv && sv.car === lifeLook(game, opp).car)
         sv = { ...sv, car: LIFE_VANS.map(x => x[1]).find(c => c !== lifeLook(game, opp).car) };
@@ -504,14 +558,19 @@ G.life = {
       if (me_.path === 'college') {
         me_.loans += 100;
         me_.pos = -1;
-        await lifeUpdate(game, { pl: players, ...lk, msg: `${nameOf(me)} heads to college` });
+        await lifeUpdate(game, {
+          pl: players,
+          ...lk,
+          ...(wizard ? { offer: { k: 'wand', o: wands() } } : {}),
+          msg: `${nameOf(me)} heads to college${sorted}`,
+        });
       } else {
         me_.pos = 9;
         await lifeUpdate(game, {
           pl: players,
           ...lk,
-          offer: { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'start' },
-          msg: `${nameOf(me)} starts a career`,
+          offer: wizard ? { k: 'wand', o: wands() } : { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'start' },
+          msg: wizard ? `${nameOf(me)} starts in a magic shop${sorted}` : `${nameOf(me)} starts a career`,
         });
       }
       return;
@@ -534,7 +593,7 @@ G.life = {
     }
     if (action === 'life-stock') {
       const n = ui.g.lpStockPick;
-      if (!n || me_.stock || players[opp].stock === n || game.offer) return;
+      if (!n || me_.stock || players[opp].stock === n || players[opp].wand === n || game.offer) return;
       me_.stock = n;
       me_.cash -= 50;
       lifeFix(me_);
@@ -590,8 +649,8 @@ G.life = {
         }
         me_.career = [offer.job, offer.o[i]];
         msg = `${nameOf(me)} became ${withArticle(offer.job)} (${lifeMoney(offer.o[i])} salary)`;
-        if (offer.why === 'start' || offer.why === 'grad')
-          await lifeUpdate(game, { pl: players, offer: null, again: offer.why === 'grad' ? 1 : 0, msg });
+        if (['start', 'grad', 'second'].includes(offer.why))
+          await lifeUpdate(game, { pl: players, offer: null, again: offer.why === 'start' ? 0 : 1, msg });
         else await lifeUpdate(game, pass({ pl: players, offer: null, again: 0, msg }));
         return;
       }
@@ -608,6 +667,55 @@ G.life = {
           lifeFix(me_);
           msg = `${nameOf(me)} bought a ${h[0]}`;
         } else msg = `${nameOf(me)} keeps renting`;
+        await lifeUpdate(game, { pl: players, offer: null, again: 1, msg });
+        return;
+      }
+      if (offer.k === 'wand') {
+        const [name, n] = offer.o[i];
+        me_.wand = n;
+        await lifeUpdate(game, {
+          pl: players,
+          offer: me_.path === 'college' ? null : { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'start' },
+          msg: `${nameOf(me)} has ${withArticle(name)} wand: lucky number ${n}`,
+        });
+        return;
+      }
+      if (offer.k === 'pet') {
+        me_.pet = offer.o[i];
+        await lifeUpdate(game, {
+          pl: players,
+          offer: null,
+          again: 1,
+          msg: `${nameOf(me)} found a pet: ${withArticle(offer.o[i].toLowerCase())}`,
+        });
+        return;
+      }
+      if (offer.k === 'second') {
+        if (i === 0)
+          await lifeUpdate(game, {
+            pl: players,
+            offer: { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'second' },
+            msg: `${nameOf(me)} looks for a new career`,
+          });
+        else {
+          me_.career = [me_.career[0], me_.career[1] + offer.raise];
+          await lifeUpdate(game, {
+            pl: players,
+            offer: null,
+            again: 1,
+            msg: `${nameOf(me)} stays ${withArticle(me_.career[0])}: +${lifeMoney(offer.raise)} a year`,
+          });
+        }
+        return;
+      }
+      if (offer.k === 'vacation') {
+        if (i >= 0) {
+          const [name, price] = offer.o[i];
+          me_.cash -= price;
+          me_.vacation = { n: name, buy: price, sale: Math.round(price * (1.2 + Math.random() * 0.5)) };
+          lifeFix(me_);
+          msg = `${nameOf(me)} bought ${withArticle(name)} for vacations`;
+        } else msg = `${nameOf(me)} needs no vacation home`;
         await lifeUpdate(game, { pl: players, offer: null, again: 1, msg });
         return;
       }
@@ -671,7 +779,7 @@ G.life = {
       const sx = [];
       /* lucky numbers pay on every spin; a 10 is speeding, paid to the Police Officer */
       P.forEach(q => {
-        if (players[q].stock === n) {
+        if (players[q].stock === n || players[q].wand === n) {
           players[q].cash += 10;
           sx.push({ c: 'pay', t: `Lucky ${n}! ${q === me ? 'You get' : nameOf(q) + ' gets'} $10,000` });
         }
@@ -691,8 +799,8 @@ G.life = {
           if (k < n - 1) msgs.push(`Pay Day +${lifeMoney(me_.career[1])}${r ? `, repaid ${lifeMoney(r)} loan` : ''}`);
           else if (r) msgs.push(`repaid ${lifeMoney(r)} loan`);
         }
-        if ('GMHR'.includes(square.t) && !(square.t === 'G' && me_.path !== 'college')) break;
-        if (pos >= 79) break;
+        if (lifeIsStop(square) && !(square.t === 'G' && me_.path !== 'college')) break;
+        if (pos >= lifeCount(game) - 1) break;
       }
       me_.pos = pos;
       const square = { ...lifeSpace(game, pos), txt: lifeHappening(game, me, pos) };
@@ -738,7 +846,8 @@ G.life = {
         players[opp].cash -= gift;
         me_.cash += gift + 10;
         tile();
-        again = 1;
+        if (lifeIsWizard()) offer = { k: 'pet', o: Object.keys(LIFE_PETS) };
+        else again = 1;
         msg += `Got married! Wedding gifts +${lifeMoney(gift + 10)}`;
         wg = { by: opp, amt: gift };
       } else if (square.t === 'H') {
@@ -787,7 +896,11 @@ G.life = {
           me_.cash += square.amt;
           event = { big: '+' + lifeMoney(square.amt), note: 'The stock went up' };
         } else {
-          me_.stock = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => x !== players[opp].stock))[0];
+          me_.stock = shuffle(
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(
+              x => x !== players[opp].stock && P.every(q => players[q].wand !== x),
+            ),
+          )[0];
           event = { big: 'Free stock', note: `Lucky number ${me_.stock}: $10,000 each time it is spun` };
         }
         msg += `${square.txt} ${event.big}`;
@@ -805,6 +918,41 @@ G.life = {
         offer = { k: 'dream', amt: square.amt, txt: square.txt, i: pos };
         event = { big: 'Your choice', note: `${lifeMoney(square.amt)} for a Life tile` };
         msg += `${square.txt}?`;
+      } else if (square.t === 'E') {
+        me_.grandkids = (me_.grandkids || 0) + (square.amt || 1);
+        tile();
+        msg += `${square.txt} +1 Life tile`;
+      } else if (square.t === 'Q') {
+        const sum = (me_.grandkids || 0) * square.amt;
+        me_.cash += sum;
+        event = sum
+          ? { big: (sum > 0 ? '+' : '') + lifeMoney(sum), note: `${lifeMoney(Math.abs(square.amt))} for each grandkid` }
+          : { big: '$0', note: 'No grandkids yet' };
+        msg += `${square.txt}: ${event.big}`;
+      } else if (square.t === 'U') {
+        const both = players[opp].order === me_.order,
+          house = LIFE_SCHOOL_HOUSES[me_.order][0];
+        me_.cash += square.amt;
+        if (both) players[opp].cash += square.amt;
+        event = {
+          big: '+' + lifeMoney(square.amt),
+          note: both ? `Both of you are in house ${house}: you both get it` : `House ${house} wins`,
+        };
+        msg += `${square.txt}: ${event.big}`;
+      } else if (square.t === 'X') {
+        offer = me_.career
+          ? { k: 'second', raise: LIFE_RAISE }
+          : { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'second' };
+        msg += 'Time for a new start';
+      } else if (square.t === 'V') {
+        const taken = players[opp].vacation && players[opp].vacation.n;
+        offer = {
+          k: 'vacation',
+          o: shuffle(LIFE_VACATION.filter(home => home[0] !== taken))
+            .slice(0, 2)
+            .sort((a, b) => a[1] - b[1]),
+        };
+        msg += 'Time for a vacation home';
       } else if (square.t === 'F' || square.t === 'K') {
         offer = { k: 'career', o: lifeDealJobs(me_, players[opp]), why: square.t === 'F' ? 'fired' : 'crisis' };
         msg += square.t === 'F' ? 'Fired! Time for a new career' : 'Mid-life crisis! Time for a new career';

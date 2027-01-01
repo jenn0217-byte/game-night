@@ -240,6 +240,9 @@ games/sorry/game
 games/dominos/game
 games/life/cards
 games/life/events
+games/life/long-life
+games/life/wizard-school
+games/life/lands
 games/life/board
 games/life/cars-and-spinner
 games/life/camera

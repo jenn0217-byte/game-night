@@ -158,7 +158,7 @@ window.lgCount = function (rows, then) {
     if (!els.length || rows.every(row => row[1] === row[2])) return then();
     const T = 1500,
       startTime = performance.now(),
-      f = n => (n < 0 ? '−$' : '$') + (Math.abs(Math.round(n)) * 1000).toLocaleString('en-US');
+      f = n => window.lifeMoney(Math.round(n));
     let lt = 0;
     els.forEach(r => {
       r.e.classList.add('lgcount');

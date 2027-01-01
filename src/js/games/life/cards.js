@@ -10,6 +10,7 @@
  * house stop, R retire,
  *    J pay whoever has that job (txt|career|amt), D taxes due (to the Accountant), A damage insurance
  *    covers (txt|car/home|amt),
+ *    X second career, V vacation home, E grandkid, Q money for each grandkid, U house cup,
  *    F you're fired, K mid-life crisis, N night school (optional)
  */
 /* more spaces than fit on the road: each game deals some of them onto its board; the number is the stretch of road */
@@ -59,6 +60,17 @@ const LIFE_MORE = [
   [5, 'O|Trip to Antarctica|100'],
   [5, 'C|Old friends visit|20'],
 ];
+const lifeParse = x => {
+  const parts = x.split('|'),
+    t = parts[0][0];
+  if (t === 'J') return { t, txt: parts[1], job: parts[2], amt: +parts[3] };
+  if (t === 'A') return { t, txt: parts[1], ins: parts[2], amt: +parts[3] };
+  return {
+    t,
+    amt: t === '$' ? +parts[0].slice(1) : +parts[2] || 0,
+    txt: parts[1] || (t === 'P' ? 'Pay Day' : t === 'D' ? 'Taxes due' : ''),
+  };
+};
 const LIFE_SPACES = [
   '$-5|Buy textbooks',
   'L|Make the dean’s list',
@@ -141,17 +153,7 @@ const LIFE_SPACES = [
   'L|Retirement party',
   'R|Retire!',
   ...LIFE_MORE.map(x => x[1]),
-].map(x => {
-  const parts = x.split('|'),
-    t = parts[0][0];
-  if (t === 'J') return { t, txt: parts[1], job: parts[2], amt: +parts[3] };
-  if (t === 'A') return { t, txt: parts[1], ins: parts[2], amt: +parts[3] };
-  return {
-    t,
-    amt: t === '$' ? +parts[0].slice(1) : +parts[2] || 0,
-    txt: parts[1] || (t === 'P' ? 'Pay Day' : t === 'D' ? 'Taxes due' : ''),
-  };
-});
+].map(lifeParse);
 const LIFE_COLLEGE = [
   ['Doctor', 100],
   ['Lawyer', 90],
@@ -199,7 +201,7 @@ const lifeDegree = v => v.path === 'college';
 const lifeTax = v => (v.career ? Math.max(5, Math.round((v.career[1] * 0.2) / 5) * 5) : 0);
 const lifeHomeIns = h => (h ? Math.max(10, Math.round((h.buy * 0.15) / 5) * 5) : 0);
 /* a Doctor, an Engineer */
-const withArticle = word => (/^[AEIOU]/.test(word) ? 'an ' : 'a ') + word;
+const withArticle = word => (/^[AEIOU]/i.test(word) ? 'an ' : 'a ') + word;
 const LIFE_HOUSES = [
   ['Mobile Home', 40],
   ['Starter Home', 60],
@@ -287,11 +289,16 @@ const lifeTileNames = (game, seat) => {
   });
 };
 const lifeNet = pl =>
-  pl.cash + (pl.house ? pl.house.sale : 0) + (pl.tiles || []).reduce((a, b) => a + b, 0) - Math.round(pl.loans * 1.25);
+  pl.cash +
+  (pl.house ? pl.house.sale : 0) +
+  (pl.vacation ? pl.vacation.sale : 0) +
+  (pl.tiles || []).reduce((a, b) => a + b, 0) -
+  Math.round(pl.loans * 1.25);
 setTimeout(() => {
   const W = game => (game.winner === 'p1' || game.winner === 'p2' ? game.winner : me || 'p1'),
     lb = p => (p === me ? 'You' : nameOf(p));
   G.life.resLine = game => {
+    lifeUse(game);
     const w = W(game),
       opponent = other(w),
       a = lifeNet(game.pl[w]),

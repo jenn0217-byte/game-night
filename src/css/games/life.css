@@ -10,14 +10,13 @@
     0 0 0 3px #fff,
     0 0 0 5px rgba(0, 0, 0, 0.25),
     inset 0 2px 10px rgba(0, 0, 0, 0.25);
-  background: #7cc657;
+  background: var(--land, #7cc657);
 }
 .lpw {
   position: absolute;
   left: 0;
   top: 0;
   width: 400px;
-  height: 900px;
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -26,7 +25,6 @@
   left: 0;
   top: 0;
   width: 400px;
-  height: 900px;
   display: block;
 }
 .lpcar {
@@ -1283,4 +1281,113 @@ button.lpp-t {
 }
 .lpev.special:not(.loss) .lpev-c em {
   color: var(--space);
+}
+
+/* a new game: the board and the length of life */
+.lfboards {
+  display: flex;
+  gap: 10px;
+}
+.lfboard {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 6px 10px;
+  border: 4px solid transparent;
+  border-radius: 20px;
+  background: #fff;
+  color: #2a2d3a;
+  font: inherit;
+  text-align: center;
+}
+.lfboard.chosen {
+  border-color: #f2559a;
+}
+.lfboard .lfland {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+.lfboard b {
+  display: block;
+  margin-top: 6px;
+  font: 400 19px var(--display);
+}
+.lfboard small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #55607a;
+}
+.lflength {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 18px;
+  background: rgba(67, 32, 138, 0.14);
+}
+.lflength button {
+  flex: 1;
+  min-height: 50px;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #2a2d3a;
+  font: inherit;
+}
+.lflength button.chosen {
+  background: #f2559a;
+  color: #fff;
+}
+.lflength b {
+  display: block;
+  font: 400 18px var(--display);
+}
+.lflength small {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lpkard.wand {
+  --cc: #7b3fe4;
+  --ct: #ece3fd;
+}
+.lpkard.pet {
+  --cc: #1fa08f;
+  --ct: #dcf5f0;
+}
+.lpkard.vacation {
+  --cc: #0e9aa7;
+  --ct: #d9f2f5;
+}
+.lpkard .lpart .lifepic {
+  width: 52px;
+  height: 52px;
+}
+.lpp-t small .lifepic,
+.lptn-sum .lifepic {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.25em;
+}
+/* a phone held sideways: smaller pictures, so that the length of the game shows too */
+@media (max-height: 480px) {
+  .lfboard {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    align-items: center;
+    column-gap: 10px;
+    padding: 6px;
+    text-align: left;
+  }
+  .lfboard .lfland {
+    grid-row: span 2;
+  }
+  .lfboard b {
+    margin: 0;
+    align-self: end;
+  }
+  .lfboard small {
+    align-self: start;
+  }
 }

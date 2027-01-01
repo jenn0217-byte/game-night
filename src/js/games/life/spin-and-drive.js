@@ -60,9 +60,9 @@ function lifeRun(game, run, lifeCam) {
     lifeCam.init = 1;
     lifeSnap(lifeCam, x0, y0 + 18);
   } else lifeTarget(lifeCam, x0, y0 + 18);
-  const ev = toPlace.pos != null && LIFE_SPACES[toPlace.pos] ? lifeSpace(game, toPlace.pos).t : '',
-    nNew = ev === 'T' ? 2 : ev === 'B' || ev === 'M' ? 1 : 0,
-    nAll = Math.min(6, 1 + player.married + player.kids);
+  const ev = toPlace.pos != null && LIFE_ON_ROAD[toPlace.pos] ? lifeSpace(game, toPlace.pos).t : '',
+    nNew = ev === 'T' ? 2 : ev === 'B' || (ev === 'M' && !lifeIsWizard()) ? 1 : 0,
+    nAll = lifeIsWizard() ? 1 + lifePassengers(player).length : Math.min(6, 1 + player.married + player.kids);
   const newPegs = () =>
     [...document.querySelectorAll(`#lpcar-${mover} .lppeg, .lpp.${mover} .lppeg`)].filter(
       element => +element.dataset.k >= nAll - nNew,
@@ -98,7 +98,7 @@ function lifeRun(game, run, lifeCam) {
         lifePillFade();
         (game.sx || []).forEach((x, k) =>
           setTimeout(() => {
-            if (element.isConnected) lifeCall(element, x.t, x.c + ' hi');
+            if (element.isConnected) lifeCall(element, lifeWords(x.t), x.c + ' hi');
           }, k * 1300),
         );
         const box = document.getElementById('lp-hub'),
@@ -146,7 +146,7 @@ function lifeRun(game, run, lifeCam) {
         fired[at] = 1;
         lifeGolfSound('step', { pitch: 1 + Math.min(at, 10) * 0.025 });
         const sq = xsI[at];
-        if (sq != null && LIFE_SPACES[sq] && lifeSpace(game, sq).t === 'P' && player.career) {
+        if (sq != null && LIFE_ON_ROAD[sq] && lifeSpace(game, sq).t === 'P' && player.career) {
           lifeGolfSound('pay');
           lifeCall(
             element,
@@ -197,7 +197,7 @@ function lifeRun(game, run, lifeCam) {
         if (c) c.classList.add('show');
       };
       const hold =
-        toPlace.pos != null && LIFE_SPACES[toPlace.pos] && !(fromPlace.pos == null && toPlace.path === 'career')
+        toPlace.pos != null && LIFE_ON_ROAD[toPlace.pos] && !(fromPlace.pos == null && toPlace.path === 'career')
           ? lifeEvent(element, game, mover, toPlace.pos, finish)
           : 0;
       if (hold) {
@@ -207,14 +207,14 @@ function lifeRun(game, run, lifeCam) {
         setTimeout(finish, 600);
       }
       if (pill && game.status === 'active') {
-        const txt = nameOf(mover) + ': ' + lifeShort(game.msg);
+        const txt = nameOf(mover) + ': ' + lifeWords(lifeShort(game.msg));
         if (game.turn === me) {
           pill.classList.add('go');
           pill.textContent = !game.pl[me].path
             ? 'Choose your road'
             : mover === me
               ? game.offer
-                ? lifeOfferPill(game.offer)
+                ? lifeWords(lifeOfferPill(game.offer))
                 : game.again
                   ? 'Spin again'
                   : 'Your turn: spin'
@@ -254,7 +254,7 @@ function lifeBreak(game) {
   return (
     fn +
     `<table class="lpbreak"><thead><tr><th></th>${P.map(p => `<th class="${p}">${p === me ? 'You' : nameHtml(p)}</th>`).join('')}</tr></thead><tbody>
-    ${row('Cash', v => lifeShortMoney(v.cash))}${row('House sold', v => (v.house ? '+' + lifeShortMoney(v.house.sale) : '—'))}${row('Life tiles', v => `<span class="lptl">${(v.tiles || []).map(tile => `<i>${lifeMoney(tile)}</i>`).join('') || '—'}</span>`)}${row('', v => ((v.tiles || []).length ? '+' + lifeShortMoney((v.tiles || []).reduce((a, b) => a + b, 0)) : ''))}${row('Retired to', v => (v.home2 === 'estates' ? 'Estates' : v.home2 === 'acres' ? 'Acres' : '—'))}${row('Loans +25%', v => (v.loans ? '−' + lifeShortMoney(Math.round(v.loans * 1.25)) : '—'))}${row('Total', v => `<b>${lifeShortMoney(lifeNet(v))}</b>`, 'tot')}</tbody></table>`
+    ${row('Cash', v => lifeShortMoney(v.cash))}${row('House sold', v => (v.house ? '+' + lifeShortMoney(v.house.sale) : '—'))}${P.some(p => game.pl[p].vacation) ? row('Vacation home sold', v => (v.vacation ? '+' + lifeShortMoney(v.vacation.sale) : '—')) : ''}${row('Life tiles', v => `<span class="lptl">${(v.tiles || []).map(tile => `<i>${lifeMoney(tile)}</i>`).join('') || '—'}</span>`)}${row('', v => ((v.tiles || []).length ? '+' + lifeShortMoney((v.tiles || []).reduce((a, b) => a + b, 0)) : ''))}${row('Retired to', v => (v.home2 === 'estates' ? 'Estates' : v.home2 === 'acres' ? 'Acres' : '—'))}${row('Loans +25%', v => (v.loans ? '−' + lifeShortMoney(Math.round(v.loans * 1.25)) : '—'))}${row('Total', v => `<b>${lifeShortMoney(lifeNet(v))}</b>`, 'tot')}</tbody></table>`
   );
 }
 
