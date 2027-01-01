@@ -590,3 +590,10 @@ body.chres-on .cpdone {
     display: block;
   }
 }
+/* the upgrades page lies over everything: what you just bought is said on top of it, above its buttons */
+body.ingame:has(#view .bar.gbar):has(.dnshopo) #toast:not(#_, [hidden]) {
+  z-index: 70;
+  top: auto !important;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  max-width: min(340px, calc(100% - 48px)) !important;
+}

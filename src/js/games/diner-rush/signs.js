@@ -391,14 +391,17 @@ const plaque = (ctx, s, x, y) => {
   ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText(s, x, y + 0.1);
 };
+/* with a keyboard the sign names its key */
+const withKey = (words, key) => (HAS_KEYS ? `${words} (${key})` : words);
 window.dinerWallSigns = (ctx, state, L, t) => {
   const orderRailY = L.K;
-  plaque(ctx, 'ORDERS', L.clip[0], orderRailY - 4.1);
-  plaque(ctx, 'PICK UP', (L.pass[0][0] + L.pass[2][0]) / 2, orderRailY - 4.1);
-  plaque(ctx, 'COFFEE', L.x1 - 6, orderRailY - 4.1);
-  plaque(ctx, 'DISHES', L.tub[0], L.tub[1] - 8.7);
+  plaque(ctx, withKey('ORDERS', 'Q'), L.clip[0], orderRailY - 4.1);
+  plaque(ctx, withKey('PICK UP', 'W'), (L.pass[0][0] + L.pass[2][0]) / 2, orderRailY - 4.1);
+  plaque(ctx, withKey('COFFEE', 'E'), L.x1 - 6, orderRailY - 4.1);
+  plaque(ctx, withKey('DISHES', 'R'), L.tub[0], L.tub[1] - 8.7);
   /* on a narrow screen it moves aside for the hearts of the guests in line */
-  if (state.cfg && state.cfg.baby) plaque(ctx, 'HIGH CHAIRS', Math.max(L.W * 0.255, L.W * 0.135 + 25.4), 68.6);
+  if (state.cfg && state.cfg.baby)
+    plaque(ctx, withKey('HIGH CHAIRS', 'H'), Math.max(L.W * 0.255, L.W * 0.135 + 25.4), 68.6);
   (state.rip || []).forEach(r => {
     const e = (performance.now() - r.t) / 380;
     if (e > 1) return;

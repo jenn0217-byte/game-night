@@ -654,6 +654,7 @@ const room = (ctx, state, layout, t) => {
       window.dinerDoorDrawing = 0;
     }
     spr(ctx, 'df_jukebox', width * 0.265, floorTop - 9, 11);
+    if (!STILL_PEOPLE.matches) musicNotes(ctx, width * 0.265, floorTop - 23, t);
     /* kitchen pass-through window */
     ctx.fillStyle = '#6B7680';
     ctx.strokeStyle = OL;
@@ -818,6 +819,33 @@ const room = (ctx, state, layout, t) => {
     layout.pod[1],
     (window.GameArt || {}).dn_pod2 ? 11 : 10,
   );
+};
+/* the jukebox plays: notes drift up beside it, one after the other */
+const musicNotes = (ctx, x, y, t) => {
+  for (let k = 0; k < 3; k++) {
+    const age = (t / 3600 + k / 3) % 1,
+      nx = x + [-5.8, 5.2, -4.2][k] + Math.sin(age * 7 + k * 2) * 0.8,
+      ny = y + 10 - age * 11,
+      color = ['#E0343C', '#7A3FC2', '#1F9E8C'][k];
+    ctx.globalAlpha = Math.min(1, Math.sin(age * Math.PI) * 1.4);
+    [
+      ['#fff', 1.3],
+      [color, 0.6],
+    ].forEach(([paint, line]) => {
+      ctx.fillStyle = ctx.strokeStyle = paint;
+      ctx.lineWidth = line;
+      ctx.beginPath();
+      ctx.ellipse(nx, ny, 1.15, 0.85, -0.4, 0, 7);
+      ctx.fill();
+      if (paint === '#fff') ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(nx + 1, ny);
+      ctx.lineTo(nx + 1, ny - 3.8);
+      ctx.quadraticCurveTo(nx + 1.5, ny - 2.7, nx + 2.6, ny - 2.3);
+      ctx.stroke();
+    });
+  }
+  ctx.globalAlpha = 1;
 };
 /* the Snack bowls upgrade: a bowl on every table, fuller with every level */
 const snackBowl = (ctx, level, x, y) => {
@@ -1050,13 +1078,17 @@ const drawTable = (ctx, state, T, i, x, y, t) => {
   ctx.fillStyle = 'rgba(60,30,5,.16)';
   for (let k = -2; k <= 2; k++) ctx.fillRect(x + k * 4.6 - 0.2, y - 4.2, 0.4, 3.2);
   dinerCloth(ctx, state, x, y);
-  snackBowl(ctx, bought(state, 'snack'), x - 5.6, y - 16.4);
+  const fullTable = T.st === 'eat' && n > 2;
+  if (!fullTable) snackBowl(ctx, bought(state, 'snack'), x - 5.6, y - 16.4);
   const my = y - 12.4;
   if (T.st === 'dirty') {
     spr(ctx, 'dn_dirty', x - 5.4, my + 2.4, 6.6);
     spr(ctx, 'dn_dirty', x + 5.4, my + 2.4, 6.6);
   }
   if (T.st === 'eat' && n) {
+    /* a plate for everybody, the ones at the back first */
+    if (n > 2) drawMeal(ctx, T, x - 6.6, my - 2, 5, -1);
+    if (n > 3) drawMeal(ctx, T, x + 6.6, my - 2, 5, 1);
     drawMeal(ctx, T, x - 5.6, my + 2.2, 6, -1);
     if (n > 1) drawMeal(ctx, T, x + 5.6, my + 2.2, 6, 1);
   }

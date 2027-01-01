@@ -255,6 +255,8 @@
     } else return false;
     return true;
   };
+  /* Diner Rush: numbers for the tables, letters for the counter */
+  PLAY.diner = (card, state, code) => window.dinerKey?.(state, code);
   /* Tilt Maze: the arrows lean the board, two at once lean it to a corner */
   PLAY.tilt = (card, state, code) => {
     const direction = DIRECTIONS[code];
@@ -332,5 +334,6 @@
       dance: 'the arrow keys are the arrows',
       paintrush: 'the arrows run, space shoots at the nearest player you can see',
       simon: '1 to 4 are the four colors, space shows the pattern',
+      diner: 'space picks the next guests, a number seats them or goes to that table, the signs name the other keys',
     };
 })();

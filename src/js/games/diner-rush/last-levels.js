@@ -82,6 +82,12 @@
     `<ellipse cx="12" cy="15" rx="8" ry="2.6" fill="#E8EDF1" ${sk}/><path d="M6 14a6 6 0 0112 0z" fill="#FFB347" ${sk}/><path d="M2 9h4M1 12h4" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round"/>`,
   );
   const SRV = ['shoes', 'tray', 'pad', 'serve', 'clear', 'skill'];
+  /* upgrades you can see in the restaurant say so when you buy the first level */
+  const NOW_IN_THE_ROOM = {
+    snack: 'There are snack bowls on every table now!',
+    sign: 'Lights glow around your door now!',
+    station: 'A second cook works in your kitchen now!',
+  };
   window.dinerRestaurantUpgrades = Object.keys(SERVER_UPGRADES).filter(k => !SRV.includes(k));
   const SC5 = [2, 3, 5, 7, 9],
     SCP = {
@@ -260,7 +266,7 @@
           const got = achGive(progress);
           save(progress);
           playSound('ding');
-          toast(u[1] + ' is now level ' + (lv + 1) + '!');
+          toast((!lv && NOW_IN_THE_ROOM[u[0]]) || u[1] + ' is now level ' + (lv + 1) + '!');
           setTimeout(() => achToast(got), 1600);
         }
         render();

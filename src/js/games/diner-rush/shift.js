@@ -188,6 +188,48 @@ const nearestThing = (state, layout, point) => {
   }
   return best;
 };
+/*
+ * On a computer a key is a tap on the same place: the numbers are the tables, Space picks the next group in the line,
+ * Q is the order rail, W the next dish that is ready, E the coffee, R the dishes, H the high chairs, T the podium.
+ */
+window.dinerKey = (state, code) => {
+  const table = /^(?:Digit|Numpad)([1-9])$/.exec(code);
+  if (!table && !/^(?:Space|Enter|Key[QWERHT])$/.test(code)) return false;
+  if (state.phase === 'intro') {
+    if (!table) D.down(state, { x: 50, y: 50 });
+    return true;
+  }
+  if (state.phase !== 'play') return true;
+  const layout = D.lay(state),
+    mine = state.fl[state.meI].q;
+  let place = null;
+  if (table) {
+    const i = +table[1] - 1,
+      at = layout.tab[i];
+    if (at) place = { x: at[0], y: at[1] - 11 * ((state.tab[i].ctr ? state._cs : state._ts) || 1) };
+  } else if (code === 'Space' || code === 'Enter') {
+    const waiting = Math.min(6, state.L.length);
+    state.drag = null;
+    if (waiting) {
+      state.sel = (state.sel + 1) % waiting;
+      playEffect('tick');
+    }
+  } else if (code === 'KeyW') {
+    const ready = layout.pass.findIndex((_, j) => state.pass[j] && !mine.some(job => job.k === 'pass' && job.j === j));
+    if (ready >= 0) place = { x: layout.pass[ready][0], y: layout.pass[ready][1] - 3 };
+  } else {
+    const [x, y] = {
+      KeyQ: [layout.clip[0], layout.clip[1] - 3],
+      KeyE: [layout.x1 - 6, layout.K - 15],
+      KeyR: [layout.tub[0], layout.tub[1] - 6],
+      KeyH: [layout.W * 0.255, 61],
+      KeyT: [layout.pod[0], layout.pod[1] - 6],
+    }[code];
+    place = { x, y };
+  }
+  if (place) tapAt(state, layout, place);
+  return true;
+};
 D.tapFloor = function (state, p0) {
   if (state.phase === 'intro') {
     state.phase = 'play';

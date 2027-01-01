@@ -158,6 +158,7 @@
       rock: { 0: 'Pick a song, then play A, S, D, F, G' },
       dance: { 0: 'Pick a song, then use the arrow keys', 1: 'Press as they land on the row' },
       paintrush: { 0: 'Run with the arrow keys', 1: 'Space aims and shoots' },
+      diner: { 0: 'Space picks guests, a number seats them', 1: 'Numbers are tables, Q, W, E, R the counter' },
     };
     for (const [key, rows] of Object.entries(WITH_KEYS))
       for (const [row, words] of Object.entries(rows)) S[key][row][1] = words;
