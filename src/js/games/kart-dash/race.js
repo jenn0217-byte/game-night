@@ -678,7 +678,8 @@ function popUps(ctx, { G, dt, hudWidth, hudHeight }) {
 }
 // the countdown and GO
 function startLights(ctx, race, horizonY, hudWidth) {
-  if (!(race.intro > 0) && (race.cd > 0 || race.goT > 0)) {
+  const waiting = race.kl?.wait && !race.kl.goAt; // for the other phone: no 3 on its sign yet
+  if (!(race.intro > 0) && !waiting && (race.cd > 0 || race.goT > 0)) {
     const n = Math.ceil(race.cd),
       go = race.cd <= 0,
       fr = go ? 0 : 1 - (race.cd - (n - 1));

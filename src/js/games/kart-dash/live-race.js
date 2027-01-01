@@ -347,7 +347,9 @@
     if (net.wait && !net.goAt)
       box(
         net.role === 'host' ? 'Waiting for ' + race.cpu[6].name + '…' : 'Joining…',
-        net.role === 'host' ? 'Ask them to tap Race live together' : 'Starting in a moment',
+        net.role === 'host'
+          ? `Ask them to tap ${app.ars()?.kl?.team ? 'Team race live' : 'Race live'}`
+          : 'Starting in a moment',
       );
     /* name tag over their kart is drawn by the race board; show a small LIVE chip */
     if (!net.wait && !net.solo) {
