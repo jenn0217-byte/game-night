@@ -548,3 +548,9 @@ html:not(#z1) #view .grres .btn.grnext {
     margin-block: 20px auto;
   }
 }
+/* whose turn it is while you wait: a dark sign on a light background, as in Tic Tac Toe (white stays on dark tables) */
+#view#view .c4-cap:not(.go, .win, .won, .lose, .tie, .sent),
+#view#view .icap.wait {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}

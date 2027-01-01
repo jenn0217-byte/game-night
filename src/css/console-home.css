@@ -1402,3 +1402,12 @@ body.menu-shop :is(.trs-body, .gnw-sbody, .gni3-dt) {
     font-size: 4.4rem;
   }
 }
+/* the same on the narrow outside of a folding phone */
+@media (max-width: 310px) {
+  html body .tile-lv.tile-lv {
+    flex-wrap: wrap;
+  }
+  html body .tile-lv.tile-lv > span {
+    flex-basis: 100%;
+  }
+}
