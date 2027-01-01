@@ -343,11 +343,16 @@
   }
   let pictureQueue = [],
     pb = false;
+  const onScreen = element => {
+    const box = element.getBoundingClientRect();
+    return box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+  };
   async function pump() {
     if (pb) return;
     pb = true;
     while (pictureQueue.length) {
-      const element = pictureQueue.shift();
+      const seen = pictureQueue.findIndex(onScreen), // what you look at now goes before what you scrolled past
+        element = pictureQueue.splice(Math.max(seen, 0), 1)[0];
       if (!element.isConnected || element.dataset.dn) continue;
       const i = shopNow().BY[element.dataset.tp];
       try {

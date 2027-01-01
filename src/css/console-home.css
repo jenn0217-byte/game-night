@@ -1261,8 +1261,8 @@ html.dark body #view .gss-tiles .gss-t .gss-nn.gss-nn .gss-lg {
     margin: 0;
   }
 }
-/* the character maker on a small phone: the choices show at once, not only after a scroll */
-@media (orientation: portrait) and (max-height: 620px) {
+/* the character maker on a small phone, or in Safari with its bars: the choices show at once, not only after a scroll */
+@media (orientation: portrait) and (max-height: 740px) {
   .wrap:has(#chx) > .top:not(#view) {
     display: none;
   }
