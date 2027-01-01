@@ -19,7 +19,14 @@
   const PLUNGER_SECONDS = 0.9;
   const held = new Map(); // key code: what happens when it is let go
   const running = () =>
-    typeof ARS !== 'undefined' && ARS && ARS.S && !ARS.S.over && !ARS.hold && ARS.hasPictures ? ARS : null;
+    typeof ARS !== 'undefined' &&
+    ARS?.S &&
+    !ARS.S.over &&
+    !ARS.hold &&
+    ARS.hasPictures &&
+    document.getElementById('arccv')
+      ? ARS
+      : null;
   const isGo = code => code === 'Space' || code === 'Enter';
 
   /* calls back in every picture until the key is let go or the run ends */
@@ -78,6 +85,38 @@
       const at = { x: state.p.x, y: state.p.y, id: code };
       card.down(state, at);
       card.up(state, at);
+      return true;
+    },
+    bubble(card, state, code) {
+      const direction = DIRECTIONS[code],
+        y = state.H - 12,
+        aimed = state.keyAngle ?? -Math.PI / 2;
+      const point = angle => ({ x: 50 + Math.cos(angle) * 40, y: y + Math.sin(angle) * 40, id: 'keys' });
+      if (direction === 'left' || direction === 'right') {
+        card.down(state, point(aimed));
+        held.set(code, () => {});
+        whileHeld(code, state, seconds => {
+          // slow at first for a fine aim, then quicker
+          const turned = STEP[direction][0] * (0.35 * seconds + 0.9 * seconds * seconds);
+          state.keyAngle = Math.max(-Math.PI + 0.17, Math.min(-0.17, aimed + turned));
+          card.move(state, point(state.keyAngle));
+        });
+        return true;
+      }
+      if (direction === 'down') {
+        const next = {
+          // the bubble that waits beside the shooter
+          x: 67,
+          y: state.H - 9,
+          id: 'keys',
+        };
+        card.down(state, next);
+        card.up(state, next);
+        return true;
+      }
+      if (direction !== 'up' && !isGo(code)) return false;
+      card.down(state, point(aimed));
+      card.up(state, point(aimed));
       return true;
     },
     pinball(card, state, code) {
@@ -177,6 +216,17 @@
         event.preventDefault();
       return;
     }
+    // Simon Says: its four colors are 1 to 4, Space shows the pattern
+    const pad = /^(?:Digit|Numpad)([1-4])$/.exec(event.code);
+    if (!event.repeat && (pad || event.code === 'Space') && !document.querySelector('#modal .sheet, .chres')) {
+      const color = pad && document.querySelector(`#view [data-act="simon-pad"][data-k="${pad[1] - 1}"]`),
+        show = !pad && !event.target.closest?.('button') && document.querySelector('#view [data-act="simon-watch"]');
+      if (color || show) {
+        event.preventDefault();
+        (color || show).click();
+        return;
+      }
+    }
     // Enter starts the run from the page before it
     const start = document.querySelector('#view .arcplay');
     if (event.code === 'Enter' && !event.repeat && start && !document.querySelector('#modal .sheet, .chres')) {
@@ -200,6 +250,7 @@
     roadhop: 'arrow keys',
     stack: 'space bar',
     hopper: '← → steer, space shoots',
+    bubble: '← → aim, space shoots, ↓ swaps',
     pinball: '← → flip, hold space to launch',
     piano: 'D, F, J, K',
     rock: 'A, S, D, F, G',

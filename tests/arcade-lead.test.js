@@ -28,6 +28,7 @@ for (const key of ['bubble', 'salon', 'piano', 'pinball', 'hopper']) {
         const now = window.arcadeState && window.arcadeState();
         if (!now || !now.S || !(now.S.t > 0)) return null;
         if (points) now.S.score = points;
+        if (now.key === 'hopper') now.S.p.vy = -60; // nobody steers here: it must not fall
         return {
           sign: now.S.sign && now.S.sign.word,
           card: document.querySelector('.score-panel-card.r small').textContent,

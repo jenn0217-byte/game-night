@@ -459,22 +459,6 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     return canvas;
   };
-  /* somebody whose picture is still being drawn: a small figure in their color, never an empty spot */
-  const drawStandIn = (ctx, x, y, col) => {
-    const shape = (fill, build) => {
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      build();
-      ctx.fill();
-    };
-    shape('#3E4A6B', () => ctx.roundRect(x - 1.5, y - 2.6, 3, 2.8, 0.7));
-    shape(col, () => ctx.roundRect(x - 2, y - 5.6, 4, 3.7, 1.3));
-    shape('#F1C9A5', () => ctx.arc(x, y - 7.3, 2.3, 0, 7));
-    shape(col, () => {
-      ctx.arc(x, y - 7.6, 2.45, Math.PI, 0);
-      ctx.closePath();
-    });
-  };
   /* the marker: body, barrel, paint hopper */
   const drawRushGun = (ctx, x, y, ax, ay, col, kick) => {
     const angle = Math.atan2(ay * 0.62, ax),
@@ -824,7 +808,7 @@
             ctx.save();
             ctx.translate(enemy.x, enemy.y + 0.8);
             if (enemy.out) ctx.rotate(enemy.out * 2);
-            drawStandIn(ctx, 0, bob, enemy.cap ? '#FFC83D' : paintColor);
+            arcadeStandIn(ctx, 0, bob, 9.7, enemy.cap ? '#FFC83D' : paintColor);
             ctx.restore();
           }
         }
@@ -928,7 +912,7 @@
             if (figureBounds && figureBounds[0] > 0) {
               const k = 9.6 / (figureBounds[1] - figureBounds[0]);
               ctx.drawImage(im, player.x - 100 * k, by - figureBounds[1] * k, 200 * k, im._h * k);
-            } else drawStandIn(ctx, player.x, by, mc);
+            } else arcadeStandIn(ctx, player.x, by, 9.7, mc);
           }
           ctx.strokeStyle = mc;
           ctx.lineWidth = 0.5;

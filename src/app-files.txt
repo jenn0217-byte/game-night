@@ -117,6 +117,7 @@ games/air-hockey/game
 app/arcade-engine
 app/arcade-keep
 app/arcade-keys
+app/arcade-fade
 games/kart-dash/setup
 games/bubble-shooter/game
 games/crossword/game

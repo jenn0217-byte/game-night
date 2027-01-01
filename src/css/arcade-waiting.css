@@ -81,3 +81,10 @@
     display: none;
   }
 }
+/* behind a game that comes in: the color of its start page */
+.arcstage {
+  background: #fde4ee;
+}
+html.dark .arcstage {
+  background: #17181d;
+}

@@ -880,25 +880,15 @@ turnCanvasGames.paint = {
       const figureBounds = figurePicture && window.figureBox ? figureBox(figurePicture) : null,
         iw = (cellSize * 1.45 * 200) / (figureBounds ? figureBounds[1] - figureBounds[0] : 200),
         top = figurePicture ? cellSize * 1.3 : cellSize * 0.92;
-      if (figurePicture) {
+      if (!figureBounds || !figureBounds[0]) arcadeStandIn(ctx, x, y + cellSize * 0.36, cellSize * 1.35, col);
+      else {
         const ih = (iw * figurePicture._h) / 200;
         ctx.save();
         ctx.translate(x + motion.x, y + cellSize * 0.36 + motion.y);
         ctx.rotate(motion.r);
         ctx.scale(1 + motion.k * 0.8, 1 - motion.k);
-        ctx.drawImage(
-          figurePicture,
-          -iw / 2,
-          (-(figureBounds ? figureBounds[1] : figurePicture._h) * iw) / 200,
-          iw,
-          ih,
-        );
+        ctx.drawImage(figurePicture, -iw / 2, (-figureBounds[1] * iw) / 200, iw, ih);
         ctx.restore();
-      } else {
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(x, y, cellSize * 0.32, 0, 7);
-        ctx.fill();
       }
       if (mood === 'cry')
         splat(ctx, x + cellSize * 0.05, y - cellSize * 0.25, cellSize * 0.34, PLAYER_COLORS[other(seat)], 9);

@@ -1,5 +1,25 @@
 /* shared art for arcade games */
 
+/* somebody whose picture is still being drawn: a small figure in their color, never an empty spot */
+const arcadeStandIn = (ctx, x, y, tall, col) => {
+  const shape = (fill, build) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    build();
+    ctx.fill();
+  };
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(tall / 10, tall / 10);
+  shape('#3E4A6B', () => ctx.roundRect(-1.5, -2.6, 3, 2.8, 0.7));
+  shape(col, () => ctx.roundRect(-2, -5.6, 4, 3.7, 1.3));
+  shape('#F1C9A5', () => ctx.arc(0, -7.3, 2.3, 0, 7));
+  shape(col, () => {
+    ctx.arc(0, -7.6, 2.45, Math.PI, 0);
+    ctx.closePath();
+  });
+  ctx.restore();
+};
 const arcadeText = (ctx, t, x, y, f, col, al) => {
   ctx.font = golfFont(f, 900);
   ctx.textAlign = al || 'center';

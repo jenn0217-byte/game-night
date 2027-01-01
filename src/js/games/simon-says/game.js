@@ -43,7 +43,7 @@ G.simon = {
     const pads = [0, 1, 2, 3]
       .map(
         k =>
-          `<button class="smp smp${k}" style="--c:${SIMON_COLORS[k]}" ${live ? `data-act="simon-pad" data-k="${k}"` : 'disabled'} aria-label="Color ${k + 1}"></button>`,
+          `<button class="smp smp${k}" style="--c:${SIMON_COLORS[k]}" ${live ? `data-act="simon-pad" data-k="${k}"` : 'disabled'} aria-label="Color ${k + 1}" title="Key ${k + 1}"></button>`,
       )
       .join('');
     const foot =
