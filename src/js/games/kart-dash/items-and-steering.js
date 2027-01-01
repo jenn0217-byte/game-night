@@ -182,6 +182,13 @@ const KT = (function () {
   T.held = false;
   T.dm = () => T.mode > 0 && T.active();
   T.db = () => T.held;
+  /* with a DRIFT button on the screen a thumb on the race only steers */
+  const hasButton = () => T.mode > 0 && touch();
+  T.drifts = state => (T.dm() ? T.db() : T.held || (!!state.dr && !hasButton()));
+  /* how far to turn before a drift starts: a little with the button held, more with a thumb or the arrow keys alone */
+  T.driftFrom = () => (T.dm() || (T.held && hasButton()) ? 0.16 : 0.7);
+  /* resting a thumb on the race before the start is steering there, no false start */
+  T.falseStart = state => !!state.dr && !hasButton();
   T.draw = function (ctx, state) {
     T.tick();
     if (!state.G || state.G.fin) return;
@@ -434,7 +441,7 @@ const KT = (function () {
       });
       element = document.createElement('div');
       element.id = 'kwL';
-      element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>${fingers ? 'swipe down: throw back' : '↑ key'}</small></button>`;
+      element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>${fingers ? '↑ ahead<br>↓ back' : '↑ key'}</small></button>`;
       element.classList.toggle('keys', !fingers);
       box = document.createElement('div');
       box.id = 'kwR';
@@ -496,14 +503,20 @@ const KT = (function () {
         const y = T.rot ? event.clientX * (T.rot > 0 ? -1 : 1) : event.clientY,
           dy = y - iy;
         attempt(() => {
-          if (racing()) ARC.kart.use(ARS.S, dy > 40 ? -1 : undefined);
+          if (racing()) ARC.kart.use(ARS.S, dy > 40 ? -1 : dy < -40 ? 1 : undefined);
         });
         navigator.vibrate(10);
       });
       itemButton.addEventListener('pointercancel', () => itemButton.classList.remove('dn'));
+      let tapped = 0;
       element.querySelector('#kwW').addEventListener('pointerdown', event => {
         event.preventDefault();
         event.stopPropagation();
+        // two quick taps: a thumb that touches the wheel in a bend must not make that angle the new straight ahead
+        const now = performance.now(),
+          twice = now - tapped < 400;
+        tapped = twice ? 0 : now;
+        if (!twice) return;
         T.level();
         say('Straight ahead set');
         KA.sfx('tap');
@@ -696,7 +709,7 @@ const KT = (function () {
     const tip = !fingers
         ? '← → steer'
         : ok
-          ? 'tap the wheel to straighten'
+          ? 'tap twice to straighten'
           : need
             ? ''
             : 'No motion: drag on the race to steer',

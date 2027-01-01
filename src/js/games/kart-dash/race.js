@@ -747,7 +747,7 @@ arcDefine('kart', {
     'Drive through ? boxes and tap ITEM to use what you got. Swipe up on it to throw ahead, down to throw back.',
     'Shells hit karts, a banana makes them slip, a mushroom is a boost, and a star keeps you safe.',
     'Coins make you a little faster, up to 10. A hit costs you 3.',
-    'Rocket start: hold when the countdown shows 2 and let go on GO.',
+    'Rocket start: hold DRIFT when the countdown shows 2 and let go on GO.',
   ],
   icon: arcadeIcon(
     '#F77F00',
@@ -1056,6 +1056,12 @@ arcDefine('kart', {
       if (state.dr) {
         if (race.h0 == null) race.h0 = c0;
       } else if (!race.rk) race.h0 = null;
+      const inTime = from => from != null && from <= 2.1 && from >= 1.05;
+      if (KT.held) race.driftFrom ??= c0;
+      else {
+        if (c0 < 0.3 && inTime(race.driftFrom)) race.rk = 1; // let go just before GO counts too
+        race.driftFrom = null;
+      }
       if (!race.b3 && c0 < 2.95) {
         race.b3 = 1;
         KA.sfx('beep');
@@ -1066,14 +1072,14 @@ arcDefine('kart', {
         KA.sfx('go');
         KA.music(1);
         attempt(() => (KA.mus.bpm = KartTracks.bpm()));
-        if (race.rk || (state.dr && race.h0 != null && race.h0 <= 2.1 && race.h0 >= 1.05)) {
+        if (race.rk || inTime(race.driftFrom) || (state.dr && inTime(race.h0))) {
           mine.boost = 1.6;
           mine.v = MAX * 0.5;
           pop(race, 'ROCKET START!', '#FFAE3D', 60);
           KA.sfx('boost', { tier: 3 });
           KV(30);
           KX.react('cheer', 1.2);
-        } else if (state.dr && race.h0 != null && race.h0 > 2.1) {
+        } else if (KT.falseStart(state) && race.h0 > 2.1) {
           mine.spin = 0.7;
           pop(race, 'TOO EARLY!', '#FF6B8A', 56);
           KA.sfx('spin');
@@ -1120,13 +1126,7 @@ arcDefine('kart', {
     }
     const off = Math.abs(mine.x) > 1.02;
     if (!mine.drift) {
-      if (
-        (KT.dm() ? KT.db() : state.dr || KT.held) &&
-        Math.abs(stk) > (KT.dm() ? 0.16 : 0.7) &&
-        pct > 0.5 &&
-        mine.spin <= 0 &&
-        !off
-      ) {
+      if (KT.drifts(state) && Math.abs(stk) > KT.driftFrom() && pct > 0.5 && mine.spin <= 0 && !off) {
         mine.hold += dt;
         if (mine.hold > 0.12) {
           mine.drift = { dir: Math.sign(stk), t: 0, back: 0 };
@@ -1148,8 +1148,7 @@ arcDefine('kart', {
           KV(8);
         }
       steer = mine.drift.dir * (0.5 + 0.62 * clamp(inw, -1, 1)) + steerAssist * 0.6;
-      const end =
-        !(KT.dm() ? KT.db() : state.dr || KT.held) || off || pct < 0.35 || mine.spin > 0 || mine.drift.back > 0.12;
+      const end = !KT.drifts(state) || off || pct < 0.35 || mine.spin > 0 || mine.drift.back > 0.12;
       if (end) {
         const t = mine.drift.t,
           tier = t >= 2.4 ? 3 : t >= 1.5 ? 2 : t >= 0.8 ? 1 : 0;
