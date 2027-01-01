@@ -1062,7 +1062,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#2A2D3A';
-      ctx.fillText('Tap to swap', 67, height - 2.75);
+      ctx.fillText(handWords('Tap to swap', 'Swap with ↓'), 67, height - 2.75);
       if (state.wv && T - state.nw < 2.2) {
         const e = T - state.nw,
           k = Math.min(1, e / 0.25) * Math.min(1, (2.2 - e) / 0.3);

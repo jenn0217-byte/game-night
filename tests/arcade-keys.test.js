@@ -148,6 +148,7 @@ test('kart on a computer: a wide race with the keys on its buttons, all gone aft
     'no buttons of the race left',
     8000,
   );
+
   assert.deepEqual(page.problems, []);
 });
 
@@ -174,5 +175,46 @@ test('sled race on a computer: the arrow keys turn, space uses the item', async 
   await page.keyboard.up('ArrowLeft');
   await page.keyboard.press('Space');
   assert.deepEqual(await page.evaluate(() => window.sent), ['steer-1', 'steer0', 'item']);
+
   assert.deepEqual(page.problems, []);
 });
+
+test('the start page names the keys on a computer and the finger on a phone', async () => {
+  for (const [mouse, words] of [
+    [true, 'Turn with the arrow keys'],
+    [false, 'Swipe to turn'],
+  ]) {
+    const page = await app.open({ mouse });
+    await page.evaluate(() => window.BotGames.start('snake', 'med'));
+    await page.locator('#view .arcplay').waitFor();
+    assert.ok((await page.locator('#view .wksteps').innerText()).includes(words));
+    assert.deepEqual(page.problems, []);
+  }
+});
+
+for (const key of ['chimney', 'snowman'])
+  test(`${key} on a computer: space drops`, async () => {
+    const page = await app.game(key, { mouse: true, viewport: { width: 900, height: 560 } });
+    const start = page.locator('#t3qs'),
+      pad = page.locator('[data-xpad="drop"]');
+    await until(
+      async () => {
+        if (await start.isVisible()) await start.click().catch(() => {});
+        return pad.isVisible();
+      },
+      'the button',
+      30000,
+    );
+    assert.match(await pad.innerText(), /Press space to drop/i);
+    await page.evaluate(() => {
+      const send = window.L.g;
+      window.sent = [];
+      window.L.g = (...what) => {
+        window.sent.push(what[0]);
+        return send(...what);
+      };
+    });
+    await page.keyboard.press('Space');
+    assert.ok((await page.evaluate(() => window.sent)).includes('drop'));
+    assert.deepEqual(page.problems, []);
+  });

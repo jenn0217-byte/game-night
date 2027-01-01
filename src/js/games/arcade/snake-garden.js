@@ -11,7 +11,11 @@ if (N) {
 
   const rows = state => Math.max(12, Math.floor((state.H - top - 13) / (100 / (columns + 1))));
   N.hud = state =>
-    !state.go ? 'Swipe!' : state.bst && !state.record ? `Best ${state.bst}` : `${state.sn.length} long`;
+    !state.go
+      ? handWords('Swipe!', 'Press an arrow!')
+      : state.bst && !state.record
+        ? `Best ${state.bst}`
+        : `${state.sn.length} long`;
   N.init = function (state) {
     state.N = columns;
     state.rows = () => rows(state);
@@ -681,7 +685,7 @@ if (N) {
       ctx.beginPath();
       ctx.roundRect(24, y - 5, 52, 10, 5);
       ctx.fill();
-      arcadeText(ctx, 'Swipe to start', 50, y + 0.2, 4.2, '#fff');
+      arcadeText(ctx, handWords('Swipe to start', 'Arrow keys to start'), 50, y + 0.2, 4.2, '#fff');
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1;
       ctx.lineCap = 'round';

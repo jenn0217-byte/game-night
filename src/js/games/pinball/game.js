@@ -1081,9 +1081,16 @@ arcDefine('pinball', {
           const show = !state.pull;
           if (show) {
             const y = height * 0.655;
-            say84(ctx, 'Pull down, let go', 46, y, 3.9, '#fff', PK);
+            say84(ctx, handWords('Pull down, let go', 'Hold space, let go'), 46, y, 3.9, '#fff', PK);
             if (state.ballN === 1 && !state.score)
-              say84(ctx, 'Then tap left or right to flip', 46, y + 8.4, 3.1, '#2A2D3A');
+              say84(
+                ctx,
+                handWords('Then tap left or right to flip', 'Then flip with ← and →'),
+                46,
+                y + 8.4,
+                3.1,
+                '#2A2D3A',
+              );
             const q = reducedMotion ? 0 : (t / 900) % 1;
             ctx.save();
             ctx.globalAlpha = 1 - q * q;

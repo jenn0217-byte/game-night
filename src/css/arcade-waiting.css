@@ -53,18 +53,6 @@
   }
 }
 
-/* on a computer: the keys of this game, under how it is played */
-#view .arcsc .arccard .arckeys {
-  margin: 0;
-  max-width: none;
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  opacity: 0.8;
-}
-#view .arcsc:not(.waiting) .arccard:has(> .wksteps):has(> .arckeys) {
-  gap: 6px;
-}
 /* a wide, low window has room for how it is played */
 @media (min-width: 700px) and (min-height: 521px) and (max-height: 600px) {
   #view .arcsc:not(.waiting) .arccard.ac2:not(:has(.rksong)) > .wksteps {
@@ -72,12 +60,6 @@
     gap: 6px;
   }
   #view .arcsc:not(.waiting) .arccard.ac2:not(:has(.rksong)) > .acblurb {
-    display: none;
-  }
-}
-/* the big faces and the keys: the Play button stays on the screen */
-@media (min-height: 690px) and (max-height: 750px) {
-  #view .arcsc:not(.waiting) .arccard.ac2:has(> .arckeys):not(:has(.rksong)) > .acblurb {
     display: none;
   }
 }

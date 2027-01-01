@@ -146,6 +146,21 @@
       ['hold', 'Hold space in a turn, let go to boost'],
       ['star', 'Drive through ? boxes, press ↑ to use it'],
     ];
+    // the rows that change with a keyboard, by their place in the list
+    const WITH_KEYS = {
+      snake: { 0: 'Turn with the arrow keys' },
+      roadhop: { 0: 'Press ↑ to hop forward', 1: '← → ↓ hop to the side or back' },
+      stack: { 0: 'Press space to drop the block' },
+      hopper: { 0: 'Steer with ← and →', 1: 'Press space to shoot up' },
+      bubble: { 0: '← → aim, space shoots, ↓ swaps' },
+      pinball: { 0: 'Hold space, let go to launch', 1: 'Flip with ← and →' },
+      piano: { 0: 'Play the dark tiles with D, F, J, K' },
+      rock: { 0: 'Pick a song, then play A, S, D, F, G' },
+      dance: { 0: 'Pick a song, then use the arrow keys', 1: 'Press as they land on the row' },
+      paintrush: { 0: 'Run with the arrow keys', 1: 'Space aims and shoots' },
+    };
+    for (const [key, rows] of Object.entries(WITH_KEYS))
+      for (const [row, words] of Object.entries(rows)) S[key][row][1] = words;
   }
   /* top and bottom of the drawn person inside its picture, measured once */
   window.figureBox = im => {

@@ -307,6 +307,7 @@
         ctx.ellipse(x, y, 7.4, 3.5, 0, 0, 7);
         ctx.stroke();
       }
+      if (HAS_KEYS) arcadeText(ctx, 'ASDFG'[lane], x, y + 7.5, 4, '#FFFFFF');
       if (fl) {
         ctx.globalAlpha = 1 - (state.t - state.flash[1]) / 0.16;
         const gradient = ctx.createRadialGradient(x, y, 0, x, y, 12);

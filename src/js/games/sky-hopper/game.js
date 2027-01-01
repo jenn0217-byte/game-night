@@ -398,7 +398,8 @@ arcDefine('hopper', {
     if (newSky) {
       ctx.restore();
       if (window.hopperTopLayer) hopperTopLayer(ctx, state, px, py);
-      if (state.hi < 30 && !state.over) scorePill(ctx, 'Hold and slide to steer · tap to shoot', height * 0.92);
+      if (state.hi < 30 && !state.over)
+        scorePill(ctx, handWords('Hold and slide to steer · tap to shoot', '← → steer · space shoots'), height * 0.92);
       return;
     }
     /* clean top bar with a big height number */

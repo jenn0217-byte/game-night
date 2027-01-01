@@ -1039,7 +1039,8 @@
         ctx.restore();
       }
     }
-    if (state.t < 6 && !state.hits) {
+    // where the two thumbs go
+    if (state.t < 6 && !state.hits && !HAS_KEYS) {
       const al = Math.min(1, (6 - state.t) / 1.2) * 0.5;
       ctx.globalAlpha = al;
       ctx.strokeStyle = '#fff';
@@ -1224,7 +1225,11 @@
           rushFollow(state, dt);
           return;
         }
-        if (state.wait === READY) arcSign(state, 'Ready?', 'Left thumb runs, right thumb shoots', { ms: 1200, y: 0.4 });
+        if (state.wait === READY)
+          arcSign(state, 'Ready?', handWords('Left thumb runs, right thumb shoots', 'Arrow keys run, space shoots'), {
+            ms: 1200,
+            y: 0.4,
+          });
         state.wait -= dt;
         state.t -= dt;
         if (state.wait <= 0) moment(state, 'Go!', '', { rank: 2, ms: 700, y: 0.4 });

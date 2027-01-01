@@ -937,12 +937,13 @@
       ['Watch the TV[!.]?', 'Watch the game!'],
       ['Look at the TV[!.]?', 'Watch the picture!'],
       ["\\bYou's\\b", 'Your'] /* rv10 */,
-      // Sled Race on a computer
+      // the Christmas games on a computer
       ...(matchMedia('(hover: hover) and (pointer: fine)').matches
         ? [
             ['Hold left or right to steer\\.', 'Steer with \u2190 and \u2192.'],
             ['tap your item to use it\\.', 'press space to use your item.'],
             ['Tap: (?=throws ahead|drops behind|big boost|super speed)', 'Space: '],
+            ['Tap to drop', 'Press space to drop'],
           ]
         : []),
     ])
@@ -2309,6 +2310,16 @@
     if (KEY === 'sled' && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       HOW[1] = 'Turn with ← and →. Keep holding to drift.';
       HOW[2] = 'Drive through a present to get an item, then press space to use it.';
+    }
+    if (['chimney', 'snowman'].includes(KEY) && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      HOW[1] = HOW[1].replace('Tap', 'Press space or click');
+      // the space bar does what a finger on the large button does
+      document.addEventListener('keydown', event => {
+        const pad = event.code === 'Space' && !event.repeat && document.querySelector('[data-xpad="drop"]');
+        if (!pad || event.target.closest?.('button')) return;
+        event.preventDefault();
+        pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+      });
     }
     const X = document.createElement('button');
     X.id = 't3x';

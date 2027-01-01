@@ -420,6 +420,7 @@ if (P) {
           ctx.beginPath();
           ctx.roundRect(l * 25 + 0.4, y, 24.2, keyboardTop - 3.2 + d, [0, 0, 2.4, 2.4]);
           ctx.fill();
+          if (HAS_KEYS) arcadeText(ctx, 'DFJK'[l], l * 25 + 12.5, y + 8 + d, 4.6, '#7A6A8C');
         }
         for (const x of [25, 50, 75]) {
           const gradient = ctx.createLinearGradient(0, y, 0, y + 9);

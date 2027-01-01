@@ -306,23 +306,4 @@
   addEventListener('blur', () => {
     for (const code of [...held.keys()]) letGo(code);
   });
-
-  const KEYS = {
-    snake: 'arrow keys',
-    roadhop: 'arrow keys',
-    stack: 'space bar',
-    hopper: '← → steer, space shoots',
-    bubble: '← → aim, space shoots, ↓ swaps',
-    pinball: '← → flip, hold space to launch',
-    piano: 'D, F, J, K',
-    rock: 'A, S, D, F, G',
-    dance: 'arrow keys',
-    paintrush: 'arrows run, space shoots',
-    // Kart Dash and Tilt Maze name their keys in their three steps (app/steps.js)
-  };
-  /* one line on the page before a run, only where there is a mouse */
-  window.arcadeKeysLine = key =>
-    KEYS[key] && matchMedia('(hover: hover) and (pointer: fine)').matches
-      ? `<p class="arckeys">Keyboard: ${KEYS[key]}</p>`
-      : '';
 })();

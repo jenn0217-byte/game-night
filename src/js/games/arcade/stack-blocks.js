@@ -121,7 +121,10 @@ if (K) {
       paint.addColorStop(0, light);
       paint.addColorStop(1, dark);
       quad(from, to, [to[0], height + 60], [from[0], height + 60], paint);
-      const along = (part, down) => [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part + down * scale];
+      const along = (part, down) => [
+        from[0] + (to[0] - from[0]) * part,
+        from[1] + (to[1] - from[1]) * part + down * scale,
+      ];
       quad(along(0, 3), along(1, 3), along(1, 4.2), along(0, 4.2), 'rgba(40,24,90,.25)');
       return along;
     };
@@ -138,7 +141,13 @@ if (K) {
             lit = (row * 3 + column * 5 + side * 2) % 4,
             pane = (a, b, c, d, color) => quad(along(a, c), along(b, c), along(b, d), along(a, d), color);
           pane(start - 0.012, start + 0.157, down - 0.5, down + 5.2, side ? '#3B2C6B' : '#523E89');
-          pane(start, start + 0.145, down, down + 4.6, lit ? (side ? '#F2C879' : '#FFE09A') : side ? '#4D3C85' : '#65509E');
+          pane(
+            start,
+            start + 0.145,
+            down,
+            down + 4.6,
+            lit ? (side ? '#F2C879' : '#FFE09A') : side ? '#4D3C85' : '#65509E',
+          );
           pane(start, start + 0.145, down, down + 1.1, lit ? '#FFF3CF' : 'rgba(190,170,240,.35)');
           pane(start - 0.02, start + 0.165, down + 5.2, down + 5.9, side ? '#7B65B4' : '#A08AD6');
         }
@@ -413,7 +422,7 @@ if (K) {
       ctx.beginPath();
       ctx.roundRect(27, height * 0.2 - 5, 46, 10, 5);
       ctx.fill();
-      arcadeText(ctx, 'Tap to drop', 50, height * 0.2 + 0.2, 4.2 * p, '#fff');
+      arcadeText(ctx, handWords('Tap to drop', 'Space to drop'), 50, height * 0.2 + 0.2, 4.2 * p, '#fff');
     }
   };
   /*

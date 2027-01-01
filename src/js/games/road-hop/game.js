@@ -727,8 +727,13 @@ arcDefine('roadhop', {
       };
       T('Road Hop', height * 0.27, 17, '#fff');
       const b = Math.sin(t / 300) * 0.6;
-      T('Tap to hop', height * 0.82 + b, 7, '#fff');
-      T('Swipe to go left, right or back', height * 0.82 + 8 + b, 4.4, '#fff');
+      T(handWords('Tap to hop', 'Press ↑ to hop'), height * 0.82 + b, 7, '#fff');
+      T(
+        handWords('Swipe to go left, right or back', '← → ↓ go left, right or back'),
+        height * 0.82 + 8 + b,
+        4.4,
+        '#fff',
+      );
     }
   }
   /*

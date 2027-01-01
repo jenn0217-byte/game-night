@@ -1,5 +1,9 @@
 /* shared art for arcade games */
 
+const HAS_KEYS = matchMedia('(hover: hover) and (pointer: fine)').matches;
+/* what a hint in the picture says: for a finger, or for a mouse and a keyboard */
+const handWords = (finger, keys) => (HAS_KEYS ? keys : finger);
+
 /* somebody whose picture is still being drawn: a small figure in their color, never an empty spot */
 const arcadeStandIn = (ctx, x, y, tall, col) => {
   const shape = (fill, build) => {
