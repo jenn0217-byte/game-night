@@ -749,14 +749,45 @@ turnCanvasGames.cornhole = {
     ctx.ellipse(h[0], h[1] + 0.15, holeRadius, hy, 0, 0.15, Math.PI - 0.15);
     ctx.stroke();
   };
-  cornhole.bag = function (ctx, X, Y, r, col, rot, flat) {
-    const T = window.tintedSprite && tintedSprite(flat ? 'corn2' : 'corn1', col);
+  /* a bag bought in the shop: its printed cloth on a stuffed bag, drawn once */
+  const boughtBags = new Map();
+  function boughtBag({ d, col }) {
+    const key = d + col;
+    if (boughtBags.has(key)) return boughtBags.get(key);
+    const [cloth, bag] = [256, 288].map(size => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      return canvas;
+    });
+    GameItems.bagPaint(cloth.getContext('2d'), 256, 256, col, d);
+    const ctx = bag.getContext('2d'),
+      edge = new Path2D('M30 42Q144 8 258 42Q282 144 258 246Q144 280 30 246Q6 144 30 42Z');
+    ctx.save();
+    ctx.clip(edge);
+    ctx.drawImage(cloth, 8, 8, 272, 272);
+    const light = ctx.createRadialGradient(108, 96, 20, 144, 144, 185);
+    light.addColorStop(0, 'rgba(255,255,255,.3)');
+    light.addColorStop(0.5, 'rgba(255,255,255,0)');
+    light.addColorStop(1, 'rgba(0,0,0,.36)');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, 288, 288);
+    ctx.restore();
+    ctx.strokeStyle = sh(col, -0.4);
+    ctx.lineWidth = 7;
+    ctx.stroke(edge);
+    boughtBags.set(key, bag);
+    return bag;
+  }
+  cornhole.bag = function (ctx, X, Y, r, p, rot, flat) {
+    const col = PLAYER_COLORS[p],
+      look = window.gameLook?.(p, 'corn'),
+      T = look ? boughtBag(look) : window.tintedSprite && tintedSprite(flat ? 'corn2' : 'corn1', col);
     if (T) {
       ctx.save();
       ctx.translate(X, Y);
       ctx.rotate(rot || 0);
       const w = r * 2.4,
-        h = (w * T.height) / T.width;
+        h = look ? w * (flat ? 0.62 : 0.86) : (w * T.height) / T.width;
       ctx.drawImage(T, -w / 2, -h / 2, w, h);
       ctx.restore();
       return;
@@ -821,7 +852,7 @@ turnCanvasGames.cornhole = {
       ctx.beginPath();
       ctx.ellipse(sh2[0], sh2[1] + r * 0.25, r * 1.05, r * 0.38, 0, 0, 7);
       ctx.fill();
-      this.bag(ctx, X, Y, r, PLAYER_COLORS[p], spin || (((x * 7 + d) % 1) - 0.5) * 0.6, !hgt);
+      this.bag(ctx, X, Y, r, p, spin || (((x * 7 + d) % 1) - 0.5) * 0.6, !hgt);
     };
     const play = state.play;
     const shown = game.bags.length ? game.bags : game.lastRd && state.keepRd !== game.lastRd.k ? game.lastRd.bags : [];
@@ -935,21 +966,21 @@ turnCanvasGames.cornhole = {
       ctx.beginPath();
       ctx.ellipse(50, height * 0.84, 9, 2.2, 0, 0, 7);
       ctx.fill();
-      this.bag(ctx, 50, height * 0.78 + bob, 8.6, PLAYER_COLORS[me], -0.08);
+      this.bag(ctx, 50, height * 0.78 + bob, 8.6, me, -0.08);
     }
     /* bags left, in each player's colour */
     const left = p => 4 - game.bags.filter(bag => bag.p === p).length;
     [me, other(me)].forEach((p, i) => {
       for (let k = 0; k < left(p); k++) {
         ctx.globalAlpha = i ? 0.6 : 1;
-        this.bag(ctx, i ? 95 - k * 5.6 : 5 + k * 5.6, height - 3.6, 2.2, PLAYER_COLORS[p], 0, 1);
+        this.bag(ctx, i ? 95 - k * 5.6 : 5 + k * 5.6, height - 3.6, 2.2, p, 0, 1);
         ctx.globalAlpha = 1;
       }
     });
     if (state.sw && state.sw.length > 1 && cornhole.aimDraw(ctx, state, t)) {
     } else if (state.sw && state.sw.length > 1) {
       const a = state.sw[state.sw.length - 1];
-      this.bag(ctx, a.x, a.y, 8.6, PLAYER_COLORS[me], -0.08);
+      this.bag(ctx, a.x, a.y, 8.6, me, -0.08);
       ctx.strokeStyle = 'rgba(255,255,255,.55)';
       ctx.lineWidth = 1;
       ctx.lineCap = 'round';
@@ -1047,7 +1078,7 @@ turnCanvasGames.cornhole = {
     ctx.roundRect(mx - 1.6, my + mh * (1 - pow), 3.2, mh * pow, 1.6);
     ctx.fill();
     ctx.restore();
-    this.bag(ctx, b.x, b.y, 8.6, PLAYER_COLORS[me], -0.08 + aim * 0.2);
+    this.bag(ctx, b.x, b.y, 8.6, me, -0.08 + aim * 0.2);
     ctx.save();
     ctx.font = golfFont(3, 900);
     ctx.textAlign = 'center';

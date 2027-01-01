@@ -87,6 +87,32 @@ window.wornGlove3d = (p, g) => {
     return null;
   }
 };
+/*
+ * the bought look player p shows in the two-phone game g: {id, d: design, col} or null. Both players'
+ * pieces share the table, so a picked color too close to the other player's goes back to your own.
+ */
+const gameLooks = new Map();
+window.gameLook = (p, g) => {
+  const key = p + g,
+    kept = gameLooks.get(key),
+    now = performance.now();
+  if (kept && now - kept.at < 1000) return kept.look;
+  const worn = wornGlove3d(p, g),
+    q = p === 'p1' ? 'p2' : 'p1',
+    rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) || 0),
+    close = (a, b) => {
+      const [x, y] = [rgb(a), rgb(b)];
+      return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 110;
+    },
+    theirs = (wornGlove3d(q, g) || {}).c || PLAYER_COLORS[q];
+  let look = null;
+  if (worn) {
+    const taken = close(worn.c, PLAYER_COLORS[q]) || close(worn.c, theirs);
+    look = { id: worn.id, d: worn.d, col: taken ? PLAYER_COLORS[p] : worn.c };
+  }
+  gameLooks.set(key, { at: now, look });
+  return look;
+};
 
 window.isLockedItem = (chips, v) => {
   const i = IT.find(x => isCh(x) && x.look.k === chips && x.look.v === v);

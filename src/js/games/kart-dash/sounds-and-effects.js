@@ -1222,6 +1222,8 @@ function project(cam, cx, cy, cz, VH, HY) {
   cam.cz = z;
 }
 const charKeys = {};
+/* the seat whose kart this is: yours, or your friend's in a live race (rem); none for a computer racer */
+const racerSeat = C => (!C ? me : C.rem ? other(me) : '');
 function charKeyOf(o) {
   const k = o || 'me' + me,
     charKey = charKeys[k];
@@ -1229,7 +1231,7 @@ function charKeyOf(o) {
   if (charKey && now - charKey.t < 2500) return charKey.v;
   let v = '';
   try {
-    v = JSON.stringify(o ? (KX.npcD(o) || {}).ch || '' : CH.get(me));
+    v = JSON.stringify(/^p\d$/.test(o) ? CH.get(o) : o ? (KX.npcD(o) || {}).ch || '' : CH.get(me));
   } catch (_) {
     v = '';
   }
@@ -1268,35 +1270,36 @@ function viewOptions(state, race, mine, viewWidth, viewHeight, Z, t, dt, FZ, FH)
           if (!R || ++R.n > 90) R = KX.rme[me] = { c: CH.get(me), n: 0 };
           return R.c;
         }
+        if (C.rem) return CH.get(racerSeat(C));
         return (KX.npcD(C.nid) || {}).ch || null;
       } catch (_) {
         return null;
       }
     },
-    charKey: C => (C ? 'n' + C.nid : 'me' + me) + '|' + charKeyOf(C ? C.nid : null),
-    paintOf: () => {
-      // shop kart paint for your kart in 3D
+    charKey: C => (C ? 'n' + C.nid : 'me' + me) + '|' + charKeyOf(C ? racerSeat(C) || C.nid : null),
+    paintOf: C => {
+      // shop kart paint of a player's kart in 3D
       try {
-        const v = String((window.wornGlove && wornGlove(me, 'kart')) || '').replace(/^\|/, '');
+        const v = String((window.wornGlove && wornGlove(racerSeat(C), 'kart')) || '').replace(/^\|/, '');
         return /^(flame|stripe|check|star|gold)$/.test(v) ? v : '';
       } catch (_) {
         return '';
       }
     },
-    vcol: () => {
-      // the colour + finish picked in the shop for your ride
+    vcol: C => {
+      // the colour + finish a player picked in the shop for their ride
       try {
         let id = '',
           k = null;
         if (window.wornGlove3d && !window.CH) {
-          const g = wornGlove3d(me, 'kart');
+          const g = wornGlove3d(racerSeat(C), 'kart');
           if (!g) return null;
           id = g.id;
           k = { c: g.c, f: g.f };
         } else {
-          const shop = ((window.CH && CH.get(me)) || {}).shop || {};
+          const shop = ((window.CH && CH.get(racerSeat(C))) || {}).shop || {};
           id = (shop.wear || {})['g-kart'] || '';
-          if (!id || !window.wornGlove || !wornGlove(me, 'kart')) return null;
+          if (!id || !window.wornGlove || !wornGlove(racerSeat(C), 'kart')) return null;
           k = (shop.gcol || {})[id] || {};
         }
         if (!k || id === 'gk-gold') return null;
@@ -1309,8 +1312,8 @@ function viewOptions(state, race, mine, viewWidth, viewHeight, Z, t, dt, FZ, FH)
     vehOf: C => {
       let v = '';
       attempt(() => {
-        if (!C) {
-          v = window.KartPictures && window.wornGlove ? wornGlove(me, 'kart') || '' : '';
+        if (racerSeat(C)) {
+          v = window.KartPictures && window.wornGlove ? wornGlove(racerSeat(C), 'kart') || '' : '';
         } else v = window.KartPictures && KartPictures.npcVeh ? KartPictures.npcVeh(C.nid) : '';
       });
       v = String(v || '').replace(/^\|/, '');

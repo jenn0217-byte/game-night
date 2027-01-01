@@ -29,7 +29,18 @@ function drawRivals(view, { G: race, d, t, dt, SEG, TR, st: state, cpuL, VPRE, l
   for (const rival of cpuL) {
     if (rival.hide) continue;
     const id = VPRE + 'c' + rival.nid + (rival.rem ? 'r' + rival.hj : '');
-    const rider = racerRig(id, view.vehOf(rival), view.charOf(rival), rival.col, view.charKey(rival), rival.hair);
+    // your friend in a live race: their own character, ride, color and paint
+    const pick = rival.rem && view.vcol(rival),
+      rider = racerRig(
+        id,
+        view.vehOf(rival),
+        view.charOf(rival),
+        (pick && pick.c) || rival.col,
+        view.charKey(rival),
+        rival.hair,
+        pick && pick.f,
+        rival.rem && view.paintOf(rival),
+      );
     live.add(id);
     const yawC = clamp(
       (rival.lean || 0) * 0.1 +

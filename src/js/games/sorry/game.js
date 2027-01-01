@@ -331,7 +331,15 @@ function sorryStatic(game) {
   ui.g.rhSt = o;
   return o;
 }
-function sorryPawnSvg(col) {
+function sorryPawnSvg(p) {
+  const col = PLAYER_COLORS[p],
+    look = window.gameLook?.(p, 'pawn'),
+    bought = look && itemPicture(look.id, look.col, 'glossy', { done: () => requestAnimationFrame(render) });
+  if (bought) {
+    const tall = /^(bunny|robot)$/.test(look.d),
+      [size, foot] = tall ? [30, 0.94] : [34, 0.895];
+    return `<ellipse cy="5.2" rx="7.6" ry="2.8" fill="rgba(20,10,50,.28)"/><image href="${bought.src}" x="${-size / 2}" y="${(6 - size * foot).toFixed(1)}" width="${size}" height="${size}"/>`;
+  }
   const [lt] = SORRY_SHADE[col] || [col, col];
   return `<ellipse cy="5.2" rx="6.8" ry="2.6" fill="rgba(20,10,50,.28)"/><path d="M-6.2 4.2C-6.2 .6-3.4-1.6-2.4-4.6H2.4C3.4-1.6 6.2 .6 6.2 4.2C6.2 5.4 4 6 0 6S-6.2 5.4-6.2 4.2Z" fill="${col}"/><path d="M-4.6 3.6C-4.4 .8-2.4-1-1.8-3.4" stroke="${lt}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>
     <circle cy="-7.4" r="5.2" fill="${col}"/><circle cy="-7.4" r="5.2" fill="url(#rhPg)"/><ellipse cx="-1.7" cy="-9.2" rx="1.9" ry="1.3" fill="#fff" opacity=".8"/>`;
@@ -731,7 +739,7 @@ G.race = {
           const [x, y] = sorryPawnPlace(game, p, v, i),
             mv = p === me && options.ring.has(i);
           const small = v < 0 || v === 105;
-          return `<g class="rpw${mv ? ' mv' : ''}${mv && pk.has(i) ? ' pk' : ''}" id="rhp-${p}-${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="${mv ? 'rhring' : 'rhr0'}" cy="1" r="12"${mv ? '' : ' display="none"'}/><g class="rhsc" transform="${small ? 'scale(.72)' : ''}"><g class="rhsq">${sorryPawnSvg(PLAYER_COLORS[p])}</g></g></g>`;
+          return `<g class="rpw${mv ? ' mv' : ''}${mv && pk.has(i) ? ' pk' : ''}" id="rhp-${p}-${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="${mv ? 'rhring' : 'rhr0'}" cy="1" r="12"${mv ? '' : ' display="none"'}/><g class="rhsc" transform="${small ? 'scale(.72)' : ''}"><g class="rhsq">${sorryPawnSvg(p)}</g></g></g>`;
         })
         .join('');
     const order = [other(me), me];
