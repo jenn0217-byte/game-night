@@ -132,18 +132,31 @@ html.ingame.tall-game body {
     margin: 0;
     font-size: 17px !important;
   }
+  /* beside it: on to the next group, so that the whole page fits without scrolling */
+  html body #chx.m3 .maker-next {
+    position: fixed;
+    inset: calc((8px + env(safe-area-inset-top, 0px)) / var(--big, 1))
+      calc((176px + env(safe-area-inset-right, 0px)) / var(--big, 1)) auto auto;
+    z-index: 59;
+    width: calc(150px / var(--big, 1));
+    height: calc(46px / var(--big, 1));
+    min-height: 0;
+    margin: 0;
+    font-size: 15px !important;
+  }
   html body:has(.maker-done):not(:has(#chx.maker-wait))::after {
     content: none;
   }
-  html body:has(.maker-done) #view {
+  html body:has(.maker-done) :is(#view, #chx.m3),
+  html body .wrap:has(#chx) {
     padding-bottom: 0 !important;
   }
   html body #chx.m3 > .chstage {
-    height: calc(100dvh - 84px) !important;
+    height: calc(100dvh / var(--big, 1) - 84px) !important;
     min-height: 0;
   }
   html body #chx.m3 > .chpanel {
-    max-height: calc(100dvh - 156px);
+    max-height: calc(100dvh / var(--big, 1) - 172px);
     margin-bottom: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -276,5 +289,21 @@ html.ingame.tall-game body {
 @media (min-width: 600px) and (min-height: 521px) {
   html body #view > .fsc::after {
     display: none;
+  }
+}
+/* larger text on the smallest phone held sideways: whole words on the character maker's tabs */
+@media (orientation: landscape) and (max-width: 600px) {
+  html.gnbig body #chx.m3 .maker-tabs {
+    gap: 2px;
+    margin-inline: -4px;
+  }
+  html.gnbig body #chx.m3 .maker-tabs .chtab {
+    padding-inline: 0;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html.gnbig body #chx.m3 .maker-tabs .chtab span {
+    font-size: 9.5px !important;
+    letter-spacing: -0.02em;
   }
 }

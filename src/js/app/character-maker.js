@@ -697,7 +697,9 @@ function goTab(t) {
   const element = document.querySelector('#chx.m3'),
     makerStage = element && element.querySelector('.maker-stage'),
     makerPanel = element && element.querySelector('.maker-panel'); // a long list scrolled down: bring the new choices back under the picture
-  if (makerStage && makerPanel && !matchMedia('(orientation:landscape) and (max-height:620px)').matches) {
+  const sideways = matchMedia('(orientation:landscape) and (max-height:620px)').matches;
+  if (makerPanel && sideways) makerPanel.scrollTop = 0; // here the list scrolls by itself: each one opens at its top
+  if (makerStage && makerPanel && !sideways) {
     const lim = makerStage.getBoundingClientRect().bottom,
       top = element.querySelector('.maker-tabs').getBoundingClientRect().top;
     if (top < lim) window.scrollBy(0, top - lim - 6);

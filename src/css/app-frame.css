@@ -49,10 +49,11 @@
 }
 html.gnbig {
   --page-side: 14px;
+  --big: 1.14; /* how much larger the menus are */
 }
 html.gnbig body:not(.ingame) #view,
 html.gnbig body:not(.ingame) #modal {
-  zoom: 1.14;
+  zoom: var(--big);
 }
 /* in a game the board keeps its size, only the words grow */
 html.gnbig body.ingame #view,

@@ -48,6 +48,11 @@ html.dark .chchip {
   border-color: #30313a;
   color: #f2f2f5;
 }
+html.dark .chchip.on {
+  background: #4a2338;
+  border-color: #f2559a;
+  color: #ffd3e5;
+}
 html.dark .chtile {
   background: #24252d;
   border-color: #30313a;
@@ -601,13 +606,14 @@ html.dark .chnote {
   background: #fff;
   color: #1e2233;
   border-radius: 99px;
-  padding: 6px 11px;
+  min-height: 40px;
+  padding: 6px 14px;
   cursor: pointer;
 }
 .chchip.on {
-  border-color: #3d7bff;
-  background: #eaf1ff;
-  color: #3d7bff;
+  border-color: #f2559a;
+  background: #ffe8f1;
+  color: #c2337a;
 }
 .chbtns {
   display: flex;

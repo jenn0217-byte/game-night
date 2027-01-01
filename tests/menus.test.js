@@ -364,6 +364,30 @@ test('the character maker on a small phone shows its choices at once, with whole
   assert.deepEqual(cut, []);
 });
 
+test('the character maker held sideways fits the screen, and every list opens at its top', async () => {
+  const own = await app.open({ viewport: { width: 667, height: 375 } });
+  await own.evaluate(() => document.querySelector('[data-act=chars]').click());
+  await own.locator('#chx.m3 .maker-tabs').waitFor();
+  await own.waitForFunction(
+    () => document.querySelector('.maker-done')?.offsetHeight > 0 && !document.querySelector('.maker-wait'),
+  );
+  const found = await own.evaluate(() => {
+    const panel = document.querySelector('#chx .maker-panel');
+    panel.scrollTop = 9999;
+    const wasDown = panel.scrollTop;
+    document.querySelector('#chx .maker-next').click();
+    const at = selector => document.querySelector(selector).getBoundingClientRect();
+    return {
+      wasDown: wasDown > 20,
+      top: panel.scrollTop,
+      tooTall: document.documentElement.scrollHeight - innerHeight > 2,
+      apart: at('#chx .maker-next').right < at('.maker-done').left && at('.maker-done').bottom < at('.maker-tabs').top,
+    };
+  });
+  assert.deepEqual(found, { wasDown: true, top: 0, tooTall: false, apart: true });
+  await own.context().close();
+});
+
 test('without internet the note stays clear of the logo, and a game whose sign cannot load has its name in words', async () => {
   await tab('new');
   await page.route('**/gl/tvdarts.svg*', route => route.abort());
@@ -596,7 +620,10 @@ test('every game in the list has a real picture, never a letter or an emoji (bla
       if (!pic) bad.push(`${b.dataset.k}: none`);
       else if (/\p{Extended_Pictographic}/u.test(pic.textContent)) bad.push(`${b.dataset.k}: emoji`);
       else if (pic.tagName === 'IMG') {
-        const there = await fetch(pic.src).then(r => r.ok, () => false);
+        const there = await fetch(pic.src).then(
+          r => r.ok,
+          () => false,
+        );
         if (!there) bad.push(`${b.dataset.k}: missing file`);
       }
     }
