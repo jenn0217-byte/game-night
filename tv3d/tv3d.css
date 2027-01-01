@@ -5432,6 +5432,10 @@ html.land #gm .gwph .gwdock .btn {
     font-size: 19px;
     white-space: nowrap;
   }
+  /* the table's page keeps its full size, so its tabs are as large as on the other pages */
+  html #gm .tabs.my3:not(:has(~ :is(.mygrid, .mynbs))) button {
+    font-size: 16px;
+  }
   /* "My cards (4)" next to the X: only as big as fits on one line */
   html.tv3d:not(.land) #gm:has(> .mygrid) > .my3 button {
     font-size: 15px;
