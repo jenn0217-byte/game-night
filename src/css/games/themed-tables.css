@@ -533,3 +533,18 @@ html.ingame #view#view > .bgsc .bgctl > :is(.bgcall:disabled, .bgshout:not(.read
   color: #fff;
   text-shadow: 0 1px 3px rgba(6, 18, 74, 0.75);
 }
+/* Gin Rummy between two hands: one big pink button, and a card that fills a tablet */
+html:not(#z1) #view .grres .btn.grnext {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  background: linear-gradient(#e04a92, #c2367c);
+  color: #fff;
+  box-shadow: 0 3px 0 #94285f;
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  #view .grres {
+    zoom: 1.5;
+    margin-block: 20px auto;
+  }
+}

@@ -296,7 +296,7 @@ window.mancalaPolish = function () {
         ? 'Last seed in your store. Go again!'
         : m.cap
           ? `You captured ${m.cap}!`
-          : `Waiting for ${nameHtml(other(me))}`;
+          : '';
     return m.extra
       ? `${nameHtml(m.by)} landed in their store and goes again`
       : m.cap

@@ -447,7 +447,7 @@ G.fish = {
         ? ''
         : can
           ? `<span class="fpill go">Your turn</span>`
-          : `<span class="fpill">Waiting for ${esc(nameOf(opp))}...</span>`;
+          : `<span class="fpill">${esc(nameOf(opp))}’s turn</span>`;
     /* my hand: fanned rows, laid out by measurement in after() */
     const n = hand.length;
     const rankCounts = {};

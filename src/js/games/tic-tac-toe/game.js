@@ -155,7 +155,7 @@ G.ttt = {
             ? '<span class="tcap win">You won!</span>'
             : `<span class="tcap lose">${esc(nameOf(game.winner))} won!</span>`;
     else if (can) cap = `<span class="tcap go">Your turn · ${myMark}</span>`;
-    else cap = `<span class="tcap">Waiting for ${esc(nameOf(opp))}...</span>`;
+    else cap = `<span class="tcap">${esc(nameOf(opp))}’s turn</span>`;
     const lastOpponent =
       game.status === 'active' && game.last != null && game.b[game.last] !== '.' && game.b[game.last] === opponentMark;
     const note =

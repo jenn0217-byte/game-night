@@ -148,9 +148,9 @@ G.dots = {
     } else
       cap = can
         ? game.again && (game.lines || {})[game.last] === me
-          ? `<span class="dcap go">${game.again > 1 ? 'DOUBLE! ' : ''}GO AGAIN!</span>`
+          ? `<span class="dcap go">${game.again > 1 ? 'Double! ' : ''}Go again!</span>`
           : '<span class="dcap go">Your turn</span>'
-        : `<span class="dcap">Waiting for ${nameHtml(game.turn)}...</span>`;
+        : `<span class="dcap">${nameHtml(game.turn)}’s turn</span>`;
     const left = n * n - counts.p1 - counts.p2;
     const sub =
       st === 'done'

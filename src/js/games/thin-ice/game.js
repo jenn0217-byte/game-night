@@ -954,7 +954,7 @@ function iceSquareView(game) {
         : `<div class="icap lose">${nameHtml(game.winner)} won!</div>`;
   else if (sent) cap = `<div class="icap sent">Sent</div>`;
   else if (can) cap = `<div class="icap go">Your turn · tap a block</div>`;
-  else cap = `<div class="icap wait">Waiting for ${esc(nameOf(game.turn))}…</div>`;
+  else cap = `<div class="icap wait">${esc(nameOf(game.turn))}’s turn</div>`;
   const opp = other(me),
     fx = ui.g.iceFx !== game.id + ':' + game.taps;
   const lastBy = other(game.turn),

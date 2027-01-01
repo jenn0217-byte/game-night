@@ -132,7 +132,7 @@ G.memory = {
     else
       cap = can
         ? `<span class="tcap go">${up.length === 1 ? 'Flip one more' : 'Your turn'}</span>`
-        : `<span class="tcap">${esc(nameOf(opp))} is flipping...</span>`;
+        : `<span class="tcap">${esc(nameOf(opp))}’s turn</span>`;
     if (peeking) cap = '<span class="tcap go">Look closely...</span>';
     const note = peeking
       ? 'Remember where the pairs are'

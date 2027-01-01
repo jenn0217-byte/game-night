@@ -189,10 +189,9 @@ G.gin = {
         game.winner === me
           ? '<span class="tcap win">You won!</span>'
           : `<span class="tcap lose">${esc(nameOf(game.winner))} won!</span>`;
-    else if (result)
-      cap = `<span class="tcap">${result.draw ? 'NO ONE KNOCKED' : result.gin ? esc(result.by === me ? 'YOU' : nameOf(result.by).toUpperCase()) + ' WENT GIN!' : result.under ? 'UNDERCUT!' : esc(result.by === me ? 'YOU' : nameOf(result.by).toUpperCase()) + ' KNOCKED'}</span>`;
+    else if (result) cap = `<span class="tcap">Hand ${game.hn} is over</span>`;
     else if (can) cap = `<span class="tcap go">${game.ph === 'draw' ? 'Draw a card' : 'Discard one'}</span>`;
-    else cap = `<span class="tcap">${esc(nameOf(opp))}'s turn...</span>`;
+    else cap = `<span class="tcap">${esc(nameOf(opp))}’s turn</span>`;
     if (!result && game.status === 'active') {
       const events = game.ev;
       note = can
@@ -231,16 +230,16 @@ G.gin = {
         const h = result.h[p];
         const group = (cards, kind) =>
           `<span class="${kind}">${cards.map(card => `<i>${fishCardSvg(card)}</i>`).join('')}</span>`;
-        return `<div class="grrow${p === result.win ? ' ahead' : ''}"><b>${lab}</b><div class="grmini">${h.melds.map(meld => group(meld, 'grm')).join('')}${h.dead.length ? group(h.dead, 'grd') : ''}</div><em>${h.dw} leftover${h.dw === 1 ? '' : 's'}${h.laid && h.laid.length ? ` (laid off ${h.laid.length})` : ''}</em></div>`;
+        return `<div class="grrow${p === result.win ? ' ahead' : ''}"><b>${lab}</b><div class="grmini">${h.melds.map(meld => group(meld, 'grm')).join('')}${h.dead.length ? group(h.dead, 'grd') : ''}</div><em>${h.dw} leftover${h.dw === 1 ? '' : 's'}${h.laid && h.laid.length ? ` · ${h.laid.length} laid off` : ''}</em></div>`;
       };
       const next = game.next || {},
         done = game.status === 'done';
       panel = `<div class="grres">${result.draw ? '<h2 class="grword">Nobody knocked</h2><p>The deck ran out. Nobody scores.</p>' : `<h2 class="grword${result.win === me ? ' win' : ''}">${result.gin ? 'GIN!' : result.under ? 'Undercut!' : `${result.by === me ? 'You' : esc(nameOf(result.by))} knocked`}</h2><p class="grpts">${result.win === me ? 'You' : esc(nameOf(result.win))} score${result.win === me ? '' : 's'} <b>+${result.pts}</b></p>`}
         ${result.draw ? '' : line(result.by, result.by === me ? 'You' : esc(nameOf(result.by))) + line(other(result.by), other(result.by) === me ? 'You' : esc(nameOf(other(result.by))))}
         <p class="grtot">You ${game.sc[me]} · ${esc(nameOf(opp))} ${game.sc[opp]} <small>first to 100</small></p>
-        ${done ? `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="gin-again">New match</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : next[me] ? `<p class="grwait">Waiting for ${esc(nameOf(opp))} to tap Next hand…</p>` : '<button class="btn" data-act="gin-next">Next hand →</button>'}</div>`;
+        ${done ? `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="gin-again">New match</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : next[me] ? `<p class="grwait">Waiting for ${esc(nameOf(opp))} to tap Next hand…</p>` : '<button class="btn grnext" data-act="gin-next">Next hand</button>'}</div>`;
     }
-    return `${head('Gin Rummy')}${FISH_DEFS}<div class="tsc grsc"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, `<span class="mcsc1">${game.sc[me]}</span>`)}<div class="tmid">${cap}<small class="tnote">${note || `Hand ${game.hn}`}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && !result && game.turn === opp, `<span class="mcsc1">${game.sc[opp]}</span>`)}</div>
+    return `${head('Gin Rummy')}${FISH_DEFS}<div class="tsc grsc"><div class="thud">${ticTacToePlayerBadge(me, 'You', '', can, `<span class="mcsc1">${game.sc[me]}</span>`)}<div class="tmid">${cap}<small class="tnote">${note || (result ? '' : `Hand ${game.hn}`)}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && !result && game.turn === opp, `<span class="mcsc1">${game.sc[opp]}</span>`)}</div>
       <div class="grtable"><div class="gropp">${theirs.map((_, k) => back(k)).join('')}</div>
         ${panel || `<div class="grmid">${stock}${pileTop}</div>`}
         ${result ? '' : `<div class="grdw">${state.b.melds.length ? `${state.b.melds.length} ${state.b.melds.length > 1 ? 'groups' : 'group'} · leftover` : 'Leftover'} points <b>${state.b.dw}</b></div>`}
