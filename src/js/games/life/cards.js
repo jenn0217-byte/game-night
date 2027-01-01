@@ -14,14 +14,14 @@
  */
 /* more spaces than fit on the road: each game deals some of them onto its board; the number is the stretch of road */
 const LIFE_MORE = [
-  [0, '$-5|Pizza for the whole dorm'],
+  [0, '$-5|Movie night snacks'],
   [0, '$-10|Buy a bike'],
   [0, '$+5|Play guitar at a café'],
   [0, '$+10|Win a photo contest'],
   [0, 'L|Make the soccer team'],
   [0, 'L|Go to the big dance'],
   [0, 'L|Learn to sail'],
-  [1, '$+20|Win a pizza contest'],
+  [1, '$+20|Win a puzzle contest'],
   [1, '$+20|Find money in an old coat'],
   [1, 'L|Start a band'],
   [1, 'L|Plant a garden'],
@@ -43,7 +43,7 @@ const LIFE_MORE = [
   [3, 'L|Bike along the coast'],
   [3, 'L|Float like an astronaut'],
   [3, 'Y|Kids win the championship|5'],
-  [3, 'Y|Kids’ pizza party|-5'],
+  [3, 'Y|Kids need new shoes|-5'],
   [3, 'O|Family beach vacation|100'],
   [3, '+|Shortcut through the woods'],
   [4, '$+35|Your team wins the cup'],
