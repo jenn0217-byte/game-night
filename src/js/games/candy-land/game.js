@@ -955,6 +955,16 @@ function candyLand(game, move) {
   if (game.status === 'done' && move.to >= CANDY_SQUARES) {
     const c = document.getElementById('cdl-cap');
     if (c) c.classList.add('show');
+    const pill = document.getElementById('cdl-pill'),
+      bottom = document.querySelector('.gp-cdl .cdl-bot');
+    if (pill) {
+      pill.innerHTML = candyEndWords(game);
+      pill.classList.add(game.winner === me ? 'won' : 'lost');
+    }
+    if (bottom) {
+      bottom.outerHTML = candyEndButtons(game);
+      fitCandyBoard();
+    }
     candyConfetti(element);
     return;
   }
@@ -1024,6 +1034,34 @@ function candyHelp() {
   <li><b>First to the Candy Castle wins.</b> A card that goes too far does not count.</li></ol>
   <div class="row gphf"><button class="btn" data-act="trail-helpx">Got it</button></div></div>`;
 }
+const candySeenKey = game => 'gn-cdl-seen-' + game.id + '-' + me;
+/* the number of the last card this phone has shown */
+function lastCandyCardSeen(game) {
+  const kept = Saved.get(candySeenKey(game)),
+    key = game.drawN || 0;
+  if (kept != null) return +kept;
+  return game.mv && game.mv.by !== me ? key - 1 : key;
+}
+/* true while the last card and its hops still have to be seen here */
+function candyMoveToShow(game) {
+  const key = game.drawN || 0,
+    run = candyMotion[game.id];
+  if (run && run.key === key) return !run.done;
+  return !!game.mv && key > lastCandyCardSeen(game);
+}
+const candyDrewWords = game =>
+  game.mv.by === me
+    ? `You drew ${candyCardName(game.mv.card)}`
+    : `${nameHtml(game.mv.by)} drew ${candyCardName(game.mv.card)}`;
+const candyEndWords = game =>
+  game.winner === me ? 'You reached the Candy Castle!' : `${nameHtml(game.winner)} reached the castle`;
+const candyEndButtons = game =>
+  `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="trail-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
+/* the result card waits until the last card has turned over and the pawn stands at the castle */
+holdResultCard('trail', game => {
+  const run = candyMotion[game.id];
+  return (!!run && !run.done && performance.now() - run.t0 < 15000) || performance.now() < candyIsBusy;
+});
 G.trail = {
   title: 'Candy Land',
   blurb: 'Draw color cards and race to the Candy Castle. Real rules.',
@@ -1110,8 +1148,9 @@ G.trail = {
         ).join('')}</div></div>`;
       }
     } else if (game.status === 'done') {
-      pill = game.winner === me ? 'You reached the Candy Castle!' : `${nameHtml(game.winner)} reached the castle`;
-      bot = `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="trail-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
+      const moving = candyMoveToShow(game);
+      pill = moving ? candyDrewWords(game) : candyEndWords(game);
+      bot = moving ? '<div class="gp-bot cdl-bot"></div>' : candyEndButtons(game);
     } else {
       const move = game.mv,
         last = move && move.card;
@@ -1138,7 +1177,7 @@ G.trail = {
       ? `<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me, opp].map((p, j) => `<div class="cdl-fd-c" style="--d:${0.3 + j * 0.6}s"><div class="cdl-flip">${candyCard(null)}${candyCard(game.fd[p], 1)}</div><b>${p === me ? 'You' : nameHtml(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${game.fd.first === me ? 'You go first!' : nameHtml(game.fd.first) + ' goes first!'}</p><small>Tap to start</small></div></div>`
       : '';
     const av = p => (pawn[p] != null && !pawn3(p) ? `<span class="cdl-av">${pawnSvg(p)}</span>` : null);
-    const top = `<div class="gp-top">${playerBadge(me, 'You', setup ? '' : `Square ${sq(me)}`, game.status === 'active' && game.turn === me, av(me))}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : (game.status === 'active' && game.turn === me) || (setup && pawn[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${playerBadge(opp, nameHtml(opp), setup ? '' : `Square ${sq(opp)}`, game.status === 'active' && game.turn === opp, av(opp))}</div>`;
+    const top = `<div class="gp-top">${playerBadge(me, 'You', setup ? '' : `Square ${sq(me)}`, game.status === 'active' && game.turn === me, av(me))}<div class="gp-pill${game.status === 'done' ? (candyMoveToShow(game) ? '' : game.winner === me ? ' won' : ' lost') : (game.status === 'active' && game.turn === me) || (setup && pawn[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${playerBadge(opp, nameHtml(opp), setup ? '' : `Square ${sq(opp)}`, game.status === 'active' && game.turn === opp, av(opp))}</div>`;
     const pawns = P.map(p =>
       pawn[p] != null
         ? `<div class="cdl-pw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}${(game.stuck || {})[p] != null ? ' stuck' : ''}" id="cdl-pw-${p}" style="--pc:${PLAYER_COLORS[p]};--tc:${CANDY_PAWN[pawn[p]][0]}">${pawn3(p) ? `<span class="cdl-c3">${pawn3(p)}</span>` : pawnSvg(p)}</div>`
@@ -1158,15 +1197,11 @@ G.trail = {
     fitCandyBoard();
     const id = game.id,
       key = game.drawN || 0;
-    const seenKey = 'gn-cdl-seen-' + id + '-' + me;
-    let seen = null;
-    const v = Saved.get(seenKey);
-    if (v != null) seen = +v;
-    if (seen == null) seen = game.mv && game.mv.by !== me ? key - 1 : key;
+    const seen = lastCandyCardSeen(game);
     const A = candyMotion[id];
     if (key > seen && game.mv && !(A && A.key === key))
       candyMotion[id] = { t0: performance.now(), key, mv: game.mv, done: false };
-    Saved.set(seenKey, String(key));
+    Saved.set(candySeenKey(game), String(key));
     const B = candyMotion[id];
     if (B && B.key === key && !B.done) runCandyMove(game, B);
     else {

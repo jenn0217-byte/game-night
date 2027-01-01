@@ -229,3 +229,7 @@
   top: 150px;
   margin-top: 0;
 }
+/* who won is told once the last piece lies in the tray */
+.sgst.sgplaying .sgmid {
+  visibility: hidden;
+}

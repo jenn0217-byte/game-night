@@ -123,7 +123,7 @@ G.slides = {
         : can
           ? theirs || 'Your turn: tap the spinner'
           : `Waiting for ${nameHtml(opp)}`;
-    const top = `<div class="gp-top">${playerBadge(me, 'You', game.pos[me] ? 'Square ' + game.pos[me] : 'Start', can)}<div class="gp-pill${game.status === 'done' ? (game.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${playerBadge(opp, nameHtml(opp), game.pos[opp] ? 'Square ' + game.pos[opp] : 'Start', game.status === 'active' && game.turn === opp)}</div>`;
+    const top = `<div class="gp-top">${playerBadge(me, 'You', game.pos[me] ? 'Square ' + game.pos[me] : 'Start', can)}<div class="gp-pill${game.status === 'done' ? (ladderSpinToShow(game) ? '' : game.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${playerBadge(opp, nameHtml(opp), game.pos[opp] ? 'Square ' + game.pos[opp] : 'Start', game.status === 'active' && game.turn === opp)}</div>`;
     const wedges = LADDER_WHEEL_COLORS.map((c, k) => {
       const a0 = k * 60 - 90,
         a1 = a0 + 60,
@@ -135,8 +135,8 @@ G.slides = {
     }).join('');
     const spinner = `<button class="slspin${can ? '' : ' idle'}" ${can ? 'data-act="slides-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="slspg" cx=".5" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#3A0A2A" stop-opacity=".22"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#E45A99"/><circle cx="50" cy="50" r="48" fill="#fff"/>${wedges}<circle cx="50" cy="50" r="46" fill="url(#slspg)"/><circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-width="3.4"/><g class="slarrow" id="sl-disc" style="transform:rotate(${ladderRest(game.spin)}deg)"><path d="M50 21.5L58 40H42Z" fill="#fff" stroke="#2A2035" stroke-width="2" stroke-linejoin="round"/></g><circle cx="50" cy="50" r="16" fill="#fff" stroke="#2A2035" stroke-width="2"/><text id="sl-hub" x="50" text-anchor="middle" font-weight="700" fill="#C2337A" font-family="Fredoka,Arial,sans-serif"></text></svg></button>`;
     const bot =
-      game.status === 'done'
-        ? `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="slides-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`
+      game.status === 'done' && !ladderSpinToShow(game)
+        ? ladderEndButtons(game)
         : `<div class="gp-bot slbot">${spinner}</div>`;
     const cap =
       game.status === 'done'
@@ -150,12 +150,8 @@ G.slides = {
     fitGameHeight(element);
     fitLadderBoard();
     const id = game.id || 'x',
-      key = game.spinN || 0;
-    let seen = LADDER_SEEN[id];
-    if (seen == null) {
-      let ls = Saved.get('gn-sl-seen-' + id);
-      seen = ls == null || isNaN(+ls) ? (game.mv && game.mv.by !== me && game.turn === me ? key - 1 : key) : +ls;
-    }
+      key = game.spinN || 0,
+      seen = lastLadderSpinSeen(game);
     const A = LADDER_MOTION[id];
     if (key > seen && game.mv && !(A && A.key === key)) {
       LADDER_MOTION[id] = {
@@ -175,6 +171,7 @@ G.slides = {
     else {
       placeLadderPawns(game);
       ladderHub(game.status === 'active' && game.turn === me ? 'SPIN' : game.spin ? ladderStep(game, game.spin) : '');
+      if (game.status === 'done') document.getElementById('sl-cap')?.classList.add('show');
     }
     if (game.status === 'active' && game.turn === me && !ui.g.slHinted && showOnce('gn-sl-hint')) {
       ui.g.slHinted = 1;
@@ -237,6 +234,24 @@ const LADDER_WHEEL_COLORS = ['#F2437F', '#FF8C3A', '#F2B21B', '#2DB67C', '#2E86E
   LADDER_RIDE_MS = 2000;
 const ladderStep = (game, spin) => (game.quick ? QUICK_SPINS[spin - 1] : spin);
 /* the middle of the spinner: Spin on your turn, then the number it landed on */
+/* the number of the last spin this phone has shown */
+function lastLadderSpinSeen(game) {
+  const id = game.id || 'x',
+    key = game.spinN || 0;
+  if (LADDER_SEEN[id] != null) return LADDER_SEEN[id];
+  const kept = Saved.get('gn-sl-seen-' + id);
+  if (kept == null || isNaN(+kept)) return game.mv && game.mv.by !== me && game.turn === me ? key - 1 : key;
+  return +kept;
+}
+/* true while the last spin and its hops still have to be seen here */
+function ladderSpinToShow(game) {
+  const key = game.spinN || 0,
+    run = LADDER_MOTION[game.id || 'x'];
+  if (run && run.key === key) return !run.done;
+  return !!game.mv && key > lastLadderSpinSeen(game);
+}
+const ladderEndButtons = game =>
+  `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="slides-again">Play again</button><button class="gp-x" data-act="archive" data-id="${game.id}">Clear from list</button></div></div>`;
 function ladderHub(t) {
   const element = document.getElementById('sl-hub');
   if (!element) return;
@@ -572,6 +587,12 @@ function runLadderMove(game, run) {
       if (game.status === 'done') {
         const element = document.getElementById('sl-cap');
         if (element) element.classList.add('show');
+        if (pill) pill.classList.add(game.winner === me ? 'won' : 'lost');
+        const spinner = document.querySelector('.gp-sl .slbot');
+        if (spinner) {
+          spinner.outerHTML = ladderEndButtons(game);
+          fitLadderBoard();
+        }
       }
       if (game.status === 'active' && game.turn === me && seat !== me) {
         const pill = document.querySelector('.gp-sl .gp-pill');
@@ -585,6 +606,11 @@ function runLadderMove(game, run) {
   }
   requestAnimationFrame(tick);
 }
+/* the result card waits until the last spin, hops and ride have been seen */
+holdResultCard('slides', game => {
+  const run = LADDER_MOTION[game.id];
+  return !!run && !run.done && performance.now() - run.t0 < 15000;
+});
 /* one calm landing glow on a square */
 function ladderGlow(land, col) {
   const element = document.querySelector('.gp-sl .slcam'),

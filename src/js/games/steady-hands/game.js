@@ -1774,6 +1774,7 @@ function surgeryLoop() {
     view.run = false;
     return;
   }
+  view.el.parentNode.classList.toggle('sgplaying', game.status === 'done' && !!(state.rp || state.fly));
   const time = performance.now(),
     mine = game.status === 'active' && game.turn === me,
     busy =
@@ -1840,6 +1841,12 @@ function surgeryMount(game) {
   }
 }
 
+/* the result card waits until the last piece has been pulled out and has dropped into the tray */
+holdResultCard('surgeon', game => {
+  const state = ui.g.sg,
+    still = state && state.id === game.id && (state.rp || state.fly);
+  return !!still && performance.now() - still.t0 < 5000;
+});
 G.surgeon = {
   title: 'Operation',
   blurb: 'Pull out the funny ailments without touching the sides.',
