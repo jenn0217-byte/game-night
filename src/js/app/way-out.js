@@ -232,7 +232,7 @@
       };
       requestAnimationFrame(look);
     },
-    /* out of a game: the panel comes first, and the page changes behind it */
+    /* the panel comes first, and the page changes behind it */
     goBehind(change) {
       if (leaving) return;
       if (!shows() || document.hidden) {
@@ -243,12 +243,12 @@
       sweep();
       this.whenCovered(() => {
         leaving = false;
-        isInGame = false; // this change has had its panel
         ui.coveredChange = true;
         try {
           change();
         } finally {
           ui.coveredChange = false;
+          isInGame = document.body.classList.contains('ingame'); // this change has had its panel
         }
       });
     },

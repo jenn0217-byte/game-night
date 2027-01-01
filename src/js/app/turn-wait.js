@@ -877,7 +877,12 @@ const TAPS = {
     }
     const rect = element.getBoundingClientRect();
     ui.zoomFrom = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-    go(element.dataset.id);
+    const { id } = element.dataset,
+      game = games.find(game => game.id === id);
+    /* a game that opens in stages has its own cover */
+    if (route.screen === 'home' && window.pinkPanel && game && !G[game.type]?.stage)
+      window.pinkPanel.goBehind(() => go(id));
+    else go(id);
   },
   async new(element) {
     ui.rematchFrom = null;
