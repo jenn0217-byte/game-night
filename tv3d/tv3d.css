@@ -1394,8 +1394,11 @@ html.upr #tvstage .lfp .row {
   overflow: hidden;
 }
 html.upr #tvstage .lfmo .band h1 {
-  font-size: 4rem;
-  padding: 0 3rem;
+  font-size: 2.9rem;
+  line-height: 1.02;
+  padding: 0 1.5rem;
+  white-space: normal;
+  text-wrap: balance;
 }
 html.upr #tvstage .cqdash:has(> :nth-child(3)) .cqpc .sus {
   font-size: 1.75rem !important;

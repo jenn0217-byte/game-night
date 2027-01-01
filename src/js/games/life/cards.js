@@ -300,8 +300,9 @@ setTimeout(() => {
   G.life.resLine = game => {
     lifeUse(game);
     const w = W(game),
-      opponent = other(w),
-      a = lifeNet(game.pl[w]),
+      opponent = other(w);
+    if (lifeIsWizard()) return lifeSchoolResult(game, w);
+    const a = lifeNet(game.pl[w]),
       b = lifeNet(game.pl[opponent]);
     return game.winner === 'tie'
       ? 'Both ' + lifeMoney(a)

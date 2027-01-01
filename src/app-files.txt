@@ -242,12 +242,17 @@ games/life/cards
 games/life/events
 games/life/long-life
 games/life/wizard-school
+games/life/school-rules
+games/life/magic-land
+games/life/school-pictures
+games/life/school-broom
 games/life/lands
 games/life/board
 games/life/cars-and-spinner
 games/life/camera
 games/life/choices
 games/life/screen
+games/life/school-screen
 games/life/spin-and-drive
 app/game-icons
 app/game-order

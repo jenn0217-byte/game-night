@@ -95,7 +95,8 @@ const LIFE_STOOD = {};
 function lifeSetCar(opponent, x, y, a, lift) {
   LIFE_STOOD[opponent] = [x, y, a];
   const element = document.getElementById('lpcar-' + opponent);
-  if (element)
+  if (element && lifeIsWizard()) lifeSetBroom(element, opponent, x, y, a);
+  else if (element)
     element.style.transform = `translate(${x.toFixed(1)}px,${(y - (lift || 0)).toFixed(1)}px) translate(-50%,-50%) rotate(${((a * 180) / Math.PI).toFixed(1)}deg)`;
 }
 const LIFE_PARK = {};
@@ -184,13 +185,16 @@ const lifeDealHouses = (v, o) =>
 const lifePaidOn = j =>
   j === 'Accountant'
     ? 'Taxes due'
-    : lifeIsWizard()
-      ? LIFE_WIZARD_HAPPENS[LIFE_SPACES.findIndex(s => s.t === 'J' && s.job === j)][0]
-      : j === 'Police Officer'
-        ? 'Parking ticket and speeding'
-        : (LIFE_SPACES.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
+    : j === 'Police Officer'
+      ? 'Parking ticket and speeding'
+      : (LIFE_SPACES.find(s => s.t === 'J' && s.job === j) || {}).txt || '';
 /* the turn is only handed over on screen once the mover's spin, drive and event card have finished on this phone */
 function lifeHold(game) {
+  /* at school every card comes first, also your own */
+  if (game && game.theme === 'wizard' && game.status === 'active' && game.turn === me) {
+    const run = lifeMotion[game.id || 'x'];
+    if (lifeSchoolTells(game) || (run && !run.done) || performance.now() < LIFE_BUSY) return true;
+  }
   if (
     !game ||
     game.status !== 'active' ||
@@ -251,8 +255,6 @@ const lifeOfferPill = offer =>
               : offer.k === 'dream'
                 ? 'Go on the trip?'
                 : {
-                    wand: 'Pick a wand',
-                    pet: 'Pick your pet',
                     second: 'A new career?',
                     vacation: 'Buy a vacation home?',
                   }[offer.k] || '';

@@ -1642,7 +1642,7 @@
             .sort((a, b) => sc[b] - sc[a])
             .map(
               x =>
-                `<span class="${x === ME ? 'me' : ''}"><i style="background:${L.pcol[x] || '#ccc'}"></i>${L.esc(names[x] || x)}<b>${KEY === 'tvlife' ? (sc[x] < 0 ? '−$' : '$') + Math.abs(sc[x]).toLocaleString('en-US') : sc[x]}</b></span>`,
+                `<span class="${x === ME ? 'me' : ''}"><i style="background:${L.pcol[x] || '#ccc'}"></i>${L.esc(names[x] || x)}<b>${KEY === 'tvlife' && !pb.theme ? (sc[x] < 0 ? '−$' : '$') + Math.abs(sc[x]).toLocaleString('en-US') : sc[x]}</b></span>`,
             )
             .join('')}</div>`
         : '';
@@ -2400,6 +2400,14 @@
             'Count-Up: the highest total wins.',
             '301: get down to exactly zero. Go under and that turn is a bust.',
           ],
+          lifeSchool: [
+            'Win the House Cup',
+            'Answer the hat to find your house, then pick a wand with a lucky number.',
+            'Flick the wheel and fly. Red spaces stop you to pick classes, a pet or a club.',
+            'Classes and pets give house points at every feast. Dark spaces are mischief.',
+            'Spell cards stay secret until the end. 10 gold is 1 point.',
+            'The house with the most points wins the cup.',
+          ],
           tvlife: [
             'Retire with the most money',
             'Pick college or a career. College costs $100,000, but its careers pay the most.',
@@ -2540,7 +2548,7 @@
             'Drive through a present to get an item, then tap it to use it.',
             'Three laps.',
           ],
-        }[KEY];
+        }[KEY === 'tvlife' && st && st.theme ? 'lifeSchool' : KEY];
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const WITH_KEYS = {
         tvbox: {

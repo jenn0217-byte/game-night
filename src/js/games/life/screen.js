@@ -21,11 +21,12 @@ G.life = {
     const lives = (long, name, text, picture) =>
       `<button class="lfboard${pick.long === long ? ' chosen' : ''}" data-act="life-length" data-v="${long}" aria-pressed="${pick.long === long}">${picture}<b>${name}</b><small>${text}</small></button>`;
     const choices = LIFE_WIZARD_OPEN
-      ? `<div class="lfboards">${board('classic', 'Classic', 'The road you know')}${board('wizard', 'Wizard school', 'Brooms, wands and pets')}</div><div class="lflength">${length(0, 'Regular', '80 spaces')}${length(1, 'Long Life', '120 spaces, grandkids')}</div>`
+      ? `<div class="lfboards">${board('classic', 'Classic', 'The road you know')}${board('wizard', 'Wizard school', 'Win the House Cup')}</div><div class="lflength">${length(0, 'Regular', '80 spaces')}${length(1, 'Long', '120 spaces')}</div>`
       : `<div class="lfboards">${lives(0, 'Regular', '80 spaces', lifeLandPicture('classic'))}${lives(1, 'Long Life', '120 spaces, grandkids', lifeLongPicture())}</div>`;
-    return `<h2>New Game of Life</h2>${choices}<p class="sub">Spin and drive through life. Red spaces are stops. Most money at retirement wins. You go first.</p>${startRow('life')}`;
+    return `<h2>New Game of Life</h2>${choices}<p class="sub">${pick.theme === 'wizard' ? 'The hat picks your house. Collect house points for seven school years. The most points win the cup. You go first.' : 'Spin and drive through life. Red spaces are stops. Most money at retirement wins. You go first.'}</p>${startRow('life')}`;
   },
   async start({ theme, long } = lifePicked()) {
+    if (theme === 'wizard') return lifeSchoolStart(long);
     const mk = () => ({
       pos: null,
       cash: 10,
@@ -41,8 +42,7 @@ G.life = {
     await create(
       base('life', {
         pl: { p1: mk(), p2: mk() },
-        ...(theme === 'wizard' ? { theme } : {}),
-        board: lifeDeal(Math.random, long, theme === 'wizard'),
+        board: lifeDeal(Math.random, long),
         turn: me,
         phase: 'play',
         offer: null,
@@ -55,17 +55,18 @@ G.life = {
   myMove: game => game.status === 'active' && game.turn === me,
   sub: game => {
     lifeUse(game);
+    if (lifeIsWizard()) return lifeSchoolLine(game);
     const myPlayer = game.pl[me],
       opponent = other(me),
       lm = game.lastBy && game.lastBy[opponent];
     if (game.status === 'active' && game.turn === me && lm) {
-      const said = lifeWords(lm);
-      return said.length > 46 ? said.slice(0, 45) + '…' : said;
+      return lm.length > 46 ? lm.slice(0, 45) + '…' : lm;
     }
-    return myPlayer.career ? `${lifeWords(myPlayer.career[0])} · ${lifeMoney(myPlayer.cash)}` : 'Choosing a path';
+    return myPlayer.career ? `${myPlayer.career[0]} · ${lifeMoney(myPlayer.cash)}` : 'Choosing a path';
   },
   view(game) {
     lifeUse(game);
+    if (lifeIsWizard()) return lifeSchoolView(game);
     const hold = lifeHold(game);
     if (hold) lifeHoldPoll(game.id);
     const act = game.status === 'active',
@@ -112,7 +113,7 @@ G.life = {
     if (act && (ui.g.lpGarage || firstLook)) {
       const L =
         ui.g.lpDraft || (ui.g.lpDraft = !game['look_' + me] && lifeSaved() ? { ...lifeSaved() } : lifeLook(game, me));
-      const prev = { ...myPlayer, married: 1, kids: 2, ...(lifeIsWizard() ? { pet: myPlayer.pet || 'Owl' } : {}) };
+      const prev = { ...myPlayer, married: 1, kids: 2 };
       const taken = lifeLook(game, opp).car;
       if (L.car === taken) L.car = LIFE_VANS.map(x => x[1]).find(c => c !== taken);
       const sw = (k, list) =>
@@ -122,11 +123,11 @@ G.life = {
             return `<button class="${L[k] === c ? 'on' : ''}${tk ? ' taken' : ''}" style="--c:${c}" ${tk ? `disabled aria-label="${n}, ${nameHtml(opp)}’s van"` : `data-act="life-look" data-k="${k}" data-c="${c}" aria-label="${n}"`} role="radio" aria-checked="${L[k] === c}">${tk ? initialHtml(opp) : ''}</button>`;
           })
           .join('')}</div>`;
-      sheet = `<div class="gp-sheet lpsheet lpgar${innerHeight < 640 ? ' tight' : ''}"><h3>${lifeIsWizard() ? 'Your broom' : 'Your van'}</h3><div class="lpgprev" id="lp-gprev">${lifeCarSvg(me, prev, L)}</div><p class="lpgl">${lifeIsWizard() ? 'Basket' : 'Van'}</p>${sw('car', LIFE_VANS)}<p class="lpgl">You</p>${sw('me', LIFE_PEGS)}${lifeIsWizard() ? '' : `<p class="lpgl">Your spouse</p>${sw('sp', LIFE_PEGS)}`}<button class="btn" data-act="life-look-done">${firstLook ? 'Let’s go' : 'Done'}</button></div>`;
+      sheet = `<div class="gp-sheet lpsheet lpgar${innerHeight < 640 ? ' tight' : ''}"><h3>Your van</h3><div class="lpgprev" id="lp-gprev">${lifeCarSvg(me, prev, L)}</div><p class="lpgl">Van</p>${sw('car', LIFE_VANS)}<p class="lpgl">You</p>${sw('me', LIFE_PEGS)}<p class="lpgl">Your spouse</p>${sw('sp', LIFE_PEGS)}<button class="btn" data-act="life-look-done">${firstLook ? 'Let’s go' : 'Done'}</button></div>`;
     } else if (!act && ui.g.lpScore)
       sheet = `<div class="gp-sheet lpsheet"><h3>${game.winner === 'tie' ? 'It’s a tie!' : game.winner === me ? 'You won!' : nameHtml(game.winner) + ' won!'}</h3>${lifeBreak(game)}<div class="row"><button class="btn" data-act="life-again">Play again</button><button class="btn ghost" data-act="life-score-x">See the board</button></div><button class="lpclr" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
     else if (can && !myPlayer.path)
-      sheet = `<div class="gp-sheet lpsheet"><h3>Choose your road</h3>${lifeRecap(game)}<div class="lpkards2">${lifeCard('college', 0, lifeIsWizard() ? lifeDrawing('castle') : '🎓', 'College', `<span class="lpln">Bigger salaries after you graduate</span>${money('Loan', 100, 'neg')}`, flip, 'life-path', 'college')}${lifeCard('job', 1, lifeIsWizard() ? lifeDrawing('potion') : '💼', lifeIsWizard() ? 'Magic shop' : 'Career', `<span class="lpln">Start working and earning now</span>${money('Loan', 0)}`, flip, 'life-path', 'career')}</div></div>`;
+      sheet = `<div class="gp-sheet lpsheet"><h3>Choose your road</h3>${lifeRecap(game)}<div class="lpkards2">${lifeCard('college', 0, '🎓', 'College', `<span class="lpln">Bigger salaries after you graduate</span>${money('Loan', 100, 'neg')}`, flip, 'life-path', 'college')}${lifeCard('job', 1, '💼', 'Career', `<span class="lpln">Start working and earning now</span>${money('Loan', 0)}`, flip, 'life-path', 'career')}</div></div>`;
     else if (can && game.offer) sheet = lifeOfferSheet(game, flip);
     else if (canSpin && ui.g.lpShop) sheet = lifeShopSheet(game);
     if (ui.g.lpTiles && !(can && game.offer) && !(act && (ui.g.lpGarage || firstLook)))
@@ -135,7 +136,7 @@ G.life = {
     const cap = !act
       ? `<div class="gp-msg ${game.winner === me ? 'win' : game.winner === 'tie' ? '' : 'lose'}">${game.winner === me ? 'You won!' : game.winner === 'tie' ? 'It’s a tie!' : String(nameHtml(game.winner)) + ' won!'}</div>`
       : '';
-    return `${head('The Game of Life')}${lifePage(`<div class="gp gp-life" style="--land:${lifeLand().grass}">${top}<div class="gp-mid">${world}${act ? `<div class="lp-pill${can ? ' go' : ''}" id="lp-pill">${pill}</div>` : ''}${cap}</div>${bot}<button class="gp-c l${lifeCam.map ? ' on' : ''}" data-act="life-map" aria-label="Whole board">${MAP_ICON}</button></div>${sheet}`)}`;
+    return `${head('The Game of Life')}<div class="gp gp-life" style="--land:${lifeLand().grass}">${top}<div class="gp-mid">${world}${act ? `<div class="lp-pill${can ? ' go' : ''}" id="lp-pill">${pill}</div>` : ''}${cap}</div>${bot}<button class="gp-c l${lifeCam.map ? ' on' : ''}" data-act="life-map" aria-label="Whole board">${MAP_ICON}</button></div>${sheet}`;
   },
   after(game) {
     lifeUse(game);
@@ -255,6 +256,8 @@ G.life = {
         if (!mover && a && (a.pos !== b.pos || a.path !== b.path) && b.pos != null && !(a.pos != null && b.pos < a.pos))
           mover = { p, a, b };
       });
+      /* a big exam is spun too, but the broom stays where it is */
+      if (!mover && lifeIsWizard() && game.mv && game.spin) mover = { p: game.mv.by, a: game.mv.from, b: game.mv.to };
     }
     const A = lifeMotion[id];
     if (mover && !(A && A.key === key)) {
@@ -284,6 +287,7 @@ G.life = {
         lifeSnap(lifeCam, f[0], f[1]);
       } else lifeTarget(lifeCam, f[0], f[1]);
     }
+    if (lifeIsWizard() && !(spin && spin.key === key && !spin.done)) lifeSchoolTell(game);
     if (game.status === 'done') {
       const cap = element.querySelector('.gp-msg.win,.gp-msg.lose,.gp-msg:not(.sub)');
       if (EndMoments[id] === 2) {
@@ -301,8 +305,13 @@ G.life = {
         const go = () => {
           const game = cur();
           if (!game || game.id !== id) return;
-          if (busy()) return setTimeout(go, 150);
-          if (!EndMoments['c' + id]) {
+          if (busy() || (lifeIsWizard() && lifeSchoolTells(game))) return setTimeout(go, 150);
+          if (lifeIsWizard()) {
+            if (!EndMoments['c' + id]) {
+              EndMoments['c' + id] = 1;
+              return lifeCupScene(game, go);
+            }
+          } else if (!EndMoments['c' + id]) {
             EndMoments['c' + id] = 1;
             return lgCount(
               P.map(q => [q, game.pl[q].cash, lifeNet(game.pl[q])]),
@@ -310,6 +319,7 @@ G.life = {
             );
           }
           if (
+            !lifeIsWizard() &&
             P.some(q => {
               const element = document.querySelector('#view .gp-life .lpp.' + q + ' em');
               return element && element.textContent !== lifeMoney(lifeNet(game.pl[q]));
@@ -331,6 +341,7 @@ G.life = {
             return setTimeout(go, 100);
           }
           EndMoments[id] = 2;
+          if (lifeIsWizard()) render();
           setTimeout(
             () =>
               document
@@ -466,12 +477,7 @@ G.life = {
         b.setAttribute('aria-checked', on);
       });
       const box = document.getElementById('lp-gprev');
-      if (box)
-        box.innerHTML = lifeCarSvg(
-          me,
-          { ...game.pl[me], married: 1, kids: 2, ...(lifeIsWizard() ? { pet: game.pl[me].pet || 'Owl' } : {}) },
-          L,
-        );
+      if (box) box.innerHTML = lifeCarSvg(me, { ...game.pl[me], married: 1, kids: 2 }, L);
       return;
     }
     if (action === 'life-look-done') {
@@ -511,12 +517,12 @@ G.life = {
       return;
     }
     if (!game || game.turn !== me || game.status !== 'active' || lifeHold(game)) return;
+    if (lifeIsWizard()) return lifeSchoolAct(action, element, game);
     const players = clone(game.pl),
       me_ = players[me],
       opp = other(me);
     const plainUpdate = upd,
       lifeUpdate = (game, patch) => {
-        if (patch && patch.msg) patch.msg = lifeWords(patch.msg);
         if (patch && patch.msg) patch.lastBy = { [me]: patch.msg };
         return plainUpdate(game, replaceFields(game, patch, ['offer', 'ev', 'wg', 'mv', 'fin']));
       };
@@ -536,21 +542,6 @@ G.life = {
     };
     if (action === 'life-path') {
       me_.path = element.dataset.v;
-      const wizard = lifeIsWizard();
-      let sorted = '';
-      if (wizard) {
-        /* the hat puts the second player into another school house most of the time */
-        const free = LIFE_SCHOOL_HOUSES.map((_, k) => k).filter(k => k !== players[opp].order);
-        me_.order =
-          Math.random() < 0.25 && players[opp].order != null ? players[opp].order : free[randomInt(free.length)];
-        sorted = `: house ${LIFE_SCHOOL_HOUSES[me_.order][0]}!`;
-      }
-      const wands = () =>
-        shuffle(
-          LIFE_WANDS.map((name, k) => [name, k + 1]).filter(
-            ([, n]) => n !== players[opp].stock && n !== players[opp].wand,
-          ),
-        ).slice(0, 3);
       let sv = !game['look_' + me] && lifeSaved();
       if (sv && sv.car === lifeLook(game, opp).car)
         sv = { ...sv, car: LIFE_VANS.map(x => x[1]).find(c => c !== lifeLook(game, opp).car) };
@@ -561,16 +552,15 @@ G.life = {
         await lifeUpdate(game, {
           pl: players,
           ...lk,
-          ...(wizard ? { offer: { k: 'wand', o: wands() } } : {}),
-          msg: `${nameOf(me)} heads to college${sorted}`,
+          msg: `${nameOf(me)} heads to college`,
         });
       } else {
         me_.pos = 9;
         await lifeUpdate(game, {
           pl: players,
           ...lk,
-          offer: wizard ? { k: 'wand', o: wands() } : { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'start' },
-          msg: wizard ? `${nameOf(me)} starts in a magic shop${sorted}` : `${nameOf(me)} starts a career`,
+          offer: { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'start' },
+          msg: `${nameOf(me)} starts a career`,
         });
       }
       return;
@@ -593,7 +583,7 @@ G.life = {
     }
     if (action === 'life-stock') {
       const n = ui.g.lpStockPick;
-      if (!n || me_.stock || players[opp].stock === n || players[opp].wand === n || game.offer) return;
+      if (!n || me_.stock || players[opp].stock === n || game.offer) return;
       me_.stock = n;
       me_.cash -= 50;
       lifeFix(me_);
@@ -668,26 +658,6 @@ G.life = {
           msg = `${nameOf(me)} bought a ${h[0]}`;
         } else msg = `${nameOf(me)} keeps renting`;
         await lifeUpdate(game, { pl: players, offer: null, again: 1, msg });
-        return;
-      }
-      if (offer.k === 'wand') {
-        const [name, n] = offer.o[i];
-        me_.wand = n;
-        await lifeUpdate(game, {
-          pl: players,
-          offer: me_.path === 'college' ? null : { k: 'career', o: lifeDealJobs(me_, players[opp]), why: 'start' },
-          msg: `${nameOf(me)} has ${withArticle(name)} wand: lucky number ${n}`,
-        });
-        return;
-      }
-      if (offer.k === 'pet') {
-        me_.pet = offer.o[i];
-        await lifeUpdate(game, {
-          pl: players,
-          offer: null,
-          again: 1,
-          msg: `${nameOf(me)} found a pet: ${withArticle(offer.o[i].toLowerCase())}`,
-        });
         return;
       }
       if (offer.k === 'second') {
@@ -779,7 +749,7 @@ G.life = {
       const sx = [];
       /* lucky numbers pay on every spin; a 10 is speeding, paid to the Police Officer */
       P.forEach(q => {
-        if (players[q].stock === n || players[q].wand === n) {
+        if (players[q].stock === n) {
           players[q].cash += 10;
           sx.push({ c: 'pay', t: `Lucky ${n}! ${q === me ? 'You get' : nameOf(q) + ' gets'} $10,000` });
         }
@@ -846,8 +816,7 @@ G.life = {
         players[opp].cash -= gift;
         me_.cash += gift + 10;
         tile();
-        if (lifeIsWizard()) offer = { k: 'pet', o: Object.keys(LIFE_PETS) };
-        else again = 1;
+        again = 1;
         msg += `Got married! Wedding gifts +${lifeMoney(gift + 10)}`;
         wg = { by: opp, amt: gift };
       } else if (square.t === 'H') {
@@ -896,11 +865,7 @@ G.life = {
           me_.cash += square.amt;
           event = { big: '+' + lifeMoney(square.amt), note: 'The stock went up' };
         } else {
-          me_.stock = shuffle(
-            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(
-              x => x !== players[opp].stock && P.every(q => players[q].wand !== x),
-            ),
-          )[0];
+          me_.stock = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => x !== players[opp].stock))[0];
           event = { big: 'Free stock', note: `Lucky number ${me_.stock}: $10,000 each time it is spun` };
         }
         msg += `${square.txt} ${event.big}`;
@@ -928,16 +893,6 @@ G.life = {
         event = sum
           ? { big: (sum > 0 ? '+' : '') + lifeMoney(sum), note: `${lifeMoney(Math.abs(square.amt))} for each grandkid` }
           : { big: '$0', note: 'No grandkids yet' };
-        msg += `${square.txt}: ${event.big}`;
-      } else if (square.t === 'U') {
-        const both = players[opp].order === me_.order,
-          house = LIFE_SCHOOL_HOUSES[me_.order][0];
-        me_.cash += square.amt;
-        if (both) players[opp].cash += square.amt;
-        event = {
-          big: '+' + lifeMoney(square.amt),
-          note: both ? `Both of you are in house ${house}: you both get it` : `House ${house} wins`,
-        };
         msg += `${square.txt}: ${event.big}`;
       } else if (square.t === 'X') {
         offer = me_.career

@@ -16,17 +16,17 @@ const LIFE_LANDS = {
     looks: {},
   },
   wizard: {
-    grass: '#4C9478',
-    hill: '#57A085',
-    dip: '#43876D',
-    tuft: '#357660',
-    sand: '#A79BDD',
-    sea: '#3B4FB0',
-    roadShadow: '#1C3A3F',
-    curb: '#F1E9FF',
-    road: '#C9B9EA',
-    trees: ['#2F7F6B', '#6B57B8', '#3A8F7A', '#8A5FC0'],
-    houses: ['#7B3FE4', '#E2399B', '#2F6BD8', '#E8743A', '#1FA08F', '#B04FD0'],
+    grass: '#4E8A4C',
+    hill: '#A5EBC0',
+    dip: '#2C5A34',
+    tuft: '#6C8BE0',
+    sand: '#D8C79A',
+    sea: '#2F5E86',
+    roadShadow: '#1C1450',
+    curb: '#FFE08A',
+    road: '#4A35A8',
+    trees: ['#4E8A3E', '#6A9A45', '#C98A3A', '#B5622F', '#3F7D48'],
+    houses: ['#4F6076', '#8F4A38', '#6E5A40', '#5E6E48', '#A0623C', '#54607A'],
     looks: {
       house: 'tower',
       bush: 'mushroom',
@@ -35,6 +35,11 @@ const LIFE_LANDS = {
       chapel: 'owlery',
       villa: 'cloudCastle',
       palm: 'lantern',
+      tree: 'blossomTree',
+      pine: 'moonFir',
+      mount: 'crystals',
+      pond: 'moonPool',
+      flowers: 'shiningFlowers',
     },
   },
 };
@@ -49,8 +54,6 @@ const lifeWall = (x, y, w, h, c) =>
 const LIFE_WIZARD_BUILDINGS = {
   tower: (s, c) =>
     `${lifeShadow(11 * s, 3.4 * s)}<g transform="scale(${s})"><path d="M-7 0L-8.500-15L6.500-16L8 0Z" fill="#F3E6D2"/><path d="M2 0L1-15.500L6.500-16L8 0Z" fill="#000" opacity=".1"/><path d="M-11-14L1-31Q5-33 4-28L10-15.500Z" fill="${c}"/><path d="M1-31Q5-33 4-28L10-15.500L4-15Z" fill="#000" opacity=".16"/>${lifeWindow(-3.5, -7)}${lifeWindow(3, -8)}<path d="M-2 0v-4.500a2 2 0 0 1 4 0V0z" fill="#8A4E2A"/></g>`,
-  mushroom: s =>
-    `${lifeShadow(6 * s, 2 * s)}<g transform="scale(${s})"><path d="M-2.200-6h4.400L3 0H-3Z" fill="#FFF1D6"/><path d="M-8-5Q-7-14 0-14T8-5Q0-2.500-8-5Z" fill="#E5503C"/><circle cx="-3.500" cy="-8.500" r="1.400" fill="#fff"/><circle cx="1.500" cy="-11" r="1.200" fill="#fff"/><circle cx="4.300" cy="-7" r="1.200" fill="#fff"/></g>`,
   castle: () =>
     `${lifeShadow(31, 5)}${lifeWall(-19, 0, 12, 30, '#CFC3EE')}${lifeWall(19, 0, 12, 30, '#CFC3EE')}${lifeWall(0, 0, 28, 24, '#DDD3F5')}${lifeWall(0, -20, 12, 20, '#CFC3EE')}${lifeRoof(-19, -29, 8.5, 17, '#7B3FE4')}${lifeRoof(19, -29, 8.5, 17, '#7B3FE4')}${lifeRoof(0, -39, 9, 18, '#5B3DBA')}<path d="M-4.500 0v-8a4.500 4.500 0 0 1 9 0v8z" fill="#8A4E2A"/>${lifeWindow(-19, -14)}${lifeWindow(19, -14)}${lifeWindow(0, -28)}${lifeWindow(-9.5, -10)}${lifeWindow(9.5, -10)}<path d="M0-57v-7l8 2.500-8 2.500" fill="#F2559A"/>`,
   shop: () =>
@@ -59,8 +62,7 @@ const LIFE_WIZARD_BUILDINGS = {
     `${lifeShadow(18, 4)}${lifeWall(0, 0, 18, 40, '#CFC3EE')}<rect x="-11" y="-42" width="22" height="4" fill="#8A4E2A"/>${lifeWall(0, -42, 15, 10, '#F3E6D2')}${lifeRoof(0, -51, 13, 18, '#2F6BD8')}<path d="M-4-43v-4a4 4 0 0 1 8 0v4z" fill="#34306B"/><circle cx="-1.500" cy="-46" r="1.100" fill="#FFD76A"/><circle cx="1.700" cy="-46" r="1.100" fill="#FFD76A"/>${lifeWindow(0, -22)}${lifeWindow(-4, -12)}<path d="M-3 0v-6a3 3 0 0 1 6 0v6z" fill="#8A4E2A"/>`,
   cloudCastle: () =>
     `${lifeShadow(30, 5)}<g transform="translate(0,-8)">${lifeWall(-13, 0, 9, 22, '#FFF3D6')}${lifeWall(13, 0, 9, 22, '#FFF3D6')}${lifeWall(0, 0, 20, 17, '#FFFBEF')}${lifeRoof(-13, -21, 7, 13, '#F2559A')}${lifeRoof(13, -21, 7, 13, '#F2559A')}${lifeRoof(0, -16, 11, 15, '#F6B73C')}${lifeWindow(-13, -9)}${lifeWindow(13, -9)}<path d="M-3 0v-5a3 3 0 0 1 6 0v5z" fill="#8A4E2A"/></g><path d="M-30-2a8 8 0 0 1 9-9 9 9 0 0 1 13-1 9 9 0 0 1 14 0 9 9 0 0 1 14 2 7.500 7.500 0 0 1 10 8q-2 5-9 4H-22q-8 1-8-4z" fill="#fff"/><path d="M-28 0q4 4 10 3h38q8 0 10-5-1 5-9 5H-22q-6 0-6-3z" fill="#C9BDF0"/>`,
-  lantern: () =>
-    `${lifeShadow(4, 1.6)}<rect x="-1" y="-20" width="2" height="20" fill="#4A4668"/><path d="M0-20h6v3" stroke="#4A4668" stroke-width="1.400" fill="none"/><circle cx="6" cy="-13" r="8" fill="#FFD76A" opacity=".25"/><rect x="3" y="-17" width="6" height="8" rx="1.500" fill="#FFD76A"/><path d="M2.500-17h7L6-20Z" fill="#4A4668"/>`,
+  ...LIFE_MAGIC_THINGS,
 };
 /* a small picture of a land: its road, its houses and its colors */
 function lifeLandPicture(key) {
@@ -68,7 +70,10 @@ function lifeLandPicture(key) {
     look = LIFE_LANDS[wizard ? 'wizard' : 'town'],
     at = (x, y, size, svg) => `<g transform="translate(${x},${y}) scale(${size})">${svg}</g>`,
     road = 'M-10 84Q40 96 62 70T118 58T172 34',
-    colors = ['#F7B500', '#2F86DE', '#27A85A', '#F2559A', '#F28A2E', '#7B3FE4', '#27A85A'],
+    colors = wizard
+      ? ['#D9A441', '#3F5F80', '#55764A', '#A23B2E', '#9A6A40', '#5E4A6E', '#55764A']
+      : ['#F7B500', '#2F86DE', '#27A85A', '#F2559A', '#F28A2E', '#7B3FE4', '#27A85A'],
+    [grass, curb, lane] = wizard ? ['#3E6B3C', '#5A4C3C', '#9C8C74'] : [look.grass, look.curb, look.road], // the school's road is stone
     spots = [
       [8, 87],
       [30, 86],
@@ -79,23 +84,31 @@ function lifeLandPicture(key) {
       [128, 54],
       [146, 43],
     ];
-  return `<svg viewBox="0 0 160 100" class="lfland" aria-hidden="true"><rect width="160" height="100" fill="${look.grass}"/><rect width="160" height="26" fill="${wizard ? '#3D3A86' : '#9ED8F5'}"/>${
+  return `<svg viewBox="0 0 160 100" class="lfland" aria-hidden="true">${wizard ? lifeOutdoorDrawing(LIFE_MAGIC_DEFS) : ''}<rect width="160" height="100" fill="${grass}"/><rect width="160" height="26" fill="${wizard ? '#1F2E4A' : '#9ED8F5'}"/>${
     wizard
       ? '<circle cx="132" cy="12" r="7" fill="#FFE9A8"/><circle cx="20" cy="8" r="1" fill="#fff"/><circle cx="52" cy="14" r="1" fill="#fff"/><circle cx="96" cy="6" r="1" fill="#fff"/>'
       : '<circle cx="132" cy="12" r="7" fill="#FFD447"/><path d="M14 14q4-7 10-3 8-3 9 4H16z" fill="#fff"/>'
-  }<path d="M0 30Q40 18 80 27T160 24V40H0Z" fill="${look.grass}"/>
-<path d="${road}" stroke="${look.curb}" stroke-width="17" fill="none"/><path d="${road}" stroke="${look.road}" stroke-width="13" fill="none"/>${spots
+  }<path d="M0 30Q40 18 80 27T160 24V40H0Z" fill="${grass}"/>
+<path d="${road}" stroke="${curb}" stroke-width="17" fill="none"/><path d="${road}" stroke="${lane}" stroke-width="13" fill="none"/>${spots
     .map(
       ([x, y], k) =>
         `<rect x="${x - 6}" y="${y - 5}" width="12" height="10" rx="2.500" fill="${colors[k % 7]}" stroke="#fff" stroke-width="1"/>`,
     )
     .join('')}${
     wizard
-      ? at(42, 56, 0.72, LIFE_WIZARD_BUILDINGS.castle()) +
-        at(98, 42, 0.95, LIFE_WIZARD_BUILDINGS.tower(1, '#E2399B')) +
-        at(120, 86, 1.1, LIFE_WIZARD_BUILDINGS.mushroom(1)) +
-        at(90, 88, 0.8, LIFE_WIZARD_BUILDINGS.mushroom(1)) +
-        at(146, 92, 0.62, LIFE_WIZARD_BUILDINGS.shop())
+      ? lifeOutdoorDrawing(
+          at(64, 58, 0.72, LIFE_MAGIC_PLACES.greatCastle.flat() + LIFE_MAGIC_PLACES.greatCastle.svg()) +
+            at(134, 38, 0.3, LIFE_MAGIC_PLACES.nightTrain.svg()) +
+            at(104, 94, 0.5, LIFE_MAGIC_PLACES.keeperHut.svg()) +
+            at(148, 84, 0.9, lifeCandle()) +
+            at(136, 92, 0.75, lifeCandle()) +
+            at(10, 66, 0.9, lifeCandle()) +
+            at(112, 46, 0.6, LIFE_WIZARD_BUILDINGS.moonFir(1)) +
+            at(6, 48, 0.7, LIFE_WIZARD_BUILDINGS.moonFir(1)) +
+            lifeSparkle(92, 78, 2.2) +
+            lifeSparkle(14, 76, 2) +
+            lifeSparkle(112, 8, 2),
+        )
       : at(40, 56, 0.72, LIFE_BUILDINGS.college()) +
         at(98, 44, 1, LIFE_PROP.house(1, '#2F86DE')) +
         at(120, 88, 1, LIFE_PROP.house(1, '#E5322B')) +

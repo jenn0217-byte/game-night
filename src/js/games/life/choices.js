@@ -71,7 +71,7 @@ function lifeOfferSheet(game, flip) {
           lifeCard(
             'house',
             i,
-            lifeIsWizard() ? lifeDrawing('castle') : LIFE_ICON[h[0]] || '🏠',
+            LIFE_ICON[h[0]] || '🏠',
             h[0],
             `${money('Price', h[1])}<span class="lpln">Insurance ${lifeMoney(lifeHomeIns({ buy: h[1] }))} · sells for more when you retire</span>`,
             flip,
@@ -123,41 +123,6 @@ function lifeOfferSheet(game, flip) {
             ),
           2,
         );
-  if (offer.k === 'wand')
-    return wrap(
-      `You are in ${LIFE_SCHOOL_HOUSES[myPlayer.order][0]}! Pick a wand`,
-      offer.o
-        .map(([name, n], i) =>
-          lifeCard(
-            'wand',
-            i,
-            lifeDrawing('wand'),
-            name,
-            `<span class="lpval"><small>Lucky number</small><em>${n}</em></span>`,
-            flip,
-          ),
-        )
-        .join(''),
-      3,
-      `<p class="lpsub">Each time anyone spins its number, you get ${lifeMoney(10)}</p>`,
-    );
-  if (offer.k === 'pet')
-    return wrap(
-      'Pick your pet',
-      offer.o
-        .map((name, i) =>
-          lifeCard(
-            'pet',
-            i,
-            lifeDrawing(LIFE_PETS[name]),
-            name,
-            '<span class="lpln">Rides in your basket</span>',
-            flip,
-          ),
-        )
-        .join(''),
-      2,
-    );
   if (offer.k === 'second')
     return wrap(
       'Time for a new start?',
@@ -187,7 +152,7 @@ function lifeOfferSheet(game, flip) {
           lifeCard(
             'vacation',
             i,
-            lifeDrawing(lifeIsWizard() ? 'castle' : '🔑'),
+            lifeDrawing('🔑'),
             home[0],
             `${money('Price', home[1])}<span class="lpln">Sells for more when you retire</span>`,
             flip,
@@ -258,7 +223,7 @@ function lifeTilesSheet(game, p) {
     )
     .join('');
   return `<button class="wi-dim lpdim" data-act="life-tiles-x" aria-label="Close"></button><div class="gp-sheet lptiles"><h3>${who} life so far</h3>
-    <div class="lptn-sum"><p>${player.career ? `${lifeJobPicture(player.career[0])} ${esc(player.career[0])} · ${lifeMoney(player.career[1])} a year` : player.path === 'college' ? '🎓 In college' : 'No career yet'}</p><p>${player.house ? `${LIFE_ICON[player.house.n] || '🏠'} ${esc(player.house.n)} · bought for ${lifeMoney(player.house.buy)}` : '🏠 Renting'}</p>${player.vacation ? `<p>${lifeDrawing('🔑')} ${esc(player.vacation.n)} · bought for ${lifeMoney(player.vacation.buy)}</p>` : ''}${player.grandkids ? `<p>${lifeDrawing('👶')} ${player.grandkids} ${player.grandkids === 1 ? 'grandkid' : 'grandkids'}</p>` : ''}${player.wand ? `<p>${lifeDrawing('wand')} ${LIFE_SCHOOL_HOUSES[player.order][0]} · lucky number ${player.wand}</p>` : ''}${player.pet ? `<p>${lifeDrawing(LIFE_PETS[player.pet])} ${player.pet}</p>` : ''}<p>💵 ${lifeMoney(player.cash)} cash${player.loans ? ` · ${lifeMoney(player.loans)} in loans` : ''}</p></div>
+    <div class="lptn-sum"><p>${player.career ? `${lifeJobPicture(player.career[0])} ${esc(player.career[0])} · ${lifeMoney(player.career[1])} a year` : player.path === 'college' ? '🎓 In college' : 'No career yet'}</p><p>${player.house ? `${LIFE_ICON[player.house.n] || '🏠'} ${esc(player.house.n)} · bought for ${lifeMoney(player.house.buy)}` : '🏠 Renting'}</p>${player.vacation ? `<p>${lifeDrawing('🔑')} ${esc(player.vacation.n)} · bought for ${lifeMoney(player.vacation.buy)}</p>` : ''}${player.grandkids ? `<p>${lifeDrawing('👶')} ${player.grandkids} ${player.grandkids === 1 ? 'grandkid' : 'grandkids'}</p>` : ''}<p>💵 ${lifeMoney(player.cash)} cash${player.loans ? ` · ${lifeMoney(player.loans)} in loans` : ''}</p></div>
     <h4>Life tiles (${names.length})</h4>${rows ? `<ul class="lptn${show ? '' : ' two'}">${rows}</ul>` : '<p class="sub">No Life tiles yet. Land on blue Life spaces, get married, have babies.</p>'}
     ${show ? '' : '<p class="sub">Each tile is worth $50,000 to $250,000. Values are revealed when you both retire.</p>'}<button class="btn" data-act="life-tiles-x">Done</button></div>`;
 }
@@ -274,7 +239,7 @@ function lifeShopSheet(game) {
         (_, k) => k + 1,
       )
         .map(n =>
-          ov.stock === n || ov.wand === n
+          ov.stock === n
             ? `<button disabled class="taken">${n}<i>${initialHtml(other(me))}</i></button>`
             : `<button class="${sel === n ? 'on' : ''}" data-act="life-stockpick" data-n="${n}">${n}</button>`,
         )

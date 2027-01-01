@@ -203,12 +203,10 @@ const LIFE_SHORT = {
   Salesperson: 'Sales',
   Journalist: 'Reporter',
 };
-const lifeMoney = k =>
-  (k < 0 ? '−' : '') +
-  (lifeIsWizard() ? Math.abs(k).toLocaleString('en-US') + ' gold' : '$' + (Math.abs(k) * 1000).toLocaleString('en-US'));
+const lifeMoney = k => (k < 0 ? '−' : '') + '$' + (Math.abs(k) * 1000).toLocaleString('en-US');
 window.lifeMoney = lifeMoney;
 /* the short way, on a space */
-const lifeThousands = k => (lifeIsWizard() ? `${k} gold` : `$${k}K`);
+const lifeThousands = k => `$${k}K`;
 const MAP_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
 /* the board, drawn once */
@@ -260,6 +258,22 @@ function lifeNear(x, y, r, road, h) {
       if (lifeFree(px, py, r, road, h)) return [px, py];
     }
   return null;
+}
+/* room for a wide thing: the nearest place to (x, y) where its whole picture stays off the road and the signs */
+function lifeRoom(x, y, w, h) {
+  const fits = (cx, cy) => {
+    if (cx < w / 2 + 2 || cx > LIFE_WIDTH - w / 2 - 2 || cy - h < 66 || cy > LIFE_HEIGHT - 8) return false;
+    for (let dy = -h; dy <= 4; dy += 8)
+      for (let dx = -w / 2; dx <= w / 2; dx += 8) if (lifeRoadShape(cx + dx, cy + dy) < 25) return false;
+    return LIFE_PLACED.every(([px, py, pr]) => Math.abs(px - cx) > w / 2 + pr || py + pr < cy - h || py - pr > cy + 4);
+  };
+  let best = null;
+  for (let cy = 70; cy < LIFE_HEIGHT; cy += 4)
+    for (let cx = w / 2; cx <= LIFE_WIDTH - w / 2; cx += 6) {
+      const far = Math.abs(cy - y) + Math.abs(cx - x) * 0.3;
+      if ((!best || far < best[2]) && fits(cx, cy)) best = [cx, cy, far];
+    }
+  return best;
 }
 const lifeFixed = n => n.toFixed(1);
 /* props: origin at the base centre, drawn upright (3/4 view), each with a soft ground shadow */
@@ -314,7 +328,6 @@ const LIFE_ICONS = {
 const LIFE_COLORS = {
   E: '#F06FA8',
   Q: '#F06FA8',
-  U: '#7B3FE4',
   C: '#D6409F',
   '+': '#7B3FE4',
   O: '#0E9AA7',
@@ -322,6 +335,7 @@ const LIFE_COLORS = {
   S: '#3F51C7',
 };
 function lifeSquare(item, i) {
+  if (lifeIsWizard()) return lifeSchoolSpace(i);
   const square = LIFE_SPACES[item];
   const [x, y, a] = lifePosition(i),
     deg = ((a * 180) / Math.PI).toFixed(1),
@@ -396,7 +410,7 @@ function lifeSquare(item, i) {
       : '';
   return `<g transform="translate(${lifeFixed(x)},${lifeFixed(y)}) rotate(${deg})"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="${c}"/><rect x="-15" y="-15" width="30" height="30" rx="4" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1"/><rect x="-13" y="-13" width="26" height="8" rx="3" fill="#fff" opacity=".18"/><g transform="rotate(${-deg})"><g transform="translate(0,-4) scale(1.15)">${ico}</g>${shield}<text y="10" text-anchor="middle" font-size="${lab.length > 7 ? 5.4 : lab.length > 6 ? 6.2 : lab.length > 5 ? 6.9 : 7.6}" font-weight="900" fill="${ink}" font-family="Nunito,sans-serif" letter-spacing=".2">${lab}</text></g></g>`;
 }
-/* a STOP sign on a post beside the stop space, with a little banner */
+/* a STOP sign on a post beside the stop space, with a little banner; at wizard school a cloth banner */
 function lifeStopSign(i, lab) {
   const [x, y, a] = lifePosition(i);
   let best = null,
@@ -416,6 +430,7 @@ function lifeStopSign(i, lab) {
   const [sx, sy] = best;
   const wide = Math.max(44, lab.length * 4.3 + 8);
   LIFE_PLACED.push([sx, sy - 8, 16]);
+  if (lifeIsWizard()) return `<g transform="translate(${lifeFixed(sx)},${lifeFixed(sy)})">${lifeBanner(lab)}</g>`;
   return `<g transform="translate(${lifeFixed(sx)},${lifeFixed(sy)})"><ellipse cx="1.5" cy="1" rx="6" ry="2" fill="#1E5A1A" opacity=".3"/><rect x="-1" y="-20" width="2" height="20" fill="#9AA0AA"/><g transform="translate(0,-25)"><path d="M-4.6-11h9.2L11-4.6v9.2L4.6 11h-9.2L-11 4.6v-9.2z" fill="#fff"/><path d="M-4-9.6h8L9.6-4v8L4 9.6h-8L-9.6 4v-8z" fill="#E0243A"/><text y="2.4" text-anchor="middle" font-size="6.2" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">STOP</text></g><g transform="translate(0,6)"><rect x="${-wide / 2}" y="-5.6" width="${wide}" height="11.2" rx="5.6" fill="#1B2A44"/><text y="2.2" text-anchor="middle" font-size="5.6" font-weight="900" fill="#FFD60A" font-family="Nunito,sans-serif" letter-spacing=".4">${lab}</text></g></g>`;
 }
 /* a signpost at a fixed spot */
@@ -430,31 +445,40 @@ function lifeBuildBoard() {
     props = [],
     top = '';
   /* ground: grass with soft hills */
-  background += `<rect width="${LIFE_WIDTH}" height="${LIFE_HEIGHT}" fill="${lifeLand().grass}"/>`;
+  const night = lifeIsWizard();
+  background += night
+    ? LIFE_MAGIC_DEFS +
+      lifeMagicGround('lifeNight', 0, 0, LIFE_WIDTH, LIFE_HEIGHT) +
+      lifeMagicMeadow(LIFE_WIDTH, LIFE_HEIGHT, lifeRandom)
+    : `<rect width="${LIFE_WIDTH}" height="${LIFE_HEIGHT}" fill="${lifeLand().grass}"/>`;
   const size = LIFE_HEIGHT / 900; // a long life has more land to fill
-  for (let k = 0; k < 26 * size; k++) {
+  for (let k = 0; !night && k < 26 * size; k++) {
     const x = lifeRandom() * LIFE_WIDTH,
       y = 60 + lifeRandom() * (LIFE_HEIGHT - 60),
       r = 30 + lifeRandom() * 60;
     background += `<ellipse cx="${lifeFixed(x)}" cy="${lifeFixed(y)}" rx="${lifeFixed(r)}" ry="${lifeFixed(r * 0.55)}" fill="${lifeRandom() < 0.5 ? lifeLand().hill : lifeLand().dip}"/>`;
   }
-  for (let k = 0; k < 160 * size; k++) {
+  for (let k = 0; k < (night ? 50 : 160) * size; k++) {
     const x = lifeRandom() * LIFE_WIDTH,
       y = 60 + lifeRandom() * (LIFE_HEIGHT - 60);
     background += `<path d="M${lifeFixed(x)} ${lifeFixed(y)}l1.2-3 1.2 3" stroke="${lifeLand().tuft}" stroke-width=".9" fill="none"/>`;
   }
   /* the sea and beach at the top (retirement coast) */
-  background += `<path d="M0 0H${LIFE_WIDTH}V46Q360 58 330 40T250 36 170 28 90 40 0 32Z" fill="${lifeLand().sand}"/><path d="M0 0H${LIFE_WIDTH}V34Q360 46 330 28T250 24 170 16 90 28 0 20Z" fill="${lifeLand().sea}"/><path d="M0 28Q90 22 170 12" stroke="#fff" stroke-width="1.4" opacity=".55" fill="none"/>`;
+  background += `<path d="M0 0H${LIFE_WIDTH}V46Q360 58 330 40T250 36 170 28 90 40 0 32Z" fill="${lifeLand().sand}"/><path d="M0 0H${LIFE_WIDTH}V34Q360 46 330 28T250 24 170 16 90 28 0 20Z" fill="${lifeLand().sea}"/>${night ? '' : '<path d="M0 28Q90 22 170 12" stroke="#fff" stroke-width="1.4" opacity=".55" fill="none"/>'}`;
   /* road beds: shadow, white curb, cream plastic */
   const road = (p, w) =>
-    `<path d="${p.d}" stroke="${lifeLand().roadShadow}" stroke-opacity=".3" stroke-width="${w + 10}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,4)"/><path d="${p.d}" stroke="${lifeLand().curb}" stroke-width="${w + 8}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${p.d}" stroke="${lifeLand().road}" stroke-width="${w + 2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  let roads = road(LIFE_CAREER_ROAD, 22) + road(LIFE_COLLEGE_ROAD, 34) + road(LIFE_MAIN, 34);
-  for (let s = 14; s < LIFE_CAREER_ROAD.L - 8; s += 17) {
+    night
+      ? lifeMagicRoad(p, w)
+      : `<path d="${p.d}" stroke="${lifeLand().roadShadow}" stroke-opacity=".3" stroke-width="${w + 10}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,4)"/><path d="${p.d}" stroke="${lifeLand().curb}" stroke-width="${w + 8}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${p.d}" stroke="${lifeLand().road}" stroke-width="${w + 2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let roads = (night ? '' : road(LIFE_CAREER_ROAD, 22)) + road(LIFE_COLLEGE_ROAD, 34) + road(LIFE_MAIN, 34);
+  for (let s = 14; !night && s < LIFE_CAREER_ROAD.L - 8; s += 17) {
     const [x, y, a] = LIFE_CAREER_ROAD.at(s);
     roads += `<path d="M-3-4.4L2 0L-3 4.4" transform="translate(${lifeFixed(x)},${lifeFixed(y)}) rotate(${lifeFixed((a * 180) / Math.PI)})" stroke="#D9479C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
   }
   roads += `<g transform="translate(${LIFE_START[0]},${LIFE_START[1]})"><circle r="15" fill="#fff"/><circle r="12" fill="#27A85A"/><path d="M-5-6v12M-5-6h9l-2 3 2 3h-9" stroke="#fff" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/></g>`;
+  if (night) roads += lifeRoadDust(LIFE_COLLEGE_ROAD, 34, lifeRandom) + lifeRoadDust(LIFE_MAIN, 34, lifeRandom);
   roads += '<!--spaces-->';
+  if (night) roads += lifeSchoolYears(lifePosition);
   /* landmarks first (they get the best spots), then stops and gates */
   const land = (place, i, r, h, dx, dy) => {
     const k = lifeLookFor(place);
@@ -467,30 +491,48 @@ function lifeBuildBoard() {
       `<g transform="translate(${lifeFixed(at[0])},${lifeFixed(at[1])})">${(LIFE_WIZARD_BUILDINGS[k] || LIFE_BUILDINGS[k])()}</g>`,
     ]);
   };
-  LIFE_PLACED.push([LIFE_START[0], LIFE_START[1], 20]);
+  LIFE_PLACED.push([LIFE_START[0], LIFE_START[1], night ? 32 : 20]);
   const stopAt = type => LIFE_ON_ROAD.findIndex(square => square.t === type);
-  top += Object.entries({
-    G: 'GRADUATE',
-    M: 'GET MARRIED',
-    H: 'BUY A HOUSE',
-    X: 'NEW START',
-    V: 'VACATION HOME',
-    R: 'RETIRE',
-  })
-    .filter(([type]) => stopAt(type) >= 0)
-    .map(([type, sign]) => lifeStopSign(stopAt(type), lifeWords(sign)))
+  const signs = night
+    ? LIFE_ON_ROAD.flatMap((square, i) => (square.t === 'S' ? [[i, LIFE_SCHOOL_STOPS[square.number]]] : []))
+    : Object.entries({
+        G: 'GRADUATE',
+        M: 'GET MARRIED',
+        H: 'BUY A HOUSE',
+        X: 'NEW START',
+        V: 'VACATION HOME',
+        R: 'RETIRE',
+      }).map(([type, sign]) => [stopAt(type), sign]);
+  top += signs
+    .filter(([i]) => i >= 0)
+    .map(([i, sign]) => lifeStopSign(i, sign))
     .join('');
   top += lifeSign(24, LIFE_HEIGHT - 58, 'START', '#27A85A');
-  top += lifeSign(98, LIFE_HEIGHT - 52, lifeWords('COLLEGE ↓'), '#2F86DE');
-  top += lifeSign(196, LIFE_HEIGHT - 58, lifeWords('CAREER ↑'), '#D9479C');
-  land('college', 4, 30, 44, 0, -40);
-  land('office', 10, 16, 60, -60, -20);
-  land('chapel', stopAt('M'), 18, 62, 0, -30);
-  land('villa', LIFE_ON_ROAD.length - 4, 30, 34, 0, 30);
+  if (!night) {
+    top += lifeSign(98, LIFE_HEIGHT - 52, 'COLLEGE ↓', '#2F86DE');
+    top += lifeSign(196, LIFE_HEIGHT - 58, 'CAREER ↑', '#D9479C');
+  }
+  if (night)
+    for (const [place, x, part] of LIFE_MAGIC_MAP) {
+      const look = LIFE_MAGIC_PLACES[place],
+        at = lifeRoom(x, LIFE_HEIGHT * part, look.w, look.h);
+      if (!at) continue;
+      for (let dx = -look.w / 2 + 14; dx <= look.w / 2 - 14; dx += 14)
+        for (let dy = 8; dy < look.h; dy += 18) LIFE_PLACED.push([at[0] + dx, at[1] - dy, 13]);
+      const where = `<g transform="translate(${lifeFixed(at[0])},${lifeFixed(at[1])})">`;
+      background += `${where}${look.flat()}</g>`;
+      props.push([at[1], `${where}${look.svg()}</g>`]);
+    }
+  else land('college', 4, 30, 44, 0, -40);
+  if (!night) {
+    land('office', 10, 16, 60, -60, -20);
+    land('chapel', stopAt('M'), 18, 62, 0, -30);
+    land('villa', LIFE_ON_ROAD.length - 4, 30, 34, 0, 30);
+  }
   if (stopAt('X') > 0) land('office', stopAt('X'), 16, 46, 0, -20);
   if (stopAt('V') > 0) land('villa', stopAt('V'), 30, 34, 0, -30);
   /* a neighbourhood around the house stop */
-  {
+  if (!night) {
     const [hx, hy] = lifePosition(stopAt('H'));
     const cols = lifeLand().houses;
     for (let k = 0; k < 4; k++) {
@@ -527,8 +569,8 @@ function lifeBuildBoard() {
       k++;
     }
   };
-  scatter(3, 30, () => LIFE_PROP.mount(0.9 + lifeRandom() * 0.3), 400, 36);
-  scatter(4, 24, () => LIFE_PROP.pond(0.9 + lifeRandom() * 0.25), 400);
+  scatter(night ? 1 : 3, 30, () => lifeProp('mount', 0.9 + lifeRandom() * 0.3), 400, 36);
+  scatter(night ? 2 : 4, night ? 29 : 24, () => lifeProp('pond', 0.9 + lifeRandom() * 0.25), 400);
   const hc = lifeLand().houses;
   scatter(9, 12, () => lifeProp('house', 0.9 + lifeRandom() * 0.2, hc[Math.floor(lifeRandom() * hc.length)]), 400, 22);
   const tc = lifeLand().trees;
@@ -536,16 +578,22 @@ function lifeBuildBoard() {
     46,
     9,
     () =>
-      lifeRandom() < 0.35
-        ? LIFE_PROP.pine(0.85 + lifeRandom() * 0.3)
-        : LIFE_PROP.tree(0.8 + lifeRandom() * 0.35, tc[Math.floor(lifeRandom() * tc.length)]),
+      lifeRandom() < (night ? 0.6 : 0.35)
+        ? lifeProp('pine', 0.85 + lifeRandom() * 0.3)
+        : lifeProp('tree', 0.8 + lifeRandom() * 0.35, tc[Math.floor(lifeRandom() * tc.length)]),
     2400,
     26,
   );
-  scatter(30, 7, () => lifeProp('bush', 0.8 + lifeRandom() * 0.3), 2000);
-  scatter(50, 4, () => LIFE_PROP.flowers(1), 3000);
+  scatter(night ? 6 : 30, 7, () => lifeProp('bush', 0.8 + lifeRandom() * 0.3), 2000);
+  if (night) {
+    scatter(1, 17, LIFE_MAGIC_THINGS.portal, 400, 34);
+    scatter(8, 7, LIFE_MAGIC_THINGS.lantern, 800, 24);
+    scatter(18, 6, lifeCandle, 1500, 26);
+  }
+  scatter(night ? 30 : 50, 4, () => lifeProp('flowers', 1), 3000);
   props.sort((a, b) => a[0] - b[0]);
-  return background + roads + props.map(prop => prop[1]).join('') + top;
+  const all = background + roads + props.map(prop => prop[1]).join('') + top;
+  return night ? lifeOutdoorDrawing(all) : all;
 }
 /* a house or a bush, or what stands in its place in this land */
 const lifeProp = (kind, s, c) => (LIFE_WIZARD_BUILDINGS[lifeLookFor(kind)] || LIFE_PROP[kind])(s, c);
@@ -553,7 +601,7 @@ const lifeProp = (kind, s, c) => (LIFE_WIZARD_BUILDINGS[lifeLookFor(kind)] || LI
 const LIFE_STATIC = {};
 /* the kinds of spaces on the road of the game on the screen */
 let LIFE_ON_ROAD = LIFE_SPACES.slice(0, 80);
-/* before anything of a game is worked out or drawn: its length, its land and its words */
+/* before anything of a game is worked out or drawn: its length and its land */
 function lifeUse(game) {
   const count = lifeCount(game);
   lifeTheme = game.theme === 'wizard' ? 'wizard' : null;
@@ -569,6 +617,6 @@ function lifeDrawn(game) {
   const key = (lifeTheme || 'town') + lifeCount(game),
     land = LIFE_STATIC[key] || (LIFE_STATIC[key] = lifeBuildBoard());
   return land.replace('<!--spaces-->', () =>
-    lifePage(Array.from({ length: lifeCount(game) }, (_, i) => lifeSquare(lifeItem(game, i), i)).join('')),
+    Array.from({ length: lifeCount(game) }, (_, i) => lifeSquare(lifeItem(game, i), i)).join(''),
   );
 }

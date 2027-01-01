@@ -207,6 +207,13 @@ const RULES = {
     'Pay Days pay your salary. Orange spaces cost money.',
     'Collect Life tiles. Most money at the end wins.',
   ],
+  lifeSchool: [
+    'Win the House Cup',
+    'Answer the hat to find your house, then pick a wand with a lucky number.',
+    'Tap the spinner and fly. Red spaces stop you to pick classes, a pet or a club.',
+    'Classes and pets give house points at every feast. Dark spaces are mischief.',
+    'Spell cards stay secret until the end. 10 gold is 1 point. The most points win the cup.',
+  ],
   slides: [
     'Reach 100 first',
     'Tap or swipe the spinner to move.',
@@ -385,7 +392,8 @@ function miniBoard(game) {
 }
 /* an arcade game carries its own rules, the others are in the list above */
 const rulesOf = k => {
-  const rules = (ARC[k] && ARC[k].rules) || RULES[k],
+  const game = k === 'life' && cur(),
+    rules = (ARC[k] && ARC[k].rules) || RULES[game && game.theme === 'wizard' ? 'lifeSchool' : k],
     keys = window.arcadeKeys?.[k];
   return rules && keys ? [rules[0], `Keyboard: ${keys}.`, ...rules.slice(1)] : rules;
 };

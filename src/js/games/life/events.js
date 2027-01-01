@@ -210,7 +210,7 @@ const LIFE_HAPPENS = {
 /* the start is different in every game, and the two players never get the same one on a space; both phones work out the same */
 function lifeHappening(game, seat, i) {
   const item = lifeItem(game, i),
-    list = (lifeIsWizard() && LIFE_WIZARD_HAPPENS[item]) || LIFE_HAPPENS[item];
+    list = LIFE_HAPPENS[item];
   if (!list) return LIFE_SPACES[item].txt;
   const start = Math.floor(+game.createdAt / 1000) || 0;
   return list[(start + item * 7 + (seat === 'p2' ? 1 : 0)) % list.length];
@@ -231,7 +231,7 @@ const LIFE_STRETCHES = [
 ];
 /* the long road: the last stretch moves up, two bends come before it */
 const LIFE_LONG_STRETCHES = [...LIFE_STRETCHES.slice(0, 5), [110, 118], [71, 89], [91, 109]];
-/* spaces with much the same picture: no more than two of a group on one board, three at wizard school */
+/* spaces with much the same picture: no more than two of a group on one board */
 const LIFE_ALIKE = [
   [81, 93, 106, 115],
   [82, 89, 102, 121],
@@ -245,28 +245,7 @@ const LIFE_ALIKE = [
   [31, 122, 162],
   [19, 95, 100, 149, 174],
 ];
-const LIFE_ALIKE_WIZARD = [
-  [0, 46, 69, 158],
-  [1, 7, 21, 63, 87, 114, 156],
-  [2, 13, 47, 52, 56, 81, 84, 93, 106, 110, 112, 115, 134, 167],
-  [3, 85, 92, 123, 166],
-  [4, 39, 50, 51, 67, 117, 132, 141],
-  [5, 74, 150, 169],
-  [6, 71, 122, 145],
-  [11, 54, 64, 70, 83, 94, 101, 113, 128, 154, 173, 176],
-  [12, 86, 138, 172, 175],
-  [15, 26, 111, 136, 170],
-  [16, 78, 91, 99, 107, 137, 177],
-  [17, 38, 66, 82, 89, 102, 119, 153, 165],
-  [19, 77, 149, 174],
-  [23, 31, 48, 104, 108, 130, 152, 162],
-  [27, 59, 80, 103, 129, 164],
-  [32, 73, 118, 125],
-  [40, 75, 98, 121, 146],
-  [90, 96, 105, 120, 157, 171],
-  [109, 116, 126, 133, 142, 148, 161],
-];
-const lifeIsStop = square => 'GMHRXV'.includes(square.t);
+const lifeIsStop = square => (lifeIsWizard() ? square.t === 'S' : 'GMHRXV'.includes(square.t));
 const lifeKind = square =>
   square.t === '$'
     ? square.amt > 0
@@ -277,7 +256,7 @@ const lifeKind = square =>
       : 'CYSO+Q'.includes(square.t)
         ? 'twist'
         : '';
-function lifeDeal(random, long, wizard) {
+function lifeDeal(random, long) {
   const mix = list => {
     for (let i = list.length - 1; i > 0; i--) {
       const k = Math.floor(random() * (i + 1));
@@ -288,18 +267,16 @@ function lifeDeal(random, long, wizard) {
   const board = long
       ? [...lifeNumbers(0, 70), ...lifeNumbers(LIFE_LATER_AT, 40), ...lifeNumbers(70, 10)]
       : lifeNumbers(0, 80),
-    alike = wizard ? LIFE_ALIKE_WIZARD : LIFE_ALIKE,
-    most = wizard ? 3 : 2,
-    dealtAlike = alike.map(() => 0),
+    dealtAlike = LIFE_ALIKE.map(() => 0),
     spares = [...LIFE_MORE.map((x, k) => [x[0], 80 + k]), ...LIFE_LATER_MORE];
-  const group = item => alike.findIndex(list => list.includes(item));
+  const group = item => LIFE_ALIKE.findIndex(list => list.includes(item));
   /* the first cards of the pile, but one too many of a group goes back under it */
   const draw = (pile, count) => {
     const fresh = [],
       again = [];
     for (const item of pile) {
       const g = group(item);
-      if (fresh.length < count && (g < 0 || dealtAlike[g] < most)) {
+      if (fresh.length < count && (g < 0 || dealtAlike[g] < 2)) {
         fresh.push(item);
         if (g >= 0 && lifeKind(LIFE_SPACES[item])) dealtAlike[g]++;
       } else again.push(item);
@@ -317,9 +294,6 @@ function lifeDeal(random, long, wizard) {
         more = kind ? spare.filter(item => lifeKind(LIFE_SPACES[item]) === kind) : [];
       dealt.push(...draw(mix([...own, ...more]), own.length));
     }
-    const cup = wizard ? LIFE_CUPS.find(x => x[0] === stretch) : null,
-      spots = dealt.map((item, k) => k).filter(k => 'L$CO+'.includes(LIFE_SPACES[dealt[k]].t));
-    if (cup) dealt[mix(spots)[0]] = cup[1];
     mix(dealt).forEach((item, k) => (board[places[k]] = item));
   });
   return board;
@@ -327,7 +301,12 @@ function lifeDeal(random, long, wizard) {
 /* a game that began before boards were dealt has the first one */
 const lifeItem = (game, i) => (game.board && game.board.length >= 80 ? game.board[i] : i);
 const lifeCount = game => (game.board && game.board.length >= 80 ? game.board.length : 80);
-const lifeSpace = (game, i) => LIFE_SPACES[lifeItem(game, i)];
+/* a space of the wizard school is a letter and the number of its story, such as 'c12' */
+const lifeSpace = (game, i) => {
+  const item = lifeItem(game, i);
+  return typeof item === 'string' ? { t: item[0], number: +item.slice(1) } : LIFE_SPACES[item];
+};
+const lifeFace = item => LIFE_FACES[item];
 /* 32 x 32 drawings, the same as on the big screen */
 const LIFE_ART = {
   bike: '<path fill="none" d="M7 21l5-9h9l4 9M12 12l5 9h-10M17 21l4-9M11 9h-3M20 8h4"  stroke-width="2.2"/><circle cx="7" cy="21" r="5" fill="none"/><circle cx="25" cy="21" r="5" fill="none"/><circle cx="17" cy="21" r="2" fill="#F2559A"/>',
@@ -416,6 +395,5 @@ const lifeStrokes = '<g stroke="#2A2D3A" stroke-width="1.7" stroke-linejoin="rou
 const lifeArt = key => `${lifeStrokes}${LIFE_ART[key] || LIFE_WIZARD_ART[key]}</g>`;
 const lifeShape = item => lifeArt(lifeFace(item)[0]);
 const lifeDrawing = key => `<svg class="lifepic" viewBox="0 0 32 32" aria-hidden="true">${lifeArt(key)}</svg>`;
-const lifeJobPicture = job =>
-  lifeIsWizard() && LIFE_WIZARD_JOBS[job] ? lifeDrawing(LIFE_WIZARD_JOBS[job]) : LIFE_ICON[job] || '💼';
+const lifeJobPicture = job => LIFE_ICON[job] || '💼';
 const lifePicture = i => lifeDrawing(lifeFace(i)[0]);

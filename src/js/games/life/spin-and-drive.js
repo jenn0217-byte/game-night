@@ -61,8 +61,8 @@ function lifeRun(game, run, lifeCam) {
     lifeSnap(lifeCam, x0, y0 + 18);
   } else lifeTarget(lifeCam, x0, y0 + 18);
   const ev = toPlace.pos != null && LIFE_ON_ROAD[toPlace.pos] ? lifeSpace(game, toPlace.pos).t : '',
-    nNew = ev === 'T' ? 2 : ev === 'B' || (ev === 'M' && !lifeIsWizard()) ? 1 : 0,
-    nAll = lifeIsWizard() ? 1 + lifePassengers(player).length : Math.min(6, 1 + player.married + player.kids);
+    nNew = lifeIsWizard() ? 0 : ev === 'T' ? 2 : ev === 'B' || ev === 'M' ? 1 : 0,
+    nAll = Math.min(6, 1 + player.married + player.kids);
   const newPegs = () =>
     [...document.querySelectorAll(`#lpcar-${mover} .lppeg, .lpp.${mover} .lppeg`)].filter(
       element => +element.dataset.k >= nAll - nNew,
@@ -98,7 +98,7 @@ function lifeRun(game, run, lifeCam) {
         lifePillFade();
         (game.sx || []).forEach((x, k) =>
           setTimeout(() => {
-            if (element.isConnected) lifeCall(element, lifeWords(x.t), x.c + ' hi');
+            if (element.isConnected) lifeCall(element, x.t, x.c + ' hi');
           }, k * 1300),
         );
         const box = document.getElementById('lp-hub'),
@@ -154,6 +154,11 @@ function lifeRun(game, run, lifeCam) {
             'pay',
           );
         }
+        const feast = (game.paid || []).find(x => x.i === sq);
+        if (feast && feast.amt) {
+          lifeGolfSound('pay');
+          lifeCall(element, `${mover === me ? 'You' : nameOf(mover)} · FEAST +${feast.amt}`, 'pay');
+        }
       }
     }
     if (now < END) requestAnimationFrame(tick);
@@ -207,14 +212,16 @@ function lifeRun(game, run, lifeCam) {
         setTimeout(finish, 600);
       }
       if (pill && game.status === 'active') {
-        const txt = nameOf(mover) + ': ' + lifeWords(lifeShort(game.msg));
+        const txt = nameOf(mover) + ': ' + lifeShort(game.msg);
         if (game.turn === me) {
           pill.classList.add('go');
           pill.textContent = !game.pl[me].path
             ? 'Choose your road'
             : mover === me
               ? game.offer
-                ? lifeWords(lifeOfferPill(game.offer))
+                ? lifeIsWizard()
+                  ? lifeSchoolPill(game.offer)
+                  : lifeOfferPill(game.offer)
                 : game.again
                   ? 'Spin again'
                   : 'Your turn: spin'

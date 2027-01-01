@@ -1,0 +1,808 @@
+/* Wizard school on two phones: plates, brooms, pets, sheets, and the scenes of the hat, the duels and the cup */
+.gp-life.school {
+  background: radial-gradient(120% 60% at 50% 0%, #5b4636, #3b2c26 60%, #2a201d);
+}
+.lpp.school .lpp-car {
+  width: 40px;
+  display: grid;
+  place-items: center;
+}
+.lpp.school .lpp-car svg {
+  width: 34px;
+  height: auto;
+  max-height: 46px;
+}
+.lpp + .lpp.school .lpp-car svg {
+  transform: none;
+}
+.lpp.school .points-line {
+  font: 800 0.72rem var(--body);
+  white-space: nowrap;
+  opacity: 0.95;
+}
+.lpp.school .points-line em {
+  font-size: 1.24rem;
+  color: #ffe3a1;
+}
+.lpp.school.on .points-line em {
+  color: var(--house, #7a5312);
+}
+.lpp.school .lpp-t small {
+  height: 18px;
+  gap: 4px;
+}
+.lpp.school .lpp-t small svg {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+}
+.lpp.school .lpp-t small i {
+  font: 800 0.68rem var(--body);
+  white-space: nowrap;
+}
+.lpp.school .lpp-t small i.pets svg + svg {
+  margin-left: -4px;
+}
+.lpcar.broom {
+  width: 46px;
+  height: 44px;
+  z-index: 3;
+}
+.school-pet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 21px;
+  height: 15px;
+  z-index: 2;
+  transform: translate(-100px, -100px);
+  will-change: transform;
+}
+.school-pet svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1.5px 1px rgba(40, 32, 16, 0.35));
+}
+.pet-wings {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: pet-wings-beat 0.5s ease-in-out infinite alternate;
+}
+@keyframes pet-wings-beat {
+  to {
+    transform: scaleY(0.55);
+  }
+}
+.lpshopb i svg {
+  width: 28px;
+  height: 28px;
+}
+/* sheets */
+.gp-sheet.school-sheet {
+  background: #fff6da;
+  color: #2a2035;
+}
+.school-sheet h3 {
+  margin: 0;
+  text-align: center;
+  line-height: 1.15;
+}
+.school-hint {
+  margin: -4px 0 2px;
+  color: #6d5a3c;
+  font: 700 0.86rem/1.3 var(--body);
+  text-align: center;
+}
+.school-options {
+  display: grid;
+  gap: 8px;
+}
+.school-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 54px;
+  padding: 7px 14px 7px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: #f0dfb4;
+  box-shadow: 0 2px 0 #d3bb82;
+  color: #2a2035;
+  text-align: left;
+  transition: transform 0.14s;
+}
+.school-option:active {
+  transform: scale(0.97);
+}
+.school-option[disabled] {
+  opacity: 0.5;
+}
+.school-option i {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+.school-option i svg {
+  width: 100%;
+  height: 100%;
+}
+.school-option span {
+  flex: 1;
+  min-width: 0;
+}
+.school-option b {
+  display: block;
+  font: 800 1rem/1.15 var(--body);
+}
+.school-option small {
+  display: block;
+  margin-top: 2px;
+  color: #6d5a3c;
+  font: 700 0.78rem/1.2 var(--body);
+}
+.school-option em {
+  flex: none;
+  color: #7a4a12;
+  font: 800 1.2rem var(--display);
+}
+.school-options.pet {
+  grid-template-columns: 1fr 1fr;
+}
+.school-options.pet .school-option {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  text-align: center;
+}
+.school-options.pet .school-option em {
+  font-size: 0.95rem;
+}
+.school-sheet .btn {
+  background: #a93a32;
+  color: #fff;
+}
+.school-sheet .btn.ghost {
+  background: #ead8a9;
+  color: #2a2035;
+}
+.school-hall {
+  position: absolute;
+  inset: 0;
+  background: #6b5443;
+  overflow: hidden;
+}
+.school-hall > svg:first-child {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hat-sheet .school-hall {
+  position: relative;
+  inset: auto;
+  height: min(270px, 36vh);
+  margin: -14px -14px 2px;
+  border-radius: inherit;
+}
+.school-pupil {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 200px;
+  height: 78%;
+  margin-left: -100px;
+}
+.school-pupil > :first-child {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.school-pupil .hat {
+  position: absolute;
+  left: 50%;
+  bottom: 74%;
+  width: 104px;
+  margin-left: -52px;
+  transform-origin: 50% 90%;
+  animation: hat-nods 2.6s ease-in-out infinite;
+}
+.school-pupil .hat .mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: hat-mouth 0.52s ease-in-out infinite alternate;
+}
+@keyframes hat-nods {
+  50% {
+    transform: rotate(3deg) scaleY(1.03);
+  }
+}
+@keyframes hat-mouth {
+  from {
+    transform: scaleY(0.35);
+  }
+}
+.school-numbers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  padding: 4px 2px 8px;
+}
+.school-numbers button {
+  aspect-ratio: 1;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 2px 6px rgba(60, 40, 10, 0.35);
+  color: #fff;
+  font: 800 1.45rem var(--display);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.school-numbers button.on {
+  border-color: #2a2035;
+  transform: scale(1.08);
+}
+.school-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--house, #6b6470);
+}
+.school-head .crest {
+  width: 58px;
+}
+.school-head h3 {
+  text-align: left;
+}
+.school-head p {
+  margin: 2px 0 0;
+  color: #6d5a3c;
+  font: 700 0.86rem/1.3 var(--body);
+}
+.years-sheet dl {
+  display: grid;
+  gap: 9px;
+  margin: 2px 0;
+}
+.years-sheet dt {
+  color: #6d5a3c;
+  font: 800 0.8rem var(--body);
+}
+.years-sheet dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+.years-sheet dd span {
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #f0dfb4;
+  font: 700 0.84rem var(--body);
+}
+.years-sheet dd .none {
+  background: none;
+  padding-left: 0;
+  color: #85724f;
+}
+.years-sheet dd svg {
+  width: 20px;
+  height: 20px;
+  margin-right: 5px;
+  vertical-align: -5px;
+}
+.years-sheet .school-hint {
+  margin: 2px 0;
+}
+.school-sheet .lpbreak .crest {
+  display: block;
+  width: 34px;
+  margin: 0 0 3px auto;
+}
+/* the card of a space */
+.lpev.school .lpev-c {
+  --ct: #f3e3ba;
+  background: #fff9e8;
+}
+.lpev.school .lpart i svg {
+  width: 52px;
+  height: 52px;
+}
+.lpev.school .lpev-c em {
+  padding: 0 10px;
+  color: #7a4a12;
+  font-size: 1.16rem;
+  line-height: 1.15;
+}
+.lpev.school.loss .lpev-c em {
+  color: #a93a32;
+}
+.lpev.school .lpev-n {
+  padding: 0 12px;
+  color: #6d5a3c;
+}
+/* the big scenes over the whole phone */
+.school-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--display);
+  text-align: center;
+  animation: school-fades-in 0.3s both;
+  transition: opacity 0.28s;
+  --u: min(1vw, 0.56vh);
+  --top: max(5vh, 60px); /* under the round button that closes the game */
+}
+.school-scene.out {
+  opacity: 0;
+}
+@keyframes school-fades-in {
+  from {
+    opacity: 0;
+  }
+}
+.school-scene h1,
+.school-scene h2,
+.school-scene p {
+  margin: 0;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(20, 12, 8, 0.6);
+}
+.school-scene .school-figure > svg,
+.school-scene .school-figure > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.school-scene.sorted .chosen {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9%;
+}
+.school-scene.sorted .chosen i {
+  position: absolute;
+  inset: -30% -20%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--house) 80%, transparent), transparent);
+}
+.school-scene.sorted .crest {
+  position: relative;
+  width: calc(var(--u) * 46);
+  animation: crest-falls 0.85s 0.15s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes crest-falls {
+  from {
+    opacity: 0;
+    transform: translateY(-120%) scale(0.7);
+  }
+}
+.school-scene.sorted h1 {
+  position: relative;
+  font-size: calc(var(--u) * 14);
+  animation: school-fades-in 0.5s 0.75s both;
+}
+.school-scene.sorted p {
+  position: relative;
+  font: 700 calc(var(--u) * 5) var(--body);
+  animation: school-fades-in 0.5s 0.9s both;
+}
+.school-scene.sorted .school-figure {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  width: calc(var(--u) * 90);
+  height: 48%;
+  transform: translateX(-50%);
+}
+.school-scene.contest .dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(86, 60, 44, 0.9), rgba(24, 18, 28, 0.95));
+}
+.school-scene.contest h1 {
+  position: absolute;
+  top: 11%;
+  left: 4%;
+  right: 4%;
+  color: #ffe9b8;
+  font-size: calc(var(--u) * 11);
+  line-height: 1.05;
+}
+.school-duel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.school-duel em {
+  font: 800 1rem var(--display);
+  color: #7a5312;
+}
+.school-scene.contest .school-duel {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 28%;
+}
+.school-scene.contest .school-duel em {
+  color: #ffe9b8;
+}
+.school-duel .one {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 190px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 10px;
+  border: 4px solid var(--house);
+  border-radius: 18px;
+  background: #fffaf0;
+  color: #2a2035;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.4s;
+}
+.school-duel .one.wins {
+  transform: scale(1.06);
+  box-shadow: 0 0 34px rgba(255, 214, 120, 0.9);
+}
+.school-duel .one.loses {
+  opacity: 0.75;
+}
+.school-duel .school-figure {
+  width: 100%;
+  height: 128px;
+}
+.school-duel .school-figure > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.school-duel .crest {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 30px;
+}
+.school-duel .n {
+  min-width: 54px;
+  height: 54px;
+  margin-top: -14px;
+  padding: 0 10px;
+  border: 4px solid #fff;
+  border-radius: 99px;
+  background: var(--c, #b9a67f);
+  box-shadow: 0 2px 8px rgba(40, 24, 10, 0.4);
+  color: #fff;
+  font: 800 1.7rem/46px var(--display);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  z-index: 1;
+}
+.school-duel .n.still,
+.school-scene.contest .drawn b.still {
+  animation: number-stops 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+@keyframes number-stops {
+  from {
+    transform: scale(1.45);
+  }
+}
+.school-duel .one b {
+  max-width: 100%;
+  overflow: hidden;
+  margin-top: 4px;
+  font: 800 1rem var(--body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.school-duel .got {
+  min-height: 1.3em;
+  color: #7a4a12;
+  font: 800 0.95rem var(--body);
+}
+.school-scene.contest .drawn {
+  position: absolute;
+  top: 70%;
+  left: 0;
+  right: 0;
+}
+.school-scene.contest .drawn b {
+  display: inline-block;
+  width: 76px;
+  height: 76px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--c, #b9a67f);
+  font: 800 2.3rem/66px var(--display);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.school-scene.contest > p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9%;
+  font-size: calc(var(--u) * 9);
+}
+.school-scene.cup > h1 {
+  position: absolute;
+  top: var(--top);
+  left: 0;
+  right: 0;
+  color: #ffe9b8;
+  font-size: calc(var(--u) * 11);
+}
+.school-scene:is(.sorted, .cup) .school-hall::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(38, 26, 30, 0.72), rgba(38, 26, 30, 0.5));
+  content: '';
+}
+.school-scene.cup h2 {
+  position: absolute;
+  top: calc(var(--top) + var(--u) * 14);
+  left: 0;
+  right: 0;
+  font: 700 calc(var(--u) * 4.8) var(--body);
+}
+.school-scene.cup .glasses {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: calc(var(--top) + var(--u) * 24);
+  bottom: 21%;
+  display: flex;
+  justify-content: center;
+  gap: 8%;
+}
+.school-scene.cup .glass {
+  flex: 0 1 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  transition: opacity 0.4s;
+}
+.school-scene.cup .crest {
+  width: 54px;
+  margin-bottom: -16px;
+  z-index: 1;
+}
+.school-scene.cup .tube {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 96px;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  border-radius: 20px 20px 44px 44px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 12px 0 0 rgba(255, 255, 255, 0.16);
+}
+.school-scene.cup .fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--house) 82%, #fff), var(--house));
+}
+.school-scene.cup .fill i {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--house) 60%, #fff);
+}
+.school-scene.cup .sum {
+  font-size: 2.3rem;
+  line-height: 1.1;
+  text-shadow: 0 2px 0 rgba(20, 12, 8, 0.6);
+}
+.school-scene.contest .school-figure {
+  height: min(31vh, 270px);
+}
+.school-scene.contest .school-duel .one.wins .school-figure {
+  animation: winner-hops 0.5s 0.1s cubic-bezier(0.3, 1.4, 0.5, 1) 2 alternate;
+}
+@keyframes winner-hops {
+  to {
+    transform: translateY(-9px);
+  }
+}
+.school-scene.cup .school-figure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 1rem var(--body);
+}
+.school-scene.cup .school-figure > svg,
+.school-scene.cup .school-figure > img {
+  width: 34px;
+  height: 34px;
+}
+.school-scene.cup ul {
+  display: flex;
+  gap: 9px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 800 0.95rem var(--body);
+}
+.school-scene.cup li {
+  opacity: 0;
+  transition: opacity 0.4s;
+  white-space: nowrap;
+}
+.school-scene.cup li.in {
+  opacity: 1;
+}
+.school-scene.cup li svg {
+  width: 19px;
+  height: 19px;
+  margin-right: 2px;
+  vertical-align: -4px;
+}
+.school-scene.cup .won {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 3%;
+  height: 16%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 12px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: #fff6da;
+  color: #2a2035;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(40%);
+  transition:
+    opacity 0.35s,
+    transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.school-scene.cup.told .won {
+  opacity: 1;
+  transform: none;
+}
+.school-scene.cup .won :is(h1, p) {
+  text-shadow: none;
+}
+.school-scene.cup .won h1 {
+  align-self: end;
+  font-size: calc(var(--u) * 8.5);
+  line-height: 1.05;
+}
+.school-scene.cup .won p {
+  font: 700 calc(var(--u) * 4.2) var(--body);
+}
+.school-scene.cup .won svg {
+  grid-row: span 2;
+  align-self: center;
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+}
+.school-scene.cup.told .glass:not(.best) {
+  opacity: 0.7;
+}
+/* the people stand taller than their picture's empty edges */
+.school-duel .school-figure > svg {
+  transform: scale(1.28);
+  transform-origin: 50% 100%;
+}
+.gp-life ~ .gp-sheet.school-sheet:has([data-act='life-again']) :is(.row, .lpbreak tr.tot > *) {
+  background: none;
+}
+.gp-life ~ .gp-sheet.school-sheet .btn.ghost {
+  background: #ead8a9;
+  color: #2a2035;
+}
+/* a phone held sideways */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hat-sheet .school-hall {
+    display: none;
+  }
+  .school-sheet {
+    gap: 7px;
+  }
+  .school-options:not(.pet) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hat-sheet .school-options {
+    grid-template-columns: 1fr;
+  }
+  .school-options.pet {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .school-option {
+    min-height: 46px;
+  }
+  .school-numbers {
+    gap: 8px 26px;
+    padding: 2px 30px 4px;
+  }
+  .school-option:only-child {
+    grid-column: 1 / -1;
+  }
+  .school-sheet .school-duel .one {
+    padding-bottom: 4px;
+  }
+  .school-sheet .school-figure {
+    height: 62px;
+  }
+  .school-sheet .school-duel .got {
+    display: none;
+  }
+  .school-scene {
+    --top: 12px;
+  }
+  .school-scene.sorted .chosen {
+    top: 8%;
+    right: 42%;
+  }
+  .school-scene.sorted .school-figure {
+    left: 76%;
+    height: 88%;
+  }
+  .school-scene.contest h1 {
+    top: 4%;
+  }
+  .school-scene.contest .school-duel {
+    top: 19%;
+  }
+  .school-scene.contest .school-figure {
+    height: 42vh;
+  }
+  .school-scene.contest .drawn {
+    top: 40%;
+    left: 78%;
+  }
+  .school-scene.contest > p {
+    bottom: 2%;
+  }
+  .school-scene.cup .glasses {
+    top: 52px;
+    right: 42%;
+    bottom: 8px;
+  }
+  .school-scene.cup > h1,
+  .school-scene.cup h2 {
+    right: 36%;
+  }
+  .school-scene.cup h2 {
+    top: 18%;
+    right: 4%;
+    left: 62%;
+    font-size: 1.1rem;
+  }
+  .school-scene.cup .crest {
+    width: 42px;
+  }
+  .school-scene.cup .won {
+    top: 34%;
+    right: 4%;
+    bottom: auto;
+    left: 60%;
+    height: 40%;
+  }
+  .school-scene.cup .won h1 {
+    font-size: 1.5rem;
+  }
+  .school-scene.cup .won p {
+    font-size: 0.95rem;
+  }
+  .school-scene.cup .won svg {
+    width: 52px;
+    height: 52px;
+  }
+}

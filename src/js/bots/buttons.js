@@ -4,7 +4,7 @@
   bots.life = {
     lv: false,
     think: 900,
-    allow: /^life-(spin|pick|path|ins|stockpick|look-done)$/,
+    allow: /^life-(spin|pick|path|ins|stockpick|look-done|cast|number)$/,
     /* nobody borrows money for a trip */
     skip: (game, act, data) =>
       act === 'life-pick' &&

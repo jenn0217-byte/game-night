@@ -1391,3 +1391,205 @@ button.lpp-t {
     align-self: start;
   }
 }
+/* wizard school: fireflies drift over the board */
+.lffireflies {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.lffireflies i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffde0 0 16%, rgba(255, 226, 120, 0.55) 30%, rgba(255, 226, 120, 0) 70%);
+  opacity: 0;
+  animation: lffirefly 7s ease-in-out infinite;
+}
+.lffireflies i:nth-child(1) {
+  left: 8%;
+  top: 14%;
+  animation-delay: -0s;
+  animation-duration: 6s;
+}
+.lffireflies i:nth-child(2) {
+  left: 24%;
+  top: 62%;
+  animation-delay: -1.7s;
+  animation-duration: 7s;
+}
+.lffireflies i:nth-child(3) {
+  left: 38%;
+  top: 30%;
+  animation-delay: -3.4s;
+  animation-duration: 8s;
+}
+.lffireflies i:nth-child(4) {
+  left: 52%;
+  top: 78%;
+  animation-delay: -5.1s;
+  animation-duration: 9s;
+}
+.lffireflies i:nth-child(5) {
+  left: 66%;
+  top: 18%;
+  animation-delay: -6.8s;
+  animation-duration: 6s;
+}
+.lffireflies i:nth-child(6) {
+  left: 80%;
+  top: 52%;
+  animation-delay: -1.5s;
+  animation-duration: 7s;
+}
+.lffireflies i:nth-child(7) {
+  left: 91%;
+  top: 34%;
+  animation-delay: -3.2s;
+  animation-duration: 8s;
+}
+.lffireflies i:nth-child(8) {
+  left: 15%;
+  top: 84%;
+  animation-delay: -4.9s;
+  animation-duration: 9s;
+}
+.lffireflies i:nth-child(9) {
+  left: 46%;
+  top: 48%;
+  animation-delay: -6.6s;
+  animation-duration: 6s;
+}
+.lffireflies i:nth-child(10) {
+  left: 72%;
+  top: 88%;
+  animation-delay: -1.3s;
+  animation-duration: 7s;
+}
+.lffireflies i:nth-child(11) {
+  left: 30%;
+  top: 8%;
+  animation-delay: -3s;
+  animation-duration: 8s;
+}
+.lffireflies i:nth-child(12) {
+  left: 88%;
+  top: 70%;
+  animation-delay: -4.7s;
+  animation-duration: 9s;
+}
+.lffireflies i:nth-child(13) {
+  left: 58%;
+  top: 60%;
+  animation-delay: -6.4s;
+  animation-duration: 6s;
+}
+.lffireflies i:nth-child(14) {
+  left: 4%;
+  top: 42%;
+  animation-delay: -1.1s;
+  animation-duration: 7s;
+}
+@keyframes lffirefly {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(16px, -18px) scale(1.1);
+  }
+  55% {
+    opacity: 0.35;
+    transform: translate(-6px, -34px) scale(0.9);
+  }
+  80% {
+    opacity: 0.95;
+    transform: translate(-20px, -46px) scale(1);
+  }
+}
+/* wizard school: a dragon crosses the board and a star falls now and then */
+.lffireflies {
+  overflow: hidden;
+}
+.lfdragon {
+  position: absolute;
+  left: 0;
+  top: 16%;
+  width: 74px;
+  opacity: 0;
+  animation: lfdragon 26s linear 5s infinite;
+}
+.lfdragon .wing {
+  transform-origin: 3px -3px;
+  animation: lfwing 0.9s ease-in-out infinite alternate;
+}
+.lffireflies b {
+  position: absolute;
+  left: 20%;
+  top: 6%;
+  width: 90px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff6c9);
+  opacity: 0;
+  animation: lfcomet 13s ease-in 3s infinite;
+}
+.lffireflies b + b {
+  left: -10%;
+  top: 38%;
+  animation-delay: 9s;
+  animation-duration: 17s;
+}
+@keyframes lfdragon {
+  0% {
+    opacity: 0;
+    transform: translate(-90px, 60px) rotate(-8deg);
+  }
+  2% {
+    opacity: 1;
+  }
+  16% {
+    transform: translate(150px, 8px) rotate(-3deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(430px, 40px) rotate(8deg);
+  }
+  31%,
+  100% {
+    opacity: 0;
+    transform: translate(1200px, 40px);
+  }
+}
+@keyframes lfwing {
+  to {
+    transform: scaleY(-0.45);
+  }
+}
+@keyframes lfcomet {
+  0%,
+  88% {
+    opacity: 0;
+    transform: rotate(24deg) translateX(-60px);
+  }
+  91% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(24deg) translateX(330px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lfdragon,
+  .lffireflies b {
+    display: none;
+  }
+  .lffireflies i {
+    animation: none;
+    opacity: 0.8;
+  }
+}

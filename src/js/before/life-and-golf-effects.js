@@ -312,6 +312,7 @@ window.lgCount = function (rows, then) {
       height: 34px;
       margin: -17px 0 0 -17px;
     }
+    .gp-life .lpdk.fin.lgwait,
     .gp-life .lpdk.fin .lgwait {
       visibility: hidden;
     }
