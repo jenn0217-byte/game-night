@@ -715,3 +715,20 @@ html:not(#z1) #view .grres .btn.grnext {
     height: 62px;
   }
 }
+/* beside the board there is room for a long name */
+@media (min-width: 900px) and (min-height: 521px) and (orientation: landscape) {
+  html:not(#z1):not(#z2) #view > :is(.tsc.chalk, .tsc.mxsc, .dots-sc, .c4scene) > :is(.thud, .dhud, .c4-hud) {
+    & > :is(.tav, .dav, .c4-side) {
+      overflow: visible;
+      align-items: center;
+    }
+    & :is(.tnm, .dav em, .c4-side small) {
+      flex-shrink: 0;
+      width: max-content;
+      max-width: 104px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
