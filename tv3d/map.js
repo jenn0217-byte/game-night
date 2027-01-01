@@ -198,7 +198,7 @@ Object.assign(window.TV3D_TVA, { tvhockey: ['say'], tvcup: [] });
 Object.assign(window.TV3D_CFG, { tvhockey: { wide: 1, pad: 0.5, middle: 1360 }, tvcup: { wide: 1, pad: 0.42 } });
 (function (C) {
   C.tvcorn = Object.assign({}, C.tvcorn, { pad: 0.4 });
-  C.tvflick = Object.assign({}, C.tvflick, { focus: [0, 0, 1286, 1420], pad: 0.36, boardOnly: 1 });
+  C.tvflick = Object.assign({}, C.tvflick, { focus: [0, 0, 1286, 1420], pad: 0.36, tabletPad: 0.31, boardOnly: 1 });
   C.tvsnow = Object.assign({}, C.tvsnow, {
     pad: 0.5,
     wide: 1,

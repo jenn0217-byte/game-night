@@ -1862,7 +1862,10 @@
     R.classList.toggle('slim', SLIM);
     /* on an almost square screen (an open folding phone) the board alone would show half of the side panel:
        the whole picture fits there */
-    const nearPad = Math.round(h * (document.body.dataset.wait || document.body.dataset.idle ? 0.22 : C.pad || 0.34)),
+    const resting = document.body.dataset.wait || document.body.dataset.idle,
+      /* on a tablet held upright the height decides the size: one height for every turn, so the picture doesn't jump */
+      onePad = !land && w >= 600 && C.tabletPad,
+      nearPad = Math.round(h * (onePad || (resting ? 0.22 : C.pad || 0.34))),
       nearOk = C.focus && !land && !(C.wide && w / C.focus[2] > ((h - nearPad) / C.focus[3]) * 1.15),
       near = nearOk && !['setup', 'over'].includes(document.body.dataset.ph),
       boardOnly = land && C.boardOnly && !['setup', 'over'].includes(document.body.dataset.ph) && (C.focus || C.boardOnly);

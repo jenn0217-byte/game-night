@@ -498,3 +498,13 @@ html.tn3d:not(.land),
 html.tn3d:not(.land) body {
   background: #fce7f0;
 }
+/* a tablet held upright: the line that tells what to do stands on one row, large enough to read at a glance */
+@media (min-width: 600px) and (orientation: portrait) {
+  .tnph .tnpad > span {
+    max-width: 560px;
+    font-size: 18px;
+  }
+  .tnph .tnres {
+    font-size: 18px;
+  }
+}
