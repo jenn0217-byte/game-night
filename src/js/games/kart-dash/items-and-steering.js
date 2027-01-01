@@ -503,6 +503,27 @@ const KT = (function () {
     }
     return [element, box];
   }
+  /*
+   * The camera of an iPhone cuts into one end of the picture. That end's buttons step aside; the other end keeps its
+   * place. Gives the pixels lost at the left and right of the race, `rot` is how the layout itself is turned.
+   */
+  const cameraRoom = rot => {
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+    document.body.append(probe);
+    const style = getComputedStyle(probe),
+      px = name => Math.round((parseFloat(style[name]) || 0) * 0.85),
+      above = px('paddingTop'),
+      beside = Math.max(px('paddingLeft'), px('paddingRight'));
+    probe.remove();
+    /* under 30 pixels it is only the clock's line, no camera */
+    if (rot) return above < 30 ? [0, 0] : rot > 0 ? [above, 0] : [0, above];
+    const turned = gripAngle();
+    return [turned === 270 ? 0 : beside, turned === 90 ? 0 : beside];
+  };
+  /* 90: the phone's top points left, 270: right, otherwise not known */
+  const gripAngle = () => ((window.orientation ?? screen.orientation?.angle ?? 0) + 360) % 360;
   function setStyle(game) {
     let element = document.getElementById('kwsty');
     if (!game) {
@@ -518,7 +539,8 @@ const KT = (function () {
       element.id = 'kwsty';
       document.head.appendChild(element);
     }
-    const p = (game.W - game.cw) / 2;
+    const [l, r] = game.camera,
+      p = (game.W - game.cw - l - r) / 2;
     element.textContent =
       CSS +
       `
@@ -541,7 +563,7 @@ const KT = (function () {
         }
         .cpstage.arcstage #archost {
           position: absolute !important;
-          left: ${p}px !important;
+          left: ${p + l}px !important;
           top: 0 !important;
           width: ${game.cw}px !important;
           height: ${game.H}px !important;
@@ -561,6 +583,18 @@ const KT = (function () {
         #kwR {
           width: ${p}px;
         }
+        #kwL {
+          padding-left: ${l + 7}px;
+          width: ${p + l}px;
+        }
+        #kwR {
+          padding-right: ${r + 7}px;
+          width: ${p + r}px;
+        }
+        ${game.rot ? '' : `body:has(#kwL) #gnx { left: ${l ? l + 16 : r ? 16 : 8}px !important; }`}
+        /* turned, the round X lies at another corner of the layout: its place stays free there */
+        ${game.rot > 0 ? 'body #kwL { padding-top: 8px !important; padding-bottom: 60px; }' : ''}
+        ${game.rot < 0 ? 'body #kwL { padding-top: 8px !important; } body #kwR { padding-top: 60px; }' : ''}
       `;
   }
   /* called by arcMount: the canvas size to use while the wheel layout is up */
@@ -589,7 +623,7 @@ const KT = (function () {
     }
     const vw = innerWidth,
       vh = innerHeight,
-      sig = mode + '|' + rot + '|' + vw + '|' + vh;
+      sig = mode + '|' + rot + '|' + vw + '|' + vh + '|' + gripAngle();
     if (sig !== T.sig) {
       T.sig = sig;
       const was = T.mode;
@@ -599,12 +633,14 @@ const KT = (function () {
       else {
         const W = mode === 2 ? vh : vw,
           H = mode === 2 ? vw : vh,
+          camera = cameraRoom(rot),
+          lost = camera[0] + camera[1],
           cw = Math.round(
             window.Kart3D && Kart3D.on
-              ? W - 2 * Math.min(100, W * 0.105)
-              : Math.max(Math.min(H * 1.02, W - 2 * 118), Math.min(W, H * 0.8)),
+              ? W - lost - 2 * Math.min(100, W * 0.105)
+              : Math.max(Math.min(H * 1.02, W - lost - 2 * 118), Math.min(W - lost, H * 0.8)),
           );
-        geo = { W, H, cw, rot, L: mode === 2 ? (vw - vh) / 2 : 0, T: mode === 2 ? (vh - vw) / 2 : 0 };
+        geo = { W, H, cw, rot, camera, L: mode === 2 ? (vw - vh) / 2 : 0, T: mode === 2 ? (vh - vw) / 2 : 0 };
       }
       setStyle(geo);
       const canvas = document.getElementById('arccv');

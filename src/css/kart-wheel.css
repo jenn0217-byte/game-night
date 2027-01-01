@@ -1,6 +1,6 @@
 body:has(#kwL) #gnx {
   left: calc(8px + env(safe-area-inset-left, 0px)) !important;
-  top: 8px !important;
+  top: calc(8px + env(safe-area-inset-top, 0px)) !important;
 }
 body:has(#kwL) .cpstage.arcstage .cpmenu {
   z-index: 6;

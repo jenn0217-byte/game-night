@@ -129,15 +129,16 @@ function holdPictures() {
     kartLoading = false;
   }, 1000);
 }
-// the small faces in the list of places
+// the small faces in the list of places: no picture is drawn while a race runs, so everybody's plain face comes first
+const drawMyFace = mood => window.GNCH?.img && myId() && attempt(() => GNCH.img(myId(), mood));
+function drawRival(number) {
+  const rival = window.GNCH?.npc?.(number);
+  if (rival) attempt(() => GNCH.svgBust(rival, ''));
+}
 function drawFaces() {
-  const maker = window.GNCH;
-  if (maker?.img && myId()) for (const mood of ['', 'shocked', 'cheer', 'pout']) attempt(() => maker.img(myId(), mood));
-  if (maker?.svgBust && maker.npc)
-    for (const n of RIVALS) {
-      const rival = maker.npc(n);
-      if (rival) maker.svgBust(rival, '');
-    }
+  drawMyFace('');
+  RIVALS.forEach(drawRival);
+  ['shocked', 'cheer', 'pout'].forEach(drawMyFace);
 }
 V.prefetch = function () {
   if (dead) return null;
@@ -184,10 +185,22 @@ document.addEventListener('pointerdown', startOn(`${KART_BUTTONS},[data-act="kar
 });
 document.addEventListener('click', startOn(KART_BUTTONS), { capture: true, passive: true });
 
-// once per phone, in a quiet moment on the home screen
+// any other game that is open, or opening, comes first
+const otherGameOpen = () =>
+  !!document.getElementById('arccv') ||
+  !!window.arcadePlaying?.() ||
+  !!document.querySelector('body.ingame,#tv3d,#g3d,#tn3d,#gisl,#early-game,.bothsh,#splash');
+// the rivals' faces one by one, so that the very first race has them
+function drawRivalsQuietly(left = [...RIVALS]) {
+  if (!left.length || kartReady || otherGameOpen()) return;
+  drawRival(left.shift());
+  setTimeout(() => drawRivalsQuietly(left), 900);
+}
+// once per phone and again when the characters look different, in a quiet moment on the home screen
 function downloadWhenQuiet() {
-  const DONE = 'gn-kpf1';
-  if (Saved.get(DONE)) return;
+  const DONE = 'gn-kpf1',
+    look = window.C3D?.pictureKey || '1';
+  if (Saved.get(DONE) === look) return;
   let lastTap = performance.now();
   addEventListener(
     'pointerdown',
@@ -210,9 +223,7 @@ function downloadWhenQuiet() {
     }
     const now = performance.now();
     if (now < 15000 || now - lastTap < 4000 || document.hidden) return;
-    if (document.getElementById('arccv') || window.arcadePlaying?.()) return;
-    // any other game that is open, or opening, comes first
-    if (document.querySelector('body.ingame,#tv3d,#g3d,#tn3d,#gisl,#early-game,.bothsh,#splash')) return;
+    if (otherGameOpen()) return;
     clearInterval(timer);
     if (slow()) return;
     Promise.all([...bodyFiles().map(downloadEarly), ...rideFiles().map(downloadQuietly)])
@@ -225,7 +236,10 @@ function downloadWhenQuiet() {
           if (!picturesHeld) kartLoading = false;
         });
       })
-      .then(() => Saved.set(DONE, '1'))
+      .then(() => {
+        Saved.set(DONE, look);
+        drawRivalsQuietly();
+      })
       .catch(() => {});
   }, 1000);
 }
