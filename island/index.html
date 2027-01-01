@@ -60,7 +60,7 @@ window.models3dRoot = window.models3dRoot || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
 // full addresses: inside the phone app Safari looks for './store.js' beside the app, not beside this page
 const part = file => import(new URL(file, document.baseURI).href);
-const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=8'); const { startIsland } = await part('game.js?v=24'); const { thumbStick } = await part('stick.js?v=1');
+const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=8'); const { startIsland } = await part('game.js?v=26'); const { thumbStick } = await part('stick.js?v=1');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };
