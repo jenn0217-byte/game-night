@@ -7,6 +7,11 @@
 .chres:not(.tie) .chrespair > div:first-child::before {
   filter: hue-rotate(295deg) saturate(1.6) brightness(1.02);
 }
+/* a long name takes two lines of the same length, in the middle */
+.chres .chrescap {
+  text-align: center;
+  text-wrap: balance;
+}
 .chres .chrescap.win,
 html .chres .chrescap.win {
   color: #c2337a !important;
