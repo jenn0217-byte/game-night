@@ -6736,6 +6736,7 @@ html.tv .triv.tvN .tpc .tpf svg {
 }
 .orn-pad.small .orn-scene::before {
   background-position: 50% 78%;
+  background-size: auto max(100cqh, calc(var(--u) * 1720)); /* a tall card showed the floor twice */
 }
 .orn-pad.small .orn-mine {
   bottom: 84px;

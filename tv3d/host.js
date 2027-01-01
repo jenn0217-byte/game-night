@@ -1386,7 +1386,13 @@
       walkingHero.className = 'wkhero';
       walkingHero.innerHTML = `<i></i><b>VS</b><span>${L.esc(names[ME])}</span><span>${L.esc(names[SEATS[1]])}</span>${[ME, SEATS[1]].map(s => `<u data-first="${L.esc([...names[s]][0] || '')}">${L.av(s)}</u>`).join('')}`; // round faces until the figures stand there
       const box = walkingHero.firstChild;
-      loadGamePlayers3d().then(g => {
+      // three or more: everybody's face in a row, nobody is left out
+      if (SEATS.length > 2) {
+        walkingHero.classList.add('crowd');
+        walkingHero.innerHTML = SEATS.map(
+          s => `<div><u data-first="${L.esc([...names[s]][0] || '')}">${L.av(s)}</u><span>${L.esc(names[s])}</span></div>`,
+        ).join('');
+      } else loadGamePlayers3d().then(g => {
         const O = g && g.overlay && g.overlay(box);
         if (O) {
           O.place(ME, 0.25, 0.97, 'cheer', { h: 4.3 });
