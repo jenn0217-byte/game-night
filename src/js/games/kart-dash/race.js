@@ -1122,14 +1122,14 @@ arcDefine('kart', {
     if (!mine.drift) {
       if (
         (KT.dm() ? KT.db() : state.dr || KT.held) &&
-        Math.abs(stk) > (KT.dm() ? 0.25 : 0.7) &&
+        Math.abs(stk) > (KT.dm() ? 0.16 : 0.7) &&
         pct > 0.5 &&
         mine.spin <= 0 &&
         !off
       ) {
         mine.hold += dt;
         if (mine.hold > 0.12) {
-          mine.drift = { dir: Math.sign(stk), t: 0 };
+          mine.drift = { dir: Math.sign(stk), t: 0, back: 0 };
           mine.hop = mine.hop0 = 0.24;
           KA.sfx('hop');
           KV(8);
@@ -1139,13 +1139,17 @@ arcDefine('kart', {
       const ot = mine.drift.t,
         inw = stk * mine.drift.dir;
       mine.drift.t += dt * (inw > 0.45 ? 1.6 : 0.65) * KartArt.w().dr;
+      // turned the other way: this drift ends and the next one goes where you steer. A drift that has just begun
+      // gives in to a small turn, later it takes a clear one
+      mine.drift.back = inw < (ot < 0.6 ? -0.2 : -0.5) ? mine.drift.back + dt : 0;
       for (const th of [0.8, 1.5, 2.4])
         if (ot < th && mine.drift.t >= th) {
           KA.sfx('tier', { tier: [0.8, 1.5, 2.4].indexOf(th) + 1 });
           KV(8);
         }
       steer = mine.drift.dir * (0.5 + 0.62 * clamp(inw, -1, 1)) + steerAssist * 0.6;
-      const end = !(KT.dm() ? KT.db() : state.dr || KT.held) || off || pct < 0.35 || mine.spin > 0;
+      const end =
+        !(KT.dm() ? KT.db() : state.dr || KT.held) || off || pct < 0.35 || mine.spin > 0 || mine.drift.back > 0.12;
       if (end) {
         const t = mine.drift.t,
           tier = t >= 2.4 ? 3 : t >= 1.5 ? 2 : t >= 0.8 ? 1 : 0;
