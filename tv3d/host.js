@@ -1920,7 +1920,7 @@
     take({ t, ...message }) {
       const now = performance.now(),
         gap = t - this.tap;
-      this.due = gap > 0 && gap < 1000 ? Math.min(now + 300, Math.max(now, this.due + gap)) : now;
+      this.due = gap > 0 && gap < 1000 ? Math.min(now + 450, Math.max(now, this.due + gap)) : now;
       this.tap = t;
       const play = () => {
         if (Match.began && !over) keep.do('tap', [THEM, message]);

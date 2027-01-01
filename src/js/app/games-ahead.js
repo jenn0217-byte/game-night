@@ -19,7 +19,6 @@ const GamesAhead = {
     'c3d/char/body12.json?v=1',
     'c3d/char/body12.glb?v=1',
     'c3d/char/body12_head.glb?v=1',
-    'c3d/char/hair/hair.json?v=9',
     'c3d/wear/ref.json',
   ],
   LETTERS: [
@@ -67,7 +66,9 @@ const GamesAhead = {
   },
   /* the hair of you two */
   async hair() {
-    const { styles } = await (await fetch('c3d/char/hair/hair.json?v=9', { priority: 'low' })).json(),
+    const code = await (await fetch('c3d/games/gn3d.js', { priority: 'low' })).text(),
+      [list] = /hair\.json\?v=\d+/.exec(code),
+      { styles } = await (await fetch('c3d/char/hair/' + list, { priority: 'low' })).json(),
       looks = JSON.stringify([window.chars?.p1, window.chars?.p2]);
     return styles
       .filter(({ name }) => looks.includes(`"${name}"`))

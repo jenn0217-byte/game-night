@@ -195,6 +195,7 @@ test('the files of a fight that waits for you are fetched ahead, every one of th
     fetched = await one.evaluate(async () => {
       window.GamesAhead.fetched.clear();
       await window.GamesAhead.look();
+      await window.GamesAhead.hair(); // finds the list of hair styles
       return [...window.GamesAhead.fetched].map(file => new URL(file, location.href).pathname);
     });
   await boxLive(one);
