@@ -928,6 +928,14 @@
       ['\\bYou (starts the game on their phone|presses Start)', 'Press Start to play'],
       ['\\bYou picks? the rounds and starts? on their phone', 'Pick the rounds, then press Start'],
       ['\\bYou picks? (the [a-z ]+?|how many [a-z ]+?) and starts? on their phone', 'Pick $1, then press Start'],
+      // the same with your own name in front, as most games write it
+      ...(names[ME] && names[ME] !== 'You'
+        ? [names[ME].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')].flatMap(me => [
+            [`${me} (?:starts the game on their phone|presses Start)`, 'Press Start to play'],
+            [`${me} picks (the [a-z ]+?|how [a-z ]+?) and starts on their phone`, 'Pick $1, then press Start'],
+            [`${me} starts on their phone`, 'Press Start to play'],
+          ])
+        : []),
       ['\\bYOU.S\\b', 'YOUR'],
       ['\\b(You|YOU) (?:Has|HAS) ', '$1 Have '],
       ['\\bYou is ', 'You are '],
@@ -943,6 +951,7 @@
       ['tap jab \u00b7 swipe up uppercut \u00b7 swipe out hook', 'Tap: jab\nSwipe up: uppercut\nSwipe out: hook'],
       ["\\bYou[\u2019']s\\b", 'Your'],
       ['Draw a card on your phone', 'Draw a card'],
+      ['(Tap Draw|Pick a move) on your phone', '$1'],
       ["Your phone buzzes when it's your turn", ''],
       ['([Tt])ouch your phone to hike', '$1ouch the field to hike'],
       ['Line up on your phone, then', 'Line up, then'],
@@ -1395,7 +1404,8 @@
       return;
     }
     const go = phoneFrame.querySelector(':scope > .btn.pink, :scope > .dmph > .btn.pink');
-    if (!go || SOLO || (walkingHero && walkingHero.parentNode === go.parentNode)) return;
+    if (!go || SOLO) return;
+    if (walkingHero && walkingHero.parentNode === go.parentNode) return fitHero();
     const last = go.previousElementSibling,
       room = innerHeight - (last ? last.getBoundingClientRect().bottom : 0) - 110;
     if (room < 170) return;
@@ -1419,6 +1429,12 @@
       });
     }
     go.parentNode.insertBefore(walkingHero, go);
+    fitHero();
+  }
+  /* on a very small phone the words may leave too little for the faces: then no half faces */
+  function fitHero() {
+    walkingHero.style.display = '';
+    if (walkingHero.offsetHeight < 130) walkingHero.style.display = 'none';
   }
   function paintIf(el, h) {
     if (el.drawnHtml === h) return;

@@ -2063,6 +2063,10 @@ html.focus #tvwrap:has(.hytbl) {
   line-height: 1.25;
   border-radius: 22px !important;
 }
+body[data-ph='setup'] #gm#gm .dtmodes .btn {
+  max-height: none !important;
+  height: auto !important;
+}
 #gm .dtmodes .btn small {
   color: inherit !important;
 }
@@ -2125,11 +2129,54 @@ html:root [class$='ban'] .tm {
   html:root #tvstage .score-panel.many .score-panel-text b {
     font-size: 34px;
   }
+  html:root.tv #tvstage .score-panel-wrap:has(.score-panel-row > :nth-child(5)) ~ .arwind.arwind {
+    top: 314px !important;
+  }
+  html:root.tv #tvstage .score-panel-wrap:has(.score-panel-row > :nth-child(5)) ~ .hdballs.score-panel-balls {
+    top: 250px;
+  }
   html:root #tvstage .score-panel:not(.many) {
     zoom: 1.12;
   }
   html:root #tvstage:has(.hytv) .score-panel:not(.many) {
     zoom: 1.16;
+  }
+}
+/* five to eight players: two even rows, so the names can be larger */
+html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+}
+html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(7)) {
+  grid-template-columns: repeat(4, auto);
+}
+/* five or seven: the lower row stands in the middle */
+html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(5):last-child) {
+  grid-template-columns: repeat(6, auto);
+}
+html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(7):last-child) {
+  grid-template-columns: repeat(8, auto);
+}
+html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(5):last-child, > :nth-child(7):last-child) > * {
+  grid-column: span 2;
+}
+html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(5):last-child) > :nth-child(4),
+html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(7):last-child) > :nth-child(5) {
+  grid-column: 2 / span 2;
+}
+@media (orientation: landscape) {
+  /* four in a row stand clear of the X, the game's own signs stand below two rows */
+  html:root #tvstage .score-panel.many .score-panel-row:has(> :nth-child(4):last-child, > :nth-child(7)) {
+    translate: 64px;
+  }
+  html:root.tv #tvstage .score-panel-wrap:has(.score-panel-row > :nth-child(5)) ~ .arwind.arwind {
+    top: 300px !important;
+  }
+  html:root.tv #tvstage .score-panel-wrap:has(.score-panel-row > :nth-child(5)) ~ .hdballs.score-panel-balls {
+    top: 200px;
+  }
+  html:root.tv #tvstage .score-panel-wrap:has(.score-panel-row > :nth-child(5)) ~ .bwpinbox {
+    margin-top: 60px;
   }
 }
 @media (max-height: 760px) and (orientation: portrait) {
