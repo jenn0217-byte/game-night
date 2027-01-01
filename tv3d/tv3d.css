@@ -6396,3 +6396,28 @@ html.tv3d.land body #tvstage .dmban {
     font-size: 14px;
   }
 }
+/* QB Toss before the start: the rules stand on the page beside it, so the picture shows only who plays */
+html.tv3d.ph #tvstage .qbset :is(.how, p:first-of-type:not(:last-of-type)),
+html.tv3d.ph #tvstage :has(> .qbcard > .qbset) > :is(.qbmsg, .qbcam) {
+  display: none !important;
+}
+/* Flick Kick on a small phone held sideways: whole names, and the sign stays below the ball */
+@media (orientation: landscape) and (max-height: 400px) {
+  html.tv3d.land #gm .fkscores > span {
+    gap: 3px;
+    padding: 2px 7px 2px 3px;
+  }
+  html.tv3d.land #gm .fkscores .av {
+    width: 22px;
+    height: 22px;
+  }
+  html.tv3d.land #gm .fkscores b {
+    font-size: 13px;
+  }
+  html.tv3d.land #gm .fkpad .hint {
+    bottom: 2px;
+    padding: 1px 10px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+}

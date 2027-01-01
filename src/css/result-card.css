@@ -147,6 +147,10 @@ html .chres .chrescap.win {
 /* while a character is still being drawn: a soft figure stands there, and the crown waits for its head */
 .chres:not(.tie) .chrespair > div:first-child:has(> svg:is([data-c3k], [data-c3w]):not([data-c3]))::before {
   visibility: hidden;
+  animation: none; /* starts over with the jump, or a late picture would jump through its crown */
+}
+.chres .chrespair > div > svg:is([data-c3k], [data-c3w]):not([data-c3]) {
+  animation: none !important;
 }
 .chres .chrespair > div > svg:is([data-c3k], [data-c3w]):not([data-c3]),
 .wkpod b > svg:is([data-c3k], [data-c3w]):not([data-c3]),

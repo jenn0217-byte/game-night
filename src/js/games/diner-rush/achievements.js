@@ -146,7 +146,7 @@ const starBar = P => {
     w = wallet(P),
     solo = P.solo || {},
     nx = CUSTOMER_KINDS.find(c => allStars(P) < c[1]);
-  let h = `<div style="width:100%;border:2px solid #2A2035;border-radius:14px;background:#FFF8DC;padding:8px 10px;margin:0 0 10px;text-align:left;font-weight:800;color:#2A2035"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span style="color:#F5B800">★</span> ${earned(P, 'solo')} of ${DINER_LEVELS * 3} stars</span><span>${w} to spend in the shop</span></div>`;
+  let h = `<div style="width:100%;border:2px solid #2A2035;border-radius:14px;background:#FFF8DC;padding:8px 10px;margin:0 0 10px;text-align:left;font-weight:800;color:#2A2035"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span style="color:#F5B800">★</span> ${earned(P, 'solo')} of ${DINER_LEVELS * 3} stars</span><span>${w} to spend on upgrades</span></div>`;
   if (solo.wait) {
     const need = GATE[solo.wait] - earned(P, 'solo');
     h += `<div style="margin-top:6px;color:#B3261E">Earn ${need} more star${need === 1 ? '' : 's'} to open ${esc(REST[solo.wait].name)}. Replay levels for more stars.</div>`;

@@ -140,3 +140,30 @@ html body .bottom-sheet .kart-set ~ .btn[data-kart-set] {
     visibility: hidden;
   }
 }
+
+/* Gin Rummy: the button that ends your turn is pink like every other main button */
+html body #view .grsc .grbtns .btn:not(.ghost, .grknock) {
+  background: #c93a80 !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 0 #9c2560 !important;
+}
+/* Candy Land on a narrow phone: a sign of two lines stays clear of "Square 12" under the faces */
+@media (max-width: 400px) and (orientation: portrait) {
+  .gp-cdl .gp-top .gp-pill {
+    top: 5px;
+    max-width: calc(100% - 164px);
+    line-height: 1.12;
+  }
+}
+/* Dots and Boxes: in a window where the height decides the size of the board, its pink frame stays clear of the points */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 521px), (min-width: 900px) and (orientation: portrait) {
+  #view > .dots-sc .dstage {
+    padding-block: 26px 24px;
+  }
+}
+/* somebody's page over a game: nothing of the game floats above it */
+#profov {
+  position: relative;
+  z-index: 200;
+}

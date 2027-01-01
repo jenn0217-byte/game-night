@@ -369,9 +369,9 @@ html.ph body .fbph .pkans button i {
   color: #fff !important;
 }
 html.ph body :is(.fbph .pkbtn:not(.ghost), .lfph .lfsmall, .cqph .cqbtn:not(.alt)) {
-  background: #2a2d3a !important;
+  background: #c93a80 !important;
   color: #fff !important;
-  box-shadow: 0 6px 16px rgba(70, 10, 40, 0.3) !important;
+  box-shadow: 0 4px 0 #9c2560 !important;
 }
 html.ph body .fbph .mlstory {
   background: #fff !important;

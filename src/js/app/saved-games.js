@@ -557,7 +557,6 @@ const store = {
       games = this.remote;
       render();
     } else this.pushLocal();
-    if (!on) toast('Back to real games with ' + nameOf(other(me || 'p1')) + '.');
   },
   /* the app was opened without internet: games are kept on this phone until the shared room can be reached */
   onThisPhone: {

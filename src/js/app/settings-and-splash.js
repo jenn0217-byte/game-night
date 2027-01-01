@@ -236,6 +236,13 @@ function achCheck() {
 }
 /* profile card */
 function profSheet(profile) {
+  // the computer has no games, badges or coins of its own: only who they are
+  if (practice && profile !== me) {
+    const game = cur(),
+      level = game && game.bot && (botEngine.B[game.type] || {}).lv !== false ? botEngine.lvName(game.bot.lvl || 'med') : '';
+    return `<div class="cpdim" data-act="prof-x"></div><div class="gp-sheet profsheet"><div class="proftop"><div class="proffig">${CH.full(profile, 'happy')}</div><div><h3>${esc(nameOf(profile))}</h3><p class="sub">Computer player${level ? ' · ' + level : ''}</p></div></div>
+   <div class="row"><button class="btn" data-act="prof-x">Done</button></div></div>`;
+  }
   // the same games as in Stats
   const all = everyGame(games, profile, 0),
     w = all.filter(game => game.winner === profile),

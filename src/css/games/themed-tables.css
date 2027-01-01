@@ -674,3 +674,44 @@ html:not(#z1) #view .grres .btn.grnext {
     display: none !important;
   }
 }
+/* Rock Paper Scissors on a tablet held upright: everything grows with the screen */
+@media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
+  body.ingame .wrap:has(#view > .rpssc) {
+    max-width: min(860px, 64dvh);
+  }
+  #view#view > .rpssc > .thud {
+    zoom: 1.4;
+  }
+  #view#view > .rpssc .rpsfig {
+    width: min(40vw, 290px);
+    & > b {
+      font-size: 1.5rem;
+    }
+    & > .rpshand {
+      font-size: 5.6rem;
+    }
+    &::before {
+      bottom: 1.9rem;
+      height: 4rem;
+    }
+  }
+  #view#view > .rpssc .rpsvs {
+    font-size: 2.2rem;
+  }
+  #view#view > .rpssc > :is(.rpsbtns, .rpslock, .tfoot) {
+    zoom: 1.45;
+  }
+}
+/* Bingo on a small phone held sideways: the map of the other card gives its place to the buttons */
+@media (orientation: landscape) and (max-height: 375px) and (pointer: coarse) {
+  html.ingame #view > .bgsc .bgmini {
+    display: none;
+  }
+  html.ingame #view > .bgsc .tmid.tmid.tmid {
+    top: 168px !important;
+  }
+  html.ingame #view > .bgsc .bgrail {
+    bottom: 4px;
+    height: 62px;
+  }
+}
