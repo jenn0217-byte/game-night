@@ -412,6 +412,9 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
 
 /* what each upgrade, item, guest and the gentle help do in play */
 const has = (state, e) => !!(state && state.eqs && state.eqs.includes(e));
+/* the equipment this restaurant owns, by name */
+window.dinerEquipment = state =>
+  (EQUIPMENT_ITEMS[(state.cfg && state.cfg.r) || 0] || []).filter(item => has(state, item[3])).map(item => item[0]);
 window.dinerBonus = (state, kind, x) => {
   try {
     const upgrade = k => upgradeLevel(state, k);

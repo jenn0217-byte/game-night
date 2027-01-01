@@ -419,10 +419,12 @@ const cookSheet = () => {
   }
   return cook;
 };
-/* to and fro while there is nothing to do, beside the grill as soon as an order is in */
+/* to and fro while there is nothing to do (a little, where two cooks share the kitchen), beside the grill as soon as an order is in */
 const cookPlace = (state, layout, t) => {
   const busy = state.kit.length > 0,
-    to = busy ? layout.x0 + 35 + Math.sin(t / 260) * 1.2 : layout.chef[0] + Math.sin(t / 1100) * 8,
+    shared = bought(state, 'station'),
+    spot = shared ? (layout.pass[0][0] + layout.pass[1][0]) / 2 : busy ? layout.x0 + 35 : layout.chef[0],
+    to = spot + (busy ? Math.sin(t / 260) * 1.2 : Math.sin(t / 1100) * (shared ? 2 : 8)),
     place = (state.cookPlace = state.cookPlace || { x: to, t });
   place.x += (to - place.x) * Math.min(1, Math.max(0, t - place.t) / 260);
   place.t = t;
@@ -463,7 +465,7 @@ const bought = (state, upgrade) => (state.up && state.up[upgrade]) || 0;
 const drawCooks = (ctx, state, layout, bottom, tall, t) => {
   if (bought(state, 'station')) {
     const helps = state.kit.length > 1,
-      x = layout.x1 - 26 + (helps ? Math.sin(t / 240 + 2) : Math.sin(t / 1300 + 2) * 2);
+      x = (layout.pass[1][0] + layout.pass[2][0]) / 2 + (helps ? Math.sin(t / 240 + 2) : Math.sin(t / 1300 + 2) * 2);
     ctx.save();
     ctx.translate(2 * x, 0);
     ctx.scale(-1, 1);
@@ -562,7 +564,8 @@ const pieceOf = k => {
   const image = im(k);
   if (!image.complete || !image.naturalWidth) {
     window.dinerPictureMissing = 1;
-    return null;
+    /* a chair stays gray until its color is there */
+    return /^df_chair_[pgyb]$/.test(k) ? pieceOf('df_chair_n') : null;
   }
   return {
     image,

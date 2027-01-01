@@ -690,6 +690,7 @@ const room = (ctx, state, layout, t) => {
     ctx.fillStyle = '#DCCFB2';
     ctx.fillRect(x0 - 1, floorTop - 9.5, x1 - x0 + 2, 1);
   }
+  drawEquipment(ctx, state, layout, width, floorTop);
   signLights(ctx, bought(state, 'sign'), width * 0.135, floorTop, t);
   if (!firstShift(state) && !(state.drinkCd > 0) && !state.flo.drink) {
     ctx.fillStyle = 'rgba(255,210,31,' + (0.45 + 0.3 * Math.sin(t / 200)) + ')';
@@ -838,6 +839,58 @@ const snackBowl = (ctx, level, x, y) => {
   ctx.quadraticCurveTo(x - 2.1, y + 1.7, x - 2.4, y - 0.3);
   ctx.fill();
   ctx.stroke();
+};
+/* where a restaurant's own equipment stands: [place, picture, width]; without a picture it is the one from the shop */
+const EQUIPMENT_PLACES = {
+  grill: ['side', 'df_griddle', 8],
+  soda: ['counter', 'df_soda', 6.4],
+  dess: ['wall', 'df_cakes', 10.5],
+  blend: ['counter', 'df_mixer', 5.2],
+  torch: ['side', '', 10],
+  fruit: ['wall', 'df_salad', 11],
+  grill2: ['side', 'df_griddle', 8],
+  view: ['wall', '', 12],
+  catch: ['counter', '', 8],
+  brick: ['side', '', 10],
+  bread: ['counter', '', 7],
+  patio: ['wall', '', 13],
+  cart: ['side', 'df_cakes', 8.5],
+  velvet: ['wall', '', 12],
+  espr: ['counter', '', 10],
+};
+const drawEquipment = (ctx, state, layout, width, floorTop) => {
+  /* a narrow room has no free wall: there both stand on the floor beside the counter */
+  const narrow = width < 200,
+    free = width * 0.155,
+    spots = {
+      wall: narrow ? [layout.x1 + free * 0.31, floorTop + 6] : [(width * 0.4 + 4.5) / 2, floorTop - 10],
+      counter: [layout.x0 + 16.5, floorTop - 10.6],
+      side: narrow ? [layout.x1 + free * 0.76, floorTop + 6] : [layout.x1 + 5.6, floorTop - 10],
+    };
+  window.dinerEquipment(state).forEach(name => {
+    const [place, picture, full] = EQUIPMENT_PLACES[name],
+      wide = narrow && place !== 'counter' ? Math.min(full, free * 0.42) : full,
+      [x, y] = spots[place];
+    if (place !== 'counter') {
+      ctx.fillStyle = 'rgba(40,20,30,.2)';
+      ctx.beginPath();
+      ctx.ellipse(x, y - 0.3, wide * 0.45, 1.1, 0, 0, 7);
+      ctx.fill();
+    }
+    if (picture) return spr(ctx, picture, x, y, wide);
+    /* the fish lies on a plate; every other drawing leaves an eighth of its height free below */
+    const low = name === 'catch' ? 0.66 : 0.9;
+    if (name === 'catch') {
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = OL;
+      ctx.lineWidth = 0.35;
+      ctx.beginPath();
+      ctx.ellipse(x, y - 1.1, wide * 0.52, 1.3, 0, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.drawImage(window.dinerEquipmentImage(name), x - wide / 2, y - wide * low - 0.6, wide, wide);
+  });
 };
 /* the Bright sign upgrade: light bulbs round the door, more with every level, glowing in turn */
 const signLights = (ctx, level, x, floorTop, t) => {

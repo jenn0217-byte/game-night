@@ -208,6 +208,36 @@ const EQUIPMENT_ICONS = (() => {
   };
   return Object.fromEntries(Object.entries(pictures).map(([k, picture]) => [k, svg(picture)]));
 })();
+/* the same picture for the restaurant itself: finer lines, light from above. A canvas, empty until the picture is there */
+const equipmentImages = {};
+window.dinerEquipmentImage = name => {
+  if (!equipmentImages[name]) {
+    const canvas = (equipmentImages[name] = document.createElement('canvas')),
+      image = new Image();
+    canvas.width = canvas.height = 256;
+    image.onload = () => {
+      const ctx = canvas.getContext('2d'),
+        light = ctx.createLinearGradient(60, 0, 120, 256);
+      light.addColorStop(0, 'rgba(255,255,255,.42)');
+      light.addColorStop(0.45, 'rgba(255,255,255,0)');
+      light.addColorStop(0.55, 'rgba(30,10,40,0)');
+      light.addColorStop(1, 'rgba(30,10,40,.34)');
+      ctx.drawImage(image, 0, 0, 256, 256);
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = light;
+      ctx.fillRect(0, 0, 256, 256);
+    };
+    image.src =
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        EQUIPMENT_ICONS[name]
+          .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+          .replace(/(width|height)="1.3em"/g, '$1="256"')
+          .replace(/stroke-width="1.6"/g, 'stroke-width="1"'),
+      );
+  }
+  return equipmentImages[name];
+};
 const equipmentRows = () => {
   const progress = dinerProgress(),
     w = wallet(progress),

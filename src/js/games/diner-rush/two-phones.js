@@ -32,6 +32,7 @@ const snapOf = state =>
     kit: state.kit.length,
     rule: [state.torOut ? 1 : 0, state.spot == null ? -1 : state.spot, window.dinerFlipDue(state) ? 1 : 0],
     up: state.up,
+    eqs: state.eqs,
     pc: state.podCd > 0 ? 1 : 0,
     dc: state.drinkCd > 0 ? 1 : 0,
     tips: state.tips,
@@ -171,6 +172,7 @@ const netIn = (state, packet) => {
   }
   /* what the restaurant has bought, so both phones show the same room */
   if (z.up) state.up = z.up;
+  if (z.eqs) state.eqs = z.eqs;
   state.podCd = z.pc;
   state.drinkCd = z.dc;
   state.tips = z.tips;
