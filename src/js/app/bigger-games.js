@@ -780,8 +780,10 @@ document.addEventListener(
       if (element) {
         const viewport = window.visualViewport,
           vh = viewport ? viewport.height : innerHeight,
-          top = element.getBoundingClientRect().top;
-        element.style.minHeight = Math.max(300, Math.floor(vh - top)) + 'px';
+          top = element.getBoundingClientRect().top,
+          /* an iPhone keeps a strip at the bottom free */
+          free = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
+        element.style.minHeight = Math.max(300, Math.floor(vh - top - free)) + 'px';
       }
     },
   };

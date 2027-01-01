@@ -31,6 +31,17 @@
   border: 0;
   display: block;
 }
+/* the picture and its scores begin below the phone's camera and clock */
+#tv3d iframe {
+  top: env(safe-area-inset-top, 0px);
+  height: calc(100% - env(safe-area-inset-top, 0px));
+}
+/* upright, a swipe on the big button never starts on the line at the bottom that leaves the app */
+@media (orientation: portrait) {
+  #tv3d iframe {
+    height: calc(100% - env(safe-area-inset-top, 0px) - 0.6 * env(safe-area-inset-bottom, 0px));
+  }
+}
 #tv3d .g3dload {
   position: absolute;
   inset: 0;

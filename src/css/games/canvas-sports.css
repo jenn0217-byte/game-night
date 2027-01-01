@@ -424,3 +424,14 @@ body.chres-on .cpdone {
   top: 138px;
   margin-top: 0;
 }
+/* beside an iPhone's camera and below the picture the room goes on, no white strip */
+@media (max-width: 619px) and (orientation: portrait) {
+  html:root.ingame:has(.cvwrap.cupwrap),
+  html:root.ingame:has(.cvwrap.cupwrap) body {
+    background: #6e5138 !important;
+  }
+  html:root.ingame:has(.cvwrap.hbwrap),
+  html:root.ingame:has(.cvwrap.hbwrap) body {
+    background: #7c3a33 !important;
+  }
+}

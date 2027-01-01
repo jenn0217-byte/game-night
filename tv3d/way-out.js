@@ -84,7 +84,7 @@ window.GNXD =
     function put(sp) {
       X.style.left = sp.l != null ? `calc(${sp.l}px + env(safe-area-inset-left,0px))` : 'auto';
       X.style.right = sp.r != null ? `calc(${sp.r}px + env(safe-area-inset-right,0px))` : 'auto';
-      X.style.top = sp.t != null ? `calc(${sp.t}px + env(safe-area-inset-top,0px))` : 'auto';
+      X.style.top = sp.t != null ? sp.t + 'px' : 'auto'; // the page around the game already begins below the camera
       X.style.bottom = sp.b != null ? `calc(${sp.b}px + env(safe-area-inset-bottom,0px))` : 'auto';
       X.dataset.nrx = key(sp);
     }

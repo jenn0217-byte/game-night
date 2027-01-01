@@ -229,7 +229,9 @@ h2.sign-phone > .vbtag {
 }
 @media (min-height: 690px) {
   html:root .ac2 .arcadeFirst {
-    --h: min(21vh, 185px);
+    /* an iPhone keeps room for its camera and its bottom line: the faces give it, the Play button stays in sight */
+    --edges: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+    --h: min(21vh, 185px, max(21vh - 0.7 * var(--edges), 100vh - var(--edges) - 680px));
     display: block;
     position: relative;
     width: 100%;
@@ -250,6 +252,12 @@ h2.sign-phone > .vbtag {
   }
   html:root .arcsc:has(.arcadeFirst):not(:has(.rksong)) .thud > .tav {
     display: none;
+  }
+}
+/* a narrow phone writes one line more */
+@media (max-width: 374px) and (min-height: 690px) and (max-height: 760px) {
+  html:root .ac2 .arcadeFirst {
+    --h: 18vh;
   }
 }
 .arccard:has(.rksong) .arcadeFirst {
