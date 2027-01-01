@@ -210,6 +210,14 @@
       text-align: center;
       z-index: 3;
     }
+    /* the sign is as wide as its words, in the middle under the face */
+    & .c4-cap {
+      --room: calc(var(--side) - var(--edge-l) - 8px);
+      left: calc(var(--edge-l) + var(--room) / 2) !important;
+      width: max-content !important;
+      max-width: var(--room) !important;
+      translate: -50% 0;
+    }
     & .gp-pill {
       transform: none !important;
       translate: none;
