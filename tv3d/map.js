@@ -333,6 +333,7 @@ Object.assign(window.TV3D_CFG, {
     words: [
       ['Draw (cards|a card) on your phone and', 'Draw $1 and'],
       ['Draw a card on your phone', 'Draw a card'],
+      [' starts the game on their phone', ' starts the game'],
     ],
   },
 });

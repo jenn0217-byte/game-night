@@ -1101,6 +1101,11 @@ html:not(.land):has(.bxtv) #t3x {
   transform: translateY(-40px) !important;
 }
 /* Candy Land on one phone: the picture fills the top, its signs stay inside the part you can see */
+/* Candy Land's big words, readable on a small picture */
+html.upr #tvstage .cytv.cy3 .cycall {
+  max-width: 860px;
+  font-size: 58px;
+}
 html.upr #tvstage .cytv.cy3 .cyside {
   left: var(--vx) !important;
   right: var(--vx) !important;
@@ -4480,6 +4485,15 @@ html.tv3d:not(.land) #gm:has(> .my3) > .mygrid:not(.big) .mycell .mfig {
   width: 32px;
   height: 40px;
 }
+/* head and shoulders: a whole figure would be too small to know the person by */
+html.tv3d:not(.land) #gm:has(> .my3) > .mygrid:not(.big) .mycell .mfig > * {
+  position: static;
+  width: 100%;
+  height: 135%;
+  margin: 0;
+  transform: translateY(-14%) scale(2.1);
+  transform-origin: 50% 18%;
+}
 html.tv3d:not(.land) #gm:has(> .my3) > .mystick {
   position: static;
   margin: 2px 0 0;
@@ -4499,7 +4513,7 @@ html.tv3d:not(.land) body #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) {
     height: 24px;
   }
   html.tv3d:not(.land) #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) > .mygrid .mycell .mfig {
-    width: 24px;
+    width: 34px;
     height: 28px;
   }
   html.tv3d:not(.land) #gm:has(> .my3):has(> .mygrid ~ .mygrid ~ .mygrid) > .mygrid {
