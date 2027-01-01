@@ -86,7 +86,32 @@ test('on Lavi Island two phones see each other', { timeout: 90000 }, async t => 
     'the other player is no second player of this phone',
   );
 
+  /* one Lavi: both show her in the same place, and the one who strokes her has her */
+  const laviIsWith = (frame, id) =>
+    frame.waitForFunction(id => islandState.isl.friend.laviWith() === id, id, { timeout: 15000, polling: 200 });
+  const sameLavi = async () => {
+    for (let i = 0; i < 60; i++) {
+      const [a, b] = await Promise.all(
+        [one, two].map(f => f.evaluate(() => [islandState.isl.lavi.x, islandState.isl.lavi.z])),
+      );
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.4) return true;
+      await one.waitForTimeout(250);
+    }
+    return false;
+  };
+  await Promise.all([laviIsWith(one, 'p1'), laviIsWith(two, 'p1')]);
+  assert.ok(await sameLavi(), 'Lavi stands in the same place on both phones');
+  await two.evaluate(() => islandState.isl.laviAct('p2', 'yarn'));
+  await Promise.all([laviIsWith(one, 'p2'), laviIsWith(two, 'p2')]);
+  await one.waitForFunction(() => islandState.isl.friend.yarn(), null, { timeout: 15000, polling: 200 });
+  assert.ok(await sameLavi(), 'and also when the other one plays with her');
+
   await phones[1].evaluate(() => postMessage({ isl: 'close' }, '*'));
   await one.waitForFunction(() => !islandState.isl.friend.here(), null, { timeout: 15000, polling: 200 });
+  assert.equal(
+    await one.evaluate(() => islandState.isl.friend.laviWith()),
+    null,
+    'Lavi is back with the one who stayed',
+  );
   for (const page of phones) assert.deepEqual(page.problems, []);
 });
