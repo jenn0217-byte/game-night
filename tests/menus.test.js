@@ -540,6 +540,107 @@ test('held sideways on a small phone, the level and the coins stay behind a game
   assert.deepEqual([before, after], ['coins', 'sheet']);
 });
 
+test('with a keyboard, Tab stays on the open game sheet and Escape goes back to the game', async () => {
+  await tab('new');
+  await page.waitForSelector('[data-act="new"]');
+  const game = await page.evaluate(() => {
+    const button = [...document.querySelectorAll('[data-act="new"]')].find(item => item.offsetHeight);
+    button.focus();
+    return button.dataset.k;
+  });
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#modal:not([hidden]) .sheet');
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(() => !!document.activeElement.closest('#modal .sheet')), `Tab ${i + 1}`);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.getElementById('modal').hidden);
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.k), game);
+});
+
+test('with a keyboard, Tab stays in the shop and its bar of pages; Escape closes the menu at the top', async () => {
+  await tab('play');
+  await page.evaluate(() => document.querySelector('[data-gnm]').click());
+  await page.keyboard.press('Escape');
+  assert.ok(await page.evaluate(() => document.querySelector('.gnmenu').hidden));
+  await page.evaluate(() => document.querySelector('.hc-top .gnw-chip').click());
+  await page.waitForSelector('.trs[aria-label="Shop"]');
+  const places = new Set();
+  for (let i = 0; i < 70; i++) {
+    await page.keyboard.press('Tab');
+    places.add(
+      await page.evaluate(() =>
+        document.activeElement.closest('.trs') ? 'shop' : document.activeElement.closest('.tabbar') ? 'bar' : 'behind',
+      ),
+    );
+  }
+  assert.deepEqual([...places].sort(), ['bar', 'shop']);
+  await tab('play');
+});
+
+test("the search field: the keyboard's Search opens the only game found and puts the keyboard away", async () => {
+  await tab('new');
+  const find = async words => {
+    await page.fill('#hsearch', words);
+    await page.focus('#hsearch');
+    await page.keyboard.press('Enter');
+  };
+  await find('e');
+  assert.notEqual(await page.evaluate(() => document.activeElement.id), 'hsearch');
+  await find('mini golf');
+  await page.waitForSelector('#modal:not([hidden]) .sheet');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.getElementById('modal').hidden);
+  await page.fill('#hsearch', '');
+});
+
+test('Home holds still when it is drawn again: same rows, same pictures, only what changed is exchanged', async () => {
+  await tab('play');
+  await page.waitForSelector('.hc-grid .hc-t');
+  const seen = await page.evaluate(async () => {
+    const view = document.getElementById('view'),
+      place = () =>
+        [...view.querySelectorAll('.hc-t, .hc-big, .hc-dock button')]
+          .map(item => [item.offsetTop, item.offsetHeight, item.querySelectorAll('.gncrown').length].join())
+          .join(' '),
+      again = () => [...document.querySelectorAll('.tabbar [data-t="play"]')].at(-1).click(),
+      frame = () => new Promise(done => requestAnimationFrame(done));
+    const before = place(),
+      tiles = [...view.querySelectorAll('.hc-t, .hc-big')],
+      steady = [];
+    again();
+    for (let i = 0; i < 8; i++) {
+      steady.push(place() === before);
+      await frame();
+    }
+    const kept = tiles.every(tile => tile.isConnected);
+    // another kind of games: the grid changes, the row on top stays
+    view.querySelectorAll('[data-hcg]')[2].click();
+    await frame();
+    const big = [...view.querySelectorAll('.hc-big')],
+      rowStays = tiles.filter(tile => tile.matches('.hc-big')).every((tile, i) => tile === big[i]);
+    const chosen = view.querySelector('.hc-chips .on').dataset.hcg,
+      names = [...view.querySelectorAll('.hc-grid [data-k]')].map(tile => tile.dataset.k).join();
+    // drawn from nothing it is the same page
+    const words = view.innerText;
+    document.querySelector('.tabbar [data-t="new"]').click();
+    await frame();
+    document.querySelector('.tabbar [data-t="play"]').click();
+    await new Promise(done => setTimeout(done, 700));
+    const fresh =
+      view.innerText === words &&
+      [...view.querySelectorAll('.hc-grid [data-k]')].map(tile => tile.dataset.k).join() === names;
+    view.querySelector('[data-hcg="all"]').click();
+    return { steady, kept, rowStays, chosen, fresh };
+  });
+  assert.ok(seen.steady.every(Boolean), 'nothing moves: ' + seen.steady);
+  assert.ok(seen.kept, 'the games are the same elements');
+  assert.ok(seen.rowStays);
+  assert.notEqual(seen.chosen, 'all');
+  assert.ok(seen.fresh);
+});
+
 test('People on a small phone: whose turn it is stays clear of the buttons', async () => {
   const size = page.viewportSize();
   await page.setViewportSize({ width: 360, height: 640 });

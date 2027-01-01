@@ -60,6 +60,24 @@ test('the menu of last time stands there before the app has started, then the re
   await page.context().close();
 });
 
+test('its faces and its logo are inside it: nothing of it has an address that is gone', async () => {
+  const page = await visited();
+  const kept = await page.evaluate(async () => {
+    const face = document.querySelector('.gnme image, .gnme img'),
+      drawn = await (await fetch('data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==')).blob();
+    face.setAttribute(face.tagName === 'IMG' ? 'src' : 'href', URL.createObjectURL(drawn));
+    await LastMenu.keep(true);
+    return (await (await caches.open('gn-last')).match('last-menu')).text();
+  });
+  assert.ok(!kept.includes('blob:'));
+  assert.ok(kept.includes('data:image/gif;base64,R0lGOD'));
+  assert.match(
+    await page.evaluate(() => getComputedStyle(document.querySelector('.brand'), '::before').backgroundImage),
+    /^url\("data:/,
+  );
+  await page.context().close();
+});
+
 test('an update shows it too: the app opens again by itself then', async () => {
   const page = await visited();
   await page.route(/index\.html|\/(#.*)?$/, async route => {

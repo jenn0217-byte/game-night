@@ -225,15 +225,6 @@
     syncViewClass();
     tabSync();
     attempt(() => {
-      if (route.screen === 'home' && homeTab === 'new') {
-        const view = document.getElementById('view');
-        if (view) {
-          applyHeights(view);
-          measureLater();
-        }
-      }
-    });
-    attempt(() => {
       const k = route.screen + '|' + (route.id || '');
       if (window.GamePreload && k !== GamePreload.rk) {
         GamePreload.rk = k;
@@ -356,11 +347,6 @@
       const off = () => {
         attempt(() => element.remove());
       };
-      requestAnimationFrame(() =>
-        setTimeout(() => {
-          if (element.isConnected) measureHeights(element);
-        }, 0),
-      );
       for (const ty of ['pointerdown', 'keydown']) addEventListener(ty, off, { capture: true, once: true });
       setTimeout(off, 420);
     } catch (error) {
@@ -575,98 +561,6 @@
       }
     }).observe(modal, { attributes: true, attributeFilter: ['hidden'] });
   });
-  /* 8. New game tab: 57 tiles, 2400 elements, 3600 px tall. Tile sections that are off screen are skipped by the browser
-   (content-visibility:auto) once their real height is known, so the tab opens, repaints and commits a screenful, not the
-   whole list. Heights are measured (never guessed): from the unseen copy built at idle, and again whenever the tab sits
-   still; they are kept per screen width. A section whose height is not known is left alone. */
-  const HEIGHTS_KEY = 'gn-cvh1';
-  let savedHeights = null;
-  const canSkipHidden = () => {
-    try {
-      return !!(window.CSS && CSS.supports && CSS.supports('content-visibility', 'auto')) && true;
-    } catch (_) {
-      return false;
-    }
-  };
-  const loadHeights = () => {
-    if (savedHeights) return savedHeights;
-    savedHeights = Saved.json(HEIGHTS_KEY, {});
-    return savedHeights;
-  };
-  const screenWidthKey = () => String(ui.vpKey || '').split('x')[0] || '0';
-  const heightKey = (sec, w) =>
-    w +
-    '|' +
-    sec.children.length +
-    '|' +
-    String((sec.previousElementSibling && sec.previousElementSibling.textContent) || '').slice(0, 24) +
-    '|' +
-    ((sec.firstElementChild && sec.firstElementChild.dataset && sec.firstElementChild.dataset.k) || '');
-  function applyHeights(root) {
-    try {
-      if (!canSkipHidden()) return;
-      const H = loadHeights(),
-        w = screenWidthKey();
-      for (const sec of root.querySelectorAll(':scope>.tiles3')) {
-        const h = H[heightKey(sec, w)];
-        if (h > 0) {
-          sec.style.contentVisibility = 'auto';
-          sec.style.containIntrinsicSize = 'auto ' + h + 'px';
-        }
-      }
-    } catch (error) {
-      report(error);
-    }
-  }
-  function measureHeights(root) {
-    try {
-      if (!canSkipHidden()) return;
-      const H = loadHeights(),
-        w = screenWidthKey();
-      let ch = false,
-        n = 0;
-      for (const sec of root.querySelectorAll(':scope>.tiles3')) {
-        const rect = sec.getBoundingClientRect();
-        /* a skipped section reports the height it was told: only a section that is really laid out is a measurement */
-        if (sec.style.contentVisibility && !(rect.bottom > -200 && rect.top < innerHeight + 200)) continue;
-        /* the row's own room around it (for shadows) is not part of the height the browser asks for */
-        const style = getComputedStyle(sec),
-          h = Math.round((rect.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) * 100) / 100,
-          k = heightKey(sec, w);
-        if (h > 0 && H[k] !== h) {
-          H[k] = h;
-          ch = true;
-        }
-        n++;
-      }
-      if (ch) {
-        let keys = Object.keys(H);
-        if (keys.length > 400) {
-          for (const k of keys.slice(0, 200)) delete H[k];
-        }
-        Saved.set(HEIGHTS_KEY, JSON.stringify(H));
-      }
-      return n;
-    } catch (_) {
-      return 0;
-    }
-  }
-  headClasses.cvApply = applyHeights;
-  headClasses.cvMeasure = measureHeights;
-  let measureTimer = 0;
-  const measureLater = () => {
-    clearTimeout(measureTimer);
-    measureTimer = setTimeout(() => {
-      if (route.screen === 'home' && homeTab === 'new' && !ui.modal && !document.hidden) {
-        if (clock() - lastTouch < 400) {
-          measureLater();
-          return;
-        }
-        const view = document.getElementById('view');
-        if (view) measureHeights(view);
-      }
-    }, 700);
-  };
   const boot = () => {
     fontWarm();
     setTimeout(fontWarm, 1500);

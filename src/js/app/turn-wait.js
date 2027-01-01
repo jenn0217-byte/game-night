@@ -370,7 +370,8 @@ function plainRender() {
     closeCanvas();
     if (route.screen !== 'game' || game) route = { screen: 'home', id: null };
     element.waitGame = null;
-    element.innerHTML = viewHome();
+    if (homeTab === 'play') HomeRedraw.draw(element, viewHome());
+    else element.innerHTML = viewHome();
   }
   if (fid) {
     const el = document.getElementById(fid);

@@ -409,6 +409,13 @@ document.addEventListener('input', event => {
     render();
   }
 });
+/* the keyboard's Search or Enter: the only game found opens, otherwise the keyboard goes away so that all games show */
+document.addEventListener('keydown', event => {
+  if (event.target.id !== 'hsearch' || event.key !== 'Enter' || event.isComposing) return;
+  const found = ui.q.trim() ? document.querySelectorAll('#view [data-act="new"]') : [];
+  event.target.blur();
+  if (found.length === 1) found[0].click();
+});
 /* pull down on the home to refresh (no reload button when it runs from the Home Screen) */
 (() => {
   let y0 = null,

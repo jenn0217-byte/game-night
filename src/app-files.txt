@@ -252,6 +252,7 @@ vendor/qrcode
 app/invites
 app/home
 app/console-home
+app/home-redraw
 app/game-list
 app/board-zoom
 app/settings-and-splash

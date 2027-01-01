@@ -459,11 +459,8 @@ function addCrowns() {
   });
 }
 (() => {
-  let q = 0;
-  const run = () => {
-    q = 0;
-    attempt(() => addCrowns());
-  };
+  // right after the page is drawn, before anybody sees it: a crown that comes a moment later looks like a flicker
+  const run = () => attempt(() => addCrowns());
   const go = () => {
     const view = document.getElementById('view');
     if (!view) {
@@ -476,10 +473,9 @@ function addCrowns() {
           [...r.addedNodes].some(
             node => node.nodeType === 1 && !(node.classList && node.classList.contains('gncrown')),
           ),
-        ) &&
-        !q
+        )
       )
-        q = requestAnimationFrame(run);
+        run();
     }).observe(view, { childList: true, subtree: true });
     run();
   };

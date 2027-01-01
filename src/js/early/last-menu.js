@@ -71,6 +71,20 @@ const LastMenu = {
     this.standing = null;
     window.releaseTap?.();
   },
+  /* faces drawn by this page have an address (blob:) that is gone with the page: the picture itself is kept instead */
+  async withPictures(html) {
+    for (const address of new Set(html.match(/blob:[^"')\s&]+/g))) {
+      const picture = await (await fetch(address)).blob(),
+        whole = await new Promise((done, failed) => {
+          const reader = new FileReader();
+          reader.onload = () => done(reader.result);
+          reader.onerror = failed;
+          reader.readAsDataURL(picture);
+        });
+      html = html.replaceAll(address, whole);
+    }
+    return html;
+  },
   /* `atMenu`: the player is looking at the menu's first page, and nothing lies on it */
   async keep(atMenu) {
     Saved.set('gn-left-at-menu', atMenu ? '1' : '');
@@ -82,9 +96,11 @@ const LastMenu = {
         colours: [...root.style].map(name => [name, root.style.getPropertyValue(name)]),
         html: [...document.querySelectorAll('body > .wrap, #gntab')].map(part => part.outerHTML).join(''),
       };
+    const now = JSON.stringify(menu);
+    if (now === this.saved) return;
+    menu.html = await this.withPictures(menu.html);
+    this.saved = now;
     const text = JSON.stringify(menu);
-    if (text === this.saved) return;
-    this.saved = text;
     const box = await LastGames.box();
     if (box) await box.put(this.address, new Response(text));
   },

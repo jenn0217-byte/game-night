@@ -232,6 +232,7 @@ function drawConsoleHome({ mine, wait, old, hid, results, top }) {
     }
     playSound('tap');
     render();
+    if (target.dataset.hcg) document.querySelector('.hc-chips')?.scrollTo({ left: consoleHome.cx, behavior: 'smooth' });
     if (target.dataset.hcbell && ui.hcBell) bringIntoView('.alert-list');
   });
 })();

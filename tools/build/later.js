@@ -114,7 +114,13 @@ class Splitter {
       reach = '$lz' + this.scopes++;
       const directives = body.filter((s, i) => s.directive && body.slice(0, i).every(x => x.directive));
       const start = directives.length ? directives.at(-1).end : body.length ? body[0].start : 0;
-      this.edits.push({ start, end: start, text: `${directives.length ? ';' : ''}${kind} ${reach}=$$=>eval($$);` });
+      /* its own name is long on purpose: a short one can also be the name that minify.js gives to a function of the
+         app, and the code that comes later would then find itself instead of that function */
+      this.edits.push({
+        start,
+        end: start,
+        text: `${directives.length ? ';' : ''}${kind} ${reach}=codeForLater=>eval(codeForLater);`,
+      });
       return reach;
     };
     this.walk(body, {}, false, wholeFile, helper);

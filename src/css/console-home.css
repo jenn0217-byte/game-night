@@ -768,10 +768,8 @@ html body:not(.ingame) #modal .sheet button.link[data-act$='-rand'] {
   flex: 1.5 1 auto;
   white-space: nowrap;
 }
-/* tiles below the screen are drawn when they come near it (the padding keeps crowns and TV tags uncut) */
+/* the padding keeps crowns and TV tags uncut */
 .hc-t {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 90px auto 124px;
   padding: 10px 7px 0;
   margin: -10px -7px 0;
 }
