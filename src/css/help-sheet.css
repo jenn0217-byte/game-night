@@ -149,3 +149,11 @@ body.ingame:has(#view .bar.gbar) #toast:not(#_, [hidden]) {
   white-space: normal !important;
   text-wrap: balance;
 }
+/* Paintball on a phone held sideways: the message stands under the hint at the side, not on the other player's end of the field */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.ingame:has(#view .bar.gbar):has(#view .pbsc) #toast:not(#_, [hidden]) {
+    left: calc(135px + env(safe-area-inset-left, 0px));
+    top: 66% !important;
+    max-width: 230px !important;
+  }
+}
