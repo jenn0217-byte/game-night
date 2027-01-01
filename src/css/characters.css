@@ -491,6 +491,9 @@
   pointer-events: none;
   white-space: nowrap;
 }
+.archud:empty {
+  visibility: hidden;
+}
 html.dark .arccard {
   background: #1e2233;
 }
