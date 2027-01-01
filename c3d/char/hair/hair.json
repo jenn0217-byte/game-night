@@ -5,8 +5,8 @@
   {
    "name": "creBeatriceCurls",
    "file": "creBeatriceCurls.glb",
-   "v": 9,
-   "bytes": 547008,
+   "v": 10,
+   "bytes": 411052,
    "objects": [
     "locks"
    ],
@@ -15,8 +15,8 @@
   {
    "name": "mBuzz",
    "file": "mBuzz.glb",
-   "v": 7,
-   "bytes": 67640,
+   "v": 8,
+   "bytes": 67116,
    "objects": [
     "locks"
    ],
@@ -25,8 +25,8 @@
   {
    "name": "mCrew",
    "file": "mCrew.glb",
-   "v": 7,
-   "bytes": 249044,
+   "v": 8,
+   "bytes": 241168,
    "objects": [
     "locks"
    ],
@@ -35,8 +35,8 @@
   {
    "name": "mSidePart",
    "file": "mSidePart.glb",
-   "v": 7,
-   "bytes": 115996,
+   "v": 8,
+   "bytes": 134836,
    "objects": [
     "locks"
    ],
@@ -45,8 +45,8 @@
   {
    "name": "mQuiff",
    "file": "mQuiff.glb",
-   "v": 7,
-   "bytes": 136172,
+   "v": 8,
+   "bytes": 133444,
    "objects": [
     "locks"
    ],
@@ -55,8 +55,8 @@
   {
    "name": "mSlickBack",
    "file": "mSlickBack.glb",
-   "v": 7,
-   "bytes": 161748,
+   "v": 8,
+   "bytes": 157328,
    "objects": [
     "locks"
    ],
@@ -65,8 +65,8 @@
   {
    "name": "mCurlyTop",
    "file": "mCurlyTop.glb",
-   "v": 7,
-   "bytes": 327084,
+   "v": 8,
+   "bytes": 231176,
    "objects": [
     "locks"
    ],
@@ -75,8 +75,8 @@
   {
    "name": "mAfro",
    "file": "mAfro.glb",
-   "v": 7,
-   "bytes": 334276,
+   "v": 8,
+   "bytes": 271700,
    "objects": [
     "locks"
    ],
@@ -85,8 +85,8 @@
   {
    "name": "mTwists",
    "file": "mTwists.glb",
-   "v": 7,
-   "bytes": 253060,
+   "v": 8,
+   "bytes": 174532,
    "objects": [
     "locks"
    ],
@@ -95,8 +95,8 @@
   {
    "name": "mShaggy",
    "file": "mShaggy.glb",
-   "v": 7,
-   "bytes": 160232,
+   "v": 8,
+   "bytes": 155592,
    "objects": [
     "locks"
    ],
@@ -105,8 +105,8 @@
   {
    "name": "mCurtains",
    "file": "mCurtains.glb",
-   "v": 7,
-   "bytes": 180276,
+   "v": 8,
+   "bytes": 176564,
    "objects": [
     "locks"
    ],
@@ -115,8 +115,8 @@
   {
    "name": "culturalibrehair01",
    "file": "culturalibrehair01.glb",
-   "v": 9,
-   "bytes": 351528,
+   "v": 10,
+   "bytes": 354676,
    "objects": [
     "locks"
    ],
@@ -125,8 +125,8 @@
   {
    "name": "elvsdoublemhbraid",
    "file": "elvsdoublemhbraid.glb",
-   "v": 9,
-   "bytes": 302216,
+   "v": 10,
+   "bytes": 292512,
    "objects": [
     "locks"
    ],
@@ -135,8 +135,8 @@
   {
    "name": "elvsfrenchbraidvariation",
    "file": "elvsfrenchbraidvariation.glb",
-   "v": 9,
-   "bytes": 234536,
+   "v": 10,
+   "bytes": 227240,
    "objects": [
     "locks"
    ],
@@ -145,8 +145,8 @@
   {
    "name": "elvsislandprincesshair",
    "file": "elvsislandprincesshair.glb",
-   "v": 9,
-   "bytes": 439380,
+   "v": 10,
+   "bytes": 440712,
    "objects": [
     "locks"
    ],
@@ -155,8 +155,8 @@
   {
    "name": "elvslarahair",
    "file": "elvslarahair.glb",
-   "v": 9,
-   "bytes": 171968,
+   "v": 10,
+   "bytes": 167160,
    "objects": [
     "locks"
    ],
@@ -165,8 +165,8 @@
   {
    "name": "elvsmaxwellhair",
    "file": "elvsmaxwellhair.glb",
-   "v": 9,
-   "bytes": 166160,
+   "v": 10,
+   "bytes": 161324,
    "objects": [
     "locks"
    ],
@@ -175,8 +175,8 @@
   {
    "name": "midD2",
    "file": "midD2.glb",
-   "v": 9,
-   "bytes": 331556,
+   "v": 10,
+   "bytes": 330448,
    "objects": [
     "locks"
    ],
@@ -185,8 +185,8 @@
   {
    "name": "nimxxShort",
    "file": "nimxxShort.glb",
-   "v": 9,
-   "bytes": 343644,
+   "v": 10,
+   "bytes": 341800,
    "objects": [
     "locks"
    ],
@@ -195,8 +195,8 @@
   {
    "name": "pBlondeBob",
    "file": "pBlondeBob.glb",
-   "v": 9,
-   "bytes": 338172,
+   "v": 10,
+   "bytes": 340912,
    "objects": [
     "locks"
    ],
@@ -205,8 +205,8 @@
   {
    "name": "pLongStraight",
    "file": "pLongStraight.glb",
-   "v": 9,
-   "bytes": 346332,
+   "v": 10,
+   "bytes": 350004,
    "objects": [
     "locks"
    ],
@@ -215,8 +215,8 @@
   {
    "name": "pWavyBuns",
    "file": "pWavyBuns.glb",
-   "v": 9,
-   "bytes": 475528,
+   "v": 10,
+   "bytes": 478540,
    "objects": [
     "locks"
    ],
@@ -225,8 +225,8 @@
   {
    "name": "toigobluntbob",
    "file": "toigobluntbob.glb",
-   "v": 9,
-   "bytes": 252780,
+   "v": 10,
+   "bytes": 255884,
    "objects": [
     "locks"
    ],
@@ -235,8 +235,8 @@
   {
    "name": "toigobluntbobwithbangs",
    "file": "toigobluntbobwithbangs.glb",
-   "v": 9,
-   "bytes": 332200,
+   "v": 10,
+   "bytes": 335968,
    "objects": [
     "locks"
    ],
@@ -245,8 +245,8 @@
   {
    "name": "upLayeredFlip",
    "file": "upLayeredFlip.glb",
-   "v": 10,
-   "bytes": 173676,
+   "v": 11,
+   "bytes": 169044,
    "objects": [
     "locks"
    ],
@@ -255,8 +255,8 @@
   {
    "name": "upLongWavyBangs",
    "file": "upLongWavyBangs.glb",
-   "v": 9,
-   "bytes": 457808,
+   "v": 10,
+   "bytes": 461684,
    "objects": [
     "locks"
    ],
@@ -265,8 +265,8 @@
   {
    "name": "vBobBuns",
    "file": "vBobBuns.glb",
-   "v": 9,
-   "bytes": 278476,
+   "v": 10,
+   "bytes": 279976,
    "objects": [
     "locks"
    ],
@@ -275,8 +275,8 @@
   {
    "name": "vHalfBuns",
    "file": "vHalfBuns.glb",
-   "v": 9,
-   "bytes": 369816,
+   "v": 10,
+   "bytes": 372432,
    "objects": [
     "locks"
    ],
@@ -285,8 +285,8 @@
   {
    "name": "vHighPony",
    "file": "vHighPony.glb",
-   "v": 9,
-   "bytes": 263304,
+   "v": 10,
+   "bytes": 254980,
    "objects": [
     "locks"
    ],
@@ -295,8 +295,8 @@
   {
    "name": "whiteBun",
    "file": "whiteBun.glb",
-   "v": 9,
-   "bytes": 223112,
+   "v": 10,
+   "bytes": 215728,
    "objects": [
     "locks"
    ],
@@ -305,8 +305,8 @@
   {
    "name": "zepBratzCurls",
    "file": "zepBratzCurls.glb",
-   "v": 9,
-   "bytes": 472748,
+   "v": 10,
+   "bytes": 337584,
    "objects": [
     "locks"
    ],
@@ -315,8 +315,8 @@
   {
    "name": "zepBratzCurlsS",
    "file": "zepBratzCurlsS.glb",
-   "v": 9,
-   "bytes": 417044,
+   "v": 10,
+   "bytes": 310176,
    "objects": [
     "locks"
    ],
@@ -325,8 +325,8 @@
   {
    "name": "zepWavyBangsS",
    "file": "zepWavyBangsS.glb",
-   "v": 10,
-   "bytes": 379376,
+   "v": 11,
+   "bytes": 383244,
    "objects": [
     "locks"
    ],

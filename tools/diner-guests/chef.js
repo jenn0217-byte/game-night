@@ -27,26 +27,28 @@ const takePictures = async () => {
   sheet.width = CELL[0] * poses.length;
   sheet.height = CELL[1];
   ctx.imageSmoothingQuality = 'high';
+  const figure = kit.make(cook),
+    scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(20, CELL[0] / CELL[1], 0.05, 50);
+  kit.people.delete(figure);
+  kit.lights(scene);
+  scene.add(figure.root);
+  if (figure.shadow) figure.shadow.visible = false;
+  figure.play('idle');
+  // the shading of the hair is worked out a moment later
+  while (figure.busy) await new Promise(done => setTimeout(done, 30));
+  figure.update(0.001);
+  figure.mixer.update(0.4);
+  figure.root.rotation.y = 0.25;
+  camera.position.set(0, kit.height * 0.75, kit.height * 2.6);
+  camera.lookAt(0, kit.height * 0.75, 0);
   poses.forEach((pose, k) => {
-    const figure = kit.make(cook),
-      scene = new T.Scene(),
-      camera = new T.PerspectiveCamera(20, CELL[0] / CELL[1], 0.05, 50);
-    kit.people.delete(figure);
-    kit.lights(scene);
-    scene.add(figure.root);
-    if (figure.shadow) figure.shadow.visible = false;
-    figure.play('idle');
-    figure.update(0.001);
-    figure.mixer.update(0.4);
     figure.over = pose;
     figure.applyOver();
-    figure.root.rotation.y = 0.25;
-    camera.position.set(0, kit.height * 0.75, kit.height * 2.6);
-    camera.lookAt(0, kit.height * 0.75, 0);
     renderer.render(scene, camera);
     ctx.drawImage(renderer.domElement, k * CELL[0], 0, ...CELL);
-    figure.dispose();
   });
+  figure.dispose();
   renderer.dispose();
   return sheet.toDataURL('image/png');
 };
