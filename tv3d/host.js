@@ -1882,10 +1882,13 @@
     } else if (land) {
       /* buttons and picture both keep clear of the phone's camera */
       const edge = cameraSide(),
-        pw = Math.min(Math.round((w - 2 * edge) * 0.38), 320),
+        // a tablet or computer has room for a larger hand of cards, tiles or a larger Bingo card beside the table
+        roomy = w > 1000 && h > 620 && /^tv(bingo|fish|dom)$/.test(KEY),
+        pw = Math.min(Math.round((w - 2 * edge) * 0.38), roomy ? 416 : 320),
         room = w - pw - 2 * edge;
       R.style.setProperty('--camera-side', edge + 'px');
       R.style.setProperty('--side-pad', pw + edge + 'px');
+      R.classList.toggle('roomy', roomy);
       /* a 3D game draws itself for any shape: it gets the whole height, with no empty bars */
       sc = C.tall ? h / 1080 : Math.min(room / 1920, h / 1080);
       W = C.tall ? Math.round(room / sc) : 1920;

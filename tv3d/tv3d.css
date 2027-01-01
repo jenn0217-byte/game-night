@@ -5858,3 +5858,78 @@ html.ph #gm .bgp .bgauto input:checked {
     font-size: 19px;
   }
 }
+/* Bingo on a tablet or computer: the picture has the page's own pink, no edge around it, and the name of the game stands on the start page already */
+html.tv3d.land body #tvstage .bgtv {
+  background: none !important;
+}
+html.tv3d.land body #tvstage .bgtv .bgban {
+  display: none !important;
+}
+html.tv3d.land.roomy body:not([data-ph='setup']):not([data-ph='over']) #gm {
+  zoom: 1.3;
+  width: calc(var(--side-pad) / 1.3);
+}
+/* Mancala on a tablet held sideways or a computer: the pits fill the whole board, the players stand under each other */
+@media (orientation: landscape) and (min-height: 521px) {
+  html.tv3d.land:not(.big):root body #gm .duph .mcb {
+    height: auto !important;
+    margin-top: 8dvh !important;
+    grid-template-columns: 64px 1fr 64px;
+    gap: 10px;
+    padding: 16px 12px;
+  }
+  html.tv3d.land:not(.big):root body #gm .duph :is(.mcp button, .mcrow i) {
+    height: min(28dvh, 290px);
+    font-size: 28px;
+  }
+  html.tv3d.land:not(.big):root body #gm .duph .sd {
+    zoom: 1.6;
+  }
+  html.tv3d.land:not(.big):root body #gm .duph :is(.mcp, .mcrow) {
+    gap: 10px;
+  }
+  html.tv3d.land:not(.big):root body #gm .duph.tvmanc .dutwo {
+    grid-template-columns: 1fr;
+  }
+}
+/* Go Fish and Dominos there: the wooden table reaches the edges, the turn sign is one pill */
+html.tv3d.land:has(#tvstage :is(.gqtv, .dmban)) #tvwrap {
+  background: #6b4226 url(art/wood-dark.webp) center/cover;
+}
+html.tv3d.land body #tvstage .dmban {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+@media (orientation: landscape) and (min-height: 521px) {
+  html.tv3d.land:not(.big):root body #gm .duph.tvttt .dutwo > div {
+    gap: 14px !important;
+    padding-inline: 12px !important;
+  }
+}
+/* a tablet held upright: larger cards, tiles and numbers under the table, the players' faces clear of their names */
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 900px) {
+  html.tv3d:not(.land):not(.big):has(#tvstage :is(.gqtv, .dmban)) body:not([data-ph='setup']):not([data-ph='over']) #gm {
+    zoom: var(--larger);
+    height: calc(var(--tvpad) / var(--larger));
+  }
+  html.tv3d:has(#tvstage .gqtv) {
+    --larger: 1.7;
+  }
+  html.tv3d:has(#tvstage .dmban) {
+    --larger: 1.5;
+  }
+  html.tv3d:not(.land):not(.big):root body #gm .bgp .bgcard .bgsq {
+    font-size: 34px;
+  }
+  html.tv3d:not(.land):not(.big):root body #gm .bgp .top .info b {
+    font-size: 26px;
+  }
+  html.tv3d:not(.land):not(.big):root body #gm .bgp .top :is(.info span, .nd) {
+    font-size: 19px;
+  }
+  html.tv3d:not(.land):not(.big):root body #gm .duph.tvttt .dutwo > div {
+    gap: 14px !important;
+    padding-inline: 12px !important;
+  }
+}
