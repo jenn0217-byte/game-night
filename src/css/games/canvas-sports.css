@@ -435,3 +435,67 @@ body.chres-on .cpdone {
     background: #7c3a33 !important;
   }
 }
+
+/* Diner Rush: the page after a level */
+.dnend {
+  width: 100%;
+  text-align: center;
+  color: #2a2035;
+}
+.dnend p {
+  max-width: none;
+}
+.dnend h3 {
+  white-space: nowrap;
+  font-size: 1.25rem;
+}
+.dnend-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.dnend-top img {
+  width: 132px;
+  height: 148px;
+  margin: 0 -32px;
+  flex: none;
+  object-fit: cover;
+  object-position: bottom;
+}
+.dnend-top img:not([src]) {
+  visibility: hidden;
+}
+.dnend-flip {
+  transform: scaleX(-1);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .dnend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+  .dnend-band {
+    grid-column: 1 / -1;
+  }
+  .dnend-top {
+    grid-row: 2 / 4;
+    align-items: flex-end;
+    align-self: start;
+  }
+  .dnend-facts {
+    grid-area: 3 / 2;
+    margin-top: 10px;
+  }
+  .dnend-go {
+    grid-area: 2 / 2;
+  }
+  .dnend-go .ghost {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .dnend-top img {
+    width: 126px;
+    height: 140px;
+    margin: 0 -30px;
+  }
+}

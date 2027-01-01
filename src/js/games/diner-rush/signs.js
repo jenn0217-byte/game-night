@@ -674,6 +674,29 @@ const levelPicker = mode => {
 };
 window.dinerMenu = { homeCard, picker: levelPicker };
 
+/* both servers on the page after a shift together: they jump for the stars, or hang their shoulders */
+let joyTimer = 0;
+const joyPictures = () => {
+  const asked = performance.now();
+  let from = 0;
+  clearInterval(joyTimer);
+  joyTimer = setInterval(() => {
+    const images = document.querySelectorAll('img[data-diner-joy]'),
+      now = performance.now(),
+      /* the jumping begins when the first picture is there */
+      elapsed = from ? now - from : 0;
+    if (!images.length && now - asked > 2000) return clearInterval(joyTimer);
+    images.forEach(image => {
+      const glad = image.dataset.glad === '1',
+        name = DNP.joy(image.dataset.dinerJoy, glad, glad && elapsed < 6500 ? elapsed : 0);
+      if (name && image.dataset.shown !== name) {
+        from ||= now;
+        image.dataset.shown = name;
+        image.src = GameArt[name];
+      }
+    });
+  }, 75);
+};
 /* result screen in the same style, with a bar to the next star */
 const resultCard = () => {
   const result = dinerUi.res,
@@ -685,9 +708,16 @@ const resultCard = () => {
     band = col.pat === 'diamond' ? col.cf : col.stripe || '#D7262E';
   const mark = (g, k) =>
     `<span style="position:absolute;left:${((g / result.expert) * 100).toFixed(1)}%;top:50%;transform:translate(-50%,-50%);font-size:1.7rem;line-height:1;color:${result.score >= g ? '#F5B800' : '#BDB8CC'};-webkit-text-stroke:1.5px #fff;paint-order:stroke fill">★</span>`;
-  let h = `<div style="margin:-6px -6px 10px;background:${band};color:#fff;border-radius:14px;padding:8px 10px;font-weight:900;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;width:calc(100% + 12px)">${esc(col.name)} · Level ${dinerNumberInRoom(result.lv) + 1}</div>
-  <h3 style="margin:4px 0 0">${result.st === 3 ? (result.left ? 'Three stars!' : 'Perfect shift!') : result.st ? 'Level complete!' : 'So close!'}</h3><div style="margin:0 0 2px">${stars3(result.st, '3.2rem')}</div>
-  <div style="font-weight:900;font-size:2.6rem;line-height:1.05">${result.score.toLocaleString()}</div>${result.score > result.best && result.best ? '<div style="display:inline-block;background:#E6F8EA;color:#1F8A3B;border-radius:99px;padding:2px 10px;font-weight:900;font-size:.8rem;margin-top:4px">New best</div>' : ''}
+  const pair = result.mode === 'co' && [me, other(me)],
+    server = k =>
+      pair
+        ? `<img alt="" data-diner-joy="${esc(pair[k])}" data-glad="${result.st ? 1 : 0}"${k ? ' class="dnend-flip"' : ''}>`
+        : '';
+  if (pair) joyPictures();
+  let h = `<div class="dnend"><div class="dnend-band" style="margin:-6px -6px 10px;background:${band};color:#fff;border-radius:14px;padding:8px 10px;font-weight:900;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;width:calc(100% + 12px)">${esc(col.name)} · Level ${dinerNumberInRoom(result.lv) + 1}</div>
+  <div class="dnend-top">${server(0)}<div><h3 style="margin:4px 0 0">${result.st === 3 ? (result.left ? 'Three stars!' : 'Perfect shift!') : result.st ? 'Level complete!' : 'So close!'}</h3><div style="margin:0 0 2px">${stars3(result.st, '3.2rem')}</div>
+  <div style="font-weight:900;font-size:2.6rem;line-height:1.05">${result.score.toLocaleString()}</div>${result.score > result.best && result.best ? '<div style="display:inline-block;background:#E6F8EA;color:#1F8A3B;border-radius:99px;padding:2px 10px;font-weight:900;font-size:.8rem;margin-top:4px">New best</div>' : ''}</div>${server(1)}</div>
+  <div class="dnend-facts">
   <div style="position:relative;height:12px;border-radius:99px;background:#EFEDF4;margin:18px 6px 8px;width:calc(100% - 12px)"><div style="height:100%;width:${(fr * 100).toFixed(1)}%;border-radius:99px;background:${result.st === 3 ? '#3DB65A' : '#FFD400'}"></div>${[result.goal, result.g2, result.expert].map(mark).join('')}</div>
   <p style="margin:0 0 12px">${need ? `<b>${(need - result.score).toLocaleString()}</b> more for ${result.st ? 'the next star' : 'the first star'}` : 'All three stars. Nothing left to prove here.'}</p>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 10px;width:100%">
@@ -695,13 +725,13 @@ const resultCard = () => {
     <div style="background:${result.left ? '#FDECEC' : '#E6F8EA'};border-radius:12px;padding:8px 4px"><small>Walked out</small><br><b>${result.left}</b></div>
     <div style="background:#FFF5CC;border-radius:12px;padding:8px 4px"><small>Tip jar</small><br><b>+${result.coins.toLocaleString()}</b></div></div>
   ${result.perfect ? `<p style="margin:0 0 8px;font-weight:800;color:#1F8A3B">🔥 Nobody walked out${result.streak > 1 ? ' ' + result.streak + ' shifts in a row' : ''}: tips +${Math.min(5, result.streak) * 5}%</p>` : ''}${result.bonus ? `<p style="margin:0 0 8px;font-weight:800;color:#B8860B">🏆 ${esc(col.name)} finished! +${result.bonus.toLocaleString()} tips</p>` : ''}
-  ${result.mode === 'co' ? `<p style="margin:0 0 8px"><small>${result.names.map((w, k) => esc(w === me ? 'You' : nameOf(w)) + ' ' + (result.tips[k] || 0).toLocaleString()).join(' · ')} in tips</small></p>` : ''}`;
+  ${result.mode === 'co' ? `<p style="margin:0 0 8px"><small>${result.names.map((w, k) => esc(w === me ? 'You' : nameOf(w)) + ' ' + (result.tips[k] || 0).toLocaleString()).join(' · ')} in tips</small></p>` : ''}</div><div class="dnend-go">`;
   if (open)
     h += `<button class="btn arcplay" style="width:100%" data-act="diner-go" data-l="${nx}"><svg width="11" height="12" viewBox="0 0 11 12" style="vertical-align:-1px;margin-right:6px" aria-hidden="true"><path d="M1 1.2v9.6c0 .7.8 1.1 1.4.7l7.3-4.8c.5-.3.5-1.1 0-1.4L2.4.5C1.8.1 1 .5 1 1.2z" fill="currentColor"/></svg>Next level</button>`;
   else if (result.st && nx == null) h += `<p style="font-weight:900">🏆 That was the last level. You run the town.</p>`;
   return (
     h +
-    `<div style="display:flex;gap:8px;margin-top:10px;width:100%"><button class="btn ghost" style="flex:1" data-act="diner-go" data-l="${result.lv}">${result.st === 3 ? 'Play again' : result.st ? 'More stars' : 'Try again'}</button><button class="btn ghost" style="flex:1" data-act="diner-levels">Levels</button></div>`
+    `<div style="display:flex;gap:8px;margin-top:10px;width:100%"><button class="btn ghost" style="flex:1" data-act="diner-go" data-l="${result.lv}">${result.st === 3 ? 'Play again' : result.st ? 'More stars' : 'Try again'}</button><button class="btn ghost" style="flex:1" data-act="diner-levels">Levels</button></div></div></div>`
   );
 };
 window.dinerMenu.result = resultCard;

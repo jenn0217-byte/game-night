@@ -37,7 +37,7 @@ const DNP = (() => {
     kit = null,
     busy = false,
     fail = false;
-  const tsAt = k => /^dn_(?:fl_(\w+)|f(w)_(\w+?)_\d)$/.exec(k);
+  const tsAt = k => /^dn_(?:fl_(\w+)|f([we])_(\w+?)_\d)$/.exec(k);
   const snapO = (ch, options) => {
     const THREE = kit.T,
       width = options.w,
@@ -63,10 +63,12 @@ const DNP = (() => {
     }
     figure.root.rotation.y = options.yaw || 0;
     figure.root.updateMatrixWorld(true);
+    /* `high` leaves room above the head for arms in the air */
     const H = kit.height || 1.6,
-      cam = new THREE.PerspectiveCamera(options.framed ? 24.3 : 30, width / height, 0.05, 50);
-    cam.position.set(0, H * (options.framed ? 0.62 : 0.55), H * 2.9);
-    cam.lookAt(0, H * (options.framed ? 0.575 : 0.5), 0);
+      middle = options.high ? 0.68 : options.framed ? 0.575 : 0.5,
+      cam = new THREE.PerspectiveCamera(options.framed && !options.high ? 24.3 : 30, width / height, 0.05, 50);
+    cam.position.set(0, H * (middle + (options.high ? 0 : options.framed ? 0.045 : 0.05)), H * 2.9);
+    cam.lookAt(0, H * middle, 0);
     meshRenderer.render(scene, cam);
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -96,15 +98,18 @@ const DNP = (() => {
     }
   };
   /* the server in the same frame every time, so a hand is always at the same spot of the picture */
-  const SERVER_STEPS = 6;
+  const SERVER_STEPS = 6,
+    JOY_STEPS = 8,
+    JOY_TIME = 1.2;
   const framed = (ch, options) => {
-    const big = snapO(ch, { ...options, w: 600, h: 640, framed: true }),
+    const tall = options.high ? 400 : 320,
+      big = snapO(ch, { ...options, w: 600, h: tall * 2, framed: true }),
       canvas = document.createElement('canvas');
     canvas.width = 300;
-    canvas.height = 320;
+    canvas.height = tall;
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(big, 0, 0, 300, 320);
+    ctx.drawImage(big, 0, 0, 300, tall);
     return crop(canvas) && canvas.toDataURL('image/png');
   };
   const crop = canvas => {
@@ -140,6 +145,33 @@ const DNP = (() => {
   async function make(k) {
     const match = tsAt(k);
     if (!match) return;
+    if (match[2] === 'e') {
+      /* the end of the shift: a jump for joy, and the face of somebody who lost */
+      const who = match[3],
+        ch = flCh(who);
+      if (!ch) return;
+      try {
+        await kit.preload(ch);
+      } catch (error) {
+        report(error);
+      }
+      for (let j = 0; j <= JOY_STEPS; j++) {
+        const key = 'dn_fe_' + who + '_' + (j + 1),
+          sad = j === JOY_STEPS,
+          picture = framed(
+            { c3: { ...kit.look(ch), mouth: sad ? 'straight' : 'grin' } },
+            sad
+              ? { high: true, anim: 'sulk', t: 0.5, yaw: 0.3 }
+              : { high: true, anim: 'cheer', t: (j / JOY_STEPS) * JOY_TIME, yaw: 0.3 },
+          );
+        if (!picture) return;
+        GameArt[key] = picture;
+        ver[key] = (ver[key] || 0) + 1;
+        await rest();
+      }
+      tot++;
+      return;
+    }
     if (match[2]) {
       // the waitress: walk, walk carrying, standing carrying
       const who = match[3],
@@ -301,6 +333,19 @@ const DNP = (() => {
         k = 'dn_f' + (things > 1 ? 'd' : things ? 'c' : 'w') + '_' + who + '_' + (server.walk ? step : 's');
       return ok(k) ? k : null;
     },
+    /* the server on the card at the end of a shift */
+    joy(who, happy, elapsed) {
+      if (!who) return null;
+      this.want('dn_fe_' + who + '_0');
+      const beat = Math.floor((elapsed / 1000 / JOY_TIME) * JOY_STEPS),
+        k =
+          'dn_fe_' +
+          who +
+          '_' +
+          /* the arms go up once, then it is jumping */
+          (happy ? 1 + (beat < JOY_STEPS ? beat : 3 + ((beat - JOY_STEPS) % (JOY_STEPS - 3))) : JOY_STEPS + 1);
+      return ok(k) && ok('dn_fe_' + who + '_' + (JOY_STEPS + 1)) ? k : null;
+    },
     flo(who) {
       const k = 'dn_fl_' + who;
       if (!who) return 'dn_flo0';
@@ -327,7 +372,7 @@ const DNP = (() => {
       setTimeout(pump, 700);
       if (this.asked) return;
       this.asked = true;
-      later.push('dn_fw_' + me + '_0', 'dn_fw_' + other(me) + '_0');
+      later.push('dn_fw_' + me + '_0', 'dn_fw_' + other(me) + '_0', 'dn_fe_' + me + '_0', 'dn_fe_' + other(me) + '_0');
     },
     get busy() {
       return busy || queue.length > 0;

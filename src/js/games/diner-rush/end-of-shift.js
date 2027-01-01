@@ -301,12 +301,15 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
   };
   /* who worked the shift stands on the left; on the right the other server, or a guest who had a good meal */
   const crew = (ctx, state, elapsed, stars, x0, y0, cardWidth) => {
-    const glad = stars && elapsed > dinerStarAt(state, stars - 1);
-    const stand = (picture, side, width) => {
+    const glad = stars && elapsed > dinerStarAt(state, stars - 1),
+      sad = !stars && elapsed > 700,
+      joyful = glad ? elapsed - dinerStarAt(state, stars - 1) : 0;
+    const stand = (picture, side, width, own) => {
       const come = easeB((elapsed - 200 - (side > 0 ? 160 : 0)) / 380);
       if (come <= 0) return;
       const x = side < 0 ? x0 + 19 : x0 + cardWidth - 19,
-        hop = glad ? Math.abs(Math.sin(elapsed / 170 + side)) * Math.max(0, 1 - (elapsed - 2600) / 2600) * 2.4 : 0;
+        hop =
+          glad && !own ? Math.abs(Math.sin(elapsed / 170 + side)) * Math.max(0, 1 - (elapsed - 2600) / 2600) * 2.4 : 0;
       ctx.fillStyle = 'rgba(90,50,10,.16)';
       ctx.beginPath();
       ctx.ellipse(x, y0 + 65.5, 8 * come, 1.7, 0, 0, 7);
@@ -314,13 +317,16 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       ctx.save();
       ctx.translate(x, y0 + 65.5 - hop);
       ctx.scale(come, come);
-      spr(ctx, picture, 0, 0, width, 0, side > 0);
+      /* a picture of its own shows more room around the same figure, so it lies a little lower */
+      spr(ctx, own || picture, 0, own ? 3.1 : 0, own ? 37.3 : width, 0, side > 0);
       ctx.restore();
       if (glad) heart(ctx, x, y0 + 26 - hop, true, 2.6);
     };
     const server = F => DNP.mv('dn_fw_' + F.who + '_s') || DNP.flo(F.who);
-    stand(server(state.fl[0]), -1, 25);
-    if (state.fl[1]) stand(server(state.fl[1]), 1, 25);
+    /* jumping for the stars and then a smile, or hanging shoulders */
+    const feeling = F => (sad || glad ? DNP.joy(F.who, glad, joyful < 4800 ? joyful : 0) : null);
+    stand(server(state.fl[0]), -1, 25, feeling(state.fl[0]));
+    if (state.fl[1]) stand(server(state.fl[1]), 1, 25, feeling(state.fl[1]));
     else if (stars) stand('guest:lady:p:stand', 1, 11.5);
   };
   const card = (ctx, state, viewWidth, t) => {
