@@ -173,14 +173,6 @@ G.slides = {
       ladderHub(game.status === 'active' && game.turn === me ? 'SPIN' : game.spin ? ladderStep(game, game.spin) : '');
       if (game.status === 'done') document.getElementById('sl-cap')?.classList.add('show');
     }
-    if (game.status === 'active' && game.turn === me && !ui.g.slHinted && showOnce('gn-sl-hint')) {
-      ui.g.slHinted = 1;
-      element.insertAdjacentHTML('beforeend', '<div class="gp-hint">Tap the spinner to take your turn</div>');
-      setTimeout(() => {
-        const box = element.querySelector('.gp-hint');
-        if (box) box.remove();
-      }, 3000);
-    }
   },
   async act(a, t, game) {
     if (a === 'slides-start' || a === 'slides-again') return this.start();
@@ -483,6 +475,7 @@ function runLadderMove(game, run) {
       if (pill && pill.textContent !== t) pill.textContent = t;
     };
   if (pill && !pill.dataset.after) pill.dataset.after = pill.textContent;
+  pill?.classList.toggle('go', seat === me);
   const mover = seat === me ? 'You' : nameOf(seat),
     spun = ladderStep(game, game.spin),
     wheel = disc && disc.closest('.slspin');
@@ -493,6 +486,7 @@ function runLadderMove(game, run) {
   }
   const squareName = n => (n ? 'Square ' + n : 'Start');
   badgeLine(seat, squareName(move.from));
+  ringAround(seat);
   const tick = now => {
     const t = (now - run.t0) * animationSpeed();
     const el = document.getElementById('slpw-' + seat);
@@ -580,6 +574,8 @@ function runLadderMove(game, run) {
       if (pill && pill.dataset.after) {
         say(pill.dataset.after);
         delete pill.dataset.after;
+        pill.classList.toggle('go', game.status === 'active' && game.turn === me);
+        ringAround(game.status === 'active' ? game.turn : '');
       }
       if (game.status === 'active' && game.turn === me) ladderHub('SPIN');
       if (disc && disc.isConnected) disc.style.transform = `rotate(${ladderRest(game.spin)}deg)`;

@@ -21,6 +21,12 @@ function badgeLine(player, text) {
   const line = document.querySelector(`#view .gp-top .gp-av.${player} small`);
   if (line && line.textContent !== text) line.textContent = text;
 }
+/* the ring shows whose move is being played, and goes on to the next player when the pawn has arrived */
+function ringAround(player) {
+  for (const badge of document.querySelectorAll('#view .gp-top .gp-av')) {
+    badge.classList.toggle('on', badge.classList.contains(player));
+  }
+}
 function showOnce(key) {
   if (Saved.get(key) === '1') return false;
   Saved.set(key, '1');

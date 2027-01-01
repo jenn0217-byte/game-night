@@ -846,9 +846,11 @@ function runCandyMove(game, run) {
   const io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
   const squareName = at => `Square ${Math.max(0, Math.min(CANDY_SQUARES, at + 1))}`;
   badgeLine(seat, squareName(move.from));
+  ringAround(seat);
   if (move.swap) badgeLine(opponent, squareName(move.to));
   const arrived = () => {
     badgeLine(seat, squareName(move.to));
+    ringAround(game.status === 'active' ? game.turn : '');
     if (move.swap) badgeLine(opponent, squareName(move.from));
   };
   let cutPts = null;

@@ -1161,6 +1161,12 @@
     text-transform: none;
   }
 }
+@media (orientation: landscape) and (max-height: 400px) and (pointer: coarse) {
+  /* Clue: your cards, with the button whole on the screen */
+  .kq-deal > .kq-dl-in > .kq-dl-cards ~ p {
+    display: none;
+  }
+}
 /* in Safari the address bar takes some of the height */
 @media (orientation: landscape) and (max-height: 350px) and (pointer: coarse) {
   /* Clue: your cards, with the button on the screen */
