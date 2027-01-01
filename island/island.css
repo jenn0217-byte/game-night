@@ -1255,3 +1255,67 @@
 .ihud .ihelp .ihg.nrisl b {
   font-size: 2em;
 }
+/* on the phone that shows the island itself the card is one row where the menu was: nothing hides the spot */
+#pan.pslim {
+  top: calc(10px + 6.5cqh) !important;
+}
+body:has(#pan.pslim .ipanel) .menu {
+  visibility: hidden;
+}
+#pan.pslim .ipanel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6px 10px;
+  box-sizing: border-box;
+}
+#pan.pslim :is(.ih, .inote, [data-x='close'], .ifoot > span) {
+  display: none;
+}
+#pan.pslim .ifoot {
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+#pan.pslim .ib {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+#pan.pslim .ib:not(:has(.isw)) {
+  display: none;
+}
+#pan.pslim .isw {
+  flex-wrap: nowrap;
+  width: max-content;
+  margin: 0;
+  padding: 4px;
+}
+#pan.pslim .isw span {
+  width: 27px;
+  height: 27px;
+}
+#pan.pslim .ibtn {
+  padding: 6px 14px;
+  font-size: 16px;
+}
+/* one or two wide buttons over a list: side by side where there is room */
+.ipanel .itwo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 2px 0 10px;
+}
+.ipanel .itwo:empty {
+  display: none;
+}
+.ipanel .itwo .ibtn {
+  flex: 1 1 260px;
+}
