@@ -6,7 +6,12 @@ const { quickSelectors } = require('./quick-selectors');
 
 async function minifyScript(code, name) {
   try {
-    const out = await terser.minify(code, { compress: { passes: 1 }, mangle: true, format: { comments: false } });
+    // $$ is the word in eval helpers of later.js: a function with that name could not be reached from them
+    const out = await terser.minify(code, {
+      compress: { passes: 1 },
+      mangle: { reserved: ['$$'] },
+      format: { comments: false },
+    });
     return out.code.replace(/<\/script/gi, '<\\/script');
   } catch (e) {
     throw new Error(`${name}, line ${e.line}: ${e.message}`);

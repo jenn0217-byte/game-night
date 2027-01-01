@@ -1541,10 +1541,27 @@ function showSorryBusy(game, movers, on) {
   const element = document.querySelector('#view .rhscene');
   if (!element) return;
   element.classList.toggle('rhbusy', !!on);
-  if (!on) return;
+  const ring = player => {
+    for (const badge of element.querySelectorAll('.rhav'))
+      badge.classList.toggle('on', badge.classList.contains(player === me ? 'me' : 'opp'));
+  };
+  if (!on) {
+    if (game.status === 'active') ring(game.turn);
+    return;
+  }
   const cap = element.querySelector('.rhcap.go');
-  if (cap && game.status === 'active' && game.turn === me && game.card == null && movers.some(mover => mover.p !== me))
-    cap.textContent = nameOf(other(me)) + ' moved';
+  if (
+    cap &&
+    game.status === 'active' &&
+    game.turn === me &&
+    game.card == null &&
+    movers.some(mover => mover.p !== me)
+  ) {
+    /* the sign and the ring go on to you when the pawn has arrived */
+    cap.textContent = nameOf(other(me)) + ' is moving';
+    cap.classList.remove('go');
+    ring(other(me));
+  }
 }
 function sorryQueued(game) {
   if (ui.g.rhQ !== game.id) return;

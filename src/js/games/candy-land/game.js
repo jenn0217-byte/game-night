@@ -848,7 +848,30 @@ function runCandyMove(game, run) {
   badgeLine(seat, squareName(move.from));
   ringAround(seat);
   if (move.swap) badgeLine(opponent, squareName(move.to));
+  /* the sign names the card once it has turned over, and the next player once the pawn has arrived */
+  const pill = document.getElementById('cdl-pill'),
+    endWords = pill && [pill.innerHTML, pill.className],
+    mover = seat === me ? 'You' : nameOf(seat);
+  const saySign = words => {
+    if (run.done || !pill.isConnected) return;
+    pill.textContent = words;
+    pill.classList.toggle('go', seat === me);
+  };
+  if (pill && move.card) {
+    const face = run.t0 + 900 - performance.now(),
+      drew = `${mover} drew ${candyCardName(move.card)}`,
+      lastCard = document.querySelector('.gp-cdl .cdl-last');
+    saySign(face <= 0 ? drew : seat === me ? 'You draw a card' : `${mover} draws a card`);
+    if (face > 0) {
+      if (lastCard) lastCard.style.visibility = 'hidden';
+      setTimeout(() => {
+        saySign(drew);
+        if (lastCard) lastCard.style.visibility = '';
+      }, face);
+    }
+  }
   const arrived = () => {
+    if (pill && move.card) [pill.innerHTML, pill.className] = endWords;
     badgeLine(seat, squareName(move.to));
     ringAround(game.status === 'active' ? game.turn : '');
     if (move.swap) badgeLine(opponent, squareName(move.from));

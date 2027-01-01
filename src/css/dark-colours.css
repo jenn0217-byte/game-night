@@ -22,6 +22,14 @@ html.dark .catc[aria-pressed='true'] {
   background: #f2f2f5;
   color: #111216;
 }
+/* Clue's suggestion is always a card of cream paper. */
+html.dark .kq-sc-in {
+  color: #3b3325;
+}
+/* The list behind a button in the title bar stands on the dark surface. */
+html.dark .drawer .dbody {
+  color: var(--ink);
+}
 html.dark .gp-sheet,
 html.dark .panel.light {
   --ink: #111114;
