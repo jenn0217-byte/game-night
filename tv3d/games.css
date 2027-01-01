@@ -2261,9 +2261,14 @@ html.ph body .xpad.xsnow.xsnow {
   left: auto;
   right: 12px;
   top: 14px;
-  font-size: 24px;
+  padding-inline: min(22px, 4.2vw);
+  font-size: clamp(17px, 5.6vw, 24px);
   transform: none;
   animation: none;
+}
+.xpad.xsnow.small .snow-said small {
+  margin-left: 6px;
+  font-size: 0.85em;
 }
 .xpad.xsnow.small .snow-btn {
   top: 84px;
@@ -2350,9 +2355,37 @@ html.ph body .xpad.xsnow.xchim.xchim {
 .xpad.xchim.small :is(.chim-roof, .chim-ride) {
   display: none;
 }
+/* the count and the longest words fit beside each other on the narrowest phone */
+.xpad.xchim.small .snow-count {
+  padding-inline: 12px;
+  font-size: 16px;
+}
+.xpad.xsnow.xchim.small .snow-said {
+  font-size: clamp(15px, 4.8vw, 24px);
+}
 /* what just happened takes the place of the three dots */
 .xpad.xsnow.small:has(.snow-said) .snow-zone {
   visibility: hidden;
+}
+/* held sideways the pad is narrow and tall: what just happened gets a row of its own */
+@media (orientation: landscape) {
+  .xpad.xsnow.small.small .snow-said.snow-said {
+    left: 14px;
+    right: 14px;
+    top: 71px;
+    padding-inline: 4px;
+    font-size: 17px;
+    text-align: center;
+  }
+  .xpad.xsnow.small .snow-count small {
+    display: none; /* the flag in the picture shows your best */
+  }
+  .xpad.xsnow.small .snow-btn {
+    top: 123px;
+  }
+  .xpad.xsnow.small:has(.snow-said) .snow-zone {
+    visibility: visible;
+  }
 }
 
 /* Trivia full pass: category sticker on the card, answer clock under the question, question dots, spotlights, cleaner reveal */
