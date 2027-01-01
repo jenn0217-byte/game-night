@@ -152,6 +152,8 @@ html:not(#z1) .hghint {
   text-shadow: none;
   border-radius: 99px;
   padding: 5px 12px;
+  width: max-content;
+  white-space: nowrap;
 }
 html:not(#z1) .hgmiss {
   color: #1f4a26;
@@ -213,6 +215,7 @@ html:not(#z1) .wgw.hang > :not(.hgboard) {
 }
 html:not(#z1) .hghint b {
   color: #fff !important;
+  white-space: nowrap;
 }
 html:not(#z1) .hgboard::before {
   content: '';

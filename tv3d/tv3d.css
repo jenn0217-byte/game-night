@@ -5837,3 +5837,24 @@ html.ph #gm .bgp .bgauto input:checked {
   background-color: #f2559a;
   background-position: 9px 0;
 }
+/* Scribble Party on a tall phone: the colors, the pen sizes and the buttons use the room below the paper */
+@media (orientation: portrait) and (min-height: 760px) {
+  html.tv3d #gm#gm .dwph:has(.ypad) .ytools {
+    margin-top: 18px;
+    gap: 10px;
+  }
+  html.tv3d #gm#gm .dwph:has(.ypad) .ytools button {
+    height: 72px;
+  }
+  html.tv3d #gm#gm .dwph:has(.ypad) .ysz i {
+    zoom: 1.35;
+  }
+  html.tv3d #gm#gm .dwph:has(.ypad) .yend {
+    margin-top: 18px;
+  }
+  html.tv3d #gm#gm .dwph:has(.ypad) .yend .btn {
+    height: 68px;
+    min-height: 68px;
+    font-size: 19px;
+  }
+}

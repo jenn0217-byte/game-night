@@ -512,6 +512,11 @@ const hangSvg = (m, prev, state) => drawGallows(m, prev, state, 'hang-svg hgscen
           margin-top: 34px;
         }
       }
+      @media (max-height: 699px) {
+        .hgslate:has(.hghint) .hgd {
+          margin-top: 16px;
+        }
+      }
       html:not(#z1):not(#z2) .wgw.hang .key.miss {
         color: rgba(255, 255, 255, 0.72) !important;
         text-decoration: line-through;
