@@ -63,14 +63,14 @@ G.uttt = {
           cy = y0 + cell / 2 + Math.floor(c / 3) * cell,
           r = 7.5,
           cl = `tm utm ${own(ch)}${fresh(i) ? ' fresh' : ''}${i === game.last ? ' utlast' : ''}`;
-        svg += ticTacToeMark(ch, cx, cy, ch === 'X' ? r : r + 1, cl);
+        svg += ticTacToeMark(ch, cx, cy, ch === 'X' ? r : r + 1, cl, own(ch));
       }
       if (w === 'X' || w === 'O') {
         const cx = x0 + 48,
           cy = y0 + 48,
           r = 30,
           cl = `tm utbig ${own(w)}${big.includes(k) ? ' w' : ''}${seen && ui.g.utW && ui.g.utW[k] === '.' ? ' fresh' : ''}`;
-        svg += ticTacToeMark(w, cx, cy, w === 'X' ? r : r + 4, cl);
+        svg += ticTacToeMark(w, cx, cy, w === 'X' ? r : r + 4, cl, own(w));
       }
     }
     ui.g.utW = game.W;

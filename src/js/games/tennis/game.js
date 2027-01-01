@@ -222,7 +222,9 @@
       }
     }
   };
-  const drawRacket = (ctx, x, y, ang, len, col) => {
+  const drawRacket = (ctx, x, y, ang, len, col, seat) => {
+    const look = window.gameLook(seat, 'racket');
+    if (look) col = look.col;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
@@ -239,8 +241,11 @@
     ctx.beginPath();
     ctx.ellipse(len * 0.72, 0, len * 0.3, len * 0.22, 0, 0, 7);
     ctx.fill();
+    if (look) GameItems.racketPrint(ctx, look.d, len * 0.72, 0, len * 0.3, len * 0.22, col);
+    ctx.beginPath();
+    ctx.ellipse(len * 0.72, 0, len * 0.3, len * 0.22, 0, 0, 7);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.strokeStyle = look ? 'rgba(120,110,150,.35)' : 'rgba(255,255,255,.8)';
     ctx.lineWidth = len * 0.02;
     for (let k = -2; k <= 2; k++) {
       ctx.beginPath();
@@ -305,6 +310,7 @@
         -1.2 + csw * 2.2,
         oh * 0.42,
         '#3D7BFF',
+        other(me),
       );
     };
     const ballFar = ball && ball.d < 0.5,
@@ -350,7 +356,7 @@
       rang = fs > 0 ? -0.9 - swing * 2.4 - (1 - ready) * 0.3 : -Math.PI + 0.9 + swing * 2.4 + (1 - ready) * 0.3;
     if (!ballFar) drawBall();
     const rBehind = swing > 0.3 && swing < 0.8;
-    if (rBehind) drawRacket(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E');
+    if (rBehind) drawRacket(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E', me);
     try {
       Figures.draw(ctx, me, mx, my - bob, bodyHeight, {
         view: 'back',
@@ -363,7 +369,7 @@
     } catch (_) {
       sportsFigures.back(ctx, mx, my, bodyHeight, me, {});
     }
-    if (!rBehind) drawRacket(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E');
+    if (!rBehind) drawRacket(ctx, hpx, hpy, rang, bodyHeight * 0.36, '#E0202E', me);
     /* swing-now ring around the ball */
     if (ball && ballNow.dir === 1 && !ballNow.hit && ball.e > 0.6 && ball.e < 1.16) {
       const ok = ball.e >= 0.82;

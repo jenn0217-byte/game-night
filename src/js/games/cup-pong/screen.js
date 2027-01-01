@@ -865,7 +865,9 @@ G.cup = {
       const playing = rep && (state.play || state.pendingSim),
         nearCups = playing ? state.cups || cupRack() : state.near || cups[me] || cupRack(),
         nearSlide = playing ? state.slide : state.nslide,
-        nearCol = cupColor(me);
+        nearCol = cupColor(me),
+        farLook = window.gameLook(rep ? thrower : opp, 'cup'),
+        nearLook = window.gameLook(me, 'cup');
       const fz = 13.6 * (rep ? 1 : 1 - io(Math.min(1, state.trans.t / 0.8))),
         farPoints = cupRackPositions(farCups.length).map(q => [q[0], q[1] + fz]),
         nearPoints = this.slid(nearCups.length, nearSlide).map(q => cpM(q[0], q[1]));
@@ -881,7 +883,7 @@ G.cup = {
         sh = [];
       farCups.forEach((v, i) => {
         if (v && vis(farPoints[i][0], farPoints[i][1])) {
-          items.push({ z: farPoints[i][1], X: farPoints[i][0], col: farCol });
+          items.push({ z: farPoints[i][1], X: farPoints[i][0], col: farCol, look: farLook });
           sh.push(farPoints[i]);
         }
       });
@@ -892,6 +894,7 @@ G.cup = {
           z: nearPoints[i][1],
           X: nearPoints[i][0],
           col: nearCol,
+          look: nearLook,
           sink: sk ? sink.t : null,
           made: inCup && sim.made === i,
         });
@@ -931,10 +934,10 @@ G.cup = {
           continue;
         }
         if (item.sink != null) {
-          cupSinkDraw(ctx, item.X, item.z, item.sink, item.col);
+          cupSinkDraw(ctx, item.X, item.z, item.sink, item.col, item.look);
           continue;
         }
-        const rim = drawPartyCup(ctx, item.X, item.z, 0, null, true, item.col);
+        const rim = drawPartyCup(ctx, item.X, item.z, 0, null, true, item.col, item.look);
         if (item.made) {
           const m = cpM(ball.x, ball.z);
           ctx.save();
@@ -1001,7 +1004,8 @@ G.cup = {
         ctx.drawImage(state.bgN, 0, 0, 100, height);
         /* cup colours stay with each player: the rack on the table is theirs on your turn, yours while you wait */
         const owner = game.turn === me || state.keep ? opp : me,
-          col = cupColor(owner);
+          col = cupColor(owner),
+          look = window.gameLook(owner, 'cup');
         const cups = state.cups || this.target(game),
           ball = sim ? sim.b : null,
           points = this.slid(cups.length, state.slide);
@@ -1018,7 +1022,7 @@ G.cup = {
             .map((cup, i) => i)
             .filter(i => cups[i] && i !== skip)
             .sort((p, q) => points[q][1] - points[p][1])
-            .forEach(i => drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col));
+            .forEach(i => drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col, look));
         };
         const live = cups.map((cup, i) => (cup ? points[i][1] : 1e9)),
           minZ = Math.min(...live),
@@ -1027,7 +1031,7 @@ G.cup = {
         if (fast) {
           const key = [
             cups.map((cup, i) => (cup && i !== sinking ? 1 : 0)).join(''),
-            col,
+            col + (look ? look.d : ''),
             view.canvas.width,
             view.canvas.height,
             CP.H,
@@ -1074,7 +1078,7 @@ G.cup = {
               state.rJob = {
                 k2: [
                   cups.map((cup, i) => (cup && i !== ps ? 1 : 0)).join(''),
-                  col,
+                  col + (look ? look.d : ''),
                   view.canvas.width,
                   view.canvas.height,
                   CP.H,
@@ -1096,7 +1100,7 @@ G.cup = {
               } else {
                 for (let n = 0; n < 2 && J.i < J.ord.length; n++, J.i++) {
                   const i = J.ord[J.i];
-                  drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col);
+                  drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col, look);
                 }
                 if (J.i >= J.ord.length) {
                   state.rPk = J.k2;
@@ -1107,14 +1111,14 @@ G.cup = {
             }
           }
           if (sinking >= 0) {
-            cupSinkDraw(ctx, points[sinking][0], points[sinking][1], state.sink.t, col);
+            cupSinkDraw(ctx, points[sinking][0], points[sinking][1], state.sink.t, col, look);
             // 14. while the made cup sits and starts to rise it is behind the cups nearer the camera
             if (state.sink.t < CPK.b)
               cups
                 .map((cup, i) => i)
                 .filter(i => cups[i] && i !== sinking && points[i][1] < points[sinking][1] - 0.01)
                 .sort((p, q) => points[q][1] - points[p][1])
-                .forEach(i => drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col));
+                .forEach(i => drawPartyCup(ctx, points[i][0], points[i][1], 0, null, true, col, look));
           }
           if (ball && !inCup) {
             if (Math.abs(ball.x) <= CP.TW && ball.z >= CP.ZN && ball.z <= CP.TL && ball.y > -1)
@@ -1138,10 +1142,10 @@ G.cup = {
             }
             const cup = item.cup;
             if (cup === sinking) {
-              cupSinkDraw(ctx, points[cup][0], points[cup][1], state.sink.t, col);
+              cupSinkDraw(ctx, points[cup][0], points[cup][1], state.sink.t, col, look);
               continue;
             }
-            const rim = drawPartyCup(ctx, points[cup][0], points[cup][1], 0, null, true, col);
+            const rim = drawPartyCup(ctx, points[cup][0], points[cup][1], 0, null, true, col, look);
             if (inCup && sim.made === cup) {
               ctx.save();
               ctx.beginPath();

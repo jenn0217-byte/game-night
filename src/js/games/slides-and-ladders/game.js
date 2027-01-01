@@ -102,9 +102,13 @@ G.slides = {
   view(game) {
     const can = game.status === 'active' && game.turn === me,
       opp = other(me),
-      move = game.mv;
+      move = game.mv,
+      piece = p => {
+        const look = window.gameLook(p, 'board');
+        return look ? GameItems.pawnImage(look.d, look.col) : ava(p);
+      };
     const A = ladderBoardArt((game && game.lay) || 1);
-    const board = `<div class="slbw"><div class="slcam"><svg class="slb" viewBox="0 0 320 352" role="img" aria-label="Slides and Ladders board">${A}</svg><div class="slpawns">${P.map(p => `<div class="slpw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}" id="slpw-${p}"><i>${ava(p)}</i></div>`).join('')}</div></div></div>`;
+    const board = `<div class="slbw"><div class="slcam"><svg class="slb" viewBox="0 0 320 352" role="img" aria-label="Slides and Ladders board">${A}</svg><div class="slpawns">${P.map(p => `<div class="slpw ${p}${game.status === 'active' && game.turn === p ? ' turn' : ''}" id="slpw-${p}"><i>${piece(p)}</i></div>`).join('')}</div></div></div>`;
     const theirs =
       move && move.by === opp && can
         ? move.to > move.land

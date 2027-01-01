@@ -92,6 +92,7 @@ app/history/daily-view
 app/shop/items
 app/shop/owned
 app/shop/item-pictures
+app/shop/table-looks
 app/shop/clothes
 app/shop/page
 app/shop/worn-looks

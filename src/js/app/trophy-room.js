@@ -202,7 +202,7 @@
   const NEW_ITEMS =
     Date.now() < Date.UTC(2027, 0, 12)
       ? new Set(
-          'w-sun w-beret w-cowb w-cat w-flcr w-bclip w-glst w-glct w-hearts w-pearl w-locket w-scarf w-wings w-vars w-socc w-strp w-tied w-hswt w-fldr w-dotd w-mary w-comb w-hsnk w-crown w-frog w-straw w-uni w-glbig w-bowt w-band w-cape w-drag w-guit gm-disco gm-robot gm-floss gm-guitar gm-flex gm-sprinkler gm-stars gm-run gi-heart gi-daisy gi-lovefly gi-butterfly gi-bunny gi-robot gi-berry gi-dondice gi-flower gi-donut'.split(
+          'w-sun w-beret w-cowb w-cat w-flcr w-bclip w-glst w-glct w-hearts w-pearl w-locket w-scarf w-wings w-vars w-socc w-strp w-tied w-hswt w-fldr w-dotd w-mary w-comb w-hsnk w-crown w-frog w-straw w-uni w-glbig w-bowt w-band w-cape w-drag w-guit gm-disco gm-robot gm-floss gm-guitar gm-flex gm-sprinkler gm-stars gm-run gi-heart gi-daisy gi-lovefly gi-butterfly gi-bunny gi-robot gi-berry gi-dondice gi-flower gi-donut gi-taxi gi-camper gi-cabrio gi-mkrainbow gi-mkglitter gi-mkheart gi-mkstar gi-cdpaw gi-cddaisy gi-cdheart gi-cdgalaxy gi-bdcat gi-bdbunny gi-bdcrown gi-bdrobot gi-rkheart gi-rkdaisy gi-rkbolt gi-stpaw gi-stheart gi-ststar gi-stflower gi-hpgalaxy gi-hpmelon gi-hprainbow gi-cuheart gi-custar gi-custripe gi-xoneon gi-xocandy gi-xodots'.split(
             ' ',
           ),
         )
@@ -212,7 +212,7 @@
     body: { frame: '', y0: 0.16, y1: 1.1, yaw: 0.35, el: 0.06 },
     legs: { frame: '', y0: -0.06, y1: 1.1, yaw: 0.35, el: 0.05 },
   };
-  const AGE = new Map([...NEW_ITEMS].map((id, n) => [id, n < 23 ? 1 : 2]));
+  const AGE = new Map([...NEW_ITEMS].map((id, n) => [id, n < 23 ? 1 : n < 51 ? 2 : 3]));
   const newestFirst = l => [...l].sort((a, b) => (AGE.get(b.id) || 0) - (AGE.get(a.id) || 0));
   let state = null; // {ov,root,tab,sel,ask,live,v3,fin,grip}
   const on = i => {

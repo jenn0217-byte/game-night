@@ -70,17 +70,20 @@ function ticTacToeSay(txt, cls, ms) {
 }
 
 /* an X or O drawn like a glossy sticker: a dark edge, the color, a light shine. New ones draw themselves */
-function ticTacToeMark(c, x, y, r, cl) {
+function ticTacToeMark(c, x, y, r, cl, seat) {
+  const look = seat && window.gameLook(seat, 'xo'),
+    bought = lines => (look ? GameItems.xo(look.d, lines, r < 12 ? 4.4 : 15, look.col) : ''),
+    paint = look ? ` style="--mark:${look.col}"` : '';
   if (c === 'O') {
     const ring = name =>
       `<circle class="${name}" pathLength="1" cx="${x}" cy="${y}" r="${r}" transform="rotate(-90 ${x} ${y})"/>`;
     const a = r * 1.07;
-    return `<g class="${cl}">${ring('xo-edge')}${ring('xo-fill')}<path class="xo-shine" d="M${x - a * 0.92} ${y - a * 0.39}A${a} ${a} 0 0 1 ${x - a * 0.26} ${y - a * 0.966}"/></g>`;
+    return `<g class="${cl}"${paint}>${ring('xo-edge')}${ring('xo-fill')}<path class="xo-shine" d="M${x - a * 0.92} ${y - a * 0.39}A${a} ${a} 0 0 1 ${x - a * 0.26} ${y - a * 0.966}"/>${bought([GameItems.ringPath(x, y, r)])}</g>`;
   }
   const cross = name =>
     `<path class="${name}" pathLength="1" d="M${x - r} ${y - r}L${x + r} ${y + r}"/><path class="${name}" pathLength="1" style="--d:.17s" d="M${x + r} ${y - r}L${x - r} ${y + r}"/>`;
   const up = r * 0.1;
-  return `<g class="${cl}">${cross('xo-edge')}${cross('xo-fill')}<path class="xo-shine" d="M${x - r} ${y - r - up}L${x - r * 0.45} ${y - r * 0.45 - up}M${x + r - up} ${y - r - up}L${x + r * 0.45} ${y - r * 0.45 - up}"/></g>`;
+  return `<g class="${cl}"${paint}>${cross('xo-edge')}${cross('xo-fill')}<path class="xo-shine" d="M${x - r} ${y - r - up}L${x - r * 0.45} ${y - r * 0.45 - up}M${x + r - up} ${y - r - up}L${x + r * 0.45} ${y - r * 0.45 - up}"/>${bought([`M${x - r} ${y - r}L${x + r} ${y + r}`, `M${x + r} ${y - r}L${x - r} ${y + r}`])}</g>`;
 }
 
 G.ttt = {
@@ -122,7 +125,7 @@ G.ttt = {
           cy = 50 + Math.floor(i / 3) * 100,
           own = c === 'X' ? game.x : other(game.x),
           cl = `tm ${own}${fresh(i) ? ' fresh' : ''}${win.includes(i) ? ' w' : ''}${game.status === 'active' && i === game.last && own !== me ? ' lastopp' : ''}`;
-        return ticTacToeMark(c, cx, cy, c === 'X' ? 26 : 28, cl);
+        return ticTacToeMark(c, cx, cy, c === 'X' ? 26 : 28, cl, own);
       })
       .join('');
     let strike = '';

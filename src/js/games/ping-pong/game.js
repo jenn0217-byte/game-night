@@ -458,12 +458,14 @@ function pongDraw(THREE) {
     );
   }
   /* paddles in player colors with glow */
-  const pad = (x, y, col) => {
+  const pad = (x, y, seat) => {
+    const look = window.gameLook(seat, 'racket');
+    if (look) return GameItems.paddle(ctx, look.d, x, y, PING_PONG.PW, PING_PONG.PH * 1.25, look.col);
     ctx.fillStyle = '#fff';
     ctx.fillRect(x - PING_PONG.PW / 2, y - PING_PONG.PH / 2, PING_PONG.PW, PING_PONG.PH);
   };
-  pad(toScreenX(state.mx), toY(myPaddleY()), PLAYER_COLORS[me]);
-  pad(toScreenX(state.ox), toY(PING_PONG.H - myPaddleY()), PLAYER_COLORS[other(me)]);
+  pad(toScreenX(state.mx), toY(myPaddleY()), me);
+  pad(toScreenX(state.ox), toY(PING_PONG.H - myPaddleY()), other(me));
   for (const f of state.fx) {
     const e = (THREE - f.t) / 600;
     if (e > 1) continue;

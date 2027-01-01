@@ -1,11 +1,21 @@
 /* 'Your gear' on game sheets */
 (function () {
-  const MAP = {
-    bowl: [['bowl', 'Bowling ball']],
-    c4: [['c4', 'Discs']],
-    golf: [['golf', 'Golf ball']],
-    kart: [['kart', 'Ride']],
-  };
+  /* [the sheet's game keys, its title, what you can choose there, the words above the choices] */
+  const GAMES = [
+    [['bowl'], /Bowling/, 'bowl', 'Bowling ball'],
+    [['c4'], /Connect 4/, 'c4', 'Discs'],
+    [['golf'], /Mini Golf/, 'golf', 'Golf ball'],
+    [['kart'], /Kart Dash/, 'kart', 'Ride'],
+    [['life'], /Game of Life|^Life/, 'life', 'Car'],
+    [['ws'], /Word Search/, 'mark', 'Marker'],
+    [['fish', 'gin', 'memory'], /Go Fish|Gin Rummy|Memory Match/, 'card', 'Card backs'],
+    [['trail', 'slides'], /Candy Land|Chutes/, 'board', 'Pawn'],
+    [['tennis', 'pong'], /Tennis|Ping Pong/, 'racket', 'Racket'],
+    [['bingo'], /Bingo/, 'stamp', 'Bingo stamp'],
+    [['hoops'], /Hoops/, 'hoop', 'Basketball'],
+    [['cup'], /Cup Pong/, 'cup', 'Cups'],
+    [['ttt', 'uttt'], /Tic Tac Toe/, 'xo', 'X and O'],
+  ];
   const PIC = {};
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function row(game, lbl) {
@@ -43,25 +53,12 @@
       const element = document.querySelector('#modal .sheet');
       if (!element || element.querySelector('.gearbox')) return;
       const k = element.dataset.gk || '';
-      const key =
-        k ||
-        (() => {
-          const box = element.querySelector('[data-act="vb-go"][data-k],[data-act="vb-human"][data-k]');
-          if (box) return box.dataset.k;
-          const textContent = (element.querySelector('h2') || {}).textContent || '';
-          return /Kart Dash/.test(textContent)
-            ? 'kart'
-            : /Bowling/.test(textContent)
-              ? 'bowl'
-              : /Connect 4/.test(textContent)
-                ? 'c4'
-                : /Mini Golf/.test(textContent)
-                  ? 'golf'
-                  : '';
-        })();
-      const M = MAP[key];
-      if (!M) return;
-      const h = M.map(([game, l]) => row(game, l)).join('');
+      const play = element.querySelector('[data-act="vb-go"][data-k],[data-act="vb-human"][data-k]'),
+        key = k || (play ? play.dataset.k : ''),
+        title = (element.querySelector('h2') || {}).textContent || '',
+        found = GAMES.find(([keys, name]) => (key ? keys.includes(key) : name.test(title)));
+      if (!found) return;
+      const h = row(found[2], found[3]);
       if (!h) return;
       const box = document.createElement('div');
       box.className = 'gearbox';

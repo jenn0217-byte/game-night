@@ -1,0 +1,2 @@
+app/shop-items-in-games
+app/more-looks-in-games

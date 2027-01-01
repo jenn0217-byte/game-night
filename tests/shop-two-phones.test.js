@@ -76,6 +76,55 @@ test('Cornhole and Air Hockey show the bags and mallets both players bought', as
   assert.deepEqual([...corn.problems, ...hockey.problems], []);
 });
 
+/* games built from page elements: what each of the two bought, and where it has to show */
+const TABLES = {
+  'Tic Tac Toe': [
+    { type: 'ttt', b: 'XO..X...O', x: 'p1', last: 8 },
+    ['g-xo', 'gi-xoneon', 'gi-xodots'],
+    () => document.querySelectorAll('#view .tm.p1 .xoa').length === 2 && document.querySelectorAll('#view .tm.p2 .xoa').length === 2,
+  ],
+  Bingo: [
+    {
+      type: 'bingo',
+      pat: 'line',
+      cards: { p1: [...Array(25).keys()].map(i => (i === 12 ? 0 : i + 1)), p2: [...Array(25).keys()] },
+      deck: [1, 2, 3, 30],
+      balls: [1, 2, 3],
+      dp1: '0,1,12',
+      dp2: '',
+    },
+    ['g-stamp', 'gi-stpaw', 'gi-stheart'],
+    () => document.querySelectorAll('#view .bgsq i.dab.stmp-paw').length > 0,
+  ],
+  'Slides and Ladders': [
+    { type: 'slides', pos: { p1: 12, p2: 45 }, lay: 1 },
+    ['g-board', 'gi-bdcat', 'gi-bdrobot'],
+    () => [...document.querySelectorAll('#view .slpw .lookpawn')].filter(i => i.src.startsWith('data:image/png')).length === 2,
+  ],
+  'Go Fish': [
+    {
+      type: 'fish',
+      hands: { p1: ['2S', '3H'], p2: ['4S', '5H'] },
+      deck: ['6S', '7S', '8S'],
+      books: { p1: [], p2: [] },
+      last: null,
+    },
+    ['g-card', 'gi-cdpaw', 'gi-cdgalaxy'],
+    () => {
+      const back = at => getComputedStyle(document.querySelector('#view ' + at)).backgroundImage.slice(0, 30);
+      const all = ['.fpond .fback', '.ofan .fback'].map(at => getComputedStyle(document.querySelector('#view ' + at)).backgroundImage);
+      return back('.fpond .fback').includes('data:image/png') && all[0] !== all[1];
+    },
+  ],
+};
+for (const [name, [game, [slot, mine, theirs], shows]] of Object.entries(TABLES))
+  test(`${name} shows what both players bought`, async () => {
+    const page = await openGame(game, wears(slot, mine), wears(slot, theirs));
+    await until(() => page.evaluate(shows).catch(() => false), 'the bought looks in ' + name);
+    assert.deepEqual(page.problems, []);
+    await page.context().close();
+  });
+
 test('two players who pick the same color can still be told apart', async () => {
   const page = await openGame(
     { type: 'hockey' },

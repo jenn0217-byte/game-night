@@ -314,6 +314,7 @@ function plainRender() {
   } else if (route.screen === 'game' && game && G[game.type] && me) {
     document.body.classList.add('ingame');
     document.documentElement.classList.add('ingame');
+    window.tableLooks(game);
     {
       const T = G[game.type],
         morph = T.morph && window.morphInto && window.morphInto.begin ? window.morphInto : null;

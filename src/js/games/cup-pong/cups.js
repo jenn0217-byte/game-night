@@ -53,7 +53,7 @@ const cupPath = (ctx, pts) => {
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.closePath();
 };
-function drawPartyCup(ctx, X, Z, up, alpha, shadow, col) {
+function drawPartyCup(ctx, X, Z, up, alpha, shadow, col, look) {
   up = up || 0;
   if (alpha != null) ctx.globalAlpha = alpha;
   const rim = cupRing(X, CP.CH, Z, CP.R, up),
@@ -128,6 +128,10 @@ function drawPartyCup(ctx, X, Z, up, alpha, shadow, col) {
   cupPath(ctx, pts);
   ctx.fillStyle = gradient;
   ctx.fill();
+  if (look) {
+    const rimY = (Math.min(...rim.map(p => p[1])) + Math.max(...rim.map(p => p[1]))) / 2;
+    GameItems.cupPrint(ctx, look.d, [x0, x1, rimY], [base[baseLeft][0], base[baseRight][0], base[baseLeft][1]]);
+  }
   /* lip and inside */
   let it = 1e9,
     ib = -1e9;
@@ -271,7 +275,7 @@ function cupSinkPose(sink, w) {
     lean: 11 * Math.min(1, u / 0.07),
   };
 }
-function cupSinkDraw(ctx, X, Z, sink, col) {
+function cupSinkDraw(ctx, X, Z, sink, col, look) {
   const a = cupProject(X - CP.R, CP.CH, Z),
     b = cupProject(X + CP.R, CP.CH, Z),
     w = Math.abs(b[0] - a[0]),
@@ -296,7 +300,7 @@ function cupSinkDraw(ctx, X, Z, sink, col) {
   ctx.scale(p.sc, p.sc);
   ctx.rotate((p.lean * Math.PI) / 180);
   ctx.translate(-bp[0], -bp[1]);
-  const r = drawPartyCup(ctx, X, Z, 0, 1, false, col);
+  const r = drawPartyCup(ctx, X, Z, 0, 1, false, col, look);
   ctx.restore();
   return r;
 }

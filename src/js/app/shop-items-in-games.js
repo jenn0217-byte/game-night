@@ -113,6 +113,7 @@
     return light ? `rgba(255,122,176,${alpha})` : `rgba(255,255,255,${alpha})`;
   };
   const SPRINKLES = ['#FFFFFF', '#FFD23F', '#4FC3FF', '#7CE06A', '#FF7AB0'];
+  element.art = { starPath, paw, heart, daisy, print };
 
   /* Cornhole bag cloth (256x256 canvas) */
   element.bagPaint = function (ctx, w, h, col, style) {
@@ -1092,7 +1093,10 @@
   };
 
   /* shop pictures: 2D items drawn live, 3D items recoloured from two renders (W: colour parts grey, K: black), like items3d */
-  element.BASE = './items3d/r3/';
+  const from = document.currentScript && document.currentScript.src;
+  element.BASE = !/^http/.test(from || '')
+    ? './items3d/r3/' // inside the phone app's own page
+    : new URL(/\/games\/[^/]*$/.test(from) ? '../app2/items3d/r3/' : '../items3d/r3/', from).href; // big screen : a game on one phone
   const shopImages = new Map();
   const img = n => {
     if (!shopImages.has(n))
@@ -1122,6 +1126,7 @@
     const n = parseInt(String(c).replace('#', ''), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   };
+  element.tint = (id, col) => wk(id, [['W', col]]);
   async function wk(id, cols) {
     // cols: [[layer, colour],...]; layer image = id_<layer>.webp, base = id_K.webp
     const K = await img(id + '_K.webp'),
@@ -1162,6 +1167,7 @@
     const m = element.IDS[id];
     if (!m) throw new Error('gngi: not an item ' + id);
     const [game, st] = m;
+    if (element.CARDS && element.CARDS[game]) return element.CARDS[game](st, col, id);
     if (game === 'dart' || game === 'pawn') return wk(id, [['W', col]]);
     if (game === 'putt')
       return wk(id, [

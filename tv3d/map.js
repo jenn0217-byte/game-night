@@ -11,18 +11,18 @@ window.TV3D_MAP = {
   tvsnow: ['swingkit', 'gn3dgames', 'tvsnow'],
   tvclue: ['tvclue'],
   mystery: ['mystery'],
-  tvlife: ['tvlife', 'swingkit', 'gn3dgames'],
-  tvcandy: ['gn3dgames', 'tvcandy'],
+  tvlife: ['shop-looks', 'tvlife', 'swingkit', 'gn3dgames'],
+  tvcandy: ['shop-looks', 'gn3dgames', 'tvcandy'],
   tvsorry: ['shop-looks', 'swingkit', 'tvsorry'],
   tvc4: ['shop-looks', 'tvduo'],
-  tvttt: ['tvduo'],
-  tvuttt: ['tvduo'],
+  tvttt: ['shop-looks', 'tvduo'],
+  tvuttt: ['shop-looks', 'tvduo'],
   tvrps: ['tvduo'],
   tvmanc: ['tvduo'],
-  tvws: ['tvpuz'],
+  tvws: ['shop-looks', 'tvpuz'],
   tvwho: ['tvwho'],
-  tvbingo: ['tvbingo'],
-  tvfish: ['tvfish'],
+  tvbingo: ['shop-looks', 'tvbingo'],
+  tvfish: ['shop-looks', 'tvfish'],
   tvdom: ['tvdom'],
   tvhang: ['tvhang'],
   tvsea: ['tvsea'],
@@ -192,7 +192,7 @@ window.TV3D_CFG = {
 };
 /* Air Hockey + Cup Pong on one phone */ Object.assign(window.TV3D_MAP, {
   tvhockey: ['shop-looks', 'swingkit', 'gn3dgames', 'tvhockey'],
-  tvcup: ['swingkit', 'gn3dgames', 'tvcup'],
+  tvcup: ['shop-looks', 'swingkit', 'gn3dgames', 'tvcup'],
 });
 Object.assign(window.TV3D_TVA, { tvhockey: ['say'], tvcup: [] });
 Object.assign(window.TV3D_CFG, { tvhockey: { wide: 1, pad: 0.5, middle: 1360 }, tvcup: { wide: 1, pad: 0.42 } });

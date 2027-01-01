@@ -1151,6 +1151,8 @@ G.trail = {
     const pawnSvg = p => (pawn[p] != null ? gingerbreadPawn(CANDY_PAWN[pawn[p]][0], '#00000055') : '');
     const pawn3 = p => {
       try {
+        const look = window.gameLook(p, 'board');
+        if (look) return GameItems.pawnImage(look.d, look.col);
         return typeof CH !== 'undefined' && CH.full ? CH.full(p, 'happy') : '';
       } catch (_) {
         return '';

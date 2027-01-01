@@ -1,0 +1,71 @@
+/* looks bought in the shop, on the tables of the two-phone games */
+html.back-mine:not(#z1):not(#z2) :is(.fpond .fback, .ffly.fback, .grstock span, .mmc .mmb) {
+  background: var(--back-mine) center/100% 100% no-repeat !important;
+}
+html.back-theirs:not(#z1):not(#z2) :is(.ofan .fback, .grbk) {
+  background: var(--back-theirs) center/100% 100% no-repeat !important;
+}
+html.back-mine :is(.fpond .fback, .ffly.fback)::after,
+html.back-theirs .ofan .fback::after {
+  content: none;
+}
+#shop-marks {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+html.mark-p1:not(#z1) .wsc .hl.p1:not([data-jw]),
+html.mark-me-p1:not(#z1) .wsc .hl.drag {
+  stroke: url(#mark-p1);
+  stroke-opacity: 1;
+}
+html.mark-p2:not(#z1) .wsc .hl.p2:not([data-jw]),
+html.mark-me-p2:not(#z1) .wsc .hl.drag {
+  stroke: url(#mark-p2);
+  stroke-opacity: 1;
+}
+/* Candy Land and Slides and Ladders: a bought piece in place of the character */
+.lookpawn {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.cdl-c3 .lookpawn {
+  height: 92%;
+}
+.cdl-pw.stuck .lookpawn {
+  animation: cdlwob 1.2s ease-in-out infinite;
+}
+.slpw:has(.lookpawn) {
+  background: none !important;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+.slpw i:has(.lookpawn) {
+  overflow: visible;
+}
+.slpw .lookpawn {
+  position: absolute;
+  left: -10%;
+  bottom: 0;
+  width: 120%;
+  height: 175%;
+}
+.slpw.turn:has(.lookpawn)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 30px;
+  height: 10px;
+  margin-left: -15px;
+  border-radius: 50%;
+  background: #f2559a;
+  opacity: 0.8;
+}

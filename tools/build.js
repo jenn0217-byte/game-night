@@ -36,8 +36,8 @@ async function build({ split = true } = {}) {
 
 /* Games that open in a page of their own (tv3d/) draw bought bags, darts, pawns and mallets with the shop's own drawing code */
 const shopLooks = async () =>
-  '/* Made by tools/build.js from src/js/app/shop-items-in-games.js. Do not edit here. */\n' +
-  (await minifyScript(read('js/app/shop-items-in-games.js'), 'shop-items-in-games.js'));
+  '/* Made by tools/build.js from src/js/app/shop-looks.txt. Do not edit here. */\n' +
+  (await minifyScript(script('app/shop-looks.txt'), 'shop-looks.js'));
 
 module.exports = { build, shopLooks };
 if (require.main === module)

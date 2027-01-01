@@ -62,6 +62,7 @@ const lifeSaved = () => {
 const lifeCarSvg = (p, v, L) => {
   L = L || lifeLookDef(p);
   const n = Math.min(6, 1 + v.married + v.kids),
+    look = window.gameLook(p, 'life'),
     car = L.car,
     cd = lifeShade(car, 0.28),
     CAR_PINK = '#FF7DB8',
@@ -110,7 +111,7 @@ const lifeCarSvg = (p, v, L) => {
     `<rect x="-16.5" y="-9" width="24" height="17.4" rx="3.4" fill="${cd}"/>` +
     `<path d="M9.4-8.4Q14-8 15.4-3.6V3.6Q14 8 9.4 8.4Z" fill="#BFE6FF"/><path d="M10.4-7Q13-6.6 14-3.6" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>` +
     `<circle cx="17.2" cy="-7.2" r="1.5" fill="#FFF3A6"/><circle cx="17.2" cy="7.2" r="1.5" fill="#FFF3A6"/><rect x="-19.6" y="-8.6" width="1.6" height="3" rx=".6" fill="#FF4A4A"/><rect x="-19.6" y="5.6" width="1.6" height="3" rx=".6" fill="#FF4A4A"/>` +
-    `<path d="M-17-10.6h28" stroke="#fff" stroke-width="1" opacity=".35"/>${pegs}</svg>`
+    `<path d="M-17-10.6h28" stroke="#fff" stroke-width="1" opacity=".35"/>${look ? GameItems.lifeCar(look.d, car) : ''}${pegs}</svg>`
   );
 };
 /* the spinner: plastic base, ten wedges with posts on the rim, a fixed hub and a red flapper that ticks over the posts */

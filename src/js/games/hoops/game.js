@@ -557,13 +557,14 @@ function hoopShadowSprite(hard) {
   hoopShadowCache = canvas;
   return canvas;
 }
-function drawHoopBall(ctx, x, y, r, rot, a) {
+function drawHoopBall(ctx, x, y, r, rot, a, seat) {
   if (a <= 0) return;
   ctx.save();
   if (a < 1) ctx.globalAlpha = a;
   ctx.translate(x, y);
   ctx.rotate(rot);
-  ctx.drawImage(basketballSprite(), -r, -r, 2 * r, 2 * r);
+  const look = window.gameLook(seat, 'hoop');
+  ctx.drawImage(look ? GameItems.hoopBall(look.d, look.col) : basketballSprite(), -r, -r, 2 * r, 2 * r);
   ctx.rotate(-rot);
   ctx.drawImage(basketballShade(), -r, -r, 2 * r, 2 * r);
   ctx.restore();
@@ -1539,7 +1540,7 @@ const hoopCanvas = {
     const drawBallShadow = b => {
       const [x, y, s] = hoopPoint(b.X, b.Y, b.D);
       if (!replay) ballTrail(ctx, b, x, y, HOOP_VIEW.R * s);
-      drawHoopBall(ctx, x, y, HOOP_VIEW.R * s, b.rot, b.a);
+      drawHoopBall(ctx, x, y, HOOP_VIEW.R * s, b.rot, b.a, b.who);
     };
     const behindBoard = ball => ball.D > HOOP_VIEW.Db,
       inHoop = b =>
@@ -1556,15 +1557,15 @@ const hoopCanvas = {
       .sort((a, b) => b.D - a.D)
       .forEach(drawBallShadow);
     /* the next ball(s) on the floor */
-    const restBall = (x, a, rot) => {
+    const restBall = (x, a, rot, seat = me) => {
       if (a <= 0) return;
       shadow(x - 50, HOOP_VIEW.R, 0, a);
-      drawHoopBall(ctx, x, HOOP_VIEW.restY - 2 * (1 - a), HOOP_VIEW.R, rot || 0, a);
+      drawHoopBall(ctx, x, HOOP_VIEW.restY - 2 * (1 - a), HOOP_VIEW.R, rot || 0, a, seat);
     };
     if (replay) {
       for (const p of P) {
         const r = replay.rest[p];
-        if (!r.last) restBall(r.x, r.a, p === 'p1' ? 0.3 : 1.9);
+        if (!r.last) restBall(r.x, r.a, p === 'p1' ? 0.3 : 1.9, p);
       }
     } else if (state.ph === 'play') restBall(state.rest.x, state.rest.a, 0.3);
     else if (state.ph === 'idle' || state.ph === 'wait' || state.ph === 'sent') restBall(state.rest.x, 1, 0.3);

@@ -165,6 +165,55 @@ test('bought game looks show in the games played on one phone', async () => {
   });
 });
 
+test('the newer looks show in the games played on one phone', async () => {
+  const look = async (key, slot, id, check) => {
+    const one = await app.game(key);
+    await one.waitForFunction(() => window.tvGame && window.tvGame.st());
+    const shown = await one.evaluate(
+      ([slot, id]) => {
+        window.chars.p1 = { shop: { own: [id], wear: { ['g-' + slot]: id } } };
+        const look = window.ShopLook.seat('p1', slot);
+        return look && look.st;
+      },
+      [slot, id],
+    );
+    const drawn = await one.evaluate(check);
+    assert.deepEqual(one.problems, []);
+    await one.context().close();
+    return [shown, drawn];
+  };
+  assert.deepEqual(
+    await look('tvttt', 'xo', 'gi-xoneon', () =>
+      window.ShopLook.xo('<svg class="a"></svg>', 'p1', 'X').includes('xoa'),
+    ),
+    ['neon', true],
+  );
+  assert.deepEqual(await look('tvbingo', 'stamp', 'gi-stpaw', () => window.ShopLook.stamp('p1').cls), [
+    'paw',
+    ' stmp stmp-paw',
+  ]);
+  assert.deepEqual(
+    await look('tvfish', 'card', 'gi-cdheart', () => {
+      window.ShopLook.backs();
+      return getComputedStyle(document.querySelector('.gqback') || document.body).backgroundImage.startsWith(
+        'url("data:',
+      );
+    }),
+    ['heart', true],
+  );
+  assert.deepEqual(
+    await look('tvws', 'mark', 'gi-mkstar', () => window.ShopLook.marker('p1', 'red').startsWith('url(#')),
+    ['star', true],
+  );
+  // the pawn's picture comes from the shop's folder, one level above the game's
+  assert.deepEqual(
+    await look('tvcandy', 'board', 'gi-bdcat', () =>
+      window.GameItems.tint('gi-cat', '#4FA3FF').then(canvas => canvas.width > 0),
+    ),
+    ['cat', true],
+  );
+});
+
 test('Mini Golf on a phone asks for models that are there', () => {
   // the app lives in a folder of its website, so an address that starts at the top of the site finds nothing
   const code = fs.readFileSync(path.join(FOLDER, 'golf3d/tvgolf.js'), 'utf8');
@@ -178,7 +227,10 @@ test('a shop picture is drawn once and kept for the next visit', async () => {
     const asked = [];
     const real = window.Models3d;
     window.Models3d = async () => ({
-      portrait: async look => (asked.push(Object.values(look.shop.wear)[0]), 'data:image/gif;base64,R0lGODlhAQABAAAAACw='),
+      portrait: async look => (
+        asked.push(Object.values(look.shop.wear)[0]),
+        'data:image/gif;base64,R0lGODlhAQABAAAAACw='
+      ),
       preload: () => new Promise(() => {}),
     });
     const kept = async () => (await (await caches.open('gn-shop')).keys()).length,

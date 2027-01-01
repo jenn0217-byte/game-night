@@ -118,12 +118,14 @@ G.bingo = {
     const head5 = BINGO_LETTERS.split('')
       .map((L, i) => `<b style="background:${BINGO_COLOR[i]}">${L}</b>`)
       .join('');
+    const look = window.gameLook(me, 'stamp'),
+      stamp = GameItems.stamp(look && { st: look.d, col: look.col });
     const sq = card
       .map((n, i) => {
         const isC = n === 0 || called.has(n),
           dab = dd(i) && (i === 12 || called.has(n)),
           hot = isC && !dab && game.status === 'active';
-        return `<button class="bgsq${dab ? ' dab' : ''}${hot ? ' hot' : ''}${winLine.includes(i) ? ' win' : ''}${nearSet.has(i) ? ' near' : ''}${n === 0 ? ' free' : ''}" style="--rot:${(i * 47) % 360}deg${winLine.includes(i) ? `;--k:${winLine.indexOf(i)}` : ''}" ${game.status === 'active' && !dab && n !== 0 ? `data-act="bingo-daub" data-i="${i}"` : 'disabled'} aria-label="${n === 0 ? 'Free space' : bingoLetter(n) + ' ' + n}${dab ? ', marked' : ''}">${dab ? '<i class="dab" aria-hidden="true"></i>' : ''}<span class="bgn">${n === 0 ? 'FREE' : n}</span></button>`;
+        return `<button class="bgsq${dab ? ' dab' : ''}${hot ? ' hot' : ''}${winLine.includes(i) ? ' win' : ''}${nearSet.has(i) ? ' near' : ''}${n === 0 ? ' free' : ''}" style="--rot:${(i * 47) % 360}deg${winLine.includes(i) ? `;--k:${winLine.indexOf(i)}` : ''}" ${game.status === 'active' && !dab && n !== 0 ? `data-act="bingo-daub" data-i="${i}"` : 'disabled'} aria-label="${n === 0 ? 'Free space' : bingoLetter(n) + ' ' + n}${dab ? ', marked' : ''}">${dab ? `<i class="dab${stamp.cls}" style="${stamp.css}" aria-hidden="true"></i>` : ''}<span class="bgn">${n === 0 ? 'FREE' : n}</span></button>`;
       })
       .join('');
     const last = balls
