@@ -152,3 +152,50 @@ test('paint: the last shots land before the result card comes up', async () => {
     await app.close();
   }
 });
+
+test('Word Duel: the last guess turns over before the words, the keys or the card tell who won', async () => {
+  const app = await start();
+  try {
+    const page = await app.open({ viewport: { width: 390, height: 844 } });
+    await page.evaluate(() => window.BotGames.start('wordle', 'easy'));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      for (const act of ['wordle-rand', 'wordle-start'])
+        document.querySelector(`#modal [data-act="${act}"]`)?.click();
+    });
+    await page.waitForFunction(() => window.BotGames.cur());
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const kept = JSON.parse(localStorage['gn2-practice']);
+      Object.assign(
+        Object.values(kept.games).find(g => g.type === 'wordle'),
+        {
+          status: 'active',
+          secret: { p1: 'CRANE', p2: 'PLANT' },
+          guesses: { p1: ['STORM'], p2: ['HOUSE', 'TRAIN', 'BRAIN', 'CHAIN', 'PLAIN', 'GRAIN'] },
+        },
+      );
+      localStorage['gn2-practice'] = JSON.stringify(kept);
+    });
+    await page.reload();
+    await page.waitForSelector('#view .wgw.wd .kb');
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      window.seen = [];
+      setInterval(() => {
+        const row = document.querySelectorAll('.wboard .wrow')[1],
+          turned = row.querySelectorAll('.wt.c').length === 5,
+          told = /won/.test(document.querySelector('#view .wgcap').textContent),
+          card = !!document.querySelector('body > .chres');
+        const now = `${turned ? 'turned' : 'turning'}${told ? ' told' : ''}${card ? ' card' : ''}`;
+        if (window.seen.at(-1) !== now) window.seen.push(now);
+      }, 10);
+    });
+    await page.keyboard.type('PLANT', { delay: 30 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.seen.at(-1).includes('card'), null, { timeout: 20000 });
+    assert.deepEqual(await page.evaluate(() => window.seen), ['turning', 'turned', 'turned told', 'turned told card']);
+  } finally {
+    await app.close();
+  }
+});

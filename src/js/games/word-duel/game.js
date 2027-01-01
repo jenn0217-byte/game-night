@@ -48,6 +48,32 @@ const wordDuelHintDone = () => {
   Saved.set('gn-hint-wordle', '1');
 };
 /* in-scene reaction line: the capsule says what the guess did for a second, then goes back */
+/* A new guess turns its tiles over one after the other. Until the last one lies there nothing else tells the
+   answer: not the words above, not the keys, not the result card. */
+const WORD_TILE_MS = 300, // from one tile to the next
+  WORD_TILE_HALF_MS = 250, // half turned: the tile stands on its edge and takes its color
+  WORD_TURN_MS = 1700, // the whole row
+  WORD_HOP_MS = 900; // a solved row hops afterwards
+let wordDuelBusyUntil = 0;
+holdResultCard('wordle', () => performance.now() < wordDuelBusyUntil);
+/* the best color every letter has had so far */
+function wordDuelKeys(guesses, target) {
+  const keys = {},
+    rank = { c: 3, p: 2, a: 1 };
+  for (const guess of guesses)
+    wordFeedback(guess, target).forEach((color, j) => {
+      if (rank[color] > (rank[keys[guess[j]]] || 0)) keys[guess[j]] = color;
+    });
+  return keys;
+}
+function wordDuelKeyColors(guesses, target) {
+  for (const [letter, color] of Object.entries(wordDuelKeys(guesses, target))) {
+    const key = document.querySelector(`.wgw.wd .key[data-l="${letter}"]`);
+    if (!key) continue;
+    key.classList.remove('c', 'p', 'a');
+    key.classList.add(color);
+  }
+}
 function sayWordDuel(txt, cls) {
   const element = document.querySelector('.wgw.wd .wgmid .wgcap');
   if (!element) return;
@@ -279,14 +305,25 @@ G.wordle = {
       target = game.secret[opp],
       done = game.status === 'done';
     const currentWord = ui.g.cur || '';
-    const flipRow = ui.g.rowsSeen != null && state.gs.length > ui.g.rowsSeen ? state.gs.length - 1 : -1;
-    ui.g.flipRow = flipRow;
+    const newRow = ui.g.rowsSeen != null && state.gs.length > ui.g.rowsSeen ? state.gs.length - 1 : -1;
+    ui.g.flipRow = newRow;
+    if (newRow >= 0) {
+      ui.g.turning = { row: newRow, at: performance.now() };
+      wordDuelBusyUntil = performance.now() + WORD_TURN_MS + (state.solved ? WORD_HOP_MS : 0) + 300;
+    }
+    // drawn again while the row turns (the other player guessed, a letter was typed): it goes on where it was
+    const turning = ui.g.turning,
+      since = turning ? Math.round(performance.now() - turning.at) : Infinity,
+      isTurning = since < WORD_TURN_MS,
+      flipRow = isTurning || (state.solved && since < WORD_TURN_MS + WORD_HOP_MS) ? turning.row : -1,
+      isOver = done && !isTurning;
     const rows = Array.from({ length: 6 }, (_, i) => {
       const gw = state.gs[i];
       if (gw) {
         const fb = wordFeedback(gw, target);
         const win = gw === target && i === flipRow;
-        return `<div class="wrow${win ? ' win' : ''}">${[...gw].map((L, j) => `<div class="wt ${i === flipRow ? 'flip' : fb[j]}" style="--j:${j};--fb:${fb[j]}">${L}</div>`).join('')}</div>`;
+        const color = j => (i === flipRow && since < j * WORD_TILE_MS + WORD_TILE_HALF_MS ? '' : fb[j]);
+        return `<div class="wrow${win ? ' win' : ''}"${i === flipRow ? ` style="--since:${since}ms"` : ''}>${[...gw].map((L, j) => `<div class="wt ${i === flipRow ? 'flip ' : ''}${color(j)}" style="--j:${j};--fb:${fb[j]}">${L}</div>`).join('')}</div>`;
       }
       if (i === state.gs.length && !state.done && !done)
         return `<div class="wrow cur">${Array.from({ length: 5 }, (_, j) => `<div class="wt ${currentWord[j] ? 'typed' : ''} ${ui.g.just && j === currentWord.length - 1 ? 'just' : ''}">${currentWord[j] || ''}</div>`).join('')}</div>`;
@@ -294,16 +331,10 @@ G.wordle = {
     }).join('');
     ui.g.rowsSeen = state.gs.length;
     ui.g.just = false;
-    const keyStates = {},
-      rank = { c: 3, p: 2, a: 1 };
-    state.gs.forEach(gw => {
-      const fb = wordFeedback(gw, target);
-      [...gw].forEach((L, j) => {
-        if (rank[fb[j]] > (rank[keyStates[L]] || 0)) keyStates[L] = fb[j];
-      });
-    });
+    const keyStates = wordDuelKeys(state.gs.slice(0, isTurning ? turning.row : undefined), target);
     let cap;
-    if (done) {
+    if (isTurning) cap = `<span class="wgcap">GUESS ${turning.row + 1} OF 6</span>`;
+    else if (isOver) {
       const winner = game.winner;
       cap = `<span class="wgcap res ${winner === 'tie' ? 'tie' : winner === me ? 'win' : 'lose'}">${winner === 'tie' ? 'It’s a tie!' : winner === me ? 'You won!' : nameHtml(winner) + ' won!'}</span>`;
     } else if (state.done)
@@ -312,7 +343,7 @@ G.wordle = {
     if (!game.solo) cap += `<span class="wdvs">${mini(me)}<b>VS</b>${mini(opp)}</span>`;
     const said = (p, state, w) =>
       `${p === me ? 'You' : nameHtml(p)} ${state.solved ? `guessed <b>${esc(w)}</b> in ${state.score}` : `missed <b>${esc(w)}</b>`}`;
-    const reveal = done
+    const reveal = isOver
       ? `<p class="wdrev">${said(me, state, target)}${game.solo ? '' : ` · ${said(opp, theirStats, game.secret[me])}`}</p>`
       : state.done
         ? `<div class="wdwait">${state.solved ? '' : `<p class="wdrev">It was <b>${esc(target)}</b></p>`}<span class="wdopp"><i>${ava(opp)}</i>${theirStats.done ? (theirStats.solved ? `${nameHtml(opp)} solved yours in ${theirStats.score}` : `${nameHtml(opp)} ran out of guesses`) : `${nameHtml(opp)} is on guess ${theirStats.gs.length + 1} of 6`}<em class="wddots"><b></b><b></b><b></b></em></span></div>`
@@ -322,10 +353,10 @@ G.wordle = {
         ? `<span class="wdhelp">Green: right spot. Yellow: wrong spot.</span>`
         : '';
     const foot =
-      !done && !state.done
+      isTurning || (!done && !state.done)
         ? hint +
           keyboardHtml('wordle-k', L => ({ cls: keyStates[L] || '' }), { enter: 'wordle-enter', del: 'wordle-del' })
-        : done
+        : isOver
           ? reveal +
             doneRow(game)
               .replace('class="row"', 'class="row wgrow"')
@@ -355,24 +386,29 @@ G.wordle = {
         count = fb.filter(x => x === 'c').length;
       ui.g.flipRow = -1;
       wordDuelHintDone();
-      /* tiles flip 300ms each, 60ms apart; the colour lands mid-flip; the reaction line follows the last tile */
-      const tiles = [...document.querySelectorAll('.wboard .wt.flip')];
-      tiles.forEach((tile, j) =>
+      const id = game.id;
+      fb.forEach((color, j) =>
         setTimeout(
           () => {
-            tile.classList.add(tile.style.getPropertyValue('--fb'));
+            const tile = document.querySelectorAll('.wgw.wd .wboard .wt.flip')[j];
+            if (!tile || route.id !== id) return;
+            tile.classList.add(color);
             playEffect('tick', { pitch: 0.7 + j * 0.08, vol: 0.6 });
           },
-          230 + j * 240,
+          WORD_TILE_HALF_MS + j * WORD_TILE_MS,
         ),
       );
       const solved = gw === t,
         last = !solved && gs.length >= 6;
-      if (!solved && !last)
-        setTimeout(
-          () => sayWordDuel(count ? `${count} GREEN` : fb.includes('p') ? 'CLOSE' : 'NOPE', count ? 'hit' : 'meh'),
-          4 * 60 + 300,
-        );
+      // the row lies there: now the keys take their colors, and the words say how it went
+      setTimeout(() => {
+        if (route.id !== id || !document.querySelector('.wgw.wd')) return;
+        const latest = games.find(x => x.id === id);
+        if (latest && wordDuelStatus(latest, me).done) return render();
+        wordDuelKeyColors(gs, t);
+        if (!solved && !last)
+          sayWordDuel(count ? `${count} GREEN` : fb.includes('p') ? 'CLOSE' : 'NOPE', count ? 'hit' : 'meh');
+      }, WORD_TURN_MS + 20);
     }
     const e = wordDuelEnding(game);
     if (e && me) {

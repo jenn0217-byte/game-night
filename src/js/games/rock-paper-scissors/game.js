@@ -26,6 +26,8 @@ function rpsResolve(game) {
   }
   return patch;
 }
+/* the hands shake, show and lie there for a moment before anybody has won */
+holdResultCard('rps', () => Date.now() - (ui.g.rpsAnim || 0) < 1900);
 G.rps = {
   title: 'Rock Paper Scissors',
   blurb: 'Pick in secret, then shoot! First to 3 wins.',
@@ -45,6 +47,8 @@ G.rps = {
     const fresh = hist.length > seen;
     ui.g.rpsSeen = { id: game.id, n: hist.length };
     if (fresh) ui.g.rpsAnim = Date.now();
+    const since = Date.now() - (ui.g.rpsAnim || 0),
+      shaking = since < 900; // both fists shake, then the hands show; drawn again meanwhile it goes on where it was
     const show =
       last && (fresh || Date.now() - (ui.g.rpsAnim || 0) < 3600 || game.status === 'done' || (!mine && !theirs));
     const pickOf = p => (last ? (p === 'p1' ? last.a : last.b) : null);
@@ -57,7 +61,7 @@ G.rps = {
             ? CH.get(p).win || 'cheer'
             : CH.get(p).lose || 'pout';
     const fig = p =>
-      `<div class="rpsfig ${p === me ? 'me' : 'op'}">${CH.full(p, mood(p)).replace('<svg ', `<svg class="chm-${mood(p)}" `)}${show && last ? `<span class="rpshand${fresh ? ' shoot' : ''}">${RPS_PICTURES[pickOf(p)]}</span>` : ''}<b>${p === me ? 'You' : esc(nameOf(p))}</b></div>`;
+      `<div class="rpsfig ${p === me ? 'me' : 'op'}">${CH.full(p, mood(p)).replace('<svg ', `<svg class="chm-${mood(p)}" `)}${show && last ? `<span class="rpshand${shaking ? ' shoot' : ''}"><span class="rpsopen">${RPS_PICTURES[pickOf(p)]}</span>${shaking ? `<i class="rpsfist">${RPS_PICTURES.r}</i>` : ''}</span>` : ''}<b>${p === me ? 'You' : esc(nameOf(p))}</b></div>`;
     let cap;
     if (game.status === 'done')
       cap =
@@ -82,7 +86,7 @@ G.rps = {
         : `<div class="tfoot">${rematchButton(game, '<button class="btn" data-act="rps-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>`;
     const theirState =
       game.status === 'active' ? `<span class="rpsst">${theirs ? '✓ picked' : 'thinking…'}</span>` : '';
-    return `${head('Rock Paper Scissors')}<div class="tsc rpssc">
+    return `${head('Rock Paper Scissors')}<div class="tsc rpssc${shaking ? ' telling' : ''}" style="--since:${shaking ? since : 0}ms">
       <div class="thud">${ticTacToePlayerBadge(me, 'You', '', game.status === 'active' && !mine, pips(me))}<div class="tmid">${cap}<small class="tnote">${res}</small></div>${ticTacToePlayerBadge(opp, nameHtml(opp), '', game.status === 'active' && !theirs, pips(opp) + theirState)}</div>
       <div class="rpsstage">${fig(me)}<span class="rpsvs">VS</span>${fig(opp)}</div>${btns}</div>`;
   },
@@ -112,7 +116,8 @@ G.rps = {
         });
       }
     }
-    if (document.querySelector('.rpshand.shoot')) {
+    if (document.querySelector('.rpshand.shoot') && ui.g.rpsHeard !== ui.g.rpsAnim) {
+      ui.g.rpsHeard = ui.g.rpsAnim;
       playEffect('whoosh', { vol: 0.5 });
       setTimeout(() => {
         playEffect('clack');

@@ -1138,7 +1138,12 @@
   color: #fff !important;
 }
 .wd .wt.flip {
-  animation: wlFlip 0.5s ease-in calc(var(--j) * 300ms) both !important;
+  animation: wlFlip 0.5s ease-in calc(var(--j) * 300ms - var(--since, 0ms)) both !important;
+}
+.wd .wrow.win .wt.flip {
+  animation:
+    wlFlip 0.5s ease-in calc(var(--j) * 300ms - var(--since, 0ms)) backwards,
+    wdhop 0.45s ease-out calc(1700ms + var(--j) * 100ms - var(--since, 0ms)) !important;
 }
 @keyframes wlFlip {
   0% {

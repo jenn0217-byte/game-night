@@ -79,7 +79,37 @@
   transform: scaleX(-1);
 }
 .rpshand.shoot {
-  animation: rpsshoot 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  animation: rpsshoot 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) calc(0ms - var(--since, 0ms)) both;
+}
+/* a fist until the third beat, then the hand; the words and the point come with it */
+.rpshand.shoot > .rpsopen,
+.rpssc.telling :is(.tcap, .tnote) {
+  animation: rpsshow 0.9s linear calc(0ms - var(--since, 0ms)) both;
+}
+.rpsfist {
+  position: absolute;
+  inset: 0;
+  animation: rpsfist 0.9s linear calc(0ms - var(--since, 0ms)) both;
+}
+@keyframes rpsshow {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  46%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes rpsfist {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes rpsshoot {
   0%,
