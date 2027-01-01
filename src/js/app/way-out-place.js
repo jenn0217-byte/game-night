@@ -170,7 +170,7 @@ window.GNXD =
       if (!document.querySelector('.cpstage canvas,#g3d')) return;
       /* Diner Rush keeps a place free below its level card: its own pause button marks it */
       const run = window.arcadeState && arcadeState(),
-        place = run && run.key === 'diner' && document.querySelector('.cpmenu.x-only');
+        place = run && run.key === 'diner' && document.querySelector('.cpmenu');
       if (place) {
         const rect = place.getBoundingClientRect();
         return [{ l: Math.round(rect.left), t: Math.round(rect.top), exact: 1 }];

@@ -336,6 +336,48 @@ const dinerAfter = state => {
   }
 };
 /* first two levels: tell a new player what to tap next */
+/* a finger that takes the guests to their table, over and over */
+const showDrag = (ctx, guests, table, size, t) => {
+  const from = { x: guests.x, y: guests.y - 8 },
+    to = { x: table[0], y: table[1] - 11 * size },
+    time = (t % 2200) / 2200,
+    way = Math.min(1, Math.max(0, (time - 0.12) / 0.6)),
+    eased = way * way * (3 - 2 * way),
+    x = from.x + (to.x - from.x) * eased,
+    y = from.y + (to.y - from.y) * eased - Math.sin(eased * Math.PI) * 6;
+  ctx.save();
+  ctx.strokeStyle = '#FFD21F';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 2]);
+  ctx.lineDashOffset = -t / 90;
+  ctx.beginPath();
+  ctx.roundRect(table[0] - 21 * size, table[1] - 27 * size, 42 * size, 30 * size, 5);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = time < 0.06 ? time / 0.06 : time > 0.88 ? (1 - time) / 0.12 : 1;
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.beginPath();
+  ctx.arc(x, y, way > 0 && way < 1 ? 5 : 6.5, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#2A2035';
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  ctx.moveTo(x - 1.6, y + 7);
+  ctx.lineTo(x - 1.6, y);
+  ctx.arc(x, y, 1.6, Math.PI, 0);
+  ctx.lineTo(x + 1.6, y + 4.2);
+  ctx.lineTo(x + 5, y + 5);
+  ctx.quadraticCurveTo(x + 6.6, y + 5.6, x + 6.2, y + 7.6);
+  ctx.lineTo(x + 5, y + 12);
+  ctx.lineTo(x - 1.6, y + 12);
+  ctx.lineTo(x - 4.6, y + 7.8);
+  ctx.quadraticCurveTo(x - 4.6, y + 5.8, x - 1.6, y + 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+};
 const dinerTutorial = (ctx, state, layout, width, t) => {
   const server = state.fl[state.meI];
   let hint = null,
@@ -373,7 +415,9 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
     spot = [layout.tab[i][0], layout.tab[i][1] - 24];
   } else if (state.L.length && T('free') >= 0) {
     hint = 'Drag the customers to a table';
-    spot = [layout.line[0][0], layout.line[0][1] - 22];
+    const walks = walksOf.get(state),
+      guests = (walks && walks.line.get(state.L[0].id)) || { x: layout.line[0][0], y: layout.line[0][1] };
+    showDrag(ctx, guests, layout.tab[T('free')], state._ts || 1, t);
   }
   if (!hint || server.q.length) return;
   ctx.font = dnF(3.5, 900);

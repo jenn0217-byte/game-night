@@ -75,41 +75,32 @@ const sendAct = (state, a) => {
     netSend(state, true);
   } else doAct(state, a, state.meI);
 };
-D.tapFloor = function (state, p0) {
-  if (state.phase === 'intro') {
-    state.phase = 'play';
-    state.t = 0;
-    playEffect('pop');
-    return;
-  }
-  if (state.phase !== 'play') return;
-  const point = toL(state, p0),
-    layout = this.lay(state),
-    server = state.fl[state.meI],
-    enqueue = o => {
-      sendAct(state, { a: 'q', o });
-      playEffect('tick', { vol: 0.4 });
-    };
+/* what is at this point of the room gets its tap; false when nothing is there */
+const tapAt = (state, layout, point) => {
+  const enqueue = o => {
+    sendAct(state, { a: 'q', o });
+    playEffect('tick', { vol: 0.4 });
+  };
   const group = guestAt(state, layout, point);
   if (group >= 0) {
     state.drag = { i: group, x: point.x, y: point.y, was: state.sel === group, moved: false };
     state.sel = group;
     playEffect('tick');
-    return;
+    return true;
   }
   for (const r of state.run)
     if (near(point, r.x, r.y - 8, 10, 11)) {
       sendAct(state, { a: 'catch', g: r.id });
-      return;
+      return true;
     }
   for (const sp of state.spill)
     if (near(point, sp.x, sp.y, 8, 5)) {
       enqueue({ k: 'mop', i: sp.id });
-      return;
+      return true;
     }
   if (state.cfg.baby && near(point, layout.W * 0.255, 61, 6, 8)) {
     enqueue({ k: 'hc' });
-    return;
+    return true;
   }
   for (let i = 0; i < state.tab.length; i++) {
     const [x, y] = layout.tab[i],
@@ -123,49 +114,85 @@ D.tapFloor = function (state, p0) {
       continue;
     if (state.sel >= 0 && state.L[state.sel] && T.st === 'free' && !dinerFits(state, T)) {
       dinerTooBig(state, T, i, x, y);
-      return;
+      return true;
     }
     if (state.sel >= 0 && state.L[state.sel] && T.st === 'free') {
       sendAct(state, { a: 'seat', g: state.L[state.sel].id, i });
       state.sel = -1;
       state.drag = null;
-      return;
+      return true;
     }
-    if (
-      canTab(T) ||
-      ((T.st === 'kitchen' || T.st === 'kitchen0') &&
-        (server.hand.some(h => h.i === i) ||
-          server.q.some(q => q.k === 'pass' && state.pass[q.j] && state.pass[q.j].i === i))) ||
-      (T.st === 'baby' && (server.hc || server.q.some(q => q.k === 'hc'))) ||
-      (T.c && T.st !== 'baby' && (server.drink || server.q.some(q => q.k === 'drink')))
-    )
-      enqueue({ k: 'tab', i });
-    else enqueue({ k: 'tab', i });
-    return;
+    enqueue({ k: 'tab', i });
+    return true;
   }
   if (near(point, layout.pod[0], layout.pod[1] - 6, 8, 9)) {
     enqueue({ k: 'pod' });
-    return;
+    return true;
   }
   if (near(point, layout.x1 - 6, layout.K - 15, 6, 8)) {
     enqueue({ k: 'drink' });
-    return;
+    return true;
   }
   if (near(point, layout.clip[0], layout.clip[1] - 3, 8, 10)) {
     enqueue({ k: 'clip' });
-    return;
+    return true;
   }
   if (near(point, layout.tub[0], layout.tub[1] - 6, 10, 10)) {
     enqueue({ k: 'tub' });
-    return;
+    return true;
   }
   for (let j = 0; j < 3; j++) {
     const [x, y] = layout.pass[j];
     if (state.pass[j] && near(point, x, y - 3, 7, 9)) {
       enqueue({ k: 'pass', j });
-      return;
+      return true;
     }
   }
+  return false;
+};
+/*
+ * A finger that lands just beside something means it: the middle of the nearest thing with a job to do,
+ * at most a finger's width away. Ready plates stand on a counter with nothing else around, so they reach further.
+ */
+const nearestThing = (state, layout, point) => {
+  const size = state._ts || 1,
+    choosing = state.sel >= 0 && !!state.L[state.sel],
+    things = [
+      [...layout.pod, -6, 8, 9, 5],
+      [layout.x1 - 6, layout.K, -15, 6, 8, 9],
+      [...layout.clip, -3, 8, 10, 7],
+      [...layout.tub, -6, 10, 10, 5],
+      ...layout.pass.filter((place, j) => state.pass[j]).map(place => [...place, -3, 7, 9, 12]),
+      ...layout.tab.flatMap((place, i) => {
+        const table = state.tab[i];
+        if (!table || table.ctr || (table.st === 'free' && !choosing)) return [];
+        return [[...place, -11 * size, 18 * size, 14 * size, choosing ? 3 : 5]];
+      }),
+    ];
+  let best = null,
+    least = Infinity;
+  for (const [x, y, up, wide, high, reach] of things) {
+    const away = Math.hypot(Math.max(0, Math.abs(point.x - x) - wide), Math.max(0, Math.abs(point.y - y - up) - high));
+    if (away < reach && away < least) {
+      least = away;
+      best = { x, y: y + up };
+    }
+  }
+  return best;
+};
+D.tapFloor = function (state, p0) {
+  if (state.phase === 'intro') {
+    state.phase = 'play';
+    state.t = 0;
+    playEffect('pop');
+    return;
+  }
+  if (state.phase !== 'play') return;
+  const layout = this.lay(state),
+    point = toL(state, p0);
+  if (tapAt(state, layout, point)) return;
+  const thing = nearestThing(state, layout, point);
+  if (thing && tapAt(state, layout, thing)) return;
   playEffect('tok', { vol: 0.22, pitch: 0.7 });
   state.sel = -1;
 };

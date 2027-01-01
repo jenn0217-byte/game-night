@@ -294,7 +294,8 @@ const DNP = (() => {
     busy = true;
     try {
       while (queue.length || later.length) {
-        if (!queue.length && (window.arcadePlaying() || !document.querySelector('.dnscr'))) return;
+        if (!queue.length && (window.arcadePlaying() || !document.querySelector('.dnscr, [data-act="diner-solo"]')))
+          return;
         if (otherGame()) {
           await new Promise(r => setTimeout(r, 1500));
           continue;
@@ -382,7 +383,7 @@ const DNP = (() => {
       setTimeout(pump, 0);
     },
     ver: k => ver[k] || 0,
-    /* everybody who can come in tonight, asked for while the list of levels is open */
+    /* everybody who can come in tonight, asked for while the pages of the game are open */
     all() {
       TY.forEach(({ k }) => [k, k + '-2'].forEach(guestSheet));
       setTimeout(
@@ -465,7 +466,8 @@ const guestSheet = kind => {
     sheet = guestSheets[kind] = new Image();
     sheet.decoding = 'async';
     sheet.onerror = () => setTimeout(() => delete guestSheets[kind], 4000);
-    sheet.src = 'gi/diner/guests-' + kind + '.webp?v=2';
+    sheet.src =
+      'gi/diner/' + (Math.min(screen.width, screen.height) <= 500 ? 'phone/' : '') + 'guests-' + kind + '.webp?v=2';
   }
   return sheet;
 };
@@ -498,15 +500,18 @@ const pieceOf = k => {
     const [, kind, colour, pose] = k.split(':'),
       sheet = guestSheet(kind),
       seated = /sit|read|eat/i.test(pose);
-    if (sheet.complete && sheet.naturalWidth)
+    if (sheet.complete && sheet.naturalWidth) {
+      const wide = sheet.naturalWidth / GUEST_COLUMNS.length,
+        high = sheet.naturalHeight / 4;
       return {
         image: sheet,
-        x: GUEST_COLUMNS.indexOf(pose) * 240,
-        y: 'pgyb'.indexOf(colour) * 256,
-        w: seated ? 227.5 : 240,
-        h: 256,
+        x: GUEST_COLUMNS.indexOf(pose) * wide,
+        y: 'pgyb'.indexOf(colour) * high,
+        w: seated ? wide * 0.948 : wide,
+        h: high,
         frame: seated ? 0 : 2.72,
       };
+    }
     const plain = GUEST_SHEETS[kind.replace('-2', '')];
     k = 'dn_' + (seated ? 's' + plain[1] : 't' + plain[0]) + colour;
   }

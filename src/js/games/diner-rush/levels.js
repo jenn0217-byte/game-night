@@ -355,4 +355,3 @@ D.initShift = function (state, seed, dn0) {
   state.goalHit = 0;
   if (coop && !dn0) netStart(state, dinerGame.role);
 };
-const canTab = T => T.st === 'order' || T.st === 'wait' || T.st === 'check' || T.st === 'dirty';

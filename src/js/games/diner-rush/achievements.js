@@ -155,6 +155,10 @@ const starBar = P => {
     h += `<small style="display:block;margin-top:4px;color:#6C6A78;font-weight:700">${nx[1] - tot} more to meet a new guest: ${nx[2].toLowerCase()}</small>`;
   return h + '</div>';
 };
+addStep(dinerMenu, 'homeCard', next => {
+  DNP.all();
+  return next();
+});
 addStep(dinerMenu, 'picker', (next, mode) => {
   DinerBackup.ask();
   DNP.all();

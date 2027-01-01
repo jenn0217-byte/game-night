@@ -3,6 +3,8 @@
 window.dinerRoomOf = level => (level >= 50 ? (level - 50) >> 1 : Math.floor(level / 10));
 window.dinerNumberInRoom = level => (level >= 50 ? 10 + ((level - 50) & 1) : level % 10);
 window.dinerLevelNumber = (r, k) => (k < 10 ? r * 10 + k : 50 + r * 2 + (k - 10));
+/* in the very first level only the next step lights up, not the extras */
+const firstShift = state => !state.net && !!state.cfg && state.cfg.goal != null && state.cfg.lv < 1;
 const dinerTabCount = n => {
   n = n >= 50 ? dinerRoomOf(n) * 10 + 9 : n;
   const r = Math.floor(n / 10),
@@ -703,7 +705,7 @@ const room = (ctx, state, layout, t) => {
     ctx.fillStyle = '#DCCFB2';
     ctx.fillRect(x0 - 1, floorTop - 9.5, x1 - x0 + 2, 1);
   }
-  if (!(state.drinkCd > 0) && !state.flo.drink) {
+  if (!firstShift(state) && !(state.drinkCd > 0) && !state.flo.drink) {
     ctx.fillStyle = 'rgba(255,210,31,' + (0.45 + 0.3 * Math.sin(t / 200)) + ')';
     ctx.beginPath();
     ctx.ellipse(x1 - 6, floorTop - 15, 5.6, 6.4, 0, 0, 7);
@@ -816,7 +818,7 @@ const room = (ctx, state, layout, t) => {
     ctx.fillRect(bx - 3, by - 10.4, 6, 1.4);
   }
   /* podium */
-  if (!(state.podCd > 0) && state.L.length) {
+  if (!firstShift(state) && !(state.podCd > 0) && state.L.length) {
     ctx.fillStyle = 'rgba(255,210,31,' + (0.45 + 0.3 * Math.sin(t / 200)) + ')';
     ctx.beginPath();
     ctx.ellipse(layout.pod[0], layout.pod[1] - 6, 7.5, 8, 0, 0, 7);
