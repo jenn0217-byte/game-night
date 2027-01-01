@@ -5,7 +5,7 @@ const BINGO_PATTERNS = {
   x: { n: 'Big X', d: 'Both diagonals' },
   full: { n: 'Blackout', d: 'Every square on the card' },
 };
-const BINGO_COLOR = ['#FF3B5C', '#FF9F1C', '#2BB673', '#1F8BFF', '#9B5CFF'],
+const BINGO_COLOR = ['#FF3B5C', '#DB7600', '#1C9A5C', '#1F8BFF', '#9B5CFF'],
   BINGO_LETTERS = 'BINGO';
 const bingoLetter = n => BINGO_LETTERS[Math.floor((n - 1) / 15)];
 function bingoCard() {

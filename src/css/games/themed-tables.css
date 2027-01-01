@@ -495,3 +495,41 @@ html.ingame:has(#view > .icebar) {
     translate: 0 calc(0px - env(safe-area-inset-bottom, 0px));
   }
 }
+/* Bingo on narrow phones: the called balls stay round, as many as fit */
+@media (max-width: 400px) and (orientation: portrait) {
+  #view > .bgsc .bgrail > .bgball {
+    flex-shrink: 0;
+  }
+  #view > .bgsc .bgrail > .bgball:nth-child(n + 6) {
+    display: none;
+  }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+  #view > .bgsc .bgrail > .bgball:nth-child(n + 5) {
+    display: none;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  #view > .bgsc .bgrail {
+    margin-top: 0;
+  }
+  #view > .bgsc .bgrail::before {
+    width: 52px;
+    height: 48px;
+  }
+}
+/* Bingo: words that are easy to read, also on the buttons that wait */
+#view > .bgsc .bgempty {
+  color: #fff;
+}
+html.ingame #view#view > .bgsc .bgctl > :is(.bgcall:disabled, .bgshout:not(.ready)) {
+  background: #23408f !important;
+  color: #dbe5ff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+#view > .bgsc .tmid .tnote {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(6, 18, 74, 0.75);
+}
