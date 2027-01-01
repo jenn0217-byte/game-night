@@ -167,6 +167,7 @@ window.IslandGame = {
       attempt(() => {
         const c = CH.get(id);
         cfg.ch = c || {}; // an older or missing character looks as it does in the other games
+        cfg.friend = CH.get(other(id)) || {}; // the other player, who may come to the island with their own phone
       });
       const params = new URLSearchParams();
       params.set('cfg', JSON.stringify(cfg));
@@ -208,6 +209,7 @@ window.IslandGame = {
     }
   },
   close: function () {
+    attempt(() => IslandLine.close());
     const element = document.getElementById('gisl');
     if (element) element.remove();
     attempt(() => render());

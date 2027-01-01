@@ -1319,3 +1319,25 @@ body:has(#pan.pslim .ipanel) .menu {
 .ipanel .itwo .ibtn {
   flex: 1 1 260px;
 }
+/* the other player's name, on two phones: small things on a small screen still have to be read */
+.ihud .ifriend {
+  z-index: 2;
+  margin: -26px 0 0 -110px;
+  width: 220px;
+  pointer-events: none;
+}
+.ihud .ifriend b {
+  font-size: 13px;
+  border-radius: 12px;
+  padding: 2px 10px 3px;
+}
+.ihud .ifriend small {
+  font: 600 11px Fredoka;
+  color: #4a3560;
+}
+.ihud .ifriend svg {
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  vertical-align: -2px;
+}

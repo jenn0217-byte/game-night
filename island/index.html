@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="only light">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lavi Island</title>
-<link rel="stylesheet" href="island.css?v=10">
+<link rel="stylesheet" href="island.css?v=11">
 <style>
 @font-face{font-family:Lilita;src:url(LilitaOne.woff2)}@font-face{font-family:Fredoka;src:url(Fredoka.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -60,7 +60,7 @@ window.models3dRoot = window.models3dRoot || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
 // full addresses: inside the phone app Safari looks for './store.js' beside the app, not beside this page
 const part = file => import(new URL(file, document.baseURI).href);
-const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=9'); const { startIsland } = await part('game.js?v=33'); const { thumbStick } = await part('stick.js?v=1');
+const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=9'); const { startIsland } = await part('game.js?v=36'); const { thumbStick } = await part('stick.js?v=1'); const { together } = await part('together.js?v=1');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };
@@ -68,9 +68,10 @@ const looks = { p1: { hairstyle: 'pLongStraight', hair: 'darkbrown', topcol: 'pu
 const coins = () => R0.coinsLeft(store.st()); // the island's own tokens, one shared purse
 const store = makeStore({ me, room: cfg.room || q.get('room'), key: cfg.key || q.get('key') });
 prog(25); await store.load(); prog(45);
-const pan = document.getElementById('pan'); let open = null;
+const pan = document.getElementById('pan'); let open = null, both = null; // both: the line to the other phone
+const tellStore = op => { const done = store.send(op); if (both) both.changed(); return done };
 const isl = await startIsland({ canvas: document.getElementById('c'), hud: document.getElementById('hud'), mode: 'phone', root: ROOT, st: store.st, ver: store.ver, keep: q.has('shot'),
-  coins, send: op => store.send(op), unpanel: id => { if (id === me && open) { open = null; pan.style.display = 'none'; pan.innerHTML = '' } }, panel: (id, name, data) => showPanel(name, data), buzz: (id, p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (_) { } } });
+  coins, send: op => tellStore(op), unpanel: id => { if (id === me && open) { open = null; pan.style.display = 'none'; pan.innerHTML = '' } }, panel: (id, name, data) => showPanel(name, data), buzz: (id, p) => { try { id === me && navigator.vibrate && navigator.vibrate(p) } catch (_) { } } });
 prog(85);
 await isl.addPlayer(me, { name: names[me] || 'You', ch: cfg.ch || { c3: looks[me] || looks.p1 }, col: me === 'p2' ? '#e7478f' : '#8e63d2' });
 if (q.has('t')) { const h = +q.get('t'); const d = new Date(); isl.setClock((h - d.getHours() - d.getMinutes() / 60) * 3600e3) }
@@ -80,7 +81,7 @@ store.on(() => { if (open) showPanel(open.name, open.data, true) });
 setInterval(() => store.poll(), 15000);
 function showPanel(name, data, re) {
   open = { name, data }; pan.style.display = 'block'; pan.classList.toggle('pslim', name === 'moving');
-  panel(pan, name, data || {}, { st: store.st, coins: () => coins(me), me, names, root: ROOT, op: op => store.send(op), toast: t => isl.say(t, 2000), close: closePanel,
+  panel(pan, name, data || {}, { st: store.st, coins: () => coins(me), me, names, root: ROOT, op: op => tellStore(op), toast: t => isl.say(t, 2000), close: closePanel,
     act: (k, a) => { if (k === 'pl') isl.plAct(me, a.a); if (k === 'lavi') isl.laviAct(me, a.a); if (k === 'plant') isl.plant(me, a.f, a.col); if (k === 'claim') isl.claim(me, a.i); if (k === 'deco') { isl.decoPick(me, a.u); const b0 = isl.players.get(me) && isl.players.get(me).busy; if (b0 && b0.k === 'deco') showPanel('moving', { u: a.u }); else closePanel() } if (k === 'recol') isl.decoColor(me, a.u, a.col); if (k === 'pickmode') isl.pickMode(me); if (k === 'build') isl.buildAdd(me, a.p); if (k === 'store') { isl.decoStore(me); closePanel() } if (k !== 'deco' && k !== 'store' && k !== 'claim' && k !== 'recol') closePanel() } });
 }
 new MutationObserver(() => parent.postMessage({ isl: 'panel' }, '*')).observe(pan, { childList: true });
@@ -97,6 +98,12 @@ document.getElementById('ba').addEventListener('pointerdown', e => { e.preventDe
 document.getElementById('bb').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'b') });
 document.getElementById('btl').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'l') }); document.getElementById('btr').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'r') }); addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'q') isl.press(me, 'l'); if (k === 'e') isl.press(me, 'r') });
 (function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = (pl && (pl.hint || (pl.near && pl.near.txt)) || '').split(/(?: · )?<i>B/)[0]; const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } const wb = isl.wordB(me), bbl = document.getElementById('bbl'); if (bbl.textContent !== wb) bbl.textContent = wb; } /* whole words, two lines */)();
+/* the other player, when they are on the island with their own phone */
+try {
+  const line = INAPP && parent.IslandLine, id = me === 'p1' ? 'p2' : 'p1';
+  const wire = line && { open: hear => line.open(hear) || { tell() { }, bye() { } } };
+  if (wire) both = together({ isl, me, line: wire, news: () => store.poll(), friend: () => ({ id, name: names[id] || 'Friend', col: id === 'p2' ? '#c7467e' : '#7a4fc0', ch: cfg.friend && Object.keys(cfg.friend).length ? cfg.friend : { c3: looks[id] || looks.p2 } }) });
+} catch (error) { console.error('island together', error) }
 window.islandState = { isl, store, showPanel, closePanel };
 window.DONE = 1;
 </script></body></html>

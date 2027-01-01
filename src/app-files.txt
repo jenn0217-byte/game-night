@@ -283,6 +283,7 @@ games/hangman/moments
 games/mancala/board
 bots/play-vs-bot
 app/game-frames
+app/island-together
 app/bigger-games
 bots/screens
 bots/boards
