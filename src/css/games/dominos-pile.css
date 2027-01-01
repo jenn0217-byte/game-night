@@ -75,3 +75,14 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* short phones held upright: two lines, left of the middle of the table */
+#nrpile.slim {
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  font-size: 12px;
+  transition: top 0.25s;
+}
+#nrpile.slim i {
+  display: none;
+}

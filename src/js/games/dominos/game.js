@@ -166,7 +166,7 @@ function autoTrainZoom(game) {
     k = Math.min(rect.width / viewBox[2], rect.height / viewBox[3]),
     pad = 22,
     // on tall phones the sign with the pick-up pile covers the table's lowest strip
-    sign = rect.height > 330 && rect.width < 700 ? 40 : 0,
+    sign = rect.width <= rect.height * 1.05 && rect.width < 700 ? 40 : 0,
     bw = (x1 - x0) * k + pad * 2,
     bh = (y1 - y0) * k + pad * 2;
   const s = Math.max(1, Math.min(2.2, rect.width / bw, (rect.height - sign) / bh));
@@ -447,7 +447,7 @@ let MT_FOLD = 0;
 function setTrainView(game) {
   const shape = ui.g.mtAR || 0.9;
   MT_FOLD = 0;
-  if (shape > 1.6) return mtLowTable(game, shape);
+  if (shape > 1.05) return mtLowTable(game, shape);
   mtTableSize(Math.round(Math.max(340, 440 * shape)), 440);
 }
 function mtTableSize(width, height) {
@@ -836,7 +836,7 @@ G.mtrain = {
       const box = tb.getBoundingClientRect();
       if (box.height > 40) {
         const ar = box.width / box.height,
-          resized = Math.abs(box.height - (ui.g.mtTall || 0)) > 8 && ar > 1.6;
+          resized = Math.abs(box.height - (ui.g.mtTall || 0)) > 8 && ar > 1.05;
         if (!ui.g.mtAR || Math.abs(ar - ui.g.mtAR) > 0.04 || resized) {
           ui.g.mtAR = ar;
           ui.g.mtTall = box.height;
