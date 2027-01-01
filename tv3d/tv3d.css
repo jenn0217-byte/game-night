@@ -60,7 +60,8 @@ html.land #gm {
   height: auto;
   top: 0;
   left: auto;
-  width: min(38vw, 320px);
+  width: var(--side-pad, min(38vw, 320px));
+  padding-right: max(16px, var(--camera-side, 0px));
   background: none;
 }
 body[data-ph='setup'] #gm {
@@ -178,7 +179,7 @@ html.big #gm {
   white-space: nowrap;
 }
 html.land #tvwrap {
-  right: min(38vw, 320px);
+  right: var(--side-pad, min(38vw, 320px));
   bottom: 0;
   background: #2a2d3a;
 }
@@ -5134,8 +5135,8 @@ body > .toast {
 }
 html.land #gm .gwph .gwdock {
   left: auto;
-  right: 0;
-  width: min(38vw, 320px);
+  right: var(--camera-side, 0px);
+  width: calc(var(--side-pad, min(38vw, 320px)) - var(--camera-side, 0px));
 }
 html.land #gm .gwph .gwdock .btn {
   padding-inline: 6px;
@@ -5619,6 +5620,38 @@ html.tv3d:root #tvstage :is(.hdsetup, .snset, .snrend, .hdtally, .hdboard) :is(p
     max-width: calc(100% - 54px) !important;
     background-size: contain !important;
     background-position: left center !important;
+  }
+}
+/* the same three rows with signs beside the picture, smaller. Darts and Snowball Fight have more to choose from and keep the sentences */
+@media (orientation: landscape) and (min-height: 350px) {
+  body[data-ph='setup'] #gm:not(:has(.long)) > .hs.said {
+    display: none;
+  }
+  body[data-ph='setup'] #gm > .howrows:not(.long) {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .howrows li {
+    min-height: 42px;
+    gap: 9px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 13px;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+  .howrows i {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .howrows svg {
+    width: 21px;
+    height: 21px;
   }
 }
 html.tv3d:root #tvstage .hdsetup h1 {

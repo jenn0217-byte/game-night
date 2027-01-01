@@ -1167,7 +1167,7 @@
     const said = [...phoneFrame.querySelectorAll(':scope > p.hs')].filter(p => p.textContent.trim().endsWith('.'));
     if (!said.length) return;
     const rows = document.createElement('ul');
-    rows.className = 'howrows';
+    rows.className = ['tvdarts', 'tvsnow'].includes(KEY) ? 'howrows long' : 'howrows';
     rows.innerHTML = HOW.map(
       ([sign, text]) => `<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[sign]}</svg></i><span>${text}</span></li>`,
     ).join('');
@@ -1802,6 +1802,8 @@
     push();
   };
   addEventListener('resize', fit);
+  /* a phone that was just turned tells a moment later where its camera is */
+  addEventListener('resize', () => setTimeout(fit, 800));
   fit();
   window.FirstPicture.whenPicked(Q, ({ level }) => {
     if (level) saved.settings.level = LV = level;
@@ -1812,6 +1814,28 @@
     } else start();
     window.FirstPicture.shown();
   });
+  /* a phone held sideways loses this much at the left and right to its camera. The page around the game knows it for sure */
+  function cameraSide() {
+    const size = innerWidth + 'x' + innerHeight,
+      now = performance.now();
+    if (cameraSide.size === size && now - cameraSide.at < 700) return cameraSide.px;
+    let page = document;
+    try {
+      if (parent.innerWidth === innerWidth) page = parent.document;
+    } catch (error) {
+      report(error);
+    }
+    const probe = page.createElement('div');
+    probe.style.cssText =
+      'position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+    page.body.append(probe);
+    const style = getComputedStyle(probe);
+    cameraSide.px = Math.round(Math.max(parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0) * 0.85);
+    cameraSide.size = size;
+    cameraSide.at = now;
+    probe.remove();
+    return cameraSide.px;
+  }
   function fit() {
     // the TV picture is laid out for 1920 wide: scale it to the phone
     const asked = (window.TV3D_CFG || {})[KEY] || {},
@@ -1856,29 +1880,35 @@
       top = Math.round((h - 1080 * sc) / 2);
       left = Math.round((w - W * sc) / 2);
     } else if (land) {
-      const pw = Math.min(Math.round(w * 0.38), 320);
+      /* buttons and picture both keep clear of the phone's camera */
+      const edge = cameraSide(),
+        pw = Math.min(Math.round((w - 2 * edge) * 0.38), 320),
+        room = w - pw - 2 * edge;
+      R.style.setProperty('--camera-side', edge + 'px');
+      R.style.setProperty('--side-pad', pw + edge + 'px');
       /* a 3D game draws itself for any shape: it gets the whole height, with no empty bars */
-      sc = C.tall ? h / 1080 : Math.min((w - pw) / 1920, h / 1080);
-      W = C.tall ? Math.round((w - pw) / sc) : 1920;
+      sc = C.tall ? h / 1080 : Math.min(room / 1920, h / 1080);
+      W = C.tall ? Math.round(room / sc) : 1920;
       H = 1080;
       /* the board alone, as high as the phone: the list beside it says what the pad says */
       if (boardOnly) {
-        sc = Math.min((w - pw) / boardOnly[2], h / 1080);
-        left = Math.round((w - pw - boardOnly[2] * sc) / 2);
+        sc = Math.min(room / boardOnly[2], h / 1080);
+        left = Math.round((room - boardOnly[2] * sc) / 2);
       }
       top = Math.round((h - 1080 * sc) / 2);
       /* Cup Pong: the table without the empty floor beside it, as tall as the phone */
       if (KEY === 'tvcup') {
-        sc = Math.max(h / 1080, (w - pw) / 1360);
-        left = Math.round((w - pw) / 2 - 680 * sc);
+        sc = Math.max(h / 1080, room / 1360);
+        left = Math.round(room / 2 - 680 * sc);
         top = Math.round((h - 1080 * sc) / 2);
       }
       /* Air Hockey, QB Toss: the middle of the picture as high as the phone, C.middle wide at least */
       if (C.middle && !['setup', 'over'].includes(document.body.dataset.ph)) {
-        sc = Math.min(h / 1080, (w - pw) / C.middle);
-        left = Math.round((w - pw) / 2 - 960 * sc);
+        sc = Math.min(h / 1080, room / C.middle);
+        left = Math.round(room / 2 - 960 * sc);
         top = Math.round((h - 1080 * sc) / 2);
       }
+      left += edge;
     } else if (SLIM) {
       sc = w / 1920;
       W = 1920;
