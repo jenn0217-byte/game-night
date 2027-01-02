@@ -59,6 +59,7 @@ const KartRaces = (() => {
       sheet.className = 'bottom-sheet';
       document.body.appendChild(sheet);
     }
+    KartTrackKit.paintings();
     const title = picked ? 'Pick the track' : 'Tracks and cups',
       note = picked ? 'You both race on it.' : KINDS[kind][1],
       tiles = picked ? trackTiles('live') : kind === 'cup' ? cupTiles() : trackTiles('race');

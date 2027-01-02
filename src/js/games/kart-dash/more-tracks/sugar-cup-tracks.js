@@ -219,10 +219,15 @@
       const modes = window.KartModes && KartModes.MODES;
       if (modes && !modes.find(mode => mode.id === CUP.id)) modes.push(CUP);
     });
+    link.paintings();
+  };
+  /* their far views are painted here, the first time somebody asks (also on the page with all tracks) */
+  link.paintings = () => {
     attempt(() => {
       const P = window.KartPictureKit && (KartPictureKit.panos = KartPictureKit.panos || {});
       if (P)
         for (const t of NEW) {
+          if (Object.hasOwn(P, t.id)) continue;
           let u = null;
           Object.defineProperty(P, t.id, {
             configurable: true,
