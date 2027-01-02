@@ -2,9 +2,14 @@
 (function () {
   /* [the sheet's game keys, its title, what you can choose there, the words above the choices] */
   const GAMES = [
+    [['cornhole'], /Cornhole/, 'corn', 'Bags'],
+    [['tvdarts'], /Darts/, 'dart', 'Flights'],
+    [['race'], /Sorry/, 'pawn', 'Pawns'],
+    [['hockey'], /Air Hockey/, 'mallet', 'Mallet'],
     [['bowl'], /Bowling/, 'bowl', 'Bowling ball'],
     [['c4'], /Connect 4/, 'c4', 'Discs'],
     [['golf'], /Mini Golf/, 'golf', 'Golf ball'],
+    [['golf'], /Mini Golf/, 'putt', 'Putter'],
     [['kart'], /Kart Dash/, 'kart', 'Ride'],
     [['life'], /Game of Life|^Life/, 'life', 'Car'],
     [['ws'], /Word Search/, 'mark', 'Marker'],
@@ -48,22 +53,22 @@
         });
     }
   }
-  function inject() {
+  /* most games open #modal .sheet; the ones that ask phone or TV first (Darts) have a page of their own */
+  const inject = () => document.querySelectorAll('#modal .sheet, .bothsh .bsin[data-gk]').forEach(addGear);
+  function addGear(element) {
     try {
-      const element = document.querySelector('#modal .sheet');
-      if (!element || element.querySelector('.gearbox')) return;
+      if (element.querySelector('.gearbox')) return;
       const k = element.dataset.gk || '';
       const play = element.querySelector('[data-act="vb-go"][data-k],[data-act="vb-human"][data-k]'),
         key = k || (play ? play.dataset.k : ''),
-        title = (element.querySelector('h2') || {}).textContent || '',
-        found = GAMES.find(([keys, name]) => (key ? keys.includes(key) : name.test(title)));
-      if (!found) return;
-      const h = row(found[2], found[3]);
+        title = (element.querySelector('h2, .bsin > h3') || {}).textContent || '',
+        found = GAMES.filter(([keys, name]) => (key ? keys.includes(key) : name.test(title)));
+      const h = found.map(([, , gear, words]) => row(gear, words)).join('');
       if (!h) return;
       const box = document.createElement('div');
       box.className = 'gearbox';
       box.innerHTML = `<p class="gearh">Your gear</p>${h}<p class="gearn">Bought in the Shop. Colors are in the shop.</p>`;
-      const heading = element.querySelector('h2');
+      const heading = element.querySelector('h2, .bsin > h3');
       if (heading && heading.nextElementSibling && heading.nextElementSibling.matches('p'))
         heading.nextElementSibling.after(box);
       else if (heading) heading.after(box);

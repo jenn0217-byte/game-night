@@ -416,7 +416,7 @@ window.closeKeyboard = () => {
     const T = esc((G[k] || {}).title || k),
       element = document.createElement('div');
     element.className = 'bothsh un34';
-    element.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${T}</h3>
+    element.innerHTML = `<div class="bsin" role="dialog" aria-modal="true" data-gk="${k}"><h3>${T}</h3>
    <button class="g3dbig" data-where="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer, with your own character. Wins and losses earn coins.</small></span><i>›</i></button>
    <div class="tile-lv"><span>Computer</span>${[
      ['easy', 'Easy'],

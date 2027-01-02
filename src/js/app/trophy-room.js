@@ -250,6 +250,7 @@
   };
   const PACK_WORDS = {
       adv: 'QUEST',
+      cosmic: 'SPACE',
       marvel: 'HERO',
       nature: 'WILD',
       usf: 'PARK',
@@ -284,7 +285,7 @@
       return `<span class="p" data-tp="${currentGoal.id}"${ready ? ' data-dn="1"' : ''}>${ready ? `<img src="${ready}" alt="">` : '<i class="gnw-wsp"></i>'}</span>`;
     }
     if (currentGoal.kind === 'game')
-      return `<span class="p"><img src="items3d/moves/${currentGoal.look.d}.gif" alt="" loading="lazy"></span>`;
+      return `<span class="p"><img src="items3d/moves/${currentGoal.look.d}.webp" alt="" loading="lazy"></span>`;
     return `<span class="p">${flat(currentGoal)}</span>`;
   }
   function flat(i) {
@@ -565,7 +566,7 @@
       html = `<p class="trs-need">${withCommas(i.price - lf)} more coins<span class="trs-pb"><i style="width:${(lf / i.price) * 100}%"></i></span></p><div class="trs-act"><button class="trs-b wh" data-tg>${(goal() || {}).id === i.id ? 'Saving for it' : 'Save for it'}</button></div>`;
     else
       html = `<div class="trs-act"><button class="trs-b${state.ask === i.id ? ' sure' : ''}" data-tb>${state.ask === i.id ? 'Tap to buy' : 'Buy ' + wallet().COINSVG + i.price}</button></div>`;
-    return `<h3>${esc(i.name)}</h3><p>${esc(i.kind === 'bonus' ? i.look.txt.replace(/^5 new Word Search themes: /, '5 themes: ') : what(i))}</p><span class="sp"></span>${html}`;
+    return `<h3>${esc(i.name.replace(/ Word Pack$/, ''))}</h3><p>${esc(i.kind === 'bonus' ? i.look.txt.replace(/^5 new Word Search themes: /, '5 themes: ') : what(i))}</p><span class="sp"></span>${html}`;
   }
   function swatches() {
     const element = $(state.root, '.trs-sw'),
@@ -884,6 +885,8 @@
     sfx('tap');
     paint();
     stage();
+    const i = shopNow().BY[state.sel];
+    if (i && i.kind === 'cel') attempt(() => wallet().rain(i.id));
   }
   function wear() {
     const i = shopNow().BY[state.sel],
@@ -928,7 +931,7 @@
     element.className = 'trs-gift';
     element.setAttribute('role', 'alertdialog');
     element.setAttribute('aria-label', i.name + ' is yours');
-    element.innerHTML = `${iconHtml('i-gift', 'bx')}<span class="pz${i.kind === 'wear' ? ' w' : ''}">${i.kind === 'wear' || (i.kind === 'game' && i.look.g !== 'win') ? '<i class="gnw-wsp"></i>' : i.kind === 'game' ? `<img src="items3d/moves/${i.look.d}.gif" alt="" style="border-radius:28px">` : flat(i)}</span><span class="tx"><b>${esc(i.name)}</b><span>${i.kind === 'bonus' ? 'It’s yours! Find it in Word Search.' : i.kind === 'wear' ? 'It’s yours, and you’re wearing it.' : 'It’s yours, and it’s on.'}</span></span><button class="trs-b" data-tz>${i.kind === 'wear' ? 'Show me' : 'Nice'}</button>`;
+    element.innerHTML = `${iconHtml('i-gift', 'bx')}<span class="pz${i.kind === 'wear' ? ' w' : ''}">${i.kind === 'wear' || (i.kind === 'game' && i.look.g !== 'win') ? '<i class="gnw-wsp"></i>' : i.kind === 'game' ? `<img src="items3d/moves/${i.look.d}.webp" alt="" style="border-radius:28px">` : flat(i)}</span><span class="tx"><b>${esc(i.name)}</b><span>${i.kind === 'bonus' ? 'It’s yours! Find it in Word Search.' : i.kind === 'wear' ? 'It’s yours, and you’re wearing it.' : 'It’s yours, and it’s on.'}</span></span><button class="trs-b" data-tz>${i.kind === 'wear' ? 'Show me' : 'Nice'}</button>`;
     state.root.appendChild(element);
     if (i.kind === 'wear' || (i.kind === 'game' && i.look.g !== 'win'))
       pic(i, 300)

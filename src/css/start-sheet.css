@@ -246,9 +246,15 @@ html.dark .trs {
 }
 /* a word pack names its five themes */
 .trs-stage:has(.trs-pack) {
-  min-height: 168px;
+  min-height: 184px;
   height: auto;
   grid-template-rows: auto;
+  & .trs-inf h3 {
+    font-size: 18px;
+  }
+  & .trs-inf p {
+    font-size: 13px;
+  }
 }
 .trs-stage::before {
   content: '';
@@ -711,16 +717,16 @@ html.dark .trs-c .q.yes {
   color: #fff;
 }
 .trs-view .trs-pack {
-  width: 150px;
-  gap: 4px;
+  width: 128px;
+  gap: 3px;
   background: #fff;
-  border-radius: 16px;
-  padding: 10px;
+  border-radius: 14px;
+  padding: 8px;
 }
 .trs-view .trs-pack i {
-  font-size: 21px;
-  line-height: 27px;
-  border-radius: 7px;
+  font-size: 18px;
+  line-height: 23px;
+  border-radius: 6px;
 }
 .trs-ti {
   font-size: 12px;
@@ -731,11 +737,13 @@ html.dark .trs-c .q.yes {
   border-radius: 12px;
   padding: 5px 8px;
   max-width: 82px;
+  text-align: center;
 }
 .trs-view .trs-ti {
-  font-size: 18px;
-  max-width: 150px;
-  padding: 8px 14px;
+  font-size: 16px;
+  max-width: none;
+  white-space: nowrap;
+  padding: 8px 12px;
   border-radius: 18px;
 }
 .trs-view .trs-fz {

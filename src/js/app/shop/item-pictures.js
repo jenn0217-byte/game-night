@@ -336,7 +336,7 @@ function prev(game) {
   if (game.kind === 'game') {
     try {
       if (game.look.g === 'win')
-        return `<span class="gnw-gp gnw-mv"><img src="items3d/moves/${game.look.d}.gif" alt="${escapeAttribute(game.name)}" loading="lazy" style="width:84px;height:84px;border-radius:14px"></span>`;
+        return `<span class="gnw-gp gnw-mv"><img src="items3d/moves/${game.look.d}.webp" alt="${escapeAttribute(game.name)}" loading="lazy" style="width:84px;height:84px;border-radius:14px"></span>`;
       if (window.GameItems && GameItems.IDS[game.id]) return '<span class="gnw-gp"></span>';
       if (game.look.g === 'bowl') {
         const u = bowlBallSprite((PLAYER_COLORS[meId()] || '#FF4F8B') + '|' + game.look.d).toDataURL();
