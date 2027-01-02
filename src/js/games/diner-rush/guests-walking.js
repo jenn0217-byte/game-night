@@ -1,11 +1,13 @@
 /*
- * Diner Rush: guests come in through the door, move up the line and walk out again.
- * Only the picture: the shift never waits for anybody's feet, and both phones of a game together work it out themselves.
+ * Diner Rush: guests come in through the door, move up the line, walk round the tables to their chairs and out again.
+ * Only the picture: both phones of a game together work it out themselves.
  */
-const LINE_SPEED = 64, // how far a group in the line walks in a second
-  LEAVE_SPEED = 56,
+const LINE_SPEED = 64, // how far somebody walks in a second
+  LONGEST_WALK = 1.9, // seconds to the last table, so nobody waits long for their feet
+  SITTING_DOWN = 0.26,
+  LINE_SIZE = 0.88,
   walksOf = new WeakMap();
-const doorOf = layout => ({ x: layout.W * (layout.BG ? 0.165 : 0.135), y: layout.K - 1 });
+const doorOf = layout => ({ x: doorPlace(layout), y: wallLine(layout) + 2 });
 /* moves something towards a place, and says how far it still has to go */
 const stepTo = (thing, x, y, far) => {
   const dx = x - thing.x,
@@ -16,43 +18,83 @@ const stepTo = (thing, x, y, far) => {
   thing.y += dy * part;
   return distance * (1 - part);
 };
-/* from: where each of them stands at first, measured from the middle of the group */
-const startLeaving = (walks, layout, guest, x, y, cross, from) => {
+const lengthOf = points =>
+  points.slice(1).reduce((sum, [x, y], k) => sum + Math.hypot(x - points[k][0], y - points[k][1]), 0);
+/* where somebody is after `far` along these points, and which way they go */
+const alongPath = (points, far) => {
+  for (let k = 1; k < points.length; k++) {
+    const [x0, y0] = points[k - 1],
+      dx = points[k][0] - x0,
+      dy = points[k][1] - y0,
+      leg = Math.hypot(dx, dy);
+    if (far <= leg) return { x: x0 + (dx * far) / (leg || 1), y: y0 + (dy * far) / (leg || 1), dx, dy };
+    far -= leg;
+  }
+  const [x, y] = points[points.length - 1];
+  return { x, y, dx: 0, dy: 0, done: true };
+};
+/* the picture of somebody who walks: from the side, towards us or away from us */
+const STRIDE = 13; // two steps
+const walkPose = (dx, dy, way) => {
+  const step = (((way / STRIDE) % 1) + 1) % 1;
+  if (Math.abs(dx) > Math.abs(dy) * 0.8) return ['walk' + Math.floor(step * 6), dx < 0];
+  return [(dy < 0 ? 'back' : 'front') + Math.floor(step * 4), false];
+};
+const aisleBelow = (layout, T, y) => (T.ctr ? y + 4 : y > 80 ? 99.5 : layout.A2);
+/* from the aisle in front of a table round its end to one chair; the chairs at the back are reached from behind */
+const wayToChair = (state, layout, i, k) => {
+  const T = state.tab[i],
+    [x, y] = layout.tab[i],
+    size = T.ctr ? dinerChairSize(state, layout.W) : dinerTableSize(state, layout.W),
+    seat = seatSpot(T, k),
+    seatX = x + seat.x * size,
+    seatY = y + seat.y * size,
+    first = T.ctr && state.tab[i - 1] && !state.tab[i - 1].ctr,
+    outside = T.ctr ? x + (first ? -9 : 9) * size : x + seat.side * (seatsOf(T) < 3 ? 13 : 16.5) * size,
+    aisle = aisleBelow(layout, T, y);
+  return seat.name === 'side'
+    ? [
+        [outside, aisle],
+        [outside, seatY + 0.6],
+        [seatX, seatY],
+      ]
+    : [
+        [outside, aisle],
+        [outside, seatY - 3.5 * size],
+        [seatX, seatY - 3.5 * size],
+      ];
+};
+/* the ways of a whole group from the line to their chairs, and how many seconds the longest takes */
+const waysToTable = (state, layout, i, guest, from, dropped) => {
+  const ways = [...Array(guest.n).keys()].map(k => {
+      const start = [from.x + (k - (guest.n - 1) / 2) * 4.2, from.y - (k % 2) * 1.1],
+        chair = wayToChair(state, layout, i, k);
+      if (dropped) return [start, chair[chair.length - 1]];
+      const aisle = chair[0][1],
+        out = doorPlace(layout) + 15;
+      return from.x < out ? [start, [out + k * 2, aisle], ...chair] : [start, ...chair];
+    }),
+    longest = Math.max(...ways.map(lengthOf)),
+    speed = dropped ? Math.max(90, longest / 0.3) : Math.max(LINE_SPEED, longest / LONGEST_WALK);
+  return { ways, speed, lasts: longest / speed + SITTING_DOWN };
+};
+/* how long a group from place `place` of the line walks to this table, in seconds */
+const walkingTime = (state, layout, i, guest, place) => {
+  const [x, y] = layout.line[Math.min(place, 5)];
+  return waysToTable(state, layout, i, guest, { x, y }, false).lasts;
+};
+const startLeaving = (walks, layout, guest, ways, cross) => {
   const door = doorOf(layout),
-    path = [];
-  if (x > layout.W * 0.25) {
-    const aisle = y > 80 ? 99 : layout.A2;
-    path.push([x, aisle], [door.x + 13, aisle]);
-  }
-  path.push([door.x, door.y]);
-  walks.leaving.push({ guest, x, y, cross, path, from, way: 0, alpha: 1 });
+    now = performance.now();
+  ways.forEach((way, k) => {
+    const last = way[way.length - 1],
+      path = [...way];
+    if (last[0] > layout.W * 0.25) path.push([door.x + 13 + k * 1.5, last[1]]);
+    path.push([door.x + (k - (guest.n - 1) / 2) * 2, door.y]);
+    walks.leaving.push({ guest, k, path, long: lengthOf(path), at: now, wait: walks.sat ? k * 0.09 : 0, cross });
+  });
 };
-/* the way of a group to its table: along the aisle in front of it, or straight there from where a finger let go */
-const SIT_DOWN = 20; // the last steps, from in front of the table to the chairs
-const wayToTable = (state, layout, i, from, dropped) => {
-  const [x, y] = layout.tab[i],
-    points = [[from.x, from.y]];
-  if (!dropped) {
-    const aisle = state.tab[i].ctr ? y + 3 : y > 80 ? 99 : layout.A2,
-      first = Math.min(...layout.tab.map(at => at[0])) - 20;
-    if (!state.tab[i].ctr && from.x < first) points.push([first, aisle]);
-    points.push([x, aisle]);
-  }
-  const length = points
-      .slice(1)
-      .reduce((sum, at, k) => sum + Math.hypot(at[0] - points[k][0], at[1] - points[k][1]), 0),
-    last = points[points.length - 1],
-    sit = Math.max(SIT_DOWN, Math.hypot(last[0] - x, last[1] - y));
-  return { points, length, sit, lasts: Math.max(260, Math.min(1100, (length + sit) * 7.5)) };
-};
-/* somebody in the line: walking up, waiting, or arms folded because it takes too long */
-const linePose = (walk, guest, k) =>
-  guestPicture(
-    guest,
-    k,
-    walk.moving ? 'walk' + (Math.floor(walk.way / 2.8 + k * 2) % GUEST_STEPS) : guest.p < 2 ? 'cross' : 'stand',
-  );
-/* where every guest stands in this frame: compares the line and the tables with the frame before */
+/* where every guest is in this frame: compares the line and the tables with the frame before */
 const guestWalks = (state, layout) => {
   const now = performance.now(),
     door = doorOf(layout);
@@ -65,24 +107,32 @@ const guestWalks = (state, layout) => {
   walks.line.forEach((walk, id) => {
     if (inLine.has(id)) return;
     walks.line.delete(id);
-    if (!atTable.has(id)) return startLeaving(walks, layout, walk.guest, walk.x, walk.y, walk.guest.p <= 0.1);
+    if (!atTable.has(id)) {
+      const ways = [...Array(walk.guest.n).keys()].map(k => [[walk.x + (k - (walk.guest.n - 1) / 2) * 4.2, walk.y]]);
+      return startLeaving(walks, layout, walk.guest, ways, walk.guest.p <= 0.1);
+    }
     const i = state.tab.findIndex(T => T.c && T.c.id === id),
       dropped = state._drop && now - state._drop.t < 400;
-    walks.seating[i] = { id, at: now, ...wayToTable(state, layout, i, dropped ? state._drop : walk, dropped) };
+    walks.seating[i] = {
+      id,
+      at: now,
+      dropped,
+      ...waysToTable(state, layout, i, state.tab[i].c, dropped ? state._drop : walk, dropped),
+    };
   });
   state.L.slice(0, 6).forEach((guest, i) => {
     const [x, y] = layout.line[i],
-      heartX = layout.W * 0.135 + (i % 2 ? 13.8 : -14.4);
+      heartX = doorPlace(layout) + (i % 2 ? 13.8 : -14.4);
     let walk = walks.line.get(guest.id);
-    if (!walk) {
-      walks.line.set(guest.id, (walk = { x: door.x, y: door.y, way: 0, heartX }));
-    }
+    if (!walk) walks.line.set(guest.id, (walk = { x: door.x, y: door.y, way: 0, heartX }));
     walk.guest = guest;
     const far = Math.hypot(x - walk.x, y - walk.y);
     walk.moving = far > 0.2 && dt > 0;
     if (walk.moving) {
       const step = Math.min(far, dt * LINE_SPEED * Math.min(1, 0.35 + far / 9));
       walk.way += step;
+      walk.dx = x - walk.x;
+      walk.dy = y - walk.y;
       stepTo(walk, x, y, step);
     }
     walk.heartX += (heartX - walk.heartX) * Math.min(1, dt * 11);
@@ -90,120 +140,65 @@ const guestWalks = (state, layout) => {
   state.tab.forEach((T, i) => {
     const was = walks.seated[i];
     if (was && !(T.c && T.c.id === was.guest.id) && !(was.guest.thief && was.st === 'eat')) {
-      const [x, y] = layout.tab[i];
-      const size = T.ctr ? state._cs || 1 : state._ts || 1;
-      startLeaving(walks, layout, was.guest, x, y + 1, was.guest.p <= 0.1, k =>
-        T.ctr ? [-2.6 * size, 0] : [(k % 2 ? 14 : -14) * size, k > 1 ? -9 * size : -1],
-      );
+      const ways = [...Array(was.guest.n).keys()].map(k => {
+        const way = wayToChair(state, layout, i, k).reverse();
+        return way;
+      });
+      walks.sat = true;
+      startLeaving(walks, layout, was.guest, ways, was.guest.p <= 0.1);
+      walks.sat = false;
     }
     walks.seated[i] = T.c ? { guest: T.c, st: T.st } : null;
   });
   walks.leaving = walks.leaving.filter(walk => {
-    const [x, y] = walk.path[0],
-      before = walk.x;
-    walk.way += dt * LEAVE_SPEED;
-    const left = stepTo(walk, x, y, dt * LEAVE_SPEED * (walk.cross ? 1.25 : 1));
-    if (Math.abs(walk.x - before) > 0.01) walk.right = walk.x > before;
-    if (walk.path.length === 1) walk.alpha = Math.min(1, left / 7);
-    if (left < 0.3) walk.path.shift();
-    return walk.path.length > 0;
+    const time = (now - walk.at) / 1000 - walk.wait;
+    walk.way = Math.max(0, time) * LINE_SPEED * (walk.cross ? 1.2 : 1);
+    Object.assign(walk, alongPath(walk.path, walk.way));
+    return !walk.done;
   });
   const atDoor = walk => Math.hypot(walk.x - door.x, walk.y - door.y) < 15,
     open = walks.leaving.some(atDoor) || [...walks.line.values()].some(walk => walk.moving && atDoor(walk));
   walks.door = Math.max(0, Math.min(1, (walks.door || 0) + dt * (open ? 7 : -4)));
   return walks;
 };
-/* the group that is on its way to this table, or null once they sit */
+/* who of the group at this table is still on the way: null once all of them sit */
 const guestSeating = (state, T, i) => {
   const walks = walksOf.get(state),
     seating = walks && walks.seating[i];
   if (!seating) return null;
-  seating.done = (performance.now() - seating.at) / seating.lasts;
-  if (T.c && T.c.id === seating.id && seating.done < 1) return seating;
-  walks.seating[i] = null;
-  return null;
-};
-const drawSeating = (ctx, state, T, seating, x, y, drawTableEmpty) => {
-  const guest = T.c,
-    { done, points, length, sit } = seating,
-    size = T.ctr ? state._cs || 1 : state._ts || 1,
-    way = done * (2 - done) * (length + sit),
-    frame = Math.floor((done * seating.lasts) / 75);
-  /* how far along the points the group is, then how far each of them is on the way to a chair */
-  let left = way,
-    at = points[0],
-    right = true;
-  for (let k = 1; k < points.length; k++) {
-    const leg = Math.hypot(points[k][0] - points[k - 1][0], points[k][1] - points[k - 1][1]),
-      part = Math.min(1, left / (leg || 1));
-    at = [0, 1].map(axis => points[k - 1][axis] + (points[k][axis] - points[k - 1][axis]) * part);
-    right = points[k][0] >= points[k - 1][0];
-    left -= leg;
-    if (left <= 0) break;
+  const time = (performance.now() - seating.at) / 1000;
+  if (!T.c || T.c.id !== seating.id || time > seating.lasts) {
+    walks.seating[i] = null;
+    return null;
   }
-  const sitting = Math.max(0, Math.min(1, (way - length) / sit)),
-    across = Math.min(1, sitting / 0.65),
-    up = Math.max(0, (sitting - 0.4) / 0.6);
-  const person = k => {
-    const fromX = at[0] + (k - (guest.n - 1) / 2) * 4.2,
-      toX = x + (T.ctr ? -2.6 * size : (k % 2 ? 13 : -13) * size),
-      toY = k > 1 ? y - 9 * size : y,
-      px = fromX + (toX - fromX) * across,
-      py = at[1] + (toY - at[1]) * up - Math.abs(Math.sin(frame / 1.6 + k)) * 0.7;
-    ctx.fillStyle = 'rgba(40,20,20,.2)';
-    ctx.beginPath();
-    ctx.ellipse(px, at[1] + (toY - at[1]) * up - 0.2, 3.2, 1.2, 0, 0, 7);
-    ctx.fill();
-    spr(
-      ctx,
-      guestPicture(guest, k, 'walk' + ((frame + k * 2) % GUEST_STEPS)),
-      px,
-      py,
-      6.6,
-      0,
-      sitting > 0 ? toX < fromX : !right,
+  const people = seating.ways.map(way => alongPath(way, time * seating.speed)),
+    walking = people.map((one, k) =>
+      !one.done ? true : time - lengthOf(seating.ways[k]) / seating.speed < SITTING_DOWN ? 'down' : false,
     );
-  };
-  /* who sits at the back goes behind the table only once past its end */
-  const behindTable = up > 0.25;
-  if (behindTable) for (let k = 2; k < guest.n; k++) person(k);
-  drawTableEmpty();
-  for (let k = behindTable ? Math.min(1, guest.n - 1) : guest.n - 1; k >= 0; k--) person(k);
+  return { people, walking, way: time * seating.speed, dropped: seating.dropped };
 };
-const drawLeaving = (ctx, walk) => {
-  const { guest, x, y } = walk,
-    frame = Math.floor(walk.way / 2.8);
-  ctx.globalAlpha = walk.alpha;
-  /* up from the chair, past the end of the table, then side by side */
-  const placeOf = k => {
-    const beside = [(k - (guest.n - 1) / 2) * 4.2, -(k % 2) * 1.1];
-    if (!walk.from || walk.way > 34) return [x + beside[0], y + beside[1]];
-    const [fromX, fromY] = walk.from(k),
-      down = Math.min(1, walk.way / 12),
-      across = Math.max(0, (walk.way - 8) / 26),
-      part = across * across * (3 - 2 * across);
-    return [x + fromX + (beside[0] - fromX) * part, y + fromY + (beside[1] - fromY) * down];
-  };
-  ctx.fillStyle = 'rgba(40,20,20,.22)';
-  for (let k = 0; k < guest.n; k++) {
-    const [px, py] = placeOf(k);
-    ctx.beginPath();
-    ctx.ellipse(px, py - 0.2, 3.2, 1.2, 0, 0, 7);
-    ctx.fill();
-  }
-  for (let k = guest.n - 1; k >= 0; k--) {
-    spr(
-      ctx,
-      guestPicture(guest, k, 'walk' + ((frame + k * 2) % GUEST_STEPS)),
-      placeOf(k)[0],
-      placeOf(k)[1] - Math.abs(Math.sin(walk.way / 4.2 + k)) * 0.6,
-      6.6,
-      0,
-      !walk.right,
-    );
-  }
-  if (walk.cross) angryMark(ctx, x + guest.n * 2.1 + 2, y - 19);
+const drawWalker = (ctx, guest, k, place, way, size) => {
+  const [pose, flip] = walkPose(place.dx, place.dy, way + k * 5);
+  footShadow(ctx, place.x, place.y, size);
+  drawGuest(ctx, guest, k, pose, place.x, place.y, { size, flip });
+};
+/* somebody going home: up from the chair first, and through the door at the end */
+const drawLeaving = (ctx, walk, size) => {
+  const left = walk.long - walk.way;
+  ctx.globalAlpha = Math.max(0, Math.min(1, left / 5));
+  drawWalker(ctx, walk.guest, walk.k, walk, walk.way, size);
+  if (walk.cross && !walk.k) angryMark(ctx, walk.x + 4, walk.y - 20);
   ctx.globalAlpha = 1;
+};
+/* somebody in the line: walking up, waiting, or arms folded because it takes too long */
+const drawInLine = (ctx, walk, guest, k, x, y) => {
+  if (walk.moving) return drawWalker(ctx, guest, k, { x, y, dx: walk.dx, dy: walk.dy }, walk.way, LINE_SIZE);
+  footShadow(ctx, x, y, LINE_SIZE);
+  drawGuest(ctx, guest, k, guest.p < 2 ? 'cross' : 'stand', x, y, {
+    size: LINE_SIZE,
+    flip: k % 2 === 1,
+    breathing: 7,
+  });
 };
 /* the group of the line under a finger: the one you see there, so a head never picks the group behind it */
 const guestAt = (state, layout, point) => {
@@ -223,35 +218,14 @@ const lineHearts = (ctx, x, y, patience, shake) => {
   if (shake) x += Math.sin(shake / 45) * 0.35;
   drawFromBitmap(ctx, 'line' + full, -2.6, -8.4, 5.2, 16.8, x, y, game => {
     game.fillStyle = full < 2 ? '#FFE3E3' : 'rgba(255,255,255,.94)';
-    game.strokeStyle = full < 2 ? '#E5322B' : 'rgba(42,32,53,.55)';
-    game.lineWidth = full < 2 ? 0.5 : 0.25;
     game.beginPath();
     game.roundRect(-2.2, -8, 4.4, 16, 2.2);
     game.fill();
-    game.stroke();
+    if (full < 2) {
+      game.strokeStyle = '#E5322B';
+      game.lineWidth = 0.5;
+      game.stroke();
+    }
     for (let k = 0; k < 5; k++) heart(game, 0, 5.8 - k * 2.9, k < full, 0.95);
   });
-};
-/* the door swings open while somebody walks through it */
-const drawOpenDoor = (ctx, state, layout, walks) => {
-  if (!walks.door || layout.BG) return;
-  const { x } = doorOf(layout),
-    look = dinerLook(state),
-    height = layout.K - 15,
-    leaf = 8.5 * (1 - 0.74 * walks.door);
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(x - 8.5, 3, 17, height, look.gold ? [8, 8, 0, 0] : [2.5, 2.5, 0, 0]);
-  ctx.clip();
-  ctx.fillStyle = look.gold ? '#1B1638' : '#BFE3F2';
-  ctx.fillRect(x - 8.5, 3, 17, height);
-  ctx.fillStyle = look.gold ? '#2E2658' : '#8FC58A';
-  ctx.fillRect(x - 8.5, height - 2, 17, 6);
-  ctx.fillStyle = look.door2 || '#C8202B';
-  ctx.fillRect(x - 8.5, 3, leaf, height);
-  ctx.fillRect(x + 8.5 - leaf, 3, leaf, height);
-  ctx.fillStyle = 'rgba(0,0,0,.18)';
-  ctx.fillRect(x - 8.5 + leaf - 0.8, 3, 0.8, height);
-  ctx.fillRect(x + 8.5 - leaf, 3, 0.8, height);
-  ctx.restore();
 };

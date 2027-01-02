@@ -1,5 +1,6 @@
 /* Diner Rush: taps, the walk of the servers and the clock of the shift */
 /* the one place a tap changes the game. pi = which waitress did it */
+const TAP_AGAIN = 0.45; // seconds
 const doAct = (state, act, playerIndex) => {
   const layout = D.lay(state),
     server = state.fl[playerIndex];
@@ -19,6 +20,7 @@ const doAct = (state, act, playerIndex) => {
       layout.tab[act.i][0],
       layout.tab[act.i][1],
       act.pick && act.pick.length === state.L[li].n ? act.pick : undefined,
+      act.pick ? 0 : walkingTime(state, layout, act.i, state.L[li], li),
     );
     state.chs[playerIndex] = state.ch;
     if (T.c && T.c.baby && !T.hc) T.st = 'baby';
@@ -49,7 +51,15 @@ const doAct = (state, act, playerIndex) => {
     const o = act.o;
     if (window.dinerDoubleTap && dinerDoubleTap(state, server, o, playerIndex)) return;
     if (server.q.length >= 8) return;
-    if (server.q.some(q => q.k === o.k && q.i === o.i && q.j === o.j)) return;
+    const planned = server.q.findIndex(q => q.k === o.k && q.i === o.i && q.j === o.j);
+    if (planned >= 0) {
+      /* a second tap a moment later takes the plan back; two taps in a row are only a quick finger */
+      if (state.t - server.q[planned].at < TAP_AGAIN) return;
+      server.q.splice(planned, 1);
+      if (!planned) server.walk = false;
+      if (playerIndex === state.meI) playEffect('tok', { vol: 0.3, pitch: 0.8 });
+      return;
+    }
     const taken = f => state.fl.some(G => G !== server && G.q.some(f));
     if (o.k === 'tab') {
       const T = state.tab[o.i];
@@ -66,7 +76,7 @@ const doAct = (state, act, playerIndex) => {
     if (o.k === 'pass') {
       if (!state.pass[o.j] || taken(q => q.k === 'pass' && q.j === o.j)) return;
     }
-    server.q.push({ k: o.k, i: o.i, j: o.j });
+    server.q.push({ k: o.k, i: o.i, j: o.j, at: state.t });
   }
 };
 const sendAct = (state, a) => {
@@ -311,7 +321,7 @@ const waitStep = (state, layout, server, pi, dt) => {
   }
   const tgt =
     task.k === 'hc'
-      ? [layout.W * 0.255 + 9, 66]
+      ? [layout.W * 0.255 + 9, 67]
       : task.k === 'mop'
         ? dinerSpot(state, task.i, server)
         : task.k === 'tab'
@@ -332,7 +342,7 @@ const waitStep = (state, layout, server, pi, dt) => {
   server.vs = Math.min(1, (server.vs || 0.6) + dt * 9);
   const speed =
       dt *
-      100 *
+      105 *
       server.vs *
       Math.max(0.55, Math.min(1, distance / 2.2)) *
       (1 + 0.08 * ((server.up || state.up).shoes || 0)) *
@@ -375,13 +385,21 @@ const waitStep = (state, layout, server, pi, dt) => {
   server.walk = false;
   server.q.shift();
   server.busy = 0.18;
+  server.busyWith = '';
   server.vs = server.q.length ? 1 : 0.6;
+  /* every job takes a moment that can be seen */
+  const does = act => {
+    serverDoes(state, server, act);
+    server.busy = 0.26;
+    server.busyWith = act;
+  };
   if (task.k === 'tab') {
     const T = state.tab[task.i],
       x = layout.tab[task.i][0],
       y = layout.tab[task.i][1];
     if (T.st === 'baby') {
       if (server.hc) {
+        does('lower');
         server.hc = 0;
         T.hc = 1;
         T.st = 'menu';
@@ -393,6 +411,7 @@ const waitStep = (state, layout, server, pi, dt) => {
     } else if (T.st === 'order' && window.dinerLoad(server) >= window.dinerTrayRoom(state, server)) {
       window.dinerHandsFull(state, server);
     } else if (T.st === 'order') {
+      does('write');
       server.order.push({ i: task.i, f: T.c.f });
       T.st = 'kitchen0';
       love(state, T.c, 0.5, x, y - 22);
@@ -406,6 +425,7 @@ const waitStep = (state, layout, server, pi, dt) => {
         server.hand.findIndex(h => h.i === task.i),
         1,
       );
+      does('lower');
       T.st = 'eat';
       T.t = tyOf(T.c).eat + state.rnd() * 1.5;
       love(state, T.c, 0.8 + dinerServeBonus(state, T), x, y - 22);
@@ -426,6 +446,7 @@ const waitStep = (state, layout, server, pi, dt) => {
             (1 + 0.05 * ((state.up && state.up.menu) || 0)) *
             dinerBonus(state, 'tip', T.c),
         );
+      does('lower');
       state.served += T.c.n;
       state.tips[pi] += act(state, 'check', tip, x, y - 30, '#7CFF8A');
       dinerReview(state, T.c, x, y);
@@ -437,6 +458,7 @@ const waitStep = (state, layout, server, pi, dt) => {
       window.dinerHandsFull(state, server);
     } else if (T.st === 'dirty') {
       if (server.dish < dinerDishRoom(state, server)) {
+        does('lower');
         server.dish++;
         T.st = 'free';
         act(state, 'clear', 20, x, y - 24);
@@ -450,6 +472,7 @@ const waitStep = (state, layout, server, pi, dt) => {
   } else if (task.k === 'clip') {
     window.dinerFlipAll?.(state, server);
     if (server.order.length) {
+      does('reach');
       server.order.forEach(options => {
         const T = state.tab[options.i];
         if (T.c && T.st === 'kitchen0') {
@@ -463,12 +486,14 @@ const waitStep = (state, layout, server, pi, dt) => {
     }
   } else if (task.k === 'tub') {
     if (server.dish) {
+      does('drop');
       server.dish = 0;
       playEffect('clank', { vol: 0.4 });
     }
   } else if (task.k === 'pod') {
     window.dinerRelightTorch?.(state, server);
     if (!(state.podCd > 0) && state.L.length) {
+      does('wave');
       state.podCd = 10 * dinerBonus(state, 'pod');
       state.L.forEach((c, i) =>
         love(state, c, 1.5, layout.line[Math.min(i, 5)][0], layout.line[Math.min(i, 5)][1] - 20),
@@ -480,6 +505,7 @@ const waitStep = (state, layout, server, pi, dt) => {
     if (!server.hc && window.dinerLoad(server) >= window.dinerTrayRoom(state, server)) {
       window.dinerHandsFull(state, server);
     } else if (!server.hc) {
+      does('reach');
       server.hc = 1;
       playEffect('pop');
     }
@@ -487,6 +513,7 @@ const waitStep = (state, layout, server, pi, dt) => {
     const k = state.spill.findIndex(sp => sp.id === task.i);
     if (k >= 0) {
       state.spill.splice(k, 1);
+      does('mop');
       server.busy = 1;
       const b = Math.round(15 * (state.cfg.pay || 1));
       state.score += b;
@@ -497,7 +524,9 @@ const waitStep = (state, layout, server, pi, dt) => {
     if (!(state.drinkCd > 0) && !server.drink && window.dinerLoad(server) >= window.dinerTrayRoom(state, server)) {
       window.dinerHandsFull(state, server);
     } else if (!(state.drinkCd > 0) && !server.drink) {
-      server.drink = 1;
+      does('reach');
+      /* a milkshake when somebody is waiting for one */
+      server.drink = state.tab.some(T => T.c && T.c.shake && !T.c.shook) ? 2 : 1;
       playEffect('pop');
     }
   } else if (task.k === 'pass') {
@@ -505,6 +534,7 @@ const waitStep = (state, layout, server, pi, dt) => {
     if (o && window.dinerLoad(server) >= window.dinerTrayRoom(state, server)) {
       window.dinerHandsFull(state, server);
     } else if (o) {
+      does('reach');
       server.hand.push(o);
       state.pass[task.j] = null;
       const T = state.tab[o.i];
@@ -513,6 +543,8 @@ const waitStep = (state, layout, server, pi, dt) => {
     }
   }
 };
+/* groups who are still in the line or at a table */
+const guestsLeft = state => state.L.length + state.tab.filter(T => T.c).length;
 const sim = (state, dt) => {
   const settings = state.cfg,
     layout = D.lay(state);
@@ -522,6 +554,11 @@ const sim = (state, dt) => {
   }
   const closed = state.t >= state.T;
   if (closed) {
+    if (!state.shut) {
+      state.shut = true;
+      if (state.stars > 0 && guestsLeft(state))
+        dnPop(state, 'DOORS CLOSED. FINISH THE LAST GUESTS!', layout.W / 2, 50, '#FFD21F', true);
+    }
     if (state.stars <= 0 && state.t >= state.T + 40 && state.L.length) {
       state.L = [];
       state.sel = -1;

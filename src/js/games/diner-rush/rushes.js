@@ -207,47 +207,28 @@ const claimedTables = (ctx, state, layout, t) => {
 window.dinerFloor = (ctx, state, layout, t) => {
   claimedTables(ctx, state, layout, t);
   (state.spill || []).forEach(s => {
-    ctx.fillStyle = 'rgba(110,190,240,.85)';
-    ctx.strokeStyle = 'rgba(40,110,170,.7)';
-    ctx.lineWidth = 0.4;
-    ctx.beginPath();
-    ctx.ellipse(s.x, s.y, 6.5, 2.6, 0, 0, 7);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(s.x + 5, s.y + 1.6, 2.2, 1, 0, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.7)';
-    ctx.beginPath();
-    ctx.ellipse(s.x - 2, s.y - 0.8, 2, 0.6, -0.3, 0, 7);
-    ctx.fill();
+    putThing(ctx, 'spill', s.x, s.y + 0.6, 1.05);
   });
-  if (state.cfg && state.cfg.baby) {
-    const hx = layout.W * 0.255,
-      ready = state.tab.some(T => T.st === 'baby') && !state.fl.some(F => F.hc);
-    if (ready) {
-      ctx.fillStyle = 'rgba(255,210,31,' + (0.45 + 0.3 * Math.sin(t / 200)) + ')';
-      ctx.beginPath();
-      ctx.ellipse(hx, 60, 6, 7.5, 0, 0, 7);
-      ctx.fill();
-    }
-    spr(ctx, 'df_highchair', hx, 66, 7);
-  }
 };
 /* guests who run without paying: drawn between the tables, so the hearts in front of them stay readable */
-const thiefBob = t => Math.abs(Math.sin(t / 70)) * 1.2;
-const drawThief = (ctx, r, t) => {
+const drawThief = (ctx, r) => {
+  const run = (
+      thievesSeen.has(r.id) ? thievesSeen : thievesSeen.set(r.id, { x: r.x, y: r.y, way: 0, dx: -1, dy: 0 })
+    ).get(r.id),
+    far = Math.hypot(r.x - run.x, r.y - run.y);
+  if (far > 0.02) Object.assign(run, { x: r.x, y: r.y, way: run.way + far * 1.6, dx: r.x - run.x, dy: r.y - run.y });
+  /* one behind the other, on tiptoe */
   for (let k = r.n - 1; k >= 0; k--)
-    spr(
+    drawWalker(
       ctx,
-      guestPicture(r, k, 'walk' + ((Math.floor(t / 70) + k) % GUEST_STEPS)),
-      r.x + (k - (r.n - 1) / 2) * 4,
-      r.y - thiefBob(t),
-      6.6,
-      0,
-      true,
+      r,
+      k,
+      { x: r.x + (k - (r.n - 1) / 2) * 5, y: r.y - (k % 2), dx: run.dx, dy: run.dy },
+      run.way,
+      0.92,
     );
 };
+const thievesSeen = new Map();
 window.dinerTopLayer = (ctx, state, layout, t) => {
   /* the sign of the high chairs keeps its place, a tag next to it moves aside */
   const tagPlaces =
@@ -256,7 +237,6 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
       : [];
   state.tab.forEach((T, i) => {
     const [x, y] = layout.tab[i];
-    if (T.hc) spr(ctx, 'df_highchair', x - 20 * (state._ts || 1) - 3, y - 3, 5.6);
     if (T.c) {
       const tag = tagOf(T.c, T.st),
         M = (state._tg = state._tg || {}),
@@ -269,7 +249,7 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
         ctx.globalAlpha = waits ? 1 : Math.max(0, Math.min(1, (4 - ag) / 0.5));
         /* below the hearts, or above the number at the edge of the screen; food and money stay in view */
         const edge = state.exH > 6 ? 102 : 95.4;
-        const tagY = y + 2.4 > edge ? y - (T.ctr ? 6.7 : 27 * (state._ts || 1)) : y + 2.4;
+        const tagY = y + 2.4 > edge ? y - (T.ctr ? 6.7 : 24.5 * (state._ts || 1)) : y + 2.4;
         ctx.font = dnF(2.1, 900);
         const half = (ctx.measureText(tag[0]).width + 3) / 2,
           under = tagPlaces.find(p => Math.abs(p.y - tagY) < 4.4 && Math.abs(p.x - x) < p.half + half);
@@ -281,10 +261,7 @@ window.dinerTopLayer = (ctx, state, layout, t) => {
       }
     }
   });
-  (state.run || []).forEach(r => pill(ctx, 'THIEF! TAP!', r.x, r.y - 19 - thiefBob(t), '#E5322B'));
-  state.fl.forEach(server => {
-    if (server.hc) spr(ctx, 'df_highchair', server.x + 7, server.y * state.H - 3, 5.4);
-  });
+  (state.run || []).forEach(r => pill(ctx, 'THIEF! TAP!', r.x, r.y - 23, '#E5322B'));
 };
 /* drawing extras */
 window.dinerTag = (ctx, state, server, fk, fx, fy) => {
@@ -299,12 +276,12 @@ window.dinerTag = (ctx, state, server, fk, fx, fy) => {
   const textWidth = ctx.measureText(visitorName).width + 3;
   ctx.fillStyle = FCOL[fk];
   ctx.beginPath();
-  ctx.roundRect(fx - textWidth / 2, fy - 27.6, textWidth, 3.8, 1.9);
+  ctx.roundRect(fx - textWidth / 2, fy - 28.6, textWidth, 3.8, 1.9);
   ctx.fill();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
-  ctx.fillText(visitorName, fx, fy - 25.6);
+  ctx.fillText(visitorName, fx, fy - 26.6);
 };
 window.dinerClaims = (ctx, state, layout) => {
   if (state.fl.length < 2) return;
@@ -315,7 +292,7 @@ window.dinerClaims = (ctx, state, layout) => {
         ctx.strokeStyle = FCOL[fk];
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(x, y - 3, 5.4, 0, 7);
+        ctx.ellipse(x, y - 1, 5.4, 3, 0, 0, 7);
         ctx.stroke();
       }
     }),
@@ -447,7 +424,8 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
     const walks = walksOf.get(state),
       guests = (walks && walks.line.get(state.L[0].id)) || { x: layout.line[0][0], y: layout.line[0][1] };
     showDrag(ctx, guests, layout.tab[T('free')], state._ts || 1, t);
-  } else if (state.kit.length) hint = 'The ticket turns green while it cooks';
+  } else if (state.kit.length && !state.served) hint = 'The ticket turns green while it cooks';
+  else if (state.t < 6 && !state.served) hint = 'Your first guests are coming in';
   if (!hint || server.q.length) return;
   ctx.font = dnF(3.5, 900);
   const textWidth = ctx.measureText(hint).width + 7;

@@ -352,7 +352,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       ctx.restore();
       if (glad) heart(ctx, x, y0 + 26 - hop, true, 2.6);
     };
-    const server = F => DNP.mv('dn_fw_' + F.who + '_s') || DNP.flo(F.who);
+    const server = F => DNP.flo(F.who);
     /* jumping for the stars and then a smile, or hanging shoulders */
     const feeling = F => (sad || glad ? DNP.joy(F.who, glad, joyful < 4800 ? joyful : 0) : null);
     stand(server(state.fl[0]), -1, 25, feeling(state.fl[0]));
@@ -531,12 +531,16 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         y0 + 59.2,
       );
     const earned = Math.max(0, (endRes.st || 0) - (endRes.ws || 0));
-    if (elapsed > 700 && (earned || endRes.perfect)) {
+    const tip =
+      !endSt &&
+      'TIP: ' + ((state.left || 0) > 1 ? 'SERVE THE FEWEST HEARTS FIRST' : 'SEAT GUESTS ON CHAIRS OF THEIR COLOR');
+    if (elapsed > 700 && (earned || endRes.perfect || tip)) {
       const pe = easeB((elapsed - 700) / 300),
         s =
+          tip ||
           (endRes.perfect ? 'NO WALK-OUTS!' : '') +
-          (endRes.perfect && earned ? '   ' : '') +
-          (earned ? '+' + earned + (earned > 1 ? ' STARS' : ' STAR') + ' TO SPEND' : '');
+            (endRes.perfect && earned ? '   ' : '') +
+            (earned ? '+' + earned + (earned > 1 ? ' STARS' : ' STAR') + ' TO SPEND' : '');
       ctx.save();
       ctx.translate(cx, y0 + 66.4);
       ctx.scale(pe, pe);
@@ -757,23 +761,6 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     if (element.classList.contains('own-way-out') !== pauses) element.classList.toggle('own-way-out', pauses);
     if (state.net && !element.classList.contains('x-only')) element.classList.add('x-only');
     if (alone && element.getAttribute('aria-label') !== 'Pause') element.setAttribute('aria-label', 'Pause');
-  };
-
-  /* groups walk from the line to their table instead of popping into the chairs */
-  window.dinerWalkIn = (ctx, state, T, i, x, y, t, draw0) => {
-    const ne = T.no ? (performance.now() - T.no) / 260 : 2,
-      draw =
-        ne < 1
-          ? T2 => {
-              ctx.save();
-              ctx.translate(Math.sin(ne * Math.PI * 5) * 1.3 * (1 - ne), 0);
-              draw0(T2);
-              ctx.restore();
-            }
-          : draw0;
-    const seating = guestSeating(state, T, i);
-    if (!seating) return draw(T);
-    drawSeating(ctx, state, T, seating, x, y, () => draw(Object.assign({}, T, { c: null, st: 'free' })));
   };
 }
 /* screen shake: shake the game itself when it fills the screen, so the picture never jumps to the side */

@@ -5,7 +5,7 @@
  */
 {
   const FIRST = {
-    diner: /^(df_|dn_(burger|pancake|pie|salad|plate|dirty|dome|clip|jar|table|podium)$)/,
+    diner: /^dn_(burger|pancake|pie|cake|salad|shake|jar)$/,
     hopper: /^dj_/,
     knock: /^pg_stand/,
     paint: /^pb_/,

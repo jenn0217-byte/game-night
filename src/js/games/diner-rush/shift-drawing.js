@@ -1,62 +1,109 @@
 /* Diner Rush: one picture of the shift */
-/* where the open hands of the server are, from their feet: the near one in front, the far one up at the shoulder */
-const HANDS = {
-    one: [[2.6, 8.4]],
-    more: [
-      [1.7, 7.5],
-      [5.7, 10.8],
-    ],
-  },
-  thingsInHand = new WeakMap();
-/* every plate stands on a hand, more of them on top; a new one glides up from the counter into the hand */
-const carryThings = (ctx, server, things, x, y, side) => {
-  const hands = things.length > 1 ? HANDS.more : HANDS.one,
+/* what a server carries, each on a hand, more of them on top; new things glide from where they stood into the hand */
+const thingsInHand = new WeakMap();
+const serverThings = server => [
+  ...server.hand.map(dish => ({ name: 'food', food: dish.f, table: dish.i + 1 })),
+  ...(server.hc ? [{ name: 'highchair' }] : []),
+  ...(server.dish ? [{ name: 'dirty' + Math.min(3, server.dish), kind: 'dirty' }] : []),
+  ...(server.drink ? [{ name: server.drink === 2 ? 'shake' : 'cup', kind: 'drink' }] : []),
+  ...(server.order && server.order.length ? [{ name: 'clip' }] : []),
+];
+/* where a thing was before it came into the hand, from the feet of the server */
+const cameFrom = thing =>
+  thing.name === 'food'
+    ? { x: 0, y: 18 }
+    : thing.kind === 'dirty'
+      ? { x: 1, y: -5 }
+      : thing.kind === 'drink'
+        ? { x: 2, y: 18 }
+        : thing.name === 'highchair'
+          ? { x: -8, y: 0 }
+          : null;
+const thingsNow = (server, things, pose) => {
+  const hands = handsOf(pose, things.length),
     now = performance.now(),
     before = thingsInHand.get(server) || [],
     held = things.map((thing, k) => {
       const [handX, handY] = hands[k % hands.length],
-        level = Math.floor(k / hands.length),
-        goal = { x: handX, y: handY + level * 3.4 },
-        known = before.find(old => old.picture === thing.picture && old.table === thing.table && !old.taken);
-      if (!known) return { ...thing, ...goal, from: { x: goal.x + 2.4, y: goal.y - 2.6 }, at: now };
+        goal = { x: handX * UNITS, y: handY * UNITS + Math.floor(k / hands.length) * 3.2 },
+        known = before.find(
+          old => !old.taken && old.table === thing.table && (old.kind || old.name) === (thing.kind || thing.name),
+        );
+      if (!known) return { ...thing, goal, from: cameFrom(thing) || goal, at: now };
       known.taken = true;
       const moved = known.goal.x !== goal.x || known.goal.y !== goal.y;
       return {
         ...known,
         ...thing,
         taken: false,
-        ...(moved ? { from: { x: known.x, y: known.y }, at: now } : {}),
         goal,
+        ...(moved ? { from: { x: known.x, y: known.y }, at: now } : {}),
       };
     });
   held.forEach(thing => {
-    if (!thing.goal) thing.goal = { x: thing.x, y: thing.y };
-    const part = Math.min(1, (now - thing.at) / 170),
+    const part = Math.min(1, (now - thing.at) / 200),
       ease = 1 - (1 - part) ** 3;
     thing.x = thing.from.x + (thing.goal.x - thing.from.x) * ease;
     thing.y = thing.from.y + (thing.goal.y - thing.from.y) * ease;
   });
   thingsInHand.set(server, held);
+  return held;
+};
+const carryThings = (ctx, held, x, y, side) => {
   /* the far hand first, so the near plate is in front */
   [...held]
     .sort((a, b) => b.goal.x - a.goal.x)
     .forEach(thing => {
       const thingX = x + side * thing.x,
         thingY = y - thing.y;
-      spr(ctx, thing.picture, thingX, thingY + 0.9, thing.size, 0);
+      if (thing.name === 'food') putFood(ctx, thing.food, thingX, thingY, 1.1);
+      else
+        putThing(
+          ctx,
+          thing.name,
+          thingX,
+          thingY + (thing.name === 'highchair' ? 4 : 0),
+          thing.name === 'highchair' ? 0.8 : 1.15,
+        );
       if (!thing.table) return;
-      const badgeX = thingX + side * 2.9,
-        badgeY = thingY - 1.6;
-      ctx.fillStyle = OL;
+      const badgeX = thingX + side * (thing.goal.x < 0 ? -3 : 3),
+        badgeY = thingY - 2;
+      ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(badgeX, badgeY, 1.6, 0, 7);
+      ctx.arc(badgeX, badgeY, 1.9, 0, 7);
       ctx.fill();
-      ctx.font = dnF(2.3, 900);
+      ctx.font = dnF(2.7, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = OL;
       ctx.fillText(String(thing.table), badgeX, badgeY + 0.1);
     });
+};
+const drawServer = (ctx, state, server, fk, t) => {
+  server.high = state.H;
+  const x = server.x + besideEachOther(state, server, fk),
+    y = server.y * state.H,
+    things = serverThings(server),
+    pose = serverPose(state, server, things.length),
+    held = thingsNow(server, things, pose),
+    side = pose.flip ? -1 : 1;
+  footShadow(ctx, x, y, 1.15);
+  if (pose.act === 'mop') putThing(ctx, 'bucket', x - side * 7, y + 0.5);
+  if (pose.back) carryThings(ctx, held, x, y, side);
+  if (!drawServerPose(ctx, server.who, pose.name, x, y, pose.flip)) {
+    const picture = DNP.flo(server.who);
+    if (picture !== 'dn_flo0' || standInsNow()) spr(ctx, picture, x, y, 15, 0, pose.flip);
+  }
+  if (pose.act === 'mop') {
+    /* the mop sweeps from side to side over the water */
+    const sweep = pose.step % 2 ? 1.6 : -0.6;
+    ctx.save();
+    ctx.translate(x + side * (6 + sweep), y + 1);
+    ctx.rotate(side * (-0.22 - sweep * 0.05));
+    putThing(ctx, 'mop', 0, 0, 0.9);
+    ctx.restore();
+  } else if (!pose.back) carryThings(ctx, held, x, y, side);
+  dinerTag(ctx, state, server, fk, x, y);
 };
 /* two servers waiting at the same spot are drawn next to each other; how far, in the room's units */
 const SERVER_ROOM = 12;
@@ -70,33 +117,78 @@ const besideEachOther = (state, server, index) => {
   server.aside = (server.aside || 0) + (goal - (server.aside || 0)) * 0.18;
   return server.aside;
 };
-/* a tall screen shows more floor: a low wall with plants and a cake counter closes the room at the front */
-const frontWall = (ctx, state, layout) => {
-  const room = 12;
-  if (!(state.exH > room)) return;
-  const theme = dinerRestaurant(state),
-    bottom = 100 + state.exH,
-    top = bottom - 8.5,
-    left = layout.x0 - 6,
-    right = layout.W + 3,
-    middle = (left + layout.W) / 2;
-  for (let n = 0; n < 4; n++) {
-    const along = (n < 2 ? 0.12 : 0.24) + n * 0.213;
-    spr(ctx, 'df_plant', left + (layout.W - left) * along, top + 3, 9.5);
-  }
-  spr(ctx, 'df_cakes', middle, top + 2.2, 15);
-  ctx.strokeStyle = OL;
-  ctx.lineWidth = 0.45;
-  ctx.fillStyle = theme.cf || '#B51C24';
-  ctx.fillRect(left, top + 1, right - left, 9);
-  ctx.strokeRect(left, top + 1, right - left, 9);
-  ctx.fillStyle = theme.cs || '#E0343C';
-  for (let x = left + 1.6; x < right; x += 4.2) ctx.fillRect(x, top + 3, 2.6, 7);
-  ctx.fillStyle = '#FBF4E4';
+/* the table under the finger that holds a group, and how they would sit there */
+const groupOverTable = (state, layout) => {
+  const { drag } = state,
+    guest = drag && drag.moved && state.L[drag.i];
+  if (!guest) return null;
+  const point = { x: drag.px, y: drag.py },
+    i = layout.tab.findIndex(([x, y], k) => {
+      const T = state.tab[k],
+        size = (T.ctr ? state._cs : state._ts) || 1;
+      return T.st === 'free' && near(point, x, y - 12 * size, (T.ctr ? 7 : 21) * size, 19 * size);
+    });
+  if (i < 0) return null;
+  const T = state.tab[i],
+    [x, y] = layout.tab[i];
+  if (guest.n > seatsOf(T)) return { i, tooBig: true };
+  return { i, guest: { ...guest, cols: rotCols(guest.cols, rotOf(point, x, y, guest.n)) } };
+};
+/* a little sign over a table */
+const tableSign = (ctx, words, x, y, color, letters) => {
+  ctx.font = dnF(3.2, 900);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const wide = ctx.measureText(words).width + 5;
+  ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.roundRect(left - 1, top - 0.6, right - left + 2, 3, 1.2);
+  ctx.roundRect(x - wide / 2, y - 2.9, wide, 5.8, 2.9);
   ctx.fill();
-  ctx.stroke();
+  ctx.fillStyle = letters;
+  ctx.fillText(words, x, y + 0.1);
+};
+/* the group under the finger; over a free table they already try its chairs, so they aren't drawn twice */
+const drawHeldGroup = (ctx, state, layout, customer, over, t) => {
+  const x = state.drag.px,
+    y = state.drag.py + 6;
+  if (over) {
+    const T = state.tab[over.i],
+      [tableX, tableY] = layout.tab[over.i],
+      size = (T.ctr ? state._cs : state._ts) || 1,
+      signY = tableY < 80 ? tableY + 6 : tableY - 31 * size;
+    if (over.tooBig) tableSign(ctx, T.ctr ? 'SINGLES ONLY' : seatsOf(T) + ' SEATS', tableX, signY, '#E5322B', '#fff');
+    else {
+      over.guest.cols.forEach((color, k) => {
+        if (T.sc[k] !== color) return;
+        /* the color of their clothes is the color of the chair */
+        const seat = seatSpot(T, k),
+          px = tableX + (seat.x + seat.side * 3.5) * size,
+          py = tableY + (seat.y - 17) * size;
+        ctx.fillStyle = '#2FAF5B';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 0.9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px - 1.2, py);
+        ctx.lineTo(px - 0.3, py + 1);
+        ctx.lineTo(px + 1.3, py - 1);
+        ctx.stroke();
+      });
+      if (new Set(customer.cols).size > 1) tableSign(ctx, 'Slide around to turn them', tableX, signY, '#fff', OL);
+      return;
+    }
+  }
+  for (let k = customer.n - 1; k >= 0; k--) {
+    const swing = STILL_PEOPLE.matches ? 0 : Math.sin(t / 160 + k) * 0.05;
+    ctx.save();
+    ctx.translate(x + (k - (customer.n - 1) / 2) * 5, y - (k % 2) * 1.1 - 18);
+    ctx.rotate(swing);
+    drawGuest(ctx, customer, k, 'stand', 0, 18, { flip: k % 2 === 1 });
+    ctx.restore();
+  }
 };
 D.draw = function (ctx, state, t) {
   const geometry = geo(state),
@@ -115,36 +207,36 @@ D.draw = function (ctx, state, t) {
     ctx.fillRect(0, 0, geometry.W + 2 * geometry.ox, 100);
     ctx.translate(geometry.ox, 0);
   }
-  if (geometry.k && geometry.k < 1) {
-    const ex = 100 / geometry.k - 100;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(-5, 100, width + 10, ex + 1);
-    ctx.clip();
-    /* more floor on a tall screen: the floor mirrored at its edge, so no seam shows */
-    ctx.translate(0, 200);
-    ctx.scale(1, -1);
-    room(ctx, state, Object.assign({}, layout, { pod: [-99, 0] }), t);
-    ctx.restore();
-    state.exH = ex;
-  } else state.exH = 0;
-  room(ctx, state, layout, t);
+  state.exH = geometry.k && geometry.k < 1 ? 100 / geometry.k - 100 : 0;
+  drawRoom(ctx, state, layout);
   const walks = guestWalks(state, layout);
-  drawOpenDoor(ctx, state, layout, walks);
-  frontWall(ctx, state, layout);
+  drawDoor(ctx, state, layout, walks.door);
+  drawKitchen(ctx, state, layout, t);
+  drawCounter(ctx, state, layout, t);
   dinerFloor(ctx, state, layout, t);
   dinerGlow(ctx, state, layout, t);
   const items = [];
   items.push([0, () => dinerSigns(ctx, state, layout, t)]);
-  state.tab.forEach((THREE, i) => {
-    const [x, y] = layout.tab[i];
+  standingThings(state, layout, t).forEach(([y, draw]) => items.push([y, () => draw(ctx)]));
+  const over = groupOverTable(state, layout);
+  state.tab.forEach((T, i) => {
+    const [x, y] = layout.tab[i],
+      seating = guestSeating(state, T, i),
+      size = T.ctr ? state._cs : state._ts,
+      /* a table that is too small for them shakes its head */
+      no = T.no ? (performance.now() - T.no) / 260 : 2,
+      shake = no < 1 ? Math.sin(no * Math.PI * 5) * 1.3 * (1 - no) : 0;
     items.push([
       y,
       () =>
-        window.dinerWalkIn
-          ? dinerWalkIn(ctx, state, THREE, i, x, y, t, T2 => dinerTabDraw(ctx, state, T2, i, x, y, t))
-          : dinerTabDraw(ctx, state, THREE, i, x, y, t),
+        dinerTabDraw(ctx, state, T, i, x + shake, y, t, seating && seating.walking, over && over.i === i && over.guest),
     ]);
+    if (!seating) return;
+    seating.people.forEach((place, k) => {
+      if (seating.walking[k] !== true) return;
+      const draw = () => drawWalker(ctx, T.c, k, place, seating.way, size);
+      items.push([seating.dropped ? y + 1 : place.y, draw]);
+    });
   });
   (state.run || []).forEach(r => items.push([r.y, () => drawThief(ctx, r, t)]));
   state.L.slice(0, 6).forEach((customer, i) => {
@@ -160,194 +252,31 @@ D.draw = function (ctx, state, t) {
         if (e >= 1) state._back = null;
       }
     }
-    const mad = customer.p < 2,
-      jx = mad ? Math.sin(t / 45 + i) * 0.35 : 0,
-      gap = customer.n > 3 ? 3.7 : 4.4,
-      step = walk.moving ? k => Math.abs(Math.sin(walk.way / 3.2 + k * 0.9)) * 1.1 : () => 0;
-    items.push([
-      y,
-      () => {
-        ctx.fillStyle = 'rgba(60,10,15,.28)';
-        ctx.beginPath();
-        ctx.ellipse(x, y - 0.4, 3.4 + customer.n * 1.9, 2.1, 0, 0, 7);
-        ctx.fill();
-        if (state.sel === i) {
-          ctx.strokeStyle = '#FFD21F';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.ellipse(x, y - 0.4, 12, 3, 0, 0, 7);
-          ctx.stroke();
-        }
-        const dg = state.drag && state.drag.moved && state.drag.i === i;
-        if (dg) ctx.globalAlpha = 0.3;
-        else if (walk.way < 5) ctx.globalAlpha = walk.way / 5;
-        for (let k = customer.n - 1; k >= 0; k--) {
-          ctx.save();
-          ctx.translate(x + jx + (k - (customer.n - 1) / 2) * gap, y - (k % 2) * 1.1 - step(k));
-          if (!walk.moving) ctx.scale(1, breath(customer.id + k * 1.3));
-          spr(ctx, linePose(walk, customer, k), 0, 0, 6.6, 0, !walk.moving && k % 2 === 1);
-          ctx.restore();
-        }
-        ctx.globalAlpha = 1;
-      },
-    ]);
-    if (state.drag && state.drag.moved && state.drag.i === i)
+    const held = state.drag && state.drag.moved && state.drag.i === i,
+      shake = customer.p < 2 ? Math.sin(t / 45 + i) * 0.35 : 0;
+    if (!held)
       items.push([
-        999,
+        y,
         () => {
-          const dx = state.drag.px,
-            dy = state.drag.py + 6;
-          let over = false;
-          layout.tab.forEach(([tx, tyy], k) => {
-            const textScale = state._ts || 1;
-            {
-              const T0 = state.tab[k],
-                kk = T0.ctr ? state._cs || 1 : textScale;
-              if (
-                T0.st === 'free' &&
-                customer.n > (T0.cap || 4) &&
-                near({ x: dx, y: dy - 6 }, tx, tyy - 12 * kk, (T0.ctr ? 7 : 21) * kk, 19 * kk)
-              ) {
-                ctx.strokeStyle = '#FF5A5A';
-                ctx.lineWidth = 1.2;
-                ctx.setLineDash([2, 1.5]);
-                ctx.beginPath();
-                ctx.roundRect(tx - (T0.ctr ? 8 : 21) * kk, tyy - 30 * kk, (T0.ctr ? 16 : 42) * kk, 32 * kk, 5);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                const s0 = T0.ctr ? 'SINGLES ONLY' : (T0.cap || 4) + ' SEATS';
-                ctx.font = dnF(3.2, 900);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                const w0 = ctx.measureText(s0).width + 4,
-                  y0 = T0.ctr ? tyy + 3 : tyy - 30 * kk - 6.5;
-                ctx.fillStyle = '#E5322B';
-                ctx.beginPath();
-                ctx.roundRect(tx - w0 / 2, y0, w0, 5.2, 2.6);
-                ctx.fill();
-                ctx.fillStyle = '#fff';
-                ctx.fillText(s0, tx, y0 + 2.7);
-              }
-            }
-            if (
-              state.tab[k].st === 'free' &&
-              customer.n <= (state.tab[k].cap || 4) &&
-              (state.tab[k].ctr
-                ? near(
-                    { x: dx, y: dy - 6 },
-                    tx,
-                    tyy - 12 * (state._cs || 1),
-                    7 * (state._cs || 1),
-                    19 * (state._cs || 1),
-                  )
-                : near({ x: dx, y: dy - 6 }, tx, tyy - 12 * textScale, 21 * textScale, 19 * textScale))
-            ) {
-              over = true;
-              ctx.strokeStyle = '#FFD21F';
-              ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              state.tab[k].ctr
-                ? ctx.roundRect(
-                    tx - 8 * (state._cs || 1),
-                    tyy - 30 * (state._cs || 1),
-                    16 * (state._cs || 1),
-                    32 * (state._cs || 1),
-                    5,
-                  )
-                : ctx.roundRect(tx - 21 * textScale, tyy - 30 * textScale, 42 * textScale, 32 * textScale, 5);
-              ctx.stroke();
-              const arr = rotCols(customer.cols, rotOf({ x: dx, y: dy - 6 }, tx, tyy, customer.n)),
-                SP = [
-                  [-15.6, -13],
-                  [15.6, -13],
-                  [-14.4, -21],
-                  [14.4, -21],
-                ];
-              arr.forEach((cl, j) => {
-                const px = tx + (state.tab[k].ctr ? -2.6 * (state._cs || 1) : SP[j][0] * textScale),
-                  py = tyy + SP[j][1] * (state.tab[k].ctr ? state._cs || 1 : textScale),
-                  hitc = state.tab[k].sc[j] === cl;
-                ctx.fillStyle = CHEX[cl];
-                ctx.strokeStyle = hitc ? '#fff' : OL;
-                ctx.lineWidth = hitc ? 1.1 : 0.45;
-                ctx.beginPath();
-                ctx.arc(px, py, hitc ? 4 : 3.2, 0, 7);
-                ctx.fill();
-                ctx.stroke();
-                if (hitc) {
-                  ctx.strokeStyle = '#fff';
-                  ctx.lineWidth = 0.9;
-                  ctx.lineCap = 'round';
-                  ctx.beginPath();
-                  ctx.moveTo(px - 1.6, py);
-                  ctx.lineTo(px - 0.4, py + 1.3);
-                  ctx.lineTo(px + 1.8, py - 1.3);
-                  ctx.stroke();
-                }
-              });
-              if (((state.cfg && state.cfg.lv) || 0) < 5) {
-                ctx.font = dnF(3.1, 900);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = 'rgba(30,22,40,.92)';
-                ctx.beginPath();
-                const hy = tyy < 80 ? tyy + 7.5 : tyy - 35.3;
-                ctx.roundRect(tx - 24, hy - 3.3, 48, 6.4, 3.2);
-                ctx.fill();
-                ctx.fillStyle = '#FFD21F';
-                ctx.fillText('Slide around to turn them', tx, hy);
-              }
-            }
-          });
-          if (over) ctx.globalAlpha = 0.55;
+          if (state.sel === i) seatHere(ctx, x, y - 0.4, 13, 4, t);
+          if (walk.way < 5) ctx.globalAlpha = walk.way / 5;
           for (let k = customer.n - 1; k >= 0; k--)
-            spr(
+            drawInLine(
               ctx,
-              guestPicture(customer, k, 'stand'),
-              dx + (k - (customer.n - 1) / 2) * 4.4,
-              dy - (k % 2) * 1.1,
-              7.4,
-              0,
-              k % 2 === 1,
+              walk,
+              customer,
+              k,
+              x + shake + (k - (customer.n - 1) / 2) * (customer.n > 3 ? 4.2 : 4.8),
+              y - (k % 2) * 1.1,
             );
           ctx.globalAlpha = 1;
         },
       ]);
+    else items.push([999, () => drawHeldGroup(ctx, state, layout, customer, over, t)]);
   });
-  walks.leaving.forEach(guest => items.push([guest.y, () => drawLeaving(ctx, guest)]));
-  state.fl.forEach((server, fk) =>
-    items.push([
-      server.y * state.H,
-      () => {
-        const fx = server.x + besideEachOther(state, server, fk),
-          fy = server.y * state.H,
-          bob = server.walk ? Math.abs(Math.sin(server.ph || t / 90)) * 1.1 : 0;
-        ctx.fillStyle = 'rgba(90,50,10,.25)';
-        ctx.beginPath();
-        ctx.ellipse(fx, fy, 6, 1.6, 0, 0, 7);
-        ctx.fill();
-        const things = [
-            ...server.hand.map(h => ({ picture: 'dn_' + FOOD[h.f], size: 5.2, table: h.i + 1 })),
-            ...(server.dish ? [{ picture: 'dn_dirty', size: 5.6 }] : []),
-            ...(server.drink ? [{ picture: 'dn_cup', size: 4.6 }] : []),
-            ...(server.order && server.order.length ? [{ picture: 'dn_clip', size: 4.6 }] : []),
-          ],
-          picture = DNP.flo2(server, t, things.length),
-          side = server.face < 0 ? -1 : 1,
-          lean = picture ? 0 : server.walk ? side * 0.07 + Math.sin(server.ph || t / 90) * 0.035 : 0,
-          dip = server.busy > 0 ? Math.sin(Math.min(1, server.busy / 0.18) * Math.PI) * 0.06 : 0,
-          lift = picture ? bob * 0.5 : bob;
-        ctx.save();
-        ctx.translate(fx, fy - lift);
-        ctx.rotate(lean);
-        ctx.scale(1 + dip, (1 - dip) * (server.walk ? 1 : breath(fk * 2)));
-        spr(ctx, picture || DNP.flo(server.who), 0, 0, 15, 0, side < 0);
-        ctx.restore();
-        carryThings(ctx, server, things, fx, fy - lift, side);
-        dinerTag(ctx, state, server, fk, fx, fy);
-      },
-    ]),
-  );
+  walks.leaving.forEach(walk => items.push([walk.y, () => drawLeaving(ctx, walk, state._ts)]));
+  state.fl.forEach((server, fk) => items.push([server.y * state.H, () => drawServer(ctx, state, server, fk, t)]));
+  if (state.exH > 12) items.push([100 + state.exH, () => frontCounter(ctx, state, layout)]);
   items.sort((a, b) => a[0] - b[0]).forEach(it => it[1]());
   /* the line's hearts stand beside the carpet, so they never hide a face of the group behind */
   state.L.slice(0, 6).forEach(customer => {

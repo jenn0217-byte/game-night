@@ -78,6 +78,7 @@ window.dinerFitScreen = (ctx, geometry) => {
         btn.style.bottom = '8px';
         btn.style.transform = '';
         btn.dataset.dn = '';
+        btn.dataset.dish = '';
       }
     }
     ctx.setTransform((dpr * innerHeight) / 100, 0, 0, (dpr * innerHeight) / 100, 0, 0);
@@ -100,43 +101,9 @@ window.dinerFitScreen = (ctx, geometry) => {
       btn.style.top = '';
       btn.style.bottom = '';
       btn.dataset.dn = '';
+      btn.dataset.dish = '';
     }
     ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
-  }
-};
-window.dinerPattern = (ctx, theme, width, floorY) => {
-  const tile = theme.pat === 'diamond' ? 9 : 8;
-  ctx.fillStyle = theme.floor2;
-  if (theme.pat === 'check') {
-    for (let y = floorY - 12, r = 0; y < 100; y += tile, r++)
-      for (let x = (r % 2) * tile; x < width; x += 2 * tile) ctx.fillRect(x, y, tile, tile);
-    ctx.strokeStyle = 'rgba(0,0,0,.06)';
-    ctx.lineWidth = 0.25;
-    for (let y = floorY - 12; y < 100; y += tile) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
-  } else {
-    for (let y = floorY - 12, r = 0; y < 104; y += tile, r++)
-      for (let x = (r % 2) * tile - tile; x < width + tile; x += 2 * tile) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + tile * 0.5, y + tile * 0.5);
-        ctx.lineTo(x, y + tile);
-        ctx.lineTo(x - tile * 0.5, y + tile * 0.5);
-        ctx.closePath();
-        ctx.fill();
-      }
-    ctx.fillStyle = 'rgba(255,230,150,.5)';
-    for (let i = 0; i < 26; i++) {
-      const x = (i * 47.3) % width,
-        y = floorY - 8 + ((i * 29.7) % (108 - floorY));
-      ctx.beginPath();
-      ctx.arc(x, y, 0.35, 0, 7);
-      ctx.fill();
-    }
   }
 };
 /* goal for 1 star and for 3 stars per level, set from thousands of simulated rounds (see tools/dnsim.js) */

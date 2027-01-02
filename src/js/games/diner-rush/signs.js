@@ -31,17 +31,20 @@ const star5 = (ctx, x, y, r, fill, stroke, lw) => {
 /* where a queued job points, so the player sees her plan on the room itself */
 const queueSpot = (state, layout, q) =>
   q.k === 'tab'
-    ? [layout.tab[q.i][0] - (state.tab[q.i].ctr ? 9.5 : 5.4), layout.tab[q.i][1] - 20.5]
+    ? [
+        layout.tab[q.i][0] - (state.tab[q.i].ctr ? 9 : seatsOf(state.tab[q.i]) < 3 ? 13 : 16.5) * (state._ts || 1),
+        layout.tab[q.i][1] - 2,
+      ]
     : q.k === 'clip'
-      ? [layout.clip[0] + 6, layout.clip[1] - 13]
+      ? [layout.clip[0] - 7, layout.clip[1] - 3]
       : q.k === 'tub'
         ? [layout.tub[0] - 9, layout.tub[1] - 9]
         : q.k === 'pod'
           ? [layout.pod[0] + 5, layout.pod[1] - 13]
           : q.k === 'drink'
-            ? [layout.x1 - 1.5, layout.K - 20]
+            ? [layout.x1 - 11, layout.K - 13]
             : q.k === 'pass'
-              ? [layout.pass[q.j][0] - 5, layout.pass[q.j][1] - 6]
+              ? [layout.pass[q.j][0] - 4.6, layout.pass[q.j][1] - 5]
               : q.k === 'hc'
                 ? [layout.W * 0.255 + 5, 57]
                 : q.k === 'mop'
@@ -51,38 +54,6 @@ const queueSpot = (state, layout, q) =>
                     })()
                   : null;
 window.dinerGuestQueue = (ctx, state, layout) => {
-  attempt(() =>
-    state.fl.forEach(server => {
-      if (server.walk) return;
-      const fy = server.y * state.H;
-      layout.tab.forEach(([tx, ty], i) => {
-        if (Math.abs(server.x - tx) < 8 && Math.abs(fy - (ty + 2.5)) < 4) {
-          const bx = server.x + 8.5,
-            by = fy - 21;
-          ctx.save();
-          ctx.translate(bx, by);
-          ctx.rotate(0.12);
-          ctx.fillStyle = 'rgba(0,0,0,.25)';
-          ctx.beginPath();
-          ctx.roundRect(-2.9, -3.1, 6.4, 7, 0.8);
-          ctx.fill();
-          ctx.fillStyle = '#FFE14A';
-          ctx.strokeStyle = '#2A2035';
-          ctx.lineWidth = 0.45;
-          ctx.beginPath();
-          ctx.roundRect(-3.2, -3.5, 6.4, 7, 0.8);
-          ctx.fill();
-          ctx.stroke();
-          ctx.font = dnF(4.8, 900);
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#2A2035';
-          ctx.fillText(String(i + 1), 0, 0.1);
-          ctx.restore();
-        }
-      });
-    }),
-  );
   const server = state.fl[state.meI];
   if (!server) return;
   server.q.forEach((q, k) => {
@@ -119,7 +90,7 @@ window.dinerGlow = (ctx, state, layout, t) => {
       ctx.ellipse(x, y, rx, ry, 0, 0, 7);
       ctx.stroke();
     };
-  if (server.order.length && !server.q.some(q => q.k === 'clip')) ring(layout.clip[0], layout.clip[1] - 6, 8, 9);
+  if (server.order.length && !server.q.some(q => q.k === 'clip')) ring(layout.clip[0], layout.clip[1] - 5.5, 8, 7.5);
   if (server.dish && !server.q.some(q => q.k === 'tub')) ring(layout.tub[0], layout.tub[1] - 8, 12, 10);
 };
 window.dinerWithCommas =
@@ -398,7 +369,13 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = hot ? HUD_THEME.red : HUD_THEME.ink;
-    ctx.fillText(left > 0 ? formatClock(left) : ((ctx.font = dnF(2.5, 900)), 'CLOSED'), cx, cy + 11);
+    ctx.fillText(
+      left > 0
+        ? formatClock(left)
+        : ((ctx.font = dnF(2.5, 900)), guestsLeft(state) ? guestsLeft(state) + ' LEFT' : 'CLOSED'),
+      cx,
+      cy + 11,
+    );
   }
   /* the stop button lives in the bottom-left corner in both phone positions */
   {
@@ -685,17 +662,76 @@ const levelFlag = n => {
 };
 const smallHeading = text =>
   `<div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">${text}</div>`;
-/* the restaurant you have reached, with its guests in line: the picture on the first page of an upright phone */
-const welcomeScene = restaurant => {
-  const guests = ['lady', 'teen-2', 'senior', 'biz-2', 'teen']
-    .map(
-      (kind, n) =>
-        `<i class="diner-scene-guest" style="left:${45 + n * 11.5}%;background-image:url(gi/diner/phone/guests-${kind}.webp?v=6);background-position:0 ${((n * 3) % 4) * 33.333}%"></i>`,
-    )
-    .join('');
-  return `<div class="diner-scene" aria-hidden="true" style="--front:${restaurant.cf || '#B51C24'};--front-stripe:${restaurant.cs || '#E0343C'};--floor:${restaurant.floor};--floor-square:${restaurant.floor2 || restaurant.floor}"><i class="diner-scene-cook"></i><i class="diner-scene-counter"></i><img src="${GameArt.dn_burger}" alt="" style="left:6%"><img src="${GameArt.dn_pancake}" alt="" style="left:28.5%">${guests}</div>`;
+/* the restaurant you have reached, as it looks in the game: the picture on the first page of an upright phone */
+const welcomeScene = restaurant =>
+  `<canvas class="diner-scene" aria-hidden="true" data-restaurant="${REST.indexOf(restaurant)}"></canvas>`;
+const WELCOME_GUESTS = [
+  { ty: 0, n: 2, cols: ['p', 'p'], p: 5, id: 1 },
+  { ty: 1, n: 2, cols: ['b', 'b'], p: 5, id: 2 },
+  { ty: 2, n: 1, cols: ['y'], p: 5, id: 3 },
+];
+let welcomeTimer = 0;
+const paintWelcome = () => {
+  clearInterval(welcomeTimer);
+  const since = performance.now();
+  welcomeTimer = setInterval(() => {
+    const canvas = document.querySelector('canvas.diner-scene'),
+      t = performance.now();
+    if (!canvas) return t - since > 2000 && clearInterval(welcomeTimer);
+    if (!canvas.clientWidth || document.hidden) return;
+    const detail = Math.min(3, devicePixelRatio || 1),
+      wide = Math.round(canvas.clientWidth * detail),
+      high = Math.round(canvas.clientHeight * detail),
+      unit = high / 62,
+      W = wide / unit,
+      [couple, friends, alone] = WELCOME_GUESTS,
+      state = {
+        cfg: { r: +canvas.dataset.restaurant },
+        phase: 'page',
+        t: 1,
+        T: 9,
+        tab: [],
+        L: [],
+        fl: [],
+        run: [],
+        spill: [],
+      },
+      layout = {
+        W,
+        K: 30,
+        x0: W * 0.36,
+        x1: W * 0.95,
+        clip: [W * 0.36 + 9, 21],
+        pass: [0.5, 0.68, 0.8].map(at => [W * at, 21]),
+      },
+      ctx = canvas.getContext('2d');
+    Object.assign(state, {
+      kit: [{ i: 1, t: 2, whole: 4 }],
+      pass: [{ i: 0, f: 0 }, null, { i: 2, f: 1 }],
+      sel: -1,
+      sty: '',
+    });
+    if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high });
+    ctx.setTransform(unit, 0, 0, unit, 0, 0);
+    drawRoom(ctx, state, layout);
+    drawDoor(ctx, state, layout, 0);
+    drawKitchen(ctx, state, layout, t);
+    drawCounter(ctx, state, layout, t);
+    const table = { cap: 2, st: 'eat', t: 9, sc: ['p', 'p'], c: couple };
+    state.tab = [table];
+    drawTable(ctx, state, table, 0, W * 0.68, 59, t);
+    [
+      [alone, 0, W * 0.135 - 3, 43],
+      [friends, 1, W * 0.135 + 8, 57],
+      [friends, 0, W * 0.135 + 1, 58],
+    ].forEach(([guest, k, x, y]) => {
+      footShadow(ctx, x, y);
+      drawGuest(ctx, guest, k, 'stand', x, y, { breathing: 7, flip: k === 1 });
+    });
+  }, 90);
 };
 const homeCard = scored => {
+  if (!scored) paintWelcome();
   const progress = dinerProgress(),
     tot = m => Object.values((progress[m] || {}).s || {}).reduce((a, b) => a + b, 0),
     pill = n =>

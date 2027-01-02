@@ -378,6 +378,20 @@
       ],
       head: [['x', 10]],
     },
+    /* the fork is down at the plate */
+    dip: {
+      upper_armR: [['x', -34]],
+      forearmR: [
+        ['z', 26],
+        ['x', -52],
+      ],
+      upper_armL: [['x', -30]],
+      forearmL: [
+        ['z', -20],
+        ['x', -62],
+      ],
+      head: [['x', 17]],
+    },
     /* waiting at the table: the hands lie on it */
     table: {
       upper_armR: [['x', -26]],
@@ -419,6 +433,19 @@
         ['z', -8],
       ],
       forearmR: [['x', -84]],
+    },
+    /* one hand up: we would like to order, or to pay */
+    call: {
+      upper_armR: [
+        ['x', -140],
+        ['z', 30],
+      ],
+      forearmR: [['x', -50]],
+      upper_armL: [['x', -26]],
+      forearmL: [
+        ['z', -24],
+        ['x', -66],
+      ],
     },
     bent: { spine: [['x', 13]], chest: [['x', 7]], head: [['x', -12]] },
   };
@@ -596,25 +623,54 @@
       14,
     );
   };
-  /* stands a figure up in its pose with everything it holds, ready for its picture */
-  const pose = (T, figure, guest, options) => {
-    figure.play(options.anim || 'idle');
+  /* a figure that is asked for several poses, one after the other: put(options) gives the group to photograph */
+  const actor = async (kit, guest) => {
+    const { T } = kit,
+      figure = kit.make(guest.person);
+    kit.people.delete(figure);
+    if (figure.shadow) figure.shadow.visible = false;
+    // the shading of the hair is worked out a moment later
+    while (figure.busy) await new Promise(done => setTimeout(done, 30));
+    figure.play('idle');
     figure.update(0.001);
-    if (guest.suit) {
-      figure.root.updateMatrixWorld(true);
-      suitFront(T, figure);
-    }
-    figure.mixer.update(options.t || 0);
-    figure.over = poseOf([guest.bent && 'bent', ...(options.poses || [])]);
-    figure.applyOver();
+    await new Promise(done => setTimeout(done, 60));
     figure.root.updateMatrixWorld(true);
-    const things = thingsFor(T, figure);
-    for (const name of (options.things || []).filter(Boolean)) THINGS[name](things);
-    figure.root.rotation.y = options.yaw || 0;
-    figure.root.scale.multiplyScalar(guest.size || 1);
-    figure.root.scale.x *= guest.wide || 1;
-    figure.root.scale.z *= guest.wide || 1;
-    figure.root.updateMatrixWorld(true);
+    if (guest.suit) suitFront(T, figure);
+    const size = guest.size || 1,
+      wide = guest.wide || 1;
+    let held = null;
+    return {
+      figure,
+      put({ anim = 'idle', t = 0, poses = [], things = [], turn = 0, half = null }) {
+        if (held) held.place.removeFromParent();
+        figure.root.scale.setScalar(1);
+        figure.root.position.set(0, 0, 0);
+        figure.root.rotation.set(0, 0, 0);
+        figure.over = null;
+        figure.play(anim);
+        /* the pose before has faded out after a second, then the clock of the movement is set */
+        figure.update(0.001);
+        figure.mixer.update(1.5);
+        for (const action of Object.values(figure.acts)) if (action.time !== undefined) action.time = t;
+        /* on the way from one movement to another */
+        if (half) {
+          const other = figure.acts[half];
+          other.reset().play();
+          other.setEffectiveWeight(0.5);
+          figure.acts[anim].setEffectiveWeight(0.5);
+        }
+        figure.mixer.update(0);
+        if (half) figure.acts[half].stop();
+        figure.over = poseOf([guest.bent && 'bent', ...poses]);
+        if (turn) figure.over = { ...figure.over, head: [...(figure.over.head || []), ['y', turn]] };
+        figure.applyOver();
+        figure.root.updateMatrixWorld(true);
+        held = thingsFor(T, figure);
+        for (const name of things.filter(Boolean)) THINGS[name](held);
+        figure.root.scale.set(size * wide, size, size * wide);
+        return figure.root;
+      },
+    };
   };
-  window.dinerGuests = { dress, pose, POSES, THINGS };
+  window.dinerGuests = { dress, actor, POSES, THINGS };
 })();
