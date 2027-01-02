@@ -78,18 +78,7 @@ const DNP = (() => {
     return canvas;
   };
   /* a breath between two pictures, so the page keeps moving under the finger */
-  const rest = () => new Promise(r => setTimeout(r, 20));
-  const overlays = {
-    /* a plate flat on the hand in front, the other arm swings along */
-    one: { upper_armR: [['x', -20]], forearmR: [['x', -70]] },
-    /* a plate on each hand, the far one up at the shoulder */
-    two: {
-      upper_armR: [['x', -14]],
-      forearmR: [['x', -62]],
-      upper_armL: [['x', -78]],
-      forearmL: [['x', -30]],
-    },
-  };
+  const rest = () => new Promise(r => setTimeout(r, 12));
   const flCh = who => {
     try {
       return JSON.parse(JSON.stringify(CH.get(who)));
@@ -97,10 +86,9 @@ const DNP = (() => {
       return null;
     }
   };
-  /* the server in the same frame every time, so a hand is always at the same spot of the picture */
-  const SERVER_STEPS = 6,
-    JOY_STEPS = 8,
+  const JOY_STEPS = 8,
     JOY_TIME = 1.2;
+  /* the winner's card: the same frame every time */
   const framed = (ch, options) => {
     const tall = options.high ? 400 : 320,
       big = snapO(ch, { ...options, w: 600, h: tall * 2, framed: true }),
@@ -111,6 +99,70 @@ const DNP = (() => {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(big, 0, 0, 300, tall);
     return crop(canvas) && canvas.toDataURL('image/png');
+  };
+  /* every pose of a server on one sheet, seen from the same height as the furniture and the guests */
+  const serverSheet = async ch => {
+    const { T } = kit,
+      { left, right, bottom, top, scale } = SERVER_CELL,
+      wide = Math.round((right - left) * scale),
+      high = Math.round((top - bottom) * scale),
+      sheet = document.createElement('canvas'),
+      ctx = sheet.getContext('2d'),
+      scene = new T.Scene(),
+      camera = new T.OrthographicCamera(left, right, top, bottom, 0.1, 30),
+      figure = kit.make(ch),
+      turned = new T.Group(),
+      leaning = new T.Group();
+    attempt(() => kit.people.delete(figure));
+    sheet.width = wide * SERVER_COLUMNS;
+    sheet.height = high * Math.ceil(SERVER_POSES.length / SERVER_COLUMNS);
+    ctx.imageSmoothingQuality = 'high';
+    kit.lights(scene);
+    if (figure.shadow) figure.shadow.visible = false;
+    turned.add(figure.root);
+    leaning.add(turned);
+    leaning.rotation.x = -0.1;
+    scene.add(leaning);
+    camera.position.set(0, Math.sin(SEEN_FROM) * 10, Math.cos(SEEN_FROM) * 10);
+    camera.lookAt(0, 0, 0);
+    if (!kit.meshRenderer) {
+      kit.meshRenderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      kit.meshRenderer.outputColorSpace = T.SRGBColorSpace;
+    }
+    figure.play('idle');
+    figure.update(0.001);
+    await rest();
+    for (const [k, [, { anim, t, yaw, over }]] of SERVER_POSES.entries()) {
+      figure.over = null;
+      figure.play(anim);
+      figure.update(0.001);
+      figure.mixer.update(1.5);
+      for (const action of Object.values(figure.acts)) if (action.time !== undefined) action.time = t;
+      figure.mixer.update(0);
+      figure.over = over;
+      figure.applyOver();
+      turned.rotation.y = yaw;
+      kit.meshRenderer.setSize(wide * 2, high * 2, false);
+      kit.meshRenderer.render(scene, camera);
+      ctx.drawImage(
+        kit.meshRenderer.domElement,
+        (k % SERVER_COLUMNS) * wide,
+        Math.floor(k / SERVER_COLUMNS) * high,
+        wide,
+        high,
+      );
+      await rest();
+    }
+    attempt(() => figure.dispose());
+    /* nothing came out, the phone took the 3D away: the plain server stays */
+    if (!ctx.getImageData(0, 0, wide, high).data.some(value => value > 8)) return null;
+    const blob = await new Promise(done => sheet.toBlob(done, 'image/webp', 0.92));
+    return new Promise((done, failed) => {
+      const reader = new FileReader();
+      reader.onload = () => done(reader.result);
+      reader.onerror = failed;
+      reader.readAsDataURL(blob);
+    });
   };
   const crop = canvas => {
     const ctx = canvas.getContext('2d'),
@@ -173,7 +225,6 @@ const DNP = (() => {
       return;
     }
     if (match[2]) {
-      // the waitress: walk, walk carrying, standing carrying
       const who = match[3],
         ch = flCh(who);
       if (!ch) return;
@@ -182,23 +233,10 @@ const DNP = (() => {
       } catch (error) {
         report(error);
       }
-      for (const [hands, over] of [
-        ['w', null],
-        ['c', overlays.one],
-        ['d', overlays.two],
-      ]) {
-        const shoot = (name, options) => {
-          const key = 'dn_f' + hands + '_' + who + '_' + name,
-            picture = framed(ch, { over, ...options });
-          /* nothing came out, the phone took the 3D away: the drawn server stays */
-          if (!picture) return rest();
-          GameArt[key] = picture;
-          ver[key] = (ver[key] || 0) + 1;
-          return rest();
-        };
-        for (let j = 0; j < SERVER_STEPS; j++) await shoot(j, { anim: 'walk', t: j / SERVER_STEPS + 0.08, yaw: 1.2 });
-        await shoot('s', { anim: 'idle', t: 0.4, yaw: over ? 1.2 : 0.45 });
-      }
+      const picture = await serverSheet(ch);
+      if (!picture) return;
+      GameArt[k] = picture;
+      ver[k] = (ver[k] || 0) + 1;
       tot++;
       return;
     }
@@ -220,7 +258,7 @@ const DNP = (() => {
     }
   }
   /* finished pictures stay on the phone for three days. Another look of the server or the cook needs another number here */
-  const PEOPLE_PICTURES = 8;
+  const PEOPLE_PICTURES = 9;
   const KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
     KU = k => {
       const match = tsAt(k),
@@ -320,18 +358,14 @@ const DNP = (() => {
     return i.complete && i.naturalWidth;
   };
   return {
-    mv(k) {
+    /* the sheet with every pose of a server, once it is there */
+    serverSheet(who) {
+      if (!who) return null;
+      const k = 'dn_fw_' + who + '_0';
+      /* one quick picture of them first, for the seconds until the sheet is done */
+      if (!ok(k)) this.want('dn_fl_' + who);
       this.want(k);
-      return ok(k) ? k : null;
-    },
-    /* the picture of the server for what is on their hands right now */
-    flo2(server, t, things = 0) {
-      if (!server.who) return null;
-      const who = server.who;
-      this.want('dn_fw_' + who + '_0');
-      const step = Math.floor(((server.ph != null ? server.ph / (Math.PI * 2) : t / 500) % 1) * SERVER_STEPS),
-        k = 'dn_f' + (things > 1 ? 'd' : things ? 'c' : 'w') + '_' + who + '_' + (server.walk ? step : 's');
-      return ok(k) ? k : null;
+      return ok(k) ? im(k) : null;
     },
     /* the server on the card at the end of a shift */
     joy(who, happy, elapsed) {
@@ -363,15 +397,11 @@ const DNP = (() => {
     ver: k => ver[k] || 0,
     /* everybody who can come in tonight, asked for while the pages of the game are open */
     all() {
-      cookSheet();
-      TY.forEach(({ k }) => [k, k + '-2'].forEach(guestSheet));
-      setTimeout(
-        () => Object.keys(GUEST_SHEETS).forEach(k => (k === 'critic' ? [k] : [k, k + '-2']).forEach(guestSheet)),
-        2500,
-      );
+      ['things', 'chef'].forEach(pictureSheet);
       setTimeout(pump, 700);
       if (this.asked) return;
       this.asked = true;
+      later.push('dn_fl_' + me, 'dn_fl_' + other(me));
       later.push('dn_fw_' + me + '_0', 'dn_fw_' + other(me) + '_0', 'dn_fe_' + me + '_0', 'dn_fe_' + other(me) + '_0');
     },
     get busy() {
@@ -404,119 +434,13 @@ const im = k => {
       personImages[k] = i._n;
       return i._n;
     }
-    window.dinerPictureMissing = 1;
   }
   return i;
 };
-/* the cook behind the counter: three poses side by side, made by tools/diner-guests/chef.js */
-let cook = null;
-const cookSheet = () => {
-  if (!cook) {
-    cook = new Image();
-    cook.decoding = 'async';
-    cook.onerror = () => setTimeout(() => (cook = null), 4000);
-    cook.src = 'gi/diner/chef.webp?v=5';
-  }
-  return cook;
-};
-/* to and fro while there is nothing to do (a little, where two cooks share the kitchen), beside the grill as soon as an order is in */
-const cookPlace = (state, layout, t) => {
-  const busy = state.kit.length > 0,
-    shared = bought(state, 'station'),
-    spot = shared ? (layout.pass[0][0] + layout.pass[1][0]) / 2 : busy ? layout.x0 + 35 : layout.chef[0],
-    to = spot + (busy ? Math.sin(t / 260) * 1.2 : Math.sin(t / 1100) * (shared ? 2 : 8)),
-    place = (state.cookPlace = state.cookPlace || { x: to, t });
-  place.x += (to - place.x) * Math.min(1, Math.max(0, t - place.t) / 260);
-  place.t = t;
-  return place.x;
-};
-const steam = (ctx, x, y, t) => {
-  for (let k = 0; k < 7; k++) {
-    const age = (t / 1500 + k / 7) % 1;
-    ctx.fillStyle = 'rgba(255,255,255,' + 0.34 * Math.sin(age * Math.PI) + ')';
-    ctx.beginPath();
-    ctx.arc(x + ((k * 3) % 7) - 3 + Math.sin(t / 400 + k * 2) * 0.6, y - age * 8, 1.1 + age * 1.9, 0, 7);
-    ctx.fill();
-  }
-};
-/* seen down to the coat: `bottom` is where the counter begins, `tall` how much of the window there is */
-const drawCook = (ctx, x, bottom, tall, t, busy) => {
-  const sheet = cookSheet();
-  if (!sheet.complete || !sheet.naturalWidth) return;
-  const wide = sheet.naturalWidth / 3,
-    seen = 0.92,
-    step = [0, 1, 2, 1][Math.floor(t / (busy ? 170 : 420)) % 4],
-    w = (tall / seen) * (wide / sheet.naturalHeight);
-  ctx.drawImage(
-    sheet,
-    wide * step,
-    0,
-    wide,
-    sheet.naturalHeight * seen,
-    x - w / 2,
-    bottom - tall + Math.sin(t / 300) * 0.15,
-    w,
-    tall,
-  );
-};
 /* how many levels of an upgrade this restaurant has */
 const bought = (state, upgrade) => (state.up && state.up[upgrade]) || 0;
-/* everybody in the kitchen: the cook, and with the Second cook upgrade one more beside the fryer, who helps as soon as two orders are in */
-const drawCooks = (ctx, state, layout, bottom, tall, t) => {
-  if (bought(state, 'station')) {
-    const helps = state.kit.length > 1,
-      x = (layout.pass[1][0] + layout.pass[2][0]) / 2 + (helps ? Math.sin(t / 240 + 2) : Math.sin(t / 1300 + 2) * 2);
-    ctx.save();
-    ctx.translate(2 * x, 0);
-    ctx.scale(-1, 1);
-    drawCook(ctx, x, bottom, tall * 0.95, t + 900, helps);
-    ctx.restore();
-  }
-  drawCook(ctx, cookPlace(state, layout, t), bottom, tall, t, state.kit.length > 0);
-};
-/*
- * The guests: one picture per kind, made by tools/diner-guests. A row for each colour, a column for each pose.
- * Standing guests fill a frame of 240 by 256, guests on a chair 200/225 of it.
- */
-const GUEST_COLUMNS = [
-    'stand',
-    'walk0',
-    'walk1',
-    'walk2',
-    'walk3',
-    'walk4',
-    'walk5',
-    'sit',
-    'read',
-    'eat',
-    'cross',
-    'crossSit',
-  ],
-  GUEST_STEPS = 6,
-  /* the plain drawings to show until the picture of a kind has arrived: standing, seated */
-  GUEST_SHEETS = {
-    lady: [11, 4],
-    teen: [10, 8],
-    senior: [12, 5],
-    biz: [13, 6],
-    book: [12, 7],
-    phone: [13, 6],
-    big: [10, 8],
-    vip: [11, 9],
-    critic: [12, 5],
-  },
-  guestSheets = {};
-const guestSheet = kind => {
-  let sheet = guestSheets[kind];
-  if (!sheet) {
-    sheet = guestSheets[kind] = new Image();
-    sheet.decoding = 'async';
-    sheet.onerror = () => setTimeout(() => delete guestSheets[kind], 4000);
-    sheet.src =
-      'gi/diner/' + (Math.min(screen.width, screen.height) <= 500 ? 'phone/' : '') + 'guests-' + kind + '.webp?v=6';
-  }
-  return sheet;
-};
+/* who looks like what before their picture has arrived: a plain drawing for each kind */
+const PLAIN_GUESTS = { lady: 11, teen: 10, senior: 12, biz: 13, book: 12, phone: 13, big: 10, vip: 11, critic: 12 };
 /* what somebody looks like: a special guest first, otherwise the kind of their group */
 const guestKind = guest =>
   guest.critic
@@ -533,98 +457,41 @@ const guestKind = guest =>
               ? 'biz'
               : TY[guest.ty || 0].k;
 /* a second guest of the same colour is another person: a couple, not twins (four of them sit crosswise) */
-const guestPicture = (guest, k, pose) => {
+const guestSheet = (guest, k) => {
   const kind = guestKind(guest),
     colour = guest.cols[k] || 'p',
     before = guest.cols.slice(0, k).filter(other => other === colour).length,
     second = (before % 4) % 3 && kind !== 'critic' ? '-2' : '';
-  return 'guest:' + kind + second + ':' + colour + ':' + pose;
+  return 'guests-' + kind + second + '-' + colour;
 };
-/* the piece of a picture that shows `k` */
-const pieceOf = k => {
-  if (k.startsWith('guest:')) {
-    const [, kind, colour, pose] = k.split(':'),
-      sheet = guestSheet(kind),
-      seated = /sit|read|eat/i.test(pose);
-    if (sheet.complete && sheet.naturalWidth) {
-      const wide = sheet.naturalWidth / GUEST_COLUMNS.length,
-        high = sheet.naturalHeight / 4;
-      return {
-        image: sheet,
-        x: GUEST_COLUMNS.indexOf(pose) * wide,
-        y: 'pgyb'.indexOf(colour) * high,
-        w: seated ? wide * 0.948 : wide,
-        h: high,
-        frame: seated ? 0 : 2.72,
-      };
-    }
-    const plain = GUEST_SHEETS[kind.replace('-2', '')];
-    k = 'dn_' + (seated ? 's' + plain[1] : 't' + plain[0]) + colour;
-  }
-  const image = im(k);
-  if (!image.complete || !image.naturalWidth) {
-    window.dinerPictureMissing = 1;
-    /* a chair stays gray until its color is there */
-    return /^df_chair_[pgyb]$/.test(k) ? pieceOf('df_chair_n') : null;
-  }
-  return {
-    image,
-    x: 0,
-    y: 0,
-    w: image.naturalWidth,
-    h: image.naturalHeight,
-    frame: /^dn_f[wcd]_/.test(k) ? 1.5 : 0,
-  };
+/* guest number k of a group in one pose, their spot on the floor at x, y; `breathing` from how high up, in units */
+const drawGuest = (ctx, guest, k, pose, x, y, { size = 1, flip = false, breathing = 0 } = {}) => {
+  const sheet = guestSheet(guest, k),
+    grow = breathing ? breath((guest.id || 0) + k * 1.3) : 1;
+  if (
+    breathing
+      ? putBreathing(ctx, sheet, pose, x, y, size, flip, breathing, grow)
+      : put(ctx, sheet, pose, x, y, size, flip)
+  )
+    return;
+  if (standInsNow())
+    spr(ctx, 'dn_t' + PLAIN_GUESTS[guestKind(guest)] + (guest.cols[k] || 'p'), x, y, 6.6 * size, 0, flip);
 };
-/* somebody in a frame has air around them: `frame` is how much wider the frame is than the person */
+/* a whole picture, its bottom in the middle at x, y */
 const spr = (c, k, x, y, w, a, flip) => {
-  const piece = pieceOf(k);
-  if (!piece) return;
-  if (piece.frame) w *= piece.frame;
-  const h = (w * piece.h) / piece.w;
-  if (piece.frame) y += h * 0.04;
+  const image = im(k);
+  if (!image.complete || !image.naturalWidth) return;
+  const h = (w * image.naturalHeight) / image.naturalWidth;
   c.save();
   c.translate(x, y);
   if (flip) c.scale(-1, 1);
-  c.drawImage(piece.image, piece.x, piece.y, piece.w, piece.h, -w / 2, a === 'c' ? -h / 2 : -h, w, h);
+  c.drawImage(image, -w / 2, a === 'c' ? -h / 2 : -h, w, h);
   c.restore();
 };
 /* people who wait breathe: how tall they are at this moment, each in their own time */
 const STILL_PEOPLE = matchMedia('(prefers-reduced-motion: reduce)');
 const breath = (who, strength = 1) =>
-  STILL_PEOPLE.matches ? 1 : 1 + 0.011 * strength * Math.sin(performance.now() / 480 + who * 1.7);
-/* somebody on a chair: the edge at the table is at ex; part 'up' = above the table line, 'lo' = below it */
-/* how much of somebody at the back of a table shows above it: just short of the cushion they sit on */
-const ABOVE_TABLE = 0.56;
-const sprE = (ctx, k, ex, y, h, flip, part) => {
-  const piece = pieceOf(k);
-  if (!piece) return;
-  const w = (h * piece.w) / piece.h,
-    from = part === 'lo' ? ABOVE_TABLE : 0,
-    to = part === 'up' ? ABOVE_TABLE : 1;
-  ctx.save();
-  ctx.translate(ex, y);
-  if (flip) ctx.scale(-1, 1);
-  if (part !== 'lo') {
-    /* the legs stay where they are, the body rises from the edge of the table */
-    const still = part === 'up' ? -h * (1 - ABOVE_TABLE) : 0;
-    ctx.translate(0, still);
-    ctx.scale(1, breath(ex + y));
-    ctx.translate(0, -still);
-  }
-  ctx.drawImage(
-    piece.image,
-    piece.x,
-    piece.y + piece.h * from,
-    piece.w,
-    piece.h * (to - from),
-    -w,
-    -h * (1 - from),
-    w,
-    h * (to - from),
-  );
-  ctx.restore();
-};
+  STILL_PEOPLE.matches ? 1 : 1 + 0.012 * strength * Math.sin(performance.now() / 480 + who * 1.7);
 const FOOD = ['burger', 'pancake', 'pie', 'cake', 'salad', 'shake'],
   OL = '#2A2035',
   GOAL = 1500;
@@ -686,9 +553,10 @@ const act = (state, kind, base, x, y, col) => {
   );
   return pts;
 };
+/* the heart rises beside them, not in front of the server's face */
 const love = (state, customer, d, x, y) => {
   customer.p = Math.min(5, customer.p + d);
-  (state.hp = state.hp || []).push({ x, y, t: performance.now() });
+  (state.hp = state.hp || []).push({ x: x - 12, y: y - 4, t: performance.now() });
 };
 window.dnPopOne = (state, s, x, y, col, big) => {
   (state.dp = state.dp || []).push({ s, x, y, col, big, t: performance.now() });
@@ -714,7 +582,7 @@ const geo = state => {
   if (innerWidth > innerHeight) {
     const Wf = (100 * innerWidth) / innerHeight,
       clear = Math.max(Math.min(176, Wf), Wf - (200 * cameraSide()) / innerHeight),
-      W = Math.min(clear, window.dinerHasRoomPicture && window.dinerHasRoomPicture(state) ? 192 : clear);
+      W = clear;
     if (Wf < 176) return { rot: 0, full: 1, W: 176, ox: 0, k: Wf / 176 };
     return { rot: 0, full: 1, W, ox: (Wf - W) / 2, k: 1 };
   }

@@ -55,6 +55,7 @@ const snapOf = state =>
       order: F.order,
       face: F.face || 1,
       walk: F.walk ? 1 : 0,
+      does: F.does && state.t - F.does.t < 1.2 ? F.does : 0,
       who: F.who,
       q: F.q.map(q => ({ k: q.k, i: q.i == null ? -1 : q.i, j: q.j == null ? -1 : q.j, clr: q.clr ? 1 : 0 })),
     })),
@@ -203,6 +204,7 @@ const netIn = (state, packet) => {
     F.order = f.order;
     F.face = f.face;
     F.walk = f.walk;
+    F.does = f.does || null;
     F.who = f.who;
     F.q = f.q;
   });

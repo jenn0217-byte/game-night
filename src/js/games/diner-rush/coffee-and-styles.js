@@ -132,106 +132,6 @@ A.dn_cake = mk(96, 96, ctx => {
   ctx.stroke();
 });
 window.GameArt = A;
-/* the teen's seated picture had a milkshake: take it out and give him a hot cocoa mug instead */
-['p', 'g', 'y', 'b'].forEach(cl => {
-  const k = 'dn_s8' + cl;
-  if (!A[k]) return;
-  const image = new Image();
-  image.onload = () => {
-    attempt(() => {
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(image, 0, 0);
-      const sx = canvas.width / 150,
-        sy = canvas.height / 201;
-      ctx.clearRect(95 * sx, 84 * sy, 30 * sx, 45 * sy);
-      const imageData = ctx.getImageData(90 * sx, 70 * sy, 32 * sx, 16 * sy),
-        px = imageData.data;
-      for (let q = 0; q < px.length; q += 4) {
-        const r = px[q],
-          g = px[q + 1],
-          b = px[q + 2];
-        if (r > 190 && b > 150 && g < 200 && r - g > 25) px[q + 3] = 0;
-      }
-      ctx.putImageData(imageData, 90 * sx, 70 * sy);
-      {
-        const imageData = ctx.getImageData(86 * sx, 76 * sy, 10 * sx, 14 * sy),
-          q = imageData.data;
-        for (let n = 0; n < q.length; n += 4) {
-          if (q[n] > 150 && q[n + 1] < 90 && q[n + 2] < 90) q[n + 3] = 0;
-        }
-        ctx.putImageData(imageData, 86 * sx, 76 * sy);
-      }
-      ctx.save();
-      ctx.scale(sx, sy);
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = OL;
-      /* iced coffee to go: clear cup, coffee with a milk swirl, dome lid, and the straw he is already sipping */
-      ctx.lineWidth = 2;
-      ctx.fillStyle = 'rgba(225,240,250,.95)';
-      ctx.beginPath();
-      ctx.moveTo(98, 92);
-      ctx.lineTo(121, 92);
-      ctx.lineTo(118, 126);
-      ctx.lineTo(101, 126);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#8A5230';
-      ctx.beginPath();
-      ctx.moveTo(99.3, 98);
-      ctx.lineTo(119.7, 98);
-      ctx.lineTo(117.6, 124.6);
-      ctx.lineTo(101.4, 124.6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#E9C9A8';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(101, 104);
-      ctx.quadraticCurveTo(110, 99, 118, 105);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(102, 111);
-      ctx.quadraticCurveTo(110, 107, 117, 112);
-      ctx.stroke();
-      ctx.fillStyle = '#4C8DF0';
-      ctx.fillRect(100.5, 114, 18, 4.2);
-      ctx.strokeStyle = OL;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(100.5, 114, 18, 4.2);
-      ctx.fillStyle = 'rgba(255,255,255,.9)';
-      ctx.beginPath();
-      ctx.moveTo(96.5, 92);
-      ctx.lineTo(122.5, 92);
-      ctx.quadraticCurveTo(122, 85, 109.5, 84);
-      ctx.quadraticCurveTo(97, 85, 96.5, 92);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = OL;
-      ctx.lineWidth = 3.4;
-      ctx.beginPath();
-      ctx.moveTo(97, 83);
-      ctx.lineTo(104, 90);
-      ctx.stroke();
-      ctx.strokeStyle = '#F3B6C4';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(97, 83);
-      ctx.lineTo(104, 90);
-      ctx.stroke();
-      ctx.restore();
-      const u = canvas.toDataURL();
-      A[k] = u;
-      attempt(() => (im(k).src = u));
-    });
-  };
-  image.src = A[k];
-});
 /* menu: fries take the milkshake's place; dessert is pie or cake */
 FOOD[5] = 'fries';
 FOOD[6] = 'cake';
@@ -353,6 +253,7 @@ D.initStyles = function (state, seed, dn0) {
   state.sty = dinerGame && progress.styOn && (progress.sty || {})[progress.styOn] ? progress.styOn : '';
   state.decor = dinerGame ? owned(progress) : 0;
   state.drinkMax = 12;
+  attempt(() => fetchShift(state));
 };
 
 /* decor patience: a slower heart drain for every style owned (4% each) */
@@ -373,8 +274,8 @@ window.dinerPourCoffee = (state, F, T, x, y) => {
 window.dinerCoffeeSigns = (ctx, state, L, t) => {
   window.dinerWallSigns(ctx, state, L, t);
   attempt(() => {
-    const x = L.x1 - 6,
-      y = L.K - 15;
+    const x = L.x1 - 6.5,
+      y = L.K - 16;
     if (state.drinkCd > 0 && !(state.fl && state.fl.some(F => F.drink))) {
       const f = state.net && state.net.role === 'guest' ? 0.5 : 1 - Math.max(0, state.drinkCd) / (state.drinkMax || 12);
       ctx.fillStyle = 'rgba(255,255,255,.92)';
@@ -390,22 +291,7 @@ window.dinerCoffeeSigns = (ctx, state, L, t) => {
       ctx.arc(x + 5.6, y - 3.6, 2.3, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
       ctx.closePath();
       ctx.fill();
-    } else {
-      ctx.strokeStyle = 'rgba(255,255,255,.95)';
-      ctx.lineWidth = 0.8;
-      for (let k = 0; k < 2; k++) {
-        const ph = (t / 900 + k * 0.5) % 1;
-        ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
-        ctx.beginPath();
-        const bx = x - 1 + k * 2,
-          by = y - 3 - ph * 5;
-        ctx.moveTo(bx, by + 2);
-        ctx.quadraticCurveTo(bx - 1, by + 1, bx, by);
-        ctx.quadraticCurveTo(bx + 1, by - 1, bx, by - 2);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
+    } else steamFrom(ctx, x, y - 5, t, 0.7);
   });
 };
 
@@ -488,8 +374,8 @@ window.dinerOvenSigns = (ctx, state, layout, t) => {
   window.dinerCoffeeSigns(ctx, state, layout, t);
   const n = upgradeLevel(state, 'oven');
   if (!n) return;
-  const cx = cookPlace(state, layout, t),
-    y = layout.K - 25.5;
+  const cx = cookAt(state, layout).x,
+    y = 4.2;
   for (let k = 0; k < n; k++) {
     const x = cx + (k - (n - 1) / 2) * 2.6;
     ctx.fillStyle = '#FFD21F';

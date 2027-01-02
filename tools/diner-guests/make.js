@@ -10,7 +10,8 @@ const fs = require('fs'),
     kinds = process.argv.slice(2),
     app = await start(),
     page = await app.open({ paint: true });
-  for (const file of ['dressed.js', 'sheet.js'])
+  page.setDefaultTimeout(0);
+  for (const file of ['dressed.js', 'sheet.js', '../diner-art/stage.js', '../diner-art/furniture.js'])
     await page.evaluate(fs.readFileSync(path.join(__dirname, file), 'utf8'));
   for (const kind of kinds.length
     ? kinds

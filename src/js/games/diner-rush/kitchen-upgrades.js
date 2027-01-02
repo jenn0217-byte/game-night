@@ -283,7 +283,6 @@ window.dinerTick = (state, layout, dt) => {
 };
 /* food on the grill waits to be turned; a phone that only watches hears it from the other one */
 window.dinerFlipDue = state => state.mech === 'flip' && (!!state.flipSeen || state.kit.some(k => k.fl === 1));
-const grillSpot = layout => ({ x: layout.x0 + 25, y: layout.K - 18 });
 window.dinerFlipAll = (state, server) => {
   if (state.mech !== 'flip') return;
   let n = 0;
@@ -321,6 +320,7 @@ window.dinerPassed = (state, k) => {
 window.dinerCoffee = (state, server, T, x, y) => {
   const c = T && T.c,
     want = c && c.shake && !c.shook;
+  if (server.busyWith && !want) return;
   window.dinerPourCoffee(state, server, T, x, y);
   if (want) {
     c.shook = 1;
@@ -334,46 +334,17 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
   try {
     const m = state.mech;
     if (!m || state.phase !== 'play') return;
-    if (m === 'torch') {
-      const x = layout.pod[0] - 8,
-        y = layout.pod[1] + 2;
-      ctx.fillStyle = '#8A5A2E';
-      ctx.strokeStyle = OL;
-      ctx.lineWidth = 0.3;
-      ctx.fillRect(x - 1, y - 16, 2, 16);
-      ctx.strokeRect(x - 1, y - 16, 2, 16);
-      ctx.fillStyle = '#C98A4B';
-      ctx.fillRect(x - 2, y - 18, 4, 3);
-      if (!state.torOut) {
-        const f = 1 + Math.sin(t / 90) * 0.15;
-        ctx.fillStyle = '#FF8A1F';
-        ctx.beginPath();
-        ctx.ellipse(x, y - 21, 2.6 * f, 4 * f, 0, 0, 7);
-        ctx.fill();
-        ctx.fillStyle = '#FFE14A';
-        ctx.beginPath();
-        ctx.ellipse(x, y - 20.2, 1.3, 2.2, 0, 0, 7);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = 'rgba(120,120,130,.6)';
-        for (let q = 0; q < 2; q++) {
-          const ph = (t / 500 + q * 0.5) % 1;
-          ctx.beginPath();
-          ctx.arc(x + q, y - 20 - ph * 6, 1.2 + ph, 0, 7);
-          ctx.fill();
-        }
-        pill(ctx, 'TAP TO RELIGHT', layout.pod[0] + 2, layout.pod[1] - 26, '#E5322B', '#fff', 1.3);
-      }
-    }
+    if (m === 'torch' && state.torOut)
+      pill(ctx, 'TAP TO RELIGHT', layout.pod[0] + 4, layout.pod[1] - 21, '#E5322B', '#fff', 1.3);
     if (window.dinerFlipDue(state)) {
       const grill = grillSpot(layout),
         beat = 0.5 + 0.5 * Math.sin(t / 130);
       ctx.strokeStyle = 'rgba(255,179,71,' + (0.55 + 0.45 * beat) + ')';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(grill.x, grill.y + 2, 8 + beat, 5.5 + beat, 0, 0, 7);
+      ctx.ellipse(grill.x + 1, grill.y, 7.5 + beat, 2.4 + beat * 0.4, 0, 0, 7);
       ctx.stroke();
-      pill(ctx, 'FLIP!', grill.x - 4.5, grill.y - 4, '#FFB347', '#2A2035', 1.6 + 0.15 * beat);
+      pill(ctx, 'FLIP!', grill.x + 8.5, grill.y - 7, '#FFB347', '#2A2035', 1.45 + 0.15 * beat);
     }
     if (m === 'hot')
       state.pass.forEach((o, j) => {
@@ -383,26 +354,35 @@ window.dinerUpgradeSigns = (ctx, state, layout, t) => {
           pill(
             ctx,
             'HOT ' + Math.ceil(8 - (state.t - T.hotT)),
-            layout.pass[j][0],
-            layout.pass[j][1] - 17.3,
+            layout.pass[j][0] - 1.5,
+            layout.pass[j][1] - 8.6,
             '#FF7A1A',
             '#fff',
-            1.2,
+            0.95,
           );
       });
     if (m === 'spot' && state.spot != null && state.tab[state.spot] && state.tab[state.spot].c) {
-      const [x, y] = layout.tab[state.spot];
-      ctx.fillStyle = 'rgba(255,236,140,.28)';
+      /* light from a lamp just above this table, so that the tables behind it stay dark */
+      const [x, y] = layout.tab[state.spot],
+        lamp = y - 31,
+        light = ctx.createLinearGradient(0, lamp, 0, y);
+      light.addColorStop(0, 'rgba(255,240,170,.62)');
+      light.addColorStop(1, 'rgba(255,240,170,.16)');
+      ctx.fillStyle = light;
       ctx.beginPath();
-      ctx.moveTo(x - 3, 0);
-      ctx.lineTo(x + 3, 0);
-      ctx.lineTo(x + 16, y + 6);
-      ctx.lineTo(x - 16, y + 6);
+      ctx.moveTo(x - 2.4, lamp);
+      ctx.lineTo(x + 2.4, lamp);
+      ctx.lineTo(x + 18, y);
+      ctx.ellipse(x, y, 18, 5, 0, 0, Math.PI);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = 'rgba(255,236,140,.35)';
+      ctx.fillStyle = '#3B3054';
       ctx.beginPath();
-      ctx.ellipse(x, y + 2, 16, 6, 0, 0, 7);
+      ctx.moveTo(x - 1.2, lamp - 2.8);
+      ctx.lineTo(x + 1.2, lamp - 2.8);
+      ctx.lineTo(x + 3, lamp + 0.3);
+      ctx.lineTo(x - 3, lamp + 0.3);
+      ctx.closePath();
       ctx.fill();
     }
   } catch (error) {
@@ -596,7 +576,7 @@ window.dinerSigns = (ctx, state, layout, t) => {
         ctx,
         ok ? 'BONUS: NOBODY WALKS OUT  +2 STARS' : 'BONUS MISSED',
         layout.W / 2,
-        layout.K - 31,
+        2.9,
         ok ? '#3DB65A' : '#9A96A8',
         '#fff',
       );

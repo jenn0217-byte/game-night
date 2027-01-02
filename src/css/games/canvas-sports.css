@@ -533,57 +533,10 @@ body.chres-on .cpdone {
 /* the little restaurant on Diner Dash's first page */
 .diner-scene {
   display: none;
-  position: relative;
-  box-sizing: border-box;
   width: 100%;
-  height: 132px;
+  height: 156px;
   margin: 10px 0 12px;
-  overflow: hidden;
   border-radius: 18px;
-  background:
-    repeating-conic-gradient(var(--floor-square) 0 25%, var(--floor) 0 50%) 0 100% / 44px 22px repeat-x,
-    linear-gradient(var(--floor) 0 0) 0 100% / 100% 44px no-repeat,
-    repeating-linear-gradient(90deg, #fff6ea 0 16px, #fde6d8 16px 32px);
-  background-size:
-    44px 44px,
-    100% 44px,
-    auto;
-}
-.diner-scene > * {
-  position: absolute;
-}
-.diner-scene-cook {
-  left: 12%;
-  bottom: 56px;
-  width: 64px;
-  height: 70px;
-  background: url(gi/diner/chef.webp?v=5) 0 0 / 300% 100%;
-}
-.diner-scene-counter {
-  left: 3%;
-  bottom: 24px;
-  box-sizing: border-box;
-  width: 36%;
-  height: 46px;
-  border: 2px solid #2a2035;
-  border-top: 11px solid #fbf4e4;
-  border-radius: 5px;
-  background: repeating-linear-gradient(90deg, var(--front) 0 7px, var(--front-stripe) 7px 18px);
-  box-shadow:
-    0 -2px 0 #2a2035,
-    0 4px 0 rgba(60, 10, 15, 0.16);
-}
-.diner-scene > img {
-  bottom: 62px;
-  width: 30px;
-}
-.diner-scene-guest {
-  bottom: 8px;
-  width: 99px;
-  height: 106px;
-  margin-left: -49px;
-  background-size: 1200% 400%;
-  filter: drop-shadow(0 2px 1px rgba(60, 10, 15, 0.2));
 }
 @media (orientation: portrait) and (min-height: 800px) {
   .diner-scene {
@@ -612,4 +565,66 @@ body.ingame:has(#view .bar.gbar):has(.dnshopo) #toast:not(#_, [hidden]) {
   top: auto !important;
   bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   max-width: min(340px, calc(100% - 48px)) !important;
+}
+/* Diner Rush's pages on a phone held sideways: the whole width, and everything of a page in one view */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wrap:has(.diner-ways, .dnscr, .dnend) {
+    max-width: 860px;
+  }
+  #view .diner-ways > button {
+    min-width: 0;
+  }
+  #view .diner-ways small {
+    display: none !important;
+  }
+  #view .arcsc:has(.diner-ways, .dnscr, .dnend) > .thud {
+    display: none;
+  }
+  #view .arccard:has(> .diner-ways, > .dnscr, > .dnend) {
+    margin-top: 4px;
+    padding-block: 10px;
+  }
+  #view .arccard:has(> .diner-ways) > .arcadeBest {
+    display: none;
+  }
+  #view .diner-ways {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+    margin: 0 !important;
+  }
+  #view .diner-ways > :not(button) {
+    grid-column: 1 / -1;
+  }
+  #view .arccard:has(> .diner-ways):not(.quick-match-first) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    align-items: center;
+  }
+  #view .arccard:has(> .diner-ways):not(.quick-match-first) > * {
+    grid-column: 1 / -1;
+    margin-block: 4px !important;
+    max-width: none;
+  }
+  #view .arccard:has(> .diner-ways):not(.quick-match-first) > .arcsc2 {
+    grid-column: 1;
+    justify-self: end;
+  }
+  #view .arccard:has(> .diner-ways):not(.quick-match-first) > .arcplay {
+    grid-column: 2;
+    justify-self: start;
+  }
+  #view .dnend {
+    gap: 0 16px;
+  }
+  #view .dnend .dnend-facts {
+    margin-top: -4px;
+  }
+  #view .dnend-facts br {
+    display: none;
+  }
+  #view .dnscr [data-act='diner-rest'] + div {
+    grid-template-columns: repeat(12, 1fr) !important;
+  }
 }
