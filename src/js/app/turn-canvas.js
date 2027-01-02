@@ -62,7 +62,10 @@ function mountTurnCanvas(game, d) {
     d.init(turnCanvas.S, game);
   }
   const state = turnCanvas.S;
-  state.k = width / 100;
+  // a game may show more than its 100 steps on a wide page: `ext` more on each side
+  const units = d.unitsWide ? d.unitsWide(width, height) : 100;
+  if (d.unitsWide) state.ext = (units - 100) / 2;
+  state.k = width / units;
   state.dpr = dpr;
   state.H = height / state.k;
   state.g = game;
@@ -70,7 +73,7 @@ function mountTurnCanvas(game, d) {
   const pt = event => {
     const rect = element.getBoundingClientRect();
     return {
-      x: ((event.clientX - rect.left) / rect.width) * 100,
+      x: ((event.clientX - rect.left) / rect.width) * units - (units - 100) / 2,
       y: ((event.clientY - rect.top) / rect.height) * state.H,
       id: event.pointerId,
     };
@@ -112,13 +115,14 @@ function mountTurnCanvas(game, d) {
       } catch (error) {
         console.error('game step', error);
       }
-      const ctx = element.getContext('2d');
-      ctx.setTransform(state.k * state.dpr, 0, 0, state.k * state.dpr, 0, 0);
+      const ctx = element.getContext('2d'),
+        aside = dd.unitsWide ? state.ext * state.k * state.dpr : 0;
+      ctx.setTransform(state.k * state.dpr, 0, 0, state.k * state.dpr, aside, 0);
       try {
         dd.draw(ctx, state, t);
       } catch (error) {
         for (let i = 0; i < 20; i++) ctx.restore();
-        ctx.setTransform(state.k * state.dpr, 0, 0, state.k * state.dpr, 0, 0);
+        ctx.setTransform(state.k * state.dpr, 0, 0, state.k * state.dpr, aside, 0);
         ctx.globalAlpha = 1;
         ctx.setLineDash([]);
         console.error('game draw', error);

@@ -2331,6 +2331,16 @@ html.dark .gcsw {
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
   }
 }
+/* held sideways there is room for a wide field */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .tsc.tksc {
+    overflow: visible;
+  }
+  .tksc .tcvhost {
+    align-self: center;
+    width: min(100vw - 48px, 170vh - 300px);
+  }
+}
 .tsc.kosc {
   background: linear-gradient(180deg, #1b4f8a, #0e2f55);
 }

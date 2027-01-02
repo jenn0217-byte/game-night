@@ -258,7 +258,12 @@ Object.assign(window.TV3D_CFG, {
     wide: 1,
     fbox: { sel: '.bgboard,.bgppl .bgpc', ph: ['ready', 'call'], m: 14, max: 0.25 },
   },
-  tvfish: { wide: 1, boardOnly: [0, 0, 1360, 1080], fbox: { sel: '.gqmsg,.gqpond,.gqside' }, words: [[' on your phone', '']] },
+  tvfish: {
+    wide: 1,
+    boardOnly: [0, 0, 1360, 1080],
+    fbox: { sel: '.gqmsg,.gqpond,.gqside' },
+    words: [[' on your phone', '']],
+  },
   tvdom: { wide: 1, tall: 1, fbox: { sel: '.dmrow', m: 34, b: 120 }, words: [[' on your phone', '']] },
   tvhang: { wide: 1, fbox: { sel: '.hgsky,.hgcat,.hgword,.hgmsg,.hgused,.hgside' }, words: [[' on your phone', '']] },
   tvsea: {
@@ -305,7 +310,7 @@ Object.assign(window.TV3D_CFG, {
   sled: ['sled', 'snowman', 'ornament', 'chimney', 'xmas', 'swingkit', 'gn3dgames'],
 });
 Object.assign(window.TV3D_TVA, { sled: ['end', 'score'] });
-Object.assign(window.TV3D_CFG, { sled: { focus: [0, 0, 960, 1080], pad: 0.36, snug: 1 } });
+Object.assign(window.TV3D_CFG, { sled: { focus: [0, 0, 960, 1080], pad: 0.36, snug: 1, keysBeside: 1 } });
 if (/g=sled/.test(window.TV3DQ || location.search)) {
   const s = document.createElement('style');
   s.textContent =

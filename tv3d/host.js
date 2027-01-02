@@ -2158,6 +2158,14 @@
         top = Math.round((h - 1080 * sc) / 2);
       }
       left += edge;
+      /* Sled Race: one arrow on each side of the picture, a thumb on each */
+      if (C.keysBeside) {
+        const key = Math.min(150, Math.round(w * 0.14));
+        R.style.setProperty('--key-left', key + 'px');
+        R.style.setProperty('--side-pad', pw - key + edge + 'px');
+        left += key;
+        top = Math.max(8, top);
+      }
     } else if (SLIM) {
       sc = w / 1920;
       W = 1920;

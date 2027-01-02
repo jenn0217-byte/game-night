@@ -248,12 +248,13 @@ window.tiltPhysics =
   }
 
   tilt.how =
-    'Tilt your phone to roll the ball into the hole. Tap Start while holding the phone the way you like, that is "flat". No tilt? Drag your finger toward where the ball should roll.';
+    'Tilt your phone to roll the ball into the hole. Hold the phone comfortably when you tap Start, and tilt from there. No tilt? Drag your finger toward where the ball should roll.';
   tilt.rules = [
     'Higher score wins',
-    'Tilt the phone to roll the ball. Tap Re-level any time to reset "flat".',
+    'Tilt the phone to roll the ball. Tap Re-level when you hold the phone in a new way.',
     'No tilt on your phone? Drag toward where the ball should roll.',
-    'Reaching the flag scores 500 minus time.',
+    'Reaching the flag scores 500 points, minus 10 for every second, but never less than 50.',
+    'You have 60 seconds for a maze. Out of time? You go on to the next one.',
     'Stars in the dead ends are worth 50 each.',
     'Three mazes: garden, beach and starry night. Whirlpools and black holes send you back to the start.',
   ];
@@ -465,6 +466,7 @@ window.tiltPhysics =
         navigator.vibrate([15, 30, 15]);
         const pts = Math.max(50, 500 - Math.round(state.lt * 10));
         state.score += pts;
+        state.mazePoints = pts;
         arcPop(state, '+' + pts, 50, state.H * 0.4, '#FFD60A', true);
         playEffect('clunk');
         hitFeel('light');
@@ -475,9 +477,13 @@ window.tiltPhysics =
         } else state.nxt = 0.01;
       }
     }
-    if (state.lt > 60) {
-      state.over = true;
+    if (state.lt > 60 && !state.sink && !state.nxt) {
       arcPop(state, 'TIME!', 50, state.H * 0.4, '#fff', true);
+      // out of time costs this maze, the next one is still played
+      state.mazePoints = 0;
+      state.lv++;
+      if (state.lv >= 3) state.over = true;
+      else state.nxt = 0.01;
     }
   };
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -1254,18 +1260,28 @@ window.tiltPhysics =
       ctx.fillRect(0, 0, 100, state.H);
       ctx.translate(50, cy);
       ctx.scale(z, z);
-      roundRectPath(ctx, -36, -31, 72, 62, 7);
+      roundRectPath(ctx, -36, -31, 72, 68, 7);
       ctx.fillStyle = 'rgba(30,10,50,.25)';
       ctx.save();
       ctx.translate(0, 1.4);
       ctx.fill();
       ctx.restore();
-      roundRectPath(ctx, -36, -31, 72, 62, 7);
+      roundRectPath(ctx, -36, -31, 72, 68, 7);
       ctx.fillStyle = '#fff';
       ctx.fill();
       ctx.save();
-      const hp = Math.abs(Math.sin(state.nxt * 7)) * 3;
-      drawBall(ctx, Object.assign({}, state, { b: { vx: 0, vy: 0 }, rot: 0 }), 0, -12 - hp, 13, t, 'cheer', 0);
+      const inTime = state.mazePoints > 0,
+        hp = inTime ? Math.abs(Math.sin(state.nxt * 7)) * 3 : 0;
+      drawBall(
+        ctx,
+        Object.assign({}, state, { b: { vx: 0, vy: 0 }, rot: 0 }),
+        0,
+        -12 - hp,
+        13,
+        t,
+        inTime ? 'cheer' : 'shocked',
+        0,
+      );
       ctx.restore();
       for (let i = 0; i < 3; i++) {
         const x = -13 + i * 13;
@@ -1280,7 +1296,11 @@ window.tiltPhysics =
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#2A2D3A';
-      ctx.fillText(state.lv + ' of 3 done', 0, 23.5);
+      ctx.fillText(inTime ? state.lv + ' of 3 done' : 'Out of time', 0, 22.5);
+      const points = state.mazePoints + count * 50;
+      ctx.font = golfFont(5.2, 800);
+      ctx.fillStyle = '#C2337A';
+      ctx.fillText(points ? `+${points} points` : 'On to the next maze', 0, 30.5);
       ctx.restore();
     }
     if (state.wait > 0) {
@@ -1318,11 +1338,15 @@ window.tiltPhysics =
       arcadeText(ctx, String(n), 50, state.H * 0.45, 16, '#FF2D87');
       ctx.globalAlpha = 1;
     }
+    if (state.go && !state.nxt) {
+      const left = Math.max(0, 60 - Math.floor(state.lt));
+      arcadeText(ctx, `0:${String(left).padStart(2, '0')}`, 89, yb + 3.2, 6.2, left <= 10 ? '#FFD60A' : '#fff');
+    }
     if (state.go && state.mode === 'tilt') {
       state.btRe = [34, yb, 32, 6.6];
       btn(ctx, state.btRe, 'Re-level', false);
     } else if (state.go && !state.thm && state.lt < 7 && !state.nxt)
-      arcadeText(ctx, 'Drag where the ball should roll', 62, yb + 3.2, 4, '#fff');
+      arcadeText(ctx, 'Drag where the ball should roll', 54, yb + 3.2, 3.5, '#fff');
     if (!state.go) {
       const modeNow = mode(state);
       ctx.fillStyle = 'rgba(30,16,50,.42)';
@@ -1335,10 +1359,11 @@ window.tiltPhysics =
       roundRectPath(ctx, 6, py, 88, sheetHeight, 7);
       ctx.fillStyle = '#fff';
       ctx.fill();
-      const sway = Math.sin(t / 380);
+      const sway = Math.sin(t / 380),
+        byHand = modeNow === 'nofeel'; // then a finger pulls the ball and the phone lies still
       ctx.save();
       ctx.translate(50, py + 12.5);
-      ctx.rotate(sway * 0.3);
+      ctx.rotate(byHand ? 0 : sway * 0.3);
       roundRectPath(ctx, -13, -9, 26, 18, 2.4);
       ctx.fillStyle = '#2A2D3A';
       ctx.fill();
@@ -1355,6 +1380,12 @@ window.tiltPhysics =
         'happy',
         sway * 0.5,
       );
+      if (byHand && !withMouse) {
+        ctx.font = '9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('👆', sway * 6 + 2, 2.4);
+      }
       ctx.restore();
       state.btA = null;
       state.btB = null;
@@ -1378,8 +1409,8 @@ window.tiltPhysics =
         textLine('Tap Allow on your phone', 27.5, 4.8, 1);
         textLine('(Motion & Orientation)', 33.2, 3.7);
       } else if (modeNow === 'ready') {
-        textLine('Hold it how you like', 26.4, 4.8, 1);
-        textLine('That is flat. Then tap Start.', 31.8, 3.7);
+        textLine('Hold the phone comfortably', 26.4, 4.8, 1);
+        textLine('Tap Start, then tilt to roll the ball.', 31.8, 3.7);
         state.btA = tiltButton;
         btn(ctx, tiltButton, 'Start', true);
         state.btB = fingerButton;

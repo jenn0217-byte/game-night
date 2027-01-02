@@ -6424,3 +6424,70 @@ html.tv3d.ph #tvstage :has(> .qbcard > .qbset) > :is(.qbmsg, .qbcam) {
     line-height: 18px;
   }
 }
+/* Sled Race on one phone: the picture says place and lap, the page has the item, the drift and the two arrows */
+#gm .sledpad.small {
+  grid-template: auto auto minmax(150px, 1fr) / 1fr 1fr;
+  grid-template-areas: 'item item' 'drift drift' 'left right';
+}
+/* held sideways: one arrow on each side of the picture, for the left and the right thumb */
+html.tv3d.land:root body #gm .sledpad.small {
+  grid-template: auto auto minmax(90px, 1fr) / 1fr;
+  grid-template-areas: 'item' 'drift' 'right';
+  gap: 8px;
+  height: 100%;
+}
+html.tv3d.land:root body #gm .sledpad.small .left {
+  position: fixed;
+  z-index: 5;
+  left: calc(var(--camera-side, 0px) + 6px);
+  top: 64px;
+  bottom: 16px;
+  width: calc(var(--key-left, 100px) - 12px);
+  height: auto;
+  margin: 0;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item {
+  flex-direction: row;
+  gap: 10px;
+  min-height: 0;
+  padding: 8px 10px;
+  text-align: left;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item i {
+  width: 44px;
+  height: 44px;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item i svg {
+  width: 32px;
+  height: 32px;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item b {
+  font-size: 17px;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item small {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-drift {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  font-size: 15px;
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  html.tv3d.land:root body #gm .sledpad.small .sled-item {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+  html.tv3d.land:root body #gm .sledpad.small .sled-item i {
+    width: 36px;
+    height: 36px;
+  }
+  html.tv3d.land:root body #gm .sledpad.small .sled-item b {
+    font-size: 15px;
+  }
+  html.tv3d.land:root body #gm .sledpad.small .sled-item:not(.on) small {
+    display: none;
+  }
+}
