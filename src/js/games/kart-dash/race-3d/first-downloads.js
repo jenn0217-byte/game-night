@@ -76,7 +76,7 @@ function useLightHair(models) {
   const load = loader.loadAsync.bind(loader);
   loader.loadAsync = (url, progress) => {
     if (kartLoading && typeof url === 'string')
-      url = url.replace(/\/char\/hair\/([\w.-]+\.glb)\?v=\d+/, '/char/hair/lite/$1?v=8');
+      url = url.replace(/\/char\/hair\/([\w.-]+\.glb)\?v=\d+/, '/char/hair/lite/$1?v=9');
     return load(url, progress);
   };
 }
