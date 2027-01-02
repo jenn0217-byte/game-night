@@ -181,63 +181,6 @@ addStep(dinerMenu, 'picker', (next, mode) => {
 /* shop: equipment rows */
 const MARK13 =
   '<div style="grid-column:1/-1;background:#F1EFF5;padding:5px 10px;text-align:left;font-weight:900;font-size:.75rem;letter-spacing:.06em;color:#6C6A78;text-transform:uppercase">Restaurant style';
-/* a picture for everything a restaurant can buy */
-const EQUIPMENT_ICONS = (() => {
-  const line = 'stroke="#2A2035" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"',
-    bun = `<path d="M5 9a7 5 0 0114 0z" fill="#E9A04B" ${line}/><path d="M4.5 12h15" ${line}/><path d="M5 14h14v1a2 2 0 01-2 2H7a2 2 0 01-2-2z" fill="#E9A04B" ${line}/>`,
-    grill = `<path d="M4 9h16l-2 7H6z" fill="#5B6270" ${line}/><path d="M8 16l-2 5M16 16l2 5" ${line}/>`,
-    flames = `<path d="M9 7c-1-2 1-2 0-4M15 7c-1-2 1-2 0-4" fill="none" ${line}/>`,
-    booth = fill =>
-      `<path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v8H4z" fill="${fill}" ${line}/><path d="M9.3 4v10M14.7 4v10" ${line}/><rect x="3" y="13" width="18" height="5" rx="2" fill="${fill}" ${line}/><path d="M6 18v2.5M18 18v2.5" ${line}/>`;
-  const pictures = {
-    grill: bun + `<path d="M7 21h10" stroke="#FF8A1F" stroke-width="2.2" stroke-linecap="round"/>`,
-    soda: `<path d="M7 8h10l-1.2 13H8.2z" fill="#FF6B7A" ${line}/><path d="M6 8h12M12 8l2-5h3" fill="none" ${line}/><circle cx="11" cy="13" r="1" fill="#fff"/><circle cx="13.5" cy="16.5" r="1" fill="#fff"/>`,
-    dess: `<path d="M3 17L20 9v8z" fill="#FFE9B8" ${line}/><path d="M3 17L20 9c-3-3-8-2-10 1z" fill="#FF9CC0" ${line}/><path d="M3 17h17v3H3z" fill="#E9A04B" ${line}/><circle cx="13" cy="5.5" r="2" fill="#E5322B" ${line}/>`,
-    blend: `<path d="M7 3h10l-1.5 11h-7z" fill="#C9F0D2" ${line}/><path d="M8 9h8l-.7 5H8.7z" fill="#FF9CC0"/><path d="M7 3h10l-1.5 11h-7z" fill="none" ${line}/><path d="M7.5 14h9l1.5 7H6z" fill="#8A5BD6" ${line}/><circle cx="12" cy="17.5" r="1.2" fill="#fff"/>`,
-    torch: `<path d="M12 2c3 3 4 4.5 4 6.5a4 4 0 01-8 0C8 7 10 5.5 12 2z" fill="#FF8A1F" ${line}/><path d="M8 11.5h8l-1.5 4h-5z" fill="#C98A4B" ${line}/><path d="M12 15.5V22" stroke="#2A2035" stroke-width="2.4" stroke-linecap="round"/>`,
-    fruit: `<path d="M12 9V4M12 6l-4-3M12 6l4-3" stroke="#2E9E5B" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12" cy="13" rx="5" ry="6" fill="#FFC93C" ${line}/><path d="M9 10l6 6M15 10l-6 6" stroke="#C97F08" stroke-width="1.2"/><path d="M3 18h18c-1 3-4 4-9 4s-8-1-9-4z" fill="#9BD8FF" ${line}/>`,
-    grill2: flames + grill,
-    view: booth('#58B7E8'),
-    catch: `<path d="M3 12c3-5 10-6 14-1l4-3v8l-4-3c-4 5-11 4-14-1z" fill="#6FC3E8" ${line}/><circle cx="7.5" cy="11.2" r="1.2" fill="#2A2035"/><path d="M11.5 9.5c1 1.5 1 3.5 0 5" fill="none" ${line}/>`,
-    brick: `<path d="M3 21V12a9 8 0 0118 0v9z" fill="#D9694A" ${line}/><path d="M7.5 21v-5a4.5 4 0 019 0v5z" fill="#2A2035"/><path d="M12 14.5c2 2 2.5 3 2.5 4.2a2.5 2.3 0 01-5 0c0-1.2 1-2.2 2.5-4.2z" fill="#FFB52E"/><path d="M4 11h3.5M16.5 11H20M9 6.5h2" ${line}/>`,
-    bread: `<path d="M8 13L6.5 4.5M12 13V3M16 13l1.5-8.5" stroke="#2A2035" stroke-width="5" stroke-linecap="round"/><path d="M8 13L6.5 4.5M12 13V3M16 13l1.5-8.5" stroke="#E9A04B" stroke-width="2.6" stroke-linecap="round"/><path d="M3 12h18l-2 9H5z" fill="#C98A4B" ${line}/><path d="M5 16.5h14" ${line}/>`,
-    patio: `<path d="M2.5 10C4 5 8 3 12 3s8 2 9.5 7z" fill="#4DB86A" ${line}/><path d="M8.5 10C9 6 10.5 3.5 12 3c1.5.5 3 3 3.5 7" fill="#fff" ${line}/><path d="M12 10v11M7 21h10" ${line}/>`,
-    cart: `<path d="M4 6h15v4H4zM4 13h15v4H4z" fill="#FFD9E8" ${line}/><path d="M4 4v13M19 3v14M19 3h2.5" ${line}/><circle cx="7" cy="20" r="1.8" fill="#fff" ${line}/><circle cx="16" cy="20" r="1.8" fill="#fff" ${line}/>`,
-    velvet: booth('#8A3FA8'),
-    espr: `<path d="M4 4h16v5H4zM5 9h4v9H5z" fill="#D5DAE2" ${line}/><path d="M4 18h16v3H4z" fill="#8A94A3" ${line}/><path d="M12 9h5v2h-5zM14.5 11v1.5" fill="#2A2035" ${line}/><path d="M12 14h5v2a2 2 0 01-2 2h-1a2 2 0 01-2-2z" fill="#fff" ${line}/>`,
-  };
-  return Object.fromEntries(Object.entries(pictures).map(([k, picture]) => [k, svg(picture)]));
-})();
-/* the same picture for the restaurant itself: finer lines, light from above. A canvas, empty until the picture is there */
-const equipmentImages = {};
-window.dinerEquipmentImage = name => {
-  if (!equipmentImages[name]) {
-    const canvas = (equipmentImages[name] = document.createElement('canvas')),
-      image = new Image();
-    canvas.width = canvas.height = 256;
-    image.onload = () => {
-      const ctx = canvas.getContext('2d'),
-        light = ctx.createLinearGradient(60, 0, 120, 256);
-      light.addColorStop(0, 'rgba(255,255,255,.42)');
-      light.addColorStop(0.45, 'rgba(255,255,255,0)');
-      light.addColorStop(0.55, 'rgba(30,10,40,0)');
-      light.addColorStop(1, 'rgba(30,10,40,.34)');
-      ctx.drawImage(image, 0, 0, 256, 256);
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = light;
-      ctx.fillRect(0, 0, 256, 256);
-    };
-    image.src =
-      'data:image/svg+xml,' +
-      encodeURIComponent(
-        EQUIPMENT_ICONS[name]
-          .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
-          .replace(/(width|height)="1.3em"/g, '$1="256"')
-          .replace(/stroke-width="1.6"/g, 'stroke-width="1"'),
-      );
-  }
-  return equipmentImages[name];
-};
 const equipmentRows = () => {
   const progress = dinerProgress(),
     w = wallet(progress),
@@ -252,7 +195,7 @@ const equipmentRows = () => {
       const own = ((progress.eq || {})[r] || {})[e[0]],
         c = EQUIPMENT_COSTS[i],
         ok = !own && w >= c;
-      h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${EQUIPMENT_ICONS[e[0]]}</span><span style="flex:1;min-width:0"><b>${esc(e[1])}</b><small style="display:block;color:#6C6A78;font-weight:700">${esc(e[2])} in ${esc(REST[r].name)}</small></span>${own ? '<span style="font-weight:900;color:#1F8A3B">Owned</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-eq" data-e="${r}:${e[0]}" aria-label="Buy ${esc(e[1])} for ${c} stars" style="${buttonStyle(ok)}">★ ${c}</button>`}</div>`;
+      h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff">${shopPicture(e[0])}<span style="flex:1;min-width:0"><b>${esc(e[1])}</b><small style="display:block;color:#6C6A78;font-weight:700">${esc(e[2])} in ${esc(REST[r].name)}</small></span>${own ? '<span style="font-weight:900;color:#1F8A3B">Owned</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-eq" data-e="${r}:${e[0]}" aria-label="Buy ${esc(e[1])} for ${c} stars" style="${buttonStyle(ok)}">★ ${c}</button>`}</div>`;
     });
   });
   return h;

@@ -43,8 +43,8 @@ window.dinerLooks = (() => {
       '#F8D9CF',
       '#FFFDF6',
       '#D92F38',
-      '#FBEBD3',
-      '#F0C6AE',
+      '#F3DFC2',
+      '#E3AF95',
       'check',
       '#C9252F',
       '#C6222C',
@@ -60,9 +60,9 @@ window.dinerLooks = (() => {
       '#B98A45',
       '#A9733B',
       '#1FA89A',
-      '#E9D4A0',
-      '#C9A766',
-      'plank',
+      '#DDBF84',
+      '#B98F4C',
+      'mat',
       '#2E9E5B',
       '#8A5A2E',
       '#B07A45',
@@ -73,13 +73,13 @@ window.dinerLooks = (() => {
     ),
     2: look(
       'planks',
+      '#BFE0F4',
+      '#94C4E4',
       '#FFFFFF',
-      '#DCE9F2',
-      '#3E7BE0',
-      '#1F4FA8',
-      '#E6F3FA',
-      '#B9DBEC',
-      'check',
+      '#2C6FD0',
+      '#E6D3AE',
+      '#BE9F6C',
+      'plank',
       '#2558B4',
       '#1F4FA8',
       '#3E7BE0',
@@ -94,9 +94,9 @@ window.dinerLooks = (() => {
       '#DDE9BF',
       '#FFFBF0',
       '#2E8B3A',
-      '#F8EAD0',
-      '#E3BE95',
-      'check',
+      '#D98F5E',
+      '#F1DDBB',
+      'terracotta',
       '#B3261E',
       '#2E8B3A',
       '#49A657',
@@ -111,8 +111,8 @@ window.dinerLooks = (() => {
       '#473A85',
       '#2B2350',
       '#E7B84B',
-      '#4A3F80',
-      '#3A3069',
+      '#3A3070',
+      '#2B2358',
       'diamond',
       '#8A2768',
       '#4B2A7A',
@@ -256,6 +256,58 @@ window.dinerRoomPieces = (stage, name) => {
           }
           return;
         }
+        if (look.pattern === 'mat') {
+          /* woven straw: small bundles that lie across each other, sixteen by sixteen */
+          const n = 16,
+            part = w / n;
+          for (let y = 0; y < n; y++)
+            for (let x = 0; x < n; x++) {
+              const lies = (x + y) % 2;
+              for (let k = 0; k < 4; k++) {
+                c.fillStyle = tinted(
+                  mixed(look.floor, look.floor2, 0.12 + ((x * 7 + y * 3 + k) % 4) * 0.07),
+                  lies ? 0.08 : -0.03,
+                );
+                const [a, b] = [x * part, y * part];
+                c.beginPath();
+                if (lies) c.roundRect(a + 1, b + (k * part) / 4 + 1, part - 2, part / 4 - 3, 7);
+                else c.roundRect(a + (k * part) / 4 + 1, b + 1, part / 4 - 3, part - 2, 7);
+                c.fill();
+              }
+            }
+          c.fillStyle = look.rail;
+          c.globalAlpha = 0.32;
+          for (const at of [0.25, 0.75]) c.fillRect(0, w * at - 14, w, 28);
+          c.globalAlpha = 1;
+          return;
+        }
+        if (look.pattern === 'terracotta') {
+          /* warm clay tiles, every second row shifted, with small cream ones in between */
+          const n = 4,
+            tile = w / n;
+          c.fillStyle = tinted(look.floor2, -0.12);
+          c.fillRect(0, 0, w, w);
+          for (let y = 0; y < n; y++)
+            for (let x = -1; x < n; x++) {
+              const a = (x + (y % 2) / 2) * tile,
+                b = y * tile,
+                shade = [0, -0.07, 0.07, -0.03, 0.04][(((x + n) % n) * 3 + y * 2) % 5];
+              c.fillStyle = tinted(look.floor, shade);
+              c.beginPath();
+              c.roundRect(a + 7, b + 9, tile - 14, tile - 18, 30);
+              c.fill();
+              c.fillStyle = 'rgba(255,255,255,.2)';
+              c.fillRect(a + 34, b + 15, tile - 68, 8);
+              c.fillStyle = look.floor2;
+              c.beginPath();
+              c.moveTo(a, b - 34);
+              c.lineTo(a + 34, b);
+              c.lineTo(a, b + 34);
+              c.lineTo(a - 34, b);
+              c.fill();
+            }
+          return;
+        }
         const n = 2,
           tile = w / n;
         c.fillStyle = tinted(look.floor2, -0.12);
@@ -284,7 +336,7 @@ window.dinerRoomPieces = (stage, name) => {
               c.globalAlpha = 1;
             }
             const shine = c.createLinearGradient(a, b, a + tile, b + tile);
-            shine.addColorStop(0, look.wall === 'satin' ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.34)');
+            shine.addColorStop(0, look.wall === 'satin' ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.2)');
             shine.addColorStop(0.45, 'rgba(255,255,255,0)');
             shine.addColorStop(1, 'rgba(90,40,30,.07)');
             c.fillStyle = shine;
@@ -599,6 +651,53 @@ window.dinerRoomPieces = (stage, name) => {
             sky.addColorStop(stop, color);
           c.fillStyle = sky;
           c.fillRect(0, 0, w, h);
+          if (round) {
+            c.fillStyle = '#FFF3C9';
+            for (let k = 0; k < 16; k++) {
+              c.beginPath();
+              c.arc((k * 137) % w, (k * 71) % (h * 0.5), 3 + (k % 3) * 2, 0, 7);
+              c.fill();
+            }
+            c.fillStyle = '#2B2358';
+            for (const [x, high] of [
+              [0, 210],
+              [110, 290],
+              [230, 180],
+              [330, 260],
+              [430, 200],
+            ]) {
+              c.fillRect(x, h * 0.8 - high, 96, high);
+              c.fillStyle = '#FFD765';
+              for (let k = 0; k < 6; k++)
+                c.fillRect(x + 18 + (k % 2) * 38, h * 0.8 - high + 24 + (k >> 1) * 52, 20, 26);
+              c.fillStyle = '#2B2358';
+            }
+          } else {
+            /* trees along the street */
+            for (const [x, size] of [
+              [70, 78],
+              [250, 62],
+              [430, 84],
+            ]) {
+              c.fillStyle = '#8A5A34';
+              c.fillRect(x - 9, h * 0.52, 18, h * 0.24);
+              for (const [dx, dy, r, color] of [
+                [0, 0, 1, '#4DA856'],
+                [-0.5, 0.35, 0.7, '#4DA856'],
+                [0.5, 0.35, 0.7, '#4DA856'],
+                [-0.2, -0.25, 0.45, '#78C96E'],
+              ]) {
+                c.fillStyle = color;
+                c.beginPath();
+                c.arc(x + dx * size, h * 0.47 + dy * size, r * size * 0.8, 0, 7);
+                c.fill();
+              }
+            }
+          }
+          c.fillStyle = round ? '#5A4C96' : '#E9DFCF';
+          c.fillRect(0, h * 0.8, w, h * 0.2);
+          c.fillStyle = round ? '#6E5EB0' : '#F7F0E4';
+          c.fillRect(0, h * 0.8, w, 10);
         },
         'glow',
         { emissiveIntensity: 0.12 },
@@ -608,6 +707,7 @@ window.dinerRoomPieces = (stage, name) => {
     return {
       things: group(
         outside,
+        box(W, 0.01, 0.52, paint(round ? '#6E5EB0' : '#EDE4D4', 'soft'), 0, -0.012, -0.26, 0.004),
         wing(-1),
         wing(1),
         [-1, 1].map(x => box(0.075, H + 0.02, 0.13, frame, x * (W / 2 + 0.035), 0, 0.02, 0.02)),
@@ -751,22 +851,257 @@ window.dinerRoomPieces = (stage, name) => {
         at(plant(7, 0.11, 0.035, 0.08, 0.9), b - 0.14, y + 0.035, z),
       );
     };
+    const z = back + 0.2,
+      pineapple = (x, y, high = 1) =>
+        group(
+          ball(0.055, paint('#E9A52F', 'shiny'), x, y + 0.065, z, 1, 1.25, 1),
+          at(plant(9, 0.1 * high, 0.03, 0.08, 0.55), x, y + 0.12, z),
+        ),
+      fish = (x, y, color) =>
+        group(
+          ball(0.06, paint(color, 'shiny'), x, y, z + 0.06, 1.7, 0.62, 0.6),
+          turn(at(ball(0.035, paint(color, 'shiny'), 0, 0, 0, 0.7, 1.2, 0.4), x - 0.12, y, z + 0.06), 0, 0, 0),
+          ball(0.009, DARK, x + 0.065, y + 0.012, z + 0.095),
+        ),
+      pan = (x, y, r, color) =>
+        group(
+          at(turn(drum(r, 0.035, paint(color, 'metal')), Math.PI / 2), x, y, back + 0.05),
+          rod([x, y + r, back + 0.06], [x, y + r + 0.1, back + 0.06], 0.009, paint(color, 'metal')),
+        ),
+      hood = (x, color) =>
+        group(
+          box(0.7, 0.07, 0.4, paint(color, 'shiny'), x, 0.98, back + 0.2, 0.02),
+          box(0.42, 0.5, 0.26, paint(color, 'shiny'), x, 1.03, back + 0.14, 0.02),
+        );
+    /* what stands on the left, on the wall in the middle and on the right: every restaurant cooks its own food */
+    const KITCHENS = {
+      0: {
+        left: () => stove(spot(0.16)),
+        middle: () => shelf(spot(0.43), spot(0.71)),
+        right: () => [fryer(spot(0.765)), fridge(spot(0.9))],
+      },
+      /* fruit, bamboo and a wood fire */
+      1: {
+        left: () =>
+          group(
+            box(0.66, 0.5, 0.42, paint('#B8824A', 'shiny'), spot(0.16), 0, back + 0.21, 0.02),
+            Array.from({ length: 8 }, (_, k) =>
+              drum(
+                0.036,
+                0.5,
+                paint(k % 2 ? '#D9B36C' : '#C79D4B', 'shiny'),
+                spot(0.16) - 0.29 + k * 0.083,
+                0,
+                front + 0.01,
+                0.01,
+              ),
+            ),
+            box(0.74, 0.04, 0.48, WOOD, spot(0.16), 0.5, back + 0.22, 0.014),
+            pineapple(spot(0.16) - 0.22, 0.54),
+            pineapple(spot(0.16) - 0.07, 0.54, 0.9),
+            [0, 1, 2].map(k =>
+              ball(0.05, paint(['#FF8A3C', '#F5C23C', '#FF8A3C'][k], 'shiny'), spot(0.16) + 0.08 + k * 0.085, 0.585, z),
+            ),
+            ball(0.05, paint('#FF8A3C', 'shiny'), spot(0.16) + 0.14, 0.66, z),
+          ),
+        middle: () =>
+          at(
+            group(
+              box(spot(0.71) - spot(0.43), 0.035, 0.22, WOOD, spot(0.57), 0.75, back + 0.1, 0.01),
+              [0.46, 0.5, 0.54].map((a, k) =>
+                group(
+                  ball(0.06, paint('#7A4A26'), spot(a), 0.84, back + 0.1),
+                  disc(0.045, WHITE, spot(a), 0.895, back + 0.1),
+                  k === 1
+                    ? rod(
+                        [spot(a), 0.88, back + 0.1],
+                        [spot(a) + 0.05, 1, back + 0.1],
+                        0.008,
+                        paint('#FF5E8A', 'shiny'),
+                      )
+                    : null,
+                ),
+              ),
+              at(plant(9, 0.16, 0.05, 0.1, 0.9), spot(0.6), 0.8, back + 0.1),
+              [0.64, 0.675].map((a, k) =>
+                group(
+                  drum(0.045, 0.14, paint(['#1FA89A', '#F0467A'][k], 'shiny'), spot(a), 0.785, back + 0.1, 0.02),
+                  drum(0.02, 0.05, WOOD, spot(a), 0.925, back + 0.1, 0.006),
+                ),
+              ),
+            ),
+            0,
+            -0.08,
+            0,
+          ),
+        right: () => [
+          fryer(spot(0.765)),
+          at(plant(13, 0.42, 0.11, 0.2, 0.75), spot(0.91), 0.55, back + 0.22),
+          at(pot(0.15, 0.55, paint('#8A5A2E', 'shiny')), spot(0.91), 0, back + 0.22),
+        ],
+      },
+      /* the catch of the day on ice, a big pot for the lobster */
+      2: {
+        left: () =>
+          group(
+            box(0.7, 0.5, 0.42, paint('#2C6FD0', 'shiny'), spot(0.16), 0, back + 0.21, 0.02),
+            box(0.74, 0.05, 0.48, WHITE, spot(0.16), 0.49, back + 0.22, 0.016),
+            Array.from({ length: 15 }, (_, k) =>
+              ball(
+                0.045,
+                paint('#E4F5FF', 'shiny'),
+                spot(0.16) - 0.28 + (k % 8) * 0.08,
+                0.55 + (k > 7 ? 0.02 : 0),
+                z + (k > 7 ? 0.08 : -0.03),
+                1,
+                0.7,
+                1,
+              ),
+            ),
+            fish(spot(0.16) - 0.16, 0.62, '#FF9A76'),
+            fish(spot(0.16) + 0.14, 0.62, '#7FB6DE'),
+          ),
+        middle: () =>
+          at(
+            group(
+              box(spot(0.71) - spot(0.43), 0.035, 0.22, WHITE, spot(0.57), 0.75, back + 0.1, 0.01),
+              turned(
+                [
+                  [0, 0.785],
+                  [0.1, 0.785],
+                  [0.105, 0.94],
+                  [0, 0.94],
+                ],
+                paint('#E5383F', 'shiny'),
+                spot(0.47),
+                0,
+                back + 0.11,
+              ),
+              at(turn(ring(0.11, 0.036, paint('#E5383F', 'shiny'))), spot(0.575), 0.94, back + 0.06),
+              [0, 1, 2, 3].map(k =>
+                at(turn(ring(0.11, 0.0375, WHITE, 0.5), 0, 0, k * 1.5708 + 0.5), spot(0.575), 0.94, back + 0.061),
+              ),
+              [0.645, 0.68].map((a, k) =>
+                drum(0.045, 0.13, paint(['#F5C23C', '#3E7BE0'][k], 'shiny'), spot(a), 0.785, back + 0.1, 0.018),
+              ),
+            ),
+            0,
+            -0.08,
+            0,
+          ),
+        right: () => [fryer(spot(0.765)), fridge(spot(0.9))],
+      },
+      /* a brick oven with a fire, herbs and garlic over the board */
+      3: {
+        left: () =>
+          group(
+            box(0.72, 0.52, 0.42, paint('#C96B4A', 'soft'), spot(0.16), 0, back + 0.21, 0.02),
+            ball(0.36, paint('#D98260', 'soft'), spot(0.16), 0.52, back + 0.16, 1, 0.95, 0.62),
+            Array.from({ length: 7 }, (_, k) => {
+              const a = (k / 6) * Math.PI;
+              return turn(
+                at(
+                  box(0.07, 0.1, 0.05, paint('#F0C9A8', 'soft'), 0, -0.05, 0, 0.012),
+                  spot(0.16) + Math.cos(a) * 0.19,
+                  0.55 + Math.sin(a) * 0.19,
+                  back + 0.4,
+                ),
+                0,
+                0,
+                a - Math.PI / 2,
+              );
+            }),
+            at(mesh(new T.CircleGeometry(0.155, 40, 0, Math.PI), paint('#3A1A12')), spot(0.16), 0.55, back + 0.395),
+            [-0.07, 0, 0.07].map((x, k) =>
+              ball(
+                0.045,
+                paint(['#FFB53C', '#FFD765', '#FF8A3C'][k], 'glow'),
+                spot(0.16) + x,
+                0.6,
+                back + 0.4,
+                0.7,
+                1.3,
+                0.3,
+              ),
+            ),
+          ),
+        middle: () =>
+          group(
+            shelf(spot(0.43), spot(0.71)),
+            [0.45, 0.52, 0.59, 0.66].map((a, k) =>
+              k % 2
+                ? [0, 1, 2].map(n => ball(0.028, WHITE, spot(a) + (n % 2) * 0.02, 0.66 - n * 0.035, back + 0.16))
+                : [-1, 0, 1].map(n =>
+                    ball(
+                      0.035,
+                      n ? LEAF : LEAF_LIGHT,
+                      spot(a) + n * 0.03,
+                      0.64 + (n ? 0 : 0.02),
+                      back + 0.16,
+                      1,
+                      1.2,
+                      0.7,
+                    ),
+                  ),
+            ),
+          ),
+        right: () => [
+          stove(spot(0.765)),
+          box(0.5, 1.02, 0.34, WOOD, spot(0.9), 0, back + 0.17, 0.02),
+          Array.from({ length: 12 }, (_, k) =>
+            at(
+              turn(drum(0.045, 0.05, paint(k % 3 ? '#4B6B3A' : '#8A2A3A', 'shiny')), Math.PI / 2),
+              spot(0.9) - 0.15 + (k % 4) * 0.1,
+              0.56 + Math.floor(k / 4) * 0.15,
+              back + 0.34,
+            ),
+          ),
+        ],
+      },
+      /* dark steel, copper pans and a mirror with lights */
+      4: {
+        left: () => group(stove(spot(0.16)), hood(spot(0.16), '#E2B24A')),
+        middle: () =>
+          group(
+            rod([spot(0.44), 1.02, back + 0.08], [spot(0.7), 1.02, back + 0.08], 0.012, GOLD),
+            [0.46, 0.51, 0.56, 0.61, 0.66].map((a, k) =>
+              pan(spot(a), 0.82 - (k % 2) * 0.02, 0.09 - (k % 3) * 0.014, '#E08A4E'),
+            ),
+          ),
+        right: () => [
+          fryer(spot(0.765)),
+          box(0.5, 1.05, 0.4, paint('#2B2358', 'shiny'), spot(0.9), 0, back + 0.2, 0.03),
+          box(0.4, 0.5, 0.02, paint('#F2C77A', 'shiny'), spot(0.9), 0.5, back + 0.4, 0.01),
+          Array.from({ length: 8 }, (_, k) =>
+            drum(
+              0.026,
+              0.13,
+              paint(['#3F8F47', '#8A2A3A'][k % 2], 'shiny'),
+              spot(0.9) - 0.13 + (k % 4) * 0.086,
+              0.53 + (k >> 2) * 0.24,
+              back + 0.42,
+              0.012,
+            ),
+          ),
+        ],
+      },
+    };
+    const own = KITCHENS[name] || KITCHENS[name === 'night' ? 4 : 0];
     const trim = paint(look.front, 'shiny');
     return {
       things: group(
         sheet,
         floorPiece(LONG, 2, paint('#9A8D86')).translateY(0).translateZ(0),
-        stove(spot(0.16)),
+        own.left(),
         griddle(spot(0.33)),
-        shelf(spot(0.43), spot(0.71)),
+        own.middle(),
         box(1.1, 0.55, 0.36, steel, spot(0.575), 0, back + 0.18, 0.02),
         box(1.14, 0.03, 0.4, WHITE, spot(0.575), 0.55, back + 0.19, 0.01),
         [0, 1, 2].map(k =>
           ball(0.045, paint(['#E0343C', '#7DBB4A', '#F5A300'][k], 'shiny'), spot(0.53) + k * 0.085, 0.625, back + 0.16),
         ),
         box(0.24, 0.02, 0.16, WOOD, spot(0.63), 0.58, back + 0.2, 0.008),
-        fryer(spot(0.765)),
-        fridge(spot(0.9)),
+        group(...[own.right()].flat(9)),
         /* the opening in the wall of the room */
         [-1, 1].map(x => box(0.11, 1.6, 0.2, trim, x * (LONG / 2 - 0.055), 0, -0.86, 0.03)),
         box(LONG, 0.13, 0.22, trim, 0, 1.28, -0.86, 0.035),

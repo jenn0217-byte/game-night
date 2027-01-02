@@ -114,30 +114,46 @@ const dinerCounterX = (state, width) => {
   return [s2 - 13 * cs, s2];
 };
 /* the strip under the hearts turns red and beats when a table is about to walk out */
-const heartPlate = (ctx, patience, t) => {
-  const last = patience < 2;
-  ctx.fillStyle = last ? 'rgb(255,' + Math.round(214 + 20 * Math.sin(t / 170)) + ',218)' : 'rgba(255,255,255,.92)';
-  ctx.strokeStyle = '#E5322B';
-  ctx.lineWidth = 0.55;
-};
-/* the red mark of somebody who is about to walk out */
+const stripColor = (patience, t) =>
+  patience < 2 ? 'rgb(255,' + Math.round(206 + 22 * Math.sin(t / 170)) + ',212)' : '#FFFFFF';
+/* somebody is about to walk out: one red mark in a white circle beside the head */
 const angryMark = (ctx, x, y) => {
-  const beat = STILL_PEOPLE.matches ? 1 : 1 + 0.12 * Math.sin(performance.now() / 110);
+  const beat = STILL_PEOPLE.matches ? 1 : 1 + 0.1 * Math.sin(performance.now() / 110);
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(0.62 * beat, 0.62 * beat);
+  ctx.scale(beat, beat);
+  softPlate(ctx, -2.5, -2.5, 5, 5, 2.5, '#fff');
   ctx.strokeStyle = '#E5322B';
-  ctx.lineWidth = 1.2;
-  ctx.lineCap = 'round';
-  [-1.6, 1.6].forEach(dx =>
-    [-1.6, 1.6].forEach(dy => {
-      ctx.beginPath();
-      ctx.moveTo(dx * 0.45, dy * 0.45);
-      ctx.quadraticCurveTo(dx * 0.2, dy * 1.1, dx * 1.25, dy * 1.1);
-      ctx.stroke();
-    }),
-  );
+  ctx.lineWidth = 0.95;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  [
+    [1, 1],
+    [1, -1],
+    [-1, -1],
+    [-1, 1],
+  ].forEach(([sx, sy]) => {
+    ctx.moveTo(sx * 0.5, sy * 1.65);
+    ctx.quadraticCurveTo(sx * 0.5, sy * 0.5, sx * 1.65, sy * 0.5);
+  });
+  ctx.stroke();
   ctx.restore();
+};
+/* steam shoots out at both sides of an angry head */
+const angrySteam = (ctx, x, y, t) => {
+  if (STILL_PEOPLE.matches) return;
+  for (let k = 0; k < 6; k++) {
+    const side = k % 2 ? 1 : -1,
+      age = (t / 720 + (k >> 1) / 3) % 1,
+      far = 3.1 + age * 2.6,
+      size = 0.45 + age * 0.75;
+    ctx.globalAlpha = 0.95 * Math.sin(Math.min(1, age * 1.15) * Math.PI);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(x + side * far, y - age * 2.4, size, 0, 7);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 };
 /* when each end-card star lands: the moment the counting score passes it */
 const dinerStarAt = (state, k) => {
@@ -148,14 +164,19 @@ const dinerStarAt = (state, k) => {
   const f = Math.min(1, th / score);
   return 250 + 650 * (1 - Math.cbrt(1 - f));
 };
+/* on a tablet the room is deeper: everything below the counter moves apart, and the cake counter closes the front */
+const COUNTER_AISLE = 41,
+  floorDepth = geometry => (geometry.k < 1 ? Math.max(1, (100 / geometry.k - 17 - COUNTER_AISLE) / 55) : 1),
+  deeper = (y, depth) => (y <= COUNTER_AISLE ? y : COUNTER_AISLE + (y - COUNTER_AISLE) * depth);
 D.lay = function (state) {
   const geometry = geo(state),
+    depth = floorDepth(geometry),
     width = geometry.W,
     counterFoot = 30,
     x0 = width * 0.31,
     x1 = width * 0.7,
     cx = [width * 0.405, width * 0.638, width * 0.871],
-    ry = [64, 96];
+    ry = [deeper(64, depth), deeper(96, depth)];
   const c4 = [width * 0.47, width * 0.8];
   return {
     W: width,
@@ -163,18 +184,20 @@ D.lay = function (state) {
     x0,
     x1,
     K: counterFoot,
-    A1: 41,
-    A2: 69.5,
+    depth,
+    A1: COUNTER_AISLE,
+    A2: deeper(69.5, depth),
+    A3: deeper(98.5, depth),
     tab: dinerTabs(state, width, cx, c4, ry),
     line: Array.from({ length: 6 }, (_, k) => [
-      width * 0.135 + (k % 2 ? 1 : -1) * (width > 180 ? 3.2 : 1.4),
-      96.5 - 11.5 * k,
+      width * 0.135 + (k % 2 ? 1 : -1) * (width > 180 ? 4.4 : 2),
+      deeper(96.5, depth) - 12.3 * (depth + 1) * 0.5 * k,
     ]),
     clip: [x0 + 7, 21],
     tub: [width * 0.905, 39],
     pass: [0.38, 0.56, 0.74].map(along => [x0 + (x1 - x0) * along, 21]),
     home: [x0 + (state.cfg && state.cfg.ctr ? 26 : -4.5), 41.5],
-    pod: [width * 0.255, 98],
+    pod: [width * 0.255, deeper(98, depth)],
   };
 };
 const near = (p, x, y, w, h) => Math.abs(p.x - x) < w && Math.abs(p.y - y) < h;
@@ -185,7 +208,7 @@ const rotOf = (p, tx, ty, n) => Math.floor(((Math.atan2(p.y - (ty - 12), p.x - t
  * through the aisles and the gaps between tables
  */
 /* she works from behind a table, so the order, the food and the hearts on it stay in view */
-const behind = y => (y < 80 ? 15 : 12);
+const behind = y => (y < 80 ? 17.5 : 12.5);
 const planPath = (state, layout, server, tgt) => {
   const fx = server.x,
     fy = server.y * state.H,
@@ -231,7 +254,7 @@ const planPath = (state, layout, server, tgt) => {
       }
       return d;
     };
-  const A = [layout.A1, layout.A2, 98.5],
+  const A = [layout.A1, layout.A2, layout.A3],
     cx = [...new Set(layout.tab.filter((q, k) => !(state.tab[k] && state.tab[k].ctr)).map(q => q[0]))],
     G = [cx[0] - 25].concat(cx.slice(1).map((v, k) => (v + cx[k]) / 2)),
     chains = [[tgt]];
@@ -284,16 +307,21 @@ const seatAt = (state, i, x, y, pick, walk = 0) => {
   arr.forEach((cl, k) => (T.sc[k] = cl));
   playEffect('pop');
 };
-const heart = (ctx, hx, hy, on, s) => {
-  ctx.fillStyle = on ? '#F0303C' : '#fff';
-  ctx.strokeStyle = OL;
-  ctx.lineWidth = 0.3;
+const heartPath = (ctx, hx, hy, s) => {
   ctx.beginPath();
-  ctx.moveTo(hx, hy + 1.2 * s);
-  ctx.bezierCurveTo(hx - 1.9 * s, hy - 0.1 * s, hx - 1.5 * s, hy - 1.5 * s, hx, hy - 0.55 * s);
-  ctx.bezierCurveTo(hx + 1.5 * s, hy - 1.5 * s, hx + 1.9 * s, hy - 0.1 * s, hx, hy + 1.2 * s);
+  ctx.moveTo(hx, hy + 1.25 * s);
+  ctx.bezierCurveTo(hx - 2 * s, hy - 0.05 * s, hx - 1.55 * s, hy - 1.6 * s, hx, hy - 0.6 * s);
+  ctx.bezierCurveTo(hx + 1.55 * s, hy - 1.6 * s, hx + 2 * s, hy - 0.05 * s, hx, hy + 1.25 * s);
+};
+const heart = (ctx, hx, hy, on, s) => {
+  ctx.fillStyle = on ? '#F0303C' : '#DCD5E4';
+  heartPath(ctx, hx, hy, s);
   ctx.fill();
-  ctx.stroke();
+  if (!on) return;
+  ctx.fillStyle = 'rgba(255,255,255,.62)';
+  ctx.beginPath();
+  ctx.ellipse(hx - 0.68 * s, hy - 0.5 * s, 0.33 * s, 0.22 * s, -0.6, 0, 7);
+  ctx.fill();
 };
 
 /* tiny bitmap cache for things drawn many times a frame that look the same each time (hearts rows, table numbers) */

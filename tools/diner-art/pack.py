@@ -20,10 +20,10 @@ LOOKS = ["0", "1", "2", "3", "4", "mint", "berry", "sunny", "night"]
 # pieces that are laid side by side keep their edges
 WHOLE = {"floor", "carpet", "wall", "kitchen"}
 POSES = (
-    ["stand", "cross"]
+    ["stand", "cross", "tired"]
     + [f"walk{k}" for k in range(6)]
     + [f"{way}{k}" for way in ("front", "back") for k in range(4)]
-    + [f"{place}-{pose}" for pose in ("sit", "read", "eat", "dip", "cross", "call", "down") for place in ("side", "rear")]
+    + [f"{place}-{pose}" for pose in ("sit", "read", "eat", "dip", "cross", "call", "down", "tired") for place in ("side", "rear")]
 )
 CELL = {"left": -0.56, "top": 1.25, "scale": 240, "wide": 254, "high": 348}
 
@@ -127,6 +127,25 @@ if "guests" not in sys.argv:
     )
     places["chef"]["hands"] = {name: [round(v * 220) for v in hand] for name, hand in chef["hands"].items()}
 
+# the pictures of the menus: squares in rows of eight, so a page can show one with nothing but its place
+ICON, ROW = 128, 8
+icons = sorted((source / "art-icons").glob("*.png"))
+if icons:
+    board = Image.new("RGBA", (ICON * ROW, ICON * -(-len(icons) // ROW)))
+    for k, picture in enumerate(icons):
+        board.paste(Image.open(picture).convert("RGBA"), (k % ROW * ICON, k // ROW * ICON))
+    save(board, "icons", 0.75)
+    places["icons"] = [picture.stem for picture in icons]
+
+# the restaurants and styles as small pictures, taken by views.js
+views = [source / "art-views" / f"{look}.png" for look in LOOKS]
+if all(view.exists() for view in views):
+    first = Image.open(views[0])
+    board = Image.new("RGB", (first.width * 3, first.height * 3))
+    for k, view in enumerate(views):
+        board.paste(Image.open(view).convert("RGB"), (k % 3 * first.width, k // 3 * first.height))
+    save(board, "views", 0.75)
+
 sheets = {picture.stem[7:]: Image.open(picture).convert("RGBA") for picture in sorted(source.glob("guests-*.png"))}
 boxes = {}
 for column, pose in enumerate(POSES):
@@ -152,6 +171,12 @@ places["guest"] = {
             round(box[1] - CELL["top"] * CELL["scale"], 1),
         ]
         for pose, box in boxes.items()
+    },
+    # the top of the head in every pose, for hats: [x, y, tilt]
+    "heads": {
+        kind: json.loads((source / f"heads-{kind}.json").read_text())
+        for kind in ("lady", "teen", "senior")
+        if (source / f"heads-{kind}.json").exists()
     },
 }
 print("guest", wide, high)

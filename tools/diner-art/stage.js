@@ -180,6 +180,7 @@ window.dinerStage = async () => {
     light.castShadow = true;
     light.shadow.mapSize.set(1024, 1024);
     light.shadow.normalBias = 0.006;
+    light.shadow.radius = 3.5;
     light.shadow.bias = -0.0006;
   }
   /*
@@ -243,7 +244,10 @@ window.dinerStage = async () => {
         up = 1 - 0.93 * ((n + random(n)) / passes),
         flat = Math.sqrt(1 - up * up),
         b = n * 2.39996 * 3.1;
-      key.position.set(1.9 + Math.cos(a) * r * 0.9, 4.1, 3.3 + Math.sin(a) * r * 0.9).add(middle);
+      /* on the floor the lamp stands nearly overhead, so every shadow lies right under its thing */
+      key.position
+        .set((floor ? 0.5 : 1.9) + Math.cos(a) * r, floor ? 5 : 4.1, (floor ? 1.6 : 3.3) + Math.sin(a) * r)
+        .add(middle);
       key.target.position.copy(middle);
       dome.position.set(Math.cos(b) * flat * 6, up * 6, Math.sin(b) * flat * 6).add(middle);
       dome.target.position.copy(middle);

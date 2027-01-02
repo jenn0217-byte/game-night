@@ -596,24 +596,44 @@ body.ingame:has(#view .bar.gbar):has(.dnshopo) #toast:not(#_, [hidden]) {
   #view .diner-ways > :not(button) {
     grid-column: 1 / -1;
   }
-  #view .arccard:has(> .diner-ways):not(.quick-match-first) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 16px;
-    align-items: center;
+  #view .diner-ways > button {
+    margin-bottom: 8px !important;
+    padding-block: 9px !important;
   }
-  #view .arccard:has(> .diner-ways):not(.quick-match-first) > * {
-    grid-column: 1 / -1;
-    margin-block: 4px !important;
+  #view .diner-ways > button > span:has(.wk5f) {
+    font-size: 1.3rem !important;
+  }
+  /* the first page: the restaurant on the left, everything you can press on the right */
+  #view .arccard:has(> .diner-scene) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr) minmax(0, 0.46fr);
+    grid-template-rows: 1fr auto;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 12px !important;
+  }
+  #view .arccard:has(> .diner-scene) > * {
+    grid-column: 2 / -1;
+    margin: 0 !important;
     max-width: none;
   }
-  #view .arccard:has(> .diner-ways):not(.quick-match-first) > .arcsc2 {
-    grid-column: 1;
-    justify-self: end;
+  #view .arccard:has(> .diner-scene) > .diner-scene {
+    display: block;
+    grid-area: 1 / 1 / span 9 / 2;
+    height: 100%;
+    min-height: 270px;
   }
-  #view .arccard:has(> .diner-ways):not(.quick-match-first) > .arcplay {
+  #view .arccard:has(> .diner-scene) > .diner-ways {
+    display: block;
+  }
+  #view .arccard:has(> .diner-scene) > .arcsc2 {
     grid-column: 2;
-    justify-self: start;
+    width: 100%;
+  }
+  #view .arccard:has(> .diner-scene) > .arcplay {
+    grid-column: 3;
+    min-width: 0;
+    width: 100%;
   }
   #view .dnend {
     gap: 0 16px;
@@ -627,4 +647,34 @@ body.ingame:has(#view .bar.gbar):has(.dnshopo) #toast:not(#_, [hidden]) {
   #view .dnscr [data-act='diner-rest'] + div {
     grid-template-columns: repeat(12, 1fr) !important;
   }
+}
+/* Diner Rush's pictures in menus: things you can buy, and the restaurants as they look in the game */
+.diner-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.28em;
+}
+.diner-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: linear-gradient(#fff3f8, #ffe1ee);
+}
+.diner-view {
+  display: block;
+  flex: none;
+  width: 75px;
+  height: 50px;
+}
+.diner-view.small {
+  width: 66px;
+  height: 44px;
+  border-radius: 12px;
+}
+.diner-view.locked {
+  filter: grayscale(1);
+  opacity: 0.45;
 }

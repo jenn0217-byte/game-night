@@ -9,6 +9,7 @@ window.dinerObjects = stage => {
     WHITE = paint('#FFFDF8', 'shiny'),
     DARK = paint('#3C3844', 'shiny'),
     GOLD = paint('#EDBE4E', 'metal'),
+    COIN = paint('#FFCB32', 'shiny'),
     WOOD = paint('#A8662F', 'shiny', { roughness: 0.5 }),
     DARK_WOOD = paint('#7A4422', 'shiny', { roughness: 0.5 }),
     LEAF = paint('#3E9E4B'),
@@ -117,18 +118,40 @@ window.dinerObjects = stage => {
       })(),
       at(fork(), -0.115, 0, 0.005),
     );
-  const dirty = count =>
-    group(
+  /* eaten: sauce and bones on the plate, the fork thrown on it, and for one plate a crumpled napkin and crumbs beside it */
+  const dirty = count => {
+    const top = count * 0.017;
+    return group(
       Array.from({ length: count }, (_, k) => at(plate(0.088 - (k % 2) * 0.004), (k % 2) * 0.008, k * 0.017, 0)),
+      disc(0.05, paint('#C8452E', 'shiny'), -0.012, top - 0.004, 0.004),
+      disc(0.022, paint('#C8452E', 'shiny'), 0.042, top - 0.0035, -0.024),
       [
-        [-0.03, 0.01, '#C98B3A'],
-        [0.02, -0.02, '#B5482E'],
-        [0.035, 0.025, '#E0B04A'],
-        [-0.01, 0.035, '#7A4A22'],
-      ].map(([x, z, c], k) => ball(0.009 + (k % 2) * 0.004, paint(c), x, count * 0.017 + 0.002, z, 1.3, 0.6, 1)),
-      disc(0.028, paint('#D8553A', 'shiny'), -0.008, count * 0.017 - 0.004, -0.005),
-      at(turn(fork(), 0.18, 0.7, 0), 0.04, count * 0.017 + 0.006, 0.02),
+        [-0.035, 0.012, '#B8742B', 0.019],
+        [0.012, -0.032, '#5FA845', 0.016],
+        [0.036, 0.03, '#E0A83C', 0.014],
+        [-0.006, 0.04, '#7A4A22', 0.011],
+      ].map(([x, z, c, r]) => ball(r, paint(c, 'shiny'), x, top + 0.004, z, 1.3, 0.7, 1)),
+      at(turn(fork(), 0.18, 0.7, 0), 0.04, top + 0.008, 0.02),
+      count > 1
+        ? null
+        : group(
+            [
+              [0.118, 0.022, 0.026],
+              [0.137, 0.018, 0.02],
+              [0.124, 0.034, 0.018],
+            ].map(([x, y, r], k) =>
+              ball(r, paint(k % 2 ? '#FFE3EC' : '#FFFFFF'), x, y, 0.02 - k * 0.014, 1.15, 0.8, 1),
+            ),
+            [
+              [-0.11, 0.03],
+              [-0.123, -0.01],
+              [0.06, 0.1],
+              [-0.06, 0.098],
+              [0.0, 0.108],
+            ].map(([x, z], k) => ball(0.006 + (k % 2) * 0.003, paint('#B8742B'), x, 0.004, z)),
+          ),
     );
+  };
   const cup = (x = 0, z = 0) =>
     group(
       turned(
@@ -205,35 +228,36 @@ window.dinerObjects = stage => {
       ),
       -0.25,
     );
+  /* notes and coins on a little tray with a gold rim: the tip, easy to see from across the room */
   const money = () =>
     group(
-      box(0.17, 0.012, 0.11, DARK, 0, 0, 0, 0.005),
-      box(0.155, 0.006, 0.095, paint('#54505E', 'shiny'), 0, 0.009, 0, 0.002),
+      drum(0.125, 0.012, paint('#F3C24B', 'shiny'), 0, 0, 0, 0.006),
+      drum(0.11, 0.006, WHITE, 0, 0.01, 0, 0.003),
       [
-        [-0.015, 0.1, 0],
-        [0.012, -0.14, 1],
-        [0, 0.3, 2],
+        [-0.035, 0.5, 0],
+        [0.012, 0.08, 1],
+        [0.045, -0.35, 2],
       ].map(([x, a, k]) => {
         const note = new T.Mesh(
-          new T.BoxGeometry(0.12, 0.004, 0.062),
+          new T.BoxGeometry(0.15, 0.005, 0.078),
           painted(480, 248, (c, w, h) => {
-            c.fillStyle = k % 2 ? '#7FCB84' : '#5FB868';
+            c.fillStyle = k % 2 ? '#5FD07A' : '#3DBB60';
             c.fillRect(0, 0, w, h);
-            c.strokeStyle = '#2F7D3C';
-            c.lineWidth = 14;
-            c.strokeRect(20, 20, w - 40, h - 40);
-            c.fillStyle = '#D9F3D6';
+            c.strokeStyle = '#E4FBE2';
+            c.lineWidth = 20;
+            c.strokeRect(24, 24, w - 48, h - 48);
+            c.fillStyle = '#E4FBE2';
             c.beginPath();
-            c.arc(w / 2, h / 2, 62, 0, 7);
+            c.arc(w / 2, h / 2, 66, 0, 7);
             c.fill();
           }),
         );
-        note.position.set(x, 0.02 + k * 0.006, 0);
-        note.rotation.y = a;
+        note.position.set(x, 0.026 + k * 0.01, -0.02);
+        note.rotation.set(0.28, a, 0);
         return note;
       }),
-      drum(0.021, 0.008, GOLD, 0.045, 0.033, 0.02),
-      drum(0.021, 0.008, GOLD, 0.05, 0.041, 0.014),
+      [0, 1, 2, 3].map(k => drum(0.031, 0.013, COIN, 0.05 + (k % 2) * 0.004, 0.03 + k * 0.013, 0.052, 0.004)),
+      [0, 1].map(k => drum(0.031, 0.013, COIN, -0.022, 0.03 + k * 0.013, 0.068, 0.004)),
     );
   const numberStand = () =>
     group(
@@ -279,40 +303,29 @@ window.dinerObjects = stage => {
         return heart;
       })(),
     );
-  const TEAL = paint('#5FB59C', 'shiny'),
-    TEAL_DARK = paint('#4A9782', 'shiny');
+  /* a small trolley with a tub for the dishes; a few plates always stand in it */
+  const TUB = paint('#F4F7FA', 'shiny'),
+    TUB_SIDE = paint('#7CC4E8', 'shiny');
   const cart = () =>
     group(
-      [-1, 1].flatMap(x => [-1, 1].map(z => rod([x * 0.33, 0.07, z * 0.14], [x * 0.35, 0.4, z * 0.16], 0.014, CHROME))),
       [-1, 1].flatMap(x =>
-        [-1, 1].map(z =>
-          group(
-            at(turn(drum(0.05, 0.03, DARK, 0, 0, 0), 0, 0, Math.PI / 2), x * 0.33 + 0.015, 0.05, z * 0.14),
-            ball(0.016, CHROME, x * 0.33, 0.05, z * 0.14 + 0.0),
-          ),
-        ),
+        [-1, 1].map(z => rod([x * 0.21, 0.05, z * 0.11], [x * 0.21, 0.36, z * 0.11], 0.012, CHROME)),
       ),
-      box(0.72, 0.022, 0.32, CHROME, 0, 0.13, 0, 0.01),
-      box(0.88, 0.05, 0.05, TEAL_DARK, 0, 0.4, 0.18, 0.02),
-      box(0.86, 0.3, 0.04, TEAL, 0, 0.4, 0.2, 0.018),
-      box(0.86, 0.3, 0.04, TEAL, 0, 0.4, -0.2, 0.018),
-      box(0.04, 0.3, 0.42, TEAL, -0.42, 0.4, 0, 0.018),
-      box(0.04, 0.3, 0.42, TEAL, 0.42, 0.4, 0, 0.018),
-      box(0.84, 0.03, 0.4, TEAL_DARK, 0, 0.42, 0, 0.01),
-      tube(
-        [
-          [-0.45, 0.7, 0.22],
-          [0.45, 0.7, 0.22],
-          [0.45, 0.7, -0.22],
-          [-0.45, 0.7, -0.22],
-        ],
-        0.024,
-        paint('#BFE8DB', 'shiny'),
-        true,
-      ),
-      rod([0.47, 0.6, -0.12], [0.55, 0.68, -0.12], 0.012, CHROME),
-      rod([0.47, 0.6, 0.12], [0.55, 0.68, 0.12], 0.012, CHROME),
-      rod([0.55, 0.68, -0.15], [0.55, 0.68, 0.15], 0.016, DARK),
+      [-1, 1].flatMap(x => [-1, 1].map(z => ball(0.034, DARK, x * 0.21, 0.034, z * 0.11, 0.6, 1, 1))),
+      box(0.47, 0.02, 0.27, CHROME, 0, 0.12, 0, 0.009),
+      box(0.5, 0.16, 0.03, TUB_SIDE, 0, 0.33, 0.135, 0.014),
+      box(0.5, 0.16, 0.03, TUB_SIDE, 0, 0.33, -0.135, 0.014),
+      box(0.03, 0.16, 0.29, TUB_SIDE, -0.235, 0.33, 0, 0.014),
+      box(0.03, 0.16, 0.29, TUB_SIDE, 0.235, 0.33, 0, 0.014),
+      box(0.47, 0.03, 0.27, TUB_SIDE, 0, 0.33, 0, 0.01),
+      box(0.53, 0.025, 0.045, TUB, 0, 0.475, 0.14, 0.012),
+      box(0.53, 0.025, 0.045, TUB, 0, 0.475, -0.14, 0.012),
+      box(0.045, 0.025, 0.3, TUB, -0.242, 0.475, 0, 0.012),
+      box(0.045, 0.025, 0.3, TUB, 0.242, 0.475, 0, 0.012),
+      [0, 1, 2].map(k => at(plate(0.085), -0.11, 0.37 + k * 0.018, 0.0)),
+      rod([0.24, 0.44, -0.1], [0.31, 0.56, -0.1], 0.011, CHROME),
+      rod([0.24, 0.44, 0.1], [0.31, 0.56, 0.1], 0.011, CHROME),
+      rod([0.31, 0.56, -0.12], [0.31, 0.56, 0.12], 0.014, TUB_SIDE),
     );
   const highChair = () => {
     const red = paint('#E5383F', 'shiny');
@@ -325,8 +338,8 @@ window.dinerObjects = stage => {
       box(0.28, 0.024, 0.15, WHITE, 0, 0.4, 0.11, 0.012),
     );
   };
-  const coffeeMachine = () => {
-    const red = paint('#DE2F38', 'shiny');
+  const coffeeMachine = (color = '#DE2F38') => {
+    const red = paint(color, 'shiny');
     return group(
       box(0.34, 0.05, 0.26, DARK, 0, 0, 0, 0.018),
       box(0.33, 0.42, 0.1, red, 0, 0.04, -0.08, 0.02),
@@ -374,41 +387,104 @@ window.dinerObjects = stage => {
       at(ring(0.05, 0.012, DARK), 0.115, 0.15, 0.03),
     );
   };
-  const ticketWheel = () => {
-    const green = paint('#35B166', 'shiny');
+  /* the rail for the orders: a bar on two posts, the slips hang from its clips */
+  const ticketRail = color => {
+    const bar = paint(color, 'shiny');
     return group(
-      turned(
-        [
-          [0, 0],
-          [0.11, 0],
-          [0.115, 0.014],
-          [0.03, 0.03],
-          [0.014, 0.05],
-          [0.014, 0.42],
-          [0, 0.42],
-        ],
-        CHROME,
+      [-1, 1].map(x =>
+        turned(
+          [
+            [0, 0],
+            [0.05, 0],
+            [0.052, 0.01],
+            [0.018, 0.022],
+            [0.012, 0.035],
+            [0.012, 0.47],
+            [0, 0.47],
+          ],
+          CHROME,
+          x * 0.31,
+          0,
+          0,
+        ),
       ),
-      turned(
-        [
-          [0, 0.4],
-          [0.3, 0.4],
-          [0.31, 0.415],
-          [0.3, 0.435],
-          [0.1, 0.455],
-          [0.05, 0.49],
-          [0, 0.495],
-        ],
-        green,
-      ),
-      ball(0.026, GOLD, 0, 0.51, 0),
-      Array.from({ length: 8 }, (_, k) =>
-        ball(0.014, CHROME, Math.cos(k * 0.785 + 0.39) * 0.305, 0.405, Math.sin(k * 0.785 + 0.39) * 0.305),
-      ),
+      box(0.72, 0.075, 0.035, bar, 0, 0.44, 0, 0.016),
+      box(0.66, 0.012, 0.042, CHROME, 0, 0.436, 0, 0.005),
+      [-1, 1].map(x => ball(0.022, GOLD, x * 0.36, 0.478, 0)),
     );
   };
-  const jukebox = () => {
-    const red = paint('#D32B36', 'shiny'),
+  /* hats that tell who somebody is; the origin is the top of the head */
+  const hats = {
+    /* a birthday */
+    party: () =>
+      group(
+        turned(
+          [
+            [0.078, -0.012],
+            [0.08, -0.006],
+            [0.004, 0.17],
+            [0, 0.17],
+          ],
+          painted(512, 256, (c, w, h) => {
+            c.fillStyle = '#FF5FA2';
+            c.fillRect(0, 0, w, h);
+            c.fillStyle = '#FFE14A';
+            for (let k = 0; k < 8; k++)
+              for (let r = 0; r < 4; r++) {
+                c.beginPath();
+                c.arc(((k + (r % 2) / 2) * w) / 8, (r + 0.5) * (h / 4), 15, 0, 7);
+                c.fill();
+              }
+          }),
+        ),
+        ball(0.026, paint('#FFFFFF'), 0, 0.175, 0),
+        at(turn(ring(0.078, 0.01, paint('#FFFFFF')), Math.PI / 2), 0, -0.008, 0),
+      ),
+    /* somebody rich */
+    top: () =>
+      group(
+        drum(0.125, 0.014, paint('#2E2A55', 'shiny', { roughness: 0.5 }), 0, -0.016, 0, 0.006),
+        turned(
+          [
+            [0.075, -0.01],
+            [0.073, 0.06],
+            [0.082, 0.135],
+            [0.076, 0.142],
+            [0, 0.142],
+          ],
+          paint('#2E2A55', 'shiny', { roughness: 0.5 }),
+        ),
+        turned(
+          [
+            [0.0765, 0.0],
+            [0.0755, 0.032],
+          ],
+          paint('#F3C24B', 'shiny'),
+        ),
+      ),
+    /* in a hurry, and important */
+    bowler: () =>
+      group(
+        drum(0.13, 0.014, paint('#4B5570', 'shiny', { roughness: 0.55 }), 0, -0.018, 0, 0.006),
+        ball(0.086, paint('#4B5570', 'shiny', { roughness: 0.55 }), 0, 0.005, 0, 1, 0.95, 1),
+        turned(
+          [
+            [0.0885, -0.006],
+            [0.0875, 0.02],
+          ],
+          paint('#FFFFFF', 'shiny'),
+        ),
+      ),
+    /* thirsty: a paper cap with pink stripes and a cherry */
+    soda: () =>
+      group(
+        box(0.2, 0.06, 0.1, WHITE, 0, -0.015, 0, 0.02),
+        [-0.07, -0.023, 0.023, 0.07].map(x => box(0.02, 0.062, 0.104, paint('#FF7DB4', 'shiny'), x, -0.016, 0, 0.008)),
+        ball(0.03, paint('#E0243C', 'shiny'), 0, 0.066, 0),
+      ),
+  };
+  const jukebox = (color = '#D32B36') => {
+    const red = paint(color, 'shiny'),
       glow = (color, r) => at(ring(r, 0.022, paint(color, 'glow'), Math.PI), 0, 0.5, 0.13),
       face = new T.Shape();
     face.moveTo(-0.24, 0);
@@ -1129,10 +1205,64 @@ window.dinerObjects = stage => {
       places.map(([x, z, yaw]) => shadowOnly(at(chair('n'), x, 0, z, yaw))),
     );
   };
+  /* the colors of the things every restaurant has: jukebox, coffee machine, rail for the orders */
+  const OWN_COLORS = [
+    ['#D32B36', '#DE2F38', '#D92F38'],
+    ['#1FA89A', '#B8824A', '#1FA89A'],
+    ['#3E7BE0', '#3E7BE0', '#1F4FA8'],
+    ['#3F8F47', '#F3E4C4', '#2E8B3A'],
+    ['#7A4BC0', '#E2B24A', '#E2B24A'],
+  ];
+  /* the jar for the tips, full of coins */
+  const withoutShadow = thing => {
+    thing.userData.noShadow = true;
+    return thing;
+  };
+  const jar = () =>
+    group(
+      turned(
+        [
+          [0, 0.01],
+          [0.125, 0.01],
+          [0.14, 0.03],
+          [0.14, 0.2],
+          [0.13, 0.22],
+          [0, 0.22],
+        ],
+        paint('#F3B92F', 'shiny'),
+      ),
+      Array.from({ length: 16 }, (_, k) => {
+        const a = k * 2.4,
+          r = 0.1 * Math.sqrt(((k * 7) % 16) / 16);
+        return at(
+          turn(drum(0.036, 0.01, COIN, 0, 0, 0, 0.003), 0.25 * (k % 4), a, 0),
+          Math.cos(a) * r,
+          0.222 + (k % 3) * 0.01,
+          Math.sin(a) * r,
+        );
+      }),
+      withoutShadow(
+        turned(
+          [
+            [0.155, 0],
+            [0.165, 0.02],
+            [0.165, 0.28],
+            [0.145, 0.32],
+            [0.145, 0.34],
+          ],
+          paint('#DFF4FF', 'shiny', { transparent: true, opacity: 0.26, side: T.DoubleSide }),
+        ),
+      ),
+      at(turn(ring(0.146, 0.013, WHITE), Math.PI / 2), 0, 0.345, 0),
+      box(0.18, 0.1, 0.012, paint('#F0467A', 'shiny'), 0, 0.07, 0.17, 0.005),
+      box(0.15, 0.07, 0.006, WHITE, 0, 0.085, 0.177, 0.002),
+      [-0.038, 0, 0.038].map(x => ball(0.013, paint('#F0467A', 'shiny'), x, 0.12, 0.182, 1, 1, 0.4)),
+    );
   const common = {
+    jar,
+    ...Object.fromEntries(Object.entries(hats).map(([name, make]) => ['hat-' + name, make])),
     podium,
     cart,
-    jukebox,
     mop,
     bucket,
     bench,
@@ -1140,8 +1270,6 @@ window.dinerObjects = stage => {
     cake: cakeStand,
     plant: potted,
     highchair: highChair,
-    coffee: coffeeMachine,
-    wheel: ticketWheel,
     stand: numberStand,
     money,
     clip: clipboard,
@@ -1169,7 +1297,8 @@ window.dinerObjects = stage => {
       ]),
     ),
   };
-  const FLAT = /^(side|rear|plate|dirty|laid|money|stand|cup|shake|snack|patty|pan|clip|mop|runner|coffee|wheel)/;
+  const FLAT =
+    /^(hat|jar|side|rear|plate|dirty|laid|money|stand|cup|shake|snack|patty|pan|clip|mop|runner|coffee|wheel)/;
   const owned = [
     ['grill', 'soda', 'dess'],
     ['blend', 'torch', 'fruit'],
@@ -1182,6 +1311,9 @@ window.dinerObjects = stage => {
     table2: () => tableSet(r, true),
     laid: () => laid(TRIMS[r]),
     aside: ASIDE[r],
+    jukebox: () => jukebox(OWN_COLORS[r][0]),
+    coffee: () => coffeeMachine(OWN_COLORS[r][1]),
+    wheel: () => ticketRail(OWN_COLORS[r][2]),
     ...Object.fromEntries(owned[r].map(name => [name, EQUIPMENT[name][1]])),
   });
   /* `floor`: things that stand on the floor throw a shadow on it, things on a table or in a hand do not */

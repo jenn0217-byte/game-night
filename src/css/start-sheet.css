@@ -1682,11 +1682,6 @@ html.dark #view .arccard:has([data-act='diner-solo']) .arcsc2 > div:not(.w) :is(
 .dnshopo .dnupg span[style*='.7rem'] {
   color: #e0317d !important;
 }
-.dnshopo .dnupg > div > span:first-child > svg {
-  width: 34px;
-  height: 34px;
-  display: block;
-}
 @media (max-width: 520px) and (orientation: portrait) {
   body.ingame .icest#ice-st,
   body.ingame .twstage#tw-stage {

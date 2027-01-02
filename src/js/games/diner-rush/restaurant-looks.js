@@ -2,36 +2,25 @@
 /* chairs remember a color streak: x2, x3, x4 flags like the real game */
 window.dinerColorStreakFlags = (ctx, state, layout) => {
   const SP = [
-    [-16.5, -12],
-    [16.5, -12],
-    [-8.6, -23.5],
-    [8.6, -23.5],
+    [-14.8, -15.2],
+    [14.8, -15.2],
+    [-4.6, -19.4],
+    [4.6, -19.4],
   ];
   state.tab.forEach((T, i) => {
-    if (!T.cm) return;
+    /* they help you choose a table, so they show while nobody sits there */
+    if (!T.cm || T.st !== 'free' || T.ctr) return;
     const [x, y] = layout.tab[i];
     T.cm.forEach((m, k) => {
-      if (!(m > 1) || !T.sc[k]) return;
+      if (!(m > 1) || !T.sc[k] || k >= seatsOf(T)) return;
       const fx = x + SP[k][0] * (state._ts || 1),
         fy = y + SP[k][1] * (state._ts || 1);
-      ctx.strokeStyle = '#2A2035';
-      ctx.lineWidth = 0.35;
-      ctx.beginPath();
-      ctx.moveTo(fx, fy + 3.4);
-      ctx.lineTo(fx, fy - 2);
-      ctx.stroke();
-      ctx.fillStyle = CHEX[T.sc[k]];
-      ctx.beginPath();
-      ctx.roundRect(fx - (k % 2 ? 0 : 4.4), fy - 2.2, 4.4, 3.3, 0.5);
-      ctx.fill();
-      ctx.stroke();
+      softPlate(ctx, fx - 2.9, fy - 2, 5.8, 4, 2, CHEX[T.sc[k]]);
       ctx.font = dnF(2.7, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fff';
-      ctx.lineWidth = 0.5;
-      ctx.strokeText('x' + m, fx + (k % 2 ? 2.2 : -2.2), fy - 0.5);
-      ctx.fillText('x' + m, fx + (k % 2 ? 2.2 : -2.2), fy - 0.5);
+      ctx.fillStyle = T.sc[k] === 'y' ? '#3B2F63' : '#fff';
+      ctx.fillText('x' + m, fx, fy + 0.15);
     });
   });
 };
@@ -89,8 +78,7 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
   }
   ctx.fillStyle = stars ? '#1F8A3B' : HUD_THEME.red;
   ctx.fillText(ttl, 0, -18.5);
-  for (let k = 0; k < 3; k++)
-    star5(ctx, (k - 1) * 9.5, -9.5, 4, k < stars ? HUD_THEME.gold : '#E6E0D0', HUD_THEME.ink, 0.45);
+  for (let k = 0; k < 3; k++) star5(ctx, (k - 1) * 9.5, -9.5, 4, k < stars ? HUD_THEME.gold : '#E6E0D0');
   ctx.font = dnF(6.4, 900);
   ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText(state.score.toLocaleString(), 0, 1.5);

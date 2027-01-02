@@ -122,24 +122,6 @@ UPS.length = 0;
       UPS.push([k, SERVER_UPGRADES[k][0], SERVER_UPGRADES[k][1], SERVER_UPGRADES[k][2]]);
   }),
 );
-UPGRADE_ICONS.pad = svg(
-  `<rect x="6" y="3" width="12" height="18" rx="2" fill="#fff" ${sk}/><path d="M9 8h6M9 12h6M9 16h4" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round"/>`,
-);
-UPGRADE_ICONS.serve = svg(
-  `<circle cx="12" cy="12" r="9" fill="#FFE14A" ${sk}/><circle cx="9" cy="10" r="1.2" fill="#2A2035"/><circle cx="15" cy="10" r="1.2" fill="#2A2035"/><path d="M8 14c2 3 6 3 8 0" fill="none" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round"/>`,
-);
-UPGRADE_ICONS.clear = svg(
-  `<path d="M3 9h18l-2 10H5z" fill="#9BD8FF" ${sk}/><ellipse cx="12" cy="9" rx="7" ry="2" fill="#fff" ${sk}/>`,
-);
-UPGRADE_ICONS.station = svg(
-  `<path d="M7 11a4 4 0 113-6 4 4 0 117 3 3 3 0 01-2 5H8a3 3 0 01-1-2z" fill="#fff" ${sk}/><rect x="8" y="13" width="9" height="7" rx="1" fill="#fff" ${sk}/>`,
-);
-UPGRADE_ICONS.tables = svg(
-  `<rect x="3" y="8" width="18" height="4" rx="1.5" fill="#C98A4B" ${sk}/><path d="M6 12v8M18 12v8" ${sk}/>`,
-);
-UPGRADE_ICONS.equip = svg(
-  `<circle cx="12" cy="13" r="8" fill="#fff" ${sk}/><path d="M12 8v5l3 2" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M10 3h4" ${sk}/>`,
-);
 
 /* restaurant equipment, bought with stars */
 const EQUIPMENT_ITEMS = [
@@ -574,9 +556,10 @@ window.dinerSigns = (ctx, state, layout, t) => {
       const ok = !state.left;
       pill(
         ctx,
-        ok ? 'BONUS: NOBODY WALKS OUT  +2 STARS' : 'BONUS MISSED',
-        layout.W / 2,
-        2.9,
+        ok ? 'BONUS: 0 WALK-OUTS = +2 STARS' : 'BONUS MISSED',
+        /* right under the count of the walk-outs */
+        layout.W - 29,
+        26.2,
         ok ? '#3DB65A' : '#9A96A8',
         '#fff',
       );

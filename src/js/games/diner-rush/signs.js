@@ -3,30 +3,45 @@
 const HUD_THEME = {
   ink: '#2A2035',
   gold: '#FFD21F',
-  chalk: '#2F3B36',
+  chalk: '#3B2F63',
   chalkTx: '#EAF6EE',
-  mint: '#8FE3F0',
+  mint: '#C9BDF5',
   red: '#E5322B',
   green: '#3DB65A',
 };
 const formatClock = left => Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-const star5 = (ctx, x, y, r, fill, stroke, lw) => {
-  ctx.beginPath();
-  for (let j = 0; j < 10; j++) {
-    const q = j % 2 ? r * 0.45 : r,
-      a = -Math.PI / 2 + (j * Math.PI) / 5;
-    ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
-  }
-  ctx.closePath();
-  if (fill) {
-    ctx.fillStyle = fill;
+/* a plump star with round corners; a golden one shines at the top left */
+const star5 = (ctx, x, y, r, fill) => {
+  const path = (size, up) => {
+    ctx.beginPath();
+    for (let j = 0; j < 10; j++) {
+      const q = (j % 2 ? 0.52 : 0.94) * size,
+        a = -Math.PI / 2 + (j * Math.PI) / 5;
+      ctx.lineTo(x + Math.cos(a) * q, y + up + Math.sin(a) * q);
+    }
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = r * 0.26;
+  const gold = fill === HUD_THEME.gold && r > 1.5;
+  if (gold) {
+    ctx.fillStyle = ctx.strokeStyle = '#F2A20C';
+    path(r, r * 0.1);
     ctx.fill();
-  }
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = lw || 0.35;
     ctx.stroke();
   }
+  ctx.fillStyle = ctx.strokeStyle = fill;
+  path(r, 0);
+  ctx.fill();
+  ctx.stroke();
+  if (gold) {
+    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.3, y - r * 0.24, r * 0.24, r * 0.13, -0.7, 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
 };
 /* where a queued job points, so the player sees her plan on the room itself */
 const queueSpot = (state, layout, q) =>
@@ -59,39 +74,25 @@ window.dinerGuestQueue = (ctx, state, layout) => {
   server.q.forEach((q, k) => {
     const p = queueSpot(state, layout, q);
     if (!p) return;
-    const r = k ? 2.1 : 2.5;
-    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    /* a pink pin, its point on the thing that is next */
+    const r = k ? 2.4 : 3,
+      [x, y] = [p[0], p[1] - r - 1.4];
+    ctx.fillStyle = 'rgba(42,26,62,.22)';
     ctx.beginPath();
-    ctx.arc(p[0] + 0.3, p[1] + 0.5, r, 0, 7);
+    ctx.ellipse(x, p[1] + 0.3, 1.7, 0.6, 0, 0, 7);
     ctx.fill();
-    ctx.fillStyle = k ? '#fff' : HUD_THEME.gold;
-    ctx.strokeStyle = HUD_THEME.ink;
-    ctx.lineWidth = 0.45;
+    ctx.fillStyle = k ? '#FF8DBB' : '#FF2F86';
     ctx.beginPath();
-    ctx.arc(p[0], p[1], r, 0, 7);
+    ctx.arc(x, y, r, Math.PI * 0.8, Math.PI * 2.2);
+    ctx.quadraticCurveTo(x + r * 0.5, y + r * 0.95, x, p[1]);
+    ctx.quadraticCurveTo(x - r * 0.5, y + r * 0.95, x - Math.cos(Math.PI * 0.2) * r, y + Math.sin(Math.PI * 0.2) * r);
     ctx.fill();
-    ctx.stroke();
-    ctx.font = dnF(k ? 2.5 : 3, 900);
+    ctx.font = dnF(k ? 3.1 : 4, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = HUD_THEME.ink;
-    ctx.fillText(String(k + 1), p[0], p[1] + 0.15);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(String(k + 1), x, y + 0.2);
   });
-};
-/* a soft pulsing ring on the thing your hands are full for */
-window.dinerGlow = (ctx, state, layout, t) => {
-  const server = state.fl[state.meI];
-  if (!server || state.phase !== 'play') return;
-  const a = 0.55 + 0.35 * Math.sin(t / 180),
-    ring = (x, y, rx, ry) => {
-      ctx.strokeStyle = 'rgba(255,210,31,' + a + ')';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, 7);
-      ctx.stroke();
-    };
-  if (server.order.length && !server.q.some(q => q.k === 'clip')) ring(layout.clip[0], layout.clip[1] - 5.5, 8, 7.5);
-  if (server.dish && !server.q.some(q => q.k === 'tub')) ring(layout.tub[0], layout.tub[1] - 8, 12, 10);
 };
 window.dinerWithCommas =
   window.dinerWithCommas ||
@@ -131,8 +132,6 @@ const tipsIntoJar = (ctx, state, layout, jarX, jarY) => {
   known.flying = known.flying.filter(coin => now < coin.at + TIP_FLIGHT + 180);
   let jump = 0;
   ctx.save();
-  ctx.strokeStyle = OL;
-  ctx.lineWidth = 0.35;
   known.flying.forEach(coin => {
     const part = (now - coin.at) / TIP_FLIGHT;
     if (part < 0) return;
@@ -146,9 +145,8 @@ const tipsIntoJar = (ctx, state, layout, jarX, jarY) => {
       turn = 0.35 + 0.65 * Math.abs(Math.cos(part * 9 + coin.high));
     ctx.fillStyle = '#FFC928';
     ctx.beginPath();
-    ctx.ellipse(x, y, 1.55 * turn, 1.55, 0, 0, 7);
+    ctx.ellipse(x, y, 1.75 * turn, 1.75, 0, 0, 7);
     ctx.fill();
-    ctx.stroke();
     ctx.fillStyle = '#FFE58A';
     ctx.beginPath();
     ctx.ellipse(x - 0.2 * turn, y - 0.25, 0.8 * turn, 0.85, 0, 0, 7);
@@ -166,18 +164,8 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   ctx.textBaseline = 'middle';
   /* tip jar + chalkboard */
   const jump = STILL_PEOPLE.matches ? 0 : tipsIntoJar(ctx, state, layout, px - 5.5, 7);
-  spr(ctx, 'dn_jar', px - 5.5, 15, 9.5 + jump * 1.1);
-  ctx.fillStyle = '#5A4634';
-  ctx.strokeStyle = HUD_THEME.ink;
-  ctx.lineWidth = 0.5;
-  ctx.beginPath();
-  ctx.roundRect(px, 1.5, 29, 15, 1.8);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = HUD_THEME.chalk;
-  ctx.beginPath();
-  ctx.roundRect(px + 1.3, 2.8, 26.4, 12.4, 1.1);
-  ctx.fill();
+  putThing(ctx, 'jar', px - 6, 14.6, 1.5 + jump * 0.17);
+  softPlate(ctx, px, 1.5, 29, 15, 3, HUD_THEME.chalk, 0.22);
   if (lv) {
     const stars = starsOf(settings, score),
       nx = stars === 0 ? settings.goal : stars === 1 ? settings.g2 : stars === 2 ? settings.expert : null,
@@ -203,15 +191,7 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
         on = score >= g,
         pop =
           on && state.flash && state.goalHit === k + 1 ? Math.max(0, 1 - (performance.now() - state.flash) / 500) : 0;
-      star5(
-        ctx,
-        x,
-        by,
-        1.75 + pop * 1.6,
-        on ? HUD_THEME.gold : '#6F8077',
-        on ? HUD_THEME.ink : 'rgba(20,28,24,.55)',
-        0.3,
-      );
+      star5(ctx, x, by, 1.75 + pop * 1.6, on ? HUD_THEME.gold : '#8F82BD');
     });
     ctx.font = dnF(2.45, 900);
     ctx.fillStyle = HUD_THEME.mint;
@@ -227,38 +207,29 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   /* strikes (walk-outs) under the board; in the match game these are the three lives */
   {
     const n = state.stars == null ? 3 : state.stars;
-    ctx.fillStyle = 'rgba(255,255,255,.92)';
-    ctx.strokeStyle = HUD_THEME.ink;
-    ctx.lineWidth = 0.3;
-    ctx.beginPath();
-    ctx.roundRect(px - 0.6, 17, 29.4, 5.2, 2.6);
-    ctx.fill();
-    ctx.stroke();
-    ctx.font = dnF(2.3, 900);
+    softPlate(ctx, px - 2, 17.8, 31, 5.4, 2.7, '#fff');
+    ctx.font = dnF(2.35, 900);
     ctx.textAlign = 'left';
     ctx.fillStyle = HUD_THEME.ink;
-    ctx.fillText('WALK-OUTS', px + 1.2, 19.7);
+    ctx.fillText('WALK-OUTS', px - 0.1, 20.7);
     ctx.textAlign = 'center';
     for (let k = 0; k < 3; k++) {
-      const x = px + 18.8 + k * 4.1,
-        y = 19.6,
+      const x = px + 17.4 + k * 4.3,
+        y = 20.5,
         lost = k < 3 - n;
-      ctx.fillStyle = lost ? HUD_THEME.red : '#fff';
-      ctx.strokeStyle = HUD_THEME.ink;
-      ctx.lineWidth = 0.4;
+      ctx.fillStyle = lost ? HUD_THEME.red : '#E3DDEC';
       ctx.beginPath();
-      ctx.arc(x, y, 1.9, 0, 7);
+      ctx.arc(x, y, 1.85, 0, 7);
       ctx.fill();
-      ctx.stroke();
       if (lost) {
         ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 0.6;
+        ctx.lineWidth = 0.65;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(x - 0.85, y - 0.85);
-        ctx.lineTo(x + 0.85, y + 0.85);
-        ctx.moveTo(x + 0.85, y - 0.85);
-        ctx.lineTo(x - 0.85, y + 0.85);
+        ctx.moveTo(x - 0.8, y - 0.8);
+        ctx.lineTo(x + 0.8, y + 0.8);
+        ctx.moveTo(x + 0.8, y - 0.8);
+        ctx.lineTo(x - 0.8, y + 0.8);
         ctx.stroke();
       }
     }
@@ -267,16 +238,14 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
   ctx.save();
   ctx.translate(8, 7.6);
   ctx.rotate(-0.06);
-  ctx.fillStyle = '#FFF2A8';
-  ctx.strokeStyle = HUD_THEME.ink;
-  ctx.lineWidth = 0.4;
-  ctx.beginPath();
-  ctx.roundRect(-5.6, -5.6, 11.2, 11.4, 0.8);
-  ctx.fill();
-  ctx.stroke();
+  softPlate(ctx, -5.6, -5.6, 11.2, 11.4, 1.8, '#FFF2A8', 0.22);
   ctx.fillStyle = HUD_THEME.red;
   ctx.beginPath();
-  ctx.arc(0, -5.2, 0.9, 0, 7);
+  ctx.arc(0, -5.2, 1, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  ctx.beginPath();
+  ctx.arc(-0.3, -5.5, 0.32, 0, 7);
   ctx.fill();
   ctx.fillStyle = HUD_THEME.ink;
   ctx.font = dnF(2.35, 900);
@@ -319,53 +288,39 @@ window.dinerClockAndScore = (ctx, state, layout, width, t) => {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(s, s);
-    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    /* a white rim, the part that is over in orange, a dot for every hour */
+    softPlate(ctx, -r - 0.7, -r - 0.7, 2 * r + 1.4, 2 * r + 1.4, r + 0.7, '#fff', 0.24);
+    ctx.fillStyle = '#F1ECF7';
     ctx.beginPath();
-    ctx.arc(0.4, 0.8, r + 0.6, 0, 7);
+    ctx.arc(0, 0, r - 0.6, 0, 7);
     ctx.fill();
-    ctx.fillStyle = '#F7F3EA';
-    ctx.strokeStyle = HUD_THEME.ink;
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 0.6, 0, 7);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = hot ? HUD_THEME.red : '#F3A93B';
+    ctx.fillStyle = hot ? HUD_THEME.red : '#FFA62E';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.arc(0, 0, r - 0.5, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2);
+    ctx.arc(0, 0, r - 0.6, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = HUD_THEME.ink;
-    ctx.lineWidth = 0.35;
+    ctx.fillStyle = 'rgba(74,59,120,.45)';
     for (let k = 0; k < 12; k++) {
       const a = (k * Math.PI) / 6;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (r - 0.2), Math.sin(a) * (r - 0.2));
-      ctx.lineTo(Math.cos(a) * (r - 1.2), Math.sin(a) * (r - 1.2));
-      ctx.stroke();
+      ctx.arc(Math.cos(a) * (r - 1.6), Math.sin(a) * (r - 1.6), k % 3 ? 0.28 : 0.48, 0, 7);
+      ctx.fill();
     }
-    ctx.strokeStyle = HUD_THEME.ink;
-    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = ctx.fillStyle = '#4A3B78';
+    ctx.lineWidth = 1;
     ctx.lineCap = 'round';
     const ha = -Math.PI / 2 + fr * Math.PI * 2;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(ha) * (r - 1.6), Math.sin(ha) * (r - 1.6));
+    ctx.lineTo(Math.cos(ha) * (r - 2), Math.sin(ha) * (r - 2));
     ctx.stroke();
-    ctx.fillStyle = HUD_THEME.ink;
     ctx.beginPath();
-    ctx.arc(0, 0, 0.8, 0, 7);
+    ctx.arc(0, 0, 1, 0, 7);
     ctx.fill();
     ctx.restore();
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = HUD_THEME.ink;
-    ctx.lineWidth = 0.4;
-    ctx.beginPath();
-    ctx.roundRect(cx - 6.4, cy + 8.2, 12.8, 5.4, 2.7);
-    ctx.fill();
-    ctx.stroke();
-    ctx.font = dnF(3, 900);
+    softPlate(ctx, cx - 6.4, cy + 8.2, 12.8, 5.6, 2.8, '#fff');
+    ctx.font = dnF(3.7, 900);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = hot ? HUD_THEME.red : HUD_THEME.ink;
@@ -407,13 +362,7 @@ const plaque = (ctx, s, x, y) => {
     w = ctx.measureText(s).width + 3;
     plateWidths.set(s, w);
   }
-  ctx.fillStyle = 'rgba(255,255,255,.96)';
-  ctx.strokeStyle = HUD_THEME.ink;
-  ctx.lineWidth = 0.35;
-  ctx.beginPath();
-  ctx.roundRect(x - w / 2, y - 2.45, w, 4.9, 1.3);
-  ctx.fill();
-  ctx.stroke();
+  softPlate(ctx, x - w / 2, y - 2.45, w, 4.9, 1.7, '#fff');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = HUD_THEME.ink;
@@ -426,7 +375,7 @@ window.dinerWallSigns = (ctx, state, L, t) => {
   plaque(ctx, withKey('ORDERS', 'Q'), L.clip[0], orderRailY - 4.1);
   plaque(ctx, withKey('PICK UP', 'W'), (L.pass[0][0] + L.pass[2][0]) / 2, orderRailY - 4.1);
   plaque(ctx, withKey('COFFEE', 'E'), L.x1 - 6, orderRailY - 4.1);
-  plaque(ctx, withKey('DISHES', 'R'), L.tub[0], L.tub[1] - 8.7);
+  plaque(ctx, withKey('DISHES', 'R'), L.tub[0], L.tub[1] + 4);
   /* on a narrow screen it moves aside for the hearts of the guests in line */
   if (state.cfg && state.cfg.baby)
     plaque(ctx, withKey('HIGH CHAIRS', 'H'), Math.max(L.W * 0.255, L.W * 0.135 + 25.4), 68.6);
@@ -438,31 +387,23 @@ window.dinerWallSigns = (ctx, state, L, t) => {
     ctx.beginPath();
     ctx.arc(r.x, r.y, 2 + e * 6, 0, 7);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(42,32,53,' + 0.35 * (1 - e) + ')';
-    ctx.lineWidth = 0.3;
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, 2.6 + e * 6, 0, 7);
-    ctx.stroke();
   });
 };
 /* the level card and the end card are real panels now */
 const panel = (ctx, x, y, w, h, r, fill) => {
-  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.fillStyle = 'rgba(20,8,40,.3)';
   ctx.beginPath();
-  ctx.roundRect(x + 0.9, y + 1.6, w, h, r);
+  ctx.roundRect(x - 0.3, y + 1.8, w + 0.6, h, r);
   ctx.fill();
   ctx.fillStyle = fill || '#FFF9EC';
-  ctx.strokeStyle = HUD_THEME.ink;
-  ctx.lineWidth = 0.7;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fill();
-  ctx.stroke();
 };
 /* the main button follows the Colours setting */
 const mainColor = hex => (window.LaviColors ? LaviColors.color(hex) : hex);
 const dinerCardHeight = settings => (NEWS[settings.lv] ? 75 : 62) + (settings.kind ? 4 : 0);
-const drawDinerCard = (ctx, state, W, t, hint, waiting) => {
+const drawDinerCard = (ctx, state, W, t, hint, waiting, upright) => {
   const settings = state.cfg || {},
     R = REST[settings.r || 0],
     nw = NEWS[settings.lv],
@@ -472,8 +413,10 @@ const drawDinerCard = (ctx, state, W, t, hint, waiting) => {
     x0 = cx - cardWidth / 2,
     y0 = (100 - ch) / 2,
     band = (R.pat === 'diamond' ? R.cf : R.stripe) || '#D7262E';
-  ctx.fillStyle = 'rgba(20,14,26,.6)';
-  ctx.fillRect(-60, 0, W + 120, 100);
+  if (!upright) {
+    ctx.fillStyle = 'rgba(20,14,26,.6)';
+    ctx.fillRect(-60, 0, W + 120, 100);
+  }
   panel(ctx, x0, y0, cardWidth, ch, 5);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -486,18 +429,9 @@ const drawDinerCard = (ctx, state, W, t, hint, waiting) => {
   ctx.fillStyle = 'rgba(255,255,255,.14)';
   for (let x = x0; x < x0 + cardWidth; x += 6) ctx.fillRect(x, y0, 3, 12.5);
   ctx.restore();
-  ctx.strokeStyle = HUD_THEME.ink;
-  ctx.lineWidth = 0.5;
-  ctx.beginPath();
-  ctx.moveTo(x0, y0 + 12.5);
-  ctx.lineTo(x0 + cardWidth, y0 + 12.5);
-  ctx.stroke();
   ctx.font = dnF(3.6, 900);
   ctx.fillStyle = '#fff';
-  ctx.lineWidth = 0.9;
-  ctx.strokeStyle = 'rgba(0,0,0,.35)';
   const signName = R.name.toUpperCase() + (settings.co ? '  ·  TOGETHER' : '');
-  ctx.strokeText(signName, cx, y0 + 6.5);
   ctx.fillText(signName, cx, y0 + 6.5);
   ctx.font = dnF(9.5, 900);
   ctx.fillStyle = HUD_THEME.ink;
@@ -528,16 +462,7 @@ const drawDinerCard = (ctx, state, W, t, hint, waiting) => {
     ctx.roundRect(x - 16, gy, 32, 13, 3);
     ctx.fill();
     ctx.stroke();
-    for (let j = 0; j < 3; j++)
-      star5(
-        ctx,
-        x + (j - 1) * 5,
-        gy + 4.2,
-        2.1,
-        j <= k ? HUD_THEME.gold : '#E6E0D0',
-        j <= k ? HUD_THEME.ink : null,
-        0.3,
-      );
+    for (let j = 0; j < 3; j++) star5(ctx, x + (j - 1) * 5, gy + 4.2, 2.1, j <= k ? HUD_THEME.gold : '#E6E0D0');
     ctx.font = dnF(4.2, 900);
     ctx.fillStyle = HUD_THEME.ink;
     ctx.fillText(game.toLocaleString(), x, gy + 9.6);
@@ -598,15 +523,71 @@ const drawDinerCard = (ctx, state, W, t, hint, waiting) => {
   ctx.roundRect(-bw / 2, -3.3, bw, 8.4, 4.2);
   ctx.fill();
   ctx.fillStyle = mainColor('#D93A80');
-  ctx.strokeStyle = HUD_THEME.ink;
-  ctx.lineWidth = 0.6;
   ctx.beginPath();
   ctx.roundRect(-bw / 2, -4.2, bw, 8.4, 4.2);
   ctx.fill();
-  ctx.stroke();
   ctx.font = dnF(3.4, 900);
   ctx.fillStyle = '#fff';
   ctx.fillText(hint, 0, 0.1);
+  ctx.restore();
+};
+/* a phone that turns itself on its side, rests and starts again */
+const turningPhone = (ctx, x, y, t) => {
+  const beat = (t % 2600) / 2600,
+    way = STILL_PEOPLE.matches ? 1 : Math.min(1, Math.max(0, (beat - 0.18) / 0.3)),
+    turned = way * way * (3 - 2 * way),
+    wide = 22,
+    high = 40;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= beat > 0.9 ? (1 - beat) / 0.1 : Math.min(1, beat / 0.08);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  [0, Math.PI].forEach(from => {
+    ctx.beginPath();
+    ctx.arc(0, 0, 27, from - 1.15, from - 0.5);
+    ctx.stroke();
+    ctx.save();
+    ctx.rotate(from - 0.5);
+    ctx.beginPath();
+    ctx.moveTo(24, -3.4);
+    ctx.lineTo(27, 0);
+    ctx.lineTo(30.4, -2.8);
+    ctx.stroke();
+    ctx.restore();
+  });
+  ctx.rotate((-turned * Math.PI) / 2);
+  ctx.fillStyle = mainColor('#A82862');
+  ctx.beginPath();
+  ctx.roundRect(-wide / 2, -high / 2 + 1.2, wide, high, 4.4);
+  ctx.fill();
+  ctx.fillStyle = mainColor('#D93A80');
+  ctx.beginPath();
+  ctx.roundRect(-wide / 2, -high / 2, wide, high, 4.4);
+  ctx.fill();
+  ctx.fillStyle = '#FFF8EE';
+  ctx.beginPath();
+  ctx.roundRect(-wide / 2 + 2, -high / 2 + 2, wide - 4, high - 4, 2.8);
+  ctx.fill();
+  ctx.rotate((turned * Math.PI) / 2);
+  star5(ctx, 0, 0, 7, HUD_THEME.gold);
+  ctx.restore();
+};
+/* the phone is still upright and the room lies on its side: this card stands the way the phone is held */
+window.dinerUprightCard = (ctx, state, t, hint, waiting) => {
+  const high = state.H - (state._of || 0),
+    wide = 134,
+    size = 100 / wide;
+  ctx.save();
+  ctx.rotate(-Math.PI / 2);
+  ctx.translate(-100, 0);
+  ctx.fillStyle = 'rgba(20,14,26,.66)';
+  ctx.fillRect(0, 0, 100, state.H);
+  turningPhone(ctx, 50, high / 2 - 52, t);
+  ctx.translate(0, high / 2 - 20);
+  ctx.scale(size, size);
+  drawDinerCard(ctx, state, wide, t, hint, waiting, true);
   ctx.restore();
 };
 const dinerEnd = (ctx, state, W, t) => {
@@ -636,23 +617,12 @@ const dinerEnd = (ctx, state, W, t) => {
     W / 2,
     y0 + 11,
   );
-  for (let k = 0; k < 3; k++)
-    star5(ctx, W / 2 + (k - 1) * 15, y0 + 25, 6, k < stars ? HUD_THEME.gold : '#E6E0D0', HUD_THEME.ink, 0.5);
+  for (let k = 0; k < 3; k++) star5(ctx, W / 2 + (k - 1) * 15, y0 + 25, 6, k < stars ? HUD_THEME.gold : '#E6E0D0');
   ctx.font = dnF(4, 900);
   ctx.fillStyle = HUD_THEME.ink;
   ctx.fillText(state.score.toLocaleString(), W / 2, y0 + 38.5);
 };
 /* menus */
-const UPGRADE_ICONS = {
-  shoes:
-    '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l3 1c1 2 3 3 6 3 2 0 3 1 3 3v1H3z" fill="#4C8DF0" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 18h18" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  oven: '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><path d="M12 3c3 4 6 6 6 11a6 6 0 01-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-2 0-5 0-7z" fill="#FF8A1F" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  tray: '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><ellipse cx="12" cy="16" rx="9" ry="3" fill="#C9D2D9" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 15a7 7 0 0114 0z" fill="#E8EDF1" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="7.5" r="1.3" fill="#2A2035"/></svg>',
-  snack:
-    '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><path d="M3 11h18l-2 8H5z" fill="#F5B800" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8" cy="9" r="2.4" fill="#C8752B" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="8" r="2.4" fill="#C8752B" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17" cy="9.5" r="2" fill="#C8752B" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  bench:
-    '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><rect x="3" y="8" width="18" height="6" rx="2" fill="#E0457B" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="13" width="18" height="4" rx="1.5" fill="#FF6FB0" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 17v3M19 17v3" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-};
 const tile = (act, ico, ttl, sub, extra) =>
   `<button data-act="${act}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #2A2035;border-radius:18px;background:#fff;padding:12px 14px;margin:0 0 8px;font:inherit;color:#2A2035;box-shadow:0 3px 0 #2A2035;cursor:pointer"><span style="font-size:1.7rem;line-height:1">${ico}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:1.05rem">${ttl}</b><small style="display:block;color:#6C6A78;font-weight:700">${sub}</small></span>${extra || ''}<span style="font-weight:900;font-size:1.2rem">›</span></button>`;
 const levelFlag = n => {
@@ -686,7 +656,7 @@ const paintWelcome = () => {
       W = wide / unit,
       [couple, friends, alone] = WELCOME_GUESTS,
       state = {
-        cfg: { r: +canvas.dataset.restaurant },
+        cfg: { r: +canvas.dataset.restaurant || 0 },
         phase: 'page',
         t: 1,
         T: 9,
@@ -699,9 +669,9 @@ const paintWelcome = () => {
       layout = {
         W,
         K: 30,
-        x0: W * 0.36,
+        x0: W * 0.34,
         x1: W * 0.95,
-        clip: [W * 0.36 + 9, 21],
+        clip: [W * 0.34 + 5, 21],
         pass: [0.5, 0.68, 0.8].map(at => [W * at, 21]),
       },
       ctx = canvas.getContext('2d');
@@ -709,7 +679,7 @@ const paintWelcome = () => {
       kit: [{ i: 1, t: 2, whole: 4 }],
       pass: [{ i: 0, f: 0 }, null, { i: 2, f: 1 }],
       sel: -1,
-      sty: '',
+      sty: canvas.dataset.style || '',
     });
     if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high });
     ctx.setTransform(unit, 0, 0, unit, 0, 0);
@@ -751,7 +721,7 @@ const levelPicker = mode => {
     openRestaurant = dinerUi.open == null ? cr : dinerUi.open;
   let h = `<p style="margin:0 auto 10px;width:100%;max-width:none;text-align:center">${[
     mode === 'co' && `${stars3(3)} <b>${tot}</b> of ${DINER_LEVELS * 3}`,
-    (progress.streak || 0) > 1 && `🔥 ${progress.streak} perfect in a row`,
+    (progress.streak || 0) > 1 && `${menuPicture('flame')} ${progress.streak} perfect in a row`,
   ]
     .filter(Boolean)
     .join(' &nbsp;·&nbsp; ')}</p>
@@ -761,7 +731,7 @@ const levelPicker = mode => {
       rs = dinerRestaurantStars(savedStars, r),
       isOpen = unl && r === openRestaurant,
       col = R.pat === 'diamond' ? R.cf : R.stripe || '#D7262E';
-    h += `<div style="width:100%;border:2px solid ${unl ? '#2A2035' : '#D8D5DF'};border-radius:16px;margin-top:10px;overflow:hidden;background:#fff"><button ${unl ? '' : 'disabled'} data-act="diner-rest" data-r="${r}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:${unl ? col : '#F1EFF5'};color:${unl ? '#fff' : '#9A96A8'};padding:10px 12px;font:inherit;font-weight:900;text-align:left;cursor:${unl ? 'pointer' : 'default'}"><span style="flex:1">${r + 1}. ${esc(R.name)}</span><span style="background:rgba(255,255,255,${unl ? 0.92 : 0.6});color:#2A2035;border-radius:99px;padding:2px 9px;font-size:.8rem">${unl ? (rs === 36 ? '🏆 ' : '★ ') + rs + ' / 36' : '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Finish ' + esc(REST[r - 1].name)}</span>${unl ? `<span>${isOpen ? '▾' : '▸'}</span>` : ''}</button>`;
+    h += `<div style="width:100%;border:2px solid ${unl ? '#2A2035' : '#D8D5DF'};border-radius:16px;margin-top:10px;overflow:hidden;background:#fff"><button ${unl ? '' : 'disabled'} data-act="diner-rest" data-r="${r}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:${unl ? col : '#F1EFF5'};color:${unl ? '#fff' : '#9A96A8'};padding:0 12px 0 0;font:inherit;font-weight:900;text-align:left;cursor:${unl ? 'pointer' : 'default'}">${viewPicture(r, unl ? '' : ' locked')}<span style="flex:1;min-width:0">${r + 1}. ${esc(R.name)}</span><span style="background:rgba(255,255,255,${unl ? 0.92 : 0.6});color:#2A2035;border-radius:99px;padding:2px 9px;font-size:.8rem">${unl ? (rs === 36 ? menuPicture('trophy') + ' ' : '★ ') + rs + ' / 36' : '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Finish ' + esc(REST[r - 1].name)}</span>${unl ? `<span>${isOpen ? '▾' : '▸'}</span>` : ''}</button>`;
     if (isOpen) {
       h += `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:10px">`;
       for (let k = 0; k < 12; k++) {
@@ -771,25 +741,25 @@ const levelPicker = mode => {
           cur = n === levelIndex && !st,
           sp =
             k === 11
-              ? '<span aria-hidden="true">👑</span>'
+              ? menuPicture('crown', '22px')
               : k === 4 || k === 10
-                ? '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M9 1L3 9h4l-1 6 6-8H8z" fill="#F5A300" stroke="#2A2035" stroke-width="1" stroke-linejoin="round"/></svg>'
+                ? menuPicture('bolt', '20px')
                 : k === 9
-                  ? '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M11 2a6 6 0 104 9A5 5 0 0111 2z" fill="#7A3FC4" stroke="#2A2035" stroke-width="1"/></svg>'
+                  ? menuPicture('moon', '20px')
                   : '';
         h += `<button ${open ? '' : 'disabled'} data-act="diner-go" data-l="${n}" aria-label="Level ${k + 1}${st ? ', ' + st + ' stars' : open ? '' : ', locked'}" style="position:relative;aspect-ratio:1;border-radius:14px;border:2px solid ${open ? '#2A2035' : '#E4E1EA'};background:${cur ? '#FFD400' : st === 3 ? '#FFF1B8' : open ? '#fff' : '#F6F5F9'};color:${open ? '#2A2035' : '#B5B1C2'};font-weight:900;font-size:1.1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:${open ? 'pointer' : 'default'};padding:0;${cur ? 'box-shadow:0 3px 0 #2A2035;' : ''}"><span>${open ? k + 1 : '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>'}</span>${open ? `<small style="font-size:.62rem;line-height:1">${stars3(st)}</small>` : ''}${sp ? `<span style="position:absolute;top:-7px;right:-5px;font-size:.8rem">${sp}</span>` : ''}</button>`;
       }
-      h += `</div><p style="margin:-2px 10px 10px;text-align:left"><small style="color:#7A7688"><svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M9 1L3 9h4l-1 6 6-8H8z" fill="#F5A300" stroke="#2A2035" stroke-width="1" stroke-linejoin="round"/></svg> rush hour &nbsp; <svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M11 2a6 6 0 104 9A5 5 0 0111 2z" fill="#7A3FC4" stroke="#2A2035" stroke-width="1"/></svg> grand night &nbsp; 👑 finale</small></p>`;
+      h += `</div><p style="margin:-2px 10px 10px;text-align:left"><small style="color:#7A7688">${menuPicture('bolt')} rush hour &nbsp; ${menuPicture('moon')} grand night &nbsp; ${menuPicture('crown')} finale</small></p>`;
     }
     h += '</div>';
   });
-  h += `<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-weight:900;width:100%"><span>Upgrades</span><span style="background:#FFF5CC;border-radius:99px;padding:3px 10px"><svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-.15em" aria-hidden="true"><path d="M7 5h10v3l2 3v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8l2-3z" fill="#BFE6F5" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="15" r="2" fill="#F5B800"/><circle cx="14" cy="13" r="2" fill="#F5B800"/></svg> ${coins.toLocaleString()} tips</span></div><div style="width:100%;border:2px solid #2A2035;border-radius:16px;overflow:hidden">`;
+  h += `<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-weight:900;width:100%"><span>Upgrades</span><span style="background:#FFF5CC;border-radius:99px;padding:3px 10px">${menuPicture('jar')} ${coins.toLocaleString()} tips</span></div><div style="width:100%;border:2px solid #2A2035;border-radius:16px;overflow:hidden">`;
   UPS.forEach(([k, nm, ds, mx], i) => {
     const lv = up[k] || 0,
       cost = upCost(lv, k),
       full = lv >= mx,
       can = !full && coins >= cost;
-    h += `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;${i ? 'border-top:1px solid #E4E1EA;' : ''}text-align:left;background:#fff"><span style="font-size:1.3rem">${UPGRADE_ICONS[k] || '⭐'}</span><span style="flex:1;min-width:0"><b>${nm}</b> <span style="letter-spacing:1px;color:#2A2035">${'●'.repeat(lv)}<span style="color:#D8D5DF">${'●'.repeat(mx - lv)}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${ds}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${can ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${nm} for ${cost} tips" style="border:2px solid ${can ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${can ? '#FFD400' : '#F6F5F9'};color:${can ? '#2A2035' : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;cursor:${can ? 'pointer' : 'default'}">${cost.toLocaleString()}</button>`}</div>`;
+    h += `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;${i ? 'border-top:1px solid #E4E1EA;' : ''}text-align:left;background:#fff">${shopPicture(k)}<span style="flex:1;min-width:0"><b>${nm}</b> <span style="letter-spacing:1px;color:#2A2035">${'●'.repeat(lv)}<span style="color:#D8D5DF">${'●'.repeat(mx - lv)}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${ds}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${can ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${nm} for ${cost} tips" style="border:2px solid ${can ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${can ? '#FFD400' : '#F6F5F9'};color:${can ? '#2A2035' : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;cursor:${can ? 'pointer' : 'default'}">${cost.toLocaleString()}</button>`}</div>`;
   });
   return h + `</div><button class="link" data-act="diner-back" style="margin-top:16px">Back</button>`;
 };
@@ -846,11 +816,12 @@ const resultCard = () => {
     <div style="background:#F1EFF5;border-radius:12px;padding:8px 4px"><small>Served</small><br><b>${result.served}</b></div>
     <div style="background:${result.left ? '#FDECEC' : '#E6F8EA'};border-radius:12px;padding:8px 4px"><small>Walked out</small><br><b>${result.left}</b></div>
     <div style="background:#FFF5CC;border-radius:12px;padding:8px 4px"><small>New stars</small><br><b>${earned ? '+' + earned : 0}</b></div></div>
-  ${result.perfect ? `<p style="margin:0 0 8px;font-weight:800;color:#1F8A3B">🔥 Nobody walked out${result.streak > 1 ? ' ' + result.streak + ' shifts in a row' : ''}!</p>` : ''}${result.bonus ? `<p style="margin:0 0 8px;font-weight:800;color:#B8860B">🏆 ${esc(col.name)} finished!</p>` : ''}
+  ${result.perfect ? `<p style="margin:0 0 8px;font-weight:800;color:#1F8A3B">${menuPicture('flame')} Nobody walked out${result.streak > 1 ? ' ' + result.streak + ' shifts in a row' : ''}!</p>` : ''}${result.bonus ? `<p style="margin:0 0 8px;font-weight:800;color:#B8860B">🏆 ${esc(col.name)} finished!</p>` : ''}
   ${result.mode === 'co' ? `<p style="margin:0 0 8px"><small>${result.names.map((w, k) => esc(w === me ? 'You' : nameOf(w)) + ' ' + (result.tips[k] || 0).toLocaleString()).join(' · ')} in tips</small></p>` : ''}</div><div class="dnend-go">`;
   if (open)
     h += `<button class="btn arcplay" style="width:100%" data-act="diner-go" data-l="${nx}"><svg width="11" height="12" viewBox="0 0 11 12" style="vertical-align:-1px;margin-right:6px" aria-hidden="true"><path d="M1 1.2v9.6c0 .7.8 1.1 1.4.7l7.3-4.8c.5-.3.5-1.1 0-1.4L2.4.5C1.8.1 1 .5 1 1.2z" fill="currentColor"/></svg>Next level</button>`;
-  else if (result.st && nx == null) h += `<p style="font-weight:900">🏆 That was the last level. You run the town.</p>`;
+  else if (result.st && nx == null)
+    h += `<p style="font-weight:900">${menuPicture('trophy')} That was the last level. You run the town.</p>`;
   return (
     h +
     `<div style="display:flex;gap:8px;margin-top:10px;width:100%"><button class="btn ghost" style="flex:1" data-act="diner-go" data-l="${result.lv}">${result.st === 3 ? 'Play again' : result.st ? 'More stars' : 'Try again'}</button><button class="btn ghost" style="flex:1" data-act="diner-levels">Levels</button></div></div></div>`

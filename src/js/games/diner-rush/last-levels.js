@@ -75,12 +75,6 @@
         UPS.push([k, SERVER_UPGRADES[k][0], SERVER_UPGRADES[k][1], SERVER_UPGRADES[k][2]]);
     }),
   );
-  UPGRADE_ICONS.host = svg(
-    `<rect x="7" y="9" width="10" height="11" rx="1.5" fill="#C98A4B" ${sk}/><path d="M5 9h14" ${sk}/><path d="M9 6h6v3H9z" fill="#fff" ${sk}/><circle cx="12" cy="14.5" r="2" fill="#FF6FB0" ${sk}/>`,
-  );
-  UPGRADE_ICONS.skill = svg(
-    `<ellipse cx="12" cy="15" rx="8" ry="2.6" fill="#E8EDF1" ${sk}/><path d="M6 14a6 6 0 0112 0z" fill="#FFB347" ${sk}/><path d="M2 9h4M1 12h4" stroke="#2A2035" stroke-width="1.6" stroke-linecap="round"/>`,
-  );
   const SRV = ['shoes', 'tray', 'pad', 'serve', 'clear', 'skill'];
   /* upgrades you can see in the restaurant say so when you buy the first level */
   const NOW_IN_THE_ROOM = {
@@ -169,7 +163,7 @@
       cost = upCost(l, k),
       full = l >= mx,
       ok = !full && w >= cost;
-    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${UPGRADE_ICONS[k] || '⭐'}</span><span style="flex:1;min-width:0"><b style="white-space:nowrap">${esc(u[0])}</b> <span style="font-size:.7rem;white-space:nowrap">${'●'.repeat(l)}<span style="color:#D8D5DF">${'●'.repeat(Math.max(0, mx - l))}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${esc(u[1])}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${esc(u[0])} for ${cost} stars" style="${buttonStyle(ok)}">★ ${cost}</button>`}</div>`;
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff">${shopPicture(k)}<span style="flex:1;min-width:0"><b style="white-space:nowrap">${esc(u[0])}</b> <span style="font-size:.7rem;white-space:nowrap">${'●'.repeat(l)}<span style="color:#D8D5DF">${'●'.repeat(Math.max(0, mx - l))}</span></span><small style="display:block;color:#6C6A78;font-weight:700">${esc(u[1])}</small></span>${full ? '<span style="font-weight:900;color:#1F8A3B">Max</span>' : `<button ${ok ? '' : 'disabled'} data-act="diner-buy" data-u="${k}" aria-label="Buy ${esc(u[0])} for ${cost} stars" style="${buttonStyle(ok)}">★ ${cost}</button>`}</div>`;
   };
   const sec = (t, s) =>
     `<div style="grid-column:1/-1;background:#F1EFF5;padding:5px 10px;text-align:left;font-weight:900;font-size:.75rem;letter-spacing:.06em;color:#6C6A78;text-transform:uppercase">${t}${s ? ` <span style="text-transform:none;letter-spacing:0;font-weight:700">· ${s}</span>` : ''}</div>`;
@@ -186,9 +180,9 @@
       h += `<div style="width:100%;border:2px solid #2A2035;border-radius:16px;background:#FFF1B8;padding:10px;margin-bottom:10px;box-shadow:0 3px 0 #2A2035"><b>${GIFT} Reward! Pick one free${rw > 1 ? ' (' + rw + ' waiting)' : ''}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`;
       opts(progress).forEach(k => {
         const o = k.startsWith('tips')
-          ? { ic: '<span style="color:#F5B800">★</span>', nm: '2 stars', ds: 'Two more stars to spend' }
+          ? { ic: menuPicture('star', '48px'), nm: '2 stars', ds: 'Two more stars to spend' }
           : optCard(k, progress);
-        h += `<button data-act="diner-free" data-u="${k}" style="border:2px solid #2A2035;border-radius:14px;background:#fff;padding:8px 6px;font:inherit;color:#2A2035;cursor:pointer;min-height:44px"><span style="font-size:1.4rem">${o.ic}</span><br><b>${esc(o.nm)}</b><br><small style="color:#6C6A78;font-weight:700">${esc(o.ds)}</small><br><span style="display:inline-block;margin-top:6px;background:#3DB65A;color:#fff;border-radius:99px;padding:2px 10px;font-weight:900;font-size:.8rem">FREE</span></button>`;
+        h += `<button data-act="diner-free" data-u="${k}" style="border:2px solid #2A2035;border-radius:14px;background:#fff;padding:8px 6px;font:inherit;color:#2A2035;cursor:pointer;min-height:44px">${o.ic}<br><b>${esc(o.nm)}</b><br><small style="color:#6C6A78;font-weight:700">${esc(o.ds)}</small><br><span style="display:inline-block;margin-top:6px;background:#3DB65A;color:#fff;border-radius:99px;padding:2px 10px;font-weight:900;font-size:.8rem">FREE</span></button>`;
       });
       h += '</div></div>';
     }
@@ -202,7 +196,7 @@
     h += sec('Restaurant style', 'guests 3% calmer each');
     const styOn = progress.styOn || '',
       mine = progress.sty || {};
-    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff"><span style="font-size:1.3rem">${HOUSE}</span><span style="flex:1"><b>Each restaurant's own look</b></span>${styOn ? `<button data-act="diner-sty" data-s="" style="${buttonStyle(1, '#fff')}">Use</button>` : '<span style="font-weight:900;color:#1F8A3B">In use</span>'}</div>`;
+    h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #E4E1EA;text-align:left;background:#fff">${shopPicture('house')}<span style="flex:1"><b>Each restaurant's own look</b></span>${styOn ? `<button data-act="diner-sty" data-s="" style="${buttonStyle(1, '#fff')}">Use</button>` : '<span style="font-weight:900;color:#1F8A3B">In use</span>'}</div>`;
     STY.forEach(s => {
       const has = mine[s[0]],
         ok = w >= STYS;

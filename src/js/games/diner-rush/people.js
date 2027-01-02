@@ -100,6 +100,64 @@ const DNP = (() => {
     ctx.drawImage(big, 0, 0, 300, tall);
     return crop(canvas) && canvas.toDataURL('image/png');
   };
+  /* a white apron with a pink hem round the waist: you know the server at once, also in a crowd */
+  const tieApron = (T, figure) => {
+    const all = new T.Group(),
+      piece = (points, from, arc, color) => {
+        const part = new T.Mesh(
+          new T.LatheGeometry(
+            points.map(([r, y]) => new T.Vector2(r, y)),
+            28,
+            from,
+            arc,
+          ),
+          new T.MeshStandardMaterial({ color, roughness: 0.8, side: T.DoubleSide }),
+        );
+        part.scale.z = 0.86;
+        all.add(part);
+        return part;
+      },
+      low = 0.262,
+      high = 0.405;
+    piece(
+      [
+        [0.128, low],
+        [0.118, (low + high) / 2],
+        [0.105, high],
+      ],
+      -1.25,
+      2.5,
+      '#FFFFFF',
+    );
+    piece(
+      [
+        [0.1305, low - 0.004],
+        [0.129, low + 0.016],
+      ],
+      -1.25,
+      2.5,
+      '#F0609F',
+    );
+    piece(
+      [
+        [0.107, high - 0.012],
+        [0.107, high + 0.012],
+      ],
+      0,
+      Math.PI * 2,
+      '#F0609F',
+    );
+    for (const side of [-1, 1]) {
+      const loop = new T.Mesh(new T.SphereGeometry(0.026, 16, 12), new T.MeshStandardMaterial({ color: '#F0609F' }));
+      loop.scale.set(1.2, 0.7, 0.45);
+      loop.position.set(side * 0.028, high, -0.1);
+      loop.rotation.z = side * 0.4;
+      all.add(loop);
+    }
+    figure.root.add(all);
+    figure.root.updateMatrixWorld(true);
+    figure.bones.hips.attach(all);
+  };
   /* every pose of a server on one sheet, seen from the same height as the furniture and the guests */
   const serverSheet = async ch => {
     const { T } = kit,
@@ -132,6 +190,7 @@ const DNP = (() => {
     figure.play('idle');
     figure.update(0.001);
     await rest();
+    tieApron(T, figure);
     for (const [k, [, { anim, t, yaw, over }]] of SERVER_POSES.entries()) {
       figure.over = null;
       figure.play(anim);
@@ -258,7 +317,7 @@ const DNP = (() => {
     }
   }
   /* finished pictures stay on the phone for three days. Another look of the server or the cook needs another number here */
-  const PEOPLE_PICTURES = 12;
+  const PEOPLE_PICTURES = 14;
   const KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
     KU = k => {
       const match = tsAt(k),
@@ -382,11 +441,11 @@ const DNP = (() => {
     },
     flo(who) {
       const k = 'dn_fl_' + who;
-      if (!who) return 'dn_flo0';
+      if (!who) return null;
       this.want(k);
-      if (!GameArt[k]) return 'dn_flo0';
+      if (!GameArt[k]) return null;
       const i = im(k);
-      return i.complete && i.naturalWidth ? k : 'dn_flo0';
+      return i.complete && i.naturalWidth ? k : null;
     },
     want(k) {
       if (fail || done[k] || !tsAt(k)) return;
@@ -456,13 +515,38 @@ const guestKind = guest =>
             : guest.exec
               ? 'biz'
               : TY[guest.ty || 0].k;
-/* a second guest of the same colour is another person: a couple, not twins (four of them sit crosswise) */
-const guestSheet = (guest, k) => {
+/* who else comes along: the third and the fourth of a group are of another age, if their pictures are here tonight */
+const COMPANY = {
+  lady: ['teen', 'teen-2'],
+  senior: ['lady-2', 'teen'],
+  biz: ['lady', 'lady-2'],
+  teen: ['lady-2', 'lady'],
+};
+const guestLooks = (guest, k) => {
   const kind = guestKind(guest),
     colour = guest.cols[k] || 'p',
-    before = guest.cols.slice(0, k).filter(other => other === colour).length,
-    second = (before % 4) % 3 && kind !== 'critic' ? '-2' : '';
-  return 'guests-' + kind + second + '-' + colour;
+    before = guest.cols.slice(0, k).filter(other => other === colour).length % 4,
+    company = (COMPANY[kind] || COMPANY.biz)[before - 2];
+  if (kind === 'critic') return kind;
+  if (before < 2) return kind + (before ? '-2' : '');
+  return kindsTonight.includes(company.replace('-2', '')) ? company : kind + (before === 2 ? '-2' : '');
+};
+const guestSheet = (guest, k) => 'guests-' + guestLooks(guest, k) + '-' + (guest.cols[k] || 'p');
+/* the hat that says why somebody is special tonight */
+const hatOf = (guest, k) =>
+  guest.party
+    ? 'party'
+    : guest.shake && !guest.shook
+      ? 'soda'
+      : guest.gen && !k
+        ? 'top'
+        : guest.exec && !k
+          ? 'bowler'
+          : null;
+const headOf = (guest, k, pose) => {
+  const { heads } = PICTURE_PLACES.guest,
+    looks = guestLooks(guest, k).replace('-2', '');
+  return heads && (heads[looks] || heads.lady)[pose];
 };
 /* guest number k of a group in one pose, their spot on the floor at x, y; `breathing` from how high up, in units */
 const drawGuest = (ctx, guest, k, pose, x, y, { size = 1, flip = false, breathing = 0 } = {}) => {
@@ -472,10 +556,27 @@ const drawGuest = (ctx, guest, k, pose, x, y, { size = 1, flip = false, breathin
     breathing
       ? putBreathing(ctx, sheet, pose, x, y, size, flip, breathing, grow)
       : put(ctx, sheet, pose, x, y, size, flip)
-  )
+  ) {
+    const hat = hatOf(guest, k),
+      head = hat && headOf(guest, k, pose);
+    if (!head) return;
+    const unit = UNITS * size * (flip ? -1 : 1);
+    ctx.save();
+    ctx.translate(x + head[0] * unit, y - head[1] * UNITS * size * grow);
+    ctx.rotate((flip ? -1 : 1) * head[2]);
+    putThing(ctx, 'hat-' + hat, 0, 0, size * 1.12, flip);
+    ctx.restore();
     return;
+  }
   if (standInsNow())
     spr(ctx, 'dn_t' + PLAIN_GUESTS[guestKind(guest)] + (guest.cols[k] || 'p'), x, y, 6.6 * size, 0, flip);
+};
+/* the server while their sheet of movements is not ready: their own standing picture, before that somebody from the town */
+const TOWN_SERVER = { id: 2, n: 1, ty: 0, cols: ['p'], p: 5 };
+const drawWaitingServer = (ctx, who, x, y, size, flip) => {
+  const picture = DNP.flo(who);
+  if (picture) spr(ctx, picture, x, y, 15 * size, 0, flip);
+  else if (standInsNow()) drawGuest(ctx, TOWN_SERVER, 0, 'stand', x, y, { size: size, flip });
 };
 /* a whole picture, its bottom in the middle at x, y */
 const spr = (c, k, x, y, w, a, flip) => {

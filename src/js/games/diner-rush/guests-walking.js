@@ -5,7 +5,7 @@
 const LINE_SPEED = 64, // how far somebody walks in a second
   LONGEST_WALK = 1.9, // seconds to the last table, so nobody waits long for their feet
   SITTING_DOWN = 0.26,
-  LINE_SIZE = 0.88,
+  LINE_SIZE = 0.84,
   walksOf = new WeakMap();
 const doorOf = layout => ({ x: doorPlace(layout), y: wallLine(layout) + 2 });
 /* moves something towards a place, and says how far it still has to go */
@@ -40,7 +40,7 @@ const walkPose = (dx, dy, way) => {
   if (Math.abs(dx) > Math.abs(dy) * 0.8) return ['walk' + Math.floor(step * 6), dx < 0];
   return [(dy < 0 ? 'back' : 'front') + Math.floor(step * 4), false];
 };
-const aisleBelow = (layout, T, y) => (T.ctr ? y + 4 : y > 80 ? 99.5 : layout.A2);
+const aisleBelow = (layout, T, y) => (T.ctr ? y + 4 : y > 80 ? layout.A3 + 1 : layout.A2);
 /* from the aisle in front of a table round its end to one chair; the chairs at the back are reached from behind */
 const wayToChair = (state, layout, i, k) => {
   const T = state.tab[i],
@@ -76,7 +76,9 @@ const waysToTable = (state, layout, i, guest, from, dropped) => {
     }),
     longest = Math.max(...ways.map(lengthOf)),
     speed = dropped ? Math.max(90, longest / 0.3) : Math.max(LINE_SPEED, longest / LONGEST_WALK);
-  return { ways, speed, lasts: longest / speed + SITTING_DOWN };
+  /* not in step: one after the other, as far as the longest way leaves time for it */
+  const waits = ways.map((way, k) => Math.min(dropped ? 0 : k * 0.16, (longest - lengthOf(way)) / speed));
+  return { ways, waits, speed, lasts: longest / speed + SITTING_DOWN };
 };
 /* how long a group from place `place` of the line walks to this table, in seconds */
 const walkingTime = (state, layout, i, guest, place) => {
@@ -171,9 +173,13 @@ const guestSeating = (state, T, i) => {
     walks.seating[i] = null;
     return null;
   }
-  const people = seating.ways.map(way => alongPath(way, time * seating.speed)),
+  const people = seating.ways.map((way, k) => alongPath(way, Math.max(0, time - seating.waits[k]) * seating.speed)),
     walking = people.map((one, k) =>
-      !one.done ? true : time - lengthOf(seating.ways[k]) / seating.speed < SITTING_DOWN ? 'down' : false,
+      !one.done
+        ? true
+        : time - seating.waits[k] - lengthOf(seating.ways[k]) / seating.speed < SITTING_DOWN
+          ? 'down'
+          : false,
     );
   return { people, walking, way: time * seating.speed, dropped: seating.dropped };
 };
@@ -194,7 +200,7 @@ const drawLeaving = (ctx, walk, size) => {
 const drawInLine = (ctx, walk, guest, k, x, y) => {
   if (walk.moving) return drawWalker(ctx, guest, k, { x, y, dx: walk.dx, dy: walk.dy }, walk.way, LINE_SIZE);
   footShadow(ctx, x, y, LINE_SIZE);
-  drawGuest(ctx, guest, k, guest.p < 2 ? 'cross' : 'stand', x, y, {
+  drawGuest(ctx, guest, k, guest.p < 2 ? 'cross' : guest.p < 3.3 ? 'tired' : 'stand', x, y, {
     size: LINE_SIZE,
     flip: k % 2 === 1,
     breathing: 7,
@@ -211,21 +217,18 @@ const guestAt = (state, layout, point) => {
   if (seen >= 0) return seen;
   return line.findIndex((guest, i) => near(point, layout.line[i][0], layout.line[i][1] - 8.5, 14, i < 5 ? 5.8 : 10));
 };
-/* patience of a group in the line, five hearts on top of each other */
-const lineHearts = (ctx, x, y, patience, shake) => {
+/* patience of a group in the line: five hearts on top of each other, and above them the color they all wear */
+const lineHearts = (ctx, x, y, patience, shake, color) => {
   let full = 0;
   for (let k = 0; k < 5; k++) if (patience > k + 0.05) full++;
   if (shake) x += Math.sin(shake / 45) * 0.35;
-  drawFromBitmap(ctx, 'line' + full, -2.6, -8.4, 5.2, 16.8, x, y, game => {
-    game.fillStyle = full < 2 ? '#FFE3E3' : 'rgba(255,255,255,.94)';
+  drawFromBitmap(ctx, 'line' + full + color, -4, -9.4, 8, 19.4, x, y, game => {
+    softPlate(game, -2.3, -8.2, 4.6, 16.4, 2.3, full < 2 ? '#FFD3D8' : '#fff');
+    for (let k = 0; k < 5; k++) heart(game, 0, 6 - k * 2.7, k < full, 0.95);
+    game.fillStyle = CHEX[color];
     game.beginPath();
-    game.roundRect(-2.2, -8, 4.4, 16, 2.2);
+    game.arc(0, -7.1, 2.1, 0, 7);
     game.fill();
-    if (full < 2) {
-      game.strokeStyle = '#E5322B';
-      game.lineWidth = 0.5;
-      game.stroke();
-    }
-    for (let k = 0; k < 5; k++) heart(game, 0, 5.8 - k * 2.9, k < full, 0.95);
+    colorShape(game, color, 0, -7.1, 1.15);
   });
 };

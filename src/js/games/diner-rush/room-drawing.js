@@ -34,6 +34,64 @@ const paintRoom = (ctx, state, layout, left, wide, bottom) => {
   ctx.fillStyle = shadow;
   ctx.fillRect(left, line, wide, 5);
   put(ctx, sheet, 'kitchen', (layout.x0 + layout.x1) / 2, layout.K, 1, false, kitchenStretch(layout));
+  if (isNight(state)) eveningLight(ctx, layout, left, wide, line, bottom);
+};
+const isNight = state => roomSheet(state) === 'room-4' || roomSheet(state) === 'room-night';
+/* in the evening the floor is darker to the sides, and strings of little lamps hang along the wall */
+const eveningLight = (ctx, layout, left, wide, line, bottom) => {
+  const middle = left + wide / 2,
+    dark = ctx.createRadialGradient(middle, 62, 30, middle, 62, wide * 0.62);
+  dark.addColorStop(0, 'rgba(18,8,58,0)');
+  dark.addColorStop(1, 'rgba(18,8,58,.5)');
+  ctx.fillStyle = dark;
+  ctx.fillRect(left, line, wide, bottom - line);
+  const string = (from, to) => {
+    const bows = Math.max(1, Math.round((to - from) / 15)),
+      bow = (to - from) / bows;
+    for (let n = 0; n < bows; n++) {
+      const x = from + n * bow;
+      ctx.strokeStyle = 'rgba(255,255,255,.35)';
+      ctx.lineWidth = 0.25;
+      ctx.beginPath();
+      ctx.moveTo(x, 6);
+      ctx.quadraticCurveTo(x + bow / 2, 11.5, x + bow, 6);
+      ctx.stroke();
+      for (let k = 0; k < 4; k++) {
+        const along = (k + 0.5) / 4,
+          bx = x + bow * along,
+          by = 6 + 11 * along * (1 - along) + 0.9,
+          glow = ctx.createRadialGradient(bx, by, 0.2, bx, by, 3.4);
+        glow.addColorStop(0, 'rgba(255,222,140,.75)');
+        glow.addColorStop(1, 'rgba(255,222,140,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(bx - 3.4, by - 3.4, 6.8, 6.8);
+        ctx.fillStyle = '#FFF3C4';
+        ctx.beginPath();
+        ctx.arc(bx, by, 0.75, 0, 7);
+        ctx.fill();
+      }
+    }
+  };
+  string(doorPlace(layout) + 14, layout.x0);
+  string(layout.x1, left + wide);
+};
+/* candle light on the floor round every table */
+const tableLights = (ctx, state, layout) => {
+  if (!isNight(state)) return;
+  state.tab.forEach((T, i) => {
+    const [x, y] = layout.tab[i],
+      wide = 27 * ((T.ctr ? state._cs * 0.5 : state._ts) || 1);
+    ctx.save();
+    ctx.translate(x, y - 3);
+    ctx.scale(1, 0.42);
+    const light = ctx.createRadialGradient(0, 0, 2, 0, 0, wide);
+    light.addColorStop(0, 'rgba(255,206,122,.5)');
+    light.addColorStop(0.55, 'rgba(255,190,120,.24)');
+    light.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(-wide, -wide, 2 * wide, 2 * wide);
+    ctx.restore();
+  });
 };
 const kitchenStretch = layout => {
   const { places, scale } = PICTURE_PLACES['room-0'];
@@ -82,13 +140,7 @@ const drawDoor = (ctx, state, layout, open) => {
   ctx.save();
   ctx.translate(x, 9.4);
   ctx.rotate(-0.05);
-  ctx.fillStyle = '#fff';
-  ctx.strokeStyle = '#E5322B';
-  ctx.lineWidth = 0.5;
-  ctx.beginPath();
-  ctx.roundRect(-7, -2.6, 14, 5.2, 1.4);
-  ctx.fill();
-  ctx.stroke();
+  softPlate(ctx, -7, -2.6, 14, 5.2, 1.4, '#fff');
   ctx.font = dnF(2.6, 900);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -219,46 +271,64 @@ const drawCounter = (ctx, state, layout, t) => {
   put(ctx, roomSheet(state), 'counter', (layout.x0 + layout.x1) / 2, layout.K, 1, false, kitchenStretch(layout));
   drawEquipment(ctx, state, layout, 'counter');
   const coffeeX = layout.x1 - 6.5,
-    coffeeY = layout.K - 10.4;
-  if (!firstShift(state) && coffeeWanted(state)) {
-    const glow = ctx.createRadialGradient(coffeeX, coffeeY - 5, 2, coffeeX, coffeeY - 5, 9);
-    glow.addColorStop(0, `rgba(255,214,60,${0.65 + 0.25 * Math.sin(t / 200)})`);
-    glow.addColorStop(1, 'rgba(255,214,60,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(coffeeX - 9, coffeeY - 14, 18, 18);
-  }
-  putThing(ctx, 'coffee', coffeeX, coffeeY);
+    coffeeY = layout.K - 10.4,
+    own = placeSheet(state),
+    me = state.fl[state.meI];
+  if (!firstShift(state) && coffeeWanted(state)) putReady(ctx, own, 'coffee', coffeeX, coffeeY, 1, t);
+  else put(ctx, own, 'coffee', coffeeX, coffeeY);
   {
     const [x, y] = layout.clip,
-      waiting = state.fl.reduce((sum, server) => sum + (server.order || []).length, 0);
-    putThing(ctx, 'wheel', x, y - 1);
-    state.kit
+      waiting = state.fl.reduce((sum, server) => sum + (server.order || []).length, 0),
+      orders = (me && me.order.length) || 0;
+    if (orders && state.phase === 'play' && !me.q.some(stop => stop.k === 'clip'))
+      putReady(ctx, own, 'wheel', x, y - 1, RAIL_SIZE, t);
+    else put(ctx, own, 'wheel', x, y - 1, RAIL_SIZE);
+    ticketsSeen(state)
       .slice(0, 4)
-      .forEach((dish, k, shown) => orderTicket(ctx, dish, x + (k - (shown.length - 1) / 2) * 3.7, y - 8.6));
+      .forEach((dish, k, shown) => orderTicket(ctx, dish, x + (k - (shown.length - 1) / 2) * 4.1, y - 9.4));
     if (waiting) {
-      ctx.fillStyle = '#FFD21F';
-      ctx.beginPath();
-      ctx.arc(x + 5.6, y - 10.6, 2, 0, 7);
-      ctx.fill();
-      ctx.font = dnF(2.6, 900);
+      softPlate(ctx, x + 5, y - 13.4, 5, 5, 2.5, '#FF8A1F');
+      ctx.font = dnF(3.6, 900);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = OL;
-      ctx.fillText(String(waiting), x + 5.6, y - 10.5);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(String(waiting), x + 7.5, y - 10.7);
     }
   }
   state.pass.forEach((dish, j) => {
     if (!dish) return;
-    const [x, y] = layout.pass[j];
-    putThing(ctx, 'stand', x + 4.7, y - 2);
-    ctx.font = dnF(2.9, 900);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = OL;
-    ctx.fillText(String(dish.i + 1), x + 4.7, y - 4.9);
-    putFood(ctx, dish.f, x, y - 1.2, 1.2);
+    const [x, y] = layout.pass[j],
+      { putAt } = cookAt(state, layout),
+      age = putAt && putAt.j === j ? Math.min(1, (performance.now() - putAt.t) / 220) : 1;
+    /* out of the cook's hands onto the counter, then its number */
+    putFood(ctx, dish.f, x - 1.2 * (1 - age), y - 1.2 - 3.4 * (1 - age * age), 1.2 + 0.15 * age);
+    if (age > 0.5) tableNumber(ctx, dish.i + 1, x + 5, y - 3.6, 2.5 * Math.min(1, age * 2 - 1));
     steamFrom(ctx, x, y - 5, t + j * 400, 0.55);
   });
+};
+const RAIL_SIZE = 1.16;
+/* the number of a table, as on the strip in front of it */
+const tableNumber = (ctx, n, x, y, r) => {
+  softPlate(ctx, x - r, y - r, 2 * r, 2 * r, r, '#4A3B78', 0.2);
+  ctx.font = dnF(r * 1.5, 900);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(String(n), x, y + r * 0.08);
+};
+/* a new order hangs on the rail as soon as it has flown there from the hand */
+const ticketTimes = new WeakMap();
+const ticketsSeen = state => {
+  const now = performance.now(),
+    before = ticketTimes.get(state) || new Map(),
+    times = new Map();
+  const seen = state.kit.filter(dish => {
+    const since = before.get(dish.i) ?? now;
+    times.set(dish.i, since);
+    return now - since > 270;
+  });
+  ticketTimes.set(state, times);
+  return seen;
 };
 /* somebody at a table is running out of patience, or asked for a milkshake, and the machine is ready */
 const coffeeWanted = state =>
@@ -287,56 +357,57 @@ const musicNotes = (ctx, x, y, t) => {
 };
 /* how far the kitchen is with a dish, 0 to 1 */
 const dishDone = dish => dish.done ?? (dish.whole ? Math.max(0, Math.min(1, 1 - dish.t / dish.whole)) : 0);
-/* an order on the wheel: the number of its table, filling up green while the dish cooks */
+/* an order on the rail: the number of its table, filling up green while the dish cooks */
 const orderTicket = (ctx, dish, x, y) => {
-  ctx.fillStyle = 'rgba(74,36,24,.22)';
-  ctx.beginPath();
-  ctx.roundRect(x - 1.5, y + 0.4, 3.5, 4.7, 0.6);
-  ctx.fill();
+  const wide = 3.8,
+    high = 5.4;
+  softPlate(ctx, x - wide / 2, y, wide, high, 0.7, '#FFFDF6');
+  const done = dishDone(dish) * high;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x - 1.75, y, 3.5, 4.7, 0.6);
+  ctx.roundRect(x - wide / 2, y, wide, high, 0.7);
   ctx.clip();
-  ctx.fillStyle = '#FFFDF6';
-  ctx.fillRect(x - 1.75, y, 3.5, 4.7);
-  const done = dishDone(dish) * 4.7;
   ctx.fillStyle = '#8FE3A6';
-  ctx.fillRect(x - 1.75, y + 4.7 - done, 3.5, done);
+  ctx.fillRect(x - wide / 2, y + high - done, wide, done);
   ctx.restore();
+  ctx.fillStyle = '#B9C2CE';
+  ctx.beginPath();
+  ctx.roundRect(x - 0.9, y - 0.7, 1.8, 1.4, 0.5);
+  ctx.fill();
   if (dish.i == null) return;
-  ctx.font = dnF(3, 900);
+  ctx.font = dnF(3.9, 900);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = OL;
-  ctx.fillText(String(dish.i + 1), x, y + 2.5);
+  ctx.fillText(String(dish.i + 1), x, y + 3.1);
 };
-/* dirty dishes a server just brought: they drop into the cart one after the other and sink behind its rim */
-const cartOf = new WeakMap();
-const drawCart = (ctx, state, layout) => {
+/* the dishes a server lays into the cart sink behind its front edge */
+const CART_RIM = 7.4, // the front edge of the tub stands this high
+  cartsOf = new WeakMap();
+const cartPlates = (state, count, at) => {
+  const plates = cartsOf.get(state) || [];
+  for (let n = 0; n < count; n++) plates.push({ at: at + 350 + (count - 1 - n) * 90, x: (n - (count - 1) / 2) * 2 });
+  cartsOf.set(state, plates);
+};
+const drawCart = (ctx, state, layout, t) => {
   const [x, y] = layout.tub,
     now = performance.now(),
-    carried = state.fl.map(server => server.dish || 0),
-    cart = cartOf.get(state) || { carried, plates: [] };
-  cartOf.set(state, cart);
-  carried.forEach((count, k) => {
-    const brought = (cart.carried[k] || 0) - count;
-    for (let n = 0; n < Math.min(4, brought); n++)
-      cart.plates.push({ at: now + 130 + n * 110, x: (n - (brought - 1) / 2) * 2.6 });
-  });
-  cart.carried = carried;
-  cart.plates = cart.plates.filter(plate => now < plate.at + 700);
-  putThing(ctx, 'cart', x, y);
-  if (!cart.plates.length) return;
+    me = state.fl[state.meI],
+    plates = (cartsOf.get(state) || []).filter(plate => now < plate.at + 700);
+  cartsOf.set(state, plates);
+  if (me && me.dish && state.phase === 'play' && !me.q.some(stop => stop.k === 'tub'))
+    putReady(ctx, 'things', 'cart', x, y, 1, t);
+  else putThing(ctx, 'cart', x, y);
+  if (!plates.length) return;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x - 12, y - 40, 24, 29);
+  ctx.rect(x - 12, y - 40, 24, 40 - CART_RIM);
   ctx.clip();
-  cart.plates.forEach(plate => {
+  plates.forEach(plate => {
     const age = now - plate.at;
     if (age < 0) return;
-    const fall = Math.min(1, age / 240),
-      sink = Math.max(0, (age - 300) / 400);
-    putThing(ctx, 'dirty2', x + plate.x, y - 11 - 8 * (1 - fall * fall) + sink * 4);
+    const sink = Math.min(1, age / 420);
+    putThing(ctx, 'dirty1', x + plate.x, y - CART_RIM - 1.5 + 3.4 * sink * sink, 1.1);
   });
   ctx.restore();
 };
@@ -365,7 +436,7 @@ const equipmentSpot = (state, layout, place) =>
   place === 'counter'
     ? [layout.x0 + 18, layout.K - 10.6, 1]
     : place === 'side'
-      ? [layout.W * 0.785, layout.K + 4, Math.min(1, layout.W / 205)]
+      ? [layout.W * 0.785, layout.K + 4, Math.min(1.15, layout.W / 178)]
       : cornerSpot(state, layout);
 /* between the carpet and the counter; with stools in the room it stands further back */
 const cornerSpot = (state, layout) => [
@@ -388,7 +459,7 @@ const standingThings = (state, layout, t) => {
     wallPiece = window.dinerEquipment(state).some(one => EQUIPMENT_PLACES[one] === 'wall');
   if (!(counterRoom && wallPiece))
     add(wallLine(layout) + 1, ctx => {
-      putThing(ctx, 'jukebox', layout.W * 0.255, wallLine(layout) + 1.2, 0.95);
+      put(ctx, placeSheet(state), 'jukebox', layout.W * 0.255, wallLine(layout) + 1.2, 0.95);
       if (!STILL_PEOPLE.matches) musicNotes(ctx, layout.W * 0.255, wallLine(layout) - 13, t);
     });
   if (wallPiece) add(cornerY, ctx => drawEquipment(ctx, state, layout, 'wall'));
@@ -398,17 +469,12 @@ const standingThings = (state, layout, t) => {
       if (roomNumber(state) === 1) torchFlame(ctx, cornerX, cornerY - 17.2 * size, t, size);
     });
   add(layout.K + 4, ctx => drawEquipment(ctx, state, layout, 'side'));
-  add(layout.tub[1], ctx => drawCart(ctx, state, layout));
+  add(layout.tub[1], ctx => drawCart(ctx, state, layout, t));
   add(layout.pod[1], ctx => {
     const [x, y] = layout.pod;
-    if (!firstShift(state) && !(state.podCd > 0) && state.L.some(guest => guest.p < 3)) {
-      const glow = ctx.createRadialGradient(x, y - 6, 2, x, y - 6, 12);
-      glow.addColorStop(0, `rgba(255,214,60,${0.7 + 0.25 * Math.sin(t / 200)})`);
-      glow.addColorStop(1, 'rgba(255,214,60,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x - 12, y - 18, 24, 24);
-    }
-    putThing(ctx, 'podium', x, y);
+    if (!firstShift(state) && !(state.podCd > 0) && state.L.some(guest => guest.p < 3))
+      putReady(ctx, 'things', 'podium', x, y, 1, t);
+    else putThing(ctx, 'podium', x, y);
     if (state.mech === 'torch') {
       put(ctx, placeSheet(state), 'aside', x + 11, y, 0.9);
       if (!state.torOut) torchFlame(ctx, x + 11, y - 15.5, t, 0.9);
@@ -424,14 +490,9 @@ const standingThings = (state, layout, t) => {
   if (state.cfg && state.cfg.baby)
     add(66, ctx => {
       const x = layout.W * 0.255;
-      if (state.tab.some(T => T.st === 'baby') && !state.fl.some(server => server.hc)) {
-        const glow = ctx.createRadialGradient(x, 60, 2, x, 60, 11);
-        glow.addColorStop(0, `rgba(255,214,60,${0.75 + 0.2 * Math.sin(t / 200)})`);
-        glow.addColorStop(1, 'rgba(255,214,60,0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(x - 11, 49, 22, 22);
-      }
-      putThing(ctx, 'highchair', x, 66);
+      if (state.tab.some(T => T.st === 'baby') && !state.fl.some(server => server.hc))
+        putReady(ctx, 'things', 'highchair', x, 66, 1, t);
+      else putThing(ctx, 'highchair', x, 66);
     });
   return things;
 };
@@ -458,7 +519,7 @@ const torchFlame = (ctx, x, y, t, size = 1) => {
     ctx.fill();
   });
 };
-/* a tall screen shows more floor: a cake counter with plants closes the room at the front */
+/* a tall screen shows more floor: a cake counter closes the room at the front */
 const frontCounter = (ctx, state, layout) => {
   if (!(state.exH > 12)) return;
   const bottom = 100 + state.exH,
@@ -466,7 +527,6 @@ const frontCounter = (ctx, state, layout) => {
     middle = (left + layout.W) / 2,
     { places, scale } = PICTURE_PLACES['room-0'],
     stretch = (layout.W - left) / (places.counter[2] * (UNITS / scale) * 0.9);
-  [0.14, 0.86].forEach(along => putThing(ctx, 'plant', left + (layout.W - left) * along, bottom - 11));
   put(ctx, roomSheet(state), 'counter', middle, bottom + 3, 1, false, stretch);
-  [0.36, 0.64].forEach(along => putThing(ctx, 'cake', left + (layout.W - left) * along, bottom - 6.6, 1.2));
+  [0.14, 0.38, 0.62, 0.86].forEach(along => putThing(ctx, 'cake', left + (layout.W - left) * along, bottom - 6.6, 1.2));
 };

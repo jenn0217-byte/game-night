@@ -137,26 +137,8 @@ FOOD[5] = 'fries';
 FOOD[6] = 'cake';
 
 /* upgrades */
-const svg = b => `<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true">${b}</svg>`,
-  sk = 'stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"';
-UPGRADE_ICONS.oven = svg(
-  `<path d="M6 11a4 4 0 012-7.5A4.5 4.5 0 0116 3.5a4 4 0 012 7.5v3H6z" fill="#fff" ${sk}/><rect x="6" y="14" width="12" height="5" rx="1" fill="#fff" ${sk}/><path d="M9 14v-3M15 14v-3" ${sk}/>`,
-);
-UPGRADE_ICONS.menu = svg(
-  `<rect x="5" y="3" width="14" height="18" rx="2" fill="#FFE14A" ${sk}/><path d="M8 8h8M8 12h8M8 16h5" ${sk}/>`,
-);
-UPGRADE_ICONS.coffee = svg(
-  `<path d="M4 9h12v6a5 5 0 01-5 5H9a5 5 0 01-5-5z" fill="#fff" ${sk}/><path d="M16 11h2a2.5 2.5 0 010 5h-2" fill="none" ${sk}/><ellipse cx="10" cy="9" rx="6" ry="1.6" fill="#6B3A1E" ${sk}/><path d="M8 5c-1-1 1-2 0-3M12 5c-1-1 1-2 0-3" fill="none" ${sk}/>`,
-);
-UPGRADE_ICONS.sign = svg(
-  `<rect x="3" y="5" width="18" height="10" rx="2" fill="#FF6FB0" ${sk}/><path d="M7 15v5M17 15v5" ${sk}/><circle cx="8" cy="10" r="1.5" fill="#FFE14A"/><circle cx="12" cy="10" r="1.5" fill="#FFE14A"/><circle cx="16" cy="10" r="1.5" fill="#FFE14A"/>`,
-);
-
-const GIFT = `<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" style="vertical-align:-.2em" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" fill="#FF6FB0" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><rect x="2" y="7" width="20" height="4" rx="1.5" fill="#FF8FC4" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7v14" stroke="#FFD21F" stroke-width="3"/><path d="M12 7c-2-4-6-4-6-1 0 2 4 1 6 1zm0 0c2-4 6-4 6-1 0 2-4 1-6 1z" fill="#FFD21F" stroke="#2A2035" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-const JAR = `<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:-.18em" aria-hidden="true"><path d="M7 5h10v3l2 3v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8l2-3z" fill="#BFE6F5" stroke="#2A2035" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="15" r="2" fill="#F5B800"/><circle cx="14" cy="13" r="2" fill="#F5B800"/></svg>`;
-const HOUSE = svg(
-  `<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1H4a1 1 0 01-1-1z" fill="#FFE14A" ${sk}/><rect x="9.5" y="14" width="5" height="7" fill="#E5322B" ${sk}/>`,
-);
+const GIFT = menuPicture('gift'),
+  JAR = menuPicture('jar');
 const SERVER_UPGRADES = {
   shoes: ['Fast shoes', 'Walk faster', 5, 'Waitress'],
   tray: ['Big tray', 'Carry one more thing', 2, 'Waitress'],
@@ -279,12 +261,9 @@ window.dinerCoffeeSigns = (ctx, state, L, t) => {
     if (state.drinkCd > 0 && !(state.fl && state.fl.some(F => F.drink))) {
       const f = state.net && state.net.role === 'guest' ? 0.5 : 1 - Math.max(0, state.drinkCd) / (state.drinkMax || 12);
       ctx.fillStyle = 'rgba(255,255,255,.92)';
-      ctx.strokeStyle = OL;
-      ctx.lineWidth = 0.3;
       ctx.beginPath();
-      ctx.arc(x + 5.6, y - 3.6, 2.3, 0, 7);
+      ctx.arc(x + 5.6, y - 3.6, 2.8, 0, 7);
       ctx.fill();
-      ctx.stroke();
       ctx.fillStyle = '#8A4B2A';
       ctx.beginPath();
       ctx.moveTo(x + 5.6, y - 3.6);
@@ -337,30 +316,17 @@ window.dinerQueue = (ctx, state, layout) => {
       if (!q.clr) return;
       const p = queueSpot(state, layout, q);
       if (!p) return;
-      const x = p[0] + 3.6,
-        y = p[1] - 2.6;
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = HUD_THEME.ink;
-      ctx.lineWidth = 0.45;
-      ctx.beginPath();
-      ctx.ellipse(x, y, 2.9, 1.9, 0, 0, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = '#9AA6B0';
-      ctx.lineWidth = 0.35;
-      ctx.beginPath();
-      ctx.ellipse(x, y, 1.7, 1.05, 0, 0, 7);
-      ctx.stroke();
-      ctx.fillStyle = '#3DB65A';
-      ctx.beginPath();
-      ctx.arc(x + 2.6, y - 1.5, 1.05, 0, 7);
-      ctx.fill();
+      /* a little plate with a tick: this stop clears the table too */
+      const x = p[0] + 4.4,
+        y = p[1] - 5.6;
+      softPlate(ctx, x - 2.2, y - 2.2, 4.4, 4.4, 2.2, '#2FAF5B');
       ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 0.3;
+      ctx.lineWidth = 0.8;
+      ctx.lineCap = ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(x + 2.1, y - 1.5);
-      ctx.lineTo(x + 2.5, y - 1.1);
-      ctx.lineTo(x + 3.1, y - 1.9);
+      ctx.moveTo(x - 1.1, y);
+      ctx.lineTo(x - 0.3, y + 0.9);
+      ctx.lineTo(x + 1.2, y - 0.9);
       ctx.stroke();
     });
   } catch (error) {
@@ -378,18 +344,7 @@ window.dinerOvenSigns = (ctx, state, layout, t) => {
     y = 4.2;
   for (let k = 0; k < n; k++) {
     const x = cx + (k - (n - 1) / 2) * 2.6;
-    ctx.fillStyle = '#FFD21F';
-    ctx.strokeStyle = OL;
-    ctx.lineWidth = 0.25;
-    ctx.beginPath();
-    for (let j = 0; j < 10; j++) {
-      const r = j % 2 ? 0.55 : 1.25,
-        a = -Math.PI / 2 + (j * Math.PI) / 5;
-      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    star5(ctx, x, y, 1.25, HUD_THEME.gold);
   }
 };
 
@@ -482,14 +437,13 @@ window.dinerShopWants = () => {
 const buttonStyle = (on, y) =>
   `border:2px solid ${on ? '#2A2035' : '#D8D5DF'};border-radius:99px;background:${on ? y || mainColor('#C9387F') : '#F6F5F9'};color:${on ? (y ? '#2A2035' : '#fff') : '#9A96A8'};font:inherit;font-weight:900;padding:6px 12px;min-width:74px;min-height:44px;cursor:${on ? 'pointer' : 'default'}`;
 const optCard = (k, progress) => {
-  if (k.startsWith('tips')) return { ic: JAR, nm: '300 tips', ds: 'Straight into your tip jar' };
+  if (k.startsWith('tips')) return { ic: menuPicture('jar', '48px'), nm: '300 tips', ds: 'Straight into your tip jar' };
   if (k.startsWith('sty:')) {
     const s = STY.find(x => x[0] === k.slice(4));
     return { ic: sw(s), nm: s[1] + ' style', ds: 'A new look for your diner' };
   }
   const u = SERVER_UPGRADES[k],
     lv = (progress.up || {})[k] || 0;
-  return { ic: UPGRADE_ICONS[k], nm: u[0] + (u[2] > 1 ? ' ' + (lv + 1) : ''), ds: u[1] };
+  return { ic: menuPicture(k, '48px'), nm: u[0] + (u[2] > 1 ? ' ' + (lv + 1) : ''), ds: u[1] };
 };
-const sw = s =>
-  `<span style="display:block;width:30px;height:30px;margin:2px;border-radius:50%;box-shadow:0 0 0 2px #2A2035;background:linear-gradient(135deg,${s[2].stripe} 0 50%,${s[2].floor} 50%);vertical-align:-.25em"></span>`;
+const sw = s => viewPicture(s[0], ' small');

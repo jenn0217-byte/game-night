@@ -107,7 +107,7 @@ const dinerWorld = (state, layout, dt, closed) => {
     const r = state.run[k];
     if (r.ph == null) {
       r.ph = 0;
-      r.ay = [layout.A1, layout.A2, 98.5].reduce((a, b) => (Math.abs(b - r.y) < Math.abs(a - r.y) ? b : a));
+      r.ay = [layout.A1, layout.A2, layout.A3].reduce((a, b) => (Math.abs(b - r.y) < Math.abs(a - r.y) ? b : a));
     }
     const ex = layout.line[3][0] + 9,
       tx = r.ph === 0 ? r.x : r.ph === 1 ? ex : layout.W * 0.135,
@@ -143,15 +143,9 @@ const dinerWorld = (state, layout, dt, closed) => {
   }
 };
 const pill = (ctx, s, x, y, bg, fg, size = 1) => {
-  ctx.font = dnF(2.1 * size, 900);
-  const textWidth = ctx.measureText(s).width + 3 * size;
-  ctx.fillStyle = bg;
-  ctx.strokeStyle = OL;
-  ctx.lineWidth = 0.3;
-  ctx.beginPath();
-  ctx.roundRect(x - textWidth / 2, y - 2 * size, textWidth, 4 * size, 2 * size);
-  ctx.fill();
-  ctx.stroke();
+  ctx.font = dnF(2.3 * size, 900);
+  const textWidth = ctx.measureText(s).width + 3.4 * size;
+  softPlate(ctx, x - textWidth / 2, y - 2.1 * size, textWidth, 4.2 * size, 2.1 * size, bg);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = fg || '#fff';
@@ -183,6 +177,17 @@ const tagOf = (game, st) =>
                         : game.party
                           ? ['BIRTHDAY', '#E0457B']
                           : null;
+/* the tag of a table right now: [words, color, strength]; a wish stays up until it is granted, the rest for a while */
+const tagNow = (state, T) => {
+  const tag = tagOf(T.c, T.st),
+    since = (state._tg ||= {}),
+    id = 'T' + T.c.id;
+  since[id] ??= state.t;
+  const age = state.t - since[id],
+    waits = T.st === 'baby' || (T.c.shake && !T.c.shook);
+  if (!tag || !(waits || age < 5)) return null;
+  return [...tag, waits ? 1 : Math.max(0, Math.min(1, (5 - age) / 0.5))];
+};
 /* with two servers, a table somebody is on the way to stands on a carpet of light in their colour */
 const claimedTables = (ctx, state, layout, t) => {
   if (state.fl.length < 2) return;
@@ -205,6 +210,7 @@ const claimedTables = (ctx, state, layout, t) => {
   );
 };
 window.dinerFloor = (ctx, state, layout, t) => {
+  tableLights(ctx, state, layout);
   claimedTables(ctx, state, layout, t);
   (state.spill || []).forEach(s => {
     putThing(ctx, 'spill', s.x, s.y + 0.6, 1.05);
@@ -229,38 +235,7 @@ const drawThief = (ctx, r) => {
     );
 };
 const thievesSeen = new Map();
-window.dinerTopLayer = (ctx, state, layout, t) => {
-  /* the sign of the high chairs keeps its place, a tag next to it moves aside */
-  const tagPlaces =
-    state.cfg && state.cfg.baby
-      ? [{ x: Math.max(layout.W * 0.255, layout.W * 0.135 + 25.4), y: 68.6, half: HAS_KEYS ? 12.4 : 9.7 }]
-      : [];
-  state.tab.forEach((T, i) => {
-    const [x, y] = layout.tab[i];
-    if (T.c) {
-      const tag = tagOf(T.c, T.st),
-        M = (state._tg = state._tg || {}),
-        kk = 'T' + T.c.id;
-      if (M[kk] == null) M[kk] = state.t;
-      const ag = state.t - M[kk],
-        /* a wish stays up until it is granted */
-        waits = T.st === 'baby' || (T.c.shake && !T.c.shook);
-      if (tag && (waits || ag < 4)) {
-        ctx.globalAlpha = waits ? 1 : Math.max(0, Math.min(1, (4 - ag) / 0.5));
-        /* below the hearts, or above the number at the edge of the screen; food and money stay in view */
-        const edge = state.exH > 6 ? 102 : 95.4;
-        const tagY = y + 2.4 > edge ? y - (T.ctr ? 6.7 : 24.5 * (state._ts || 1)) : y + 2.4;
-        ctx.font = dnF(2.1, 900);
-        const half = (ctx.measureText(tag[0]).width + 3) / 2,
-          under = tagPlaces.find(p => Math.abs(p.y - tagY) < 4.4 && Math.abs(p.x - x) < p.half + half);
-        /* two rows close together: the second tag moves beside the first */
-        const tagX = under ? under.x + under.half + half + 0.8 : x;
-        tagPlaces.push({ x: tagX, y: tagY, half });
-        pill(ctx, tag[0], tagX, tagY, tag[1]);
-        ctx.globalAlpha = 1;
-      }
-    }
-  });
+window.dinerTopLayer = (ctx, state) => {
   (state.run || []).forEach(r => pill(ctx, 'THIEF! TAP!', r.x, r.y - 23, '#E5322B'));
 };
 /* drawing extras */
@@ -302,13 +277,7 @@ window.dinerClaims = (ctx, state, layout) => {
 /* who earned which tips: a sign above the door */
 const tipSign = (ctx, state, middle) => {
   const half = 9;
-  ctx.fillStyle = 'rgba(255,255,255,.96)';
-  ctx.strokeStyle = OL;
-  ctx.lineWidth = 0.35;
-  ctx.beginPath();
-  ctx.roundRect(middle - half - 0.6, 0.8, half * 2 + 1.2, 4.8, 1.6);
-  ctx.fill();
-  ctx.stroke();
+  softPlate(ctx, middle - half - 0.6, 0.8, half * 2 + 1.2, 4.8, 2.4, '#fff');
   ctx.font = dnF(2.5, 900);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
@@ -366,8 +335,7 @@ const showDrag = (ctx, guests, table, size, t) => {
   ctx.arc(x, y, way > 0 && way < 1 ? 5 : 6.5, 0, 7);
   ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.strokeStyle = '#2A2035';
-  ctx.lineWidth = 0.6;
+  Object.assign(ctx, { shadowColor: 'rgba(58,38,72,.5)', shadowBlur: 9, shadowOffsetY: 3 });
   ctx.beginPath();
   ctx.moveTo(x - 1.6, y + 7);
   ctx.lineTo(x - 1.6, y);
@@ -381,7 +349,6 @@ const showDrag = (ctx, guests, table, size, t) => {
   ctx.quadraticCurveTo(x - 4.6, y + 5.8, x - 1.6, y + 7);
   ctx.closePath();
   ctx.fill();
-  ctx.stroke();
   ctx.restore();
 };
 const dinerTutorial = (ctx, state, layout, width, t) => {
@@ -457,9 +424,9 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
     const b = Math.abs(Math.sin(t / 220)) * 2.4,
       x = spot[0],
       y = Math.max(spot[1], 11.4) - b;
+    ctx.save();
     ctx.fillStyle = '#FFD21F';
-    ctx.strokeStyle = '#2A2035';
-    ctx.lineWidth = 0.5;
+    Object.assign(ctx, { shadowColor: 'rgba(58,38,72,.5)', shadowBlur: 9, shadowOffsetY: 3 });
     ctx.beginPath();
     ctx.moveTo(x - 3, y - 5);
     ctx.lineTo(x + 3, y - 5);
@@ -470,7 +437,7 @@ const dinerTutorial = (ctx, state, layout, width, t) => {
     ctx.lineTo(x - 3, y - 1.5);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
+    ctx.restore();
   }
 };
 D.rules = [
@@ -495,8 +462,9 @@ window.dinerRushSigns = (ctx, state, width, t) => {
     ctx.fillStyle = 'rgba(20,14,26,' + a + ')';
     ctx.fillRect(-60, 0, width + 120, 100);
   };
-  const card = (words, waiting) => dinerCard(ctx, state, width, t, words, waiting);
-  if (state.phase === 'intro') card(innerWidth > innerHeight ? 'Tap to start' : turnSideways() + ', then tap');
+  const card = (words, waiting) =>
+    geo(state).rot ? dinerUprightCard(ctx, state, t, words, waiting) : dinerCard(ctx, state, width, t, words, waiting);
+  if (state.phase === 'intro') card(innerWidth > innerHeight ? 'Tap to start' : turnSideways());
   else if (net && state.phase === 'lobby') {
     if (!store.db) {
       dim(0.74);

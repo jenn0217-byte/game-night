@@ -29,9 +29,9 @@ const SERVER_POSES = (() => {
   const CARRY = {
     empty: {},
     /* a plate flat on the hand in front, the other arm swings along */
-    one: { upper_armR: x(-20), forearmR: x(-70) },
+    one: { upper_armR: x(-32), forearmR: x(-80) },
     /* a plate on each hand, the far one up at the shoulder */
-    two: { upper_armR: x(-14), forearmR: x(-62), upper_armL: x(-78), forearmL: x(-30) },
+    two: { upper_armR: x(-26), forearmR: x(-74), upper_armL: x(-78), forearmL: x(-30) },
   };
   const poses = [];
   for (const [load, over] of Object.entries(CARRY)) {
@@ -68,39 +68,74 @@ const SERVER_POSES = (() => {
   return poses;
 })();
 
-/* where the open hands are, in metres beside the feet and above them, for the way a server is turned */
+/* where the hands are in every pose: the right one x, y, the left one x, y, in metres of the screen from the feet */
 const SERVER_HANDS = {
-  one: { side: [[0.15, 0.41]], front: [[-0.12, 0.41]], back: [[0.18, 0.47]], stand: [[-0.08, 0.41]] },
-  two: {
-    side: [
-      [0.13, 0.39],
-      [0.28, 0.57],
-    ],
-    front: [
-      [-0.12, 0.39],
-      [0.2, 0.51],
-    ],
-    back: [
-      [0.18, 0.46],
-      [-0.1, 0.6],
-    ],
-    stand: [
-      [-0.1, 0.39],
-      [0.22, 0.51],
-    ],
-  },
-};
-const handsOf = (pose, count) => {
-  const turned = pose.name.split('-')[1] || '';
-  return (
-    SERVER_HANDS[count > 1 ? 'two' : 'one'][turned.replace(/\d/, '')] || SERVER_HANDS[count > 1 ? 'two' : 'one'].stand
-  );
+  'empty-side0': [0.122, 0.341, -0.021, 0.39],
+  'empty-side1': [0.025, 0.28, 0.065, 0.365],
+  'empty-side2': [-0.067, 0.273, 0.171, 0.384],
+  'empty-side3': [-0.128, 0.295, 0.225, 0.433],
+  'empty-side4': [-0.037, 0.274, 0.127, 0.371],
+  'empty-side5': [0.068, 0.291, 0.038, 0.366],
+  'empty-front0': [-0.118, 0.34, 0.144, 0.37],
+  'empty-front1': [-0.146, 0.297, 0.165, 0.32],
+  'empty-front2': [-0.186, 0.346, 0.2, 0.363],
+  'empty-front3': [-0.15, 0.297, 0.167, 0.319],
+  'empty-back0': [0.205, 0.446, -0.18, 0.326],
+  'empty-back1': [0.173, 0.329, -0.144, 0.345],
+  'empty-back2': [0.149, 0.302, -0.112, 0.469],
+  'empty-back3': [0.17, 0.323, -0.141, 0.352],
+  'empty-stand': [-0.151, 0.3, 0.151, 0.338],
+  'empty-behind': [0.161, 0.308, -0.151, 0.337],
+  'one-side0': [0.131, 0.454, -0.021, 0.39],
+  'one-side1': [0.137, 0.463, 0.065, 0.365],
+  'one-side2': [0.141, 0.456, 0.171, 0.384],
+  'one-side3': [0.143, 0.456, 0.225, 0.433],
+  'one-side4': [0.138, 0.463, 0.127, 0.371],
+  'one-side5': [0.134, 0.455, 0.038, 0.366],
+  'one-front0': [-0.104, 0.449, 0.144, 0.37],
+  'one-front1': [-0.097, 0.453, 0.165, 0.32],
+  'one-front2': [-0.092, 0.447, 0.2, 0.363],
+  'one-front3': [-0.098, 0.453, 0.167, 0.319],
+  'one-back0': [0.193, 0.559, -0.18, 0.326],
+  'one-back1': [0.189, 0.565, -0.144, 0.345],
+  'one-back2': [0.186, 0.562, -0.112, 0.469],
+  'one-back3': [0.19, 0.565, -0.141, 0.352],
+  'one-stand': [-0.06, 0.45, 0.151, 0.338],
+  'one-behind': [0.199, 0.563, -0.151, 0.337],
+  'two-side0': [0.132, 0.421, 0.271, 0.569],
+  'two-side1': [0.138, 0.43, 0.269, 0.579],
+  'two-side2': [0.142, 0.423, 0.267, 0.574],
+  'two-side3': [0.144, 0.423, 0.266, 0.574],
+  'two-side4': [0.139, 0.43, 0.269, 0.58],
+  'two-side5': [0.135, 0.422, 0.27, 0.571],
+  'two-front0': [-0.103, 0.416, 0.189, 0.494],
+  'two-front1': [-0.097, 0.42, 0.195, 0.501],
+  'two-front2': [-0.091, 0.414, 0.199, 0.498],
+  'two-front3': [-0.098, 0.42, 0.194, 0.5],
+  'two-back0': [0.194, 0.526, -0.075, 0.633],
+  'two-back1': [0.19, 0.533, -0.083, 0.637],
+  'two-back2': [0.186, 0.529, -0.089, 0.631],
+  'two-back3': [0.19, 0.532, -0.081, 0.637],
+  'two-stand': [-0.06, 0.417, 0.223, 0.511],
+  'two-behind': [0.199, 0.53, -0.066, 0.639],
+  write0: [0.004, 0.485, 0.118, 0.462],
+  write1: [-0.012, 0.483, 0.118, 0.462],
+  lower0: [-0.081, 0.372, 0.152, 0.382],
+  lower1: [-0.086, 0.294, 0.159, 0.305],
+  reach0: [0.211, 0.603, -0.073, 0.57],
+  reach1: [0.221, 0.622, -0.056, 0.627],
+  drop0: [0.166, 0.44, 0.272, 0.521],
+  drop1: [0.19, 0.341, 0.295, 0.421],
+  mop0: [0.098, 0.428, 0.197, 0.392],
+  mop1: [0.094, 0.433, 0.17, 0.41],
+  wave0: [-0.218, 0.639, 0.114, 0.379],
+  wave1: [-0.135, 0.684, 0.114, 0.379],
 };
 /* what a server is busy with after a stop: [the poses one after the other, how long in seconds, seen from behind] */
 const SERVER_ACTS = {
   write: [['write0', 'write1', 'write0', 'write1'], 0.55],
-  lower: [['lower0', 'lower1', 'lower0'], 0.42],
-  reach: [['reach0', 'reach1', 'reach0'], 0.42, true],
+  lower: [['lower0', 'lower1', 'lower1', 'lower0'], 0.6],
+  reach: [['reach1', 'reach1', 'reach0'], 0.42, true],
   drop: [['drop0', 'drop1', 'drop1', 'drop0'], 0.5],
   mop: [['mop0', 'mop1', 'mop0', 'mop1', 'mop0', 'mop1'], 1],
   wave: [['wave0', 'wave1', 'wave0', 'wave1'], 0.8],
@@ -133,6 +168,11 @@ const serverPose = (state, server, load) => {
   if (server.walk) {
     const [pose, flip] = walkPose(way.dx, way.dy, way.far * 0.82);
     return { name: carry + pose.replace('walk', 'side'), flip, back: pose.startsWith('back') };
+  }
+  /* a few steps aside, so the sign on the counter behind stays readable */
+  if (Math.abs(server.steps || 0) > 0.06) {
+    const step = Math.floor(Math.abs(server.aside) / 2.2) % 6;
+    return { name: carry + 'side' + step, flip: server.steps < 0 };
   }
   const does = server.does,
     [poses, lasts, back] = (does && SERVER_ACTS[does.act]) || [[], 0];

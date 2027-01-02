@@ -6,7 +6,7 @@
 (() => {
   const TOPS = { p: '#FF6FB0', g: '#3FB86A', y: '#F5B800', b: '#4C8DF0' },
     WOMAN = { lashes: true, brows: 'thin', blush: 0.5 },
-    MAN = { lashes: false, brows: 'thick', blush: 0.2, bottom: 'jeans' };
+    MAN = { lashes: false, brows: 'default', blush: 0.2, bottom: 'jeans' };
   const KINDS = {
     /* neighbours on a day off: summer dresses and handbags, t-shirts and light trousers */
     lady: {
@@ -28,7 +28,6 @@
         hair: 'brown',
         skin: 'light_tan',
         pants: '#C9B79C',
-        beard: 'short',
         shoecol: 'brown',
       },
       y: {
@@ -53,7 +52,7 @@
     },
     /* loud, hungry, never without headphones and a school bag */
     teen: {
-      all: { top: 'hoodie', shoes: 'high_tops', size: 0.93 },
+      all: { top: 'hoodie', shoes: 'high_tops', size: 0.84 },
       p: {
         ...WOMAN,
         hairstyle: 'vHighPony',
@@ -111,7 +110,6 @@
         hair: 'white',
         skin: 'rosy_fair',
         beard: 'full',
-        brows: 'thick',
         pants: '#7A5F47',
         wear: ['glasses_round'],
       },
@@ -142,8 +140,6 @@
         suit: 1,
         shoecol: 'black',
         holds: 'briefcase',
-        brows: 'straight',
-        mouth: 'straight',
       },
       p: {
         ...WOMAN,
@@ -184,7 +180,7 @@
         ...WOMAN,
         hairstyle: 'elvsfrenchbraidvariation',
         hair: 'ginger',
-        skin: 'porcelain',
+        skin: 'peach',
         bottom: 'long_skirt',
         pants: '#5A6B52',
         shoes: 'flats',
@@ -236,7 +232,7 @@
     },
     /* comes hungry and leaves full */
     big: {
-      all: { top: 'tshirt', wide: 1.26, size: 0.97, wear: ['cap'], mouth: 'grin', pants: '#4A5A78', shoecol: 'red' },
+      all: { top: 'tshirt', round: 1.5, wear: ['cap'], mouth: 'grin', pants: '#4A5A78', shoecol: 'red' },
       p: { ...WOMAN, hairstyle: 'pBlondeBob', hair: 'blonde', skin: 'fair', bottom: 'jeans' },
       g: { ...MAN, hairstyle: 'mCrew', hair: 'copper', skin: 'rosy_fair', beard: 'full' },
       y: { ...WOMAN, hairstyle: 'toigobluntbob', hair: 'black', skin: 'tan', bottom: 'jeans' },
@@ -296,7 +292,7 @@
         stands: ['read'],
         carries: ['notes'],
         brows: 'arched',
-        mouth: 'small',
+        mouth: 'smirk',
         pants: '#1E2233',
         shoecol: 'black',
       },
@@ -304,7 +300,7 @@
         ...WOMAN,
         hairstyle: 'toigobluntbob',
         hair: 'jet',
-        skin: 'ivory',
+        skin: 'peach',
         bottom: 'skirt',
         legs: 'black_tights',
         shoes: 'flats',
@@ -322,7 +318,7 @@
       b: { ...MAN, hairstyle: 'mSlickBack', hair: 'jet', skin: 'olive', beard: 'mustache' },
     },
   };
-  const NOT_FOR_THE_KIT = ['size', 'wide', 'bent', 'holds', 'suit', 'stands', 'sits', 'carries', 'reads'];
+  const NOT_FOR_THE_KIT = ['size', 'round', 'bent', 'holds', 'suit', 'stands', 'sits', 'carries', 'reads'];
   /* two guests of one colour are two people: the second one is somebody else of their kind in the same shade */
   const OTHER = { p: 'g', g: 'p', y: 'b', b: 'y' };
   /* one guest: { kind, colour, character for the 3D kit, and what the kit does not know about } */
@@ -447,7 +443,35 @@
         ['x', -66],
       ],
     },
-    bent: { spine: [['x', 13]], chest: [['x', 7]], head: [['x', -12]] },
+    bent: { spine: [['x', 9]], chest: [['x', 5]], head: [['x', -13]] },
+    /* this has taken a while: one cheek in the hand, or the shoulders hanging */
+    chin: {
+      spine: [['x', 9]],
+      upper_armR: [
+        ['x', -44],
+        ['z', 8],
+      ],
+      forearmR: [
+        ['z', 22],
+        ['x', -104],
+      ],
+      upper_armL: [['x', -28]],
+      forearmL: [
+        ['z', -30],
+        ['x', -64],
+      ],
+      head: [
+        ['x', 1],
+        ['z', 13],
+      ],
+    },
+    sag: {
+      spine: [['x', 9]],
+      head: [
+        ['x', 3],
+        ['z', 8],
+      ],
+    },
   };
   const poseOf = names => Object.assign({}, ...names.filter(Boolean).map(name => POSES[name]));
   /* small things the guests carry, made of simple shapes. `at` is where the hand is, in metres of the figure */
@@ -623,6 +647,62 @@
       14,
     );
   };
+  /* a mouth you can read from across the room, laid on the front of the face */
+  const mouthOn = (T, head) => {
+    const spots = head.geometry.attributes.position,
+      at = (x, y, lift) => {
+        let front = 0,
+          near = 1;
+        for (let i = 0; i < spots.count; i++) {
+          const far = Math.hypot(spots.getX(i) - x, spots.getY(i) - y);
+          if (spots.getZ(i) > 0.05 && far < 0.014 && far < near) [near, front] = [far, spots.getZ(i)];
+        }
+        return new T.Vector3(x, y, front + lift);
+      },
+      add = (shape, color) => {
+        const part = new T.Mesh(shape, new T.MeshStandardMaterial({ color, roughness: 0.7, side: T.DoubleSide }));
+        part.userData.noShadow = true;
+        head.add(part);
+      },
+      /* the surface between two curves over x = -1 to 1 */
+      fill = (wide, upper, lower, lift, color) => {
+        const points = [],
+          faces = [],
+          steps = 14,
+          rows = 4;
+        for (let k = 0; k <= steps; k++)
+          for (let r = 0; r <= rows; r++) {
+            const part = (k / steps) * 2 - 1,
+              y = upper(part) + ((lower(part) - upper(part)) * r) / rows;
+            points.push(...at(part * wide, y, lift).toArray());
+            if (k && r) {
+              const n = k * (rows + 1) + r;
+              faces.push(n - rows - 2, n - 1, n, n - rows - 2, n, n - rows - 1);
+            }
+          }
+        const shape = new T.BufferGeometry();
+        shape.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+        shape.setIndex(faces);
+        shape.computeVertexNormals();
+        add(shape, color);
+      };
+    return {
+      /* the corners hang down */
+      frown(wide, deep) {
+        const points = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map(k =>
+          at((k / 6) * wide, 0.062 - deep * (k / 6) ** 2, 0.004),
+        );
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(points), 30, 0.0052, 8), '#6B2A2A');
+      },
+      /* an open smile with the upper teeth */
+      smile(wide, deep) {
+        const upper = part => 0.06 + 0.008 * part ** 2,
+          lower = part => 0.068 - deep * (1 - part ** 2);
+        fill(wide, upper, lower, 0.004, '#8A2B3A');
+        fill(wide * 0.84, upper, part => Math.max(lower(part), upper(part) - 0.007), 0.0055, '#FFFFFF');
+      },
+    };
+  };
   /* a figure that is asked for several poses, one after the other: put(options) gives the group to photograph */
   const actor = async (kit, guest) => {
     const { T } = kit,
@@ -636,8 +716,9 @@
     await new Promise(done => setTimeout(done, 60));
     figure.root.updateMatrixWorld(true);
     if (guest.suit) suitFront(T, figure);
+    for (const mouth of ['smile', 'frown']) if (guest[mouth]) mouthOn(T, figure.head)[mouth](...guest[mouth]);
     const size = guest.size || 1,
-      wide = guest.wide || 1;
+      round = guest.round || 1;
     let held = null;
     return {
       figure,
@@ -664,13 +745,24 @@
         figure.over = poseOf([guest.bent && 'bent', ...poses]);
         if (turn) figure.over = { ...figure.over, head: [...(figure.over.head || []), ['y', turn]] };
         figure.applyOver();
+        /* somebody round: the body grows, head and hands keep their size */
+        if (round > 1) {
+          figure.bones.hips.scale.set(round, 1, round);
+          figure.bones.head.scale.set(1 / round, 1, 1 / round);
+        }
         figure.root.updateMatrixWorld(true);
         held = thingsFor(T, figure);
         for (const name of things.filter(Boolean)) THINGS[name](held);
-        figure.root.scale.set(size * wide, size, size * wide);
+        figure.root.scale.setScalar(size);
         return figure.root;
       },
     };
   };
-  window.dinerGuests = { dress, actor, POSES, THINGS };
+  /* how somebody looks when they are glad, tired of waiting, or about to leave */
+  const MOODS = {
+    glad: { brows: 'default', fBrowY: 3, fBrowRot: -4, mouth: 'small', fMouthSize: -4 },
+    tired: { brows: 'worried', fBrowRot: -4, fBrowSize: 2, mouth: 'small', fMouthSize: -4 },
+    angry: { brows: 'angry', fBrowY: -3, fBrowRot: 4, fBrowSize: 4, mouth: 'small', fMouthSize: -4, blush: 1 },
+  };
+  window.dinerGuests = { MOODS, dress, actor, POSES, THINGS };
 })();

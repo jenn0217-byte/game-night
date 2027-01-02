@@ -1,99 +1,17 @@
 /* Diner Rush: one picture of the shift */
-/* what a server carries, each on a hand, more of them on top; new things glide from where they stood into the hand */
-const thingsInHand = new WeakMap();
-const serverThings = server => [
-  ...server.hand.map(dish => ({ name: 'food', food: dish.f, table: dish.i + 1 })),
-  ...(server.hc ? [{ name: 'highchair' }] : []),
-  ...(server.dish ? [{ name: 'dirty' + Math.min(3, server.dish), kind: 'dirty' }] : []),
-  ...(server.drink ? [{ name: server.drink === 2 ? 'shake' : 'cup', kind: 'drink' }] : []),
-  ...(server.order && server.order.length ? [{ name: 'clip' }] : []),
-];
-/* where a thing was before it came into the hand, from the feet of the server */
-const cameFrom = thing =>
-  thing.name === 'food'
-    ? { x: 0, y: 18 }
-    : thing.kind === 'dirty'
-      ? { x: 1, y: -5 }
-      : thing.kind === 'drink'
-        ? { x: 2, y: 18 }
-        : thing.name === 'highchair'
-          ? { x: -8, y: 0 }
-          : null;
-const thingsNow = (server, things, pose) => {
-  const hands = handsOf(pose, things.length),
-    now = performance.now(),
-    before = thingsInHand.get(server) || [],
-    held = things.map((thing, k) => {
-      const [handX, handY] = hands[k % hands.length],
-        goal = { x: handX * UNITS, y: handY * UNITS + Math.floor(k / hands.length) * 3.2 },
-        known = before.find(
-          old => !old.taken && old.table === thing.table && (old.kind || old.name) === (thing.kind || thing.name),
-        );
-      if (!known) return { ...thing, goal, from: cameFrom(thing) || goal, at: now };
-      known.taken = true;
-      const moved = known.goal.x !== goal.x || known.goal.y !== goal.y;
-      return {
-        ...known,
-        ...thing,
-        taken: false,
-        goal,
-        ...(moved ? { from: { x: known.x, y: known.y }, at: now } : {}),
-      };
-    });
-  held.forEach(thing => {
-    const part = Math.min(1, (now - thing.at) / 200),
-      ease = 1 - (1 - part) ** 3;
-    thing.x = thing.from.x + (thing.goal.x - thing.from.x) * ease;
-    thing.y = thing.from.y + (thing.goal.y - thing.from.y) * ease;
-  });
-  thingsInHand.set(server, held);
-  return held;
-};
-const carryThings = (ctx, held, x, y, side) => {
-  /* the far hand first, so the near plate is in front */
-  [...held]
-    .sort((a, b) => b.goal.x - a.goal.x)
-    .forEach(thing => {
-      const thingX = x + side * thing.x,
-        thingY = y - thing.y;
-      if (thing.name === 'food') putFood(ctx, thing.food, thingX, thingY, 1.1);
-      else
-        putThing(
-          ctx,
-          thing.name,
-          thingX,
-          thingY + (thing.name === 'highchair' ? 4 : 0),
-          thing.name === 'highchair' ? 0.8 : 1.15,
-        );
-      if (!thing.table) return;
-      const badgeX = thingX + side * (thing.goal.x < 0 ? -3 : 3),
-        badgeY = thingY - 2;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(badgeX, badgeY, 1.9, 0, 7);
-      ctx.fill();
-      ctx.font = dnF(2.7, 900);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = OL;
-      ctx.fillText(String(thing.table), badgeX, badgeY + 0.1);
-    });
-};
-const drawServer = (ctx, state, server, fk, t) => {
+const drawServer = (ctx, state, layout, server, fk, t) => {
   server.high = state.H;
-  const x = server.x + besideEachOther(state, server, fk),
+  const x = server.x + besideEachOther(state, layout, server, fk),
     y = server.y * state.H,
     things = serverThings(server),
     pose = serverPose(state, server, things.length),
-    held = thingsNow(server, things, pose),
-    side = pose.flip ? -1 : 1;
+    side = pose.flip ? -1 : 1,
+    held = thingsNow(state, layout, server, things, { x, y, side, name: pose.name });
   footShadow(ctx, x, y, 1.15);
   if (pose.act === 'mop') putThing(ctx, 'bucket', x - side * 7, y + 0.5);
   if (pose.back) carryThings(ctx, held, x, y, side);
-  if (!drawServerPose(ctx, server.who, pose.name, x, y, pose.flip)) {
-    const picture = DNP.flo(server.who);
-    if (picture !== 'dn_flo0' || standInsNow()) spr(ctx, picture, x, y, 15, 0, pose.flip);
-  }
+  if (!drawServerPose(ctx, server.who, pose.name, x, y, pose.flip))
+    drawWaitingServer(ctx, server.who, x, y, 1, pose.flip);
   if (pose.act === 'mop') {
     /* the mop sweeps from side to side over the water */
     const sweep = pose.step % 2 ? 1.6 : -0.6;
@@ -107,14 +25,24 @@ const drawServer = (ctx, state, server, fk, t) => {
 };
 /* two servers waiting at the same spot are drawn next to each other; how far, in the room's units */
 const SERVER_ROOM = 12;
-const besideEachOther = (state, server, index) => {
-  const friend = state.fl[1 - index];
-  if (!friend) return 0;
-  const apart = Math.abs(friend.x - server.x),
-    together = !server.walk && !friend.walk && apart < SERVER_ROOM && Math.abs(friend.y - server.y) * state.H < 6,
-    first = server.x < friend.x || (server.x === friend.x && !index),
-    goal = together ? ((SERVER_ROOM - apart) / 2) * (first ? -1 : 1) : 0;
-  server.aside = (server.aside || 0) + (goal - (server.aside || 0)) * 0.18;
+const besideEachOther = (state, layout, server, index) => {
+  const friend = state.fl[1 - index],
+    apart = friend ? Math.abs(friend.x - server.x) : 99,
+    together =
+      friend && !server.walk && !friend.walk && apart < SERVER_ROOM && Math.abs(friend.y - server.y) * state.H < 6;
+  let goal = 0;
+  if (together)
+    goal = ((SERVER_ROOM - apart) / 2) * (server.x < friend.x || (server.x === friend.x && !index) ? -1 : 1);
+  else if (!server.walk && !(server.does && state.t - server.does.t < 0.9) && Math.abs(server.y * state.H - 38) < 7) {
+    /* whoever waits at the counter leaves the signs on it free */
+    const sign = [layout.clip[0], layout.pass[1][0], layout.x1 - 6].find(x => Math.abs(x - server.x) < 10.5);
+    if (sign != null) goal = (server.x < sign ? sign - 11.5 : sign + 11.5) - server.x;
+  }
+  const before = server.aside || 0,
+    far = goal - before;
+  server.aside =
+    together || server.walk ? before + far * 0.18 : before + Math.sign(far) * Math.min(Math.abs(far), 0.55);
+  server.steps = together || server.walk ? 0 : server.aside - before;
   return server.aside;
 };
 /* the table under the finger that holds a group, and how they would sit there */
@@ -214,7 +142,6 @@ D.draw = function (ctx, state, t) {
   drawKitchen(ctx, state, layout, t);
   drawCounter(ctx, state, layout, t);
   dinerFloor(ctx, state, layout, t);
-  dinerGlow(ctx, state, layout, t);
   const items = [];
   items.push([0, () => dinerSigns(ctx, state, layout, t)]);
   standingThings(state, layout, t).forEach(([y, draw]) => items.push([y, () => draw(ctx)]));
@@ -275,13 +202,16 @@ D.draw = function (ctx, state, t) {
     else items.push([999, () => drawHeldGroup(ctx, state, layout, customer, over, t)]);
   });
   walks.leaving.forEach(walk => items.push([walk.y, () => drawLeaving(ctx, walk, state._ts)]));
-  state.fl.forEach((server, fk) => items.push([server.y * state.H, () => drawServer(ctx, state, server, fk, t)]));
+  state.fl.forEach((server, fk) =>
+    items.push([server.y * state.H, () => drawServer(ctx, state, layout, server, fk, t)]),
+  );
   if (state.exH > 12) items.push([100 + state.exH, () => frontCounter(ctx, state, layout)]);
+  items.push([998, () => drawFlights(ctx, state)]);
   items.sort((a, b) => a[0] - b[0]).forEach(it => it[1]());
   /* the line's hearts stand beside the carpet, so they never hide a face of the group behind */
   state.L.slice(0, 6).forEach(customer => {
     const walk = walks.line.get(customer.id);
-    lineHearts(ctx, walk.heartX, walk.y - 9.6, customer.p, customer.p < 2 ? t : 0);
+    lineHearts(ctx, walk.heartX, walk.y - 9.6, customer.p, customer.p < 2 ? t : 0, customer.cols[0]);
   });
   dinerColorStreakFlags(ctx, state, layout);
   dinerTopLayer(ctx, state, layout, t);
@@ -297,7 +227,7 @@ D.draw = function (ctx, state, t) {
     ctx.globalAlpha = 1;
   });
   /* the word on the cart stays readable */
-  const shown = [{ x: layout.tub[0], y: layout.tub[1] - 8.7, w: 12, sign: true }];
+  const shown = [{ x: layout.tub[0], y: layout.tub[1] + 4, w: 12, sign: true }];
   (state.dp || []).forEach(f => {
     const e = (performance.now() - f.t) / 1100;
     if (e > 1) return;
@@ -343,6 +273,7 @@ D.draw = function (ctx, state, t) {
   }
   dinerOverlay(ctx, state, width, t);
   ctx.restore();
+  state._passSeen = state.pass.slice();
   const hud = document.getElementById('archud');
   if (hud) hud.style.display = 'none';
 };

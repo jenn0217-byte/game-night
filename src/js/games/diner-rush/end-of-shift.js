@@ -50,7 +50,7 @@ window.dinerCard = (ctx, state, width, t, hint, waiting) => {
   }
   [settings.goal, settings.g2, settings.expert].forEach((game, k) => {
     for (let j = 0; j < 3; j++)
-      star5(ctx, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUD_THEME.gold : 'rgba(255,255,255,.16)', null, 0);
+      star5(ctx, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUD_THEME.gold : 'rgba(255,255,255,.16)');
     ctx.font = dnF(4, 900);
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'right';
@@ -78,18 +78,15 @@ window.dinerCard = (ctx, state, width, t, hint, waiting) => {
   ctx.save();
   ctx.translate(cx - 3, 91.5);
   ctx.scale(p, p);
-  ctx.fillStyle = '#C99A00';
+  ctx.fillStyle = mainColor('#A82862');
   ctx.beginPath();
   ctx.roundRect(-textWidth / 2, -3.3, textWidth, 8.4, 4.2);
   ctx.fill();
-  ctx.fillStyle = '#FFD400';
-  ctx.strokeStyle = HUD_THEME.ink;
-  ctx.lineWidth = 0.6;
+  ctx.fillStyle = mainColor('#D93A80');
   ctx.beginPath();
   ctx.roundRect(-textWidth / 2, -4.2, textWidth, 8.4, 4.2);
   ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = HUD_THEME.ink;
+  ctx.fillStyle = '#fff';
   ctx.fillText(hint, 0, 0.1);
   ctx.restore();
   hostAt(ctx, 'wave', cx - bw / 2 - 9, 99, 30);
@@ -334,30 +331,68 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     const glad = stars && elapsed > dinerStarAt(state, stars - 1),
       sad = !stars && elapsed > 700,
       joyful = glad ? elapsed - dinerStarAt(state, stars - 1) : 0;
-    const stand = (picture, side, width, own) => {
+    const stand = (side, draw) => {
       const come = easeB((elapsed - 200 - (side > 0 ? 160 : 0)) / 380);
       if (come <= 0) return;
-      const x = side < 0 ? x0 + 19 : x0 + cardWidth - 19,
-        hop =
-          glad && !own ? Math.abs(Math.sin(elapsed / 170 + side)) * Math.max(0, 1 - (elapsed - 2600) / 2600) * 2.4 : 0;
-      ctx.fillStyle = 'rgba(90,50,10,.16)';
-      ctx.beginPath();
-      ctx.ellipse(x, y0 + 65.5, 8 * come, 1.7, 0, 0, 7);
-      ctx.fill();
+      const x = side < 0 ? x0 + 19 : x0 + cardWidth - 19;
+      softShadow(ctx, x, y0 + 65.5, 11 * come, 3, 0.3);
       ctx.save();
-      ctx.translate(x, y0 + 65.5 - hop);
+      ctx.translate(x, y0 + 65.5);
       ctx.scale(come, come);
-      /* a picture of its own shows more room around the same figure, so it lies a little lower */
-      spr(ctx, own || picture, 0, own ? 3.1 : 0, own ? 37.3 : width, 0, side > 0);
+      draw(side);
       ctx.restore();
-      if (glad) heart(ctx, x, y0 + 26 - hop, true, 2.6);
+      if (glad) {
+        /* hearts float up beside the head, one after the other */
+        for (let k = 0; k < 3; k++) {
+          const age = (((joyful / 1500 + k / 3) % 1) + 1) % 1;
+          ctx.save();
+          ctx.globalAlpha *= Math.sin(age * Math.PI);
+          heart(ctx, x + side * (9 + k * 1.6) + Math.sin(age * 5 + k) * 1.2, y0 + 40 - age * 17, true, 1.7 + k * 0.35);
+          ctx.restore();
+        }
+      }
     };
-    const server = F => DNP.flo(F.who);
     /* jumping for the stars and then a smile, or hanging shoulders */
-    const feeling = F => (sad || glad ? DNP.joy(F.who, glad, joyful < 4800 ? joyful : 0) : null);
-    stand(server(state.fl[0]), -1, 25, feeling(state.fl[0]));
-    if (state.fl[1]) stand(server(state.fl[1]), 1, 25, feeling(state.fl[1]));
-    else if (stars) stand('guest:lady:p:stand', 1, 11.5);
+    const server = F => side => {
+      const picture = sad || glad ? DNP.joy(F.who, glad, joyful < 4800 ? joyful : 0) : null;
+      if (picture) return spr(ctx, picture, 0, 3.1, 37.3, 0, side > 0);
+      ctx.scale(1.72, 1.72);
+      if (!drawServerPose(ctx, F.who, 'empty-stand', 0, 0, side > 0))
+        drawWaitingServer(ctx, F.who, 0, 0, 0.97, side > 0);
+    };
+    stand(-1, server(state.fl[0]));
+    if (state.fl[1]) stand(1, server(state.fl[1]));
+    else if (stars)
+      stand(1, () => {
+        const hop = glad ? Math.abs(Math.sin(elapsed / 190)) * Math.max(0, 1 - joyful / 4200) * 2.6 : 0;
+        drawGuest(ctx, HAPPY_GUEST, 0, 'stand', 0, -hop, { size: 1.95, flip: true, breathing: 7 });
+      });
+  };
+  const HAPPY_GUEST = { id: 1, n: 1, ty: 0, cols: ['p'], p: 5 };
+  /* every star that lands throws a handful of coins into the air */
+  const coinBurst = (ctx, x, y, age, seed) => {
+    if (age < 0 || age > 1300 || STILL_PEOPLE.matches) return;
+    const time = age / 1000;
+    for (let k = 0; k < 11; k++) {
+      const spread = Math.sin(seed * 7 + k * 2.4),
+        px = x + spread * (17 + (k % 4) * 6) * time,
+        py = y - (34 + ((k * 5) % 7) * 4) * time + 62 * time * time,
+        turn = 0.3 + 0.7 * Math.abs(Math.cos(time * 9 + k));
+      ctx.globalAlpha = Math.min(1, (1300 - age) / 300);
+      ctx.fillStyle = '#F2A20C';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 0.35, 1.7 * turn, 1.7, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#FFD84A';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 1.7 * turn, 1.7, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#FFF0B0';
+      ctx.beginPath();
+      ctx.ellipse(px - 0.3 * turn, py - 0.35, 0.75 * turn, 0.8, 0, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   };
   const card = (ctx, state, viewWidth, t) => {
     const endRes = state.endRes || {},
@@ -427,12 +462,6 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
     ctx.fillStyle = 'rgba(255,255,255,.14)';
     for (let x = x0; x < x0 + cardWidth; x += 6) ctx.fillRect(x, y0, 3, 10.5);
     ctx.restore();
-    ctx.strokeStyle = HUD_THEME.ink;
-    ctx.lineWidth = 0.5;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0 + 10.5);
-    ctx.lineTo(x0 + cardWidth, y0 + 10.5);
-    ctx.stroke();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = dnF(3.2, 900);
@@ -462,7 +491,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         at = dinerStarAt(state, k),
         on = k < endSt && elapsed >= at,
         se = on ? easeB((elapsed - at) / 320) : 0;
-      star5(ctx, sx, sy, 6.3, '#E6E0D0', HUD_THEME.ink, 0.45);
+      star5(ctx, sx, sy, 6.3, '#E6E0D0');
       if (on) {
         if (!FX['s' + k]) {
           FX['s' + k] = 1;
@@ -472,7 +501,7 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         ctx.save();
         ctx.translate(sx, sy);
         ctx.scale(se * 1.0, se * 1.0);
-        star5(ctx, 0, 0, 6.3, HUD_THEME.gold, HUD_THEME.ink, 0.5);
+        star5(ctx, 0, 0, 6.3, HUD_THEME.gold);
         ctx.restore();
         const pe = (elapsed - at) / 520;
         if (pe < 1) {
@@ -497,9 +526,15 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       FX.tk = now;
       playEffect('tick', { vol: 0.25, pitch: 1.2 + ce2 * 0.5 });
     }
-    ctx.font = dnF(8, 900);
+    /* the number grows with every star and lands with a little bounce */
+    const landed = Math.max(0, 1 - Math.abs(elapsed - 1000) / 220);
+    ctx.save();
+    ctx.translate(cx, y0 + 45.5);
+    ctx.scale(1 + 0.22 * landed, 1 + 0.22 * landed);
+    ctx.font = dnF(8.6, 900);
     ctx.fillStyle = HUD_THEME.ink;
-    ctx.fillText(shown.toLocaleString(), cx, y0 + 45.5);
+    ctx.fillText(shown.toLocaleString(), 0, 0);
+    ctx.restore();
     if (endRes.best && state.score > endRes.best && elapsed > 1100) {
       const s = 'NEW BEST';
       ctx.font = dnF(2.4, 900);
@@ -564,17 +599,14 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         ctx.save();
         ctx.translate(b.x, yy);
         ctx.scale(sq, sq * Math.min(1.05, be));
-        ctx.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
+        ctx.fillStyle = b.big ? mainColor('#A82862') : '#CDC2E0';
         ctx.beginPath();
         ctx.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
         ctx.fill();
-        ctx.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
-        ctx.strokeStyle = HUD_THEME.ink;
-        ctx.lineWidth = 0.6;
+        ctx.fillStyle = b.big ? mainColor('#D93A80') : '#EFE9F7';
         ctx.beginPath();
         ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
         ctx.fill();
-        ctx.stroke();
         ctx.font = dnF(b.big ? 3.8 : 2.9, 900);
         ctx.fillStyle = b.big ? '#fff' : HUD_THEME.ink;
         ctx.fillText(b.s + (b.k === 'next' ? '  ▶' : ''), 0, 0.2);
@@ -582,6 +614,8 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       });
     }
     crew(ctx, state, elapsed, endSt, x0, y0, cardWidth);
+    for (let k = 0; k < endSt; k++)
+      coinBurst(ctx, cx + (k - 1) * 17, y0 + 31, elapsed - dinerStarAt(state, k) - 60, k + 1);
     ctx.restore();
   };
   /* a quick match ends with its score; the app's page with both scores follows by itself */
@@ -647,17 +681,14 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.scale(sq, sq);
-      ctx.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
+      ctx.fillStyle = b.big ? mainColor('#A82862') : '#CDC2E0';
       ctx.beginPath();
       ctx.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
       ctx.fill();
-      ctx.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
-      ctx.strokeStyle = HUD_THEME.ink;
-      ctx.lineWidth = 0.6;
+      ctx.fillStyle = b.big ? mainColor('#D93A80') : '#EFE9F7';
       ctx.beginPath();
       ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2);
       ctx.fill();
-      ctx.stroke();
       ctx.font = dnF(b.big ? 3.8 : 3, 900);
       ctx.fillStyle = b.big ? '#fff' : HUD_THEME.ink;
       ctx.fillText(b.s, 0, 0.2);

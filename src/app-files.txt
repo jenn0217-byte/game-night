@@ -153,11 +153,13 @@ games/diner-rush/about
 games/diner-rush/picture-places
 games/diner-rush/people
 games/diner-rush/pictures
+games/diner-rush/menu-pictures
 games/diner-rush/server-poses
 games/diner-rush/room-drawing
 games/diner-rush/tables-drawing
 games/diner-rush/dining-room
 games/diner-rush/guests-walking
+games/diner-rush/carrying
 games/diner-rush/shift-drawing
 games/diner-rush/levels
 games/diner-rush/shift

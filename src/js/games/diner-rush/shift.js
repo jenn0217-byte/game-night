@@ -342,7 +342,7 @@ const waitStep = (state, layout, server, pi, dt) => {
   server.vs = Math.min(1, (server.vs || 0.6) + dt * 9);
   const speed =
       dt *
-      105 *
+      109 *
       server.vs *
       Math.max(0.55, Math.min(1, distance / 2.2)) *
       (1 + 0.08 * ((server.up || state.up).shoes || 0)) *
@@ -390,7 +390,7 @@ const waitStep = (state, layout, server, pi, dt) => {
   /* every job takes a moment that can be seen */
   const does = act => {
     serverDoes(state, server, act);
-    server.busy = 0.26;
+    server.busy = { lower: 0.4, drop: 0.4, write: 0.36, reach: 0.34 }[act] || 0.26;
     server.busyWith = act;
   };
   if (task.k === 'tab') {

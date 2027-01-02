@@ -19,6 +19,7 @@ const netStart = (state, role) => {
 const snapOf = state =>
   JSON.stringify({
     W: D.lay(state).W,
+    depth: D.lay(state).depth,
     t: +state.t.toFixed(2),
     T: state.T,
     sc: state.score,
@@ -150,7 +151,10 @@ const netIn = (state, packet) => {
   }
   const selId = state.sel >= 0 && state.L[state.sel] ? state.L[state.sel].id : null;
   if (!state.cfg || state.cfg.lv !== z.cfg.lv || state.tab.length !== z.tab.length) state.cfg = z.cfg;
-  const sx = D.lay(state).W / z.W,
+  const { W, depth } = D.lay(state),
+    sx = W / z.W,
+    /* the floor of a tablet is deeper than that of a phone */
+    down = y => deeper(y <= COUNTER_AISLE ? y : COUNTER_AISLE + (y - COUNTER_AISLE) / (z.depth || 1), depth),
     since = (net.ot - (net.heard || 0)) / 1000;
   net.heard = net.ot;
   /* seconds between two messages: a server walks evenly to where the last one saw her */
@@ -178,8 +182,8 @@ const netIn = (state, packet) => {
   state.podCd = z.pc;
   state.drinkCd = z.dc;
   state.tips = z.tips;
-  state.run = (z.run || []).map(r => Object.assign(r, { x: r.x * sx }));
-  state.spill = (z.sp || []).map(r => Object.assign(r, { x: r.x * sx }));
+  state.run = (z.run || []).map(r => Object.assign(r, { x: r.x * sx, y: down(r.y) }));
+  state.spill = (z.sp || []).map(r => Object.assign(r, { x: r.x * sx, y: down(r.y) }));
   state.phase = z.ph;
   net.go = z.go;
   z.fl.forEach((f, k) => {
@@ -187,10 +191,10 @@ const netIn = (state, packet) => {
     if (!F) {
       F = state.fl[k] = makeFriend(k, f.who);
       F.x = f.x * sx;
-      F.y = f.y / state.H;
+      F.y = down(f.y) / state.H;
     }
     F.tx = f.x * sx;
-    F.ty = f.y / state.H;
+    F.ty = down(f.y) / state.H;
     F.vx = (F.tx - F.x) / net.gap;
     F.vy = (F.ty - F.y) / net.gap;
     if (Math.abs(F.tx - F.x) > 40) {

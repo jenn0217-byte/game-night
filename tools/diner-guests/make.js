@@ -36,6 +36,11 @@ const fs = require('fs'),
       ]) {
     const url = await page.evaluate(kind => dinerGuestSheet(kind), kind);
     fs.writeFileSync(path.join(out, 'guests-' + kind + '.png'), Buffer.from(url.split(',')[1], 'base64'));
+    if (['lady', 'teen', 'senior'].includes(kind))
+      fs.writeFileSync(
+        path.join(out, `heads-${kind}.json`),
+        JSON.stringify(await page.evaluate(() => dinerGuestHeads)),
+      );
     console.log(kind);
   }
   await app.close();
