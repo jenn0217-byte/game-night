@@ -157,6 +157,8 @@ test('in a live Kart race your friend drives the ride they bought, as their own 
     },
     ROOM,
   );
+  await page.locator('[data-kart-race=live][data-v=sunny]').waitFor({ state: 'attached' });
+  await page.evaluate(() => document.querySelector('[data-kart-race=live][data-v=sunny]').click());
   const friend = await until(
     () =>
       page.evaluate(() => {
