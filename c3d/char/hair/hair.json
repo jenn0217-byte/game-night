@@ -3,10 +3,200 @@
  "source": "hair_library_v1.blend Dec 11 22:56Z (Jen approved Dec 11, live Dec 12)",
  "styles": [
   {
+   "name": "nLongFront",
+   "file": "nLongFront.glb",
+   "v": 1,
+   "bytes": 318116,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "nLongWaves",
+   "file": "nLongWaves.glb",
+   "v": 1,
+   "bytes": 395284,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "nLongLayers",
+   "file": "nLongLayers.glb",
+   "v": 1,
+   "bytes": 415984,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "nLongCurls",
+   "file": "nLongCurls.glb",
+   "v": 1,
+   "bytes": 466864,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "nExtraLong",
+   "file": "nExtraLong.glb",
+   "v": 1,
+   "bytes": 235088,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "nStraightBangs",
+   "file": "nStraightBangs.glb",
+   "v": 1,
+   "bytes": 272940,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "culturalibrehair01",
+   "file": "culturalibrehair01.glb",
+   "v": 14,
+   "bytes": 232696,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "zepWavyBangsS",
+   "file": "zepWavyBangsS.glb",
+   "v": 15,
+   "bytes": 309964,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "upLongWavyBangs",
+   "file": "upLongWavyBangs.glb",
+   "v": 14,
+   "bytes": 350492,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "pLongStraight",
+   "file": "pLongStraight.glb",
+   "v": 14,
+   "bytes": 229004,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "vHalfBuns",
+   "file": "vHalfBuns.glb",
+   "v": 14,
+   "bytes": 251452,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "pWavyBuns",
+   "file": "pWavyBuns.glb",
+   "v": 14,
+   "bytes": 366104,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "zepBratzCurls",
+   "file": "zepBratzCurls.glb",
+   "v": 14,
+   "bytes": 410668,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
    "name": "creBeatriceCurls",
    "file": "creBeatriceCurls.glb",
-   "v": 13,
-   "bytes": 450188,
+   "v": 14,
+   "bytes": 523920,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "zepBratzCurlsS",
+   "file": "zepBratzCurlsS.glb",
+   "v": 14,
+   "bytes": 378540,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "nimxxShort",
+   "file": "nimxxShort.glb",
+   "v": 14,
+   "bytes": 238984,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "elvsislandprincesshair",
+   "file": "elvsislandprincesshair.glb",
+   "v": 14,
+   "bytes": 239772,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "elvslarahair",
+   "file": "elvslarahair.glb",
+   "v": 14,
+   "bytes": 144428,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "elvsfrenchbraidvariation",
+   "file": "elvsfrenchbraidvariation.glb",
+   "v": 14,
+   "bytes": 169348,
+   "objects": [
+    "locks"
+   ],
+   "made": 1
+  },
+  {
+   "name": "elvsdoublemhbraid",
+   "file": "elvsdoublemhbraid.glb",
+   "v": 14,
+   "bytes": 243872,
    "objects": [
     "locks"
    ],
@@ -113,56 +303,6 @@
    "made": 1
   },
   {
-   "name": "culturalibrehair01",
-   "file": "culturalibrehair01.glb",
-   "v": 13,
-   "bytes": 222168,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "elvsdoublemhbraid",
-   "file": "elvsdoublemhbraid.glb",
-   "v": 13,
-   "bytes": 219604,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "elvsfrenchbraidvariation",
-   "file": "elvsfrenchbraidvariation.glb",
-   "v": 13,
-   "bytes": 158204,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "elvsislandprincesshair",
-   "file": "elvsislandprincesshair.glb",
-   "v": 13,
-   "bytes": 240408,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "elvslarahair",
-   "file": "elvslarahair.glb",
-   "v": 13,
-   "bytes": 132576,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
    "name": "elvsmaxwellhair",
    "file": "elvsmaxwellhair.glb",
    "v": 13,
@@ -183,40 +323,10 @@
    "made": 1
   },
   {
-   "name": "nimxxShort",
-   "file": "nimxxShort.glb",
-   "v": 13,
-   "bytes": 211940,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
    "name": "pBlondeBob",
    "file": "pBlondeBob.glb",
    "v": 13,
    "bytes": 224936,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "pLongStraight",
-   "file": "pLongStraight.glb",
-   "v": 13,
-   "bytes": 218996,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "pWavyBuns",
-   "file": "pWavyBuns.glb",
-   "v": 13,
-   "bytes": 287080,
    "objects": [
     "locks"
    ],
@@ -253,30 +363,10 @@
    "made": 1
   },
   {
-   "name": "upLongWavyBangs",
-   "file": "upLongWavyBangs.glb",
-   "v": 13,
-   "bytes": 268488,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
    "name": "vBobBuns",
    "file": "vBobBuns.glb",
    "v": 13,
    "bytes": 202756,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "vHalfBuns",
-   "file": "vHalfBuns.glb",
-   "v": 13,
-   "bytes": 240396,
    "objects": [
     "locks"
    ],
@@ -297,36 +387,6 @@
    "file": "whiteBun.glb",
    "v": 13,
    "bytes": 124544,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "zepBratzCurls",
-   "file": "zepBratzCurls.glb",
-   "v": 13,
-   "bytes": 461164,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "zepBratzCurlsS",
-   "file": "zepBratzCurlsS.glb",
-   "v": 13,
-   "bytes": 441140,
-   "objects": [
-    "locks"
-   ],
-   "made": 1
-  },
-  {
-   "name": "zepWavyBangsS",
-   "file": "zepWavyBangsS.glb",
-   "v": 14,
-   "bytes": 227696,
    "objects": [
     "locks"
    ],
