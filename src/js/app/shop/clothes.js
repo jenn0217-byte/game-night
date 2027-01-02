@@ -19,7 +19,33 @@ window.Models3d = () =>
   (window.characterModule = import((window.models3dRoot || '/') + 'games/gn3d.js').then(m =>
     m.canWebGL() ? m.init() : null,
   ));
-const wearPictureOptions = (i, big, turn) => {
+/* things taller, wider or smaller than the others in their slot: their own cut. x moves the picture sideways */
+const OWN_CUT = {
+  'h-party': { y0: 0.6, y1: 1.27 },
+  'h-bunny': { y0: 0.6, y1: 1.27 },
+  'h-wizard': { y0: 0.6, y1: 1.36 },
+  'h-deer': { y0: 0.52, y1: 1.3 },
+  'w-uni': { y0: 0.6, y1: 1.23 },
+  'w-bow': { y0: 0.62, y1: 1.16 },
+  'w-bclip': { y0: 0.62, y1: 1.14 },
+  's-elf': { y0: -0.1, y1: 0.2 },
+  's-cowboy': { y0: -0.07, y1: 0.21 },
+  's-rain': { y0: -0.07, y1: 0.21 },
+  'w-dress': { y0: 0.16, y1: 0.68 },
+  'w-fldr': { y0: 0.16, y1: 0.68 },
+  'w-dotd': { y0: 0.16, y1: 0.68 },
+  'w-baggy': { y0: -0.02, y1: 0.42 },
+  'w-flare': { y0: -0.02, y1: 0.42 },
+};
+const ownCut = (i, turn) => {
+  const cut =
+    OWN_CUT[i.id] ||
+    (i.look.s === 'ears' ? { y0: 0.55, y1: 0.8, yaw: 1.1 } : null) ||
+    (i.look.s === 'legs' ? { y0: 0.16, y1: 0.46 } : null);
+  return cut && turn == null ? cut : null;
+};
+const wearPictureOptions = (i, big, turn) => ({ ...slotPicture(i, turn), ...ownCut(i, turn) });
+const slotPicture = (i, turn) => {
   const s = i.look.s,
     yaw = turn != null ? turn : s === 'ears' ? 0.75 : s === 'hair' ? 0.6 : s === 'back' ? 1.35 : 0;
   return s === 'legs'
