@@ -23,7 +23,7 @@
    * never show the old 2D art. Until a 3D picture is ready the spot stays empty; pictures are saved
    * on the phone (localStorage) so the next start (splash, home) shows them at once.
    */
-  const PICTURE_KEY = 'c3d21:',
+  const PICTURE_KEY = 'c3d22:',
     pre = (look, mood, kind) =>
       PICTURE_KEY +
       hash(
