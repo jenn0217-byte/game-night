@@ -3,7 +3,7 @@
  * A new game needs game-pictures/<key>.webp and its key in this list. After changing a picture raise
  * PICTURES_VERSION, so that no phone keeps the old one.
  */
-const PICTURES_VERSION = 1;
+const PICTURES_VERSION = 2;
 const GAMES_WITH_PICTURES = `
   archery battle bb bingo bluff bowl boxing bubble c4 cats chimney clue codenames cornhole cup dance
   derby dg diner dots fish flick gin golf hang headsup hockey hoops hopper ice jigsaw judges kart knock

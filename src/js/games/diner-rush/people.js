@@ -258,7 +258,7 @@ const DNP = (() => {
     }
   }
   /* finished pictures stay on the phone for three days. Another look of the server or the cook needs another number here */
-  const PEOPLE_PICTURES = 9;
+  const PEOPLE_PICTURES = 10;
   const KC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-dnpics')),
     KU = k => {
       const match = tsAt(k),

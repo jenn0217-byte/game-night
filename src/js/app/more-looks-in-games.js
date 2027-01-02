@@ -393,7 +393,7 @@
     };
     if (look === 'neon')
       return (
-        draw('#17122E', 1.42) +
+        draw(shade(col, -0.3), 1.42) +
         `<g style="filter:drop-shadow(0 0 ${px(0.3)} ${col})">${draw(col, 0.66)}</g>` +
         draw('#FFFFFF', 0.24)
       );

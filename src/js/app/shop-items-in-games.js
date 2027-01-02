@@ -298,7 +298,7 @@
       }
       ctx.beginPath();
       draw(ctx);
-      ctx.strokeStyle = style === 'butterfly' ? '#2a1a33' : '#ffffff';
+      ctx.strokeStyle = style === 'butterfly' ? shade(col, -0.3) : '#ffffff';
       ctx.lineWidth = 0.0045;
       ctx.lineJoin = 'round';
       ctx.stroke();

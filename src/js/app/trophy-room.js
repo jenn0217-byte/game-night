@@ -308,7 +308,7 @@
     ready: new Map(), // read or drawn since the app opened
     folder: i =>
       '/shop-pictures/' +
-      C3D.hash(C3D.pictureKey + 'b' + (i.kind === 'wear' ? JSON.stringify({ ...shopNow().myLook(), shop: 0 }) : '')) +
+      C3D.hash(C3D.pictureKey + 'c' + (i.kind === 'wear' ? JSON.stringify({ ...shopNow().myLook(), shop: 0 }) : '')) +
       '/',
     address(i) {
       const color = i.kind === 'wear' ? (shopNow().load().gcol || {})[i.id] : shopNow().gi3Pick(i.id);
