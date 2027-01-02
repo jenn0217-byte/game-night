@@ -66,7 +66,7 @@ function connectFourHud(game, can) {
   } else if (can)
     cap = `<span class="c4-cap go">${Saved.get('gn-c4-hint') ? 'Your turn' : 'Your turn: tap a column'}</span>`;
   else {
-    const sent = ui.g.c4sent && Date.now() - ui.g.c4sent < 900;
+    const sent = !game.bot && ui.g.c4sent && Date.now() - ui.g.c4sent < 900;
     cap = `<span class="c4-cap${sent ? ' sent' : ''}">${sent ? 'Sent' : `${esc(nameOf(game.turn))}’s turn`}</span>`;
   }
   return `<div class="c4-hud">${side(me)}${cap}${side(other(me))}</div>`;

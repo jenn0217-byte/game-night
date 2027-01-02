@@ -612,7 +612,7 @@ G.fish = {
       patch.status = 'done';
       patch.winner = books.p1.length === books.p2.length ? 'tie' : books.p1.length > books.p2.length ? 'p1' : 'p2';
     }
-    if (turn !== me && !patch.status) ui.g.fishSent = Date.now();
+    if (turn !== me && !patch.status && !game.bot) ui.g.fishSent = Date.now();
     await upd(game, patch);
   },
 };

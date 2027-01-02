@@ -1726,7 +1726,7 @@ G.archery = {
           ctx.restore();
         };
         const bannerY = 2 * offsetY + 164;
-        if (state.sent) cap('Sent', bannerY, false);
+        if (state.sent && !game.bot) cap('Sent', bannerY, false);
         else if (game.status === 'done')
           cap(
             game.winner === me ? 'You won!' : game.winner === 'tie' ? 'It’s a tie!' : `${nameOf(game.winner)} won!`,

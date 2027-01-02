@@ -828,7 +828,7 @@ const golfCanvas = {
     }
     /* SENT, then the waiting box (both dim 15%) */
     const pillY = 0.5 * height;
-    if (state.sent != null) {
+    if (state.sent != null && !game.bot) {
       const sent = state.sent;
       ctx.fillStyle = `rgba(0,0,0,${0.15 * Math.min(1, sent / 0.1)})`;
       ctx.fillRect(0, 0, 100, height);

@@ -240,7 +240,7 @@ G.ttt = {
         patch.winner = 'tie';
       } else {
         patch.turn = other(me);
-        ui.g.tttSent = Date.now();
+        if (!game.bot) ui.g.tttSent = Date.now();
       }
       await upd(game, patch);
     }

@@ -91,11 +91,11 @@ const LifeSchool = (() => {
   ];
   /* the pets: what each one costs in the shop, its points at every feast, and its picture */
   const PETS = [
-    ['Owl', 0, 5, 'owl'],
-    ['Cat', 0, 5, 'cat'],
+    ['Owl', 10, 7, 'owl'],
+    ['Cat', 5, 6, 'cat'],
     ['Toad', 0, 5, 'frog'],
-    ['Fox Cub', 0, 5, 'fox'],
-    ['Bat', 0, 5, 'bat'],
+    ['Fox Cub', 15, 8, 'fox'],
+    ['Bat', 20, 9, 'bat'],
     ['Dragon', 30, 10, 'dragon'],
   ];
   /* a creature that follows you from now on, or, if you have one, what it does for your house */

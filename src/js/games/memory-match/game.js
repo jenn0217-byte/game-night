@@ -137,7 +137,7 @@ G.memory = {
     const note = peeking
       ? 'Remember where the pairs are'
       : game.status === 'done'
-        ? `${cnt(me)} pairs to ${cnt(opp)}`
+        ? `${cnt(me)} ${cnt(me) === 1 ? 'pair' : 'pairs'} to ${cnt(opp)}`
         : game.lastPair && game.lastPair.by === me && can
           ? 'A match! Go again'
           : game.miss && game.miss.by === opp && can

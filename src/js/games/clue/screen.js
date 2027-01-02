@@ -123,7 +123,7 @@ G.clue = {
     const blocked = new Set(Object.values(game.tok).filter(v => v[0] === 'x' && v !== spot));
     const reach = myTurn && game.phase === 'move' && !ui.g.acc ? clueReach(spot, game.roll, blocked) : null;
     const latest = (game.log || [])[0];
-    const sent = ui.g.cSent && Date.now() - ui.g.cSent < 900;
+    const sent = !game.bot && ui.g.cSent && Date.now() - ui.g.cSent < 900;
     let pill = '',
       bot = '',
       sheet = '';

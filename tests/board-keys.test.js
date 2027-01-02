@@ -40,6 +40,8 @@ for (const [key, keys] of Object.entries(GAMES)) {
         return JSON.stringify(game) + document.querySelectorAll('#view .up, #view .flip').length;
       });
     const earlier = await state();
+    // Candy Land: who starts is drawn by lot; where there is a color to pick, the first press only shows the ring
+    if (await page.locator('.cdl-pick').isVisible()) await page.keyboard.press('Enter');
     for (const pressed of keys) {
       await page.keyboard.press(pressed);
       await page.waitForTimeout(60);

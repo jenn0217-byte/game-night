@@ -433,7 +433,8 @@ function peopleScore(human, extra) {
           : r.w < r.l
             ? `${esc(human.name)} leads ${r.l} to ${r.w}`
             : `Even, ${r.w} to ${r.l}`;
-  return `<span>${first}</span>${more ? `<span> · ${more}</span>` : ''}`;
+  // the dot between the two goes away when the ties stand on their own line (css: .pp-score)
+  return `<span class="pp-score"><span>${first}</span>${more ? `<span>${more}</span>` : ''}</span>`;
 }
 document.addEventListener('click', event => {
   const target = event.target.closest && event.target.closest('[data-person],[data-same]');
