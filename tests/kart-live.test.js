@@ -17,7 +17,7 @@ const write = (page, at, doc) =>
   page.evaluate(([path, body]) => window.firebase.firestore().doc(path).set(body), [at, doc]);
 
 /* both phones with the same new race on the screen; what one writes is carried to the other */
-async function twoPhones() {
+async function twoPhones(slow = 0) {
   const phones = [];
   for (const me of ['p1', 'p2'])
     phones.push(
@@ -32,8 +32,9 @@ async function twoPhones() {
       }),
     );
   for (const [i, page] of phones.entries())
-    await page.exposeFunction('carry', (at, text) =>
-      phones[1 - i]
+    await page.exposeFunction('carry', async (at, text) => {
+      await new Promise(done => setTimeout(done, slow));
+      return phones[1 - i]
         .evaluate(
           ([path, body]) => {
             (window.carried = window.carried || {})[path] = body;
@@ -41,8 +42,8 @@ async function twoPhones() {
           },
           [at, text],
         )
-        .catch(() => {}),
-    );
+        .catch(() => {});
+    });
   const now = Date.now(),
     game = {
       type: 'kart',
@@ -80,6 +81,13 @@ async function twoPhones() {
   }
   return phones;
 }
+/* the track, who hosts, and if both are off together */
+const race = page =>
+  page.evaluate(() => {
+    const { S } = window.arcadeState() || {},
+      net = S?.G?.kl;
+    return net && [S.trkId, net.role, net.seed, !!net.goAt];
+  });
 const tap = (page, place) => page.evaluate(at => document.querySelector(at).click(), place);
 
 test('race live: pick a track, both race on it, finished stays finished', async () => {
@@ -90,6 +98,7 @@ test('race live: pick a track, both race on it, finished stays finished', async 
   await two.locator('#kart-races').waitFor();
   await tap(one, '[data-kart-race="live"][data-v="reef"]');
   await until(() => one.evaluate(() => window.arcadeState()?.S?.G?.kl), 'the first phone waits');
+  await until(() => two.evaluate(at => window.carried?.[at], LIVE[0]), 'the second phone hears of it');
   await tap(two, '[data-kart-race="live"][data-v="snow"]');
   await until(() => two.evaluate(() => window.arcadeState()?.S?.G?.kl), 'the second phone is in');
   const seen = page =>
@@ -125,5 +134,28 @@ test('race live: pick a track, both race on it, finished stays finished', async 
       };
     }, finished);
   assert.deepEqual(await gone({ place: 1, time: 60 }), { said: false, drove: false }, 'finished, then left');
+  assert.deepEqual([...one.problems, ...two.problems], []);
+});
+
+test('race live: both tap a track before they hear from each other, and still meet in one race', async () => {
+  const [one, two] = await twoPhones(1500);
+  for (const page of [one, two]) {
+    await tap(page, '[data-act="kart-live"]');
+    await page.locator('#kart-races').waitFor();
+  }
+  await Promise.all([
+    tap(one, '[data-kart-race="live"][data-v="reef"]'),
+    tap(two, '[data-kart-race="live"][data-v="snow"]'),
+  ]);
+  await until(async () => (await race(one))?.[3] && (await race(two))?.[3], 'both are off', 25000);
+  const [host, guest] = [await race(one), await race(two)];
+  assert.deepEqual(
+    [host.slice(0, 2), guest.slice(0, 2)],
+    [
+      ['reef', 'host'],
+      ['reef', 'guest'],
+    ],
+  );
+  assert.equal(host[2], guest[2], 'the same race');
   assert.deepEqual([...one.problems, ...two.problems], []);
 });

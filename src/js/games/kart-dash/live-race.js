@@ -48,6 +48,7 @@
       if (window.KartTeams) KartTeams.wantLive = 0;
       render();
     };
+    link.join = packet => start('guest', packet.seed, packet.trk, packet.team);
     /* the other phone waits already: join its race. If not, `nobody` goes on */
     const joinOr = nobody => {
       let done = false,
@@ -122,7 +123,18 @@
   };
   link.inc = (state, G, packet) => {
     const net = G.kl;
-    if (!net || packet.seq <= (net.other.seq || 0)) return;
+    if (!net) return;
+    if (net.role === 'host' && packet.host) {
+      // both tapped at the same moment and each opened a race: one joins the other's
+      const open = net.wait && !packet.go0 && Math.abs(nowMs() - packet.at) < 6000;
+      if (window.LiveLink.givesWay(open, packet)) {
+        attempt(() => net.un.forEach(stop => stop()));
+        G.kl = null;
+        link.join(packet);
+      }
+      return;
+    }
+    if (packet.seq <= (net.other.seq || 0)) return;
     if (packet.seed && packet.seed !== net.seed && net.role === 'guest') return;
     if (packet.bye) {
       net.lastIn = 0;
