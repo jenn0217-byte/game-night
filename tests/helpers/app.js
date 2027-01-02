@@ -7,6 +7,7 @@ const fs = require('fs'),
 const { chromium, webkit } = require('playwright');
 const { serve } = require('./serve');
 
+const { islandStore } = require('./island-store');
 const FAKE_DB = fs.readFileSync(path.join(__dirname, 'fake-firestore.js'), 'utf8');
 // drawn at half size: test machines have no graphics card
 const PHONE = {
@@ -56,6 +57,7 @@ async function start() {
   const server = await serve();
   const browser = await (SAFARI ? startSafari() : startChrome());
   const base = `http://127.0.0.1:${server.address().port}`;
+  const island = islandStore();
 
   async function phone(url, { file, ready, paint, viewport, mouse } = {}) {
     const computer = mouse ? { hasTouch: false, isMobile: false } : {}; // no fingers, a mouse and a keyboard
@@ -76,6 +78,7 @@ async function start() {
         return route.fulfill({ contentType: 'text/javascript', headers: FRESH, body: FAKE_DB });
       if (address.includes('firebase-firestore-compat'))
         return route.fulfill({ contentType: 'text/javascript', headers: FRESH, body: '' });
+      if (/\/islops\?|:runQuery\?/.test(address)) return island.answer(route);
       return route.abort();
     });
     await context.addInitScript(() => {

@@ -1341,3 +1341,16 @@ body:has(#pan.pslim .ipanel) .menu {
   margin-left: 6px;
   vertical-align: -2px;
 }
+
+/* the day's contest on a phone: a small sign at the side, large only while a fishing race runs */
+.ihud:not(.itv) .ipill.ievt.calm {
+  left: 2.2vmin;
+  transform: none;
+  top: 9.6vmin;
+  border-width: 0.35vmin;
+  font-size: 2.9vmin;
+  padding: 0.8vmin 1.8vmin;
+}
+.ihud:not(.itv) .ipill.ievt.calm.low {
+  top: 16.4vmin;
+}

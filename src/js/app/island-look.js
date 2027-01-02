@@ -434,7 +434,14 @@ window.islandCardStyle = `
     }
     .ihud .ipill.itut.mini {
       left: calc(2.4vmin + 66px) !important;
-      top: 44px !important;
+      top: max(44px, 7.8vmin) !important;
+    }
+    .ihud .ipill.ievt.calm {
+      left: calc(2.4vmin + 66px) !important;
+      top: max(44px, 7.8vmin) !important;
+    }
+    .ihud .ipill.ievt.calm.low {
+      top: max(74px, 14.6vmin) !important;
     }
     #bb {
       background: #fff !important;
