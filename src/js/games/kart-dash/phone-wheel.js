@@ -12,7 +12,8 @@
   const DEAD_ZONE = 2; // degrees around straight ahead that do nothing
   const LEAST_REACH = 21; // degrees for the sharpest turn, for a person who turns the phone gently
   const MOST_REACH = 31; // and for one who turns it far
-  const MOST_LEAN = 12; // degrees of a crooked grip that count as straight ahead
+  const EASY_LEAN = 12; // a crooked grip up to here counts as straight ahead at once
+  const MOST_LEAN = 20; // and up to here when it is held for a while; past it less and less, at twice this nothing
   const STILL = 25; // degrees a second: slower than this is holding, faster is steering
   const QUIET = 1500; // ms without a reading before the sensor counts as gone
 
@@ -36,6 +37,12 @@
     turns = [], // and of the last ones
     newGrip = '',
     newGripAt = 0;
+
+  /* how much of a crooked grip is straight ahead. No edge where it suddenly stops: one degree more never pulls */
+  function leanOf(angle) {
+    const size = Math.abs(angle);
+    return size <= MOST_LEAN ? angle : Math.sign(angle) * Math.max(0, 2 * MOST_LEAN - size);
+  }
 
   function gripOf([x, y], least = 0.35) {
     if (Math.hypot(x, y) < least) return ''; // nearly flat: gravity does not say
@@ -109,9 +116,10 @@
     wheel.angle = angleFrom(wheel.grip || gripOfScreen());
     speed += (Math.abs(wheel.angle - before) / dt - speed) * Math.min(1, dt / 0.1);
     readGrip(now);
-    if (now < followUntil) {
-      const lean = Math.abs(wheel.angle) <= MOST_LEAN ? wheel.angle : 0;
-      if (speed < STILL) wheel.straight += (lean - wheel.straight) * Math.min(1, dt / 0.25);
+    // a large lean takes longer: turning early for the first bend is not a crooked grip
+    if (now < followUntil && speed < STILL) {
+      const patient = Math.abs(wheel.angle) <= EASY_LEAN ? 0.25 : 0.9;
+      wheel.straight += (leanOf(wheel.angle) - wheel.straight) * Math.min(1, dt / patient);
     }
   }
 
@@ -142,7 +150,7 @@
 
   /* straight ahead is how the phone is held now; in the middle of a turn it is simply level */
   wheel.center = () => {
-    wheel.straight = speed < STILL && Math.abs(wheel.angle) <= MOST_LEAN ? wheel.angle : 0;
+    wheel.straight = speed < STILL ? leanOf(wheel.angle) : 0;
   };
 
   /*

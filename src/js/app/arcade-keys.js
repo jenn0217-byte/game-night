@@ -215,7 +215,8 @@
     },
   };
 
-  /* Kart Dash: ← → steer (a short tap turns a little), space drifts, ↑ uses the item, with ↓ held it goes backwards, ↓ brakes */
+  /* Kart Dash: ← → steer (a short tap turns a little), space drifts, ↑ or E uses the item, with ↓ held it goes backwards,
+     ↓ brakes. With gas "I hold it" ↑ is the gas and E the item */
   PLAY.kart = (card, state, code) => {
     const race = state.G,
       direction = DIRECTIONS[code];
@@ -236,6 +237,11 @@
           if (state.dr) card.up(state);
         });
       }
+    } else if (direction === 'up' && KartArt.set.gas) {
+      KartArt.gp = 'key';
+      held.set(code, () => {
+        if (KartArt.gp === 'key') KartArt.gp = null;
+      });
     } else if (direction === 'up' || code === 'KeyE') card.use(state, KartArt.brk === 'key' ? -1 : undefined);
     else if (direction === 'down') {
       KartArt.brk = 'key';

@@ -76,13 +76,23 @@ test('rocket start, straight ahead, items and thumb steering', async () => {
     };
     const bananas = [throwBanana(-70), throwBanana(0), throwBanana(70)];
     drive(3);
+    // steering by thumb: the middle comes along past the sharpest turn, and a short touch leaves the item alone
+    kart.down(S, { x: 40, y: 50 });
+    kart.move(S, { x: 80, y: 50 });
+    kart.move(S, { x: 66, y: 50 });
+    const back = Math.round(S.dr.lx - S.dr.x0);
+    kart.up(S);
+    G.me.item = 'banana';
+    kart.down(S, { x: 50, y: 50 });
+    kart.up(S);
+    const item = G.me.item;
     const thumb = x => (S.dr = { x0: 50, lx: 50 + x, y0: 50, ly: 50, t0: performance.now(), mv: 9 });
     thumb(13);
     const alone = drive(0.5);
     press('.kwb.drf', 'pointerdown');
     const withDrift = drive(0.5);
     press('.kwb.drf', 'pointerup');
-    return { starts, taps: [once, levels], bananas, alone, withDrift, letGo: drive(0.1) };
+    return { starts, taps: [once, levels], bananas, alone, withDrift, letGo: drive(0.1), back, item };
   });
   assert.deepEqual(seen, {
     starts: {
@@ -97,6 +107,38 @@ test('rocket start, straight ahead, items and thumb steering', async () => {
     alone: 0,
     withDrift: 1,
     letGo: 0,
+    back: 0,
+    item: 'banana',
   });
+  assert.deepEqual(page.problems, []);
+});
+
+test('tracks, cups and Time Trial start from their own page', async () => {
+  const page = await app.open();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => window.BotGames.start('kart', 'easy'));
+  await page.locator('[data-kart-race="open"]').waitFor();
+  const start = (kind, tile) =>
+    page.evaluate(
+      ([k, t]) => {
+        for (const at of ['="open"]', `="kind"][data-v="${k}"]`, t])
+          document.querySelector(`[data-kart-race${at}`).click();
+      },
+      [kind, tile],
+    );
+  const race = async () => {
+    await until(() => page.evaluate(() => window.arcadeState()?.S?.G), 'the race', 30000);
+    return page.evaluate(() => {
+      const run = window.arcadeState(),
+        seen = [run.counts, run.S.trkId, run.S.gp?.cup || '', run.S.G.tt ? 1 : 0];
+      document.querySelector('[data-act="kart-quit"]').click();
+      return seen;
+    });
+  };
+  await start('cup', '="cup"][data-v="cup5"]');
+  assert.deepEqual(await race(), [false, 'candy', 'cup5', 0]);
+  await page.locator('[data-kart-race="open"]').waitFor();
+  await start('tt', '="race"][data-v="reef"]');
+  assert.deepEqual(await race(), [false, 'reef', '', 1]);
   assert.deepEqual(page.problems, []);
 });

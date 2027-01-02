@@ -122,6 +122,7 @@ app/arcade-keys
 app/board-keys
 app/arcade-fade
 games/kart-dash/setup
+games/kart-dash/races
 games/bubble-shooter/game
 games/crossword/game
 app/word-keys

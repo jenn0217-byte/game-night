@@ -32,8 +32,6 @@
       toast('Racing live needs you both online');
       return;
     }
-    let done = false,
-      un = null;
     const start = (role, seed, trk, team) => {
       X.set({
         gid: game.id,
@@ -43,31 +41,38 @@
         seed: seed || Math.floor(Math.random() * 1e9) + 1,
         kl: {
           role,
-          trk: trk || (window.KartTracks ? KartTracks.saved() : null),
+          trk: trk || null,
           team: role === 'host' ? (window.KartTeams && KartTeams.wantLive ? 1 : 0) : team ? 1 : 0,
         },
       });
       if (window.KartTeams) KartTeams.wantLive = 0;
       render();
     };
-    try {
-      un = store.db.doc(path(game.id, other(me), 0)).onSnapshot(
-        s => {
-          if (done) return;
-          done = true;
-          setTimeout(() => {
-            un && un();
-          }, 0);
-          const d = s.exists ? s.data() : null;
-          if (d && d.kl && d.host && !d.bye && !d.go0 && Math.abs(nowMs() - d.at) < 6000)
-            start('guest', d.seed, d.trk, d.team);
-          else start('host');
-        },
-        () => toast('Could not connect'),
-      );
-    } catch (_) {
-      toast('Could not connect');
-    }
+    /* the other phone waits already: join its race. If not, `nobody` goes on */
+    const joinOr = nobody => {
+      let done = false,
+        un = null;
+      try {
+        un = store.db.doc(path(game.id, other(me), 0)).onSnapshot(
+          s => {
+            if (done) return;
+            done = true;
+            setTimeout(() => {
+              un && un();
+            }, 0);
+            const d = s.exists ? s.data() : null;
+            if (d && d.kl && d.host && !d.bye && !d.go0 && Math.abs(nowMs() - d.at) < 6000)
+              start('guest', d.seed, d.trk, d.team);
+            else nobody();
+          },
+          () => toast('Could not connect'),
+        );
+      } catch (_) {
+        toast('Could not connect');
+      }
+    };
+    // whoever comes first picks the track; the other may have started while the tracks were up
+    joinOr(() => window.KartRaces.pickTrack(track => joinOr(() => start('host', 0, track))));
   };
   /* race start: called from the kart init */
   link.init = (state, G) => {
@@ -127,11 +132,11 @@
     net.other = packet;
     net.lastIn = nowMs();
     if (net.lost) {
-      net.lost = 0;
       const rival = G.cpu[6];
+      if (!net.home) attempt(() => app.pop(G, rival.name + ' is back!', '#7CFF8A', 46));
+      net.lost = net.home = 0;
       rival.rem = 1;
       rival.it = 1e9;
-      attempt(() => app.pop(G, rival.name + ' is back!', '#7CFF8A', 46));
     }
     if (net.wait) {
       if (net.role === 'host' && !net.goAt) {
@@ -261,10 +266,16 @@
     if (!net.lost && t - net.lastIn > 4000) {
       net.lost = 1;
       const rival = race.cpu[6];
+      if (net.other.fin) {
+        // finished and gone: nothing is left to drive, their kart stays past the line
+        net.home = { wraps: rival.wraps, z: rival.z, v: 0 };
+        return;
+      }
       rival.rem = 0;
       rival.it = 6;
       if (!race.fin) attempt(() => app.pop(race, rival.name + ' dropped out, computer drives', '#FFB84A', 40));
     }
+    if (net.home) Object.assign(race.cpu[6], net.home);
     if (net.lost) return;
     const other = net.other,
       age = Math.min(0.45, (t - net.lastIn) / 1000);
@@ -354,7 +365,7 @@
     /* name tag over their kart is drawn by the race board; show a small LIVE chip */
     if (!net.wait && !net.solo) {
       ctx.save();
-      ctx.fillStyle = net.lost ? '#FFB84A' : '#3DD68C';
+      ctx.fillStyle = net.lost && !net.home ? '#FFB84A' : '#3DD68C';
       const g = [viewWidth - 130, viewHeight * 0.22, 116, 40],
         y = g[1] + g[3] + 10;
       ctx.beginPath();
@@ -364,7 +375,7 @@
       ctx.font = `900 16px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(net.lost ? 'COMPUTER' : '● LIVE', g[0] + g[2] / 2, y + 15);
+      ctx.fillText(net.home ? 'FINISHED' : net.lost ? 'COMPUTER' : '● LIVE', g[0] + g[2] / 2, y + 15);
       ctx.restore();
     }
   };

@@ -936,6 +936,7 @@ arcDefine('kart', {
   },
   hud: state => `${Math.max(0, Math.ceil(state.T - state.t))}s`,
   rival: state => KartAgainst.score(state),
+  freeWords: state => KartRaces.result(state),
   down(state, p) {
     const race = state.G;
     if (!race) return;
@@ -961,6 +962,8 @@ arcDefine('kart', {
     const D = state.dr;
     if (!D) return;
     D.mv = Math.max(D.mv, Math.abs(p.x - D.x0));
+    // past the sharpest turn the middle comes along, so the way back steers at once
+    D.x0 = clamp(D.x0, p.x - KM.R, p.x + KM.R);
     D.tx = clamp(D.tx + (p.x - D.lx) / 20, -0.95, 0.95);
     D.lx = p.x;
     D.ly = p.y;
@@ -973,6 +976,7 @@ arcDefine('kart', {
       if (state.G.cd < 0.3 && state.G.h0 != null && state.G.h0 <= 2.1 && state.G.h0 >= 1.05) state.G.rk = 1;
       return;
     }
+    if (window.kartMode && kartMode()) return; // ITEM has its own button: a touch on the race only steers
     const dy = D.ly - D.y0,
       q = performance.now() - D.t0;
     if (Math.abs(dy) > state.H * 0.06 && D.mv < 9 && q < 450) this.use(state, dy < 0 ? 1 : -1);
@@ -1138,7 +1142,8 @@ arcDefine('kart', {
     } else {
       const ot = mine.drift.t,
         inw = stk * mine.drift.dir;
-      mine.drift.t += dt * (inw > 0.45 ? 1.6 : 0.65) * KartArt.w().dr;
+      // the first boost takes 0.4 seconds, with a gentle turn too; the larger ones take a clear turn
+      mine.drift.t += dt * (ot < 0.8 && inw > 0.1 ? 2 : inw > 0.45 ? 1.6 : 0.65) * KartArt.w().dr;
       // turned the other way: this drift ends and the next one goes where you steer. A drift that has just begun
       // gives in to a small turn, later it takes a clear one
       mine.drift.back = inw < (ot < 0.6 ? -0.2 : -0.5) ? mine.drift.back + dt : 0;

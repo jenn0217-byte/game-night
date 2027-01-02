@@ -178,7 +178,7 @@ V.prefetch = function () {
 const startOn = selector => event => {
   if (event.target?.closest?.(selector)) V.prefetch();
 };
-const KART_BUTTONS = '[data-k="kart"],[data-act="kart-play"]';
+const KART_BUTTONS = '[data-k="kart"],[data-act="kart-play"],[data-kart-race]';
 document.addEventListener('pointerdown', startOn(`${KART_BUTTONS},[data-act="kart-mode"]`), {
   capture: true,
   passive: true,

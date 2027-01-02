@@ -104,7 +104,7 @@
       ['time', 'You have 75 seconds'],
     ],
     kart: [
-      ['tilt', 'Tilt your phone or slide your thumb'],
+      ['tilt', 'Turn your phone like a steering wheel'],
       ['hold', 'Hold DRIFT in a turn, let go to boost'],
       ['star', 'Drive through ? boxes, tap ITEM'],
     ],
@@ -141,11 +141,13 @@
       ['star', 'Grab stars, then reach the flag'],
       ['hold', 'Or drag where it should roll'],
     ];
-    S.kart = [
-      ['side', 'Steer with ← and →'],
-      ['hold', 'Hold space in a turn, let go to boost'],
-      ['star', 'Drive through ? boxes, press ↑ to use it'],
-    ];
+    Object.defineProperty(S, 'kart', {
+      get: () => [
+        ['side', KartArt.set.gas ? 'Hold ↑ for gas, steer with ← and →' : 'Steer with ← and →'],
+        ['hold', 'Hold space in a turn, let go to boost'],
+        ['star', `Drive through ? boxes, press ${KartArt.set.gas ? 'E' : '↑'} to use it`],
+      ],
+    });
     // the rows that change with a keyboard, by their place in the list
     const WITH_KEYS = {
       snake: { 0: 'Turn with the arrow keys' },

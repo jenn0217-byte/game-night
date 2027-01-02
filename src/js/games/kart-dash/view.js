@@ -34,7 +34,8 @@ window.KartArt = (() => {
   kartArt.w = () => WT[set.w];
   const racing = state => state && state.G && !(state.G.cd > 0) && !state.G.fin;
   kartArt.brake = state => kartArt.brk != null && racing(state);
-  kartArt.gas = state => !set.gas || kartArt.gp != null;
+  // DRIFT keeps the gas on, so one thumb can go from GAS to DRIFT and back
+  kartArt.gas = state => !set.gas || kartArt.gp != null || !!window.KartSteering?.held;
   kartArt.roul = (race, mine) => {
     race.rph = (race.rph || 0) + (race.ldt || 1 / 60) * (4 + 11 * Math.min(1, mine.roul / 1.1));
     return KartItems.LIST[Math.floor(race.rph) % KartItems.LIST.length];
@@ -43,8 +44,9 @@ window.KartArt = (() => {
   const lay = (state, VH, viewWidth) => {
     const u = {};
     if (racing(state)) {
-      if (!(window.kartMode && kartMode())) u.brk = [viewWidth - 72, VH - 205, 42];
-      if (set.gas) u.ped = [viewWidth - 72, VH - 305, 42];
+      const beside = window.kartMode && kartMode(); // they have real buttons beside the race
+      if (!beside) u.brk = [viewWidth - 72, VH - 205, 42];
+      if (set.gas && !beside) u.ped = [viewWidth - 72, VH - 305, 42];
     }
     return u;
   };

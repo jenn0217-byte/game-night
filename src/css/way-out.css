@@ -162,6 +162,101 @@
 .kart-set button:disabled {
   opacity: 0.6;
 }
+/* Kart Dash's tracks and cups, each with its own picture */
+.kart-kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.kart-kinds button,
+.kart-tracks button {
+  border: 0;
+  padding: 0;
+  font:
+    600 15px/1.2 Fredoka,
+    system-ui,
+    sans-serif;
+  color: #2a2d3a;
+  cursor: pointer;
+}
+.kart-kinds button {
+  min-height: 44px;
+  border-radius: 999px;
+  background: #fff2f7;
+}
+.kart-kinds button.on {
+  background: #c93a80;
+  color: #fff;
+}
+.kart-tracks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 92px;
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.kart-tracks button {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff2f7;
+}
+.kart-tracks button:active {
+  transform: scale(0.97);
+}
+.kart-tracks span {
+  display: flex;
+  flex: none;
+  height: 50px;
+  width: 100%;
+}
+.kart-tracks i {
+  flex: 1;
+  background:
+    center 70% / cover no-repeat,
+    center / cover;
+}
+.kart-tracks b {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 4px;
+  font-size: 15px;
+}
+.kart-tracks small {
+  padding: 0 8px 8px;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 13px;
+}
+#kart-races .gnxc {
+  max-height: 92vh;
+  max-height: 92dvh;
+}
+#kart-races .gnxc > :not(.kart-tracks) {
+  flex: none;
+}
+#kart-races p {
+  margin: 0;
+  opacity: 1;
+}
+.kart-start-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+}
+.kart-start-row .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 6px;
+  font-size: 15px;
+}
 /* the button stays in sight while the steps scroll under it */
 .gnxhow .btn {
   position: sticky;
@@ -201,5 +296,18 @@
   }
   .bottom-sheet .gnxc > :is(b, .btn) {
     grid-column: 1 / -1;
+  }
+  .bottom-sheet .gnxc > :is(.kart-kinds, .kart-tracks, p) {
+    grid-column: 1 / -1;
+  }
+  .kart-kinds {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .kart-tracks {
+    grid-template-columns: repeat(4, 1fr);
+    overflow: visible;
+  }
+  .kart-tracks.cups {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

@@ -32,6 +32,7 @@
       return MODES[0];
     }
   };
+  link.save = id => Saved.set(MODE_KEY, id);
   link.free = () => {
     const A = app && app.ars && app.ars();
     return !(A && (A.counts || A.kl));

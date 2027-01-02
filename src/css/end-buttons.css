@@ -220,23 +220,23 @@ html body .kq-dl-c .ccard b.lg {
 }
 /* Kart Dash's start page has one button more: both players a little smaller, so it stays in sight */
 @media (orientation: portrait) and (max-height: 830px) {
-  html body .ac2:has(> .kart-setup-open) .arcadeFirst {
+  html body .ac2:has(.kart-setup-open) .arcadeFirst {
     --h: calc(21vh - 46px) !important;
   }
 }
 @media (orientation: landscape) and (max-height: 345px) {
-  html body .ac2:has(> .kart-setup-open) .arcplay {
+  html body .ac2:has(.kart-setup-open) .arcplay {
     height: 54px !important;
     min-height: 54px !important;
     padding-block: 6px !important;
   }
-  html body .ac2 > .btn.ghost.kart-setup-open {
+  html body .ac2 .btn.ghost.kart-setup-open {
     min-height: 42px !important;
     height: 42px !important;
     padding-block: 4px !important;
   }
 }
-html body .ac2 > .btn.ghost.kart-setup-open {
+html body .ac2 .btn.ghost.kart-setup-open {
   background: #fff !important;
   color: #2a2d3a !important;
   border-color: transparent !important;

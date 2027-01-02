@@ -282,6 +282,7 @@
     { id: 'cup4', n: 'COMET CUP', cup: ['volcano', 'snow', 'star'] },
   ];
   link.CUPS = CUPS;
+  link.TRACKS = NEW;
   /* tunnel portal + walls per track (the portal hillside was always green grass) */
   const TUN = {
     city: {

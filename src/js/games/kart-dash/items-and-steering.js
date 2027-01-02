@@ -358,6 +358,12 @@ const KT = (function () {
       max-height: none;
       background: linear-gradient(#5fe0a8, #1e9e6a);
     }
+    .kwb.gas {
+      flex: 2 1 0;
+      max-height: none;
+      background: linear-gradient(#ff7ab8, #d93a84);
+      font-size: 24px;
+    }
     .kwb.drf b {
       font:
         800 30px Fredoka,
@@ -441,11 +447,11 @@ const KT = (function () {
       });
       element = document.createElement('div');
       element.id = 'kwL';
-      element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>${fingers ? '↑ ahead<br>↓ back' : '↑ key'}</small></button>`;
+      element.innerHTML = `<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>${fingers ? '↑ ahead<br>↓ back' : KartArt.set.gas ? 'E key' : '↑ key'}</small></button>`;
       element.classList.toggle('keys', !fingers);
       box = document.createElement('div');
       box.id = 'kwR';
-      box.innerHTML = `<button class="kws go" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg>Start the wheel</button><button class="kwb brk">BRAKE${fingers ? '' : ' ↓'}</button><button class="kwb drf"><b>DRIFT</b><small>${fingers ? 'hold' : 'hold space'}</small></button>`;
+      box.innerHTML = `<button class="kws go" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg>Start the wheel</button><button class="kwb brk">BRAKE${fingers ? '' : ' ↓'}</button><button class="kwb drf"><b>DRIFT</b><small>${fingers ? 'hold' : 'hold space'}</small></button>${KartArt.set.gas ? `<button class="kwb gas">GAS${fingers ? '' : ' ↑'}</button>` : ''}`;
       stage.appendChild(element);
       stage.appendChild(box);
       // a click on a button leaves the keyboard with the race: space drifts, it does not press the button again
@@ -470,6 +476,27 @@ const KT = (function () {
       };
       bb.addEventListener('pointerup', bu);
       bb.addEventListener('pointercancel', bu);
+      const gasButton = box.querySelector('.gas');
+      if (gasButton) {
+        KartArt.gp = null;
+        let finger = null;
+        gasButton.addEventListener('pointerdown', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          finger = event.pointerId;
+          attempt(() => gasButton.setPointerCapture(finger));
+          gasButton.classList.add('dn');
+          KartArt.gp = 'kw';
+        });
+        const letGo = event => {
+          if (event.pointerId !== finger) return;
+          finger = null;
+          gasButton.classList.remove('dn');
+          if (KartArt.gp === 'kw') KartArt.gp = null;
+        };
+        gasButton.addEventListener('pointerup', letGo);
+        gasButton.addEventListener('pointercancel', letGo);
+      }
       const itemButton = element.querySelector('.it');
       let iy = 0;
       const db = box.querySelector('.drf');
@@ -639,7 +666,7 @@ const KT = (function () {
     const run = racing();
     if (run) {
       const G = ARS.S.G;
-      if (G.cd > 0 || G.intro > 0) wheel.follow();
+      if (G.cd > 0 || G.intro > 0 || ARS.hold) wheel.follow(); // and while "Keep playing" counts down
       wheel.stayAwake();
     } else wheel.unlock();
     let mode = 0,
@@ -733,7 +760,8 @@ const KT = (function () {
     event => {
       if (!touch() || !event.target.closest) return;
       const starts =
-        event.target.closest('[data-act="kart-play"]') || (racing() && event.target.closest('.arcback button')); // or goes on after a refresh
+        event.target.closest('[data-act="kart-play"], [data-act="kart-practice"], [data-kart-race="live"]') ||
+        (racing() && event.target.closest('.arcback button')); // or goes on after a refresh
       if (starts && wheel.mustAsk() && wheel.permission !== 'pending') T.ask();
       if (racing()) wheel.lockSideways();
     },

@@ -63,7 +63,7 @@ function arcDefine(key, definition) {
         ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p>${esc(definition.how)}</p>` : game.status === 'done' ? resultPanel(game, definition, result, opponent, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, definition.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(definition.title)}</h3>`}<p class="acblurb">${esc(definition.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(definition.how)}</p>`}`}
         <div class="arcsc2"><div class="${game.winner === me ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(me)}</div><div class="${game.winner === opponent ? 'w' : ''}">${window.arcadeFirst && game.status !== 'done' ? arcadeFirst(opponent) : ''}<span>${esc(nameOf(opponent))}</span>${best(opponent)}</div></div>
         ${game.status === 'active' && !result[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : game.status === 'done' ? `<div class="tfoot">${rematchButton(game, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${game.id}">Clear from list</button></div>` : waitingFoot(game)}
-        ${key === 'kart' && game.status === 'active' && !result[me] ? KartSetup.button : ''}${key === 'kart' && window.KartLive ? KartLive.btn(game) : ''}</div></div>`;
+        ${key === 'kart' && game.status === 'active' && !result[me] ? `<div class="kart-start-row">${KartSetup.button}${KartRaces.button}</div>` : ''}${key === 'kart' && window.KartLive ? KartLive.btn(game) : ''}</div></div>`;
     },
     /* the card at the end says both scores */
     resLine: game => {
@@ -489,7 +489,7 @@ async function arcFinish(game) {
     counts = ARS.counts;
   ARS = null;
   if (!counts) {
-    toast(`Practice score: ${shownScore.toLocaleString()}`);
+    toast(ARC[game.type]?.freeWords?.(state) || `Practice score: ${shownScore.toLocaleString()}`);
     render();
     return;
   }
