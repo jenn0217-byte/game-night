@@ -148,7 +148,7 @@ G.battle = {
       track = seaBattleTrack(myFleet, sk, false, `Your fleet · ${left(sk)} afloat`);
     }
     const done = game.status === 'done' && !replay && !fx;
-    const sent = ui.g.sbSent && Date.now() - ui.g.sbSent < 900 && !can;
+    const sent = !game.bot && ui.g.sbSent && Date.now() - ui.g.sbSent < 900 && !can;
     const cap = done
       ? game.winner === me
         ? 'You won!'
@@ -177,7 +177,7 @@ G.battle = {
           : ''
         : can && tab === 'them'
           ? ui.g.aim != null
-            ? `<button class="sb-pill fire" data-act="battle-fire">${seaBattleSetting('coords') ? `Fire at ${seaSquareName(ui.g.aim)}!` : 'Fire!'}</button>`
+            ? `<button class="sb-pill fire go" data-act="battle-fire">${seaBattleSetting('coords') ? `Fire at ${seaSquareName(ui.g.aim)}!` : 'Fire!'}</button>`
             : `<button class="sb-pill pick" data-act="battle-fire" aria-disabled="true">Choose your target.</button>`
           : can
             ? `<button class="sb-pill pick" data-act="battle-tab" data-t="them">Choose your target.</button>`

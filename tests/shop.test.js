@@ -34,7 +34,7 @@ test('every item in the shop has what it needs', async () => {
     };
   for (const i of items.filter(i => /^gm-/.test(i.id))) {
     assert.equal(i.move, i.look.d, i.id);
-    need(`items3d/moves/${i.look.d}.gif`);
+    need(`items3d/moves/${i.look.d}.webp`);
   }
   for (const i of items.filter(i => /^gi-/.test(i.id))) {
     assert.ok(i.inGames, i.id);
@@ -287,4 +287,33 @@ test('a shop picture is drawn once and kept for the next visit', async () => {
   });
   assert.ok(drawn.saved > 0 && drawn.saved >= drawn.first, JSON.stringify(drawn));
   assert.equal(drawn.twice, 0, JSON.stringify(drawn));
+});
+
+test("a game's own page offers the looks you own for it", async () => {
+  const offered = await page.evaluate(async () => {
+    const shop = window.Wallet.S,
+      saved = shop.load(),
+      before = saved.own.slice(),
+      out = {};
+    saved.own = shop.IT.filter(i => i.kind === 'game').map(i => i.id);
+    shop.save(saved);
+    for (const k of ['cornhole', 'tvdarts', 'race', 'hockey', 'golf']) {
+      const button = Object.assign(document.createElement('button'), { type: 'button' });
+      Object.assign(button.dataset, { act: 'new', k });
+      document.getElementById('view').append(button);
+      button.click();
+      button.remove();
+      const page = () => document.querySelector('.bothsh') || document.querySelector('#modal .sheet');
+      for (let tries = 0; tries < 40 && !page()?.querySelector('.gearbox'); tries++)
+        await new Promise(next => setTimeout(next, 50));
+      out[k] = [...(page()?.querySelectorAll('.gear') || [])].map(row => row.dataset.gearg).join(' ');
+      document.querySelector('.bothsh')?.remove();
+      document.querySelector('#modal [data-act=close]')?.click();
+      await new Promise(next => setTimeout(next, 400));
+    }
+    saved.own = before;
+    shop.save(saved);
+    return out;
+  });
+  assert.deepEqual(offered, { cornhole: 'corn', tvdarts: 'dart', race: 'pawn', hockey: 'mallet', golf: 'golf putt' });
 });

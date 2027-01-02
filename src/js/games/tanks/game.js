@@ -1,6 +1,6 @@
 const TK = { G: 68.2, DT: 1 / 60, HP: 3, LO: 30, B: 2.5, CLOCK: 20 };
 /* how much bigger the tanks are drawn than their numbers: as wide as the spot where a shell hits them */
-const TANK_SIZE = 1.5;
+const TANK_SIZE = 1.7;
 const TANK_MAPS = ['tower', 'wall', 'twin', 'mill', 'valley'];
 const TANK_MAP_NAMES = {
   tower: 'The Tower',
@@ -123,9 +123,33 @@ function tankMap(game) {
   map.top = map.by1 + (name === 'mill' ? 13 : 0);
   return (tankCache[key] = map);
 }
+/* stones that touch nothing that stands on the ground any more: the shot that took their wall brings them down too */
+function looseStones(map, gone) {
+  const at = new Map(map.cells.map((cell, k) => [`${cell.x0},${cell.y0}`, k])),
+    held = new Set(),
+    next = [];
+  const hold = k => {
+    if (k === undefined || gone.has(k) || held.has(k)) return;
+    held.add(k);
+    next.push(k);
+  };
+  map.cells.forEach((cell, k) => cell.y0 === map.by0 && hold(k));
+  while (next.length) {
+    const { x0, y0 } = map.cells[next.pop()];
+    hold(at.get(`${x0 - TK.B},${y0}`));
+    hold(at.get(`${x0 + TK.B},${y0}`));
+    hold(at.get(`${x0},${y0 - TK.B}`));
+    hold(at.get(`${x0},${y0 + TK.B}`));
+  }
+  return map.cells.map((_, k) => k).filter(k => !gone.has(k) && !held.has(k));
+}
 function tankBlades(game) {
   const map = tankMap(game);
   if (map.name !== 'mill') return null;
+  // the roof and the sails stand on the top row of stones
+  const top = map.by1 - TK.B,
+    gone = game.br || [];
+  if (map.cells.every((cell, k) => cell.y0 < top || gone.includes(k))) return null;
   const hx = 50,
     hy = map.obs[0].y0 + map.obs[0].rows * TK.B + 0.5,
     a0 = ((((game.n || 0) * 37) % 90) * Math.PI) / 180;
@@ -230,6 +254,7 @@ function tankFire(game, by, ang, pow) {
       if (!brk.has(k) && Math.hypot((cell.x0 + cell.x1) / 2 - imp[0], (cell.y0 + cell.y1) / 2 - imp[1]) < 3.6)
         br.push(k);
     });
+    if (br.length) br.push(...looseStones(map, new Set([...brk, ...br])));
   }
   return { shots: [path], dmg, imps: [imp], wind, br, hitObs };
 }
@@ -315,6 +340,12 @@ const tankNewGame = first => ({
   gh: {},
   tT: Date.now(),
 });
+/* the last shell is still on its way or has just landed: then the buttons under the picture wait, and it keeps its size */
+function lastShotFlies(game) {
+  const state = turnCanvas.S;
+  if (game.status !== 'done' || turnCanvas.id !== game.id || state?.key !== 'tanks') return false;
+  return !!game.shot && game.shot.k !== state.shownK;
+}
 G.tanks = {
   title: 'Tanks',
   blurb: 'Aim, set the power, Fire! Mind the wind, and knock the stone down.',
@@ -344,7 +375,7 @@ G.tanks = {
       note,
       can,
       game.status === 'active' && game.turn === opp,
-      turnCanvasFoot(game, 'tanks'),
+      lastShotFlies(game) ? '' : turnCanvasFoot(game, 'tanks'),
     );
   },
   after(game) {
@@ -487,20 +518,19 @@ function hitPips(ctx, { XL, XR, COL, hpS, opp }) {
     [opp, XR - 19.6],
   ].forEach(([p, x0]) => {
     const n = hpS(p),
-      [cA, cD] = COL[p];
-    ctx.fillStyle = 'rgba(10,12,30,.8)';
-    ctx.strokeStyle = cD;
+      color = COL[p][0];
+    // a white plate, so they read on every sky
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = color;
     ctx.lineWidth = 0.35;
     ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(x0 - 0.5, 3.3, 15.6, 2.6, 1.3) : ctx.rect(x0 - 0.5, 3.3, 15.6, 2.6);
+    ctx.roundRect(x0 - 0.5, 3, 15.6, 3.6, 1.8);
     ctx.fill();
     ctx.stroke();
     for (let k = 0; k < 3; k++) {
-      ctx.fillStyle = k < n ? cA : 'rgba(40,44,70,.9)';
+      ctx.fillStyle = k < n ? color : '#D3D7E3';
       ctx.beginPath();
-      ctx.roundRect
-        ? ctx.roundRect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4, 0.7)
-        : ctx.rect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4);
+      ctx.roundRect(x0 + 0.3 + k * 4.9, 3.7, 4.4, 2.2, 0.9);
       ctx.fill();
     }
   });
@@ -514,11 +544,11 @@ function windBar(self, ctx, state, { g: game, P, PAL }) {
       bw = 30,
       by = 6.8;
     ctx.fillStyle = PAL.ink;
-    ctx.globalAlpha = 0.75;
-    ctx.font = golfFont(3, 700);
+    ctx.globalAlpha = 0.9;
+    ctx.font = golfFont(3.2, 800);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Wind', 50, 2.7);
+    ctx.fillText(w ? 'Wind ' + Math.abs(w) : 'No wind', 50, 2.7);
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#1B2552';
     ctx.strokeStyle = '#8ABBDC';
@@ -587,38 +617,40 @@ function angleSign(ctx, angle, x, y, toTheLeft) {
 function aimControls(self, ctx, state, t, { g: game, H, P, mx, Y, TV, M, FIRE, myTurn, opp, U: controls, left }) {
   /* your controls: glowing aim line with the angle, power slider with − and +, Fire! */
   if (myTurn) {
-    const wx = M.X[me],
-      x = mx(wx),
-      y = Y(M.ground(wx)) - 2.3,
-      sa = (self.scrAng(state.ang) * Math.PI) / 180,
-      L = 27,
-      ux = Math.cos(sa),
-      uy = -Math.sin(sa),
-      nx = -uy,
-      ny = ux,
-      bx = x + ux * 4,
-      by = y + uy * 4,
-      ex = x + ux * L,
-      ey = y + uy * L;
-    const gradient = ctx.createLinearGradient(bx, by, ex, ey);
-    gradient.addColorStop(0, 'rgba(255,255,255,0)');
-    gradient.addColorStop(0.6, 'rgba(255,255,255,.55)');
-    gradient.addColorStop(1, 'rgba(255,255,255,1)');
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(ex + nx * 0.75, ey + ny * 0.75);
-    ctx.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
-    ctx.lineTo(bx, by);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.25)';
-    ctx.beginPath();
-    ctx.arc(ex, ey, 1.6, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = golfFont(3.6, 800);
-    angleSign(ctx, state.ang, ex, ey, ux < 0);
+    self.near(ctx, state, () => {
+      const wx = M.X[me],
+        x = mx(wx),
+        y = Y(M.ground(wx)) - 2.3,
+        sa = (self.scrAng(state.ang) * Math.PI) / 180,
+        L = 27,
+        ux = Math.cos(sa),
+        uy = -Math.sin(sa),
+        nx = -uy,
+        ny = ux,
+        bx = x + ux * 4,
+        by = y + uy * 4,
+        ex = x + ux * L,
+        ey = y + uy * L;
+      const gradient = ctx.createLinearGradient(bx, by, ex, ey);
+      gradient.addColorStop(0, 'rgba(255,255,255,0)');
+      gradient.addColorStop(0.6, 'rgba(255,255,255,.55)');
+      gradient.addColorStop(1, 'rgba(255,255,255,1)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(ex + nx * 0.75, ey + ny * 0.75);
+      ctx.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+      ctx.lineTo(bx, by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 1.6, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = golfFont(3.6, 800);
+      angleSign(ctx, state.ang, ex, ey, ux < 0);
+    });
     const kx = controls.sl.x0 + ((controls.sl.x1 - controls.sl.x0) * state.pow) / 100;
     ctx.fillStyle = '#fff';
     ctx.font = golfFont(3.6, 800);
@@ -823,12 +855,14 @@ function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, P
         ctx.arc(hX - r * 0.3, hY - r * 0.35, r * 0.28, 0, 7);
         ctx.fill();
       }
-      if (toY(y) < 0) {
+      // above the picture: an arrow at its upper edge
+      const edge = state.H - state.H / self.zoom(state);
+      if (toY(y) < edge) {
         ctx.fillStyle = '#fff';
         ctx.beginPath();
-        ctx.moveTo(mx(x), 1.5);
-        ctx.lineTo(mx(x) - 1.2, 3.8);
-        ctx.lineTo(mx(x) + 1.2, 3.8);
+        ctx.moveTo(mx(x), edge + 1.5);
+        ctx.lineTo(mx(x) - 1.2, edge + 3.8);
+        ctx.lineTo(mx(x) + 1.2, edge + 3.8);
         ctx.fill();
       }
     } else {
@@ -865,7 +899,7 @@ function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, P
           });
           playTankSound('boom');
           if (play.hitObs) playTankSound('stone');
-          hitFeel('medium');
+          navigator.vibrate(24); // the picture itself shakes, not the page around it
           if (!TV && play.dmg && play.dmg[me] && play.by !== me) {
             navigator.vibrate([40, 30, 70]);
           }
@@ -875,7 +909,19 @@ function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, P
             if (!pb.has(k)) {
               const cell = map.cells[k];
               if (!cell) continue;
-              for (let j = 0; j < 2; j++) {
+              const blown = Math.hypot((cell.x0 + cell.x1) / 2 - impact[0], (cell.y0 + cell.y1) / 2 - impact[1]) < 3.6;
+              if (!blown)
+                // lost its wall: it drops as a whole stone
+                state.bits.push({
+                  x: mx((cell.x0 + cell.x1) / 2),
+                  y: toY((cell.y0 + cell.y1) / 2),
+                  vx: (Math.random() - 0.5) * 3,
+                  vy: 0,
+                  c: map.name === 'mill' ? (N ? '#5D5866' : '#D5C8A8') : k % 2 ? PAL.st : PAL.sd,
+                  r: TK.B - 0.16,
+                  floor: toY(map.ground((cell.x0 + cell.x1) / 2)) - TK.B / 2,
+                });
+              for (let j = 0; blown && j < 2; j++) {
                 const a = -Math.PI * Math.random(),
                   v = 6 + Math.random() * 10;
                 state.bits.push({
@@ -888,6 +934,20 @@ function shellAndBoom(self, ctx, state, { g: game, P: play, mx, Y: toY, TV, N, P
                 });
               }
             }
+          if (tankBlades(play.pre) && !tankBlades(game)) {
+            // the mill's roof and sails come down with it
+            const { hx, hy } = tankBlades(play.pre);
+            for (let k = 0; k < 14; k++)
+              state.bits.push({
+                x: mx(hx),
+                y: toY(hy) - 1,
+                vx: (k / 13 - 0.5) * 26,
+                vy: -4 - Math.random() * 8,
+                c: k % 2 ? (N ? '#3A2E36' : '#8C3B2E') : N ? '#C8CDE1' : '#FFF8E8',
+                r: 2.2,
+                floor: toY(map.ground(50)) - 1,
+              });
+          }
           if (game.status === 'done')
             for (const seat of ['p1', 'p2'])
               if (play.dmg[seat] && !tankHealth(game, seat)) {
@@ -932,12 +992,18 @@ function flyingBits(ctx, state) {
       bit.vy += 40 * dt;
       bit.x += bit.vx * dt;
       bit.y += bit.vy * dt;
+      if (bit.floor && bit.y > bit.floor) {
+        // whole stones come to rest on the ground
+        bit.y = bit.floor;
+        bit.vy *= -0.25;
+        bit.vx *= 0.7;
+      }
       const a = 1 - (now - state.boomT) / 1400;
       if (a > 0) {
         alive++;
         ctx.globalAlpha = a;
         ctx.fillStyle = bit.c;
-        if (bit.r > 2) {
+        if (bit.r > 2 && !bit.floor) {
           ctx.globalAlpha = a * 0.7;
           ctx.beginPath();
           ctx.arc(bit.x, bit.y, bit.r * (1.6 - a * 0.6), 0, 7);
@@ -978,7 +1044,7 @@ function gameOver(ctx, state, { g: game, H, P, Y, TV, XL, XR, M }) {
 }
 turnCanvasGames.tanks = {
   init(state, game) {
-    state.seenK = game.shot ? game.shot.k : 0;
+    state.seenK = state.shownK = game.shot ? game.shot.k : 0;
     let L = Saved.json('gn-tk-aim', null);
     const sa = L ? L.a : 55;
     state.ang = me === 'p2' ? 180 - sa : sa;
@@ -1015,6 +1081,21 @@ turnCanvasGames.tanks = {
       pre,
       again: 1,
     };
+  },
+  /* a tablet held sideways sees more land to the left and right, instead of a small picture between dark bands */
+  unitsWide: (width, height) => Math.max(100, Math.min(230, (118 * width) / height)),
+  /* on a tall phone the field comes a little nearer */
+  zoom(state) {
+    return state.tv || state.ext ? 1 : 1 + Math.max(0, Math.min(0.12, (state.H - 136) * 0.01));
+  },
+  near(ctx, state, paint) {
+    const zoom = this.zoom(state);
+    ctx.save();
+    ctx.translate(50, state.H);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-50, -state.H);
+    paint();
+    ctx.restore();
   },
   /* on a tall phone the land stands higher, so the fight is not all at the bottom under an empty sky */
   landLift(state) {
@@ -1090,8 +1171,9 @@ turnCanvasGames.tanks = {
         gy = M.ground(wx) + 2.6,
         sx = this.sx(wx),
         sy = state.H - this.landLift(state) - gy;
-      let dx = p.x - sx,
-        dy = sy - p.y;
+      const zoom = this.zoom(state);
+      let dx = 50 + (p.x - 50) / zoom - sx,
+        dy = sy - (state.H - (state.H - p.y) / zoom);
       if (dy > 0) drag.above = true;
       else if (!drag.above) return; // a finger that starts under the tank aims once it is above it
       if (dy < 0) dy = 0;
@@ -1144,6 +1226,18 @@ turnCanvasGames.tanks = {
       }
     }
     const game = state.g;
+    // a shot has been seen to its end: after the last one the buttons come
+    if (
+      game?.shot &&
+      state.shownK !== game.shot.k &&
+      state.seenK === game.shot.k &&
+      !state.play &&
+      !state.firing &&
+      (game.status === 'active' || !state.boomT || performance.now() - state.boomT > 2950)
+    ) {
+      state.shownK = game.shot.k;
+      if (game.status === 'done') setTimeout(render);
+    }
     if (game && !state.tv && game.status === 'active' && game.turn === me && !state.play && !state.firing) {
       const L = this.clockLeft(state, game);
       if (L != null && L <= 0 && state.autoK !== game.n) {
@@ -1212,7 +1306,7 @@ turnCanvasGames.tanks = {
   },
   draw(ctx, state, t) {
     ctx.save();
-    if (state.boomT) {
+    if (state.boomT && !LESS_MOTION) {
       const e = (performance.now() - state.boomT) / 1000;
       if (e < 0.35) {
         const a = (1 - e / 0.35) * 0.9;
@@ -1345,6 +1439,11 @@ turnCanvasGames.tanks = {
       ctx.lineTo(bird.x + 1.6, bird.y - f);
       ctx.stroke();
     });
+    const nearer = ctx.getTransform(),
+      zoom = this.zoom(state);
+    // from here to the tanks everything is drawn a little nearer on a tall phone
+    ctx.translate(50 - 50 * zoom, height - height * zoom);
+    ctx.scale(zoom, zoom);
     still('land', '', c => {
       TankPicture.drawHills(c, { H: height, Y: toY, XL: leftNow, XR: right, N: night, SS: sunset, M: V });
       TankPicture.drawGround(c, { H: height, Y: toY, XL: leftNow, XR: right, PAL, M: V });
@@ -1476,6 +1575,7 @@ turnCanvasGames.tanks = {
       }
       ctx.restore();
     }
+    ctx.setTransform(nearer);
     /* HUD: hit pips (you on the left), wind bar in the middle, replay */
     const hpS = p =>
         landed ? tankHealth(game, p) : Math.min(3, tankHealth(game, p) + (play && play.dmg ? play.dmg[p] : 0)),
@@ -1511,9 +1611,20 @@ turnCanvasGames.tanks = {
       U,
       left,
     });
-    shellAndBoom(this, ctx, state, { g: game, P: play, mx, Y: toY, TV: onTv, N: night, PAL, M: map, COL });
-    flyingBits(ctx, state);
-    gameOver(ctx, state, { g: game, H: height, P: play, Y: toY, TV: onTv, XL: leftNow, XR: right, M: map });
+    this.near(ctx, state, () => {
+      shellAndBoom(this, ctx, state, { g: game, P: play, mx, Y: toY, TV: onTv, N: night, PAL, M: map, COL });
+      flyingBits(ctx, state);
+    });
+    gameOver(ctx, state, {
+      g: game,
+      H: height,
+      P: play,
+      Y: y => height - (height - toY(y)) * zoom,
+      TV: onTv,
+      XL: leftNow,
+      XR: right,
+      M: map,
+    });
   },
 };
 

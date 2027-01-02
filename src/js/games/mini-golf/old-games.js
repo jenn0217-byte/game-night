@@ -1828,7 +1828,7 @@ const GOLF1 = {
       {
         const act = game.status === 'active',
           can = act && game.turn === me && !game.holed[me],
-          sent = state.sentAt && now >= state.sentAt && now < state.sentAt + GOLF_SENT * 1000;
+          sent = !game.bot && state.sentAt && now >= state.sentAt && now < state.sentAt + GOLF_SENT * 1000;
         let txt = '',
           gold = false;
         if (state.sim && state.simBy && state.simBy !== me) txt = `${nameOf(state.simBy)}’s putt`;

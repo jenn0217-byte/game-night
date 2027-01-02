@@ -1146,7 +1146,20 @@
   }
 
   // Rhythm Rock: what other files may ask for
-  window.RhythmEngine = { SONGS, build, bufs, mixer, play, evPlay, render, MINGAP };
+  // Christmas songs come first from the middle of November to New Year's Day and last in the rest of the year (only the list changes, never a song's number)
+  const CAROLS = ['jingle', 'deck', 'carol', 'joy', 'silent', 'wish'];
+  const songOrder = () => {
+    const now = new Date(),
+      season =
+        now.getMonth() === 11 ||
+        (now.getMonth() === 10 && now.getDate() >= 15) ||
+        (now.getMonth() === 0 && now.getDate() === 1),
+      all = SONGS.map((so, i) => i);
+    return season
+      ? all
+      : [...all.filter(i => !CAROLS.includes(SONGS[i].id)), ...all.filter(i => CAROLS.includes(SONGS[i].id))];
+  };
+  window.RhythmEngine = { SONGS, songOrder, build, bufs, mixer, play, evPlay, render, MINGAP };
 })();
 // Rhythm Rock: notes as a short text
 window.rkPack = notes => notes.map(note => note.t.toFixed(2) + ',' + note.l).join(';');

@@ -290,7 +290,7 @@ G.dots = {
         }
       } else {
         patch.turn = other(me);
-        ui.g.dtSent = Date.now();
+        if (!game.bot) ui.g.dtSent = Date.now();
       }
       await upd(game, patch);
     }

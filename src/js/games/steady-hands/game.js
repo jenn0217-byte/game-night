@@ -297,6 +297,22 @@ function surgeryCam(state, game, dt, time) {
   camera.y = Math.max(height - height * camera.s, Math.min(0, by + (cy - by) * e - by * camera.s));
 }
 /* the one open slot (dark channel with a light rim), it slides open when the card is drawn */
+/* the green dot where a piece comes out: a white ring around it, so it is seen on every color */
+function surgeryGoal(ctx, [x, y], time) {
+  const pulse = (Math.sin(time / 300) + 1) / 2;
+  ctx.fillStyle = `rgba(52,199,89,${0.18 + 0.2 * pulse})`;
+  ctx.beginPath();
+  ctx.arc(x, y, 3.4 + pulse * 1.2, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(x, y, 2.9, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#1FA84A';
+  ctx.beginPath();
+  ctx.arc(x, y, 2.1, 0, 7);
+  ctx.fill();
+}
 function surgerySlot(ctx, A, tol, q) {
   const pieceCount = A.p,
     go = (w, col) => {
@@ -1292,13 +1308,11 @@ function surgeryFrame(state, game) {
       ctx.beginPath();
       ctx.arc(A.p[0][0], A.p[0][1], A.s * 12 + 1 + pr * 1.2, 0, 7);
       ctx.stroke();
-      const e = A.p[A.p.length - 1];
-      ctx.fillStyle = `rgba(52,199,89,${0.55 + 0.4 * pr})`;
-      ctx.beginPath();
-      ctx.arc(e[0], e[1], 1.3, 0, 7);
-      ctx.fill();
     }
   });
+  /* the place to drag it to stands over all other pieces */
+  if (act != null && mine && !replay && !state.fly && !state.done && game.status === 'active' && left.includes(act))
+    surgeryGoal(ctx, AIL[act].p[AIL[act].p.length - 1], time);
   /* the active piece in the tweezers */
   let tip = null;
   if (replay) {
@@ -1481,13 +1495,7 @@ function surgeryFrame(state, game) {
     );
     const ailment = AIL[act];
     surgerySlot(ctx, ailment, T9, 1);
-    {
-      const e9 = ailment.p[ailment.p.length - 1];
-      ctx.fillStyle = '#34C759';
-      ctx.beginPath();
-      ctx.arc(e9[0], e9[1], 1.3, 0, 7);
-      ctx.fill();
-    }
+    surgeryGoal(ctx, ailment.p[ailment.p.length - 1], time);
     ctx.save();
     ctx.translate(state.piece[0] + 0.8, state.piece[1] + 1.6);
     ctx.globalAlpha = 0.25;
@@ -1614,7 +1622,7 @@ function surgeryFrame(state, game) {
     }
   }
   /* sent: one small chip for 0.8s after my move */
-  if (state.sentT && time - state.sentT < 800) {
+  if (state.sentT && !game.bot && time - state.sentT < 800) {
     ctx.font = '900 12px Nunito,system-ui,sans-serif';
     const w2 = 70,
       x2 = (width - w2) / 2;

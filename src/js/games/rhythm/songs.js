@@ -577,7 +577,13 @@
       const so = rhythmEngine.SONGS[has ? game.song : (game.seed >>> 0) % rhythmEngine.SONGS.length];
       return `<p class="achow rksong">Song: <b>${esc(so.title)}</b></p>`;
     }
-    return `<div class="field rksong"><span class="lbl">Pick a song</span><div class="opts">${rhythmEngine.SONGS.map((so, i) => `<button class="opt" data-act="rk-song" data-i="${i}" aria-pressed="false">${esc(so.title)}</button>`).join('')}</div></div>`;
+    return `<div class="field rksong"><span class="lbl">Pick a song</span><div class="opts">${rhythmEngine
+      .songOrder()
+      .map(
+        i =>
+          `<button class="opt" data-act="rk-song" data-i="${i}" aria-pressed="false">${esc(rhythmEngine.SONGS[i].title)}</button>`,
+      )
+      .join('')}</div></div>`;
   };
   for (const key of ['rock', 'dance']) {
     const T = G[key];

@@ -134,9 +134,9 @@ window.TV3D_CFG = {
   tvlife: { wide: 1, crop: 1, pad: 0.45, minw: 900 },
   tvcandy: {},
   tvsorry: { wide: 1, focus: [0, 0, 1140, 1080], boardOnly: 1 },
-  tvc4: { wide: 1, once: { tv: '.c4', map: [['.c4c > *', '.c4']] }, words: [[' on your phone', '']] },
-  tvttt: { wide: 1, slim: ['play', 'won'], words: [[' on your phone', '']] },
-  tvuttt: { wide: 1, slim: ['play', 'won'], words: [[' on your phone', '']] },
+  tvc4: { wide: 1, once: { tv: '.c4', map: [['.c4c > *', '.c4']] }, words: [[',? on your phone', '']] },
+  tvttt: { wide: 1, slim: ['play', 'won'], words: [[',? on your phone', '']] },
+  tvuttt: { wide: 1, slim: ['play', 'won'], words: [[',? on your phone', '']] },
   tvrps: {
     wide: 1,
     words: [
@@ -149,7 +149,7 @@ window.TV3D_CFG = {
     once: { tv: '.mc', map: [['.mcp > *', '.mc > i:not(.store):nth-child(-n+11)']] },
     words: [
       ['Watch the seeds on the TV', 'Watch the seeds drop'],
-      [' on your phone', ''],
+      [',? on your phone', ''],
     ],
   },
   tvws: { wide: 1 },
@@ -176,6 +176,7 @@ window.TV3D_CFG = {
     n: 4,
     pad: 0.5,
     words: [
+      ['Watch the TV while the others finish', 'The others are still drawing'],
       ['[Ww]atch the TV', 'Watch above'],
       ['Look at the drawing on the TV', 'Look at the drawing above'],
     ],
@@ -258,9 +259,14 @@ Object.assign(window.TV3D_CFG, {
     wide: 1,
     fbox: { sel: '.bgboard,.bgppl .bgpc', ph: ['ready', 'call'], m: 14, max: 0.25 },
   },
-  tvfish: { wide: 1, boardOnly: [0, 0, 1360, 1080], fbox: { sel: '.gqmsg,.gqpond,.gqside' }, words: [[' on your phone', '']] },
-  tvdom: { wide: 1, tall: 1, fbox: { sel: '.dmrow', m: 34, b: 120 }, words: [[' on your phone', '']] },
-  tvhang: { wide: 1, fbox: { sel: '.hgsky,.hgcat,.hgword,.hgmsg,.hgused,.hgside' }, words: [[' on your phone', '']] },
+  tvfish: {
+    wide: 1,
+    boardOnly: [0, 0, 1360, 1080],
+    fbox: { sel: '.gqmsg,.gqpond,.gqside' },
+    words: [[',? on your phone', '']],
+  },
+  tvdom: { wide: 1, tall: 1, fbox: { sel: '.dmrow', m: 34, b: 120 }, words: [[',? on your phone', '']] },
+  tvhang: { wide: 1, fbox: { sel: '.hgsky,.hgcat,.hgword,.hgmsg,.hgused,.hgside' }, words: [[',? on your phone', '']] },
   tvsea: {
     words: [
       [
@@ -270,7 +276,7 @@ Object.assign(window.TV3D_CFG, {
       ['About 10 minutes with 5 players\\.', 'A quick game.'],
       ['About 15 minutes with 5 players\\.', 'The classic size.'],
       ['A long game: 25 minutes or more with 5 players\\.', 'A long game.'],
-      [' on your phone', ''],
+      [',? on your phone', ''],
     ],
     wide: 1,
     fbox: { sel: '.seban,.secard', sels: { place: ['.seban', 150] } },
@@ -305,7 +311,7 @@ Object.assign(window.TV3D_CFG, {
   sled: ['sled', 'snowman', 'ornament', 'chimney', 'xmas', 'swingkit', 'gn3dgames'],
 });
 Object.assign(window.TV3D_TVA, { sled: ['end', 'score'] });
-Object.assign(window.TV3D_CFG, { sled: { focus: [0, 0, 960, 1080], pad: 0.36, snug: 1 } });
+Object.assign(window.TV3D_CFG, { sled: { focus: [0, 0, 960, 1080], pad: 0.36, snug: 1, keysBeside: 1 } });
 if (/g=sled/.test(window.TV3DQ || location.search)) {
   const s = document.createElement('style');
   s.textContent =
@@ -346,7 +352,7 @@ Object.assign(window.TV3D_CFG, {
     ['Everyone pick a number on your phone', 'Pick a number'],
     [': college or career\\? Pick on your phone', ': college or career?'],
     ['Pick on your phone', 'Pick below'],
-    [' on your phone', ''],
+    [',? on your phone', ''],
   ];
   ['tvclue', 'tvlife'].forEach(k => {
     C[k] = Object.assign({}, C[k], { words: ((C[k] && C[k].words) || []).concat(w) });
@@ -423,3 +429,16 @@ Object.assign(window.TV3D_CFG, {
 /* sports whose 3D picture fills any shape: on a phone held sideways they use the whole height */
 for (const k of ['tvbowl', 'tvcorn', 'tvskee', 'tvarch', 'tvderby', 'tvbox', 'tvdarts', 'tvsnow'])
   window.TV3D_CFG[k] = Object.assign({}, window.TV3D_CFG[k], { tall: 1 });
+/* held sideways, the picture is as high as the phone: these draw themselves for any shape (tall) or leave the pad less room (side) */
+for (const [key, more] of Object.entries({
+  chimney: { side: 0.24, tall: 1 },
+  snowman: { side: 0.24, tall: 1 },
+  ornament: { side: 0.27, sideMin: 205, tall: 1 },
+  tanks: { side: 0.32, tall: 1 },
+  tvrps: { side: 0.3, tall: 1 },
+  tvhang: { boardOnly: [30, 0, 1480, 1080] },
+  tvclue: { tall: 1 },
+  tvlife: { side: 0.34, tall: 1 },
+  sled: { tall: 1 },
+}))
+  window.TV3D_CFG[key] = Object.assign({}, window.TV3D_CFG[key], more);

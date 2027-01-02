@@ -1259,7 +1259,7 @@ G.cup = {
         ctx.restore();
       } else if (false && idle && state.ballT >= 0.54 && cupHintOn())
         cap('Swipe up to throw', cupProject(0, CP.br, CP.Z0)[1] - 11, 'rgba(0,0,0,.5)', '#fff');
-      else if (state.sent != null) {
+      else if (state.sent != null && !game.bot) {
         const sent = state.sent;
         ctx.fillStyle = `rgba(0,0,0,${0.15 * Math.min(1, sent / 0.1)})`;
         ctx.fillRect(0, 0, 100, height);

@@ -211,7 +211,7 @@
       z-index: 3;
     }
     /* the sign is as wide as its words, in the middle under the face */
-    & .c4-cap {
+    & :is(.c4-cap, .gp-pill) {
       --room: calc(var(--side) - var(--edge-l) - 8px);
       left: calc(var(--edge-l) + var(--room) / 2) !important;
       width: max-content !important;
@@ -220,7 +220,6 @@
     }
     & .gp-pill {
       transform: none !important;
-      translate: none;
     }
     & :is(.tmid, .dmid) > * {
       max-width: 100% !important;

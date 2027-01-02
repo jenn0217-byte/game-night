@@ -13,7 +13,7 @@ html.dark body .gss::before {
   background: linear-gradient(rgba(242, 85, 154, 0.16), rgba(242, 85, 154, 0)) !important;
 }
 html.dark body .gss .gss-empty .gss-play.gss-play {
-  background: #f2559a !important;
+  background: var(--play) !important;
   color: #fff !important;
 }
 html.dark body #modal .sheet .prow.wp {

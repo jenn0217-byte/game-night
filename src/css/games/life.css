@@ -1593,3 +1593,9 @@ button.lpp-t {
     opacity: 0.8;
   }
 }
+/* a computer or a wide tablet: the board takes the width of its land, not a narrow strip between dark sides */
+@media (min-width: 900px) and (min-height: 600px) {
+  body.ingame .wrap.wrap:has(.gp-life) {
+    max-width: 920px;
+  }
+}

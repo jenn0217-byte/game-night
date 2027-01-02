@@ -171,6 +171,7 @@ const HOME_ICONS = {
   mute: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
   swap: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>',
   star: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.8 7.4 18.3l.9-5.2-3.8-3.6 5.2-.7z"/></svg>',
+  face: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle class="f" cx="9.2" cy="10.6" r="1.1"/><circle class="f" cx="14.8" cy="10.6" r="1.1"/><path d="M8.6 14.4c1.9 2.2 4.9 2.2 6.8 0"/></svg>',
   people:
     '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M16 13.6c2.4 0 4 1.5 4.6 4.4"/></svg>',
 };
@@ -258,7 +259,7 @@ function homeMenuHtml() {
   const open = !!window.homeMenuOpen;
   return `<button class="gnme" data-gnm="1" aria-label="Menu" aria-expanded="${open}">${ava(me)}${levelRing()}${practice ? '<i class="gnprac" title="Against the computer"></i>' : ''}</button>
   <div class="gnmenu" ${open ? '' : 'hidden'}><div class="gnmh">${practice ? 'Playing against the computer' : shared ? 'Playing as ' + esc(nameHtml(me)) : 'Playing as ' + esc(nameHtml(me)) + ' · this phone only'}</div>
-  <button data-act="chars">${HOME_ICONS.people}Your character</button><button data-act="mute">${SoundState.muted ? HOME_ICONS.mute + 'Sound is off' : HOME_ICONS.snd + 'Sound is on'}</button>${practice ? `<button data-act="switch">${HOME_ICONS.swap}Switch player</button>` : ''}<button data-act="settings">${HOME_ICONS.gear}Settings</button></div>`;
+  <button data-act="chars">${HOME_ICONS.face}Your character</button><button data-act="mute">${SoundState.muted ? HOME_ICONS.mute + 'Sound is off' : HOME_ICONS.snd + 'Sound is on'}</button>${practice ? `<button data-act="switch">${HOME_ICONS.swap}Switch player</button>` : ''}<button data-act="settings">${HOME_ICONS.gear}Settings</button></div>`;
 }
 document.addEventListener(
   'click',
@@ -457,7 +458,13 @@ function addCrowns() {
   } catch (_) {
     return;
   }
-  const mine = k => cr[k] && cr[k].who === 'me';
+  // only beside a score you lead: a crown next to 7 to 7 tells nobody anything
+  const leads = k => {
+    const r = headToHead(k),
+      [own, theirs] = me === 'p2' ? [r.p2, r.p1] : [r.p1, r.p2];
+    return own > theirs;
+  };
+  const mine = k => cr[k] && cr[k].who === 'me' && leads(k);
   view.querySelectorAll('.t3[data-k],.hc-t[data-k]').forEach(element => {
     if (mine(element.dataset.k)) element.insertAdjacentHTML('afterbegin', CROWN_BADGE);
   });

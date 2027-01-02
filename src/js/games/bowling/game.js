@@ -801,7 +801,7 @@ G.bowl = {
           t: state.clock - state.resT,
           w: game.winner === me ? 'win' : game.winner === 'tie' ? 'tie' : 'lose',
         };
-      } else if (state.sent != null) overlay = { k: 'sent', t: state.sent };
+      } else if (state.sent != null && !game.bot) overlay = { k: 'sent', t: state.sent };
       else if (game.status === 'active' && game.turn !== me && !run && !state.queue.length && !(state.rest > 0))
         overlay = { k: 'wait' };
       const anim = overlay && (overlay.k === 'sent' || (overlay.k === 'res' && overlay.t < 0.7));

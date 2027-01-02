@@ -619,8 +619,9 @@ html body .sheet .prow.wp > i {
   body:not(.ingame) .wrap:has(> #view) {
     max-width: 800px;
   }
+  /* whole pictures in the top row, none cut off at the side */
   .hc-big {
-    width: 200px;
+    width: calc((100% - 38px) / 4);
   }
   .hc-grid,
   html body #view > .tiles3:not(:has(.edit)) {
@@ -1384,4 +1385,66 @@ body.menu-shop :is(.trs-body, .gnw-sbody, .gni3-dt) {
   html body .tile-lv.tile-lv > span {
     flex-basis: 100%;
   }
+}
+/* a computer or a wide tablet: the menus use the width, People and Stats stand in two columns */
+@media (min-width: 1100px) and (min-height: 600px) {
+  body:not(.ingame) .wrap:has(> #view),
+  body.menu-shop > .gnw-ov > .gnw-sh.trs,
+  .trs-room > .trs {
+    max-width: 1080px;
+  }
+  .hc-big {
+    width: calc((100% - 66px) / 6);
+  }
+  html body:not(.ingame) #view:has(> .pphead) {
+    display: block;
+    columns: 2;
+    column-gap: 32px;
+    & > * {
+      break-inside: avoid;
+    }
+    & > :not(.hs, .pphead) {
+      box-sizing: border-box;
+      width: 100%;
+      margin-block: 0 12px;
+    }
+    & > .hs {
+      margin-block: 0 10px !important;
+    }
+    & > .pphead {
+      column-span: all;
+      margin-bottom: 20px;
+    }
+    & > .pp-add + .hs {
+      break-before: column;
+      margin-top: 0 !important;
+    }
+  }
+  html body:not(.ingame) #view :is(.gss-tiles, .gnw-dl, .list:has(> .rcard)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    align-items: start;
+    & > * {
+      margin-block: 0 !important;
+      min-width: 0;
+    }
+  }
+}
+/* "You lead 5 to 3 · 2 ties": a dot between the two, and none when the ties stand on their own line */
+.pp-score {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -0.9em;
+  clip-path: inset(0 0 0 0.9em);
+}
+.pp-score > span {
+  position: relative;
+  padding-left: 0.9em;
+  white-space: nowrap;
+}
+.pp-score > span + span::before {
+  content: '·';
+  position: absolute;
+  left: 0.33em;
 }

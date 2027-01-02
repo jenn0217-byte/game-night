@@ -368,12 +368,13 @@ function snowballDraw(THREE) {
     ctx.fillStyle = col || '#3A7DAE';
     ctx.fillText(t, landWidth / 2, y);
   };
+  const greeting = () => (isChristmasGame() ? "Season's Greetings" : 'Ready to throw');
   const midY = state.oy + SNOWBALL_FIELD.H * state.sc * 0.47,
     phase = state.phase;
   if (phase === 'menu') txt('Snowball Fight', midY, 8.4);
   else if (phase === 'level' && state.greetAt && THREE - state.greetAt < 1700) {
     ctx.globalAlpha = Math.min(1, (1700 - (THREE - state.greetAt)) / 500);
-    txt("Season's Greetings", midY, 7.2);
+    txt(greeting(), midY, 7.2);
     ctx.globalAlpha = 1;
   } else if (phase === 'level' || phase === 'won')
     txt(phase === 'won' ? 'Well thrown!' : 'Level ' + state.level, midY, 7.2);
@@ -388,7 +389,7 @@ function snowballDraw(THREE) {
   else if (phase === 'count') {
     const n = Math.ceil((state.goAt - THREE) / 1000);
     txt(
-      state.myLost + state.oppLost ? `Round ${state.myLost + state.oppLost + 1}` : "Season's Greetings",
+      state.myLost + state.oppLost ? `Round ${state.myLost + state.oppLost + 1}` : greeting(),
       midY - 5 * state.sc,
       5.4,
     );

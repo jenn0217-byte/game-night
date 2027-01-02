@@ -1375,6 +1375,29 @@ html.upr #tvstage .lfs2 :is(.nums, .ppl, .msg) {
   left: 2rem;
   right: 2rem;
 }
+/* its title stands left of the wheel; what happens stands where the two faces were, clear of everybody's points */
+html.upr #tvstage .lfs2 .band {
+  justify-content: flex-start;
+  padding: 0 17.5rem 0 4rem;
+}
+html.upr #tvstage .lfs2 .band h1 {
+  font-size: 3.6rem;
+}
+html.upr #tvstage .lfs2 .strip {
+  padding-right: 15rem;
+}
+html.upr.tv:root body #tvstage .lfs2 .msg {
+  top: 46.2rem;
+  left: 1rem;
+  right: 1rem;
+  max-width: 50rem;
+  padding: 0.5rem 1.2rem;
+  font-size: 2rem;
+  line-height: 1.25;
+}
+html.upr #tvstage .lfs2:has(.msg:not(:empty)) .ppl {
+  display: none;
+}
 html.upr #tvstage :is(.cqdash, .lfdash):has(> :nth-child(4)) :is(.sus, .row, .mini, .flag) {
   display: none !important;
 }
@@ -6423,4 +6446,185 @@ html.tv3d.ph #tvstage :has(> .qbcard > .qbset) > :is(.qbmsg, .qbcam) {
     font-size: 14px;
     line-height: 18px;
   }
+}
+/* Sled Race on one phone: the picture says place and lap, the page has the item, the drift and the two arrows */
+#gm .sledpad.small {
+  grid-template: auto auto minmax(150px, 1fr) / 1fr 1fr;
+  grid-template-areas: 'item item' 'drift drift' 'left right';
+}
+/* held sideways: one arrow on each side of the picture, for the left and the right thumb */
+html.tv3d.land:root body #gm .sledpad.small {
+  grid-template: auto auto minmax(90px, 1fr) / 1fr;
+  grid-template-areas: 'item' 'drift' 'right';
+  gap: 8px;
+  height: 100%;
+}
+html.tv3d.land:root body #gm .sledpad.small .left {
+  position: fixed;
+  z-index: 5;
+  left: calc(var(--camera-side, 0px) + 6px);
+  top: 64px;
+  bottom: 16px;
+  width: calc(var(--key-left, 100px) - 12px);
+  height: auto;
+  margin: 0;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item {
+  flex-direction: row;
+  gap: 10px;
+  min-height: 0;
+  padding: 8px 10px;
+  text-align: left;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item i {
+  width: 44px;
+  height: 44px;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item i svg {
+  width: 32px;
+  height: 32px;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item b {
+  font-size: 17px;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-item small {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+html.tv3d.land:root body #gm .sledpad.small .sled-drift {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  font-size: 15px;
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  html.tv3d.land:root body #gm .sledpad.small .sled-item {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+  html.tv3d.land:root body #gm .sledpad.small .sled-item i {
+    width: 36px;
+    height: 36px;
+  }
+  html.tv3d.land:root body #gm .sledpad.small .sled-item b {
+    font-size: 15px;
+  }
+  html.tv3d.land:root body #gm .sledpad.small .sled-item:not(.on) small {
+    display: none;
+  }
+}
+/* The Game of Life: whose turn it is, in the pink of every other game */
+html.tv.tv3d:root .lftop .pill {
+  background: var(--turn-sign, #c7467e) !important;
+}
+/* words about motion stand at the very top, clear of the button to play with */
+body > .toast.high {
+  top: calc(env(safe-area-inset-top, 0px) + 56px);
+}
+/* held sideways with a narrow pad: the three circles stand under the number */
+html.tv3d.land:not(.big) #gm :is(.xchim, .xsnow) .snow-zone {
+  top: 84px;
+  left: 0;
+  right: 0;
+  justify-content: center;
+}
+/* Hangman held sideways: the pad already says who has how many, so the board shows only the gallows and the word */
+html.tv3d.land:not(.big) body:not([data-ph='setup'], [data-ph='over']) #tvstage .hgside {
+  display: none;
+}
+/* Tanks: the chosen map, time of day and first player are pink, like everywhere else */
+html.ph:root body #gm .tkpick .btn:not(.ghost) {
+  background: var(--play, #c93a80) !important;
+  color: #fff !important;
+}
+html.tv3d.land:not(.big) body:not([data-ph='setup'], [data-ph='over']) #tvstage .hgmain {
+  translate: -70px 0;
+}
+/* a narrow pad beside the picture: both scores stay on one line */
+html.tv3d.land:not(.big) #gm > .tm:has(+ .xpad),
+html.tv3d.land:not(.big) #app > .tm {
+  white-space: nowrap;
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  html.tv3d.land:not(.big) #gm > .tm {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+}
+/* Bingo on one phone: the numbers on the list of called balls are as large as their places */
+html.ph #tvstage .bgboard .bgrow > i {
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+html.ph #tvstage .bgboard .bgrow > i.on {
+  font-size: 46px;
+}
+/* Retro Bowl on an upright phone: one score, large, on the picture */
+html.upr #gm .nesbar {
+  display: none !important;
+}
+html.upr #tvstage .rb3hud .rb3sb {
+  transform: translateX(-50%) scale(1.8);
+}
+html.upr #tvstage .rb3hud .rb3sb .dn {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+}
+html.upr #tvstage .rb3hud .kt {
+  top: 172px;
+}
+/* Guess Who on a short phone: six faces in a row, so all 24 stand above the buttons, and your own person stays in sight */
+#gm .gwph .gwtop {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -14px;
+  padding: 4px 14px;
+  background: #ffeaf3;
+}
+@media (orientation: portrait) and (max-height: 780px) and (max-width: 599px) {
+  #gm .gwph .gwfaces {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #gm .gwph {
+    gap: 6px;
+  }
+  #gm .gwph .gwf {
+    aspect-ratio: 0.93;
+  }
+  #gm .gwph .gwme img {
+    width: 46px;
+    height: 48px;
+  }
+  #gm .gwph .gwpill {
+    padding: 5px 12px;
+  }
+}
+/* a message in Dominos stands under the trains, not over them */
+body:has(#gm .dmph) > .toast {
+  top: calc(100% - var(--tvpad, 50%) + 100px);
+  max-width: 96%;
+  font-size: 15px;
+}
+/* Scribble Party upright: the time bar starts beside the round X */
+@media (orientation: portrait) {
+  html.ph #tvstage .dwc .ypen {
+    margin-left: 300px;
+    width: 1540px;
+    flex: none;
+    align-self: flex-start;
+  }
+}
+/* Retro Soccer and Retro Bowl held sideways: a button without a job now leaves the picture, so nothing stands over the goal */
+html.ovl.land #gm .sb button {
+  transition: opacity 0.15s;
+}
+html.ovl.land #gm .sb button:disabled {
+  opacity: 0 !important;
 }

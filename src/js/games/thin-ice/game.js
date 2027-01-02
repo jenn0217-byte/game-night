@@ -945,7 +945,7 @@ function iceSquareView(game) {
   const can = game.status === 'active' && game.turn === me,
     fallen = game.status === 'done',
     left = iceKeys().filter(k => k !== 'C' && game.ice[k] === 1).length;
-  const sent = ui.g.iceSent && ui.g.iceSent.id === game.id && performance.now() - ui.g.iceSent.t < 800;
+  const sent = !game.bot && ui.g.iceSent && ui.g.iceSent.id === game.id && performance.now() - ui.g.iceSent.t < 800;
   let cap;
   if (fallen)
     cap =
@@ -1035,10 +1035,7 @@ function iceMount(game) {
       // the buttons at the end take room from below: the tray stays where it was during the game
       bar = game.status === 'done' && document.querySelector('#view > .actionbar'),
       top = cy - (vh + (bar ? ((bar.getBoundingClientRect().height + 10) * vw) / width : 0)) * 0.46;
-    view.el.setAttribute(
-      'viewBox',
-      `${(120 - vw / 2).toFixed(1)} ${top.toFixed(1)} ${vw} ${vh.toFixed(1)}`,
-    );
+    view.el.setAttribute('viewBox', `${(120 - vw / 2).toFixed(1)} ${top.toFixed(1)} ${vw} ${vh.toFixed(1)}`);
     // room under the tray for the players
     const ft = iceProject(0, 6 * ICE_VIEW.C + ICE_VIEW.R, ICE_VIEW.BZ)[1],
       y = ((ft - top) * width) / vw;

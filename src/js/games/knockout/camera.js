@@ -191,7 +191,7 @@
         'SPLASH!',
         Math.max(16, Math.min(84, X)),
         Math.max(12, Y - 7),
-        P.r.order[k][0] === me ? '#FF9CC8' : '#BDEBFF',
+        P.r.order[k][0] === me ? '#FFE3F0' : '#fff',
         true,
       );
       state.kk = { t: now(), p: 0.7 };

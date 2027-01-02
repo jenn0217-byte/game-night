@@ -1409,6 +1409,17 @@
     }
     const go = phoneFrame.querySelector(':scope > .btn.pink, :scope > .dmph > .btn.pink');
     if (!go || SOLO) return;
+    // beside a picture that already shows who plays, the same faces stand there once, not twice
+    if (
+      document.documentElement.classList.contains('land') &&
+      innerWidth >= 900 &&
+      tvEl.innerText.includes(names[ME]) &&
+      tvEl.innerText.includes(names[SEATS[1]])
+    ) {
+      walkingHero?.remove();
+      walkingHero = null;
+      return;
+    }
     if (walkingHero && walkingHero.parentNode === go.parentNode) return fitHero();
     const last = go.previousElementSibling,
       room = innerHeight - (last ? last.getBoundingClientRect().bottom : 0) - 110;
@@ -1436,6 +1447,7 @@
     }
     go.parentNode.insertBefore(walkingHero, go);
     fitHero();
+    setTimeout(loadWalkingHero, 700); // the picture beside it may have drawn the players by now
   }
   /* on a very small phone the words may leave too little for the faces: then no half faces */
   function fitHero() {
@@ -1772,7 +1784,9 @@
   /* played this game before? Then skip the settings page: last time's choices are put back and the game starts by itself after a short "Same settings as last time" card with a Change settings button. First time, and score duels, still open on the settings page. */
   if (Q.get('duel') && !window.plainTables) document.documentElement.classList.add('t3duel');
   const SETUP_KEY = 'tv3d-set-' + KEY,
-    canQuickStart = !Q.get('duel') && Q.get('setup') !== '1';
+    /* the page before a score duel has shown the rules and its Play button already: no second page with the same rules */
+    sentGame = !!Q.get('duel') && !LIVE,
+    canQuickStart = sentGame || (!Q.get('duel') && Q.get('setup') !== '1');
   let quickSetup = null,
     quickMemory = {},
     hasQuickSetup = false,
@@ -1787,6 +1801,12 @@
     }
   } catch (error) {
     report(error);
+  }
+  if (sentGame) {
+    /* both play the same game, so nobody's own settings count here */
+    quickSetup = {};
+    quickMemory = {};
+    hasQuickSetup = false;
   }
   const inSetup = () => !!st && !st.over && ((G.pub ? G.pub(st) : st.pub) || {}).phase === 'setup';
   function recordSetup(m, was) {
@@ -1840,7 +1860,8 @@
         push();
       });
     // long enough to reach for the button, and never shorter than the game needs to load
-    const [least, most] = hasQuickSetup ? [1300, 2100] : [500, 1500];
+    const atOnce = ['tvderby', 'tvbox'].includes(KEY); // the ball or the first punch comes by itself
+    const [least, most] = hasQuickSetup ? [1300, 2100] : atOnce ? [2000, 3000] : [500, 1500];
     b.querySelector('u').style.animationDuration = least + 'ms';
     stopCount = window.FirstPicture.whenReady(least, most, goQuickStart);
   }
@@ -2130,7 +2151,9 @@
       const edge = cameraSide(),
         // a tablet or computer has room for a larger hand of cards, tiles or a larger Bingo card beside the table
         roomy = w > 1000 && h > 620 && /^tv(bingo|fish|dom)$/.test(KEY),
-        pw = Math.min(Math.round((w - 2 * edge) * 0.38), roomy ? 416 : 320),
+        // a pad with one big button needs less room than the picture
+        slimPad = C.side && !['setup', 'over'].includes(document.body.dataset.ph) ? C.side : 0.38,
+        pw = Math.min(Math.round(Math.max((w - 2 * edge) * slimPad, C.sideMin || 0)), roomy ? 416 : 320),
         room = w - pw - 2 * edge;
       R.style.setProperty('--camera-side', edge + 'px');
       R.style.setProperty('--side-pad', pw + edge + 'px');
@@ -2158,6 +2181,14 @@
         top = Math.round((h - 1080 * sc) / 2);
       }
       left += edge;
+      /* Sled Race: one arrow on each side of the picture, a thumb on each */
+      if (C.keysBeside) {
+        const key = Math.min(150, Math.round(w * 0.14));
+        R.style.setProperty('--key-left', key + 'px');
+        R.style.setProperty('--side-pad', pw - key + edge + 'px');
+        left += key;
+        top = Math.max(8, top);
+      }
     } else if (SLIM) {
       sc = w / 1920;
       W = 1920;
@@ -2231,7 +2262,7 @@
       !!(C.fbox && FB && !land && !big && !['setup', 'over'].includes(document.body.dataset.ph)),
     );
     R.classList.toggle('ovl', !!C.ovl);
-    R.classList.toggle('upr', !!(C.crop && !land && !big));
+    R.classList.toggle('upr', !!((C.crop || KEY === 'retrobowl') && !land && !big));
     R.style.setProperty('--vx', Math.max(0, Math.round(960 - w / sc / 2)) + 'px');
     /* how much of the TV picture is cut off left and right */ R.classList.toggle('turnme', false);
     R.classList.toggle('tvwide', !!(C.wide && !land) && !(C.once && OB));
@@ -2603,6 +2634,14 @@
             document.querySelector('#tvstage :is(.rbtv,.rbprev,.rsprev)')
           )
             return [{ r: 10, t: 10 }];
+          /* held sideways these pictures start with names or the game's sign in the corner: the X stands under them */
+          const below = { chimney: 0.125, snowman: 0.125, ornament: 0.22, tvlife: 64 }[KEY];
+          if (below && document.documentElement.classList.contains('land')) {
+            const wide = document.getElementById('tvstage').getBoundingClientRect().width * 0.5625; // the picture's own height
+            return [
+              { l: 10, t: below > 1 ? below : Math.round(Math.max(0, innerHeight - wide) / 2 + wide * below + 6) },
+            ];
+          }
           const w = document.getElementById('tvwrap');
           if (!w) return;
           const r = w.getBoundingClientRect();
