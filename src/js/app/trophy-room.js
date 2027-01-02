@@ -175,6 +175,28 @@
                 : i.look.g === 'kart'
                   ? WHAT.kart
                   : (shopNow().GAMEN[i.look.g] || '') + ', in your color.';
+  /* the one heading of a page without rows, and the short names of the games in "Go to a game" */
+  const ALONE = { shoe: 'Shoes', kart: 'Kart Dash rides and paint', word: 'Word packs for Word Search' };
+  const SHORT_GAMES = {
+    bowl: 'Bowling',
+    golf: 'Golf balls',
+    putt: 'Putter',
+    c4: 'Connect 4',
+    corn: 'Cornhole',
+    dart: 'Darts',
+    pawn: 'Sorry!',
+    dice: 'Lavi Party',
+    mallet: 'Air Hockey',
+    life: 'Life',
+    mark: 'Word Search',
+    card: 'Cards',
+    board: 'Candy Land',
+    racket: 'Tennis',
+    stamp: 'Bingo',
+    hoop: 'Hoops',
+    cup: 'Cup Pong',
+    xo: 'Tic Tac Toe',
+  };
   const SUB = {
     top: [
       ['Tops', i => i.look.s === 'body'],
@@ -275,7 +297,9 @@
   const wearOne = i => {
     const look = shopNow().myLook() || {},
       k = ((shopNow().load().gcol || {})[i.id] || {}).c;
-    return { ...look, shop: { wear: { [shopNow().slotOf(i)]: i.id }, gcol: k ? { [i.id]: { c: k } } : {} } };
+    /* long hair hides an earring: its picture has the short hair, you on the stage keep your own */
+    const head = i.look.s === 'ears' ? { c3: { ...look.c3, hairstyle: undefined } } : {};
+    return { ...look, ...head, shop: { wear: { [shopNow().slotOf(i)]: i.id }, gcol: k ? { [i.id]: { c: k } } : {} } };
   };
   /* small pictures stay on the phone for a week, by your look and by the color you picked: the shop opens with them */
   const shopPictures = {
@@ -283,7 +307,7 @@
     ready: new Map(), // read or drawn since the app opened
     folder: i =>
       '/shop-pictures/' +
-      C3D.hash(C3D.pictureKey + (i.kind === 'wear' ? JSON.stringify({ ...shopNow().myLook(), shop: 0 }) : '')) +
+      C3D.hash(C3D.pictureKey + 'b' + (i.kind === 'wear' ? JSON.stringify({ ...shopNow().myLook(), shop: 0 }) : '')) +
       '/',
     address(i) {
       const color = i.kind === 'wear' ? (shopNow().load().gcol || {})[i.id] : shopNow().gi3Pick(i.id);
@@ -404,7 +428,7 @@
               .replace('Find a secret achievement', 'Secret'),
           )}</span>`
         : `<span class="q${lf < i.price ? ' poor' : ''}">${wallet().COINSVG}${i.price}</span>`;
-    return `<button class="trs-c${state.sel === i.id ? ' on' : ''}${lk ? ' lock' : ''}" data-ti="${i.id}" aria-pressed="${state.sel === i.id}" aria-label="${esc(i.name)}, ${own ? 'yours' : lk ? esc(r.txt) : i.price + ' coins'}">${state.fresh.includes(i.id) || (NEW_ITEMS.has(i.id) && !own) ? '<em class="trs-new">New</em>' : ''}${thumb(i)}<b>${esc(i.name)}</b>${q}</button>`;
+    return `<button class="trs-c${state.sel === i.id ? ' on' : ''}${lk ? ' lock' : ''}" data-ti="${i.id}" aria-pressed="${state.sel === i.id}" aria-label="${esc(i.name)}, ${own ? 'yours' : lk ? esc(r.txt) : i.price + ' coins'}">${state.fresh.includes(i.id) || (NEW_ITEMS.has(i.id) && !own) ? '<em class="trs-new">New</em>' : ''}${thumb(i)}<b>${esc(state.tab === 'word' ? i.name.replace(/ Word Pack$/, '') : i.name)}</b>${q}</button>`;
   }
   const grid = l => `<div class="trs-g">${l.map(card).join('')}</div>`;
   function body() {
@@ -476,21 +500,25 @@
       h += l.length
         ? `<h4>Your things <small>${l.length} of ${shopItems.length}</small></h4>` +
           grid(l.sort((a, b) => on(b) - on(a)))
-        : '<p class="trs-note">Nothing here yet. Pick something you like and it will show up here.</p>';
+        : '<p class="trs-note" style="margin-top:12px">Nothing here yet. Pick something you like and it will show up here.</p>';
     } else {
       const l = shopItems.filter(shopItem => cat(shopItem) === tab);
       if (tab === 'game') {
         const rows = Object.keys(shopNow().GAMEN).map(game => [game, newestFirst(l.filter(i => i.look.g === game))]),
+          jumps = [],
           fresh = ([, q]) => (q[0] && AGE.get(q[0].id)) || 0;
         for (const [g, q] of rows.sort((a, b) => fresh(b) - fresh(a))) {
-          if (q.length) h += `<h4>${shopNow().GAMEN[g]}</h4>` + grid(q);
+          if (!q.length) continue;
+          jumps.push(`<button data-tj="${g}">${SHORT_GAMES[g] || shopNow().GAMEN[g]}</button>`);
+          h += `<h4 data-g="${g}">${shopNow().GAMEN[g]}</h4>` + grid(q);
         }
+        h = `<div class="trs-jump" aria-label="Go to a game">${jumps.join('')}</div>` + h;
       } else if (SUB[tab])
         for (const [n, f] of SUB[tab]) {
           const q = newestFirst(l.filter(f));
           if (q.length) h += `<h4>${n}</h4>` + grid(q);
         }
-      else h += grid(newestFirst(l));
+      else h += `<h4>${ALONE[tab]}</h4>` + grid(newestFirst(l));
     }
     return h;
   }
@@ -499,16 +527,27 @@
       lf = shopNow().left();
     if (!i) {
       const have = shopNow().load(),
+        everything = state.tab === 'you' || state.tab === 'mine',
         worn = [...new Set(Object.values(have.wear || {}))]
           .map(id => shopNow().BY[id])
-          .filter(x => x && shopNow().has(x, have)),
-        fill = shopNow()
-          .IT.filter(x => x.kind === 'wear' && !shopNow().isCh(x) && !shopNow().has(x, have) && NEW_ITEMS.has(x.id))
-          .slice(Math.floor(Date.now() / 864e5) % 6),
-        six = (worn.length ? worn : fill).slice(0, 6);
-      return `<h3>${worn.length ? 'You’re wearing' : 'Try these on'}</h3><div class="trs-worn">${six
+          .filter(x => x && shopNow().has(x, have) && (everything || cat(x) === state.tab)),
+        /* things of the page you are on; further down its list first, the top of it is on the screen already */
+        rest = shopNow().IT.filter(
+          x =>
+            !shopNow().isCh(x) &&
+            !shopNow().has(x, have) &&
+            !['title', 'cel'].includes(x.kind) &&
+            (everything ? x.kind === 'wear' && NEW_ITEMS.has(x.id) : cat(x) === state.tab),
+        ),
+        start = Math.floor(Date.now() / 864e5) % Math.max(1, Math.min(6, rest.length - 5)),
+        six = (worn.length ? worn : rest.slice(start)).slice(0, 6),
+        clothes = everything || ['hat', 'face', 'top', 'shoe'].includes(state.tab);
+      if (!six.length) return '<h3>You have them all</h3><span class="sp"></span><p>Tap one to use it.</p>';
+      return `<h3>${clothes ? (worn.length ? 'You’re wearing' : 'Try these on') : worn.length ? 'You’re using' : 'Take a look'}</h3><div class="trs-worn">${six
         .map(x => `<button data-ti="${x.id}" aria-label="${esc(x.name)}">${thumb(x)}</button>`)
-        .join('')}</div><span class="sp"></span><p>Tap things to try them on. Drag to turn around.</p>`;
+        .join(
+          '',
+        )}</div><span class="sp"></span><p>${clothes ? 'Tap things to try them on. Drag to turn around.' : 'Tap one to see it up close.'}</p>`;
     }
     const saved = shopNow().load(),
       own = shopNow().has(i, saved),
@@ -1390,6 +1429,16 @@
         state.grip = state.grip ? 0 : 1;
         sfx('tap');
         swatches();
+        return;
+      }
+      if ((element = h('[data-tj]'))) {
+        const list = $(state.root, '.trs-body'),
+          row = $(list, `h4[data-g="${element.dataset.tj}"]`);
+        sfx('tap');
+        list.scrollTo({
+          top: list.scrollTop + row.getBoundingClientRect().top - list.getBoundingClientRect().top - 52,
+          behavior: reducedMotion() ? 'auto' : 'smooth',
+        });
         return;
       }
       if ((element = h('[data-tt]'))) {

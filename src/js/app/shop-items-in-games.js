@@ -1063,18 +1063,19 @@
     star: `<path d='M12 2l3 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.7 21.1l1.6-7L1.9 9.3 9 8.6z' fill='white'/>`,
     heart: `<path d='M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z' fill='white'/>`,
     smile: `<g fill='white'><circle cx='8.5' cy='9.5' r='1.8'/><circle cx='15.5' cy='9.5' r='1.8'/></g><path d='M7 14.5q5 5 10 0' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round'/>`,
+    swirl: `<path d='M12.0 11.1L12.2 11.0L12.5 10.9L12.9 11.0L13.2 11.1L13.5 11.4L13.7 11.7L13.9 12.1L13.9 12.6L13.9 13.1L13.6 13.6L13.3 14.1L12.8 14.5L12.2 14.8L11.5 14.9L10.8 14.8L10.1 14.6L9.5 14.2L8.9 13.6L8.5 12.8L8.2 12.0L8.2 11.1L8.4 10.2L8.8 9.3L9.4 8.5L10.3 7.9L11.3 7.4L12.4 7.2L13.5 7.3L14.6 7.7L15.7 8.3L16.6 9.2L17.2 10.3L17.6 11.6L17.7 12.9L17.5 14.3L16.9 15.6L16.0 16.7L14.9 17.7L13.5 18.3L12.0 18.6L10.4 18.6L8.9 18.2L7.4 17.4L6.2 16.2L5.2 14.8L4.6 13.2L4.4 11.4L4.6 9.6L5.2 7.9L6.3 6.3L7.7 5.0L9.4 4.1L11.3 3.5L13.4 3.5L15.4 3.9L17.2 4.8L18.9 6.1L20.2 7.8L21.1 9.8L21.5 12.0' stroke='white' stroke-width='2.3' fill='none' stroke-linecap='round' stroke-linejoin='round'/>`,
+    gold: `<path d='M12 2l3 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.7 21.1l1.6-7L1.9 9.3 9 8.6z' fill='#FFF3B0' stroke='#9A6A00' stroke-width='.9' stroke-linejoin='round'/>`,
   };
   const discStyle = () => {
-    const css = [
-      '[class*="disc-"]::before{content:"";position:absolute;inset:0;border-radius:50%}',
-      '.disc-swirl::before{background:repeating-conic-gradient(rgba(255,255,255,.5) 0 30deg,transparent 30deg 60deg);-webkit-mask:radial-gradient(#000 60%,transparent 62%);mask:radial-gradient(#000 60%,transparent 62%)}',
-      '.disc-gold::before{inset:13%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc93c 45%,#b07a00)}',
-    ];
+    const css = ['[class*="disc-"]::before{content:"";position:absolute;inset:0;border-radius:50%}'];
     for (const [look, art] of Object.entries(onDisc)) {
       const picture = encodeURIComponent(
         `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' opacity='.92'>${art}</svg>`,
       );
-      css.push(`.disc-${look}::before{background:url("data:image/svg+xml,${picture}") center/62% no-repeat}`);
+      const ground = look === 'gold' ? ',radial-gradient(circle at 35% 30%,#fff3b0,#ffc93c 45%,#b07a00)' : '';
+      css.push(
+        `.disc-${look}::before{background:url("data:image/svg+xml,${picture}") center/62% no-repeat${ground}${ground && ';inset:9%'}}`,
+      );
     }
     const style = document.createElement('style');
     style.id = 'shop-discs';

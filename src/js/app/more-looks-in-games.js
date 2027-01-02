@@ -329,7 +329,7 @@
   const STAR = Array.from({ length: 10 }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / 5,
       r = i % 2 ? 0.52 : 1;
-    return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(3)} ${(Math.sin(a) * r).toFixed(3)}`;
+    return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(3)} ${(Math.sin(a) * r).toFixed(3)}${i === 9 ? 'Z' : ''}`;
   }).join('');
   const petals = (n, far, size) =>
     Array.from({ length: n }, (_, i) => {
@@ -385,6 +385,12 @@
         )
         .join('');
     const px = k => (width * k).toFixed(2) + 'px';
+    /* dots and stripes go round the O a whole number of times, so they never run into each other where it closes */
+    const ring = lines.length === 1 && /a([\d.]+) /.exec(lines[0]);
+    const step = k => {
+      const around = ring && 2 * Math.PI * ring[1];
+      return around ? around / Math.round(around / (width * k)) : width * k;
+    };
     if (look === 'neon')
       return (
         draw('#17122E', 1.42) +
@@ -392,8 +398,8 @@
         draw('#FFFFFF', 0.24)
       );
     if (look === 'candy')
-      return `<g style="--cap:butt">${draw('#FFFFFF', 0.98, `${px(0.5)} ${px(0.5)}`)}</g>${draw('rgba(255,255,255,.35)', 0.22)}`;
-    return draw('#FFFFFF', 0.46, `0 ${px(0.86)}`);
+      return `<g style="--cap:butt">${draw('#FFFFFF', 0.98, `${(step(1) / 2).toFixed(3)}px ${(step(1) / 2).toFixed(3)}px`)}</g>${draw('rgba(255,255,255,.35)', 0.22)}`;
+    return draw('#FFFFFF', 0.46, `0 ${step(0.86).toFixed(3)}px`);
   };
   items.xo = (look, lines, width, col) => {
     pageStyle();
@@ -733,7 +739,7 @@
           `<circle cx="${x}" cy="${y}" r="2.9" fill="#000" opacity=".38"/>${c ? `<circle cx="${x}" cy="${y - 0.4}" r="2.6" fill="${c}"/><circle cx="${x - 0.8}" cy="${y - 1.3}" r=".9" fill="#fff" opacity=".75"/>` : ''}`;
       return fromSvg(
         '-25 -25 50 50',
-        `<g transform="rotate(-24) scale(1.06)"><ellipse cx="2" cy="4" rx="21" ry="12" fill="#503060" opacity=".22"/>${wheel(-15, -14)}${wheel(6, -14)}${wheel(-15, 10)}${wheel(6, 10)}<rect x="-19.5" y="-11.5" width="38" height="23" rx="7" fill="${dark}"/><rect x="-19.5" y="-11.5" width="38" height="21" rx="7" fill="${col}"/><rect x="-16.5" y="-9" width="24" height="17.4" rx="3.4" fill="${dark}"/><path d="M9.4-8.4Q14-8 15.4-3.6V3.6Q14 8 9.4 8.4Z" fill="#BFE6FF"/><circle cx="17.2" cy="-7.2" r="1.5" fill="#FFF3A6"/><circle cx="17.2" cy="7.2" r="1.5" fill="#FFF3A6"/>${items.lifeCar(look, col)}${seat(0.5, -4.3, '#FF7DB8')}${seat(0.5, 4.3, '#5C9BFF')}${seat(-6, -4.3)}${seat(-6, 4.3)}${seat(-12.5, -4.3)}${seat(-12.5, 4.3)}</g>`,
+        `<g transform="rotate(-24) scale(${look === 'taxi' ? 1.06 : look === 'camper' ? 0.96 : 0.9})"><ellipse cx="2" cy="4" rx="21" ry="12" fill="#503060" opacity=".22"/>${wheel(-15, -14)}${wheel(6, -14)}${wheel(-15, 10)}${wheel(6, 10)}<rect x="-19.5" y="-11.5" width="38" height="23" rx="7" fill="${dark}"/><rect x="-19.5" y="-11.5" width="38" height="21" rx="7" fill="${col}"/><rect x="-16.5" y="-9" width="24" height="17.4" rx="3.4" fill="${dark}"/><path d="M9.4-8.4Q14-8 15.4-3.6V3.6Q14 8 9.4 8.4Z" fill="#BFE6FF"/><circle cx="17.2" cy="-7.2" r="1.5" fill="#FFF3A6"/><circle cx="17.2" cy="7.2" r="1.5" fill="#FFF3A6"/>${items.lifeCar(look, col)}${seat(0.5, -4.3, '#FF7DB8')}${seat(0.5, 4.3, '#5C9BFF')}${seat(-6, -4.3)}${seat(-6, 4.3)}${seat(-12.5, -4.3)}${seat(-12.5, 4.3)}</g>`,
       );
     },
     mark: (look, col) => {

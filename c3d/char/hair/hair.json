@@ -5,8 +5,8 @@
   {
    "name": "creBeatriceCurls",
    "file": "creBeatriceCurls.glb",
-   "v": 12,
-   "bytes": 410540,
+   "v": 13,
+   "bytes": 450188,
    "objects": [
     "locks"
    ],
@@ -15,8 +15,8 @@
   {
    "name": "mBuzz",
    "file": "mBuzz.glb",
-   "v": 10,
-   "bytes": 66724,
+   "v": 11,
+   "bytes": 66760,
    "objects": [
     "locks"
    ],
@@ -25,8 +25,8 @@
   {
    "name": "mCrew",
    "file": "mCrew.glb",
-   "v": 10,
-   "bytes": 240068,
+   "v": 11,
+   "bytes": 123148,
    "objects": [
     "locks"
    ],
@@ -35,8 +35,8 @@
   {
    "name": "mSidePart",
    "file": "mSidePart.glb",
-   "v": 10,
-   "bytes": 134856,
+   "v": 11,
+   "bytes": 133472,
    "objects": [
     "locks"
    ],
@@ -45,8 +45,8 @@
   {
    "name": "mQuiff",
    "file": "mQuiff.glb",
-   "v": 10,
-   "bytes": 133356,
+   "v": 11,
+   "bytes": 102584,
    "objects": [
     "locks"
    ],
@@ -55,8 +55,8 @@
   {
    "name": "mSlickBack",
    "file": "mSlickBack.glb",
-   "v": 10,
-   "bytes": 157212,
+   "v": 11,
+   "bytes": 116404,
    "objects": [
     "locks"
    ],
@@ -65,8 +65,8 @@
   {
    "name": "mCurlyTop",
    "file": "mCurlyTop.glb",
-   "v": 10,
-   "bytes": 221276,
+   "v": 11,
+   "bytes": 224252,
    "objects": [
     "locks"
    ],
@@ -75,8 +75,8 @@
   {
    "name": "mAfro",
    "file": "mAfro.glb",
-   "v": 10,
-   "bytes": 264004,
+   "v": 11,
+   "bytes": 417184,
    "objects": [
     "locks"
    ],
@@ -85,8 +85,8 @@
   {
    "name": "mTwists",
    "file": "mTwists.glb",
-   "v": 10,
-   "bytes": 169392,
+   "v": 11,
+   "bytes": 172440,
    "objects": [
     "locks"
    ],
@@ -95,8 +95,8 @@
   {
    "name": "mShaggy",
    "file": "mShaggy.glb",
-   "v": 10,
-   "bytes": 204792,
+   "v": 11,
+   "bytes": 202632,
    "objects": [
     "locks"
    ],
@@ -105,8 +105,8 @@
   {
    "name": "mCurtains",
    "file": "mCurtains.glb",
-   "v": 10,
-   "bytes": 176356,
+   "v": 11,
+   "bytes": 164588,
    "objects": [
     "locks"
    ],
@@ -115,8 +115,8 @@
   {
    "name": "culturalibrehair01",
    "file": "culturalibrehair01.glb",
-   "v": 12,
-   "bytes": 354736,
+   "v": 13,
+   "bytes": 222168,
    "objects": [
     "locks"
    ],
@@ -125,8 +125,8 @@
   {
    "name": "elvsdoublemhbraid",
    "file": "elvsdoublemhbraid.glb",
-   "v": 12,
-   "bytes": 293896,
+   "v": 13,
+   "bytes": 219604,
    "objects": [
     "locks"
    ],
@@ -135,8 +135,8 @@
   {
    "name": "elvsfrenchbraidvariation",
    "file": "elvsfrenchbraidvariation.glb",
-   "v": 12,
-   "bytes": 227832,
+   "v": 13,
+   "bytes": 158204,
    "objects": [
     "locks"
    ],
@@ -145,8 +145,8 @@
   {
    "name": "elvsislandprincesshair",
    "file": "elvsislandprincesshair.glb",
-   "v": 12,
-   "bytes": 441148,
+   "v": 13,
+   "bytes": 240408,
    "objects": [
     "locks"
    ],
@@ -155,8 +155,8 @@
   {
    "name": "elvslarahair",
    "file": "elvslarahair.glb",
-   "v": 12,
-   "bytes": 167728,
+   "v": 13,
+   "bytes": 132576,
    "objects": [
     "locks"
    ],
@@ -165,8 +165,8 @@
   {
    "name": "elvsmaxwellhair",
    "file": "elvsmaxwellhair.glb",
-   "v": 12,
-   "bytes": 151148,
+   "v": 13,
+   "bytes": 143236,
    "objects": [
     "locks"
    ],
@@ -175,8 +175,8 @@
   {
    "name": "midD2",
    "file": "midD2.glb",
-   "v": 12,
-   "bytes": 330220,
+   "v": 13,
+   "bytes": 203304,
    "objects": [
     "locks"
    ],
@@ -185,8 +185,8 @@
   {
    "name": "nimxxShort",
    "file": "nimxxShort.glb",
-   "v": 12,
-   "bytes": 341596,
+   "v": 13,
+   "bytes": 211940,
    "objects": [
     "locks"
    ],
@@ -195,8 +195,8 @@
   {
    "name": "pBlondeBob",
    "file": "pBlondeBob.glb",
-   "v": 12,
-   "bytes": 340932,
+   "v": 13,
+   "bytes": 224936,
    "objects": [
     "locks"
    ],
@@ -205,8 +205,8 @@
   {
    "name": "pLongStraight",
    "file": "pLongStraight.glb",
-   "v": 12,
-   "bytes": 350252,
+   "v": 13,
+   "bytes": 218996,
    "objects": [
     "locks"
    ],
@@ -215,8 +215,8 @@
   {
    "name": "pWavyBuns",
    "file": "pWavyBuns.glb",
-   "v": 12,
-   "bytes": 480824,
+   "v": 13,
+   "bytes": 287080,
    "objects": [
     "locks"
    ],
@@ -225,8 +225,8 @@
   {
    "name": "toigobluntbob",
    "file": "toigobluntbob.glb",
-   "v": 12,
-   "bytes": 255980,
+   "v": 13,
+   "bytes": 177604,
    "objects": [
     "locks"
    ],
@@ -235,8 +235,8 @@
   {
    "name": "toigobluntbobwithbangs",
    "file": "toigobluntbobwithbangs.glb",
-   "v": 12,
-   "bytes": 336012,
+   "v": 13,
+   "bytes": 219356,
    "objects": [
     "locks"
    ],
@@ -245,8 +245,8 @@
   {
    "name": "upLayeredFlip",
    "file": "upLayeredFlip.glb",
-   "v": 13,
-   "bytes": 168596,
+   "v": 14,
+   "bytes": 132680,
    "objects": [
     "locks"
    ],
@@ -255,8 +255,8 @@
   {
    "name": "upLongWavyBangs",
    "file": "upLongWavyBangs.glb",
-   "v": 12,
-   "bytes": 463416,
+   "v": 13,
+   "bytes": 268488,
    "objects": [
     "locks"
    ],
@@ -265,8 +265,8 @@
   {
    "name": "vBobBuns",
    "file": "vBobBuns.glb",
-   "v": 12,
-   "bytes": 280344,
+   "v": 13,
+   "bytes": 202756,
    "objects": [
     "locks"
    ],
@@ -275,8 +275,8 @@
   {
    "name": "vHalfBuns",
    "file": "vHalfBuns.glb",
-   "v": 12,
-   "bytes": 373008,
+   "v": 13,
+   "bytes": 240396,
    "objects": [
     "locks"
    ],
@@ -285,8 +285,8 @@
   {
    "name": "vHighPony",
    "file": "vHighPony.glb",
-   "v": 12,
-   "bytes": 255056,
+   "v": 13,
+   "bytes": 164384,
    "objects": [
     "locks"
    ],
@@ -295,8 +295,8 @@
   {
    "name": "whiteBun",
    "file": "whiteBun.glb",
-   "v": 12,
-   "bytes": 216064,
+   "v": 13,
+   "bytes": 124544,
    "objects": [
     "locks"
    ],
@@ -305,8 +305,8 @@
   {
    "name": "zepBratzCurls",
    "file": "zepBratzCurls.glb",
-   "v": 12,
-   "bytes": 337136,
+   "v": 13,
+   "bytes": 461164,
    "objects": [
     "locks"
    ],
@@ -315,8 +315,8 @@
   {
    "name": "zepBratzCurlsS",
    "file": "zepBratzCurlsS.glb",
-   "v": 12,
-   "bytes": 309688,
+   "v": 13,
+   "bytes": 441140,
    "objects": [
     "locks"
    ],
@@ -325,8 +325,8 @@
   {
    "name": "zepWavyBangsS",
    "file": "zepWavyBangsS.glb",
-   "v": 13,
-   "bytes": 385696,
+   "v": 14,
+   "bytes": 227696,
    "objects": [
     "locks"
    ],

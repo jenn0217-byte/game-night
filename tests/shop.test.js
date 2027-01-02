@@ -104,6 +104,40 @@ test('a bought win dance and cape are paid for once and worn', async () => {
   assert.deepEqual(page.problems, []);
 });
 
+test('the shop shows things of the page you are on and goes to a game in one tap', async () => {
+  await page.evaluate(() => window.Wallet.shopOpen());
+  const press = q => page.evaluate(q => document.querySelector(q).click(), q);
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('.trs-worn [data-ti]')].map(b => b.dataset.ti));
+  await until(() => page.evaluate(() => !!document.querySelector('.trs-tab')), 'the shop');
+  await press('[data-tt="top"]');
+  await page.evaluate(() => document.querySelector('.trs-c[aria-pressed="true"]')?.click()); // nothing picked any more
+  for (const [tab, start] of [
+    ['kart', 'gk-'],
+    ['word', 'bp-'],
+    ['shoe', ''],
+  ]) {
+    await press(`[data-tt="${tab}"]`);
+    const ids = await shown();
+    assert.ok(ids.length, tab);
+    assert.ok(
+      ids.every(id => id.startsWith(start)),
+      ids.join(),
+    );
+    assert.ok(await page.evaluate(() => document.querySelector('.trs-body h4')), 'a heading on ' + tab);
+  }
+  await press('[data-tt="game"]');
+  const games = await page.evaluate(() => document.querySelectorAll('.trs-body h4').length);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-tj]').length), games);
+  await press('[data-tj="stamp"]');
+  const under = () =>
+    page.evaluate(() => {
+      const box = q => document.querySelector(q).getBoundingClientRect();
+      return box('h4[data-g="stamp"]').top - box('.trs-jump').bottom;
+    });
+  await until(async () => Math.abs(await under()) < 20, 'the Bingo stamps');
+  assert.deepEqual(page.problems, []);
+});
+
 test('the winner on the result card does the win dance they bought', async () => {
   await page.evaluate(() =>
     window.firebase

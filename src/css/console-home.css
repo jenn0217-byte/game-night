@@ -513,6 +513,15 @@ html body #view > .tiles3 > button.t3 b {
   border-radius: 0;
   object-fit: cover;
 }
+/* word packs and frames are drawn for the larger cards */
+.trs .trs-worn .p > :is(.trs-pack, .trs-fz) {
+  position: absolute;
+  inset: 0;
+  width: 84px;
+  height: 84px;
+  margin: auto;
+  zoom: 0.58;
+}
 html body .trs .trs-tabs {
   border-bottom: 2px solid var(--hc-line);
 }
