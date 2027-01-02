@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="only light">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lavi Island</title>
-<link rel="stylesheet" href="island.css?v=11">
+<link rel="stylesheet" href="island.css?v=12">
 <style>
 @font-face{font-family:Lilita;src:url(LilitaOne.woff2)}@font-face{font-family:Fredoka;src:url(Fredoka.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -52,7 +52,7 @@ if (parent !== window && parent.followSoundSwitch) { // the app's Sound and Vibr
 }
 </script>
 <script src="../tv3d/ui/shine.js"></script>
-<script src="rules.js?v=2"></script>
+<script src="rules.js?v=3"></script>
 <script type="module">
 const q = new URLSearchParams(window.ISL_Q || location.search); const R0 = window.IslandRules; const INAPP = window.parent !== window;
 const ROOT = q.get('root') || new URL('..', document.baseURI).href;
@@ -60,13 +60,13 @@ window.models3dRoot = window.models3dRoot || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
 // full addresses: inside the phone app Safari looks for './store.js' beside the app, not beside this page
 const part = file => import(new URL(file, document.baseURI).href);
-const { makeStore } = await part('store.js?v=2'); const { panel } = await part('ui.js?v=9'); const { startIsland } = await part('game.js?v=41'); const { thumbStick } = await part('stick.js?v=1'); const { together } = await part('together.js?v=2');
+const { makeStore } = await part('store.js?v=3'); const { panel } = await part('ui.js?v=10'); const { startIsland } = await part('game.js?v=42'); const { thumbStick } = await part('stick.js?v=1'); const { together } = await part('together.js?v=2');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };
 const looks = { p1: { hairstyle: 'pLongStraight', hair: 'darkbrown', topcol: 'purple', top: 'hoodie', skin: 'peach' }, p2: { hairstyle: 'upLongWavyBangs', hair: 'brown', topcol: 'pink', top: 'sweater', skin: 'fair', lashes: true } };
 const coins = () => R0.coinsLeft(store.st()); // the island's own tokens, one shared purse
-const store = makeStore({ me, room: cfg.room || q.get('room'), key: cfg.key || q.get('key') });
+const store = makeStore({ me, waiting: () => { document.getElementById('lt').textContent = 'No connection right now. Your island is safe and opens as soon as you are online.' }, room: cfg.room || q.get('room'), key: cfg.key || q.get('key') });
 prog(25); await store.load(); prog(45);
 const pan = document.getElementById('pan'); let open = null, both = null; // both: the line to the other phone
 const tellStore = op => { const done = store.send(op); if (both) both.changed(); return done };
