@@ -176,7 +176,7 @@
   /* a game's name sign in the color picked in Settings; raise the number when the signs change */
   window.signPicture = k => {
     const color = window.LaviColors?.cur || 'pink';
-    return `gl/${color === 'pink' ? '' : color + '/'}${k}.svg?v=5`;
+    return `gl/${color === 'pink' ? '' : color + '/'}${k}.svg?v=6`;
   };
   function pass() {
     for (const element of document.querySelectorAll(
