@@ -449,6 +449,18 @@ function arcLead(state, y) {
   arcSign(state, 'In the lead!', `${rival.name} got ${rival.score.toLocaleString()}`, { rank: 3, ms: 1500, y });
   playEffect('chime', { vol: 0.6, pitch: 1.1 });
 }
+/* a run beside the score match (Kart Dash's tracks and cups, a race on two phones) is a game of its own in the history */
+function payFreeRun(type, record, words) {
+  const id = newId(),
+    until = Date.now() + 8000;
+  saveOnePhoneGame(id, type, record, Date.now());
+  const look = setInterval(() => {
+    const news = window.PlayerStats?.newsOf('t3-' + id);
+    if (!news && Date.now() < until) return;
+    clearInterval(look);
+    if (news && !ARS) toast(`${words} · +${news.coins} coins`);
+  }, 200);
+}
 async function arcFinish(game) {
   if (!ARS || ARS.done) return;
   if (ARS.gid === 'arcparty') {
@@ -489,7 +501,11 @@ async function arcFinish(game) {
     counts = ARS.counts;
   ARS = null;
   if (!counts) {
-    toast(ARC[game.type]?.freeWords?.(state) || `Practice score: ${shownScore.toLocaleString()}`);
+    const { freeWords, freeRecord } = ARC[game.type] || {},
+      words = freeWords?.(state) || `Practice score: ${shownScore.toLocaleString()}`,
+      record = freeRecord?.(state);
+    toast(words);
+    if (record) payFreeRun(game.type, record, words);
     render();
     return;
   }

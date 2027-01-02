@@ -937,6 +937,7 @@ arcDefine('kart', {
   hud: state => `${Math.max(0, Math.ceil(state.T - state.t))}s`,
   rival: state => KartAgainst.score(state),
   freeWords: state => KartRaces.result(state),
+  freeRecord: state => KartRaces.record(state),
   down(state, p) {
     const race = state.G;
     if (!race) return;

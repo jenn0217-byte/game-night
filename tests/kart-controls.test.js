@@ -142,3 +142,49 @@ test('tracks, cups and Time Trial start from their own page', async () => {
   assert.deepEqual(await race(), [false, 'reef', '', 1]);
   assert.deepEqual(page.problems, []);
 });
+
+test('races beside the score match pay coins once, when they were driven to the end', async () => {
+  const page = await app.open();
+  await page.evaluate(() => window.BotGames.start('kart', 'easy'));
+  await page.locator('[data-kart-race="open"]').waitFor();
+  const drive = async (kind, tile, finish) => {
+    await page.evaluate(
+      ([k, t]) => {
+        for (const at of ['="open"]', `="kind"][data-v="${k}"]`, t])
+          document.querySelector(`[data-kart-race${at}`).click();
+      },
+      [kind, tile],
+    );
+    await until(() => page.evaluate(() => window.arcadeState()?.S?.G), 'the race', 30000);
+    await page.evaluate(toTheEnd => {
+      const { S } = window.arcadeState(),
+        step = () => window.ArcadeGames.kart.step(S, 1 / 60);
+      if (!toTheEnd) return document.querySelector('[data-act="kart-quit"]').click();
+      for (let races = S.gp ? 3 : 1; races--;) {
+        const { G } = S;
+        G.intro = 0;
+        for (let i = 0; i < 240; i++) step();
+        Object.assign(G.me, { wraps: 2, z: G.LEN * 0.99, v: 9000 });
+        G.lap = 2;
+        for (let i = 0; i < 2400 && S.G === G && !S.over; i++) step();
+      }
+    }, finish);
+    await until(() => page.evaluate(() => !window.arcadeState()), 'the end', 15000);
+    await page.locator('[data-kart-race="open"]').waitFor();
+  };
+  const paid = () =>
+    page.evaluate(() =>
+      window.PlayerStats.compute()
+        .ev.filter(e => e.type === 'tv-vb-kart')
+        .map(e => window.Wallet.forEv(e).n > 0),
+    );
+  await drive('race', '="race"][data-v="city"]', false);
+  await drive('race', '="race"][data-v="city"]', true);
+  await until(async () => (await paid()).length === 1, 'the coins of the race');
+  await drive('cup', '="cup"][data-v="cup5"]', true);
+  await until(async () => (await paid()).length === 2, 'the coins of the cup');
+  await drive('tt', '="race"][data-v="city"]', true);
+  await until(async () => (await paid()).length === 3, 'the coins of the Time Trial');
+  assert.deepEqual(await paid(), [true, true, true]);
+  assert.deepEqual(page.problems, []);
+});

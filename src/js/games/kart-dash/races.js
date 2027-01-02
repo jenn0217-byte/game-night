@@ -109,6 +109,23 @@ const KartRaces = (() => {
     }
     return `${track}: you came ${place(fin.place)}`;
   }
-  return { button, pickTrack, result };
+  /* how such a race goes into the history, where it pays coins like every game: only when it was driven to the end */
+  function record(state) {
+    const race = state.G,
+      fin = race?.fin,
+      prix = state.gp;
+    if (!fin || (prix && !prix.done)) return null;
+    const doc = { n: state.tt ? 2 : 8, ms: 1000 * (prix ? state.t : fin.time) };
+    if (prix) return { ...doc, win: KartModes.rank(prix) === 1 };
+    // a Time Trial is won by beating your own best run
+    if (state.tt) return { ...doc, win: !!race.tt?.best && fin.time < race.tt.best.t };
+    if (race.team) {
+      const score = KartTeams.score(state, race),
+        mine = race.me.team;
+      return { ...doc, win: score[mine] > score[1 - mine], tie: score[0] === score[1] };
+    }
+    return { ...doc, win: fin.place === 1 };
+  }
+  return { button, pickTrack, result, record };
 })();
 window.KartRaces = KartRaces; // the race on two phones asks for its track (live-race.js)
